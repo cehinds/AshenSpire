@@ -186,6 +186,7 @@ player's piles).
 | `targeting.enemy` | 0 | SP | Not carried by a card today; the base. |
 | `targeting.ally` | 0 | SP | Not carried by a card today; the base. |
 | `targeting.randomEnemy` | 1 | SP | Not carried by a card today; between single and area. |
+| `targeting.otherEnemy` | 1 | SP | An upgrade's second target: one other enemy than the aimed one; priced like a random enemy. |
 | `targeting.allEnemies` | 2 | SP | Not carried by a card today; as targeting:area. |
 | `targeting.allAllies` | 2 | SP | Every ally at once; as targeting:area. |
 
@@ -212,6 +213,8 @@ player's piles).
 | `pierce` | 1 | SP | A piercing weapon: 1. |
 | `precision` | 1 | SP | A precise technique: 1. |
 | `guard` | 0 | SP | An archetype chip, not a power. |
+| `retreat` | 0 | SP | Movement identity, like `guard`; the tag adds no power. The weapon-granted Retreat card starts at 0 SP and costs 1 more SP per use in that fight, shared across fresh copies; it is Ethereal and Exhaust. Other Retreat sources pay their own authored cost or drawback. |
+| `pullRetreat` | 0 | SP | Gale Pull's identity chip; the card's 1 SP cost prices the pull, the tag adds no power. |
 | `bow` | 0 | SP | The range weight prices a bow. |
 | `ranged` | 0 | SP | The range weight prices it. |
 | `flourish` | 0 | SP | An archetype chip. |
@@ -377,11 +380,24 @@ Every status a card applies (applyStatus, or buildup as one stack) weighs 2 (own
 | `concealed` | 2 | card | The owner's floor for a status. |
 | `silenced` | 2 | card | The owner's floor for a status. |
 | `necroticBlight` | 2 | card | The owner's floor for a status. |
+| `retreat` | 2 | card | The owner's floor for a status. |
 | `stanceShifted` | 2 | card | The owner's floor for a status. |
 | `stoneskin` | 2 | card | The owner's floor for a status. |
+| `fireVulnerable` | 2 | card | The owner's floor for a status. |
+| `multiHit` | 2 | card | The owner's floor for a status. |
+| `reach` | 2 | card | The owner's floor for a status. |
+| `stoneHide` | 2 | card | The owner's floor for a status. |
+| `thorns` | 2 | card | The owner's floor for a status. |
+| `thornsFire` | 2 | card | The owner's floor for a status. |
 | `confused` | 2 | card | The owner's floor for a status. |
 | `slowed` | 2 | card | The owner's floor for a status. |
 | `entombed` | 2 | card | The owner's floor for a status. |
+| `chill` | 2 | card | The owner's floor for a status. |
+| `freeze` | 2 | card | The owner's floor for a status. |
+| `brittle` | 2 | card | The owner's floor for a status. |
+| `shock` | 2 | card | The owner's floor for a status. |
+| `knockback` | 2 | card | The owner's floor for a status. |
+| `necroticBuildup` | 2 | card | The owner's floor for a status. |
 
 ## Outliers
 

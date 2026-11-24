@@ -12,15 +12,19 @@ import { createRng } from '../src/engine/rng.js';
 import { mapKnowledge, resolveMapMode, nearestShrine, litNodes, HIDDEN, KNOWN } from '../src/model/map/mapknowledge.js';
 import { compileGameProfiles } from '../tools/game-config.mjs';
 import { resolveGameAuthor } from '../engine/kernel/gameConfig.js';
+import { legacyCoreProfile } from './coreLegacyRoutes.mjs';
 
-function setup(routes = {}) {
+// `legacy` resolves the routes content a run pinned before the visible-fork map (hidden types, fog, refilling start, uniform draw).
+function setup(routes = {}, legacy = false) {
   // Core authors three rest depths (D10); a test that moves the rest floors states its own count.
   if (routes.restFloors && routes.restsPerAct === undefined) routes = { ...routes, restsPerAct: routes.restFloors.length };
-  const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { routes } });
+  const profile = legacy ? legacyCoreProfile(routes) : resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { routes } });
   const reg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
   const run = createRunState({ seed: 73, classId: 'reaver', registries: reg });
   return { reg, run };
 }
+// Route keys of 2026-11-18 (rest spacing, V spread, single pre-boss rest, committed-branch fog); a test that pins plain geometry clears them.
+const PLAIN = { restGap: null, restFloorSpread: null, singlePrebossRest: null, branchSpread: null, startRestFromAct: null, fogCommittedBranch: null };
 // Branched Core maps (owner, 2026-10-25): depth 1 is shared, then every branch has its own lanes, rests, elites and boss.
 const restSetHas = floor => [3, 6, 9].includes(floor);
 function verifyPaths(map, rests) {
@@ -98,8 +102,8 @@ function verifyBranches(map, { rests, count, minimumThreatFloor = 3 }) {
   if (rests.includes(count)) assert.equal(map.shrineIds.length, Object.values(map.nodes).filter(node => node.floor === count && node.branch != null).length);
   for (const node of Object.values(map.nodes)) if (node.branch != null) for (const next of node.next) assert.equal(map.nodes[next].branch, node.branch, `${node.id} -> ${next} crosses branches`);
 }
-test('every seeded core map splits into distinct-boss branches, each with its own rests, elite and boss, across all three acts', () => {
-  const { reg, run } = setup();
+test('legacy routes content: every seeded core map splits into distinct-boss branches, each with its own rests, elite and boss, across all three acts', () => {
+  const { reg, run } = setup({}, true);
   const seen = new Set();
   for (let seed = 1; seed <= 40; seed++) {
     for (let tier = 1; tier <= 3; tier++) {
@@ -137,14 +141,14 @@ test('branch count never exceeds the distinct bosses of the act or maxBranches',
   const act3 = setup();
   let widest = 0;
   for (let seed = 1; seed <= 60; seed++) widest = Math.max(widest, buildActMap(act3.reg, createRng(seed), act3.run.seatOrder[2], 3).bossIds.length);
-  assert.equal(widest, 3, 'Core caps the branch count at 3 even where four bosses exist');
+  assert.equal(widest, 3, 'Core caps the branch count at 3 even where five bosses exist');
   const uncapped = setup({ maxBranches: 5 });
   let widest5 = 0;
   for (let seed = 1; seed <= 60; seed++) widest5 = Math.max(widest5, buildActMap(uncapped.reg, createRng(seed), uncapped.run.seatOrder[2], 3).bossIds.length);
-  assert.equal(widest5, 4, 'the final act offers four distinct bosses');
+  assert.equal(widest5, 5, 'the final act offers five distinct bosses');
 });
 test('branch width, length, rest placement and exposed node types follow JSON settings', () => {
-  const { reg, run } = setup({ branchColumns: 4, prebossNodes: 5, restFloors: [2, 5], hideUnknownNodes: false, maxBranches: 1 });
+  const { reg, run } = setup({ branchColumns: 4, prebossNodes: 5, restFloors: [2, 5], hideUnknownNodes: false, maxBranches: 1, ...PLAIN });
   const map = buildActMap(reg, createRng(7), run.seatOrder[0], 1);
   assert.equal(map.columns, 4);
   assert.equal(map.floors, 6);
@@ -157,7 +161,7 @@ test('branch width, length, rest placement and exposed node types follow JSON se
   assert.equal(noRestMap.shrineId, null);
 });
 test('each branch is a tree that forks outward, joins at its boss, and remerges only rarely (owner, 2026-10-27)', () => {
-  const { reg, run } = setup();
+  const { reg, run } = setup({}, true);
   let eligibleGaps = 0, remergeEdges = 0, intoRestGaps = 0, intoRestRemerges = 0, branches = 0, singleStarts = 0, allRestGapsRemerged = 0, forkEdges = 0, narrowEdges = 0, paths = 0, multiLane = 0, forkedBranches = 0;
   for (let seed = 1; seed <= 200; seed++) {
     for (let tier = 1; tier <= 3; tier++) {
@@ -246,8 +250,8 @@ test('route source defaults bind branch width and invalid dimensions fail before
   assert.throws(() => setup({ restFloors: [3, 6] }), /restFloors.*requirePrebossRest/);
 });
 
-test('Core authors fog and pins it over a stale viewer path setting (owner, 2026-10-19)', () => {
-  const { reg, run } = setup();
+test('legacy routes content: fog is pinned over a stale viewer path setting (owner, 2026-10-19)', () => {
+  const { reg, run } = setup({}, true);
   run.mapGraph = buildActMap(reg, createRng(9), run.seatOrder[0], 1);
   assert.equal(run.gameProfile.modules.routes.mapMode, 'fog');
   const mode = resolveMapMode({ settings: { mapMode: 'path' } }, run);
@@ -261,19 +265,22 @@ test('firstFloor forces depth 1 and is refused where it cannot hold (owner, 2026
   const open = build({});
   assert.deepEqual(open.startIds, ['n1_0']);
   assert.equal(open.nodes.n1_0.actualType, 'fight');
-  assert.ok(Object.values(open.nodes).filter(node => node.floor === 3).every(node => node.type === 'shrine'), 'rests moved to depth 3 so depth 1 can be a fight');
-  const restFirst = build({ firstFloor: null, requirePrebossRest: false, restFloors: [1, 6] });
+  assert.ok(Object.values(open.nodes).filter(node => node.type === 'shrine').every(node => node.floor > 1), 'act 1 opens on its fight: the depth-1 rest starts in act 2 (startRestFromAct)');
+  const act2 = setup(); // act 2 opens on a rest: firstFloor only draws the depth-1 node of the acts before startRestFromAct
+  const second = buildActMap(act2.reg, createRng(5), act2.run.seatOrder[1], 2);
+  assert.equal(second.nodes.n1_0.type, 'shrine');
+  const restFirst = build({ firstFloor: null, requirePrebossRest: false, restFloors: [1, 6], ...PLAIN });
   assert.deepEqual(restFirst.startIds, ['n1_0']);
   assert.equal(restFirst.nodes.n1_0.type, 'shrine');
   const shop = build({ firstFloor: 'shop' });
   for (const id of shop.startIds) assert.equal(shop.nodes[id].actualType, 'shop');
-  assert.throws(() => build({ firstFloor: 'fight', requirePrebossRest: false, restFloors: [1, 6] }), /firstFloor/, 'depth 1 cannot be both a rest and a fight');
+  assert.throws(() => build({ firstFloor: 'fight', requirePrebossRest: false, restFloors: [1, 6], ...PLAIN }), /firstFloor/, 'depth 1 cannot be both a rest and a fight');
   assert.throws(() => setup({ firstFloor: 'rest', restFloors: [3, 7] }), /firstFloor/, 'rest is not a forceable lane type');
   assert.throws(() => setup({ firstFloor: 'boss' }), /firstFloor/);
   assert.throws(() => build({ firstFloor: 'elite' }), /firstFloor/, 'an elite cannot open before minimumThreatFloor');
 });
 test('a configured fog route reveals only landmarks, then the split and next rest; the trail persists on load', () => {
-  const { reg, run } = setup({ mapMode: 'fog', requirePrebossRest: false, restFloors: [1, 6], firstFloor: null }); // the Rest-first route, authored explicitly
+  const { reg, run } = setup({ mapMode: 'fog', fogRevealRests: false, fogTrailOnly: false, requirePrebossRest: false, restFloors: [1, 6], firstFloor: null, ...PLAIN }); // the Rest-first route, authored explicitly
   run.mapGraph = buildActMap(reg, createRng(9), run.seatOrder[0], 1);
   const mode = resolveMapMode({ settings: { mapMode: 'path' } }, run);
   assert.equal(mode, 'fog', 'configured policy must not inherit a stale whole-map viewer setting');
@@ -310,9 +317,10 @@ test('a rest lights only its own branch\'s next rest, never a sibling branch\'s'
   for (let seed = 1; seed <= 30; seed++) {
     const map = buildActMap(reg, createRng(seed), run.seatOrder[0], 1);
     if (map.bossIds.length < 2) continue;
-    for (const rest of Object.values(map.nodes).filter(node => node.type === 'shrine' && node.floor === 3)) {
+    for (const rest of Object.values(map.nodes).filter(node => node.type === 'shrine')) {
       const found = nearestShrine({ graph: map, from: rest.id });
-      assert.equal(map.nodes[found.id].branch, rest.branch);
+      if (rest.floor === map.floors - 1) assert.equal(found, null, 'no rest lies beyond the pre-boss rest');
+      else assert.equal(map.nodes[found.id].branch, rest.branch);
       const lit = litNodes({ graph: map, run: { path: [rest.id], mapNodeId: rest.id } });
       for (const id of lit) if (map.nodes[id].type === 'shrine' && id !== rest.id) assert.equal(map.nodes[id].branch, rest.branch, `${id} lit from ${rest.id}`);
       checked++;
@@ -322,7 +330,7 @@ test('a rest lights only its own branch\'s next rest, never a sibling branch\'s'
 });
 
 test('the start node refills HP and both flasks on entry unless startNodeRefills is false', () => {
-  const start = routes => { const { reg, run } = setup(routes); return { run, map: buildActMap(reg, createRng(11), run.seatOrder[0], 1) }; };
+  const start = (routes, legacy = true) => { const { reg, run } = setup(routes, legacy); return { run, map: buildActMap(reg, createRng(11), run.seatOrder[0], 1) }; };
   const on = start({});
   assert.equal(on.map.nodes.n1_0.refill, true, 'default is on');
   assert.ok(Object.values(on.map.nodes).filter(node => node.id !== 'n1_0').every(node => !node.refill), 'only the start refills');
@@ -342,6 +350,7 @@ test('the start node refills HP and both flasks on entry unless startNodeRefills
   assert.equal(applyNodeRefill(legacy, old), false, 'a saved graph without the flag does nothing new');
   assert.equal(legacy.hp, 12);
   const off = start({ startNodeRefills: false });
+  assert.ok(!start({}, false).map.nodes.n1_0.refill, 'the shipped Core start node no longer heals');
   assert.ok(!('refill' in off.map.nodes.n1_0) || off.map.nodes.n1_0.refill !== true);
   const spent = hurt();
   assert.equal(applyNodeRefill(spent, off.map.nodes.n1_0), false);

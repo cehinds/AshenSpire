@@ -15,10 +15,11 @@ import {
   PILE_POSITIONS,
 } from '../schemas.js';
 import { FORMULA_OPS, FORMULA_OF, isFormula } from '../formulas.js';
+import { RANGES } from '../combatRanges.js';
 import { STANCE_CHOICE_SELECTORS } from '../cardChoices.js';
 import { describe, isPlainObject } from './shared.js';
 
-const COMMON_EFFECT_FIELDS = ['op', 'target', 'amount', 'if', 'repeat', 'oncePerTurn'];
+const COMMON_EFFECT_FIELDS = ['op', 'target', 'amount', 'if', 'repeat', 'oncePerTurn', 'mode'];
 
 export function validateEffects(effects, path, vctx) {
   const { err } = vctx;
@@ -79,7 +80,7 @@ export function validateEffects(effects, path, vctx) {
     if (eff.target !== undefined && !TARGETS.includes(eff.target) && !(eff.op === 'moveEngagement' && eff.target === 'pendingAttacker')) {
       err(`${p}.target`, `Unknown target '${eff.target}' (closed set: ${TARGETS.join(', ')})`);
     }
-    if (eff.op === 'moveEngagement' && (!['enemy', 'pendingAttacker'].includes(eff.target) || ![-1, 1].includes(eff.bands))) err(p, 'moveEngagement requires enemy or pendingAttacker and bands -1 or 1');
+    if (eff.op === 'moveEngagement' && (!['enemy', 'pendingAttacker', 'self'].includes(eff.target) || ![-1, 1].includes(eff.bands) || (eff.target === 'self' && ![-1, 1].includes(eff.bands)))) err(p, 'moveEngagement requires enemy or pendingAttacker and bands -1 or 1 (self: bands 1 steps back out of the Advance, bands -1 steps in)');
     // swapClass is `{ classId } | { random: true }` — one selector, never
     // neither (the door would swap to nothing) nor both (one would be ignored).
     if (eff.op === 'swapClass') {
@@ -207,7 +208,8 @@ const PREDICATE_FIELDS = {
   cardAbilityKindIs: ['kind'],
   cardTargetsAllEnemies: [],
   resourcePaid:['resource','amount'],
-  inStance: ['stance'],
+  inStance: ['stance', 'of', 'snapshot'],
+  atRange: ['range', 'of'],
   hasStatus: ['of', 'status', 'atLeast', 'snapshot'],
   hasBlock: ['of', 'snapshot'],
   hpBelowPct: ['of', 'pct', 'snapshot'],
@@ -260,9 +262,12 @@ export function validatePredicate(pred, path, vctx) {
       if (pred.atLeast !== undefined && pred.atMost !== undefined && pred.atLeast > pred.atMost) err(path, 'turn metric bounds are reversed');
       break;
     case 'inStance':
-      if (typeof pred.stance !== 'string' || !vctx.ids.stances.has(pred.stance) && !['attack','smash','defend','counter','sweep','casting','prepared'].includes(pred.stance)) {
+      if (typeof pred.stance !== 'string' || !vctx.ids.stances.has(pred.stance) && !['attack','smash','defend','defense','counter','sweep','casting','prepared','staggered','idle'].includes(pred.stance)) {
         err(`${path}.stance`, `Dangling reference: unknown stance id '${pred.stance}'`);
       }
+      break;
+    case 'atRange':
+      if (!RANGES.includes(pred.range)) err(`${path}.range`, `Unknown range '${pred.range}' (allowed: ${RANGES.join(', ')})`);
       break;
     case 'hasStatus':
     case 'eventStatusIs':

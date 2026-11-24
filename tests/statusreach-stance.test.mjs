@@ -13,9 +13,25 @@ test('stance statuses require a positive grant from an actual projected carrier'
   const disabled = statusReach(contentBundle, { readFile,
     stanceRules: { offensivePrecision: 0, evadeStacks: 0, spellStatusStacks: 0 } });
   assert.ok(disabled.unreached.includes('precision'));
-  assert.ok(disabled.unreached.includes('evade'));
-  const noSpeakers = { ...contentBundle, cards: [], enemies: [] };
+  // W25-EvadeCards (intended by the design): Evade cards grant their stacks with their own applyStatus effect, not only through stance entry,
+  // so switching the stance-entry grant off no longer makes Evade unreachable; the carrier is still required (see the empty bundle below).
+  assert.ok(disabled.reached.includes('evade'));
+  assert.ok(disabled.witness.get('evade').some(route => route.startsWith('R8 authored Evade status')));
+  const noSpeakers = { ...contentBundle, cards: [], enemies: [],
+    equipment: { ...contentBundle.equipment, armaments: [], armour: [] } };
   const empty = statusReach(noSpeakers, { readFile });
   assert.ok(empty.unreached.includes('precision'), 'definitions without a carrier are not reach');
   assert.ok(empty.unreached.includes('evade'), 'definitions without a carrier are not reach');
+});
+
+test('a gear type needs an actual piece before its status vocabulary is reachable', () => {
+  const bare = { ...contentBundle, cards: [], enemies: [],
+    equipment: { ...contentBundle.equipment, armaments: [], armour: [] } };
+  const empty = statusReach(bare, { readFile });
+  assert.ok(empty.unreached.includes('evade'), 'the global Light armour group is only a definition');
+  const lightArmour = { ...bare, equipment: { ...bare.equipment,
+    armour: [{ id: 'gutterLeathers', kind: 'armor', classId: 'rogue', mods: [] }] } };
+  const carried = statusReach(lightArmour, { readFile });
+  assert.ok(carried.reached.includes('evade'), 'a real Light armour piece carries its group grant');
+  assert.ok(carried.witness.get('evade').some(route => route.startsWith('R4 equipMods:turnEvade via gutterLeathers')));
 });

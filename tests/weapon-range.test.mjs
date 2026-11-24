@@ -17,7 +17,7 @@ test('the closed range vocabulary is melee, reach and ranged', () => {
 });
 
 test('every weapon row states a valid range, and weaponRangeOf returns it', () => {
-  assert.equal(weapons.length, 28, 'the weapons table has 28 armaments');
+  assert.equal(weapons.length, 61, 'the weapons table has 61 armaments');
   for (const def of weapons) {
     assert.ok(WEAPON_RANGES.includes(def.range), `${def.id} states range '${def.range}'`);
     assert.equal(weaponRangeOf(def), def.range, `${def.id} helper matches its def`);
@@ -44,7 +44,7 @@ test('representative armaments hold the owner table', () => {
     frostSpear: 'reach', // spear
     ashStaff: 'reach', // staff
     boneSceptre: 'reach', // sceptre
-    shortbow: 'ranged', // bow
+    shortbow: 'reach', // bow (owner, 2026-11-14: Core keeps two bands, melee and reach)
   };
   for (const [id, range] of Object.entries(expected)) {
     const def = armamentById(id);

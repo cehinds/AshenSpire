@@ -44,7 +44,7 @@
       {
         "op": "block",
         "target": "self",
-        "amount": 10
+        "amount": 0
       }
     ],
     "tags": [
@@ -125,8 +125,8 @@
     "name": "Sweep",
     "class": "colorless",
     "rarity": "common",
-    "cost": 1,
-    "staminaCost": 1,
+    "cost": 2,
+    "staminaCost": 2,
     "manaCost": 0,
     "costRule": "fixed",
     "type": "attack",
@@ -154,7 +154,7 @@
     "id": "core.reaverSpecial",
     "name": "Sundering Art",
     "class": "reaver",
-    "rarity": "starter",
+    "rarity": "uncommon",
     "cost": 2,
     "staminaCost": 2,
     "manaCost": 1,
@@ -166,7 +166,7 @@
       {
         "op": "damage",
         "target": "enemy",
-        "amount": 36
+        "amount": 32
       }
     ],
     "tags": [
@@ -184,7 +184,7 @@
     "id": "core.starseerSpecial",
     "name": "Star Spark",
     "class": "starseer",
-    "rarity": "starter",
+    "rarity": "uncommon",
     "cost": 1,
     "staminaCost": 1,
     "manaCost": 1,
@@ -196,21 +196,17 @@
       {
         "op": "damage",
         "target": "enemy",
-        "amount": 9
-      },
-      {
-        "op": "applyStatus",
-        "target": "enemy",
-        "status": "vulnerable",
-        "stacks": 2
+        "amount": 18
       }
     ],
     "tags": [
       "camp:spell",
       "maneuver:casting",
-      "classification.attack"
+      "classification.attack",
+      "school:force",
+      "tradition:arcane"
     ],
-    "textTemplate": "Deal {damage} damage. Apply {vulnerable} Vulnerable.",
+    "textTemplate": "Deal {damage} damage.",
     "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
     "damageSchool": "physical",
     "exposureBuildupPerHit": 0
@@ -219,7 +215,7 @@
     "id": "core.rogueSpecial",
     "name": "Quick Guard",
     "class": "rogue",
-    "rarity": "starter",
+    "rarity": "uncommon",
     "cost": 1,
     "staminaCost": 1,
     "manaCost": 0,
@@ -246,7 +242,7 @@
     "id": "core.heraldSpecial",
     "name": "Lasting Resolve",
     "class": "herald",
-    "rarity": "starter",
+    "rarity": "uncommon",
     "cost": 1,
     "staminaCost": 1,
     "manaCost": 0,
@@ -302,16 +298,20 @@
       "stance": "evade"
     },
     "textTemplate": "Gain {evade} Evade.",
-    "flavor": "Core adapter fixture. Evade is available in rewards, never starter."
+    "flavor": "Core adapter fixture. Evade is available in rewards, never starter.",
+    "upgrade": {
+      "cost": 2,
+      "staminaCost": 2
+    }
   },
   {
     "id": "core.cantrip",
     "name": "Arcane Spark",
     "class": "colorless",
-    "rarity": "starter",
+    "rarity": "common",
     "cost": 1,
     "staminaCost": 1,
-    "manaCost": 0,
+    "manaCost": 1,
     "costRule": "fixed",
     "type": "attack",
     "mirrors": "attack",
@@ -321,7 +321,7 @@
       {
         "op": "damage",
         "target": "enemy",
-        "amount": 6
+        "amount": 3
       }
     ],
     "tags": [
@@ -329,12 +329,156 @@
       "source:spell",
       "maneuver:casting",
       "classification.attack",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:arcane",
+      "tradition:divine"
     ],
     "textTemplate": "Deal {damage} damage.",
     "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
     "damageSchool": "magic",
-    "exposureBuildupPerHit": 0
+    "exposureBuildupPerHit": 5
+  },
+  {
+    "id": "core.arcaneWard",
+    "name": "Arcane Ward",
+    "class": "colorless",
+    "rarity": "common",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "shield",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 1
+      },
+      {
+        "op": "applyStatus",
+        "target": "self",
+        "status": "ward",
+        "stacks": 1
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.skill",
+      "school:alteration",
+      "tradition:arcane",
+      "tradition:divine"
+    ],
+    "textTemplate": "Gain {block} Block. Gain {ward} Ward.",
+    "flavor": "A thin pane of cold light, raised by habit."
+  },
+  {
+    "id": "core.glimmerVeil",
+    "name": "Glimmer Veil",
+    "class": "colorless",
+    "rarity": "common",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "shield",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 1
+      },
+      {
+        "op": "applyStatus",
+        "target": "self",
+        "status": "ward",
+        "stacks": 1
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.skill",
+      "school:alteration",
+      "tradition:arcane",
+      "tradition:divine"
+    ],
+    "textTemplate": "Gain {block} Block. Gain {ward} Ward.",
+    "flavor": "It turns the first blow and tells no one how."
+  },
+  {
+    "id": "core.stoneSigil",
+    "name": "Stone Sigil",
+    "class": "colorless",
+    "rarity": "common",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "shield",
+    "keywords": [
+      "exhaust"
+    ],
+    "effects": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 16
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.skill",
+      "school:alteration",
+      "rank.cantrip",
+      "tradition:arcane",
+      "tradition:divine"
+    ],
+    "textTemplate": "Gain {block} Block.",
+    "flavor": "Drawn once in chalk. The wall it makes does not stay."
+  },
+  {
+    "id": "core.ashenShell",
+    "name": "Ashen Shell",
+    "class": "colorless",
+    "rarity": "common",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "shield",
+    "keywords": [
+      "exhaust"
+    ],
+    "effects": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 14
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.skill",
+      "school:alteration",
+      "rank.cantrip",
+      "tradition:arcane",
+      "tradition:divine"
+    ],
+    "textTemplate": "Gain {block} Block.",
+    "flavor": "Burnt ash, held in the shape of a shield, for a moment."
   },
   {
     "id": "core.manaSurge",
@@ -356,11 +500,14 @@
       }
     ],
     "tags": [
+      "rank.cantrip",
       "camp:spell",
       "maneuver:casting",
-      "classification.skill"
+      "classification.skill",
+      "school:alteration",
+      "tradition:arcane"
     ],
-    "textTemplate": "Gain {restoreMana} Mana.",
+    "textTemplate": "Restore {restoreMana} Mana.",
     "flavor": "Core adapter fixture. Values are provisional and authored in cards.json."
   },
   {
@@ -387,6 +534,68 @@
       "classification.skill"
     ],
     "textTemplate": "Close one band."
+  },
+  {
+    "id": "core.retreat",
+    "name": "Retreat",
+    "class": "colorless",
+    "rarity": "special",
+    "cost": 0,
+    "staminaCost": 0,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "move",
+    "keywords": [
+      "ethereal",
+      "exhaust"
+    ],
+    "effects": [
+      {
+        "op": "moveEngagement",
+        "target": "self",
+        "bands": 1
+      }
+    ],
+    "tags": [
+      "camp:physical",
+      "maneuver:defend",
+      "classification.skill"
+    ],
+    "textTemplate": "Retreat foes. Costs 1 more each play.",
+    "faceTemplate": ["Retreat foes.", "Costs 1 more each play."],
+    "costGrowth": {
+      "stamina": 1,
+      "perUse": 1,
+      "perCard": true,
+      "uncapped": true
+    }
+  },
+  {
+    "id": "core.upsetRanks",
+    "name": "Upset the Ranks",
+    "class": "colorless",
+    "rarity": "uncommon",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "move",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "swapRows",
+        "target": "enemy"
+      }
+    ],
+    "tags": [
+      "camp:physical",
+      "maneuver:defend",
+      "classification.skill"
+    ],
+    "textTemplate": "Swap the target's row with the nearest enemy in the other row.",
+    "flavor": "Shove the archer to the front and the brute to the back."
   },
   {
     "id": "core.closingDodge",
@@ -426,20 +635,26 @@
     "stanceTrigger": {
       "stance": "evade"
     },
-    "textTemplate": "Gain {evade} Evade.\nClose one band."
+    "textTemplate": "Gain {evade} Evade.\nClose one band.",
+    "upgrade": {
+      "cost": 3,
+      "staminaCost": 3
+    }
   },
   {
     "id": "core.backstep",
     "name": "Backstep",
     "class": "colorless",
     "rarity": "uncommon",
-    "cost": 4,
-    "staminaCost": 4,
+    "cost": 1,
+    "staminaCost": 1,
     "manaCost": 0,
     "costRule": "fixed",
     "type": "skill",
     "icon": "evade",
-    "keywords": [],
+    "keywords": [
+      "exhaust"
+    ],
     "effects": [
       {
         "op": "applyStatus",
@@ -453,20 +668,77 @@
       },
       {
         "op": "moveEngagement",
-        "target": "enemy",
+        "target": "self",
         "bands": 1
+      },
+      {
+        "op": "applyStatus",
+        "target": "self",
+        "status": "prepared",
+        "stacks": {
+          "f": "add",
+          "args": [
+            1
+          ]
+        }
+      },
+      {
+        "op": "applyStatus",
+        "target": "self",
+        "status": "frail",
+        "stacks": 1
       }
     ],
     "tags": [
       "camp:physical",
       "maneuver:defend",
       "classification.skill",
-      "trait:reaction"
+      "trait:reaction",
+      "lifecycle.exhaust"
     ],
     "stanceTrigger": {
       "stance": "evade"
     },
-    "textTemplate": "Gain {evade} Evade.\nRetreat one band."
+    "textTemplate": "Gain {evade} Evade. Retreat foes. Become Prepared. Gain {frail} Frail. Exhaust.",
+    "upgrade": {
+      "keywords": [],
+      "textTemplate": "Gain {evade} Evade. Retreat foes. Become Prepared. Gain {frail} Frail.",
+      "effects": [
+        {
+          "op": "applyStatus",
+          "target": "self",
+          "status": "evade",
+          "stacks": {
+            "f": "metric",
+            "metric": "evadeStackGain",
+            "of": "self",
+            "per": 2
+          }
+        },
+        {
+          "op": "moveEngagement",
+          "target": "self",
+          "bands": 1
+        },
+        {
+          "op": "applyStatus",
+          "target": "self",
+          "status": "prepared",
+          "stacks": {
+            "f": "add",
+            "args": [
+              1
+            ]
+          }
+        },
+        {
+          "op": "applyStatus",
+          "target": "self",
+          "status": "frail",
+          "stacks": 1
+        }
+      ]
+    }
   },
   {
     "id": "core.jab",
@@ -496,7 +768,8 @@
     "tags": [
       "camp:physical",
       "maneuver:attack",
-      "classification.attack"
+      "classification.attack",
+      "trait:reaction"
     ],
     "textTemplate": "Deal {damage} damage. Apply {weak} Weak.",
     "upgrade": {
@@ -590,6 +863,12 @@
         "op": "poiseDamage",
         "target": "enemy",
         "amount": 4
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "weak",
+        "stacks": 1
       }
     ],
     "tags": [
@@ -597,7 +876,7 @@
       "maneuver:attack",
       "classification.attack"
     ],
-    "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage.",
+    "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage. Apply {weak} Weak.",
     "upgrade": {
       "effects": [
         {
@@ -609,6 +888,12 @@
           "op": "poiseDamage",
           "target": "enemy",
           "amount": 6
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "weak",
+          "stacks": 1
         }
       ]
     },
@@ -637,12 +922,6 @@
       {
         "op": "draw",
         "amount": 1
-      },
-      {
-        "op": "applyStatus",
-        "target": "self",
-        "status": "precision",
-        "stacks": 1
       }
     ],
     "tags": [
@@ -651,7 +930,7 @@
       "classification.skill",
       "trait:reaction"
     ],
-    "textTemplate": "Gain {block} Block. Draw {draw} card. Gain {precision} Precision.",
+    "textTemplate": "Gain {block} Block. Draw {draw} card.",
     "upgrade": {
       "effects": [
         {
@@ -662,12 +941,6 @@
         {
           "op": "draw",
           "amount": 1
-        },
-        {
-          "op": "applyStatus",
-          "target": "self",
-          "status": "precision",
-          "stacks": 1
         }
       ]
     },
@@ -695,6 +968,12 @@
         "op": "damage",
         "target": "enemy",
         "amount": 4
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "bleed",
+        "stacks": 2
       }
     ],
     "tags": [
@@ -702,7 +981,7 @@
       "maneuver:attack",
       "classification.attack"
     ],
-    "textTemplate": "Close one band. Deal {damage} damage.",
+    "textTemplate": "Close one band. Deal {damage} damage. Apply {bleed} Bleed.",
     "upgrade": {
       "effects": [
         {
@@ -714,6 +993,12 @@
           "op": "damage",
           "target": "enemy",
           "amount": 6
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "bleed",
+          "stacks": 2
         }
       ]
     },
@@ -803,7 +1088,9 @@
       "maneuver:casting",
       "classification.attack",
       "school:fire",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:arcane",
+      "tradition:divine"
     ],
     "textTemplate": "Deal {damage} damage. Apply {burn} Burn.",
     "upgrade": {
@@ -845,6 +1132,12 @@
         "op": "heal",
         "target": "self",
         "amount": 4
+      },
+      {
+        "op": "applyStatus",
+        "target": "self",
+        "status": "regen",
+        "stacks": 1
       }
     ],
     "tags": [
@@ -855,15 +1148,22 @@
       "school:divine",
       "rank.cantrip",
       "fx:heal",
-      "lifecycle.exhaust"
+      "lifecycle.exhaust",
+      "tradition:divine"
     ],
-    "textTemplate": "Heal {heal} HP. Exhaust.",
+    "textTemplate": "Heal {heal} HP. Gain {regen} Regen. Exhaust.",
     "upgrade": {
       "effects": [
         {
           "op": "heal",
           "target": "self",
           "amount": 6
+        },
+        {
+          "op": "applyStatus",
+          "target": "self",
+          "status": "regen",
+          "stacks": 1
         }
       ]
     },
@@ -878,55 +1178,46 @@
     "staminaCost": 1,
     "manaCost": 0,
     "costRule": "fixed",
-    "type": "skill",
-    "icon": "skill",
+    "type": "attack",
+    "icon": "attack",
     "keywords": [],
     "effects": [
       {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 4
+      },
+      {
         "op": "draw",
         "amount": 1
-      },
-      {
-        "op": "restoreMana",
-        "target": "self",
-        "amount": 1
-      },
-      {
-        "op": "applyStatus",
-        "target": "self",
-        "status": "precision",
-        "stacks": 2
       }
     ],
     "tags": [
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.skill",
-      "rank.cantrip"
+      "rank.cantrip",
+      "school:illusion",
+      "tradition:arcane",
+      "classification.attack"
     ],
-    "textTemplate": "Draw {draw} card. Gain {restoreMana} Mana. Gain {precision} Precision.",
+    "textTemplate": "Deal {damage} damage. Draw {draw} card.",
     "upgrade": {
       "effects": [
         {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 6
+        },
+        {
           "op": "draw",
-          "amount": 2
-        },
-        {
-          "op": "restoreMana",
-          "target": "self",
           "amount": 1
-        },
-        {
-          "op": "applyStatus",
-          "target": "self",
-          "status": "precision",
-          "stacks": 2
         }
-      ],
-      "textTemplate": "Draw {draw} cards. Gain {restoreMana} Mana. Gain {precision} Precision."
+      ]
     },
-    "flavor": "Core adapter fixture. Values are provisional and authored in cards.json."
+    "flavor": "A momentary opening becomes a razor of thought before the next idea arrives.",
+    "damageSchool": "magic",
+    "exposureBuildupPerHit": 0
   },
   {
     "id": "core.galePush",
@@ -935,7 +1226,7 @@
     "rarity": "common",
     "cost": 1,
     "staminaCost": 1,
-    "manaCost": 0,
+    "manaCost": 1,
     "costRule": "fixed",
     "type": "attack",
     "mirrors": "attack",
@@ -958,9 +1249,12 @@
       "source:spell",
       "maneuver:casting",
       "classification.attack",
-      "rank.cantrip"
+      "rank.cantrip",
+      "school:force",
+      "retreat",
+      "tradition:arcane"
     ],
-    "textTemplate": "Deal {damage} damage. Retreat one band.",
+    "textTemplate": "Deal {damage} damage. Inflict Retreat.",
     "upgrade": {
       "effects": [
         {
@@ -972,6 +1266,57 @@
           "op": "moveEngagement",
           "target": "enemy",
           "bands": 1
+        }
+      ]
+    },
+    "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
+    "damageSchool": "magic",
+    "exposureBuildupPerHit": 5
+  },
+  {
+    "id": "core.galePull",
+    "name": "Gale Pull",
+    "class": "colorless",
+    "rarity": "common",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "type": "attack",
+    "mirrors": "attack",
+    "icon": "attack",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 3
+      },
+      {
+        "op": "pullEnemy",
+        "target": "enemy"
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.attack",
+      "rank.cantrip",
+      "school:force",
+      "pullRetreat"
+    ],
+    "textTemplate": "Deal {damage} damage. Pull Retreat.",
+    "upgrade": {
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 5
+        },
+        {
+          "op": "pullEnemy",
+          "target": "enemy"
         }
       ]
     },
@@ -1001,6 +1346,12 @@
         "op": "poiseDamage",
         "target": "enemy",
         "amount": 6
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "vulnerable",
+        "stacks": 1
       }
     ],
     "tags": [
@@ -1008,7 +1359,7 @@
       "maneuver:smash",
       "classification.attack"
     ],
-    "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage.",
+    "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage. Apply {vulnerable} Vulnerable.",
     "upgrade": {
       "effects": [
         {
@@ -1019,7 +1370,13 @@
         {
           "op": "poiseDamage",
           "target": "enemy",
-          "amount": 8
+          "amount": 6
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "vulnerable",
+          "stacks": 1
         }
       ]
     },
@@ -1230,7 +1587,7 @@
         {
           "op": "poiseDamage",
           "target": "enemy",
-          "amount": 4
+          "amount": 3
         }
       ]
     },
@@ -1284,7 +1641,7 @@
         {
           "op": "poiseDamage",
           "target": "enemy",
-          "amount": 8
+          "amount": 6
         },
         {
           "op": "applyStatus",
@@ -1320,6 +1677,12 @@
         "op": "poiseDamage",
         "target": "allEnemies",
         "amount": 3
+      },
+      {
+        "op": "applyStatus",
+        "target": "allEnemies",
+        "status": "bleed",
+        "stacks": 1
       }
     ],
     "tags": [
@@ -1328,7 +1691,7 @@
       "classification.attack",
       "targeting:area"
     ],
-    "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage to ALL enemies.",
+    "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage to ALL enemies. Apply {bleed} Bleed to ALL enemies.",
     "upgrade": {
       "effects": [
         {
@@ -1340,6 +1703,12 @@
           "op": "poiseDamage",
           "target": "allEnemies",
           "amount": 4
+        },
+        {
+          "op": "applyStatus",
+          "target": "allEnemies",
+          "status": "bleed",
+          "stacks": 1
         }
       ]
     },
@@ -1414,7 +1783,9 @@
     "costRule": "fixed",
     "type": "attack",
     "icon": "attack",
-    "keywords": [],
+    "keywords": [
+      "exhaust"
+    ],
     "effects": [
       {
         "op": "damage",
@@ -1425,14 +1796,19 @@
         "op": "moveEngagement",
         "target": "enemy",
         "bands": 1
+      },
+      {
+        "op": "draw",
+        "amount": 1
       }
     ],
     "tags": [
       "camp:physical",
       "maneuver:attack",
-      "classification.attack"
+      "classification.attack",
+      "lifecycle.exhaust"
     ],
-    "textTemplate": "Deal {damage} damage. Retreat one band.",
+    "textTemplate": "Deal {damage} damage. Retreat one band. Draw {draw} card. Exhaust.",
     "upgrade": {
       "effects": [
         {
@@ -1444,6 +1820,10 @@
           "op": "moveEngagement",
           "target": "enemy",
           "bands": 1
+        },
+        {
+          "op": "draw",
+          "amount": 1
         }
       ]
     },
@@ -1523,12 +1903,6 @@
         "op": "block",
         "target": "self",
         "amount": 3
-      },
-      {
-        "op": "applyStatus",
-        "target": "self",
-        "status": "precision",
-        "stacks": 1
       }
     ],
     "tags": [
@@ -1536,9 +1910,11 @@
       "source:spell",
       "maneuver:casting",
       "classification.skill",
-      "rank.cantrip"
+      "rank.cantrip",
+      "school:alteration",
+      "tradition:arcane"
     ],
-    "textTemplate": "Draw {draw} card. Gain {block} Block. Gain {precision} Precision.",
+    "textTemplate": "Draw {draw} card. Gain {block} Block.",
     "upgrade": {
       "effects": [
         {
@@ -1549,12 +1925,6 @@
           "op": "block",
           "target": "self",
           "amount": 5
-        },
-        {
-          "op": "applyStatus",
-          "target": "self",
-          "status": "precision",
-          "stacks": 1
         }
       ]
     },
@@ -1584,7 +1954,8 @@
       "source:spell",
       "maneuver:casting",
       "school:alteration",
-      "classification.skill"
+      "classification.skill",
+      "tradition:arcane"
     ],
     "textTemplate": "Gain {applyReflect} Reflect.",
     "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
@@ -1614,7 +1985,7 @@
       {
         "op": "damage",
         "target": "allEnemies",
-        "amount": 8
+        "amount": 16
       },
       {
         "op": "applyStatus",
@@ -1628,7 +1999,9 @@
       "source:spell",
       "maneuver:casting",
       "classification.attack",
-      "targeting:area"
+      "targeting:area",
+      "school:force",
+      "tradition:arcane"
     ],
     "textTemplate": "Deal {damage} damage to ALL enemies. Apply {vulnerable} Vulnerable to ALL enemies.",
     "upgrade": {
@@ -1636,7 +2009,7 @@
         {
           "op": "damage",
           "target": "allEnemies",
-          "amount": 11
+          "amount": 22
         },
         {
           "op": "applyStatus",
@@ -1666,32 +2039,47 @@
       {
         "op": "damage",
         "target": "enemy",
-        "amount": 12
+        "amount": 24
       },
       {
         "op": "poiseDamage",
         "target": "enemy",
         "amount": 4
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "chill",
+        "stacks": 2
       }
     ],
     "tags": [
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.attack"
+      "classification.attack",
+      "school:frost",
+      "tradition:arcane",
+      "tradition:divine"
     ],
-    "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage.",
+    "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage. Apply {chill} Chill.",
     "upgrade": {
       "effects": [
         {
           "op": "damage",
           "target": "enemy",
-          "amount": 16
+          "amount": 32
         },
         {
           "op": "poiseDamage",
           "target": "enemy",
           "amount": 6
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "chill",
+          "stacks": 2
         }
       ]
     },
@@ -1715,7 +2103,7 @@
       {
         "op": "damage",
         "target": "enemy",
-        "amount": 9
+        "amount": 18
       },
       {
         "op": "applyStatus",
@@ -1728,7 +2116,10 @@
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.attack"
+      "classification.attack",
+      "school:fire",
+      "tradition:arcane",
+      "tradition:divine"
     ],
     "textTemplate": "Deal {damage} damage. Apply {burn} Burn.",
     "upgrade": {
@@ -1736,7 +2127,7 @@
         {
           "op": "damage",
           "target": "enemy",
-          "amount": 13
+          "amount": 26
         },
         {
           "op": "applyStatus",
@@ -1761,27 +2152,49 @@
     "costRule": "fixed",
     "type": "attack",
     "icon": "attack",
-    "keywords": [],
+    "keywords": ["exhaust"],
     "effects": [
+      {
+        "op": "loseHp",
+        "target": "self",
+        "amount": 8,
+        "nonlethal": true
+      },
       {
         "op": "damage",
         "target": "enemy",
-        "amount": 30
+        "amount": 60
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "burn",
+        "stacks": 1
       }
     ],
     "tags": [
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.attack"
+      "classification.attack",
+      "school:fire",
+      "tradition:arcane",
+      "tradition:divine"
     ],
-    "textTemplate": "Deal {damage} damage.",
+    "textTemplate": "Deal {damage} damage. Apply {burn} Burn. Lose {loseHp} HP. Exhaust.",
     "upgrade": {
+      "textTemplate": "Deal {damage} damage. Apply {burn} Burn. Exhaust.",
       "effects": [
         {
           "op": "damage",
           "target": "enemy",
-          "amount": 38
+          "amount": 76
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "burn",
+          "stacks": 3
         }
       ]
     },
@@ -1816,7 +2229,9 @@
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.skill"
+      "classification.skill",
+      "school:divine",
+      "tradition:divine"
     ],
     "textTemplate": "Gain {block} Block. Draw {draw} card.",
     "upgrade": {
@@ -1866,7 +2281,9 @@
       "maneuver:casting",
       "classification.skill",
       "fx:heal",
-      "lifecycle.exhaust"
+      "lifecycle.exhaust",
+      "school:divine",
+      "tradition:divine"
     ],
     "textTemplate": "Heal {heal} HP. Gain {block} Block. Exhaust.",
     "upgrade": {
@@ -1901,7 +2318,7 @@
       {
         "op": "damage",
         "target": "enemy",
-        "amount": 10
+        "amount": 20
       },
       {
         "op": "applyStatus",
@@ -1920,7 +2337,9 @@
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.attack"
+      "classification.attack",
+      "school:divine",
+      "tradition:divine"
     ],
     "textTemplate": "Deal {damage} damage. Apply {weak} Weak. Apply {frail} Frail.",
     "upgrade": {
@@ -1928,7 +2347,7 @@
         {
           "op": "damage",
           "target": "enemy",
-          "amount": 13
+          "amount": 26
         },
         {
           "op": "applyStatus",
@@ -1975,7 +2394,9 @@
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.skill"
+      "classification.skill",
+      "school:divine",
+      "tradition:divine"
     ],
     "textTemplate": "Gain {block} Block. Draw {draw} card.",
     "upgrade": {
@@ -2009,7 +2430,7 @@
       {
         "op": "damage",
         "target": "enemy",
-        "amount": 7
+        "amount": 14
       },
       {
         "op": "restoreMana",
@@ -2021,15 +2442,17 @@
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.attack"
+      "classification.attack",
+      "school:force",
+      "tradition:arcane"
     ],
-    "textTemplate": "Deal {damage} damage. Gain {restoreMana} Mana.",
+    "textTemplate": "Deal {damage} damage. Restore {restoreMana} Mana.",
     "upgrade": {
       "effects": [
         {
           "op": "damage",
           "target": "enemy",
-          "amount": 10
+          "amount": 20
         },
         {
           "op": "restoreMana",
@@ -2053,18 +2476,18 @@
     "costRule": "fixed",
     "type": "attack",
     "icon": "attack",
-    "keywords": [],
+    "keywords": ["exhaust"],
     "effects": [
       {
         "op": "damage",
         "target": "allEnemies",
-        "amount": 3
+        "amount": 6
       },
       {
         "op": "applyStatus",
         "target": "allEnemies",
         "status": "burn",
-        "stacks": 3
+        "stacks": 1
       }
     ],
     "tags": [
@@ -2072,21 +2495,24 @@
       "source:spell",
       "maneuver:casting",
       "classification.attack",
-      "targeting:area"
+      "targeting:area",
+      "school:fire",
+      "tradition:arcane",
+      "tradition:divine"
     ],
-    "textTemplate": "Deal {damage} damage to ALL enemies. Apply {burn} Burn to ALL enemies.",
+    "textTemplate": "Deal {damage} damage to ALL enemies. Apply {burn} Burn to ALL enemies. Exhaust.",
     "upgrade": {
       "effects": [
         {
           "op": "damage",
           "target": "allEnemies",
-          "amount": 5
+          "amount": 10
         },
         {
           "op": "applyStatus",
           "target": "allEnemies",
           "status": "burn",
-          "stacks": 3
+          "stacks": 2
         }
       ]
     },
@@ -2100,8 +2526,8 @@
     "class": "reaver",
     "rarity": "rare",
     "cost": 1,
-    "staminaCost": 1,
-    "manaCost": 1,
+    "staminaCost": 2,
+    "manaCost": 0,
     "costRule": "fixed",
     "type": "attack",
     "icon": "attack",
@@ -2116,6 +2542,12 @@
         "op": "poiseDamage",
         "target": "enemy",
         "amount": 8
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "vulnerable",
+        "stacks": 2
       }
     ],
     "tags": [
@@ -2123,7 +2555,7 @@
       "maneuver:smash",
       "classification.attack"
     ],
-    "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage.",
+    "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage. Apply {vulnerable} Vulnerable.",
     "upgrade": {
       "effects": [
         {
@@ -2134,7 +2566,13 @@
         {
           "op": "poiseDamage",
           "target": "enemy",
-          "amount": 10
+          "amount": 8
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "vulnerable",
+          "stacks": 2
         }
       ]
     },
@@ -2148,8 +2586,8 @@
     "class": "reaver",
     "rarity": "uncommon",
     "cost": 1,
-    "staminaCost": 1,
-    "manaCost": 1,
+    "staminaCost": 2,
+    "manaCost": 0,
     "costRule": "fixed",
     "type": "skill",
     "icon": "shield",
@@ -2306,7 +2744,7 @@
       {
         "op": "damage",
         "target": "allEnemies",
-        "amount": 6
+        "amount": 12
       },
       {
         "op": "applyStatus",
@@ -2320,7 +2758,9 @@
       "source:spell",
       "maneuver:casting",
       "classification.attack",
-      "targeting:area"
+      "targeting:area",
+      "school:illusion",
+      "tradition:arcane"
     ],
     "textTemplate": "Deal {damage} damage to ALL enemies. Apply {weak} Weak to ALL enemies.",
     "upgrade": {
@@ -2328,7 +2768,7 @@
         {
           "op": "damage",
           "target": "allEnemies",
-          "amount": 9
+          "amount": 18
         },
         {
           "op": "applyStatus",
@@ -2358,7 +2798,7 @@
       {
         "op": "damage",
         "target": "enemy",
-        "amount": 7
+        "amount": 14
       },
       {
         "op": "draw",
@@ -2369,7 +2809,9 @@
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.attack"
+      "classification.attack",
+      "school:force",
+      "tradition:arcane"
     ],
     "textTemplate": "Deal {damage} damage. Draw {draw} card.",
     "upgrade": {
@@ -2377,7 +2819,7 @@
         {
           "op": "damage",
           "target": "enemy",
-          "amount": 10
+          "amount": 20
         },
         {
           "op": "draw",
@@ -2398,14 +2840,15 @@
     "staminaCost": 1,
     "manaCost": 1,
     "costRule": "fixed",
-    "type": "attack",
-    "icon": "attack",
+    "type": "skill",
+    "icon": "skill",
     "keywords": [],
     "effects": [
       {
-        "op": "damage",
+        "op": "applyStatus",
         "target": "enemy",
-        "amount": 5
+        "status": "weak",
+        "stacks": 2
       },
       {
         "op": "applyStatus",
@@ -2418,15 +2861,18 @@
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.attack"
+      "classification.skill",
+      "school:divine",
+      "tradition:divine"
     ],
-    "textTemplate": "Deal {damage} damage. Apply {frail} Frail.",
+    "textTemplate": "Apply {weak} Weak and {frail} Frail.",
     "upgrade": {
       "effects": [
         {
-          "op": "damage",
+          "op": "applyStatus",
           "target": "enemy",
-          "amount": 7
+          "status": "weak",
+          "stacks": 3
         },
         {
           "op": "applyStatus",
@@ -2456,32 +2902,46 @@
       {
         "op": "damage",
         "target": "enemy",
-        "amount": 8
+        "amount": 16
       },
       {
         "op": "block",
         "target": "self",
         "amount": 4
+      },
+      {
+        "op": "applyStatus",
+        "target": "self",
+        "status": "regen",
+        "stacks": 1
       }
     ],
     "tags": [
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.attack"
+      "classification.attack",
+      "school:divine",
+      "tradition:divine"
     ],
-    "textTemplate": "Deal {damage} damage. Gain {block} Block.",
+    "textTemplate": "Deal {damage} damage. Gain {block} Block. Gain {regen} Regen.",
     "upgrade": {
       "effects": [
         {
           "op": "damage",
           "target": "enemy",
-          "amount": 10
+          "amount": 20
         },
         {
           "op": "block",
           "target": "self",
           "amount": 6
+        },
+        {
+          "op": "applyStatus",
+          "target": "self",
+          "status": "regen",
+          "stacks": 1
         }
       ]
     },
@@ -2520,7 +2980,9 @@
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.skill"
+      "classification.skill",
+      "school:decay",
+      "tradition:divine"
     ],
     "textTemplate": "Apply {vulnerable} Vulnerable. Apply {weak} Weak.",
     "upgrade": {
@@ -2557,7 +3019,7 @@
       {
         "op": "damage",
         "target": "enemy",
-        "amount": 6
+        "amount": 12
       },
       {
         "op": "poiseDamage",
@@ -2575,7 +3037,9 @@
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.attack"
+      "classification.attack",
+      "school:force",
+      "tradition:arcane"
     ],
     "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage. Apply {weak} Weak.",
     "upgrade": {
@@ -2583,7 +3047,7 @@
         {
           "op": "damage",
           "target": "enemy",
-          "amount": 8
+          "amount": 16
         },
         {
           "op": "poiseDamage",
@@ -2660,9 +3124,10 @@
     "tags": [
       "camp:physical",
       "maneuver:attack",
-      "classification.attack"
+      "classification.attack",
+      "range:reach"
     ],
-    "textTemplate": "Deal {damage} damage.",
+    "textTemplate": "Deal {damage} damage at Reach.",
     "upgrade": {
       "effects": [
         {
@@ -2853,7 +3318,7 @@
       {
         "op": "applyStatus",
         "target": "enemy",
-        "status": "frost",
+        "status": "chill",
         "stacks": 3
       }
     ],
@@ -2863,9 +3328,11 @@
       "maneuver:casting",
       "classification.attack",
       "school:frost",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:arcane",
+      "tradition:divine"
     ],
-    "textTemplate": "Deal {damage} damage. Apply {frost} Frost.",
+    "textTemplate": "Deal {damage} damage. Apply {chill} Chill.",
     "upgrade": {
       "effects": [
         {
@@ -2876,7 +3343,7 @@
         {
           "op": "applyStatus",
           "target": "enemy",
-          "status": "frost",
+          "status": "chill",
           "stacks": 4
         }
       ]
@@ -2911,7 +3378,9 @@
       "maneuver:casting",
       "classification.attack",
       "school:lightning",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:arcane",
+      "tradition:divine"
     ],
     "textTemplate": "Deal {damage} Lightning damage.",
     "upgrade": {
@@ -2959,7 +3428,9 @@
       "maneuver:casting",
       "classification.attack",
       "school:fire",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:arcane",
+      "tradition:divine"
     ],
     "textTemplate": "Deal {damage} damage. Apply {burn} Burn.",
     "upgrade": {
@@ -3021,9 +3492,12 @@
       "source:spell",
       "maneuver:casting",
       "classification.skill",
-      "rank.cantrip"
+      "rank.cantrip",
+      "trait:reaction",
+      "school:alteration",
+      "tradition:arcane"
     ],
-    "textTemplate": "Gain {block} Block, {barrier} Barrier and {ward} Ward. Draw {draw} card.",
+    "textTemplate": "Gain {block} Block, {barrier} Poise and {ward} Ward. Draw {draw} card.",
     "upgrade": {
       "effects": [
         {
@@ -3074,6 +3548,12 @@
         "target": "enemy",
         "status": "weak",
         "stacks": 1
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "burn",
+        "stacks": 1
       }
     ],
     "mirrors": "attack",
@@ -3083,9 +3563,11 @@
       "maneuver:casting",
       "classification.attack",
       "school:fire",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:arcane",
+      "tradition:divine"
     ],
-    "textTemplate": "Deal {damage} damage. Apply {weak} Weak.",
+    "textTemplate": "Deal {damage} damage. Apply {weak} Weak. Apply {burn} Burn.",
     "upgrade": {
       "effects": [
         {
@@ -3098,6 +3580,12 @@
           "target": "enemy",
           "status": "weak",
           "stacks": 2
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "burn",
+          "stacks": 1
         }
       ]
     },
@@ -3125,8 +3613,8 @@
       },
       {
         "op": "applyStatus",
-        "target": "self",
-        "status": "precision",
+        "target": "enemy",
+        "status": "burn",
         "stacks": 1
       }
     ],
@@ -3138,9 +3626,11 @@
       "classification.attack",
       "school:fire",
       "rank.cantrip",
-      "range:melee"
+      "range:melee",
+      "tradition:arcane",
+      "tradition:divine"
     ],
-    "textTemplate": "Deal {damage} damage. Gain {precision} Precision.",
+    "textTemplate": "Deal {damage} damage. Apply {burn} Burn.",
     "upgrade": {
       "effects": [
         {
@@ -3150,8 +3640,8 @@
         },
         {
           "op": "applyStatus",
-          "target": "self",
-          "status": "precision",
+          "target": "enemy",
+          "status": "burn",
           "stacks": 2
         }
       ]
@@ -3177,6 +3667,12 @@
         "op": "block",
         "target": "self",
         "amount": 5
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "burn",
+        "stacks": 1
       }
     ],
     "tags": [
@@ -3185,15 +3681,23 @@
       "maneuver:casting",
       "classification.skill",
       "school:fire",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:arcane",
+      "tradition:divine"
     ],
-    "textTemplate": "Gain {block} Block.",
+    "textTemplate": "Gain {block} Block. Apply {burn} Burn.",
     "upgrade": {
       "effects": [
         {
           "op": "block",
           "target": "self",
           "amount": 7
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "burn",
+          "stacks": 1
         }
       ]
     },
@@ -3220,7 +3724,7 @@
       {
         "op": "applyStatus",
         "target": "enemy",
-        "status": "frost",
+        "status": "chill",
         "stacks": 1
       },
       {
@@ -3237,9 +3741,11 @@
       "maneuver:casting",
       "classification.attack",
       "school:frost",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:arcane",
+      "tradition:divine"
     ],
-    "textTemplate": "Deal {damage} damage. Apply {frost} Frost. Apply {weak} Weak.",
+    "textTemplate": "Deal {damage} damage. Apply {chill} Chill. Apply {weak} Weak.",
     "upgrade": {
       "effects": [
         {
@@ -3250,7 +3756,7 @@
         {
           "op": "applyStatus",
           "target": "enemy",
-          "status": "frost",
+          "status": "chill",
           "stacks": 2
         },
         {
@@ -3286,7 +3792,7 @@
       {
         "op": "applyStatus",
         "target": "enemy",
-        "status": "frost",
+        "status": "chill",
         "stacks": 2
       },
       {
@@ -3304,9 +3810,11 @@
       "classification.attack",
       "school:frost",
       "rank.cantrip",
-      "range:melee"
+      "range:melee",
+      "tradition:arcane",
+      "tradition:divine"
     ],
-    "textTemplate": "Deal {damage} damage. Apply {frost} Frost. Apply {vulnerable} Vulnerable.",
+    "textTemplate": "Deal {damage} damage. Apply {chill} Chill. Apply {vulnerable} Vulnerable.",
     "upgrade": {
       "effects": [
         {
@@ -3317,7 +3825,7 @@
         {
           "op": "applyStatus",
           "target": "enemy",
-          "status": "frost",
+          "status": "chill",
           "stacks": 3
         },
         {
@@ -3367,7 +3875,8 @@
       "school:divine",
       "rank.cantrip",
       "fx:heal",
-      "lifecycle.exhaust"
+      "lifecycle.exhaust",
+      "tradition:divine"
     ],
     "textTemplate": "Heal {heal} HP. Gain {regen} Regen. Exhaust.",
     "upgrade": {
@@ -3403,26 +3912,37 @@
       {
         "op": "applyStatus",
         "target": "self",
-        "status": "precision",
-        "stacks": 3
+        "status": "regen",
+        "stacks": 2
+      },
+      {
+        "op": "removeStatus",
+        "target": "self",
+        "status": "weak"
       }
     ],
     "tags": [
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.skill",
       "school:divine",
-      "rank.cantrip"
+      "rank.cantrip",
+      "classification.skill",
+      "tradition:divine"
     ],
-    "textTemplate": "Gain {precision} Precision.",
+    "textTemplate": "Gain {regen} Regen. Remove your Weak.",
     "upgrade": {
       "effects": [
         {
           "op": "applyStatus",
           "target": "self",
-          "status": "precision",
-          "stacks": 4
+          "status": "regen",
+          "stacks": 3
+        },
+        {
+          "op": "removeStatus",
+          "target": "self",
+          "status": "weak"
         }
       ]
     },
@@ -3450,6 +3970,12 @@
         "op": "gainBarrier",
         "target": "self",
         "amount": 1
+      },
+      {
+        "op": "applyStatus",
+        "target": "self",
+        "status": "regen",
+        "stacks": 1
       }
     ],
     "tags": [
@@ -3458,9 +3984,10 @@
       "maneuver:casting",
       "classification.skill",
       "school:divine",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:divine"
     ],
-    "textTemplate": "Gain {block} Block and {gainBarrier} Barrier.",
+    "textTemplate": "Gain {block} Block and {gainBarrier} Poise. Gain {regen} Regen.",
     "upgrade": {
       "effects": [
         {
@@ -3472,6 +3999,12 @@
           "op": "gainBarrier",
           "target": "self",
           "amount": 1
+        },
+        {
+          "op": "applyStatus",
+          "target": "self",
+          "status": "regen",
+          "stacks": 1
         }
       ]
     },
@@ -3494,6 +4027,12 @@
         "op": "damage",
         "target": "enemy",
         "amount": 4
+      },
+      {
+        "op": "applyStatus",
+        "target": "self",
+        "status": "regen",
+        "stacks": 1
       }
     ],
     "mirrors": "attack",
@@ -3503,15 +4042,22 @@
       "maneuver:casting",
       "classification.attack",
       "school:divine",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:divine"
     ],
-    "textTemplate": "Deal {damage} damage.",
+    "textTemplate": "Deal {damage} damage. Gain {regen} Regen.",
     "upgrade": {
       "effects": [
         {
           "op": "damage",
           "target": "enemy",
           "amount": 6
+        },
+        {
+          "op": "applyStatus",
+          "target": "self",
+          "status": "regen",
+          "stacks": 2
         }
       ]
     },
@@ -3551,7 +4097,8 @@
       "maneuver:casting",
       "classification.attack",
       "school:decay",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:divine"
     ],
     "textTemplate": "Deal {damage} damage. Apply {venom} Venom.",
     "upgrade": {
@@ -3559,13 +4106,13 @@
         {
           "op": "damage",
           "target": "enemy",
-          "amount": 3
+          "amount": 4
         },
         {
           "op": "applyStatus",
           "target": "enemy",
           "status": "venom",
-          "stacks": 4
+          "stacks": 3
         }
       ]
     },
@@ -3582,48 +4129,48 @@
     "staminaCost": 1,
     "manaCost": 0,
     "costRule": "fixed",
-    "type": "attack",
-    "icon": "attack",
+    "type": "skill",
+    "icon": "skill",
     "keywords": [],
     "effects": [
       {
-        "op": "damage",
-        "target": "enemy",
+        "op": "restorePoise",
+        "target": "self",
         "amount": 3
       },
       {
         "op": "applyStatus",
         "target": "enemy",
-        "status": "necroticBlight",
+        "status": "weak",
         "stacks": 1
       }
     ],
-    "mirrors": "attack",
     "tags": [
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.attack",
       "school:decay",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:divine",
+      "classification.skill"
     ],
-    "textTemplate": "Deal {damage} damage. Apply {necroticBlight} Necrotic Blight.",
+    "textTemplate": "Restore {restorePoise} Poise. Apply {weak} Weak.",
     "upgrade": {
       "effects": [
         {
-          "op": "damage",
-          "target": "enemy",
-          "amount": 4
+          "op": "restorePoise",
+          "target": "self",
+          "amount": 5
         },
         {
           "op": "applyStatus",
           "target": "enemy",
-          "status": "necroticBlight",
-          "stacks": 1
+          "status": "weak",
+          "stacks": 2
         }
       ]
     },
-    "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
+    "flavor": "The toll recalls a steadier rhythm, lending resolve to the living and doubt to their foe.",
     "damageSchool": "magic",
     "exposureBuildupPerHit": 0
   },
@@ -3659,7 +4206,8 @@
       "maneuver:casting",
       "classification.skill",
       "school:decay",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:divine"
     ],
     "textTemplate": "Apply {weak} Weak. Apply {frail} Frail.",
     "upgrade": {
@@ -3689,44 +4237,46 @@
     "staminaCost": 1,
     "manaCost": 0,
     "costRule": "fixed",
-    "type": "attack",
-    "icon": "attack",
+    "type": "skill",
+    "icon": "skill",
     "keywords": [],
     "effects": [
       {
-        "op": "damage",
+        "op": "applyStatus",
         "target": "enemy",
-        "amount": 2
+        "status": "weak",
+        "stacks": 2
       },
       {
         "op": "applyStatus",
         "target": "enemy",
-        "status": "bleed",
-        "stacks": 3
+        "status": "vulnerable",
+        "stacks": 1
       }
     ],
-    "mirrors": "attack",
     "tags": [
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.attack",
       "school:decay",
-      "rank.cantrip"
+      "rank.cantrip",
+      "classification.skill",
+      "tradition:divine"
     ],
-    "textTemplate": "Deal {damage} damage. Apply {bleed} Bleed.",
+    "textTemplate": "Apply {weak} Weak and {vulnerable} Vulnerable.",
     "upgrade": {
       "effects": [
         {
-          "op": "damage",
+          "op": "applyStatus",
           "target": "enemy",
-          "amount": 3
+          "status": "weak",
+          "stacks": 3
         },
         {
           "op": "applyStatus",
           "target": "enemy",
-          "status": "bleed",
-          "stacks": 4
+          "status": "vulnerable",
+          "stacks": 2
         }
       ]
     },
@@ -3743,42 +4293,46 @@
     "staminaCost": 1,
     "manaCost": 0,
     "costRule": "fixed",
-    "type": "attack",
-    "icon": "attack",
+    "type": "skill",
+    "icon": "skill",
     "keywords": [],
     "effects": [
       {
-        "op": "damage",
+        "op": "applyStatus",
         "target": "enemy",
-        "amount": 3
+        "status": "frail",
+        "stacks": 2
       },
       {
-        "op": "poiseDamage",
+        "op": "applyStatus",
         "target": "enemy",
-        "amount": 3
+        "status": "vulnerable",
+        "stacks": 1
       }
     ],
-    "mirrors": "attack",
     "tags": [
       "camp:spell",
       "source:spell",
       "maneuver:casting",
-      "classification.attack",
       "school:decay",
-      "rank.cantrip"
+      "rank.cantrip",
+      "classification.skill",
+      "tradition:divine"
     ],
-    "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage.",
+    "textTemplate": "Apply {frail} Frail and {vulnerable} Vulnerable.",
     "upgrade": {
       "effects": [
         {
-          "op": "damage",
+          "op": "applyStatus",
           "target": "enemy",
-          "amount": 4
+          "status": "frail",
+          "stacks": 3
         },
         {
-          "op": "poiseDamage",
+          "op": "applyStatus",
           "target": "enemy",
-          "amount": 4
+          "status": "vulnerable",
+          "stacks": 2
         }
       ]
     },
@@ -3812,7 +4366,9 @@
       "maneuver:casting",
       "classification.attack",
       "school:lightning",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:arcane",
+      "tradition:divine"
     ],
     "textTemplate": "Deal {damage} damage.",
     "upgrade": {
@@ -3860,7 +4416,9 @@
       "classification.attack",
       "school:lightning",
       "rank.cantrip",
-      "range:melee"
+      "range:melee",
+      "tradition:arcane",
+      "tradition:divine"
     ],
     "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage.",
     "upgrade": {
@@ -3912,7 +4470,9 @@
       "maneuver:casting",
       "classification.attack",
       "school:lightning",
-      "rank.cantrip"
+      "rank.cantrip",
+      "tradition:arcane",
+      "tradition:divine"
     ],
     "textTemplate": "Deal {damage} damage. Close one band.",
     "upgrade": {
@@ -3932,5 +4492,927 @@
     "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
     "damageSchool": "magic",
     "exposureBuildupPerHit": 0
+  },
+  {
+    "id": "core.pyreLash",
+    "name": "Pyre Lash",
+    "class": "starseer",
+    "rarity": "uncommon",
+    "cost": 0,
+    "staminaCost": 0,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "type": "attack",
+    "icon": "attack",
+    "keywords": ["exhaust"],
+    "effects": [
+      {
+        "op": "loseHp",
+        "target": "self",
+        "amount": 2,
+        "nonlethal": true
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 21
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "burn",
+        "stacks": 2
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.attack",
+      "school:fire",
+      "cost.manaOnly",
+      "tradition:arcane",
+      "tradition:divine"
+    ],
+    "textTemplate": "Deal {damage} damage. Apply {burn} Burn. Lose {loseHp} HP. Exhaust.",
+    "upgrade": {
+      "textTemplate": "Deal {damage} damage. Apply {burn} Burn. Exhaust.",
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 29
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "burn",
+          "stacks": 3
+        }
+      ]
+    },
+    "flavor": "A whip of pyre-smoke, drawn from the Spire's lowest hearth.\nIt costs no breath, only the Mana the flame was promised.",
+    "damageSchool": "magic",
+    "exposureBuildupPerHit": 6
+  },
+  {
+    "id": "core.conflagration",
+    "name": "Conflagration",
+    "class": "starseer",
+    "rarity": "rare",
+    "cost": 0,
+    "staminaCost": 0,
+    "manaCost": 2,
+    "costRule": "fixed",
+    "type": "attack",
+    "icon": "attack",
+    "keywords": [
+      "ethereal",
+      "exhaust"
+    ],
+    "effects": [
+      {
+        "op": "damage",
+        "target": "allEnemies",
+        "amount": 17
+      },
+      {
+        "op": "applyStatus",
+        "target": "allEnemies",
+        "status": "burn",
+        "stacks": 2
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.attack",
+      "school:fire",
+      "targeting:area",
+      "cost.manaOnly",
+      "tradition:arcane",
+      "tradition:divine"
+    ],
+    "textTemplate": "Deal {damage} damage to ALL enemies. Apply {burn} Burn to ALL enemies. Ethereal. Exhaust.",
+    "upgrade": {
+      "effects": [
+        {
+          "op": "damage",
+          "target": "allEnemies",
+          "amount": 25
+        },
+        {
+          "op": "applyStatus",
+          "target": "allEnemies",
+          "status": "burn",
+          "stacks": 3
+        }
+      ]
+    },
+    "flavor": "The whole landing catches at once.\nThe Ashen Choir sang it down in four verses, and the fourth was never finished.",
+    "damageSchool": "magic",
+    "exposureBuildupPerHit": 6
+  },
+  {
+    "id": "core.forkedBolt",
+    "name": "Forked Bolt",
+    "class": "colorless",
+    "rarity": "uncommon",
+    "cost": 0,
+    "staminaCost": 0,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "type": "attack",
+    "icon": "attack",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "loseHp",
+        "target": "self",
+        "amount": 2,
+        "nonlethal": true
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 24
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "shock",
+        "stacks": 2
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.attack",
+      "school:lightning",
+      "cost.manaOnly",
+      "tradition:arcane",
+      "tradition:divine"
+    ],
+    "textTemplate": "Deal {damage} Lightning damage. Apply {shock} Shock. Lose {loseHp} HP.",
+    "upgrade": {
+      "textTemplate": "Deal {damage} Lightning damage. Apply {shock} Shock.",
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 29
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "shock",
+          "stacks": 3
+        }
+      ]
+    },
+    "flavor": "The bolt finds the iron in a man before he knows he carries it.",
+    "damageSchool": "magic",
+    "exposureBuildupPerHit": 6
+  },
+  {
+    "id": "core.stormcall",
+    "name": "Stormcall",
+    "class": "starseer",
+    "rarity": "rare",
+    "cost": 0,
+    "staminaCost": 0,
+    "manaCost": 2,
+    "costRule": "fixed",
+    "type": "attack",
+    "icon": "attack",
+    "keywords": ["exhaust"],
+    "effects": [
+      {
+        "op": "loseHp",
+        "target": "self",
+        "amount": 4,
+        "nonlethal": true
+      },
+      {
+        "op": "damage",
+        "target": "allEnemies",
+        "amount": 17
+      },
+      {
+        "op": "applyStatus",
+        "target": "allEnemies",
+        "status": "shock",
+        "stacks": 2
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.attack",
+      "school:lightning",
+      "targeting:area",
+      "cost.manaOnly",
+      "tradition:arcane",
+      "tradition:divine"
+    ],
+    "textTemplate": "Deal {damage} Lightning damage to ALL enemies. Apply {shock} Shock to ALL enemies. Lose {loseHp} HP. Exhaust.",
+    "upgrade": {
+      "textTemplate": "Deal {damage} Lightning damage to ALL enemies. Apply {shock} Shock to ALL enemies. Exhaust.",
+      "effects": [
+        {
+          "op": "damage",
+          "target": "allEnemies",
+          "amount": 28
+        },
+        {
+          "op": "applyStatus",
+          "target": "allEnemies",
+          "status": "shock",
+          "stacks": 2
+        }
+      ]
+    },
+    "flavor": "Called from the broken lenses of the old Observatory.\nThe sky answered, and did not ask what it was answering.",
+    "damageSchool": "magic",
+    "exposureBuildupPerHit": 6
+  },
+  {
+    "id": "core.glacialSpike",
+    "name": "Glacial Spike",
+    "class": "starseer",
+    "rarity": "uncommon",
+    "cost": 0,
+    "staminaCost": 0,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "type": "attack",
+    "icon": "attack",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "loseHp",
+        "target": "self",
+        "amount": 2,
+        "nonlethal": true
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 17
+      },
+      {
+        "op": "poiseDamage",
+        "target": "enemy",
+        "amount": 4
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "chill",
+        "stacks": 3
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.attack",
+      "school:frost",
+      "cost.manaOnly",
+      "tradition:arcane",
+      "tradition:divine"
+    ],
+    "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage. Apply {chill} Chill. Lose {loseHp} HP.",
+    "upgrade": {
+      "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage. Apply {chill} Chill.",
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 22
+        },
+        {
+          "op": "poiseDamage",
+          "target": "enemy",
+          "amount": 6
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "chill",
+          "stacks": 3
+        }
+      ]
+    },
+    "flavor": "One needle of the deep winter, thrown by a hand that stayed warm.",
+    "damageSchool": "magic",
+    "exposureBuildupPerHit": 6
+  },
+  {
+    "id": "core.radiantVerdict",
+    "name": "Radiant Verdict",
+    "class": "herald",
+    "rarity": "rare",
+    "cost": 0,
+    "staminaCost": 0,
+    "manaCost": 2,
+    "costRule": "fixed",
+    "type": "attack",
+    "icon": "attack",
+    "keywords": ["exhaust"],
+    "effects": [
+      {
+        "op": "loseHp",
+        "target": "self",
+        "amount": 3,
+        "nonlethal": true
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 29
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 10
+      },
+      {
+        "op": "applyStatus",
+        "target": "self",
+        "status": "regen",
+        "stacks": 2
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.attack",
+      "school:divine",
+      "cost.manaOnly",
+      "tradition:divine"
+    ],
+    "textTemplate": "Deal {damage} damage. Gain {block} Block. Gain {regen} Regen. Lose {loseHp} HP. Exhaust.",
+    "upgrade": {
+      "textTemplate": "Deal {damage} damage. Gain {block} Block. Gain {regen} Regen. Exhaust.",
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 42
+        },
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 20
+        },
+        {
+          "op": "applyStatus",
+          "target": "self",
+          "status": "regen",
+          "stacks": 2
+        }
+      ]
+    },
+    "flavor": "Spoken once, and the room agrees with it.\nThe Chapel's censor struck the word from the record. The word did not strike back.",
+    "damageSchool": "magic",
+    "exposureBuildupPerHit": 6
+  },
+  {
+    "id": "core.witherDraught",
+    "name": "Wither Draught",
+    "class": "herald",
+    "rarity": "uncommon",
+    "cost": 0,
+    "staminaCost": 0,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "skill",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "loseHp",
+        "target": "self",
+        "amount": 2,
+        "nonlethal": true
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "weak",
+        "stacks": 4
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "frail",
+        "stacks": 3
+      },
+      {
+        "op": "removeStatus",
+        "target": "self",
+        "status": "weak"
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "school:decay",
+      "cost.manaOnly",
+      "classification.skill",
+      "tradition:divine"
+    ],
+    "textTemplate": "Lose {loseHp} HP. Apply {weak} Weak and {frail} Frail. Remove your Weak.",
+    "upgrade": {
+      "effects": [
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "weak",
+          "stacks": 5
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "frail",
+          "stacks": 5
+        },
+        {
+          "op": "removeStatus",
+          "target": "self",
+          "status": "weak"
+        },
+        {
+          "op": "removeStatus",
+          "target": "self",
+          "status": "frail"
+        }
+      ],
+      "textTemplate": "Apply {weak} Weak and {frail} Frail. Remove your Weak and Frail."
+    },
+    "flavor": "Drunk from the cup the Chapel keeps for those it cannot bury.",
+    "damageSchool": "magic",
+    "exposureBuildupPerHit": 6
+  },
+  {
+    "id": "core.batteringGale",
+    "name": "Battering Gale",
+    "class": "colorless",
+    "rarity": "uncommon",
+    "cost": 0,
+    "staminaCost": 0,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "type": "attack",
+    "icon": "attack",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "loseHp",
+        "target": "self",
+        "amount": 2,
+        "nonlethal": true
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 15
+      },
+      {
+        "op": "poiseDamage",
+        "target": "enemy",
+        "amount": 12
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.attack",
+      "school:force",
+      "cost.manaOnly",
+      "tradition:arcane"
+    ],
+    "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage. Lose {loseHp} HP.",
+    "faceTemplate": [
+      "Deal {damage} damage.",
+      "Deal {poiseDamage} Poise damage.",
+      "Lose {loseHp} HP."
+    ],
+    "upgrade": {
+      "textTemplate": "Deal {damage} damage and {poiseDamage} Poise damage.",
+      "faceTemplate": [
+        "Deal {damage} damage.",
+        "Deal {poiseDamage} Poise damage."
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 20
+        },
+        {
+          "op": "poiseDamage",
+          "target": "enemy",
+          "amount": 16
+        }
+      ]
+    },
+    "flavor": "A wind with a shoulder in it.",
+    "damageSchool": "magic",
+    "exposureBuildupPerHit": 6
+  },
+  {
+    "id": "core.openArchive",
+    "name": "Open the Archive",
+    "class": "colorless",
+    "rarity": "rare",
+    "cost": 0,
+    "staminaCost": 0,
+    "manaCost": 2,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "skill",
+    "keywords": [
+      "exhaust"
+    ],
+    "effects": [
+      {
+        "op": "draw",
+        "amount": 5
+      },
+      {
+        "op": "restoreMana",
+        "target": "self",
+        "amount": 2
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.skill",
+      "cost.manaOnly",
+      "lifecycle.exhaust",
+      "school:illusion",
+      "tradition:arcane"
+    ],
+    "textTemplate": "Draw {draw} cards. Restore {restoreMana} Mana. Exhaust.",
+    "upgrade": {
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 7
+        },
+        {
+          "op": "restoreMana",
+          "target": "self",
+          "amount": 3
+        }
+      ]
+    },
+    "flavor": "Every catalogue the Astronomer sealed, open at once.\nThe reader pays in Mana and keeps what the pages give back."
+  },
+  {
+    "id": "core.purifyingLight",
+    "name": "Purifying Light",
+    "class": "colorless",
+    "rarity": "uncommon",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "skill",
+    "keywords": [
+      "exhaust"
+    ],
+    "effects": [
+      {
+        "op": "heal",
+        "target": "self",
+        "amount": 8
+      },
+      {
+        "op": "removeStatus",
+        "target": "self",
+        "status": "weak"
+      },
+      {
+        "op": "removeStatus",
+        "target": "self",
+        "status": "frail"
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.skill",
+      "fx:heal",
+      "lifecycle.exhaust",
+      "school:divine",
+      "tradition:divine"
+    ],
+    "textTemplate": "Heal {heal} HP. Remove your Weak and Frail. Exhaust.",
+    "upgrade": {
+      "effects": [
+        {
+          "op": "heal",
+          "target": "self",
+          "amount": 12
+        },
+        {
+          "op": "removeStatus",
+          "target": "self",
+          "status": "weak"
+        },
+        {
+          "op": "removeStatus",
+          "target": "self",
+          "status": "frail"
+        }
+      ]
+    },
+    "flavor": "The light restores the body and quiets the curses laid upon it."
+  },
+  {
+    "id": "core.mindLance",
+    "name": "Mind Lance",
+    "class": "colorless",
+    "rarity": "uncommon",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "type": "attack",
+    "icon": "attack",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 12
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "vulnerable",
+        "stacks": 1
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.attack",
+      "school:illusion",
+      "tradition:arcane"
+    ],
+    "textTemplate": "Deal {damage} damage. Apply {vulnerable} Vulnerable.",
+    "upgrade": {
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 16
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "vulnerable",
+          "stacks": 2
+        }
+      ]
+    },
+    "flavor": "A sharpened certainty pierces the mind and leaves its next defense uncertain.",
+    "damageSchool": "magic",
+    "exposureBuildupPerHit": 5
+  },
+  {
+    "id": "core.cleansingEmbers",
+    "name": "Cleansing Embers",
+    "class": "colorless",
+    "rarity": "uncommon",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "skill",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "heal",
+        "target": "self",
+        "amount": 4
+      },
+      {
+        "op": "removeStatus",
+        "target": "self",
+        "status": "weak"
+      },
+      {
+        "op": "removeStatus",
+        "target": "self",
+        "status": "frail"
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.skill",
+      "school:fire",
+      "tradition:arcane",
+      "tradition:divine"
+    ],
+    "textTemplate": "Heal {heal} HP. Remove your Weak and Frail.",
+    "upgrade": {
+      "effects": [
+        {
+          "op": "heal",
+          "target": "self",
+          "amount": 6
+        },
+        {
+          "op": "removeStatus",
+          "target": "self",
+          "status": "weak"
+        },
+        {
+          "op": "removeStatus",
+          "target": "self",
+          "status": "frail"
+        }
+      ]
+    },
+    "flavor": "A controlled flame burns away what clings to the spirit."
+  },
+  {
+    "id": "core.rootedShelter",
+    "name": "Rooted Shelter",
+    "class": "colorless",
+    "rarity": "uncommon",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "skill",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 8
+      },
+      {
+        "op": "applyStatus",
+        "target": "self",
+        "status": "stoneskin",
+        "stacks": 1
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.skill",
+      "school:earth",
+      "tradition:arcane",
+      "tradition:divine"
+    ],
+    "textTemplate": "Gain {block} Block and {stoneskin} Stoneskin.",
+    "upgrade": {
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 12
+        },
+        {
+          "op": "applyStatus",
+          "target": "self",
+          "status": "stoneskin",
+          "stacks": 2
+        }
+      ]
+    },
+    "flavor": "Stone and root answer either a studied pattern or a steadfast prayer."
+  },
+  {
+    "id": "core.stormBlessing",
+    "name": "Storm Blessing",
+    "class": "colorless",
+    "rarity": "uncommon",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "skill",
+    "keywords": [
+      "exhaust"
+    ],
+    "effects": [
+      {
+        "op": "applyStatus",
+        "target": "self",
+        "status": "dexterity",
+        "stacks": 1
+      },
+      {
+        "op": "restoreStamina",
+        "target": "self",
+        "amount": 1
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.skill",
+      "school:lightning",
+      "tradition:arcane",
+      "tradition:divine"
+    ],
+    "textTemplate": "Gain {dexterity} Dexterity. Restore {restoreStamina} Stamina. Exhaust.",
+    "upgrade": {
+      "effects": [
+        {
+          "op": "applyStatus",
+          "target": "self",
+          "status": "dexterity",
+          "stacks": 2
+        },
+        {
+          "op": "restoreStamina",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "keywords": [],
+      "textTemplate": "Gain {dexterity} Dexterity. Restore {restoreStamina} Stamina."
+    },
+    "flavor": "A measured current steadies the hands and returns motion to weary limbs."
+  },
+  {
+    "id": "core.rimeVeil",
+    "name": "Rime Veil",
+    "class": "colorless",
+    "rarity": "uncommon",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "type": "skill",
+    "icon": "skill",
+    "keywords": [],
+    "effects": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 9
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "weak",
+        "stacks": 1
+      }
+    ],
+    "tags": [
+      "camp:spell",
+      "source:spell",
+      "maneuver:casting",
+      "classification.skill",
+      "school:frost",
+      "tradition:arcane",
+      "tradition:divine"
+    ],
+    "textTemplate": "Gain {block} Block. Apply {weak} Weak.",
+    "upgrade": {
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 13
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "weak",
+          "stacks": 2
+        }
+      ]
+    },
+    "flavor": "A veil of cold turns aside the blow and numbs the hand that struck it."
   }
 ]

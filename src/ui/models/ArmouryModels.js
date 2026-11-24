@@ -89,7 +89,7 @@ export function armouryPanelModel({
       slots: layout?.slots || 'none',
       subject,
     },
-    accessibility: { role: 'dialog', label: 'Armoury', modal: true },
+    accessibility: { role: 'dialog', label: t('armoury.title'), modal: true },
     children: [
       armouryHeaderModel({ views, activeView: view, viewLabels, title, closeLabel, railLabel }),
       ...regionModels,
@@ -148,6 +148,7 @@ export function inventoryItemCardModel(row, { selected = false, draggable = fals
       category: row.category,
       count: row.count,
       equippedLabels: [...row.equippedLabels],
+      equippedPlain: row.equippedPlain === true,
       selected,
       draggable,
       holdAction: classModel?.holdAction === true,

@@ -34,7 +34,7 @@ import { mountMapBoard } from '../components/mapboard.js';
 import { resolveMapMode } from '../../model/map/mapknowledge.js';
 import { actRouteStripHtml } from '../components/actRouteStrip.js';
 import { seatNameOf } from '../components/runHud.js';
-import { runHudHtml, wireRunHud } from '../components/runHud.js';
+import { runHudHtml, wireRunHud, RefreshRunHud } from '../components/runHud.js';
 import { mountRunPotions } from '../components/runPotions.js';
 import { button, el, popover, row } from '../kit/index.js';
 import { t } from '../strings.js';
@@ -61,6 +61,8 @@ let liveMapKeys = null;
 // the same leak the handler above was written for, one object over.
 let liveMapBoard = null;
 let liveMapViewportRelease = null;
+// The mounted map's own HUD redraw (RefreshMapHud below): the band rebuilt with this mount's wiring.
+let liveMapHudRefresh = null;
 
 // THE COMMIT SAVE, OFF THE TAP (W5a). A settled-board commit used to run the
 // whole run save synchronously inside the camera's own callback, so a tap paid
@@ -123,6 +125,17 @@ export function releaseMapScreen() {
   liveMapBoard = null;
   liveMapViewportRelease?.();
   liveMapViewportRelease = null;
+  liveMapHudRefresh = null;
+}
+
+/**
+ * RefreshMapHud(meta) — redraw the mounted map's run HUD in place, wired exactly as mountMap wires it (the queued
+ * camera save flushed or dropped by its doors, and a remount that keeps the selected route). An overlay that closes
+ * back onto the map calls it instead of remounting the board. Returns false when no map is mounted.
+ */
+export function RefreshMapHud(meta) {
+  if (!liveMapHudRefresh) return false;
+  return liveMapHudRefresh(meta);
 }
 
 export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, onLoad, onQuitWithoutSave, onSettings, onSettingsChange, onMenu, onArmoury, quickControls = {}, mapAdapter = null, revisitId = null, selectedId = null, selectedPointerType = 'mouse' }) {
@@ -173,9 +186,16 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
   // Bars, relics, Armoury and Menu: components/runHud.js fills the band for
   // every room, so the map cannot drift from the merchant or the Shrine any
   // more than it could from combat (E9 / #254).
-  wireRunHud(app, {
-    registries, run, meta, onArmoury: leaving(onArmoury), onMenu: leaving(onMenu), onLoad: leaving(onLoad), onSave: saving(onSave), onQuit: leaving(onQuit), onQuitWithoutSave: leaving(onQuitWithoutSave), quickControls, onSettingsChange, remount,
-  });
+  const hudWiring = {
+    onArmoury: leaving(onArmoury), onMenu: leaving(onMenu), onLoad: leaving(onLoad), onSave: saving(onSave), onQuit: leaving(onQuit), onQuitWithoutSave: leaving(onQuitWithoutSave), quickControls, onSettingsChange,
+  };
+  wireRunHud(app, { ...hudWiring, registries, run, meta, remount });
+  const mapRoot = app.querySelector('.mapscreen');
+  liveMapHudRefresh = (nextMeta = meta) => {
+    if (!mapRoot?.isConnected) return false;
+    RefreshRunHud(app, { registries, run, meta: nextMeta, place: 'map', headerClass: 'map-header', hud: hudWiring, remount });
+    return true;
+  };
   // ---- THE BOARD -------------------------------------------------------
   //
   // ONE RENDERER, and this is the whole of the map on this screen. Everything
@@ -243,6 +263,8 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
     showLegendControl: true,
     viewer: {
       meta, reachable, mode, reveal,
+      allRoutes: configuredRoutes && mode === 'path',
+      gameProfile: run.gameProfile, // the fog rules (routes.fogRevealRests) are read from the run's pinned profile
       current: current || null,
       path: mapAdapter?.path || run.path || [],
       viewState: mapAdapter ? mapAdapter.viewState : run.mapView,
@@ -303,7 +325,12 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
     return { portBox, inset, visibleBottom };
   }
   const trayInset = () => trayViewport(trayReveal.scrollHeight).inset;
+  // A preselected start node opens the tray at mount. When the player's own
+  // saved camera was just restored (Armaments closing, Continue), that open
+  // must not centre on the node and throw their pan away.
+  let keepRestoredCamera = false;
   function nodeComfortablyVisible(revealHeight) {
+    if (keepRestoredCamera) return true;
     // Touch only: a finger that just tapped the node is about to tap it again.
     // Use that activation's pointer, not the device's primary-pointer media
     // query: hybrids can be touched while their primary pointer is a mouse,
@@ -338,7 +365,8 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
       if (!nodeComfortablyVisible(height)) {
         trayCentred = true;
         board.centerOnNode(selection.selectedId, { inset: trayInset, glideMs: glideMs() });
-      } else board.holdLook(selection.selectedId, { inset: trayInset });
+      } else board.holdLook(selection.selectedId, { inset: trayInset, keepRestored: keepRestoredCamera });
+      keepRestoredCamera = false; // the restored camera is kept for the opening only
       wait(trayTiming.slideMs, () => {
         tray.dataset.shown = 'true';
         if (isEngaged() && !enterButton.disabled) focusElement(enterButton);
@@ -347,6 +375,7 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
   }
   function closeTray() {
     clearTimeout(trayTimer);
+    keepRestoredCamera = false; // a cancelled opening must not leave the restore hold armed for the next tap
     if (tray.dataset.open !== 'true') return;
     tray.dataset.shown = 'false';
     trayReveal.inert = true;
@@ -379,12 +408,20 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
   // backdrop matches it (city, bridge, forest...). Decorative; the adapter maps
   // (legacy dungeon, co-op) have no painting and record nothing.
   function travelTo(id) {
+    showEntering();
     if (!mapAdapter) {
       const settingId = board.terrainAt?.(id);
       if (settingId) run.mapTerrain = { nodeId: id, settingId };
       else delete run.mapTerrain;
     }
     leaving(onPick)(id);
+  }
+  // The press is taken at once: Enter turns to a visible "Entering…" with a
+  // spinner, painted before the long task that builds the next screen.
+  function showEntering() {
+    enterButton.dataset.busy = 'true';
+    enterButton.setAttribute('aria-busy', 'true');
+    enterButton.textContent = t('map.entering');
   }
   function selectNode(id, reading, pointerType = 'mouse') {
     lastPickPointerType = pointerType;
@@ -427,6 +464,17 @@ export function mountMap(app, { registries, run, meta, onPick, onSave, onQuit, o
     if (reading) readings.set(selectedId, reading);
     selection = { selectedId };
     renderSelection();
+    openTray();
+  } else if (!selectedId && !mapAdapter && !current && reachable.size === 1) {
+    // A new run's one start node is preselected, so the first press is Enter
+    // (never when more than one node can be entered). Picking it again within
+    // the repeat delay does not travel.
+    const [startId] = reachable;
+    const reading = board.readingOf(startId);
+    if (reading) readings.set(startId, reading);
+    selection = { selectedId: startId, selectedAt: performance.now() };
+    renderSelection();
+    keepRestoredCamera = board.scroll.dataset.cameraRestore === 'restored';
     openTray();
   }
 

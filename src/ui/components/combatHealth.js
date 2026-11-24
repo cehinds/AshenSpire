@@ -1,4 +1,5 @@
 import { tagSymbolSvg } from './cardTagSymbols.js';
+import { setAttr, setData, setStyle } from '../domWrite.js';
 import { combatHealthModel, visibleBadges } from '../models/CombatHealthModel.js';
 import { t, tFull } from '../strings.js';
 import { attachTooltip, esc } from './tooltip.js';
@@ -28,24 +29,24 @@ export function combatHealthRow(hp, values, { tooltips = true, blockHelp = tFull
   row.dataset.ward = String(model.ward);
   // The row's width is a layout token, not the max-HP trough length: the HP and Poise bars fill the same fixed column.
   const track = hp.querySelector('.m-track');
-  track.style.width = '';
+  setStyle(track, 'width', '');
   const poiseTrack = poise?.querySelector('.m-track');
-  if (poiseTrack) poiseTrack.style.width = '';
-  const poiseWell = poise?.querySelector('.m-well'); if (poiseWell) poiseWell.style.width = '';
-  const hpWell = hp.querySelector('.m-well'); if (hpWell) hpWell.style.width = '';
-  hp.classList.add('combat-health-meter');
-  hp.dataset.protected = String(model.protected);
-  hp.dataset.warded = String(model.warded);
+  if (poiseTrack) setStyle(poiseTrack, 'width', '');
+  const poiseWell = poise?.querySelector('.m-well'); if (poiseWell) setStyle(poiseWell, 'width', '');
+  const hpWell = hp.querySelector('.m-well'); if (hpWell) setStyle(hpWell, 'width', '');
+  if (!hp.classList.contains('combat-health-meter')) hp.classList.add('combat-health-meter');
+  setData(hp, 'protected', model.protected);
+  setData(hp, 'warded', model.warded);
   // The fill's colour: the highest layer still standing (see healthGuardTone). No Poise trim or overlay on the HUD (owner 2026-11-07).
-  hp.dataset.guard = model.guard;
-  hp.dataset.poised = 'false';
-  hp.dataset.wardActive = String(model.wardActive);
+  setData(hp, 'guard', model.guard);
+  setData(hp, 'poised', 'false');
+  setData(hp, 'wardActive', model.wardActive);
   const healthValue = hp.querySelector('.m-value');
   if (healthValue) {
     // Narrow phone lanes show current HP; the full fraction remains the
     // accessible label, tooltip, and wide-layout text.
-    healthValue.dataset.currentHp = healthValue.textContent.split('/')[0].trim();
-    healthValue.setAttribute('aria-label', healthValue.textContent);
+    setData(healthValue, 'currentHp', healthValue.textContent.split('/')[0].trim());
+    setAttr(healthValue, 'aria-label', healthValue.textContent);
   }
   const { shown, overflow } = visibleBadges(model.badges.filter(badge => badge.kind !== 'poise'));
   // Owner (2026-11-06): a HUD row (`persistent`) carries one node for every badge kind, in a fixed order, and a kind with
@@ -96,4 +97,74 @@ export function combatHealthRow(hp, values, { tooltips = true, blockHelp = tFull
   if (poise) { poise.classList.add('combat-health-poise-bar'); row.append(poise); }
   row.append(badges);
   return row;
+}
+
+/**
+ * Draws Bonus Poise on a Poise meter (owner, 2026-11-15; swapped to purple 2026-11-24): the number reads "8/8" in yellow followed by "+5" in purple, and the bonus part of the
+ * bar is a purple segment past the base maximum. `view` is PoiseBonusView(pool); the meter was drawn from the pool's full max, so the segment
+ * sits at base/max of the track. Idempotent.
+ */
+export function ApplyPoiseBonus(meter, view) {
+  if (!meter || !view) return;
+  meter.dataset.bonus = String(view.bonus);
+  const track = meter.querySelector('.m-track');
+  if (track && !track.querySelector('.m-bonus-seg') && view.max > 0) {
+    const seg = document.createElement('span');
+    seg.className = 'm-bonus-seg';
+    seg.setAttribute('aria-hidden', 'true');
+    const from = `${Math.round(1000 * view.base / view.max) / 10}%`, width = `${Math.round(1000 * view.bonus / view.max) / 10}%`;
+    seg.dataset.from = from; seg.dataset.width = width;
+    seg.style.setProperty('--bonus-from', from);
+    seg.style.setProperty('--bonus-width', width);
+    track.append(seg);
+  }
+  const value = meter.querySelector('.m-value');
+  if (value) {
+    const label = t('combat.protection.poiseBonusAria', { value: view.shown, max: view.base, bonus: view.bonus });
+    value.textContent = `${view.shown}/${view.base}`;
+    const extra = document.createElement('span');
+    extra.className = 'm-bonus';
+    extra.textContent = ` +${view.bonus}`;
+    value.append(extra);
+    value.setAttribute('aria-label', label);
+  }
+  meter.setAttribute('aria-label', t('combat.protection.poiseBonusAria', { value: view.shown, max: view.base, bonus: view.bonus }));
+}
+
+/**
+ * Draws the Ward health buffer on an HP meter (owner, 2026-11-24): the number reads "hp/maxHp" followed by "+N" in blue,
+ * and the Ward part of the bar is a blue segment immediately after current HP. Idempotent.
+ */
+export function ApplyHealthWard(meter, view) {
+  if (!meter || !view) return;
+  meter.dataset.wardBonus = String(view.ward);
+  const fill = meter.querySelector('.m-fill');
+  if (fill) setStyle(fill, 'width', `${view.hpPct}%`);
+  const track = meter.querySelector('.m-track');
+  if (track && view.totalMax > 0) {
+    let seg = track.querySelector('.m-ward-seg');
+    if (!seg) {
+      seg = document.createElement('span');
+      seg.className = 'm-ward-seg';
+      seg.setAttribute('aria-hidden', 'true');
+      track.append(seg);
+    }
+    const from = `${view.wardFromPct}%`, width = `${view.wardWidthPct}%`;
+    seg.dataset.from = from;
+    seg.dataset.width = width;
+    seg.style.setProperty('--ward-from', from);
+    seg.style.setProperty('--ward-width', width);
+  }
+  const value = meter.querySelector('.m-value');
+  const label = t('combat.protection.hpWardAria', { hp: view.hp, maxHp: view.maxHp, ward: view.ward });
+  if (value) {
+    value.textContent = `${view.hp}/${view.maxHp}`;
+    const extra = document.createElement('span');
+    extra.className = 'm-ward-bonus';
+    extra.textContent = ` +${view.ward}`;
+    value.append(extra);
+    setAttr(value, 'aria-label', label);
+    setData(value, 'currentHp', String(view.hp));
+  }
+  setAttr(meter, 'aria-label', label);
 }

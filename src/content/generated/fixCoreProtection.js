@@ -118,6 +118,13 @@ export const fixCoreProtection = [
             "stanceAdvantageBonus": {
               "type": "number",
               "minimum": 0
+            },
+            "hitRoll": {
+              "type": "boolean"
+            },
+            "evadeStacksPerCard": {
+              "type": "number",
+              "minimum": 0
             }
           },
           "required": [
@@ -259,6 +266,9 @@ export const fixCoreProtection = [
                 "type": "number"
               },
               "default": []
+            },
+            "roll": {
+              "type": "boolean"
             }
           },
           "required": [
@@ -329,6 +339,10 @@ export const fixCoreProtection = [
               "minimum": 0
             },
             "minimumCost": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "playerMinimumCost": {
               "type": "integer",
               "minimum": 0
             }

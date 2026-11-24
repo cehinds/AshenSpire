@@ -101,6 +101,21 @@ export function runHudHtml({ registries, run, meta, place, headerClass = 'map-he
   }));
 }
 
+/** The shell and the live content wireRunHud fills have separate inputs.
+ * Compare their presentation projections so a no-op retains the band while
+ * HP, relic, potion and Armoury-indicator changes still invalidate it. */
+export function RunHudRefreshSignature(options) {
+  const { registries, run, meta } = options;
+  return JSON.stringify({
+    shell: runHudHtml(options),
+    hp: resourceBarPlan(registries, 'main', run, run, resourceDomains(registries)).filter(bar => bar.id === 'hp'),
+    relics: run.relics || [],
+    potions: potionContents({ chargeKinds: CHARGE_FLASK_KINDS, flaskCharges: run.flaskCharges, carried: run.flasks }),
+    armouryNew: armouryHasNew(run),
+    useRestorativeFlasks: settingOn(meta?.settings, 'useRestorativeFlasksOutsideCombat'),
+  });
+}
+
 /**
  * wireRunHud(app, opts) — fill and wire the band `runHudHtml` drew inside `app`.
  *
@@ -281,10 +296,27 @@ export function wireRunHud(app, {
   if (armouryBtn && onArmoury && armouryRow) attachTooltip(armouryBtn, () => `<div class="tt-title">${esc(armouryRow.label)}</div>${esc(armouryRow.tip)}`);
   if (menuBtn) {
     attachTooltip(menuBtn, () =>
-      `<div class="tt-title">Menu</div>${esc(quickNavMode() === 'off'
+      `<div class="tt-title">${esc(t('common.menu'))}</div>${esc(quickNavMode() === 'off'
         ? 'Armoury, settings, controls and saving.'
         : 'Everywhere you can go from here.')}`);
   }
 
   return { hud, armouryBtn: armouryBtn && onArmoury ? armouryBtn : null, menuBtn };
+}
+
+/**
+ * RefreshRunHud(app, { registries, run, meta, place, headerClass, layout, hud, remount }) — draw the band again from
+ * the run as it stands now and wire it, in place of the one `runHudHtml` drew inside `app`. A room whose choice moves
+ * cinders or HP (an event, a dialogue) calls it after the commit so the header never shows the old amount.
+ * Returns wireRunHud's handles, or null when the screen has no band.
+ */
+export function RefreshRunHud(app, { registries, run, meta, place, headerClass = 'map-header', layout = '', hud = {}, remount = null }) {
+  const old = app.querySelector('.shared-hud');
+  if (!old) return null;
+  const holder = document.createElement('div');
+  holder.innerHTML = runHudHtml({ registries, run, meta, place, headerClass, layout });
+  const fresh = holder.firstElementChild;
+  if (!fresh) return null;
+  old.replaceWith(fresh);
+  return wireRunHud(app, { ...hud, registries, run, meta, remount });
 }

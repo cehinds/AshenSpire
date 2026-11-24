@@ -35,7 +35,8 @@ test('every kind the generator emits is a known step kind and never retain', () 
 });
 
 test('dmg step is +max(2, ceil(15%)) and blk is +max(2, ceil(20%))', () => {
-  const pick = (card, kind) => { for (let i = 0; i < 400; i += 1) { const s = rollUpgradeStep(card, [], 0, upgradeStepRng(i, 'x', 0)); if (s.k === kind) return s; } };
+  const pick = (card, kind) => { for (let i = 0; i < 400; i += 1) { const s = rollUpgradeStep(card, [], 0, upgradeStepRng(i, 'x', 0)); if (s.k === kind && !s.r) return s; } };
+  // A common step (no `r`) is today's size; the uncommon and rare ones are x2 and x4 of it.
   assert.equal(pick(dmg(6), 'dmg').n, 2);
   assert.equal(pick(dmg(40), 'dmg').n, 6);
   const blk = { ...dmg(1), effects: [{ op: 'block', target: 'self', amount: 20 }], type: 'skill' };
@@ -65,19 +66,22 @@ test('addStatus only when the card applies no status, from its school', () => {
   assert.ok(!kindsFor(dmg(6, { tags: [], damageSchool: undefined })).has('addStatus'));
 });
 
-test('cost: at most once; SP never below 1; MP keeps mana >= 1; cost tracks staminaCost', () => {
-  assert.ok(!kindsFor(dmg(6)).has('cost'), '1 SP card cannot go lower');
+test('cost: at most once; SP and MP cuts reach 0 (owner 2026-11-22, no card has a minimum); cost tracks staminaCost', () => {
+  assert.ok(kindsFor(dmg(6)).has('cost'), '1 SP card can still lose its SP (owner 2026-11-22)');
+  assert.ok(!kindsFor(dmg(6, { cost: 0, staminaCost: 0 })).has('cost'), 'a 0 SP, 0 MP card has nothing to cut');
   const two = dmg(6, { cost: 2, staminaCost: 2 });
   const step = (() => { for (let i = 0; i < 400; i += 1) { const s = rollUpgradeStep(two, [], 0, upgradeStepRng(i, 'x', 0)); if (s.k === 'cost') return s; } })();
   assert.deepEqual(step, { k: 'cost', pool: 'sp' });
   const after = applyUpgradeSteps(two, [step]);
   assert.deepEqual([after.staminaCost, after.cost], [1, 1]);
+  const one = applyUpgradeSteps(dmg(6), [{ k: 'cost', pool: 'sp' }]);
+  assert.deepEqual([one.staminaCost, one.cost], [0, 0], 'a 1 SP card drops to 0 SP');
   assert.ok(!kindsFor(two, [step]).has('cost'), 'once per card');
   const mp1 = dmg(6, { manaCost: 1 });
-  assert.ok(!kindsFor(mp1).has('cost'));
+  assert.ok(kindsFor(mp1).has('cost'), 'a 1 MP card can drop to 0 MP (owner 2026-11-22)');
   const mp3 = dmg(6, { manaCost: 3 });
   const seen = new Set(); for (let i = 0; i < 400; i += 1) { const s = rollUpgradeStep(mp3, [], 0, upgradeStepRng(i, 'x', 0)); if (s.k === 'cost') seen.add(s.pool); }
-  assert.deepEqual([...seen], ['mp'].sort());
+  assert.deepEqual([...seen].sort(), ['mp', 'sp'], 'a 1 SP 3 MP card can cut either (owner 2026-11-22)');
   assert.ok(!kindsFor(dmg(6, { cost: 2, staminaCost: 1 })).has('cost'), 'cost must equal staminaCost');
   assert.ok(!kindsFor(dmg(6, { cost: 'X', staminaCost: 2 })).has('cost'));
 });
@@ -113,17 +117,17 @@ test('power, status and curse cards take only cost, then are maxed (null)', () =
     const card = { id: 't.p', name: 'P', type, cost: 2, staminaCost: 2, manaCost: 0, keywords: [], tags: ['camp:physical'],
       effects: [{ op: 'block', target: 'self', amount: 4 }, { op: 'damage', target: 'enemy', amount: 3 }] };
     assert.deepEqual([...kindsFor(card)].sort(), ['cost']);
-    assert.deepEqual([...kindsFor({ ...card, cost: 1, staminaCost: 1 })], ['none']);
+    assert.deepEqual([...kindsFor({ ...card, cost: 0, staminaCost: 0 })], ['none']);
   }
 });
 
 test('when nothing is eligible the card is maxed: the roll is null, never a filler step', () => {
-  const capped = dmg(6, { rarity: 'common', effects: [{ op: 'applyStatus', target: 'enemy', status: 'burn', stacks: 3 }] });
+  const capped = dmg(6, { rarity: 'common', type: 'power', cost: 0, staminaCost: 0, effects: [{ op: 'applyStatus', target: 'enemy', status: 'burn', stacks: 3 }] });
   assert.equal(rollUpgradeStep(capped, [], 0, upgradeStepRng(1, 'x', 0)), null);
   // Rolling until null always ends, and never past the cap of 10 steps a card can hold.
   const steps = [];
   for (let i = 0; i < 40; i += 1) { const s = rollUpgradeStep(dmg(6), steps, steps.length, upgradeStepRng(3, 'x', steps.length)); if (!s) break; steps.push(s); }
-  assert.ok(steps.length > 0 && steps.length < 40);
+  assert.ok(steps.length > 0 && steps.length < 40, 'the menu is finite: every effect is offered once (draw up to three times)');
 });
 
 test('conditional status effects are never stacked', () => {
@@ -152,49 +156,65 @@ const withPoise = (extra = {}) => dmg(8, { cost: 2, staminaCost: 2, rarity: 'unc
   effects: [{ op: 'damage', target: 'enemy', amount: 8 }, { op: 'poiseDamage', target: 'enemy', amount: 5 }], ...extra });
 const tagsFor = (card) => {
   const out = new Set();
-  for (let i = 0; i < 600; i += 1) for (const s of rollUpgradeOptions(card, [], 0, upgradeStepRng(i, 'x', 0), {}, 3)) {
-    out.add(s.k === 'tag' ? JSON.stringify(s) : s.k);
+  // Late upgrade numbers (stepIndex 9) put the most weight on the rarer, identity and new-effect rolls, so every placed kind turns up.
+  for (let i = 0; i < 1200; i += 1) for (const s of rollUpgradeOptions(card, [], 9, upgradeStepRng(i, 'x', 0), {}, 3)) {
+    // the stored rarity (`r`) is not what these tests look at: they pin the tag a step writes
+    const { r, ...step } = s;
+    out.add(s.k === 'tag' ? JSON.stringify(step) : s.k);
   }
   return out;
 };
 
 test('poise: +max(1, ceil 20%) and only on a card with a poiseDamage effect', () => {
   const poise = [];
-  for (let i = 0; i < 600; i += 1) for (const s of rollUpgradeOptions(withPoise(), [], 0, upgradeStepRng(i, 'x', 0), {}, 3)) if (s.k === 'poise') poise.push(s.n);
-  assert.ok(poise.length > 0 && poise.every((n) => n === 1));
+  const plain = (extra = {}) => withPoise({ tags: ['camp:physical', 'maneuver:attack'], ...extra });
+  for (let i = 0; i < 600; i += 1) for (const s of rollUpgradeOptions(plain(), [], 0, upgradeStepRng(i, 'x', 0), {}, 3)) if (s.k === 'poise') poise.push(s.n);
+  assert.ok(poise.length > 0 && poise.every((n) => n === 1 || n === 2 || n === 4), 'common 1, uncommon x2, rare x4');
+  assert.ok(poise.includes(1));
   assert.ok(!kindsFor(dmg(8)).has('poise'));
-  const big = withPoise({ effects: [{ op: 'damage', target: 'enemy', amount: 8 }, { op: 'poiseDamage', target: 'enemy', amount: 20 }] });
-  assert.ok(rollUpgradeOptions(big, [], 0, upgradeStepRng(1, 'x', 0), {}, 20).some((s) => s.k === 'poise' && s.n === 4));
+  // A Smash card's Poise number never reaches the engine (it is derived from the hit), so it is never offered a Poise step (W25).
+  assert.ok(!kindsFor(withPoise()).has('poise'));
+  const big = plain({ effects: [{ op: 'damage', target: 'enemy', amount: 8 }, { op: 'poiseDamage', target: 'enemy', amount: 20 }] });
+  // a poise step of every rarity is possible: the common one is 20% of 20 (4), the others x2 and x4 up to the +100% guard
+  const sizes = new Set();
+  for (let i = 0; i < 80; i += 1) for (const s of rollUpgradeOptions(big, [], 0, upgradeStepRng(i, 'x', 0), {}, 20)) if (s.k === 'poise') sizes.add(`${s.r || 'common'}:${s.n}`);
+  assert.ok(sizes.has('common:4'), [...sizes].join());
 });
 
-test('range tag steps go melee to reach to ranged and replace the old range tag', () => {
+test('a range step only lengthens melee to reach (never ranged, never back to melee), replaces the old tag and stops after two', () => {
   const seen = tagsFor(withPoise());
   assert.ok(seen.has('{"k":"tag","tag":"range:reach"}'));
-  assert.ok(!seen.has('{"k":"tag","tag":"range:ranged"}'));
+  assert.ok(![...seen].some((k) => k.includes('range:ranged')), 'ranged cards are gone');
+  // Owner, 2026-11-20 (no downgrades): Reach to Melee loses range on a single play, so a reach card is offered no range step.
   const reach = tagsFor(withPoise({ tags: ['camp:physical', 'maneuver:attack', 'range:reach'] }));
-  assert.ok(reach.has('{"k":"tag","tag":"range:ranged"}') && !reach.has('{"k":"tag","tag":"range:reach"}'));
+  assert.ok(![...reach].some((k) => k.includes('range:')), 'a reach card keeps its reach');
+  // A spell already reaches (combatCardProfile defaultRangeFor), so a reach tag would change nothing on it.
+  assert.ok(![...tagsFor(dmg(6, { tags: ['camp:spell', 'maneuver:casting'], damageSchool: 'magic', manaCost: 1 }))].some((k) => k.includes('range:')), 'a spell gets no range step');
   const done = tagsFor(withPoise({ tags: ['camp:physical', 'maneuver:attack', 'range:ranged'] }));
   assert.ok(![...done].some((k) => k.includes('range:')));
+  const twice = rollUpgradeOptions(withPoise(), [{ k: 'tag', tag: 'range:reach' }, { k: 'tag', tag: 'range:melee' }], 2, upgradeStepRng(1, 'x', 2), {}, 30);
+  assert.ok(!twice.some((st) => st.tag?.startsWith('range:')), 'two range changes per card at most');
   assert.ok(![...tagsFor(dmg(6, { effects: [{ op: 'block', target: 'self', amount: 5 }], type: 'skill', tags: ['camp:physical', 'maneuver:defend'] }))].some((k) => k.includes('range:')), 'a block card has no range');
 });
 
-test('targeting flips single and area, the amount x0.75 up or x1.25 up, once per card', () => {
+test('targeting moves an area hit to one enemy (x1.25 up), never one enemy to all; a saved area step still applies (x0.75 up); once per card', () => {
+  // Owner, 2026-11-20 (no downgrades): one enemy to all cuts the hit 25%, so a single-target card is offered no targeting step.
   const single = tagsFor(withPoise());
-  assert.ok(single.has('{"k":"tag","tag":"targeting:area","retarget":"area"}'));
+  assert.ok(![...single].some((k) => k.includes('targeting:')), 'a single-target card keeps its target');
   const area = tagsFor(withPoise({ effects: [{ op: 'damage', target: 'allEnemies', amount: 8 }], tags: ['camp:physical', 'maneuver:attack', 'targeting:area'] }));
   assert.ok(area.has('{"k":"tag","tag":"targeting:single","retarget":"single"}'));
   const flipped = applyUpgradeSteps(withPoise(), [{ k: 'tag', tag: 'targeting:area', retarget: 'area' }]);
   assert.equal(flipped.effects[0].target, 'allEnemies');
   assert.equal(flipped.effects[0].amount, 6);
-  const after = rollUpgradeOptions(withPoise(), [{ k: 'tag', tag: 'targeting:area', retarget: 'area' }], 1, upgradeStepRng(1, 'x', 1), {}, 20);
+  const after = rollUpgradeOptions(withPoise(), [{ k: 'tag', tag: 'targeting:area', retarget: 'area' }], 1, upgradeStepRng(1, 'x', 1), { everyFamily: true }, 20);
   assert.ok(!after.some((s) => s.retarget), 'targeting changes once per card');
   const sweep = tagsFor(withPoise({ tags: ['camp:physical', 'maneuver:sweep', 'targeting:area'] }));
   assert.ok(![...sweep].some((k) => k.includes('targeting:')), 'a sweep stays area');
 });
 
-test('maneuver swaps within attack / smash / ranged once; smash needs 2 SP; spells and others never', () => {
+test('maneuver swaps between attack and smash once (never ranged); smash needs 2 SP; spells and others never', () => {
   const seen = tagsFor(withPoise({ tags: ['camp:physical', 'maneuver:attack'] }));
-  assert.ok(seen.has('{"k":"tag","tag":"maneuver:smash"}') && seen.has('{"k":"tag","tag":"maneuver:ranged"}'));
+  assert.ok(seen.has('{"k":"tag","tag":"maneuver:smash"}') && !seen.has('{"k":"tag","tag":"maneuver:ranged"}'));
   const cheap = tagsFor(withPoise({ cost: 1, staminaCost: 1, tags: ['camp:physical', 'maneuver:attack'] }));
   assert.ok(!cheap.has('{"k":"tag","tag":"maneuver:smash"}'));
   assert.ok(![...tagsFor(withPoise({ tags: ['camp:spell', 'maneuver:casting'], damageSchool: 'magic' }))].some((k) => k.includes('maneuver:')));
@@ -203,25 +223,27 @@ test('maneuver swaps within attack / smash / ranged once; smash needs 2 SP; spel
   assert.ok(![...tagsFor(withPoise({ tags: ['camp:physical', 'maneuver:sweep'] }))].some((k) => k.includes('maneuver:')));
 });
 
-test('school: spells only, any school but the current; element: physical to magic / arcane / holy / fire once', () => {
+test('no school swap is offered (it changes no play); element: physical to magic / arcane / holy / fire once', () => {
   const spell = dmg(6, { tags: ['camp:spell', 'maneuver:casting', 'school:fire'], damageSchool: 'magic', cost: 2, staminaCost: 1, manaCost: 2 });
   const seen = tagsFor(spell);
-  assert.ok(seen.has('{"k":"tag","tag":"school:frost"}') && !seen.has('{"k":"tag","tag":"school:fire"}'));
+  assert.ok(![...seen].some((k) => k.includes('"tag":"school:') && !k.includes('damageSchool')), 'a spell is not offered a bare school swap');
   assert.ok(![...tagsFor(withPoise())].some((k) => k.includes('school:') && !k.includes('damageSchool')), 'a physical card gets no school step (an element step carries its school tag)');
   assert.ok(![...seen].some((k) => k.includes('damageSchool')), 'a magic card gets no element');
   const elements = new Set([...tagsFor(withPoise())].filter((k) => k.includes('damageSchool')).map((k) => JSON.parse(k).damageSchool));
   assert.deepEqual([...elements].sort(), ['arcane', 'fire', 'holy', 'magic']);
-  const spellTwice = rollUpgradeOptions(spell, [{ k: 'tag', tag: 'school:frost' }], 1, upgradeStepRng(1, 'x', 1), {}, 20);
-  assert.ok(!spellTwice.some((s) => s.tag?.startsWith('school:')), 'a school changes once per card');
   const again = rollUpgradeOptions(withPoise(), [{ k: 'tag', damageSchool: 'fire' }], 1, upgradeStepRng(1, 'x', 1), {}, 20);
   assert.ok(!again.some((s) => s.damageSchool), 'element once per card');
 });
 
-test('rank-down adds rank.cantrip to a card that is not basic, once', () => {
-  assert.ok(tagsFor(withPoise()).has('{"k":"tag","tag":"rank.cantrip"}'));
-  assert.ok(!tagsFor(dmg(6, { rarity: 'common' })).has('{"k":"tag","tag":"rank.cantrip"}'), 'a common non-spell is already basic');
-  assert.ok(!tagsFor(withPoise({ tags: ['camp:physical', 'maneuver:smash', 'rank.cantrip'] })).has('{"k":"tag","tag":"rank.cantrip"}'));
-  const again = rollUpgradeOptions(withPoise(), [{ k: 'tag', tag: 'rank.cantrip' }], 1, upgradeStepRng(1, 'x', 1), {}, 20);
+test('rank-down is never rolled at random (a dud on a single play); a card menu naming it gets it on a card that pays Mana and is not basic, once', () => {
+  const mana = (extra = {}) => withPoise({ manaCost: 1, ...extra });
+  assert.ok(!tagsFor(mana()).has('{"k":"tag","tag":"rank.cantrip"}'), 'owner, 2026-11-20: no rank down in a random roll');
+  const menu = (extra = {}) => mana({ upgradeMenu: ['rankDown', 'dmg'], ...extra });
+  assert.ok(!tagsFor(withPoise({ upgradeMenu: ['rankDown', 'dmg'] })).has('{"k":"tag","tag":"rank.cantrip"}'), 'a 0-Mana card would change a tag and nothing else');
+  assert.ok(tagsFor(menu()).has('{"k":"tag","tag":"rank.cantrip"}'));
+  assert.ok(!tagsFor(dmg(6, { rarity: 'common', upgradeMenu: ['rankDown', 'dmg'] })).has('{"k":"tag","tag":"rank.cantrip"}'), 'a common non-spell is already basic');
+  assert.ok(!tagsFor(menu({ tags: ['camp:physical', 'maneuver:smash', 'rank.cantrip'] })).has('{"k":"tag","tag":"rank.cantrip"}'));
+  const again = rollUpgradeOptions(menu(), [{ k: 'tag', tag: 'rank.cantrip' }], 1, upgradeStepRng(1, 'x', 1), {}, 20);
   assert.ok(!again.some((s) => s.tag === 'rank.cantrip'));
 });
 
@@ -231,7 +253,7 @@ test('options are distinct, deterministic, capped at what is eligible, and the f
     const three = rollUpgradeOptions(card, [], 0, upgradeStepRng(i, 'x', 0), {}, 3);
     assert.equal(three.length, 3);
     assert.equal(new Set(three.map((s) => JSON.stringify(s))).size, 3, 'distinct');
-    assert.equal(new Set(three.map((s) => (s.k === 'tag' ? `tag:${s.tag || s.damageSchool}` : s.k))).size, 3, 'distinct options');
+    assert.equal(new Set(three.map((s) => (s.k === 'tag' ? `tag:${s.tag || s.damageSchool}` : s.k === 'fx' ? `fx:${s.fx}` : s.k))).size, 3, 'distinct options');
     assert.deepEqual(three, rollUpgradeOptions(card, [], 0, upgradeStepRng(i, 'x', 0), {}, 3), 'deterministic');
     assert.deepEqual(three[0], rollUpgradeStep(card, [], 0, upgradeStepRng(i, 'x', 0)), 'option 1 is the single roll');
   }
@@ -248,12 +270,12 @@ test('the tag vocabulary a step writes is the one combatCardProfile reads', asyn
   for (const card of cards) assert.equal(rollUpgradeOptions(card, [], 0, upgradeStepRng(1, 'x', 0), {}, 20).some((s) => s.tag === 'rank.cantrip') && upgradeBasic(card), false, card.id);
 });
 
-test('school change is offered to any spell-camp card, damaging or not, and never to a non-spell', () => {
+test('a school swap is no longer offered to anyone (it changes no play), but a saved one still applies', () => {
   const schoolSeen = (card) => [...tagsFor(card)].some((k) => k.includes('"tag":"school:') && !k.includes('damageSchool'));
   for (const id of ['core.mendingTouch', 'core.hexmark']) {
     const card = byId(id);
     assert.ok(card.tags.includes('camp:spell'), id);
-    assert.ok(schoolSeen(card), `${id} offers a school change`);
+    assert.ok(!schoolSeen(card), `${id} is not offered a school swap`);
     // The face stays valid: the school tag is read as the profile's school, nothing else moves.
     const face = applyUpgradeSteps(card, [{ k: 'tag', tag: 'school:frost' }]);
     assert.deepEqual(face.effects, card.effects);
@@ -269,7 +291,7 @@ test('a counter card never gets a range or targeting option; Strike still does',
   assert.ok(counters[0], 'core.counter exists');
   const seen = (card) => {
     const kinds = new Set();
-    for (let i = 0; i < 400; i += 1) for (const s of rollUpgradeOptions(card, [], 0, upgradeStepRng(i, 'x', 0), {}, 20)) kinds.add(s.retarget ? 'targeting' : s.tag?.startsWith('range:') ? 'range' : s.k);
+    for (let i = 0; i < 400; i += 1) for (const s of rollUpgradeOptions(card, [], 0, upgradeStepRng(i, 'x', 0), { everyFamily: true }, 20)) kinds.add(s.retarget ? 'targeting' : s.tag?.startsWith('range:') ? 'range' : s.k);
     return kinds;
   };
   for (const card of counters) {
@@ -279,6 +301,9 @@ test('a counter card never gets a range or targeting option; Strike still does',
   }
   const plain = seen(withPoiseEffect(dmg(6)));
   assert.ok(plain.has('poise') && plain.has('dmg'), 'a non-counter card still gets poise and damage');
+  // Strike hits one enemy at melee: it is offered the longer reach, and (owner, 2026-11-20) no move to all enemies.
   const strike = seen(byId('core.strike'));
-  assert.ok(strike.has('targeting') && strike.has('range'), 'core.strike still gets both');
+  assert.ok(strike.has('range') && !strike.has('targeting'), 'core.strike gets reach, not area');
+  const area = seen({ ...byId('core.strike'), effects: [{ op: 'damage', target: 'allEnemies', amount: 6 }], tags: [...byId('core.strike').tags, 'targeting:area'] });
+  assert.ok(area.has('targeting'), 'an area Strike may move to one enemy');
 });

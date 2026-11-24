@@ -12,6 +12,7 @@ import { buildActMap } from '../src/engine/actmap.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunState } from '../src/model/state.js';
 import { readFileSync } from 'node:fs';
+import { legacyCoreProfile } from './coreLegacyRoutes.mjs';
 const rows=settingsRows(), core=resolveGameProfile('core');
 const available=(key,profile)=>settingsRowAvailable(rows.find(row=>row.key===key),profile);
 test('Core hides legacy-only mechanics in groups, topics and search while retaining real controls',()=>{
@@ -22,7 +23,7 @@ test('Core hides legacy-only mechanics in groups, topics and search while retain
   assert(groups.includes('Opening'), 'Core opening settings are live');
   assert(groups.includes('Deck'),'ordered draw still applies to configured fights');
   for(const key of ['viewPreset','uiScale','fullscreen','musicEnabled','sfxVolume','textSize','tapFloor','reducedMotion','screenShake','playInDeckOrder']) assert(available(key,core),key);
-  assert(!available('askToUpcastAfterTarget',core));assert(!available('mapMode',core));
+  assert(!rows.some(row=>row.key==='askToUpcastAfterTarget'),'the upcast prompt row is gone (owner, 2026-11-20)');assert(!available('mapMode',core));
   assert.equal(settingsSearchHits('skill',true,{}, {profile:core}).length,0);
   assert.deepEqual(settingsSearchHits('',true,{'gameConfig.derivedStatRules.rules.ar.strength':1.5},{changedOnly:true,profile:core}),[]);
   assert.deepEqual(settingsSearchHits('',true,{playInDeckOrder:true},{changedOnly:true,profile:core}).map(hit=>hit.row.key),['playInDeckOrder']);
@@ -38,16 +39,20 @@ test('disabled configured resources/equipment/routes remove their dependent opti
   const display=categoryHtml('General',{settingsGeneralCategory:'Display','settingsGeneralTopic.Display':'Map'},null,null,null,null,'',false,profile);
   assert(!display.includes('data-key="mapZoom"'));assert(display.includes('data-key="viewPreset"'));
 });
-test('Core authors fog, and stored eligible choices remain explicit (owner, 2026-10-19)',()=>{
+test('Core authors the fog map (owner, 2026-11-15), and a pinned fog profile keeps fog over a stale viewer setting (owner, 2026-10-19)',()=>{
   assert.equal(core.modules.routes.mapMode,'fog');
   assert.equal(resolveMapMode({}, {gameProfile:core}),'fog');
-  assert.equal(resolveMapMode({settings:{mapMode:'path'}},{gameProfile:core}),'fog');
+  assert.equal(resolveMapMode({settings:{mapMode:'path'}}, {gameProfile:core}),'fog');
+  const oldCore=legacyCoreProfile();
+  assert.equal(oldCore.modules.routes.mapMode,'fog');
+  assert.equal(resolveMapMode({}, {gameProfile:oldCore}),'fog');
+  assert.equal(resolveMapMode({settings:{mapMode:'path'}},{gameProfile:oldCore}),'fog');
   // The legacy adapter reads its authored fallback rather than a second UI constant.
   const changed={gameProfile:{modules:{routes:{mode:'legacy',mapMode:'path'}}}};
   assert.equal(resolveMapMode({},changed),'path');
 });
-test('a clean real Core map starts partially hidden under fog',()=>{
-  for(const profile of [core]) {
+test('a clean real Core map starts partially hidden under fog (legacy routes content)',()=>{
+  for(const profile of [legacyCoreProfile()]) {
     const registries=bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle,profile)),profile);
     const run=createRunState({seed:3,classId:'reaver',registries});
     run.mapGraph=buildActMap(registries,createRng(3),run.seatOrder[0],1);
@@ -62,7 +67,7 @@ test('active run capabilities win over a future new-game choice',()=>{
   const future=resolveGameProfile({formatVersion:1,core:'ashen.core@2.0.0',modules:{routes:false}});
   const context={active:()=>core,read:()=>future};
   assert.equal(activeSettingsProfile(context),core);
-  assert(!available('askToUpcastAfterTarget',activeSettingsProfile(context)));
+  assert(available('mapZoom',activeSettingsProfile(context)),'the active run has routes, so its map rows stay');
   assert.equal(activeSettingsProfile({read:()=>future}),future);
 });
 
@@ -73,10 +78,11 @@ test('both standalone and in-run overlay settings receive the active profile con
   assert.match(overlay,/settings: ctx.settings,\s+gameProfile: ctx.gameProfile,/);
   assert.match(overlay,/onQuitWithoutSave, gameProfile,/);
 });
-test('the flask setting is filed under Interface > Map & HUD, not Rewards',()=>{
+test('the flask setting is filed under the Interface window, section Map & HUD, not Rewards',async()=>{
   const key='useRestorativeFlasksOutsideCombat';
-  const map=advancedSubgroups(settingsRows(),'Interface').find(g=>g.id==='Map & HUD');
-  assert(map,'Map & HUD subgroup exists');
-  assert(map.rows.some(r=>r.key===key),'Map & HUD holds the flask setting');
+  const { AdvancedGroupModal, AdvancedRowTopic } = await import('../src/ui/models/AdvancedSettingsGroups.js');
+  const row=settingsRows().find(r=>r.key===key);
+  assert.equal(AdvancedGroupModal(row),'interface','the Interface window holds the flask setting');
+  assert.equal(AdvancedRowTopic(row),'Map & HUD','under its Map & HUD section');
   assert(!advancedSubgroups(settingsRows(),'Rewards').some(g=>g.rows.some(r=>r.key===key)),'Rewards no longer holds it');
 });

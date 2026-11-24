@@ -7,7 +7,7 @@
 // No import-time side effects: the global listeners register from
 // installDisplaySettings() / installCardSizeResize(), which main.js calls at the
 // spots the inline registrations used to sit.
-import { applyViewViewport, resolveViewViewport } from './viewViewport.js';
+import { applyViewViewport, resolveViewViewport, VIEW_PRESETS } from './viewViewport.js';
 import { formFactorFor } from './models/FormFactorModel.js';
 import { applyHudVisibility } from './models/HudVisibilityModel.js';
 import { cardLevelsWithOverrides, cardLevelCssPropertiesFor, cardShelfCssProperties, restingWidthPx, levelRestingWidthPx } from './models/CardSizeModel.js';
@@ -18,7 +18,7 @@ import { setCombatPacing } from './animationPace.js';
 import { setAnimSpeed } from './fx.js';
 import { resolveMusicEnabled, AUDIO_DEFAULTS } from './audio.js';
 import { SHIPPED_MUSIC_FOLDER } from '../content/music.js';
-import { resolvePerformanceMode, resolveCombatPacing, effectsEnabled, motionFlags, coarsePointer } from './performance.js';
+import { resolveCombatPacing, effectsEnabled, motionFlags, FxFlags, SurfaceFlags, coarsePointer } from './performance.js';
 import { clearPosePreloads } from './services/posePreloads.js';
 import { scheduleCardFits } from './components/card.js';
 import { updateUprightGate } from './components/upright.js';
@@ -32,7 +32,7 @@ import { configureTooltipSettings } from './components/tooltip.js';
 import { setQuickNav } from './components/quicknav.js';
 import { settingOn, settingsRow, resolveTapSize, showSettingsNotice, clearSettingsNotice, resolveArmamentsPresentation, resolveArmamentsPhonePlacement } from './screens/settings.js';
 import { applyWireframeChoices } from './wireframeChoices.js';
-import { restampModalWireframes } from './components/modalShell.js';
+import { RestampModalWireframes } from './components/modalShell.js';
 import { restampWorkspaceFrames } from './components/w1Workspace.js';
 import { replanCategoryNavs } from './kit/categoryNav.js';
 
@@ -211,7 +211,14 @@ export function layoutForCap(cap, vw, vh) {
   if (!given && typeof window === 'undefined') return { zoom: 1, narrow: false, compact: false, short: false };
   const z = UI.uiScale;
   const w = given ? vw : window.innerWidth, h = given ? vh : window.innerHeight;
-  const clamp = (v) => Math.max(z.min, Math.min(z.max, v));
+  // A mouse-and-keyboard window is not a small screen blown up to fit: Auto stops growing the UI past
+  // balance.ui.uiScale.fineMax there, so a 1920-wide desktop shows more of the game, not a bigger one.
+  // Only Auto (an infinite cap) is held back; a named size the player picked is still honoured, and a
+  // phone (coarse pointer) and every parameterised sweep (no window, no media query) are unchanged.
+  const fine = cap === Infinity && z.fineMax != null && typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    && window.matchMedia('(pointer: fine) and (hover: hover)').matches;
+  const zoomMax = fine ? Math.min(z.max, z.fineMax) : z.max;
+  const clamp = (v) => Math.max(z.min, Math.min(zoomMax, v));
   const fitFor = (dw, dh) => Math.min(w / dw, h / dh);
   const capped = (v) => Math.min(v, cap);
   // One derived band and the same answer on every return path. `gateBelowH`
@@ -261,12 +268,38 @@ export function resolveLayout(uiScale, vw, vh) {
   return layoutForCap(named != null ? named : Infinity, vw, vh);
 }
 
+// While the combat screen is mounted, View = Auto lays out on the form
+// factor's fixed canvas (docs/design/fixed-form-factor-layouts.md). Outside
+// combat Auto is native; a manual View preset wins everywhere.
+let combatCanvas = false;
+
+export function EffectiveViewPreset(viewPreset, combatOn, width, height) {
+  const key = String(viewPreset || 'auto').toLowerCase();
+  if (VIEW_PRESETS[key]) return key;
+  return combatOn ? formFactorFor(width, height, UI.uiScale.formFactor) : 'auto';
+}
+
+export function SetCombatCanvas(on) {
+  on = !!on;
+  if (on === combatCanvas) return;
+  combatCanvas = on;
+  if (!saves) return;
+  const settings = getActiveSettings() || {};
+  applyUiScale(settings);
+  applyCardSizeSettings(settings);
+}
+
 export function applyUiScale(settings) {
   const viewport = window.visualViewport;
   const visibleHeight = viewport && viewport.scale === 1 ? viewport.height : window.innerHeight;
-  const view = applyViewViewport(settings.viewPreset, window.innerWidth, visibleHeight);
+  const effective = EffectiveViewPreset(settings.viewPreset, combatCanvas, window.innerWidth, visibleHeight);
+  const view = applyViewViewport(effective, window.innerWidth, visibleHeight);
+  // A canvas picked by combat Auto is a layout frame, not the player's screen:
+  // the short-screen / turn-your-phone gate is still decided from the real window.
+  const gateFromWindow = !VIEW_PRESETS[String(settings.viewPreset || 'auto').toLowerCase()] && view.preset !== 'auto';
   document.documentElement.style.setProperty('--visible-height', view.height + 'px');
-  const { zoom, narrow, compact, short } = resolveLayout(settings.uiScale, view.width, view.height);
+  const { zoom, narrow, compact, short: canvasShort } = resolveLayout(settings.uiScale, view.width, view.height);
+  const short = gateFromWindow ? resolveLayout(settings.uiScale, window.innerWidth, visibleHeight).short : canvasShort;
   // Set as a CSS var so base.css can compensate the body's width/height for the
   // zoom (avoids the zoom×100vh overflow). Any leftover inline zoom is cleared.
   document.body.style.zoom = '';
@@ -299,6 +332,7 @@ export function applyUiScale(settings) {
   // a gate nobody believes the second time.
   const turned = typeof window === 'undefined'
     ? { short: true }
+    : gateFromWindow ? resolveLayout(settings.uiScale, visibleHeight, window.innerWidth)
     : resolveLayout(settings.uiScale, view.height, view.width);
   // AND ONE CAPABILITY QUERY, FOR THE WORDS ONLY. "Turn your phone upright" read
   // on an 800x410 DESKTOP WINDOW is a false instruction, and a screen that tells
@@ -366,7 +400,7 @@ export function reflexAutoScale() {
   // zoom stays put, so the local width crosses narrowMax with nothing else
   // changing. Gating this on Auto left the attribute stale at exactly the
   // shapes a fixed size is most likely to be small in (#24).
-  applyUiScale((saves.loadMeta().settings) || {});
+  applyUiScale(getActiveSettings() || {});
 }
 
 // A resize fires many times a second; most of the card-size properties come out
@@ -395,11 +429,15 @@ export function applyCardSizeSettings(settings) {
   // and a tool all keep asking one question. Redeclaring `--card-w-glance`
   // inside a media query would have been the later-rule-wins shape that has
   // already produced three defects in this component.
-  const resting = restingWidthPx(resolveViewViewport(settings.viewPreset, window.innerWidth, window.innerHeight).width, levels);
+  // The same visible height applyUiScale used, so both pick one preset.
+  const cardViewport = window.visualViewport;
+  const cardHeight = cardViewport && cardViewport.scale === 1 ? cardViewport.height : window.innerHeight;
+  const cardView = resolveViewViewport(EffectiveViewPreset(settings.viewPreset, combatCanvas, window.innerWidth, cardHeight), window.innerWidth, cardHeight);
+  const resting = restingWidthPx(cardView.width, levels);
   setRootPropertyIfChanged('--card-w-glance', `${resting}px`);
   // Focus and inspect rest the same way: the phone keeps its `mobile` variant, a desktop gets the authored (20% larger) width.
   for (const level of ['focus', 'inspect']) {
-    setRootPropertyIfChanged(`--card-w-${level}`, `${levelRestingWidthPx(level, resolveViewViewport(settings.viewPreset, window.innerWidth, window.innerHeight).width, levels)}px`);
+    setRootPropertyIfChanged(`--card-w-${level}`, `${levelRestingWidthPx(level, cardView.width, levels)}px`);
   }
   // The shelf floors its tracks at a legible width; that floor cannot stand
   // above the resting card it floors, so it is re-projected against the width
@@ -431,6 +469,20 @@ export function applyCardSizeSettings(settings) {
   }
 }
 
+/**
+ * ApplySurfaceFlags(root, settings) — blur and shadows (owner, 2026-11-20): writes
+ * `data-fx-blur` / `data-fx-shadows` = on|off on the root when the player forced
+ * one, and removes it for Auto so styles/perf-lite.css keeps its phones-only rule.
+ */
+export function ApplySurfaceFlags(root, settings = {}) {
+  const flags = SurfaceFlags(settings);
+  for (const kind of Object.keys(flags)) {
+    const name = `fx${kind[0].toUpperCase()}${kind.slice(1)}`;
+    if (flags[kind]) root.dataset[name] = flags[kind];
+    else delete root.dataset[name];
+  }
+}
+
 export function applyDisplaySettings(settings) {
   applyCardArtStyle(settings);
   applyDisplayAppearance(settings);
@@ -456,15 +508,16 @@ export function applyDisplaySettings(settings) {
   document.documentElement.dataset.enemySpawnRow = advancedPresentation.enemySpawnRow;
   document.documentElement.dataset.playerSpawnColumn = advancedPresentation.playerSpawnColumn;
   document.documentElement.dataset.enemySpawnColumn = advancedPresentation.enemySpawnColumn;
-  const quality = resolvePerformanceMode(settings, typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
-  document.documentElement.dataset.performance = quality;
-  // Effects (owner, 2026-10-30): `data-performance` stays the CSS hook (lite = off);
-  // `data-effects` is its readable alias. The fighter-motion options are body
-  // classes (`motion-attack-off`, ...), each independent of Effects.
+  // Effects (owner, 2026-10-30): `data-effects` is the one root hook (off is the old Lite).
+  // The fighter-motion options are body classes (`motion-attack-off`, ...), each independent of Effects.
   document.documentElement.dataset.effects = effectsEnabled(settings) ? 'on' : 'off';
+  // Effects sub-switches: `data-fx-glow="off"` etc., read by FxOff(kind).
+  const fx = FxFlags(settings);
+  for (const kind of Object.keys(fx)) document.documentElement.dataset[`fx${kind[0].toUpperCase()}${kind.slice(1)}`] = fx[kind] ? 'on' : 'off';
+  ApplySurfaceFlags(document.documentElement, settings);
   const motion = motionFlags(settings);
   for (const kind of Object.keys(motion)) document.body.classList.toggle(`motion-${kind}-off`, !motion[kind]);
-  if (quality === 'lite' || settings.reducedMotion) clearPosePreloads();
+  if (!effectsEnabled(settings) || settings.reducedMotion) clearPosePreloads();
   configureTooltipSettings(settings);
   setSpritesEnabled(settings.useSprites !== false);
   document.body.classList.toggle('reduced-motion', settings.reducedMotion === true);
@@ -533,7 +586,7 @@ export function applyDisplaySettings(settings) {
   document.documentElement.dataset.walkedFade = wf;
   // Ambient effects level → data attr read by the title screen (ember count) + CSS.
   const amb = ['off', 'low', 'normal', 'high'].includes(settings.ambient) ? settings.ambient : 'normal';
-  document.documentElement.dataset.ambient = quality === 'lite' ? 'off' : amb;
+  document.documentElement.dataset.ambient = effectsEnabled(settings) ? amb : 'off';
   // Accent theme → CSS variables on the root (falls back to gold).
   const accent = ACCENTS[settings.accent] || ACCENTS.gold;
   const root = document.documentElement.style;
@@ -591,7 +644,7 @@ export function applyDisplaySettings(settings) {
   // this function for a second reason: nothing below it can be skipped by a
   // throw from a door that is already on screen.
   applyWireframeChoices(settings);
-  restampModalWireframes(document);
+  RestampModalWireframes(document);
   restampWorkspaceFrames(document);
   replanCategoryNavs();
 }
@@ -610,6 +663,22 @@ export function installDisplaySettings() {
     });
     window.addEventListener('load', reflexAutoScale);
     setTimeout(reflexAutoScale, 300);
+    // A fixed canvas wider than the window leaves untransformed layout overflow,
+    // and focus / scrollIntoView will scroll the viewport even at overflow:hidden.
+    // While a view preset is active the viewport stays at 0,0.
+    window.addEventListener('scroll', () => {
+      if (document.documentElement.dataset.viewPreset === 'auto') return;
+      if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo(0, 0);
+    }, { passive: true });
+    // The combat canvas follows the combat screen: it mounts as a direct child
+    // of #app and every other screen replaces it. Observed here so no screen
+    // file has to announce itself.
+    const app = document.getElementById('app');
+    if (app && typeof MutationObserver === 'function') {
+      const sync = () => SetCombatCanvas(!!app.querySelector(':scope > .combat'));
+      new MutationObserver(sync).observe(app, { childList: true });
+      sync();
+    }
   }
 }
 

@@ -4,6 +4,7 @@ import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import { applyCombatExpansionCard } from '../src/content/combatExpansionCards.js';
 import { cardFaceLines } from '../src/model/cardFaceText.js';
+import { legacyCrawlingRegistries } from './helpers/legacy-crawling-shot.mjs';
 
 const reg = createRegistries(contentBundle);
 const card = id => applyCombatExpansionCard(reg.cards.get(id));
@@ -15,10 +16,10 @@ test('a mixed damage and poise card reads one damage line with the poise joined'
   assert.match(first, /^Inflict 7 (\w+ )?damage, 4 Poise damage$/);
 });
 
-test('a cleanse card lists its removals, its Barrier gain, and the usable-while detail last', () => {
+test('a cleanse card lists its removals, its Poise gain, and the usable-while detail last', () => {
   const all = text('sanctuaryCleanse');
   assert.ok(all.includes('Remove 1 Sleep, 1 Paralysis, 1 Dazed'), all.join(' | '));
-  assert.ok(all.includes('Gain 3 Barrier'), all.join(' | '));
+  assert.ok(all.includes('Gain 15 Poise'), all.join(' | '));
   assert.match(all.at(-1), /^Usable through Sleep, Paralysis, Dazed$/);
 });
 
@@ -53,16 +54,19 @@ test('without a preview no number is marked up or down', () => {
 });
 
 test('a Defend card labels per-play gains separately from its Entry clause', () => {
-  assert.deepEqual(text('crystalBarrier'), ['Gain 3 Barrier', 'Entry: +1 Precision, Retain']);
+  assert.deepEqual(text('crystalBarrier'), ['Gain 15 Poise', 'Entry: +1 Precision, Retain']);
   // Owner 2026-10-31: Information keeps the Entry rider; the face reading of that line drops it.
   assert.equal(lines('crystalBarrier')[1].faceHtml, 'Retain');
 });
 
 test('a conditional Evade is shown with version-two entry bonuses without duplication', () => {
-  const all = text('crawlingShot');
+  // The legacy Crawling Shot keeps the "While Prone" preparation covered (W25-EvadeCards gave the shipped card Evade stacks and a Retreat).
+  const legacy = legacyCrawlingRegistries();
+  const all = (cardFaceLines(applyCombatExpansionCard(legacy.cards.get('crawlingShot')), null, legacy) || []).map(line => line.html.replace(/<[^>]+>/g, ''));
   const evade = all.filter(line => /Prepare one Evade with Advantage/.test(line));
   assert.deepEqual(evade, ['While Prone: Prepare one Evade with Advantage']);
   assert.ok(all.some(line => line.startsWith('Entry: ')), JSON.stringify(all));
+  assert.ok(text('crawlingShot').some(line => /Evade/.test(line)) && text('crawlingShot').some(line => /\bRetreat\b/.test(line)), 'the shipped card says Evade and Retreat');
 });
 
 test('a card with an effect it cannot phrase returns null', () => {
@@ -96,8 +100,8 @@ test('Unplayable leads the keywords instead of being dropped', () => {
 });
 
 test('a boosted split hit colours both parts', () => {
-  const id = 'cometFragment';
-  assert.match(text(id)[0], /^Inflict \d+ \w+, \d+ \w+ damage/, 'Comet Fragment splits its hit');
+  const id = 'viperStrike'; // Force is all physical now (owner 2026-11-18), so a Blunt and Poison card stands in for the split
+  assert.match(text(id)[0], /^Inflict \d+ \w+, \d+ \w+ damage/, 'Viper Strike splits its hit');
   const def = card(id), index = def.effects.findIndex(e => e.op === 'damage');
   const values = []; values[index] = { op: 'damage', value: def.effects[index].amount * 3, hits: 1 };
   const [first] = cardFaceLines(def, { values }, reg);
@@ -152,7 +156,10 @@ test('a boosted split guard colours both its Block and Ward parts', () => {
 });
 
 test('equal repeated hits that split name both parts and the hit count', () => {
-  assert.match(text('starShower')[0], /^Inflict \d+ \w+, \d+ \w+ damage ×3$/);
+  const def = card('viperStrike'); // Star Shower no longer splits: Force is all physical (owner 2026-11-18)
+  const repeated = { ...def, effects: def.effects.map(effect => (effect.op === 'damage' ? { ...effect, hits: 3 } : effect)) };
+  const [first] = cardFaceLines(repeated, null, reg).map(line => line.html.replace(/<[^>]+>/g, ''));
+  assert.match(first, /^Inflict \d+ \w+, \d+ \w+ damage ×3$/);
 });
 
 test('a charge-added buildup row from the live preview reaches the face, aligned with its value', () => {
@@ -183,7 +190,7 @@ test('custom spell Counter coverage uses compact return and protection lines', (
     assert.ok(all, id + ' uses compact lines');
     const wording = all.map(line => line.html.replace(/<[^>]+>/g, '')).join(' | ');
     assert.match(wording, /Return/);
-    assert.match(wording, /Barrier/);
+    assert.match(wording, /Poise/);
     assert.doesNotMatch(wording, /after all covered damage/);
 
   }

@@ -1,6 +1,10 @@
 /* styles/base.css — palette, reset, typography (GDD §7, sprite style guide) */
 
 :root {
+  /* Hit floaters (owner, 2026-11-14): Block white, Poise yellow, HP red. */
+  --floater-block: #fff;
+  --floater-poise: #ffd34d;
+  --floater-hp: #ff4a4a;
   --accent-rgb: 201, 162, 39; /* --gold as rgb, for glow/halo alpha (swapped by accent theme) */
   /* THE TAP-TARGET FLOOR, and it has one home because it is one fact.
      Sunna's ruling under Law 4 (#37): "a floor of N device px measured after
@@ -30,7 +34,7 @@
      which is loud on the screen and is what `node tools/tapsize.mjs` measures.
      A quietly-correct-looking 44 is the failure Law 0 clause 5 names; a
      missing floor is not quiet. */
-  --tap-floor: calc(var(--tap-target) / var(--ui-zoom, 1));
+  --tap-floor: calc(var(--tap-cap, var(--tap-target)) / var(--ui-zoom, 1));
   /* THE ICON-BUTTON HIT BOX. Close and ☰ reserve the same tap-safe square on
      every component. The close control paints a smaller face inside that box,
      but its pointer, touch, and focus target remains this shared length:
@@ -270,30 +274,6 @@ button {
   cursor: pointer;
   transition: background 120ms, transform 120ms;
 }
-button:hover { background: #2e2517; }
-button:disabled { border-color: var(--line); color: var(--muted); cursor: default; }
-button.subtle { border-color: var(--line-soft); color: var(--parchment); font-size: var(--t-2); padding: 0.6rem 1.4rem; }
-
-/* THE THREE EMPHASES, AND THE ONE THAT WAS MISSING.
-   Measured with the corner census above: the tree had `button` (gold outline),
-   `.subtle` (quiet outline) and `.danger` (red outline) — three ways to say
-   "not the main thing" and NO way to say "this one". So a modal footer said it
-   by accident instead: Load Game leaves BACK and CONTINUE the same size and
-   weight and asks the border colour to carry the difference, and the in-run
-   Settings footer paints Save and Quit in DANGER RED for an act that saves.
-   `.primary` is the missing word. Red is now spent only on loss.
-
-   ONE PER SURFACE is the rule this enables and does not enforce: nothing here
-   can count the buttons in a footer. What it can do is make the emphasis a
-   NAME a reviewer can see in the markup rather than a set of overrides they
-   have to compare pixel by pixel. */
-button.primary {
-  background: color-mix(in srgb, var(--gold) 22%, var(--panel));
-  border-color: var(--gold);
-  color: var(--parchment);
-}
-button.primary:hover { background: color-mix(in srgb, var(--gold) 32%, var(--panel)); }
-button.primary:disabled { background: var(--panel); border-color: var(--line); color: var(--muted); }
 
 /* THE FOCUS RING, ONCE, IN THE HOUSE COLOUR.
    There was no app-wide rule, so anything without its own `:focus-visible`
@@ -336,7 +316,7 @@ button.primary:disabled { background: var(--panel); border-color: var(--line); c
 }
 /* Lite: fade only; a transform animation on a whole screen promotes it to a layer. */
 @keyframes screenInLite { from { opacity: 0; } to { opacity: 1; } }
-:root[data-performance='lite'] #app > * { animation-name: screenInLite; }
+:root[data-effects='off'] #app > * { animation-name: screenInLite; }
 
 /* Accessibility: honor reduced-motion for ALL animation (GDD §6).
    TRANSITIONS ARE OFF, NOT SHORT. The usual snippet sets

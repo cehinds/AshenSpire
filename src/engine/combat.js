@@ -1,22 +1,28 @@
+import { OwnCardRank } from '../model/cardRank.js';
+import { GearManaCost, GearTypeEffectsEnabled, GearRuleTriggered } from '../model/gearEffects.js';
+import { QueueGearTurnGrants, QueueGearCardPlayed, GearFirstTurnSp, RefreshGearItemProps } from './gearHooks.js';
 import { previewEnemyAction } from './enemyActionPreview.js';
 import { CORE2_ACTION_RULES_VERSION, core2ActionPolicyEnabled, core2MultiHitRulesEnabled } from '../model/core2ActionPolicy.js';
+import { InitBandRows, GrantRetreatCard, BandsActive, BandsEnemyAdvance, BandsEnemyBackAtPhase, BandsEnemyHeldBack, BandsEnemyPhaseStart, BandsPlayerTurnEnd, BandsFormationBlock } from './bandRows.js';
 import { initializeCombatRange, assertRangeCardEnabled, quoteRangeActions, addRangeCosts, previewRangeRoutes, paidCounterRange, rangeCardSourceSnapshots } from './combatEngagement.js';
 import { actorRangeKey, engagementBand, rangeBand, bandCap } from '../model/combatEngagement.js';
 import { ownGameProfile } from '../model/ownedGameProfile.js';
 import { gameProfileEnemyRatings } from '../model/gameProfileEnemy.js';
 import { snapshotEnemyKnowledgeRules } from '../model/enemyKnowledgeRules.js';
 import { decayAtTurnStart } from './statuses.js';
+import { ElementTurnStart, ElementTurnEnd } from './elementIdentity.js';
 import { coreStatusPresentation } from '../model/statusPresentation.js';
 import { startingWeaknesses } from './weaknesses.js';
 import { seedElementStatuses } from './elementLightning.js';
 import { scaleOwnElementActions } from './elementRules.js';
-import { damageReceipt, fixCoreEnabled, snapshotFixCoreRules } from '../model/fixCoreMechanics.js';
+import { damageReceipt, fixCoreEnabled, snapshotFixCoreRules, FixCoreCounterStacks } from '../model/fixCoreMechanics.js';
 import { initializeFormationOccupancy } from '../model/formationOccupancy.js';
 import { proposalCardPlan, applyProposalPlan, proposalTurn, proposalRetained } from './proposalStatusRuntime.js';
+import { QueueItemTurnStart, QueueItemSkillPlayed, ItemRetainIds } from './itemPropertyHooks.js';
 import { beginEnemyBurdens, endEnemyBurdens, allowBurdenMove } from './enemyBurdens.js';
-import { selectCardVariant } from './cardBehavior.js';
+import { selectCardVariant, PlayConditionEnemies, PlayConditionMet, ChoiceModeCard } from './cardBehavior.js';
 import { chooseZoneCards, hasCardChoice, returnHiddenCards } from './cardZones.js';
-import { configuredCombat, configuredModule, setProfileStance, profileCardCosts, profileHandSize, profileFallbackDamage, freezeProfile } from './gameProfileCombat.js';
+import { configuredCombat, configuredModule, setProfileStance, profileCardCosts, profileHandSize, profileFallbackDamage, freezeProfile, PacketFaceSplit } from './gameProfileCombat.js';
 import { decayStanceRoundStart } from './combatMatchups.js';
 import { previewCardAttackHit, previewTargetFor, precisionEntryGrant } from './stanceHit.js';
 import { stanceOf, stanceStaminaCost, stanceManaCost, stanceEffectiveness, stanceEntryBonuses } from '../model/stanceRules.js';
@@ -33,9 +39,10 @@ import { combatExpansionEquipment } from '../content/combatExpansionEquipment.js
 import { expandedEquipmentProjection, expandedEnemyProjection } from './combatExpansionEquipment.js';
 import { settleExpandedPools, refreshExpandedLoadout, combatEquipmentPoolProjection } from './combatExpansionProjection.js';
 import { CounterPreviewAgainst } from './combatCounterPreview.js';
-import { tacticalCarrier, counterEffectPreview, prepareTacticalCard, previewTacticalEffects, enqueueCounterWard, enemyMoveCarrier, expandedEnemyMove, primeEnemyCounter, enemyCounterDefensePrimed, wieldedArmament } from './combatCardTactics.js';
-import { clearCombatCounter, startTacticalTurn, setCombatStance, prepareCombatEvade } from './combatMatchups.js';
-import { damagePreviewState, previewDamageHits, previewPoiseDrain } from './combatDamagePreview.js';
+import { tacticalCarrier, AuthoredCounterHp, counterEffectPreview, prepareTacticalCard, previewTacticalEffects, enqueueCounterWard, enemyMoveCarrier, expandedEnemyMove, primeEnemyCounter, enemyCounterDefensePrimed, wieldedArmament } from './combatCardTactics.js';
+import { clearCombatCounter, ExpireCombatCounterAtTurnStart, startTacticalTurn, setCombatStance, prepareCombatEvade } from './combatMatchups.js';
+import { damagePreviewState, previewDamageHits, previewPoiseDrain, PreviewStateSnapshot, PreviewStateRestore } from './combatDamagePreview.js';
+import { NeutralExtraDraw, SweepSplashTargets, SplashCarrier } from './stanceBenefits.js';
 import { hiddenIntentChance, concealIntent, combatIntentStance } from '../model/combatIntentVisibility.js';
 import { initializeCombatKnowledge, rollEnemyKnowledge, knowledgeIntentProjection, predictEnemyIntent, cancelKnowledgeAction } from './enemyKnowledge.js';
 import { proposalIntentRevealUntil } from '../model/proposalIntentReveal.js';
@@ -65,18 +72,22 @@ import { turnDrawCount, endTurnCardFate, validateDiscardChoice, applyDiscardChoi
 import { handRow, scaledCards } from '../model/handRules.js';
 import { FALLBACK_HAND_MAX } from '../model/statRows.js';
 import { cardRatingBonus, clearMeterGuards } from './combatRatings.js';
-import { persistentWardMaximum, persistentPoiseMaximum } from '../model/combatRatings.js';
+import { ChangeAttribute, ClearTurnAttributeBoosts, RestoreLiveStats } from './liveStats.js';
+import { persistentWardMaximum, persistentPoiseMaximum, BarrierPoisePerStack } from '../model/combatRatings.js';
 import * as F from './combatRules.js';
 import * as Reactions from './combatReactions.js';
 import * as Rounds from './combatRoundsAdapter.js';
+import { ApplyPendingLoss, EndBrokenWhenDue } from './brokenRule.js';
 import { clearEnemyReactionRolls } from './enemyReactions.js';
-import { emitEvent, fireOwnerHooks, findEntity, hasEventTriggers } from './triggers.js';
+import { emitEvent, fireOwnerHooks, findEntity, hasEventTriggers, evalPredicate } from './triggers.js';
 import { attachSkillXp } from './skillXp.js';
 import { configuredSkillProgression } from '../model/gameProfileProgression.js';
 import { gameModule } from '../model/gameProfile.js';
 import * as S from '../framework/statusSemantics.js';
 import { resolveCard, passiveSum, passiveMult } from '../model/registries.js';
 import { focusManaDiscount, applyFocusManaDiscount } from '../model/focusMana.js';
+import { SpellCostRules, SpellCostAdjust } from './spellCosts.js';
+import { FluxAfterPlay, ClearFlux, FluxScale, FluxMultiplier } from './elementFlux.js';
 import { ownRestoreFunds, multiHitSpFloor } from '../model/actionCosts.js';
 import { cardKind } from '../model/tree.js';
 import { evaluate } from '../model/formulas.js';
@@ -91,7 +102,7 @@ import { canSwap, canEquip, cycleSet, equipPiece, ownership, swapCostFor, resolv
 // Deck restamping goes through the framework's adopted composition door.
 import { stampDeck, reconcileGrantedCardsInCombat } from '../framework/deckComposition.js';
 import { limitEnemyIds } from '../model/combatLimits.js';
-import { cardChoice, assertCardChoice } from '../model/cardChoices.js';
+import { cardChoice, assertCardChoice, CardModeEffects } from '../model/cardChoices.js';
 import { chargeFlaskId } from '../model/gracerefill.js';
 import { syncConfiguredEnemyProperties, syncLoadoutProperties, syncRelicProperties, syncClassProperties, syncCompanionProperties, syncSigilProperties, propertyMountsOf } from './properties.js';
 
@@ -115,7 +126,7 @@ const QUEUE_GUARD = 10000;
  * Setup events are in combat.eventLog.
  */
 export function createCombat({
-  registries, rng, player, enemyIds: requestedEnemyIds, enemyLevels = [], hpMult = 1, enemyStatuses = [], playerStatuses = [],
+  registries, rng, player, enemyIds: requestedEnemyIds, enemyLevels = [], enemyRows = [], hpMult = 1, enemyStatuses = [], playerStatuses = [],
   // Every enemy's move damage × this (SPEC §13.3 balance.bossTiers: a boss
   // met at a later tier hits harder). Stamped on each enemy entity, so a
   // snapshot carries it; 1 stamps nothing.
@@ -281,6 +292,10 @@ export function createCombat({
   };
   if (fixCoreEnabled(combat)) {
     combat.fixCoreRules = snapshotFixCoreRules(combat);
+    if (gameModule(combat, 'effects')?.spellTraditionsVersion === 1) combat.fixCoreRules.spellTraditionsVersion = 1;
+    else delete combat.fixCoreRules.spellTraditionsVersion;
+    if (gameModule(combat, 'effects')?.retreatRulesVersion === 1) combat.fixCoreRules.retreatRulesVersion = 1;
+    else delete combat.fixCoreRules.retreatRulesVersion;
     // Stamp v2 only when the run's own profile carries the current rules; a run started on an older profile keeps v1.
     combat.core2ActionRulesVersion = Math.min(CORE2_ACTION_RULES_VERSION, gameModule(combat, 'effects')?.core2ActionRulesVersion ?? 1);
     if (combat.reactionRulesVersion === 2) combat.reactionRules.contactPolicy = 'perHit';
@@ -342,23 +357,30 @@ export function createCombat({
 
   initializeFormationOccupancy(combat);
   initializeCombatRange(combat, rangePolicy);
+  InitBandRows(combat, enemyRows);
   if (knowledge) initializeCombatKnowledge(combat, knowledge);
   else if (fixCoreEnabled(combat)) initializeCombatKnowledge(combat, { rules: snapshotEnemyKnowledgeRules(registries) });
   if (configuredCombat(combat)) {
     combat.player.ratings = { ar: 0, dr: 0, pr: 0, ward: 0, poise: poiseMax, ...(player.ratings || {}) };
     combat.player.attributes = { ...(player.attributes || {}) };
     combat.player.ratingSources = structuredClone(player.ratingSources || combat.player.ratingSources || []);
+    if (player.itemProps && Object.keys(player.itemProps).length) combat.player.itemProps = structuredClone(player.itemProps);
     if (fixCoreEnabled(combat)) {
       combat.player.baseEvasionBonus = player.baseEvasionBonus || 0;
       combat.player.basePrecisionBonus = player.basePrecisionBonus || 0;
-      for (const enemy of combat.enemies) {
+      for (const [index, enemy] of combat.enemies.entries()) {
         const definition = registries.enemies.get(enemy.enemyId);
         enemy.attributes = { ...(definition.attributes || {}) };
         enemy.baseEvasionBonus = definition.baseEvasionBonus || definition.evasionBonus || 0;
         enemy.basePrecisionBonus = definition.basePrecisionBonus || definition.precisionBonus || 0;
         enemy.ratings ||= { ar: definition.ar || 0, dr: definition.dr || 0, pr: 0,
           ward: definition.ward || definition.poiseMax || 0, poise: definition.poise || definition.poiseMax || 0 };
-        Object.assign(enemy, gameProfileEnemyRatings(combat,enemy) || {});
+        const { effectiveMaxHp, hpScale, ...ratings } = gameProfileEnemyRatings(combat,enemy,{actLevelled:Number.isSafeInteger(enemyLevels[index])}) || {};
+        Object.assign(enemy, ratings);
+        // An act-levelled elite or boss (enemies.effectiveLevelHp) takes its level's HP; Custom Climb hpMult still scales it.
+        if (Number.isSafeInteger(effectiveMaxHp) && effectiveMaxHp > 0) enemy.hp = enemy.maxHp = hpMult !== 1 ? Math.max(1, Math.round(effectiveMaxHp * hpMult)) : effectiveMaxHp;
+        // Then its tier's HP scale (enemies.hpScaleByTier), on the level HP or the rolled range alike.
+        if (Number.isFinite(hpScale) && hpScale !== 1) enemy.hp = enemy.maxHp = Math.max(1, Math.round(enemy.maxHp * hpScale));
       }
     }
   }
@@ -380,7 +402,7 @@ export function createCombat({
     ...(c.legacyAbility === true ? { legacyAbility: true } : {}),
     ...(c.abilityOfferId ? { abilityOfferId: c.abilityOfferId } : {}),
     ...(c.rewardReceiptId ? { rewardReceiptId: c.rewardReceiptId } : {}),
-    ...(Number.isInteger(c.rank) && c.rank > 1 ? { rank: c.rank } : {}),
+    ...(OwnCardRank(c) > 0 ? { rank: c.rank } : {}), // a stored Rank 1 keeps its badge and slots
     ...(Number.isInteger(c.skillBonus) && c.skillBonus > 0 ? { skillBonus: c.skillBonus } : {}),
     ...(c.acquiredAt !== undefined ? { acquiredAt: structuredClone(c.acquiredAt) } : {}),
     // Equipment numbers ride on the instance (model/loadout.js) — copy them in
@@ -511,6 +533,8 @@ function endCheck(combat) {
 }
 
 function finishCombat(combat, result) {
+  RestoreLiveStats(combat); // every attribute and derived value returns to its fight-start value (HP trimmed)
+  ClearFlux(combat, combat.player); // elemental flux ends with the fight
   combat.result = result;
   combat.phase = 'ended';
   Reactions.finishReactions(combat);
@@ -528,12 +552,16 @@ function startPlayerTurn(combat) {
   returnHiddenCards(combat);
   if (!fixCoreEnabled(combat)) decayStanceRoundStart(combat);
   clearEnemyReactionRolls(combat);
+  // A `thisTurn` boost gained during the enemy phase (a Reaction) ends with that turn, so it is gone before the player acts.
+  S.ClearTurnBoosts(combat, combat.player);
   combat.phase = 'player';
   const p = combat.player;
+  ElementTurnStart(combat, p); // element identity (W25): Burn explosion, Chill, Freeze and Shock, read before the statuses decay
   decayAtTurnStart(combat, p);
   R.beginAbilityTurn(p);
   delete p.combatRetainedCards;
   p.counters.cardsPlayedThisTurn = 0;
+  if (combat.gameProfile?.modules?.gear?.typeEffectsVersion === 1) p.counters.spellsPlayedThisTurn = 0;
   const eqcfg = combat.registries.balance.equipment || {};
   combat.swapsLeft = eqcfg.swapCostKind === 'allowance' ? eqcfg.swapAllowancePerTurn || 0 : 0;
 
@@ -546,20 +574,24 @@ function startPlayerTurn(combat) {
     if (cap != null) p.block = Math.min(p.block, cap);
   }
   reconcileWardBlock(p);
+  if (p.earthBlock) p.earthBlock = Math.min(p.earthBlock, p.block);
   // Poise and Ward guards (gainPoise / gainWard) expire with Block; no
   // retainBlock-style modifier keeps them.
   clearMeterGuards(p);
-  clearCombatCounter(p);
+  ExpireCombatCounterAtTurnStart(combat, p);
   if (combat.combatExpansionVersion === 2) {
     const protection = startTacticalTurn(combat, p);
     if (protection.block) A.gainBlock(combat, p, protection.block, { skipRatingBonus: true, logSource: 'defendStance' });
     if (protection.barrier) A.gainBarrier(combat, p, protection.barrier, { skipRatingBonus: true, logSource: 'defendStance' });
     Blight.beginAshenBlightCycle(combat, p, String(p.combatOwnerCycle));
   }
+  QueueItemTurnStart(combat, p); // W25 step 6: Block and a Poise guard from the player's item properties
+  QueueGearTurnGrants(combat, p, 'start'); // owner, 2026-11-18: gear grants at the start of your turn
 
   // Set energy to base (relics that add energy hook playerTurnStart) — less
   // what a Stagger took (plan phase 8): the loss is owed to the next turn only.
   p.energy = Math.max(0, p.energyMax - (p.pendingActionLoss || 0));
+  if (combat.turn === 1) p.energy = Math.max(0, p.energy + GearFirstTurnSp(p)); // Encumbered: -1 SP on your first turn
   if (configuredCombat(combat)) {
     combat.gameProfileCommands = 0;
     const resources = configuredModule(combat, 'resources');
@@ -570,7 +602,13 @@ function startPlayerTurn(combat) {
   p.pendingActionLoss = 0;
 
   // Draw.
-  A.drawCards(combat, Math.max(1, turnDrawCount(combat) - (combat.combatExpansionVersion === 2 && combat.turn === 1 ? (Blight.ashenBlightBonuses(p).openingHandPenalty || 0) : 0)));
+  // Owner, 2026-11-14 (Wave 2.5): a player holding no stance draws one extra card (stanceBenefits.js). It sits above the hand cap for this turn;
+  // turnDrawCount sets the cap again at the next turn start.
+  const baseDraw = Math.max(1, turnDrawCount(combat) - (combat.combatExpansionVersion === 2 && combat.turn === 1 ? (Blight.ashenBlightBonuses(p).openingHandPenalty || 0) : 0));
+  const restDraw = NeutralExtraDraw(combat, p, combat.turn);
+  if (restDraw > 0) combat.handMax += restDraw;
+  GrantRetreatCard(combat); // rows (W25-BANDS): a retreat weapon puts a free Retreat card in hand first, so it holds a hand slot and the draw fills the rest
+  A.drawCards(combat, baseDraw + restDraw);
 
   // playerTurnStart triggers + owner-relative status/stance hooks.
   combat.emit('playerTurnStart', { turn: combat.turn });
@@ -590,9 +628,12 @@ function endPlayerTurn(combat, discardIds = []) {
 
   // (4) playerTurnEnd triggers first…
   combat.emit('playerTurnEnd', { turn: combat.turn });
+  BandsPlayerTurnEnd(combat); // rows (W25-BANDS): one turn end of the Advance is spent
   proposalTurn(combat,p,'end');
   fireOwnerHooks(combat, p, 'ownerTurnEnd');
+  QueueGearTurnGrants(combat, p, 'end'); // owner, 2026-11-18: gear grants at the end of your turn
   drainQueue(combat);
+  ElementTurnEnd(combat, p); // element identity (W25): Necrotic build-up
   if (combat.result) return;
 
   // …then each card still in hand fires its authored `onTurnEndInHand` effect
@@ -612,6 +653,9 @@ function endPlayerTurn(combat, discardIds = []) {
     if (combat.result) return;
   }
 
+  S.ClearTurnBoosts(combat, p);
+  ClearTurnAttributeBoosts(combat, p);
+  ClearFlux(combat, p); // elemental flux ends with the player's turn (W25-F)
   // …then player status decay (perTurnEnd statuses −1 stack at owner's turn end)…
   S.decayAtTurnEnd(combat, p);
 
@@ -621,6 +665,9 @@ function endPlayerTurn(combat, discardIds = []) {
   // …then refresh ordinary cards, keeping Retain; Ethereal cards exhaust. The
   // fate of each card is the framework's call (src/framework/lifecycle.js);
   // this engine only moves the card and emits the receipt.
+  // W25 step 6: a Retain property keeps its dearest cards (never Ethereal ones) through the discard.
+  const kept = ItemRetainIds(combat, p, (card) => { const def = resolveCombatCard(combat, card); return (def.keywords || []).includes('ethereal') ? null : (Number(def.staminaCost ?? def.cost) || 0) + (Number(def.manaCost) || 0); });
+  if (kept.length) p.combatRetainedCards = [...(p.combatRetainedCards || []), ...kept];
   applyDiscardChoice(combat, discardIds);
   if (Reactions.usesReactions(combat)) {
     combat.reactionHandCleanup = { preserveLockedHand };
@@ -658,17 +705,24 @@ function finishPlayerHand(combat, preserveLockedHand = false) {
 // The enemy turn start (SPEC §4.1 step 5): the start event, then each living enemy loses its block.
 function enemyTurnStart(combat) {
   combat.emit('enemyTurnStart', { turn: combat.turn });
+  BandsEnemyPhaseStart(combat); // rows (W25-BANDS): an empty front row lets the back row step forward
   // Enemies lose their block at the start of THEIR turn.
   for (const e of combat.enemies) {
     if (!e.alive) continue;
     if (!S.getFlag(combat, e, 'retainBlock')) e.block = 0;
+    if (e.earthBlock) e.earthBlock = Math.min(e.earthBlock, e.block);
     reconcileWardBlock(e);
     clearMeterGuards(e);
-    clearCombatCounter(e);
+    ExpireCombatCounterAtTurnStart(combat, e);
     if (combat.combatExpansionVersion === 2) {
       const protection = startTacticalTurn(combat, e);
       if (protection.block) A.gainBlock(combat, e, protection.block, { skipRatingBonus: true, logSource: 'defendStance' });
       if (protection.barrier) A.gainBarrier(combat, e, protection.barrier, { skipRatingBonus: true, logSource: 'defendStance' });
+    }
+    const formation = BandsFormationBlock(combat, e); // rows (W25-BANDS rule 8): two or more in a row hold the line
+    if (formation > 0) { // flat +data Block: gainBlock would add the enemy's Defense rating, so the same blockCap clamp gainBlock applies is taken here
+      const cap = S.getCap(combat, e, 'blockCap'), gain = cap != null ? Math.max(0, Math.min(formation, cap - (e.block || 0))) : formation;
+      if (gain > 0) { e.block = (e.block || 0) + gain; combat.emit('blockGained', { targetId: e.id, amount: gain, total: e.block, source: 'formation' }); }
     }
   }
   drainQueue(combat);
@@ -677,6 +731,8 @@ function enemyTurnStart(combat) {
 // One enemy's own turn start: its owner-relative hooks (DoT ticks etc.) and, expanded, its status
 // recovery. Leaves the enemy dead when a tick killed it.
 function enemyOwnerTurnStart(combat, enemy) {
+  ElementTurnStart(combat, enemy); // element identity (W25)
+  if (!enemy.alive) return;
   decayAtTurnStart(combat, enemy);
   if (fixCoreEnabled(combat)) {
     // A Poise break (Staggered stance) took SP from this turn's pool; it is owed once.
@@ -831,13 +887,18 @@ function enemyPhase(combat) {
       proposalTurn(combat,enemy,'end');
       fireOwnerHooks(combat, enemy, 'ownerTurnEnd');
       drainQueue(combat);
+      ElementTurnEnd(combat, enemy); // element identity (W25)
       if (combat.result) return;
       if (enemy.alive) S.decayAtTurnEnd(combat, enemy);
       if (combat.combatExpansionVersion === 2) Control.endControlTurn(combat, enemy);
+      // Broken ends with the turn whose action it lost: the enemy's Poise refills to full (Wave 3).
+      if (enemy.alive) EndBrokenWhenDue(combat, enemy);
     }
   }
 
   combat.emit('enemyTurnEnd', { turn: combat.turn });
+  // The player's Broken lasts through the round after the break (its short turn and the enemy phase that answers it).
+  if (combat.player.alive) EndBrokenWhenDue(combat, combat.player);
   drainQueue(combat);
   delete combat.reactionCursor;
 }
@@ -889,10 +950,28 @@ function executeMovePayload(combat, enemy, move, moveId, { spPayment } = {}) {
   const actions = enemyMoveActions(combat, enemy, move, moveId, carrier);
   const rangeQuote = quoteRangeActions(combat, enemy, actions, { route: 'advance', preview: true });
   const totalSp = spCost + (rangeQuote?.advanceSp || 0);
+  // Rows (owner 2026-11-18): a back-row enemy holding Retreat stacks cannot close with the Advance an attack carries (that Advance
+  // would only spend a stack), so a melee move that needs one is not played as if in range: the enemy plays its own step forward
+  // (which spends one stack) when it can afford it, else the move is refused and spends nothing.
+  // A charged (prepaid) melee resolving from the back row cannot reach either: it spends one stack as its approach and fizzles (its SP was paid at the charge).
+  if (prepaid && BandsEnemyHeldBack(combat, enemy) && quoteRangeActions(combat, enemy, actions, { route: 'advance' })?.advanceSp > 0) {
+    BandsEnemyAdvance(combat, enemy, 'advance');
+    combat.emit('enemyMoveUnavailable', { sourceId: enemy.id, moveId, required: totalSp, available: Rounds.enemyAvailableSp(enemy), resource: 'range' });
+    return 'refused';
+  }
+  if (!prepaid && rangeQuote?.advanceSp > 0 && BandsEnemyHeldBack(combat, enemy)) {
+    const def = combat.registries.enemies.get(enemy.enemyId), closingId = def.rangeClosingMove, closing = def.moves[closingId];
+    const closingEligible = closing && closingId !== moveId && !closing.reaction && (!closing.locked || enemy.unlockedMoves.includes(closingId))
+      && closing.effects?.some(effect => effect.op === 'moveEngagement') && Rounds.enemyMoveSp(closing, { enemy, moveId: closingId, combat }) <= Rounds.enemyAvailableSp(enemy);
+    if (closingEligible) return executeMovePayload(combat, enemy, closing, closingId);
+    combat.emit('enemyMoveUnavailable', { sourceId: enemy.id, moveId, required: totalSp, available: Rounds.enemyAvailableSp(enemy), resource: 'range' });
+    return 'refused';
+  }
   if (fixCoreEnabled(combat)) {
     const available=core2ActionPolicyEnabled(combat) ? Rounds.enemyAvailableSp(enemy) : enemy.fixCoreStaminaRemaining ?? enemy.maxStamina ?? Rounds.enemyPool(combat.registries.enemies.get(enemy.enemyId));
     const required = prepaid ? Math.max(0, (rangeQuote?.advanceSp || 0) - spPayment.advanceSp) : totalSp;
-    if(!prepaid && required>available && rangeQuote?.advanceSp > 0) {
+    // Rows (W25-BANDS): a back-row melee move is planned as the step forward when it needs one, so this swap is only the SP one: the move shown is the move done.
+    if(!prepaid && rangeQuote?.advanceSp > 0 && required>available) {
       const def = combat.registries.enemies.get(enemy.enemyId), closingId = def.rangeClosingMove, closing = def.moves[closingId];
       const closingEligible = !core2ActionPolicyEnabled(combat) || (!closing?.reaction && (!closing?.locked || enemy.unlockedMoves.includes(closingId)));
       if (closingEligible && closing && closingId !== moveId && closing.effects?.some(effect => effect.op === 'moveEngagement') && Rounds.enemyMoveSp(closing,{enemy,moveId:closingId,combat}) <= available) return executeMovePayload(combat, enemy, closing, closingId);
@@ -982,6 +1061,9 @@ function rollIntents(combat, isFirstTurn = false) {
     delete enemy.actorIntentRevealed;
     if (!enemy.alive) continue;
     if (enemy.pendingMove) {
+      // Broken in its own turn (Wave 3): the held charge is its lost next action and is cancelled with its charge.
+      ApplyPendingLoss(combat, enemy);
+      if (!enemy.pendingMove) continue;
       // A committed delayed move stays telegraphed until it resolves.
       if (enemy.intent) enemy.intent = { ...enemy.intent, pending: true };
       continue;
@@ -995,11 +1077,15 @@ function rollIntents(combat, isFirstTurn = false) {
     const moveId = Rounds.takePlannedMove(combat, enemy, def, { isFirstTurn, pick: (e, d, maxSp, pricing = combat) => weightedMovePick(pricing, e, d, maxSp) });
     if (moveId == null) {
       enemy.intent = { kind: 'unknown', moveId: null };
+      ApplyPendingLoss(combat, enemy);
       continue;
     }
     presentIntent(combat, enemy, def, moveId);
+    if (enemy.headApproachFor && enemy.intent?.moveId === moveId) enemy.intent.approachFor = enemy.headApproachFor;
     // The pool's planned moves play after the head in the enemy phase (enemyPhase), so the plan is due this turn.
     enemy.planDue = true;
+    // An enemy Broken in its own turn loses the head of this plan (Wave 3): its intent reads Broken, the rest of the plan stays.
+    ApplyPendingLoss(combat, enemy);
     drainQueue(combat);
   }
 }
@@ -1015,10 +1101,10 @@ function revalidateEnemyPlans(combat) {
     const head = enemy.intent;
     if (!enemy.alive || !enemy.planDue || enemy.pendingMove || enemy.skipNextTurn || !head?.moveId || head.resolved) continue;
     const def = combat.registries.enemies.get(enemy.enemyId);
-    const before = [{ moveId: head.moveId }, ...(enemy.plannedMoves ?? [])];
-    const kept = Rounds.trimEnemyPlan(enemy, def, before, { combat });
+    const before = [{ moveId: head.moveId, ...(head.approachFor ? { approachFor: head.approachFor } : {}) }, ...(enemy.plannedMoves ?? [])];
+    const kept = Rounds.trimEnemyPlan(enemy, def, before, { combat, projectBands: true });
     const ids = rows => rows.map(row => row.moveId).join(',');
-    if (ids(kept) === ids(before)) { enemy.plannedMoves = kept.slice(1); continue; }
+    if (ids(kept) === ids(before)) { enemy.plannedMoves = kept.slice(1); if (enemy.intent && kept[0]) { if (kept[0].approachFor) enemy.intent.approachFor = kept[0].approachFor; else delete enemy.intent.approachFor; } continue; }
     // The plan is the tail of movesHistory (each pick was recorded when made): rewrite it so maxConsecutive sees what will play.
     const history = enemy.movesHistory, start = history.length - before.length;
     if (start >= 0 && ids(before) === history.slice(start).join(',')) history.splice(start, before.length, ...kept.map(row => row.moveId));
@@ -1032,9 +1118,18 @@ function revalidateEnemyPlans(combat) {
       enemy.planDue = false;
       continue;
     }
-    presentIntent(combat, enemy, def, kept[0].moveId);
+    if (kept.bandFlip) reshowIntent(combat, enemy, def, kept[0]);
+    else presentIntent(combat, enemy, def, kept[0].moveId);
     drainQueue(combat);
   }
+}
+
+// Shows a move again with no roll (rows, W25-BANDS): a back-row enemy's attack and its step forward trade places when the player's Advance
+// changes, and the visibility already rolled for this turn's intent stands. Nothing is drawn from the fight's rng.
+function reshowIntent(combat, enemy, def, entry) {
+  clearCombatCounter(enemy);
+  enemy.intent = { ...buildIntent(def.moves[entry.moveId], entry.moveId, enemy, combat), ...(entry.approachFor ? { approachFor: entry.approachFor } : {}) };
+  primeEnemyCounter(combat, enemy, def.moves[entry.moveId], entry.moveId);
 }
 
 // Shows a move as the enemy's intent: its box, stance, visibility roll and counter priming. The head of a turn and
@@ -1066,7 +1161,7 @@ function weightedMovePick(combat, enemy, def, maxSp = Infinity) {
   const canClose = policy && !closing?.reaction && (!closing?.locked || enemy.unlockedMoves.includes(closingId))
     && closing?.effects?.some(effect => effect.op === 'moveEngagement')
     && Rounds.enemyMoveQuote(closing, { enemy, moveId: closingId, combat }).totalSp <= maxSp;
-  const replacements = new Map();
+  const replacements = new Map(), rowIds = new Set();
   // A retreat (a move with its own retreatWeight) is offered only while the fight is closer than the enemy
   // prefers; maxConsecutive keeps it from repeating back to back, so the player is not chased out of reach forever.
   const wantsDistance = policy && combat.rangeState?.policy.enabled && def.startingRange !== undefined
@@ -1077,6 +1172,8 @@ function weightedMovePick(combat, enemy, def, maxSp = Infinity) {
       if (mv.reaction || (mv.locked && !enemy.unlockedMoves.includes(id))) return false;
       if (!policy) return Rounds.enemyMoveSp(mv, { enemy, moveId: id, combat }) <= maxSp;
       const quote = Rounds.enemyMoveQuote(mv, { enemy, moveId: id, combat });
+      // Rows (W25-BANDS): from the back row a move that needs an Advance is planned as the step forward ("Approaching").
+      if (canClose && quote.advanceSp > 0 && id !== closingId && BandsEnemyBackAtPhase(combat, enemy) && quote.totalSp <= maxSp) { replacements.set(id, closingId); rowIds.add(id); return true; } // only an affordable attack hides behind the step: the stored approachFor attack must fit the pool when it returns
       if (quote.totalSp <= maxSp) return true;
       // Preserve the authored attack choice when only its approach is too
       // expensive. Commit its owned, affordable closing move in the forecast,
@@ -1104,14 +1201,14 @@ function weightedMovePick(combat, enemy, def, maxSp = Infinity) {
 
   const weightOf = mv => mv.retreatWeight ?? mv.weight;
   const total = pool.reduce((acc, [, mv]) => acc + weightOf(mv), 0);
-  if (total <= 0) return replacements.get(pool[0][0]) ?? pool[0][0];
+  const settle = id => { const to = replacements.get(id) ?? id; enemy.approachFor = rowIds.has(id) ? id : undefined; return to; };
+  if (total <= 0) return settle(pool[0][0]);
   let r = combat.rng.float('enemyAI') * total;
   for (const [id, mv] of pool) {
     r -= weightOf(mv);
-    if (r < 0) return replacements.get(id) ?? id;
+    if (r < 0) return settle(id);
   }
-  const last = pool[pool.length - 1][0];
-  return replacements.get(last) ?? last;
+  return settle(pool[pool.length - 1][0]);
 }
 
 function buildIntent(move, moveId, enemy = null, combat = null) {
@@ -1321,6 +1418,7 @@ function doSwapArmament(combat, { slotId, setIndex }) {
   // The hand now holds a different set: its old piece's properties leave with
   // it and the new piece's arrive (source ownership, engine/properties.js).
   syncLoadoutProperties(combat);
+  RefreshGearItemProps(combat);
   if (activeBefore !== combat.loadout.active[slotId]) {
     combat.equipmentChanged = true;
     const currentFor = { maxHp: 'hp', maxMana: 'mana', maxStamina: 'stamina' };
@@ -1457,6 +1555,7 @@ function doChangeEquipment(combat, { slotId, setIndex, pieceId = null }) {
   // Unmount the outgoing piece's properties and mount the incoming piece's,
   // now that equipPiece has committed (engine/properties.js).
   syncLoadoutProperties(combat);
+  RefreshGearItemProps(combat);
   const poolAfter = combatEquipmentPoolProjection(combat);
   if (cfg.swapCostKind === 'allowance') combat.swapsLeft -= 1;
   else p.stamina -= price.cost;
@@ -1540,13 +1639,15 @@ function effectiveCost(combat, def) {
 // What playing this card costs right now, in every pool: Actions (X spends
 // them all), Mana and Stamina, weight class and relic reductions applied. The
 // one pricing doPlayCard pays, exported so a bot can ask before it plays.
-export function resolvedCardPlayCosts(combat, def) {
-  return resolvedCardPriceReceipt(combat, def).paid;
+export function resolvedCardPlayCosts(combat, def, { choice = null } = {}) {
+  return resolvedCardPriceReceipt(combat, def, choice).paid;
 }
 
 // Restore cards show their full discounted price, although their own restore
 // funds part of the payment. Keep both amounts before payment clamps to zero.
-function resolvedCardPriceReceipt(combat,def) {
+function resolvedCardPriceReceipt(combat,def,choice=null) {
+ def=ChoiceModeCard(def,choice);
+ def=CardModeEffects(def,def.selectedChoice);
  const result=baseCardPriceReceipt(combat,def),status=proposalCardPlan(combat,combat.player,def);
  if(status.staminaTax || status.manaTax) {
   result.paid={...result.paid,energy:result.paid.energy+status.staminaTax,stamina:result.paid.stamina+status.staminaTax,mana:result.paid.mana+status.manaTax};
@@ -1554,11 +1655,21 @@ function resolvedCardPriceReceipt(combat,def) {
  }
  // Focus (owner, 2026-11-01): in the Prepared stance a held Focus armament takes Mana off a magic card's final price, floored at 0, so the face badge,
  // affordability checks, the bot and the payment all read the same number.
- const focus=focusManaDiscount(combat.registries,combat.loadout,combat.player?.classId,def,combat.player);
+ // Owner, 2026-11-15 (W25-F): a fight with `spellCosts` rules prices every spell through engine/spellCosts.js instead (+1 Mana, +1 Stamina unless a cantrip,
+ // Prepared -1 Stamina; old saved gear keeps Focus in any stance). Current gear applies its Prepared-only Focus and robe rules once at the final Mana price.
+ if(SpellCostRules(combat)) {
+  const paid=SpellCostAdjust(combat,def,{stamina:result.paid.stamina,mana:result.paid.mana}),shown=SpellCostAdjust(combat,def,{stamina:result.display.stamina,mana:result.display.mana});
+  result.paid={...result.paid,mana:paid.mana,stamina:paid.stamina,...(def.cost==='X' ? {} : {energy:paid.stamina})};
+  result.display={...result.display,mana:shown.mana,stamina:shown.stamina,...(def.cost==='X' ? {} : {action:shown.stamina})};
+  return result;
+ }
+ const focus=GearTypeEffectsEnabled(combat) ? 0 : focusManaDiscount(combat.registries,combat.loadout,combat.player?.classId,def,combat.player);
  if(focus>0) {
   result.paid={...result.paid,mana:applyFocusManaDiscount(result.paid.mana,focus)};
   result.display={...result.display,mana:applyFocusManaDiscount(result.display.mana,focus)};
  }
+ result.paid={...result.paid,mana:GearManaCost(def,result.paid.mana)};
+ result.display={...result.display,mana:GearManaCost(def,result.display.mana)};
  return result;
 }
 function baseCardPriceReceipt(combat, def) {
@@ -1576,8 +1687,9 @@ function baseCardPriceReceipt(combat, def) {
   // Silenced (v2): each stack adds 1 SP to a spell-camp card. An X card already spends every point.
   const silenced = combat.combatExpansionVersion === 2 && def.cost !== 'X' ? spellCardCostSurcharge(combat.player, def) : 0;
   const cardMana = Math.max(0, pools.mana + (def.upcastSurcharge || 0));
+  const grown = def.modeCostGrowthApplied?.stamina || 0;
   const fullStamina = def.cost === 'X' ? combat.player.stamina + (def.upcastSurcharge || 0)
-    : Math.max(0, stanceStaminaCost(effectiveCost(combat, def), combat.player, def, combat, cardMana) + (def.upcastSurcharge || 0) + silenced);
+    : Math.max(0, stanceStaminaCost(effectiveCost(combat, def) - grown, combat.player, def, combat, cardMana) + grown + (def.upcastSurcharge || 0) + silenced);
   const fullMana = stanceManaCost(Math.max(0, pools.mana + (def.upcastSurcharge || 0)
     - R.matchingAbilityCharges(combat.player, { ...def, type: cardKind(def), authoredTags: def.cardTags || def.tags }).manaDiscount), combat.player, def, combat);
   const stamina = def.cost === 'X' ? fullStamina : Math.max(0, fullStamina - funds.stamina);
@@ -1588,19 +1700,21 @@ function baseCardPriceReceipt(combat, def) {
   };
 }
 
-function playCosts(combat, def) { return resolvedCardPlayCosts(combat, def); }
+function playCosts(combat, def, choice=null) { return resolvedCardPlayCosts(combat, def, {choice}); }
 
 /** cardPlayCosts(combat, cardInstanceId) → { energy, mana, stamina } for a card in hand. */
-export function cardPlayCosts(combat, cardInstanceId, upcastRanks) {
+export function cardPlayCosts(combat, cardInstanceId, upcastRanks, { choice = null } = {}) {
   const inst = combat.piles.hand.find((c) => c.instanceId === cardInstanceId);
   if (!inst) throw new Error(`Card '${cardInstanceId}' is not in hand`);
   const def = resolveCombatCard(combat, inst, { upcastRanks });
-  return preparedPlayCosts(combat, inst, def);
+  return preparedPlayCosts(combat, inst, def, undefined, choice);
 }
 
 // A card's price as its play pays it: after its cardPreparing triggers (a preparing discount or surcharge), on a
 // detached preview when anything listens. `targetId` aims the preview's preparing event.
-function preparedPlayCosts(combat, inst, def, targetId) {
+function preparedPlayCosts(combat, inst, def, targetId, choice=null) {
+  def = ChoiceModeCard(def, choice);
+  def = CardModeEffects(def, def.selectedChoice);
   // cardPreparing has no ledger side effect in recordAbilityEvent/skill XP.
   // With no listener or queued work it cannot change any input to playCosts.
   // Custom buses, paused/resolving actions and all hook sources keep the exact
@@ -1610,8 +1724,8 @@ function preparedPlayCosts(combat, inst, def, targetId) {
     && combat._emitEvent === emitEvent && Array.isArray(combat.queue) && combat.queue.length === 0
     && !hasCardChoice(combat) && !combat._abilityAction && !combat._emitDepth
     && !combat._foundationTransaction
-    && !hasEventTriggers(combat, 'cardPreparing', { cardTags: def.cardTags || def.tags || [] })) return playCosts(combat, def);
-  return playCosts(preparingPreview(combat, inst, def, targetId), def);
+    && !hasEventTriggers(combat, 'cardPreparing', { cardTags: def.cardTags || def.tags || [] })) return playCosts(combat, def, choice);
+  return playCosts(preparingPreview(combat, inst, def, targetId), def, choice);
 }
 
 // The ability kind a card plays with: its authored kind, else spell
@@ -1637,11 +1751,12 @@ function actionCardCarrier(combat, source, def, inst, kind, committed = false)
         cardId: inst.cardId,
         upgraded: inst.upgraded,
         ...(inst.upgradeSteps?.length ? { upgradeSteps: inst.upgradeSteps } : {}),
-        ...(inst.rank > 1 ? { rank: inst.rank } : {}),
+        ...(OwnCardRank(inst) > 0 ? { rank: inst.rank } : {}),
         ...(inst.skillBonus > 0 ? { skillBonus: inst.skillBonus } : {}),
         type: kind,
         tags: def.cardTags ?? (def.tags?.length ? def.tags : undefined),
         attack: def.attack,
+        ...(def.gear ? { gear: def.gear } : {}),
         sourceHand: inst.sourceHand,
         derivedTags,
         // Tactical projection can replace tags. Trigger predicates still read the authored row.
@@ -1719,7 +1834,13 @@ function emitPreparing(clone, inst, def, targetId) {
 export function cardChoicePlan(combat, cardInstanceId) {
   const inst = combat.piles.hand.find((c) => c.instanceId === cardInstanceId);
   if (!inst) throw new Error(`Card '${cardInstanceId}' is not in hand`);
-  return cardChoice(combat.registries, resolveCombatCard(combat, inst), combat.player.classId, combat.player.stanceId);
+  const plan = cardChoice(combat.registries, resolveCombatCard(combat, inst), combat.player.classId, combat.player.stanceId);
+  if (plan?.kind !== 'mode') return plan;
+  return { ...plan, options: plan.options.map(option => {
+    const preview = previewCard(combat, cardInstanceId, undefined, undefined, {choice: option.id});
+    const costs = {energy: preview.cost, stamina: preview.staminaCost || 0, mana: preview.manaCost || 0};
+    return {...option, costs, affordable: combat.player.energy >= costs.energy && combat.player.stamina >= costs.stamina && combat.player.mana >= costs.mana};
+  }) };
 }
 
 function doPlayCard(combat, { cardInstanceId, targetId, choice, upcastTier, upcastRanks, rangeRoute }) {
@@ -1736,12 +1857,14 @@ function doPlayCard(combat, { cardInstanceId, targetId, choice, upcastTier, upca
   if (!Control.controlGate(combat, p, def).allowed) throw F.playRefusal('Recover from the active control statuses before playing cards', 'controlled');
   if (p.ashenBlight?.milestones?.some(row => row.path === null)) throw new Error('Choose the pending Ashen Blight feat first');
   const chosen = assertCardChoice(cardChoice(combat.registries, def, p.classId), choice);
+  def = ChoiceModeCard(def, chosen);
 
   if (combat.registries.framework.isUnplayable(def)) throw F.playRefusal(`'${def.name}' is unplayable`, 'unplayable');
 
   const isX = def.cost === 'X';
   let { energy: cost, mana: manaCost, stamina: staminaCost } = playCosts(combat, def);
   def=selectCardVariant(combat,def,{energy:cost,mana:manaCost,stamina:staminaCost},targetId ? findEntity(combat,targetId) : null);
+  def = CardModeEffects(def, chosen);
 
   const players = [{ id: p.id, alive: p.alive, connected: true }];
   const targetPlan = cardTargetPlan(def, p.id, combat.enemies, players, { solo: true });
@@ -1754,9 +1877,11 @@ function doPlayCard(combat, { cardInstanceId, targetId, choice, upcastTier, upca
     target = findEntity(combat, targetId);
     if (!target || !target.alive) throw new Error(`Invalid target '${targetId}'`);
   } else if (needsEnemyTarget(def) || chargedEnemyTarget) {
-    target = combat.enemies.find((e) => e.alive) || null;
+    // An unaimed card with a play condition takes the first living enemy that meets it.
+    target = (def.playIf && PlayConditionEnemies(combat, def)[0]) || combat.enemies.find(e => e.alive) || null;
     if (!target) throw new Error('No living enemy to target');
   }
+  if (!PlayConditionMet(combat, def, target)) throw F.playRefusal(`'${def.name}' cannot be played now`, 'unplayable');
 
   // WHAT THE CARD IS comes from its kind tag (model/tree.js cardKind), never
   // from `def.type` — every reader downstream (the attack counter, the
@@ -1787,7 +1912,7 @@ function doPlayCard(combat, { cardInstanceId, targetId, choice, upcastTier, upca
   const before = { ...R.beforeAbilityPlay(combat, p), cardTargetsAllEnemies: R.cardTargetsAllEnemies(def) };
   A.preflightCardHp(combat, def, p, target, before);
   if (combat.combatExpansionVersion === 2) {
-    const check = playCosts(preparingPreview(combat, inst, def, targetId), def);
+    const check = playCosts(preparingPreview(combat, inst, def, def.playIf ? target?.id : targetId), def);
     if (p.energy < check.energy) throw F.playRefusal('Not enough Stamina or Mana', 'cost', { resource: 'stamina', need: check.energy, have: p.energy });
     if (p.mana < check.mana) throw F.playRefusal('Not enough Stamina or Mana', 'cost', { resource: 'mana', need: check.mana, have: p.mana });
     const payment = Blight.payAshenBlight(combat, p, { amount: def.ashenBlightCost || 0, receiptId: `${combat.combatKey}:${p.combatOwnerCycle}:${p.counters.cardsPlayedThisCombat + 1}:${inst.instanceId}`, combatKey: combat.combatKey });
@@ -1795,6 +1920,7 @@ function doPlayCard(combat, { cardInstanceId, targetId, choice, upcastTier, upca
     if (payment.terminal) {
       p.energy -= check.energy; p.mana -= check.mana;
       combat.piles.hand.splice(idx, 1); combat.piles.exhaust.push(inst);
+      RestoreLiveStats(combat);
       p.hp = 0; p.alive = false; combat.phase = 'ended'; combat.result = 'defeat';
       Reactions.finishReactions(combat);
       combat.emit('ashenBlightLost', { targetId: p.id, reason: 'threshold' }); return;
@@ -1844,7 +1970,7 @@ function doPlayCard(combat, { cardInstanceId, targetId, choice, upcastTier, upca
   }
   // Enqueue the card's own effects first, then announce the play — triggers
   // reacting to cardPlayed enqueue after the card's effects (FIFO).
-  R.recordAbilityCard(p, cardRef, manaCost);
+  R.recordAbilityCard(p, cardRef, manaCost, def.choiceModeGrowth ? chosen : null);
   R.consumeAbilityCharges(p, charges.keys);
   if (charges.keys.length) combat.emit('cardChargeConsumed', { keys: charges.keys, cardId: inst.cardId, sourceId: p.id });
   combat.pendingAbilityPlay = { instance: inst, ref: cardRef, kind, printedManaCost: def.manaCost || 0, targetId: target?.id || null, before };
@@ -1884,6 +2010,9 @@ function doPlayCard(combat, { cardInstanceId, targetId, choice, upcastTier, upca
     manaSpent: manaCost,
     staminaSpent: staminaCost,
   });
+  QueueItemSkillPlayed(combat, p, def); // W25 step 6: the first skill each turn draws
+  const gearStrengthGrants = QueueGearCardPlayed(combat, p, def, cardRef); // owner, 2026-11-18: what playing a card grants (gear play grants)
+  if (gearStrengthGrants.length) combat.pendingAbilityPlay.gearStrengthGrants = gearStrengthGrants;
   drainQueue(combat);
   // An enemy reaction window on this card's own root: it resolves when the root resumes.
   if (Reactions.deferRootPlay(combat)) return;
@@ -1928,8 +2057,10 @@ function enemyHalted(combat, enemy) {
 function finishAbilityPlay(combat) {
   const play = R.abilityResolved(combat);
   if (!play) return;
+  for (const amount of play.gearStrengthGrants || []) ChangeAttribute(combat, combat.player, 'strength', amount, { thisTurn: true });
   const inst = play.instance;
   const def = resolveCombatCard(combat, inst);
+  FluxAfterPlay(combat, combat.player, play.ref, def); // the cast's element becomes the flux once its own effects have resolved (W25-F)
 
   // Expanded Powers carry Exhaust; legacy Powers without it leave play.
   // The destination is the framework's call; this engine moves the card.
@@ -2053,7 +2184,7 @@ function frozenStatusRules(source) {
  * defender mults when a target is given); block through computeBlockGain.
  * perTarget maps every living enemy's instance id → the damage it would take.
  */
-export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { rangeRoute = 'advance', rawFace = false, knowledgeView = null } = {}) {
+export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { rangeRoute = 'advance', rawFace = false, knowledgeView = null, choice = null } = {}) {
   if (combat.enemyKnowledge && !combat._knowledgePreview) {
     // The player's view of the fight is the same for every card on one unchanged
     // fight, and it is only read from here on (each preview clones it again), so
@@ -2065,12 +2196,15 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
       for (const enemy of visible.enemies) if (!knowledgeIntentProjection(visible, enemy)?.exact) {
         enemy.intent = { kind: 'unknown', moveId: null };
         delete enemy.combatStance;
+        // Its stance is unknown, not Idle: the preview prices no stance weakness for it (theme B; live pays the real stance's),
+        // and a stance condition reads it as no stance at all (engine/triggers.js entityInStance).
+        enemy.combatStanceUnknown = true;
         delete enemy.combatCounter;
         delete enemy.pendingMove;
       }
       if (knowledgeView) knowledgeView.visible = visible;
     }
-    return previewCard(visible, cardInstanceId, targetId, upcastRanks, { rangeRoute, rawFace });
+    return previewCard(visible, cardInstanceId, targetId, upcastRanks, { rangeRoute, rawFace, choice });
   }
   const inst =
     combat.piles.hand.find((c) => c.instanceId === cardInstanceId) ||
@@ -2079,16 +2213,24 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
     combat.piles.exhaust.find((c) => c.instanceId === cardInstanceId);
   if (!inst) throw new Error(`Unknown card instance '${cardInstanceId}'`);
   let def = resolveCombatCard(combat, inst, { upcastRanks });
+  def = ChoiceModeCard(def, choice);
+  def = CardModeEffects(def, def.selectedChoice);
+  if (targetId == null && def.playIf && needsEnemyTarget(def)) targetId = PlayConditionEnemies(combat, def)[0]?.id;
   if (!combat._abilityPreparingPreview) {
     const clone = preparingPreview(combat, inst, def, targetId);
     clone._abilityPreparingPreview = true;
-    return previewCard(clone, cardInstanceId, targetId, upcastRanks, { rangeRoute, rawFace });
+    return previewCard(clone, cardInstanceId, targetId, upcastRanks, { rangeRoute, rawFace, choice });
   }
   const p = combat.player;
   const isX = def.cost === 'X';
   const priceReceipt = resolvedCardPriceReceipt(combat, def);
   const paidCosts = priceReceipt.paid;
   def=selectCardVariant(combat,def,paidCosts,targetId ? findEntity(combat,targetId) : null);
+  def=CardModeEffects(def,def.selectedChoice);
+  // Resolve the same upgraded/ranked variant before combat Gear projection. Face comparisons
+  // apply its always-on Gear once, independently of live triggered bonuses and charged effects.
+  const faceDefinition = configuredCombat(combat) && combat.gameProfile
+    ? CardModeEffects(ChoiceModeCard(selectCardVariant(combat, resolveCombatCard(combat, inst, { upcastRanks, applyGear: false }), paidCosts, targetId ? findEntity(combat, targetId) : null), choice), def.selectedChoice) : null;
   const displayCosts = priceReceipt.display;
   const shownCost = configuredCombat(combat) || combat.combatExpansionVersion === 2 ? paidCosts.energy : isX ? p.energy : effectiveCost(combat, def);
   const target = targetId != null ? findEntity(combat, targetId) : null;
@@ -2153,16 +2295,27 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
       if (effect.op === 'damage' || effect.target !== 'self') continue;
       sim.queue.push({ effect, source: sim.player, owner: sim.player, target: sim.player, card: action.card, meta: { energySpent: shownCost } });
     }
+    // A Counter's stack grant is synthetic support (prepareTacticalCard arms it only live).
+    if (FixCoreCounterStacks(combat)) sim.queue.push({ effect: { op: 'gainCounterStacks', target: 'self' }, source: sim.player, owner: sim.player, target: sim.player, card: action.card });
     drainQueue(sim);
+    // The forecast reads the coming enemy phase. A reaction during that phase has no intervening owner turn end.
+    if (combat.phase === 'player') {
+      QueueGearTurnGrants(sim, sim.player, 'end');
+      drainQueue(sim);
+    }
     return (counterProjection = sim.player);
   };
   // Core 2: the whole HP/Poise return is one computed figure; the authored poiseDamage rows of a Counter never resolve live.
   const coreCounterCard = configuredCombat(combat) && fixCoreEnabled(combat) && action.card.combatProfile?.maneuver === 'counter';
   let coreCounterRead;
   // The card's own damage: what the armed Counter holds as its base return (live: payload.hp), plus any charged bonus.
-  const counterBaseHp = resolvedTarget => chargedEffects.reduce((sum, effect) => sum + (effect.op === 'damage'
-    ? counterEffectPreview(combat, p, resolvedTarget, action.card, effect, { energySpent: shownCost })?.total || 0 : 0), 0)
-    + Math.max(0, charges.damage + charges.damageEffect);
+  const counterBaseHp = resolvedTarget => {
+    const meta = { energySpent: shownCost };
+    const authored = AuthoredCounterHp(combat, p, resolvedTarget, action.card, meta);
+    const base = authored ? authored.base + authored.rating : chargedEffects.reduce((sum, effect) => sum + (effect.op === 'damage'
+      ? counterEffectPreview(combat, p, resolvedTarget, action.card, effect, meta)?.total || 0 : 0), 0);
+    return base + Math.max(0, charges.damage + charges.damageEffect);
+  };
   const coreCounterReturnRead = () => {
     if (coreCounterRead !== undefined) return coreCounterRead;
     const enemyTarget = action.target?.kind === 'enemy' ? action.target : living[0];
@@ -2241,21 +2394,18 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
           : evalPreview(combat, action, eff.hits != null ? eff.hits : 1, primary);
         entry.perTarget = {};
         entry.perTargetHitDamages = {};
+        entry.perTargetPoise = {};
         // Core face (owner, 2026-10-28): the reference enemy's state as this effect meets it, before this effect's own hits drain it.
         // Only damage aimed at an enemy takes it; self and ally damage keep the raw number.
         const faceEnemy = !rawFace && configuredCombat(combat) && fixCoreEnabled(combat) && !isCounterReply && (!primary || primary.kind === 'enemy')
           ? (target?.kind === 'enemy' && target.alive ? target : allLiving[0]) : null;
-        let faceState = null;
-        if (faceEnemy) {
-          const shared = damagePreviewStates.get(faceEnemy.id) || damagePreviewState(combat, faceEnemy);
-          const d = shared.defender;
-          faceState = { ...shared, combatRiderTargets: [...shared.combatRiderTargets],
-            defender: { ...d, statuses: structuredClone(d.statuses || {}), block: 0, wardBlock: 0,
-              persistentWard: d.persistentWard && { ...d.persistentWard }, persistentPoise: d.persistentPoise && { ...d.persistentPoise },
-              ...(d.combatCounter ? { combatCounter: structuredClone(d.combatCounter) } : {}),
-              ...(d.combatStance ? { combatStance: structuredClone(d.combatStance) } : {}) } };
-        }
-        for (const e of living) {
+        // A row whose `if` does not hold now (the Starstone pair: one branch or the other) is priced at its potential value but does not run,
+        // so what it would have done to the target (Poise, Block, a break) must not reach the rows after it: its detached state is put back.
+        const skipped = eff.if && !evalPredicate(combat, eff.if, { owner: p, source: p, target: primary, card: action.card, meta: action.meta });
+        const restore = skipped ? living.map(e => [e.id, PreviewStateSnapshot(damagePreviewStates.get(e.id))]) : [];
+        // The upgrade's second target (`otherEnemy`) reaches one enemy other than the aimed one, so only it is quoted.
+        const reached = eff.target === 'otherEnemy' ? (primary ? [primary] : []) : living;
+        for (const e of reached) {
           const result = isCounterReply
             ? previewCounter(e, i)
             : !configuredCombat(combat) && combat.combatExpansionVersion === 2 ? expandedPreview(e, i)
@@ -2264,11 +2414,23 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
               attackTags, carrier, entry.hits, damagePreviewStates.get(e.id));
           entry.perTarget[e.id] = result.damage;
           entry.perTargetHitDamages[e.id] = result.hitDamages;
+          if (result.poiseLoss !== undefined) entry.perTargetPoise[e.id] = { removed: result.poiseLoss, breaks: !!result.poiseBreaks };
           if (primary?.id === e.id && result.counterReturn) entry.counterReturn = result.counterReturn;
           if (primary?.id === e.id) Object.assign(entry, { value: result.damage,
             hitDamages: result.hitDamages, totalDamage: result.totalDamage, damageReceipt: result.damageReceipt,
             ...(configuredCombat(combat) ? { hitChance: result.hitChance, uncertain: result.uncertain, hpLossBounds: result.hpLossBounds } : {}) });
         }
+        // Owner, 2026-11-14 (Wave 2.5): a Sweep also strikes every other enemy in range at half damage; the quote names what each of them would take.
+        if (configuredCombat(combat) && fixCoreEnabled(combat) && !isCounterReply && eff.target !== 'allEnemies' && primary?.kind === 'enemy') {
+          const splashed = SweepSplashTargets(combat, p, primary, carrier, living);
+          if (splashed.length) {
+            const splashCarrier = SplashCarrier(combat, p, carrier);
+            entry.splashHitDamages = Object.fromEntries(splashed.map(e => [e.id, previewDamageHits(combat, p, e,
+              evalPreview(combat, action, eff.amount, e) + (action.meta.abilityChargeDamage || 0) + (action.meta.abilityChargeDamageEffect || 0),
+              attackTags, splashCarrier, entry.hits, damagePreviewState(combat, e)).hitDamages.map(Math.floor)]));
+          }
+        }
+        for (const [id, snapshot] of restore) PreviewStateRestore(damagePreviewStates.get(id), snapshot);
         if (entry.value == null && isCounterReply) {
           const result = previewCounter(primary, i);
           Object.assign(entry, { value: result.damage, hitDamages: result.hitDamages, totalDamage: result.totalDamage });
@@ -2285,12 +2447,18 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
           const printedBase = evalPreview(combat, action, eff.amount, null) + (action.meta.abilityChargeDamage || 0) + (action.meta.abilityChargeDamageEffect || 0);
           // Shown on the card: a whole number, rounded down (owner, 2026-10-18); the chain itself stays exact.
           entry.faceValue = Math.floor(A.computeAttackDamage(combat, p, null, printedBase, attackTags, carrier, { matchups: false, beforeDefense: true }));
-          // The reference is the aimed living enemy, else the frontmost living one; no enemy leaves the raw number.
-          if (faceState) {
-            const faceHits = previewDamageHits(combat, p, faceState.defender, evalPreview(combat, action, eff.amount, faceEnemy) + (action.meta.abilityChargeDamage || 0) + (action.meta.abilityChargeDamageEffect || 0),
-              attackTags, carrier, Math.max(1, Math.floor(entry.hits)), faceState).hitDamages;
-            entry.faceValue = Math.floor(faceHits[0] ?? entry.faceValue);
-            entry.faceHitDamages = faceHits.map(Math.floor);
+          // Owner, 2026-11-14 (amends the same day's Wave 2 rule): the face is your modified damage: every term of yours (rating, Strength, Weak,
+          // your stance, upgrades, relics) plus the reference enemy's Vulnerable and weakness (an undiscovered one too). Nothing of its DEFENCES
+          // reaches it (Block, Poise, Ward, Barrier, defensive stance, matchup advantage, Evade, Reflect); the target quotes carry those.
+          if (faceEnemy) {
+            const each = Math.max(1, Math.floor(entry.hits));
+            const raw = enemy => Math.floor(A.computeAttackDamage(combat, p, enemy, printedBase, attackTags, carrier, { matchups: false, beforeDefense: true, proposal: false }));
+            entry.faceValue = raw(faceEnemy);
+            entry.faceHitDamages = Array.from({ length: each }, () => entry.faceValue);
+            entry.value = entry.faceValue;
+            entry.hitDamages = entry.faceHitDamages;
+            entry.totalDamage = entry.faceValue * each;
+            if (eff.target === 'allEnemies') entry.faceTargetHitDamages = living.map(e => Array.from({ length: each }, () => raw(e)));
           }
           // The face splits its amount as the contacts do: the card's own damage, then its rating bonus by category.
           entry.splitBase = Math.max(0, Math.floor(evalPreview(combat, action, eff.amount, null)));
@@ -2299,6 +2467,8 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
           // The physical type the carrier resolved (a lending weapon, or a technique's wielded weapon) names the face's physical part.
           if (carrier.physicalDamageType) entry.physicalDamageType = carrier.physicalDamageType;
         }
+        // An element packet hit (owner, 2026-11-19) prints its physical part in {damage} and its magic part in {packet}: the card's authored amount rides on the row.
+        if (carrier.magicShare > 0 && carrier.magicShare < 1) entry.packetBase = Math.max(0, Math.floor(evalPreview(combat, action, eff.amount, null)));
         // #61 M5: when the aimed target's tag-scoped vulnerability matches
         // this hit's tags, name the matched row's tint so the hand can accent
         // the boosted number. Engine states the fact; display reads it.
@@ -2336,13 +2506,14 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
       }
       case 'applyStatus': {
         entry.status = eff.status;
-        entry.value = evalPreview(combat, action, eff.stacks != null ? eff.stacks : 1, primary) + (action.meta.abilityChargeBuildup || 0);
+        const statusTarget = ['self', 'owner'].includes(eff.target) || !primary ? p : primary;
+        entry.value = A.ComputeStatusGrant(combat, action, eff, statusTarget, evalPreview(combat, action, eff.stacks != null ? eff.stacks : 1, primary));
         break;
       }
       case 'heal':
         {
           const amount = evalPreview(combat, action, eff.amount, primary);
-          entry.value = Math.floor((amount + cardRatingBonus(combat, p, action.card, 'heal', amount) + (action.meta.abilityChargeHeal || 0)) * stanceEffectiveness(combat, p, action.card));
+          entry.value = Math.floor((amount + cardRatingBonus(combat, p, action.card, 'heal', amount) + (action.meta.abilityChargeHeal || 0)) * stanceEffectiveness(combat, p, action.card) * FluxMultiplier(combat, p, action.card));
         }
         break;
       case 'buildup':
@@ -2369,7 +2540,10 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
           const hit = eff.target === 'allEnemies' ? living : eff.target === 'enemy' || eff.target == null ? [primary] : [];
           for (const e of hit) {
             const state = e?.kind === 'enemy' && damagePreviewStates.get(e.id);
-            if (state) previewPoiseDrain(combat, p, state, eff, action.card, evalPreview(combat, action, eff.amount != null ? eff.amount : 1, e));
+            if (!state) continue;
+            const spent = previewPoiseDrain(combat, p, state, eff, action.card, evalPreview(combat, action, eff.amount != null ? eff.amount : 1, e));
+            // The quote's "−N Poise" and BREAK read this row too (Wave 3).
+            if (spent > 0) (entry.perTargetPoise ||= {})[e.id] = { removed: spent, breaks: state.defender.persistentPoise.value === 0 };
           }
         }
         break;
@@ -2394,7 +2568,13 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
       const token = tokenByIndexField.get(`${authoredIndex}:${valueField}`);
       if (token) {
         entry.token = token;
-        tokens[token] = entry.faceValue ?? entry.value;
+        // Barrier stacks are printed as the Poise they give (owner, 2026-11-15).
+        { const shown = entry.faceValue ?? entry.value;
+          tokens[token] = typeof shown === 'number' && (eff.op === 'gainBarrier' || (eff.op === 'applyStatus' && eff.status === 'barrier')) ? shown * BarrierPoisePerStack(combat) : shown; }
+        if (eff.op === 'damage' && entry.packetBase !== undefined) {
+          const parts = PacketFaceSplit(combat, p, action.card, entry.packetBase, entry.faceValue ?? entry.value);
+          if (parts) { tokens[token] = parts.physical; tokens.packet = parts.magic; entry.packet = parts.magic; }
+        }
         if (entry.defenseSplit) {
           tokens[`${token}.block`] = entry.defenseSplit.block;
           tokens[`${token}.ward`] = entry.defenseSplit.ward;
@@ -2418,6 +2598,7 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
   const authoredSp = authoredCosts.sp ?? def.staminaCost ?? (typeof def.cost === 'number' ? def.cost : undefined); // profileCardCosts' chain
   // The one computed return (SPEC §17) for any Core Counter, with or without an authored damage opcode: the card face
   // reads it for the HP, Poise and conditional Block rows its effects do not already carry.
+  const counterStackGrant = coreCounterCard ? A.CounterStacksGranted(combat, action.card, p, preparedEffects, effect => Math.floor(evalPreview(combat, action, effect.amount, p))) : 0;
   let supportCounterReturn = null;
   if (coreCounterCard) {
     const read = coreCounterReturn();
@@ -2430,11 +2611,24 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
   const rangeActions = F.cardActions(combat, { ...def, effects: preparedEffects }, p, action.target, action.card,
     action.meta || {}, null);
   const range = previewRangeRoutes(combat, p, rangeActions, paidCosts, { rangeRoute, hitPreview: previewCardAttackHit });
-  const rangeCosts = range?.routes.find(row => row.id === rangeRoute)?.costs || paidCosts;
+  // Owner, 2026-11-14: the cost on the face is the cost the play pays. Preparing a Counter pays no Advance (its range cost is the reaction's,
+  // quoted on the prompt when the return fires), so the face of a Counter in hand carries none.
+  const advanceOnPlay = action.card.combatProfile?.maneuver === 'counter' ? 0 : range?.routes.find(row => row.id === rangeRoute)?.advanceSp || 0;
+  const rangeCosts = advanceOnPlay === 0 && range ? paidCosts : range?.routes.find(row => row.id === rangeRoute)?.costs || paidCosts;
   return {
     ...(range ? { range, costs: rangeCosts } : {}),
     // The effects the play will run, a charge's added rows included; `values` follow this list (the card face reads it).
     resolvedDefinition: def, chargedEffects: preparedEffects, combatExpansionVersion: combat.combatExpansionVersion || 1,
+    // The rules a face outside combat would read for this player: the profile pin and the always-on attributes (no fight boosts). A live number is
+    // compared with that face's number, so only something in the fight (a status, a stance, a triggered effect) colours it.
+    ...(configuredCombat(combat) && combat.gameProfile ? { faceRules: { faceAttributes: combat.player?.liveStats?.base?.attributes ?? combat.player?.attributes,
+      // A saved combat's absent/disabled policy wins over its profile, without sharing mutable combat rules with the face.
+      fixCoreRules: combat.fixCoreRules === undefined ? undefined : structuredClone(combat.fixCoreRules),
+      faceDefinition: structuredClone(faceDefinition),
+      // The source-type context (Codex on PR #2835): an untyped card resolves its armament's type exactly as the run and pile faces do.
+      gameProfile: combat.gameProfile, loadout: combat.loadout, classId: combat.player?.classId,
+      // Owner, 2026-11-18: the always-on gear rules are part of the baseline face; triggered ones are not (they colour in the fight).
+      gearRules: (combat.player?.itemProps?.cardRules || []).filter(rule => !GearRuleTriggered(rule)), gearState: { weaponType: combat.player?.itemProps?.mainWeaponType } } } : {}),
     // Information travels with this preview, including custom saved status
     // caps. Clone presentation metadata so a UI reader cannot alter combat.
     combatStatusRules: frozenStatusRules(combat.combatStatusRules || combat.combatExpansionRules?.statuses || combatStatusRules),
@@ -2444,7 +2638,7 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
     ...(inst.upgradeSteps?.length ? { upgradeSteps: inst.upgradeSteps } : {}),
     name: def.name,
     type: def.type,
-    cost: shownCost + (range?.routes.find(row => row.id === rangeRoute)?.advanceSp || 0),
+    cost: shownCost + advanceOnPlay,
     costIsX: isX,
     manaCost: paidCosts.mana,
     ...(priceReceipt.selfFunded ? { displayCosts } : {}),
@@ -2456,6 +2650,8 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
     needsTarget: needsEnemyTarget({ ...def, effects: chargedEffects }),
     values,
     ...(supportCounterReturn ? { counterReturn: supportCounterReturn } : {}),
+    // The Counter stacks this play grants (the card's own, plus Mail's gain bonus), the way Evade names its grant.
+    ...(coreCounterCard && FixCoreCounterStacks(combat) && counterStackGrant > 0 ? { counterStackGrant } : {}),
     tokens,
     damageSequences,
     // Core: the live Precision an entry into this card's stance grants (base + the actor's stat mix); the face prints it.
@@ -2514,6 +2710,9 @@ export function previewIntent(combat, enemyInstanceId) {
   if (!enemy || enemy.kind !== 'enemy') throw new Error(`Unknown enemy instance '${enemyInstanceId}'`);
   const intent = enemy.intent || { kind: 'unknown', moveId: null };
   const profile = intent.combatProfile || {};
+  // Owner, 2026-11-14: an enemy whose whole plan a Poise break cancelled reads Staggered (no number), never "?". Presentation only: the stored
+  // intent, the events and the saved state are unchanged.
+  if (enemy.alive && enemy.combatStance?.staggered && !intent.moveId && intent.kind === 'unknown') return { kind: 'staggered', moveId: null, revealed: true, hidden: false, label: 'Staggered' };
   const { knowledge, proposalRead, concealed } = intentReadGate(combat, enemy);
   if (!proposalRead && knowledge && !knowledge.exact) return knowledge.intent;
   if (concealed) return concealIntent(intent, profile);

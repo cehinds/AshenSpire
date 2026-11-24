@@ -139,10 +139,14 @@ export function buildGameProfileActMap(registries, rng, seat, tier, { history = 
   if (!Number.isInteger(columns) || columns < 2 || columns > 5) throw new Error('Invalid configured branchColumns');
   const minimumThreatFloor = rules.minimumThreatFloor;
   if (!Number.isInteger(minimumThreatFloor) || minimumThreatFloor < 1 || count + 1 < minimumThreatFloor) throw new Error('Invalid configured minimumThreatFloor');
-  const restFloors = rules.restFloors;
-  if (!Array.isArray(restFloors)) throw new Error('Configured route requires authored restFloors');
-  if (restFloors.length !== rules.restsPerAct || new Set(restFloors).size !== rules.restsPerAct || restFloors.some(n => !Number.isInteger(n) || n < 1 || n > count)) throw new Error('Invalid configured rest floors');
-  if (rules.requirePrebossRest && !restFloors.includes(count)) throw new Error('Configured route requires a rest immediately before the boss');
+  const authoredRestFloors = rules.restFloors;
+  if (!Array.isArray(authoredRestFloors)) throw new Error('Configured route requires authored restFloors');
+  if (authoredRestFloors.length !== rules.restsPerAct || new Set(authoredRestFloors).size !== rules.restsPerAct || authoredRestFloors.some(n => !Number.isInteger(n) || n < 1 || n > count)) throw new Error('Invalid configured rest floors');
+  if (rules.requirePrebossRest && !authoredRestFloors.includes(count)) throw new Error('Configured route requires a rest immediately before the boss');
+  // startRestFromAct (owner, 2026-11-18): acts before it open on the depth-1 node firstFloor draws, so depth 1 leaves that act's rest floors.
+  const startRestFromAct = rules.startRestFromAct ?? null;
+  if (startRestFromAct !== null && (!Number.isInteger(startRestFromAct) || startRestFromAct < 1 || startRestFromAct > rules.acts)) throw new Error('Invalid configured startRestFromAct');
+  const restFloors = startRestFromAct !== null && tier < startRestFromAct ? authoredRestFloors.filter(floor => floor !== 1) : authoredRestFloors;
   const firstFloor = rules.firstFloor ?? null;
   const shopShare = rules.shopShare ?? null;
   if (shopShare !== null && !(shopShare >= 0 && shopShare <= 1)) throw new Error('Invalid configured shopShare');
@@ -153,7 +157,7 @@ export function buildGameProfileActMap(registries, rng, seat, tier, { history = 
   // firstFloor (owner, 2026-10-18): depth 1 is forced to one authored node type, so a run can open on a fight. It must be a
   // real alternative (never rest or boss), an elite only where minimumThreatFloor allows depth 1, and depth 1 cannot also be a rest depth
   // (a rest floor is a single shared node, not a lane per type).
-  if (firstFloor !== null && (!alternatives.includes(firstFloor) || restFloors.includes(1) || (firstFloor === 'elite' && minimumThreatFloor > 1))) throw new Error('Invalid configured firstFloor');
+  if (firstFloor !== null && (!alternatives.includes(firstFloor) || (restFloors.includes(1) && startRestFromAct === null) || (firstFloor === 'elite' && minimumThreatFloor > 1))) throw new Error('Invalid configured firstFloor');
   const hideUnknown = gameModule(registries, 'routes').hideUnknownNodes;
   // maxBranches (owner, 2026-10-25): present means the act splits into 1..min(maxBranches, distinct bosses) branches after a shared
   // opening depth. Absent keeps the single-trunk map below, draw for draw, so older profiles and seeds roll the same maps.
@@ -223,7 +227,7 @@ const REMERGE_PERCENT = 18;
 const FORK_PERCENT = 40;
 const NARROW_PERCENT = 25;
 // Per-branch lane occupancy: { [floor]: { lo, hi } } (contiguous lanes, branch-local), plus the fork/narrow edges that make the tree.
-function drawBranchShape(rng, lanes, count) {
+function drawBranchShape(rng, lanes, count, forkPercent = FORK_PERCENT) {
   const active = {}, edges = []; // edges: [floor, fromLane, toLane] join floor -> floor + 1, branch-local lanes
   if (count < 2) return { active, edges };
   const width = lanes >= 3 && rng.chance('map', 50) ? 2 : 1;
@@ -233,7 +237,7 @@ function drawBranchShape(rng, lanes, count) {
   for (let floor = 2; floor < count; floor++) {
     const { lo, hi } = active[floor], next = { lo, hi };
     if (floor < fillBy) {
-      const left = rng.chance('map', FORK_PERCENT), right = rng.chance('map', FORK_PERCENT);
+      const left = rng.chance('map', forkPercent), right = rng.chance('map', forkPercent);
       const left0 = lo, right0 = hi, remaining = fillBy - floor;
       if (lo > 0 && (left || lo >= remaining)) { next.lo = lo - 1; edges.push([floor, left0, lo - 1]); }
       if (hi < lanes - 1 && (right || lanes - 1 - hi >= remaining)) { next.hi = hi + 1; edges.push([floor, right0, hi + 1]); }
@@ -248,20 +252,91 @@ function drawBranchShape(rng, lanes, count) {
   }
   return { active, edges };
 }
+/**
+ * placeRestFloors(rng, restFloors, count, { restGap, restFloorSpread }) → the sorted rest depths of one act (owner, 2026-11-18).
+ * Depth 1 (when listed) and the pre-boss depth `count` stay put. Every other rest may move up to `restFloorSpread` depths either way,
+ * one 'map' draw each, so that the non-rest nodes between it and the rest before it (the start counts as a rest) stay inside
+ * restGap { min, max }. The gap that ends at the pre-boss rest is not limited. A rest with no legal depth keeps its authored one.
+ * Every path shares the result: each branch rests on the same depths.
+ */
+export function PlaceRestFloors(rng, restFloors, count, { restGap = null, restFloorSpread = null } = {}) {
+  const sorted = [...restFloors].sort((a, b) => a - b);
+  if (!restGap) return sorted;
+  const { min, max } = restGap;
+  const spread = restFloorSpread || 0;
+  const fixedFirst = sorted[0] === 1;
+  const movable = sorted.filter(floor => floor !== 1 && floor !== count);
+  const placed = fixedFirst ? [1] : [];
+  let previous = fixedFirst ? 1 : 0;
+  for (let i = 0; i < movable.length; i++) {
+    const authored = movable[i], next = movable[i + 1];
+    const candidates = [];
+    for (let floor = authored - spread; floor <= authored + spread; floor++) {
+      const gap = floor - previous - 1;
+      if (floor < 2 || floor >= count || gap < min || gap > max) continue;
+      if (next !== undefined && next - spread - floor - 1 < min) continue;
+      candidates.push(floor);
+    }
+    const chosen = candidates.length > 1 && spread > 0 ? rng.pick('map', candidates) : candidates.length ? candidates[0] : authored;
+    placed.push(chosen);
+    previous = chosen;
+  }
+  if (sorted.includes(count)) placed.push(count);
+  return placed;
+}
 function buildBranchedActMap(registries, rng, seat, tier, ctx) {
-  const { rules, count, columns, minimumThreatFloor, restFloors, firstFloor, shopShare, displayTypes, hidden, alternatives, hideUnknown, history } = ctx;
+  const { rules, count, columns: laneColumns, minimumThreatFloor, restFloors: authoredRests, firstFloor, shopShare, displayTypes, hidden, alternatives, hideUnknown, history } = ctx;
   const maxBranches = rules.maxBranches;
+  // Visible-fork keys (owner, 2026-11-14). Each is read only when present, so older pinned profiles keep today's draws exactly.
+  const percent = (key, fallback) => {
+    if (rules[key] == null) return fallback;
+    if (typeof rules[key] !== 'number' || !(rules[key] >= 0 && rules[key] <= 100)) throw new Error(`Invalid configured ${key}`);
+    return rules[key];
+  };
+  const forkPercent = percent('forkPercent', FORK_PERCENT);
+  const crossLinkPercent = percent('crossLinkPercent', null);
+  const typeWeights = rules.typeWeights ?? null;
+  if (typeWeights !== null) {
+    const entries = typeof typeWeights === 'object' && !Array.isArray(typeWeights) ? Object.entries(typeWeights) : [];
+    if (!entries.length || entries.some(([type, weight]) => !alternatives.includes(type) || typeof weight !== 'number' || !(weight >= 0) || !Number.isFinite(weight)) || !entries.some(([, weight]) => weight > 0)) throw new Error('Invalid configured typeWeights');
+  }
+  if (rules.variedNeighbours != null && typeof rules.variedNeighbours !== 'boolean') throw new Error('Invalid configured variedNeighbours');
+  const variedNeighbours = rules.variedNeighbours === true;
+  const shopsPerBranch = rules.shopsPerBranch ?? 0;
+  if (!Number.isInteger(shopsPerBranch) || shopsPerBranch < 0 || shopsPerBranch > 1 || (shopsPerBranch > 0 && !alternatives.includes('shop'))) throw new Error('Invalid configured shopsPerBranch');
   if (!Number.isInteger(maxBranches) || maxBranches < 1 || maxBranches > 5) throw new Error('Invalid configured maxBranches');
   const pool = registries.encounters.all().filter(enc => enc.pool === 'boss' && encounterFitsSeat(enc, { seat, tier, finalTier: rules.acts }));
   if (!pool.length) throw new Error(`Configured route has no boss for ${seat}/${tier}`);
+  // Rest depths (restGap / restFloorSpread): drawn first, one set per act, shared by every branch. Absent keys draw nothing.
+  const restGap = rules.restGap ?? null;
+  if (restGap !== null && !(Number.isInteger(restGap.min) && Number.isInteger(restGap.max) && restGap.min >= 0 && restGap.min <= restGap.max)) throw new Error('Invalid configured restGap');
+  const restFloors = PlaceRestFloors(rng, authoredRests, count, { restGap, restFloorSpread: rules.restFloorSpread ?? 0 });
+  if (restGap !== null) {
+    let previous = restFloors[0] === 1 ? 1 : 0;
+    for (const floor of restFloors.filter(f => f !== 1 && f !== count)) {
+      if (floor - previous - 1 < restGap.min || floor - previous - 1 > restGap.max) throw new Error(`Configured rest depth ${floor} breaks restGap`);
+      previous = floor;
+    }
+  }
+  const singlePrebossRest = rules.singlePrebossRest === true && restFloors.includes(count);
+  const branchSpread = rules.branchSpread ?? 0;
+  if (typeof branchSpread !== 'number' || !(branchSpread >= 0)) throw new Error('Invalid configured branchSpread');
   const branchCount = rng.int('map', 1, Math.min(maxBranches, pool.length));
   const bosses = rng.shuffle('map', pool).slice(0, branchCount);
-  const lanes = Math.max(1, Math.min(columns, Math.floor(2 * columns / branchCount)));
+  const lanes = Math.max(1, Math.min(laneColumns, Math.floor(2 * laneColumns / branchCount)));
   const total = branchCount * lanes;
+  // branchSpread (V spread): branch k's centre moves away from the board centre in proportion to depth, so the branches fan apart.
+  const middle = (total - 1) / 2;
+  const maxShift = branchSpread * Math.max(0, ...Array.from({ length: branchCount }, (_, k) => Math.abs(k * lanes + (lanes - 1) / 2 - middle)));
+  const boardColumns = Math.ceil(total + 2 * maxShift);
+  const colAt = (floor, col, branch) => {
+    const centre = branch == null ? 0 : (branch * lanes + (lanes - 1) / 2 - middle) * branchSpread * (floor - 1) / count;
+    return Math.round((col + centre + maxShift) * 1000) / 1000;
+  };
   const restSet = new Set(restFloors);
   const nodeId = (floor, globalLane) => `n${floor}_${globalLane}`;
   // Every branch's tree shape is drawn first, so what a lane holds cannot depend on how its nodes roll.
-  const shapes = Array.from({ length: branchCount }, () => drawBranchShape(rng, lanes, count));
+  const shapes = Array.from({ length: branchCount }, () => drawBranchShape(rng, lanes, count, forkPercent));
   const laneAt = (k, floor, lane) => { const a = shapes[k].active[floor]; return !!a && lane >= a.lo && lane <= a.hi; };
   // One guaranteed elite slot per lane (owner, 2026-10-27): drawn from the depths where that lane exists, before any node rolls.
   const guaranteed = new Set();
@@ -270,7 +345,24 @@ function buildBranchedActMap(registries, rng, seat, tier, ctx) {
     for (let floor = Math.max(2, minimumThreatFloor); floor <= count; floor++) if (!restSet.has(floor) && laneAt(k, floor, lane)) floors.push(floor);
     if (floors.length) guaranteed.add(`${rng.pick('map', floors)}:${k * lanes + lane}`);
   }
+  // One guaranteed shop slot per branch (shopsPerBranch): a non-rest depth 4-8 where the branch has a lane, never an elite slot.
+  const guaranteedShop = new Set();
+  if (shopsPerBranch > 0) for (let k = 0; k < branchCount; k++) {
+    const slots = [];
+    for (let floor = 4; floor <= Math.min(8, count); floor++) if (!restSet.has(floor)) for (let lane = 0; lane < lanes; lane++) {
+      if (laneAt(k, floor, lane) && !guaranteed.has(`${floor}:${k * lanes + lane}`)) slots.push(`${floor}:${k * lanes + lane}`);
+    }
+    if (slots.length) guaranteedShop.add(rng.pick('map', slots));
+  }
   const nodes = {}, layers = [], seenEvents = [];
+  const weightedType = (types, skip) => {
+    const rows = types.filter(type => type !== skip && typeWeights[type] > 0);
+    if (!rows.length) return skip;
+    const total = rows.reduce((sum, type) => sum + typeWeights[type], 0);
+    let roll = rng.float('map') * total;
+    for (const type of rows) { roll -= typeWeights[type]; if (roll < 0) return type; }
+    return rows[rows.length - 1];
+  };
   const makeNode = (id, floor, col, branch, rest, lane) => {
     const choices = alternatives.filter(type => type !== 'elite' || floor >= minimumThreatFloor);
     if (!rest && !choices.length) throw new Error(`Configured route has no permitted node types at depth ${floor}`);
@@ -279,6 +371,15 @@ function buildBranchedActMap(registries, rng, seat, tier, ctx) {
     if (rest) actual = 'rest';
     else if (forced) actual = firstFloor;
     else if (guaranteed.has(`${floor}:${lane}`)) actual = 'elite';
+    else if (guaranteedShop.has(`${floor}:${lane}`)) actual = 'shop';
+    else if (typeWeights !== null) {
+      // typeWeights: a weighted draw over the listed types permitted at this depth; shopShare is ignored. variedNeighbours keeps a
+      // lane from repeating the type of the lane beside it (made just before, in the same branch and depth) when another type can roll.
+      const permitted = choices.filter(type => typeWeights[type] > 0);
+      if (!permitted.length) throw new Error(`Configured route has no permitted node types at depth ${floor}`);
+      const beside = variedNeighbours && branch != null && lane % lanes > 0 ? nodes[nodeId(floor, lane - 1)] : null;
+      actual = weightedType(permitted, beside && beside.actualType !== 'rest' ? beside.actualType : null);
+    }
     else {
       actual = rng.pick('map', choices);
       if (shopShare != null && alternatives.includes('shop') && actual !== 'elite') {
@@ -299,17 +400,24 @@ function buildBranchedActMap(registries, rng, seat, tier, ctx) {
     const layer = [];
     // Depth 1 is the single start node shared by every branch, centred over the board.
     if (floor === 1) {
-      layer.push(makeNode('n1_0', 1, (total - 1) / 2, null, restSet.has(1), 0));
+      layer.push(makeNode('n1_0', 1, colAt(1, middle, null), null, restSet.has(1), 0));
       if (rules.startNodeRefills !== false) nodes.n1_0.refill = true;
     }
+    else if (singlePrebossRest && floor === count) {
+      // One pre-boss rest per branch, centred over its lanes, linked only to its own boss.
+      for (let k = 0; k < branchCount; k++) {
+        const lane = k * lanes + Math.floor((lanes - 1) / 2);
+        layer.push(makeNode(nodeId(floor, lane), floor, colAt(floor, k * lanes + (lanes - 1) / 2, k), k, true, lane));
+      }
+    }
     else for (let k = 0; k < branchCount; k++) {
-      for (let j = 0; j < lanes; j++) if (laneAt(k, floor, j)) layer.push(makeNode(nodeId(floor, k * lanes + j), floor, k * lanes + j, k, restSet.has(floor), k * lanes + j));
+      for (let j = 0; j < lanes; j++) if (laneAt(k, floor, j)) layer.push(makeNode(nodeId(floor, k * lanes + j), floor, colAt(floor, k * lanes + j, k), k, restSet.has(floor), k * lanes + j));
     }
     layers.push(layer);
   }
   const bossIds = bosses.map((boss, k) => {
     const id = `boss_${k}`;
-    nodes[id] = { id, floor: count + 1, col: k * lanes + (lanes - 1) / 2, branch: k, type: 'boss', actualType: 'boss', next: [], encounterId: boss.id, label: bossDestinationLabel(registries, boss.id), destinationLabel: bossDestinationLabel(registries, boss.id) }; // named now, so each branch shows its boss before any reload
+    nodes[id] = { id, floor: count + 1, col: colAt(count + 1, k * lanes + (lanes - 1) / 2, k), branch: k, type: 'boss', actualType: 'boss', next: [], encounterId: boss.id, label: bossDestinationLabel(registries, boss.id), destinationLabel: bossDestinationLabel(registries, boss.id) }; // named now, so each branch shows its boss before any reload
     return id;
   });
   layers.push(bossIds);
@@ -326,14 +434,36 @@ function buildBranchedActMap(registries, rng, seat, tier, ctx) {
       for (let j = 0; j < lanes; j++) if (laneAt(k, floor, j) && laneAt(k, floor + 1, j)) link(nodeId(floor, base + j), nodeId(floor + 1, base + j));
     }
     for (const [floor, from, to] of shapes[k].edges) link(nodeId(floor, base + from), nodeId(floor + 1, base + to));
-    if (count >= 2) for (let j = 0; j < lanes; j++) if (laneAt(k, count, j)) link(nodeId(count, base + j), bossIds[k]);
+    if (singlePrebossRest) {
+      const restId = layers[count - 1].find(id => nodes[id].branch === k);
+      for (let j = 0; j < lanes; j++) if (laneAt(k, count - 1, j)) link(nodeId(count - 1, base + j), restId);
+      link(restId, bossIds[k]);
+    }
+    else if (count >= 2) for (let j = 0; j < lanes; j++) if (laneAt(k, count, j)) link(nodeId(count, base + j), bossIds[k]);
   }
   const crossings = new Map(); // `${floor}:${branch}` -> [fromId, toId]
-  for (let floor = 2; floor < count; floor++) {
+  if (crossLinkPercent !== null) {
+    // crossLinkPercent: for every gap between two in-branch depths and every pair of neighbouring lanes present on both, one draw adds
+    // ONE diagonal edge (direction 50/50). An edge that would swap column order with one already in the gap is dropped, so edges never cross.
+    for (let floor = 2; floor < count; floor++) for (let k = 0; k < branchCount; k++) for (let j = 0; j + 1 < lanes; j++) {
+      if (![floor, floor + 1].every(f => laneAt(k, f, j) && laneAt(k, f, j + 1))) continue;
+      if (singlePrebossRest && floor + 1 === count) continue;
+      const hit = rng.chance('map', crossLinkPercent), forward = hit && rng.chance('map', 50);
+      if (!hit) continue;
+      const g = k * lanes + j;
+      const [fromId, toId] = forward ? [nodeId(floor, g), nodeId(floor + 1, g + 1)] : [nodeId(floor, g + 1), nodeId(floor + 1, g)];
+      const swaps = Object.values(nodes).some(a => a.floor === floor && a.branch === k && a.next.some(t => {
+        const b = nodes[t];
+        return (a.col - nodes[fromId].col) * (b.col - nodes[toId].col) < 0;
+      }));
+      if (!swaps) link(fromId, toId);
+    }
+  }
+  else for (let floor = 2; floor < count; floor++) {
     for (let k = 0; k < branchCount; k++) {
       const hit = rng.chance('map', REMERGE_PERCENT), pick = rng.int('map', 0, Math.max(0, lanes - 2)), forward = rng.chance('map', 50);
       const pairs = [];
-      for (let j = 0; j + 1 < lanes; j++) if ([floor, floor + 1].every(f => laneAt(k, f, j) && laneAt(k, f, j + 1))) pairs.push(j);
+      for (let j = 0; j + 1 < lanes; j++) if ([floor, floor + 1].every(f => laneAt(k, f, j) && laneAt(k, f, j + 1)) && !(singlePrebossRest && floor + 1 === count)) pairs.push(j);
       if (!hit || !pairs.length) continue;
       const j = pairs[pick % pairs.length], g = k * lanes + j;
       crossings.set(`${floor}:${k}`, forward ? [nodeId(floor, g), nodeId(floor + 1, g + 1)] : [nodeId(floor, g + 1), nodeId(floor + 1, g)]);
@@ -348,7 +478,7 @@ function buildBranchedActMap(registries, rng, seat, tier, ctx) {
   for (const id of Object.keys(nodes)) nodes[id].next.sort((a, b) => nodes[a].col - nodes[b].col || (a < b ? -1 : 1));
   const shrineIds = restSet.has(count) ? layers[count - 1].filter(id => nodes[id].actualType === 'rest') : [];
   const branches = bosses.map((boss, k) => ({ index: k, bossId: bossIds[k], encounterId: boss.id, firstCol: k * lanes, lanes, restIds: layers.flat().filter(id => nodes[id].branch === k && nodes[id].actualType === 'rest') }));
-  return { nodes, startIds: layers[0], shrineId: shrineIds[0] ?? null, shrineIds, bossId: bossIds[0], bossIds, branches, floors: count + 1, columns: total, gameProfileHash: registries.gameProfile.hash };
+  return { nodes, startIds: layers[0], shrineId: shrineIds[0] ?? null, shrineIds, bossId: bossIds[0], bossIds, branches, floors: count + 1, columns: boardColumns, gameProfileHash: registries.gameProfile.hash };
 }
 
 

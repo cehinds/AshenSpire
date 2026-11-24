@@ -15,7 +15,7 @@ import { createRng, STREAM_NAMES } from '../src/engine/rng.js';
 import { rollCardRewardIds, rollCombatCardOffer } from '../src/engine/encounters.js';
 import { rewardPlan, resolveContinue, rewardClaimStatus, rewardNotes, REWARD_KIND_ORDER, rowKey, cardRewardPlan, cardRewardSchedule } from '../src/model/rewardplan.js';
 import { advancedConfigRows } from '../src/model/advancedConfig.js';
-import { mountRewards } from '../src/ui/screens/reward.js';
+import { MountRewards } from '../src/ui/screens/reward.js';
 import { t } from '../src/ui/strings.js';
 import { rewardDom } from './helpers/dom.mjs';
 
@@ -39,7 +39,7 @@ test('rewardRolls is appended after every stream before it, so no existing strea
   // `shopOffers` (SPEC §14.2), `sigils` (SPEC §15.4) and intent reads (§4.7) were appended
   // after it; tests/shop-kinds.test.mjs and tests/legendary-sigils.test.mjs hold those.
   const at = STREAM_NAMES.indexOf('rewardRolls');
-  assert.deepEqual(STREAM_NAMES.slice(at + 1), ['shopOffers', 'sigils', 'enemyIntentVisibility', 'combatAvoidance', 'statusRecovery', 'statusPressure', 'ashenBlight', 'enemyIntentClue', 'enemyReaction', 'combatRounds', 'combatContest']);
+  assert.deepEqual(STREAM_NAMES.slice(at + 1), ['shopOffers', 'sigils', 'enemyIntentVisibility', 'combatAvoidance', 'statusRecovery', 'statusPressure', 'ashenBlight', 'enemyIntentClue', 'enemyReaction', 'combatRounds', 'combatContest', 'elements']);
   assert.deepEqual(STREAM_NAMES.slice(0, at), [
     'map', 'shuffle', 'cardRewards', 'relicRewards', 'flaskRewards', 'armaments', 'enemyAI', 'enemyHP',
     'events', 'shop', 'misc', 'smith', 'combatProcs', 'seats',

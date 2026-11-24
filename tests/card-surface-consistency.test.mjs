@@ -12,8 +12,11 @@ test('compact and inspection use the same projected Counter definition and canon
   const ref = { cardId: 'fireCounter' };
   const compact = cardPlainText(registries, ref, { rules });
   const detail = cardDetailHtml(registries, ref, { rules });
-  assert.match(compact, /Gain 5 Barrier/);
-  assert.match(detail, /SPELL · Prepare/);
+  assert.match(compact, /Gain 25 Poise/);
+  assert.match(detail, /SPELL/);
+  assert.doesNotMatch(detail, /SPELL · Prepare/);
+  assert.match(detail, /Arcane magic scales with Intelligence/);
+  assert.match(detail, /Divine magic scales with Wisdom/);
   assert.match(detail, /Counter coverage:.*Spell/);
   assert.match(detail, /Defense range:.*Ranged/);
   assert.equal(combatCardRange(playingCardDefinition(registries, ref, { rules })), 'reach');
@@ -21,12 +24,20 @@ test('compact and inspection use the same projected Counter definition and canon
   assert.match(detail, /Prepare a fire Counter: 2 Ward return/);
   assert.match(detail, /Return once after all covered damage and status pressure is resisted/);
 });
-test('inspection keeps the live Barrier stack count (no Block/Ward split)', () => {
+
+test('saved legacy Counter inspection retains its generic Spell identity', () => {
+  const legacyRules = { ...rules, gameProfile: { modules: { effects: { mode: 'legacy' } } } };
+  const detail = cardDetailHtml(registries, { cardId: 'fireCounter' }, { rules: legacyRules });
+  assert.match(detail, /SPELL · Prepare/);
+  assert.doesNotMatch(detail, /Arcane magic scales with Intelligence|Divine magic scales with Wisdom/);
+  assert.match(detail, /Counter coverage:.*Spell/);
+});
+test('inspection keeps the live Poise figure (no Block/Ward split)', () => {
   const ref = { cardId: 'fireCounter' };
   const preview = { cost: 1, manaCost: 0, staminaCost: 0, tokens: { gainBarrier: 11, 'gainBarrier.block': 5, 'gainBarrier.ward': 6 } };
   const detail = cardDetailHtml(registries, ref, { rules, preview });
-  assert.match(detail, /11.*Barrier/);
-  assert.match(cardPlainText(registries, ref, { rules, preview }), /11 Barrier/);
+  assert.match(detail, /11.*Poise/);
+  assert.match(cardPlainText(registries, ref, { rules, preview }), /11 Poise/);
 });
 
 test('version-two Poise-only Counter returns show their offensive range', () => {

@@ -17,10 +17,11 @@
   },
   "presentation": {
     "icon": "school_force",
-    "color": "B99DEC"
+    "color": "9BC8BE"
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/model/combatCardProfile.js"
+    "file": "src/engine/actions.js",
+    "symbol": "prepareExpandedDefense"
   }
 }

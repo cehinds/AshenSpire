@@ -1,4 +1,6 @@
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
+import { legacyRules } from './legacyHitRules.mjs';
+import { fixCoreMechanics } from '../src/content/generated/fixCoreMechanics.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
@@ -31,6 +33,7 @@ function skipReactions(combat) {
 test('knowledge opted-in predictions and reaction pauses stay unsaved, resolved XP banks without moving the checkpoint', () => {
   const registries = createRegistries(contentBundle);
   const run = createRunState({ registries, seed: 11, classId: 'reaver' });
+  run.enemyKnowledgeRules.perception.enabled = true; run.skills.perception = { xp: 0, level: 0, pendingDrafts: 0 }; // these tests exercise Perception (off by default, owner 2026-11-18)
   Object.assign(run.enemyKnowledgeRules.reads, { minimumExact: 0, maximumExact: 0, minimumClue: 0, maximumClue: 0 });
   openRunEnemyKnowledge(run, { bankable: true, receiptId: 'knowledge-checkpoint-owned-run' });
   const nodeId = 'n1_4', encounterId = 'patrol';
@@ -82,6 +85,7 @@ test('knowledge opted-in predictions and reaction pauses stay unsaved, resolved 
 
 function fixture({ registries = createRegistries(contentBundle), enemyId = 'wanderingSoldier', counter = false, responseCard = 'shieldBash', exact = false } = {}) {
   const run = createRunState({ registries, seed: 11, classId: 'reaver' });
+  run.enemyKnowledgeRules.perception.enabled = true; run.skills.perception = { xp: 0, level: 0, pendingDrafts: 0 }; // these tests exercise Perception (off by default, owner 2026-11-18)
   Object.assign(run.enemyKnowledgeRules.reads, { minimumExact: 0, maximumExact: 0, minimumClue: 0, maximumClue: 0 });
   if (exact) Object.assign(run.enemyKnowledgeRules.reads, { minimumExact: 1, maximumExact: 1 });
   if (counter) {
@@ -135,6 +139,8 @@ test('a committed successful evade against a multi-hit wholly unknown action cre
     firstMove: 'triple', moves: { triple: { ...attack, damage: 10, hits: 3 } } };
   const registries = createRegistries({ ...contentBundle, enemies: [...contentBundle.enemies, enemy] });
   const { combat } = fixture({ registries, enemyId: enemy.id, counter: true, responseCard: 'evasiveGuard' });
+  // W25-EvadeCards: Evasive Guard adds Evade stacks, which exist only under FixCore; this case primes the d20, so the fight carries the rules of one saved before the exact-hits ruling.
+  combat.fixCoreRules = legacyRules(fixCoreMechanics);
   combat.player.attributes.dexterity = combat.attributes.dexterity = 100;
   dispatch(combat, { type: 'playCard', cardInstanceId: 'knowledge-counter' });
   assert.equal(combat.enemyKnowledge.owners.player.earnedXp, 0);

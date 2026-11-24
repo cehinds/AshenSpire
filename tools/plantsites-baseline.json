@@ -52,11 +52,11 @@
     },
     "tools/confirmation-modal.mjs": {
       "count": 10,
-      "digest": "a983e412b7d5bd49"
+      "digest": "f791d56a4d619d68"
     },
     "tools/displayfirst.mjs": {
       "count": 4,
-      "digest": "4987c2816911a73b"
+      "digest": "9e59dc9c85a3f280"
     },
     "tools/flask-action-contract.mjs": {
       "count": 9,
@@ -92,7 +92,7 @@
     },
     "tools/hintstrip.mjs": {
       "count": 14,
-      "digest": "65f34a023cb01bf5"
+      "digest": "7579830f3a98cd6e"
     },
     "tools/hybrid-input-parity.mjs": {
       "count": 13,
@@ -104,7 +104,7 @@
     },
     "tools/motion-probe.mjs": {
       "count": 23,
-      "digest": "5878460acda90f18"
+      "digest": "1753bf0f6c35f368"
     },
     "tools/music-toggle-parity.mjs": {
       "count": 16,
@@ -148,7 +148,7 @@
     },
     "tools/tapsize.mjs": {
       "count": 2,
-      "digest": "937b4f581c184b1d"
+      "digest": "bafccdf99a94241e"
     },
     "tools/testnumbers.mjs": {
       "count": 3,

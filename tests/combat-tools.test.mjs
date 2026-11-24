@@ -22,7 +22,7 @@ test('log contains executed public receipts by round, never predictions or unsta
     { type: 'damageDealt', sourceId: 'player', sourcePlayerId: 'p1', targetId: 'e1', amount: 10, blocked: 1 }];
   const rows = combatLogEntries(events, { registries, players: [{ id: 'p1', name: 'Reaver' }], enemies: [{ id: 'e1', enemyId: 'soldier' }] });
   assert.deepEqual(rows.map(row => [row.id, row.round]), [[2, 1], [3, 1], [4, 1], [7, 2], [8, 2]]);
-  assert.match(rows[0].text, /Reaver played Guard Counter \(Upcast 2\).*2 SP, 3 MP/);
+  assert.match(rows[0].text, /Reaver played Guard Counter \(Upcast 2\).*2 Stamina, 3 Mana/);
   assert.equal(rows[2].text, "Soldier's Slash hit Reaver for 7: Block absorbed 7 (7 → 0); 0 HP dealt.");
   assert.equal(rows[4].text, "Reaver's attack hit Soldier for 10: Block absorbed 1 (1 → 0); 9 HP dealt.");
   assert.doesNotMatch(JSON.stringify(rows), /privateFuture|secretGuess|hpLost/);
@@ -40,11 +40,11 @@ test('log says why no reaction was offered and when a Smash breaks Guard', () =>
   const rows = combatLogEntries(events, { registries, players: [{ id: 'player', name: 'Reaver' }], enemies: [{ id: 'e1', enemyId: 'soldier' }] });
   assert.deepEqual(rows.map(row => row.text), [
     "No reaction: Counter can't answer a Sweep.",
-    'Not enough SP to Counter (need 1, have 0).',
+    'Not enough Stamina to Counter (need 1, have 0).',
     'No reaction: Reactions are off.',
     'No reaction: Soldier is staggered.',
     "One reaction per attack: the rest of this attack can't be answered.",
-    "Reaver's attack broke Soldier's Guard! (+3 Poise pressure)"]);
+    "Reaver's attack broke Soldier's Block! (+3 Poise pressure)"]);
 });
 
 test('three log heights use physical card, visible viewport and actual menu clearance', () => {
@@ -245,6 +245,19 @@ test('Full log reads as a text link in the log header, keeping its 44px tap targ
   for (const rule of [/background:transparent/, /border:0/, /box-shadow:none/, /color:var\(--gold\)/, /font-size:inherit/]) assert.match(link, rule);
   assert.match(css, /\.combat-log-head > \.combat-log-full:is\(:hover, :focus-visible[^)]*\) \{[^}]*text-decoration:underline/);
   assert.match(css, /\.combat-log-head > \.combat-log-full:focus-visible \{[^}]*outline:2px solid/);
+});
+
+test('Grid checkbox defaults off until the document records an enabled preference', () => {
+  for (const formationGrid of [undefined, 'false', 'true']) {
+    withToolsDom(dom => {
+      dom.document.documentElement = { dataset: formationGrid === undefined ? {} : { formationGrid } };
+      const combatEl = dom.document.createElement('section');
+      dom.document.body.appendChild(combatEl);
+      const tools = mountCombatTools(combatEl, { state: {}, onViewChange() {}, onToggle() {} });
+      assert.equal(combatEl.querySelector('input[data-combat-tool="grid"]').checked, formationGrid === 'true');
+      tools.release();
+    });
+  }
 });
 
 test('live Grid checkbox waits for persistence and rolls back a refused preference', async () => {
