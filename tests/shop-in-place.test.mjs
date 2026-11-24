@@ -39,9 +39,77 @@ function fixture(prep = () => {}, callbacks = {}, prepareStock = () => {}) {
     onSell: quote => commitGameProfileShopSale(registries, run, 'market', quote), onLeave() {}, ...callbacks });
   return { app, shop, run, rng, offer };
 }
+// A browser's element.click() sends detail 0, which an armed control reads as a real press; the kit DOM omits it.
+const press = node => node.dispatchEvent(new Event('click', { bubbles: true, detail: 0 }));
+const pressable = node => { node.click = function () { if (!this.disabled) press(this); }; return node; };
 const row = (app, key) => [...app.querySelectorAll('[data-shop-key]')].find(node => node.dataset.shopKey === key);
 // A grouped card sale's row is keyed by its group; every other sale by its identity.
 const saleKey = quote => `sell:${quote.kind}:${quote.batch ? quote.groupKey : quote.identity}`;
+
+test('identical sale cards share a bounded quantity stepper and sell the selected count after confirmation', () => withDom(() => {
+  const { app, shop, run } = fixture(run => {
+    run.sideboard = [0, 1, 2].map(index => ({ cardId: 'core.strike', instanceId: `plain:${index}`, upgraded: false }));
+    run.sideboard.push({ cardId: 'core.strike', instanceId: 'upgraded:0', upgraded: true });
+  });
+  app.querySelector('[data-shop-category="sell"]').click();
+  const groups = gameProfileShopSaleGroups(registries, run, 'market').filter(quote => quote.batch);
+  assert.equal(groups.length, 2, 'upgraded cards stay separate');
+  const group = groups.find(quote => quote.available === 3), key = saleKey(group);
+  const tile = row(app, key), sell = pressable(tile.querySelector('[data-shop-action="sell"]')), plus = tile.querySelector('[data-quantity-step="1"]'), minus = tile.querySelector('[data-quantity-step="-1"]');
+  const shelf = app.querySelector('[data-shop-shelf="sell"]'); shelf.scrollTop = 222;
+  assert.equal(tile.querySelector('.se-value').textContent, '1'); assert.equal(minus.disabled, true);
+  const actions = [...tile.querySelector('.merchant-offer-actions').children];
+  assert.ok(actions.indexOf(tile.querySelector('.merchant-sale-quantity')) < actions.indexOf(tile.querySelector('[data-shop-action="sell"]')));
+  plus.focus(); plus.click(); plus.click(); plus.click();
+  assert.equal(tile.querySelector('.se-value').textContent, '3'); assert.equal(plus.disabled, true);
+  assert.equal(document.activeElement, plus); assert.equal(document.querySelector('.card-inspection-modal'), null);
+  minus.click();
+  assert.equal(tile.querySelector('.se-value').textContent, '2');
+  assert.match(tile.querySelector('.merchant-offer-price').textContent, new RegExp(String(group.unitPrice * 2)));
+  assert.equal(row(app, key), tile); assert.equal(shelf.scrollTop, 222);
+  const before = JSON.stringify(run);
+  tile.querySelector('.merchant-thumbnail').click();
+  const inspectSale = document.querySelector('.card-inspection-modal [data-act="sell"]');
+  assert.match(inspectSale.textContent, /Sell 2/);
+  inspectSale.click();
+  assert.match(document.querySelector('#confirmation-modal-copy').textContent, new RegExp(`pays ${group.unitPrice * 2} cinders`));
+  document.querySelector('.confirmation-cancel').click();
+  assert.equal(JSON.stringify(run), before);
+  const purse = run.cinders;
+  sell.click();
+  assert.match(document.querySelector('#confirmation-modal-title').textContent, /Sell 2 copies of/);
+  document.querySelector('.confirmation-confirm').click();
+  assert.equal(run.sideboard.length, 2); assert.equal(run.cinders, purse + group.unitPrice * 2);
+  assert.equal(row(app, key), tile, 'remaining copies retain the same row');
+  assert.equal(tile.querySelector('.se-value').textContent, '1'); assert.equal(plus.disabled, true);
+  assert.equal(shelf.scrollTop, 222); assert.equal(shop.root.dataset.shopContent, 'sell');
+}));
+
+test('a sale confirmation preserves exact selected copies and refuses changed inventory visibly', () => withDom(() => {
+  const { app, run } = fixture(run => {
+    run.sideboard = [0, 1, 2].map(index => ({ cardId: 'core.strike', instanceId: `stale:${index}`, upgraded: false }));
+  });
+  const group = gameProfileShopSaleGroups(registries, run, 'market').find(quote => quote.batch);
+  const tile = row(app, saleKey(group));
+  tile.querySelector('[data-quantity-step="1"]').click();
+  pressable(tile.querySelector('[data-shop-action="sell"]')).click();
+  run.sideboard.shift();
+  const before = JSON.stringify(run);
+  document.querySelector('.confirmation-confirm').click();
+  assert.equal(JSON.stringify(run), before, 'another identical copy is never substituted at confirmation');
+  assert.ok(app.querySelector('.shop-foot-host [role="alert"]').textContent);
+}));
+
+test('a purchase revalidates its displayed quote and shows refusal without spending or rerolling', () => withDom(() => {
+  const { app, run, offer } = fixture();
+  const index = offer.options.findIndex(option => option.kind === 'combatCards');
+  pressable(row(app, `buy:${index}`).querySelector('[data-shop-action="buy"]')).click();
+  run.cinders = 0;
+  const before = JSON.stringify(run);
+  document.querySelector('.confirmation-confirm').click();
+  assert.equal(JSON.stringify(run), before);
+  assert.ok(app.querySelector('.shop-foot-host [role="alert"]').textContent);
+}));
 
 test('merchant refresh retains shell, shelf, unaffected rows and scroll after restocking a purchase slot', () => withDom(() => {
   const { app, shop, run, rng, offer } = fixture();
