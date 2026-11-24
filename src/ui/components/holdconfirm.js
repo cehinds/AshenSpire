@@ -1140,7 +1140,7 @@ export function beatArmer(meta, registries) {
         // door too (W2: alert semantics where the policy requires them).
         tone: reviewTone(current, policy ? registries.framework.confirmationTone(policy) : 'normal'),
         detailsHtml: authoredDetail || '',
-        confirmLabel: confirmLabel || 'Confirm change',
+        confirmLabel: authored(confirmLabel) || 'Confirm change',
         cancelLabel: t('common.back'),
         onConfirm,
         returnFocusElement: el,

@@ -78,6 +78,8 @@ export function arrangeMerchantOffer(offer, { fallback = 'dexterity' } = {}) {
     control.addEventListener('keydown', (event) => event.stopPropagation());
   }
   const actions = el('div', { class: 'merchant-offer-actions' }, [control, price ? statusText(price, { class: 'merchant-offer-price' }) : null].filter(Boolean));
+  // A grouped card sale (gameProfileShopSaleGroups) carries a quantity stepper beside its Sell action.
+  if (offer.quantity) actions.prepend(MerchantSaleStepper(offer.quantity, details));
   tile.classList.add('merchant-offer');
   tile.removeAttribute('role');
   tile.tabIndex = 0;
@@ -88,10 +90,11 @@ export function arrangeMerchantOffer(offer, { fallback = 'dexterity' } = {}) {
   const art = offer.thumbnail || merchantArtwork(visual);
   const media = merchantThumbnail({ visual: art, detail: visual, name, desc, inspect: offer.inspect,
     boundActions: ['buy', 'sell'].includes(action?.kind),
-    actions: () => control ? [{ id: action.kind, verb: label, enabled: !control.disabled, reason: avail.reason || '' }] : [],
+    actions: () => control ? [{ id: action.kind, verb: control.dataset.inspectionLabel || label, enabled: !control.disabled, reason: avail.reason || '' }] : [],
     commands: control ? { [action.kind]: () => control.click() } : {} });
   const mediaBox = el('div', { class: 'merchant-offer-media' }, media);
   tile.replaceChildren(mediaBox, details, actions);
+  if (offer.quantity) UpdateMerchantOfferQuantity(control, { name, ...offer.quantity });
   tile.addEventListener('click', event => {
     if (event.target.closest?.('button, a, input, select, textarea')) return;
     media.click();
@@ -102,4 +105,46 @@ export function arrangeMerchantOffer(offer, { fallback = 'dexterity' } = {}) {
     media.click();
   });
   return control;
+}
+
+// The stepper's buttons step the quantity only; the row's Sell action stays the one commit.
+function MerchantSaleStepper({ name, onChange }, details)
+{
+  const decrease = button({ label: '−', className: 'se-step', attrs: { 'aria-label': t('shop.sale.decrease', { name }) } });
+  const increase = button({ label: '+', className: 'se-step', attrs: { 'aria-label': t('shop.sale.increase', { name }) } });
+  decrease.dataset.quantityStep = '-1';
+  increase.dataset.quantityStep = '1';
+  const count = el('span', { class: 'seg-value se-value', 'aria-live': 'polite' });
+  for (const [step, delta] of [[decrease, -1], [increase, 1]])
+  {
+    step.addEventListener('click', event =>
+    {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!step.disabled) onChange(delta);
+    });
+    step.addEventListener('keydown', event => event.stopPropagation());
+  }
+  details.append(statusText('', { class: 'merchant-sale-available' }));
+  return el('span', { class: 'as-seg stepper se-controls merchant-sale-quantity', role: 'group', 'aria-label': t('shop.sale.quantity', { name }) }, [decrease, count, increase]);
+}
+
+/** Update a grouped sale row in place (count, steps, price, action) without replacing its controls or moving focus. */
+export function UpdateMerchantOfferQuantity(control, { name, quantity, available, price, ok, reason = '' })
+{
+  const row = control.closest('.merchant-offer');
+  if (!row) return;
+  row.querySelector('.merchant-sale-quantity .se-value').textContent = String(quantity);
+  for (const [delta, disabled] of [[-1, quantity <= 1], [1, quantity >= available]])
+  {
+    const step = row.querySelector(`[data-quantity-step="${delta}"]`);
+    step.disabled = disabled;
+    step.setAttribute('aria-disabled', String(disabled));
+  }
+  row.querySelector('.merchant-sale-available').textContent = t('shop.sale.available', { count: available });
+  row.querySelector('.merchant-offer-price').textContent = t('shop.price.back', { price });
+  control.disabled = !ok;
+  control.setAttribute('aria-label', `${name}: ${t('shop.action.sell', { price })}`);
+  control.dataset.inspectionLabel = t('shop.sale.action', { quantity, price });
+  if (reason) control.title = reason;
 }

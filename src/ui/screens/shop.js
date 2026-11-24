@@ -1,6 +1,6 @@
 import { uiZoom } from '../fx.js';
 import { wireCardShelf } from '../components/cardShelf.js';
-import { arrangeMerchantOffer } from '../components/merchantOffer.js';
+import { arrangeMerchantOffer, UpdateMerchantOfferQuantity } from '../components/merchantOffer.js';
 // The wandering merchant. Stock is rolled once, saved with the run, and read
 // through the W1d workspace: a bottom category dock below one W1v pane of
 // offers, the selected offer's detail, and a footer whose right-hand action is
@@ -22,7 +22,7 @@ import { RenderCardCopyOfferCard } from '../components/cardCopyOfferCard.js';
 import { CardCopyUsesLeft } from '../../model/cardCopyService.js';
 import { shopOfferPrice } from '../../model/shopOfferPrice.js';
 import { gameProfileShopPurchasePlan } from '../../model/gameProfileRewards.js';
-import { gameProfileShopSalePlans } from '../../model/gameProfileShopSales.js';
+import { gameProfileShopSaleGroups, gameProfileShopCardSalePlan } from '../../model/gameProfileShopSales.js';
 import { runHudHtml, wireRunHud, RefreshRunHud, RunHudRefreshSignature } from '../components/runHud.js';
 import { clearSelection } from '../components/cardSelection.js';
 import { shopWorkspaceLayout } from '../models/ShopWorkspaceModel.js';
@@ -107,6 +107,8 @@ export function mountConfiguredShop(app, { registries, run, offer, onTake, onSel
   let shelfLayout;
   let busy = false;
   let pendingFocusKey = null;
+  // The quantity a grouped card sale's stepper is set to, by group, kept across refreshes and clamped to what is left.
+  const saleQuantities = new Map();
 
   // One transaction at a time: a second confirm while one is pending (an asynchronous rank-up pick) does nothing,
   // and a refusal reads in the footer without redrawing the merchant.
@@ -192,30 +194,57 @@ export function mountConfiguredShop(app, { registries, run, offer, onTake, onSel
     return key;
   }
 
-  function putSaleRow(quote) {
+  // A stepper press requotes the group at the new quantity and updates its row in place; a group that has gone redraws.
+  function changeSaleQuantity(entry, delta) {
+    if (busy) return;
+    const available = gameProfileShopCardSalePlan(registries, run, shopId, entry.quote.groupKey).available;
+    if (!available) { refresh(); return; }
+    const quantity = Math.max(1, Math.min(available, entry.quote.quantity + delta));
+    entry.quote = gameProfileShopCardSalePlan(registries, run, shopId, entry.quote.groupKey, quantity);
+    saleQuantities.set(entry.quote.groupKey, quantity);
+    UpdateMerchantOfferQuantity(entry.control, { name: entry.quote.def.name, ...entry.quote });
+  }
+
+  // A grouped card sale is quoted at the quantity its stepper holds; any other sale is its single plan.
+  function currentSaleQuote(quote) {
+    if (!quote.batch) return quote;
+    const quantity = Math.max(1, Math.min(quote.available, saleQuantities.get(quote.groupKey) || 1));
+    saleQuantities.set(quote.groupKey, quantity);
+    return gameProfileShopCardSalePlan(registries, run, shopId, quote.groupKey, quantity);
+  }
+
+  function putSaleRow(listed) {
+    const quote = currentSaleQuote(listed);
     const { def, kind, price } = quote;
-    const key = `sell:${kind}:${quote.identity}`;
-    const saleRef = ['combatCards', 'weaponArts'].includes(kind) ? run.sideboard.find(card => card.instanceId === quote.identity) : null;
+    const key = `sell:${kind}:${quote.batch ? quote.groupKey : quote.identity}`;
+    const saleRef = quote.ref || (['combatCards', 'weaponArts'].includes(kind) ? run.sideboard.find(card => card.instanceId === quote.identity) : null);
     const desc = ConfiguredOfferText(registries, run, kind, def, saleRef) || def.blurb || '';
-    const signature = JSON.stringify([def, quote.signature, price, quote.ok, quote.reason, desc]);
-    put(key, 'sell', signature, entry => {
+    // A group's row survives a quantity change or a sale from it; the stepper updates its count and price in place.
+    const signature = quote.batch
+      ? JSON.stringify([def, 'group', quote.groupKey, quote.unitPrice, desc])
+      : JSON.stringify([def, quote.signature, price, quote.ok, quote.reason, desc]);
+    const entry = put(key, 'sell', signature, entry => {
       const tile = el('div', { class: 'class-pick shop-offer', dataset: { saleKind: kind } });
+      if (quote.batch) tile.dataset.saleGroup = quote.groupKey;
       const visual = saleRef ? renderCard(registries, saleRef, shopCardOptions)
         : ['weapons', 'armor'].includes(kind) ? renderEquipmentCard(registries, def, { interactive: false, level: 'glance', surface: 'shop' }).card
         : kind === 'consumables' ? null : renderCollectibleCard(registries, def, kind === 'potions' ? 'Potion' : 'Relic', { interactive: false, surface: 'shop' }).card;
       const control = arrangeMerchantOffer({ tile, name: def.name, desc, visual,
         price: t('shop.price.back', { price }), avail: { available: quote.ok, reason: quote.reason || null },
-        action: { kind: 'sell', label: t('shop.action.sell', { price }), enabled: quote.ok } });
+        action: { kind: 'sell', label: t('shop.action.sell', { price }), enabled: quote.ok },
+        quantity: quote.batch ? { name: def.name, ...quote, onChange: delta => changeSaleQuantity(entry, delta) } : null });
       // A sale asks for confirmation (playtest 2026-11-17 item 37): the review names the item and the cinders it returns.
-      if (quote.ok) arm(control, 'shopSell', {
-        question: t('shop.sell.question', { name: def.name }),
+      // A group's review reads the quote its stepper holds when the review opens.
+      if (quote.ok || quote.batch) arm(control, 'shopSell', {
+        question: () => (entry.quote.quantity > 1 ? t('shop.sale.question', { quantity: entry.quote.quantity, name: def.name }) : t('shop.sell.question', { name: def.name })),
         target: def.name,
-        message: t('shop.sell.message', { price }),
-        confirmLabel: t('shop.action.sell', { price }),
+        message: () => t('shop.sell.message', { price: entry.quote.price }),
+        confirmLabel: () => (entry.quote.batch ? t('shop.sale.action', { quantity: entry.quote.quantity, price: entry.quote.price }) : t('shop.action.sell', { price: entry.quote.price })),
         onConfirm: () => transact(key, () => onSell(entry.quote)),
       });
       return { tile, control };
     }, quote);
+    if (quote.batch) UpdateMerchantOfferQuantity(entry.control, { name: def.name, ...quote });
     return key;
   }
 
@@ -247,7 +276,7 @@ export function mountConfiguredShop(app, { registries, run, offer, onTake, onSel
       if (shelves.has(shelfOf(option.kind))) seen.add(putBuyRow(index, option));
     }
     if (sellEnabled) {
-      const sales = gameProfileShopSalePlans(registries, run, shopId);
+      const sales = gameProfileShopSaleGroups(registries, run, shopId);
       for (const quote of sales) seen.add(putSaleRow(quote));
       if (sales.length) emptySales.remove();
       else if (!emptySales.parentNode) shelves.get('sell').append(emptySales);
