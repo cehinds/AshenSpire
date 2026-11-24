@@ -2712,6 +2712,11 @@ function offerShopCardDestination(receipt, refresh = showShop) {
     name: registries.cards.get(receipt.id)?.name || receipt.id,
     refusal: (code => !code ? '' : code === 'full' ? t('reward.configured.deckFull', { max: deckEditBounds(settings).max }) : t('reward.configured.deckLimit'))(shopCardDeckRefusal(registries, run, receipt.instanceId, settings)),
     onDeck: () => { addPurchasedCardToDeck(registries, run, receipt.instanceId, settings); persist(); queueMicrotask(refresh); },
+    onLibrary: () => queueMicrotask(refresh),
+    // The same door a won card has (rewards): where the deck may be edited, open the editor with the bought card ready.
+    onEditDeck: deckDoors().armoury
+      ? () => queueMicrotask(() => showDeckEditor(refresh, false, run.sideboard.find(card => card.instanceId === receipt.instanceId) || null, 'merchant'))
+      : null,
   });
 }
 function shopArmamentBought(id, refresh = showShop) { recordCollectedArmament(id, 'shop'); offerShopEquip(id, refresh); }
