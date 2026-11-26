@@ -28,11 +28,10 @@
 #   tests.yml parse-gate           -> ci.yml parse-gate (same command)
 # So the deleted jobs ran nowhere that ci.yml does not run at test.
 #
-# SLOW_DISCOVERED (tests/run-node-lanes.mjs) names the four discovered files
-# that spawn full simulation runs. They were over half of all discovered-test
-# time, and balance-doc alone held one shard at 8m19s (run 38028766946, a
-# 9m31s wall on a PR into dev). The PR lane leaves them out; ci.yml's
-# test-discovered shards run them at test.
+# SLOW_DISCOVERED (tests/run-node-lanes.mjs) names the three active discovered
+# files that spawn full simulation runs. The PR lane leaves them out; ci.yml's
+# test-discovered shards run them at test. The historical balance-doc test is
+# dormant and reports its explicit skip in the ordinary discovery shards.
 #
 # WHAT IT COSTS. Linux only, no LFS (no test here reads an LFS-tracked
 # artifact; they are the built HTML files), and 50 commits of history plus

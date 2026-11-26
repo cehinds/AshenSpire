@@ -118,13 +118,40 @@ test('the stat table has no AR, DR or PR row, and nothing the sheet draws names 
 
 test('no player-facing card face or tag text names AR, DR or PR', async () => {
   const { cardFaceLines } = await import('../src/model/cardFaceText.js');
-  const { playingCardDefinition } = await import('../src/model/playingCard.js');
+  const { playingCardDefinition, playingCardModel } = await import('../src/model/playingCard.js');
   const { combat } = fight('reaver');
   const pattern = /\b(AR|DR|PR)\b|Attack Rating|Defense Rating|Potency Rating/;
-  for (const card of registries.cards.values?.() ?? []) {
-    const lines = cardFaceLines(combat, playingCardDefinition(combat, { cardId: card.id, upgraded: false }));
-    assert.ok(!pattern.test(JSON.stringify(lines)), `${card.id} face: ${JSON.stringify(lines).slice(0, 120)}`);
+  const checkFace = (ref, definition = null) => {
+    const def = playingCardDefinition(registries, ref, { rules: combat, definition });
+    const lines = cardFaceLines(def, null, registries, combat);
+    const model = playingCardModel(registries, ref, { rules: combat, definition: def });
+    // The component falls back to authored text/face templates for cards the
+    // compact formatter cannot phrase. Tag labels and explanations are visible;
+    // their internal ids and damage-channel enums are not player-facing text.
+    const face = lines === null ? [def.textTemplate, def.faceTemplate] : lines.map(line => line.html);
+    const text = JSON.stringify([face, model.tags.map(tag => [tag.label, tag.blurb])]);
+    assert.ok(!pattern.test(text), `${def.id} face or tags: ${text.slice(0, 240)}`);
+    return lines;
+  };
+  let checked = 0;
+  let phrased = 0;
+  let fallback = 0;
+  for (const card of registries.cards.all()) {
+    const lines = checkFace({ cardId: card.id, upgraded: false });
+    checked++;
+    if (lines === null) fallback++;
+    else phrased++;
   }
+  assert.equal(checked, registries.cards.size, 'every registered card is inspected');
+  assert.ok(checked > 0 && phrased > 0 && fallback > 0, 'both formatted faces and authored fallbacks are inspected');
+
+  // Exercise the same formatter path with a planted regression, rather than
+  // letting a null result or an empty registry silently make the guard green.
+  const ref = { cardId: 'core.strike', upgraded: false };
+  const power = { ...registries.cards.get(ref.cardId), type: 'power', textTemplate: 'Gain strength.', faceTemplate: ['Gain strength.'] };
+  assert.equal(checkFace(ref, power), null, 'a power uses the authored fallback');
+  assert.throws(() => checkFace(ref, { ...power, textTemplate: 'Gain 1 AR.' }), /face or tags/);
+  assert.throws(() => checkFace(ref, { ...power, faceTemplate: ['Gain 1 PR.'] }), /face or tags/);
 });
 
 test('a save from before the ruling loads: old rating rows are ignored and old picks are read as attributes', () => {
