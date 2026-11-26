@@ -1,0 +1,61 @@
+# CI and CD audit for configurable game balance
+
+The PR to Dev to Review to Test pipeline has useful separation of fast and heavy checks, but its final verdict could report success after required work was skipped. This audit fixes that defect, repairs a card-text test that inspected no cards, replaces one uncontracted balance golden with controlled fixtures, and removes a dormant test's dedicated Windows runner.
+
+## Scope and repository state
+
+The audit began on local `dev` at `21c609f1a7a`, including Constantine's committed JSON exports. After fetching the three channel refs without pruning, `origin/dev` was `95f2c1a3d441cb869bc0d795aae686b8a1efaba6`: local Dev had one unique commit and was 33 commits behind that fetched tip. The final implementation branch, `codex/ci-balance-audit-current`, starts at that fetched tip. Original local `dev` and the JSON-export commit remain intact. The intermediate audit branch is also preserved.
+
+Live GitHub at inspection had `review` at `a0966ed4269f9614fd470224f54967d2b7799f98` and `test` at `fe8013afb81e30a08e7689c9d9b64b1c2af2a25c`. These are observations from this audit, not claims about future tips. No push, merge, deployment, GitHub settings change, or external message was performed.
+
+## Stage responsibilities
+
+| Transition or stage | Current responsibility | Assessment |
+| --- | --- | --- |
+| PR into Dev | Linux core, eight fast discovery shards, receipts, build/preview, quick-start browser checks and art intake | Preserve merged-tree checks as well as PR checks. Two individually green PRs can conflict behaviorally after integration. |
+| Push to Dev | Fast tests and preview plus asynchronous architecture, README and build-stamp automation | A successful PR run alone does not validate the eventual stamped Dev tip. |
+| Dev to Review | Operator verifies settled automation and the stamped preview, then promotes; review session examines the delta | No CI runs on Review by explicit repository policy. The absence is intentional. |
+| Review to Test | Operator promotion; Test push runs functional CI, three-OS headless coverage, tool self-tests and functional browser probes | The final boundary must require success for every job belonging to the selected stage. |
+| Test delivery | Preview artifacts and Pages assembly/publication are separate workflow outcomes | Functional CI success does not establish that the public Test page was refreshed. |
+
+Stage authority comes from [CONTRIBUTING.md](../../CONTRIBUTING.md), [CLAUDE.md](../../CLAUDE.md) and the workflow triggers. This audit preserves the manual Review stage and the release boundary.
+
+## Implemented repairs
+
+1. **Reject incomplete CI runs.** The final step in [ci.yml](../../.github/workflows/ci.yml) previously rejected only `failure`, `cancelled` and missing results. An expected `skipped` job passed. Empty stage outputs could also select no work and still pass. The verdict now requires a successful stage decision, exact boolean outputs, at least one selected stage, nonempty selected-stage job lists, and `success` for every required job. Intentionally inactive jobs may remain skipped. Tests execute the actual workflow script with synthetic results, including malformed and absent inputs.
+2. **Check boundary completeness independently.** [ci-stage-placement.test.mjs](../../tests/ci-stage-placement.test.mjs) now derives expected membership from all staged workflow jobs. Previously it derived that expectation from the boundary's own dependency list, so deleting a job from both dependencies and the summary escaped detection. A planted omission proves the new check fails.
+3. **Make card-text coverage real.** [no-ratings-2026-11-18.test.mjs](../../tests/no-ratings-2026-11-18.test.mjs) used a nonexistent optional `registry.values()` method, silently inspecting zero cards. Its formatter arguments were also reversed. It now uses the real registry and formatter APIs and checks generated lines, authored text/templates and visible tag text. Controlled regressions cover authored text even when compact formatting succeeds; the card renderer sometimes selects authored text independently.
+4. **Allow ordinary balance tuning.** [balance-intent.test.mjs](../../tests/balance-intent.test.mjs) no longer requires Gilded Knight to produce exactly 5.5 DPS. Controlled JSON-shaped fixtures test independently calculated weighted damage/healing, hit counts, exclusion of locked/reaction moves, uniform weight scaling and the response to retuned damage. The shipped-enemy finite-result check remains.
+5. **Allow safe resharding.** [run-node-lanes.test.mjs](../../tests/run-node-lanes.test.mjs) checks exact-once coverage over both the real corpus and the repeating modular pattern. Valid partition changes pass; omissions, overlaps, duplicates and empty work fail. Existing timing-isolation and batch-verdict coverage from newer Dev commits remains intact.
+6. **Remove a runner that executes no assertions.** The permanently skipped historical `balance-doc.test.mjs` is no longer classified as slow or allocated an isolated Windows job. Ordinary discovery still reports its explicit skip. Its source and historical analysis tool remain available. The other three slow simulation files still run at Test. Developer documentation now describes this accurately.
+
+## Tests that should remain
+
+Numeric assertions are not automatically obsolete. [SPEC.md](../../SPEC.md) explicitly defines several shipped defaults, including damage multipliers and smith prices. Removing those checks without changing the specification would weaken the contract. Keep explicit default-policy assertions separate from behavior tests built around controlled parameters.
+
+The existing `mechanics-bindings`, `mechanics-runtime-compatibility` and `config-lifetimes` tests serve different purposes: parameter validation and binding, runtime compatibility hashes, and live versus saved configuration lifetimes. Their mutation coverage is useful for JSON tuning and save behavior; this audit found no basis to remove them as duplicates.
+
+Preview repeats some tests already covered by discovery. That repetition cannot simply be deleted: stamped bot commits dispatch Preview without necessarily dispatching `tests.yml`. Consolidation must first preserve validation of the same stamped SHA.
+
+## Remaining priorities
+
+- **Require checks before promotion.** The live active ruleset covering Dev/Test/Release/Main contains deletion protection and Copilot review, with no required-status-check rule. The metadata's `protected` flag therefore does not establish a CI merge gate. Configure required checks and the agreed review policy in GitHub as a separate authorized action. Keep rules aligned with which workflows actually run at each transition.
+- **Fix generation drift together with save compatibility.** Fetched Dev fails `game-config check`. Canonical regeneration changes only hashes, but the new host runtime hash is absent from `COMPATIBLE_HOST_RUNTIMES` in `src/model/coreEvasionCompatibility.js`, disabling existing archived-save compatibility edges. An isolated comparison of four archived-profile test files passed 33/33 with the fetched catalog; regeneration produced four failures, including two import failures. The generated refresh was therefore excluded from this change. Its candidate patch and comparison logs remain under the system temporary directory. Repair the source/lock/host-compatibility relationship with behavioral evidence; do not widen the whitelist or rewrite historical fixtures merely to make CI green.
+- **Add a read-only promotion preflight.** Verify exact source/destination SHAs, successful checks on the relevant Dev/stamped tip, settled architecture/build-stamp automation, the successful stamped preview, and the review disposition before offering the promotion command. Do not add heavy CI on Review contrary to current policy.
+- **Inventory browser regression ownership.** The checkout contains 51 `tests/*.browser.mjs` scripts whose filenames are not directly scheduled by workflows. Existing `tools/` browser probes overlap some behavior, so this is not proof of 51 uncovered features. Map each script to a current scheduled equivalent or mark it manual/retired; validate and schedule high-value missing native interaction tests at Test. Several scripts depend on seed-specific hands and old UI assumptions, so scheduling all of them blindly would create misleading failures.
+- **Separate validation from public availability.** The inspected [Test functional CI run](https://github.com/cehinds/AshenSpire/actions/runs/45579146879) succeeded, while its [Pages run](https://github.com/cehinds/AshenSpire/actions/runs/45579146738) failed building Main during assembly. A Test publication should not depend on rebuilding an unrelated broken channel; investigate preserving previously validated channel artifacts or separating channel assembly.
+- **Resolve existing Dev blockers.** The inspected [Dev preview](https://github.com/cehinds/AshenSpire/actions/runs/45866166718) failed on the generation drift described above. The [Dev tests run](https://github.com/cehinds/AshenSpire/actions/runs/45866166617) also failed public-export naming and receipt ordering. Local `npm run code:check` reproduces the naming errors for `meleeCounterCovers`, `breakStanceOnHit` and `reactionDealsDamage`; these runtime/API changes are outside this audit's test and workflow repairs. The audit does not edit `CHANGELOG.md`: a newer November 26 `.116` receipt above a November 25 `.118` receipt also prevents a build-stamp fixture from reaching its intended same-date diagnostic. That fixture should eventually use controlled receipt data so unrelated daily changelog edits cannot change the assertion it exercises.
+
+## Verification
+
+The original checkout's core lane passed 151 checks. On fetched Dev, independent review passed all 49 focused tests, workflow lint passed 2,335 checks, and its self-test corpus passed 59 checks. After excluding the generated-catalog candidate, the final combined run passed all 82 tests: the 49 focused tests and 33 archived-profile tests. The final core lane also passed 151 checks through `tools/verdict.mjs`. Whitespace checks pass. Diagnostic discovery runs exposed archived-save failures under that candidate: shard `2/6` registered 1,693 tests with four failures; `10/24` registered 453 tests with four save failures and the separate receipt-fixture failure. The remaining diagnostic shard was stopped once the unsafe candidate was rejected. Those diagnostic runs do not establish green discovery on the final tree. Hosted three-OS CI and browser publication remain unverified.
+
+Final targeted command:
+
+```powershell
+node --test tests/ci-stage-placement.test.mjs tests/run-node-lanes.test.mjs tests/no-ratings-2026-11-18.test.mjs tests/balance-intent.test.mjs tests/core-new-mana-mixed.test.mjs tests/dexterity-status-block.test.mjs tests/element-necrotic.test.mjs tests/gear-pass-reach-decay.test.mjs
+```
+
+## Revised request
+
+> Audit and improve AshenSpire's CI/CD pipeline from PR to Dev, Dev to Review, and Review to Test. Read repository governance first and inspect both local workflows and live GitHub checks/rules, distinguishing checkout, fetched refs and live state. Map what each stage validates and which exact commit/artifact it covers. Find false greens, missing or skipped tests, redundant or obsolete checks, promotion races, and deployment failures. Evaluate tests against JSON-configurable mechanics: preserve explicit SPEC contracts, replace accidental balance constants with controlled fixtures and invariants, and verify tuning, validation, generation drift and saved-configuration behavior. Compare failures with the base before changing tests or regenerating artifacts; hash-only changes can alter save compatibility. Remove or consolidate a test only when its current purpose and replacement coverage are established. Implement scoped local fixes, prove new guards fail on planted regressions, run relevant checks and obtain independent review. Report changes, remaining blockers and evidence in a repository note. Preserve existing work. Do not push, merge, deploy or change GitHub settings without explicit authorization.

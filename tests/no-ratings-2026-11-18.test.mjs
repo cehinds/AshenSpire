@@ -125,10 +125,11 @@ test('no player-facing card face or tag text names AR, DR or PR', async () => {
     const def = playingCardDefinition(registries, ref, { rules: combat, definition });
     const lines = cardFaceLines(def, null, registries, combat);
     const model = playingCardModel(registries, ref, { rules: combat, definition: def });
-    // The component falls back to authored text/face templates for cards the
-    // compact formatter cannot phrase. Tag labels and explanations are visible;
-    // their internal ids and damage-channel enums are not player-facing text.
-    const face = lines === null ? [def.textTemplate, def.faceTemplate] : lines.map(line => line.html);
+    // Authored text can be shown even when compact lines exist: base-card
+    // presentation selects it, inspection exposes it, and faceTemplate supplies
+    // an independent short summary. Inspect all of those visible readings.
+    // Tag labels/explanations are visible; internal ids and channel enums are not.
+    const face = [lines?.map(line => line.html), def.textTemplate, def.faceTemplate];
     const text = JSON.stringify([face, model.tags.map(tag => [tag.label, tag.blurb])]);
     assert.ok(!pattern.test(text), `${def.id} face or tags: ${text.slice(0, 240)}`);
     return lines;
@@ -143,7 +144,8 @@ test('no player-facing card face or tag text names AR, DR or PR', async () => {
     else phrased++;
   }
   assert.equal(checked, registries.cards.size, 'every registered card is inspected');
-  assert.ok(checked > 0 && phrased > 0 && fallback > 0, 'both formatted faces and authored fallbacks are inspected');
+  assert.ok(checked > 0, 'the registered card corpus is not empty');
+  assert.equal(phrased + fallback, checked, 'every card receives a formatted-face or authored-fallback check');
 
   // Exercise the same formatter path with a planted regression, rather than
   // letting a null result or an empty registry silently make the guard green.
@@ -152,6 +154,14 @@ test('no player-facing card face or tag text names AR, DR or PR', async () => {
   assert.equal(checkFace(ref, power), null, 'a power uses the authored fallback');
   assert.throws(() => checkFace(ref, { ...power, textTemplate: 'Gain 1 AR.' }), /face or tags/);
   assert.throws(() => checkFace(ref, { ...power, faceTemplate: ['Gain 1 PR.'] }), /face or tags/);
+
+  const attack = { ...registries.cards.get(ref.cardId), textTemplate: 'Deal {damage} damage.', faceTemplate: ['Deal {damage} damage.'] };
+  assert.notEqual(checkFace(ref, attack), null, 'the clean attack has compact lines and authored text');
+  for (const patch of [{ textTemplate: 'Deal {damage} damage using AR.' }, { faceTemplate: ['Deal {damage} damage using PR.'] }]) {
+    const regression = { ...attack, ...patch };
+    assert.notEqual(cardFaceLines(regression, null, registries, combat), null, 'compact formatting does not suppress authored-text checks');
+    assert.throws(() => checkFace(ref, regression), /face or tags/);
+  }
 });
 
 test('a save from before the ruling loads: old rating rows are ignored and old picks are read as attributes', () => {
