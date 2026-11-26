@@ -10,6 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 
 const CI = fileURLToPath(new URL('../.github/workflows/ci.yml', import.meta.url));
 
@@ -33,8 +34,8 @@ test('the whole-run probe runs in a test-stage job, not in the release-only stam
   assert.match(all.get('boundary'), /browser-full-run/, 'boundary does not name browser-full-run');
 });
 
-test('the boundary stage summary lists the same test and release jobs the job-level if: lines assign', () => {
-  const all = jobs(readFileSync(CI, 'utf8').replace(/\r\n/g, '\n'));
+function assertBoundaryCoverage(text) {
+  const all = jobs(text);
   const boundary = all.get('boundary');
   const listed = (name) => {
     const m = boundary.match(new RegExp(`${name}="([^"]+)"`));
@@ -47,12 +48,118 @@ test('the boundary stage summary lists the same test and release jobs the job-le
     return m ? m[1] : null;
   };
   const needed = [...boundary.matchAll(/needs: \[([^\]]+)\]/g)][0][1].split(',').map((s) => s.trim()).filter((j) => j !== 'stage');
-  const testJobs = needed.filter((j) => stageOf(all.get(j)) === 'test').sort();
-  const releaseJobs = needed.filter((j) => stageOf(all.get(j)) === 'release').sort();
+  // Start with the workflow's jobs, not the boundary's own lists: a job omitted
+  // from both needs and the summary must still be detected.
+  const staged = [...all.keys()].filter(name => name !== 'stage' && name !== 'boundary');
+  const testJobs = staged.filter((j) => stageOf(all.get(j)) === 'test').sort();
+  const releaseJobs = staged.filter((j) => stageOf(all.get(j)) === 'release').sort();
+  assert.equal(testJobs.length + releaseJobs.length, staged.length, 'a workflow job has no stage');
+  assert.deepEqual(needed.sort(), staged.sort(), 'boundary does not require every staged workflow job exactly once');
   assert.deepEqual(listed('TEST_JOBS'), testJobs, 'TEST_JOBS differs from the test-stage if: lines');
   assert.deepEqual(listed('RELEASE_JOBS'), releaseJobs, 'RELEASE_JOBS differs from the release-stage if: lines');
   assert.equal(testJobs.length + releaseJobs.length, needed.length, 'a boundary need has no stage');
   assert.match(boundary, /NOT RUN AT THIS STAGE/, 'boundary does not print what did not run at this stage');
+}
+
+test('the boundary requires and summarizes every staged workflow job exactly once', () => {
+  assertBoundaryCoverage(readFileSync(CI, 'utf8').replace(/\r\n/g, '\n'));
+});
+
+test('removing a job from both the boundary needs and its summary is detected', () => {
+  const text = readFileSync(CI, 'utf8').replace(/\r\n/g, '\n');
+  const boundary = jobs(text).get('boundary');
+  const mutant = boundary.replace(', browser-full-run,', ',').replace(' browser-full-run browser-flask-menu', ' browser-flask-menu');
+  assert.notEqual(mutant, boundary);
+  assert.throws(() => assertBoundaryCoverage(text.replace(boundary, mutant)), /boundary does not require every staged workflow job/);
+});
+
+function boundaryVerdict({ functional = 'true', polish = 'false', testJobs = 'testJob', releaseJobs = 'releaseJob', needs, rawNeeds } = {}) {
+  const boundary = jobs(readFileSync(CI, 'utf8').replace(/\r\n/g, '\n')).get('boundary');
+  const step = boundary.slice(boundary.indexOf('      - name: Fail when a job that ran'));
+  assert.match(step, /if: always\(\)/, 'final verdict must run after a failed summary');
+  assert.ok(step.includes('FUNCTIONAL: ${{ needs.stage.outputs.functional }}'));
+  assert.ok(step.includes('POLISH: ${{ needs.stage.outputs.polish }}'));
+  const match = step.match(/          node <<'NODE'\n([\s\S]*?)\n          NODE(?:\n|$)/);
+  assert.ok(match, 'final boundary verdict has no executable Node block');
+  const script = match[1].split('\n').map(line => line.slice(10)).join('\n');
+  const env = {
+    ...process.env,
+    FUNCTIONAL: functional,
+    POLISH: polish,
+    TEST_JOBS: testJobs,
+    RELEASE_JOBS: releaseJobs,
+    NEEDS: rawNeeds ?? JSON.stringify(needs ?? {
+      stage: { result: 'success' },
+      testJob: { result: functional === 'true' ? 'success' : 'skipped' },
+      releaseJob: { result: polish === 'true' ? 'success' : 'skipped' },
+    }),
+  };
+  for (const key of ['FUNCTIONAL', 'POLISH', 'TEST_JOBS', 'RELEASE_JOBS']) {
+    if (env[key] === null) delete env[key];
+  }
+  const result = spawnSync(process.execPath, ['-e', script], { encoding: 'utf8', env, timeout: 10000 });
+  assert.ifError(result.error);
+  return { status: result.status, output: `${result.stdout}${result.stderr}` };
+}
+
+test('the actual boundary verdict accepts successful test, release and combined stages with inactive jobs skipped', () => {
+  for (const [functional, polish] of [['true', 'false'], ['false', 'true'], ['true', 'true']]) {
+    const result = boundaryVerdict({ functional, polish });
+    assert.equal(result.status, 0, result.output);
+  }
+});
+
+test('the actual boundary verdict refuses every non-success result for an active job', () => {
+  for (const job of ['testJob', 'releaseJob']) {
+    for (const result of ['failure', 'cancelled', 'skipped', 'unknown', undefined]) {
+      const needs = { stage: { result: 'success' }, testJob: { result: 'success' }, releaseJob: { result: 'success' } };
+      if (result === undefined) delete needs[job];
+      else needs[job].result = result;
+      const verdict = boundaryVerdict({ functional: 'true', polish: 'true', needs });
+      assert.equal(verdict.status, 1, `${job} ${result}: ${verdict.output}`);
+      assert.match(verdict.output, new RegExp(`${job} \\(${result ?? 'missing'}\\)`));
+    }
+  }
+});
+
+test('the actual boundary verdict refuses unsuccessful or missing stage decisions', () => {
+  for (const result of ['failure', 'cancelled', 'skipped', 'unknown', undefined]) {
+    const needs = { testJob: { result: 'success' } };
+    if (result !== undefined) needs.stage = { result };
+    const verdict = boundaryVerdict({ needs });
+    assert.equal(verdict.status, 1, verdict.output);
+    assert.match(verdict.output, /stage \(/);
+  }
+});
+
+test('the actual boundary verdict refuses invalid stage outputs and empty active job lists', () => {
+  for (const output of ['functional', 'polish']) {
+    for (const value of [null, '', 'TRUE', '1', 'unknown']) {
+      const verdict = boundaryVerdict({ functional: 'true', polish: 'true', [output]: value });
+      assert.equal(verdict.status, 1, verdict.output);
+      assert.match(verdict.output, /must be true or false/);
+    }
+  }
+  const inactive = boundaryVerdict({ functional: 'false', polish: 'false' });
+  assert.equal(inactive.status, 1, inactive.output);
+  assert.match(inactive.output, /no stage was selected/);
+  for (const list of ['testJobs', 'releaseJobs']) {
+    for (const value of [null, '', '   ']) {
+      const verdict = boundaryVerdict({ functional: 'true', polish: 'true', [list]: value });
+      assert.equal(verdict.status, 1, verdict.output);
+      assert.match(verdict.output, /stage summary did not supply/);
+    }
+  }
+  const absentSummary = boundaryVerdict({ testJobs: null, releaseJobs: null });
+  assert.equal(absentSummary.status, 1, absentSummary.output);
+});
+
+test('the actual boundary verdict refuses malformed or absent job-result data', () => {
+  for (const rawNeeds of ['', '{', 'null', '[]', 'true']) {
+    const verdict = boundaryVerdict({ rawNeeds });
+    assert.equal(verdict.status, 1, verdict.output);
+    assert.match(verdict.output, /cannot read job results/);
+  }
 });
 
 test('the boundary claims print per stage, and only for a stage that ran', () => {

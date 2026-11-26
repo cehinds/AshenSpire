@@ -53,14 +53,12 @@ export function parseRunNodeOptions(argv) {
 
 // DISCOVERED FILES TOO SLOW FOR THE DEV-PR GATE. A pull request into `dev` is
 // gated by fast checks only, about five minutes (owner, 2026-09-26). These
-// four spawn full simulation runs and were over half of all discovered-test
-// time; balance-doc alone set one shard to 8m19s (run 38028766946). They are
-// not removed: ci.yml runs them at the functional stage. Linux/macOS retain
+// three spawn full simulation runs. They remain in ci.yml's functional stage.
+// Linux/macOS retain
 // full discovered shards; Windows runs each slow file in its own job, with
 // --no-slow shards exhaustive for the rest. An entry whose file has gone fails
 // tests/run-node-lanes.test.mjs, so the list cannot rot.
 export const SLOW_DISCOVERED = new Map([
-  ['tests/balance-doc.test.mjs', 'regenerates the full 300-seed tools/balance.mjs report'],
   ['tests/runsim-report-flags.test.mjs', 'spawns tools/runsim.mjs fleets for each report flag'],
   ['tests/simbot-decisions.test.mjs', 'runs tools/measure-classes.mjs --check against runsim'],
   ['tests/simrun-loop.test.mjs', 'runs tools/measure-classes.mjs --check against runsim'],

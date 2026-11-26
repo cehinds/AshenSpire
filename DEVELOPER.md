@@ -148,11 +148,11 @@ Any workflow can be started by hand on any branch (Actions → *Run workflow*).
 | `build-stamp.yml` → stamp: rebuild the merged tree, re-point the landed receipts, commit `buildordinal.json`, `CHANGELOG.md` and the generated module as `[build-stamp]`, then dispatch `dev-preview` for that commit | — | yes (push to `dev` only; not on a pull request) | — | — |
 | `pr-restamp.yml` → re-stamp: after a successful `build-stamp` on `dev`, merge `dev` into each conflicting open PR into `dev` with `tools/pr-restamp.mjs`, push that merge, dispatch its checks; or comment once when a person must merge | — | yes (after a stamp on `dev`; also dispatch) | — | — |
 | `tests.yml` → core: engine suite, each tool's verdict, CHANGELOG order (no browser) | — | yes | — | — |
-| `tests.yml` → discovered tests, six shards, `--no-slow` (`SLOW_DISCOVERED` in `tests/run-node-lanes.mjs`; this includes `tests/readme-sync.test.mjs`) | — | yes | — | — |
+| `tests.yml` → discovered tests, eight shards, `--no-slow` (`SLOW_DISCOVERED` in `tests/run-node-lanes.mjs`; this includes `tests/readme-sync.test.mjs`); partition guards require every eligible file exactly once | — | yes | — | — |
 | `quick-start.yml` → Quick start input budget; ordered Core2 stages retain four 500 ms waits and half-rate sprites. `tools/click-impact-probe.mjs` reports raw latency and gates median contact/first-number overhead at 400/750 ms after declared waits, the active authored clip and receipt-derived hit-stop. Requires a real hostile contact and at least three numeric readouts; optional reactions use the real Back control. | — | yes | yes | only when release differs from test |
 | `ci.yml` → stage decision (`stage`): a push to `test` is the functional stage; a push to `release` is polish, and also functional when its tree differs from `test` | — | — | yes | yes |
 | `ci.yml` → tests (ubuntu, windows, macOS): engine suite and tool verdicts | — | — | yes | yes, if the tree differs from `test` |
-| `ci.yml` → discovered tests, 3 OS, all shards; Windows uses `--no-slow` and runs each of the four `SLOW_DISCOVERED` files in its own Windows job | — | — | yes | yes, if the tree differs from `test` |
+| `ci.yml` → discovered tests, 3 OS, all shards; Windows uses `--no-slow` and runs each of the three `SLOW_DISCOVERED` files in its own Windows job | — | — | yes | yes, if the tree differs from `test` |
 | `ci.yml` → tool self-tests (3 OS, two groups) | — | — | yes | yes, if the tree differs from `test` |
 | `ci.yml` → bundler parse gate (`tools/bundle.test.mjs`) | — | — | yes | yes, if the tree differs from `test` |
 | `ci.yml` → the checks that need a real browser (`browser-guard`) | — | — | yes | yes, if the tree differs from `test` |
@@ -579,14 +579,16 @@ all files in `test-discovered`; Windows uses `--no-slow` there and runs each
 `SLOW_DISCOVERED` file once in the `test-discovered-slow-windows` matrix. The
 isolated native `node --test` jobs retain every seed and assertion under the
 same 20-minute job limit, without sharing a runner with other test files.
-The historical combat-v1 `docs/BALANCE.md` drift test runs only when the
-default author in `games/ashenspire/game.json` uses the Current preset's core.
-The configured Core build reports an explicit skip before spawning its
-300-seed report. Manual `node tools/balance.mjs` remains available; shared
-runsim checks, report/parser contracts and simulation unit tests stay active.
+The historical combat-v1 `tests/balance-doc.test.mjs` drift test is a dormant
+archival report test: it always reports an explicit skip and provides no active
+configured-balance coverage. Ordinary discovery retains that skip; it has no
+dedicated simulation runner. Manual `node tools/balance.mjs` remains available;
+shared runsim checks, report/parser contracts and simulation unit tests stay active.
 `.github/workflows/tests.yml` runs the core suite and the
-six discovered shards as Linux jobs on a pull request into `dev` and on a push
-to `dev`; the slow files, the tools' self-tests and the bundler's parse-gate
+eight discovered shards as Linux jobs on a pull request into `dev` and on a push
+to `dev`. Partition guards verify exact-once coverage of the current corpus and
+every index in the repeating shard pattern, so resharding preserves coverage as
+files are added. The slow files, the tools' self-tests and the bundler's parse-gate
 fixtures (`node tools/bundle.test.mjs`, several minutes) run in `ci.yml` on a
 push to `test` (see *Which checks gate a pull request* above).
 
@@ -1502,8 +1504,8 @@ Between fights, `runsim` and `measure-classes` walk one run loop,
 shrines, rewards, drafts and the XP a fight pays), so `measure-classes --check`
 can require every fight to open on runsim's state; only the fight bot is each
 tool's own.
-`node tools/balance.mjs --check` fails when docs/BALANCE.md is stale
-(`tests/balance-doc.test.mjs` runs it); regenerate with
+Manual `node tools/balance.mjs --check` fails when docs/BALANCE.md is stale;
+the dormant `tests/balance-doc.test.mjs` does not run that command. Regenerate with
 `node tools/balance.mjs > docs/BALANCE.md`. Both also fail when the hand-recorded
 runsim reports in docs/balance-runs.md state a seat or boss multiplier that is
 not the live `balance.seatTiers` / `balance.bossTiers` (`tools/balance-runs-check.mjs`,

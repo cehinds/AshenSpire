@@ -248,6 +248,38 @@ function job(text, name) {
   return tail.split(/\n  [a-zA-Z0-9_-]+:\r?\n/)[0];
 }
 
+function assertDiscoveryPartition(shards, files, label) {
+  assert.ok(shards.length > 0 && shards.length <= 256, `${label}: a bounded, nonempty shard matrix`);
+  const parsed = shards.map(shard => parseRunNodeOptions(['--discovered-only', '--shard', shard]).shard);
+  const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+  let period = 1;
+  for (const shard of parsed) {
+    assert.ok(shard.count <= 256, `${label}: shard denominator exceeds the validation bound`);
+    period = period / gcd(period, shard.count) * shard.count;
+    assert.ok(period <= 4096, `${label}: shard period exceeds the validation bound`);
+  }
+  // Modulo membership repeats over the LCM, so this catches holes and overlaps
+  // even at indices beyond today's corpus. The bounds keep malformed matrices
+  // from making the coverage check allocate or iterate without a useful limit.
+  const visits = new Uint16Array(period);
+  for (const shard of parsed) {
+    for (let index = shard.index; index < period; index += shard.count) visits[index]++;
+  }
+  for (const [index, count] of visits.entries()) {
+    assert.equal(count, 1, `${label}: index ${index} must run exactly once per period`);
+  }
+  // Also use the runner itself: every configured job must have work today,
+  // and its selected files must cover the actual corpus exactly once.
+  const assigned = parsed.flatMap(shard => {
+    const original = discoveryShardFiles(files, shard);
+    const batches = discoveryExecutionBatches(original);
+    assert.deepEqual(batches.flat().sort(), original.slice().sort(), `${label} ${shard.index}/${shard.count} retains its exact assigned corpus`);
+    return batches.flat();
+  });
+  assert.deepEqual(assigned.slice().sort(), files.slice().sort(), `${label}: every eligible file runs exactly once`);
+  return assigned;
+}
+
 test('both workflow matrices execute all discovery shards and both selftest groups under unchanged bounds', () => {
   for (const [file, discovered, selftests, core] of [
     ['ci.yml', 'test-discovered', 'test-selftests', 'test'],
@@ -257,7 +289,7 @@ test('both workflow matrices execute all discovery shards and both selftest grou
     const discovery = job(workflow, discovered);
     assert.match(discovery, /timeout-minutes: 20/);
     assert.match(discovery, /fail-fast: false/);
-    // CI keeps the complete corpus: Windows moves the four slow files to
+    // CI keeps the complete corpus: Windows moves the three slow files to
     // dedicated runners; Linux/macOS retain full shards. Dev excludes slow files;
     // its discovered-slow, selftests and parse-gate jobs moved to ci.yml's test
     // stage, so they must not come back here.
@@ -274,11 +306,8 @@ test('both workflow matrices execute all discovery shards and both selftest grou
     }
     if (file === 'tests.yml') {
       const shards = [...discovery.matchAll(/['"](\d+\/\d+)['"]/g)].map(match => match[1]);
-      assert.deepEqual(shards, ['0/6', '1/6', '2/6', '3/6', '4/12', '10/24', '22/24', '5/6']);
       const fast = discoverySpeedFiles(discoveredCorpus(), 'exclude');
-      const assigned = shards.flatMap(shard => discoveryShardFiles(fast,
-        parseRunNodeOptions(['--discovered-only', '--no-slow', '--shard', shard]).shard));
-      assert.deepEqual(assigned.sort(), fast, 'Dev runs every fast discovery file exactly once');
+      assertDiscoveryPartition(shards, fast, 'Dev');
     }
     assert.match(discovery, /fetch-art/);
     assert.match(discovery, /Pillow==11\.1\.0/);
@@ -342,45 +371,40 @@ test('the configured discovery shards and isolated jobs cover the real corpus on
   assert.deepEqual(slow.slice().sort(), [...SLOW_DISCOVERED.keys()].sort(), 'matrix is the existing closed slow set, without duplicates');
   const eligible = discoveredCorpus();
   const fast = discoverySpeedFiles(eligible, 'exclude');
-  const eight = Array.from({ length: 8 }, (_, i) => `${i}/8`);
-  const expected = {
-    'ubuntu-latest': eight,
-    'macos-latest': eight,
-    'windows-latest': ['0/8', '1/8', '2/8', '3/8', '4/8', '5/8', '6/16', '14/16', '7/8'],
-  };
-  assert.deepEqual([...configured.keys()].sort(), Object.keys(expected).sort());
-  for (const [os, expectedShards] of Object.entries(expected)) {
+  assert.deepEqual([...configured.keys()].sort(), ['macos-latest', 'ubuntu-latest', 'windows-latest']);
+  for (const [os, shards] of configured) {
     const windows = os === 'windows-latest';
-    const shards = configured.get(os);
-    assert.deepEqual([...shards].sort(), [...expectedShards].sort(), os);
-    const assigned = shards.flatMap(shard => {
-      const original = discoveryShardFiles(windows ? fast : eligible, parseRunNodeOptions(['--discovered-only', '--shard', shard]).shard);
-      const batches = discoveryExecutionBatches(original);
-      assert.deepEqual(batches.flat().sort(), [...original].sort(), `${os} ${shard} retains its exact assigned corpus`);
-      return batches.flat();
-    });
+    const assigned = assertDiscoveryPartition(shards, windows ? fast : eligible, os);
     if (windows) assigned.push(...slow);
     assert.deepEqual(assigned.sort(), eligible, `${os} runs every eligible file exactly once`);
   }
 });
 
-test('the split Dev shard covers every index of its parent exactly once', () => {
-  // All membership patterns repeat every 24 indices for any corpus size.
-  const period = Array.from({ length: 24 }, (_, index) => index);
-  const parent = discoveryShardFiles(period, { index: 4, count: 6 });
-  const children = [
-    ...discoveryShardFiles(period, { index: 4, count: 12 }),
-    ...[10, 22].flatMap(index => discoveryShardFiles(period, { index, count: 24 })),
-  ];
-  assert.deepEqual(children.sort((a, b) => a - b), parent);
+test('partition validation accepts uniform, reordered and mixed-denominator resharding', () => {
+  const files = Array.from({ length: 96 }, (_, index) => `tests/probe-${index}.test.mjs`);
+  for (const shards of [
+    ['0/1'], ['0/2', '1/2'], ['1/2', '0/2'],
+    ['0/2', '1/4', '3/8', '7/8'],
+    ['0/6', '1/6', '2/6', '3/6', '4/12', '10/24', '22/24', '5/6'],
+    ['0/8', '1/8', '2/8', '3/8', '4/8', '5/8', '6/16', '14/16', '7/8'],
+  ]) assert.doesNotThrow(() => assertDiscoveryPartition(shards, files, 'valid resharding'));
 });
 
-test('the split Windows shard covers every index of its parent exactly once', () => {
-  // Both membership patterns repeat every 16 indices, regardless of the discovered corpus size.
-  const period = Array.from({ length: 16 }, (_, index) => index);
-  const parent = discoveryShardFiles(period, { index: 6, count: 8 });
-  const children = [6, 14].flatMap(index => discoveryShardFiles(period, { index, count: 16 }));
-  assert.deepEqual(children, parent);
+test('partition validation rejects omissions, duplicates and overlaps before future files expose them', () => {
+  const files = Array.from({ length: 6 }, (_, index) => `tests/probe-${index}.test.mjs`);
+  for (const shards of [
+    ['0/2'], ['0/2', '0/2', '1/2'], ['0/2', '1/2', '0/4'],
+    // Index 7 is absent from today's six-file corpus, but must still be covered.
+    ['0/2', '1/4', '3/8'],
+  ]) assert.throws(() => assertDiscoveryPartition(shards, files, 'invalid resharding'), /exactly once/);
+});
+
+test('partition validation refuses empty work, malformed selectors and unbounded validation periods', () => {
+  assert.throws(() => assertDiscoveryPartition([], ['one'], 'empty matrix'), /nonempty/);
+  assert.throws(() => assertDiscoveryPartition(['0/2', '1/2'], ['one'], 'empty job'), /zero-work/);
+  assert.throws(() => assertDiscoveryPartition(['1/0'], ['one'], 'malformed'), /--shard/);
+  assert.throws(() => assertDiscoveryPartition(['0/257'], ['one'], 'large denominator'), /denominator/);
+  assert.throws(() => assertDiscoveryPartition(['0/251', '0/253'], ['one'], 'large period'), /period/);
 });
 
 test('browser layout and startup matrices retain every shard with an independent twenty-minute bound', () => {

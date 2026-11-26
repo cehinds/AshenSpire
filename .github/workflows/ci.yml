@@ -554,9 +554,8 @@ jobs:
         if: runner.os == 'Windows'
         run: node tools/verdict.mjs -- node tests/run-node.mjs --discovered-only --no-slow --shard ${{ matrix.shard }}
 
-  # The full balance report alone approaches fifteen minutes on Windows. Keep
-  # the existing closed slow set exhaustive, one file per runner: competing
-  # suites exhausted the aggregate shard's fifteen-minute subprocess deadline.
+  # Keep the three active slow simulation files exhaustive, one file per runner:
+  # competing suites exhausted the aggregate shard's fifteen-minute subprocess deadline.
   # Native node:test preserves every assertion and seed under the same twenty-
   # minute Actions job limit; these headless files need no art packs or Pillow.
   test-discovered-slow-windows:
@@ -569,7 +568,6 @@ jobs:
       fail-fast: false
       matrix:
         file:
-          - 'tests/balance-doc.test.mjs'
           - 'tests/runsim-report-flags.test.mjs'
           - 'tests/simbot-decisions.test.mjs'
           - 'tests/simrun-loop.test.mjs'
@@ -1756,22 +1754,43 @@ jobs:
           echo "    derives it) but NO detector stops a second copy being born"
           echo "  · SOP 2 ref/domain resolution before reading an empty result as clean"
 
-      - name: Fail when a job that ran at this stage failed or was cancelled
+      - name: Fail when a job that ran at this stage did not succeed
         if: always()
         env:
           NEEDS: ${{ toJSON(needs) }}
+          FUNCTIONAL: ${{ needs.stage.outputs.functional }}
+          POLISH: ${{ needs.stage.outputs.polish }}
         run: |
-          failed=0
-          check() {
-            for j in $1; do
-              r=$(echo "$NEEDS" | jq -r --arg j "$j" '.[$j].result // "missing"')
-              case "$r" in
-                failure|cancelled|missing) echo "FAILED AT THIS STAGE: $j ($r)"; failed=1 ;;
-              esac
-            done
+          node <<'NODE'
+          const fail = (message) => {
+            console.error(`FAILED AT THIS STAGE: ${message}`);
+            process.exitCode = 1;
+          };
+          let needs;
+          try {
+            needs = JSON.parse(process.env.NEEDS);
+            if (!needs || typeof needs !== 'object' || Array.isArray(needs)) throw new Error('expected a job-result object');
+          } catch (error) {
+            fail(`cannot read job results (${error.message})`);
+            process.exit(1);
           }
-          check "stage"
-          if [ "$RAN_TEST" = 1 ]; then check "$TEST_JOBS"; fi
-          if [ "$RAN_RELEASE" = 1 ]; then check "$RELEASE_JOBS"; fi
-          if [ "$failed" = 1 ]; then echo "The boundary is failing because a stage job did not pass."; fi
-          exit "$failed"
+          const requireSuccess = (job) => {
+            const result = needs[job]?.result ?? 'missing';
+            if (result !== 'success') fail(`${job} (${result})`);
+          };
+          requireSuccess('stage');
+          const stages = [
+            ['FUNCTIONAL', 'TEST_JOBS'],
+            ['POLISH', 'RELEASE_JOBS'],
+          ];
+          for (const [output, list] of stages) {
+            const selected = process.env[output];
+            if (selected !== 'true' && selected !== 'false') fail(`${output} must be true or false`);
+            if (selected !== 'true') continue;
+            const jobs = (process.env[list] ?? '').trim();
+            if (!jobs) fail(`${list} is empty; the stage summary did not supply its required jobs`);
+            else for (const job of jobs.split(/\s+/)) requireSuccess(job);
+          }
+          if (!stages.some(([output]) => process.env[output] === 'true')) fail('no stage was selected');
+          if (process.exitCode) console.error('The boundary is failing because a required stage or job did not pass.');
+          NODE

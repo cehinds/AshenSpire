@@ -47,7 +47,34 @@ test('every shipped enemy has a finite intent DPS and self-heal', () => {
   }
 });
 
-test('Gilded Knight keeps its 5.5 intent DPS (thrust 11 at weight 50 of 100)', () => {
-  const def = contentBundle.enemies.find((e) => e.id === 'gildedKnight');
-  assert.equal(intentStats(def).dps, 5.5);
+test('JSON tuning of damage, hits, healing and weights changes the weighted report', () => {
+  // These numbers belong to this fixture, not to a shipped enemy's balance.
+  // A valid content-only retune must not require updating a golden DPS value.
+  const fixture = ({ damage, hits, attackWeight, healWeight, heal }) => ({
+    hp: [10, 10],
+    moves: {
+      attack: { intent: 'attack', damage, hits, weight: attackWeight },
+      recover: { intent: 'buff', weight: healWeight, effects: [{ op: 'heal', amount: heal }] },
+      counter: { intent: 'attack', damage: 1000000, weight: 1000000, reaction: { on: ['playerAction'] } },
+      phase2: { intent: 'attack', damage: 1000000, weight: 1000000, locked: true },
+    },
+  });
+  const cases = [
+    [{ damage: 11, hits: 2, attackWeight: 3, healWeight: 1, heal: 6 }, { dps: 16.5, heal: 1.5 }],
+    [{ damage: 17, hits: 3, attackWeight: 1, healWeight: 3, heal: 6 }, { dps: 12.75, heal: 4.5 }],
+    [{ damage: 0, hits: 2, attackWeight: 1, healWeight: 1, heal: 10 }, { dps: 0, heal: 5 }],
+  ];
+  for (const [parameters, expected] of cases) {
+    // Round-trip the authored shape so this covers ordinary JSON data inputs.
+    const def = JSON.parse(JSON.stringify(fixture(parameters)));
+    assert.deepEqual(intentStats(def), expected);
+    const scaledWeights = structuredClone(def);
+    for (const move of Object.values(scaledWeights.moves)) move.weight *= 7;
+    assert.deepEqual(intentStats(scaledWeights), expected, 'uniform weight scaling preserves probabilities');
+  }
+  const base = fixture({ damage: 11, hits: 2, attackWeight: 3, healWeight: 1, heal: 6 });
+  const tuned = structuredClone(base);
+  tuned.moves.attack.damage = 15;
+  assert.deepEqual(intentStats(tuned), { dps: 22.5, heal: 1.5 });
+  assert.equal(intentStats(tuned).dps - intentStats(base).dps, 6, 'four damage across two hits at 75% adds six DPS');
 });
