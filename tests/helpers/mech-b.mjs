@@ -17,6 +17,16 @@ export function WithIdleWeakness(rules)
   return rules;
 }
 
+/** Gives a move played in the stance its actor already holds its x1.25 effectiveness. */
+export function WithSameStanceBonus(rules)
+{
+  rules.stance = {
+    ...rules.stance,
+    effectivenessMultiplier: MechBFactors.sameStanceEffectivenessMultiplier,
+  };
+  return rules;
+}
+
 /** Copies the combat's game profile with `overrides` merged into its stances module. */
 export function WithStanceModule(combat, overrides)
 {
