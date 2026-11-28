@@ -1885,8 +1885,30 @@ body:has(.reward-veil) .hand-overlay { visibility: hidden; }
   border-color: var(--green);
 }
 /* Owner 2026-11-18: the card-pick door's Continue stays neutral until every pick is made (then it wears .primary above);
-   the confirmation lists the chosen cards; its footer answers Add to deck or Send to library (owner 2026-11-20). */
-.reward-pick-confirm-list { margin: 0 0 .5rem; padding-left: 1.2rem; }
+   the confirmation shows the chosen cards; its footer answers Add to deck or Send to library (owner 2026-11-20). */
+/* Chosen cards sit in one row when they fit and wrap on a narrow screen; no bordered box. */
+.reward-pick-confirm-cards {
+  --pick-face-max: 9rem;
+  --pick-face-min: 6rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .6rem;
+  margin: .4rem 0 .5rem;
+}
+.reward-pick-confirm-cards > .reward-pick-confirm-face {
+  --card-w: 100%;
+  flex: 0 1 var(--pick-face-max);
+  min-width: var(--pick-face-min);
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: var(--card-ratio, 5 / 8);
+  margin: 0;
+  transform: none;
+  pointer-events: none;
+  box-sizing: border-box;
+}
 .reward-pick-confirm-unused { margin: .25rem 0 .5rem; opacity: .85; }
 
 /* ═══ PAGE DOOR — a door that stands on the page, edge to edge ═══════════ */

@@ -35,6 +35,11 @@ const PICKS_CONFIRM_TITLE_KEY = 'reward.picks.continue.title';
 const PICKS_CONFIRM_MESSAGE_KEY = 'reward.picks.continue.message';
 const DECK_DESTINATION = 'deck';
 const LIBRARY_DESTINATION = 'library';
+const PICK_CONFIRM_CLASS = 'reward-pick-confirm';
+const PICK_CONFIRM_CARDS_CLASS = 'reward-pick-confirm-cards';
+const PICK_CONFIRM_FACE_CLASS = 'reward-pick-confirm-face';
+const PICK_CONFIRM_NOTE_CLASS = 'reward-pick-confirm-unused';
+const PICK_COUNT_PROPERTY = '--pick-count';
 const SKIP_LABEL_KEY = 'common.skip';
 const CHOSEN_CLASS = 'is-chosen';
 const REWARD_SURFACE = 'reward';
@@ -45,6 +50,10 @@ const READ_ONLY_FACE_OPTIONS = Object.freeze({
     inspection: true,
     actionOwnsTouch: true,
     level: GLANCE_LEVEL,
+});
+const PICKED_FACE_OPTIONS = Object.freeze({
+    inspection: false,
+    infoBadge: false,
 });
 const READ_ONLY_REWARD_FACE_OPTIONS = Object.freeze({
     ...READ_ONLY_FACE_OPTIONS,
@@ -958,59 +967,67 @@ function buildPickPrompt(picksLeft)
     );
 }
 
-function buildPickConfirmDetails({
-    names,
+function buildPickConfirmNote(text)
+{
+    return buildElement('p', {
+        class: PICK_CONFIRM_NOTE_CLASS,
+        text,
+    });
+}
+
+function buildUnusedPicksNote(unused)
+{
+    const unusedKey = unused === 1
+        ? 'reward.picks.continue.unusedOne'
+        : 'reward.picks.continue.unusedMany';
+    return buildPickConfirmNote(translate(unusedKey, {
+        count: unused,
+    }));
+}
+
+function buildPickConfirmCards(faces)
+{
+    const cardRow = buildElement(
+        'div',
+        {
+            class: PICK_CONFIRM_CARDS_CLASS,
+        },
+        faces,
+    );
+    cardRow.style.setProperty(PICK_COUNT_PROPERTY, String(faces.length));
+    return cardRow;
+}
+
+// The chosen cards show as their own faces, not a bordered name list (owner, 2026-11-28).
+function buildPickConfirmContent({
+    faces,
     unused,
     canDeck,
 })
 {
-    const details = buildElement('div', {
-        class: 'reward-pick-confirm',
+    const content = buildElement('div', {
+        class: PICK_CONFIRM_CLASS,
     });
-    if (names.length)
+    if (!faces.length)
     {
-        details.append(buildElement(
-            'ul',
-            {
-                class: 'reward-pick-confirm-list',
-            },
-            names.map((name) => buildElement('li', {
-                text: name,
-            })),
-        ));
+        content.append(buildPickConfirmNote(translate('reward.picks.continue.none')));
     }
     else
     {
-        details.append(buildElement('p', {
-            text: translate('reward.picks.continue.none'),
-        }));
+        content.append(buildPickConfirmCards(faces));
     }
     if (unused > 0)
     {
-        details.append(buildElement('p', {
-            class: 'reward-pick-confirm-unused',
-            text: translate(
-                unused === 1
-                    ? 'reward.picks.continue.unusedOne'
-                    : 'reward.picks.continue.unusedMany',
-                {
-                    count: unused,
-                },
-            ),
-        }));
+        content.append(buildUnusedPicksNote(unused));
     }
-    if (!names.length)
+    if (
+        faces.length
+        && !canDeck
+    )
     {
-        return details;
+        content.append(buildPickConfirmNote(translate('reward.picks.destination.deckFull')));
     }
-    if (!canDeck)
-    {
-        details.append(buildElement('p', {
-            class: 'reward-pick-confirm-unused',
-            text: translate('reward.picks.destination.deckFull'),
-        }));
-    }
-    return details;
+    return content;
 }
 
 function mountCardPickDoor(appRoot, doorArgs)
@@ -1359,11 +1376,20 @@ function mountCardPickDoor(appRoot, doorArgs)
         };
     }
 
-    function pickName(optionIndex)
+    function buildPickedFace(optionIndex)
     {
         const option = offer.options[optionIndex];
         const definition = findOptionDefinition(registries, activeRun, option);
-        return definition?.name || option.id;
+        const face = buildOptionFace(
+            registries,
+            activeRun,
+            option,
+            optionIndex,
+            definition,
+            PICKED_FACE_OPTIONS,
+        );
+        face.classList.add(PICK_CONFIRM_FACE_CLASS);
+        return face;
     }
 
     function openPickConfirmation(picks, canDeck)
@@ -1374,8 +1400,8 @@ function mountCardPickDoor(appRoot, doorArgs)
         OpenConfirmationModal({
             title: translate(PICKS_CONFIRM_TITLE_KEY),
             message,
-            detailsNode: buildPickConfirmDetails({
-                names: picks.map(pickName),
+            contentNode: buildPickConfirmContent({
+                faces: picks.map(buildPickedFace),
                 unused: picksAllowed - picks.length,
                 canDeck,
             }),
