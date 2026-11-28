@@ -1,31 +1,14 @@
 // One class runs every feature: it reads the JSON rules and calls general methods. No per-feature code.
 import { GeneralMethods } from './generalMethods.js';
 import { NormaliseModel } from './featureModel.js';
-
-const TOKEN_PATTERN = /\{([a-zA-Z0-9_.]+)\}/g;
-const WHOLE_TOKEN_PATTERN = /^\{([a-zA-Z0-9_.]+)\}$/;
-
-function readPath(source, path)
-{
-    return path.split('.').reduce((value, key) => value?.[key], source);
-}
-
-function resolveArg(arg, definition)
-{
-    const whole = typeof arg === 'string'
-        ? arg.match(WHOLE_TOKEN_PATTERN)
-        : null;
-    return whole
-        ? readPath(definition, whole[1])
-        : arg;
-}
+import { FillText, ResolveValue } from './textFill.js';
 
 function resolveArgs(step, definition)
 {
     const args = {};
-    for (const [key, arg] of Object.entries(step))
+    for (const [key, value] of Object.entries(step))
     {
-        args[key] = resolveArg(arg, definition);
+        args[key] = ResolveValue(value, definition);
     }
     return args;
 }
@@ -67,8 +50,7 @@ export class Feature
     /** The player-facing tooltip with every {token} filled from this feature's JSON. */
     Describe()
     {
-        return this.definition.text.tooltip
-            .replace(TOKEN_PATTERN, (match, path) => readPath(this.definition, path) ?? match);
+        return FillText(this.definition.text.tooltip, this.definition);
     }
 
     /** What the rest of the game reads when the feature is off, from its JSON. */

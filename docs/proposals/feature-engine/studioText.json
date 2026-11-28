@@ -1,0 +1,14 @@
+{
+    "$note": "Every sentence Studio shows for features. No English lives in the Studio code.",
+    "ruleLine": "{event}: {steps}.",
+    "stepJoiner": ", then ",
+    "missingParam": "{method} needs a value for {param}.",
+    "unknownMethod": "There is no method called {method}.",
+    "unknownEvent": "There is no event called {event}.",
+    "unknownFeature": "{feature} does not exist.",
+    "requiresOff": "Needs {feature}, which is switched off, so this feature is off too.",
+    "unknownToken": "{token} is not one of this feature's values.",
+    "usedInKey": "as {key}",
+    "tryItLine": "{step}: {changes}",
+    "noChange": "no change"
+}

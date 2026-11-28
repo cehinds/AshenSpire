@@ -1,0 +1,36 @@
+{
+    "$note": "Ready-made fights for the Try it panel; you can add your own.",
+    "wardedHit": {
+        "label": "Hit for 18 with 3 Block and 2 Ward",
+        "start": {
+            "health": {
+                "current": 40,
+                "max": 40
+            },
+            "poise": {
+                "current": 5,
+                "max": 5
+            },
+            "block": {
+                "stacks": 3
+            },
+            "ward": {
+                "stacks": 2
+            }
+        },
+        "steps": [
+            {
+                "label": "Hit for 18",
+                "damage": 18
+            },
+            {
+                "label": "Turn end",
+                "event": "turnEnd"
+            },
+            {
+                "label": "Turn start",
+                "event": "turnStart"
+            }
+        ]
+    }
+}

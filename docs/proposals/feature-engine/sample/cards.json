@@ -1,0 +1,24 @@
+[
+    {
+        "id": "guardingSigil",
+        "name": "Guarding Sigil",
+        "effects": [
+            {
+                "op": "applyStatus",
+                "status": "ward",
+                "stacks": 2
+            }
+        ]
+    },
+    {
+        "id": "shieldUp",
+        "name": "Shield Up",
+        "effects": [
+            {
+                "op": "applyStatus",
+                "status": "block",
+                "stacks": 6
+            }
+        ]
+    }
+]

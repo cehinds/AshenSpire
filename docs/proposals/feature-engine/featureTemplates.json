@@ -21,7 +21,8 @@
             "stacks": {
                 "type": "integer",
                 "default": 0,
-                "min": 0
+                "min": 0,
+                "label": "stack"
             }
         }
     },
@@ -33,12 +34,14 @@
             "current": {
                 "type": "number",
                 "default": 0,
-                "min": 0
+                "min": 0,
+                "label": "point"
             },
             "max": {
                 "type": "number",
                 "default": 0,
-                "min": 0
+                "min": 0,
+                "label": "max"
             }
         }
     }

@@ -26,5 +26,25 @@
         "ward": true,
         "poise": true,
         "staggered": true
-    }
+    },
+    "eventWords": {
+        "$note": "How each event reads in plain-word rules.",
+        "turnStart": "At the start of your turn",
+        "turnEnd": "At turn end",
+        "damageTaken": "When you take damage",
+        "cardPlayed": "When you play a card"
+    },
+    "usageSources": [
+        {
+            "$note": "Files Where used searches for feature ids.",
+            "file": "sample/cards.json",
+            "label": "Card",
+            "nameField": "name"
+        },
+        {
+            "file": "sample/enemies.json",
+            "label": "Enemy",
+            "nameField": "name"
+        }
+    ]
 }

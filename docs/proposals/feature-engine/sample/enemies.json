@@ -1,0 +1,9 @@
+[
+    {
+        "id": "ashKnight",
+        "name": "Ash Knight",
+        "startStatuses": {
+            "ward": 3
+        }
+    }
+]

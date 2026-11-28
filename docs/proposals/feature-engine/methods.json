@@ -6,7 +6,8 @@
         "params": {
             "field": "modelField",
             "perUnit": "number"
-        }
+        },
+        "sentence": "absorb {perUnit} damage per {field}"
     },
     "drain": {
         "$note": "Lowers a field by incoming damage times scale; the damage carries on.",
@@ -14,7 +15,8 @@
         "params": {
             "field": "modelField",
             "scale": "number"
-        }
+        },
+        "sentence": "lose {scale} {field} per damage taken"
     },
     "decay": {
         "$note": "Lowers a field by a fixed amount, never below its min.",
@@ -22,7 +24,8 @@
         "params": {
             "field": "modelField",
             "amount": "number"
-        }
+        },
+        "sentence": "lose {amount} {field}"
     },
     "setField": {
         "$note": "Sets a field to a value.",
@@ -30,14 +33,16 @@
         "params": {
             "field": "modelField",
             "value": "number"
-        }
+        },
+        "sentence": "set {field} to {value}"
     },
     "loseHealth": {
         "$note": "Takes whatever damage is left from health.",
         "label": "Lose health",
         "params": {
             "field": "modelField"
-        }
+        },
+        "sentence": "lose the rest from {field}"
     },
     "applyStatusIf": {
         "$note": "Adds stacks of another feature when a field is at or below a limit.",
@@ -47,6 +52,7 @@
             "atMost": "number",
             "status": "featureId",
             "stacks": "number"
-        }
+        },
+        "sentence": "if {field} is {atMost} or less, gain {stacks} {status}"
     }
 }

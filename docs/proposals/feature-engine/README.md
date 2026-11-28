@@ -86,3 +86,29 @@ Remove poise? { allowed: false, users: [ 'staggered' ] }
 
 - Save migrations per schema version.
 - The real game's 49 ops and 279 mechanics; this sketch has 6 methods and 5 features.
+
+## Studio panels (sample code)
+
+Run: `node docs/proposals/feature-engine/studioDemo.mjs`.
+
+| File | Panel | Reads |
+|---|---|---|
+| `tryIt.js` | Try it: plays a ready-made fight and lists what changed | `tryItScenarios.json` |
+| `ruleText.js` | Rules in plain words | `methods.json` `sentence`, `features.json` `eventWords`, model `label` |
+| `fieldProblems.js` | Mistakes shown on the field (path + message) | `studioText.json` |
+| `whereUsed.js` | Cards, enemies and features that use it | `features.json` `usageSources` |
+| `textFill.js` | Shared `{token}` filling for all of the above | |
+
+```text
+1. Try it: Hit for 18 with 3 Block and 2 Ward
+  Hit for 18: block.stacks 3 -> 0, health.current 40 -> 35, poise.current 5 -> 2.5, ward.stacks 2 -> 0
+2. Rules in plain words
+  When you take damage: absorb 5 damage per stack.
+  At turn end: lose 1 stack.
+4. Where used
+  Card Guarding Sigil (as status), Enemy Ash Knight (as ward)
+3b. After a typo, a deleted value, and requiring Poise while it is off
+  requires[0]: Needs poise, which is switched off, so this feature is off too.
+  rules[0].do[0].perUnit: {values.perStak} is not one of this feature's values.
+  rules[1].do[0].amount: decay needs a value for amount.
+```
