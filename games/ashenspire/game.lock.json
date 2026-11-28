@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:9b1e4867511f6609072895b5b5d9e35a6fabfbc438fd89fc36334e5c596caf42",
+      "hash": "sha256:afc8c705e41925d7c45a73af9867d290203dfe53d1033b29172d6996ca274178",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -34,7 +34,7 @@
           "id": "ashen.mechanics-runtime",
           "version": "1.0.0",
           "path": "engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js",
-          "hash": "sha256:80001954f55f139178efa1b6cc0d4566ee8b9d654cc1ee265352554e168340a7"
+          "hash": "sha256:5559b37e021ba020c260b5a018c7afd98f4d3578d5787d0be49554b150f04c8d"
         },
         {
           "path": "engine/modules/animation/defaults.json",
@@ -292,7 +292,7 @@
           "path": "engine/modules/formation/defaults.json",
           "id": "formation",
           "version": "1.0.0",
-          "hash": "sha256:5ee19020e23b38d812611dc981ef9931fa71016ec6a93c38a178b97fea26acd2"
+          "hash": "sha256:c452d865d3fa4f0c5fca00bf0c1621748b3c222f4684d11b1fbc46c79c8ecdc2"
         },
         {
           "path": "engine/modules/formation/module.json",
@@ -304,7 +304,7 @@
           "path": "engine/modules/formation/settings.schema.json",
           "id": "formation",
           "version": "1.0.0",
-          "hash": "sha256:7604d8c6c2694a06b50aba59a963f4da528d3c39d6547f412f12f7c249f5b869"
+          "hash": "sha256:4159c424a9832fd3e33b513eb8acde93fd426f76eac2bf027d64dd5a4c54585f"
         },
         {
           "path": "engine/modules/gear/defaults.json",
@@ -382,7 +382,7 @@
           "path": "engine/modules/reactions/defaults.json",
           "id": "reactions",
           "version": "1.0.0",
-          "hash": "sha256:f9bfdc69d7eaa9f41a6a3265efe56a8f1b9ae56c94a265766b6826d51f7fadc8"
+          "hash": "sha256:5bba5579a3570d833d66fdb921158eef95bde2bfbf898dbb2796f5fba50cb347"
         },
         {
           "path": "engine/modules/reactions/module.json",
@@ -394,7 +394,7 @@
           "path": "engine/modules/reactions/settings.schema.json",
           "id": "reactions",
           "version": "1.0.0",
-          "hash": "sha256:63e00f28647fbec410451d980e1135df1f231f58fee4e978f51f2c4f905a5cc9"
+          "hash": "sha256:feed9ebe66867e360ab32982b913c8020cd06cf9607104846f3012850270c8fd"
         },
         {
           "path": "engine/modules/resources/defaults.json",
@@ -526,7 +526,7 @@
           "path": "engine/modules/stances/defaults.json",
           "id": "stances",
           "version": "1.0.0",
-          "hash": "sha256:261e9bc991b696c7ae81317a6d85cde06f4b7b8cb9ab0510e3c5ccc64913ece2"
+          "hash": "sha256:ccdeb0d5d8f01a0c4812ce6329a3fdbf9e7c0965777c85ab704ae4693c2ae522"
         },
         {
           "path": "engine/modules/stances/module.json",
@@ -538,7 +538,7 @@
           "path": "engine/modules/stances/settings.schema.json",
           "id": "stances",
           "version": "1.0.0",
-          "hash": "sha256:85c2d1ff74007bf105b1857d75677d96d0ec519adacf26eceac24622ffe2555e"
+          "hash": "sha256:00c880cb6f9acf01953576e5f466cc7859497ef2803f214f8515b1648fec413d"
         },
         {
           "path": "engine/modules/stats/defaults.json",
@@ -586,7 +586,7 @@
           "path": "games/ashenspire/bundles/core/bundle.json",
           "id": "ashen.core",
           "version": "2.0.0",
-          "hash": "sha256:1105b1918ea52c49578fff360a3fe51a4d281d3b5bb38b8f3f28784fc713262d"
+          "hash": "sha256:7a541f75888f140a9bf468c76bfa28848237b2899c1a4f9452699ce8803e9449"
         },
         {
           "path": "games/ashenspire/packs/base-cards/cards.json",
@@ -729,10 +729,10 @@
       ],
       "runtimeABI": "ashen.runtime@1",
       "numericPolicy": "ashen.adapter-numbers@1",
-      "runtimeHash": "sha256:86b335d2ec3ae5b290afd68343bf41686eb9e8f67e15a5eee6ec1f4b2420a21c"
+      "runtimeHash": "sha256:8285db7e6ab355d97ccb9c2c7d214587c9413f766c8f7a346821cb96afd51081"
     },
     "core": {
-      "hash": "sha256:9b1e4867511f6609072895b5b5d9e35a6fabfbc438fd89fc36334e5c596caf42",
+      "hash": "sha256:afc8c705e41925d7c45a73af9867d290203dfe53d1033b29172d6996ca274178",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -764,7 +764,7 @@
           "id": "ashen.mechanics-runtime",
           "version": "1.0.0",
           "path": "engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js",
-          "hash": "sha256:80001954f55f139178efa1b6cc0d4566ee8b9d654cc1ee265352554e168340a7"
+          "hash": "sha256:5559b37e021ba020c260b5a018c7afd98f4d3578d5787d0be49554b150f04c8d"
         },
         {
           "path": "engine/modules/animation/defaults.json",
@@ -1022,7 +1022,7 @@
           "path": "engine/modules/formation/defaults.json",
           "id": "formation",
           "version": "1.0.0",
-          "hash": "sha256:5ee19020e23b38d812611dc981ef9931fa71016ec6a93c38a178b97fea26acd2"
+          "hash": "sha256:c452d865d3fa4f0c5fca00bf0c1621748b3c222f4684d11b1fbc46c79c8ecdc2"
         },
         {
           "path": "engine/modules/formation/module.json",
@@ -1034,7 +1034,7 @@
           "path": "engine/modules/formation/settings.schema.json",
           "id": "formation",
           "version": "1.0.0",
-          "hash": "sha256:7604d8c6c2694a06b50aba59a963f4da528d3c39d6547f412f12f7c249f5b869"
+          "hash": "sha256:4159c424a9832fd3e33b513eb8acde93fd426f76eac2bf027d64dd5a4c54585f"
         },
         {
           "path": "engine/modules/gear/defaults.json",
@@ -1112,7 +1112,7 @@
           "path": "engine/modules/reactions/defaults.json",
           "id": "reactions",
           "version": "1.0.0",
-          "hash": "sha256:f9bfdc69d7eaa9f41a6a3265efe56a8f1b9ae56c94a265766b6826d51f7fadc8"
+          "hash": "sha256:5bba5579a3570d833d66fdb921158eef95bde2bfbf898dbb2796f5fba50cb347"
         },
         {
           "path": "engine/modules/reactions/module.json",
@@ -1124,7 +1124,7 @@
           "path": "engine/modules/reactions/settings.schema.json",
           "id": "reactions",
           "version": "1.0.0",
-          "hash": "sha256:63e00f28647fbec410451d980e1135df1f231f58fee4e978f51f2c4f905a5cc9"
+          "hash": "sha256:feed9ebe66867e360ab32982b913c8020cd06cf9607104846f3012850270c8fd"
         },
         {
           "path": "engine/modules/resources/defaults.json",
@@ -1256,7 +1256,7 @@
           "path": "engine/modules/stances/defaults.json",
           "id": "stances",
           "version": "1.0.0",
-          "hash": "sha256:261e9bc991b696c7ae81317a6d85cde06f4b7b8cb9ab0510e3c5ccc64913ece2"
+          "hash": "sha256:ccdeb0d5d8f01a0c4812ce6329a3fdbf9e7c0965777c85ab704ae4693c2ae522"
         },
         {
           "path": "engine/modules/stances/module.json",
@@ -1268,7 +1268,7 @@
           "path": "engine/modules/stances/settings.schema.json",
           "id": "stances",
           "version": "1.0.0",
-          "hash": "sha256:85c2d1ff74007bf105b1857d75677d96d0ec519adacf26eceac24622ffe2555e"
+          "hash": "sha256:00c880cb6f9acf01953576e5f466cc7859497ef2803f214f8515b1648fec413d"
         },
         {
           "path": "engine/modules/stats/defaults.json",
@@ -1316,7 +1316,7 @@
           "path": "games/ashenspire/bundles/core/bundle.json",
           "id": "ashen.core",
           "version": "2.0.0",
-          "hash": "sha256:1105b1918ea52c49578fff360a3fe51a4d281d3b5bb38b8f3f28784fc713262d"
+          "hash": "sha256:7a541f75888f140a9bf468c76bfa28848237b2899c1a4f9452699ce8803e9449"
         },
         {
           "path": "games/ashenspire/packs/base-cards/cards.json",
@@ -1459,7 +1459,7 @@
       ],
       "runtimeABI": "ashen.runtime@1",
       "numericPolicy": "ashen.adapter-numbers@1",
-      "runtimeHash": "sha256:86b335d2ec3ae5b290afd68343bf41686eb9e8f67e15a5eee6ec1f4b2420a21c"
+      "runtimeHash": "sha256:8285db7e6ab355d97ccb9c2c7d214587c9413f766c8f7a346821cb96afd51081"
     }
   }
 }

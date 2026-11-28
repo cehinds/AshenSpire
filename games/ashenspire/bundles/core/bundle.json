@@ -30,7 +30,8 @@
       "version": "1.0.0",
       "settings": {
         "builtInBenefits": true,
-        "sameStanceDiscount": true
+        "sameStanceDiscount": true,
+        "ruleset": "maneuvers"
       }
     },
     "effects": {
@@ -139,7 +140,9 @@
     },
     "reactions": {
       "version": "1.0.0",
-      "settings": {}
+      "settings": {
+        "playerToggle": false
+      }
     },
     "characters": {
       "version": "1.0.0",
@@ -179,7 +182,8 @@
             "enemy"
           ],
           "capacityPerLane": 1
-        }
+        },
+        "gridOption": false
       }
     },
     "heal-rules": {
@@ -187,9 +191,10 @@
       "settings": {}
     },
     "stagger": {
+      "$note": "Poise is off in the simple ruleset; set true to bring it back.",
       "version": "1.0.0",
       "settings": {
-        "poise": true
+        "poise": false
       }
     },
     "enemy-visibility": {
