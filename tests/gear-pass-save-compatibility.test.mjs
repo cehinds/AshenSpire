@@ -163,6 +163,8 @@ test('a pre-type profile applies current bands to new shop stock and never rerol
     'poiseBreaker', 'greatswordSunderingHew', 'core.reaverSpecial',
     'wondrousDraught', 'blightCoating', 'flaskOfFerocity',
     'wayfarerPlate', 'nightweave', 'bastion',
+    // Card removal (owner 2026-11-28) joins after the merchandise and draws nothing.
+    'cardRemoval',
   ]);
   for (const choice of offer.options) {
     const prefix = { weapons: 'weapon:', armor: 'armour:reaver.', relics: 'relic:' }[choice.kind];

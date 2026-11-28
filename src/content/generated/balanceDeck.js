@@ -2,4 +2,4 @@
 // Do not edit by hand — edit the source file and re-run the build.
 
 import { withNotes } from '../noteKeys.js';
-export const balanceDeck = withNotes({"minimum":8,"minimumStepLevels":2,"minimumPerStep":1,"$note":{"minimum":"The fewest cards a run may leave the Armoury holding, at character level 0.","minimumStepLevels":"How many character levels apart each rise in that deck floor sits.","minimumPerStep":"How far the deck floor rises at each of those steps."}});
+export const balanceDeck = withNotes({"minimum":8,"minimumStepLevels":2,"minimumPerStep":1,"editing":false,"$note":{"minimum":"The fewest cards a run may leave the Armoury holding, at character level 0.","minimumStepLevels":"How many character levels apart each rise in that deck floor sits.","minimumPerStep":"How far the deck floor rises at each of those steps.","editing":"Whether the deck editor exists at all. Off: no rest, Armoury or merchant door opens it; the deck changes through rewards, equipment and the merchant's card removal."}});
