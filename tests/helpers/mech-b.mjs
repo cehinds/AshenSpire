@@ -56,3 +56,10 @@ export function WithDefenseMitigation(combat)
 {
   return WithStanceModule(combat, { defenseMitigation: MechBFactors.defenseMitigation });
 }
+
+/** The worked Counter hit: the attacker's held-stance bonus, less the Counter's 25%. */
+export function WithWorkedCounterHit(combat)
+{
+  WithSameStanceBonus(combat.fixCoreRules);
+  return WithDefenseMitigation(combat);
+}
