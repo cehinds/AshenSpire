@@ -2,7 +2,7 @@
 // validation, check evaluation). No browser. Run: node --test tests/qa-sandbox.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateSpec, validateCheck, evaluateCheck, verdict, renderReport, sceneUrl } from '../tools/qa-sandbox.mjs';
+import { validateSpec, validateCheck, validateAction, evaluateCheck, verdict, renderReport, sceneUrl } from '../tools/qa-sandbox.mjs';
 
 const scene = (extra = {}) => ({ name: 's', url: '?shot=combat', success: [{ kind: 'visible', label: 'v', selector: '.x' }], ...extra });
 const spec = (extra = {}) => ({ request: 'make it so', viewports: [{ name: 'desktop', width: 1280, height: 800 }], scenes: [scene()], ...extra });
@@ -32,6 +32,13 @@ test('count needs a bound; text needs includes or matches', () => {
 test('a scene with no success check, or a bad action, is rejected', () => {
   assert.match(validateSpec(spec({ scenes: [scene({ success: [] })] })).join('\n'), /at least one success/);
   assert.match(validateSpec(spec({ scenes: [scene({ actions: [{ dance: 1 }] })] })).join('\n'), /unknown action/);
+});
+
+test('fill needs a selector and text; select needs a selector and a value', () => {
+  assert.deepEqual(validateAction({ fill: { selector: '.a', text: '' } }, 'a'), []);
+  assert.match(validateAction({ fill: { selector: '.a' } }, 'a').join(), /fill needs/);
+  assert.deepEqual(validateAction({ select: { selector: '.a', value: 'b' } }, 'a'), []);
+  assert.match(validateAction({ select: { value: 'b' } }, 'a').join(), /select needs/);
 });
 
 const B = (x, y, width, height) => ({ x, y, width, height });
