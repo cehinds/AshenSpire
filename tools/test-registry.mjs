@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BuildRegistry } from '../tests/helpers/test-registry.mjs';
+import { BuildRegistry, FileSelection } from '../tests/helpers/test-registry.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REGISTRY_PATH = 'tests/registry.json';
@@ -74,7 +74,7 @@ function refreshRegistry()
 }
 
 // A switch whose test or file is gone would silently turn a test back on, so it fails the check.
-// A test not listed yet runs as on; it is only counted, so new tests never block a merge.
+// A test not listed yet runs as on and is only counted, so new tests never block a merge.
 function orphanedSwitches(current, next)
 {
   const orphans = [];
@@ -83,17 +83,32 @@ function orphanedSwitches(current, next)
     const rebuilt = next.files[path];
     if (entry.on === false && !rebuilt)
     {
-      orphans.push(path);
+      orphans.push(`${path} (switched off, now gone)`);
     }
     for (const [name, value] of Object.entries(entry.tests))
     {
       if (value === false && rebuilt?.tests[name] === undefined)
       {
-        orphans.push(`${path} › ${name}`);
+        orphans.push(`${path} › ${name} (switched off, now gone)`);
       }
     }
+    orphans.push(...hiddenNewTests(current, path, rebuilt));
   }
   return orphans;
+}
+
+// A file skipped because every listed test is off would also skip a new test in it unseen.
+function hiddenNewTests(current, path, rebuilt)
+{
+  const entry = current.files[path];
+  const skippedWhole = !FileSelection(current, path).run && entry.on !== false;
+  if (!skippedWhole || !rebuilt)
+  {
+    return [];
+  }
+  return Object.keys(rebuilt.tests)
+    .filter(name => !(name in entry.tests))
+    .map(name => `${path} › ${name} (new, in a file that is skipped whole)`);
 }
 
 function unlistedCount(current, next)
@@ -113,11 +128,12 @@ function checkVerdict(currentText, next)
   {
     for (const orphan of orphans)
     {
-      console.log(`  switched off but gone: ${orphan}`);
+      console.log(`  ${orphan}`);
     }
     return {
       ok: false,
-      text: `${orphans.length} switches name a test that is gone; fix them in ${REGISTRY_PATH}.`,
+      text: `${orphans.length} switches no longer match the tests; `
+        + `run \`${REFRESH_COMMAND}\` or fix them in ${REGISTRY_PATH}.`,
     };
   }
   const unlisted = unlistedCount(current, next);
