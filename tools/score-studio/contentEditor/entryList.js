@@ -7,6 +7,9 @@ const BLANK_MISSING = {
     missing: '',
 };
 const FOCUSABLE = '0';
+const REVEAL_NEAREST = {
+    block: 'nearest',
+};
 
 export class EntryList
 {
@@ -28,7 +31,7 @@ export class EntryList
         {
             return '';
         }
-        return FillTemplate(template, entry.Read(), BLANK_MISSING).trim();
+        return FillTemplate(template, entry.View(), BLANK_MISSING).trim();
     }
 
     Value(entry)
@@ -90,6 +93,12 @@ export class EntryList
         {
             row.classList.toggle(this.classes.selected, entry === selected);
         }
+    }
+
+    // Scrolls the list just enough to show `entry`, such as one just added at the end.
+    Reveal(entry)
+    {
+        this.rows.get(entry)?.scrollIntoView(REVEAL_NEAREST);
     }
 
     /** Redraws one row's name and value after an edit. */

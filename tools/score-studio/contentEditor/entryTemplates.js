@@ -1,0 +1,131 @@
+// The templates one section's entries may extend, read from the shared templates JSON file.
+// Lists, search and badges show an entry resolved over its template; edits keep the raw entry.
+import {
+    EXTENDS_KEY,
+    EXTENDS_PROBLEMS,
+    ExtendsMessage,
+    ExtendsResolver,
+} from '../../../src/config/extendsMerge.js';
+
+const NOTE_KEY = '$note';
+const EMPTY_ID_CODE = 'emptyId';
+const NO_CHAIN = [];
+const STRING_TYPE = 'string';
+
+function messageFor(code, id, messages)
+{
+    const found = {
+        code,
+        id,
+        template: '',
+        chain: NO_CHAIN,
+    };
+    return ExtendsMessage(found, messages);
+}
+
+export class EntryTemplates
+{
+    // `kind` is one `kinds` entry of the templates file; `messages` its plain problem texts.
+    constructor(kind, messages)
+    {
+        this.kind = kind;
+        this.keyField = kind.keyField;
+        this.messages = messages;
+        this.resolver = new ExtendsResolver(kind.templates);
+    }
+
+    TemplateIds()
+    {
+        return this.resolver.TemplateIds();
+    }
+
+    Note(templateId)
+    {
+        return this.kind.templates[templateId]?.[NOTE_KEY] ?? '';
+    }
+
+    TemplateOf(entryValue)
+    {
+        return entryValue?.[EXTENDS_KEY];
+    }
+
+    // The entry with its template's values filled in, or the entry itself when it extends nothing.
+    ResolvedValue(entryValue, key)
+    {
+        if (this.TemplateOf(entryValue) === undefined)
+        {
+            return entryValue;
+        }
+        return this.resolver.Resolve(entryValue, key).value;
+    }
+
+    // What the entry inherits, or null when it extends no known template.
+    Inherited(entryValue)
+    {
+        if (typeof this.TemplateOf(entryValue) !== STRING_TYPE)
+        {
+            return null;
+        }
+        return this.resolver.Inherited(entryValue);
+    }
+
+    // Plain messages for an unknown template or a template loop.
+    Problems(entryValue, key)
+    {
+        if (this.TemplateOf(entryValue) === undefined)
+        {
+            return [];
+        }
+        const { problems } = this.resolver.Resolve(entryValue, key);
+        return problems.map((found) => ExtendsMessage(found, this.messages));
+    }
+
+    // The message that stops a new id, or null when its key is free; `taken` holds used keys.
+    NewIdProblem(id, takenKey, taken)
+    {
+        if (id === '')
+        {
+            return messageFor(EMPTY_ID_CODE, id, this.messages);
+        }
+        if (taken.includes(takenKey))
+        {
+            return messageFor(EXTENDS_PROBLEMS.idClash, id, this.messages);
+        }
+        return null;
+    }
+
+    // The authored shape of a new entry: its id and the template it extends, nothing else.
+    NewEntry(id, templateId)
+    {
+        return {
+            [this.keyField]: id,
+            [EXTENDS_KEY]: templateId,
+        };
+    }
+}
+
+// Gives every entry the templates and a resolved View; without templates View stays the raw entry.
+export function ApplyTemplates(entries, templates)
+{
+    if (!templates)
+    {
+        return;
+    }
+    for (const entry of entries)
+    {
+        entry.templates = templates;
+        entry.View = () => templates.ResolvedValue(entry.Read(), entry.key);
+    }
+}
+
+// The section's EntryTemplates, or null when the section names no templates kind.
+export async function LoadEntryTemplates(section, templateSource, store)
+{
+    if (!section.templates || !templateSource?.file)
+    {
+        return null;
+    }
+    await store.Load(templateSource.file);
+    const file = store.Root(templateSource.file);
+    return new EntryTemplates(file.kinds[section.templates], file.messages);
+}

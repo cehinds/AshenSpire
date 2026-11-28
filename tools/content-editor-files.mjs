@@ -13,6 +13,8 @@ const PARENT_SEGMENT = '..';
 const CARRIAGE_RETURN_LINE = /\r\n?/g;
 const NEWLINE = '\n';
 const TEXT_ENCODING = 'utf8';
+const CREATE_ONLY_FLAG = 'wx';
+const ALREADY_EXISTS_CODE = 'EEXIST';
 
 function slashPath(path)
 {
@@ -95,6 +97,33 @@ export async function SaveContentFile(root, path, text, baseHash)
             throw new ContentError(CONTENT_STATUS.conflict, message, true);
         }
         await writeFile(absolutePath, prepared, TEXT_ENCODING);
+        return { path: slashPath(path) };
+    });
+}
+
+// Create never overwrites: the exclusive flag fails on an existing file instead of replacing it.
+export async function CreateContentFile(root, path, text)
+{
+    const absolutePath = ResolveEditablePath(root, path);
+    const prepared = PrepareContentText(text);
+    return WithPathLock(absolutePath, async () =>
+    {
+        try
+        {
+            await writeFile(absolutePath, prepared, {
+                encoding: TEXT_ENCODING,
+                flag: CREATE_ONLY_FLAG,
+            });
+        }
+        catch (error)
+        {
+            if (error.code !== ALREADY_EXISTS_CODE)
+            {
+                throw error;
+            }
+            const message = ApiMessage('fileExists', { path: slashPath(path) });
+            throw new ContentError(CONTENT_STATUS.conflict, message, true);
+        }
         return { path: slashPath(path) };
     });
 }

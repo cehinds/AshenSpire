@@ -4,6 +4,10 @@
     "ui": "contentEditorUi.json",
     "api": "contentApi.json"
   },
+  "templates": {
+    "$note": "Starting points for New in a section that names a templates kind.",
+    "file": "games/ashenspire/templates.json"
+  },
   "sectionTemplates": {
     "arrayFile": {
       "entries": [
@@ -317,12 +321,14 @@
       "id": "cards",
       "extends": "cardFile",
       "label": "Cards",
+      "templates": "cards",
       "file": "games/ashenspire/packs/core/cards.json",
       "listDetail": "{textTemplate}"
     },
     {
       "id": "enemies",
       "label": "Enemies",
+      "templates": "enemies",
       "folder": "games/ashenspire/packs/core/enemies",
       "labelField": "name",
       "listValue": "Lv {stats.levelProfile.min}-{stats.levelProfile.max}",
@@ -396,6 +402,7 @@
       "id": "relics",
       "extends": "arrayFile",
       "label": "Relics",
+      "templates": "relics",
       "file": "content/source/relics.json",
       "listValue": "{rarity}",
       "listDetail": "{textTemplate}",
