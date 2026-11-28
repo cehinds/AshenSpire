@@ -141,7 +141,7 @@ test('smithing a carried but unequipped item also refreshes its library mount', 
 });
 
 test('the defaults are data, and the bounds read them', () => {
-  assert.equal(DECK_RULES.defaults.deckEditing, true);
+  assert.equal(DECK_RULES.defaults.deckEditing, false, 'deck editing is off by default (balanceDeck.json editing)');
   assert.equal(DECK_RULES.defaults.deckEditingWhere, 'free');
   assert.equal(DECK_RULES.defaults.deckMinSize, 10);
   assert.deepEqual(deckEditBounds({}), { min: DECK_RULES.defaults.deckMinSize, max: Infinity, problem: '' });

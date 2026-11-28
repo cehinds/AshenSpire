@@ -2937,7 +2937,7 @@ The deck editor lets the player move cards between the deck and a sideboard unde
 
 | Key | Type | Value | Meaning |
 |---|---|---|---|
-| `deckEditing` | bool | on | The editor exists. Off: no door opens it; the deck changes only by rewards, removal and the Armoury. |
+| `deckEditing` | bool | off | The editor exists. Read from `balance.deck.editing` (`content/source/balanceDeck.json`); off by owner ruling 2026-11-28. Off: no rest, Armoury or merchant door opens it; the deck changes by rewards, equipment and the merchant's card removal. |
 | `deckEditingWhere` | `free` \| `restOnly` | `free` | `free`: from the Armoury any time out of combat (including before the first node). `restOnly` ("Rest sites only"): only as an option card on the Rest screen of a place whose tags carry the `deckEdit` service tag (a marker like `smith`, no rule; `tagging.csv` gives it to shrine, inn, chapel, not camp). |
 | `deckMinSize` | number ≥ 0 | 10 | Fewest cards the editor lets you confirm. |
 | `deckMinUnlimited` | bool | off | On: no minimum, `deckMinSize` ignored. |

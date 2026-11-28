@@ -32,3 +32,5 @@ export const RestOpensDeckEditor = run => !!run && ['rest', 'restAndShop'].inclu
 export const ShopOpensDeckEditor = run => !!run && ['noncombat', 'restAndShop'].includes(gameModule(run, 'cards')?.editorWhere) && gameModule(run, 'cards')?.editorEnabled !== false;
 /** The one predicate for 'the Armoury opens the deck editor': the profile allows it and the player's Deck editing setting is on. */
 export const armouryOpensDeckEditor = (run, settings) => profileOpensDeckEditor(run) && deckEditingOn(settings);
+/** The merchant's deck door: the profile allows it and deck editing is on (balanceDeck.json `editing`). */
+export const ShopDeckEditorOpen = (run, settings) => ShopOpensDeckEditor(run) && deckEditingOn(settings);

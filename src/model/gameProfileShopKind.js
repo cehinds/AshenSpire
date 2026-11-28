@@ -40,13 +40,17 @@ const traderRules = (run) => gameContent(run, 'shops')?.trader || null;
  * ConfiguredTraderCategories(run, shopId, fallback, { rankUpShelf }) → the buying shelves this trader stocks, or
  * `fallback` without a trader table. `rankUpShelf` says the stock also carries the rank-up shelf (its own dock tab).
  */
-export function ConfiguredTraderCategories(run, shopId, fallback, { rankUpShelf = false } = {}) {
+export function ConfiguredTraderCategories(run, shopId, fallback, { rankUpShelf = false, removalShelf = false } = {}) {
   const rules = traderRules(run);
   if (!rules) return fallback;
   const always = (rules.always || []).filter((kind) => fallback.includes(kind));
   const optional = (rules.optional || []).filter((kind) => fallback.includes(kind) && !always.includes(kind));
   // Sell, the rank-up shelf and the Blacksmith (when this trader has them) take places inside the option count.
-  const fixedOptions = 1 + (rankUpShelf ? 1 : 0) + (ConfiguredTraderOffersSmith(run, shopId) ? 1 : 0);
+  // Card removal (owner 2026-11-28) shares the SERVICES tab with a rank-up shelf, or else takes a place of its own.
+  const removalTab = removalShelf && !rankUpShelf
+    ? 1
+    : 0;
+  const fixedOptions = 1 + (rankUpShelf ? 1 : 0) + removalTab + (ConfiguredTraderOffersSmith(run, shopId) ? 1 : 0);
   const min = Math.max(always.length, (Number.isInteger(rules.minCategories) ? rules.minCategories : always.length) - fixedOptions);
   const max = Math.min(always.length + optional.length, Math.max(min, (Number.isInteger(rules.maxCategories) ? rules.maxCategories : min + fixedOptions) - fixedOptions));
   const roll = upgradeStepRng(run.seed, `trader-shelves:${shopId}`, 0);

@@ -74,6 +74,22 @@
       "emptyTextKey": "rankUp.pick.none",
       "columns": 1
     },
+    "cardCopyPick": {
+      "extends": "optionChoice",
+      "className": "option-choice card-copy-pick",
+      "idAttribute": "data-card-copy",
+      "commitLabelKey": "cardCopy.pick.confirm",
+      "emptyTextKey": "cardCopy.pick.none",
+      "columns": 1
+    },
+    "cardRemovalPick": {
+      "extends": "optionChoice",
+      "className": "option-choice card-removal-pick",
+      "idAttribute": "data-card-removal",
+      "commitLabelKey": "cardRemoval.pick.confirm",
+      "emptyTextKey": "cardRemoval.pick.none",
+      "columns": 1
+    },
     "cardChoice": {
       "extends": "optionChoice",
       "className": "option-choice card-choice",

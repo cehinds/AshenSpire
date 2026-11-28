@@ -848,6 +848,8 @@ export const RUN_SHAPE = [
   { key: 'rewardOfferHistory', type: 'object', optional: true },
   // Owner 2026-11-20: one-time card copies a copy relic queued (model/cardCopyService.js); absent means none waiting.
   { key: 'pendingCardCopies', type: 'number', optional: true },
+  // How many cards the run has paid a trader to remove (model/cardRemovalService.js); absent means none.
+  { key: 'removesPurchased', type: 'number', optional: true },
   { key: 'contentVersion', type: 'string' },
   { key: 'seed', type: 'number' },
   { key: 'streamCounters', type: 'object' },
