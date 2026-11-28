@@ -25,10 +25,18 @@
   "styleEnrolled": [
     "tools/code-quality/style.mjs",
     "tools/code-quality/style-fix.mjs",
+    "tools/score-studio/contentEditor/cardLimitsBadge.js",
     "tools/score-studio/contentEditor/checkOutput.js",
+    "tools/score-studio/contentEditor/contentApi.js",
+    "tools/score-studio/contentEditor/contentStore.js",
+    "tools/score-studio/contentEditor/entryList.js",
+    "tools/score-studio/contentEditor/fieldPaths.js",
+    "tools/score-studio/contentEditor/jsonText.js",
     "tools/score-studio/contentEditor/latestLoad.js",
+    "tools/score-studio/contentEditor/openFileStore.js",
     "tools/score-studio/contentEditor/textHash.js",
-    "tools/score-studio/contentEditor/unusedKey.js"
+    "tools/score-studio/contentEditor/unusedKey.js",
+    "tools/score-studio/workingContext.js"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
