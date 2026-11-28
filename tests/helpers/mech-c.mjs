@@ -63,6 +63,7 @@ export function StanceModuleFactors()
 }
 
 /** Replaces the fight's frozen game profile with one whose stance module carries the fixture factors. */
+// The clone keeps the old profile hash, so a fight that is snapshotted should resolve its own profile.
 export function WithStanceModuleFactors(combat, overrides = {})
 {
   const profile = combat.gameProfile;
