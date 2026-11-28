@@ -20,7 +20,8 @@ function makeEntry({ key, file, store, path, fields, labelOf, lockedKeys })
         fields,
         lockedKeys: lockedKeys || [],
         Read: () => GetFieldValue(store.Root(file), path),
-        Label: () => labelOf(entry.Read()),
+        View: () => entry.Read(),
+        Label: () => labelOf(entry.View()),
         Write: (value) =>
         {
             if (!path)

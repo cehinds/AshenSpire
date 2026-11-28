@@ -160,3 +160,35 @@ body.studio-body .ce-check {
 body.studio-body .ce-check .is-pass { color: var(--st-muted); }
 body.studio-body .ce-check .is-fail { color: var(--st-bad); font-weight: 700; }
 body.studio-body .ce-open-error { padding: var(--studio-gap-4); color: var(--st-bad); }
+body.studio-body .ce-new-bar { margin: 0 var(--studio-gap-2) var(--studio-gap-2); }
+body.studio-body .ce-new-bar:empty { display: none; }
+body.studio-body .ce-new-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--studio-gap-1);
+}
+body.studio-body .ce-template-label { color: var(--st-muted); }
+body.studio-body .ce-template-select { flex: 1 1 100px; }
+body.studio-body .ce-new-id { flex: 1 1 100%; }
+body.studio-body .ce-template-note { color: var(--st-muted); font-style: italic; }
+body.studio-body .ce-template-problem { flex-basis: 100%; color: var(--st-bad); }
+body.studio-body .ce-inherit-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--studio-gap-2);
+  min-width: 0;
+}
+body.studio-body .ce-inherit-cell > :first-child { flex: 1; min-width: 0; }
+body.studio-body .ce-field-number .ce-inherit-cell > .ce-control { flex: none; width: 110px; }
+body.studio-body .ce-override {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--studio-gap-1);
+  padding-top: 4px;
+  color: var(--st-muted);
+  font-size: 12px;
+}
+body.studio-body .ce-field.is-inherited > .ce-label { font-style: italic; opacity: 0.7; }
+body.studio-body .ce-field.is-inherited .ce-inherit-cell > :first-child { opacity: 0.5; }

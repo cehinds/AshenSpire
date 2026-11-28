@@ -27,8 +27,10 @@ export function CreateFieldRenderers(ui)
     return registry;
 }
 
-/** One labelled form line for a configured field. */
-export function RenderField(registry, ui, field, value, context)
+const keepControl = (control) => control;
+
+/** One labelled form line for a configured field; `wrapControl` may add to the control's cell. */
+export function RenderField(registry, ui, field, value, context, wrapControl = keepControl)
 {
     const control = registry[field.type].Control(field, value, context);
     control.setAttribute(ARIA_LABEL, field.label);
@@ -40,6 +42,6 @@ export function RenderField(registry, ui, field, value, context)
     const className = `${ui.classes.field} ${ui.classes.fieldTypePrefix}${field.type}`;
     return El('div', { className }, [
         label,
-        control,
+        wrapControl(control),
     ]);
 }

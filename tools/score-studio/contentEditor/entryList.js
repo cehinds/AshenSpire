@@ -28,7 +28,7 @@ export class EntryList
         {
             return '';
         }
-        return FillTemplate(template, entry.Read(), BLANK_MISSING).trim();
+        return FillTemplate(template, entry.View(), BLANK_MISSING).trim();
     }
 
     Value(entry)

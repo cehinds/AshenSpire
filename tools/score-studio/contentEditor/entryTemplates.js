@@ -10,6 +10,7 @@ import {
 const NOTE_KEY = '$note';
 const EMPTY_ID_CODE = 'emptyId';
 const NO_CHAIN = [];
+const STRING_TYPE = 'string';
 
 function messageFor(code, id, messages)
 {
@@ -61,6 +62,10 @@ export class EntryTemplates
     // What the entry inherits, or null when it extends no known template.
     Inherited(entryValue)
     {
+        if (typeof this.TemplateOf(entryValue) !== STRING_TYPE)
+        {
+            return null;
+        }
         return this.resolver.Inherited(entryValue);
     }
 
