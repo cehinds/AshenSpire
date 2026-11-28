@@ -23,7 +23,9 @@ const build = (mutate = null) => {
 
 // Owner, 2026-11-17: one CON point is +5 HP (HP = 30 + 5 x (CON + level)); pools rank at delta / 5, so +5 HP ties +1 Poise and HP leads.
 test('Core 2 largest per-point gains read from the live formulas', () => {
-  const { registries, run } = build();
+  // The Reaver's plate takes 1 DEX and effective attributes stop at 0, so a 0-DEX Reaver's next point
+  // only cancels the penalty. One allocated DEX clears it, so the next point shows its full gain.
+  const { registries, run } = build((fresh) => { fresh.attributes.dexterity = 1; });
   const text = (id) => largestAttributeGain(registries, run, id)?.text;
   assert.equal(text('strength'), '+1 Physical damage');
   assert.equal(text('dexterity'), '+1 Block');
