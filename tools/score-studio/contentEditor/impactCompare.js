@@ -94,7 +94,11 @@ function crossingsOf(group, changed)
 function compareGroup(beforeGroup, afterGroup)
 {
     const group = afterGroup || beforeGroup;
-    const changed = changedRows(beforeGroup?.rows || {}, afterGroup?.rows || {}, shownMetrics(group));
+    const changed = changedRows(
+        beforeGroup?.rows || {},
+        afterGroup?.rows || {},
+        shownMetrics(group),
+    );
     return {
         group: {
             id: group.id,

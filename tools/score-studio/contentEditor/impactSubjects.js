@@ -9,16 +9,35 @@ import {
 import { ValueAtPath } from '../../../src/model/valuePath.js';
 
 const LEVEL_ENDS = 2;
+const CACHE_KEY_SEPARATOR = ':';
+// Each entry keeps its saved and its newest shape, so the cache never outgrows the content.
+const SHAPES_PER_ENTRY = 2;
+
+function entrySlot(cache, kind, entry)
+{
+    const slotKey = kind + CACHE_KEY_SEPARATOR + entry.id;
+    if (!cache.has(slotKey))
+    {
+        cache.set(slotKey, new Map());
+    }
+    return cache.get(slotKey);
+}
 
 // Unchanged entries reuse their last score, so a keystroke rescores only what it touched.
 function cachedRow(cache, kind, entry, score)
 {
-    const cacheKey = kind + JSON.stringify(entry);
-    if (!cache.has(cacheKey))
+    const slot = entrySlot(cache, kind, entry);
+    const shape = JSON.stringify(entry);
+    const row = slot.has(shape)
+        ? slot.get(shape)
+        : score();
+    slot.delete(shape);
+    slot.set(shape, row);
+    if (slot.size > SHAPES_PER_ENTRY)
     {
-        cache.set(cacheKey, score());
+        slot.delete(slot.keys().next().value);
     }
-    return cache.get(cacheKey);
+    return row;
 }
 
 function keyedEntries(entries, fields)

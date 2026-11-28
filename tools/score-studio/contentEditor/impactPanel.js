@@ -56,7 +56,7 @@ export class ImpactPanel
         {
             this.worker = new Worker(this.workerUrl, WORKER_OPTIONS);
             this.worker.addEventListener('message', (event) => this.OnMessage(event.data));
-            this.worker.addEventListener('error', (event) => this.ShowError(event.message));
+            this.worker.addEventListener('error', (event) => this.OnWorkerError(event));
         }
         return this.worker;
     }
@@ -113,6 +113,14 @@ export class ImpactPanel
             ...message,
             id: this.requestId,
         });
+    }
+
+    // A worker that failed to load is dropped, so the next edit starts a fresh one.
+    OnWorkerError(event)
+    {
+        this.worker.terminate();
+        this.worker = null;
+        this.ShowError(event.message);
     }
 
     // Only the newest request is drawn; an older answer arriving late is dropped.

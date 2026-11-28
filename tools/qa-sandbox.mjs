@@ -19,7 +19,6 @@ import { resolve, join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
-import { resolveBrowser } from './browser.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -360,9 +359,9 @@ export async function main(argv) {
       before = await serve(serveOptions(worktree, spec));
     }
     after = await serve(serveOptions(ROOT, spec));
-    // CHROME or CHROME_PATH picks a local browser when Playwright's own download is missing.
+    // CHROME or CHROME_PATH picks a local browser; unset keeps Playwright's own Chromium.
     browser = await chromium.launch({
-      executablePath: resolveBrowser() || undefined,
+      executablePath: process.env.CHROME || process.env.CHROME_PATH || undefined,
       args: [
         '--no-sandbox',
         '--disable-dev-shm-usage',

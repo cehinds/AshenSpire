@@ -140,7 +140,8 @@ test('raising a card effect raises its CP and lists the rank crossing', () =>
     {
         edited = raiseFirstDamage(content[CASES.cardSubject]);
     });
-    const row = groupOf(compare, CASES.cardSubject).changed.find((entry) => entry.key === edited.id);
+    const changed = groupOf(compare, CASES.cardSubject).changed;
+    const row = changed.find((entry) => entry.key === edited.id);
     assert.ok(row.after.cp > row.before.cp);
     if (row.after.rank !== row.before.rank)
     {
