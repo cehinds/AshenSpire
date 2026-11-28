@@ -182,8 +182,8 @@
         "tier.elite"
       ],
       "levelProfile": {
-        "min": 7,
-        "max": 9
+        "min": 6,
+        "max": 8
       },
       "poiseMax": 5
     },
