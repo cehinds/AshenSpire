@@ -114,7 +114,7 @@ import { mountRest } from './ui/screens/rest.js';
 import { commitDeckEditDraft, deckEditBounds, deckEditingOn } from './model/deckRules.js';
 import { mountDeckEditor } from './ui/screens/deckEditor.js';
 import { deckEditorDoors } from './ui/models/DeckEditorModel.js';
-import { armouryHasNew, armouryOpensDeckEditor, RestOpensDeckEditor, ShopOpensDeckEditor, editingLocked, markArmourySeen } from './model/armouryRules.js';
+import { armouryHasNew, armouryOpensDeckEditor, RestOpensDeckEditor, ShopDeckEditorOpen, editingLocked, markArmourySeen } from './model/armouryRules.js';
 import { RaiseCardRank, RankUpReady } from './model/rankUpService.js';
 import { armouryRoute } from './model/armouryPages.js';
 import { mountConfiguredShop } from './ui/screens/shop.js';
@@ -2817,7 +2817,7 @@ function showShop() {
   const refresh = () => shop?.refresh();
   shop = mountConfiguredShop(app, { registries, run, offer, meta: saves.loadMeta(), hud: roomHud(refresh), shelfKinds,
     onSmith: dock.smith ? () => { run.gameProfileTraderSmith = shopId; persist(); showShop(); } : null,
-    onEditDeck: ShopOpensDeckEditor(run) ? () => mountDeckEditor(document.body, {
+    onEditDeck: ShopDeckEditorOpen(run, saves.loadMeta().settings || {}) ? () => mountDeckEditor(document.body, {
       registries,
       run,
       settings: saves.loadMeta().settings || {},

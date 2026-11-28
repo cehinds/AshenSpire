@@ -5,11 +5,12 @@
 // them is cleared at boot, so these values apply. model/deckRules.js resolves a
 // settings bag against this object. Nothing else in the tree may spell one of
 // these numbers.
+import { balance } from './balance.js';
+
 export const deckRules = Object.freeze({
   defaults: Object.freeze({
-    // The editor exists at all. Off: the deck changes only through rewards,
-    // the merchant's removal and the Armoury, as before.
-    deckEditing: true,
+    // Whether the editor exists at all: balanceDeck.json `editing`.
+    deckEditing: balance.deck.editing,
     // 'free' — from the Armoury at any moment out of combat; 'restOnly' — only
     // at a place whose tags carry `deckEdit`.
     deckEditingWhere: 'free',

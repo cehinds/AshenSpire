@@ -77,6 +77,7 @@ import { traySizeService } from '../services/TraySizeService.js';
 import { clearSelection } from '../components/cardSelection.js';
 import { t, UiFullText, UiTooltipTitle } from '../strings.js';
 import { RestOpensDeckEditor, ShopOpensDeckEditor } from '../../model/armouryRules.js';
+import { deckEditingOn } from '../../model/deckRules.js';
 import { DECK_VIEW_MODAL_KIND, openPileModal } from '../components/piles.js';
 import { runClassIdentity } from '../../model/classCard.js';
 import { attuneSigil, unattuneSigil, attunedSigilIds, attuneMaxOf, sigilRuleText } from '../../model/sigils.js';
@@ -1843,7 +1844,11 @@ export function mountEquipment(host, {
     const back = button({ label: t(picking ? 'armoury.destination.back' : 'common.back'), role: 'exit', className: 'armoury-back', attrs: { dataset: { focusable: 'true' } } });
     back.addEventListener('click', () => { if (picking) { clearInventorySelection(); draw(); } else leave(); });
     const readOnlyDeck = !onEditDeck && !inCombat && RestOpensDeckEditor(run);
-    const deckLocationHint = readOnlyDeck && t(ShopOpensDeckEditor(run) ? 'armoury.deck.restOrShop' : 'armoury.deck.restOnly');
+    // With deck editing off no door edits the deck, so no hint names one.
+    const editingDoorHint = ShopOpensDeckEditor(run)
+      ? 'armoury.deck.restOrShop'
+      : 'armoury.deck.restOnly';
+    const deckLocationHint = readOnlyDeck && deckEditingOn(meta.settings || {}) && t(editingDoorHint);
     const rendered = renderArmouryPanel(panelModel, wrap, { back,
       tabs: [
         { id: 'character', label: t('progression.tab.character'), selected: view === 'grid' },
