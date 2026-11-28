@@ -95,10 +95,11 @@ export class ContentSection
     }
 
     // Reloads the entries so a new one shows, then selects it by its list key.
-    ShowCreated(key)
+    async ShowCreated(key)
     {
         this.selected = { key };
-        return this.Open();
+        await this.Open();
+        this.list.Reveal(this.selected);
     }
 
     Filter(text)

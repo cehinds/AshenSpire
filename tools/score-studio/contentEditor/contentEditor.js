@@ -172,6 +172,8 @@ class ContentEditor
     ShowSection(sectionId)
     {
         this.current = this.SectionFor(sectionId);
+        // The last section's New row would add to that section, so it goes until this one loads.
+        this.panes.newBar.replaceChildren();
         this.toolbar.ShowSection(sectionId);
         this.search.value = this.current.filterText;
         return this.Run(async () =>
