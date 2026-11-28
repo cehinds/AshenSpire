@@ -22,10 +22,14 @@ import {
   EnemyHpOverrideField,
   EnemyHpOverrideMinimum,
 } from '../src/model/enemyHpOverride.js';
+import { EXTENDS_KEY } from '../src/config/extendsMerge.js';
+import { ResolveContentEntry, UsesTemplates } from './lib/content-templates.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const DEFAULT_PACK = join(ROOT, 'games/ashenspire/packs/core');
 export const PREFIXES = ['card', 'gear', 'relic', 'enemy'];
+const DERIVED_FIELD = 'derived';
+const STATS_FIELD = 'stats';
 const ENEMY_TAG = 'character.enemy';
 const HP_OVERRIDE_ROW_KEY = EnemyHpOverrideField;
 const ROW_ORDER = [
@@ -246,8 +250,55 @@ export function loadSheets(pack) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter(f => f.endsWith('.json') && !f.startsWith('_')).sort().map(file => {
     const readText = readFileSync(join(dir, file), TEXT_ENCODING);
-    try { return { file, sheet: JSON.parse(readText), readText }; } catch (e) { throw new Error(`enemies/${file}: ${e.message}`); }
+    let authored;
+    try { authored = JSON.parse(readText); } catch (e) { throw new Error(`enemies/${file}: ${e.message}`); }
+    return {
+      file,
+      sheet: resolvedSheet(file, authored),
+      authored,
+      readText,
+    };
   });
+}
+
+// Every pack's sheets are enemy sheets, so templates are looked up by the Core enemies folder.
+function resolvedSheet(file, authored)
+{
+  return ResolveContentEntry(join(sheetsDir(DEFAULT_PACK), file), authored);
+}
+
+function withDerived(authored, derived)
+{
+  if (Object.hasOwn(authored, DERIVED_FIELD))
+  {
+    return {
+      ...authored,
+      [DERIVED_FIELD]: derived,
+    };
+  }
+  const anchor = Object.hasOwn(authored, STATS_FIELD)
+    ? STATS_FIELD
+    : EXTENDS_KEY;
+  const fields = Object.entries(authored).flatMap((field) =>
+  {
+    return field[0] === anchor
+      ? [
+        field,
+        [DERIVED_FIELD, derived],
+      ]
+      : [field];
+  });
+  return Object.fromEntries(fields);
+}
+
+// The sheet as saved: a templated sheet keeps its short authored form with derived refreshed.
+export function SavedSheet({ sheet, authored })
+{
+  if (!UsesTemplates(authored))
+  {
+    return sheet;
+  }
+  return withDerived(authored, sheet.derived);
 }
 
 /** Writes a sheet only while it still holds `readText`; a save that landed mid-build wins. */
@@ -348,7 +399,11 @@ export function write(pack = DEFAULT_PACK, { afterPlan } = {}) {
   if (p.problems.length) return p;
   afterPlan?.();
   writeFileSync(join(pack, 'characters.json'), text(p.rows));
-  const keptAsSaved = ({ file, sheet, readText }) => !WriteSheetIfUnchanged(join(sheetsDir(pack), file), readText, text(sheet));
+  const keptAsSaved = (loaded) =>
+  {
+    const path = join(sheetsDir(pack), loaded.file);
+    return !WriteSheetIfUnchanged(path, loaded.readText, text(SavedSheet(loaded)));
+  };
   p.skipped = p.sheets.filter(keptAsSaved).map(({ file }) => file);
   writeFileSync(join(sheetsDir(pack), '_reference.json'), text(p.reference));
   writeFileSync(join(sheetsDir(pack), '_reference.md'), p.md);
@@ -369,8 +424,13 @@ export function check(pack = DEFAULT_PACK) {
     else if (!onDisk.has(id)) problems.push(`enemies/${id}.json is a new enemy not in characters.json; run --write`);
   }
   if (!problems.length && text(p.rows) !== readFileSync(join(pack, 'characters.json'), 'utf8')) problems.push('characters.json differs from the sheets in key order or formatting');
-  for (const { file, sheet } of p.sheets) {
-    if (text(sheet) !== readFileSync(join(dir, file), 'utf8')) problems.push(`enemies/${file}: derived block or formatting is stale`);
+  for (const loaded of p.sheets)
+  {
+    const onDiskText = readFileSync(join(dir, loaded.file), TEXT_ENCODING);
+    if (text(SavedSheet(loaded)) !== onDiskText)
+    {
+      problems.push(`enemies/${loaded.file}: derived block or formatting is stale`);
+    }
   }
   const rj = join(dir, '_reference.json'), rm = join(dir, '_reference.md');
   if (!existsSync(rj) || readFileSync(rj, 'utf8') !== text(p.reference)) problems.push('enemies/_reference.json is stale');
