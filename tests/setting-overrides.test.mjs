@@ -26,11 +26,16 @@ test('every new switch is a known key, so a configuration file carrying them imp
 test('an item switched on with nothing typed uses its authored requirement, as the row shows', () => {
   const key = 'gameConfig.equipmentRequirements.greatsword.strength';
   const own = `gameConfig.own.${key.slice('gameConfig.'.length)}`;
-  const scaled = { 'gameConfig.equipmentRequirements.scale': 0.5 };
+  // A scale that rounds the authored minimum (1 since 2026-11-28) away, so the switched-on row is told apart.
+  const SCALE = 0.4;
+  const scaled = { 'gameConfig.equipmentRequirements.scale': SCALE };
   const minimum = (settings) => (resolveEquipmentRequirements(contentBundle, settings) || contentBundle.equipment.equipmentRequirements)
     .find((candidate) => candidate.itemId === 'greatsword' && candidate.attributeId === 'strength').minimum;
-  assert.equal(minimum(scaled), 2, 'off: authored 3 × 0.5, rounded');
-  assert.equal(minimum({ ...scaled, [own]: true }), 3, 'on, untouched: the authored 3 the enabled row shows');
+  const authored = contentBundle.equipment.equipmentRequirements
+    .find((candidate) => candidate.itemId === 'greatsword' && candidate.attributeId === 'strength').minimum;
+  assert.notEqual(Math.round(authored * SCALE), authored, 'fixture: the scale moves the authored minimum');
+  assert.equal(minimum(scaled), Math.round(authored * SCALE), 'off: authored × the scale, rounded');
+  assert.equal(minimum({ ...scaled, [own]: true }), authored, 'on, untouched: the authored minimum the enabled row shows');
   assert.equal(minimum({ ...scaled, [own]: true, [key]: 4 }), 4);
 });
 
