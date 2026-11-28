@@ -94,7 +94,11 @@ async function fileEntries(section, fieldSets, store)
 
 async function folderEntries(section, fieldSets, store)
 {
-    const names = await store.api.ListFolder(section.folder);
+    const listed = await store.api.ListFolder(section.folder);
+    const names = [...new Set([
+        ...listed,
+        ...store.NewNamesIn(section.folder),
+    ])].sort();
     const files = names.map((name) => `${section.folder}${FOLDER_SEPARATOR}${name}`);
     await Promise.all(files.map((file) => store.Load(file)));
     return files.map((file, index) =>

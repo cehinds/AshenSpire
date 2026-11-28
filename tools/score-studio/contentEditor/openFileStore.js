@@ -49,6 +49,17 @@ export class OpenFileStore
         this.Refresh();
     }
 
+    // A file not on disk yet: its first Save creates it, and then it is a normal file.
+    StartNew(value)
+    {
+        this.loaded = true;
+        this.isNew = true;
+        this.text = null;
+        this.value = value;
+        this.savedShape = null;
+        this.MarkChanged();
+    }
+
     Refresh()
     {
         this.dirty = JSON.stringify(this.value) !== this.savedShape;
@@ -117,9 +128,10 @@ export class OpenFileStore
         const shape = JSON.stringify(this.value);
         const revision = this.editRevision;
         const text = FormatJsonLike(this.text, this.value, this.indent);
+        const creating = Boolean(this.isNew);
         try
         {
-            await this.api.SaveFile(this.path, text, this.text);
+            await this.api.SaveFile(this.path, text, this.text, creating);
         }
         catch (error)
         {
@@ -127,9 +139,14 @@ export class OpenFileStore
             {
                 throw error;
             }
-            this.ApplyRead(await this.api.ReadFile(this.path), revision, false);
+            // A refused create keeps the new file unsaved; nothing of ours is on disk to reread.
+            if (!creating)
+            {
+                this.ApplyRead(await this.api.ReadFile(this.path), revision, false);
+            }
             return { saved: false, refused: error.message };
         }
+        this.isNew = false;
         this.text = text;
         this.savedShape = shape;
         this.Refresh();

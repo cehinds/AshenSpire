@@ -101,7 +101,7 @@ export async function SaveContentFile(root, path, text, baseHash)
     });
 }
 
-// Create never overwrites: the exclusive flag makes an existing file fail instead of being replaced.
+// Create never overwrites: the exclusive flag fails on an existing file instead of replacing it.
 export async function CreateContentFile(root, path, text)
 {
     const absolutePath = ResolveEditablePath(root, path);
