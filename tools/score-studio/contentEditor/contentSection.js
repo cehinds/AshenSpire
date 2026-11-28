@@ -5,15 +5,19 @@ import { El } from './dom.js';
 import { EntryList } from './entryList.js';
 import { CloneJson, GetFieldValue, SetFieldValue } from './fieldPaths.js';
 import { RenderField } from './fieldRenderers.js';
+import { RunFieldChecks } from './formKit/fieldChecks.js';
+import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
 import { SuggestionLists } from './suggestionLists.js';
 
 const CHECKBOX_TYPE = 'checkbox';
+const SCOPE_JOIN = '|';
 
 export class ContentSection
 {
-    /** `config` is one resolved section; `panes` holds list, form, scroller and suggestions. */
-    constructor({ config, fieldSets, store, panes, ui, renderers })
+    // `config` is one resolved section; `panes` holds list, form, scroller and suggestions.
+    // `problems` is the editor's FieldProblems; `sections` lets option sources name a section.
+    constructor({ config, fieldSets, store, panes, ui, renderers, problems, sections })
     {
         this.config = config;
         this.fieldSets = fieldSets;
@@ -22,6 +26,10 @@ export class ContentSection
         this.ui = ui;
         this.classes = ui.classes;
         this.renderers = renderers;
+        this.problems = problems;
+        this.kit = ui.formKit;
+        this.slots = new ProblemSlots(this.kit);
+        this.formScope = null;
         this.entries = [];
         this.selected = null;
         this.showJson = false;
@@ -30,6 +38,7 @@ export class ContentSection
             store,
             prefix: ui.suggestListPrefix,
             sectionId: config.id,
+            sections,
         });
         this.list = new EntryList({
             host: panes.list,
@@ -62,6 +71,7 @@ export class ContentSection
     {
         const selectedKey = this.selected?.key;
         this.entries = entries;
+        entries.forEach((entry) => this.RunChecks(entry));
         const previous = entries.find((entry) => entry.key === selectedKey);
         this.selected = previous || entries[0] || null;
         this.list.Render(entries, this.selected);
@@ -80,12 +90,61 @@ export class ContentSection
         this.RenderForm();
     }
 
-    FieldContext(onChange)
+    // The problems of one entry, named apart from every other section's and file's entries.
+    ScopeOf(entry)
     {
+        const scopeKey = [
+            this.config.id,
+            entry.file,
+            entry.key,
+        ].join(SCOPE_JOIN);
+        return this.problems.Scope(scopeKey);
+    }
+
+    RunChecks(entry)
+    {
+        const context = {
+            kit: this.kit,
+            entryKey: entry.key,
+            sectionId: this.config.id,
+        };
+        RunFieldChecks({
+            names: this.config.fieldChecks,
+            entryValue: entry.Read(),
+            scope: this.ScopeOf(entry),
+            context,
+        });
+    }
+
+    // Marks the drawn form's fields with the selected entry's problems.
+    ShowProblems()
+    {
+        if (this.selected)
+        {
+            this.slots.Show(this.ScopeOf(this.selected));
+        }
+    }
+
+    // Drops the drawn form's own field problems; the form that replaces it reports its own.
+    Leave()
+    {
+        this.formScope?.ResetFields();
+        this.formScope = null;
+    }
+
+    FieldContext(onChange, path)
+    {
+        const entryValue = () => this.selected.Read();
         return {
             onChange,
+            path,
             refresh: () => this.RenderForm(),
-            listId: (suggest) => this.suggestions.ListId(suggest),
+            listId: (source) => this.suggestions.ListId(source, entryValue()),
+            options: (source) => this.suggestions.Options(source, entryValue()),
+            entryValue,
+            kit: this.kit,
+            problems: this.ScopeOf(this.selected),
+            slots: this.slots,
         };
     }
 
@@ -112,6 +171,8 @@ export class ContentSection
 
     AfterChange()
     {
+        this.RunChecks(this.selected);
+        this.ShowProblems();
         this.list.Update(this.selected);
         if (this.limitsHost)
         {
@@ -157,12 +218,13 @@ export class ContentSection
         if (this.showJson)
         {
             const visible = CloneJson(WithoutLockedKeys(entry.Read(), entry.lockedKeys));
-            const context = this.FieldContext((edited) => this.ApplyJson(edited));
+            const jsonPath = this.ui.jsonField.path;
+            const context = this.FieldContext((edited) => this.ApplyJson(edited), jsonPath);
             return [RenderField(this.renderers, this.ui, this.ui.jsonField, visible, context)];
         }
         return entry.fields.map((field) =>
         {
-            const context = this.FieldContext((value) => this.ApplyField(field, value));
+            const context = this.FieldContext((value) => this.ApplyField(field, value), field.path);
             const value = GetFieldValue(entry.Read(), field.path);
             return RenderField(this.renderers, this.ui, field, value, context);
         });
@@ -173,10 +235,14 @@ export class ContentSection
         const entry = this.selected;
         if (!entry)
         {
+            this.Leave();
             this.panes.form.replaceChildren();
             return;
         }
         const scrollTop = this.panes.scroller.scrollTop;
+        this.Leave();
+        this.formScope = this.ScopeOf(entry);
+        this.slots = new ProblemSlots(this.kit);
         const body = El('div', { className: this.classes.formBody }, this.FormFields(entry));
         this.panes.form.replaceChildren(this.FormHead(entry), body);
         this.panes.scroller.scrollTop = scrollTop;
