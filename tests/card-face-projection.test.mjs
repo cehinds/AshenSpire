@@ -180,7 +180,7 @@ test('full plain reading and Information preserve facts omitted from the face', 
 
 test('tag riders (Smash, Prone, Entry) and long lists stay off the face; Core faces are 1-3 clauses of at most 5 words', async () => {
   const { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } = await import('../src/model/gameProfile.js');
-  const profile = resolveGameProfile('core');
+  const profile = resolveGameProfile(CORE_POISE_ON_AUTHOR);
   const coreReg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
   const coreRules = { combatExpansionVersion: 2, gameProfile: profile };
   const cards = profile.content.cards.filter(card => card.id.startsWith('core.'));
@@ -195,7 +195,8 @@ test('tag riders (Smash, Prone, Entry) and long lists stay off the face; Core fa
     assert.ok(projection.clauses.length >= 1 && projection.clauses.length <= 3, label);
     for (const clause of projection.clauses) {
       assert.doesNotMatch(plain(clause.html), /Inspect/, label);
-      assert.ok(clause.kind !== 'detail' || card.id === 'core.hitAndRun', label); // Hit and Run's clause carries the Exhaust drawback (owner 2026-11-19)
+      const allowDetail = card.id === 'core.hitAndRun' || Number.isSafeInteger(def.wither) || Boolean(def.costGrowth);
+      assert.ok(clause.kind !== 'detail' || allowDetail, label); // Drawback riders (Exhaust, Wither, rising cost) carry kind 'detail'.
       assert.doesNotMatch(plain(clause.html), /Smash|while Prone|Entry:|Usable through/, label);
     }
   }
@@ -308,6 +309,7 @@ test('every roomy reading stays inside the budget, never names an Inspect cue, a
 });
 
 import { roomyBudgetFor } from '../src/model/cardFaceBudget.js';
+import { CORE_POISE_ON_AUTHOR } from './helpers/poise-on.mjs';
 test('a profile that cuts the face below the module defaults also caps the roomy reading', () => {
   assert.equal(roomyBudgetFor({ faceMaxEffects: 2, faceMaxLines: 3 }), FACE_BUDGET, 'the module defaults are lifted by the roomy budget');
   assert.equal(roomyBudgetFor(null), FACE_BUDGET);

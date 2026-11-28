@@ -17,7 +17,6 @@ import {
   TemplateFile,
   ParseTemplateFile,
   MergeImportedTemplates,
-  createMemoryTemplateStore,
 } from '../tools/score-studio/cardTemplates.js';
 
 function sourceCard()
@@ -272,16 +271,4 @@ test('import keeps only template card fields', () =>
   const { templates } = ParseTemplateFile(file);
   assert.deepEqual(templates[0].card, { type: 'attack', effects: [] });
   assert.deepEqual(templates[0].artLayerIds, []);
-});
-
-test('the in-memory store keeps a copy of the saved file', () =>
-{
-  const store = createMemoryTemplateStore();
-  assert.equal(store.load(), null);
-  const file = TemplateFile(SaveCardAsTemplate([], sourceCard(), { name: 'Kit' }).templates);
-  store.save(file);
-  file.templates.length = 0;
-  assert.equal(store.load().templates.length, 1);
-  const loaded = store.load(); loaded.templates.length = 0;
-  assert.equal(store.load().templates.length, 1);
 });

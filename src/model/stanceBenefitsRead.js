@@ -5,6 +5,7 @@ import { stanceOf } from './stanceRules.js';
 import { configuredStance } from './profileStance.js';
 import { isSpellCard } from './combatCardProfile.js';
 import { SpellTraditionsActive } from './spellTraditions.js';
+import { StanceBenefitsEnabled } from './simpleCombatFlags.js';
 
 export const STANCE_ALIASES = Object.freeze({ casting: 'prepared', cast: 'prepared', spell: 'prepared', ranged: 'attack', evade: 'defend' });
 const count = value => Number.isFinite(value) ? value : 0;
@@ -16,9 +17,24 @@ export function StanceBenefitRules(ctx) {
   return rows?.version === 1 ? rows : null;
 }
 
-/** The stance a unit acts from: the card or move it plays when that carries a stance (playing it enters it), else the stance it holds, else neutral. */
-export function HeldStance(entity, carrier = null) {
-  const entered = carrier && stanceOf(carrier, entity) ? configuredStance(carrier) : null;
+/** The rows each stance's own bonus reads: null when stances.builtInBenefits is off.
+ * Weaknesses keep StanceBenefitRules. */
+export function StanceBonusRules(ctx)
+{
+  if (!StanceBenefitsEnabled(ctx))
+  {
+    return null;
+  }
+  return StanceBenefitRules(ctx);
+}
+
+/** The stance a unit acts from: the card or move it plays (playing it enters it), else the
+ * stance it holds, else neutral. `ctx` lets the triangle ruleset resolve the card. */
+export function HeldStance(entity, carrier = null, ctx = null)
+{
+  const entered = carrier && stanceOf(carrier, entity, ctx)
+    ? configuredStance(carrier, ctx)
+    : null;
   const held = entered || entity?.combatStance?.maneuver || 'neutral';
   return STANCE_ALIASES[held] || held;
 }
@@ -30,11 +46,11 @@ const isReturn = carrier => !!(carrier?.counterReturnAttack || carrier?.reflecte
  * Sweep included) reads Prepared, never the basic's row; anything else reads the stance it acts from.
  */
 const damageStance = (ctx, source, carrier) => SpellTraditionsActive(ctx) && isSpellCard(carrier) && stanceOf(carrier, source)
-  ? 'prepared' : HeldStance(source, carrier);
+  ? 'prepared' : HeldStance(source, carrier, ctx);
 
 /** Attack +20%, Prepared +25%: the multiplier on a hit's damage before the defender's stance, Block and Poise. 1 for a return hit. */
 export function AttackDamageMultiplier(ctx, source, carrier) {
-  const rules = StanceBenefitRules(ctx);
+  const rules = StanceBonusRules(ctx);
   if (!rules || isReturn(carrier)) return 1;
   return count(rules[damageStance(ctx, source, carrier)]?.damageMultiplier) || 1;
 }

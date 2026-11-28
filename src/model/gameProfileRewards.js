@@ -28,6 +28,18 @@ import { GEAR_TYPES } from '../content/gearTypes.js';
 const GEAR_THEME_PERCENT = GEAR_TYPES.themedPercent;
 import { reconcileRunLoadoutHp } from './loadout/cardMods.js';
 import { SpellRewardEligible, BalanceSpellRewardWeights } from './spellPoolPolicy.js';
+import { ClassCardPoolAllowed, ClassWeaponPoolAllowed } from './classPoolPolicy.js';
+import {
+  CARD_REMOVAL_OPTION,
+  CARD_REMOVAL_REFUSALS,
+  CardRemovalPrice,
+  CardRemovalRefusal,
+  CardRemovalShelf,
+  CardRemovalUsesLeft,
+  RemoveCardForService,
+  VendorStocksCardRemoval,
+} from './cardRemovalService.js';
+import { shopSentence } from './shopKinds.js';
 import { CARD_COPY_OPTION, CARD_COPY_SOURCE, CopyOwnedCard, GrantRelicCardCopies, VendorStocksCardCopy, CardCopyShelf, CardCopyUsesLeft, CardCopyCandidates, CardCopyPrice } from './cardCopyService.js';
 
 // Group members are authored references because the legacy catalog's item tags
@@ -53,8 +65,24 @@ function equipmentGroupMembers(registries, rules, category, family) {
   return eligible;
 }
 /** The Core reward pools (weapons, weaponArts, armor, …) the shops and the Blacksmith draw from. */
-export const gameProfileRewardPools = (registries, run) => pools(registries, run);
-function pools(registries, run, { claim = false } = {}) {
+export function gameProfileRewardPools(
+  registries,
+  run,
+  options = {},
+)
+{
+  return pools(
+    registries,
+    run,
+    options,
+  );
+}
+function pools(
+  registries,
+  run,
+  { claim = false, source = 'combat' } = {},
+)
+{
   const definitions = gameContent(run,'cards') || [];
   const rules = gameContent(run,'rewards');
   // Owner 2026-10-17: a basic (below minRank) card the character already owns is never offered again.
@@ -71,9 +99,37 @@ function pools(registries, run, { claim = false } = {}) {
   // Owner 2026-11-20: eligibility.combatCards.skipOwned never offers a card the player already holds (deck or library), at any
   // rank: one copy of a card, and the copy service (cardCopyService.js) is the only way to a second. A claim still accepts it.
   const skipOwned = !claim && cardRule?.skipOwned !== false;
-  const cards = definitions.filter(card => (claim || SpellRewardEligible(registries, run, card)) && rangeCardAvailable(run, card) && !unpayable(card) && !retired?.has(card.id) && (card.class === 'colorless' || card.class === run.class) && !['special', 'status'].includes(card.rarity) && card.type !== 'status'
-    && !(skipOwned && ownedIds.has(card.id))
-    && !(cardRule?.skipOwnedBasics && cardRank(card, rules) < (cardRule.minRank ?? 0) && ownedIds.has(card.id)));
+  const cardAllowedForClass = (card) =>
+  {
+    const matchesClassPool = ClassCardPoolAllowed(
+      run,
+      card,
+      { source },
+    );
+    if (claim)
+    {
+      return matchesClassPool
+        || card.class === 'colorless'
+        || card.class === run.class;
+    }
+    return matchesClassPool;
+  };
+  const cards = definitions.filter((card) =>
+  {
+    return (claim || SpellRewardEligible(registries, run, card))
+      && rangeCardAvailable(run, card)
+      && !unpayable(card)
+      && !retired?.has(card.id)
+      && cardAllowedForClass(card)
+      && !['special', 'status'].includes(card.rarity)
+      && card.type !== 'status'
+      && !(skipOwned && ownedIds.has(card.id))
+      && !(
+        cardRule?.skipOwnedBasics
+        && cardRank(card, rules) < (cardRule.minRank ?? 0)
+        && ownedIds.has(card.id)
+      );
+  });
   const equipment = !!gameModule(run,'equipment'), hasCards=!!gameModule(run,'cards');
   const weapons = equipment ? equipmentGroupMembers(registries,rules,'weapons','armament') : new Set();
   const armor = equipment ? equipmentGroupMembers(registries,rules,'armor','armour') : new Set();
@@ -81,8 +137,28 @@ function pools(registries, run, { claim = false } = {}) {
   if (!Array.isArray(authoredArts)) throw new Error('Missing authored core weapon-art reward references');
   for (const id of hasCards && equipment ? authoredArts : []) if (!definitions.some(card=>card.id===id) || !registries.cards.has(id)) throw new Error(`Unknown core weapon-art reward '${id}'`);
   const carried = new Set([...run.loadout.storage,...Object.values(run.loadout.sets).flat()]);
+  const eligibleWeapons = equipment
+    ? (registries.equipment.armaments || [])
+      .filter((row) =>
+      {
+        if (!weapons.has(row.id) || carried.has(row.id))
+        {
+          return false;
+        }
+        if (claim)
+        {
+          return true;
+        }
+        return ClassWeaponPoolAllowed(
+          run,
+          row,
+          { source },
+        );
+      })
+      .map((row) => row.id)
+    : [];
   return {
-    weapons: equipment ? (registries.equipment.armaments||[]).filter(row=>weapons.has(row.id)&&!carried.has(row.id)).map(row=>row.id) : [],
+    weapons: eligibleWeapons,
     relics: registries.relics.all().filter(row=>!run.relics.includes(row.id)&&(claim||!Array.isArray(rules.eligibility?.relics?.allow)||rules.eligibility.relics.allow.includes(row.id))&&(row.pool!=='core2'||(rules.eligibility?.relics?.pools||[]).includes(row.pool))).map(row=>row.id),
     combatCards: hasCards ? cards.map(row=>row.id) : [],
     // Rank split for combat-card offers (rewards.json eligibility.combatCards): a card's own rank, else its rarity's.
@@ -227,7 +303,12 @@ function BandedRewardIds(run,kind,ids,{pool='normal',rareBoost=false}={}) {
 function makeOffer(registries,run,rng,{offerId,source,count,takeCount,categories,groups=[],itemsPerCategory=null,excludedIds=[],pool='normal'}) {
   if (!offerId || typeof offerId!=='string') throw new Error('A stable reward offerId is required');
   if(run.gameProfileRewardOffers?.[offerId])return run.gameProfileRewardOffers[offerId];
-  const available=pools(registries,run), options=[];
+  const available = pools(
+    registries,
+    run,
+    { source },
+  );
+  const options = [];
   for(const kind of Object.keys(available))available[kind]=available[kind].filter(id=>!excludedIds.includes(id));
   const otherSide=artsOnOtherSide(run,source,offerId);
   if(otherSide.length)available.weaponArts=available.weaponArts.filter(id=>!otherSide.includes(id));
@@ -549,7 +630,8 @@ export function gameProfileShopStock(registries,run,rng,{shopId}={}) {
   // W25-R rank-up shelf, decided first: it is one of the trader's dock options, so the shelves below make room for it.
   const rankUpShelf=fresh&&ShopStocksRankUp(registries,run,shopId);
   // Each trader offers 3-6 options in all (playtest 2026-11-17 item 42; gameProfileShopKind.js).
-  const categories=ConfiguredTraderCategories(run,shopId,gameContent(run,'rewards').categories,{rankUpShelf});
+  const removalShelf=fresh&&VendorStocksCardRemoval(run);
+  const categories=ConfiguredTraderCategories(run,shopId,gameContent(run,'rewards').categories,{rankUpShelf,removalShelf});
   // Owner 2026-11-20: `itemsPerCategory` may be a [min, max] range; each shelf rolls its own count per visit, seeded by the
   // run seed, the node and the shelf (vendorStockRange.js), so a reload and a revisit agree.
   const perCategory=module.itemsPerCategory??rules.itemsPerCategory??null;
@@ -560,6 +642,12 @@ export function gameProfileShopStock(registries,run,rng,{shopId}={}) {
   // W25-R: some shops also stock a rank-up service (shops.json rankUp.stockChancePct), at the Blacksmith's own price. It rolls on a hash of the
   // run seed and the shop id, joins a fresh stock once, and rides the saved stock after that.
   if(rankUpShelf&&!stock.options.some(option=>option.kind===RANK_UP_OPTION.kind)){stock.options.push({...RANK_UP_OPTION,price:ShopRankUpPrice(run)});stock.takeCount+=1;}
+  // Owner 2026-11-28: every trader sells card removal (shops.json cardRemoval), a service shelf counted in the dock.
+  if(removalShelf&&!stock.options.some(option=>option.kind===CARD_REMOVAL_OPTION.kind))
+  {
+    stock.options.push(CardRemovalShelf(registries,run));
+    stock.takeCount+=1;
+  }
   // Owner 2026-11-20: some traders also sell a copy-a-card service with limited uses (shops.json cardCopy), rolled once on a
   // hash of the run seed and the shop id, like the rank-up shelf. It rides the saved stock after that. It shares the SERVICES tab
   // with a rank-up shelf; without one it needs a tab of its own, so it is stocked only while the dock stays within maxCategories.
@@ -570,6 +658,34 @@ export function gameProfileShopStock(registries,run,rng,{shopId}={}) {
   const table=module.priceTable??rules.priceTable;
   if(fresh&&table)for(const option of stock.options)if(option.price===undefined)option.price=rollOfferPrice(registries,run,rng,table,option);
   return stock;
+}
+// Card removal takes the chosen deck card out for the quoted price; the next one, anywhere, costs one removeStep more.
+function commitCardRemoval(registries,run,{offerId,index,plan,instanceId})
+{
+  if(typeof instanceId!=='string')
+  {
+    throw new Error(shopSentence(CARD_REMOVAL_REFUSALS.noPick));
+  }
+  const draft=structuredClone(run);
+  draft.cinders-=plan.price;
+  const removed=RemoveCardForService(draft,instanceId);
+  const removalStock=draft.gameProfileRewardOffers[offerId];
+  const shelf=removalStock.options[index];
+  shelf.usesLeft=Math.max(0,CardRemovalUsesLeft(shelf)-1);
+  if(shelf.usesLeft<1)
+  {
+    removalStock.taken=[...removalStock.taken,index];
+  }
+  removalStock.tradeRevision=plan.revision+1;
+  Object.assign(run,draft);
+  return {
+    kind:CARD_REMOVAL_OPTION.kind,
+    id:CARD_REMOVAL_OPTION.id,
+    cardId:removed.cardId,
+    removedInstanceId:removed.instanceId,
+    price:plan.price,
+    replacement:null,
+  };
 }
 // The dock counts one tab per stocked kind, Sell, and the Blacksmith when the trader keeps one (gameProfileShopKind.js).
 function CopyShelfFits(run,shopId,stock) {
@@ -608,7 +724,11 @@ export function gameProfileShopPurchasePlan(registries,run,shopId,index,{instanc
   const copyCard=stock?.options?.[index]?.kind===CARD_COPY_OPTION.kind&&typeof instanceId==='string'?CardCopyCandidates(registries,run).find(card=>card.instanceId===instanceId):null;
   // A rank-up shelf's price is its Rank 1 price; the chosen card pays it times the rank it reaches (owner, 2026-11-23).
   const rankCard=stock?.options?.[index]?.kind===RANK_UP_OPTION.kind&&typeof instanceId==='string'?RankUpCandidates(registries,run).find(card=>card.instanceId===instanceId):null;
-  const shelfPrice=shopOfferPrice(stock,index);
+  // Card removal is priced when bought, from the removals this run has paid for so far (owner, 2026-11-28).
+  const removalShelf=stock?.options?.[index]?.kind===CARD_REMOVAL_OPTION.kind;
+  const shelfPrice=removalShelf
+    ? CardRemovalPrice(registries,run)
+    : shopOfferPrice(stock,index);
   const price=copyCard?CardCopyPrice(run,shelfPrice,copyCard):rankCard?RankUpPrice(shelfPrice,OwnCardRank(rankCard)+1):shelfPrice;
   let reason='';
   if(!stock||stock.source!=='shop')reason='Missing configured shop';
@@ -616,7 +736,10 @@ export function gameProfileShopPurchasePlan(registries,run,shopId,index,{instanc
   else if(!Number.isSafeInteger(price)||price<0)reason='Invalid configured shop price';
   else if(stock.options[index].kind==='weapons'&&(run.loadout?.storage||[]).length>=(registries.balance.equipment.storageSlots??8))reason='Inventory is full. Sell or make room first.';
   else if(!Number.isSafeInteger(run.cinders)||run.cinders<price)reason='Insufficient cinders';
-  else if(stock.options[index].kind===RANK_UP_OPTION.kind){if(!RankUpCandidates(registries,run).length)reason='No card of yours can rise in rank.';else if(!RankUpReady(registries,run).length)reason=RankUpReadyReason();else if(rankCard&&RankUpBlock(run,rankCard))reason=RankUpBlock(run,rankCard);}
+  else if(stock.options[index].kind===RANK_UP_OPTION.kind){if(!RankUpCandidates(registries,run).length)reason='No card of yours can rise in rank.';else if(!RankUpReady(registries,run).length)reason=RankUpReadyReason();else if(rankCard&&RankUpBlock(run,rankCard,registries))reason=RankUpBlock(run,rankCard,registries);}
+  else if(stock.options[index].kind===CARD_REMOVAL_OPTION.kind)reason=CardRemovalUsesLeft(stock.options[index])<1
+    ? 'This offer is sold out.'
+    : CardRemovalRefusal(run,instanceId);
   else if(stock.options[index].kind===CARD_COPY_OPTION.kind){if(CardCopyUsesLeft(stock.options[index])<1)reason='This offer is sold out.';else if(!CardCopyCandidates(registries,run).length)reason='You have no card to copy.';}
   else try {claimGameProfileReward(registries,structuredClone(run),offerId,index);}catch(error){reason=error.message;}
   return {ok:!reason,reason,shopId,index,price,revision:stock?.tradeRevision||0,signature:JSON.stringify(stock?.options[index])};
@@ -626,6 +749,10 @@ export function purchaseGameProfileShopOffer(registries,run,shopId,index,rng=nul
   if(quote&&(quote.revision!==plan.revision||quote.signature!==plan.signature||quote.price!==plan.price||quote.shopId!==shopId||quote.index!==index))throw new Error('This offer changed. Inspect it again.');
   if(!plan.ok)throw new Error(plan.reason);
   const offerId=`shop:${shopId}`,price=plan.price;
+  if(run.gameProfileRewardOffers[offerId].options[index].kind===CARD_REMOVAL_OPTION.kind)
+  {
+    return commitCardRemoval(registries,run,{offerId,index,plan,instanceId:quote?.instanceId});
+  }
   const instanceId=`reward:${offerId}:${index}:${run.gameProfileRewardOffers?.[offerId]?.tradeRevision||0}`;
   const draft=structuredClone(run);draft.cinders-=price;
   const receipt=claimGameProfileReward(registries,draft,offerId,index,{instanceId:quote?.instanceId??null});

@@ -1,0 +1,93 @@
+{
+  "request": "Disable deck editing, and turn back on card removal service from merchants.",
+  "viewports": [
+    { "name": "desktop", "width": 1280, "height": 800 },
+    { "name": "phone", "width": 390, "height": 844 }
+  ],
+  "scenes": [
+    {
+      "name": "merchant-remove-service",
+      "url": "?shot=shop&shotSeed=4",
+      "ready": ".merchant-workspace .merchant-offer",
+      "settleMs": 1200,
+      "actions": [
+        { "click": "[data-shop-category=\"rankUps\"]" },
+        { "wait": { "ms": 300 } }
+      ],
+      "success": [
+        { "kind": "visible", "label": "The dock has the SERVICES tab", "selector": "[data-shop-category=\"rankUps\"]" },
+        { "kind": "text", "label": "The Remove service is laid out", "selector": "[data-shop-shelf=\"rankUps\"] .merchant-offer:has([aria-label^=\"Remove a card\"])", "includes": "Remove a card" },
+        { "kind": "text", "label": "It costs the removal price", "selector": "[data-shop-shelf=\"rankUps\"] .merchant-offer:has([aria-label^=\"Remove a card\"])", "includes": "450 cinders" },
+        { "kind": "within", "label": "The Remove row fits the viewport", "selector": "[data-shop-shelf=\"rankUps\"] .merchant-offer:has([aria-label^=\"Remove a card\"])", "container": "body" },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator\\.vibrate", "Failed to load resource"] }
+      ],
+      "failure": [
+        { "kind": "count", "label": "The Remove service is missing", "selector": "[data-shop-shelf=\"rankUps\"] .merchant-offer:has([aria-label^=\"Remove a card\"])", "eq": 0 },
+        { "kind": "visible", "label": "The merchant dock still opens the deck editor", "selector": "[data-shop-category=\"deck\"]" }
+      ]
+    },
+    {
+      "name": "merchant-remove-pick",
+      "url": "?shot=shop&shotSeed=4",
+      "ready": ".merchant-workspace .merchant-offer",
+      "settleMs": 1200,
+      "actions": [
+        { "click": "[data-shop-category=\"rankUps\"]" },
+        { "wait": { "ms": 300 } },
+        { "click": "[data-shop-action=\"buy\"][aria-label^=\"Remove a card\"]" },
+        { "wait": { "ms": 500 } },
+        { "click": ".confirmation-modal .confirmation-confirm" },
+        { "wait": { "ms": 600 } }
+      ],
+      "success": [
+        { "kind": "visible", "label": "The card pick opens after the review", "selector": ".card-removal-option" },
+        { "kind": "text", "label": "The pick asks which card to remove", "selector": ".modal-veil", "includes": "Choose a card to remove" },
+        { "kind": "text", "label": "The pick names the price", "selector": ".modal-veil", "includes": "This costs 450 cinders." },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator\\.vibrate", "Failed to load resource"] }
+      ],
+      "failure": [
+        { "kind": "count", "label": "No card pick opened", "selector": ".card-removal-option", "eq": 0 }
+      ]
+    },
+    {
+      "name": "merchant-remove-done",
+      "url": "?shot=shop&shotSeed=4",
+      "ready": ".merchant-workspace .merchant-offer",
+      "settleMs": 1200,
+      "actions": [
+        { "click": "[data-shop-category=\"rankUps\"]" },
+        { "wait": { "ms": 300 } },
+        { "click": "[data-shop-action=\"buy\"][aria-label^=\"Remove a card\"]" },
+        { "wait": { "ms": 500 } },
+        { "click": ".confirmation-modal .confirmation-confirm" },
+        { "wait": { "ms": 600 } },
+        { "click": ".card-removal-option" },
+        { "wait": { "ms": 300 } },
+        { "click": ".modal-veil .as-btn.primary:not([disabled])" },
+        { "wait": { "ms": 800 } }
+      ],
+      "success": [
+        { "kind": "text", "label": "The service is used up after the removal", "selector": "[data-shop-shelf=\"rankUps\"] .merchant-offer:has([aria-label^=\"Remove a card\"])", "includes": "0 left" },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator\\.vibrate", "Failed to load resource"] }
+      ],
+      "failure": [
+        { "kind": "visible", "label": "The card pick is still open", "selector": ".card-removal-option" }
+      ]
+    },
+    {
+      "name": "rest-no-deck-door",
+      "url": "?shot=rest&shotSeed=1",
+      "ready": ".rest-screen",
+      "settleMs": 1000,
+      "actions": [],
+      "success": [
+        { "kind": "visible", "label": "The rest screen opens", "selector": ".rest-screen" },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator\\.vibrate", "Failed to load resource"] }
+      ],
+      "failure": [
+        { "kind": "visible", "label": "The rest site still opens the deck editor", "selector": "#deck-opt" },
+        { "kind": "visible", "label": "The rest site lists a deck editing service", "selector": "[data-rest-service=\"deck\"], [data-service=\"deckEdit\"]" }
+      ]
+    }
+  ]
+}

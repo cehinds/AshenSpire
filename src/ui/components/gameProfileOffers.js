@@ -28,6 +28,20 @@ const RELIC_KIND = 'relics';
 const POTION_KIND = 'potions';
 
 const CONFIRM_LABEL_KEY = 'common.confirm';
+const BACK_LABEL_KEY = 'common.back';
+const ADD_TO_DECK_LABEL_KEY = 'reward.configured.addToDeck';
+const SEND_TO_LIBRARY_LABEL_KEY = 'reward.configured.sendToLibrary';
+const PICKS_CONFIRM_TITLE_KEY = 'reward.picks.continue.title';
+const PICKS_CONFIRM_MESSAGE_KEY = 'reward.picks.continue.message';
+const UNUSED_ONE_KEY = 'reward.picks.continue.unusedOne';
+const UNUSED_MANY_KEY = 'reward.picks.continue.unusedMany';
+const DECK_DESTINATION = 'deck';
+const LIBRARY_DESTINATION = 'library';
+const PICK_CONFIRM_CLASS = 'reward-pick-confirm';
+const PICK_CONFIRM_CARDS_CLASS = 'reward-pick-confirm-cards';
+const PICK_CONFIRM_FACE_CLASS = 'reward-pick-confirm-face';
+const PICK_CONFIRM_NOTE_CLASS = 'reward-pick-confirm-unused';
+const PICK_COUNT_PROPERTY = '--pick-count';
 const SKIP_LABEL_KEY = 'common.skip';
 const CHOSEN_CLASS = 'is-chosen';
 const REWARD_SURFACE = 'reward';
@@ -38,6 +52,10 @@ const READ_ONLY_FACE_OPTIONS = Object.freeze({
     inspection: true,
     actionOwnsTouch: true,
     level: GLANCE_LEVEL,
+});
+const PICKED_FACE_OPTIONS = Object.freeze({
+    inspection: false,
+    infoBadge: false,
 });
 const READ_ONLY_REWARD_FACE_OPTIONS = Object.freeze({
     ...READ_ONLY_FACE_OPTIONS,
@@ -951,59 +969,67 @@ function buildPickPrompt(picksLeft)
     );
 }
 
-function buildPickConfirmDetails({
-    names,
+function buildPickConfirmNote(text)
+{
+    return buildElement('p', {
+        class: PICK_CONFIRM_NOTE_CLASS,
+        text,
+    });
+}
+
+function buildUnusedPicksNote(unused)
+{
+    const unusedKey = unused === 1
+        ? UNUSED_ONE_KEY
+        : UNUSED_MANY_KEY;
+    return buildPickConfirmNote(translate(unusedKey, {
+        count: unused,
+    }));
+}
+
+function buildPickConfirmCards(faces)
+{
+    const cardRow = buildElement(
+        'div',
+        {
+            class: PICK_CONFIRM_CARDS_CLASS,
+        },
+        faces,
+    );
+    cardRow.style.setProperty(PICK_COUNT_PROPERTY, String(faces.length));
+    return cardRow;
+}
+
+// The chosen cards show as their own faces, not a bordered name list.
+function buildPickConfirmContent({
+    faces,
     unused,
     canDeck,
 })
 {
-    const details = buildElement('div', {
-        class: 'reward-pick-confirm',
+    const content = buildElement('div', {
+        class: PICK_CONFIRM_CLASS,
     });
-    if (names.length)
+    if (!faces.length)
     {
-        details.append(buildElement(
-            'ul',
-            {
-                class: 'reward-pick-confirm-list',
-            },
-            names.map((name) => buildElement('li', {
-                text: name,
-            })),
-        ));
+        content.append(buildPickConfirmNote(translate('reward.picks.continue.none')));
     }
     else
     {
-        details.append(buildElement('p', {
-            text: translate('reward.picks.continue.none'),
-        }));
+        content.append(buildPickConfirmCards(faces));
     }
     if (unused > 0)
     {
-        details.append(buildElement('p', {
-            class: 'reward-pick-confirm-unused',
-            text: translate(
-                unused === 1
-                    ? 'reward.picks.continue.unusedOne'
-                    : 'reward.picks.continue.unusedMany',
-                {
-                    count: unused,
-                },
-            ),
-        }));
+        content.append(buildUnusedPicksNote(unused));
     }
-    if (!names.length)
+    if (
+        faces.length
+        && !canDeck
+    )
     {
-        return details;
+        content.append(buildPickConfirmNote(translate('reward.picks.destination.deckFull')));
     }
-    if (!canDeck)
-    {
-        details.append(buildElement('p', {
-            class: 'reward-pick-confirm-unused',
-            text: translate('reward.picks.destination.deckFull'),
-        }));
-    }
-    return details;
+    return content;
 }
 
 function mountCardPickDoor(appRoot, doorArgs)
@@ -1320,33 +1346,69 @@ function mountCardPickDoor(appRoot, doorArgs)
         }
         const picks = [...selected].sort((a, b) => a - b);
         const canDeck = canAllJoinDeck(picks);
-        // Owner 2026-11-20: Add to deck and Send to library are the modal's own answers (one click), not a radio group.
-        const libraryLabel = translate('reward.configured.sendToLibrary');
-        const answers = !picks.length
-            ? { confirmLabel: translate(CONFIRM_LABEL_KEY), onConfirm: () => claimChosen(picks, 'library') }
-            : canDeck
-                ? {
-                    confirmLabel: translate('reward.configured.addToDeck'),
-                    onConfirm: () => claimChosen(picks, 'deck'),
-                    alternate: { label: libraryLabel, onSelect: () => claimChosen(picks, 'library') },
-                }
-                : { confirmLabel: libraryLabel, onConfirm: () => claimChosen(picks, 'library') };
+        openPickConfirmation(picks, canDeck);
+    }
+
+    // Add to deck and Send to library are the modal's own one-click answers, not a radio group.
+    function buildPickAnswers(picks, canDeck)
+    {
+        const libraryLabel = translate(SEND_TO_LIBRARY_LABEL_KEY);
+        const claimToLibrary = () => claimChosen(picks, LIBRARY_DESTINATION);
+        if (!picks.length)
+        {
+            return {
+                confirmLabel: translate(CONFIRM_LABEL_KEY),
+                onConfirm: claimToLibrary,
+            };
+        }
+        if (!canDeck)
+        {
+            return {
+                confirmLabel: libraryLabel,
+                onConfirm: claimToLibrary,
+            };
+        }
+        return {
+            confirmLabel: translate(ADD_TO_DECK_LABEL_KEY),
+            onConfirm: () => claimChosen(picks, DECK_DESTINATION),
+            alternate: {
+                label: libraryLabel,
+                onSelect: claimToLibrary,
+            },
+        };
+    }
+
+    function buildPickedFace(optionIndex)
+    {
+        const option = offer.options[optionIndex];
+        const definition = findOptionDefinition(registries, activeRun, option);
+        const face = buildOptionFace(
+            registries,
+            activeRun,
+            option,
+            optionIndex,
+            definition,
+            PICKED_FACE_OPTIONS,
+        );
+        face.classList.add(PICK_CONFIRM_FACE_CLASS);
+        return face;
+    }
+
+    function openPickConfirmation(picks, canDeck)
+    {
+        const message = picks.length
+            ? translate(PICKS_CONFIRM_MESSAGE_KEY)
+            : '';
         OpenConfirmationModal({
-            title: translate('reward.picks.continue.title'),
-            message: picks.length
-                ? translate('reward.picks.continue.message')
-                : '',
-            detailsNode: buildPickConfirmDetails({
-                names: picks.map((optionIndex) =>
-                {
-                    return findOptionDefinition(registries, activeRun, offer.options[optionIndex])?.name
-                        || offer.options[optionIndex].id;
-                }),
+            title: translate(PICKS_CONFIRM_TITLE_KEY),
+            message,
+            contentNode: buildPickConfirmContent({
+                faces: picks.map(buildPickedFace),
                 unused: picksAllowed - picks.length,
                 canDeck,
             }),
-            ...answers,
-            cancelLabel: translate('common.back'),
+            ...buildPickAnswers(picks, canDeck),
+            cancelLabel: translate(BACK_LABEL_KEY),
             returnFocusElement: continueButton,
         });
     }

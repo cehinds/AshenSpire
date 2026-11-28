@@ -2,9 +2,17 @@
 // new cards started from them. Pure data helpers: no DOM, no Studio state. Every result is a deep copy, so a
 // template never shares an array with a card (copy, not linked).
 
-export const CARD_TEMPLATES_KIND = 'ashenspire.studioCardTemplates';
-export const CARD_TEMPLATES_FORMAT_VERSION = 1;
-export const CARD_TEMPLATES_PATH = 'content/source/studio/templates.json';
+import {
+  StudioCardTemplatesKind,
+  StudioSaveFileNames,
+  StudioSaveFiles,
+  StudioSaveFormatVersion,
+} from './studioSaveFiles.js';
+
+export const CARD_TEMPLATES_SAVE_NAME = StudioSaveFileNames.Templates;
+export const CARD_TEMPLATES_KIND = StudioCardTemplatesKind;
+export const CARD_TEMPLATES_FORMAT_VERSION = StudioSaveFormatVersion;
+export const CARD_TEMPLATES_PATH = StudioSaveFiles[CARD_TEMPLATES_SAVE_NAME].path;
 export const CARD_TEMPLATES_FILE_NAME = 'templates.json';
 export const TEMPLATE_NAME_LIMIT = 60;
 export const TEMPLATE_ID_PREFIX = 'template.';
@@ -414,20 +422,4 @@ export function MergeImportedTemplates(existing, imported)
     added.push(clone(template));
   }
   return { templates: next, added };
-}
-
-/**
- * The in-memory template store: the default until the SS-003 Save path provides the committed file. `load()`
- * returns the stored file or null; `save(file)` keeps a copy.
- */
-export function createMemoryTemplateStore(initialFile = null)
-{
-  let stored = initialFile ? clone(initialFile) : null;
-  return {
-    load: () => (stored ? clone(stored) : null),
-    save: file =>
-    {
-      stored = clone(file);
-    },
-  };
 }

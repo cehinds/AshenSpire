@@ -37,8 +37,10 @@ import { cardArtFallbacks } from '../cardArtwork.js';
 import { markArtPlaceholder } from '../artFallback.js';
 import { registerCardArtRefresh } from '../cardArtStyle.js';
 import { assetUrl } from '../assetmap.js';
-import { t } from '../strings.js';
+import { UiShortText, UiFullText } from '../strings.js';
 import { loreLine } from './loreLine.js';
+import { buildChannel } from '../buildChannel.js';
+import { uiConfig } from '../../config/generated/ui.js';
 import { cardChoice } from '../../model/cardChoices.js';
 import { engravedIconHtml, engravedGlyphId } from './engravedIcon.js';
 import { equipmentCardArt } from '../assets.js';
@@ -47,19 +49,62 @@ import { ashenBlightCardLabel } from './ashenBlight.js';
 import { ACTION_SIGILS, SCHOOL_SIGILS, mirrorSigil } from '../../content/combatSigils.js';
 import { compactCardRules, sigilExplanationHtml } from './combatSigilView.js';
 import { armsAsCoreCounter } from '../../model/profileStance.js';
-import { cardFaceLines } from '../../model/cardFaceText.js';
+import { WitherFaceCount, CostGrowthFaceText, CardRuleRiderLines, cardFaceLines } from '../../model/cardFaceText.js';
 import { cardFaceProjection, FACE_EFFECT_LINES } from '../../model/cardFaceProjection.js';
 import { roomyBudgetFor } from '../../model/cardFaceBudget.js';
 import { evadeGrantOnlyCard, CounterStacksForCard, FixCoreCounterStacks } from '../../model/fixCoreMechanics.js';
 import { wardReadsAsPoise, wardOffCardText } from '../../model/wardOffCardText.js';
 import { spellDefenseSplit } from '../../model/spellDefense.js';
 
+const WITHER_KEYWORD_STRING_ID = 'card.keyword.wither';
+// A chip whose tooltip is also printed inline under the chips.
+const EFFECT_CHIP = true;
+const OWNED_META_KIND = 'owned';
+const POISE_STRING_ID = 'combat.protection.poise';
+const RANGE_STRING_PREFIX = 'deckEditor.range.';
+const DEFENSE_RANGES = Object.freeze(
+  [
+    'melee',
+    'reach',
+    'ranged',
+  ],
+);
+
+function isDevFixtureFlavor(text, prefixes)
+{
+    const lowered = text.toLowerCase();
+    return prefixes.some((prefix) => lowered.startsWith(String(prefix).toLowerCase()));
+}
+
+export function CardInspectorFlavor(flavor, channel = buildChannel())
+{
+    const text = typeof flavor === 'string'
+        ? flavor.trim()
+        : '';
+    if (!text)
+    {
+        return '';
+    }
+    const rules = uiConfig.components.card.behavior.devFixtureFlavor;
+    const allowedChannels = rules?.allowedChannels || [];
+    const prefixes = rules?.prefixes || [];
+    if (isDevFixtureFlavor(text, prefixes) && !allowedChannels.includes(channel))
+    {
+        return '';
+    }
+    return flavor;
+}
+
 // WCI3: rarity at the start of the band, the owned count at the end, each only
 // when the surface can state it. No domain action ever belongs in this band.
 function metadataBand(rarity, owned) {
   const band = metadataFooter({ rarity, owned });
+  const slotText = (entry) => (entry.kind === OWNED_META_KIND
+    ? UiShortText('card.meta.owned', { count: entry.value })
+    : entry.value);
   const slot = (name, entry) => (entry
-    ? `<span data-meta-slot="${name}" data-meta-kind="${entry.kind}">${esc(entry.kind === 'owned' ? t('card.meta.owned', { count: entry.value }) : entry.value)}</span>`
+    ? `<span data-meta-slot="${name}" data-meta-kind="${entry.kind}">`
+      + `${esc(slotText(entry))}</span>`
     : '');
   return `<div class="card-metadata" data-identity-part="metadata">${slot('start', band.start)}${slot('end', band.end)}</div>`;
 }
@@ -403,7 +448,7 @@ export function renderCard(registries, ref, opts = {}) {
     const representedEntry = model.sideTags.flatMap(tag => tag.representedEntry || []);
     const representedRules = model.sideTags.flatMap(tag => tag.representedRules || []);
     allFaceLines = baseCardPresentation[def.id] ? null : cardFaceLines(def, opts.preview || null, registries, opts.rules || null,
-      { stanceEntry: false, representedEffects, representedEntry, representedRules });
+      { stanceEntry: false, representedEffects, representedEntry, representedRules, instanceId: model.instanceId || null });
     // The bounded projection selects whole qualified clauses after the live
     // model has suppressed benefits already represented by exact tag values.
     faceLines = allFaceLines && registries.gameProfile?.foundation?.mode === 'configured' && opts.level !== 'inspect'
@@ -425,10 +470,24 @@ export function renderCard(registries, ref, opts = {}) {
       ? fillTemplate(def,model.tokens,model.baseTokens,model.damageSequences,wardPoise,registries,opts.rules ?? opts.preview?.faceRules ?? null).replace(/ Light:.*$/,'')+' Cost reflects your current weight.'
       : fillTemplate(def,model.tokens,model.baseTokens,model.damageSequences,wardPoise,registries,opts.rules ?? opts.preview?.faceRules ?? null);
     // Dynamic weapon poise fallback for authored-template cards when attacking.
-    const weaponPoiseNote = !faceLines && opts.preview?.weaponPoise > 0 && !/Poise/i.test(authoredRules)
-      ? ` <span class="val">${esc(opts.preview.weaponPoise)}</span> <span class="st-bleed">${esc(t('combat.protection.poise'))}</span>.` : '';
-    // Under version-one combat a sentence that opens "In expanded combat," does not apply, so the face need not carry it.
-    const appliedRules = (expanded ? authoredRules : authoredRules.replace(/\s*In expanded combat,[^.]*\./g, '')) + weaponPoiseNote;
+    const showsWeaponPoise = !faceLines
+      && opts.preview?.weaponPoise > 0
+      && !/Poise/i.test(authoredRules);
+    const poiseWord = esc(UiShortText(POISE_STRING_ID));
+    const weaponPoiseNote = showsWeaponPoise
+      ? ` <span class="val">${esc(opts.preview.weaponPoise)}</span>`
+        + ` <span class="st-bleed">${poiseWord}</span>.`
+      : '';
+    // Authored faces append field-driven riders (Wither, rising cost); generated faces already include them.
+    const riderRules = allFaceLines
+      ? ''
+      : CardRuleRiderLines(def, opts.rules || null, model.instanceId || null)
+          .map(line => ` ${line.html}.`)
+          .join('');
+    const baseRules = expanded
+      ? authoredRules
+      : authoredRules.replace(/\s*In expanded combat,[^.]*\./g, '');
+    const appliedRules = baseRules + weaponPoiseNote + riderRules;
     // An authored short summary (`faceTemplate`) stands in for the Inspect cue; same live tokens, no shared rider clauses.
     const summaryHtml = Array.isArray(def.faceTemplate) && def.faceTemplate.length
       ? def.faceTemplate.map(line => fillTemplate({ id: def.id, type: def.type, tags: def.tags, cardTags: def.cardTags, combatProfile: def.combatProfile, evade: def.evade, textTemplate: line.replace(/\[v2:([^\]]*)\]/g, expanded ? '$1' : '').replace(/,? ?(\{[\w.]+\})×/, ', $1 times'), defenseRulesVersion: def.defenseRulesVersion, minCombatExpansionVersion: def.minCombatExpansionVersion },
@@ -580,7 +639,7 @@ export function renderCard(registries, ref, opts = {}) {
       // one line there: the identity line. The card's full description opens
       // in the lore modal from that line (components/loreLine.js), the same
       // element the equipment card uses, so the two card kinds read alike.
-      const lore = loreLine({ text: def.flavor, title: def.name });
+      const lore = loreLine({ text: CardInspectorFlavor(def.flavor), title: def.name });
       if (lore) details.append(lore);
       const face = renderCard(registries, ref, { ...opts, tooltip: false, inspection: false, level: 'inspect', faceLineLimit: undefined });
       details.classList.add('playing-card-details');
@@ -792,11 +851,31 @@ export function cardPlainText(registries, ref, opts = {}) {
     ? (baseCardPresentation[def.id] ? null : cardFaceLines(def, opts.preview || null, registries, opts.rules || null)) : null;
   // Plain string work only: no DOM, so it runs the same headless and in a
   // browser. Tags go first; &amp; is decoded last so "&amp;lt;" stays literal.
-  return String(lines ? lines.map(line => line.html).join(' · ') : fillTemplate(def, model.tokens, null, model.damageSequences, wardReadsAsPoise(registries) ? { preview: opts.preview || null } : null, registries, opts.rules ?? opts.preview?.faceRules ?? null))
+  const rawText = lines
+    ? lines.map(line => line.html).join(' · ')
+    : fillTemplate(
+        def,
+        model.tokens,
+        null,
+        model.damageSequences,
+        wardReadsAsPoise(registries)
+          ? { preview: opts.preview || null }
+          : null,
+        registries,
+        opts.rules ?? opts.preview?.faceRules ?? null,
+      )
+      + CardRuleRiderLines(def, opts.rules || null, ref?.instanceId || null)
+          .map(line => ` ${line.html}.`)
+          .join('');
+  return String(rawText)
     .replace(/<[^>]+>/g, '')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
     .replace(/&amp;/g, '&')
-    .replace(/\s+/g, ' ').trim();
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /**
@@ -942,7 +1021,18 @@ function cardTooltip(registries, def, tokens, liveCosts = null, damageSequences 
       const bonuses = ['ar', 'pr', 'dr', 'ward'].map(id => [id, stanceRatingBonus(ctx, rated, id)]);
       const offense = bonuses.some(([id, amount]) => ['ar', 'pr'].includes(id) && amount > 0);
       const active = bonuses.filter(([, amount]) => amount > 0).map(([id, amount]) => '+' + amount + ' ' + (id === 'ward' ? 'Ward' : ChannelLabel(id)));
-      const grants = Object.entries(entry).filter(([, amount]) => amount > 0).map(([id, amount]) => '+' + (id === 'barrier' ? amount * BarrierPoisePerStack(ctx) : amount) + ' ' + ({ precision: t('card.tags.precision'), evade: 'Evade', block: 'Block', barrier: t('combat.protection.poise') })[id]);
+      const grantWords = {
+        precision: UiShortText('card.tags.precision'),
+        evade: 'Evade',
+        block: 'Block',
+        barrier: UiShortText(POISE_STRING_ID),
+      };
+      const grantAmount = (id, amount) => (id === 'barrier'
+        ? amount * BarrierPoisePerStack(ctx)
+        : amount);
+      const grants = Object.entries(entry)
+        .filter(([, amount]) => amount > 0)
+        .map(([id, amount]) => '+' + grantAmount(id, amount) + ' ' + grantWords[id]);
       html += '<div class="combat-rule-hint"><strong>Stance:</strong> ' + esc(active.join(', ')) + ' while active; does not stack.'
         + (grants.length ? ' On changing stance: ' + esc(grants.join(', ')) + '.' : '')
         + ' Repeating the same stance grants no entry bonuses and costs ' + esc(rules.sameStanceDiscount) + ' less Stamina.'
@@ -957,17 +1047,48 @@ function cardTooltip(registries, def, tokens, liveCosts = null, damageSequences 
     const coreCounter = inCore && armsAsCoreCounter(registries, def);
     const stackRules = inCore ? FixCoreCounterStacks({ combatExpansionVersion: 2, gameProfile: registries.gameProfile }) : null;
     const counterHelp = () => stackRules
-      ? t('card.counter.help.stacks', { stackPercent: Number((stackRules.returnPerStack * 100).toPrecision(15)), stacks: CounterStacksForCard(stackRules, def.id, !!def.upgraded) })
-      : t('card.counter.help.core', { stackPercent: CounterStackPercent() });
+      ? UiShortText(
+        'card.counter.help.stacks',
+        {
+          stackPercent: Number((stackRules.returnPerStack * 100).toPrecision(15)),
+          stacks: CounterStacksForCard(stackRules, def.id, !!def.upgraded),
+        },
+      )
+      : UiShortText('card.counter.help.core', { stackPercent: CounterStackPercent() });
     const coreIneligible = inCore && !coreCounter;
     if (def.counterCoverage) {
       const c = def.counterCoverage;
-      const names = { physical: 'Martial', spell: 'Spell', melee: t('deckEditor.range.melee'), reach: t('deckEditor.range.reach'), ranged: t('deckEditor.range.ranged'), single: 'Single', area: 'Area', damage: 'damage', status: 'status pressure' };
+      const names = {
+        physical: 'Martial',
+        spell: 'Spell',
+        melee: UiShortText('deckEditor.range.melee'),
+        reach: UiShortText('deckEditor.range.reach'),
+        ranged: UiShortText('deckEditor.range.ranged'),
+        single: 'Single',
+        area: 'Area',
+        damage: 'damage',
+        status: 'status pressure',
+      };
       const coverage = [c.camps, c.ranges, c.targeting, c.effects].map(ids => (ids || []).map(id => names[id] || id).join(' + ')).filter(Boolean).join(' · ');
       html += `<div class="combat-rule-hint"><strong>Counter coverage:</strong> ${esc(coverage)}${c.schools ? ` · ${esc(c.schools.join(' + '))}` : ''}. ${coreCounter ? esc(counterHelp()) : coreIneligible ? 'The prepared stance remains until another maneuver replaces it.' : 'Return once after all covered damage and status pressure is resisted. Evade and Invulnerability give no return. The prepared stance remains until another maneuver replaces it.'}</div>`;
-    } else html += `<div class="combat-rule-hint">${esc(coreCounter ? counterHelp() : t('card.counter.help.legacy'))}</div>`;
+    } else
+    {
+      const legacyHelp = coreCounter
+        ? counterHelp()
+        : UiShortText('card.counter.help.legacy');
+      html += `<div class="combat-rule-hint">${esc(legacyHelp)}</div>`;
+    }
   }
-  if (def.defenseRange) html += `<div class="combat-rule-hint"><strong>Defense range:</strong> ${esc(def.defenseRange[0].toUpperCase() + def.defenseRange.slice(1))} · Covers ${esc(['melee', 'reach', 'ranged'].slice(0, ['melee', 'reach', 'ranged'].indexOf(def.defenseRange) + 1).map(range => t('deckEditor.range.' + range)).join(' + '))}.</div>`;
+  if (def.defenseRange)
+  {
+    const rangeName = def.defenseRange[0].toUpperCase() + def.defenseRange.slice(1);
+    const coveredRanges = DEFENSE_RANGES
+      .slice(0, DEFENSE_RANGES.indexOf(def.defenseRange) + 1)
+      .map(range => UiShortText(RANGE_STRING_PREFIX + range))
+      .join(' + ');
+    html += `<div class="combat-rule-hint"><strong>Defense range:</strong> ${esc(rangeName)}`
+      + ` · Covers ${esc(coveredRanges)}.</div>`;
+  }
   if (identity.cardCategory === 'stance') {
     html += `<div class="combat-rule-hint"><strong>Stance group:</strong> ${esc(identity.stanceGroups.map(group => group === 'offense' ? 'Offense' : 'Defensive').join(' + '))}.</div>`;
     if (combatProfile.maneuver === 'counter' && def.defenseRulesVersion === 2)
@@ -980,7 +1101,8 @@ function cardTooltip(registries, def, tokens, liveCosts = null, damageSequences 
   // follow, then the chips.
   const common = html.slice(commonStart);
   html = html.slice(0, commonStart);
-  html += `<div class="ctext">${fillTemplate(def, tokens, null, damageSequences, wardReadsAsPoise(registries) ? { preview: null } : null, registries, statusContext)}</div>`;
+  const growthRule = CostGrowthFaceText(def.costGrowth, registries);
+  html += `<div class="ctext">${fillTemplate(def, tokens, null, damageSequences, wardReadsAsPoise(registries) ? { preview: null } : null, registries, statusContext)}${growthRule ? ' ' + esc(growthRule) + '.' : ''}</div>`;
   html += cardStatusDetailsHtml(registries, def, statusContext);
   // Nested keyword + status tooltips (SPEC §7.3).
   // ONE CHIP PER DISTINCT TAG. Three authored ids carry the label "Spell"
@@ -1004,7 +1126,18 @@ function cardTooltip(registries, def, tokens, liveCosts = null, damageSequences 
     // Words resolve through the framework TermRegistry (one vocabulary home);
     // an id outside the keyword vocabulary is skipped, as before.
     const k = registries.framework.keywordDisplay(kw);
-    if (k) addChip(k.name, k.tooltip, true);
+    if (k) addChip(k.name, k.tooltip, EFFECT_CHIP);
+  }
+  // Wither N (SPEC §4.3) is a card field, not a keyword id: its chip reads the authored count.
+  const witherCount = WitherFaceCount(def);
+  if (witherCount !== null)
+  {
+    const witherTokens = { n: witherCount };
+    addChip(
+      UiShortText(WITHER_KEYWORD_STRING_ID, witherTokens),
+      UiFullText(WITHER_KEYWORD_STRING_ID, witherTokens),
+      EFFECT_CHIP,
+    );
   }
   for (const eff of def.effects || []) {
     // Status/stance WORDS resolve through the per-bundle framework term
@@ -1027,7 +1160,7 @@ function cardTooltip(registries, def, tokens, liveCosts = null, damageSequences 
     // (mechanics numbers for tooltip substitution)". This is that site.
     if (eff.op === 'applyStatus') {
       const s = glossaryEntry(registries, 'status', eff.status, statusContext);
-      if (s && !def.textTemplate.includes(s.name)) addChip(s.name, s.tooltip, true);
+      if (s && !def.textTemplate.includes(s.name)) addChip(s.name, s.tooltip, EFFECT_CHIP);
     }
     if (eff.op === 'enterStance') {
       // A chosen stance (Warrior's Vow) explains every stance it can offer.

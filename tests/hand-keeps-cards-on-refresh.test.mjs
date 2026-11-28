@@ -15,6 +15,7 @@ import { clearSelection, resetSelection } from '../src/ui/components/cardSelecti
 import { withModalDom } from './helpers/dom.mjs';
 import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } from '../src/model/gameProfile.js';
 import { fixCoreMechanics } from '../src/content/generated/fixCoreMechanics.js';
+import { CORE_POISE_ON_AUTHOR } from './helpers/poise-on.mjs';
 
 const registries = createRegistries(contentBundle);
 const player = {
@@ -149,7 +150,7 @@ test('a refresh moves no child of the card: every node keeps its place and ident
 }));
 
 test('a mounted live hand refreshes saved Smash rules with an unchanged preview and keeps Information and Play current', () => {
-  const profile = resolveGameProfile('core');
+  const profile = resolveGameProfile(CORE_POISE_ON_AUTHOR);
   const core = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
   const combat = createCombat({ registries: core, gameProfile: profile, combatExpansionVersion: 2, rng: createRng(71),
     enemyIds: ['wanderingSoldier'], player: { ...structuredClone(player),
@@ -162,9 +163,9 @@ test('a mounted live hand refreshes saved Smash rules with an unchanged preview 
   // Real combat hosts may carry cycles. The hand's signature must read the rule authority, never serialize the host.
   combat.uiTestCycle = combat;
   const cases = [
-    ['old', { damageMultiplier: 1.25, blockFraction: 0.25, poiseFraction: 0.5 }, 'Against Defend or Prepared: 1.25× damage. Add a quarter of their Block; half of the total breaks Poise.'],
-    ['shipped', { ...fixCoreMechanics.smashVsDefensive }, 'Against Defend: 1.5× damage. Against Prepared: 1.25× damage. Add a quarter of their Block; half of the total breaks Poise.'],
-    ['custom', { damageMultiplier: 3, blockFraction: 0.3, poiseFraction: 0.4 }, 'Against Defend or Prepared: 3× damage. Add 30% of their Block; 40% of the total breaks Poise.'],
+    ['old', { damageMultiplier: 1.25, blockFraction: 0.25, poiseFraction: 0.5 }, 'Against Defend or Prepared: 1.25× damage. It breaks Poise for half of the total.'],
+    ['shipped', { ...fixCoreMechanics.smashVsDefensive }, 'Against Defend: 1.5× damage. Against Prepared: 1.25× damage. It breaks Poise for half of the total.'],
+    ['custom', { damageMultiplier: 3, blockFraction: 0.3, poiseFraction: 0.4 }, 'Against Defend or Prepared: 3× damage. It breaks Poise for 40% of the total.'],
   ];
   withHand(({ hand, handEl, wired, updated }) => {
     let first, plays = 0;

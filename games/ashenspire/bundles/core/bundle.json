@@ -28,7 +28,11 @@
     },
     "stances": {
       "version": "1.0.0",
-      "settings": {}
+      "settings": {
+        "builtInBenefits": true,
+        "sameStanceDiscount": true,
+        "ruleset": "maneuvers"
+      }
     },
     "effects": {
       "version": "1.0.0",
@@ -96,6 +100,7 @@
       "settings": {
         "entitlementPolicy": "authored",
         "cardRanks": true,
+        "upgradeMode": "rolled",
         "characterLevels": true,
         "attributePointsPerLevel": 1,
         "classXpMultiplier": 1,
@@ -135,7 +140,9 @@
     },
     "reactions": {
       "version": "1.0.0",
-      "settings": {}
+      "settings": {
+        "playerToggle": false
+      }
     },
     "characters": {
       "version": "1.0.0",
@@ -144,6 +151,7 @@
     "enemies": {
       "version": "1.0.0",
       "settings": {
+        "turnActions": "spPool",
         "effectiveLevelByAct": {
           "elite": [
             2,
@@ -174,7 +182,8 @@
             "enemy"
           ],
           "capacityPerLane": 1
-        }
+        },
+        "gridOption": false
       }
     },
     "heal-rules": {
@@ -182,8 +191,11 @@
       "settings": {}
     },
     "stagger": {
+      "$note": "Poise is off in the simple ruleset; set true to bring it back.",
       "version": "1.0.0",
-      "settings": {}
+      "settings": {
+        "poise": false
+      }
     },
     "enemy-visibility": {
       "version": "1.0.0",
@@ -238,6 +250,7 @@
         "minimumThreatFloor": "minimumThreatFloor",
         "mapMode": "mapMode",
         "firstFloor": "firstFloor",
+        "floorTypes": "floorTypes",
         "shopShare": "shopShare",
         "requirePrebossRest": "requirePrebossRest",
         "maxBranches": "maxBranches",

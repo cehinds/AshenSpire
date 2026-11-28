@@ -17,6 +17,7 @@ import { startingWeaknesses } from './weaknesses.js';
 import { seedElementStatuses } from './elementLightning.js';
 import { scaleOwnElementActions } from './elementRules.js';
 import { damageReceipt, fixCoreEnabled, snapshotFixCoreRules, FixCoreCounterStacks, FixCoreWeaponPoiseRules } from '../model/fixCoreMechanics.js';
+import { PoiseEnabled } from '../model/simpleCombatFlags.js';
 import { WeaponPoiseDamage } from '../model/weaponPoise.js';
 import { initializeFormationOccupancy } from '../model/formationOccupancy.js';
 import { proposalCardPlan, applyProposalPlan, proposalTurn, proposalRetained } from './proposalStatusRuntime.js';
@@ -24,7 +25,7 @@ import { QueueItemTurnStart, QueueItemSkillPlayed, ItemRetainIds } from './itemP
 import { beginEnemyBurdens, endEnemyBurdens, allowBurdenMove } from './enemyBurdens.js';
 import { selectCardVariant, PlayConditionEnemies, PlayConditionMet, ChoiceModeCard, Withered } from './cardBehavior.js';
 import { chooseZoneCards, hasCardChoice, returnHiddenCards } from './cardZones.js';
-import { configuredCombat, configuredModule, setProfileStance, profileCardCosts, profileHandSize, profileFallbackDamage, freezeProfile, PacketFaceSplit } from './gameProfileCombat.js';
+import { configuredCombat, configuredModule, setProfileStance, profileCardCosts, profileHandSize, profileFallbackDamage, freezeProfile, PacketFaceSplit, HitBreakCarrier } from './gameProfileCombat.js';
 import { decayStanceRoundStart } from './combatMatchups.js';
 import { previewCardAttackHit, previewTargetFor, precisionEntryGrant } from './stanceHit.js';
 import { stanceOf, stanceStaminaCost, stanceManaCost, stanceEffectiveness, stanceEntryBonuses } from '../model/stanceRules.js';
@@ -1672,10 +1673,8 @@ function resolvedCardPriceReceipt(combat,def,choice=null) {
   result.paid={...result.paid,energy:result.paid.energy+status.staminaTax,stamina:result.paid.stamina+status.staminaTax,mana:result.paid.mana+status.manaTax};
   result.display={...result.display,action:result.display.action+status.staminaTax,stamina:result.display.stamina+status.staminaTax,mana:result.display.mana+status.manaTax};
  }
- // Focus (owner, 2026-11-01): in the Prepared stance a held Focus armament takes Mana off a magic card's final price, floored at 0, so the face badge,
- // affordability checks, the bot and the payment all read the same number.
- // Owner, 2026-11-15 (W25-F): a fight with `spellCosts` rules prices every spell through engine/spellCosts.js instead (+1 Mana, +1 Stamina unless a cantrip,
- // Prepared -1 Stamina; old saved gear keeps Focus in any stance). Current gear applies its Prepared-only Focus and robe rules once at the final Mana price.
+ // With spell cost rules every spell is priced by engine/spellCosts.js, so face, quote, bot and payment agree.
+ // Without them (older fights) a held Focus takes Mana off a magic card in Prepared.
  if(SpellCostRules(combat)) {
   const paid=SpellCostAdjust(combat,def,{stamina:result.paid.stamina,mana:result.paid.mana}),shown=SpellCostAdjust(combat,def,{stamina:result.display.stamina,mana:result.display.mana});
   result.paid={...result.paid,mana:paid.mana,stamina:paid.stamina,...(def.cost==='X' ? {} : {energy:paid.stamina})};
@@ -2441,9 +2440,18 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
           const result = isCounterReply
             ? previewCounter(e, i)
             : !configuredCombat(combat) && combat.combatExpansionVersion === 2 ? expandedPreview(e, i)
-            : previewDamageHits(combat, p, e,
-              evalPreview(combat, action, eff.amount, e) + (action.meta.abilityChargeDamage || 0) + (action.meta.abilityChargeDamageEffect || 0),
-              attackTags, carrier, entry.hits, damagePreviewStates.get(e.id));
+            : previewDamageHits(
+                combat,
+                p,
+                e,
+                evalPreview(combat, action, eff.amount, e)
+                  + (action.meta.abilityChargeDamage || 0)
+                  + (action.meta.abilityChargeDamageEffect || 0),
+                attackTags,
+                HitBreakCarrier(carrier, eff),
+                entry.hits,
+                damagePreviewStates.get(e.id),
+              );
           entry.perTarget[e.id] = result.damage;
           entry.perTargetHitDamages[e.id] = result.hitDamages;
           if (result.poiseLoss !== undefined) entry.perTargetPoise[e.id] = { removed: result.poiseLoss, breaks: !!result.poiseBreaks };
@@ -2502,7 +2510,12 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
         // An element packet hit (owner, 2026-11-19) prints its physical part in {damage} and its magic part in {packet}: the card's authored amount rides on the row.
         if (carrier.magicShare > 0 && carrier.magicShare < 1) entry.packetBase = Math.max(0, Math.floor(evalPreview(combat, action, eff.amount, null)));
         // Dynamic weapon poise damage when attacking (JSON-configured weapon poise, +20% bow/staff/sceptre, 1.25x Smash, 2x Smash vs Guarding).
-        const weaponPoiseRules = !isCounterReply && (!primary || primary.kind === 'enemy') ? FixCoreWeaponPoiseRules(combat) : null;
+        // stagger.poise off: no hit deals Poise, so the face shows none.
+        const aimedAtEnemy = !primary || primary.kind === 'enemy';
+        const weaponPoiseAimed = !isCounterReply && aimedAtEnemy && PoiseEnabled(combat);
+        const weaponPoiseRules = weaponPoiseAimed
+          ? FixCoreWeaponPoiseRules(combat)
+          : null;
         if (weaponPoiseRules) {
           const aimedEnemy = target?.kind === 'enemy' && target.alive ? target : (living.length === 1 ? living[0] : null);
           const hitCount = Math.max(1, Math.floor(entry.hits || 1));

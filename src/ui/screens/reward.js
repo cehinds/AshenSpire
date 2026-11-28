@@ -31,7 +31,12 @@ import {
 import { beatArmer } from '../../framework/optionDecision.js';
 import { skillTracks, rankUpCandidates, raiseCardRank } from '../../model/skills.js';
 import { el as buildElement, modalFooter, button } from '../kit/index.js';
-import { t as translate, tFull as translateFull, tTip as translateTip } from '../strings.js';
+import
+{
+  t as translate,
+  UiFullText as translateFull,
+  UiTooltipTitle as translateTip,
+} from '../strings.js';
 import { reasonWhenDisabled } from '../components/refusal.js';
 import { OpenConfirmationModal } from '../components/confirmationModal.js';
 import { rankUpBonusOptions } from '../../model/rankUpBonus.js';
@@ -1505,11 +1510,11 @@ export function MountRewards(appRoot, {
     function renderRankUpChooser(row)
     {
         const isTaken = () => states[row.key];
-        const rankUpCards = [...rankUpCandidates(registries, run, row.skillId)].sort((a, b) => Number(!!RankUpBlock(run, a)) - Number(!!RankUpBlock(run, b)));
+        const rankUpCards = [...rankUpCandidates(registries, run, row.skillId)].sort((a, b) => Number(!!RankUpBlock(run, a, registries)) - Number(!!RankUpBlock(run, b, registries)));
         // The full-upgrade rule (rankUpService.js): a held-back card can be looked at but not confirmed.
         const selectedBlocked = () => {
             const chosen = rankUpCards.find((instance) => instance.instanceId === selectedCardId);
-            return chosen ? RankUpBlock(run, chosen) : '';
+            return chosen ? RankUpBlock(run, chosen, registries) : '';
         };
         let selectedCardId = pendingCardIdByKey[row.key] || null;
         let confirming = false;

@@ -26,6 +26,10 @@ import { createFollowMemo, CreateFollowUpReduction, PromoteFollowUpRow } from '.
 import { SnapshotIntentShift, AnimateIntentShift } from '../components/intentShift.js';
 import { stackedEnemyReactionIntent } from '../models/ReactionIncomingModel.js';
 import { formationOccupancy } from '../../model/formationOccupancy.js';
+import {
+  FormationGridOptionEnabled,
+  ReactionToggleEnabled,
+} from '../../model/combatToolOptions.js';
 import { combatRangeRanks, applyRangeRankEvent, rangeRanksFromSnapshot, rangeRankSnapshot, StageRangeRanks } from '../models/CombatRangeRankModel.js';
 import { projectEnemyBurdenHand } from '../models/EnemyBurdenModel.js';
 import { hasCardChoice, zoneCandidates } from '../../engine/cardZones.js';
@@ -92,7 +96,7 @@ import { runClassIdentity } from '../../model/classCard.js';
 import { CharacterDisplayName } from '../../model/characterName.js';
 import { characterLevel } from '../../model/levelup.js';
 import { cardKind } from '../../model/tree.js';
-import { openPileModal, openSpentPileModal } from '../components/piles.js';
+import { DRAW_PILE_MODAL_KIND, openPileModal, openSpentPileModal } from '../components/piles.js';
 import { resolveActionAnimation } from '../../model/actionAnimation.js';
 import { enemyMoveCards } from '../../model/enemyMoveCards.js';
 import { EnemyDefinitionOf, EnemyMoveOf, EnemyEventMoveOf } from '../../model/enemyMoveSet.js';
@@ -157,7 +161,7 @@ import { resourceBarPlan, resourceDomains } from '../../model/resources.js';
 import { combatVitals } from '../models/StaminaOrbModel.js';
 import { beatArmer } from '../../framework/optionDecision.js';
 import { mountRelicRail } from '../components/relicRail.js';
-import { t, tFull } from '../strings.js';
+import { t, UiFullText } from '../strings.js';
 import { weaknessTraitRows } from '../../model/enemyWeaknessRules.js';
 import { StanceWeaknessChip, weaknessChips } from '../components/weaknessChips.js';
 import { StanceWeaknessFor } from '../../model/stanceWeakness.js';
@@ -198,10 +202,32 @@ import { controlGate, recoveryControls } from '../../engine/combatStatusControl.
 import { proposalCardPlan } from '../../engine/proposalStatusRuntime.js';
 import { ashenBlightBarHtml, openAshenBlightMilestone } from '../components/ashenBlight.js';
 import { NonlethalHpRefusal } from '../../model/cardHpCost.js';
+import { PoiseEnabled } from '../../model/simpleCombatFlags.js';
 
 // The upcast prompt after choosing a target is off (owner, 2026-11-20: the Ask to upcast setting was
 // dropped; Core 2 never offered it). Turning it on is this one edit.
 const ASK_TO_UPCAST_AFTER_TARGET = false;
+const POISE_RESOURCE = 'poise';
+const POISE_LABEL = 'Poise';
+
+// The inspector's Poise row (Poise left); none while stagger.poise is off.
+function inspectorPoiseRows(
+  combat,
+  view,
+  entity,
+)
+{
+  if (!PoiseEnabled(combat))
+  {
+    return [];
+  }
+  return [
+    {
+      label: POISE_LABEL,
+      ...PoiseLeft(view, entity),
+    },
+  ];
+}
 // The event types that move the displayed hand between beats — the same four
 // applyBeatToDisp() reads. Kept beside that switch's contract, not typed twice.
 const HAND_BEAT_EVENTS = new Set(['cardDrawn', 'cardPlayed', 'cardDiscarded', 'cardExhausted']);
@@ -355,6 +381,8 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   const combatToolsState = { open: false, size: COMBAT_LOG_DEFAULT_SIZE, followLatest: true };
   const combatTools = mountCombatTools(combatEl, { state: combatToolsState,
     readSettings,
+    gridOption: FormationGridOptionEnabled(run),
+    reactionToggle: ReactionToggleEnabled(run),
     onGridToggle: enabled => onSettingsChange?.({ 'gameConfig.presentation.showFormationGrid': enabled }),
     readAuto: () => resolveCombatAutomation(readSettings()).enabled,
     onAutoToggle: async enabled => {
@@ -1169,7 +1197,11 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
         resources: inspectorResources([
           { label: 'HP', value: v.hp, max: entity.maxHp },
           { label: 'MP', value: v.mana, max: entity.maxMana },
-          { label: 'Poise', ...PoiseLeft(v, entity) },
+          ...inspectorPoiseRows(
+            combat,
+            v,
+            entity,
+          ),
           ...(entity.wardMeter ? [{ label: 'Ward', value: v.wardMeter?.value || 0, max: v.wardMeter?.max || entity.wardMeter.max }] : []),
           // Poise / Ward guards (the Dodge Roll): absorb impact until your next turn.
           ...(entity.poiseGuard > 0 ? [{ label: t('combat.protection.poiseGuard'), tipId: 'poiseGuard', value: entity.poiseGuard }] : []),
@@ -1223,7 +1255,11 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       resources: inspectorResources([
         { label: 'HP', value: v.hp, max: entity.maxHp },
         ...(Number.isFinite(entity.maxStamina) ? [{ label: 'SP', value: v.fixCoreStaminaRemaining ?? v.stamina ?? entity.stamina ?? 0, max: entity.maxStamina }] : []),
-        { label: 'Poise', ...PoiseLeft(v, entity) },
+        ...inspectorPoiseRows(
+          combat,
+          v,
+          entity,
+        ),
         // Own points (the level budget, SPEC §17) first, then the signed gear and relic bonus when it is not zero.
         ...(entity.attributes && typeof entity.attributes === 'object' ? [{ id: 'attributes', label: t('combat.inspector.attributes'), always: true,
           value: ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'].map((id) => {
@@ -1921,12 +1957,12 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       if (bar.id === 'hp') {
         const wardHp = EffectiveWardHp(combat, entity || combat.player);
         return wardHp > 0
-          ? `${esc(helpText('hp'))}<br>${esc(tFull('combat.protection.hpWardAria', { hp: (entity || combat.player).hp, maxHp: (entity || combat.player).maxHp, ward: wardHp }))}`
+          ? `${esc(helpText('hp'))}<br>${esc(UiFullText('combat.protection.hpWardAria', { hp: (entity || combat.player).hp, maxHp: (entity || combat.player).maxHp, ward: wardHp }))}`
           : esc(helpText('hp'));
       }
       if (bar.id === 'block') return esc(helpText(bar.id));
-      if (['precision', 'evasion', 'critChance'].includes(bar.id)) return esc(tFull(`combat.stat.${bar.id}`));
-      if (bar.id === 'poiseGuard' || bar.id === 'wardGuard') return esc(tFull(`combat.protection.${bar.id}`));
+      if (['precision', 'evasion', 'critChance'].includes(bar.id)) return esc(UiFullText(`combat.stat.${bar.id}`));
+      if (bar.id === 'poiseGuard' || bar.id === 'wardGuard') return esc(UiFullText(`combat.protection.${bar.id}`));
       if (['mana', 'stamina'].includes(bar.id)) return esc(helpText(bar.id));
       if (bar.id !== 'poise') return '';
       if (kind === 'player') {
@@ -2057,21 +2093,58 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     battlefieldStage.placeHitBadges();
   }
 
+  function emptyPoiseTrough()
+  {
+    const row = registries.resources.get(POISE_RESOURCE);
+    return {
+      id: POISE_RESOURCE,
+      name: row.name,
+      glyph: row.glyph || '',
+      tint: row.tint,
+      weight: row.weight,
+      band: row.band || null,
+      cur: 0,
+      max: 0,
+      pct: 0,
+      lengthPct: 100,
+      domain: 0,
+      labelMax: 0,
+    };
+  }
+
+  // The Poise bar sits under HP as Poise left, an empty trough at 0/0.
+  // With stagger.poise off there is no Poise, so no bar at all.
+  function withPoiseBar(plan)
+  {
+    if (!PoiseEnabled(combat))
+    {
+      return plan.filter((bar) => bar.id !== POISE_RESOURCE);
+    }
+    if (!plan.some((bar) => bar.id === POISE_RESOURCE))
+    {
+      plan.push(emptyPoiseTrough());
+    }
+    return plan.map((bar) => bar.id === POISE_RESOURCE
+      ? PoiseBarRemaining(bar)
+      : bar);
+  }
+
   // Everything the meter strip is drawn from, as plain data (the stage keys the strip by `key`).
   function meterInputs(entity) {
     const v = dv(entity);
     const procPlan = entity.kind === 'enemy' ? procDisplayPlan(entity) : null;
     const stackHidden = new Set(procPlan ? procPlan.hidden : []);
     const expanded = combat.combatExpansionVersion === 2;
-    const plan = resourceBarPlan(registries, 'model', v, entity, resDomains).filter((bar) => !stackHidden.has(bar.id) && (!expanded || bar.id === 'hp' || bar.id === 'poise'));
-    // Owner 2026-11-07 (backlog #11): the Poise bar is always drawn under HP, an empty trough at 0/0 (AC stays undrawn).
-    if (!plan.some((bar) => bar.id === 'poise')) {
-      const row = registries.resources.get('poise');
-      plan.push({ id: 'poise', name: row.name, glyph: row.glyph || '', tint: row.tint, weight: row.weight, band: row.band || null, cur: 0, max: 0, pct: 0, lengthPct: 100, domain: 0, labelMax: 0 });
-    }
-    // Owner 2026-11-12: the bar under HP shows Poise left (full when untouched, draining as the meter fills); cur/max stay the meter's own.
-    const poiseAt = plan.findIndex((bar) => bar.id === 'poise');
-    plan[poiseAt] = PoiseBarRemaining(plan[poiseAt]);
+    const shownBar = (bar) => !stackHidden.has(bar.id)
+      && (!expanded || bar.id === 'hp' || bar.id === POISE_RESOURCE);
+    const fullPlan = resourceBarPlan(
+      registries,
+      'model',
+      v,
+      entity,
+      resDomains,
+    );
+    const plan = withPoiseBar(fullPlan.filter(shownBar));
     const hp = {
       hud: { ...protectionPresentation(v), evasion: combat.combatExpansionVersion === 2 ? (v.statuses?.evade?.stacks || 0) : null, precision: combat.combatExpansionVersion === 2 ? (v.statuses?.precision?.stacks || 0) : null,
         ac: acFor(combat, entity),
@@ -2082,7 +2155,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       poiseHelp: poiseHelpText(combat, v),
       broken: !!v.broken, // Wave 3: re-render the Poise bar and the fighter when Broken starts or ends
       wardHp: EffectiveWardHp(combat, v),
-      wardHelp: fixCoreProtectionDescription(combat, v, 'ward') || tFull('combat.protection.ward'),
+      wardHelp: fixCoreProtectionDescription(combat, v, 'ward') || UiFullText('combat.protection.ward'),
     };
     const arcane = procPlan && !stackHidden.has('arcaneExposure') ? arcaneExposureReceipt(registries, v, disp ? disp.arcaneEvents : recentArcaneEvents) : null;
     const procs = procPlan && !expanded ? procPlan.bars.map((sid) => ({ sid, value: v.statuses[sid].meter.value, max: v.statuses[sid].meter.max, resisted: hasResistAgainst(entity, sid) })) : [];
@@ -2108,7 +2181,9 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       if (bar.id === 'hp') {
         markUiComponent(el, UI.healthStatusBar, entity.kind);
         const poiseEl = bars.querySelector('.as-meter[data-res="poise"]');
-        const next = el.nextSibling === poiseEl ? poiseEl.nextSibling : el.nextSibling;
+        const next = poiseEl && el.nextSibling === poiseEl
+          ? poiseEl.nextSibling
+          : el.nextSibling;
         const { hud, evadeHelp, precisionHelp, poiseHelp, wardHelp } = hp;
         // The Poise bar joins the HP row: bars stacked, then one badge row. The status tray is seated in that badge row by combatantFrame.js.
         const row = combatHealthRow(el, hud, { tooltips, blockHelp: helpText('block'), evadeHelp, precisionHelp, poiseHelp, wardHelp, persistent: true,
@@ -4136,7 +4211,15 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   });
   endTurnBeat.refresh();
 
-  const showDraw = () => openPileModal(registries, 'Draw pile', combat.piles.draw, { shuffleForDisplay: true, rules: combat });
+  const showDraw = () => openPileModal(
+    registries,
+    'Draw pile',
+    combat.piles.draw,
+    {
+      kind: DRAW_PILE_MODAL_KIND,
+      rules: combat,
+    },
+  );
   const showSpent = () => openSpentPileModal(registries, combat.piles, $('.pile.spent'), { rules: combat });
 
   $('.pile.draw').addEventListener('click', showDraw);
@@ -4240,7 +4323,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     for (const node of combatEl.querySelectorAll('#combat-armoury, .combat-deck-edit')) {
       node.setAttribute('aria-disabled', String(locked));
       node.classList.toggle('edit-locked', locked);
-      node.title = locked ? tFull('combat.editLocked') : '';
+      node.title = locked ? UiFullText('combat.editLocked') : '';
       if (locked) node.dataset.editLocked = 'true'; else delete node.dataset.editLocked;
     }
   }
@@ -4296,7 +4379,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       handRules: combat.handRules || runHandRules(registries, run, readSettings()),
       destination,
       inCombat: true,
-      onEditDeck: onEditDeck ? () => { if (!busy && !enemyPlayback && !combat.pendingReaction && !hasCardChoice(combat)) onEditDeck({ inCombat: true, note: tFull('combat.deckEdit.deferred') }); } : null,
+      onEditDeck: onEditDeck ? () => { if (!busy && !enemyPlayback && !combat.pendingReaction && !hasCardChoice(combat)) onEditDeck({ inCombat: true, note: UiFullText('combat.deckEdit.deferred') }); } : null,
       onSwap: (slotId, setIndex) => {
         let out;
         try {
@@ -4327,11 +4410,11 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   // Owner 2026-10-18: Core has no combat Deck button (deck editing is outside combat only); the D key and quick-nav stay inert.
   if (onEditDeck && !noncombatEditing(run)) {
     const deck = document.createElement('button'); deck.className = 'subtle combat-deck-edit'; deck.textContent = t('deckEditor.open');
-    deck.setAttribute('aria-description', tFull('combat.deckEdit.deferred'));
+    deck.setAttribute('aria-description', UiFullText('combat.deckEdit.deferred'));
     deck.addEventListener('click', () => {
       if (editLocked() || busy || enemyPlayback || combat.pendingReaction || hasCardChoice(combat)) return;
       selected = selfArm = null; selectedFlask = null; clearSelection(); syncCardSelection();
-      onEditDeck({ inCombat: true, note: tFull('combat.deckEdit.deferred') });
+      onEditDeck({ inCombat: true, note: UiFullText('combat.deckEdit.deferred') });
     });
     combatEl.querySelector('.combat-tools')?.append(deck);
   }

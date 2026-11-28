@@ -39,6 +39,12 @@ test('every Core shop offer rolls its own price inside the authored range for it
     for (const option of stock.options) {
       // The copy service (owner 2026-11-20) charges its own authored price (shops.json cardCopy.price), not a table range.
       if (option.kind === 'cardCopies') { assert.ok(Number.isSafeInteger(option.price) && option.price >= 0); continue; }
+      // Card removal (owner 2026-11-28) charges balance.shop.removeBase on a run's first removal.
+      if (option.kind === 'cardRemovals')
+      {
+        assert.equal(option.price, registries.balance.shop.removeBase);
+        continue;
+      }
       // Ranked offers cost +25% per rank, rounded. Equipment uses its authored CP rank.
       const { range, rank } = rangeOf(option, run);
       const [min, max] = range.map((end) => Math.round(end * (1 + ((source.rankPricePct ?? 0) / 100) * rank)));

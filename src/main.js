@@ -4,9 +4,12 @@ import { CharacterDisplayName } from './model/characterName.js';
 import { t } from './ui/strings.js';
 import { gameProfileRewardOffers, GameProfileEliteRelicOffer, ArmamentRewardStep, ArmamentRewardRule, claimGameProfileReward, claimGameProfileRewardToDeck, rewardDeckAddRefusal, rewardInstanceId, gameProfileShopStock, gameProfileShopPurchasePlan, purchaseGameProfileShopOffer, addPurchasedCardToDeck, shopCardDeckRefusal } from './model/gameProfileRewards.js';
 import { MountGameProfileOffers } from './ui/components/gameProfileOffers.js';
+import { DECK_VIEW_MODAL_KIND, openPileModal } from './ui/components/piles.js';
 import { OpenRankUpCardModal } from './ui/components/rankUpCardModal.js';
 import { OpenCardCopyModal } from './ui/components/cardCopyModal.js';
 import { StartCardCopyOffer, CARD_COPY_OPTION, CARD_COPY_SOURCE } from './model/cardCopyService.js';
+import { OpenCardRemovalModal } from './ui/components/cardRemovalModal.js';
+import { CARD_REMOVAL_OPTION } from './model/cardRemovalService.js';
 import { mountGameProfileLevelUp } from './ui/components/gameProfileLevelUp.js';
 import { showRunReceipt } from './ui/components/whatChangedModal.js';
 import { snapshotRunForDiff } from './model/runChangeReceipt.js';
@@ -17,6 +20,7 @@ import { readNewGameProfile } from './ui/components/gameProfileSelector.js';
 import { beginGameProfileRest, createGameProfileRestDraft, commitGameProfileRest } from './model/gameProfileRest.js';
 import { retiredProfileReason } from './model/retiredProfile.js';
 import { resolveGameProfile, gameModule, gameContent, applyGameProfileToContent, bindGameProfileRegistries } from './model/gameProfile.js';
+import { ForgetHiddenReactionSwitch } from './model/combatToolOptions.js';
 import { isConfiguredRun, gameProfileClassAvailable } from './model/gameProfileRun.js';
 import { StampOfferKey } from './model/upgradeOffer.js';
 import { openRestRecord, OpenSiteRecord, VisitSiteStock, StashSiteStock, recordRestConsumed, markRestLeft, restRevisitNodeId, clearRestRevisitOnTravel } from './model/restRevisit.js';
@@ -112,7 +116,7 @@ import { mountRest } from './ui/screens/rest.js';
 import { commitDeckEditDraft, deckEditBounds, deckEditingOn } from './model/deckRules.js';
 import { mountDeckEditor } from './ui/screens/deckEditor.js';
 import { deckEditorDoors } from './ui/models/DeckEditorModel.js';
-import { armouryHasNew, armouryOpensDeckEditor, RestOpensDeckEditor, ShopOpensDeckEditor, editingLocked, markArmourySeen } from './model/armouryRules.js';
+import { armouryHasNew, armouryOpensDeckEditor, RestOpensDeckEditor, ShopDeckEditorOpen, editingLocked, markArmourySeen } from './model/armouryRules.js';
 import { RaiseCardRank, RankUpReady } from './model/rankUpService.js';
 import { armouryRoute } from './model/armouryPages.js';
 import { mountConfiguredShop } from './ui/screens/shop.js';
@@ -1450,6 +1454,20 @@ function showArmoury(request = '', returnTo = showMap) {
     showDeckEditor(returnTo, true);
     return;
   }
+  const isDeckShortcut = route.destination === 'cards' || route.view === 'cards';
+  if (isDeckShortcut && !deckDoors().armoury && RestOpensDeckEditor(run))
+  {
+    openPileModal(
+      registries,
+      t('armoury.hub.viewDeck'),
+      run.deck || [],
+      {
+        kind: DECK_VIEW_MODAL_KIND,
+        rules: run,
+      },
+    );
+    return;
+  }
   const { view: initialView, destination, equipItemId } = route;
   // An explicit tab the player navigated to (the editor's Character / Armory tabs, quick-nav) is the new last menu.
   if (route.saveView) {
@@ -2076,6 +2094,8 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
     enemyStatuses: cm.enemyStatuses,
     playerStatuses: cm.playerStatuses,
   });
+  // A resumed fight under a profile that hides the Reaction switch drops a stored "off".
+  if (savedSnapshot) ForgetHiddenReactionSwitch(combat);
   stampCombatPlaysEver(run, combat); // pile copies carry the deck copy's lifetime plays (Honed cards)
   // The live fight's rules are never edited once it starts: freezing them lets the rules cache key them by identity and a preview share them by reference.
   if (combat.fixCoreRules) freezeProfile(combat.fixCoreRules);
@@ -2169,6 +2189,15 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
         combatProfile: { camp: 'physical', maneuver: 'attack', damageType: 'slashing', range: 'melee', targeting: 'single' } };
       enemy.intentRevealed = false;
     }
+  }
+  if (shotState === 'combat' && shotParams.has('shotCards')) {
+    // `?shotCards=core.evade,core.smash`: a memory-only QA pose that holds the named cards in hand (sandbox acceptance of a card's face).
+    // Loud on an unknown id, as the poses above; the cards still play through the production interpreter.
+    const ids = shotParams.get('shotCards').split(',').map((id) => id.trim()).filter(Boolean);
+    const known = (id) => { try { return !!registries.cards.get(id); } catch { return false; } };
+    for (const id of ids) if (!known(id)) throw new Error(`?shotCards: unknown card '${id}'`);
+    combat.piles.draw.push(...combat.piles.hand);
+    combat.piles.hand = ids.map((cardId, index) => ({ cardId, instanceId: `cards-shot-${index}`, upgraded: false }));
   }
   if (shotState === 'combat' && shotParams.has('shotHand')) {
     const wantHand = Number(shotParams.get('shotHand'));
@@ -2679,6 +2708,27 @@ function chooseCardToCopy({ price = '', shelfPrice = null } = {}) {
   });
 }
 
+// The card pick of a trader's card removal service: option rows of the deck cards removal may take. Cancel rejects.
+function chooseCardToRemove({ price = '' } = {})
+{
+  return new Promise((resolve, reject) =>
+  {
+    let picked = null;
+    OpenCardRemovalModal({
+      registries,
+      run,
+      price,
+      onChoose: id =>
+      {
+        picked = id;
+      },
+      onClosed: () => queueMicrotask(() => (picked
+        ? resolve(picked)
+        : reject(new Error('')))),
+    });
+  });
+}
+
 function chooseRankUpCard({ price = '', shelfPrice = null } = {}) {
   return new Promise((resolve, reject) => {
     let picked = null;
@@ -2781,16 +2831,24 @@ function showShop() {
   StampOfferKey(run, run.gameProfileRewardOffers?.[`shop:${shopId}`]); persist();
   audio.music('shop');
   // The dock holds to the 3-6 options rule, Sell counted, for a stock saved before traders varied too.
-  const dock = ConfiguredTraderDock(run, offer.options.map(option => option.kind).filter(kind => kind !== CARD_COPY_OPTION.kind), { smith: ConfiguredTraderOffersSmith(run, shopId) });
-  // The copy service (owner 2026-11-20) is an extra service shelf beside the trader's 3-6 stock shelves, never one of them.
-  // It shares the SERVICES tab with a rank-up shelf (screens/shop.js), and gets its own tab only when stocked without one.
-  const shelfKinds = offer.options.some(option => option.kind === CARD_COPY_OPTION.kind) && !dock.kinds.includes('rankUps') ? [...dock.kinds, CARD_COPY_OPTION.kind] : dock.kinds;
+  const extraServiceKinds = [
+    CARD_COPY_OPTION.kind,
+    CARD_REMOVAL_OPTION.kind,
+  ];
+  const stockKinds = offer.options.map(option => option.kind);
+  const dock = ConfiguredTraderDock(run, stockKinds.filter(kind => !extraServiceKinds.includes(kind)), { smith: ConfiguredTraderOffersSmith(run, shopId) });
+  // The copy service (owner 2026-11-20) and card removal (owner 2026-11-28) are extra service shelves beside the trader's
+  // 3-6 stock shelves. Each shares the SERVICES tab with a rank-up shelf (screens/shop.js), or else gets its own tab.
+  const ownServiceTabs = dock.kinds.includes('rankUps')
+    ? []
+    : extraServiceKinds.filter(kind => stockKinds.includes(kind));
+  const shelfKinds = [...dock.kinds, ...ownServiceTabs];
   // The trader stays mounted: each trade refreshes its rows in place once the transaction settles (shop.js).
   let shop;
   const refresh = () => shop?.refresh();
   shop = mountConfiguredShop(app, { registries, run, offer, meta: saves.loadMeta(), hud: roomHud(refresh), shelfKinds,
     onSmith: dock.smith ? () => { run.gameProfileTraderSmith = shopId; persist(); showShop(); } : null,
-    onEditDeck: ShopOpensDeckEditor(run) ? () => mountDeckEditor(document.body, {
+    onEditDeck: ShopDeckEditorOpen(run, saves.loadMeta().settings || {}) ? () => mountDeckEditor(document.body, {
       registries,
       run,
       settings: saves.loadMeta().settings || {},
@@ -2815,6 +2873,16 @@ function showShop() {
           const priced = gameProfileShopPurchasePlan(registries, run, shopId, index, { instanceId });
           const receipt = purchaseGameProfileShopOffer(registries, run, shopId, index, rng, { ...quote, instanceId, price: priced.price }); persist();
           offerShopCardDestination({ kind: 'combatCards', id: receipt.cardId, instanceId: receipt.instanceId }, refresh);
+        }, () => {});
+      }
+      // Owner 2026-11-28: card removal asks which deck card to take out; Cancel leaves the stock and the purse as they were.
+      if (run.gameProfileRewardOffers?.[`shop:${shopId}`]?.options[index]?.kind === CARD_REMOVAL_OPTION.kind)
+      {
+        const removalPrice = t('cardRemoval.pick.price', { cinders: quote.price });
+        return chooseCardToRemove({ price: removalPrice }).then(instanceId =>
+        {
+          purchaseGameProfileShopOffer(registries, run, shopId, index, rng, { ...quote, instanceId });
+          persist();
         }, () => {});
       }
       const receipt = purchaseGameProfileShopOffer(registries, run, shopId, index, rng, quote); persist();

@@ -2,6 +2,7 @@
 // template, the Add card picker and Tools > Card templates. The data rules live in cardTemplates.js.
 import {
   CARD_TEMPLATES_PATH,
+  CARD_TEMPLATES_SAVE_NAME,
   CARD_TEMPLATES_FILE_NAME,
   TEMPLATE_NAME_LIMIT,
   TemplateFile,
@@ -12,11 +13,8 @@ import {
   MergeImportedTemplates,
   GroupTemplatesByType,
   MissingArtLayerIds,
-  createMemoryTemplateStore,
 } from './cardTemplates.js';
 
-// The Studio Save file name SS-003 lists for content/source/studio/templates.json (STUDIO_SAVE_FILE_NAMES.templates).
-const SAVE_FILE_NAME = 'templates';
 const BLANK_CHOICE = 'blank';
 const DEFAULT_COST = 0;
 const DEFAULT_RARITY = 'common';
@@ -163,18 +161,6 @@ function wireArrowKeys(container, selector)
 export function initCardTemplatesUi(ctx)
 {
   const { state } = ctx;
-  let store = createMemoryTemplateStore();
-
-  // The one persistence adapter. The default store is in memory, so templates last for the session and in
-  // the local draft.
-  // SS-003 integration: registerStudioSaveFile(cardTemplatesUi.saveFile) in studio.js, so File > Save writes
-  // content/source/studio/templates.json, it loads on start and the Draft/Saved pill counts it.
-  function connectStore(nextStore)
-  {
-    store = nextStore;
-    return applyStoredFile(store.load());
-  }
-
   // Loads a stored file as the saved templates. A missing file means none; a broken one changes nothing.
   function applyStoredFile(raw)
   {
@@ -188,15 +174,15 @@ export function initCardTemplatesUi(ctx)
     return '';
   }
 
+  // After File > Save wrote templates.json, the working list is the saved copy.
   function markSaved()
   {
-    store.save(TemplateFile(state.templates));
     state.savedTemplates = clone(state.templates);
   }
 
-  // The SS-003 Save file shape: read() returns the data keys, apply(data) gets them back (null when absent).
+  // studio.js registers this with RegisterStudioSaveFile, so File > Save writes templates.json.
   const saveFile = Object.freeze({
-    name: SAVE_FILE_NAME,
+    name: CARD_TEMPLATES_SAVE_NAME,
     path: CARD_TEMPLATES_PATH,
     read: () => ({ templates: clone(state.templates) }),
     apply: data => applyStoredFile(data ? TemplateFile(data.templates) : null),
@@ -657,7 +643,6 @@ export function initCardTemplatesUi(ctx)
   }
 
   return {
-    connectStore,
     markSaved,
     saveFile,
     changed,

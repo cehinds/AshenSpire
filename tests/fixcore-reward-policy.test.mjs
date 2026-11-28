@@ -68,7 +68,8 @@ test('older shop snapshots retain their total count and cardRewards stream', () 
   delete run.gameProfile.content.shops.priceTable;   // an older snapshot also predates per-offer prices (no shop-stream draws)
   const rng=createRng(71), before=rng.getCounters();
   const stock=gameProfileShopStock(reg,run,rng,{shopId:'legacy-snapshot'});
-  assert.equal(stock.options.length,3);
+  // Card removal (owner 2026-11-28) is a service shelf beside the merchandise.
+  assert.equal(stock.options.filter(option=>option.kind!=='cardRemovals').length,3);
   assert.equal(rng.getCounters().shop,before.shop);
   assert.ok(rng.getCounters().cardRewards>before.cardRewards);
 });
