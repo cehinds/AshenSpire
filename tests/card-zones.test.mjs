@@ -15,6 +15,13 @@ import { evalPredicate, triggerOwnerKey } from '../src/engine/triggers.js';
 import { grantAbilityCharge, beginAbilityTurn, matchingAbilityCharges } from '../src/engine/abilityRiders.js';
 import { computeTokenBindings, validateEffects, validatePredicate } from '../src/model/validate.js';
 import { skillXpReceipt } from '../src/engine/skillXp.js';
+import { StanceModuleFactors } from './helpers/mech-c.mjs';
+// Core with the fixture stance advantage, which ships as x1 (owner ruling 2026-11-28).
+const CORE_WITH_ADVANTAGE = {
+  formatVersion: 1,
+  core: 'ashen.core@2.0.0',
+  modules: { stances: StanceModuleFactors() },
+};
 
 // The fixture pins its own Stamina and Mana: costRule 'fixed' opts it out of the cost formula (SPEC §4.3a).
 function fixture(effects, { manaCost = 0, cost = 1, expanded = false, definition = {} } = {}) {
@@ -120,7 +127,9 @@ test('configured X spends remaining SP and scales actual damage and target count
  assert.deepEqual(combat.enemies.map(e=>1000-e.hp),[1,1,0]);
 });
 test('Many Forms uses one best defensive receipt for each attack and expires back to the primary stance',()=>{
- const combat=fixture([{op:'block',amount:1,target:'self'}]);combat.gameProfile=resolveGameProfile('core');
+ const combat=fixture([{op:'block',amount:1,target:'self'}]);
+ // The best defense is the one the hit's stance advantage costs least.
+ combat.gameProfile=resolveGameProfile(CORE_WITH_ADVANTAGE);
  combat.registries={...combat.registries,proposalStatusRules:{'weak':{behaviors:[{kind:'stanceCapacity',additionalPerStack:1,maxStances:2,defensePriority:['counter','defend','casting','attack','smash','sweep']}]}}};
  combat.player.statuses['weak']={stacks:1};
  const carrier=maneuver=>({combatProfile:{maneuver,camp:'physical',range:'melee'}});
