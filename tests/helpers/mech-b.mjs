@@ -50,3 +50,9 @@ export function WithStanceAdvantage(combat)
 {
   return WithStanceModule(combat, { advantageMultiplier: MechBFactors.stanceAdvantageMultiplier });
 }
+
+/** Lets a winning defensive stance take 25% off the hit it beats. */
+export function WithDefenseMitigation(combat)
+{
+  return WithStanceModule(combat, { defenseMitigation: MechBFactors.defenseMitigation });
+}

@@ -16,6 +16,7 @@ import { dispatch } from '../src/engine/combat.js';
 import { counterReturn, counterBeats } from '../src/engine/counterRule.js';
 import { expandedEnemyMove, enemyMoveCarrier } from '../src/engine/combatCardTactics.js';
 import { legacyGearProfile } from './helpers/legacy-gear.mjs';
+import { WithDefenseMitigation, WithSameStanceBonus } from './helpers/mech-b.mjs';
 
 // Pins this file's SPEC worked examples (a Counter, Poise or Smash rule); every damage and
 // Block scale is 1 (owner ruling 2026-11-28). They predate weapon-type damage and armour Block.
@@ -65,6 +66,9 @@ function live(enemyId = 'wanderingSoldier') {
   const combat = createRunCombat({ registries: regs[enemyId], run, rng: createRng(511), enemyIds: [enemyId] });
   // W25-F legacy fixture: these tests price the printed Counter costs; the spell cost rule (+1 MP) has its own tests (spell-costs-flux.test.mjs).
   delete combat.fixCoreRules?.spellCosts; delete combat.fixCoreRules?.elementFlux;
+  // The worked 8-damage hit is 8 + STR 1, x1.25 for the held stance, less the Counter's 25%.
+  WithSameStanceBonus(combat.fixCoreRules);
+  WithDefenseMitigation(combat);
   const enemy = combat.enemies[0];
   // The Counter's return is an attack with its own opposed roll, so the player needs the same flat Precision (below).
   combat.player.basePrecisionBonus = 1000;
