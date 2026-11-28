@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBaseCardPack, compileBaseCards } from '../tools/base-cards.mjs';
+const SMASH_BLOCK_BREAK = 8;
 
 test('all seventy approved proposal identities occur once with unmodified source provenance', () => {
   const { rows } = loadBaseCardPack();
@@ -21,9 +22,9 @@ test('every base card has concrete costs, executable effects or burdens, and exp
   }
   const strike = rows.find(row => row.definition.id === 'base.strike').definition;
   const smash = rows.find(row => row.definition.id === 'base.smash').definition;
-  // Smash deals 2/3 of 2x Strike as damage and breaks the same amount of Block.
-  assert.equal(smash.effects[0].amount, Math.round(strike.effects[0].amount * 2 * 2 / 3));
-  assert.equal(smash.effects[0].breakBlock, smash.effects[0].amount);
+  // Owner ruling 2026-11-28: damage is stored 1:1 and the unscaled Block break keeps its number.
+  assert.equal(smash.effects[0].amount, strike.effects[0].amount);
+  assert.equal(smash.effects[0].breakBlock, SMASH_BLOCK_BREAK);
   assert.equal(smash.staminaCost, strike.staminaCost + 1);
 });
 test('authored core admission excludes elemental, hand-retaining and unavailable Ward designs', () => {
