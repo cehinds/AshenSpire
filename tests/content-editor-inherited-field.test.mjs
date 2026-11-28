@@ -31,7 +31,11 @@ after(() => restoreDom());
 
 function cardTemplates()
 {
-    return new EntryTemplates(TEMPLATES_FILE.kinds[CARD_KIND], TEMPLATES_FILE.messages);
+    return new EntryTemplates(
+        TEMPLATES_FILE.kinds[CARD_KIND],
+        TEMPLATES_FILE.messages,
+        TEMPLATES_FILE.idPattern,
+    );
 }
 
 function sectionTemplates(store)

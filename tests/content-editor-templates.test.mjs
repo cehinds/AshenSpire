@@ -26,6 +26,7 @@ const EXTENSION = API_CONFIG.listExtension;
 const INDENT = UI_CONFIG.sizes.jsonIndent;
 const NEW_ID = 'qa.newEntry';
 const TAKEN_ID = 'core.strike';
+const PATH_LIKE_ID = '../outside';
 const TAKEN_SHEET = 'huskBrute';
 
 function section(sectionId)
@@ -35,7 +36,11 @@ function section(sectionId)
 
 function templatesFor(sectionConfig)
 {
-    return new EntryTemplates(TEMPLATES_FILE.kinds[sectionConfig.templates], MESSAGES);
+    return new EntryTemplates(
+        TEMPLATES_FILE.kinds[sectionConfig.templates],
+        MESSAGES,
+        TEMPLATES_FILE.idPattern,
+    );
 }
 
 function firstTemplate(templates)
@@ -86,6 +91,15 @@ test('an empty id is refused with the configured message', () =>
     const store = openStore({ [cards.file]: [] });
     const result = create(cards, store, [], '   ');
     assert.equal(result.problem, MESSAGES.emptyId);
+    assert.deepEqual(store.DirtyPaths(), []);
+});
+
+test('an id with a path character is refused with the configured message', () =>
+{
+    const enemies = section('enemies');
+    const store = openStore({});
+    const result = create(enemies, store, [], PATH_LIKE_ID);
+    assert.equal(result.problem, FillTemplate(MESSAGES.badId, { id: PATH_LIKE_ID }));
     assert.deepEqual(store.DirtyPaths(), []);
 });
 

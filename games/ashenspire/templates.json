@@ -1,12 +1,14 @@
 {
   "$note": "Starting points for new cards, enemies and relics. An entry with extends gets every value of its template it does not set itself. Score Studio New lists these.",
+  "idPattern": "^[A-Za-z0-9._-]+$",
   "messages": {
     "$note": "Plain messages for template problems, shown by the build and by Score Studio.",
     "unknownTemplate": "{id} uses the template {template}, which does not exist.",
     "cycle": "These templates extend each other in a loop: {chain}.",
     "idClash": "The id {id} is already used. Pick another id.",
     "badExtends": "{id} has an extends that is not a template name.",
-    "emptyId": "Type an id for the new entry."
+    "emptyId": "Type an id for the new entry.",
+    "badId": "Ids use only letters, digits, dots, dashes and underscores: {id}"
   },
   "kinds": {
     "cards": {

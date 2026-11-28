@@ -9,6 +9,7 @@ import {
 
 const NOTE_KEY = '$note';
 const EMPTY_ID_CODE = 'emptyId';
+const BAD_ID_CODE = 'badId';
 const NO_CHAIN = [];
 const STRING_TYPE = 'string';
 
@@ -26,9 +27,10 @@ function messageFor(code, id, messages)
 export class EntryTemplates
 {
     // `kind` is one `kinds` entry of the templates file; `messages` its plain problem texts.
-    constructor(kind, messages)
+    constructor(kind, messages, idPattern)
     {
         this.kind = kind;
+        this.idPattern = new RegExp(idPattern);
         this.keyField = kind.keyField;
         this.messages = messages;
         this.resolver = new ExtendsResolver(kind.templates);
@@ -87,6 +89,10 @@ export class EntryTemplates
         {
             return messageFor(EMPTY_ID_CODE, id, this.messages);
         }
+        if (!this.idPattern.test(id))
+        {
+            return messageFor(BAD_ID_CODE, id, this.messages);
+        }
         if (taken.includes(takenKey))
         {
             return messageFor(EXTENDS_PROBLEMS.idClash, id, this.messages);
@@ -127,5 +133,5 @@ export async function LoadEntryTemplates(section, templateSource, store)
     }
     await store.Load(templateSource.file);
     const file = store.Root(templateSource.file);
-    return new EntryTemplates(file.kinds[section.templates], file.messages);
+    return new EntryTemplates(file.kinds[section.templates], file.messages, file.idPattern);
 }
