@@ -356,8 +356,11 @@ function auditRelicPassives(registries) {
             return api.restAt(visit).heal;
           };
           const base = rested([]), actual = rested([relic.id]);
-          expected = { baseline: base, withRelic: Math.ceil(base * authored) }; observed = { baseline: base, withRelic: actual };
-          result = actual === expected.withRelic && base > 0 ? 'covered' : 'missing';
+          // SPEC ("Heal multipliers ride the context") floors the heal once, after the multipliers: the unfloored heal is in [base, base + 1),
+          // so the relic's heal lies in [floor(base x m), ceil((base + 1) x m) - 1].
+          const lowest = Math.floor(base * authored), highest = Math.ceil((base + 1) * authored) - 1;
+          expected = { baseline: base, withRelic: [lowest, highest] }; observed = { baseline: base, withRelic: actual };
+          result = actual >= lowest && actual <= highest && base > 0 ? 'covered' : 'missing';
         } else if (key === 'flaskPowerMult') {
           const heal = relicIds => {
             const run = newRun(relicIds); run.hp = 1; run.flaskCharges.hpCurrent = 1;
