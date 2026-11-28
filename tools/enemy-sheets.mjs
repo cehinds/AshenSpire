@@ -251,7 +251,14 @@ export function loadSheets(pack) {
   return readdirSync(dir).filter(f => f.endsWith('.json') && !f.startsWith('_')).sort().map(file => {
     const readText = readFileSync(join(dir, file), TEXT_ENCODING);
     let authored;
-    try { authored = JSON.parse(readText); } catch (e) { throw new Error(`enemies/${file}: ${e.message}`); }
+    try
+    {
+      authored = JSON.parse(readText);
+    }
+    catch (error)
+    {
+      throw new Error(`enemies/${file}: ${error.message}`);
+    }
     return {
       file,
       sheet: resolvedSheet(file, authored),
