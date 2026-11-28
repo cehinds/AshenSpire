@@ -56,15 +56,26 @@ function childPath(parentPath, key)
         : String(key);
 }
 
-// Positions of later items shift, so the section reloads its entries after a removal.
-function removeItem(container, key)
+// A list item is found again by identity, since positions shift after an earlier removal.
+function removeItem(
+    container,
+    key,
+    item,
+)
 {
     if (Array.isArray(container))
     {
-        container.splice(key, 1);
+        const index = container.indexOf(item);
+        if (index >= 0)
+        {
+            container.splice(index, 1);
+        }
         return;
     }
-    delete container[key];
+    if (container[key] === item)
+    {
+        delete container[key];
+    }
 }
 
 function eachEntries(section, group, base)
@@ -82,7 +93,11 @@ function eachEntries(section, group, base)
         const labelOf = (value) => value?.[section.labelField] ?? itemKey;
         const remove = () =>
         {
-            removeItem(container, key);
+            removeItem(
+                container,
+                key,
+                item,
+            );
             base.store.MarkChanged(base.file);
         };
         return makeEntry({

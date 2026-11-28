@@ -101,6 +101,23 @@ export class ContentSection
     // Refused while saved files still name the entry; otherwise removed until Save writes it.
     async Delete(entry)
     {
+        if (this.deleting)
+        {
+            return;
+        }
+        this.deleting = true;
+        try
+        {
+            await this.DeleteUnused(entry);
+        }
+        finally
+        {
+            this.deleting = false;
+        }
+    }
+
+    async DeleteUnused(entry)
+    {
         const { text } = this.whereUsed;
         const uses = await this.store.api.WhereUsed(entry.UsageId(), entry);
         const words = {

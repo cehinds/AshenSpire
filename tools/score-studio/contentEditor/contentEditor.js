@@ -190,7 +190,7 @@ class ContentEditor
     {
         const section = this.SectionOfFile(use.file);
         await this.ShowSection(section.id);
-        this.current.SelectKey(use.key);
+        this.SectionFor(section.id).SelectKey(use.key);
     }
 
     ShowSection(sectionId)

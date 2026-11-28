@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { CONTENT_API } from '../tools/content-editor-config.mjs';
 import { CONTENT_STATUS } from '../tools/content-editor-error.mjs';
 import { TextHash } from '../tools/content-editor-hash.mjs';
@@ -24,7 +25,9 @@ import {
     StudioPut,
 } from './helpers/content-editor-requests.mjs';
 
-const FIXTURE_PATH = new URL('./fixtures/content-editor-usage.json', import.meta.url);
+const FIXTURE_PATH = fileURLToPath(
+    new URL('./fixtures/content-editor-usage.json', import.meta.url),
+);
 const FIXTURE = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
 const JSON_INDENT = 2;
 const MILLISECONDS_PER_SECOND = 1000;
