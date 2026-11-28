@@ -9,6 +9,7 @@ import { ContentStore } from './contentStore.js';
 import { El, TextInput } from './dom.js';
 import { EditorToolbar } from './editorToolbar.js';
 import { CreateFieldRenderers } from './fieldRenderers.js';
+import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
 
 const OPENED_FLAG = 'contentEditorOpened';
@@ -55,6 +56,11 @@ class ContentEditor
             onAction: (action) => this[action](),
         });
         this.checkOutput = new CheckOutput(this.ui);
+        this.impact = new ImpactPanel({
+            store: this.store,
+            config: config.impact,
+            folderUrl: config.folderUrl,
+        });
         this.BuildPanes();
         panel.append(this.Layout());
         window.addEventListener('beforeunload', (event) => this.WarnUnsaved(event));
@@ -68,6 +74,7 @@ class ContentEditor
         this.search.placeholder = this.text.search;
         const form = El('div', { className: classes.form });
         const scrollerChildren = [
+            this.impact.element,
             this.checkOutput.element,
             form,
         ];
@@ -129,6 +136,7 @@ class ContentEditor
     ShowDirty()
     {
         this.toolbar.ShowUnsaved(this.ShortNames(this.store.DirtyPaths()));
+        this.impact.Schedule();
     }
 
     WarnUnsaved(event)
