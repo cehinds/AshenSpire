@@ -144,7 +144,10 @@ test('a run born before ruleset 5 keeps the Constitution term phase 8 priced it 
   // priced by phase 8's balance.poise.playerPerConstitution, shipped as 1, so
   // its attribute term is its Constitution one-for-one — not zero, and not
   // whatever the live row is later retuned to (review, #1217 and #1255).
-  const run = createRunState({ seed: 7, classId: 'reaver', registries });
+  // The Reaver's one point goes to Constitution here, so the term under test is not zero.
+  const run = createRunState({ seed: 7, classId: 'reaver', registries,
+    attributes: { strength: 0, dexterity: 0, constitution: 1, wisdom: 0, intelligence: 0 } });
+  assert.ok(run.attributes.constitution > 0, 'fixture: a Constitution term to price');
   const withRow = playerPoiseThresholdReceipt(registries, run);
   const legacy = structuredClone(run);
   legacy.derivedStatRuleSnapshot = structuredClone(run.derivedStatRuleSnapshot);
