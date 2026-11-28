@@ -1,0 +1,45 @@
+{
+    "$note": "Starting points for new features. Studio's New button copies one; a feature lists only what differs.",
+    "featureBase": {
+        "$note": "Every feature starts here.",
+        "enabled": true,
+        "requires": [],
+        "model": {},
+        "values": {},
+        "whenOff": {},
+        "rules": [],
+        "text": {
+            "name": "",
+            "tooltip": ""
+        }
+    },
+    "statusBase": {
+        "$note": "A status counted in stacks.",
+        "extends": "featureBase",
+        "kind": "status",
+        "model": {
+            "stacks": {
+                "type": "integer",
+                "default": 0,
+                "min": 0
+            }
+        }
+    },
+    "meterBase": {
+        "$note": "A meter that fills or drains between 0 and a max.",
+        "extends": "featureBase",
+        "kind": "meter",
+        "model": {
+            "current": {
+                "type": "number",
+                "default": 0,
+                "min": 0
+            },
+            "max": {
+                "type": "number",
+                "default": 0,
+                "min": 0
+            }
+        }
+    }
+}

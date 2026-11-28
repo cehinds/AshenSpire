@@ -1,0 +1,27 @@
+{
+    "id": "staggered",
+    "extends": "statusBase",
+    "$note": "Set by a Poise break, so it switches off with Poise.",
+    "requires": [
+        "poise"
+    ],
+    "values": {
+        "decayPerTurn": 1
+    },
+    "rules": [
+        {
+            "on": "turnEnd",
+            "do": [
+                {
+                    "method": "decay",
+                    "field": "stacks",
+                    "amount": "{values.decayPerTurn}"
+                }
+            ]
+        }
+    ],
+    "text": {
+        "name": "Staggered",
+        "tooltip": "Off balance. Loses {values.decayPerTurn} at turn end."
+    }
+}

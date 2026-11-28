@@ -1,0 +1,12 @@
+{
+    "current": {
+        "type": "number",
+        "default": 0,
+        "min": 0
+    },
+    "max": {
+        "type": "number",
+        "default": 0,
+        "min": 0
+    }
+}

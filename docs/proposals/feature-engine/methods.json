@@ -1,0 +1,52 @@
+{
+    "$note": "Catalog of the general methods. Validation and Studio dropdowns read this; generalMethods.js implements it.",
+    "absorb": {
+        "$note": "Soaks incoming damage from a field, perUnit damage for each point of the field.",
+        "label": "Absorb damage",
+        "params": {
+            "field": "modelField",
+            "perUnit": "number"
+        }
+    },
+    "drain": {
+        "$note": "Lowers a field by incoming damage times scale; the damage carries on.",
+        "label": "Drain with damage",
+        "params": {
+            "field": "modelField",
+            "scale": "number"
+        }
+    },
+    "decay": {
+        "$note": "Lowers a field by a fixed amount, never below its min.",
+        "label": "Decay",
+        "params": {
+            "field": "modelField",
+            "amount": "number"
+        }
+    },
+    "setField": {
+        "$note": "Sets a field to a value.",
+        "label": "Set to",
+        "params": {
+            "field": "modelField",
+            "value": "number"
+        }
+    },
+    "loseHealth": {
+        "$note": "Takes whatever damage is left from health.",
+        "label": "Lose health",
+        "params": {
+            "field": "modelField"
+        }
+    },
+    "applyStatusIf": {
+        "$note": "Adds stacks of another feature when a field is at or below a limit.",
+        "label": "Apply status when low",
+        "params": {
+            "field": "modelField",
+            "atMost": "number",
+            "status": "featureId",
+            "stacks": "number"
+        }
+    }
+}

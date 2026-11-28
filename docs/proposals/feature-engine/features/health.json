@@ -1,0 +1,20 @@
+{
+    "id": "health",
+    "extends": "meterBase",
+    "$note": "The last pipeline stage: whatever damage is left comes off health.",
+    "rules": [
+        {
+            "on": "damageTaken",
+            "do": [
+                {
+                    "method": "loseHealth",
+                    "field": "current"
+                }
+            ]
+        }
+    ],
+    "text": {
+        "name": "Health",
+        "tooltip": "At 0 you fall."
+    }
+}

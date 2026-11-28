@@ -1,0 +1,30 @@
+{
+    "$note": "Parent registry: which features exist, the events they can listen to, and the ordered pipelines.",
+    "version": 1,
+    "folder": "features",
+    "events": [
+        "turnStart",
+        "turnEnd",
+        "damageTaken",
+        "cardPlayed"
+    ],
+    "pipelines": {
+        "damageTaken": {
+            "$note": "Incoming damage passes these stages in order; each stage is a feature id.",
+            "stages": [
+                "block",
+                "ward",
+                "poise",
+                "health"
+            ]
+        }
+    },
+    "features": {
+        "$note": "Switch any feature off here; everything that requires it turns off too.",
+        "health": true,
+        "block": true,
+        "ward": true,
+        "poise": true,
+        "staggered": true
+    }
+}

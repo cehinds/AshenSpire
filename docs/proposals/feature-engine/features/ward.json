@@ -1,0 +1,35 @@
+{
+    "id": "ward",
+    "extends": "statusBase",
+    "$note": "Soaks damage per stack before Poise and health; fades at turn end.",
+    "values": {
+        "perStack": 5,
+        "decayPerTurn": 1
+    },
+    "rules": [
+        {
+            "on": "damageTaken",
+            "do": [
+                {
+                    "method": "absorb",
+                    "field": "stacks",
+                    "perUnit": "{values.perStack}"
+                }
+            ]
+        },
+        {
+            "on": "turnEnd",
+            "do": [
+                {
+                    "method": "decay",
+                    "field": "stacks",
+                    "amount": "{values.decayPerTurn}"
+                }
+            ]
+        }
+    ],
+    "text": {
+        "name": "Ward",
+        "tooltip": "Blocks {values.perStack} damage per stack. Loses {values.decayPerTurn} at turn end."
+    }
+}

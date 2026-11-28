@@ -1,0 +1,33 @@
+{
+    "id": "poise",
+    "extends": "meterBase",
+    "$note": "Drains as you take damage; at 0 you are Staggered.",
+    "values": {
+        "drainPerDamage": 0.5,
+        "breakAt": 0,
+        "staggerStacks": 1
+    },
+    "rules": [
+        {
+            "on": "damageTaken",
+            "do": [
+                {
+                    "method": "drain",
+                    "field": "current",
+                    "scale": "{values.drainPerDamage}"
+                },
+                {
+                    "method": "applyStatusIf",
+                    "field": "current",
+                    "atMost": "{values.breakAt}",
+                    "status": "staggered",
+                    "stacks": "{values.staggerStacks}"
+                }
+            ]
+        }
+    ],
+    "text": {
+        "name": "Poise",
+        "tooltip": "Loses {values.drainPerDamage} per damage taken. At {values.breakAt} you are Staggered."
+    }
+}

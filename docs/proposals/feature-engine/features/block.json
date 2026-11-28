@@ -1,0 +1,34 @@
+{
+    "id": "block",
+    "extends": "statusBase",
+    "$note": "Soaks damage point for point; clears at the start of your turn.",
+    "values": {
+        "perStack": 1
+    },
+    "rules": [
+        {
+            "on": "damageTaken",
+            "do": [
+                {
+                    "method": "absorb",
+                    "field": "stacks",
+                    "perUnit": "{values.perStack}"
+                }
+            ]
+        },
+        {
+            "on": "turnStart",
+            "do": [
+                {
+                    "method": "setField",
+                    "field": "stacks",
+                    "value": 0
+                }
+            ]
+        }
+    ],
+    "text": {
+        "name": "Block",
+        "tooltip": "Blocks {values.perStack} damage per point. Clears at the start of your turn."
+    }
+}
