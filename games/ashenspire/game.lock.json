@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:4c63255da604c8ea61bacf77eff9c8eb3d0044c68bc4843a44a7d3f443bddd65",
+      "hash": "sha256:be8480e4b27b778eb5e307bd007a3d041e7fea8d7230831e2c4a5e94da80ee50",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -544,7 +544,7 @@
           "path": "engine/modules/stats/defaults.json",
           "id": "stats",
           "version": "1.0.0",
-          "hash": "sha256:4ada9e44833996477e007edfaf424faed64fb1db7e0787914132752dba13ba2e"
+          "hash": "sha256:add76ebc756ee89019b55ffe8aac4b3ca16bbf2afd254b0b24cb0174ad2ad7bb"
         },
         {
           "path": "engine/modules/stats/module.json",
@@ -556,7 +556,7 @@
           "path": "engine/modules/stats/settings.schema.json",
           "id": "stats",
           "version": "1.0.0",
-          "hash": "sha256:28cc2e37bc32fe80ef324da5568e72603823c440e0eb2ceae0c315cded536d57"
+          "hash": "sha256:9abfeea92ac201d65a7d16fde4e7cc0f1a406f054b240132920429183d1dac59"
         },
         {
           "path": "engine/modules/statuses/defaults.json",
@@ -732,7 +732,7 @@
       "runtimeHash": "sha256:86802cfdd96a412c98939eb67815c92754f08fcd44709668309f5f8393e4864b"
     },
     "core": {
-      "hash": "sha256:4c63255da604c8ea61bacf77eff9c8eb3d0044c68bc4843a44a7d3f443bddd65",
+      "hash": "sha256:be8480e4b27b778eb5e307bd007a3d041e7fea8d7230831e2c4a5e94da80ee50",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -1274,7 +1274,7 @@
           "path": "engine/modules/stats/defaults.json",
           "id": "stats",
           "version": "1.0.0",
-          "hash": "sha256:4ada9e44833996477e007edfaf424faed64fb1db7e0787914132752dba13ba2e"
+          "hash": "sha256:add76ebc756ee89019b55ffe8aac4b3ca16bbf2afd254b0b24cb0174ad2ad7bb"
         },
         {
           "path": "engine/modules/stats/module.json",
@@ -1286,7 +1286,7 @@
           "path": "engine/modules/stats/settings.schema.json",
           "id": "stats",
           "version": "1.0.0",
-          "hash": "sha256:28cc2e37bc32fe80ef324da5568e72603823c440e0eb2ceae0c315cded536d57"
+          "hash": "sha256:9abfeea92ac201d65a7d16fde4e7cc0f1a406f054b240132920429183d1dac59"
         },
         {
           "path": "engine/modules/statuses/defaults.json",

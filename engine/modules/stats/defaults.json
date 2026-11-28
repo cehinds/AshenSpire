@@ -1,5 +1,6 @@
 {
   "mode": "configured",
   "attributePointTotal": 6,
-  "secondaryPolicy": "legacyAdapter"
+  "secondaryPolicy": "legacyAdapter",
+  "attributePoolGains": true
 }

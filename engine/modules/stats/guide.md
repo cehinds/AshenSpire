@@ -58,3 +58,8 @@ node tools/game-config.mjs check
 ```
 
 For runtime changes, use the focused tests in `tests/game-profile-run.test.mjs` and the matching module tests. A passing resolver check proves schema/resolution only, not that every host behavior is covered by browser acceptance.
+
+## SP and MP from gear
+
+`attributePoolGains` (default `true`) lets attributes raise max SP and MP through `levelGains`. Set it to `false` to keep
+SP and MP at their flat `poolBases`, so only gear and relics add to them (Core, owner 2026-11-28).

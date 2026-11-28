@@ -17,6 +17,10 @@
         "legacyAdapter",
         "primaryOnly"
       ]
+    },
+    "attributePoolGains": {
+      "type": "boolean",
+      "description": "true: attributes raise max SP and MP through levelGains (the formula before 2026-11-28). false: SP and MP keep their flat poolBases and only gear and relics add to them (Core, owner 2026-11-28)."
     }
   },
   "required": [

@@ -9,6 +9,8 @@ import { ItemFamily } from './itemPicks.js';
 import { CLASS_LEVEL_BONUS_VERSION } from './classLevelBonus.js';
 
 const STAT_ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
+// The pools `stats.attributePoolGains: false` leaves to gear and relics.
+const GEAR_ONLY_POOLS = ['stamina', 'mana'];
 export const isConfiguredRun =(subject) => (subject?.gameProfile || subject)?.foundation?.mode === 'configured';
 export const gameProfileAttributes = (subject, classId) => gameContent(subject, 'classAttributes')?.[classId];
 
@@ -83,6 +85,15 @@ export function gameProfileStatOptions(subject, options = {}, classId = subject?
   for (const [name, ids] of Object.entries(stats.maxOf || {})) {
     const id = aliases[name] || name;
     rows[id] = { ...(rows[id] || {}), maxOf: [...ids] };
+  }
+  // Owner, 2026-11-28 (stats.attributePoolGains false): SP and MP keep their flat poolBases; attributes add nothing.
+  if (gameModule(subject, 'stats')?.attributePoolGains === false) {
+    for (const id of GEAR_ONLY_POOLS) {
+      const row = { ...(rows[id] || {}) };
+      delete row.maxOf;
+      for (const attribute of STAT_ATTRIBUTES) row[attribute] = 0;
+      rows[id] = row;
+    }
   }
   for (const id of ['openingHand', 'draw']) rows[id] = {
     ...(rows[id] || {}), base: stats.handBase, intelligence: 1, attributeBaseline: 0, pointsPerIncrease: Math.max(1, stats.handPointsPerIncrease || 1),
