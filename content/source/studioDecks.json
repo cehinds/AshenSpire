@@ -48,7 +48,7 @@
         {
           "op": "block",
           "target": "self",
-          "amount": 11
+          "amount": 5
         },
         {
           "op": "applyStatus",
