@@ -302,6 +302,8 @@ export function OpenConfirmationModal({
     target = '',
     detailsHtml = '',
     detailsNode = null,
+    // Shown as-is under the message, without the bordered details panel (for example card faces).
+    contentNode = null,
     tone = TONE_NORMAL,
     onConfirm,
     onCancel = () =>
@@ -448,7 +450,12 @@ export function OpenConfirmationModal({
             {
                 class: CLASS.bodyPanel,
             },
-            [targetLine, messageCopy, detailsPanel],
+            [
+                targetLine,
+                messageCopy,
+                contentNode,
+                detailsPanel,
+            ],
         );
         const modalBody = buildElement(
             'div',
