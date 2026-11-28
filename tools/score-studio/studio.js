@@ -2018,6 +2018,85 @@ function renderAddFeatureOptions({ pickBest = false } = {}) {
   sel.value = best ? best.value : '';
 }
 
+// One row per numeric upgrade value: the number the upgraded card stores and plays (owner 2026-11-28).
+const UPGRADE_LIST_ID = 'upgrade-features-list';
+const UPGRADE_VALUE_FIELDS = [
+  'amount',
+  'stacks',
+];
+const UPGRADE_VALUE_MAX = 99;
+
+function upgradeValueField(effect)
+{
+  return UPGRADE_VALUE_FIELDS.find((field) => typeof effect?.[field] === 'number' && Number.isFinite(effect[field]));
+}
+
+function upgradeValueRow(effect, index, field)
+{
+  const row = document.createElement('div');
+  row.className = 'feature-row';
+  const name = effect.op === 'applyStatus'
+    ? effect.status
+    : effect.op;
+  row.innerHTML = `<span class="feature-label">Upgrade: <strong>${esc(name)}</strong></span>
+    <div class="feature-controls"><input type="number" min="0" max="${UPGRADE_VALUE_MAX}" value="${esc(effect[field])}"
+      data-upg-index="${index}" data-upg-field="${field}" title="The upgraded card's own number" /></div>`;
+  return row;
+}
+
+function renderUpgradeRows(def)
+{
+  const list = document.getElementById(UPGRADE_LIST_ID);
+  if (!list)
+  {
+    return;
+  }
+  list.replaceChildren();
+  (def.upgrade?.effects || []).forEach((effect, index) =>
+  {
+    const field = upgradeValueField(effect);
+    if (field)
+    {
+      list.appendChild(upgradeValueRow(effect, index, field));
+    }
+  });
+}
+
+function applyUpgradeNumber(burst, target)
+{
+  const index = Number(target.dataset.upgIndex);
+  const field = target.dataset.upgField;
+  if (!Number.isInteger(index) || !UPGRADE_VALUE_FIELDS.includes(field))
+  {
+    return false;
+  }
+  const wanted = Math.max(0, Number(target.value) || 0);
+  applyLiveCardEdit(burst, (d) =>
+  {
+    d.upgrade.effects[index][field] = wanted;
+  });
+  return true;
+}
+
+function wireUpgradeRows()
+{
+  const list = document.getElementById(UPGRADE_LIST_ID);
+  if (!list)
+  {
+    return;
+  }
+  const burst = createEditBurst();
+  list.addEventListener('focusin', () => burst.end());
+  list.addEventListener('input', (e) => applyUpgradeNumber(burst, e.target));
+  list.addEventListener('change', (e) =>
+  {
+    if (applyUpgradeNumber(burst, e.target))
+    {
+      commitLiveCardEdit();
+    }
+  });
+}
+
 function renderInspector() {
   const def = selectedCardDef();
   if (!def)
@@ -2121,6 +2200,8 @@ function renderInspector() {
     }
     list.appendChild(row);
   });
+
+  renderUpgradeRows(def);
 
   (def.keywords || []).forEach((kw, idx) => {
     const row = document.createElement('div');
@@ -5317,6 +5398,7 @@ function wireEvents() {
     else if (rmTag !== undefined) mutateSelectedCard((d) => { d.tags = d.tags.filter((t) => t !== rmTag); });
   });
   // Amount and stack inputs rescore live without rebuilding the list, so focus and spinner holds survive.
+  wireUpgradeRows();
   const featureBurst = createEditBurst();
   const featureList = document.getElementById('active-features-list');
   const applyFeatureNumber = (target) => {
