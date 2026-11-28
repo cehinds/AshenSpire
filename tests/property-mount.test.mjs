@@ -102,12 +102,12 @@ test('a scepter-wielding player\'s own arcane break restores balance.exposure.si
 });
 
 test('after changeEquipment to a sword the same break restores 0; re-equipping mounts once, never twice', () => {
-  // A HERALD WHO CAN ACTUALLY HOLD A SWORD. On the lean span the Herald's own
-  // preset leaves Strength at the baseline of 1 and the straight sword asks 2,
-  // so the changeEquipment below would be refused for a reason that has nothing
-  // to do with property mounting. Still 8 points, still inside 1–4.
+  // A HERALD WHO CAN ACTUALLY HOLD A SWORD. The Herald's own preset leaves
+  // Strength at 0 and the straight sword asks 1, so the changeEquipment below
+  // would be refused for a reason that has nothing to do with property
+  // mounting. Its one point goes to Strength.
   const { combat, card } = fight({ storage: ['straightSword'],
-    attributes: { strength: 2, dexterity: 1, constitution: 1, wisdom: 3, intelligence: 1 } });
+    attributes: { strength: 1, dexterity: 0, constitution: 0, wisdom: 0, intelligence: 0 } });
   const slot = combat.loadout.active.rightHand;
   combat.player.energy = 99;
   dispatch(combat, { type: 'changeEquipment', slotId: 'rightHand', setIndex: slot, pieceId: 'straightSword' });
