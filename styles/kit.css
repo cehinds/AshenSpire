@@ -1888,13 +1888,13 @@ body:has(.reward-veil) .hand-overlay { visibility: hidden; }
    the confirmation shows the chosen cards; its footer answers Add to deck or Send to library (owner 2026-11-20). */
 /* Chosen cards sit in one row when they fit and wrap on a narrow screen; no bordered box. */
 .reward-pick-confirm-cards {
-  --pick-face-max: 9rem;
+  --pick-face-max: 11rem;
   --pick-face-min: 6rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: .6rem;
-  margin: .4rem 0 .5rem;
+  margin: 1rem 0 .5rem;
 }
 .reward-pick-confirm-cards > .reward-pick-confirm-face {
   --card-w: 100%;
