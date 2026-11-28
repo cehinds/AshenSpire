@@ -31,6 +31,7 @@ import { SpellRewardEligible, BalanceSpellRewardWeights } from './spellPoolPolic
 import { ClassCardPoolAllowed, ClassWeaponPoolAllowed } from './classPoolPolicy.js';
 import {
   CARD_REMOVAL_OPTION,
+  CARD_REMOVAL_REFUSALS,
   CardRemovalPrice,
   CardRemovalRefusal,
   CardRemovalShelf,
@@ -38,6 +39,7 @@ import {
   RemoveCardForService,
   VendorStocksCardRemoval,
 } from './cardRemovalService.js';
+import { shopSentence } from './shopKinds.js';
 import { CARD_COPY_OPTION, CARD_COPY_SOURCE, CopyOwnedCard, GrantRelicCardCopies, VendorStocksCardCopy, CardCopyShelf, CardCopyUsesLeft, CardCopyCandidates, CardCopyPrice } from './cardCopyService.js';
 
 // Group members are authored references because the legacy catalog's item tags
@@ -662,7 +664,7 @@ function commitCardRemoval(registries,run,{offerId,index,plan,instanceId})
 {
   if(typeof instanceId!=='string')
   {
-    throw new Error('Choose a card to remove.');
+    throw new Error(shopSentence(CARD_REMOVAL_REFUSALS.noPick));
   }
   const draft=structuredClone(run);
   draft.cinders-=plan.price;

@@ -5,7 +5,8 @@ import { t, UiFullText } from '../strings.js';
 
 const SERVICE_ID = 'cardRemoval';
 const SERVICE_GLYPH = 'frail';
-const SERVICE_ACCENT = '#b9826b';
+// The palette token tokens.json `serviceRemoval`.
+const SERVICE_ACCENT = 'var(--service-removal)';
 const SERVICE_RARITY = 'uncommon';
 const OFFER_CLASSES = Object.freeze([
   'collectible-poker-card',

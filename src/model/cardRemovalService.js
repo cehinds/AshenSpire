@@ -5,12 +5,19 @@
 // and a deck's last card are never removed (cardRemoval.js). Pure model: no document.
 import { canRemoveDeckCard, removeDeckCard } from './cardRemoval.js';
 import { PricedShops } from './liveShopPrices.js';
+import { shopSentence } from './shopKinds.js';
 
 /** The option a trader shelf carries for this service. */
 export const CARD_REMOVAL_OPTION = Object.freeze({ kind: 'cardRemovals', id: 'cardRemoval' });
 
 const DEFAULT_USES = 1;
 const SMALLEST_DECK_AFTER_REMOVAL = 1;
+// The refusals' uiStrings rows.
+export const CARD_REMOVAL_REFUSALS = Object.freeze({
+  noCard: 'cardRemoval.refuse.noCard',
+  notRemovable: 'cardRemoval.refuse.notRemovable',
+  noPick: 'cardRemoval.refuse.noPick',
+});
 
 /** CardRemovalRule(run) -> { uses } when the run's shops content turns the service on, else null. */
 export function CardRemovalRule(run)
@@ -75,7 +82,7 @@ export function CardRemovalRefusal(run, instanceId)
 {
   if (!CardRemovalCandidates(run).length)
   {
-    return 'You have no card to remove.';
+    return shopSentence(CARD_REMOVAL_REFUSALS.noCard);
   }
   if (typeof instanceId !== 'string')
   {
@@ -84,7 +91,7 @@ export function CardRemovalRefusal(run, instanceId)
   const chosen = CardRemovalCandidates(run).some((card) => card.instanceId === instanceId);
   return chosen
     ? ''
-    : 'That card cannot be removed.';
+    : shopSentence(CARD_REMOVAL_REFUSALS.notRemovable);
 }
 
 /**
@@ -96,7 +103,7 @@ export function RemoveCardForService(run, instanceId)
   const card = CardRemovalCandidates(run).find((candidate) => candidate.instanceId === instanceId);
   if (!card || !removeDeckCard(run, instanceId, { keepOne: true }))
   {
-    throw new Error('That card cannot be removed.');
+    throw new Error(shopSentence(CARD_REMOVAL_REFUSALS.notRemovable));
   }
   const bought = Number.isSafeInteger(run.removesPurchased)
     ? run.removesPurchased
