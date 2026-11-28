@@ -114,3 +114,13 @@ test('sceneUrl: query targets index.html, a path is served as is', () => {
   assert.equal(sceneUrl('http://127.0.0.1:9', '?shot=combat'), 'http://127.0.0.1:9/index.html?shot=combat');
   assert.equal(sceneUrl('http://127.0.0.1:9', '/tools/hud-component-studio/index.html'), 'http://127.0.0.1:9/tools/hud-component-studio/index.html');
 });
+test('select and fill need a selector and a string value; editorWrite is a boolean', () =>
+{
+  const acted = action => spec({ scenes: [scene({ actions: [action] })] });
+  assert.deepEqual(validateSpec(acted({ select: { selector: '.pick', value: 'cards' } })), []);
+  assert.deepEqual(validateSpec(acted({ fill: { selector: '.id', value: '' } })), []);
+  assert.match(validateSpec(acted({ select: { selector: '.pick' } })).join(), /select needs/);
+  assert.match(validateSpec(acted({ fill: { value: 'x' } })).join(), /fill needs/);
+  assert.deepEqual(validateSpec(spec({ editorWrite: true })), []);
+  assert.match(validateSpec(spec({ editorWrite: 'yes' })).join(), /editorWrite/);
+});
