@@ -18,6 +18,7 @@ function shippedWebp(id, why = id) {
 import { contentBundle } from '../src/content/index.js';
 import { prologueConfig, prologueRows, prologueCopy, prologueTint, prologueDestination, prologueSequence, prologueResumePosition, prologueSceneArt, prologueScenePreset, prologueBoxBackground, PROLOGUE_PREFIX, shouldPlayPrologue, pendingPrologueScene, migratePrologueState, PROLOGUE_STATE_VERSION, PROLOGUE_V1_SCENE_IDS, PROLOGUE_DEFAULTS, PROLOGUE_ART_IDS, PROLOGUE_LAYOUTS, PROLOGUE_TEXT_POSITIONS, PROLOGUE_SLOT_IDS, PROLOGUE_STAGE_FIELDS, prologueStaging, prologueFreeSlot, prologueSceneCopy, prologueSceneClear, prologueReorderChanges, prologueSlotPayload, prologueSlotChanges, prologueStagedOrder, PROLOGUE_MUSIC } from '../src/model/prologue.js';
 import { advancedConfigExport, parseAdvancedConfigFile, configuredContentBundle } from '../src/model/advancedConfig.js';
+import { startingStatBounds } from '../src/model/startingStatConfig.js';
 import { advancedSubgroups } from '../src/ui/models/AdvancedSettingsGroups.js';
 import { createRunState, serializeRun, deserializeRun } from '../src/model/state.js';
 import { createRegistries } from '../src/model/registries.js';
@@ -321,26 +322,46 @@ test('the cut scene yields to the scene that inherited its keys, and never overw
 
 test('a raised row floor costs that row, not the whole file', () => {
   const warnings = [];
+  // The shipped one-point span (owner, 2026-11-28) has no floor above the row's own minimum, so this case
+  // runs on the eight-point lean span the floors were written for: baseline 1, three to place, 1-4.
+  const EIGHT_POINT = { baseline: 1, bonusPool: 3, minimum: 1, maximum: 4 };
+  const EIGHT_POINT_PRESETS = {
+    reaver: { strength: 3, dexterity: 1, constitution: 2, wisdom: 1, intelligence: 1 },
+    starseer: { strength: 1, dexterity: 1, constitution: 1, wisdom: 2, intelligence: 3 },
+    herald: { strength: 1, dexterity: 1, constitution: 2, wisdom: 3, intelligence: 1 },
+    rogue: { strength: 1, dexterity: 3, constitution: 2, wisdom: 1, intelligence: 1 },
+  };
+  const EIGHT_POINT_REQUIREMENTS = { straightSword: 2, greatsword: 3, dagger: 2, ashStaff: 3 };
+  const OFFERED = ['lean', 'assign'];
+  const raisedKit = { ...contentBundle,
+    creationModes: contentBundle.creationModes.map(row => OFFERED.includes(row.id) ? { ...row, ...EIGHT_POINT } : row),
+    attributeRules: { ...contentBundle.attributeRules, presets: { ...contentBundle.attributeRules.presets,
+      ...Object.fromEntries(OFFERED.map(id => [id, EIGHT_POINT_PRESETS])) } },
+    equipment: { ...contentBundle.equipment, equipmentRequirements: contentBundle.equipment.equipmentRequirements.map(row =>
+      row.itemId in EIGHT_POINT_REQUIREMENTS ? { ...row, minimum: EIGHT_POINT_REQUIREMENTS[row.itemId] } : row) } };
+  const floor = startingStatBounds(raisedKit, 'lean').min;
+  const below = floor - 1;
+  assert.ok(below >= 1, 'fixture: the raised floor sits above the row minimum');
   const changes = parseAdvancedConfigFile(JSON.stringify({schemaVersion:1, game:'Ashen Spire', overrides:{
-    'gameConfig.startingStats.lean.total': 4,            // floor was the attribute count, is now the kit floor
+    'gameConfig.startingStats.lean.total': below,
     'gameConfig.prologue.scenes.5.text': 'Still imported',
-  }}), contentBundle, {}, [], warnings);
-  assert.equal(changes['gameConfig.startingStats.lean.total'],7,'clamped to the floor, not refused');
+  }}), raisedKit, {}, [], warnings);
+  assert.equal(changes['gameConfig.startingStats.lean.total'],floor,'clamped to the floor, not refused');
   assert.equal(changes['gameConfig.prologue.scenes.step.text'],'Still imported','the rest of the file landed');
   assert.equal(warnings.length,1);
-  assert.match(warnings[0],/4 is below the 7 this version requires and was raised to 7/);
+  assert.match(warnings[0],new RegExp(`${below} is below the ${floor} this version requires and was raised to ${floor}`));
 
   // A class cell below its kit floor skips that CLASS's table — raising one
   // cell would break the set's total — and says so, while everything else lands.
   const more = [];
   const kept = parseAdvancedConfigFile(JSON.stringify({schemaVersion:1, game:'Ashen Spire', overrides:{
-    'gameConfig.attributeRules.presets.lean.starseer.intelligence': 2,
-    'gameConfig.attributeRules.presets.lean.starseer.strength': 4,
+    'gameConfig.attributeRules.presets.lean.starseer.intelligence': 0,
+    'gameConfig.attributeRules.presets.lean.starseer.strength': 1,
     'gameConfig.prologue.scenes.0.text': 'Still imported',
   }}), contentBundle, {}, [], more);
   assert.deepEqual(Object.keys(kept),['gameConfig.prologue.scenes.warmth.text']);
   assert.equal(more.length,1);
-  assert.match(more[0],/Starseer — Intelligence: 2 is below the 3 this class's starting kit asks for/);
+  assert.match(more[0],/Starseer — Intelligence: 0 is below the 1 this class's starting kit asks for/);
   assert.match(more[0],/Everything else in the file was imported/);
 });
 
