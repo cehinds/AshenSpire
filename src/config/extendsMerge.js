@@ -113,7 +113,7 @@ export class ExtendsResolver
 
     HasTemplate(id)
     {
-        return !isNoteKey(id) && Object.hasOwn(this.templates, id);
+        return typeof id === 'string' && !isNoteKey(id) && Object.hasOwn(this.templates, id);
     }
 
     // { value, problems } for one template with its own chain merged in.
