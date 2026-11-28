@@ -310,6 +310,8 @@ export async function main(argv) {
   try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('/opt/node-tools/node_modules/playwright/index.js')); }
 
   let browser = null, after = null, before = null, worktree = null, tmpRoot = null;
+  // Opt-in: serve the local-only /__content/ API, so Score Studio's Game content tab can load.
+  const editorWrite = spec.editorWrite === true;
   try {
     if (opts.base) {
       tmpRoot = mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'qa-base-'));
@@ -317,9 +319,23 @@ export async function main(argv) {
       execFileSync('git', ['worktree', 'add', '--detach', worktree, opts.base], { cwd: ROOT, stdio: 'pipe' });
       // the art packs live in the untracked .art-cache; share it so the base tree draws the same art
       if (existsSync(join(ROOT, '.art-cache'))) symlinkSync(join(ROOT, '.art-cache'), join(worktree, '.art-cache'), 'junction');
-      before = await serve({ root: worktree, port: 0, open: false, quiet: true, host: '127.0.0.1' });
+      before = await serve({
+        root: worktree,
+        port: 0,
+        open: false,
+        quiet: true,
+        host: '127.0.0.1',
+        editorWrite,
+      });
     }
-    after = await serve({ root: ROOT, port: 0, open: false, quiet: true, host: '127.0.0.1' });
+    after = await serve({
+      root: ROOT,
+      port: 0,
+      open: false,
+      quiet: true,
+      host: '127.0.0.1',
+      editorWrite,
+    });
     browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
     const urlOf = (s) => s.url.replace(/\/$/, '');
     const runs = [];

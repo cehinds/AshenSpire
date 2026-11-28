@@ -1,0 +1,282 @@
+{
+  "request": "Add a Wording section to Score Studio's Game content editor for editing every player-facing sentence in content/source/uiStrings.csv: search by key or text, group by key prefix (status., combat., card. and so on), edit text with a live {token} preview filled from sample values, flag rows whose tokens no longer match what the code passes, and keep the CSV's comments, order and format byte-for-byte except the edited cells. Saving goes through the existing editor save path and check. Lint new text against the owner's copy rules (short, plain, no em dashes) with the rule list in JSON. All Studio labels and messages from JSON.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "wording-section-opens-grouped",
+      "url": "/tools/score-studio/?contentSection=wording",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Rows are grouped by key prefix (30 or more groups)",
+          "selector": ".ce-wording-group",
+          "min": 30
+        },
+        {
+          "kind": "text",
+          "label": "The combat group is there",
+          "selector": ".ce-wording-list",
+          "includes": "combat"
+        },
+        {
+          "kind": "count",
+          "label": "One text box per form: short, full, tip",
+          "selector": "textarea.ce-wording-text",
+          "eq": 3
+        },
+        {
+          "kind": "text",
+          "label": "The form says how often code asks for the row",
+          "selector": ".ce-wording-form",
+          "includes": "Calls in code"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0
+        },
+        {
+          "kind": "within",
+          "label": "The form stays inside the page width",
+          "selector": ".ce-wording-form",
+          "container": "body"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The content editor failed to open",
+          "selector": ".ce-open-error"
+        },
+        {
+          "kind": "text",
+          "label": "The status line shows a server or save error",
+          "selector": ".ce-status",
+          "matches": "Not valid JSON|cannot be edited|npm run play|Could not"
+        }
+      ]
+    },
+    {
+      "name": "edit-shows-preview-lint-and-token-flag",
+      "url": "/tools/score-studio/?contentSection=wording",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "click": ".ce-wording-row[title=\"combat.card.splitDamage\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": "textarea.ce-wording-text"
+        },
+        {
+          "key": "End"
+        },
+        {
+          "key": " "
+        },
+        {
+          "key": "—"
+        },
+        {
+          "key": " "
+        },
+        {
+          "key": "{"
+        },
+        {
+          "key": "x"
+        },
+        {
+          "key": "}"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Preview fills {amount} from the samples",
+          "selector": ".ce-wording-preview",
+          "includes": "12 damage"
+        },
+        {
+          "kind": "visible",
+          "label": "A token with no sample is marked",
+          "selector": ".ce-wording-token.is-unsampled"
+        },
+        {
+          "kind": "text",
+          "label": "The em dash breaks a copy rule",
+          "selector": ".ce-wording-lint",
+          "includes": "No em or en dashes"
+        },
+        {
+          "kind": "text",
+          "label": "A token code does not pass is flagged",
+          "selector": ".ce-wording-problem",
+          "includes": "does not pass {x}"
+        },
+        {
+          "kind": "visible",
+          "label": "The Not saved pill shows",
+          "selector": ".ce-dirty"
+        },
+        {
+          "kind": "visible",
+          "label": "The edited row is marked in the list",
+          "selector": ".ce-wording-row.is-edited"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0
+        },
+        {
+          "kind": "within",
+          "label": "The form stays inside the page width",
+          "selector": ".ce-wording-form",
+          "container": "body"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The content editor failed to open",
+          "selector": ".ce-open-error"
+        },
+        {
+          "kind": "text",
+          "label": "The status line shows a server or save error",
+          "selector": ".ce-status",
+          "matches": "Not valid JSON|cannot be edited|npm run play|Could not"
+        }
+      ]
+    },
+    {
+      "name": "search-by-text",
+      "url": "/tools/score-studio/?contentSection=wording",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "click": ".ce-search"
+        },
+        {
+          "key": "C"
+        },
+        {
+          "key": "i"
+        },
+        {
+          "key": "n"
+        },
+        {
+          "key": "d"
+        },
+        {
+          "key": "e"
+        },
+        {
+          "key": "r"
+        },
+        {
+          "key": "s"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Search finds rows whose text says Cinders",
+          "selector": ".ce-wording-row",
+          "min": 5
+        },
+        {
+          "kind": "count",
+          "label": "Search opens only the groups with matches",
+          "selector": ".ce-wording-group.is-open",
+          "min": 2
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The content editor failed to open",
+          "selector": ".ce-open-error"
+        },
+        {
+          "kind": "text",
+          "label": "The status line shows a server or save error",
+          "selector": ".ce-status",
+          "matches": "Not valid JSON|cannot be edited|npm run play|Could not"
+        }
+      ]
+    }
+  ]
+}
