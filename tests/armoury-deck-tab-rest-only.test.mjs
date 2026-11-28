@@ -32,10 +32,11 @@ function armouryDom(dom) {
   }
 }
 const textOf = node => String(node.outerHTML ?? "");
-function clickDeckTab(dom, run, options = {}) {
+// The hint names a door only while deck editing is on (balanceDeck.json `editing` is off by default).
+function clickDeckTab(dom, run, options = {}, settings = { equipView: 'hybrid', deckEditing: true }) {
   const app = dom.document.createElement('main');
   dom.document.body.replaceChildren(app);
-  mountEquipment(app, { registries: REG, run, meta: { settings: { equipView: 'hybrid' } }, inCombat: false, onClose() {}, onChange() {}, ...options });
+  mountEquipment(app, { registries: REG, run, meta: { settings }, inCombat: false, onClose() {}, onChange() {}, ...options });
   const tab = dom.document.body.querySelector('[data-modal-tab="deck"]');
   assert.ok(tab, 'the Deck tab exists');
   tab.click();
