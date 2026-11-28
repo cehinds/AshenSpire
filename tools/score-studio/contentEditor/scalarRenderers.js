@@ -100,3 +100,23 @@ export class SelectRenderer extends FieldRenderer
         return select;
     }
 }
+
+const CHECKBOX_TYPE = 'checkbox';
+
+export class BooleanRenderer extends FieldRenderer
+{
+    Control(field, value, context)
+    {
+        const box = El('input', {
+            className: this.classes.control,
+            attributes: {
+                type: CHECKBOX_TYPE,
+            },
+            on: {
+                change: () => context.onChange(box.checked),
+            },
+        });
+        box.checked = value === true;
+        return box;
+    }
+}
