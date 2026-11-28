@@ -19,6 +19,8 @@
   "ship": {
     "$note": "Ship in Studio runs this owner script; the pull request link is read from its output.",
     "script": "tools/owner/ship.mjs",
+    "dryRunVariable": "ASHEN_SHIP_DRY_RUN",
+    "dryRunFlag": "--dry-run",
     "pullUrlPattern": "https://github\\.com/\\S+/pull/\\d+",
     "environment": {
       "GIT_TERMINAL_PROMPT": "0"

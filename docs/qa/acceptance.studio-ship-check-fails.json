@@ -1,0 +1,90 @@
+{
+  "request": "Add a change list and a Ship button to Score Studio. The change list shows every content file the owner changed compared with origin/dev, with a readable per-entry diff (entry name, field, old value, new value) for JSON and CSV. Ship runs the existing owner ship command through the content editor server, streams its progress into Studio, and shows the PR link when done. It refuses while the content check fails or a save is pending, with plain messages.",
+  "editorWrite": true,
+  "$note": "Run with one invalid edit not yet in dev: games/ashenspire/packs/core/routes.json restsPerAct 3 to 4, which the game pack check rejects. Ship is a dry run here.",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "ship-refuses-failed-check",
+      "url": "/tools/score-studio/",
+      "ready": "#studio-menubar",
+      "settleMs": 1000,
+      "actions": [
+        {
+          "click": "#studio-menubar > .studio-menu > button:text-is(\"View\")"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-changes-toggle"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "click": ".ce-ship-button"
+        },
+        {
+          "wait": {
+            "ms": 150000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Ship stops with a plain message",
+          "selector": ".ce-ship-status",
+          "includes": "Ship stopped. See the lines above."
+        },
+        {
+          "kind": "text",
+          "label": "The log names the failed check and says nothing was shipped",
+          "selector": ".ce-ship-log",
+          "matches": "FAIL Build game packs[sS]*A check failed, so nothing was shipped"
+        },
+        {
+          "kind": "within",
+          "label": "Log stays inside the screen",
+          "selector": ".ce-ship-log",
+          "container": "body"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Ship ran past the failed check",
+          "selector": ".ce-ship-log",
+          "includes": "Checks passed"
+        }
+      ]
+    }
+  ]
+}

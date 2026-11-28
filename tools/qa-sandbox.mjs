@@ -305,6 +305,8 @@ export async function main(argv) {
   const outDir = resolve(opts.out);
   mkdirSync(outDir, { recursive: true });
   const { serve } = await import('./serve.mjs');
+  // Ship from Studio only lists its edits here; a browser test must never push or open a PR.
+  if (spec.editorWrite === true) process.env.ASHEN_SHIP_DRY_RUN = '1';
   const require = createRequire(import.meta.url);
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('/opt/node-tools/node_modules/playwright/index.js')); }
@@ -320,7 +322,8 @@ export async function main(argv) {
       before = await serve({ root: worktree, port: 0, open: false, quiet: true, host: '127.0.0.1', editorWrite: spec.editorWrite === true });
     }
     after = await serve({ root: ROOT, port: 0, open: false, quiet: true, host: '127.0.0.1', editorWrite: spec.editorWrite === true });
-    browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
+    // QA_BROWSER_CHANNEL (msedge, chrome) uses an installed browser when Playwright's own is missing.
+    browser = await chromium.launch({ channel: process.env.QA_BROWSER_CHANNEL || undefined, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
     const urlOf = (s) => s.url.replace(/\/$/, '');
     const runs = [];
     for (const vp of spec.viewports) {

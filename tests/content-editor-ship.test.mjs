@@ -276,3 +276,20 @@ test('RunShipScript runs the configured script with the title and reads both str
     assert.equal(code, 3);
     assert.deepEqual(lines.sort(), [SHIP_TITLE, 'warned'].sort());
 });
+
+test('the dry-run variable makes the ship script only list its edits', async () =>
+{
+    const root = tempRoot();
+    writeRepoFile(root, CONTENT_API.ship.script, 'console.log(process.argv.slice(2).join("|"));');
+    const lines = [];
+    process.env[CONTENT_API.ship.dryRunVariable] = '1';
+    try
+    {
+        await RunShipScript(root, SHIP_TITLE, (line) => lines.push(line));
+    }
+    finally
+    {
+        delete process.env[CONTENT_API.ship.dryRunVariable];
+    }
+    assert.deepEqual(lines, [`${CONTENT_API.ship.dryRunFlag}|${SHIP_TITLE}`]);
+});

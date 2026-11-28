@@ -71,6 +71,22 @@ export class ShipJob
     }
 }
 
+// The QA sandbox sets the dry-run variable so a browser test can never push or open a PR.
+function shipArguments(root, title)
+{
+    const dryRun = process.env[SHIP.dryRunVariable]
+        ? [SHIP.dryRunFlag]
+        : [];
+    const titleWords = title
+        ? [title]
+        : [];
+    return [
+        resolve(root, SHIP.script),
+        ...dryRun,
+        ...titleWords,
+    ];
+}
+
 function followLines(stream, onLine)
 {
     createInterface({ input: stream }).on(PROCESS_EVENTS.line, onLine);
@@ -83,12 +99,7 @@ export function RunShipScript(
     onLine,
 )
 {
-    const args = [
-        resolve(root, SHIP.script),
-        ...(title
-            ? [title]
-            : []),
-    ];
+    const args = shipArguments(root, title);
     const child = spawn(process.execPath, args, {
         cwd: root,
         env: {

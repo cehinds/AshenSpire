@@ -160,3 +160,15 @@ body.studio-body .ce-check {
 body.studio-body .ce-check .is-pass { color: var(--st-muted); }
 body.studio-body .ce-check .is-fail { color: var(--st-bad); font-weight: 700; }
 body.studio-body .ce-open-error { padding: var(--studio-gap-4); color: var(--st-bad); }
+/* Phones: the entry list sits above the form instead of squeezing it. */
+@media (max-width: 600px) {
+  body.studio-body .ce-toolbar { flex-wrap: wrap; }
+  body.studio-body .ce-body { flex-direction: column; }
+  body.studio-body .ce-list-pane {
+    width: auto;
+    max-height: 30vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--st-border);
+  }
+  body.studio-body .ce-form-pane { min-height: 0; padding: var(--studio-gap-3); }
+}
