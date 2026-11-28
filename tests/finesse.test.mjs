@@ -16,8 +16,13 @@ function strongNotQuick() {
   ctx.player.ratings = { ar: 4, dr: 1, pr: 1, ward: 0, poise: 0 };
   return ctx;
 }
-// Base 6 halves to 3 (Core base-damage scale, ceil) before the Attack rating adds, so each hit below is 3 + AR.
-const raw = (ctx, cardId) => profileDamageReceipt(ctx, ctx.player, ctx.enemies[0], 6, { cardId, combatProfile: physical }).raw;
+// Owner ruling 2026-11-28: Core plays the base 1:1, so each hit below is HIT_BASE + AR.
+const HIT_BASE = 6;
+function raw(ctx, cardId)
+{
+  const carrier = { cardId, combatProfile: physical };
+  return profileDamageReceipt(ctx, ctx.player, ctx.enemies[0], HIT_BASE, carrier).raw;
+}
 
 test('Twinblade Flurry is a finesse card', () => {
   assert.ok(resolveCard(baseRegistries, { cardId: 'twinbladeFlurry' }).tags.includes('finesse'));
@@ -25,22 +30,22 @@ test('Twinblade Flurry is a finesse card', () => {
 
 test('a finesse hit scales with Dexterity, an ordinary hit with Strength', () => {
   const ctx = strongNotQuick();
-  assert.equal(raw(ctx, 'core.strike'), 3 + 4, 'Strength-driven Attack rating');
-  assert.equal(raw(ctx, 'twinbladeFlurry'), 3 + 1, 'Dexterity-driven Attack rating');
+  assert.equal(raw(ctx, 'core.strike'), HIT_BASE + 4, 'Strength-driven Attack rating');
+  assert.equal(raw(ctx, 'twinbladeFlurry'), HIT_BASE + 1, 'Dexterity-driven Attack rating');
 });
 
 test('a fight on Core 2 rules version 1 keeps Strength scaling for finesse', () => {
   const ctx = strongNotQuick();
   ctx.core2ActionRulesVersion = 1;
-  assert.equal(raw(ctx, 'twinbladeFlurry'), 3 + 4);
+  assert.equal(raw(ctx, 'twinbladeFlurry'), HIT_BASE + 4);
 });
 
 test('a Finesse weapon uses Dexterity for an ordinary attack only under action policy v2', () => {
   const ctx = strongNotQuick();
   ctx.loadout.sets.rightHand[0] = 'dagger';
-  assert.equal(raw(ctx, 'core.strike'), 3 + 1);
+  assert.equal(raw(ctx, 'core.strike'), HIT_BASE + 1);
   ctx.core2ActionRulesVersion = 1;
-  assert.equal(raw(ctx, 'core.strike'), 3 + 4);
+  assert.equal(raw(ctx, 'core.strike'), HIT_BASE + 4);
 });
 
 test('the finesse view swaps only the attribute part of the Attack rating', () => {
