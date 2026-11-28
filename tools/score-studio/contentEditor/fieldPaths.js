@@ -18,7 +18,11 @@ function isContainer(value)
 }
 
 /** Sets `path` in place; an existing key keeps its position and undefined removes the key. */
-export function SetFieldValue(entry, path, value)
+export function SetFieldValue(
+    entry,
+    path,
+    value,
+)
 {
     const parts = pathParts(path);
     if (parts.length === 0)

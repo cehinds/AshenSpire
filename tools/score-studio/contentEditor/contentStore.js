@@ -6,7 +6,11 @@ const FOLDER_SEPARATOR = '/';
 export class ContentStore
 {
     /** `api` is a ContentApi; `indent` is the files' JSON indent; `onChange` runs after edits. */
-    constructor(api, indent, onChange)
+    constructor(
+        api,
+        indent,
+        onChange,
+    )
     {
         this.api = api;
         this.indent = indent;
@@ -18,7 +22,15 @@ export class ContentStore
     {
         if (!this.files.has(path))
         {
-            this.files.set(path, new OpenFileStore(path, this.api, this.indent, this.onChange));
+            this.files.set(
+                path,
+                new OpenFileStore(
+                    path,
+                    this.api,
+                    this.indent,
+                    this.onChange,
+                ),
+            );
         }
         return this.files.get(path);
     }
