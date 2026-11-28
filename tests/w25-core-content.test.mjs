@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries, resolveCard } from '../src/model/registries.js';
 import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries, projectGameCard } from '../src/model/gameProfile.js';
@@ -10,6 +11,7 @@ import { fixCoreMechanics } from '../src/content/generated/fixCoreMechanics.js';
 import { dispatch } from '../src/engine/combat.js';
 import { applyStatus } from '../src/engine/statuses.js';
 import { w25Fight } from './helpers/w25-rules-contract.mjs';
+import { ReadComposedSource } from '../tools/lib/featureSources.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
 const cards = read('games/ashenspire/packs/core/cards.json');
@@ -39,7 +41,7 @@ test('current card effects and base/upgrade prices follow JSON under every resou
 });
 
 test('current Ward routing and spell cost/flux rules reach runtime from JSON', () => {
-  const source = read('content/source/fixCoreMechanics.json');
+  const source = ReadComposedSource(fileURLToPath(new URL('../content/source/', import.meta.url)), 'fixCoreMechanics.json');
   for (const key of ['ward', 'spellCosts', 'elementFlux']) assert.deepEqual(fixCoreMechanics[key], source[key], key);
 });
 

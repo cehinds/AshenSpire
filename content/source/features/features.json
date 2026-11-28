@@ -1,0 +1,34 @@
+{
+  "$note": "The feature registry. Each feature is one file in a family folder; a feature's rules use the methods in methods.json and start from a template in templates.json.",
+  "version": 1,
+  "families": {
+    "defense": {
+      "label": "Defense",
+      "hint": "What stands between a hit and HP: Block, Ward, Bonus Poise, Poise and Staggered."
+    }
+  },
+  "events": {
+    "damageTaken": "When it takes damage",
+    "ownerTurnStart": "At the start of its turn",
+    "ownerTurnEnd": "At the end of its turn",
+    "gained": "When it gains this",
+    "poiseBroken": "When its Poise breaks"
+  },
+  "pipelines": {
+    "file": "content/source/mechanics/protection.json",
+    "hint": "The order a hit meets each damage stage. Each stage is a method from methods.json."
+  },
+  "problems": {
+    "unknownTemplate": "{name} is not a template.",
+    "templateCycle": "Template {name} extends itself.",
+    "duplicateFeature": "Another feature already uses the id {id}.",
+    "unknownRequirement": "Needs {required}, which is not a feature.",
+    "unknownEvent": "{event} is not an event.",
+    "unknownMethod": "{method} is not a method.",
+    "unknownParam": "{name} is not a setting of this method.",
+    "missingParam": "This method needs a value for {name}.",
+    "unknownToken": "{token} is not one of this feature's values.",
+    "unknownField": "{path} is not in this feature.",
+    "requirementOff": "Needs {required}, which is switched off, so this feature is off too."
+  }
+}
