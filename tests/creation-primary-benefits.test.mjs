@@ -47,7 +47,9 @@ test('each primary point adds one to its main stats and no other main stat', () 
       assert.equal(value({ ...run.attributes, [attribute]: run.attributes[attribute] + 1 }) - value(run.attributes), attribute === owner ? 1 : 0, `${attribute} -> ${id}`);
     }
   }
-  assert.deepEqual(run.attributes, { strength: 3, dexterity: 1, constitution: 2, wisdom: 1, intelligence: 1 });
+  // The fixture is the stock lean Reaver (owner, 2026-11-28: 1 Strength, 0 elsewhere).
+  assert.deepEqual(run.attributes, contentBundle.attributeRules.presets.lean.reaver);
+  assert.deepEqual(run.attributes, { strength: 1, dexterity: 0, constitution: 0, wisdom: 0, intelligence: 0 });
 });
 
 test('primary faces name the main bonus while secondary benefits remain inspectable', () => {
