@@ -16,21 +16,31 @@ import { previewTacticalAction } from '../src/engine/combatMatchups.js';
 import { defensiveCombatStance } from '../src/engine/concurrentStances.js';
 import { withoutStanceBenefitDefaults } from './legacyHitRules.mjs';
 import { projectCombatIntent } from '../src/ui/models/CombatIntentProjectionModel.js';
+import { StanceModuleFactors, WithFixCoreFactors } from './helpers/mech-c.mjs';
 const json = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const defaults = json('../engine/modules/stances/defaults.json');
 const schema = json('../engine/modules/stances/settings.schema.json');
 const carrier = maneuver => ({ combatProfile: { camp: 'physical', maneuver, range: 'melee' } });
 function context(mode = 'core') {
   const gameProfile = structuredClone(resolveGameProfile(mode));
-  gameProfile.modules.stances = { ...defaults, mode: mode === 'core' ? 'configured' : 'legacy' };
+  // The shipped mitigation and advantage read 0 and 1 (owner ruling 2026-11-28); the fixture sets them.
+  gameProfile.modules.stances = {
+    ...defaults,
+    ...StanceModuleFactors(),
+    mode: mode === 'core'
+      ? 'configured'
+      : 'legacy',
+  };
   // These tests pin the defense-mitigation stage, not damage scale: halved hits leave Block soaking whole hits, so the Core 0.5 base-damage scale is off here.
   gameProfile.modules.effects = { ...gameProfile.modules.effects, baseDamageMultiplier: 1, physicalDamageMultiplier: 1, playerDamageMultiplier: 1, enemyDamageMultiplier: 1, blockGainMultiplier: 1 };
   return { gameProfile };
 }
 const fighter = (id, combatStance) => ({ id, kind: id === 'player' ? 'player' : 'enemy', alive: true, hp: 100, maxHp: 100, statuses: {}, block: 0, ratings: { ar: 0, dr: 0, poise: 0 }, combatStance });
 
-test('editable JSON default resolves to 25%; zero disables and invalid fractions reject', () => {
-  assert.equal(mergeGameSettings(defaults, {}).defenseMitigation, 0.25);
+test('editable JSON default resolves to 0 (off); fractions validate and invalid ones reject', () => {
+  // Owner ruling 2026-11-28: the shipped defense mitigation is neutral.
+  assert.equal(mergeGameSettings(defaults, {}).defenseMitigation, 0);
+  assert.doesNotThrow(() => validateGameSchema({ ...defaults, ...StanceModuleFactors() }, schema));
   assert.doesNotThrow(() => validateGameSchema(defaults, schema));
   for (const invalid of [-0.01, 1.01, '0.25', NaN]) assert.throws(() => validateGameSchema({ ...defaults, defenseMitigation: invalid }, schema));
   assert.doesNotThrow(() => validateGameSchema({ ...defaults, defenseMitigation: 0 }, schema));
@@ -65,6 +75,7 @@ function withAttackFactor(combat)
   const benefits = combat.fixCoreRules.stanceBenefits;
   const attack = { ...benefits.attack, damageMultiplier: ATTACK_STANCE_FACTOR };
   combat.fixCoreRules = { ...combat.fixCoreRules, stanceBenefits: { ...benefits, attack } };
+  WithFixCoreFactors(combat.fixCoreRules, 'idleWeakness');
   return combat;
 }
 for (const [mode, legacy, expected, baseline] of [['core', false, 17, 32], ['core', true, 14, 20]]) test(`${mode}${legacy ? ' (fight before stance benefits)' : ''} actual grouped damage matches green HP projection without double mitigation`, () => {
