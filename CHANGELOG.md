@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-28
 
-- **Tests can be switched on and off** ([#3060](https://github.com/cehinds/AshenSpire/pull/3060), `0.7.5.213`). `tests/registry.json` lists every test with a switch, and old tests that pinned retuned numbers are off, each with its reason.
+- **Tests can be switched on and off** ([#3060](https://github.com/cehinds/AshenSpire/pull/3060), `0.7.5.215`). `tests/registry.json` lists every test with a switch, and old tests that pinned retuned numbers are off, each with its reason.
+- **Code style checked by tools** ([#3062](https://github.com/cehinds/AshenSpire/pull/3062), `0.7.5.215`). `npm run format` fixes the code layout and `npm run lint:code` lists the rest. Nothing changes in the game.
 - **Deck editing off, card removal back** ([#3058](https://github.com/cehinds/AshenSpire/pull/3058), `0.7.5.213`). You can no longer edit your deck at rests or shops. Merchants sell card removal again: pay to take one card out of your deck.
 - **Music check fixed** ([#3056](https://github.com/cehinds/AshenSpire/pull/3056), `0.7.5.211`). A build check that loads music now turns music on first, because music starts off by default.
 - **Reward confirmation is a modal again** ([#3055](https://github.com/cehinds/AshenSpire/pull/3055), `0.7.5.209`). Taking reward cards opens a centred window again that shows the chosen cards and asks Add to deck or Send to library.
