@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { CreateSourceFormatter, FormatSource } from './format.mjs';
 import { AuditNames, CreateProgram, IsAuthoredSource } from './naming.mjs';
+import { AuditStyle } from './style.mjs';
+import { FixStyle } from './style-fix.mjs';
+
+const STYLE_CASES = JSON.parse(readFileSync(new URL('style-cases.json', import.meta.url), 'utf8'));
 
 function fixtures(t, source)
 {
@@ -191,4 +195,33 @@ test('invalid formatter configuration is refused by the pinned plugin', () =>
         () => CreateSourceFormatter({ misspelledOption: true }),
         /formatting\.json\.misspelledOption/,
     );
+});
+
+test('each style rule reports its bad case', () =>
+{
+    for (const { rule, source } of STYLE_CASES.bad)
+    {
+        const problems = AuditStyle('case.js', source);
+        assert.ok(
+            problems.some(problem => problem.includes(`: ${rule}: `)),
+            `${rule}: ${problems.join(' | ')}`,
+        );
+    }
+});
+
+test('style-compliant sources report nothing', () =>
+{
+    for (const source of STYLE_CASES.good)
+    {
+        assert.deepEqual(AuditStyle('case.js', source), []);
+    }
+});
+
+test('the style fixer splits lists, nested objects and ternaries', () =>
+{
+    for (const { before, after } of STYLE_CASES.fix)
+    {
+        assert.equal(FixStyle('case.js', before), after);
+        assert.deepEqual(AuditStyle('case.js', after), []);
+    }
 });
