@@ -89,7 +89,7 @@
       "insertToken": "+ Value",
       "insertTokenTitle": "Put a value in the text where the cursor is",
       "previewLabel": "Shows as: ",
-      "saveHeld": "Not saved. Fix the {count} red fields first.",
+      "saveHeld": "Not saved. Fix the red fields first ({count} left).",
       "messageJoiner": " ",
       "listJoiner": ", "
     },
