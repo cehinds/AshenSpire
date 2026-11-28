@@ -26,6 +26,7 @@ import { deckEditorDoors } from '../src/ui/models/DeckEditorModel.js';
 import { CARD_REMOVAL_OPTION, CardRemovalCandidates } from '../src/model/cardRemovalService.js';
 import { CardRemovalRows } from '../src/ui/components/cardRemovalModal.js';
 import { mountConfiguredShop } from '../src/ui/screens/shop.js';
+import { ModalModelFor } from '../src/ui/models/ModalModel.js';
 import { clearSelection } from '../src/ui/components/cardSelection.js';
 
 const SHOP_ID = 'market';
@@ -165,4 +166,5 @@ test('the merchant lays out the Remove service and no deck door with the default
   assert.match(removalRow.outerHTML, /<h3>Remove a card<\/h3>/);
   assert.match(removalRow.outerHTML, /Buy · 450 cinders/);
   assert.ok(CardRemovalRows(registries, run).length > 0, 'the pick lists the deck cards');
+  assert.doesNotThrow(() => ModalModelFor('cardRemovalPick'), 'the pick is a registered modal kind');
 }));

@@ -80,7 +80,6 @@ export function OpenCardRemovalModal({
     rows: CardRemovalRows(registries, run),
     eyebrow: translate('cardRemoval.pick.eyebrow'),
     title: translate('cardRemoval.pick.title'),
-    commitLabel: translate('cardRemoval.pick.confirm'),
     opener,
     renderBeforeList: (host) => RenderSmithPriceLine(host, price),
     onClosed,
