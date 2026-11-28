@@ -74,6 +74,8 @@ function isolateAttributeColours(world) {
 const CINDER_DART_DAMAGE = 1;
 const CINDER_DART_UPGRADED_DAMAGE = 1;
 const CINDER_DART_RANK3_DAMAGE = 3;
+// Owner ruling 2026-11-28: Stance Echo's Smash branch stores the 3 it plays.
+const STANCE_ECHO_SMASH_DAMAGE = 3;
 const unitDamageProfile = (modules = {}) => Profile.resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {
   ...modules,
   effects: { spellTraditionsVersion: 1, physicalDamageMultiplier: 1, playerDamageMultiplier: 1 },
@@ -294,7 +296,7 @@ test('the pre-Gear baseline preserves an upgraded copy, card rank and the select
   assert.equal(base.activeEffectVariant, live.activeEffectVariant, 'the same variant is selected before Gear');
   assert.deepEqual(base.effects, base.effectVariants[0].effects);
   assert.equal(base.effects[0].op, 'damage', 'the selected Smash branch replaces the base branch');
-  assert.equal(base.effects[0].amount, 12);
+  assert.equal(base.effects[0].amount, STANCE_ECHO_SMASH_DAMAGE);
 });
 
 test('faceDefinition retains fallback cards and instance proposal changes through the same resolver', () => {
