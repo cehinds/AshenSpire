@@ -10,5 +10,15 @@
     "unknownToken": "{token} is not one of this feature's values.",
     "usedInKey": "as {key}",
     "tryItLine": "{step}: {changes}",
-    "noChange": "no change"
+    "noChange": "no change",
+    "tryItChange": "{key} {before} -> {after}",
+    "tryItJoiner": ", ",
+    "guideTitle": "# {name} ({id})",
+    "guideTemplate": "- Template: {kind}",
+    "guideRequires": "- Requires: {requires}",
+    "guideListens": "- Listens to: {events}",
+    "guideNothing": "nothing",
+    "listJoiner": ", ",
+    "foldersUpToDate": "Feature folders are up to date.",
+    "featureRemoved": "{name}/ (feature removed)"
 }

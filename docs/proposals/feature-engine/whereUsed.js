@@ -4,23 +4,19 @@ import { join } from 'node:path';
 import { FillText } from './textFill.js';
 
 const TEXT_ENCODING = 'utf8';
+const NO_KEY = null;
 
 function isObject(value)
 {
     return Boolean(value) && typeof value === 'object';
 }
 
-/** The keys (or the key holding the value) under which `id` appears anywhere inside `value`. */
-function findMentions(value, id, key = null)
+function childMentions(
+    value,
+    id,
+    key,
+)
 {
-    if (value === id)
-    {
-        return [key];
-    }
-    if (!isObject(value))
-    {
-        return [];
-    }
     return Object.entries(value).flatMap(([childKey, child]) =>
     {
         const ownKey = childKey === id
@@ -31,30 +27,78 @@ function findMentions(value, id, key = null)
             : childKey;
         return [
             ...ownKey,
-            ...findMentions(child, id, childKeyName),
+            ...findMentions(
+                child,
+                id,
+                childKeyName,
+            ),
         ];
     });
 }
 
-function sourceUses(source, id, root, text)
+function findMentions(
+    value,
+    id,
+    key = NO_KEY,
+)
 {
-    const entries = JSON.parse(readFileSync(join(root, source.file), TEXT_ENCODING));
-    return entries.flatMap((entry) =>
+    if (value === id)
     {
-        const keys = [...new Set(findMentions(entry, id))];
-        return keys.map((key) => ({
-            kind: source.label,
-            name: entry[source.nameField],
-            detail: FillText(text.usedInKey, { key }),
-        }));
+        return [key];
+    }
+    if (!isObject(value))
+    {
+        return [];
+    }
+    return childMentions(
+        value,
+        id,
+        key,
+    );
+}
+
+function entryUses(entry, context)
+{
+    const keys = [...new Set(findMentions(entry, context.id))];
+    return keys.map((key) =>
+    {
+        const words = {
+            key,
+        };
+        return {
+            kind: context.source.label,
+            name: entry[context.source.nameField],
+            detail: FillText(context.text.usedInKey, words),
+        };
     });
 }
 
-/** Everything that would be affected by changing or removing feature `id`. */
-export function WhereUsed(registry, id, root, text)
+function sourceUses(source, context)
 {
-    const content = registry.parent.usageSources
-        .flatMap((source) => sourceUses(source, id, root, text));
+    const path = join(context.root, source.file);
+    const entries = JSON.parse(readFileSync(path, TEXT_ENCODING));
+    const sourceContext = {
+        ...context,
+        source,
+    };
+    return entries.flatMap((entry) => entryUses(entry, sourceContext));
+}
+
+export function WhereUsed(
+    registry,
+    id,
+    root,
+)
+{
+    const context = {
+        id,
+        root,
+        text: registry.text,
+    };
+    const content = registry.parent.usageSources.flatMap((source) =>
+    {
+        return sourceUses(source, context);
+    });
     return {
         content,
         features: registry.UsersOf(id),

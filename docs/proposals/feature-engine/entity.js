@@ -1,7 +1,8 @@
-// A fighter: one model per feature, built from each feature's JSON. Events and damage go through here.
+// A fighter: one model per feature, built from each feature's JSON; events and damage run here.
 import { CreateModel } from './featureModel.js';
 
 const DAMAGE_EVENT = 'damageTaken';
+const NO_DAMAGE = null;
 
 export class Entity
 {
@@ -15,7 +16,6 @@ export class Entity
         }
     }
 
-    /** Adds stacks to a feature; an off feature ignores it. */
     Apply(featureId, stacks)
     {
         const feature = this.registry.features[featureId];
@@ -35,22 +35,23 @@ export class Entity
         };
     }
 
-    /** Sends one event to every feature that listens for it. */
     Emit(eventName)
     {
         for (const [id, feature] of Object.entries(this.registry.features))
         {
-            feature.Handle(eventName, this.contextFor(id, null));
+            feature.Handle(eventName, this.contextFor(id, NO_DAMAGE));
         }
     }
 
-    /** Runs incoming damage through the damage pipeline stages in their JSON order. */
     TakeDamage(amount)
     {
-        const damage = { remaining: amount };
+        const damage = {
+            remaining: amount,
+        };
         for (const stage of this.registry.Stages(DAMAGE_EVENT))
         {
-            this.registry.features[stage].Handle(DAMAGE_EVENT, this.contextFor(stage, damage));
+            const context = this.contextFor(stage, damage);
+            this.registry.features[stage].Handle(DAMAGE_EVENT, context);
         }
         return damage;
     }

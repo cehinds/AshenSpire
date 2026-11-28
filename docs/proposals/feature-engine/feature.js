@@ -1,7 +1,10 @@
-// One class runs every feature: it reads the JSON rules and calls general methods. No per-feature code.
-import { GeneralMethods } from './generalMethods.js';
+// One class runs every feature from its JSON rules; there is no per-feature code.
 import { NormaliseModel } from './featureModel.js';
-import { FillText, ResolveValue } from './textFill.js';
+import { GeneralMethods } from './generalMethods.js';
+import {
+    FillText,
+    ResolveValue,
+} from './textFill.js';
 
 function resolveArgs(step, definition)
 {
@@ -15,7 +18,6 @@ function resolveArgs(step, definition)
 
 export class Feature
 {
-    /** `definition` is the merged JSON; `isOn` is the registry's answer, requires included. */
     constructor(definition, isOn)
     {
         this.definition = definition;
@@ -23,7 +25,6 @@ export class Feature
         this.isOn = isOn;
     }
 
-    /** Runs this feature's rules for one event; an off feature does nothing. */
     Handle(eventName, context)
     {
         if (!this.isOn)
@@ -47,13 +48,11 @@ export class Feature
         }
     }
 
-    /** The player-facing tooltip with every {token} filled from this feature's JSON. */
     Describe()
     {
         return FillText(this.definition.text.tooltip, this.definition);
     }
 
-    /** What the rest of the game reads when the feature is off, from its JSON. */
     WhenOff()
     {
         return this.definition.whenOff;

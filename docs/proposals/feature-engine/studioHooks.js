@@ -1,61 +1,90 @@
-// What Score Studio calls. Every form row and dropdown option comes from the registry's JSON.
+// What Score Studio calls; every form row and dropdown option comes from the registry's JSON.
 const PARAM_INPUTS = Object.freeze({
     number: 'numberOrToken',
     modelField: 'select',
     featureId: 'select',
 });
+const PARAM_TYPES = Object.freeze({
+    modelField: 'modelField',
+    featureId: 'featureId',
+});
 
-function paramOptions(paramType, definition, catalog)
+function paramOptions(paramType, form)
 {
-    if (paramType === 'modelField')
+    if (paramType === PARAM_TYPES.modelField)
     {
-        return Object.keys(definition.model);
+        return Object.keys(form.definition.model);
     }
-    if (paramType === 'featureId')
+    if (paramType === PARAM_TYPES.featureId)
     {
-        return catalog.features;
+        return form.catalog.features;
     }
-    return Object.keys(definition.values).map((key) => `{values.${key}}`);
+    return Object.keys(form.definition.values).map((key) => `{values.${key}}`);
 }
 
-function stepRow(step, definition, catalog)
+function paramRow(
+    param,
+    paramType,
+    step,
+    form,
+)
 {
-    const method = catalog.methods[step.method];
-    const params = Object.entries(method.params).map(([param, paramType]) => ({
+    return {
         param,
         input: PARAM_INPUTS[paramType],
         value: step[param],
-        options: paramOptions(paramType, definition, catalog),
-    }));
+        options: paramOptions(paramType, form),
+    };
+}
+
+function stepRow(step, form)
+{
+    const method = form.catalog.methods[step.method];
+    const params = Object.entries(method.params).map(([param, paramType]) =>
+    {
+        return paramRow(
+            param,
+            paramType,
+            step,
+            form,
+        );
+    });
     return {
         method: step.method,
-        methodOptions: Object.keys(catalog.methods),
+        methodOptions: Object.keys(form.catalog.methods),
         params,
     };
 }
 
-/** The form for one feature: switch, text, values, then each rule as dropdowns. */
-export function FeatureForm(registry, id)
+function ruleRow(rule, form)
 {
-    const definition = registry.definitions[id];
-    const catalog = registry.StudioCatalog();
     return {
-        id,
-        enabled: registry.IsOn(id),
-        requires: definition.requires,
-        requiresOptions: catalog.features.filter((featureId) => featureId !== id),
-        text: definition.text,
-        tooltipPreview: registry.features[id].Describe(),
-        values: definition.values,
-        rules: definition.rules.map((rule) => ({
-            on: rule.on,
-            eventOptions: catalog.events,
-            steps: rule.do.map((step) => stepRow(step, definition, catalog)),
-        })),
+        on: rule.on,
+        eventOptions: form.catalog.events,
+        steps: rule.do.map((step) => stepRow(step, form)),
     };
 }
 
-/** The JSON Studio writes for New: only the id and the template; everything else is inherited. */
+export function FeatureForm(registry, id)
+{
+    const form = {
+        definition: registry.definitions[id],
+        catalog: registry.StudioCatalog(),
+    };
+    const otherFeatures = form.catalog.features.filter((featureId) => featureId !== id);
+    return {
+        id,
+        enabled: registry.IsOn(id),
+        requires: form.definition.requires,
+        requiresOptions: otherFeatures,
+        text: form.definition.text,
+        tooltipPreview: registry.features[id].Describe(),
+        values: form.definition.values,
+        rules: form.definition.rules.map((rule) => ruleRow(rule, form)),
+    };
+}
+
+// New writes only the id and template, so every other field keeps following the template.
 export function NewFeatureJson(id, templateId)
 {
     return {
@@ -64,7 +93,6 @@ export function NewFeatureJson(id, templateId)
     };
 }
 
-/** Removal is refused while another feature requires this one; the reply names them. */
 export function RemoveFeatureCheck(registry, id)
 {
     const users = registry.UsersOf(id);

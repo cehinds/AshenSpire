@@ -70,6 +70,8 @@ export function ReferenceClassId(definition, scoreReference)
 ## Comments and changelog
 
 - **Few comments, at most 2 lines each,** saying why, not what. Names explain the code.
+- **Plain `//` comments only:** no `/** ... */` doc comments on functions, and no sample
+  inputs or outputs inside a comment.
 - No history, dates, issue numbers or owner quotes, and no comments about code that no longer
   exists.
 - **CHANGELOG receipts:** 2 short sentences at most.

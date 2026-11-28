@@ -1,9 +1,6 @@
-// Studio's "Try it" panel: plays a scenario from tryItScenarios.json and lists what changed each step.
+// Studio's "Try it" panel: plays a scenario from tryItScenarios.json and lists what changed.
 import { Entity } from './entity.js';
 import { FillText } from './textFill.js';
-
-const CHANGE_JOINER = ', ';
-const ARROW = ' -> ';
 
 function flatten(entity)
 {
@@ -18,14 +15,24 @@ function flatten(entity)
     return values;
 }
 
-function changes(before, after, text)
+function changeLine(key, diff)
 {
-    const lines = Object.keys(after)
-        .filter((key) => before[key] !== after[key])
-        .map((key) => `${key} ${before[key]}${ARROW}${after[key]}`);
+    const words = {
+        key,
+        before: diff.before[key],
+        after: diff.after[key],
+    };
+    return FillText(diff.text.tryItChange, words);
+}
+
+function changes(diff)
+{
+    const lines = Object.keys(diff.after)
+        .filter((key) => diff.before[key] !== diff.after[key])
+        .map((key) => changeLine(key, diff));
     return lines.length
-        ? lines.join(CHANGE_JOINER)
-        : text.noChange;
+        ? lines.join(diff.text.tryItJoiner)
+        : diff.text.noChange;
 }
 
 function playStep(entity, step)
@@ -38,17 +45,23 @@ function playStep(entity, step)
     entity.Emit(step.event);
 }
 
-/** One line per scenario step, e.g. "Hit for 18: ward.stacks 2 -> 0, health.current 40 -> 35". */
-export function TryIt(registry, scenario, text)
+export function TryIt(registry, scenario)
 {
+    const text = registry.text;
     const entity = new Entity(registry, structuredClone(scenario.start));
     return scenario.steps.map((step) =>
     {
         const before = flatten(entity);
         playStep(entity, step);
-        return FillText(text.tryItLine, {
+        const diff = {
+            before,
+            after: flatten(entity),
+            text,
+        };
+        const words = {
             step: step.label,
-            changes: changes(before, flatten(entity), text),
-        });
+            changes: changes(diff),
+        };
+        return FillText(text.tryItLine, words);
     });
 }

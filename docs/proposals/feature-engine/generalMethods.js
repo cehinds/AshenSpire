@@ -1,7 +1,11 @@
-// The general methods every feature is built from. Each takes (context, args) and knows no feature ids.
-// context: { model, damage, entity }; args are already resolved to numbers from the feature's values.
+// The general methods every feature is built from; none of them knows a feature id.
+// Each takes (context, args): context { model, damage, entity }, args already resolved to values.
 
-function lowerField(model, field, amount)
+function lowerField(
+    model,
+    field,
+    amount,
+)
 {
     model[field] = Math.max(0, model[field] - amount);
 }
@@ -10,18 +14,32 @@ function absorb(context, args)
 {
     const capacity = context.model[args.field] * args.perUnit;
     const soaked = Math.min(context.damage.remaining, capacity);
+    const unitsUsed = Math.ceil(soaked / args.perUnit);
     context.damage.remaining -= soaked;
-    lowerField(context.model, args.field, Math.ceil(soaked / args.perUnit));
+    lowerField(
+        context.model,
+        args.field,
+        unitsUsed,
+    );
 }
 
 function drain(context, args)
 {
-    lowerField(context.model, args.field, context.damage.remaining * args.scale);
+    const drained = context.damage.remaining * args.scale;
+    lowerField(
+        context.model,
+        args.field,
+        drained,
+    );
 }
 
 function decay(context, args)
 {
-    lowerField(context.model, args.field, args.amount);
+    lowerField(
+        context.model,
+        args.field,
+        args.amount,
+    );
 }
 
 function setField(context, args)
@@ -31,7 +49,11 @@ function setField(context, args)
 
 function loseHealth(context, args)
 {
-    lowerField(context.model, args.field, context.damage.remaining);
+    lowerField(
+        context.model,
+        args.field,
+        context.damage.remaining,
+    );
     context.damage.remaining = 0;
 }
 
@@ -44,7 +66,6 @@ function applyStatusIf(context, args)
     context.entity.Apply(args.status, args.stacks);
 }
 
-/** Method name (as used in feature JSON and methods.json) to implementation. */
 export const GeneralMethods = Object.freeze({
     absorb,
     drain,

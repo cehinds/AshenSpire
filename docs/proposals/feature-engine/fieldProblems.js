@@ -1,84 +1,176 @@
 // Studio's "mistakes on the field": each problem carries the path of the field to mark red.
-import { FillText, ReadPath, WholeToken } from './textFill.js';
+import {
+    FillText,
+    ReadPath,
+    WholeToken,
+} from './textFill.js';
 
-function problem(path, template, words, text)
+function problem(
+    path,
+    template,
+    words,
+)
 {
     return {
         path,
-        message: FillText(text[template], words),
+        template,
+        words,
     };
 }
 
-function stepProblems(step, path, definition, context)
+function paramProblem(
+    step,
+    param,
+    definition,
+)
 {
-    const method = context.registry.catalog[step.method];
+    const value = step[param];
+    if (value === undefined)
+    {
+        const words = {
+            method: step.method,
+            param,
+        };
+        return problem(
+            param,
+            'missingParam',
+            words,
+        );
+    }
+    const token = WholeToken(value);
+    if (!token || ReadPath(definition, token) !== undefined)
+    {
+        return null;
+    }
+    const words = {
+        token: value,
+    };
+    return problem(
+        param,
+        'unknownToken',
+        words,
+    );
+}
+
+function stepProblems(
+    step,
+    definition,
+    registry,
+)
+{
+    const method = registry.catalog[step.method];
     if (!method)
     {
-        return [problem(`${path}.method`, 'unknownMethod', step, context.text)];
+        return [problem(
+            'method',
+            'unknownMethod',
+            step,
+        )];
     }
-    const problems = [];
-    for (const param of Object.keys(method.params))
-    {
-        const value = step[param];
-        const token = WholeToken(value);
-        const paramPath = `${path}.${param}`;
-        if (value === undefined)
-        {
-            problems.push(problem(paramPath, 'missingParam', { method: step.method, param }, context.text));
-        }
-        else if (token && ReadPath(definition, token) === undefined)
-        {
-            problems.push(problem(paramPath, 'unknownToken', { token: value }, context.text));
-        }
-    }
-    return problems;
+    return Object.keys(method.params)
+        .map((param) => paramProblem(
+            step,
+            param,
+            definition,
+        ))
+        .filter(Boolean);
 }
 
-function ruleProblems(definition, context)
+function withPrefix(prefix, problems)
 {
-    return definition.rules.flatMap((rule, ruleIndex) =>
+    return problems.map((found) =>
     {
-        const rulePath = `rules[${ruleIndex}]`;
-        const known = context.registry.parent.events.includes(rule.on);
-        const eventProblems = known
-            ? []
-            : [problem(`${rulePath}.on`, 'unknownEvent', { event: rule.on }, context.text)];
-        const steps = rule.do.flatMap((step, stepIndex) =>
-        {
-            return stepProblems(step, `${rulePath}.do[${stepIndex}]`, definition, context);
-        });
-        return [
-            ...eventProblems,
-            ...steps,
-        ];
+        return {
+            ...found,
+            path: `${prefix}.${found.path}`,
+        };
     });
 }
 
-function requireProblems(definition, context)
+function eventProblems(rule, registry)
 {
-    return definition.requires.flatMap((feature, index) =>
+    if (registry.parent.events.includes(rule.on))
     {
-        const path = `requires[${index}]`;
-        if (!context.registry.definitions[feature])
-        {
-            return [problem(path, 'unknownFeature', { feature }, context.text)];
-        }
-        return context.registry.IsOn(feature)
-            ? []
-            : [problem(path, 'requiresOff', { feature }, context.text)];
-    });
-}
-
-/** Every problem in one feature, as { path, message }; Studio holds Save while any remain. */
-export function FieldProblems(registry, id, text)
-{
-    const definition = registry.definitions[id];
-    const context = {
-        registry,
-        text,
+        return [];
+    }
+    const words = {
+        event: rule.on,
     };
+    return [problem(
+        'on',
+        'unknownEvent',
+        words,
+    )];
+}
+
+function ruleProblems(
+    rule,
+    definition,
+    registry,
+)
+{
+    const steps = rule.do.flatMap((step, stepIndex) =>
+    {
+        const found = stepProblems(
+            step,
+            definition,
+            registry,
+        );
+        return withPrefix(`do[${stepIndex}]`, found);
+    });
     return [
-        ...requireProblems(definition, context),
-        ...ruleProblems(definition, context),
+        ...eventProblems(rule, registry),
+        ...steps,
     ];
+}
+
+function requireProblem(feature, registry)
+{
+    const words = {
+        feature,
+    };
+    if (!registry.definitions[feature])
+    {
+        return problem(
+            '',
+            'unknownFeature',
+            words,
+        );
+    }
+    return registry.IsOn(feature)
+        ? null
+        : problem(
+            '',
+            'requiresOff',
+            words,
+        );
+}
+
+export function FieldProblems(registry, id)
+{
+    const text = registry.text;
+    const definition = registry.definitions[id];
+    const requires = definition.requires.map((feature, index) =>
+    {
+        const found = requireProblem(feature, registry);
+        return found && {
+            ...found,
+            path: `requires[${index}]`,
+        };
+    });
+    const rules = definition.rules.flatMap((rule, ruleIndex) =>
+    {
+        return withPrefix(`rules[${ruleIndex}]`, ruleProblems(
+            rule,
+            definition,
+            registry,
+        ));
+    });
+    return [
+        ...requires.filter(Boolean),
+        ...rules,
+    ].map((found) => ({
+        path: found.path,
+        message: FillText(text[found.template], found.words),
+    }));
 }
