@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-28
 
+- **Reward confirmation is a modal again** ([#3055](https://github.com/cehinds/AshenSpire/pull/3055), `0.7.5.207`). Taking reward cards asks Add to deck or Send to library in a centred window again, not in a section you had to scroll to.
 - **Fewer combat toggles** ([#3054](https://github.com/cehinds/AshenSpire/pull/3054), `0.7.5.207`). The Grid and Reaction toggles are gone from the combat screen, and the grid overlay stays off.
 - **Poise is off** ([#3053](https://github.com/cehinds/AshenSpire/pull/3053), `0.7.5.205`). Fights no longer use Poise: no Poise bars, no Poise on cards and no Poise breaks. A switch brings it back.
 - **Stance triangle switch** ([#3052](https://github.com/cehinds/AshenSpire/pull/3052), `0.7.5.203`). A new switch lets fights use four stances where attack beats smash, smash beats defend and defend beats attack. It is off, so play is unchanged.
