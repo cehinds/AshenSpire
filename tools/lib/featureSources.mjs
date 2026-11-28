@@ -18,6 +18,7 @@ const CATALOG_FILES = Object.freeze([
     METHODS_FILE,
 ]);
 const JSON_EXTENSION = /\.json$/i;
+const SOURCE_PREFIX = 'content/source/';
 const PROBLEMS_THAT_STOP_THE_BUILD = Object.freeze({
     requirementOff: false,
 });
@@ -67,7 +68,7 @@ export function FeatureFilePaths(sourceDir)
         .map(path => relative(sourceDir, path).split(sep).join('/'));
 }
 
-/** { catalog, problems, files } for content/source, or null when it has no features folder. */
+/** { catalog, problems, files, sources } for content/source, or null with no features folder. */
 export function LoadFeatureCatalog(sourceDir)
 {
     const folder = join(sourceDir, FEATURES_FOLDER);
@@ -76,15 +77,24 @@ export function LoadFeatureCatalog(sourceDir)
         return null;
     }
     const files = FeatureFilePaths(sourceDir);
+    const rawFeatures = files.map(path => readJson(join(sourceDir, path)));
     const built = BuildFeatureCatalog({
         parent: readJson(join(folder, PARENT_FILE)),
         templates: readJson(join(folder, TEMPLATES_FILE)),
         methods: readJson(join(folder, METHODS_FILE)),
-        features: files.map(path => readJson(join(sourceDir, path))),
+        features: rawFeatures,
     });
+    const sources = Object.fromEntries(rawFeatures.map((feature, index) =>
+    {
+        return [
+            feature.id,
+            `${SOURCE_PREFIX}${files[index]}`,
+        ];
+    }));
     return {
         ...built,
         files,
+        sources,
     };
 }
 

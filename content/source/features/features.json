@@ -14,6 +14,23 @@
     "gained": "When it gains this",
     "poiseBroken": "When its Poise breaks"
   },
+  "entityWords": {
+    "self": "it",
+    "target": "the target",
+    "source": "the attacker"
+  },
+  "mechanicFolders": {
+    "$note": "Each feature's folder under engine/mechanics/, written by tools/mechanics-generate.mjs. A status keeps its status.<id> folder.",
+    "statusSlug": "status.{statusId}",
+    "featureSlug": "feature.{id}",
+    "ruleLine": "{event}: {sentences}.",
+    "sentenceJoin": ", then ",
+    "valueLine": "- {label}: {value}",
+    "guideHeading": "# {name} (`{slug}`)",
+    "rulesHeading": "## Rules",
+    "valuesHeading": "## Values",
+    "sourceLine": "Edit `{file}` (or Score Studio, Game content, Mechanics). This folder is generated."
+  },
   "pipelines": {
     "file": "content/source/mechanics/protection.json",
     "hint": "The order a hit meets each damage stage. Each stage is a method from methods.json."
