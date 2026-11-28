@@ -106,7 +106,7 @@ FAIL games/ashenspire/packs/core/cards.json: core.backstep (Backstep) has 2 draw
 - Move a file to another category: add its path to that category's `files`.
 - A file whose tests are all off does not run. Every skipped test prints as `SKIP` with its reason.
 - Added, renamed or removed a test? Run `npm run tests:registry`. Your switches are kept.
-  - `npm run check -- --full` fails with "registry is stale" until you do.
+  - Until you do, new tests still run (on). `npm run check -- --full` fails only if a switched-off test was renamed or removed.
 - The planned data-driven tests are listed in `docs/DATA-DRIVEN-TESTS.md`.
 
 ## When something goes wrong

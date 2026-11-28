@@ -2674,6 +2674,15 @@
         "shared card model exposes canonical identity and separate ability labels with legacy CSS hooks": true
       }
     },
+    "tests/card-copy-pick-opens.test.mjs": {
+      "category": "cards",
+      "$note": "The trader's copy-a-card service opens its card pick: `cardCopyPick` is a registered modal kind.",
+      "on": true,
+      "tests": {
+        "the copy pick is a registered modal kind": true,
+        "the copy service opens its card pick with one row per owned card": true
+      }
+    },
     "tests/card-copy-rank-price.test.mjs": {
       "category": "cards",
       "$note": "Owner 2026-11-23: copying a card costs the copy shelf's price raised rankPricePct (25) percent per rank the card shows,",
@@ -8270,6 +8279,21 @@
         "stage construction preserves the selected character and its reviewed sprite options": true,
         "replacing an inspected card disposes its old stage and queued frame before another selection plays": true,
         "disabled run animation keeps the same stage geometry and never starts or resumes Reading Desk playback": true
+      }
+    },
+    "tests/deck-editing-off-card-removal.test.mjs": {
+      "category": "cards",
+      "$note": "Owner 2026-11-28: \"Disable deck editing, and turn back on card removal service from merchants.\"",
+      "on": true,
+      "tests": {
+        "deck editing is off by default, and only the authored value turns it on": true,
+        "with the default settings no rest, Armoury or merchant door opens the deck editor": true,
+        "a Core trader stocks card removal at the balance price": true,
+        "buying card removal takes the chosen card out, charges its price and raises the next one": true,
+        "card removal refuses an item-owned card, a missing pick and a one-card deck": true,
+        "the merchant lays out the Remove service and no deck door with the default settings": true,
+        "a used-up removal row reads Sold out, not the next price": true,
+        "a trader stocked earlier quotes the stepped price after a removal bought elsewhere": true
       }
     },
     "tests/deck-editor-collection-rows.test.mjs": {

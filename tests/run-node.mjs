@@ -37,9 +37,9 @@ const ENGINE_SUITE = 'tests/engine.test.js';
 const registry = await (async () =>
 {
   const { readFileSync, existsSync } = await import('node:fs');
-  const registryUrl = new URL('./registry.json', import.meta.url);
-  return existsSync(registryUrl)
-    ? JSON.parse(readFileSync(registryUrl, 'utf8'))
+  const registryPath = fileURLToPath(new URL('./registry.json', import.meta.url));
+  return existsSync(registryPath)
+    ? JSON.parse(readFileSync(registryPath, 'utf8'))
     : null;
 })();
 const { artManifest } = fixtures;
@@ -617,7 +617,7 @@ if (CORE) {
     console.log(`FAIL  generated token CSS: ${error.stderr || error.stdout || error.message}`);
     zoomExtra++;
   }
-  // tests/registry.json lists every test; a new, renamed or removed test needs `npm run tests:registry`.
+  // tests/registry.json switches must each name a real test; a lost switch would turn a test on.
   try {
     const out = execFileSync(process.execPath, ['tools/test-registry.mjs', '--check'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
     console.log(`PASS  ${out.trim().replace(/^RESULT: /, '')}`);

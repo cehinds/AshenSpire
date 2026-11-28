@@ -1,5 +1,5 @@
 // tools/test-registry.mjs — keeps tests/registry.json listing every test file and test name.
-// `node tools/test-registry.mjs` rewrites it, keeping every switch; `--check` fails if stale.
+// `node tools/test-registry.mjs` rewrites it, keeping switches; `--check` fails on lost switches.
 
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -73,17 +73,71 @@ function refreshRegistry()
   return { path, currentText, nextText: registryText(next), next };
 }
 
+// A switch whose test or file is gone would silently turn a test back on, so it fails the check.
+// A test not listed yet runs as on; it is only counted, so new tests never block a merge.
+function orphanedSwitches(current, next)
+{
+  const orphans = [];
+  for (const [path, entry] of Object.entries(current.files))
+  {
+    const rebuilt = next.files[path];
+    if (entry.on === false && !rebuilt)
+    {
+      orphans.push(path);
+    }
+    for (const [name, value] of Object.entries(entry.tests))
+    {
+      if (value === false && rebuilt?.tests[name] === undefined)
+      {
+        orphans.push(`${path} › ${name}`);
+      }
+    }
+  }
+  return orphans;
+}
+
+function unlistedCount(current, next)
+{
+  return Object.entries(next.files).reduce((count, [path, entry]) =>
+  {
+    const listed = current.files[path]?.tests ?? {};
+    return count + Object.keys(entry.tests).filter(name => !(name in listed)).length;
+  }, 0);
+}
+
+function checkVerdict(currentText, next)
+{
+  const current = JSON.parse(currentText);
+  const orphans = orphanedSwitches(current, next);
+  if (orphans.length)
+  {
+    for (const orphan of orphans)
+    {
+      console.log(`  switched off but gone: ${orphan}`);
+    }
+    return {
+      ok: false,
+      text: `${orphans.length} switches name a test that is gone; fix them in ${REGISTRY_PATH}.`,
+    };
+  }
+  const unlisted = unlistedCount(current, next);
+  const note = unlisted
+    ? `; ${unlisted} new tests run on until \`${REFRESH_COMMAND}\` lists them`
+    : '';
+  return {
+    ok: true,
+    text: `every switch in ${REGISTRY_PATH} names a real test (${summary(next)}${note}).`,
+  };
+}
+
 function main()
 {
   const { path, currentText, nextText, next } = refreshRegistry();
   if (process.argv.includes(CHECK_FLAG))
   {
-    const current = currentText === nextText;
-    const verdict = current
-      ? `${REGISTRY_PATH} is current (${summary(next)}).`
-      : `${REGISTRY_PATH} is stale; run \`${REFRESH_COMMAND}\` and commit it.`;
-    console.log(`RESULT: ${verdict}`);
-    process.exitCode = current
+    const verdict = checkVerdict(currentText, next);
+    console.log(`RESULT: ${verdict.text}`);
+    process.exitCode = verdict.ok
       ? 0
       : 1;
     return;
