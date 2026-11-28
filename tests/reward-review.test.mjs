@@ -60,8 +60,14 @@ test('configured choices are confirmed in a modal, Back keeps the selection, com
       app.querySelectorAll('.reward-pick')[0].click(); assert.ok(confirm.classList.contains('primary'), 'green once every pick is made');
       confirm.click();
       assert.ok(document.querySelector('.confirmation-modal'), 'Continue opens the confirmation');
-      const chosenFaces = [...document.querySelectorAll('.confirmation-modal .reward-pick-confirm-face')];
-      assert.deepEqual(chosenFaces.map((face) => face.dataset.cardId), [cardId], 'the chosen card shows as its face');
+      const chosenFaces = [
+        ...document.querySelectorAll('.confirmation-modal .reward-pick-confirm-face'),
+      ];
+      assert.deepEqual(
+        chosenFaces.map((face) => face.dataset.cardId),
+        [cardId],
+        'the chosen card shows as its face',
+      );
       assert.deepEqual(run.deck, []); assert.equal(writes, 0);
       modalBack().click();
       assert.equal(document.querySelector('.confirmation-modal'), null, 'Back closes the confirmation');

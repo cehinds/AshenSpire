@@ -33,6 +33,8 @@ const ADD_TO_DECK_LABEL_KEY = 'reward.configured.addToDeck';
 const SEND_TO_LIBRARY_LABEL_KEY = 'reward.configured.sendToLibrary';
 const PICKS_CONFIRM_TITLE_KEY = 'reward.picks.continue.title';
 const PICKS_CONFIRM_MESSAGE_KEY = 'reward.picks.continue.message';
+const UNUSED_ONE_KEY = 'reward.picks.continue.unusedOne';
+const UNUSED_MANY_KEY = 'reward.picks.continue.unusedMany';
 const DECK_DESTINATION = 'deck';
 const LIBRARY_DESTINATION = 'library';
 const PICK_CONFIRM_CLASS = 'reward-pick-confirm';
@@ -978,8 +980,8 @@ function buildPickConfirmNote(text)
 function buildUnusedPicksNote(unused)
 {
     const unusedKey = unused === 1
-        ? 'reward.picks.continue.unusedOne'
-        : 'reward.picks.continue.unusedMany';
+        ? UNUSED_ONE_KEY
+        : UNUSED_MANY_KEY;
     return buildPickConfirmNote(translate(unusedKey, {
         count: unused,
     }));
@@ -998,7 +1000,7 @@ function buildPickConfirmCards(faces)
     return cardRow;
 }
 
-// The chosen cards show as their own faces, not a bordered name list (owner, 2026-11-28).
+// The chosen cards show as their own faces, not a bordered name list.
 function buildPickConfirmContent({
     faces,
     unused,
