@@ -24,8 +24,8 @@ import { GearSelectorMatches } from '../src/model/gearEffects.js';
 const preRegistryRuntime = 'sha256:777939d6ee4065a02491fcd7ff21fc2d9f44271a0d7f10ec3b2435d1786a72cd';
 const registryRuntime = 'sha256:c77d4f30494cb821fc66b9b9ef19b91fbb2c699633fe0137b72ab89d261ec831';
 const preScalingRuntime = 'sha256:eff6f5c38dcdba3c78d012bf55c8baf6fe703f664bc3f3416244b15d1fa07216';
-// Owner ruling 2026-11-28: the 1:1 effect scales, stance factors and neutral Prepared move the host runtime.
-const catalogRuntime = 'sha256:dfeee14ac5d2eef699e68fcceec4359e72034f805f10b5089a25ecc28bb5095f';
+// Owner ruling 2026-11-28: the 1:1 effect scales and neutral stance and element factors move the host runtime.
+const catalogRuntime = 'sha256:f93c6587b856e583a5ed2b69c24c213a80fd46ca19bad4ac4c8352b7474dc696';
 const preRegistrySave = () => gunzipSync(readFileSync(new URL('./fixtures/pre-registry-dev-7dff4b03-save.json.gz', import.meta.url))).toString('utf8');
 
 test('the real Dev 7dff4b03 save resumes its active fight without changing the old profile or policy', () => {
@@ -409,24 +409,24 @@ test('current shipped Core runtime and combat saves survive presentation-only ch
   const restoredRun = deserializeRun(serializeRun(run));
   assert.equal(restoredRun.gameProfile.hash, originalHash);
   const combat = createRunCombat({ registries, run: restoredRun, rng: createRng(512), enemyIds: ['wanderingSoldier'] });
-  assert.equal(combat.fixCoreRules.smashVsDefensive.damageMultiplier, 1.25);
-  assert.equal(combat.fixCoreRules.smashVsDefensive.defendDamageMultiplier, 1.5);
+  // Owner ruling 2026-11-28: the Smash-vs-defensive factors ship neutral.
+  assert.equal(combat.fixCoreRules.smashVsDefensive.damageMultiplier, 1);
+  assert.equal(combat.fixCoreRules.smashVsDefensive.defendDamageMultiplier, 1);
   const restored = restoreStripped({ registries, rng: createRng(512), snapshot: serializeCombatSnapshot(combat), expectedGameProfile: restoredRun.gameProfile });
   assert.equal(restored.gameProfile.hash, originalHash);
-  assert.equal(fixCoreSmashVsDefensiveRules(restored.fixCoreRules).damageMultiplier, 1.25);
-  assert.equal(restored.fixCoreRules.smashVsDefensive.defendDamageMultiplier, 1.5);
+  assert.equal(fixCoreSmashVsDefensiveRules(restored.fixCoreRules).damageMultiplier, 1);
+  assert.equal(restored.fixCoreRules.smashVsDefensive.defendDamageMultiplier, 1);
   const target = restored.enemies[0];
   Object.assign(target, { block: 0, statuses: {}, combatStance: { maneuver: 'defend', camp: 'physical', range: 'melee' }, persistentPoise: {value: 20, max: 20} });
   delete target.combatCounter;
   const smash = { skipRatingBonus: true, combatProfile: { camp: 'physical', maneuver: 'smash', range: 'melee' } };
-  // A CURRENT-rules round trip (owner ruling 2026-11-28, base damage 1:1): 12 x1.5 against Defend = 18;
-  // Prepared keeps its shared x1.25 = 15.
-  assert.equal(profileDamageReceipt(restored, restored.player, target, 12, smash).amount, 18);
+  // A CURRENT-rules round trip (owner ruling 2026-11-28, neutral factors): 12 against Defend or Prepared.
+  assert.equal(profileDamageReceipt(restored, restored.player, target, 12, smash).amount, 12);
   target.combatStance.maneuver = 'prepared';
   const preparedReceipt = profileDamageReceipt(restored, restored.player, target, 12, smash);
-  assert.equal(preparedReceipt.rawHit, 15);
+  assert.equal(preparedReceipt.rawHit, 12);
   assert.equal(preparedReceipt.poiseMitigated, 10, 'Prepared target with 20 Poise mitigates up to 10 (50% of 20)');
-  assert.equal(preparedReceipt.amount, 5);
+  assert.equal(preparedReceipt.amount, 2);
   assert.equal(restored.gameProfile.lock.runtimeHash, profile.lock.runtimeHash);
 });
 
