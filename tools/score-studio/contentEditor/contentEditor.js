@@ -10,6 +10,7 @@ import { El, TextInput } from './dom.js';
 import { EditorToolbar } from './editorToolbar.js';
 import { CreateFieldRenderers } from './fieldRenderers.js';
 import { LatestLoad } from './latestLoad.js';
+import { WhereUsedPanel } from './whereUsedPanel.js';
 
 const OPENED_FLAG = 'contentEditorOpened';
 const LISTBOX_ROLE = 'listbox';
@@ -17,6 +18,7 @@ const STYLESHEET_REL = 'stylesheet';
 // This class cannot come from config: the config itself may be what failed to load.
 const OPEN_ERROR_CLASS = 'ce-open-error';
 const SHOWN_PANEL_CLASS = 'is-active';
+const FOLDER_SEPARATOR = '/';
 
 let openEditor = null;
 
@@ -67,9 +69,24 @@ class ContentEditor
         this.search = TextInput('', filter, { className: classes.search });
         this.search.placeholder = this.text.search;
         const form = El('div', { className: classes.form });
+        const whereUsed = new WhereUsedPanel({
+            api: this.store.api,
+            settings: this.config.whereUsed.panel,
+            canOpen: (use) => Boolean(this.SectionOfFile(use.file)),
+            onOpen: (use) => this.OpenUse(use),
+        });
+        const formRowChildren = [
+            form,
+            whereUsed.element,
+        ];
+        const formRow = El(
+            'div',
+            { className: this.config.whereUsed.panel.classes.formRow },
+            formRowChildren,
+        );
         const scrollerChildren = [
             this.checkOutput.element,
-            form,
+            formRow,
         ];
         this.panes = {
             list: El('div', { className: classes.list, attributes: { role: LISTBOX_ROLE } }),
@@ -77,6 +94,7 @@ class ContentEditor
             scroller: El('div', { className: classes.formPane }, scrollerChildren),
             suggestions: El('div', { attributes: { hidden: '' } }),
             latestLoad: new LatestLoad(),
+            whereUsed,
         };
     }
 
@@ -150,10 +168,29 @@ class ContentEditor
                 panes: this.panes,
                 ui: this.ui,
                 renderers: this.renderers,
+                whereUsed: this.config.whereUsed.panel,
+                setStatus: (text, isError) => this.SetStatus(text, isError),
             });
             this.sections.set(sectionId, section);
         }
         return this.sections.get(sectionId);
+    }
+
+    // The section that edits `file`, by its file or the folder holding it.
+    SectionOfFile(file)
+    {
+        const folder = file.slice(0, file.lastIndexOf(FOLDER_SEPARATOR));
+        return this.config.sections.find((section) =>
+        {
+            return section.file === file || section.folder === folder;
+        });
+    }
+
+    async OpenUse(use)
+    {
+        const section = this.SectionOfFile(use.file);
+        await this.ShowSection(section.id);
+        this.current.SelectKey(use.key);
     }
 
     ShowSection(sectionId)
@@ -215,6 +252,7 @@ class ContentEditor
         }
         this.SetStatus(this.FilesMessage(this.text.saved, this.text.nothingToSave, saved));
         this.ScheduleReload();
+        await this.panes.whereUsed.Refresh();
     }
 
     Revert()
