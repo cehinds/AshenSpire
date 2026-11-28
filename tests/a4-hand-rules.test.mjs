@@ -54,8 +54,21 @@ test('a new solo fight keeps Retain cards, draws exactly the Draw stat more (cla
   for (const classId of CLASSES) {
     const run = createRunState({ seed: 5, classId, registries });
     const c = fightFor(run);
-    // Play one card so the hand has room for the whole draw.
-    const first = c.piles.hand.find((card) => { try { dispatch(c, { type: 'playCard', cardInstanceId: card.instanceId, targetId: c.enemies[0].id }); return true; } catch { return false; } });
+    // Play one card so the hand has room for the whole draw. A self-targeted card (the one-point
+    // Reaver's 3-card opening hand holds only those) is played without an enemy target.
+    const playable = (card) => [{ targetId: c.enemies[0].id }, {}].some((target) =>
+    {
+      try
+      {
+        dispatch(c, { type: 'playCard', cardInstanceId: card.instanceId, ...target });
+        return true;
+      }
+      catch
+      {
+        return false;
+      }
+    });
+    const first = c.piles.hand.find(playable);
     assert(first, `${classId}: a card could be played`);
     const kept = c.piles.hand.filter((card) => endTurnCardFate(c, card) === 'keep');
     const keptIds = ids(kept);
