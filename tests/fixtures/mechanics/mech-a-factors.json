@@ -21,6 +21,14 @@
           "damageTakenMultiplier": 1.25
         }
       }
+    },
+    "preparedWeakness": {
+      "$note": "A Prepared target takes x1.25 from a melee hit.",
+      "stanceBenefits": {
+        "prepared": {
+          "meleeDamageTakenMultiplier": 1.25
+        }
+      }
     }
   },
   "stances": {
