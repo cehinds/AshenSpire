@@ -18,7 +18,7 @@ import { previewDamageHits } from '../src/engine/combatDamagePreview.js';
 import { applyAttackDamage } from '../src/engine/actions.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
 import { FixCoreFactorRules } from './helpers/mech-a.mjs';
-// Owner 2026-11-28 ships the same-stance factor neutral; the 18-incoming fights set it (14 + 1) x 1.25.
+// Owner 2026-11-28 ships the same-stance factor neutral; the 18-incoming fights set it.
 const SAME_STANCE_FACTORS = ['sameStance'];
 
 const unlocks = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
@@ -92,7 +92,14 @@ test('dispatch: an enemy 5x3 piercing action on Block 40 loses 3 x 1 = 3 HP, and
 
 // Owner, 2026-11-18: stack Pierce leaves all post-Block damage on the ordinary Poise split, with no separate 1:1 absorption.
 test('an 18 pierce hit, fully Blocked otherwise, vs Poise 8 -> pierce 1, Poise 7, HP loss 0', () => {
-  const { combat, forecast, hits } = enemyPierce({ damage: 14, hits: 1, block: 40, poise: 8, legacyPoise: true, factors: SAME_STANCE_FACTORS });
+  const { combat, forecast, hits } = enemyPierce({
+    damage: 14,
+    hits: 1,
+    block: 40,
+    poise: 8,
+    legacyPoise: true,
+    factors: SAME_STANCE_FACTORS
+  });
   assert.equal(hits[0].damageReceipt.hits[0].incoming, 18, 'fixture: the hit arrives as 18 (14 + Attack + stance), one Pierce stack ignores 1 Block');
   assert.equal(hits[0].pierced, 1); assert.equal(hits[0].piercePoise, 0);
   assert.equal(hits[0].damageReceipt.hits[0].poiseReduced, 1, 'ordinary Poise absorbs the one remaining point after rounding');
@@ -131,7 +138,14 @@ test('only what Block would have soaked is pierced: with Block 0 a pierce hit is
 
 test('the pierced part is not double-counted by Poise: everything Block leaves takes the ordinary rule', () => {
   // 18 incoming, Block 15: one Pierce stack leaves only 14 absorbed. All 4 remaining damage uses the ordinary split: 1 Poise and 3 HP.
-  const { combat, forecast, hits } = enemyPierce({ damage: 14, hits: 1, block: 15, poise: 8, legacyPoise: true, factors: SAME_STANCE_FACTORS });
+  const { combat, forecast, hits } = enemyPierce({
+    damage: 14,
+    hits: 1,
+    block: 15,
+    poise: 8,
+    legacyPoise: true,
+    factors: SAME_STANCE_FACTORS
+  });
   assert.equal(hits[0].pierced, 1); assert.equal(hits[0].piercePoise, 0);
   assert.equal(hits[0].blocked, 14);
   assert.equal(hits[0].damageReceipt.hits[0].poiseReduced, 1);
