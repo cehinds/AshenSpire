@@ -1,4 +1,5 @@
-// The /__content/ API behind the Score Studio "Game content" tab: read, list, save, check.
+// The /__content/ API behind the Score Studio "Game content" tab.
+// It reads, lists, saves and checks files, and finds the uiStrings ids code asks for.
 // It answers only on localhost when serve runs with --editor-write; routes live in contentApi.json.
 import { RunContentCheck } from './content-editor-check.mjs';
 import { ApiMessage, CONTENT_API } from './content-editor-config.mjs';
@@ -11,6 +12,7 @@ import {
     ReadJsonBody,
     Reply,
 } from './content-editor-request.mjs';
+import { ReadStringUsage } from './content-editor-string-usage.mjs';
 
 export const CONTENT_API_PREFIX = CONTENT_API.prefix;
 
@@ -29,6 +31,10 @@ const ROUTES = {
     [`${METHOD_GET} ${routes.list}`]: async (req, root, query) =>
     {
         return { files: await ListContentFolder(root, query.get('folder')) };
+    },
+    [`${METHOD_GET} ${routes.strings}`]: async (req, root) =>
+    {
+        return ReadStringUsage(root);
     },
     [`${METHOD_PUT} ${routes.file}`]: async (req, root) =>
     {

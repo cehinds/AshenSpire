@@ -659,6 +659,13 @@
           "type": "number"
         }
       ]
+    },
+    {
+      "id": "wording",
+      "kind": "wording",
+      "label": "Wording",
+      "file": "content/source/uiStrings.csv",
+      "config": "wording.json"
     }
   ]
 }
