@@ -99,7 +99,8 @@ async function plainPlay(cardId, choice) {
 }
 
 test('non-Core: Defend-stance cards do not restore Block and Barrier a second time (dev numbers)', async () => {
-  for (const [cardId, block] of [['enterBulwark', 11], ['brace', 12]]) {
+  // Owner ruling 2026-11-28: Enter Bulwark carries the stored Oath Block of 2 on top of its own 11.
+  for (const [cardId, block] of [['enterBulwark', 13], ['brace', 12]]) {
     const player = await plainPlay(cardId);
     assert.deepEqual([player.block, player.barrier ?? 0], [block, 0], cardId);
     assert.equal(player.combatStance.maneuver, 'defend');
@@ -121,7 +122,7 @@ test('non-Core: Enter Gorefire pays no unquoted Precision entry grant', async ()
   const gorefire = await plainPlay('enterGorefire');
   assert.equal(gorefire.stanceId, 'gorefire');
   assert.equal(gorefire.statuses?.precision?.stacks ?? 0, 0);
-  assert.equal(gorefire.block ?? 0, 0, 'the stored Oath Block is 0');
+  assert.equal(gorefire.block ?? 0, 2, 'the stored Oath Block is 2');
 });
 
 test('entered-stance helper reads the play that caused the change, live and from the whole restored log', async () => {

@@ -52,7 +52,8 @@ test('shipped data holds the approved numbers and the validator guards them', ()
     },
     prepared: {
       damageMultiplier: SHIPPED_FACTOR,
-      meleeDamageTakenMultiplier: 1.25,
+      // Owner ruling 2026-11-28: Prepared takes no extra melee damage.
+      meleeDamageTakenMultiplier: SHIPPED_FACTOR,
     },
     neutral: {
       extraDrawNextTurn: 1,
