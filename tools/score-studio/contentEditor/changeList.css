@@ -1,0 +1,59 @@
+/* The Changes panel of the Game content tab: dense change rows, then Ship and its output. */
+body.studio-body .ce-changes-toggle.is-open { background: var(--st-accent-2); color: #fff; }
+body.studio-body .ce-changes {
+  margin-bottom: var(--studio-gap-3);
+  padding: var(--studio-gap-2);
+  border: 1px solid var(--st-border);
+  border-radius: var(--studio-radius);
+  font-size: 12px;
+}
+body.studio-body .ce-changes-head {
+  display: flex;
+  gap: var(--studio-gap-2);
+  align-items: baseline;
+  margin-bottom: var(--studio-gap-2);
+}
+body.studio-body .ce-changes-heading { font-weight: 700; }
+body.studio-body .ce-changes-count { color: var(--st-muted); }
+body.studio-body .ce-change-file { margin-bottom: var(--studio-gap-2); }
+body.studio-body .ce-change-path {
+  display: flex;
+  gap: var(--studio-gap-2);
+  padding: 2px 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+body.studio-body .ce-change-state { color: var(--st-muted); font-weight: 400; }
+body.studio-body .ce-change-error { color: var(--st-bad); }
+body.studio-body .ce-change-row {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr);
+  gap: var(--studio-gap-2);
+  padding: 1px 0;
+}
+body.studio-body .ce-change-row:hover { background: var(--st-surface-2); }
+body.studio-body .ce-change-row > span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.studio-body .ce-change-before,
+body.studio-body .ce-change-after { text-align: right; font-variant-numeric: tabular-nums; }
+body.studio-body .ce-change-before { color: var(--st-muted); }
+body.studio-body .ce-change-columns { color: var(--st-muted); font-weight: 700; }
+body.studio-body .ce-ship-bar {
+  display: flex;
+  gap: var(--studio-gap-2);
+  margin-top: var(--studio-gap-2);
+}
+body.studio-body .ce-ship-title { flex: 1; min-width: 0; }
+body.studio-body .ce-ship-status { margin-top: var(--studio-gap-2); color: var(--st-muted); }
+body.studio-body .ce-ship-status.is-error { color: var(--st-bad); }
+body.studio-body .ce-ship-log { font-family: var(--studio-mono, monospace); white-space: pre-wrap; }
+body.studio-body .ce-ship-log .is-pass { color: var(--st-muted); }
+body.studio-body .ce-ship-log .is-fail { color: var(--st-bad); font-weight: 700; }
+body.studio-body .ce-ship-link { display: block; margin-top: var(--studio-gap-2); overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  body.studio-body .ce-change-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

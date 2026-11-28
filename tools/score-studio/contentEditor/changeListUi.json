@@ -1,0 +1,72 @@
+{
+  "$note": "Words, classes and timing of the Changes panel (change list and Ship) in the Game content tab.",
+  "stylesheet": "changeList.css",
+  "text": {
+    "toggle": "Changes",
+    "toggleTitle": "What you changed since dev, and Ship to open a pull request",
+    "heading": "Changed since dev",
+    "count": "{files} files, {rows} changes",
+    "none": "No changes since dev.",
+    "loading": "Loading changes...",
+    "columns": {
+      "entry": "Entry",
+      "field": "Field",
+      "before": "Old",
+      "after": "New"
+    },
+    "states": {
+      "added": "new file",
+      "removed": "deleted",
+      "changed": ""
+    },
+    "fileError": "Cannot read this file: {error}",
+    "titlePlaceholder": "Pull request title (optional)",
+    "ship": "Ship",
+    "shipTitle": "Check the game data, then open a pull request into dev with these changes",
+    "saveFirst": "Save first: {files} not saved.",
+    "nothingToShip": "Nothing to ship.",
+    "shipping": "Shipping. Checks run first, so this takes a few minutes.",
+    "shipped": "Shipped. Pull request:",
+    "noPull": "Ship finished without opening a pull request. See the lines above.",
+    "shipFailed": "Ship stopped. See the lines above.",
+    "listSeparator": ", "
+  },
+  "disabledWhileShipping": [
+    "Save",
+    "Revert",
+    "Check"
+  ],
+  "timing": {
+    "pollMs": 1000
+  },
+  "linkTarget": "_blank",
+  "linkRel": "noopener",
+  "classes": {
+    "toggle": "s-btn s-btn-sm ce-changes-toggle",
+    "toggleOpen": "is-open",
+    "panel": "ce-changes",
+    "head": "ce-changes-head",
+    "heading": "ce-changes-heading",
+    "count": "ce-changes-count",
+    "files": "ce-changes-files",
+    "file": "ce-change-file",
+    "path": "ce-change-path",
+    "state": "ce-change-state",
+    "fileError": "ce-change-error",
+    "row": "ce-change-row",
+    "columnsRow": "ce-change-row ce-change-columns",
+    "entry": "ce-change-entry",
+    "field": "ce-change-field",
+    "before": "ce-change-before",
+    "after": "ce-change-after",
+    "shipBar": "ce-ship-bar",
+    "titleInput": "ce-ship-title",
+    "shipButton": "s-btn s-btn-sm s-btn-primary ce-ship-button",
+    "status": "ce-ship-status",
+    "error": "is-error",
+    "log": "ce-ship-log",
+    "logPass": "is-pass",
+    "logFail": "is-fail",
+    "link": "ce-ship-link"
+  }
+}

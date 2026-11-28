@@ -7,6 +7,7 @@ const JSON_HEADERS = {
 const METHOD_PUT = 'PUT';
 const METHOD_POST = 'POST';
 const EMPTY_BODY = '{}';
+const SINCE_PARAMETER = 'since';
 
 export class ContentApi
 {
@@ -67,6 +68,29 @@ export class ContentApi
             headers: JSON_HEADERS,
             body: JSON.stringify({ path, text, baseHash }),
         });
+    }
+
+    /** Every content file changed since dev: { base, files } with one row per change. */
+    ListChanges()
+    {
+        return this.Request(this.routes.changes);
+    }
+
+    /** Starts a ship; resolves to the first ship status, or throws its plain refusal. */
+    StartShip(title)
+    {
+        return this.Request(this.routes.ship, {
+            method: METHOD_POST,
+            headers: JSON_HEADERS,
+            body: JSON.stringify({ title }),
+        });
+    }
+
+    /** The latest ship's state with its output lines from index `since` on. */
+    ShipStatus(since)
+    {
+        const query = new URLSearchParams({ [SINCE_PARAMETER]: String(since) });
+        return this.Request(`${this.routes.ship}?${query}`);
     }
 
     /** Runs the owner build and checks; resolves to { ok, lines }. */
