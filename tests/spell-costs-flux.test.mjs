@@ -416,14 +416,14 @@ function assertPaysQuote(combat, card, target)
     assert.equal(before.mana - combat.player.mana, quote.mana, `${card.cardId} MP`);
 }
 
-// The printed base is doubled because Core halves card base damage (ceil), so flux meets `base`.
+// Owner ruling 2026-11-28: Core plays the printed base 1:1, so flux meets `base`.
 function fluxQuote(combat, carrier, base)
 {
     return profileDamageReceipt(
         combat,
         combat.player,
         combat.enemies[0],
-        base * 2,
+        base,
         {
             ...carrier,
             skipRatingBonus: true,
@@ -744,9 +744,10 @@ test('flux chain: Frost replaces Fire, a non-element spell clears it, a non-spel
 
 test('flux lifts Block and healing too, floored; the face shows the lifted number', () =>
 {
+    // Owner ruling 2026-11-28: Cinder Ward's 2 Block floors back to 2, so Rime Veil's 4 shows the lift.
     const wardIds = [
-        cinderDart,
-        'core.cinderWard',
+        frostNip,
+        'core.rimeVeil',
     ];
     const healIds = [
         'core.steadyHands',
@@ -754,7 +755,7 @@ test('flux lifts Block and healing too, floored; the face shows the lifted numbe
     ];
     const ward = sequence(wardIds).rows;
     const wardControl = sequence(wardIds, { legacy: true }).rows;
-    assert.ok(ward[1].block > wardControl[1].block, 'Cinder Ward after Fire gains more Block');
+    assert.ok(ward[1].block > wardControl[1].block, 'Rime Veil after Frost gains more Block');
     assert.equal(ward[1].blockFace, ward[1].block, 'Block face = Block gained');
     const heal = sequence(healIds).rows;
     const healControl = sequence(healIds, { legacy: true }).rows;
