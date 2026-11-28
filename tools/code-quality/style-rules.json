@@ -1,5 +1,5 @@
 {
-  "$note": "Limits for the style check in style.mjs. It reads only files listed in policy.json (enrolled and styleEnrolled), so nothing else can fail. Set a rule's enabled to false to switch it off.",
+  "$note": "Limits for the style check in style.mjs. It reads only files listed in policy.json (styleEnrolled only), so nothing else can fail. Set a rule's enabled to false to switch it off.",
   "lineLength": {
     "$note": "Longest allowed physical line, in characters.",
     "enabled": true,

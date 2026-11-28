@@ -300,7 +300,8 @@ function listItems(node)
 {
     if (ts.isArrayLiteralExpression(node) || ts.isArrayBindingPattern(node))
     {
-        return node.elements;
+        // A hole in a sparse array has no text of its own to move.
+        return node.elements.filter(element => !ts.isOmittedExpression(element));
     }
     if (ts.isObjectLiteralExpression(node))
     {
