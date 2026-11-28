@@ -657,7 +657,7 @@ export function gameProfileShopStock(registries,run,rng,{shopId}={}) {
   if(fresh&&table)for(const option of stock.options)if(option.price===undefined)option.price=rollOfferPrice(registries,run,rng,table,option);
   return stock;
 }
-// Card removal takes the chosen deck card out for the shelf's price; the next use costs one removeStep more.
+// Card removal takes the chosen deck card out for the quoted price; the next one, anywhere, costs one removeStep more.
 function commitCardRemoval(registries,run,{offerId,index,plan,instanceId})
 {
   if(typeof instanceId!=='string')
@@ -670,7 +670,6 @@ function commitCardRemoval(registries,run,{offerId,index,plan,instanceId})
   const removalStock=draft.gameProfileRewardOffers[offerId];
   const shelf=removalStock.options[index];
   shelf.usesLeft=Math.max(0,CardRemovalUsesLeft(shelf)-1);
-  shelf.price=CardRemovalPrice(registries,draft);
   if(shelf.usesLeft<1)
   {
     removalStock.taken=[...removalStock.taken,index];
@@ -723,7 +722,11 @@ export function gameProfileShopPurchasePlan(registries,run,shopId,index,{instanc
   const copyCard=stock?.options?.[index]?.kind===CARD_COPY_OPTION.kind&&typeof instanceId==='string'?CardCopyCandidates(registries,run).find(card=>card.instanceId===instanceId):null;
   // A rank-up shelf's price is its Rank 1 price; the chosen card pays it times the rank it reaches (owner, 2026-11-23).
   const rankCard=stock?.options?.[index]?.kind===RANK_UP_OPTION.kind&&typeof instanceId==='string'?RankUpCandidates(registries,run).find(card=>card.instanceId===instanceId):null;
-  const shelfPrice=shopOfferPrice(stock,index);
+  // Card removal is priced when bought, from the removals this run has paid for so far (owner, 2026-11-28).
+  const removalShelf=stock?.options?.[index]?.kind===CARD_REMOVAL_OPTION.kind;
+  const shelfPrice=removalShelf
+    ? CardRemovalPrice(registries,run)
+    : shopOfferPrice(stock,index);
   const price=copyCard?CardCopyPrice(run,shelfPrice,copyCard):rankCard?RankUpPrice(shelfPrice,OwnCardRank(rankCard)+1):shelfPrice;
   let reason='';
   if(!stock||stock.source!=='shop')reason='Missing configured shop';

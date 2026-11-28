@@ -174,7 +174,10 @@ export function mountConfiguredShop(app, { registries, run, offer, onTake, onSel
     const removalService = option.kind === CARD_REMOVAL_OPTION.kind;
     const def = offerDef(option);
     const quote = gameProfileShopPurchasePlan(registries, run, shopId, index);
-    const price = shopOfferPrice(offer, index);   // each offer has its own price; stock saved before that has one for all
+    // Each offer has its own price (stock saved before that has one for all); card removal's is the live quote's.
+    const price = option.kind === CARD_REMOVAL_OPTION.kind
+      ? quote.price
+      : shopOfferPrice(offer, index);
     // The copy service names its uses left (owner 2026-11-20); they come from `option`, which the signature holds.
     // A ranked card offer shows its badge and reads its rank (owner, 2026-11-23; shopOfferRank.js).
     const offerRef = { cardId: option.id, instanceId: `shop:${index}`, upgraded: false, ...(Number.isSafeInteger(option.rank) && option.rank > 0 ? { rank: option.rank } : {}) };

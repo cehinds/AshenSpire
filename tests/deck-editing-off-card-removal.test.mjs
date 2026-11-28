@@ -123,8 +123,7 @@ test('buying card removal takes the chosen card out, charges its price and raise
   assert.equal(run.cinders, RICH_PURSE - balance.shop.removeBase);
   assert.equal(run.removesPurchased, 1);
   assert.deepEqual(validateRunShape(run), [], 'the run still validates');
-  const shelf = run.gameProfileRewardOffers[OFFER_ID].options[index];
-  assert.equal(shelf.price, balance.shop.removeBase + balance.shop.removeStep);
+  assert.equal(gameProfileShopPurchasePlan(registries, run, SHOP_ID, index).price, balance.shop.removeBase + balance.shop.removeStep);
   assert.equal(gameProfileShopPurchasePlan(registries, run, SHOP_ID, index).reason, 'This offer is sold out.');
 });
 
@@ -192,3 +191,27 @@ test('a used-up removal row reads Sold out, not the next price', () => withDom((
   assert.equal(removalRow.outerHTML.includes(nextPrice), false, 'the next price is not listed');
   assert.ok(offer, 'the stock was rolled');
 }));
+
+test('a trader stocked earlier quotes the stepped price after a removal bought elsewhere', () =>
+{
+  const run = freshRun();
+  const rng = createRng(SEED);
+  const shopA = 'trader-a';
+  const shopB = 'trader-b';
+  const removalAt = (stock) => stock.options.findIndex((option) => option.kind === CARD_REMOVAL_OPTION.kind);
+  const stockA = gameProfileShopStock(registries, run, rng, { shopId: shopA });
+  const stockB = gameProfileShopStock(registries, run, rng, { shopId: shopB });
+  const indexA = removalAt(stockA);
+  const indexB = removalAt(stockB);
+  assert.equal(gameProfileShopPurchasePlan(registries, run, shopB, indexB).price, balance.shop.removeBase);
+  const quoteA = gameProfileShopPurchasePlan(registries, run, shopA, indexA);
+  const target = CardRemovalCandidates(run)[0];
+  purchaseGameProfileShopOffer(registries, run, shopA, indexA, rng, { ...quoteA, instanceId: target.instanceId });
+  const quoteB = gameProfileShopPurchasePlan(registries, run, shopB, indexB);
+  const stepped = balance.shop.removeBase + balance.shop.removeStep;
+  assert.equal(quoteB.price, stepped, 'B quotes the stepped price');
+  const cindersBefore = run.cinders;
+  const next = CardRemovalCandidates(run)[0];
+  purchaseGameProfileShopOffer(registries, run, shopB, indexB, rng, { ...quoteB, instanceId: next.instanceId });
+  assert.equal(run.cinders, cindersBefore - stepped, 'B charges the stepped price');
+});
