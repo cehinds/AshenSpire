@@ -22,15 +22,19 @@ test('weapon rows read equipped to candidate, with better and worse marked', () 
   assert.ok(weight.after < weight.before);
 });
 
+// The authored minimums (equipmentRequirements.csv), read rather than copied.
+const requirement = (id, attribute) => weapon(id).requirements?.attributes?.[attribute] || 0;
+
 test('a lower requirement is better and a higher one is worse', () => {
   const rows = equipmentCompareRows(registries, weapon('greatsword'), weapon('ashStaff'), { attributes: {} });
-  assert.deepEqual(pick(byId(rows, 'req:strength')), [3, 0, 'better']);
-  assert.deepEqual(pick(byId(rows, 'req:intelligence')), [0, 3, 'worse']);
+  assert.ok(requirement('greatsword', 'strength') > 0 && requirement('ashStaff', 'intelligence') > 0, 'both items ask for an attribute');
+  assert.deepEqual(pick(byId(rows, 'req:strength')), [requirement('greatsword', 'strength'), 0, 'better']);
+  assert.deepEqual(pick(byId(rows, 'req:intelligence')), [0, requirement('ashStaff', 'intelligence'), 'worse']);
 });
 
 test('the reverse comparison flips every verdict; an identical item is all same', () => {
   const rows = equipmentCompareRows(registries, weapon('ashStaff'), weapon('greatsword'), { attributes: {} });
-  assert.deepEqual(pick(byId(rows, 'req:strength')), [0, 3, 'worse']);
+  assert.deepEqual(pick(byId(rows, 'req:strength')), [0, requirement('greatsword', 'strength'), 'worse']);
   const same = equipmentCompareRows(registries, weapon('ashStaff'), weapon('ashStaff'), { attributes: {} });
   assert.ok(same.every((row) => row.verdict === 'same'), 'no text rows and no better or worse for an identical item');
 });
