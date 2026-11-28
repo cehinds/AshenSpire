@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBaseCardPack, compileBaseCards } from '../tools/base-cards.mjs';
+
 const SMASH_BLOCK_BREAK = 8;
 
 test('all seventy approved proposal identities occur once with unmodified source provenance', () => {
