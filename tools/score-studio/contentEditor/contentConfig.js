@@ -42,7 +42,7 @@ export function ResolveSections(editorConfig)
     });
 }
 
-/** { sections, fieldSets, ui, api, folderUrl } from the config files beside this module. */
+/** { sections, fieldSets, templates, ui, api, folderUrl } from the config files here. */
 export async function LoadContentConfig()
 {
     const editorConfig = await fetchJson(EDITOR_CONFIG_FILE);
@@ -53,6 +53,7 @@ export async function LoadContentConfig()
     return {
         sections: ResolveSections(editorConfig),
         fieldSets: editorConfig.fieldSets,
+        templates: editorConfig.templates,
         ui,
         api,
         folderUrl: new URL('./', import.meta.url),
