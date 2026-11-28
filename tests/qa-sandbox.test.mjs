@@ -34,6 +34,10 @@ test('a scene with no success check, or a bad action, is rejected', () => {
   assert.match(validateSpec(spec({ scenes: [scene({ actions: [{ dance: 1 }] })] })).join('\n'), /unknown action/);
 });
 
+test('editorWrite must be a boolean', () => {
+  assert.match(validateSpec(spec({ editorWrite: 'yes' })).join(), /editorWrite must be/);
+  assert.doesNotMatch(validateSpec(spec({ editorWrite: true })).join(), /editorWrite/);
+});
 test('fill needs a selector and text; select needs a selector and a value', () => {
   assert.deepEqual(validateAction({ fill: { selector: '.a', text: '' } }, 'a'), []);
   assert.match(validateAction({ fill: { selector: '.a' } }, 'a').join(), /fill needs/);

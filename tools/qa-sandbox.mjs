@@ -80,6 +80,7 @@ export function validateSpec(spec) {
   const errs = [];
   if (!spec || typeof spec !== 'object') return ['spec is not an object'];
   if (!isStr(spec.request)) errs.push('missing request (the owner\'s exact words)');
+  if (spec.editorWrite != null && typeof spec.editorWrite !== 'boolean') errs.push('editorWrite must be true or false');
   if (!Array.isArray(spec.viewports) || !spec.viewports.length) errs.push('viewports must be a non-empty array');
   else spec.viewports.forEach((v, i) => {
     if (!isStr(v?.name) || !(v.width > 0) || !(v.height > 0)) errs.push(`viewports[${i}]: needs name, width, height`);
@@ -321,9 +322,9 @@ export async function main(argv) {
       execFileSync('git', ['worktree', 'add', '--detach', worktree, opts.base], { cwd: ROOT, stdio: 'pipe' });
       // the art packs live in the untracked .art-cache; share it so the base tree draws the same art
       if (existsSync(join(ROOT, '.art-cache'))) symlinkSync(join(ROOT, '.art-cache'), join(worktree, '.art-cache'), 'junction');
-      before = await serve({ root: worktree, port: 0, open: false, quiet: true, host: '127.0.0.1' });
+      before = await serve({ root: worktree, port: 0, open: false, quiet: true, host: '127.0.0.1', editorWrite: spec.editorWrite === true });
     }
-    after = await serve({ root: ROOT, port: 0, open: false, quiet: true, host: '127.0.0.1' });
+    after = await serve({ root: ROOT, port: 0, open: false, quiet: true, host: '127.0.0.1', editorWrite: spec.editorWrite === true });
     browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
     const urlOf = (s) => s.url.replace(/\/$/, '');
     const runs = [];
