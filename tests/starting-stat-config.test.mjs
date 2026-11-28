@@ -1,12 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { contentBundle } from '../src/content/index.js';
+import { contentBundle as shippedBundle } from '../src/content/index.js';
+import { EightPointLeanBundle } from './helpers/eight-point-lean.mjs';
 import { configuredContentBundle, advancedConfigExport, parseAdvancedConfigFile } from '../src/model/advancedConfig.js';
 import { createRegistries } from '../src/model/registries.js';
 import { attributeContentProblems } from '../src/model/attributes.js';
 import { createRunState } from '../src/model/state.js';
 import { deriveStat } from '../src/model/derivedStats.js';
 import { derivedStatFloorProblems } from '../src/model/startingStatConfig.js';
+
+// The dials are tested on the eight-point lean span they were written for; the shipped one-point span
+// (owner, 2026-11-28) leaves them no room. The shipped default has its own test below.
+const contentBundle = EightPointLeanBundle(shippedBundle);
 
 // The pool dial is exercised through the mode creation OFFERS. It used to be
 // driven here through `pointbuy`, which is retired — and a retired mode is no
@@ -212,21 +217,20 @@ test('the new points-available key round trips, and a retired mode key still imp
 // points … I'd like to have more stat customization options in general to be
 // able to make this change in the settings."
 
-test('the shipped default IS his sentence: 1 in every stat and 3 to assign', () => {
-  const lean = contentBundle.creationModes.find(row => row.id === 'lean');
-  assert.equal(contentBundle.attributeRules.defaultMode, 'lean');
+test('the shipped default: 0 in every stat and 1 to assign (owner, 2026-11-28)', () => {
+  const lean = shippedBundle.creationModes.find(row => row.id === 'lean');
+  assert.equal(shippedBundle.attributeRules.defaultMode, 'lean');
   assert.deepEqual(
     { baseline: lean.baseline, bonusPool: lean.bonusPool, minimum: lean.minimum, maximum: lean.maximum },
-    { baseline: 1, bonusPool: 3, minimum: 1, maximum: 4 },
-    'baseline 1, three points to place, and a ceiling of exactly what the pool can pay for');
-  for (const [classId, preset] of Object.entries(contentBundle.attributeRules.presets.lean)) {
+    { baseline: 0, bonusPool: 1, minimum: 0, maximum: 1 },
+    'baseline 0, one point to place, and a ceiling of exactly what the pool can pay for');
+  for (const [classId, preset] of Object.entries(shippedBundle.attributeRules.presets.lean)) {
     const values = Object.values(preset);
-    assert.equal(values.reduce((a, b) => a + b, 0), 8, `${classId} carries 5 × 1 + 3`);
-    assert.ok(values.every(value => value >= 1 && value <= 4), `${classId} sits inside 1–4`);
-    assert.equal(values.filter(value => value > 1).reduce((sum, value) => sum + (value - 1), 0), 3,
-      `${classId} opens with exactly three points placed on top of the baseline`);
+    assert.equal(values.reduce((a, b) => a + b, 0), 1, `${classId} carries 5 × 0 + 1`);
+    assert.ok(values.every(value => value >= 0 && value <= 1), `${classId} sits inside 0–1`);
+    assert.equal(values.filter(value => value > 0).length, 1, `${classId} opens with its one point on its main stat`);
   }
-  assert.deepEqual(attributeContentProblems(contentBundle), []);
+  assert.deepEqual(attributeContentProblems(shippedBundle), []);
 });
 
 // RESTATED WHEN THE CONVERSION SCALE WAS REMOVED (owner, 2026-09-21). #1238

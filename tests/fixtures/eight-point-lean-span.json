@@ -1,0 +1,29 @@
+{
+  "$note": "The lean creation span before the one-point presets (owner, 2026-11-28): baseline 1, three to place, 1-4, and the equipment minimums it carried. Tests of the creation dials run on it because the shipped one-point span leaves them no room to move.",
+  "offeredModes": [
+    "lean",
+    "assign"
+  ],
+  "mode": {
+    "baseline": 1,
+    "bonusPool": 3,
+    "minimum": 1,
+    "maximum": 4
+  },
+  "presets": {
+    "reaver": { "strength": 3, "dexterity": 1, "constitution": 2, "wisdom": 1, "intelligence": 1 },
+    "starseer": { "strength": 1, "dexterity": 1, "constitution": 1, "wisdom": 2, "intelligence": 3 },
+    "herald": { "strength": 1, "dexterity": 1, "constitution": 2, "wisdom": 3, "intelligence": 1 },
+    "rogue": { "strength": 1, "dexterity": 3, "constitution": 2, "wisdom": 1, "intelligence": 1 }
+  },
+  "requirements": {
+    "straightSword": 2,
+    "greatsword": 3,
+    "dagger": 2,
+    "ashStaff": 3,
+    "wayfarerPlate": 3,
+    "nightweave": 3,
+    "riteVestments": 3,
+    "gutterLeathers": 3
+  }
+}
