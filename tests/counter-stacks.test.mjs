@@ -23,6 +23,7 @@ import { combatSnapshotProblems } from '../src/model/combatSnapshot.js';
 import { combatLogEntries } from '../src/model/combatLog.js';
 import { mechanics } from '../src/framework/data/mechanics.js';
 import { ReactionCarrierProfile } from './helpers/reaction-carriers.mjs';
+import { WithWorkedCounterHit } from './helpers/mech-b.mjs';
 
 // Pins this file's SPEC worked examples (a Counter, Poise or Smash rule): every damage scale is 1
 // (owner ruling 2026-11-28); the fights answer an 8-damage Slash so the stack share stays above 0.
@@ -102,6 +103,8 @@ test('stacks persist across the owner turn start (less the fade) and a stance ch
 
 test('the return is the card\'s base damage + floor(stacks x 0.1 x incoming) (+ the advantage share): 1 + floor(7 x 0.1 x 8) + 2 = 8', () => {
   const { combat } = withCounter();
+  // The worked 8-damage hit is 8 + STR 1, x1.25 for the held stance, less the Counter's 25%.
+  WithWorkedCounterHit(combat);
   dispatch(combat, { type: 'playCard', cardInstanceId: 'cx1' });
   combat.player.counterStacks = 7;
   Object.assign(combat.player, { block: 5, persistentPoise: { value: 20, max: 20 } });
@@ -126,8 +129,9 @@ test('counterReturn units: base once, stacks floor per hit, no return from a zer
   assert.deepEqual(counterReturn(combat, 0, false, { base: 4, stacks: 5 }), { hp: 0, poise: 0, block: 0 });
 });
 
-function inCounterStance({ sp = 3, stance = 'counter', stacks = 10 } = {}) {
+function inCounterStance({ sp = 3, stance = 'counter', stacks = 10, workedHit = false } = {}) {
   const { combat, enemy } = live();
+  if (workedHit) WithWorkedCounterHit(combat);
   combat.piles.hand.length = 0; // no Counter card in hand: only the card-less option can answer
   if (stance) combat.player.combatStance = { maneuver: stance, camp: 'physical', range: 'melee' };
   combat.player.counterStacks = stacks;
@@ -137,7 +141,7 @@ function inCounterStance({ sp = 3, stance = 'counter', stacks = 10 } = {}) {
 }
 
 test('auto-Counter: offered in Counter stance for 1 SP; answering it returns stacks x 10% of the hit (base 0), costs the SP', () => {
-  const { combat } = inCounterStance({ sp: 3, stacks: 10 });
+  const { combat } = inCounterStance({ sp: 3, stacks: 10, workedHit: true });
   const option = combat.pendingReaction?.options.find(row => row.autoCounter);
   assert.ok(option, 'the card-less option is offered');
   assert.equal(option.cardId, null);
