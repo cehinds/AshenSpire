@@ -29,6 +29,15 @@ const GEAR_THEME_PERCENT = GEAR_TYPES.themedPercent;
 import { reconcileRunLoadoutHp } from './loadout/cardMods.js';
 import { SpellRewardEligible, BalanceSpellRewardWeights } from './spellPoolPolicy.js';
 import { ClassCardPoolAllowed, ClassWeaponPoolAllowed } from './classPoolPolicy.js';
+import {
+  CARD_REMOVAL_OPTION,
+  CardRemovalPrice,
+  CardRemovalRefusal,
+  CardRemovalShelf,
+  CardRemovalUsesLeft,
+  RemoveCardForService,
+  VendorStocksCardRemoval,
+} from './cardRemovalService.js';
 import { CARD_COPY_OPTION, CARD_COPY_SOURCE, CopyOwnedCard, GrantRelicCardCopies, VendorStocksCardCopy, CardCopyShelf, CardCopyUsesLeft, CardCopyCandidates, CardCopyPrice } from './cardCopyService.js';
 
 // Group members are authored references because the legacy catalog's item tags
@@ -619,7 +628,8 @@ export function gameProfileShopStock(registries,run,rng,{shopId}={}) {
   // W25-R rank-up shelf, decided first: it is one of the trader's dock options, so the shelves below make room for it.
   const rankUpShelf=fresh&&ShopStocksRankUp(registries,run,shopId);
   // Each trader offers 3-6 options in all (playtest 2026-11-17 item 42; gameProfileShopKind.js).
-  const categories=ConfiguredTraderCategories(run,shopId,gameContent(run,'rewards').categories,{rankUpShelf});
+  const removalShelf=fresh&&VendorStocksCardRemoval(run);
+  const categories=ConfiguredTraderCategories(run,shopId,gameContent(run,'rewards').categories,{rankUpShelf,removalShelf});
   // Owner 2026-11-20: `itemsPerCategory` may be a [min, max] range; each shelf rolls its own count per visit, seeded by the
   // run seed, the node and the shelf (vendorStockRange.js), so a reload and a revisit agree.
   const perCategory=module.itemsPerCategory??rules.itemsPerCategory??null;
@@ -630,6 +640,12 @@ export function gameProfileShopStock(registries,run,rng,{shopId}={}) {
   // W25-R: some shops also stock a rank-up service (shops.json rankUp.stockChancePct), at the Blacksmith's own price. It rolls on a hash of the
   // run seed and the shop id, joins a fresh stock once, and rides the saved stock after that.
   if(rankUpShelf&&!stock.options.some(option=>option.kind===RANK_UP_OPTION.kind)){stock.options.push({...RANK_UP_OPTION,price:ShopRankUpPrice(run)});stock.takeCount+=1;}
+  // Owner 2026-11-28: every trader sells card removal (shops.json cardRemoval), a service shelf counted in the dock.
+  if(removalShelf&&!stock.options.some(option=>option.kind===CARD_REMOVAL_OPTION.kind))
+  {
+    stock.options.push(CardRemovalShelf(registries,run));
+    stock.takeCount+=1;
+  }
   // Owner 2026-11-20: some traders also sell a copy-a-card service with limited uses (shops.json cardCopy), rolled once on a
   // hash of the run seed and the shop id, like the rank-up shelf. It rides the saved stock after that. It shares the SERVICES tab
   // with a rank-up shelf; without one it needs a tab of its own, so it is stocked only while the dock stays within maxCategories.
@@ -640,6 +656,35 @@ export function gameProfileShopStock(registries,run,rng,{shopId}={}) {
   const table=module.priceTable??rules.priceTable;
   if(fresh&&table)for(const option of stock.options)if(option.price===undefined)option.price=rollOfferPrice(registries,run,rng,table,option);
   return stock;
+}
+// Card removal takes the chosen deck card out for the shelf's price; the next use costs one removeStep more.
+function commitCardRemoval(registries,run,{offerId,index,plan,instanceId})
+{
+  if(typeof instanceId!=='string')
+  {
+    throw new Error('Choose a card to remove.');
+  }
+  const draft=structuredClone(run);
+  draft.cinders-=plan.price;
+  const removed=RemoveCardForService(draft,instanceId);
+  const removalStock=draft.gameProfileRewardOffers[offerId];
+  const shelf=removalStock.options[index];
+  shelf.usesLeft=Math.max(0,CardRemovalUsesLeft(shelf)-1);
+  shelf.price=CardRemovalPrice(registries,draft);
+  if(shelf.usesLeft<1)
+  {
+    removalStock.taken=[...removalStock.taken,index];
+  }
+  removalStock.tradeRevision=plan.revision+1;
+  Object.assign(run,draft);
+  return {
+    kind:CARD_REMOVAL_OPTION.kind,
+    id:CARD_REMOVAL_OPTION.id,
+    cardId:removed.cardId,
+    removedInstanceId:removed.instanceId,
+    price:plan.price,
+    replacement:null,
+  };
 }
 // The dock counts one tab per stocked kind, Sell, and the Blacksmith when the trader keeps one (gameProfileShopKind.js).
 function CopyShelfFits(run,shopId,stock) {
@@ -687,6 +732,9 @@ export function gameProfileShopPurchasePlan(registries,run,shopId,index,{instanc
   else if(stock.options[index].kind==='weapons'&&(run.loadout?.storage||[]).length>=(registries.balance.equipment.storageSlots??8))reason='Inventory is full. Sell or make room first.';
   else if(!Number.isSafeInteger(run.cinders)||run.cinders<price)reason='Insufficient cinders';
   else if(stock.options[index].kind===RANK_UP_OPTION.kind){if(!RankUpCandidates(registries,run).length)reason='No card of yours can rise in rank.';else if(!RankUpReady(registries,run).length)reason=RankUpReadyReason();else if(rankCard&&RankUpBlock(run,rankCard,registries))reason=RankUpBlock(run,rankCard,registries);}
+  else if(stock.options[index].kind===CARD_REMOVAL_OPTION.kind)reason=CardRemovalUsesLeft(stock.options[index])<1
+    ? 'This offer is sold out.'
+    : CardRemovalRefusal(run,instanceId);
   else if(stock.options[index].kind===CARD_COPY_OPTION.kind){if(CardCopyUsesLeft(stock.options[index])<1)reason='This offer is sold out.';else if(!CardCopyCandidates(registries,run).length)reason='You have no card to copy.';}
   else try {claimGameProfileReward(registries,structuredClone(run),offerId,index);}catch(error){reason=error.message;}
   return {ok:!reason,reason,shopId,index,price,revision:stock?.tradeRevision||0,signature:JSON.stringify(stock?.options[index])};
@@ -696,6 +744,10 @@ export function purchaseGameProfileShopOffer(registries,run,shopId,index,rng=nul
   if(quote&&(quote.revision!==plan.revision||quote.signature!==plan.signature||quote.price!==plan.price||quote.shopId!==shopId||quote.index!==index))throw new Error('This offer changed. Inspect it again.');
   if(!plan.ok)throw new Error(plan.reason);
   const offerId=`shop:${shopId}`,price=plan.price;
+  if(run.gameProfileRewardOffers[offerId].options[index].kind===CARD_REMOVAL_OPTION.kind)
+  {
+    return commitCardRemoval(registries,run,{offerId,index,plan,instanceId:quote?.instanceId});
+  }
   const instanceId=`reward:${offerId}:${index}:${run.gameProfileRewardOffers?.[offerId]?.tradeRevision||0}`;
   const draft=structuredClone(run);draft.cinders-=price;
   const receipt=claimGameProfileReward(registries,draft,offerId,index,{instanceId:quote?.instanceId??null});
