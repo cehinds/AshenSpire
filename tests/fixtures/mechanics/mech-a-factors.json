@@ -1,0 +1,42 @@
+{
+  "$note": "Pre-ruling multipliers that the mech-a mechanic tests set in their own fixture rules. Owner 2026-11-28 ships these neutral; each test names the factor it covers.",
+  "fixCoreRules": {
+    "smashVsDefensive": {
+      "$note": "Smash against a stance it beats: x1.25, or x1.5 against Defend.",
+      "smashVsDefensive": {
+        "damageMultiplier": 1.25,
+        "defendDamageMultiplier": 1.5
+      }
+    },
+    "sameStance": {
+      "$note": "Playing a card in the stance it names raises its effect x1.25.",
+      "stance": {
+        "effectivenessMultiplier": 1.25
+      }
+    },
+    "idleWeakness": {
+      "$note": "A target with no stance (Idle) takes x1.25 from every hit.",
+      "stanceBenefits": {
+        "neutral": {
+          "damageTakenMultiplier": 1.25
+        }
+      }
+    }
+  },
+  "stances": {
+    "stanceAdvantage": {
+      "$note": "An offensive stance that beats the target's stance deals x1.25.",
+      "advantageMultiplier": 1.25
+    },
+    "defenseMitigation": {
+      "$note": "A defending stance that wins the exchange takes 25% less.",
+      "defenseMitigation": 0.25
+    }
+  },
+  "actionCosts": {
+    "twoCostMultiplier": {
+      "$note": "A card that costs both SP and MP is priced x1.8.",
+      "twoCostMultiplier": 1.8
+    }
+  }
+}
