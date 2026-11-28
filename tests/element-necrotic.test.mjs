@@ -8,16 +8,24 @@ import { fight, play, profile, reg } from './elementFixture.mjs';
 import { profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
 import { getStacks } from '../src/engine/statuses.js';
 import { ElementTurnEnd } from '../src/engine/elementIdentity.js';
+import { WithFixCoreFactors } from './helpers/mech-c.mjs';
 
 const NECROTIC = { combatProfile: { camp: 'spell', school: 'decay', damageType: 'arcane', magicShare: 1 }, tags: ['school:decay'], magicShare: 1 };
 // Owner ruling 2026-11-28: damage is 1:1 (no base-damage scale), so the hit meets the element rules at 10.
 const HIT_DAMAGE = 10;
 const hit = (combat, target, base = HIT_DAMAGE) => profileDamageReceipt(combat, combat.player, target, base, { ...NECROTIC, skipRatingBonus: true }, { roll: 0 });
 const stage = (receipt, id) => receipt.damageReceipt.hits[0].sources.find(row => row.id === id);
+// Necrotic ships at x1 (owner ruling 2026-11-28); these fights set the fixture x0.7.
+function necroticFight(options)
+{
+  const made = fight(options);
+  WithFixCoreFactors(made.combat.fixCoreRules, 'necrotic');
+  return made;
+}
 const archivedProfile = JSON.parse(gunzipSync(readFileSync(new URL('./fixtures/dev-profile-6727a255.json.gz', import.meta.url))));
 
 test('necrotic deals x0.7 and ignores Poise: the pool neither absorbs nor drops, Block still soaks', () => {
-  const { combat, enemy } = fight({ enemies: 1, poise: 20 });
+  const { combat, enemy } = necroticFight({ enemies: 1, poise: 20 });
   const receipt = hit(combat, enemy);
   assert.equal(stage(receipt, 'element-necrotic').multiplier, 0.7);
   assert.deepEqual([receipt.raw, receipt.poiseMitigated, receipt.poiseDrain || 0, receipt.hpLoss], [7, 0, 0, 7]);
@@ -95,7 +103,7 @@ test('a boss dies too when its build-up reaches its HP at its turn end', () => {
 });
 
 test('against an undead target necrotic heals it by the damage, adds no build-up, and the quote says no damage', () => {
-  const { combat, enemy } = fight({ enemies: 1, undead: true });
+  const { combat, enemy } = necroticFight({ enemies: 1, undead: true });
   enemy.hp = 400;
   const receipt = hit(combat, enemy);
   assert.deepEqual([receipt.hpLoss, receipt.element.heal], [0, 7]);
