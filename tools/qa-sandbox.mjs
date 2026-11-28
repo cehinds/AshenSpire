@@ -82,6 +82,7 @@ export function validateSpec(spec) {
   else spec.viewports.forEach((v, i) => {
     if (!isStr(v?.name) || !(v.width > 0) || !(v.height > 0)) errs.push(`viewports[${i}]: needs name, width, height`);
   });
+  if (spec.editorWrite != null && typeof spec.editorWrite !== 'boolean') errs.push('editorWrite must be true or false');
   if (!Array.isArray(spec.scenes) || !spec.scenes.length) errs.push('scenes must be a non-empty array');
   else spec.scenes.forEach((s, i) => {
     const w = `scenes[${i}]`;
@@ -310,6 +311,8 @@ export async function main(argv) {
   try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('/opt/node-tools/node_modules/playwright/index.js')); }
 
   let browser = null, after = null, before = null, worktree = null, tmpRoot = null;
+  // Score Studio's Game content tab only loads from a server that allows local editor writes.
+  const editorWrite = spec.editorWrite === true;
   try {
     if (opts.base) {
       tmpRoot = mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'qa-base-'));
@@ -317,9 +320,9 @@ export async function main(argv) {
       execFileSync('git', ['worktree', 'add', '--detach', worktree, opts.base], { cwd: ROOT, stdio: 'pipe' });
       // the art packs live in the untracked .art-cache; share it so the base tree draws the same art
       if (existsSync(join(ROOT, '.art-cache'))) symlinkSync(join(ROOT, '.art-cache'), join(worktree, '.art-cache'), 'junction');
-      before = await serve({ root: worktree, port: 0, open: false, quiet: true, host: '127.0.0.1' });
+      before = await serve({ root: worktree, port: 0, open: false, quiet: true, host: '127.0.0.1', editorWrite });
     }
-    after = await serve({ root: ROOT, port: 0, open: false, quiet: true, host: '127.0.0.1' });
+    after = await serve({ root: ROOT, port: 0, open: false, quiet: true, host: '127.0.0.1', editorWrite });
     browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
     const urlOf = (s) => s.url.replace(/\/$/, '');
     const runs = [];
