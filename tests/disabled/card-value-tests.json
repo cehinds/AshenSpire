@@ -1,0 +1,244 @@
+{
+  "$note": "owner 2026-11-28: card values are owned in Score Studio; parity test replaces these. tests/run-node.mjs skips each listed test by its exact name and reports it as skipped. Remove an entry to turn its test back on.",
+  "reason": "card values are owned in Score Studio (owner 2026-11-28)",
+  "tests": {
+    "tests/action-costs-cards.test.mjs": [
+      "card text shows the scaled number, because the text reads the same resolved effects"
+    ],
+    "tests/action-costs-formula.test.mjs": [
+      "all smashes deal Poise damage: only absent authored Poise gains the fallback; the face says it"
+    ],
+    "tests/attack-card-damage.test.mjs": [
+      "advanced settings deterministically change costs and per-status reductions",
+      "fixed upgrade effect valuation leaves preview and live payment at its authored price",
+      "fixed upgrades preserve authored value deltas while advanced settings still retune their base budget"
+    ],
+    "tests/automatic-counter-forecast.test.mjs": [
+      "bundled full-action forecast retains the automatic Counter owner-cycle budget (spent=false)",
+      "bundled full-action forecast retains the automatic Counter owner-cycle budget (spent=true)"
+    ],
+    "tests/balance-intent.test.mjs": [
+      "Gilded Knight keeps its 5.5 intent DPS (thrust 11 at weight 50 of 100)"
+    ],
+    "tests/card-appearance.test.mjs": [
+      "generated card components match the authoritative visual definitions"
+    ],
+    "tests/card-face-colours-2026-11-18.test.mjs": [
+      "a fight debuff on the player turns the number red",
+      "attributes and gear alone leave a combat number black"
+    ],
+    "tests/card-face-projection.test.mjs": [
+      "Shared Sacrifice shows what allies pay before its Block payoff",
+      "a split-type hit keeps its hit count and area: never split into unqualified fragments"
+    ],
+    "tests/card-mechanical-projection.test.mjs": [
+      "authored damage plateaus share exactly the displayed mechanic and CP",
+      "conditional/charge expected values retain reliability and barrier stacks retain their units",
+      "configured Evade counts and element packet channels preserve canonical mechanic units",
+      "custom bound profiles retain their own renderer values and raw registries keep the original partial-context fallback",
+      "identical full inputs reuse the frozen final projection while source and context changes invalidate it",
+      "rebalancing fixed costs/rarity changes actual displayed damage when CP changes",
+      "the shipped classic bundle initializes shared projection lazily without captured undefined imports"
+    ],
+    "tests/card-option-summary.test.mjs": [
+      "a card with conditional branches uses its own text, so the other branch is never mistaken for the figure"
+    ],
+    "tests/card-selection-face-reuse.test.mjs": [
+      "inspection keeps the bounded face and complete Information while artwork refresh still repaints"
+    ],
+    "tests/card-upgrade-mechanical-ceilings.test.mjs": [
+      "Block upgrades cross authored rounding plateaus and retain their mechanical ceiling and Improved stack",
+      "hits and area-to-single upgrades obey the same mechanical cap, and rounded area downgrades are absent",
+      "rolled damage upgrades cross authored rounding plateaus below a controlled mechanical ceiling"
+    ],
+    "tests/card-upgrade-ramp-compare.test.mjs": [
+      "a numeric upgrade on an already ramped (Honed) card shows the base change"
+    ],
+    "tests/card-upgrade-rarity-options.test.mjs": [
+      "a Sweep rolls dmg and hits: the gate is allEnemies, not only a single enemy"
+    ],
+    "tests/card-zones.test.mjs": [
+      "configured X spends remaining SP and scales actual damage and target count with the paid amount"
+    ],
+    "tests/codex-equipment-mana-compat.test.mjs": [
+      "all 395 legacy cards keep their resolved Mana categories and base and upgrade prices"
+    ],
+    "tests/codex-smash-pricing.test.mjs": [
+      "Codex Smashes pay one Stamina more than the matching Attack damage tier"
+    ],
+    "tests/combat-audit-cards.test.mjs": [
+      "bundled: real counter incoming, suppression, bypass and declined-reaction lifecycle",
+      "native: real counter incoming, suppression, bypass and declined-reaction lifecycle"
+    ],
+    "tests/combat-audit-conditional-family-contracts.test.mjs": [
+      "five remaining predicate families have exact paired state totals: bundled",
+      "five remaining predicate families have exact paired state totals: native"
+    ],
+    "tests/combat-audit-relic-enemy.test.mjs": [
+      "relic, status, enemy and encounter audit has explicit coverage under bundled loading",
+      "relic, status, enemy and encounter audit has explicit coverage under native loading"
+    ],
+    "tests/combat-card-hit-preview.test.mjs": [
+      "solo card preview evolves Counter across effects",
+      "solo card preview evolves Counter across hits",
+      "solo card preview evolves Guard across effects",
+      "solo card preview evolves Guard across hits"
+    ],
+    "tests/combat-counter-defense.test.mjs": [
+      "older unprimed Counter intent still resolves its ordinary Block payload",
+      "solo Counter defense prepares once and leaves no phantom Block on fresh Attack",
+      "solo Counter keeps support effects that were not primed"
+    ],
+    "tests/combat-counter-targeting.test.mjs": [
+      "expanded Shield Bash targets its defender, not the deferred reply enemy"
+    ],
+    "tests/combat-damage-split.test.mjs": [
+      "a technique face with a +4 Attack splits as its committed hit: the Technique share of its base, the Attack all physical"
+    ],
+    "tests/combat-expansion-martial.test.mjs": [
+      "Shield Bash is Counter with authored Block and Poise instead of immediate Smash damage",
+      "permanent grades retain Quickstep Evade, bonus draws and once-per-turn support",
+      "zero-HP Counter grades move earned primary damage to Poise and preserve conditional reply bonuses"
+    ],
+    "tests/combat-mechanics-protection.test.mjs": [
+      "editing protection.weaponPoise order in combatMechanics config changes mitigation without JS edits"
+    ],
+    "tests/combat-snapshot-malformed.test.mjs": [
+      "a well-shaped missing card reference is refused by the registry check",
+      "malformed combat collections report their field or row instead of throwing",
+      "malformed numeric objects cannot trigger coercion during validation or restore",
+      "malformed slots are archived with a field diagnostic and original bytes",
+      "multiple malformed collections report together without cascading exceptions",
+      "snapshot roots must be objects; an absent reference input stays allowed"
+    ],
+    "tests/config-lifetimes.test.mjs": [
+      "framework tuning stays live across portable restore while each run keeps its profile and fight rules"
+    ],
+    "tests/configured-shop-transactions.test.mjs": [
+      "sales cover configured weapons, armor, relics, utility potions and spare cards without legacy stock"
+    ],
+    "tests/core-blacksmith-economy.test.mjs": [
+      "weapon-art shelf: the Core art is sold at the weaponArt price, once, into the sideboard"
+    ],
+    "tests/core-card-upgrade-choices-tags.test.mjs": [
+      "an element step carries the exposure an authored card of that school builds, so combat reads both",
+      "an element-stepped Strike with a slashing weapon adds a fire packet to its slashing hit in combat; an un-stepped one stays physical"
+    ],
+    "tests/core-card-upgrade-invariants.test.mjs": [
+      "real Core cards at ranks 1, 3 and 10: caps, the +100% guard, loseHp, cost rules and \"every step changes something\" hold for 10 seeds x 10 upgrades"
+    ],
+    "tests/core2-enemy-budget-bundled.test.mjs": [
+      "bundled policy1 Fell Warden exposes and executes its affordable committed queue through the paid charge",
+      "bundled policy1 enemy reaction pays base at commit (after the player Advance persisted) and survives restore without double payment"
+    ],
+    "tests/enemy-intent-receipts.test.mjs": [
+      "a freshly paid Counter refreshes only the imminent contact after its defensive grants",
+      "committed full-action and each contact carry the HP lost, hit by hit",
+      "revealing one actor never projects another unread enemy or its future choices"
+    ],
+    "tests/enemy-level-cards-wiring.test.mjs": [
+      "an enemy chooses and resolves a level move, and the registry definition is unchanged",
+      "level moves cost 2 SP and show under the card name"
+    ],
+    "tests/enemy-planned-same-stance-numbers.test.mjs": [
+      "every same-stance attack in the plan shows the HP the player loses from it, in order"
+    ],
+    "tests/enemy-turn-order.test.mjs": [
+      "an SP loss during the enemy turn trims the plan from the right-most move, with an enemyPlanTrimmed receipt"
+    ],
+    "tests/enemyMoveCards.test.mjs": [
+      "tests\\enemyMoveCards.test.mjs"
+    ],
+    "tests/fixcore-card-text-polish.test.mjs": [
+      "Counter face still reads as separate clean lines"
+    ],
+    "tests/fixcore-precision-lifetime.test.mjs": [
+      "Precision affects hit chance but never per-hit damage or live damage on a landed hit"
+    ],
+    "tests/game-profile-run-rewards.test.mjs": [
+      "shop stock persists and failed purchases do not debit or grant"
+    ],
+    "tests/gear-pass-earth-block.test.mjs": [
+      "mixed Earth and ordinary Block stays bounded across repeated pure multi-hit previews and live hits",
+      "partial consumption retains only the Earth Block still held before ordinary Block is added",
+      "save/restore retains 2 Earth Block after consumption and preserves the next Lightning hit"
+    ],
+    "tests/gear-pass-save-compatibility.test.mjs": [
+      "pre-type profiles use eligible boss and Blacksmith ranks without additional theme rolls"
+    ],
+    "tests/intent-followup-unknown.test.mjs": [
+      "a reload during a reaction window: the follow-up stays \"?\" until its own enemyMoveStarted",
+      "the row stays complete while a reaction window is open, with \"?\" for moves not read yet"
+    ],
+    "tests/range-lineage.test.mjs": [
+      "paid Counter reserves its far inherited rider and reuses that graph on the actual return"
+    ],
+    "tests/range-runtime.test.mjs": [
+      "a missed incoming contact neither refunds nor preserves its paid Counter reservation",
+      "paid hand Counter reserves its return approach after stance discount and never pays twice"
+    ],
+    "tests/range-save-boundary.test.mjs": [
+      "a paid Counter reservation is bound to one incoming contact and cannot reload consumed",
+      "a paused reaction preserves a paid mixed-source quote after persistent movement",
+      "a real paid three-hit approach resumes through SaveManager without repeat charge or RNG draws",
+      "queued source snapshots retain committed weapon coverage and reject source tampering",
+      "serialized copies cannot disagree about one accepted root receipt"
+    ],
+    "tests/reaction-stance-block.test.mjs": [
+      "the reaction prompt shows the Block the card gains with its stance bonus, and that is the Block it gains"
+    ],
+    "tests/save-transfer-context.test.mjs": [
+      "bundled: inspect, import and Continue use each slot's own Core 2 context",
+      "failed writes restore exact compact slot bytes and retain a portable recovery copy",
+      "failure to write recovery prevents any live writes",
+      "native: inspect, import and Continue use each slot's own Core 2 context"
+    ],
+    "tests/score-studio-focused-controller.test.mjs": [
+      "controller previews and rerolls without draft writes; Apply commits exact scope after one undo",
+      "invalid numeric input is distinct from Automatic or Keep current and cannot apply an older preview",
+      "newly inserted existing-status preferences invalidate staged previews through delegated events"
+    ],
+    "tests/score-studio-focused-rebalance.test.mjs": [
+      "all twelve subclass signatures keep conditions/charges and rebase authored upgrades",
+      "existing status preferences materialize exact Bleed/Venom riders and reject unknown or locked statuses",
+      "fixed costs, rarity and target rank are honored with actual shared CP and no new drawbacks",
+      "seeded rerolls vary numbers while preserving the authored mechanic shape",
+      "stances compose existing statuses, while unavailable slots preserve primary effects"
+    ],
+    "tests/seeded-mechanical-upgrade-integration.test.mjs": [
+      "production classic bundle executes seeded schedule and mechanical upgrade paths with live dependencies"
+    ],
+    "tests/spell-costs-flux.test.mjs": [
+      "a flux card is lifted x1.25 and floored; other elements and old fights are not",
+      "flux lifts Block and healing too, floored; the face shows the lifted number"
+    ],
+    "tests/spell-defense.test.mjs": [
+      "upcast protection keeps its stack total and the faces read Gain N Poise"
+    ],
+    "tests/stance-paced-hud.test.mjs": [
+      "a paused display capture retains the painted quote and ordered hand instances"
+    ],
+    "tests/subclass-card-generator.test.mjs": [
+      "charge and conditional projections are priced, and spending an enemy status is not rewarded as cleansing"
+    ],
+    "tests/subclass-studio-ui.test.mjs": [
+      "current catalog metadata uses rendered mechanics and refreshes raw, CP, rank and authored-upgrade scores"
+    ],
+    "tests/upgrade-change-lines.test.mjs": [
+      "every option offered for every shipped Core card names at least one change (first and second upgrade, rank-up bonus)"
+    ],
+    "tests/weapon-learnable-arts.test.mjs": [
+      "200 doors for a Reaver carrying a greatsword and a katana offer at least three arts, never Sundering Art",
+      "a skipped door (no pending reward) does not hide its arts from the next shop or Blacksmith",
+      "shops and the Blacksmith never stock an owned or granted art",
+      "the Blacksmith shelf skips an art on the open reward door but keeps its own earlier shelf",
+      "the art pool is the arts of carried weapons minus owned or granted ones"
+    ],
+    "tests/zero-cost-ramp.test.mjs": [
+      "plain upgrades raise the numbers: Pebble Throw 2 to 4, Quick Guard 3 to 5, Whetstone Nick 2 to 3"
+    ],
+    "tools/card-components.test.mjs": [
+      "the generated module for the real layout stays small"
+    ]
+  }
+}

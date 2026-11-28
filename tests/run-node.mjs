@@ -89,7 +89,10 @@ if (DISCOVER) {
   walk(root);
   found.sort();
   const stale = [...NOT_SPAWNED.keys()].filter(file => !existsSync(join(root, file)));
-  const eligible = found.filter(file => !NOT_SPAWNED.has(file));
+  const { LoadDisabledTests, DisabledSkipArgs } = await import('./helpers/disabledTests.mjs');
+  const disabled = LoadDisabledTests(root);
+  const eligible = found.filter(file => !NOT_SPAWNED.has(file) && !disabled.files.has(file));
+  const disabledArgs = DisabledSkipArgs(disabled);
   const staleIsolated = [...ISOLATED_TIMING_DISCOVERED.keys()].filter(file => !eligible.includes(file));
   let files;
   try {
@@ -112,7 +115,7 @@ if (DISCOVER) {
   const batches = discoveryExecutionBatches(files);
   const result = runDiscoveryBatches(batches, { timeoutMs: SHARD_LIMIT_MS, runBatch: (batch, remaining) => {
     if (batch.length === 1 && ISOLATED_TIMING_DISCOVERED.has(batch[0])) console.log(`run-node: isolated timing batch ${batch[0]}`);
-    return spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...workerArgs, ...batch], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, timeout: remaining });
+    return spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...workerArgs, ...disabledArgs, ...batch], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, timeout: remaining });
   } });
   if (result.timedOut) console.log(`run-node: the test run passed ${SHARD_LIMIT_MS / 60000} minutes and was stopped; its output so far follows, and the last test named is where it hung.`);
   const out = result.out;
@@ -125,6 +128,7 @@ if (DISCOVER) {
   const counts = shardSummaryCounts({ out, timedOut: result.timedOut, limitMinutes: SHARD_LIMIT_MS / 60000, files: files.length, expectedSummaries: batches.length });
   console.log(`${ok ? 'PASS' : 'FAIL'}  every discovered test file passes — ${counts}` +
     ` (${NOT_SPAWNED.size} run elsewhere, each with its reason in NOT_SPAWNED)` +
+    ` (skipped: ${disabled.files.size} files and ${disabled.names.length} tests, ${disabled.reason})` +
     (options.slow === 'exclude' ? ` (${SLOW_DISCOVERED.size} slow files left to --slow-only)` : options.slow === 'only' ? ' [slow files only]' : '') +
     (options.shard ? ` [shard ${options.shard.index}/${options.shard.count}]` : ''));
   if (ok) zoomPassed++;
