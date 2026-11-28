@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { fixCoreMechanics as shipped } from '../src/content/generated/fixCoreMechanics.js';
 import { validateFixCoreRules } from '../src/model/fixCoreMechanics.js';
 import * as Benefits from '../src/engine/stanceBenefits.js';
+import { WithFixCoreFactors } from './helpers/mech-c.mjs';
 
 const modern = rules => ({ combatExpansionVersion: 2, fixCoreRules: rules, gameProfile: { modules: { effects: { fixCoreVersion: 1 } } } });
 // Damage and Block factors a fight's own rules can carry (the shipped ones are 1).
@@ -18,10 +19,11 @@ const STANCE_FACTORS = Object.freeze({
   defendBlock: 1.5,
 });
 const SHIPPED_FACTOR = 1;
+// The Idle weakness ships as 1 too; the mech-c fixture gives these fights its x1.25.
 function withStanceFactors(rules)
 {
   const benefits = rules.stanceBenefits;
-  return {
+  const withFactors = {
     ...rules,
     stanceBenefits: {
       ...benefits,
@@ -31,6 +33,7 @@ function withStanceFactors(rules)
       defend: { ...benefits.defend, blockMultiplier: STANCE_FACTORS.defendBlock },
     },
   };
+  return WithFixCoreFactors(withFactors, 'idleWeakness');
 }
 const fight = modern(withStanceFactors(shipped));
 const old = modern((({ stanceBenefits, ...rest }) => rest)(shipped));
@@ -57,7 +60,7 @@ test('shipped data holds the approved numbers and the validator guards them', ()
     },
     neutral: {
       extraDrawNextTurn: 1,
-      damageTakenMultiplier: 1.25,
+      damageTakenMultiplier: SHIPPED_FACTOR,
     },
   });
   const fixture = withStanceFactors(shipped);
