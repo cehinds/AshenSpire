@@ -82,7 +82,7 @@
       }
     ],
     "modifiers": {
-      "damageTakenMult": 0.75
+      "damageTakenMult": 1
     },
     "hooks": [
       {

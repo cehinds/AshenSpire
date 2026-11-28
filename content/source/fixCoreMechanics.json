@@ -81,12 +81,12 @@
     "earthSource": "earth"
   },
   "smashVsDefensive": {
-    "damageMultiplier": 1.25,
-    "defendDamageMultiplier": 1.5,
+    "damageMultiplier": 1,
+    "defendDamageMultiplier": 1,
     "poiseFraction": 0.5
   },
   "stance": {
-    "effectivenessMultiplier": 1.25,
+    "effectivenessMultiplier": 1,
     "discount": 1,
     "minimumCost": 1,
     "playerMinimumCost": 0
@@ -114,7 +114,7 @@
     },
     "neutral": {
       "extraDrawNextTurn": 1,
-      "damageTakenMultiplier": 1.25
+      "damageTakenMultiplier": 1
     }
   },
   "spellCosts": {
@@ -165,7 +165,7 @@
   },
   "elementFlux": {
     "version": 1,
-    "multiplier": 1.25
+    "multiplier": 1
   },
   "accuracy": {
     "evasionVersion": 2,
@@ -274,11 +274,11 @@
     "divine": {
       "healAttribute": "wisdom",
       "cleanseAttribute": "wisdom",
-      "undeadMultiplier": 1.5,
+      "undeadMultiplier": 1,
       "smiteFraction": 0.5
     },
     "necrotic": {
-      "damageMultiplier": 0.7,
+      "damageMultiplier": 1,
       "buildupAttribute": "intelligence",
       "buildupMin": 1,
       "undeadTag": "undead"

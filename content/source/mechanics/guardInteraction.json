@@ -24,8 +24,8 @@
   "smashVsDefensive": {
     "extends": "guardInteraction",
     "mode": "multiplier",
-    "damageMultiplier": 1.25,
-    "defendDamageMultiplier": 1.5,
+    "damageMultiplier": 1,
+    "defendDamageMultiplier": 1,
     "poiseFraction": 0.5
   }
 }
