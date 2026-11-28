@@ -160,7 +160,8 @@ test('profile peek validates integrity and wrong registry refuses without changi
 
 test('unconfigured legacy creation remains unchanged in mechanics',()=>{
  const legacy=createRunState({seed:73,classId:'reaver',registries:createRegistries(contentBundle)});
- assert.equal(legacy.gameProfile,undefined);assert.equal(legacy.attributes.strength,3);assert.equal(legacy.attributes.constitution,2);
+ // Legacy creation copies the authored lean preset (owner, 2026-11-28: the Reaver holds 1 Strength).
+ assert.equal(legacy.gameProfile,undefined);assert.deepEqual(legacy.attributes,contentBundle.attributeRules.presets.lean.reaver);assert.equal(legacy.attributes.strength,1);
 });
 
 test('cards and routes off use an empty deck and explicit foundation activities',()=>{
@@ -194,7 +195,10 @@ test('profile completion ledger persists independently from bounded history and 
 test('two DEX increases from 2 add two authored SP, and Smith commits an equipment tier before full recovery',async()=>{
  const run=freshLegacy();visit(run);
  const {rederivePools}=await import('../src/model/levelup.js');
- run.attributes.dexterity+=2-gameProfileEffectiveAttributes(reg,run).dexterity;rederivePools(reg,run,'test');
+ // Read the gear's DEX offset above the floor of 0 on effective attributes, then set an effective DEX of 2.
+ const OFFSET_PROBE=10;run.attributes.dexterity=OFFSET_PROBE;
+ const dexOffset=gameProfileEffectiveAttributes(reg,run).dexterity-OFFSET_PROBE;
+ run.attributes.dexterity=2-dexOffset;rederivePools(reg,run,'test');
  assert.equal(gameProfileEffectiveAttributes(reg,run).dexterity,2);
  run.level.unspentPoints=3;const initial=run.maxStamina;
  commitGameProfileRest(reg,run,'levelUp',{attributeId:'dexterity'});
