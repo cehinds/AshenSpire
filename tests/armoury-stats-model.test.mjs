@@ -29,7 +29,12 @@ test('in combat the attribute rows are compact and summarised in one line', () =
   assert.equal(model.initiallyOpen, 'attributesCard');
   assert.equal(model.attributeRows.length, 5);
   assert.ok(model.attributeRows.every((entry) => entry.face.compact === true));
-  assert.equal(model.attributesSummary, 'STR 3 · DEX 1 · CON 2 · WIS 1 · INT 1');
+  // The summary spells the run's own attributes in the shipped order (the lean Reaver: STR 1, the rest 0).
+  const expected = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence']
+    .map((id, index) => `${['STR', 'DEX', 'CON', 'WIS', 'INT'][index]} ${run.attributes[id]}`)
+    .join(' · ');
+  assert.equal(model.attributesSummary, expected);
+  assert.equal(model.attributesSummary, 'STR 1 · DEX 0 · CON 0 · WIS 0 · INT 0');
 });
 
 test('the small string helpers', () => {
