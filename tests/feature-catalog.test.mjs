@@ -150,3 +150,60 @@ test('every feature case holds', () =>
         }
     }
 });
+
+test('two requirements that share a third keep a feature on', () =>
+{
+    const built = BuildFeatureCatalog(catalogInput(feature =>
+    {
+        return feature.id === 'block'
+            ? {
+                ...feature,
+                requires: [
+                    'barrier',
+                    'staggered',
+                ],
+            }
+            : feature;
+    }));
+    assert.equal(built.catalog.features.block.on, true);
+});
+
+test('a requirement loop is named and stops the build', () =>
+{
+    const codes = problemCodes(feature =>
+    {
+        return feature.id === 'poise'
+            ? {
+                ...feature,
+                requires: ['staggered'],
+            }
+            : feature;
+    });
+    assert.ok(codes.includes(FeatureProblemCodes.requirementCycle));
+});
+
+test('a broken derived formula is named, not thrown', () =>
+{
+    const codes = problemCodes(feature =>
+    {
+        if (feature.id === 'ward')
+        {
+            feature.derived.decayHp = {
+                f: 'mull',
+                args: [1],
+            };
+        }
+        return feature;
+    });
+    assert.ok(codes.includes(FeatureProblemCodes.badFormula));
+});
+
+test('a placeholder key that the part also sets is refused', () =>
+{
+    const placeholder = {
+        $feature: 'ward',
+        part: 'combat',
+        hpPerStack: 6,
+    };
+    assert.throws(() => ProjectFeatureParts(placeholder, loaded.catalog), /placeholderClash/);
+});

@@ -29,6 +29,8 @@
     "missingParam": "This method needs a value for {name}.",
     "unknownToken": "{token} is not one of this feature's values.",
     "unknownField": "{path} is not in this feature.",
-    "requirementOff": "Needs {required}, which is switched off, so this feature is off too."
+    "requirementOff": "Needs {required}, which is switched off, so this feature is off too.",
+    "requirementCycle": "These features need each other in a loop: {cycle}.",
+    "badFormula": "This formula does not work out: {message}"
   }
 }

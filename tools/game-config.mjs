@@ -14,10 +14,33 @@ const GENERATED = 'src/content/generated/gameProfiles.js';
 const LOCK = 'games/ashenspire/game.lock.json';
 const inside = (path,root=ROOT) => { const full = realpathSync(resolve(root,path)); if (!full.startsWith(root+sep)) throw new Error(`Source reference escapes repository: ${path}`); return full; };
 const json = path => { try { return JSON.parse(readFileSync(inside(path),'utf8')); } catch(error) { throw new Error(`${path}: ${error.message}`); } };
-// A content/source JSON file is hashed as the engine reads it, with its feature placeholders filled.
+// A content/source JSON file is hashed as the engine reads it, its feature placeholders filled.
 const COMPOSED_SOURCE_PREFIX = 'content/source/';
-function artifactJson(path,text,root) { return path.startsWith(COMPOSED_SOURCE_PREFIX) ? ReadComposedSource(resolve(root,COMPOSED_SOURCE_PREFIX),path.slice(COMPOSED_SOURCE_PREFIX.length)) : JSON.parse(text); }
-function artifact(path,id,version,root=ROOT) { const text=readFileSync(inside(path,root),'utf8'); return {path,id,version,hash:gameDigest(path.endsWith('.json') ? canonicalGameJSON(artifactJson(path,text,root)) : text)}; }
+function artifactJson(path, text, root)
+{
+  if (!path.startsWith(COMPOSED_SOURCE_PREFIX))
+  {
+    return JSON.parse(text);
+  }
+  const sourceDir = resolve(root, COMPOSED_SOURCE_PREFIX);
+  return ReadComposedSource(sourceDir, path.slice(COMPOSED_SOURCE_PREFIX.length));
+}
+function artifactText(path, text, root)
+{
+  return path.endsWith('.json')
+    ? canonicalGameJSON(artifactJson(path, text, root))
+    : text;
+}
+function artifact(path, id, version, root = ROOT)
+{
+  const text = readFileSync(inside(path, root), 'utf8');
+  return {
+    path,
+    id,
+    version,
+    hash: gameDigest(artifactText(path, text, root)),
+  };
+}
 function referenced(base,path) { if (typeof path !== 'string') throw new Error(`${base}: expected file reference`); return relative(ROOT,resolve(ROOT,dirname(base),path)).split(sep).join('/'); }
 // These source modules execute the authored mechanic definitions in the live
 // browser. The generated data mirrors are derived from the canonical JSON.
