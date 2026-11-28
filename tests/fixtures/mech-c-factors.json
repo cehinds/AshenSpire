@@ -1,0 +1,77 @@
+{
+  "$note": "Factors the mech-c mechanic tests set in their own fights. Shipped config reads 1 for these (owner 2026-11-28); each test applies only the group it covers.",
+  "stanceModule": {
+    "$note": "Merged into the fight's gameProfile.modules.stances.",
+    "advantageMultiplier": 1.25,
+    "defenseMitigation": 0.25
+  },
+  "fixCoreRules": {
+    "$note": "Groups deep-merged into combat.fixCoreRules by name.",
+    "attackStance": {
+      "stanceBenefits": {
+        "attack": {
+          "damageMultiplier": 1.2
+        }
+      }
+    },
+    "defendBlock": {
+      "stanceBenefits": {
+        "defend": {
+          "blockMultiplier": 1.5
+        }
+      }
+    },
+    "counterBlock": {
+      "stanceBenefits": {
+        "counter": {
+          "blockMultiplier": 1.25
+        }
+      }
+    },
+    "preparedStance": {
+      "stanceBenefits": {
+        "prepared": {
+          "damageMultiplier": 1.25,
+          "meleeDamageTakenMultiplier": 1.25
+        }
+      }
+    },
+    "idleWeakness": {
+      "stanceBenefits": {
+        "neutral": {
+          "damageTakenMultiplier": 1.25
+        }
+      }
+    },
+    "sameStance": {
+      "stance": {
+        "effectivenessMultiplier": 1.25
+      }
+    },
+    "smashVsDefensive": {
+      "smashVsDefensive": {
+        "damageMultiplier": 1.25,
+        "defendDamageMultiplier": 1.5
+      }
+    },
+    "elementFlux": {
+      "elementFlux": {
+        "multiplier": 1.25
+      }
+    },
+    "necrotic": {
+      "elements": {
+        "necrotic": {
+          "damageMultiplier": 0.7
+        }
+      }
+    },
+    "divineUndead": {
+      "elements": {
+        "divine": {
+          "undeadMultiplier": 1.5
+        }
+      }
+    }
+  }
+}
