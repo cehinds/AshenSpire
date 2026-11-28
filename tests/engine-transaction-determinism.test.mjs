@@ -136,8 +136,8 @@ function withStaggeredRule(build) {
 // Owner ruling 2026-11-28: saved profiles play every effects scale at 1 and Core stores 1:1 values, so every
 // lane below moved; the content before the ruling with the scales on reproduces the previous pins exactly.
 const LEGACY_PINNED = [
-  [['PERF1', 'reaver'], { log: '1313391141c3ca3e', state: 'bb8a2b6b33a19104', events: 217, turn: 6 }],
-  [[4242, 'reaver'], { log: 'a391d85098bb38fa', state: '6624163d9158cbc0', events: 217, turn: 6 }],
+  [['PERF1', 'reaver'], { log: '1313391141c3ca3e', state: 'f9eeb408e638d0ba', events: 217, turn: 6 }],
+  [[4242, 'reaver'], { log: 'a391d85098bb38fa', state: '0dc203d5fe9f69d3', events: 217, turn: 6 }],
 ];
 for (const [setup, expected] of LEGACY_PINNED) {
   test(`legacy-rules fight ${setup[0]}/${setup[1]} still reproduces the pre-ruling digest`, () => {
@@ -146,8 +146,8 @@ for (const [setup, expected] of LEGACY_PINNED) {
   });
 }
 const LEGACY_ROLL_BROKEN_PINNED = [
-  [['PERF1', 'reaver'], { log: 'ac0f88d89d95f308', state: '5245d6b3a91ea935', events: 216, turn: 6 }],
-  [[4242, 'reaver'], { log: '75c6fd6fb56d4012', state: '0473275ab3c3a1ae', events: 216, turn: 6 }],
+  [['PERF1', 'reaver'], { log: 'ac0f88d89d95f308', state: '1e7d4823b507f70e', events: 216, turn: 6 }],
+  [[4242, 'reaver'], { log: '75c6fd6fb56d4012', state: 'd986c77bb8f35a82', events: 216, turn: 6 }],
 ];
 for (const [setup, expected] of LEGACY_ROLL_BROKEN_PINNED) {
   test(`roll-legacy fight ${setup[0]}/${setup[1]} under the Broken rule reproduces its digest`, () => {
@@ -157,8 +157,8 @@ for (const [setup, expected] of LEGACY_ROLL_BROKEN_PINNED) {
 // Batch 2 (stance benefits, element identities, PR from max(INT, WIS)): these are the shipped digests before it. A fight whose rules lack those three keys
 // (one created earlier) still reproduces them exactly, which is the proof that the new PINNED values below moved only through those rules.
 const PRE_BATCH2_PINNED = [
-  [['PERF1', 'reaver'], { log: 'c8617e1ae127b9a2', state: 'ae97ae3a40f5fbc8', events: 193, turn: 6 }],
-  [[4242, 'reaver'], { log: '11d0e5df17d42044', state: '99b54120ac2f9831', events: 192, turn: 6 }],
+  [['PERF1', 'reaver'], { log: 'c8617e1ae127b9a2', state: '49acdf8896696225', events: 193, turn: 6 }],
+  [[4242, 'reaver'], { log: '11d0e5df17d42044', state: '9aff8b7acc3da3f4', events: 192, turn: 6 }],
 ];
 for (const [setup, expected] of PRE_BATCH2_PINNED) {
   test(`pre-batch-2 fight ${setup[0]}/${setup[1]} still reproduces the digest from before the Wave 2.5 rules`, () => {
@@ -168,8 +168,8 @@ for (const [setup, expected] of PRE_BATCH2_PINNED) {
 // W25-F (spell costs and elemental flux): these are the shipped digests before it. A fight whose rules lack `spellCosts` and `elementFlux` still reproduces them exactly,
 // which is the proof that the new PINNED values below moved only through those rules.
 const PRE_W25F_PINNED = [
-  [['PERF1', 'reaver'], { log: '4210e7b7a80c0e99', state: 'bc08212e09fd7bf2', events: 192, turn: 6 }],
-  [[4242, 'reaver'], { log: '3e7cbed1ed799eb6', state: '9cbd0d998b791b5f', events: 195, turn: 6 }],
+  [['PERF1', 'reaver'], { log: '4210e7b7a80c0e99', state: 'c45a7001b9ed4bd2', events: 192, turn: 6 }],
+  [[4242, 'reaver'], { log: '3e7cbed1ed799eb6', state: '9686af77e2ab99c9', events: 195, turn: 6 }],
 ];
 for (const [setup, expected] of PRE_W25F_PINNED) {
   test(`pre-W25-F fight ${setup[0]}/${setup[1]} still reproduces the digest from before spell costs and flux`, () => {
@@ -184,8 +184,8 @@ for (const [setup, expected] of PRE_W25F_PINNED) {
 // rules snapshot. Verified: PRE_NO_CAPS_PINNED below (the previous shipped values) is reproduced exactly by the shipped rules with `statusCaps` and the Counter-stack keys removed, as are the legacy, roll-legacy,
 // pre-batch-2 and pre-W25-F fights (their helpers in tests/legacyHitRules.mjs remove them too).
 const PRE_NO_CAPS_PINNED = [
-  [['PERF1', 'reaver'], { log: '4210e7b7a80c0e99', state: '39b11233d3ca27ab', events: 192, turn: 6 }],
-  [[4242, 'reaver'], { log: '3e7cbed1ed799eb6', state: '561e930618244003', events: 195, turn: 6 }],
+  [['PERF1', 'reaver'], { log: '4210e7b7a80c0e99', state: '10223ff20f63bd9c', events: 192, turn: 6 }],
+  [[4242, 'reaver'], { log: '3e7cbed1ed799eb6', state: '025ab90e01d87a73', events: 195, turn: 6 }],
 ];
 for (const [setup, expected] of PRE_NO_CAPS_PINNED) {
   test(`pre-no-caps fight ${setup[0]}/${setup[1]} still reproduces the digest from before statusCaps`, () => {
@@ -196,8 +196,8 @@ for (const [setup, expected] of PRE_NO_CAPS_PINNED) {
 // keys (and keep the stance's hpReturnFraction), built through withoutCounterStackDefaults, reproduces PRE_BATCH5_PINNED (the values shipped after the no-caps rule) exactly, which proves the new PINNED
 // values below moved only through those rules: log, event counts and turns are identical (the Counter is never armed in these fights), only the state hashes move through the new keys in the fight's snapshot.
 const PRE_BATCH5_PINNED = [
-  [['PERF1', 'reaver'], { log: '4210e7b7a80c0e99', state: '4b901e721a77dbb7', events: 192, turn: 6 }],
-  [[4242, 'reaver'], { log: '3e7cbed1ed799eb6', state: 'df49977a16f35ae2', events: 195, turn: 6 }],
+  [['PERF1', 'reaver'], { log: '4210e7b7a80c0e99', state: '1d4c3433a6cc0bcb', events: 192, turn: 6 }],
+  [[4242, 'reaver'], { log: '3e7cbed1ed799eb6', state: '6e4d43155a485834', events: 195, turn: 6 }],
 ];
 for (const [setup, expected] of PRE_BATCH5_PINNED) {
   test(`pre-batch-5 fight ${setup[0]}/${setup[1]} still reproduces the digest from before the Counter stack rule`, () => {
@@ -207,8 +207,8 @@ for (const [setup, expected] of PRE_BATCH5_PINNED) {
 // Recaptured 2026-11-15 for W25-EvadeCards (Quickstep joins `counter.stacksByCard`): log, event counts and turns are identical, only the state hashes move, through the new key in the fight's rules
 // snapshot. Verified: a fight built through withoutQuickstepCounterStacks reproduces PRE_EVADECARDS_PINNED (the values shipped before) exactly.
 const PRE_EVADECARDS_PINNED = [
-  [['PERF1', 'reaver'], { log: '4210e7b7a80c0e99', state: '5ada31b6f1df3fb4', events: 192, turn: 6 }],
-  [[4242, 'reaver'], { log: '3e7cbed1ed799eb6', state: '44b22877b7408468', events: 195, turn: 6 }],
+  [['PERF1', 'reaver'], { log: '4210e7b7a80c0e99', state: 'ca4afb00e481faf7', events: 192, turn: 6 }],
+  [[4242, 'reaver'], { log: '3e7cbed1ed799eb6', state: 'eafa91b32680241e', events: 195, turn: 6 }],
 ];
 for (const [setup, expected] of PRE_EVADECARDS_PINNED) {
   test(`pre-Evade-cards fight ${setup[0]}/${setup[1]} still reproduces the digest from before Quickstep's Counter stack`, () => {
@@ -219,8 +219,8 @@ for (const [setup, expected] of PRE_EVADECARDS_PINNED) {
 // a fight built through withoutThemeBRules reproduces PRE_THEME_B_PINNED (the values shipped before) exactly. PERF1's log moves (an Idle target takes x1.25, same
 // event count and turn); 4242's log is identical and only its state hash moves, through the new keys in the fight's rules snapshot.
 const PRE_THEME_B_PINNED = [
-  [['PERF1', 'reaver'], { log: '4210e7b7a80c0e99', state: 'e0d50afb45a48181', events: 192, turn: 6 }],
-  [[4242, 'reaver'], { log: '3e7cbed1ed799eb6', state: 'b6ddd39d6158ec1c', events: 195, turn: 6 }],
+  [['PERF1', 'reaver'], { log: '4210e7b7a80c0e99', state: '81577ef7c8103077', events: 192, turn: 6 }],
+  [[4242, 'reaver'], { log: '3e7cbed1ed799eb6', state: '600868816b6bbfe8', events: 195, turn: 6 }],
 ];
 for (const [setup, expected] of PRE_THEME_B_PINNED) {
   test(`pre-theme-B fight ${setup[0]}/${setup[1]} still reproduces the digest from before the 2026-11-17 status and stance rules`, () => {
@@ -238,12 +238,12 @@ for (const [setup, expected] of PRE_THEME_B_PINNED) {
 // and PRE_STAT_PINNED still prove logs, RNG and every non-Poise field are unchanged.
 // Recaptured 2026-11-24 for Ward as a health buffer (fixCoreMechanics.ward: hpPerStack 5, routing "hpBuffer"): only the state hashes of the current/stat/Smash pins moved; every log, event count, turn, RNG counter, and all 16 legacy pins are unchanged.
 const PRE_STAT_PINNED = [
-  { log: '68cf1adf9990aeb4', state: 'e370309728f74bd8', events: 206, turn: 6 },
-  { log: '75d969a68dc95611', state: '55ff4d68b1734dbd', events: 224, turn: 6 },
+  { log: '68cf1adf9990aeb4', state: 'd8004183aa55d2dd', events: 206, turn: 6 },
+  { log: '75d969a68dc95611', state: 'fddcfd69c62546c9', events: 224, turn: 6 },
 ];
 const PINNED = [
-  [['PERF1', 'reaver'], { log: '68cf1adf9990aeb4', state: '6cf6853480b85df9', events: 206, turn: 6 }],
-  [[4242, 'reaver'], { log: '75d969a68dc95611', state: 'f0ed0c49bfc48a69', events: 224, turn: 6 }],
+  [['PERF1', 'reaver'], { log: '68cf1adf9990aeb4', state: 'b7b9af50dd0b6c54', events: 206, turn: 6 }],
+  [[4242, 'reaver'], { log: '75d969a68dc95611', state: 'f02412c9367a4cfc', events: 224, turn: 6 }],
 ];
 function assertStatPolicyOnly(current, previous) {
   assert.deepEqual(current.eventLog, previous.eventLog, 'stat metadata changes no log payload');
@@ -274,8 +274,8 @@ for (const [index, [setup, expected]] of PINNED.entries()) {
 // PERF1 adds only the saved Defend multiplier. Seed4242 has one Smash into Defend: HP 25 -> 30, Poise 5 -> 5.
 // That hit's HP/Poise receipts and subsequent HP snapshots change; event counts, turns and all RNG counters do not.
 const SMASH_PINNED = [
-  [['PERF1', 'reaver'], { log: '68cf1adf9990aeb4', state: '13377afc992154bc', events: 206, turn: 6 }, 'a8a7d26d207ba994'],
-  [[4242, 'reaver'], { log: 'fdf934402c9ab224', state: 'eca16a5a508a8876', events: 224, turn: 6 }, '78e4521340e8cf4d'],
+  [['PERF1', 'reaver'], { log: '68cf1adf9990aeb4', state: '9d8620199a2a4d77', events: 206, turn: 6 }, 'c067b415ef2ca868'],
+  [[4242, 'reaver'], { log: 'fdf934402c9ab224', state: '319576e3c368c8d2', events: 224, turn: 6 }, '7814994eea88d3c2'],
 ];
 for (const [index, [setup, expected, incomingState]] of SMASH_PINNED.entries()) {
   test(`pre-Retreat pre-gear Smash fight ${setup[0]}/${setup[1]} matches genuine Dev and preserves pre-ruling controls`, () => {
@@ -304,8 +304,8 @@ for (const [index, [setup, expected, incomingState]] of SMASH_PINNED.entries()) 
 // Incoming Dev's exact current-Smash goldens use its preceding Gear stat policy, before type effects.
 // This is a derived control from the genuine archived parent, never a rewrite of that archive.
 const SMASH_PARENT_PINNED = [
-  [['PERF1', 'reaver'], { log: '68cf1adf9990aeb4', state: 'a8a7d26d207ba994', events: 206, turn: 6 }],
-  [[4242, 'reaver'], { log: 'fdf934402c9ab224', state: '78e4521340e8cf4d', events: 224, turn: 6 }],
+  [['PERF1', 'reaver'], { log: '68cf1adf9990aeb4', state: 'c067b415ef2ca868', events: 206, turn: 6 }],
+  [[4242, 'reaver'], { log: 'fdf934402c9ab224', state: '7814994eea88d3c2', events: 224, turn: 6 }],
 ];
 for (const [setup, expected] of SMASH_PARENT_PINNED) {
   test(`derived Gear-parent pre-type fight ${setup[0]}/${setup[1]} preserves incoming Smash goldens`, () => {
