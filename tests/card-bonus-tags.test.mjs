@@ -13,6 +13,7 @@ import { withKitDom } from './helpers/dom.mjs';
 import { fixCoreMechanics } from '../src/content/generated/fixCoreMechanics.js';
 import { legacyRules } from './legacyHitRules.mjs';
 import { stanceEntryBonuses } from '../src/model/stanceRules.js';
+import { FixCoreFactorRules } from './helpers/mech-a.mjs';
 
 const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
 const core = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
@@ -157,14 +158,22 @@ test('movement faces state direction, band count and selected target without inv
 
 
 test('a visible Core Smash tag explains the standard matchup without repeating it on printed faces', () => {
+  // Owner 2026-11-28 ships the Smash multipliers neutral; this fixture sets them for the sentence.
+  const smashRules = FixCoreFactorRules(fixCoreMechanics, 'smashVsDefensive');
+  const smashCore = { ...core, fixCoreRules: smashRules };
+  const rule = /Against Defend: 1\.5× damage\. Against Prepared: 1\.25× damage/;
   const def = definition('core.reaverSpecial');
-  const tags = cardSideTags(playingCardModel(core, { cardId: def.id }), def, core);
+  const tags = cardSideTags(playingCardModel(smashCore, { cardId: def.id }), def, smashCore);
   const smash = tags.find(tag => tag.id === 'maneuver:smash');
-  assert.match(smash.blurb, /Against Defend: 1\.5× damage\. Against Prepared: 1\.25× damage\. It breaks Poise for half of the total/);
+  assert.match(smash.blurb, rule);
+  assert.match(smash.blurb, /It breaks Poise for half of the total/);
   assert.match(cardTagRailHtml([smash]), /tabindex="0".*data-tip="Smash/);
-  assert.deepEqual(faceWith(def, tags).map(line => line.kind), ['damage', 'damage']);
-  assert.doesNotMatch(text(faceWith(def, tags)), /Defend|Prepared|Poise|Precision/);
-  assert.match(text(cardFaceLines(def, null, core)), /Against Defend: 1\.5× damage\. Against Prepared: 1\.25× damage/, 'without a represented tag the complete headless face keeps the rule');
+  const printed = faceWith(def, tags, null, smashCore);
+  assert.deepEqual(printed.map(line => line.kind), ['damage', 'damage']);
+  assert.doesNotMatch(text(printed), /Defend|Prepared|Poise|Precision/);
+  const headless = text(cardFaceLines(def, null, smashCore));
+  // Without a represented tag the complete headless face keeps the rule.
+  assert.match(headless, rule);
   assert.ok(!cardSideTags(playingCardModel(core, { cardId: 'core.strike' }), definition('core.strike'), core).some(tag => tag.id === 'maneuver:smash'));
   assert.ok(!cardSideTags(playingCardModel(core, { cardId: def.id }), def, legacy).some(tag => tag.id === 'maneuver:smash'));
 });
