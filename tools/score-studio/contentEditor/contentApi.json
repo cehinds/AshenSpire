@@ -4,7 +4,9 @@
   "routes": {
     "file": "/__content/file",
     "list": "/__content/list",
-    "check": "/__content/check"
+    "check": "/__content/check",
+    "changes": "/__content/changes",
+    "ship": "/__content/ship"
   },
   "maxBodyBytes": 8388608,
   "listExtension": ".json",
@@ -14,6 +16,14 @@
     "web": "SHA-256"
   },
   "checkTimeoutMs": 600000,
+  "ship": {
+    "$note": "Ship in Studio runs this owner script; the pull request link is read from its output.",
+    "script": "tools/owner/ship.mjs",
+    "pullUrlPattern": "https://github\\.com/\\S+/pull/\\d+",
+    "environment": {
+      "GIT_TERMINAL_PROMPT": "0"
+    }
+  },
   "messages": {
     "notLocal": "Game content editing needs `npm run play` on this computer.",
     "notFromStudio": "Save from the local Score Studio.",
@@ -27,6 +37,13 @@
     "staleFile": "{path} changed on disk since you opened it, so it was not saved. It is reloaded now; make your change again.",
     "checkBusy": "A check is already running.",
     "checkTimedOut": "FAIL The check took longer than {seconds} seconds and was stopped.",
-    "checkStopped": "FAIL The check stopped before it finished (exit code {code})."
+    "checkStopped": "FAIL The check stopped before it finished (exit code {code}).",
+    "shipBusy": "Ship is already running.",
+    "savePending": "A save is still being written. Ship again in a moment.",
+    "shipChecking": "Checking the game data before shipping.",
+    "shipCheckFailed": "FAIL A check failed, so nothing was shipped. Fix the file it names, Save, then Ship again.",
+    "shipStarting": "Checks passed. Shipping your changes.",
+    "shipFailed": "FAIL Ship stopped (exit code {code}).",
+    "shipCouldNotStart": "FAIL Could not start ship: {error}"
   }
 }

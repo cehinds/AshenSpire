@@ -1,5 +1,6 @@
-// The /__content/ API behind the Score Studio "Game content" tab: read, list, save, check.
+// The /__content/ API behind the Score Studio "Game content" tab: read, list, save, check, ship.
 // It answers only on localhost when serve runs with --editor-write; routes live in contentApi.json.
+import { ListContentChanges } from './content-editor-changes.mjs';
 import { RunContentCheck } from './content-editor-check.mjs';
 import { ApiMessage, CONTENT_API } from './content-editor-config.mjs';
 import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
@@ -11,6 +12,7 @@ import {
     ReadJsonBody,
     Reply,
 } from './content-editor-request.mjs';
+import { RunShipScript, ShipJob, StartShip } from './content-editor-ship.mjs';
 
 export const CONTENT_API_PREFIX = CONTENT_API.prefix;
 
@@ -20,6 +22,7 @@ const METHOD_POST = 'POST';
 const MISSING_FILE_CODE = 'ENOENT';
 const { routes } = CONTENT_API;
 const GATE = new ContentGate();
+const SHIP_JOB = new ShipJob();
 
 const ROUTES = {
     [`${METHOD_GET} ${routes.file}`]: async (req, root, query) =>
@@ -39,6 +42,30 @@ const ROUTES = {
     {
         await ReadJsonBody(req);
         return GATE.RunCheck(() => runCheck(root), 'checkBusy');
+    },
+    [`${METHOD_GET} ${routes.changes}`]: async (req, root) =>
+    {
+        return ListContentChanges(root);
+    },
+    [`${METHOD_GET} ${routes.ship}`]: async (req, root, query) =>
+    {
+        return SHIP_JOB.Status(Number(query.get('since')) || 0);
+    },
+    [`${METHOD_POST} ${routes.ship}`]: async (
+        req,
+        root,
+        query,
+        runCheck,
+        runShip,
+    ) =>
+    {
+        const body = await ReadJsonBody(req);
+        return StartShip(SHIP_JOB, GATE, {
+            root,
+            title: String(body.title || '').trim(),
+            runCheck,
+            runShip,
+        });
     },
 };
 
@@ -64,13 +91,14 @@ function refusal(req, editorWrite)
         : null;
 }
 
-/** Answers one /__content/ request; `runCheck` is replaceable so tests need no real build. */
+/** Answers one /__content/ request; `runCheck` and `runShip` are replaceable for tests. */
 export async function HandleContentRequest(req, res, options)
 {
     const {
         root,
         editorWrite,
         runCheck = RunContentCheck,
+        runShip = RunShipScript,
     } = options;
     const refused = refusal(req, editorWrite);
     if (refused)
@@ -87,7 +115,13 @@ export async function HandleContentRequest(req, res, options)
     }
     try
     {
-        const result = await route(req, root, url.searchParams, runCheck);
+        const result = await route(
+            req,
+            root,
+            url.searchParams,
+            runCheck,
+            runShip,
+        );
         Reply(res, CONTENT_STATUS.ok, { ok: true, ...result });
     }
     catch (error)

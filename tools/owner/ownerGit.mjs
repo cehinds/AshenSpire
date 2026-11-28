@@ -251,3 +251,41 @@ export function RemoveWorktree(worktree)
     ];
     RunGit(args, { allowFailure: true });
 }
+
+function namesChangedSince(ref, cwd)
+{
+    const args = [
+        'diff',
+        '--name-only',
+        '-z',
+        ref,
+    ];
+    return RunGit(args, {
+        cwd,
+        raw: true,
+    })
+        .split(NUL_SEPARATOR)
+        .filter(Boolean);
+}
+
+/** The owner-editable files whose working text differs from `ref`, sorted by path. */
+export function ContentFilesChangedSince(ref, cwd = REPO_ROOT)
+{
+    const statusNames = ChangedPaths(cwd).map((file) => file.path);
+    const names = new Set([
+        ...namesChangedSince(ref, cwd),
+        ...statusNames,
+    ]);
+    return [...names]
+        .filter((path) => IsEditableContentPath(path))
+        .filter((path) =>
+        {
+            const before = ReadAtRef(
+                ref,
+                path,
+                cwd,
+            );
+            return !SameText(before, ReadWorking(path, cwd));
+        })
+        .sort();
+}
