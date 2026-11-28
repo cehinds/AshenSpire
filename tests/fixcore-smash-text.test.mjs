@@ -19,8 +19,9 @@ import { uiStrings } from '../src/content/generated/uiStrings.js';
 import { FixCoreFactorRules } from './helpers/mech-a.mjs';
 
 const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
-const bound = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
-// Owner 2026-11-28 ships the Smash multipliers neutral; these fights set them so the sentence has numbers to state.
+const profiled = createRegistries(applyGameProfileToContent(contentBundle, profile));
+const bound = bindGameProfileRegistries(profiled, profile);
+// Owner 2026-11-28 ships the Smash multipliers neutral; this fixture sets them for the sentence.
 const factored = FixCoreFactorRules(shipped, 'smashVsDefensive');
 const core = { ...bound, fixCoreRules: factored };
 const current = createRegistries(contentBundle);
@@ -146,7 +147,11 @@ const contexts = () => {
   };
   const old = multiplier => ({ damageMultiplier: multiplier, blockFraction: 0.25, poiseFraction: 0.5 });
   return [
-    ['current', saved({ ...factored.smashVsDefensive }), `Against Defend: 1.5× damage. Against Prepared: 1.25× damage. ${commonTail}`],
+    [
+      'current',
+      saved({ ...factored.smashVsDefensive }),
+      `Against Defend: 1.5× damage. Against Prepared: 1.25× damage. ${commonTail}`
+    ],
     ['missing block', saved(null), `Against Defend or Prepared: 1.25× damage. ${commonTail}`],
     ['old custom 1.6', saved(old(1.6)), `Against Defend or Prepared: 1.6× damage. ${commonTail}`],
     ['old custom 2', saved(old(2)), `Against Defend or Prepared: double damage. ${commonTail}`],
