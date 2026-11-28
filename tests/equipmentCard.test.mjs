@@ -76,8 +76,10 @@ test('modifier copy preserves assignment versus signed changes and authored mech
   assert.match(equipmentCardModel(r,r.equipment.armour[0]).facts.find(f => f.label === 'Poise').explanation,/displayed only/);
 });
 test('requirements and hybrid item types retain authored identity', () => {
-  const m=equipmentCardModel(r,r.equipment.armaments.find(p=>p.id==='greatsword'));
-  assert.match(m.requirement,/STR 3/);
+  const greatsword=r.equipment.armaments.find(p=>p.id==='greatsword');
+  const m=equipmentCardModel(r,greatsword);
+  // The card prints the authored minimum (equipmentRequirements.csv), whatever it is.
+  assert.match(m.requirement,new RegExp(String.raw`STR ${greatsword.requirements.attributes.strength}(?!\d)`));
   const hybrid=equipmentCardModel(r,r.equipment.armaments.find(p=>p.id==='parryDagger'));
   assert.match(hybrid.type,/Blade \/ Shield/);
   assert.match(hybrid.typeExplanation,/Blade/);
