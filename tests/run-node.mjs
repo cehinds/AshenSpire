@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { runTests } from './engine.test.js';
 import { loadRunNodeFixtures } from './helpers/run-node-fixtures.mjs';
-import { parseRunNodeOptions, discoveryShardFiles, discoverySpeedFiles, SLOW_DISCOVERED, ISOLATED_TIMING_DISCOVERED, discoveryExecutionBatches, runDiscoveryBatches, selftestInGroup, shardSummaryCounts } from './run-node-lanes.mjs';
+import { parseRunNodeOptions, discoveryShardFiles, discoverySpeedFiles, SLOW_DISCOVERED, ISOLATED_TIMING_DISCOVERED, discoveryExecutionBatches, runDiscoveryBatches, selftestInGroup, shardSummaryCounts, LoadDisabledTests, DisabledSkipArgs } from './run-node-lanes.mjs';
 
 let options;
 try {
@@ -89,7 +89,6 @@ if (DISCOVER) {
   walk(root);
   found.sort();
   const stale = [...NOT_SPAWNED.keys()].filter(file => !existsSync(join(root, file)));
-  const { LoadDisabledTests, DisabledSkipArgs } = await import('./helpers/disabledTests.mjs');
   const disabled = LoadDisabledTests(root);
   const eligible = found.filter(file => !NOT_SPAWNED.has(file) && !disabled.files.has(file));
   const disabledArgs = DisabledSkipArgs(disabled);

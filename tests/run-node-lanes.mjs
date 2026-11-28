@@ -1,4 +1,7 @@
 // Closed runner lanes: selection changes scheduling, never verdict semantics.
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 export function parseRunNodeOptions(argv) {
   const seen = new Set();
   let shard = null;
@@ -150,4 +153,49 @@ export function shardSummaryCounts({ out, timedOut, limitMinutes, files, expecte
   const counts = reporterSummaryCounts(out);
   if (!counts || expectedSummaries !== undefined && counts.summaries !== expectedSummaries) return `${files} files, counts unavailable`;
   return `${files} files, ${counts.tests} tests, ${counts.failed} failed`;
+}
+
+// Owner ruling 2026-11-28: tests/disabled/card-value-tests.json lists card-value tests to skip by
+// exact name, or a whole file when its own path is listed as a name.
+const DISABLED_LIST_PATH = 'tests/disabled/card-value-tests.json';
+const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
+const SKIP_PATTERN_FLAG = '--test-skip-pattern=';
+const BACKSLASH = '\\';
+
+function escapeRegex(text)
+{
+  return text.replace(REGEX_SPECIAL, '\\$&');
+}
+
+/** The disabled list: { reason, files: Set of skipped files, names: exact test names to skip }. */
+export function LoadDisabledTests(root)
+{
+  const path = join(root, DISABLED_LIST_PATH);
+  if (!existsSync(path))
+  {
+    return { reason: '', files: new Set(), names: [] };
+  }
+  const list = JSON.parse(readFileSync(path, 'utf8'));
+  const files = new Set();
+  const names = [];
+  for (const [file, testNames] of Object.entries(list.tests || {}))
+  {
+    for (const name of testNames)
+    {
+      const namesFile = name.split(BACKSLASH).join('/') === file;
+      if (namesFile)
+      {
+        files.add(file);
+        continue;
+      }
+      names.push(name);
+    }
+  }
+  return { reason: list.reason || '', files, names };
+}
+
+/** node --test arguments that skip each listed test name exactly. */
+export function DisabledSkipArgs(disabled)
+{
+  return disabled.names.map((name) => `${SKIP_PATTERN_FLAG}^${escapeRegex(name)}$`);
 }

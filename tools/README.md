@@ -246,6 +246,7 @@ This index is enforced by `tests/tools-readme.test.mjs`: every tracked top-level
 | `runsim-selftest-policy.mjs` | One budget owner for the simulator and its outer test-suite wrapper. | tests run-node, runsim-selftest-completion; tools runsim |
 | `runsim.mjs` | (no header comment) | tests a3-lean-retune, release-checklist, run-node-lanes +5; tools balance, contentreach, full-run-probe +10; docs DEVELOPER.md, SPEC.md, docs/BALANCE.md +9; other content/framework/mechanics.json, src/content/attributes.js +12 |
 | `saveroundtrip.mjs` | saveroundtrip — IS A SAVE A FIXED POINT OF THE SAVE DOOR? | tests fixtures/run-save-vigour-window.json; tools buildversion, plantsites-baseline.json; other src/model/healLedger.js |
+| `score-studio-pack-cards.mjs` | The card half of a Studio Save: merges card changes by id into `games/ashenspire/packs/core/cards.json` and rebuilds, rolling back on a failure. | tools score-studio-save |
 | `score-studio-save.mjs` | Local repo read/write helpers for Score Studio (`scoring.json` and `cardArtLayers.json`), localhost-only. | tests score-studio; tools serve |
 | `screen-census.mjs` | screen-census — every player-facing screen in the tree, and what | tests run-node; tools refusal-audit |
 | `screenreach.mjs` | (no header comment) | wf ci; tests combat-frame-reach, combat-target-layers, screenreach-overlap-fixture +1; tools actionreach, flaskbox, mapreach +4; docs CHANGELOG.md, DEVELOPER.md, SPEC.md +2; other docs/design/battlefield-options-2026-10-16/visual-preview.html, src/content/changelog.generated.js +2 |
