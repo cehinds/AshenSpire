@@ -21,16 +21,29 @@ const HEADER_MAX_LENGTH = 160;
 const HEADER_SCAN_LINES = 6;
 const DEFAULT_CATEGORY = 'general';
 const QUOTE_TEMPLATE = '`';
+const CONTROL_ESCAPES = {
+  n: '\n',
+  r: '\r',
+  t: '\t',
+};
 
 function unescapeLiteral(text)
 {
-  return text.replace(SIMPLE_ESCAPE, '$1');
+  return text.replace(SIMPLE_ESCAPE, (escape, character) =>
+    CONTROL_ESCAPES[character] ?? character);
+}
+
+// Template keys keep `${…}` as wildcards; other escapes read as the runtime reads them.
+function unescapeTemplate(text)
+{
+  return text.replace(/\\([`\\$nrt])/g, (escape, character) =>
+    CONTROL_ESCAPES[character] ?? character);
 }
 
 function nameKey(quote, body, concatenated)
 {
   const literal = quote === QUOTE_TEMPLATE
-    ? body
+    ? unescapeTemplate(body)
     : unescapeLiteral(body);
   return concatenated
     ? `${literal}${CONCAT_SUFFIX}`

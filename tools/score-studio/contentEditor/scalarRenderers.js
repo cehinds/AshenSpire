@@ -3,6 +3,8 @@ import { El, TextInput } from './dom.js';
 import { FormatFieldInput, ParseFieldInput } from './fieldPaths.js';
 import { FieldRenderer, NUMBER_TYPE, TEXT_TYPE } from './fieldRenderer.js';
 
+const CHECKBOX_TYPE = 'checkbox';
+
 export class ScalarRenderer extends FieldRenderer
 {
     constructor(ui, registry, valueType)
@@ -100,8 +102,6 @@ export class SelectRenderer extends FieldRenderer
         return select;
     }
 }
-
-const CHECKBOX_TYPE = 'checkbox';
 
 export class BooleanRenderer extends FieldRenderer
 {
