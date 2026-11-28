@@ -1,0 +1,5 @@
+{
+  "$note": "Mechanic factors the owner ruling of 2026-11-28 made neutral in shipped config. The mech-b tests set them in their own fixture so each mechanic stays covered.",
+  "idleDamageTakenMultiplier": 1.25,
+  "stanceAdvantageMultiplier": 1.25
+}
