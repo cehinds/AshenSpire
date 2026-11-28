@@ -23,7 +23,7 @@ const schema = json('../engine/modules/stances/settings.schema.json');
 const carrier = maneuver => ({ combatProfile: { camp: 'physical', maneuver, range: 'melee' } });
 function context(mode = 'core') {
   const gameProfile = structuredClone(resolveGameProfile(mode));
-  // The shipped mitigation and advantage read 0 and 1 (owner ruling 2026-11-28); the fixture sets them.
+  // Shipped mitigation and advantage read 0 and 1 (owner ruling 2026-11-28); the fixture sets them.
   gameProfile.modules.stances = {
     ...defaults,
     ...StanceModuleFactors(),
@@ -37,7 +37,7 @@ function context(mode = 'core') {
 }
 const fighter = (id, combatStance) => ({ id, kind: id === 'player' ? 'player' : 'enemy', alive: true, hp: 100, maxHp: 100, statuses: {}, block: 0, ratings: { ar: 0, dr: 0, poise: 0 }, combatStance });
 
-test('editable JSON default resolves to 0 (off); fractions validate and invalid ones reject', () => {
+test('editable JSON default is 0 (off); fractions validate and invalid ones reject', () => {
   // Owner ruling 2026-11-28: the shipped defense mitigation is neutral.
   assert.equal(mergeGameSettings(defaults, {}).defenseMitigation, 0);
   assert.doesNotThrow(() => validateGameSchema({ ...defaults, ...StanceModuleFactors() }, schema));
