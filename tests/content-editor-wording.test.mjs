@@ -80,22 +80,75 @@ test('the save check keeps a CSV as sent and refuses a row of the wrong width', 
 
 test('the copy rules from wording.json catch dashes, long labels and wordy sentences', () =>
 {
-    const { clean, dash, longShort, wordy } = FIXTURE.lint;
-    assert.deepEqual(LintCopy(clean, FULL_FORM, WORDING.lint), []);
-    assert.equal(LintCopy(dash, FULL_FORM, WORDING.lint).length, 1);
-    assert.equal(LintCopy(longShort, SHORT_FORM, WORDING.lint).length, 1);
-    assert.deepEqual(LintCopy(longShort, FULL_FORM, WORDING.lint), []);
-    assert.equal(LintCopy(wordy, FULL_FORM, WORDING.lint).length, 1);
-    assert.deepEqual(LintCopy('', SHORT_FORM, WORDING.lint), []);
+    const {
+        clean,
+        dash,
+        longShort,
+        wordy,
+    } = FIXTURE.lint;
+    assert.deepEqual(
+        LintCopy(
+            clean,
+            FULL_FORM,
+            WORDING.lint,
+        ),
+        [],
+    );
+    const dashBreaks = LintCopy(
+        dash,
+        FULL_FORM,
+        WORDING.lint,
+    );
+    assert.equal(dashBreaks.length, 1);
+    const shortBreaks = LintCopy(
+        longShort,
+        SHORT_FORM,
+        WORDING.lint,
+    );
+    assert.equal(shortBreaks.length, 1);
+    assert.deepEqual(
+        LintCopy(
+            longShort,
+            FULL_FORM,
+            WORDING.lint,
+        ),
+        [],
+    );
+    const wordyBreaks = LintCopy(
+        wordy,
+        FULL_FORM,
+        WORDING.lint,
+    );
+    assert.equal(wordyBreaks.length, 1);
+    assert.deepEqual(
+        LintCopy(
+            '',
+            SHORT_FORM,
+            WORDING.lint,
+        ),
+        [],
+    );
 });
 
 test('the token preview fills sampled tokens and leaves the rest marked', () =>
 {
-    const { text, samples, preview } = FIXTURE.tokens;
-    const parts = PreviewParts(text, samples, WORDING.tokenPattern);
+    const {
+        text,
+        samples,
+        preview,
+    } = FIXTURE.tokens;
+    const parts = PreviewParts(
+        text,
+        samples,
+        WORDING.tokenPattern,
+    );
     assert.equal(parts.map((part) => part.text).join(''), preview);
     const unsampled = parts.filter((part) => part.token && !part.sampled);
-    assert.deepEqual(unsampled.map((part) => part.token), TemplateTokens(preview, WORDING.tokenPattern));
+    const unsampledTokens = unsampled.map((part) => part.token);
+    assert.deepEqual(
+        unsampledTokens,
+        TemplateTokens(preview, WORDING.tokenPattern),
+    );
 });
 
 test('a blank cell inherits from the row it extends', () =>

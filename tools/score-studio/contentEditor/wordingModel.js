@@ -6,7 +6,11 @@ import { TemplateTokens } from './tokenPreview.js';
 const MISSING_FLAG = 'missing';
 const UNUSED_FLAG = 'unused';
 
-function columnIndex(columns, name, message)
+function columnIndex(
+    columns,
+    name,
+    message,
+)
 {
     const index = columns.indexOf(name);
     if (index < 0)
@@ -16,7 +20,11 @@ function columnIndex(columns, name, message)
     return index;
 }
 
-function flag(kind, form, token)
+function flag(
+    kind,
+    form,
+    token,
+)
 {
     return {
         kind,
@@ -32,10 +40,15 @@ export class WordingTable
     {
         this.table = table;
         this.config = config;
-        const column = (name) => columnIndex(table.columns, name, config.text.noColumn);
+        const column = (name) => columnIndex(
+            table.columns,
+            name,
+            config.text.noColumn,
+        );
         this.idColumn = column(config.columns.id);
         this.extendsColumn = column(config.columns.extends);
-        this.formColumns = new Map(config.forms.map((form) => [form.column, column(form.column)]));
+        const formEntries = config.forms.map((form) => [form.column, column(form.column)]);
+        this.formColumns = new Map(formEntries);
         this.byId = new Map(table.rows.map((cells) => [cells[this.idColumn], cells]));
     }
 
@@ -59,13 +72,21 @@ export class WordingTable
         return this.byId.get(id)?.[this.formColumns.get(form)] ?? '';
     }
 
-    SetCell(id, form, text)
+    SetCell(
+        id,
+        form,
+        text,
+    )
     {
         this.byId.get(id)[this.formColumns.get(form)] = text;
     }
 
     // { text, from }: the row's own cell, else the nearest `extends` ancestor's; from is its id.
-    Resolved(id, form, seen = [])
+    Resolved(
+        id,
+        form,
+        seen = [],
+    )
     {
         const own = this.Cell(id, form);
         const parent = this.Parent(id);
@@ -77,7 +98,11 @@ export class WordingTable
                 from: id,
             };
         }
-        return this.Resolved(parent, form, [...seen, id]);
+        return this.Resolved(
+            parent,
+            form,
+            [...seen, id],
+        );
     }
 
     // True when the query is in the id or in any form's own text.
@@ -112,11 +137,19 @@ export class WordingTable
                 continue;
             }
             const missing = tokensOf(form).filter((token) => !calls.always.includes(token));
-            flags.push(...missing.map((token) => flag(MISSING_FLAG, form, token)));
+            flags.push(...missing.map((token) => flag(
+                MISSING_FLAG,
+                form,
+                token,
+            )));
             const notUsed = calls.tokens.filter((token) => !usedAnywhere.includes(token));
             notUsed.forEach((token) => unused.add(token));
         }
-        flags.push(...[...unused].map((token) => flag(UNUSED_FLAG, '', token)));
+        flags.push(...[...unused].map((token) => flag(
+            UNUSED_FLAG,
+            '',
+            token,
+        )));
         return flags;
     }
 }

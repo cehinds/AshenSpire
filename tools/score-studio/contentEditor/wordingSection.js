@@ -23,7 +23,12 @@ function loadStylesheet(fileName)
 export class WordingSection
 {
     // Takes the same options as ContentSection; `config.config` names wording.json.
-    constructor({ config, store, panes, ui })
+    constructor({
+        config,
+        store,
+        panes,
+        ui,
+    })
     {
         this.section = config;
         this.store = store;
@@ -85,7 +90,11 @@ export class WordingSection
         }
     }
 
-    Show({ value, usage, usageError })
+    Show({
+        value,
+        usage,
+        usageError,
+    })
     {
         this.table = new WordingTable(value, this.wording);
         this.usage = usage ?? null;

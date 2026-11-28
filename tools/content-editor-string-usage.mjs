@@ -21,7 +21,11 @@ function callPattern(callNames)
 
 // The tokens a call passes after its id: closed and empty for no second argument, open when the
 // second argument is not an object literal the scanner can read.
-function passedTokens(text, afterId, ending)
+function passedTokens(
+    text,
+    afterId,
+    ending,
+)
 {
     const none = {
         keys: [],
@@ -94,7 +98,11 @@ export function ScanStringCalls(text, calls)
     {
         const [whole, callName, , id, ending] = match;
         const afterId = match.index + whole.length;
-        const passed = passedTokens(text, afterId, ending);
+        const passed = passedTokens(
+            text,
+            afterId,
+            ending,
+        );
         sites.push({
             id,
             form: calls[callName],

@@ -17,7 +17,12 @@ function note(className, text)
 export class WordingForm
 {
     // `view` is { table, base, id, usage, usageError }; `onEdit(form, text)` runs on typing.
-    constructor({ config, ui, view, onEdit })
+    constructor({
+        config,
+        ui,
+        view,
+        onEdit,
+    })
     {
         this.config = config;
         this.classes = config.classes;
@@ -38,19 +43,40 @@ export class WordingForm
         const extendsNote = parent
             ? FillTemplate(this.text.extends, { parent })
             : '';
-        const head = El('div', { className: classes.formHead }, [
-            El('span', { className: classes.formTitle, text: id }),
-            El('span', { className: classes.formKey, text: extendsNote }),
-        ]);
-        const codeField = El('div', { className: classes.field }, [
-            El('span', { className: this.classes.formLabel, text: this.text.codeLabel }),
-            this.code,
-        ]);
+        const head = El(
+            'div',
+            { className: classes.formHead },
+            [
+                El('span', {
+                    className: classes.formTitle,
+                    text: id,
+                }),
+                El('span', {
+                    className: classes.formKey,
+                    text: extendsNote,
+                }),
+            ],
+        );
+        const codeField = El(
+            'div',
+            { className: classes.field },
+            [
+                El('span', {
+                    className: this.classes.formLabel,
+                    text: this.text.codeLabel,
+                }),
+                this.code,
+            ],
+        );
         const fields = this.blocks.map((block) => block.field);
-        const body = El('div', { className: `${classes.formBody} ${this.classes.form}` }, [
-            ...fields,
-            codeField,
-        ]);
+        const body = El(
+            'div',
+            { className: `${classes.formBody} ${this.classes.form}` },
+            [
+                ...fields,
+                codeField,
+            ],
+        );
         this.Refresh();
         return [
             head,
@@ -74,19 +100,27 @@ export class WordingForm
         });
         box.value = table.Cell(id, form.column);
         const notes = El('div');
-        const line = El('div', { className: this.classes.formLine }, [
-            box,
-            notes,
-        ]);
+        const line = El(
+            'div',
+            { className: this.classes.formLine },
+            [
+                box,
+                notes,
+            ],
+        );
         const label = El('span', {
             className: this.classes.formLabel,
             text: form.label,
             title: form.hint,
         });
-        const field = El('div', { className: this.ui.classes.field }, [
-            label,
-            line,
-        ]);
+        const field = El(
+            'div',
+            { className: this.ui.classes.field },
+            [
+                label,
+                line,
+            ],
+        );
         return {
             form,
             field,
@@ -107,10 +141,18 @@ export class WordingForm
 
     BlockNotes(form, flags)
     {
-        const { table, base, id } = this.view;
+        const {
+            table,
+            base,
+            id,
+        } = this.view;
         const own = table.Cell(id, form.column);
         const resolved = table.Resolved(id, form.column);
-        const notes = [this.Source(form, own, resolved)];
+        const notes = [this.Source(
+            form,
+            own,
+            resolved,
+        )];
         const pattern = this.config.tokenPattern;
         if (TemplateTokens(resolved.text, pattern).length > 0)
         {
@@ -118,7 +160,11 @@ export class WordingForm
         }
         if (own !== base.Cell(id, form.column))
         {
-            const broken = LintCopy(own, form.column, this.config.lint);
+            const broken = LintCopy(
+                own,
+                form.column,
+                this.config.lint,
+            );
             notes.push(...broken.map((message) => note(this.classes.lint, message)));
         }
         const missing = flags.filter((flag) =>
@@ -127,12 +173,21 @@ export class WordingForm
         });
         const problem = this.classes.problem;
         const missingText = this.text.missingToken;
-        notes.push(...missing.map((flag) => this.FlagNote(missingText, problem, flag, form)));
+        notes.push(...missing.map((flag) => this.FlagNote(
+            missingText,
+            problem,
+            flag,
+            form,
+        )));
         return notes.filter(Boolean);
     }
 
     // Where a blank cell's words come from, or that the form does not exist.
-    Source(form, own, resolved)
+    Source(
+        form,
+        own,
+        resolved,
+    )
     {
         if (own)
         {
@@ -161,7 +216,12 @@ export class WordingForm
         return preview;
     }
 
-    FlagNote(template, className, flag, form)
+    FlagNote(
+        template,
+        className,
+        flag,
+        form,
+    )
     {
         const values = {
             token: `{${flag.token}}`,
@@ -172,7 +232,11 @@ export class WordingForm
 
     CodeNotes(flags)
     {
-        const { usage, usageError, id } = this.view;
+        const {
+            usage,
+            usageError,
+            id,
+        } = this.view;
         if (usageError)
         {
             const failed = FillTemplate(this.text.usageFailed, { error: usageError });
@@ -193,7 +257,11 @@ export class WordingForm
         }
         const unused = flags.filter((flag) => flag.kind === WORDING_FLAGS.unused);
         const unusedText = this.text.unusedToken;
-        notes.push(...unused.map((flag) => this.FlagNote(unusedText, this.classes.lint, flag)));
+        notes.push(...unused.map((flag) => this.FlagNote(
+            unusedText,
+            this.classes.lint,
+            flag,
+        )));
         return notes;
     }
 

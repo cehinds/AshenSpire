@@ -48,7 +48,11 @@ const CHECKS = {
 };
 
 // The messages of every rule `text` breaks in column `form`; blank text breaks none.
-export function LintCopy(text, form, rules)
+export function LintCopy(
+    text,
+    form,
+    rules,
+)
 {
     const source = String(text ?? '');
     if (!source)

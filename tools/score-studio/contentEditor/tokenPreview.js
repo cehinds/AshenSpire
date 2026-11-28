@@ -18,12 +18,17 @@ function hasSample(samples, token)
 // The distinct token names in `text`, in the order they first appear.
 export function TemplateTokens(text, pattern)
 {
-    const names = [...String(text ?? '').matchAll(tokenPattern(pattern))].map((match) => match[1]);
+    const matches = [...String(text ?? '').matchAll(tokenPattern(pattern))];
+    const names = matches.map((match) => match[1]);
     return [...new Set(names)];
 }
 
 // The text cut into plain runs and tokens: each { text } or { token, text, sampled }.
-export function PreviewParts(text, samples, pattern)
+export function PreviewParts(
+    text,
+    samples,
+    pattern,
+)
 {
     const source = String(text ?? '');
     const parts = [];
@@ -50,7 +55,12 @@ export function PreviewParts(text, samples, pattern)
 // `options`: { samples, pattern, classes: { preview, token, unsampled }, noSampleText }.
 export function RenderTokenPreview(text, options)
 {
-    const { samples, pattern, classes, noSampleText } = options;
+    const {
+        samples,
+        pattern,
+        classes,
+        noSampleText,
+    } = options;
     const children = PreviewParts(text, samples, pattern).map((part) =>
     {
         if (!part.token)
@@ -63,7 +73,15 @@ export function RenderTokenPreview(text, options)
         const title = part.sampled
             ? part.token
             : FillTemplate(noSampleText, { token: part.token });
-        return El('span', { className, title, text: part.text });
+        return El('span', {
+            className,
+            title,
+            text: part.text,
+        });
     });
-    return El('span', { className: classes.preview }, children);
+    return El(
+        'span',
+        { className: classes.preview },
+        children,
+    );
 }

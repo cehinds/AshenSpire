@@ -6,7 +6,15 @@ const CSV_EXTENSION = '.csv';
 
 const JSON_CODEC = {
     Parse: (text) => JSON.parse(text),
-    Format: (originalText, value, indent) => FormatJsonLike(originalText, value, indent),
+    Format: (
+        originalText,
+        value,
+        indent,
+    ) => FormatJsonLike(
+        originalText,
+        value,
+        indent,
+    ),
 };
 
 const CSV_CODEC = {

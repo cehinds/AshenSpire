@@ -117,7 +117,11 @@ export class OpenFileStore
         }
         const shape = JSON.stringify(this.value);
         const revision = this.editRevision;
-        const text = this.codec.Format(this.text, this.value, this.indent);
+        const text = this.codec.Format(
+            this.text,
+            this.value,
+            this.indent,
+        );
         try
         {
             await this.api.SaveFile(this.path, text, this.text);

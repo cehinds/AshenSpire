@@ -45,7 +45,12 @@ function selectable(element, onSelect)
 export class WordingList
 {
     // `ui` is contentEditorUi.json, `config` is wording.json; `onSelect(id)` runs on a row pick.
-    constructor({ host, ui, config, onSelect })
+    constructor({
+        host,
+        ui,
+        config,
+        onSelect,
+    })
     {
         this.host = host;
         this.entryClasses = ui.classes;
@@ -73,11 +78,19 @@ export class WordingList
             ? [[FLAGGED_GROUP, flagged], ...groups]
             : [...groups];
         const rows = sections.flatMap(([group, groupIds]) => this.GroupRows(group, groupIds));
-        const empty = El('div', { className: this.classes.empty, text: this.text.noMatches });
+        const empty = El('div', {
+            className: this.classes.empty,
+            text: this.text.noMatches,
+        });
         const children = rows.length > 0
             ? rows
             : [empty];
-        this.host.replaceChildren(El('div', { className: this.classes.list }, children));
+        const list = El(
+            'div',
+            { className: this.classes.list },
+            children,
+        );
+        this.host.replaceChildren(list);
         this.host.scrollTop = scrollTop;
     }
 
@@ -124,10 +137,23 @@ export class WordingList
         const count = !isFlaggedGroup && flaggedHere > 0
             ? `${FillTemplate(this.text.flaggedCount, { count: flaggedHere })} ${ids.length}`
             : String(ids.length);
-        const header = El('div', { className: this.classes.group, title }, [
-            El('span', { className: this.entryClasses.entryName, text: name }),
-            El('span', { className: this.entryClasses.entryValue, text: count }),
-        ]);
+        const header = El(
+            'div',
+            {
+                className: this.classes.group,
+                title,
+            },
+            [
+                El('span', {
+                    className: this.entryClasses.entryName,
+                    text: name,
+                }),
+                El('span', {
+                    className: this.entryClasses.entryValue,
+                    text: count,
+                }),
+            ],
+        );
         header.classList.toggle(this.classes.open, this.IsOpen(group));
         header.classList.toggle(this.classes.flagged, isFlaggedGroup || flaggedHere > 0);
         return selectable(header, () => this.Toggle(group));
@@ -148,17 +174,35 @@ export class WordingList
 
     Row(id, group)
     {
-        const { table, flagged, edited, selectedId } = this.view;
+        const {
+            table,
+            flagged,
+            edited,
+            selectedId,
+        } = this.view;
         const prefix = `${table.Group(id)}${table.config.groupSeparator}`;
         const name = group === FLAGGED_GROUP || !id.startsWith(prefix)
             ? id
             : id.slice(prefix.length);
         const firstForm = table.config.forms[0].column;
         const words = table.Resolved(id, firstForm).text;
-        const row = El('div', { className: this.classes.row, title: id }, [
-            El('span', { className: this.entryClasses.entryName, text: name }),
-            El('span', { className: this.entryClasses.entryValue, text: words }),
-        ]);
+        const row = El(
+            'div',
+            {
+                className: this.classes.row,
+                title: id,
+            },
+            [
+                El('span', {
+                    className: this.entryClasses.entryName,
+                    text: name,
+                }),
+                El('span', {
+                    className: this.entryClasses.entryValue,
+                    text: words,
+                }),
+            ],
+        );
         row.classList.toggle(this.entryClasses.selected, id === selectedId);
         row.classList.toggle(this.classes.flagged, flagged.has(id));
         row.classList.toggle(this.classes.edited, edited.has(id));

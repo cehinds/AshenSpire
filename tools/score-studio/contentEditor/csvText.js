@@ -19,7 +19,11 @@ function isDataLine(text)
     return !isBlank && !text.trimStart().startsWith(COMMENT_PREFIX);
 }
 
-function readQuoted(state, character, next)
+function readQuoted(
+    state,
+    character,
+    next,
+)
 {
     if (character === QUOTE && next === QUOTE)
     {
@@ -41,7 +45,11 @@ function readQuoted(state, character, next)
     state.value += character;
 }
 
-function closeCell(state, text, end)
+function closeCell(
+    state,
+    text,
+    end,
+)
 {
     state.cells.push({
         raw: text.slice(state.start, end),
@@ -66,7 +74,11 @@ function splitCells(text)
         const character = text[state.index];
         if (state.quoted)
         {
-            readQuoted(state, character, text[state.index + 1]);
+            readQuoted(
+                state,
+                character,
+                text[state.index + 1],
+            );
             continue;
         }
         if (character === QUOTE)
@@ -76,12 +88,20 @@ function splitCells(text)
         }
         if (character === SEPARATOR)
         {
-            closeCell(state, text, state.index);
+            closeCell(
+                state,
+                text,
+                state.index,
+            );
             continue;
         }
         state.value += character;
     }
-    closeCell(state, text, text.length);
+    closeCell(
+        state,
+        text,
+        text.length,
+    );
     return state.cells;
 }
 
