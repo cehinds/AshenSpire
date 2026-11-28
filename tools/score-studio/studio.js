@@ -2018,7 +2018,7 @@ function renderAddFeatureOptions({ pickBest = false } = {}) {
   sel.value = best ? best.value : '';
 }
 
-// One row per numeric upgrade value: the number the upgraded card stores and plays (owner 2026-11-28).
+// One row per numeric upgrade value: the number the upgraded card stores and plays.
 const UPGRADE_LIST_ID = 'upgrade-features-list';
 const UPGRADE_VALUE_FIELDS = [
   'amount',
@@ -2028,7 +2028,8 @@ const UPGRADE_VALUE_MAX = 99;
 
 function upgradeValueField(effect)
 {
-  return UPGRADE_VALUE_FIELDS.find((field) => typeof effect?.[field] === 'number' && Number.isFinite(effect[field]));
+  const isNumber = (field) => typeof effect?.[field] === 'number' && Number.isFinite(effect[field]);
+  return UPGRADE_VALUE_FIELDS.find(isNumber);
 }
 
 function upgradeValueRow(effect, index, field)
@@ -2039,8 +2040,9 @@ function upgradeValueRow(effect, index, field)
     ? effect.status
     : effect.op;
   row.innerHTML = `<span class="feature-label">Upgrade: <strong>${esc(name)}</strong></span>
-    <div class="feature-controls"><input type="number" min="0" max="${UPGRADE_VALUE_MAX}" value="${esc(effect[field])}"
-      data-upg-index="${index}" data-upg-field="${field}" title="The upgraded card's own number" /></div>`;
+    <div class="feature-controls"><input type="number" min="0" max="${UPGRADE_VALUE_MAX}"
+      value="${esc(effect[field])}" data-upg-index="${index}" data-upg-field="${field}"
+      title="The upgraded card's own number" /></div>`;
   return row;
 }
 
