@@ -23,7 +23,19 @@ import { execFileSync } from 'node:child_process';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const CHECK_KINDS = ['visible', 'hidden', 'count', 'text', 'within', 'noOverlap', 'style', 'consoleErrors', 'stamped', 'scrollTop'];
-export const ACTION_KINDS = ['click', 'tap', 'rightClick', 'hold', 'key', 'wait', 'stamp', 'scrollTo', 'drag'];
+const ACTION_TIMEOUT_MS = 5000;
+export const ACTION_KINDS = [
+  'click',
+  'tap',
+  'rightClick',
+  'hold',
+  'key',
+  'wait',
+  'stamp',
+  'scrollTo',
+  'drag',
+  'select',
+];
 
 // ---------- pure: spec validation ----------
 
@@ -69,6 +81,11 @@ export function validateAction(action, where) {
   if (kind === 'scrollTo' && !(v && isStr(v.selector) && Number.isFinite(v.top))) return [`${where}: scrollTo needs {selector, top}`];
   if (kind === 'drag' && !(v && isStr(v.from) && isStr(v.to))) return [`${where}: drag needs {from, to} selectors`];
   if (kind === 'wait' && !(v && Number.isFinite(v.ms))) return [`${where}: wait needs {ms}`];
+  const selectsOption = v && isStr(v.selector) && isStr(v.value);
+  if (kind === 'select' && !selectsOption)
+  {
+    return [`${where}: select needs {selector, value}`];
+  }
   if (kind === 'hold' && !(v && isStr(v.selector) && Number.isFinite(v.ms))) return [`${where}: hold needs {selector, ms}`];
   if (kind === 'hold' && v.position != null && !['x', 'y'].every(axis => Number.isFinite(v.position[axis]) && v.position[axis] >= 0 && v.position[axis] <= 1)) return [`${where}: hold position needs x and y fractions between 0 and 1`];
   return [];
@@ -241,6 +258,15 @@ async function runActions(page, actions) {
       await page.mouse.down(); await page.waitForTimeout(a.hold.ms); await page.mouse.up();
     } else if (a.key) await page.keyboard.press(a.key);
     else if (a.wait) await page.waitForTimeout(a.wait.ms);
+    else if (a.select)
+    {
+      const { selector, value } = a.select;
+      await page.selectOption(
+        selector,
+        value,
+        { timeout: ACTION_TIMEOUT_MS },
+      );
+    }
   }
 }
 
@@ -305,6 +331,14 @@ export async function main(argv) {
   const outDir = resolve(opts.out);
   mkdirSync(outDir, { recursive: true });
   const { serve } = await import('./serve.mjs');
+  // spec.editorWrite serves the Studio's local /__content/ API, for Game content scenes.
+  const serveOptions = {
+    port: 0,
+    open: false,
+    quiet: true,
+    host: '127.0.0.1',
+    editorWrite: spec.editorWrite === true,
+  };
   const require = createRequire(import.meta.url);
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('/opt/node-tools/node_modules/playwright/index.js')); }
@@ -317,9 +351,9 @@ export async function main(argv) {
       execFileSync('git', ['worktree', 'add', '--detach', worktree, opts.base], { cwd: ROOT, stdio: 'pipe' });
       // the art packs live in the untracked .art-cache; share it so the base tree draws the same art
       if (existsSync(join(ROOT, '.art-cache'))) symlinkSync(join(ROOT, '.art-cache'), join(worktree, '.art-cache'), 'junction');
-      before = await serve({ root: worktree, port: 0, open: false, quiet: true, host: '127.0.0.1' });
+      before = await serve({ ...serveOptions, root: worktree });
     }
-    after = await serve({ root: ROOT, port: 0, open: false, quiet: true, host: '127.0.0.1' });
+    after = await serve({ ...serveOptions, root: ROOT });
     browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
     const urlOf = (s) => s.url.replace(/\/$/, '');
     const runs = [];
