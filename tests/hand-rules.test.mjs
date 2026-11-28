@@ -228,11 +228,13 @@ test('every class opening row adds one per Intelligence point up to ten', () => 
       assert.equal(scaledCards(row, attributes), Math.min(10, 3 + intelligence));
     }
   }
-  assert.deepEqual(Object.keys(OPENING).map(id => scaledCards(classRow(id), attributeRules.presets.lean[id])), [4, 4, 4, 6]);
+  // Each preset opens on three plus its own Intelligence (the Starseer's one point since 2026-11-28).
+  assert.deepEqual(Object.keys(OPENING).map(id => scaledCards(classRow(id), attributeRules.presets.lean[id])),
+    Object.keys(OPENING).map(id => Math.min(10, 3 + attributeRules.presets.lean[id].intelligence)));
 });
 
 test('a run fight deals the class opening hand and snapshots it', () => {
-  const expected = { reaver: 4, rogue: 4, herald: 4, starseer: 5 };
+  const expected = Object.fromEntries(['reaver', 'rogue', 'herald', 'starseer'].map(id => [id, 3 + attributeRules.presets.lean[id].intelligence]));
   for (const [classId, count] of Object.entries(expected)) {
     const run = createRunState({ seed: 7, classId, registries });
     assert.deepEqual(run.derivedStatRuleSnapshot.rules.rules.openingHand, { ...classRow(classId), perLevel: 0 }, 'the run snapshots its class\'s row, not the table');
@@ -244,10 +246,9 @@ test('a run fight deals the class opening hand and snapshots it', () => {
     const restored = restoreCombatSnapshot({ registries, rng: createRng(8), snapshot: saved });
     assert.deepEqual(restored.handRules.rows.openingHand, combat.handRules.rows.openingHand);
   }
-  // A legal Assign points eight with nothing on the primary is the lowest a
-  // class can open on.
+  // A legal Assign points allocation that puts its point in Intelligence opens one card above the base.
   const run = createRunState({ seed: 7, classId: 'reaver', registries, attributeMode: 'assign',
-    attributes: { strength: 1, dexterity: 1, constitution: 4, wisdom: 1, intelligence: 1 } });
+    attributes: { strength: 0, dexterity: 0, constitution: 0, wisdom: 0, intelligence: 1 } });
   const combat = createRunCombat({ registries, rng: createRng(7), run, enemyIds: ['wanderingSoldier'] });
   assert.equal(combat.piles.hand.length, 4, 'base three and one assigned Intelligence');
 });
@@ -268,7 +269,7 @@ test('each class\'s opening hand is its own editor, in the row\'s own fields', (
   }));
   assert.equal(scaledCards(classRow('reaver', tuned), { ...allOnes, constitution: 6 }), 8); // 5 + floor(6 x 0.5): the attribute baseline is gone (2026-11-18)
   assert.equal(scaledCards(classRow('reaver', tuned), { ...allOnes, strength: 12 }), 5);
-  assert.equal(scaledCards(classRow('rogue', tuned), attributeRules.presets.lean.rogue), 4, 'another class keeps its own');
+  assert.equal(scaledCards(classRow('rogue', tuned), attributeRules.presets.lean.rogue), 3 + attributeRules.presets.lean.rogue.intelligence, 'another class keeps its own');
 });
 
 // "Draw / turn and opening hand" said 3 for a Standard Rogue who opened on 5
