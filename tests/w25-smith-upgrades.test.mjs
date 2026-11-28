@@ -86,9 +86,12 @@ test('the blacksmith quote prices upgrade n and commit applies the chosen option
 });
 
 test('a picked +1 attribute reaches the effective attributes and +1 DR reaches the rating receipt', () => {
-  const run = smithRun();
+  // The plate's -1 DEX on the Reaver's base 0 sits on the floor of 0, which would swallow the +1 DR.
+  // One allocated DEX clears it, so the pick shows.
+  const clearDexPenalty = (fresh) => { fresh.attributes.dexterity = 1; return fresh; };
+  const run = clearDexPenalty(smithRun());
   run.itemUpgradePicks = { [GS]: [{ id: 'attr:strength', k: 'stat', stat: 'strength', n: 1 }, { id: 'dr', k: 'stat', stat: 'dr', n: 1 }] };
-  const base = smithRun();
+  const base = clearDexPenalty(smithRun());
   assert.equal(gameProfileEffectiveAttributes(registries, run).strength, gameProfileEffectiveAttributes(registries, base).strength + 1);
   assert.equal(gameProfileRatingReceipt(registries, run).totals.dr, gameProfileRatingReceipt(registries, base).totals.dr + 1);
 });
