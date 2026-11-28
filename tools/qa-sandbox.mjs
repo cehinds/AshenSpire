@@ -23,7 +23,7 @@ import { execFileSync } from 'node:child_process';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const CHECK_KINDS = ['visible', 'hidden', 'count', 'text', 'within', 'noOverlap', 'style', 'consoleErrors', 'stamped', 'scrollTop'];
-export const ACTION_KINDS = ['click', 'tap', 'rightClick', 'hold', 'key', 'wait', 'stamp', 'scrollTo', 'drag'];
+export const ACTION_KINDS = ['click', 'tap', 'rightClick', 'hold', 'key', 'wait', 'stamp', 'scrollTo', 'drag', 'fill', 'select'];
 
 // ---------- pure: spec validation ----------
 
@@ -68,6 +68,8 @@ export function validateAction(action, where) {
   if ((kind === 'click' || kind === 'tap' || kind === 'rightClick' || kind === 'key' || kind === 'stamp') && !isStr(v)) return [`${where}: ${kind} needs a string`];
   if (kind === 'scrollTo' && !(v && isStr(v.selector) && Number.isFinite(v.top))) return [`${where}: scrollTo needs {selector, top}`];
   if (kind === 'drag' && !(v && isStr(v.from) && isStr(v.to))) return [`${where}: drag needs {from, to} selectors`];
+  if (kind === 'fill' && !(v && isStr(v.selector) && typeof v.text === 'string')) return [`${where}: fill needs {selector, text}`];
+  if (kind === 'select' && !(v && isStr(v.selector) && isStr(v.value))) return [`${where}: select needs {selector, value}`];
   if (kind === 'wait' && !(v && Number.isFinite(v.ms))) return [`${where}: wait needs {ms}`];
   if (kind === 'hold' && !(v && isStr(v.selector) && Number.isFinite(v.ms))) return [`${where}: hold needs {selector, ms}`];
   if (kind === 'hold' && v.position != null && !['x', 'y'].every(axis => Number.isFinite(v.position[axis]) && v.position[axis] >= 0 && v.position[axis] <= 1)) return [`${where}: hold position needs x and y fractions between 0 and 1`];
@@ -231,6 +233,8 @@ async function runActions(page, actions) {
       await page.mouse.up();
     }
     else if (a.scrollTo) await page.evaluate(({ selector, top }) => { const e = document.querySelector(selector); if (e) e.scrollTop = top; }, a.scrollTo);
+    else if (a.fill) await page.fill(a.fill.selector, a.fill.text, { timeout: 5000 });
+    else if (a.select) await page.selectOption(a.select.selector, a.select.value, { timeout: 5000 });
     else if (a.click) await page.click(a.click, { timeout: 5000 });
     else if (a.rightClick) await page.click(a.rightClick, { button: 'right', timeout: 5000 });
     else if (a.tap) await page.tap(a.tap, { timeout: 5000 }).catch(() => page.click(a.tap, { timeout: 5000 }));

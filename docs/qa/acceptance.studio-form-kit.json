@@ -1,0 +1,204 @@
+{
+  "request": "Build a shared form kit for Score Studio's Game content editor: a select whose options come from a JSON list named in config, a number or {token} input, inline field errors that hold Save, and a token picker for wording fields. Use the kit in one existing section (Cards' status field) to prove it, with output unchanged otherwise.",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "cards-status-dropdown",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-tab[data-tab=\"content\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-tab[data-tab=\"content\"]"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "cards"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Evade"
+          }
+        },
+        {
+          "click": ".ce-entry[title=\"core.evade\"]"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Status is a dropdown on the Evade effect row",
+          "selector": "select[aria-label=\"Status\"]"
+        },
+        {
+          "kind": "count",
+          "label": "Dropdown lists every status in statuses.json (75)",
+          "selector": "select[aria-label=\"Status\"] option",
+          "min": 70
+        },
+        {
+          "kind": "text",
+          "label": "Evade keeps its status evade",
+          "selector": "select[aria-label=\"Status\"] option:checked",
+          "includes": "evade"
+        },
+        {
+          "kind": "within",
+          "label": "Status dropdown stays inside the form pane",
+          "selector": "select[aria-label=\"Status\"]",
+          "container": ".ce-form-pane"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "Old hand-written suggestion box still used for Status",
+          "selector": "input[aria-label=\"Status\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "A field shows a problem on a clean card",
+          "selector": ".ce-problem:not([hidden])"
+        }
+      ]
+    },
+    {
+      "name": "unknown-status-holds-save",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-tab[data-tab=\"content\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-tab[data-tab=\"content\"]"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "cards"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Evade"
+          }
+        },
+        {
+          "click": ".ce-entry[title=\"core.evade\"]"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".ce-json-toggle input"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "fill": {
+            "selector": "textarea.ce-json",
+            "text": "{\n  \"id\": \"core.evade\",\n  \"name\": \"Evade\",\n  \"class\": \"colorless\",\n  \"rarity\": \"common\",\n  \"cost\": 3,\n  \"staminaCost\": 3,\n  \"manaCost\": 0,\n  \"costRule\": \"fixed\",\n  \"type\": \"skill\",\n  \"icon\": \"next\",\n  \"keywords\": [],\n  \"effects\": [\n    {\n      \"op\": \"applyStatus\",\n      \"target\": \"self\",\n      \"status\": \"nope\",\n      \"stacks\": {\n        \"f\": \"metric\",\n        \"metric\": \"evadeStackGain\",\n        \"of\": \"self\"\n      }\n    }\n  ],\n  \"tags\": [\n    \"camp:physical\",\n    \"maneuver:defend\",\n    \"classification.skill\"\n  ],\n  \"stanceTrigger\": {\n    \"stance\": \"evade\"\n  },\n  \"textTemplate\": \"Gain {evade} Evade.\",\n  \"flavor\": \"Core adapter fixture. Evade is available in rewards, never starter.\",\n  \"upgrade\": {\n    \"cost\": 2,\n    \"staminaCost\": 2\n  },\n  \"wither\": 3,\n  \"costGrowth\": {\n    \"stamina\": 1,\n    \"perUse\": 1,\n    \"max\": 3,\n    \"scope\": \"card\"\n  }\n}"
+          }
+        },
+        {
+          "click": ".ce-json-toggle input"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".ce-toolbar .s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The status dropdown with the unknown value is marked red",
+          "selector": "select[aria-label=\"Status\"].has-problem",
+          "eq": 1
+        },
+        {
+          "kind": "text",
+          "label": "The message shows under the Effects field",
+          "selector": ".ce-problem:not([hidden])",
+          "includes": "nope is not in the list."
+        },
+        {
+          "kind": "text",
+          "label": "Save is held and says why",
+          "selector": ".ce-status",
+          "includes": "Not saved. Fix the red fields first (1 left)."
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Save wrote the file anyway",
+          "selector": ".ce-status",
+          "includes": "Saved"
+        }
+      ]
+    }
+  ]
+}
