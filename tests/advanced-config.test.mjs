@@ -109,17 +109,20 @@ test('configured bundle overlays starting stats and progression without mutating
   // Read before the overlay so a mutation shows whatever the stock number is.
   const authoredCombatWin = contentBundle.balance.xp.combatWin;
   assert.notEqual(authoredCombatWin, 60);
+  // A whole valid edit of the one-point lean Reaver (owner, 2026-11-28): its point moves to Dexterity,
+  // and the sword it starts with stops asking for the Strength it gave up.
   const configured = configuredContentBundle(contentBundle, {
-    'gameConfig.attributeRules.presets.lean.reaver.strength': 4,
+    'gameConfig.attributeRules.presets.lean.reaver.strength': 0,
     'gameConfig.attributeRules.presets.lean.reaver.dexterity': 1,
-    'gameConfig.attributeRules.presets.lean.reaver.constitution': 1,
+    'gameConfig.equipmentRequirements.straightSword.strength': 0,
     'gameConfig.balance.xp.combatWin': 30,
     'gameConfig.progression.xpMultiplier': 2,
     'gameConfig.progression.cinderMultiplier': 0.5,
     'gameConfig.derivedStatRules.defaults.pointsPerTier': 3,
   });
-  assert.equal(configured.attributeRules.presets.lean.reaver.strength, 4);
-  assert.equal(contentBundle.attributeRules.presets.lean.reaver.strength, 3);
+  assert.equal(configured.attributeRules.presets.lean.reaver.dexterity, 1);
+  assert.equal(configured.attributeRules.presets.lean.reaver.strength, 0);
+  assert.equal(contentBundle.attributeRules.presets.lean.reaver.strength, 1, 'the authored preset is untouched');
   assert.equal(configured.balance.xp.combatWin, 60);
   assert.equal(configured.balance.xp.kill.boss, contentBundle.balance.xp.kill.boss * 2);
   assert.equal(contentBundle.balance.xp.combatWin, authoredCombatWin);
@@ -133,7 +136,9 @@ test('configured bundle overlays starting stats and progression without mutating
 
 test('an incomplete class-stat edit is named and keeps the last valid authored preset active', () => {
   const settings = { 'gameConfig.attributeRules.presets.lean.reaver.strength': 4 };
-  assert.match(advancedConfigProblems(contentBundle, settings)[0], /Reaver.*total 8/);
+  const lean = contentBundle.creationModes.find((mode) => mode.id === 'lean');
+  const total = lean.baseline * contentBundle.attributes.length + lean.bonusPool;
+  assert.match(advancedConfigProblems(contentBundle, settings)[0], new RegExp(`Reaver.*total ${total}`));
   const configured = configuredContentBundle(contentBundle, settings);
   assert.deepEqual(configured.attributeRules.presets.lean.reaver, contentBundle.attributeRules.presets.lean.reaver);
 });
