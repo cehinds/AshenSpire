@@ -19,15 +19,29 @@ import { primeEnemyCounter } from '../src/engine/combatCardTactics.js';
 import { combatHealthModel } from '../src/ui/models/CombatHealthModel.js';
 import { profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
 import { fixCoreMechanics as shipped } from '../src/content/generated/fixCoreMechanics.js';
+import { WithFixCoreFactors, WithStanceModuleFactors } from './helpers/mech-c.mjs';
 
 const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { effects: { physicalDamageMultiplier: 1, playerDamageMultiplier: 1, enemyDamageMultiplier: 1, blockGainMultiplier: 1 } } });
 const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
 const SLASH = { kind: 'attack', moveId: 'slash', damage: 8, hits: 1,
   combatProfile: { camp: 'physical', maneuver: 'attack', damageType: 'slashing', range: 'melee', targeting: 'single', traits: [], stanceTrigger: false } };
 
-function live({ enemyId = 'wanderingSoldier', rules = null, seed = 511, classId = 'reaver' } = {}) {
+// `stanceFactors` gives the fight the stance advantage and Smash factors that ship as 1
+// (owner ruling 2026-11-28).
+function live({
+  enemyId = 'wanderingSoldier',
+  rules = null,
+  seed = 511,
+  classId = 'reaver',
+  stanceFactors = false,
+} = {}) {
   const run = createRunState({ registries, classId, seed, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
   const combat = createRunCombat({ registries, run, rng: createRng(seed), enemyIds: [enemyId] });
+  if (stanceFactors)
+  {
+    WithStanceModuleFactors(combat);
+    WithFixCoreFactors(combat.fixCoreRules, 'smashVsDefensive');
+  }
   if (rules) rules(combat.fixCoreRules);
   const enemy = combat.enemies[0];
   delete combat.reactionRules.contactPolicy;
@@ -259,8 +273,8 @@ test('rule 4: the enemy Counter badge tooltip states what the badge does, not th
 const RANGED = { combatProfile: { camp: 'physical', maneuver: 'attack', damageType: 'piercing', range: 'ranged', targeting: 'single' } };
 const REACH = { combatProfile: { camp: 'physical', maneuver: 'attack', damageType: 'piercing', range: 'reach', targeting: 'single' } };
 /** The receipt of one `base` hit from the player on an enemy holding `stance` (null: none), with no Block or Poise in the way. */
-function weaknessReceipt(carrier, stance, { base = 40, rules = null } = {}) {
-  const { combat, enemy } = live({ rules });
+function weaknessReceipt(carrier, stance, { base = 40, rules = null, stanceFactors = false } = {}) {
+  const { combat, enemy } = live({ rules, stanceFactors });
   Object.assign(enemy, { block: 0, persistentPoise: { value: 0, max: 0 }, statuses: {} });
   if (stance) enemy.combatStance = { maneuver: stance, camp: stance === 'casting' ? 'spell' : 'physical', range: 'melee' };
   else delete enemy.combatStance;
@@ -299,6 +313,8 @@ function withAttackFactor(rules, adjust = null)
   adjust?.(rules);
 }
 
+const factorFight = rules => ({ rules, stanceFactors: true });
+
 test('decision 1: an advantage over Prepared and its melee weakness never stack; the hit takes the larger', () => {
   const dropWeakness = rules => withAttackFactor(rules, () =>
   {
@@ -310,18 +326,20 @@ test('decision 1: an advantage over Prepared and its melee weakness never stack;
   });
   for (const carrier of [PHYSICAL, SMASH]) {
     const name = carrier.combatProfile.maneuver;
-    const both = weaknessReceipt(carrier, 'casting', { rules: withAttackFactor }), advantageOnly = weaknessReceipt(carrier, 'casting', { rules: dropWeakness });
+    const both = weaknessReceipt(carrier, 'casting', factorFight(withAttackFactor));
+    const advantageOnly = weaknessReceipt(carrier, 'casting', factorFight(dropWeakness));
     assert.equal(both.hpLoss, advantageOnly.hpLoss, `${name}: x1.25 in all, not x1.5625`);
     const advantageStage = both.damageReceipt.hits[0].sources.find(row => row.id === 'stance-advantage' || row.id === 'smash-vs-defensive');
     assert.equal(advantageStage, undefined, `${name}: the advantage adds nothing over an equal weakness`);
-    const bigger = weaknessReceipt(carrier, 'casting', { rules: setWeakness(1.5) });
+    const bigger = weaknessReceipt(carrier, 'casting', factorFight(setWeakness(1.5)));
     assert.ok(Math.abs(bigger.hpLoss - advantageOnly.hpLoss / 1.25 * 1.5) <= 1, `${name}: a larger weakness wins (x1.5): ${bigger.hpLoss}`);
-    const smaller = weaknessReceipt(carrier, 'casting', { rules: setWeakness(1.1) });
+    const smaller = weaknessReceipt(carrier, 'casting', factorFight(setWeakness(1.1)));
     assert.equal(smaller.hpLoss, advantageOnly.hpLoss, `${name}: a smaller weakness leaves the x1.25 advantage`);
   }
 });
 
-// 40 x 1.1, then the advantage stage's 1.25 / 1.1, must floor to 50 at the shipped Attack factor of 1.
+// 40 x 1.1, then the fixture advantage stage's 1.25 / 1.1, must floor to 50
+// at the shipped Attack factor of 1.
 const SMALL_WEAKNESS = 1.1;
 const ADVANTAGE_OVER_SMALL_WEAKNESS_HIT = 50;
 test('an advantage over a smaller weakness floors to its exact product, without float drift', () =>
@@ -330,13 +348,15 @@ test('an advantage over a smaller weakness floors to its exact product, without 
   {
     rules.stanceBenefits.prepared.meleeDamageTakenMultiplier = SMALL_WEAKNESS;
   };
-  const smaller = weaknessReceipt(PHYSICAL, 'casting', { rules: setSmallWeakness });
+  const smaller = weaknessReceipt(PHYSICAL, 'casting', factorFight(setSmallWeakness));
   assert.equal(smaller.hpLoss, ADVANTAGE_OVER_SMALL_WEAKNESS_HIT);
 });
 
+// The Idle weakness ships as 1 (owner ruling 2026-11-28); these fights set the fixture x1.25.
+const withIdleWeakness = rules => WithFixCoreFactors(rules, 'idleWeakness');
 test('rule 5: an Idle target (no stance) takes x1.25 from every hit, melee, ranged and magic', () => {
   for (const carrier of [PHYSICAL, RANGED, MAGIC]) {
-    const on = weaknessReceipt(carrier, null);
+    const on = weaknessReceipt(carrier, null, { rules: withIdleWeakness });
     const without = weaknessReceipt(carrier, null, { rules: rules => { delete rules.stanceBenefits.neutral.damageTakenMultiplier; } });
     assert.ok(without.hpLoss > 0);
     assert.equal(on.hpLoss, Math.floor(without.hpLoss * 1.25), `${carrier.combatProfile.range}/${carrier.combatProfile.camp}`);
@@ -345,22 +365,23 @@ test('rule 5: an Idle target (no stance) takes x1.25 from every hit, melee, rang
 
 test('rule 5 edge: another stance takes no stance weakness', () => {
   for (const stance of ['attack', 'defend', 'counter', 'smash']) {
-    const on = weaknessReceipt(PHYSICAL, stance);
+    const on = weaknessReceipt(PHYSICAL, stance, { rules: withIdleWeakness });
     const without = weaknessReceipt(PHYSICAL, stance, { rules: rules => { delete rules.stanceBenefits.neutral.damageTakenMultiplier; delete rules.stanceBenefits.prepared.meleeDamageTakenMultiplier; } });
     assert.equal(on.hpLoss, without.hpLoss, stance);
   }
 });
 
 test('rule 5 edge: a Counter return hit never takes the weakness', () => {
-  const on = weaknessReceipt({ ...PHYSICAL, counterReturnAttack: true }, null);
+  const returnHit = { ...PHYSICAL, counterReturnAttack: true };
+  const on = weaknessReceipt(returnHit, null, { rules: withIdleWeakness });
   const without = weaknessReceipt({ ...PHYSICAL, counterReturnAttack: true }, null, { rules: rules => { delete rules.stanceBenefits.neutral.damageTakenMultiplier; } });
   assert.equal(on.hpLoss, without.hpLoss);
 });
 
-test('rule 5: the shipped data turns the Idle weakness on and leaves Prepared neutral', () => {
-  // Owner ruling 2026-11-28: Prepared takes no extra damage; Idle keeps its weakness.
+test('rule 5: the shipped data leaves the Prepared and Idle weaknesses neutral', () => {
+  // Owner ruling 2026-11-28: stance factors on card values read 1; the fights above set their own.
   assert.equal(shipped.stanceBenefits.prepared.meleeDamageTakenMultiplier, 1);
-  assert.equal(shipped.stanceBenefits.neutral.damageTakenMultiplier, 1.25);
+  assert.equal(shipped.stanceBenefits.neutral.damageTakenMultiplier, 1);
 });
 
 test('rule 5 edge: an un-aimed hit (no target, a card face out of a fight) takes no stance weakness', () => {
@@ -373,7 +394,7 @@ test('rule 5: the real core.strike and core.smash (no authored range: melee) mee
   // Strike (Attack) and Smash both beat Prepared (x1.25 advantage). Owner, 2026-11-17: the hit takes the larger of advantage and weakness, never both.
   for (const cardId of ['core.strike', 'core.smash']) {
     const fight = rules => {
-      const { combat, enemy } = live({ rules });
+      const { combat, enemy } = live({ rules, stanceFactors: true });
       Object.assign(enemy, { block: 0, persistentPoise: { value: 0, max: 0 } });
       enemy.combatStance = { maneuver: 'casting', camp: 'spell', range: 'reach' };
       combat.piles.hand.push({ instanceId: 'x', cardId });
