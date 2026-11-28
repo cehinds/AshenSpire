@@ -73,6 +73,7 @@ import { StudioSaveDir, StudioSaveFiles } from './score-studio/studioSaveFiles.j
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'content', 'source');
+const FEATURE_CATALOG_NAME = 'featureCatalog';
 const OUT = join(ROOT, 'src', 'content', 'generated');
 // The tree's variable bindings name balance rows; the framework derivation
 // resolves them at build (deriveFrameworkFromTree says why), so the one
@@ -240,6 +241,24 @@ function checkSpellTraditions(data, file) {
   for (const [id, role] of Object.entries(data.roles || {})) if (!['offense', 'support'].includes(role)) bthrow(`${file}: invalid card role '${id}'`);
 }
 
+// The feature catalog for srcDir, or null without one; any mistake fails the build by name.
+function loadFeatures(srcDir)
+{
+  try
+  {
+    const loaded = LoadFeatureCatalog(srcDir);
+    if (loaded)
+    {
+      AssertFeatureCatalog(loaded);
+    }
+    return loaded;
+  }
+  catch (error)
+  {
+    bthrow(error.message);
+  }
+}
+
 /**
  * compileDir(srcDir, outDir, { write }) → { results, stale, orphans }
  *
@@ -258,11 +277,13 @@ function compileDir(srcDir, outDir, { write } = {}) {
   let stale = 0;
   // content/source/features/ holds one file per feature; {"$feature": id, "part": name} in any
   // source file is replaced by that feature's part, so the engine keeps reading the old shapes.
-  const features = LoadFeatureCatalog(srcDir);
-  if (features) {
-    try { AssertFeatureCatalog(features); } catch (e) { bthrow(e.message); }
-  }
-  const project = (data, file) => (features ? ProjectFeatureParts(data, features.catalog, file) : data);
+  const features = loadFeatures(srcDir);
+  const project = (data, file) =>
+  {
+    return features
+      ? ProjectFeatureParts(data, features.catalog, file)
+      : data;
+  };
   for (const file of readdirSortedSync(srcDir)) {
     const ext = extname(file).toLowerCase();
     if (ext !== '.csv' && ext !== '.json') continue;
@@ -359,9 +380,16 @@ function compileDir(srcDir, outDir, { write } = {}) {
     stale += place(outDir, 'combatMechanics', emit('combatMechanics', compiled, 'mechanics/*.json'), write, produced);
     results.push({ file: 'mechanics/*.json', name: 'combatMechanics', rows: Object.keys(resolved).length });
   }
-  if (features) {
-    stale += place(outDir, 'featureCatalog', emit('featureCatalog', features.catalog, 'features/**/*.json'), write, produced);
-    results.push({ file: 'features/**/*.json', name: 'featureCatalog', rows: Object.keys(features.catalog.features).length });
+  if (features)
+  {
+    const featureSource = 'features/**/*.json';
+    const featureCode = emit(FEATURE_CATALOG_NAME, features.catalog, featureSource);
+    stale += place(outDir, FEATURE_CATALOG_NAME, featureCode, write, produced);
+    results.push({
+      file: featureSource,
+      name: FEATURE_CATALOG_NAME,
+      rows: Object.keys(features.catalog.features).length,
+    });
   }
   // THE TREE'S DERIVATIONS. Seven modules used to have sources of their own
   // (tags/tagDomains/tagFamilyDomains/propertyRules/propertyRuleEffects under
@@ -668,6 +696,7 @@ function sweepStraySources(contentRoot) {
   // docs/hud-layout-tokens.md). That compiler reads exactly one file per form
   // factor, so any other JSON there is stray, by name.
   const hudLayoutDir = join(contentRoot, 'hud-layout');
+  const featuresDir = join(contentRoot, 'source', 'features');
   (function walk(dir) {
     if (!existsSync(dir)) return;
     for (const ent of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
@@ -676,7 +705,10 @@ function sweepStraySources(contentRoot) {
       else if (/\.json$/i.test(ent.name) && abs.startsWith(configDir + sep)) continue;
       else if (/\.json$/i.test(ent.name) && dir === join(contentRoot, 'source', 'cards')) continue;
       else if (/\.json$/i.test(ent.name) && dir === join(contentRoot, 'source', 'mechanics')) continue;
-      else if (/\.json$/i.test(ent.name) && abs.startsWith(join(contentRoot, 'source', 'features') + sep)) continue;
+      else if (/\.json$/i.test(ent.name) && abs.startsWith(featuresDir + sep))
+      {
+        continue;
+      }
       else if (dir === studioSaveDirIn(contentRoot) && studioSaveFileNames.includes(ent.name))
       {
         continue;

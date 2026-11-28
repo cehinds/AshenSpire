@@ -35,6 +35,9 @@ export const FeatureProblemCodes = Object.freeze({
     unknownPart: 'unknownPart',
     unknownField: 'unknownField',
     requirementOff: 'requirementOff',
+    requirementCycle: 'requirementCycle',
+    badFormula: 'badFormula',
+    placeholderClash: 'placeholderClash',
 });
 
 function isPlainObject(value)
@@ -159,14 +162,32 @@ export function FillFeatureTokens(value, scope, onMissing = () => {})
     return value;
 }
 
-function computeDerived(feature, report)
+function evaluateDerived(featureId, name, filled, problems)
+{
+    try
+    {
+        return evaluateRaw(filled);
+    }
+    catch (error)
+    {
+        problems.push(problem(
+            featureId,
+            `derived.${name}`,
+            FeatureProblemCodes.badFormula,
+            { message: error.message },
+        ));
+        return null;
+    }
+}
+
+function computeDerived(feature, report, problems)
 {
     const derived = {};
     for (const [name, formula] of Object.entries(feature.derived ?? {}))
     {
         const scope = tokenScope(feature);
         const filled = FillFeatureTokens(formula, scope, report(`derived.${name}`));
-        derived[name] = evaluateRaw(filled);
+        derived[name] = evaluateDerived(feature.id, name, filled, problems);
     }
     return derived;
 }
@@ -179,15 +200,42 @@ function missingTokenReporter(featureId, problems)
     };
 }
 
-function switchedOn(features, featureId, visiting = new Set())
+function switchedOn(features, featureId, path = [])
 {
     const feature = features[featureId];
-    if (!feature || feature.enabled === false || visiting.has(featureId))
+    if (!feature || feature.enabled === false || path.includes(featureId))
     {
         return false;
     }
-    visiting.add(featureId);
-    return (feature.requires ?? []).every(required => switchedOn(features, required, visiting));
+    const nextPath = [
+        ...path,
+        featureId,
+    ];
+    return (feature.requires ?? []).every(required => switchedOn(features, required, nextPath));
+}
+
+function requirementCycle(features, featureId, path = [])
+{
+    if (path.includes(featureId))
+    {
+        return [
+            ...path,
+            featureId,
+        ];
+    }
+    const nextPath = [
+        ...path,
+        featureId,
+    ];
+    for (const required of features[featureId]?.requires ?? [])
+    {
+        const cycle = requirementCycle(features, required, nextPath);
+        if (cycle)
+        {
+            return cycle;
+        }
+    }
+    return null;
 }
 
 function fillFeature(feature, problems)
@@ -198,7 +246,7 @@ function fillFeature(feature, problems)
         : mergeDeep(feature, feature.whenOff ?? {});
     const withDerived = {
         ...valued,
-        derived: computeDerived(valued, report),
+        derived: computeDerived(valued, report, problems),
     };
     const scope = tokenScope(withDerived);
     return {
@@ -212,6 +260,17 @@ function checkRequirements(features, problems)
 {
     for (const feature of Object.values(features))
     {
+        const cycle = requirementCycle(features, feature.id);
+        if (cycle)
+        {
+            problems.push(problem(
+                feature.id,
+                'requires',
+                FeatureProblemCodes.requirementCycle,
+                { cycle: cycle.join(' > ') },
+            ));
+            continue;
+        }
         for (const [index, required] of (feature.requires ?? []).entries())
         {
             const path = `requires.${index}`;
@@ -369,8 +428,14 @@ function projectPlaceholder(placeholder, catalog, where)
     {
         throw new Error(`${where}: ${FeatureProblemCodes.unknownPart} '${featureId}.${partName}'`);
     }
+    const own = withoutKeys(placeholder, PLACEHOLDER_KEYS);
+    const clash = Object.keys(own).find(key => Object.hasOwn(feature.parts[partName], key));
+    if (clash)
+    {
+        throw new Error(`${where}: ${FeatureProblemCodes.placeholderClash} '${clash}'`);
+    }
     return {
-        ...withoutKeys(placeholder, PLACEHOLDER_KEYS),
+        ...own,
         ...structuredClone(feature.parts[partName]),
     };
 }

@@ -1,12 +1,13 @@
 // Reads content/source/features/ from disk and builds the feature catalog. The content build and
 // every tool that reads a source file holding {"$feature": ...} placeholders go through here.
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import {
     BuildFeatureCatalog,
     FeatureProblemText,
     ProjectFeatureParts,
 } from '../../src/model/features/featureCatalog.js';
+import { readdirSortedSync } from '../dirorder.mjs';
 
 const FEATURES_FOLDER = 'features';
 const PARENT_FILE = 'features.json';
@@ -38,8 +39,7 @@ function readJson(path)
 function featureFilesIn(folder)
 {
     const files = [];
-    const entries = readdirSync(folder, { withFileTypes: true })
-        .sort((left, right) => (left.name < right.name ? -1 : 1));
+    const entries = readdirSortedSync(folder, { withFileTypes: true });
     for (const entry of entries)
     {
         const path = join(folder, entry.name);
