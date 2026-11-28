@@ -52,6 +52,12 @@ function startLine(context, node)
     return lineOf(context, node.getStart(context.source));
 }
 
+function columnOf(context, node)
+{
+    const position = node.getStart(context.source);
+    return context.source.getLineAndCharacterOfPosition(position).character;
+}
+
 function endLine(context, node)
 {
     return lineOf(context, node.getEnd());
@@ -195,9 +201,11 @@ function checkNestedTernary(context, node)
     }
     const inCondition = withoutParentheses(parent.condition) === node;
     const onOneLine = startLine(context, node) === endLine(context, node);
-    if (inCondition || onOneLine)
+    const indented =
+        columnOf(context, node.questionToken) > columnOf(context, parent.questionToken);
+    if (inCondition || onOneLine || !indented)
     {
-        const message = 'a nested ternary goes on its own indented lines, never in the condition';
+        const message = 'nest a ternary on its own lines, one level deeper, never in the condition';
         report(
             context,
             startLine(context, node),

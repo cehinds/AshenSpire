@@ -18,6 +18,10 @@
       "source": "const pick = (first\n    ? second\n    : third)\n    ? fourth\n    : fifth;\n"
     },
     {
+      "rule": "nestedTernary",
+      "source": "const pick = first\n    ? second\n    : third\n    ? fourth\n    : fifth;\n"
+    },
+    {
       "rule": "splitTernary",
       "source": "const pick = first ? second : third;\n"
     },
