@@ -1,0 +1,51 @@
+{
+  "$note": "Selftest cases for style.mjs and style-fix.mjs. Each bad case must report its rule; each good case must report nothing; each fix case must format to after.",
+  "bad": [
+    {
+      "rule": "lineLength",
+      "source": "const longName = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';\n"
+    },
+    {
+      "rule": "functionLength",
+      "source": "function Long()\n{\n    let total = 0;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    total++;\n    return total;\n}\n"
+    },
+    {
+      "rule": "nestingDepth",
+      "source": "function Deep(list)\n{\n    for (const item of list)\n    {\n        if (item)\n        {\n            while (item.next)\n            {\n                if (item.done)\n                {\n                    return item;\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "rule": "nestedTernary",
+      "source": "const pick = (first\n    ? second\n    : third)\n    ? fourth\n    : fifth;\n"
+    },
+    {
+      "rule": "splitTernary",
+      "source": "const pick = first ? second : third;\n"
+    },
+    {
+      "rule": "singleLetterName",
+      "source": "const x = 1;\n"
+    },
+    {
+      "rule": "exportCase",
+      "source": "export function openThing()\n{\n}\n"
+    },
+    {
+      "rule": "verticalList",
+      "source": "Call(first, second, third);\n"
+    },
+    {
+      "rule": "nestedObject",
+      "source": "const outer = {\n    inner: { value: 1 },\n};\n"
+    }
+  ],
+  "good": [
+    "export function OpenThing(\n    first,\n    second,\n    third,\n)\n{\n    return first\n        ? second\n            ? third\n            : first\n        : second;\n}\n",
+    "if (ready)\n{\n    Start();\n}\nelse if (late)\n{\n    if (warned)\n    {\n        for (const item of items)\n        {\n            Stop(item);\n        }\n    }\n}\n"
+  ],
+  "fix": [
+    {
+      "before": "Call(first, second, third);\nconst pick = first ? second : third;\nconst outer = { inner: { value: 1 } };\n",
+      "after": "Call(\n    first,\n    second,\n    third,\n);\nconst pick = first\n    ? second\n    : third;\nconst outer = {\n    inner: {\n        value: 1,\n    },\n};\n"
+    }
+  ]
+}

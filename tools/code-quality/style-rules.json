@@ -1,0 +1,44 @@
+{
+  "$note": "Limits for the style check in style.mjs. It reads only files listed in policy.json (enrolled and styleEnrolled), so nothing else can fail. Set a rule's enabled to false to switch it off.",
+  "lineLength": {
+    "$note": "Longest allowed physical line, in characters.",
+    "enabled": true,
+    "max": 100
+  },
+  "functionLength": {
+    "$note": "Most lines one function, method or arrow body may span, signature included.",
+    "enabled": true,
+    "max": 40
+  },
+  "nestingDepth": {
+    "$note": "Deepest stack of if, loop, switch and try blocks inside one function. An else-if chain counts once.",
+    "enabled": true,
+    "max": 3
+  },
+  "nestedTernary": {
+    "$note": "A ternary inside another ternary must sit on its own lines, never in the outer condition.",
+    "enabled": true
+  },
+  "splitTernary": {
+    "$note": "A ternary puts its ? part and its : part on their own lines.",
+    "enabled": true
+  },
+  "singleLetterName": {
+    "$note": "Declared names must be longer than one letter. allowed lists the exceptions.",
+    "enabled": true,
+    "allowed": []
+  },
+  "exportCase": {
+    "$note": "Exported functions and classes use PascalCase. Compatibility aliases in policy.json are exempt.",
+    "enabled": true
+  },
+  "verticalList": {
+    "$note": "An array, object, argument or parameter list longer than maxInline items puts each item on its own line.",
+    "enabled": true,
+    "maxInline": 2
+  },
+  "nestedObject": {
+    "$note": "An object literal inside another object or array spreads over its own lines.",
+    "enabled": true
+  }
+}

@@ -22,6 +22,14 @@
     "src/ui/selection.js",
     "src/ui/viewModels/RunHudViewModel.js"
   ],
+  "styleEnrolled": [
+    "tools/code-quality/style.mjs",
+    "tools/code-quality/style-fix.mjs",
+    "tools/score-studio/contentEditor/checkOutput.js",
+    "tools/score-studio/contentEditor/latestLoad.js",
+    "tools/score-studio/contentEditor/textHash.js",
+    "tools/score-studio/contentEditor/unusedKey.js"
+  ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
     "src/model/formulas.js"

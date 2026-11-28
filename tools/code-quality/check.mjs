@@ -1,13 +1,23 @@
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { AuditNames, CreateProgram, IsAuthoredSource } from './naming.mjs';
 import { FormatSource } from './format.mjs';
+import { AuditStyle } from './style.mjs';
+import { FixStyle } from './style-fix.mjs';
 import { CONTRACT_NAMES, PLANNED_CONTRACT_NAMES } from '../../src/ui/contracts.js';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const readJson = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
+const STYLE_EXTENSIONS = /\.m?js$/;
+const MODES = [
+    'check',
+    'naming',
+    'inventory',
+    'style',
+    'format --write',
+];
 
 function findSource()
 {
@@ -52,6 +62,7 @@ function validatePolicy(policy, files)
     {
         throw new Error('policy.json: hash-sensitive files cannot be enrolled');
     }
+    validateStylePolicy(policy);
     const keys = new Set();
     if (!Array.isArray(policy.aliases))
     {
@@ -71,6 +82,85 @@ function validatePolicy(policy, files)
         }
         keys.add(key);
     }
+}
+
+function validateStylePolicy(policy)
+{
+    const paths = policy.styleEnrolled;
+    const isValid = Array.isArray(paths)
+        && new Set(paths).size === paths.length
+        && paths.every(path => STYLE_EXTENSIONS.test(path) && existsSync(join(root, path)))
+        && !paths.some(path => policy.formatProtected.includes(path));
+    if (!isValid)
+    {
+        throw new Error('policy.json: styleEnrolled must name distinct .js or .mjs files');
+    }
+}
+
+function styleFiles(policy)
+{
+    return new Map(policy.styleEnrolled.map(path => [
+        path,
+        join(root, path),
+    ]));
+}
+
+function styleProblems(policy)
+{
+    const exemptExports = policy.aliases.map(alias => alias.name);
+    const problems = [];
+    for (const [path, absolute] of styleFiles(policy))
+    {
+        const text = readFileSync(absolute, 'utf8');
+        problems.push(...AuditStyle(
+            path,
+            text,
+            undefined,
+            exemptExports,
+        ));
+    }
+    for (const { path } of formatChanges(styleFiles(policy), policy.styleEnrolled))
+    {
+        problems.push(`${path}: format with npm run format`);
+    }
+    return problems;
+}
+
+function runStyle(policy)
+{
+    const problems = styleProblems(policy);
+    if (problems.length)
+    {
+        throw new Error(problems.join('\n'));
+    }
+    console.log(`Checked style in ${policy.styleEnrolled.length} style-enrolled files`);
+}
+
+function fixStyleFile(absolute, path)
+{
+    const before = readFileSync(absolute, 'utf8');
+    const after = FixStyle(path, before);
+    if (after === before)
+    {
+        return false;
+    }
+    writeFileSync(absolute, after, 'utf8');
+    return true;
+}
+
+// Style-enrolled files also get the line-break fixes; enrolled src files only get dprint.
+function writeFormat(files, policy)
+{
+    const changes = formatChanges(files, policy.enrolled);
+    for (const { absolute, after } of changes)
+    {
+        writeFileSync(absolute, after, 'utf8');
+    }
+    const styleChanged = [...styleFiles(policy)]
+        .filter(([path, absolute]) => fixStyleFile(absolute, path));
+    const changed = changes.length + styleChanged.length;
+    const total = policy.enrolled.length + policy.styleEnrolled.length;
+    console.log(`Formatted ${changed} of ${total} enrolled files`);
 }
 
 function contractProblems(files)
@@ -133,21 +223,21 @@ function formatChanges(files, paths)
 
 function main(mode)
 {
-    if (!['check', 'naming', 'inventory', 'format --write'].includes(mode))
+    if (!MODES.includes(mode))
     {
-        throw new Error('Use check, naming, inventory, or format --write');
+        throw new Error(`Use one of: ${MODES.join(', ')}`);
     }
     const files = findSource();
     const policy = readJson('policy.json');
     validatePolicy(policy, files);
     if (mode === 'format --write')
     {
-        const changes = formatChanges(files, policy.enrolled);
-        for (const { absolute, after } of changes)
-        {
-            writeFileSync(absolute, after, 'utf8');
-        }
-        console.log(`Formatted ${changes.length} of ${policy.enrolled.length} enrolled files`);
+        writeFormat(files, policy);
+        return;
+    }
+    if (mode === 'style')
+    {
+        runStyle(policy);
         return;
     }
 
@@ -171,6 +261,7 @@ function main(mode)
         {
             diagnostics.push(`${path}: format with npm run code:format`);
         }
+        diagnostics.push(...styleProblems(policy));
     }
     if (diagnostics.length)
     {

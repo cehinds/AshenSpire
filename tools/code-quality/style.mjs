@@ -1,0 +1,467 @@
+// Reports the owner's code-style rules that a formatter cannot apply. Limits come from
+// style-rules.json; the caller decides which files are read.
+import { readFileSync } from 'node:fs';
+import ts from 'typescript';
+
+const PASCAL_CASE = /^[A-Z][A-Za-z0-9]*$/;
+const SINGLE_LETTER_LENGTH = 1;
+const NESTING_KINDS = new Set([
+    ts.SyntaxKind.IfStatement,
+    ts.SyntaxKind.ForStatement,
+    ts.SyntaxKind.ForInStatement,
+    ts.SyntaxKind.ForOfStatement,
+    ts.SyntaxKind.WhileStatement,
+    ts.SyntaxKind.DoStatement,
+    ts.SyntaxKind.SwitchStatement,
+    ts.SyntaxKind.TryStatement,
+]);
+const NAMED_DECLARATION_KINDS = new Set([
+    ts.SyntaxKind.VariableDeclaration,
+    ts.SyntaxKind.Parameter,
+    ts.SyntaxKind.BindingElement,
+    ts.SyntaxKind.FunctionDeclaration,
+    ts.SyntaxKind.FunctionExpression,
+    ts.SyntaxKind.ClassDeclaration,
+]);
+const NESTED_OBJECT_PARENT_KINDS = new Set([
+    ts.SyntaxKind.PropertyAssignment,
+    ts.SyntaxKind.ArrayLiteralExpression,
+]);
+const SCRIPT_KINDS = {
+    '.ts': ts.ScriptKind.TS,
+    '.mts': ts.ScriptKind.TS,
+};
+
+export const STYLE_RULES = JSON.parse(
+    readFileSync(new URL('style-rules.json', import.meta.url), 'utf8'),
+);
+
+function scriptKind(path)
+{
+    const extension = path.slice(path.lastIndexOf('.'));
+    return SCRIPT_KINDS[extension] ?? ts.ScriptKind.JS;
+}
+
+function lineOf(context, position)
+{
+    return context.source.getLineAndCharacterOfPosition(position).line + 1;
+}
+
+function startLine(context, node)
+{
+    return lineOf(context, node.getStart(context.source));
+}
+
+function endLine(context, node)
+{
+    return lineOf(context, node.getEnd());
+}
+
+function report(
+    context,
+    line,
+    ruleName,
+    message,
+)
+{
+    context.problems.push({ line, text: `${context.path}:${line}: ${ruleName}: ${message}` });
+}
+
+function addBreakBefore(context, position)
+{
+    context.breaks.add(position);
+}
+
+function withoutParentheses(node)
+{
+    let current = node;
+    while (ts.isParenthesizedExpression(current))
+    {
+        current = current.expression;
+    }
+    return current;
+}
+
+function outerParent(node)
+{
+    let parent = node.parent;
+    while (parent && ts.isParenthesizedExpression(parent))
+    {
+        parent = parent.parent;
+    }
+    return parent;
+}
+
+function checkLineLength(context, text)
+{
+    const limit = context.rules.lineLength.max;
+    const lines = text.split('\n');
+    lines.forEach((lineText, index) =>
+    {
+        const length = lineText.replace(/\r$/, '').length;
+        if (length > limit)
+        {
+            report(
+                context,
+                index + 1,
+                'lineLength',
+                `line is ${length} characters, max ${limit}`,
+            );
+        }
+    });
+}
+
+function checkFunctionLength(context, node)
+{
+    if (!ts.isFunctionLike(node) || !node.body)
+    {
+        return;
+    }
+    const limit = context.rules.functionLength.max;
+    const firstLine = startLine(context, node);
+    const lineCount = endLine(context, node) - firstLine + 1;
+    if (lineCount > limit)
+    {
+        report(
+            context,
+            firstLine,
+            'functionLength',
+            `function spans ${lineCount} lines, max ${limit}`,
+        );
+    }
+}
+
+function isElseIf(node)
+{
+    const parent = node.parent;
+    return ts.isIfStatement(node) && ts.isIfStatement(parent) && parent.elseStatement === node;
+}
+
+function nextDepth(
+    context,
+    node,
+    depth,
+)
+{
+    if (ts.isFunctionLike(node))
+    {
+        return 0;
+    }
+    if (!NESTING_KINDS.has(node.kind) || isElseIf(node))
+    {
+        return depth;
+    }
+    const deeper = depth + 1;
+    const limit = context.rules.nestingDepth.max;
+    if (context.rules.nestingDepth.enabled && deeper === limit + 1)
+    {
+        const message = `blocks nest ${deeper} deep, max ${limit}; use a guard clause or helper`;
+        report(
+            context,
+            startLine(context, node),
+            'nestingDepth',
+            message,
+        );
+    }
+    return deeper;
+}
+
+function checkSplitTernary(context, node)
+{
+    const questionLine = lineOf(context, node.questionToken.getStart(context.source));
+    const colonLine = lineOf(context, node.colonToken.getStart(context.source));
+    const conditionEnd = endLine(context, node.condition);
+    const whenTrueEnd = endLine(context, node.whenTrue);
+    if (questionLine > conditionEnd && colonLine > whenTrueEnd)
+    {
+        return;
+    }
+    addBreakBefore(context, node.questionToken.getStart(context.source));
+    addBreakBefore(context, node.colonToken.getStart(context.source));
+    report(
+        context,
+        questionLine,
+        'splitTernary',
+        'put the ? part and the : part on their own lines',
+    );
+}
+
+function checkNestedTernary(context, node)
+{
+    const parent = outerParent(node);
+    if (!parent || !ts.isConditionalExpression(parent))
+    {
+        return;
+    }
+    const inCondition = withoutParentheses(parent.condition) === node;
+    const onOneLine = startLine(context, node) === endLine(context, node);
+    if (inCondition || onOneLine)
+    {
+        const message = 'a nested ternary goes on its own indented lines, never in the condition';
+        report(
+            context,
+            startLine(context, node),
+            'nestedTernary',
+            message,
+        );
+    }
+}
+
+function checkTernary(context, node)
+{
+    if (!ts.isConditionalExpression(node))
+    {
+        return;
+    }
+    if (context.rules.splitTernary.enabled)
+    {
+        checkSplitTernary(context, node);
+    }
+    if (context.rules.nestedTernary.enabled)
+    {
+        checkNestedTernary(context, node);
+    }
+}
+
+function checkSingleLetterName(context, node)
+{
+    if (!NAMED_DECLARATION_KINDS.has(node.kind) || !node.name || !ts.isIdentifier(node.name))
+    {
+        return;
+    }
+    const name = node.name.text;
+    const allowed = context.rules.singleLetterName.allowed;
+    if (name.length === SINGLE_LETTER_LENGTH && !allowed.includes(name))
+    {
+        report(
+            context,
+            startLine(context, node.name),
+            'singleLetterName',
+            `rename '${name}'`,
+        );
+    }
+}
+
+function isExported(node)
+{
+    const modifiers = ts.canHaveModifiers(node)
+        ? ts.getModifiers(node)
+        : undefined;
+    return (modifiers ?? []).some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword);
+}
+
+function exportedCallableNames(node)
+{
+    if (!isExported(node))
+    {
+        return [];
+    }
+    if ((ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) && node.name)
+    {
+        return [node.name];
+    }
+    if (!ts.isVariableStatement(node))
+    {
+        return [];
+    }
+    return node.declarationList.declarations
+        .filter(declaration => ts.isIdentifier(declaration.name) && declaration.initializer)
+        .filter(declaration => ts.isFunctionLike(withoutParentheses(declaration.initializer)))
+        .map(declaration => declaration.name);
+}
+
+function checkExportCase(context, node)
+{
+    for (const nameNode of exportedCallableNames(node))
+    {
+        const name = nameNode.text;
+        if (!PASCAL_CASE.test(name) && !context.exemptExports.has(name))
+        {
+            const line = startLine(context, nameNode);
+            report(
+                context,
+                line,
+                'exportCase',
+                `exported '${name}' must be PascalCase`,
+            );
+        }
+    }
+}
+
+function listItems(node)
+{
+    if (ts.isArrayLiteralExpression(node) || ts.isArrayBindingPattern(node))
+    {
+        return node.elements;
+    }
+    if (ts.isObjectLiteralExpression(node))
+    {
+        return node.properties;
+    }
+    if (ts.isObjectBindingPattern(node))
+    {
+        return node.elements;
+    }
+    if (ts.isCallExpression(node) || ts.isNewExpression(node))
+    {
+        return node.arguments ?? [];
+    }
+    return ts.isFunctionLike(node)
+        ? node.parameters
+        : [];
+}
+
+function checkVerticalList(context, node)
+{
+    const items = listItems(node);
+    const limit = context.rules.verticalList.maxInline;
+    if (items.length <= limit)
+    {
+        return;
+    }
+    const sharedItems = items.filter((item, index) =>
+        index > 0 && startLine(context, item) === endLine(context, items[index - 1])
+    );
+    if (sharedItems.length)
+    {
+        addBreakBefore(context, items[0].getStart(context.source));
+        sharedItems.forEach(item => addBreakBefore(context, item.getStart(context.source)));
+        const message = `${items.length} items: put each on its own line (max ${limit} inline)`;
+        report(
+            context,
+            startLine(context, items[0]),
+            'verticalList',
+            message,
+        );
+    }
+}
+
+function checkNestedObject(context, node)
+{
+    if (!ts.isObjectLiteralExpression(node) || !node.properties.length)
+    {
+        return;
+    }
+    const parent = outerParent(node);
+    const isNested = parent && NESTED_OBJECT_PARENT_KINDS.has(parent.kind);
+    if (isNested && startLine(context, node) === endLine(context, node))
+    {
+        addBreakBefore(context, node.properties[0].getStart(context.source));
+        report(
+            context,
+            startLine(context, node),
+            'nestedObject',
+            'spread the nested object over lines',
+        );
+    }
+}
+
+const NODE_CHECKS = [
+    ['functionLength', checkFunctionLength],
+    ['nestedTernary', checkTernary],
+    ['splitTernary', checkTernary],
+    ['singleLetterName', checkSingleLetterName],
+    ['exportCase', checkExportCase],
+    ['verticalList', checkVerticalList],
+    ['nestedObject', checkNestedObject],
+];
+
+function enabledChecks(rules)
+{
+    const checks = NODE_CHECKS
+        .filter(([ruleName]) => rules[ruleName].enabled)
+        .map(([, check]) => check);
+    return [...new Set(checks)];
+}
+
+function visit(
+    context,
+    node,
+    depth,
+)
+{
+    for (const check of context.checks)
+    {
+        check(context, node);
+    }
+    const childDepth = nextDepth(
+        context,
+        node,
+        depth,
+    );
+    ts.forEachChild(node, child =>
+        visit(
+            context,
+            child,
+            childDepth,
+        ));
+}
+
+function auditSource(
+    path,
+    text,
+    rules,
+    exemptExports,
+)
+{
+    const source = ts.createSourceFile(
+        path,
+        text,
+        ts.ScriptTarget.Latest,
+        true,
+        scriptKind(path),
+    );
+    const context = {
+        path,
+        rules,
+        source,
+        problems: [],
+        checks: enabledChecks(rules),
+        exemptExports: new Set(exemptExports),
+        breaks: new Set(),
+    };
+    if (rules.lineLength.enabled)
+    {
+        checkLineLength(context, text);
+    }
+    visit(
+        context,
+        source,
+        0,
+    );
+    return context;
+}
+
+export function AuditStyle(
+    path,
+    text,
+    rules = STYLE_RULES,
+    exemptExports = [],
+)
+{
+    const context = auditSource(
+        path,
+        text,
+        rules,
+        exemptExports,
+    );
+    return context.problems
+        .sort((first, second) => first.line - second.line)
+        .map(problem => problem.text);
+}
+
+// Positions where one inserted line break lets the formatter finish a vertical split.
+export function StyleBreakPositions(
+    path,
+    text,
+    rules = STYLE_RULES,
+)
+{
+    const context = auditSource(
+        path,
+        text,
+        rules,
+        [],
+    );
+    return [...context.breaks].sort((first, second) => second - first);
+}
