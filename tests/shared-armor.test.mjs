@@ -76,8 +76,8 @@ for (const cls of r.classes.ids()) for (const id of ids) test(`${cls} can equip 
   assert.deepEqual(piece.mods, [], 'the current shared outfit has no raw signature');
   const card = equipmentCardModel(r, piece);
   assert.match(card.type, /All classes/);
-  // SPEC §13.4m (lean scale, 2026-09-20): every outfit minimum rebased to 3 on the 1–4 scale.
-  assert.equal(minimum, 3);
+  // SPEC §13.4m (owner, 2026-11-28): every equipment minimum is 1, so the one-point start can wear it.
+  assert.equal(minimum, 1);
   assert.match(card.requirement, new RegExp(`\\b${minimum}\\b`));
   assert.deepEqual(card.bonuses, []);
   assert.equal(card.facts.find(f => f.label === 'Block').value, 0);
