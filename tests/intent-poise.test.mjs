@@ -21,7 +21,7 @@ const registries = bindGameProfileRegistries(createRegistries(applyGameProfileTo
 function fight(moves, { poise = 12, block = 0, stance = null, ward = 0, hp = 500, legacyPoise = true } = {}) {
   const run = createRunState({ registries, classId: 'reaver', seed: 511, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
   const combat = createRunCombat({ registries, run, rng: createRng(511), enemyIds: moves.map(([enemyId]) => enemyId) });
-  // These Poise sizes were set with the Idle weakness and same-stance bonus on, so the fixture keeps both.
+  // These Poise sizes assume the Idle weakness and same-stance bonus, so the fixture sets both.
   WithIdleWeakness(combat.fixCoreRules);
   WithSameStanceBonus(combat.fixCoreRules);
   if (legacyPoise) {

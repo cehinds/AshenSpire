@@ -1,4 +1,4 @@
-// Fixture rules for the mech-b mechanic tests: each sets the factor it tests, since shipped config reads 1.
+// Fixture rules for the mech-b mechanic tests: each sets the factor it tests (shipped reads 1).
 import { readFileSync } from 'node:fs';
 
 const FACTORS_URL = new URL('./mech-b-factors.json', import.meta.url);

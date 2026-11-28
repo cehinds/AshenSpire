@@ -181,7 +181,7 @@ test('Mirror Guard\'s face states the amount: 1 Reflect, 2 upgraded', async () =
 });
 
 test('a lethal hit on the Reflect holder still returns damage and spends the stack', () => {
-  // The stored Slash is 2: the held-stance bonus and Idle weakness lift it so Reflect returns above 0.
+  // The stored Slash is 2: the held-stance bonus and Idle weakness lift it so Reflect returns 1+.
   const lethal = combat =>
   {
     combat.player.hp = 1;
