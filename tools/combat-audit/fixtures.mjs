@@ -1,5 +1,6 @@
 // Browser-safe fixture factory. Callers provide native or compiled API exports.
 // These are capability fixtures, not completed player runs or balance simulations.
+export const AUDIT_ACCURACY = 20;
 export const AUDIT_SCENARIOS = Object.freeze(['baseline', 'wounded', 'charged', 'protected', 'empty-pools']);
 export function makeAuditCombat(api, { classId, enemyIds, instance, seed = 701, scenario = 'baseline', cardInstances = [], relicIds, carrierId, profileMeta } = {}) {
   if (!AUDIT_SCENARIOS.includes(scenario)) throw new Error(`Unknown audit scenario '${scenario}'`);
@@ -42,6 +43,9 @@ export function makeAuditCombat(api, { classId, enemyIds, instance, seed = 701, 
   Object.assign(combat.player, { hp: 10000, maxHp: 10000, mana: 50, maxMana: 50,
     stamina: 50, maxStamina: 50, energy: 50, energyMax: 50 });
   combat.player.baseResourceMaxima = { maxHp: 10000, maxMana: 50, maxStamina: 50 };
+  // A flat Accuracy that floors every needed roll, so a capability check does not hang on the class's
+  // starting attributes (one point since 2026-11-28); only a natural 1 can still miss.
+  combat.player.accuracy = AUDIT_ACCURACY;
   const cards = instance ? [instance, ...cardInstances] : cardInstances;
   if (cards.length) setAuditHand(combat, cards);
   for (const enemy of combat.enemies) enemy.hp = enemy.maxHp = 10000;

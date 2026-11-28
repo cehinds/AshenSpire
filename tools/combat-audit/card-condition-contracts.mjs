@@ -27,15 +27,11 @@ function variantsFor(api) {
   }
   return variants;
 }
-const AUDIT_ACCURACY = 20;
 function fixture(api, variant) {
   const { combat } = makeAuditCombat(api, { classId: variant.classId,
     enemyIds: ['wanderingSoldier', 'wanderingSoldier'], instance: variant.instance, relicIds: [] });
   // Leave room for recovery and isolate conditional status delivery from defenses.
   combat.player.energy = combat.player.stamina = 20;
-  // A flat Accuracy that floors every needed roll, so a delivery does not hang on the class's starting
-  // attributes (one point since 2026-11-28); only a natural 1 can still miss.
-  combat.player.accuracy = AUDIT_ACCURACY;
   for (const enemy of combat.enemies) {
     enemy.block = 0; enemy.poiseMeter = { value: 0, max: 0 };
     enemy.persistentWard.value = 0;
