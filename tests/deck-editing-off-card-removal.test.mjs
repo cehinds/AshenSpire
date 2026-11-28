@@ -168,3 +168,27 @@ test('the merchant lays out the Remove service and no deck door with the default
   assert.ok(CardRemovalRows(registries, run).length > 0, 'the pick lists the deck cards');
   assert.doesNotThrow(() => ModalModelFor('cardRemovalPick'), 'the pick is a registered modal kind');
 }));
+
+test('a used-up removal row reads Sold out, not the next price', () => withDom(() =>
+{
+  const { run, rng, offer, index } = stockedRun();
+  const target = CardRemovalCandidates(run)[0];
+  const quote = gameProfileShopPurchasePlan(registries, run, SHOP_ID, index);
+  purchaseGameProfileShopOffer(registries, run, SHOP_ID, index, rng, { ...quote, instanceId: target.instanceId });
+  const app = document.createElement('main');
+  document.body.append(app);
+  mountConfiguredShop(app, {
+    registries,
+    run,
+    offer: run.gameProfileRewardOffers[OFFER_ID],
+    meta: { settings: {} },
+    onTake() {},
+    onSell() {},
+    onLeave() {},
+  });
+  const removalRow = app.querySelector(`[data-shop-key="buy:${index}"]`);
+  const nextPrice = `${balance.shop.removeBase + balance.shop.removeStep} cinders`;
+  assert.match(removalRow.outerHTML, /merchant-offer-price">Sold out</);
+  assert.equal(removalRow.outerHTML.includes(nextPrice), false, 'the next price is not listed');
+  assert.ok(offer, 'the stock was rolled');
+}));

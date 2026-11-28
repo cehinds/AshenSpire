@@ -506,6 +506,7 @@ smith.preview.extract,,{card} leaves {item} and joins your deck.,Extraction lift
 smith.preview.install,,{card} leaves your deck and is seated in {item}.,Seating moves {card} out of your deck and into {item}.,
 shop.price,,{cost} cinders,Costs {cost} cinders.,
 shop.price.back,,{price} cinders back,The merchant pays {price} cinders.,
+shop.price.soldOut,,Sold out,This offer is sold out.,
 shop.avail.cinders,,Not enough cinders,You cannot afford this yet.,
 shop.avail.full,,Flask slots full,Every flask slot is taken.,
 shop.avail.locked,,Unavailable,This service is not open to you now.,
