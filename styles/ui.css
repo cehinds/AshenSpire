@@ -1108,17 +1108,26 @@ button.armoury-position-card { display: grid; grid-template-columns: var(--armou
    CATEGORY NAVIGATION"): a rail beside the pane, or one [Section ▾] selector
    above it (`.set-cat-select`) that opens the same `.set-tabs` as a list.
    data-settings-nav / data-nav-open mirror its state for the instruments. */
+/* On a phone a choice row keeps its label left and its choices right, on one line. */
+[data-settings-host] { --set-choice-trail-max: 65%; --set-choice-pad: .5rem; }
 @container game-viewport (max-width: 600px) {
-  .modal .set-panel .r-trail:has(> .choice-group) {
-    flex-basis: 100%; width: 100%; max-width: 100%;
+  [data-settings-host] .set-panel .as-row.setting > .r-trail:has(> .choice-group) {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: var(--set-choice-trail-max);
   }
   .modal .set-panel .choice-group {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-    width: 100%; gap: .4rem; border: 0; overflow: visible;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: auto;
+    gap: .4rem;
+    border: 0;
+    overflow: visible;
   }
   .modal .set-panel .choice-group > button {
     margin: 0; border: 1px solid var(--line-soft); border-radius: var(--r-2);
-    min-width: 0; padding-inline: .6rem;
+    min-width: 0; padding-inline: var(--set-choice-pad);
   }
 }
 /* W1a ROW CONTROLS AT THE TAP FLOOR (--tap-floor, 44 physical px). The drawn
@@ -1177,6 +1186,18 @@ button.armoury-position-card { display: grid; grid-template-columns: var(--armou
 /* Move static setting descriptions to hover text so rows fit on one line. */
 [data-settings-host] .set-panel .set-row > .as-labelstack > .ls-hint.set-note:not([data-fullscreen-status]):not([data-art-tier-status]):not([data-art-status]):not([data-setting-condition]) {
   display: none;
+}
+
+/* Live status lines join the row's hover text (src/ui/settingsRowHint.js);
+   screen readers still hear them. */
+[data-settings-host] .set-panel .set-row
+  :is([data-fullscreen-status], [data-art-tier-status], [data-art-status]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .set-search-where { margin-top: 1.1rem; }
 /* The Undo bar. */
