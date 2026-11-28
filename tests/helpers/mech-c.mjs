@@ -56,6 +56,12 @@ export function WithFixCoreFactors(rules, ...groupNames)
   return rules;
 }
 
+/** The fixture's stance module factors, as a fresh object to spread into a stance module. */
+export function StanceModuleFactors()
+{
+  return mergeInto({}, factors.stanceModule);
+}
+
 /** Replaces the fight's frozen game profile with one whose stance module carries the fixture factors. */
 export function WithStanceModuleFactors(combat, overrides = {})
 {
