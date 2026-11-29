@@ -407,7 +407,8 @@ export function createSaveManager(
     readOnlyProfile = false,
     featureCatalog = shippedFeatureCatalog,
   } = {},
-) {
+)
+{
   if (!storage || typeof storage.getItem !== 'function') {
     throw new Error('createSaveManager requires a storage with getItem/setItem/removeItem');
   }
