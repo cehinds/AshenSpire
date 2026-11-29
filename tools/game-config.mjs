@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, renameSync, unlinkSync, existsS
 import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holdForCli } from './lib/build-lock.mjs';
-import { ReadComposedSource } from './lib/featureSources.mjs';
+import { AllFeatureSourcePaths, ReadComposedSource } from './lib/featureSources.mjs';
 import { catalogJSONExpression } from './catalog-json.mjs';
 import { compileBaseCards, BASE_CARD_OUTPUT } from './base-cards.mjs';
 import { resolveGameAuthor, canonicalGameJSON, gameDigest, dataClone } from '../engine/kernel/gameConfig.js';
@@ -55,14 +55,17 @@ const MECHANIC_RUNTIME_SOURCES = Object.freeze([
   'src/model/spellPoolPolicy.js',
   'content/source/spellTraditions.json',
 ]);
-export const MECHANIC_RUNTIME_PATH = 'engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js';
+export const MECHANIC_RUNTIME_PATH = 'engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js + content/source/features/**/*.json';
 
 // Cases and guides are authoring/test evidence, not executable rules. Hash the
 // registered definitions explicitly so a JSON-only tuning or attachment-policy
 // change cannot reinterpret a saved run under the same compatibility pin.
 export function collectMechanicsRuntimeArtifacts(root = ROOT) {
   root=realpathSync(resolve(root));
-  const paths=['engine/mechanics/index.json',...MECHANIC_RUNTIME_SOURCES];
+  // Feature files feed combat both through placeholders and directly (Bonus Poise per stack).
+  const featurePaths = AllFeatureSourcePaths(resolve(root, COMPOSED_SOURCE_PREFIX))
+    .map(path => `${COMPOSED_SOURCE_PREFIX}${path}`);
+  const paths=['engine/mechanics/index.json',...MECHANIC_RUNTIME_SOURCES,...featurePaths];
   const index=JSON.parse(readFileSync(inside(paths[0],root),'utf8'));
   const seen=new Set();
   for(const entry of [...index.mechanics].sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {

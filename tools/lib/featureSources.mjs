@@ -55,7 +55,7 @@ function featureFilesIn(folder)
     return files;
 }
 
-/** The feature JSON files below the family folders, as paths relative to `sourceDir`. */
+// The feature JSON files below the family folders, as paths relative to `sourceDir`.
 export function FeatureFilePaths(sourceDir)
 {
     const folder = join(sourceDir, FEATURES_FOLDER);
@@ -68,7 +68,18 @@ export function FeatureFilePaths(sourceDir)
         .map(path => relative(sourceDir, path).split(sep).join('/'));
 }
 
-/** { catalog, problems, files, sources } for content/source, or null with no features folder. */
+// Every JSON file under content/source/features/, the shared catalog files included.
+export function AllFeatureSourcePaths(sourceDir)
+{
+    const folder = join(sourceDir, FEATURES_FOLDER);
+    if (!existsSync(folder))
+    {
+        return [];
+    }
+    return featureFilesIn(folder).map(path => relative(sourceDir, path).split(sep).join('/'));
+}
+
+// { catalog, problems, files, sources } for content/source, or null with no features folder.
 export function LoadFeatureCatalog(sourceDir)
 {
     const folder = join(sourceDir, FEATURES_FOLDER);
@@ -98,7 +109,7 @@ export function LoadFeatureCatalog(sourceDir)
     };
 }
 
-/** Throws with every problem that stops the build, one per line. */
+// Throws with every problem that stops the build, one per line.
 export function AssertFeatureCatalog(loaded)
 {
     const stopping = loaded.problems
@@ -115,7 +126,7 @@ export function AssertFeatureCatalog(loaded)
     throw new Error(lines.join('\n'));
 }
 
-/** A content/source JSON file as the engine reads it, its feature placeholders filled. */
+// A content/source JSON file as the engine reads it, its feature placeholders filled.
 export function ReadComposedSource(sourceDir, relativePath)
 {
     const data = readJson(join(sourceDir, relativePath));

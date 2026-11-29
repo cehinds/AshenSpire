@@ -26,7 +26,7 @@ function paramWord(catalog, type, value)
     return value;
 }
 
-/** One step, such as "lose 1 Ward", in plain words. */
+// One step, such as "lose 1 Ward", in plain words.
 export function StepSentence(catalog, feature, step)
 {
     const method = catalog.methods.methods[step[METHOD_KEY]];
@@ -44,7 +44,7 @@ export function StepSentence(catalog, feature, step)
     return FillTemplate(method.sentence, words);
 }
 
-/** One line per rule: "When it takes damage: Ward health soaks the rest 1:1." */
+// One line per rule: "When it takes damage: Ward health soaks the rest 1:1."
 export function RuleSentences(catalog, feature)
 {
     const words = catalog.parent.mechanicFolders ?? {};

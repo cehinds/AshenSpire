@@ -1,5 +1,5 @@
 // Plans each feature's engine/mechanics/<slug>/ folder from content/source/features/.
-// tools/mechanics-generate.mjs writes the plan, deletes folders of removed features, and checks drift.
+// tools/mechanics-generate.mjs writes the plan, deletes folders of removed features, checks drift.
 import { FillTemplate } from '../../src/model/textTemplate.js';
 import { RuleSentences } from '../../src/model/features/ruleText.js';
 
@@ -135,7 +135,7 @@ function filesOf(catalog, feature, slug, sourceFile)
     };
 }
 
-/** [{ slug, featureId, files: { name: text } }] for every feature in the loaded catalog. */
+// [{ slug, featureId, files: { name: text } }] for every feature in the loaded catalog.
 export function PlanFeatureFolders(loaded)
 {
     const { catalog, sources } = loaded;
@@ -151,7 +151,7 @@ export function PlanFeatureFolders(loaded)
     });
 }
 
-/** True when a mechanic manifest was generated from a feature file. */
+// True when a mechanic manifest was generated from a feature file.
 export function IsFeatureManifest(manifest)
 {
     return typeof manifest?.feature === 'string';

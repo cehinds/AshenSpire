@@ -11,5 +11,12 @@
   "module.sortImportDeclarations": "maintain",
   "module.sortExportDeclarations": "maintain",
   "importDeclaration.sortNamedImports": "maintain",
-  "exportDeclaration.sortNamedExports": "maintain"
+  "exportDeclaration.sortNamedExports": "maintain",
+  "trailingCommas": "onlyMultiLine",
+  "operatorPosition": "nextLine",
+  "conditionalExpression.operatorPosition": "nextLine",
+  "conditionalExpression.linePerExpression": true,
+  "arguments.preferHanging": "never",
+  "parameters.preferHanging": "never",
+  "arrayExpression.preferHanging": "never"
 }

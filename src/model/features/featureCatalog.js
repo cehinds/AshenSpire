@@ -137,7 +137,7 @@ function fillString(text, scope, onMissing)
     return FillTemplate(text, scope);
 }
 
-/** Fills every {values.x} / {derived.x} token in `value`; a whole-string token keeps its type. */
+// Fills every {values.x} / {derived.x} token in `value`; a whole-string token keeps its type.
 export function FillFeatureTokens(value, scope, onMissing = () => {})
 {
     if (typeof value === 'string')
@@ -389,7 +389,7 @@ function collectFeatures(rawFeatures, templates, problems)
     return features;
 }
 
-/** { catalog, problems } from the parsed parent, templates, methods and feature files. */
+// { catalog, problems } from the parsed parent, templates, methods and feature files.
 export function BuildFeatureCatalog({ parent, templates, methods, features: rawFeatures })
 {
     const problems = [];
@@ -440,7 +440,7 @@ function projectPlaceholder(placeholder, catalog, where)
     };
 }
 
-/** Replaces each {"$feature": id, "part": name} object in `data` with that feature's part. */
+// Replaces each {"$feature": id, "part": name} object in `data` with that feature's part.
 export function ProjectFeatureParts(data, catalog, where = '')
 {
     if (Array.isArray(data))
@@ -468,7 +468,7 @@ export function ProjectFeatureParts(data, catalog, where = '')
     }));
 }
 
-/** The plain-word line for one problem, from the `problems` words in features.json. */
+// The plain-word line for one problem, from the `problems` words in features.json.
 export function FeatureProblemText(catalog, entry)
 {
     const template = catalog.parent.problems?.[entry.code] ?? entry.code;

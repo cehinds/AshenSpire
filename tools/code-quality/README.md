@@ -49,3 +49,7 @@ the game and its regular test lane do not depend on this package.
 
 The isolated package declares the exports it uses from each development dependency in its
 package manifest. The repository link check verifies that interface without loading vendor code.
+
+The owner style rules (line length, function length, nesting, ternaries, names, vertical lists)
+are checked by `style.mjs` on the `styleEnrolled` files; `npm run format` also fixes the
+line-break rules there. Copy-paste commands: [docs/STYLE-TOOLS.md](../../docs/STYLE-TOOLS.md).

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:37749b02b25b20d9d3dc90fae7b6b7d94e500e5b1946d6adcff53ae069c31146",
+      "hash": "sha256:eaa907fa4659d4103cf02dfd36a279ae17771a63a1342d4271e6d3dc1b1099d3",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -33,8 +33,8 @@
         {
           "id": "ashen.mechanics-runtime",
           "version": "1.0.0",
-          "path": "engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js",
-          "hash": "sha256:5b8a22042594ae3a27ef3883801df91c1024db04aeec13ddf05bcd1e3a0cfa65"
+          "path": "engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js + content/source/features/**/*.json",
+          "hash": "sha256:309e0b7adf7b14e8f893cac9e24ef5a46bc390234922c0862c1890750cba7867"
         },
         {
           "path": "engine/modules/animation/defaults.json",
@@ -729,10 +729,10 @@
       ],
       "runtimeABI": "ashen.runtime@1",
       "numericPolicy": "ashen.adapter-numbers@1",
-      "runtimeHash": "sha256:fd27eb43a30732c3c5c4fba61f2474d80bc85ad13cc8ded521cdf2a109daeb96"
+      "runtimeHash": "sha256:962c85bc18c47afbccfb64caecab744be6b09f920b156e4e48da1c889876f28e"
     },
     "core": {
-      "hash": "sha256:37749b02b25b20d9d3dc90fae7b6b7d94e500e5b1946d6adcff53ae069c31146",
+      "hash": "sha256:eaa907fa4659d4103cf02dfd36a279ae17771a63a1342d4271e6d3dc1b1099d3",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -763,8 +763,8 @@
         {
           "id": "ashen.mechanics-runtime",
           "version": "1.0.0",
-          "path": "engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js",
-          "hash": "sha256:5b8a22042594ae3a27ef3883801df91c1024db04aeec13ddf05bcd1e3a0cfa65"
+          "path": "engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js + content/source/features/**/*.json",
+          "hash": "sha256:309e0b7adf7b14e8f893cac9e24ef5a46bc390234922c0862c1890750cba7867"
         },
         {
           "path": "engine/modules/animation/defaults.json",
@@ -1459,7 +1459,7 @@
       ],
       "runtimeABI": "ashen.runtime@1",
       "numericPolicy": "ashen.adapter-numbers@1",
-      "runtimeHash": "sha256:fd27eb43a30732c3c5c4fba61f2474d80bc85ad13cc8ded521cdf2a109daeb96"
+      "runtimeHash": "sha256:962c85bc18c47afbccfb64caecab744be6b09f920b156e4e48da1c889876f28e"
     }
   }
 }
