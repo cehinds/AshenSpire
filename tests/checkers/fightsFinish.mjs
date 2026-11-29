@@ -40,10 +40,11 @@ function configuredEnemyIds(configs)
 }
 
 // criteria[field] narrows the configured ids; a name outside them is a typo, so it fails here.
+// Missing or an empty list means every configured id.
 function selectedIds(criteria, field, configured)
 {
   const chosen = criteria[field];
-  if (chosen === undefined)
+  if (chosen === undefined || (Array.isArray(chosen) && chosen.length === 0))
   {
     return configured;
   }
@@ -51,7 +52,7 @@ function selectedIds(criteria, field, configured)
   const unknown = Array.isArray(chosen)
     ? chosen.filter(id => !known.has(id))
     : [chosen];
-  if (unknown.length || !chosen.length)
+  if (unknown.length)
   {
     const names = unknown.join(LIST_JOINER);
     throw new Error(`criteria.${field} must list configured ids; unknown: ${names}`);
