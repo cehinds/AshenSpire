@@ -13,6 +13,14 @@
     "damageOverTime": {
       "label": "Damage over time",
       "hint": "What hurts or heals at the start of each turn: Burn, Venom, Crimson Blight, Necrotic Blight and Regen."
+    },
+    "control": {
+      "label": "Control",
+      "hint": "What stops or slows a fighter: Shock, Chill, Freeze, Silenced and Knockback."
+    },
+    "buildup": {
+      "label": "Build-up",
+      "hint": "What fills a meter and bursts at a threshold: Bleed, Frost and Insanity, and the short resistance each burst leaves."
     }
   },
   "events": {
@@ -24,7 +32,10 @@
     "attacks": "When it attacks",
     "attacked": "When an attack hits it",
     "gainsBlock": "When it gains Block from a card",
-    "rollsPrecision": "When it rolls Precision"
+    "rollsPrecision": "When it rolls Precision",
+    "bursts": "When its build-up bursts",
+    "gainsStatus": "When it gains another status",
+    "castsSpell": "When it casts a spell"
   },
   "entityWords": {
     "self": "it",
