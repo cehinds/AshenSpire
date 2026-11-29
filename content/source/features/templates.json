@@ -17,6 +17,10 @@
     "$note": "A status counted in stacks on a fighter. Its id is a save key and never changes.",
     "extends": "featureBase",
     "kind": "status",
+    "newFields": {
+      "$note": "What New writes into a feature made from this template; {id} is the new feature's id.",
+      "statusId": "{id}"
+    },
     "model": {
       "stacks": {
         "type": "integer",

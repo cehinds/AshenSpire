@@ -6896,6 +6896,28 @@
         "a single load is shown": true
       }
     },
+    "tests/content-editor-mechanics.test.mjs": {
+      "category": "content",
+      "$note": "Score Studio's Mechanics sections: the feature field builders, the panels' pure helpers and the",
+      "on": true,
+      "tests": {
+        "value lines follow the entry's own keys and take words from its fields": true,
+        "part lines list the fields under parts, typed by options or the stored value": true,
+        "event and method choices come from the feature JSON words": true,
+        "each method setting gets the input its type names in config": true,
+        "a new method keeps only the settings it still has": true,
+        "the shipped defense features build with no blocking mistakes": true,
+        "Try it shows a changed value filled into the engine parts": true,
+        "a bad token is a blocking mistake on the rules; a switched-off need only warns": true,
+        "a missing template blocks Save on the feature that extends it": true,
+        "a build that throws blocks Save on every feature": true,
+        "New refuses a bad or taken id and makes a file from a template": true,
+        "Remove names the features that need this one": true,
+        "a list part draws one row per item and is never overwritten by a non-list": true,
+        "drawing a rule with no steps leaves the rule unchanged": true,
+        "a folder section source lists the ids of its open files in path order": true
+      }
+    },
     "tests/content-editor-new-file.test.mjs": {
       "category": "content",
       "$note": "A new file in the content store: unsaved until Save creates it, then normal; Revert drops it.",
@@ -10293,7 +10315,8 @@
         "a requirement loop is named and stops the build": true,
         "a broken derived formula is named, not thrown": true,
         "a placeholder key that the part also sets is refused": true,
-        "a derived value can use an earlier derived value": true
+        "a derived value can use an earlier derived value": true,
+        "a status feature without a statusId is named": true
       }
     },
     "tests/feature-mechanic-folders.test.mjs": {

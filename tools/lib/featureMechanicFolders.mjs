@@ -17,6 +17,7 @@ const FILE_NAMES = Object.freeze({
     guide: 'guide.md',
 });
 const MANIFEST_FILE = 'mechanic.json';
+const UNFILLED_TOKEN = /\{[\w.]+\}/;
 const LINE_BREAK = '\n';
 
 function json(value)
@@ -29,7 +30,12 @@ function slugOf(feature, words)
     const template = feature.kind === STATUS_KIND
         ? words.statusSlug
         : words.featureSlug;
-    return FillTemplate(template, feature);
+    const slug = FillTemplate(template, feature);
+    if (UNFILLED_TOKEN.test(slug))
+    {
+        throw new Error(`features/${feature.id}: folder name ${slug} has a value missing`);
+    }
+    return slug;
 }
 
 function manifestOf(feature, slug, sourceFile)

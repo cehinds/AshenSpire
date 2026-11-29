@@ -12,6 +12,15 @@ function namedSection(source, sections)
 function sectionFileSource(source, sections)
 {
     const section = namedSection(source, sections);
+    if (section?.folder)
+    {
+        return {
+            folder: section.folder,
+            key: section.keyField || DEFAULT_KEY,
+            prefix: source.prefix,
+            suffix: source.suffix,
+        };
+    }
     if (!section?.file)
     {
         return null;
@@ -61,6 +70,13 @@ function fileOptions(source, store)
     return withAffixes(listOptions(container, source.key || DEFAULT_KEY), source);
 }
 
+// A folder section's ids come from its files the store already has open.
+function folderOptions(source, store)
+{
+    const values = store.FolderValues?.(source.folder) || [];
+    return withAffixes(listOptions(values, source.key || DEFAULT_KEY), source);
+}
+
 function entryOptions(source, entryValue)
 {
     const container = GetFieldValue(entryValue || {}, source.entry);
@@ -107,6 +123,10 @@ export function SourceOptions(source, { store, sections, entryValue })
     if (resolved.file)
     {
         return fileOptions(resolved, store);
+    }
+    if (resolved.folder)
+    {
+        return folderOptions(resolved, store);
     }
     return withAffixes(resolved.options || [], resolved);
 }
