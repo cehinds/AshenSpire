@@ -12,7 +12,7 @@ import {
 } from './weightStaging.js';
 import { BuildWeightRow } from './weightRow.js';
 import { RenderNamingLimitGroup } from './namingLimitGroup.js';
-import { RememberSection } from '../studio.js';
+import { RememberSection } from './sections.js';
 
 const SEARCH_ID = 'weights-search';
 const GROUP_FILTER_ID = 'weights-group-filter';
@@ -23,6 +23,8 @@ const NAMING_GROUP = 'naming';
 const WEIGHTS_VIEW = 'weights';
 const ROW_SELECTOR = '.weight-row';
 const SCORING_NOTE_PREFIX = '$';
+const INPUT_EVENT = 'input';
+const CHANGE_EVENT = 'change';
 
 // The groups as the applied config has them (to mark pending rows) and as Apply would make them
 // (what rows show).
@@ -115,4 +117,11 @@ export function RenderWeights({ shifts = true } = {})
     {
         StudioUi.cardEditorDockUi.refreshContextFields?.();
     }
+}
+
+/** The Weights search box and group filter re-render the rows. */
+export function Wire()
+{
+    document.getElementById(SEARCH_ID).addEventListener(INPUT_EVENT, RenderWeights);
+    document.getElementById(GROUP_FILTER_ID).addEventListener(CHANGE_EVENT, RenderWeights);
 }

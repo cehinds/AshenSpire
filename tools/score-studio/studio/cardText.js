@@ -9,7 +9,12 @@ import {
     StudioOwnTokens,
 } from '../faceAmount.js';
 import { state } from './studioState.js';
-import { Capitalise, EscapeHtml, registries, studioRegistries } from './studioCore.js';
+import {
+    Capitalise,
+    EscapeHtml,
+    registries,
+    studioRegistries,
+} from './studioCore.js';
 import { RefContextFor } from './cardModel.js';
 
 // Studio bookkeeping on a card definition that the game never reads.

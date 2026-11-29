@@ -54,6 +54,11 @@
     "value": "Trait value",
     "add": "Add"
   },
+  "itemEdits": {
+    "$note": "Toasts after Generate names for all items and Restore item names.",
+    "namesApplied": "Applied convention names to {count} items",
+    "namesRestored": "Restored shipped item names"
+  },
   "traitSelectors": {
     "$note": "The trait trigger picker's choices, keyed by trigger id.",
     "self": "Self (passive)",

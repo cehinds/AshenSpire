@@ -1,0 +1,52 @@
+{
+  "$note": "Card inspector edits, read by studio/cardInspectorEdits.js and studio/cardFeatureEdits.js: the inspector width kept between visits, and what a feature added from the Add feature list or a quick-add chip starts with.",
+  "inspectorWidth": {
+    "$note": "A stored inspector width (pixels) applies only between min and max.",
+    "storage": "ashenspire:studioInspectorW",
+    "min": 340,
+    "max": 780
+  },
+  "newFeature": {
+    "$note": "A new effect targets self for selfTargetOps, else the card's target; it starts at effectAmounts[op] or defaultEffectAmount, plus effectExtras[op]. A new status starts at statusStacks[status] or defaultStatusStacks, on the status's own target or defaultStatusTarget.",
+    "selfTargetOps": [
+      "block",
+      "draw",
+      "heal",
+      "restoreStamina",
+      "restoreMana",
+      "applyReflect",
+      "gainBarrier",
+      "restorePoise",
+      "removeStatus"
+    ],
+    "effectAmounts": {
+      "$note": "Starting amount per effect op.",
+      "damage": 6,
+      "block": 5,
+      "gainBarrier": 1,
+      "restorePoise": 5
+    },
+    "defaultEffectAmount": 2,
+    "effectExtras": {
+      "$note": "Fields an effect op starts with besides its amount.",
+      "removeStatus": {
+        "status": "weak"
+      }
+    },
+    "statusStacks": {
+      "$note": "Starting stacks per status.",
+      "ward": 1,
+      "barrier": 1
+    },
+    "defaultStatusStacks": 2,
+    "defaultStatusTarget": "enemy"
+  },
+  "chargeFields": [
+    "damage",
+    "block",
+    "heal",
+    "break",
+    "manaDiscount",
+    "buildup"
+  ]
+}
