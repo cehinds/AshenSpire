@@ -37,7 +37,11 @@ export const FOCUSED_EFFECTS = RIDER_EFFECTS;
 export const FOCUSED_STANCES = GENERATOR_STANCES;
 const clone = value => structuredClone(value);
 const number = value => typeof value === 'number' && Number.isFinite(value);
-const unique = values => [...new Set(Array.isArray(values) ? values : [])];
+const unique = values => [...new Set(
+    Array.isArray(values)
+        ? values
+        : [],
+)];
 const OPS = {
     damage: 'damage',
     block: 'block',
@@ -56,10 +60,19 @@ const safeText = card =>
     );
 const spell = card =>
     card.camp === 'spell'
-    || card.tags?.some(t => ['camp:spell', 'source:spell', 'maneuver:casting'].includes(t))
+    || card.tags?.some(t =>
+        [
+            'camp:spell',
+            'source:spell',
+            'maneuver:casting',
+        ].includes(t)
+    )
     || card.damageSchool && card.damageSchool !== 'physical';
 const title = word => word[0].toUpperCase() + word.slice(1);
-const statusOf = id => typeof id === 'string' && id.startsWith('status:') ? id.slice(7) : null;
+const statusOf = id =>
+    typeof id === 'string' && id.startsWith('status:')
+        ? id.slice(7)
+        : null;
 const matchesPreference = (effect, id) =>
     statusOf(id)
         ? effect.op === 'applyStatus' && effect.status === statusOf(id)
@@ -96,7 +109,11 @@ export function focusedEffectOptions(scoring = defaultScoring)
         restoreMp: StudioText('rebalance.effectOptions.restoreMp'),
     };
     return [
-        ...RIDER_EFFECTS.map(id => ({ id, label: labels[id] || title(id), kind: 'effect' })),
+        ...RIDER_EFFECTS.map(id => ({
+            id,
+            label: labels[id] || title(id),
+            kind: 'effect',
+        })),
         ...Object.keys(scoring.statuses || {}).sort().map(id => ({
             id: `status:${id}`,
             label: scoring.statuses[id].label || title(id.replace(/([a-z])([A-Z])/g, '$1 $2')),
@@ -105,9 +122,18 @@ export function focusedEffectOptions(scoring = defaultScoring)
     ];
 }
 
-function requestedMechanicGates(card, rank, scoring)
+function requestedMechanicGates(
+    card,
+    rank,
+    scoring,
+)
 {
-    const tier = EffectiveTier(rank, card.rarity, scoring), reasons = [];
+    const tier = EffectiveTier(
+            rank,
+            card.rarity,
+            scoring,
+        ),
+        reasons = [];
     for (const tag of card.tags || [])
     {
         if (tag.startsWith('school:'))
@@ -160,10 +186,21 @@ function requestedMechanicGates(card, rank, scoring)
 
 export function focusedCardMetrics(card, { scoring = defaultScoring, faceOf } = {})
 {
-    const face = faceOf ? faceOf(card) : CardDefinitionToScoreFace(card, { scoring });
+    const face = faceOf
+        ? faceOf(card)
+        : CardDefinitionToScoreFace(card, { scoring });
     const raw = ScoreCard(face, scoring).raw;
-    const cp = CombatPower(raw, card.rarity || 'common', scoring);
-    return { cp, rank: RankOf(cp, scoring), rarity: card.rarity || 'common', raw };
+    const cp = CombatPower(
+        raw,
+        card.rarity || 'common',
+        scoring,
+    );
+    return {
+        cp,
+        rank: RankOf(cp, scoring),
+        rarity: card.rarity || 'common',
+        raw,
+    };
 }
 
 export function focusedChanges(before, after)
@@ -172,12 +209,23 @@ export function focusedChanges(before, after)
         .filter(key =>
             !key.startsWith('_') && JSON.stringify(before[key]) !== JSON.stringify(after[key])
         )
-        .map(field => ({ field, before: clone(before[field]), after: clone(after[field]) }));
+        .map(field => ({
+            field,
+            before: clone(before[field]),
+            after: clone(after[field]),
+        }));
 }
 
-function settingsFor(entry, settings, metrics, scoring)
+function settingsFor(
+    entry,
+    settings,
+    metrics,
+    scoring,
+)
 {
-    const rank = Number.isInteger(settings.targetRank) ? settings.targetRank : metrics.rank;
+    const rank = Number.isInteger(settings.targetRank)
+        ? settings.targetRank
+        : metrics.rank;
     const rarity = settings.targetRarity && settings.targetRarity !== 'keep'
         ? settings.targetRarity
         : entry.rarity || 'common';
@@ -218,7 +266,9 @@ function settingsFor(entry, settings, metrics, scoring)
     {
         errors.push(StudioText('rebalance.settings.cpNotFinite'));
     }
-    const band = errors.length ? { min: metrics.cp, max: metrics.cp } : RankBand(rank, scoring);
+    const band = errors.length
+        ? { min: metrics.cp, max: metrics.cp }
+        : RankBand(rank, scoring);
     const rand = SeededRandom(
         `${settings.seed ?? 1}|${entry.id || entry.key}|${settings.reroll ?? 0}`,
     );
@@ -230,14 +280,30 @@ function settingsFor(entry, settings, metrics, scoring)
         : Number.isInteger(settings.targetRank)
         ? band.max
         : metrics.cp;
-    return { rank, rarity, band, targetCp, errors, rand };
+    return {
+        rank,
+        rarity,
+        band,
+        targetCp,
+        errors,
+        rand,
+    };
 }
 
 // Returns actionable gate failures, using the candidate's measured rank.
-export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
+export function focusedCardConstraints(
+    card,
+    metrics,
+    scoring = defaultScoring,
+)
 {
     card = ProjectCardMechanicalValues(card).card;
-    const tier = EffectiveTier(metrics.rank, card.rarity, scoring), errors = [];
+    const tier = EffectiveTier(
+            metrics.rank,
+            card.rarity,
+            scoring,
+        ),
+        errors = [];
     const sp = Number(card.staminaCost ?? card.cost ?? 0), mp = Number(card.manaCost ?? 0);
     if (!Number.isInteger(sp) || sp < 0 || sp > 3 || !Number.isInteger(mp) || mp < 0 || mp > 3)
     {
@@ -264,7 +330,9 @@ export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
         }
         // An authored explicit max is a proven bound.
         // Actor-dependent formulas cannot be certified against a static tier ceiling.
-        return number(value?.max) ? Math.max(0, value.max) : Infinity;
+        return number(value?.max)
+            ? Math.max(0, value.max)
+            : Infinity;
     };
     const payloads = [
         [...(card.effects || []), ...(card.onTurnEndInHand || [])],
@@ -280,7 +348,9 @@ export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
             if (effect.op in totals)
             {
                 totals[effect.op] += upper(effect.amount)
-                    * (effect.op === 'damage' ? Math.max(1, effect.hits || 1) : 1)
+                    * (effect.op === 'damage'
+                        ? Math.max(1, effect.hits || 1)
+                        : 1)
                     * Math.max(1, upper(effect.repeat ?? 1));
             }
             if (effect.op === 'grantCardCharge')
@@ -292,9 +362,17 @@ export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
             }
             if (
                 effect.op === 'applyStatus'
-                && (!StatusUnlocked(effect.status, tier, scoring)
+                && (!StatusUnlocked(
+                    effect.status,
+                    tier,
+                    scoring,
+                )
                     || upper(effect.stacks ?? 1)
-                        > StatusStackCapAtTier(effect.status, tier, scoring))
+                        > StatusStackCapAtTier(
+                            effect.status,
+                            tier,
+                            scoring,
+                        ))
             )
             {
                 errors.push(StudioText(
@@ -307,7 +385,11 @@ export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
             }
             if (
                 effect.op === 'grantCardCharge' && effect.buildupStatus
-                && upper(effect.buildup) > StatusStackCapAtTier(effect.buildupStatus, tier, scoring)
+                && upper(effect.buildup) > StatusStackCapAtTier(
+                    effect.buildupStatus,
+                    tier,
+                    scoring,
+                )
             )
             {
                 errors.push(StudioText(
@@ -318,7 +400,13 @@ export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
         }
         for (const op of ['damage', 'block'])
         {
-            if (totals[op] > NumericCeilingAtTier(op, tier, scoring))
+            if (
+                totals[op] > NumericCeilingAtTier(
+                    op,
+                    tier,
+                    scoring,
+                )
+            )
             {
                 const dynamic = Number.isFinite(totals[op])
                     ? ''
@@ -336,7 +424,13 @@ export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
     }
     for (const tag of card.tags || [])
     {
-        if (tag.startsWith('school:') && !ElementUnlocked(tag.slice(7), tier, scoring))
+        if (
+            tag.startsWith('school:') && !ElementUnlocked(
+                tag.slice(7),
+                tier,
+                scoring,
+            )
+        )
         {
             errors.push(StudioText(
                 'rebalance.constraints.locked',
@@ -355,7 +449,11 @@ export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
     {
         if (
             ['retain', 'innate'].includes(keyword)
-            && !UpgradeKindUnlocked(`fx:${keyword}`, tier, scoring)
+            && !UpgradeKindUnlocked(
+                `fx:${keyword}`,
+                tier,
+                scoring,
+            )
         )
         {
             errors.push(StudioText(
@@ -370,7 +468,12 @@ export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
     return unique(errors);
 }
 
-function rider(card, id, seed, scoring)
+function rider(
+    card,
+    id,
+    seed,
+    scoring,
+)
 {
     // Generate the portable rider, then compose it with this card's authored primary.
     // A high rank stops the materializer dropping the rider.
@@ -379,22 +482,39 @@ function rider(card, id, seed, scoring)
             rank: Math.min(5, scoring.rank.maxRank),
             rarity: 'rare',
             cls: card.class || 'colorless',
-            camp: spell(card) ? 'spell' : 'physical',
-            type: card.type === 'attack' ? 'attack' : 'skill',
+            camp: spell(card)
+                ? 'spell'
+                : 'physical',
+            type: card.type === 'attack'
+                ? 'attack'
+                : 'skill',
             seed,
             riders: [id],
             sp: 3,
-            mp: spell(card) ? 3 : 0,
+            mp: spell(card)
+                ? 3
+                : 0,
         },
         { scoring, applyNaming: false },
     );
     return generated.effects.find((effect, index) => index > 0 && matchesPreference(effect, id));
 }
 
-function preferredShape(card, settings, context, scoring, errors, warnings)
+function preferredShape(
+    card,
+    settings,
+    context,
+    scoring,
+    errors,
+    warnings,
+)
 {
     const effects = unique(settings.preferredEffects), stances = unique(settings.preferredStances);
-    const requestedTier = EffectiveTier(context.rank, context.rarity, scoring);
+    const requestedTier = EffectiveTier(
+        context.rank,
+        context.rarity,
+        scoring,
+    );
     const eligible = [];
     for (const id of effects)
     {
@@ -406,7 +526,13 @@ function preferredShape(card, settings, context, scoring, errors, warnings)
         {
             errors.push(StudioText('rebalance.shape.unsupportedEffect', { id }));
         }
-        else if (status && !StatusUnlocked(status, requestedTier, scoring))
+        else if (
+            status && !StatusUnlocked(
+                status,
+                requestedTier,
+                scoring,
+            )
+        )
         {
             warnings.push(StudioText(
                 'rebalance.shape.excludedStatus',
@@ -449,8 +575,16 @@ function preferredShape(card, settings, context, scoring, errors, warnings)
         index === 0
         || !countChanged && (effect.if || ['grantCardCharge', 'removeStatus'].includes(effect.op));
     const stancePool = stances.filter(stance =>
-        !['counter', 'evade', 'prepared'].includes(stance)
-        || StatusUnlocked(stance, requestedTier, scoring)
+        ![
+            'counter',
+            'evade',
+            'prepared',
+        ].includes(stance)
+        || StatusUnlocked(
+            stance,
+            requestedTier,
+            scoring,
+        )
             && (card.effects.some(e =>
                 e.op === 'applyStatus' && e.status === stance && e.target === 'self'
             )
@@ -480,7 +614,11 @@ function preferredShape(card, settings, context, scoring, errors, warnings)
         const index = card.effects.findIndex((effect, i) =>
             !reserved(effect, i) && !used.has(i) && !selectedStances.includes(effect.status)
         );
-        return index >= 0 ? index : card.effects.length < targetCount ? card.effects.length : -1;
+        return index >= 0
+            ? index
+            : card.effects.length < targetCount
+            ? card.effects.length
+            : -1;
     };
     function place(effect, index)
     {
@@ -496,7 +634,11 @@ function preferredShape(card, settings, context, scoring, errors, warnings)
     for (const stance of selectedStances)
     {
         if (
-            ['counter', 'evade', 'prepared'].includes(stance)
+            [
+                'counter',
+                'evade',
+                'prepared',
+            ].includes(stance)
             && !card.effects.some(e =>
                 e.op === 'applyStatus' && e.status === stance && e.target === 'self'
             )
@@ -509,7 +651,12 @@ function preferredShape(card, settings, context, scoring, errors, warnings)
             }
             else
             {
-                place({ op: 'applyStatus', target: 'self', status: stance, stacks: 1 }, index);
+                place({
+                    op: 'applyStatus',
+                    target: 'self',
+                    status: stance,
+                    stacks: 1,
+                }, index);
             }
         }
     }
@@ -535,7 +682,11 @@ function preferredShape(card, settings, context, scoring, errors, warnings)
         {
             effect.stacks = Math.min(
                 effect.stacks,
-                StatusStackCapAtTier(effect.status, requestedTier, scoring),
+                StatusStackCapAtTier(
+                    effect.status,
+                    requestedTier,
+                    scoring,
+                ),
             );
         }
         place(effect, index);
@@ -578,7 +729,12 @@ function preferredShape(card, settings, context, scoring, errors, warnings)
     {
         const id = pool.splice(Math.floor(context.rand() * pool.length), 1)[0];
         place(
-            rider(card, id, `${settings.seed ?? 1}:${settings.reroll ?? 0}:${id}`, scoring),
+            rider(
+                card,
+                id,
+                `${settings.seed ?? 1}:${settings.reroll ?? 0}:${id}`,
+                scoring,
+            ),
             card.effects.length,
         );
     }
@@ -611,9 +767,14 @@ function scaleChoice(card)
         }
         const effect = card.effects[index];
         const field = op === 'grantCardCharge'
-            ? ['damage', 'block', 'heal', 'break', 'buildup', 'manaDiscount'].find(k =>
-                number(effect[k])
-            )
+            ? [
+                'damage',
+                'block',
+                'heal',
+                'break',
+                'buildup',
+                'manaDiscount',
+            ].find(k => number(effect[k]))
             : op === 'applyStatus'
             ? 'stacks'
             : 'amount';
@@ -626,9 +787,17 @@ function scaleChoice(card)
 }
 
 // Both entry points share preparation, candidate order and final reports.
-export function rebalanceCard(original, settings = {}, options = {})
+export function rebalanceCard(
+    original,
+    settings = {},
+    options = {},
+)
 {
-    const flow = rebalanceCardFlow(original, settings, options);
+    const flow = rebalanceCardFlow(
+        original,
+        settings,
+        options,
+    );
     let step = flow.next();
     while (!step.done)
     {
@@ -637,7 +806,11 @@ export function rebalanceCard(original, settings = {}, options = {})
     return step.value;
 }
 
-export async function rebalanceCardAsync(original, settings = {}, options = {})
+export async function rebalanceCardAsync(
+    original,
+    settings = {},
+    options = {},
+)
 {
     if (options.signal?.aborted || options.shouldCancel?.())
     {
@@ -645,19 +818,38 @@ export async function rebalanceCardAsync(original, settings = {}, options = {})
         error.name = 'AbortError';
         throw error;
     }
-    const flow = rebalanceCardFlow(original, settings, options);
+    const flow = rebalanceCardFlow(
+        original,
+        settings,
+        options,
+    );
     let step = flow.next();
     while (!step.done)
     {
-        step = flow.next(await TuneCardToTargetAsync(step.value.card, step.value.options, options));
+        step = flow.next(
+            await TuneCardToTargetAsync(
+                step.value.card,
+                step.value.options,
+                options,
+            ),
+        );
     }
     return step.value;
 }
 
-function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring, faceOf } = {})
+function* rebalanceCardFlow(
+    original,
+    settings = {},
+    { scoring = defaultScoring, faceOf } = {},
+)
 {
     const before = focusedCardMetrics(original, { scoring, faceOf }),
-        context = settingsFor(original, settings, before, scoring);
+        context = settingsFor(
+            original,
+            settings,
+            before,
+            scoring,
+        );
     const errors = context.errors, warnings = [], base = clone(original);
     const requested = Number.isInteger(settings.targetRank)
         || settings.targetRarity && settings.targetRarity !== 'keep' || settings.targetCp != null
@@ -668,10 +860,21 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
     if (!errors.length && requested)
     {
         base.rarity = context.rarity;
-        const shapeChanged = preferredShape(base, settings, context, scoring, errors, warnings);
+        const shapeChanged = preferredShape(
+            base,
+            settings,
+            context,
+            scoring,
+            errors,
+            warnings,
+        );
         // School and status gates cannot be solved by changing numbers or costs.
         // Stop before running hundreds of combat previews for an impossible tier.
-        errors.push(...requestedMechanicGates(base, context.rank, scoring));
+        errors.push(...requestedMechanicGates(
+            base,
+            context.rank,
+            scoring,
+        ));
         if (!errors.length)
         {
             const scaleField = scaleChoice(base);
@@ -684,7 +887,10 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
                     fixedSp: settings.sp,
                     fixedMp: settings.mp,
                     scoring,
-                    faceOf: c => faceOf ? faceOf(c) : CardDefinitionToScoreFace(c, { scoring }),
+                    faceOf: c =>
+                        faceOf
+                            ? faceOf(c)
+                            : CardDefinitionToScoreFace(c, { scoring }),
                     scaleField,
                     magnitudeMax: 240,
                     searchBudget: 320,
@@ -701,9 +907,17 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
                     allowExtraEffects: false,
                     allowHpDrawback: false,
                     searchAllowed: c =>
-                        !focusedCardConstraints(c, { rank: context.rank }, scoring).length,
+                        !focusedCardConstraints(
+                            c,
+                            { rank: context.rank },
+                            scoring,
+                        ).length,
                     candidateAllowed: (c, score) =>
-                        !focusedCardConstraints(c, { rank: score.rank }, scoring).length,
+                        !focusedCardConstraints(
+                            c,
+                            { rank: score.rank },
+                            scoring,
+                        ).length,
                 },
             };
             card = tuned.card;
@@ -757,9 +971,15 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
     }
     if (
         (card.effects || []).some(effect =>
-            ['amount', 'stacks', 'damage', 'block', 'buildup', 'heal', 'break'].some(field =>
-                effect[field] && typeof effect[field] === 'object'
-            )
+            [
+                'amount',
+                'stacks',
+                'damage',
+                'block',
+                'buildup',
+                'heal',
+                'break',
+            ].some(field => effect[field] && typeof effect[field] === 'object')
         )
     )
     {
@@ -768,7 +988,9 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
     if (settings.generateNames && !errors.length)
     {
         card.name = CardName(
-            faceOf ? faceOf(card) : CardDefinitionToScoreFace(card, { scoring }),
+            faceOf
+                ? faceOf(card)
+                : CardDefinitionToScoreFace(card, { scoring }),
             0,
             scoring,
         );
@@ -783,7 +1005,11 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
         card.name = original.name;
     }
     const metrics = focusedCardMetrics(card, { scoring, faceOf });
-    errors.push(...focusedCardConstraints(card, metrics, scoring));
+    errors.push(...focusedCardConstraints(
+        card,
+        metrics,
+        scoring,
+    ));
     if (metrics.rank !== context.rank)
     {
         errors.push(measuredRankText(metrics, context));
@@ -806,7 +1032,11 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
     {
         if (
             settings[setting] != null
-            && Number(card[field] ?? (setting === 'sp' ? card.cost : 0)) !== settings[setting]
+            && Number(
+                card[field] ?? (setting === 'sp'
+                    ? card.cost
+                    : 0),
+            ) !== settings[setting]
         )
         {
             errors.push(StudioText(
@@ -827,7 +1057,11 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
     }
     if (errors.length)
     {
-        errors.push(...requestedMechanicGates(card, context.rank, scoring));
+        errors.push(...requestedMechanicGates(
+            card,
+            context.rank,
+            scoring,
+        ));
     }
     return {
         card,
@@ -845,8 +1079,17 @@ export function rebalanceItem(
     { scoring = defaultScoring, rules = {} } = {},
 )
 {
-    const before = ScoreGeneratedItem(original, scoring, rules);
-    const context = settingsFor(original, settings, { cp: before.cp, rank: before.rank }, scoring),
+    const before = ScoreGeneratedItem(
+        original,
+        scoring,
+        rules,
+    );
+    const context = settingsFor(
+            original,
+            settings,
+            { cp: before.cp, rank: before.rank },
+            scoring,
+        ),
         errors = context.errors,
         warnings = [];
     let item = clone(original);
@@ -881,7 +1124,11 @@ export function rebalanceItem(
             }
         }
     }
-    const measured = ScoreGeneratedItem(item, scoring, rules),
+    const measured = ScoreGeneratedItem(
+            item,
+            scoring,
+            rules,
+        ),
         metrics = {
             cp: measured.cp,
             rank: measured.rank,

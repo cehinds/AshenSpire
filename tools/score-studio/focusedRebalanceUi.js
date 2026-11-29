@@ -30,7 +30,11 @@ function formatMetrics(row)
     );
 }
 
-function changeText(label, before, after)
+function changeText(
+    label,
+    before,
+    after,
+)
 {
     return StudioText(
         'rebalance.diff.change',
@@ -73,7 +77,11 @@ function costLabels()
     };
 }
 
-function effectFieldLabel(effect, field, labels)
+function effectFieldLabel(
+    effect,
+    field,
+    labels,
+)
 {
     const effectLabel = labels[effect.op] || effect.op;
     if (effect.op === 'grantCardCharge')
@@ -97,11 +105,20 @@ function effectFieldLabel(effect, field, labels)
     );
 }
 
-function fieldChangeText(effect, label, before, after)
+function fieldChangeText(
+    effect,
+    label,
+    before,
+    after,
+)
 {
     if (!effect.if)
     {
-        return changeText(label, before, after);
+        return changeText(
+            label,
+            before,
+            after,
+        );
     }
     return StudioText(
         'rebalance.diff.conditionalChange',
@@ -114,7 +131,13 @@ function fieldChangeText(effect, label, before, after)
 }
 
 // The status line: busy progress, a message, pool mode, an error, then the preview state.
-function statusText({ view, target, pool, session, statusMessage })
+function statusText({
+    view,
+    target,
+    pool,
+    session,
+    statusMessage,
+})
 {
     if (view?.busy)
     {
@@ -226,8 +249,12 @@ export function rebalanceMechanicalChanges(before = [], after = [])
         {
             lines.push(changeText(
                 labels[effect.op] || effect.op,
-                first ? JSON.stringify(first) : none,
-                next ? JSON.stringify(next) : none,
+                first
+                    ? JSON.stringify(first)
+                    : none,
+                next
+                    ? JSON.stringify(next)
+                    : none,
             ));
             continue;
         }
@@ -250,7 +277,11 @@ export function rebalanceMechanicalChanges(before = [], after = [])
             {
                 continue;
             }
-            const label = effectFieldLabel(effect, field, labels);
+            const label = effectFieldLabel(
+                effect,
+                field,
+                labels,
+            );
             lines.push(fieldChangeText(
                 effect,
                 label,
@@ -281,16 +312,26 @@ export function initFocusedRebalanceUi(ctx)
         !!el('rebal-pool-mode')?.checked
         && !['selected', 'current'].includes(el('rebal-scope')?.value);
     const optionalNumber = id =>
-        el(id)?.validity?.badInput ? 'invalid' : el(id)?.value.trim() ? Number(el(id).value) : null;
+        el(id)?.validity?.badInput
+            ? 'invalid'
+            : el(id)?.value.trim()
+            ? Number(el(id).value)
+            : null;
     const readSettings = () => ({
         targetRank: el('rebal-target-rank')?.value === 'keep'
             ? 'keep'
             : Number(el('rebal-target-rank')?.value),
         targetRarity: el('rebal-target-rarity')?.value || 'keep',
         targetCp: optionalNumber('rebal-target-cp'),
-        effectCount: getTarget() === 'cards' ? optionalNumber('rebal-effect-count') : null,
-        sp: getTarget() === 'cards' ? optionalNumber('rebal-sp') : null,
-        mp: getTarget() === 'cards' ? optionalNumber('rebal-mp') : null,
+        effectCount: getTarget() === 'cards'
+            ? optionalNumber('rebal-effect-count')
+            : null,
+        sp: getTarget() === 'cards'
+            ? optionalNumber('rebal-sp')
+            : null,
+        mp: getTarget() === 'cards'
+            ? optionalNumber('rebal-mp')
+            : null,
         preferredEffects: getTarget() === 'cards'
             ? [...document.querySelectorAll('[data-rebal-effect]:checked')].map(input =>
                 input.value
@@ -309,12 +350,25 @@ export function initFocusedRebalanceUi(ctx)
     {
         if (getTarget() === 'items')
         {
-            const row = ScoreGeneratedItem(entry, state.scoring, state.itemRules);
-            return { cp: row.cp, rank: row.rank, rarity: entry.rarity || 'common' };
+            const row = ScoreGeneratedItem(
+                entry,
+                state.scoring,
+                state.itemRules,
+            );
+            return {
+                cp: row.cp,
+                rank: row.rank,
+                rarity: entry.rarity || 'common',
+            };
         }
         return focusedCardMetrics(entry, {
             scoring: state.scoring,
-            faceOf: def => ctx.deriveFaceFromDef(original ? clone(def) : stagedCard(def)),
+            faceOf: def =>
+                ctx.deriveFaceFromDef(
+                    original
+                        ? clone(def)
+                        : stagedCard(def),
+                ),
         });
     }
     function reset({ defaults = false } = {})
@@ -337,7 +391,14 @@ export function initFocusedRebalanceUi(ctx)
                     el(id).value = 'keep';
                 }
             }
-            for (const id of ['rebal-target-cp', 'rebal-effect-count', 'rebal-sp', 'rebal-mp'])
+            for (
+                const id of [
+                    'rebal-target-cp',
+                    'rebal-effect-count',
+                    'rebal-sp',
+                    'rebal-mp',
+                ]
+            )
             {
                 if (el(id))
                 {
@@ -371,21 +432,36 @@ export function initFocusedRebalanceUi(ctx)
                 target,
                 settings: readSettings(),
                 yieldToUi: pause,
-                tune: (entry, settings, job) =>
-                    target === 'items'
-                        ? rebalanceItem(entry, settings, {
+                tune: (
+                    entry,
+                    settings,
+                    job,
+                ) => target === 'items'
+                    ? rebalanceItem(
+                        entry,
+                        settings,
+                        {
                             scoring: state.scoring,
                             rules: state.itemRules,
-                        })
-                        : rebalanceCardAsync(entry, settings, {
+                        },
+                    )
+                    : rebalanceCardAsync(
+                        entry,
+                        settings,
+                        {
                             scoring: state.scoring,
                             shouldCancel: () => !job.isCurrent(),
                             yieldToUi: job.yieldToUi,
                             // Authored originals keep their opening projection.
                             // Detached candidates use their edited definitions.
                             faceOf: def =>
-                                ctx.deriveFaceFromDef(def === entry ? clone(def) : stagedCard(def)),
-                        }),
+                                ctx.deriveFaceFromDef(
+                                    def === entry
+                                        ? clone(def)
+                                        : stagedCard(def),
+                                ),
+                        },
+                    ),
             });
         }
         render();
@@ -425,7 +501,13 @@ export function initFocusedRebalanceUi(ctx)
                 el('rebal-pool-mode').checked = false;
             }
         }
-        for (const id of ['rebal-costs-section', 'rebal-effects-section', 'rebal-stances-section'])
+        for (
+            const id of [
+                'rebal-costs-section',
+                'rebal-effects-section',
+                'rebal-stances-section',
+            ]
+        )
         {
             if (el(id))
             {
@@ -442,7 +524,11 @@ export function initFocusedRebalanceUi(ctx)
             el('btn-rebal-revert').title = label;
         }
         for (
-            const [id, arrow, label] of [
+            const [
+                id,
+                arrow,
+                label,
+            ] of [
                 [
                     'btn-rebal-prev-card',
                     StudioText('dialogs.rebalance.previous'),
@@ -559,7 +645,9 @@ export function initFocusedRebalanceUi(ctx)
             return;
         }
         const compareOriginal = el('rebal-compare-original')?.checked !== false;
-        const before = compareOriginal ? view.original : view.previous;
+        const before = compareOriginal
+            ? view.original
+            : view.previous;
         const candidateOriginal = same(view.candidate, view.original);
         const key = JSON.stringify([
             view.id,
@@ -643,15 +731,31 @@ export function initFocusedRebalanceUi(ctx)
             {
                 if (beforeMetrics[field] !== afterMetrics[field])
                 {
-                    addDiff(changeText(label, beforeMetrics[field], afterMetrics[field]));
+                    addDiff(changeText(
+                        label,
+                        beforeMetrics[field],
+                        afterMetrics[field],
+                    ));
                 }
             }
             for (const change of focusedChanges(before, view.candidate))
             {
-                if (['name', 'rarity', 'staminaCost', 'manaCost', 'cost'].includes(change.field))
+                if (
+                    [
+                        'name',
+                        'rarity',
+                        'staminaCost',
+                        'manaCost',
+                        'cost',
+                    ].includes(change.field)
+                )
                 {
                     const label = costLabels()[change.field] || change.field;
-                    addDiff(changeText(label, change.before ?? 0, change.after ?? 0));
+                    addDiff(changeText(
+                        label,
+                        change.before ?? 0,
+                        change.after ?? 0,
+                    ));
                 }
                 else if (change.field === 'effects')
                 {
@@ -771,16 +875,26 @@ export function initFocusedRebalanceUi(ctx)
         if (editor?.open && editor.contains(returnFocus))
         {
             const target = getTarget(),
-                id = target === 'items' ? state.selectedItemKey : state.selectedCardId;
+                id = target === 'items'
+                    ? state.selectedItemKey
+                    : state.selectedCardId;
             const tile = [
                 ...document.querySelectorAll(
-                    target === 'items' ? '.item-grid-tile' : '.studio-card-tile',
+                    target === 'items'
+                        ? '.item-grid-tile'
+                        : '.studio-card-tile',
                 ),
             ].find(node =>
-                (target === 'items' ? node.dataset.itemKey : node.dataset.cardId) === id
+                (target === 'items'
+                    ? node.dataset.itemKey
+                    : node.dataset.cardId) === id
             );
             returnFocus = tile?.querySelector('.card-editor-edit-button') || tile
-                || el(target === 'items' ? 'btn-auto-balance-items' : 'btn-auto-balance-cards');
+                || el(
+                    target === 'items'
+                        ? 'btn-auto-balance-items'
+                        : 'btn-auto-balance-cards',
+                );
         }
         reset({ defaults: true });
         const token = opening;
@@ -810,20 +924,27 @@ export function initFocusedRebalanceUi(ctx)
         }
         try
         {
-            const result = applyRebalanceSession(session, state, {
-                pushHistory,
-                normalize: entry =>
+            const result = applyRebalanceSession(
+                session,
+                state,
                 {
-                    if (getTarget() === 'items')
+                    pushHistory,
+                    normalize: entry =>
                     {
-                        return entry;
-                    }
-                    const card = normalizeStudioCard(entry);
-                    ctx.prepareSubclassEdit?.(card);
-                    return card;
+                        if (getTarget() === 'items')
+                        {
+                            return entry;
+                        }
+                        const card = normalizeStudioCard(entry);
+                        ctx.prepareSubclassEdit?.(card);
+                        return card;
+                    },
                 },
-            });
-            const committedIds = new Set(result.ids), key = getTarget() === 'items' ? 'key' : 'id';
+            );
+            const committedIds = new Set(result.ids),
+                key = getTarget() === 'items'
+                    ? 'key'
+                    : 'id';
             for (const entry of state[getTarget()])
             {
                 if (committedIds.has(entry[key]))
@@ -892,11 +1013,31 @@ export function initFocusedRebalanceUi(ctx)
         render();
     });
     for (
-        const [id, kind, delta] of [
-            ['btn-rebal-prev-card', 'Card', -1],
-            ['btn-rebal-next-card', 'Card', 1],
-            ['btn-rebal-prev-variation', 'Variation', -1],
-            ['btn-rebal-next-variation', 'Variation', 1],
+        const [
+            id,
+            kind,
+            delta,
+        ] of [
+            [
+                'btn-rebal-prev-card',
+                'Card',
+                -1,
+            ],
+            [
+                'btn-rebal-next-card',
+                'Card',
+                1,
+            ],
+            [
+                'btn-rebal-prev-variation',
+                'Variation',
+                -1,
+            ],
+            [
+                'btn-rebal-next-variation',
+                'Variation',
+                1,
+            ],
         ]
     )
     {
@@ -935,5 +1076,12 @@ export function initFocusedRebalanceUi(ctx)
         }
         returnFocus = null;
     });
-    return { open, reset, render, apply, run, getSession: () => session };
+    return {
+        open,
+        reset,
+        render,
+        apply,
+        run,
+        getSession: () => session,
+    };
 }

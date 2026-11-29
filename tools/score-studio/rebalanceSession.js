@@ -8,7 +8,14 @@ const pause = () => new Promise(resolve => setTimeout(resolve, 0));
 export class RebalanceSession
 {
     constructor(
-        { entries, target = 'cards', settings = {}, tune, measure = () => null, yieldToUi = pause },
+        {
+            entries,
+            target = 'cards',
+            settings = {},
+            tune,
+            measure = () => null,
+            yieldToUi = pause,
+        },
     )
     {
         if (!Array.isArray(entries) || !entries.length)
@@ -19,8 +26,12 @@ export class RebalanceSession
         {
             throw new Error('A rebalance tuner is required.');
         }
-        this.target = target === 'items' ? 'items' : 'cards';
-        this.key = this.target === 'items' ? 'key' : 'id';
+        this.target = target === 'items'
+            ? 'items'
+            : 'cards';
+        this.key = this.target === 'items'
+            ? 'key'
+            : 'id';
         this.ids = Object.freeze(entries.map(entry => entry[this.key]));
         if (
             this.ids.some(id => typeof id !== 'string' || !id)
@@ -144,7 +155,9 @@ export class RebalanceSession
         return this.ids.flatMap(id =>
         {
             const entry = this.currentVariant(id).entry;
-            return same(entry, this.originals.get(id)) ? [] : [clone(entry)];
+            return same(entry, this.originals.get(id))
+                ? []
+                : [clone(entry)];
         });
     }
     view()
@@ -169,7 +182,9 @@ export class RebalanceSession
             busy: this.busy,
             stale: this.stale,
             canApply: this.canApply,
-            progress: { ...this.progress },
+            progress: {
+                ...this.progress,
+            },
             error: this.error,
         };
     }
@@ -185,7 +200,10 @@ export class RebalanceSession
         }
         this.cancel();
         const job = this.job, revision = this.revision, settings = clone(this.settings);
-        const ids = currentOnly ? [this.currentId] : [...this.ids], results = [];
+        const ids = currentOnly
+                ? [this.currentId]
+                : [...this.ids],
+            results = [];
         const current = () => !this.closed && this.job === job && this.revision === revision;
         this.busy = true;
         this.error = null;
@@ -203,7 +221,11 @@ export class RebalanceSession
                 const reroll = this.rerolls.get(id) + 1;
                 const result = await this.tune(
                     clone(this.originals.get(id)),
-                    { ...settings, seed: `${settings.seed ?? '42'}|${id}|${reroll}`, reroll },
+                    {
+                        ...settings,
+                        seed: `${settings.seed ?? '42'}|${id}|${reroll}`,
+                        reroll,
+                    },
                     { isCurrent: current, yieldToUi: this.yieldToUi },
                 );
                 if (!current())
@@ -228,7 +250,12 @@ export class RebalanceSession
                         StudioText('rebalance.session.sameResult'),
                     ];
                 }
-                results.push({ id, reroll, entry: clone(entry), report });
+                results.push({
+                    id,
+                    reroll,
+                    entry: clone(entry),
+                    report,
+                });
                 this.progress = { completed: results.length, total: ids.length };
                 onProgress(this.view());
                 await this.yieldToUi();
@@ -244,7 +271,12 @@ export class RebalanceSession
             for (const row of results)
             {
                 const variants = this.history.get(row.id);
-                variants.push({ entry: row.entry, report: row.report, revision, original: false });
+                variants.push({
+                    entry: row.entry,
+                    report: row.report,
+                    revision,
+                    original: false,
+                });
                 this.cursors.set(row.id, variants.length - 1);
                 this.rerolls.set(row.id, row.reroll);
             }
@@ -300,7 +332,11 @@ export function applyRebalanceSession(
         session.changedEntries().map(entry =>
         {
             const id = entry[key],
-                replacement = normalize({ ...entry, _edited: true, _newDraft: false });
+                replacement = normalize({
+                    ...entry,
+                    _edited: true,
+                    _newDraft: false,
+                });
             if (!replacement || replacement[key] !== id)
             {
                 throw new Error(StudioText('rebalance.session.applyIdentity', { id }));
