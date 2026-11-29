@@ -89,7 +89,8 @@ export class BooleanRenderer extends FieldRenderer
                 change: () => context.onChange(box.checked),
             },
         });
-        box.checked = value === true;
+        const shown = value ?? field.default;
+        box.checked = shown === true;
         return box;
     }
 }
