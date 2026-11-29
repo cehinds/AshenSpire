@@ -209,8 +209,7 @@ function selectById(id)
     return document.getElementById(id);
 }
 
-// Type, class and rarity choices come from the loaded cards and custom classes.
-// So no option matches nothing.
+// Type, class and rarity choices come from loaded cards and custom classes, so none match nothing.
 export function PopulateCardOptions()
 {
     const types = distinctCardValues(CardOptionField.type);

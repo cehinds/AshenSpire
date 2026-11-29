@@ -491,9 +491,8 @@ function keptCardsFor(mode)
         : state.cards.filter(card => !card._generated);
 }
 
-// Removed Core cards leave the studio view only: their scoring overrides stay for Export.
-// A removed generated card's override goes with it.
-// So a new card reusing its id never takes its rank pin.
+// Removed Core cards leave the studio view only, and their scoring overrides stay for Export.
+// A removed generated card's override goes too, so a new card with its id gets no rank pin.
 function dropRemovedCards(keptIds)
 {
     const removed = state.cards.filter(card => !keptIds.has(card.id));

@@ -46,8 +46,7 @@ const CLICK_EVENT = 'click';
 // Line breaks the Naming group's markup has always carried between its parts.
 const NAMING_HTML_BREAK = '\n      ';
 
-// The keep order a limit uses; an empty or missing list shows (and edits) the default order.
-// So the owner can always reorder.
+// An empty or missing keep order shows the default order, so the owner can always reorder.
 function keepOrderOf(limit)
 {
     return limit?.keep?.length
