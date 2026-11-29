@@ -50,15 +50,7 @@
         "kind": "cardValue"
       },
       {
-        "name": "identical full inputs reuse the frozen final projection while source and context changes invalidate it",
-        "kind": "cardValue"
-      },
-      {
         "name": "rebalancing fixed costs/rarity changes actual displayed damage when CP changes",
-        "kind": "cardValue"
-      },
-      {
-        "name": "the shipped classic bundle initializes shared projection lazily without captured undefined imports",
         "kind": "cardValue"
       }
     ],
