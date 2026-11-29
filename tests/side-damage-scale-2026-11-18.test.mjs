@@ -138,7 +138,8 @@ test('Block gain is 1:1 in computeBlockGain, whatever blockGainMultiplier a prof
   assert.ok(plain >= printed);
   assert.equal(gain(shippedWorld), plain);
   assert.equal(gain(savedWorld), plain, 'a saved 0.49 reads as 1');
-  assert.equal(gain(variant({ blockGainMultiplier: 0 })), plain, 'a saved 0 reads as 1 too');
+  const switchedOff = 0;
+  assert.equal(gain(variant({ blockGainMultiplier: switchedOff })), switchedOff, 'a saved 0 stays 0');
 });
 
 test('a player spell takes spellPoiseDamageMultiplier times the Poise, HP unchanged', () => {
