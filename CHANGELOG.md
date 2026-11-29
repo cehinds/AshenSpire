@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Feature edits keep old saves loading** ([#3127](https://github.com/cehinds/AshenSpire/pull/3127), `0.7.5.279`). Editing a feature in Score Studio no longer refuses saves made before. The build stops only a change to a feature's saved data that has no migration step. Nothing changes in play.
-- **Score Studio edits modifiers** ([#3124](https://github.com/cehinds/AshenSpire/pull/3124), `0.7.5.279`). Game content has a Mechanics: Modifiers section with dropdowns for every rule. Play is unchanged.
+- **Feature edits keep old saves loading** ([#3127](https://github.com/cehinds/AshenSpire/pull/3127), `0.7.5.281`). Editing a feature in Score Studio no longer refuses saves made before. The build stops only a change to a feature's saved data that has no migration step. Nothing changes in play.
+- **Score Studio edits modifiers** ([#3124](https://github.com/cehinds/AshenSpire/pull/3124), `0.7.5.281`). Game content has a Mechanics: Modifiers section with dropdowns for every rule. Play is unchanged.
 - **Old saves upgrade when a feature changes** ([#3111](https://github.com/cehinds/AshenSpire/pull/3111), `0.7.5.279`). When a feature's saved data changes shape, old saves step up through its JSON steps instead of being refused. Nothing changes in play.
 - **Bonus Poise words from its file** ([#3117](https://github.com/cehinds/AshenSpire/pull/3117), `0.7.5.277`). Cards, the combat log and tooltips print a Bonus Poise grant with the word and amount its JSON file names. Play is unchanged.
 - **Score Studio tab words in JSON** ([#3115](https://github.com/cehinds/AshenSpire/pull/3115), `0.7.5.275`). The words on Score Studio's Cards, Items, Weights, Art and Sandbox tabs come from JSON files, so they can be reworded without code. Nothing looks different.
