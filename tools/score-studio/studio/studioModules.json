@@ -18,6 +18,12 @@
       "path": "./history.js",
       "enabled": true,
       "$note": "Undo and redo snapshots and the dirty status. Wire() adds the Undo and Redo button listeners."
+    },
+    {
+      "id": "loadingUi",
+      "path": "./loadingUi.js",
+      "enabled": true,
+      "$note": "The gallery loading states and the card-art loading bar. No listeners beyond the art images it tracks."
     }
   ]
 }

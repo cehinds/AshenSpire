@@ -30,12 +30,12 @@ import { RenderPoolForm, ReadPoolForm, NormaliseSettings, UpdatePoolSums } from 
 import { buildItemRoster, typeModsForEntry, scoreItemEntry, livePieceFromEntry, describeItemMod, formatModString, ITEM_TRAIT_SELECTORS, ITEM_QUICK_TRAITS, ITEM_MOTIF_OPTIONS } from './itemStudio.js';
 import { initStudioToolsModals, downloadJsonFile } from './studioToolsModal.js';
 import {
-  DEFAULT_ART_LOAD_TIMEOUT_MS,
-  parseLoadingShotMode,
-  artLoadingPercent,
-  formatArtLoadingStatus,
-  summarizeTileArtLoad,
-} from './loadingState.js';
+  LOADING_SHOT_MODE,
+  NextPaint,
+  SetCardsLoading,
+  SetItemsLoading,
+  TrackCardsArtLoading,
+} from './studio/loadingUi.js';
 import { initSubclassCatalogUi, upgradeNames } from './subclassCatalog.js';
 import { CardDefinitionToScoreFace } from '../../src/model/cardUpgradeCp.js';
 import { ProjectCardMechanicalValues } from '../../src/model/cardMechanicalProjection.js';
@@ -415,117 +415,8 @@ function actForRank(rank, scoringRef = state.scoring) {
 }
 
 // ---------------------------------------------------------------------------
-// Loading & Autosave
+// Autosave
 // ---------------------------------------------------------------------------
-const LOADING_SHOT_MODE = parseLoadingShotMode(location.search);
-
-function nextPaint() {
-  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
-}
-
-function setCardsLoading(visible, title = 'Loading cards…', detail = '', { error = false } = {}) {
-  if (visible) {
-    ++StudioUi.artLoadGeneration;
-    clearTimeout(StudioUi.artLoadSafetyTimer);
-    StudioUi.artLoadSafetyTimer = null;
-    setCardsArtLoadingBar(false);
-  }
-  const el = document.getElementById('cards-loading');
-  const grid = document.getElementById('cards-grid');
-  if (el) {
-    el.hidden = !visible;
-    el.setAttribute('aria-busy', visible && !error ? 'true' : 'false');
-    el.classList.toggle('is-error', Boolean(error));
-    const titleEl = document.getElementById('cards-loading-title');
-    if (titleEl && title) titleEl.textContent = title;
-    const detailEl = document.getElementById('cards-loading-detail');
-    if (detailEl && detail !== undefined) detailEl.textContent = detail;
-  }
-  if (grid) grid.hidden = visible;
-}
-
-function setItemsLoading(visible, title = 'Loading items…', detail = '', { error = false } = {}) {
-  const el = document.getElementById('items-loading');
-  const grid = document.getElementById('items-grid');
-  if (el) {
-    el.hidden = !visible;
-    el.setAttribute('aria-busy', visible && !error ? 'true' : 'false');
-    el.classList.toggle('is-error', Boolean(error));
-    const titleEl = document.getElementById('items-loading-title');
-    if (titleEl && title) titleEl.textContent = title;
-    const detailEl = document.getElementById('items-loading-detail');
-    if (detailEl && detail !== undefined) detailEl.textContent = detail;
-  }
-  if (grid) grid.hidden = visible;
-}
-
-function setCardsArtLoadingBar(visible, settled = 0, total = 0) {
-  const bar = document.getElementById('cards-art-loading');
-  if (!bar) return;
-  bar.hidden = !visible;
-  if (!visible) return;
-  const textEl = document.getElementById('cards-art-loading-text');
-  const fillEl = document.getElementById('cards-art-loading-fill');
-  if (textEl) textEl.textContent = formatArtLoadingStatus(settled, total);
-  if (fillEl) fillEl.style.width = `${artLoadingPercent(settled, total)}%`;
-}
-
-function trackCardsArtLoading(grid) {
-  const token = ++StudioUi.artLoadGeneration;
-  clearTimeout(StudioUi.artLoadSafetyTimer);
-  StudioUi.artLoadSafetyTimer = null;
-
-  const tiles = [...grid.querySelectorAll('.studio-card-tile')];
-  if (LOADING_SHOT_MODE === 'art-loading') {
-    const total = Math.max(1, tiles.length);
-    const settled = Math.max(1, Math.round(total * 0.4));
-    tiles.slice(settled, settled + 4).forEach((t) => t.classList.add('is-art-loading'));
-    setCardsArtLoadingBar(true, settled, total);
-    return;
-  }
-
-  const tileEntries = tiles
-    .map((tile) => ({ tile, imgs: [...tile.querySelectorAll('img')] }))
-    .filter((entry) => entry.imgs.length > 0);
-
-  const update = () => {
-    if (token !== StudioUi.artLoadGeneration) return;
-    for (const entry of tileEntries) {
-      const done = entry.imgs.every((img) => img.complete);
-      entry.tile.classList.toggle('is-art-loading', !done);
-    }
-    const summary = summarizeTileArtLoad(tileEntries.map((e) => e.imgs));
-    if (summary.complete) {
-      clearTimeout(StudioUi.artLoadSafetyTimer);
-      StudioUi.artLoadSafetyTimer = null;
-      setCardsArtLoadingBar(false);
-    } else {
-      setCardsArtLoadingBar(true, summary.settled, summary.total);
-    }
-  };
-
-  const initial = summarizeTileArtLoad(tileEntries.map((e) => e.imgs));
-  if (initial.complete) {
-    for (const entry of tileEntries) entry.tile.classList.remove('is-art-loading');
-    setCardsArtLoadingBar(false);
-    return;
-  }
-
-  update();
-  for (const entry of tileEntries) {
-    for (const img of entry.imgs) {
-      if (img.complete) continue;
-      img.addEventListener('load', update, { once: true });
-      img.addEventListener('error', update, { once: true });
-    }
-  }
-  StudioUi.artLoadSafetyTimer = setTimeout(() => {
-    if (token !== StudioUi.artLoadGeneration) return;
-    for (const entry of tileEntries) entry.tile.classList.remove('is-art-loading');
-    setCardsArtLoadingBar(false);
-  }, DEFAULT_ART_LOAD_TIMEOUT_MS);
-}
-
 function writeDraftNow() {
   clearTimeout(StudioUi.draftTimer);
   StudioUi.draftPending = false;
@@ -1524,8 +1415,8 @@ function renderCardsGrid() {
   StudioUi.cardSelectionUi?.refresh();
   StudioUi.cardEditorDockUi?.refresh();
   if (LOADING_SHOT_MODE !== 'loading') {
-    setCardsLoading(false);
-    trackCardsArtLoading(grid);
+    SetCardsLoading(false);
+    TrackCardsArtLoading(grid);
   }
   computeShiftCount();
   finishGalleryRender(
@@ -3441,7 +3332,7 @@ function renderItemsGrid() {
     grid.appendChild(tile);
   }
   StudioUi.cardEditorDockUi?.refresh();
-  setItemsLoading(false);
+  SetItemsLoading(false);
   finishGalleryRender(
     GalleryKind.Items,
     grid,
@@ -4022,9 +3913,9 @@ export function BuildScoringDiff() {
 
 async function loadFromRepo(customPath = state.repoPath) {
   clearPendingWeights();
-  setCardsLoading(true, 'Loading cards…', isLocalServer ? 'Reading repository configuration…' : 'Preparing card pool and scoring…');
+  SetCardsLoading(true, 'Loading cards…', isLocalServer ? 'Reading repository configuration…' : 'Preparing card pool and scoring…');
   if (!isLocalServer) {
-    await nextPaint();
+    await NextPaint();
     state.repoScoring = clone(shippedScoring);
     state.scoring = clone(shippedScoring);
     recomputeBaselineRanks();
@@ -5598,8 +5489,8 @@ function buildCardList() {
 }
 
 async function boot() {
-  setCardsLoading(true, 'Loading cards…', 'Preparing card pool and scoring…');
-  setItemsLoading(true, 'Loading items…', 'Preparing weapons, armours, and relics…');
+  SetCardsLoading(true, 'Loading cards…', 'Preparing card pool and scoring…');
+  SetItemsLoading(true, 'Loading items…', 'Preparing weapons, armours, and relics…');
   if (LOADING_SHOT_MODE === 'loading') {
     const pill = document.getElementById('draft-status');
     if (pill) {
@@ -5863,8 +5754,8 @@ boot()
   .then(() => { if (LOADING_SHOT_MODE !== 'loading') return checkCardArt(); })
   .catch((err) => {
     const msg = err?.message || 'Unexpected error while starting Score Studio.';
-    setCardsLoading(true, 'Failed to load cards', msg, { error: true });
-    setItemsLoading(true, 'Failed to load items', msg, { error: true });
+    SetCardsLoading(true, 'Failed to load cards', msg, { error: true });
+    SetItemsLoading(true, 'Failed to load items', msg, { error: true });
     const pill = document.getElementById('draft-status');
     if (pill) {
       pill.classList.remove('is-loading');
