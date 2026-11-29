@@ -94,16 +94,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/combat-audit-conditional-family-contracts.test.mjs": [
-      {
-        "name": "five remaining predicate families have exact paired state totals: bundled",
-        "kind": "cardValue"
-      },
-      {
-        "name": "five remaining predicate families have exact paired state totals: native",
-        "kind": "cardValue"
-      }
-    ],
     "tests/core-card-upgrade-invariants.test.mjs": [
       {
         "name": "real Core cards at ranks 1, 3 and 10: caps, the +100% guard, loseHp, cost rules and \"every step changes something\" hold for 10 seeds x 10 upgrades",
