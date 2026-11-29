@@ -20,6 +20,7 @@
     "src/ui/models/SettingsDraftModel.js",
     "src/ui/pressable.js",
     "src/ui/screens/draft.js",
+    "src/ui/screens/event.js",
     "src/ui/screens/gameover.js",
     "src/ui/screens/history.js",
     "src/ui/screens/profileNotice.js",
@@ -115,6 +116,13 @@
       "path": "src/ui/screens/draft.js",
       "name": "mountDraft",
       "target": "MountDraft",
+      "kind": "binding",
+      "reason": "Existing consumers can retain the old import during migration."
+    },
+    {
+      "path": "src/ui/screens/event.js",
+      "name": "mountEvent",
+      "target": "MountEvent",
       "kind": "binding",
       "reason": "Existing consumers can retain the old import during migration."
     },

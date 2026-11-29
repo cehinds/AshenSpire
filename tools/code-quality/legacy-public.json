@@ -5300,9 +5300,6 @@
     "viewIds",
     "viewLayout"
   ],
-  "src/ui/screens/event.js": [
-    "mountEvent"
-  ],
   "src/ui/screens/map.js": [
     "flushPendingSave",
     "mountMap",
