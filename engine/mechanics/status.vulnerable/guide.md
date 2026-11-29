@@ -1,5 +1,5 @@
 # Vulnerable (`status.vulnerable`)
-Takes 25% more attack damage. 1 stack expires each turn.
-- Carried by: statuses on any entity; stacks add (decay: perTurnEnd). Numeric effect rows stay in `src/content/statuses.js`.
-- Lives in: `src/engine/combatCardTactics.js`; portable service is `service.json` (ops `applyStatus`, `removeStatus`).
-- Portability: portable for apply, remove and the `stacks` query (`{ f: 'stacks', of: 'target', status: 'vulnerable' }`).
+Vulnerable raises the attack damage the holder takes and fades one stack a turn.
+- Rules: When an attack hits it: attack damage taken ×1.25. At the start of its turn: lose 1 Vulnerable.
+- Values: Damage taken multiplier 1.25; Stacks lost each turn 1
+- Edit `content/source/features/modifiers/vulnerable.json` (or Score Studio, Game content, Mechanics). This folder is generated.
