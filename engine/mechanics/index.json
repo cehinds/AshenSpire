@@ -501,6 +501,20 @@
       "modules": []
     },
     {
+      "id": "feature.block",
+      "tag": "feature.block",
+      "family": "defense",
+      "portability": "legacy",
+      "modules": []
+    },
+    {
+      "id": "feature.poise",
+      "tag": "feature.poise",
+      "family": "defense",
+      "portability": "legacy",
+      "modules": []
+    },
+    {
       "id": "from_armor",
       "tag": "from:armor",
       "family": "from",
