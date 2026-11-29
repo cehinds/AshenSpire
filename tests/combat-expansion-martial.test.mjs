@@ -257,7 +257,10 @@ test('permanent grades retain Quickstep Evade, bonus draws and once-per-turn sup
   assert.equal(card.effects.some(effect => effect.op === 'block' && !effect.oncePerTurn), false);
   assert.equal(card.effects.find(effect => effect.op === 'applyStatus' && effect.status === 'evade').stacks.per, 2);
   assert.equal(card.effects.filter(effect => effect.op === 'draw' && !effect.oncePerTurn).reduce((sum, effect) => sum + effect.amount, 0), 1);
-  assert.ok(card.effects.some(effect => effect.op === 'block' && effect.oncePerTurn === 'grade-block' && effect.amount === 2));
+  // The grade's Block size is a card number (Score Studio); the grade keeps a once-per-turn Block.
+  const gradeBlock = card.effects.find(effect => effect.op === 'block'
+    && effect.oncePerTurn === 'grade-block');
+  assert.ok(gradeBlock?.amount > 0);
   assert.ok(card.effects.some(effect => effect.op === 'draw' && effect.oncePerTurn === 'grade-draw' && effect.amount === 1));
 });
 

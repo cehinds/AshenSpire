@@ -230,12 +230,6 @@
         "kind": "mechanicNeedsFixture"
       }
     ],
-    "tests/combat-expansion-martial.test.mjs": [
-      {
-        "name": "permanent grades retain Quickstep Evade, bonus draws and once-per-turn support",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/core-card-upgrade-invariants.test.mjs": [
       {
         "name": "real Core cards at ranks 1, 3 and 10: caps, the +100% guard, loseHp, cost rules and \"every step changes something\" hold for 10 seeds x 10 upgrades",
