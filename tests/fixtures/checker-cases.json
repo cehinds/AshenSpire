@@ -78,6 +78,71 @@
         "parses › tests/fixtures/checkers/content/nested/brokenNested.json",
         "note › tests/fixtures/checkers/content/unnoted.json › uncounted"
       ]
+    },
+    {
+      "name": "statusesMatchJson passes the shipped proc statuses on a small enemy",
+      "check": "statusesMatchJson",
+      "configs": {
+        "statuses": "content/source/statuses.json",
+        "fixCore": "content/source/fixCoreMechanics.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "stackLimit": 100,
+        "featureSourceDir": "content/source",
+        "holders": [
+          {
+            "enemyId": "ashRevenant",
+            "act": 1,
+            "floor": 1
+          }
+        ]
+      },
+      "failing": []
+    },
+    {
+      "name": "statusesMatchJson reports a status whose Core override threshold differs from the game",
+      "check": "statusesMatchJson",
+      "configs": {
+        "statuses": "content/source/statuses.json",
+        "fixCore": "content/source/fixCoreMechanics.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "fixCore": {
+          "statuses": {
+            "overrides": {
+              "bleed": {
+                "proc": {
+                  "threshold": 99,
+                  "burstPercent": 15,
+                  "burstMin": 8,
+                  "burstMax": 35,
+                  "poiseDamage": 3
+                }
+              }
+            }
+          }
+        }
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "stackLimit": 100,
+        "featureSourceDir": "content/source",
+        "holders": [
+          {
+            "enemyId": "ashRevenant",
+            "act": 1,
+            "floor": 1
+          }
+        ]
+      },
+      "failing": [
+        "bleed › ashRevenant act1 floor1 › threshold"
+      ]
     }
   ],
   "runner": {
