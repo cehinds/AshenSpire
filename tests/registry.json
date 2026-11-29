@@ -2809,6 +2809,15 @@
         "phone rules retain their existing readable floor when a hand or reward surface also reduces type": true
       }
     },
+    "tests/card-face-ink-contrast.test.mjs": {
+      "category": "cards",
+      "$note": "Card body ink reads on the panel fill in every colour theme.",
+      "on": true,
+      "tests": {
+        "card body ink is readable on the card panel fill in every palette": true,
+        "every card face prints its rules text in the card ink token over a filled panel": true
+      }
+    },
     "tests/card-face-observer.test.mjs": {
       "category": "cards",
       "$note": "A fake ResizeObserver, installed before the fitter first creates its shared one.",
