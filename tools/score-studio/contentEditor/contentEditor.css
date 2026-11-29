@@ -245,7 +245,9 @@ body.studio-body .ce-feature-rule {
   min-width: 0;
 }
 body.studio-body .ce-feature-rule > select.ce-control { flex: 0 1 200px; }
-body.studio-body .ce-feature-rule > .ce-rows { flex: 1 1 260px; }
+body.studio-body .ce-feature-rule > .ce-rows { flex: 1 1 260px; min-width: 0; }
+body.studio-body .ce-feature-rule .ce-row { flex-wrap: wrap; }
+body.studio-body .ce-feature-rule .ce-row > .ce-control { min-width: 0; }
 body.studio-body .ce-feature-panels {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
