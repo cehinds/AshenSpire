@@ -1,5 +1,5 @@
-// A Settings row's live status lines are visually hidden (styles/ui.css) and read from the
-// row's hover text instead, which the tooltip machine also opens on a touch long-press.
+// A Settings row's steady-state status lines are visually hidden (styles/ui.css) and read from
+// the row's hover text; event and error lines stay drawn so a tap on a phone still shows them.
 
 const ROW_SELECTOR = '.set-row';
 const STATUS_SELECTOR = [
@@ -8,6 +8,11 @@ const STATUS_SELECTOR = [
   '[data-art-status]',
 ].join(', ');
 const HOVER_ATTRIBUTE = 'title';
+const STATUS_EVENT_DATA_KEY = 'statusEvent';
+const STATUS_EVENT_VALUE = 'true';
+
+/** The attribute that keeps an event or error status line drawn (styles/ui.css). */
+export const STATUS_EVENT_ATTRIBUTE = 'data-status-event';
 const BASE_DATA_KEY = 'hintBase';
 const HINT_SEPARATOR = ' ';
 
@@ -62,6 +67,29 @@ function syncRow(row)
   {
     writeHint(row, hint);
   }
+}
+
+/** Marks a status line as an event (drawn) or steady state (hover text only). */
+export function MarkStatusEvent(node, isEvent)
+{
+  if (!node?.dataset)
+  {
+    return;
+  }
+  if (isEvent)
+  {
+    node.dataset[STATUS_EVENT_DATA_KEY] = STATUS_EVENT_VALUE;
+    return;
+  }
+  delete node.dataset[STATUS_EVENT_DATA_KEY];
+}
+
+/** The attribute markup for a status line drawn as an event on first render. */
+export function StatusEventAttribute(isEvent)
+{
+  return isEvent
+    ? ` ${STATUS_EVENT_ATTRIBUTE}="${STATUS_EVENT_VALUE}"`
+    : '';
 }
 
 /** Copies every status line under `root` into its Settings row's hover text. */

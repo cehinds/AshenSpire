@@ -1188,10 +1188,11 @@ button.armoury-position-card { display: grid; grid-template-columns: var(--armou
   display: none;
 }
 
-/* Live status lines join the row's hover text (src/ui/settingsRowHint.js);
-   screen readers still hear them. */
-[data-settings-host] .set-panel .set-row
-  :is([data-fullscreen-status], [data-art-tier-status], [data-art-status]) {
+/* Steady-state status lines join the row's hover text (src/ui/settingsRowHint.js);
+   event and error lines stay drawn. Screen readers hear both. */
+[data-settings-host] .set-panel .set-row :is(
+  [data-fullscreen-status], [data-art-tier-status], [data-art-status]
+):not([data-status-event]) {
   position: absolute;
   width: 1px;
   height: 1px;
