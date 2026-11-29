@@ -34,6 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Defense tooltips from their files** ([#3110](https://github.com/cehinds/AshenSpire/pull/3110), `0.7.5.267`). Ward, Bonus Poise and Staggered take their tooltips from their feature files, so a number changed there shows in the tooltip. Play is unchanged.
+- **Score Studio top bar words in JSON** ([#3108](https://github.com/cehinds/AshenSpire/pull/3108), `0.7.5.265`). Score Studio's menu headings, tabs and top bar buttons read their words from a JSON file, so they can be reworded without code. Nothing looks different.
 - **Test shard lists are in JSON** ([#3100](https://github.com/cehinds/AshenSpire/pull/3100), `0.7.5.263`). CI builds its test shard jobs from `tests/registry.json` instead of typed workflow lists.
 - **Bonus Poise numbers from its file** ([#3106](https://github.com/cehinds/AshenSpire/pull/3106), `0.7.5.261`). Cards, intents and stance grants print Bonus Poise as Poise using the value in its JSON file. Play is unchanged.
 - **Switch tests on and off in Score Studio** ([#3098](https://github.com/cehinds/AshenSpire/pull/3098), `0.7.5.259`). Game content has Tests and Test categories sections with a checkbox and a reason for each test.
