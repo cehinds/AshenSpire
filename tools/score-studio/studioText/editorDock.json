@@ -102,5 +102,42 @@
     "noOtherDeck": "No other deck to add to",
     "removed": "Removed {card} from {deck}.",
     "added": "Added {card} to {deck}."
+  },
+  "cardMenu": {
+    "$note": "The card options menu beside the card: each item and the hint shown when it is off. Undock and Add to deck reuse pane.undock and deckFields.addPrompt.",
+    "duplicate": "Duplicate",
+    "saveTemplate": "Save as template…",
+    "saveTemplateHint": "Keep this card's mechanics to start new cards from",
+    "delete": "Delete",
+    "deleteHint": "Only cards you added can be deleted",
+    "reset": "Reset to default",
+    "resetNotInGame": "Not a game card",
+    "resetNoEdits": "No edits to reset",
+    "removeFromDeck": "Remove from deck…",
+    "rebalance": "Rebalance…",
+    "editArt": "Edit card art",
+    "viewJson": "View or edit JSON…",
+    "exportJson": "Export card JSON",
+    "exportJsonHint": "Download this card as an importable JSON file"
+  },
+  "cardJson": {
+    "$note": "The dialog that views or edits one card as JSON: its title, note, buttons, toasts and the problems that stop an apply. Close reuses modal.close.",
+    "title": "{name} JSON",
+    "note": "Edits apply to this card only and can be undone. The card ID cannot change here.",
+    "textLabel": "Card JSON",
+    "copy": "Copy",
+    "apply": "Apply",
+    "copied": "Card JSON copied",
+    "applied": "Applied JSON to \"{name}\"",
+    "notJson": "Not valid JSON: {message}",
+    "notApplied": "Not applied: {message}",
+    "notCard": "Not a valid card: {message}",
+    "notObject": "The card must be one JSON object.",
+    "keepId": "Keep the card ID \"{id}\".",
+    "effectsList": "\"effects\" must be a list.",
+    "effectShape": "Effect {number} must be an object with an \"op\" name.",
+    "tagsList": "\"tags\" must be a list of text.",
+    "nameText": "\"name\" must be text.",
+    "textTemplateText": "\"textTemplate\" must be text."
   }
 }
