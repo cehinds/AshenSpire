@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Control and build-up statuses get feature files** ([#3152](https://github.com/cehinds/AshenSpire/pull/3152), `0.7.5.320`). Shock, Chill, Freeze, Silenced, Knockback, Bleed, Frost, Insanity and their Resist statuses each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
+- **Control and build-up statuses get feature files** ([#3152](https://github.com/cehinds/AshenSpire/pull/3152), `0.7.5.319`). Shock, Chill, Freeze, Silenced, Knockback, Bleed, Frost, Insanity and their Resist statuses each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
+- **Invulnerability works in Core fights** ([#3142](https://github.com/cehinds/AshenSpire/pull/3142), `0.7.5.319`). Invulnerability and Decoy now block a hit and spend a stack under the Core rules.
 - **Modifiers fade by the run's decay** ([#3156](https://github.com/cehinds/AshenSpire/pull/3156), `0.7.5.319`). Weak, Vulnerable, Frail and Fire Vulnerable lose a run's own Core decay amount each turn again. Default play is unchanged.
 - **Test checkers in Score Studio** ([#3151](https://github.com/cehinds/AshenSpire/pull/3151), `0.7.5.319`). Score Studio lists every data-driven test checker; switch it on or off with a reason, change its lane and edit its settings.
 - **Enemy levels follow Score Studio** ([#3149](https://github.com/cehinds/AshenSpire/pull/3149), `0.7.5.319`). Fights keep each enemy inside its own level range, and Score Studio can edit the act level table and that rule.
