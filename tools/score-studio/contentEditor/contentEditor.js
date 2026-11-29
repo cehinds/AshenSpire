@@ -15,6 +15,7 @@ import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
 import { ShipPanel } from './shipPanel.js';
 import { WhereUsedPanel } from './whereUsedPanel.js';
+import { WordingSection } from './wordingSection.js';
 
 const OPENED_FLAG = 'contentEditorOpened';
 const LISTBOX_ROLE = 'listbox';
@@ -23,6 +24,10 @@ const STYLESHEET_REL = 'stylesheet';
 const OPEN_ERROR_CLASS = 'ce-open-error';
 const SHOWN_PANEL_CLASS = 'is-active';
 const FOLDER_SEPARATOR = '/';
+// A section's `kind` picks its class; a section without one is a JSON field form.
+const SECTION_KINDS = {
+    wording: WordingSection,
+};
 
 let openEditor = null;
 
@@ -35,6 +40,16 @@ function loadStylesheet(href)
         },
     });
     document.head.append(link);
+}
+
+// The section named in the page address, else the first one, so a link can open a section.
+function initialSectionId(config)
+{
+    const wanted = new URLSearchParams(window.location.search).get(config.ui.sectionParam);
+    const known = config.sections.some((section) => section.id === wanted);
+    return known
+        ? wanted
+        : config.sections[0].id;
 }
 
 function showOpenError(panel, error)
@@ -184,12 +199,19 @@ class ContentEditor
         }
     }
 
+    SectionConfig(sectionId)
+    {
+        return this.config.sections.find((candidate) => candidate.id === sectionId);
+    }
+
     SectionFor(sectionId)
     {
         if (!this.sections.has(sectionId))
         {
-            const section = new ContentSection({
-                config: this.config.sections.find((candidate) => candidate.id === sectionId),
+            const sectionConfig = this.SectionConfig(sectionId);
+            const SectionType = SECTION_KINDS[sectionConfig.kind] ?? ContentSection;
+            const section = new SectionType({
+                config: sectionConfig,
                 fieldSets: this.config.fieldSets,
                 store: this.store,
                 panes: this.panes,
@@ -358,7 +380,7 @@ export async function OpenContentEditor(panel)
         panel.replaceChildren();
         const editor = new ContentEditor(panel, config);
         openEditor = editor;
-        await editor.ShowSection(config.sections[0].id);
+        await editor.ShowSection(initialSectionId(config));
         editor.shipPanel.Resume();
     }
     catch (error)

@@ -61,6 +61,13 @@ export class ContentApi
         return body.uses.filter((use) => use.file !== self.file || use.key !== self.key);
     }
 
+    // { ids: { id: { form: { sites, open, tokens, always } } } }: what code passes each string.
+    async ReadStringUsage()
+    {
+        const body = await this.Request(this.routes.strings);
+        return { ids: body.ids };
+    }
+
     /** The hash the server compares against, of the text a file was opened from. */
     Hash(text)
     {

@@ -36,7 +36,17 @@
     "tools/score-studio/contentEditor/openFileStore.js",
     "tools/score-studio/contentEditor/textHash.js",
     "tools/score-studio/contentEditor/unusedKey.js",
-    "tools/score-studio/workingContext.js"
+    "tools/score-studio/workingContext.js",
+    "tools/content-editor-source-scan.mjs",
+    "tools/content-editor-string-usage.mjs",
+    "tools/score-studio/contentEditor/copyLint.js",
+    "tools/score-studio/contentEditor/csvText.js",
+    "tools/score-studio/contentEditor/fileCodecs.js",
+    "tools/score-studio/contentEditor/tokenPreview.js",
+    "tools/score-studio/contentEditor/wordingForm.js",
+    "tools/score-studio/contentEditor/wordingList.js",
+    "tools/score-studio/contentEditor/wordingModel.js",
+    "tools/score-studio/contentEditor/wordingSection.js"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",

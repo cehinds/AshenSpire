@@ -32,10 +32,16 @@ Four commands. Run them in a terminal opened in the repo folder (`C:\repos\Ashen
 
 1. Run `npm run play`.
 2. Open http://localhost:8080/tools/score-studio/ and choose **View > Game content**.
-3. Pick a section: Starting decks, Card pools, Cards, Enemies, Enemy cards, Relics or Map rules.
+3. Pick a section: Starting decks, Card pools, Cards, Enemies, Enemy cards, Relics, Map rules or Wording.
 4. Pick an entry on the left, change a field on the right.
    - **JSON** shows the whole entry as text, for anything without a field.
    - Cards show "Effects 2 · Drawbacks 1", red if over a limit you set.
+   - **Wording** edits every line the game says (`content/source/uiStrings.csv`).
+     Rows are grouped by the first part of their id; search finds an id or any text.
+     Each form shows a preview with `{tokens}` filled from samples.
+     Red notes name a token the code does not pass; yellow notes break a copy rule.
+     Samples and copy rules live in `tools/score-studio/contentEditor/wording.json`.
+     `?contentSection=wording` in the Studio address opens it directly.
 5. **Save** writes the file; the game tab reloads by itself.
    - **Revert** reloads the file from disk.
    - **Check** runs every check and shows any FAIL lines.
@@ -68,6 +74,7 @@ All paths are from the repo folder. `core` means `games/ashenspire/packs/core/`.
 | Enemy attributes, level, deck, behaviour | `core/enemies/<enemy>.json` (above the `derived` block) |
 | Enemy cards and abilities | `core/enemyCards.json` |
 | Relics | `content/source/relics.json` |
+| Words the game says (buttons, tooltips, messages) | `content/source/uiStrings.csv` |
 | Map rules: room odds, rest floors, shops, branches | `core/routes.json` |
 | Anything else | `docs/MANUAL-EDITING.md` has the full table |
 

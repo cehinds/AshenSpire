@@ -7,6 +7,7 @@
     "check": "/__content/check",
     "changes": "/__content/changes",
     "ship": "/__content/ship",
+    "strings": "/__content/strings",
     "usage": "/__content/usage"
   },
   "maxBodyBytes": 8388608,
@@ -49,6 +50,30 @@
     "shipFailed": "FAIL Ship stopped (exit code {code}).",
     "shipCouldNotStart": "FAIL Could not start ship: {error}",
     "noUsageId": "Name the id to look up.",
-    "usageBadFile": "{path} is not valid JSON, so uses could not be listed: {error}"
+    "usageBadFile": "{path} is not valid JSON, so uses could not be listed: {error}",
+    "notCsv": "Line {line} has {cells} cells, the header has {expected}. Nothing saved."
+  },
+  "stringUsage": {
+    "$note": "Where the Wording section looks for the uiStrings ids code asks for, and which form each lookup reads.",
+    "roots": [
+      "src"
+    ],
+    "extensions": [
+      ".js",
+      ".mjs"
+    ],
+    "skipFolders": [
+      "generated"
+    ],
+    "calls": {
+      "t": "short",
+      "translate": "short",
+      "UiShortText": "short",
+      "uiText": "short",
+      "tFull": "full",
+      "translateFull": "full",
+      "UiFullText": "full",
+      "UiTooltipTitle": "tip"
+    }
   }
 }
