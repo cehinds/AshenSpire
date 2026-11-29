@@ -78,6 +78,21 @@ export function WholeChargedStaminaCost(definition, rules = balance.cardCharge)
     : 0;
 }
 
+/** True when the charged field is a number and no cost field holds a variable (X) cost. */
+export function HasNumericStaminaCost(definition, rules = balance.cardCharge)
+{
+  const [charged, ...others] = StaminaCostFields(rules);
+  if (typeof definition?.[charged] !== NUMBER_TYPE)
+  {
+    return false;
+  }
+  return others.every((field) =>
+  {
+    const value = definition[field];
+    return value === undefined || typeof value === NUMBER_TYPE;
+  });
+}
+
 /** True when the charged field is a whole number and every other cost field holds the same. */
 export function StaminaCostFieldsAgree(definition, rules = balance.cardCharge)
 {

@@ -6,7 +6,7 @@
 import { mulberry32 } from './rng.js';
 import {
   ChargedStaminaField,
-  NumericStaminaCost,
+  HasNumericStaminaCost,
   StaminaCostFieldsAgree,
   WholeChargedStaminaCost,
 } from './chargedCost.js';
@@ -394,7 +394,7 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
   }
   if (!applied.some((s) => s.k === 'costSwap')) {
     const dirs = [];
-    const numericSp = NumericStaminaCost(current, null) !== null;
+    const numericSp = HasNumericStaminaCost(current);
     if (Number.isInteger(current.manaCost) && current.manaCost >= 1 && numericSp) dirs.push('mpToSp');
     const swapSp = WholeChargedStaminaCost(current);
     if (StaminaCostFieldsAgree(current) && swapSp >= 2
