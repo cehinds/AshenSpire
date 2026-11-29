@@ -2,6 +2,33 @@ import { fixCoreEnabled, fixCoreStatusDefinition, FixCoreHitRollOff } from './fi
 import { mechanics } from '../framework/data/mechanics.js';
 import { keyFor as fixCoreRulesKey, fixCoreRules } from './fixCoreRulesCache.js';
 import { ElementStatusTooltip } from './elementIdentityRules.js';
+import { TurnStartStackLosses } from './features/featureValues.js';
+
+// Each feature status words the loss its own loseStacks rule takes.
+const TURN_START_LOSSES = TurnStartStackLosses();
+const PRECISION_TOOLTIP_TOKENS = /\{(precisionStackValue|turnStartLoss)\}/g;
+
+// A context may carry its own feature catalog (a test varying a value); play uses the shipped one.
+function turnStartLosses(context)
+{
+  const catalog = context?.featureCatalog;
+  return catalog
+    ? TurnStartStackLosses(catalog)
+    : TURN_START_LOSSES;
+}
+
+// accuracy.precisionTooltip with its stack value and Precision's own turn-start loss.
+function precisionTooltipText(loss)
+{
+  const values = {
+    precisionStackValue: mechanics.accuracy.precisionStackValue,
+    turnStartLoss: loss,
+  };
+  return mechanics.accuracy.precisionTooltip.replace(PRECISION_TOOLTIP_TOKENS, (_, key) =>
+  {
+    return String(values[key]);
+  });
+}
 
 // UI wording is separate from the versioned mechanic source: changing a label
 // must not invalidate saved rules. Adapt only known legacy wording here, never
@@ -12,21 +39,26 @@ const LEGACY_TOOLTIPS = Object.freeze({
 });
 function present(ctx, id, definition, holder) {
   let resolved = fixCoreStatusDefinition(ctx, id, definition, holder);
-  // Core 2 accuracy (owner, 2026-10-31): the locked FixCore override still words Precision/Evade by the old multiplier formulas, so the badge shows the
-  // accuracy.precisionTooltip text (mechanics.json; the statuses.json row feeds a locked manifest and stays as is) and a tooltip built from the editable accuracy constants for Evade.
+  // The locked FixCore override words Precision/Evade by old formulas, so Precision shows
+  // accuracy.precisionTooltip with its precision.json loss, and Evade the accuracy constants.
   if (resolved !== definition && fixCoreEnabled(ctx) && definition && typeof definition === 'object') {
     if (id === 'precision') {
       // Owner, 2026-11-14: with no hit roll Precision changes nothing; say so instead of promising Accuracy.
+      const loss = turnStartLosses(ctx).get(id);
+      const idleText = 'Precision does nothing under the current rules: '
+        + 'every attack lands unless the target has Evade. '
+        + `Loses ${loss} stacks at the start of the owner's turn.`;
       const text = FixCoreHitRollOff(fixCoreRules(ctx, holder))
-        ? `Precision does nothing under the current rules: every attack lands unless the target has Evade. Loses ${mechanics.accuracy.precisionDecayPerTurn} stacks at the start of the owner's turn.`
-        : mechanics.accuracy.precisionTooltip.replace(/\{(precisionStackValue|precisionDecayPerTurn)\}/g,
-        (_, key) => String(mechanics.accuracy[key]));
+        ? idleText
+        : precisionTooltipText(loss);
       resolved = { ...resolved, tooltip: text, description: text };
     }
     else if (id === 'evade') {
       // Owner, 2026-11-14: with no hit roll a stack of Evade cancels the next attack, whatever the Evasion numbers say.
       const fixed = FixCoreHitRollOff(fixCoreRules(ctx, holder)) ? 'The next attack against you misses.' : `Each stack adds ${mechanics.accuracy.evadePerStack} Evasion. Only attacks roll.`;
-      const text = `${fixed} Applications add stacks. Lose ${fixCoreRules(ctx, holder).statuses.decayAmount} stack at the start of the owner's turn each round.`;
+      const loss = fixCoreRules(ctx, holder).statuses.decayAmount;
+      const lossText = `Lose ${loss} stack at the start of the owner's turn each round.`;
+      const text = `${fixed} Applications add stacks. ${lossText}`;
       resolved = { ...resolved, tooltip: text, description: text };
     }
   }
@@ -96,7 +128,11 @@ function presentationKey(ctx, id, definition, holder) {
     if (rules === null || base === null) return null;
     const accuracy = fixCoreEnabled(ctx)
       ? id === 'precision'
-        ? [mechanics.accuracy.precisionStackValue, mechanics.accuracy.precisionDecayPerTurn, mechanics.accuracy.precisionTooltip]
+        ? [
+          mechanics.accuracy.precisionStackValue,
+          turnStartLosses(ctx).get(id),
+          mechanics.accuracy.precisionTooltip,
+        ]
         : id === 'evade' ? [mechanics.accuracy.evadePerStack] : null
       : null;
     return JSON.stringify([ctx?.combatExpansionVersion ?? 0, ctx?.fixCoreRules?.version ?? 0,
@@ -150,9 +186,8 @@ export function resolveStatusPresentationDefinition(def, context = {}) {
     ? statusPresentationDefinition(context, def.id, def, context.statusHolder ?? null) : def;
 }
 
-// Evade loses stacks at owner turn start. Precision (Core 2, owner 2026-11-01)
-// loses accuracy.precisionDecayPerTurn temporary stacks there, so it gets its
-// own clock instead of the shared decayAmount.
+// Evade loses stacks at owner turn start. Precision loses only temporary stacks
+// there (its feature's turnStartLoss), so it gets its own clock.
 const clockFor = def => def.id === 'precision' ? 'precisionOwnerTurnStart'
   : def.decay === 'perTurnEnd' || def.id === 'evade' ? 'stackOwnerTurnStart'
     : typeof def.decay === 'object' && Number.isFinite(def.decay?.duration) ? 'timerOwnerTurnStart' : null;
@@ -161,11 +196,17 @@ export function coreStatusLifecycle(def, context = {}) {
   context = statusPresentationContext(def, context);
   const saved = context.coreStatusAuthority;
   if (saved?.enabled === false) return null;
+  const turnStartLoss = turnStartLosses(context).get(def.id);
   if (saved) return { overrides: saved.overrideIds.includes(def.id), decayAmount: saved.decayAmount,
-    clock: saved.clocks?.[def.id] ?? clockFor(def) };
+    clock: saved.clocks?.[def.id] ?? clockFor(def), turnStartLoss };
   if (!fixCoreEnabled(context)) return null;
   const rules = fixCoreRules(context, context.statusHolder ?? null).statuses;
-  return { overrides: Boolean(rules.overrides?.[def.id]), decayAmount: rules.decayAmount, clock: clockFor(def) };
+  return {
+    overrides: Boolean(rules.overrides?.[def.id]),
+    decayAmount: rules.decayAmount,
+    clock: clockFor(def),
+    turnStartLoss,
+  };
 }
 
 /** Small detached preview receipt: only statuses the card can mention. */
