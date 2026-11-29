@@ -1,10 +1,10 @@
 // Staged Rebalance workspace. No live draft writes occur until Apply changes.
 import { RebalanceSession, ApplyRebalanceSession } from './rebalanceSession.js';
 import {
-    rebalanceCardAsync,
-    rebalanceItem,
-    focusedCardMetrics,
-    focusedChanges,
+    RebalanceCardAsync,
+    RebalanceItem,
+    FocusedCardMetrics,
+    FocusedChanges,
 } from './focusedRebalance.js';
 import { ScoreGeneratedItem } from '../../src/model/itemGenerator.js';
 import { StudioText } from './studioText.js';
@@ -361,7 +361,7 @@ export function initFocusedRebalanceUi(ctx)
                 rarity: entry.rarity || 'common',
             };
         }
-        return focusedCardMetrics(entry, {
+        return FocusedCardMetrics(entry, {
             scoring: state.scoring,
             faceOf: def =>
                 ctx.deriveFaceFromDef(
@@ -437,7 +437,7 @@ export function initFocusedRebalanceUi(ctx)
                     settings,
                     job,
                 ) => target === 'items'
-                    ? rebalanceItem(
+                    ? RebalanceItem(
                         entry,
                         settings,
                         {
@@ -445,7 +445,7 @@ export function initFocusedRebalanceUi(ctx)
                             rules: state.itemRules,
                         },
                     )
-                    : rebalanceCardAsync(
+                    : RebalanceCardAsync(
                         entry,
                         settings,
                         {
@@ -738,7 +738,7 @@ export function initFocusedRebalanceUi(ctx)
                     ));
                 }
             }
-            for (const change of focusedChanges(before, view.candidate))
+            for (const change of FocusedChanges(before, view.candidate))
             {
                 if (
                     [

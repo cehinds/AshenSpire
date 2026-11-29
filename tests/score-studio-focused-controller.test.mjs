@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rewardDom, installDom } from './helpers/dom.mjs';
 import { initFocusedRebalanceUi, rebalanceMechanicalChanges } from '../tools/score-studio/focusedRebalanceUi.js';
-import { focusedCardMetrics } from '../tools/score-studio/focusedRebalance.js';
+import { FocusedCardMetrics as focusedCardMetrics } from '../tools/score-studio/focusedRebalance.js';
 import { CardDefinitionToScoreFace } from '../src/model/cardUpgradeCp.js';
 import { GenerateItem, ScoreGeneratedItem } from '../src/model/itemGenerator.js';
 import { scoring } from '../src/content/generated/scoring.js';
