@@ -191,11 +191,9 @@
       "settings": {}
     },
     "stagger": {
-      "$note": "Poise is off in the simple ruleset; set true to bring it back.",
+      "$note": "Poise's on/off switch is enabled in content/source/features/defense/poise.json.",
       "version": "1.0.0",
-      "settings": {
-        "poise": false
-      }
+      "settings": { "$feature": "poise", "part": "profileSwitch" }
     },
     "enemy-visibility": {
       "version": "1.0.0",

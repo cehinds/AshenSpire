@@ -34,6 +34,12 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Tools and tests read templates like the game** ([#3105](https://github.com/cehinds/AshenSpire/pull/3105), `0.7.5.257`). Every tool and test that reads cards or relics now fills in template values first, and a test stops raw reads coming back. Nothing changes in play.
+- **Studio damage box ignores Necrotic** ([#3093](https://github.com/cehinds/AshenSpire/pull/3093), `0.7.5.255`). A Necrotic card's amount box in Score Studio shows its own number again. Typing a number now keeps it.
+- **Mechanics in Score Studio** ([#3094](https://github.com/cehinds/AshenSpire/pull/3094), `0.7.5.253`). Score Studio's Game content tab has a Mechanics: Defense section. Tune each defense's values and rules, read them in plain words, see mistakes and the filled tooltip at once, and start a new one from a template.
+- **Switch a defense off in its own file** ([#3101](https://github.com/cehinds/AshenSpire/pull/3101), `0.7.5.251`). Setting a defense feature off in its JSON file turns it off in fights. Poise's on/off switch now lives in its own file. Play is unchanged.
+- **Bad card data still refused** ([#3102](https://github.com/cehinds/AshenSpire/pull/3102), `0.7.5.249`). A card file with a forbidden field is rejected again instead of being read as a clean card. Nothing changes in play.
+- **New from template in Score Studio** ([#3095](https://github.com/cehinds/AshenSpire/pull/3095), `0.7.5.247`). Game content can start a new card, enemy or relic from a template and keep only what differs. Inherited values show greyed with an Override box. Nothing changes in play.
 - **Faster Blacksmith card list** ([#3096](https://github.com/cehinds/AshenSpire/pull/3096), `0.7.5.245`). The Blacksmith's upgrade list opens about a tenth faster and uses a third less memory. Nothing changes in play.
 - **Mechanic guides made from the feature files** ([#3090](https://github.com/cehinds/AshenSpire/pull/3090), `0.7.5.243`). Each defense feature's guide and folder in engine/mechanics are written from its JSON file and removed with it. Play is unchanged.
 - **Insert values in Wording** ([#3091](https://github.com/cehinds/AshenSpire/pull/3091), `0.7.5.241`). Each line in Score Studio's Wording section has a + Value list that puts a value into the text where the cursor is.

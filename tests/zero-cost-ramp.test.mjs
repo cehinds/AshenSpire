@@ -12,12 +12,13 @@ import { validateContent } from '../src/model/validate.js';
 import { validateRunShape } from '../src/model/state.js';
 import { loadAuditRuntime } from '../tools/combat-audit/runtime.mjs';
 import { makeAuditCombat } from '../tools/combat-audit/fixtures.mjs';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const profile = resolveGameProfile('core');
 const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
 const api = { ...await loadAuditRuntime('native'), registries };
 const classId = registries.classes.all()[0].id;
-const cards = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+const cards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const NEW = ['core.flick', 'core.pebbleThrow', 'core.brace', 'core.quickGuard', 'core.whetstoneNick', 'core.temperedEdge'];
 
 /** Play `plays` copies of one card in a row and report what the card itself dealt or gave each time. */

@@ -160,6 +160,38 @@ body.studio-body .ce-check {
 body.studio-body .ce-check .is-pass { color: var(--st-muted); }
 body.studio-body .ce-check .is-fail { color: var(--st-bad); font-weight: 700; }
 body.studio-body .ce-open-error { padding: var(--studio-gap-4); color: var(--st-bad); }
+body.studio-body .ce-new-bar { margin: 0 var(--studio-gap-2) var(--studio-gap-2); }
+body.studio-body .ce-new-bar:empty { display: none; }
+body.studio-body .ce-new-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--studio-gap-1);
+}
+body.studio-body .ce-template-label { color: var(--st-muted); }
+body.studio-body .ce-template-select { flex: 1 1 100px; }
+body.studio-body .ce-new-id { flex: 1 1 100%; }
+body.studio-body .ce-template-note { color: var(--st-muted); font-style: italic; }
+body.studio-body .ce-template-problem { flex-basis: 100%; color: var(--st-bad); }
+body.studio-body .ce-inherit-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--studio-gap-2);
+  min-width: 0;
+}
+body.studio-body .ce-inherit-cell > :first-child { flex: 1; min-width: 0; }
+body.studio-body .ce-field-number .ce-inherit-cell > .ce-control { flex: none; width: 110px; }
+body.studio-body .ce-override {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--studio-gap-1);
+  padding-top: 4px;
+  color: var(--st-muted);
+  font-size: 12px;
+}
+body.studio-body .ce-field.is-inherited > .ce-label { font-style: italic; opacity: 0.7; }
+body.studio-body .ce-field.is-inherited .ce-inherit-cell > :first-child { opacity: 0.5; }
 /* Where used: a narrow column beside the form, stacked under it on small screens. */
 body.studio-body .ce-form-row {
   display: flex;
@@ -215,6 +247,78 @@ body.studio-body .ce-wording { display: flex; flex-direction: column; gap: var(-
 body.studio-body .ce-token-picker { align-self: flex-start; width: auto; }
 body.studio-body .ce-preview { color: var(--st-muted); }
 body.studio-body .ce-preview-text { color: var(--st-text); }
+
+/* Mechanics sections: dense feature lines, rule rows and the panels under the form. */
+body.studio-body .ce-feature-lines {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  gap: 2px var(--studio-gap-3);
+  max-width: 520px;
+}
+body.studio-body .ce-feature-line { display: contents; }
+body.studio-body .ce-feature-line-label {
+  padding-top: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.studio-body .ce-feature-line > .ce-control {
+  width: 100%;
+  justify-self: end;
+  text-align: right;
+}
+body.studio-body .ce-feature-line > input[type="checkbox"].ce-control { width: auto; }
+body.studio-body .ce-feature-rule {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--studio-gap-1);
+  min-width: 0;
+}
+body.studio-body .ce-feature-rule > select.ce-control { flex: 0 1 200px; }
+body.studio-body .ce-feature-rule > .ce-rows { flex: 1 1 260px; min-width: 0; }
+body.studio-body .ce-feature-rule .ce-row { flex-wrap: wrap; }
+body.studio-body .ce-feature-rule .ce-row > .ce-control { min-width: 0; }
+body.studio-body .ce-feature-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--studio-gap-3);
+  max-width: 900px;
+  margin-top: var(--studio-gap-4);
+}
+body.studio-body .ce-feature-panel {
+  min-width: 0;
+  padding: var(--studio-gap-2);
+  border: 1px solid var(--st-border);
+  border-radius: var(--studio-radius);
+}
+body.studio-body .ce-feature-panel-title { font-weight: 700; margin-bottom: var(--studio-gap-1); }
+body.studio-body .ce-feature-panel-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--studio-gap-2);
+  overflow-wrap: anywhere;
+}
+body.studio-body .ce-feature-panel-line > span { flex: none; }
+body.studio-body .ce-feature-panel-line > .ce-feature-line-value {
+  flex: 1 1 120px;
+  min-width: 0;
+  text-align: right;
+}
+body.studio-body .ce-feature-mistake { color: var(--st-bad); }
+body.studio-body .ce-feature-warning { color: var(--st-warn, #e0b050); }
+body.studio-body .ce-feature-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--studio-gap-1);
+  grid-column: 1 / -1;
+}
+body.studio-body .ce-feature-actions > .ce-control { flex: 0 1 160px; }
+body.studio-body .ce-feature-message { color: var(--st-muted); }
+
 /* Balance impact: old and new CP and difficulty of unsaved edits, scored in a worker. */
 body.studio-body .ce-impact {
   margin-bottom: var(--studio-gap-3);

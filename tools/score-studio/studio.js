@@ -46,6 +46,11 @@ import { initCardEditorDock } from './cardEditorDock.js';
 import { initDeckListPanel } from './deckListPanel.js';
 import { filterMembership, deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
 import { initGalleryZoom } from './galleryZoom.js';
+import {
+    StudioOwnTokens,
+    FaceAmountFor,
+    AuthoredAmountForFace
+} from './faceAmount.js';
 import { focusedEffectOptions } from './focusedRebalance.js';
 import { createAddCardTile, CaptureCardTilePositions, animateCardInsertion } from './addCardTile.js';
 import { InitCardTemplatesUi } from './cardTemplatesUi.js';
@@ -1437,46 +1442,25 @@ function staleTextTokens(def) {
 // Owner 2026-11-24: the box is the card's own number, before the hero's bonus. The reference hero's
 // attributes and always-on gear (a Starseer's INT and focus) made Arcane Spark print 3 at any amount up
 // to 1, so 0, 1 and 2 could not be typed. The card face still shows the hero's total.
-const FACE_AMOUNT_SEARCH_MAX = 999;
 
 // The reference run with no hero bonus: no attributes, no always-on gear.
 function cardOwnFaceRules(def) {
   return { ...refContextFor(def).run, faceAttributes: {}, gearRules: [] };
 }
 
-function faceAmountFor(def, effectIndex) {
-  const binding = computeTokenBindings(def.effects || []).find((b) => b.index === effectIndex && b.field === 'amount');
-  if (!binding) return null;
-  try {
-    const value = staticCardTokens(projectEditedCard(def), studioRegistries, cardOwnFaceRules(def))[binding.token];
-    return Number.isFinite(value) ? value : null;
-  } catch {
-    return null;
-  }
+function readOwnTokens(def)
+{
+  return StudioOwnTokens(projectEditedCard(def), studioRegistries, cardOwnFaceRules(def));
 }
 
-function faceAmountAt(def, effectIndex, amount) {
-  const trial = clone(def);
-  trial.effects[effectIndex].amount = amount;
-  return faceAmountFor(trial, effectIndex);
+function faceAmountFor(def, effectIndex)
+{
+  return FaceAmountFor(def, effectIndex, readOwnTokens);
 }
 
-// The smallest authored amount whose printed number reaches the typed one (the print only rises with the
-// amount). When rounding skips the typed number, the nearer of the two neighbours wins.
-function authoredAmountForFace(def, effectIndex, wanted) {
-  if (faceAmountAt(def, effectIndex, wanted) === null) return wanted;
-  let low = 0;
-  let high = FACE_AMOUNT_SEARCH_MAX;
-  if (faceAmountAt(def, effectIndex, high) < wanted) return high;
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2);
-    if (faceAmountAt(def, effectIndex, middle) >= wanted) high = middle;
-    else low = middle + 1;
-  }
-  if (low === 0) return low;
-  const above = faceAmountAt(def, effectIndex, low);
-  const below = faceAmountAt(def, effectIndex, low - 1);
-  return wanted - below < above - wanted ? low - 1 : low;
+function authoredAmountForFace(def, effectIndex, wanted)
+{
+  return AuthoredAmountForFace(def, effectIndex, wanted, readOwnTokens);
 }
 
 function tokenLabel(token) {

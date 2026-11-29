@@ -5,7 +5,12 @@ import { CardUpgradeRules } from './cardUpgradeRules.js';
 import * as Registries from './registries.js';
 import * as State from './state.js';
 import * as Profile from './gameProfile.js';
-import { staticCardTokens, PrepareStaticCardTokenReader } from './playingCard.js';
+// Card power is tuned on the pre-element figure; only faces add the element stages.
+import {
+    staticCardTokens,
+    PrepareStaticCardTokenReader,
+    PRE_ELEMENT_TOKENS
+} from './playingCard.js';
 import { computeTokenBindings } from './validate/tokenBindings.js';
 import { BarrierPoiseFactor } from './combatRatings.js';
 import { ApplyGearCardRules, GearAlwaysOn } from './gearEffects.js';
@@ -16,8 +21,6 @@ const referencesByRegistry = new WeakMap();
 const contextCaches = new WeakMap();
 const projectedDefinitions = new WeakMap();
 const frozenPlainSubtrees = new WeakMap();
-// Card power is tuned on the pre-element figure; only faces add the element stages.
-const PRE_ELEMENT = Object.freeze({ elementStages: false });
 let defaultRegistries;
 let defaultProfile;
 const transient = new Set([
@@ -177,6 +180,22 @@ function hasLossyJson(value)
   return keys.some(key => hasLossyJson(value[key]));
 }
 
+// An own `__proto__` field stays an own field, so the kernel still refuses it.
+function CopyOwnField(target, key, value)
+{
+  if (key !== PrototypeKey)
+  {
+    target[key] = value;
+    return;
+  }
+  Object.defineProperty(target, key, {
+    value,
+    enumerable: true,
+    writable: true,
+    configurable: true,
+  });
+}
+
 // The definition without its editor-only fields, as a fresh top-level copy.
 function AuthoredFields(def)
 {
@@ -187,7 +206,7 @@ function AuthoredFields(def)
     const key = definitionKeys[keyIndex];
     if (!transient.has(key))
     {
-      authored[key] = def[key];
+      CopyOwnField(authored, key, def[key]);
     }
   }
   return authored;
@@ -221,6 +240,7 @@ const ReferenceCompletedRunIds = ['a', 'b', 'c'];
 const MaxCachedProjections = 512;
 const WholeNumberText = /^\d+$/;
 const NegativeZero = -0;
+const PrototypeKey = '__proto__';
 
 function DefaultReferenceRegistries()
 {
@@ -479,11 +499,11 @@ export function ProjectCardMechanicalValues(def, { registries, rules, projection
     }
     if (probe && !scoped.tokenReader)
     {
-      scoped.tokenReader = PrepareStaticCardTokenReader(registries, tokenRules, PRE_ELEMENT);
+      scoped.tokenReader = PrepareStaticCardTokenReader(registries, tokenRules, PRE_ELEMENT_TOKENS);
     }
     const tokens = probe
       ? scoped.tokenReader(card)
-      : staticCardTokens(card, registries, tokenRules, PRE_ELEMENT);
+      : staticCardTokens(card, registries, tokenRules, PRE_ELEMENT_TOKENS);
     const bindings = computeTokenBindings(card.effects || []);
     const values = MechanicalFieldValues(card, tokens, bindings, registries);
     for (let index = 0; index < values.length; index += 1)

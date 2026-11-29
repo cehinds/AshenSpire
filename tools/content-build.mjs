@@ -68,6 +68,7 @@ import { configSourceErrors } from './config-build.mjs';
 import { FORM_FACTORS as HUD_FORM_FACTORS } from './hud-layout-tokens.mjs';
 import { manifestIds } from './art-source.mjs';
 import { holdForCli } from './lib/build-lock.mjs';
+import { ResolveContentEntries } from './lib/content-templates.mjs';
 import { RANGES as WEAPON_RANGES } from '../src/model/combatRanges.js';
 import {
   StudioSaveDir,
@@ -298,6 +299,11 @@ function compileDir(srcDir, outDir, { write } = {}) {
     if (ext === '.csv') data = parseCsv(text, file);
     else {
       try { data = project(JSON.parse(text), file); } catch (e) { bthrow(`${file}: ${e.message}`); }
+    }
+    // Entries that extend a content template build as full entries.
+    if (ext === '.json')
+    {
+      data = ResolveContentEntries(join(srcDir, file), data);
     }
     if (name === 'weapons') checkWeaponRanges(data, file);
     if (name === 'spellTraditions') checkSpellTraditions(data, file);

@@ -1,10 +1,10 @@
+// Use main's real compiled import order: native ESM bindings hide this cycle.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { productionBundle } from './helpers/production-bundle.mjs';
 import { TagReactionCarriers } from './helpers/reaction-carriers.mjs';
 import { WithWorkedCounterHit } from './helpers/mech-b.mjs';
 
-// Use main's real compiled import order: native ESM bindings hide this cycle.
 const require = productionBundle();
 const { contentBundle } = require('src/content/index.js');
 const { createRegistries } = require('src/model/registries.js');

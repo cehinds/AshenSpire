@@ -2,7 +2,7 @@
 // Defend is 5 Block for 1 SP; Counter keeps what it gave in play before the ruling (3 Block, 1 damage).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const DEFEND_BLOCK = 5;
 const DEFEND_SP = 1;
@@ -10,7 +10,7 @@ const COUNTER_BLOCK = 3;
 const COUNTER_DAMAGE = 1;
 const REACTION_TAG = 'trait:reaction';
 
-const cards = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+const cards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const list = Array.isArray(cards) ? cards : cards.cards;
 const cardOf = id => list.find(card => card.id === id);
 const amountOf = (id, op) => cardOf(id).effects.find(effect => effect.op === op).amount;

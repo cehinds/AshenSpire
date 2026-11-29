@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { ReadComposedJson } from './lib/featureSources.mjs';
 import { uiIconId } from '../src/content/uiIcons.js';
 // Re-runnable conversion: legacy weighted `moves` enemies (content/source/act1-3Enemies.json, via the src/content/enemies/act*.js re-exports) -> enemies-module
 // pack JSON (games/ashenspire/packs/core/characters.json enemy rows, enemyCards.json, enemyRelics.json). Owner 2026-10-17,
@@ -18,7 +19,8 @@ const PACK = 'games/ashenspire/packs/core';
 const DRY = process.argv.includes('--dry');
 const json = path => JSON.parse(readFileSync(resolve(ROOT, path), 'utf8'));
 // Every module the Core bundle selects, defaults merged with bundle settings, viewed as one settings object.
-const bundleModules = () => { const b = JSON.parse(readFileSync(resolve(ROOT, 'games/ashenspire/bundles/core/bundle.json'), 'utf8'));
+// The bundle holds feature placeholders (Poise's switch), so it is read composed.
+const bundleModules = () => { const b = ReadComposedJson(ROOT, 'games/ashenspire/bundles/core/bundle.json');
   return Object.fromEntries(Object.entries(b.modules).filter(([id]) => existsSync(resolve(ROOT, 'engine/modules', id, 'defaults.json')))
     .map(([id, entry]) => [id, mergeGameSettings(JSON.parse(readFileSync(resolve(ROOT, 'engine/modules', id, 'defaults.json'), 'utf8')), entry.settings || {})])); };
 // One algorithm for players and enemies, every feature from its own module.
