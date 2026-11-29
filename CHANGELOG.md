@@ -34,10 +34,14 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Card text, Settings rows and window frames, merge train** ([#3085](https://github.com/cehinds/AshenSpire/pull/3085), `0.7.5.229`). Lands #3071, #3072 and #3081 together.
-- **Slimmer window headers and footers** ([#3081](https://github.com/cehinds/AshenSpire/pull/3081), `0.7.5.229`). Every window's title bar and button bar now sits close to its buttons, giving the content about 10 to 18px more room.
-- **Settings rows on one line** ([#3072](https://github.com/cehinds/AshenSpire/pull/3072), `0.7.5.229`). On a phone each setting keeps its name on the left and its control on the right. Long notes such as Art quality's moved into the row's hover text.
-- **Card text stays readable without art** ([#3071](https://github.com/cehinds/AshenSpire/pull/3071), `0.7.5.229`). Card body text now sits on a parchment fill, so it reads even when the card art has not loaded.
+- **Card text, Settings rows and window frames, merge train** ([#3085](https://github.com/cehinds/AshenSpire/pull/3085), `0.7.5.231`). Lands #3071, #3072 and #3081 together.
+- **Slimmer window headers and footers** ([#3081](https://github.com/cehinds/AshenSpire/pull/3081), `0.7.5.231`). Every window's title bar and button bar now sits close to its buttons, giving the content about 10 to 18px more room.
+- **Settings rows on one line** ([#3072](https://github.com/cehinds/AshenSpire/pull/3072), `0.7.5.231`). On a phone each setting keeps its name on the left and its control on the right. Long notes such as Art quality's moved into the row's hover text.
+- **Card text stays readable without art** ([#3071](https://github.com/cehinds/AshenSpire/pull/3071), `0.7.5.231`). Card body text now sits on a parchment fill, so it reads even when the card art has not loaded.
+- **Score Studio change list, Ship and Wording, merge train** ([#3086](https://github.com/cehinds/AshenSpire/pull/3086), `0.7.5.231`). Lands #3082, #3067 and #3069 together.
+- **Changes and Ship in Score Studio** ([#3082](https://github.com/cehinds/AshenSpire/pull/3082), `0.7.5.229`). Game content lists every field you changed since dev, old and new value side by side. Ship checks the data, opens the pull request and shows its link.
+- **Wording editor in Score Studio** ([#3067](https://github.com/cehinds/AshenSpire/pull/3067), `0.7.5.229`). The Game content tab has a Wording section for every line the game says. It shows a live preview, checks the copy rules and flags tokens the code does not pass.
+- **Test runner settings are in JSON** ([#3069](https://github.com/cehinds/AshenSpire/pull/3069), `0.7.5.229`). Slow, timed and run-elsewhere test lists, folders, time limit and worker count now live in `tests/registry.json`.
 - **Defenses live in one file each** ([#3061](https://github.com/cehinds/AshenSpire/pull/3061), `0.7.5.229`). Ward, Block, Bonus Poise, Poise and Staggered each keep their numbers, switches and wording in one JSON file. Play is unchanged.
 - **Card templates in Score Studio** ([#3078](https://github.com/cehinds/AshenSpire/pull/3078), `0.7.5.227`). Save a card's mechanics as a named template, then start new cards from it with Add card. Tools > Card templates renames, deletes, imports and exports them, and File > Save keeps them.
 - **Phone map bar stays guarded** ([#3075](https://github.com/cehinds/AshenSpire/pull/3075), `0.7.5.225`). New checks keep the map's bottom bar and full Enter label on 375px and 390px phones. Nothing changes in play.

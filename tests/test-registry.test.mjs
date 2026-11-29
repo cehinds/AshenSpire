@@ -9,15 +9,19 @@ import {
   CategoryFor,
   ExtractTestNames,
   FileSelection,
+  IsTestFile,
   RegistryPlan,
+  RunnerSettings,
   SkipBatches,
   TestNamePattern,
+  WalksDirectory,
 } from './helpers/test-registry.mjs';
 
 const CASES = JSON.parse(
   readFileSync(new URL('./fixtures/test-registry-cases.json', import.meta.url), 'utf8'),
 );
 const ENGINE_SUITE = 'tests/engine.test.js';
+const RUNNER_KEY = 'runner';
 
 function plainBatchesOf(files)
 {
@@ -106,6 +110,75 @@ test('the committed registry lists the engine suite and every file has a switch'
     for (const value of Object.values(entry.tests))
     {
       assert.equal(typeof value, 'boolean', `${path} test switches are true or false`);
+    }
+  }
+});
+
+function brokenRegistry(change)
+{
+  const { registry } = CASES.runner;
+  if (change === null)
+  {
+    return {};
+  }
+  return {
+    [RUNNER_KEY]: {
+      ...registry[RUNNER_KEY],
+      ...change,
+    },
+  };
+}
+
+test('runner settings read discovery, limits and lanes from the registry block', () =>
+{
+  const { registry, expected } = CASES.runner;
+  const settings = RunnerSettings(registry);
+  assert.equal(settings.discovery.suffix, expected.suffix);
+  assert.deepEqual([...settings.discovery.skipDirs], expected.skipDirs);
+  assert.deepEqual([...settings.discovery.keptDotDirs], expected.keptDotDirs);
+  assert.equal(settings.shardLimitMinutes, expected.shardLimitMinutes);
+  assert.equal(settings.windowsTestConcurrency, expected.windowsTestConcurrency);
+  for (const [lane, entries] of Object.entries(expected.lanes))
+  {
+    assert.deepEqual([...settings.lanes[lane]], entries, lane);
+  }
+});
+
+test('discovery walks and matches files the way the runner settings say', () =>
+{
+  const { discovery } = RunnerSettings(CASES.runner.registry);
+  for (const [name, walked] of Object.entries(CASES.runner.walks))
+  {
+    assert.equal(WalksDirectory(discovery, name), walked, name);
+  }
+  for (const [name, matched] of Object.entries(CASES.runner.testFiles))
+  {
+    assert.equal(IsTestFile(discovery, name), matched, name);
+  }
+});
+
+test('a missing or malformed runner block fails loudly instead of running defaults', () =>
+{
+  for (const broken of CASES.runner.broken)
+  {
+    assert.throws(
+      () => RunnerSettings(brokenRegistry(broken.change)),
+      error => error.message.includes(broken.error),
+      broken.error,
+    );
+  }
+});
+
+test('the committed registry carries a readable runner block', () =>
+{
+  const registry = JSON.parse(readFileSync(new URL('./registry.json', import.meta.url), 'utf8'));
+  const settings = RunnerSettings(registry);
+  for (const lane of Object.values(settings.lanes))
+  {
+    for (const [file, reason] of lane)
+    {
+      assert.ok(IsTestFile(settings.discovery, file), `${file} is a test file`);
+      assert.ok(reason, `${file} has its reason`);
     }
   }
 });
