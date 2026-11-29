@@ -47,6 +47,8 @@ const FEATURES_FOLDER = 'content/source/features';
 const VALUES_PATH = 'values';
 const PARTS_PATH = 'parts';
 const SPECS_PATH = 'fields';
+// A rule step's amount: the bad-token test edits the first Ward step that has one.
+const AMOUNT_KEY = 'amount';
 const RULES_TYPE = 'featureRules';
 const PARTS_TYPE = 'featureParts';
 const LIST_PART_PATH = 'parts.combat.mitigationStances';
@@ -235,7 +237,9 @@ test('a bad token is a blocking mistake on the rules; a switched-off need only w
     const badToken = '{values.noSuchValue}';
     const features = withWard((ward) =>
     {
-        ward.rules[1].do[0].amount = badToken;
+        const steps = ward.rules.flatMap((rule) => rule.do ?? []);
+        const withAmount = steps.find((step) => AMOUNT_KEY in step);
+        withAmount[AMOUNT_KEY] = badToken;
     });
     const inputs = catalogInputs(features);
     const ward = features.find((feature) => feature.id === WARD.id);
