@@ -1,5 +1,5 @@
-// tests/checkers/cardLimitsRespected.mjs — no card has more effects or drawbacks than CARD_LIMITS.
-// The limits, drawback tables and card files all come from the actionCosts config it is given.
+// tests/checkers/cardLimitsRespected.mjs — no card has more effects or drawbacks than allowed.
+// CARD_LIMITS, the drawback tables and the card files all come from the actionCosts config.
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
