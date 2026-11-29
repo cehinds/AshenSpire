@@ -53,6 +53,10 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `listValues`: providers in `listValues.js` whose values `listValue` may name.
   - `testSwitches` gives `{testsOn}` and `{testsTotal}` for a `tests/registry.json` file.
 - `fixedEntries: true`: entries are not game ids, so no Where used and no Delete.
+- An `entries` group with `each` may also name:
+  - `skipKeys`: keys of the object that are not entries (a block's own `$note`).
+  - `fieldSetBy: { key, prefix, fallback }`: each item adds `fieldSets[prefix + item[key]]`
+    after the section's fields, else `fieldSets[fallback]` (a suite's checker criteria).
 
 ### Problems on the field
 
