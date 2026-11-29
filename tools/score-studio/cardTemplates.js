@@ -115,13 +115,14 @@ function buildTemplate(
     const createdAt = existing
         ? existing.createdAt
         : now;
+    const layerIds = (artLayerIds || []).map(String);
     return {
         id,
         name,
         cardType: String(fields.type || DEFAULT_TEMPLATE_TYPE),
         createdAt,
         card: fields,
-        artLayerIds: [...new Set((artLayerIds || []).map(String))],
+        artLayerIds: [...new Set(layerIds)],
     };
 }
 
@@ -574,7 +575,8 @@ export function FreshCardId(cards, now = Date.now())
 export function MissingArtLayerIds(template, layers)
 {
     const present = new Set((layers || []).map(layer => layer.id));
-    return (template?.artLayerIds || []).filter(id => !present.has(id));
+    const recordedIds = template?.artLayerIds || [];
+    return recordedIds.filter(id => !present.has(id));
 }
 
 // Templates grouped by card type, known types first in TEMPLATE_TYPE_ORDER, then by name.
@@ -583,7 +585,8 @@ export function GroupTemplatesByType(templates)
     const groups = new Map();
     for (const template of templates || [])
     {
-        const type = template.cardType || template.card?.type || DEFAULT_TEMPLATE_TYPE;
+        const cardType = template.card?.type;
+        const type = template.cardType || cardType || DEFAULT_TEMPLATE_TYPE;
         if (!groups.has(type))
         {
             groups.set(type, []);

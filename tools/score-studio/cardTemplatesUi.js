@@ -149,6 +149,7 @@ const SELECTOR_IMPORT = attributeSelector(DATA_IMPORT);
 const SELECTOR_EXPORT = attributeSelector(DATA_EXPORT);
 const SELECTOR_CLOSE = attributeSelector(DATA_CLOSE);
 const SELECTOR_FIRST_ROW_ACTION = `${SELECTOR_LIST} ${SELECTOR_ROW_ACTION}`;
+const SELECTOR_REPLACE_CANCEL = `${SELECTOR_REPLACE_FORM} ${SELECTOR_CANCEL}`;
 
 const HTML_SPECIAL_CHARACTERS = /[&<>"']/g;
 const HTML_ESCAPES = Object.freeze({
@@ -746,11 +747,10 @@ class TemplateStore
             },
             apply: data =>
             {
-                return this.applyStoredFile(
-                    data
-                        ? TemplateFile(data.templates)
-                        : null,
-                );
+                const storedFile = data
+                    ? TemplateFile(data.templates)
+                    : null;
+                return this.applyStoredFile(storedFile);
             },
         });
     }
@@ -769,9 +769,12 @@ class TemplateStore
             : this.parse(raw);
         const problem = parsed.problem || '';
         const entries = raw?.templates;
+        const heldEntries = Array.isArray(entries)
+            ? entries
+            : [];
         this.heldProblem = problem;
         this.heldTemplates = problem
-            ? clone(Array.isArray(entries) ? entries : [])
+            ? clone(heldEntries)
             : null;
         this.state.templates = problem
             ? []
@@ -894,7 +897,8 @@ class SaveTemplateDialog
         title.textContent = StudioText('cardTemplates.saveDialog.replaceTitle', {
             name: replaceName,
         });
-        this.dialog.querySelector(`${SELECTOR_REPLACE_FORM} ${SELECTOR_CANCEL}`).focus();
+        const replaceCancel = this.dialog.querySelector(SELECTOR_REPLACE_CANCEL);
+        replaceCancel.focus();
     }
 
     open(cardId)
@@ -932,7 +936,8 @@ class SaveTemplateDialog
     submit(replace)
     {
         const { ctx, state } = this.store;
-        const card = state.cards.find(entry => entry.id === this.dialog.dataset.cardId);
+        const cardId = this.dialog.dataset.cardId;
+        const card = state.cards.find(entry => entry.id === cardId);
         if (!card)
         {
             this.dialog.close();
@@ -945,11 +950,12 @@ class SaveTemplateDialog
             this.showProblem(cardProblem);
             return;
         }
+        const nameInput = this.dialog.querySelector(SELECTOR_NAME_INPUT);
         const result = SaveCardAsTemplate(
             state.templates,
             card,
             {
-                name: this.dialog.querySelector(SELECTOR_NAME_INPUT).value,
+                name: nameInput.value,
                 artLayerIds: ctx.artLayerIdsFor(card),
                 replace,
             },
@@ -1216,7 +1222,8 @@ class TemplateManager
         {
             return;
         }
-        const id = button.closest(SELECTOR_ROW_ID).dataset.templateId;
+        const row = button.closest(SELECTOR_ROW_ID);
+        const id = row.dataset.templateId;
         const action = button.dataset.templateAction;
         this.dialog.querySelector(SELECTOR_ERROR).textContent = '';
         if (action === ACTION_CANCEL)
@@ -1270,9 +1277,11 @@ class TemplateManager
         }
         this.mode = MODE_LIST;
         this.store.commit(result.templates);
-        this.dialog.querySelector(rowActionSelector(id, ACTION_RENAME))?.focus();
+        const renameButton = this.dialog.querySelector(rowActionSelector(id, ACTION_RENAME));
+        renameButton?.focus();
         const renamed = this.store.find(id);
-        this.store.ctx.toast(StudioText('cardTemplates.toasts.renamed', { name: renamed?.name }));
+        const message = StudioText('cardTemplates.toasts.renamed', { name: renamed?.name });
+        this.store.ctx.toast(message);
     }
 
     firstFocusTarget()
