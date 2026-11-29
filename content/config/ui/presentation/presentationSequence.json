@@ -208,7 +208,36 @@
     "messages": {
       "duration": "Sequence duration must be {min} to {max} ms",
       "poses": "Choose {min} to {max} pose frames",
-      "tooManyClips": "Too many effects (maximum {max})"
+      "tooManyClips": "Too many effects (maximum {max})",
+      "unsupportedVersion": "Unsupported project version",
+      "projectIdentity": "Project needs a safe ID and name",
+      "unknownActor": "Unknown character",
+      "anchors": "Anchors must be normalized stage positions",
+      "clipIds": "Effect IDs must be safe and unique",
+      "missingEffect": "Missing effect: {effect}",
+      "unknownCue": "Unknown cue or anchor: {id}",
+      "clipDimensions": "Invalid effect dimensions/timing: {id}",
+      "clipOptions": "Invalid effect layer/options: {id}",
+      "bindings": "Invalid bindings",
+      "bindingIds": "Binding IDs must be safe and unique",
+      "bindingTags": "Invalid tags: {id}",
+      "binding": "Invalid binding: {id}",
+      "bindingPayment": "Invalid payment: {id}",
+      "assets": "Invalid package assets",
+      "embeddedImage": "Invalid embedded image: {key}",
+      "dependencies": "Invalid package dependencies",
+      "missingPose": "Missing character pose",
+      "bindingReasons": {
+        "disabled": "disabled",
+        "provider": "provider differs",
+        "kind": "object kind differs",
+        "objectId": "object ID differs",
+        "event": "event differs",
+        "requiredTags": "required tags missing",
+        "optionalTags": "no optional tag matched",
+        "excludedTag": "excluded tag present",
+        "payment": "payment condition not met"
+      }
     }
   }
 }
