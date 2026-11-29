@@ -220,110 +220,10 @@
     },
     "tooltip": "Takes {tv.pct}% more damage from ritual and blight attacks. Stacks with Vulnerable. {decay.duration} turns."
   },
-  {
-    "id": "crimsonBlight",
-    "fluxPerTurn": 1,
-    "tint": "var(--rot)",
-    "name": "Crimson Blight",
-    "icon": "blight",
-    "stackMode": "add",
-    "decay": {
-      "duration": 3
-    },
-    "hooks": [
-      {
-        "on": "ownerTurnStart",
-        "do": [
-          {
-            "op": "loseHp",
-            "target": "owner",
-            "amount": {
-              "f": "stacks",
-              "status": "crimsonBlight",
-              "of": "owner"
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "At the start of its turn, loses HP equal to Blight stacks (ignores Block). Stacks do not tick down; the Blight expires entirely after 3 turns. Re-applying adds stacks and refreshes the duration."
-  },
-  {
-    "id": "necroticBlight",
-    "tint": "var(--rot)",
-    "name": "Necrotic Blight",
-    "icon": "blight",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "ownerTurnStart",
-        "do": [
-          {
-            "op": "loseHp",
-            "target": "owner",
-            "amount": {
-              "f": "stacks",
-              "status": "necroticBlight",
-              "of": "owner"
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "At the start of its turn, loses HP equal to Necrotic Blight stacks (ignores Block). Applied by Necrotic damage. Stacks do not tick down and it lasts the whole fight; only a cleanse removes it."
-  },
-  {
-    "id": "burn",
-    "fluxPerTurn": 1,
-    "tint": "var(--ember)",
-    "name": "Burn",
-    "icon": "burn",
-    "stackMode": "add",
-    "decay": "perTurnEnd",
-    "hooks": [
-      {
-        "on": "ownerTurnStart",
-        "do": [
-          {
-            "op": "loseHp",
-            "target": "owner",
-            "amount": {
-              "f": "stacks",
-              "status": "burn",
-              "of": "owner"
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "At the start of its turn, loses HP equal to Burn stacks (ignores Block). One stack burns out each turn."
-  },
-  {
-    "id": "regen",
-    "tint": "var(--grace)",
-    "name": "Regen",
-    "icon": "regen",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "ownerTurnStart",
-        "do": [
-          {
-            "op": "heal",
-            "target": "owner",
-            "amount": {
-              "f": "stacks",
-              "status": "regen",
-              "of": "owner"
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "At the start of its turn, heals HP equal to Regen stacks. Lasts the whole fight."
-  },
+  { "id": "crimsonBlight", "$feature": "crimsonBlight", "part": "status" },
+  { "id": "necroticBlight", "$feature": "necroticBlight", "part": "status" },
+  { "id": "burn", "$feature": "burn", "part": "status" },
+  { "id": "regen", "$feature": "regen", "part": "status" },
   {
     "id": "madness",
     "name": "Madness",
@@ -1055,30 +955,7 @@
     "tooltip": "At the start of your next turn: gain 4 Block per stack."
   },
   { "id": "prepared", "$feature": "prepared", "part": "status" },
-  {
-    "id": "venom",
-    "name": "Venom",
-    "icon": "madness",
-    "stackMode": "add",
-    "decay": "perTurnEnd",
-    "hooks": [
-      {
-        "on": "ownerTurnStart",
-        "do": [
-          {
-            "op": "loseHp",
-            "target": "owner",
-            "amount": {
-              "f": "stacks",
-              "status": "venom",
-              "of": "owner"
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "At turn start, lose HP equal to Venom. 1 stack expires each turn."
-  },
+  { "id": "venom", "$feature": "venom", "part": "status" },
   {
     "id": "afterimage",
     "name": "Afterimage",
