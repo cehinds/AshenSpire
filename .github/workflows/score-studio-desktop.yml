@@ -6,6 +6,11 @@ name: score studio desktop
 on:
   push:
     branches: [dev, test, release]
+  # A pull request that changes the app builds and smoke-tests it, publishing nothing.
+  pull_request:
+    paths:
+      - desktop/studio/**
+      - .github/workflows/score-studio-desktop.yml
   workflow_dispatch:
     inputs:
       channel:
@@ -15,14 +20,14 @@ on:
 
 # A newer push to the same branch makes the older build stale.
 concurrency:
-  group: score-studio-desktop-${{ github.ref_name }}
+  group: score-studio-desktop-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 env:
-  CHANNEL: ${{ inputs.channel || github.ref_name }}
+  CHANNEL: ${{ inputs.channel || (github.event_name == 'pull_request' && 'dev') || github.ref_name }}
   OUT_DIR: build/score-studio-desktop
 
 jobs:
@@ -75,7 +80,7 @@ jobs:
   # release stages (and on a hand dispatch), not on every dev push.
   smoke:
     needs: build
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_name != 'dev')
+    if: github.event_name != 'push' || github.ref_name != 'dev'
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
