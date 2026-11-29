@@ -94,7 +94,9 @@ test('every functional job depends on the stage decision and is gated on its fun
     // A shard job also needs the plan job, which reads its matrix; the stage decision comes first.
     const needsStage = /\n    needs: (?:stage|\[stage(?:, [\w-]+)+\])\n/;
     assert.match(job, needsStage, `${name} does not need the stage job`);
-    assert.match(job, /if: \$\{\{ needs\.stage\.outputs\.functional == 'true' \}\}/, `${name} is not gated on needs.stage.outputs.functional`);
+    // MECHANIC_TESTS gates the simulation job while mechanic tests are off (tests/README.md).
+    const functionalGate = /if: \$\{\{ needs\.stage\.outputs\.functional == 'true'(?: && vars\.MECHANIC_TESTS == 'on')? \}\}/;
+    assert.match(job, functionalGate, `${name} is not gated on needs.stage.outputs.functional`);
     assert.doesNotMatch(job, /github\.ref_name != 'release'/, `${name} still decides its stage from the ref`);
   }
   const stage = all.get('stage');
