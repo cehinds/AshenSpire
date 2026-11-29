@@ -91,6 +91,8 @@
     "installRoot": "Programs",
     "userDataFolder": "ScoreStudio",
     "uninstallerName": "Uninstall.exe",
+    "installLog": "install-files.log",
+    "installerFilesName": "installer-files.nsh",
     "versionParts": 4
   },
   "updateCheck": {

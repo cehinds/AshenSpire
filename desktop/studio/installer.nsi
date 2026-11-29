@@ -4,9 +4,11 @@
 ; every value below with -D; do not run makensis on this file by hand.
 ;
 ; Installs per user (no administrator prompt) into
-; %LOCALAPPDATA%\Programs\Score Studio. /S installs silently, /D=<dir> picks the folder.
-; The uninstaller removes the install folder, and asks before it removes the
-; workspace in %APPDATA%\ScoreStudio, which holds the user's edits.
+; %LOCALAPPDATA%\Programs\Score Studio. /S installs silently, /D=<dir> picks the folder;
+; the folder always ends in the product name, so a chosen parent such as D:\Tools is
+; never the install folder itself. The installer logs every file and folder it creates,
+; and the uninstaller removes only those, then the folder if it is empty. It asks before
+; it removes the workspace in %APPDATA%\ScoreStudio, which holds the user's edits.
 
 !macro Need NAME
   !ifndef ${NAME}
@@ -25,6 +27,8 @@
 !insertmacro Need USER_DATA_FOLDER
 !insertmacro Need UNINSTALLER_NAME
 !insertmacro Need SIZE_KB
+!insertmacro Need INSTALL_LOG
+!insertmacro Need INSTALLER_FILES
 
 Unicode true
 ManifestDPIAware true
@@ -36,6 +40,7 @@ AllowSkipFiles off
 
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
+!include "${INSTALLER_FILES}"
 
 Name "${APP_NAME}"
 OutFile "${OUTFILE}"
@@ -54,6 +59,7 @@ VIAddVersionKey "CompanyName" "${PUBLISHER}"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
 
 !insertmacro MUI_PAGE_COMPONENTS
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE DirectoryLeave
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -68,20 +74,69 @@ VIAddVersionKey "CompanyName" "${PUBLISHER}"
   Sleep 1000
 !macroend
 
+; A chosen folder gets the product folder appended, so the uninstaller never owns a
+; folder the user already had (D:\Tools becomes D:\Tools\Score Studio).
+!macro EnsureProductFolder
+  StrCpy $R2 $INSTDIR 1 -1
+  ${If} $R2 == "\"
+    StrCpy $INSTDIR $INSTDIR -1
+  ${EndIf}
+  StrLen $R3 "\${APP_NAME}"
+  StrCpy $R2 $INSTDIR "" -$R3
+  ${If} $R2 != "\${APP_NAME}"
+    StrCpy $INSTDIR "$INSTDIR\${APP_NAME}"
+  ${EndIf}
+!macroend
+
+Function DirectoryLeave
+  !insertmacro EnsureProductFolder
+FunctionEnd
+
+; Removes what the install log lists (files, then folders deepest first), never more.
+!macro RemoveLoggedFiles
+  ClearErrors
+  FileOpen $R0 "$INSTDIR\${INSTALL_LOG}" r
+  ${IfNot} ${Errors}
+    ${Do}
+      ClearErrors
+      FileRead $R0 $R1
+      ${If} ${Errors}
+        ${Break}
+      ${EndIf}
+      StrCpy $R1 $R1 -2
+      StrCpy $R2 $R1 1
+      StrCpy $R3 $R1 "" 2
+      ${If} $R3 != ""
+        ${If} $R2 == "F"
+          Delete "$INSTDIR\$R3"
+        ${ElseIf} $R2 == "D"
+          RMDir "$INSTDIR\$R3"
+        ${EndIf}
+      ${EndIf}
+    ${Loop}
+    FileClose $R0
+  ${EndIf}
+  Delete "$INSTDIR\${INSTALL_LOG}"
+  Delete "$INSTDIR\${UNINSTALLER_NAME}"
+  RMDir "$INSTDIR"
+!macroend
+
 Section "${APP_NAME}" SecApp
   SectionIn RO
   !insertmacro CloseRunningApp
+  !insertmacro EnsureProductFolder
 
-  ; An earlier install of this app in this folder is replaced whole; any other
-  ; folder is only written into, never emptied.
+  ; An earlier install of this app in this folder is replaced by removing what it
+  ; logged; anything else in the folder is left alone.
   ReadRegStr $0 HKCU "${UNINST_KEY}" "InstallLocation"
   ${If} $0 == $INSTDIR
-  ${AndIf} ${FileExists} "$INSTDIR\${APP_EXE}"
-    RMDir /r "$INSTDIR"
+    !insertmacro RemoveLoggedFiles
   ${EndIf}
 
   SetOutPath "$INSTDIR"
-  File /r "${APP_DIR}\*.*"
+  FileOpen $9 "$INSTDIR\${INSTALL_LOG}" w
+  !insertmacro InstallTree
+  FileClose $9
   WriteUninstaller "$INSTDIR\${UNINSTALLER_NAME}"
 
   CreateDirectory "$SMPROGRAMS\${APP_NAME}"
@@ -108,10 +163,7 @@ SectionEnd
 Section "Uninstall"
   !insertmacro CloseRunningApp
 
-  ; Only a folder that holds this app is removed, never a folder the user picked.
-  ${If} ${FileExists} "$INSTDIR\${APP_EXE}"
-    RMDir /r "$INSTDIR"
-  ${EndIf}
+  !insertmacro RemoveLoggedFiles
 
   Delete "$DESKTOP\${APP_NAME}.lnk"
   Delete "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk"

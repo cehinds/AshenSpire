@@ -26,6 +26,7 @@ import {
   readdirSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +46,9 @@ const MAKENSIS_CANDIDATES = [
 const PACKAGER_IGNORES = [
   '^/(build-installer\\.mjs|installer\\.nsi|build|snapshot)(/|$)',
 ];
+const NSIS_NEWLINE = '\r\n';
+const LOG_FILE_TAG = 'F';
+const LOG_DIR_TAG = 'D';
 const BYTES_PER_KB = 1024;
 const BYTES_PER_MB = 1e6;
 const USAGE_EXIT = 2;
@@ -279,6 +283,76 @@ function FolderSizeKb(folder)
   return Math.ceil(bytes / BYTES_PER_KB);
 }
 
+// Relative paths with `/`, split into files and folders.
+function ListTree(folder, relative = '')
+{
+  const found = { files: [], dirs: [] };
+  for (const entry of readdirSync(join(folder, relative), { withFileTypes: true }))
+  {
+    const path = relative ? `${relative}/${entry.name}` : entry.name;
+    if (!entry.isDirectory())
+    {
+      found.files.push(path);
+      continue;
+    }
+    const inner = ListTree(folder, path);
+    found.dirs.push(path, ...inner.dirs);
+    found.files.push(...inner.files);
+  }
+  return found;
+}
+
+// NSIS treats `$` as an escape inside a quoted string.
+function NsisText(path)
+{
+  return path.replaceAll('$', '$$$$').replaceAll('/', '\\');
+}
+
+function LogLine(tag, path)
+{
+  return `    FileWrite $9 "${tag}|${NsisText(path)}$\\r$\\n"`;
+}
+
+function DirectoryDepth(path)
+{
+  return path.split('/').length;
+}
+
+function ParentOf(path)
+{
+  return path.split('/').slice(0, -1).join('/');
+}
+
+function FolderLines(folder, files)
+{
+  const target = folder ? `$INSTDIR\\${NsisText(folder)}` : '$INSTDIR';
+  const lines = [`    SetOutPath "${target}"`];
+  for (const path of files.filter((file) => ParentOf(file) === folder))
+  {
+    lines.push(`    File "\${APP_DIR}\\${NsisText(path)}"`);
+    lines.push(LogLine(LOG_FILE_TAG, path));
+  }
+  return lines;
+}
+
+// The install list: File lines per folder, plus the log the uninstaller reads back
+// (files first, then folders deepest first, so each folder is empty when it is removed).
+function WriteInstallerFiles(stageFolder)
+{
+  const { files, dirs } = ListTree(APP);
+  const lines = ['!macro InstallTree'];
+  for (const folder of ['', ...[...dirs].sort()])
+  {
+    lines.push(...FolderLines(folder, files));
+  }
+  const deepestFirst = [...dirs].sort((a, b) => DirectoryDepth(b) - DirectoryDepth(a));
+  deepestFirst.forEach((path) => lines.push(LogLine(LOG_DIR_TAG, path)));
+  lines.push('!macroend', '');
+  const target = join(stageFolder, INSTALLER.installerFilesName);
+  writeFileSync(target, lines.join(NSIS_NEWLINE));
+  return target;
+}
+
 function FindMakensis()
 {
   const found = MAKENSIS_CANDIDATES.find(
@@ -291,7 +365,7 @@ function FindMakensis()
   return found;
 }
 
-function MakensisDefines(setup, version)
+function MakensisDefines(setup, version, installerFiles)
 {
   const defines = {
     APP_NAME: CONFIG.appName,
@@ -306,6 +380,8 @@ function MakensisDefines(setup, version)
     USER_DATA_FOLDER: INSTALLER.userDataFolder,
     UNINSTALLER_NAME: INSTALLER.uninstallerName,
     SIZE_KB: String(FolderSizeKb(APP)),
+    INSTALL_LOG: INSTALLER.installLog,
+    INSTALLER_FILES: installerFiles,
   };
   return Object.entries(defines).map(([key, value]) => `-D${key}=${value}`);
 }
@@ -313,11 +389,12 @@ function MakensisDefines(setup, version)
 function BuildSetup(version)
 {
   const setup = join(OUT, `${INSTALLER.setupPrefix}${version}.exe`);
+  const installerFiles = WriteInstallerFiles(join(OUT, INSTALLER.stageFolder));
   Run(FindMakensis(), [
     '-V3',
     '-INPUTCHARSET',
     'UTF8',
-    ...MakensisDefines(setup, version),
+    ...MakensisDefines(setup, version, installerFiles),
     NSIS_SCRIPT,
   ]);
   const fixed = join(OUT, CONFIG.assets.installer);
