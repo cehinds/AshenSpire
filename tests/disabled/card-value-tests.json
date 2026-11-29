@@ -240,12 +240,6 @@
         "kind": "ownerPending",
         "reason": "Owner will set these upgrades in Score Studio (2026-11-28): drivingThrust, glimpse, galePush, galePull, pebbleThrow, whetstoneNick, spark, hallowedWard, jolt, stormLash"
       }
-    ],
-    "tools/card-components.test.mjs": [
-      {
-        "name": "the generated module for the real layout stays small",
-        "kind": "cardValue"
-      }
     ]
   }
 }
