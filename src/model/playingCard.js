@@ -71,7 +71,6 @@ import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
 import { cardIsMagical } from './attackCardDamage.js';
 import { ChannelWeight } from './damageChannels.js';
 import { ResolveCarrierDamageType } from './carrierDamageType.js';
-import { FirstPlayDamage } from './cardFirstPlayDamage.js';
 
 const freeze = (value) => Object.freeze(value);
 const HOSTILE_HP_LOSS = Object.freeze({
@@ -450,47 +449,11 @@ export function PrepareStaticCardTokenReader(registries, rules) {
   };
   return def => readStaticTokens(def, registries, rules, prepared);
 }
-const FACE_DAMAGE_OP = 'damage';
-const FACE_DAMAGE_FIELD = 'amount';
-const PHYSICAL_CAMP = 'physical';
-
-// An element packet face splits its figure in two, so it keeps the split reading below.
-function IsPacketFace(def, faceProfile)
-{
-  const share = magicShareOf(faceProfile) || 0;
-  return faceProfile.camp === PHYSICAL_CAMP
-    && def.ratingId === undefined
-    && Number.isFinite(def.magicShare)
-    && share > 0
-    && share < 1;
-}
-
-// A run's face prints the hit combat deals when the card is played, from the same offense chain,
-// with no enemy; a fight's faces keep the pre-stance baseline their colours compare against.
-function ApplyFirstPlayDamage(tokens, tokenBindings, def, registries, rules, prepared, faceProfile)
-{
-  if (!Array.isArray(rules?.deck) || IsPacketFace(def, faceProfile))
-  {
-    return;
-  }
-  const index = (def.effects || []).findIndex(effect => effect.op === FACE_DAMAGE_OP);
-  const binding = tokenBindings.find(row => row.index === index && row.field === FACE_DAMAGE_FIELD);
-  if (!binding || typeof tokens[binding.token] !== 'number')
-  {
-    return;
-  }
-  const hit = FirstPlayDamage(rules, registries, def, prepared);
-  if (Number.isFinite(hit))
-  {
-    tokens[binding.token] = hit;
-  }
-}
 function readStaticTokens(def, registries, rules, prepared) {
   const tokens = {};
   // A live definition already contains combat Gear and charged effects. Compare it with
   // the same selected card before that projection, retaining its rank and upgrades.
   if (rules?.faceDefinition && rules.faceDefinition.id === def.id) def = rules.faceDefinition;
-  const ungeared = def;
   // Owner, 2026-11-18: always-on gear (a Sword's +1, a Heavy set's Block) is in the baseline face; triggered gear is not (it colours in the fight).
   const gear = rules?.gearRules ? { rules: rules.gearRules, state: rules.gearState || {} } : rules?.loadout ? GearAlwaysOn(registries, rules) : null;
   if (gear?.rules.length) def = ApplyGearCardRules(gear.rules, def, gear.state);
@@ -589,7 +552,6 @@ function readStaticTokens(def, registries, rules, prepared) {
       }
     }
   }
-  ApplyFirstPlayDamage(tokens, tokenBindings, ungeared, registries, rules, prepared, faceProfile);
   // An element packet hit (owner, 2026-11-19; a physical card with a magic share and no rating of its own) prints its physical part in {damage} and
   // its magic part in {packet}: STR on the first, INT / Power on the second, the same two stages the receipt reads.
   const packetIndex = effects.findIndex(effect => effect.op === 'damage' && typeof constant(effect.amount) === 'number');
