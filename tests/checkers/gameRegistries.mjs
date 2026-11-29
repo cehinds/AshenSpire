@@ -1,4 +1,4 @@
-// tests/checkers/gameRegistries.mjs — the profile and registries the game builds for a profile config.
+// tests/checkers/gameRegistries.mjs — the profile and registries the game builds.
 // Checkers compare these engine-built objects with the JSON the game reads; one build per profile.
 
 import { contentBundle } from '../../src/content/index.js';
@@ -22,15 +22,20 @@ function builtGame(profileSource)
   };
 }
 
-function gameFor(configs, name)
+// The game's { profile, registries } for a profile id or author object, built once per text.
+export function ProfileGame(profileSource)
 {
-  const profileSource = SingleData(configs, name);
   const key = JSON.stringify(profileSource);
   if (!builtByProfile.has(key))
   {
     builtByProfile.set(key, builtGame(profileSource));
   }
   return builtByProfile.get(key);
+}
+
+function gameFor(configs, name)
+{
+  return ProfileGame(SingleData(configs, name));
 }
 
 // The game's resolved profile for the profile source the named config holds.
@@ -43,4 +48,13 @@ export function GameProfile(configs, name)
 export function GameRegistries(configs, name)
 {
   return gameFor(configs, name).registries;
+}
+
+// Every class a classUnlocks config names: the starting classes, then the unlock sequence.
+export function UnlockClassIds(classUnlocks)
+{
+  return [
+    ...classUnlocks.initial,
+    ...classUnlocks.sequence,
+  ];
 }
