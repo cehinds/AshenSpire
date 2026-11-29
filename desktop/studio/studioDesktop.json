@@ -78,6 +78,21 @@
     "port": 4183,
     "readyTimeoutMs": 20000
   },
+  "installer": {
+    "$note": "The Windows installer build (desktop/studio/build-installer.mjs, installer.nsi).",
+    "publisher": "cehinds",
+    "packager": "@electron/packager@18",
+    "packagedName": "ScoreStudio",
+    "outFolder": "build/score-studio-desktop",
+    "stageFolder": "installer-stage",
+    "appFolder": "app",
+    "packagerOutFolder": "electron",
+    "setupPrefix": "ScoreStudio-Setup-",
+    "installRoot": "Programs",
+    "userDataFolder": "ScoreStudio",
+    "uninstallerName": "Uninstall.exe",
+    "versionParts": 4
+  },
   "updateCheck": {
     "timeoutMs": 15000
   }
