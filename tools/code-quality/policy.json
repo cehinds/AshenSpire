@@ -50,7 +50,13 @@
     "src/model/features/featureMigrations.js",
     "tests/save-feature-migrations.test.mjs",
     "src/model/features/featureMigrationCodes.js",
-    "src/model/features/featureMigrationOps.js"
+    "src/model/features/featureMigrationOps.js",
+    "tests/blacksmith-in-place.test.mjs",
+    "tests/deck-editor-in-place.test.mjs",
+    "tests/shop-chest-card-inspect.test.mjs",
+    "tests/hit-tables.test.mjs",
+    "tests/ci-stage-placement.test.mjs",
+    "tests/tools-reachability.test.mjs"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
