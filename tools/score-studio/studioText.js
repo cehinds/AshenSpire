@@ -3,10 +3,12 @@
 import { FillTemplate } from '../../src/model/textTemplate.js';
 import { LookUpPath } from '../../src/model/valuePath.js';
 import menusText from './studioText/menus.json' with { type: 'json' };
+import cardsTabText from './studioText/cardsTab.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
     {
         menus: menusText,
+        cardsTab: cardsTabText,
     },
 );
 
