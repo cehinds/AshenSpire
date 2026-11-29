@@ -15,10 +15,20 @@ import {
 } from './checker-cases.mjs';
 
 const DEFAULT_CASE_LANE = SuiteLanes.core;
+// Only these lanes have a case test file; any other lane would never run its case.
+const KNOWN_CASE_LANES = new Set([
+  SuiteLanes.core,
+  SuiteLanes.slow,
+]);
 
 function caseLane(checkerCase)
 {
-  return checkerCase.lane ?? DEFAULT_CASE_LANE;
+  const lane = checkerCase.lane ?? DEFAULT_CASE_LANE;
+  if (!KNOWN_CASE_LANES.has(lane))
+  {
+    throw new Error(`checker case ${checkerCase.name} names unknown lane ${lane}`);
+  }
+  return lane;
 }
 
 function caseOutcome(checkerCase)

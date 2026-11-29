@@ -27,7 +27,7 @@ function allClassesUnlockedMeta(registries)
 {
   const profile = registries.gameProfile;
   const sequence = gameContent(profile, CLASS_UNLOCKS_CONTENT)?.sequence ?? [];
-  const completedRunIds = sequence.map((classId, step) => `${UNLOCK_RUN_PREFIX}${step}`);
+  const completedRunIds = Array.from(sequence.keys(), step => `${UNLOCK_RUN_PREFIX}${step}`);
   return {
     gameProfileUnlocks: {
       [profile.id]: { completedRunIds },
