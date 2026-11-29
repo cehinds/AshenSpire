@@ -244,16 +244,6 @@
         "kind": "mechanicNeedsFixture"
       }
     ],
-    "tests/core-card-upgrade-choices-tags.test.mjs": [
-      {
-        "name": "an element step carries the exposure an authored card of that school builds, so combat reads both",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "an element-stepped Strike with a slashing weapon adds a fire packet to its slashing hit in combat; an un-stepped one stays physical",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/core-card-upgrade-invariants.test.mjs": [
       {
         "name": "real Core cards at ranks 1, 3 and 10: caps, the +100% guard, loseHp, cost rules and \"every step changes something\" hold for 10 seeds x 10 upgrades",
