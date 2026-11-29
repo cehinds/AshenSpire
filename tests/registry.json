@@ -10432,6 +10432,20 @@
         "a status feature without a statusId is named": true
       }
     },
+    "tests/feature-damage-over-time.test.mjs": {
+      "category": "general",
+      "$note": "The damage-over-time statuses live in content/source/features/damageOverTime/; their old homes",
+      "on": true,
+      "tests": {
+        "the family holds exactly the damage-over-time members": true,
+        "every member fills its status row with no token left": true,
+        "each placeholder in the old homes resolves to a filled part": true,
+        "Core Burn element numbers come from the Burn feature values": true,
+        "member rules read as plain sentences with no token or problem left": true,
+        "a turn-start loss in the rules is the loss the engine takes": true,
+        "Score Studio has a Mechanics section for the family folder": true
+      }
+    },
     "tests/feature-mechanic-folders.test.mjs": {
       "category": "general",
       "$note": "Each feature's engine/mechanics folder is the one tools/mechanics-generate.mjs plans from its",
