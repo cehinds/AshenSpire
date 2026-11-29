@@ -23,7 +23,8 @@ const OLD_RUNTIME = `sha256:${'a'.repeat(64)}`;
 const NEW_RUNTIME = `sha256:${'b'.repeat(64)}`;
 const MERGED_AWAY_RUNTIME = `sha256:${'c'.repeat(64)}`;
 const FEATURE_ID = 'ward';
-const CHANGED_DEFAULT = 7;
+const CHANGED_MINIMUM = 1;
+const REWORDED_LABEL = 'layer';
 
 function featureCatalog()
 {
@@ -46,7 +47,7 @@ function recordedHistory(catalog, hostRuntime)
 
 function changeWardModel(catalog)
 {
-    catalog.features[FEATURE_ID].model.stacks.default = CHANGED_DEFAULT;
+    catalog.features[FEATURE_ID].model.stacks.minimum = CHANGED_MINIMUM;
     return catalog;
 }
 
@@ -158,6 +159,25 @@ test('a saved-model change without a modelVersion raise fails with the features.
         featureCatalog: changed,
     });
     assert.deepEqual(checked, [`${FEATURE_ID}: ${expected}`]);
+});
+
+test('a reworded label leaves the saved shape and passes without a raise', () =>
+{
+    const catalog = featureCatalog();
+    const history = recordedHistory(catalog, OLD_RUNTIME);
+    const reworded = structuredClone(catalog);
+    reworded.features[FEATURE_ID].model.stacks.label = REWORDED_LABEL;
+    const inputs = {
+        history,
+        currentRuntime: OLD_RUNTIME,
+        featureCatalog: reworded,
+    };
+    assert.deepEqual(RuntimeHistoryProblems(inputs), []);
+    const advanced = AdvanceRuntimeHistory({
+        ...inputs,
+        lockRuntimes: [OLD_RUNTIME],
+    });
+    assert.deepEqual(advanced.featureModels, history.featureModels);
 });
 
 test('a raised modelVersion records the new saved-model hash', () =>

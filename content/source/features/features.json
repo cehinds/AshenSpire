@@ -69,6 +69,14 @@
       ]
     }
   },
+  "runtimeHistory": {
+    "$note": "How the game-config build keeps games/ashenspire/runtime-history.json. A feature's saved-model hash covers only these keys of each model field (and the field names), so rewording a label needs no modelVersion raise.",
+    "savedShapeKeys": [
+      "type",
+      "minimum",
+      "savedAt"
+    ]
+  },
   "problems": {
     "unknownTemplate": "{name} is not a template.",
     "templateCycle": "Template {name} extends itself.",

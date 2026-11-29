@@ -124,7 +124,8 @@
     { "hash": "sha256:a8dd5f6ad6b903aade4671ac2532fed89ef5a38e80be5420077593e7d3032024", "note": "Added by the game-config build when the runtime hash moved." },
     { "hash": "sha256:b79156d5e2888a9529e849fcde159356e98de4375fd22a29e7dac77ee52a9f80", "note": "Added by the game-config build when the runtime hash moved." },
     { "hash": "sha256:26b1b0c446b58265c9a7c6264f824e0455cef63f7ea8ee5f937aac06049ad85e", "note": "Added by the game-config build when the runtime hash moved." },
-    { "hash": "sha256:f7d6e7776d918284bb50931727ea6f588c8b9b0c93270ccb1662aa87cec95fb8", "note": "Added by the game-config build when the runtime hash moved." }
+    { "hash": "sha256:f7d6e7776d918284bb50931727ea6f588c8b9b0c93270ccb1662aa87cec95fb8", "note": "Added by the game-config build when the runtime hash moved." },
+    { "hash": "sha256:478fd5c20a9adb48339d241cdaf041143dcd953268b887a54ee585651d77d18b", "note": "Added by the game-config build when the runtime hash moved." }
   ],
   "hostRuntimes": [
     { "hash": "sha256:5311c2f843c0f42ef94e4b8ab0f4050400fdbc383c4c2395ef14bb563453801d", "note": "The canonical Wisdom, Intelligence and Recurring registry additions." },
@@ -153,24 +154,25 @@
     { "hash": "sha256:3712351280ca7e38b6f6d38a646dc7f67c93bc786c00f4a184f456bf0c5bc3fa", "note": "Modifier features (Strength, Weak, Vulnerable and the rest) get feature files; no rule changed." },
     { "hash": "sha256:2f90acb0539958711992394e73bf6569b4fda120d36616c0f4975d72d8412c2a", "note": "Feature model versions and migration steps join the feature files; no rule changed." },
     { "hash": "sha256:f8006611b2f6242ff757e7e6e647d08d1d88b666867a4ec58d3fe2faca45f63f", "note": "Added by the game-config build when the runtime hash moved." },
-    { "hash": "sha256:478fd5c20a9adb48339d241cdaf041143dcd953268b887a54ee585651d77d18b", "note": "Added by the game-config build when the runtime hash moved." }
+    { "hash": "sha256:478fd5c20a9adb48339d241cdaf041143dcd953268b887a54ee585651d77d18b", "note": "Added by the game-config build when the runtime hash moved." },
+    { "hash": "sha256:96e5ebece95715b09d8fb2927b69d8351ed1db95e614b881b78f7b5ccdf4f2a8", "note": "Added by the game-config build when the runtime hash moved." }
   ],
   "featureModels": {
-    "barrier": { "modelVersion": 1, "modelHash": "sha256:de17b09d8314ef99f99c53d435d99e22d2153660d4f784533e2113fb51d45507" },
-    "block": { "modelVersion": 1, "modelHash": "sha256:0737ac547e1a56d8646ff69bfc84c34c47ab8cfdfd52c27659615ce72cf06ab5" },
-    "dexterity": { "modelVersion": 1, "modelHash": "sha256:de17b09d8314ef99f99c53d435d99e22d2153660d4f784533e2113fb51d45507" },
-    "fireVulnerable": { "modelVersion": 1, "modelHash": "sha256:de17b09d8314ef99f99c53d435d99e22d2153660d4f784533e2113fb51d45507" },
-    "frail": { "modelVersion": 1, "modelHash": "sha256:de17b09d8314ef99f99c53d435d99e22d2153660d4f784533e2113fb51d45507" },
-    "magicVulnerable": { "modelVersion": 1, "modelHash": "sha256:de17b09d8314ef99f99c53d435d99e22d2153660d4f784533e2113fb51d45507" },
-    "multiHit": { "modelVersion": 1, "modelHash": "sha256:de17b09d8314ef99f99c53d435d99e22d2153660d4f784533e2113fb51d45507" },
-    "poise": { "modelVersion": 1, "modelHash": "sha256:1e9258d6d30877be8c6d2c53a8e64d8efc569a7615ce6ab1f3a355749bd7de4b" },
-    "precision": { "modelVersion": 1, "modelHash": "sha256:de17b09d8314ef99f99c53d435d99e22d2153660d4f784533e2113fb51d45507" },
-    "prepared": { "modelVersion": 1, "modelHash": "sha256:de17b09d8314ef99f99c53d435d99e22d2153660d4f784533e2113fb51d45507" },
-    "reach": { "modelVersion": 1, "modelHash": "sha256:de17b09d8314ef99f99c53d435d99e22d2153660d4f784533e2113fb51d45507" },
-    "staggered": { "modelVersion": 1, "modelHash": "sha256:de17b09d8314ef99f99c53d435d99e22d2153660d4f784533e2113fb51d45507" },
-    "strength": { "modelVersion": 1, "modelHash": "sha256:de17b09d8314ef99f99c53d435d99e22d2153660d4f784533e2113fb51d45507" },
-    "vulnerable": { "modelVersion": 1, "modelHash": "sha256:de17b09d8314ef99f99c53d435d99e22d2153660d4f784533e2113fb51d45507" },
-    "ward": { "modelVersion": 1, "modelHash": "sha256:de17b09d8314ef99f99c53d435d99e22d2153660d4f784533e2113fb51d45507" },
-    "weak": { "modelVersion": 1, "modelHash": "sha256:de17b09d8314ef99f99c53d435d99e22d2153660d4f784533e2113fb51d45507" }
+    "barrier": { "modelVersion": 1, "modelHash": "sha256:3f8d57acbb58516c978a53e12a48ce07f73e356e2d53c9519838301db573e834" },
+    "block": { "modelVersion": 1, "modelHash": "sha256:930ac4f182f56319366540fbc1ad8567d4084654ac1e275acdd9d3be9367c52b" },
+    "dexterity": { "modelVersion": 1, "modelHash": "sha256:3f8d57acbb58516c978a53e12a48ce07f73e356e2d53c9519838301db573e834" },
+    "fireVulnerable": { "modelVersion": 1, "modelHash": "sha256:3f8d57acbb58516c978a53e12a48ce07f73e356e2d53c9519838301db573e834" },
+    "frail": { "modelVersion": 1, "modelHash": "sha256:3f8d57acbb58516c978a53e12a48ce07f73e356e2d53c9519838301db573e834" },
+    "magicVulnerable": { "modelVersion": 1, "modelHash": "sha256:3f8d57acbb58516c978a53e12a48ce07f73e356e2d53c9519838301db573e834" },
+    "multiHit": { "modelVersion": 1, "modelHash": "sha256:3f8d57acbb58516c978a53e12a48ce07f73e356e2d53c9519838301db573e834" },
+    "poise": { "modelVersion": 1, "modelHash": "sha256:b0f0d908ec93feeabf3f2f6a616aebed44988b5bb2f7e436bea334d17b511f79" },
+    "precision": { "modelVersion": 1, "modelHash": "sha256:3f8d57acbb58516c978a53e12a48ce07f73e356e2d53c9519838301db573e834" },
+    "prepared": { "modelVersion": 1, "modelHash": "sha256:3f8d57acbb58516c978a53e12a48ce07f73e356e2d53c9519838301db573e834" },
+    "reach": { "modelVersion": 1, "modelHash": "sha256:3f8d57acbb58516c978a53e12a48ce07f73e356e2d53c9519838301db573e834" },
+    "staggered": { "modelVersion": 1, "modelHash": "sha256:3f8d57acbb58516c978a53e12a48ce07f73e356e2d53c9519838301db573e834" },
+    "strength": { "modelVersion": 1, "modelHash": "sha256:3f8d57acbb58516c978a53e12a48ce07f73e356e2d53c9519838301db573e834" },
+    "vulnerable": { "modelVersion": 1, "modelHash": "sha256:3f8d57acbb58516c978a53e12a48ce07f73e356e2d53c9519838301db573e834" },
+    "ward": { "modelVersion": 1, "modelHash": "sha256:3f8d57acbb58516c978a53e12a48ce07f73e356e2d53c9519838301db573e834" },
+    "weak": { "modelVersion": 1, "modelHash": "sha256:3f8d57acbb58516c978a53e12a48ce07f73e356e2d53c9519838301db573e834" }
   }
 }

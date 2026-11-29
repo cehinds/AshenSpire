@@ -179,17 +179,31 @@ export function ParseRuntimeHistory(text, featureCatalog)
     };
 }
 
-// { featureId: { modelVersion, modelHash } } over each feature's resolved saved model.
+// The part of a model a save depends on: field names and the shape keys features.json lists.
+function savedShape(model, shapeKeys)
+{
+    return Object.fromEntries(Object.entries(model).map(([fieldName, field]) =>
+    {
+        const kept = shapeKeys.filter(key => field?.[key] !== undefined);
+        return [
+            fieldName,
+            Object.fromEntries(kept.map(key => [key, field[key]])),
+        ];
+    }));
+}
+
+// { featureId: { modelVersion, modelHash } } over each feature's resolved saved shape.
 export function FeatureModelRecords(featureCatalog)
 {
     const features = featureCatalog?.features ?? {};
+    const shapeKeys = featureCatalog?.parent?.runtimeHistory?.savedShapeKeys ?? [];
     return Object.fromEntries(Object.entries(features).map(([featureId, feature]) =>
     {
         return [
             featureId,
             {
                 modelVersion: feature.modelVersion,
-                modelHash: gameDigest(feature.model ?? {}),
+                modelHash: gameDigest(savedShape(feature.model ?? {}, shapeKeys)),
             },
         ];
     }));
