@@ -17,6 +17,7 @@ import { applyStatus, decayAtTurnStart, decayAtTurnEnd } from '../src/engine/sta
 import { statusInstancePresentation } from '../src/ui/uiContent.js';
 import { cardFaceLines } from '../src/model/cardFaceText.js';
 import { mechanics } from '../src/framework/data/mechanics.js';
+import { FeatureValue, TurnStartStackLosses } from '../src/model/features/featureValues.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
 import { legacyRolls } from './legacyHitRules.mjs';
 import { legacyGearRegistries } from './helpers/legacy-gear.mjs';
@@ -40,8 +41,22 @@ function live(enemyId = 'wanderingSoldier', registries = reg) {
 }
 const plain = lines => lines.map(line => line.html.replace(/<[^>]+>/g, ''));
 
-test('constants live in the editable accuracy block of mechanics.json', () => {
-  assert.deepEqual({ ...mechanics.accuracy, note: undefined, precisionTooltip: undefined }, { evasionBase: 8, evadePerStack: 2, precisionStackValue: 1, precisionDecayPerTurn: 3, note: undefined, precisionTooltip: undefined });
+test('accuracy constants live in mechanics.json; the loss lives in precision.json', () =>
+{
+  const constants = {
+    ...mechanics.accuracy,
+    note: undefined,
+    precisionTooltip: undefined,
+  };
+  assert.deepEqual(constants, {
+    evasionBase: 8,
+    evadePerStack: 2,
+    precisionStackValue: 1,
+    note: undefined,
+    precisionTooltip: undefined,
+  });
+  const featureLoss = FeatureValue('precision', 'values.turnStartLoss');
+  assert.equal(TurnStartStackLosses().get('precision'), featureLoss);
 });
 
 test('Precision = 1 + statMix + stacks and Evasion = 8 + DEX + 2 per Evade stack', () => {
