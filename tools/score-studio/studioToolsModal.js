@@ -21,7 +21,7 @@ import {
     assignDeckToClass,
 } from './customDecks.js';
 import { deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
-import { initFocusedRebalanceUi } from './focusedRebalanceUi.js';
+import { InitFocusedRebalanceUi } from './focusedRebalanceUi.js';
 import { removeCardsAndReferences } from './cardSelection.js';
 import { SelectionOptions } from './workingContext.js';
 import { StudioText } from './studioText.js';
@@ -1724,7 +1724,7 @@ export function initStudioToolsModals(ctx)
     // -------------------------------------------------------------------------
     // Wire Events
     // -------------------------------------------------------------------------
-    focusedRebalanceUi = initFocusedRebalanceUi({
+    focusedRebalanceUi = InitFocusedRebalanceUi({
         ...ctx,
         getTarget: () => rebalTarget,
         scopedEntries: scopedEntriesForRebalance,
