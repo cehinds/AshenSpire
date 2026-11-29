@@ -49,7 +49,7 @@ turn. **Mana does not:** after one cast it stayed at 1 on turn 2.
 - **Measured:** HP lost in fight 1 averaged 0.65, in fight 2 0.15 (0 HP in 88% and 90% of
   runs). In fight 3 it was 1.1.
 - **Cause:** the starting deck (4 Ward, 1 Arcane Bolt, 1 Mana Rite, 4 Arcane Strike). Arcane Bolt
-  deals 16 to 21 for 1 Mana and kills any single Act 1 enemy. Ward gives 11 Block for 1 Mana.
+  deals 16 to 21 for 1 Mana and kills most Act 1 enemies. Ward gives 11 Block for 1 Mana.
   Lone Soldier has 14 HP, and Pack Hunt has 7, 7 and 5.
 - **Controls:**
   - `games/ashenspire/packs/core/cards.json`: `custom.copy_mwx6hh79` (Arcane Bolt)
@@ -75,7 +75,8 @@ Face values against Lone Soldier (after the Core damage scales):
 
 - The Core bundle halves base damage and takes 0.7 off the player's side
   (`games/ashenspire/bundles/core/bundle.json`: `baseDamageMultiplier` 0.5,
-  `playerDamageMultiplier` 0.7, `physicalDamageMultiplier` 0.7), so authored 2 to 4 lands at 2 to 5.
+  `playerDamageMultiplier` 0.7, `physicalDamageMultiplier` 0.7), so authored 2 to 4 scales to
+  about 1. Flat attribute and stance adds (about +3) bring the face to 2 to 5.
 - On `dev`, Gash and Flick are no longer in the Starseer list. Jolt and Storm Lash still are.
 - **Controls:** `games/ashenspire/packs/core/cards.json` (each card's `effects[].amount`);
   `games/ashenspire/packs/core/rewards.json`: `classPools.cardLists.starseer`.
@@ -104,7 +105,7 @@ XP for a won fight in Act 1 (12 floors), by floor:
 | Pack Hunt | 0 | 3 | 6 | 23 | 58 | 81 |
 
 - Level 2 costs 200, then 300, 450, 680.
-- The fight curve multiplies each fight by `2.7 × (floor / 12)^1.8`, so floor 1 pays 3% of a
+- The fight curve multiplies each fight by `2.7 × (floor / 12)^1.8`, so floor 1 pays about 1% of a
   boss-floor fight.
 - At the end of each act (level-pace-sim, typical route), the mean level is 2.7 after Act 1,
   5.1 after Act 2 and 7.1 after Act 3. That is inside the owner's bands of 2 to 3, 4 to 6 and 6 to 8.
@@ -113,12 +114,13 @@ XP for a won fight in Act 1 (12 floors), by floor:
   - `content/source/balanceCore.json`: `level.xp.base` 200 and `level.xp.growth` 1.5.
 - **Options:**
   - A. `floorExponent` 1.8 to 1.0 and `scale` 2.7 to 2.0. The act pays the same total (sum of the
-    curve 12.95 against 13.0), but floors 1 and 2 pay about 5 times more (two early fights
+    curve 12.95 against 13.0), but floor 1 pays about 5 times more and floor 2 about 3 times
+    more (two early fights
     give about 6 to 11 XP).
   - B. Keep the curve and `level.xp.base` 200 to 150. Level 2 comes about 1 fight sooner, but
     Act 1 ends near level 3.3, above the band.
-- Tool gap: coresim does not pass the fight's floor to the XP award, so it over-pays XP
-  (1.02 levels in Act 1 against the live curve's lower figure).
+- Tool gap: coresim does not pass the fight's floor to the XP award, so it under-pays XP
+  (1.02 levels in Act 1 in coresim, against about 1.7 on the live curve in level-pace-sim).
 
 ### 5. Mana Rite costs 2 to restore 1 Mana: confirmed, and it is a net loss
 
