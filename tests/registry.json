@@ -8356,6 +8356,8 @@
         "Core previews quote 0 HP against an Invulnerability holder, as the engine resolves": true,
         "Core previews spend one prevention stack per action across hit-by-hit calls": true,
         "Core intent forecast shows 0 HP lost against an invulnerable player": true,
+        "Core intent forecast prices each planned move as its own prevention action": true,
+        "Core Counter forecast prices no return against a prevented action": true,
         "Core prevention per action: ${plantCase.id}": true,
         "Core Counter and prevention: ${counterCase.id}": true
       }
