@@ -23,6 +23,34 @@ import { controlGate, recoveryControls } from '../src/engine/combatStatusControl
 import { NonlethalHpRefusal } from '../src/model/cardHpCost.js';
 import { PlayConditionMet, PlayConditionReachable } from '../src/engine/cardBehavior.js';
 
+// The engine's door refusals (src/engine/combat.js doPlayCard / doUseFlask): thrown before
+// anything resolves, so a bot may set the card or flask aside and play on.
+const EngineRefusalMessages = Object.freeze([
+  /^Cards can only be played on the player turn$/,
+  /^Flasks can only be used on the player turn$/,
+  /^Card '.*' is not in hand$/,
+  /^'.*' is unplayable$/,
+  /^Not enough (energy|mana|stamina) \(need -?\d+, have -?\d+\)$/,
+  /^Invalid target '.*'$/,
+  /^No living enemy to target$/,
+  /^Evade is already active$/,
+  /^Dodge Roll already used this turn$/,
+  /^That stance is already active$/,
+  /^No \w+ flask charges$/,
+  /^No flask in slot .*$/,
+]);
+
+// A structured refusal (combatRules.js playRefusal) or a door message; any other throw is a crash.
+export function IsEngineRefusal(error)
+{
+  if (error?.playRefusal)
+  {
+    return true;
+  }
+  const message = String(error?.message);
+  return EngineRefusalMessages.some(pattern => pattern.test(message));
+}
+
 /** Required choices and affordable recovery are actions, never deck cards. */
 export function botControlAction(combat) {
   // Optional prompts are deterministic skips for the existing leftmost-card
