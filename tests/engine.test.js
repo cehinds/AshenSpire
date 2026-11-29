@@ -906,11 +906,24 @@ export async function runTests({
     legacyRunSave = null,
     preE6RunSave = null,
     uiHoldCases = null,
+    disabledTests = new Map(),
 } = {})
 {
     const results = [];
     const test = (name, fn) =>
     {
+        // tests/registry.json switches a test off by name; it is reported as SKIP, never dropped.
+        if (disabledTests.has(name))
+        {
+            const reason = disabledTests.get(name) || 'no reason given';
+            results.push({
+                name,
+                ok: true,
+                skipped: true,
+                detail: `switched off in tests/registry.json: ${reason}`,
+            });
+            return;
+        }
         try
         {
             const out = fn();

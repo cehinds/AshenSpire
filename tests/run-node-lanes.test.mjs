@@ -142,6 +142,7 @@ function fixture(run) {
   copyFileSync(join(ROOT, 'tests/run-node-lanes.mjs'), join(dir, 'tests/run-node-lanes.mjs'));
   mkdirSync(join(dir, 'tests/helpers'));
   copyFileSync(join(ROOT, 'tests/helpers/run-node-fixtures.mjs'), join(dir, 'tests/helpers/run-node-fixtures.mjs'));
+  copyFileSync(join(ROOT, 'tests/helpers/test-registry.mjs'), join(dir, 'tests/helpers/test-registry.mjs'));
   writeFileSync(join(dir, 'tests/engine.test.js'), 'export function runTests(){throw new Error("ENGINE_LANE_MUST_NOT_RUN")}');
   for (const file of ['confirmation-modal', 'card-removal-flick']) {
     writeFileSync(join(dir, `tests/${file}.test.mjs`), 'throw new Error("EXCLUDED_TEST_MUST_NOT_RUN");');
@@ -197,6 +198,28 @@ test('the real runner continues after a failed isolated file and truthfully tota
   assert.match(result.output, /ISOLATED_FAILURE/);
   assert.match(result.output, /ORDINARY_REMAINDER/);
   assert.deepEqual(readFileSync(join(dir, 'visited.txt'), 'utf8').trim().split('\n'), ['first', 'second', 'ordinary']);
+}));
+
+test('registry switches skip a whole file and one named test, and say so', () => fixture(dir => {
+  const write = (file, body) => writeFileSync(join(dir, file), `import test from 'node:test'; import {appendFileSync} from 'node:fs'; ${body}`);
+  write('tests/off-file.test.mjs', "test('OFF_FILE',()=>appendFileSync('visited.txt','offfile,'));");
+  write('tests/part.test.mjs', "test('PART_OFF',()=>appendFileSync('visited.txt','partoff,')); test('PART_ON',()=>appendFileSync('visited.txt','parton,'));");
+  write('tests/other.test.mjs', "test('PART_OFF',()=>appendFileSync('visited.txt','otherkept,'));");
+  const files = {
+    'tests/off-file.test.mjs': { category: 'general', on: false, reason: 'FILE_REASON', tests: { OFF_FILE: true } },
+    'tests/part.test.mjs': { category: 'general', on: true, tests: { PART_OFF: false, PART_ON: true }, reasons: { PART_OFF: 'TEST_REASON' } },
+    'tests/other.test.mjs': { category: 'general', on: true, tests: { PART_OFF: true } },
+  };
+  writeFileSync(join(dir, 'tests/registry.json'), JSON.stringify({ categories: [], files }));
+  writeFileSync(join(dir, 'visited.txt'), '');
+  const result = invoke(dir, ['--discovered-only']);
+  assert.equal(result.status, 0, result.output);
+  assert.match(result.output, /SKIP {2}tests\/off-file\.test\.mjs .*FILE_REASON/);
+  assert.match(result.output, /SKIP {2}1 tests in 1 files/);
+  assert.match(result.output, /1 files switched off in tests\/registry\.json/);
+  const visited = readFileSync(join(dir, 'visited.txt'), 'utf8').split(',');
+  assert.ok(!visited.includes('offfile') && !visited.includes('partoff'), visited.join(','));
+  assert.ok(visited.includes('parton') && visited.includes('otherkept'), visited.join(','));
 }));
 
 test('a stale timing-isolation entry fails discovery rather than silently changing scheduling', () => fixture(dir => {
