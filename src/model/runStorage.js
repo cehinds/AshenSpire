@@ -88,6 +88,12 @@ export function compactRun(run, hasCopy = null) {
   return out;
 }
 
+// A stored run holding a fight (entered or awaiting its outcome) keeps that fight's own rules.
+export function HoldsSavedFight(storedRun)
+{
+  return SNAPSHOT_HOLDERS.some((holder) => Boolean(storedRun?.[holder]));
+}
+
 /**
  * storedGameProfile(parsed) → the profile a stored run pins (resolved from the
  * catalog for a reference, else the inline one), or undefined. Throws, naming
