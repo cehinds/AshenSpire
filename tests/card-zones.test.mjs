@@ -1,7 +1,7 @@
 import { executeAction } from '../src/engine/actions.js';
 import { resolveGameProfile } from '../src/model/gameProfile.js';
 import { setProfileStance,profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
-import { trimCombatStances } from '../src/engine/concurrentStances.js';
+import { trimCombatStances, defensiveCombatStance } from '../src/engine/concurrentStances.js';
 import { botCardTargetId } from '../tools/simbot.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -139,6 +139,36 @@ test('Many Forms uses one best defensive receipt for each attack and expires bac
  const restored=restoreCombatSnapshot({registries:combat.registries,rng:createRng(9),snapshot:serializeCombatSnapshot(combat)});assert.equal(restored.player.concurrentStances.length,2);
  restored.player.statuses['weak'].stacks=0;trimCombatStances(restored,restored.player);
  assert.equal(restored.player.concurrentStances,undefined);assert.equal(restored.player.combatStance.maneuver,'defend');assert.equal(profileDamageReceipt(restored,restored.enemies[0],restored.player,10,carrier('smash')).advantage,true);
+});
+
+// The shipped advantage reads x1, so a beaten stance costs no more damage than an unbeaten one.
+const SHIPPED_CORE='core';
+const MANY_FORMS_STATUS='weak';
+const MANY_FORMS_RULES=Object.freeze({
+ [MANY_FORMS_STATUS]:{
+  behaviors:[
+   {
+    kind:'stanceCapacity',
+    additionalPerStack:1,
+    maxStances:2,
+   },
+  ],
+ },
+});
+test('at shipped factors a Sweep meets the stance it does not beat (Defend, not Counter)',()=>
+{
+ const combat=fixture([{op:'block',amount:1,target:'self'}]);
+ combat.gameProfile=resolveGameProfile(SHIPPED_CORE);
+ combat.registries={...combat.registries,proposalStatusRules:MANY_FORMS_RULES};
+ combat.player.statuses[MANY_FORMS_STATUS]={stacks:1};
+ const carrier=maneuver=>({combatProfile:{maneuver,camp:'physical',range:'melee'}});
+ setProfileStance(combat,combat.player,carrier('counter'));
+ setProfileStance(combat,combat.player,carrier('defend'));
+ const stanceModule=combat.gameProfile.modules.stances;
+ assert.equal(stanceModule.advantageMultiplier,1,'the shipped factor is neutral');
+ assert.equal(defensiveCombatStance(combat,combat.player,carrier('sweep')).maneuver,'defend');
+ const receipt=profileDamageReceipt(combat,combat.enemies[0],combat.player,10,carrier('sweep'));
+ assert.equal(receipt.advantage,false,'the Sweep does not beat the stance that defends');
 });
 
 test('combat growth survives a turn and reload while one-use linked scrolls stay spent after recovery',()=>{
