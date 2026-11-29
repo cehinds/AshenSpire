@@ -193,12 +193,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/subclass-studio-ui.test.mjs": [
-      {
-        "name": "current catalog metadata uses rendered mechanics and refreshes raw, CP, rank and authored-upgrade scores",
-        "kind": "cardValue"
-      }
-    ],
     "tests/upgrade-change-lines.test.mjs": [
       {
         "name": "every option offered for every shipped Core card names at least one change (first and second upgrade, rank-up bonus)",
