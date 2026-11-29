@@ -128,12 +128,102 @@
         "seed": 7,
         "fields": [
           "level",
+          "levelInRange",
           "hp",
           "attributes",
           "cards"
         ]
       },
       "failing": []
+    },
+    {
+      "name": "enemiesMatchJson passes the shipped enemies whose ids start with a under levelRange actTable",
+      "check": "enemiesMatchJson",
+      "configs": {
+        "enemies": "games/ashenspire/packs/core/enemies/a*.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "fields": [
+          "level",
+          "levelInRange",
+          "hp",
+          "attributes",
+          "cards"
+        ]
+      },
+      "failing": [],
+      "patches": {
+        "game": {
+          "modules": {
+            "characters": {
+              "enemyLevelScaling": {
+                "levelRange": "actTable"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "enemiesMatchJson reports an enemy fought outside its sheet level range",
+      "check": "enemiesMatchJson",
+      "configs": {
+        "enemies": "games/ashenspire/packs/core/enemies/ashRevenant.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "enemies": {
+          "stats": {
+            "levelProfile": {
+              "min": 9,
+              "max": 9
+            }
+          }
+        }
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "fields": [
+          "level",
+          "levelInRange",
+          "hp",
+          "attributes",
+          "cards"
+        ]
+      },
+      "failing": [
+        "ashRevenant › act1 › step0 › level",
+        "ashRevenant › act1 › step1 › level",
+        "ashRevenant › act1 › step2 › level",
+        "ashRevenant › act2 › step0 › level",
+        "ashRevenant › act2 › step1 › level",
+        "ashRevenant › act2 › step2 › level",
+        "ashRevenant › act3 › step0 › level",
+        "ashRevenant › act3 › step1 › level",
+        "ashRevenant › act3 › step2 › level",
+        "ashRevenant › act1 › step0 › levelInRange",
+        "ashRevenant › act1 › step1 › levelInRange",
+        "ashRevenant › act1 › step2 › levelInRange",
+        "ashRevenant › act2 › step0 › levelInRange",
+        "ashRevenant › act2 › step1 › levelInRange",
+        "ashRevenant › act2 › step2 › levelInRange",
+        "ashRevenant › act3 › step0 › levelInRange",
+        "ashRevenant › act3 › step1 › levelInRange",
+        "ashRevenant › act3 › step2 › levelInRange",
+        "ashRevenant › act1 › step0 › attributes",
+        "ashRevenant › act1 › step1 › attributes",
+        "ashRevenant › act1 › step2 › attributes",
+        "ashRevenant › act2 › step0 › attributes",
+        "ashRevenant › act2 › step1 › attributes",
+        "ashRevenant › act2 › step2 › attributes",
+        "ashRevenant › act3 › step0 › attributes",
+        "ashRevenant › act3 › step1 › attributes",
+        "ashRevenant › act3 › step2 › attributes"
+      ]
     },
     {
       "name": "enemiesMatchJson reports an enemy whose sheet HP and deck differ from the game",
