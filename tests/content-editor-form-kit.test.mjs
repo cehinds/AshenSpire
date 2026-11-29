@@ -13,6 +13,7 @@ import {
 import {
     IsEntrySource,
     SourceFiles,
+    SourceFolders,
     SourceOptions,
 } from '../tools/score-studio/contentEditor/formKit/optionSource.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
@@ -151,6 +152,20 @@ test('an any source joins the options of its members in order, once each', () =>
     assert.equal(IsEntrySource(unionSource), true);
     assert.equal(IsEntrySource({ any: [fixedSource] }), false);
     assert.deepEqual(SourceFiles(unionSource, []), [FIXTURE.file]);
+});
+
+test('a section source on a folder section names that folder, so its files load first', () =>
+{
+    const sections = ResolveSections(EDITOR_CONFIG);
+    const folderSection = sections.find((section) => section.folder);
+    const source = {
+        any: [
+            { section: folderSection.id },
+            { options: FIXTURE.fixedOptions },
+        ],
+    };
+    assert.deepEqual(SourceFolders(source, sections), [folderSection.folder]);
+    assert.deepEqual(SourceFiles(source, sections), []);
 });
 
 test('problems sit at a path, show under their parent, and a field fix clears them', () =>

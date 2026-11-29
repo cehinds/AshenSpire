@@ -120,6 +120,19 @@ export function SourceFiles(source, sections)
         : [];
 }
 
+// The folders a source reads, such as a folder section's; their files load before use.
+export function SourceFolders(source, sections)
+{
+    if (isUnion(source))
+    {
+        return source[ANY_KEY].flatMap((member) => SourceFolders(member, sections));
+    }
+    const resolved = ResolveSource(source, sections);
+    return resolved?.folder
+        ? [resolved.folder]
+        : [];
+}
+
 // True when the options depend on the entry being edited, so they cannot be cached.
 export function IsEntrySource(source)
 {
