@@ -29,6 +29,7 @@ import { dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { createMemoryStorage, createSaveManager } from '../src/engine/save.js';
 import { runKey } from '../src/engine/saveArchive.js';
+import { ReactionCarrierProfile } from './helpers/reaction-carriers.mjs';
 
 const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
 const CASES = JSON.parse(readFileSync(
@@ -46,7 +47,8 @@ const END_TURN = 'endTurn';
 const PLAYER_PHASE = 'player';
 const TURN_END_EVENT = 'playerTurnEnd';
 const UPGRADE_FIELD = `${VERSIONS_KEY}.${FEATURE_ID}`;
-const coreProfile = resolveGameProfile(CASES.fight.profileId);
+// The saved fight pauses on a Reaction card; shipped Core cards carry none (owner, 2026-11-28).
+const coreProfile = ReactionCarrierProfile(resolveGameProfile(CASES.fight.profileId).author);
 const coreRegistries = bindGameProfileRegistries(
     createRegistries(applyGameProfileToContent(contentBundle, coreProfile)),
     coreProfile,
