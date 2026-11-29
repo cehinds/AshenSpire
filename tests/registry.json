@@ -17439,6 +17439,16 @@
         "a deck row selects its card and then asks for the properties it promises": true
       }
     },
+    "tests/score-studio-desktop-snapshot.test.mjs": {
+      "category": "tooling",
+      "$note": "snapshot file selection, hashing, manifest.",
+      "on": true,
+      "tests": {
+        "SelectSnapshotFiles applies roots, rootFiles and excludes": true,
+        "BuildManifest has the README schema": true,
+        "HashFiles maps sorted paths to sha256 of the bytes": true
+      }
+    },
     "tests/score-studio-editor-dock.test.mjs": {
       "category": "tooling",
       "$note": "",
