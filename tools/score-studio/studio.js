@@ -36,10 +36,8 @@ import {
   SplitSavedConfig,
 } from './nameSets.js';
 import { weightSentence, weightExample, TagMultiplierKey, SetKeywordForm, SetTagForm, SetWeightForm } from './weightExamples.js';
-import { PlanCardPool, MeasurePoolShape } from '../../src/model/cardPoolPlan.js';
-import { GenerateCard } from '../../src/model/cardGenerator.js';
+import { MeasurePoolShape } from '../../src/model/cardPoolPlan.js';
 import { ScoreGeneratedItem } from '../../src/model/itemGenerator.js';
-import { RenderPoolForm, ReadPoolForm, NormaliseSettings, UpdatePoolSums } from './cardPoolForm.js';
 import { buildItemRoster, typeModsForEntry, scoreItemEntry, livePieceFromEntry, describeItemMod, formatModString, ITEM_TRAIT_SELECTORS, ITEM_QUICK_TRAITS, ITEM_MOTIF_OPTIONS } from './itemStudio.js';
 import { initStudioToolsModals, downloadJsonFile } from './studioToolsModal.js';
 import {
@@ -156,7 +154,6 @@ import {
   StoreDraft,
 } from './studio/draft.js';
 import {
-  REF_CLASSES,
   LIVE_ID_PREFIX,
   CARD_KINDS,
   SCHOOL_CATEGORIES,
@@ -300,195 +297,6 @@ function matchingCustomLayers(def, { includeDisabled = false } = {}) {
 }
 
 const STUDIO_ONLY_FIELDS = ['_edited', '_custom', '_generated', '_cpMiss', 'scoringOverride', '_autoName', '_autoNameCore', '_autoNameBudget'];
-
-// ---------------------------------------------------------------------------
-// Generate cards (owner, 2026-11-24)
-// ---------------------------------------------------------------------------
-// A modal of pool priorities (src/model/cardPoolPlan.js) makes cards at exact combat power. Generated cards carry
-// _generated, so Replace generated only finds them. One undo step; nothing reaches the game until Export.
-const GENERATOR_CLASSES = Object.freeze(['colorless', ...REF_CLASSES]);
-const GENERATOR_SAMPLE_NAMES = 8;
-const GENERATE_PAINT_DELAY_MS = 30;
-
-function generatorDefaults() {
-  return { mode: 'replaceGenerated', ...Clone(state.coreShape || MeasurePoolShape(buildCardList(), { scoring: state.repoScoring })) };
-}
-
-const generatorMaxRank = () => state.scoring.rank.maxRank;
-const generatorForm = () => document.getElementById('gen-body');
-
-function renderGeneratorForm(settings) {
-  const body = generatorForm();
-  body.innerHTML = RenderPoolForm(settings, { maxRank: generatorMaxRank(), statuses: Object.keys(state.scoring.statuses || {}), classes: GENERATOR_CLASSES });
-  UpdatePoolSums(body, generatorMaxRank());
-  document.getElementById('gen-preview').hidden = true;
-}
-
-function openGenerateDialog() {
-  renderGeneratorForm({ ...generatorDefaults(), ...(state.generatorSettings || {}) });
-  document.getElementById('generate-cards-modal').showModal();
-}
-
-// The form's settings; with normalise, each percent group is scaled to 100 and written back to the form so the owner sees what ran.
-function readGeneratorSettings({ normalise = false } = {}) {
-  const read = ReadPoolForm(generatorForm(), generatorMaxRank());
-  if (!normalise) return read;
-  const settings = NormaliseSettings(read, generatorMaxRank());
-  renderGeneratorForm(settings);
-  return settings;
-}
-
-function planGeneratedPool(settings) {
-  const { mode, ...options } = settings;
-  return PlanCardPool(options, { scoring: state.scoring, spellExposureBuildup: contentBundle.balance.exposure.elementUpgradeBuildup });
-}
-
-function previewGeneratedPool() {
-  const settings = NormaliseSettings(readGeneratorSettings(), generatorMaxRank());
-  const preview = document.getElementById('gen-preview');
-  let plan;
-  try {
-    plan = planGeneratedPool(settings);
-  } catch (err) {
-    preview.hidden = false;
-    preview.textContent = `Cannot plan these cards: ${err.message}`;
-    return;
-  }
-  const line = (counts, label) => Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${label(k)} ${n}`).join(', ');
-  preview.innerHTML = `
-    <h4>${plan.count} cards</h4>
-    <div><strong>Rarity:</strong> ${EscapeHtml(line(plan.counts.rarity, (k) => k))}</div>
-    <div><strong>Rank:</strong> ${EscapeHtml(line(plan.counts.rank, (k) => RankName(Number(k))))}</div>
-    <div><strong>School:</strong> ${EscapeHtml(line(plan.counts.school, (k) => (k === 'none' ? 'no school' : k)))}</div>
-    ${plan.martialToMagic ? `<div class="gen-preview-note">${plan.martialToMagic} martial card${plan.martialToMagic === 1 ? '' : 's'} became magic to fit the school counts.</div>` : ''}
-    ${costRaisedCount(plan) ? `<div class="gen-preview-note">${costRaisedCount(plan)} card${costRaisedCount(plan) === 1 ? ' costs' : 's cost'} more than planned, to stay at their CP without an HP cost.</div>` : ''}
-    ${plan.misses ? `<div class="gen-preview-note">${plan.misses === 1 ? '1 card is too strong for its CP and keeps' : `${plan.misses} cards are too strong for their CP and keep`} the nearest.</div>` : ''}
-    <h4>Sample names</h4>
-    <ul class="gen-sample-names">${plan.cards.slice(0, GENERATOR_SAMPLE_NAMES).map((c) => `<li>${EscapeHtml(c.name)}</li>`).join('')}</ul>`;
-  preview.hidden = false;
-}
-
-// The generator scores its own face; the studio measures the card in the class's reference fight, where class stats, weapon
-// Poise and spell pricing move the numbers (measured 2026-11-24: 6 of 106 default cards matched). So each new card's primary
-// amount is fitted until the studio's CP equals the target: one probe estimates CP per authored point, a jump lands near the
-// target, then single steps finish. Returns the gap left (0 = exact).
-const FIT_STEP_LIMIT = 60;
-function fitCardToStudioCp(def, target) {
-  const primary = def.effects?.[0];
-  if (!primary || !Number.isFinite(primary.amount)) return Infinity;
-  const cpAt = (amount) => { primary.amount = amount; return ScoreCardEntry(def).cp; };
-  let amount = primary.amount, cp = cpAt(amount);
-  if (cp !== target) {
-    const probe = Math.max(1, amount + (cp < target ? 2 : -2));
-    if (probe !== amount) {
-      const probeCp = cpAt(probe);
-      const slope = (probeCp - cp) / (probe - amount);
-      if (slope > 0) amount = Math.max(1, Math.round(amount + (target - cp) / slope));
-      else amount = probe;
-      cp = cpAt(amount);
-    }
-  }
-  let best = { amount, gap: Math.abs(cp - target) };
-  const dir = cp < target ? 1 : -1;
-  for (let step = 0; best.gap > 0 && step < FIT_STEP_LIMIT && amount + dir >= 1; step++) {
-    amount += dir;
-    cp = cpAt(amount);
-    const gap = Math.abs(cp - target);
-    if (gap < best.gap) best = { amount, gap };
-    if (dir > 0 ? cp > target : cp < target) break;
-  }
-  primary.amount = best.amount;
-  return best.gap;
-}
-
-// Fits a generated card; when its riders still score too high at the smallest primary, the one-effect card of the same
-// target is fitted too and the closer of the two kept.
-function fitGeneratedCard(def, input, target) {
-  const gap = fitCardToStudioCp(def, target);
-  if (gap === 0 || input.effects === 1) return { def, gap };
-  const plain = NormalizeStudioCard({ ...GenerateCard({ ...input, effects: 1 }, { scoring: state.scoring, spellExposureBuildup: contentBundle.balance.exposure.elementUpgradeBuildup }), id: def.id, _custom: true, _generated: true, _autoName: true });
-  const plainGap = fitCardToStudioCp(plain, target);
-  return plainGap < gap ? { def: plain, gap: plainGap } : { def, gap };
-}
-
-// Cards the generator made dearer than the plan dealt them (it raises SP, then MP, before any HP cost).
-function costRaisedCount(plan) {
-  return plan.cards.filter((card, i) => {
-    const input = plan.inputs[i] || {};
-    const sp = card.staminaCost ?? card.cost ?? 0;
-    return (Number.isFinite(input.sp) && sp > input.sp) || (Number.isFinite(input.mp) && (card.manaCost || 0) > input.mp);
-  }).length;
-}
-
-function applyGeneratedPool() {
-  const settings = readGeneratorSettings({ normalise: true });
-  let plan;
-  try {
-    plan = planGeneratedPool(settings);
-  } catch (err) {
-    Toast(`Cannot generate: ${err.message}`);
-    return false;
-  }
-  PushHistory();
-  state.generatorSettings = Clone(settings);
-  const kept = settings.mode === 'replaceAll' ? [] : settings.mode === 'add' ? state.cards : state.cards.filter((c) => !c._generated);
-  const keptIds = new Set(kept.map((c) => c.id));
-  // Removed Core cards leave the studio view only: their scoring overrides stay, so Export writes the same weights.
-  // A removed generated card's override goes with it, so a new card that reuses its id never takes its rank pin.
-  for (const gone of state.cards.filter((c) => !keptIds.has(c.id))) {
-    if (gone._generated && state.scoring.overrides) delete state.scoring.overrides[gone.id];
-    studioCardOverrides.delete(gone.id);
-    studioCardOverrides.delete(`${LIVE_ID_PREFIX}${gone.id}`);
-  }
-  // Ids stay unique when Add to the pool runs twice with one seed.
-  const fitted = plan.cards.map((card, i) => {
-    let id = card.id;
-    for (let k = 2; keptIds.has(id); k++) id = `${card.id}.${k}`;
-    keptIds.add(id);
-    return fitGeneratedCard(NormalizeStudioCard({ ...card, id, _custom: true, _generated: true, _autoName: true }), plan.inputs[i], plan.targets[i]);
-  });
-  const fresh = fitted.map((f) => f.def);
-  const exact = fitted.filter((f) => f.gap === 0).length;
-  state.cards = [...fresh, ...kept];
-  if (fresh.length)
-  {
-    selectStudioCard(fresh[0].id, SelectionOptions.DeferredReveal);
-  }
-  SyncAllViews();
-  SaveDraft();
-  Toast(`Generated ${fresh.length} card(s), ${exact} at their exact CP. Undo puts the list back.`);
-  return true;
-}
-
-export function WireGenerateCards() {
-  document.getElementById('btn-generate-cards').addEventListener('click', openGenerateDialog);
-  const body = generatorForm();
-  body.addEventListener('input', () => UpdatePoolSums(body, generatorMaxRank()));
-  body.addEventListener('change', () => UpdatePoolSums(body, generatorMaxRank()));
-  body.addEventListener('click', (e) => {
-    if (e.target.closest('#btn-gen-dice')) {
-      document.getElementById('gen-pool-seed').value = Math.floor(Math.random() * 1e9).toString(36);
-      document.getElementById('gen-preview').hidden = true;
-    }
-  });
-  document.getElementById('btn-gen-defaults').addEventListener('click', () => renderGeneratorForm({ ...generatorDefaults(), mode: readGeneratorSettings().mode }));
-  document.getElementById('btn-gen-preview').addEventListener('click', previewGeneratedPool);
-  // Scoring a whole pool takes a few seconds, so the button says so and the work starts after the next paint.
-  document.getElementById('btn-gen-apply').addEventListener('click', (e) => {
-    const button = e.currentTarget;
-    if (button.disabled) return;
-    button.disabled = true;
-    button.textContent = 'Generating…';
-    setTimeout(() => {
-      try {
-        if (applyGeneratedPool()) document.getElementById('generate-cards-modal').close('generate');
-      } finally {
-        button.disabled = false;
-        button.textContent = 'Generate';
-      }
-    }, GENERATE_PAINT_DELAY_MS);
-  });
-}
 
 // The game draws core cards from the profile's own card list (projectGameCard in src/model/gameProfile.js),
 // not from the registry, so an edited card would show its shipped face. Project the edited copy the same
@@ -812,7 +620,7 @@ export function RenderCardsGrid() {
     RenderCardWithLayers(def, tile.querySelector('.studio-card-stage'), sc);
     tile.tabIndex = 0;
     const selectTile = () => {
-      selectStudioCard(def.id);
+      SelectStudioCard(def.id);
     };
     tile.addEventListener('click', selectTile);
     tile.addEventListener('keydown', (e) => { if (e.target === tile && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectTile(); } });
@@ -834,7 +642,7 @@ export function RenderCardsGrid() {
   );
 }
 
-// selectStudioCard and selectStudioItem are the only writers of the active card and item.
+// SelectStudioCard and selectStudioItem are the only writers of the active card and item.
 // A missing id gives the empty state, never the first card.
 const activeEntities = CreateActiveEntities({
   state,
@@ -1014,7 +822,7 @@ function selectGalleryEntity(
   return activeId;
 }
 
-function selectStudioCard(id, options = {})
+export function SelectStudioCard(id, options = {})
 {
   const activeId = selectGalleryEntity(
     GalleryKind.Cards,
@@ -1440,7 +1248,7 @@ function insertNewCard(build, { autoName = false, message })
   document.querySelector(CARDS_TAB_SELECTOR).click();
   StudioUi.cardEditorDockUi?.setView(PROPERTIES_VIEW);
   RenderCardsGrid();
-  selectStudioCard(id, SelectionOptions.Reveal);
+  SelectStudioCard(id, SelectionOptions.Reveal);
   animateCardInsertion(grid, id, { before });
   SaveDraft({ autoName });
   Toast(message);
@@ -1623,7 +1431,7 @@ function applyCardJson() {
   if (problem) { error.textContent = problem; return; }
   // Dry run on a copy first: the live card is only touched by JSON that scores.
   try { ScoreCardEntry(NormalizeStudioCard(Clone(next))); } catch (err) { error.textContent = `Not a valid card: ${err.message}`; return; }
-  if (state.selectedCardId !== id) selectStudioCard(id);
+  if (state.selectedCardId !== id) SelectStudioCard(id);
   const index = state.cards.findIndex((card) => card.id === id), before = Clone(state.cards[index]);
   const history = { undo: [...state.undoStack], redo: [...state.redoStack] };
   // An explicit name or text in the JSON wins, exactly like typing in the Name or Text field:
@@ -3675,7 +3483,7 @@ async function revertToRepo() {
   clearTimeout(StudioUi.draftTimer);
   try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch { /* storage unavailable */ }
   studioCardOverrides.clear();
-  state.cards = buildCardList();
+  state.cards = BuildCardList();
   state.subclassCatalog = null;
   state.customDecks = state.customDecks.filter(deck => !deck.id?.startsWith('subclass-list.'));
   StudioUi.cardTemplatesUi?.revert();
@@ -4323,7 +4131,7 @@ function wireEvents() {
     const copy = NormalizeStudioCard({ ...Clone(src), id: `custom.copy_${Date.now().toString(36)}`, name: `${src.name} (Copy)`, _custom: true, _edited: true, _autoName: true });
     state.cards.unshift(copy);
     RenderCardsGrid();
-    selectStudioCard(copy.id, SelectionOptions.Reveal);
+    SelectStudioCard(copy.id, SelectionOptions.Reveal);
     SaveDraft();
     Toast(`Duplicated "${src.name}"`);
   });
@@ -4358,7 +4166,7 @@ function wireEvents() {
     Object.assign(state, plan.nextState);
     studioCardOverrides.delete(removed.id);
     studioCardOverrides.delete(`${LIVE_ID_PREFIX}${removed.id}`);
-    const activeId = selectStudioCard(nextId, SelectionOptions.DeferredReveal);
+    const activeId = SelectStudioCard(nextId, SelectionOptions.DeferredReveal);
     const next = state.cards.find((card) => card.id === activeId);
     SyncAllViews();
     SaveDraft({ autoName: false });
@@ -4810,7 +4618,7 @@ function wireEvents() {
     }
     else
     {
-      selectStudioCard(event.target.value, SelectionOptions.Reveal);
+      SelectStudioCard(event.target.value, SelectionOptions.Reveal);
     }
   });
   document.getElementById('asset-search').addEventListener('input', renderArtTab);
@@ -4990,7 +4798,7 @@ async function checkCardArt() {
 }
 
 // The studio works on the core card pool only (owner, 2026-11-22).
-function buildCardList() {
+export function BuildCardList() {
   return registries.cards.all()
     .filter((c) => c && c.id && c.name && !c.ruleTemplate && (c.id.startsWith('core.') || c.id.startsWith('subclass.') || configuredCustomCardIds.has(c.id)))
     .map((c) => Clone(c))
@@ -5009,7 +4817,7 @@ async function boot() {
     return;
   }
   await LoadStudioModules();
-  state.cards = buildCardList();
+  state.cards = BuildCardList();
   const roster = buildItemRoster(contentBundle);
   state.items = roster.items;
   state.itemRules = roster.rules;
@@ -5019,7 +4827,7 @@ async function boot() {
   // Default names are the repo's authored names, taken before any draft is restored.
   state.defaultNameSet = DefaultNameSet(state.cards);
   LoadStoredNameSets();
-  selectStudioCard(state.cards[0]?.id, SelectionOptions.Deferred);
+  SelectStudioCard(state.cards[0]?.id, SelectionOptions.Deferred);
   state.repoArtLayers = Clone(state.artLayers);
   state.repoItemArtLayers = Clone(state.itemArtLayers);
 
@@ -5075,7 +4883,7 @@ async function boot() {
     getFilteredItems,
     studioCardOverrides,
     prepareSubclassEdit: prepareCardEdit,
-    selectCard: selectStudioCard,
+    selectCard: SelectStudioCard,
     selectItem: selectStudioItem,
   });
   StudioUi.subclassCatalogUi = initSubclassCatalogUi({
@@ -5087,7 +4895,7 @@ async function boot() {
     toast: Toast,
     normalizeStudioCard: NormalizeStudioCard,
     studioCardOverrides,
-    selectCard: selectStudioCard,
+    selectCard: SelectStudioCard,
   });
   StudioUi.cardSelectionUi = initCardSelectionUi({
     state,
@@ -5119,13 +4927,13 @@ async function boot() {
     selectedItemKeys: () => state.selectedItemKey ? [state.selectedItemKey] : [],
     selectionIds: () => StudioUi.cardSelectionUi.selectedIds(),
     selectCards: (ids, options) => StudioUi.cardSelectionUi.select(ids, options),
-    selectCard: id => { document.querySelector('.studio-tab[data-tab="cards"]').click(); selectStudioCard(id); },
+    selectCard: id => { document.querySelector('.studio-tab[data-tab="cards"]').click(); SelectStudioCard(id); },
     selectItem: key => { document.querySelector('.studio-tab[data-tab="items"]').click(); selectStudioItem(key); },
     openDeckManager: () => StudioUi.studioToolsUi.openDecksModal(),
     onOpen: () => { StudioUi.cardEditorDockUi?.setView('decks'); StudioUi.cardEditorDockUi?.setPanel?.('editor'); },
     onRowSelect: () => StudioUi.cardEditorDockUi?.showProperties(),
   });
-  StudioUi.cardEditorDockUi = initCardEditorDock({ state, selectCard: selectStudioCard, getCardActions: cardMenuActions, narrowQuery: NARROW_LAYOUT_QUERY,
+  StudioUi.cardEditorDockUi = initCardEditorDock({ state, selectCard: SelectStudioCard, getCardActions: cardMenuActions, narrowQuery: NARROW_LAYOUT_QUERY,
     renameCard: () => { const input = document.getElementById('edit-name'); input.focus(); input.select(); },
     balanceCard: id => StudioUi.studioToolsUi.openBalanceSelection([id]),
     selectItem: selectStudioItem, getSelectedItemId: () => state.selectedItemKey,
@@ -5256,7 +5064,7 @@ function restoreWorkingContext()
     defaults,
   );
   selectStudioItem(itemKey);
-  selectStudioCard(cardId);
+  SelectStudioCard(cardId);
   if (gallery !== StudioUi.activeGallery)
   {
     showGallery(gallery);

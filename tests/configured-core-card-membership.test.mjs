@@ -8,6 +8,8 @@ import { filterMembership } from '../tools/score-studio/deckCatalog.js';
 const smash = 'custom.copy_mwx6xoww';
 const placeholder = 'custom.card_mwx49ejs';
 const excludedLegacy = 'steelResolve';
+// StudioFunction bodies keep their export keyword; new Function needs a plain declaration.
+const EXPORT_PREFIX = /^\s*export /;
 
 test('a configured nonstarter custom card is scored and belongs to its class survey without admitting authoring-only cards', () => {
   const starseer = holdable('starseer');
@@ -32,11 +34,11 @@ test('a configured nonstarter custom card is scored and belongs to its class sur
 });
 
 test('the fresh Studio list includes configured custom cards once and restores a draft by replacing their IDs', () => {
-  const buildCardListSource = StudioFunction('buildCardList').body;
+  const buildCardListSource = StudioFunction('BuildCardList').body.replace(EXPORT_PREFIX, '');
   const legacy = { id: 'legacy.unrelated', name: 'Unrelated legacy card', class: 'starseer' };
   const authoring = { id: placeholder, name: 'Authoring-only placeholder', class: 'starseer' };
   const studioRegistries = { cards: { all: () => [...registries.cards.all(), legacy, authoring] } };
-  const cards = new Function('registries', 'configuredCustomCardIds', 'Clone', buildCardListSource + '\nreturn buildCardList();')(studioRegistries, configuredCustomCardIds, structuredClone);
+  const cards = new Function('registries', 'configuredCustomCardIds', 'Clone', buildCardListSource + '\nreturn BuildCardList();')(studioRegistries, configuredCustomCardIds, structuredClone);
   assert.equal(cards.filter(card => card.id === smash).length, 1);
   assert.equal(cards.some(card => card.id === placeholder || card.id === legacy.id || card.id === excludedLegacy), false);
   const state = { cards };

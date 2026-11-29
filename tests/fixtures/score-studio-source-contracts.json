@@ -22,7 +22,7 @@
     },
     {
       "id": "select-card-uses-gallery-setter",
-      "inFunction": "selectStudioCard",
+      "inFunction": "SelectStudioCard",
       "pattern": "selectGalleryEntity\\(\\s*GalleryKind\\.Cards,",
       "min": 1,
       "why": "Selecting a card goes through the shared gallery setter."
@@ -43,11 +43,11 @@
     },
     {
       "id": "select-card-no-full-sync",
-      "inFunction": "selectStudioCard",
+      "inFunction": "SelectStudioCard",
       "pattern": "SyncAllViews",
       "flags": "i",
       "count": 0,
-      "why": "selectStudioCard never rebuilds every view."
+      "why": "SelectStudioCard never rebuilds every view."
     },
     {
       "id": "select-item-no-full-sync",

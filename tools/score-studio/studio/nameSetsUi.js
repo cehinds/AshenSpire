@@ -19,7 +19,8 @@ import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAutoNames } from './naming.js';
-import { CloseMenus, RenderCardsGrid, RenderInspector, WireGenerateCards } from '../studio.js';
+import { CloseMenus, RenderCardsGrid, RenderInspector } from '../studio.js';
+import { WireStudioModule } from './studioModuleLoader.js';
 
 // Saved name sets, kept apart from the draft so they survive a clean or exported draft.
 const NAME_SETS_STORAGE_KEY = 'ashenspire:scoreStudioNameSets:v1';
@@ -374,7 +375,7 @@ export function Wire()
     closeOnEnter(ElementId.saveNamesLabel, ElementId.saveNamesModal);
     element(ElementId.loadNamesInput).addEventListener(CHANGE_EVENT, loadNamesFile);
     element(ElementId.renameAllButton).addEventListener(CLICK_EVENT, openRenameAllDialog);
-    WireGenerateCards();
+    WireStudioModule('poolGenerator');
     element(ElementId.renameAllModal).addEventListener(CLOSE_EVENT, finishRenameAllDialog);
     closeOnEnter(ElementId.renameAllSetName, ElementId.renameAllModal);
     const list = element(ElementId.restoreList);
