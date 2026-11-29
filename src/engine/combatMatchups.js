@@ -734,7 +734,7 @@ export function beginTacticalAction(ctx, source, target, carrier, contacts = [],
   receipt.begun = true;
   if (configuredCombat(ctx))
   {
-    // The previewed prevention is only a forecast; applyProfilePrevention sets it once a stack is spent.
+    // The previewed prevention is a forecast; applyProfilePrevention sets it once a stack is spent.
     receipt.avoidance = unpreventedAvoidance();
   }
   // An insight contest replaces the hit roll (SPEC §17 Contests): one seeded contest per target per card play.

@@ -46,7 +46,8 @@ export function PreviewStateSnapshot(state) {
   return { defender: { ...d, statuses: structuredClone(d.statuses || {}),
     persistentWard: d.persistentWard && { ...d.persistentWard }, persistentPoise: d.persistentPoise && { ...d.persistentPoise },
     ...(d.combatCounter ? { combatCounter: structuredClone(d.combatCounter) } : {}),
-    ...(d.combatStance ? { combatStance: structuredClone(d.combatStance) } : {}) }, riders: [...state.combatRiderTargets],
+    ...(d.combatStance ? { combatStance: structuredClone(d.combatStance) } : {}) },
+    riders: [...state.combatRiderTargets],
     prevention: state.prevention };
 }
 export function PreviewStateRestore(state, snapshot) {
@@ -254,7 +255,7 @@ function spendPreviewPrevention(defender, prevention)
 
 /**
  * The prevention one action of `source` meets in this detached state, spending its stack once:
- * later hits and damage effects of the same action reuse the verdict, as applyProfilePrevention does.
+ * later hits and damage effects of the same action reuse it, as applyProfilePrevention does.
  */
 export function PreviewActionPrevention(state, ctx, source, carrier, amount)
 {
