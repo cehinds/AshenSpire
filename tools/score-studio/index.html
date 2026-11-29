@@ -750,97 +750,94 @@
   <dialog id="rebalance-modal" class="studio-modal rebalance-workspace" aria-labelledby="rebalance-modal-title">
     <form method="dialog" id="rebalance-form">
       <header class="rebalance-header">
-        <div class="rebalance-heading"><h3 id="rebalance-modal-title">Rebalance power: Cards</h3>
-          <p id="rebal-status" class="studio-muted rebalance-status" role="status" aria-live="polite">Choose settings, then preview changes.</p>
-          <div class="art-target-switch" role="group" aria-label="Rebalance target"><button id="rebal-target-cards" type="button" class="s-btn is-active">Cards</button><button id="rebal-target-items" type="button" class="s-btn">Items</button></div>
+        <div class="rebalance-heading"><h3 id="rebalance-modal-title" data-text="dialogs.rebalance.heading"></h3>
+          <p id="rebal-status" class="studio-muted rebalance-status" role="status" aria-live="polite" data-text="dialogs.rebalance.status"></p>
+          <div class="art-target-switch" role="group" data-text-aria-label="dialogs.rebalance.target"><button id="rebal-target-cards" type="button" class="s-btn is-active" data-text="dialogs.rebalance.cards"></button><button id="rebal-target-items" type="button" class="s-btn" data-text="dialogs.rebalance.items"></button></div>
         </div>
         <div id="rebal-focused" class="rebalance-focused">
-          <label class="rebalance-scope-field">Scope<select id="rebal-scope"></select></label>
-          <label class="rebalance-rank-field">Rank<select id="rebal-target-rank"><option value="keep">Keep current</option><option value="0">Unranked</option><option value="1">Rank 1</option><option value="2">Rank 2</option><option value="3">Rank 3</option><option value="4">Rank 4</option><option value="5">Rank 5</option></select></label>
-          <label class="rebalance-rarity-field">Rarity<select id="rebal-target-rarity"><option value="keep">Keep current</option><option value="common">Common</option><option value="uncommon">Uncommon</option><option value="rare">Rare</option></select></label>
-          <label class="rebalance-cp-field">Target CP<input id="rebal-target-cp" type="number" min="0" step="0.1" placeholder="Automatic" /></label>
-          <label class="studio-check rebalance-naming" title="Generate names for new previews"><input id="rebal-generate-names" type="checkbox" /> Generate names</label>
+          <label class="rebalance-scope-field" data-text="dialogs.rebalance.scope"><select id="rebal-scope"></select></label>
+          <label class="rebalance-rank-field" data-text="dialogs.rebalance.rank"><select id="rebal-target-rank"><option value="keep" data-text="dialogs.rebalance.keepCurrent"></option><option value="0" data-text="dialogs.rebalance.unranked"></option><option value="1" data-text="dialogs.rebalance.rank1"></option><option value="2" data-text="dialogs.rebalance.rank2"></option><option value="3" data-text="dialogs.rebalance.rank3"></option><option value="4" data-text="dialogs.rebalance.rank4"></option><option value="5" data-text="dialogs.rebalance.rank5"></option></select></label>
+          <label class="rebalance-rarity-field" data-text="dialogs.rebalance.rarity"><select id="rebal-target-rarity"><option value="keep" data-text="dialogs.rebalance.keepCurrent"></option><option value="common" data-text="dialogs.rebalance.common"></option><option value="uncommon" data-text="dialogs.rebalance.uncommon"></option><option value="rare" data-text="dialogs.rebalance.rare"></option></select></label>
+          <label class="rebalance-cp-field" data-text="dialogs.rebalance.targetCp"><input id="rebal-target-cp" type="number" min="0" step="0.1" data-text-placeholder="dialogs.rebalance.automatic" /></label>
+          <label class="studio-check rebalance-naming" data-text-title="dialogs.rebalance.generateNamesTip" data-text-end="dialogs.rebalance.generateNames"><input id="rebal-generate-names" type="checkbox" /></label>
         </div>
       </header>
       <div class="rebalance-body">
-        <section class="rebalance-preview-area" aria-label="Card comparison">
-          <div id="rebal-navigation" class="rebalance-navigation-toolbar" aria-label="Comparison navigation" hidden>
-            <div id="rebal-card-navigation" class="rebalance-navigation" role="group" aria-label="Cards" hidden><button id="btn-rebal-prev-card" type="button" class="s-btn" aria-label="Previous card" title="Previous card">‹</button><output id="rebal-card-position" aria-live="polite">0 of 0</output><button id="btn-rebal-next-card" type="button" class="s-btn" aria-label="Next card" title="Next card">›</button></div>
-            <div id="rebal-version-navigation" class="rebalance-navigation" role="group" aria-label="Versions" hidden><button id="btn-rebal-prev-variation" type="button" class="s-btn" aria-label="Previous version" title="Previous version">‹</button><output id="rebal-variation-position" aria-live="polite">Original</output><button id="btn-rebal-next-variation" type="button" class="s-btn" aria-label="Next version" title="Next version">›</button></div>
+        <section class="rebalance-preview-area" data-text-aria-label="dialogs.rebalance.comparison">
+          <div id="rebal-navigation" class="rebalance-navigation-toolbar" data-text-aria-label="dialogs.rebalance.navigation" hidden>
+            <div id="rebal-card-navigation" class="rebalance-navigation" role="group" data-text-aria-label="dialogs.rebalance.cards" hidden><button id="btn-rebal-prev-card" type="button" class="s-btn" data-text-aria-label="dialogs.rebalance.previousCard" data-text-title="dialogs.rebalance.previousCard" data-text="dialogs.rebalance.previous"></button><output id="rebal-card-position" aria-live="polite" data-text="dialogs.rebalance.cardPosition"></output><button id="btn-rebal-next-card" type="button" class="s-btn" data-text-aria-label="dialogs.rebalance.nextCard" data-text-title="dialogs.rebalance.nextCard" data-text="dialogs.rebalance.next"></button></div>
+            <div id="rebal-version-navigation" class="rebalance-navigation" role="group" data-text-aria-label="dialogs.rebalance.versions" hidden><button id="btn-rebal-prev-variation" type="button" class="s-btn" data-text-aria-label="dialogs.rebalance.previousVersion" data-text-title="dialogs.rebalance.previousVersion" data-text="dialogs.rebalance.previous"></button><output id="rebal-variation-position" aria-live="polite" data-text="dialogs.rebalance.original"></output><button id="btn-rebal-next-variation" type="button" class="s-btn" data-text-aria-label="dialogs.rebalance.nextVersion" data-text-title="dialogs.rebalance.nextVersion" data-text="dialogs.rebalance.next"></button></div>
           </div>
           <div class="rebalance-comparison">
-            <article class="rebalance-preview"><h4 id="rebal-before-label">Original</h4><div id="rebal-card-before" class="rebalance-card-host"></div><p id="rebal-before-metrics" class="rebalance-preview-metrics"></p></article>
-            <article class="rebalance-preview"><div class="rebalance-after-heading"><h4 id="rebal-after-label">Staged preview</h4><button id="btn-rebal-reroll" type="button" class="s-btn s-btn-sm"><span id="rebal-spinner" class="rebalance-spinner" hidden aria-hidden="true"></span>Reroll</button></div><div id="rebal-card-after" class="rebalance-card-host"></div><p id="rebal-after-metrics" class="rebalance-preview-metrics"></p></article>
+            <article class="rebalance-preview"><h4 id="rebal-before-label" data-text="dialogs.rebalance.original"></h4><div id="rebal-card-before" class="rebalance-card-host"></div><p id="rebal-before-metrics" class="rebalance-preview-metrics"></p></article>
+            <article class="rebalance-preview"><div class="rebalance-after-heading"><h4 id="rebal-after-label" data-text="dialogs.rebalance.staged"></h4><button id="btn-rebal-reroll" type="button" class="s-btn s-btn-sm" data-text-end="dialogs.rebalance.reroll"><span id="rebal-spinner" class="rebalance-spinner" hidden aria-hidden="true"></span></button></div><div id="rebal-card-after" class="rebalance-card-host"></div><p id="rebal-after-metrics" class="rebalance-preview-metrics"></p></article>
           </div>
         </section>
-        <aside class="rebalance-options" aria-label="Rebalance options">
-          <details id="rebal-costs-section" class="rebalance-option-group"><summary>Costs</summary><div class="rebalance-costs"><label>SP cost<input id="rebal-sp" type="number" min="0" max="3" placeholder="Automatic" /></label><label>MP cost<input id="rebal-mp" type="number" min="0" max="3" placeholder="Automatic" /></label></div><p class="studio-muted">Enter a value to fix that cost.</p></details>
-          <details id="rebal-effects-section" class="rebalance-option-group"><summary>Effects</summary><label>Effect count<input id="rebal-effect-count" type="number" min="1" max="4" placeholder="Keep current" /></label><p class="studio-muted">Rerolls choose from these preferences; unchecked keeps current effects.</p><div id="rebal-effect-options" class="rebalance-choice-list"><label class="studio-check"><input type="checkbox" data-rebal-effect value="damage" /> Damage</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="block" /> Block</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="poise" /> Poise damage</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="draw" /> Draw</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="heal" /> Heal</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="cleanse" /> Cleanse</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="restoreSp" /> Restore stamina</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="restoreMp" /> Restore mana</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="move" /> Move</label></div></details>
-          <details id="rebal-stances-section" class="rebalance-option-group"><summary>Stances</summary><p class="studio-muted">Leave all unchecked to keep the current form.</p><div id="rebal-stance-options" class="rebalance-choice-list"><label class="studio-check"><input type="checkbox" data-rebal-stance value="attack" /> Attack</label><label class="studio-check"><input type="checkbox" data-rebal-stance value="defend" /> Defend</label><label class="studio-check"><input type="checkbox" data-rebal-stance value="counter" /> Counter</label><label class="studio-check"><input type="checkbox" data-rebal-stance value="evade" /> Evade</label><label class="studio-check"><input type="checkbox" data-rebal-stance value="prepared" /> Prepared</label><label class="studio-check"><input type="checkbox" data-rebal-stance value="smash" /> Smash</label><label class="studio-check"><input type="checkbox" data-rebal-stance value="sweep" /> Sweep</label></div></details>
-          <details id="rebal-advanced" class="rebalance-option-group"><summary>Advanced pool settings</summary><label class="studio-check"><input id="rebal-pool-mode" type="checkbox" /> Use pool quotas and generation</label><p class="studio-muted">Pool mode uses the quotas below. Selected-card previews keep their scope.</p>
+        <aside class="rebalance-options" data-text-aria-label="dialogs.rebalance.options">
+          <details id="rebal-costs-section" class="rebalance-option-group"><summary data-text="dialogs.rebalance.costs"></summary><div class="rebalance-costs"><label data-text="dialogs.rebalance.spCost"><input id="rebal-sp" type="number" min="0" max="3" data-text-placeholder="dialogs.rebalance.automatic" /></label><label data-text="dialogs.rebalance.mpCost"><input id="rebal-mp" type="number" min="0" max="3" data-text-placeholder="dialogs.rebalance.automatic" /></label></div><p class="studio-muted" data-text="dialogs.rebalance.costsHelp"></p></details>
+          <details id="rebal-effects-section" class="rebalance-option-group"><summary data-text="dialogs.rebalance.effects"></summary><label data-text="dialogs.rebalance.effectCount"><input id="rebal-effect-count" type="number" min="1" max="4" data-text-placeholder="dialogs.rebalance.keepCurrent" /></label><p class="studio-muted" data-text="dialogs.rebalance.effectsHelp"></p><div id="rebal-effect-options" class="rebalance-choice-list"><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.damage"><input type="checkbox" data-rebal-effect value="damage" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.block"><input type="checkbox" data-rebal-effect value="block" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.poise"><input type="checkbox" data-rebal-effect value="poise" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.draw"><input type="checkbox" data-rebal-effect value="draw" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.heal"><input type="checkbox" data-rebal-effect value="heal" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.cleanse"><input type="checkbox" data-rebal-effect value="cleanse" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.restoreSp"><input type="checkbox" data-rebal-effect value="restoreSp" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.restoreMp"><input type="checkbox" data-rebal-effect value="restoreMp" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.move"><input type="checkbox" data-rebal-effect value="move" /></label></div></details>
+          <details id="rebal-stances-section" class="rebalance-option-group"><summary data-text="dialogs.rebalance.stances"></summary><p class="studio-muted" data-text="dialogs.rebalance.stancesHelp"></p><div id="rebal-stance-options" class="rebalance-choice-list"><label class="studio-check" data-text-end="dialogs.rebalance.stanceChoices.attack"><input type="checkbox" data-rebal-stance value="attack" /></label><label class="studio-check" data-text-end="dialogs.rebalance.stanceChoices.defend"><input type="checkbox" data-rebal-stance value="defend" /></label><label class="studio-check" data-text-end="dialogs.rebalance.stanceChoices.counter"><input type="checkbox" data-rebal-stance value="counter" /></label><label class="studio-check" data-text-end="dialogs.rebalance.stanceChoices.evade"><input type="checkbox" data-rebal-stance value="evade" /></label><label class="studio-check" data-text-end="dialogs.rebalance.stanceChoices.prepared"><input type="checkbox" data-rebal-stance value="prepared" /></label><label class="studio-check" data-text-end="dialogs.rebalance.stanceChoices.smash"><input type="checkbox" data-rebal-stance value="smash" /></label><label class="studio-check" data-text-end="dialogs.rebalance.stanceChoices.sweep"><input type="checkbox" data-rebal-stance value="sweep" /></label></div></details>
+          <details id="rebal-advanced" class="rebalance-option-group"><summary data-text="dialogs.rebalance.advanced"></summary><label class="studio-check" data-text-end="dialogs.rebalance.poolMode"><input id="rebal-pool-mode" type="checkbox" /></label><p class="studio-muted" data-text="dialogs.rebalance.poolHelp"></p>
 <div class="modal-form-grid">
-        <label>Quota Mode
-          <select id="rebal-mode">
-            <option value="percent">Percentages (%)</option>
-            <option value="flat">Flat Counts (#)</option>
+        <label data-text="dialogs.rebalance.quotaMode"><select id="rebal-mode">
+            <option value="percent" data-text="dialogs.rebalance.percent"></option>
+            <option value="flat" data-text="dialogs.rebalance.flat"></option>
           </select>
         </label>
-        <label>Target Count
-          <input id="rebal-count" type="number" min="1" max="500" value="20" />
+        <label data-text="dialogs.rebalance.targetCount"><input id="rebal-count" type="number" min="1" max="500" value="20" />
         </label>
-        <label>Deterministic Seed
-          <input id="rebal-seed" type="text" value="42" />
+        <label data-text="dialogs.rebalance.seed"><input id="rebal-seed" type="text" value="42" />
         </label>
       </div>
 
       <div class="quota-group">
         <div class="quota-group-head">
-          <h4>Rank Quotas <span id="rebal-rank-unit" class="studio-muted">(%)</span></h4>
+          <h4 data-text="dialogs.rebalance.rankQuotas"><span id="rebal-rank-unit" class="studio-muted" data-text="dialogs.rebalance.unit"></span></h4>
           <span id="rebal-rank-total" class="studio-muted"></span>
         </div>
         <div class="quota-grid quota-grid-6">
-          <label>Unranked (0)<input id="rebal-rank-0" type="number" min="0" max="500" value="5" /></label>
-          <label>Rank 1<input id="rebal-rank-1" type="number" min="0" max="500" value="30" /></label>
-          <label>Rank 2<input id="rebal-rank-2" type="number" min="0" max="500" value="35" /></label>
-          <label>Rank 3<input id="rebal-rank-3" type="number" min="0" max="500" value="20" /></label>
-          <label>Rank 4<input id="rebal-rank-4" type="number" min="0" max="500" value="10" /></label>
-          <label>Rank 5<input id="rebal-rank-5" type="number" min="0" max="500" value="0" /></label>
+          <label data-text="dialogs.rebalance.unrankedZero"><input id="rebal-rank-0" type="number" min="0" max="500" value="5" /></label>
+          <label data-text="dialogs.rebalance.rank1"><input id="rebal-rank-1" type="number" min="0" max="500" value="30" /></label>
+          <label data-text="dialogs.rebalance.rank2"><input id="rebal-rank-2" type="number" min="0" max="500" value="35" /></label>
+          <label data-text="dialogs.rebalance.rank3"><input id="rebal-rank-3" type="number" min="0" max="500" value="20" /></label>
+          <label data-text="dialogs.rebalance.rank4"><input id="rebal-rank-4" type="number" min="0" max="500" value="10" /></label>
+          <label data-text="dialogs.rebalance.rank5"><input id="rebal-rank-5" type="number" min="0" max="500" value="0" /></label>
         </div>
       </div>
 
       <div class="quota-group">
         <div class="quota-group-head">
-          <h4>Rarity Quotas <span id="rebal-rarity-unit" class="studio-muted">(%)</span></h4>
+          <h4 data-text="dialogs.rebalance.rarityQuotas"><span id="rebal-rarity-unit" class="studio-muted" data-text="dialogs.rebalance.unit"></span></h4>
           <span id="rebal-rarity-total" class="studio-muted"></span>
         </div>
         <div class="quota-grid quota-grid-4">
-          <label>Common<input id="rebal-rar-common" type="number" min="0" max="500" value="55" /></label>
-          <label>Uncommon<input id="rebal-rar-uncommon" type="number" min="0" max="500" value="30" /></label>
-          <label>Rare<input id="rebal-rar-rare" type="number" min="0" max="500" value="15" /></label>
-          <label id="rebal-rar-boss-wrap" class="hidden">Boss<input id="rebal-rar-boss" type="number" min="0" max="500" value="5" /></label>
+          <label data-text="dialogs.rebalance.common"><input id="rebal-rar-common" type="number" min="0" max="500" value="55" /></label>
+          <label data-text="dialogs.rebalance.uncommon"><input id="rebal-rar-uncommon" type="number" min="0" max="500" value="30" /></label>
+          <label data-text="dialogs.rebalance.rare"><input id="rebal-rar-rare" type="number" min="0" max="500" value="15" /></label>
+          <label id="rebal-rar-boss-wrap" class="hidden" data-text="dialogs.rebalance.boss"><input id="rebal-rar-boss" type="number" min="0" max="500" value="5" /></label>
         </div>
       </div>
 
       <div class="modal-checks-row">
-        <label class="studio-check"><input id="rebal-aim-max" type="checkbox" checked /> Aim closest to max allowed CP</label>
-        <label class="studio-check"><input id="rebal-naming" type="checkbox" /> Apply naming conventions</label>
-        <label class="studio-check"><input id="rebal-gen-shortage" type="checkbox" checked /> Generate missing entries to fill count</label>
-        <label class="studio-check"><input id="rebal-trim-surplus" type="checkbox" /> Trim surplus beyond count</label>
+        <label class="studio-check" data-text-end="dialogs.rebalance.aimMax"><input id="rebal-aim-max" type="checkbox" checked /></label>
+        <label class="studio-check" data-text-end="dialogs.rebalance.naming"><input id="rebal-naming" type="checkbox" /></label>
+        <label class="studio-check" data-text-end="dialogs.rebalance.generateShortage"><input id="rebal-gen-shortage" type="checkbox" checked /></label>
+        <label class="studio-check" data-text-end="dialogs.rebalance.trimSurplus"><input id="rebal-trim-surplus" type="checkbox" /></label>
       </div>
 
       <div id="rebal-preview-summary" class="export-diff"></div>
 
         <div class="modal-actions-left">
-          <button id="btn-rebal-defaults" type="button" class="s-btn">Defaults</button>
-          <button id="btn-rebal-export-json" type="button" class="s-btn">Export JSON</button>
-          <label class="s-btn s-file-btn">Load JSON…<input id="input-rebal-load-json" type="file" accept=".json,application/json" hidden /></label>
-          <button id="btn-rebal-save-repo" type="button" class="s-btn" title="Save this list &amp; custom decks bundle to the repository">Save to Repo</button>
+          <button id="btn-rebal-defaults" type="button" class="s-btn" data-text="dialogs.rebalance.defaults"></button>
+          <button id="btn-rebal-export-json" type="button" class="s-btn" data-text="dialogs.rebalance.exportJson"></button>
+          <label class="s-btn s-file-btn" data-text="dialogs.rebalance.loadJson"><input id="input-rebal-load-json" type="file" accept=".json,application/json" hidden /></label>
+          <button id="btn-rebal-save-repo" type="button" class="s-btn" data-text-title="dialogs.rebalance.saveRepoTip" data-text="dialogs.rebalance.saveRepo"></button>
         </div>
           </details>
         </aside>
-        <section class="rebalance-summary" aria-labelledby="rebal-changes-title"><h4 id="rebal-changes-title">Changes</h4><label class="studio-check rebalance-compare-original"><input id="rebal-compare-original" type="checkbox" checked /> Compare with original</label><ul id="rebal-diff" class="rebalance-diff" aria-label="Changed fields"></ul><details id="rebal-other-changes" class="rebalance-other-changes" hidden><summary id="rebal-other-summary">Other changes</summary><ul id="rebal-other-diff" class="rebalance-diff"></ul></details></section>
+        <section class="rebalance-summary" aria-labelledby="rebal-changes-title"><h4 id="rebal-changes-title" data-text="dialogs.rebalance.changes"></h4><label class="studio-check rebalance-compare-original" data-text-end="dialogs.rebalance.compareOriginal"><input id="rebal-compare-original" type="checkbox" checked /></label><ul id="rebal-diff" class="rebalance-diff" data-text-aria-label="dialogs.rebalance.changedFields"></ul><details id="rebal-other-changes" class="rebalance-other-changes" hidden><summary id="rebal-other-summary" data-text="dialogs.rebalance.otherChanges"></summary><ul id="rebal-other-diff" class="rebalance-diff"></ul></details></section>
       </div>
-      <footer class="rebalance-footer"><div class="rebalance-stage-actions"><button id="btn-rebal-preview" type="button" class="s-btn">Rebalance</button><button id="btn-rebal-revert" type="button" class="s-btn" title="Revert current card" aria-label="Revert current card">Revert</button></div><div class="rebalance-commit-actions"><button value="cancel" formnovalidate class="s-btn">Cancel</button><button id="btn-rebal-apply" type="button" class="s-btn s-btn-primary">Apply changes</button></div></footer>
+      <footer class="rebalance-footer"><div class="rebalance-stage-actions"><button id="btn-rebal-preview" type="button" class="s-btn" data-text="dialogs.rebalance.preview"></button><button id="btn-rebal-revert" type="button" class="s-btn" data-text-title="dialogs.rebalance.revertTip" data-text-aria-label="dialogs.rebalance.revertTip" data-text="dialogs.rebalance.revert"></button></div><div class="rebalance-commit-actions"><button value="cancel" formnovalidate class="s-btn" data-text="dialogs.rebalance.cancel"></button><button id="btn-rebal-apply" type="button" class="s-btn s-btn-primary" data-text="dialogs.rebalance.apply"></button></div></footer>
     </form>
   </dialog>
 
