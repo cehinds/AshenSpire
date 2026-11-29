@@ -93,6 +93,7 @@ export class NumberOrTokenRenderer extends FieldRenderer
         context.problems.ReportField(context.path, message);
         if (ok)
         {
+            context.problems.ReportStored(context.path, null);
             context.onChange(value);
         }
     }
@@ -107,7 +108,7 @@ export class NumberOrTokenRenderer extends FieldRenderer
                 { value },
             )
             : null;
-        context.problems.ReportField(context.path, message);
+        context.problems.ReportStored(context.path, message);
     }
 }
 
@@ -234,6 +235,6 @@ export class WordingRenderer extends TextRenderer
                 words,
             )
             : null;
-        context.problems.ReportField(context.path, message);
+        context.problems.ReportStored(context.path, message);
     }
 }

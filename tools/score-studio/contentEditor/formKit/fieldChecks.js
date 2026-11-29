@@ -1,8 +1,8 @@
 // Named entry checks a section lists in config (`fieldChecks`); each returns { path, message }[].
 // A section runs them on every entry when it loads and on the edited entry after each change.
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
+import { CHECK_OWNER_PREFIX } from './fieldProblems.js';
 
-const CHECK_OWNER_PREFIX = 'check:';
 const checks = new Map();
 
 function missingCheck(name, kit)

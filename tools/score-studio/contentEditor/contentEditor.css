@@ -162,7 +162,8 @@ body.studio-body .ce-check .is-fail { color: var(--st-bad); font-weight: 700; }
 body.studio-body .ce-open-error { padding: var(--studio-gap-4); color: var(--st-bad); }
 
 /* Shared form kit: problems on the field, token picker and filled preview. */
-body.studio-body .ce-control.has-problem { border-color: var(--st-bad); }
+body.studio-body .ce-control.has-problem,
+body.studio-body .has-problem > .ce-control { border-color: var(--st-bad); }
 body.studio-body .ce-problem { grid-column: 2; color: var(--st-bad); }
 body.studio-body .ce-wording { display: flex; flex-direction: column; gap: var(--studio-gap-1); }
 body.studio-body .ce-token-picker { align-self: flex-start; width: auto; }

@@ -127,6 +127,18 @@ test('problems sit at a path, show under their parent, and a field fix clears th
     assert.equal(problems.Count(), 0);
 });
 
+test('leaving a form drops refused typing but keeps a wrong stored value', () =>
+{
+    const problems = new FieldProblems();
+    const scope = problems.Scope(SCOPE_KEY);
+    scope.ReportField(FIXTURE.otherPath, FIXTURE.problemMessage);
+    scope.ReportStored(FIXTURE.problemPath, FIXTURE.problemMessage);
+    scope.ResetInput();
+    assert.deepEqual(scope.All().map((found) => found.path), [FIXTURE.problemPath]);
+    scope.ResetFields();
+    assert.equal(problems.Count(), 0);
+});
+
 test('slots mark the control red and list messages on the line under the field', () =>
 {
     withDom(() =>

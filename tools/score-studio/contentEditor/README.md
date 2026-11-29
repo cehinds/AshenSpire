@@ -50,9 +50,12 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - Checks run on every entry when the section loads, and on the edited entry after each change.
   - `context` is `{ kit, entryKey, sectionId }`.
   - Build messages from JSON: `KitText(kit, key, words)` fills `formKit.text[key]`.
-- Renderers report their own: `context.problems.ReportField(context.path, message or null)`.
+- Renderers report their own, with `message` or `null` to clear:
+  - `context.problems.ReportField(path, message)`: typed text refused and not written; gone when the form is left.
+  - `context.problems.ReportStored(path, message)`: a stored value is wrong; holds Save until fixed.
 - `FieldProblems` (`fieldProblems.js`): `Scope(key)` per entry; a scope has `Report(owner, list)`,
-  `ReportField`, `At(path)`, `Under(path)`, `ResetFields()`; `Count()` covers every scope.
+  `ReportField`, `ReportStored`, `At(path)`, `Under(path)`, `ResetInput()`, `ResetFields()`;
+  `Count()` covers every scope.
 
 ### Render context
 

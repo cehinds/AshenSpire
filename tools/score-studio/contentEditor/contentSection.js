@@ -71,6 +71,7 @@ export class ContentSection
     {
         const selectedKey = this.selected?.key;
         this.entries = entries;
+        this.problems.ResetChecks(`${this.config.id}${SCOPE_JOIN}`);
         entries.forEach((entry) => this.RunChecks(entry));
         const previous = entries.find((entry) => entry.key === selectedKey);
         this.selected = previous || entries[0] || null;
@@ -128,7 +129,7 @@ export class ContentSection
     // Drops the drawn form's own field problems; the form that replaces it reports its own.
     Leave()
     {
-        this.formScope?.ResetFields();
+        this.formScope?.ResetInput();
         this.formScope = null;
     }
 
@@ -242,6 +243,7 @@ export class ContentSection
         const scrollTop = this.panes.scroller.scrollTop;
         this.Leave();
         this.formScope = this.ScopeOf(entry);
+        this.formScope.ResetFields();
         this.slots = new ProblemSlots(this.kit);
         const body = El('div', { className: this.classes.formBody }, this.FormFields(entry));
         this.panes.form.replaceChildren(this.FormHead(entry), body);

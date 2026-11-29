@@ -102,6 +102,6 @@ export class SelectRenderer extends FieldRenderer
                 'notInList',
                 { value: current },
             );
-        context.problems.ReportField(context.path, message);
+        context.problems.ReportStored(context.path, message);
     }
 }

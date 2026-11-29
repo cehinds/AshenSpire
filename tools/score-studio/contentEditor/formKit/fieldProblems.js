@@ -1,7 +1,9 @@
 // Mistakes shown on the field: any check reports { path, message } and the field at that path
 // turns red with the message under it. Save stays held while any problem remains.
 const PATH_SEPARATOR = '.';
-const FIELD_OWNER_PREFIX = 'field:';
+const INPUT_OWNER_PREFIX = 'input:';
+const STORED_OWNER_PREFIX = 'stored:';
+export const CHECK_OWNER_PREFIX = 'check:';
 
 // The problem path of a list item or sub-field: parent and key joined by a dot.
 export function ChildPath(parentPath, key)
@@ -47,24 +49,49 @@ class ProblemScope
         }
     }
 
-    // A field's own check: one owner per field path, so fixing the field clears it.
+    // Typed text the field refused, so it was not written; it goes when the form is left.
     ReportField(path, message)
+    {
+        this.ReportAt(INPUT_OWNER_PREFIX, path, message);
+    }
+
+    // A stored value that is wrong; it holds Save until the entry is fixed or drawn again.
+    ReportStored(path, message)
+    {
+        this.ReportAt(STORED_OWNER_PREFIX, path, message);
+    }
+
+    ReportAt(prefix, path, message)
     {
         const problems = message
             ? [{ path, message }]
             : [];
-        this.Report(`${FIELD_OWNER_PREFIX}${path}`, problems);
+        this.Report(`${prefix}${path}`, problems);
     }
 
-    // Drops every field's own problems before a redraw, which reports the live ones again.
+    // Leaving the form drops refused typing; stored problems stay until the entry is redrawn.
+    ResetInput()
+    {
+        this.DropOwners([INPUT_OWNER_PREFIX]);
+    }
+
+    // A redraw reports every field again, so both kinds of field problem start empty.
     ResetFields()
     {
-        const fieldOwners = [...this.owners.keys()].filter((owner) =>
+        this.DropOwners([
+            INPUT_OWNER_PREFIX,
+            STORED_OWNER_PREFIX,
+        ]);
+    }
+
+    DropOwners(prefixes)
+    {
+        const dropped = [...this.owners.keys()].filter((owner) =>
         {
-            return owner.startsWith(FIELD_OWNER_PREFIX);
+            return prefixes.some((prefix) => owner.startsWith(prefix));
         });
-        fieldOwners.forEach((owner) => this.owners.delete(owner));
-        if (fieldOwners.length > 0)
+        dropped.forEach((owner) => this.owners.delete(owner));
+        if (dropped.length > 0)
         {
             this.onChange();
         }
@@ -108,6 +135,19 @@ export class FieldProblems
     Count()
     {
         return [...this.scopes.values()].reduce((total, scope) => total + scope.All().length, 0);
+    }
+
+    // Drops check results in scopes whose key starts with `prefix`, before the checks run again.
+    // An entry that vanished on reload then cannot hold Save with a stale result.
+    ResetChecks(prefix)
+    {
+        for (const [scopeKey, scope] of this.scopes)
+        {
+            if (scopeKey.startsWith(prefix))
+            {
+                scope.DropOwners([CHECK_OWNER_PREFIX]);
+            }
+        }
     }
 
     // Forgets every problem, as after a revert that reloads the files from disk.
