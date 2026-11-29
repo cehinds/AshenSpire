@@ -159,3 +159,17 @@ test('BindControls resolves an idKey through the module id table', () =>
     assert.equal(save.listeners[0].listener, actions.save);
     assert.throws(() => BindControls([row], actions), /unknown id key: save/);
 });
+
+test('BindControls reads a dotted idKey inside the id table', () =>
+{
+    const { save } = fakePage();
+    const actions = { save: () => null };
+    BindControls([
+        {
+            idKey: 'toolbar.save',
+            event: fixture.click,
+            action: 'save',
+        },
+    ], actions, { ids: { toolbar: { save: fixture.saveId } } });
+    assert.equal(save.listeners[0].listener, actions.save);
+});

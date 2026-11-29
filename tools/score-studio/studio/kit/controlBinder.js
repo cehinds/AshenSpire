@@ -7,6 +7,7 @@ import {
     On,
     Query,
 } from './dom.js';
+import { ValueAtPath } from '../../../../src/model/valuePath.js';
 
 const UNKNOWN_ACTION_PREFIX = 'Score Studio binding names an unknown action: ';
 const MISSING_TARGET_PREFIX = 'Score Studio binding has no element: ';
@@ -19,14 +20,14 @@ function bindingName(binding)
     return binding.id || binding.idKey || binding.target || binding.selector || binding.action;
 }
 
-// idKey names an entry in options.ids, so an id the module also reads lives in one place.
+// idKey is a dot path into options.ids, so an id the module also reads lives in one place.
 function bindingId(binding, options)
 {
     if (!binding.idKey)
     {
         return binding.id;
     }
-    const id = options.ids?.[binding.idKey];
+    const id = ValueAtPath(options.ids, binding.idKey);
     if (!id)
     {
         throw new Error(UNKNOWN_ID_KEY_PREFIX + binding.idKey);
