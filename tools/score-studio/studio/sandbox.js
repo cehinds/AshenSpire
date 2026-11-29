@@ -1,5 +1,4 @@
-// The live combat sandbox: a real combat against one enemy with the edited card in the opening
-// hand, its player and enemy panels, the playable hand and the log.
+// The live combat sandbox: one real fight with the edited card first in the opening hand.
 import { createRunState } from '../../../src/model/state.js';
 import { createRng } from '../../../src/engine/rng.js';
 import { createRunCombat } from '../../../src/engine/runCombat.js';
@@ -206,8 +205,11 @@ function formatStatuses(actor)
     const shown = Object.entries(actor?.statuses || {})
         .map(([key, value]) => [key, statusStacks(value)])
         .filter(([, stacks]) => stacks > 0)
-        .map(([key, stacks]) => `${statusName(key)} ${stacks}`)
-        .join(', ');
+        .map(([key, stacks]) => StudioText('sandboxTab.panels.statusEntry', {
+            name: statusName(key),
+            stacks,
+        }))
+        .join(StudioText('sandboxTab.panels.statusSeparator'));
     return shown || StudioText('sandboxTab.panels.noStatuses');
 }
 
@@ -228,7 +230,11 @@ function poiseBonusHtml(bonus)
 }
 
 // One stat of a panel: its label, the value in bold and any tag after it.
-function statHtml(labelKey, value, tagHtml = '')
+function statHtml(
+    labelKey,
+    value,
+    tagHtml = '',
+)
 {
     return `<span>${StudioText(labelKey)} <strong>${value}</strong>${tagHtml}</span>`;
 }
@@ -274,8 +280,10 @@ function playerPanelHtml(combat, player)
 
 function enemyPoiseText(enemy)
 {
-    const current = enemy.persistentPoise?.value ?? enemy.poiseMeter?.current ?? 0;
-    const max = enemy.persistentPoise?.max ?? enemy.poiseMeter?.max ?? 0;
+    const persistent = enemy.persistentPoise;
+    const meter = enemy.poiseMeter;
+    const current = persistent?.value ?? meter?.current ?? 0;
+    const max = persistent?.max ?? meter?.max ?? 0;
     return `${current}/${max}`;
 }
 
@@ -357,7 +365,12 @@ function targetIdFor(combat, def)
         : (combat.enemies.find((enemy) => enemy.hp > 0)?.id || null);
 }
 
-function playedText(combat, def, enemy, targetId)
+function playedText(
+    combat,
+    def,
+    enemy,
+    targetId,
+)
 {
     if (!targetId)
     {
@@ -372,52 +385,76 @@ function playedText(combat, def, enemy, targetId)
     });
 }
 
-function playHandCard(combat, instance, def, enemy)
+// The log line for one play: what was played and at whom, or why it could not be.
+function playLogLine(
+    combat,
+    instance,
+    def,
+    enemy,
+)
 {
+    const needsTarget = needsTargetFor(combat, instance.instanceId);
+    const targetId = needsTarget
+        ? targetIdFor(combat, def)
+        : null;
+    const aimed = needsTarget && targetId;
+    const intent = {
+        type: IntentType.playCard,
+        cardInstanceId: instance.instanceId,
+        ...(aimed
+            ? { targetId }
+            : {}),
+    };
+    const result = dispatch(combat, intent);
+    if (result && result.error)
+    {
+        return StudioText('sandboxTab.log.cannotPlay', {
+            card: def.name,
+            error: result.error,
+        });
+    }
+    return playedText(
+        combat,
+        def,
+        enemy,
+        aimed
+            ? targetId
+            : null,
+    );
+}
+
+function playHandCard(
+    combat,
+    instance,
+    def,
+    enemy,
+)
+{
+    let line;
     try
     {
-        const needsTarget = needsTargetFor(combat, instance.instanceId);
-        const targetId = needsTarget
-            ? targetIdFor(combat, def)
-            : null;
-        const aimed = needsTarget && targetId;
-        const intent = {
-            type: IntentType.playCard,
-            cardInstanceId: instance.instanceId,
-            ...(aimed
-                ? { targetId }
-                : {}),
-        };
-        const result = dispatch(combat, intent);
-        if (result && result.error)
-        {
-            state.sandbox.log.unshift(StudioText('sandboxTab.log.cannotPlay', {
-                card: def.name,
-                error: result.error,
-            }));
-        }
-        else
-        {
-            state.sandbox.log.unshift(playedText(
-                combat,
-                def,
-                enemy,
-                aimed
-                    ? targetId
-                    : null,
-            ));
-        }
+        line = playLogLine(
+            combat,
+            instance,
+            def,
+            enemy,
+        );
     }
     catch (error)
     {
-        state.sandbox.log.unshift(StudioText('sandboxTab.log.playError', {
+        line = StudioText('sandboxTab.log.playError', {
             message: error.message,
-        }));
+        });
     }
+    state.sandbox.log.unshift(line);
     RenderSandbox();
 }
 
-function handCardFoot(instance, def, costLabel)
+function handCardFoot(
+    instance,
+    def,
+    costLabel,
+)
 {
     const foot = document.createElement(DIV_TAG);
     foot.className = SandboxClass.cardMeta;
@@ -429,7 +466,12 @@ function handCardFoot(instance, def, costLabel)
     return foot;
 }
 
-function handCard(combat, instance, def, enemy)
+function handCard(
+    combat,
+    instance,
+    def,
+    enemy,
+)
 {
     const wrap = document.createElement(DIV_TAG);
     const custom = instance.instanceId === TEST_CARD_INSTANCE_ID
@@ -440,8 +482,18 @@ function handCard(combat, instance, def, enemy)
     stage.className = SandboxClass.cardStage;
     RenderCardWithLayers(def, stage);
     wrap.appendChild(stage);
-    wrap.appendChild(handCardFoot(instance, def, costLabelFor(combat, instance.instanceId)));
-    wrap.addEventListener(CLICK_EVENT, () => playHandCard(combat, instance, def, enemy));
+    wrap.appendChild(handCardFoot(
+        instance,
+        def,
+        costLabelFor(combat, instance.instanceId),
+    ));
+    wrap.addEventListener(CLICK_EVENT, () =>
+        playHandCard(
+            combat,
+            instance,
+            def,
+            enemy,
+        ));
     return wrap;
 }
 
@@ -454,7 +506,12 @@ function renderHand(combat, enemy)
         const def = studioRegistries.cards.get(instance.cardId);
         if (def)
         {
-            handElement.appendChild(handCard(combat, instance, def, enemy));
+            handElement.appendChild(handCard(
+                combat,
+                instance,
+                def,
+                enemy,
+            ));
         }
     }
 }

@@ -53,6 +53,8 @@
     "ward": "+{ward} Ward",
     "poiseBonus": "(+{bonus} Bonus)",
     "statuses": "Statuses: {list}",
+    "statusEntry": "{name} {stacks}",
+    "statusSeparator": ", ",
     "noStatuses": "None",
     "defeated": "(DEFEATED)",
     "noEnemies": "No enemies remaining.",
