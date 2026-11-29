@@ -173,6 +173,11 @@ export function CreateDesktopPanel({ adapter, toast })
     async function refreshInfo()
     {
         session.info = await adapter.getInfo();
+        const kept = session.info?.lastUpdate?.kept;
+        if (kept)
+        {
+            session.keptSummary = KeptSummary(kept);
+        }
     }
 
     async function run(task)

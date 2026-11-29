@@ -91,7 +91,7 @@ exists. Every call returns a promise.
 
 | Call | Result |
 |---|---|
-| `getInfo()` | `{ version, commit, channel, channels: [{ id, label }], mode, repoFolder, workspaceFolder, shellVersion }` |
+| `getInfo()` | `{ version, commit, channel, installedChannel, channels: [{ id, label }], mode, repoFolder, workspaceFolder, shellVersion, lastUpdate }`; `channel` is the selected channel, `installedChannel` the one the installed build came from; `lastUpdate` is `{ kept: [path], version, channel }` once after an update (then `null`), so the kept-files note survives the reload |
 | `checkForUpdate(channel)` | `{ status, current: { version, commit, channel }, latest: { version, commit, builtAt } \| null, message }` |
 | `applyUpdate(channel)` | `{ ok, kept: [path], message }`; on success the window reloads |
 | `setChannel(channel)` | `{ ok, channel }` |

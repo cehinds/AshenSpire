@@ -19,6 +19,7 @@ function DefaultSettings(config)
     mode: config.desktop.modes[0],
     repoFolder: '',
     bundledCommit: '',
+    lastUpdate: null,
     installed: { ...EMPTY_INSTALLED },
   };
 }

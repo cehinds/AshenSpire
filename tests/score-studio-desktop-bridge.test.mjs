@@ -89,3 +89,13 @@ test('applyUpdate returns a failed result when the manifest fetch throws', async
     globalThis.fetch = original;
   }
 });
+
+test('getInfo hands over lastUpdate once, then clears it', async () =>
+{
+  const session = MakeSession();
+  const lastUpdate = { kept: ['a.json'], version: '2', channel: 'dev' };
+  session.settings.lastUpdate = lastUpdate;
+  const handlers = Handlers(session);
+  assert.deepEqual((await handlers.getInfo()).lastUpdate, lastUpdate);
+  assert.equal((await handlers.getInfo()).lastUpdate, null);
+});

@@ -60,6 +60,18 @@ function CurrentOf(session)
   return { version, commit, channel };
 }
 
+// The kept-files note outlives the restart: it is handed over once, by the next getInfo.
+function TakeLastUpdate(session)
+{
+  const lastUpdate = session.settings.lastUpdate || null;
+  if (lastUpdate)
+  {
+    session.settings.lastUpdate = null;
+    Save(session);
+  }
+  return lastUpdate;
+}
+
 function GetInfo(session)
 {
   return {
@@ -70,6 +82,7 @@ function GetInfo(session)
     repoFolder: session.settings.repoFolder,
     workspaceFolder: session.paths.workspace,
     shellVersion: session.config.shellVersion,
+    lastUpdate: TakeLastUpdate(session),
   };
 }
 
@@ -160,6 +173,13 @@ async function InstallPrepared(session, manifest)
     return FailedUpdate(prepared.message);
   }
   const merged = MergeAndRecord(session, manifest, prepared);
+  session.settings.lastUpdate =
+  {
+    kept: merged.kept,
+    version: manifest.version,
+    channel: manifest.channel,
+  };
+  Save(session);
   await session.restart();
   return { ok: true, kept: merged.kept, message: `Updated to ${manifest.version}.` };
 }
