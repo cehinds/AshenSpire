@@ -1,5 +1,7 @@
 // Combat expansion v2: every threshold, recovery profile and control cost has
 // one authored home. Camp chooses protection; profile chooses recovery stats.
+import { combatExpansionMatchups } from './combatMatchups.js';
+
 export const combatStatusRules = {
   version: 2,
   recovery: { base: 30, minimum: 5, maximum: 80, stackPenalty: 10, pendingRemoval: 0.25 },
@@ -33,6 +35,10 @@ export const combatStatusRules = {
   restoration: { alterationCombatCap: 1 },
 };
 
+// A preventing status's tooltip follows its shipped spend setting (per hit or per action).
+const PREVENTION = combatExpansionMatchups.prevention;
+const preventionTooltip = status => PREVENTION.tooltips[status][PREVENTION.spend[status]];
+
 // Existing Burn/Crimson Blight hooks continue to own their ongoing damage.
 // Bleeding is v2's active ailment; legacy Bleed remains its v1 threshold proc.
 export const expansionStatuses = [
@@ -45,8 +51,22 @@ export const expansionStatuses = [
   { id: 'offBalance', name: 'Off Balance', icon: 'poise', stackMode: 'add', decay: 'perTurnEnd', tooltip: 'Disadvantage on bodily recovery. One stack expires at turn end.' },
   { id: 'prone', name: 'Prone', icon: 'weak', stackMode: 'unique', decay: 'none', tooltip: '+25% Contact damage, −25% Single Near/Far damage. +2/+4 Evade against Near/Far Martial weapons. Stand Up: 1 SP after hand locks clear.' },
   { id: 'grounded', name: 'Grounded', icon: 'poise', stackMode: 'refresh', decay: { duration: 2 }, tooltip: 'Prevents electrical conductivity and backlash; grants Advantage on Paralysis recovery.' },
-  { id: 'invulnerability', name: 'Invulnerability', icon: 'skill', stackMode: 'add', decay: 'none', tooltip: 'Consume one stack to avoid the next direct damaging action, including all its hits. Status buildup still applies; no Counter return. Damage over time does not consume it.' },
-  { id: 'decoy', name: 'Decoy', icon: 'dexterity', stackMode: 'add', decay: 'none', tooltip: 'Consume one stack to avoid a Single Near/Far damaging action. Status buildup still applies. Sweep and Holy revelation clear it.' },
+  {
+    id: 'invulnerability',
+    name: 'Invulnerability',
+    icon: 'skill',
+    stackMode: 'add',
+    decay: 'none',
+    tooltip: preventionTooltip('invulnerability'),
+  },
+  {
+    id: 'decoy',
+    name: 'Decoy',
+    icon: 'dexterity',
+    stackMode: 'add',
+    decay: 'none',
+    tooltip: preventionTooltip('decoy'),
+  },
   { id: 'concealed', name: 'Concealed', icon: 'unknown', stackMode: 'refresh', decay: { duration: 2 }, tooltip: 'Concealment. Sweep and Holy revelation clear it.' },
   // Psychic and Earth rider statuses (docs/design/elements-and-tag-mechanics.md 2.1, 2.2). Icons alias to
   // the nearest existing engraved glyph in ui/components/engravedIcon.js until art lands.
