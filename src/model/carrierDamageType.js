@@ -24,7 +24,13 @@ export function WieldedPiece(registries, loadout, classId, carrier, kind) {
 
 /** Resolves `carrier.combatProfile.damageType` (and a mixed card's weapon components) in place from the wielded armament. */
 // `findPiece` defaults to WieldedPiece; a prepared reader passes its memo for one fixed loadout.
-export function ResolveCarrierDamageType(carrier, registries, loadout, classId, findPiece = WieldedPiece) {
+export function ResolveCarrierDamageType(
+  carrier,
+  registries,
+  loadout,
+  classId,
+  findPiece = WieldedPiece,
+) {
   const weaponPart = !!(carrier.attack?.weaponDamage && carrier.attack.components);
   if ((carrier.combatProfile.damageType && !weaponPart) || !carrier.combatProfile.camp || !registries) return carrier;
   const attack = attackDescriptor(carrier);

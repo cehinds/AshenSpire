@@ -203,9 +203,11 @@ export function combatProfileFor(carrier = {}) {
   const tags = carrier.cardTags ?? carrier.tags ?? authored ?? objectTagIds(enemyId ? 'enemyMove' : 'card', id, enemyId || '');
   const collected = collectTags(tags);
   const camp = identity(identityValues(collected, CampPrefix), CampPrefix, CAMP, id);
-  const maneuver = identity(identityValues(collected, ManeuverPrefix), ManeuverPrefix, MANEUVER, id);
+  const maneuverValues = identityValues(collected, ManeuverPrefix);
+  const maneuver = identity(maneuverValues, ManeuverPrefix, MANEUVER, id);
   const school = identity(identityValues(collected, SchoolPrefix), SchoolPrefix, SCHOOL, id);
-  const counterMode = identity(identityValues(collected, CounterPrefix), CounterPrefix, COUNTER, id);
+  const counterModeValues = identityValues(collected, CounterPrefix);
+  const counterMode = identity(counterModeValues, CounterPrefix, COUNTER, id);
   const components = carrier.attack?.components;
   const types = [...new Set((components?.map(component => component.type)
     || (carrier.attack?.damageType ? [carrier.attack.damageType] : collected.damageTypes))
@@ -218,7 +220,8 @@ export function combatProfileFor(carrier = {}) {
   }
   // `range:` is the family; a legacy `reach:contact|near|far` tag still reads, normalized.
   const range = identity(identityValues(collected, RangePrefix), RangePrefix, RANGE, id);
-  const targeting = identity(identityValues(collected, TargetingPrefix), TargetingPrefix, TARGETING, id);
+  const targetingValues = identityValues(collected, TargetingPrefix);
+  const targeting = identity(targetingValues, TargetingPrefix, TARGETING, id);
   if (range) profile.range = range;
   if (targeting) profile.targeting = targeting;
   const traits = collected.traits;

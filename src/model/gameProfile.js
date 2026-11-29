@@ -63,9 +63,16 @@ function projectGameCardCore(subject,idOrInstance,{rampless=false,probe=false}={
     chosen.tags = [...new Set([...chosen.tags, ...CardTraditionTags(chosen)])];
   }
   // An upgraded copy applies def.upgrade once, over the base, exactly as Legacy resolveCard does (ability-grade cards excepted).
-  if (typeof idOrInstance === 'object' && upgradeCount(idOrInstance) && !Array.isArray(chosen.gradeProfiles)) chosen = FastDataClone(applyUpgradeSteps(chosen, upgradeStepsOf(idOrInstance)));
-  // A ranked ability card keeps its grade numbers; only a drawback-removal step applies to it (review of #2819).
-  else if (typeof idOrInstance === 'object' && upgradeCount(idOrInstance)) chosen = FastDataClone(ApplyDrawbackSteps(chosen, upgradeStepsOf(idOrInstance)));
+  const upgradedCopy = typeof idOrInstance === 'object' && upgradeCount(idOrInstance);
+  if (upgradedCopy && !Array.isArray(chosen.gradeProfiles))
+  {
+    chosen = FastDataClone(applyUpgradeSteps(chosen, upgradeStepsOf(idOrInstance)));
+  }
+  else if (upgradedCopy)
+  {
+    // A ranked ability card keeps its grade numbers; only a drawback-removal step applies.
+    chosen = FastDataClone(ApplyDrawbackSteps(chosen, upgradeStepsOf(idOrInstance)));
+  }
   // Card ranks (SPEC 13.4o) when the profile turns them on: each rank past 1 adds 1 to the primary number, as Legacy's resolveCard does.
   if (typeof idOrInstance === 'object' && gameModule(subject,'progression')?.cardRanks === true && !Array.isArray(chosen.gradeProfiles) && cardRank(idOrInstance) > 1) {
     chosen = {...chosen, effects: rankedEffectsCapped(chosen, cardRank(idOrInstance) - 1), rank: cardRank(idOrInstance)};

@@ -273,7 +273,8 @@ function PayloadTotals(effects)
       const hits = effect.op === 'damage'
         ? Math.max(1, UpperBound(effect.hits ?? 1))
         : 1;
-      sum[effect.op] += UpperBound(effect.amount) * hits * Math.max(1, UpperBound(effect.repeat ?? 1));
+      const repeats = Math.max(1, UpperBound(effect.repeat ?? 1));
+      sum[effect.op] += UpperBound(effect.amount) * hits * repeats;
     }
     if (effect.op === 'grantCardCharge')
     {
