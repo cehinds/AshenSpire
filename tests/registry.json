@@ -4514,7 +4514,7 @@
         "${charge.name}: a cost upgrade lowers what the fight charges": true,
         "${charge.name}: a choice mode prices the fight's charged field": true,
         "${charge.name}: a profile-owned card projects the charged field": true,
-        "${charge.name}: a profile card without the charged field falls back": true,
+        "${charge.name}: a profile card without the charged field is not charged its fallback": true,
         "${charge.name}: a gear rule keeps the charged price": true,
         "${charge.name}: an X cost is never charged as a number": true,
         "${charge.name}: the auto-balancer reads the charged field": true,
