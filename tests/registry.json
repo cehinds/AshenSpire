@@ -17494,7 +17494,8 @@
       "tests": {
         "BindControls binds rows in order, passes args, and unbinds": true,
         "BindControls delegates to the matching child inside its root": true,
-        "BindControls throws on an unknown action or a missing element": true
+        "BindControls throws on an unknown action or a missing element": true,
+        "BindControls resolves an idKey through the module id table": true
       }
     },
     "tests/score-studio-deck-catalog.test.mjs": {

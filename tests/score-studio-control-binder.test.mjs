@@ -145,3 +145,17 @@ test('BindControls throws on an unknown action or a missing element', () =>
     };
     assert.doesNotThrow(() => BindControls([optional], { go: () => null }));
 });
+
+test('BindControls resolves an idKey through the module id table', () =>
+{
+    const { save } = fakePage();
+    const actions = { save: () => null };
+    const row = {
+        idKey: 'save',
+        event: fixture.click,
+        action: 'save',
+    };
+    BindControls([row], actions, { ids: { save: fixture.saveId } });
+    assert.equal(save.listeners[0].listener, actions.save);
+    assert.throws(() => BindControls([row], actions), /unknown id key: save/);
+});

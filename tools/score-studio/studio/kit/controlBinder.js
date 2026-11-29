@@ -11,11 +11,27 @@ import {
 const UNKNOWN_ACTION_PREFIX = 'Score Studio binding names an unknown action: ';
 const MISSING_TARGET_PREFIX = 'Score Studio binding has no element: ';
 const MISSING_EVENT_PREFIX = 'Score Studio binding has no event: ';
+const UNKNOWN_ID_KEY_PREFIX = 'Score Studio binding names an unknown id key: ';
 const NO_ARGS = Object.freeze([]);
 
 function bindingName(binding)
 {
-    return binding.id || binding.target || binding.selector || binding.action;
+    return binding.id || binding.idKey || binding.target || binding.selector || binding.action;
+}
+
+// idKey names an entry in options.ids, so an id the module also reads lives in one place.
+function bindingId(binding, options)
+{
+    if (!binding.idKey)
+    {
+        return binding.id;
+    }
+    const id = options.ids?.[binding.idKey];
+    if (!id)
+    {
+        throw new Error(UNKNOWN_ID_KEY_PREFIX + binding.idKey);
+    }
+    return id;
 }
 
 function actionFor(binding, actions)
@@ -28,15 +44,16 @@ function actionFor(binding, actions)
     return action;
 }
 
-// A row names its element by id, by a named target the caller passes, by a selector inside
-// options.root, or, with none of those, it is options.root itself.
+// A row names its element by id or idKey, by a named target the caller passes, by a selector
+// inside options.root, or, with none of those, it is options.root itself.
 function findTarget(binding, options)
 {
-    if (binding.id)
+    const id = bindingId(binding, options);
+    if (id)
     {
         return binding.optional
-            ? MaybeById(binding.id)
-            : ById(binding.id);
+            ? MaybeById(id)
+            : ById(id);
     }
     if (binding.target)
     {
