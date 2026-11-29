@@ -13,7 +13,14 @@ import {
 } from './featureText.js';
 import { RenderNameHint } from './naming.js';
 import { FaceAmountFor, RenderTextWarnings } from './cardText.js';
-import { CardKindOf, CardSchoolsOf, GetCardTarget, ScoreCardEntry } from './cardModel.js';
+import {
+    CardKindOf,
+    CardSchoolsOf,
+    GetCardTarget,
+    LiveCardIdFor,
+    ScoreCardEntry,
+} from './cardModel.js';
+import { ChargedCardCosts } from './chargedCosts.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import {
     ChipHtml,
@@ -345,6 +352,20 @@ function renderNameFields(def, sc)
     RenderTextWarnings(def);
 }
 
+// The SP and MP a fight charges for the card; the authored costs when the engine cannot price it.
+function shownCosts(def)
+{
+    const charged = ChargedCardCosts(LiveCardIdFor(def));
+    if (charged)
+    {
+        return charged;
+    }
+    return {
+        stamina: def.staminaCost ?? def.cost ?? 0,
+        mana: def.manaCost ?? 0,
+    };
+}
+
 function renderBasicsFields(def)
 {
     byId(InspectorId.type).value = CardKindOf(def);
@@ -354,8 +375,9 @@ function renderBasicsFields(def)
     byId(InspectorId.martial).checked = schools.martial;
     byId(InspectorId.magic).checked = schools.magic;
     byId(InspectorId.target).value = GetCardTarget(def);
-    byId(InspectorId.staminaCost).value = def.staminaCost ?? def.cost ?? 0;
-    byId(InspectorId.manaCost).value = def.manaCost ?? 0;
+    const costs = shownCosts(def);
+    byId(InspectorId.staminaCost).value = costs.stamina;
+    byId(InspectorId.manaCost).value = costs.mana;
     const hpEffect = (def.effects || []).find(effect => effect.op === EffectOp.loseHp);
     byId(InspectorId.loseHp).value = hpEffect
         ? (hpEffect.amount || 0)
