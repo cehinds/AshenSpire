@@ -310,21 +310,21 @@
         <div class="cards-gallery-pane">
           <div class="filter-bar">
             <div class="filter-row">
-              <input id="item-filter-search" type="search" placeholder="Search weapons, armours, relics, traits..." />
-              <select id="gallery-type-items" class="gallery-content-type" aria-label="Content type"><option value="cards">Cards</option><option value="items" selected>Items</option></select>
-              <button id="btn-item-filters" class="s-btn" type="button" aria-haspopup="dialog" aria-controls="item-filters-modal">Filters <span id="item-filter-count" class="badge hidden">0</span></button>
-              <select id="filter-item-deck" aria-label="Item deck list" title="Filter and open a deck list"><option value="all">All</option></select>
+              <input id="item-filter-search" type="search" data-text-placeholder="itemsTab.gallery.searchPlaceholder" />
+              <select id="gallery-type-items" class="gallery-content-type" data-text-aria-label="cardsTab.gallery.contentType"><option value="cards" data-text="cardsTab.gallery.contentCards"></option><option value="items" selected data-text="cardsTab.gallery.contentItems"></option></select>
+              <button id="btn-item-filters" class="s-btn" type="button" aria-haspopup="dialog" aria-controls="item-filters-modal" data-text="cardsTab.gallery.filters"><span id="item-filter-count" class="badge hidden">0</span></button>
+              <select id="filter-item-deck" data-text-aria-label="itemsTab.gallery.deckList" data-text-title="cardsTab.gallery.deckListTip"><option value="all" data-text="cardsTab.gallery.deckAll"></option></select>
             </div>
             <div class="filter-row names-row studio-toolbar-parking">
-              <button id="btn-auto-balance-items" class="s-btn s-btn-primary" type="button" title="Deterministically rebalance weapons, armours, and relics to hit rank and rarity quotas">Rebalance power…</button>
+              <button id="btn-auto-balance-items" class="s-btn s-btn-primary" type="button" data-text-title="itemsTab.gallery.rebalanceTip" data-text="cardsTab.gallery.rebalance"></button>
               <div class="studio-menu">
-                <button id="btn-item-tools-menu" class="s-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="item-tools-menu">Tools ▾</button>
+                <button id="btn-item-tools-menu" class="s-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="item-tools-menu" data-text="cardsTab.gallery.toolsMenu"></button>
                 <div id="item-tools-menu" class="studio-menu-panel" hidden>
-                  <button id="btn-batch-generate-items" class="menu-item" type="button" title="Batch procedurally generate weapons, armours, and relics with optional criteria">Batch Generate…</button>
-                  <button id="btn-custom-decks-items" class="menu-item" type="button" title="Manage custom decks, classes, and export/load JSON bundles">Decks &amp; Lists…</button>
+                  <button id="btn-batch-generate-items" class="menu-item" type="button" data-text-title="itemsTab.gallery.batchGenerateTip" data-text="cardsTab.gallery.batchGenerate"></button>
+                  <button id="btn-custom-decks-items" class="menu-item" type="button" data-text-title="itemsTab.gallery.customDecksTip" data-text="itemsTab.gallery.customDecks"></button>
                   <hr class="menu-divider" />
-                  <button id="btn-rename-all-items" class="menu-item" type="button" title="Apply convention names to every weapon, armour, and relic in the studio">Rename all</button>
-                  <button id="btn-restore-item-names" class="menu-item" type="button" title="Restore the shipped authored item names">Restore names</button>
+                  <button id="btn-rename-all-items" class="menu-item" type="button" data-text-title="itemsTab.gallery.renameAllTip" data-text="cardsTab.gallery.renameAll"></button>
+                  <button id="btn-restore-item-names" class="menu-item" type="button" data-text-title="itemsTab.gallery.restoreNamesTip" data-text="itemsTab.gallery.restoreNames"></button>
                 </div>
               </div>
               <span id="items-count" class="studio-muted"></span>
@@ -334,75 +334,70 @@
             <div class="studio-loading-head">
               <div class="studio-loading-spinner" aria-hidden="true"></div>
               <div class="studio-loading-copy">
-                <strong id="items-loading-title">Loading items…</strong>
-                <span id="items-loading-detail" class="studio-muted">Preparing weapons, armours, and relics…</span>
+                <strong id="items-loading-title" data-text="itemsTab.loading.title"></strong>
+                <span id="items-loading-detail" class="studio-muted" data-text="itemsTab.loading.detail"></span>
               </div>
             </div>
           </div>
           <div id="items-grid" class="cards-grid items-grid" hidden></div>
         </div>
 
-        <div id="item-inspector-resizer" class="inspector-resizer" title="Drag to resize the inspector" role="separator" aria-orientation="vertical"></div>
+        <div id="item-inspector-resizer" class="inspector-resizer" data-text-title="cardsTab.gallery.resizerTip" role="separator" aria-orientation="vertical"></div>
 
-        <aside id="item-inspector-pane" class="card-inspector inspector-pane" aria-label="Item inspector">
+        <aside id="item-inspector-pane" class="card-inspector inspector-pane" data-text-aria-label="itemsTab.inspector.label">
           <div id="item-preview-host" class="card-preview-host item-preview-host"></div>
 
           <div class="score-summary-bar">
-            <div class="score-metric"><span class="m-label">Raw Power</span><strong id="item-score-raw">0</strong></div>
-            <div class="score-metric"><span class="m-label">Rarity Disc.</span><strong id="item-score-disc">0</strong></div>
-            <div class="score-metric"><span class="m-label">Final CP</span><strong id="item-score-cp">0</strong></div>
-            <div class="score-metric"><span class="m-label">Rank</span><strong id="item-score-rank" class="rank-pill">Unranked</strong></div>
+            <div class="score-metric"><span class="m-label" data-text="itemsTab.score.raw"></span><strong id="item-score-raw">0</strong></div>
+            <div class="score-metric"><span class="m-label" data-text="itemsTab.score.discount"></span><strong id="item-score-disc">0</strong></div>
+            <div class="score-metric"><span class="m-label" data-text="itemsTab.score.cp"></span><strong id="item-score-cp">0</strong></div>
+            <div class="score-metric"><span class="m-label" data-text="itemsTab.score.rank"></span><strong id="item-score-rank" class="rank-pill" data-text="itemsTab.score.unranked"></strong></div>
           </div>
 
           <details class="inspector-section" data-section="item-basics" open>
             <summary class="section-head">
-              <h3>Item Basics</h3>
-              <button id="btn-item-autoname" class="s-btn s-btn-sm" type="button" title="Set this item's name to its convention name">Generate name</button>
+              <h3 data-text="itemsTab.basics.heading"></h3>
+              <button id="btn-item-autoname" class="s-btn s-btn-sm" type="button" data-text-title="itemsTab.basics.autoNameTip" data-text="itemsTab.basics.autoName"></button>
             </summary>
             <div class="form-grid">
-              <label class="form-wide">Name
-                <input id="item-edit-name" type="text" />
+              <label class="form-wide" data-text="itemsTab.basics.name"><input id="item-edit-name" type="text" />
                 <span id="item-convention-hint" class="studio-muted name-hint"></span>
               </label>
-              <label>Rarity
-                <select id="item-edit-rarity">
-                  <option value="starter">Starter</option>
-                  <option value="common">Common</option>
-                  <option value="uncommon">Uncommon</option>
-                  <option value="rare">Rare</option>
-                  <option value="boss">Boss</option>
+              <label data-text="cardsTab.basics.rarity"><select id="item-edit-rarity">
+                  <option value="starter" data-text="cardsTab.rarities.starter"></option>
+                  <option value="common" data-text="cardsTab.rarities.common"></option>
+                  <option value="uncommon" data-text="cardsTab.rarities.uncommon"></option>
+                  <option value="rare" data-text="cardsTab.rarities.rare"></option>
+                  <option value="boss" data-text="cardsTab.rarities.boss"></option>
                 </select>
               </label>
-              <label id="item-edit-type-wrap"><span id="item-edit-type-label">Weapon Type</span>
+              <label id="item-edit-type-wrap"><span id="item-edit-type-label" data-text="itemsTab.basics.typeLabel"></span>
                 <select id="item-edit-type"></select>
               </label>
-              <label id="item-edit-poise-dmg-wrap">Inherent Poise Dmg
-                <input id="item-edit-poise-dmg" type="number" min="0" max="10" step="1" />
+              <label id="item-edit-poise-dmg-wrap" data-text="itemsTab.basics.poiseDamage"><input id="item-edit-poise-dmg" type="number" min="0" max="10" step="1" />
               </label>
-              <label id="item-edit-range-wrap">Range
-                <select id="item-edit-range">
-                  <option value="melee">Melee</option>
-                  <option value="reach">Reach</option>
-                  <option value="ranged">Ranged</option>
+              <label id="item-edit-range-wrap" data-text="itemsTab.basics.range"><select id="item-edit-range">
+                  <option value="melee" data-text="itemsTab.ranges.melee"></option>
+                  <option value="reach" data-text="itemsTab.ranges.reach"></option>
+                  <option value="ranged" data-text="itemsTab.ranges.ranged"></option>
                 </select>
               </label>
-              <label id="item-edit-poise-wrap">Armour Poise
-                <input id="item-edit-poise" type="number" min="0" max="20" step="1" />
+              <label id="item-edit-poise-wrap" data-text="itemsTab.basics.poise"><input id="item-edit-poise" type="number" min="0" max="20" step="1" />
               </label>
             </div>
           </details>
 
           <details class="inspector-section" data-section="item-traits" open>
             <summary class="section-head">
-              <h3>Type Base &amp; Item Traits</h3>
+              <h3 data-text="itemsTab.traits.heading"></h3>
             </summary>
             <div id="item-type-base-list" class="item-type-base-list"></div>
             <div id="item-trait-editor-wrap">
               <div class="add-feature-bar item-trait-bar">
-                <select id="item-trait-selector" aria-label="Trait trigger/selector"></select>
-                <select id="item-trait-field" aria-label="Trait field"></select>
-                <input id="item-trait-amount" type="number" value="1" step="1" style="width:4.5rem" aria-label="Trait value" />
-                <button id="btn-item-add-trait" class="s-btn" type="button">Add</button>
+                <select id="item-trait-selector" data-text-aria-label="itemsTab.traits.selector"></select>
+                <select id="item-trait-field" data-text-aria-label="itemsTab.traits.field"></select>
+                <input id="item-trait-amount" type="number" value="1" step="1" style="width:4.5rem" data-text-aria-label="itemsTab.traits.value" />
+                <button id="btn-item-add-trait" class="s-btn" type="button" data-text="itemsTab.traits.add"></button>
               </div>
               <div class="quick-add-chips" id="item-quick-traits"></div>
               <div id="item-active-traits" class="active-features-list"></div>
@@ -411,18 +406,18 @@
 
           <details class="inspector-section" data-section="item-override" open>
             <summary class="section-head">
-              <h3>Scoring Override</h3>
-              <label class="studio-toggle"><input id="item-override-enabled" type="checkbox" /> Enable override</label>
+              <h3 data-text="cardsTab.override.heading"></h3>
+              <label class="studio-toggle" data-text-end="cardsTab.override.enable"><input id="item-override-enabled" type="checkbox" /></label>
             </summary>
             <div id="item-override-fields" class="form-grid hidden">
-              <label>Override Rank <input id="item-override-rank" type="number" min="0" max="10" placeholder="auto" /></label>
-              <label>Override CP <input id="item-override-cp" type="number" placeholder="auto" /></label>
+              <label data-text="cardsTab.override.rank"><input id="item-override-rank" type="number" min="0" max="10" data-text-placeholder="cardsTab.override.auto" /></label>
+              <label data-text="cardsTab.override.cp"><input id="item-override-cp" type="number" data-text-placeholder="cardsTab.override.auto" /></label>
             </div>
           </details>
 
           <details class="inspector-section" data-section="item-breakdown" open>
             <summary class="section-head">
-              <h3>Score Breakdown</h3>
+              <h3 data-text="cardsTab.breakdown.heading"></h3>
             </summary>
             <div id="item-score-parts-list" class="score-parts-list"></div>
           </details>
