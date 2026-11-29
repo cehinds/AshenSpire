@@ -25,3 +25,11 @@ upgrade. A save from a newer build is refused and kept in its slot. A run stores
 `node tools/game-config.mjs build` appends a moved runtime hash itself; no hand pin is needed.
 It refuses a changed saved model whose `modelVersion` was not raised, and `check` fails on a
 stale file.
+
+## Old runs use today's rules
+
+A run saved on an older catalog profile loads on this build's profile (`LoadSavedRunContext`,
+`loadRun(..., { repinFrom })`): its profile and rule copies are replaced, the ledger notes
+`gameProfile`, and its deck, HP, gold, map and starting kit stay. A run holding a saved fight
+finishes that fight on its own rules and moves on the next load after it. Imported or custom
+profiles, retired profiles, newer saves and digest mismatches keep their old handling.
