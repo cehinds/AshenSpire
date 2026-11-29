@@ -7942,6 +7942,14 @@
         "rules saved without the key keep rolling reads from the start of the fight": true
       }
     },
+    "tests/core-invulnerability.test.mjs": {
+      "category": "cards",
+      "$note": "Under the Core profile an Invulnerability holder takes no direct damage and spends one",
+      "on": true,
+      "tests": {
+        "Core Invulnerability blocks damage: ${plantCase.id}": true
+      }
+    },
     "tests/core-mana-policy.test.mjs": {
       "category": "cards",
       "$note": "",
@@ -16858,7 +16866,10 @@
         "a version stamp that is not a whole number of at least 1 is a malformed save": true,
         "the load door archives a run whose version stamp is malformed": true,
         "a step never reads or writes through Object.prototype at load": true,
-        "a rename never overwrites a value already at its target": true
+        "a rename never overwrites a value already at its target": true,
+        "a fight-scope step runs its ops in order and every migrated fight resumes with Ward HP": true,
+        "a step with fighter scope never reaches the saved fight root": true,
+        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true
       }
     },
     "tests/save-migration.test.mjs": {
