@@ -42,6 +42,43 @@
       ]
     },
     {
+      "name": "toolsIndexed passes an index that names every tracked tool",
+      "check": "toolsIndexed",
+      "configs": {
+        "readme": "tests/fixtures/checkers/tools/README.md"
+      },
+      "criteria": {
+        "trackedFiles": [
+          "tests/fixtures/checkers/tools/README.md",
+          "tests/fixtures/checkers/tools/listed.mjs",
+          "tests/fixtures/checkers/tools/stale.mjs",
+          "tests/fixtures/checkers/tools/lib/helper.js",
+          "tests/fixtures/checkers/tools/attic/old.mjs"
+        ]
+      },
+      "failing": []
+    },
+    {
+      "name": "toolsIndexed reports an unlisted tool and a planted stale row",
+      "check": "toolsIndexed",
+      "configs": {
+        "readme": "tests/fixtures/checkers/tools/README.md"
+      },
+      "criteria": {
+        "trackedFiles": [
+          "tests/fixtures/checkers/tools/README.md",
+          "tests/fixtures/checkers/tools/listed.mjs",
+          "tests/fixtures/checkers/tools/unlisted.py",
+          "tests/fixtures/checkers/tools/lib/helper.js",
+          "tests/fixtures/checkers/tools/attic/old.mjs"
+        ]
+      },
+      "failing": [
+        "tests/fixtures/checkers/tools/unlisted.py",
+        "tests/fixtures/checkers/tools/README.md › stale.mjs"
+      ]
+    },
+    {
       "name": "contentFilesValid passes a parsed file whose numbers all have notes",
       "check": "contentFilesValid",
       "configs": {
