@@ -470,6 +470,34 @@
         "actionCosts": "content/source/actionCosts.json"
       },
       "criteria": {}
+    },
+    "rewardsRespectPools": {
+      "$note": "Combat rewards and shops offer only cards the class pools allow: classPools.cardLists, never an excluded or already owned card. The game rolls real offers for each class, seed and fight pool.",
+      "check": "rewardsRespectPools",
+      "category": "rewards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "criteria": {
+        "profile": "core",
+        "classes": [
+          "reaver",
+          "rogue",
+          "starseer",
+          "herald"
+        ],
+        "seeds": 5,
+        "pools": [
+          "normal",
+          "elite",
+          "boss"
+        ],
+        "shopId": "1:shop1"
+      }
     }
   },
   "files": {

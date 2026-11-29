@@ -40,6 +40,69 @@
       "failing": [
         "tests/fixtures/checkers/cards.json › fixture.twoEffects"
       ]
+    },
+    {
+      "name": "rewardsRespectPools passes offers drawn from the class pools",
+      "check": "rewardsRespectPools",
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "patches": {},
+      "criteria": {
+        "profile": "core",
+        "classes": [
+          "reaver"
+        ],
+        "seeds": 2,
+        "pools": [
+          "normal",
+          "boss"
+        ],
+        "shopId": "1:shop1"
+      },
+      "failing": []
+    },
+    {
+      "name": "rewardsRespectPools reports offers outside a planted one-card class pool",
+      "check": "rewardsRespectPools",
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "patches": {
+        "rewards": {
+          "classPools": {
+            "cardLists": {
+              "reaver": [
+                "core.strike"
+              ]
+            }
+          }
+        }
+      },
+      "criteria": {
+        "profile": "core",
+        "classes": [
+          "reaver"
+        ],
+        "seeds": 2,
+        "pools": [
+          "normal",
+          "boss"
+        ],
+        "shopId": "1:shop1"
+      },
+      "failing": [
+        "reaver › combat:boss › seed 1",
+        "reaver › combat:boss › seed 2",
+        "reaver › combat:normal › seed 1",
+        "reaver › combat:normal › seed 2",
+        "reaver › shop:1:shop1 › seed 1",
+        "reaver › shop:1:shop1 › seed 2"
+      ]
     }
   ],
   "runner": {
