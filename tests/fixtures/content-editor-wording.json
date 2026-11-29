@@ -77,16 +77,19 @@
   "source": {
     "calls": {
       "t": "short",
-      "tFull": "full"
+      "tFull": "full",
+      "UiTooltipTitle": "tip"
     },
     "lines": [
+      "import { UiTooltipTitle as translateTip } from './strings.js';",
       "const a = t('alpha.one');",
       "const b = t('alpha.two', { count, name: player.name, 'quoted': 1, nested: { inner: 2 } });",
       "const c = tFull(\"alpha.two\", { count, label: `x ${ y({ z }) }`, list: [1, 2] });",
       "const d = t('alpha.three', tokens);",
       "const e = t('alpha.four', { ...base, extra });",
       "const f = obj.t('alpha.five', { skip });",
-      "const g = t('alpha.two', { count });"
+      "const g = t('alpha.two', { count });",
+      "const h = translateTip('alpha.six', { level });"
     ],
     "expected": {
       "alpha.one": {
@@ -143,6 +146,18 @@
           ],
           "always": [
             "extra"
+          ]
+        }
+      },
+      "alpha.six": {
+        "tip": {
+          "sites": 1,
+          "open": false,
+          "tokens": [
+            "level"
+          ],
+          "always": [
+            "level"
           ]
         }
       }

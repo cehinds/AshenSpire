@@ -12,11 +12,26 @@ const CALL_END = ')';
 const NAME_ESCAPE = /[$]/g;
 const ESCAPED_NAME = '\\$&';
 const GLOBAL_FLAG = 'g';
+const IMPORT_ALIAS = /\b([\w$]+)\s+as\s+([\w$]+)\b/g;
 
 function callPattern(callNames)
 {
     const names = callNames.map((name) => name.replace(NAME_ESCAPE, ESCAPED_NAME)).join('|');
     return new RegExp(`(?<![\\w$.])(${names})\\(\\s*(['"])([\\w.-]+)\\2\\s*([,)])`, GLOBAL_FLAG);
+}
+
+// `calls` plus each `name as alias` the text imports, so an aliased lookup reads the same form.
+function withAliases(text, calls)
+{
+    const aliased = { ...calls };
+    for (const [, name, alias] of text.matchAll(IMPORT_ALIAS))
+    {
+        if (Object.hasOwn(calls, name))
+        {
+            aliased[alias] = calls[name];
+        }
+    }
+    return aliased;
 }
 
 // The tokens a call passes after its id: closed and empty for no second argument, open when the
@@ -90,8 +105,9 @@ async function sourceFiles(root, settings)
 }
 
 // Every lookup in one source text as { id, form, keys, open }.
-export function ScanStringCalls(text, calls)
+export function ScanStringCalls(text, configuredCalls)
 {
+    const calls = withAliases(text, configuredCalls);
     const pattern = callPattern(Object.keys(calls));
     const sites = [];
     for (const match of text.matchAll(pattern))
