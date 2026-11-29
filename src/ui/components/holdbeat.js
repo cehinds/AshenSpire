@@ -62,8 +62,6 @@ const HOLD_STATE = {
     holding: 'holding',
     done: 'done',
 };
-const TICK_PHASE = 'holdTick';
-const COMMIT_PHASE = 'holdCommit';
 const ACTION_SEPARATOR = '_';
 const FILL_START = 0;
 const FILL_END = 1;
@@ -80,7 +78,9 @@ function readMarks(at)
     );
 }
 
-function soundId(holdElement, phase)
+// The phase stays a literal at each call: tools/content-build.mjs reads it to prove the SFX family
+// has a composed caller.
+function idFor(holdElement, phase)
 {
     const action = holdElement.dataset
         ? holdElement.dataset.holdAction
@@ -101,7 +101,7 @@ function advance(
     let sounded = beat.cursor.get(holdElement) || 0;
     while (sounded < beat.marks.length && progress >= beat.marks[sounded])
     {
-        beat.play(soundId(holdElement, TICK_PHASE));
+        beat.play(idFor(holdElement, 'holdTick'));
         sounded++;
     }
     beat.cursor.set(holdElement, sounded);
@@ -126,7 +126,7 @@ function transition(
     }
     else if (now === HOLD_STATE.done && wasHolding)
     {
-        beat.play(soundId(holdElement, COMMIT_PHASE));
+        beat.play(idFor(holdElement, 'holdCommit'));
         beat.cursor.set(holdElement, beat.marks.length);
     }
     else if (now === HOLD_STATE.idle && wasHolding)
