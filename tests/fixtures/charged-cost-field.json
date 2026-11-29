@@ -75,6 +75,47 @@
     ],
     "cut": 1
   },
+  "multiHitOffer": {
+    "card": {
+      "id": "test.chargedHits",
+      "name": "Charged Hits",
+      "type": "attack",
+      "rarity": "common",
+      "class": "colorless",
+      "costRule": "fixed",
+      "cost": 1,
+      "staminaCost": 3,
+      "manaCost": 0,
+      "tags": [
+        "camp:physical",
+        "maneuver:attack",
+        "range:melee",
+        "targeting:single",
+        "classification.attack"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 6
+        }
+      ],
+      "textTemplate": "Deal {damage} damage."
+    },
+    "limits": {
+      "rank": 3,
+      "cardRank": 3,
+      "playerLevel": 10
+    },
+    "rolls": 300,
+    "count": 3,
+    "seedLabel": "x",
+    "stepKind": "hits",
+    "offeredWhenCharged": {
+      "staminaCost": true,
+      "cost": false
+    }
+  },
   "chargedOnlyCut": {
     "keepField": "staminaCost",
     "amount": 3

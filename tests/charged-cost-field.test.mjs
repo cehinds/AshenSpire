@@ -10,7 +10,7 @@ import { cardPlayCosts, previewCard } from '../src/engine/combat.js';
 import { HeadlessCardFace } from '../src/model/autoBalance.js';
 import { applyUpgradeSteps } from '../src/model/cardUpgrade.js';
 import { CardDefinitionToScoreFace } from '../src/model/cardUpgradeCp.js';
-import { rollUpgradeStep, upgradeStepRng } from '../src/model/cardUpgradeSteps.js';
+import { rollUpgradeOptions, rollUpgradeStep, upgradeStepRng } from '../src/model/cardUpgradeSteps.js';
 import { ApplyGearCardRules } from '../src/model/gearEffects.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
@@ -226,6 +226,28 @@ for (const charge of FIXTURE.charges)
         };
         const cut = applyUpgradeSteps(oneField, FIXTURE.costUpgrade.upgradeSteps, rules);
         assert.equal(StaminaCostOf(cut, rules), keep.amount - FIXTURE.costUpgrade.cut);
+    });
+
+    test(`${charge.name}: a multi-hit upgrade is offered only within the charged SP`, () =>
+    {
+        const offer = FIXTURE.multiHitOffer;
+        const registries = createRegistries({
+            ...contentBundle,
+            balance: {
+                ...contentBundle.balance,
+                cardCharge: engineRulesFor(charge),
+            },
+        });
+        const limits = {
+            ...offer.limits,
+            registries,
+        };
+        const offered = Array.from({ length: offer.rolls }, (unused, index) =>
+        {
+            const rng = upgradeStepRng(index, offer.seedLabel, 0);
+            return rollUpgradeOptions(offer.card, [], 0, rng, limits, offer.count);
+        }).flat().some((step) => step.k === offer.stepKind);
+        assert.equal(offered, offer.offeredWhenCharged[charge.chargedField]);
     });
 
     test(`${charge.name}: the upgrade scorer reads the registries' charged field`, () =>
