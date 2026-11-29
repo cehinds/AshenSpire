@@ -131,6 +131,9 @@
       "bundled policy1 Fell Warden exposes and executes its affordable committed queue through the paid charge",
       "bundled policy1 enemy reaction pays base at commit (after the player Advance persisted) and survives restore without double payment"
     ],
+    "tests/deck-view-damage-parity.test.mjs": [
+      "a Necrotic spell face takes its element stage only for a Core holder"
+    ],
     "tests/enemy-intent-receipts.test.mjs": [
       "a freshly paid Counter refreshes only the imminent contact after its defensive grants",
       "committed full-action and each contact carry the HP lost, hit by hit",
