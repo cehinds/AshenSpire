@@ -1,5 +1,6 @@
 // Gallery selection is independent of the inspector and survives filtering.
 import { createCustomDeck } from './customDecks.js';
+import { StudioText } from './studioText.js';
 
 const unique = ids => [...new Set(ids || [])];
 /** Selection mode never leaves an invisible actionable selection behind. */
@@ -49,11 +50,11 @@ export function addSelectedCardsToDeck(decks, deckId, ids)
 {
     if (!(decks || []).some(deck => deck.id === deckId))
     {
-        throw new Error('Choose a deck first.');
+        throw new Error(StudioText('gallery.decks.chooseFirst'));
     }
     if (deckId.startsWith('subclass-list.'))
     {
-        throw new Error('Subclass lists are templates. Create a custom deck from your selection.');
+        throw new Error(StudioText('gallery.selection.templateDeck'));
     }
     return decks.map(deck =>
         deck.id === deckId ? { ...deck, cardIds: unique([...(deck.cardIds || []), ...ids]) } : deck
@@ -64,11 +65,11 @@ export function removeSelectedCardsFromDeck(decks, deckId, ids)
 {
     if (!(decks || []).some(deck => deck.id === deckId))
     {
-        throw new Error('Choose a deck first.');
+        throw new Error(StudioText('gallery.decks.chooseFirst'));
     }
     if (deckId.startsWith('subclass-list.'))
     {
-        throw new Error('Choose a custom deck rather than a subclass template.');
+        throw new Error(StudioText('gallery.decks.chooseCustom'));
     }
     const wanted = new Set(ids || []);
     return decks.map(deck =>
@@ -87,7 +88,7 @@ export function renameSelectedCards(
 {
     if (!Number.isInteger(Number(start)) || Number(start) < 0)
     {
-        throw new Error('Starting number must be a non-negative integer.');
+        throw new Error(StudioText('gallery.dialog.badStart'));
     }
     const wanted = new Set(ids || []);
     let number = Number(start);
@@ -107,7 +108,7 @@ export function renameSelectedCards(
         number++;
         if (!name || name.length > 120)
         {
-            throw new Error('Names must contain 1–120 characters.');
+            throw new Error(StudioText('gallery.dialog.badLength'));
         }
         return { ...card, name, _autoName: false, _edited: true };
     });
@@ -215,20 +216,44 @@ export function initCardSelectionUi(ctx)
     const toolbar = document.createElement('section');
     toolbar.id = 'card-selection-toolbar';
     toolbar.className = 'card-selection-toolbar';
-    toolbar.setAttribute('aria-label', 'Select cards and apply bulk actions');
+    toolbar.setAttribute('aria-label', StudioText('gallery.selection.toolbarLabel'));
     toolbar.innerHTML =
-        `<div class="filter-row"><label class="card-selection-mode-control"><input type="checkbox" id="card-selection-mode" aria-label="Select" /> <span>Select</span></label>
-    <button type="button" class="s-btn s-btn-sm" data-selection-action="visible" data-selection-mode-only>Select visible</button>
-    <button type="button" class="s-btn s-btn-sm" data-selection-action="clear" data-selection-mode-only>Clear selection</button>
-    <output id="card-selection-count" aria-live="polite" data-selection-mode-only>0 selected</output></div>
-    <p id="card-selection-scope" class="studio-muted">Use the Select checkbox on each card. Actions affect all selected cards.</p>
-    <div class="filter-row" data-selection-options><label for="card-selection-deck">Deck</label><select id="card-selection-deck" aria-label="Deck for selected cards"></select>
-    <button type="button" class="s-btn" data-selection-action="add" data-needs-selection>Add to deck</button>
-    <button type="button" class="s-btn" data-selection-action="remove-deck" data-needs-selection>Remove from deck</button>
-    <button type="button" class="s-btn" data-selection-action="new-deck">New deck…</button></div>
-    <div class="filter-row" data-selection-options><button type="button" class="s-btn" data-selection-action="rename" data-needs-selection>Rename selected…</button>
-    <button type="button" class="s-btn" data-selection-action="balance" data-needs-selection>Rebalance power…</button>
-    <button type="button" class="s-btn s-btn-warn" data-selection-action="delete" data-needs-selection>Remove added cards…</button></div>`;
+        `<div class="filter-row"><label class="card-selection-mode-control"><input type="checkbox" id="card-selection-mode" aria-label="${
+            StudioText('gallery.selection.select')
+        }" /> <span>${StudioText('gallery.selection.select')}</span></label>
+    <button type="button" class="s-btn s-btn-sm" data-selection-action="visible" data-selection-mode-only>${
+        StudioText('gallery.selection.selectVisible')
+    }</button>
+    <button type="button" class="s-btn s-btn-sm" data-selection-action="clear" data-selection-mode-only>${
+        StudioText('gallery.selection.clear')
+    }</button>
+    <output id="card-selection-count" aria-live="polite" data-selection-mode-only>${
+        StudioText('gallery.selection.countStart')
+    }</output></div>
+    <p id="card-selection-scope" class="studio-muted">${StudioText('gallery.selection.hint')}</p>
+    <div class="filter-row" data-selection-options><label for="card-selection-deck">${
+        StudioText('gallery.selection.deck')
+    }</label><select id="card-selection-deck" aria-label="${
+        StudioText('gallery.selection.deckLabel')
+    }"></select>
+    <button type="button" class="s-btn" data-selection-action="add" data-needs-selection>${
+        StudioText('gallery.selection.addToDeck')
+    }</button>
+    <button type="button" class="s-btn" data-selection-action="remove-deck" data-needs-selection>${
+        StudioText('gallery.selection.removeFromDeck')
+    }</button>
+    <button type="button" class="s-btn" data-selection-action="new-deck">${
+        StudioText('gallery.selection.newDeck')
+    }</button></div>
+    <div class="filter-row" data-selection-options><button type="button" class="s-btn" data-selection-action="rename" data-needs-selection>${
+        StudioText('gallery.selection.rename')
+    }</button>
+    <button type="button" class="s-btn" data-selection-action="balance" data-needs-selection>${
+        StudioText('gallery.selection.balance')
+    }</button>
+    <button type="button" class="s-btn s-btn-warn" data-selection-action="delete" data-needs-selection>${
+        StudioText('gallery.selection.removeAdded')
+    }</button></div>`;
     grid.before(toolbar);
     const el = selector => toolbar.querySelector(selector);
     const modeInput = el('#card-selection-mode');
@@ -249,9 +274,16 @@ export function initCardSelectionUi(ctx)
     {
         const visible = new Set((getFilteredCards?.() || state.cards).map(card => card.id));
         const hidden = ids.filter(id => !visible.has(id)).length;
-        return `${ids.length} selected card${ids.length === 1 ? '' : 's'}${
-            hidden ? `, including ${hidden} outside the current filter` : ''
-        }.`;
+        const tokens = { count: ids.length, hidden };
+        if (ids.length === 1)
+        {
+            return hidden
+                ? StudioText('gallery.scope.oneHidden', tokens)
+                : StudioText('gallery.scope.one', tokens);
+        }
+        return hidden
+            ? StudioText('gallery.scope.manyHidden', tokens)
+            : StudioText('gallery.scope.many', tokens);
     };
     const changed = () =>
     {
@@ -283,7 +315,10 @@ export function initCardSelectionUi(ctx)
             control.hidden = !mode.enabled;
         }
         countOutput.textContent = String(ids.length);
-        countOutput.setAttribute('aria-label', `${ids.length} selected cards`);
+        countOutput.setAttribute(
+            'aria-label',
+            StudioText('gallery.selection.countLabel', { count: ids.length }),
+        );
         countOutput.title = scopeText(ids);
         countOutput.hidden = !ids.length;
         el('#card-selection-scope').hidden = !ids.length;
@@ -292,8 +327,8 @@ export function initCardSelectionUi(ctx)
             row.hidden = !ids.length;
         }
         el('#card-selection-scope').textContent = ids.length
-            ? `${scopeText(ids)} Actions affect all of them.`
-            : 'Use the Select checkbox on each card. Actions affect all selected cards.';
+            ? StudioText('gallery.scope.actions', { scope: scopeText(ids) })
+            : StudioText('gallery.selection.hint');
         for (const button of toolbar.querySelectorAll('[data-needs-selection]'))
         {
             button.disabled = !ids.length;
@@ -302,8 +337,8 @@ export function initCardSelectionUi(ctx)
         const removable = selectedCards(state.cards, ids).filter(isAddedCard).length;
         removeButton.disabled = !removable;
         removeButton.title = ids.length && !removable
-            ? 'Original authored cards are protected. Select added cards to remove them.'
-            : 'Remove selected added cards from this Studio draft and its decks. Undo restores them.';
+            ? StudioText('gallery.selection.protectedTitle')
+            : StudioText('gallery.selection.removeTitle');
         const previousDeck = deckSelect.value;
         deckSelect.replaceChildren();
         for (
@@ -321,7 +356,7 @@ export function initCardSelectionUi(ctx)
         {
             const option = document.createElement('option');
             option.value = '';
-            option.textContent = 'Create a deck first';
+            option.textContent = StudioText('gallery.selection.noDecks');
             deckSelect.append(option);
         }
         if ([...deckSelect.options].some(option => option.value === previousDeck))
@@ -346,7 +381,9 @@ export function initCardSelectionUi(ctx)
         const titleId = `card-selection-dialog-title-${++dialogNumber}`;
         dialog.setAttribute('aria-labelledby', titleId);
         dialog.innerHTML =
-            `<form><h3 id="${titleId}"></h3><p class="studio-muted" data-dialog-scope></p><div data-dialog-body></div><div class="filter-row"><button type="button" class="s-btn" data-dialog-cancel>Cancel</button><button type="submit" class="s-btn s-btn-primary" data-dialog-apply></button></div></form>`;
+            `<form><h3 id="${titleId}"></h3><p class="studio-muted" data-dialog-scope></p><div data-dialog-body></div><div class="filter-row"><button type="button" class="s-btn" data-dialog-cancel>${
+                StudioText('gallery.dialog.cancel')
+            }</button><button type="submit" class="s-btn s-btn-primary" data-dialog-apply></button></div></form>`;
         dialog.querySelector('h3').textContent = title;
         dialog.querySelector('[data-dialog-scope]').textContent = ids.length ? scopeText(ids) : '';
         dialog.querySelector('[data-dialog-body]').innerHTML = body;
@@ -376,15 +413,21 @@ export function initCardSelectionUi(ctx)
     function newDeck(ids = selectedIds())
     {
         makeDialog(
-            'Create a deck',
-            '<label>Deck name <input name="deck-name" required maxlength="80" value="New deck" /></label>',
-            ids.length ? 'Create and add selected' : 'Create deck',
+            StudioText('gallery.dialog.createTitle'),
+            `<label>${
+                StudioText('gallery.dialog.deckName')
+            }<input name="deck-name" required maxlength="80" value="${
+                StudioText('gallery.decks.defaultName')
+            }" /></label>`,
+            ids.length
+                ? StudioText('gallery.dialog.createAndAdd')
+                : StudioText('gallery.dialog.create'),
             dialog =>
             {
                 const name = dialog.querySelector('[name="deck-name"]').value.trim();
                 if (!name)
                 {
-                    throw new Error('Enter a deck name.');
+                    throw new Error(StudioText('gallery.dialog.enterName'));
                 }
                 const available = new Set(state.cards.map(card => card.id));
                 const deck = createCustomDeck({
@@ -395,7 +438,10 @@ export function initCardSelectionUi(ctx)
                 state.customDecks = [...(state.customDecks || []), deck];
                 changed();
                 deckSelect.value = deck.id;
-                toast?.(`Created ${deck.name} with ${deck.cardIds.length} card(s).`);
+                toast?.(StudioText(
+                    'gallery.dialog.created',
+                    { name: deck.name, count: deck.cardIds.length },
+                ));
             },
             ids,
         );
@@ -403,9 +449,23 @@ export function initCardSelectionUi(ctx)
     function rename(ids)
     {
         const dialog = makeDialog(
-            'Rename selected cards',
-            `<div class="gen-grid"><label>Prefix <input name="prefix" maxlength="80" /></label><label>Suffix <input name="suffix" maxlength="80" /></label><label>Numbered pattern <input name="pattern" placeholder="Card {n}: {name}" maxlength="120" /></label><label>Start number <input name="start" type="number" min="0" value="1" /></label></div><p class="studio-muted">Leave the pattern blank to keep each original name. Use {name} and {n} in a pattern.</p><button type="button" class="s-btn" data-generated-names>Generate names</button>`,
-            'Apply names',
+            StudioText('gallery.dialog.renameTitle'),
+            `<div class="gen-grid"><label>${
+                StudioText('gallery.dialog.prefix')
+            }<input name="prefix" maxlength="80" /></label><label>${
+                StudioText('gallery.dialog.suffix')
+            }<input name="suffix" maxlength="80" /></label><label>${
+                StudioText('gallery.dialog.pattern')
+            }<input name="pattern" placeholder="${
+                StudioText('gallery.dialog.patternPlaceholder')
+            }" maxlength="120" /></label><label>${
+                StudioText('gallery.dialog.start')
+            }<input name="start" type="number" min="0" value="1" /></label></div><p class="studio-muted">${
+                StudioText('gallery.dialog.renameHint')
+            }</p><button type="button" class="s-btn" data-generated-names>${
+                StudioText('gallery.dialog.generate')
+            }</button>`,
+            StudioText('gallery.dialog.applyNames'),
             modal =>
             {
                 const options = Object.fromEntries(
@@ -416,9 +476,7 @@ export function initCardSelectionUi(ctx)
                 const cards = renameSelectedCards(state.cards, ids, options);
                 if (!cards.some((card, i) => card.name !== state.cards[i].name))
                 {
-                    throw new Error(
-                        'Enter a prefix, suffix, or pattern to change the selected names.',
-                    );
+                    throw new Error(StudioText('gallery.dialog.noChange'));
                 }
                 pushHistory();
                 state.cards = cards;
@@ -427,7 +485,7 @@ export function initCardSelectionUi(ctx)
                     ctx.prepareSubclassEdit?.(card);
                 }
                 changed();
-                toast?.(`Renamed ${ids.length} selected card(s).`);
+                toast?.(StudioText('gallery.dialog.renamed', { count: ids.length }));
             },
             ids,
         );
@@ -444,14 +502,15 @@ export function initCardSelectionUi(ctx)
         const plan = removeAddedCardsFromState(state, ids);
         if (!plan.removedIds.length)
         {
-            return toast?.('Original authored cards are protected.');
+            return toast?.(StudioText('gallery.dialog.protected'));
         }
-        const body =
-            `<p data-remove-summary></p><p class="studio-muted">This removes cards from the Studio draft and its decks. Undo restores them. Game files are unchanged.</p>`;
+        const body = `<p data-remove-summary></p><p class="studio-muted">${
+            StudioText('gallery.dialog.removeHint')
+        }</p>`;
         const dialog = makeDialog(
-            'Remove added cards?',
+            StudioText('gallery.dialog.removeTitle'),
             body,
-            `Remove ${plan.removedIds.length} added card(s)`,
+            StudioText('gallery.dialog.removeButton', { count: plan.removedIds.length }),
             () =>
             {
                 const current = removeAddedCardsFromState(state, ids);
@@ -472,18 +531,17 @@ export function initCardSelectionUi(ctx)
                 }
                 ctx.onCardsRemoved?.(current.removedIds);
                 changed();
-                toast?.(
-                    `Removed ${current.removedIds.length} added card(s). Undo can restore them.`,
-                );
+                toast?.(StudioText('gallery.dialog.removed', { count: current.removedIds.length }));
             },
             ids,
         );
-        dialog.querySelector('[data-remove-summary]').textContent =
-            `Remove ${plan.removedIds.length} added card(s)${
-                plan.protectedIds.length
-                    ? `; keep ${plan.protectedIds.length} protected original card(s)`
-                    : ''
-            }?`;
+        const summaryTokens = {
+            count: plan.removedIds.length,
+            protected: plan.protectedIds.length,
+        };
+        dialog.querySelector('[data-remove-summary]').textContent = plan.protectedIds.length
+            ? StudioText('gallery.dialog.removeSummaryKeep', summaryTokens)
+            : StudioText('gallery.dialog.removeSummary', summaryTokens);
     }
     function selectVisible()
     {
@@ -503,7 +561,7 @@ export function initCardSelectionUi(ctx)
         const ids = selectedIds();
         if (!ids.length)
         {
-            return toast?.('Select at least one card.');
+            return toast?.(StudioText('gallery.selection.needOne'));
         }
         return action(ids);
     }
@@ -560,11 +618,9 @@ export function initCardSelectionUi(ctx)
                 state.customDecks = decks;
                 changed();
                 toast?.(
-                    `${
-                        action === 'add'
-                            ? 'Added selected cards to'
-                            : 'Removed selected cards from'
-                    } ${deck.name}.`,
+                    action === 'add'
+                        ? StudioText('gallery.selection.addedToDeck', { deck: deck.name })
+                        : StudioText('gallery.selection.removedFromDeck', { deck: deck.name }),
                 );
             }
         }
@@ -599,14 +655,17 @@ export function initCardSelectionUi(ctx)
         const label = document.createElement('label');
         label.className = 'card-select-control';
         label.hidden = !mode.enabled;
-        label.title = `Select ${def.name}`;
+        label.title = StudioText('gallery.selection.selectCard', { name: def.name });
         const box = document.createElement('input');
         box.type = 'checkbox';
         box.dataset.cardSelection = def.id;
         box.checked = mode.enabled && selected.has(def.id);
-        box.setAttribute('aria-label', `Select ${def.name}`);
+        box.setAttribute(
+            'aria-label',
+            StudioText('gallery.selection.selectCard', { name: def.name }),
+        );
         const text = document.createElement('span');
-        text.textContent = 'Select';
+        text.textContent = StudioText('gallery.selection.select');
         label.append(box, text);
         label.addEventListener('click', event => event.stopPropagation());
         label.addEventListener('keydown', event => event.stopPropagation());
