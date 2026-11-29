@@ -470,6 +470,27 @@
         "actionCosts": "content/source/actionCosts.json"
       },
       "criteria": {}
+    },
+    "enemiesMatchJson": {
+      "$note": "Each Core enemy, fought alone at every act and floor step of characters.enemyLevelScaling, has the level, HP, attributes and cards that gameProfileEnemyRatings gives from its sheet.",
+      "check": "enemiesMatchJson",
+      "category": "enemies",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "fields": [
+          "level",
+          "hp",
+          "attributes",
+          "cards"
+        ]
+      }
     }
   },
   "files": {
