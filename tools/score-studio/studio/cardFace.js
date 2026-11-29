@@ -5,10 +5,20 @@ import { cardShapeCssProperties } from '../../../src/ui/models/CardSizeModel.js'
 import { reviewedCardArtCatalog } from '../../../src/content/reviewedCardArt.generated.js';
 import { RankName } from '../../../src/model/combatPower.js';
 import { state } from './studioState.js';
-import { EscapeHtml, SafeNum, studioCardOverrides, studioRegistries } from './studioCore.js';
+import {
+    EscapeHtml,
+    SafeNum,
+    studioCardOverrides,
+    studioRegistries,
+} from './studioCore.js';
 import { RomanFor } from './naming.js';
 import { ProjectEditedCard } from './cardText.js';
-import { LIVE_ID_PREFIX, LiveCardIdFor, RefContextFor, ScoreCardEntry } from './cardModel.js';
+import {
+    LIVE_ID_PREFIX,
+    LiveCardIdFor,
+    RefContextFor,
+    ScoreCardEntry,
+} from './cardModel.js';
 import { MatchingCustomLayers } from './artLayers.js';
 
 const CARD_FACE_LEVEL = 'inspect';

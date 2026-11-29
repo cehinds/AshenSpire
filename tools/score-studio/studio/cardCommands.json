@@ -1,0 +1,39 @@
+{
+  "$note": "New, Duplicate, Reset and Delete card, read by studio/cardCommands.js. A new card goes to the top of the gallery as the active card with the filters cleared. blankCard is the card New > Blank makes (a 1 Stamina colourless common skill on self, no effects), copied as is after a fresh id; a duplicate takes copyIdPrefix plus a time stamp as its id.",
+  "buttonIds": {
+    "$note": "New card and the Card Basics menu's Duplicate, Reset and Delete.",
+    "new": "btn-new-card",
+    "duplicate": "btn-duplicate-card",
+    "reset": "btn-reset-card",
+    "delete": "btn-delete-card"
+  },
+  "gridId": "cards-grid",
+  "cardsTabSelector": ".studio-tab[data-tab=\"cards\"]",
+  "newCardView": "properties",
+  "copyIdPrefix": "custom.copy_",
+  "blankCard": {
+    "name": "New card",
+    "class": "colorless",
+    "rarity": "common",
+    "type": "skill",
+    "icon": "skill",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "damageSchool": "physical",
+    "effects": [],
+    "keywords": [],
+    "tags": [
+      "camp:physical",
+      "classification.skill",
+      "targeting.self"
+    ],
+    "textTemplate": "New card",
+    "_custom": true,
+    "_edited": true,
+    "_autoName": false,
+    "_autoText": false,
+    "_newDraft": true
+  }
+}
