@@ -305,6 +305,76 @@
           "matches": "Not valid JSON|cannot be edited|npm run play|Could not"
         }
       ]
+    },
+    {
+      "name": "switch-sections-and-back",
+      "url": "/tools/score-studio/?contentSection=wording",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "cards"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "wording"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Leaving Wording for Cards and coming back shows the groups again",
+          "selector": ".ce-wording-group",
+          "min": 30
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs 404 and are ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The content editor failed to open",
+          "selector": ".ce-open-error"
+        },
+        {
+          "kind": "text",
+          "label": "The status line shows a server or save error",
+          "selector": ".ce-status",
+          "matches": "Not valid JSON|cannot be edited|npm run play|Could not"
+        }
+      ]
     }
   ]
 }

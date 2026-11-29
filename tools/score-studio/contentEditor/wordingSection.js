@@ -160,6 +160,15 @@ export class WordingSection
         this.list?.Filter(text);
     }
 
+    // The editor's section hooks: wording has no field checks, so there is nothing to show or drop.
+    ShowProblems()
+    {
+    }
+
+    Leave()
+    {
+    }
+
     Select(id)
     {
         this.selectedId = id;
