@@ -13,10 +13,6 @@ import { attributeRatingReceipt, equipmentRatingBase, ratingAttributeIds, rating
 import { STAT_ROW_KEY_PREFIX, STAT_ROW_NO_MAX } from './statRows.js';
 import { resolvedRuleRow } from './derivedStats.js';
 import { combatRules as damageTypeRules } from '../content/combatRules.js';
-import { EffectFaceScale, StatusFaceScale } from './features/statusFace.js';
-
-// The status whose face the Barrier helpers below still name; the rest reads parts.face.
-const BARRIER_STATUS_ID = 'barrier';
 
 export { ratingIds };
 const attributes = ratingAttributeIds;
@@ -869,22 +865,6 @@ export function barrierPoiseBonus(ctx, entity)
   }
   const per = ctx?.ratingsRules?.barrier?.poisePerStack;
   return Math.max(0, Math.floor((entity?.statuses?.barrier?.stacks || 0) * (Number.isFinite(per) ? per : DEFAULT_BARRIER_POISE_PER_STACK))) + wardPoiseBonus(ctx, entity);
-}
-
-/**
- * BarrierPoisePerStack(source) -> the Poise one Barrier stack gives (`barrier.poisePerStack`, 5 by default). `source` is a fight (ratingsRules),
- * a registries object (balance.combatRatings) or null. Owner, 2026-11-15: the word Barrier leaves player text; a card that adds N Barrier
- * stacks reads "Gain N x per Poise".
- */
-export function BarrierPoisePerStack(source)
-{
-  return StatusFaceScale(BARRIER_STATUS_ID, source);
-}
-
-/** BarrierPoiseFactor(effect, source) -> the Poise per stack for an effect that adds Barrier stacks (gainBarrier, applyStatus barrier), else 1. */
-export function BarrierPoiseFactor(effect, source)
-{
-  return EffectFaceScale(effect, source);
 }
 
 /** wardPoiseBonus(ctx, entity) → the +Poise the entity's Ward stacks give (owner, 2026-11-14): `ward.poisePerStack` per stack in the
