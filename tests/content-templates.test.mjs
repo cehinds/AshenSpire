@@ -11,6 +11,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
     EXTENDS_KEY,
     ExtendsResolver,
@@ -27,9 +28,10 @@ import {
 } from '../tools/enemy-sheets.mjs';
 
 const TEXT_ENCODING = 'utf8';
-const ROOT = new URL('..', import.meta.url);
-const CASES = readJson(new URL('./fixtures/content-templates.json', import.meta.url));
-const TEMPLATES = readJson(new URL(CONTENT_TEMPLATES_PATH, ROOT));
+const TESTS_FOLDER = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(TESTS_FOLDER, '..');
+const CASES = readJson(join(TESTS_FOLDER, 'fixtures', 'content-templates.json'));
+const TEMPLATES = readJson(join(ROOT, CONTENT_TEMPLATES_PATH));
 const CHARACTERS_FILE = 'characters.json';
 const PACK_FILES = [
     CHARACTERS_FILE,
