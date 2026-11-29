@@ -10520,6 +10520,23 @@
         "the guide lists each rule in plain words": true
       }
     },
+    "tests/feature-modifiers.test.mjs": {
+      "category": "general",
+      "$note": "The modifier statuses live in content/source/features/modifiers/; their old homes hold",
+      "on": true,
+      "tests": {
+        "every modifier feature fills its status row with no token left": true,
+        "Vulnerable feeds its row, its Core override and the Core multiplier from one value": true,
+        "Weak feeds the Core attack rating multiplier": true,
+        "a value placeholder keeps the keys around it in order": true,
+        "a value placeholder naming a missing value is refused": true,
+        "a portable feature keeps its JSON runtime rules": true,
+        "modifier rules read as plain sentences with quantity words": true,
+        "Core wording comes from a coreStatus part, and only a feature with one is reworded": true,
+        "a turn-start loss in the wording is the loss the rule takes": true,
+        "Core wording in a fight follows the coreStatus parts": true
+      }
+    },
     "tests/feature-modules.test.mjs": {
       "category": "general",
       "$note": "Optional feature modules (owner 2026-10-17: split so the owner chooses what stays in Core).",
@@ -13654,6 +13671,7 @@
         "merchant row height with no slack matches the old five-row rule": true,
         "a shrunken frame keeps the rows it had at full height": true,
         "shelf CSS spacing comes from the same config as the row height": true,
+        "narrow merchant tabs keep their label size and wrap instead of clipping": true,
         "merchantRows carries a $note in source that never reaches the game": true,
         "failed scene and portrait art hide their figure": true,
         "merchant and shrine panels size to content and keep the status on the title line": true
@@ -16658,6 +16676,27 @@
         "a higher epoch wipes a lower stamp": true,
         "blocked storage (setItem throws) clears nothing": true,
         "a stamp that does not read back clears nothing": true
+      }
+    },
+    "tests/save-feature-migrations.test.mjs": {
+      "category": "run",
+      "$note": "Feature save migrations: a feature's steps upgrade the fighters of a saved fight, the catalog",
+      "on": true,
+      "tests": {
+        "each op runs on the fighters that hold the field and leaves the others alone": true,
+        "the catalog names each broken step list": true,
+        "a saved version newer than this build is refused by name": true,
+        "a version with no step is refused by name": true,
+        "a stepped field that does not fit the current model is refused by name": true,
+        "the stamp names only raised versions and stepping again is a no-op": true,
+        "a fight saved before Ward version 2 loads, steps up, plays a turn and re-saves stamped": true,
+        "a save from a build with a newer Ward is refused and its bytes stay in the slot": true,
+        "with the shipped catalog a saved run round-trips with no version key": true,
+        "a stamp for a feature this build no longer has is ignored": true,
+        "a version stamp that is not a whole number of at least 1 is a malformed save": true,
+        "the load door archives a run whose version stamp is malformed": true,
+        "a step never reads or writes through Object.prototype at load": true,
+        "a rename never overwrites a value already at its target": true
       }
     },
     "tests/save-migration.test.mjs": {
