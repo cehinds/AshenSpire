@@ -35,6 +35,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 ## 2026-11-29
 
 - **Test shard lists are in JSON** ([#3100](https://github.com/cehinds/AshenSpire/pull/3100), `0.7.5.247`). CI builds its test shard jobs from `tests/registry.json` instead of typed workflow lists.
+- **Bad card data still refused** ([#3102](https://github.com/cehinds/AshenSpire/pull/3102), `0.7.5.247`). A card file with a forbidden field is rejected again instead of being read as a clean card. Nothing changes in play.
 - **New from template in Score Studio** ([#3095](https://github.com/cehinds/AshenSpire/pull/3095), `0.7.5.247`). Game content can start a new card, enemy or relic from a template and keep only what differs. Inherited values show greyed with an Override box. Nothing changes in play.
 - **Faster Blacksmith card list** ([#3096](https://github.com/cehinds/AshenSpire/pull/3096), `0.7.5.245`). The Blacksmith's upgrade list opens about a tenth faster and uses a third less memory. Nothing changes in play.
 - **Mechanic guides made from the feature files** ([#3090](https://github.com/cehinds/AshenSpire/pull/3090), `0.7.5.243`). Each defense feature's guide and folder in engine/mechanics are written from its JSON file and removed with it. Play is unchanged.
