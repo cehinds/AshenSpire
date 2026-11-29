@@ -139,5 +139,36 @@
     "tagsList": "\"tags\" must be a list of text.",
     "nameText": "\"name\" must be text.",
     "textTemplateText": "\"textTemplate\" must be text."
+  },
+  "addFeature": {
+    "$note": "The inspector's Add Feature list and its search box. The list's group names reuse weightsTab.groups.",
+    "prompt": "+ Add Feature...",
+    "noMatch": "No match",
+    "matchOne": "{count} match",
+    "matchMany": "{count} matches",
+    "searchPlaceholder": "Search {total} features",
+    "statusOption": "Status: {id}",
+    "keywordOption": "Keyword: {id}",
+    "effects": {
+      "$note": "The effects the list offers, keyed by effect op.",
+      "damage": "Damage",
+      "block": "Block",
+      "gainBarrier": "Gain Bonus Poise (+5 Poise/stack)",
+      "restorePoise": "Restore Poise",
+      "poiseDamage": "Poise Damage",
+      "draw": "Draw Cards",
+      "heal": "Heal HP",
+      "restoreStamina": "Restore SP",
+      "restoreMana": "Restore MP",
+      "applyReflect": "Reflect",
+      "removeStatus": "Cleanse Debuff",
+      "moveEngagement": "Move Engagement",
+      "pullEnemy": "Pull Enemy"
+    },
+    "statusLabels": {
+      "$note": "Statuses listed under their own words instead of the Status: {id} line, keyed by status id.",
+      "barrier": "Status: Bonus Poise (barrier)",
+      "ward": "Status: Ward — Temp HP (ward)"
+    }
   }
 }
