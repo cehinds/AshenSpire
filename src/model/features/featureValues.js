@@ -39,11 +39,19 @@ export function FeatureStatusIds(catalog = featureCatalog)
     return new Set(ids);
 }
 
-// The tooltip a status's feature gives it under the Core rules (`parts.coreStatus`), or null.
-export function FeatureCoreTooltip(statusId, catalog = featureCatalog)
+// Status id to the `parts.coreStatus` of its feature: how the Core rules word that status.
+export function FeatureCoreStatusParts(catalog = featureCatalog)
 {
-    const feature = Object.values(catalog.features).find(entry => entry.statusId === statusId);
-    return feature?.parts?.[CORE_STATUS_PART]?.tooltip ?? null;
+    const parts = new Map();
+    for (const feature of Object.values(catalog.features))
+    {
+        const part = feature.parts?.[CORE_STATUS_PART];
+        if (feature.statusId && part)
+        {
+            parts.set(feature.statusId, part);
+        }
+    }
+    return parts;
 }
 
 // Stacks each feature status loses at the start of its holder's turn (its loseStacks rule).

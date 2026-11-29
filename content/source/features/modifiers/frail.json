@@ -1,0 +1,71 @@
+{
+  "id": "frail",
+  "name": "Frail",
+  "extends": "statusBase",
+  "$note": "Frail lowers the Block the holder gains from cards and fades one stack a turn.",
+  "family": "modifiers",
+  "legacyCode": {
+    "file": "src/engine/actions.js",
+    "symbol": "computeBlockGain"
+  },
+  "statusId": "frail",
+  "runtime": "portable",
+  "values": {
+    "blockGainedMult": 0.75
+  },
+  "derived": {
+    "blockLessPercent": {
+      "f": "add",
+      "args": [
+        100,
+        {
+          "f": "mul",
+          "args": [
+            "{values.blockGainedMult}",
+            -100
+          ]
+        }
+      ]
+    }
+  },
+  "fields": {
+    "values.blockGainedMult": {
+      "label": "Block gained multiplier",
+      "hint": "Block the holder gains from cards while Frail."
+    }
+  },
+  "parts": {
+    "status": {
+      "tint": "var(--muted)",
+      "name": "Frail",
+      "icon": "frail",
+      "stackMode": "add",
+      "decay": "perTurnEnd",
+      "modifiers": {
+        "blockGainedMult": "{values.blockGainedMult}"
+      },
+      "tooltip": "Gains {derived.blockLessPercent}% less Block from cards. 1 stack expires each turn."
+    }
+  },
+  "rules": [
+    {
+      "on": "gainsBlock",
+      "do": [
+        {
+          "method": "multiplyWhileHeld",
+          "quantity": "blockGained",
+          "factor": "{values.blockGainedMult}"
+        }
+      ]
+    },
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "loseStacks",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

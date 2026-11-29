@@ -34,7 +34,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Bonus Poise words from its file** ([#3117](https://github.com/cehinds/AshenSpire/pull/3117), `0.7.5.267`). Cards, the combat log and tooltips print a Bonus Poise grant with the word and amount its JSON file names. Play is unchanged.
+- **Bonus Poise words from its file** ([#3117](https://github.com/cehinds/AshenSpire/pull/3117), `0.7.5.274`). Cards, the combat log and tooltips print a Bonus Poise grant with the word and amount its JSON file names. Play is unchanged.
+- **Merchant tabs stay readable** ([#3092](https://github.com/cehinds/AshenSpire/pull/3092), `0.7.5.273`). Merchant tab labels keep their size on the smallest phones and wrap to a second row instead of being cut off.
+- **Modifiers get their own files** ([#3109](https://github.com/cehinds/AshenSpire/pull/3109), `0.7.5.271`). Strength, Weak, Vulnerable, Frail and the other modifiers each have one JSON file with their numbers and wording. Play is unchanged.
+- **Data-driven tests start** ([#3112](https://github.com/cehinds/AshenSpire/pull/3112), `0.7.5.269`). Tests can now be added as entries in `tests/registry.json`; the first checks every card against the card limits.
 - **Defense tooltips from their files** ([#3110](https://github.com/cehinds/AshenSpire/pull/3110), `0.7.5.267`). Ward, Bonus Poise and Staggered take their tooltips from their feature files, so a number changed there shows in the tooltip. Play is unchanged.
 - **Score Studio top bar words in JSON** ([#3108](https://github.com/cehinds/AshenSpire/pull/3108), `0.7.5.265`). Score Studio's menu headings, tabs and top bar buttons read their words from a JSON file, so they can be reworded without code. Nothing looks different.
 - **Test shard lists are in JSON** ([#3100](https://github.com/cehinds/AshenSpire/pull/3100), `0.7.5.263`). CI builds its test shard jobs from `tests/registry.json` instead of typed workflow lists.

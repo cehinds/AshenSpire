@@ -8,6 +8,7 @@ const EXTENDS_KEY = 'extends';
 const NOTE_KEY = '$note';
 const FEATURE_PLACEHOLDER_KEY = '$feature';
 const PART_PLACEHOLDER_KEY = 'part';
+const VALUE_PLACEHOLDER_KEY = 'value';
 const PLACEHOLDER_KEYS = Object.freeze([
     FEATURE_PLACEHOLDER_KEY,
     PART_PLACEHOLDER_KEY,
@@ -36,6 +37,7 @@ export const FeatureProblemCodes = Object.freeze({
     unknownToken: 'unknownToken',
     unknownFeature: 'unknownFeature',
     unknownPart: 'unknownPart',
+    unknownValue: 'unknownValue',
     unknownField: 'unknownField',
     requirementOff: 'requirementOff',
     requirementCycle: 'requirementCycle',
@@ -438,6 +440,17 @@ export function BuildFeatureCatalog({ parent, templates, methods, features: rawF
     };
 }
 
+// {"$feature": id, "value": "values.x"} stands for one filled number or word of the feature.
+function projectValue(feature, path, where)
+{
+    const { found, value } = LookUpPath(feature, path);
+    if (!found)
+    {
+        throw new Error(`${where}: ${FeatureProblemCodes.unknownValue} '${feature.id}.${path}'`);
+    }
+    return structuredClone(value);
+}
+
 function projectPlaceholder(placeholder, catalog, where)
 {
     const featureId = placeholder[FEATURE_PLACEHOLDER_KEY];
@@ -446,6 +459,10 @@ function projectPlaceholder(placeholder, catalog, where)
     if (!feature)
     {
         throw new Error(`${where}: ${FeatureProblemCodes.unknownFeature} '${featureId}'`);
+    }
+    if (Object.hasOwn(placeholder, VALUE_PLACEHOLDER_KEY))
+    {
+        return projectValue(feature, placeholder[VALUE_PLACEHOLDER_KEY], where);
     }
     if (!isPlainObject(feature.parts?.[partName]))
     {
@@ -463,7 +480,8 @@ function projectPlaceholder(placeholder, catalog, where)
     };
 }
 
-// Replaces each {"$feature": id, "part": name} object in `data` with that feature's part.
+// Replaces each {"$feature": id, "part": name} object in `data` with that feature's part, and
+// each {"$feature": id, "value": path} with that one value.
 export function ProjectFeatureParts(data, catalog, where = '')
 {
     if (Array.isArray(data))

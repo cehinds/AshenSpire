@@ -1,5 +1,5 @@
 # Dexterity (`status.dexterity`)
-Cards grant +1 Block per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/engine/elementIdentity.js`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Dexterity adds Block to every Block card, per stack. It never fades on its own.
+- Rules: When it gains Block from a card: Block gained from cards +1 for each stack.
+- Values: Block per stack 1
+- Edit `content/source/features/modifiers/dexterity.json` (or Score Studio, Game content, Mechanics). This folder is generated.
