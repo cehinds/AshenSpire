@@ -228,7 +228,7 @@ const COMPATIBLE_HOST_RUNTIMES = new Set([
   // The stances.ruleset triangle switch (stance reads in Block gain and concurrent defenses).
   'sha256:8285db7e6ab355d97ccb9c2c7d214587c9413f766c8f7a346821cb96afd51081',
   // The feature files (content/source/features/) join the runtime inputs; no rule changed.
-  'sha256:b7ae40dc6932bfdd6e696a68771a41921a3e568de4f3bf2224c2c7d06fc56222',
+  'sha256:03f00b34700d93bf9f42fd5558aa141515fa94f45657c5c045ad9a24cb1c60c7',
 ]);
 export function coreEvasionCompatibleRuntime(profile, currentRuntime) {
   return COMPATIBLE_HOST_RUNTIMES.has(currentRuntime)

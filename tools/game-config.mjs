@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, renameSync, unlinkSync, existsS
 import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holdForCli } from './lib/build-lock.mjs';
-import { FeatureFilePaths, ReadComposedSource } from './lib/featureSources.mjs';
+import { AllFeatureSourcePaths, ReadComposedSource } from './lib/featureSources.mjs';
 import { catalogJSONExpression } from './catalog-json.mjs';
 import { compileBaseCards, BASE_CARD_OUTPUT } from './base-cards.mjs';
 import { resolveGameAuthor, canonicalGameJSON, gameDigest, dataClone } from '../engine/kernel/gameConfig.js';
@@ -63,7 +63,7 @@ export const MECHANIC_RUNTIME_PATH = 'engine/mechanics/index.json + registered m
 export function collectMechanicsRuntimeArtifacts(root = ROOT) {
   root=realpathSync(resolve(root));
   // Feature files feed combat both through placeholders and directly (Bonus Poise per stack).
-  const featurePaths = FeatureFilePaths(resolve(root, COMPOSED_SOURCE_PREFIX))
+  const featurePaths = AllFeatureSourcePaths(resolve(root, COMPOSED_SOURCE_PREFIX))
     .map(path => `${COMPOSED_SOURCE_PREFIX}${path}`);
   const paths=['engine/mechanics/index.json',...MECHANIC_RUNTIME_SOURCES,...featurePaths];
   const index=JSON.parse(readFileSync(inside(paths[0],root),'utf8'));

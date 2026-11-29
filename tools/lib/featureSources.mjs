@@ -67,6 +67,17 @@ export function FeatureFilePaths(sourceDir)
         .map(path => relative(sourceDir, path).split(sep).join('/'));
 }
 
+// Every JSON file under content/source/features/, the shared catalog files included.
+export function AllFeatureSourcePaths(sourceDir)
+{
+    const folder = join(sourceDir, FEATURES_FOLDER);
+    if (!existsSync(folder))
+    {
+        return [];
+    }
+    return featureFilesIn(folder).map(path => relative(sourceDir, path).split(sep).join('/'));
+}
+
 // { catalog, problems, files } for content/source, or null when it has no features folder.
 export function LoadFeatureCatalog(sourceDir)
 {
