@@ -7749,11 +7749,13 @@
       "tests": {
         "skipKeys leaves $note out of the drawn words and keeps it when a word is saved": false,
         "a nested group draws as a sub-map with its own note as the hint": false,
-        "editing one word saves the area byte for byte apart from that value": true
+        "editing one word saves the area byte for byte apart from that value": true,
+        "a fixed folder section offers neither Where used nor Delete for an area file": false
       },
       "reasons": {
         "skipKeys leaves $note out of the drawn words and keeps it when a word is saved": "Off by owner rule: one smoke test per new file stays on.",
-        "a nested group draws as a sub-map with its own note as the hint": "Off by owner rule: one smoke test per new file stays on."
+        "a nested group draws as a sub-map with its own note as the hint": "Off by owner rule: one smoke test per new file stays on.",
+        "a fixed folder section offers neither Where used nor Delete for an area file": "Off by owner rule: one smoke test per new file stays on."
       }
     },
     "tests/content-editor-templates.test.mjs": {

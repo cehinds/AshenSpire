@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { LoadEntries } from '../tools/score-studio/contentEditor/contentEntries.js';
 import { FormatJsonLike } from '../tools/score-studio/contentEditor/jsonText.js';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 import { WithMapControl } from './helpers/content-editor-map-render.mjs';
@@ -165,4 +166,31 @@ test('editing one word saves the area byte for byte apart from that value', () =
             assert.equal(saved, AREA_TEXT.replace(before, after));
         },
     );
+});
+
+// A store over the sample area alone, listed as the one file of the section's folder.
+function areaStore()
+{
+    const root = JSON.parse(AREA_TEXT);
+    return {
+        api: {
+            ListFolder: async () => [FIXTURE.areaFile],
+        },
+        NewNamesIn: () => [],
+        Load: async () => root,
+        Root: () => root,
+    };
+}
+
+test('a fixed folder section offers neither Where used nor Delete for an area file', async () =>
+{
+    const entries = await LoadEntries(
+        SECTION,
+        EDITOR_CONFIG.fieldSets,
+        areaStore(),
+    );
+    assert.deepEqual(entries.map((entry) => entry.key), [FIXTURE.areaFile]);
+    const [area] = entries;
+    assert.equal(area.hasId, false);
+    assert.equal(area.Remove, null);
 });
