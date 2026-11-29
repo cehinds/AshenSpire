@@ -1,0 +1,325 @@
+{
+  "request": "Build the Score Studio Mechanics section (Game content tab): Mechanics: Defense with one file per feature, dense value, engine part and rule lines, and panels under the form for the rules in plain words, mistakes, Try it, and where used, plus New from template and Remove. Open Game content, pick Mechanics: Defense, select Ward, change Ward HP per stack 5 -> 6 and see the Try it tooltip say 6, see the rules sentences, type a bad token and see a mistake.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "ward-try-it",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "mechanicsDefense"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Ward"
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": "input[aria-label=\"Ward HP per stack\"]",
+            "text": "6"
+          }
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The form shows Ward",
+          "selector": ".ce-form-title",
+          "includes": "Ward"
+        },
+        {
+          "kind": "visible",
+          "label": "Ward HP per stack is one value line",
+          "selector": ".ce-feature-line input[aria-label=\"Ward HP per stack\"]"
+        },
+        {
+          "kind": "text",
+          "label": "Try it shows the tooltip with the new value 6",
+          "selector": ".ce-feature-panels",
+          "includes": "each stack adds 6 Ward HP"
+        },
+        {
+          "kind": "text",
+          "label": "Rules in plain words: damage taken",
+          "selector": ".ce-feature-panels",
+          "includes": "When it takes damage: Ward health soaks the rest 1:1."
+        },
+        {
+          "kind": "text",
+          "label": "Rules in plain words: turn start",
+          "selector": ".ce-feature-panels",
+          "includes": "At the start of its turn:"
+        },
+        {
+          "kind": "text",
+          "label": "Ward has no mistakes",
+          "selector": ".ce-feature-panels",
+          "includes": "No mistakes."
+        },
+        {
+          "kind": "text",
+          "label": "The list row says on and the template",
+          "selector": ".ce-list .ce-entry .ce-entry-value",
+          "includes": "on statusBase"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Try it still shows the old value 5",
+          "selector": ".ce-feature-panels",
+          "includes": "each stack adds 5 Ward HP"
+        },
+        {
+          "kind": "visible",
+          "label": "A field shows a problem on a clean feature",
+          "selector": ".ce-problem:not([hidden])"
+        }
+      ]
+    },
+    {
+      "name": "bad-token-typed",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "mechanicsDefense"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Ward"
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": "input[aria-label=\"amount\"]",
+            "text": "{values.nope}"
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The amount box is marked red",
+          "selector": "input[aria-label=\"amount\"].has-problem",
+          "eq": 1
+        },
+        {
+          "kind": "text",
+          "label": "The message shows under Rules",
+          "selector": ".ce-problem:not([hidden])",
+          "includes": "Type a number or pick a value from the list."
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "bad-token-mistake",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "mechanicsDefense"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Ward"
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".ce-json-toggle input"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "fill": {
+            "selector": "textarea.ce-json",
+            "text": "{\n  \"id\": \"ward\",\n  \"name\": \"Ward\",\n  \"extends\": \"statusBase\",\n  \"$note\": \"Ward is a health buffer over HP. Hits meet Block first, then Ward soaks the rest 1:1 before Poise and HP.\",\n  \"family\": \"defense\",\n  \"statusId\": \"ward\",\n  \"values\": {\n    \"hpPerStack\": 5,\n    \"decayPerTurn\": 1\n  },\n  \"derived\": {\n    \"decayHp\": {\n      \"f\": \"mul\",\n      \"args\": [\n        \"{values.decayPerTurn}\",\n        \"{values.hpPerStack}\"\n      ]\n    }\n  },\n  \"fields\": {\n    \"values.hpPerStack\": {\n      \"label\": \"Ward HP per stack\",\n      \"hint\": \"Health each Ward stack adds on top of the HP bar.\"\n    },\n    \"values.decayPerTurn\": {\n      \"label\": \"Stacks lost each turn\",\n      \"hint\": \"Ward stacks lost at the start of the holder's turn.\"\n    },\n    \"parts.combat.routing\": {\n      \"label\": \"How Ward soaks\",\n      \"hint\": \"hpBuffer: Ward is extra HP after Block. blockFirst: Ward gives Poise that soaks after Block.\",\n      \"options\": [\n        \"hpBuffer\",\n        \"blockFirst\"\n      ]\n    },\n    \"parts.combat.enabled\": {\n      \"label\": \"Old Ward meter\",\n      \"hint\": \"The older Ward rating and meter from attributes. Off in Core; the Ward status works either way.\"\n    }\n  },\n  \"parts\": {\n    \"status\": {\n      \"name\": \"Ward\",\n      \"icon\": \"skill\",\n      \"tint\": \"#6fa8ff\",\n      \"stackMode\": \"add\",\n      \"decay\": \"perTurnEnd\",\n      \"tooltip\": \"Ward adds a health buffer on your HP bar: each stack adds {values.hpPerStack} Ward HP. Hits meet Block first, then Ward absorbs the rest 1:1 before Poise and HP. Lose {values.decayPerTurn} stack ({derived.decayHp} Ward HP) at the start of your turn.\",\n      \"sharedWord\": true\n    },\n    \"combat\": {\n      \"enabled\": false,\n      \"hpPerStack\": \"{values.hpPerStack}\",\n      \"routing\": \"hpBuffer\",\n      \"decayPerTurn\": \"{values.decayPerTurn}\"\n    }\n  },\n  \"rules\": [\n    {\n      \"on\": \"damageTaken\",\n      \"do\": [\n        {\n          \"method\": \"wardHp\"\n        }\n      ]\n    },\n    {\n      \"on\": \"ownerTurnStart\",\n      \"do\": [\n        {\n          \"method\": \"loseStacks\",\n          \"amount\": \"{values.nope}\"\n        }\n      ]\n    }\n  ],\n  \"text\": {\n    \"tooltip\": \"status.ward.tooltipHpBuffer\",\n    \"help\": \"combat.protection.ward\"\n  },\n  \"cases\": [\n    {\n      \"name\": \"One stack adds its Ward HP\",\n      \"values\": {\n        \"hpPerStack\": 5\n      },\n      \"expect\": {\n        \"derived.decayHp\": 5\n      }\n    }\n  ]\n}"
+          }
+        },
+        {
+          "click": ".ce-json-toggle input"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".ce-toolbar .s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Mistakes names the bad token on the rules",
+          "selector": ".ce-feature-mistake",
+          "includes": "rules: values.nope is not one of this feature's values."
+        },
+        {
+          "kind": "text",
+          "label": "The Rules field lists the mistake",
+          "selector": ".ce-problem:not([hidden])",
+          "includes": "values.nope is not one of this feature's values."
+        },
+        {
+          "kind": "text",
+          "label": "Save is held and says why",
+          "selector": ".ce-status",
+          "includes": "Not saved. Fix the red fields first"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Save wrote the file anyway",
+          "selector": ".ce-status",
+          "includes": "Saved"
+        }
+      ]
+    }
+  ]
+}

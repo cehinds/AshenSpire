@@ -9,6 +9,7 @@ import { RenderField } from './fieldRenderers.js';
 import { RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
+import { FeaturePanels } from './mechanics/featurePanels.js';
 import { SectionTemplates } from './sectionTemplates.js';
 import { SuggestionLists } from './suggestionLists.js';
 import { UsersSummary } from './whereUsedPanel.js';
@@ -63,6 +64,9 @@ export class ContentSection
             ui,
             onSelect: (entry) => this.Select(entry),
         });
+        this.panels = config.featurePanels
+            ? new FeaturePanels(this)
+            : null;
         this.templates = new SectionTemplates({
             config,
             store,
@@ -95,6 +99,7 @@ export class ContentSection
         const entries = await LoadEntries(this.config, this.fieldSets, this.store);
         await this.templates.Load(entries);
         await this.suggestions.LoadFor(entries.flatMap((entry) => entry.fields));
+        await this.panels?.Load();
         return entries;
     }
 
@@ -252,6 +257,7 @@ export class ContentSection
             listId: (source) => this.suggestions.ListId(source, entryValue()),
             options: (source) => this.suggestions.Options(source, entryValue()),
             entryValue,
+            root: (file) => this.store.Root(file),
             kit: this.kit,
             problems: this.ScopeOf(this.selected),
             slots: this.slots,
@@ -288,6 +294,7 @@ export class ContentSection
         {
             RenderCardLimits(this.limitsHost, this.selected.View(), this.ui);
         }
+        this.panels?.Update();
     }
 
     JsonToggle()
@@ -359,7 +366,12 @@ export class ContentSection
         this.formScope.ResetFields();
         this.slots = new ProblemSlots(this.kit);
         const body = El('div', { className: this.classes.formBody }, this.FormFields(entry));
-        this.panes.form.replaceChildren(this.FormHead(entry), body);
+        const parts = [
+            this.FormHead(entry),
+            body,
+            this.panels?.Render(),
+        ];
+        this.panes.form.replaceChildren(...parts.filter(Boolean));
         this.panes.scroller.scrollTop = scrollTop;
         this.AfterChange();
     }

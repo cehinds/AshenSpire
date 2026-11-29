@@ -20,6 +20,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `key`: which key of each item to list (default `id`).
   - An object instead of a list gives its keys; a list of strings gives the strings.
 - `{ "section": "cards" }`: the ids another section lists (its `file`, `each` path and `keyField`).
+  - A folder section lists the `keyField` of each of its open files.
 - `{ "entry": "values" }`: keys or ids inside the entry being edited, read fresh each draw.
 - `prefix` and `suffix` wrap every option.
   - `{ "entry": "values", "prefix": "{values.", "suffix": "}" }` gives `{values.damage}`.
@@ -35,7 +36,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - Anything else turns red and is not written.
   - A stored token missing from the list turns red.
 - `wording`: text (`multiline` for a box) plus a token picker and a live preview.
-  - `tokens`: the source the picker lists; picking one inserts it at the cursor.
+  - `tokens`: the source the picker lists; picking one inserts it at the cursor. No `tokens`, no picker.
   - `previewFrom`: dot path in the entry the preview fills tokens from (default: the entry).
   - `preview: false` hides the preview; `strictTokens: true` marks unlisted `{tokens}` red.
 - `boolean`: a checkbox (`scalarRenderers.js`).
@@ -66,3 +67,27 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `options(source)`, `listId(source)`: a source's options; a datalist id for it.
 - `entryValue()`: the entry being edited.
 - `kit`, `problems`, `slots`: the kit config, this entry's problem scope, the drawn form's marks.
+- `root(file)`: an open file's parsed value (the section loads every file its sources name).
+
+## Mechanics (`mechanics/`)
+
+Feature files under `content/source/features/<family>/`, one per entry. Sections extend the
+`mechanicsFolder` template; words and classes are under `mechanics` in `contentEditorUi.json`.
+
+- `featureValues` (path `values`): one number line per key of the entry's `values`; the label
+  and hover come from the entry's `fields["values.<key>"]`.
+- `featureParts` (path `parts`): one line per `fields` path under `parts.`: a select for
+  `options`, else a checkbox, number or text by the stored value.
+- `featureRules` (path `rules`): an event select (`events` source) and steps; each step has a
+  method select (`methods` source, shown by `labelKey`) and one input per setting, typed by
+  `paramInputs[<param type>]` (else `defaultParamInput`).
+- `listWords` on a section shows a stored value as a word in the entry list (`default` for
+  missing); a `boolean` field's `default` is what a missing value shows.
+- `featurePanels: true` draws the panels under the form (`mechanics/featurePanels.js`):
+  - Rules in plain words: `RuleSentences` on the compiled feature.
+  - Mistakes: `BuildFeatureCatalog` over `featureFiles` and every entry of the section; the
+    `featureCatalog` field check puts each one on its field and holds Save. `warningCodes` only warn.
+  - Try it: the compiled `parts`, every token filled, so a changed value shows at once.
+  - New makes `<folder>/<id><fileExtension>` from a template (through the create-only file
+    save; the folder is listed in `createFolders`).
+  - Remove refuses while a feature needs it or `ContentApi.WhereUsed` finds its `statusKey` status.
