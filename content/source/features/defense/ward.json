@@ -81,7 +81,6 @@
     }
   ],
   "text": {
-    "tooltip": "status.ward.tooltipHpBuffer",
     "help": "combat.protection.ward"
   },
   "cases": [
