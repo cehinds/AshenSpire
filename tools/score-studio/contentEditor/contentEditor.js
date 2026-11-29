@@ -13,6 +13,7 @@ import { KitText } from './formKit/fieldChecks.js';
 import { FieldProblems } from './formKit/fieldProblems.js';
 import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
+import { ShipPanel } from './shipPanel.js';
 import { WhereUsedPanel } from './whereUsedPanel.js';
 
 const OPENED_FLAG = 'contentEditorOpened';
@@ -61,6 +62,8 @@ class ContentEditor
             onAction: (action) => this[action](),
         });
         this.checkOutput = new CheckOutput(this.ui);
+        this.shipPanel = this.CreateShipPanel(config, api);
+        this.toolbar.element.append(this.shipPanel.toggle);
         this.impact = new ImpactPanel({
             store: this.store,
             config: config.impact,
@@ -69,6 +72,18 @@ class ContentEditor
         this.BuildPanes();
         panel.append(this.Layout());
         window.addEventListener('beforeunload', (event) => this.WarnUnsaved(event));
+    }
+
+    CreateShipPanel(config, api)
+    {
+        const disabledWhileShipping = config.ship.disabledWhileShipping;
+        return new ShipPanel({
+            shipUi: config.ship,
+            checkLines: this.ui.checkLines,
+            api,
+            unsavedFiles: () => this.store.DirtyPaths().map(ContentStore.ShortName),
+            onBusy: (isBusy) => this.toolbar.SetDisabled(disabledWhileShipping, isBusy),
+        });
     }
 
     BuildPanes()
@@ -94,6 +109,7 @@ class ContentEditor
             formRowChildren,
         );
         const scrollerChildren = [
+            this.shipPanel.element,
             this.impact.element,
             this.checkOutput.element,
             formRow,
@@ -286,6 +302,7 @@ class ContentEditor
         }
         this.SetStatus(this.FilesMessage(this.text.saved, this.text.nothingToSave, saved));
         this.ScheduleReload();
+        this.shipPanel.Refresh();
         await this.panes.whereUsed.Refresh();
     }
 
@@ -337,10 +354,12 @@ export async function OpenContentEditor(panel)
     {
         const config = await LoadContentConfig();
         loadStylesheet(new URL(config.ui.stylesheet, config.folderUrl).href);
+        loadStylesheet(new URL(config.ship.stylesheet, config.folderUrl).href);
         panel.replaceChildren();
         const editor = new ContentEditor(panel, config);
         openEditor = editor;
         await editor.ShowSection(config.sections[0].id);
+        editor.shipPanel.Resume();
     }
     catch (error)
     {

@@ -4,7 +4,8 @@
     "ui": "contentEditorUi.json",
     "api": "contentApi.json",
     "whereUsed": "whereUsed.json",
-    "impact": "balanceImpact.json"
+    "impact": "balanceImpact.json",
+    "ship": "changeListUi.json"
   },
   "sectionTemplates": {
     "arrayFile": {
