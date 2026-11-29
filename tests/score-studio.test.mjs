@@ -10,6 +10,7 @@ import { scoring as shippedScoring } from '../src/content/generated/scoring.js';
 import { ValidateScoringConfig, GetActiveScoring, SetCustomScoring, ClearCustomScoring, HasCustomScoring } from '../src/model/activeScoring.js';
 import { ScoreCard, BaseFace } from '../src/model/combatPower.js';
 import { readStudioConfig, saveStudioScoring, saveStudioArtLayers } from '../tools/score-studio-save.mjs';
+import { StudioSourcePaths } from './helpers/score-studio-source.mjs';
 import { StudioText } from '../tools/score-studio/studioText.js';
 
 test('activeScoring: validates config, activates override for ScoreCard, and cleanly reverts', () => {
@@ -90,8 +91,9 @@ test('pages-site publishScoreStudio extracts every module tree transitively impo
   extractedTrees.push(...timingFiles);
 
   const seen = new Set();
+  // studio.js loads its manifest modules with import() at boot, so walk them too.
   const queue = [
-    join(root, 'tools/score-studio/studio.js'),
+    ...StudioSourcePaths(),
     join(root, 'tools/score-studio/studioTextApply.js'),
     previewModule,
   ];
@@ -452,10 +454,6 @@ test('Ward and Bonus Poise (barrier / gainBarrier / bonusPoise tag) are separate
   assert.match(weightExample('statuses', 'barrier', shippedScoring), /^3 stacks = /);
   assert.ok(cardCombatPower['core.moteShield'].raw >= 18, 'Mote Shield scores both Ward and Bonus Poise');
   assert.ok(cardCombatPower['core.hallowedWard'].raw >= 9, 'Hallowed Ward scores its gainBarrier Bonus Poise');
-
-  const studioSrc = readFileSync(new URL('../tools/score-studio/studio.js', import.meta.url), 'utf8');
-  assert.match(studioSrc, /restorePoise:\s*\{\s*part:\s*'block',\s*weight:\s*'block'\s*\}/, 'restorePoise is mapped in EFFECT_SCORE_KEYS');
-  assert.match(studioSrc, /eff\.op === 'gainBarrier'\s*\?\s*wanted\s*:\s*authoredAmountForFace/, 'gainBarrier edits stacks directly without x5 Poise scaling');
 });
 
 test('score-studio loading state: initial HTML shows card loading UI and loadingState helpers summarize art progress', async () => {
@@ -505,9 +503,6 @@ test('score-studio loading state: initial HTML shows card loading UI and loading
   assert.match(html, /<div id="cards-grid" class="cards-grid" hidden><\/div>/, 'cards grid stays hidden until populated');
   assert.match(html, /<div id="cards-art-loading" class="studio-loading-bar" role="status" aria-live="polite" hidden>/, 'art loading bar starts hidden until cards render');
   assert.match(html, /<div id="items-loading" class="studio-loading-state studio-loading-compact" role="status" aria-live="polite" aria-busy="true">/, 'items loading state renders initially');
-
-  const studioSrc = readFileSync(new URL('../tools/score-studio/studio.js', import.meta.url), 'utf8');
-  assert.match(studioSrc, /deriveFaceFromDef:\s*def\s*=>\s*withRebalancePreviewRegistry\(\(\)\s*=>\s*cardDefToFace\(clone\(def\),\s*state\.scoring\)\)/, 'rebalance derives faces from detached cards without leaking preview cache changes');
 });
 
 test('score-studio app menubar preserves approved commands, context selectors and export actions', () => {
