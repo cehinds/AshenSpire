@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Compile source JSON to importable JS for the repository's import-only bundler.
-import { readFileSync, writeFileSync, mkdirSync, renameSync, unlinkSync, existsSync, realpathSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, realpathSync, readdirSync } from 'node:fs';
 import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holdForCli } from './lib/build-lock.mjs';
@@ -24,6 +24,7 @@ import {
   RuntimeHistoryModule,
   RuntimeHistoryProblems,
 } from './lib/runtimeHistory.mjs';
+import { WriteIfChanged } from './lib/writeIfChanged.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GENERATED = 'src/content/generated/gameProfiles.js';
 const LOCK = 'games/ashenspire/game.lock.json';
@@ -213,10 +214,7 @@ export function compileGameProfiles() {
   return {catalog,authors,profiles,outputs:{[GENERATED]:generated,[LOCK]:lock}};
 }
 function atomicWrite(path, text) {
-  const full=resolve(ROOT,path);
-  if(existsSync(full)&&readFileSync(full,'utf8')===text)return;
-  mkdirSync(dirname(full),{recursive:true});const temporary=`${full}.${process.pid}.tmp`;
-  try {writeFileSync(temporary,text,{flag:'wx'});renameSync(temporary,full);} finally {if(existsSync(temporary))unlinkSync(temporary);}
+  return WriteIfChanged(resolve(ROOT, path), text);
 }
 function readRepositoryText(path)
 {

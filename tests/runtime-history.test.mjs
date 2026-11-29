@@ -17,6 +17,7 @@ import {
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SOURCE_DIR = `${ROOT}content/source`;
+const LOCK_PATH = 'games/ashenspire/game.lock.json';
 const OLD_RUNTIME = `sha256:${'a'.repeat(64)}`;
 const NEW_RUNTIME = `sha256:${'b'.repeat(64)}`;
 const FEATURE_ID = 'ward';
@@ -154,6 +155,15 @@ test('the stored history is in its one-entry-per-line form and the module mirror
     const text = readFileSync(`${ROOT}${RUNTIME_HISTORY_PATH}`, 'utf8');
     const history = ParseRuntimeHistory(text);
     assert.equal(RuntimeHistoryJSON(history), text);
+    const lock = JSON.parse(readFileSync(`${ROOT}${LOCK_PATH}`, 'utf8'));
+    const currentRuntime = lock.profiles.default.runtimeHash;
+    const rebuilt = AdvanceRuntimeHistory({
+        history,
+        lockRuntimes: [currentRuntime],
+        currentRuntime,
+        featureCatalog: featureCatalog(),
+    });
+    assert.equal(RuntimeHistoryJSON(rebuilt), text, 'a build on a current tree changes no byte');
     const module = RuntimeHistoryModule(history);
     for (const entry of [...history.previousRuntimes, ...history.hostRuntimes])
     {
