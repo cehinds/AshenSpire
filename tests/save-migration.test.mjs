@@ -4,7 +4,7 @@
 // covers the 1.0 schema").
 //   node --test tests/save-migration.test.mjs
 //
-// The corpus is tests/fixtures/run-save-schema-versions.json: one entry per
+// The corpus index is tests/fixtures/run-save-schema-versions.json: one entry per
 // schemaVersion, each the exact bytes that version's last build wrote with its
 // own saveRun (provenance in the file). The saves enter as BYTES under the real
 // slot key and go through createSaveManager().loadRun — the door the game uses.

@@ -3,25 +3,27 @@
 
 import { readFileSync } from 'node:fs';
 
-const CORPUS_URL = new URL('../fixtures/run-save-schema-versions.json', import.meta.url);
+const INDEX_URL = new URL('../fixtures/run-save-schema-versions.json', import.meta.url);
 const TEXT_ENCODING = 'utf8';
+const COMPACT_BYTES = 'compact';
 
 export const SAVE_FIXTURE_KINDS = Object.freeze({
     fresh: 'versions',
     midRun: 'midRun',
 });
 
-let corpusCache = null;
+let indexCache = null;
+const bytesCache = new Map();
 
-function corpus()
+function corpusIndex()
 {
-    corpusCache ??= JSON.parse(readFileSync(CORPUS_URL, TEXT_ENCODING));
-    return corpusCache;
+    indexCache ??= JSON.parse(readFileSync(INDEX_URL, TEXT_ENCODING));
+    return indexCache;
 }
 
 function kindEntries(kind)
 {
-    const entries = corpus()[kind];
+    const entries = corpusIndex()[kind];
     if (!entries)
     {
         throw new Error(`the save corpus has no "${kind}" captures`);
@@ -39,6 +41,18 @@ function fixtureEntry(version, kind)
     return entry;
 }
 
+// The files are formatted for reading; saveRun wrote them compact, so compact rebuilds the bytes.
+function rebuiltBytes(file)
+{
+    const format = corpusIndex().bytesFormat;
+    if (format !== COMPACT_BYTES)
+    {
+        throw new Error(`this reader cannot rebuild save bytes of format "${format}"`);
+    }
+    const saveText = readFileSync(new URL(file, INDEX_URL), TEXT_ENCODING);
+    return JSON.stringify(JSON.parse(saveText));
+}
+
 /** The schema versions captured for `kind`, in corpus order, as strings. */
 export function SaveFixtureVersions(kind = SAVE_FIXTURE_KINDS.fresh)
 {
@@ -48,21 +62,30 @@ export function SaveFixtureVersions(kind = SAVE_FIXTURE_KINDS.fresh)
 /** The exact bytes the named schema's own saveRun wrote. */
 export function SaveFixtureBytes(version, kind = SAVE_FIXTURE_KINDS.fresh)
 {
-    return fixtureEntry(version, kind).bytes;
+    const { file } = fixtureEntry(version, kind);
+    if (!bytesCache.has(file))
+    {
+        bytesCache.set(file, rebuiltBytes(file));
+    }
+    return bytesCache.get(file);
 }
 
-/** The ref that wrote the named capture. */
-export function SaveFixtureRef(version, kind = SAVE_FIXTURE_KINDS.fresh)
-{
-    return fixtureEntry(version, kind).ref;
-}
-
-/** Every capture of `kind` as { version, ref, bytes }, in corpus order. */
+/** Every capture of `kind` as { version, ref, file, sha256, bytes }, in corpus order. */
 export function SaveFixtureEntries(kind = SAVE_FIXTURE_KINDS.fresh)
 {
-    return SaveFixtureVersions(kind).map((version) => ({
-        version,
-        ref: SaveFixtureRef(version, kind),
-        bytes: SaveFixtureBytes(version, kind),
-    }));
+    return SaveFixtureVersions(kind).map((version) =>
+    {
+        const {
+            ref,
+            file,
+            sha256,
+        } = fixtureEntry(version, kind);
+        return {
+            version,
+            ref,
+            file,
+            sha256,
+            bytes: SaveFixtureBytes(version, kind),
+        };
+    });
 }
