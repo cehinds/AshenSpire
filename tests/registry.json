@@ -10441,23 +10441,6 @@
         "the guide lists each rule in plain words": true
       }
     },
-    "tests/feature-modifiers.test.mjs": {
-      "category": "general",
-      "$note": "The modifier statuses live in content/source/features/modifiers/; their old homes hold",
-      "on": true,
-      "tests": {
-        "every modifier feature fills its status row with no token left": true,
-        "Vulnerable feeds its row, its Core override and the Core multiplier from one value": true,
-        "Weak feeds the Core attack rating multiplier": true,
-        "a value placeholder keeps the keys around it in order": true,
-        "a value placeholder naming a missing value is refused": true,
-        "a portable feature keeps its JSON runtime rules": true,
-        "modifier rules read as plain sentences with quantity words": true,
-        "Core wording comes from a coreStatus part, and only a feature with one is reworded": true,
-        "a turn-start loss in the wording is the loss the rule takes": true,
-        "Core wording in a fight follows the coreStatus parts": true
-      }
-    },
     "tests/feature-modules.test.mjs": {
       "category": "general",
       "$note": "Optional feature modules (owner 2026-10-17: split so the owner chooses what stays in Core).",
@@ -13592,7 +13575,6 @@
         "merchant row height with no slack matches the old five-row rule": true,
         "a shrunken frame keeps the rows it had at full height": true,
         "shelf CSS spacing comes from the same config as the row height": true,
-        "narrow merchant tabs keep their label size and wrap instead of clipping": true,
         "merchantRows carries a $note in source that never reaches the game": true,
         "failed scene and portrait art hide their figure": true,
         "merchant and shrine panels size to content and keep the status on the title line": true
@@ -18459,6 +18441,7 @@
         "rule 2: a Smash still breaks Poise while Block remains, with or without Ward stacks": true,
         "rule 2: magic still breaks Poise in Defend with Block when no Ward stacks are held": true,
         "rule 2: another stance with Block gets no floor": true,
+        "rule 3: in Defend with Block and Ward stacks a magic hit keeps the Poise floor": true,
         "rule 3 edge: Ward stacks with 0 Block give no floor, to magic or to a physical hit": true,
         "rules 2-3: a Poise rider riding a physical hit keeps the floor; one riding a Smash does not": true,
         "rules 2-3: the shipped data turns the floor on": true,

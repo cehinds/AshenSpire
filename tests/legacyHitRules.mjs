@@ -48,7 +48,7 @@ function stripThemeB() {
   };
 }
 // Owner, 2026-11-18 (section 20 and 21): Ward's decay and break keys, the Pierce Block-per-stack rule and Force's Poise share are newer than every fight these wrappers
-// rebuild. A fight made before them keeps Pierce's 20% Block bypass, Force's x1.5 Poise key, and no Ward decay or break keys. Owners are rebuilt whole on the way back so key order never moves.
+// rebuild. A fight made before them keeps Pierce's 20% Block bypass, Force's x1.5 Poise key, and no Ward decay key. Owners are rebuilt whole on the way back so key order never moves.
 function stripSection20() {
   const ward = fixCoreMechanics.ward, wardRows = Object.entries(ward), pierce = fixCoreMechanics.pierce, force = fixCoreMechanics.elements?.force;
   const poise = fixCoreMechanics.poise, poiseRows = Object.entries(poise);
