@@ -536,7 +536,8 @@
         "label": "Classes",
         "type": "list",
         "itemType": "text",
-        "hint": "Leave empty for every class."
+        "hint": "Leave empty for every class.",
+        "omitEmpty": true
       }
     ],
     "suite.mapsRespectRoutes": [
@@ -612,14 +613,16 @@
         "label": "Classes",
         "type": "list",
         "itemType": "text",
-        "hint": "Leave empty for every class."
+        "hint": "Leave empty for every class.",
+        "omitEmpty": true
       },
       {
         "path": "criteria.enemies",
         "label": "Enemies",
         "type": "list",
         "itemType": "text",
-        "hint": "Leave empty for every enemy."
+        "hint": "Leave empty for every enemy.",
+        "omitEmpty": true
       }
     ]
   },

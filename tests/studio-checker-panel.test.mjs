@@ -8,6 +8,7 @@ import { LookUpPath } from '../src/model/valuePath.js';
 import { SuiteLanes } from './checkers/suiteRules.mjs';
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { LoadEntries } from '../tools/score-studio/contentEditor/contentEntries.js';
+import { CreateFieldRenderers } from '../tools/score-studio/contentEditor/fieldRenderers.js';
 import { SetFieldValue } from '../tools/score-studio/contentEditor/fieldPaths.js';
 import { RunFieldChecks } from '../tools/score-studio/contentEditor/formKit/fieldChecks.js';
 import { FieldProblems } from '../tools/score-studio/contentEditor/formKit/fieldProblems.js';
@@ -15,6 +16,7 @@ import '../tools/score-studio/contentEditor/formKit/suiteRulesCheck.js';
 import { FormatJsonLike } from '../tools/score-studio/contentEditor/jsonText.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
+import { installDom } from './helpers/dom.mjs';
 
 const TEXT_ENCODING = 'utf8';
 const CASES_FILE = 'tests/fixtures/studio-checker-panel-cases.json';
@@ -26,6 +28,8 @@ const PATH_SEPARATOR = '.';
 const NEWLINE = '\n';
 const WINDOWS_NEWLINE = /\r\n/g;
 const NOTE_PREFIX = '$';
+const CLICK_EVENT = 'click';
+const CLASS_SEPARATOR = ' ';
 const REGISTRY_TEXT = readFileSync(join(REPO_ROOT, CASES.registry), TEXT_ENCODING)
     .replace(WINDOWS_NEWLINE, NEWLINE);
 
@@ -147,5 +151,72 @@ for (const testCase of CASES.cases)
             const written = LookUpPath(JSON.parse(saved).suites[testCase.suite], path).value;
             assert.deepEqual(written, value, `${testCase.suite} writes ${path}`);
         }
+    });
+}
+
+// `className` may hold several classes, as config class strings do; an element needs them all.
+function elementsWithClass(element, className)
+{
+    const names = className.split(CLASS_SEPARATOR);
+    const own = names.every((name) => element.classList.contains(name))
+        ? [element]
+        : [];
+    return [
+        ...own,
+        ...element.children.flatMap((child) => elementsWithClass(child, className)),
+    ];
+}
+
+function listContext(path, changes)
+{
+    return {
+        path,
+        onChange: (changed) => changes.push(changed),
+        refresh: () => {},
+        listId: () => '',
+        slots: { Add: () => {} },
+    };
+}
+
+// Removes every row of a list field as the form does, returning what the field writes.
+function emptiedListValue(field, value)
+{
+    const restore = installDom();
+    try
+    {
+        const renderers = CreateFieldRenderers(UI_CONFIG);
+        const changes = [];
+        let current = structuredClone(value);
+        while (current?.length)
+        {
+            const context = listContext(field.path, changes);
+            const control = renderers[field.type].Control(field, current, context);
+            const [remove] = elementsWithClass(control, UI_CONFIG.classes.remove);
+            remove.dispatchEvent(new Event(CLICK_EVENT));
+            current = changes.at(-1);
+        }
+        return current;
+    }
+    finally
+    {
+        restore();
+    }
+}
+
+for (const testCase of CASES.emptiedLists)
+{
+    test(testCase.name, async () =>
+    {
+        const store = memoryStore();
+        const entry = await suiteEntry(store, testCase.suite);
+        const field = entry.fields.find((candidate) => candidate.path === testCase.path);
+        assert.ok(field, `a form field edits ${testCase.path}`);
+        const written = emptiedListValue(field, testCase.value);
+        assert.equal(written, undefined, `emptying ${testCase.path} removes the key`);
+        SetFieldValue(entry.Read(), testCase.path, testCase.value);
+        SetFieldValue(entry.Read(), testCase.path, written);
+        const saved = JSON.parse(FormatJsonLike(REGISTRY_TEXT, store.root, INDENT));
+        const kept = LookUpPath(saved.suites[testCase.suite], testCase.path);
+        assert.equal(kept.value, undefined, `${testCase.suite} saves no ${testCase.path}`);
     });
 }

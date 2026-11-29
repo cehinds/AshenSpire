@@ -1,5 +1,5 @@
 {
-  "$note": "Edits the Score Studio Test checkers section makes to a tests/registry.json suite. `edits` set field paths as the form does; `problems` lists the paths that block Save; `writes` the values the saved file holds.",
+  "$note": "Edits the Score Studio Test checkers section makes to a tests/registry.json suite. `edits` set field paths as the form does; `problems` lists the paths that block Save; `writes` the values the saved file holds. `emptiedLists` remove every item of a list whose empty value means all; Save drops the key.",
   "section": "testSuites",
   "registry": "tests/registry.json",
   "cases": [
@@ -93,6 +93,33 @@
         "configs.cards"
       ],
       "writes": {}
+    }
+  ],
+  "emptiedLists": [
+    {
+      "name": "emptying the fights class list drops the key so every class fights",
+      "suite": "fightsFinish",
+      "path": "criteria.classes",
+      "value": [
+        "reaver",
+        "herald"
+      ]
+    },
+    {
+      "name": "emptying the fights enemy list drops the key so every enemy fights",
+      "suite": "fightsFinish",
+      "path": "criteria.enemies",
+      "value": [
+        "huskBrute"
+      ]
+    },
+    {
+      "name": "emptying the reward class list drops the key so every class rolls",
+      "suite": "rewardsRespectPools",
+      "path": "criteria.classes",
+      "value": [
+        "reaver"
+      ]
     }
   ]
 }
