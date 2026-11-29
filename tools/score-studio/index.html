@@ -568,15 +568,15 @@
   <!-- EXPORT CONFIRMATION MODAL -->
   <dialog id="export-modal" class="studio-modal">
     <form method="dialog">
-      <h3>Confirm Export to Repository</h3>
+      <h3 data-text="dialogs.export.heading"></h3>
       <p id="export-modal-path" class="studio-muted"></p>
       <div id="export-modal-diff" class="export-diff"></div>
       <p id="export-modal-naming" class="export-naming-note"></p>
       <h4 id="export-modal-shift-count" class="export-shift-count"></h4>
       <ul id="export-modal-shifts" class="export-shifts"></ul>
       <div class="modal-actions">
-        <button value="cancel" class="s-btn">Cancel</button>
-        <button id="btn-confirm-export" value="confirm" class="s-btn s-btn-primary">Write &amp; Rebuild Tables</button>
+        <button value="cancel" class="s-btn" data-text="dialogs.export.cancel"></button>
+        <button id="btn-confirm-export" value="confirm" class="s-btn s-btn-primary" data-text="dialogs.export.confirm"></button>
       </div>
     </form>
   </dialog>
@@ -584,98 +584,92 @@
   <!-- RENAME ALL MODAL -->
   <dialog id="card-filters-modal" class="studio-modal card-filters-modal" aria-labelledby="card-filters-title">
     <form method="dialog">
-      <h3 id="card-filters-title">Card filters</h3>
+      <h3 id="card-filters-title" data-text="dialogs.cardFilters.heading"></h3>
             <div id="filter-panel" class="filter-panel">
-              <select id="filter-type" aria-label="Card type"><option value="all">All Types</option></select>
-              <select id="filter-class" aria-label="Class"><option value="all">All Classes</option></select>
-              <select id="filter-rank" aria-label="Rank"><option value="all">All Ranks</option></select>
-              <select id="filter-shift" aria-label="Rank shift">
-                <option value="all">All Cards</option>
-                <option value="shifted">Shifted Only</option>
+              <select id="filter-type" data-text-aria-label="dialogs.cardFilters.type"><option value="all" data-text="dialogs.cardFilters.allTypes"></option></select>
+              <select id="filter-class" data-text-aria-label="dialogs.cardFilters.class"><option value="all" data-text="dialogs.cardFilters.allClasses"></option></select>
+              <select id="filter-rank" data-text-aria-label="dialogs.cardFilters.rank"><option value="all" data-text="dialogs.cardFilters.allRanks"></option></select>
+              <select id="filter-shift" data-text-aria-label="dialogs.cardFilters.shift">
+                <option value="all" data-text="dialogs.cardFilters.allCards"></option>
+                <option value="shifted" data-text="dialogs.cardFilters.shiftedOnly"></option>
               </select>
-              <div class="view-toggle" role="group" aria-label="Gallery view">
-                <button id="view-grid" type="button" class="s-btn is-active">Grid</button>
-                <button id="view-single" type="button" class="s-btn">Single</button>
+              <div class="view-toggle" role="group" data-text-aria-label="dialogs.cardFilters.view">
+                <button id="view-grid" type="button" class="s-btn is-active" data-text="dialogs.cardFilters.grid"></button>
+                <button id="view-single" type="button" class="s-btn" data-text="dialogs.cardFilters.single"></button>
               </div>
-              <label class="scale-control" title="Resize gallery cards">Card size
-                <input id="card-scale-slider" type="range" min="110" max="360" value="185" /><output id="card-zoom-value">100%</output><button id="card-zoom-reset" type="button" class="s-btn s-btn-sm">Reset size</button>
+              <label class="scale-control" data-text-title="dialogs.cardFilters.sizeTip" data-text="dialogs.cardFilters.size"><input id="card-scale-slider" type="range" min="110" max="360" value="185" /><output id="card-zoom-value" data-text="dialogs.cardFilters.zoomValue"></output><button id="card-zoom-reset" type="button" class="s-btn s-btn-sm" data-text="dialogs.cardFilters.resetSize"></button>
               </label>
-              <p class="gallery-zoom-help studio-muted">Ctrl/Cmd + wheel over the gallery changes size. Normal scrolling stays unchanged.</p>
-              <label class="scale-control" title="Resize the inspector's card preview">Preview size
-                <input id="inspector-scale-slider" type="range" min="130" max="260" value="175" />
+              <p class="gallery-zoom-help studio-muted" data-text="dialogs.cardFilters.zoomHelp"></p>
+              <label class="scale-control" data-text-title="dialogs.cardFilters.previewSizeTip" data-text="dialogs.cardFilters.previewSize"><input id="inspector-scale-slider" type="range" min="130" max="260" value="175" />
               </label>
-              <label class="studio-toggle" title="Show each card's combat-power rank on the art"><input id="toggle-rank-badges" type="checkbox" checked /> Show rank on cards</label>
+              <label class="studio-toggle" data-text-title="dialogs.cardFilters.rankBadgesTip" data-text-end="dialogs.cardFilters.rankBadges"><input id="toggle-rank-badges" type="checkbox" checked /></label>
               <span class="studio-muted pool-label pool-label-panel"></span>
             </div>
-      <div class="modal-actions"><button id="btn-card-filters-reset" type="button" class="s-btn">Reset filters</button><button value="done" class="s-btn s-btn-primary">Done</button></div>
+      <div class="modal-actions"><button id="btn-card-filters-reset" type="button" class="s-btn" data-text="dialogs.cardFilters.reset"></button><button value="done" class="s-btn s-btn-primary" data-text="dialogs.cardFilters.done"></button></div>
     </form>
   </dialog>
   <dialog id="item-filters-modal" class="studio-modal item-filters-modal" aria-labelledby="item-filters-title">
     <form method="dialog">
-      <h3 id="item-filters-title">Item filters</h3>
+      <h3 id="item-filters-title" data-text="dialogs.itemFilters.heading"></h3>
       <div class="item-filter-fields">
-              <label>Kind
-                <select id="item-filter-kind" aria-label="Filter by item kind">
-                <option value="all">All Items</option>
-                <option value="weapon">Weapons</option>
-                <option value="armour">Armours</option>
-                <option value="relic">Relics</option>
+              <label data-text="dialogs.itemFilters.kind"><select id="item-filter-kind" data-text-aria-label="dialogs.itemFilters.kindLabel">
+                <option value="all" data-text="dialogs.itemFilters.allItems"></option>
+                <option value="weapon" data-text="dialogs.itemFilters.weapons"></option>
+                <option value="armour" data-text="dialogs.itemFilters.armours"></option>
+                <option value="relic" data-text="dialogs.itemFilters.relics"></option>
               </select>
               </label>
-              <label>Rarity
-                <select id="item-filter-rarity" aria-label="Filter by rarity">
-                <option value="all">All Rarities</option>
-                <option value="starter">Starter</option>
-                <option value="common">Common</option>
-                <option value="uncommon">Uncommon</option>
-                <option value="rare">Rare</option>
-                <option value="boss">Boss</option>
+              <label data-text="dialogs.itemFilters.rarity"><select id="item-filter-rarity" data-text-aria-label="dialogs.itemFilters.rarityLabel">
+                <option value="all" data-text="dialogs.itemFilters.allRarities"></option>
+                <option value="starter" data-text="dialogs.itemFilters.starter"></option>
+                <option value="common" data-text="dialogs.itemFilters.common"></option>
+                <option value="uncommon" data-text="dialogs.itemFilters.uncommon"></option>
+                <option value="rare" data-text="dialogs.itemFilters.rare"></option>
+                <option value="boss" data-text="dialogs.itemFilters.boss"></option>
               </select>
               </label>
-              <label>Rank
-                <select id="item-filter-rank" aria-label="Filter by rank">
-                <option value="all">All Ranks</option>
-                <option value="0">Unranked (0)</option>
-                <option value="1">Rank 1</option>
-                <option value="2">Rank 2</option>
-                <option value="3">Rank 3</option>
-                <option value="4">Rank 4</option>
-                <option value="5">Rank 5+</option>
+              <label data-text="dialogs.itemFilters.rank"><select id="item-filter-rank" data-text-aria-label="dialogs.itemFilters.rankLabel">
+                <option value="all" data-text="dialogs.itemFilters.allRanks"></option>
+                <option value="0" data-text="dialogs.itemFilters.unranked"></option>
+                <option value="1" data-text="dialogs.itemFilters.rank1"></option>
+                <option value="2" data-text="dialogs.itemFilters.rank2"></option>
+                <option value="3" data-text="dialogs.itemFilters.rank3"></option>
+                <option value="4" data-text="dialogs.itemFilters.rank4"></option>
+                <option value="5" data-text="dialogs.itemFilters.rank5"></option>
               </select>
               </label>
-              <label>Sort
-                <select id="item-filter-sort" aria-label="Sort items">
-                <option value="rank-desc">Rank ↓</option>
-                <option value="cp-desc">CP ↓</option>
-                <option value="cp-asc">CP ↑</option>
-                <option value="name">Name A–Z</option>
+              <label data-text="dialogs.itemFilters.sort"><select id="item-filter-sort" data-text-aria-label="dialogs.itemFilters.sortLabel">
+                <option value="rank-desc" data-text="dialogs.itemFilters.rankDesc"></option>
+                <option value="cp-desc" data-text="dialogs.itemFilters.cpDesc"></option>
+                <option value="cp-asc" data-text="dialogs.itemFilters.cpAsc"></option>
+                <option value="name" data-text="dialogs.itemFilters.name"></option>
               </select>
               </label>
       </div>
-      <label class="scale-control">Item size <input id="item-scale-slider" type="range" min="110" max="360" value="185" /><output id="item-zoom-value">100%</output><button id="item-zoom-reset" type="button" class="s-btn s-btn-sm">Reset size</button></label>
-      <p class="gallery-zoom-help studio-muted">Ctrl/Cmd + wheel over the gallery changes size. Normal scrolling stays unchanged.</p>
-      <div class="modal-actions"><button id="btn-item-filters-reset" type="button" class="s-btn">Reset filters</button><button value="done" class="s-btn s-btn-primary">Done</button></div>
+      <label class="scale-control" data-text="dialogs.itemFilters.size"><input id="item-scale-slider" type="range" min="110" max="360" value="185" /><output id="item-zoom-value" data-text="dialogs.itemFilters.zoomValue"></output><button id="item-zoom-reset" type="button" class="s-btn s-btn-sm" data-text="dialogs.itemFilters.resetSize"></button></label>
+      <p class="gallery-zoom-help studio-muted" data-text="dialogs.itemFilters.zoomHelp"></p>
+      <div class="modal-actions"><button id="btn-item-filters-reset" type="button" class="s-btn" data-text="dialogs.itemFilters.reset"></button><button value="done" class="s-btn s-btn-primary" data-text="dialogs.itemFilters.done"></button></div>
     </form>
   </dialog>
   <dialog id="save-names-modal" class="studio-modal">
     <form method="dialog">
-      <h3>Save names as</h3>
-      <label class="rename-all-label">Name <input id="save-names-label" type="text" maxlength="60" aria-label="Name for the saved names" /></label>
+      <h3 data-text="dialogs.saveNames.heading"></h3>
+      <label class="rename-all-label" data-text="dialogs.saveNames.name"><input id="save-names-label" type="text" maxlength="60" data-text-aria-label="dialogs.saveNames.nameLabel" /></label>
       <div class="modal-actions">
-        <button value="cancel" class="s-btn" title="Close without saving">Cancel</button>
-        <button id="btn-save-names-confirm" value="save" class="s-btn s-btn-primary" title="Save the names to a JSON file and to Restore names">Save</button>
+        <button value="cancel" class="s-btn" data-text-title="dialogs.saveNames.cancelTip" data-text="dialogs.saveNames.cancel"></button>
+        <button id="btn-save-names-confirm" value="save" class="s-btn s-btn-primary" data-text-title="dialogs.saveNames.saveTip" data-text="dialogs.saveNames.save"></button>
       </div>
     </form>
   </dialog>
   <dialog id="rename-all-modal" class="studio-modal">
     <form method="dialog">
-      <h3>Save the current names first?</h3>
-      <p class="studio-muted">Generate names gives every card its convention name. Save the names you have now to get them back later.</p>
-      <label class="rename-all-label">Name <input id="rename-all-set-name" type="text" maxlength="60" aria-label="Name for the saved names" /></label>
+      <h3 data-text="dialogs.renameAll.heading"></h3>
+      <p class="studio-muted" data-text="dialogs.renameAll.intro"></p>
+      <label class="rename-all-label" data-text="dialogs.renameAll.name"><input id="rename-all-set-name" type="text" maxlength="60" data-text-aria-label="dialogs.renameAll.nameLabel" /></label>
       <div class="modal-actions">
-        <button value="cancel" class="s-btn" title="Keep the names as they are">Cancel</button>
-        <button id="btn-rename-all-skip" value="skip" class="s-btn" title="Rename all without saving the current names">Skip</button>
-        <button id="btn-rename-all-save" value="save" class="s-btn s-btn-primary" title="Save the current names, then rename all">Save</button>
+        <button value="cancel" class="s-btn" data-text-title="dialogs.renameAll.cancelTip" data-text="dialogs.renameAll.cancel"></button>
+        <button id="btn-rename-all-skip" value="skip" class="s-btn" data-text-title="dialogs.renameAll.skipTip" data-text="dialogs.renameAll.skip"></button>
+        <button id="btn-rename-all-save" value="save" class="s-btn s-btn-primary" data-text-title="dialogs.renameAll.saveTip" data-text="dialogs.renameAll.save"></button>
       </div>
     </form>
   </dialog>
