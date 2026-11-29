@@ -1,0 +1,59 @@
+{
+  "request": "Shared modal head and foot: each is 62px tall for 44px of content; fix it once in the shared partial. View Deck: cut the gap between card rows and between each card's text and its type banner; move Close into the header.",
+  "viewports": [
+    { "name": "desktop", "width": 1280, "height": 800 },
+    { "name": "phone", "width": 390, "height": 844 },
+    { "name": "small-phone", "width": 375, "height": 812 }
+  ],
+  "scenes": [
+    {
+      "name": "view-deck",
+      "url": "?shot=map&shotClass=starseer&shotSeed=OBSERVE1",
+      "ready": ".map-enter",
+      "settleMs": 1500,
+      "actions": [
+        { "click": "button.hint[data-action='deck']" },
+        { "wait": { "ms": 800 } }
+      ],
+      "success": [
+        { "kind": "visible", "label": "View Deck is open", "selector": ".deck-view-modal" },
+        { "kind": "visible", "label": "Close sits in the header", "selector": ".deck-view-modal .modal-head .modal-close" },
+        { "kind": "hidden", "label": "No footer Close bar", "selector": ".deck-view-modal .modal-foot" },
+        { "kind": "style", "label": "Header has 2px top padding", "selector": ".deck-view-modal .modal-head", "prop": "padding-top", "equals": "2px" },
+        { "kind": "style", "label": "Header has 2px bottom padding", "selector": ".deck-view-modal .modal-head", "prop": "padding-bottom", "equals": "2px" },
+        { "kind": "style", "label": "Card rows are 8px apart", "selector": ".deck-view-modal .as-cardgrid", "prop": "row-gap", "equals": "8px" },
+        { "kind": "count", "label": "Deck shows its cards", "selector": ".deck-view-modal .as-cardgrid .card", "min": 6 },
+        { "kind": "within", "label": "Close stays inside the header", "selector": ".deck-view-modal .modal-close", "container": ".deck-view-modal .modal-head" },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator\\.vibrate", "Failed to load resource"] }
+      ],
+      "failure": [
+        { "kind": "visible", "label": "Footer Close button still shown", "selector": ".deck-view-modal .pile-done" },
+        { "kind": "style", "label": "Old 4.5px header padding", "selector": ".deck-view-modal .modal-head", "prop": "padding-top", "equals": "4.5px" },
+        { "kind": "style", "label": "Old 28px row gap", "selector": ".deck-view-modal .as-cardgrid", "prop": "row-gap", "equals": "28px" }
+      ]
+    },
+    {
+      "name": "stats-modal",
+      "url": "?shot=map&shotClass=starseer&shotSeed=OBSERVE1",
+      "ready": ".map-enter",
+      "settleMs": 1500,
+      "actions": [
+        { "click": "button.hint[data-action='stats']" },
+        { "wait": { "ms": 800 } }
+      ],
+      "success": [
+        { "kind": "visible", "label": "Stats modal is open", "selector": ".modal.armoury" },
+        { "kind": "style", "label": "Shared header has 2px top padding", "selector": ".modal.armoury > .modal-head", "prop": "padding-top", "equals": "2px" },
+        { "kind": "style", "label": "Shared footer has 2px top padding", "selector": ".modal.armoury > .modal-foot", "prop": "padding-top", "equals": "2px" },
+        { "kind": "style", "label": "Shared footer has 2px bottom padding", "selector": ".modal.armoury > .modal-foot", "prop": "padding-bottom", "equals": "2px" },
+        { "kind": "within", "label": "Footer button stays inside the footer", "selector": ".modal.armoury > .modal-foot button", "container": ".modal.armoury > .modal-foot" },
+        { "kind": "within", "label": "Header tabs stay inside the header", "selector": ".modal.armoury > .modal-head .modal-tabs", "container": ".modal.armoury > .modal-head" },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator\\.vibrate", "Failed to load resource"] }
+      ],
+      "failure": [
+        { "kind": "style", "label": "Old 4.5px footer padding", "selector": ".modal.armoury > .modal-foot", "prop": "padding-top", "equals": "4.5px" },
+        { "kind": "style", "label": "Old 6.3px desktop footer padding", "selector": ".modal.armoury > .modal-foot", "prop": "padding-top", "equals": "6.3px" }
+      ]
+    }
+  ]
+}

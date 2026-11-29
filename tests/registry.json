@@ -2853,6 +2853,15 @@
         "phone rules retain their existing readable floor when a hand or reward surface also reduces type": true
       }
     },
+    "tests/card-face-ink-contrast.test.mjs": {
+      "category": "cards",
+      "$note": "Card body ink reads on the panel fill in every colour theme.",
+      "on": true,
+      "tests": {
+        "card body ink is readable on the card panel fill in every palette": true,
+        "every card face prints its rules text in the card ink token over a filled panel": true
+      }
+    },
     "tests/card-face-observer.test.mjs": {
       "category": "cards",
       "$note": "A fake ResizeObserver, installed before the fitter first creates its shared one.",
@@ -16798,6 +16807,21 @@
         "active run capabilities win over a future new-game choice": true,
         "both standalone and in-run overlay settings receive the active profile context": true,
         "the flask setting is filed under the Interface window, section Map & HUD, not Rewards": true
+      }
+    },
+    "tests/settings-compact-rows.test.mjs": {
+      "category": "ui",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "settings row hint: ${hintCase.name}": true,
+        "steady status lines are visually hidden, event lines stay drawn": true,
+        "MarkStatusEvent sets and clears the event marker": true,
+        "fullscreen and art status events are marked so they stay drawn": true,
+        "an unsupported fullscreen row draws its reason on first render": true,
+        "renderSettings watches row hints and stops watching on cleanup": true,
+        "phone choice rows keep label and choices on one line": true,
+        "fullscreen status lines read their words from uiStrings": true
       }
     },
     "tests/settings-default-choice.test.mjs": {

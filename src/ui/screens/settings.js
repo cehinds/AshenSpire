@@ -28,6 +28,11 @@ import { openModal, button, settingRowOpenHtml, settingLabelStackHtml } from '..
 import { OpenConfirmationModal } from '../components/confirmationModal.js';
 import { t, UiFullText } from '../strings.js';
 import { settingsRowShowsHelp, stepCategory } from '../models/SettingsWorkspaceModel.js';
+import {
+  MarkStatusEvent,
+  StatusEventAttribute,
+  WatchSettingsRowHints,
+} from '../settingsRowHint.js';
 import { cardLevelsWithOverrides, cardSizingExport, cardSizingExportPath } from '../models/CardSizeModel.js';
 import {
   ApplySeedPatch, BuildSeedPatch, CommitNumberRow, CreateSettingsDraftModel,
@@ -718,6 +723,28 @@ function rowNote(settings, row) {
   return typeof row.note === 'function' ? row.note(settings) : row.note;
 }
 
+const FULLSCREEN_ROW_TEXT_ID = 'settings.row.fullscreen';
+const FULLSCREEN_UNSUPPORTED_TEXT_ID = 'settings.fullscreen.unsupported';
+const FULLSCREEN_REFUSED_TEXT_ID = 'settings.fullscreen.refused';
+
+// A supported browser repeats the row's own note, so its hover text says it once.
+function fullscreenStatusText(supported)
+{
+  return supported
+    ? UiFullText(FULLSCREEN_ROW_TEXT_ID)
+    : UiFullText(FULLSCREEN_UNSUPPORTED_TEXT_ID);
+}
+
+// Unsupported is drawn, not hover-only: it explains why the switch is off.
+function unsupportedFullscreenStatusHtml(key)
+{
+  const id = `set-${esc(key)}-status`;
+  const eventAttribute = StatusEventAttribute(true);
+  const text = esc(fullscreenStatusText(false));
+  return `<span class="ls-hint set-note" id="${id}" data-fullscreen-status`
+    + ` aria-live="polite"${eventAttribute}>${text}</span>`;
+}
+
 // ---- A ROW THAT DOES NOTHING RIGHT NOW IS DISABLED, AND SAYS WHY ----------
 //
 // (owner, 2026-09-23: "Disable fields if toggle isn't on.") `gates` on a row
@@ -1315,7 +1342,7 @@ export function settingsRowHtml(settings, r, doc = globalThis.document) {
       <span class="as-labelstack">
         <span class="ls-label">${esc(r.label)}</span>
         <span class="ls-hint set-note">${note}</span>
-        <span class="ls-hint set-note" id="set-${esc(r.key)}-status" data-fullscreen-status aria-live="polite">On iPhone, use Safari’s Share menu → Add to Home Screen, then launch the saved game icon.</span>
+        ${unsupportedFullscreenStatusHtml(r.key)}
       </span>
       <span class="r-trail">${switchHtml({ label: r.label, on: false, attrs: ` data-key="${esc(r.key)}" data-action="1" aria-describedby="set-${esc(r.key)}-status" disabled` })}</span>
     </div>`;
@@ -1486,7 +1513,10 @@ function artQualityHtml(settings) {
   // refreshApplied) draws the button busy from the shared in-flight flag.
   const busy = retryRunning() ? ' aria-disabled="true" aria-busy="true"' : '';
   const retry = `<button type="button" class="as-btn" data-art-retry aria-describedby="set-artQuality-tier"${retryOffered() ? '' : ' hidden'}${busy}>${esc(t('art.retry'))}</button>`;
-  const tier = `<span class="ls-hint set-note" id="set-artQuality-tier" data-art-tier-status aria-live="polite">${esc(tierStatus(settings))}</span> ${retry}`;
+  // A failed load is an event: its line stays drawn beside Retry.
+  const failedAttribute = StatusEventAttribute(retryOffered());
+  const tier = `<span class="ls-hint set-note" id="set-artQuality-tier" data-art-tier-status`
+    + ` aria-live="polite"${failedAttribute}>${esc(tierStatus(settings))}</span> ${retry}`;
   if (!wantsHighRes(settings)) return tier;
   return `${tier} ${artFolderHtml(settings)}`;
 }
@@ -2134,9 +2164,8 @@ export function renderSettings(container, { settings, onChange, grouped = true, 
     btn.setAttribute('aria-disabled', String(!capability.supported));
     const status = btn.closest('.set-row')?.querySelector('[data-fullscreen-status]');
     if (status) {
-      status.textContent = message || (capability.supported
-        ? 'Fill the screen when this browser allows it.'
-        : 'Fullscreen is unavailable in this browser. On iPhone, Add to Home Screen provides the closest app-like view.');
+      status.textContent = message || fullscreenStatusText(capability.supported);
+      MarkStatusEvent(status, Boolean(message) || !capability.supported);
     }
   };
 
@@ -2992,7 +3021,7 @@ export function renderSettings(container, { settings, onChange, grouped = true, 
         const result = await toggleFullscreen();
         syncFullscreen(result.ok || result.reason === 'unsupported'
           ? ''
-          : 'Fullscreen was refused by the browser. Try again from this button or use the browser controls.');
+          : UiFullText(FULLSCREEN_REFUSED_TEXT_ID));
         return;
       }
       const now = btn.checked;
@@ -3041,7 +3070,8 @@ export function renderSettings(container, { settings, onChange, grouped = true, 
   const onResize = () => { refreshApplied(container, settings); };
   window.addEventListener('resize', onResize);
   const onFullscreenChange = () => syncFullscreen();
-  const onFullscreenError = () => syncFullscreen('Fullscreen was refused by the browser. Try again from this button or use the browser controls.');
+  const onFullscreenError = () => syncFullscreen(UiFullText(FULLSCREEN_REFUSED_TEXT_ID));
+  const stopRowHints = WatchSettingsRowHints(container);
   document.addEventListener('fullscreenchange', onFullscreenChange);
   document.addEventListener('webkitfullscreenchange', onFullscreenChange);
   document.addEventListener('fullscreenerror', onFullscreenError);
@@ -3056,6 +3086,7 @@ export function renderSettings(container, { settings, onChange, grouped = true, 
     document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
     document.removeEventListener('fullscreenerror', onFullscreenError);
     document.removeEventListener('webkitfullscreenerror', onFullscreenError);
+    stopRowHints();
     if (claimedRing) setTabRing(null);
     nav?.release();
     obs.disconnect();
