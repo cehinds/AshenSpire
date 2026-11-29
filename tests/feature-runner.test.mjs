@@ -4,6 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { contentBundle } from '../src/content/index.js';
 import { featureCatalog } from '../src/content/generated/featureCatalog.js';
 import { createRegistries } from '../src/model/registries.js';
@@ -21,8 +23,7 @@ import { LoadFeatureCatalog } from '../tools/lib/featureSources.mjs';
 const CASES = JSON.parse(
     readFileSync(new URL('./fixtures/feature-runner-cases.json', import.meta.url)),
 );
-const SOURCE_DIR = new URL('../content/source/', import.meta.url);
-const SOURCE_PATH = decodeURIComponent(SOURCE_DIR.pathname.replace(/^\/(\w:)/, '$1'));
+const SOURCE_PATH = fileURLToPath(new URL('../content/source/', import.meta.url));
 const STATUSES_FILE = 'statuses.json';
 const RUNNER_PART = featureCatalog.parent.runner.part;
 const END_TURN = Object.freeze({
@@ -31,7 +32,7 @@ const END_TURN = Object.freeze({
 
 function readSource(relativePath)
 {
-    return JSON.parse(readFileSync(new URL(relativePath, SOURCE_DIR)));
+    return JSON.parse(readFileSync(join(SOURCE_PATH, relativePath)));
 }
 
 function withFamilyOn(catalog, family)
