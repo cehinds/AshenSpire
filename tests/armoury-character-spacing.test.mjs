@@ -13,7 +13,12 @@ const RULES = [
     {
         file: UI_CSS,
         label: 'Replace and Unequip sit beside the name, not under it',
-        pattern: /\.armament-compact-row \.armament-position-actions\s*\{\s*flex: 0 0 auto;[\s\S]{0,40}padding-top: 0;/,
+        pattern: /\.armament-compact-row \.armament-position-actions\s*\{\s*flex: 0 1 auto;[\s\S]{0,80}padding-top: 0;/,
+    },
+    {
+        file: UI_CSS,
+        label: 'the action group can shrink, so a long refusal wraps instead of overflowing the row',
+        pattern: /\.armament-compact-row \.armament-position-actions\s*\{\s*flex: 0 1 auto;\s*min-width: 0;\s*max-width: 100%;/,
     },
     {
         file: KIT_CSS,
