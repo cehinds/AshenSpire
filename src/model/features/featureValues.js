@@ -3,7 +3,7 @@
 import { featureCatalog } from '../../content/generated/featureCatalog.js';
 import { LookUpPath } from '../valuePath.js';
 
-/** The compiled feature `featureId`; throws on an unknown id so a typo fails loudly. */
+// The compiled feature `featureId`; throws on an unknown id so a typo fails loudly.
 export function FeatureEntry(featureId, catalog = featureCatalog)
 {
     const feature = catalog.features[featureId];
@@ -14,7 +14,7 @@ export function FeatureEntry(featureId, catalog = featureCatalog)
     return feature;
 }
 
-/** The value at `path` inside feature `featureId` (for example 'values.poisePerStack'). */
+// The value at `path` inside feature `featureId` (for example 'values.poisePerStack').
 export function FeatureValue(featureId, path, catalog = featureCatalog)
 {
     const { found, value } = LookUpPath(FeatureEntry(featureId, catalog), path);
@@ -25,7 +25,7 @@ export function FeatureValue(featureId, path, catalog = featureCatalog)
     return value;
 }
 
-/** True when feature `featureId` and everything it requires is switched on. */
+// True when feature `featureId` and everything it requires is switched on.
 export function FeatureIsOn(featureId, catalog = featureCatalog)
 {
     return FeatureEntry(featureId, catalog).on === true;

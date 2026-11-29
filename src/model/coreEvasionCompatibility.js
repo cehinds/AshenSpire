@@ -41,6 +41,8 @@
 // Prepared-only Focus wording and the shared Evade grant source reference move only the runtime artifact identity.
 // The 2026-11-19 deferred Axe Strength grant repoints its generated mechanic reader to finishAbilityPlay; the preceding runtime keeps its own snapshotted rules.
 const PREVIOUS_RUNTIMES = new Set([
+  // Dev before the feature files joined the runtime inputs (the stances triangle runtime).
+  'sha256:8285db7e6ab355d97ccb9c2c7d214587c9413f766c8f7a346821cb96afd51081',
   // Dev before the stances.ruleset triangle switch (the breakBlock/breakPoise manaOnly runtime).
   'sha256:86b335d2ec3ae5b290afd68343bf41686eb9e8f67e15a5eee6ec1f4b2420a21c',
   // Before catalog regeneration 7c32f9ef4bc: keep the exact recorded profile and its tradition tags.
@@ -225,6 +227,8 @@ const COMPATIBLE_HOST_RUNTIMES = new Set([
   'sha256:86b335d2ec3ae5b290afd68343bf41686eb9e8f67e15a5eee6ec1f4b2420a21c',
   // The stances.ruleset triangle switch (stance reads in Block gain and concurrent defenses).
   'sha256:8285db7e6ab355d97ccb9c2c7d214587c9413f766c8f7a346821cb96afd51081',
+  // The feature files (content/source/features/) join the runtime inputs; no rule changed.
+  'sha256:b7ae40dc6932bfdd6e696a68771a41921a3e568de4f3bf2224c2c7d06fc56222',
 ]);
 export function coreEvasionCompatibleRuntime(profile, currentRuntime) {
   return COMPATIBLE_HOST_RUNTIMES.has(currentRuntime)
