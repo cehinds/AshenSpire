@@ -26,7 +26,7 @@ const CLASSES = {
     status: 'book-learning-status',
     confirm: 'book-learning-confirm',
     lessonOption: 'book-lesson-option',
-    body: 'modal-body book-learning-body',
+    readingBody: 'modal-body book-learning-body',
     art: 'book-reading-art',
     rarity: 'book-learning-rarity',
     columns: 'book-lesson-columns',
@@ -398,7 +398,7 @@ function buildReadingBody(plan, view)
 {
     return el(
         'div',
-        { class: CLASSES.body },
+        { class: CLASSES.readingBody },
         [
             renderBookArt(plan.def, { className: CLASSES.art }),
             view.summary,
@@ -427,7 +427,7 @@ function receiptBody(
         : TEXT_IDS.knownClass;
     const body = el(
         'div',
-        { class: CLASSES.body },
+        { class: CLASSES.readingBody },
         [
             renderBookArt(def, { className: CLASSES.art }),
             el('p', { text: t(TEXT_IDS.xpAwarded, { xp: receipt.gained }) }),
