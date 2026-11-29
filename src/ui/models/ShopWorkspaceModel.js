@@ -1,4 +1,5 @@
 import { wireframeUi } from '../../content/wireframeUi.js';
+import { uiConfig } from '../../config/generated/ui.js';
 import { cardShelf, cardShelfWidthPx } from './CardSizeModel.js';
 
 // W1d / W1v: THE MERCHANT AS A WORKSPACE. A category rail beside (or above) one
@@ -95,5 +96,31 @@ export function shopWorkspaceLayout({ width = 0, bodyWidth = 0, bodyHeight = 0, 
     detailFr: 1 - offersFr,
     gap,
     detailMax: wide ? null : Math.max(0, Math.floor(bodyHeight * ui.detailMaxFraction)),
+  });
+}
+
+/**
+ * MerchantRowHeightPx — one merchant offer row, sized so `visibleRows` fill the tallest port
+ * the screen allows. `slackPx` is the free height under a content-sized frame, so a short
+ * shelf keeps full-size rows while the frame (and its tab bar) shrinks to fit them.
+ */
+export function MerchantRowHeightPx(
+  { portPx = 0, slackPx = 0, zoom = 1 } = {},
+  rows = uiConfig.screens.shop.sizing.merchantRows,
+)
+{
+  const availablePx = portPx + Math.max(0, slackPx);
+  const gapsPx = rows.gapPx * (rows.visibleRows - 1) + rows.shelfPaddingPx;
+  const fillPx = Math.floor((availablePx - gapsPx) / rows.visibleRows);
+  return Math.max(rows.minHeightPx / zoom, fillPx);
+}
+
+/** The shelf spacing CSS draws with, from the same config the row height is counted from. */
+export function MerchantShelfVars(rows = uiConfig.screens.shop.sizing.merchantRows)
+{
+  const edges = 2;
+  return Object.freeze({
+    '--merchant-row-gap': `${rows.gapPx}px`,
+    '--merchant-shelf-padding': `${rows.shelfPaddingPx / edges}px`,
   });
 }
