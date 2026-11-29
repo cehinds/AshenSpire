@@ -33,7 +33,7 @@ const uncached = (ctx, id, definition, holder = null) => {
       };
       const tokens = /\{(precisionStackValue|turnStartLoss)\}/g;
       const template = mechanics.accuracy.precisionTooltip;
-      const text = template.replace(tokens, (_, key) => String(values[key]));
+      const text = template.replace(tokens, (token, key) => String(values[key]));
       resolved = { ...resolved, tooltip: text, description: text };
     }
     else if (id === 'evade') {
@@ -82,16 +82,38 @@ test('Precision wording resolves its two live values and invalidates only its re
     const tooltip = 'Each stack adds {precisionStackValue} Precision; loses {turnStartLoss}.';
     mechanics.accuracy.precisionTooltip = tooltip;
     mechanics.accuracy.precisionStackValue = 2;
-    const four = { ...ctx, featureCatalog: CatalogWithTurnStartLoss('precision', 4) };
+    const four = { ...ctx, featureCatalog: CatalogWithTurnStartLoss(precision.id, 4) };
     const fourText = 'Each stack adds 2 Precision; loses 4.';
-    assert.equal(cached(four, 'precision', precision).tooltip, fourText);
-    agree(four, 'precision', precision);
+    const fourTooltip = cached(
+      four,
+      precision.id,
+      precision,
+    ).tooltip;
+    assert.equal(fourTooltip, fourText);
+    agree(
+      four,
+      precision.id,
+      precision,
+    );
 
-    const six = { ...ctx, featureCatalog: CatalogWithTurnStartLoss('precision', 6) };
+    const six = { ...ctx, featureCatalog: CatalogWithTurnStartLoss(precision.id, 6) };
     const sixText = 'Each stack adds 2 Precision; loses 6.';
     const message = 'changed decay invalidates the cached wording';
-    assert.equal(cached(six, 'precision', precision).tooltip, sixText, message);
-    agree(six, 'precision', precision);
+    const sixTooltip = cached(
+      six,
+      precision.id,
+      precision,
+    ).tooltip;
+    assert.equal(
+      sixTooltip,
+      sixText,
+      message,
+    );
+    agree(
+      six,
+      precision.id,
+      precision,
+    );
   } finally {
     mechanics.accuracy.precisionTooltip = original.tooltip;
     mechanics.accuracy.precisionStackValue = original.value;

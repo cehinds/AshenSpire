@@ -140,7 +140,12 @@ export function FamilyFolders(parent, featuresFolder)
 }
 
 // The section's own features, so an unsaved edit wins, then the open files of the other families.
-export function CatalogFeatures({ ownFeatures, ownFolder, familyFolders, store })
+export function CatalogFeatures({
+    ownFeatures,
+    ownFolder,
+    familyFolders,
+    store,
+})
 {
     const otherFeatures = familyFolders
         .filter((folder) => folder !== ownFolder)

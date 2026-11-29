@@ -134,9 +134,19 @@ function guideOf(catalog, feature, slug, sourceFile)
     return `${lines.join(LINE_BREAK)}\n`;
 }
 
-function filesOf(catalog, feature, slug, sourceFile)
+function filesOf(
+    catalog,
+    feature,
+    slug,
+    sourceFile,
+)
 {
-    const files = allFilesOf(catalog, feature, slug, sourceFile);
+    const files = allFilesOf(
+        catalog,
+        feature,
+        slug,
+        sourceFile,
+    );
     if (!isPortable(feature))
     {
         return files;
@@ -145,7 +155,12 @@ function filesOf(catalog, feature, slug, sourceFile)
     return Object.fromEntries(entries);
 }
 
-function allFilesOf(catalog, feature, slug, sourceFile)
+function allFilesOf(
+    catalog,
+    feature,
+    slug,
+    sourceFile,
+)
 {
     return {
         [MANIFEST_FILE]: json(manifestOf(feature, slug, sourceFile)),

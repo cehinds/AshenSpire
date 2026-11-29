@@ -467,7 +467,11 @@ export function BuildFeatureCatalog({ parent, templates, methods, features: rawF
 }
 
 // {"$feature": id, "value": "values.x"} stands for one filled number or word of the feature.
-function projectValue(feature, path, where)
+function projectValue(
+    feature,
+    path,
+    where,
+)
 {
     const { found, value } = LookUpPath(feature, path);
     if (!found)
@@ -488,7 +492,11 @@ function projectPlaceholder(placeholder, catalog, where)
     }
     if (Object.hasOwn(placeholder, VALUE_PLACEHOLDER_KEY))
     {
-        return projectValue(feature, placeholder[VALUE_PLACEHOLDER_KEY], where);
+        return projectValue(
+            feature,
+            placeholder[VALUE_PLACEHOLDER_KEY],
+            where,
+        );
     }
     if (!isPlainObject(feature.parts?.[partName]))
     {

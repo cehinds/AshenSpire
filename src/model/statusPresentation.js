@@ -24,7 +24,7 @@ function precisionTooltipText(loss)
     precisionStackValue: mechanics.accuracy.precisionStackValue,
     turnStartLoss: loss,
   };
-  return mechanics.accuracy.precisionTooltip.replace(PRECISION_TOOLTIP_TOKENS, (_, key) =>
+  return mechanics.accuracy.precisionTooltip.replace(PRECISION_TOOLTIP_TOKENS, (token, key) =>
   {
     return String(values[key]);
   });
@@ -197,8 +197,15 @@ export function coreStatusLifecycle(def, context = {}) {
   const saved = context.coreStatusAuthority;
   if (saved?.enabled === false) return null;
   const turnStartLoss = turnStartLosses(context).get(def.id);
-  if (saved) return { overrides: saved.overrideIds.includes(def.id), decayAmount: saved.decayAmount,
-    clock: saved.clocks?.[def.id] ?? clockFor(def), turnStartLoss };
+  if (saved)
+  {
+    return {
+      overrides: saved.overrideIds.includes(def.id),
+      decayAmount: saved.decayAmount,
+      clock: saved.clocks?.[def.id] ?? clockFor(def),
+      turnStartLoss,
+    };
+  }
   if (!fixCoreEnabled(context)) return null;
   const rules = fixCoreRules(context, context.statusHolder ?? null).statuses;
   return {

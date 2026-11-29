@@ -138,7 +138,11 @@ export function SourceOptions(source, context)
         const options = source[ANY_KEY].flatMap((member) => SourceOptions(member, context));
         return [...new Set(options)];
     }
-    const { store, sections, entryValue } = context;
+    const {
+        store,
+        sections,
+        entryValue,
+    } = context;
     const resolved = ResolveSource(source, sections);
     if (!resolved)
     {
