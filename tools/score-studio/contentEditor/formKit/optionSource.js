@@ -1,8 +1,17 @@
 // Option lists named in config: fixed options, ids or keys from a file, another section's ids,
-// or keys inside the entry being edited. Every dropdown and token list in the kit reads these.
+// keys inside the entry being edited, or `any` of these. Dropdowns and token lists read these.
 import { GetFieldValue } from '../fieldPaths.js';
 
 const DEFAULT_KEY = 'id';
+// Keys such as $note describe a file; they are never options.
+const METADATA_PREFIX = '$';
+const ANY_KEY = 'any';
+
+// An `any` source joins its member sources' options, in order.
+function isUnion(source)
+{
+    return Array.isArray(source?.[ANY_KEY]);
+}
 
 function namedSection(source, sections)
 {
@@ -49,7 +58,7 @@ function listOptions(container, key)
     }
     const isObject = container !== null && typeof container === 'object';
     return isObject
-        ? Object.keys(container)
+        ? Object.keys(container).filter((name) => !name.startsWith(METADATA_PREFIX))
         : [];
 }
 
@@ -86,6 +95,11 @@ function entryOptions(source, entryValue)
 // A `section` source reads that section's file the way its entry list does.
 export function ResolveSource(source, sections)
 {
+    if (isUnion(source))
+    {
+        const members = source[ANY_KEY].map((member) => ResolveSource(member, sections));
+        return { [ANY_KEY]: members };
+    }
     if (!source?.section)
     {
         return source;
@@ -96,6 +110,10 @@ export function ResolveSource(source, sections)
 // The files a source needs loaded before its options can be read.
 export function SourceFiles(source, sections)
 {
+    if (isUnion(source))
+    {
+        return source[ANY_KEY].flatMap((member) => SourceFiles(member, sections));
+    }
     const resolved = ResolveSource(source, sections);
     return resolved?.file
         ? [resolved.file]
@@ -105,12 +123,22 @@ export function SourceFiles(source, sections)
 // True when the options depend on the entry being edited, so they cannot be cached.
 export function IsEntrySource(source)
 {
+    if (isUnion(source))
+    {
+        return source[ANY_KEY].some(IsEntrySource);
+    }
     return source?.entry !== undefined;
 }
 
 // The option strings for a source; `entryValue` is the entry being edited.
-export function SourceOptions(source, { store, sections, entryValue })
+export function SourceOptions(source, context)
 {
+    if (isUnion(source))
+    {
+        const options = source[ANY_KEY].flatMap((member) => SourceOptions(member, context));
+        return [...new Set(options)];
+    }
+    const { store, sections, entryValue } = context;
     const resolved = ResolveSource(source, sections);
     if (!resolved)
     {

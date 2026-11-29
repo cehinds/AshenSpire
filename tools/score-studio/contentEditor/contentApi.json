@@ -15,7 +15,8 @@
   "hiddenPrefix": "_",
   "createFolders": [
     "games/ashenspire/packs/core/enemies",
-    "content/source/features/defense"
+    "content/source/features/defense",
+    "content/source/features/modifiers"
   ],
   "hash": {
     "node": "sha256",
