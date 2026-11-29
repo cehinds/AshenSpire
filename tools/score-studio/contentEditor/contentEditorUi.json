@@ -246,7 +246,8 @@
       "handWork": {
         "valueMap": "{field}: type or minimum changed. Old values may need a value map.",
         "noPath": "{field} has no savedAt. Write its step by hand.",
-        "noDefault": "{field} has no default. Give it one."
+        "noDefault": "{field} has no default. Give it one.",
+        "saveKey": "{field}: its save key changed. Status ids are save keys; old saves keep the old id. Change it back or migrate by hand."
       }
     }
   }

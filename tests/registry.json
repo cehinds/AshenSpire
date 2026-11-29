@@ -7682,7 +7682,12 @@
         "a type change asks for a step with no ops, as a value map cannot be guessed": true,
         "writing the step raises modelVersion, and writing again updates the same step": true,
         "the Saves panel asks for a step, and Write step adds it and raises modelVersion": true,
-        "a second Write step in one edit updates the step instead of adding one": true
+        "a second Write step in one edit updates the step instead of adding one": true,
+        "a changed status id is hand work, never a step op": true,
+        "a move into another object drops the old field and adds the new, never a rename": true,
+        "every op Write step writes passes the content build checks": true,
+        "an added default is a copy, never the model object itself": true,
+        "hand work stays in the Saves panel after Write step": true
       }
     },
     "tests/content-editor-save.test.mjs": {
@@ -17310,7 +17315,10 @@
         "a rename never overwrites a value already at its target": true,
         "a fight-scope step runs its ops in order and every migrated fight resumes with Ward HP": true,
         "a step with fighter scope never reaches the saved fight root": true,
-        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true
+        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true,
+        "a step that makes a malformed saved fighter valid runs before the shape check": true,
+        "a planted upgrade list in a save is dropped and never reaches the ledger": true,
+        "a reader other than the load door never carries the upgrade list": true
       }
     },
     "tests/save-migration.test.mjs": {

@@ -19,6 +19,8 @@ import { FeaturePanels } from '../tools/score-studio/contentEditor/mechanics/fea
 import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.js';
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
+import { BuildFeatureCatalog } from '../src/model/features/featureCatalog.js';
+import { FeatureMigrationProblems } from '../src/model/features/featureMigrations.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 import { installDom } from './helpers/dom.mjs';
@@ -36,6 +38,7 @@ function readRepoJson(path)
 const WARD = readRepoJson(WARD_FILE);
 const PARENT = readRepoJson(`${FEATURES_FOLDER}/features.json`);
 const TEMPLATES = readRepoJson(`${FEATURES_FOLDER}/templates.json`);
+const METHODS = readRepoJson(`${FEATURES_FOLDER}/methods.json`);
 const SHAPE_KEYS = PARENT.runtimeHistory.savedShapeKeys;
 const SCOPE = PARENT.migrations.defaultScope;
 const STATUS_TEMPLATE = 'statusBase';
@@ -325,6 +328,140 @@ test('a second Write step in one edit updates the step instead of adding one', (
         assert.equal(ward.migrations.length, 1);
         assert.equal(ward.modelVersion, FIRST_VERSION + 1);
         assert.equal(ward.migrations[0].ops[0].to, otherSavedAt);
+    }
+    finally
+    {
+        restore();
+    }
+});
+
+const OTHER_STATUS_ID = 'guard';
+const OTHER_PARENT_SAVED_AT = `${NEW_NAME}.${STACKS_NAME}`;
+
+// The written step's problems as the content build finds them, from the real catalog.
+function writtenStepProblems(saved, edited)
+{
+    const found = change(saved, edited);
+    WriteStep(edited, StepForChange(found, SCOPE), TEMPLATES);
+    const { catalog } = BuildFeatureCatalog({
+        parent: PARENT,
+        templates: TEMPLATES,
+        methods: METHODS,
+        features: [edited],
+    });
+    return FeatureMigrationProblems(catalog.features[edited.id], PARENT);
+}
+
+function withStacksAt(feature, savedAt)
+{
+    const edited = structuredClone(feature);
+    edited.model = {
+        [STACKS_NAME]: {
+            ...edited.model?.[STACKS_NAME],
+            savedAt,
+        },
+    };
+    return edited;
+}
+
+test('a changed status id is hand work, never a step op', () =>
+{
+    const edited = structuredClone(WARD);
+    edited.statusId = OTHER_STATUS_ID;
+    const found = change(WARD, edited);
+    assert.equal(found.changed, true);
+    assert.deepEqual(found.ops, []);
+    assert.deepEqual(found.handWork, [
+        {
+            field: STACKS_NAME,
+            reason: HAND_WORK.saveKey,
+        },
+    ]);
+});
+
+test('a move into another object drops the old field and adds the new, never a rename', () =>
+{
+    const edited = withStacksAt(WARD, OTHER_PARENT_SAVED_AT);
+    assert.deepEqual(change(WARD, edited).ops, [
+        {
+            op: MODEL_OPS.remove,
+            path: STACKS_FIELD.savedAt,
+        },
+        {
+            op: MODEL_OPS.add,
+            path: OTHER_PARENT_SAVED_AT,
+            default: STACKS_FIELD.default,
+        },
+    ]);
+    assert.deepEqual(writtenStepProblems(WARD, edited), []);
+});
+
+test('every op Write step writes passes the content build checks', () =>
+{
+    const saved = ownModelWard();
+    const replaceChoice = {
+        [PairKey(STACKS_NAME, NEW_NAME)]: PAIR_CHOICES.replace,
+    };
+    assert.deepEqual(writtenStepProblems(WARD, withStacksAt(WARD, NEW_SAVED_AT)), []);
+    assert.deepEqual(writtenStepProblems(saved, renamed(saved)), []);
+    const removed = structuredClone(saved);
+    removed.model = {};
+    assert.deepEqual(writtenStepProblems(saved, removed), []);
+    const added = structuredClone(saved);
+    added.model[NEW_NAME] = {
+        ...STACKS_FIELD,
+        type: OTHER_TYPE,
+        savedAt: NEW_SAVED_AT,
+    };
+    assert.deepEqual(writtenStepProblems(saved, added), []);
+    const replaced = renamed(saved);
+    const found = change(saved, replaced, replaceChoice);
+    WriteStep(replaced, StepForChange(found, SCOPE), TEMPLATES);
+    const { catalog } = BuildFeatureCatalog({
+        parent: PARENT,
+        templates: TEMPLATES,
+        methods: METHODS,
+        features: [replaced],
+    });
+    assert.deepEqual(FeatureMigrationProblems(catalog.features[replaced.id], PARENT), []);
+});
+
+test('an added default is a copy, never the model object itself', () =>
+{
+    const saved = ownModelWard();
+    const edited = structuredClone(saved);
+    const listDefault = [];
+    edited.model[NEW_NAME] = {
+        ...STACKS_FIELD,
+        type: OTHER_TYPE,
+        default: listDefault,
+        savedAt: NEW_SAVED_AT,
+    };
+    const [op] = change(saved, edited).ops;
+    assert.deepEqual(op.default, listDefault);
+    assert.notEqual(op.default, listDefault);
+});
+
+test('hand work stays in the Saves panel after Write step', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const { panels, entry } = wardPanels();
+        entry.Read().model = {
+            [STACKS_NAME]: {
+                type: OTHER_TYPE,
+            },
+        };
+        panels.Update();
+        const handWorkText = FillTemplate(UI_CONFIG.mechanics.saves.handWork.valueMap, {
+            field: STACKS_NAME,
+        });
+        assert.ok(textsOf(panels.host).includes(handWorkText));
+        panels.saves.Write(entry);
+        const texts = textsOf(panels.host);
+        assert.ok(!texts.includes(SAVES_TEXT.needsStep));
+        assert.ok(texts.includes(handWorkText));
     }
     finally
     {

@@ -10,6 +10,9 @@ const SAVED_AT_KEY = 'savedAt';
 const TYPE_KEY = 'type';
 const DEFAULT_KEY = 'default';
 const PAIR_JOINER = '>';
+const PATH_SEPARATOR = '.';
+const SAVED_SIDE = 'saved';
+const EDITED_SIDE = 'edited';
 const MAX_TEMPLATE_DEPTH = 16;
 const FIRST_MODEL_VERSION = 1;
 const PAIR_SIDES = Object.freeze({
@@ -29,6 +32,7 @@ export const HAND_WORK = Object.freeze({
     valueMap: 'valueMap',
     noPath: 'noPath',
     noDefault: 'noDefault',
+    saveKey: 'saveKey',
 });
 
 // The feature and the templates it starts from, base first; stops at a missing or repeated name.
@@ -117,37 +121,33 @@ function handWork(field, reason)
     };
 }
 
-function renameOp(fromField, toField)
+// Where `field` is saved on the `side` feature. The loader fills an op's tokens from the edited
+// feature, so a path keeps its tokens only when both features fill them alike.
+function savedPlace(field, features, side)
 {
+    const raw = field[SAVED_AT_KEY];
+    const filled = FillTemplate(raw, features[side]);
+    const alike = FillTemplate(raw, features.saved) === FillTemplate(raw, features.edited);
     return {
-        op: MODEL_OPS.rename,
-        from: fromField[SAVED_AT_KEY],
-        to: toField[SAVED_AT_KEY],
+        path: alike
+            ? raw
+            : filled,
+        filled,
+        alike,
     };
 }
 
-function removeOp(field)
+function parentPath(path)
 {
-    return {
-        op: MODEL_OPS.remove,
-        path: field[SAVED_AT_KEY],
-    };
-}
-
-function addOp(field)
-{
-    return {
-        op: MODEL_OPS.add,
-        path: field[SAVED_AT_KEY],
-        default: field[DEFAULT_KEY],
-    };
+    return path.split(PATH_SEPARATOR).slice(0, -1).join(PATH_SEPARATOR);
 }
 
 // Collects ops and the hand work a step cannot guess while the diff walks the fields.
 class ChangeBuilder
 {
-    constructor()
+    constructor(features)
     {
+        this.features = features;
         this.ops = [];
         this.handWork = [];
         this.pairs = [];
@@ -160,7 +160,10 @@ class ChangeBuilder
             this.handWork.push(handWork(fieldName, HAND_WORK.noPath));
             return;
         }
-        this.ops.push(removeOp(field));
+        this.ops.push({
+            op: MODEL_OPS.remove,
+            path: savedPlace(field, this.features, SAVED_SIDE).path,
+        });
     }
 
     Add(fieldName, field)
@@ -175,7 +178,11 @@ class ChangeBuilder
             this.handWork.push(handWork(fieldName, HAND_WORK.noDefault));
             return;
         }
-        this.ops.push(addOp(field));
+        this.ops.push({
+            op: MODEL_OPS.add,
+            path: savedPlace(field, this.features, EDITED_SIDE).path,
+            default: structuredClone(field[DEFAULT_KEY]),
+        });
     }
 
     Rename(fieldName, fromField, toField)
@@ -185,7 +192,26 @@ class ChangeBuilder
             this.handWork.push(handWork(fieldName, HAND_WORK.noPath));
             return;
         }
-        this.ops.push(renameOp(fromField, toField));
+        const source = savedPlace(fromField, this.features, SAVED_SIDE);
+        const target = savedPlace(toField, this.features, EDITED_SIDE);
+        // A changed token in savedAt is a changed save key, such as a status id: never stepped.
+        if (!source.alike || !target.alike)
+        {
+            this.handWork.push(handWork(fieldName, HAND_WORK.saveKey));
+            return;
+        }
+        // The loader renames only inside one object, as FeatureMigrationProblems requires.
+        if (parentPath(source.filled) !== parentPath(target.filled))
+        {
+            this.Remove(fieldName, fromField);
+            this.Add(fieldName, toField);
+            return;
+        }
+        this.ops.push({
+            op: MODEL_OPS.rename,
+            from: source.path,
+            to: target.path,
+        });
     }
 }
 
@@ -296,7 +322,7 @@ export function ModelChange({ saved, edited, templates, shapeKeys, choices = {} 
         },
         shapeKeys,
     };
-    const builder = new ChangeBuilder();
+    const builder = new ChangeBuilder(context.features);
     const groups = fieldGroups(models);
     const pairs = pairUp(groups.removed, groups.added, models);
     compareKept(builder, groups.kept, models, context);
@@ -329,11 +355,14 @@ export function StepForChange(change, scope)
     };
 }
 
-function sameStep(written, step)
+// A written step covers the proposed one when it holds every proposed op; ops the owner added
+// by hand, such as a mapValue, may sit beside them.
+function coversStep(written, step)
 {
+    const writtenOps = (written?.ops ?? []).map((op) => JSON.stringify(op));
     return written?.from === step.from
         && written?.to === step.to
-        && JSON.stringify(written?.ops) === JSON.stringify(step.ops);
+        && step.ops.every((op) => writtenOps.includes(JSON.stringify(op)));
 }
 
 // The feature's steps: its own, else its templates' (featureBase starts with none).
@@ -341,7 +370,7 @@ export function FeatureSteps(feature, templates)
 {
     const layers = layersOf(feature, templates);
     const owner = [...layers].reverse().find((layer) => Array.isArray(layer?.[MIGRATIONS_KEY]));
-    return owner?.[MIGRATIONS_KEY] ?? [];
+    return structuredClone(owner?.[MIGRATIONS_KEY] ?? []);
 }
 
 // True when the edit changed the saved model and the feature does not yet carry its step.
@@ -353,7 +382,7 @@ export function NeedsStep(change, edited, { templates, scope })
     }
     const step = StepForChange(change, scope);
     const version = ResolvedModel(edited, templates).version;
-    const written = FeatureSteps(edited, templates).find((found) => sameStep(found, step));
+    const written = FeatureSteps(edited, templates).find((found) => coversStep(found, step));
     return !(written && version === step.to);
 }
 
@@ -362,14 +391,15 @@ export function NeedsStep(change, edited, { templates, scope })
 export function WriteStep(feature, step, templates)
 {
     const steps = FeatureSteps(feature, templates);
+    const written = structuredClone(step);
     const replaces = (found) => found.from === step.from && found.to === step.to;
     feature[MIGRATIONS_KEY] = steps.some(replaces)
         ? steps.map((found) => (replaces(found)
-            ? step
+            ? written
             : found))
         : [
             ...steps,
-            step,
+            written,
         ];
     feature[MODEL_VERSION_KEY] = step.to;
     return feature;

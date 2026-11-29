@@ -150,19 +150,22 @@ export class SavesPanel
 
     NoticeLines(entry, feature, change)
     {
-        const notice = this.NoticeRow(entry, StepForChange(change, this.Scope()));
-        const handWork = change.handWork.map((item) =>
+        return [
+            this.NoticeRow(entry, StepForChange(change, this.Scope())),
+            ...change.pairs.map((pair) => this.PairLine(feature, pair)),
+        ];
+    }
+
+    // What a step cannot do by itself; shown until the edit is saved or undone, Write or not.
+    HandWorkLines(change)
+    {
+        return change.handWork.map((item) =>
         {
             return this.panels.Line(
                 FillTemplate(this.words.handWork[item.reason], item),
                 this.panels.classes.warning,
             );
         });
-        return [
-            notice,
-            ...change.pairs.map((pair) => this.PairLine(feature, pair)),
-            ...handWork,
-        ];
     }
 
     Lines(entry, feature)
@@ -181,6 +184,7 @@ export class SavesPanel
             this.panels.ValueLine(this.Words('version'), version),
             ...stepLines,
             ...notice,
+            ...this.HandWorkLines(change),
         ];
     }
 
