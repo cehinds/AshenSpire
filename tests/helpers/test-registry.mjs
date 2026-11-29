@@ -21,6 +21,18 @@ const HEADER_MAX_LENGTH = 160;
 const HEADER_SCAN_LINES = 6;
 const DEFAULT_CATEGORY = 'general';
 const QUOTE_TEMPLATE = '`';
+const RUNNER_KEY = 'runner';
+const NOTE_KEY = '$note';
+const DOT_PREFIX = '.';
+const RUNNER_COUNTS = [
+  'shardLimitMinutes',
+  'windowsTestConcurrency',
+];
+const RUNNER_LANES = [
+  'slow',
+  'isolatedTiming',
+  'elsewhere',
+];
 const CONTROL_ESCAPES = {
   n: '\n',
   r: '\r',
@@ -327,4 +339,87 @@ export function RegistryPlan(files, registry, plainBatches, isolated)
 export function SwitchedOffCount(registry, files)
 {
   return files.reduce((count, file) => count + FileSelection(registry, file).off.length, 0);
+}
+
+function runnerError(detail)
+{
+  return new Error(`tests/registry.json ${RUNNER_KEY} block: ${detail}`);
+}
+
+function positiveCount(runner, field)
+{
+  const value = runner[field];
+  if (!Number.isSafeInteger(value) || value < 1)
+  {
+    throw runnerError(`${field} must be a positive whole number`);
+  }
+  return value;
+}
+
+function textList(discovery, field)
+{
+  const list = discovery?.[field];
+  if (!Array.isArray(list) || list.some(item => typeof item !== 'string'))
+  {
+    throw runnerError(`discovery.${field} must be a list of names`);
+  }
+  return new Set(list);
+}
+
+function discoverySettings(discovery)
+{
+  if (typeof discovery?.suffix !== 'string' || !discovery.suffix)
+  {
+    throw runnerError('discovery.suffix must name the test file ending');
+  }
+  return {
+    suffix: discovery.suffix,
+    skipDirs: textList(discovery, 'skipDirs'),
+    keptDotDirs: textList(discovery, 'keptDotDirs'),
+  };
+}
+
+function laneMap(lanes, lane)
+{
+  const entries = lanes?.[lane];
+  if (!entries || typeof entries !== 'object' || Array.isArray(entries))
+  {
+    throw runnerError(`lanes.${lane} must map each file to its reason`);
+  }
+  return new Map(Object.entries(entries).filter(([file]) => file !== NOTE_KEY));
+}
+
+// Every runner setting comes from the registry, so a missing block fails here, never as defaults.
+export function RunnerSettings(registry)
+{
+  const runner = registry?.[RUNNER_KEY];
+  if (!runner)
+  {
+    throw runnerError('is missing; the runner will not guess its settings');
+  }
+  const lanes = Object.fromEntries(
+    RUNNER_LANES.map(lane => [lane, laneMap(runner.lanes, lane)]),
+  );
+  const counts = Object.fromEntries(
+    RUNNER_COUNTS.map(field => [field, positiveCount(runner, field)]),
+  );
+  return {
+    discovery: discoverySettings(runner.discovery),
+    ...counts,
+    lanes,
+  };
+}
+
+export function WalksDirectory(discovery, name)
+{
+  if (discovery.skipDirs.has(name))
+  {
+    return false;
+  }
+  return !name.startsWith(DOT_PREFIX) || discovery.keptDotDirs.has(name);
+}
+
+export function IsTestFile(discovery, name)
+{
+  return name.endsWith(discovery.suffix);
 }
