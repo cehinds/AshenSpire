@@ -216,6 +216,18 @@
       "path": "./sandbox.js",
       "enabled": true,
       "$note": "The live combat sandbox: a real combat with the edited card in the opening hand, the player and enemy panels, the playable hand and the log. No listeners beyond each hand card's own; studio.js wires the sandbox controls."
+    },
+    {
+      "id": "scoringRanks",
+      "path": "./scoringRanks.js",
+      "enabled": true,
+      "$note": "Ranks against the repo baseline: the rank-shift lists, stale rank pins and Accept new ranks. No listeners; studio.js wires the ranks dialog."
+    },
+    {
+      "id": "scoringPersistence",
+      "path": "./scoringPersistence.js",
+      "enabled": true,
+      "$note": "Scoring persistence: loading the repo config, the weight diff, export to the game or a download, import, the saved config and Revert. No listeners; studio.js wires the toolbar and dialogs."
     }
   ]
 }

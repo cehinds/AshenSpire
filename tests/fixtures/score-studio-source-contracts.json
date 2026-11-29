@@ -3,7 +3,7 @@
   "contracts": [
     {
       "id": "revert-stores-draft",
-      "inFunction": "revertToRepo",
+      "inFunction": "RevertToRepo",
       "pattern": "WriteDraftNow\\(\\);",
       "min": 1,
       "why": "Revert to in-game is stored as a draft, so a reload keeps it."
@@ -120,10 +120,10 @@
     },
     {
       "id": "revert-no-first-card-fallback",
-      "inFunction": "revertToRepo",
+      "inFunction": "RevertToRepo",
       "pattern": "state\\.(cards|items)\\[0\\]",
       "count": 0,
-      "why": "revertToRepo never falls back to the first entity."
+      "why": "RevertToRepo never falls back to the first entity."
     },
     {
       "id": "art-tab-follows-active-entity",

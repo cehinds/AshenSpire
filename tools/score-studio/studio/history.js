@@ -1,6 +1,6 @@
 // Undo and redo snapshots, and whether the studio holds edits the repo does not.
 import { state, StudioUi } from './studioState.js';
-import { BuildScoringDiff } from '../studio.js';
+import { BuildScoringDiff } from './scoringPersistence.js';
 import { PendingWeightCount } from './weightStaging.js';
 import { SyncAllViews } from './views.js';
 import { studioCardOverrides } from './studioCore.js';

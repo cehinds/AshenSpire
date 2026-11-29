@@ -5,28 +5,20 @@ import { contentBundle } from '../../src/content/index.js';
 import { dispatch } from '../../src/engine/combat.js';
 import { fitCardFace } from '../../src/ui/components/card.js';
 import { GEAR_TYPES } from '../../src/content/gearTypes.js';
-import { scoring as shippedScoring } from '../../src/content/generated/scoring.js';
 import {
   ScoreCard,
   CombatPower,
   RankOf,
-  RankName,
   CardName,
 } from '../../src/model/combatPower.js';
 import { ValidateScoringConfig } from '../../src/model/activeScoring.js';
-import { HasRankPin, WithoutRankPin, STUDIO_SAVE_PATH, RefreshRestoredNaming } from './weightsStaging.js';
-import {
-  DefaultNameSet,
-  JoinSavedConfig,
-  MergeNameSets,
-  SplitSavedConfig,
-} from './nameSets.js';
+import { RefreshRestoredNaming } from './weightsStaging.js';
+import { DefaultNameSet } from './nameSets.js';
 import { MeasurePoolShape } from '../../src/model/cardPoolPlan.js';
 import { buildItemRoster, scoreItemEntry, formatModString } from './itemStudio.js';
 import { initStudioToolsModals, downloadJsonFile } from './studioToolsModal.js';
 import {
   LOADING_SHOT_MODE,
-  NextPaint,
   SetCardsLoading,
   SetItemsLoading,
 } from './studio/loadingUi.js';
@@ -60,7 +52,6 @@ import {
 import {
   state,
   StudioUi,
-  PATH_STORAGE_KEY,
 } from './studio/studioState.js';
 import {
   LoadStudioModules,
@@ -92,8 +83,6 @@ import {
 } from './studio/cardText.js';
 import {
   LoadStoredNameSets,
-  RenderNameSetsList,
-  StoreNameSets,
 } from './studio/nameSetsUi.js';
 import {
   DRAFT_STATUS_ID,
@@ -102,8 +91,6 @@ import {
   PushHistory,
   EditedCards,
   EditedItems,
-  WeightChangeCount,
-  ArtLayersChanged,
   RemovedCoreIds,
   IsDirty,
   RefreshDirtyStatus,
@@ -123,7 +110,6 @@ import {
   SetCardSchools,
   GetCardTarget,
   SetCardTarget,
-  ScoreCardEntry,
 } from './studio/cardModel.js';
 import {
   ClearGalleryFilters,
@@ -166,10 +152,7 @@ import { RenderWeights } from './studio/weightsPanel.js';
 import { RenderCardWeightFields } from './studio/cardWeightRows.js';
 import {
   ApplyPendingWeights,
-  ClearPendingWeights,
   DiscardPendingWeights,
-  PendingWeightCount,
-  StageWholeScoring,
 } from './studio/weightStaging.js';
 import {
   PopulateRebalanceStatusOptions,
@@ -200,6 +183,23 @@ import {
   RenderSandbox,
   StartSandboxCombat,
 } from './studio/sandbox.js';
+import {
+  DiscardSummaryHtml,
+  DownloadScoringJson,
+  ExportPath,
+  ImportScoringFile,
+  LoadFromRepo,
+  OpenExportDialog,
+  OpenSavedConfig,
+  RevertToRepo,
+  SaveStudioConfig,
+  WEIGHTS_REPO_BUTTON_IDS,
+  WriteScoringToGame,
+} from './studio/scoringPersistence.js';
+import {
+  AcceptNewRanks,
+  OpenAcceptRanksDialog,
+} from './studio/scoringRanks.js';
 
 const saveShortcutKey = 's';
 const contentPanelId = 'tab-content';
@@ -235,7 +235,7 @@ const DeletedCardToast = Object.freeze({
   withoutNext: (removedName) => `Deleted "${removedName}". No card selected.`,
 });
 // On GitHub Pages there is no local server: the studio runs on shipped scoring and exports by Download JSON.
-const isLocalServer = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+export const isLocalServer = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
 
 const CARDS_GRID_ID = 'cards-grid';
@@ -396,298 +396,6 @@ function renderContextFields(view, container, cardId) {
   if (view === 'design') return RenderCardArtFields(container, def);
   if (view === 'decks') return renderCardDeckFields(container, def);
   return false;
-}
-
-// ---------------------------------------------------------------------------
-// Repo Sync, Export Diff Modal, Revert, Download/Upload
-// ---------------------------------------------------------------------------
-export function BuildScoringDiff() {
-  const lines = [];
-  const walk = (a, b, prefix = '') => {
-    const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
-    for (const k of keys) {
-      const p = prefix ? `${prefix}.${k}` : k;
-      if (a?.[k] && b?.[k] && typeof a[k] === 'object' && typeof b[k] === 'object' && !Array.isArray(a[k])) {
-        walk(a[k], b[k], p);
-      } else if (JSON.stringify(a?.[k]) !== JSON.stringify(b?.[k])) {
-        lines.push(`${p}: ${JSON.stringify(a?.[k])}  →  ${JSON.stringify(b?.[k])}`);
-      }
-    }
-  };
-  walk(state.repoScoring, state.scoring);
-  return lines;
-}
-
-async function loadFromRepo(customPath = state.repoPath) {
-  ClearPendingWeights();
-  SetCardsLoading(true, 'Loading cards…', isLocalServer ? 'Reading repository configuration…' : 'Preparing card pool and scoring…');
-  if (!isLocalServer) {
-    await NextPaint();
-    state.repoScoring = Clone(shippedScoring);
-    state.scoring = Clone(shippedScoring);
-    recomputeBaselineRanks();
-    SyncAllViews();
-    return true;
-  }
-  try {
-    const r = await fetch(`/__studio/config?scoringPath=${encodeURIComponent(customPath)}`);
-    const data = await r.json();
-    if (!data.ok) throw new Error(data.error || 'Failed to read repo config.');
-    if (data.scoring) {
-      state.repoScoring = Clone(data.scoring);
-      state.scoring = Clone(data.scoring);
-    }
-    if (data.artLayers?.layers) {
-      state.artLayers = Clone(data.artLayers);
-      state.repoArtLayers = Clone(data.artLayers);
-    }
-    if (data.itemArtLayers?.layers) {
-      state.itemArtLayers = Clone(data.itemArtLayers);
-      state.repoItemArtLayers = Clone(data.itemArtLayers);
-    }
-    if (data.customDecks && typeof data.customDecks === 'object') {
-      if (Array.isArray(data.customDecks.customClasses)) state.customClasses = Clone(data.customDecks.customClasses);
-      if (Array.isArray(data.customDecks.customDecks)) state.customDecks = Clone(data.customDecks.customDecks);
-    }
-    state.repoPath = data.scoringPath;
-    localStorage.setItem(PATH_STORAGE_KEY, state.repoPath);
-    document.getElementById('repo-path-input').value = state.repoPath;
-    document.getElementById('path-status').textContent = data.scoringExists ? `Loaded: ${data.scoringPath}` : `New path (will create): ${data.scoringPath}`;
-    document.getElementById('draft-status').title = `Repo file: ${data.scoringPath}`;
-    recomputeBaselineRanks();
-    SyncAllViews();
-    Toast(`Loaded ${data.scoringPath}`);
-    return true;
-  } catch (err) {
-    document.getElementById('path-status').textContent = `Offline / fallback to shipped scoring (${err.message})`;
-    // Still show the shipped scoring so the studio works without the local server.
-    recomputeBaselineRanks();
-    SyncAllViews();
-    return false;
-  }
-}
-
-const RANK_SHIFT_LIST_LIMIT = 40;
-
-// Cards and items whose rank differs from the repo baseline, for the export dialog.
-function rankShifts() {
-  const cardShifts = state.cards
-    .map((card) => ({ card, now: ScoreCardEntry(card).rank, before: state.baselineRanks[card.id] }))
-    .filter((shift) => shift.before !== undefined && shift.now !== shift.before);
-  const itemShifts = state.items
-    .map((it) => ({ card: { name: `[${it.kind}] ${it.name}` }, now: scoreItemEntry(it, state.scoring, state.itemRules).rank, before: state.baselineItemRanks[it.key] }))
-    .filter((shift) => shift.before !== undefined && shift.now !== shift.before);
-  return [...cardShifts, ...itemShifts];
-}
-
-function renderRankShiftList(shifts = rankShifts(), countId = 'export-modal-shift-count', listId = 'export-modal-shifts') {
-  document.getElementById(countId).textContent = shifts.length === 1 ? '1 card changes rank' : `${shifts.length} cards change rank`;
-  const list = document.getElementById(listId);
-  const shown = shifts.slice(0, RANK_SHIFT_LIST_LIMIT).map((shift) => {
-    const direction = shift.now > shift.before ? 'shift-up' : 'shift-down';
-    return `<li><span>${EscapeHtml(shift.card.name)}</span><span class="${direction}">${EscapeHtml(RankName(shift.before))} → ${EscapeHtml(RankName(shift.now))}</span></li>`;
-  });
-  const hidden = shifts.length - RANK_SHIFT_LIST_LIMIT;
-  if (hidden > 0) shown.push(`<li class="studio-muted">+${hidden} more</li>`);
-  list.innerHTML = shown.join('');
-}
-
-const GAME_SCORING_PATH = 'content/source/scoring.json';
-// Weights toolbar buttons that need the local server (hidden in web mode).
-const WEIGHTS_REPO_BUTTON_IDS = Object.freeze(['btn-weights-save', 'btn-weights-load-saved', 'btn-weights-export-game', 'btn-weights-accept-ranks']);
-
-const exportPath = () => document.getElementById('repo-path-input').value.trim() || GAME_SCORING_PATH;
-
-// A note for exports and saves: they carry the applied weights, never the staged ones.
-function stagedNotIncludedNote() {
-  const count = PendingWeightCount();
-  return count ? ` ${count} staged edit(s) are not included until Apply.` : '';
-}
-
-function openExportDialog() {
-  const errors = ValidateScoringConfig(state.scoring);
-  if (errors.length) { Toast(`Validation failed: ${errors[0]}`); return; }
-  const diff = BuildScoringDiff();
-  document.getElementById('export-modal-path').textContent = `Target: ${exportPath()} (${diff.length} change(s))`;
-  document.getElementById('export-modal-diff').textContent = diff.length ? diff.slice(0, 80).join('\n') : 'No weight differences from the loaded repo file.';
-  document.getElementById('export-modal-naming').textContent = stagedNotIncludedNote();
-  renderRankShiftList();
-  document.getElementById('export-modal').showModal();
-}
-
-// Writes the applied scoring to a repo file and rebuilds the game's scoring, combat-power and Act tables.
-async function writeScoringToGame(path, doneNote = 'Exported') {
-  try {
-    const r = await fetch('/__studio/scoring', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, scoring: SplitSavedConfig(state.scoring).scoring, rebuild: true }) });
-    const data = await r.json();
-    if (!data.ok) throw new Error(data.error);
-    state.repoScoring = Clone(state.scoring);
-    recomputeBaselineRanks();
-    SyncAllViews();
-    WriteDraftNow();
-    Toast(`${doneNote}: ${data.path}, rebuilt ${data.rebuilt.length} table script(s)`);
-    return true;
-  } catch (err) {
-    Toast(`Export failed: ${err.message}`);
-    return false;
-  }
-}
-
-function downloadScoringJson() {
-  const blob = new Blob([JSON.stringify(SplitSavedConfig(state.scoring).scoring, null, 2) + '\n'], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), { href: url, download: 'scoring.json' });
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  Toast(`Downloaded scoring.json.${stagedNotIncludedNote()}`);
-}
-
-// An imported file is staged, not applied: the owner reviews it in the Weights tab, then Applies.
-async function importScoringFile(e) {
-  CloseMenus();
-  const file = e.target.files?.[0];
-  if (!file) return;
-  try {
-    StageWholeScoring(JSON.parse(await file.text()), file.name);
-  } catch (err) {
-    Toast(`Invalid JSON: ${err.message}`);
-  }
-  e.target.value = '';
-}
-
-// Save keeps the applied weights as the studio's own config, apart from the game's scoring.json.
-async function saveStudioConfig() {
-  try {
-    const r = await fetch('/__studio/scoring', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: STUDIO_SAVE_PATH, scoring: JoinSavedConfig(state.scoring, state.nameSets), rebuild: false }) });
-    const data = await r.json();
-    if (!data.ok) throw new Error(data.error);
-    Toast(`Saved to ${data.path}.${stagedNotIncludedNote()}`);
-  } catch (err) {
-    Toast(`Save failed: ${err.message}`);
-  }
-}
-
-async function openSavedConfig() {
-  try {
-    const r = await fetch(`/__studio/config?scoringPath=${encodeURIComponent(STUDIO_SAVE_PATH)}`);
-    const data = await r.json();
-    if (!data.ok) throw new Error(data.error);
-    if (!data.scoringExists) { Toast('Nothing saved yet: Save first'); return; }
-    // The saved config carries the name sets beside the weights: the sets join the list, the weights are staged.
-    const saved = SplitSavedConfig(data.scoring);
-    if (saved.nameSets.length) { state.nameSets = MergeNameSets(state.nameSets, saved.nameSets); StoreNameSets(); RenderNameSetsList(); }
-    StageWholeScoring(saved.scoring, 'the saved config');
-  } catch (err) {
-    Toast(`Open saved failed: ${err.message}`);
-  }
-}
-
-// The rank a card scores with no override holding it in place.
-function unpinnedRank(def) {
-  const face = CardDefToFace(def, state.scoring);
-  const raw = ScoreCard(face, state.scoring).raw;
-  return RankOf(CombatPower(raw, face.rarity, state.scoring), state.scoring);
-}
-
-function cardOverride(def) {
-  const fromScoring = state.scoring.overrides?.[def.id];
-  return (fromScoring || def.scoringOverride) ? { ...(fromScoring || {}), ...(def.scoringOverride || {}) } : null;
-}
-
-// Cards whose override pins a rank the applied weights no longer give them. Accept new ranks clears these pins.
-function stalePinnedCards() {
-  return state.cards.filter((def) => HasRankPin(cardOverride(def)) && unpinnedRank(def) !== ScoreCardEntry(def).rank);
-}
-
-// The game derives every card's rank (and so its Act) from scoring.json when the tables rebuild, so accepting
-// the new ranks is: clear stale rank pins, write the applied weights to the game, rebuild.
-function openAcceptRanksDialog() {
-  if (PendingWeightCount() > 0) { Toast('Apply or discard the staged edits first'); return; }
-  const errors = ValidateScoringConfig(state.scoring);
-  if (errors.length) { Toast(`Validation failed: ${errors[0]}`); return; }
-  const pinned = stalePinnedCards();
-  const pinnedIds = new Set(pinned.map((def) => def.id));
-  const shifts = state.cards
-    .map((card) => ({ card, now: pinnedIds.has(card.id) ? unpinnedRank(card) : ScoreCardEntry(card).rank, before: state.baselineRanks[card.id] }))
-    .filter((shift) => shift.before !== undefined && shift.now !== shift.before);
-  document.getElementById('ranks-modal-pins').textContent = pinned.length
-    ? `Clears the pinned rank on ${pinned.length} card(s): ${pinned.slice(0, 8).map((def) => def.name).join(', ')}${pinned.length > 8 ? ', ...' : ''}`
-    : 'No card has a pinned rank to clear.';
-  renderRankShiftList(shifts, 'ranks-modal-shift-count', 'ranks-modal-shifts');
-  document.getElementById('ranks-modal').showModal();
-}
-
-async function acceptNewRanks() {
-  const pinned = stalePinnedCards();
-  if (pinned.length) {
-    PushHistory();
-    for (const def of pinned) {
-      if (state.scoring.overrides?.[def.id]) {
-        const kept = WithoutRankPin(state.scoring.overrides[def.id]);
-        if (kept) state.scoring.overrides[def.id] = kept;
-        else delete state.scoring.overrides[def.id];
-      }
-      if (def.scoringOverride) {
-        const kept = WithoutRankPin(def.scoringOverride);
-        if (kept) def.scoringOverride = kept;
-        else delete def.scoringOverride;
-        def._edited = true;
-      }
-    }
-  }
-  const moved = rankShifts().length;
-  const written = await writeScoringToGame(GAME_SCORING_PATH, `${moved} card(s) took their new rank in the game`);
-  if (!written && pinned.length) {
-    // The pins are cleared in the studio (Undo restores them); show that and keep it in the draft.
-    SyncAllViews();
-    SaveDraft();
-  }
-}
-
-function discardSummaryHtml() {
-  const weightChanges = WeightChangeCount();
-  const cardsEdited = EditedCards().length;
-  const lines = [
-    `${weightChanges} weight change(s)`,
-    `${cardsEdited} edited or new card(s)`,
-    ArtLayersChanged() ? 'Art layer changes' : 'No art layer changes',
-  ];
-  return `<ul>${lines.map((line) => `<li>${EscapeHtml(line)}</li>`).join('')}</ul>`;
-}
-
-async function revertToRepo() {
-  clearTimeout(StudioUi.draftTimer);
-  try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch { /* storage unavailable */ }
-  studioCardOverrides.clear();
-  state.cards = BuildCardList();
-  state.subclassCatalog = null;
-  state.customDecks = state.customDecks.filter(deck => !deck.id?.startsWith('subclass-list.'));
-  StudioUi.cardTemplatesUi?.revert();
-  const roster = buildItemRoster(contentBundle);
-  state.items = roster.items;
-  state.itemRules = roster.rules;
-  // syncAllViews keeps a still-valid active card or item and clears a removed one.
-  state.undoStack = [];
-  state.redoStack = [];
-  UpdateUndoButtons();
-  // Revert to the last loaded repo copy first, so a failed reload (server offline) still reverts.
-  state.scoring = Clone(state.repoScoring);
-  state.artLayers = Clone(state.repoArtLayers);
-  state.itemArtLayers = Clone(state.repoItemArtLayers);
-  const reloaded = await loadFromRepo(state.repoPath);
-  state.artLayers = Clone(state.repoArtLayers);
-  state.itemArtLayers = Clone(state.repoItemArtLayers);
-  SyncAllViews();
-  // Keeps the revert as a draft when it differs from the Studio save files; refreshes status.
-  WriteDraftNow();
-  Toast(reloaded ? 'Reverted to the repo version' : 'Reverted to the last loaded repo copy (server offline)');
-}
-
-function recomputeBaselineRanks() {
-  state.baselineRanks = {};
-  for (const c of state.cards) state.baselineRanks[c.id] = ScoreCardEntry(c, state.repoScoring).rank;
-  state.baselineItemRanks = {};
-  for (const it of state.items) state.baselineItemRanks[it.key] = scoreItemEntry(it, state.repoScoring, state.itemRules).rank;
 }
 
 // ---------------------------------------------------------------------------
@@ -1809,30 +1517,30 @@ function wireEvents() {
     state.autosave = e.target.checked;
     WriteDraftNow();
   });
-  document.getElementById('btn-load-path').addEventListener('click', () => loadFromRepo(document.getElementById('repo-path-input').value));
+  document.getElementById('btn-load-path').addEventListener('click', () => LoadFromRepo(document.getElementById('repo-path-input').value));
 
   // Revert asks first, in the page, and says what will be thrown away.
   document.getElementById('btn-revert').addEventListener('click', () => {
-    document.getElementById('revert-modal-summary').innerHTML = discardSummaryHtml();
+    document.getElementById('revert-modal-summary').innerHTML = DiscardSummaryHtml();
     document.getElementById('revert-modal').showModal();
   });
-  document.getElementById('btn-confirm-revert').addEventListener('click', revertToRepo);
+  document.getElementById('btn-confirm-revert').addEventListener('click', RevertToRepo);
 
-  document.getElementById('btn-export-repo').addEventListener('click', openExportDialog);
-  document.getElementById('btn-confirm-export').addEventListener('click', () => writeScoringToGame(exportPath()));
-  document.getElementById('btn-download-json').addEventListener('click', downloadScoringJson);
-  document.getElementById('input-upload-json').addEventListener('change', importScoringFile);
+  document.getElementById('btn-export-repo').addEventListener('click', OpenExportDialog);
+  document.getElementById('btn-confirm-export').addEventListener('click', () => WriteScoringToGame(ExportPath()));
+  document.getElementById('btn-download-json').addEventListener('click', DownloadScoringJson);
+  document.getElementById('input-upload-json').addEventListener('change', ImportScoringFile);
 
   // Weights toolbar: staged edits, the studio's saved config, import, export and accepting the new ranks.
   document.getElementById('btn-weights-apply').addEventListener('click', ApplyPendingWeights);
   document.getElementById('btn-weights-discard').addEventListener('click', DiscardPendingWeights);
-  document.getElementById('btn-weights-save').addEventListener('click', saveStudioConfig);
-  document.getElementById('btn-weights-load-saved').addEventListener('click', openSavedConfig);
-  document.getElementById('input-weights-import').addEventListener('change', importScoringFile);
-  document.getElementById('btn-weights-export-game').addEventListener('click', openExportDialog);
-  document.getElementById('btn-weights-export-download').addEventListener('click', downloadScoringJson);
-  document.getElementById('btn-weights-accept-ranks').addEventListener('click', openAcceptRanksDialog);
-  document.getElementById('btn-confirm-accept-ranks').addEventListener('click', acceptNewRanks);
+  document.getElementById('btn-weights-save').addEventListener('click', SaveStudioConfig);
+  document.getElementById('btn-weights-load-saved').addEventListener('click', OpenSavedConfig);
+  document.getElementById('input-weights-import').addEventListener('change', ImportScoringFile);
+  document.getElementById('btn-weights-export-game').addEventListener('click', OpenExportDialog);
+  document.getElementById('btn-weights-export-download').addEventListener('click', DownloadScoringJson);
+  document.getElementById('btn-weights-accept-ranks').addEventListener('click', OpenAcceptRanksDialog);
+  document.getElementById('btn-confirm-accept-ranks').addEventListener('click', AcceptNewRanks);
 }
 
 // ---------------------------------------------------------------------------
@@ -2034,7 +1742,7 @@ async function boot() {
   });
   RegisterStudioSaveFile(StudioUi.cardTemplatesUi.saveFile);
 
-  await loadFromRepo(state.repoPath);
+  await LoadFromRepo(state.repoPath);
   state.coreCardIds = state.cards.map((c) => c.id);
   state.coreShape = MeasurePoolShape(state.cards, { rankOf: (c) => state.baselineRanks[c.id] ?? 0, scoring: state.repoScoring });
   // The Studio's own saved files load after the game content and before the draft.
