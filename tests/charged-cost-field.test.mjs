@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { balance } from '../src/content/balance.js';
 import { contentBundle } from '../src/content/index.js';
-import { ChoiceModeCard } from '../src/engine/cardBehavior.js';
+import { ChoiceModeCard, projectCardBehavior } from '../src/engine/cardBehavior.js';
 import { cardPlayCosts, previewCard } from '../src/engine/combat.js';
 import { HeadlessCardFace } from '../src/model/autoBalance.js';
 import { applyUpgradeSteps } from '../src/model/cardUpgrade.js';
@@ -370,6 +370,75 @@ test('a Core game starts when a new charged field falls back to staminaCost', ()
     const expected = FIXTURE.card[charge.overrides.fallbackCostField];
     assert.ok(combat.enemies.length > 0);
     assert.equal(cardPlayCosts(combat, FIXTURE.card.id).stamina, expected);
+});
+
+function newFieldContext(plays = {})
+{
+    return {
+        registries: {
+            balance: {
+                cardCharge: engineRulesFor(FIXTURE.newChargedField),
+            },
+        },
+        player: {
+            abilityRiders: {
+                instanceUsesCombat: plays,
+            },
+        },
+    };
+}
+
+test('a rising cost grows a new charged field', () =>
+{
+    const growth = FIXTURE.costGrowth;
+    const instanceId = growth.card.id;
+    const context = newFieldContext({ [instanceId]: growth.plays });
+    const instance = {
+        instanceId,
+        cardId: growth.card.id,
+    };
+    const grown = projectCardBehavior(context, instance, growth.card, { applyGear: false });
+    const rules = context.registries.balance.cardCharge;
+    assert.equal(grown[rules.chargedCostField.sp], growth.grownPrice);
+});
+
+test('a choice mode grows a new charged field', () =>
+{
+    const growth = FIXTURE.costGrowth;
+    const definition = {
+        ...growth.card,
+        choiceModes: [growth.choiceMode],
+    };
+    const context = newFieldContext();
+    const priced = ChoiceModeCard(definition, growth.choiceMode.id, context);
+    const rules = context.registries.balance.cardCharge;
+    assert.equal(priced[rules.chargedCostField.sp], growth.grownPrice);
+});
+
+test('a new charged field with a fallback offers the shipped upgrades', () =>
+{
+    const offer = FIXTURE.multiHitOffer;
+    const offersFor = (charge) =>
+    {
+        const registries = createRegistries({
+            ...contentBundle,
+            balance: {
+                ...contentBundle.balance,
+                cardCharge: engineRulesFor(charge),
+            },
+        });
+        const limits = {
+            ...offer.limits,
+            registries,
+        };
+        return Array.from({ length: offer.rolls }, (unused, index) =>
+        {
+            const rng = upgradeStepRng(index, offer.seedLabel, 0);
+            return rollUpgradeOptions(offer.card, [], 0, rng, limits, offer.count);
+        });
+    };
+    const [shipped] = FIXTURE.charges;
+    assert.deepEqual(offersFor(FIXTURE.newChargedField), offersFor(shipped));
 });
 
 test('the form reads the charge rules from the file its field names', async () =>
