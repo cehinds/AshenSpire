@@ -77,14 +77,14 @@ export function IsXCostCard(definition)
 }
 
 /**
- * Whole-number SP and MP fields for a Studio card. A formula-priced card gets no authored SP:
- * the engine charges a staminaCost over the formula, so adding one would change its price.
+ * Whole-number SP and MP fields for a Studio card. An X card keeps its X; a formula-priced card
+ * gets no authored SP, as the engine charges a staminaCost over the formula.
  */
 export function NormalizeStudioCosts(definition)
 {
     definition.manaCost = wholeCost(definition.manaCost);
     const formulaPriced = !isCostOptOut(definition) && definition.staminaCost === undefined;
-    if (formulaPriced)
+    if (formulaPriced || IsXCostCard(definition))
     {
         return;
     }

@@ -19579,6 +19579,15 @@
         "the registry is in the canonical layout Save keeps": true
       }
     },
+    "tests/studio-x-cost-save.test.mjs": {
+      "category": "general",
+      "$note": "Studio's cost normalizer keeps an X card's X, so a Studio Save writes X back, not 0.",
+      "on": true,
+      "tests": {
+        "the shipped game has X cards for this test to cover": true,
+        "normalizing and saving an X card keeps its cost X": true
+      }
+    },
     "tests/style-lint.test.mjs": {
       "category": "tooling",
       "$note": "tools/style-lint.mjs, the ratchet on raw font sizes,",
