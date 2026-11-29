@@ -2,9 +2,11 @@
 // Each checker exports Check({ configs, criteria, root }) and returns [{ name, ok, detail }].
 
 import { Check as cardLimitsRespected } from './cardLimitsRespected.mjs';
+import { Check as contentFilesValid } from './contentFilesValid.mjs';
 import { Check as generatedFilesCurrent } from './generatedFilesCurrent.mjs';
 
 export const Checkers = Object.freeze({
   cardLimitsRespected,
+  contentFilesValid,
   generatedFilesCurrent,
 });
