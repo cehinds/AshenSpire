@@ -1,5 +1,5 @@
 // The Poise one Barrier stack is worth when no rules say otherwise (SPEC 4.1a). Card text that
-// names a Barrier grant in Poise reads it; BarrierPoisePerStack falls back to it.
+// names a Barrier grant in Poise reads it through src/model/features/statusFace.js.
 import { FeatureValue } from '../model/features/featureValues.js';
 
 const BARRIER_FEATURE_ID = 'barrier';
