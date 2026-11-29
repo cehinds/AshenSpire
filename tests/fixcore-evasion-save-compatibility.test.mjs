@@ -15,7 +15,11 @@ import { dispatch, previewCard } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { createSaveManager, createMemoryStorage } from '../src/engine/save.js';
 import { cardPlainText } from '../src/ui/components/card.js';
-import { fixCoreSmashVsDefensiveRules } from '../src/model/fixCoreMechanics.js';
+import {
+  fixCoreSmashVsDefensiveRules,
+  FixCoreStackPoolPerStack,
+  WARD_STATUS_ID,
+} from '../src/model/fixCoreMechanics.js';
 import { profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
 import { cardFaceLines } from '../src/model/cardFaceText.js';
 import { RealSpellSchool, SpellCategory, SpellScalingValue } from '../src/model/spellTraditions.js';
@@ -216,8 +220,10 @@ function priorRuntimeEnvelope() {
 const FEATURE_VERSIONS_KEY = 'featureModelVersions';
 const HP_BUFFER_ROUTING = 'hpBuffer';
 const END_TURN_EVENT = 'playerTurnEnd';
+const WARD_SOURCE = new URL('../content/source/features/defense/ward.json', import.meta.url);
+const WARD_HP_PER_STACK = JSON.parse(readFileSync(WARD_SOURCE, 'utf8')).values.hpPerStack;
 
-// The saved policy after the Ward version 2 step: only the old Ward routing becomes the HP buffer.
+// The saved policy after the Ward version 2 step: the old Ward routing becomes the HP buffer.
 function wardStepped(rules)
 {
   return {
@@ -225,6 +231,7 @@ function wardStepped(rules)
     ward: {
       ...rules.ward,
       routing: HP_BUFFER_ROUTING,
+      hpPerStack: rules.ward.hpPerStack ?? WARD_HP_PER_STACK,
     },
   };
 }
@@ -282,6 +289,14 @@ for (const [name, file, runtime, rulesFile] of [
   });
   assert.deepEqual(restored.gameProfile, before);
   assert.deepEqual(restored.fixCoreRules, resumedRules, 'the complete saved rules survive restoration');
+  if (rulesFile)
+  {
+    assert.equal(
+      FixCoreStackPoolPerStack(restored, WARD_STATUS_ID),
+      WARD_HP_PER_STACK,
+      'each Ward stack gives its HP after the step',
+    );
+  }
   const { events } = dispatch(restored, { type: 'endTurn' });
   assert.ok(events.some(event => event.type === END_TURN_EVENT), 'the resumed fight plays a turn');
   assert.deepEqual(profile, before, 'loading must not rewrite either parent profile');

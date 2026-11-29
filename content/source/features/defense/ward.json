@@ -12,7 +12,7 @@
   "modelVersion": 2,
   "migrations": [
     {
-      "$note": "Older fights saved with Poise-first or block-first Ward, or no Ward rules, move to the HP buffer.",
+      "$note": "Older fights saved with Poise-first or block-first Ward, or no Ward rules, move to the HP buffer at 5 HP per stack.",
       "from": 1,
       "to": 2,
       "scope": "fight",
@@ -37,6 +37,11 @@
           "op": "addField",
           "path": "fixCoreRules.ward.routing",
           "default": "hpBuffer"
+        },
+        {
+          "op": "addField",
+          "path": "fixCoreRules.ward.hpPerStack",
+          "default": 5
         }
       ]
     }

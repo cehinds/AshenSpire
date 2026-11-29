@@ -440,6 +440,24 @@
   "fighterScope": "fighter",
   "routingCases": [
     {
+      "name": "a genuine blockFirst parent row with no hpPerStack",
+      "ward": {
+        "enabled": false,
+        "poisePerStack": 5,
+        "routing": "blockFirst",
+        "decayPerTurn": 1,
+        "breaksAtZeroPoise": true
+      },
+      "after": {
+        "enabled": false,
+        "poisePerStack": 5,
+        "routing": "hpBuffer",
+        "decayPerTurn": 1,
+        "breaksAtZeroPoise": true,
+        "hpPerStack": 5
+      }
+    },
+    {
       "name": "a fight with no ward object",
       "ward": null,
       "after": {
