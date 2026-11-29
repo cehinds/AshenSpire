@@ -1,0 +1,81 @@
+{
+  "id": "madness",
+  "name": "Madness",
+  "extends": "classBuffBase",
+  "$note": "Madness costs its holder HP and gives it Energy at the start of its turn, then clears.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "statusId": "madness",
+  "values": {
+    "hpLossPerStack": 2
+  },
+  "fields": {
+    "values.hpLossPerStack": {
+      "label": "HP lost per stack",
+      "hint": "HP its holder loses per stack at the start of its turn, past Block."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Madness",
+      "icon": "madness",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "ownerTurnStart",
+          "do": [
+            {
+              "op": "loseHp",
+              "target": "owner",
+              "amount": {
+                "f": "mul",
+                "args": [
+                  "{values.hpLossPerStack}",
+                  {
+                    "f": "stacks",
+                    "status": "madness",
+                    "of": "owner"
+                  }
+                ]
+              }
+            },
+            {
+              "op": "gainEnergy",
+              "amount": {
+                "f": "stacks",
+                "status": "madness",
+                "of": "owner"
+              }
+            },
+            {
+              "op": "removeStatus",
+              "target": "owner",
+              "status": "madness"
+            }
+          ]
+        }
+      ],
+      "tooltip": "At the start of your turn: lose {values.hpLossPerStack} HP per stack, gain 1 Energy per stack, then Madness clears."
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "loseHpAmountPerStack",
+          "amount": "{values.hpLossPerStack}"
+        },
+        {
+          "method": "gainEnergyByStacks"
+        },
+        {
+          "method": "loseAllStacks"
+        }
+      ]
+    }
+  ]
+}
