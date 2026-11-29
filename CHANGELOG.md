@@ -34,11 +34,11 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Wording editor in Score Studio** ([#3067](https://github.com/cehinds/AshenSpire/pull/3067), `0.7.5.221`). The Game content tab has a Wording section for every line the game says. It shows a live preview, checks the copy rules and flags tokens the code does not pass.
 - **Balance impact in Score Studio** ([#3063](https://github.com/cehinds/AshenSpire/pull/3063), `0.7.5.221`). While you edit a card, enemy or relic in Game content, a panel shows how Combat Power and enemy difficulty move, and which cards change rank, before you save.
 
 ## 2026-11-28
 
-- **Wording editor in Score Studio** ([#3067](https://github.com/cehinds/AshenSpire/pull/3067), `0.7.5.219`). The Game content tab has a Wording section for every line the game says. It shows a live preview, checks the copy rules and flags tokens the code does not pass.
 - **Studio form kit** ([#3064](https://github.com/cehinds/AshenSpire/pull/3064), `0.7.5.219`). In Score Studio's Game content tab, a card effect's Status is now a dropdown of every status. A wrong value shows in red, and Save waits until you fix it.
 - **Tests can be switched on and off** ([#3060](https://github.com/cehinds/AshenSpire/pull/3060), `0.7.5.217`). `tests/registry.json` lists every test with a switch, and old tests that pinned retuned numbers are off, each with its reason.
 - **Code style checked by tools** ([#3062](https://github.com/cehinds/AshenSpire/pull/3062), `0.7.5.215`). `npm run format` fixes the code layout and `npm run lint:code` lists the rest. Nothing changes in the game.
