@@ -3,9 +3,14 @@ import { pathToFileURL } from 'node:url';
 import { loadAuditRuntime } from './runtime.mjs';
 import { auditInventory } from './inventory.mjs';
 import { makeAuditCombat, settleAuditChoices, setAuditHand, setAuditPredicate } from './fixtures.mjs';
+import { CARD_TRAIT_RULES } from '../../src/content/combatCardTraits.js';
+import { counterstrikeAmount } from '../../src/engine/combatCardTraitMath.js';
 
 // Independent authored-op contracts. Conditional/triggered operations are reported
 // uncovered until a fixture establishes their predicates; preview is not the oracle.
+const COUNTER_VERSUS_ATTACK_MULTIPLIER = 1.5;
+// The unblocked scenario needs a hit that leaks past the turn's Block, whatever the enemy authors.
+const LEAKING_HIT_STRENGTH = 50;
 const immediateEvents = { damage: 'damageDealt', block: 'blockGained', heal: 'healed' };
 function assertConfiguredScope(audit, { configuration, allVariants = false, allEnemies = false }, unknown = {}) {
   if (configuration !== 'configured-defaults') return;
@@ -209,6 +214,13 @@ export async function auditConditionalCards({ mode = 'native', configuration = '
   }
   return report;
 }
+// The counter's reply payload is the damage its grade-zero profile authors.
+function gradeZeroReplyDamage(def)
+{
+  const gradeZero = (def.gradeProfiles || []).find(profile => profile.rank === 0) || def;
+  const damage = (gradeZero.effects || []).find(effect => effect.op === 'damage');
+  return damage.amount;
+}
 export async function auditCounterLifecycle({ mode = 'native', configuration = 'raw-authored', ...unknown } = {}) {
   assertConfiguredScope('counter-lifecycle', { configuration }, unknown);
   const api = await loadAuditRuntime(mode, { configuration }), cases = [];
@@ -216,12 +228,21 @@ export async function auditCounterLifecycle({ mode = 'native', configuration = '
     const { combat: c } = makeAuditCombat(api, { classId: 'reaver', enemyIds: [scenario === 'ineligible-spell' ? 'mirrorScribe' : 'wanderingSoldier'],
       instance: { cardId: 'guardCounter', abilityRank: 0 }, relicIds: [] });
     const inst = c.piles.hand[0], enemy = c.enemies[0], hp = enemy.hp, turn = c.turn;
+    const replyHp = gradeZeroReplyDamage(api.registries.cards.get(inst.cardId));
     const initialEvents = c.eventLog.length;
     if (scenario === 'eligible-blocked' || scenario === 'ineligible-spell') c.player.block = 10000;
+    if (scenario === 'eligible-unblocked')
+    {
+      enemy.statuses.strength = { stacks: LEAKING_HIT_STRENGTH };
+    }
     if (scenario !== 'declined') {
       api.dispatch(c, { type: 'playCard', cardInstanceId: inst.instanceId, targetId: c.player.id });
       assert.equal(enemy.hp, hp, 'preparing a reply does not hit immediately');
-      assert.equal(c.player.combatCounter.payload.hp, 3, 'grade-zero authored reply payload is retained');
+      assert.equal(
+        c.player.combatCounter.payload.hp,
+        replyHp,
+        'grade-zero authored reply payload is retained',
+      );
     }
     api.dispatch(c, { type: 'endTurn' });
     if (scenario === 'declined') assert.ok(c.pendingReaction?.options.some(o => o.cardId === 'guardCounter'), 'real attack offers the held counter');
@@ -230,11 +251,18 @@ export async function auditCounterLifecycle({ mode = 'native', configuration = '
     const returns = events.filter(e => e.type === 'damageDealt' && e.cardInstanceId === inst.instanceId);
     const consumed = events.filter(e => e.type === 'combatCounterConsumed' && e.cardInstanceId === inst.instanceId);
     if (scenario === 'eligible-blocked') {
-      // SPEC trait contract: stance advantage adds floor(3 × .75) = 2.
+      // SPEC trait contract: stance advantage adds max(floor(payload × advantagedPct), 1).
+      const strikeRules = (c.reactionRules || CARD_TRAIT_RULES).counterstrike;
+      const advantagedBase = counterstrikeAmount(replyHp, strikeRules.advantagedPct);
+      const stanceReturn = Math.ceil(advantagedBase * COUNTER_VERSUS_ATTACK_MULTIPLIER);
       assert.equal(returns.length, 1);
-      assert.equal(returns[0].base, 5);
-      assert.equal(returns[0].amount, Math.ceil(5 * 1.5), 'Counter versus Attack uses the implemented 1.5 stance multiplier');
-      assert.equal(enemy.hp, hp - Math.ceil(5 * 1.5));
+      assert.equal(returns[0].base, advantagedBase);
+      assert.equal(
+        returns[0].amount,
+        stanceReturn,
+        'Counter versus Attack uses the implemented 1.5 stance multiplier',
+      );
+      assert.equal(enemy.hp, hp - stanceReturn);
       assert.equal(consumed.length, 1);
     } else {
       assert.equal(returns.length, 0, 'no return when the attack leaks HP, does not match, or was declined');

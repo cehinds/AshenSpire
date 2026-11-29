@@ -94,16 +94,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/combat-audit-cards.test.mjs": [
-      {
-        "name": "bundled: real counter incoming, suppression, bypass and declined-reaction lifecycle",
-        "kind": "cardValue"
-      },
-      {
-        "name": "native: real counter incoming, suppression, bypass and declined-reaction lifecycle",
-        "kind": "cardValue"
-      }
-    ],
     "tests/combat-audit-conditional-family-contracts.test.mjs": [
       {
         "name": "five remaining predicate families have exact paired state totals: bundled",
