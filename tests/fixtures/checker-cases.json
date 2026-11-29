@@ -1,5 +1,5 @@
 {
-  "$note": "Known-good and planted-bad cases for each data-driven checker, and runner cases. `patches` deep-merges into a temp copy of the named config; `failing` lists the item names that must fail, and nothing else may.",
+  "$note": "Known-good and planted-bad cases for each data-driven checker, and runner cases. `patches` deep-merges into a temp copy of the named config; `failing` lists the item names that must fail, and nothing else may. `lane` slow runs the case in tests/checker-cases-slow.test.mjs (a runner.lanes.slow file); a case without one runs in tests/checker-cases.test.mjs.",
   "checkers": [
     {
       "name": "cardLimitsRespected passes cards inside the limit",
@@ -44,6 +44,7 @@
     {
       "name": "balanceBands passes every class, report only or inside a fixture band",
       "check": "balanceBands",
+      "lane": "slow",
       "configs": {
         "classes": "content/source/classes.json"
       },
@@ -63,6 +64,7 @@
       "name": "balanceBands reports a class outside a planted fixture band",
       "$note": "One run per class gives a rate of 0% or 100%, so the planted 1-99% band can never hold it.",
       "check": "balanceBands",
+      "lane": "slow",
       "configs": {
         "classes": "content/source/classes.json"
       },
@@ -83,6 +85,7 @@
     {
       "name": "fightsFinish passes fights that end inside the turn limit",
       "check": "fightsFinish",
+      "lane": "slow",
       "configs": {
         "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
         "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
@@ -102,6 +105,7 @@
     {
       "name": "fightsFinish reports a fight under a planted turn limit of 0",
       "check": "fightsFinish",
+      "lane": "slow",
       "configs": {
         "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
         "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
@@ -127,6 +131,7 @@
       "name": "fightsFinish reports fights where neither side can be damaged",
       "$note": "Invulnerability spends one stack per prevented hit, so 9999 stacks outlast the 20-turn limit.",
       "check": "fightsFinish",
+      "lane": "slow",
       "configs": {
         "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
         "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"

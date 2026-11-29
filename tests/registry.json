@@ -393,6 +393,7 @@
       },
       "slow": {
         "tests/balance-doc.test.mjs": "regenerates the full 300-seed tools/balance.mjs report",
+        "tests/checker-cases-slow.test.mjs": "runs the balanceBands and fightsFinish checker cases, which run runsim fleets and fights",
         "tests/data-driven-slow.test.mjs": "runs the slow data-driven suites, whose tools/runsim.mjs fleets take minutes",
         "tests/runsim-report-flags.test.mjs": "spawns tools/runsim.mjs fleets for each report flag",
         "tests/simbot-decisions.test.mjs": "runs tools/measure-classes.mjs --check against runsim",
@@ -4016,6 +4017,12 @@
         "a bad --pending value is a usage error, exit 2, not a finding": true,
         "tests.yml passes --pending auto only on pull_request and dev pushes, and reads the base SHA from env": true
       }
+    },
+    "tests/checker-cases-slow.test.mjs": {
+      "category": "tooling",
+      "$note": "the checker cases whose lane is slow (sim fleets, fights).",
+      "on": true,
+      "tests": {}
     },
     "tests/checker-cases.test.mjs": {
       "category": "tooling",
