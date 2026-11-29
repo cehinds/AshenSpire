@@ -260,12 +260,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/deck-view-damage-parity.test.mjs": [
-      {
-        "name": "a Necrotic spell face takes its element stage only for a Core holder",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/enemy-level-cards-wiring.test.mjs": [
       {
         "name": "level moves cost 2 SP and show under the card name",
