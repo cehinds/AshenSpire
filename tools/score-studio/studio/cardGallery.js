@@ -32,10 +32,12 @@ import { RenderArtTab } from './artTab.js';
 import {
     IsNarrowLayout,
     OpenInspectorSheet,
+} from '../studio.js';
+import {
     ResetGalleryFilters,
     UpdateFilterCount,
     UpdateItemFilterCount,
-} from '../studio.js';
+} from './filterPanel.js';
 
 export const GallerySearchId = Object.freeze({
     [GalleryKind.Cards]: 'card-search',

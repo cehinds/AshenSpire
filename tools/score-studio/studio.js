@@ -108,8 +108,6 @@ import {
 import {
   ClearGalleryFilters,
   displayedIds,
-  GallerySearchId,
-  GalleryView,
   GetFilteredCards,
   IsHiddenByFilters,
   RenderCardsGrid,
@@ -120,7 +118,6 @@ import {
 } from './studio/cardGallery.js';
 import { SetRankBadge } from './studio/cardFace.js';
 import {
-  FILTER_ALL,
   RememberGalleryScroll,
   RestoreGalleryScroll,
   ShowGallery,
@@ -197,6 +194,11 @@ import {
 import { RefreshCommandStates } from './studio/menus.js';
 import { BuildStudioMenubar } from './studio/menuBuilder.js';
 import { IsTextEntry } from './studio/shortcuts.js';
+import {
+  ResetGalleryFilters,
+  UpdateFilterCount,
+  UpdateItemFilterCount,
+} from './studio/filterPanel.js';
 
 const contentPanelId = 'tab-content';
 const restoredDraftText = 'Restored local draft temp copy';
@@ -204,21 +206,6 @@ const AB_STORAGE_KEY = 'ashenspire:scoreStudioAB:v1';
 const INSPECTOR_WIDTH_KEY = 'ashenspire:studioInspectorW';
 const INSPECTOR_WIDTH_MIN = 340;
 const INSPECTOR_WIDTH_MAX = 780;
-const GalleryFilterSelectIds = Object.freeze({
-  [GalleryKind.Cards]: Object.freeze([
-    'filter-type',
-    'filter-class',
-    'filter-rank',
-    'filter-shift',
-    'filter-deck',
-  ]),
-  [GalleryKind.Items]: Object.freeze([
-    'item-filter-kind',
-    'item-filter-rarity',
-    'item-filter-rank',
-    'filter-item-deck',
-  ]),
-});
 const ACTIVE_STUDIO_TAB_SELECTOR = '.studio-tab.is-active';
 const CHANGE_EVENT = 'change';
 const DeletedCardToast = Object.freeze({
@@ -373,7 +360,7 @@ function renderContextFields(view, container, cardId) {
 const SECTIONS_KEY = 'ashenspire:scoreStudioSections:v1';
 const NARROW_LAYOUT_QUERY = '(max-width: 900px)';
 
-function readStoredJson(key, fallback) {
+export function ReadStoredJson(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 }
 export function WriteStoredJson(key, value) {
@@ -393,73 +380,14 @@ export function SetCustomizationView(view) {
   if (StudioUi.cardEditorDockUi && !StudioUi.cardEditorDockUi.isDocked()) StudioUi.cardEditorDockUi.open?.();
 }
 
-function activeFilterCount() {
-  return ['filter-type', 'filter-class', 'filter-rank', 'filter-shift', 'filter-deck']
-    .filter((id) => document.getElementById(id).value !== 'all').length;
-}
-
-export function UpdateFilterCount() {
-  const badge = document.getElementById('filter-count');
-  const count = activeFilterCount();
-  badge.textContent = String(count);
-  badge.classList.toggle('hidden', count === 0);
-}
-
-// The caller re-renders the gallery.
-export function ResetGalleryFilters(kind)
-{
-  document.getElementById(GallerySearchId[kind]).value = '';
-  for (const filterId of GalleryFilterSelectIds[kind])
-  {
-    document.getElementById(filterId).value = FILTER_ALL;
-  }
-  GalleryView[kind].updateFilterCount();
-}
-
-export function UpdateItemFilterCount() {
-  const count = ['item-filter-kind', 'item-filter-rarity', 'item-filter-rank', 'filter-item-deck'].filter(id => document.getElementById(id).value !== 'all').length
-    + Number(document.getElementById('item-filter-sort').value !== 'rank-desc');
-  const badge = document.getElementById('item-filter-count');
-  badge.textContent = String(count); badge.classList.toggle('hidden', count === 0);
-}
-
-export function SetFiltersOpen(open) {
-  const dialog = document.getElementById('card-filters-modal');
-  if (open && !dialog.open) dialog.showModal();
-  else if (!open && dialog.open) dialog.close();
-  document.getElementById('btn-filters').setAttribute('aria-expanded', String(open));
-}
-
-const RANK_BADGES_KEY = 'ashenspire:scoreStudioRankBadges:v1';
-
-function setRankBadgesShown(shown) {
-  document.body.classList.toggle('hide-rank-badges', !shown);
-  document.getElementById('toggle-rank-badges').checked = shown;
-  WriteStoredJson(RANK_BADGES_KEY, shown);
-}
-
-function setupFilterPanel() {
-  setRankBadgesShown(readStoredJson(RANK_BADGES_KEY, true) !== false);
-  document.getElementById('toggle-rank-badges').addEventListener('change', (e) => setRankBadgesShown(e.target.checked));
-  SetFiltersOpen(false);
-  document.getElementById('card-filters-modal').addEventListener('close', () => document.getElementById('btn-filters').setAttribute('aria-expanded', 'false'));
-  document.getElementById('btn-filters').addEventListener('click', () => {
-    SetFiltersOpen(true);
-  });
-  document.getElementById('btn-card-filters-reset').addEventListener('click', () => {
-    for (const id of ['filter-type', 'filter-class', 'filter-rank', 'filter-shift', 'filter-deck']) document.getElementById(id).value = 'all';
-    UpdateFilterCount(); RenderCardsGrid();
-  });
-}
-
 // Every collapsible section remembers whether it is open. Controls in a section header (buttons, selects,
 // the override toggle) are interactive content, so clicking them does not toggle the section.
 export function RememberSection(section) {
   const name = section.dataset.section;
-  const stored = readStoredJson(SECTIONS_KEY, {});
+  const stored = ReadStoredJson(SECTIONS_KEY, {});
   if (Object.hasOwn(stored, name)) section.open = stored[name] === true;
   section.addEventListener('toggle', () => {
-    const current = readStoredJson(SECTIONS_KEY, {});
+    const current = ReadStoredJson(SECTIONS_KEY, {});
     current[name] = section.open;
     WriteStoredJson(SECTIONS_KEY, current);
   });
@@ -473,7 +401,7 @@ function setupSections() {
 
 // Folds or opens every section on every tab, and remembers it, including weight groups drawn later.
 function setAllSectionsOpen(open) {
-  const stored = readStoredJson(SECTIONS_KEY, {});
+  const stored = ReadStoredJson(SECTIONS_KEY, {});
   document.querySelectorAll('details[data-section]').forEach((section) => {
     section.open = open;
     stored[section.dataset.section] = open;
@@ -508,7 +436,7 @@ function wireEvents() {
   WireStudioModule('nameSetsUi');
   WireStudioModule('draft');
   WireStudioModule('shortcuts');
-  setupFilterPanel();
+  WireStudioModule('filterPanel');
   setupSections();
   document.getElementById('btn-inspector-back').addEventListener('click', CloseInspectorSheet);
   document.getElementById('btn-dismiss-art-banner').addEventListener('click', () => {
@@ -682,7 +610,7 @@ function wireEvents() {
     MutateSelectedCard((d) => { d.textTemplate = TextFromEffects(d); }, { autoName: false, autoText: false });
   });
   const autoTextToggle = document.getElementById('toggle-auto-text');
-  autoTextToggle.checked = readStoredJson(AUTO_TEXT_KEY, false) === true;
+  autoTextToggle.checked = ReadStoredJson(AUTO_TEXT_KEY, false) === true;
   autoTextToggle.addEventListener('change', () => {
     WriteStoredJson(AUTO_TEXT_KEY, autoTextToggle.checked);
     // Turning Auto on writes the text straight away; turning it off keeps the text as it is.
@@ -691,7 +619,7 @@ function wireEvents() {
 
   // Gallery card size and inspector preview size (Filters panel), and the inspector resizer (desktop only)
   const cardsLayout = document.querySelector('.cards-layout');
-  const savedInspectorWidth = Number(readStoredJson(INSPECTOR_WIDTH_KEY, 0));
+  const savedInspectorWidth = Number(ReadStoredJson(INSPECTOR_WIDTH_KEY, 0));
   if (savedInspectorWidth >= INSPECTOR_WIDTH_MIN && savedInspectorWidth <= INSPECTOR_WIDTH_MAX) {
     cardsLayout.style.setProperty('--inspector-width', `${savedInspectorWidth}px`);
   }

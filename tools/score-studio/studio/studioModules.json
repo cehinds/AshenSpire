@@ -62,6 +62,12 @@
       "$note": "Keyboard shortcuts from shortcuts.json: Escape, Ctrl+S, Undo and Redo, and IsTextEntry. Wire() adds the one document keydown listener."
     },
     {
+      "id": "filterPanel",
+      "path": "./filterPanel.js",
+      "enabled": true,
+      "$note": "The gallery filters from filterPanel.json: the filter count badges, resets, the Cards filters dialog and the rank badge toggle. Wire() adds the toggle's, the dialog's, its button's and Reset's listeners."
+    },
+    {
       "id": "history",
       "path": "./history.js",
       "enabled": true,

@@ -15,8 +15,8 @@ import { StudioSaveResult } from '../studioSave.js';
 import {
     isLocalServer,
     SetCustomizationView,
-    SetFiltersOpen,
 } from '../studio.js';
+import { SetFiltersOpen } from './filterPanel.js';
 
 const GROUP_LABEL_CLASS = 'studio-menu-group-label';
 const MOVED_BUTTON_CLASSES = Object.freeze([
