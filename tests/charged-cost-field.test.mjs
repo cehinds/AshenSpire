@@ -3,8 +3,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { balance } from '../src/content/balance.js';
 import { contentBundle } from '../src/content/index.js';
+import { ChoiceModeCard } from '../src/engine/cardBehavior.js';
 import { cardPlayCosts, previewCard } from '../src/engine/combat.js';
+import { HeadlessCardFace } from '../src/model/autoBalance.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import {
@@ -15,6 +18,7 @@ import {
 import {
     applyGameProfileToContent,
     bindGameProfileRegistries,
+    ProjectGameCardProbe,
     resolveGameProfile,
 } from '../src/model/gameProfile.js';
 import { createRegistries } from '../src/model/registries.js';
@@ -163,6 +167,81 @@ for (const charge of FIXTURE.charges)
         const card = WriteStaminaCost(CloneJson(FIXTURE.card), FIXTURE.newValue, rulesFor(charge));
         assert.equal(StaminaCostOf(card, rulesFor(charge)), FIXTURE.newValue);
         charge.mirrorFields.forEach((path) => assert.equal(card[path], FIXTURE.newValue, path));
+    });
+}
+
+for (const charge of FIXTURE.charges)
+{
+    test(`${charge.name}: a cost upgrade lowers what the fight charges`, () =>
+    {
+        const combat = combatFor(charge);
+        const upgradedId = `${FIXTURE.card.id}.upgraded`;
+        combat.piles.hand.push({
+            instanceId: upgradedId,
+            cardId: FIXTURE.card.id,
+            upgraded: true,
+            upgradeSteps: FIXTURE.costUpgrade.upgradeSteps,
+        });
+        const expected = FIXTURE.card[charge.chargedField] - FIXTURE.costUpgrade.cut;
+        assert.equal(cardPlayCosts(combat, upgradedId).stamina, expected);
+    });
+
+    test(`${charge.name}: a choice mode prices the fight's charged field`, () =>
+    {
+        const definition = {
+            ...FIXTURE.card,
+            choiceModes: [FIXTURE.choiceMode],
+        };
+        const context = {
+            registries: {
+                balance: {
+                    cardCharge: engineRulesFor(charge),
+                },
+            },
+        };
+        const priced = ChoiceModeCard(definition, null, context);
+        assert.equal(priced.staminaCost, FIXTURE.card[charge.chargedField]);
+    });
+
+    test(`${charge.name}: a profile-owned card projects the charged field`, () =>
+    {
+        const subject = {
+            gameProfile: {
+                ...FIXTURE.profileCard,
+                content: {
+                    cards: [FIXTURE.card],
+                },
+            },
+            balance: {
+                cardCharge: engineRulesFor(charge),
+            },
+        };
+        const projected = ProjectGameCardProbe(subject, FIXTURE.card.id);
+        assert.equal(projected.resourceCosts.sp, FIXTURE.card[charge.chargedField]);
+    });
+
+    test(`${charge.name}: an X cost is never charged as a number`, () =>
+    {
+        const charged = NumericStaminaCost(
+            FIXTURE.variableCard,
+            FIXTURE.fallback.missing,
+            rulesFor(charge),
+        );
+        assert.equal(typeof charged, typeof FIXTURE.fallback.missing);
+    });
+
+    test(`${charge.name}: the auto-balancer reads the charged field`, () =>
+    {
+        const shipped = { ...balance.cardCharge };
+        Object.assign(balance.cardCharge, charge.overrides);
+        try
+        {
+            assert.equal(HeadlessCardFace(FIXTURE.card).sp, FIXTURE.card[charge.chargedField]);
+        }
+        finally
+        {
+            Object.assign(balance.cardCharge, shipped);
+        }
     });
 }
 

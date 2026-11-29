@@ -66,6 +66,35 @@
       "label": "Cost"
     }
   ],
+  "costUpgrade": {
+    "upgradeSteps": [
+      {
+        "k": "cost",
+        "n": 1
+      }
+    ],
+    "cut": 1
+  },
+  "choiceMode": {
+    "id": "only"
+  },
+  "profileCard": {
+    "modules": {
+      "cards": {
+        "mode": "configured"
+      },
+      "resources": {
+        "include": [
+          "sp",
+          "mp"
+        ]
+      }
+    }
+  },
+  "variableCard": {
+    "cost": "X",
+    "staminaCost": 2
+  },
   "fallback": {
     "amount": 2,
     "variableCost": "X",

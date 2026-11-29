@@ -4510,6 +4510,11 @@
         "${charge.name}: the authored cost reads the charged field, else the fallback": true,
         "${charge.name}: the Studio card form edits ${charge.chargedField}": true,
         "${charge.name}: the Studio card editor writes every cost field": true,
+        "${charge.name}: a cost upgrade lowers what the fight charges": true,
+        "${charge.name}: a choice mode prices the fight's charged field": true,
+        "${charge.name}: a profile-owned card projects the charged field": true,
+        "${charge.name}: an X cost is never charged as a number": true,
+        "${charge.name}: the auto-balancer reads the charged field": true,
         "the form reads the charge rules from the file its field names": true
       }
     },
