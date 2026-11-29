@@ -1,10 +1,9 @@
 // What the Mechanics panels show, without the DOM: the built catalog and one feature's mistakes,
-// its filled engine parts, the cards that use its status, and the New and Remove checks.
+// its filled engine parts, and the New and Remove checks.
 import {
     BuildFeatureCatalog,
     FeatureProblemText,
 } from '../../../../src/model/features/featureCatalog.js';
-import { GetFieldValue } from '../fieldPaths.js';
 
 const PATH_SEPARATOR = '.';
 const FOLDER_SEPARATOR = '/';
@@ -87,39 +86,6 @@ export function FilledPartLines(parts, parentPath = '')
     return Object.entries(parts).flatMap(([key, value]) =>
     {
         return FilledPartLines(value, joinPath(parentPath, key));
-    });
-}
-
-function itemUses(item, usage, statusId)
-{
-    return usage.listPaths.some((listPath) =>
-    {
-        const list = GetFieldValue(item, listPath);
-        return Array.isArray(list) && list.some((effect) => effect?.[usage.statusKey] === statusId);
-    });
-}
-
-// The cards in `usageRoots` ([{ file, root }]) with an effect whose status is `statusId`.
-export function StatusUses(usageRoots, usage, statusId)
-{
-    if (!statusId)
-    {
-        return [];
-    }
-    return usageRoots.flatMap(({ file, root }) =>
-    {
-        const items = Array.isArray(root)
-            ? root
-            : [];
-        return items
-            .filter((item) => itemUses(item, usage, statusId))
-            .map((item) =>
-            {
-                return {
-                    file,
-                    name: item[usage.nameKey] ?? item.id,
-                };
-            });
     });
 }
 

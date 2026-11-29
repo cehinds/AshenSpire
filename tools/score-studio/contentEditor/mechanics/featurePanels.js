@@ -12,7 +12,6 @@ import {
     NeededBy,
     NewFeatureFile,
     NewIdProblem,
-    StatusUses,
 } from './featurePanelData.js';
 
 const EMPTY_TEXT = '';
@@ -38,6 +37,7 @@ export class FeaturePanels
         this.classes = section.ui.mechanics.classes;
         this.message = EMPTY_TEXT;
         this.host = null;
+        this.usage = new Map();
         RegisterFeatureInputs(this.config.id, () => this.Inputs());
     }
 
@@ -46,18 +46,12 @@ export class FeaturePanels
         return FillTemplate(this.text[key], words);
     }
 
-    Files()
-    {
-        return [
-            ...Object.values(this.config.featureFiles),
-            ...this.config.usage.files,
-        ];
-    }
-
-    // Loads the feature JSON and the card files before the section's checks first run.
+    // Loads the feature JSON before the section's checks first run; saved uses are asked again.
     Load()
     {
-        return Promise.all(this.Files().map((file) => this.store.Load(file)));
+        this.usage.clear();
+        const files = Object.values(this.config.featureFiles);
+        return Promise.all(files.map((file) => this.store.Load(file)));
     }
 
     Features()
@@ -75,17 +69,6 @@ export class FeaturePanels
             features: this.Features(),
             warningCodes: this.config.warningCodes,
         };
-    }
-
-    UsageRoots()
-    {
-        return this.config.usage.files.map((file) =>
-        {
-            return {
-                file: ContentStore.ShortName(file),
-                root: this.store.Root(file),
-            };
-        });
     }
 
     // The empty panel host for the drawn form; Update fills it after every change.
@@ -195,10 +178,25 @@ export class FeaturePanels
             : [this.Line(this.Words('noParts'))], this.Words('tryTitleHint'));
     }
 
-    Uses(feature)
+    // The saved entries that name the status, from the shared Where used scan; asked once each.
+    Uses(statusId)
     {
-        const statusId = feature[this.config.statusKey];
-        return StatusUses(this.UsageRoots(), this.config.usage, statusId);
+        if (!this.usage.has(statusId))
+        {
+            const asked = this.store.api.WhereUsed(statusId).then((uses) =>
+            {
+                this.usage.set(statusId, uses);
+                this.Update();
+                return uses;
+            }, (error) =>
+            {
+                this.usage.set(statusId, []);
+                this.Say(error.message);
+                return [];
+            });
+            this.usage.set(statusId, asked);
+        }
+        return this.usage.get(statusId);
     }
 
     UsedPanel(feature)
@@ -208,7 +206,11 @@ export class FeaturePanels
         {
             return this.Panel('usedTitle', [this.Line(this.Words('notStatus'))]);
         }
-        const uses = this.Uses(feature);
+        const uses = this.Uses(status);
+        if (!Array.isArray(uses))
+        {
+            return this.Panel('usedTitle', [this.Line(this.Words('usedLoading'))]);
+        }
         const countKey = uses.length > 0
             ? 'usedCount'
             : 'notUsed';
@@ -243,7 +245,7 @@ export class FeaturePanels
             Button(
                 this.Words('removeButton'),
                 this.ui.classes.button,
-                () => this.Remove(entry, feature),
+                () => this.Remove(entry, feature).catch((error) => this.Say(error.message)),
                 this.Words('removeButtonTitle'),
             ),
             El('span', { className: this.classes.message, text: this.message }),
@@ -307,7 +309,7 @@ export class FeaturePanels
         this.Say(this.Words('newDone', { file: ContentStore.ShortName(file) }));
     }
 
-    Remove(entry, feature)
+    async Remove(entry, feature)
     {
         const joiner = this.text.listJoiner;
         const others = this.Features().filter((other) => other !== feature);
@@ -317,7 +319,10 @@ export class FeaturePanels
             this.Say(this.Words('removeNeededBy', { names: neededBy.join(joiner) }));
             return;
         }
-        const uses = this.Uses(feature);
+        const status = feature[this.config.statusKey];
+        const uses = status
+            ? await this.Uses(status)
+            : [];
         if (uses.length > 0)
         {
             const cards = uses.map((use) => use.name).join(joiner);

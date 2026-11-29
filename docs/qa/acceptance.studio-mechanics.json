@@ -100,9 +100,9 @@
         },
         {
           "kind": "text",
-          "label": "Where used counts the Ward cards",
+          "label": "Where used counts the entries that name ward",
           "selector": ".ce-feature-panels",
-          "matches": "\\d+ cards use ward"
+          "matches": "\\d+ entries name ward"
         },
         {
           "kind": "text",

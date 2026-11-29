@@ -2863,7 +2863,7 @@
     },
     "tests/card-face-ink-contrast.test.mjs": {
       "category": "cards",
-      "$note": "Card body ink reads on the panel fill in every colour theme.",
+      "$note": "",
       "on": true,
       "tests": {
         "card body ink is readable on the card panel fill in every palette": true,
@@ -6876,7 +6876,6 @@
         "the shipped defense features build with no blocking mistakes": true,
         "Try it shows a changed value filled into the engine parts": true,
         "a bad token is a blocking mistake on the rules; a switched-off need only warns": true,
-        "where used counts card effects of the status, in effects and upgrades": true,
         "New refuses a bad or taken id and makes a file from a template": true,
         "Remove names the features that need this one": true,
         "a folder section source lists the ids of its open files in path order": true

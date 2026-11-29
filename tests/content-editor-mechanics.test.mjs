@@ -27,7 +27,6 @@ import {
     NeededBy,
     NewFeatureFile,
     NewIdProblem,
-    StatusUses,
 } from '../tools/score-studio/contentEditor/mechanics/featurePanelData.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
@@ -237,27 +236,6 @@ test('a bad token is a blocking mistake on the rules; a switched-off need only w
         const mistakes = FeatureMistakes(built, feature.id, offInputs.warningCodes);
         assert.ok(mistakes.length > 0 && mistakes.every((mistake) => mistake.warning));
     }
-});
-
-test('where used counts card effects of the status, in effects and upgrades', () =>
-{
-    const usage = MECHANICS_SECTION.usage;
-    const status = WARD.statusId;
-    const roots = [
-        {
-            file: 'cards.json',
-            root: [
-                { name: 'Plain', effects: [{ status }] },
-                { name: 'Upgraded', upgrade: { effects: [{ status }] } },
-                { name: 'Other', effects: [{ status: 'other' }] },
-            ],
-        },
-    ];
-    assert.deepEqual(StatusUses(roots, usage, status).map((use) => use.name), [
-        'Plain',
-        'Upgraded',
-    ]);
-    assert.deepEqual(StatusUses(roots, usage, undefined), []);
 });
 
 test('New refuses a bad or taken id and makes a file from a template', () =>

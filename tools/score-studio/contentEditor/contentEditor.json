@@ -47,19 +47,7 @@
       ],
       "newIdPattern": "^[a-z][A-Za-z0-9]*$",
       "fileExtension": ".json",
-      "statusKey": "statusId",
-      "usage": {
-        "files": [
-          "games/ashenspire/packs/core/cards.json",
-          "games/ashenspire/packs/core/enemyCards.json"
-        ],
-        "listPaths": [
-          "effects",
-          "upgrade.effects"
-        ],
-        "statusKey": "status",
-        "nameKey": "name"
-      }
+      "statusKey": "statusId"
     }
   },
   "fieldSets": {
