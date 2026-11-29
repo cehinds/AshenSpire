@@ -333,7 +333,7 @@
       ]
     },
     {
-      "name": "rewardsRespectPools reports offers with fewer card options than a planted takeCount",
+      "name": "rewardsRespectPools reports rewards with fewer plain options than a planted takeCount",
       "check": "rewardsRespectPools",
       "configs": {
         "rewards": "games/ashenspire/packs/core/rewards.json",

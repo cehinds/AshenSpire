@@ -5,6 +5,7 @@ import { createRunState } from '../../src/model/state.js';
 import {
   gameProfileRewardOffers,
   gameProfileShopStock,
+  IsBonusOption,
 } from '../../src/model/gameProfileRewards.js';
 import { createRng } from '../../src/model/rng.js';
 import {
@@ -99,21 +100,31 @@ function shelfMinimum(shelf)
     : shelf;
 }
 
-// The fewest card options a source may show: rewards.takeCount for a combat reward, the
-// smallest shops.itemsPerCategory card shelf for a shop.
-function minimumCards(rules, source)
+// A shop's card shelf holds at least the smallest shops.itemsPerCategory card count.
+function shopCountProblem(rules, offer)
 {
-  return source === SHOP_SOURCE
-    ? shelfMinimum(rules.shops.itemsPerCategory)
-    : rules.rewards.takeCount;
+  const minimum = shelfMinimum(rules.shops.itemsPerCategory);
+  const held = offer.options.filter(option => option.kind === CARD_KIND).length;
+  return held < minimum
+    ? `shop holds ${held} card options, fewer than the ${minimum} itemsPerCategory sets`
+    : '';
 }
 
-function countProblem(rules, source, cards)
+// rewards.takeCount is shared by every plain option, so a combat reward counts all but bonuses.
+function combatCountProblem(rules, offer)
 {
-  const minimum = minimumCards(rules, source);
-  return cards.length < minimum
-    ? `offer holds ${cards.length} card options, fewer than the ${minimum} its JSON sets`
+  const minimum = rules.rewards.takeCount;
+  const held = offer.options.filter(option => !IsBonusOption(option)).length;
+  return held < minimum
+    ? `reward holds ${held} plain options, fewer than the ${minimum} takeCount sets`
     : '';
+}
+
+function countProblem(rules, source, offer)
+{
+  return source === SHOP_SOURCE
+    ? shopCountProblem(rules, offer)
+    : combatCountProblem(rules, offer);
 }
 
 function offerResult(rules, context, offer)
@@ -122,7 +133,7 @@ function offerResult(rules, context, offer)
     .filter(option => option.kind === CARD_KIND)
     .map(option => context.registries.cards.get(option.id) ?? { id: option.id });
   const problems = [
-    countProblem(rules, context.source, cards),
+    countProblem(rules, context.source, offer),
     ...cards.flatMap(card => cardProblems(rules, context, card)),
   ].filter(Boolean);
   return {
