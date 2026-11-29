@@ -75,9 +75,10 @@ test('intrinsic elemental rounding skips a damage plateau and retains the effect
   const run = fresh();
   run.seed = 1;
   run.gameProfile = structuredClone(run.gameProfile);
-  // Owner ruling 2026-11-28: effect scales read 1, so the plateau comes from a quarter Necrotic multiplier alone.
+  // Effect scales read 1 and stat weights keep 1 per point, so the plateau comes from a quarter
+  // Necrotic multiplier alone.
   Object.assign(run.gameProfile.modules.effects, { baseDamageMultiplier: 1, playerDamageMultiplier: 1,
-    physicalDamageMultiplier: 1, strengthDamageWeight: 0, magicStatWeight: 0 });
+    physicalDamageMultiplier: 1, strengthDamageWeight: 1, magicStatWeight: 1 });
   run.gameProfile.modules.stats.mode = 'disabled';
   run.relics = []; run.loadout = { sets: {}, active: {} };
   run.attributes = { strength: 0, dexterity: 0, constitution: 0, intelligence: 0, wisdom: 0 };
