@@ -3,10 +3,10 @@ import { state, StudioUi } from './studioState.js';
 import {
     BuildScoringDiff,
     PendingWeightCount,
-    SaveDraft,
     studioCardOverrides,
     SyncAllViews,
 } from '../studio.js';
+import { SaveDraft } from './draft.js';
 
 export const DRAFT_STATUS_ID = 'draft-status';
 const UNDO_DEPTH = 40;

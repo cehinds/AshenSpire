@@ -1,0 +1,122 @@
+// The local draft: a debounced temp copy of the studio's edits in localStorage.
+import { state, StudioUi } from './studioState.js';
+import {
+    EditedCards,
+    EditedItems,
+    IsDirty,
+    RefreshDirtyStatus,
+    RemovedCoreIds,
+} from './history.js';
+import { SyncAutoNames } from '../studio.js';
+
+export const DRAFT_STORAGE_KEY = 'ashenspire:scoreStudioDraft:v1';
+const DRAFT_SAVE_DELAY_MS = 300;
+const PAGE_HIDE_EVENT = 'pagehide';
+const VISIBILITY_CHANGE_EVENT = 'visibilitychange';
+const HIDDEN_VISIBILITY = 'hidden';
+
+function draftRecord()
+{
+    const studioSaveUi = StudioUi.studioSaveUi;
+    return {
+        savedAt: new Date().toISOString(),
+        scoring: state.scoring,
+        pendingScoring: state.pendingScoring,
+        pendingBase: state.pendingBase,
+        artLayers: state.artLayers,
+        itemArtLayers: state.itemArtLayers,
+        customCards: EditedCards(),
+        editedItems: EditedItems(),
+        removedCardIds: RemovedCoreIds(),
+        generatorSettings: state.generatorSettings,
+        customClasses: state.customClasses,
+        customDecks: state.customDecks,
+        subclassCatalog: state.subclassCatalog,
+        templates: state.templates,
+        studioSaveRevision: studioSaveUi?.revision() ?? null,
+    };
+}
+
+// A clean studio with nothing unsaved in the save files keeps no draft.
+function writeOrClearDraft()
+{
+    const keepsDraft = IsDirty() || Boolean(StudioUi.studioSaveUi?.hasUnsavedChanges());
+    if (!keepsDraft)
+    {
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+        return;
+    }
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draftRecord()));
+}
+
+function flushWhenHidden()
+{
+    if (document.visibilityState === HIDDEN_VISIBILITY)
+    {
+        FlushDraft();
+    }
+}
+
+/** Writes or clears the draft now, cancelling any pending debounced write. */
+export function WriteDraftNow()
+{
+    clearTimeout(StudioUi.draftTimer);
+    StudioUi.draftPending = false;
+    state.draftStorageFailed = false;
+    if (state.autosave)
+    {
+        try
+        {
+            writeOrClearDraft();
+        }
+        catch
+        {
+            state.draftStorageFailed = true;
+        }
+    }
+    RefreshDirtyStatus();
+}
+
+/** Saves the local draft after a change has been applied, debounced so typing stays cheap. */
+export function SaveDraft({ autoName = true } = {})
+{
+    // Every mutation ends here, so auto-named cards follow edits, weight changes and loads.
+    // An edit that asks not to rename (typing a name or card text) passes autoName: false.
+    if (autoName !== false)
+    {
+        SyncAutoNames();
+    }
+    clearTimeout(StudioUi.draftTimer);
+    StudioUi.draftPending = true;
+    StudioUi.draftTimer = setTimeout(WriteDraftNow, DRAFT_SAVE_DELAY_MS);
+}
+
+/** Writes a pending draft at once, so closing or hiding the tab inside the debounce loses nothing. */
+export function FlushDraft()
+{
+    if (StudioUi.draftPending)
+    {
+        WriteDraftNow();
+    }
+}
+
+/** Stores a draft object as it is, such as one settled by the draft-or-saved choice. */
+export function StoreDraft(draft)
+{
+    try
+    {
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+        state.draftStorageFailed = false;
+    }
+    catch
+    {
+        state.draftStorageFailed = true;
+    }
+}
+
+/** Flushes a pending draft save when the tab is hidden or closed. */
+export function Wire()
+{
+    window.addEventListener(PAGE_HIDE_EVENT, FlushDraft);
+    document.addEventListener(VISIBILITY_CHANGE_EVENT, flushWhenHidden);
+}

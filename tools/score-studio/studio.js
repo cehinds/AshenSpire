@@ -102,6 +102,13 @@ import {
   RefreshDirtyStatus,
   RestoreSnapshot,
 } from './studio/history.js';
+import {
+  DRAFT_STORAGE_KEY,
+  WriteDraftNow,
+  SaveDraft,
+  FlushDraft,
+  StoreDraft,
+} from './studio/draft.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
 const COUNT_RULE_FALLBACKS = Object.freeze({
@@ -141,7 +148,6 @@ function CountRuleRow(state, R, id, label)
   };
 }
 
-const DRAFT_STORAGE_KEY = 'ashenspire:scoreStudioDraft:v1';
 const saveShortcutKey = 's';
 const contentPanelId = 'tab-content';
 const fileMenu = 'file';
@@ -153,7 +159,6 @@ const restoredDraftText = 'Restored local draft temp copy';
 const AB_STORAGE_KEY = 'ashenspire:scoreStudioAB:v1';
 // Saved name sets (Rename all), kept apart from the draft so they survive a clean or exported draft.
 const NAME_SETS_STORAGE_KEY = 'ashenspire:scoreStudioNameSets:v1';
-const DRAFT_SAVE_DELAY_MS = 300;
 const TEXT_EDIT_BURST_MS = 1000;
 const INSPECTOR_WIDTH_KEY = 'ashenspire:studioInspectorW';
 const INSPECTOR_WIDTH_MIN = 340;
@@ -421,73 +426,6 @@ function actForRank(rank, scoringRef = state.scoring) {
 }
 
 // ---------------------------------------------------------------------------
-// Autosave
-// ---------------------------------------------------------------------------
-function writeDraftNow() {
-  clearTimeout(StudioUi.draftTimer);
-  StudioUi.draftPending = false;
-  state.draftStorageFailed = false;
-  if (state.autosave) {
-    try {
-      const keepsDraft = IsDirty() || Boolean(StudioUi.studioSaveUi?.hasUnsavedChanges());
-      if (keepsDraft) {
-        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
-          savedAt: new Date().toISOString(),
-          scoring: state.scoring,
-          pendingScoring: state.pendingScoring,
-          pendingBase: state.pendingBase,
-          artLayers: state.artLayers,
-          itemArtLayers: state.itemArtLayers,
-          customCards: EditedCards(),
-          editedItems: EditedItems(),
-          removedCardIds: RemovedCoreIds(),
-          generatorSettings: state.generatorSettings,
-          customClasses: state.customClasses,
-          customDecks: state.customDecks,
-          subclassCatalog: state.subclassCatalog,
-          templates: state.templates,
-          studioSaveRevision: StudioUi.studioSaveUi?.revision() ?? null,
-        }));
-      } else {
-        localStorage.removeItem(DRAFT_STORAGE_KEY);
-      }
-    } catch {
-      state.draftStorageFailed = true;
-    }
-  }
-  RefreshDirtyStatus();
-}
-
-// Saves the local draft after a change has been applied, debounced so typing stays cheap.
-export function SaveDraft({ autoName = true } = {}) {
-  // Every mutation ends here, so this is where auto-named cards follow edits, weight changes and loads.
-  // An edit that asks not to rename (typing a name or card text) passes autoName: false.
-  if (autoName !== false) syncAutoNames();
-  clearTimeout(StudioUi.draftTimer);
-  StudioUi.draftPending = true;
-  StudioUi.draftTimer = setTimeout(writeDraftNow, DRAFT_SAVE_DELAY_MS);
-}
-
-// Writes a pending draft at once, so closing or hiding the tab inside the debounce loses nothing.
-function flushDraft() {
-  if (StudioUi.draftPending) writeDraftNow();
-}
-
-// Stores a draft object as it is, such as one settled by the draft-or-saved choice.
-function storeDraft(draft)
-{
-  try
-  {
-    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
-    state.draftStorageFailed = false;
-  }
-  catch
-  {
-    state.draftStorageFailed = true;
-  }
-}
-
-// ---------------------------------------------------------------------------
 // Procedural Art Layer Overlay
 // ---------------------------------------------------------------------------
 // The card art layers that apply to a card, in z-order. `includeDisabled` keeps the ones switched off, so they
@@ -677,7 +615,7 @@ function autoNameFor(def, sc = scoreCardEntry(def)) {
 
 // Renames every auto-named card whose name has moved. Runs after every mutation (from saveDraft and
 // mutateSelectedCard), so weight changes, slot loads and uploads rename too, inside the same undo step.
-function syncAutoNames({ render = true } = {}) {
+export function SyncAutoNames({ render = true } = {}) {
   const renamed = [];
   for (const def of state.cards) {
     if (!def._autoName) continue;
@@ -951,7 +889,7 @@ function wireGenerateCards() {
 function renameAll() {
   PushHistory();
   const count = TurnOnAutoNames(state.cards);
-  syncAutoNames({ render: false });
+  SyncAutoNames({ render: false });
   renderCardsGrid();
   renderInspector();
   SaveDraft();
@@ -2599,7 +2537,7 @@ function mutateSelectedCard(fn, { recordHistory = true, autoName = true, autoTex
   if (JSON.stringify(def) !== beforeEdit) { clearNewDraft(def); def._edited = true; }
   // Auto text and Auto-name run in the same step as the edit, so one undo reverts all three.
   if (autoText) applyAutoText(def);
-  if (autoName) syncAutoNames({ render: false });
+  if (autoName) SyncAutoNames({ render: false });
   refreshSubclassEdit(def);
   // Targeted update: refresh only the inspector and this one card tile.
   renderInspector();
@@ -4158,7 +4096,7 @@ async function writeScoringToGame(path, doneNote = 'Exported') {
     state.repoScoring = clone(state.scoring);
     recomputeBaselineRanks();
     SyncAllViews();
-    writeDraftNow();
+    WriteDraftNow();
     Toast(`${doneNote}: ${data.path}, rebuilt ${data.rebuilt.length} table script(s)`);
     return true;
   } catch (err) {
@@ -4313,7 +4251,7 @@ async function revertToRepo() {
   state.itemArtLayers = clone(state.repoItemArtLayers);
   SyncAllViews();
   // Keeps the revert as a draft when it differs from the Studio save files; refreshes status.
-  writeDraftNow();
+  WriteDraftNow();
   Toast(reloaded ? 'Reverted to the repo version' : 'Reverted to the last loaded repo copy (server offline)');
 }
 
@@ -4848,11 +4786,7 @@ function closeInspectorSheet() {
 function wireEvents() {
   setupMenus();
   wireNameSets();
-  // Flush a pending draft save when the tab is hidden or closed.
-  window.addEventListener('pagehide', flushDraft);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') flushDraft();
-  });
+  WireStudioModule('draft');
   setupShortcuts();
   setupFilterPanel();
   setupSections();
@@ -5483,7 +5417,7 @@ function wireEvents() {
         const data = await r.json();
         if (!data.ok) throw new Error(data.error);
         state.repoItemArtLayers = clone(state.itemArtLayers);
-        writeDraftNow();
+        WriteDraftNow();
         RefreshDirtyStatus();
         Toast(`Saved ${data.layerCount} item art layer(s) to ${data.path}`);
       } else {
@@ -5491,7 +5425,7 @@ function wireEvents() {
         const data = await r.json();
         if (!data.ok) throw new Error(data.error);
         state.repoArtLayers = clone(state.artLayers);
-        writeDraftNow();
+        WriteDraftNow();
         RefreshDirtyStatus();
         Toast(`Saved ${data.layerCount} art layer(s) to ${data.path}`);
       }
@@ -5562,7 +5496,7 @@ function wireEvents() {
   WireStudioModule('history');
   document.getElementById('toggle-autosave').addEventListener('change', (e) => {
     state.autosave = e.target.checked;
-    writeDraftNow();
+    WriteDraftNow();
   });
   document.getElementById('btn-load-path').addEventListener('click', () => loadFromRepo(document.getElementById('repo-path-input').value));
 
@@ -5658,9 +5592,9 @@ async function boot() {
     mergeStudioCards,
     isLocalServer,
     isTextEntry,
-    flushDraft,
-    writeDraftNow,
-    storeDraft,
+    flushDraft: FlushDraft,
+    writeDraftNow: WriteDraftNow,
+    storeDraft: StoreDraft,
     refreshDirtyStatus: RefreshDirtyStatus,
     toast: Toast,
     download: downloadJsonFile,

@@ -4,7 +4,7 @@
     {
       "id": "revert-stores-draft",
       "inFunction": "revertToRepo",
-      "pattern": "writeDraftNow\\(\\);",
+      "pattern": "WriteDraftNow\\(\\);",
       "min": 1,
       "why": "Revert to in-game is stored as a draft, so a reload keeps it."
     },
@@ -158,7 +158,7 @@
     },
     {
       "id": "draft-holds-content-only",
-      "inFunction": "writeDraftNow",
+      "inFunction": "draftRecord",
       "pattern": "selectedCardId|selectedItemKey|activeGallery|WorkingContext",
       "count": 0,
       "why": "The local draft holds content only, never view state."
