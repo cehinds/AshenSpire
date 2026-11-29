@@ -471,6 +471,129 @@
       },
       "criteria": {}
     },
+    "cardsMatchJson": {
+      "$note": "Each card the game resolves, base and upgraded, has the cost, Stamina, Mana and effects its cards.json entry gives; a ramped amount compares its base and growth.",
+      "check": "cardsMatchJson",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "cards": "games/ashenspire/packs/core/cards.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "fields": [
+          "cost",
+          "staminaCost",
+          "manaCost",
+          "effects"
+        ],
+        "off": {
+          "core.ironbreaker › base › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
+          "core.ironbreaker › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
+          "core.rallyingRoar › base › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
+          "core.rallyingRoar › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2."
+        }
+      }
+    },
+    "startingDecksMatchJson": {
+      "$note": "Each class classUnlocks names starts a new run with the deck starterDeck.json lists plus the weapon arts its default gear lends, an empty sideboard, and its starter cards in the collection.",
+      "check": "startingDecksMatchJson",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
+        "characters": "games/ashenspire/packs/core/characters.json",
+        "weaponPackages": "content/source/weaponCardPackages.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "seed": 511
+      }
+    },
+    "rewardsRespectPools": {
+      "$note": "Combat rewards and shops offer only cards the class pools allow: classPools.cardLists, never an excluded or already owned card, with at least takeCount plain (non-bonus) options per combat reward and the smallest itemsPerCategory card shelf per shop. The game rolls real offers for each class classUnlocks names (criteria.classes narrows it), seed and fight pool.",
+      "check": "rewardsRespectPools",
+      "category": "rewards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "criteria": {
+        "profile": "core",
+        "seeds": 5,
+        "pools": [
+          "normal",
+          "elite",
+          "boss"
+        ],
+        "shopId": "1:shop1"
+      }
+    },
+    "mapsRespectRoutes": {
+      "$note": "Generated act maps keep routes.json: rest depths within restFloorSpread of restFloors and restGap apart, the pre-boss rest, the firstFloor room, shopsPerBranch shops, no elite before minimumThreatFloor, and weighed room draws, shops included, within tolerance of typeWeights; the depths a guaranteed shop may take are skipped. The real map generator draws each tier's map for each seed.",
+      "check": "mapsRespectRoutes",
+      "category": "map",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "routes": "games/ashenspire/packs/core/routes.json",
+        "seats": "content/source/seats.json"
+      },
+      "criteria": {
+        "profile": "core",
+        "tiers": [
+          1,
+          2,
+          3
+        ],
+        "seeds": 100,
+        "tolerance": 0.03
+      }
+    },
+    "contentFilesValid": {
+      "$note": "Every content/source JSON file (nested folders included) and Core pack JSON file parses, and every top-level number in a content/source/balance*.json file has its own $note entry. Numbers without one yet are listed in criteria.off.",
+      "check": "contentFilesValid",
+      "category": "content",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "content": "content/source/**/*.json",
+        "packs": "games/ashenspire/packs/core/**/*.json",
+        "balance": "content/source/balance*.json"
+      },
+      "criteria": {
+        "parseConfigs": [
+          "content",
+          "packs"
+        ],
+        "noteConfigs": [
+          "balance"
+        ],
+        "noteKey": "$note",
+        "off": {
+          "note › content/source/balanceCosts.json › action": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceCosts.json › stamina": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceCosts.json › mana": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceLevelUp.json › pointsPerLevel": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceSeatTiers.json › 1": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceSeatTiers.json › 2": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceSeatTiers.json › 3": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceShop.json › cardStock": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceShop.json › relicStock": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceShop.json › flaskStock": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceShop.json › armamentStock": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceShop.json › weaponArtStock": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceUi.json › backdropActs": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceUi.json › parchmentActs": "No $note yet; add one to switch this check on."
+        }
+      }
+    },
     "generatedFilesCurrent": {
       "$note": "Each generated file matches what its generator builds now: every generator's --check exits 0. The list follows checkSteps in tools/owner/ownerTools.json.",
       "check": "generatedFilesCurrent",
@@ -559,44 +682,6 @@
             ]
           }
         ]
-      }
-    },
-    "contentFilesValid": {
-      "$note": "Every content/source JSON file (nested folders included) and Core pack JSON file parses, and every top-level number in a content/source/balance*.json file has its own $note entry. Numbers without one yet are listed in criteria.off.",
-      "check": "contentFilesValid",
-      "category": "content",
-      "lane": "core",
-      "on": true,
-      "configs": {
-        "content": "content/source/**/*.json",
-        "packs": "games/ashenspire/packs/core/**/*.json",
-        "balance": "content/source/balance*.json"
-      },
-      "criteria": {
-        "parseConfigs": [
-          "content",
-          "packs"
-        ],
-        "noteConfigs": [
-          "balance"
-        ],
-        "noteKey": "$note",
-        "off": {
-          "note › content/source/balanceCosts.json › action": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceCosts.json › stamina": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceCosts.json › mana": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceLevelUp.json › pointsPerLevel": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceSeatTiers.json › 1": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceSeatTiers.json › 2": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceSeatTiers.json › 3": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › cardStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › relicStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › flaskStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › armamentStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceShop.json › weaponArtStock": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceUi.json › backdropActs": "No $note yet; add one to switch this check on.",
-          "note › content/source/balanceUi.json › parchmentActs": "No $note yet; add one to switch this check on."
-        }
       }
     },
     "toolsIndexed": {
@@ -8206,7 +8291,7 @@
       "$note": "Owner ruling 2026-10-19 (Core): exact opening decks per character.",
       "on": true,
       "tests": {
-        "Core ${classId} starts with its exact ${total}-card deck": true,
+        "Core ${classId} starts with its exact ${total}-card deck": false,
         "Core ${classId} preserves the authored starter weapon art rank through a save round trip": true,
         "Core ${classId} starter definitions and copy counts match the authored recipe": true,
         "Core ${classId} starter display quotes equal engine payments when the play is funded": true,
@@ -8229,7 +8314,8 @@
         "Core ${classId} can play every starter card at combat start with its weapon and real SP and MP": true
       },
       "reasons": {
-        "Core ${classId} starting deck passes the authored starter budget and rank recipe": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
+        "Core ${classId} starting deck passes the authored starter budget and rank recipe": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
+        "Core ${classId} starts with its exact ${total}-card deck": "Replaced by suite startingDecksMatchJson"
       }
     },
     "tests/core-tiny-target.test.mjs": {
