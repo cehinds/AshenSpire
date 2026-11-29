@@ -34,7 +34,9 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **One cost field in Score Studio** ([#3145](https://github.com/cehinds/AshenSpire/pull/3145), `0.7.5.311`). The Content tab card form edits one SP Cost, which sets both the card's stamina cost and its cost.
+- **Card numbers match Score Studio** ([#3114](https://github.com/cehinds/AshenSpire/pull/3114), `0.7.5.315`). A card now plays the number Score Studio shows, and Studio saves straight into the game. Defend gives 5 Block and is no longer a Reaction card.
+- **Fixed saves are not refused first** ([#3146](https://github.com/cehinds/AshenSpire/pull/3146), `0.7.5.315`). A feature's save steps now run before an old save is checked, so a save a step is meant to fix loads instead of being refused. Nothing changes in play.
+- **One cost field in Score Studio** ([#3145](https://github.com/cehinds/AshenSpire/pull/3145), `0.7.5.313`). The Content tab card form edits one SP Cost, which sets both the card's stamina cost and its cost.
 - **Damage over time statuses get feature files** ([#3138](https://github.com/cehinds/AshenSpire/pull/3138), `0.7.5.311`). Burn, Venom, both Blights and Regen each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
 - **Card costs follow Score Studio** ([#3143](https://github.com/cehinds/AshenSpire/pull/3143), `0.7.5.309`). Ironbreaker and Rallying Roar list cost 2 in their card data, matching the SP Score Studio shows and the game charges.
 - **Score Studio code split into modules** ([#3131](https://github.com/cehinds/AshenSpire/pull/3131), `0.7.5.307`). Score Studio's code now lives in one file per job, such as the card gallery, inspector, Weights, Items, Art and sandbox, so each part is easier to change. Nothing looks or works differently.
@@ -45,7 +47,6 @@ A receipt here names the pull request that landed a change; inventing one to fit
 - **Cards, decks, rewards and maps checked against JSON** ([#3130](https://github.com/cehinds/AshenSpire/pull/3130), `0.7.5.299`). Data-driven tests compare cards, starting decks, reward offers and generated maps with their JSON.
 - **Generated files stay current** ([#3120](https://github.com/cehinds/AshenSpire/pull/3120), `0.7.5.297`). A data-driven test runs every generator check, and enemy level cards are rebuilt from their generator.
 - **Feature edits keep old saves loading** ([#3127](https://github.com/cehinds/AshenSpire/pull/3127), `0.7.5.295`). Editing a feature in Score Studio no longer refuses saves made before. The build stops only a change to a feature's saved data that has no migration step. Nothing changes in play.
-- **Card numbers match Score Studio** ([#3114](https://github.com/cehinds/AshenSpire/pull/3114), `0.7.5.293`). A card now plays the number Score Studio shows, and Studio saves straight into the game. Defend gives 5 Block and is no longer a Reaction card.
 - **Every tool is listed** ([#3122](https://github.com/cehinds/AshenSpire/pull/3122), `0.7.5.293`). A data-driven test checks tools/README.md names every tool, and the missing rows are added.
 - **Content files are checked** ([#3121](https://github.com/cehinds/AshenSpire/pull/3121), `0.7.5.291`). A data-driven test checks every content file parses and every balance number explains itself.
 - **Score Studio editor and gallery words in JSON** ([#3116](https://github.com/cehinds/AshenSpire/pull/3116), `0.7.5.289`). The card editor, card selection, zoom and deck list words in Score Studio come from JSON files, so they can be reworded without code. Nothing looks different.
