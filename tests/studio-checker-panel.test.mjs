@@ -17,8 +17,8 @@ import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 
 const TEXT_ENCODING = 'utf8';
-const CASES_URL = new URL('./fixtures/studio-checker-panel-cases.json', import.meta.url);
-const CASES = JSON.parse(readFileSync(CASES_URL, TEXT_ENCODING));
+const CASES_FILE = 'tests/fixtures/studio-checker-panel-cases.json';
+const CASES = JSON.parse(readFileSync(join(REPO_ROOT, CASES_FILE), TEXT_ENCODING));
 const SECTION = ResolveSections(EDITOR_CONFIG).find((section) => section.id === CASES.section);
 const INDENT = UI_CONFIG.sizes.jsonIndent;
 const LANE_FIELD = 'lane';
