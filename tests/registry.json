@@ -393,6 +393,8 @@
       },
       "slow": {
         "tests/balance-doc.test.mjs": "regenerates the full 300-seed tools/balance.mjs report",
+        "tests/checker-cases-slow.test.mjs": "runs the fightsFinish checker cases, which play headless fights",
+        "tests/data-driven-slow.test.mjs": "runs the slow data-driven suites, whose headless fights take about a minute",
         "tests/runsim-report-flags.test.mjs": "spawns tools/runsim.mjs fleets for each report flag",
         "tests/simbot-decisions.test.mjs": "runs tools/measure-classes.mjs --check against runsim",
         "tests/simrun-loop.test.mjs": "runs tools/measure-classes.mjs --check against runsim"
@@ -459,7 +461,7 @@
     }
   },
   "suites": {
-    "$note": "Data-driven tests. Each entry names a checker in tests/checkers/index.mjs, the files it reads (`configs`, repo paths or globs) and its success rule (`criteria`). `lane` core runs in tests/run-node.mjs, discovered in tests/data-driven.test.mjs. Set `on: false` and a `reason` to switch one off; `criteria.off` maps one checked item to the reason it is off. Hand-edited; a refresh keeps the block.",
+    "$note": "Data-driven tests. Each entry names a checker in tests/checkers/index.mjs, the files it reads (`configs`, repo paths or globs) and its success rule (`criteria`). `lane` core runs in tests/run-node.mjs, discovered in tests/data-driven.test.mjs, slow in tests/data-driven-slow.test.mjs (a runner.lanes.slow file). Set `on: false` and a `reason` to switch one off; `criteria.off` maps one checked item to the reason it is off. Hand-edited; a refresh keeps the block.",
     "cardLimitsRespected": {
       "$note": "No card has more effects or drawbacks than CARD_LIMITS allows, in every card file CARD_LIMITS names.",
       "check": "cardLimitsRespected",
@@ -1070,6 +1072,26 @@
             ]
           }
         ]
+      }
+    },
+    "fightsFinish": {
+      "$note": "Each class in classUnlocks.json fights each enemy alone, one headless fight per seed with the simulators' bot (tools/simbot.mjs). Each must end, player or enemy defeated, without a throw, within `turnLimit` turns (tools/runsim.mjs concedes at 150) and `actionLimit` bot actions (its soft-lock guard). Fights use the registries the game builds for the `profile` config (Core), so runs carry that gameProfile. Optional `classes` and `enemies` narrow the lists. Slow lane: about 50 s for two seeds.",
+      "check": "fightsFinish",
+      "category": "simulation",
+      "lane": "slow",
+      "on": true,
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "profile": "games/ashenspire/presets/core.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1,
+          2
+        ],
+        "turnLimit": 150,
+        "actionLimit": 9000
       }
     }
   },
@@ -4544,6 +4566,12 @@
         "a bad --pending value is a usage error, exit 2, not a finding": true,
         "tests.yml passes --pending auto only on pull_request and dev pushes, and reads the base SHA from env": true
       }
+    },
+    "tests/checker-cases-slow.test.mjs": {
+      "category": "tooling",
+      "$note": "the checker cases whose lane is slow (sim fleets, fights).",
+      "on": true,
+      "tests": {}
     },
     "tests/checker-cases.test.mjs": {
       "category": "tooling",
@@ -9192,14 +9220,17 @@
         "an Entombed enemy skips its turn and the status then decays; Confused and Slowed tick without throwing": true
       }
     },
+    "tests/data-driven-slow.test.mjs": {
+      "category": "general",
+      "$note": "runs the tests/registry.json suites whose lane is slow.",
+      "on": true,
+      "tests": {}
+    },
     "tests/data-driven.test.mjs": {
       "category": "general",
       "$note": "runs the tests/registry.json suites whose lane is discovered.",
       "on": true,
-      "tests": {
-        "${outcome.id}: ${outcome.reason}": true,
-        "${name}: ${result.detail}": true
-      }
+      "tests": {}
     },
     "tests/debug-banner.test.mjs": {
       "category": "ui",

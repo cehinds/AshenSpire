@@ -1,5 +1,5 @@
 {
-  "$note": "Known-good and planted-bad cases for each data-driven checker, and runner cases. `patches` deep-merges into a temp copy of the named config; `failing` lists the item names that must fail, and nothing else may.",
+  "$note": "Known-good and planted-bad cases for each data-driven checker, and runner cases. `patches` deep-merges into a temp copy of the named config; `failing` lists the item names that must fail, and nothing else may. `lane` slow runs the case in tests/checker-cases-slow.test.mjs (a runner.lanes.slow file); a case without one runs in tests/checker-cases.test.mjs.",
   "checkers": [
     {
       "name": "cardLimitsRespected passes cards inside the limit",
@@ -968,6 +968,82 @@
       },
       "failing": [
         "staleGenerator"
+      ]
+    },
+    {
+      "name": "fightsFinish passes fights that end inside the turn limit",
+      "check": "fightsFinish",
+      "lane": "slow",
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "profile": "games/ashenspire/presets/core.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "turnLimit": 150,
+        "actionLimit": 9000,
+        "enemies": [
+          "huskBrute"
+        ]
+      },
+      "failing": []
+    },
+    {
+      "name": "fightsFinish reports a fight under a planted turn limit of 0",
+      "check": "fightsFinish",
+      "lane": "slow",
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "profile": "games/ashenspire/presets/core.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "turnLimit": 0,
+        "actionLimit": 9000,
+        "classes": [
+          "reaver"
+        ],
+        "enemies": [
+          "huskBrute"
+        ]
+      },
+      "failing": [
+        "reaver › huskBrute"
+      ]
+    },
+    {
+      "name": "fightsFinish reports fights stopped by a planted action limit of 1",
+      "$note": "One bot action cannot end a fight, so the soft-lock guard reports each one as still open.",
+      "check": "fightsFinish",
+      "lane": "slow",
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "profile": "games/ashenspire/presets/core.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "turnLimit": 150,
+        "actionLimit": 1,
+        "classes": [
+          "reaver",
+          "herald"
+        ],
+        "enemies": [
+          "huskBrute"
+        ]
+      },
+      "failing": [
+        "herald › huskBrute",
+        "reaver › huskBrute"
       ]
     }
   ],

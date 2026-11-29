@@ -13,6 +13,7 @@ const NAME_JOINER = ', ';
 export const SuiteLanes = Object.freeze({
   core: 'core',
   discovered: 'discovered',
+  slow: 'slow',
 });
 
 function suiteError(id, detail)
