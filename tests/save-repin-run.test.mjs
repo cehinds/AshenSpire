@@ -27,6 +27,10 @@ const STRIKE_ID = 'core.strike';
 const OLD_STRIKE_STEP = 3;
 const OLD_RIGHT_HAND = 'straightSword';
 const DROPPED_CARD_ID = 'core.oldStrike';
+const RELOADS = [
+    'second load',
+    'third load',
+];
 const FIGHT_NODE = {
     nodeId: 'n1_4',
     encounterId: 'patrol',
@@ -321,6 +325,16 @@ test('a re-pinned run keeps the kit it was born with when the class loadout move
     const context = LoadSavedRunContext(manager, SLOT);
     assertRepinned(context, manager, oldProfile);
     assert.equal(context.run.startingKitSnapshot.rightHand, OLD_RIGHT_HAND);
+    assert.equal(context.run.startingKitProfileHash, oldProfile.hash);
+    let reloaded = context;
+    for (const load of RELOADS)
+    {
+        manager.saveRun(reloaded.run, createRng(SEED), SLOT);
+        reloaded = LoadSavedRunContext(manager, SLOT);
+        assert.ok(reloaded.run, `${load}: ${reloaded.reason}`);
+        assert.equal(reloaded.run.startingKitSnapshot.rightHand, OLD_RIGHT_HAND);
+    }
+    assert.equal(nextFight(reloaded).gameProfile.hash, current.hash);
 });
 
 test('a re-pinned run holding a card the new profile dropped is archived as a dangling id', () =>

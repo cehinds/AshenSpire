@@ -804,7 +804,7 @@ export function createSaveManager(
         }
         normalizeRunAttributes(run, registries);
         // A re-pinned run keeps the kit it was born with, even if the class loadout moved since.
-        if (!repinning)
+        if (!repinning && !run.startingKitProfileHash)
         {
           if (gameModule(run, 'class-selection')?.mode === 'configured') {
             // A configured birth kit is pinned by the class pack, not the legacy

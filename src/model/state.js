@@ -870,6 +870,8 @@ export const RUN_SHAPE = [
   { key: 'class', type: 'string' },
   { key: 'startingKitId', type: 'string' },
   { key: 'startingKitSnapshot', type: 'object' },
+  // The profile hash a re-pinned run's starting kit was born on; the kit is not checked again.
+  { key: 'startingKitProfileHash', type: 'string', optional: true },
   // Optional as a pair only so pre-attribute saves can migrate as one block.
   { key: 'attributeMode', type: 'string', optional: true },
   { key: 'attributeModeSnapshot', type: 'object', optional: true },

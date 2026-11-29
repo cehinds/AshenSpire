@@ -146,6 +146,7 @@ export function RepinRunRules(run, registries, gameProfile, settings)
         reactionRules: RunReactionRules(reactionRulesVersion),
         levelRewardRuleSnapshot: RunLevelRewardRules(registries, gameProfile),
     };
+    run.startingKitProfileHash = run.startingKitProfileHash || run.gameProfile?.hash;
     run.gameProfile = RunGameProfile(gameProfile, false);
     for (const field of PROFILE_RULE_FIELDS)
     {
