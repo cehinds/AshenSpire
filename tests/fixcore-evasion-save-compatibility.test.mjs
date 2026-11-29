@@ -25,7 +25,7 @@ const preRegistryRuntime = 'sha256:777939d6ee4065a02491fcd7ff21fc2d9f44271a0d7f1
 const registryRuntime = 'sha256:c77d4f30494cb821fc66b9b9ef19b91fbb2c699633fe0137b72ab89d261ec831';
 const preScalingRuntime = 'sha256:eff6f5c38dcdba3c78d012bf55c8baf6fe703f664bc3f3416244b15d1fa07216';
 // Re-pinned at the stances.ruleset triangle switch (#3052); 86b335... is now in PREVIOUS_RUNTIMES.
-const catalogRuntime = 'sha256:50bca3f5a136f219a886509967f324fd7ababd118a8f9695dcd739d9c5037fb7';
+const catalogRuntime = 'sha256:f57e694c71de614e8766957469821f23a6206a4cde33d47b5fe3e89bccf7ad71';
 const preRegistrySave = () => gunzipSync(readFileSync(new URL('./fixtures/pre-registry-dev-7dff4b03-save.json.gz', import.meta.url))).toString('utf8');
 
 test('the real Dev 7dff4b03 save resumes its active fight without changing the old profile or policy', () => {

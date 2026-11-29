@@ -1,5 +1,5 @@
 # Weak (`status.weak`)
-Deals 25% less attack damage. 1 stack expires each turn.
-- Carried by: statuses on any entity; stacks add (decay: perTurnEnd). Numeric effect rows stay in `src/content/statuses.js`.
-- Lives in: `src/engine/combatCardTactics.js`; portable service is `service.json` (ops `applyStatus`, `removeStatus`).
-- Portability: portable for apply, remove and the `stacks` query (`{ f: 'stacks', of: 'target', status: 'weak' }`).
+Weak lowers the holder's attack rating while it lasts and fades one stack a turn.
+- Rules: When it attacks: attack rating ×0.75. At the start of its turn: lose 1 Weak.
+- Values: Attack rating multiplier 0.75; Damage dealt multiplier 0.75
+- Edit `content/source/features/modifiers/weak.json` (or Score Studio, Game content, Mechanics). This folder is generated.

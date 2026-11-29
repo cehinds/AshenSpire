@@ -1,5 +1,4 @@
 # Reach (`status.reach`)
-The holder's physical attacks have Reach: they hit a back-row or Retreat-stacked enemy without removing its Retreat stacks. 1 stack expires at the end of its owner's turn.
-- Carried by: statuses on any entity.
-- Lives in: `src/engine/bandRows.js` (`DefaultEnemyRow`).
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Reach lets the holder's physical attacks hit the back row and Retreat-stacked enemies.
+- Rules: When it attacks: hit the back row or a Retreat-stacked enemy and keep its Retreat. At the end of its turn: lose 1 Reach.
+- Edit `content/source/features/modifiers/reach.json` (or Score Studio, Game content, Mechanics). This folder is generated.
