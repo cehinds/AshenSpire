@@ -1,5 +1,6 @@
-// Rename all and name sets: Rename all turns Auto-name on for every card, after an optional saved set.
-// Restore names puts back Default names or a saved set; sets stay in the studio, never in an Export.
+// Rename all and name sets: Rename all turns Auto-name on for every card, after an optional
+// saved set. Restore names puts back Default names or a saved set; sets stay in the studio,
+// never in an Export.
 import {
     ApplyNameSet,
     CaptureNameSet,

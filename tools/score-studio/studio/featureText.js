@@ -3,7 +3,8 @@
 import { state } from './studioState.js';
 import { Capitalise, EscapeHtml, registries } from './studioCore.js';
 
-// ScoreCard part key (src/model/combatPower.js) and scoring.effects weight entry for each effect op.
+// ScoreCard part key (src/model/combatPower.js) and scoring.effects weight entry
+// for each effect op.
 export const EFFECT_SCORE_KEYS = Object.freeze({
     damage: {
         part: 'damage',
@@ -334,7 +335,10 @@ function addFeatureScoresHtml(info)
         : '';
 }
 
-/** { kind, title, does, scores, missing } for one feature: a status, keyword, tag, effect or cost. */
+/**
+ * { kind, title, does, scores, missing } for one feature:
+ * a status, keyword, tag, effect or cost.
+ */
 export function DescribeFeature(kind, id)
 {
     const describer = FEATURE_DESCRIBERS.get(kind);

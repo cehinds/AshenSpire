@@ -1,4 +1,5 @@
-// Auto-name: a card's convention name (CardName, trimmed to naming.card.limit), e.g. "Flame Bolt VII".
+// Auto-name: a card's convention name (CardName, trimmed to naming.card.limit),
+// e.g. "Flame Bolt VII".
 // Auto-named cards are renamed after every mutation, inside the same undo step.
 import { scoring as shippedScoring } from '../../../src/content/generated/scoring.js';
 import { CardNameParts, RankName } from '../../../src/model/combatPower.js';
@@ -7,11 +8,7 @@ import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { ScoreCardEntry } from './cardModel.js';
-import {
-    ClearNewDraft,
-    RefreshSubclassEdit,
-    SelectedCardDef,
-} from '../studio.js';
+import { ClearNewDraft, RefreshSubclassEdit, SelectedCardDef } from '../studio.js';
 import { UpdateCardTileInPlace } from './cardGallery.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import { SyncAllViews } from './views.js';
@@ -114,7 +111,10 @@ export function RomanFor(rank)
     return roman[rank] || '';
 }
 
-/** A config's naming with the shipped word tables under it, so an older config still names cards. */
+/**
+ * A config's naming with the shipped word tables under it,
+ * so an older config still names cards.
+ */
 export function NamingScoring(scoringRef)
 {
     const own = scoringRef?.naming;

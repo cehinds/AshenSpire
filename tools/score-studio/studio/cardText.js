@@ -152,9 +152,10 @@ export function ProjectEditedCard(def)
     {
         return def;
     }
+    const subject = projectionSubject(def, profile, content);
     try
     {
-        return Profile.projectGameCard(projectionSubject(def, profile, content), def.id) || def;
+        return Profile.projectGameCard(subject, def.id) || def;
     }
     catch
     {
@@ -205,7 +206,10 @@ export function TokenLabel(token)
     return status?.name || Capitalise(root);
 }
 
-/** Whether an edited card's text names a token it no longer fills; shipped cards are build-checked. */
+/**
+ * Whether an edited card's text names a token it no longer fills;
+ * shipped cards are build-checked.
+ */
 export function HasStaleText(def)
 {
     return Boolean(def._edited || def._custom) && StaleTextTokens(def).length > 0;
