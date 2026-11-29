@@ -119,10 +119,6 @@
     "tests/core-card-upgrade-invariants.test.mjs": [
       "real Core cards at ranks 1, 3 and 10: caps, the +100% guard, loseHp, cost rules and \"every step changes something\" hold for 10 seeds x 10 upgrades"
     ],
-    "tests/core2-enemy-budget-bundled.test.mjs": [
-      "bundled policy1 Fell Warden exposes and executes its affordable committed queue through the paid charge",
-      "bundled policy1 enemy reaction pays base at commit (after the player Advance persisted) and survives restore without double payment"
-    ],
     "tests/deck-view-damage-parity.test.mjs": [
       "a Necrotic spell face takes its element stage only for a Core holder"
     ],
