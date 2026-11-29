@@ -4514,6 +4514,7 @@
         "${charge.name}: a cost upgrade lowers what the fight charges": true,
         "${charge.name}: a cost cut starts from the charged price, fallback included": true,
         "${charge.name}: a multi-hit upgrade is offered only within the charged SP": true,
+        "${charge.name}: the mechanical projection prices with the registries' rules": true,
         "${charge.name}: the upgrade scorer reads the registries' charged field": true,
         "${charge.name}: a choice mode prices the fight's charged field": true,
         "${charge.name}: a profile-owned card projects the charged field": true,

@@ -9,6 +9,7 @@ import { ChoiceModeCard, projectCardBehavior } from '../src/engine/cardBehavior.
 import { cardPlayCosts, previewCard } from '../src/engine/combat.js';
 import { HeadlessCardFace } from '../src/model/autoBalance.js';
 import { applyUpgradeSteps } from '../src/model/cardUpgrade.js';
+import { ProjectCardMechanicalValues } from '../src/model/cardMechanicalProjection.js';
 import { CardDefinitionToScoreFace } from '../src/model/cardUpgradeCp.js';
 import {
     rollUpgradeOptions,
@@ -67,7 +68,7 @@ function engineRulesFor(charge)
     };
 }
 
-function combatFor(charge)
+function profileRegistriesFor(charge)
 {
     const profile = resolveGameProfile(FIXTURE.profile);
     const content = {
@@ -81,10 +82,15 @@ function combatFor(charge)
             FIXTURE.card,
         ],
     };
-    const registries = bindGameProfileRegistries(
+    return bindGameProfileRegistries(
         createRegistries(applyGameProfileToContent(content, profile)),
         profile,
     );
+}
+
+function combatFor(charge)
+{
+    const registries = profileRegistriesFor(charge);
     const run = createRunState({
         registries,
         classId: FIXTURE.run.classId,
@@ -253,6 +259,13 @@ for (const charge of FIXTURE.charges)
             return rollUpgradeOptions(offer.card, [], 0, rng, limits, offer.count);
         }).flat().some((step) => step.k === offer.stepKind);
         assert.equal(offered, offer.offeredWhenCharged[charge.chargedField]);
+    });
+
+    test(`${charge.name}: the mechanical projection prices with the registries' rules`, () =>
+    {
+        const registries = profileRegistriesFor(charge);
+        const projected = ProjectCardMechanicalValues(FIXTURE.card, { registries }).card;
+        assert.equal(projected.resourceCosts.sp, FIXTURE.card[charge.chargedField]);
     });
 
     test(`${charge.name}: the upgrade scorer reads the registries' charged field`, () =>
