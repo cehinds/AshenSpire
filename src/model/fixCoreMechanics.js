@@ -5,6 +5,11 @@ import { fixCoreMechanics as defaults } from '../content/generated/fixCoreMechan
 import { fixCoreProtection } from '../content/generated/fixCoreProtection.js';
 import { compileBindings, evaluateModifiers, queryBinding, parameterDefaults } from './mechanicsKernel.js';
 import { tFull } from './strings.js';
+import { FeatureCoreTooltip, FeatureStatusIds, FeatureValue } from './features/featureValues.js';
+
+const STAGGERED_FEATURE_ID = 'staggered';
+const STAGGERED_COMBAT_PART = 'parts.combat';
+const FEATURE_STATUS_IDS = FeatureStatusIds();
 import { ValidateSpellCostRules } from './spellCostRules.js';
 const mechanics = new Map(fixCoreProtection);
 const behaviorTags = new Set(fixCoreProtection.map(([, row]) => row.manifest.tag));
@@ -54,7 +59,8 @@ export function ReceiptPoiseLoss(receipt) {
   const base = receipt.poiseMitigationCost !== undefined ? (receipt.poiseMitigationCost || 0) : (receipt.poiseMitigated || 0);
   return Math.max(0, base + (receipt.poiseDrain || 0) - (receipt.poiseSpared || 0));
 }
-export const FIXCORE_STAGGERED_DEFAULTS = Object.freeze({ stance: true, staminaLoss: 1, vulnerableStacks: 1, extendOnly: true });
+// A fight saved without a staggered block reads the Staggered feature's own combat values.
+export const FIXCORE_STAGGERED_DEFAULTS = Object.freeze({ ...FeatureValue(STAGGERED_FEATURE_ID, STAGGERED_COMBAT_PART) });
 // Owner, 2026-10-19: Counter return = floor(returnFraction x incoming damage), Poise = floor(poiseFraction x return); with advantage
 // the return gains floor(advantageIncomingFraction x incoming), Poise uses advantagePoiseFraction and the owner gains
 // floor(advantageBlockFraction x incoming) Block. Enemy-turn reactions in an already matching stance cost handCostDiscount less SP (floor 0).
@@ -408,22 +414,12 @@ export function fixCoreStatusDefinition(ctx, id, baseDefinition, holder = null) 
   const facts = {
     weak: `Attack rating ×${rules.statuses.weakARMultiplier} while active.`,
     vulnerable: `Damage taken ×${rules.statuses.vulnerabilityMultiplier} while active.`,
-    staggered: `Poise broke: lose ${fixCoreStaggeredRules(rules).staminaLoss} Stamina next turn and gain ${fixCoreStaggeredRules(rules).vulnerableStacks} Vulnerable. Repeat breaks only extend Vulnerable.`,
     evade: FixCoreHitRollOff(rules) ? 'The next attack against you misses.' : `Each stack adds ${rules.accuracy.baseAC} + DEX to fixed Evasion. Only attacks roll.`,
     precision: `Each stack adds another multiple of your Precision score (attributes and level) to your Precision roll.`,
   };
   if (id === 'precision') row.tooltip = row.description = `${facts[id]} Applications add stacks. Expires at the end of the owner's turn unless the granting effect is Persistent. Does not increase damage.`;
-  else if (id === 'staggered') row.tooltip = row.description = facts[id];
-  else if (id === 'ward' && rules.ward?.routing === 'hpBuffer' && rules.ward?.hpPerStack > 0) {
-    const decay = rules.ward.decayPerTurn ?? rules.statuses.decayAmount;
-    row.tooltip = row.description = tFull('status.ward.tooltipHpBuffer', { hp: rules.ward.hpPerStack, decay, decayHp: decay * rules.ward.hpPerStack });
-  }
-  else if (id === 'ward' && rules.ward?.poisePerStack > 0) {
-    const tokens = { poise: rules.ward.poisePerStack, decay: rules.ward.decayPerTurn ?? rules.statuses.decayAmount };
-    row.tooltip = row.description = [tFull(rules.ward.routing === 'blockFirst' ? 'status.ward.tooltipBlockFirst' : 'status.ward.tooltipPoiseFirst', tokens),
-      ...(rules.ward.breaksAtZeroPoise ? [tFull('status.ward.breaks')] : [])].join(' ');
-  }
-  else if (id === 'barrier') { const per = ctx?.ratingsRules?.barrier?.poisePerStack ?? ctx?.registries?.balance?.combatRatings?.barrier?.poisePerStack ?? 5; row.tooltip = row.description = `Poise gained above your maximum. Each stack is +${per} maximum and current Poise. Lose ${rules.statuses.decayAmount} stack at the start of your turn, and its +${per} maximum Poise with it.`; }
+  // A status a feature file defines carries its own wording (content/source/features/).
+  else if (FEATURE_STATUS_IDS.has(id)) row.tooltip = row.description = FeatureCoreTooltip(id) ?? row.tooltip;
   else if (facts[id]) row.tooltip = row.description = `${facts[id]} Applications add stacks. Lose ${rules.statuses.decayAmount} stack at the start of the owner's turn each round.`;
   return row;
 }

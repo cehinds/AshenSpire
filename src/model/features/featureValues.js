@@ -4,6 +4,7 @@ import { featureCatalog } from '../../content/generated/featureCatalog.js';
 import { LookUpPath } from '../valuePath.js';
 
 const DAMAGE_STAGE_KIND = 'damageStage';
+const CORE_STATUS_PART = 'coreStatus';
 
 // The compiled feature `featureId`; throws on an unknown id so a typo fails loudly.
 export function FeatureEntry(featureId, catalog = featureCatalog)
@@ -25,6 +26,22 @@ export function FeatureValue(featureId, path, catalog = featureCatalog)
         throw new Error(`Feature '${featureId}' has no '${path}'`);
     }
     return value;
+}
+
+// Every status id a feature file defines.
+export function FeatureStatusIds(catalog = featureCatalog)
+{
+    const ids = Object.values(catalog.features)
+        .map(feature => feature.statusId)
+        .filter(Boolean);
+    return new Set(ids);
+}
+
+// The tooltip a status's feature gives it under the Core rules (`parts.coreStatus`), or null.
+export function FeatureCoreTooltip(statusId, catalog = featureCatalog)
+{
+    const feature = Object.values(catalog.features).find(entry => entry.statusId === statusId);
+    return feature?.parts?.[CORE_STATUS_PART]?.tooltip ?? null;
 }
 
 // True when feature `featureId` and everything it requires is switched on.
