@@ -70,7 +70,6 @@ const ATTACK_ICON_TYPES = Object.freeze([
     'strike',
 ]);
 export const LIVE_ID_PREFIX = '__studio_live_';
-
 // The studio's Card Type is the play style: the type plus the maneuver tag combatProfileFor reads.
 // Martial is the physical camp, Magic the spell camp.
 export const CARD_KINDS = Object.freeze([
@@ -152,7 +151,6 @@ const ActText = Object.freeze({
     prefix: 'editorDock.acts.actPrefix',
     beyond: 'editorDock.acts.beyond',
 });
-
 const refContexts = new Map();
 
 function tagsOf(def)

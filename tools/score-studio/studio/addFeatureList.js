@@ -107,20 +107,6 @@ function weightedTagOptions()
         .map(([key, weight]) => [`${TAG_VALUE_PREFIX}${key}`, `${weight.label || key} (${key})`]);
 }
 
-// The full Add Feature list, kept so the search box can rebuild the select with only the matches.
-export function PopulateAddFeatureDropdown()
-{
-    const statusIds = Object.keys(state.scoring.statuses || {}).sort();
-    const keywordIds = Object.keys(state.scoring.keywords || {}).sort();
-    StudioUi.addFeatureGroups = {
-        [StudioText(AddFeatureText.effectsGroup)]: ADD_FEATURE_EFFECT_OPS.map(effectOption),
-        [StudioText(AddFeatureText.statusesGroup)]: statusIds.map(statusOption),
-        [StudioText(AddFeatureText.keywordsGroup)]: keywordIds.map(keywordOption),
-        [StudioText(AddFeatureText.tagsGroup)]: weightedTagOptions(),
-    };
-    RenderAddFeatureOptions();
-}
-
 // Every word a search can match: the label, the id, and the feature's description and score text.
 function addFeatureSearchText(value, label)
 {
@@ -219,6 +205,20 @@ function pickSearchOption(select, words, previous, pickBest)
     select.value = best
         ? best.value
         : '';
+}
+
+// The full Add Feature list, kept so the search box can rebuild the select with only the matches.
+export function PopulateAddFeatureDropdown()
+{
+    const statusIds = Object.keys(state.scoring.statuses || {}).sort();
+    const keywordIds = Object.keys(state.scoring.keywords || {}).sort();
+    StudioUi.addFeatureGroups = {
+        [StudioText(AddFeatureText.effectsGroup)]: ADD_FEATURE_EFFECT_OPS.map(effectOption),
+        [StudioText(AddFeatureText.statusesGroup)]: statusIds.map(statusOption),
+        [StudioText(AddFeatureText.keywordsGroup)]: keywordIds.map(keywordOption),
+        [StudioText(AddFeatureText.tagsGroup)]: weightedTagOptions(),
+    };
+    RenderAddFeatureOptions();
 }
 
 // Rebuild the select from the search box: each search word must appear in the option's text.

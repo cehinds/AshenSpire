@@ -79,17 +79,6 @@ function studioCardFor(def)
     return state.cards.find(card => card.id === studioId) || def;
 }
 
-export function RankShiftOf(rank, baseRank)
-{
-    if (baseRank === undefined || baseRank === rank)
-    {
-        return RankShift.same;
-    }
-    return rank > baseRank
-        ? RankShift.up
-        : RankShift.down;
-}
-
 // naming.roman stops at X; a rank past it (Max Rank raised in Weights) shows as its number.
 function rankBadgeText(rank)
 {
@@ -133,22 +122,6 @@ function rankBadgeIn(container)
     badge.className = RANK_BADGE_CLASS;
     container.appendChild(badge);
     return badge;
-}
-
-export function SetRankBadge(container, def, sc = null)
-{
-    const badge = rankBadgeIn(container);
-    try
-    {
-        const parts = rankBadgeParts(def, sc);
-        badge.textContent = parts.text;
-        badge.title = parts.title;
-        badge.dataset.shift = parts.shift;
-    }
-    catch
-    {
-        badge.remove();
-    }
 }
 
 function cardFaceErrorHtml(def, error)
@@ -241,6 +214,33 @@ function appendLayerOverlay(def, container)
         }
     }
     container.appendChild(overlay);
+}
+
+export function RankShiftOf(rank, baseRank)
+{
+    if (baseRank === undefined || baseRank === rank)
+    {
+        return RankShift.same;
+    }
+    return rank > baseRank
+        ? RankShift.up
+        : RankShift.down;
+}
+
+export function SetRankBadge(container, def, sc = null)
+{
+    const badge = rankBadgeIn(container);
+    try
+    {
+        const parts = rankBadgeParts(def, sc);
+        badge.textContent = parts.text;
+        badge.title = parts.title;
+        badge.dataset.shift = parts.shift;
+    }
+    catch
+    {
+        badge.remove();
+    }
 }
 
 // One face path for the gallery, inspector, Art preview and sandbox hand.

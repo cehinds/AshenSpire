@@ -257,23 +257,6 @@ function viewActions(def)
     ];
 }
 
-// The card options menu beside the card. Each item runs the handler the rest of the Studio uses.
-export function CardMenuActions()
-{
-    const def = SelectedCardDef();
-    if (!def)
-    {
-        return [];
-    }
-    return [
-        ...cardActions(def),
-        menuSeparator(),
-        ...deckActions(def),
-        menuSeparator(),
-        ...viewActions(def),
-    ];
-}
-
 function dialogPart(selector)
 {
     return StudioUi.cardJsonDialog.querySelector(selector);
@@ -302,28 +285,6 @@ function createCardJsonDialog()
     dialogPart(DialogSelector.apply).addEventListener(CLICK_EVENT, ApplyCardJson);
 }
 
-// View or edit one card as JSON.
-export function OpenCardJson(id)
-{
-    const def = state.cards.find(card => card.id === id);
-    if (!def)
-    {
-        return;
-    }
-    if (!StudioUi.cardJsonDialog)
-    {
-        createCardJsonDialog();
-    }
-    StudioUi.cardJsonDialog.dataset.cardId = id;
-    dialogPart(DialogSelector.title).textContent = StudioText(
-        JsonText.title,
-        { name: def.name || id },
-    );
-    dialogPart(DialogSelector.text).value = JSON.stringify(shownFields(def), null, JSON_INDENT);
-    dialogPart(DialogSelector.error).textContent = '';
-    StudioUi.cardJsonDialog.showModal();
-}
-
 function isEffectObject(effect)
 {
     return effect && typeof effect === 'object' && !Array.isArray(effect)
@@ -347,31 +308,6 @@ function isTextList(list)
     return Array.isArray(list) && !list.some(item => typeof item !== 'string');
 }
 
-// Shape checks the Studio's renderers rely on, reported before anything changes.
-export function CardJsonProblem(card)
-{
-    const effectsError = card.effects !== undefined
-        ? effectsProblem(card.effects)
-        : '';
-    if (effectsError)
-    {
-        return effectsError;
-    }
-    if (card.tags !== undefined && !isTextList(card.tags))
-    {
-        return StudioText(JsonText.tagsList);
-    }
-    if (card.name !== undefined && typeof card.name !== 'string')
-    {
-        return StudioText(JsonText.nameText);
-    }
-    if (card.textTemplate !== undefined && typeof card.textTemplate !== 'string')
-    {
-        return StudioText(JsonText.textTemplateText);
-    }
-    return '';
-}
-
 function isJsonObject(value)
 {
     return value && typeof value === 'object' && !Array.isArray(value);
@@ -389,13 +325,6 @@ function scoringProblem(card)
         return StudioText(JsonText.notCard, { message: error.message });
     }
     return '';
-}
-
-// The JSON dialog's checks for a template's card: shape first, then a scoring dry run on a copy.
-export function TemplateCardProblem(card)
-{
-    const visible = shownFields(card || {});
-    return CardJsonProblem(visible) || scoringProblem(visible);
 }
 
 // The JSON's problem, or '' when it can apply.
@@ -527,6 +456,77 @@ function applyValidCardJson(id, next, error)
     }
     StudioUi.cardJsonDialog.close();
     Toast(StudioText(JsonText.applied, { name: next.name || id }));
+}
+
+// The card options menu beside the card. Each item runs the handler the rest of the Studio uses.
+export function CardMenuActions()
+{
+    const def = SelectedCardDef();
+    if (!def)
+    {
+        return [];
+    }
+    return [
+        ...cardActions(def),
+        menuSeparator(),
+        ...deckActions(def),
+        menuSeparator(),
+        ...viewActions(def),
+    ];
+}
+
+// View or edit one card as JSON.
+export function OpenCardJson(id)
+{
+    const def = state.cards.find(card => card.id === id);
+    if (!def)
+    {
+        return;
+    }
+    if (!StudioUi.cardJsonDialog)
+    {
+        createCardJsonDialog();
+    }
+    StudioUi.cardJsonDialog.dataset.cardId = id;
+    dialogPart(DialogSelector.title).textContent = StudioText(
+        JsonText.title,
+        { name: def.name || id },
+    );
+    dialogPart(DialogSelector.text).value = JSON.stringify(shownFields(def), null, JSON_INDENT);
+    dialogPart(DialogSelector.error).textContent = '';
+    StudioUi.cardJsonDialog.showModal();
+}
+
+// Shape checks the Studio's renderers rely on, reported before anything changes.
+export function CardJsonProblem(card)
+{
+    const effectsError = card.effects !== undefined
+        ? effectsProblem(card.effects)
+        : '';
+    if (effectsError)
+    {
+        return effectsError;
+    }
+    if (card.tags !== undefined && !isTextList(card.tags))
+    {
+        return StudioText(JsonText.tagsList);
+    }
+    if (card.name !== undefined && typeof card.name !== 'string')
+    {
+        return StudioText(JsonText.nameText);
+    }
+    if (card.textTemplate !== undefined && typeof card.textTemplate !== 'string')
+    {
+        return StudioText(JsonText.textTemplateText);
+    }
+    return '';
+}
+
+// The JSON dialog's checks for a template's card: shape first, then a scoring dry run on a copy.
+export function TemplateCardProblem(card)
+{
+    const visible = shownFields(card || {});
+    return CardJsonProblem(visible) || scoringProblem(visible);
 }
 
 export function ApplyCardJson()

@@ -145,13 +145,6 @@ function statusDisplayName(status)
         : status;
 }
 
-export function ShownTagsOf(def)
-{
-    return (def.tags || []).filter(tag =>
-        !HIDDEN_TAG_PREFIXES.some(prefix => tag.startsWith(prefix))
-    );
-}
-
 function byId(id)
 {
     return document.getElementById(id);
@@ -455,6 +448,13 @@ function renderFeatureList(def, sc)
         empty.textContent = StudioText(RowText.empty);
         list.appendChild(empty);
     }
+}
+
+export function ShownTagsOf(def)
+{
+    return (def.tags || []).filter(tag =>
+        !HIDDEN_TAG_PREFIXES.some(prefix => tag.startsWith(prefix))
+    );
 }
 
 export function RenderInspector()
