@@ -147,7 +147,7 @@ The four commands read three JSON files in `tools/owner/`. No code edit is neede
 | --- | --- |
 | Which build, check and test steps run, and in what order | `ownerTools.json` (`buildSteps`, `checkSteps`, `testSteps`) |
 | Branch prefix, base branch, flags, limits, backup folder | `ownerTools.json` (`git`, `flags`, `limits`, `files`) |
-| Which folders count as game content | `ownerTools.json` (`editableRoots`, `editableExtensions`) |
+| Which folders count as game content | `ownerTools.json` (`editableRoots`, `editableFiles`, `editableExtensions`) |
 | Any message the commands print, the pull request text, the changelog line | `ownerText.json` |
 | How a commit names a change ("Raise X 5→6") | `ownerDiff.json` (`phrases`) |
 
