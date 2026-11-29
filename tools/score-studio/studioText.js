@@ -2,11 +2,29 @@
 // Keys are dot paths, area first; {tokens} fill through the game's one template filler.
 import { FillTemplate } from '../../src/model/textTemplate.js';
 import { LookUpPath } from '../../src/model/valuePath.js';
+import editorDockText from './studioText/editorDock.json' with { type: 'json' };
+import galleryText from './studioText/gallery.json' with { type: 'json' };
 import menusText from './studioText/menus.json' with { type: 'json' };
+import toolsDialogsText from './studioText/toolsDialogs.json' with { type: 'json' };
+import cardsTabText from './studioText/cardsTab.json' with { type: 'json' };
+import itemsTabText from './studioText/itemsTab.json' with { type: 'json' };
+import weightsTabText from './studioText/weightsTab.json' with { type: 'json' };
+import artTabText from './studioText/artTab.json' with { type: 'json' };
+import sandboxTabText from './studioText/sandboxTab.json' with { type: 'json' };
+import dialogsText from './studioText/dialogs.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
     {
+        editorDock: editorDockText,
+        gallery: galleryText,
         menus: menusText,
+        toolsDialogs: toolsDialogsText,
+        cardsTab: cardsTabText,
+        itemsTab: itemsTabText,
+        weightsTab: weightsTabText,
+        artTab: artTabText,
+        sandboxTab: sandboxTabText,
+        dialogs: dialogsText,
     },
 );
 

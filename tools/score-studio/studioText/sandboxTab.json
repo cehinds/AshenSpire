@@ -1,0 +1,32 @@
+{
+  "$note": "Words of Score Studio's Combat Sandbox tab (A/B slots, scenario controls, hand and log) and the Effects Timing tab's frame. The class picker uses cardsTab.json's class words.",
+  "slots": {
+    "$note": "The A/B slot menu, the active slot pill and the Apply button.",
+    "menu": "Slots ▾",
+    "saveA": "Save to A",
+    "loadA": "Load A",
+    "saveB": "Save to B",
+    "loadB": "Load B",
+    "active": "Draft",
+    "apply": "Apply"
+  },
+  "scenario": {
+    "$note": "The class and enemy pickers and the turn buttons.",
+    "class": "Class ",
+    "enemy": "Enemy ",
+    "refill": "Refill SP/MP",
+    "refillTip": "Top up SP and MP to test high-cost cards",
+    "reset": "Reset",
+    "endTurn": "End Turn"
+  },
+  "arena": {
+    "$note": "The hand and combat log section headings.",
+    "hand": "Hand: tap a card to play. Your edited card is first.",
+    "log": "Combat Log"
+  },
+  "effects": {
+    "$note": "The Effects Timing tab: its standalone preview link and the frame that holds the editor.",
+    "openPreview": "Open standalone preview",
+    "frame": "Recipient effects timing editor"
+  }
+}

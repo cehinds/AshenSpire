@@ -93,56 +93,56 @@
         <div class="cards-gallery-pane">
           <div class="filter-bar">
             <div class="filter-row">
-              <input id="card-search" type="search" placeholder="Search cards by name, tag, effect" aria-label="Search cards" />
-              <select id="gallery-type-cards" class="gallery-content-type" aria-label="Content type"><option value="cards">Cards</option><option value="items">Items</option></select>
-              <button id="btn-filters" class="s-btn" aria-haspopup="dialog" aria-controls="card-filters-modal">Filters <span id="filter-count" class="badge hidden">0</span></button>
-              <button id="btn-new-card" class="s-btn s-btn-primary">+ New</button>
+              <input id="card-search" type="search" data-text-placeholder="cardsTab.gallery.searchPlaceholder" data-text-aria-label="cardsTab.gallery.searchLabel" />
+              <select id="gallery-type-cards" class="gallery-content-type" data-text-aria-label="cardsTab.gallery.contentType"><option value="cards" data-text="cardsTab.gallery.contentCards"></option><option value="items" data-text="cardsTab.gallery.contentItems"></option></select>
+              <button id="btn-filters" class="s-btn" aria-haspopup="dialog" aria-controls="card-filters-modal" data-text="cardsTab.gallery.filters"><span id="filter-count" class="badge hidden">0</span></button>
+              <button id="btn-new-card" class="s-btn s-btn-primary" data-text="cardsTab.gallery.newCard"></button>
               <span class="studio-muted pool-label pool-label-row"></span>
             </div>
             <div class="filter-row names-row studio-toolbar-parking">
-              <button id="btn-auto-balance-cards" class="s-btn s-btn-primary" type="button" title="Deterministically rebalance cards to hit rank and rarity quotas">Rebalance power…</button>
-              <button id="btn-generate-cards" class="s-btn" type="button" title="Make a pool of cards at exact combat power from the weights and your settings. Nothing reaches the game until Export.">Generate cards…</button>
-              <button id="btn-subclass-lists" class="s-btn" type="button" title="Generate, review, and export the twelve subclass card lists">Subclass lists…</button>
-              <button id="btn-open-decks" class="s-btn" type="button" title="Open your decks and subclass lists">Decks…</button>
+              <button id="btn-auto-balance-cards" class="s-btn s-btn-primary" type="button" data-text-title="cardsTab.toolbar.rebalanceTip" data-text="cardsTab.gallery.rebalance"></button>
+              <button id="btn-generate-cards" class="s-btn" type="button" data-text-title="cardsTab.toolbar.generateTip" data-text="cardsTab.toolbar.generate"></button>
+              <button id="btn-subclass-lists" class="s-btn" type="button" data-text-title="cardsTab.toolbar.subclassListsTip" data-text="cardsTab.toolbar.subclassLists"></button>
+              <button id="btn-open-decks" class="s-btn" type="button" data-text-title="cardsTab.toolbar.decksTip" data-text="cardsTab.toolbar.decks"></button>
               <div class="studio-menu">
-                <button id="btn-card-tools-menu" class="s-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="card-tools-menu">Tools ▾</button>
+                <button id="btn-card-tools-menu" class="s-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="card-tools-menu" data-text="cardsTab.gallery.toolsMenu"></button>
                 <div id="card-tools-menu" class="studio-menu-panel" hidden>
-                  <button id="btn-batch-generate-cards" class="menu-item" type="button" title="Batch procedurally generate cards with optional criteria">Batch Generate…</button>
-                  <button id="btn-custom-decks" class="menu-item" type="button" title="Create and manage custom decks, custom classes, and JSON exports">Decks &amp; Classes…</button>
+                  <button id="btn-batch-generate-cards" class="menu-item" type="button" data-text-title="cardsTab.toolbar.batchGenerateTip" data-text="cardsTab.gallery.batchGenerate"></button>
+                  <button id="btn-custom-decks" class="menu-item" type="button" data-text-title="cardsTab.toolbar.customDecksTip" data-text="cardsTab.toolbar.customDecks"></button>
                 </div>
               </div>
               <div class="studio-menu">
-                <button id="btn-card-names-menu" class="s-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="card-names-menu">Names ▾</button>
+                <button id="btn-card-names-menu" class="s-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="card-names-menu" data-text="cardsTab.toolbar.namesMenu"></button>
                 <div id="card-names-menu" class="studio-menu-panel" hidden>
-                  <button id="btn-rename-all" class="menu-item" type="button" title="Turn Auto-name on for every card, so each shows its convention name. Nothing reaches the game until Export.">Rename all</button>
-                  <button id="btn-save-names" class="menu-item" type="button" title="Save every card's current name to a JSON file (same file name as last time)">Save names</button>
-                  <button id="btn-save-names-as" class="menu-item" type="button" title="Save every card's current name to a new JSON file you name">Save as…</button>
-                  <label class="menu-item s-file-btn" title="Load card names from a JSON file: they are added to Restore names and given to the cards">Load names…<input id="input-load-names" type="file" accept=".json,application/json" hidden /></label>
+                  <button id="btn-rename-all" class="menu-item" type="button" data-text-title="cardsTab.toolbar.renameAllTip" data-text="cardsTab.gallery.renameAll"></button>
+                  <button id="btn-save-names" class="menu-item" type="button" data-text-title="cardsTab.toolbar.saveNamesTip" data-text="cardsTab.toolbar.saveNames"></button>
+                  <button id="btn-save-names-as" class="menu-item" type="button" data-text-title="cardsTab.toolbar.saveNamesAsTip" data-text="cardsTab.toolbar.saveNamesAs"></button>
+                  <label class="menu-item s-file-btn" data-text-title="cardsTab.toolbar.loadNamesTip" data-text="cardsTab.toolbar.loadNames"><input id="input-load-names" type="file" accept=".json,application/json" hidden /></label>
                 </div>
               </div>
               <div class="studio-menu">
-                <button id="btn-restore-names" class="s-btn" title="Put back Default names or a saved set of names" aria-haspopup="true" aria-expanded="false" aria-controls="restore-names-menu">Restore names ▾</button>
+                <button id="btn-restore-names" class="s-btn" data-text-title="cardsTab.toolbar.restoreNamesTip" aria-haspopup="true" aria-expanded="false" aria-controls="restore-names-menu" data-text="cardsTab.toolbar.restoreNames"></button>
                 <div id="restore-names-menu" class="studio-menu-panel restore-names-panel" hidden>
-                  <div id="restore-names-list" class="restore-names-list" role="radiogroup" aria-label="Name sets"></div>
-                  <button id="btn-restore-names-apply" class="s-btn s-btn-primary" type="button" title="Give every card the chosen names and turn Auto-name off">Restore</button>
+                  <div id="restore-names-list" class="restore-names-list" role="radiogroup" data-text-aria-label="cardsTab.toolbar.nameSets"></div>
+                  <button id="btn-restore-names-apply" class="s-btn s-btn-primary" type="button" data-text-title="cardsTab.toolbar.restoreTip" data-text="cardsTab.toolbar.restore"></button>
                 </div>
               </div>
-              <select id="filter-deck" aria-label="Card deck list" title="Filter and open a deck list">
-                <option value="all">All</option>
+              <select id="filter-deck" data-text-aria-label="cardsTab.toolbar.deckList" data-text-title="cardsTab.gallery.deckListTip">
+                <option value="all" data-text="cardsTab.gallery.deckAll"></option>
               </select>
             </div>
           </div>
           <div id="cards-art-loading" class="studio-loading-bar" role="status" aria-live="polite" hidden>
             <span class="studio-loading-spinner studio-loading-spinner-sm" aria-hidden="true"></span>
-            <span id="cards-art-loading-text" class="studio-loading-bar-text">Loading card art…</span>
+            <span id="cards-art-loading-text" class="studio-loading-bar-text" data-text="cardsTab.loading.art"></span>
             <div class="studio-loading-progress" aria-hidden="true"><div id="cards-art-loading-fill" class="studio-loading-progress-fill"></div></div>
           </div>
           <div id="cards-loading" class="studio-loading-state" role="status" aria-live="polite" aria-busy="true">
             <div class="studio-loading-head">
               <div class="studio-loading-spinner" aria-hidden="true"></div>
               <div class="studio-loading-copy">
-                <strong id="cards-loading-title">Loading cards…</strong>
-                <span id="cards-loading-detail" class="studio-muted">Loading studio modules and card pool…</span>
+                <strong id="cards-loading-title" data-text="cardsTab.loading.title"></strong>
+                <span id="cards-loading-detail" class="studio-muted" data-text="cardsTab.loading.detail"></span>
               </div>
             </div>
             <div class="studio-loading-skeletons" aria-hidden="true">
@@ -157,11 +157,11 @@
           <div id="cards-grid" class="cards-grid" hidden></div>
         </div>
 
-        <div id="inspector-resizer" class="inspector-resizer" title="Drag to resize the inspector" role="separator" aria-orientation="vertical"></div>
+        <div id="inspector-resizer" class="inspector-resizer" data-text-title="cardsTab.gallery.resizerTip" role="separator" aria-orientation="vertical"></div>
 
-        <aside id="card-inspector" class="card-inspector" aria-label="Card inspector">
+        <aside id="card-inspector" class="card-inspector" data-text-aria-label="cardsTab.inspector.label">
           <div class="inspector-sheet-head">
-            <button id="btn-inspector-back" class="s-btn">← Cards</button>
+            <button id="btn-inspector-back" class="s-btn" data-text="cardsTab.inspector.back"></button>
             <strong id="inspector-sheet-title"></strong>
           </div>
           <div class="inspector-preview-wrap">
@@ -172,85 +172,85 @@
 
           <details class="inspector-section" data-section="basics" open>
             <summary class="section-head">
-              <h3>Card Basics</h3>
+              <h3 data-text="cardsTab.basics.heading"></h3>
               <div class="inspector-card-actions">
-                <button id="btn-send-sandbox" class="s-btn">Test in Sandbox</button>
+                <button id="btn-send-sandbox" class="s-btn" data-text="cardsTab.basics.sendSandbox"></button>
                 <div class="studio-menu">
-                  <button id="btn-card-actions" class="s-btn s-btn-icon" title="Card actions" aria-label="Card actions" aria-haspopup="true" aria-expanded="false" aria-controls="card-actions-menu">⋯</button>
+                  <button id="btn-card-actions" class="s-btn s-btn-icon" data-text-title="cardsTab.basics.actions" data-text-aria-label="cardsTab.basics.actions" aria-haspopup="true" aria-expanded="false" aria-controls="card-actions-menu" data-text="cardsTab.basics.actionsIcon"></button>
                   <div id="card-actions-menu" class="studio-menu-panel is-right" hidden>
-                    <button id="btn-duplicate-card" class="menu-item">Duplicate card</button>
-                    <button id="btn-reset-card" class="menu-item hidden">Reset edits on this card</button>
-                    <button id="btn-delete-card" class="menu-item hidden">Delete custom card</button>
+                    <button id="btn-duplicate-card" class="menu-item" data-text="cardsTab.basics.duplicate"></button>
+                    <button id="btn-reset-card" class="menu-item hidden" data-text="cardsTab.basics.reset"></button>
+                    <button id="btn-delete-card" class="menu-item hidden" data-text="cardsTab.basics.delete"></button>
                   </div>
                 </div>
               </div>
             </summary>
             <div class="form-grid">
               <div class="form-wide">
-                <label for="edit-name">Name</label>
+                <label for="edit-name" data-text="cardsTab.basics.name"></label>
                 <div class="name-input-row">
                   <input id="edit-name" type="text" />
-                  <label class="studio-switch" title="Generate the name from the card's main effect, its noun and its rank, and keep it up to date as you edit"><input id="toggle-auto-name" type="checkbox" role="switch" /> Generate</label>
+                  <label class="studio-switch" data-text-title="cardsTab.basics.autoNameTip" data-text-end="cardsTab.basics.autoName"><input id="toggle-auto-name" type="checkbox" role="switch" /></label>
                 </div>
                 <span id="name-hint" class="studio-muted name-hint"></span>
               </div>
-              <label><span class="cost-label">Card Type <span id="field-score-type" class="feature-score"></span></span>
+              <label><span class="cost-label" data-text="cardsTab.basics.type"><span id="field-score-type" class="feature-score"></span></span>
                 <select id="edit-type">
-                  <option value="attack">Attack</option>
-                  <option value="skill">Skill</option>
-                  <option value="spell">Spell</option>
-                  <option value="sweep">Sweep</option>
-                  <option value="counter">Counter</option>
-                  <option value="defend">Defend</option>
-                  <option value="power">Power</option>
-                  <option value="curse">Curse</option>
-                  <option value="status">Status</option>
+                  <option value="attack" data-text="cardsTab.cardTypes.attack"></option>
+                  <option value="skill" data-text="cardsTab.cardTypes.skill"></option>
+                  <option value="spell" data-text="cardsTab.cardTypes.spell"></option>
+                  <option value="sweep" data-text="cardsTab.cardTypes.sweep"></option>
+                  <option value="counter" data-text="cardsTab.cardTypes.counter"></option>
+                  <option value="defend" data-text="cardsTab.cardTypes.defend"></option>
+                  <option value="power" data-text="cardsTab.cardTypes.power"></option>
+                  <option value="curse" data-text="cardsTab.cardTypes.curse"></option>
+                  <option value="status" data-text="cardsTab.cardTypes.status"></option>
                 </select>
               </label>
-              <label><span class="cost-label">Class <span id="field-score-class" class="feature-score"></span></span>
+              <label><span class="cost-label" data-text="cardsTab.basics.class"><span id="field-score-class" class="feature-score"></span></span>
                 <select id="edit-class">
-                  <option value="colorless">Colorless</option>
-                  <option value="reaver">Reaver</option>
-                  <option value="rogue">Rogue</option>
-                  <option value="starseer">Starseer</option>
-                  <option value="herald">Herald</option>
+                  <option value="colorless" data-text="cardsTab.classes.colorless"></option>
+                  <option value="reaver" data-text="cardsTab.classes.reaver"></option>
+                  <option value="rogue" data-text="cardsTab.classes.rogue"></option>
+                  <option value="starseer" data-text="cardsTab.classes.starseer"></option>
+                  <option value="herald" data-text="cardsTab.classes.herald"></option>
                 </select>
               </label>
-              <label><span class="cost-label">Rarity <span id="field-score-rarity" class="feature-score"></span></span>
+              <label><span class="cost-label" data-text="cardsTab.basics.rarity"><span id="field-score-rarity" class="feature-score"></span></span>
                 <select id="edit-rarity">
-                  <option value="starter">Starter</option>
-                  <option value="common">Common</option>
-                  <option value="uncommon">Uncommon</option>
-                  <option value="rare">Rare</option>
-                  <option value="boss">Boss</option>
+                  <option value="starter" data-text="cardsTab.rarities.starter"></option>
+                  <option value="common" data-text="cardsTab.rarities.common"></option>
+                  <option value="uncommon" data-text="cardsTab.rarities.uncommon"></option>
+                  <option value="rare" data-text="cardsTab.rarities.rare"></option>
+                  <option value="boss" data-text="cardsTab.rarities.boss"></option>
                 </select>
               </label>
-              <div class="studio-field"><span class="cost-label">School <span id="field-score-camp" class="feature-score"></span></span>
+              <div class="studio-field"><span class="cost-label" data-text="cardsTab.basics.school"><span id="field-score-camp" class="feature-score"></span></span>
                 <div class="school-checks">
-                  <label class="studio-check"><input id="edit-martial" type="checkbox" /> Martial</label>
-                  <label class="studio-check"><input id="edit-magic" type="checkbox" /> Magic</label>
+                  <label class="studio-check" data-text-end="cardsTab.basics.martial"><input id="edit-martial" type="checkbox" /></label>
+                  <label class="studio-check" data-text-end="cardsTab.basics.magic"><input id="edit-magic" type="checkbox" /></label>
                 </div>
               </div>
-              <label><span class="cost-label">Target <span id="field-score-target" class="feature-score"></span></span>
+              <label><span class="cost-label" data-text="cardsTab.basics.target"><span id="field-score-target" class="feature-score"></span></span>
                 <select id="edit-target">
-                  <option value="enemy">Single Enemy</option>
-                  <option value="allEnemies">All Enemies</option>
-                  <option value="randomEnemy">Random Enemy</option>
-                  <option value="self">Self</option>
-                  <option value="ally">Single Ally</option>
-                  <option value="allAllies">All Allies</option>
+                  <option value="enemy" data-text="cardsTab.targets.enemy"></option>
+                  <option value="allEnemies" data-text="cardsTab.targets.allEnemies"></option>
+                  <option value="randomEnemy" data-text="cardsTab.targets.randomEnemy"></option>
+                  <option value="self" data-text="cardsTab.targets.self"></option>
+                  <option value="ally" data-text="cardsTab.targets.ally"></option>
+                  <option value="allAllies" data-text="cardsTab.targets.allAllies"></option>
                 </select>
               </label>
-              <label><span class="cost-label">SP Cost <span id="cost-score-sp" class="feature-score"></span></span><input id="edit-sp" type="number" min="0" max="10" /></label>
-              <label><span class="cost-label">MP Cost <span id="cost-score-mp" class="feature-score"></span></span><input id="edit-mp" type="number" min="0" max="10" /></label>
-              <label><span class="cost-label">HP Cost <span id="cost-score-hp" class="feature-score"></span></span><input id="edit-loseHp" type="number" min="0" max="50" /></label>
+              <label><span class="cost-label" data-text="cardsTab.basics.spCost"><span id="cost-score-sp" class="feature-score"></span></span><input id="edit-sp" type="number" min="0" max="10" /></label>
+              <label><span class="cost-label" data-text="cardsTab.basics.mpCost"><span id="cost-score-mp" class="feature-score"></span></span><input id="edit-mp" type="number" min="0" max="10" /></label>
+              <label><span class="cost-label" data-text="cardsTab.basics.hpCost"><span id="cost-score-hp" class="feature-score"></span></span><input id="edit-loseHp" type="number" min="0" max="50" /></label>
               <div class="form-wide">
                 <div class="text-auto-row">
-                  <label for="edit-text">Card text</label>
-                  <label class="studio-toggle" title="Rewrite the card text from its effects as you edit its features"><input id="toggle-auto-text" type="checkbox" /> Auto</label>
+                  <label for="edit-text" data-text="cardsTab.basics.text"></label>
+                  <label class="studio-toggle" data-text-title="cardsTab.basics.autoTextTip" data-text-end="cardsTab.basics.autoText"><input id="toggle-auto-text" type="checkbox" /></label>
                 </div>
                 <textarea id="edit-text" rows="3" spellcheck="true"></textarea>
-                <span class="studio-muted text-hint">Use {tokens} like {damage} or {frail} to show the card's numbers. <button id="btn-text-from-effects" class="link-btn" type="button" title="Replace the text with one written from the card's effects">Write from effects</button></span>
+                <span class="studio-muted text-hint" data-text="cardsTab.basics.textHint"><button id="btn-text-from-effects" class="link-btn" type="button" data-text-title="cardsTab.basics.textFromEffectsTip" data-text="cardsTab.basics.textFromEffects"></button></span>
                 <div id="text-warnings" class="text-warnings" role="status"></div>
               </div>
             </div>
@@ -258,45 +258,45 @@
 
           <details class="inspector-section" data-section="features" open>
             <summary class="section-head">
-              <h3>Active Features</h3>
+              <h3 data-text="cardsTab.features.heading"></h3>
             </summary>
             <div class="add-feature-bar">
-              <input type="search" id="add-feature-search" placeholder="Search features" aria-label="Search features to add" autocomplete="off" />
-              <select id="add-feature-select" aria-label="Add feature to card">
-                <option value="">+ Add Effect, Status, Keyword, or Tag...</option>
+              <input type="search" id="add-feature-search" data-text-placeholder="cardsTab.features.searchPlaceholder" data-text-aria-label="cardsTab.features.searchLabel" autocomplete="off" />
+              <select id="add-feature-select" data-text-aria-label="cardsTab.features.addLabel">
+                <option value="" data-text="cardsTab.features.addPrompt"></option>
               </select>
-              <button id="btn-add-feature" class="s-btn" type="button">Add</button>
+              <button id="btn-add-feature" class="s-btn" type="button" data-text="cardsTab.features.add"></button>
             </div>
             <div id="add-feature-desc" class="add-feature-desc studio-muted" role="status"></div>
             <div class="quick-add-chips" id="quick-add-chips">
-              <button type="button" class="q-chip" data-quick-add="effect:damage">+ Damage</button>
-              <button type="button" class="q-chip" data-quick-add="effect:block">+ Block</button>
-              <button type="button" class="q-chip" data-quick-add="status:ward">+ Ward</button>
-              <button type="button" class="q-chip" data-quick-add="status:barrier">+ Bonus Poise</button>
-              <button type="button" class="q-chip" data-quick-add="effect:poiseDamage">+ Poise Dmg</button>
-              <button type="button" class="q-chip" data-quick-add="effect:draw">+ Draw</button>
-              <button type="button" class="q-chip" data-quick-add="status:burn">+ Burn</button>
-              <button type="button" class="q-chip" data-quick-add="status:venom">+ Venom</button>
-              <button type="button" class="q-chip" data-quick-add="kw:exhaust">+ Exhaust</button>
-              <button type="button" class="q-chip" data-quick-add="kw:retain">+ Retain</button>
+              <button type="button" class="q-chip" data-quick-add="effect:damage" data-text="cardsTab.quickAdd.damage"></button>
+              <button type="button" class="q-chip" data-quick-add="effect:block" data-text="cardsTab.quickAdd.block"></button>
+              <button type="button" class="q-chip" data-quick-add="status:ward" data-text="cardsTab.quickAdd.ward"></button>
+              <button type="button" class="q-chip" data-quick-add="status:barrier" data-text="cardsTab.quickAdd.barrier"></button>
+              <button type="button" class="q-chip" data-quick-add="effect:poiseDamage" data-text="cardsTab.quickAdd.poiseDamage"></button>
+              <button type="button" class="q-chip" data-quick-add="effect:draw" data-text="cardsTab.quickAdd.draw"></button>
+              <button type="button" class="q-chip" data-quick-add="status:burn" data-text="cardsTab.quickAdd.burn"></button>
+              <button type="button" class="q-chip" data-quick-add="status:venom" data-text="cardsTab.quickAdd.venom"></button>
+              <button type="button" class="q-chip" data-quick-add="kw:exhaust" data-text="cardsTab.quickAdd.exhaust"></button>
+              <button type="button" class="q-chip" data-quick-add="kw:retain" data-text="cardsTab.quickAdd.retain"></button>
             </div>
             <div id="active-features-list" class="active-features-list"></div>
           </details>
 
           <details class="inspector-section" data-section="override" open>
             <summary class="section-head">
-              <h3>Scoring Override</h3>
-              <label class="studio-toggle"><input id="edit-override-enabled" type="checkbox" /> Enable override</label>
+              <h3 data-text="cardsTab.override.heading"></h3>
+              <label class="studio-toggle" data-text-end="cardsTab.override.enable"><input id="edit-override-enabled" type="checkbox" /></label>
             </summary>
             <div id="override-fields" class="form-grid hidden">
-              <label>Override Rank <input id="edit-override-rank" type="number" min="0" max="10" placeholder="auto" /></label>
-              <label>Override CP <input id="edit-override-cp" type="number" placeholder="auto" /></label>
+              <label data-text="cardsTab.override.rank"><input id="edit-override-rank" type="number" min="0" max="10" data-text-placeholder="cardsTab.override.auto" /></label>
+              <label data-text="cardsTab.override.cp"><input id="edit-override-cp" type="number" data-text-placeholder="cardsTab.override.auto" /></label>
             </div>
           </details>
 
           <details class="inspector-section" data-section="breakdown" open>
             <summary class="section-head">
-              <h3>Score Breakdown</h3>
+              <h3 data-text="cardsTab.breakdown.heading"></h3>
             </summary>
             <div id="score-parts-list" class="score-parts-list"></div>
           </details>
@@ -310,21 +310,21 @@
         <div class="cards-gallery-pane">
           <div class="filter-bar">
             <div class="filter-row">
-              <input id="item-filter-search" type="search" placeholder="Search weapons, armours, relics, traits..." />
-              <select id="gallery-type-items" class="gallery-content-type" aria-label="Content type"><option value="cards">Cards</option><option value="items" selected>Items</option></select>
-              <button id="btn-item-filters" class="s-btn" type="button" aria-haspopup="dialog" aria-controls="item-filters-modal">Filters <span id="item-filter-count" class="badge hidden">0</span></button>
-              <select id="filter-item-deck" aria-label="Item deck list" title="Filter and open a deck list"><option value="all">All</option></select>
+              <input id="item-filter-search" type="search" data-text-placeholder="itemsTab.gallery.searchPlaceholder" />
+              <select id="gallery-type-items" class="gallery-content-type" data-text-aria-label="cardsTab.gallery.contentType"><option value="cards" data-text="cardsTab.gallery.contentCards"></option><option value="items" selected data-text="cardsTab.gallery.contentItems"></option></select>
+              <button id="btn-item-filters" class="s-btn" type="button" aria-haspopup="dialog" aria-controls="item-filters-modal" data-text="cardsTab.gallery.filters"><span id="item-filter-count" class="badge hidden">0</span></button>
+              <select id="filter-item-deck" data-text-aria-label="itemsTab.gallery.deckList" data-text-title="cardsTab.gallery.deckListTip"><option value="all" data-text="cardsTab.gallery.deckAll"></option></select>
             </div>
             <div class="filter-row names-row studio-toolbar-parking">
-              <button id="btn-auto-balance-items" class="s-btn s-btn-primary" type="button" title="Deterministically rebalance weapons, armours, and relics to hit rank and rarity quotas">Rebalance power…</button>
+              <button id="btn-auto-balance-items" class="s-btn s-btn-primary" type="button" data-text-title="itemsTab.gallery.rebalanceTip" data-text="cardsTab.gallery.rebalance"></button>
               <div class="studio-menu">
-                <button id="btn-item-tools-menu" class="s-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="item-tools-menu">Tools ▾</button>
+                <button id="btn-item-tools-menu" class="s-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="item-tools-menu" data-text="cardsTab.gallery.toolsMenu"></button>
                 <div id="item-tools-menu" class="studio-menu-panel" hidden>
-                  <button id="btn-batch-generate-items" class="menu-item" type="button" title="Batch procedurally generate weapons, armours, and relics with optional criteria">Batch Generate…</button>
-                  <button id="btn-custom-decks-items" class="menu-item" type="button" title="Manage custom decks, classes, and export/load JSON bundles">Decks &amp; Lists…</button>
+                  <button id="btn-batch-generate-items" class="menu-item" type="button" data-text-title="itemsTab.gallery.batchGenerateTip" data-text="cardsTab.gallery.batchGenerate"></button>
+                  <button id="btn-custom-decks-items" class="menu-item" type="button" data-text-title="itemsTab.gallery.customDecksTip" data-text="itemsTab.gallery.customDecks"></button>
                   <hr class="menu-divider" />
-                  <button id="btn-rename-all-items" class="menu-item" type="button" title="Apply convention names to every weapon, armour, and relic in the studio">Rename all</button>
-                  <button id="btn-restore-item-names" class="menu-item" type="button" title="Restore the shipped authored item names">Restore names</button>
+                  <button id="btn-rename-all-items" class="menu-item" type="button" data-text-title="itemsTab.gallery.renameAllTip" data-text="cardsTab.gallery.renameAll"></button>
+                  <button id="btn-restore-item-names" class="menu-item" type="button" data-text-title="itemsTab.gallery.restoreNamesTip" data-text="itemsTab.gallery.restoreNames"></button>
                 </div>
               </div>
               <span id="items-count" class="studio-muted"></span>
@@ -334,75 +334,70 @@
             <div class="studio-loading-head">
               <div class="studio-loading-spinner" aria-hidden="true"></div>
               <div class="studio-loading-copy">
-                <strong id="items-loading-title">Loading items…</strong>
-                <span id="items-loading-detail" class="studio-muted">Preparing weapons, armours, and relics…</span>
+                <strong id="items-loading-title" data-text="itemsTab.loading.title"></strong>
+                <span id="items-loading-detail" class="studio-muted" data-text="itemsTab.loading.detail"></span>
               </div>
             </div>
           </div>
           <div id="items-grid" class="cards-grid items-grid" hidden></div>
         </div>
 
-        <div id="item-inspector-resizer" class="inspector-resizer" title="Drag to resize the inspector" role="separator" aria-orientation="vertical"></div>
+        <div id="item-inspector-resizer" class="inspector-resizer" data-text-title="cardsTab.gallery.resizerTip" role="separator" aria-orientation="vertical"></div>
 
-        <aside id="item-inspector-pane" class="card-inspector inspector-pane" aria-label="Item inspector">
+        <aside id="item-inspector-pane" class="card-inspector inspector-pane" data-text-aria-label="itemsTab.inspector.label">
           <div id="item-preview-host" class="card-preview-host item-preview-host"></div>
 
           <div class="score-summary-bar">
-            <div class="score-metric"><span class="m-label">Raw Power</span><strong id="item-score-raw">0</strong></div>
-            <div class="score-metric"><span class="m-label">Rarity Disc.</span><strong id="item-score-disc">0</strong></div>
-            <div class="score-metric"><span class="m-label">Final CP</span><strong id="item-score-cp">0</strong></div>
-            <div class="score-metric"><span class="m-label">Rank</span><strong id="item-score-rank" class="rank-pill">Unranked</strong></div>
+            <div class="score-metric"><span class="m-label" data-text="itemsTab.score.raw"></span><strong id="item-score-raw">0</strong></div>
+            <div class="score-metric"><span class="m-label" data-text="itemsTab.score.discount"></span><strong id="item-score-disc">0</strong></div>
+            <div class="score-metric"><span class="m-label" data-text="itemsTab.score.cp"></span><strong id="item-score-cp">0</strong></div>
+            <div class="score-metric"><span class="m-label" data-text="itemsTab.score.rank"></span><strong id="item-score-rank" class="rank-pill" data-text="itemsTab.score.unranked"></strong></div>
           </div>
 
           <details class="inspector-section" data-section="item-basics" open>
             <summary class="section-head">
-              <h3>Item Basics</h3>
-              <button id="btn-item-autoname" class="s-btn s-btn-sm" type="button" title="Set this item's name to its convention name">Generate name</button>
+              <h3 data-text="itemsTab.basics.heading"></h3>
+              <button id="btn-item-autoname" class="s-btn s-btn-sm" type="button" data-text-title="itemsTab.basics.autoNameTip" data-text="itemsTab.basics.autoName"></button>
             </summary>
             <div class="form-grid">
-              <label class="form-wide">Name
-                <input id="item-edit-name" type="text" />
+              <label class="form-wide" data-text="itemsTab.basics.name"><input id="item-edit-name" type="text" />
                 <span id="item-convention-hint" class="studio-muted name-hint"></span>
               </label>
-              <label>Rarity
-                <select id="item-edit-rarity">
-                  <option value="starter">Starter</option>
-                  <option value="common">Common</option>
-                  <option value="uncommon">Uncommon</option>
-                  <option value="rare">Rare</option>
-                  <option value="boss">Boss</option>
+              <label data-text="cardsTab.basics.rarity"><select id="item-edit-rarity">
+                  <option value="starter" data-text="cardsTab.rarities.starter"></option>
+                  <option value="common" data-text="cardsTab.rarities.common"></option>
+                  <option value="uncommon" data-text="cardsTab.rarities.uncommon"></option>
+                  <option value="rare" data-text="cardsTab.rarities.rare"></option>
+                  <option value="boss" data-text="cardsTab.rarities.boss"></option>
                 </select>
               </label>
-              <label id="item-edit-type-wrap"><span id="item-edit-type-label">Weapon Type</span>
+              <label id="item-edit-type-wrap"><span id="item-edit-type-label" data-text="itemsTab.basics.typeLabel"></span>
                 <select id="item-edit-type"></select>
               </label>
-              <label id="item-edit-poise-dmg-wrap">Inherent Poise Dmg
-                <input id="item-edit-poise-dmg" type="number" min="0" max="10" step="1" />
+              <label id="item-edit-poise-dmg-wrap" data-text="itemsTab.basics.poiseDamage"><input id="item-edit-poise-dmg" type="number" min="0" max="10" step="1" />
               </label>
-              <label id="item-edit-range-wrap">Range
-                <select id="item-edit-range">
-                  <option value="melee">Melee</option>
-                  <option value="reach">Reach</option>
-                  <option value="ranged">Ranged</option>
+              <label id="item-edit-range-wrap" data-text="itemsTab.basics.range"><select id="item-edit-range">
+                  <option value="melee" data-text="itemsTab.ranges.melee"></option>
+                  <option value="reach" data-text="itemsTab.ranges.reach"></option>
+                  <option value="ranged" data-text="itemsTab.ranges.ranged"></option>
                 </select>
               </label>
-              <label id="item-edit-poise-wrap">Armour Poise
-                <input id="item-edit-poise" type="number" min="0" max="20" step="1" />
+              <label id="item-edit-poise-wrap" data-text="itemsTab.basics.poise"><input id="item-edit-poise" type="number" min="0" max="20" step="1" />
               </label>
             </div>
           </details>
 
           <details class="inspector-section" data-section="item-traits" open>
             <summary class="section-head">
-              <h3>Type Base &amp; Item Traits</h3>
+              <h3 data-text="itemsTab.traits.heading"></h3>
             </summary>
             <div id="item-type-base-list" class="item-type-base-list"></div>
             <div id="item-trait-editor-wrap">
               <div class="add-feature-bar item-trait-bar">
-                <select id="item-trait-selector" aria-label="Trait trigger/selector"></select>
-                <select id="item-trait-field" aria-label="Trait field"></select>
-                <input id="item-trait-amount" type="number" value="1" step="1" style="width:4.5rem" aria-label="Trait value" />
-                <button id="btn-item-add-trait" class="s-btn" type="button">Add</button>
+                <select id="item-trait-selector" data-text-aria-label="itemsTab.traits.selector"></select>
+                <select id="item-trait-field" data-text-aria-label="itemsTab.traits.field"></select>
+                <input id="item-trait-amount" type="number" value="1" step="1" style="width:4.5rem" data-text-aria-label="itemsTab.traits.value" />
+                <button id="btn-item-add-trait" class="s-btn" type="button" data-text="itemsTab.traits.add"></button>
               </div>
               <div class="quick-add-chips" id="item-quick-traits"></div>
               <div id="item-active-traits" class="active-features-list"></div>
@@ -411,18 +406,18 @@
 
           <details class="inspector-section" data-section="item-override" open>
             <summary class="section-head">
-              <h3>Scoring Override</h3>
-              <label class="studio-toggle"><input id="item-override-enabled" type="checkbox" /> Enable override</label>
+              <h3 data-text="cardsTab.override.heading"></h3>
+              <label class="studio-toggle" data-text-end="cardsTab.override.enable"><input id="item-override-enabled" type="checkbox" /></label>
             </summary>
             <div id="item-override-fields" class="form-grid hidden">
-              <label>Override Rank <input id="item-override-rank" type="number" min="0" max="10" placeholder="auto" /></label>
-              <label>Override CP <input id="item-override-cp" type="number" placeholder="auto" /></label>
+              <label data-text="cardsTab.override.rank"><input id="item-override-rank" type="number" min="0" max="10" data-text-placeholder="cardsTab.override.auto" /></label>
+              <label data-text="cardsTab.override.cp"><input id="item-override-cp" type="number" data-text-placeholder="cardsTab.override.auto" /></label>
             </div>
           </details>
 
           <details class="inspector-section" data-section="item-breakdown" open>
             <summary class="section-head">
-              <h3>Score Breakdown</h3>
+              <h3 data-text="cardsTab.breakdown.heading"></h3>
             </summary>
             <div id="item-score-parts-list" class="score-parts-list"></div>
           </details>
@@ -433,41 +428,41 @@
     <!-- TAB 2: WEIGHTS -->
     <section id="tab-weights" class="studio-panel">
       <div class="weights-toolbar">
-        <input id="weights-search" type="search" placeholder="Search weights by name, group, or key (e.g. exhaust, evade, burn, mp)..." />
-        <select id="weights-group-filter" aria-label="Weight group">
-          <option value="all">All Groups</option>
-          <option value="costs">Costs (SP / MP)</option>
-          <option value="effects">Effects</option>
-          <option value="statuses">Statuses</option>
-          <option value="keywords">Keywords</option>
-          <option value="rarity">Rarity Discounts</option>
-          <option value="rank">Rank Bands</option>
-          <option value="categories">Categories</option>
-          <option value="tags">Weighted Tags</option>
-          <option value="upgradeTags">Upgrade Tags &amp; Surcharges</option>
-          <option value="items">Equipment &amp; Items</option>
-          <option value="gearFields">Gear Traits</option>
-          <option value="naming">Naming</option>
+        <input id="weights-search" type="search" data-text-placeholder="weightsTab.toolbar.searchPlaceholder" />
+        <select id="weights-group-filter" data-text-aria-label="weightsTab.toolbar.groupLabel">
+          <option value="all" data-text="weightsTab.groups.all"></option>
+          <option value="costs" data-text="weightsTab.groups.costs"></option>
+          <option value="effects" data-text="weightsTab.groups.effects"></option>
+          <option value="statuses" data-text="weightsTab.groups.statuses"></option>
+          <option value="keywords" data-text="weightsTab.groups.keywords"></option>
+          <option value="rarity" data-text="weightsTab.groups.rarity"></option>
+          <option value="rank" data-text="weightsTab.groups.rank"></option>
+          <option value="categories" data-text="weightsTab.groups.categories"></option>
+          <option value="tags" data-text="weightsTab.groups.tags"></option>
+          <option value="upgradeTags" data-text="weightsTab.groups.upgradeTags"></option>
+          <option value="items" data-text="weightsTab.groups.items"></option>
+          <option value="gearFields" data-text="weightsTab.groups.gearFields"></option>
+          <option value="naming" data-text="weightsTab.groups.naming"></option>
         </select>
-        <div class="weights-actions" role="group" aria-label="Weight changes">
-          <button id="btn-weights-apply" class="s-btn s-btn-primary" disabled title="Rescore every card with the staged weights">Apply</button>
-          <button id="btn-weights-discard" class="s-btn" disabled title="Drop the staged weight edits">Discard</button>
-          <button id="btn-weights-save" class="s-btn" title="Keep the applied weights as the studio's saved config">Save</button>
-          <button id="btn-weights-load-saved" class="s-btn" title="Stage the studio's saved config for review">Open saved</button>
-          <label class="s-btn s-file-btn" title="Stage a scoring JSON file for review">Import JSON<input id="input-weights-import" type="file" accept=".json" hidden /></label>
+        <div class="weights-actions" role="group" data-text-aria-label="weightsTab.actions.label">
+          <button id="btn-weights-apply" class="s-btn s-btn-primary" disabled data-text-title="weightsTab.actions.applyTip" data-text="weightsTab.actions.apply"></button>
+          <button id="btn-weights-discard" class="s-btn" disabled data-text-title="weightsTab.actions.discardTip" data-text="weightsTab.actions.discard"></button>
+          <button id="btn-weights-save" class="s-btn" data-text-title="weightsTab.actions.saveTip" data-text="weightsTab.actions.save"></button>
+          <button id="btn-weights-load-saved" class="s-btn" data-text-title="weightsTab.actions.openSavedTip" data-text="weightsTab.actions.openSaved"></button>
+          <label class="s-btn s-file-btn" data-text-title="weightsTab.actions.importTip" data-text="weightsTab.actions.import"><input id="input-weights-import" type="file" accept=".json" hidden /></label>
           <div class="studio-menu">
-            <button id="btn-weights-export" class="s-btn" aria-haspopup="true" aria-expanded="false" aria-controls="weights-export-menu">Export ▾</button>
+            <button id="btn-weights-export" class="s-btn" aria-haspopup="true" aria-expanded="false" aria-controls="weights-export-menu" data-text="weightsTab.actions.exportMenu"></button>
             <div id="weights-export-menu" class="studio-menu-panel" hidden>
-              <button id="btn-weights-export-game" class="menu-item">To game…</button>
-              <button id="btn-weights-export-download" class="menu-item">Download JSON</button>
+              <button id="btn-weights-export-game" class="menu-item" data-text="weightsTab.actions.exportGame"></button>
+              <button id="btn-weights-export-download" class="menu-item" data-text="weightsTab.actions.exportDownload"></button>
             </div>
           </div>
-          <button id="btn-weights-accept-ranks" class="s-btn" title="Write the applied weights to the game so every card takes its new rank">Accept new ranks…</button>
+          <button id="btn-weights-accept-ranks" class="s-btn" data-text-title="weightsTab.actions.acceptRanksTip" data-text="weightsTab.actions.acceptRanks"></button>
         </div>
         <div id="weights-impact-summary" class="studio-muted"></div>
         <div id="weights-desc-gaps" class="studio-muted desc-gaps"></div>
       </div>
-      <p id="weights-intro" class="weights-intro studio-muted">Each card's score adds up these parts. Score minus the rarity discount is its CP, and CP sets its rank.</p>
+      <p id="weights-intro" class="weights-intro studio-muted" data-text="weightsTab.toolbar.intro"></p>
       <div id="weights-container" class="weights-container"></div>
     </section>
 
@@ -477,34 +472,34 @@
         <div class="art-controls-pane">
           <details class="studio-section" data-section="art-layers" open>
             <summary class="section-head">
-              <h3>Procedural Layer Stack &amp; Priority</h3>
+              <h3 data-text="artTab.layers.heading"></h3>
               <div class="art-head-controls">
-                <div class="art-target-switch" role="group" aria-label="Art layer target">
-                  <button id="btn-art-target-cards" class="s-btn s-btn-sm is-active" type="button" data-art-target="cards">Combat Cards</button>
-                  <button id="btn-art-target-items" class="s-btn s-btn-sm" type="button" data-art-target="items">Equipment &amp; Relics</button>
+                <div class="art-target-switch" role="group" data-text-aria-label="artTab.layers.target">
+                  <button id="btn-art-target-cards" class="s-btn s-btn-sm is-active" type="button" data-art-target="cards" data-text="artTab.layers.targetCards"></button>
+                  <button id="btn-art-target-items" class="s-btn s-btn-sm" type="button" data-art-target="items" data-text="artTab.layers.targetItems"></button>
                 </div>
-                <button id="btn-add-layer" class="s-btn">+ Add Layer</button>
-                <button id="btn-save-art" class="s-btn">Save Layers to Repo</button>
-                <button id="btn-download-art" class="s-btn">Download JSON</button>
+                <button id="btn-add-layer" class="s-btn" data-text="artTab.layers.add"></button>
+                <button id="btn-save-art" class="s-btn" data-text="artTab.layers.save"></button>
+                <button id="btn-download-art" class="s-btn" data-text="artTab.layers.download"></button>
               </div>
             </summary>
-            <p id="art-layers-desc" class="studio-muted">Assign PNG assets to card components, set priority match rules (tag, school, status, type, or default), reorder Z-index layers, and adjust position, scale, opacity, and blend mode. Changes reflect live on the selected card and gallery.</p>
+            <p id="art-layers-desc" class="studio-muted" data-text="artTab.layers.description"></p>
             <div id="art-layers-list" class="art-layers-list"></div>
           </details>
         </div>
         <div class="art-preview-pane">
           <details class="studio-section" data-section="art-preview" open>
             <summary class="section-head">
-              <h3>Live Layered Preview</h3>
-              <select id="art-preview-card-select" aria-label="Preview card"></select>
+              <h3 data-text="artTab.preview.heading"></h3>
+              <select id="art-preview-card-select" data-text-aria-label="artTab.preview.card"></select>
             </summary>
             <div id="art-live-preview" class="art-live-preview"></div>
           </details>
           <details class="studio-section" data-section="art-assets" open>
             <summary class="section-head">
-              <h3>Available Cutout Assets (<span id="asset-count">0</span>)</h3>
+              <h3 data-text="artTab.assets.heading" data-text-end="artTab.assets.headingEnd"><span id="asset-count">0</span></h3>
             </summary>
-            <input id="asset-search" type="search" placeholder="Filter PNG assets (e.g. burn, venom, shield, background)..." />
+            <input id="asset-search" type="search" data-text-placeholder="artTab.assets.searchPlaceholder" />
             <div id="asset-gallery" class="asset-gallery"></div>
           </details>
         </div>
@@ -516,33 +511,31 @@
       <div class="sandbox-toolbar">
         <div class="ab-controls">
           <div class="studio-menu">
-            <button id="btn-slots" class="s-btn" aria-haspopup="true" aria-expanded="false" aria-controls="slots-menu">Slots ▾</button>
+            <button id="btn-slots" class="s-btn" aria-haspopup="true" aria-expanded="false" aria-controls="slots-menu" data-text="sandboxTab.slots.menu"></button>
             <div id="slots-menu" class="studio-menu-panel" hidden>
-              <button id="btn-slot-a-save" class="menu-item">Save to A</button>
-              <button id="btn-slot-a-load" class="menu-item">Load A</button>
+              <button id="btn-slot-a-save" class="menu-item" data-text="sandboxTab.slots.saveA"></button>
+              <button id="btn-slot-a-load" class="menu-item" data-text="sandboxTab.slots.loadA"></button>
               <hr />
-              <button id="btn-slot-b-save" class="menu-item">Save to B</button>
-              <button id="btn-slot-b-load" class="menu-item">Load B</button>
+              <button id="btn-slot-b-save" class="menu-item" data-text="sandboxTab.slots.saveB"></button>
+              <button id="btn-slot-b-load" class="menu-item" data-text="sandboxTab.slots.loadB"></button>
             </div>
           </div>
-          <span id="ab-active-label" class="studio-pill">Draft</span>
-          <button id="btn-apply-sandbox" class="s-btn">Apply</button>
+          <span id="ab-active-label" class="studio-pill" data-text="sandboxTab.slots.active"></span>
+          <button id="btn-apply-sandbox" class="s-btn" data-text="sandboxTab.slots.apply"></button>
         </div>
         <div class="scenario-controls">
-          <label>Class
-            <select id="sandbox-class">
-              <option value="reaver">Reaver</option>
-              <option value="rogue">Rogue</option>
-              <option value="starseer">Starseer</option>
-              <option value="herald">Herald</option>
+          <label data-text="sandboxTab.scenario.class"><select id="sandbox-class">
+              <option value="reaver" data-text="cardsTab.classes.reaver"></option>
+              <option value="rogue" data-text="cardsTab.classes.rogue"></option>
+              <option value="starseer" data-text="cardsTab.classes.starseer"></option>
+              <option value="herald" data-text="cardsTab.classes.herald"></option>
             </select>
           </label>
-          <label>Enemy
-            <select id="sandbox-enemy"></select>
+          <label data-text="sandboxTab.scenario.enemy"><select id="sandbox-enemy"></select>
           </label>
-          <button id="btn-sandbox-refill" class="s-btn" title="Top up SP and MP to test high-cost cards">Refill SP/MP</button>
-          <button id="btn-sandbox-reset" class="s-btn">Reset</button>
-          <button id="btn-sandbox-endturn" class="s-btn">End Turn</button>
+          <button id="btn-sandbox-refill" class="s-btn" data-text-title="sandboxTab.scenario.refillTip" data-text="sandboxTab.scenario.refill"></button>
+          <button id="btn-sandbox-reset" class="s-btn" data-text="sandboxTab.scenario.reset"></button>
+          <button id="btn-sandbox-endturn" class="s-btn" data-text="sandboxTab.scenario.endTurn"></button>
         </div>
       </div>
       <div class="sandbox-arena">
@@ -552,22 +545,22 @@
         </div>
         <details class="sandbox-hand-section studio-section" data-section="sandbox-hand" open>
           <summary class="section-head">
-            <h3>Hand: tap a card to play. Your edited card is first.</h3>
+            <h3 data-text="sandboxTab.arena.hand"></h3>
             <span id="sandbox-turn-info" class="studio-muted"></span>
           </summary>
           <div id="sandbox-hand" class="sandbox-hand"></div>
         </details>
         <details class="sandbox-log-section studio-section" data-section="sandbox-log" open>
-          <summary class="section-head"><h3>Combat Log</h3></summary>
+          <summary class="section-head"><h3 data-text="sandboxTab.arena.log"></h3></summary>
           <div id="sandbox-log" class="sandbox-log"></div>
         </details>
       </div>
     </section>
     <section id="tab-effects" class="studio-panel" role="tabpanel" aria-labelledby="effects-tab-button">
       <div class="effects-frame-toolbar">
-        <a href="tools/recipient-effects-runtime-preview.html" target="_blank" rel="noopener">Open standalone preview</a>
+        <a href="tools/recipient-effects-runtime-preview.html" target="_blank" rel="noopener" data-text="sandboxTab.effects.openPreview"></a>
       </div>
-      <iframe id="effects-timing-frame" title="Recipient effects timing editor" data-src="tools/recipient-effects-runtime-preview.html"></iframe>
+      <iframe id="effects-timing-frame" data-text-title="sandboxTab.effects.frame" data-src="tools/recipient-effects-runtime-preview.html"></iframe>
     </section>
     <section id="tab-content" class="studio-panel" role="tabpanel"></section>
   </main>
@@ -575,15 +568,15 @@
   <!-- EXPORT CONFIRMATION MODAL -->
   <dialog id="export-modal" class="studio-modal">
     <form method="dialog">
-      <h3>Confirm Export to Repository</h3>
+      <h3 data-text="dialogs.export.heading"></h3>
       <p id="export-modal-path" class="studio-muted"></p>
       <div id="export-modal-diff" class="export-diff"></div>
       <p id="export-modal-naming" class="export-naming-note"></p>
       <h4 id="export-modal-shift-count" class="export-shift-count"></h4>
       <ul id="export-modal-shifts" class="export-shifts"></ul>
       <div class="modal-actions">
-        <button value="cancel" class="s-btn">Cancel</button>
-        <button id="btn-confirm-export" value="confirm" class="s-btn s-btn-primary">Write &amp; Rebuild Tables</button>
+        <button value="cancel" class="s-btn" data-text="dialogs.export.cancel"></button>
+        <button id="btn-confirm-export" value="confirm" class="s-btn s-btn-primary" data-text="dialogs.export.confirm"></button>
       </div>
     </form>
   </dialog>
@@ -591,98 +584,92 @@
   <!-- RENAME ALL MODAL -->
   <dialog id="card-filters-modal" class="studio-modal card-filters-modal" aria-labelledby="card-filters-title">
     <form method="dialog">
-      <h3 id="card-filters-title">Card filters</h3>
+      <h3 id="card-filters-title" data-text="dialogs.cardFilters.heading"></h3>
             <div id="filter-panel" class="filter-panel">
-              <select id="filter-type" aria-label="Card type"><option value="all">All Types</option></select>
-              <select id="filter-class" aria-label="Class"><option value="all">All Classes</option></select>
-              <select id="filter-rank" aria-label="Rank"><option value="all">All Ranks</option></select>
-              <select id="filter-shift" aria-label="Rank shift">
-                <option value="all">All Cards</option>
-                <option value="shifted">Shifted Only</option>
+              <select id="filter-type" data-text-aria-label="dialogs.cardFilters.type"><option value="all" data-text="dialogs.cardFilters.allTypes"></option></select>
+              <select id="filter-class" data-text-aria-label="dialogs.cardFilters.class"><option value="all" data-text="dialogs.cardFilters.allClasses"></option></select>
+              <select id="filter-rank" data-text-aria-label="dialogs.cardFilters.rank"><option value="all" data-text="dialogs.cardFilters.allRanks"></option></select>
+              <select id="filter-shift" data-text-aria-label="dialogs.cardFilters.shift">
+                <option value="all" data-text="dialogs.cardFilters.allCards"></option>
+                <option value="shifted" data-text="dialogs.cardFilters.shiftedOnly"></option>
               </select>
-              <div class="view-toggle" role="group" aria-label="Gallery view">
-                <button id="view-grid" type="button" class="s-btn is-active">Grid</button>
-                <button id="view-single" type="button" class="s-btn">Single</button>
+              <div class="view-toggle" role="group" data-text-aria-label="dialogs.cardFilters.view">
+                <button id="view-grid" type="button" class="s-btn is-active" data-text="dialogs.cardFilters.grid"></button>
+                <button id="view-single" type="button" class="s-btn" data-text="dialogs.cardFilters.single"></button>
               </div>
-              <label class="scale-control" title="Resize gallery cards">Card size
-                <input id="card-scale-slider" type="range" min="110" max="360" value="185" /><output id="card-zoom-value">100%</output><button id="card-zoom-reset" type="button" class="s-btn s-btn-sm">Reset size</button>
+              <label class="scale-control" data-text-title="dialogs.cardFilters.sizeTip" data-text="dialogs.cardFilters.size"><input id="card-scale-slider" type="range" min="110" max="360" value="185" /><output id="card-zoom-value" data-text="dialogs.cardFilters.zoomValue"></output><button id="card-zoom-reset" type="button" class="s-btn s-btn-sm" data-text="dialogs.cardFilters.resetSize"></button>
               </label>
-              <p class="gallery-zoom-help studio-muted">Ctrl/Cmd + wheel over the gallery changes size. Normal scrolling stays unchanged.</p>
-              <label class="scale-control" title="Resize the inspector's card preview">Preview size
-                <input id="inspector-scale-slider" type="range" min="130" max="260" value="175" />
+              <p class="gallery-zoom-help studio-muted" data-text="dialogs.cardFilters.zoomHelp"></p>
+              <label class="scale-control" data-text-title="dialogs.cardFilters.previewSizeTip" data-text="dialogs.cardFilters.previewSize"><input id="inspector-scale-slider" type="range" min="130" max="260" value="175" />
               </label>
-              <label class="studio-toggle" title="Show each card's combat-power rank on the art"><input id="toggle-rank-badges" type="checkbox" checked /> Show rank on cards</label>
+              <label class="studio-toggle" data-text-title="dialogs.cardFilters.rankBadgesTip" data-text-end="dialogs.cardFilters.rankBadges"><input id="toggle-rank-badges" type="checkbox" checked /></label>
               <span class="studio-muted pool-label pool-label-panel"></span>
             </div>
-      <div class="modal-actions"><button id="btn-card-filters-reset" type="button" class="s-btn">Reset filters</button><button value="done" class="s-btn s-btn-primary">Done</button></div>
+      <div class="modal-actions"><button id="btn-card-filters-reset" type="button" class="s-btn" data-text="dialogs.cardFilters.reset"></button><button value="done" class="s-btn s-btn-primary" data-text="dialogs.cardFilters.done"></button></div>
     </form>
   </dialog>
   <dialog id="item-filters-modal" class="studio-modal item-filters-modal" aria-labelledby="item-filters-title">
     <form method="dialog">
-      <h3 id="item-filters-title">Item filters</h3>
+      <h3 id="item-filters-title" data-text="dialogs.itemFilters.heading"></h3>
       <div class="item-filter-fields">
-              <label>Kind
-                <select id="item-filter-kind" aria-label="Filter by item kind">
-                <option value="all">All Items</option>
-                <option value="weapon">Weapons</option>
-                <option value="armour">Armours</option>
-                <option value="relic">Relics</option>
+              <label data-text="dialogs.itemFilters.kind"><select id="item-filter-kind" data-text-aria-label="dialogs.itemFilters.kindLabel">
+                <option value="all" data-text="dialogs.itemFilters.allItems"></option>
+                <option value="weapon" data-text="dialogs.itemFilters.weapons"></option>
+                <option value="armour" data-text="dialogs.itemFilters.armours"></option>
+                <option value="relic" data-text="dialogs.itemFilters.relics"></option>
               </select>
               </label>
-              <label>Rarity
-                <select id="item-filter-rarity" aria-label="Filter by rarity">
-                <option value="all">All Rarities</option>
-                <option value="starter">Starter</option>
-                <option value="common">Common</option>
-                <option value="uncommon">Uncommon</option>
-                <option value="rare">Rare</option>
-                <option value="boss">Boss</option>
+              <label data-text="dialogs.itemFilters.rarity"><select id="item-filter-rarity" data-text-aria-label="dialogs.itemFilters.rarityLabel">
+                <option value="all" data-text="dialogs.itemFilters.allRarities"></option>
+                <option value="starter" data-text="dialogs.itemFilters.starter"></option>
+                <option value="common" data-text="dialogs.itemFilters.common"></option>
+                <option value="uncommon" data-text="dialogs.itemFilters.uncommon"></option>
+                <option value="rare" data-text="dialogs.itemFilters.rare"></option>
+                <option value="boss" data-text="dialogs.itemFilters.boss"></option>
               </select>
               </label>
-              <label>Rank
-                <select id="item-filter-rank" aria-label="Filter by rank">
-                <option value="all">All Ranks</option>
-                <option value="0">Unranked (0)</option>
-                <option value="1">Rank 1</option>
-                <option value="2">Rank 2</option>
-                <option value="3">Rank 3</option>
-                <option value="4">Rank 4</option>
-                <option value="5">Rank 5+</option>
+              <label data-text="dialogs.itemFilters.rank"><select id="item-filter-rank" data-text-aria-label="dialogs.itemFilters.rankLabel">
+                <option value="all" data-text="dialogs.itemFilters.allRanks"></option>
+                <option value="0" data-text="dialogs.itemFilters.unranked"></option>
+                <option value="1" data-text="dialogs.itemFilters.rank1"></option>
+                <option value="2" data-text="dialogs.itemFilters.rank2"></option>
+                <option value="3" data-text="dialogs.itemFilters.rank3"></option>
+                <option value="4" data-text="dialogs.itemFilters.rank4"></option>
+                <option value="5" data-text="dialogs.itemFilters.rank5"></option>
               </select>
               </label>
-              <label>Sort
-                <select id="item-filter-sort" aria-label="Sort items">
-                <option value="rank-desc">Rank ↓</option>
-                <option value="cp-desc">CP ↓</option>
-                <option value="cp-asc">CP ↑</option>
-                <option value="name">Name A–Z</option>
+              <label data-text="dialogs.itemFilters.sort"><select id="item-filter-sort" data-text-aria-label="dialogs.itemFilters.sortLabel">
+                <option value="rank-desc" data-text="dialogs.itemFilters.rankDesc"></option>
+                <option value="cp-desc" data-text="dialogs.itemFilters.cpDesc"></option>
+                <option value="cp-asc" data-text="dialogs.itemFilters.cpAsc"></option>
+                <option value="name" data-text="dialogs.itemFilters.name"></option>
               </select>
               </label>
       </div>
-      <label class="scale-control">Item size <input id="item-scale-slider" type="range" min="110" max="360" value="185" /><output id="item-zoom-value">100%</output><button id="item-zoom-reset" type="button" class="s-btn s-btn-sm">Reset size</button></label>
-      <p class="gallery-zoom-help studio-muted">Ctrl/Cmd + wheel over the gallery changes size. Normal scrolling stays unchanged.</p>
-      <div class="modal-actions"><button id="btn-item-filters-reset" type="button" class="s-btn">Reset filters</button><button value="done" class="s-btn s-btn-primary">Done</button></div>
+      <label class="scale-control" data-text="dialogs.itemFilters.size"><input id="item-scale-slider" type="range" min="110" max="360" value="185" /><output id="item-zoom-value" data-text="dialogs.itemFilters.zoomValue"></output><button id="item-zoom-reset" type="button" class="s-btn s-btn-sm" data-text="dialogs.itemFilters.resetSize"></button></label>
+      <p class="gallery-zoom-help studio-muted" data-text="dialogs.itemFilters.zoomHelp"></p>
+      <div class="modal-actions"><button id="btn-item-filters-reset" type="button" class="s-btn" data-text="dialogs.itemFilters.reset"></button><button value="done" class="s-btn s-btn-primary" data-text="dialogs.itemFilters.done"></button></div>
     </form>
   </dialog>
   <dialog id="save-names-modal" class="studio-modal">
     <form method="dialog">
-      <h3>Save names as</h3>
-      <label class="rename-all-label">Name <input id="save-names-label" type="text" maxlength="60" aria-label="Name for the saved names" /></label>
+      <h3 data-text="dialogs.saveNames.heading"></h3>
+      <label class="rename-all-label" data-text="dialogs.saveNames.name"><input id="save-names-label" type="text" maxlength="60" data-text-aria-label="dialogs.saveNames.nameLabel" /></label>
       <div class="modal-actions">
-        <button value="cancel" class="s-btn" title="Close without saving">Cancel</button>
-        <button id="btn-save-names-confirm" value="save" class="s-btn s-btn-primary" title="Save the names to a JSON file and to Restore names">Save</button>
+        <button value="cancel" class="s-btn" data-text-title="dialogs.saveNames.cancelTip" data-text="dialogs.saveNames.cancel"></button>
+        <button id="btn-save-names-confirm" value="save" class="s-btn s-btn-primary" data-text-title="dialogs.saveNames.saveTip" data-text="dialogs.saveNames.save"></button>
       </div>
     </form>
   </dialog>
   <dialog id="rename-all-modal" class="studio-modal">
     <form method="dialog">
-      <h3>Save the current names first?</h3>
-      <p class="studio-muted">Generate names gives every card its convention name. Save the names you have now to get them back later.</p>
-      <label class="rename-all-label">Name <input id="rename-all-set-name" type="text" maxlength="60" aria-label="Name for the saved names" /></label>
+      <h3 data-text="dialogs.renameAll.heading"></h3>
+      <p class="studio-muted" data-text="dialogs.renameAll.intro"></p>
+      <label class="rename-all-label" data-text="dialogs.renameAll.name"><input id="rename-all-set-name" type="text" maxlength="60" data-text-aria-label="dialogs.renameAll.nameLabel" /></label>
       <div class="modal-actions">
-        <button value="cancel" class="s-btn" title="Keep the names as they are">Cancel</button>
-        <button id="btn-rename-all-skip" value="skip" class="s-btn" title="Rename all without saving the current names">Skip</button>
-        <button id="btn-rename-all-save" value="save" class="s-btn s-btn-primary" title="Save the current names, then rename all">Save</button>
+        <button value="cancel" class="s-btn" data-text-title="dialogs.renameAll.cancelTip" data-text="dialogs.renameAll.cancel"></button>
+        <button id="btn-rename-all-skip" value="skip" class="s-btn" data-text-title="dialogs.renameAll.skipTip" data-text="dialogs.renameAll.skip"></button>
+        <button id="btn-rename-all-save" value="save" class="s-btn s-btn-primary" data-text-title="dialogs.renameAll.saveTip" data-text="dialogs.renameAll.save"></button>
       </div>
     </form>
   </dialog>
@@ -690,15 +677,15 @@
   <!-- GENERATE CARDS MODAL (owner, 2026-11-24) -->
   <dialog id="generate-cards-modal" class="studio-modal generate-cards-modal">
     <form method="dialog">
-      <h3>Generate cards</h3>
-      <p class="studio-muted">Each card lands exactly on its combat power under the current weights. One undo step. Nothing reaches the game until Export.</p>
+      <h3 data-text="dialogs.generateCards.heading"></h3>
+      <p class="studio-muted" data-text="dialogs.generateCards.intro"></p>
       <div id="gen-body" class="gen-body"></div>
       <div id="gen-preview" class="gen-preview" hidden></div>
       <div class="modal-actions">
-        <button value="cancel" class="s-btn" title="Close without changing any card">Cancel</button>
-        <button id="btn-gen-defaults" type="button" class="s-btn" title="Put every setting back to the shape of today's Core cards">Defaults</button>
-        <button id="btn-gen-preview" type="button" class="s-btn" title="Show counts and sample names without changing any card">Preview</button>
-        <button id="btn-gen-apply" type="button" class="s-btn s-btn-primary" title="Make the cards now (one undo step)">Generate</button>
+        <button value="cancel" class="s-btn" data-text-title="dialogs.generateCards.cancelTip" data-text="dialogs.generateCards.cancel"></button>
+        <button id="btn-gen-defaults" type="button" class="s-btn" data-text-title="dialogs.generateCards.defaultsTip" data-text="dialogs.generateCards.defaults"></button>
+        <button id="btn-gen-preview" type="button" class="s-btn" data-text-title="dialogs.generateCards.previewTip" data-text="dialogs.generateCards.preview"></button>
+        <button id="btn-gen-apply" type="button" class="s-btn s-btn-primary" data-text-title="dialogs.generateCards.generateTip" data-text="dialogs.generateCards.generate"></button>
       </div>
     </form>
   </dialog>
@@ -706,42 +693,42 @@
   <!-- ACCEPT NEW RANKS MODAL -->
   <dialog id="subclass-catalog-modal" class="studio-modal subclass-catalog-modal" aria-labelledby="subclass-catalog-title">
     <form method="dialog">
-      <div class="subclass-dialog-heading"><h3 id="subclass-catalog-title">Subclass card lists</h3><button class="s-btn" value="close" aria-label="Close subclass lists">Close</button></div>
-      <p class="studio-muted">Build 15 cards for each subclass, with compatible upgrade choices. Existing cards stay in your gallery.</p>
+      <div class="subclass-dialog-heading"><h3 id="subclass-catalog-title" data-text="dialogs.subclassCatalog.heading"></h3><button class="s-btn" value="close" data-text-aria-label="dialogs.subclassCatalog.closeLabel" data-text="dialogs.subclassCatalog.close"></button></div>
+      <p class="studio-muted" data-text="dialogs.subclassCatalog.intro"></p>
       <div class="subclass-controls">
-        <label>Class<select id="subclass-class"><option value="all">All classes</option><option value="reaver">Reaver</option><option value="rogue">Rogue</option><option value="starseer">Starseer</option><option value="herald">Herald</option></select></label>
-        <label>Subclass<select id="subclass-style"><option value="all">All subclasses</option></select></label>
-        <label>Rank<select id="subclass-rank"><option value="">Recipe defaults</option><option value="1">Rank 1</option><option value="2">Rank 2</option><option value="3">Rank 3</option><option value="4">Rank 4</option><option value="5">Rank 5</option></select></label>
-        <label>Seed<input id="subclass-seed" type="text" maxlength="80" value="subclasses" /></label>
+        <label data-text="dialogs.subclassCatalog.class"><select id="subclass-class"><option value="all" data-text="dialogs.subclassCatalog.allClasses"></option><option value="reaver" data-text="dialogs.subclassCatalog.reaver"></option><option value="rogue" data-text="dialogs.subclassCatalog.rogue"></option><option value="starseer" data-text="dialogs.subclassCatalog.starseer"></option><option value="herald" data-text="dialogs.subclassCatalog.herald"></option></select></label>
+        <label data-text="dialogs.subclassCatalog.subclass"><select id="subclass-style"><option value="all" data-text="dialogs.subclassCatalog.allSubclasses"></option></select></label>
+        <label data-text="dialogs.subclassCatalog.rank"><select id="subclass-rank"><option value="" data-text="dialogs.subclassCatalog.recipeDefaults"></option><option value="1" data-text="dialogs.subclassCatalog.rank1"></option><option value="2" data-text="dialogs.subclassCatalog.rank2"></option><option value="3" data-text="dialogs.subclassCatalog.rank3"></option><option value="4" data-text="dialogs.subclassCatalog.rank4"></option><option value="5" data-text="dialogs.subclassCatalog.rank5"></option></select></label>
+        <label data-text="dialogs.subclassCatalog.seed"><input id="subclass-seed" type="text" maxlength="80" value="subclasses" /></label>
       </div>
       <p id="subclass-count" class="studio-muted"></p>
-      <p id="subclass-score-note" class="studio-muted">Scores estimate conditional and next-card effects. Expand a generated list to review its cards and upgrade choices.</p>
-      <label class="subclass-replace-label"><input id="subclass-replace" type="checkbox" /> Replace cards already in these lists</label>
+      <p id="subclass-score-note" class="studio-muted" data-text="dialogs.subclassCatalog.scoreNote"></p>
+      <label class="subclass-replace-label" data-text-end="dialogs.subclassCatalog.replace"><input id="subclass-replace" type="checkbox" /></label>
       <div class="modal-actions subclass-actions">
-        <button id="btn-subclass-preview" class="s-btn" type="button">Preview</button>
-        <button id="btn-subclass-generate" class="s-btn s-btn-primary" type="button">Generate lists</button>
+        <button id="btn-subclass-preview" class="s-btn" type="button" data-text="dialogs.subclassCatalog.preview"></button>
+        <button id="btn-subclass-generate" class="s-btn s-btn-primary" type="button" data-text="dialogs.subclassCatalog.generate"></button>
       </div>
       <p id="subclass-status" class="subclass-status" role="status" aria-live="polite"></p>
       <div id="subclass-preview" class="subclass-preview"></div>
       <div class="modal-actions subclass-actions">
-        <label class="s-btn s-file-btn">Import catalog JSON<input id="input-subclass-catalog" type="file" accept=".json,application/json" hidden /></label>
-        <button id="btn-subclass-download" class="s-btn" type="button" disabled>Download selected lists</button>
-        <button id="btn-subclass-export" class="s-btn s-btn-primary" type="button" disabled>Export selected lists into game</button>
+        <label class="s-btn s-file-btn" data-text="dialogs.subclassCatalog.import"><input id="input-subclass-catalog" type="file" accept=".json,application/json" hidden /></label>
+        <button id="btn-subclass-download" class="s-btn" type="button" disabled data-text="dialogs.subclassCatalog.download"></button>
+        <button id="btn-subclass-export" class="s-btn s-btn-primary" type="button" disabled data-text="dialogs.subclassCatalog.export"></button>
       </div>
-      <p class="studio-muted">Downloads and game exports include your current card edits and upgrade choices. Export adds the selected lists to class rewards.</p>
+      <p class="studio-muted" data-text="dialogs.subclassCatalog.footnote"></p>
     </form>
   </dialog>
 
   <dialog id="ranks-modal" class="studio-modal">
     <form method="dialog">
-      <h3>Accept the new ranks in the game?</h3>
-      <p class="studio-muted">Writes the applied weights to content/source/scoring.json and rebuilds the rank and Act tables.</p>
+      <h3 data-text="dialogs.ranks.heading"></h3>
+      <p class="studio-muted" data-text="dialogs.ranks.intro"></p>
       <p id="ranks-modal-pins" class="export-naming-note"></p>
       <h4 id="ranks-modal-shift-count" class="export-shift-count"></h4>
       <ul id="ranks-modal-shifts" class="export-shifts"></ul>
       <div class="modal-actions">
-        <button value="cancel" class="s-btn">Cancel</button>
-        <button id="btn-confirm-accept-ranks" value="confirm" class="s-btn s-btn-primary">Accept ranks</button>
+        <button value="cancel" class="s-btn" data-text="dialogs.ranks.cancel"></button>
+        <button id="btn-confirm-accept-ranks" value="confirm" class="s-btn s-btn-primary" data-text="dialogs.ranks.confirm"></button>
       </div>
     </form>
   </dialog>
@@ -749,12 +736,12 @@
   <!-- REVERT CONFIRMATION MODAL -->
   <dialog id="revert-modal" class="studio-modal">
     <form method="dialog">
-      <h3>Revert to the repo version?</h3>
-      <p class="studio-muted">This throws away your draft and clears undo history:</p>
+      <h3 data-text="dialogs.revert.heading"></h3>
+      <p class="studio-muted" data-text="dialogs.revert.intro"></p>
       <div id="revert-modal-summary" class="export-diff"></div>
       <div class="modal-actions">
-        <button value="cancel" class="s-btn">Keep editing</button>
-        <button id="btn-confirm-revert" value="confirm" class="s-btn s-btn-warn">Discard and revert</button>
+        <button value="cancel" class="s-btn" data-text="dialogs.revert.keep"></button>
+        <button id="btn-confirm-revert" value="confirm" class="s-btn s-btn-warn" data-text="dialogs.revert.confirm"></button>
       </div>
     </form>
   </dialog>
@@ -763,97 +750,94 @@
   <dialog id="rebalance-modal" class="studio-modal rebalance-workspace" aria-labelledby="rebalance-modal-title">
     <form method="dialog" id="rebalance-form">
       <header class="rebalance-header">
-        <div class="rebalance-heading"><h3 id="rebalance-modal-title">Rebalance power: Cards</h3>
-          <p id="rebal-status" class="studio-muted rebalance-status" role="status" aria-live="polite">Choose settings, then preview changes.</p>
-          <div class="art-target-switch" role="group" aria-label="Rebalance target"><button id="rebal-target-cards" type="button" class="s-btn is-active">Cards</button><button id="rebal-target-items" type="button" class="s-btn">Items</button></div>
+        <div class="rebalance-heading"><h3 id="rebalance-modal-title" data-text="dialogs.rebalance.heading"></h3>
+          <p id="rebal-status" class="studio-muted rebalance-status" role="status" aria-live="polite" data-text="dialogs.rebalance.status"></p>
+          <div class="art-target-switch" role="group" data-text-aria-label="dialogs.rebalance.target"><button id="rebal-target-cards" type="button" class="s-btn is-active" data-text="dialogs.rebalance.cards"></button><button id="rebal-target-items" type="button" class="s-btn" data-text="dialogs.rebalance.items"></button></div>
         </div>
         <div id="rebal-focused" class="rebalance-focused">
-          <label class="rebalance-scope-field">Scope<select id="rebal-scope"></select></label>
-          <label class="rebalance-rank-field">Rank<select id="rebal-target-rank"><option value="keep">Keep current</option><option value="0">Unranked</option><option value="1">Rank 1</option><option value="2">Rank 2</option><option value="3">Rank 3</option><option value="4">Rank 4</option><option value="5">Rank 5</option></select></label>
-          <label class="rebalance-rarity-field">Rarity<select id="rebal-target-rarity"><option value="keep">Keep current</option><option value="common">Common</option><option value="uncommon">Uncommon</option><option value="rare">Rare</option></select></label>
-          <label class="rebalance-cp-field">Target CP<input id="rebal-target-cp" type="number" min="0" step="0.1" placeholder="Automatic" /></label>
-          <label class="studio-check rebalance-naming" title="Generate names for new previews"><input id="rebal-generate-names" type="checkbox" /> Generate names</label>
+          <label class="rebalance-scope-field" data-text="dialogs.rebalance.scope"><select id="rebal-scope"></select></label>
+          <label class="rebalance-rank-field" data-text="dialogs.rebalance.rank"><select id="rebal-target-rank"><option value="keep" data-text="dialogs.rebalance.keepCurrent"></option><option value="0" data-text="dialogs.rebalance.unranked"></option><option value="1" data-text="dialogs.rebalance.rank1"></option><option value="2" data-text="dialogs.rebalance.rank2"></option><option value="3" data-text="dialogs.rebalance.rank3"></option><option value="4" data-text="dialogs.rebalance.rank4"></option><option value="5" data-text="dialogs.rebalance.rank5"></option></select></label>
+          <label class="rebalance-rarity-field" data-text="dialogs.rebalance.rarity"><select id="rebal-target-rarity"><option value="keep" data-text="dialogs.rebalance.keepCurrent"></option><option value="common" data-text="dialogs.rebalance.common"></option><option value="uncommon" data-text="dialogs.rebalance.uncommon"></option><option value="rare" data-text="dialogs.rebalance.rare"></option></select></label>
+          <label class="rebalance-cp-field" data-text="dialogs.rebalance.targetCp"><input id="rebal-target-cp" type="number" min="0" step="0.1" data-text-placeholder="dialogs.rebalance.automatic" /></label>
+          <label class="studio-check rebalance-naming" data-text-title="dialogs.rebalance.generateNamesTip" data-text-end="dialogs.rebalance.generateNames"><input id="rebal-generate-names" type="checkbox" /></label>
         </div>
       </header>
       <div class="rebalance-body">
-        <section class="rebalance-preview-area" aria-label="Card comparison">
-          <div id="rebal-navigation" class="rebalance-navigation-toolbar" aria-label="Comparison navigation" hidden>
-            <div id="rebal-card-navigation" class="rebalance-navigation" role="group" aria-label="Cards" hidden><button id="btn-rebal-prev-card" type="button" class="s-btn" aria-label="Previous card" title="Previous card">‹</button><output id="rebal-card-position" aria-live="polite">0 of 0</output><button id="btn-rebal-next-card" type="button" class="s-btn" aria-label="Next card" title="Next card">›</button></div>
-            <div id="rebal-version-navigation" class="rebalance-navigation" role="group" aria-label="Versions" hidden><button id="btn-rebal-prev-variation" type="button" class="s-btn" aria-label="Previous version" title="Previous version">‹</button><output id="rebal-variation-position" aria-live="polite">Original</output><button id="btn-rebal-next-variation" type="button" class="s-btn" aria-label="Next version" title="Next version">›</button></div>
+        <section class="rebalance-preview-area" data-text-aria-label="dialogs.rebalance.comparison">
+          <div id="rebal-navigation" class="rebalance-navigation-toolbar" data-text-aria-label="dialogs.rebalance.navigation" hidden>
+            <div id="rebal-card-navigation" class="rebalance-navigation" role="group" data-text-aria-label="dialogs.rebalance.cards" hidden><button id="btn-rebal-prev-card" type="button" class="s-btn" data-text-aria-label="dialogs.rebalance.previousCard" data-text-title="dialogs.rebalance.previousCard" data-text="dialogs.rebalance.previous"></button><output id="rebal-card-position" aria-live="polite" data-text="dialogs.rebalance.cardPosition"></output><button id="btn-rebal-next-card" type="button" class="s-btn" data-text-aria-label="dialogs.rebalance.nextCard" data-text-title="dialogs.rebalance.nextCard" data-text="dialogs.rebalance.next"></button></div>
+            <div id="rebal-version-navigation" class="rebalance-navigation" role="group" data-text-aria-label="dialogs.rebalance.versions" hidden><button id="btn-rebal-prev-variation" type="button" class="s-btn" data-text-aria-label="dialogs.rebalance.previousVersion" data-text-title="dialogs.rebalance.previousVersion" data-text="dialogs.rebalance.previous"></button><output id="rebal-variation-position" aria-live="polite" data-text="dialogs.rebalance.original"></output><button id="btn-rebal-next-variation" type="button" class="s-btn" data-text-aria-label="dialogs.rebalance.nextVersion" data-text-title="dialogs.rebalance.nextVersion" data-text="dialogs.rebalance.next"></button></div>
           </div>
           <div class="rebalance-comparison">
-            <article class="rebalance-preview"><h4 id="rebal-before-label">Original</h4><div id="rebal-card-before" class="rebalance-card-host"></div><p id="rebal-before-metrics" class="rebalance-preview-metrics"></p></article>
-            <article class="rebalance-preview"><div class="rebalance-after-heading"><h4 id="rebal-after-label">Staged preview</h4><button id="btn-rebal-reroll" type="button" class="s-btn s-btn-sm"><span id="rebal-spinner" class="rebalance-spinner" hidden aria-hidden="true"></span>Reroll</button></div><div id="rebal-card-after" class="rebalance-card-host"></div><p id="rebal-after-metrics" class="rebalance-preview-metrics"></p></article>
+            <article class="rebalance-preview"><h4 id="rebal-before-label" data-text="dialogs.rebalance.original"></h4><div id="rebal-card-before" class="rebalance-card-host"></div><p id="rebal-before-metrics" class="rebalance-preview-metrics"></p></article>
+            <article class="rebalance-preview"><div class="rebalance-after-heading"><h4 id="rebal-after-label" data-text="dialogs.rebalance.staged"></h4><button id="btn-rebal-reroll" type="button" class="s-btn s-btn-sm" data-text-end="dialogs.rebalance.reroll"><span id="rebal-spinner" class="rebalance-spinner" hidden aria-hidden="true"></span></button></div><div id="rebal-card-after" class="rebalance-card-host"></div><p id="rebal-after-metrics" class="rebalance-preview-metrics"></p></article>
           </div>
         </section>
-        <aside class="rebalance-options" aria-label="Rebalance options">
-          <details id="rebal-costs-section" class="rebalance-option-group"><summary>Costs</summary><div class="rebalance-costs"><label>SP cost<input id="rebal-sp" type="number" min="0" max="3" placeholder="Automatic" /></label><label>MP cost<input id="rebal-mp" type="number" min="0" max="3" placeholder="Automatic" /></label></div><p class="studio-muted">Enter a value to fix that cost.</p></details>
-          <details id="rebal-effects-section" class="rebalance-option-group"><summary>Effects</summary><label>Effect count<input id="rebal-effect-count" type="number" min="1" max="4" placeholder="Keep current" /></label><p class="studio-muted">Rerolls choose from these preferences; unchecked keeps current effects.</p><div id="rebal-effect-options" class="rebalance-choice-list"><label class="studio-check"><input type="checkbox" data-rebal-effect value="damage" /> Damage</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="block" /> Block</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="poise" /> Poise damage</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="draw" /> Draw</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="heal" /> Heal</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="cleanse" /> Cleanse</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="restoreSp" /> Restore stamina</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="restoreMp" /> Restore mana</label><label class="studio-check"><input type="checkbox" data-rebal-effect value="move" /> Move</label></div></details>
-          <details id="rebal-stances-section" class="rebalance-option-group"><summary>Stances</summary><p class="studio-muted">Leave all unchecked to keep the current form.</p><div id="rebal-stance-options" class="rebalance-choice-list"><label class="studio-check"><input type="checkbox" data-rebal-stance value="attack" /> Attack</label><label class="studio-check"><input type="checkbox" data-rebal-stance value="defend" /> Defend</label><label class="studio-check"><input type="checkbox" data-rebal-stance value="counter" /> Counter</label><label class="studio-check"><input type="checkbox" data-rebal-stance value="evade" /> Evade</label><label class="studio-check"><input type="checkbox" data-rebal-stance value="prepared" /> Prepared</label><label class="studio-check"><input type="checkbox" data-rebal-stance value="smash" /> Smash</label><label class="studio-check"><input type="checkbox" data-rebal-stance value="sweep" /> Sweep</label></div></details>
-          <details id="rebal-advanced" class="rebalance-option-group"><summary>Advanced pool settings</summary><label class="studio-check"><input id="rebal-pool-mode" type="checkbox" /> Use pool quotas and generation</label><p class="studio-muted">Pool mode uses the quotas below. Selected-card previews keep their scope.</p>
+        <aside class="rebalance-options" data-text-aria-label="dialogs.rebalance.options">
+          <details id="rebal-costs-section" class="rebalance-option-group"><summary data-text="dialogs.rebalance.costs"></summary><div class="rebalance-costs"><label data-text="dialogs.rebalance.spCost"><input id="rebal-sp" type="number" min="0" max="3" data-text-placeholder="dialogs.rebalance.automatic" /></label><label data-text="dialogs.rebalance.mpCost"><input id="rebal-mp" type="number" min="0" max="3" data-text-placeholder="dialogs.rebalance.automatic" /></label></div><p class="studio-muted" data-text="dialogs.rebalance.costsHelp"></p></details>
+          <details id="rebal-effects-section" class="rebalance-option-group"><summary data-text="dialogs.rebalance.effects"></summary><label data-text="dialogs.rebalance.effectCount"><input id="rebal-effect-count" type="number" min="1" max="4" data-text-placeholder="dialogs.rebalance.keepCurrent" /></label><p class="studio-muted" data-text="dialogs.rebalance.effectsHelp"></p><div id="rebal-effect-options" class="rebalance-choice-list"><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.damage"><input type="checkbox" data-rebal-effect value="damage" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.block"><input type="checkbox" data-rebal-effect value="block" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.poise"><input type="checkbox" data-rebal-effect value="poise" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.draw"><input type="checkbox" data-rebal-effect value="draw" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.heal"><input type="checkbox" data-rebal-effect value="heal" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.cleanse"><input type="checkbox" data-rebal-effect value="cleanse" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.restoreSp"><input type="checkbox" data-rebal-effect value="restoreSp" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.restoreMp"><input type="checkbox" data-rebal-effect value="restoreMp" /></label><label class="studio-check" data-text-end="dialogs.rebalance.effectChoices.move"><input type="checkbox" data-rebal-effect value="move" /></label></div></details>
+          <details id="rebal-stances-section" class="rebalance-option-group"><summary data-text="dialogs.rebalance.stances"></summary><p class="studio-muted" data-text="dialogs.rebalance.stancesHelp"></p><div id="rebal-stance-options" class="rebalance-choice-list"><label class="studio-check" data-text-end="dialogs.rebalance.stanceChoices.attack"><input type="checkbox" data-rebal-stance value="attack" /></label><label class="studio-check" data-text-end="dialogs.rebalance.stanceChoices.defend"><input type="checkbox" data-rebal-stance value="defend" /></label><label class="studio-check" data-text-end="dialogs.rebalance.stanceChoices.counter"><input type="checkbox" data-rebal-stance value="counter" /></label><label class="studio-check" data-text-end="dialogs.rebalance.stanceChoices.evade"><input type="checkbox" data-rebal-stance value="evade" /></label><label class="studio-check" data-text-end="dialogs.rebalance.stanceChoices.prepared"><input type="checkbox" data-rebal-stance value="prepared" /></label><label class="studio-check" data-text-end="dialogs.rebalance.stanceChoices.smash"><input type="checkbox" data-rebal-stance value="smash" /></label><label class="studio-check" data-text-end="dialogs.rebalance.stanceChoices.sweep"><input type="checkbox" data-rebal-stance value="sweep" /></label></div></details>
+          <details id="rebal-advanced" class="rebalance-option-group"><summary data-text="dialogs.rebalance.advanced"></summary><label class="studio-check" data-text-end="dialogs.rebalance.poolMode"><input id="rebal-pool-mode" type="checkbox" /></label><p class="studio-muted" data-text="dialogs.rebalance.poolHelp"></p>
 <div class="modal-form-grid">
-        <label>Quota Mode
-          <select id="rebal-mode">
-            <option value="percent">Percentages (%)</option>
-            <option value="flat">Flat Counts (#)</option>
+        <label data-text="dialogs.rebalance.quotaMode"><select id="rebal-mode">
+            <option value="percent" data-text="dialogs.rebalance.percent"></option>
+            <option value="flat" data-text="dialogs.rebalance.flat"></option>
           </select>
         </label>
-        <label>Target Count
-          <input id="rebal-count" type="number" min="1" max="500" value="20" />
+        <label data-text="dialogs.rebalance.targetCount"><input id="rebal-count" type="number" min="1" max="500" value="20" />
         </label>
-        <label>Deterministic Seed
-          <input id="rebal-seed" type="text" value="42" />
+        <label data-text="dialogs.rebalance.seed"><input id="rebal-seed" type="text" value="42" />
         </label>
       </div>
 
       <div class="quota-group">
         <div class="quota-group-head">
-          <h4>Rank Quotas <span id="rebal-rank-unit" class="studio-muted">(%)</span></h4>
+          <h4 data-text="dialogs.rebalance.rankQuotas"><span id="rebal-rank-unit" class="studio-muted" data-text="dialogs.rebalance.unit"></span></h4>
           <span id="rebal-rank-total" class="studio-muted"></span>
         </div>
         <div class="quota-grid quota-grid-6">
-          <label>Unranked (0)<input id="rebal-rank-0" type="number" min="0" max="500" value="5" /></label>
-          <label>Rank 1<input id="rebal-rank-1" type="number" min="0" max="500" value="30" /></label>
-          <label>Rank 2<input id="rebal-rank-2" type="number" min="0" max="500" value="35" /></label>
-          <label>Rank 3<input id="rebal-rank-3" type="number" min="0" max="500" value="20" /></label>
-          <label>Rank 4<input id="rebal-rank-4" type="number" min="0" max="500" value="10" /></label>
-          <label>Rank 5<input id="rebal-rank-5" type="number" min="0" max="500" value="0" /></label>
+          <label data-text="dialogs.rebalance.unrankedZero"><input id="rebal-rank-0" type="number" min="0" max="500" value="5" /></label>
+          <label data-text="dialogs.rebalance.rank1"><input id="rebal-rank-1" type="number" min="0" max="500" value="30" /></label>
+          <label data-text="dialogs.rebalance.rank2"><input id="rebal-rank-2" type="number" min="0" max="500" value="35" /></label>
+          <label data-text="dialogs.rebalance.rank3"><input id="rebal-rank-3" type="number" min="0" max="500" value="20" /></label>
+          <label data-text="dialogs.rebalance.rank4"><input id="rebal-rank-4" type="number" min="0" max="500" value="10" /></label>
+          <label data-text="dialogs.rebalance.rank5"><input id="rebal-rank-5" type="number" min="0" max="500" value="0" /></label>
         </div>
       </div>
 
       <div class="quota-group">
         <div class="quota-group-head">
-          <h4>Rarity Quotas <span id="rebal-rarity-unit" class="studio-muted">(%)</span></h4>
+          <h4 data-text="dialogs.rebalance.rarityQuotas"><span id="rebal-rarity-unit" class="studio-muted" data-text="dialogs.rebalance.unit"></span></h4>
           <span id="rebal-rarity-total" class="studio-muted"></span>
         </div>
         <div class="quota-grid quota-grid-4">
-          <label>Common<input id="rebal-rar-common" type="number" min="0" max="500" value="55" /></label>
-          <label>Uncommon<input id="rebal-rar-uncommon" type="number" min="0" max="500" value="30" /></label>
-          <label>Rare<input id="rebal-rar-rare" type="number" min="0" max="500" value="15" /></label>
-          <label id="rebal-rar-boss-wrap" class="hidden">Boss<input id="rebal-rar-boss" type="number" min="0" max="500" value="5" /></label>
+          <label data-text="dialogs.rebalance.common"><input id="rebal-rar-common" type="number" min="0" max="500" value="55" /></label>
+          <label data-text="dialogs.rebalance.uncommon"><input id="rebal-rar-uncommon" type="number" min="0" max="500" value="30" /></label>
+          <label data-text="dialogs.rebalance.rare"><input id="rebal-rar-rare" type="number" min="0" max="500" value="15" /></label>
+          <label id="rebal-rar-boss-wrap" class="hidden" data-text="dialogs.rebalance.boss"><input id="rebal-rar-boss" type="number" min="0" max="500" value="5" /></label>
         </div>
       </div>
 
       <div class="modal-checks-row">
-        <label class="studio-check"><input id="rebal-aim-max" type="checkbox" checked /> Aim closest to max allowed CP</label>
-        <label class="studio-check"><input id="rebal-naming" type="checkbox" /> Apply naming conventions</label>
-        <label class="studio-check"><input id="rebal-gen-shortage" type="checkbox" checked /> Generate missing entries to fill count</label>
-        <label class="studio-check"><input id="rebal-trim-surplus" type="checkbox" /> Trim surplus beyond count</label>
+        <label class="studio-check" data-text-end="dialogs.rebalance.aimMax"><input id="rebal-aim-max" type="checkbox" checked /></label>
+        <label class="studio-check" data-text-end="dialogs.rebalance.naming"><input id="rebal-naming" type="checkbox" /></label>
+        <label class="studio-check" data-text-end="dialogs.rebalance.generateShortage"><input id="rebal-gen-shortage" type="checkbox" checked /></label>
+        <label class="studio-check" data-text-end="dialogs.rebalance.trimSurplus"><input id="rebal-trim-surplus" type="checkbox" /></label>
       </div>
 
       <div id="rebal-preview-summary" class="export-diff"></div>
 
         <div class="modal-actions-left">
-          <button id="btn-rebal-defaults" type="button" class="s-btn">Defaults</button>
-          <button id="btn-rebal-export-json" type="button" class="s-btn">Export JSON</button>
-          <label class="s-btn s-file-btn">Load JSON…<input id="input-rebal-load-json" type="file" accept=".json,application/json" hidden /></label>
-          <button id="btn-rebal-save-repo" type="button" class="s-btn" title="Save this list &amp; custom decks bundle to the repository">Save to Repo</button>
+          <button id="btn-rebal-defaults" type="button" class="s-btn" data-text="dialogs.rebalance.defaults"></button>
+          <button id="btn-rebal-export-json" type="button" class="s-btn" data-text="dialogs.rebalance.exportJson"></button>
+          <label class="s-btn s-file-btn" data-text="dialogs.rebalance.loadJson"><input id="input-rebal-load-json" type="file" accept=".json,application/json" hidden /></label>
+          <button id="btn-rebal-save-repo" type="button" class="s-btn" data-text-title="dialogs.rebalance.saveRepoTip" data-text="dialogs.rebalance.saveRepo"></button>
         </div>
           </details>
         </aside>
-        <section class="rebalance-summary" aria-labelledby="rebal-changes-title"><h4 id="rebal-changes-title">Changes</h4><label class="studio-check rebalance-compare-original"><input id="rebal-compare-original" type="checkbox" checked /> Compare with original</label><ul id="rebal-diff" class="rebalance-diff" aria-label="Changed fields"></ul><details id="rebal-other-changes" class="rebalance-other-changes" hidden><summary id="rebal-other-summary">Other changes</summary><ul id="rebal-other-diff" class="rebalance-diff"></ul></details></section>
+        <section class="rebalance-summary" aria-labelledby="rebal-changes-title"><h4 id="rebal-changes-title" data-text="dialogs.rebalance.changes"></h4><label class="studio-check rebalance-compare-original" data-text-end="dialogs.rebalance.compareOriginal"><input id="rebal-compare-original" type="checkbox" checked /></label><ul id="rebal-diff" class="rebalance-diff" data-text-aria-label="dialogs.rebalance.changedFields"></ul><details id="rebal-other-changes" class="rebalance-other-changes" hidden><summary id="rebal-other-summary" data-text="dialogs.rebalance.otherChanges"></summary><ul id="rebal-other-diff" class="rebalance-diff"></ul></details></section>
       </div>
-      <footer class="rebalance-footer"><div class="rebalance-stage-actions"><button id="btn-rebal-preview" type="button" class="s-btn">Rebalance</button><button id="btn-rebal-revert" type="button" class="s-btn" title="Revert current card" aria-label="Revert current card">Revert</button></div><div class="rebalance-commit-actions"><button value="cancel" formnovalidate class="s-btn">Cancel</button><button id="btn-rebal-apply" type="button" class="s-btn s-btn-primary">Apply changes</button></div></footer>
+      <footer class="rebalance-footer"><div class="rebalance-stage-actions"><button id="btn-rebal-preview" type="button" class="s-btn" data-text="dialogs.rebalance.preview"></button><button id="btn-rebal-revert" type="button" class="s-btn" data-text-title="dialogs.rebalance.revertTip" data-text-aria-label="dialogs.rebalance.revertTip" data-text="dialogs.rebalance.revert"></button></div><div class="rebalance-commit-actions"><button value="cancel" formnovalidate class="s-btn" data-text="dialogs.rebalance.cancel"></button><button id="btn-rebal-apply" type="button" class="s-btn s-btn-primary" data-text="dialogs.rebalance.apply"></button></div></footer>
     </form>
   </dialog>
 
@@ -861,36 +845,32 @@
   <dialog id="generate-modal" class="studio-modal studio-modal-wide">
     <form method="dialog" id="generate-form">
       <div class="modal-head-row">
-        <h3 id="generate-modal-title">Batch Generate Cards</h3>
-        <div class="art-target-switch" role="group" aria-label="Generator target">
-          <button id="gen-target-cards" type="button" class="s-btn is-active">Cards</button>
-          <button id="gen-target-items" type="button" class="s-btn">Items</button>
+        <h3 id="generate-modal-title" data-text="dialogs.batchGenerate.heading"></h3>
+        <div class="art-target-switch" role="group" data-text-aria-label="dialogs.batchGenerate.target">
+          <button id="gen-target-cards" type="button" class="s-btn is-active" data-text="dialogs.batchGenerate.cards"></button>
+          <button id="gen-target-items" type="button" class="s-btn" data-text="dialogs.batchGenerate.items"></button>
         </div>
       </div>
-      <p class="studio-muted">Specify any criteria you want; leave anything on Auto to have the deterministic generator fill it in and tune it to the rank's CP target.</p>
+      <p class="studio-muted" data-text="dialogs.batchGenerate.intro"></p>
 
       <div class="modal-form-grid">
-        <label>Count
-          <input id="gen-count" type="number" min="1" max="100" value="8" />
+        <label data-text="dialogs.batchGenerate.count"><input id="gen-count" type="number" min="1" max="100" value="8" />
         </label>
-        <label>Seed
-          <input id="gen-seed" type="text" value="1" />
+        <label data-text="dialogs.batchGenerate.seed"><input id="gen-seed" type="text" value="1" />
         </label>
-        <label>Add to Custom Deck
-          <select id="gen-deck">
-            <option value="">(None — studio pool only)</option>
+        <label data-text="dialogs.batchGenerate.deck"><select id="gen-deck">
+            <option value="" data-text="dialogs.batchGenerate.noDeck"></option>
           </select>
         </label>
-        <label>Target Rank
-          <select id="gen-rank">
-            <option value="auto">Auto</option>
-            <option value="0">Unranked (0)</option>
-            <option value="1">Rank 1 (1–4 CP)</option>
-            <option value="2">Rank 2 (5–8 CP)</option>
-            <option value="3">Rank 3 (9–12 CP)</option>
-            <option value="4">Rank 4 (13–16 CP)</option>
-            <option value="5">Rank 5 (17–20 CP)</option>
-            <option value="6">Rank 6 (21–24 CP)</option>
+        <label data-text="dialogs.batchGenerate.rank"><select id="gen-rank">
+            <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+            <option value="0" data-text="dialogs.batchGenerate.unranked"></option>
+            <option value="1" data-text="dialogs.batchGenerate.rank1"></option>
+            <option value="2" data-text="dialogs.batchGenerate.rank2"></option>
+            <option value="3" data-text="dialogs.batchGenerate.rank3"></option>
+            <option value="4" data-text="dialogs.batchGenerate.rank4"></option>
+            <option value="5" data-text="dialogs.batchGenerate.rank5"></option>
+            <option value="6" data-text="dialogs.batchGenerate.rank6"></option>
           </select>
         </label>
       </div>
@@ -898,82 +878,75 @@
       <!-- Card-specific criteria -->
       <div id="gen-card-fields">
         <div class="modal-form-grid">
-          <label>Class
-            <select id="gen-card-class">
-              <option value="auto">Auto</option>
+          <label data-text="dialogs.batchGenerate.cardCriteria.class"><select id="gen-card-class">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
             </select>
           </label>
-          <label>Rarity
-            <select id="gen-card-rarity">
-              <option value="auto">Auto</option>
-              <option value="common">Common</option>
-              <option value="uncommon">Uncommon</option>
-              <option value="rare">Rare</option>
+          <label data-text="dialogs.batchGenerate.cardCriteria.rarity"><select id="gen-card-rarity">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="common" data-text="dialogs.batchGenerate.cardCriteria.common"></option>
+              <option value="uncommon" data-text="dialogs.batchGenerate.cardCriteria.uncommon"></option>
+              <option value="rare" data-text="dialogs.batchGenerate.cardCriteria.rare"></option>
             </select>
           </label>
-          <label>Card Type
-            <select id="gen-card-type">
-              <option value="auto">Auto</option>
-              <option value="attack">Attack</option>
-              <option value="skill">Skill</option>
+          <label data-text="dialogs.batchGenerate.cardCriteria.type"><select id="gen-card-type">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="attack" data-text="dialogs.batchGenerate.cardCriteria.attack"></option>
+              <option value="skill" data-text="dialogs.batchGenerate.cardCriteria.skill"></option>
             </select>
           </label>
-          <label>Camp
-            <select id="gen-card-camp">
-              <option value="auto">Auto</option>
-              <option value="physical">Physical (Martial)</option>
-              <option value="spell">Spell (Magic)</option>
+          <label data-text="dialogs.batchGenerate.cardCriteria.camp"><select id="gen-card-camp">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="physical" data-text="dialogs.batchGenerate.cardCriteria.physical"></option>
+              <option value="spell" data-text="dialogs.batchGenerate.cardCriteria.spell"></option>
             </select>
           </label>
-          <label>Magic School
-            <select id="gen-card-school">
-              <option value="auto">Auto</option>
-              <option value="fire">Fire</option>
-              <option value="frost">Frost</option>
-              <option value="lightning">Lightning</option>
-              <option value="decay">Decay</option>
-              <option value="divine">Divine</option>
-              <option value="earth">Earth</option>
-              <option value="force">Force</option>
-              <option value="illusion">Illusion</option>
-              <option value="alteration">Alteration</option>
+          <label data-text="dialogs.batchGenerate.cardCriteria.school"><select id="gen-card-school">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="fire" data-text="dialogs.batchGenerate.cardCriteria.fire"></option>
+              <option value="frost" data-text="dialogs.batchGenerate.cardCriteria.frost"></option>
+              <option value="lightning" data-text="dialogs.batchGenerate.cardCriteria.lightning"></option>
+              <option value="decay" data-text="dialogs.batchGenerate.cardCriteria.decay"></option>
+              <option value="divine" data-text="dialogs.batchGenerate.cardCriteria.divine"></option>
+              <option value="earth" data-text="dialogs.batchGenerate.cardCriteria.earth"></option>
+              <option value="force" data-text="dialogs.batchGenerate.cardCriteria.force"></option>
+              <option value="illusion" data-text="dialogs.batchGenerate.cardCriteria.illusion"></option>
+              <option value="alteration" data-text="dialogs.batchGenerate.cardCriteria.alteration"></option>
             </select>
           </label>
-          <label>Number of Effects
-            <select id="gen-card-effects">
-              <option value="auto">Auto (1–3)</option>
-              <option value="1">1 Effect</option>
-              <option value="2">2 Effects</option>
-              <option value="3">3 Effects</option>
-              <option value="4">4 Effects</option>
+          <label data-text="dialogs.batchGenerate.cardCriteria.effects"><select id="gen-card-effects">
+              <option value="auto" data-text="dialogs.batchGenerate.cardCriteria.autoEffects"></option>
+              <option value="1" data-text="dialogs.batchGenerate.cardCriteria.effects1"></option>
+              <option value="2" data-text="dialogs.batchGenerate.cardCriteria.effects2"></option>
+              <option value="3" data-text="dialogs.batchGenerate.cardCriteria.effects3"></option>
+              <option value="4" data-text="dialogs.batchGenerate.cardCriteria.effects4"></option>
             </select>
           </label>
-          <label>Targeting
-            <select id="gen-card-targeting">
-              <option value="auto">Auto</option>
-              <option value="single">Single Target</option>
-              <option value="area">Area (All Enemies)</option>
+          <label data-text="dialogs.batchGenerate.cardCriteria.targeting"><select id="gen-card-targeting">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="single" data-text="dialogs.batchGenerate.cardCriteria.single"></option>
+              <option value="area" data-text="dialogs.batchGenerate.cardCriteria.area"></option>
             </select>
           </label>
         </div>
         <div class="quota-group">
-          <h4>Stance(s) <span class="studio-muted">(leave unchecked for Auto)</span></h4>
+          <h4 data-text="dialogs.batchGenerate.cardCriteria.stances"><span class="studio-muted" data-text="dialogs.batchGenerate.cardCriteria.stancesHint"></span></h4>
           <div class="modal-checks-row" id="gen-card-stances">
-            <label class="studio-check"><input type="checkbox" value="attack" /> Attack</label>
-            <label class="studio-check"><input type="checkbox" value="defend" /> Defend</label>
-            <label class="studio-check"><input type="checkbox" value="counter" /> Counter</label>
-            <label class="studio-check"><input type="checkbox" value="evade" /> Evade</label>
-            <label class="studio-check"><input type="checkbox" value="prepared" /> Prepared</label>
-            <label class="studio-check"><input type="checkbox" value="smash" /> Smash</label>
-            <label class="studio-check"><input type="checkbox" value="sweep" /> Sweep</label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.stanceChoices.attack"><input type="checkbox" value="attack" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.stanceChoices.defend"><input type="checkbox" value="defend" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.stanceChoices.counter"><input type="checkbox" value="counter" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.stanceChoices.evade"><input type="checkbox" value="evade" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.stanceChoices.prepared"><input type="checkbox" value="prepared" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.stanceChoices.smash"><input type="checkbox" value="smash" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.stanceChoices.sweep"><input type="checkbox" value="sweep" /></label>
           </div>
         </div>
         <div class="quota-group">
-          <h4>Keywords <span class="studio-muted">(optional)</span></h4>
+          <h4 data-text="dialogs.batchGenerate.cardCriteria.keywords"><span class="studio-muted" data-text="dialogs.batchGenerate.cardCriteria.keywordsHint"></span></h4>
           <div class="modal-checks-row" id="gen-card-keywords">
-            <label class="studio-check"><input type="checkbox" value="exhaust" /> Exhaust</label>
-            <label class="studio-check"><input type="checkbox" value="retain" /> Retain</label>
-            <label class="studio-check"><input type="checkbox" value="innate" /> Innate</label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.keywordChoices.exhaust"><input type="checkbox" value="exhaust" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.keywordChoices.retain"><input type="checkbox" value="retain" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.keywordChoices.innate"><input type="checkbox" value="innate" /></label>
           </div>
         </div>
       </div>
@@ -981,85 +954,77 @@
       <!-- Item-specific criteria -->
       <div id="gen-item-fields" class="hidden">
         <div class="modal-form-grid">
-          <label>Item Kind
-            <select id="gen-item-kind">
-              <option value="auto">Auto (Mixed)</option>
-              <option value="weapon">Weapon</option>
-              <option value="armour">Armour</option>
-              <option value="relic">Relic</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.kind"><select id="gen-item-kind">
+              <option value="auto" data-text="dialogs.batchGenerate.itemCriteria.autoMixed"></option>
+              <option value="weapon" data-text="dialogs.batchGenerate.itemCriteria.weapon"></option>
+              <option value="armour" data-text="dialogs.batchGenerate.itemCriteria.armour"></option>
+              <option value="relic" data-text="dialogs.batchGenerate.itemCriteria.relic"></option>
             </select>
           </label>
-          <label>Rarity
-            <select id="gen-item-rarity">
-              <option value="auto">Auto</option>
-              <option value="common">Common</option>
-              <option value="uncommon">Uncommon</option>
-              <option value="rare">Rare</option>
-              <option value="boss">Boss</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.rarity"><select id="gen-item-rarity">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="common" data-text="dialogs.batchGenerate.itemCriteria.common"></option>
+              <option value="uncommon" data-text="dialogs.batchGenerate.itemCriteria.uncommon"></option>
+              <option value="rare" data-text="dialogs.batchGenerate.itemCriteria.rare"></option>
+              <option value="boss" data-text="dialogs.batchGenerate.itemCriteria.boss"></option>
             </select>
           </label>
-          <label>Weapon Type
-            <select id="gen-item-weapon-type">
-              <option value="auto">Auto</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.weaponType"><select id="gen-item-weapon-type">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
             </select>
           </label>
-          <label>Armour Group
-            <select id="gen-item-armour-group">
-              <option value="auto">Auto</option>
-              <option value="unarmoured">Unarmoured</option>
-              <option value="light">Light</option>
-              <option value="medium">Medium</option>
-              <option value="heavy">Heavy</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.armourGroup"><select id="gen-item-armour-group">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="unarmoured" data-text="dialogs.batchGenerate.itemCriteria.unarmoured"></option>
+              <option value="light" data-text="dialogs.batchGenerate.itemCriteria.light"></option>
+              <option value="medium" data-text="dialogs.batchGenerate.itemCriteria.medium"></option>
+              <option value="heavy" data-text="dialogs.batchGenerate.itemCriteria.heavy"></option>
             </select>
           </label>
-          <label>Range (Weapon)
-            <select id="gen-item-range">
-              <option value="auto">Auto</option>
-              <option value="melee">Melee</option>
-              <option value="reach">Reach</option>
-              <option value="ranged">Ranged</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.range"><select id="gen-item-range">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="melee" data-text="dialogs.batchGenerate.itemCriteria.melee"></option>
+              <option value="reach" data-text="dialogs.batchGenerate.itemCriteria.reach"></option>
+              <option value="ranged" data-text="dialogs.batchGenerate.itemCriteria.ranged"></option>
             </select>
           </label>
-          <label>Element / Theme
-            <select id="gen-item-element">
-              <option value="auto">Auto</option>
-              <option value="none">Physical / Neutral</option>
-              <option value="fire">Fire</option>
-              <option value="frost">Frost</option>
-              <option value="lightning">Lightning</option>
-              <option value="decay">Decay</option>
-              <option value="bleed">Bleed</option>
-              <option value="venom">Venom</option>
-              <option value="divine">Divine</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.element"><select id="gen-item-element">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="none" data-text="dialogs.batchGenerate.itemCriteria.neutral"></option>
+              <option value="fire" data-text="dialogs.batchGenerate.itemCriteria.fire"></option>
+              <option value="frost" data-text="dialogs.batchGenerate.itemCriteria.frost"></option>
+              <option value="lightning" data-text="dialogs.batchGenerate.itemCriteria.lightning"></option>
+              <option value="decay" data-text="dialogs.batchGenerate.itemCriteria.decay"></option>
+              <option value="bleed" data-text="dialogs.batchGenerate.itemCriteria.bleed"></option>
+              <option value="venom" data-text="dialogs.batchGenerate.itemCriteria.venom"></option>
+              <option value="divine" data-text="dialogs.batchGenerate.itemCriteria.divine"></option>
             </select>
           </label>
-          <label>Trait Count
-            <select id="gen-item-traits">
-              <option value="auto">Auto</option>
-              <option value="0">0 Traits</option>
-              <option value="1">1 Trait</option>
-              <option value="2">2 Traits</option>
-              <option value="3">3 Traits</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.traits"><select id="gen-item-traits">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="0" data-text="dialogs.batchGenerate.itemCriteria.traits0"></option>
+              <option value="1" data-text="dialogs.batchGenerate.itemCriteria.traits1"></option>
+              <option value="2" data-text="dialogs.batchGenerate.itemCriteria.traits2"></option>
+              <option value="3" data-text="dialogs.batchGenerate.itemCriteria.traits3"></option>
             </select>
           </label>
-          <label>Relic Mode
-            <select id="gen-item-relic-mode">
-              <option value="auto">Auto</option>
-              <option value="triggered">Triggered</option>
-              <option value="passive">Passive</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.relicMode"><select id="gen-item-relic-mode">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="triggered" data-text="dialogs.batchGenerate.itemCriteria.triggered"></option>
+              <option value="passive" data-text="dialogs.batchGenerate.itemCriteria.passive"></option>
             </select>
           </label>
         </div>
       </div>
 
       <div class="modal-checks-row">
-        <label class="studio-check"><input id="gen-aim-max" type="checkbox" checked /> Aim closest to max allowed CP</label>
-        <label class="studio-check"><input id="gen-naming" type="checkbox" checked /> Apply naming conventions</label>
+        <label class="studio-check" data-text-end="dialogs.batchGenerate.aimMax"><input id="gen-aim-max" type="checkbox" checked /></label>
+        <label class="studio-check" data-text-end="dialogs.batchGenerate.naming"><input id="gen-naming" type="checkbox" checked /></label>
       </div>
 
       <div class="modal-actions">
-        <button value="cancel" class="s-btn">Cancel</button>
-        <button id="btn-gen-run" type="button" class="s-btn s-btn-primary">Generate Batch</button>
+        <button value="cancel" class="s-btn" data-text="dialogs.batchGenerate.cancel"></button>
+        <button id="btn-gen-run" type="button" class="s-btn s-btn-primary" data-text="dialogs.batchGenerate.run"></button>
       </div>
     </form>
   </dialog>
@@ -1068,51 +1033,50 @@
   <dialog id="decks-modal" class="studio-modal studio-modal-wide">
     <form method="dialog" id="decks-form">
       <div class="modal-head-row">
-        <h3>Custom Decks &amp; Classes</h3>
+        <h3 data-text="dialogs.decks.heading"></h3>
         <span id="decks-active-badge" class="studio-muted"></span>
       </div>
-      <p class="studio-muted">Create custom classes and custom decks, assign decks to any class or set one as the active deck list, and export/load bundles as JSON or save to the repo.</p>
+      <p class="studio-muted" data-text="dialogs.decks.intro"></p>
 
       <div class="decks-modal-columns">
         <div class="decks-col">
-          <h4>Custom Classes</h4>
+          <h4 data-text="dialogs.decks.classes"></h4>
           <div class="modal-form-grid">
-            <label>Class Name<input id="new-class-name" type="text" placeholder="e.g. Ashblade" /></label>
-            <label>Max HP<input id="new-class-hp" type="number" min="20" max="200" value="76" /></label>
-            <label>Tint<input id="new-class-tint" type="color" value="#7aa2f7" /></label>
-            <label>Description<input id="new-class-desc" type="text" placeholder="Short role blurb" /></label>
+            <label data-text="dialogs.decks.className"><input id="new-class-name" type="text" data-text-placeholder="dialogs.decks.classNamePlaceholder" /></label>
+            <label data-text="dialogs.decks.maxHp"><input id="new-class-hp" type="number" min="20" max="200" value="76" /></label>
+            <label data-text="dialogs.decks.tint"><input id="new-class-tint" type="color" value="#7aa2f7" /></label>
+            <label data-text="dialogs.decks.description"><input id="new-class-desc" type="text" data-text-placeholder="dialogs.decks.descriptionPlaceholder" /></label>
           </div>
-          <button id="btn-create-class" type="button" class="s-btn">+ Create Class</button>
+          <button id="btn-create-class" type="button" class="s-btn" data-text="dialogs.decks.createClass"></button>
           <div id="custom-classes-list" class="decks-list"></div>
         </div>
 
         <div class="decks-col">
-          <h4>Custom Decks</h4>
+          <h4 data-text="dialogs.decks.decksHeading"></h4>
           <div class="modal-form-grid">
-            <label>Deck Name<input id="new-deck-name" type="text" placeholder="e.g. Burn Control v1" /></label>
-            <label>Assign to Class
-              <select id="new-deck-class">
-                <option value="">(Unassigned)</option>
+            <label data-text="dialogs.decks.deckName"><input id="new-deck-name" type="text" data-text-placeholder="dialogs.decks.deckNamePlaceholder" /></label>
+            <label data-text="dialogs.decks.assignClass"><select id="new-deck-class">
+                <option value="" data-text="dialogs.decks.unassigned"></option>
               </select>
             </label>
           </div>
           <div class="modal-checks-row">
-            <label class="studio-check"><input id="new-deck-from-filter" type="checkbox" checked /> Populate with current filtered cards</label>
-            <label class="studio-check"><input id="new-deck-set-active" type="checkbox" /> Set as active deck list</label>
+            <label class="studio-check" data-text-end="dialogs.decks.fromFilter"><input id="new-deck-from-filter" type="checkbox" checked /></label>
+            <label class="studio-check" data-text-end="dialogs.decks.setActive"><input id="new-deck-set-active" type="checkbox" /></label>
           </div>
-          <button id="btn-create-deck" type="button" class="s-btn s-btn-primary">+ Create Deck</button>
+          <button id="btn-create-deck" type="button" class="s-btn s-btn-primary" data-text="dialogs.decks.createDeck"></button>
           <div id="custom-decks-list" class="decks-list"></div>
         </div>
       </div>
 
       <div class="modal-actions modal-actions-split">
         <div class="modal-actions-left">
-          <button id="btn-decks-export-json" type="button" class="s-btn">Export Bundle JSON</button>
-          <label class="s-btn s-file-btn">Load JSON…<input id="input-decks-load-json" type="file" accept=".json,application/json" hidden /></label>
-          <button id="btn-decks-save-repo" type="button" class="s-btn" title="Save custom decks, classes, and edited lists to content/source/studioDecks.json">Save to Repo</button>
+          <button id="btn-decks-export-json" type="button" class="s-btn" data-text="dialogs.decks.exportJson"></button>
+          <label class="s-btn s-file-btn" data-text="dialogs.decks.loadJson"><input id="input-decks-load-json" type="file" accept=".json,application/json" hidden /></label>
+          <button id="btn-decks-save-repo" type="button" class="s-btn" data-text-title="dialogs.decks.saveRepoTip" data-text="dialogs.decks.saveRepo"></button>
         </div>
         <div class="modal-actions-right">
-          <button value="cancel" class="s-btn">Close</button>
+          <button value="cancel" class="s-btn" data-text="dialogs.decks.close"></button>
         </div>
       </div>
     </form>

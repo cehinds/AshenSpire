@@ -1,0 +1,47 @@
+{
+  "id": "strength",
+  "name": "Strength",
+  "extends": "statusBase",
+  "$note": "Strength adds damage to every attack, per stack. It never fades on its own.",
+  "family": "modifiers",
+  "legacyCode": {
+    "file": "src/engine/actions.js",
+    "symbol": "computeAttackDamage"
+  },
+  "statusId": "strength",
+  "runtime": "portable",
+  "values": {
+    "damagePerStack": 1
+  },
+  "fields": {
+    "values.damagePerStack": {
+      "label": "Damage per stack",
+      "hint": "Attack damage each Strength stack adds."
+    }
+  },
+  "parts": {
+    "status": {
+      "tint": "var(--gold)",
+      "name": "Strength",
+      "icon": "strength",
+      "stackMode": "add",
+      "decay": "none",
+      "modifiers": {
+        "attackDamageAdd": "{values.damagePerStack}"
+      },
+      "tooltip": "Attacks deal +{values.damagePerStack} damage per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "attacks",
+      "do": [
+        {
+          "method": "addPerStack",
+          "quantity": "damageDealt",
+          "amount": "{values.damagePerStack}"
+        }
+      ]
+    }
+  ]
+}
