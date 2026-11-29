@@ -164,7 +164,7 @@ test('a mounted live hand refreshes saved Smash rules with an unchanged preview 
   combat.uiTestCycle = combat;
   const cases = [
     ['old', { damageMultiplier: 1.25, blockFraction: 0.25, poiseFraction: 0.5 }, 'Against Defend or Prepared: 1.25× damage. It breaks Poise for half of the total.'],
-    // Shipped Smash factors read 1 (owner ruling 2026-11-28); a split Defend factor keeps its own sentence.
+    // Shipped Smash factors read 1 (owner ruling 2026-11-28); a split Defend factor has its sentence.
     [
       'split',
       {
@@ -197,7 +197,8 @@ test('a mounted live hand refreshes saved Smash rules with an unchanged preview 
       if (name !== 'split')
       {
         const description = tag.getAttribute('aria-description');
-        assert.doesNotMatch(description, /Against Defend: 1\.5× damage\./, `${name}: no split-rule leak`);
+        const splitSentence = /Against Defend: 1\.5× damage\./;
+        assert.doesNotMatch(description, splitSentence, `${name}: no split-rule leak`);
       }
       const shell = openBoundCardInspection(card);
       assert.ok(shell, `${name}: opens the actual bound Information door`);
