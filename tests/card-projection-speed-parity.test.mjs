@@ -76,3 +76,20 @@ test('a probe cache hit returns what a fresh projection of the same card returns
     assert.equal(ProbeView(hit), ProbeView(fresh), id);
   }
 });
+
+test('an own __proto__ field on a card is still refused as a reserved key', () =>
+{
+  const card = registries.cards.get([...registries.cards.ids()][0]);
+  const malformed = { ...card, ...JSON.parse('{"__proto__": {"bad": true}}') };
+  const scopes = [
+    {},
+    { projectionScope: CreateCardUpgradeProjectionScope() },
+  ];
+  for (const scope of scopes)
+  {
+    assert.throws(
+      () => ProjectCardMechanicalValues(malformed, { registries, ...scope }),
+      /reserved object key/,
+    );
+  }
+});
