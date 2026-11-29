@@ -401,14 +401,11 @@ export function StepForChange(change, scope)
     };
 }
 
-// A written step covers the proposed one when it holds every proposed op; ops the owner added
-// by hand, such as a mapValue, may sit beside them.
-function coversStep(written, step)
+function sameStep(written, step)
 {
-    const writtenOps = (written?.ops ?? []).map((op) => JSON.stringify(op));
     return written?.from === step.from
         && written?.to === step.to
-        && step.ops.every((op) => writtenOps.includes(JSON.stringify(op)));
+        && JSON.stringify(written?.ops) === JSON.stringify(step.ops);
 }
 
 // The feature's steps: its own, else its templates' (featureBase starts with none).
@@ -428,7 +425,7 @@ export function NeedsStep(change, edited, { templates, scope })
     }
     const step = StepForChange(change, scope);
     const version = ResolvedModel(edited, templates).version;
-    const written = FeatureSteps(edited, templates).find((found) => coversStep(found, step));
+    const written = FeatureSteps(edited, templates).find((found) => sameStep(found, step));
     return !(written && version === step.to);
 }
 
@@ -448,5 +445,37 @@ export function WriteStep(feature, step, templates)
             written,
         ];
     feature[MODEL_VERSION_KEY] = step.to;
+    return feature;
+}
+
+function sameEnds(found, step)
+{
+    return found.from === step.from && found.to === step.to;
+}
+
+// Takes `step` back out of the feature and puts back the saved file's own modelVersion and
+// migrations keys, as they were before Write step. Returns the feature.
+export function DropStep(feature, step, saved, templates)
+{
+    const steps = FeatureSteps(feature, templates).filter((found) => !sameEnds(found, step));
+    const keptKeys = [
+        [
+            MIGRATIONS_KEY,
+            steps,
+        ],
+        [
+            MODEL_VERSION_KEY,
+            saved?.[MODEL_VERSION_KEY],
+        ],
+    ];
+    for (const [key, value] of keptKeys)
+    {
+        if (Object.hasOwn(saved ?? {}, key))
+        {
+            feature[key] = value;
+            continue;
+        }
+        delete feature[key];
+    }
     return feature;
 }

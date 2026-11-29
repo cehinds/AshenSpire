@@ -3,6 +3,7 @@
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import { Button, El, Option } from '../dom.js';
 import {
+    DropStep,
     FeatureSteps,
     ModelChange,
     NeedsStep,
@@ -14,6 +15,7 @@ import {
 } from './modelChange.js';
 
 const OP_KEY = 'op';
+const WRITTEN_KEY_JOINER = '#';
 
 export class SavesPanel
 {
@@ -25,6 +27,7 @@ export class SavesPanel
         this.config = panels.config;
         this.words = panels.ui.mechanics.saves;
         this.choices = {};
+        this.written = new Set();
     }
 
     Words(key, words = {})
@@ -53,11 +56,16 @@ export class SavesPanel
         return this.choices[feature.id];
     }
 
+    Saved(entry)
+    {
+        return this.store.File(entry.file).SavedValue();
+    }
+
     // The as-saved file of a new, never saved entry is null; it needs no step.
     Change(entry, feature)
     {
         return ModelChange({
-            saved: this.store.File(entry.file).SavedValue(),
+            saved: this.Saved(entry),
             edited: feature,
             templates: this.Templates(),
             shapeKeys: this.Parent()?.runtimeHistory?.savedShapeKeys ?? [],
@@ -168,8 +176,39 @@ export class SavesPanel
         });
     }
 
+    WrittenKey(entry, change)
+    {
+        return `${entry.file}${WRITTEN_KEY_JOINER}${change.fromVersion}`;
+    }
+
+    // The step Write step wrote in this edit always matches the current diff: rewritten when the
+    // edit changes, dropped with the raised version when the edit is undone.
+    SyncWritten(entry, feature, change)
+    {
+        const key = this.WrittenKey(entry, change);
+        if (!this.written.has(key))
+        {
+            return;
+        }
+        const step = StepForChange(change, this.Scope());
+        if (!change.changed)
+        {
+            DropStep(feature, step, this.Saved(entry), this.Templates());
+            this.written.delete(key);
+            this.store.MarkChanged(entry.file);
+            return;
+        }
+        if (!this.NeedsStep(change, feature))
+        {
+            return;
+        }
+        WriteStep(feature, step, this.Templates());
+        this.store.MarkChanged(entry.file);
+    }
+
     Lines(entry, feature)
     {
+        this.SyncWritten(entry, feature, this.Change(entry, feature));
         const templates = this.Templates();
         const version = ResolvedModel(feature, templates).version;
         const steps = FeatureSteps(feature, templates);
@@ -199,6 +238,7 @@ export class SavesPanel
         }
         const step = StepForChange(change, this.Scope());
         WriteStep(feature, step, this.Templates());
+        this.written.add(this.WrittenKey(entry, change));
         this.store.MarkChanged(entry.file);
         this.panels.message = this.Words('written', step);
         this.panels.section.AfterChange();

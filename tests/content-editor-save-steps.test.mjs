@@ -314,7 +314,7 @@ test('the Saves panel asks for a step, and Write step adds it and raises modelVe
     }
 });
 
-test('a second Write step in one edit updates the step instead of adding one', () =>
+test('a written step follows a later edit instead of adding one', () =>
 {
     const restore = installDom();
     try
@@ -325,8 +325,7 @@ test('a second Write step in one edit updates the step instead of adding one', (
         const otherSavedAt = NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL);
         moveStacks(entry.Read(), otherSavedAt);
         panels.Update();
-        assert.ok(textsOf(panels.host).includes(SAVES_TEXT.needsStep));
-        panels.saves.Write(entry);
+        assert.ok(!textsOf(panels.host).includes(SAVES_TEXT.needsStep));
         const ward = entry.Read();
         assert.equal(ward.migrations.length, 1);
         assert.equal(ward.modelVersion, FIRST_VERSION + 1);
@@ -563,4 +562,52 @@ test('two fields that swap saved places are hand work, not a rename ring', () =>
         HAND_WORK.renameCycle,
         HAND_WORK.renameCycle,
     ]);
+});
+
+test('undoing the edit drops the written step and puts the model version back', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const { panels, entry, store } = wardPanels();
+        moveStacks(entry.Read(), NEW_SAVED_AT);
+        panels.saves.Write(entry);
+        delete entry.Read().model;
+        panels.Update();
+        assert.deepEqual(entry.Read(), store.File(WARD_FILE).SavedValue());
+        assert.ok(!textsOf(panels.host).includes(SAVES_TEXT.needsStep));
+    }
+    finally
+    {
+        restore();
+    }
+});
+
+test('a written step loses the op of an edit put back, and keeps the rest', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const { panels, entry, store } = wardPanels();
+        const saved = crowdedWard();
+        store.File(WARD_FILE).Reset(JSON.stringify(saved));
+        const moved = withStacksAt(saved, NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL));
+        moved.model[EXTRA_NAME] = {
+            ...saved.model[EXTRA_NAME],
+            savedAt: NEW_SAVED_AT.replace(NEW_NAME, OTHER_STATUS_ID),
+        };
+        store.File(WARD_FILE).SetValue(moved);
+        panels.saves.Write(entry);
+        assert.equal(entry.Read().migrations[0].ops.length, 2);
+        entry.Read().model[STACKS_NAME] = structuredClone(saved.model[STACKS_NAME]);
+        panels.Update();
+        const [step] = entry.Read().migrations;
+        assert.deepEqual(step.ops.map((op) => op.from), [
+            saved.model[EXTRA_NAME].savedAt,
+        ]);
+    }
+    finally
+    {
+        restore();
+    }
 });
