@@ -20,10 +20,10 @@ import {
     FeatureScoreChips,
     FeatureScoreRows,
     RenderCostChips,
-    RenderScoreParts,
     RenderScoreSummary,
-    SelectedCardDef,
-} from '../studio.js';
+} from './inspectorScore.js';
+import { RenderScoreParts } from './scoreBreakdown.js';
+import { SelectedCardDef } from '../studio.js';
 
 const ADD_FEATURE_SELECT_ID = 'add-feature-select';
 const ADD_FEATURE_SEARCH_ID = 'add-feature-search';

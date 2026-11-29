@@ -71,13 +71,13 @@ try {
           custom() {
             const def = { ...state.cards[0], id: 'custom.json-rollback', _custom: true };
             state.cards = [def]; state.selectedCardId = def.id;
-            const score = inGameScore(def), menu = cardMenuActions();
+            const score = __rollbackInGameScore(def), menu = cardMenuActions();
             RenderInspector();
             return { score, reset: menu.find(row => row.label === 'Reset to default').enabled,
               summary: document.getElementById('inspector-score-summary').textContent };
           },
           existing() {
-            const def = state.cards[0], score = inGameScore(def), menu = cardMenuActions();
+            const def = state.cards[0], score = __rollbackInGameScore(def), menu = cardMenuActions();
             return { score, reset: menu.find(row => row.label === 'Reset to default').enabled };
           },
         };
@@ -85,6 +85,7 @@ try {
     `;
   // Outside their own modules these renderers are imports, so the hook swaps them where they live.
   const inspectorSetter = 'globalThis.__rollbackSetRenderInspector = replacement => { RenderInspector = replacement; };';
+  const inGameScore = 'globalThis.__rollbackInGameScore = InGameScore;';
   const syncSetter = 'globalThis.__rollbackSetSyncAllViews = replacement => { SyncAllViews = replacement; };';
   // Counts every undo point, wherever PushHistory is called from.
   const countPushes = 'globalThis.__studioHistoryPushes = (globalThis.__studioHistoryPushes || 0) + 1;';
@@ -93,6 +94,7 @@ try {
     { find: '\nboot()\n', append: hook },
     { find: 'export function RenderInspector()', append: inspectorSetter },
     { find: 'export function SyncAllViews()', append: syncSetter },
+    { find: 'export function InGameScore(def)', append: inGameScore },
     { find: pushHistoryStart, replace: pushHistoryStart + countPushes + '\n' },
   ]);
   await page.goto(server.url + 'tools/score-studio/', { waitUntil: 'domcontentloaded' });

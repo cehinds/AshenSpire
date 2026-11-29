@@ -102,6 +102,24 @@
       "path": "./inspector.js",
       "enabled": true,
       "$note": "The card inspector: Add Feature list and search, Card Basics, the scoring override and the Active Features rows. No listeners; studio.js wires the inspector controls."
+    },
+    {
+      "id": "inspectorScore",
+      "path": "./inspectorScore.js",
+      "enabled": true,
+      "$note": "Inspector score chips: each feature row's and cost's share of the raw score, the banner's rank, rarity and CP against the in-game card, and the live rescore. No listeners."
+    },
+    {
+      "id": "scoreBreakdown",
+      "path": "./scoreBreakdown.js",
+      "enabled": true,
+      "$note": "The Score Breakdown: card property scores, score parts, the CP formula, the Math table and the Card Basics weight chips. No listeners."
+    },
+    {
+      "id": "effectText",
+      "path": "./effectText.js",
+      "enabled": true,
+      "$note": "Card text written from the card's effects, for Write from effects and Auto text. No listeners."
     }
   ]
 }

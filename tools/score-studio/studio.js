@@ -13,7 +13,6 @@ import { GEAR_TYPES } from '../../src/content/gearTypes.js';
 import { reviewedCardArtCatalog } from '../../src/content/reviewedCardArt.generated.js';
 import { scoring as shippedScoring } from '../../src/content/generated/scoring.js';
 import {
-  CardCategories,
   ScoreCard,
   CombatPower,
   RankOf,
@@ -44,7 +43,7 @@ import {
 } from './studio/loadingUi.js';
 import { initSubclassCatalogUi } from './subclassCatalog.js';
 import { ProjectCardMechanicalValues } from '../../src/model/cardMechanicalProjection.js';
-import { RefreshSubclassCard, SubclassCardText } from '../../src/model/subclassCardGenerator.js';
+import { RefreshSubclassCard } from '../../src/model/subclassCardGenerator.js';
 import { initCardSelectionUi, isAddedCard, removeAddedCardsFromState, addSelectedCardsToDeck, removeSelectedCardsFromDeck } from './cardSelection.js';
 import { initCardEditorDock } from './cardEditorDock.js';
 import { initDeckListPanel } from './deckListPanel.js';
@@ -98,7 +97,6 @@ import {
 } from './studio/studioCore.js';
 import {
   DescribeFeature,
-  DescribePartKey,
   EFFECT_SCORE_KEYS,
   FeatureTitleText,
   FeatureValueInfo,
@@ -116,8 +114,6 @@ import {
   AppendClauseForFeature,
   AuthoredAmountForFace,
   DropStaleTextClauses,
-  FaceAmountFor,
-  TokenLabel,
 } from './studio/cardText.js';
 import {
   LoadStoredNameSets,
@@ -159,7 +155,6 @@ import {
   GetCardTarget,
   SetCardTarget,
   ScoreCardEntry,
-  ActForRank,
 } from './studio/cardModel.js';
 import {
   activeEntities,
@@ -193,9 +188,11 @@ import {
   RenderInspector,
   ShownTagsOf,
 } from './studio/inspector.js';
+import { RefreshInspectorScoreInPlace } from './studio/inspectorScore.js';
+import { TextFromEffects } from './studio/effectText.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
-const COUNT_RULE_FALLBACKS = Object.freeze({
+export const COUNT_RULE_FALLBACKS = Object.freeze({
   effectCount: 5,
   drawbackCount: -5,
 });
@@ -298,160 +295,6 @@ export function MatchingCustomLayers(def, { includeDisabled = false } = {}) {
     .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
 }
 
-// ---------------------------------------------------------------------------
-// Score chips: how much each feature row adds to the card's raw score
-// ---------------------------------------------------------------------------
-// Effects the scorer counts once per effect, whatever the amount (see cardDefToFace).
-const COUNTED_ONCE_OPS = new Set(['removeStatus', 'pullEnemy', 'swapRows', 'moveEngagement']);
-// Statuses ScoreCard values with a closed form instead of weight x stacks (exactStatus in combatPower.js).
-const EXACT_SCORED_STATUSES = new Set(['burn', 'venom', 'shock', 'chill']);
-const SCORE_CHIP_TITLE = 'raw score points (before the rarity discount)';
-const SCORE_MATCH_TOLERANCE = 0.05;
-
-function formatScore(value) {
-  const rounded = Math.round(value * 10) / 10;
-  if (rounded === 0) return '0';
-  return `${rounded > 0 ? '+' : ''}${rounded}`;
-}
-
-function scoreClass(value) {
-  const rounded = Math.round(value * 10) / 10;
-  return rounded > 0 ? 'is-pos' : rounded < 0 ? 'is-neg' : 'is-zero';
-}
-
-// Score parts whose amount the reference fight measures with the hero's bonus, and the face field holding it.
-const HERO_SCORED_COUNTS = Object.freeze({ damage: 'dmg', block: 'blk' });
-
-// One entry per Active Features row, in render order: which part it feeds and how to explain it.
-// `face` (the scored face) lets the damage and Block chips explain the hero's total behind their score.
-export function FeatureScoreRows(def, face = null) {
-  const rows = [];
-  for (const eff of def.effects || []) {
-    if (eff.op === 'loseHp') continue;
-    if (eff.op === 'applyStatus') {
-      const status = state.scoring.statuses?.[eff.status];
-      const selfTarget = eff.target === 'self';
-      const helpsPlayer = status ? (status.target === 'self') === selfTarget : true;
-      rows.push({
-        part: status ? eff.status : null,
-        count: eff.stacks ?? 1,
-        unitWeight: status?.weight,
-        per: 1,
-        sign: helpsPlayer ? 1 : -1,
-        exact: EXACT_SCORED_STATUSES.has(eff.status),
-        capAt: state.scoring.cardModel?.decayOneStatuses?.includes(eff.status) ? state.scoring.model?.R : null,
-      });
-      continue;
-    }
-    if (eff.op === 'gainBarrier') {
-      const status = state.scoring.statuses?.barrier;
-      rows.push({
-        part: status ? 'barrier' : null,
-        count: eff.amount ?? 1,
-        unitWeight: status?.weight,
-        per: 1,
-        sign: 1,
-        exact: false,
-        capAt: null,
-      });
-      continue;
-    }
-    const keys = EFFECT_SCORE_KEYS[eff.op];
-    const effectWeight = keys ? state.scoring.effects?.[keys.weight] : null;
-    const amount = FaceAmountFor(def, def.effects.indexOf(eff)) ?? eff.amount ?? 1;
-    const counted = eff.op === 'removeStatus' && eff.target !== 'self' ? 0 : COUNTED_ONCE_OPS.has(eff.op) ? 1 : amount * (eff.op === 'damage' ? (eff.hits || 1) : 1);
-    rows.push({
-      part: keys?.part ?? null,
-      count: counted,
-      unitWeight: effectWeight?.weight,
-      per: effectWeight?.per ?? 1,
-      sign: 1,
-    });
-  }
-  for (const kw of def.keywords || []) rows.push({ part: kw, count: null });
-  for (const tag of ShownTagsOf(def)) rows.push({ part: tag, count: null });
-  // The count is the card's own number; the score reads the fight's number, hero's bonus included.
-  if (face) {
-    for (const [part, scored] of Object.entries(HERO_SCORED_COUNTS)) {
-      const first = rows.find((r) => r.part === part);
-      if (first && Number.isFinite(face[scored])) first.scoredCount = face[scored];
-    }
-  }
-  return rows;
-}
-
-// Turns rows into chips. The total always comes from ScoreCard's parts, so a chip matches the real score.
-// Rows sharing a part key (two damage effects) show the total on the first row only.
-export function FeatureScoreChips(rows, parts) {
-  const firstRowForPart = new Map();
-  return rows.map((row, index) => {
-    if (!row.part) return null;
-    if (firstRowForPart.has(row.part)) return { count: row.count, shared: true };
-    firstRowForPart.set(row.part, index);
-    const total = parts[row.part] || 0;
-    return { count: row.count, total, title: scoreChipTitle(row, rows, total) };
-  });
-}
-
-function scoreChipTitle(row, rows, total) {
-  const totalText = `${formatScore(total)} ${SCORE_CHIP_TITLE}`;
-  if (row.count === null || row.unitWeight === undefined) return `${totalText[0].toUpperCase()}${totalText.slice(1)}`;
-  if (row.exact) return `${row.count} stacks = ${totalText} (grows faster per stack)`;
-  const sameRows = rows.filter((r) => r.part === row.part);
-  const ownCount = sameRows.reduce((sum, r) => sum + r.count, 0);
-  const count = row.scoredCount ?? ownCount;
-  const expected = row.scoredCount !== undefined
-    ? row.sign * row.unitWeight * count / row.per
-    : sameRows.reduce((sum, r) => sum + r.sign * r.unitWeight * r.count / r.per, 0);
-  const capped = row.capAt && count > row.capAt;
-  const adjusted = Math.abs(expected - total) > SCORE_MATCH_TOLERANCE;
-  const note = capped ? ' (capped)' : adjusted ? ' (adjusted by targeting)' : '';
-  const heroNote = count !== ownCount ? ` (${ownCount} on the card, ${count} with the hero's bonus)` : '';
-  return `${row.unitWeight} per ${row.per} × ${count} = ${totalText}${note}${heroNote}`;
-}
-
-export function ChipHtml(chip) {
-  if (!chip) return '';
-  const countHtml = chip.count === null || chip.count === undefined ? '' : `<span class="feature-count">×${chip.count}</span>`;
-  if (chip.shared) return `<span class="feature-score is-zero" title="Counted in the row above">${countHtml}<span class="feature-total">in ↑</span></span>`;
-  return `<span class="feature-score ${scoreClass(chip.total)}" title="${EscapeHtml(chip.title)}">${countHtml}<span class="feature-total">${formatScore(chip.total)}</span></span>`;
-}
-
-// Score chips beside the SP, MP and HP cost inputs in Card Basics.
-export function RenderCostChips(def, sc) {
-  const parts = sc.parts || {};
-  const hpEffect = (def.effects || []).find((e) => e.op === 'loseHp');
-  const loseHpWeight = state.scoring.effects?.loseHp;
-  const costRows = [
-    { id: 'cost-score-sp', part: 'SP', count: def.staminaCost ?? def.cost ?? 0, unitWeight: state.scoring.costs?.sp?.weight, per: 1, sign: 1 },
-    { id: 'cost-score-mp', part: 'MP', count: def.manaCost ?? 0, unitWeight: state.scoring.costs?.mp?.weight, per: 1, sign: 1 },
-    { id: 'cost-score-hp', part: 'HP cost', count: hpEffect?.amount ?? 0, unitWeight: loseHpWeight?.weight, per: loseHpWeight?.per ?? 1, sign: 1 },
-  ];
-  for (const row of costRows) {
-    const el = document.getElementById(row.id);
-    if (!el) continue;
-    const total = parts[row.part] || 0;
-    el.outerHTML = ChipHtml({ count: row.count, total, title: scoreChipTitle(row, [row], total) }).replace('<span class="feature-score', `<span id="${row.id}" class="feature-score`);
-  }
-}
-
-export function RenderScoreSummary(def, sc) {
-  const baseRank = state.baselineRanks[def.id];
-  const shiftTxt = (baseRank !== undefined && baseRank !== sc.rank) ? ` (was ${RankName(baseRank)})` : '';
-  // Shown in the card banner, right of the name: rank, rarity, then CP. Spans only: it sits inside a button.
-  // Each value is compared with the in-game card: higher reads red, lower reads green.
-  const before = inGameScore(def);
-  const rarity = String(sc.rarity || '').replace(/^./, (ch) => ch.toUpperCase());
-  const rarityNow = RARITY_ORDER.indexOf(String(sc.rarity || '').toLowerCase());
-  const rarityThen = before ? RARITY_ORDER.indexOf(String(before.rarity || '').toLowerCase()) : -1;
-  document.getElementById('inspector-score-summary').innerHTML =
-    `<span class="inspector-score-rank${trendClass(sc.rank, before?.rank)}"${trendTitle(before ? RankName(before.rank) : "", sc.rank, before?.rank) || (shiftTxt ? ` title="${EscapeHtml(shiftTxt.trim().replace(/^\(|\)$/g, ''))} before weight changes"` : '')}>${EscapeHtml(RankName(sc.rank))}</span>`
-    + `<span class="inspector-score-rarity${rarityNow >= 0 && rarityThen >= 0 ? trendClass(rarityNow, rarityThen) : ''}"${rarityNow >= 0 && rarityThen >= 0 ? trendTitle(before.rarity, rarityNow, rarityThen) : ''}>${EscapeHtml(rarity)}${sc.overridden ? ' · Overridden' : ''}</span>`
-    + `<span class="inspector-score-big">CP: ${sc.cp}</span>${cpTrendHtml(sc, before)}`;
-}
-
-const RARITY_ORDER = Object.freeze(['starter', 'common', 'uncommon', 'rare', 'boss']);
-
 const CARDS_GRID_ID = 'cards-grid';
 const TEMPLATES_SAVED_RESULTS = Object.freeze([
   StudioSaveResult.Saved,
@@ -545,7 +388,7 @@ function createCardFromTemplate(template)
     const card = CardFromTemplate(template, {
       id,
       normalize: NormalizeStudioCard,
-      textFor: textFromEffects,
+      textFor: TextFromEffects,
     });
     card.name = AutoNameFor(card);
     return card;
@@ -697,247 +540,6 @@ function applyCardJson() {
   Toast(`Applied JSON to "${next.name || id}"`);
 }
 
-// The card as it ships in the game, scored with the game's weights; null for cards the game does not have.
-function inGameScore(def)
-{
-  if (!registries.cards.has(def.id))
-  {
-    return null;
-  }
-  const original = registries.cards.get(def.id);
-  const scored = ScoreCardEntry(Clone(original), state.repoScoring);
-  return {
-    cp: scored.cp,
-    rank: scored.rank,
-    rarity: original.rarity || scored.rarity,
-  };
-}
-
-function trendClass(now, then) {
-  if (!Number.isFinite(now) || !Number.isFinite(then) || now === then) return '';
-  return now > then ? ' is-up' : ' is-down';
-}
-
-function trendTitle(thenLabel, now, then) {
-  if (!Number.isFinite(now) || !Number.isFinite(then) || now === then) return '';
-  return ` title="${EscapeHtml(`${now > then ? 'Up' : 'Down'} from ${thenLabel} in game`)}"`;
-}
-
-// Arrow after CP: green and down when CP is below the in-game card, red and up when above.
-function cpTrendHtml(sc, before) {
-  if (!Number.isFinite(before?.cp) || before.cp === sc.cp) return '<span class="cp-trend" aria-hidden="true"></span>';
-  const down = sc.cp < before.cp;
-  const words = `${down ? 'down' : 'up'} from CP ${before.cp} in game`;
-  return `<span class="cp-trend ${down ? 'is-down' : 'is-up'}" title="${EscapeHtml(words)}" aria-label="${EscapeHtml(words)}">${down ? '▼' : '▲'}</span>`;
-}
-
-const TARGET_LABELS = Object.freeze({
-  enemy: 'Single enemy',
-  allEnemies: 'All enemies',
-  randomEnemy: 'Random enemy',
-  self: 'Self',
-  ally: 'Ally',
-  allAllies: 'All allies',
-});
-const NO_SCORE_EFFECT_TITLE = "Doesn't change the score; used for naming and rewards";
-
-function rarityDiscount(rarity, scoringRef = state.scoring) {
-  // Same lookup as CombatPower: rarity.discount wins over items.rarityDiscount.
-  const discounts = { ...(scoringRef.items?.rarityDiscount || {}), ...(scoringRef.rarity?.discount || {}) };
-  return SafeNum(discounts[rarity], 0);
-}
-
-// How much one property of the card moves its raw score: rescore a copy with that property set to a
-// neutral value and take the difference. Zero means ScoreCard does not read it.
-function rawScoreDelta(face, neutralize) {
-  const neutral = { ...face, tags: [...face.tags], kw: [...face.kw], statuses: face.statuses.map((s) => [...s]) };
-  neutralize(neutral);
-  return ScoreCard(face, state.scoring).raw - ScoreCard(neutral, state.scoring).raw;
-}
-
-function breakdownPill(text, value, title) {
-  const tone = value === null ? 'zero' : value > 0 ? 'pos' : value < 0 ? 'neg' : 'zero';
-  return `<span class="part-pill ${tone}" title="${EscapeHtml(title || '')}">${EscapeHtml(text)}</span>`;
-}
-
-function signedDelta(value) {
-  return value === 0 ? '±0' : formatScore(value);
-}
-
-// The Card row: rarity, targeting and the properties that do (or do not) move the score.
-// What each card property does to the score. One source for the Score Breakdown "Card" row and the
-// weight chips beside the Card Basics fields, so the two always show the same numbers.
-// field: the Card Basics field it belongs to; value: signed effect on the score; count: "×N" targets.
-function cardPropertyScores(def, sc) {
-  const S = state.scoring;
-  const face = sc.face;
-  const discount = rarityDiscount(sc.rarity);
-  const rows = [{
-    field: 'rarity',
-    label: Capitalise(sc.rarity),
-    value: discount ? -discount : 0,
-    text: `−${discount}`,
-    title: `Rarity discount: CP = raw − ${discount}`,
-  }];
-
-  const target = GetCardTarget(def);
-  const areaTag = S.cardModel?.areaTag || 'targeting:area';
-  const isArea = face.tags.includes(areaTag);
-  const targetDelta = rawScoreDelta(face, (neutral) => {
-    neutral.tags = neutral.tags.filter((t) => !t.startsWith('targeting:') && !t.startsWith('targeting.'));
-    neutral.tags.push('targeting:single');
-  });
-  rows.push({
-    field: 'target',
-    label: TARGET_LABELS[target] || Capitalise(target),
-    count: isArea ? S.model?.ENEMIES ?? 2 : null,
-    value: targetDelta,
-    text: signedDelta(targetDelta),
-    title: targetDelta ? 'Change against the same card hitting a single enemy' : 'Scores the same as hitting a single enemy',
-  });
-
-  const categories = CardCategories(face);
-  const neutralProperties = [
-    ['class', Capitalise(face.cls), (neutral) => { neutral.cls = 'colorless'; }],
-    ['type', Capitalise(categories.at(-1)), (neutral) => { neutral.type = 'skill'; neutral.categories = [...categories.slice(0, -1), 'skill']; }],
-    ['camp', categories.filter((c) => c === 'martial' || c === 'magic').map(Capitalise).join(' + '), (neutral) => {
-      neutral.camp = 'physical';
-      neutral.magicShare = 0;
-      neutral.categories = ['martial', ...categories.filter((c) => !SCHOOL_CATEGORIES.includes(c))];
-    }],
-  ];
-  for (const [field, label, neutralize] of neutralProperties) {
-    const delta = rawScoreDelta(face, neutralize);
-    rows.push({ field, label, value: delta, text: signedDelta(delta), title: delta ? 'Change against the neutral choice' : NO_SCORE_EFFECT_TITLE });
-  }
-  return rows;
-}
-
-function cardBreakdownPills(def, sc, propertyScores = cardPropertyScores(def, sc)) {
-  const pills = propertyScores.map((row) => breakdownPill(`${row.label}${row.count ? ` ×${row.count}` : ''} ${row.text}`, row.value, row.title));
-  if (sc.overridden) pills.push(breakdownPill(`Override → ${RankName(sc.rank)} / CP ${sc.cp}`, null, 'A scoring override sets this card\'s rank or CP'));
-  return pills.join('');
-}
-
-// Weight chips beside Rarity, Target, Camp, Card Type and Class, in the cost chips' style.
-function renderFieldChips(def, sc, propertyScores = cardPropertyScores(def, sc)) {
-  for (const row of propertyScores) {
-    const el = document.getElementById(`field-score-${row.field}`);
-    if (!el) continue;
-    const tone = row.value > 0 ? 'is-pos' : row.value < 0 ? 'is-neg' : 'is-zero';
-    const countHtml = row.count ? `<span class="feature-count">×${EscapeHtml(row.count)}</span>` : '';
-    el.className = `feature-score ${tone}`;
-    el.title = `${row.label}: ${row.text}. ${row.title}`;
-    el.innerHTML = `${countHtml}<span class="feature-total">${EscapeHtml(row.text)}</span>`;
-  }
-}
-
-export function RenderScoreParts(def, sc) {
-  const partsEl = document.getElementById('score-parts-list');
-  const propertyScores = cardPropertyScores(def, sc);
-  renderFieldChips(def, sc, propertyScores);
-  const baseRank = state.baselineRanks[def.id];
-  const shifted = baseRank !== undefined && baseRank !== sc.rank;
-  const discount = rarityDiscount(sc.rarity);
-  const raw = ScoreCard(sc.face, state.scoring).raw;
-  const baseCp = raw - discount;
-  const rankTitle = `${ActForRank(sc.rank)}${shifted ? ` (was ${RankName(baseRank)})` : ''}`;
-  const partPills = Object.entries(sc.parts || {})
-    .map(([k, v]) => breakdownPill(`${k}: ${formatScore(v)}`, Math.round(v * 10) / 10, FeatureTitleText(DescribePartKey(k))))
-    .join('');
-  const formula = `Raw ${raw} − rarity ${discount} = CP ${baseCp} → ${RankName(RankOf(baseCp, state.scoring))}`
-    + (sc.overridden ? `; override → CP ${sc.cp}, ${RankName(sc.rank)}` : '');
-  partsEl.innerHTML = `
-    <span class="part-pill rank-pill" title="${EscapeHtml(rankTitle)}">Rank: ${EscapeHtml(RankName(sc.rank))} (CP ${EscapeHtml(sc.cp)})${shifted ? ` (was ${EscapeHtml(RankName(baseRank))})` : ''}</span>
-    <div class="breakdown-row" data-breakdown="card"><span class="breakdown-label">Card</span>${cardBreakdownPills(def, sc, propertyScores)}</div>
-    <div class="breakdown-row" data-breakdown="parts"><span class="breakdown-label">Parts</span>${partPills || '<span class="studio-muted">None</span>'}</div>
-    <div class="breakdown-formula" id="breakdown-formula">${EscapeHtml(formula)}</div>
-    <details class="breakdown-math"><summary>Math</summary>${scoreMathTableHtml(sc)}</details>`;
-}
-
-// Every scoring term with the formula behind it, then raw score, rarity discount and CP.
-function scoreMathTableHtml(sc) {
-  const S = state.scoring;
-  const area = (sc.face.tags || []).includes(S.cardModel?.areaTag || 'targeting:area') ? (S.model?.ENEMIES || 2) : 1;
-  const formulaNote = (k) => {
-    if (k === 'SP') return `${sc.face.sp} SP × ${S.costs.sp.weight}${S.costs.sp.multiplier === true ? ' × positive score' : ''}`;
-    if (k === 'MP') return `${sc.face.mp} MP × ${S.costs.mp.weight}${S.costs.mp.multiplier === true ? ' × positive score' : ''}`;
-    if (k === 'damage') return `${sc.face.dmg} final (authored ${sc.face._meta?.authoredDmg ?? sc.face.dmg}) × ${S.effects.damage.weight}/${S.effects.damage.per}${area > 1 ? ` × ${area} AoE` : ''}`;
-    if (k === 'block') return `${sc.face.blk} final (authored ${sc.face._meta?.authoredBlk ?? sc.face.blk}) × ${S.effects.block.weight}/${S.effects.block.per}`;
-    if (k === 'poise') return `${sc.face.poise} Poise × ${S.effects.poiseDamage.weight}/${S.effects.poiseDamage.per}${area > 1 ? ` × ${area} AoE` : ''}`;
-    if (k.startsWith('category:')) { const w = S.categories?.[k.slice(9)]; return w?.multiplier ? `×${w.weight} of positive score` : `${Capitalise(k.slice(9))} flat`; }
-    if (k === 'effect count') return `multi-effect bonus (+${S.effectCount?.weight ?? COUNT_RULE_FALLBACKS.effectCount}/extra)`;
-    if (k === 'drawback count') return `drawback cost (${S.drawbackCount?.weight ?? COUNT_RULE_FALLBACKS.drawbackCount}/drawback)`;
-    if (S.keywords?.[k]) return S.keywords[k].flat !== undefined ? `flat ${S.keywords[k].flat}` : `×${S.keywords[k].multiplier}`;
-    if (S.statuses?.[k]) return `status over ${S.model?.R || 3}R${area > 1 && S.statuses[k].target === 'enemy' ? ` × ${area} AoE` : ''}`;
-    return 'weight';
-  };
-  const discount = SafeNum(S.rarity?.discount?.[sc.rarity] ?? S.items?.rarityDiscount?.[sc.rarity], 0);
-  const rowsHtml = Object.entries(sc.parts || {}).map(([k, v]) => {
-    const val = Math.round(SafeNum(v, 0) * 10) / 10;
-    return `<tr><td>${EscapeHtml(k)}</td><td class="formula">${EscapeHtml(formulaNote(k))}</td><td class="num ${val >= 0 ? 'pos' : 'neg'}">${val > 0 ? '+' : ''}${EscapeHtml(val)}</td></tr>`;
-  }).join('');
-  return `<table class="score-math-table"><tbody>
-    ${rowsHtml}
-    <tr class="total"><td>Raw score</td><td class="formula">rounded sum</td><td class="num">${EscapeHtml(sc.raw)}</td></tr>
-    <tr><td>Rarity discount</td><td class="formula">${EscapeHtml(sc.rarity)} (−${EscapeHtml(discount)})</td><td class="num neg">${discount ? `−${EscapeHtml(discount)}` : '0'}</td></tr>
-    <tr class="total"><td>Combat Power (CP)</td><td class="formula">${EscapeHtml(RankName(sc.rank))} · ${EscapeHtml(ActForRank(sc.rank))}${sc.overridden ? ' (override)' : ''}</td><td class="num">${EscapeHtml(sc.cp)}</td></tr>
-  </tbody></table>`;
-}
-
-// A plain text written from the card's effects. Used by "Write from effects" and, while the card text's
-// Auto toggle is on, after every feature edit; with Auto off the card text is the designer's own.
-function textFromEffects(def) {
-  if (def.id?.startsWith('subclass.')) return SubclassCardText(def.effects || [], def.keywords || []);
-  const parts = [];
-  const area = (def.tags || []).includes('targeting:area') ? ' to ALL enemies' : '';
-  for (const e of def.effects || []) {
-    const amt = typeof e.amount === 'number' ? e.amount : 1;
-    if (e.op === 'damage') parts.push(`Deal {damage} damage${e.hits > 1 ? ` ${e.hits} times` : ''}${area}.`);
-    else if (e.op === 'block') parts.push('Gain {block} Block.');
-    else if (e.op === 'ward') parts.push(`Gain ${amt} Ward.`);
-    else if (e.op === 'gainBarrier') parts.push('Gain {gainBarrier} Poise.');
-    else if (e.op === 'poiseDamage') parts.push(`Deal {poiseDamage} Poise damage${area}.`);
-    else if (e.op === 'restorePoise') parts.push('Restore {restorePoise} Poise.');
-    else if (e.op === 'applyStatus') {
-      if (e.status === 'barrier') parts.push('Gain {barrier} Poise.');
-      else if (e.status === 'ward') parts.push('Gain {ward} Ward.');
-      else parts.push(`${e.target === 'self' ? 'Gain' : 'Apply'} {${e.status}} ${TokenLabel(e.status)}${e.target !== 'self' ? area : ''}.`);
-    }
-    else if (e.op === 'draw') parts.push('Draw {draw}.');
-    else if (e.op === 'discard') parts.push(`Discard ${amt} card${amt === 1 ? '' : 's'}.`);
-    else if (e.op === 'heal') parts.push(`Heal ${amt} HP.`);
-    else if (e.op === 'loseHp') parts.push(`Lose ${amt} HP.`);
-    else if (e.op === 'restoreStamina' || e.op === 'gainEnergy') parts.push(`Gain ${amt} SP.`);
-    else if (e.op === 'restoreMana') parts.push(`Gain ${amt} MP.`);
-    else if (e.op === 'applyReflect') parts.push(`Gain ${amt} Reflect.`);
-    else if (e.op === 'removeStatus') parts.push('Remove a debuff.');
-    else if (e.op === 'moveEngagement') parts.push('Shift engagement.');
-    else if (e.op === 'pullEnemy') parts.push('Pull enemy.');
-    else if (e.op === 'swapRows') parts.push('Swap rows.');
-    else parts.push(`${e.op}${typeof e.amount === 'number' ? ` ${e.amount}` : ''}.`);
-  }
-  for (const kw of def.keywords || []) parts.push(`${Capitalise(kw)}.`);
-  return parts.join(' ') || 'No effect.';
-}
-
-// Live rescore while a number is being typed or spun: updates chips, summary and breakdown in place,
-// never rebuilding the feature list, so focus and a held spinner survive.
-function refreshInspectorScoreInPlace(def) {
-  const sc = ScoreCardEntry(def);
-  SetRankBadge(document.getElementById('inspector-card-preview'), def, sc);
-  RenderScoreSummary(def, sc);
-  RenderScoreParts(def, sc);
-  RenderCostChips(def, sc);
-  const chips = FeatureScoreChips(FeatureScoreRows(def, sc.face), sc.parts || {});
-  const rowsEls = [...document.querySelectorAll('#active-features-list .feature-row')];
-  rowsEls.forEach((rowEl, index) => {
-    const oldChip = rowEl.querySelector('.feature-score');
-    const html = ChipHtml(chips[index]);
-    if (oldChip && html) oldChip.outerHTML = html;
-  });
-}
-
 export function SelectedCardDef() {
   return state.cards.find((c) => c.id === state.selectedCardId);
 }
@@ -966,7 +568,7 @@ function applyLiveCardEdit(burst, fn) {
   def._edited = true;
   applyAutoText(def);
   RefreshSubclassEdit(def);
-  refreshInspectorScoreInPlace(def);
+  RefreshInspectorScoreInPlace(def);
   SaveDraft();
 }
 
@@ -977,7 +579,7 @@ const isAutoText = () => Boolean(document.getElementById('toggle-auto-text')?.ch
 
 function applyAutoText(def) {
   if (!isAutoText() || def._autoText === false) return;
-  def.textTemplate = textFromEffects(def);
+  def.textTemplate = TextFromEffects(def);
   const textInput = document.getElementById('edit-text');
   if (textInput && document.activeElement !== textInput) textInput.value = def.textTemplate;
 }
@@ -3323,7 +2925,7 @@ function wireEvents() {
     mutateSelectedCard((d) => { d.textTemplate = e.target.value; }, { recordHistory: false, autoName: false, autoText: false });
   });
   document.getElementById('btn-text-from-effects').addEventListener('click', () => {
-    mutateSelectedCard((d) => { d.textTemplate = textFromEffects(d); }, { autoName: false, autoText: false });
+    mutateSelectedCard((d) => { d.textTemplate = TextFromEffects(d); }, { autoName: false, autoText: false });
   });
   const autoTextToggle = document.getElementById('toggle-auto-text');
   autoTextToggle.checked = readStoredJson(AUTO_TEXT_KEY, false) === true;
