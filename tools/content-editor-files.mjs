@@ -142,7 +142,7 @@ export async function CreateContentFile(root, path, text)
 {
     rejectUncreatable(path);
     const absolutePath = ResolveEditablePath(root, path);
-    const prepared = PrepareContentText(text);
+    const prepared = PrepareContentText(text, path);
     return WithPathLock(absolutePath, async () =>
     {
         try

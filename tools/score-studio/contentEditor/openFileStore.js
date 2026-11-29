@@ -139,6 +139,29 @@ export class OpenFileStore
         return run;
     }
 
+    // A stale save rereads the file; a refused create keeps the new file unsaved, with nothing
+    // of ours on disk to reread.
+    async Refused(
+        error,
+        creating,
+        revision,
+    )
+    {
+        if (!error.stale)
+        {
+            throw error;
+        }
+        if (!creating)
+        {
+            this.ApplyRead(
+                await this.api.ReadFile(this.path),
+                revision,
+                false,
+            );
+        }
+        return { saved: false, refused: error.message };
+    }
+
     /** { saved, refused }: refused holds the server's words when the file changed on disk. */
     async SaveNow()
     {
@@ -165,20 +188,11 @@ export class OpenFileStore
         }
         catch (error)
         {
-            if (!error.stale)
-            {
-                throw error;
-            }
-            // A refused create keeps the new file unsaved; nothing of ours is on disk to reread.
-            if (!creating)
-            {
-                this.ApplyRead(
-                    await this.api.ReadFile(this.path),
-                    revision,
-                    false,
-                );
-            }
-            return { saved: false, refused: error.message };
+            return this.Refused(
+                error,
+                creating,
+                revision,
+            );
         }
         this.isNew = false;
         this.text = text;

@@ -83,8 +83,16 @@ export class ContentApi
     )
     {
         const body = create
-            ? { path, text, create }
-            : { path, text, baseHash: await this.Hash(baseText) };
+            ? {
+                path,
+                text,
+                create,
+            }
+            : {
+                path,
+                text,
+                baseHash: await this.Hash(baseText),
+            };
         return this.Request(this.routes.file, {
             method: METHOD_PUT,
             headers: JSON_HEADERS,
