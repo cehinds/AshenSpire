@@ -195,8 +195,9 @@ function ApplyStep(context, step, journal)
 {
   const target = path.join(context.workspaceDir, step.relativePath);
   const entry = { relativePath: step.relativePath, hadOld: false, createdFolder: '' };
-  journal.push(entry);
+  // Journal only after the backup exists, so a failed backup never rolls back an untouched file.
   entry.hadOld = BackupFile(context, step.relativePath);
+  journal.push(entry);
   if (step.action === ACTION.remove)
   {
     fs.rmSync(target, { force: true });
@@ -222,6 +223,23 @@ function Rollback(context, journal)
     }
     fs.rmSync(target, { force: true });
   });
+}
+
+// A rollback that fails too keeps the backup folder, so no old file is lost.
+function RollbackOrKeepBackup(context, journal, error)
+{
+  try
+  {
+    Rollback(context, journal);
+  }
+  catch (rollbackError)
+  {
+    error.message = `${error.message}; rollback failed (${rollbackError.message}),`
+      + ` previous files kept in ${context.backupDir}`;
+    throw error;
+  }
+  fs.rmSync(context.backupDir, { recursive: true, force: true });
+  throw error;
 }
 
 function MergeSnapshot(options)
@@ -250,13 +268,9 @@ function MergeSnapshot(options)
   }
   catch (error)
   {
-    Rollback(context, journal);
-    throw error;
+    RollbackOrKeepBackup(context, journal, error);
   }
-  finally
-  {
-    fs.rmSync(context.backupDir, { recursive: true, force: true });
-  }
+  fs.rmSync(context.backupDir, { recursive: true, force: true });
   const result = { replaced: [], added: [], kept: [], deleted: [] };
   plan.forEach((step) => result[step.bucket].push(step.relativePath));
   return result;
