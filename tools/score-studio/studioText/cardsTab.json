@@ -177,5 +177,11 @@
   "inspectorEdits": {
     "$note": "The toast when typing a name turns Auto-name off.",
     "autoNameOff": "Auto-name off: you named this card"
+  },
+  "textWarnings": {
+    "$note": "Stale card text: the gallery tile chip and each line under the text box ({token} in chipTip is literal).",
+    "chip": "⚠ text",
+    "chipTip": "Card text has a {token} with no matching effect",
+    "missingEffect": "Card text mentions {{token}}, but the card has no {label} effect."
   }
 }

@@ -1,5 +1,5 @@
-// Card text and face numbers: the edited card as the game projects it, {tokens} in its text that no
-// longer resolve, the clause Add feature appends, and the printed number the amount box edits.
+// Card text and face numbers for the edited card, projected as the game projects it.
+// Also its stale {tokens}, the clause Add feature appends, and the number the amount box edits.
 import * as Profile from '../../../src/model/gameProfile.js';
 import { staticCardTokens } from '../../../src/model/playingCard.js';
 import { tokenRe } from '../../../src/model/validate.js';
@@ -16,6 +16,7 @@ import {
     studioRegistries,
 } from './studioCore.js';
 import { RefContextFor } from './cardModel.js';
+import { StudioText } from '../studioText.js';
 
 // Studio bookkeeping on a card definition that the game never reads.
 const STUDIO_ONLY_FIELDS = Object.freeze([
@@ -55,9 +56,17 @@ const StatusVerb = Object.freeze({
     enemy: 'Apply',
 });
 
+const STALE_CHIP_CLASS = 'text-warn-chip';
+const TextWarningKey = Object.freeze({
+    chip: 'cardsTab.textWarnings.chip',
+    chipTip: 'cardsTab.textWarnings.chipTip',
+    missingEffect: 'cardsTab.textWarnings.missingEffect',
+});
+
 // The gallery tile chip for a card whose text names a token it no longer fills.
-export const STALE_TEXT_CHIP = '<span class="text-warn-chip" '
-    + 'title="Card text has a {token} with no matching effect">⚠ text</span>';
+export const STALE_TEXT_CHIP = `<span class="${STALE_CHIP_CLASS}" `
+    + `title="${EscapeHtml(StudioText(TextWarningKey.chipTip))}">`
+    + `${EscapeHtml(StudioText(TextWarningKey.chip))}</span>`;
 
 function authoredFields(def)
 {
@@ -149,8 +158,8 @@ function warningLineHtml(line)
 /** The edited card projected the way the game projects profile cards, for renderCard. */
 export function ProjectEditedCard(def)
 {
-    // The game draws core cards from the profile's card list, not the registry, so the edited copy
-    // is projected from a profile whose card list holds it.
+    // The game draws core cards from the profile's card list, not the registry.
+    // So the edited copy is projected from a profile whose card list holds it.
     const profile = RefContextFor(def).run.gameProfile;
     const content = profile?.content;
     if (!content)
@@ -211,10 +220,7 @@ export function TokenLabel(token)
     return status?.name || Capitalise(root);
 }
 
-/**
- * Whether an edited card's text names a token it no longer fills;
- * shipped cards are build-checked.
- */
+// Whether an edited card's text names a token it no longer fills; shipped cards are build-checked.
 export function HasStaleText(def)
 {
     return Boolean(def._edited || def._custom) && StaleTextTokens(def).length > 0;
@@ -224,7 +230,10 @@ export function HasStaleText(def)
 export function RenderTextWarnings(def)
 {
     const warnings = StaleTextTokens(def).map(token =>
-        `Card text mentions {${token}}, but the card has no ${TokenLabel(token)} effect.`
+        StudioText(TextWarningKey.missingEffect, {
+            token,
+            label: TokenLabel(token),
+        })
     );
     document.getElementById(TEXT_WARNINGS_ID).innerHTML = warnings.map(warningLineHtml).join('');
 }
