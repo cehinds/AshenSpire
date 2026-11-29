@@ -1,0 +1,167 @@
+{
+  "$note": "Cases for tests/save-feature-migrations.test.mjs: a Ward version 2 with one step, the ops on saved fighters, and broken step lists with the problems they raise.",
+  "featureId": "ward",
+  "wardVersionTwo": {
+    "modelVersion": 2,
+    "migrations": [
+      {
+        "from": 1,
+        "to": 2,
+        "ops": [
+          {
+            "op": "addField",
+            "path": "statuses.{statusId}.layers",
+            "default": 0
+          },
+          {
+            "op": "removeField",
+            "path": "statuses.{statusId}.junk"
+          }
+        ]
+      }
+    ]
+  },
+  "plantedJunk": 7,
+  "savedStacks": 3,
+  "badStacks": -1,
+  "newerVersion": 3,
+  "allOps": {
+    "modelVersion": 2,
+    "migrations": [
+      {
+        "from": 1,
+        "to": 2,
+        "ops": [
+          {
+            "op": "addField",
+            "path": "statuses.{statusId}.layers",
+            "default": 0
+          },
+          {
+            "op": "renameField",
+            "from": "statuses.{statusId}.old",
+            "to": "statuses.{statusId}.renamed"
+          },
+          {
+            "op": "removeField",
+            "path": "statuses.{statusId}.junk"
+          },
+          {
+            "op": "mapValue",
+            "path": "statuses.{statusId}.kind",
+            "map": {
+              "oldKind": "newKind"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "allOpsPlayerBefore": {
+    "statuses": {
+      "ward": {
+        "stacks": 2,
+        "old": 5,
+        "junk": 1,
+        "kind": "oldKind"
+      }
+    }
+  },
+  "allOpsPlayerAfter": {
+    "statuses": {
+      "ward": {
+        "stacks": 2,
+        "layers": 0,
+        "renamed": 5,
+        "kind": "newKind"
+      }
+    }
+  },
+  "allOpsEnemyBefore": {
+    "statuses": {}
+  },
+  "allOpsEnemyAfter": {
+    "statuses": {}
+  },
+  "problemCases": [
+    {
+      "name": "a gap in the chain",
+      "modelVersion": 4,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": []
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "ops": []
+        }
+      ],
+      "codes": [
+        "migrationGap"
+      ]
+    },
+    {
+      "name": "a step past modelVersion",
+      "modelVersion": 1,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": []
+        }
+      ],
+      "codes": [
+        "migrationPastVersion"
+      ]
+    },
+    {
+      "name": "an unknown op",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "squashField",
+              "path": "statuses.{statusId}.stacks"
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "unknownMigrationOp"
+      ]
+    },
+    {
+      "name": "a missing op param",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "addField",
+              "path": "statuses.{statusId}.layers"
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "missingMigrationParam"
+      ]
+    },
+    {
+      "name": "a missing step",
+      "modelVersion": 2,
+      "migrations": [],
+      "codes": [
+        "missingMigrationStep"
+      ]
+    }
+  ]
+}

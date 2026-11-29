@@ -297,8 +297,8 @@ function opProblems(
 
 function chainEndProblems(feature)
 {
-    const steps = feature.migrations ?? [];
-    const reached = BASE_MODEL_VERSION + steps.length;
+    const lastStep = (feature.migrations ?? []).at(-1);
+    const reached = lastStep?.to ?? BASE_MODEL_VERSION;
     if (reached >= modelVersionOf(feature))
     {
         return [];
