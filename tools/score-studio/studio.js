@@ -108,6 +108,17 @@ import {
   UNLOCK_META,
 } from './studio/studioCore.js';
 import {
+  DescribeFeature,
+  DescribePartKey,
+  EFFECT_SCORE_KEYS,
+  FeatureTitleText,
+  FeatureValueInfo,
+  InfoButtonHtml,
+  InfoLineHtml,
+  RenderAddFeatureDescription,
+  WireInfoButtons,
+} from './studio/featureText.js';
+import {
   DRAFT_STATUS_ID,
   SnapshotState,
   UpdateUndoButtons,
@@ -275,136 +286,6 @@ function matchingCustomLayers(def, { includeDisabled = false } = {}) {
 }
 
 const STUDIO_ONLY_FIELDS = ['_edited', '_custom', '_generated', '_cpMiss', 'scoringOverride', '_autoName', '_autoNameCore', '_autoNameBudget'];
-
-// ---------------------------------------------------------------------------
-// Feature descriptions: what a status, keyword, tag or effect does in play, and how it scores
-// ---------------------------------------------------------------------------
-// Game text comes from what the game already shows players (status and keyword tooltips, tag blurbs);
-// scoring text from the scoring table (weight, why, projection). Nothing here is hand-written copy.
-const TAG_INFO = new Map((Array.isArray(registries.tags) ? registries.tags : []).map((tag) => [tag.id, tag]));
-const NO_DESCRIPTION = 'No description yet';
-
-function registryEntry(registry, id) {
-  try { return registry?.has?.(id) ? registry.get(id) : null; } catch { return null; }
-}
-
-function weightText(entry, unit = '') {
-  if (!entry) return '';
-  const bits = [];
-  if (Number.isFinite(entry.flat)) bits.push(`flat ${entry.flat}`);
-  if (Number.isFinite(entry.weight) && entry.weight !== 0) bits.push(`${entry.weight}${entry.per ? ` per ${entry.per}` : unit}`);
-  if (Number.isFinite(entry.multiplier)) bits.push(`×${entry.multiplier}`);
-  if (Number.isFinite(entry.pMultiplier)) bits.push(`×${entry.pMultiplier} of the card's positive score`);
-  if (Number.isFinite(entry.perN)) bits.push(`${entry.perN} each`);
-  if (entry.conditional) bits.push('conditional');
-  return bits.join(', ') || 'no weight';
-}
-
-// { title, does, scores, missing } for one feature. kind: 'status' | 'keyword' | 'tag' | 'effect' | 'cost'.
-function describeFeature(kind, id) {
-  const S = state.scoring;
-  let title = id;
-  let does = null;
-  let entry = null;
-  let unit = '';
-  if (kind === 'status') {
-    const status = registryEntry(registries.statuses, id);
-    title = status?.name || Capitalise(id);
-    does = status?.tooltip || null;
-    entry = S.statuses?.[id];
-    unit = entry?.target ? ` per stack (${entry.target})` : ' per stack';
-  } else if (kind === 'keyword') {
-    const keyword = registryEntry(registries.keywords, id);
-    title = keyword?.name || Capitalise(id);
-    does = keyword?.tooltip || null;
-    entry = S.keywords?.[id];
-  } else if (kind === 'tag') {
-    const tag = TAG_INFO.get(id);
-    title = S.tags?.[id]?.label || tag?.label || id;
-    does = tag?.blurb || null;
-    entry = S.tags?.[id];
-  } else if (kind === 'effect') {
-    if (id === 'gainBarrier') {
-      title = 'Gain Bonus Poise';
-      does = registryEntry(registries.statuses, 'barrier')?.tooltip || null;
-      entry = S.statuses?.barrier;
-      unit = ' per stack (self)';
-    } else {
-      const keys = EFFECT_SCORE_KEYS[id];
-      title = Capitalise(id);
-      entry = S.effects?.[keys?.weight || id];
-    }
-  } else if (kind === 'cost') {
-    title = `${id.toUpperCase()} cost`;
-    entry = S.costs?.[id];
-    unit = ' per point';
-  }
-  const why = entry?.why || '';
-  const scoresParts = [weightText(entry, unit), why && `${why}${entry?.projection ? ` (${entry.projection})` : ''}`].filter(Boolean);
-  const scores = entry ? scoresParts.join(' · ') : null;
-  return { kind, title, does, scores, missing: !does && !why };
-}
-
-function describePartKey(key) {
-  const S = state.scoring;
-  if (S.statuses?.[key]) return describeFeature('status', key);
-  if (S.keywords?.[key]) return describeFeature('keyword', key);
-  if (S.tags?.[key]) return describeFeature('tag', key);
-  if (key === 'SP' || key === 'MP') return describeFeature('cost', key.toLowerCase());
-  const op = Object.keys(EFFECT_SCORE_KEYS).find((candidate) => EFFECT_SCORE_KEYS[candidate].part === key);
-  return op ? describeFeature('effect', op) : null;
-}
-
-// Statuses, keywords and tags have player text in the game; effects and costs do not, so they get no
-// "Does" line rather than a gap.
-const KINDS_WITH_GAME_TEXT = new Set(['status', 'keyword', 'tag']);
-const showsDoes = (info) => Boolean(info?.does) || KINDS_WITH_GAME_TEXT.has(info?.kind);
-
-// Plain text for a title attribute.
-function featureTitleText(info) {
-  if (!info) return '';
-  return [showsDoes(info) && `Does: ${info.does || NO_DESCRIPTION}`, info.scores && `Scores: ${info.scores}`].filter(Boolean).join('\n');
-}
-
-// The ⓘ button and the hidden line it opens, for a row that holds a feature.
-function infoButtonHtml() {
-  return '<button type="button" class="info-btn" aria-expanded="false" aria-label="What this does">ⓘ</button>';
-}
-function infoLineHtml(info) {
-  if (!info) return '';
-  const does = info.does ? EscapeHtml(info.does) : `<span class="no-desc">${NO_DESCRIPTION}</span>`;
-  return `<div class="feature-desc" hidden>${showsDoes(info) ? `<div><strong>Does:</strong> ${does}</div>` : ''}${info.scores ? `<div><strong>Scores:</strong> ${EscapeHtml(info.scores)}</div>` : ''}</div>`;
-}
-
-// One handler for every ⓘ in a container: it opens or closes the line in the same row.
-function wireInfoButtons(container, rowSelector) {
-  container.addEventListener('click', (e) => {
-    const button = e.target.closest('.info-btn');
-    if (!button) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const line = button.closest(rowSelector)?.querySelector('.feature-desc');
-    if (!line) return;
-    line.hidden = !line.hidden;
-    button.setAttribute('aria-expanded', String(!line.hidden));
-  });
-}
-
-function featureValueInfo(value) {
-  if (!value) return null;
-  const [kind, key] = [value.slice(0, value.indexOf(':')), value.slice(value.indexOf(':') + 1)];
-  const map = { effect: 'effect', status: 'status', kw: 'keyword', tag: 'tag' };
-  return map[kind] ? describeFeature(map[kind], key) : null;
-}
-
-function renderAddFeatureDescription() {
-  const line = document.getElementById('add-feature-desc');
-  if (!line) return;
-  const info = featureValueInfo(document.getElementById('add-feature-select').value);
-  if (!info) { line.textContent = ''; return; }
-  const doesHtml = info.does ? EscapeHtml(info.does) : showsDoes(info) ? `<span class="no-desc">${NO_DESCRIPTION}</span>` : '';
-  line.innerHTML = `<strong>${EscapeHtml(info.title)}.</strong> ${doesHtml}${info.scores ? ` <span class="desc-scores">Scores: ${EscapeHtml(info.scores)}</span>` : ''}`;
-}
 
 // ---------------------------------------------------------------------------
 // Auto-name: the card's convention name (CardName, trimmed to naming.card.limit), e.g. "Flame Bolt VII"
@@ -1444,7 +1325,7 @@ function populateAddFeatureDropdown() {
 
 // Every word a search can match: the label, the id, and the feature's description and score text.
 function addFeatureSearchText(value, label) {
-  return `${label} ${value} ${featureTitleText(featureValueInfo(value))}`.toLowerCase();
+  return `${label} ${value} ${FeatureTitleText(FeatureValueInfo(value))}`.toLowerCase();
 }
 
 // Rebuild the select from the search box: each search word must appear in the option's text. A search with
@@ -1560,7 +1441,7 @@ function renderInspector() {
         : '<span class="studio-muted" title="Formula-computed stack count">formula</span>';
       const statusDisplay = eff.status === 'barrier' ? 'Bonus Poise (barrier)' : eff.status === 'ward' ? 'Ward (ward)' : eff.status;
       row.innerHTML = `
-        <span class="feature-label" title="${EscapeHtml(featureTitleText(describeFeature('status', eff.status)))}">Status: <strong>${EscapeHtml(statusDisplay)}</strong> ${infoButtonHtml()}</span>
+        <span class="feature-label" title="${EscapeHtml(FeatureTitleText(DescribeFeature('status', eff.status)))}">Status: <strong>${EscapeHtml(statusDisplay)}</strong> ${InfoButtonHtml()}</span>
         <div class="feature-controls">
           ${chipFor()}
           ${stacksCtrl}
@@ -1570,7 +1451,7 @@ function renderInspector() {
           </select>
           <button class="s-btn s-btn-sm" data-rm-eff="${idx}">×</button>
         </div>
-        ${infoLineHtml(describeFeature('status', eff.status))}`;
+        ${InfoLineHtml(DescribeFeature('status', eff.status))}`;
     } else if (eff.op === 'grantCardCharge') {
       const labels = { damage: 'Damage', block: 'Block', heal: 'Healing', break: 'Poise damage', manaDiscount: 'Mana discount', buildup: `${eff.buildupStatus || 'Status'} buildup` };
       const fields = Object.keys(labels).filter(field => Number.isFinite(eff[field]));
@@ -1586,13 +1467,13 @@ function renderInspector() {
         : '<span class="studio-muted" title="Formula-computed value">formula</span>';
       const opDisplay = eff.op === 'gainBarrier' ? 'Gain Bonus Poise (gainBarrier)' : eff.op;
       row.innerHTML = `
-        <span class="feature-label" title="${EscapeHtml(featureTitleText(describeFeature('effect', eff.op)))}">Effect: <strong>${EscapeHtml(opDisplay)}</strong> ${infoButtonHtml()}</span>
+        <span class="feature-label" title="${EscapeHtml(FeatureTitleText(DescribeFeature('effect', eff.op)))}">Effect: <strong>${EscapeHtml(opDisplay)}</strong> ${InfoButtonHtml()}</span>
         <div class="feature-controls">
           ${chipFor()}
           ${amtCtrl}
           <button class="s-btn s-btn-sm" data-rm-eff="${idx}">×</button>
         </div>
-        ${infoLineHtml(describeFeature('effect', eff.op))}`;
+        ${InfoLineHtml(DescribeFeature('effect', eff.op))}`;
     }
     list.appendChild(row);
   });
@@ -1602,16 +1483,16 @@ function renderInspector() {
     row.className = 'feature-row';
     const w = state.scoring.keywords?.[kw];
     const note = w ? (w.flat !== undefined ? `${w.flat}` : `×${w.multiplier}`) : '';
-    const info = describeFeature('keyword', kw);
-    row.innerHTML = `<span class="feature-label" title="${EscapeHtml(featureTitleText(info))}">Keyword: <strong>${EscapeHtml(kw)}</strong> <span class="studio-muted">${EscapeHtml(note)}</span> ${infoButtonHtml()}</span><div class="feature-controls">${chipFor()}<button class="s-btn s-btn-sm" data-rm-kw="${idx}">×</button></div>${infoLineHtml(info)}`;
+    const info = DescribeFeature('keyword', kw);
+    row.innerHTML = `<span class="feature-label" title="${EscapeHtml(FeatureTitleText(info))}">Keyword: <strong>${EscapeHtml(kw)}</strong> <span class="studio-muted">${EscapeHtml(note)}</span> ${InfoButtonHtml()}</span><div class="feature-controls">${chipFor()}<button class="s-btn s-btn-sm" data-rm-kw="${idx}">×</button></div>${InfoLineHtml(info)}`;
     list.appendChild(row);
   });
 
   shownTagsOf(def).forEach((tag) => {
     const row = document.createElement('div');
     row.className = 'feature-row';
-    const info = describeFeature('tag', tag);
-    row.innerHTML = `<span class="feature-label" title="${EscapeHtml(featureTitleText(info))}">Tag: <strong>${EscapeHtml(tag)}</strong> ${infoButtonHtml()}</span><div class="feature-controls">${chipFor()}<button class="s-btn s-btn-sm" data-rm-tag="${EscapeHtml(tag)}">×</button></div>${infoLineHtml(info)}`;
+    const info = DescribeFeature('tag', tag);
+    row.innerHTML = `<span class="feature-label" title="${EscapeHtml(FeatureTitleText(info))}">Tag: <strong>${EscapeHtml(tag)}</strong> ${InfoButtonHtml()}</span><div class="feature-controls">${chipFor()}<button class="s-btn s-btn-sm" data-rm-tag="${EscapeHtml(tag)}">×</button></div>${InfoLineHtml(info)}`;
     list.appendChild(row);
   });
 
@@ -1626,25 +1507,6 @@ function renderInspector() {
 // ---------------------------------------------------------------------------
 // Score chips: how much each feature row adds to the card's raw score
 // ---------------------------------------------------------------------------
-// ScoreCard part key (src/model/combatPower.js) and scoring.effects weight entry for each effect op.
-const EFFECT_SCORE_KEYS = Object.freeze({
-  damage:         { part: 'damage',     weight: 'damage' },
-  block:          { part: 'block',      weight: 'block' },
-  ward:           { part: 'block',      weight: 'block' },
-  restorePoise:   { part: 'block',      weight: 'block' },
-  poiseDamage:    { part: 'poise',      weight: 'poiseDamage' },
-  draw:           { part: 'draw',       weight: 'draw' },
-  heal:           { part: 'heal',       weight: 'heal' },
-  discard:        { part: 'discard',    weight: 'discard' },
-  restoreStamina: { part: 'SP restore', weight: 'restoreStamina' },
-  gainEnergy:     { part: 'SP restore', weight: 'restoreStamina' },
-  restoreMana:    { part: 'MP restore', weight: 'restoreMana' },
-  removeStatus:   { part: 'cleanse',    weight: 'removeStatus' },
-  applyReflect:   { part: 'reflect',    weight: 'applyReflect' },
-  pullEnemy:      { part: 'pull',       weight: 'pullEnemy' },
-  swapRows:       { part: 'pull',       weight: 'pullEnemy' },
-  moveEngagement: { part: 'move',       weight: 'moveEngagement' },
-});
 // Effects the scorer counts once per effect, whatever the amount (see cardDefToFace).
 const COUNTED_ONCE_OPS = new Set(['removeStatus', 'pullEnemy', 'swapRows', 'moveEngagement']);
 // Statuses ScoreCard values with a closed form instead of weight x stacks (exactStatus in combatPower.js).
@@ -2191,7 +2053,7 @@ function renderScoreParts(def, sc) {
   const baseCp = raw - discount;
   const rankTitle = `${ActForRank(sc.rank)}${shifted ? ` (was ${RankName(baseRank)})` : ''}`;
   const partPills = Object.entries(sc.parts || {})
-    .map(([k, v]) => breakdownPill(`${k}: ${formatScore(v)}`, Math.round(v * 10) / 10, featureTitleText(describePartKey(k))))
+    .map(([k, v]) => breakdownPill(`${k}: ${formatScore(v)}`, Math.round(v * 10) / 10, FeatureTitleText(DescribePartKey(k))))
     .join('');
   const formula = `Raw ${raw} − rarity ${discount} = CP ${baseCp} → ${RankName(RankOf(baseCp, state.scoring))}`
     + (sc.overridden ? `; override → CP ${sc.cp}, ${RankName(sc.rank)}` : '');
@@ -2555,7 +2417,7 @@ function renderWeights({ shifts = true } = {}) {
     card.open = true;
     card.innerHTML = `<summary class="section-head"><h3>${EscapeHtml(g.title)}</h3></summary>`;
     rememberSection(card);
-    wireInfoButtons(card, '.weight-row');
+    WireInfoButtons(card, '.weight-row');
     for (const r of rows) card.appendChild(buildWeightRow(g, r, appliedGroups));
     container.appendChild(card);
   }
@@ -2579,9 +2441,9 @@ function buildWeightRow(g, r, appliedGroups, { compact = false } = {}) {
   row.dataset.weightKey = `${g.key}:${r.id}`;
   const kind = WEIGHT_GROUP_KINDS[g.key];
   // A compact row (beside the card) leaves the description and worked example to the main list.
-  const info = kind && !compact ? describeFeature(kind, r.id) : null;
+  const info = kind && !compact ? DescribeFeature(kind, r.id) : null;
   const labelHtml = info
-    ? `<span class="feature-label" title="${EscapeHtml(featureTitleText(info))}">${EscapeHtml(r.label)} ${infoButtonHtml()}</span>`
+    ? `<span class="feature-label" title="${EscapeHtml(FeatureTitleText(info))}">${EscapeHtml(r.label)} ${InfoButtonHtml()}</span>`
     : `<span>${EscapeHtml(r.label)}</span>`;
   const resetTitle = `Reset to ${baseNum ?? numVal}${r.per ? ` per ${r.per.base ?? r.per.value}` : ''}`;
   // The row reads as a sentence: "[1] pts per [3] damage", with a worked example under it.
@@ -2685,7 +2547,7 @@ function buildWeightRow(g, r, appliedGroups, { compact = false } = {}) {
     });
     afterEdit();
   });
-  if (info) row.insertAdjacentHTML('beforeend', infoLineHtml(info));
+  if (info) row.insertAdjacentHTML('beforeend', InfoLineHtml(info));
   return row;
 }
 
@@ -2969,7 +2831,7 @@ const WEIGHT_GROUP_KINDS = Object.freeze({ costs: 'cost', effects: 'effect', sta
 function renderDescriptionGaps() {
   const gaps = document.getElementById('weights-desc-gaps');
   if (!gaps) return;
-  const missing = Object.keys(state.scoring.tags || {}).filter((k) => k[0] !== '$' && describeFeature('tag', k).missing).length;
+  const missing = Object.keys(state.scoring.tags || {}).filter((k) => k[0] !== '$' && DescribeFeature('tag', k).missing).length;
   gaps.textContent = missing ? `${missing} tag${missing === 1 ? ' has' : 's have'} no description` : 'Every tag has a description';
 }
 
@@ -4874,22 +4736,22 @@ function wireEvents() {
   document.getElementById('btn-add-feature').addEventListener('click', () => addFeatureValue(document.getElementById('add-feature-select').value));
   // Picking from the list describes the feature first; Add (or Enter) adds it. Quick-add chips add at once.
   const addSelect = document.getElementById('add-feature-select');
-  addSelect.addEventListener('change', renderAddFeatureDescription);
-  addSelect.addEventListener('input', renderAddFeatureDescription);
-  addSelect.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addFeatureValue(addSelect.value); renderAddFeatureDescription(); } });
+  addSelect.addEventListener('change', RenderAddFeatureDescription);
+  addSelect.addEventListener('input', RenderAddFeatureDescription);
+  addSelect.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addFeatureValue(addSelect.value); RenderAddFeatureDescription(); } });
   // Typing in the search narrows the list; Enter adds the picked match, Down moves into the list, Escape clears.
   const addSearch = document.getElementById('add-feature-search');
-  addSearch.addEventListener('input', () => { renderAddFeatureOptions({ pickBest: true }); renderAddFeatureDescription(); });
+  addSearch.addEventListener('input', () => { renderAddFeatureOptions({ pickBest: true }); RenderAddFeatureDescription(); });
   addSearch.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); addFeatureValue(addSelect.value); renderAddFeatureDescription(); }
+    if (e.key === 'Enter') { e.preventDefault(); addFeatureValue(addSelect.value); RenderAddFeatureDescription(); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); addSelect.focus(); }
-    else if (e.key === 'Escape' && addSearch.value) { e.preventDefault(); addSearch.value = ''; renderAddFeatureOptions(); renderAddFeatureDescription(); }
+    else if (e.key === 'Escape' && addSearch.value) { e.preventDefault(); addSearch.value = ''; renderAddFeatureOptions(); RenderAddFeatureDescription(); }
   });
-  document.getElementById('btn-add-feature').addEventListener('click', renderAddFeatureDescription);
+  document.getElementById('btn-add-feature').addEventListener('click', RenderAddFeatureDescription);
   const quickChips = document.getElementById('quick-add-chips');
-  for (const chip of quickChips.querySelectorAll('[data-quick-add]')) chip.title = featureTitleText(featureValueInfo(chip.dataset.quickAdd));
+  for (const chip of quickChips.querySelectorAll('[data-quick-add]')) chip.title = FeatureTitleText(FeatureValueInfo(chip.dataset.quickAdd));
   quickChips.addEventListener('click', (e) => addFeatureValue(e.target.dataset?.quickAdd));
-  wireInfoButtons(document.getElementById('active-features-list'), '.feature-row');
+  WireInfoButtons(document.getElementById('active-features-list'), '.feature-row');
 
   document.getElementById('active-features-list').addEventListener('click', (e) => {
     const rmEff = e.target.dataset.rmEff;

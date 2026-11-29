@@ -42,6 +42,12 @@
       "path": "./cardModel.js",
       "enabled": true,
       "$note": "Studio card definitions: reference contexts, faces, play style, schools, targets and scores. No listeners."
+    },
+    {
+      "id": "featureText",
+      "path": "./featureText.js",
+      "enabled": true,
+      "$note": "What a status, keyword, tag, effect or cost does in play and how it scores, the info buttons, the Add feature description and EFFECT_SCORE_KEYS. No listeners of its own; studio.js wires the info buttons."
     }
   ]
 }

@@ -174,7 +174,7 @@
     },
     {
       "id": "restore-poise-scores-as-block",
-      "pattern": "restorePoise:\\s*\\{\\s*part:\\s*'block',\\s*weight:\\s*'block'\\s*\\}",
+      "pattern": "restorePoise:\\s*\\{\\s*part:\\s*'block',\\s*weight:\\s*'block',?\\s*\\}",
       "min": 1,
       "why": "restorePoise is mapped in EFFECT_SCORE_KEYS."
     },
