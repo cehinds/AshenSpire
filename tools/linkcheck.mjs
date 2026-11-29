@@ -142,6 +142,27 @@ function declaredToolExports(root, importer, spec) {
  * body runs. That is the point — this tool has no side effects on the tree it
  * inspects and cannot be broken by a module that throws on load.
  */
+// A JSON import (`with { type: 'json' }`) has one default export; parsing it here makes a
+// broken JSON file fail its importer's link, as a browser would.
+const JSON_MODULE_EXTENSION = '.json';
+const JSON_DEFAULT_EXPORT = 'default';
+
+function jsonModule(file, context)
+{
+  const value = JSON.parse(readFileSync(file, 'utf8'));
+  return new vm.SyntheticModule(
+    [JSON_DEFAULT_EXPORT],
+    function ()
+    {
+      this.setExport(JSON_DEFAULT_EXPORT, value);
+    },
+    {
+      identifier: pathToFileURL(file).href,
+      context,
+    },
+  );
+}
+
 async function linkGraph(entry, root, shared) {
   // ONE CONTEXT FOR THE WHOLE GRAPH. A context per module is rejected with
   // "Linked modules must use the same context" — which my first run reported
@@ -179,6 +200,10 @@ async function linkGraph(entry, root, shared) {
     }
     const file = resolve(dirname(fileURLToPath(referencing.identifier)), spec);
     if (!existsSync(file)) { const e = new Error(`ENOENT: no such file or directory, open '${relative(root, file)}'`); e.code = 'ENOENT'; throw e; }
+    if (file.endsWith(JSON_MODULE_EXTENSION))
+    {
+      return jsonModule(file, referencing.context);
+    }
     return make(file);
   };
   try {
