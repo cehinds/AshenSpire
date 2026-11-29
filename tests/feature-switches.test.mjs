@@ -13,6 +13,7 @@ import {
 } from '../src/model/features/featureValues.js';
 
 const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
+const ENGINE_DIR = fileURLToPath(new URL('../src/engine/', import.meta.url));
 const loaded = LoadFeatureCatalog(SOURCE_DIR);
 
 function readSourceJson(relativePath)
@@ -67,4 +68,13 @@ test('a requirement switched by the profile leaves the decision to each fight', 
     assert.ok(!statuses.has('barrier'));
     assert.ok(!statuses.has('staggered'));
     assert.ok(!SwitchedOffDamageStages(catalog).has('stancePoise'));
+});
+
+// The engine asks the catalog: applying a status and running a damage stage both check the sets.
+test('the status and damage-stage gates are wired into the engine', () =>
+{
+    const statusesSource = readFileSync(join(ENGINE_DIR, 'statuses.js'), 'utf8');
+    const combatSource = readFileSync(join(ENGINE_DIR, 'gameProfileCombat.js'), 'utf8');
+    assert.match(statusesSource, /SWITCHED_OFF_STATUSES\.has\(statusId\)/);
+    assert.match(combatSource, /!SWITCHED_OFF_STAGES\.has\(stageId\)/);
 });

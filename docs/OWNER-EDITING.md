@@ -117,8 +117,8 @@ Each one is a single file in `content/source/features/defense/` (`ward.json`, `b
 - **Numbers**: change them under `values`. Every tooltip that names the number updates itself.
   - Ward HP per stack: `ward.json` `values.hpPerStack`.
   - Bonus Poise per stack: `barrier.json` `values.poisePerStack`.
-- **Switch one off**: set `"enabled": false`. It is off everywhere: its status is never applied and its
-  damage steps are skipped.
+- **Switch one off**: set `"enabled": false`. Its status is never applied, and the damage steps its
+  own rules run are skipped (other steps that read it find nothing to do).
   - A feature that needs it (`requires`) goes off too.
   - Poise is off in Core: `poise.json` has `"enabled": false`. Poise's switch goes into the game
     profile, so Bonus Poise and Staggered still follow each fight's own Poise setting.

@@ -4,7 +4,11 @@ import { readFileSync, writeFileSync, mkdirSync, renameSync, unlinkSync, existsS
 import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holdForCli } from './lib/build-lock.mjs';
-import { AllFeatureSourcePaths, LoadFeatureCatalog, ReadComposedSource } from './lib/featureSources.mjs';
+import {
+  AllFeatureSourcePaths,
+  LoadFeatureCatalog,
+  ReadComposedSource,
+} from './lib/featureSources.mjs';
 import { ProjectFeatureParts } from '../src/model/features/featureCatalog.js';
 import { catalogJSONExpression } from './catalog-json.mjs';
 import { compileBaseCards, BASE_CARD_OUTPUT } from './base-cards.mjs';

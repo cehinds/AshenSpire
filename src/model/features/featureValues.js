@@ -3,6 +3,8 @@
 import { featureCatalog } from '../../content/generated/featureCatalog.js';
 import { LookUpPath } from '../valuePath.js';
 
+const DAMAGE_STAGE_KIND = 'damageStage';
+
 // The compiled feature `featureId`; throws on an unknown id so a typo fails loudly.
 export function FeatureEntry(featureId, catalog = featureCatalog)
 {
@@ -31,7 +33,6 @@ export function FeatureIsOn(featureId, catalog = featureCatalog)
     return FeatureEntry(featureId, catalog).on === true;
 }
 
-const DAMAGE_STAGE_KIND = 'damageStage';
 
 // A feature whose switch rides in the game profile is left to each fight's profile.
 function profileSwitched(feature, catalog)
