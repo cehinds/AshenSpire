@@ -694,8 +694,15 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
     const token = tokenBindings.find(binding => binding.index === packetIndex && binding.field === 'amount')?.token;
     if (token && typeof tokens[token] === 'number') {
       const base = ScaleCardBaseDamage(constant(effects[packetIndex].amount), baseDamageMultiplier);
-      const physicalBonus = attributes ? (attributes[finesseSource ? 'dexterity' : 'strength'] || 0) * ChannelWeight(faceEffects, 'ar') : 0;
-      const magicBonus = attributes ? magicStat * ChannelWeight(faceEffects, 'pr') : 0;
+      const physicalStat = attributes?.[finesseSource ? 'dexterity' : 'strength'] || 0;
+      const physicalRating = physicalStat + ownStance.rating.ar;
+      const magicRating = magicStat + ownStance.rating.pr;
+      const physicalBonus = attributes
+        ? physicalRating * ChannelWeight(faceEffects, 'ar')
+        : 0;
+      const magicBonus = attributes
+        ? magicRating * ChannelWeight(faceEffects, 'pr')
+        : 0;
       // The receipt's order: the physical-damage scale cuts the physical part alone, the side scale takes the whole hit, the amount is floored ONCE,
       // then the same PacketSplit (same weights) divides that amount. Flooring parts separately would drift a point from the hit.
       const cut = Number.isFinite(physicalMultiplier) && physicalMultiplier >= 0 ? physicalMultiplier : 1;

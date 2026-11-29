@@ -9,7 +9,7 @@ import { createRegistries } from '../src/model/registries.js';
 import * as Profile from '../src/model/gameProfile.js';
 import { createRunState } from '../src/model/state.js';
 import { rederivePools } from '../src/model/levelup.js';
-import { staticCardTokens } from '../src/model/playingCard.js';
+import { playingCardDefinition, staticCardTokens } from '../src/model/playingCard.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch, previewCard } from '../src/engine/combat.js';
@@ -50,8 +50,8 @@ function runFor(classId)
     return run;
 }
 
-// The hand number with only the card's own stance in play: the target has no weaknesses.
-function handValue(run, row)
+// The hand preview with only the card's own stance in play: the target has no weaknesses.
+function handPreview(run, handCard)
 {
     const combat = createRunCombat({
         registries: REGISTRIES,
@@ -63,12 +63,27 @@ function handValue(run, row)
     const enemy = combat.enemies[0];
     enemy.weaknesses = [];
     combat.piles.hand.push({
+        ...handCard,
         instanceId: HAND_INSTANCE,
-        cardId: row.cardId,
     });
-    const preview = previewCard(combat, HAND_INSTANCE, enemy.id);
+    return previewCard(combat, HAND_INSTANCE, enemy.id);
+}
+
+function handValue(run, row)
+{
+    const preview = handPreview(run, { cardId: row.cardId });
     const effect = preview.values.find((value) => value.op === row.op);
     return effect.faceValue ?? effect.value;
+}
+
+function packetRef(row)
+{
+    return {
+        instanceId: HAND_INSTANCE,
+        cardId: row.cardId,
+        upgraded: true,
+        upgradeSteps: row.upgradeSteps,
+    };
 }
 
 function deckViewValue(run, row, kind)
@@ -102,6 +117,25 @@ test('on, each View Deck face equals its hand number and differs from the plain 
             const deckView = deckViewValue(run, row, FIXTURE.deckKind);
             assert.equal(deckView, handValue(runFor(row.classId), row), `${row.cardId} matches the hand`);
             assert.notEqual(deckView, plain, `${row.cardId} adds its own stance bonus`);
+        }
+    });
+});
+
+test('on, a split physical and magic packet face equals its hand face', () =>
+{
+    withSetting(true, () =>
+    {
+        for (const row of FIXTURE.packetCases)
+        {
+            const run = runFor(row.classId);
+            const rules = DeckViewFaceRules(FIXTURE.deckKind, run);
+            const definition = playingCardDefinition(REGISTRIES, packetRef(row), { rules });
+            const deckView = staticCardTokens(definition, REGISTRIES, rules);
+            const hand = handPreview(runFor(row.classId), packetRef(row)).tokens;
+            for (const token of row.tokens)
+            {
+                assert.equal(deckView[token], hand[token], `${row.cardId} {${token}} matches the hand`);
+            }
         }
     });
 });

@@ -47,6 +47,25 @@
         "cardId": "core.cantrip",
         "op": "damage"
       }
+    ],
+    "packetCases": [
+      {
+        "classId": "reaver",
+        "cardId": "core.strike",
+        "upgradeSteps": [
+          {
+            "k": "tag",
+            "tag": "school:fire",
+            "damage": "fire",
+            "damageSchool": "fire",
+            "packet": 6
+          }
+        ],
+        "tokens": [
+          "damage",
+          "packet"
+        ]
+      }
     ]
   },
   "rewardConfirm": {
