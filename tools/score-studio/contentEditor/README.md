@@ -113,15 +113,12 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
   - Mistakes: `BuildFeatureCatalog` over `featureFiles` and every entry of the section; the
     `featureCatalog` field check puts each one on its field and holds Save. `warningCodes` only warn.
   - Try it: the compiled `parts`, every token filled, so a changed value shows at once.
-  - Saves (`savesPanel.js`, `modelChange.js`): `modelVersion` and the steps in `migrations`.
-    An unsaved edit that moves the saved model (`runtimeHistory.savedShapeKeys`) shows a notice
-    and Write step, which adds `{from, to, scope, ops}` and raises `modelVersion`. Nothing
-    changes by itself after that: while the step is untouched, a later edit offers Rewrite step
-    (replaced whole) and an undone edit offers Remove step. A step edited by hand gets neither;
-    edit it in JSON or delete it. Buttons alone redraw the form. Ops run
-    removals, renames, then adds. A type or minimum change, a changed status id, a move with no
-    savedAt or default, and fields that swap places get no op: their lines stay until the edit
-    is saved or undone. Words are under `mechanics.saves`.
+  - Saves (`savesPanel.js`): `modelVersion` and the steps in `migrations`.
+    - An edit to the saved model shows Write step; one click adds the step and raises the version.
+    - An untouched step offers Rewrite step after a later edit, or Remove step after an undo.
+    - A step edited by hand gets no button; edit it in JSON.
+    - A stale step holds Save until it is rewritten or removed.
+    - Words and actions are under `mechanics.saves`.
   - New makes `<folder>/<id><fileExtension>` from a template (through the create-only file
     save; the folder is listed in `createFolders`).
   - Remove refuses while a feature needs it or `ContentApi.WhereUsed` finds its `statusKey` status.
