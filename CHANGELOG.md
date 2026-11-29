@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Cards, decks, rewards and maps checked against JSON** ([#3130](https://github.com/cehinds/AshenSpire/pull/3130), `0.7.5.289`). Data-driven tests compare cards, starting decks, reward offers and generated maps with their JSON.
 - **Score Studio editor and gallery words in JSON** ([#3116](https://github.com/cehinds/AshenSpire/pull/3116), `0.7.5.289`). The card editor, card selection, zoom and deck list words in Score Studio come from JSON files, so they can be reworded without code. Nothing looks different.
 - **Score Studio dialog words in JSON** ([#3119](https://github.com/cehinds/AshenSpire/pull/3119), `0.7.5.287`). The words in Score Studio's decks, subclass lists, save and generator dialogs come from a JSON file, so they can be reworded without code. Nothing looks different.
 - **Score Studio dialog words in JSON** ([#3126](https://github.com/cehinds/AshenSpire/pull/3126), `0.7.5.285`). The words in Score Studio's dialogs come from a JSON file, so they can be reworded without code. Nothing looks different.
