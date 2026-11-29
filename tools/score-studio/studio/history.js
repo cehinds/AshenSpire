@@ -5,6 +5,7 @@ import { PendingWeightCount } from './weightStaging.js';
 import { SyncAllViews } from './views.js';
 import { studioCardOverrides } from './studioCore.js';
 import { SaveDraft } from './draft.js';
+import { StudioText } from '../studioText.js';
 
 export const DRAFT_STATUS_ID = 'draft-status';
 const UNDO_DEPTH = 40;
@@ -13,11 +14,11 @@ const REDO_BUTTON_ID = 'btn-redo';
 const CLICK_EVENT = 'click';
 const LOADING_CLASS = 'is-loading';
 const DIRTY_CLASS = 'is-dirty';
-const DirtyStatusText = Object.freeze({
-    synced: 'Synced with repo',
-    unsaved: 'Unsaved edits',
-    storageFull: 'Unsaved edits (storage full)',
-    autoSaved: 'Draft auto-saved (local temp copy)',
+const DirtyStatusKey = Object.freeze({
+    synced: 'menus.draftStatus.synced',
+    unsaved: 'menus.draftStatus.unsaved',
+    storageFull: 'menus.draftStatus.storageFull',
+    autoSaved: 'menus.draftStatus.autoSaved',
 });
 const UNDO_STACK = 'undoStack';
 const REDO_STACK = 'redoStack';
@@ -27,19 +28,19 @@ function hasCustomEntries(list)
     return (list || []).length > 0;
 }
 
-function dirtyStatusText(dirty)
+function dirtyStatusKey(dirty)
 {
     if (!dirty)
     {
-        return DirtyStatusText.synced;
+        return DirtyStatusKey.synced;
     }
     if (!state.autosave)
     {
-        return DirtyStatusText.unsaved;
+        return DirtyStatusKey.unsaved;
     }
     return state.draftStorageFailed
-        ? DirtyStatusText.storageFull
-        : DirtyStatusText.autoSaved;
+        ? DirtyStatusKey.storageFull
+        : DirtyStatusKey.autoSaved;
 }
 
 function restoreOptionalFields(snapshot)
@@ -159,7 +160,7 @@ export function RefreshDirtyStatus()
     const dirty = IsDirty();
     pill.classList.remove(LOADING_CLASS);
     pill.classList.toggle(DIRTY_CLASS, dirty);
-    pill.textContent = dirtyStatusText(dirty);
+    pill.textContent = StudioText(dirtyStatusKey(dirty));
     StudioUi.studioSaveUi?.decoratePill(pill);
 }
 
