@@ -28,16 +28,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/card-face-colours-2026-11-18.test.mjs": [
-      {
-        "name": "a fight debuff on the player turns the number red",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "attributes and gear alone leave a combat number black",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/card-face-projection.test.mjs": [
       {
         "name": "Shared Sacrifice shows what allies pay before its Block payoff",
