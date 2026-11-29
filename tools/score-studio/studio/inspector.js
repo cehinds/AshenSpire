@@ -23,7 +23,8 @@ import {
     LiveCardIdFor,
     ScoreCardEntry,
 } from './cardModel.js';
-import { ChargedCardCosts, IsXCostCard } from './chargedCosts.js';
+import { ChargedCardCosts, CostRuleTextKey, IsXCostCard } from './chargedCosts.js';
+import { StudioText } from '../studioText.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import {
     ChipHtml,
@@ -58,6 +59,7 @@ const InspectorId = Object.freeze({
     target: 'edit-target',
     staminaCost: 'edit-sp',
     manaCost: 'edit-mp',
+    costRule: 'edit-cost-rule',
     loseHp: 'edit-loseHp',
     overrideEnabled: 'edit-override-enabled',
     overrideFields: 'override-fields',
@@ -181,12 +183,18 @@ function showUnlessFocused(input, value)
     }
 }
 
+function renderCostRule(def)
+{
+    byId(InspectorId.costRule).textContent = StudioText(CostRuleTextKey(def));
+}
+
 /** Shows the card's charged SP and MP; live edits call it so a changed effect reprices at once. */
 export function RenderShownCosts(def)
 {
     const costs = shownCosts(def);
     showUnlessFocused(byId(InspectorId.staminaCost), costs.stamina);
     showUnlessFocused(byId(InspectorId.manaCost), costs.mana);
+    renderCostRule(def);
 }
 
 function renderBasicsFields(def)
@@ -201,6 +209,7 @@ function renderBasicsFields(def)
     const costs = shownCosts(def);
     byId(InspectorId.staminaCost).value = costs.stamina;
     byId(InspectorId.manaCost).value = costs.mana;
+    renderCostRule(def);
     const hpEffect = (def.effects || []).find(effect => effect.op === EffectOp.loseHp);
     byId(InspectorId.loseHp).value = hpEffect
         ? (hpEffect.amount || 0)
