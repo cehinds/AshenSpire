@@ -7,24 +7,29 @@ import { Clone, SafeNum } from './studioCore.js';
 import { DescribeFeature, InfoLineHtml } from './featureText.js';
 import { CardDefToFace } from './cardModel.js';
 import { SelectedCardDef } from './cardEdit.js';
-import { BuildWeightGroups, COUNT_RULE_FALLBACKS, WeightEntryIn } from './weightRows.js';
+import {
+    BuildWeightGroups,
+    COUNT_RULE_FALLBACKS,
+    WeightEntryIn,
+    WeightGroup,
+} from './weightRows.js';
 import { ApplyWeightEdit, ShownScoring, StagedScoring, WithScoring } from './weightStaging.js';
 import { RowClassName, WeightRowHtml } from './weightRowHtml.js';
 import { StudioText } from '../studioText.js';
 
 // Which feature kind each weight group's rows are, for their descriptions.
 const WEIGHT_GROUP_KINDS = Object.freeze({
-    costs: 'cost',
-    effects: 'effect',
-    statuses: 'status',
-    keywords: 'keyword',
-    tags: 'tag',
+    [WeightGroup.costs]: 'cost',
+    [WeightGroup.effects]: 'effect',
+    [WeightGroup.statuses]: 'status',
+    [WeightGroup.keywords]: 'keyword',
+    [WeightGroup.tags]: 'tag',
 });
 // Costs, effects and statuses switch between flat and multiplier form (P x weight per unit).
 const WEIGHT_FORM_GROUPS = new Set([
-    'costs',
-    'effects',
-    'statuses',
+    WeightGroup.costs,
+    WeightGroup.effects,
+    WeightGroup.statuses,
 ]);
 const PENDING_TITLE_TEXT = 'weightsTab.rowControls.pendingTitle';
 const COMPACT_TITLE_TEXT = 'weightsTab.rowControls.compactTitle';
@@ -46,8 +51,6 @@ const RowState = Object.freeze({
 });
 const ROW_ELEMENT = 'div';
 const INFO_POSITION = 'beforeend';
-const RANK_GROUP = 'rank';
-const TAGS_GROUP = 'tags';
 const CHANGE_EVENT = 'change';
 const INPUT_EVENT = 'input';
 const CLICK_EVENT = 'click';
@@ -197,12 +200,12 @@ function isMultiplierForm(
     {
         return scoring[groupKey]?.[id]?.multiplier === true;
     }
-    const countRule = groupKey === RANK_GROUP && COUNT_RULE_FALLBACKS[id] !== undefined;
+    const countRule = groupKey === WeightGroup.rank && COUNT_RULE_FALLBACKS[id] !== undefined;
     if (countRule && scoring[id]?.multiplier === true)
     {
         return true;
     }
-    return groupKey === TAGS_GROUP && scoring.tags?.[id]?.pMultiplier !== undefined;
+    return groupKey === WeightGroup.tags && scoring.tags?.[id]?.pMultiplier !== undefined;
 }
 
 // The selected card's name and positive score for multiplier examples, or null with no card.

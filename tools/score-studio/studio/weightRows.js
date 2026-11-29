@@ -13,7 +13,25 @@ export const COUNT_RULE_FALLBACKS = Object.freeze({
     effectCount: 5,
     drawbackCount: -5,
 });
+// The weight group keys, which are also the scoring.json sections the rows edit.
+export const WeightGroup = Object.freeze({
+    costs: 'costs',
+    effects: 'effects',
+    statuses: 'statuses',
+    keywords: 'keywords',
+    rarity: 'rarity',
+    rank: 'rank',
+    categories: 'categories',
+    tags: 'tags',
+    upgradeTags: 'upgradeTags',
+    items: 'items',
+    gearFields: 'gearFields',
+});
 const HYBRID_CATEGORY = 'hybrid';
+const CountRule = Object.freeze({
+    effectCount: 'effectCount',
+    drawbackCount: 'drawbackCount',
+});
 const RankField = Object.freeze({
     unrankedMax: 'unrankedMax',
     width: 'width',
@@ -33,19 +51,7 @@ const STATUS_LABELS = Object.freeze({
     barrier: 'weightsTab.rowLabels.barrier',
     ward: 'weightsTab.rowLabels.ward',
 });
-const GroupTitleText = Object.freeze({
-    costs: 'weightsTab.groups.costs',
-    effects: 'weightsTab.groups.effects',
-    statuses: 'weightsTab.groups.statuses',
-    keywords: 'weightsTab.groups.keywords',
-    rarity: 'weightsTab.groups.rarity',
-    rank: 'weightsTab.groups.rank',
-    categories: 'weightsTab.groups.categories',
-    tags: 'weightsTab.groups.tags',
-    upgradeTags: 'weightsTab.groups.upgradeTags',
-    items: 'weightsTab.groups.items',
-    gearFields: 'weightsTab.groups.gearFields',
-});
+const GROUP_TITLE_TEXT = 'weightsTab.groups';
 // Score categories (ScoreCard's scoring.categories): Martial, Magic and each Card Type.
 export const CATEGORY_KEYS = Object.freeze([
     ...SCHOOL_CATEGORIES,
@@ -144,13 +150,13 @@ function costRows()
 {
     return Object.entries(state.scoring.costs || {}).map(([key, entry]) => ({
         ...formRow(
-            'costs',
+            WeightGroup.costs,
             key,
             entry,
             key.toUpperCase(),
         ),
         mult: weightFormSwitch(
-            'costs',
+            WeightGroup.costs,
             key,
             entry,
         ),
@@ -161,7 +167,7 @@ function effectRows(repo)
 {
     return Object.entries(state.scoring.effects || {}).map(([key, entry]) => ({
         ...formRow(
-            'effects',
+            WeightGroup.effects,
             key,
             entry,
             key,
@@ -175,7 +181,7 @@ function effectRows(repo)
             },
         },
         mult: weightFormSwitch(
-            'effects',
+            WeightGroup.effects,
             key,
             entry,
         ),
@@ -197,13 +203,13 @@ function statusRows()
 {
     return Object.entries(state.scoring.statuses || {}).map(([key, entry]) => ({
         ...formRow(
-            'statuses',
+            WeightGroup.statuses,
             key,
             entry,
             statusLabel(key, entry),
         ),
         mult: weightFormSwitch(
-            'statuses',
+            WeightGroup.statuses,
             key,
             entry,
         ),
@@ -324,12 +330,12 @@ function rankRows(repo)
         ),
         countRuleRow(
             repo,
-            'effectCount',
+            CountRule.effectCount,
             StudioText(RowLabelText.effectCount),
         ),
         countRuleRow(
             repo,
-            'drawbackCount',
+            CountRule.drawbackCount,
             StudioText(RowLabelText.drawbackCount),
         ),
     ];
@@ -398,7 +404,7 @@ function weightGroup(key, entries)
 {
     return {
         key,
-        title: StudioText(GroupTitleText[key]),
+        title: StudioText(`${GROUP_TITLE_TEXT}.${key}`),
         entries,
     };
 }
@@ -408,17 +414,17 @@ export function BuildWeightGroups()
 {
     const repo = state.repoScoring;
     return [
-        weightGroup('costs', costRows()),
-        weightGroup('effects', effectRows(repo)),
-        weightGroup('statuses', statusRows()),
-        weightGroup('keywords', keywordRows(repo)),
-        weightGroup('rarity', rarityRows(repo)),
-        weightGroup('rank', rankRows(repo)),
-        weightGroup('categories', categoryRows(repo)),
-        weightGroup('tags', TagRows(repo)),
-        weightGroup('upgradeTags', UpgradeTagRows(repo)),
-        weightGroup('items', ItemRows(repo)),
-        weightGroup('gearFields', GearFieldRows(repo)),
+        weightGroup(WeightGroup.costs, costRows()),
+        weightGroup(WeightGroup.effects, effectRows(repo)),
+        weightGroup(WeightGroup.statuses, statusRows()),
+        weightGroup(WeightGroup.keywords, keywordRows(repo)),
+        weightGroup(WeightGroup.rarity, rarityRows(repo)),
+        weightGroup(WeightGroup.rank, rankRows(repo)),
+        weightGroup(WeightGroup.categories, categoryRows(repo)),
+        weightGroup(WeightGroup.tags, TagRows(repo)),
+        weightGroup(WeightGroup.upgradeTags, UpgradeTagRows(repo)),
+        weightGroup(WeightGroup.items, ItemRows(repo)),
+        weightGroup(WeightGroup.gearFields, GearFieldRows(repo)),
     ];
 }
 

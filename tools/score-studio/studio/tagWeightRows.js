@@ -26,6 +26,12 @@ const ItemLabelText = Object.freeze({
     attributeBudgetCost: 'weightsTab.rowLabels.attributeBudgetCost',
 });
 const DEFAULT_TAG_MULTIPLIER_KEY = 'pMultiplier';
+const IMPROVED_MULT_ID = 'improved.effectMultPerStack';
+const ItemField = Object.freeze({
+    conditionFactor: 'conditionFactor',
+    attributeBudgetCost: 'attributeBudgetCost',
+});
+const OBJECT_TYPE = 'object';
 const MULTIPLICATIVE_MODE = 'multiplicative';
 const FLAT_MODE = 'flat';
 const LINEAR_ESCALATION = 'linear';
@@ -390,7 +396,7 @@ function upgradeTagRow(
 function improvedMultRow(repo)
 {
     return {
-        id: 'improved.effectMultPerStack',
+        id: IMPROVED_MULT_ID,
         label: StudioText(ItemLabelText.improvedMult),
         val: state.scoring.upgradeTags?.improved?.effectMultPerStack ?? DEFAULT_IMPROVED_MULT,
         base: repo.upgradeTags?.improved?.effectMultPerStack ?? DEFAULT_IMPROVED_MULT,
@@ -406,7 +412,7 @@ function improvedMultRow(repo)
 export function UpgradeTagRows(repo)
 {
     const rules = Object.entries(state.scoring.upgradeTags || {})
-        .filter(([key, entry]) => !IsScoringNote(key) && entry && typeof entry === 'object')
+        .filter(([key, entry]) => !IsScoringNote(key) && entry && typeof entry === OBJECT_TYPE)
         .map(([key, entry]) =>
             upgradeTagRow(
                 repo,
@@ -448,7 +454,7 @@ export function ItemRows(repo)
     return [
         ...ITEM_BLOCK_ROWS.map((row) => itemBlockRow(repo, row)),
         {
-            id: 'conditionFactor',
+            id: ItemField.conditionFactor,
             label: StudioText(ItemLabelText.conditionFactor),
             val: state.scoring.items?.conditionFactor ?? CONDITION_FACTOR_FALLBACK,
             base: repo.items?.conditionFactor ?? CONDITION_FACTOR_FALLBACK,
@@ -459,7 +465,7 @@ export function ItemRows(repo)
             },
         },
         {
-            id: 'attributeBudgetCost',
+            id: ItemField.attributeBudgetCost,
             label: StudioText(ItemLabelText.attributeBudgetCost),
             val: state.scoring.items?.attributeBudgetCost ?? ATTRIBUTE_BUDGET_FALLBACK,
             base: repo.items?.attributeBudgetCost ?? ATTRIBUTE_BUDGET_FALLBACK,

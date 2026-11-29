@@ -18,6 +18,7 @@ const APPLY_BUTTON_ID = 'btn-weights-apply';
 const DISCARD_BUTTON_ID = 'btn-weights-discard';
 const ACCEPT_RANKS_BUTTON_ID = 'btn-weights-accept-ranks';
 const WEIGHTS_TAB_SELECTOR = '.studio-tab[data-tab="weights"]';
+const ERROR_SEPARATOR = ' ';
 const StagingText = Object.freeze({
     apply: 'weightsTab.actions.apply',
     applyCount: 'weightsTab.staging.applyCount',
@@ -140,7 +141,7 @@ export function StageWholeScoring(incoming, sourceName)
     const errors = ValidateScoringConfig(scoring);
     if (errors.length)
     {
-        throw new Error(errors.join(' '));
+        throw new Error(errors.join(ERROR_SEPARATOR));
     }
     // A config saved before convention names gets the repo's naming tables instead of old ones.
     state.pendingScoring = RefreshRestoredNaming(Clone(scoring), state.repoScoring);

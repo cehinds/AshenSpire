@@ -37,8 +37,14 @@ const DIFF_PREVIEW_LIMIT = 80;
 const DOWNLOAD_NAME = 'scoring.json';
 const URL_REVOKE_DELAY_MS = 1000;
 const SUBCLASS_DECK_PREFIX = 'subclass-list.';
-const JSON_HEADERS = Object.freeze({ 'Content-Type': 'application/json' });
+const JSON_TYPE = 'application/json';
+const JSON_HEADERS = Object.freeze({ 'Content-Type': JSON_TYPE });
 const DRAFT_STATUS_ID = 'draft-status';
+const OBJECT_TYPE = 'object';
+const LINE_BREAK = '\n';
+const POST_METHOD = 'POST';
+const LINK_ELEMENT = 'a';
+const JSON_INDENT = 2;
 const ExportModalId = Object.freeze({
     modal: 'export-modal',
     path: 'export-modal-path',
@@ -96,7 +102,8 @@ function diffWalk(
             : key;
         const left = before?.[key];
         const right = after?.[key];
-        const bothObjects = left && right && typeof left === 'object' && typeof right === 'object';
+        const bothObjects = left && right && typeof left === OBJECT_TYPE
+            && typeof right === OBJECT_TYPE;
         if (bothObjects && !Array.isArray(left))
         {
             diffWalk(
@@ -155,7 +162,7 @@ function applyRepoConfig(data)
         state.repoItemArtLayers = Clone(data.itemArtLayers);
     }
     const decks = data.customDecks;
-    if (decks && typeof decks === 'object')
+    if (decks && typeof decks === OBJECT_TYPE)
     {
         if (Array.isArray(decks.customClasses))
         {
@@ -260,7 +267,7 @@ export function OpenExportDialog()
     });
     document.getElementById(ExportModalId.path).textContent = target;
     document.getElementById(ExportModalId.diff).textContent = diff.length
-        ? diff.slice(0, DIFF_PREVIEW_LIMIT).join('\n')
+        ? diff.slice(0, DIFF_PREVIEW_LIMIT).join(LINE_BREAK)
         : StudioText(PersistText.noDiff);
     document.getElementById(ExportModalId.naming).textContent = StagedNotIncludedNote();
     RenderRankShiftList();
@@ -270,7 +277,7 @@ export function OpenExportDialog()
 function postScoring(body)
 {
     return fetch(SCORING_ENDPOINT, {
-        method: 'POST',
+        method: POST_METHOD,
         headers: {
             ...JSON_HEADERS,
         },
@@ -316,11 +323,11 @@ export function DownloadScoringJson()
     const text = JSON.stringify(
         SplitSavedConfig(state.scoring).scoring,
         null,
-        2,
-    ) + '\n';
-    const blob = new Blob([text], { type: 'application/json' });
+        JSON_INDENT,
+    ) + LINE_BREAK;
+    const blob = new Blob([text], { type: JSON_TYPE });
     const url = URL.createObjectURL(blob);
-    const link = Object.assign(document.createElement('a'), {
+    const link = Object.assign(document.createElement(LINK_ELEMENT), {
         href: url,
         download: DOWNLOAD_NAME,
     });

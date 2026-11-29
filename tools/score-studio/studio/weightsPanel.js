@@ -22,6 +22,10 @@ const ROW_SELECTOR = '.weight-row';
 const SCORING_NOTE_PREFIX = '$';
 const INPUT_EVENT = 'input';
 const CHANGE_EVENT = 'change';
+const SECTION_PREFIX = 'weights-';
+const TAG_FEATURE = 'tag';
+const GROUP_CARD_ELEMENT = 'details';
+const GROUP_CARD_CLASS = 'weight-group-card studio-section';
 const GapsText = Object.freeze({
     one: 'weightsTab.descriptionGaps.one',
     many: 'weightsTab.descriptionGaps.many',
@@ -51,7 +55,9 @@ function renderDescriptionGaps()
         return;
     }
     const missing = Object.keys(state.scoring.tags || {})
-        .filter((key) => key[0] !== SCORING_NOTE_PREFIX && DescribeFeature('tag', key).missing)
+        .filter((key) =>
+            key[0] !== SCORING_NOTE_PREFIX && DescribeFeature(TAG_FEATURE, key).missing
+        )
         .length;
     if (!missing)
     {
@@ -70,9 +76,9 @@ function renderWeightGroupCard(
     appliedGroups,
 )
 {
-    const card = document.createElement('details');
-    card.className = 'weight-group-card studio-section';
-    card.dataset.section = `weights-${group.key}`;
+    const card = document.createElement(GROUP_CARD_ELEMENT);
+    card.className = GROUP_CARD_CLASS;
+    card.dataset.section = `${SECTION_PREFIX}${group.key}`;
     card.open = true;
     card.innerHTML = `<summary class="section-head"><h3>${EscapeHtml(group.title)}</h3></summary>`;
     RememberSection(card);

@@ -23,6 +23,11 @@ const SentencePart = Object.freeze({
     mid: 'mid',
     after: 'after',
 });
+const CHECKED_ATTRIBUTE = 'checked';
+const SELECTED_ATTRIBUTE = 'selected';
+const ROW_CLASS = 'weight-row';
+const HAS_PER_CLASS = ' has-per';
+const COMPACT_CLASS = ' is-compact';
 const SENTENCE_OPEN_HTML = '<span class="weight-sentence">';
 const SENTENCE_CLOSE_HTML = '</span>';
 const EXAMPLE_HTML = '<div class="weight-example"></div>';
@@ -36,7 +41,7 @@ function controlHtml(key, tokens)
 function checkedAttribute(on)
 {
     return on
-        ? 'checked'
+        ? CHECKED_ATTRIBUTE
         : '';
 }
 
@@ -74,7 +79,7 @@ function surchargeControlHtml(entry)
 function perOptionHtml(option, selected)
 {
     const selectedAttribute = option === selected
-        ? 'selected'
+        ? SELECTED_ATTRIBUTE
         : '';
     const value = EscapeHtml(option);
     return `<option value="${value}" ${selectedAttribute}>${value}</option>`;
@@ -210,10 +215,10 @@ export function WeightRowHtml(
 export function RowClassName(entry, compact)
 {
     const hasPer = entry.per || entry.mult || entry.surcharge
-        ? ' has-per'
+        ? HAS_PER_CLASS
         : '';
     const compactClass = compact
-        ? ' is-compact'
+        ? COMPACT_CLASS
         : '';
-    return 'weight-row' + hasPer + compactClass;
+    return ROW_CLASS + hasPer + compactClass;
 }
