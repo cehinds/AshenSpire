@@ -89,12 +89,44 @@ function cardProblems(rules, context, card)
   return problems.filter(Boolean);
 }
 
+// A shop shelf size is a count, a [min, max] range, or one of those per category.
+function shelfMinimum(shelf)
+{
+  if (Array.isArray(shelf))
+  {
+    return Math.min(...shelf);
+  }
+  return typeof shelf === 'object' && shelf !== null
+    ? shelfMinimum(shelf[CARD_KIND] ?? 0)
+    : shelf;
+}
+
+// The fewest card options a source may show: rewards.takeCount for a combat reward, the
+// smallest shops.itemsPerCategory card shelf for a shop.
+function minimumCards(rules, source)
+{
+  return source === SHOP_SOURCE
+    ? shelfMinimum(rules.shops.itemsPerCategory)
+    : rules.rewards.takeCount;
+}
+
+function countProblem(rules, source, cards)
+{
+  const minimum = minimumCards(rules, source);
+  return cards.length < minimum
+    ? `offer holds ${cards.length} card options, fewer than the ${minimum} its JSON sets`
+    : '';
+}
+
 function offerResult(rules, context, offer)
 {
   const cards = offer.options
     .filter(option => option.kind === CARD_KIND)
     .map(option => context.registries.cards.get(option.id) ?? { id: option.id });
-  const problems = cards.flatMap(card => cardProblems(rules, context, card));
+  const problems = [
+    countProblem(rules, context.source, cards),
+    ...cards.flatMap(card => cardProblems(rules, context, card)),
+  ].filter(Boolean);
   return {
     name: [context.classId, context.label, `seed ${context.seed}`].join(NAME_SEPARATOR),
     ok: problems.length === 0,
