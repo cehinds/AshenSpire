@@ -308,7 +308,11 @@ function playOneTurn(run, snapshot = run.combatEntered.snapshot)
         snapshot,
     });
     const phaseBefore = combat.phase;
-    const wardHpBefore = FixCoreStackPoolPoints(combat, combat.player, WARD_STATUS_ID);
+    const wardHpBefore = FixCoreStackPoolPoints(
+        combat,
+        combat.player,
+        WARD_STATUS_ID,
+    );
     const { events } = dispatch(combat, {
         type: END_TURN,
     });
@@ -320,7 +324,7 @@ function playOneTurn(run, snapshot = run.combatEntered.snapshot)
     };
 }
 
-test('a fight saved at the shipped Ward version steps to the next, plays and re-saves stamped', () =>
+test('a fight at the shipped Ward version steps to the next, plays and re-saves stamped', () =>
 {
     const storage = savedWardFight();
     assert.deepEqual(JSON.parse(savedBytes(storage))[VERSIONS_KEY], shippedWardStamp());
