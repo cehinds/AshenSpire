@@ -6916,7 +6916,8 @@
         "a list part draws one row per item and is never overwritten by a non-list": true,
         "drawing a rule with no steps leaves the rule unchanged": true,
         "a folder section source lists the ids of its open files in path order": true,
-        "the feature-id source lists the features of every family folder": true
+        "the feature-id source lists the features of every family folder": true,
+        "a feature may need one from another family; its own unsaved edit counts once": true
       }
     },
     "tests/content-editor-new-file.test.mjs": {

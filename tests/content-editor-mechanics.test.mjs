@@ -27,6 +27,7 @@ import {
 } from '../tools/score-studio/contentEditor/mechanics/featureCatalogCheck.js';
 import {
     BuildSectionCatalog,
+    CatalogFeatures,
     FamilyFolders,
     FeatureMistakes,
     FilledPartLines,
@@ -449,4 +450,35 @@ test('the feature-id source lists the features of every family folder', () =>
     {
         assert.ok(options.includes(readRepoJson(familyFiles(folder)[0]).id), folder);
     }
+});
+
+function familyStore()
+{
+    const files = FamilyFolders(PARENT, FEATURES_FOLDER).flatMap(familyFiles);
+    return storeWith(Object.fromEntries(files.map((file) => [file, readRepoJson(file)])));
+}
+
+test('a feature may need one from another family; its own unsaved edit counts once', () =>
+{
+    const store = familyStore();
+    const ownFolder = `${FEATURES_FOLDER}/modifiers`;
+    const ownFeatures = store.FolderValues(ownFolder).map((feature) => structuredClone(feature));
+    const [edited] = ownFeatures;
+    edited.requires = [WARD.id];
+    const features = CatalogFeatures({
+        ownFeatures,
+        ownFolder,
+        familyFolders: FamilyFolders(PARENT, FEATURES_FOLDER),
+        store,
+    });
+    const ids = features.map((feature) => feature.id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.ok(features.includes(edited));
+    const inputs = catalogInputs(features);
+    for (const feature of features)
+    {
+        assert.deepEqual(FeatureFieldProblems(feature, inputs), [], feature.id);
+    }
+    const alone = catalogInputs(ownFeatures);
+    assert.notDeepEqual(FeatureFieldProblems(edited, alone), []);
 });

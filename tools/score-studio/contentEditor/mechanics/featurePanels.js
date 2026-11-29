@@ -7,6 +7,7 @@ import { ContentStore } from '../contentStore.js';
 import { RegisterFeatureInputs } from './featureCatalogCheck.js';
 import {
     BuildSectionCatalog,
+    CatalogFeatures,
     FamilyFolders,
     FeatureMistakes,
     FilledPartLines,
@@ -81,7 +82,12 @@ export class FeaturePanels
             parent: this.store.Root(files.parent),
             templates: this.store.Root(files.templates),
             methods: this.store.Root(files.methods),
-            features: this.Features(),
+            features: CatalogFeatures({
+                ownFeatures: this.Features(),
+                ownFolder: this.config.folder,
+                familyFolders: this.FamilyFolders(),
+                store: this.store,
+            }),
             warningCodes: this.config.warningCodes,
         };
     }
