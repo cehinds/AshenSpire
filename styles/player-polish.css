@@ -858,3 +858,86 @@ body.reduced-motion .rest-screen .rest-traveler-foreground { animation:none; }
 /* A short-wide window keeps the image too (the general short-wide rule hides scene paintings), beside the door. */
 :root[data-composition='short-wide'] .event-screen .polish-scene-painting { display:block; min-height:0; }
 :root[data-composition='short-wide'] .event-screen .choice-door.event-door { flex:0 0 50%; }
+
+/* SERVICE AND SHRINE SPACING (playtest 2026-11-28): art that failed to load takes no room, and the
+   Merchant and Shrine panels are as tall as their content so no empty band sits inside them. */
+:root :is(.polish-scene-painting, .service-portrait)[hidden]
+{
+  display: none;
+}
+
+/* Merchant: the tabs and Leave sit under the last offer; rows keep their size (shop.js). */
+:root .shop-workspace.merchant-workspace:not(.blacksmith-workspace) > .shop-frame
+{
+  flex: 0 1 auto;
+  height: auto;
+}
+
+/* The phone panel covers the portrait's band, so the portrait is not drawn there. */
+:root[data-layout='narrow'] .shop-workspace.merchant-workspace:not(.blacksmith-workspace) > .service-portrait
+{
+  display: none;
+}
+
+/* Phone tabs share one row: they shrink to their longest word and wrap at spaces. */
+:root[data-layout='narrow'] .shop-workspace.merchant-workspace .merchant-category-dock
+{
+  gap: 2px;
+  padding-inline: 4px;
+}
+
+:root[data-layout='narrow'] .shop-workspace.merchant-workspace .merchant-category-dock .shop-railitem
+{
+  flex: 1 1 auto;
+  padding-inline: 2px;
+  white-space: normal;
+  text-align: center;
+}
+
+/* Shrine: the door is as tall as its options, up to the screen. */
+:root[data-layout] .rest-screen.choice-screen .rest-door
+{
+  height: auto;
+  max-height: 100%;
+}
+
+/* Without its painting the Shrine door rises under the run bar instead of leaving the space empty. */
+:root[data-layout] .rest-screen.choice-screen:has(> .polish-scene-painting[hidden])
+{
+  justify-content: flex-start;
+  padding-top: var(--rest-gap);
+}
+
+/* The "2 of 3 available" status shares the title's line. */
+:root .rest-screen .rest-door > .modal-head
+{
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+:root .rest-screen .rest-door > .modal-head .modal-head-id
+{
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:root .rest-screen .rest-door > .modal-head .modal-head-id h2
+{
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root .rest-screen .rest-door > .modal-head .modal-head-status
+{
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px)
+{
+  :root .rest-screen .rest-door > .modal-head .modal-head-id h2
+  {
+    font-size: calc(18px / var(--ui-zoom, 1));
+  }
+}
