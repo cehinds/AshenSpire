@@ -10,7 +10,11 @@ import {
     FieldProblems,
     ProblemSlots,
 } from '../tools/score-studio/contentEditor/formKit/fieldProblems.js';
-import { SourceOptions } from '../tools/score-studio/contentEditor/formKit/optionSource.js';
+import {
+    IsEntrySource,
+    SourceFiles,
+    SourceOptions,
+} from '../tools/score-studio/contentEditor/formKit/optionSource.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 import { installDom } from './helpers/dom.mjs';
@@ -121,6 +125,32 @@ test('an object source lists its keys but never a $ metadata key', () =>
         path: FIXTURE.wordsPath,
     };
     assert.deepEqual(readOptions(wordsSource), FIXTURE.wordKeys);
+});
+
+test('an any source joins the options of its members in order, once each', () =>
+{
+    const fileSource = {
+        file: FIXTURE.file,
+        path: FIXTURE.section.entries[0].each,
+    };
+    const fixedSource = { options: FIXTURE.fixedOptions };
+    const unionSource = {
+        any: [
+            fixedSource,
+            FIXTURE.tokenSource,
+            fileSource,
+            fixedSource,
+        ],
+    };
+    const expected = [
+        ...FIXTURE.fixedOptions,
+        ...valueTokens(),
+        ...statusIds(),
+    ];
+    assert.deepEqual(readOptions(unionSource), expected);
+    assert.equal(IsEntrySource(unionSource), true);
+    assert.equal(IsEntrySource({ any: [fixedSource] }), false);
+    assert.deepEqual(SourceFiles(unionSource, []), [FIXTURE.file]);
 });
 
 test('problems sit at a path, show under their parent, and a field fix clears them', () =>
