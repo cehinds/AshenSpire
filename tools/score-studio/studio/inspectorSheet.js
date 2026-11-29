@@ -2,12 +2,13 @@
 // which returns to the card it was opened from. Wire() adds Back's listener.
 import { state, StudioUi } from './studioState.js';
 import { SelectedCardDef } from './cardEdit.js';
-import { DomEvent } from './kit/dom.js';
+import sheetTable from './inspectorSheet.json' with { type: 'json' };
+import { BindControls } from './kit/controlBinder.js';
 
 const OPEN_CLASS = 'inspector-open';
 const TITLE_ID = 'inspector-sheet-title';
 const INSPECTOR_ID = 'card-inspector';
-const BACK_ID = 'btn-inspector-back';
+const BACK_ID = sheetTable.buttonIds.back;
 const TILE_SELECTOR = '.studio-card-tile';
 const CENTRED = Object.freeze({ block: 'center' });
 const NO_SCROLL = Object.freeze({ preventScroll: true });
@@ -51,8 +52,12 @@ export function CloseInspectorSheet()
     }
 }
 
-/** Back closes the sheet. */
+/** Back closes the sheet, from inspectorSheet.json's bindings. */
 export function Wire()
 {
-    document.getElementById(BACK_ID).addEventListener(DomEvent.Click, CloseInspectorSheet);
+    BindControls(
+        sheetTable.bindings,
+        { close: CloseInspectorSheet },
+        { ids: sheetTable.buttonIds },
+    );
 }

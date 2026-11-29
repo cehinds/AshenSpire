@@ -1,0 +1,14 @@
+{
+  "$note": "The narrow-screen inspector sheet's Back button, read by studio/inspectorSheet.js: its id, and the binding Wire() adds.",
+  "buttonIds": {
+    "$note": "Back, which closes the sheet; opening the sheet also focuses it.",
+    "back": "btn-inspector-back"
+  },
+  "bindings": [
+    {
+      "idKey": "back",
+      "event": "click",
+      "action": "close"
+    }
+  ]
+}
