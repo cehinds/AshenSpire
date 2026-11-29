@@ -16,8 +16,9 @@ const TOKEN_SCOPES = Object.freeze([
     'values',
     'derived',
 ]);
-const WHOLE_TOKEN = /^\{((?:values|derived)\.[\w.]+)\}$/;
-const ANY_TOKEN = /\{((?:values|derived)\.[\w.]+)\}/g;
+const SWITCH_SCOPE = 'feature';
+const WHOLE_TOKEN = /^\{((?:values|derived|feature)\.[\w.]+)\}$/;
+const ANY_TOKEN = /\{((?:values|derived|feature)\.[\w.]+)\}/g;
 const METHOD_KEY = 'method';
 const MAX_TEMPLATE_DEPTH = 16;
 
@@ -108,9 +109,15 @@ function resolveEntry(rawFeature, templates, problems)
     };
 }
 
+// {feature.on} is the feature's own switch, so a part can carry it into an old home.
 function tokenScope(feature)
 {
-    return Object.fromEntries(TOKEN_SCOPES.map(scope => [scope, feature[scope] ?? {}]));
+    return {
+        ...Object.fromEntries(TOKEN_SCOPES.map(scope => [scope, feature[scope] ?? {}])),
+        [SWITCH_SCOPE]: {
+            on: feature.on === true,
+        },
+    };
 }
 
 function fillString(text, scope, onMissing)

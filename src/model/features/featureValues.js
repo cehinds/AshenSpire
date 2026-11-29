@@ -3,6 +3,8 @@
 import { featureCatalog } from '../../content/generated/featureCatalog.js';
 import { LookUpPath } from '../valuePath.js';
 
+const DAMAGE_STAGE_KIND = 'damageStage';
+
 // The compiled feature `featureId`; throws on an unknown id so a typo fails loudly.
 export function FeatureEntry(featureId, catalog = featureCatalog)
 {
@@ -29,4 +31,61 @@ export function FeatureValue(featureId, path, catalog = featureCatalog)
 export function FeatureIsOn(featureId, catalog = featureCatalog)
 {
     return FeatureEntry(featureId, catalog).on === true;
+}
+
+
+// A feature whose switch rides in the game profile is left to each fight's profile.
+function profileSwitched(feature, catalog)
+{
+    const part = catalog.parent.switches?.profilePart;
+    return Boolean(part && feature.parts?.[part]);
+}
+
+// Off at build time: switched off in its own file, or needing a feature that is. A profile
+// switch never counts, so a fight whose profile turns Poise on keeps Staggered.
+function offAtBuild(featureId, catalog, path = [])
+{
+    const feature = catalog.features[featureId];
+    if (!feature || path.includes(featureId) || profileSwitched(feature, catalog))
+    {
+        return false;
+    }
+    if (feature.enabled === false)
+    {
+        return true;
+    }
+    const nextPath = [
+        ...path,
+        featureId,
+    ];
+    return (feature.requires ?? []).some(required => offAtBuild(required, catalog, nextPath));
+}
+
+function offFeatures(catalog)
+{
+    return Object.values(catalog.features).filter(feature => offAtBuild(feature.id, catalog));
+}
+
+function stageMethodsOf(feature, catalog)
+{
+    const steps = (feature.rules ?? []).flatMap(rule => rule.do ?? []);
+    return steps
+        .map(step => step.method)
+        .filter(method => catalog.methods.methods[method]?.kind === DAMAGE_STAGE_KIND);
+}
+
+// Status ids whose feature is switched off: applying one does nothing.
+export function SwitchedOffStatusIds(catalog = featureCatalog)
+{
+    const ids = offFeatures(catalog)
+        .map(feature => feature.statusId)
+        .filter(Boolean);
+    return new Set(ids);
+}
+
+// Damage stages run by a switched-off feature: the protection pipeline skips them.
+export function SwitchedOffDamageStages(catalog = featureCatalog)
+{
+    const stages = offFeatures(catalog).flatMap(feature => stageMethodsOf(feature, catalog));
+    return new Set(stages);
 }
