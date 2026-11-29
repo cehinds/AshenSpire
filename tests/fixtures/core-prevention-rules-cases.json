@@ -162,7 +162,7 @@
     }
   ],
   "counterReturn": {
-    "$note": "A live Counter answers only contacts that landed: not one a prevention stack or Evade took.",
+    "$note": "A live Counter never answers a contact a prevention stack took; one Evade took follows counter.answerEvadedHits.",
     "counterStacks": 9,
     "hits": 3,
     "cases": [
@@ -171,20 +171,39 @@
         "rules": "evadeFirstPerHit",
         "stacks": 0,
         "evade": 0,
-        "answered": 3
+        "answered": 3,
+        "answerEvadedHits": false
       },
       {
         "id": "perHitBlockedContactNotAnswered",
         "rules": "evadeFirstPerHit",
         "stacks": 1,
         "evade": 0,
-        "answered": 2
+        "answered": 2,
+        "answerEvadedHits": false
       },
       {
         "id": "evadedContactNotAnswered",
         "rules": "evadeFirstPerHit",
         "stacks": 0,
         "evade": 1,
+        "answered": 2,
+        "answerEvadedHits": false
+      },
+      {
+        "id": "evadedContactAnsweredWhenAllowed",
+        "rules": "evadeFirstPerHit",
+        "answerEvadedHits": true,
+        "stacks": 0,
+        "evade": 1,
+        "answered": 3
+      },
+      {
+        "id": "preventedContactNeverAnswered",
+        "rules": "evadeFirstPerHit",
+        "answerEvadedHits": true,
+        "stacks": 1,
+        "evade": 0,
         "answered": 2
       }
     ]
@@ -227,6 +246,24 @@
         "evade": 1,
         "intentLoses": false,
         "counterPrevented": "invulnerability"
+      }
+    ]
+  },
+  "counterEvadedForecast": {
+    "$note": "The Counter forecast follows counter.answerEvadedHits: a 2-hit attack priced per action against one held Evade.",
+    "hits": 2,
+    "evade": 1,
+    "contactPolicy": "perAction",
+    "cases": [
+      {
+        "id": "evadedHitNotPriced",
+        "answerEvadedHits": false,
+        "pricedHits": 1
+      },
+      {
+        "id": "evadedHitPriced",
+        "answerEvadedHits": true,
+        "pricedHits": 2
       }
     ]
   }

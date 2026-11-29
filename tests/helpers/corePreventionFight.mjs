@@ -31,26 +31,32 @@ export function Planted(status, stacks)
     : [];
 }
 
-// The run carries its frozen fight rules; a planted prevention block replaces only that part.
-function withPrevention(run, prevention)
+// The run carries its frozen fight rules; a planted prevention block or Counter setting
+// replaces only that part.
+function withMatchupOverrides(run, { prevention, counter })
 {
-  if (!prevention)
+  if (!prevention && !counter)
   {
     return;
   }
   const rules = run.combatExpansionRules;
+  const matchups = rules.matchups;
   run.combatExpansionRules = {
     ...rules,
     matchups: {
-      ...rules.matchups,
-      prevention,
+      ...matchups,
+      prevention: prevention ?? matchups.prevention,
+      counter: {
+        ...matchups.counter,
+        ...counter,
+      },
     },
   };
 }
 
 /**
  * plant: { classId, seed, unlockedRunIds };
- * fight: { enemyId, enemyStatuses, playerStatuses, prevention }.
+ * fight: { enemyId, enemyStatuses, playerStatuses, prevention, counter }.
  */
 export function OpenCoreFight(registries, plant, fight)
 {
@@ -64,7 +70,7 @@ export function OpenCoreFight(registries, plant, fight)
       },
     },
   });
-  withPrevention(run, fight.prevention);
+  withMatchupOverrides(run, fight);
   return createRunCombat({
     registries,
     run,

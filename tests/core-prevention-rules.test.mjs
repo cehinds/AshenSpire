@@ -19,6 +19,14 @@ const PLANT = JSON.parse(
 const CARRIER = Object.freeze({ combatProfile: PLANT.profileOfHit });
 const REGISTRIES = CoreRegistries(PLANT.profile);
 
+// A case that names answerEvadedHits plants it; otherwise the shipped Counter rules apply.
+function counterSetting(plantCase)
+{
+  return plantCase.answerEvadedHits === undefined
+    ? undefined
+    : { answerEvadedHits: plantCase.answerEvadedHits };
+}
+
 function openCase(plantCase)
 {
   return OpenCoreFight(REGISTRIES, PLANT, {
@@ -28,6 +36,7 @@ function openCase(plantCase)
       ...Planted(PLANT.evadeStatus, plantCase.evade),
     ],
     prevention: PLANT.rules[plantCase.rules],
+    counter: counterSetting(plantCase),
   });
 }
 
@@ -130,6 +139,7 @@ for (const forecast of PLANT.forecasts.cases)
     const combat = openPlayerHolder(forecast);
     const enemy = combat.enemies[0];
     const read = CounterPreviewAgainst(combat, enemy, previewIntent(combat, enemy.id));
+    assert.equal(read.uncovered, true, 'a missed hit priced a Counter return');
     assert.equal(read.prevented ?? null, forecast.counterPrevented, 'status that took the hit');
   });
 }
@@ -153,22 +163,60 @@ for (const counterCase of PLANT.counterReturn.cases)
   });
 }
 
+// A held Evade, a multi-hit intent and a per-action reaction, so one hit misses and one lands.
+function evadedForecast(forecastCase, evade)
+{
+  const plan = PLANT.counterEvadedForecast;
+  const combat = OpenCoreFight(REGISTRIES, PLANT, {
+    enemyId: PLANT.enemyId,
+    counter: { answerEvadedHits: forecastCase.answerEvadedHits },
+  });
+  combat.player.statuses = {
+    ...combat.player.statuses,
+    [PLANT.evadeStatus]: { stacks: evade },
+  };
+  combat.reactionRules = {
+    ...combat.reactionRules,
+    contactPolicy: plan.contactPolicy,
+  };
+  const enemy = combat.enemies[0];
+  enemy.intent = {
+    ...enemy.intent,
+    hits: plan.hits,
+  };
+  return CounterPreviewAgainst(combat, enemy, previewIntent(combat, enemy.id));
+}
+
+for (const forecastCase of PLANT.counterEvadedForecast.cases)
+{
+  test(`Core Counter forecast follows answerEvadedHits: ${forecastCase.id}`, () =>
+  {
+    const plan = PLANT.counterEvadedForecast;
+    const everyHit = evadedForecast(forecastCase, 0).incoming;
+    const read = evadedForecast(forecastCase, plan.evade);
+    assert.equal(read.incoming, everyHit * forecastCase.pricedHits / plan.hits, 'hits priced');
+  });
+}
+
 const PREVIEWS = Object.freeze({
   wholeAction: wholeActionPreview,
   hitByHit: hitByHitPreview,
 });
 
-test('Invulnerability tooltip follows the shipped spend setting', () =>
+for (const status of Object.keys(combatExpansionMatchups.prevention.tooltips))
 {
-  const { prevention } = combatExpansionMatchups;
-  const tooltips = prevention.tooltips[PLANT.status];
-  const shown = expansionStatuses.find(status => status.id === PLANT.status).tooltip;
-  assert.equal(shown, tooltips[prevention.spend[PLANT.status]]);
-  for (const spend of prevention.choices.spend)
+  test(`${status} tooltip follows the shipped spend setting`, () =>
   {
-    assert.ok(tooltips[spend], `no tooltip for ${spend}`);
-  }
-});
+    const { prevention } = combatExpansionMatchups;
+    const tooltips = prevention.tooltips[status];
+    const shown = expansionStatuses.find(row => row.id === status).tooltip;
+    assert.equal(shown, tooltips[prevention.spend[status]]);
+    for (const spend of prevention.choices.spend)
+    {
+      assert.ok(tooltips[spend], `no ${status} tooltip for ${spend}`);
+    }
+  });
+}
 
 // Each hit deals the plant amount unless the case lists its own amounts.
 function caseContacts(plantCase)
@@ -183,7 +231,8 @@ for (const plantCase of PLANT.cases)
   {
     const combat = openCase(plantCase);
     const enemy = combat.enemies[0];
-    const receipt = beginTacticalAction(combat, combat.player, enemy, CARRIER, caseContacts(plantCase));
+    const contacts = caseContacts(plantCase);
+    const receipt = beginTacticalAction(combat, combat.player, enemy, CARRIER, contacts);
     assert.deepEqual(liveLanded(receipt, plantCase.hits), plantCase.landed, 'hits that land');
     assertSpent(plantCase, enemy, 'live');
   });
