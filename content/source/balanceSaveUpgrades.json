@@ -1,0 +1,49 @@
+{
+  "repinOldRuns": true,
+  "ruleGroups": {
+    "rangePolicy": {
+      "label": "Range and movement",
+      "hint": "Bands, advance and retreat costs a fight reads.",
+      "onLoad": "today"
+    },
+    "reactionRules": {
+      "label": "Reactions",
+      "hint": "Counter, parry and chained reaction rules.",
+      "onLoad": "today"
+    },
+    "combatExpansionRules": {
+      "label": "Combat matchups",
+      "hint": "Stance matchups and their damage multipliers.",
+      "onLoad": "today"
+    },
+    "derivedStats": {
+      "label": "Derived stats",
+      "hint": "How attributes turn into HP, stamina and other stats.",
+      "onLoad": "today"
+    },
+    "equipmentProfiles": {
+      "label": "Equipment profiles",
+      "hint": "Weapon and armour scaling rows.",
+      "onLoad": "today"
+    },
+    "progression": {
+      "label": "Class progression",
+      "hint": "Class level cadence. Today's rules apply only if the run's earned milestones still fit, else the run keeps its own.",
+      "onLoad": "keep"
+    },
+    "levelRewards": {
+      "label": "Level rewards",
+      "hint": "Points each character level grants. Today's rules apply only if the run's earned rewards still fit, else the run keeps its own.",
+      "onLoad": "keep"
+    }
+  },
+  "choices": {
+    "today": "Today's rules",
+    "keep": "Run's own rules"
+  },
+  "$note": {
+    "repinOldRuns": "On: a saved run with no fight in progress moves onto today's game profile when it loads. Off: every run keeps the rules it was saved with.",
+    "ruleGroups": "For each group of rule copies a run carries, whether a moved run takes today's copy (today) or keeps the one it was saved with (keep).",
+    "choices": "The words the Studio shows for each onLoad choice."
+  }
+}
