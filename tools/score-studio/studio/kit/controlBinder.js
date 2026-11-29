@@ -1,0 +1,101 @@
+// The one table-wiring loop: each binding row ties an element's event to an action named in the
+// module's actions object. Rows bind in table order, so each element keeps its listener order.
+import {
+    ById,
+    Delegate,
+    MaybeById,
+    On,
+    Query,
+} from './dom.js';
+
+const UNKNOWN_ACTION_PREFIX = 'Score Studio binding names an unknown action: ';
+const MISSING_TARGET_PREFIX = 'Score Studio binding has no element: ';
+const MISSING_EVENT_PREFIX = 'Score Studio binding has no event: ';
+const NO_ARGS = Object.freeze([]);
+
+function bindingName(binding)
+{
+    return binding.id || binding.target || binding.selector || binding.action;
+}
+
+function actionFor(binding, actions)
+{
+    const action = actions[binding.action];
+    if (typeof action !== 'function')
+    {
+        throw new Error(UNKNOWN_ACTION_PREFIX + binding.action);
+    }
+    return action;
+}
+
+// A row names its element by id, by a named target the caller passes, by a selector inside
+// options.root, or, with none of those, it is options.root itself.
+function findTarget(binding, options)
+{
+    if (binding.id)
+    {
+        return binding.optional
+            ? MaybeById(binding.id)
+            : ById(binding.id);
+    }
+    if (binding.target)
+    {
+        return options.targets?.[binding.target] ?? null;
+    }
+    const root = options.root ?? document;
+    return binding.selector
+        ? Query(binding.selector, root)
+        : options.root ?? null;
+}
+
+function requiredTarget(binding, options)
+{
+    const target = findTarget(binding, options);
+    if (!target && !binding.optional)
+    {
+        throw new Error(MISSING_TARGET_PREFIX + bindingName(binding));
+    }
+    return target;
+}
+
+// With no args the action itself is the listener, exactly as a hand-wired addEventListener.
+function bindOne(binding, actions, options)
+{
+    if (!binding.event)
+    {
+        throw new Error(MISSING_EVENT_PREFIX + bindingName(binding));
+    }
+    const action = actionFor(binding, actions);
+    const target = requiredTarget(binding, options);
+    if (!target)
+    {
+        return null;
+    }
+    const args = binding.args ?? NO_ARGS;
+    if (binding.delegate)
+    {
+        return Delegate(target, binding.event, binding.delegate, (event, match) =>
+        {
+            action(event, match, ...args);
+        });
+    }
+    const listener = args.length
+        ? event => action(event, ...args)
+        : action;
+    return On(target, binding.event, listener);
+}
+
+/**
+ * Binds every row of `bindings` in order to `actions[row.action]`; returns a function that
+ * removes them all. Throws on an unknown action or a missing element unless the row is optional.
+ */
+export function BindControls(bindings, actions, options = {})
+{
+    const removers = bindings
+        .map(binding => bindOne(binding, actions, options))
+        .filter(Boolean);
+    return () =>
+    {
+        removers.forEach(remove => remove());
+    };
+}

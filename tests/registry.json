@@ -17487,6 +17487,16 @@
         "a numbered import name stays within the name limit": true
       }
     },
+    "tests/score-studio-control-binder.test.mjs": {
+      "category": "tooling",
+      "$note": "BindControls wires binding rows in order, with args, delegates, unbind and clear errors.",
+      "on": true,
+      "tests": {
+        "BindControls binds rows in order, passes args, and unbinds": true,
+        "BindControls delegates to the matching child inside its root": true,
+        "BindControls throws on an unknown action or a missing element": true
+      }
+    },
     "tests/score-studio-deck-catalog.test.mjs": {
       "category": "tooling",
       "$note": "",

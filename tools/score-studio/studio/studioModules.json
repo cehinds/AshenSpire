@@ -14,6 +14,12 @@
       "$note": "The one reader for studio/config/*.json: ConfigValue by dot path, ConfigSection, FillConfigTemplate, and DomIds and DomSelectors for the shared ids and selector templates in config/dom.json. No listeners."
     },
     {
+      "id": "kitControlBinder",
+      "path": "./kit/controlBinder.js",
+      "enabled": true,
+      "$note": "BindControls(bindings, actions, options): the one loop that wires a module's JSON bindings table to its actions, in table order, and returns unbind. No listeners of its own."
+    },
+    {
       "id": "state",
       "path": "./studioState.js",
       "enabled": true,
