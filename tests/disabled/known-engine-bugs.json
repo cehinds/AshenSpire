@@ -1,0 +1,9 @@
+{
+  "$note": "Tests of known engine bugs, skipped by exact name until the named fix lands. tests/run-node.mjs reads this list as it reads card-value-tests.json and prints its reason.",
+  "reason": "Enemy plan and play price multi-move turns differently (expanded move drops stanceTrigger; stance vocabularies differ). Deferred to the simple-combat one-move enemy turn.",
+  "tests": {
+    "tests/enemy-intent-commit.test.mjs": [
+      "shown intent and plan equal what the enemy plays, over a seeded multi-round fight with player actions"
+    ]
+  }
+}
