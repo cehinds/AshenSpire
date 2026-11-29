@@ -69,6 +69,15 @@ export function NumericStaminaCost(
   return charged ?? fallback ?? missing;
 }
 
+/** The charged field when it holds a whole number, else 0. */
+export function WholeChargedStaminaCost(definition, rules = balance.cardCharge)
+{
+  const charged = definition?.[ChargedStaminaField(rules)];
+  return Number.isInteger(charged)
+    ? charged
+    : 0;
+}
+
 /** True when the charged field is a whole number and every other cost field holds the same. */
 export function StaminaCostFieldsAgree(definition, rules = balance.cardCharge)
 {
@@ -92,6 +101,27 @@ export function WriteStaminaCost(
   {
     definition[field] = amount;
   });
+  return definition;
+}
+
+/** Sets each other cost field to `mirrorOf(field)` (undefined skips it), then the charged field. */
+export function SetStaminaCostWith(
+  definition,
+  amount,
+  mirrorOf,
+  rules = balance.cardCharge,
+)
+{
+  const [charged, ...mirrors] = StaminaCostFields(rules);
+  mirrors.forEach((field) =>
+  {
+    const mirrored = mirrorOf(field);
+    if (mirrored !== undefined)
+    {
+      definition[field] = mirrored;
+    }
+  });
+  definition[charged] = amount;
   return definition;
 }
 

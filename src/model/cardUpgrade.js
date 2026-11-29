@@ -1,6 +1,7 @@
 import { RANGES } from './combatRanges.js';
 import { SplitAfter } from './splitAfter.js';
 import { MULTI_HIT_SP_FLOOR } from '../content/actionCosts.js';
+import { ChargedStaminaField, SetStaminaCostWith, StaminaCostOf } from './chargedCost.js';
 import { GetActiveScoring } from './activeScoring.js';
 
 // A card definition with its authored upgrade merged over the base. A leaf
@@ -242,6 +243,20 @@ export const hitFloor = (card, hits) => {
 export const currentHits = (effects) => effects.reduce((most, e) => (e.op === 'damage' ? Math.max(most, hitsOf(e)) : most), 1);
 
 
+function numberShift(value, delta)
+{
+  return typeof value === 'number'
+    ? value + delta
+    : undefined;
+}
+
+function floorAtZero(value)
+{
+  return value === undefined
+    ? undefined
+    : Math.max(0, value);
+}
+
 function applyStep(card, step) {
   const effects = (card.effects || []).map((effect) => ({ ...effect }));
   let out = { ...card, effects };
@@ -292,18 +307,32 @@ function applyStep(card, step) {
       {
         const cut = isCount(step.n, 9) ? step.n : 1;
         if (step.pool === 'mp') out.manaCost = (card.manaCost || 0) - cut;
-        else { out.staminaCost = (card.staminaCost || 0) - cut; out.cost = (card.cost ?? 0) - cut; }
+        else
+        {
+          const charged = (card[ChargedStaminaField()] || 0) - cut;
+          SetStaminaCostWith(
+            out,
+            charged,
+            (field) => (card[field] ?? 0) - cut,
+          );
+        }
         bumpUpgradeTag(out, card, 'efficient', cut);
       }
       break;
     case 'costSwap':
       if (step.dir === 'mpToSp') {
         out.manaCost = Math.max(0, (card.manaCost || 0) - 1);
-        out.staminaCost = (card.staminaCost ?? card.cost ?? 0) + 2;
-        if (typeof card.cost === 'number') out.cost = card.cost + 2;
+        SetStaminaCostWith(
+          out,
+          (StaminaCostOf(card) ?? 0) + 2,
+          (field) => numberShift(card[field], 2),
+        );
       } else if (step.dir === 'spToMp') {
-        out.staminaCost = Math.max(0, (card.staminaCost ?? card.cost ?? 0) - 2);
-        if (typeof card.cost === 'number') out.cost = Math.max(0, card.cost - 2);
+        SetStaminaCostWith(
+          out,
+          Math.max(0, (StaminaCostOf(card) ?? 0) - 2),
+          (field) => floorAtZero(numberShift(card[field], -2)),
+        );
         out.manaCost = (card.manaCost || 0) + 1;
       }
       break;
@@ -546,9 +575,14 @@ export function applyUpgradeSteps(base, steps) {
     // Zeroing Mana also drops the Mana offset of the Core 2 multi-hit Stamina floor, so the engine could charge more
     // than the face prints: print the floor instead, so face, preview and combat agree.
     const floor = hitFloor({ ...card, manaCost: 0 }, currentHits(card.effects || []));
-    if (Number.isInteger(card.staminaCost) && floor > card.staminaCost) {
-      card.cost = (card.cost ?? card.staminaCost) + (floor - card.staminaCost);
-      card.staminaCost = floor;
+    const printed = card[ChargedStaminaField()];
+    if (Number.isInteger(printed) && floor > printed)
+    {
+      SetStaminaCostWith(
+        card,
+        floor,
+        (field) => (card[field] ?? printed) + (floor - printed),
+      );
     }
   }
   if (steps.length >= 2) card.name = `${base.name}+${steps.length}`;

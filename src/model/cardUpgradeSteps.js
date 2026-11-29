@@ -4,6 +4,12 @@
 // Upgrade candidates share the neutral mechanical projection and CP scorer; stored steps remain authored deltas.
 // Retain is offered as an `fx` step (W25): Core keeps a Retain card in hand at the end of a turn.
 import { mulberry32 } from './rng.js';
+import {
+  ChargedStaminaField,
+  NumericStaminaCost,
+  StaminaCostFieldsAgree,
+  WholeChargedStaminaCost,
+} from './chargedCost.js';
 import { applyUpgradeSteps, MAX_CARD_UPGRADES, MAX_UPGRADE_TAG_STACKS, UPGRADE_RARITIES, FlatSteps, firstPlainIndex, isPlainEffect, isPlainStatus, TAG_FAMILIES, TARGETING, UPGRADE_ELEMENTS, ELEMENT_IDENTITY, RANK_DOWN_TAG, PHYSICAL_DAMAGE_TYPES, HoldsPacket, RUN_ATTRIBUTE_STATS, hitFloor, currentHits, DrawbackSteps, UpgradeTagStacks, ImprovedScaledAmount } from './cardUpgrade.js';
 import { RANGES, normalizeRange } from './combatRanges.js';
 import { STACK_CAPS, rankedEffectsCapped, VisibleCardRank } from './cardRank.js';
@@ -367,9 +373,10 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
   if (efficientStacks < maxEffStacks && (!tierGated || UpgradeTagStackUnlocked('efficient', efficientStacks + 1, tier, scoring))) {
     const pools = [];
     const by = {};
-    if (Number.isInteger(current.staminaCost) && current.cost === current.staminaCost) {
+    const printedSp = WholeChargedStaminaCost(current);
+    if (StaminaCostFieldsAgree(current)) {
       const floor = Math.max(minCostFloor, hitFloor(current, currentHits(current.effects || [])));
-      if (current.staminaCost - 1 >= floor && current.cost - 1 >= minCostFloor) {
+      if (printedSp - 1 >= floor) {
         by.sp = 1;
         pools.push('sp');
       }
@@ -387,10 +394,12 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
   }
   if (!applied.some((s) => s.k === 'costSwap')) {
     const dirs = [];
-    if (Number.isInteger(current.manaCost) && current.manaCost >= 1 && typeof current.cost === 'number') dirs.push('mpToSp');
-    if (Number.isInteger(current.staminaCost) && current.cost === current.staminaCost && current.staminaCost >= 2
+    const numericSp = NumericStaminaCost(current, null) !== null;
+    if (Number.isInteger(current.manaCost) && current.manaCost >= 1 && numericSp) dirs.push('mpToSp');
+    const swapSp = WholeChargedStaminaCost(current);
+    if (StaminaCostFieldsAgree(current) && swapSp >= 2
       && !tagsOf(current).includes(RANK_DOWN_TAG)
-      && hitFloor({ ...current, manaCost: (current.manaCost || 0) + 1 }, currentHits(current.effects || [])) <= current.staminaCost - 2) {
+      && hitFloor({ ...current, manaCost: (current.manaCost || 0) + 1 }, currentHits(current.effects || [])) <= swapSp - 2) {
       dirs.push('spToMp');
     }
     if (dirs.length) found.costSwap = { dirs };
@@ -520,7 +529,7 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
     const amount = effects[dmgIndex].amount;
     const per = Math.ceil(amount * 0.6);
     // The step must not raise what the card costs to play: its hit floor has to fit the SP it already pays.
-    const sp = Number.isInteger(current.staminaCost) ? current.staminaCost : 0;
+    const sp = WholeChargedStaminaCost(current);
     const counts = [rarity === 2 ? 3 : 2].filter((hits) => rarity !== 1 && hits <= 3 && per * hits - baseTotal <= baseTotal && per * hits > amount && hitFloor(current, hits) <= sp);
     if (counts.length) found.hits = { per, counts };
   }
@@ -547,7 +556,7 @@ function addMenuOptions(base, current, found, dmgIndex, counterReturn, rarity = 
   const maneuver = familyValue(tags, 'maneuver:');
   const hasBlock = hasOp(effects, 'block');
   const attack = tags.includes('classification.attack') || base.type === 'attack';
-  const sp = Number.isInteger(current.staminaCost) ? current.staminaCost : 0;
+  const sp = WholeChargedStaminaCost(current);
   const spell = familyValue(tags, 'camp:') === 'spell' || tags.includes('source:spell');
   const set = (id, option = {}) => { found[FX_OF(id)] = { fx: id, ...option }; };
   // Wave 2 batch 5: +1 Counter on a card that already grants Counter stacks, while the whole grant (its own, +1 once upgraded, plus every earlier +1) stays within stacksMax.
@@ -666,7 +675,7 @@ function addTagOptions(base, current, applied, found, dmgIndex, limits = {}, cou
     if (area && grown - baseTotal <= baseTotal) found.targeting = { tag: `targeting:${SINGLE}`, retarget: SINGLE };
   }
   if (hitsEnemy && !spell && ATTACK_MANEUVERS.includes(maneuver) && !tagged((t) => t.tag?.startsWith('maneuver:'))) {
-    const sp = Number.isInteger(current.staminaCost) ? current.staminaCost : 0;
+    const sp = WholeChargedStaminaCost(current);
     const tags2 = ATTACK_MANEUVERS.filter((m) => m !== maneuver && (m !== 'smash' || sp >= 2));
     if (tags2.length) found.maneuver = { tags: tags2.map((m) => `maneuver:${m}`) };
   }
@@ -701,9 +710,9 @@ function addTagOptions(base, current, applied, found, dmgIndex, limits = {}, cou
   }
   // a card that pays no Stamina (the 0 SP / 0 MP zero-cost cards) would become a 0-cost cantrip, which Core forbids (SPEC, zero-cost cards)
   // ...and only a card that pays Mana: on a 0-Mana card the step would change a tag and nothing else.
-  if (!basicDef(base) && !tags.includes(RANK_DOWN_TAG) && current.staminaCost !== 0 && current.manaCost > 0
+  if (!basicDef(base) && !tags.includes(RANK_DOWN_TAG) && current[ChargedStaminaField()] !== 0 && current.manaCost > 0
     // zeroing Mana drops the multi-hit Stamina offset: never offer it when the floor would then exceed the printed SP
-    && hitFloor({ ...current, manaCost: 0 }, currentHits(current.effects || [])) <= (current.staminaCost || 0) && !tagged((s) => s.tag === RANK_DOWN_TAG)) found.rankDown = { tag: RANK_DOWN_TAG };
+    && hitFloor({ ...current, manaCost: 0 }, currentHits(current.effects || [])) <= (current[ChargedStaminaField()] || 0) && !tagged((s) => s.tag === RANK_DOWN_TAG)) found.rankDown = { tag: RANK_DOWN_TAG };
 }
 
 /**
