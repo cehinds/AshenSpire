@@ -18057,6 +18057,16 @@
         "per-enemy tempo still scales the expansion-stage swing and its frame hold, never under the floor": true
       }
     },
+    "tests/stack-pool.test.mjs": {
+      "category": "general",
+      "$note": "A status whose feature has a `parts.pool` part gains and loses pool points with no feature id",
+      "on": true,
+      "tests": {
+        "only the shipped Ward keeps a pool, and the variant adds one by data alone": true,
+        "a pooled status gains pool points for each new stack": true,
+        "a pooled status loses pool points by stacks and then all of them": true
+      }
+    },
     "tests/stage-extent.test.mjs": {
       "category": "general",
       "$note": "Owner, 2026-11-17: the battlefield runs lower and longer into the room the smaller hand cards freed. Two drawings sit",
