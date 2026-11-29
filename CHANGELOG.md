@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Score Studio dialog words in JSON** ([#3126](https://github.com/cehinds/AshenSpire/pull/3126), `0.7.5.277`). The words in Score Studio's dialogs come from a JSON file, so they can be reworded without code. Nothing looks different.
 - **Bonus Poise words from its file** ([#3117](https://github.com/cehinds/AshenSpire/pull/3117), `0.7.5.277`). Cards, the combat log and tooltips print a Bonus Poise grant with the word and amount its JSON file names. Play is unchanged.
 - **Score Studio tab words in JSON** ([#3115](https://github.com/cehinds/AshenSpire/pull/3115), `0.7.5.275`). The words on Score Studio's Cards, Items, Weights, Art and Sandbox tabs come from JSON files, so they can be reworded without code. Nothing looks different.
 - **Merchant tabs stay readable** ([#3092](https://github.com/cehinds/AshenSpire/pull/3092), `0.7.5.273`). Merchant tab labels keep their size on the smallest phones and wrap to a second row instead of being cut off.
