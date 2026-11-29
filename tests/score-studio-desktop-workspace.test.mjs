@@ -4,7 +4,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdtempSync, mkdirSync, readFileSync, existsSync, writeFileSync, rmSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -13,6 +22,7 @@ const require = createRequire(import.meta.url);
 const Workspace = require('../desktop/studio/lib/workspace.js');
 
 const IGNORE = ['.art-cache/'];
+const BACKUP_PREFIX = 'workspace-backup-';
 const TARGET_FILE = 'content/a.json';
 const IGNORED_FILE = '.art-cache/pack.bin';
 const MISSING = null;
@@ -83,6 +93,7 @@ for (const testCase of MERGE_CASES)
       newFiles: ListOf(newEntries),
       newSnapshotDir: snapshotDir,
       ignore: IGNORE,
+      backupPrefix: BACKUP_PREFIX,
     });
     ['replaced', 'added', 'kept', 'deleted'].forEach((bucket) =>
     {
@@ -107,6 +118,7 @@ test('MergeSnapshot never touches ignored prefixes', () =>
     newFiles: ListOf({ [IGNORED_FILE]: 'upstream' }),
     newSnapshotDir: snapshotDir,
     ignore: IGNORE,
+    backupPrefix: BACKUP_PREFIX,
   });
   assert.deepEqual(result, { replaced: [], added: [], kept: [], deleted: [] });
   assert.equal(Read(workspaceDir, IGNORED_FILE), 'cache');
@@ -124,6 +136,7 @@ test('MergeSnapshot skips paths that climb out of the workspace', () =>
     newFiles: { [escape]: Sha('x') },
     newSnapshotDir: snapshotDir,
     ignore: IGNORE,
+    backupPrefix: BACKUP_PREFIX,
   });
   assert.deepEqual(result.added, []);
   assert.equal(existsSync(join(workspaceDir, '..', 'escape.txt')), false);
@@ -145,6 +158,105 @@ test('IsSafePath rejects backslashes, absolute paths, empty segments and ..', ()
 {
   UNSAFE_PATHS.forEach((unsafe) => assert.equal(Workspace.IsSafePath(unsafe), false, unsafe));
   assert.equal(Workspace.IsSafePath('content/source/a.json'), true);
+});
+
+function TreeOf(dir, relativeDir = '')
+{
+  const tree = {};
+  readdirSync(join(dir, relativeDir), { withFileTypes: true }).forEach((entry) =>
+  {
+    const relativePath = relativeDir ? `${relativeDir}/${entry.name}` : entry.name;
+    if (entry.isDirectory())
+    {
+      tree[`${relativePath}/`] = null;
+      Object.assign(tree, TreeOf(dir, relativePath));
+      return;
+    }
+    tree[relativePath] = readFileSync(join(dir, relativePath), 'utf8');
+  });
+  return tree;
+}
+
+// Three upstream changes: two replace unedited files, one adds a file in a new folder.
+function TransactionFixture()
+{
+  const parentDir = NewDir('txn');
+  const workspaceDir = join(parentDir, 'ws');
+  const snapshotDir = join(parentDir, 'snap');
+  const oldEntries = { 'a.json': 'v1', 'b.json': 'v1', 'gone.json': 'v1' };
+  const newEntries = { 'a.json': 'v2', 'b.json': 'v2', 'new/dir/c.json': 'v2' };
+  Object.entries(oldEntries).forEach(([file, text]) => Put(workspaceDir, file, text));
+  Object.entries(newEntries).forEach(([file, text]) => Put(snapshotDir, file, text));
+  const options = {
+    workspaceDir,
+    oldFiles: ListOf(oldEntries),
+    newFiles: ListOf(newEntries),
+    newSnapshotDir: snapshotDir,
+    ignore: IGNORE,
+    backupPrefix: BACKUP_PREFIX,
+  };
+  return { parentDir, workspaceDir, snapshotDir, options };
+}
+
+function BackupFolders(parentDir)
+{
+  return readdirSync(parentDir).filter((name) => name.startsWith(BACKUP_PREFIX));
+}
+
+test('MergeSnapshot: a failure mid-merge restores the workspace byte for byte', () =>
+{
+  const { parentDir, workspaceDir, options } = TransactionFixture();
+  const before = TreeOf(workspaceDir);
+  let copies = 0;
+  const failingSystem =
+  {
+    copyFileSync(source, target)
+    {
+      copies += 1;
+      if (copies === 3)
+      {
+        throw new Error('disk full');
+      }
+      copyFileSync(source, target);
+    },
+  };
+  assert.throws(
+    () => Workspace.MergeSnapshot({ ...options, fileSystem: failingSystem }),
+    /disk full/,
+  );
+  assert.deepEqual(TreeOf(workspaceDir), before);
+  assert.deepEqual(BackupFolders(parentDir), []);
+});
+
+test('MergeSnapshot: a folder where a file must go aborts before anything changes', () =>
+{
+  const { parentDir, workspaceDir, options } = TransactionFixture();
+  mkdirSync(join(workspaceDir, 'new'), { recursive: true });
+  writeFileSync(join(workspaceDir, 'new', 'dir'), 'a file where the folder goes');
+  const before = TreeOf(workspaceDir);
+  assert.throws(() => Workspace.MergeSnapshot(options), /is a file in your workspace/);
+  assert.deepEqual(TreeOf(workspaceDir), before);
+  assert.deepEqual(BackupFolders(parentDir), []);
+});
+
+test('MergeSnapshot: a folder at a file path aborts before anything changes', () =>
+{
+  const { workspaceDir, options } = TransactionFixture();
+  rmSync(join(workspaceDir, 'b.json'));
+  mkdirSync(join(workspaceDir, 'b.json'));
+  const before = TreeOf(workspaceDir);
+  assert.throws(() => Workspace.MergeSnapshot(options), /is a folder in your workspace/);
+  assert.deepEqual(TreeOf(workspaceDir), before);
+});
+
+test('MergeSnapshot: a successful merge leaves no backup folder', () =>
+{
+  const { parentDir, workspaceDir, options } = TransactionFixture();
+  const result = Workspace.MergeSnapshot(options);
+  assert.deepEqual(result.added, ['new/dir/c.json']);
+  assert.deepEqual(result.deleted, ['gone.json']);
+  assert.equal(Read(workspaceDir, 'a.json'), 'v2');
+  assert.deepEqual(BackupFolders(parentDir), []);
 });
 
 test('SeedWorkspace copies every listed file', () =>
@@ -182,6 +294,7 @@ for (const testCase of COPY_CASES)
       repoDir,
       baseFiles: ListOf({ [TARGET_FILE]: testCase.base }),
       ignore: IGNORE,
+      backupPrefix: BACKUP_PREFIX,
     });
     ['copied', 'conflicts'].forEach((bucket) =>
     {
@@ -216,6 +329,7 @@ for (const testCase of NEW_FILE_CASES)
       repoDir,
       baseFiles: ListOf({ [TARGET_FILE]: 'v1' }),
       ignore: IGNORE,
+      backupPrefix: BACKUP_PREFIX,
     });
     assert.deepEqual(result[testCase.out], [NEW_FILE]);
     assert.equal(existsSync(join(repoDir, IGNORED_FILE)), false, 'ignored files stay out');

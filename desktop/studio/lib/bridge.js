@@ -118,6 +118,7 @@ function MergeAndRecord(session, manifest, prepared)
     newFiles: prepared.fileList,
     newSnapshotDir: prepared.snapshotDir,
     ignore: session.config.workspace.ignore,
+    backupPrefix: session.config.desktop.mergeBackupPrefix,
   });
   session.settings.channel = manifest.channel;
   session.settings.installed =

@@ -106,6 +106,7 @@
     "bundledSnapshotFolder": "snapshot",
     "snapshotDirEnv": "SCORE_STUDIO_SNAPSHOT_DIR",
     "tempPrefix": ".incoming-",
+    "mergeBackupPrefix": "workspace-backup-",
     "tarCommand": "tar",
     "artFetchScript": "tools/fetch-art.mjs",
     "serverUrlPattern": "http://localhost:(\\d+)/",
