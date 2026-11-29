@@ -72,7 +72,9 @@ function statusWords(combat, registries)
         words[id] = {
             name: shown?.name ?? null,
             tooltip: shown?.tooltip ?? null,
+            description: shown?.description ?? null,
             coreTooltip: core?.tooltip ?? null,
+            coreDescription: core?.description ?? null,
         };
     }
     return words;
