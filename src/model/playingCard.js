@@ -435,6 +435,7 @@ function faceDamageProfile(def, registries, rules, canonicalProfile = combatProf
   try { return ResolveCarrierDamageType(carrier, registries, loadout, classId).combatProfile; } catch { return profile; }
 }
 // `elementStages: false` reads the pre-element figure card power and upgrade sizing are tuned on.
+export const PRE_ELEMENT_TOKENS = Object.freeze({ elementStages: false });
 export function staticCardTokens(
   def,
   registries = null,
@@ -446,7 +447,8 @@ export function staticCardTokens(
 }
 // A plan supplies a read-only run context. Card identity, hand selection, gear
 // application and every rounding stage remain in the ordinary shared body.
-export function PrepareStaticCardTokenReader(registries, rules, { elementStages = true } = {}) {
+export function PrepareStaticCardTokenReader(registries, rules, { elementStages = true } = {})
+{
   const holder = rules?.gameProfile ? rules : rules?.faceAttributes && registries?.gameProfile ? { ...rules, gameProfile: registries.gameProfile } : null;
   const faceEffects = holder ? configuredModule(holder, 'effects') : null;
   const baseDamageMultiplier = faceEffects?.baseDamageMultiplier;
