@@ -7648,6 +7648,17 @@
         "revert drops a new file without reading it from disk": true
       }
     },
+    "tests/content-editor-one-cost.test.mjs": {
+      "category": "content",
+      "$note": "The Content tab card form edits one cost, and saving it writes every paired cost key equal.",
+      "on": true,
+      "tests": {
+        "the card form shows one cost field for the paired cost keys": true,
+        "saving a new SP cost writes staminaCost and cost equal": true,
+        "clearing the SP cost removes both keys rather than leaving them apart": true,
+        "un-overriding the SP cost drops both keys so the card inherits them together": true
+      }
+    },
     "tests/content-editor-path-lock.test.mjs": {
       "category": "content",
       "$note": "The per-file lock behind content saves: one task per path at a time; a failure frees the path.",
@@ -17282,7 +17293,10 @@
         "a rename never overwrites a value already at its target": true,
         "a fight-scope step runs its ops in order and every migrated fight resumes with Ward HP": true,
         "a step with fighter scope never reaches the saved fight root": true,
-        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true
+        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true,
+        "a step that makes a malformed saved fighter valid runs before the shape check": true,
+        "a planted upgrade list in a save is dropped and never reaches the ledger": true,
+        "a reader other than the load door never carries the upgrade list": true
       }
     },
     "tests/save-migration.test.mjs": {

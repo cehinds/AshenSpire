@@ -47,6 +47,11 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `fixedKeys: true`: names show as text, with no add, rename or remove.
   - `keySuggest`: a source the name box suggests from.
 
+### Field options
+
+- `alsoWrites`: dot paths that get the same value whenever this top-level field is edited.
+  - The card `staminaCost` field lists `cost`, so the form edits one cost and both keys match.
+
 ### Section options
 
 - `each` may name a list or an object; an object's keys become the entries.
