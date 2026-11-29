@@ -28,8 +28,9 @@ stale file.
 
 ## Old runs use today's rules
 
-A run saved on an older catalog profile loads on this build's profile (`LoadSavedRunContext`,
-`loadRun(..., { repinFrom })`): its profile and rule copies are replaced, the ledger notes
-`gameProfile`, and its deck, HP, gold, map and starting kit stay. A run holding a saved fight
-finishes that fight on its own rules and moves on the next load after it. Imported or custom
-profiles, retired profiles, newer saves and digest mismatches keep their old handling.
+A run's saved author is resolved again against this build's catalog, keeping its own overrides,
+and the run loads on the result (`LoadSavedRunContext`, `loadRun(..., { repinFrom })`): its
+profile and rule copies are replaced, the ledger notes `gameProfile`, and its deck, HP, gold, map
+and starting kit stay. A run holding a saved fight finishes that fight on its own rules and moves
+on the next load after it. An author that no longer resolves, a retired profile, a newer save and
+a digest mismatch keep their old handling.
