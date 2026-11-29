@@ -180,6 +180,22 @@ function hasLossyJson(value)
   return keys.some(key => hasLossyJson(value[key]));
 }
 
+// An own `__proto__` field stays an own field, so the kernel still refuses it.
+function CopyOwnField(target, key, value)
+{
+  if (key !== PrototypeKey)
+  {
+    target[key] = value;
+    return;
+  }
+  Object.defineProperty(target, key, {
+    value,
+    enumerable: true,
+    writable: true,
+    configurable: true,
+  });
+}
+
 // The definition without its editor-only fields, as a fresh top-level copy.
 function AuthoredFields(def)
 {
@@ -190,7 +206,7 @@ function AuthoredFields(def)
     const key = definitionKeys[keyIndex];
     if (!transient.has(key))
     {
-      authored[key] = def[key];
+      CopyOwnField(authored, key, def[key]);
     }
   }
   return authored;
@@ -224,6 +240,7 @@ const ReferenceCompletedRunIds = ['a', 'b', 'c'];
 const MaxCachedProjections = 512;
 const WholeNumberText = /^\d+$/;
 const NegativeZero = -0;
+const PrototypeKey = '__proto__';
 
 function DefaultReferenceRegistries()
 {
