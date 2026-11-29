@@ -917,8 +917,30 @@ function attachFlatBreakToCarrier(carrier, effect, hitIndex)
     }
 }
 
+// Emptied Ward HP takes the Ward status with it.
+function removeDepletedWard(ctx, target)
+{
+    delete target.wardHp;
+    if (!target.statuses?.[WARD_STATUS_ID])
+    {
+        return;
+    }
+    statuses.removeStatus(
+        ctx,
+        target,
+        WARD_STATUS_ID,
+        {
+            reason: WARD_DEPLETED_REASON,
+        },
+    );
+}
+
 // The Ward HP a hit took leaves the pool, and the Ward stacks follow the points left.
-function spendWardHp(ctx, target, absorbed)
+function spendWardHp(
+    ctx,
+    target,
+    absorbed,
+)
 {
     const wardBefore = FixCoreStackPoolPoints(
         ctx,
@@ -932,18 +954,7 @@ function spendWardHp(ctx, target, absorbed)
     };
     if (wardAfter <= 0)
     {
-        delete target.wardHp;
-        if (target.statuses?.[WARD_STATUS_ID])
-        {
-            statuses.removeStatus(
-                ctx,
-                target,
-                WARD_STATUS_ID,
-                {
-                    reason: WARD_DEPLETED_REASON,
-                },
-            );
-        }
+        removeDepletedWard(ctx, target);
         return spent;
     }
     target.wardHp = wardAfter;
