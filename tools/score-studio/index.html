@@ -472,34 +472,34 @@
         <div class="art-controls-pane">
           <details class="studio-section" data-section="art-layers" open>
             <summary class="section-head">
-              <h3>Procedural Layer Stack &amp; Priority</h3>
+              <h3 data-text="artTab.layers.heading"></h3>
               <div class="art-head-controls">
-                <div class="art-target-switch" role="group" aria-label="Art layer target">
-                  <button id="btn-art-target-cards" class="s-btn s-btn-sm is-active" type="button" data-art-target="cards">Combat Cards</button>
-                  <button id="btn-art-target-items" class="s-btn s-btn-sm" type="button" data-art-target="items">Equipment &amp; Relics</button>
+                <div class="art-target-switch" role="group" data-text-aria-label="artTab.layers.target">
+                  <button id="btn-art-target-cards" class="s-btn s-btn-sm is-active" type="button" data-art-target="cards" data-text="artTab.layers.targetCards"></button>
+                  <button id="btn-art-target-items" class="s-btn s-btn-sm" type="button" data-art-target="items" data-text="artTab.layers.targetItems"></button>
                 </div>
-                <button id="btn-add-layer" class="s-btn">+ Add Layer</button>
-                <button id="btn-save-art" class="s-btn">Save Layers to Repo</button>
-                <button id="btn-download-art" class="s-btn">Download JSON</button>
+                <button id="btn-add-layer" class="s-btn" data-text="artTab.layers.add"></button>
+                <button id="btn-save-art" class="s-btn" data-text="artTab.layers.save"></button>
+                <button id="btn-download-art" class="s-btn" data-text="artTab.layers.download"></button>
               </div>
             </summary>
-            <p id="art-layers-desc" class="studio-muted">Assign PNG assets to card components, set priority match rules (tag, school, status, type, or default), reorder Z-index layers, and adjust position, scale, opacity, and blend mode. Changes reflect live on the selected card and gallery.</p>
+            <p id="art-layers-desc" class="studio-muted" data-text="artTab.layers.description"></p>
             <div id="art-layers-list" class="art-layers-list"></div>
           </details>
         </div>
         <div class="art-preview-pane">
           <details class="studio-section" data-section="art-preview" open>
             <summary class="section-head">
-              <h3>Live Layered Preview</h3>
-              <select id="art-preview-card-select" aria-label="Preview card"></select>
+              <h3 data-text="artTab.preview.heading"></h3>
+              <select id="art-preview-card-select" data-text-aria-label="artTab.preview.card"></select>
             </summary>
             <div id="art-live-preview" class="art-live-preview"></div>
           </details>
           <details class="studio-section" data-section="art-assets" open>
             <summary class="section-head">
-              <h3>Available Cutout Assets (<span id="asset-count">0</span>)</h3>
+              <h3 data-text="artTab.assets.heading" data-text-end="artTab.assets.headingEnd"><span id="asset-count">0</span></h3>
             </summary>
-            <input id="asset-search" type="search" placeholder="Filter PNG assets (e.g. burn, venom, shield, background)..." />
+            <input id="asset-search" type="search" data-text-placeholder="artTab.assets.searchPlaceholder" />
             <div id="asset-gallery" class="asset-gallery"></div>
           </details>
         </div>
