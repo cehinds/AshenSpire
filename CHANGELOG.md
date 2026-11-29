@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Class buffs get their own files** ([#3159](https://github.com/cehinds/AshenSpire/pull/3159), `0.7.5.325`). Iron Vow, Rallying Standard, Afterimage and the other class buffs each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
-- **Score Studio menus and controls read from JSON** ([#3158](https://github.com/cehinds/AshenSpire/pull/3158), `0.7.5.325`). Score Studio's menus, shortcuts, filters, sections and edit controls are set out in JSON tables, and each part of the tool sets itself up. Nothing looks or works differently.
+- **Class buffs get their own files** ([#3159](https://github.com/cehinds/AshenSpire/pull/3159), `0.7.5.327`). Iron Vow, Rallying Standard, Afterimage and the other class buffs each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
+- **Score Studio menus and controls read from JSON** ([#3158](https://github.com/cehinds/AshenSpire/pull/3158), `0.7.5.327`). Score Studio's menus, shortcuts, filters, sections and edit controls are set out in JSON tables, and each part of the tool sets itself up. Nothing looks or works differently.
 - **Full storage no longer loses old armour** ([#3155](https://github.com/cehinds/AshenSpire/pull/3155), `0.7.5.325`). A save packed smaller to free space keeps its own version, so an older run still gets its load-time fixes, such as keeping its unworn class armour.
 - **Old runs use today's rules** ([#3144](https://github.com/cehinds/AshenSpire/pull/3144), `0.7.5.323`). A run saved before a rule change now loads on today's numbers, and a custom game keeps its own settings. A run saved mid-fight finishes that fight on its old rules first.
 - **Invulnerability works in Core fights** ([#3142](https://github.com/cehinds/AshenSpire/pull/3142), `0.7.5.321`). Invulnerability and Decoy now block a hit and spend a stack under the Core rules.
