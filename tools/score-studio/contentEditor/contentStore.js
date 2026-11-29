@@ -61,6 +61,16 @@ export class ContentStore
         return [...this.files.values()].filter((file) => file.loaded);
     }
 
+    // The values of the open files directly inside `folder`, in path order.
+    FolderValues(folder)
+    {
+        const start = `${folder}${FOLDER_SEPARATOR}`;
+        return this.LoadedFiles()
+            .filter((file) => file.path.startsWith(start))
+            .sort((first, second) => first.path.localeCompare(second.path))
+            .map((file) => file.value);
+    }
+
     DirtyPaths()
     {
         return this.LoadedFiles()

@@ -20,6 +20,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `key`: which key of each item to list (default `id`).
   - An object instead of a list gives its keys; a list of strings gives the strings.
 - `{ "section": "cards" }`: the ids another section lists (its `file`, `each` path and `keyField`).
+  - A folder section lists the `keyField` of each of its open files.
 - `{ "entry": "values" }`: keys or ids inside the entry being edited, read fresh each draw.
 - `prefix` and `suffix` wrap every option.
   - `{ "entry": "values", "prefix": "{values.", "suffix": "}" }` gives `{values.damage}`.
