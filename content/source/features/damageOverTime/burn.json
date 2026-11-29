@@ -37,7 +37,9 @@
     },
     "parts.coreElement.cap": {
       "label": "Most stacks",
-      "hint": "Element rules only: the most Burn a fighter can hold. Empty means no limit."
+      "hint": "Element rules only: the most Burn a fighter can hold. Empty means no limit.",
+      "type": "number",
+      "blankIs": null
     }
   },
   "parts": {
