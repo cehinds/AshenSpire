@@ -1,0 +1,198 @@
+{
+  "$note": "Where used fixture: a tiny game tree, its usageSources, and the uses each id must list.",
+  "settings": {
+    "usageSources": [
+      {
+        "label": "Card",
+        "file": "pack/cards.json",
+        "each": "",
+        "keyField": "id",
+        "nameField": "name"
+      },
+      {
+        "label": "Card pool",
+        "file": "pack/pools.json",
+        "each": ""
+      },
+      {
+        "label": "Enemy",
+        "folder": "pack/enemies",
+        "keyField": "id",
+        "nameField": "name"
+      },
+      {
+        "label": "Rules",
+        "name": "Map",
+        "file": "pack/rules.json"
+      },
+      {
+        "label": "Rules",
+        "name": "Missing",
+        "file": "pack/missing.json"
+      }
+    ],
+    "ignoreKeys": [
+      "$note",
+      "name"
+    ],
+    "referencePrefixes": [
+      "card:"
+    ],
+    "fileExtension": ".json",
+    "hiddenPrefix": "_"
+  },
+  "files": {
+    "pack/cards.json": [
+      {
+        "id": "core.slash",
+        "name": "core.guard",
+        "effects": [
+          {
+            "status": "bleed"
+          }
+        ]
+      },
+      {
+        "id": "core.guard",
+        "name": "Guard",
+        "upgrade": "core.slash"
+      }
+    ],
+    "pack/pools.json": {
+      "slash": {
+        "byTag": {
+          "default": "core.slash"
+        }
+      },
+      "hints": {
+        "core.guard": {
+          "weight": 1
+        }
+      }
+    },
+    "pack/enemies/brute.json": {
+      "id": "brute",
+      "name": "Brute",
+      "deck": [
+        "card:core.slash"
+      ]
+    },
+    "pack/enemies/_reference.json": {
+      "id": "reference",
+      "deck": [
+        "card:core.slash"
+      ]
+    },
+    "pack/rules.json": {
+      "bosses": [
+        "brute"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "$note": "A plain value, a prefixed reference; the hidden folder file is skipped.",
+      "id": "core.slash",
+      "uses": [
+        {
+          "kind": "Card",
+          "name": "Guard",
+          "file": "pack/cards.json",
+          "key": "core.guard",
+          "fields": [
+            "upgrade"
+          ]
+        },
+        {
+          "kind": "Card pool",
+          "name": "slash",
+          "file": "pack/pools.json",
+          "key": "slash",
+          "fields": [
+            "byTag.default"
+          ]
+        },
+        {
+          "kind": "Enemy",
+          "name": "Brute",
+          "file": "pack/enemies/brute.json",
+          "key": "brute.json",
+          "fields": [
+            "deck"
+          ]
+        }
+      ]
+    },
+    {
+      "$note": "A map key names an id; the ignored `name` field and the card's own id do not.",
+      "id": "core.guard",
+      "uses": [
+        {
+          "kind": "Card pool",
+          "name": "hints",
+          "file": "pack/pools.json",
+          "key": "hints",
+          "fields": [
+            "core.guard"
+          ]
+        }
+      ]
+    },
+    {
+      "$note": "A whole-file source names its entry by `name`.",
+      "id": "brute",
+      "uses": [
+        {
+          "kind": "Rules",
+          "name": "Map",
+          "file": "pack/rules.json",
+          "key": "",
+          "fields": [
+            "bosses"
+          ]
+        }
+      ]
+    },
+    {
+      "$note": "Nested under a list, the field path skips list positions.",
+      "id": "bleed",
+      "uses": [
+        {
+          "kind": "Card",
+          "name": "core.guard",
+          "file": "pack/cards.json",
+          "key": "core.slash",
+          "fields": [
+            "effects.status"
+          ]
+        }
+      ]
+    }
+  ],
+  "edit": {
+    "$note": "Same size and time as before: the cache keeps 3 uses until Forget, then 2 remain.",
+    "file": "pack/pools.json",
+    "value": {
+      "slash": {
+        "byTag": {
+          "default": "core.other"
+        }
+      },
+      "hints": {
+        "core.guard": {
+          "weight": 1
+        }
+      }
+    },
+    "usesBefore": 3,
+    "id": "core.slash",
+    "usesAfter": 2
+  },
+  "route": {
+    "$note": "Through the /__content/ API with the real whereUsed.json: the card pool source's file.",
+    "sourceLabel": "Card pool",
+    "pool": "fixturePool",
+    "id": "fixture.card",
+    "otherId": "fixture.other"
+  }
+}
