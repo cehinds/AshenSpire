@@ -2,10 +2,12 @@
 // Per seed, the player or the enemy must fall, without a throw, within criteria.turnLimit turns.
 
 import { SingleData } from './load.mjs';
+import { GameRegistries } from './gameRegistries.mjs';
 import { PlayFight } from './headlessFight.mjs';
 
 const CLASS_UNLOCKS_CONFIG = 'classUnlocks';
 const ENEMIES_CONFIG = 'enemies';
+const PROFILE_CONFIG = 'profile';
 const NAME_SEPARATOR = ' › ';
 const DETAIL_JOINER = '; ';
 const LIST_JOINER = ', ';
@@ -122,7 +124,9 @@ export function Check({ configs, criteria })
   const enemyIds = selectedIds(criteria, ENEMIES_FIELD, configuredEnemyIds(configs));
   const limits = validatedLimits(criteria);
   const statuses = fightStatuses(criteria);
+  const registries = GameRegistries(configs, PROFILE_CONFIG);
   return classIds.flatMap(classId => enemyIds.map(enemyId => pairResult({
+    registries,
     classId,
     enemyId,
     limits,

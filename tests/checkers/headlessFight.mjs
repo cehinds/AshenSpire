@@ -1,11 +1,10 @@
 // tests/checkers/headlessFight.mjs — plays one seeded headless fight with the simulators' bot.
 // The bot is tools/simbot.mjs's leftmost affordable card, as tools/runsim.mjs plays it.
 
-import { contentBundle } from '../../src/content/index.js';
 import { cardChoicePlan, dispatch } from '../../src/engine/combat.js';
 import { createRng } from '../../src/engine/rng.js';
 import { createRunCombat } from '../../src/engine/runCombat.js';
-import { createRegistries } from '../../src/model/registries.js';
+import { gameContent } from '../../src/model/gameProfile.js';
 import { createIdGen, createRunState } from '../../src/model/state.js';
 import {
   affordableCards,
@@ -20,13 +19,20 @@ const COMBAT_EXPANSION_VERSION = 2;
 const RUN_ID_PREFIX = 'sim';
 const PLAY_CARD_ACTION = 'playCard';
 const END_TURN_ACTION = Object.freeze({ type: 'endTurn' });
+const CLASS_UNLOCKS_CONTENT = 'classUnlocks';
+const UNLOCK_RUN_PREFIX = 'fightsFinish-unlock-';
 
-let registriesMemo = null;
-
-function simRegistries()
+// Profile meta with one completed run per unlock step, so every configured class can start.
+function allClassesUnlockedMeta(registries)
 {
-  registriesMemo ??= createRegistries(contentBundle);
-  return registriesMemo;
+  const profile = registries.gameProfile;
+  const sequence = gameContent(profile, CLASS_UNLOCKS_CONTENT)?.sequence ?? [];
+  const completedRunIds = sequence.map((classId, step) => `${UNLOCK_RUN_PREFIX}${step}`);
+  return {
+    gameProfileUnlocks: {
+      [profile.id]: { completedRunIds },
+    },
+  };
 }
 
 function playCardAction(registries, combat, card)
@@ -85,14 +91,14 @@ function botStep(registries, combat)
   dispatch(combat, END_TURN_ACTION);
 }
 
-function openFight({ classId, enemyId, seed, statuses })
+function openFight({ registries, classId, enemyId, seed, statuses })
 {
-  const registries = simRegistries();
   const run = createRunState({
     seed,
     classId,
     registries,
     combatExpansionVersion: COMBAT_EXPANSION_VERSION,
+    profileMeta: allClassesUnlockedMeta(registries),
   });
   run._id = createIdGen(RUN_ID_PREFIX);
   return createRunCombat({
@@ -106,10 +112,11 @@ function openFight({ classId, enemyId, seed, statuses })
 }
 
 // { result, turn, actions }: result is null when the fight was still open at a limit.
-export function PlayFight({ classId, enemyId, seed, limits, statuses })
+// `registries` are the profile-bound ones the game builds, so the run carries its gameProfile.
+export function PlayFight({ registries, classId, enemyId, seed, limits, statuses })
 {
-  const registries = simRegistries();
   const combat = openFight({
+    registries,
     classId,
     enemyId,
     seed,
