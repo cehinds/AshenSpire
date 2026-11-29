@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Content files are checked** ([#3121](https://github.com/cehinds/AshenSpire/pull/3121), `0.7.5.275`). A data-driven test checks every content file parses and every balance number explains itself.
-- **Bonus Poise words from its file** ([#3117](https://github.com/cehinds/AshenSpire/pull/3117), `0.7.5.275`). Cards, the combat log and tooltips print a Bonus Poise grant with the word and amount its JSON file names. Play is unchanged.
+- **Content files are checked** ([#3121](https://github.com/cehinds/AshenSpire/pull/3121), `0.7.5.277`). A data-driven test checks every content file parses and every balance number explains itself.
+- **Bonus Poise words from its file** ([#3117](https://github.com/cehinds/AshenSpire/pull/3117), `0.7.5.277`). Cards, the combat log and tooltips print a Bonus Poise grant with the word and amount its JSON file names. Play is unchanged.
 - **Score Studio tab words in JSON** ([#3115](https://github.com/cehinds/AshenSpire/pull/3115), `0.7.5.275`). The words on Score Studio's Cards, Items, Weights, Art and Sandbox tabs come from JSON files, so they can be reworded without code. Nothing looks different.
 - **Merchant tabs stay readable** ([#3092](https://github.com/cehinds/AshenSpire/pull/3092), `0.7.5.273`). Merchant tab labels keep their size on the smallest phones and wrap to a second row instead of being cut off.
 - **Modifiers get their own files** ([#3109](https://github.com/cehinds/AshenSpire/pull/3109), `0.7.5.271`). Strength, Weak, Vulnerable, Frail and the other modifiers each have one JSON file with their numbers and wording. Play is unchanged.
