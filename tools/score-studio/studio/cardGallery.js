@@ -32,6 +32,7 @@ import { RenderArtTab } from './artTab.js';
 import { IsNarrowLayout } from '../studio.js';
 import { OpenInspectorSheet } from './inspectorSheet.js';
 import {
+    GalleryFilters,
     ResetGalleryFilters,
     UpdateFilterCount,
     UpdateItemFilterCount,
@@ -69,6 +70,14 @@ const SHIFTED_FILTER = 'shifted';
 const DECK_MEMBERSHIP_CARDS = 'cards';
 const COLORLESS_CLASS = 'colorless';
 const LOADING_SHOT_LOADING = 'loading';
+const ACTIVE_CLASS = 'is-active';
+const INPUT_EVENT = 'input';
+const CHANGE_EVENT = 'change';
+const CLICK_EVENT = 'click';
+const VIEW_MODE_BUTTON_IDS = Object.freeze({
+    grid: 'view-grid',
+    single: 'view-single',
+});
 const SELECT_KEYS = new Set([
     'Enter',
     ' ',
@@ -522,4 +531,37 @@ export function SelectStudioItem(key, options = {})
         key,
         options,
     );
+}
+
+function showViewMode(mode)
+{
+    state.viewMode = mode;
+    document.getElementById(VIEW_MODE_BUTTON_IDS[mode]).classList.add(ACTIVE_CLASS);
+    for (const [otherMode, buttonId] of Object.entries(VIEW_MODE_BUTTON_IDS))
+    {
+        if (otherMode !== mode)
+        {
+            document.getElementById(buttonId).classList.remove(ACTIVE_CLASS);
+        }
+    }
+    RenderCardsGrid();
+}
+
+/** The search box filters as you type, selects on change (one render each), and the view toggle. */
+export function Wire()
+{
+    const search = document.getElementById(GallerySearchId[GalleryKind.Cards]);
+    search.addEventListener(INPUT_EVENT, RenderCardsGrid);
+    for (const id of GalleryFilters[GalleryKind.Cards].changeIds)
+    {
+        document.getElementById(id).addEventListener(CHANGE_EVENT, () =>
+        {
+            UpdateFilterCount();
+            RenderCardsGrid();
+        });
+    }
+    for (const [mode, buttonId] of Object.entries(VIEW_MODE_BUTTON_IDS))
+    {
+        document.getElementById(buttonId).addEventListener(CLICK_EVENT, () => showViewMode(mode));
+    }
 }

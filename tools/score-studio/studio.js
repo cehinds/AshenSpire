@@ -23,20 +23,21 @@ import {
   SetItemsLoading,
 } from './studio/loadingUi.js';
 import { initSubclassCatalogUi } from './subclassCatalog.js';
-import { initCardSelectionUi, isAddedCard, removeAddedCardsFromState, addSelectedCardsToDeck, removeSelectedCardsFromDeck } from './cardSelection.js';
+import {
+  initCardSelectionUi,
+  addSelectedCardsToDeck,
+  removeSelectedCardsFromDeck,
+} from './cardSelection.js';
 import { initCardEditorDock } from './cardEditorDock.js';
 import { initDeckListPanel } from './deckListPanel.js';
 import { deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
 import { initGalleryZoom } from './galleryZoom.js';
-import { CaptureCardTilePositions, animateCardInsertion } from './addCardTile.js';
 import { InitCardTemplatesUi } from './cardTemplatesUi.js';
-import { CardFromTemplate, FreshCardId } from './cardTemplates.js';
 import { RegisterStudioSaveFile } from './studioSave.js';
 import { InitStudioSaveUi } from './studioSaveUi.js';
 import {
   GalleryKind,
   ToGalleryKind,
-  NextInDisplayedOrder,
   ReadWorkingContext,
   ResolveWorkingContext,
   SelectionOptions,
@@ -65,7 +66,6 @@ import {
   WireInfoButtons,
 } from './studio/featureText.js';
 import {
-  AutoNameFor,
   AutoNameSelectedCards,
 } from './studio/naming.js';
 import {
@@ -105,7 +105,6 @@ import {
 } from './studio/cardModel.js';
 import {
   ClearGalleryFilters,
-  displayedIds,
   GetFilteredCards,
   IsHiddenByFilters,
   RenderCardsGrid,
@@ -192,7 +191,10 @@ import { BuildStudioMenubar } from './studio/menuBuilder.js';
 import { IsTextEntry } from './studio/shortcuts.js';
 import { CheckCardArt } from './studio/artBanner.js';
 import {
-  ResetGalleryFilters,
+  CreateBlankCard,
+  CreateCardFromTemplate,
+} from './studio/cardCommands.js';
+import {
   UpdateFilterCount,
   UpdateItemFilterCount,
 } from './studio/filterPanel.js';
@@ -203,92 +205,9 @@ const INSPECTOR_WIDTH_KEY = 'ashenspire:studioInspectorW';
 const INSPECTOR_WIDTH_MIN = 340;
 const INSPECTOR_WIDTH_MAX = 780;
 const CHANGE_EVENT = 'change';
-const DeletedCardToast = Object.freeze({
-  withNext: (removedName, nextName) => `Deleted "${removedName}". Now editing "${nextName}".`,
-  withoutNext: (removedName) => `Deleted "${removedName}". No card selected.`,
-});
 // On GitHub Pages there is no local server: the studio runs on shipped scoring and exports by Download JSON.
 export const isLocalServer = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
-
-const CARDS_GRID_ID = 'cards-grid';
-const CARDS_TAB_SELECTOR = '.studio-tab[data-tab="cards"]';
-const PROPERTIES_VIEW = 'properties';
-const BLANK_CARD_NAME = 'New card';
-const BLANK_CARD_MESSAGE = 'Added a new card. Edit its properties to begin.';
-
-// Adds a card at the top of the gallery as the active card, filters cleared so it is in view;
-// one Undo step. `build(id)` makes the card from a fresh id (New's id loop over every card).
-function insertNewCard(build, { autoName = false, message })
-{
-  const grid = document.getElementById(CARDS_GRID_ID);
-  const before = CaptureCardTilePositions(grid);
-  PushHistory();
-  const id = FreshCardId(state.cards);
-  const card = build(id);
-  state.cards.unshift(card);
-  ResetGalleryFilters(GalleryKind.Cards);
-  document.querySelector(CARDS_TAB_SELECTOR).click();
-  StudioUi.cardEditorDockUi?.setView(PROPERTIES_VIEW);
-  RenderCardsGrid();
-  SelectStudioCard(id, SelectionOptions.Reveal);
-  animateCardInsertion(grid, id, { before });
-  SaveDraft({ autoName });
-  Toast(message);
-}
-
-// Blank: the card New has always made.
-function blankCard(id)
-{
-  return NormalizeStudioCard({
-    id,
-    name: BLANK_CARD_NAME,
-    class: 'colorless',
-    rarity: 'common',
-    type: 'skill',
-    icon: 'skill',
-    cost: 1,
-    staminaCost: 1,
-    manaCost: 0,
-    costRule: 'fixed',
-    damageSchool: 'physical',
-    effects: [],
-    keywords: [],
-    tags: [
-      'camp:physical',
-      'classification.skill',
-      'targeting.self',
-    ],
-    textTemplate: BLANK_CARD_NAME,
-    _custom: true,
-    _edited: true,
-    _autoName: false,
-    _autoText: false,
-    _newDraft: true,
-  });
-}
-
-function createBlankCard()
-{
-  insertNewCard(blankCard, { autoName: false, message: BLANK_CARD_MESSAGE });
-}
-
-// A copy of a template's mechanics with a fresh id, a generated name and automatic text.
-// It keeps no link to the template.
-function createCardFromTemplate(template)
-{
-  const buildCard = id =>
-  {
-    const card = CardFromTemplate(template, {
-      id,
-      normalize: NormalizeStudioCard,
-      textFor: TextFromEffects,
-    });
-    card.name = AutoNameFor(card);
-    return card;
-  };
-  insertNewCard(buildCard, { autoName: true, message: `Added a card from "${template.name}"` });
-}
 
 // ---------------------------------------------------------------------------
 // Customize context fields
@@ -388,75 +307,8 @@ function wireEvents() {
   WireStudioModule('artBanner');
   WireStudioModule('workspaceTabs');
 
-  // Filters & view toggle: the search box filters as you type, selects on change (one render each).
-  document.getElementById('card-search').addEventListener('input', RenderCardsGrid);
-  ['filter-type', 'filter-class', 'filter-rank', 'filter-shift'].forEach((id) => {
-    document.getElementById(id).addEventListener('change', () => {
-      UpdateFilterCount();
-      RenderCardsGrid();
-    });
-  });
-  document.getElementById('view-grid').addEventListener('click', () => { state.viewMode = 'grid'; document.getElementById('view-grid').classList.add('is-active'); document.getElementById('view-single').classList.remove('is-active'); RenderCardsGrid(); });
-  document.getElementById('view-single').addEventListener('click', () => { state.viewMode = 'single'; document.getElementById('view-single').classList.add('is-active'); document.getElementById('view-grid').classList.remove('is-active'); RenderCardsGrid(); });
-
-  // New / Duplicate / Reset / Delete card (the last three live in Card Basics' ⋯ menu)
-  // New card and the Add card tile open the picker: Blank (today's New), then card templates.
-  document.getElementById('btn-new-card').addEventListener('click', () =>
-  {
-    StudioUi.cardTemplatesUi.openPicker();
-  });
-
-  document.getElementById('btn-duplicate-card').addEventListener('click', () => {
-    const src = SelectedCardDef();
-    if (!src) return;
-    PushHistory();
-    const copy = NormalizeStudioCard({ ...Clone(src), id: `custom.copy_${Date.now().toString(36)}`, name: `${src.name} (Copy)`, _custom: true, _edited: true, _autoName: true });
-    state.cards.unshift(copy);
-    RenderCardsGrid();
-    SelectStudioCard(copy.id, SelectionOptions.Reveal);
-    SaveDraft();
-    Toast(`Duplicated "${src.name}"`);
-  });
-
-  document.getElementById('btn-reset-card').addEventListener('click', () => {
-    const idx = state.cards.findIndex((c) => c.id === state.selectedCardId);
-    if (idx < 0) return;
-    const orig = registries.cards.get(state.cards[idx].id);
-    if (!orig) return;
-    PushHistory();
-    state.cards[idx] = Clone(orig);
-    studioCardOverrides.delete(orig.id);
-    studioCardOverrides.delete(`${LIVE_ID_PREFIX}${orig.id}`);
-    if (state.scoring.overrides) delete state.scoring.overrides[orig.id];
-    RenderCardsGrid();
-    RenderInspector();
-    SaveDraft();
-    Toast(`Reverted "${orig.name}" to repo baseline`);
-  });
-
-  document.getElementById('btn-delete-card').addEventListener('click', () => {
-    const idx = state.cards.findIndex((c) => c.id === state.selectedCardId);
-    if (idx < 0 || !isAddedCard(state.cards[idx])) return;
-    const removed = state.cards[idx], plan = removeAddedCardsFromState(state, [removed.id]);
-    if (!plan.removedIds.length) { Toast('Original cards are protected.'); return; }
-    const nextId = NextInDisplayedOrder(
-      displayedIds[GalleryKind.Cards] || [],
-      removed.id,
-      state.cards.map((card) => card.id),
-    );
-    PushHistory();
-    Object.assign(state, plan.nextState);
-    studioCardOverrides.delete(removed.id);
-    studioCardOverrides.delete(`${LIVE_ID_PREFIX}${removed.id}`);
-    const activeId = SelectStudioCard(nextId, SelectionOptions.DeferredReveal);
-    const next = state.cards.find((card) => card.id === activeId);
-    SyncAllViews();
-    SaveDraft({ autoName: false });
-    const deletedMessage = next
-      ? DeletedCardToast.withNext(removed.name, next.name)
-      : DeletedCardToast.withoutNext(removed.name);
-    Toast(deletedMessage);
-  });
+  WireStudioModule('cardGallery');
+  WireStudioModule('cardCommands');
 
   // Card inspector edits
   // Typing and spinner holds record one undo step per editing burst, not one per keystroke or tick.
@@ -1232,8 +1084,8 @@ async function boot() {
     toast: Toast,
     artLayerIdsFor: def => MatchingCustomLayers(def).map(layer => layer.id),
     artLayers: () => state.artLayers.layers || [],
-    createBlankCard,
-    createCardFromTemplate,
+    createBlankCard: CreateBlankCard,
+    createCardFromTemplate: CreateCardFromTemplate,
     downloadJsonFile,
   });
   RegisterStudioSaveFile(StudioUi.cardTemplatesUi.saveFile);

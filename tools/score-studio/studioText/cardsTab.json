@@ -154,5 +154,15 @@
   "breakdown": {
     "$note": "The Score Breakdown section heading for cards and items.",
     "heading": "Score Breakdown"
+  },
+  "cardCommands": {
+    "$note": "Toasts and the copy name after New, Duplicate, Reset and Delete card.",
+    "blankAdded": "Added a new card. Edit its properties to begin.",
+    "templateAdded": "Added a card from \"{name}\"",
+    "copyName": "{name} (Copy)",
+    "duplicated": "Duplicated \"{name}\"",
+    "reverted": "Reverted \"{name}\" to repo baseline",
+    "deletedWithNext": "Deleted \"{removed}\". Now editing \"{next}\".",
+    "deletedWithoutNext": "Deleted \"{removed}\". No card selected."
   }
 }

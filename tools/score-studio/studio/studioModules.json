@@ -92,12 +92,6 @@
       "$note": "The workspace tabs, the gallery content-type selectors and the embedded Effects timing editor. Wire() pauses Effects when the page hides and adds every tab and selector listener."
     },
     {
-      "id": "history",
-      "path": "./history.js",
-      "enabled": true,
-      "$note": "Undo and redo snapshots and the dirty status. Wire() adds the Undo and Redo button listeners."
-    },
-    {
       "id": "loadingUi",
       "path": "./loadingUi.js",
       "enabled": true,
@@ -137,7 +131,13 @@
       "id": "cardGallery",
       "path": "./cardGallery.js",
       "enabled": true,
-      "$note": "The card gallery: card faces with art layers and rank badge, tiles, card filters, and the setters that make a card or item active. No listeners beyond each tile's own."
+      "$note": "The card gallery: card faces with art layers and rank badge, tiles, card filters, and the setters that make a card or item active. Wire() adds the search box, the filter selects and the grid or single view toggle."
+    },
+    {
+      "id": "cardCommands",
+      "path": "./cardCommands.js",
+      "enabled": true,
+      "$note": "New, Duplicate, Reset and Delete card from cardCommands.json, and the Blank and template cards the New picker makes. Wire() adds the four buttons' listeners."
     },
     {
       "id": "galleryView",
@@ -270,6 +270,12 @@
       "path": "./sandbox.js",
       "enabled": true,
       "$note": "The live combat sandbox: a real combat with the edited card in the opening hand, the player and enemy panels, the playable hand and the log. No listeners beyond each hand card's own; studio.js wires the sandbox controls."
+    },
+    {
+      "id": "history",
+      "path": "./history.js",
+      "enabled": true,
+      "$note": "Undo and redo snapshots and the dirty status. Wire() adds the Undo and Redo button listeners."
     },
     {
       "id": "scoringRanks",
