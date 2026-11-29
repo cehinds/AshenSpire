@@ -22,6 +22,7 @@ import {
 } from './studioCore.js';
 import { NamingScoring } from './naming.js';
 import { ProjectEditedCard } from './cardText.js';
+import { NormalizeStudioCosts } from './chargedCosts.js';
 
 export const REF_CLASSES = Object.freeze([
     'reaver',
@@ -228,13 +229,6 @@ function createReferenceContext(referenceClass)
     };
 }
 
-function normalizeCosts(def)
-{
-    def.staminaCost = Math.max(0, Number(def.staminaCost ?? def.cost ?? 0) || 0);
-    def.cost = def.staminaCost;
-    def.manaCost = Math.max(0, Number(def.manaCost ?? 0) || 0);
-}
-
 function normalizeSchool(def)
 {
     const isSpell = def.tags.includes(SPELL_CAMP_TAG);
@@ -422,7 +416,7 @@ export function NormalizeStudioCard(def)
         : SKILL_ICON;
     def.icon = def.icon || defaultIcon;
     normalizeSchool(def);
-    normalizeCosts(def);
+    NormalizeStudioCosts(def);
     def.effects = Array.isArray(def.effects)
         ? def.effects
         : [];
