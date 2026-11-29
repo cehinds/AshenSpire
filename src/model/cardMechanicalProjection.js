@@ -12,7 +12,7 @@ import {
     PRE_ELEMENT_TOKENS
 } from './playingCard.js';
 import { computeTokenBindings } from './validate/tokenBindings.js';
-import { BarrierPoiseFactor } from './combatRatings.js';
+import { EffectFaceScale } from './features/statusFace.js';
 import { ApplyGearCardRules, GearAlwaysOn } from './gearEffects.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
 
@@ -398,7 +398,7 @@ function MechanicalFieldValues(card, tokens, bindings, registries)
     const effect = card.effects[binding.index];
     const scaled = binding.field === 'amount' || binding.field === 'stacks';
     value /= scaled
-      ? BarrierPoiseFactor(effect, registries)
+      ? EffectFaceScale(effect, registries)
       : 1;
     // A packet face prints two channels; CP prices the whole hit.
     if (!packetAdded && effect.op === 'damage' && binding.field === 'amount' && Number.isFinite(tokens.packet))
