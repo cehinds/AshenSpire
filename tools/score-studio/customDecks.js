@@ -2,11 +2,35 @@
 //
 // Keeps custom decks, custom classes, and rebalanced/generated card & item lists cleanly structured,
 // serializable to/from JSON, and safe to persist in Score Studio's draft or save to the repo.
+import { StudioText } from './studioText.js';
 
 export const STUDIO_BUNDLE_SCHEMA = 'ashenspire.studio.bundle.v1';
 export const DEFAULT_CUSTOM_DECKS_PATH = 'content/source/studioDecks.json';
 
-const slugify = (s, fallback = 'custom') =>
+const SLUG_FALLBACK = 'custom';
+const CLASS_SLUG_FALLBACK = 'class';
+const DECK_SLUG_FALLBACK = 'deck';
+const CUSTOM_CLASS_ID_PREFIX = 'custom_';
+const CUSTOM_DECK_ID_PREFIX = 'deck_';
+const FIRST_DUPLICATE_SUFFIX = 2;
+const HEX_TINT = /^#[0-9a-f]{3,8}$/i;
+const ITEM_KINDS = Object.freeze(
+    [
+        'weapon',
+        'armour',
+        'relic',
+    ],
+);
+const ClassDefaults = Object.freeze(
+    {
+        tint: '#7aa2f7',
+        maxHp: 76,
+        minHp: 20,
+        maxHpCap: 300,
+    },
+);
+
+const slugify = (s, fallback = SLUG_FALLBACK) =>
 {
     const clean = String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(
         /^_+|_+$/g,
@@ -15,31 +39,43 @@ const slugify = (s, fallback = 'custom') =>
     return clean || fallback;
 };
 
-/** Create a normalized custom class definition. */
+// Create a normalized custom class definition.
 export function createCustomClass(
-    { id, name, description = '', tint = '#7aa2f7', maxHp = 76, deckId = null } = {},
+    {
+        id,
+        name,
+        description = '',
+        tint = ClassDefaults.tint,
+        maxHp = ClassDefaults.maxHp,
+        deckId = null,
+    } = {},
     existingIds = new Set(),
 )
 {
-    const label = String(name || '').trim() || 'Custom Class';
-    let cid = id ? slugify(id, 'class') : `custom_${slugify(label, 'class')}`;
-    let n = 2;
+    const label = String(name || '').trim() || StudioText('toolsDialogs.customDecks.className');
+    let cid = id
+        ? slugify(id, CLASS_SLUG_FALLBACK)
+        : `${CUSTOM_CLASS_ID_PREFIX}${slugify(label, CLASS_SLUG_FALLBACK)}`;
+    let n = FIRST_DUPLICATE_SUFFIX;
     while (existingIds.has(cid))
     {
-        cid = `${slugify(id || `custom_${label}`, 'class')}_${n++}`;
+        cid = `${slugify(id || `${CUSTOM_CLASS_ID_PREFIX}${label}`, CLASS_SLUG_FALLBACK)}_${n++}`;
     }
+    const roundedHp = Math.round(Number(maxHp) || ClassDefaults.maxHp);
     return {
         id: cid,
         name: label,
         description: String(description || ''),
-        tint: /^#[0-9a-f]{3,8}$/i.test(String(tint || '')) ? tint : '#7aa2f7',
-        maxHp: Math.max(20, Math.min(300, Math.round(Number(maxHp) || 76))),
+        tint: HEX_TINT.test(String(tint || ''))
+            ? tint
+            : ClassDefaults.tint,
+        maxHp: Math.max(ClassDefaults.minHp, Math.min(ClassDefaults.maxHpCap, roundedHp)),
         deckId: deckId || null,
         _custom: true,
     };
 }
 
-/** Create a normalized custom deck definition (can hold card IDs, item keys, or both). */
+// Create a normalized custom deck definition (can hold card IDs, item keys, or both).
 export function createCustomDeck(
     {
         id,
@@ -53,12 +89,14 @@ export function createCustomDeck(
     existingIds = new Set(),
 )
 {
-    const label = String(name || '').trim() || 'Custom Deck';
-    let did = id ? slugify(id, 'deck') : `deck_${slugify(label, 'deck')}`;
-    let n = 2;
+    const label = String(name || '').trim() || StudioText('toolsDialogs.customDecks.deckName');
+    let did = id
+        ? slugify(id, DECK_SLUG_FALLBACK)
+        : `${CUSTOM_DECK_ID_PREFIX}${slugify(label, DECK_SLUG_FALLBACK)}`;
+    let n = FIRST_DUPLICATE_SUFFIX;
     while (existingIds.has(did))
     {
-        did = `${slugify(id || `deck_${label}`, 'deck')}_${n++}`;
+        did = `${slugify(id || `${CUSTOM_DECK_ID_PREFIX}${label}`, DECK_SLUG_FALLBACK)}_${n++}`;
     }
     return {
         id: did,
@@ -71,12 +109,10 @@ export function createCustomDeck(
     };
 }
 
-/**
- * Serialize cards, items, custom classes, and/or custom decks into a versioned JSON-ready bundle.
- */
+// Serialize cards, items, custom classes, and/or custom decks into a versioned JSON-ready bundle.
 export function buildStudioBundle(
     {
-        name = 'Score Studio Bundle',
+        name = StudioText('toolsDialogs.customDecks.bundleName'),
         cards = null,
         items = null,
         customClasses = [],
@@ -86,7 +122,7 @@ export function buildStudioBundle(
 {
     return {
         schema: STUDIO_BUNDLE_SCHEMA,
-        name: String(name || 'Score Studio Bundle'),
+        name: String(name || StudioText('toolsDialogs.customDecks.bundleName')),
         exportedAt: new Date().toISOString(),
         ...(Array.isArray(cards) ? { cards } : {}),
         ...(Array.isArray(items) ? { items } : {}),
@@ -95,24 +131,21 @@ export function buildStudioBundle(
     };
 }
 
-/**
- * Parse and validate an imported JSON bundle (accepts full studio bundle, raw card array, or raw item array).
- */
+// Parse and validate an imported JSON bundle (a full studio bundle, raw card array or raw item
+// array).
 export function parseStudioBundle(rawTextOrObj)
 {
     const data = typeof rawTextOrObj === 'string' ? JSON.parse(rawTextOrObj) : rawTextOrObj;
     if (!data || typeof data !== 'object')
     {
-        throw new Error('Imported JSON must be an object or array.');
+        throw new Error(StudioText('toolsDialogs.customDecks.notObject'));
     }
     if (Array.isArray(data))
     {
-        const looksLikeItems = data.some((row) =>
-            row && ['weapon', 'armour', 'relic'].includes(row.kind)
-        );
+        const looksLikeItems = data.some((row) => row && ITEM_KINDS.includes(row.kind));
         return {
             schema: STUDIO_BUNDLE_SCHEMA,
-            name: 'Imported List',
+            name: StudioText('toolsDialogs.customDecks.importedList'),
             cards: looksLikeItems ? null : data,
             items: looksLikeItems ? data : null,
             customClasses: [],
@@ -125,11 +158,11 @@ export function parseStudioBundle(rawTextOrObj)
     const customDecks = Array.isArray(data.customDecks) ? data.customDecks : [];
     if (!cards && !items && !customClasses.length && !customDecks.length)
     {
-        throw new Error('JSON contains no cards, items, customClasses, or customDecks.');
+        throw new Error(StudioText('toolsDialogs.customDecks.nothingToImport'));
     }
     return {
         schema: data.schema || STUDIO_BUNDLE_SCHEMA,
-        name: String(data.name || 'Imported Bundle'),
+        name: String(data.name || StudioText('toolsDialogs.customDecks.importedBundle')),
         cards,
         items,
         customClasses,
@@ -137,13 +170,13 @@ export function parseStudioBundle(rawTextOrObj)
     };
 }
 
-/** Set one deck as the active deck list (or clear active deck list when deckId is null). */
+// Set one deck as the active deck list (or clear active deck list when deckId is null).
 export function setActiveDeckList(decks, deckId)
 {
     return (decks || []).map((d) => ({ ...d, isActiveDeckList: !!deckId && d.id === deckId }));
 }
 
-/** Assign a deck to a class (optionally syncing class.deckId if it is a custom class). */
+// Assign a deck to a class (optionally syncing class.deckId if it is a custom class).
 export function assignDeckToClass(decks, classes, deckId, classId)
 {
     const nextDecks = (decks || []).map((

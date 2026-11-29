@@ -14,5 +14,15 @@
     "customKind": "Custom",
     "activeTag": " ★ Active",
     "option": "{name} · {kind}{active}"
+  },
+  "customDecks": {
+    "$note": "customDecks.js: default class, deck and bundle names, and why an imported bundle is refused.",
+    "className": "Custom Class",
+    "deckName": "Custom Deck",
+    "bundleName": "Score Studio Bundle",
+    "importedList": "Imported List",
+    "importedBundle": "Imported Bundle",
+    "notObject": "Imported JSON must be an object or array.",
+    "nothingToImport": "JSON contains no cards, items, customClasses, or customDecks."
   }
 }
