@@ -44,5 +44,14 @@
     "failedMessage": "Save failed. The save files may be read-only or open elsewhere.",
     "loadFailedStatus": "Could not read the Studio save files ({status}).",
     "saveFailedStatus": "Save failed ({status})."
+  },
+  "studioSaveUi": {
+    "$note": "studioSaveUi.js: the File > Save menu item and the toasts after a Save or a failed load.",
+    "menuLocal": "Save Studio cards and art (Ctrl+S)",
+    "menuWeb": "Download Studio cards and art (Ctrl+S)",
+    "saved": "Saved Studio cards and art to {dir}/",
+    "unchanged": "No Studio changes since the last Save",
+    "downloaded": "Downloaded {name}",
+    "loadFailed": "Could not read the Studio save files: {message}"
   }
 }

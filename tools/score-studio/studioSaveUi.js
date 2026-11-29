@@ -16,10 +16,11 @@ import {
     StudioSaveFiles,
     StudioSaveFileNames,
 } from './studioSaveFiles.js';
+import { StudioText } from './studioText.js';
 
 export const StudioSaveMenuLabel = Object.freeze({
-    Local: 'Save Studio cards and art (Ctrl+S)',
-    Web: 'Download Studio cards and art (Ctrl+S)',
+    Local: StudioText('toolsDialogs.studioSaveUi.menuLocal'),
+    Web: StudioText('toolsDialogs.studioSaveUi.menuWeb'),
 });
 
 const draftStatusId = 'draft-status';
@@ -36,10 +37,15 @@ const draftCarriedFiles = Object.freeze([
     StudioSaveFileNames.ArtLayers,
 ]);
 const toastText = Object.freeze({
-    [StudioSaveResult.Saved]: `Saved Studio cards and art to ${StudioSaveDir}/`,
-    [StudioSaveResult.Unchanged]: 'No Studio changes since the last Save',
-    [StudioSaveResult.Downloaded]: `Downloaded ${StudioSaveDownloadName}`,
-    loadFailed: 'Could not read the Studio save files',
+    [StudioSaveResult.Saved]: StudioText(
+        'toolsDialogs.studioSaveUi.saved',
+        { dir: StudioSaveDir },
+    ),
+    [StudioSaveResult.Unchanged]: StudioText('toolsDialogs.studioSaveUi.unchanged'),
+    [StudioSaveResult.Downloaded]: StudioText(
+        'toolsDialogs.studioSaveUi.downloaded',
+        { name: StudioSaveDownloadName },
+    ),
 });
 
 async function fetchJson(url, init)
@@ -180,7 +186,10 @@ class StudioSaveUi
         }
         catch (error)
         {
-            this.#deps.toast(`${toastText.loadFailed}: ${error.message}`);
+            this.#deps.toast(StudioText(
+                'toolsDialogs.studioSaveUi.loadFailed',
+                { message: error.message },
+            ));
         }
         this.#controller.captureBaseline();
     }
