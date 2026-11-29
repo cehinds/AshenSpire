@@ -149,6 +149,11 @@ Each one is a single file in `content/source/features/defense/` (`ward.json`, `b
 - Added, renamed or removed a test? Run `npm run tests:registry`. Your switches are kept.
   - Until you do, new tests still run (on). `npm run check -- --full` fails only if a switched-off test was renamed or removed.
 - The planned data-driven tests are listed in `docs/DATA-DRIVEN-TESTS.md`.
+- Add a data-driven test: copy a `suites` entry in `tests/registry.json`, give it a new name, and
+  point its `configs` at the files it should read.
+- Switch one off: set its `"on"` to `false` and add `"reason"`. To switch off one checked item,
+  add it to `criteria.off` with its reason.
+- `criteria` are the success rule: the limits, files or commands the test must meet.
 
 ## When something goes wrong
 
