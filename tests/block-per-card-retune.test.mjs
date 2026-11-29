@@ -13,6 +13,7 @@ import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch } from '../src/engine/combat.js';
 import { CardScoreReferenceContext, ProjectCardMechanicalValues } from '../src/model/cardMechanicalProjection.js';
 import { staticCardTokens } from '../src/model/playingCard.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const registriesFor = profile => bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
 const current = resolveGameProfile('default');
@@ -41,7 +42,7 @@ const CURRENT_COUNTER_BLOCK = 3;
 const SAVED_COUNTER_BLOCK = 5;
 const blockOf = (profile, id) => profile.content.cards.find(card => card.id === id).effects.find(effect => effect.op === 'block').amount;
 const enemyIds = profile => new Set((profile.content.enemyCards || []).map(card => card.id));
-const corePackCards = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+const corePackCards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const packDefend = corePackCards.find(card => card.id === 'core.defend');
 const PACK_DEFEND_BLOCK = packDefend.effects.find(effect => effect.op === 'block').amount;
 
