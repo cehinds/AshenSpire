@@ -385,6 +385,20 @@ test('a Core game starts when a new charged field falls back to staminaCost', ()
     assert.equal(cardPlayCosts(combat, FIXTURE.card.id).stamina, expected);
 });
 
+test('a graded ability is charged its derived action price', () =>
+{
+    const graded = FIXTURE.gradedAbility;
+    const [shipped] = FIXTURE.charges;
+    const combat = combatFor(shipped);
+    const instanceId = `${graded.cardId}.${graded.abilityRank}`;
+    combat.piles.hand.push({
+        instanceId,
+        cardId: graded.cardId,
+        abilityRank: graded.abilityRank,
+    });
+    assert.equal(cardPlayCosts(combat, instanceId).stamina, graded.stamina);
+});
+
 function newFieldContext(plays = {})
 {
     return {

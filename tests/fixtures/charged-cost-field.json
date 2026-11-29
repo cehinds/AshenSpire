@@ -110,6 +110,11 @@
       }
     }
   },
+  "gradedAbility": {
+    "cardId": "rend",
+    "abilityRank": 2,
+    "stamina": 3
+  },
   "multiHitOffer": {
     "card": {
       "id": "test.chargedHits",

@@ -4524,6 +4524,7 @@
         "${charge.name}: the auto-balancer reads the charged field": true,
         "${charge.name}: an X-cost card is never offered a cost swap": true,
         "a Core game starts when a new charged field falls back to staminaCost": true,
+        "a graded ability is charged its derived action price": true,
         "a rising cost grows a new charged field": true,
         "a choice mode grows a new charged field": true,
         "a new charged field with a fallback offers the shipped upgrades": true,
