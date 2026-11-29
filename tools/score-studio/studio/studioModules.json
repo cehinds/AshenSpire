@@ -20,6 +20,12 @@
       "$note": "The status toast (Toast). No listeners."
     },
     {
+      "id": "nameSetsUi",
+      "path": "./nameSetsUi.js",
+      "enabled": true,
+      "$note": "Rename all, Save, Save as and Load names, and Restore names. Wire() adds their listeners and wires Generate cards in its place."
+    },
+    {
       "id": "draft",
       "path": "./draft.js",
       "enabled": true,

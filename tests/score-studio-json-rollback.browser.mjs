@@ -17,14 +17,14 @@ try {
   // Test-only access to actual module bindings, using the existing browser QA pattern.
   const hook = `
       (() => {
-        const inspector = renderInspector, sync = SyncAllViews;
+        const inspector = RenderInspector, sync = SyncAllViews;
         let fixtureIds = null;
         globalThis.__jsonRollbackQa = {
           capture() { return { snapshot: SnapshotState(), undo: [...state.undoStack], redo: [...state.redoStack],
             autoText: document.getElementById('toggle-auto-text').checked, storedAutoText: localStorage.getItem(AUTO_TEXT_KEY),
             undoDisabled: document.getElementById('btn-undo').disabled, redoDisabled: document.getElementById('btn-redo').disabled }; },
           seed(undoCount, redoCount) {
-            renderInspector = inspector; SyncAllViews = sync;
+            RenderInspector = inspector; SyncAllViews = sync;
             const ids = fixtureIds ||= [...registries.cards.ids()].filter(id => state.cards.some(card => card.id === id)).slice(0, 2);
             state.cards = ids.map((id, index) => ({ id, name: index ? 'Other manual name' : 'Before', class: 'reaver',
               type: 'skill', rarity: 'common', cost: 1, staminaCost: 1, manaCost: 0, costRule: 'fixed', icon: 'skill',
@@ -50,11 +50,11 @@ try {
             Object.assign(next, changes);
             StudioUi.cardJsonDialog.querySelector('#card-json-text').value = JSON.stringify(next);
             let renderFailed = false;
-            if (failure) renderInspector = () => { if (!renderFailed) { renderFailed = true; throw new Error('controlled late render failure'); } return inspector(); };
+            if (failure) RenderInspector = () => { if (!renderFailed) { renderFailed = true; throw new Error('controlled late render failure'); } return inspector(); };
             if (failure === 'both') SyncAllViews = () => { throw new Error('controlled rollback render failure'); };
             let escaped = null;
             try { applyCardJson(); } catch (error) { escaped = error.message; }
-            finally { renderInspector = inspector; SyncAllViews = sync; }
+            finally { RenderInspector = inspector; SyncAllViews = sync; }
             const result = { ...this.capture(), pushes: globalThis.__studioHistoryPushes, escaped, error: StudioUi.cardJsonDialog.querySelector('#card-json-error').textContent,
               dialogOpen: StudioUi.cardJsonDialog.open, card: structuredClone(state.cards[0]) };
             if (StudioUi.cardJsonDialog.open) StudioUi.cardJsonDialog.close();
@@ -72,7 +72,7 @@ try {
             const def = { ...state.cards[0], id: 'custom.json-rollback', _custom: true };
             state.cards = [def]; state.selectedCardId = def.id;
             const score = inGameScore(def), menu = cardMenuActions();
-            renderInspector();
+            RenderInspector();
             return { score, reset: menu.find(row => row.label === 'Reset to default').enabled,
               summary: document.getElementById('inspector-score-summary').textContent };
           },

@@ -29,7 +29,12 @@ import { EffectiveWardHp } from '../../src/model/fixCoreMechanics.js';
 import { staticCardTokens } from '../../src/model/playingCard.js';
 import { tokenRe, computeTokenBindings } from '../../src/model/validate.js';
 import { ScoringDiffPaths, MergePendingScoring, HasRankPin, WithoutRankPin, STUDIO_SAVE_PATH, RefreshRestoredNaming } from './weightsStaging.js';
-import { DEFAULT_NAME_SET_ID, DefaultNameSet, CaptureNameSet, TurnOnAutoNames, ApplyNameSet, SortedNameSets, ValidNameSets, MergeNameSets, SplitSavedConfig, JoinSavedConfig, DefaultNameSetLabel, NameSetFile, NameSetFileName, ParseNameSetFile } from './nameSets.js';
+import {
+  DefaultNameSet,
+  JoinSavedConfig,
+  MergeNameSets,
+  SplitSavedConfig,
+} from './nameSets.js';
 import { weightSentence, weightExample, TagMultiplierKey, SetKeywordForm, SetTagForm, SetWeightForm } from './weightExamples.js';
 import { PlanCardPool, MeasurePoolShape } from '../../src/model/cardPoolPlan.js';
 import { GenerateCard } from '../../src/model/cardGenerator.js';
@@ -125,6 +130,11 @@ import {
   SyncAutoNames,
 } from './studio/naming.js';
 import {
+  LoadStoredNameSets,
+  RenderNameSetsList,
+  StoreNameSets,
+} from './studio/nameSetsUi.js';
+import {
   DRAFT_STATUS_ID,
   SnapshotState,
   UpdateUndoButtons,
@@ -211,8 +221,6 @@ const studioSaveShortcutAria = 'Control+S';
 const ariaKeyShortcutsAttribute = 'aria-keyshortcuts';
 const restoredDraftText = 'Restored local draft temp copy';
 const AB_STORAGE_KEY = 'ashenspire:scoreStudioAB:v1';
-// Saved name sets (Rename all), kept apart from the draft so they survive a clean or exported draft.
-const NAME_SETS_STORAGE_KEY = 'ashenspire:scoreStudioNameSets:v1';
 const TEXT_EDIT_BURST_MS = 1000;
 const INSPECTOR_WIDTH_KEY = 'ashenspire:studioInspectorW';
 const INSPECTOR_WIDTH_MIN = 340;
@@ -292,37 +300,6 @@ function matchingCustomLayers(def, { includeDisabled = false } = {}) {
 }
 
 const STUDIO_ONLY_FIELDS = ['_edited', '_custom', '_generated', '_cpMiss', 'scoringOverride', '_autoName', '_autoNameCore', '_autoNameBudget'];
-
-// ---------------------------------------------------------------------------
-// Rename all and name sets (owner, 2026-11-24)
-// ---------------------------------------------------------------------------
-// Rename all turns Auto-name on for every card. Before it, the owner may save the current names as a set;
-// Restore names puts back Default names (the repo's authored names) or a saved set, with Auto-name off.
-// Sets stay in the studio (local storage and the saved JSON config); Export never writes them.
-
-function loadStoredNameSets() {
-  try { state.nameSets = SortedNameSets(ValidNameSets(JSON.parse(localStorage.getItem(NAME_SETS_STORAGE_KEY) || '[]'))); } catch { state.nameSets = []; }
-}
-
-function storeNameSets() {
-  try { localStorage.setItem(NAME_SETS_STORAGE_KEY, JSON.stringify(state.nameSets)); } catch { Toast('Could not keep the name sets: browser storage is full'); }
-}
-
-function nameSetById(id) {
-  return id === DEFAULT_NAME_SET_ID ? state.defaultNameSet : state.nameSets.find((set) => set.id === id) || null;
-}
-
-function renderNameSetsList() {
-  const list = document.getElementById('restore-names-list');
-  if (!list) return;
-  if (!nameSetById(StudioUi.selectedNameSetId)) StudioUi.selectedNameSetId = DEFAULT_NAME_SET_ID;
-  const sets = [state.defaultNameSet, ...state.nameSets].filter(Boolean);
-  list.innerHTML = sets.map((set) => {
-    const id = EscapeHtml(set.id);
-    const remove = set.id === DEFAULT_NAME_SET_ID ? '' : `<button type="button" class="name-set-delete" data-name-set-delete="${id}" title="Delete this saved set" aria-label="${EscapeHtml(`Delete ${set.label}`)}">×</button>`;
-    return `<label class="name-set-row"><input type="radio" name="name-set" value="${id}" ${set.id === StudioUi.selectedNameSetId ? 'checked' : ''} /><span>${EscapeHtml(set.label)}</span>${remove}</label>`;
-  }).join('');
-}
 
 // ---------------------------------------------------------------------------
 // Generate cards (owner, 2026-11-24)
@@ -483,7 +460,7 @@ function applyGeneratedPool() {
   return true;
 }
 
-function wireGenerateCards() {
+export function WireGenerateCards() {
   document.getElementById('btn-generate-cards').addEventListener('click', openGenerateDialog);
   const body = generatorForm();
   body.addEventListener('input', () => UpdatePoolSums(body, generatorMaxRank()));
@@ -511,147 +488,6 @@ function wireGenerateCards() {
       }
     }, GENERATE_PAINT_DELAY_MS);
   });
-}
-
-function renameAll() {
-  PushHistory();
-  const count = TurnOnAutoNames(state.cards);
-  SyncAutoNames({ render: false });
-  renderCardsGrid();
-  renderInspector();
-  SaveDraft();
-  Toast(count ? `Auto-name is on for ${count} more card(s). Undo puts the names back.` : 'Every card already uses Auto-name');
-}
-
-function openRenameAllDialog() {
-  const dialog = document.getElementById('rename-all-modal');
-  document.getElementById('rename-all-set-name').value = DefaultNameSetLabel();
-  dialog.returnValue = '';
-  dialog.showModal();
-}
-
-function finishRenameAllDialog() {
-  const choice = document.getElementById('rename-all-modal').returnValue;
-  if (choice !== 'save' && choice !== 'skip') return;
-  if (choice === 'save') {
-    const set = CaptureNameSet(state.cards, document.getElementById('rename-all-set-name').value);
-    state.nameSets = SortedNameSets([set, ...state.nameSets]);
-    storeNameSets();
-    renderNameSetsList();
-  }
-  renameAll();
-}
-
-function restoreSelectedNameSet() {
-  const set = nameSetById(StudioUi.selectedNameSetId);
-  if (!set) return;
-  PushHistory();
-  const count = ApplyNameSet(state.cards, set);
-  renderCardsGrid();
-  renderInspector();
-  SaveDraft({ autoName: false });
-  closeMenus();
-  Toast(count ? `Restored ${set.label} on ${count} card(s); Auto-name is off for them` : `Every card already has ${set.label}`);
-}
-
-function deleteNameSet(id) {
-  state.nameSets = state.nameSets.filter((set) => set.id !== id);
-  storeNameSets();
-  renderNameSetsList();
-}
-
-// Save names / Save as / Load names (owner, 2026-11-24): card names as a JSON file. Save reuses the last file name;
-// Save as asks for a name. Both also add the names to Restore names. Load adds the file's names there and gives them
-// to the cards as one undo step.
-
-function downloadNameSet(set) {
-  const blob = new Blob([JSON.stringify(NameSetFile(set), null, 2) + '\n'], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const fileName = NameSetFileName(set.label);
-  Object.assign(document.createElement('a'), { href: url, download: fileName }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return fileName;
-}
-
-function saveNamesAs(label) {
-  const set = CaptureNameSet(state.cards, label);
-  StudioUi.lastNamesFileLabel = set.label;
-  // Saving under a name already in the list replaces that set, so repeated Saves keep one entry.
-  state.nameSets = SortedNameSets([set, ...state.nameSets.filter((other) => other.label !== set.label)]);
-  storeNameSets();
-  renderNameSetsList();
-  Toast(`Saved ${set.label} to ${downloadNameSet(set)}`);
-}
-
-function saveNames() {
-  if (!StudioUi.lastNamesFileLabel) { openSaveNamesAsDialog(); return; }
-  saveNamesAs(StudioUi.lastNamesFileLabel);
-}
-
-function openSaveNamesAsDialog() {
-  const dialog = document.getElementById('save-names-modal');
-  document.getElementById('save-names-label').value = StudioUi.lastNamesFileLabel || DefaultNameSetLabel();
-  dialog.returnValue = '';
-  dialog.showModal();
-}
-
-async function loadNamesFile(e) {
-  const file = e.target.files?.[0];
-  e.target.value = '';
-  if (!file) return;
-  let sets;
-  try {
-    sets = ParseNameSetFile(JSON.parse(await file.text()));
-  } catch (err) {
-    Toast(`Could not load names: ${err.message}`);
-    return;
-  }
-  state.nameSets = MergeNameSets(state.nameSets, sets);
-  storeNameSets();
-  const set = sets[0];
-  StudioUi.selectedNameSetId = set.id;
-  StudioUi.lastNamesFileLabel = set.label;
-  renderNameSetsList();
-  PushHistory();
-  const count = ApplyNameSet(state.cards, set);
-  renderCardsGrid();
-  renderInspector();
-  SaveDraft({ autoName: false });
-  const more = sets.length > 1 ? ` (${sets.length - 1} more set(s) added to Restore names)` : '';
-  Toast(`Loaded ${set.label}: ${count} card(s) renamed${more}. Undo puts the names back.`);
-}
-
-function wireNameSets() {
-  document.getElementById('btn-save-names').addEventListener('click', saveNames);
-  document.getElementById('btn-save-names-as').addEventListener('click', openSaveNamesAsDialog);
-  document.getElementById('save-names-modal').addEventListener('close', () => {
-    if (document.getElementById('save-names-modal').returnValue === 'save') saveNamesAs(document.getElementById('save-names-label').value);
-  });
-  document.getElementById('save-names-label').addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter') return;
-    e.preventDefault();
-    document.getElementById('save-names-modal').close('save');
-  });
-  document.getElementById('input-load-names').addEventListener('change', loadNamesFile);
-  document.getElementById('btn-rename-all').addEventListener('click', openRenameAllDialog);
-  wireGenerateCards();
-  document.getElementById('rename-all-modal').addEventListener('close', finishRenameAllDialog);
-  // Enter in the name field saves (the form's first button is Cancel).
-  document.getElementById('rename-all-set-name').addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter') return;
-    e.preventDefault();
-    document.getElementById('rename-all-modal').close('save');
-  });
-  const list = document.getElementById('restore-names-list');
-  list.addEventListener('change', (e) => { if (e.target.name === 'name-set') StudioUi.selectedNameSetId = e.target.value; });
-  list.addEventListener('click', (e) => {
-    const remove = e.target.closest('[data-name-set-delete]');
-    if (!remove) return;
-    e.preventDefault();
-    deleteNameSet(remove.dataset.nameSetDelete);
-  });
-  document.getElementById('btn-restore-names-apply').addEventListener('click', restoreSelectedNameSet);
-  renderNameSetsList();
 }
 
 // The game draws core cards from the profile's own card list (projectGameCard in src/model/gameProfile.js),
@@ -951,7 +787,7 @@ function getFilteredCards() {
   });
 }
 
-function renderCardsGrid() {
+export function RenderCardsGrid() {
   const grid = document.getElementById('cards-grid');
   grid.classList.toggle('is-single', state.viewMode === 'single');
   const filtered = getFilteredCards();
@@ -1047,8 +883,8 @@ function itemOptionLabel(item)
 // Each gallery's own renderers. Function declarations are hoisted, so they can be named here.
 const GalleryView = Object.freeze({
   [GalleryKind.Cards]: Object.freeze({
-    renderGrid: renderCardsGrid,
-    renderInspector: renderInspector,
+    renderGrid: RenderCardsGrid,
+    renderInspector: RenderInspector,
     renderPreview: (card, host) => RenderCardWithLayers(card, host),
     optionLabel: card => card.name || card.id,
     updateFilterCount: updateFilterCount,
@@ -1291,7 +1127,7 @@ function renderAddFeatureOptions({ pickBest = false } = {}) {
   sel.value = best ? best.value : '';
 }
 
-function renderInspector() {
+export function RenderInspector() {
   const def = SelectedCardDef();
   if (!def)
   {
@@ -1603,7 +1439,7 @@ function insertNewCard(build, { autoName = false, message })
   resetGalleryFilters(GalleryKind.Cards);
   document.querySelector(CARDS_TAB_SELECTOR).click();
   StudioUi.cardEditorDockUi?.setView(PROPERTIES_VIEW);
-  renderCardsGrid();
+  RenderCardsGrid();
   selectStudioCard(id, SelectionOptions.Reveal);
   animateCardInsertion(grid, id, { before });
   SaveDraft({ autoName });
@@ -2148,7 +1984,7 @@ function mutateSelectedCard(fn, { recordHistory = true, autoName = true, autoTex
   if (autoName) SyncAutoNames({ render: false });
   RefreshSubclassEdit(def);
   // Targeted update: refresh only the inspector and this one card tile.
-  renderInspector();
+  RenderInspector();
   UpdateCardTileInPlace(def.id);
   computeShiftCount();
   SaveDraft({ autoName });
@@ -2716,7 +2552,7 @@ function stageWholeScoring(incoming, sourceName) {
   // A studio config (Save, or an imported copy of it) carries name sets beside the weights: they join the list and
   // never reach the weights, so Apply and Export cannot write them into the game's scoring.json.
   const { scoring, nameSets } = SplitSavedConfig(incoming);
-  if (nameSets.length) { state.nameSets = MergeNameSets(state.nameSets, nameSets); storeNameSets(); renderNameSetsList(); }
+  if (nameSets.length) { state.nameSets = MergeNameSets(state.nameSets, nameSets); StoreNameSets(); RenderNameSetsList(); }
   const errors = ValidateScoringConfig(scoring);
   if (errors.length) throw new Error(errors.join(' '));
   // A config saved before convention names gets the repo's naming tables and loses the retired word tables.
@@ -3179,7 +3015,7 @@ function applyArtLayerInput(control, layer, isItems) {
   renderArtPreviewOnly();
   refreshGalleryArtSoon();
   if (isItems) renderItemInspector();
-  else renderInspector();
+  else RenderInspector();
 }
 
 // The Design view's rows beside the card: each card art layer that applies to it, with Show and Opacity bound to
@@ -3228,7 +3064,7 @@ function renderCardArtFields(container, def) {
     StudioUi.artContextHold = true;
     window.addEventListener('pointerup', () => { StudioUi.artContextHold = false; }, { once: true });
   });
-  list.addEventListener('change', () => { historyPushed = false; renderCardsGrid(); });
+  list.addEventListener('change', () => { historyPushed = false; RenderCardsGrid(); });
   list.addEventListener('click', (e) => {
     const edit = e.target.closest('[data-layer-edit]');
     if (edit) showArtLayerInList(Number(edit.dataset.layerEdit));
@@ -3425,7 +3261,7 @@ function renderArtTab() {
       SaveDraft();
       renderArtTab();
       if (isItems) { renderItemsGrid(); renderItemInspector(); }
-      else { renderCardsGrid(); renderInspector(); }
+      else { RenderCardsGrid(); RenderInspector(); }
       Toast(`Assigned ${a.id} to layer #${activeArtLayerIdx() + 1}`);
     });
     gal.appendChild(t);
@@ -3724,7 +3560,7 @@ function downloadScoringJson() {
 
 // An imported file is staged, not applied: the owner reviews it in the Weights tab, then Applies.
 async function importScoringFile(e) {
-  closeMenus();
+  CloseMenus();
   const file = e.target.files?.[0];
   if (!file) return;
   try {
@@ -3755,7 +3591,7 @@ async function openSavedConfig() {
     if (!data.scoringExists) { Toast('Nothing saved yet: Save first'); return; }
     // The saved config carries the name sets beside the weights: the sets join the list, the weights are staged.
     const saved = SplitSavedConfig(data.scoring);
-    if (saved.nameSets.length) { state.nameSets = MergeNameSets(state.nameSets, saved.nameSets); storeNameSets(); renderNameSetsList(); }
+    if (saved.nameSets.length) { state.nameSets = MergeNameSets(state.nameSets, saved.nameSets); StoreNameSets(); RenderNameSetsList(); }
     stageWholeScoring(saved.scoring, 'the saved config');
   } catch (err) {
     Toast(`Open saved failed: ${err.message}`);
@@ -3947,7 +3783,7 @@ function refreshGalleryArtSoon() {
   if (StudioUi.artGalleryFrame !== null) return;
   StudioUi.artGalleryFrame = requestAnimationFrame(() => {
     StudioUi.artGalleryFrame = null;
-    if (state.artTarget === 'items') renderItemsGrid(); else renderCardsGrid();
+    if (state.artTarget === 'items') renderItemsGrid(); else RenderCardsGrid();
   });
 }
 
@@ -3976,8 +3812,8 @@ export function SyncAllViews() {
   populateRankFilter();
   populateCardOptions();
   populateAddFeatureDropdown();
-  renderCardsGrid();
-  renderInspector();
+  RenderCardsGrid();
+  RenderInspector();
   renderItemsGrid();
   renderItemInspector();
   renderWeights();
@@ -4009,7 +3845,7 @@ function menuParts(menu) {
   return { button, panel: document.getElementById(button.getAttribute('aria-controls')) };
 }
 
-function closeMenus(except = null) {
+export function CloseMenus(except = null) {
   document.querySelectorAll('.studio-menu').forEach((menu) => {
     if (menu === except || (except && menu.contains(except))) return;
     const { button, panel } = menuParts(menu);
@@ -4028,7 +3864,7 @@ function setupMenus() {
     const focusable = () => [...panel.querySelectorAll('button:not(:disabled), a[href], label[tabindex], input:not([type="hidden"]), select')].filter(node => node.getClientRects().length);
     const open = () => {
       const opening = panel.hidden;
-      closeMenus(menu);
+      CloseMenus(menu);
       panel.hidden = !opening;
       button.setAttribute('aria-expanded', String(opening));
       if (opening) { refreshCommandStates(); focusable()[0]?.focus(); }
@@ -4040,12 +3876,12 @@ function setupMenus() {
         e.preventDefault();
         const headings = [...document.querySelectorAll('#studio-menubar > .studio-menu > button')];
         const i = headings.indexOf(button), next = headings[(i + (e.key === 'ArrowRight' ? 1 : headings.length - 1)) % headings.length];
-        closeMenus(); next?.focus();
+        CloseMenus(); next?.focus();
       }
     });
     // Picking an action closes the menu; the path field, Load and the auto-save toggle keep it open.
     panel.addEventListener('click', (e) => {
-      if (e.target.closest('button.menu-item, a.menu-item') && !e.target.closest('button[aria-haspopup]')) closeMenus();
+      if (e.target.closest('button.menu-item, a.menu-item') && !e.target.closest('button[aria-haspopup]')) CloseMenus();
     });
     panel.addEventListener('keydown', e => {
       if (e.target.closest('.studio-menu-panel') !== panel) return;
@@ -4065,9 +3901,9 @@ function setupMenus() {
     });
   });
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.studio-menu')) closeMenus();
+    if (!e.target.closest('.studio-menu')) CloseMenus();
   });
-  document.addEventListener('focusin', e => { if (!e.target.closest('.studio-menu')) closeMenus(); });
+  document.addEventListener('focusin', e => { if (!e.target.closest('.studio-menu')) CloseMenus(); });
 }
 
 function setCustomizationView(view) {
@@ -4108,7 +3944,7 @@ function setupStudioMenubar() {
   const moveLabel = (name, id) => {
     const input = document.getElementById(id), label = input?.closest('label'); if (!label) return;
     label.classList.add('menu-item'); label.tabIndex = 0; label.setAttribute('role', 'menuitem'); panel(name).append(label);
-    label.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); input.click(); closeMenus(); } });
+    label.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); input.click(); CloseMenus(); } });
   };
   const group = (name, text) => { const heading = document.createElement('div'); heading.className = 'studio-menu-group-label'; heading.textContent = text; panel(name).append(heading); };
   const command = (name, id, text, action) => { const button = document.createElement('button'); button.id = id; button.type = 'button'; button.className = 'menu-item'; button.setAttribute('role', 'menuitem'); button.textContent = text; button.addEventListener('click', action); panel(name).append(button); };
@@ -4123,7 +3959,7 @@ function setupStudioMenubar() {
     () =>
     {
       // Focus goes back to the File heading, as Escape and the other menu commands do.
-      closeMenus();
+      CloseMenus();
       document.getElementById(fileMenuHeadingId).focus();
       saveStudioFiles();
     },
@@ -4245,7 +4081,7 @@ function setupShortcuts() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (anyMenuOpen()) {
-        closeMenus();
+        CloseMenus();
         return;
       }
       if (document.body.classList.contains('inspector-open') && !document.querySelector('dialog[open]')) {
@@ -4335,7 +4171,7 @@ function setupFilterPanel() {
   });
   document.getElementById('btn-card-filters-reset').addEventListener('click', () => {
     for (const id of ['filter-type', 'filter-class', 'filter-rank', 'filter-shift', 'filter-deck']) document.getElementById(id).value = 'all';
-    updateFilterCount(); renderCardsGrid();
+    updateFilterCount(); RenderCardsGrid();
   });
 }
 
@@ -4392,7 +4228,7 @@ function closeInspectorSheet() {
 // ---------------------------------------------------------------------------
 function wireEvents() {
   setupMenus();
-  wireNameSets();
+  WireStudioModule('nameSetsUi');
   WireStudioModule('draft');
   setupShortcuts();
   setupFilterPanel();
@@ -4463,15 +4299,15 @@ function wireEvents() {
   });
 
   // Filters & view toggle: the search box filters as you type, selects on change (one render each).
-  document.getElementById('card-search').addEventListener('input', renderCardsGrid);
+  document.getElementById('card-search').addEventListener('input', RenderCardsGrid);
   ['filter-type', 'filter-class', 'filter-rank', 'filter-shift'].forEach((id) => {
     document.getElementById(id).addEventListener('change', () => {
       updateFilterCount();
-      renderCardsGrid();
+      RenderCardsGrid();
     });
   });
-  document.getElementById('view-grid').addEventListener('click', () => { state.viewMode = 'grid'; document.getElementById('view-grid').classList.add('is-active'); document.getElementById('view-single').classList.remove('is-active'); renderCardsGrid(); });
-  document.getElementById('view-single').addEventListener('click', () => { state.viewMode = 'single'; document.getElementById('view-single').classList.add('is-active'); document.getElementById('view-grid').classList.remove('is-active'); renderCardsGrid(); });
+  document.getElementById('view-grid').addEventListener('click', () => { state.viewMode = 'grid'; document.getElementById('view-grid').classList.add('is-active'); document.getElementById('view-single').classList.remove('is-active'); RenderCardsGrid(); });
+  document.getElementById('view-single').addEventListener('click', () => { state.viewMode = 'single'; document.getElementById('view-single').classList.add('is-active'); document.getElementById('view-grid').classList.remove('is-active'); RenderCardsGrid(); });
 
   // New / Duplicate / Reset / Delete card (the last three live in Card Basics' ⋯ menu)
   // New card and the Add card tile open the picker: Blank (today's New), then card templates.
@@ -4486,7 +4322,7 @@ function wireEvents() {
     PushHistory();
     const copy = NormalizeStudioCard({ ...Clone(src), id: `custom.copy_${Date.now().toString(36)}`, name: `${src.name} (Copy)`, _custom: true, _edited: true, _autoName: true });
     state.cards.unshift(copy);
-    renderCardsGrid();
+    RenderCardsGrid();
     selectStudioCard(copy.id, SelectionOptions.Reveal);
     SaveDraft();
     Toast(`Duplicated "${src.name}"`);
@@ -4502,8 +4338,8 @@ function wireEvents() {
     studioCardOverrides.delete(orig.id);
     studioCardOverrides.delete(`${LIVE_ID_PREFIX}${orig.id}`);
     if (state.scoring.overrides) delete state.scoring.overrides[orig.id];
-    renderCardsGrid();
-    renderInspector();
+    RenderCardsGrid();
+    RenderInspector();
     SaveDraft();
     Toast(`Reverted "${orig.name}" to repo baseline`);
   });
@@ -4998,7 +4834,7 @@ function wireEvents() {
     if (e.target.dataset.lDel !== undefined) layers.splice(idx, 1);
     renderArtTab();
     if (state.artTarget === 'items') { renderItemsGrid(); renderItemInspector(); }
-    else { renderCardsGrid(); renderInspector(); }
+    else { RenderCardsGrid(); RenderInspector(); }
     SaveDraft();
   });
   // Typing and slider drags in a layer record one undo step per focus.
@@ -5015,7 +4851,7 @@ function wireEvents() {
   document.getElementById('art-layers-list').addEventListener('change', () => {
     layerEditHistoryPushed = false;
     if (state.artTarget === 'items') renderItemsGrid();
-    else renderCardsGrid();
+    else RenderCardsGrid();
   });
   document.getElementById('btn-save-art').addEventListener('click', async () => {
     try {
@@ -5182,7 +5018,7 @@ async function boot() {
   selectStudioItem(state.items[0]?.key, SelectionOptions.Deferred);
   // Default names are the repo's authored names, taken before any draft is restored.
   state.defaultNameSet = DefaultNameSet(state.cards);
-  loadStoredNameSets();
+  LoadStoredNameSets();
   selectStudioCard(state.cards[0]?.id, SelectionOptions.Deferred);
   state.repoArtLayers = Clone(state.artLayers);
   state.repoItemArtLayers = Clone(state.itemArtLayers);
@@ -5217,7 +5053,7 @@ async function boot() {
     pushHistory: PushHistory,
     saveDraft: SaveDraft,
     syncAllViews: SyncAllViews,
-    renderCardsGrid,
+    renderCardsGrid: RenderCardsGrid,
     renderItemsGrid,
     onDeckFilterChange: ({ id, manage }) => {
       updateFilterCount(); updateItemFilterCount();

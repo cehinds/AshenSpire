@@ -92,10 +92,10 @@
     },
     {
       "id": "inspector-no-first-card-fallback",
-      "inFunction": "renderInspector",
+      "inFunction": "RenderInspector",
       "pattern": "state\\.(cards|items)\\[0\\]",
       "count": 0,
-      "why": "renderInspector never falls back to the first entity."
+      "why": "RenderInspector never falls back to the first entity."
     },
     {
       "id": "item-inspector-no-first-item-fallback",
