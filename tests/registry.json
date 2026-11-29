@@ -420,6 +420,96 @@
         "actionCosts": "content/source/actionCosts.json"
       },
       "criteria": {}
+    },
+    "generatedFilesCurrent": {
+      "$note": "Each generated file matches what its generator builds now: every generator's --check exits 0. The list follows checkSteps in tools/owner/ownerTools.json.",
+      "check": "generatedFilesCurrent",
+      "category": "tooling",
+      "lane": "discovered",
+      "on": true,
+      "configs": {},
+      "criteria": {
+        "detailLines": 3,
+        "commands": [
+          {
+            "name": "enemySheets",
+            "argv": [
+              "tools/enemy-sheets.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "configBuild",
+            "argv": [
+              "tools/config-build.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "tokensCss",
+            "argv": [
+              "tools/tokens-css.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "contentBuild",
+            "argv": [
+              "tools/content-build.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "enemyLevelCards",
+            "argv": [
+              "tools/enemy-level-cards.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "gameConfig",
+            "argv": [
+              "tools/game-config.mjs",
+              "check"
+            ]
+          },
+          {
+            "name": "buildGame",
+            "argv": [
+              "tools/build-game.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "combatPowerReport",
+            "argv": [
+              "tools/combat-power-report.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "levelLists",
+            "argv": [
+              "tools/level-lists.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "derivedTables",
+            "argv": [
+              "tools/derived-tables.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "readmeSync",
+            "argv": [
+              "tools/readme-sync.mjs",
+              "--check"
+            ]
+          }
+        ]
+      }
     }
   },
   "files": {
