@@ -6767,6 +6767,23 @@
         "the JSON view hides locked keys and an edit puts them back in place": true
       }
     },
+    "tests/content-editor-form-kit.test.mjs": {
+      "category": "content",
+      "$note": "The Game content form kit: option sources, field problems, sourced dropdowns, number or token",
+      "on": true,
+      "tests": {
+        "option sources read fixed lists, file ids, a section and keys inside the entry": true,
+        "problems sit at a path, show under their parent, and a field fix clears them": true,
+        "leaving a form drops refused typing but keeps a wrong stored value": true,
+        "slots mark the control red and list messages on the line under the field": true,
+        "a sourced dropdown lists the file, flags an unlisted value and omits a blank choice": true,
+        "a fixed dropdown keeps its old shape: no blank choice and no problems": true,
+        "number or token takes a number or a listed token and refuses anything else": true,
+        "wording inserts a picked token at the cursor and previews it filled": true,
+        "a checkbox writes true or false": true,
+        "the Cards status dropdown reads statuses.json and lists every status cards use": true
+      }
+    },
     "tests/content-editor-gate.test.mjs": {
       "category": "content",
       "$note": "The server gate: a check waits for saves in flight, and saves wait for a running check.",
@@ -6836,6 +6853,16 @@
       "on": true,
       "tests": {
         "each added row gets a key no other row uses, and entered values are kept": true
+      }
+    },
+    "tests/content-editor-usage.test.mjs": {
+      "category": "content",
+      "$note": "Where used: which saved entries name an id, the per-file cache, and the /__content/ route.",
+      "on": true,
+      "tests": {
+        "lists every entry that names an id, by value, prefix or key, never itself": true,
+        "keeps a file cached until it changes or is forgotten": true,
+        "the usage route answers, refuses a missing id and sees a save at once": true
       }
     },
     "tests/content-expansion-equipment.test.mjs": {
@@ -14601,6 +14628,8 @@
         "a missing selector is rejected": true,
         "count needs a bound; text needs includes or matches": true,
         "a scene with no success check, or a bad action, is rejected": true,
+        "editorWrite must be a boolean": true,
+        "fill needs a selector and text; select needs a selector and a value": true,
         "visible / hidden": true,
         "count bounds": true,
         "text includes and matches": true,
@@ -16676,6 +16705,21 @@
         "active run capabilities win over a future new-game choice": true,
         "both standalone and in-run overlay settings receive the active profile context": true,
         "the flask setting is filed under the Interface window, section Map & HUD, not Rewards": true
+      }
+    },
+    "tests/settings-compact-rows.test.mjs": {
+      "category": "ui",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "settings row hint: ${hintCase.name}": true,
+        "steady status lines are visually hidden, event lines stay drawn": true,
+        "MarkStatusEvent sets and clears the event marker": true,
+        "fullscreen and art status events are marked so they stay drawn": true,
+        "an unsupported fullscreen row draws its reason on first render": true,
+        "renderSettings watches row hints and stops watching on cleanup": true,
+        "phone choice rows keep label and choices on one line": true,
+        "fullscreen status lines read their words from uiStrings": true
       }
     },
     "tests/settings-default-choice.test.mjs": {
