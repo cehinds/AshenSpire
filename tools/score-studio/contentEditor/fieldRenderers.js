@@ -6,6 +6,8 @@ import { NumberOrTokenRenderer, WordingRenderer } from './formKit/tokenInputs.js
 import { JsonRenderer } from './jsonRenderer.js';
 import { ListRenderer, ObjectsRenderer } from './listRenderers.js';
 import { MapRenderer } from './mapRenderer.js';
+import { FeaturePartsRenderer, FeatureValuesRenderer } from './mechanics/featureLineRenderers.js';
+import { FeatureRulesRenderer } from './mechanics/featureRulesRenderer.js';
 import {
     BooleanRenderer,
     ScalarRenderer,
@@ -22,6 +24,9 @@ const RENDERER_TYPES = {
     objects: ObjectsRenderer,
     map: MapRenderer,
     json: JsonRenderer,
+    featureValues: FeatureValuesRenderer,
+    featureParts: FeaturePartsRenderer,
+    featureRules: FeatureRulesRenderer,
 };
 const keepControl = (control) => control;
 

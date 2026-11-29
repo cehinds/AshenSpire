@@ -240,3 +240,16 @@ test('a derived value can use an earlier derived value', () =>
     const ward = built.catalog.features.ward;
     assert.equal(ward.derived.doubleDecayHp, ward.derived.decayHp * 2);
 });
+
+test('a status feature without a statusId is named', () =>
+{
+    const codes = problemCodes(feature =>
+    {
+        if (feature.id === 'ward')
+        {
+            delete feature.statusId;
+        }
+        return feature;
+    });
+    assert.ok(codes.includes(FeatureProblemCodes.missingStatusId));
+});
