@@ -1,6 +1,4 @@
 # Rallying Standard (`status.rallyingStandard`)
-At the start of your turn: gain 1 Strength and take 1 damage (per stack).
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Rallying Standard gives its holder Strength at the start of each turn and costs it HP, by its stacks.
+- Rules: At the start of its turn: it gains Strength equal to its Rallying Standard stacks, then lose HP equal to its Rallying Standard stacks, past Block.
+- Edit `content/source/features/classBuffs/rallyingStandard.json` (or Score Studio, Game content, Mechanics). This folder is generated.

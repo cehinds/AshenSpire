@@ -803,6 +803,12 @@
       "folder": "content/source/features/damageOverTime"
     },
     {
+      "id": "mechanicsClassBuffs",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Class buffs",
+      "folder": "content/source/features/classBuffs"
+    },
+    {
       "id": "wording",
       "kind": "wording",
       "label": "Wording",

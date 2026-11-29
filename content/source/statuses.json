@@ -268,40 +268,7 @@
     "tooltip": "At the start of your turn: lose 2 HP per stack, gain 1 Energy per stack, then Madness clears."
   },
   { "id": "staggered", "$feature": "staggered", "part": "status" },
-  {
-    "id": "rallyingStandard",
-    "name": "Rallying Standard",
-    "icon": "combat",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "ownerTurnStart",
-        "do": [
-          {
-            "op": "applyStatus",
-            "target": "owner",
-            "status": "strength",
-            "stacks": {
-              "f": "stacks",
-              "status": "rallyingStandard",
-              "of": "owner"
-            }
-          },
-          {
-            "op": "loseHp",
-            "target": "owner",
-            "amount": {
-              "f": "stacks",
-              "status": "rallyingStandard",
-              "of": "owner"
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "At the start of your turn: gain 1 Strength and take 1 damage (per stack)."
-  },
+  { "id": "rallyingStandard", "$feature": "rallyingStandard", "part": "status" },
   {
     "id": "rallyingStandardUp",
     "name": "Rallying Standard+",
@@ -716,72 +683,8 @@
     ],
     "tooltip": "Whenever an enemy dies, heal 8 HP per stack."
   },
-  {
-    "id": "stigmata",
-    "name": "Stigmata",
-    "icon": "health",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "hpLost",
-        "if": {
-          "p": "eventTargetIsOwner"
-        },
-        "do": [
-          {
-            "op": "heal",
-            "target": "owner",
-            "amount": {
-              "f": "mul",
-              "args": [
-                2,
-                {
-                  "f": "stacks",
-                  "status": "stigmata",
-                  "of": "owner"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "Whenever you lose HP, heal 2 HP per stack."
-  },
-  {
-    "id": "zealotry",
-    "name": "Zealotry",
-    "icon": "poise",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "hpLost",
-        "if": {
-          "p": "eventTargetIsOwner"
-        },
-        "do": [
-          {
-            "op": "damage",
-            "target": "randomEnemy",
-            "amount": {
-              "f": "mul",
-              "args": [
-                3,
-                {
-                  "f": "stacks",
-                  "status": "zealotry",
-                  "of": "owner"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "Whenever you lose HP, deal 3 damage to a random enemy per stack."
-  },
+  { "id": "stigmata", "$feature": "stigmata", "part": "status" },
+  { "id": "zealotry", "$feature": "zealotry", "part": "status" },
   {
     "id": "emberTide",
     "name": "Ember Tide",
@@ -886,39 +789,7 @@
     ],
     "tooltip": "Your attacks apply 2 extra Bleed per hit this turn."
   },
-  {
-    "id": "ironVow",
-    "name": "Iron Vow",
-    "icon": "block",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "hpLost",
-        "if": {
-          "p": "eventTargetIsOwner"
-        },
-        "do": [
-          {
-            "op": "block",
-            "target": "owner",
-            "amount": {
-              "f": "mul",
-              "args": [
-                3,
-                {
-                  "f": "stacks",
-                  "status": "ironVow",
-                  "of": "owner"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "Whenever you lose HP, gain 3 Block per stack."
-  },
+  { "id": "ironVow", "$feature": "ironVow", "part": "status" },
   {
     "id": "bulwarkEcho",
     "name": "Shieldwall Echo",

@@ -6,12 +6,15 @@
     "featureId": "Another feature's id.",
     "modelField": "A field of this feature's model.",
     "entity": "Who it happens to.",
-    "quantity": "A number the engine changes, from the quantities list."
+    "quantity": "A number the engine changes, from the quantities list.",
+    "cardType": "A card type, such as skill or attack."
   },
   "entities": [
     "self",
     "target",
-    "source"
+    "source",
+    "allEnemies",
+    "randomEnemy"
   ],
   "methods": {
     "block": {
@@ -253,6 +256,145 @@
         "percent": "number"
       },
       "runs": "src/engine/elementIdentity.js ElementTurnStart"
+    },
+    "ifItIsTarget": {
+      "kind": "condition",
+      "label": "Only when it happens to it",
+      "sentence": "only if this happens to it",
+      "params": {},
+      "runs": "src/engine/triggers.js evalPredicate"
+    },
+    "ifItIsSource": {
+      "kind": "condition",
+      "label": "Only when it did it",
+      "sentence": "only if it did this",
+      "params": {},
+      "runs": "src/engine/triggers.js evalPredicate"
+    },
+    "ifAttack": {
+      "kind": "condition",
+      "label": "Only for an attack",
+      "sentence": "only for an attack",
+      "params": {},
+      "runs": "src/engine/triggers.js evalPredicate"
+    },
+    "ifStatusIs": {
+      "kind": "condition",
+      "label": "Only for one status",
+      "sentence": "only for {status}",
+      "params": {
+        "status": "featureId"
+      },
+      "runs": "src/engine/triggers.js evalPredicate"
+    },
+    "ifStatusIsEither": {
+      "kind": "condition",
+      "label": "Only for either status",
+      "sentence": "only for {status} or {otherStatus}",
+      "params": {
+        "status": "featureId",
+        "otherStatus": "featureId"
+      },
+      "runs": "src/engine/triggers.js evalPredicate"
+    },
+    "ifCardTypeIs": {
+      "kind": "condition",
+      "label": "Only for a card type",
+      "sentence": "only for a {cardType} card",
+      "params": {
+        "cardType": "cardType"
+      },
+      "runs": "src/engine/triggers.js evalPredicate"
+    },
+    "ifEveryNthCard": {
+      "kind": "condition",
+      "label": "Only every few cards",
+      "sentence": "only when the cards played this fight reach a multiple of {count}",
+      "params": {
+        "count": "number"
+      },
+      "runs": "src/engine/triggers.js evalPredicate"
+    },
+    "gainStatusByStacks": {
+      "kind": "op",
+      "label": "Gain a status by stacks",
+      "sentence": "{entity} gains {status} equal to its {feature} stacks",
+      "params": {
+        "entity": "entity",
+        "status": "featureId"
+      },
+      "runs": "engine/runtime/ops.json applyStatus"
+    },
+    "gainStatusPerStack": {
+      "kind": "op",
+      "label": "Gain a status per stack",
+      "sentence": "{entity} gains {amount} {status} for each stack",
+      "params": {
+        "entity": "entity",
+        "status": "featureId",
+        "amount": "number"
+      },
+      "runs": "engine/runtime/ops.json applyStatus"
+    },
+    "gainBlockPerStack": {
+      "kind": "op",
+      "label": "Gain Block per stack",
+      "sentence": "it gains {amount} Block for each stack",
+      "params": {
+        "amount": "number"
+      },
+      "runs": "engine/runtime/ops.json block"
+    },
+    "healAmountPerStack": {
+      "kind": "op",
+      "label": "Heal an amount per stack",
+      "sentence": "it heals {amount} HP for each stack",
+      "params": {
+        "amount": "number"
+      },
+      "runs": "engine/runtime/ops.json heal"
+    },
+    "loseHpAmountPerStack": {
+      "kind": "op",
+      "label": "Lose an amount of HP per stack",
+      "sentence": "it loses {amount} HP for each stack, past Block",
+      "params": {
+        "amount": "number"
+      },
+      "runs": "engine/runtime/ops.json loseHp"
+    },
+    "damagePerStack": {
+      "kind": "op",
+      "label": "Deal damage per stack",
+      "sentence": "{entity} takes {amount} damage for each stack",
+      "params": {
+        "entity": "entity",
+        "amount": "number"
+      },
+      "runs": "engine/runtime/ops.json damage"
+    },
+    "gainEnergyByStacks": {
+      "kind": "op",
+      "label": "Gain Energy by stacks",
+      "sentence": "it gains Energy equal to its {feature} stacks",
+      "params": {},
+      "runs": "engine/runtime/ops.json gainEnergy"
+    },
+    "drawByStacks": {
+      "kind": "op",
+      "label": "Draw by stacks",
+      "sentence": "it draws cards equal to its {feature} stacks",
+      "params": {},
+      "runs": "engine/runtime/ops.json draw"
+    },
+    "drawCards": {
+      "kind": "op",
+      "label": "Draw cards",
+      "sentence": "it draws {amount} card(s)",
+      "params": {
+        "amount": "number"
+      },
+      "runs": "engine/runtime/ops.json draw"
     }
   },
   "quantities": {
