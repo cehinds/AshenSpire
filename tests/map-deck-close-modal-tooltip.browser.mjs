@@ -50,8 +50,16 @@ async function checkDeckCloseReturnsToMap(page, label)
     await page.waitForSelector(SELECTORS.deckView);
     await page.click(SELECTORS.deckClose);
     await page.waitForTimeout(SETTLE_MS);
-    assert.equal(await page.evaluate(isShown, SELECTORS.deckView), false, `${label}: deck view closed`);
-    assert.equal(await page.evaluate(isShown, SELECTORS.armoury), false, `${label}: no Armoury after close`);
+    assert.equal(
+        await page.evaluate(isShown, SELECTORS.deckView),
+        false,
+        `${label}: deck view closed`
+    );
+    assert.equal(
+        await page.evaluate(isShown, SELECTORS.armoury),
+        false,
+        `${label}: no Armoury after close`
+    );
     assert.equal(await page.evaluate(isShown, SELECTORS.map), true, `${label}: the map is back`);
 }
 
@@ -61,11 +69,19 @@ async function checkModalHidesMapTooltip(page, label)
     const box = await node.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.waitForTimeout(TOOLTIP_WAIT_MS);
-    assert.equal(await page.evaluate(isShown, SELECTORS.openTip), true, `${label}: node tooltip opens`);
+    assert.equal(
+        await page.evaluate(isShown, SELECTORS.openTip),
+        true,
+        `${label}: node tooltip opens`
+    );
     await page.keyboard.press(ARMOURY_KEY);
     await page.waitForSelector(SELECTORS.armoury);
     await page.waitForTimeout(TOOLTIP_WAIT_MS);
-    assert.equal(await page.evaluate(isShown, SELECTORS.openTip), false, `${label}: no tooltip over the Armoury`);
+    assert.equal(
+        await page.evaluate(isShown, SELECTORS.openTip),
+        false,
+        `${label}: no tooltip over the Armoury`
+    );
 }
 
 const server = process.env.BASE_URL
