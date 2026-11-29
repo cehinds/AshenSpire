@@ -8374,6 +8374,20 @@
         "rules saved without the key keep rolling reads from the start of the fight": true
       }
     },
+    "tests/core-invulnerability.test.mjs": {
+      "category": "cards",
+      "$note": "Under the Core profile an Invulnerability or Decoy holder takes no direct damage and spends",
+      "on": true,
+      "tests": {
+        "Core Invulnerability blocks damage: ${plantCase.id}": true,
+        "Core previews quote 0 HP against an Invulnerability holder, as the engine resolves": true,
+        "Core intent forecast shows 0 HP lost against an invulnerable player": true,
+        "Core intent forecast prices each planned move as its own prevention action": true,
+        "Core Counter forecast prices no return against a prevented action": true,
+        "Core prevention per action: ${plantCase.id}": true,
+        "Core Counter and prevention: ${counterCase.id}": true
+      }
+    },
     "tests/core-mana-policy.test.mjs": {
       "category": "cards",
       "$note": "",
@@ -8503,6 +8517,22 @@
         "dispatch: a player multi-hit pierce card on Block 40 loses 1 (one Pierce stack) per hit": true,
         "property: over a grid of damage, Block and Poise, pierce never lowers HP loss (Smash vs defensive included) and preview equals apply": true,
         "property: over multi-hit actions (2-4 hits, mixed damage, Ward on and off), pierce never lowers total HP loss and preview equals apply": true
+      }
+    },
+    "tests/core-prevention-rules.test.mjs": {
+      "category": "cards",
+      "$note": "Both values of each prevention setting, live and in previews: Evade first or prevention first,",
+      "on": true,
+      "tests": {
+        "Core prevention intent forecast: ${forecast.id}": true,
+        "Core prevention Counter forecast: ${forecast.id}": true,
+        "Core Counter answers landed contacts only: ${counterCase.id}": true,
+        "Core Counter forecast follows answerEvadedHits: ${forecastCase.id}": true,
+        "${status} tooltip follows the shipped spend setting": true,
+        "a new fight reads the shipped answerEvadedHits value": true,
+        "a fight saved before answerEvadedHits keeps answering evaded hits": true,
+        "Core prevention live: ${plantCase.id}": true,
+        "Core prevention preview (${name}): ${plantCase.id}": true
       }
     },
     "tests/core-rest-one-pick.test.mjs": {
@@ -11140,6 +11170,7 @@
         "Core wording fills its multiplier and loss from the run rules": true,
         "Core wording in a fight follows the coreStatus parts": true,
         "Precision loses the stacks its own feature value names, and play takes that many": true,
+        "the fading modifiers lose the run decay amount, and Precision its own loss": true,
         "Persistent stacks stay through the turn-start loss of any status": true,
         "the lifecycle wording names the run decay amount for a shared-clock status": true
       }
