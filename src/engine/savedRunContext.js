@@ -9,6 +9,7 @@ import {
 import { createRegistries } from '../model/registries.js';
 import { retiredProfileReason } from '../model/retiredProfile.js';
 import { validateContent } from '../model/validate.js';
+import { REPIN_REFUSED_STATE } from './save.js';
 
 const ACCEPTED_PREVIOUS_RUNTIMES = new Set(previousRuntimes);
 
@@ -30,7 +31,7 @@ const ACCEPTED_PREVIOUS_RUNTIMES = new Set(previousRuntimes);
  *     slot: number,
  *     options?: LoadRunOptions,
  * ) => Run | null} loadRun
- * @property {() => { reason: string | null }} runStatus
+ * @property {() => { reason: string | null, state?: string }} runStatus
  */
 
 /**
@@ -41,8 +42,15 @@ const ACCEPTED_PREVIOUS_RUNTIMES = new Set(previousRuntimes);
 
 /**
  * @template {SavedRunHeader} Run
- * @typedef {{ run: Run | null, reason: string | null, retiredReason?: string } |
- * { run: Run, registries: SaveContextRegistries, gameProfile: SavedProfile, configuration: SavedConfiguration, reason?: never }} SavedRunContext
+ * @typedef {{ run: Run | null, reason: string | null, retiredReason?: string, repinRefused?: string } |
+ * { run: Run, registries: SaveContextRegistries, gameProfile: SavedProfile, configuration: SavedConfiguration, reason?: never, repinRefused?: string }} SavedRunContext
+ */
+
+/**
+ * @typedef {object} ProfileLoad
+ * @property {SavedProfile} gameProfile
+ * @property {LoadRunOptions} loadOptions
+ * @property {NonNullable<SavedRunOptions['validate']>} validate
  */
 
 /**
@@ -59,7 +67,9 @@ function todaysProfileFor(savedProfile)
     }
     try
     {
-        return resolveGameProfile(savedProfile.author);
+        // An author object resolves through resolveGameAuthor, whatever the id-typed signature says.
+        const author = /** @type {any} */ (savedProfile.author);
+        return resolveGameProfile(author);
     }
     catch
     {
@@ -111,6 +121,80 @@ function repinTarget(manager, slot, savedProfile)
 }
 
 /**
+ * Load a slot on one profile and validate the content it builds.
+ * @template {SavedRunHeader} Run
+ * @param {SaveContextManager<Run>} manager
+ * @param {number} slot
+ * @param {ProfileLoad} profileLoad
+ * @returns {SavedRunContext<Run>}
+ */
+function loadOnProfile(manager, slot, { gameProfile, loadOptions, validate })
+{
+    /** @type {object} */
+    const authored = applyGameProfileToContent(contentBundle, gameProfile);
+    /** @type {SaveContextRegistries} */
+    const registries = bindGameProfileRegistries(createRegistries(authored), gameProfile);
+    const run = manager.loadRun(registries, slot, loadOptions);
+    if (!run)
+    {
+        return { run: null, reason: manager.runStatus().reason };
+    }
+
+    // The profile owns the mechanics. The run retains its opening settings.
+    const configuration = run.advancedConfigSnapshot || { schemaVersion: 1, overrides: {} };
+    const result = validate(gameProfile, configuration, authored);
+    if (!result.ok)
+    {
+        const first = result.errors[0];
+        const reason = first ? `${first.path}: ${first.msg}` : 'content validation failed';
+        throw new Error(`Invalid game profile ${gameProfile.id}: ${reason}`);
+    }
+    return { run, registries, gameProfile, configuration };
+}
+
+/**
+ * Try today's profile; a re-pin that fails loads the run on its own pin, as before re-pinning.
+ * @template {SavedRunHeader} Run
+ * @param {SaveContextManager<Run>} manager
+ * @param {number} slot
+ * @param {SavedProfile} repinProfile
+ * @param {SavedProfile} savedProfile
+ * @param {NonNullable<SavedRunOptions['validate']>} validate
+ * @returns {SavedRunContext<Run>}
+ */
+function loadRepinnedOrOwn(manager, slot, repinProfile, savedProfile, validate)
+{
+    let refusal;
+    try
+    {
+        const repinned = loadOnProfile(manager, slot, {
+            gameProfile: repinProfile,
+            loadOptions: { repinFrom: savedProfile.hash },
+            validate,
+        });
+        if (repinned.run || manager.runStatus().state !== REPIN_REFUSED_STATE)
+        {
+            return repinned;
+        }
+        refusal = repinned.reason;
+    }
+    catch (error)
+    {
+        refusal = error instanceof Error
+            ? error.message
+            : String(error);
+    }
+    const own = loadOnProfile(manager, slot, {
+        gameProfile: savedProfile,
+        loadOptions: {},
+        validate,
+    });
+    return own.run
+        ? { ...own, repinRefused: String(refusal) }
+        : own;
+}
+
+/**
  * Load a slot against its own Core 2 pin without installing a live context.
  * @template {SavedRunHeader} Run
  * @param {SaveContextManager<Run>} manager
@@ -139,29 +223,13 @@ export function LoadSavedRunContext(manager, slot, {
     const repinProfile = manager.hasRun(slot)
         ? repinTarget(manager, slot, savedProfile)
         : null;
-    /** @type {SavedProfile} */
-    const gameProfile = repinProfile || savedProfile || resolveGameProfile('default');
-    /** @type {object} */
-    const authored = applyGameProfileToContent(contentBundle, gameProfile);
-    /** @type {SaveContextRegistries} */
-    const registries = bindGameProfileRegistries(createRegistries(authored), gameProfile);
-    const loadOptions = repinProfile && savedProfile
-        ? { repinFrom: savedProfile.hash }
-        : {};
-    const run = manager.loadRun(registries, slot, loadOptions);
-    if (!run)
+    if (repinProfile && savedProfile)
     {
-        return { run: null, reason: manager.runStatus().reason };
+        return loadRepinnedOrOwn(manager, slot, repinProfile, savedProfile, validate);
     }
-
-    // The profile owns the mechanics. The run retains its opening settings.
-    const configuration = run.advancedConfigSnapshot || { schemaVersion: 1, overrides: {} };
-    const result = validate(gameProfile, configuration, authored);
-    if (!result.ok)
-    {
-        const first = result.errors[0];
-        const reason = first ? `${first.path}: ${first.msg}` : 'content validation failed';
-        throw new Error(`Invalid game profile ${gameProfile.id}: ${reason}`);
-    }
-    return { run, registries, gameProfile, configuration };
+    return loadOnProfile(manager, slot, {
+        gameProfile: savedProfile || resolveGameProfile('default'),
+        loadOptions: {},
+        validate,
+    });
 }

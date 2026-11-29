@@ -9,6 +9,7 @@ import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { createMemoryStorage, createSaveManager, runKey } from '../src/engine/save.js';
 import { LoadSavedRunContext } from '../src/engine/savedRunContext.js';
+import { CreateSaveTransfer } from '../src/engine/saveTransfer.js';
 import {
     applyGameProfileToContent,
     bindGameProfileRegistries,
@@ -337,10 +338,10 @@ test('a re-pinned run keeps the kit it was born with when the class loadout move
     assert.equal(nextFight(reloaded).gameProfile.hash, current.hash);
 });
 
-test('a re-pinned run holding a card the new profile dropped is archived as a dangling id', () =>
+function droppedCardSlot()
 {
     const oldProfile = oldCatalogProfile(withDroppedCard);
-    const { manager } = savedSlot(oldProfile, {
+    const slot = savedSlot(oldProfile, {
         editRun: (run) =>
         {
             run.deck.push({
@@ -350,8 +351,28 @@ test('a re-pinned run holding a card the new profile dropped is archived as a da
             });
         },
     });
-    const context = LoadSavedRunContext(manager, SLOT);
-    assert.equal(context.run, null);
-    assert.equal(manager.runStatus().state, 'archived');
-    assert.match(String(context.reason), /dangling id/);
+    return {
+        ...slot,
+        oldProfile,
+    };
+}
+
+test('a re-pin that cannot load keeps the run on its own pin, nothing archived', () =>
+{
+    const { storage, manager, oldProfile } = droppedCardSlot();
+    const context = assertKeptOwnPin(storage, manager, oldProfile);
+    assert.match(String(context.repinRefused), /dangling id/);
+    assert.equal(manager.listArchives().length, 0);
+    assert.ok(context.run.deck.some((card) => card.cardId === DROPPED_CARD_ID));
+});
+
+test('a save import with a run the re-pin cannot load is accepted on its own pin', () =>
+{
+    const { storage } = droppedCardSlot();
+    const backup = CreateSaveTransfer(storage).CreateBackup();
+    const target = createMemoryStorage();
+    assert.deepEqual(CreateSaveTransfer(target).Restore(backup), { ok: true });
+    const context = LoadSavedRunContext(createSaveManager(target), SLOT);
+    assert.ok(context.run, context.reason);
+    assert.match(String(context.repinRefused), /dangling id/);
 });

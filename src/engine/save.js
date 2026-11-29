@@ -72,6 +72,8 @@ import {
 
 // RUN_KEY, RUN_ARCHIVE_KEY, SLOTS and runKey live in saveArchive.js (re-exported below).
 const HISTORY_LIMIT = 20;
+// A re-pinned load that failed: nothing archived, the slot untouched, the caller loads the old pin.
+export const REPIN_REFUSED_STATE = 'repin-refused';
 const REPIN_WHY = "an old run moved onto this build's game profile: "
   + "its rules are today's, its own state kept";
 
@@ -555,6 +557,29 @@ export function createSaveManager(
       let pinned = null;
       let parsedForProfile = null;
       let repinning = false;
+      // A re-pinned load never archives: the run loaded fine on its own pin before this build.
+      const refuseLoad = (reason, loadedRun) =>
+      {
+        const ledger = readLedger(loadedRun, { currentSchemaVersion: RUN_SCHEMA_VERSION });
+        if (repinning)
+        {
+          runStatusRecord = {
+            state: REPIN_REFUSED_STATE,
+            reason,
+            ledger,
+            archiveId: null,
+          };
+          return null;
+        }
+        const archiveId = archive(json, reason, slot);
+        runStatusRecord = {
+          state: 'archived',
+          reason,
+          ledger,
+          archiveId,
+        };
+        return null;
+      };
       try { parsedForProfile = JSON.parse(json); } catch { /* Legacy malformed JSON follows the existing archive path below. */ }
       try {
         // A reference (`gameProfileRef`) resolves from THIS build's catalog; one
@@ -577,7 +602,10 @@ export function createSaveManager(
           throw new Error(`retired game mode: ${retiredProfileReason(null)}`);
         }
       } catch (error) {
-        runStatusRecord = { state: 'profile-mismatch', reason: error.message, ledger: null };
+        const state = repinning
+          ? REPIN_REFUSED_STATE
+          : 'profile-mismatch';
+        runStatusRecord = { state, reason: error.message, ledger: null };
         return null;
       }
       // A run written by a NEWER build: refuse AND PRESERVE, the run-side twin
@@ -820,9 +848,7 @@ export function createSaveManager(
         }
       } catch (e) {
         const reason = e && e.message ? e.message : 'corrupt save';
-        const archiveId = archive(json, reason, slot);
-        runStatusRecord = { state: 'archived', reason, ledger: readLedger(run, { currentSchemaVersion: RUN_SCHEMA_VERSION }), archiveId };
-        return null;
+        return refuseLoad(reason, run);
       }
       const contentChanged = run.contentVersion !== registries.contentVersion;
       // A re-pin checks every held id against the new profile even when the content stamp is unchanged.
@@ -833,9 +859,7 @@ export function createSaveManager(
           (run.flasks || []).find((f) => !registries.flasks.has(f.flaskId));
         if (dangling) {
           const reason = `contentVersion ${run.contentVersion} → ${registries.contentVersion}: dangling id`;
-          const archiveId = archive(json, reason, slot);
-          runStatusRecord = { state: 'archived', reason, ledger: readLedger(run, { currentSchemaVersion: RUN_SCHEMA_VERSION }), archiveId };
-          return null;
+          return refuseLoad(reason, run);
         }
         // Ids all still resolve: the run survives the content patch.
         if (contentChanged)
@@ -1057,9 +1081,7 @@ export function createSaveManager(
         delete run.migratedFromRunSchemaVersion;
       } catch (e) {
         const reason = e && e.message ? e.message : 'invalid derived-stat snapshot';
-        const archiveId = archive(json, reason, slot);
-        runStatusRecord = { state: 'archived', reason, ledger: readLedger(run, { currentSchemaVersion: RUN_SCHEMA_VERSION }), archiveId };
-        return null;
+        return refuseLoad(reason, run);
       }
       // The door closes. Everything after this — a whole climb of stampDeck
       // calls — records nothing, by design.
