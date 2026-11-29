@@ -34,7 +34,7 @@ function featureCatalog()
 function recordedHistory(catalog, hostRuntime)
 {
     return {
-        ...ParseRuntimeHistory(null),
+        ...ParseRuntimeHistory(null, catalog),
         hostRuntimes: [
             {
                 hash: hostRuntime,

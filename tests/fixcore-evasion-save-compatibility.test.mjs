@@ -25,7 +25,8 @@ const preRegistryRuntime = 'sha256:777939d6ee4065a02491fcd7ff21fc2d9f44271a0d7f1
 const registryRuntime = 'sha256:c77d4f30494cb821fc66b9b9ef19b91fbb2c699633fe0137b72ab89d261ec831';
 const preScalingRuntime = 'sha256:eff6f5c38dcdba3c78d012bf55c8baf6fe703f664bc3f3416244b15d1fa07216';
 // The build keeps the lock and runtime-history.json together, so the lock names the host.
-const gameLock = JSON.parse(readFileSync(new URL('../games/ashenspire/game.lock.json', import.meta.url), 'utf8'));
+const gameLockUrl = new URL('../games/ashenspire/game.lock.json', import.meta.url);
+const gameLock = JSON.parse(readFileSync(gameLockUrl, 'utf8'));
 const catalogRuntime = gameLock.profiles.default.runtimeHash;
 const preRegistrySave = () => gunzipSync(readFileSync(new URL('./fixtures/pre-registry-dev-7dff4b03-save.json.gz', import.meta.url))).toString('utf8');
 
