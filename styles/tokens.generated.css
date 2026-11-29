@@ -88,6 +88,8 @@
   --face-up: #205e2b;
   --face-down: #8d2424;
   --service-removal: #b9826b; /* The accent of the merchant's card removal service on its offer card. */
+  --card-ink: #291f16; /* Card body (rules) text. It is printed on the card's parchment panel, never on the dark frame. */
+  --card-panel: var(--parchment); /* The parchment panel's own fill under its art, so the body ink stays readable when the panel image is missing. */
 }
 /* colour theme: hiContrast */
 body.hi-contrast {
