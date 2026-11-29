@@ -1,0 +1,28 @@
+{
+  "id": "feature.block",
+  "tag": "feature.block",
+  "version": "1.0.0",
+  "family": "defense",
+  "label": "Block",
+  "description": "Block soaks attack damage before anything else and is gone at the start of its owner's next turn.",
+  "attaches": [
+    "entity"
+  ],
+  "files": {
+    "model": "model.schema.json",
+    "interface": "interface.json",
+    "service": "service.json",
+    "cases": "cases.json",
+    "guide": "guide.md"
+  },
+  "presentation": {
+    "icon": "feature.block"
+  },
+  "portability": "legacy",
+  "legacy": {
+    "file": "src/engine/gameProfileCombat.js",
+    "symbol": "PROTECTION_STAGE_HANDLERS"
+  },
+  "feature": "block",
+  "source": "content/source/features/defense/block.json"
+}

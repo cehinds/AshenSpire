@@ -10206,7 +10206,18 @@
         "two requirements that share a third keep a feature on": true,
         "a requirement loop is named and stops the build": true,
         "a broken derived formula is named, not thrown": true,
-        "a placeholder key that the part also sets is refused": true
+        "a placeholder key that the part also sets is refused": true,
+        "a derived value can use an earlier derived value": true
+      }
+    },
+    "tests/feature-mechanic-folders.test.mjs": {
+      "category": "general",
+      "$note": "Each feature's engine/mechanics folder is the one tools/mechanics-generate.mjs plans from its",
+      "on": true,
+      "tests": {
+        "every feature has one generated folder that matches its plan": true,
+        "a generated folder names its feature, so removing the feature deletes it": true,
+        "the guide lists each rule in plain words": true
       }
     },
     "tests/feature-modules.test.mjs": {

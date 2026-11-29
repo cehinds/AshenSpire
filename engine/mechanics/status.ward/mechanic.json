@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Ward",
-  "description": "While Ward is above 0, all damage goes to Poise first, then Block, then HP. Lose 1 stack at the start of your turn.",
+  "description": "Ward is a health buffer over HP. Hits meet Block first, then Ward soaks the rest 1:1 before Poise and HP.",
   "attaches": [
     "status"
   ],
@@ -18,10 +18,11 @@
   "presentation": {
     "icon": "status.ward"
   },
-  "authored": true,
   "portability": "legacy",
   "legacy": {
     "file": "src/engine/actions.js",
     "symbol": "gainMeterGuard"
-  }
+  },
+  "feature": "ward",
+  "source": "content/source/features/defense/ward.json"
 }
