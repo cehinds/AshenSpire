@@ -6815,6 +6815,8 @@
         "every section has a unique id, a label, and one file or folder the owner may edit": true,
         "every entry group of a file section points at data that is in the file": true,
         "every named field set exists and every field type has a renderer": true,
+        "every list value provider and option source a section names resolves": true,
+        "a section with list value providers fills every token of its list value": true,
         "the toolbar buttons, their classes and the check lock name only known things": true,
         "every API route sits under the API prefix": true
       }
@@ -7050,6 +7052,14 @@
         "a blank cell inherits from the row it extends": true,
         "flags name a token code does not pass and one no form uses; open calls are skipped": true,
         "the token picker offers what code passes first, then tokens other forms use": true
+      }
+    },
+    "tests/content-entries.test.mjs": {
+      "category": "content",
+      "$note": "Studio entries read and write their own item, even when its key holds dots (a file path).",
+      "on": true,
+      "tests": {
+        "an entry of an object-keyed section reads and writes the item under its own key": true
       }
     },
     "tests/content-expansion-equipment.test.mjs": {
@@ -16633,6 +16643,15 @@
         "outside Properties the column beside the card holds the view fields only when the composition root draws some": true,
         "the dock requires a selectCard callback instead of writing the active card itself": true,
         "filters that hide the active card keep it active; one notice with Clear brings its tile back": true
+      }
+    },
+    "tests/score-studio-face-amount.test.mjs": {
+      "category": "tooling",
+      "$note": "Owner rule: the Studio number is the card's own number, with no hidden multiplier.",
+      "on": true,
+      "tests": {
+        "a Necrotic card box shows its own amount, without the element stage": true,
+        "every typed Necrotic amount round-trips through the stored authored amount": true
       }
     },
     "tests/score-studio-focused-controller.test.mjs": {

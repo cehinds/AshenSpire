@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Merchant tabs stay readable** ([#3092](https://github.com/cehinds/AshenSpire/pull/3092), `0.7.5.257`). Merchant tab labels keep their size on the smallest phones and wrap to a second row instead of being cut off.
+- **Merchant tabs stay readable** ([#3092](https://github.com/cehinds/AshenSpire/pull/3092), `0.7.5.259`). Merchant tab labels keep their size on the smallest phones and wrap to a second row instead of being cut off.
+- **Switch tests on and off in Score Studio** ([#3098](https://github.com/cehinds/AshenSpire/pull/3098), `0.7.5.259`). Game content has Tests and Test categories sections with a checkbox and a reason for each test.
 - **Tools and tests read templates like the game** ([#3105](https://github.com/cehinds/AshenSpire/pull/3105), `0.7.5.257`). Every tool and test that reads cards or relics now fills in template values first, and a test stops raw reads coming back. Nothing changes in play.
 - **Studio damage box ignores Necrotic** ([#3093](https://github.com/cehinds/AshenSpire/pull/3093), `0.7.5.255`). A Necrotic card's amount box in Score Studio shows its own number again. Typing a number now keeps it.
 - **Mechanics in Score Studio** ([#3094](https://github.com/cehinds/AshenSpire/pull/3094), `0.7.5.253`). Score Studio's Game content tab has a Mechanics: Defense section. Tune each defense's values and rules, read them in plain words, see mistakes and the filled tooltip at once, and start a new one from a template.

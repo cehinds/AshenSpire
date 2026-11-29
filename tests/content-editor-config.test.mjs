@@ -4,9 +4,14 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { FillTemplate } from '../src/model/textTemplate.js';
 import { LookUpPath } from '../src/model/valuePath.js';
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { CreateFieldRenderers } from '../tools/score-studio/contentEditor/fieldRenderers.js';
+import {
+    IsListValueProvider,
+    ListTemplateValues,
+} from '../tools/score-studio/contentEditor/listValues.js';
 import { IsEditableContentPath, OWNER_TOOLS, REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { API_CONFIG, EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 
@@ -15,6 +20,7 @@ const SECTIONS = ResolveSections(EDITOR_CONFIG);
 const FIELD_SECTIONS = SECTIONS.filter((section) => !section.kind);
 const RENDERERS = CreateFieldRenderers(UI_CONFIG);
 const FOLDER_SEPARATOR = '/';
+const UNFILLED_TOKEN = /\{[\w.:]+\}/;
 
 function readRepoJson(path)
 {
@@ -103,6 +109,53 @@ test('every named field set exists and every field type has a renderer', () =>
             {
                 assert.ok(existsSync(join(REPO_ROOT, field.suggest.file)), field.suggest.file);
             }
+        }
+    }
+});
+
+test('every list value provider and option source a section names resolves', () =>
+{
+    for (const section of FIELD_SECTIONS)
+    {
+        for (const name of section.listValues || [])
+        {
+            assert.ok(IsListValueProvider(name), `${section.id}: list values ${name}`);
+        }
+        for (const field of sectionFields(section))
+        {
+            const sources = [
+                field.suggest,
+                field.keySuggest,
+                field.from,
+            ].filter(Boolean);
+            for (const source of sources.filter((candidate) => candidate.file))
+            {
+                const data = readRepoJson(source.file);
+                const path = source.path || '';
+                assert.ok(LookUpPath(data, path).found, `${section.id}: ${source.file} ${path}`);
+            }
+        }
+    }
+});
+
+test('a section with list value providers fills every token of its list value', () =>
+{
+    const withProviders = FIELD_SECTIONS.filter((section) => section.listValues?.length);
+    for (const section of withProviders)
+    {
+        const root = readRepoJson(section.file);
+        const group = section.entries.find((candidate) => candidate.each !== undefined);
+        const container = LookUpPath(root, group.each).value;
+        for (const key of Object.keys(container))
+        {
+            const entry = {
+                key,
+                View: () => container[key],
+                FileRoot: () => root,
+            };
+            const values = ListTemplateValues(section.listValues, entry);
+            const text = FillTemplate(section.listValue, values);
+            assert.ok(!UNFILLED_TOKEN.test(text), `${section.id}: ${key} gives "${text}"`);
         }
     }
 });
