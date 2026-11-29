@@ -1,5 +1,5 @@
 {
-  "$note": "Known-good and planted-bad cases for each data-driven checker, and runner cases. `patches` deep-merges into a temp copy of the named config; `failing` lists the item names that must fail, and nothing else may.",
+  "$note": "Known-good and planted-bad cases for each data-driven checker, and runner cases. `patches` deep-merges into a temp copy of the named config; `failing` lists the item names that must fail, and nothing else may. `lane` slow runs the case in tests/checker-cases-slow.test.mjs (a runner.lanes.slow file); a case without one runs in tests/checker-cases.test.mjs.",
   "checkers": [
     {
       "name": "cardLimitsRespected passes cards inside the limit",
@@ -114,6 +114,936 @@
         "parses › tests/fixtures/checkers/content/broken.json",
         "parses › tests/fixtures/checkers/content/nested/brokenNested.json",
         "note › tests/fixtures/checkers/content/unnoted.json › uncounted"
+      ]
+    },
+    {
+      "name": "enemiesMatchJson passes the shipped enemies whose ids start with a",
+      "check": "enemiesMatchJson",
+      "configs": {
+        "enemies": "games/ashenspire/packs/core/enemies/a*.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "fields": [
+          "level",
+          "hp",
+          "attributes",
+          "cards"
+        ]
+      },
+      "failing": []
+    },
+    {
+      "name": "enemiesMatchJson reports an enemy whose sheet HP and deck differ from the game",
+      "check": "enemiesMatchJson",
+      "configs": {
+        "enemies": "games/ashenspire/packs/core/enemies/ashRevenant.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "enemies": {
+          "stats": {
+            "hp": 999
+          },
+          "deck": [
+            "card:ashRevenant.cinderSlash",
+            "card:ashRevenant.reform",
+            "card:ashRevenant.advance"
+          ]
+        }
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "fields": [
+          "level",
+          "hp",
+          "attributes",
+          "cards"
+        ]
+      },
+      "failing": [
+        "ashRevenant › act1 › step0 › hp",
+        "ashRevenant › act1 › step1 › hp",
+        "ashRevenant › act1 › step2 › hp",
+        "ashRevenant › act2 › step0 › hp",
+        "ashRevenant › act2 › step1 › hp",
+        "ashRevenant › act2 › step2 › hp",
+        "ashRevenant › act3 › step0 › hp",
+        "ashRevenant › act3 › step1 › hp",
+        "ashRevenant › act3 › step2 › hp",
+        "ashRevenant › act1 › step0 › cards",
+        "ashRevenant › act1 › step1 › cards",
+        "ashRevenant › act1 › step2 › cards",
+        "ashRevenant › act2 › step0 › cards",
+        "ashRevenant › act2 › step1 › cards",
+        "ashRevenant › act2 › step2 › cards",
+        "ashRevenant › act3 › step0 › cards",
+        "ashRevenant › act3 › step1 › cards",
+        "ashRevenant › act3 › step2 › cards"
+      ]
+    },
+    {
+      "name": "statusesMatchJson passes the shipped proc statuses on a small enemy",
+      "check": "statusesMatchJson",
+      "configs": {
+        "statuses": "content/source/statuses.json",
+        "fixCore": "content/source/fixCoreMechanics.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "stackLimit": 100,
+        "featureSourceDir": "content/source",
+        "holders": [
+          {
+            "enemyId": "ashRevenant",
+            "act": 1,
+            "floor": 1
+          }
+        ]
+      },
+      "failing": []
+    },
+    {
+      "name": "statusesMatchJson reports a status whose Core override threshold differs from the game",
+      "check": "statusesMatchJson",
+      "configs": {
+        "statuses": "content/source/statuses.json",
+        "fixCore": "content/source/fixCoreMechanics.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "fixCore": {
+          "statuses": {
+            "overrides": {
+              "bleed": {
+                "proc": {
+                  "threshold": 99,
+                  "burstPercent": 15,
+                  "burstMin": 8,
+                  "burstMax": 35,
+                  "poiseDamage": 3
+                }
+              }
+            }
+          }
+        }
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "stackLimit": 100,
+        "featureSourceDir": "content/source",
+        "holders": [
+          {
+            "enemyId": "ashRevenant",
+            "act": 1,
+            "floor": 1
+          }
+        ]
+      },
+      "failing": [
+        "bleed › ashRevenant act1 floor1 › threshold"
+      ]
+    },
+    {
+      "name": "statusesMatchJson reports a status whose Core override burst percent differs from the game",
+      "check": "statusesMatchJson",
+      "configs": {
+        "statuses": "content/source/statuses.json",
+        "fixCore": "content/source/fixCoreMechanics.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "fixCore": {
+          "statuses": {
+            "overrides": {
+              "bleed": {
+                "proc": {
+                  "threshold": 7,
+                  "burstPercent": 30,
+                  "burstMin": 8,
+                  "burstMax": 35,
+                  "poiseDamage": 3
+                }
+              }
+            }
+          }
+        }
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "stackLimit": 100,
+        "featureSourceDir": "content/source",
+        "holders": [
+          {
+            "enemyId": "ashheartDragon",
+            "act": 3,
+            "floor": 1
+          }
+        ]
+      },
+      "failing": [
+        "bleed › ashheartDragon act3 floor1 › burst"
+      ]
+    },
+    {
+      "name": "statusesMatchJson reports a status whose Core override burst floor differs from the game",
+      "check": "statusesMatchJson",
+      "configs": {
+        "statuses": "content/source/statuses.json",
+        "fixCore": "content/source/fixCoreMechanics.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "fixCore": {
+          "statuses": {
+            "overrides": {
+              "bleed": {
+                "proc": {
+                  "threshold": 7,
+                  "burstPercent": 15,
+                  "burstMin": 2,
+                  "burstMax": 35,
+                  "poiseDamage": 3
+                }
+              }
+            }
+          }
+        }
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "stackLimit": 100,
+        "featureSourceDir": "content/source",
+        "holders": [
+          {
+            "enemyId": "ashRevenant",
+            "act": 1,
+            "floor": 1
+          }
+        ]
+      },
+      "failing": [
+        "bleed › ashRevenant act1 floor1 › burst"
+      ]
+    },
+    {
+      "name": "statusesMatchJson reports a status whose Core override burst cap differs from the game",
+      "check": "statusesMatchJson",
+      "configs": {
+        "statuses": "content/source/statuses.json",
+        "fixCore": "content/source/fixCoreMechanics.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "fixCore": {
+          "statuses": {
+            "overrides": {
+              "bleed": {
+                "proc": {
+                  "threshold": 7,
+                  "burstPercent": 15,
+                  "burstMin": 8,
+                  "burstMax": 9,
+                  "poiseDamage": 3
+                }
+              }
+            }
+          }
+        }
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "stackLimit": 100,
+        "featureSourceDir": "content/source",
+        "holders": [
+          {
+            "enemyId": "ashheartDragon",
+            "act": 3,
+            "floor": 1
+          }
+        ]
+      },
+      "failing": [
+        "bleed › ashheartDragon act3 floor1 › burst"
+      ]
+    },
+    {
+      "name": "settingsDefaultsMatchJson passes settings that start at their JSON default",
+      "check": "settingsDefaultsMatchJson",
+      "configs": {
+        "balanceUi": "content/source/balanceUi.json",
+        "actionPacing": "content/config/ui/presentation/actionPacing.json"
+      },
+      "criteria": {
+        "mappedOnly": true,
+        "settings": {
+          "musicVolume": {
+            "config": "balanceUi",
+            "path": "audio.musicVolume"
+          },
+          "tapFloor": {
+            "config": "balanceUi",
+            "path": "tapSize.def",
+            "asText": true
+          },
+          "combatSpeed": {
+            "config": "actionPacing",
+            "path": "behavior.combatSpeed"
+          }
+        }
+      },
+      "failing": []
+    },
+    {
+      "name": "settingsDefaultsMatchJson reports a setting whose planted JSON default differs",
+      "check": "settingsDefaultsMatchJson",
+      "configs": {
+        "balanceUi": "content/source/balanceUi.json",
+        "actionPacing": "content/config/ui/presentation/actionPacing.json"
+      },
+      "patches": {
+        "balanceUi": {
+          "audio": {
+            "musicVolume": 51
+          }
+        }
+      },
+      "criteria": {
+        "mappedOnly": true,
+        "settings": {
+          "musicVolume": {
+            "config": "balanceUi",
+            "path": "audio.musicVolume"
+          },
+          "combatSpeed": {
+            "config": "actionPacing",
+            "path": "behavior.combatSpeed"
+          }
+        }
+      },
+      "failing": [
+        "musicVolume"
+      ]
+    },
+    {
+      "name": "settingsDefaultsMatchJson reports a mapped key with no settings row",
+      "check": "settingsDefaultsMatchJson",
+      "configs": {
+        "balanceUi": "content/source/balanceUi.json"
+      },
+      "criteria": {
+        "mappedOnly": true,
+        "settings": {
+          "musicVolume": {
+            "config": "balanceUi",
+            "path": "audio.musicVolume"
+          },
+          "fixture.noSuchSetting": {
+            "config": "balanceUi",
+            "path": "audio.musicVolume"
+          }
+        }
+      },
+      "failing": [
+        "fixture.noSuchSetting"
+      ]
+    },
+    {
+      "name": "textKeysResolve passes a source file whose keys all have rows",
+      "check": "textKeysResolve",
+      "configs": {
+        "uiStrings": "content/source/uiStrings.csv"
+      },
+      "criteria": {
+        "folders": [
+          "tests/fixtures/checkers/textKeys/good"
+        ],
+        "extensions": [
+          ".js"
+        ],
+        "lookups": [
+          "t",
+          "UiShortText",
+          "UiFullText",
+          "UiTooltipTitle",
+          "tFull"
+        ]
+      },
+      "failing": []
+    },
+    {
+      "name": "textKeysResolve reports a planted key with no row",
+      "check": "textKeysResolve",
+      "configs": {
+        "uiStrings": "content/source/uiStrings.csv"
+      },
+      "criteria": {
+        "folders": [
+          "tests/fixtures/checkers/textKeys/bad"
+        ],
+        "extensions": [
+          ".js"
+        ],
+        "lookups": [
+          "t",
+          "UiShortText",
+          "UiFullText",
+          "UiTooltipTitle",
+          "tFull"
+        ]
+      },
+      "failing": [
+        "fixture.noSuchAliasedKey",
+        "fixture.noSuchTextKey"
+      ]
+    },
+    {
+      "name": "cardsMatchJson passes the shipped colorless cards, ramped ones included",
+      "check": "cardsMatchJson",
+      "configs": {
+        "cards": "games/ashenspire/packs/core/cards.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "classes": [
+          "colorless"
+        ],
+        "fields": [
+          "cost",
+          "staminaCost",
+          "manaCost",
+          "effects"
+        ]
+      },
+      "failing": []
+    },
+    {
+      "name": "cardsMatchJson reports a card whose JSON cost and effects differ from the game",
+      "check": "cardsMatchJson",
+      "configs": {
+        "cards": "games/ashenspire/packs/core/cards.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "cards": [
+          {
+            "id": "core.strike",
+            "class": "colorless",
+            "cost": -1,
+            "effects": []
+          }
+        ]
+      },
+      "criteria": {
+        "fields": [
+          "cost",
+          "effects"
+        ]
+      },
+      "failing": [
+        "core.strike › base › cost",
+        "core.strike › base › effects",
+        "core.strike › upgraded › cost",
+        "core.strike › upgraded › effects"
+      ]
+    },
+    {
+      "name": "cardsMatchJson reports a ramped card whose JSON ramp scope differs from the game",
+      "check": "cardsMatchJson",
+      "configs": {
+        "cards": "games/ashenspire/packs/core/cards.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "cards": [
+          {
+            "id": "core.whetstoneNick",
+            "name": "Whetstone Nick",
+            "class": "colorless",
+            "rarity": "rare",
+            "cost": 0,
+            "staminaCost": 0,
+            "manaCost": 0,
+            "costRule": "fixed",
+            "type": "attack",
+            "icon": "attack",
+            "keywords": [
+              "exhaust"
+            ],
+            "effects": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 2
+              }
+            ],
+            "tags": [
+              "camp:physical",
+              "maneuver:attack",
+              "classification.attack",
+              "lifecycle.exhaust"
+            ],
+            "textTemplate": "Deal {damage} damage. Exhaust.",
+            "upgrade": {
+              "effects": [
+                {
+                  "op": "damage",
+                  "target": "enemy",
+                  "amount": 3
+                }
+              ]
+            },
+            "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
+            "damageSchool": "physical",
+            "exposureBuildupPerHit": 0,
+            "ramp": {
+              "scope": "combat",
+              "stat": "damage",
+              "per": 1
+            }
+          }
+        ]
+      },
+      "criteria": {
+        "classes": [
+          "colorless"
+        ],
+        "fields": [
+          "effects"
+        ]
+      },
+      "failing": [
+        "core.whetstoneNick › base › effects",
+        "core.whetstoneNick › upgraded › effects"
+      ]
+    },
+    {
+      "name": "startingDecksMatchJson passes every class's shipped starting deck",
+      "check": "startingDecksMatchJson",
+      "configs": {
+        "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
+        "characters": "games/ashenspire/packs/core/characters.json",
+        "weaponPackages": "content/source/weaponCardPackages.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "seed": 1
+      },
+      "failing": []
+    },
+    {
+      "name": "startingDecksMatchJson reports a class whose JSON deck differs from the run",
+      "check": "startingDecksMatchJson",
+      "configs": {
+        "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
+        "characters": "games/ashenspire/packs/core/characters.json",
+        "weaponPackages": "content/source/weaponCardPackages.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "starterDeck": {
+          "classDecks": {
+            "reaver": []
+          }
+        }
+      },
+      "criteria": {
+        "seed": 1
+      },
+      "failing": [
+        "reaver › deck"
+      ]
+    },
+    {
+      "name": "rewardsRespectPools passes offers drawn from the class pools",
+      "check": "rewardsRespectPools",
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "patches": {},
+      "criteria": {
+        "profile": "core",
+        "classes": [
+          "reaver"
+        ],
+        "seeds": 2,
+        "pools": [
+          "normal",
+          "boss"
+        ],
+        "shopId": "1:shop1"
+      },
+      "failing": []
+    },
+    {
+      "name": "rewardsRespectPools reports offers outside a planted one-card class pool",
+      "check": "rewardsRespectPools",
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "patches": {
+        "rewards": {
+          "classPools": {
+            "cardLists": {
+              "reaver": [
+                "core.strike"
+              ]
+            }
+          }
+        }
+      },
+      "criteria": {
+        "profile": "core",
+        "classes": [
+          "reaver"
+        ],
+        "seeds": 2,
+        "pools": [
+          "normal",
+          "boss"
+        ],
+        "shopId": "1:shop1"
+      },
+      "failing": [
+        "reaver › combat:boss › seed 1",
+        "reaver › combat:boss › seed 2",
+        "reaver › combat:normal › seed 1",
+        "reaver › combat:normal › seed 2",
+        "reaver › shop:1:shop1 › seed 1",
+        "reaver › shop:1:shop1 › seed 2"
+      ]
+    },
+    {
+      "name": "rewardsRespectPools reports an offered card planted in excludeCardIds",
+      "check": "rewardsRespectPools",
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "patches": {
+        "rewards": {
+          "eligibility": {
+            "excludeCardIds": [
+              "core.counter"
+            ]
+          }
+        }
+      },
+      "criteria": {
+        "profile": "core",
+        "classes": [
+          "reaver"
+        ],
+        "seeds": 2,
+        "pools": [
+          "normal",
+          "boss"
+        ],
+        "shopId": "1:shop1"
+      },
+      "failing": [
+        "reaver › combat:boss › seed 1",
+        "reaver › combat:boss › seed 2",
+        "reaver › combat:normal › seed 1",
+        "reaver › combat:normal › seed 2",
+        "reaver › shop:1:shop1 › seed 2"
+      ]
+    },
+    {
+      "name": "rewardsRespectPools reports an offered card planted as already owned",
+      "check": "rewardsRespectPools",
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "patches": {},
+      "criteria": {
+        "profile": "core",
+        "classes": [
+          "reaver"
+        ],
+        "seeds": 2,
+        "pools": [
+          "normal",
+          "boss"
+        ],
+        "shopId": "1:shop1",
+        "plantedOwnedCardIds": [
+          "core.counter"
+        ]
+      },
+      "failing": [
+        "reaver › combat:boss › seed 1",
+        "reaver › combat:boss › seed 2",
+        "reaver › combat:normal › seed 1",
+        "reaver › combat:normal › seed 2",
+        "reaver › shop:1:shop1 › seed 2"
+      ]
+    },
+    {
+      "name": "rewardsRespectPools reports rewards with fewer plain options than a planted takeCount",
+      "check": "rewardsRespectPools",
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "patches": {
+        "rewards": {
+          "takeCount": 9
+        }
+      },
+      "criteria": {
+        "profile": "core",
+        "classes": [
+          "reaver"
+        ],
+        "seeds": 2,
+        "pools": [
+          "normal",
+          "boss"
+        ],
+        "shopId": "1:shop1"
+      },
+      "failing": [
+        "reaver › combat:boss › seed 1",
+        "reaver › combat:boss › seed 2",
+        "reaver › combat:normal › seed 1",
+        "reaver › combat:normal › seed 2"
+      ]
+    },
+    {
+      "name": "mapsRespectRoutes passes maps drawn from the shipped routes",
+      "check": "mapsRespectRoutes",
+      "configs": {
+        "routes": "games/ashenspire/packs/core/routes.json",
+        "seats": "content/source/seats.json"
+      },
+      "patches": {},
+      "criteria": {
+        "profile": "core",
+        "tiers": [
+          1,
+          2
+        ],
+        "seeds": 40,
+        "tolerance": 0.05
+      },
+      "failing": []
+    },
+    {
+      "name": "mapsRespectRoutes reports room shares far from planted typeWeights",
+      "check": "mapsRespectRoutes",
+      "configs": {
+        "routes": "games/ashenspire/packs/core/routes.json",
+        "seats": "content/source/seats.json"
+      },
+      "patches": {
+        "routes": {
+          "typeWeights": {
+            "event": 70,
+            "fight": 16
+          }
+        }
+      },
+      "criteria": {
+        "profile": "core",
+        "tiers": [
+          1
+        ],
+        "seeds": 40,
+        "tolerance": 0.05
+      },
+      "failing": [
+        "tier 1 › event share",
+        "tier 1 › fight share"
+      ]
+    },
+    {
+      "name": "mapsRespectRoutes reports a shop share far from a planted shop weight",
+      "check": "mapsRespectRoutes",
+      "configs": {
+        "routes": "games/ashenspire/packs/core/routes.json",
+        "seats": "content/source/seats.json"
+      },
+      "patches": {
+        "routes": {
+          "typeWeights": {
+            "shop": 30
+          }
+        }
+      },
+      "criteria": {
+        "profile": "core",
+        "tiers": [
+          1
+        ],
+        "seeds": 40,
+        "tolerance": 0.05
+      },
+      "failing": [
+        "tier 1 › fight share",
+        "tier 1 › shop share"
+      ]
+    },
+    {
+      "name": "mapsRespectRoutes reports rest depths outside a planted rest floor",
+      "check": "mapsRespectRoutes",
+      "configs": {
+        "routes": "games/ashenspire/packs/core/routes.json",
+        "seats": "content/source/seats.json"
+      },
+      "patches": {
+        "routes": {
+          "restFloors": [
+            1,
+            9,
+            11
+          ]
+        }
+      },
+      "criteria": {
+        "profile": "core",
+        "tiers": [
+          1
+        ],
+        "seeds": 3,
+        "tolerance": 0.5
+      },
+      "failing": [
+        "tier 1 › seed 1",
+        "tier 1 › seed 2",
+        "tier 1 › seed 3"
+      ]
+    },
+    {
+      "name": "generatedFilesCurrent reports a stale generator and skips an off one",
+      "check": "generatedFilesCurrent",
+      "configs": {},
+      "criteria": {
+        "detailLines": 1,
+        "commands": [
+          {
+            "name": "currentGenerator",
+            "argv": [
+              "--eval",
+              "process.exitCode = 0"
+            ]
+          },
+          {
+            "name": "staleGenerator",
+            "argv": [
+              "--eval",
+              "process.exitCode = 1"
+            ]
+          },
+          {
+            "name": "offGenerator",
+            "argv": [
+              "--eval",
+              "process.exitCode = 1"
+            ]
+          }
+        ],
+        "off": {
+          "offGenerator": "switched off by the checker fixture"
+        }
+      },
+      "failing": [
+        "staleGenerator"
+      ]
+    },
+    {
+      "name": "fightsFinish passes fights that end inside the turn limit",
+      "check": "fightsFinish",
+      "lane": "slow",
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "profile": "games/ashenspire/presets/core.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "turnLimit": 150,
+        "actionLimit": 9000,
+        "enemies": [
+          "huskBrute"
+        ]
+      },
+      "failing": []
+    },
+    {
+      "name": "fightsFinish reports a fight under a planted turn limit of 0",
+      "check": "fightsFinish",
+      "lane": "slow",
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "profile": "games/ashenspire/presets/core.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "turnLimit": 0,
+        "actionLimit": 9000,
+        "classes": [
+          "reaver"
+        ],
+        "enemies": [
+          "huskBrute"
+        ]
+      },
+      "failing": [
+        "reaver › huskBrute"
+      ]
+    },
+    {
+      "name": "fightsFinish reports fights stopped by a planted action limit of 1",
+      "$note": "One bot action cannot end a fight, so the soft-lock guard reports each one as still open.",
+      "check": "fightsFinish",
+      "lane": "slow",
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "profile": "games/ashenspire/presets/core.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "turnLimit": 150,
+        "actionLimit": 1,
+        "classes": [
+          "reaver",
+          "herald"
+        ],
+        "enemies": [
+          "huskBrute"
+        ]
+      },
+      "failing": [
+        "herald › huskBrute",
+        "reaver › huskBrute"
       ]
     }
   ],
