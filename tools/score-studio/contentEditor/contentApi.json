@@ -14,7 +14,8 @@
   "listExtension": ".json",
   "hiddenPrefix": "_",
   "createFolders": [
-    "games/ashenspire/packs/core/enemies"
+    "games/ashenspire/packs/core/enemies",
+    "content/source/features/defense"
   ],
   "hash": {
     "node": "sha256",

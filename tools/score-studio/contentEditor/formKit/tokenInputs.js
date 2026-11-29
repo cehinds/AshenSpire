@@ -196,6 +196,10 @@ export class WordingRenderer extends TextRenderer
     Picker(parts)
     {
         const { field, editor, tokens, context } = parts;
+        if (!field.tokens)
+        {
+            return null;
+        }
         return TokenPicker({
             kit: context.kit,
             controlClass: this.classes.control,
