@@ -10,7 +10,21 @@ import {
     StepFor,
     SurchargeSwitch,
 } from './weightRowKit.js';
+import { StudioText } from '../studioText.js';
 
+const WITH_KEY_TEXT = 'weightsTab.rowLabels.withKey';
+const ItemLabelText = Object.freeze({
+    improvedMult: 'weightsTab.rowLabels.improvedMult',
+    weaponPoisePerPoint: 'weightsTab.rowLabels.weaponPoisePerPoint',
+    weaponPoiseBaseline: 'weightsTab.rowLabels.weaponPoiseBaseline',
+    armourPoisePerPoint: 'weightsTab.rowLabels.armourPoisePerPoint',
+    armourPoiseBaseline: 'weightsTab.rowLabels.armourPoiseBaseline',
+    weaponArtShare: 'weightsTab.rowLabels.weaponArtShare',
+    reachBonus: 'weightsTab.rowLabels.reachBonus',
+    rangedBonus: 'weightsTab.rowLabels.rangedBonus',
+    conditionFactor: 'weightsTab.rowLabels.conditionFactor',
+    attributeBudgetCost: 'weightsTab.rowLabels.attributeBudgetCost',
+});
 const MULTIPLICATIVE_MODE = 'multiplicative';
 const FLAT_MODE = 'flat';
 const LINEAR_ESCALATION = 'linear';
@@ -52,7 +66,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'weaponPoiseDamage',
         field: 'perPoint',
-        label: 'Weapon Inherent Poise Dmg',
+        labelKey: ItemLabelText.weaponPoisePerPoint,
         fallback: 1,
         step: QUARTER_STEP,
         defaults: WEAPON_POISE_DEFAULTS,
@@ -60,7 +74,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'weaponPoiseDamage',
         field: 'baseline',
-        label: 'Weapon Poise Dmg Baseline',
+        labelKey: ItemLabelText.weaponPoiseBaseline,
         fallback: 1,
         step: FLAT_STEP,
         defaults: WEAPON_POISE_DEFAULTS,
@@ -68,7 +82,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'poiseThreshold',
         field: 'perPoint',
-        label: 'Armour Poise Weight',
+        labelKey: ItemLabelText.armourPoisePerPoint,
         fallback: 0.5,
         step: QUARTER_STEP,
         defaults: ARMOUR_POISE_DEFAULTS,
@@ -76,7 +90,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'poiseThreshold',
         field: 'baseline',
-        label: 'Armour Poise Baseline',
+        labelKey: ItemLabelText.armourPoiseBaseline,
         fallback: 0,
         step: FLAT_STEP,
         defaults: ARMOUR_POISE_DEFAULTS,
@@ -84,7 +98,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'plays',
         field: 'weaponArt',
-        label: 'Weapon Art Share',
+        labelKey: ItemLabelText.weaponArtShare,
         fallback: 0.25,
         step: MULTIPLIER_STEP,
         defaults: PLAYS_DEFAULTS,
@@ -92,7 +106,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'range',
         field: 'reach',
-        label: 'Reach Weapon Bonus',
+        labelKey: ItemLabelText.reachBonus,
         fallback: 2,
         step: HALF_STEP,
         defaults: RANGE_DEFAULTS,
@@ -100,7 +114,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'range',
         field: 'ranged',
-        label: 'Ranged Weapon Bonus',
+        labelKey: ItemLabelText.rangedBonus,
         fallback: 3,
         step: HALF_STEP,
         defaults: RANGE_DEFAULTS,
@@ -108,6 +122,15 @@ const ITEM_BLOCK_ROWS = Object.freeze([
 ]);
 const CONDITION_FACTOR_FALLBACK = 0.65;
 const ATTRIBUTE_BUDGET_FALLBACK = 3;
+
+// A tag, upgrade tag or gear trait row reads "<label> (<key>)".
+function withKeyLabel(entry, key)
+{
+    return StudioText(WITH_KEY_TEXT, {
+        name: entry.label || key,
+        key,
+    });
+}
 
 function hasTagMultiplier(tag)
 {
@@ -192,7 +215,7 @@ function tagRow(repo, key, entry)
         : null;
     return {
         id: key,
-        label: `${entry.label || key} (${key})`,
+        label: withKeyLabel(entry, key),
         val: tagValue(entry),
         base: repoEntry
             ? tagValue(repoEntry)
@@ -277,7 +300,7 @@ function upgradeTagRow(repo, key, entry)
     const isMult = isMultiplicative(entry);
     return {
         id: key,
-        label: `${entry.label || key} (${key})`,
+        label: withKeyLabel(entry, key),
         val: upgradeValue(entry),
         base: repoEntry
             ? upgradeValue(repoEntry)
@@ -299,7 +322,7 @@ function improvedMultRow(repo)
 {
     return {
         id: 'improved.effectMultPerStack',
-        label: 'Improved Effect Multiplier / Stack',
+        label: StudioText(ItemLabelText.improvedMult),
         val: state.scoring.upgradeTags?.improved?.effectMultPerStack ?? DEFAULT_IMPROVED_MULT,
         base: repo.upgradeTags?.improved?.effectMultPerStack ?? DEFAULT_IMPROVED_MULT,
         step: MULTIPLIER_STEP,
@@ -322,11 +345,11 @@ export function UpgradeTagRows(repo)
     ];
 }
 
-function itemBlockRow(repo, { block, field, label, fallback, step, defaults })
+function itemBlockRow(repo, { block, field, labelKey, fallback, step, defaults })
 {
     return {
         id: `${block}.${field}`,
-        label,
+        label: StudioText(labelKey),
         val: state.scoring.items?.[block]?.[field] ?? fallback,
         base: repo.items?.[block]?.[field] ?? fallback,
         step,
@@ -344,7 +367,7 @@ export function ItemRows(repo)
         ...ITEM_BLOCK_ROWS.map((row) => itemBlockRow(repo, row)),
         {
             id: 'conditionFactor',
-            label: 'Conditional Trait Factor',
+            label: StudioText(ItemLabelText.conditionFactor),
             val: state.scoring.items?.conditionFactor ?? CONDITION_FACTOR_FALLBACK,
             base: repo.items?.conditionFactor ?? CONDITION_FACTOR_FALLBACK,
             step: MULTIPLIER_STEP,
@@ -355,7 +378,7 @@ export function ItemRows(repo)
         },
         {
             id: 'attributeBudgetCost',
-            label: 'Gear Attribute Budget Cost',
+            label: StudioText(ItemLabelText.attributeBudgetCost),
             val: state.scoring.items?.attributeBudgetCost ?? ATTRIBUTE_BUDGET_FALLBACK,
             base: repo.items?.attributeBudgetCost ?? ATTRIBUTE_BUDGET_FALLBACK,
             step: FLAT_STEP,
@@ -371,7 +394,7 @@ export function GearFieldRows(repo)
 {
     return Object.entries(state.scoring.items?.gearFields || {}).map(([key, entry]) => ({
         id: key,
-        label: `${entry.label || key} (${key})`,
+        label: withKeyLabel(entry, key),
         val: entry.weight ?? 0,
         base: repo.items?.gearFields?.[key]?.weight,
         step: HALF_STEP,

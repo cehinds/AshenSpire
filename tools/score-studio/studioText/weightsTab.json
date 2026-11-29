@@ -156,5 +156,27 @@
     "one": "{count} tag has no description",
     "many": "{count} tags have no description",
     "none": "Every tag has a description"
+  },
+  "rowLabels": {
+    "$note": "The names of weight rows that are not named after their scoring key.",
+    "withKey": "{name} ({key})",
+    "barrier": "Bonus Poise / barrier",
+    "ward": "Ward (Temp HP) / ward",
+    "unrankedMax": "Unranked Max CP",
+    "bandWidth": "Band Width",
+    "maxRank": "Max Rank",
+    "effectCount": "Multi-Effect Bonus",
+    "drawbackCount": "Drawback Cost",
+    "hybrid": "Hybrid (Martial + Magic)",
+    "improvedMult": "Improved Effect Multiplier / Stack",
+    "weaponPoisePerPoint": "Weapon Inherent Poise Dmg",
+    "weaponPoiseBaseline": "Weapon Poise Dmg Baseline",
+    "armourPoisePerPoint": "Armour Poise Weight",
+    "armourPoiseBaseline": "Armour Poise Baseline",
+    "weaponArtShare": "Weapon Art Share",
+    "reachBonus": "Reach Weapon Bonus",
+    "rangedBonus": "Ranged Weapon Bonus",
+    "conditionFactor": "Conditional Trait Factor",
+    "attributeBudgetCost": "Gear Attribute Budget Cost"
   }
 }

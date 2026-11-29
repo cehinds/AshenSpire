@@ -5,12 +5,8 @@ import { Capitalise, Clone } from './studioCore.js';
 import { CARD_KINDS, SCHOOL_CATEGORIES } from './cardModel.js';
 import { SetKeywordForm, SetWeightForm } from '../weightExamples.js';
 import { StepFor, SurchargeSwitch } from './weightRowKit.js';
-import {
-    GearFieldRows,
-    ItemRows,
-    TagRows,
-    UpgradeTagRows,
-} from './tagWeightRows.js';
+import { GearFieldRows, ItemRows, TagRows, UpgradeTagRows } from './tagWeightRows.js';
+import { StudioText } from '../studioText.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
 export const COUNT_RULE_FALLBACKS = Object.freeze({
@@ -18,11 +14,32 @@ export const COUNT_RULE_FALLBACKS = Object.freeze({
     drawbackCount: -5,
 });
 const HYBRID_CATEGORY = 'hybrid';
-const HYBRID_LABEL = 'Hybrid (Martial + Magic)';
-// The fixed status labels; other statuses read "<id> (<target>)".
+const RowLabelText = Object.freeze({
+    withKey: 'weightsTab.rowLabels.withKey',
+    hybrid: 'weightsTab.rowLabels.hybrid',
+    unrankedMax: 'weightsTab.rowLabels.unrankedMax',
+    bandWidth: 'weightsTab.rowLabels.bandWidth',
+    maxRank: 'weightsTab.rowLabels.maxRank',
+    effectCount: 'weightsTab.rowLabels.effectCount',
+    drawbackCount: 'weightsTab.rowLabels.drawbackCount',
+});
+// The fixed status labels' text keys; other statuses read "<id> (<target>)".
 const STATUS_LABELS = Object.freeze({
-    barrier: 'Bonus Poise / barrier',
-    ward: 'Ward (Temp HP) / ward',
+    barrier: 'weightsTab.rowLabels.barrier',
+    ward: 'weightsTab.rowLabels.ward',
+});
+const GroupTitleText = Object.freeze({
+    costs: 'weightsTab.groups.costs',
+    effects: 'weightsTab.groups.effects',
+    statuses: 'weightsTab.groups.statuses',
+    keywords: 'weightsTab.groups.keywords',
+    rarity: 'weightsTab.groups.rarity',
+    rank: 'weightsTab.groups.rank',
+    categories: 'weightsTab.groups.categories',
+    tags: 'weightsTab.groups.tags',
+    upgradeTags: 'weightsTab.groups.upgradeTags',
+    items: 'weightsTab.groups.items',
+    gearFields: 'weightsTab.groups.gearFields',
 });
 // Score categories (ScoreCard's scoring.categories): Martial, Magic and each Card Type.
 export const CATEGORY_KEYS = Object.freeze([
@@ -119,9 +136,13 @@ function effectRows(repo)
 
 function statusLabel(key, entry)
 {
-    return Object.hasOwn(STATUS_LABELS, key)
-        ? `${STATUS_LABELS[key]} (${entry.target})`
-        : `${key} (${entry.target})`;
+    const name = Object.hasOwn(STATUS_LABELS, key)
+        ? StudioText(STATUS_LABELS[key])
+        : key;
+    return StudioText(RowLabelText.withKey, {
+        name,
+        key: entry.target,
+    });
 }
 
 function statusRows()
@@ -195,7 +216,7 @@ function rankRows(repo)
     return [
         {
             id: 'unrankedMax',
-            label: 'Unranked Max CP',
+            label: StudioText(RowLabelText.unrankedMax),
             val: state.scoring.rank.unrankedMax,
             base: repo.rank?.unrankedMax,
             set: (value) =>
@@ -205,7 +226,7 @@ function rankRows(repo)
         },
         {
             id: 'width',
-            label: 'Band Width',
+            label: StudioText(RowLabelText.bandWidth),
             val: state.scoring.rank.width,
             base: repo.rank?.width,
             set: (value) =>
@@ -215,7 +236,7 @@ function rankRows(repo)
         },
         {
             id: 'maxRank',
-            label: 'Max Rank',
+            label: StudioText(RowLabelText.maxRank),
             val: state.scoring.rank.maxRank,
             base: repo.rank?.maxRank,
             set: (value) =>
@@ -223,8 +244,8 @@ function rankRows(repo)
                 state.scoring.rank.maxRank = Math.max(1, Math.round(value));
             },
         },
-        countRuleRow(repo, 'effectCount', 'Multi-Effect Bonus'),
-        countRuleRow(repo, 'drawbackCount', 'Drawback Cost'),
+        countRuleRow(repo, 'effectCount', StudioText(RowLabelText.effectCount)),
+        countRuleRow(repo, 'drawbackCount', StudioText(RowLabelText.drawbackCount)),
     ];
 }
 
@@ -249,7 +270,7 @@ function categoryRow(repo, key)
     return {
         id: key,
         label: key === HYBRID_CATEGORY
-            ? HYBRID_LABEL
+            ? StudioText(RowLabelText.hybrid)
             : Capitalise(key),
         val: entry.weight,
         base: repoEntry?.weight,
@@ -283,11 +304,11 @@ function categoryRows(repo)
     return CATEGORY_KEYS.map((key) => categoryRow(repo, key));
 }
 
-function weightGroup(key, title, entries)
+function weightGroup(key, entries)
 {
     return {
         key,
-        title,
+        title: StudioText(GroupTitleText[key]),
         entries,
     };
 }
@@ -298,17 +319,17 @@ export function BuildWeightGroups()
 {
     const repo = state.repoScoring;
     return [
-        weightGroup('costs', 'Costs (SP / MP)', costRows()),
-        weightGroup('effects', 'Effects', effectRows(repo)),
-        weightGroup('statuses', 'Statuses', statusRows()),
-        weightGroup('keywords', 'Keywords', keywordRows(repo)),
-        weightGroup('rarity', 'Rarity Discounts', rarityRows(repo)),
-        weightGroup('rank', 'Rank Bands', rankRows(repo)),
-        weightGroup('categories', 'Categories', categoryRows(repo)),
-        weightGroup('tags', 'Weighted Tags', TagRows(repo)),
-        weightGroup('upgradeTags', 'Upgrade Tags & Surcharges', UpgradeTagRows(repo)),
-        weightGroup('items', 'Equipment & Items', ItemRows(repo)),
-        weightGroup('gearFields', 'Gear Traits', GearFieldRows(repo)),
+        weightGroup('costs', costRows()),
+        weightGroup('effects', effectRows(repo)),
+        weightGroup('statuses', statusRows()),
+        weightGroup('keywords', keywordRows(repo)),
+        weightGroup('rarity', rarityRows(repo)),
+        weightGroup('rank', rankRows(repo)),
+        weightGroup('categories', categoryRows(repo)),
+        weightGroup('tags', TagRows(repo)),
+        weightGroup('upgradeTags', UpgradeTagRows(repo)),
+        weightGroup('items', ItemRows(repo)),
+        weightGroup('gearFields', GearFieldRows(repo)),
     ];
 }
 
