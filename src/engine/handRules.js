@@ -10,7 +10,7 @@ import { resolveCard } from '../model/registries.js';
 import { orderedReturn } from '../model/deckRules.js';
 
 /** Return only ordinary unplayed cards; played/forced discards stay discarded. */
-export function returnUnplayedCards(combat, cards)
+export function ReturnUnplayedCards(combat, cards)
 {
     if (configuredCombat(combat) && refreshProfileRound(combat, cards))
     {
@@ -96,7 +96,7 @@ function refreshHandIntoDraw(combat, cards)
     });
 }
 
-export function turnDrawCount(combat, opening = combat.turn === 1)
+export function TurnDrawCount(combat, opening = combat.turn === 1)
 {
     if (configuredCombat(combat))
     {
@@ -123,7 +123,7 @@ export function turnDrawCount(combat, opening = combat.turn === 1)
     return draw.value;
 }
 
-export function endTurnCardFate(combat, card)
+export function EndTurnCardFate(combat, card)
 {
     if (
         card.proposalChanges?.retain
@@ -160,7 +160,7 @@ export function endTurnCardFate(combat, card)
         : fate;
 }
 
-export function discardChoicePlan(combat)
+export function DiscardChoicePlan(combat)
 {
     if (configuredCombat(combat))
     {
@@ -180,7 +180,7 @@ export function discardChoicePlan(combat)
             prompt: false,
         };
     }
-    const cards = combat.piles.hand.filter(card => endTurnCardFate(combat, card) === 'keep');
+    const cards = combat.piles.hand.filter(card => EndTurnCardFate(combat, card) === 'keep');
     const capacity = scaledCards(
         handRow(combat.handRules, 'handSize'),
         combat.attributes,
@@ -212,9 +212,9 @@ export function discardChoicePlan(combat)
     };
 }
 
-export function validateDiscardChoice(combat, ids = [])
+export function ValidateDiscardChoice(combat, ids = [])
 {
-    const plan = discardChoicePlan(combat);
+    const plan = DiscardChoicePlan(combat);
     if (
         !Array.isArray(ids) || new Set(ids).size !== ids.length
         || ids.some(id => !plan.cards.some(handCard => handCard.instanceId === id))
@@ -227,7 +227,7 @@ export function validateDiscardChoice(combat, ids = [])
     return ids;
 }
 
-export function applyDiscardChoice(combat, ids)
+export function ApplyDiscardChoice(combat, ids)
 {
     let discarded = 0;
     for (const id of ids)
@@ -239,7 +239,7 @@ export function applyDiscardChoice(combat, ids)
         }
         const card = combat.piles.hand[index];
         // Turn-end hooks and Ethereal remain authoritative.
-        if (endTurnCardFate(combat, card) !== 'keep')
+        if (EndTurnCardFate(combat, card) !== 'keep')
         {
             continue;
         }
@@ -256,3 +256,11 @@ export function applyDiscardChoice(combat, ids)
         ? discarded
         : 0;
 }
+
+// Lowercase names stay for existing importers until they move to the PascalCase names.
+export const returnUnplayedCards = ReturnUnplayedCards;
+export const turnDrawCount = TurnDrawCount;
+export const endTurnCardFate = EndTurnCardFate;
+export const discardChoicePlan = DiscardChoicePlan;
+export const validateDiscardChoice = ValidateDiscardChoice;
+export const applyDiscardChoice = ApplyDiscardChoice;
