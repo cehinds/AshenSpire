@@ -18,7 +18,7 @@ import {
 import { CardDefToFace, RefContextFor } from './cardModel.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import { PrepareCardEdit } from './cardEdit.js';
-import { RenderItemCardPreview } from '../studio.js';
+import { RenderItemCardPreview } from './itemsGallery.js';
 
 const ITEMS_TARGET = 'items';
 const CARDS_TARGET = 'cards';

@@ -24,12 +24,14 @@ import { FILTER_ALL, GalleryGrid } from './galleryView.js';
 import { RenderInspector } from './inspector.js';
 import { editBursts } from './cardEdit.js';
 import {
-    IsNarrowLayout,
-    OpenInspectorSheet,
-    RenderArtTab,
     RenderItemCardPreview,
     RenderItemInspector,
     RenderItemsGrid,
+} from './itemsGallery.js';
+import {
+    IsNarrowLayout,
+    OpenInspectorSheet,
+    RenderArtTab,
     ResetGalleryFilters,
     UpdateFilterCount,
     UpdateItemFilterCount,

@@ -192,6 +192,12 @@
       "path": "./rebalancePreview.js",
       "enabled": true,
       "$note": "The rebalance preview: before and after faces for a staged candidate scored apart from the live cards, the commit hook that drops stale rank pins, and the status-effect choices. No listeners."
+    },
+    {
+      "id": "itemsGallery",
+      "path": "./itemsGallery.js",
+      "enabled": true,
+      "$note": "The Items gallery: weapon, armour and relic tiles with filters and sort, the item card face, and the item inspector. No listeners beyond each tile's own; studio.js wires the item controls."
     }
   ]
 }

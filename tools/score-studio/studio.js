@@ -7,8 +7,6 @@ import { createRng } from '../../src/engine/rng.js';
 import { createRunCombat } from '../../src/engine/runCombat.js';
 import { dispatch, previewCard, cardPlayCosts } from '../../src/engine/combat.js';
 import { fitCardFace } from '../../src/ui/components/card.js';
-import { renderEquipmentCard } from '../../src/ui/components/equipmentCard.js';
-import { renderCollectibleCard } from '../../src/ui/components/collectibleCard.js';
 import { GEAR_TYPES } from '../../src/content/gearTypes.js';
 import { reviewedCardArtCatalog } from '../../src/content/reviewedCardArt.generated.js';
 import { scoring as shippedScoring } from '../../src/content/generated/scoring.js';
@@ -29,7 +27,7 @@ import {
   SplitSavedConfig,
 } from './nameSets.js';
 import { MeasurePoolShape } from '../../src/model/cardPoolPlan.js';
-import { buildItemRoster, typeModsForEntry, scoreItemEntry, livePieceFromEntry, describeItemMod, formatModString, ITEM_TRAIT_SELECTORS, ITEM_QUICK_TRAITS, ITEM_MOTIF_OPTIONS } from './itemStudio.js';
+import { buildItemRoster, scoreItemEntry, formatModString, ITEM_MOTIF_OPTIONS } from './itemStudio.js';
 import { initStudioToolsModals, downloadJsonFile } from './studioToolsModal.js';
 import {
   LOADING_SHOT_MODE,
@@ -41,7 +39,7 @@ import { initSubclassCatalogUi } from './subclassCatalog.js';
 import { initCardSelectionUi, isAddedCard, removeAddedCardsFromState, addSelectedCardsToDeck, removeSelectedCardsFromDeck } from './cardSelection.js';
 import { initCardEditorDock } from './cardEditorDock.js';
 import { initDeckListPanel } from './deckListPanel.js';
-import { filterMembership, deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
+import { deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
 import { initGalleryZoom } from './galleryZoom.js';
 import { CaptureCardTilePositions, animateCardInsertion } from './addCardTile.js';
 import { InitCardTemplatesUi } from './cardTemplatesUi.js';
@@ -139,10 +137,8 @@ import {
 } from './studio/cardModel.js';
 import {
   activeEntities,
-  BeginGalleryRender,
   ClearGalleryFilters,
   displayedIds,
-  FinishGalleryRender,
   GallerySearchId,
   GalleryView,
   GetFilteredCards,
@@ -193,6 +189,12 @@ import {
   RenderRebalancePreview,
   WithRebalancePreviewRegistry,
 } from './studio/rebalancePreview.js';
+import {
+  GetFilteredItems,
+  RenderItemCardPreview,
+  RenderItemInspector,
+  RenderItemsGrid,
+} from './studio/itemsGallery.js';
 
 const saveShortcutKey = 's';
 const contentPanelId = 'tab-content';
@@ -417,267 +419,6 @@ function renderContextFields(view, container, cardId) {
   if (view === 'design') return renderCardArtFields(container, def);
   if (view === 'decks') return renderCardDeckFields(container, def);
   return false;
-}
-
-// ---------------------------------------------------------------------------
-// Items & Relics Tab (Weapons, Armours, Relics)
-// ---------------------------------------------------------------------------
-export function RenderItemCardPreview(entry, container, level = 'inspect', { preferEntry = false } = {}) {
-  if (!entry || !container) return;
-  container.innerHTML = '';
-  let piece;
-  if (preferEntry) {
-    piece = livePieceFromEntry(entry);
-    for (const key of ['props', 'tags', 'passives', 'triggers', 'mods']) {
-      if (entry[key] != null) piece[key] = Clone(entry[key]);
-    }
-  } else if (entry.kind === 'relic' && studioRegistries.relics.has(entry.id)) {
-    piece = { ...studioRegistries.relics.get(entry.id), name: entry.name, rarity: entry.rarity };
-  } else if (entry.kind === 'weapon') {
-    const resolved = studioRegistries.equipment.armaments.find((a) => a.id === entry.id);
-    piece = resolved ? { ...resolved, ...livePieceFromEntry(entry), itemTypes: resolved.itemTypes, tags: resolved.tags, propertyTags: resolved.propertyTags } : livePieceFromEntry(entry);
-  } else if (entry.kind === 'armour') {
-    const resolved = studioRegistries.equipment.armour.find((a) => a.id === entry.id && a.classId === entry.raw?.classId);
-    piece = resolved ? { ...resolved, ...livePieceFromEntry(entry), tags: resolved.tags, propertyTags: resolved.propertyTags } : livePieceFromEntry(entry);
-  } else {
-    piece = livePieceFromEntry(entry);
-  }
-  const rendered = entry.kind === 'relic'
-    ? renderCollectibleCard(studioRegistries, piece, 'Relic', { interactive: false, inspection: false, level, itemLayerConfig: state.itemArtLayers })
-    : renderEquipmentCard(studioRegistries, piece, { interactive: false, inspection: false, level, itemLayerConfig: state.itemArtLayers });
-  container.appendChild(rendered.card);
-}
-
-function populateItemTraitControls() {
-  const selEl = document.getElementById('item-trait-selector');
-  const fieldEl = document.getElementById('item-trait-field');
-  const quickEl = document.getElementById('item-quick-traits');
-  if (!selEl || !fieldEl || !quickEl) return;
-  if (!selEl.options.length) {
-    for (const s of ITEM_TRAIT_SELECTORS) {
-      const o = document.createElement('option');
-      o.value = s.id;
-      o.textContent = s.label;
-      selEl.appendChild(o);
-    }
-  }
-  const prevField = fieldEl.value;
-  fieldEl.innerHTML = '';
-  const gearFields = state.scoring.items?.gearFields || shippedScoring.items?.gearFields || {};
-  for (const [k, v] of Object.entries(gearFields)) {
-    const o = document.createElement('option');
-    o.value = k;
-    o.textContent = `${v.label || k} (${v.weight >= 0 ? `+${v.weight}` : v.weight})`;
-    fieldEl.appendChild(o);
-  }
-  if (prevField && gearFields[prevField]) fieldEl.value = prevField;
-  if (!quickEl.children.length) {
-    for (const qt of ITEM_QUICK_TRAITS) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'q-chip';
-      btn.dataset.itemQuickTrait = qt.mod;
-      btn.textContent = qt.label;
-      quickEl.appendChild(btn);
-    }
-  }
-}
-
-function getFilteredItems() {
-  const q = (document.getElementById('item-filter-search')?.value || '').trim().toLowerCase();
-  const kindF = document.getElementById('item-filter-kind')?.value || 'all';
-  const rarF = document.getElementById('item-filter-rarity')?.value || 'all';
-  const rankF = document.getElementById('item-filter-rank')?.value || 'all';
-  const deckSet = filterMembership(state, document.getElementById('filter-item-deck')?.value || 'all', 'items');
-
-  return state.items.filter((entry) => {
-    if (deckSet && !deckSet.has(entry.key)) return false;
-    const sc = scoreItemEntry(entry, state.scoring, state.itemRules);
-    if (kindF !== 'all' && entry.kind !== kindF) return false;
-    if (rarF !== 'all' && entry.rarity !== rarF) return false;
-    if (rankF !== 'all') {
-      const rn = Number(rankF);
-      if (rn >= 5 ? sc.rank < 5 : sc.rank !== rn) return false;
-    }
-    if (q) {
-      const hay = `${entry.name} ${entry.id} ${entry.kind} ${entry.gearType || ''} ${entry.gearGroup || ''} ${sc.convention.name} ${(entry.mods || []).join(' ')} ${(entry.props || []).join(' ')}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-}
-
-export function RenderItemsGrid() {
-  const grid = document.getElementById('items-grid');
-  if (!grid) return;
-  const sortF = document.getElementById('item-filter-sort')?.value || 'rank-desc';
-
-  const filtered = getFilteredItems().map((entry) => ({ entry, sc: scoreItemEntry(entry, state.scoring, state.itemRules) }));
-
-  filtered.sort((a, b) => {
-    if (sortF === 'cp-desc') return b.sc.cp - a.sc.cp || a.entry.name.localeCompare(b.entry.name);
-    if (sortF === 'cp-asc') return a.sc.cp - b.sc.cp || a.entry.name.localeCompare(b.entry.name);
-    if (sortF === 'name') return a.entry.name.localeCompare(b.entry.name);
-    return b.sc.rank - a.sc.rank || b.sc.cp - a.sc.cp || a.entry.name.localeCompare(b.entry.name);
-  });
-
-  const countEl = document.getElementById('items-count');
-  if (countEl) countEl.textContent = `${filtered.length} / ${state.items.length} items`;
-  const galleryView = BeginGalleryRender(
-    GalleryKind.Items,
-    grid,
-    filtered.map(({ entry }) => entry.key),
-  );
-
-  grid.innerHTML = '';
-  for (const { entry, sc } of filtered) {
-    const tile = document.createElement('div');
-    tile.className = 'item-grid-tile' + (entry.key === state.selectedItemKey ? ' is-selected' : '');
-    tile.dataset.itemKey = entry.key;
-    const cardHost = document.createElement('div');
-    cardHost.style.width = '100%';
-    cardHost.style.display = 'flex';
-    cardHost.style.justifyContent = 'center';
-    RenderItemCardPreview(entry, cardHost, 'glance');
-    tile.appendChild(cardHost);
-
-    const meta = document.createElement('div');
-    meta.className = 'item-tile-meta';
-    const sub = entry.kind === 'weapon'
-      ? `${entry.gearType || 'weapon'} · P${entry.poiseDamage}`
-      : entry.kind === 'armour'
-        ? `${entry.gearGroup || 'armour'} · P${entry.poise}`
-        : 'relic';
-    meta.innerHTML = `<span class="item-kind-pill">${EscapeHtml(sub)}</span><span>CP <strong>${EscapeHtml(sc.cp)}</strong> · ${EscapeHtml(RankName(sc.rank))}</span>`;
-    tile.appendChild(meta);
-
-    tile.addEventListener('click', () => SelectStudioItem(entry.key));
-    StudioUi.cardEditorDockUi?.decorateItemTile?.(tile, entry);
-    grid.appendChild(tile);
-  }
-  StudioUi.cardEditorDockUi?.refresh();
-  SetItemsLoading(false);
-  FinishGalleryRender(
-    GalleryKind.Items,
-    grid,
-    galleryView,
-  );
-}
-
-export function RenderItemInspector() {
-  const entry = FindGalleryEntity(
-    state,
-    GalleryKind.Items,
-    state.selectedItemKey,
-  );
-  if (!entry)
-  {
-    // No active item: the pane shows its empty state rather than the first item.
-    document.getElementById('item-preview-host')?.replaceChildren();
-    StudioUi.cardEditorDockUi?.refresh();
-    return;
-  }
-  StudioUi.cardEditorDockUi?.refreshEntity?.();
-  populateItemTraitControls();
-  const sc = scoreItemEntry(entry, state.scoring, state.itemRules);
-
-  RenderItemCardPreview(entry, document.getElementById('item-preview-host'), 'inspect');
-
-  document.getElementById('item-score-raw').textContent = String(sc.raw);
-  document.getElementById('item-score-disc').textContent = sc.disc ? `-${sc.disc}` : '0';
-  document.getElementById('item-score-cp').textContent = String(sc.cp);
-  document.getElementById('item-score-rank').textContent = RankName(sc.rank);
-
-  const nameInput = document.getElementById('item-edit-name');
-  if (document.activeElement !== nameInput) nameInput.value = entry.name || '';
-  const hintEl = document.getElementById('item-convention-hint');
-  if (hintEl) hintEl.textContent = `Convention name: ${sc.convention.name}${sc.convention.dropped?.length ? ` (trimmed: ${sc.convention.dropped.join(', ')})` : ''}`;
-
-  document.getElementById('item-edit-rarity').value = entry.rarity || 'common';
-
-  // Type / Group selector
-  const typeWrap = document.getElementById('item-edit-type-wrap');
-  const typeLabel = document.getElementById('item-edit-type-label');
-  const typeSel = document.getElementById('item-edit-type');
-  const poiseDmgWrap = document.getElementById('item-edit-poise-dmg-wrap');
-  const rangeWrap = document.getElementById('item-edit-range-wrap');
-  const poiseWrap = document.getElementById('item-edit-poise-wrap');
-
-  if (entry.kind === 'weapon') {
-    typeWrap.classList.remove('hidden');
-    poiseDmgWrap.classList.remove('hidden');
-    rangeWrap.classList.remove('hidden');
-    poiseWrap.classList.add('hidden');
-    typeLabel.textContent = 'Weapon Type';
-    typeSel.innerHTML = Object.entries(GEAR_TYPES.weaponTypes || {}).map(([id, row]) => `<option value="${EscapeHtml(id)}" ${entry.gearType === id ? 'selected' : ''}>${EscapeHtml(row.label || id)} (Poise ${row.poiseDamage ?? 1})</option>`).join('');
-    document.getElementById('item-edit-poise-dmg').value = String(entry.poiseDamage ?? 1);
-    document.getElementById('item-edit-range').value = entry.range || 'melee';
-  } else if (entry.kind === 'armour') {
-    typeWrap.classList.remove('hidden');
-    poiseDmgWrap.classList.add('hidden');
-    rangeWrap.classList.add('hidden');
-    poiseWrap.classList.remove('hidden');
-    typeLabel.textContent = 'Armour Group';
-    typeSel.innerHTML = Object.entries(GEAR_TYPES.armourGroups || {}).map(([id, row]) => `<option value="${EscapeHtml(id)}" ${entry.gearGroup === id ? 'selected' : ''}>${EscapeHtml(row.label || id)}</option>`).join('');
-    document.getElementById('item-edit-poise').value = String(entry.poise ?? 0);
-  } else {
-    typeWrap.classList.add('hidden');
-    poiseDmgWrap.classList.add('hidden');
-    rangeWrap.classList.add('hidden');
-    poiseWrap.classList.add('hidden');
-  }
-
-  // Inherited Type / Group Base Traits
-  const baseList = document.getElementById('item-type-base-list');
-  const baseMods = typeModsForEntry(entry);
-  if (entry.kind === 'relic') {
-    const props = (entry.props || []).map((p) => `<span class="item-base-chip">Property: ${EscapeHtml(p)}</span>`).join('');
-    baseList.innerHTML = props || '<span class="studio-muted">Passive / trigger relic</span>';
-  } else {
-    baseList.innerHTML = baseMods.length
-      ? baseMods.map((raw) => {
-        const info = describeItemMod(raw, state.scoring);
-        const cls = info.pts > 0 ? 'pos' : info.pts < 0 ? 'neg' : 'zero';
-        return `<span class="item-base-chip">Base: ${EscapeHtml(info.label)} (${EscapeHtml(raw)}) <span class="feature-score ${cls}">${info.pts >= 0 ? `+${info.pts}` : info.pts}</span></span>`;
-      }).join('')
-      : '<span class="studio-muted">No inherited type/group traits</span>';
-  }
-
-  // Editable Item Traits
-  const traitsWrap = document.getElementById('item-trait-editor-wrap');
-  const activeTraits = document.getElementById('item-active-traits');
-  traitsWrap.classList.toggle('hidden', entry.kind === 'relic');
-  activeTraits.innerHTML = '';
-  (entry.mods || []).forEach((raw, idx) => {
-    const info = describeItemMod(raw, state.scoring);
-    const cls = info.pts > 0 ? 'pos' : info.pts < 0 ? 'neg' : 'zero';
-    const row = document.createElement('div');
-    row.className = 'feature-chip';
-    row.innerHTML = `
-      <span class="fc-title"><strong>${EscapeHtml(info.label)}</strong> <span class="studio-muted">${EscapeHtml(info.key)}</span></span>
-      <span class="feature-score ${cls}">${info.pts >= 0 ? `+${info.pts}` : info.pts} pts</span>
-      <input type="number" class="fc-num" data-item-mod-idx="${idx}" value="${EscapeHtml(info.value)}" step="1" aria-label="${EscapeHtml(info.label)} value" />
-      <button type="button" class="s-btn s-btn-sm s-btn-warn" data-item-mod-del="${idx}" title="Remove trait">×</button>`;
-    activeTraits.appendChild(row);
-  });
-
-  // Override fields
-  const ov = state.scoring.overrides?.[entry.key] || null;
-  document.getElementById('item-override-enabled').checked = Boolean(ov);
-  document.getElementById('item-override-fields').classList.toggle('hidden', !ov);
-  document.getElementById('item-override-rank').value = ov?.rank !== undefined ? String(ov.rank) : '';
-  document.getElementById('item-override-cp').value = ov?.cp !== undefined ? String(ov.cp) : '';
-
-  // Score Breakdown
-  const partsEl = document.getElementById('item-score-parts-list');
-  const entries = Object.entries(sc.parts || {});
-  partsEl.innerHTML = entries.length
-    ? entries.map(([k, v]) => {
-      const r = Math.round(v * 10) / 10;
-      const cls = r > 0 ? 'pos' : r < 0 ? 'neg' : 'zero';
-      return `<div class="score-part-row"><span>${EscapeHtml(k)}</span><strong class="feature-score ${cls}">${r >= 0 ? `+${r}` : r}</strong></div>`;
-    }).join('')
-    : '<div class="studio-muted">No scored parts (raw 0).</div>';
 }
 
 // ---------------------------------------------------------------------------
@@ -2657,7 +2398,7 @@ async function boot() {
     renderRebalancePreview: RenderRebalancePreview,
     prepareRebalanceCommit: PrepareRebalanceCommit,
     getFilteredCards: GetFilteredCards,
-    getFilteredItems,
+    getFilteredItems: GetFilteredItems,
     studioCardOverrides,
     prepareSubclassEdit: PrepareCardEdit,
     selectCard: SelectStudioCard,

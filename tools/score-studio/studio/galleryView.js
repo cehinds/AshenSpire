@@ -5,7 +5,8 @@ import { GalleryKind, PerGallery } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
 import { Capitalise } from './studioCore.js';
 import { RenderCardsGrid, RevealActiveTile } from './cardGallery.js';
-import { IsNarrowLayout, RenderItemsGrid } from '../studio.js';
+import { IsNarrowLayout } from '../studio.js';
+import { RenderItemsGrid } from './itemsGallery.js';
 
 const GalleryGridId = Object.freeze({
     [GalleryKind.Cards]: 'cards-grid',
