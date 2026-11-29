@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Studio sets the charged cost field** ([#3150](https://github.com/cehinds/AshenSpire/pull/3150), `0.7.5.311`). Score Studio's Card costs section shows and sets which card field the game charges, and the card forms edit that field.
 - **One cost field in Score Studio** ([#3145](https://github.com/cehinds/AshenSpire/pull/3145), `0.7.5.311`). The Content tab card form edits one SP Cost, which sets both the card's stamina cost and its cost.
 - **Damage over time statuses get feature files** ([#3138](https://github.com/cehinds/AshenSpire/pull/3138), `0.7.5.311`). Burn, Venom, both Blights and Regen each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
 - **Card costs follow Score Studio** ([#3143](https://github.com/cehinds/AshenSpire/pull/3143), `0.7.5.309`). Ironbreaker and Rallying Roar list cost 2 in their card data, matching the SP Score Studio shows and the game charges.
