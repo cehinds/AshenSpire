@@ -7541,6 +7541,15 @@
         "create refuses folders that are not one-file-per-entry and hidden names": true
       }
     },
+    "tests/content-editor-design-choices.test.mjs": {
+      "category": "content",
+      "$note": "The Game content Design choices section loads its file, edits one value and saves only it.",
+      "on": true,
+      "tests": {
+        "the Design choices section lists one entry holding every choice in its file": true,
+        "each edit saves only its own value": true
+      }
+    },
     "tests/content-editor-fields.test.mjs": {
       "category": "content",
       "$note": "The content editor helpers: field paths, input parsing, templates, layout-keeping writes.",
