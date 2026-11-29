@@ -161,7 +161,7 @@ async function setTargetAndPreview(page)
     await page.locator(selectors.costsSummary).click();
     await page.locator(selectors.generateNames).check();
     await page.locator(selectors.preview).click();
-    await waitForVariation(page, 'Variation 1');
+    await waitForVariation(page, fixture.labels.firstVariation);
 }
 
 async function checkPreview(page, original, before)
@@ -202,7 +202,7 @@ async function walkVariations(page, original)
         'preview shows a real damage change under shipped weights',
     );
     await page.locator(selectors.reroll).click();
-    await waitForVariation(page, 'Variation 2');
+    await waitForVariation(page, fixture.labels.secondVariation);
     await page.locator(selectors.previousVariation).click();
     await page.locator(selectors.rebalanceBody).evaluate(node =>
     {
@@ -329,8 +329,8 @@ async function checkItemRebalance(page)
     await page.locator(selectors.rebalanceModal).waitFor();
     await page.locator(selectors.scope).selectOption(fixture.run.currentScope);
     const nextCard = page.locator(selectors.nextCard);
-    assert.equal(await nextCard.getAttribute('aria-label'), 'Next item');
-    assert.equal(await nextCard.getAttribute('title'), 'Next item');
+    assert.equal(await nextCard.getAttribute('aria-label'), fixture.labels.nextItem);
+    assert.equal(await nextCard.getAttribute('title'), fixture.labels.nextItem);
     assert.equal(await page.locator(selectors.effectsSection).isVisible(), false);
     assert.equal(await page.locator(selectors.navigation).isVisible(), false);
     const itemFaces = page.locator(selectors.cardBefore).locator(selectors.itemFaces);

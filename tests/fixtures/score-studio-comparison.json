@@ -167,5 +167,11 @@
     "subclassCatalogModal": "#subclass-catalog-modal",
     "deleteCard": "#btn-delete-card",
     "componentComposition": "#score-studio-composition"
+  },
+  "labels": {
+    "$note": "Page text the test waits for or checks: the first and second preview variations and the item navigation label.",
+    "firstVariation": "Variation 1",
+    "secondVariation": "Variation 2",
+    "nextItem": "Next item"
   }
 }
