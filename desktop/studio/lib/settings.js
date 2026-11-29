@@ -3,7 +3,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const EMPTY_INSTALLED = { version: '', commit: '', channel: '', snapshotDir: '' };
+const EMPTY_INSTALLED =
+{
+  version: '',
+  commit: '',
+  channel: '',
+  builtAt: '',
+  snapshotDir: '',
+};
 
 function DefaultSettings(config)
 {

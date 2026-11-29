@@ -98,6 +98,7 @@
   },
   "desktop": {
     "settingsFile": "settings.json",
+    "baseFilesFile": "workspace-base-files.json",
     "workspaceFolder": "workspace",
     "snapshotsFolder": "snapshots",
     "bundledSnapshotFolder": "snapshot",

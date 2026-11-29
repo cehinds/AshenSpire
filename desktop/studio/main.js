@@ -4,7 +4,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const config = require('./studioDesktop.json');
-const { Handlers } = require('./lib/bridge');
+const {
+  Handlers,
+  MergeAndRecord,
+  WriteBaseFiles,
+} = require('./lib/bridge');
 const Server = require('./lib/server');
 const Settings = require('./lib/settings');
 const Workspace = require('./lib/workspace');
@@ -15,12 +19,28 @@ const LOADING_TITLE = config.appName;
 let mainWindow = null;
 let session = null;
 
+function ReadBundledManifest(snapshotDir)
+{
+  const manifestPath = path.join(path.dirname(snapshotDir), config.assets.manifest);
+  try
+  {
+    return JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  }
+  catch
+  {
+    return null;
+  }
+}
+
 function BundledSnapshot()
 {
   const override = process.env[config.desktop.snapshotDirEnv];
   const snapshotDir = override
     || path.join(path.dirname(process.execPath), config.snapshot.folder);
-  return { snapshotDir };
+  return {
+    snapshotDir,
+    manifest: ReadBundledManifest(snapshotDir),
+  };
 }
 
 function BuildSession()
@@ -41,19 +61,49 @@ function BuildSession()
   };
 }
 
-function SeedIfEmpty()
+function RecordBundled(manifest)
+{
+  const { snapshotDir } = session.bundled;
+  const known = manifest || {};
+  session.settings.channel = known.channel || session.settings.channel;
+  session.settings.installed =
+  {
+    version: known.version || '',
+    commit: known.commit || '',
+    channel: session.settings.channel,
+    builtAt: known.builtAt || '',
+    snapshotDir,
+  };
+  Settings.WriteSettings(session.userDataDir, config, session.settings);
+}
+
+function BundledIsNewer(manifest)
+{
+  const { installed } = session.settings;
+  if (!manifest || manifest.commit === installed.commit)
+  {
+    return false;
+  }
+  return !installed.builtAt || manifest.builtAt > installed.builtAt;
+}
+
+// A reinstall with a newer installer merges its snapshot in, keeping the user's edits.
+function SyncBundledSnapshot()
 {
   const { workspace } = session.paths;
-  if (Workspace.IsRepoFolder(workspace, config.repoMarkers))
+  const { snapshotDir, manifest } = session.bundled;
+  const fileList = Workspace.ListSnapshotFiles(snapshotDir, config.snapshot.fileList);
+  if (!Workspace.IsRepoFolder(workspace, config.repoMarkers))
   {
+    Workspace.SeedWorkspace(snapshotDir, fileList, workspace);
+    RecordBundled(manifest);
+    WriteBaseFiles(session, fileList);
     return;
   }
-  const { snapshotDir } = session.bundled;
-  const fileList = Workspace.ListSnapshotFiles(snapshotDir, config.snapshot.fileList);
-  Workspace.SeedWorkspace(snapshotDir, fileList, workspace);
-  session.settings.installed.snapshotDir = snapshotDir;
-  session.settings.installed.channel = session.settings.channel;
-  Settings.WriteSettings(session.userDataDir, config, session.settings);
+  if (BundledIsNewer(manifest))
+  {
+    MergeAndRecord(session, manifest, { snapshotDir, fileList });
+  }
 }
 
 function ActiveRoot()
@@ -142,7 +192,7 @@ async function Boot()
 {
   session = BuildSession();
   fs.mkdirSync(session.paths.snapshots, { recursive: true });
-  SeedIfEmpty();
+  SyncBundledSnapshot();
   RegisterHandlers();
   try
   {

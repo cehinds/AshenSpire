@@ -31,9 +31,27 @@ function InstalledSnapshotDir(session)
   return stored && fs.existsSync(stored) ? stored : session.bundled.snapshotDir;
 }
 
+function BaseFilesPath(session)
+{
+  return path.join(session.userDataDir, session.config.desktop.baseFilesFile);
+}
+
+// The workspace's base list is kept apart: a reinstall replaces the bundled snapshot in place.
+function WriteBaseFiles(session, fileList)
+{
+  fs.writeFileSync(BaseFilesPath(session), `${JSON.stringify(fileList)}
+`);
+}
+
 function InstalledFiles(session)
 {
-  return Workspace.ListSnapshotFiles(InstalledSnapshotDir(session), session.config.snapshot.fileList);
+  const basePath = BaseFilesPath(session);
+  if (fs.existsSync(basePath))
+  {
+    return JSON.parse(fs.readFileSync(basePath, 'utf8'));
+  }
+  const snapshotDir = InstalledSnapshotDir(session);
+  return Workspace.ListSnapshotFiles(snapshotDir, session.config.snapshot.fileList);
 }
 
 function CurrentOf(session)
@@ -107,9 +125,11 @@ function MergeAndRecord(session, manifest, prepared)
     version: manifest.version,
     commit: manifest.commit,
     channel: manifest.channel,
+    builtAt: manifest.builtAt,
     snapshotDir: prepared.snapshotDir,
   };
   Save(session);
+  WriteBaseFiles(session, prepared.fileList);
   RemoveOldSnapshot(session, previousDir, prepared.snapshotDir);
   return merged;
 }
@@ -243,4 +263,9 @@ function Handlers(session)
   };
 }
 
-module.exports = { Handlers };
+module.exports =
+{
+  Handlers,
+  MergeAndRecord,
+  WriteBaseFiles,
+};
