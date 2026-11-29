@@ -377,9 +377,8 @@ export function RenderCardArtFields(container, def)
         container.replaceChildren(list);
         return true;
     }
-    list.innerHTML = layers.map((layer) => artContextRowHtml(layer, allLayers.indexOf(layer))).join(
-        '',
-    );
+    const rows = layers.map((layer) => artContextRowHtml(layer, allLayers.indexOf(layer)));
+    list.innerHTML = rows.join('');
     wireArtContextList(list);
     container.replaceChildren(list);
     return true;
