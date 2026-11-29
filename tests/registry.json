@@ -367,7 +367,8 @@
       "discovery": "How tests/run-node.mjs and tools/test-registry.mjs find test files: the file suffix, folders never walked, and the dot-folders walked anyway. Hand-edited; a refresh keeps the whole runner block.",
       "shardLimitMinutes": "Minutes one discovered shard may run before it is stopped and its output printed, so a hung test is named before the CI job timeout cuts it silently.",
       "windowsTestConcurrency": "Test files node --test runs at once on Windows, so simulation files that spawn CPU-heavy processes stay inside their own deadlines.",
-      "lanes": "Closed file lists, each file with its reason. A listed file that is gone fails tests/run-node-lanes.test.mjs."
+      "lanes": "Closed file lists, each file with its reason. A listed file that is gone fails tests/run-node-lanes.test.mjs.",
+      "suiteFailNamesShown": "Failing item names one data-driven suite line names in the core lane before it says how many more failed."
     },
     "discovery": {
       "suffix": ".test.mjs",
@@ -404,6 +405,21 @@
         "tests/card-removal-flick.test.mjs": "exports runCardRemovalFlickTests(); tests/run-node.mjs calls it in the core lane",
         "tools/bundle.test.mjs": "runs the real bundler against temporary checkouts for several minutes; ci.yml runs it as its own job, `parse-gate`"
       }
+    },
+    "suiteFailNamesShown": 5
+  },
+  "suites": {
+    "$note": "Data-driven tests. Each entry names a checker in tests/checkers/index.mjs, the files it reads (`configs`, repo paths or globs) and its success rule (`criteria`). `lane` core runs in tests/run-node.mjs, discovered in tests/data-driven.test.mjs. Set `on: false` and a `reason` to switch one off; `criteria.off` maps one checked item to the reason it is off. Hand-edited; a refresh keeps the block.",
+    "cardLimitsRespected": {
+      "$note": "No card has more effects or drawbacks than CARD_LIMITS allows, in every card file CARD_LIMITS names.",
+      "check": "cardLimitsRespected",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "actionCosts": "content/source/actionCosts.json"
+      },
+      "criteria": {}
     }
   },
   "files": {
