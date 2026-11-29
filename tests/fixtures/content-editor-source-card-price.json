@@ -1,0 +1,14 @@
+{
+  "$note": "Source cards for the SP field rules: a formula-priced card and a fixed one, and the SP typed.",
+  "formulaCard": {
+    "section": "sourceCards.colorless",
+    "cardId": "twinFang"
+  },
+  "fixedCard": {
+    "section": "sourceCards.herald",
+    "cardId": "urgentHeal"
+  },
+  "typedSp": 3,
+  "spField": "staminaCost",
+  "priceField": "costRule"
+}

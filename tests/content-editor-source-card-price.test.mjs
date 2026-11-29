@@ -1,0 +1,147 @@
+// The card form's SP field on source cards: a formula-priced card shows the formula price, typing
+// an SP pins it (Price fixed, both cost keys), and setting Price back to formula unpins it.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { SCHEMAS } from '../src/model/schemas.js';
+import { resolveCard } from '../src/model/registries.js';
+import { walkSchema } from '../src/model/validate/schemaWalk.js';
+import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
+import { ContentSection } from '../tools/score-studio/contentEditor/contentSection.js';
+import {
+    FieldForCard,
+    FormulaPrice,
+    IsFormulaPriced,
+    ShownValueForCard,
+} from '../tools/score-studio/contentEditor/formulaPrice.js';
+import { registries } from '../tools/score-studio/studio/studioCore.js';
+import { EDITOR_CONFIG, ExpandedSections } from './helpers/content-editor-config.mjs';
+
+const TEXT_ENCODING = 'utf8';
+const FIXTURE = JSON.parse(readFileSync(
+    new URL('./fixtures/content-editor-source-card-price.json', import.meta.url),
+    TEXT_ENCODING,
+));
+const SECTIONS = await ExpandedSections();
+const CARD_FILE = 'cards.json';
+
+function sourceCard({ section: sectionId, cardId })
+{
+    const section = SECTIONS.find((candidate) => candidate.id === sectionId);
+    const cards = JSON.parse(readFileSync(join(REPO_ROOT, section.file), TEXT_ENCODING));
+    const card = cards.find((candidate) => candidate[section.keyField] === cardId);
+    return {
+        card,
+        fields: EDITOR_CONFIG.fieldSets[section.fieldSet],
+    };
+}
+
+function fieldAt(fields, path)
+{
+    return fields.find((field) => field.path === path);
+}
+
+// Runs the edit the form's input runs: the field as the form draws it for this card.
+function applyField(card, fields, path, value)
+{
+    const section = {
+        selected: {
+            file: CARD_FILE,
+            fields,
+            Read: () => card,
+        },
+        store: {
+            MarkChanged: () =>
+            {},
+        },
+        AfterChange: () =>
+        {},
+        RenderForm: () =>
+        {},
+        FocusField: () =>
+        {},
+    };
+    const drawn = FieldForCard(fieldAt(fields, path), card);
+    ContentSection.prototype.ApplyField.call(section, drawn, value);
+}
+
+function schemaErrors(card)
+{
+    const errors = [];
+    const anyId = {
+        has: () => true,
+    };
+    walkSchema(card, SCHEMAS.card, card.id, {
+        err: (path, message) => errors.push(`${path}: ${message}`),
+        ids: new Proxy({}, { get: () => anyId }),
+        nodeIds: anyId,
+        tagIds: anyId,
+        skillIds: anyId,
+    });
+    return errors;
+}
+
+// The card the game resolves when `card` replaces the shipped row of the same id.
+function chargedCard(card)
+{
+    const shipped = registries.cards.get(card.id);
+    const edited = {
+        ...shipped,
+        ...card,
+    };
+    const withEdit = {
+        ...registries,
+        cards: {
+            ...registries.cards,
+            get: (id) =>
+                id === card.id
+                    ? edited
+                    : registries.cards.get(id),
+        },
+    };
+    return resolveCard(withEdit, { cardId: card.id });
+}
+
+test('typing an SP on a formula-priced source card pins it, and the game charges that SP', () =>
+{
+    const { card, fields } = sourceCard(FIXTURE.formulaCard);
+    const spField = fieldAt(fields, FIXTURE.spField);
+    assert.equal(IsFormulaPriced(card), true);
+    const drawn = FieldForCard(spField, card);
+    assert.equal(drawn.label, spField.formulaPrice.label);
+    assert.equal(ShownValueForCard(drawn, card), chargedCard(card).cost);
+    applyField(card, fields, FIXTURE.spField, FIXTURE.typedSp);
+    assert.equal(card[FIXTURE.priceField], spField.formulaPrice.pin.value);
+    assert.equal(card.staminaCost, FIXTURE.typedSp);
+    assert.equal(card.cost, FIXTURE.typedSp);
+    assert.deepEqual(schemaErrors(card), []);
+    const charged = chargedCard(card);
+    assert.equal(charged.cost, FIXTURE.typedSp);
+    assert.equal(charged.staminaCost, FIXTURE.typedSp);
+    assert.equal(FieldForCard(spField, card).label, spField.label);
+});
+
+test('setting Price back to formula unpins the card and restores the formula price', () =>
+{
+    const { card, fields } = sourceCard(FIXTURE.formulaCard);
+    const formulaPrice = FormulaPrice(card);
+    applyField(card, fields, FIXTURE.spField, FIXTURE.typedSp);
+    applyField(card, fields, FIXTURE.priceField, undefined);
+    assert.equal(FIXTURE.priceField in card, false);
+    assert.equal(FIXTURE.spField in card, false);
+    assert.equal(IsFormulaPriced(card), true);
+    assert.equal(chargedCard(card).cost, formulaPrice);
+});
+
+test('typing an SP on a fixed source card writes both cost keys and keeps it fixed', () =>
+{
+    const { card, fields } = sourceCard(FIXTURE.fixedCard);
+    const spField = fieldAt(fields, FIXTURE.spField);
+    const rule = card[FIXTURE.priceField];
+    assert.equal(FieldForCard(spField, card), spField);
+    applyField(card, fields, FIXTURE.spField, FIXTURE.typedSp);
+    assert.equal(card.staminaCost, FIXTURE.typedSp);
+    assert.equal(card.cost, FIXTURE.typedSp);
+    assert.equal(card[FIXTURE.priceField], rule);
+});

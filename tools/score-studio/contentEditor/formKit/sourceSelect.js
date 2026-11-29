@@ -61,16 +61,17 @@ export class SelectRenderer extends FieldRenderer
             : field.options;
     }
 
-    // Only a `from` select that may be blank gets a blank choice; a compact one shows its label.
+    // Only a select that may be blank gets a blank choice, named by `emptyText` when it has one;
+    // a compact one shows its label.
     EmptyChoice(field, context)
     {
-        if (!field.from || !mayBeBlank(field))
+        if (!mayBeBlank(field))
         {
             return null;
         }
         const text = field.compact
             ? field.label
-            : KitText(context.kit, 'emptyChoice');
+            : field.emptyText ?? KitText(context.kit, 'emptyChoice');
         return Option(text, EMPTY_VALUE);
     }
 

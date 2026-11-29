@@ -4,12 +4,14 @@ import { LoadEntries } from './contentEntries.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { Button, El } from './dom.js';
 import { EntryList } from './entryList.js';
-import {
-    CloneJson,
-    FieldShownValue,
-    SetFieldWithMirrors,
-} from './fieldPaths.js';
+import { CloneJson, SetFieldWithMirrors } from './fieldPaths.js';
 import { RenderField } from './fieldRenderers.js';
+import {
+    ApplyPriceRules,
+    FieldForCard,
+    IgnoresEmpty,
+    ShownValueForCard,
+} from './formulaPrice.js';
 import { RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
@@ -20,6 +22,7 @@ import { UsersSummary } from './whereUsedPanel.js';
 
 const CHECKBOX_TYPE = 'checkbox';
 const SCOPE_JOIN = '|';
+const FOCUSABLE_CONTROLS = 'input, select, textarea';
 
 export class ContentSection
 {
@@ -277,9 +280,28 @@ export class ContentSection
             this.AfterChange();
             return;
         }
+        if (IgnoresEmpty(field, value))
+        {
+            return;
+        }
         SetFieldWithMirrors(entry.Read(), field, value);
+        const redraw = ApplyPriceRules(field, entry.Read(), value);
         this.store.MarkChanged(entry.file);
-        this.AfterChange();
+        if (!redraw)
+        {
+            this.AfterChange();
+            return;
+        }
+        this.RenderForm();
+        this.FocusField(field.path);
+    }
+
+    // After a redraw mid-typing, the edited field keeps the keyboard.
+    FocusField(path)
+    {
+        const index = this.selected.fields.findIndex((candidate) => candidate.path === path);
+        const control = this.formBody?.children[index]?.querySelector(FOCUSABLE_CONTROLS);
+        control?.focus();
     }
 
     ApplyJson(edited)
@@ -345,10 +367,11 @@ export class ContentSection
             const context = this.FieldContext((edited) => this.ApplyJson(edited), jsonPath);
             return [RenderField(this.renderers, this.ui, this.ui.jsonField, visible, context)];
         }
-        return entry.fields.map((field) =>
+        return entry.fields.map((configured) =>
         {
+            const field = FieldForCard(configured, entry.Read());
             const context = this.FieldContext((value) => this.ApplyField(field, value), field.path);
-            const value = FieldShownValue(entry.Read(), field);
+            const value = ShownValueForCard(field, entry.Read());
             return this.templates.FieldLine(entry, field, context)
                 ?? RenderField(this.renderers, this.ui, field, value, context);
         });
@@ -369,10 +392,10 @@ export class ContentSection
         this.formScope = this.ScopeOf(entry);
         this.formScope.ResetFields();
         this.slots = new ProblemSlots(this.kit);
-        const body = El('div', { className: this.classes.formBody }, this.FormFields(entry));
+        this.formBody = El('div', { className: this.classes.formBody }, this.FormFields(entry));
         const parts = [
             this.FormHead(entry),
-            body,
+            this.formBody,
             this.panels?.Render(),
         ];
         this.panes.form.replaceChildren(...parts.filter(Boolean));

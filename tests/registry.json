@@ -7720,6 +7720,20 @@
         "every shipped source card opens with no stored-field problem": true
       }
     },
+    "tests/content-editor-source-card-price.test.mjs": {
+      "category": "content",
+      "$note": "The card form's SP field on source cards: a formula-priced card shows the formula price, typing",
+      "on": true,
+      "tests": {
+        "typing an SP on a formula-priced source card pins it, and the game charges that SP": true,
+        "setting Price back to formula unpins the card and restores the formula price": false,
+        "typing an SP on a fixed source card writes both cost keys and keeps it fixed": false
+      },
+      "reasons": {
+        "setting Price back to formula unpins the card and restores the formula price": "Temporarily off (owner, 2026-11-29)",
+        "typing an SP on a fixed source card writes both cost keys and keeps it fixed": "Temporarily off (owner, 2026-11-29)"
+      }
+    },
     "tests/content-editor-source-cards.test.mjs": {
       "category": "content",
       "$note": "Every content/source/cards file has a Content tab section, and a card edit saves only that card.",

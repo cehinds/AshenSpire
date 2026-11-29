@@ -285,7 +285,30 @@
         "type": "number",
         "alsoWrites": [
           "cost"
-        ]
+        ],
+        "formulaPrice": {
+          "$note": "A card the cost formula prices shows the formula's SP here; typing an SP pins it.",
+          "label": "SP (formula price)",
+          "pin": {
+            "path": "costRule",
+            "value": "fixed"
+          }
+        }
+      },
+      {
+        "path": "costRule",
+        "label": "Price",
+        "type": "select",
+        "options": [
+          "fixed"
+        ],
+        "omitEmpty": true,
+        "emptyText": "formula",
+        "clearsWhenEmpty": [
+          "staminaCost"
+        ],
+        "redrawsForm": true,
+        "hint": "Fixed keeps the SP you typed. Formula lets the cost formula price the card again."
       },
       {
         "path": "manaCost",
