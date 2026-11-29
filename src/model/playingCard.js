@@ -74,7 +74,16 @@ import { ResolveCarrierDamageType, PrepareWieldedPieceReader } from './carrierDa
 import { ElementReceiptStages } from './elementReceiptStages.js';
 import { fixCoreRules } from './fixCoreRulesCache.js';
 import { EffectFaceScale, StatusFaceWord, StatusHasFace } from './features/statusFace.js';
-import { FaceOwnStanceFactors, WantsOwnStanceBonus } from './faceOwnStance.js';
+import {
+  FaceOwnStanceFactors,
+  FactorProduct,
+  WantsOwnStanceBonus,
+} from './faceOwnStance.js';
+
+const FACE_OWN_STANCE = balance.stanceReading.faceOwnStance;
+// Contact part ids splitContactParts answers with.
+const MAGIC_PART = 'magic';
+const PHYSICAL_PART = 'physical';
 
 const freeze = (value) => Object.freeze(value);
 const HOSTILE_HP_LOSS = Object.freeze({
@@ -613,26 +622,46 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
     : null;
   const ownStance = FaceOwnStanceFactors(ownStanceContext, { ...def, combatProfile: faceProfile });
   const damageChannel = magicHit
-    ? 'pr'
-    : 'ar';
+    ? FACE_OWN_STANCE.magicChannel
+    : FACE_OWN_STANCE.physicalChannel;
   const damageRating = damageStat + (attributes ? ownStance.rating[damageChannel] : 0);
   const damageBonus = damageRating * ChannelWeight(faceEffects, damageChannel);
-  const blockRating = attributes ? (attributes.dexterity || 0) + ownStance.rating.dr : 0;
-  const blockBonus = blockRating * ChannelWeight(faceEffects, 'dr');
+  const blockRating = attributes
+    ? (attributes.dexterity || 0) + ownStance.rating[FACE_OWN_STANCE.blockChannel]
+    : 0;
+  const blockBonus = blockRating * ChannelWeight(faceEffects, FACE_OWN_STANCE.blockChannel);
   const blockMultiplier = faceEffects?.blockGainMultiplier;
   // Always-on element stages (Necrotic's cut) come from the receipt's own reader, as in combat.
   const withElements = holder && elementStages;
   const elementFactor = withElements
     ? FaceElementFactor(holder, { ...def, combatProfile: faceProfile })
     : 1;
-  const stagedFactor = elementFactor * ownStance.damage;
+  const faceFactors = {
+    element: elementFactor,
+    ownStanceDamage: ownStance.damage,
+    ownStanceBlock: ownStance.block,
+  };
+  const stagedFactor = FactorProduct(FACE_OWN_STANCE.stagedDamageFactors, faceFactors);
   const sideScale = (value, scaled) => {
     if (!scaled || counterCard || !(value > 0)) return value;
     const hasSide = Number.isFinite(playerMultiplier) && playerMultiplier !== 1;
     if (damageBonus > 0) {
       // Combat splits the figure after the element stages, so the face does too.
       const staged = (value + damageBonus) * stagedFactor;
-      const split = splitContactParts({ amount: staged, base: value, ratingBonus: damageBonus, share: faceShare, ratingPart: magicHit ? 'magic' : 'physical', primary: faceShare >= 1 ? 'magic' : 'physical' });
+      const ratingPart = magicHit
+        ? MAGIC_PART
+        : PHYSICAL_PART;
+      const primaryPart = faceShare >= 1
+        ? MAGIC_PART
+        : PHYSICAL_PART;
+      const split = splitContactParts({
+        amount: staged,
+        base: value,
+        ratingBonus: damageBonus,
+        share: faceShare,
+        ratingPart,
+        primary: primaryPart,
+      });
       const fraction = split.physical + split.magic > 0 ? split.physical / (split.physical + split.magic) : 0;
       let boosted = ScalePhysicalDamage(staged, fraction, physicalMultiplier);
       if (hasSide) boosted = Math.max(boosted >= 1 && playerMultiplier > 0 ? 1 : 0, boosted * playerMultiplier);
@@ -649,7 +678,10 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
     const authoredScale = isAuthoredScale
       ? blockMultiplier
       : 1;
-    const scale = authoredScale * ownStance.block;
+    const scale = FactorProduct(FACE_OWN_STANCE.blockFactors, {
+      ...faceFactors,
+      authoredBlock: authoredScale,
+    });
     return scale === 1 && !blockBonus ? value : Math.max(0, Math.floor((value + blockBonus) * scale));
   };
   // Rank composition wraps constant stacks in add formulas. Resolve only
@@ -698,20 +730,23 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
     if (token && typeof tokens[token] === 'number') {
       const base = ScaleCardBaseDamage(constant(effects[packetIndex].amount), baseDamageMultiplier);
       const physicalStat = attributes?.[finesseSource ? 'dexterity' : 'strength'] || 0;
-      const physicalRating = physicalStat + ownStance.rating.ar;
-      const magicRating = magicStat + ownStance.rating.pr;
+      const physicalChannel = FACE_OWN_STANCE.physicalChannel;
+      const magicChannel = FACE_OWN_STANCE.magicChannel;
+      const physicalRating = physicalStat + ownStance.rating[physicalChannel];
+      const magicRating = magicStat + ownStance.rating[magicChannel];
       const physicalBonus = attributes
-        ? physicalRating * ChannelWeight(faceEffects, 'ar')
+        ? physicalRating * ChannelWeight(faceEffects, physicalChannel)
         : 0;
       const magicBonus = attributes
-        ? magicRating * ChannelWeight(faceEffects, 'pr')
+        ? magicRating * ChannelWeight(faceEffects, magicChannel)
         : 0;
       // The receipt's order: the physical-damage scale cuts the physical part alone, the side scale takes the whole hit, the amount is floored ONCE,
       // then the same PacketSplit (same weights) divides that amount. Flooring parts separately would drift a point from the hit.
       const cut = Number.isFinite(physicalMultiplier) && physicalMultiplier >= 0 ? physicalMultiplier : 1;
       // The card's own share (`magicShare`) rules a packet, as the receipt reads it; the face profile alone would give the configured Technique share.
       const weights = PacketWeights({ base, share: def.magicShare, physicalBonus, magicBonus });
-      const whole = (weights.physical * cut + weights.magic) * ownStance.damage;
+      const packetFactor = FactorProduct(FACE_OWN_STANCE.packetDamageFactors, faceFactors);
+      const whole = (weights.physical * cut + weights.magic) * packetFactor;
       const sided = Number.isFinite(playerMultiplier) && playerMultiplier !== 1 ? Math.max(whole >= 1 && playerMultiplier > 0 ? 1 : 0, whole * playerMultiplier) : whole;
       const parts = PacketSplit({ base, share: def.magicShare, physicalBonus, magicBonus, physicalMultiplier: cut, total: sided });
       tokens[token] = parts.physical;
