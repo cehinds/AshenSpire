@@ -108,6 +108,11 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
   - Mistakes: `BuildFeatureCatalog` over `featureFiles` and every entry of the section; the
     `featureCatalog` field check puts each one on its field and holds Save. `warningCodes` only warn.
   - Try it: the compiled `parts`, every token filled, so a changed value shows at once.
+  - Saves (`savesPanel.js`, `modelChange.js`): `modelVersion` and the steps in `migrations`.
+    An unsaved edit that moves the saved model (`runtimeHistory.savedShapeKeys`) shows a notice
+    and Write step, which adds `{from, to, scope, ops}` and raises `modelVersion`; a second
+    write in one edit replaces that step. A type or minimum change gets no op: write the
+    `mapValue` by hand. Words are under `mechanics.saves`.
   - New makes `<folder>/<id><fileExtension>` from a template (through the create-only file
     save; the folder is listed in `createFolders`).
   - Remove refuses while a feature needs it or `ContentApi.WhereUsed` finds its `statusKey` status.
