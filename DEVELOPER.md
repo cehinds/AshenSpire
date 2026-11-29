@@ -568,11 +568,13 @@ tables are CSV/JSON in `content/source/` too. Events and the class card files ar
 still hand-written JS and follow the same way in later changes.
 
 Every `*.test.mjs` in the repository runs: `tests/run-node.mjs` finds them
-(skipping `node_modules`, `dist`, `build`, `scratch` and dot-directories other
-than `.github`) and hands them to one `node --test`. A new test file needs no
-registration. A file that must not be spawned there goes in its `NOT_SPAWNED`
-map with the reason. A file that spawns full simulation runs goes in
-`SLOW_DISCOVERED` (`tests/run-node-lanes.mjs`), also with its reason: the
+(skipping the folders `runner.discovery` names) and hands them to one `node --test`. A new test file needs no
+registration. The runner settings live in the `runner` block of
+`tests/registry.json`: discovery, the shard time limit, Windows concurrency and
+the closed lanes. A file that must not be spawned there goes in
+`runner.lanes.elsewhere` with the reason. A file that spawns full simulation runs
+goes in `runner.lanes.slow` (read as `SLOW_DISCOVERED` in
+`tests/run-node-lanes.mjs`), also with its reason: the
 discovered shards on a push to `review` pass `--no-slow`, and
 `ci.yml` runs the complete corpus on every push to `test`: Linux/macOS keep
 all files in `test-discovered`; Windows uses `--no-slow` there and runs each

@@ -1,0 +1,112 @@
+{
+  "request": "Phone layout is cut off at 375px. The map's bottom bar (Deck, Equipment, Stats, Menu) is hidden. 'Enter Shrine of Embe…' is truncated.",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "phone375",
+      "width": 375,
+      "height": 812
+    }
+  ],
+  "scenes": [
+    {
+      "name": "shrine-selected",
+      "url": "?shot=map&shotClass=starseer&shotSeed=OBSERVE1&shotWalk=4",
+      "ready": ".map-node.shrine.reachable",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".map-node.shrine.reachable"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Map bottom bar is on screen",
+          "selector": ".mapscreen .map-tray-row .hint-bar"
+        },
+        {
+          "kind": "count",
+          "label": "Bottom bar shows its 4 buttons (Deck, Equipment, Stats, Menu)",
+          "selector": ".mapscreen .map-tray-row .hint",
+          "eq": 4
+        },
+        {
+          "kind": "within",
+          "label": "Bottom bar sits inside the viewport",
+          "selector": ".mapscreen .map-tray-row .hint-bar",
+          "container": "html"
+        },
+        {
+          "kind": "within",
+          "label": "Last bottom-bar button (Menu) sits inside the viewport",
+          "selector": ".mapscreen .map-tray-row .hint-bar > :last-child",
+          "container": "html"
+        },
+        {
+          "kind": "text",
+          "label": "Enter button names the whole node",
+          "selector": ".map-tray-pair > .map-enter",
+          "includes": "Shrine of Emberlight"
+        },
+        {
+          "kind": "style",
+          "label": "Enter button wraps a long name instead of cutting it with an ellipsis",
+          "selector": ".map-tray-pair > .map-enter",
+          "prop": "white-space",
+          "equals": "normal"
+        },
+        {
+          "kind": "within",
+          "label": "Enter button sits inside the viewport",
+          "selector": ".map-tray-pair > .map-enter",
+          "container": "html"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "Back and Enter do not overlap the bottom bar",
+          "a": ".map-tray-pair",
+          "b": ".mapscreen .map-tray-row .hint-bar"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator\\.vibrate"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "style",
+          "label": "Bottom bar row is display: none (the old narrow rule)",
+          "selector": ".mapscreen .map-tray-row",
+          "prop": "display",
+          "equals": "none"
+        },
+        {
+          "kind": "style",
+          "label": "Enter button is held to one line (ellipsis truncation)",
+          "selector": ".map-tray-pair > .map-enter",
+          "prop": "white-space",
+          "equals": "nowrap"
+        }
+      ]
+    }
+  ]
+}

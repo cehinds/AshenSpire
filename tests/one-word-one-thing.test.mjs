@@ -4,6 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { FeatureFilePaths } from '../tools/lib/featureSources.mjs';
 import { uiStrings } from '../src/content/generated/uiStrings.js';
 import { CharacterDisplayName } from '../src/model/characterName.js';
 
@@ -24,12 +26,23 @@ function playerText(value, where, out = []) {
   return out;
 }
 
+// Feature files (content/source/features/) hold the Ward, Bonus Poise and Staggered wording.
+function featureText()
+{
+  const sourceDir = fileURLToPath(new URL('../content/source/', import.meta.url));
+  return FeatureFilePaths(sourceDir).flatMap(path =>
+  {
+    return playerText(json(`content/source/${path}`), path);
+  });
+}
+
 const interfaceText = uiStrings.flatMap(row => ['short', 'full', 'tip'].map(field => ({ where: `${row.id}.${field}`, text: row[field] || '' })));
 const contentText = [
   'games/ashenspire/packs/core/cards.json', 'games/ashenspire/packs/core/enemyCards.json', 'games/ashenspire/packs/core/enemyRelics.json',
   'games/ashenspire/packs/base-cards/cards.json', 'content/source/relics.json', 'content/source/events.json',
   'content/source/statuses.json', 'content/source/act2Enemies.json',
-].flatMap(path => playerText(json(path), path));
+].flatMap(path => playerText(json(path), path))
+  .concat(featureText());
 const everything = [...interfaceText, ...contentText];
 
 const offenders = (pattern, rows = everything) => rows.filter(row => pattern.test(row.text)).map(row => `${row.where}: ${row.text.slice(0, 80)}`);

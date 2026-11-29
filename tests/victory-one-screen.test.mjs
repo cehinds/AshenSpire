@@ -93,7 +93,7 @@ test('a weapon keeps the review foot (Equip now / Continue)', async () => {
   });
 });
 
-test('Skip then "Leave it" is two clicks', async () => {
+test('Skip leaves the victory door in one click', async () => {
   await withDom(async () => {
     const run = { class: 'reaver', deck: [], cinders: 0 };
     const app = document.createElement('main'); document.body.append(app);
@@ -101,9 +101,8 @@ test('Skip then "Leave it" is two clicks', async () => {
     let exits = 0;
     MountGameProfileOffers(app, { registries: reg, run, offer, title: 'VICTORY', onTake() { throw new Error('never'); }, onContinue() { exits++; } });
     app.querySelector('#reward-continue').click();
-    document.querySelector('.confirmation-confirm').click();
+    assert.equal(document.querySelector('.confirmation-modal'), null, 'no leave confirmation');
     assert.equal(exits, 1);
-    await new Promise(resolve => setTimeout(resolve, 800));
   });
 });
 

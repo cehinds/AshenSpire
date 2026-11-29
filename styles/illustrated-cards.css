@@ -68,6 +68,11 @@
   overflow: hidden;
 }
 
+/* The body ink is paired with this fill, so it stays readable when the panel art is missing. */
+:root .illustrated-card-face .ic-layer[data-component='panel'] {
+  background: var(--card-panel);
+}
+
 :root .deck-view-modal .illustrated-card-face .ic-layer[data-component='rules'] {
   justify-content: flex-end;
 }

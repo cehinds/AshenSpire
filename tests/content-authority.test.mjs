@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ReadComposedSource } from '../tools/lib/featureSources.mjs';
 import { relics } from '../src/content/relics.js';
 import { stances } from '../src/content/stances.js';
 import { flasks } from '../src/content/flasks.js';
@@ -58,7 +59,7 @@ for (const [kind, exported] of Object.entries(KINDS)) {
 // expansion rows are derived in combatStatusRules.js (they stay JS), and the
 // shim joins them, authored first.
 test('statuses: the export is the authored JSON rows followed by expansionStatuses', () => {
-  const authored = JSON.parse(readFileSync(resolve(ROOT, 'content/source/statuses.json'), 'utf8'));
+  const authored = ReadComposedSource(resolve(ROOT, 'content/source'), 'statuses.json');
   assert.ok(Array.isArray(authored) && authored.length > 0, 'statuses.json is a non-empty array');
   assert.ok(expansionStatuses.length > 0, 'the derived expansion rows exist');
   assert.equal(statuses.length, authored.length + expansionStatuses.length);

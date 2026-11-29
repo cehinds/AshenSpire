@@ -37,6 +37,7 @@ import {
 import { ASSET_MAP } from './assetmap.js';
 import { UiFullText } from './strings.js';
 import { RETRY_WAIT_MS } from './bootArt.js';
+import { MarkStatusEvent } from './settingsRowHint.js';
 
 const TIER_LIGHT = 'light';
 const TIER_HIGH = 'high';
@@ -307,8 +308,12 @@ function showTierStatus(settings, where = {}) {
   const doc = globalThis.document;
   if (!doc || typeof doc.querySelectorAll !== 'function') return;
   const text = tierStatus(settings, where);
-  for (const el of doc.querySelectorAll('[data-art-tier-status]')) el.textContent = text;
   const offered = retryOffered(where);
+  for (const statusLine of doc.querySelectorAll('[data-art-tier-status]'))
+  {
+    statusLine.textContent = text;
+    MarkStatusEvent(statusLine, offered);
+  }
   for (const el of doc.querySelectorAll('[data-art-retry]')) {
     const focused = doc.activeElement === el;
     el.hidden = !offered;

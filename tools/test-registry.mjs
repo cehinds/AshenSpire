@@ -4,38 +4,32 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BuildRegistry, FileSelection } from '../tests/helpers/test-registry.mjs';
+import {
+  BuildRegistry,
+  FileSelection,
+  IsTestFile,
+  RunnerSettings,
+  WalksDirectory,
+} from '../tests/helpers/test-registry.mjs';
+import { LoadRegistryText, RegistryPath } from '../tests/helpers/test-registry-file.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REGISTRY_PATH = 'tests/registry.json';
 const ENGINE_SUITE = 'tests/engine.test.js';
-const TEST_SUFFIX = '.test.mjs';
-const SKIP_DIRS = new Set([
-  'node_modules',
-  'dist',
-  'build',
-  'scratch',
-]);
-const KEPT_DOT_DIR = '.github';
 const CHECK_FLAG = '--check';
 const JSON_INDENT = 2;
 const REFRESH_COMMAND = 'npm run tests:registry';
 
-function skipsDirectory(name)
-{
-  return SKIP_DIRS.has(name) || (name.startsWith('.') && name !== KEPT_DOT_DIR);
-}
-
-function walk(directory, found)
+function walk(directory, discovery, found)
 {
   for (const entry of readdirSync(directory, { withFileTypes: true }))
   {
     const path = join(directory, entry.name);
-    if (entry.isDirectory() && !skipsDirectory(entry.name))
+    if (entry.isDirectory() && WalksDirectory(discovery, entry.name))
     {
-      walk(path, found);
+      walk(path, discovery, found);
     }
-    else if (entry.isFile() && entry.name.endsWith(TEST_SUFFIX))
+    else if (entry.isFile() && IsTestFile(discovery, entry.name))
     {
       found.push(relative(ROOT, path).split(sep).join('/'));
     }
@@ -43,9 +37,9 @@ function walk(directory, found)
   return found;
 }
 
-function readSources()
+function readSources(discovery)
 {
-  const files = [ENGINE_SUITE, ...walk(ROOT, [])];
+  const files = [ENGINE_SUITE, ...walk(ROOT, discovery, [])];
   return new Map(files.map(file => [file, readFileSync(join(ROOT, file), 'utf8')]));
 }
 
@@ -67,10 +61,15 @@ function summary(registry)
 
 function refreshRegistry()
 {
-  const path = join(ROOT, REGISTRY_PATH);
-  const currentText = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
-  const next = BuildRegistry(JSON.parse(currentText), readSources());
-  return { path, currentText, nextText: registryText(next), next };
+  const currentText = LoadRegistryText().replace(/\r\n/g, '\n');
+  const current = JSON.parse(currentText);
+  const next = BuildRegistry(current, readSources(RunnerSettings(current).discovery));
+  return {
+    path: RegistryPath,
+    currentText,
+    nextText: registryText(next),
+    next,
+  };
 }
 
 // A switch whose test or file is gone would silently turn a test back on, so it fails the check.

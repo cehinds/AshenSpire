@@ -27,7 +27,11 @@ import { gameProfileShopPurchasePlan } from '../../model/gameProfileRewards.js';
 import { gameProfileShopSalePlans, StackCardSalePlans } from '../../model/gameProfileShopSales.js';
 import { runHudHtml, wireRunHud, RefreshRunHud, RunHudRefreshSignature } from '../components/runHud.js';
 import { clearSelection } from '../components/cardSelection.js';
-import { shopWorkspaceLayout } from '../models/ShopWorkspaceModel.js';
+import {
+  shopWorkspaceLayout,
+  MerchantRowHeightPx,
+  MerchantShelfVars,
+} from '../models/ShopWorkspaceModel.js';
 import { purchaseReview, ShopPurchaseKind } from '../models/ConfirmationReviewModel.js';
 
 // Configured stock uses the same merchant frame, category dock, offer rows,
@@ -298,6 +302,31 @@ export function mountConfiguredShop(app, { registries, run, offer, onTake, onSel
   return { root, refresh };
 }
 
+/** The free height under a content-sized frame: what the offers could still grow into. */
+function frameSlackPx(root, frame)
+{
+  const rootStyle = getComputedStyle(root);
+  const paddingPx = parseFloat(rootStyle.paddingTop) + parseFloat(rootStyle.paddingBottom);
+  const innerPx = root.clientHeight - paddingPx;
+  return Math.max(0, innerPx - frame.offsetHeight);
+}
+
+// Short landscape windows keep the model's readable minimum and scroll.
+function writeMerchantRowHeight(root, frame, zoom)
+{
+  const port = root.querySelector('.shop-offers');
+  const rowPx = MerchantRowHeightPx({
+    portPx: port.clientHeight,
+    slackPx: frameSlackPx(root, frame),
+    zoom,
+  });
+  root.style.setProperty('--merchant-row-height', `${rowPx}px`);
+  for (const [name, value] of Object.entries(MerchantShelfVars()))
+  {
+    root.style.setProperty(name, value);
+  }
+}
+
 /**
  * Measure the W1d frame and write the model's layout: rail beside or above
  * the pane, offers and detail side by side or stacked, and the numbers CSS
@@ -342,12 +371,9 @@ export function wireShopLayout(root) {
     root.style.setProperty('--shop-offers-fr', `${plan.offersFr}fr`);
     root.style.setProperty('--shop-detail-fr', `${plan.detailFr}fr`);
     root.style.setProperty('--shop-gap', `${plan.gap}px`);
-    if (root.classList.contains('merchant-workspace')) {
-      const port = root.querySelector('.shop-offers');
-      const gap = 6;
-      // Five compact rows plus four gaps and the shelf's two 2px padding edges.
-      // Short landscape windows retain a readable minimum and scroll.
-      root.style.setProperty('--merchant-row-height', `${Math.max(72 / zoom, Math.floor((port.clientHeight - gap * 4 - 4) / 5))}px`);
+    if (root.classList.contains('merchant-workspace'))
+    {
+      writeMerchantRowHeight(root, frame, zoom);
     }
     if (plan.detailMax == null) root.style.removeProperty('--shop-detail-max');
     else root.style.setProperty('--shop-detail-max', `${plan.detailMax}px`);

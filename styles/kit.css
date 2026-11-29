@@ -499,11 +499,12 @@ button.modal-close { position: relative; padding: 0; background: transparent; bo
    follow their body — a question and a detail card have floors, not a share. */
 
 /* ModalHead = (Eyebrow + Title·S | Tab×n) + IconButton×n. Identity left,
-   actions right, hairline under; the actions row sits at the TOP. */
+   actions right, hairline under; the actions row sits at the TOP. Head and foot
+   hug their controls: tap-floor tall on touch, 40px with a mouse. */
 .modal-head, .as-head {
   display: flex; align-items: center; justify-content: space-between; gap: var(--modal-head-gap, 1.2rem);
   flex: 0 0 auto;
-  padding: 0.45rem var(--modal-inset);
+  padding: var(--modal-bar-pad-block) var(--modal-inset);
   border-bottom: 1px solid var(--line);
 }
 .modal-head-id, .as-head-id { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
@@ -516,7 +517,7 @@ button.modal-close { position: relative; padding: 0; background: transparent; bo
 .modal-foot, .as-foot {
   display: flex; align-items: center; justify-content: space-between; gap: var(--modal-foot-gap, 1.2rem);
   flex: 0 0 auto;
-  padding: 0.45rem var(--modal-inset);
+  padding: var(--modal-bar-pad-block) var(--modal-inset);
   border-top: 1px solid var(--line);
 }
 .as-foot-note, .modal-foot-note { flex: 1 12 27rem; min-width: 0; container-type: inline-size; color: var(--muted); font-size: 1.23rem; }
@@ -3800,10 +3801,33 @@ article.enemy-move-card.as-option:not(.is-selected):hover { border-color: var(--
 .armoury .armoury-character-stats { overflow: visible; }
 .armoury[data-responsive='phone'] .armoury-body { width: 100%; max-width: 100%; padding: 0; }
 .armoury[data-pane='character'][data-responsive='desktop'] .armoury-character-stats { grid-column: 2; grid-row: 2; }
+/* A portrait that failed to load is hidden; its column and its reserved row go with it. */
+.armoury[data-pane='character'][data-responsive='desktop']
+  .armoury-character:has(> .armoury-sprite-pane[hidden])
+{
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+}
+.armoury[data-pane='character'][data-responsive='desktop']
+  .armoury-character:has(> .armoury-sprite-pane[hidden])
+  > .armoury-character-stats
+{
+  grid-column: 1;
+  grid-row: auto;
+}
+/* The Character tab and the Armoury list fit their content: no empty band above the footer. */
+.armoury[data-size='xl']:is([data-pane='character'], [data-page='rack'])
+{
+  height: auto;
+}
 .armoury .armoury-position-values strong { white-space: normal; overflow: visible; text-overflow: clip; }
 .armoury summary.armoury-section-head::after { content: '▸'; }
 .armoury details[open] > summary.armoury-section-head::after { content: '▾'; transform: none; }
 .armoury .armoury-sprite-pane.as-artwell { display: flex; align-items: center; justify-content: center; }
+.armoury .armoury-sprite-pane.as-artwell[hidden]
+{
+  display: none;
+}
 
 /* Dedicated Armoury pages keep deck faces and inventory out of folding trays. */
 .armoury[data-pane='inventory'] .armoury-content { display: flex; }
