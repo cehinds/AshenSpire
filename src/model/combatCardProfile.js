@@ -26,15 +26,118 @@ export function ScalePhysicalDamage(amount, physicalFraction, multiplier) {
   return amount - physical + scaled;
 }
 
-function identity(tags, prefix, allowed, name) {
-  const values = [];
-  for (const tag of tags) if (tag.startsWith(prefix)) {
-    const value = tag.slice(prefix.length);
-    if (!values.includes(value)) values.push(value);
+const CampPrefix = 'camp:';
+const ManeuverPrefix = 'maneuver:';
+const SchoolPrefix = 'school:';
+const CounterPrefix = 'counter:';
+const RangePrefix = 'range:';
+const ReachPrefix = 'reach:';
+const TargetingPrefix = 'targeting:';
+const DamagePrefix = 'damage:';
+const TraitPrefix = 'trait:';
+const IdentityPrefixes = [
+  CampPrefix,
+  ManeuverPrefix,
+  SchoolPrefix,
+  CounterPrefix,
+  RangePrefix,
+  TargetingPrefix,
+];
+const CopiedProfileKeys = [
+  'range',
+  'defenseRange',
+  'targeting',
+  'traits',
+  'projectile',
+  'counterCoverage',
+  'counterPayload',
+  'contest',
+  'evade',
+  'upcast',
+  'stanceTrigger',
+  'mirrors',
+  'stanceExpiry',
+  'schoolEffect',
+  'caster',
+  'breakPoiseBonus',
+  'pronePoiseBonus',
+  'traitValues',
+];
+
+function addDistinct(values, value)
+{
+  if (!values.includes(value))
+  {
+    values.push(value);
   }
-  if (values.length > 1) throw new Error(`${name} carries conflicting ${prefix} tags`);
-  if (values.length && allowed && !allowed.has(values[0])) throw new Error(`${name} carries unknown ${prefix} tag '${values[0]}'`);
+}
+
+// A legacy `reach:` tag reads as its normalized `range:` tag.
+function identityTag(tag)
+{
+  return tag.startsWith(ReachPrefix)
+    ? `${RangePrefix}${normalizeRange(tag.slice(ReachPrefix.length))}`
+    : tag;
+}
+
+function recordIdentityTag(collected, tag)
+{
+  const identityText = identityTag(tag);
+  for (const prefix of IdentityPrefixes)
+  {
+    if (identityText.startsWith(prefix))
+    {
+      addDistinct(collected.identities[prefix], identityText.slice(prefix.length));
+    }
+  }
+  if (tag.startsWith(DamagePrefix))
+  {
+    collected.damageTypes.push(tag.slice(DamagePrefix.length));
+  }
+  if (tag.startsWith(TraitPrefix))
+  {
+    addDistinct(collected.traits, tag.slice(TraitPrefix.length));
+  }
+}
+
+// Every prefixed tag in one pass, each family's values distinct and in tag order.
+function collectTags(tags)
+{
+  const identities = Object.fromEntries(IdentityPrefixes.map(prefix => [prefix, []]));
+  const collected = { identities, damageTypes: [], traits: [] };
+  for (const tag of tags)
+  {
+    recordIdentityTag(collected, tag);
+  }
+  return collected;
+}
+
+function identity(values, prefix, allowed, name)
+{
+  if (values.length > 1)
+  {
+    throw new Error(`${name} carries conflicting ${prefix} tags`);
+  }
+  if (values.length && allowed && !allowed.has(values[0]))
+  {
+    throw new Error(`${name} carries unknown ${prefix} tag '${values[0]}'`);
+  }
   return values[0] || null;
+}
+
+const PlainValueTypes = new Set([
+  'string',
+  'number',
+  'boolean',
+  'bigint',
+]);
+
+// Plain values need no clone; anything else keeps structuredClone and its errors.
+function copyPayload(value)
+{
+  return value === null || PlainValueTypes.has(typeof value)
+    ? value
+    : structuredClone(value);
 }
 
 /**
@@ -85,13 +188,15 @@ export function combatProfileFor(carrier = {}) {
   // Equipment projections retain the base definition's tags alongside their
   // replacement cardTags. The replacement is the resolved action identity.
   const tags = carrier.cardTags ?? carrier.tags ?? authored ?? objectTagIds(enemyId ? 'enemyMove' : 'card', id, enemyId || '');
-  const camp = identity(tags, 'camp:', CAMP, id);
-  const maneuver = identity(tags, 'maneuver:', MANEUVER, id);
-  const school = identity(tags, 'school:', SCHOOL, id);
-  const counterMode = identity(tags, 'counter:', COUNTER, id);
+  const collected = collectTags(tags);
+  const identities = collected.identities;
+  const camp = identity(identities[CampPrefix], CampPrefix, CAMP, id);
+  const maneuver = identity(identities[ManeuverPrefix], ManeuverPrefix, MANEUVER, id);
+  const school = identity(identities[SchoolPrefix], SchoolPrefix, SCHOOL, id);
+  const counterMode = identity(identities[CounterPrefix], CounterPrefix, COUNTER, id);
   const components = carrier.attack?.components;
   const types = [...new Set((components?.map(component => component.type)
-    || (carrier.attack?.damageType ? [carrier.attack.damageType] : tags.filter(tag => tag.startsWith('damage:')).map(tag => tag.slice(7))))
+    || (carrier.attack?.damageType ? [carrier.attack.damageType] : collected.damageTypes))
     .filter(Boolean))];
   const profile = { camp, maneuver, school, damageType: types.length === 1 ? types[0] : null, counterMode };
   // A mixed hit keeps its weighted parts; its label is the heaviest part.
@@ -100,17 +205,20 @@ export function combatProfileFor(carrier = {}) {
     profile.damageComponents = components.map(({ type, weight }) => ({ type, weight }));
   }
   // `range:` is the family; a legacy `reach:contact|near|far` tag still reads, normalized.
-  const range = identity(tags.map(tag => tag.startsWith('reach:') ? `range:${normalizeRange(tag.slice(6))}` : tag), 'range:', RANGE, id);
-  const targeting = identity(tags, 'targeting:', TARGETING, id);
+  const range = identity(identities[RangePrefix], RangePrefix, RANGE, id);
+  const targeting = identity(identities[TargetingPrefix], TargetingPrefix, TARGETING, id);
   if (range) profile.range = range;
   if (targeting) profile.targeting = targeting;
-  const traits = [...new Set(tags.filter(tag => tag.startsWith('trait:')).map(tag => tag.slice(6)))];
+  const traits = collected.traits;
   if (traits.length) profile.traits = traits;
   // These are authored payloads, not guessed from a card's name or damage type.
   if (typeof carrier.reach === 'string' && carrier.range === undefined && RANGE.has(normalizeRange(carrier.reach))) profile.range = normalizeRange(carrier.reach);
-  for (const key of ['range', 'defenseRange', 'targeting', 'traits', 'projectile', 'counterCoverage', 'counterPayload', 'contest',
-    'evade', 'upcast', 'stanceTrigger', 'mirrors', 'stanceExpiry', 'schoolEffect', 'caster', 'breakPoiseBonus', 'pronePoiseBonus', 'traitValues']) {
-    if (carrier[key] !== undefined) profile[key] = structuredClone(carrier[key]);
+  for (const key of CopiedProfileKeys)
+  {
+    if (carrier[key] !== undefined)
+    {
+      profile[key] = copyPayload(carrier[key]);
+    }
   }
   return profile;
 }
