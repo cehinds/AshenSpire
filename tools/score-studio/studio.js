@@ -21,7 +21,6 @@ import {
   RankOf,
   RankName,
   CardName,
-  CardNameParts,
   ParseUpgradeTag,
   UpgradeTagLabel,
 } from '../../src/model/combatPower.js';
@@ -118,6 +117,13 @@ import {
   RenderAddFeatureDescription,
   WireInfoButtons,
 } from './studio/featureText.js';
+import {
+  AutoNameFor,
+  AutoNameSelectedCards,
+  RenderNameHint,
+  RomanFor,
+  SyncAutoNames,
+} from './studio/naming.js';
 import {
   DRAFT_STATUS_ID,
   SnapshotState,
@@ -286,95 +292,6 @@ function matchingCustomLayers(def, { includeDisabled = false } = {}) {
 }
 
 const STUDIO_ONLY_FIELDS = ['_edited', '_custom', '_generated', '_cpMiss', 'scoringOverride', '_autoName', '_autoNameCore', '_autoNameBudget'];
-
-// ---------------------------------------------------------------------------
-// Auto-name: the card's convention name (CardName, trimmed to naming.card.limit), e.g. "Flame Bolt VII"
-// ---------------------------------------------------------------------------
-function romanFor(rank) {
-  const roman = state.scoring.naming?.roman || shippedScoring.naming?.roman || [];
-  return roman[rank] || '';
-}
-
-// A config's naming with the shipped word tables under it, so an older config (no range or tradition words) still names
-// cards. The length limit is not filled in: a config without one has no limit.
-export function NamingScoring(scoringRef) {
-  const own = scoringRef?.naming;
-  if (!own) return { ...scoringRef, naming: shippedScoring.naming };
-  const { limit, ...shippedCard } = shippedScoring.naming.card;
-  // Table by table and key by key, so a table missing a newer key still finds the shipped word.
-  const card = { ...shippedCard };
-  for (const [table, words] of Object.entries(own.card || {})) {
-    const shippedWords = shippedCard[table];
-    card[table] = shippedWords && typeof shippedWords === 'object' && !Array.isArray(shippedWords) && words && typeof words === 'object' && !Array.isArray(words) ? { ...shippedWords, ...words } : words;
-  }
-  return { ...scoringRef, naming: { ...shippedScoring.naming, ...own, card } };
-}
-
-function nameParts(def, sc = ScoreCardEntry(def)) {
-  try {
-    return CardNameParts(sc.face, 0, NamingScoring(state.scoring));
-  } catch {
-    return { name: def.name, effect: null, base: null, rank: sc.rank, source: null, dropped: [] };
-  }
-}
-
-// The name Auto-name gives a card now: its convention name.
-function autoNameFor(def, sc = ScoreCardEntry(def)) {
-  return nameParts(def, sc).name;
-}
-
-// Renames every auto-named card whose name has moved. Runs after every mutation (from saveDraft and
-// mutateSelectedCard), so weight changes, slot loads and uploads rename too, inside the same undo step.
-export function SyncAutoNames({ render = true } = {}) {
-  const renamed = [];
-  for (const def of state.cards) {
-    if (!def._autoName) continue;
-    const name = autoNameFor(def);
-    if (name === def.name) continue;
-    def.name = name;
-    clearNewDraft(def);
-    renamed.push(def);
-  }
-  if (!render || !renamed.length) return renamed;
-  for (const def of renamed) updateCardTileInPlace(def.id);
-  const selected = selectedCardDef();
-  if (selected && renamed.includes(selected)) {
-    const nameInput = document.getElementById('edit-name');
-    if (document.activeElement !== nameInput) nameInput.value = selected.name;
-    document.getElementById('inspector-sheet-title').textContent = selected.name;
-    renderCardWithLayers(selected, document.getElementById('inspector-card-preview'));
-    renderNameHint(selected);
-    StudioUi.cardEditorDockUi?.refreshEntity?.();
-  }
-  return renamed;
-}
-
-function autoNameSelectedCards(ids) {
-  const selected = new Set(ids);
-  const cards = state.cards.filter(card => selected.has(card.id));
-  if (!cards.length) return;
-  PushHistory();
-  for (const card of cards) {
-    clearNewDraft(card);
-    card._autoName = true;
-    card.name = autoNameFor(card);
-    card._edited = true;
-    refreshSubclassEdit(card);
-  }
-  SyncAllViews();
-  SaveDraft({ autoName: false });
-  Toast(`Auto-named ${cards.length} selected cards`);
-}
-
-// The muted line under Name: what the name is built from.
-function renderNameHint(def, sc = ScoreCardEntry(def)) {
-  const hint = document.getElementById('name-hint');
-  if (!hint) return;
-  const parts = nameParts(def, sc);
-  const source = parts.source || 'no second effect';
-  const trimmed = parts.dropped?.length ? ` · Trimmed: ${parts.dropped.join(', ')}` : '';
-  hint.textContent = `Convention: ${parts.name}${trimmed} · from ${source} · ${RankName(sc.rank)}`;
-}
 
 // ---------------------------------------------------------------------------
 // Rename all and name sets (owner, 2026-11-24)
@@ -898,7 +815,7 @@ function rankBadgeParts(def, sc) {
   const shift = base === undefined || base === score.rank ? 'same' : score.rank > base ? 'up' : 'down';
   return {
     // naming.roman stops at X; a rank past it (Max Rank raised in Weights) shows as its number.
-    text: romanFor(score.rank) || (score.rank ? String(score.rank) : 'U'),
+    text: RomanFor(score.rank) || (score.rank ? String(score.rank) : 'U'),
     title: `${RankName(score.rank)} · CP ${score.cp}${shift === 'same' ? '' : ` (was ${RankName(base)})`}`,
     shift,
   };
@@ -921,7 +838,7 @@ function setRankBadge(container, def, sc = null) {
   }
 }
 
-function renderCardWithLayers(def, container, sc = null) {
+export function RenderCardWithLayers(def, container, sc = null) {
   container.innerHTML = '';
   const liveId = LiveCardIdFor(def);
   try {
@@ -983,7 +900,7 @@ function computeShiftCount() {
   return shifted;
 }
 
-function updateCardTileInPlace(cardId) {
+export function UpdateCardTileInPlace(cardId) {
   const tile = document.querySelector(`.studio-card-tile[data-card-id="${CSS.escape(cardId)}"]`);
   const def = state.cards.find((c) => c.id === cardId);
   if (!tile || !def) return;
@@ -992,7 +909,7 @@ function updateCardTileInPlace(cardId) {
   const shiftHtml = (baseRank !== undefined && baseRank !== sc.rank)
     ? `<span class="${sc.rank > baseRank ? 'shift-up' : 'shift-down'}">${sc.rank > baseRank ? '↑' : '↓'} R${baseRank}→R${sc.rank}</span>`
     : '';
-  renderCardWithLayers(def, tile.querySelector('.studio-card-stage'), sc);
+  RenderCardWithLayers(def, tile.querySelector('.studio-card-stage'), sc);
   tile.querySelector('.studio-card-meta').innerHTML = tileMetaHtml(def, sc, shiftHtml);
   tile.classList.toggle('is-new-draft', Boolean(def._newDraft));
   StudioUi.cardSelectionUi?.decorateTile(tile, def);
@@ -1056,7 +973,7 @@ function renderCardsGrid() {
     tile.className = 'studio-card-tile' + (def.id === state.selectedCardId ? ' is-selected' : '') + (def._newDraft ? ' is-new-draft' : '');
     tile.dataset.cardId = def.id;
     tile.innerHTML = `<div class="studio-card-stage"></div><div class="studio-card-meta">${tileMetaHtml(def, sc, shiftHtml)}</div>`;
-    renderCardWithLayers(def, tile.querySelector('.studio-card-stage'), sc);
+    RenderCardWithLayers(def, tile.querySelector('.studio-card-stage'), sc);
     tile.tabIndex = 0;
     const selectTile = () => {
       selectStudioCard(def.id);
@@ -1132,7 +1049,7 @@ const GalleryView = Object.freeze({
   [GalleryKind.Cards]: Object.freeze({
     renderGrid: renderCardsGrid,
     renderInspector: renderInspector,
-    renderPreview: (card, host) => renderCardWithLayers(card, host),
+    renderPreview: (card, host) => RenderCardWithLayers(card, host),
     optionLabel: card => card.name || card.id,
     updateFilterCount: updateFilterCount,
   }),
@@ -1375,7 +1292,7 @@ function renderAddFeatureOptions({ pickBest = false } = {}) {
 }
 
 function renderInspector() {
-  const def = selectedCardDef();
+  const def = SelectedCardDef();
   if (!def)
   {
     // No active card: clear the stale preview; never fall back to the first card.
@@ -1386,7 +1303,7 @@ function renderInspector() {
   }
   StudioUi.cardEditorDockUi?.refreshEntity?.();
 
-  renderCardWithLayers(def, document.getElementById('inspector-card-preview'));
+  RenderCardWithLayers(def, document.getElementById('inspector-card-preview'));
   document.getElementById('inspector-sheet-title').textContent = def.name || '';
   const sc = ScoreCardEntry(def);
   renderScoreSummary(def, sc);
@@ -1396,7 +1313,7 @@ function renderInspector() {
 
   document.getElementById('edit-name').value = def.name || '';
   document.getElementById('toggle-auto-name').checked = Boolean(def._autoName);
-  renderNameHint(def, sc);
+  RenderNameHint(def, sc);
   document.getElementById('btn-delete-card').classList.toggle('hidden', !isAddedCard(def));
   document.getElementById('btn-reset-card').classList.toggle('hidden', !def._edited || Boolean(def._custom));
   const textInput = document.getElementById('edit-text');
@@ -1757,7 +1674,7 @@ function createCardFromTemplate(template)
       normalize: NormalizeStudioCard,
       textFor: textFromEffects,
     });
-    card.name = autoNameFor(card);
+    card.name = AutoNameFor(card);
     return card;
   };
   insertNewCard(buildCard, { autoName: true, message: `Added a card from "${template.name}"` });
@@ -1765,7 +1682,7 @@ function createCardFromTemplate(template)
 
 // The card options menu beside the card. Each item runs the handler the rest of the Studio already uses.
 function cardMenuActions() {
-  const def = selectedCardDef();
+  const def = SelectedCardDef();
   if (!def) return [];
   const added = isAddedCard(def), inGame = registries.cards.has(def.id);
   const openDecks = () => {
@@ -2148,7 +2065,7 @@ function refreshInspectorScoreInPlace(def) {
   });
 }
 
-function selectedCardDef() {
+export function SelectedCardDef() {
   return state.cards.find((c) => c.id === state.selectedCardId);
 }
 
@@ -2164,7 +2081,7 @@ function createEditBurst()
 
 // Applies a typed or spun number without rebuilding the inspector, then rescores in place.
 function applyLiveCardEdit(burst, fn) {
-  const def = selectedCardDef();
+  const def = SelectedCardDef();
   if (!def) return;
   // A change event that repeats the value the input already applied records no undo step.
   const probe = Clone(def);
@@ -2172,10 +2089,10 @@ function applyLiveCardEdit(burst, fn) {
   if (JSON.stringify(probe) === JSON.stringify(def)) return;
   burst.begin();
   fn(def);
-  clearNewDraft(def);
+  ClearNewDraft(def);
   def._edited = true;
   applyAutoText(def);
-  refreshSubclassEdit(def);
+  RefreshSubclassEdit(def);
   refreshInspectorScoreInPlace(def);
   SaveDraft();
 }
@@ -2192,7 +2109,7 @@ function applyAutoText(def) {
   if (textInput && document.activeElement !== textInput) textInput.value = def.textTemplate;
 }
 
-function refreshSubclassEdit(def) {
+export function RefreshSubclassEdit(def) {
   if (!def.id?.startsWith('subclass.')) return;
   const refreshed = RefreshSubclassCard(def, { scoring: state.scoring, rebuildText: false });
   delete def.upgrade;
@@ -2200,11 +2117,11 @@ function refreshSubclassEdit(def) {
 }
 
 function prepareCardEdit(def) {
-  clearNewDraft(def);
-  refreshSubclassEdit(def);
+  ClearNewDraft(def);
+  RefreshSubclassEdit(def);
 }
 
-function clearNewDraft(def) {
+export function ClearNewDraft(def) {
   if (!def._newDraft) return;
   delete def._newDraft;
   delete def._autoText;
@@ -2212,27 +2129,27 @@ function clearNewDraft(def) {
 
 // Refreshes what sits outside the feature list once a number edit is committed.
 function commitLiveCardEdit() {
-  const def = selectedCardDef();
+  const def = SelectedCardDef();
   if (!def) return;
-  renderCardWithLayers(def, document.getElementById('inspector-card-preview'));
-  updateCardTileInPlace(def.id);
+  RenderCardWithLayers(def, document.getElementById('inspector-card-preview'));
+  UpdateCardTileInPlace(def.id);
   computeShiftCount();
 }
 
 function mutateSelectedCard(fn, { recordHistory = true, autoName = true, autoText = true } = {}) {
-  const def = selectedCardDef();
+  const def = SelectedCardDef();
   if (!def) return;
   if (recordHistory) PushHistory();
   const beforeEdit = JSON.stringify(def);
   fn(def);
-  if (JSON.stringify(def) !== beforeEdit) { clearNewDraft(def); def._edited = true; }
+  if (JSON.stringify(def) !== beforeEdit) { ClearNewDraft(def); def._edited = true; }
   // Auto text and Auto-name run in the same step as the edit, so one undo reverts all three.
   if (autoText) applyAutoText(def);
   if (autoName) SyncAutoNames({ render: false });
-  refreshSubclassEdit(def);
+  RefreshSubclassEdit(def);
   // Targeted update: refresh only the inspector and this one card tile.
   renderInspector();
-  updateCardTileInPlace(def.id);
+  UpdateCardTileInPlace(def.id);
   computeShiftCount();
   SaveDraft({ autoName });
 }
@@ -2698,7 +2615,7 @@ function weightFormSwitch(section, key, entry) {
 
 // The selected card's name and positive score, for the multiplier-form examples; null with no card selected.
 function exampleCard(scoringRef) {
-  const def = selectedCardDef();
+  const def = SelectedCardDef();
   if (!def) return null;
   try { return { name: def.name || def.id, positive: ScoreCard(CardDefToFace(def, scoringRef), scoringRef).positive }; } catch { return null; }
 }
@@ -2954,8 +2871,8 @@ function renderRebalancePreview({ target, original, candidate, beforeElement, af
         projectedEffects: mechanics.card.effects, faceTokens: mechanics.tokens, effectValues: mechanics.values, tokenBindings: mechanics.bindings };
     };
     const beforeScore = score(before), afterScore = score(after);
-    renderCardWithLayers(before, beforeElement, beforeScore);
-    renderCardWithLayers(after, afterElement, afterScore);
+    RenderCardWithLayers(before, beforeElement, beforeScore);
+    RenderCardWithLayers(after, afterElement, afterScore);
     return { before: beforeScore, after: afterScore };
   });
 }
@@ -3618,7 +3535,7 @@ function renderSandbox() {
     wrap.className = 'sandbox-hand-card' + (inst.instanceId === 'studio-test-card' ? ' is-custom' : '');
     const stage = document.createElement('div');
     stage.className = 'studio-card-stage';
-    renderCardWithLayers(def, stage);
+    RenderCardWithLayers(def, stage);
     wrap.appendChild(stage);
     let costLabel = 'Play';
     try {
@@ -4301,7 +4218,7 @@ function setupStudioMenubar() {
         const rename = document.createElement('button'); rename.id = `btn-quick-rename-${context}`; rename.type = 'button'; rename.className = 'menu-item'; rename.setAttribute('role', 'menuitem'); rename.textContent = `Generate names for all ${context}${context === 'cards' ? '…' : ''}`;
         rename.addEventListener('click', () => {
           const ids = context === 'cards' ? StudioUi.cardSelectionUi?.selectedIds() || [] : [];
-          if (ids.length) autoNameSelectedCards([...ids]);
+          if (ids.length) AutoNameSelectedCards([...ids]);
           else click(context === 'cards' ? 'btn-rename-all' : 'btn-rename-all-items')();
           if (!document.querySelector('dialog[open]')) caret.focus();
         });
@@ -4454,7 +4371,7 @@ function setAllSectionsOpen(open) {
 
 function openInspectorSheet() {
   StudioUi.sheetReturnCardId = state.selectedCardId;
-  const def = selectedCardDef();
+  const def = SelectedCardDef();
   document.getElementById('inspector-sheet-title').textContent = def?.name || '';
   document.body.classList.add('inspector-open');
   document.getElementById('card-inspector').scrollTop = 0;
@@ -4564,7 +4481,7 @@ function wireEvents() {
   });
 
   document.getElementById('btn-duplicate-card').addEventListener('click', () => {
-    const src = selectedCardDef();
+    const src = SelectedCardDef();
     if (!src) return;
     PushHistory();
     const copy = NormalizeStudioCard({ ...Clone(src), id: `custom.copy_${Date.now().toString(36)}`, name: `${src.name} (Copy)`, _custom: true, _edited: true, _autoName: true });
@@ -4623,7 +4540,7 @@ function wireEvents() {
   nameInput.addEventListener('input', (e) => {
     // Snapshot first, so undo brings Auto-name back on along with the old name.
     nameBurst.begin();
-    const def = selectedCardDef();
+    const def = SelectedCardDef();
     if (def?._autoName) {
       def._autoName = false;
       Toast('Auto-name off: you named this card');
@@ -4708,7 +4625,7 @@ function wireEvents() {
   }
   // A zero HP cost removes the effect; that reorders effects, so rebuild the inspector once editing ends.
   document.getElementById('edit-loseHp').addEventListener('blur', () => {
-    const def = selectedCardDef();
+    const def = SelectedCardDef();
     if (def?.effects?.some((x) => x.op === 'loseHp' && !x.amount)) {
       mutateSelectedCard((d) => { d.effects = d.effects.filter((x) => !(x.op === 'loseHp' && !x.amount)); }, { recordHistory: false });
     }
@@ -5345,7 +5262,7 @@ async function boot() {
     getFilteredCards,
     normalizeStudioCard: NormalizeStudioCard,
     prepareSubclassEdit: prepareCardEdit,
-    applyAutoNames: autoNameSelectedCards,
+    applyAutoNames: AutoNameSelectedCards,
     openBalanceSelection: ids => StudioUi.studioToolsUi.openBalanceSelection(ids),
     onCardsRemoved: ids =>
     {

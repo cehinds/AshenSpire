@@ -20,10 +20,8 @@ import {
     studioRegistries,
     UNLOCK_META,
 } from './studioCore.js';
-import {
-    NamingScoring,
-    ProjectEditedCard,
-} from '../studio.js';
+import { NamingScoring } from './naming.js';
+import { ProjectEditedCard } from '../studio.js';
 
 export const REF_CLASSES = Object.freeze([
     'reaver',

@@ -7,7 +7,7 @@ import {
     RefreshDirtyStatus,
     RemovedCoreIds,
 } from './history.js';
-import { SyncAutoNames } from '../studio.js';
+import { SyncAutoNames } from './naming.js';
 
 export const DRAFT_STORAGE_KEY = 'ashenspire:scoreStudioDraft:v1';
 const DRAFT_SAVE_DELAY_MS = 300;
