@@ -1,11 +1,13 @@
-// Owner 2026-11-28 ships stance and Smash multipliers neutral; the mechanic tests that cover them set
-// the factor in their own fixture rules from tests/fixtures/mechanics/mech-a-factors.json.
+// Owner 2026-11-28 ships stance and Smash multipliers neutral; mechanic tests set each factor
+// in their own fixture rules from tests/fixtures/mechanics/mech-a-factors.json.
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const FACTORS_URL = new URL('../fixtures/mechanics/mech-a-factors.json', import.meta.url);
+const FACTORS_PATH = fileURLToPath(FACTORS_URL);
 const NOTE_KEY = '$note';
 
-export const MechAFactors = JSON.parse(readFileSync(FACTORS_URL, 'utf8'));
+export const MechAFactors = JSON.parse(readFileSync(FACTORS_PATH, 'utf8'));
 
 function isPlainObject(value)
 {
