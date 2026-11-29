@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Every fight finishes** ([#3133](https://github.com/cehinds/AshenSpire/pull/3133), `0.7.5.299`). A slow data-driven test fights every class against every enemy and checks each fight ends; win rates are reported per class.
-- **Old fights move to new rules** ([#3136](https://github.com/cehinds/AshenSpire/pull/3136), `0.7.5.299`). A feature's save step can now update the rules a saved fight carries, so an old fight loads on today's rules instead of being refused. Nothing changes in play.
+- **Every fight finishes** ([#3133](https://github.com/cehinds/AshenSpire/pull/3133), `0.7.5.301`). A slow data-driven test fights every class against every enemy and checks each fight ends; win rates are reported per class.
+- **Old fights move to new rules** ([#3136](https://github.com/cehinds/AshenSpire/pull/3136), `0.7.5.301`). A feature's save step can now update the rules a saved fight carries, so an old fight loads on today's rules instead of being refused. Nothing changes in play.
 - **Cards, decks, rewards and maps checked against JSON** ([#3130](https://github.com/cehinds/AshenSpire/pull/3130), `0.7.5.299`). Data-driven tests compare cards, starting decks, reward offers and generated maps with their JSON.
 - **Generated files stay current** ([#3120](https://github.com/cehinds/AshenSpire/pull/3120), `0.7.5.297`). A data-driven test runs every generator check, and enemy level cards are rebuilt from their generator.
 - **Feature edits keep old saves loading** ([#3127](https://github.com/cehinds/AshenSpire/pull/3127), `0.7.5.295`). Editing a feature in Score Studio no longer refuses saves made before. The build stops only a change to a feature's saved data that has no migration step. Nothing changes in play.
