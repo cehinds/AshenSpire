@@ -568,8 +568,7 @@ tables are CSV/JSON in `content/source/` too. Events and the class card files ar
 still hand-written JS and follow the same way in later changes.
 
 Every `*.test.mjs` in the repository runs: `tests/run-node.mjs` finds them
-(skipping `node_modules`, `dist`, `build`, `scratch` and dot-directories other
-than `.github`) and hands them to one `node --test`. A new test file needs no
+(skipping the folders `runner.discovery` names) and hands them to one `node --test`. A new test file needs no
 registration. The runner settings live in the `runner` block of
 `tests/registry.json`: discovery, the shard time limit, Windows concurrency and
 the closed lanes. A file that must not be spawned there goes in
