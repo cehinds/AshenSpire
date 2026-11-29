@@ -468,23 +468,41 @@ function templateChoiceHtml(template, layers)
     }, name + layersGoneHtml(missing));
 }
 
-function pickerChoicesHtml(templates, layers)
+// Each card type's label and its rows, or the empty note when there are no templates.
+function groupedRowsHtml(
+    templates,
+    templateRowHtml,
+    emptyText,
+)
 {
     const groups = GroupTemplatesByType(templates);
-    const rows = [blankChoiceHtml()];
+    const rows = [];
     for (const group of groups)
     {
         rows.push(groupLabelHtml(group.type));
         for (const template of group.templates)
         {
-            rows.push(templateChoiceHtml(template, layers));
+            rows.push(templateRowHtml(template));
         }
     }
     if (!groups.length)
     {
-        rows.push(emptyListHtml(StudioText('cardTemplates.picker.empty')));
+        rows.push(emptyListHtml(emptyText));
     }
-    return rows.join(NO_SEPARATOR);
+    return rows;
+}
+
+function pickerChoicesHtml(templates, layers)
+{
+    const rows = groupedRowsHtml(
+        templates,
+        template => templateChoiceHtml(template, layers),
+        StudioText('cardTemplates.picker.empty'),
+    );
+    return [
+        blankChoiceHtml(),
+        ...rows,
+    ].join(NO_SEPARATOR);
 }
 
 function rowCancelHtml()
@@ -617,24 +635,19 @@ function managerListHtml(
     rowMode,
 )
 {
-    const groups = GroupTemplatesByType(templates);
-    const rows = [];
-    for (const group of groups)
+    const rowHtml = template =>
     {
-        rows.push(groupLabelHtml(group.type));
-        for (const template of group.templates)
-        {
-            rows.push(managerRowHtml(
-                template,
-                layers,
-                rowMode,
-            ));
-        }
-    }
-    if (!groups.length)
-    {
-        rows.push(emptyListHtml(StudioText('cardTemplates.manager.empty')));
-    }
+        return managerRowHtml(
+            template,
+            layers,
+            rowMode,
+        );
+    };
+    const rows = groupedRowsHtml(
+        templates,
+        rowHtml,
+        StudioText('cardTemplates.manager.empty'),
+    );
     return rows.join(NO_SEPARATOR);
 }
 
@@ -703,6 +716,11 @@ function wireArrowKeys(container, selector)
         );
         target?.focus();
     });
+}
+
+function onClick(element, handler)
+{
+    element.addEventListener(EVENT_CLICK, handler);
 }
 
 function onSubmit(form, handler)
@@ -851,12 +869,20 @@ class TemplateStore
     }
 }
 
-// Save as template… (card ⋮ menu): a name, the JSON dialog's checks, and a confirmed Replace.
-class SaveTemplateDialog
+// A template dialog, made on first use; each kind names its look and wires its own controls.
+class TemplateDialog
 {
-    constructor(store)
+    constructor(
+        store,
+        className,
+        titleId,
+        dialogHtml,
+    )
     {
         this.store = store;
+        this.className = className;
+        this.titleId = titleId;
+        this.dialogHtml = dialogHtml;
         this.dialog = null;
     }
 
@@ -867,17 +893,53 @@ class SaveTemplateDialog
             return this.dialog;
         }
         this.dialog = makeDialog(
+            this.className,
+            this.titleId,
+            this.dialogHtml(),
+        );
+        this.wire();
+        return this.dialog;
+    }
+
+    closeOnClick(selector)
+    {
+        onClick(this.dialog.querySelector(selector), () => this.dialog.close());
+    }
+}
+
+// A dialog that lists the templates, redrawn when they change while it is open.
+class TemplateListDialog extends TemplateDialog
+{
+    refresh()
+    {
+        if (this.dialog?.open)
+        {
+            this.render();
+        }
+    }
+}
+
+// Save as template… (card ⋮ menu): a name, the JSON dialog's checks, and a confirmed Replace.
+class SaveTemplateDialog extends TemplateDialog
+{
+    constructor(store)
+    {
+        super(
+            store,
             CLASS_SAVE_DIALOG,
             ID_SAVE_TITLE,
-            saveDialogHtml(),
+            saveDialogHtml,
         );
+    }
+
+    wire()
+    {
         for (const button of this.dialog.querySelectorAll(SELECTOR_CANCEL))
         {
-            button.addEventListener(EVENT_CLICK, () => this.dialog.close());
+            onClick(button, () => this.dialog.close());
         }
         onSubmit(this.dialog.querySelector(SELECTOR_NAME_FORM), () => this.submit(false));
         onSubmit(this.dialog.querySelector(SELECTOR_REPLACE_FORM), () => this.submit(true));
-        return this.dialog;
     }
 
     showStep(replaceName = null)
@@ -986,39 +1048,30 @@ class SaveTemplateDialog
 }
 
 // The Add card picker: Blank first (today's New), then templates grouped by card type.
-class TemplatePicker
+class TemplatePicker extends TemplateListDialog
 {
     constructor(store)
     {
-        this.store = store;
-        this.dialog = null;
+        super(
+            store,
+            CLASS_PICKER,
+            ID_PICKER_TITLE,
+            pickerDialogHtml,
+        );
         this.opener = null;
         this.chosen = false;
     }
 
-    element()
+    wire()
     {
-        if (this.dialog)
-        {
-            return this.dialog;
-        }
-        this.dialog = makeDialog(
-            CLASS_PICKER,
-            ID_PICKER_TITLE,
-            pickerDialogHtml(),
-        );
-        this.dialog.querySelector(SELECTOR_CANCEL).addEventListener(EVENT_CLICK, () =>
-        {
-            this.dialog.close();
-        });
+        this.closeOnClick(SELECTOR_CANCEL);
         const choices = this.dialog.querySelector(SELECTOR_CHOICES);
-        choices.addEventListener(EVENT_CLICK, event =>
+        onClick(choices, event =>
         {
             this.choose(event.target.closest(SELECTOR_CHOICE));
         });
         wireArrowKeys(choices, SELECTOR_CHOICE);
         this.dialog.addEventListener(EVENT_CLOSE, () => this.restoreFocus());
-        return this.dialog;
     }
 
     // Escape or Cancel: nothing is made, and focus goes back to Add card.
@@ -1080,51 +1133,34 @@ class TemplatePicker
         dialog.showModal();
         dialog.querySelector(SELECTOR_BLANK_CHOICE).focus();
     }
-
-    refresh()
-    {
-        if (this.dialog?.open)
-        {
-            this.render();
-        }
-    }
 }
 
 // Tools > Card templates…: the list by card type, Rename and Delete per row, Import and Export.
-class TemplateManager
+class TemplateManager extends TemplateListDialog
 {
     constructor(store)
     {
-        this.store = store;
-        this.dialog = null;
+        super(
+            store,
+            CLASS_MANAGER,
+            ID_MANAGER_TITLE,
+            managerDialogHtml,
+        );
         this.mode = MODE_LIST;
         this.targetId = null;
     }
 
-    element()
+    wire()
     {
-        if (this.dialog)
-        {
-            return this.dialog;
-        }
-        this.dialog = makeDialog(
-            CLASS_MANAGER,
-            ID_MANAGER_TITLE,
-            managerDialogHtml(),
-        );
         this.wireList();
         this.wireFileButtons();
-        this.dialog.querySelector(SELECTOR_CLOSE).addEventListener(EVENT_CLICK, () =>
-        {
-            this.dialog.close();
-        });
-        return this.dialog;
+        this.closeOnClick(SELECTOR_CLOSE);
     }
 
     wireList()
     {
         const list = this.dialog.querySelector(SELECTOR_LIST);
-        list.addEventListener(EVENT_CLICK, event =>
+        onClick(list, event =>
         {
             this.runRowAction(event.target.closest(SELECTOR_ROW_ACTION));
         });
@@ -1144,7 +1180,7 @@ class TemplateManager
     wireFileButtons()
     {
         const importInput = this.dialog.querySelector(SELECTOR_IMPORT_INPUT);
-        this.dialog.querySelector(SELECTOR_IMPORT).addEventListener(EVENT_CLICK, () =>
+        onClick(this.dialog.querySelector(SELECTOR_IMPORT), () =>
         {
             importInput.click();
         });
@@ -1157,7 +1193,7 @@ class TemplateManager
                 this.importTemplates(await file.text());
             }
         });
-        this.dialog.querySelector(SELECTOR_EXPORT).addEventListener(EVENT_CLICK, () =>
+        onClick(this.dialog.querySelector(SELECTOR_EXPORT), () =>
         {
             const data = TemplateFile(this.store.state.templates);
             this.store.ctx.downloadJsonFile(CARD_TEMPLATES_FILE_NAME, data);
@@ -1341,14 +1377,6 @@ class TemplateManager
         this.render();
         dialog.showModal();
         this.firstFocusTarget().focus();
-    }
-
-    refresh()
-    {
-        if (this.dialog?.open)
-        {
-            this.render();
-        }
     }
 }
 
