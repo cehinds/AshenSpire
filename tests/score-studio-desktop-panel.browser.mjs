@@ -56,7 +56,13 @@ const FAKE_BRIDGE_SOURCE = `
             latest: { version: '0.7.5.320' },
             message: '',
         }),
-        applyUpdate: record('applyUpdate', { ok: true, kept: ['a.json', 'b.json'], message: '' }),
+        applyUpdate: (...args) =>
+        {
+            window.__bridgeCalls.push(['applyUpdate', ...args]);
+            return window.__rejectApply
+                ? Promise.reject(new Error('bridge went away'))
+                : Promise.resolve({ ok: true, kept: ['a.json', 'b.json'], message: '' });
+        },
         setChannel: record('setChannel', { ok: true, channel: 'test' }),
         chooseRepoFolder: record('chooseRepoFolder', { ok: false, message: '' }),
         setMode: record('setMode', { ok: true, mode: 'repo', message: '' }),
@@ -159,6 +165,18 @@ async function checkModeConfirm(page)
     await page.waitForFunction(() => window.__bridgeCalls.some((call) => call[0] === 'setMode'));
 }
 
+async function checkRejectedApply(browser, url)
+{
+    const { page } = await bootPage(browser, url, Viewport.desktop, true);
+    await page.evaluate(() => { window.__rejectApply = true; });
+    await openPanel(page);
+    await page.locator(Selector.updateButton).click();
+    await page.locator(Selector.confirmYes).click();
+    await page.locator('.desktop-tone-warn', { hasText: 'bridge went away' }).waitFor();
+    assert.equal(await page.locator(Selector.updateButton).isDisabled(), false, 'panel re-enabled');
+    await page.close();
+}
+
 async function takeShots(browser, url, directory)
 {
     await mkdir(directory, { recursive: true });
@@ -191,6 +209,7 @@ try
     await checkRows(page);
     await checkUpdateAndCopy(page);
     await checkModeConfirm(page);
+    await checkRejectedApply(browser, server.url);
     assert.deepEqual(pageErrors, [], 'the desktop version boots without errors');
     await page.close();
     const directory = shotsDirectory();
