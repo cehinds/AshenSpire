@@ -78,6 +78,7 @@ import {
   PATH_STORAGE_KEY,
 } from './studio/studioState.js';
 import { LoadStudioModules } from './studio/studioModuleLoader.js';
+import { Toast } from './studio/toast.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
 const COUNT_RULE_FALLBACKS = Object.freeze({
@@ -399,16 +400,8 @@ function actForRank(rank, scoringRef = state.scoring) {
 }
 
 // ---------------------------------------------------------------------------
-// Toast & History & Autosave
+// History & Autosave
 // ---------------------------------------------------------------------------
-function toast(msg) {
-  const el = document.getElementById('studio-toast');
-  el.textContent = msg;
-  el.classList.remove('hidden');
-  clearTimeout(StudioUi.toastTimer);
-  StudioUi.toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
-}
-
 function snapshotState() {
   return JSON.stringify({
     scoring: state.scoring,
@@ -899,7 +892,7 @@ function autoNameSelectedCards(ids) {
   }
   syncAllViews();
   saveDraft({ autoName: false });
-  toast(`Auto-named ${cards.length} selected cards`);
+  Toast(`Auto-named ${cards.length} selected cards`);
 }
 
 // The muted line under Name: what the name is built from.
@@ -924,7 +917,7 @@ function loadStoredNameSets() {
 }
 
 function storeNameSets() {
-  try { localStorage.setItem(NAME_SETS_STORAGE_KEY, JSON.stringify(state.nameSets)); } catch { toast('Could not keep the name sets: browser storage is full'); }
+  try { localStorage.setItem(NAME_SETS_STORAGE_KEY, JSON.stringify(state.nameSets)); } catch { Toast('Could not keep the name sets: browser storage is full'); }
 }
 
 function nameSetById(id) {
@@ -1068,7 +1061,7 @@ function applyGeneratedPool() {
   try {
     plan = planGeneratedPool(settings);
   } catch (err) {
-    toast(`Cannot generate: ${err.message}`);
+    Toast(`Cannot generate: ${err.message}`);
     return false;
   }
   pushHistory();
@@ -1098,7 +1091,7 @@ function applyGeneratedPool() {
   }
   syncAllViews();
   saveDraft();
-  toast(`Generated ${fresh.length} card(s), ${exact} at their exact CP. Undo puts the list back.`);
+  Toast(`Generated ${fresh.length} card(s), ${exact} at their exact CP. Undo puts the list back.`);
   return true;
 }
 
@@ -1139,7 +1132,7 @@ function renameAll() {
   renderCardsGrid();
   renderInspector();
   saveDraft();
-  toast(count ? `Auto-name is on for ${count} more card(s). Undo puts the names back.` : 'Every card already uses Auto-name');
+  Toast(count ? `Auto-name is on for ${count} more card(s). Undo puts the names back.` : 'Every card already uses Auto-name');
 }
 
 function openRenameAllDialog() {
@@ -1170,7 +1163,7 @@ function restoreSelectedNameSet() {
   renderInspector();
   saveDraft({ autoName: false });
   closeMenus();
-  toast(count ? `Restored ${set.label} on ${count} card(s); Auto-name is off for them` : `Every card already has ${set.label}`);
+  Toast(count ? `Restored ${set.label} on ${count} card(s); Auto-name is off for them` : `Every card already has ${set.label}`);
 }
 
 function deleteNameSet(id) {
@@ -1199,7 +1192,7 @@ function saveNamesAs(label) {
   state.nameSets = SortedNameSets([set, ...state.nameSets.filter((other) => other.label !== set.label)]);
   storeNameSets();
   renderNameSetsList();
-  toast(`Saved ${set.label} to ${downloadNameSet(set)}`);
+  Toast(`Saved ${set.label} to ${downloadNameSet(set)}`);
 }
 
 function saveNames() {
@@ -1222,7 +1215,7 @@ async function loadNamesFile(e) {
   try {
     sets = ParseNameSetFile(JSON.parse(await file.text()));
   } catch (err) {
-    toast(`Could not load names: ${err.message}`);
+    Toast(`Could not load names: ${err.message}`);
     return;
   }
   state.nameSets = MergeNameSets(state.nameSets, sets);
@@ -1237,7 +1230,7 @@ async function loadNamesFile(e) {
   renderInspector();
   saveDraft({ autoName: false });
   const more = sets.length > 1 ? ` (${sets.length - 1} more set(s) added to Restore names)` : '';
-  toast(`Loaded ${set.label}: ${count} card(s) renamed${more}. Undo puts the names back.`);
+  Toast(`Loaded ${set.label}: ${count} card(s) renamed${more}. Undo puts the names back.`);
 }
 
 function wireNameSets() {
@@ -2257,7 +2250,7 @@ function openCardJson(id) {
       <div class="card-json-actions"><button type="button" class="s-btn" data-json-copy>Copy</button><button type="button" class="s-btn" data-json-close>Close</button><button type="button" class="s-btn s-btn-primary" data-json-apply>Apply</button></div>`;
     document.body.append(StudioUi.cardJsonDialog);
     StudioUi.cardJsonDialog.querySelector('[data-json-close]').addEventListener('click', () => StudioUi.cardJsonDialog.close());
-    StudioUi.cardJsonDialog.querySelector('[data-json-copy]').addEventListener('click', () => navigator.clipboard?.writeText(StudioUi.cardJsonDialog.querySelector('#card-json-text').value).then(() => toast('Card JSON copied')));
+    StudioUi.cardJsonDialog.querySelector('[data-json-copy]').addEventListener('click', () => navigator.clipboard?.writeText(StudioUi.cardJsonDialog.querySelector('#card-json-text').value).then(() => Toast('Card JSON copied')));
     StudioUi.cardJsonDialog.querySelector('[data-json-apply]').addEventListener('click', applyCardJson);
   }
   const visible = Object.fromEntries(Object.entries(def).filter(([key]) => !key.startsWith('_')));
@@ -2325,7 +2318,7 @@ function applyCardJson() {
     return;
   }
   StudioUi.cardJsonDialog.close();
-  toast(`Applied JSON to "${next.name || id}"`);
+  Toast(`Applied JSON to "${next.name || id}"`);
 }
 
 // The card as it ships in the game, scored with the game's weights; null for cards the game does not have.
@@ -3071,7 +3064,7 @@ function renderCardDeckFields(container, def) {
     saveDraft({ autoName: false });
     syncAllViews();
     StudioUi.deckListPanelUi?.refresh();
-    toast(message);
+    Toast(message);
   };
   // Listeners live on this list, which every render replaces, so they never pile up on the column.
   list.addEventListener('click', (e) => {
@@ -3079,13 +3072,13 @@ function renderCardDeckFields(container, def) {
     if (!remove) return;
     const deck = holding.find((row) => row.id === remove.dataset.deckRemove);
     try { commit(removeSelectedCardsFromDeck(state.customDecks, deck.id, [def.id]), `Removed ${def.name} from ${deck.name}.`); }
-    catch (error) { toast(error.message); }
+    catch (error) { Toast(error.message); }
   });
   list.querySelector('.deck-context-add').addEventListener('change', (e) => {
     const deck = addable.find((row) => row.id === e.target.value);
     if (!deck) return;
     try { commit(addSelectedCardsToDeck(state.customDecks, deck.id, [def.id]), `Added ${def.name} to ${deck.name}.`); }
-    catch (error) { toast(error.message); }
+    catch (error) { Toast(error.message); }
   });
   container.replaceChildren(list);
   return true;
@@ -3198,13 +3191,13 @@ function applyPendingWeights() {
   if (!staged) return;
   const count = ScoringDiffPaths(state.scoring, staged).length;
   const errors = ValidateScoringConfig(staged);
-  if (errors.length) { toast(`Cannot apply: ${errors[0]}`); return; }
+  if (errors.length) { Toast(`Cannot apply: ${errors[0]}`); return; }
   pushHistory();
   state.scoring = staged;
   clearPendingWeights();
   syncAllViews();
   saveDraft();
-  toast(`Applied ${count} weight change(s). ${computeShiftCount()} card(s) now differ in rank from the game.`);
+  Toast(`Applied ${count} weight change(s). ${computeShiftCount()} card(s) now differ in rank from the game.`);
 }
 
 function discardPendingWeights() {
@@ -3212,7 +3205,7 @@ function discardPendingWeights() {
   clearPendingWeights();
   renderWeights({ shifts: false });
   saveDraft({ autoName: false });
-  toast('Discarded staged weight edits');
+  Toast('Discarded staged weight edits');
 }
 
 // Stages a whole scoring config (an imported file or the saved config) for review; Apply makes it live.
@@ -3229,7 +3222,7 @@ function stageWholeScoring(incoming, sourceName) {
   document.querySelector('.studio-tab[data-tab="weights"]')?.click();
   renderWeights({ shifts: false });
   saveDraft({ autoName: false });
-  toast(`Staged ${sourceName}: ${pendingWeightCount()} change(s). Review, then Apply.`);
+  Toast(`Staged ${sourceName}: ${pendingWeightCount()} change(s). Review, then Apply.`);
 }
 
 function updateWeightsToolbar() {
@@ -3930,7 +3923,7 @@ function renderArtTab() {
       renderArtTab();
       if (isItems) { renderItemsGrid(); renderItemInspector(); }
       else { renderCardsGrid(); renderInspector(); }
-      toast(`Assigned ${a.id} to layer #${activeArtLayerIdx() + 1}`);
+      Toast(`Assigned ${a.id} to layer #${activeArtLayerIdx() + 1}`);
     });
     gal.appendChild(t);
   }
@@ -4140,7 +4133,7 @@ async function loadFromRepo(customPath = state.repoPath) {
     document.getElementById('draft-status').title = `Repo file: ${data.scoringPath}`;
     recomputeBaselineRanks();
     syncAllViews();
-    toast(`Loaded ${data.scoringPath}`);
+    Toast(`Loaded ${data.scoringPath}`);
     return true;
   } catch (err) {
     document.getElementById('path-status').textContent = `Offline / fallback to shipped scoring (${err.message})`;
@@ -4190,7 +4183,7 @@ function stagedNotIncludedNote() {
 
 function openExportDialog() {
   const errors = ValidateScoringConfig(state.scoring);
-  if (errors.length) { toast(`Validation failed: ${errors[0]}`); return; }
+  if (errors.length) { Toast(`Validation failed: ${errors[0]}`); return; }
   const diff = buildScoringDiff();
   document.getElementById('export-modal-path').textContent = `Target: ${exportPath()} (${diff.length} change(s))`;
   document.getElementById('export-modal-diff').textContent = diff.length ? diff.slice(0, 80).join('\n') : 'No weight differences from the loaded repo file.';
@@ -4209,10 +4202,10 @@ async function writeScoringToGame(path, doneNote = 'Exported') {
     recomputeBaselineRanks();
     syncAllViews();
     writeDraftNow();
-    toast(`${doneNote}: ${data.path}, rebuilt ${data.rebuilt.length} table script(s)`);
+    Toast(`${doneNote}: ${data.path}, rebuilt ${data.rebuilt.length} table script(s)`);
     return true;
   } catch (err) {
-    toast(`Export failed: ${err.message}`);
+    Toast(`Export failed: ${err.message}`);
     return false;
   }
 }
@@ -4223,7 +4216,7 @@ function downloadScoringJson() {
   const a = Object.assign(document.createElement('a'), { href: url, download: 'scoring.json' });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast(`Downloaded scoring.json.${stagedNotIncludedNote()}`);
+  Toast(`Downloaded scoring.json.${stagedNotIncludedNote()}`);
 }
 
 // An imported file is staged, not applied: the owner reviews it in the Weights tab, then Applies.
@@ -4234,7 +4227,7 @@ async function importScoringFile(e) {
   try {
     stageWholeScoring(JSON.parse(await file.text()), file.name);
   } catch (err) {
-    toast(`Invalid JSON: ${err.message}`);
+    Toast(`Invalid JSON: ${err.message}`);
   }
   e.target.value = '';
 }
@@ -4245,9 +4238,9 @@ async function saveStudioConfig() {
     const r = await fetch('/__studio/scoring', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: STUDIO_SAVE_PATH, scoring: JoinSavedConfig(state.scoring, state.nameSets), rebuild: false }) });
     const data = await r.json();
     if (!data.ok) throw new Error(data.error);
-    toast(`Saved to ${data.path}.${stagedNotIncludedNote()}`);
+    Toast(`Saved to ${data.path}.${stagedNotIncludedNote()}`);
   } catch (err) {
-    toast(`Save failed: ${err.message}`);
+    Toast(`Save failed: ${err.message}`);
   }
 }
 
@@ -4256,13 +4249,13 @@ async function openSavedConfig() {
     const r = await fetch(`/__studio/config?scoringPath=${encodeURIComponent(STUDIO_SAVE_PATH)}`);
     const data = await r.json();
     if (!data.ok) throw new Error(data.error);
-    if (!data.scoringExists) { toast('Nothing saved yet: Save first'); return; }
+    if (!data.scoringExists) { Toast('Nothing saved yet: Save first'); return; }
     // The saved config carries the name sets beside the weights: the sets join the list, the weights are staged.
     const saved = SplitSavedConfig(data.scoring);
     if (saved.nameSets.length) { state.nameSets = MergeNameSets(state.nameSets, saved.nameSets); storeNameSets(); renderNameSetsList(); }
     stageWholeScoring(saved.scoring, 'the saved config');
   } catch (err) {
-    toast(`Open saved failed: ${err.message}`);
+    Toast(`Open saved failed: ${err.message}`);
   }
 }
 
@@ -4286,9 +4279,9 @@ function stalePinnedCards() {
 // The game derives every card's rank (and so its Act) from scoring.json when the tables rebuild, so accepting
 // the new ranks is: clear stale rank pins, write the applied weights to the game, rebuild.
 function openAcceptRanksDialog() {
-  if (pendingWeightCount() > 0) { toast('Apply or discard the staged edits first'); return; }
+  if (pendingWeightCount() > 0) { Toast('Apply or discard the staged edits first'); return; }
   const errors = ValidateScoringConfig(state.scoring);
-  if (errors.length) { toast(`Validation failed: ${errors[0]}`); return; }
+  if (errors.length) { Toast(`Validation failed: ${errors[0]}`); return; }
   const pinned = stalePinnedCards();
   const pinnedIds = new Set(pinned.map((def) => def.id));
   const shifts = state.cards
@@ -4363,7 +4356,7 @@ async function revertToRepo() {
   syncAllViews();
   // Keeps the revert as a draft when it differs from the Studio save files; refreshes status.
   writeDraftNow();
-  toast(reloaded ? 'Reverted to the repo version' : 'Reverted to the last loaded repo copy (server offline)');
+  Toast(reloaded ? 'Reverted to the repo version' : 'Reverted to the last loaded repo copy (server offline)');
 }
 
 function recomputeBaselineRanks() {
@@ -4863,7 +4856,7 @@ function setAllSectionsOpen(open) {
     stored[section.dataset.section] = open;
   });
   writeStoredJson(SECTIONS_KEY, stored);
-  toast(open ? 'Expanded all sections' : 'Collapsed all sections');
+  Toast(open ? 'Expanded all sections' : 'Collapsed all sections');
 }
 
 function openInspectorSheet() {
@@ -4995,7 +4988,7 @@ function wireEvents() {
     selectStudioCard(id, SelectionOptions.Reveal);
     animateCardInsertion(grid, id, { before });
     saveDraft({ autoName: false });
-    toast('Added a new card. Edit its properties to begin.');
+    Toast('Added a new card. Edit its properties to begin.');
   });
 
   document.getElementById('btn-duplicate-card').addEventListener('click', () => {
@@ -5007,7 +5000,7 @@ function wireEvents() {
     renderCardsGrid();
     selectStudioCard(copy.id, SelectionOptions.Reveal);
     saveDraft();
-    toast(`Duplicated "${src.name}"`);
+    Toast(`Duplicated "${src.name}"`);
   });
 
   document.getElementById('btn-reset-card').addEventListener('click', () => {
@@ -5023,14 +5016,14 @@ function wireEvents() {
     renderCardsGrid();
     renderInspector();
     saveDraft();
-    toast(`Reverted "${orig.name}" to repo baseline`);
+    Toast(`Reverted "${orig.name}" to repo baseline`);
   });
 
   document.getElementById('btn-delete-card').addEventListener('click', () => {
     const idx = state.cards.findIndex((c) => c.id === state.selectedCardId);
     if (idx < 0 || !isAddedCard(state.cards[idx])) return;
     const removed = state.cards[idx], plan = removeAddedCardsFromState(state, [removed.id]);
-    if (!plan.removedIds.length) { toast('Original cards are protected.'); return; }
+    if (!plan.removedIds.length) { Toast('Original cards are protected.'); return; }
     const nextId = NextInDisplayedOrder(
       displayedIds[GalleryKind.Cards] || [],
       removed.id,
@@ -5047,7 +5040,7 @@ function wireEvents() {
     const deletedMessage = next
       ? DeletedCardToast.withNext(removed.name, next.name)
       : DeletedCardToast.withoutNext(removed.name);
-    toast(deletedMessage);
+    Toast(deletedMessage);
   });
 
   // Card inspector edits
@@ -5061,7 +5054,7 @@ function wireEvents() {
     const def = selectedCardDef();
     if (def?._autoName) {
       def._autoName = false;
-      toast('Auto-name off: you named this card');
+      Toast('Auto-name off: you named this card');
     }
     mutateSelectedCard((d) => { d.name = e.target.value; }, { recordHistory: false, autoName: false });
   });
@@ -5284,7 +5277,7 @@ function wireEvents() {
     renderItemInspector();
     renderArtTab();
     saveDraft({ autoName: false });
-    toast(`Applied convention names to ${state.items.length} items`);
+    Toast(`Applied convention names to ${state.items.length} items`);
   });
   document.getElementById('btn-restore-item-names')?.addEventListener('click', () => {
     pushHistory();
@@ -5296,7 +5289,7 @@ function wireEvents() {
     renderItemInspector();
     renderArtTab();
     saveDraft({ autoName: false });
-    toast('Restored shipped item names');
+    Toast('Restored shipped item names');
   });
   document.getElementById('btn-item-autoname')?.addEventListener('click', () => {
     const it = selectedItem();
@@ -5544,7 +5537,7 @@ function wireEvents() {
         state.repoItemArtLayers = clone(state.itemArtLayers);
         writeDraftNow();
         refreshDirtyStatus();
-        toast(`Saved ${data.layerCount} item art layer(s) to ${data.path}`);
+        Toast(`Saved ${data.layerCount} item art layer(s) to ${data.path}`);
       } else {
         const r = await fetch('/__studio/art-layers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ artLayers: state.artLayers }) });
         const data = await r.json();
@@ -5552,9 +5545,9 @@ function wireEvents() {
         state.repoArtLayers = clone(state.artLayers);
         writeDraftNow();
         refreshDirtyStatus();
-        toast(`Saved ${data.layerCount} art layer(s) to ${data.path}`);
+        Toast(`Saved ${data.layerCount} art layer(s) to ${data.path}`);
       }
-    } catch (err) { toast(`Save failed: ${err.message}`); }
+    } catch (err) { Toast(`Save failed: ${err.message}`); }
   });
   document.getElementById('btn-download-art').addEventListener('click', () => {
     const isItems = state.artTarget === 'items';
@@ -5570,23 +5563,23 @@ function wireEvents() {
   const saveAB = (slot) => {
     state.abSlots[slot] = clone(state.scoring);
     localStorage.setItem(AB_STORAGE_KEY, JSON.stringify({ A: state.abSlots.A, B: state.abSlots.B }));
-    toast(`Saved current weights → Slot ${slot}`);
+    Toast(`Saved current weights → Slot ${slot}`);
   };
   const loadAB = (slot) => {
-    if (!state.abSlots[slot]) { toast(`Slot ${slot} is empty`); return; }
+    if (!state.abSlots[slot]) { Toast(`Slot ${slot} is empty`); return; }
     pushHistory();
     state.scoring = RefreshRestoredNaming(clone(state.abSlots[slot]), state.repoScoring);
     state.abSlots.activeLabel = `Slot ${slot}`;
     document.getElementById('ab-active-label').textContent = `Slot ${slot}`;
     syncAllViews();
     saveDraft();
-    toast(`Loaded Slot ${slot}`);
+    Toast(`Loaded Slot ${slot}`);
   };
   document.getElementById('btn-slot-a-save').addEventListener('click', () => saveAB('A'));
   document.getElementById('btn-slot-b-save').addEventListener('click', () => saveAB('B'));
   document.getElementById('btn-slot-a-load').addEventListener('click', () => loadAB('A'));
   document.getElementById('btn-slot-b-load').addEventListener('click', () => loadAB('B'));
-  document.getElementById('btn-apply-sandbox').addEventListener('click', () => { startSandboxCombat(); toast('Applied current config to Combat Sandbox'); });
+  document.getElementById('btn-apply-sandbox').addEventListener('click', () => { startSandboxCombat(); Toast('Applied current config to Combat Sandbox'); });
   document.getElementById('btn-sandbox-refill').addEventListener('click', () => {
     if (!state.sandbox.combat) return;
     const sp = Math.max(state.sandbox.combat.player.maxStamina || 3, 10);
@@ -5732,7 +5725,7 @@ async function boot() {
     writeDraftNow,
     storeDraft,
     refreshDirtyStatus,
-    toast,
+    toast: Toast,
     download: downloadJsonFile,
     clone,
   });
@@ -5759,7 +5752,7 @@ async function boot() {
         if (!filterDialogs.length || manage) StudioUi.deckListPanelUi?.element.querySelector('[data-deck-select]')?.focus();
       }
     },
-    toast,
+    toast: Toast,
     normalizeStudioCard,
     deriveFaceFromDef: def => withRebalancePreviewRegistry(() => cardDefToFace(clone(def), state.scoring)),
     renderRebalancePreview,
@@ -5777,18 +5770,18 @@ async function boot() {
     pushHistory,
     saveDraft,
     syncAllViews,
-    toast,
+    toast: Toast,
     normalizeStudioCard,
     studioCardOverrides,
     selectCard: selectStudioCard,
   });
-  StudioUi.cardSelectionUi = initCardSelectionUi({ state, pushHistory, saveDraft, syncAllViews, toast, getFilteredCards, normalizeStudioCard,
+  StudioUi.cardSelectionUi = initCardSelectionUi({ state, pushHistory, saveDraft, syncAllViews, toast: Toast, getFilteredCards, normalizeStudioCard,
     prepareSubclassEdit: prepareCardEdit, applyAutoNames: autoNameSelectedCards,
     openBalanceSelection: ids => StudioUi.studioToolsUi.openBalanceSelection(ids),
     onCardsRemoved: ids => { for (const id of ids) { studioCardOverrides.delete(id); studioCardOverrides.delete(`${LIVE_ID_PREFIX}${id}`); } },
     onSelectionChange: () => { StudioUi.deckListPanelUi?.refresh(); refreshCommandStates(); },
   });
-  StudioUi.deckListPanelUi = initDeckListPanel({ state, pushHistory, saveDraft, syncAllViews, toast,
+  StudioUi.deckListPanelUi = initDeckListPanel({ state, pushHistory, saveDraft, syncAllViews, toast: Toast,
     getContext: () => StudioUi.activeGallery,
     selectedItemKeys: () => state.selectedItemKey ? [state.selectedItemKey] : [],
     selectionIds: () => StudioUi.cardSelectionUi.selectedIds(),

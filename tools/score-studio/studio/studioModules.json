@@ -6,6 +6,12 @@
       "path": "./studioState.js",
       "enabled": true,
       "$note": "Shared state: the edited content (state) and the reassignable page handles (StudioUi). No listeners."
+    },
+    {
+      "id": "toast",
+      "path": "./toast.js",
+      "enabled": true,
+      "$note": "The status toast (Toast). No listeners."
     }
   ]
 }

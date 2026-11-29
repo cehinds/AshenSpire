@@ -94,7 +94,6 @@ export const state = {
 
 // Reassignable page handles; an imported binding cannot be reassigned, so they live here.
 export const StudioUi = {
-    toastTimer: null,
     artLoadGeneration: 0,
     artLoadSafetyTimer: null,
     draftTimer: null,
