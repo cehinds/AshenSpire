@@ -317,7 +317,7 @@ test('the Saves panel asks for a step, and Write step adds it and raises modelVe
     }
 });
 
-test('a written step follows a later edit instead of adding one', () =>
+test('a written step changes only when Rewrite step is clicked, and is replaced whole', () =>
 {
     const restore = installDom();
     try
@@ -328,11 +328,19 @@ test('a written step follows a later edit instead of adding one', () =>
         const otherSavedAt = NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL);
         moveStacks(entry.Read(), otherSavedAt);
         panels.Update();
-        assert.ok(!textsOf(panels.host).includes(SAVES_TEXT.needsStep));
+        assert.deepEqual(entry.Read().migrations[0].ops, [RENAME_OP]);
+        assert.ok(textsOf(panels.host).includes(SAVES_TEXT.rewriteButton));
+        panels.saves.Rewrite(entry);
         const ward = entry.Read();
         assert.equal(ward.migrations.length, 1);
         assert.equal(ward.modelVersion, FIRST_VERSION + 1);
-        assert.equal(ward.migrations[0].ops[0].to, otherSavedAt);
+        assert.deepEqual(ward.migrations[0].ops, [
+            {
+                ...RENAME_OP,
+                to: otherSavedAt,
+            },
+        ]);
+        assert.ok(!textsOf(panels.host).includes(SAVES_TEXT.rewriteButton));
     }
     finally
     {
@@ -573,7 +581,7 @@ test('two fields that swap saved places are hand work, not a rename ring', () =>
     ]);
 });
 
-test('undoing the edit drops the written step and puts the model version back', () =>
+test('undoing the edit offers Remove step, which puts the saved file back', () =>
 {
     const restore = installDom();
     try
@@ -583,37 +591,13 @@ test('undoing the edit drops the written step and puts the model version back', 
         panels.saves.Write(entry);
         delete entry.Read().model;
         panels.Update();
+        assert.equal(entry.Read().migrations.length, 1);
+        const texts = textsOf(panels.host);
+        assert.ok(texts.includes(SAVES_TEXT.stepUndone));
+        assert.ok(texts.includes(SAVES_TEXT.removeStepButton));
+        panels.saves.RemoveStep(entry);
         assert.deepEqual(entry.Read(), store.File(WARD_FILE).SavedValue());
-        assert.ok(!textsOf(panels.host).includes(SAVES_TEXT.needsStep));
-    }
-    finally
-    {
-        restore();
-    }
-});
-
-test('a written step loses the op of an edit put back, and keeps the rest', () =>
-{
-    const restore = installDom();
-    try
-    {
-        const { panels, entry, store } = wardPanels();
-        const saved = crowdedWard();
-        store.File(WARD_FILE).Reset(JSON.stringify(saved));
-        const moved = withStacksAt(saved, NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL));
-        moved.model[EXTRA_NAME] = {
-            ...saved.model[EXTRA_NAME],
-            savedAt: NEW_SAVED_AT.replace(NEW_NAME, OTHER_STATUS_ID),
-        };
-        store.File(WARD_FILE).SetValue(moved);
-        panels.saves.Write(entry);
-        assert.equal(entry.Read().migrations[0].ops.length, 2);
-        entry.Read().model[STACKS_NAME] = structuredClone(saved.model[STACKS_NAME]);
-        panels.Update();
-        const [step] = entry.Read().migrations;
-        assert.deepEqual(step.ops.map((op) => op.from), [
-            saved.model[EXTRA_NAME].savedAt,
-        ]);
+        assert.ok(!textsOf(panels.host).includes(SAVES_TEXT.stepUndone));
     }
     finally
     {
@@ -720,7 +704,7 @@ test('a step edited by hand is left alone by an unrelated edit and says so', () 
     }
 });
 
-test('a hand-edited step changes only on Rewrite step, and its hand ops keep their place', () =>
+test('a hand-edited step offers no Rewrite or Remove, only the edited-by-hand line', () =>
 {
     const restore = installDom();
     try
@@ -733,16 +717,15 @@ test('a hand-edited step changes only on Rewrite step, and its hand ops keep the
             HAND_MAP_VALUE,
             RENAME_OP,
         ]);
-        assert.ok(textsOf(panels.host).includes(SAVES_TEXT.needsStep));
-        panels.saves.Rewrite(entry);
-        assert.deepEqual(entry.Read().migrations[0].ops, [
-            HAND_MAP_VALUE,
-            {
-                ...RENAME_OP,
-                to: otherSavedAt,
-            },
-        ]);
-        assert.ok(!textsOf(panels.host).includes(SAVES_TEXT.needsStep));
+        let texts = textsOf(panels.host);
+        assert.ok(texts.includes(SAVES_TEXT.handEdited));
+        assert.ok(!texts.includes(SAVES_TEXT.rewriteButton));
+        delete entry.Read().model;
+        panels.Update();
+        texts = textsOf(panels.host);
+        assert.ok(texts.includes(SAVES_TEXT.handEdited));
+        assert.ok(!texts.includes(SAVES_TEXT.removeStepButton));
+        assert.equal(entry.Read().migrations.length, 1);
     }
     finally
     {
@@ -815,6 +798,8 @@ test('with the JSON view open, a step Write step adds survives the next JSON edi
         assert.deepEqual(ward.migrations[0].ops, [RENAME_OP]);
         const otherSavedAt = NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL);
         drawn.EditJson((edited) => moveStacks(edited, otherSavedAt));
+        assert.deepEqual(drawn.entry.Read().migrations[0].ops, [RENAME_OP]);
+        drawn.panels.saves.Rewrite(drawn.entry);
         drawn.EditJson((edited) =>
         {
             edited.name = WARD.name;
@@ -876,33 +861,30 @@ test('the Saves panel shows one line on an error and the other panels still draw
     }
 });
 
-test('Rewrite step never adds a generated op beside a hand-changed op on the same path', () =>
+
+test('a JSON edit never redraws the form; only a button click does', () =>
 {
     const restore = installDom();
     try
     {
-        const { panels, entry } = wardPanels();
-        const addedField = {
-            ...structuredClone(STACKS_FIELD),
-            type: OTHER_TYPE,
-            savedAt: NEW_SAVED_AT,
+        const drawn = wardJsonView();
+        let redraws = 0;
+        const renderForm = drawn.panels.section.RenderForm;
+        drawn.panels.section.RenderForm = () =>
+        {
+            redraws += 1;
+            renderForm();
         };
-        entry.Read().model = {
-            [NEW_NAME]: addedField,
-        };
-        panels.saves.Write(entry);
-        entry.Read().migrations[0].ops[0].default = SAVED_EXTRA;
-        panels.Update();
-        const otherSavedAt = NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL);
-        entry.Read().model[STACKS_NAME] = {
-            savedAt: otherSavedAt,
-        };
-        panels.Update();
-        panels.saves.Rewrite(entry);
-        const ops = entry.Read().migrations[0].ops;
-        const adds = ops.filter((op) => op.op === MODEL_OPS.add);
-        assert.deepEqual(adds.map((op) => op.default), [SAVED_EXTRA]);
-        assert.equal(ops.filter((op) => op.op === MODEL_OPS.rename).length, 1);
+        drawn.EditJson((ward) => moveStacks(ward, NEW_SAVED_AT));
+        assert.equal(redraws, 0);
+        drawn.panels.saves.Write(drawn.entry);
+        assert.equal(redraws, 1);
+        drawn.EditJson((ward) => moveStacks(ward, NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL)));
+        drawn.EditJson((ward) =>
+        {
+            delete ward.model;
+        });
+        assert.equal(redraws, 1);
     }
     finally
     {

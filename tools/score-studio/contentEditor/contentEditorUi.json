@@ -236,11 +236,15 @@
         "writeButton": "Write step",
         "writeButtonTitle": "Add the step old saves take to this model and raise the model version. Save writes it.",
         "written": "Wrote step {from} to {to}. Save to keep it.",
-        "handEdited": "This step was edited by hand.",
+        "handEdited": "This step was edited by hand. Edit it in JSON, or delete it to write a new one.",
         "rewriteButton": "Rewrite step",
-        "rewriteButtonTitle": "Put this edit's ops in place of the ones Write step made. Ops you added stay where they are.",
+        "rewriteButtonTitle": "Replace this step with the one this edit needs.",
         "rewritten": "Rewrote step {from} to {to}. Save to keep it.",
-        "failed": "Saves could not be read: {message}"
+        "failed": "Saves could not be read: {message}",
+        "stepUndone": "The edit was undone. This step is no longer needed.",
+        "removeStepButton": "Remove step",
+        "removeStepButtonTitle": "Take the step out and put the model version back. Save writes it.",
+        "removed": "Removed step {from} to {to}."
       },
       "choices": {
         "rename": "Rename",

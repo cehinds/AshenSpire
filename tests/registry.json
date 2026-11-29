@@ -7683,7 +7683,7 @@
         "a type change asks for a step with no ops, as a value map cannot be guessed": true,
         "writing the step raises modelVersion, and writing again updates the same step": true,
         "the Saves panel asks for a step, and Write step adds it and raises modelVersion": true,
-        "a written step follows a later edit instead of adding one": true,
+        "a written step changes only when Rewrite step is clicked, and is replaced whole": true,
         "a changed status id is hand work, never a step op": true,
         "a move into another object drops the old field and adds the new, never a rename": true,
         "a field key renamed with the same savedAt needs a step with no ops": true,
@@ -7692,16 +7692,15 @@
         "hand work stays in the Saves panel after Write step": true,
         "a field removed from a path runs before the rename that moves into it": true,
         "two fields that swap saved places are hand work, not a rename ring": true,
-        "undoing the edit drops the written step and puts the model version back": true,
-        "a written step loses the op of an edit put back, and keeps the rest": true,
+        "undoing the edit offers Remove step, which puts the saved file back": true,
         "renames chain on filled paths, and a fighter holding both loads with both moved": true,
         "a step edited by hand is left alone by an unrelated edit and says so": true,
-        "a hand-edited step changes only on Rewrite step, and its hand ops keep their place": true,
+        "a hand-edited step offers no Rewrite or Remove, only the edited-by-hand line": true,
         "after Revert drops a written step, the same edit offers Write step again": true,
         "with the JSON view open, a step Write step adds survives the next JSON edit": true,
         "a savedAt that is not a path is hand work and never throws": true,
         "the Saves panel shows one line on an error and the other panels still draw": true,
-        "Rewrite step never adds a generated op beside a hand-changed op on the same path": true
+        "a JSON edit never redraws the form; only a button click does": true
       }
     },
     "tests/content-editor-save.test.mjs": {

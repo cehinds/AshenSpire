@@ -123,10 +123,6 @@ export class FeaturePanels
             this.saves.Render(entry, feature),
             this.Actions(entry, feature),
         );
-        if (this.saves.TakeJsonRedraw())
-        {
-            this.section.RenderForm();
-        }
     }
 
     Panel(titleKey, lines, hint = EMPTY_TEXT)

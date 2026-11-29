@@ -10,13 +10,15 @@ import {
     PairKey,
     ResolvedModel,
     StepForChange,
-    WriteStep,
 } from './modelChange.js';
 import { WrittenSteps } from './writtenSteps.js';
 
 const OP_KEY = 'op';
 const WRITE_ACTION = 'write';
 const REWRITE_ACTION = 'rewrite';
+const REMOVE_ACTION = 'removeStep';
+const NEEDS_STEP_KEY = 'needsStep';
+const STEP_UNDONE_KEY = 'stepUndone';
 
 export class SavesPanel
 {
@@ -28,7 +30,6 @@ export class SavesPanel
         this.config = panels.config;
         this.words = panels.ui.mechanics.saves;
         this.choices = {};
-        this.redrawJson = false;
         this.writtenSteps = new WrittenSteps();
     }
 
@@ -141,7 +142,7 @@ export class SavesPanel
         const children = [
             El('span', {
                 className: this.panels.classes.warning,
-                text: this.Words('needsStep'),
+                text: this.Words(action.messageKey),
                 title: this.OpsText(step.ops),
             }),
             Button(
@@ -190,21 +191,28 @@ export class SavesPanel
         };
     }
 
-    // Write step for an edit with no step yet; Rewrite step once a written step was edited by
-    // hand and the edit moved on, as such a step is never rewritten by itself.
+    // Write step for an edit with no step yet. A step Write step wrote and nobody touched offers
+    // Rewrite step when the edit moved on, or Remove step when it was undone; all on click only.
     NoticeFor(entry, feature, change)
     {
         const context = this.WrittenContext(entry, feature, change);
-        if (this.writtenSteps.Has(entry.file, change))
+        if (!this.writtenSteps.Has(context))
         {
-            const stale = this.writtenSteps.HandEdited(context)
-                && this.writtenSteps.Stale(entry.file, change);
-            return stale
-                ? this.NoticeLines(feature, change, this.Action(REWRITE_ACTION, entry))
+            return this.NeedsStep(change, feature)
+                ? this.NoticeLines(feature, change, this.Action(WRITE_ACTION, entry))
                 : [];
         }
-        return this.NeedsStep(change, feature)
-            ? this.NoticeLines(feature, change, this.Action(WRITE_ACTION, entry))
+        if (!this.writtenSteps.Untouched(context))
+        {
+            return [this.panels.Line(this.Words('handEdited'))];
+        }
+        if (!change.changed)
+        {
+            const step = StepForChange(change, this.Scope());
+            return [this.NoticeRow(step, this.Action(REMOVE_ACTION, entry))];
+        }
+        return this.writtenSteps.Stale(context)
+            ? this.NoticeLines(feature, change, this.Action(REWRITE_ACTION, entry))
             : [];
     }
 
@@ -213,29 +221,21 @@ export class SavesPanel
         const runs = {
             [WRITE_ACTION]: () => this.Write(entry),
             [REWRITE_ACTION]: () => this.Rewrite(entry),
+            [REMOVE_ACTION]: () => this.RemoveStep(entry),
         };
         return {
             name,
             run: runs[name],
+            messageKey: name === REMOVE_ACTION
+                ? STEP_UNDONE_KEY
+                : NEEDS_STEP_KEY,
         };
-    }
-
-    HandEditedLines(entry, feature, change)
-    {
-        const context = this.WrittenContext(entry, feature, change);
-        return this.writtenSteps.HandEdited(context)
-            ? [this.panels.Line(this.Words('handEdited'))]
-            : [];
     }
 
     Lines(entry, feature)
     {
         const change = this.Change(entry, feature);
-        if (this.writtenSteps.Sync(this.WrittenContext(entry, feature, change)))
-        {
-            this.store.MarkChanged(entry.file);
-            this.redrawJson = true;
-        }
+        this.writtenSteps.Prune(this.WrittenContext(entry, feature, change));
         const templates = this.Templates();
         const version = ResolvedModel(feature, templates).version;
         const steps = FeatureSteps(feature, templates);
@@ -245,50 +245,36 @@ export class SavesPanel
         return [
             this.panels.ValueLine(this.Words('version'), version),
             ...stepLines,
-            ...this.HandEditedLines(entry, feature, change),
             ...this.NoticeFor(entry, feature, change),
             ...this.HandWorkLines(change),
         ];
     }
 
-    // Writes the step the edit needs into the entry, as an unsaved edit Save writes later.
-    Write(entry)
+    // Runs one button's change on the entry's current edit, as an unsaved edit Save writes later.
+    Apply(entry, apply, messageKey)
     {
         const feature = entry.Read();
         const change = this.Change(entry, feature);
-        if (!this.NeedsStep(change, feature))
-        {
-            return;
-        }
-        const step = StepForChange(change, this.Scope());
-        WriteStep(feature, step, this.Templates());
-        this.writtenSteps.Record(entry.file, change);
-        this.Applied(entry, this.Words('written', step));
-    }
-
-    // Puts the current edit's ops into a written step the owner edited by hand.
-    Rewrite(entry)
-    {
-        const feature = entry.Read();
-        const change = this.Change(entry, feature);
-        const step = this.writtenSteps.Rewrite(this.WrittenContext(entry, feature, change));
-        this.Applied(entry, this.Words('rewritten', step));
-    }
-
-    Applied(entry, message)
-    {
+        const step = apply(this.WrittenContext(entry, feature, change));
         this.store.MarkChanged(entry.file);
-        this.panels.message = message;
-        // The form redraws so an open JSON view holds the step before its next whole-entry edit.
+        this.panels.message = this.Words(messageKey, step);
+        // Only a click redraws the form, so an open JSON view holds the step before its next edit.
         this.panels.section.RenderForm();
     }
 
-    // True once after a step synced by itself, so an open JSON view is redrawn with it.
-    TakeJsonRedraw()
+    Write(entry)
     {
-        const redraw = this.redrawJson && this.panels.section.showJson;
-        this.redrawJson = false;
-        return Boolean(redraw);
+        this.Apply(entry, (context) => this.writtenSteps.Write(context), 'written');
+    }
+
+    Rewrite(entry)
+    {
+        this.Apply(entry, (context) => this.writtenSteps.Write(context), 'rewritten');
+    }
+
+    RemoveStep(entry)
+    {
+        this.Apply(entry, (context) => this.writtenSteps.Remove(context), 'removed');
     }
 
     // A broken feature file shows one line here and never takes the other panels down with it.
