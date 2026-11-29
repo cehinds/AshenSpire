@@ -17,6 +17,7 @@ import { artVersionForTag, zipNameFor, download, fetchArt, httpCause, markerFor,
 import { buildManifest, canonicalBytes, checkManifest, commonSources, releaseDocsFromCache, releaseDocsFromZips, releaseManifest, serialize } from '../tools/art-manifest.mjs';
 import { planPacks, verifyPacks, writePacks } from '../tools/asset-pack.mjs';
 import { readSourceTextSync } from './helpers/read-source.mjs';
+import { LoadRunnerSettings } from './helpers/test-registry-file.mjs';
 
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
 const tmp = () => mkdtempSync(join(tmpdir(), 'fetch-art-'));
@@ -948,19 +949,21 @@ const JOB_ID = '[A-Za-z_][A-Za-z0-9_-]*';
 // a new matrix file, command, action, environment or YAML structure requires
 // another dependency review or the normal art fetch. Indentation is retained;
 // only comments, blank lines and trailing spaces are insignificant.
+// The matrix files come from runner.lanes.slow, so that lane is pinned to the reviewed list below.
+const HEADLESS_SIMULATION_FILES = [
+  'tests/balance-doc.test.mjs',
+  'tests/runsim-report-flags.test.mjs',
+  'tests/simbot-decisions.test.mjs',
+  'tests/simrun-loop.test.mjs',
+];
 const HEADLESS_WINDOWS_SIMULATION_JOB = `    name: slow discovered test (windows-latest, \${{ matrix.file }})
-    needs: stage
+    needs: [stage, plan]
     if: \${{ needs.stage.outputs.functional == 'true' }}
     runs-on: windows-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix:
-        file:
-          - 'tests/balance-doc.test.mjs'
-          - 'tests/runsim-report-flags.test.mjs'
-          - 'tests/simbot-decisions.test.mjs'
-          - 'tests/simrun-loop.test.mjs'
+      matrix: \${{ fromJSON(needs.plan.outputs.slow) }}
     steps:
       - name: Keep checked-out bytes identical to stored bytes
         run: git config --global core.autocrlf false
@@ -976,11 +979,52 @@ const HEADLESS_WINDOWS_SIMULATION_JOB = `    name: slow discovered test (windows
       - uses: ./.github/actions/setup-node
       - name: Complete isolated simulation file
         run: node --test --test-reporter=spec "\${{ matrix.file }}"`;
+// Reviewed art-free checkout: the shard plan reads only tests/registry.json and the
+// helpers that parse it, so its sparse checkout carries no art and needs none.
+const HEADLESS_SHARD_PLAN_JOB = `    name: discovered shard plan
+    needs: stage
+    if: \${{ needs.stage.outputs.functional == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      discovered: \${{ steps.discovered.outputs.discovered }}
+      slow: \${{ steps.slow.outputs.slow }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/
+            /tests/registry.json
+            /tests/helpers/test-registry.mjs
+            /tests/helpers/test-registry-file.mjs
+            /tests/helpers/test-shards.mjs
+            /tools/test-matrix.mjs
+      - uses: ./.github/actions/setup-node
+      - name: Discovered shards from the test registry
+        id: discovered
+        run: node tools/test-matrix.mjs ci-test-discovered --github-output discovered
+      - name: Slow discovered files from the test registry
+        id: slow
+        run: node tools/test-matrix.mjs --lane slow --github-output slow`;
+const HEADLESS_JOBS = new Map([
+  [
+    'test-discovered-slow-windows',
+    HEADLESS_WINDOWS_SIMULATION_JOB,
+  ],
+  [
+    'plan',
+    HEADLESS_SHARD_PLAN_JOB,
+  ],
+]);
 const executableJobLines = text => text.split('\n')
   .filter(line => line.trim() && !/^\s*#/.test(line)).map(line => line.trimEnd()).join('\n');
-function declaredHeadlessSimulationJob(name, lines) {
-  return name === 'test-discovered-slow-windows'
-    && executableJobLines(lines.join('\n')) === executableJobLines(HEADLESS_WINDOWS_SIMULATION_JOB);
+function declaredHeadlessSimulationJob(name, lines)
+{
+  const reviewed = HEADLESS_JOBS.get(name);
+  return Boolean(reviewed)
+    && executableJobLines(lines.join('\n')) === executableJobLines(reviewed);
 }
 
 function jobsRunningToolsBeforeFetch(yml) {
@@ -1084,9 +1128,12 @@ test('the art-free simulation declaration rejects any unreviewed job or executab
   const name = 'test-discovered-slow-windows';
   const scan = (body, id = name) => jobsRunningToolsBeforeFetch(`jobs:\n  ${id}:\n${body}\n`);
   assert.deepEqual(scan(HEADLESS_WINDOWS_SIMULATION_JOB), { checked: 1, missing: [] });
+  const fromSlowLane = 'matrix: ${{ fromJSON(needs.plan.outputs.slow) }}';
+  const fromShards = 'matrix: ${{ fromJSON(needs.plan.outputs.discovered) }}';
+  const inlineMatrix = "matrix:\n        file:\n          - 'tests/asset-pack.test.mjs'";
   const mutations = [
-    ['matrix file', body => body.replace('tests/balance-doc.test.mjs', 'tests/asset-pack.test.mjs')],
-    ['additional matrix entry', body => body.replace("          - 'tests/simrun-loop.test.mjs'", "          - 'tests/simrun-loop.test.mjs'\n          - 'tests/asset-pack.test.mjs'")],
+    ['matrix source', body => body.replace(fromSlowLane, fromShards)],
+    ['inline matrix', body => body.replace(fromSlowLane, inlineMatrix)],
     ['different command', body => body.replace('node --test --test-reporter=spec', 'node tools/source-display-art.mjs')],
     ['inline tool step', body => body + '\n      - run: node tools/serve.mjs'],
     ['block tool step', body => body + '\n      - run: |\n          node tools/serve.mjs'],
@@ -1100,4 +1147,39 @@ test('the art-free simulation declaration rejects any unreviewed job or executab
     assert.deepEqual(scan(body).missing, [name], `${label} must fetch art or receive a new dependency review`);
   }
   assert.deepEqual(scan(HEADLESS_WINDOWS_SIMULATION_JOB, 'another-headless-job').missing, ['another-headless-job'], 'the declaration covers only its named job');
+});
+
+test('the art-free simulation matrix is the reviewed slow lane in tests/registry.json', () =>
+{
+  const { lanes } = LoadRunnerSettings();
+  const slow = [...lanes.slow.keys()].sort();
+  const reviewed = [...HEADLESS_SIMULATION_FILES].sort();
+  assert.deepEqual(slow, reviewed, 'a new slow file needs a dependency review');
+});
+
+test('the art-free shard plan declaration rejects any unreviewed executable change', () =>
+{
+  const name = 'plan';
+  const scan = body => jobsRunningToolsBeforeFetch(`jobs:\n  ${name}:\n${body}\n`);
+  assert.deepEqual(scan(HEADLESS_SHARD_PLAN_JOB), { checked: 1, missing: [] });
+  const mutations = [
+    [
+      'whole-tree checkout',
+      body => body.replace('            /.github/actions/\n', '            /*\n'),
+    ],
+    [
+      'different command',
+      body => body.replace('tools/test-matrix.mjs --lane slow', 'tools/serve.mjs --lane slow'),
+    ],
+    [
+      'inline tool step',
+      body => `${body}\n      - run: node tools/serve.mjs`,
+    ],
+  ];
+  for (const [label, mutate] of mutations)
+  {
+    const body = mutate(HEADLESS_SHARD_PLAN_JOB);
+    assert.notEqual(body, HEADLESS_SHARD_PLAN_JOB, `${label} is a real mutation`);
+    assert.deepEqual(scan(body).missing, [name], `${label} must fetch art or be reviewed again`);
+  }
 });
