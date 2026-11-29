@@ -425,7 +425,7 @@ test('every note in balance.js sits beside a number it describes', async () => {
     ...advancedConfigRows(contentBundle).filter((row) => row.generatedBalance).map((row) => row.searchPath),
   ])];
   (function walk(value, path) {
-    if (typeof value === 'number' || typeof value === 'boolean') { leaves.push(path.join('.')); return; }
+    if (['number', 'boolean', 'string'].includes(typeof value)) { leaves.push(path.join('.')); return; }
     if (!value || typeof value !== 'object') return;
     for (const [key, child] of Object.entries(value)) walk(child, [...path, key]);
   })(balance, []);
