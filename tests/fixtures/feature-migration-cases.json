@@ -443,6 +443,8 @@
             "op": "addField",
             "path": "fixCoreRules.ward",
             "default": {
+              "enabled": true,
+              "hpPerStack": 5,
               "routing": "hpBuffer"
             }
           },
@@ -462,82 +464,61 @@
       }
     ]
   },
-  "routingPath": [
-    "fixCoreRules",
-    "ward",
-    "routing"
-  ],
   "oldRouting": "blockFirst",
   "newRouting": "hpBuffer",
   "fighterScope": "fighter",
   "routingCases": [
     {
       "name": "a fight with no ward object",
-      "before": {
-        "fixCoreRules": {}
-      },
+      "ward": null,
       "after": {
-        "fixCoreRules": {
-          "ward": {
-            "routing": "hpBuffer"
-          }
-        }
+        "enabled": true,
+        "hpPerStack": 5,
+        "routing": "hpBuffer"
       }
     },
     {
       "name": "a fight with blockFirst routing",
-      "before": {
-        "fixCoreRules": {
-          "ward": {
-            "enabled": false,
-            "routing": "blockFirst"
-          }
-        }
+      "ward": {
+        "enabled": false,
+        "hpPerStack": 5,
+        "decayPerTurn": 1,
+        "routing": "blockFirst"
       },
       "after": {
-        "fixCoreRules": {
-          "ward": {
-            "enabled": false,
-            "routing": "hpBuffer"
-          }
-        }
+        "enabled": false,
+        "hpPerStack": 5,
+        "decayPerTurn": 1,
+        "routing": "hpBuffer"
       }
     },
     {
       "name": "a fight with no routing key",
-      "before": {
-        "fixCoreRules": {
-          "ward": {
-            "enabled": false
-          }
-        }
+      "ward": {
+        "enabled": false,
+        "hpPerStack": 5,
+        "decayPerTurn": 1
       },
       "after": {
-        "fixCoreRules": {
-          "ward": {
-            "enabled": false,
-            "routing": "hpBuffer"
-          }
-        }
+        "enabled": false,
+        "hpPerStack": 5,
+        "decayPerTurn": 1,
+        "routing": "hpBuffer"
       }
     },
     {
       "name": "a fight already on hpBuffer",
-      "before": {
-        "fixCoreRules": {
-          "ward": {
-            "enabled": false,
-            "routing": "hpBuffer"
-          }
-        }
+      "ward": {
+        "enabled": false,
+        "hpPerStack": 5,
+        "decayPerTurn": 1,
+        "routing": "hpBuffer"
       },
       "after": {
-        "fixCoreRules": {
-          "ward": {
-            "enabled": false,
-            "routing": "hpBuffer"
-          }
-        }
+        "enabled": false,
+        "hpPerStack": 5,
+        "decayPerTurn": 1,
+        "routing": "hpBuffer"
       }
     }
   ]
