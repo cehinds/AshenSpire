@@ -34,10 +34,12 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Deck view and map tooltip checks** ([#3074](https://github.com/cehinds/AshenSpire/pull/3074), `0.7.5.223`). A browser test now checks that closing the map's deck view returns to the map. It also checks that the Armoury opens with no map tooltip on top.
-- **Treasure chest has its own title** ([#3079](https://github.com/cehinds/AshenSpire/pull/3079), `0.7.5.223`). A treasure chest now says Treasure at the top instead of Victory rewards.
-- **Skip leaves the card reward in one click** ([#3070](https://github.com/cehinds/AshenSpire/pull/3070), `0.7.5.223`). Skip on a card reward now leaves at once, with no "Leave without taking a reward?" check.
-- **Phone map bar stays guarded** ([#3075](https://github.com/cehinds/AshenSpire/pull/3075), `0.7.5.223`). New checks keep the map's bottom bar and full Enter label on 375px and 390px phones. Nothing changes in play.
+- **Deck view and map tooltip checks** ([#3074](https://github.com/cehinds/AshenSpire/pull/3074), `0.7.5.229`). A browser test now checks that closing the map's deck view returns to the map. It also checks that the Armoury opens with no map tooltip on top.
+- **Treasure chest has its own title** ([#3079](https://github.com/cehinds/AshenSpire/pull/3079), `0.7.5.229`). A treasure chest now says Treasure at the top instead of Victory rewards.
+- **Skip leaves the card reward in one click** ([#3070](https://github.com/cehinds/AshenSpire/pull/3070), `0.7.5.229`). Skip on a card reward now leaves at once, with no "Leave without taking a reward?" check.
+- **Defenses live in one file each** ([#3061](https://github.com/cehinds/AshenSpire/pull/3061), `0.7.5.229`). Ward, Block, Bonus Poise, Poise and Staggered each keep their numbers, switches and wording in one JSON file. Play is unchanged.
+- **Card templates in Score Studio** ([#3078](https://github.com/cehinds/AshenSpire/pull/3078), `0.7.5.227`). Save a card's mechanics as a named template, then start new cards from it with Add card. Tools > Card templates renames, deletes, imports and exports them, and File > Save keeps them.
+- **Phone map bar stays guarded** ([#3075](https://github.com/cehinds/AshenSpire/pull/3075), `0.7.5.225`). New checks keep the map's bottom bar and full Enter label on 375px and 390px phones. Nothing changes in play.
 - **Where used in Score Studio** ([#3065](https://github.com/cehinds/AshenSpire/pull/3065), `0.7.5.223`). Each entry in Game content shows which other entries name it. Delete is refused while anything still uses it.
 - **Balance impact in Score Studio** ([#3063](https://github.com/cehinds/AshenSpire/pull/3063), `0.7.5.221`). While you edit a card, enemy or relic in Game content, a panel shows how Combat Power and enemy difficulty move, and which cards change rank, before you save.
 
