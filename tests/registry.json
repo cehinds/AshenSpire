@@ -8503,6 +8503,10 @@
       "$note": "Both values of each prevention setting, live and in previews: Evade first or prevention first,",
       "on": true,
       "tests": {
+        "Core prevention intent forecast: ${forecast.id}": true,
+        "Core prevention Counter forecast: ${forecast.id}": true,
+        "Core Counter answers landed contacts only: ${counterCase.id}": true,
+        "Invulnerability tooltip follows the shipped spend setting": true,
         "Core prevention live: ${plantCase.id}": true,
         "Core prevention preview (${name}): ${plantCase.id}": true
       }
