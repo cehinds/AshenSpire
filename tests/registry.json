@@ -14462,7 +14462,7 @@
       "tests": {
         "shared modal head/foot and modal screens tighten spacing": true,
         "desktop density does not pad the shared modal head and foot back out": true,
-        "card reward confirms in a modal unless the inline design choice is set": true
+        "card reward confirms in a modal by default": true
       }
     },
     "tests/motion-probe-alternative.test.mjs": {
