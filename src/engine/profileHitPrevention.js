@@ -14,29 +14,32 @@ function damagingIndexes(contacts)
     .filter(index => index !== null);
 }
 
-// Spends prevention over these contacts in order; returns the contacts it blocked.
+// Spends prevention over the contacts that carry damage, in order, until no stack is left;
+// a 0-damage contact meets no prevention. Returns the contacts it blocked.
 function spendPrevention(ctx, source, target, receipt, indexes)
 {
-  const blocked = [];
-  for (const index of indexes)
+  const amountOf = index => receipt.amounts?.[index] ?? 0;
+  const damaging = indexes.filter(index => amountOf(index) > 0);
+  for (const [position, index] of damaging.entries())
   {
-    const amount = receipt.amounts?.[index] ?? 0;
-    const outcome = Avoidance.ResolvePrevention(ctx, source, target, receipt.profile, amount);
+    const outcome = Avoidance.ResolvePrevention(
+      ctx,
+      source,
+      target,
+      receipt.profile,
+      amountOf(index),
+    );
     if (!outcome)
     {
-      break;
+      return damaging.slice(0, position);
     }
     receipt.avoidance = outcome;
     if (!SpendsPerHit(ctx, outcome.prevention))
     {
-      return [
-        ...blocked,
-        ...indexes.slice(blocked.length),
-      ];
+      return damaging;
     }
-    blocked.push(index);
   }
-  return blocked;
+  return damaging;
 }
 
 // With hitRoll off a multi-hit action is evaded hit by hit, each hit spending one Evade stack.

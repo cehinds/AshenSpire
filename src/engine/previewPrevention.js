@@ -29,7 +29,8 @@ function paidForAction(ctx, memo, source)
     : null;
 }
 
-// Under the Evade-first rule a hit Evade takes never reaches prevention.
+// Under the Evade-first rule a hit Evade takes never reaches prevention. Only a certain Evade
+// (0% hit chance) counts; a chance-based one is assumed to miss and the hit meets prevention.
 function evadedFirst(ctx, hit, defender)
 {
   if (PreventionFirst(ctx))
