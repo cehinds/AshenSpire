@@ -181,7 +181,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      discovered: ${{ steps.matrix.outputs.discovered }}
+      discovered: ${{ steps.discovered.outputs.discovered }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -197,7 +197,7 @@ jobs:
 
       - uses: ./.github/actions/setup-node
       - name: Discovered shards from the test registry
-        id: matrix
+        id: discovered
         run: node tools/test-matrix.mjs tests-discovered --github-output discovered
 
   discovered:

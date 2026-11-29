@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { readSourceTextSync } from './helpers/read-source.mjs';
 import { IsTestFile, RunnerSettings, WalksDirectory } from './helpers/test-registry.mjs';
-import { JobMatrix } from './helpers/test-shards.mjs';
+import { JobMatrix, LaneMatrix } from './helpers/test-shards.mjs';
 import { parseRunNodeOptions, discoveryShardFiles, discoverySpeedFiles, SLOW_DISCOVERED, ISOLATED_TIMING_DISCOVERED, discoveryExecutionBatches, reporterSummaryCounts, runDiscoveryBatches, selftestInGroup, shardSummaryCounts } from './run-node-lanes.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -17,6 +17,10 @@ const ELSEWHERE = RUNNER_SETTINGS.lanes.elsewhere;
 const EXPECTED_ELSEWHERE_COUNT = 3;
 const SHARD_PLANS = RUNNER_SETTINGS.shards;
 const DEV_SHARD_JOB = 'tests-discovered';
+const CI_SHARD_JOB = 'ci-test-discovered';
+const SLOW_LANE = 'slow';
+const SLOW_PLATFORM = 'windows-latest';
+const INLINE_TEST_FILE = /'tests\/[^'\n]+\.test\.mjs'/;
 const PLAN_JOB = 'plan';
 const MATRIX_TOOL = 'tools/test-matrix.mjs';
 const INLINE_SHARD = /['"]\d+\/\d+['"]/;
@@ -329,19 +333,19 @@ function assertPlannedMatrix(workflow, body, output, toolArgs, expected)
   assert.ok(body.includes(fromPlan), `the job reads its matrix with ${fromPlan}`);
   assert.doesNotMatch(body, INLINE_SHARD, 'no shard is typed into the workflow');
   const plan = job(workflow, PLAN_JOB);
-  const step = `run: node ${MATRIX_TOOL} ${toolArgs.join(' ')} --github-output ${output}\n`;
-  assert.ok(plan.includes(step), `the plan job runs ${step.trim()}`);
-  const exported = `${output}: \${{ steps.matrix.outputs.${output} }}`;
+  const command = `node ${MATRIX_TOOL} ${toolArgs.join(' ')} --github-output ${output}`;
+  const step = `        id: ${output}\n        run: ${command}\n`;
+  assert.ok(plan.includes(step), `the plan job's ${output} step runs ${command}`);
+  const exported = `${output}: \${{ steps.${output}.outputs.${output} }}`;
   assert.ok(plan.includes(exported), `the plan job exports ${exported}`);
-  assert.match(plan, /id: matrix\n/);
   const checksOutTool = new RegExp(`/${escapeRegExp(MATRIX_TOOL)}\\n`);
   assert.match(plan, checksOutTool, 'the plan checks out the tool');
   const printed = runMatrixTool(toolArgs);
   assert.deepEqual(printed, expected, `${MATRIX_TOOL} prints the registry's matrix`);
 }
 
-// Throws unless the shards hand every file to exactly one shard.
-function assertShardsCover(shards, files, label)
+// Throws unless the shards, plus any files run in their own jobs, run the corpus exactly once.
+function assertShardsCover(shards, files, label, isolated = [], corpus = files)
 {
   const assigned = shards.flatMap(shard =>
   {
@@ -356,7 +360,8 @@ function assertShardsCover(shards, files, label)
     assert.deepEqual([...kept].sort(), [...original].sort(), `${label} ${shard} keeps its corpus`);
     return kept;
   });
-  const expected = [...files].sort();
+  assigned.push(...isolated);
+  const expected = [...corpus].sort();
   assert.deepEqual(assigned.sort(), expected, `${label} runs every file exactly once`);
 }
 
@@ -364,6 +369,23 @@ function assertDevShardsCover(shards)
 {
   const fast = discoverySpeedFiles(discoveredCorpus(), 'exclude');
   assertShardsCover(shards, fast, 'Dev');
+}
+
+// Linux and macOS shard the whole corpus; Windows shards the fast files, each slow one alone.
+function assertPlatformsCover(platforms, slowFiles)
+{
+  assert.ok(platforms.has(SLOW_PLATFORM), `runner.shards.${CI_SHARD_JOB} names ${SLOW_PLATFORM}`);
+  const eligible = discoveredCorpus();
+  const fast = discoverySpeedFiles(eligible, 'exclude');
+  for (const [platform, shards] of platforms)
+  {
+    if (platform === SLOW_PLATFORM)
+    {
+      assertShardsCover(shards, fast, platform, slowFiles, eligible);
+      continue;
+    }
+    assertShardsCover(shards, eligible, platform);
+  }
 }
 
 test('both workflow matrices execute all discovery shards and both selftest groups under unchanged bounds', () => {
@@ -454,17 +476,10 @@ function discoveredCorpus()
 test('the configured discovery shards and isolated jobs cover the real corpus once per platform', () => {
   const workflow = readSourceTextSync(join(ROOT, '.github/workflows/ci.yml'));
   const discovery = job(workflow, 'test-discovered');
-  const matrix = discovery.split('      matrix:\n')[1].split('\n    steps:')[0];
-  const [axis, ...rows] = matrix.split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('#'));
-  assert.equal(axis, 'include:');
-  const configured = new Map();
-  for (const row of rows) {
-    const match = /^- \{ os: ([\w-]+), shard: '(\d+\/\d+)' \}$/.exec(row);
-    assert.ok(match, `unexpected discovery matrix row: ${row}`);
-    const [, os, shard] = match;
-    if (!configured.has(os)) configured.set(os, []);
-    configured.get(os).push(shard);
-  }
+  const plan = SHARD_PLANS.get(CI_SHARD_JOB);
+  assert.ok(plan?.platforms, `runner.shards.${CI_SHARD_JOB} maps each platform to its shards`);
+  assert.match(discovery, /runs-on: \$\{\{ matrix\.os \}\}/);
+  assertPlannedMatrix(workflow, discovery, 'discovered', [CI_SHARD_JOB], JobMatrix(plan));
   const isolated = job(workflow, 'test-discovered-slow-windows');
   assert.match(isolated, /runs-on: windows-latest/);
   assert.match(isolated, /timeout-minutes: 20/);
@@ -475,30 +490,29 @@ test('the configured discovery shards and isolated jobs cover the real corpus on
   assert.match(isolated, /\.\/\.github\/actions\/setup-node/);
   // These headless simulations read only repository source/data and Markdown.
   assert.doesNotMatch(isolated, /fetch-art|Pillow/);
-  const slow = [...isolated.matchAll(/'(tests\/[^'\n]+\.test\.mjs)'/g)].map(match => match[1]);
-  assert.deepEqual(slow.slice().sort(), [...SLOW_DISCOVERED.keys()].sort(), 'matrix is the existing closed slow set, without duplicates');
-  const eligible = discoveredCorpus();
-  const fast = discoverySpeedFiles(eligible, 'exclude');
-  const eight = Array.from({ length: 8 }, (_, i) => `${i}/8`);
-  const expected = {
-    'ubuntu-latest': eight,
-    'macos-latest': eight,
-    'windows-latest': ['0/8', '1/8', '2/8', '3/8', '4/8', '5/8', '6/16', '14/16', '7/8'],
-  };
-  assert.deepEqual([...configured.keys()].sort(), Object.keys(expected).sort());
-  for (const [os, expectedShards] of Object.entries(expected)) {
-    const windows = os === 'windows-latest';
-    const shards = configured.get(os);
-    assert.deepEqual([...shards].sort(), [...expectedShards].sort(), os);
-    const assigned = shards.flatMap(shard => {
-      const original = discoveryShardFiles(windows ? fast : eligible, parseRunNodeOptions(['--discovered-only', '--shard', shard]).shard);
-      const batches = discoveryExecutionBatches(original);
-      assert.deepEqual(batches.flat().sort(), [...original].sort(), `${os} ${shard} retains its exact assigned corpus`);
-      return batches.flat();
-    });
-    if (windows) assigned.push(...slow);
-    assert.deepEqual(assigned.sort(), eligible, `${os} runs every eligible file exactly once`);
+  assert.match(isolated, new RegExp(`runs-on: ${SLOW_PLATFORM}\\n`));
+  const slowMatrix = LaneMatrix(SLOW_DISCOVERED);
+  assertPlannedMatrix(workflow, isolated, 'slow', ['--lane', SLOW_LANE], slowMatrix);
+  assert.doesNotMatch(isolated, INLINE_TEST_FILE, 'no slow file is typed into the workflow');
+  const slow = slowMatrix.file;
+  assert.equal(new Set(slow).size, slow.length, 'the slow matrix has no duplicates');
+  assertPlatformsCover(plan.platforms, slow);
+});
+
+test('a registry shard list that drops a CI shard, or a slow file, fails the coverage check', () =>
+{
+  const { platforms } = SHARD_PLANS.get(CI_SHARD_JOB);
+  const slow = [...SLOW_DISCOVERED.keys()];
+  for (const [platform, shards] of platforms)
+  {
+    const missing = new Map(platforms);
+    missing.set(platform, shards.slice(1));
+    assert.throws(() => assertPlatformsCover(missing, slow), /exactly once/, platform);
   }
+  const withoutSlowPlatform = new Map(platforms);
+  withoutSlowPlatform.delete(SLOW_PLATFORM);
+  assert.throws(() => assertPlatformsCover(withoutSlowPlatform, slow), new RegExp(SLOW_PLATFORM));
+  assert.throws(() => assertPlatformsCover(platforms, slow.slice(1)), /exactly once/);
 });
 
 test('a registry shard list that drops or repeats a Dev shard fails the coverage check', () =>
