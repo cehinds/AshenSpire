@@ -71,6 +71,13 @@ function layersOr(layerSet, fallback)
     : fallback;
 }
 
+function arrayOrEmpty(value)
+{
+  return Array.isArray(value)
+    ? value
+    : [];
+}
+
 function renderPillText(className, text)
 {
   const span = document.createElement(spanTag);
