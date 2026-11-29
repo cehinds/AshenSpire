@@ -16,18 +16,10 @@ import {
 } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
 import { EscapeHtml } from './studioCore.js';
-import {
-    LOADING_SHOT_MODE,
-    SetCardsLoading,
-    TrackCardsArtLoading,
-} from './loadingUi.js';
+import { LOADING_SHOT_MODE, SetCardsLoading, TrackCardsArtLoading } from './loadingUi.js';
 import { HasStaleText, STALE_TEXT_CHIP } from './cardText.js';
 import { ScoreCardEntry, ActForRank } from './cardModel.js';
-import {
-    RankShift,
-    RankShiftOf,
-    RenderCardWithLayers,
-} from './cardFace.js';
+import { RankShift, RankShiftOf, RenderCardWithLayers } from './cardFace.js';
 import { FILTER_ALL, GalleryGrid } from './galleryView.js';
 import { RenderInspector } from './inspector.js';
 import { editBursts } from './cardEdit.js';
@@ -181,7 +173,11 @@ export function UpdateCardTileInPlace(cardId)
         return;
     }
     const sc = ScoreCardEntry(def);
-    RenderCardWithLayers(def, tile.querySelector(`.${TileClass.stage}`), sc);
+    RenderCardWithLayers(
+        def,
+        tile.querySelector(`.${TileClass.stage}`),
+        sc,
+    );
     tile.querySelector(`.${TileClass.meta}`).innerHTML = tileMetaHtml(
         def,
         sc,
@@ -215,7 +211,11 @@ function rankChipHtml(sc)
 }
 
 // Tile caption: the name on its own line, then CP, rank and act, rank shift and stale-text marker.
-function tileMetaHtml(def, sc, shiftHtml)
+function tileMetaHtml(
+    def,
+    sc,
+    shiftHtml,
+)
 {
     const name = EscapeHtml(def.name);
     const staleChip = HasStaleText(def)
@@ -255,7 +255,11 @@ function cardSearchText(card)
     return `${card.name} ${card.id} ${card.type} ${tags} ${keywords}`.toLowerCase();
 }
 
-function cardPassesFilters(card, filters, deckSet)
+function cardPassesFilters(
+    card,
+    filters,
+    deckSet,
+)
 {
     const sc = ScoreCardEntry(card);
     if (deckSet && !deckSet.has(card.id))
@@ -284,8 +288,18 @@ function cardPassesFilters(card, filters, deckSet)
 export function GetFilteredCards()
 {
     const filters = readCardFilters();
-    const deckSet = filterMembership(state, filters.deck, DECK_MEMBERSHIP_CARDS);
-    return state.cards.filter(card => cardPassesFilters(card, filters, deckSet));
+    const deckSet = filterMembership(
+        state,
+        filters.deck,
+        DECK_MEMBERSHIP_CARDS,
+    );
+    return state.cards.filter(card =>
+        cardPassesFilters(
+            card,
+            filters,
+            deckSet,
+        )
+    );
 }
 
 function cardTileClassName(def)
@@ -308,10 +322,18 @@ function cardTile(def)
     const tile = document.createElement(TILE_TAG);
     tile.className = cardTileClassName(def);
     tile.dataset.cardId = def.id;
-    const metaHtml = tileMetaHtml(def, sc, shiftHtmlFor(def, sc));
+    const metaHtml = tileMetaHtml(
+        def,
+        sc,
+        shiftHtmlFor(def, sc),
+    );
     tile.innerHTML = `<div class="${TileClass.stage}"></div>`
         + `<div class="${TileClass.meta}">${metaHtml}</div>`;
-    RenderCardWithLayers(def, tile.querySelector(`.${TileClass.stage}`), sc);
+    RenderCardWithLayers(
+        def,
+        tile.querySelector(`.${TileClass.stage}`),
+        sc,
+    );
     tile.tabIndex = 0;
     const selectTile = () =>
     {
@@ -590,7 +612,7 @@ function showViewMode(mode)
     RenderCardsGrid();
 }
 
-/** The search box filters as you type, selects on change (one render each), and the view toggle. */
+// The search box filters as you type, selects on change (one render each), and the view toggle.
 export function Wire()
 {
     const search = document.getElementById(GallerySearchId[GalleryKind.Cards]);

@@ -1,11 +1,7 @@
 // Feature descriptions: what a status, keyword, tag or effect does in play, and how it scores.
 // Game text is what the game already shows players; scoring text comes from the scoring table.
 import { state } from './studioState.js';
-import {
-    Capitalise,
-    EscapeHtml,
-    registries,
-} from './studioCore.js';
+import { Capitalise, EscapeHtml, registries } from './studioCore.js';
 import { StudioText } from '../studioText.js';
 
 // Each effect op's ScoreCard part key (src/model/combatPower.js) and scoring.effects weight entry.
@@ -295,7 +291,11 @@ function describeCost(id, scoring)
     };
 }
 
-function scoresText(entry, unit, why)
+function scoresText(
+    entry,
+    unit,
+    why,
+)
 {
     if (!entry)
     {
@@ -367,7 +367,7 @@ function addFeatureScoresHtml(info)
     return ` <span class="${FeatureClass.scores}">${label} ${EscapeHtml(info.scores)}</span>`;
 }
 
-/** { kind, title, does, scores, missing } for a status, keyword, tag, effect or cost. */
+// { kind, title, does, scores, missing } for a status, keyword, tag, effect or cost.
 export function DescribeFeature(kind, id)
 {
     const describer = FEATURE_DESCRIBERS.get(kind);
@@ -382,12 +382,16 @@ export function DescribeFeature(kind, id)
         kind,
         title,
         does,
-        scores: scoresText(entry, described.unit ?? '', why),
+        scores: scoresText(
+            entry,
+            described.unit ?? '',
+            why,
+        ),
         missing: !does && !why,
     };
 }
 
-/** The feature a ScoreCard part key scores, described, or null when no feature scores it. */
+// The feature a ScoreCard part key scores, described, or null when no feature scores it.
 export function DescribePartKey(key)
 {
     const scoring = state.scoring;
@@ -415,7 +419,7 @@ export function DescribePartKey(key)
         : null;
 }
 
-/** Plain text for a title attribute. */
+// Plain text for a title attribute.
 export function FeatureTitleText(info)
 {
     if (!info)
@@ -434,13 +438,13 @@ export function FeatureTitleText(info)
         .join(TITLE_LINE_BREAK);
 }
 
-/** The ⓘ button that opens a feature row's hidden description line. */
+// The ⓘ button that opens a feature row's hidden description line.
 export function InfoButtonHtml()
 {
     return INFO_BUTTON_HTML;
 }
 
-/** The hidden description line an ⓘ button opens. */
+// The hidden description line an ⓘ button opens.
 export function InfoLineHtml(info)
 {
     if (!info)
@@ -451,7 +455,7 @@ export function InfoLineHtml(info)
     return `<div class="${FeatureClass.description}" hidden>${lines}</div>`;
 }
 
-/** One handler for every ⓘ in a container: it opens or closes the line in the same row. */
+// One handler for every ⓘ in a container: it opens or closes the line in the same row.
 export function WireInfoButtons(container, rowSelector)
 {
     container.addEventListener(CLICK_EVENT, event =>
@@ -473,7 +477,7 @@ export function WireInfoButtons(container, rowSelector)
     });
 }
 
-/** The feature an Add feature value (prefix:key) names, described, or null. */
+// The feature an Add feature value (prefix:key) names, described, or null.
 export function FeatureValueInfo(value)
 {
     if (!value)
@@ -489,7 +493,7 @@ export function FeatureValueInfo(value)
         : null;
 }
 
-/** Shows what the picked Add feature option does and scores, under the picker. */
+// Shows what the picked Add feature option does and scores, under the picker.
 export function RenderAddFeatureDescription()
 {
     const line = document.getElementById(ADD_FEATURE_DESCRIPTION_ID);

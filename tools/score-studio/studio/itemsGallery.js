@@ -7,17 +7,9 @@ import { livePieceFromEntry, scoreItemEntry } from '../itemStudio.js';
 import { filterMembership } from '../deckCatalog.js';
 import { GalleryKind } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
-import {
-    Clone,
-    EscapeHtml,
-    studioRegistries,
-} from './studioCore.js';
+import { Clone, EscapeHtml, studioRegistries } from './studioCore.js';
 import { SetItemsLoading } from './loadingUi.js';
-import {
-    BeginGalleryRender,
-    FinishGalleryRender,
-    SelectStudioItem,
-} from './cardGallery.js';
+import { BeginGalleryRender, FinishGalleryRender, SelectStudioItem } from './cardGallery.js';
 import { StudioText } from '../studioText.js';
 
 const FILTER_ALL = 'all';
@@ -177,8 +169,17 @@ export function RenderItemCardPreview(
     const piece = previewPiece(entry, preferEntry);
     const options = itemCardOptions(level);
     const rendered = entry.kind === RELIC
-        ? renderCollectibleCard(studioRegistries, piece, RELIC_TYPE_LABEL, options)
-        : renderEquipmentCard(studioRegistries, piece, options);
+        ? renderCollectibleCard(
+            studioRegistries,
+            piece,
+            RELIC_TYPE_LABEL,
+            options,
+        )
+        : renderEquipmentCard(
+            studioRegistries,
+            piece,
+            options,
+        );
     container.appendChild(rendered.card);
 }
 
@@ -207,7 +208,11 @@ function readItemFilters()
         kind: filterValue(ITEM_FILTER_IDS.kind),
         rarity: filterValue(ITEM_FILTER_IDS.rarity),
         rank: filterValue(ITEM_FILTER_IDS.rank),
-        deckSet: filterMembership(state, filterValue(ITEM_FILTER_IDS.deck), ITEMS_DECK_KIND),
+        deckSet: filterMembership(
+            state,
+            filterValue(ITEM_FILTER_IDS.deck),
+            ITEMS_DECK_KIND,
+        ),
     };
 }
 
@@ -217,7 +222,11 @@ function passesItemFilters(entry, filters)
     {
         return false;
     }
-    const score = scoreItemEntry(entry, state.scoring, state.itemRules);
+    const score = scoreItemEntry(
+        entry,
+        state.scoring,
+        state.itemRules,
+    );
     if (filters.kind !== FILTER_ALL && entry.kind !== filters.kind)
     {
         return false;
@@ -239,7 +248,11 @@ export function GetFilteredItems()
     return state.items.filter((entry) => passesItemFilters(entry, filters));
 }
 
-function compareItems(sort, first, second)
+function compareItems(
+    sort,
+    first,
+    second,
+)
 {
     const byName = () => first.entry.name.localeCompare(second.entry.name);
     if (sort === ItemSort.cpDesc)
@@ -300,12 +313,51 @@ function itemTile(entry, score)
     tile.dataset.itemKey = entry.key;
     const cardHost = document.createElement(ELEMENT_TAG);
     Object.assign(cardHost.style, CARD_HOST_STYLE);
-    RenderItemCardPreview(entry, cardHost, GLANCE_LEVEL);
+    RenderItemCardPreview(
+        entry,
+        cardHost,
+        GLANCE_LEVEL,
+    );
     tile.appendChild(cardHost);
     tile.appendChild(itemTileMeta(entry, score));
     tile.addEventListener(CLICK_EVENT, () => SelectStudioItem(entry.key));
     StudioUi.cardEditorDockUi?.decorateItemTile?.(tile, entry);
     return tile;
+}
+
+// The filtered items with their scores, in the chosen sort order.
+function sortedFilteredItems()
+{
+    const sort = document.getElementById(ITEM_FILTER_IDS.sort)?.value || DEFAULT_SORT;
+    const filtered = GetFilteredItems().map((entry) => ({
+        entry,
+        score: scoreItemEntry(
+            entry,
+            state.scoring,
+            state.itemRules,
+        ),
+    }));
+    filtered.sort((first, second) =>
+        compareItems(
+            sort,
+            first,
+            second,
+        )
+    );
+    return filtered;
+}
+
+function showItemsCount(shown)
+{
+    const countElement = document.getElementById(ITEMS_COUNT_ID);
+    if (!countElement)
+    {
+        return;
+    }
+    countElement.textContent = StudioText(ItemText.count, {
+        shown,
+        total: state.items.length,
+    });
 }
 
 export function RenderItemsGrid()
@@ -315,20 +367,8 @@ export function RenderItemsGrid()
     {
         return;
     }
-    const sort = document.getElementById(ITEM_FILTER_IDS.sort)?.value || DEFAULT_SORT;
-    const filtered = GetFilteredItems().map((entry) => ({
-        entry,
-        score: scoreItemEntry(entry, state.scoring, state.itemRules),
-    }));
-    filtered.sort((first, second) => compareItems(sort, first, second));
-    const countElement = document.getElementById(ITEMS_COUNT_ID);
-    if (countElement)
-    {
-        countElement.textContent = StudioText(ItemText.count, {
-            shown: filtered.length,
-            total: state.items.length,
-        });
-    }
+    const filtered = sortedFilteredItems();
+    showItemsCount(filtered.length);
     const galleryView = BeginGalleryRender(
         GalleryKind.Items,
         grid,

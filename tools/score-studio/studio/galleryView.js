@@ -16,6 +16,7 @@ const GalleryGridId = Object.freeze({
 const STUDIO_TAB_SELECTOR = '.studio-tab';
 const STUDIO_TAB_DATA_ATTRIBUTE = 'data-tab';
 const RANK_FILTER_ID = 'filter-rank';
+const OPTION_TAG = 'option';
 const FilterAllKey = Object.freeze({
     ranks: 'dialogs.cardFilters.allRanks',
     types: 'dialogs.cardFilters.allTypes',
@@ -75,7 +76,7 @@ export function PopulateRankFilter()
     const maxRank = state.scoring.rank?.maxRank ?? DEFAULT_MAX_RANK;
     for (let rank = 0; rank <= maxRank; rank++)
     {
-        const option = document.createElement('option');
+        const option = document.createElement(OPTION_TAG);
         option.value = String(rank);
         option.textContent = RankName(rank);
         select.appendChild(option);
@@ -92,7 +93,11 @@ function fallbackChoice(allLabel, values)
 
 // Fills a select with the values that actually occur,
 // keeping the current choice when it still exists.
-function fillSelect(select, values, allLabel = null)
+function fillSelect(
+    select,
+    values,
+    allLabel = null,
+)
 {
     const previous = select.value;
     select.innerHTML = '';

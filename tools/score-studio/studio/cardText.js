@@ -9,12 +9,7 @@ import {
     StudioOwnTokens,
 } from '../faceAmount.js';
 import { state } from './studioState.js';
-import {
-    Capitalise,
-    EscapeHtml,
-    registries,
-    studioRegistries,
-} from './studioCore.js';
+import { Capitalise, EscapeHtml, registries, studioRegistries } from './studioCore.js';
 import { RefContextFor } from './cardModel.js';
 import { StudioText } from '../studioText.js';
 
@@ -75,7 +70,11 @@ function authoredFields(def)
 }
 
 // A resource variant for this card would overwrite the edited costs, so it is left out.
-function projectionSubject(def, profile, content)
+function projectionSubject(
+    def,
+    profile,
+    content,
+)
 {
     const { [def.id]: _shippedVariants, ...otherVariants } = content.resourceVariants || {};
     return {
@@ -112,7 +111,11 @@ function cardOwnFaceRules(def)
 
 function readOwnTokens(def)
 {
-    return StudioOwnTokens(ProjectEditedCard(def), studioRegistries, cardOwnFaceRules(def));
+    return StudioOwnTokens(
+        ProjectEditedCard(def),
+        studioRegistries,
+        cardOwnFaceRules(def),
+    );
 }
 
 function statusClause(key)
@@ -155,7 +158,7 @@ function warningLineHtml(line)
     return `<div>${EscapeHtml(line)}</div>`;
 }
 
-/** The edited card projected the way the game projects profile cards, for renderCard. */
+// The edited card projected the way the game projects profile cards, for renderCard.
 export function ProjectEditedCard(def)
 {
     // The game draws core cards from the profile's card list, not the registry.
@@ -166,7 +169,11 @@ export function ProjectEditedCard(def)
     {
         return def;
     }
-    const subject = projectionSubject(def, profile, content);
+    const subject = projectionSubject(
+        def,
+        profile,
+        content,
+    );
     try
     {
         return Profile.projectGameCard(subject, def.id) || def;
@@ -177,7 +184,7 @@ export function ProjectEditedCard(def)
     }
 }
 
-/** The {tokens} in the card's text that its effects no longer fill (staticCardTokens decides). */
+// The {tokens} in the card's text that its effects no longer fill (staticCardTokens decides).
 export function StaleTextTokens(def)
 {
     const template = def.textTemplate || '';
@@ -188,7 +195,11 @@ export function StaleTextTokens(def)
     let tokens;
     try
     {
-        tokens = staticCardTokens(ProjectEditedCard(def), studioRegistries, RefContextFor(def).run);
+        tokens = staticCardTokens(
+            ProjectEditedCard(def),
+            studioRegistries,
+            RefContextFor(def).run,
+        );
     }
     catch
     {
@@ -198,19 +209,32 @@ export function StaleTextTokens(def)
     return mentioned.filter(token => isMissingToken(tokens, token));
 }
 
-/** The number the card prints for an effect's amount, before the hero's bonus, or null. */
+// The number the card prints for an effect's amount, before the hero's bonus, or null.
 export function FaceAmountFor(def, effectIndex)
 {
-    return FaceAmount(def, effectIndex, readOwnTokens);
+    return FaceAmount(
+        def,
+        effectIndex,
+        readOwnTokens,
+    );
 }
 
-/** The authored amount that prints the wanted number; when rounding skips it, the nearer wins. */
-export function AuthoredAmountForFace(def, effectIndex, wanted)
+// The authored amount that prints the wanted number; when rounding skips it, the nearer wins.
+export function AuthoredAmountForFace(
+    def,
+    effectIndex,
+    wanted,
+)
 {
-    return AuthoredAmount(def, effectIndex, wanted, readOwnTokens);
+    return AuthoredAmount(
+        def,
+        effectIndex,
+        wanted,
+        readOwnTokens,
+    );
 }
 
-/** A token's player name: its status name, else the capitalised token root. */
+// A token's player name: its status name, else the capitalised token root.
 export function TokenLabel(token)
 {
     const root = token.split(TOKEN_PATH_SEPARATOR)[0];
@@ -226,7 +250,7 @@ export function HasStaleText(def)
     return Boolean(def._edited || def._custom) && StaleTextTokens(def).length > 0;
 }
 
-/** Lists each stale token under the text box. */
+// Lists each stale token under the text box.
 export function RenderTextWarnings(def)
 {
     const warnings = StaleTextTokens(def).map(token =>
@@ -238,8 +262,12 @@ export function RenderTextWarnings(def)
     document.getElementById(TEXT_WARNINGS_ID).innerHTML = warnings.map(warningLineHtml).join('');
 }
 
-/** Appends the plain clause for a new feature when the card text does not mention its token yet. */
-export function AppendClauseForFeature(def, kind, key)
+// Appends the plain clause for a new feature when the card text does not mention its token yet.
+export function AppendClauseForFeature(
+    def,
+    kind,
+    key,
+)
 {
     const addition = clauseForNewFeature(kind, key);
     if (!addition)
@@ -254,7 +282,7 @@ export function AppendClauseForFeature(def, kind, key)
     def.textTemplate = `${template.trim()} ${addition.clause}`.trim();
 }
 
-/** Drops each sentence whose {tokens} are all stale; a sentence naming a live token stays. */
+// Drops each sentence whose {tokens} are all stale; a sentence naming a live token stays.
 export function DropStaleTextClauses(def)
 {
     const stale = new Set(StaleTextTokens(def));

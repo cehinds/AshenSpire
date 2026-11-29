@@ -75,7 +75,7 @@ function stepHistory(sourceStackKey, targetStackKey)
     UpdateUndoButtons();
 }
 
-/** The undoable content as JSON; view state stays out. */
+// The undoable content as JSON; view state stays out.
 export function SnapshotState()
 {
     return JSON.stringify({
@@ -98,7 +98,7 @@ export function UpdateUndoButtons()
     document.getElementById(REDO_BUTTON_ID).disabled = state.redoStack.length === 0;
 }
 
-/** Records an undo point for the state as it is now. Call before mutating; SaveDraft() after. */
+// Records an undo point for the state as it is now. Call before mutating; SaveDraft() after.
 export function PushHistory()
 {
     state.undoStack.push(SnapshotState());
@@ -134,7 +134,7 @@ export function ArtLayersChanged()
     return cardLayersChanged || itemLayersChanged;
 }
 
-/** Shipped Core cards no longer in the list (Replace everything removed them). */
+// Shipped Core cards no longer in the list (Replace everything removed them).
 export function RemovedCoreIds()
 {
     const present = new Set(state.cards.map(card => card.id));
@@ -183,7 +183,7 @@ export function RestoreSnapshot(snapshotText)
     SaveDraft();
 }
 
-/** The Undo and Redo buttons. */
+// The Undo and Redo buttons.
 export function Wire()
 {
     document.getElementById(UNDO_BUTTON_ID).addEventListener(CLICK_EVENT, () =>
