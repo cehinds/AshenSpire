@@ -27,7 +27,7 @@ Status: approved list (owner). A checker marked (built) runs from its `suites` e
 | 8 | `settingsDefaultsMatchJson` | Each setting (music, speed and others) starts at its configured default. | settings JSON | settings |
 | 9 | `generatedFilesCurrent` | Each generated file matches what its generator builds now. | generator list | generator commands |
 | 10 | `textKeysResolve` | Every text key the game uses has a row in `uiStrings.csv`. | `uiStrings.csv` | source folders |
-| 11 | `contentFilesValid` | Every content JSON parses, matches its schema, and each number has a `$note`. | `content/source/*.json` | files |
+| 11 | `contentFilesValid` (built: parse, notes) | Every content JSON parses and each number has a `$note`. Schema checks are not built: no content file has a schema yet. | `content/source/*.json` | files |
 | 12 | `fightsFinish` | Headless fights for each class end without a crash within a turn limit. | classes, enemies | seeds, turn limit |
 | 13 | `balanceBands` | Simulated win rates per class stay inside bands. Needs a slow lane, not built yet. | sim config | seeds, bands |
 | 14 | `toolsIndexed` | `tools/README.md` names every tool (kept from today). | `tools/README.md` | none |
