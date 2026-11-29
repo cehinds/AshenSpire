@@ -66,6 +66,13 @@ const METHODS = readRepoJson(`${FEATURES_FOLDER}/methods.json`);
 const TEMPLATES = readRepoJson(`${FEATURES_FOLDER}/templates.json`);
 const FEATURE_FILES = readdirSync(join(REPO_ROOT, FOLDER)).filter((name) => name.endsWith('.json'));
 const POISE_ID = 'poise';
+const STATUSES_FILE = 'content/source/statuses.json';
+const CARD_TYPES_FILE = 'content/source/balanceUi.json';
+const CARD_TYPES_PATH = 'cardTypes';
+const NON_FEATURE_STATUSES = [
+    'bleed',
+    'starstoneCharge',
+];
 const NOTE_KEY = '$note';
 const TOOLTIP_PATH = 'status.tooltip';
 const COMBAT_HP_PATH = 'combat.hpPerStack';
@@ -442,14 +449,19 @@ function familyFiles(folder)
     return names.map((name) => `${folder}/${name}`);
 }
 
-test('the feature-id source lists the features of every family folder', () =>
+test('the feature-id source lists every status, then the features of every family folder', () =>
 {
     const families = FamilyFolders(PARENT, MECHANICS_SECTION.featuresFolder);
     const expectedFolders = Object.keys(PARENT.families).map((id) => `${FEATURES_FOLDER}/${id}`);
     assert.deepEqual(families, expectedFolders);
     const sharedFiles = Object.values(MECHANICS_SECTION.featureFiles);
     const featureFiles = families.flatMap(familyFiles);
-    const store = storeWith(Object.fromEntries([...sharedFiles, ...featureFiles].map((file) =>
+    const loadedFiles = [
+        ...sharedFiles,
+        ...featureFiles,
+        STATUSES_FILE,
+    ];
+    const store = storeWith(Object.fromEntries(loadedFiles.map((file) =>
     {
         return [file, readRepoJson(file)];
     })));
@@ -459,12 +471,35 @@ test('the feature-id source lists the features of every family folder', () =>
         sections: [],
         entryValue: {},
     });
-    const expected = [...featureFiles].sort().map((file) => readRepoJson(file).id);
+    const statusIds = readRepoJson(STATUSES_FILE).map((status) => status.id);
+    const featureIds = [...featureFiles].sort().map((file) => readRepoJson(file).id);
+    const expected = [...new Set([
+        ...statusIds,
+        ...featureIds,
+    ])];
     assert.deepEqual(options, expected);
+    for (const statusId of NON_FEATURE_STATUSES)
+    {
+        assert.ok(options.includes(statusId), statusId);
+    }
     for (const folder of families)
     {
         assert.ok(options.includes(readRepoJson(familyFiles(folder)[0]).id), folder);
     }
+});
+
+test('the card-type source lists the card types the game defines', () =>
+{
+    const store = storeWith({
+        [CARD_TYPES_FILE]: readRepoJson(CARD_TYPES_FILE),
+    });
+    const options = SourceOptions(RULES_FIELD.paramInputs.cardType.from, {
+        store,
+        sections: [],
+        entryValue: {},
+    });
+    const cardTypes = GetFieldValue(readRepoJson(CARD_TYPES_FILE), CARD_TYPES_PATH);
+    assert.deepEqual(options, Object.keys(cardTypes));
 });
 
 function familyStore()

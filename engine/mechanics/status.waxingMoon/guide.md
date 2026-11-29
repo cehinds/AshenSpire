@@ -1,6 +1,5 @@
 # Waxing Moon (`status.waxingMoon`)
-At the start of your turn, apply 2 Vulnerable to ALL enemies per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Waxing Moon puts Vulnerable on every enemy at the start of each of its holder's turns.
+- Rules: At the start of its turn: every enemy gains 2 Vulnerable for each stack.
+- Values: Vulnerable per stack 2
+- Edit `content/source/features/classBuffs/waxingMoon.json` (or Score Studio, Game content, Mechanics). This folder is generated.
