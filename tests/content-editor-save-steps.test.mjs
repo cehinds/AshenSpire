@@ -611,3 +611,61 @@ test('a written step loses the op of an edit put back, and keeps the rest', () =
         restore();
     }
 });
+
+const CHAIN_FIELDS = {
+    alpha: [
+        'a',
+        'b',
+    ],
+    beta: [
+        'b',
+        'c',
+    ],
+};
+const TOKEN_STATUS_PATH = 'statuses.{statusId}';
+
+test('renames chain on filled paths, and a fighter holding both loads with both moved', () =>
+{
+    const saved = ownModelWard();
+    saved.model = {};
+    const edited = structuredClone(saved);
+    const concreteStatusPath = FillTemplate(TOKEN_STATUS_PATH, WARD);
+    const fighterStatus = {};
+    for (const [fieldName, [from, to]] of Object.entries(CHAIN_FIELDS))
+    {
+        saved.model[fieldName] = {
+            ...structuredClone(STACKS_FIELD),
+            savedAt: `${TOKEN_STATUS_PATH}.${from}`,
+        };
+        edited.model[fieldName] = {
+            ...structuredClone(STACKS_FIELD),
+            savedAt: `${concreteStatusPath}.${to}`,
+        };
+        fighterStatus[from] = fieldName.length;
+    }
+    const found = change(saved, edited);
+    assert.deepEqual(found.ops.map((op) => op.to), [
+        `${concreteStatusPath}.c`,
+        `${concreteStatusPath}.b`,
+    ]);
+    WriteStep(edited, StepForChange(found, SCOPE), TEMPLATES);
+    const catalog = stepCatalog(edited);
+    assert.deepEqual(FeatureMigrationProblems(catalog.features[edited.id], PARENT), []);
+    const run = {
+        combatEntered: {
+            snapshot: {
+                player: {
+                    statuses: {
+                        [WARD.statusId]: structuredClone(fighterStatus),
+                    },
+                },
+                enemies: [],
+            },
+        },
+    };
+    MigrateRunFeatures(run, catalog);
+    assert.deepEqual(run.combatEntered.snapshot.player.statuses[WARD.statusId], {
+        b: fighterStatus.a,
+        c: fighterStatus.b,
+    });
+});

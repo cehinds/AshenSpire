@@ -143,12 +143,13 @@ function parentPath(path)
     return path.split(PATH_SEPARATOR).slice(0, -1).join(PATH_SEPARATOR);
 }
 
-// A rename whose target no other waiting rename still has to move out of.
+// A rename whose target no other waiting rename still has to move out of; paths compared filled,
+// as the loader runs them.
 function nextRename(waiting)
 {
     return waiting.find((entry) =>
     {
-        return !waiting.some((other) => other !== entry && other.op.from === entry.op.to);
+        return !waiting.some((other) => other !== entry && other.filledFrom === entry.filledTo);
     });
 }
 
@@ -223,12 +224,20 @@ class ChangeBuilder
             this.Add(fieldName, toField);
             return;
         }
+        // The build compares a rename's parents as written, so mixed token and plain paths go filled.
+        const asWritten = parentPath(source.path) === parentPath(target.path);
         this.renames.push({
             field: fieldName,
+            filledFrom: source.filled,
+            filledTo: target.filled,
             op: {
                 op: MODEL_OPS.rename,
-                from: source.path,
-                to: target.path,
+                from: asWritten
+                    ? source.path
+                    : source.filled,
+                to: asWritten
+                    ? target.path
+                    : target.filled,
             },
         });
     }
