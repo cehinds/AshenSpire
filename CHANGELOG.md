@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Enemy levels follow Score Studio** ([#3149](https://github.com/cehinds/AshenSpire/pull/3149), `0.7.5.309`). Fights keep each enemy inside its own level range, and Score Studio can edit the act level table and that rule.
 - **Damage over time statuses get feature files** ([#3138](https://github.com/cehinds/AshenSpire/pull/3138), `0.7.5.310`). Burn, Venom, both Blights and Regen each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
 - **Card costs follow Score Studio** ([#3143](https://github.com/cehinds/AshenSpire/pull/3143), `0.7.5.309`). Ironbreaker and Rallying Roar list cost 2 in their card data, matching the SP Score Studio shows and the game charges.
 - **Score Studio code split into modules** ([#3131](https://github.com/cehinds/AshenSpire/pull/3131), `0.7.5.307`). Score Studio's code now lives in one file per job, such as the card gallery, inspector, Weights, Items, Art and sandbox, so each part is easier to change. Nothing looks or works differently.
