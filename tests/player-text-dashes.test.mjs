@@ -81,6 +81,8 @@ test('authored JSON a player reads carries no em or en dash', () => {
     ...filesUnder('content/source', '.json'),
     ...filesUnder('content/config/ui/presentation', '.json'),
     ...filesUnder('games/ashenspire/packs', '.json'),
+    // Template text reaches the player through every entry that extends it.
+    'games/ashenspire/templates.json',
   ];
   assert.ok(files.includes('content/source/relics.json') && files.includes('games/ashenspire/packs/core/cards.json'));
   const rows = files.flatMap((file) => stringsIn(readJson(file), file));

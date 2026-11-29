@@ -8,8 +8,9 @@ import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistrie
 import { validateContent } from '../src/model/validate.js';
 import { CardSpellTraditions, CardTraditionTags, SpellPoolRole, SpellPoolWeights } from '../src/model/spellTraditions.js';
 import { gameProfileRewardPools } from '../src/model/gameProfileRewards.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
-const sourceCards = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+const sourceCards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const profile = resolveGameProfile('core');
 const bundle = applyGameProfileToContent(contentBundle, profile);
 const registries = bindGameProfileRegistries(createRegistries(bundle), profile);
