@@ -1,0 +1,6 @@
+{
+  "$note": "The fight Score Studio prices cards in and opens its sandbox with. A card is priced in a fight of its own class when that class exists, else of defaultClassId.",
+  "defaultClassId": "reaver",
+  "enemyId": "wanderingSoldier",
+  "seed": 42
+}

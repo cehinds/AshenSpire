@@ -920,14 +920,15 @@
       }
     },
     "studioCostsMatchFight": {
-      "$note": "The SP and MP Score Studio's card editor shows for each shipped card, X cards aside, are what a Core fight charges for it.",
+      "$note": "The SP and MP Score Studio's card editor shows for each shipped card, X cards aside, are what a Core fight of that card's class charges for it.",
       "check": "studioCostsMatchFight",
       "category": "cards",
       "lane": "core",
       "on": true,
       "configs": {
         "game": "games/ashenspire/game.json",
-        "studioEdits": "tests/fixtures/checkers/studioCardEdits.json"
+        "studioEdits": "tests/fixtures/checkers/studioCardEdits.json",
+        "reference": "tools/score-studio/studio/referenceFight.json"
       },
       "criteria": {}
     },

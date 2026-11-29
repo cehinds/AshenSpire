@@ -1,8 +1,12 @@
 // tests/checkers/studioCostsMatchFight.mjs — the SP and MP Studio's card editor shows are the fight's.
-// Studio prices its cost-normalized copy of each card; the fight prices the card the game ships.
+// Studio prices its cost-normalized card; a fight of the card's own class prices the shipped one.
 
+import { cardPlayCosts } from '../../src/engine/combat.js';
+import { createRng } from '../../src/engine/rng.js';
+import { createRunCombat } from '../../src/engine/runCombat.js';
+import { createRunState } from '../../src/model/state.js';
 import {
-  ChargedCostReader,
+  ChargedCardCosts,
   IsXCostCard,
   NormalizeStudioCosts,
 } from '../../tools/score-studio/studio/chargedCosts.js';
@@ -15,6 +19,8 @@ import { SingleData } from './load.mjs';
 
 const GAME_CONFIG = 'game';
 const EDITS_CONFIG = 'studioEdits';
+const REFERENCE_CONFIG = 'reference';
+const FIGHT_INSTANCE_ID = 'studio-costs-fight-card';
 const NAME_SEPARATOR = ' › ';
 const PRICE_FIELDS = Object.freeze([
   'stamina',
@@ -32,17 +38,73 @@ function studioCard(cardId, editsById)
   return card;
 }
 
-function studioPrice(studioReader, cardId, editsById)
+function studioPrice(cardId, editsById)
 {
   studioCardOverrides.set(cardId, studioCard(cardId, editsById));
   try
   {
-    return studioReader(cardId);
+    return ChargedCardCosts(cardId) ?? { error: 'Studio could not price the card' };
   }
   finally
   {
     studioCardOverrides.delete(cardId);
   }
+}
+
+// The class the game would play the card as: its own class when it is a playable one.
+function fightClassId(registries, reference, cardId)
+{
+  const cardClass = registries.cards.get(cardId).class;
+  return registries.classes.has(cardClass)
+    ? cardClass
+    : reference.defaultClassId;
+}
+
+function classFight(registries, reference, classId)
+{
+  const run = createRunState({
+    registries,
+    classId,
+    seed: reference.seed,
+    profileMeta: {
+      gameProfileUnlocks: {
+        [registries.gameProfile.id]: { completedRunIds: registries.classes.ids() },
+      },
+    },
+  });
+  return createRunCombat({
+    registries,
+    run,
+    rng: createRng(reference.seed),
+    enemyIds: [reference.enemyId],
+  });
+}
+
+// `(cardId) => price` in a fresh fight of the card's class, one fight per class.
+function fightPricer(registries, reference)
+{
+  const fights = new Map();
+  return cardId =>
+  {
+    const classId = fightClassId(registries, reference, cardId);
+    if (!fights.has(classId))
+    {
+      fights.set(classId, classFight(registries, reference, classId));
+    }
+    const fight = fights.get(classId);
+    fight.piles.hand.push({
+      cardId,
+      instanceId: FIGHT_INSTANCE_ID,
+    });
+    try
+    {
+      return cardPlayCosts(fight, FIGHT_INSTANCE_ID);
+    }
+    finally
+    {
+      fight.piles.hand.pop();
+    }
+  };
 }
 
 function priceOrError(read)
@@ -67,10 +129,10 @@ function fieldResult(cardId, field, shown, charged)
   };
 }
 
-function cardResults(readers, cardId, editsById)
+function cardResults(fightPrice, cardId, editsById)
 {
-  const shown = priceOrError(() => studioPrice(readers.studio, cardId, editsById));
-  const charged = priceOrError(() => readers.fight(cardId));
+  const shown = priceOrError(() => studioPrice(cardId, editsById));
+  const charged = priceOrError(() => fightPrice(cardId));
   return PRICE_FIELDS.map(field => fieldResult(cardId, field, shown, charged));
 }
 
@@ -84,14 +146,12 @@ function pricedCardIds(registries)
 export function Check({ configs })
 {
   const registries = GameRegistries(configs, GAME_CONFIG);
+  const reference = SingleData(configs, REFERENCE_CONFIG);
   const edits = SingleData(configs, EDITS_CONFIG);
   const editsById = new Map(edits.map(edit => [
     edit.id,
     edit,
   ]));
-  const readers = {
-    studio: ChargedCostReader(studioRegistries),
-    fight: ChargedCostReader(registries),
-  };
-  return pricedCardIds(registries).flatMap(cardId => cardResults(readers, cardId, editsById));
+  const fightPrice = fightPricer(registries, reference);
+  return pricedCardIds(registries).flatMap(cardId => cardResults(fightPrice, cardId, editsById));
 }

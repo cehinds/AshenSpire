@@ -697,7 +697,8 @@
       "check": "studioCostsMatchFight",
       "configs": {
         "game": "games/ashenspire/game.json",
-        "studioEdits": "tests/fixtures/checkers/studioCardEdits.json"
+        "studioEdits": "tests/fixtures/checkers/studioCardEdits.json",
+        "reference": "tools/score-studio/studio/referenceFight.json"
       },
       "criteria": {},
       "failing": []
@@ -707,7 +708,8 @@
       "check": "studioCostsMatchFight",
       "configs": {
         "game": "games/ashenspire/game.json",
-        "studioEdits": "tests/fixtures/checkers/studioCardEdits.json"
+        "studioEdits": "tests/fixtures/checkers/studioCardEdits.json",
+        "reference": "tools/score-studio/studio/referenceFight.json"
       },
       "patches": {
         "studioEdits": [
