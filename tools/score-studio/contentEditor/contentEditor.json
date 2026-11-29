@@ -132,7 +132,21 @@
             "featureId": {
               "type": "select",
               "from": {
-                "folder": "content/source/features"
+                "any": [
+                  {
+                    "file": "content/source/statuses.json"
+                  },
+                  {
+                    "folder": "content/source/features"
+                  }
+                ]
+              }
+            },
+            "cardType": {
+              "type": "select",
+              "from": {
+                "file": "content/source/balanceUi.json",
+                "path": "cardTypes"
               }
             },
             "entity": {
@@ -1261,6 +1275,12 @@
       "extends": "mechanicsFolder",
       "label": "Mechanics: Damage over time",
       "folder": "content/source/features/damageOverTime"
+    },
+    {
+      "id": "mechanicsClassBuffs",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Class buffs",
+      "folder": "content/source/features/classBuffs"
     },
     {
       "id": "wording",

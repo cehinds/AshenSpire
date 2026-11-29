@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Rallying Standard+",
-  "description": "At the start of your turn: gain 1 Strength (per stack).",
+  "description": "The upgraded Rallying Standard: Strength at the start of each turn, by its stacks, with no HP cost.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "feature": "rallyingStandardUp",
+  "source": "content/source/features/classBuffs/rallyingStandardUp.json"
 }
