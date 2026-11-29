@@ -126,6 +126,16 @@ export function AssertFeatureCatalog(loaded)
     throw new Error(lines.join('\n'));
 }
 
+// Any repository JSON file (a game bundle, say) with its feature placeholders filled.
+export function ReadComposedJson(root, relativePath)
+{
+    const data = readJson(join(root, relativePath));
+    const loaded = LoadFeatureCatalog(join(root, SOURCE_PREFIX));
+    return loaded
+        ? ProjectFeatureParts(data, loaded.catalog, relativePath)
+        : data;
+}
+
 // A content/source JSON file as the engine reads it, its feature placeholders filled.
 export function ReadComposedSource(sourceDir, relativePath)
 {

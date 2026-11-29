@@ -307,6 +307,14 @@ test('New refuses a bad or taken id and makes a file from a template', () =>
     {
         assert.ok(UI_CONFIG.mechanics.text[code], code);
     }
+    const status = NewFeatureFile({
+        folder: MECHANICS_SECTION.folder,
+        extension: MECHANICS_SECTION.fileExtension,
+        featureId: 'shield',
+        templateName: 'statusBase',
+        templates: TEMPLATES,
+    });
+    assert.equal(status.value.statusId, 'shield', 'a status made by New names its status');
 });
 
 test('Remove names the features that need this one', () =>

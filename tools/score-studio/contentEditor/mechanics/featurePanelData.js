@@ -4,10 +4,14 @@ import {
     BuildFeatureCatalog,
     FeatureProblemText,
 } from '../../../../src/model/features/featureCatalog.js';
+import { FillTemplate } from '../../../../src/model/textTemplate.js';
 
 const PATH_SEPARATOR = '.';
 const FOLDER_SEPARATOR = '/';
 const EXTENDS_KEY = 'extends';
+const NEW_FIELDS_KEY = 'newFields';
+const NOTE_KEY = '$note';
+const MAX_TEMPLATE_DEPTH = 16;
 const REQUIRES_KEY = 'requires';
 export const NEW_ID_PROBLEMS = Object.freeze({
     badId: 'newBadId',
@@ -147,8 +151,32 @@ export function NewIdProblem(featureId, pattern, existingIds)
         : null;
 }
 
+// The fields a template chain asks New to write, base template first, with {id} filled.
+function templateNewFields(templates, templateName, featureId)
+{
+    const chain = [];
+    let name = templateName;
+    while (name && templates?.[name] && chain.length < MAX_TEMPLATE_DEPTH)
+    {
+        chain.unshift(templates[name]);
+        name = templates[name][EXTENDS_KEY];
+    }
+    const fields = {};
+    for (const template of chain)
+    {
+        for (const [key, value] of Object.entries(template[NEW_FIELDS_KEY] ?? {}))
+        {
+            if (key !== NOTE_KEY)
+            {
+                fields[key] = FillTemplate(String(value), { id: featureId });
+            }
+        }
+    }
+    return fields;
+}
+
 // The repo path and first value of a new feature file made from `templateName`.
-export function NewFeatureFile({ folder, extension, featureId, templateName })
+export function NewFeatureFile({ folder, extension, featureId, templateName, templates })
 {
     return {
         file: `${folder}${FOLDER_SEPARATOR}${featureId}${extension}`,
@@ -156,6 +184,7 @@ export function NewFeatureFile({ folder, extension, featureId, templateName })
             id: featureId,
             name: featureId,
             [EXTENDS_KEY]: templateName,
+            ...templateNewFields(templates, templateName, featureId),
         },
     };
 }

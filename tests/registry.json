@@ -10293,7 +10293,7 @@
       "$note": "The feature catalog (content/source/features/) builds clean, fills its tokens, works out",
       "on": true,
       "tests": {
-        "the shipped features build with no problems": true,
+        "the shipped features build with nothing that stops the build": true,
         "the compiled catalog is the one content-build wrote": true,
         "a whole-string token keeps its type and an embedded token is filled": true,
         "a placeholder is replaced by the feature part, keeping its own keys first": true,
@@ -10338,6 +10338,18 @@
         "removal preserves release gallery, disclosure and readme-sync bytes exactly": true,
         "malformed markers are rejected before removal": true,
         "check requires a block directly after the title": true
+      }
+    },
+    "tests/feature-switches.test.mjs": {
+      "category": "general",
+      "$note": "A feature switched off in its file turns off its status and the damage stages its rules run;",
+      "on": true,
+      "tests": {
+        "the shipped switches: Poise is off through the profile, so no status is gated": true,
+        "Ward off stops the Ward status and its damage stage": true,
+        "Staggered off in its own file stops only Staggered": true,
+        "a requirement switched by the profile leaves the decision to each fight": true,
+        "the status and damage-stage gates are wired into the engine": true
       }
     },
     "tests/feint-grade-prepare.test.mjs": {

@@ -231,6 +231,7 @@ export class FeaturePanels
             extension: this.config.fileExtension,
             featureId,
             templateName,
+            templates: this.store.Root(this.config.featureFiles.templates) || {},
         });
         const text = `${JSON.stringify(value, null, this.ui.sizes.jsonIndent)}${NEWLINE}`;
         try
