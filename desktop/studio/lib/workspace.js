@@ -160,6 +160,36 @@ function CopyEditsToRepo(options)
   return result;
 }
 
+function HashTree(rootDir, relativeDir = '')
+{
+  const hashes = {};
+  fs.readdirSync(path.join(rootDir, relativeDir), { withFileTypes: true }).forEach((entry) =>
+  {
+    const relativePath = relativeDir ? `${relativeDir}/${entry.name}` : entry.name;
+    if (entry.isDirectory())
+    {
+      Object.assign(hashes, HashTree(rootDir, relativePath));
+      return;
+    }
+    hashes[relativePath] = HashFile(path.join(rootDir, relativePath));
+  });
+  return hashes;
+}
+
+// The list sits beside the snapshot folder; a bare folder is hashed instead.
+function ListSnapshotFiles(snapshotDir, fileListName)
+{
+  try
+  {
+    const listFile = path.join(path.dirname(snapshotDir), fileListName);
+    return FilesOf(JSON.parse(fs.readFileSync(listFile, 'utf8')));
+  }
+  catch
+  {
+    return HashTree(snapshotDir);
+  }
+}
+
 function IsRepoFolder(dir, markers)
 {
   return (markers || []).every((marker) => fs.existsSync(path.join(dir, marker)));
@@ -170,6 +200,7 @@ module.exports = {
   CopyEditsToRepo,
   HashFile,
   IsRepoFolder,
+  ListSnapshotFiles,
   MergeSnapshot,
   SeedWorkspace,
 };
