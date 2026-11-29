@@ -172,7 +172,7 @@
         }
       ],
       "codes": [
-        "migrationPastVersion"
+        "migrationPastModel"
       ]
     },
     {
@@ -369,6 +369,42 @@
       ],
       "codes": [
         "renameParentsDiffer"
+      ]
+    },
+    {
+      "name": "a modelVersion written as text",
+      "modelVersion": "2",
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": []
+        }
+      ],
+      "codes": [
+        "badModelNumber"
+      ]
+    },
+    {
+      "name": "a modelVersion below 1",
+      "modelVersion": 0,
+      "migrations": [],
+      "codes": [
+        "badModelNumber"
+      ]
+    },
+    {
+      "name": "a step that ends on text",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": "2",
+          "ops": []
+        }
+      ],
+      "codes": [
+        "migrationGap"
       ]
     },
     {

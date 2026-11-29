@@ -158,7 +158,7 @@ function versionProblems(
             tokens,
         ));
     }
-    if (step.to > modelVersion)
+    if (Number.isSafeInteger(step.to) && step.to > modelVersion)
     {
         const tokens = {
             index,
@@ -168,7 +168,7 @@ function versionProblems(
         problems.push(problem(
             feature.id,
             path,
-            MigrationProblemCodes.migrationPastVersion,
+            MigrationProblemCodes.migrationPastModel,
             tokens,
         ));
     }
@@ -255,8 +255,11 @@ function opProblems(
 function chainEndProblems(feature)
 {
     const lastStep = (feature.migrations ?? []).at(-1);
-    const reached = lastStep?.to ?? BASE_MODEL_VERSION;
-    if (reached >= modelVersionOf(feature))
+    const reached = lastStep
+        ? lastStep.to
+        : BASE_MODEL_VERSION;
+    // A step that does not end on a whole number is already a gap; no second problem for it.
+    if (!Number.isSafeInteger(reached) || reached >= modelVersionOf(feature))
     {
         return [];
     }
@@ -396,7 +399,7 @@ function badVersionError(catalog, featureId)
     };
     return migrationError(
         catalog,
-        MigrationProblemCodes.badSavedVersion,
+        MigrationProblemCodes.badSavedStamp,
         tokens,
     );
 }
@@ -453,6 +456,17 @@ export function FeatureModelVersions(catalog)
 // Problems in a feature's migration steps, in the catalog's problem shape.
 export function FeatureMigrationProblems(feature, parent)
 {
+    const modelVersion = modelVersionOf(feature);
+    if (!Number.isSafeInteger(modelVersion) || modelVersion < BASE_MODEL_VERSION)
+    {
+        return [
+            problem(
+                feature.id,
+                MODEL_VERSION_KEY,
+                MigrationProblemCodes.badModelNumber,
+            ),
+        ];
+    }
     const steps = feature.migrations ?? [];
     return [
         ...steps.flatMap((step, index) =>

@@ -77,7 +77,7 @@
     "badFormula": "This formula does not work out: {message}",
     "missingStatusId": "A status feature needs a statusId: the status it is, which saves use as its key.",
     "migrationGap": "Step {index} must go from version {expected} to {next}.",
-    "migrationPastVersion": "Step {index} goes to version {to}, past this feature's modelVersion {modelVersion}.",
+    "migrationPastModel": "Step {index} goes to version {to}, past this feature's modelVersion {modelVersion}.",
     "unknownMigrationOp": "{op} is not a save step.",
     "missingMigrationParam": "This save step needs a value for {name}.",
     "savedVersionNewer": "This save holds {feature} version {saved}, newer than this build's {current}.",
@@ -88,6 +88,7 @@
     "renameSamePath": "A rename must move the value to a different path.",
     "renameParentsDiffer": "A rename must stay in one place: {from} and {to} sit in different objects.",
     "renameTargetTaken": "The saved {to} of {feature} already holds a value, so {from} cannot move there.",
-    "badSavedVersion": "The save's version for {feature} is not a whole number of at least 1."
+    "badSavedStamp": "The save's version for {feature} is not a whole number of at least 1.",
+    "badModelNumber": "modelVersion must be a whole number of at least 1."
   }
 }

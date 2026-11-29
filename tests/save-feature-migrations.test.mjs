@@ -367,14 +367,14 @@ test('a version stamp that is not a whole number of at least 1 is a malformed sa
         };
         assertMigrationError(
             () => MigrateRunFeatures(run, catalog),
-            MigrationProblemCodes.badSavedVersion,
+            MigrationProblemCodes.badSavedStamp,
         );
     }
     const listStamp = runWithFight(wardHolder(CASES.savedStacks), {});
     listStamp[VERSIONS_KEY] = [];
     assertMigrationError(
         () => MigrateRunFeatures(listStamp, catalog),
-        MigrationProblemCodes.badSavedVersion,
+        MigrationProblemCodes.badSavedStamp,
     );
 });
 
