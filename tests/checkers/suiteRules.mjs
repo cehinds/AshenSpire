@@ -27,7 +27,11 @@ function hasText(value)
     return typeof value === 'string' && value.trim() !== '';
 }
 
-function problem(path, code, words = {})
+function problem(
+    path,
+    code,
+    words = {},
+)
 {
     return {
         path,
@@ -53,7 +57,11 @@ function laneProblems(suite)
         return [];
     }
     const lanes = Object.values(SuiteLanes).join(NAME_JOINER);
-    return [problem(LANE_PATH, SuiteProblemCodes.laneUnknown, { lanes })];
+    return [problem(
+        LANE_PATH,
+        SuiteProblemCodes.laneUnknown,
+        { lanes },
+    )];
 }
 
 function reasonProblems(suite)
@@ -65,11 +73,21 @@ function reasonProblems(suite)
 }
 
 // Each named value must be non-empty text: a reason for an off item, a path for a config.
-function blankValueProblems(container, parentPath, code)
+function blankValueProblems(
+    container,
+    parentPath,
+    code,
+)
 {
     return Object.entries(container ?? {})
         .filter(([, value]) => !hasText(value))
-        .map(([name]) => problem(childPath(parentPath, name), code, { name }));
+        .map(([name]) =>
+            problem(
+                childPath(parentPath, name),
+                code,
+                { name },
+            )
+        );
 }
 
 /** Every rule one suite breaks, as { path, code, words }; path is relative to the suite. */
@@ -79,7 +97,15 @@ export function SuiteProblems(suite)
     return [
         ...laneProblems(value),
         ...reasonProblems(value),
-        ...blankValueProblems(value.configs, CONFIGS_PATH, SuiteProblemCodes.configNeedsPath),
-        ...blankValueProblems(value.criteria?.off, OFF_PATH, SuiteProblemCodes.offItemNeedsReason),
+        ...blankValueProblems(
+            value.configs,
+            CONFIGS_PATH,
+            SuiteProblemCodes.configNeedsPath,
+        ),
+        ...blankValueProblems(
+            value.criteria?.off,
+            OFF_PATH,
+            SuiteProblemCodes.offItemNeedsReason,
+        ),
     ];
 }

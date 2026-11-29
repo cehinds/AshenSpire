@@ -79,14 +79,24 @@ test('default and old lane flags retain their complete original work', () =>
         selftestGroup: null,
         slow: 'include',
     });
-    assert.deepEqual(parseRunNodeOptions(['--discovered-only', '--shard', '1/4']), {
-        core: false,
-        selftests: false,
-        discovered: true,
-        shard: { index: 1, count: 4 },
-        selftestGroup: null,
-        slow: 'include',
-    });
+    assert.deepEqual(
+        parseRunNodeOptions([
+            '--discovered-only',
+            '--shard',
+            '1/4',
+        ]),
+        {
+            core: false,
+            selftests: false,
+            discovered: true,
+            shard: {
+                index: 1,
+                count: 4,
+            },
+            selftestGroup: null,
+            slow: 'include',
+        },
+    );
 });
 
 test('malformed, duplicate, unknown and incompatible selections are refused', () =>
@@ -103,14 +113,32 @@ test('malformed, duplicate, unknown and incompatible selections are refused', ()
         ['--selftests-only', '--no-selftests'],
         ['--selftest-group'],
         ['--selftest-group', 'link'],
-        ['--selftests-only', '--selftest-group', 'typo'],
-        ['--selftests-only', '--selftest-group', 'link', '--selftest-group', 'other'],
+        [
+            '--selftests-only',
+            '--selftest-group',
+            'typo',
+        ],
+        [
+            '--selftests-only',
+            '--selftest-group',
+            'link',
+            '--selftest-group',
+            'other',
+        ],
         ['--no-slow'],
         ['--slow-only'],
         ['--no-selftests', '--no-slow'],
         ['--selftests-only', '--slow-only'],
-        ['--discovered-only', '--no-slow', '--slow-only'],
-        ['--discovered-only', '--no-slow', '--no-slow'],
+        [
+            '--discovered-only',
+            '--no-slow',
+            '--slow-only',
+        ],
+        [
+            '--discovered-only',
+            '--no-slow',
+            '--no-slow',
+        ],
     ];
     for (
         const value of [
@@ -128,11 +156,19 @@ test('malformed, duplicate, unknown and incompatible selections are refused', ()
         ]
     )
     {
-        bad.push(['--discovered-only', '--shard', value]);
+        bad.push([
+            '--discovered-only',
+            '--shard',
+            value,
+        ]);
     }
     for (const args of bad)
     {
-        assert.throws(() => parseRunNodeOptions(args), undefined, args.join(' '));
+        assert.throws(
+            () => parseRunNodeOptions(args),
+            undefined,
+            args.join(' '),
+        );
     }
 });
 
@@ -170,11 +206,20 @@ test('discovered shards preserve order and cover each original file exactly once
 test('slow selection splits the discovered corpus exactly in two and composes with shards', () =>
 {
     assert.deepEqual(
-        parseRunNodeOptions(['--discovered-only', '--no-slow', '--shard', '0/4']).slow,
+        parseRunNodeOptions([
+            '--discovered-only',
+            '--no-slow',
+            '--shard',
+            '0/4',
+        ]).slow,
         'exclude',
     );
     assert.deepEqual(parseRunNodeOptions(['--discovered-only', '--slow-only']).slow, 'only');
-    const files = ['tests/a.test.mjs', ...SLOW_DISCOVERED.keys(), 'tests/z.test.mjs'].sort();
+    const files = [
+        'tests/a.test.mjs',
+        ...SLOW_DISCOVERED.keys(),
+        'tests/z.test.mjs',
+    ].sort();
     const fast = discoverySpeedFiles(files, 'exclude');
     const slow = discoverySpeedFiles(files, 'only');
     assert.deepEqual(discoverySpeedFiles(files, 'include'), files);
@@ -215,7 +260,11 @@ test('timing-sensitive files run alone first while every file stays exactly once
     assert.deepEqual(discoveryExecutionBatches(files), [
         [timing[0]],
         [timing[1]],
-        ['tests/a.test.mjs', 'tests/b.test.mjs', 'tests/z.test.mjs'],
+        [
+            'tests/a.test.mjs',
+            'tests/b.test.mjs',
+            'tests/z.test.mjs',
+        ],
     ]);
     for (let count = 1; count <= files.length; count++)
     {
@@ -271,7 +320,11 @@ test('every existing selftest site participates in the exhaustive link/other par
     ].map(match => match[1]);
     const rows = [...RUNNER.matchAll(/lane: 'selftest', group: '([^']+)'/g)].map(match => match[1]);
     const guards = [...rows, ...guarded];
-    assert.equal(guards.length, 18, 'all original selftest call sites are routed');
+    assert.equal(
+        guards.length,
+        18,
+        'all original selftest call sites are routed',
+    );
     assert.equal(new Set(guards).size, guards.length);
     assert.equal(
         (RUNNER.match(/if \(SELFTESTS\b/g) || []).length,
@@ -353,7 +406,14 @@ function fixture(run)
     {
         if (!ELSEWHERE.has(`tools/${name}`))
         {
-            writeFileSync(join(dir, 'tools', name), 'throw new Error("TOOL_LANE_MUST_NOT_RUN");');
+            writeFileSync(
+                join(
+                    dir,
+                    'tools',
+                    name,
+                ),
+                'throw new Error("TOOL_LANE_MUST_NOT_RUN");',
+            );
         }
     }
     try
@@ -364,7 +424,12 @@ function fixture(run)
     {
         assert.ok(
             resolve(dir).startsWith(
-                resolve(parent) + '/'.replace('/', process.platform === 'win32' ? '\\' : '/'),
+                resolve(parent) + '/'.replace(
+                    '/',
+                    process.platform === 'win32'
+                        ? '\\'
+                        : '/',
+                ),
             ),
         );
         rmSync(dir, { recursive: true, force: true });
@@ -377,13 +442,21 @@ function invoke(dir, args)
     // This subprocess is an independent CLI invocation, not a nested node:test
     // worker. Node otherwise silently refuses its child --test discovery.
     delete env.NODE_TEST_CONTEXT;
-    const result = spawnSync(process.execPath, ['tests/run-node.mjs', ...args], {
-        cwd: dir,
-        env,
-        encoding: 'utf8',
-        timeout: 30000,
-    });
-    assert.equal(result.error, undefined, String(result.error));
+    const result = spawnSync(
+        process.execPath,
+        ['tests/run-node.mjs', ...args],
+        {
+            cwd: dir,
+            env,
+            encoding: 'utf8',
+            timeout: 30000,
+        },
+    );
+    assert.equal(
+        result.error,
+        undefined,
+        String(result.error),
+    );
     return { status: result.status, output: `${result.stdout || ''}${result.stderr || ''}` };
 }
 
@@ -401,17 +474,35 @@ test('actual discovery-only subprocess runs its shard without engine, excluded t
         for (let index = 0; index < 2; index++)
         {
             writeFileSync(receipt, '');
-            const result = invoke(dir, ['--discovered-only', '--shard', `${index}/2`]);
-            assert.equal(result.status, 0, result.output);
+            const result = invoke(dir, [
+                '--discovered-only',
+                '--shard',
+                `${index}/2`,
+            ]);
+            assert.equal(
+                result.status,
+                0,
+                result.output,
+            );
             assert.match(result.output, /3 files, 3 tests, 0 failed/);
             assert.deepEqual(
                 readFileSync(receipt, 'utf8').trim().split('\n').sort(),
-                index === 0 ? ['0', '2'] : ['1', '3'],
+                index === 0
+                    ? ['0', '2']
+                    : ['1', '3'],
             );
             assert.doesNotMatch(result.output, /LANE_MUST_NOT_RUN|EXCLUDED_TEST_MUST_NOT_RUN/);
         }
-        const empty = invoke(dir, ['--discovered-only', '--shard', '6/7']);
-        assert.equal(empty.status, 2, empty.output);
+        const empty = invoke(dir, [
+            '--discovered-only',
+            '--shard',
+            '6/7',
+        ]);
+        assert.equal(
+            empty.status,
+            2,
+            empty.output,
+        );
         assert.match(empty.output, /zero-work/);
         assert.doesNotMatch(empty.output, /PASS/);
     }));
@@ -433,7 +524,11 @@ test('the real runner continues after a failed isolated file and truthfully tota
             "import test from 'node:test'; import {appendFileSync} from 'node:fs'; test('ORDINARY_REMAINDER',()=>appendFileSync('visited.txt','ordinary\\n'));",
         );
         const result = invoke(dir, ['--discovered-only']);
-        assert.equal(result.status, 1, result.output);
+        assert.equal(
+            result.status,
+            1,
+            result.output,
+        );
         assert.match(result.output, /3 files, 3 tests, 1 failed/);
         assert.match(result.output, /ISOLATED_FAILURE/);
         assert.match(result.output, /ORDINARY_REMAINDER/);
@@ -468,23 +563,44 @@ test('registry switches skip a whole file and one named test, and say so', () =>
             category: 'general',
             on: false,
             reason: 'FILE_REASON',
-            tests: { OFF_FILE: true },
+            tests: {
+                OFF_FILE: true,
+            },
         },
         'tests/part.test.mjs': {
             category: 'general',
             on: true,
-            tests: { PART_OFF: false, PART_ON: true },
-            reasons: { PART_OFF: 'TEST_REASON' },
+            tests: {
+                PART_OFF: false,
+                PART_ON: true,
+            },
+            reasons: {
+                PART_OFF: 'TEST_REASON',
+            },
         },
-        'tests/other.test.mjs': { category: 'general', on: true, tests: { PART_OFF: true } },
+        'tests/other.test.mjs': {
+            category: 'general',
+            on: true,
+            tests: {
+                PART_OFF: true,
+            },
+        },
     };
     writeFileSync(
         join(dir, 'tests/registry.json'),
-        JSON.stringify({ categories: [], runner: REGISTRY.runner, files }),
+        JSON.stringify({
+            categories: [],
+            runner: REGISTRY.runner,
+            files,
+        }),
     );
     writeFileSync(join(dir, 'visited.txt'), '');
     const result = invoke(dir, ['--discovered-only']);
-    assert.equal(result.status, 0, result.output);
+    assert.equal(
+        result.status,
+        0,
+        result.output,
+    );
     assert.match(result.output, /SKIP {2}tests\/off-file\.test\.mjs .*FILE_REASON/);
     assert.match(result.output, /SKIP {2}1 tests in 1 files/);
     assert.match(result.output, /1 files switched off in tests\/registry\.json/);
@@ -498,7 +614,11 @@ test('a stale timing-isolation entry fails discovery rather than silently changi
     {
         rmSync(join(dir, [...ISOLATED_TIMING_DISCOVERED.keys()][0]));
         const result = invoke(dir, ['--discovered-only']);
-        assert.equal(result.status, 1, result.output);
+        assert.equal(
+            result.status,
+            1,
+            result.output,
+        );
         assert.match(
             result.output,
             new RegExp(
@@ -517,16 +637,28 @@ test('discovery-only keeps failed assertions, syntax errors and stale exclusions
             "import test from 'node:test'; import assert from 'node:assert/strict'; test('ASSERTION_SENTINEL',()=>assert.equal(1,2));",
         );
         let result = invoke(dir, ['--discovered-only']);
-        assert.equal(result.status, 1, result.output);
+        assert.equal(
+            result.status,
+            1,
+            result.output,
+        );
         assert.match(result.output, /ASSERTION_SENTINEL/);
         writeFileSync(probe, 'export const SYNTAX_SENTINEL = ;');
         result = invoke(dir, ['--discovered-only']);
-        assert.equal(result.status, 1, result.output);
+        assert.equal(
+            result.status,
+            1,
+            result.output,
+        );
         assert.match(result.output, /SyntaxError/);
         writeFileSync(probe, "import test from 'node:test'; test('clean',()=>{});");
         rmSync(join(dir, 'tests/card-removal-flick.test.mjs'));
         result = invoke(dir, ['--discovered-only']);
-        assert.equal(result.status, 1, result.output);
+        assert.equal(
+            result.status,
+            1,
+            result.output,
+        );
         assert.match(
             result.output,
             /runner\.lanes\.elsewhere in tests\/registry\.json names tests\/card-removal-flick\.test\.mjs/,
@@ -541,19 +673,47 @@ test('actual link group runs only the original link verdict, and unknown remains
             link,
             "if(process.argv.slice(2).join(' ')!=='--selftest') throw Error('BAD_ARGS'); console.log('RESULT: LINK_ONLY_SENTINEL.');",
         );
-        let result = invoke(dir, ['--selftests-only', '--selftest-group', 'link']);
-        assert.equal(result.status, 0, result.output);
+        let result = invoke(dir, [
+            '--selftests-only',
+            '--selftest-group',
+            'link',
+        ]);
+        assert.equal(
+            result.status,
+            0,
+            result.output,
+        );
         assert.match(result.output, /LINK_ONLY_SENTINEL/);
         assert.doesNotMatch(result.output, /LANE_MUST_NOT_RUN|every discovered test file/);
         writeFileSync(link, "console.log('UNKNOWN: cannot test'); process.exit(2);");
-        result = invoke(dir, ['--selftests-only', '--selftest-group', 'link']);
-        assert.equal(result.status, 1, result.output);
+        result = invoke(dir, [
+            '--selftests-only',
+            '--selftest-group',
+            'link',
+        ]);
+        assert.equal(
+            result.status,
+            1,
+            result.output,
+        );
         assert.match(result.output, /FAIL.*45\./);
         writeFileSync(link, "console.log('RESULT: LOOKS_GREEN_BUT_FAILED.'); process.exit(1);");
-        result = invoke(dir, ['--selftests-only', '--selftest-group', 'link']);
-        assert.equal(result.status, 1, result.output);
+        result = invoke(dir, [
+            '--selftests-only',
+            '--selftest-group',
+            'link',
+        ]);
+        assert.equal(
+            result.status,
+            1,
+            result.output,
+        );
         result = invoke(dir, ['--discovered-only', '--shard']);
-        assert.equal(result.status, 2, result.output);
+        assert.equal(
+            result.status,
+            2,
+            result.output,
+        );
     }));
 
 function job(text, name)
@@ -582,12 +742,22 @@ function runMatrixTool(args)
             encoding: 'utf8',
         },
     );
-    assert.equal(result.status, 0, `${MATRIX_TOOL} ${args.join(' ')}: ${result.stderr}`);
+    assert.equal(
+        result.status,
+        0,
+        `${MATRIX_TOOL} ${args.join(' ')}: ${result.stderr}`,
+    );
     return JSON.parse(result.stdout);
 }
 
 // The shard job reads its matrix from the plan job, which reads it from the registry.
-function assertPlannedMatrix(workflow, body, output, toolArgs, expected)
+function assertPlannedMatrix(
+    workflow,
+    body,
+    output,
+    toolArgs,
+    expected,
+)
 {
     const needsPlan = new RegExp(
         `needs: (?:${PLAN_JOB}|\\[[^\\]]*\\b${PLAN_JOB}\\b[^\\]]*\\])\\n`,
@@ -595,7 +765,11 @@ function assertPlannedMatrix(workflow, body, output, toolArgs, expected)
     assert.match(body, needsPlan);
     const fromPlan = `matrix: \${{ fromJSON(needs.${PLAN_JOB}.outputs.${output}) }}`;
     assert.ok(body.includes(fromPlan), `the job reads its matrix with ${fromPlan}`);
-    assert.doesNotMatch(body, INLINE_SHARD, 'no shard is typed into the workflow');
+    assert.doesNotMatch(
+        body,
+        INLINE_SHARD,
+        'no shard is typed into the workflow',
+    );
     const plan = job(workflow, PLAN_JOB);
     const command = `node ${MATRIX_TOOL} ${toolArgs.join(' ')} --github-output ${output}`;
     const step = `        id: ${output}\n        run: ${command}\n`;
@@ -603,13 +777,27 @@ function assertPlannedMatrix(workflow, body, output, toolArgs, expected)
     const exported = `${output}: \${{ steps.${output}.outputs.${output} }}`;
     assert.ok(plan.includes(exported), `the plan job exports ${exported}`);
     const checksOutTool = new RegExp(`/${escapeRegExp(MATRIX_TOOL)}\\n`);
-    assert.match(plan, checksOutTool, 'the plan checks out the tool');
+    assert.match(
+        plan,
+        checksOutTool,
+        'the plan checks out the tool',
+    );
     const printed = runMatrixTool(toolArgs);
-    assert.deepEqual(printed, expected, `${MATRIX_TOOL} prints the registry's matrix`);
+    assert.deepEqual(
+        printed,
+        expected,
+        `${MATRIX_TOOL} prints the registry's matrix`,
+    );
 }
 
 // Throws unless the shards, plus any files run in their own jobs, run the corpus exactly once.
-function assertShardsCover(shards, files, label, isolated = [], corpus = files)
+function assertShardsCover(
+    shards,
+    files,
+    label,
+    isolated = [],
+    corpus = files,
+)
 {
     const assigned = shards.flatMap(shard =>
     {
@@ -630,13 +818,21 @@ function assertShardsCover(shards, files, label, isolated = [], corpus = files)
     });
     assigned.push(...isolated);
     const expected = [...corpus].sort();
-    assert.deepEqual(assigned.sort(), expected, `${label} runs every file exactly once`);
+    assert.deepEqual(
+        assigned.sort(),
+        expected,
+        `${label} runs every file exactly once`,
+    );
 }
 
 function assertDevShardsCover(shards)
 {
     const fast = discoverySpeedFiles(discoveredCorpus(), 'exclude');
-    assertShardsCover(shards, fast, 'Dev');
+    assertShardsCover(
+        shards,
+        fast,
+        'Dev',
+    );
 }
 
 // The ci.yml selftest matrix names the supported platforms, so a dropped one cannot stay green.
@@ -663,23 +859,52 @@ function assertPlatformsCover(platforms, slowFiles)
     {
         if (platform === SLOW_PLATFORM)
         {
-            assertShardsCover(shards, fast, platform, slowFiles, eligible);
+            assertShardsCover(
+                shards,
+                fast,
+                platform,
+                slowFiles,
+                eligible,
+            );
             continue;
         }
-        assertShardsCover(shards, eligible, platform);
+        assertShardsCover(
+            shards,
+            eligible,
+            platform,
+        );
     }
 }
 
 test('both workflow matrices execute all discovery shards and both selftest groups under unchanged bounds', () =>
 {
     for (
-        const [file, discovered, selftests, core] of [
-            ['ci.yml', 'test-discovered', 'test-selftests', 'test'],
-            ['tests.yml', 'discovered', 'selftests', 'core'],
+        const [
+            file,
+            discovered,
+            selftests,
+            core,
+        ] of [
+            [
+                'ci.yml',
+                'test-discovered',
+                'test-selftests',
+                'test',
+            ],
+            [
+                'tests.yml',
+                'discovered',
+                'selftests',
+                'core',
+            ],
         ]
     )
     {
-        const workflow = readSourceTextSync(join(ROOT, '.github/workflows', file));
+        const workflow = readSourceTextSync(join(
+            ROOT,
+            '.github/workflows',
+            file,
+        ));
         const discovery = job(workflow, discovered);
         assert.match(discovery, /timeout-minutes: 20/);
         assert.match(discovery, /fail-fast: false/);
@@ -706,7 +931,13 @@ test('both workflow matrices execute all discovery shards and both selftest grou
                 discovery,
                 /--discovered-only --no-slow --shard \$\{\{ matrix\.shard \}\}/,
             );
-            for (const gone of ['discovered-slow', 'selftests', 'parse-gate'])
+            for (
+                const gone of [
+                    'discovered-slow',
+                    'selftests',
+                    'parse-gate',
+                ]
+            )
             {
                 assert.doesNotMatch(
                     workflow,
@@ -795,7 +1026,13 @@ test('the configured discovery shards and isolated jobs cover the real corpus on
     const plan = SHARD_PLANS.get(CI_SHARD_JOB);
     assert.ok(plan?.platforms, `runner.shards.${CI_SHARD_JOB} maps each platform to its shards`);
     assert.match(discovery, /runs-on: \$\{\{ matrix\.os \}\}/);
-    assertPlannedMatrix(workflow, discovery, 'discovered', [CI_SHARD_JOB], JobMatrix(plan));
+    assertPlannedMatrix(
+        workflow,
+        discovery,
+        'discovered',
+        [CI_SHARD_JOB],
+        JobMatrix(plan),
+    );
     const isolated = job(workflow, 'test-discovered-slow-windows');
     assert.match(isolated, /runs-on: windows-latest/);
     assert.match(isolated, /timeout-minutes: 20/);
@@ -808,10 +1045,24 @@ test('the configured discovery shards and isolated jobs cover the real corpus on
     assert.doesNotMatch(isolated, /fetch-art|Pillow/);
     assert.match(isolated, new RegExp(`runs-on: ${SLOW_PLATFORM}\\n`));
     const slowMatrix = LaneMatrix(SLOW_DISCOVERED);
-    assertPlannedMatrix(workflow, isolated, 'slow', ['--lane', SLOW_LANE], slowMatrix);
-    assert.doesNotMatch(isolated, INLINE_TEST_FILE, 'no slow file is typed into the workflow');
+    assertPlannedMatrix(
+        workflow,
+        isolated,
+        'slow',
+        ['--lane', SLOW_LANE],
+        slowMatrix,
+    );
+    assert.doesNotMatch(
+        isolated,
+        INLINE_TEST_FILE,
+        'no slow file is typed into the workflow',
+    );
     const slow = slowMatrix.file;
-    assert.equal(new Set(slow).size, slow.length, 'the slow matrix has no duplicates');
+    assert.equal(
+        new Set(slow).size,
+        slow.length,
+        'the slow matrix has no duplicates',
+    );
     assertPlatformsCover(plan.platforms, slow);
 });
 
@@ -823,7 +1074,11 @@ test('a registry shard list that drops a CI shard, or a slow file, fails the cov
     {
         const missing = new Map(platforms);
         missing.set(platform, shards.slice(1));
-        assert.throws(() => assertPlatformsCover(missing, slow), /exactly once/, platform);
+        assert.throws(
+            () => assertPlatformsCover(missing, slow),
+            /exactly once/,
+            platform,
+        );
     }
     const withoutSlowPlatform = new Map(platforms);
     withoutSlowPlatform.delete(SLOW_PLATFORM);
@@ -837,7 +1092,11 @@ test('a registry shard list that drops or repeats a Dev shard fails the coverage
     for (const dropped of shards)
     {
         const missing = shards.filter(shard => shard !== dropped);
-        assert.throws(() => assertDevShardsCover(missing), /exactly once/, `without ${dropped}`);
+        assert.throws(
+            () => assertDevShardsCover(missing),
+            /exactly once/,
+            `without ${dropped}`,
+        );
     }
     assert.throws(() => assertDevShardsCover([...shards, shards[0]]), /exactly once/);
 });
@@ -867,9 +1126,21 @@ test('browser layout and startup matrices retain every shard with an independent
 {
     const workflow = readSourceTextSync(join(ROOT, '.github/workflows/ci.yml'));
     for (
-        const [name, tool, count] of [
-            ['browser-layout-plants', 'screenreach', 4],
-            ['browser-startup-plants', 'startup-gate', 8],
+        const [
+            name,
+            tool,
+            count,
+        ] of [
+            [
+                'browser-layout-plants',
+                'screenreach',
+                4,
+            ],
+            [
+                'browser-startup-plants',
+                'startup-gate',
+                8,
+            ],
         ]
     )
     {
@@ -892,29 +1163,59 @@ test('shard summary counts name a time stop, a missing count, or print the norma
 {
     const normal = 'ℹ tests 812\nℹ suites 40\nℹ pass 811\nℹ fail 1\nℹ duration_ms 1200\n';
     assert.equal(
-        shardSummaryCounts({ out: normal, timedOut: false, limitMinutes: 15, files: 149 }),
+        shardSummaryCounts({
+            out: normal,
+            timedOut: false,
+            limitMinutes: 15,
+            files: 149,
+        }),
         '149 files, 812 tests, 1 failed',
     );
     // A stopped shard prints no summary, so the counts are unknown even if partial output is present.
     assert.equal(
-        shardSummaryCounts({ out: '', timedOut: true, limitMinutes: 15, files: 149 }),
+        shardSummaryCounts({
+            out: '',
+            timedOut: true,
+            limitMinutes: 15,
+            files: 149,
+        }),
         '149 files, stopped after 15 minutes (timed out; no test summary)',
     );
     assert.equal(
-        shardSummaryCounts({ out: normal, timedOut: true, limitMinutes: 15, files: 149 }),
+        shardSummaryCounts({
+            out: normal,
+            timedOut: true,
+            limitMinutes: 15,
+            files: 149,
+        }),
         '149 files, stopped after 15 minutes (timed out; no test summary)',
     );
     // Not timed out, but the summary is missing a count: never print NaN.
     assert.equal(
-        shardSummaryCounts({ out: 'ℹ tests 5\n', timedOut: false, limitMinutes: 15, files: 3 }),
+        shardSummaryCounts({
+            out: 'ℹ tests 5\n',
+            timedOut: false,
+            limitMinutes: 15,
+            files: 3,
+        }),
         '3 files, counts unavailable',
     );
     assert.equal(
-        shardSummaryCounts({ out: '', timedOut: false, limitMinutes: 15, files: 3 }),
+        shardSummaryCounts({
+            out: '',
+            timedOut: false,
+            limitMinutes: 15,
+            files: 3,
+        }),
         '3 files, counts unavailable',
     );
     assert.doesNotMatch(
-        shardSummaryCounts({ out: '', timedOut: false, limitMinutes: 15, files: 3 }),
+        shardSummaryCounts({
+            out: '',
+            timedOut: false,
+            limitMinutes: 15,
+            files: 3,
+        }),
         /NaN/,
     );
 });
@@ -924,13 +1225,26 @@ const footer = (tests, failed = 0) =>
 test('multiple reporter summaries aggregate every batch and incomplete summaries stay unknown', () =>
 {
     const output = footer(3, 1) + footer(5) + footer(7, 2);
-    assert.deepEqual(reporterSummaryCounts(output), { tests: 15, failed: 3, summaries: 3 });
+    assert.deepEqual(reporterSummaryCounts(output), {
+        tests: 15,
+        failed: 3,
+        summaries: 3,
+    });
     assert.equal(
-        shardSummaryCounts({ out: output, timedOut: false, files: 9, expectedSummaries: 3 }),
+        shardSummaryCounts({
+            out: output,
+            timedOut: false,
+            files: 9,
+            expectedSummaries: 3,
+        }),
         '9 files, 15 tests, 3 failed',
     );
     assert.equal(
-        shardSummaryCounts({ out: output, timedOut: false, files: 9 }),
+        shardSummaryCounts({
+            out: output,
+            timedOut: false,
+            files: 9,
+        }),
         '9 files, 15 tests, 3 failed',
     );
     for (
@@ -945,7 +1259,12 @@ test('multiple reporter summaries aggregate every batch and incomplete summaries
         assert.equal(reporterSummaryCounts(out), null);
     }
     assert.equal(
-        shardSummaryCounts({ out: footer(3), timedOut: false, files: 9, expectedSummaries: 3 }),
+        shardSummaryCounts({
+            out: footer(3),
+            timedOut: false,
+            files: 9,
+            expectedSummaries: 3,
+        }),
         '9 files, counts unavailable',
     );
 });
@@ -955,12 +1274,25 @@ test('batch failures and missing ordinary footers remain red without hiding the 
     let elapsed = 0;
     const timeouts = [], visited = [];
     const results = [
-        { status: 1, stdout: footer(2, 1) },
-        { status: 0, stdout: 'ordinary child printed no footer' },
-        { status: 0, stdout: footer(4) },
+        {
+            status: 1,
+            stdout: footer(2, 1),
+        },
+        {
+            status: 0,
+            stdout: 'ordinary child printed no footer',
+        },
+        {
+            status: 0,
+            stdout: footer(4),
+        },
     ];
     const result = runDiscoveryBatches(
-        [['isolated-first'], ['ordinary-no-footer'], ['remaining']],
+        [
+            ['isolated-first'],
+            ['ordinary-no-footer'],
+            ['remaining'],
+        ],
         {
             timeoutMs: 900000,
             now: () => elapsed,
@@ -973,26 +1305,61 @@ test('batch failures and missing ordinary footers remain red without hiding the 
             },
         },
     );
-    assert.deepEqual(visited, ['isolated-first', 'ordinary-no-footer', 'remaining']);
-    assert.deepEqual(timeouts, [900000, 899988, 899976]);
+    assert.deepEqual(visited, [
+        'isolated-first',
+        'ordinary-no-footer',
+        'remaining',
+    ]);
+    assert.deepEqual(timeouts, [
+        900000,
+        899988,
+        899976,
+    ]);
     assert.equal(result.ok, false);
     assert.equal(result.timedOut, false);
-    assert.deepEqual(result.results.map(batch => batch.ok), [false, false, true]);
+    assert.deepEqual(result.results.map(batch => batch.ok), [
+        false,
+        false,
+        true,
+    ]);
     assert.equal(
-        shardSummaryCounts({ out: result.out, files: 3, expectedSummaries: 3 }),
+        shardSummaryCounts({
+            out: result.out,
+            files: 3,
+            expectedSummaries: 3,
+        }),
         '3 files, counts unavailable',
     );
     for (
         const child of [
-            { status: 1, stdout: footer(1) },
-            { status: 0, stdout: footer(1), error: { code: 'EIO' } },
-            { status: 0, stdout: footer(0) },
-            { status: 0, stdout: footer(1) + footer(1) },
+            {
+                status: 1,
+                stdout: footer(1),
+            },
+            {
+                status: 0,
+                stdout: footer(1),
+                error: {
+                    code: 'EIO',
+                },
+            },
+            {
+                status: 0,
+                stdout: footer(0),
+            },
+            {
+                status: 0,
+                stdout: footer(1) + footer(1),
+            },
         ]
     )
     {
         assert.equal(
-            runDiscoveryBatches([['file']], { timeoutMs: 1, now: () => 0, runBatch: () => child })
+            runDiscoveryBatches([['file']], {
+                timeoutMs: 1,
+                now: () => 0,
+                runBatch: () => child,
+            })
                 .ok,
             false,
         );
@@ -1003,7 +1370,11 @@ test('one fifteen-minute deadline bounds all batches and timeout prevents furthe
 {
     let elapsed = 0;
     const timeouts = [];
-    const result = runDiscoveryBatches([['first'], ['timeout'], ['must-not-run']], {
+    const result = runDiscoveryBatches([
+        ['first'],
+        ['timeout'],
+        ['must-not-run'],
+    ], {
         timeoutMs: 900000,
         now: () => elapsed,
         runBatch: (files, timeout) =>
@@ -1015,7 +1386,13 @@ test('one fifteen-minute deadline bounds all batches and timeout prevents furthe
                 return { status: 0, stdout: footer(1) };
             }
             elapsed += timeout;
-            return { status: null, error: { code: 'ETIMEDOUT' }, stdout: 'partial' };
+            return {
+                status: null,
+                error: {
+                    code: 'ETIMEDOUT',
+                },
+                stdout: 'partial',
+            };
         },
     });
     assert.deepEqual(timeouts, [900000, 899965]);
@@ -1023,7 +1400,12 @@ test('one fifteen-minute deadline bounds all batches and timeout prevents furthe
     assert.equal(result.timedOut, true);
     assert.equal(result.results.length, 2);
     assert.match(
-        shardSummaryCounts({ out: result.out, timedOut: true, limitMinutes: 15, files: 3 }),
+        shardSummaryCounts({
+            out: result.out,
+            timedOut: true,
+            limitMinutes: 15,
+            files: 3,
+        }),
         /stopped after 15 minutes/,
     );
     let launches = 0;

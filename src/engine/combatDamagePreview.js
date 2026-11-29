@@ -49,11 +49,17 @@ export function damagePreviewState(ctx, target)
         : null;
     const previewCtx = {
         ...ctx,
-        ...(ctx.player === target ? { player: defender } : {}),
+        ...(ctx.player === target
+            ? { player: defender }
+            : {}),
         ...(ctx.playerIdForEntity
             ? {
                 playerIdForEntity: entity =>
-                    ctx.playerIdForEntity(entity === defender ? target : entity),
+                    ctx.playerIdForEntity(
+                        entity === defender
+                            ? target
+                            : entity,
+                    ),
             }
             : {}),
     };
@@ -83,8 +89,12 @@ export function PreviewStateSnapshot(state)
             statuses: structuredClone(d.statuses || {}),
             persistentWard: d.persistentWard && { ...d.persistentWard },
             persistentPoise: d.persistentPoise && { ...d.persistentPoise },
-            ...(d.combatCounter ? { combatCounter: structuredClone(d.combatCounter) } : {}),
-            ...(d.combatStance ? { combatStance: structuredClone(d.combatStance) } : {}),
+            ...(d.combatCounter
+                ? { combatCounter: structuredClone(d.combatCounter) }
+                : {}),
+            ...(d.combatStance
+                ? { combatStance: structuredClone(d.combatStance) }
+                : {}),
         },
         riders: [...state.combatRiderTargets],
         prevention: state.prevention,
@@ -101,7 +111,11 @@ export function PreviewStateRestore(state, snapshot)
         delete state.defender[key];
     }
     Object.assign(state.defender, snapshot.defender);
-    state.combatRiderTargets.splice(0, state.combatRiderTargets.length, ...snapshot.riders);
+    state.combatRiderTargets.splice(
+        0,
+        state.combatRiderTargets.length,
+        ...snapshot.riders,
+    );
     state.prevention = snapshot.prevention;
 }
 
@@ -115,7 +129,11 @@ function previewPoiseBreak(ctx, defender)
     const broken = FixCoreBrokenRules(ctx);
     if (broken)
     {
-        defender.broken = { since: ctx.turn || 0, endTurn: (ctx.turn || 0) + 1, preview: true };
+        defender.broken = {
+            since: ctx.turn || 0,
+            endTurn: (ctx.turn || 0) + 1,
+            preview: true,
+        };
         defender.combatStance = {
             maneuver: 'staggered',
             camp: 'physical',
@@ -161,7 +179,14 @@ function previewPoiseBreak(ctx, defender)
  * mirrored from live play (actions.js poiseDamage / wardDamage -> drainFixCorePoise): whole numbers, capped at the pool,
  * and emptying it breaks Poise before the card's later effects. Operates on the previewed target state only.
  */
-export function previewPoiseDrain(ctx, source, state, effect, card, authored)
+export function previewPoiseDrain(
+    ctx,
+    source,
+    state,
+    effect,
+    card,
+    authored,
+)
 {
     const { defender, previewCtx } = state;
     const poise = defender?.persistentPoise;
@@ -170,20 +195,35 @@ export function previewPoiseDrain(ctx, source, state, effect, card, authored)
         return 0;
     }
     const pressure = previewCtx.combatExpansionVersion === 2
-        ? Matchups.stancePressureMultiplier(previewCtx, source, defender, card, undefined)
+        ? Matchups.stancePressureMultiplier(
+            previewCtx,
+            source,
+            defender,
+            card,
+            undefined,
+        )
         : 1;
     let amount;
     if (effect.op === 'poiseDamage')
     {
         const bonus = previewCtx.combatExpansionVersion === 2
-            ? Blight.ashenBlightMartialPoise(previewCtx, source, {
-                cycleKey: String(source?.combatOwnerCycle || 0),
-                camp: card?.combatProfile?.camp,
-                authoredPoise: authored,
-            })
+            ? Blight.ashenBlightMartialPoise(
+                previewCtx,
+                source,
+                {
+                    cycleKey: String(source?.combatOwnerCycle || 0),
+                    camp: card?.combatProfile?.camp,
+                    authoredPoise: authored,
+                },
+            )
             : 0;
         amount = Math.ceil(
-            (authored + bonus) * Matchups.matchupPoiseMultiplier(previewCtx, source, defender, card)
+            (authored + bonus) * Matchups.matchupPoiseMultiplier(
+                previewCtx,
+                source,
+                defender,
+                card,
+            )
                 * pressure,
         );
     }
@@ -236,7 +276,12 @@ export function previewPoiseDrain(ctx, source, state, effect, card, authored)
  * Carries one resolved hit's effect on the previewed target to its next hit: Block, Barrier, Ward, Poise (absorbed plus a Smash's
  * Poise damage) and, when that empties Poise, the Staggered stance and Vulnerable. Shared by the card preview and the intent projection.
  */
-export function applyReceiptToPreviewTarget(ctx, defender, receipt, attacker = null)
+export function applyReceiptToPreviewTarget(
+    ctx,
+    defender,
+    receipt,
+    attacker = null,
+)
 {
     const hpBefore = defender.previewHpRemaining ?? defender.hp;
     // The Block held when this hit arrived, for a Poise rider that follows it (live: the tactical receipt's blockBefore). Preview copy only.
@@ -343,7 +388,13 @@ export function cloneDetachedAttacker(entity)
  * flagged reaction hit that needs no hit roll. Returns true when it kills the attacker, so later hits of the same action are
  * forecast as cancelled, as live does. Detached only; no events, no rng.
  */
-export function previewReflectReturn(ctx, attacker, holder, receipt, carrier)
+export function previewReflectReturn(
+    ctx,
+    attacker,
+    holder,
+    receipt,
+    carrier,
+)
 {
     if (!receipt?.reflect || !attacker || attacker === holder || !(attacker.hp > 0))
     {
@@ -364,25 +415,45 @@ export function previewReflectReturn(ctx, attacker, holder, receipt, carrier)
     {
         return false;
     }
-    const back = ProfileCombat.profileDamageReceipt(ctx, holder, attacker, amount, {
-        ...carrier,
-        combatReaction: true,
-        reflectedHit: true,
-        counterReturnAttack: true,
-        skipRatingBonus: true,
-        proposalReactive: true,
-        combatProfile: {
-            ...carrier?.combatProfile,
-            maneuver: 'counter',
+    const back = ProfileCombat.profileDamageReceipt(
+        ctx,
+        holder,
+        attacker,
+        amount,
+        {
+            ...carrier,
+            combatReaction: true,
+            reflectedHit: true,
             counterReturnAttack: true,
+            skipRatingBonus: true,
+            proposalReactive: true,
+            combatProfile: {
+                ...carrier?.combatProfile,
+                maneuver: 'counter',
+                counterReturnAttack: true,
+            },
+            combatRiderTargets: [],
         },
-        combatRiderTargets: [],
-    });
-    applyReceiptToPreviewTarget(ctx, attacker, { ...back, reflect: null });
-    return previewAttackerHpLoss(ctx, attacker, fixCoreEnabled(ctx) ? back.hpLoss : back.amount);
+    );
+    applyReceiptToPreviewTarget(
+        ctx,
+        attacker,
+        { ...back, reflect: null },
+    );
+    return previewAttackerHpLoss(
+        ctx,
+        attacker,
+        fixCoreEnabled(ctx)
+            ? back.hpLoss
+            : back.amount,
+    );
 }
 
-function previewAttackerHpLoss(ctx, attacker, amount)
+function previewAttackerHpLoss(
+    ctx,
+    attacker,
+    amount,
+)
 {
     attacker.hp -= amount;
     if (attacker.hp > 0)
@@ -397,7 +468,11 @@ function previewAttackerHpLoss(ctx, attacker, amount)
         const token = reviveTokenFor(ctx.registries, attacker.previewConsumables);
         if (token)
         {
-            adjustCount(attacker.previewConsumables, token.id, -1);
+            adjustCount(
+                attacker.previewConsumables,
+                token.id,
+                -1,
+            );
             attacker.hp = reviveHp(attacker.maxHp, token.hpPct);
             attacker.previewHpRemaining = attacker.hp;
             return false;
@@ -408,18 +483,42 @@ function previewAttackerHpLoss(ctx, attacker, amount)
 }
 
 /** Landed-hit returns follow the live order: Thorns, then Reflect, then a possible Counter. */
-export function PreviewHitReturns(ctx, attacker, holder, receipt, carrier)
+export function PreviewHitReturns(
+    ctx,
+    attacker,
+    holder,
+    receipt,
+    carrier,
+)
 {
     if (!attacker || !(attacker.hp > 0))
     {
         return false;
     }
-    const thorns = Actions.ThornsDamage(ctx, attacker, holder, carrier, receipt);
-    if (thorns > 0 && previewAttackerHpLoss(ctx, attacker, thorns))
+    const thorns = Actions.ThornsDamage(
+        ctx,
+        attacker,
+        holder,
+        carrier,
+        receipt,
+    );
+    if (
+        thorns > 0 && previewAttackerHpLoss(
+            ctx,
+            attacker,
+            thorns,
+        )
+    )
     {
         return true;
     }
-    return previewReflectReturn(ctx, attacker, holder, receipt, carrier);
+    return previewReflectReturn(
+        ctx,
+        attacker,
+        holder,
+        receipt,
+        carrier,
+    );
 }
 
 /**
@@ -427,7 +526,11 @@ export function PreviewHitReturns(ctx, attacker, holder, receipt, carrier)
  * `player`, and the seat lookup maps it back to the live entity, so level, attribute and loadout lookups keyed by entity
  * identity (counterReturn levelOf/attributesOf) still resolve while the detached state evolves.
  */
-function bindDetachedAttacker(previewCtx, source, attacker)
+function bindDetachedAttacker(
+    previewCtx,
+    source,
+    attacker,
+)
 {
     if (!attacker || attacker === source)
     {
@@ -436,9 +539,18 @@ function bindDetachedAttacker(previewCtx, source, attacker)
     const lookup = previewCtx.playerIdForEntity;
     return {
         ...previewCtx,
-        ...(source === previewCtx.player ? { player: attacker } : {}),
+        ...(source === previewCtx.player
+            ? { player: attacker }
+            : {}),
         ...(lookup
-            ? { playerIdForEntity: entity => lookup(entity === attacker ? source : entity) }
+            ? {
+                playerIdForEntity: entity =>
+                    lookup(
+                        entity === attacker
+                            ? source
+                            : entity,
+                    ),
+            }
             : {}),
     };
 }
@@ -449,8 +561,17 @@ function bindDetachedAttacker(previewCtx, source, attacker)
  */
 export function previewAttackerView(state, source)
 {
-    const attacker = state.attackerSource === source && state.attacker ? state.attacker : source;
-    return { attacker, previewCtx: bindDetachedAttacker(state.previewCtx, source, attacker) };
+    const attacker = state.attackerSource === source && state.attacker
+        ? state.attacker
+        : source;
+    return {
+        attacker,
+        previewCtx: bindDetachedAttacker(
+            state.previewCtx,
+            source,
+            attacker,
+        ),
+    };
 }
 
 /** A hit avoided by Evade spends what live resolveCertainHit spends (EvadeSpendPlan): the next-attack mode, a prepared charge and one stack,
@@ -476,12 +597,27 @@ export function SpendPreviewEvade(defender)
     const evade = defender.statuses?.evade;
     if (plan.stack && evade)
     {
-        defender.statuses = { ...defender.statuses, evade: { ...evade, stacks: evade.stacks - 1 } };
+        defender.statuses = {
+            ...defender.statuses,
+            evade: {
+                ...evade,
+                stacks: evade.stacks - 1,
+            },
+        };
     }
 }
 
 /** Pure per-hit threat before Block; only detached tactical defense is spent. */
-export function previewDamageHits(ctx, source, target, base, tags, carrier, hits = 1, state = null)
+export function previewDamageHits(
+    ctx,
+    source,
+    target,
+    base,
+    tags,
+    carrier,
+    hits = 1,
+    state = null,
+)
 {
     const local = state || damagePreviewState(ctx, target);
     const { defender, targetKey } = local;
@@ -496,7 +632,11 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
             local.attacker = cloneDetachedAttacker(source);
         }
         const attacker = local.attacker;
-        const previewCtx = bindDetachedAttacker(local.previewCtx, source, attacker);
+        const previewCtx = bindDetachedAttacker(
+            local.previewCtx,
+            source,
+            attacker,
+        );
         // A target holding a Counter that beats this hit adds Block to itself before the hit is absorbed (SPEC §17), as applyProfileDamage does:
         // the face names the HP the play will cost, so the preview grants that Block too. An intent's own state has already granted it (counterBlocked).
         const counterPlan = defender?.combatCounter && fixCoreEnabled(ctx) && !local.counterBlocked
@@ -513,12 +653,17 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
         const poiseStart = defender?.persistentPoise?.value ?? 0;
         for (let hit = 0; hit < Math.max(0, Math.floor(hits)); hit++)
         {
-            const blocked = PreviewHitBlocked(local, defender, previewCtx, {
-                source,
-                attacker,
-                carrier,
-                amount: base,
-            });
+            const blocked = PreviewHitBlocked(
+                local,
+                defender,
+                previewCtx,
+                {
+                    source,
+                    attacker,
+                    carrier,
+                    amount: base,
+                },
+            );
             if (blocked)
             {
                 receipts.push(PreventedHitReceipt(blocked));
@@ -541,7 +686,11 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
                     probe.damageReceipt?.hits?.[0]?.incoming,
                 );
                 defender.block = (defender.block || 0)
-                    + Matchups.CounterBlockGrant(previewCtx, defender, bonus);
+                    + Matchups.CounterBlockGrant(
+                        previewCtx,
+                        defender,
+                        bonus,
+                    );
                 // With a per-hit reaction policy the Counter answers the first covered hit, so it adds Block to that hit only.
                 if (bonus > 0 && previewCtx.reactionRules?.contactPolicy === 'perHit')
                 {
@@ -569,7 +718,12 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
             const blockBefore = defender?.block || 0;
             if (defender)
             {
-                applyReceiptToPreviewTarget(ctx, defender, receipt, attacker || source);
+                applyReceiptToPreviewTarget(
+                    ctx,
+                    defender,
+                    receipt,
+                    attacker || source,
+                );
                 if (receipt.evaded)
                 {
                     SpendPreviewEvade(defender);
@@ -578,16 +732,30 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
             // A Sweep or Smash that breaks a stance changes what the card's later hits meet, as live (detached, no events).
             if (defender && !receipt.evaded)
             {
-                Matchups.BreakStanceOnHit(previewCtx, attacker || source, defender, carrier, {
-                    blockBefore,
-                    incoming: receipt.raw,
-                    silent: true,
-                });
+                Matchups.BreakStanceOnHit(
+                    previewCtx,
+                    attacker || source,
+                    defender,
+                    carrier,
+                    {
+                        blockBefore,
+                        incoming: receipt.raw,
+                        silent: true,
+                    },
+                );
             }
             // No damage-type rider here: a configured (Core) hit resolves in actions.js applyProfileDamage, which applies no matchup rider, so the
             // only Poise a hit takes is its receipt's (absorbed and drained). Pricing a blunt rider took Poise live never took (fellWarden caneStrike).
             // A Reflect return that kills the attacker cancels its remaining hits (live: the dead source stops the action).
-            if (defender && PreviewHitReturns(previewCtx, attacker, defender, receipt, carrier))
+            if (
+                defender && PreviewHitReturns(
+                    previewCtx,
+                    attacker,
+                    defender,
+                    receipt,
+                    carrier,
+                )
+            )
             {
                 break;
             }
@@ -595,7 +763,10 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
         // Owner, 2026-11-14: the quoted hit is the HP the target will lose from it (receipt.hpLoss): after its defensive stance, Reflect, Block,
         // Poise and Evade, carried hit to hit through the detached defender. Supersedes the 2026-11-02 and 2026-11-03 rulings.
         const modern = fixCoreEnabled(ctx);
-        const shown = receipt => modern ? receipt.hpLoss : receipt.amount;
+        const shown = receipt =>
+            modern
+                ? receipt.hpLoss
+                : receipt.amount;
         const rawTotal = receipts.reduce((sum, receipt) => sum + shown(receipt), 0);
         return {
             damageReceipt: damageReceipt(
@@ -629,10 +800,24 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
     const hitDamages = [];
     for (let hit = 0; hit < Math.max(0, Math.floor(hits)); hit++)
     {
-        const raw = Actions.computeAttackDamage(previewCtx, source, defender, base, tags, attack, {
-            matchups: false,
-        });
-        const receipt = Matchups.prepareMatchupHit(previewCtx, source, defender, attack, raw);
+        const raw = Actions.computeAttackDamage(
+            previewCtx,
+            source,
+            defender,
+            base,
+            tags,
+            attack,
+            {
+                matchups: false,
+            },
+        );
+        const receipt = Matchups.prepareMatchupHit(
+            previewCtx,
+            source,
+            defender,
+            attack,
+            raw,
+        );
         hitDamages.push(receipt.amount);
         if (!defender)
         {
@@ -651,11 +836,17 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
         }
         if (receipt.amount > 0)
         {
-            Matchups.BreakStanceOnHit(previewCtx, source, defender, attack, {
-                blockBefore,
-                incoming: receipt.rawAmounts?.[0] ?? raw,
-                silent: true,
-            });
+            Matchups.BreakStanceOnHit(
+                previewCtx,
+                source,
+                defender,
+                attack,
+                {
+                    blockBefore,
+                    incoming: receipt.rawAmounts?.[0] ?? raw,
+                    silent: true,
+                },
+            );
         }
         // Typed penetration and synchronous Ward stripping use the same once-per-
         // target budget as execution. Queued statuses/impact do not run in preview.
@@ -663,9 +854,12 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
             || receipt.profile?.damageType;
         // Mirrors matchupRiderEffects: damage-type and technique riders share
         // one once-per-target budget, spent when any of them applies.
-        const riders = Matchups.hitRiders(rules, type, attack, ctx).filter(row =>
-            !row.requiresHpLoss || receipt.amount > blocked
-        );
+        const riders = Matchups.hitRiders(
+            rules,
+            type,
+            attack,
+            ctx,
+        ).filter(row => !row.requiresHpLoss || receipt.amount > blocked);
         if (
             !attack.combatReaction && receipt.profile && receipt.amount > 0 && riders.length
             && !local.combatRiderTargets.includes(targetKey)

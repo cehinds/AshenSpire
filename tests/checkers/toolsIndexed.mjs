@@ -88,7 +88,11 @@ function sortTracked(files, folder)
     return sorted;
 }
 
-function result(name, ok, detail)
+function result(
+    name,
+    ok,
+    detail,
+)
 {
     return {
         name,
@@ -97,7 +101,12 @@ function result(name, ok, detail)
     };
 }
 
-function trackedResults(sorted, listed, folder, readmePath)
+function trackedResults(
+    sorted,
+    listed,
+    folder,
+    readmePath,
+)
 {
     const atticPath = `${folder}${ATTIC_FOLDER}${PATH_SEPARATOR}`;
     return [
@@ -125,7 +134,12 @@ function trackedResults(sorted, listed, folder, readmePath)
     ];
 }
 
-function listedResults(files, listed, folder, readmePath)
+function listedResults(
+    files,
+    listed,
+    folder,
+    readmePath,
+)
 {
     const tracked = new Set(files);
     const atticPath = `${folder}${ATTIC_FOLDER}${PATH_SEPARATOR}`;
@@ -152,36 +166,71 @@ function listedResults(files, listed, folder, readmePath)
 }
 
 // One result per tracked tool, folder and README name, so each gap is named on its own.
-export function ReadmeResults(readmeText, files, readmePath = DEFAULT_README)
+export function ReadmeResults(
+    readmeText,
+    files,
+    readmePath = DEFAULT_README,
+)
 {
     const folder = `${dirname(readmePath)}${PATH_SEPARATOR}`;
     const listed = ParseReadme(readmeText);
     return [
-        ...trackedResults(sortTracked(files, folder), listed, folder, readmePath),
-        ...listedResults(files, listed, folder, readmePath),
+        ...trackedResults(
+            sortTracked(files, folder),
+            listed,
+            folder,
+            readmePath,
+        ),
+        ...listedResults(
+            files,
+            listed,
+            folder,
+            readmePath,
+        ),
     ];
 }
 
 // The failing details alone, in the order ReadmeResults lists them.
-export function CheckReadme(readmeText, files, readmePath = DEFAULT_README)
+export function CheckReadme(
+    readmeText,
+    files,
+    readmePath = DEFAULT_README,
+)
 {
-    return ReadmeResults(readmeText, files, readmePath)
+    return ReadmeResults(
+        readmeText,
+        files,
+        readmePath,
+    )
         .filter(item => !item.ok)
         .map(item => item.detail);
 }
 
 function trackedFiles(root, folder)
 {
-    return execFileSync('git', ['ls-files', '-z', '--', folder], {
-        cwd: root,
-        encoding: 'utf8',
-        maxBuffer: GIT_LIST_BUFFER,
-    })
+    return execFileSync(
+        'git',
+        [
+            'ls-files',
+            '-z',
+            '--',
+            folder,
+        ],
+        {
+            cwd: root,
+            encoding: 'utf8',
+            maxBuffer: GIT_LIST_BUFFER,
+        },
+    )
         .split('\0')
         .filter(Boolean);
 }
 
-export function Check({ configs, criteria, root })
+export function Check({
+    configs,
+    criteria,
+    root,
+})
 {
     const [readme] = configs[README_CONFIG] ?? [];
     if (!readme)
@@ -189,5 +238,9 @@ export function Check({ configs, criteria, root })
         throw new Error(`config ${README_CONFIG} must name the tools README`);
     }
     const files = criteria.trackedFiles ?? trackedFiles(root, dirname(readme.path));
-    return ReadmeResults(readme.text, files, readme.path);
+    return ReadmeResults(
+        readme.text,
+        files,
+        readme.path,
+    );
 }

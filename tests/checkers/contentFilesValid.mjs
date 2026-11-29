@@ -37,7 +37,11 @@ function noteResults(entry, noteKey)
     return Object.entries(entry.data)
         .filter(([, value]) => typeof value === NUMBER_TYPE)
         .map(([key]) => ({
-            name: itemName(NOTE_CHECK, entry.path, key),
+            name: itemName(
+                NOTE_CHECK,
+                entry.path,
+                key,
+            ),
             ok: key in notes,
             detail: `${key} has no ${noteKey} entry`,
         }));

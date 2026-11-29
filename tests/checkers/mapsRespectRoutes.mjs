@@ -47,7 +47,11 @@ function restDepths(nodes)
     return [...new Set(depths)].sort((first, second) => first - second);
 }
 
-function spreadProblems(routes, tier, depths)
+function spreadProblems(
+    routes,
+    tier,
+    depths,
+)
 {
     const authored = authoredRests(routes, tier);
     if (depths.length !== authored.length)
@@ -91,10 +95,21 @@ function gapProblems(routes, depths)
     return problems;
 }
 
-function restProblems(routes, tier, nodes)
+function restProblems(
+    routes,
+    tier,
+    nodes,
+)
 {
     const depths = restDepths(nodes);
-    const problems = [...spreadProblems(routes, tier, depths), ...gapProblems(routes, depths)];
+    const problems = [
+        ...spreadProblems(
+            routes,
+            tier,
+            depths,
+        ),
+        ...gapProblems(routes, depths),
+    ];
     for (const floor of depths)
     {
         if (nodes.some(node => node.floor === floor && node.actualType !== REST_TYPE))
@@ -109,7 +124,11 @@ function restProblems(routes, tier, nodes)
     return problems;
 }
 
-function firstDepthProblems(routes, tier, nodes)
+function firstDepthProblems(
+    routes,
+    tier,
+    nodes,
+)
 {
     const expected = authoredRests(routes, tier).includes(FIRST_DEPTH)
         ? REST_TYPE
@@ -123,7 +142,11 @@ function firstDepthProblems(routes, tier, nodes)
         .map(node => `depth 1 holds ${node.actualType}, routes expects ${expected}`);
 }
 
-function shopProblems(routes, graph, nodes)
+function shopProblems(
+    routes,
+    graph,
+    nodes,
+)
 {
     const needed = routes.shopsPerBranch ?? 0;
     return graph.bossIds.flatMap((_, branch) =>
@@ -146,9 +169,21 @@ function mapResult(routes, map)
 {
     const nodes = Object.values(map.graph.nodes);
     const problems = [
-        ...restProblems(routes, map.tier, nodes),
-        ...firstDepthProblems(routes, map.tier, nodes),
-        ...shopProblems(routes, map.graph, nodes),
+        ...restProblems(
+            routes,
+            map.tier,
+            nodes,
+        ),
+        ...firstDepthProblems(
+            routes,
+            map.tier,
+            nodes,
+        ),
+        ...shopProblems(
+            routes,
+            map.graph,
+            nodes,
+        ),
         ...threatProblems(routes, nodes),
     ];
     return {
@@ -159,10 +194,18 @@ function mapResult(routes, map)
 }
 
 // Types the generator places by rule (rests, bosses, an elite per lane) are not weighed draws.
-const PLACED_TYPES = new Set([REST_TYPE, BOSS_TYPE, ELITE_TYPE]);
+const PLACED_TYPES = new Set([
+    REST_TYPE,
+    BOSS_TYPE,
+    ELITE_TYPE,
+]);
 
 // variedNeighbours steers a lane away from the room beside it, so only unsteered draws are weighed.
-function steered(routes, graph, node)
+function steered(
+    routes,
+    graph,
+    node,
+)
 {
     if (routes.variedNeighbours !== true)
     {
@@ -198,12 +241,20 @@ function skippedDepths(routes, shape)
     return skipped;
 }
 
-function drawnCounts(routes, skipped, graph)
+function drawnCounts(
+    routes,
+    skipped,
+    graph,
+)
 {
     const counts = {};
     for (const node of Object.values(graph.nodes))
     {
-        const free = !skipped.has(node.floor) && !steered(routes, graph, node);
+        const free = !skipped.has(node.floor) && !steered(
+            routes,
+            graph,
+            node,
+        );
         if (free && !PLACED_TYPES.has(node.actualType))
         {
             counts[node.actualType] = (counts[node.actualType] ?? 0) + 1;
@@ -213,7 +264,12 @@ function drawnCounts(routes, skipped, graph)
 }
 
 // rules holds routes.json and the game's routeShape for the profile.
-function shareResults(rules, criteria, tier, maps)
+function shareResults(
+    rules,
+    criteria,
+    tier,
+    maps,
+)
 {
     const routes = rules.routes;
     const skipped = skippedDepths(routes, rules.shape);
@@ -223,7 +279,13 @@ function shareResults(rules, criteria, tier, maps)
     const counts = {};
     for (const map of maps)
     {
-        for (const [type, count] of Object.entries(drawnCounts(routes, skipped, map.graph)))
+        for (
+            const [type, count] of Object.entries(drawnCounts(
+                routes,
+                skipped,
+                map.graph,
+            ))
+        )
         {
             counts[type] = (counts[type] ?? 0) + count;
         }
@@ -268,10 +330,20 @@ export function Check({ configs, criteria })
         const maps = seedList(criteria.seeds).map(seed => ({
             tier,
             seed,
-            graph: buildGameProfileActMap(registries, createRng(seed), seat, tier),
+            graph: buildGameProfileActMap(
+                registries,
+                createRng(seed),
+                seat,
+                tier,
+            ),
         }));
         results.push(...maps.map(map => mapResult(routes, map)));
-        results.push(...shareResults(rules, criteria, tier, maps));
+        results.push(...shareResults(
+            rules,
+            criteria,
+            tier,
+            maps,
+        ));
     }
     return results;
 }

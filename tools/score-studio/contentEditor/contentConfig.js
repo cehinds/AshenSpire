@@ -10,7 +10,11 @@ async function fetchJson(fileName)
     return response.json();
 }
 
-function resolveTemplate(templates, name, seen)
+function resolveTemplate(
+    templates,
+    name,
+    seen,
+)
 {
     if (seen.includes(name) || !templates[name])
     {
@@ -18,7 +22,11 @@ function resolveTemplate(templates, name, seen)
     }
     const template = templates[name];
     const base = template[EXTENDS_KEY]
-        ? resolveTemplate(templates, template[EXTENDS_KEY], [...seen, name])
+        ? resolveTemplate(
+            templates,
+            template[EXTENDS_KEY],
+            [...seen, name],
+        )
         : {};
     return {
         ...base,
@@ -33,7 +41,11 @@ export function ResolveSections(editorConfig)
     return editorConfig.sections.map((section) =>
     {
         const base = section[EXTENDS_KEY]
-            ? resolveTemplate(templates, section[EXTENDS_KEY], [])
+            ? resolveTemplate(
+                templates,
+                section[EXTENDS_KEY],
+                [],
+            )
             : {};
         const merged = {
             ...base,

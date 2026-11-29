@@ -76,7 +76,11 @@ export function botControlAction(combat)
     }
     if (combat.pendingReaction)
     {
-        return { type: 'chooseReaction', offerId: combat.pendingReaction.id, optionId: null };
+        return {
+            type: 'chooseReaction',
+            offerId: combat.pendingReaction.id,
+            optionId: null,
+        };
     }
     if (combat.combatExpansionVersion !== 2 || combat.result || combat.phase !== 'player')
     {
@@ -85,7 +89,11 @@ export function botControlAction(combat)
     const pending = combat.player.ashenBlight?.milestones?.find(row => row.path === null);
     if (pending)
     {
-        return { type: 'chooseBlightFeat', threshold: pending.threshold, path: 'martial' };
+        return {
+            type: 'chooseBlightFeat',
+            threshold: pending.threshold,
+            path: 'martial',
+        };
     }
     for (const row of recoveryControls(combat, combat.player))
     {
@@ -96,14 +104,25 @@ export function botControlAction(combat)
         const count = Math.min(row.stacks, Math.floor(combat.player.energy / row.costPerStack));
         if (count > 0)
         {
-            return { type: 'recoverControl', selections: [{ status: row.status, stacks: count }] };
+            return {
+                type: 'recoverControl',
+                selections: [{
+                    status: row.status,
+                    stacks: count,
+                }],
+            };
         }
     }
     return null;
 }
 
 /** The hand's playable, affordable cards, in hand order, minus this turn's refusals. */
-function isAffordable(registries, combat, refused, h)
+function isAffordable(
+    registries,
+    combat,
+    refused,
+    h,
+)
 {
     const p = combat.player;
     if (refused.has(h.instanceId))
@@ -126,7 +145,11 @@ function isAffordable(registries, combat, refused, h)
         return false;
     }
     if (
-        combat.combatExpansionVersion === 2 && (!controlGate(combat, p, def).allowed
+        combat.combatExpansionVersion === 2 && (!controlGate(
+            combat,
+            p,
+            def,
+        ).allowed
             || p.ashenBlight?.milestones?.some(row => row.path === null))
     )
     {
@@ -136,19 +159,46 @@ function isAffordable(registries, combat, refused, h)
     return cost.energy <= p.energy && cost.mana <= p.mana && cost.stamina <= p.stamina;
 }
 
-export function affordableCards(registries, combat, refused = new Set())
+export function affordableCards(
+    registries,
+    combat,
+    refused = new Set(),
+)
 {
-    return combat.piles.hand.filter(h => isAffordable(registries, combat, refused, h));
+    return combat.piles.hand.filter(h =>
+        isAffordable(
+            registries,
+            combat,
+            refused,
+            h,
+        )
+    );
 }
 
 /** The same leftmost choice without previewing cards the bot will not play. */
-export function firstAffordableCard(registries, combat, refused = new Set())
+export function firstAffordableCard(
+    registries,
+    combat,
+    refused = new Set(),
+)
 {
-    return combat.piles.hand.find(h => isAffordable(registries, combat, refused, h));
+    return combat.piles.hand.find(h =>
+        isAffordable(
+            registries,
+            combat,
+            refused,
+            h,
+        )
+    );
 }
 
 /** Keep the chosen foe for hostile cards; source/friendly cards resolve automatically. */
-export function botCardTargetId(registries, combat, hand, enemyId)
+export function botCardTargetId(
+    registries,
+    combat,
+    hand,
+    enemyId,
+)
 {
     const ownerId = combat.player?.id;
     const ownerRegistries = combat.registriesForPlayer?.(ownerId) || registries;
@@ -159,23 +209,41 @@ export function botCardTargetId(registries, combat, hand, enemyId)
         combatExpansionVersion: combat.player?.combatExpansionVersion
             || combat.combatExpansionVersion,
     }, hand);
-    const plan = cardTargetPlan(def, ownerId, combat.enemies);
+    const plan = cardTargetPlan(
+        def,
+        ownerId,
+        combat.enemies,
+    );
     if (plan.mode === 'enemy' && def.playIf)
     {
         // A play condition is read against the aimed enemy: keep the chosen one when it meets it, else aim at one that does.
         const chosen = combat.enemies.find(enemy => enemy.id === enemyId);
-        if (chosen && PlayConditionMet(combat, def, chosen))
+        if (
+            chosen && PlayConditionMet(
+                combat,
+                def,
+                chosen,
+            )
+        )
         {
             return enemyId;
         }
-        return combat.enemies.find(enemy => enemy.alive && PlayConditionMet(combat, def, enemy))?.id
+        return combat.enemies.find(enemy =>
+            enemy.alive && PlayConditionMet(
+                combat,
+                def,
+                enemy,
+            )
+        )?.id
             ?? enemyId;
     }
     if (plan.mode === 'enemy')
     {
         return enemyId;
     }
-    return cardNeedsEnemyTargetNow(combat, hand.instanceId) ? enemyId : undefined;
+    return cardNeedsEnemyTargetNow(combat, hand.instanceId)
+        ? enemyId
+        : undefined;
 }
 
 /** A per-combat refusal set that empties itself at each new player turn. */
@@ -203,7 +271,11 @@ refusalsFor.memo = new WeakMap();
  * short ONLY on Mana: playable, Actions and Stamina in hand, its Mana price
  * within the pool's maximum and within what the charges left can restore.
  */
-export function manaChargeWouldPay(registries, combat, refused = new Set())
+export function manaChargeWouldPay(
+    registries,
+    combat,
+    refused = new Set(),
+)
 {
     const p = combat.player;
     const charges = (p.flaskCharges && p.flaskCharges.manaCurrent) || 0;
@@ -220,7 +292,17 @@ export function manaChargeWouldPay(registries, combat, refused = new Set())
     {
         return false;
     }
-    return affordableCards(registries, { ...combat, player: { ...p, mana: Infinity } }, refused)
+    return affordableCards(
+        registries,
+        {
+            ...combat,
+            player: {
+                ...p,
+                mana: Infinity,
+            },
+        },
+        refused,
+    )
         .some((h) =>
         {
             const need = cardPlayCosts(combat, h.instanceId).mana || 0;
@@ -232,10 +314,18 @@ export function manaChargeWouldPay(registries, combat, refused = new Set())
  * What the bot does when no card in hand is affordable: the Mana-charge action
  * to try first, or null to end the turn. A refused charge also ends the turn.
  */
-export function outOfPlaysAction(registries, combat, refused = new Set())
+export function outOfPlaysAction(
+    registries,
+    combat,
+    refused = new Set(),
+)
 {
     return botControlAction(combat)
-        || (manaChargeWouldPay(registries, combat, refused)
+        || (manaChargeWouldPay(
+                registries,
+                combat,
+                refused,
+            )
             ? { type: 'useFlask', chargeKind: 'mana' }
             : null);
 }
@@ -250,7 +340,14 @@ export function outOfPlaysAction(registries, combat, refused = new Set())
 // same win count. Fights that opened on different state (the two run loops
 // differ between fights) are counted apart, never compared.
 
-const DIGEST_KEYS = ['type', 'cardInstanceId', 'targetId', 'choice', 'chargeKind', 'slot'];
+const DIGEST_KEYS = [
+    'type',
+    'cardInstanceId',
+    'targetId',
+    'choice',
+    'chargeKind',
+    'slot',
+];
 const FNV0 = 0x811c9dc5;
 function fnv(h, text)
 {
@@ -268,17 +365,40 @@ export function fightFingerprint(combat, rng)
 {
     const p = combat.player;
     const cards = (pile) =>
-        (pile || []).map((h) => `${h.cardId}${h.upgraded ? '+' : ''}`).join(',');
+        (pile || []).map((h) =>
+            `${h.cardId}${
+                h.upgraded
+                    ? '+'
+                    : ''
+            }`
+        ).join(',');
     return hex(fnv(
         FNV0,
         JSON.stringify({
-            rng: rng && rng.getCounters ? rng.getCounters() : null,
-            p: [p.classId, p.hp, p.maxHp, p.mana, p.maxMana, p.stamina, p.maxStamina, p.energy],
+            rng: rng && rng.getCounters
+                ? rng.getCounters()
+                : null,
+            p: [
+                p.classId,
+                p.hp,
+                p.maxHp,
+                p.mana,
+                p.maxMana,
+                p.stamina,
+                p.maxStamina,
+                p.energy,
+            ],
             charges: p.flaskCharges || null,
             flasks: (p.flasks || []).map((f) => f.flaskId),
             hand: cards(combat.piles.hand),
             draw: cards(combat.piles.draw),
-            enemies: combat.enemies.map((e) => [e.id, e.enemyId, e.hp, e.maxHp, e.damageMult]),
+            enemies: combat.enemies.map((e) => [
+                e.id,
+                e.enemyId,
+                e.hp,
+                e.maxHp,
+                e.damageMult,
+            ]),
         }),
     ));
 }
@@ -290,12 +410,23 @@ export function createDecisionDigest()
     let current = null;
     return {
         /** Open a fight: classId, the run seed, and fightFingerprint(...). */
-        beginFight(classId, seed, start)
+        beginFight(
+            classId,
+            seed,
+            start,
+        )
         {
             const runKey = `${classId}:${seed >>> 0}`;
             const idx = (perRun.get(runKey) || 0) + 1;
             perRun.set(runKey, idx);
-            current = { classId, seed: seed >>> 0, idx, start, actions: 0, h: FNV0 };
+            current = {
+                classId,
+                seed: seed >>> 0,
+                idx,
+                start,
+                actions: 0,
+                h: FNV0,
+            };
             fights.push(current);
         },
         record(action)
@@ -306,7 +437,10 @@ export function createDecisionDigest()
             }
             current.h = fnv(
                 current.h,
-                DIGEST_KEYS.map((k) => (action[k] === undefined ? '' : String(action[k]))).join('|')
+                DIGEST_KEYS.map((k) => (action[k] === undefined
+                    ? ''
+                    : String(action[k]))
+                ).join('|')
                     + ';',
             );
             current.actions++;

@@ -79,7 +79,11 @@ function applyOffItems(results, criteria)
     });
 }
 
-function checkedResults(id, suite, root)
+function checkedResults(
+    id,
+    suite,
+    root,
+)
 {
     const checker = validatedSuite(id, suite);
     const configs = LoadConfigs(root, suite.configs);
@@ -127,7 +131,11 @@ export function CheckedResults(results)
 }
 
 // The outcome of one suite: skipped with a reason, an error naming the suite, or its results.
-export function RunSuite(id, suite, root)
+export function RunSuite(
+    id,
+    suite,
+    root,
+)
 {
     const outcome = {
         id,
@@ -144,7 +152,11 @@ export function RunSuite(id, suite, root)
         {
             return outcome;
         }
-        outcome.results = checkedResults(id, suite, root);
+        outcome.results = checkedResults(
+            id,
+            suite,
+            root,
+        );
     }
     catch (error)
     {

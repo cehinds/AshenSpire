@@ -25,18 +25,22 @@ function caseLane(checkerCase)
 
 function caseOutcome(checkerCase)
 {
-    return WithPatchedConfigs(checkerCase.configs, checkerCase.patches, configs =>
-        RunSuite(
-            checkerCase.name,
-            {
-                check: checkerCase.check,
-                lane: caseLane(checkerCase),
-                on: true,
-                configs,
-                criteria: checkerCase.criteria,
-            },
-            RepoRoot,
-        ));
+    return WithPatchedConfigs(
+        checkerCase.configs,
+        checkerCase.patches,
+        configs =>
+            RunSuite(
+                checkerCase.name,
+                {
+                    check: checkerCase.check,
+                    lane: caseLane(checkerCase),
+                    on: true,
+                    configs,
+                    criteria: checkerCase.criteria,
+                },
+                RepoRoot,
+            ),
+    );
 }
 
 function registerCase(checkerCase)

@@ -56,11 +56,21 @@ import { ResolveProfileContacts } from './profileHitPrevention.js';
 const PREVENTED_CHANCE = 100;
 
 /** Caps a Counter Block grant at the amount the defender can still hold. */
-export function CounterBlockGrant(ctx, entity, amount)
+export function CounterBlockGrant(
+    ctx,
+    entity,
+    amount,
+)
 {
     // A Counter's Block is a share of an already side-scaled incoming hit, so blockGainMultiplier does not scale it again (owner, 2026-11-18).
-    const cap = getCap(ctx, entity, 'blockCap');
-    return cap == null ? amount : Math.max(0, Math.min(amount, cap - (entity.block || 0)));
+    const cap = getCap(
+        ctx,
+        entity,
+        'blockCap',
+    );
+    return cap == null
+        ? amount
+        : Math.max(0, Math.min(amount, cap - (entity.block || 0)));
 }
 
 export function matchupRules(ctx)
@@ -71,7 +81,13 @@ export function matchupRules(ctx)
 export function combatProfileOf(carrier)
 {
     const profile = carrier?.combatProfile;
-    return ['physical', 'spell', 'spells', 'magic', 'magical'].includes(profile?.camp)
+    return [
+            'physical',
+            'spell',
+            'spells',
+            'magic',
+            'magical',
+        ].includes(profile?.camp)
         ? profile
         : null;
 }
@@ -84,7 +100,12 @@ function physicalProjectile(profile)
 
 function isSpell(profile)
 {
-    return ['spell', 'spells', 'magic', 'magical'].includes(profile?.camp);
+    return [
+        'spell',
+        'spells',
+        'magic',
+        'magical',
+    ].includes(profile?.camp);
 }
 
 function eventCarrier(source, carrier)
@@ -100,7 +121,9 @@ function eventCarrier(source, carrier)
         ...(carrier?.committedInstance
             ? { cardInstance: structuredClone(carrier.committedInstance) }
             : {}),
-        ...(Number.isInteger(carrier?.upcastTier) ? { upcastTier: carrier.upcastTier } : {}),
+        ...(Number.isInteger(carrier?.upcastTier)
+            ? { upcastTier: carrier.upcastTier }
+            : {}),
         cardInstanceId: carrier?.instanceId,
         cardType: carrier?.type,
         cardTags: carrier?.authoredTags || carrier?.tags || [],
@@ -108,7 +131,12 @@ function eventCarrier(source, carrier)
     };
 }
 
-function counterEligible(ctx, target, carrier, profile)
+function counterEligible(
+    ctx,
+    target,
+    carrier,
+    profile,
+)
 {
     const counter = target?.combatCounter;
     if (!counter || !profile || carrier?.combatReaction || counter.charges <= 0)
@@ -168,7 +196,11 @@ export function BreakStanceOnHit(
     source,
     target,
     carrier,
-    { blockBefore = 0, incoming = 0, silent = false } = {},
+    {
+        blockBefore = 0,
+        incoming = 0,
+        silent = false,
+    } = {},
 )
 {
     const profile = combatProfileOf(carrier);
@@ -195,7 +227,12 @@ export function BreakStanceOnHit(
     }
     if (from === 'counter')
     {
-        clearCombatCounter(target, silent ? null : ctx);
+        clearCombatCounter(
+            target,
+            silent
+                ? null
+                : ctx,
+        );
     }
     const rest = (target.concurrentStances || []).filter(row => row && row.maneuver !== from);
     if (rest.length)
@@ -216,7 +253,9 @@ export function BreakStanceOnHit(
         sourceId: source?.id,
         from,
         by: profile.maneuver,
-        ...(ctx.playerIdForEntity ? { targetPlayerId: ctx.playerIdForEntity(target) } : {}),
+        ...(ctx.playerIdForEntity
+            ? { targetPlayerId: ctx.playerIdForEntity(target) }
+            : {}),
     };
     if (target.kind === 'enemy')
     {
@@ -226,7 +265,12 @@ export function BreakStanceOnHit(
     return event;
 }
 
-export function armCombatCounter(ctx, entity, carrier, options = {})
+export function armCombatCounter(
+    ctx,
+    entity,
+    carrier,
+    options = {},
+)
 {
     const profile = combatProfileOf(carrier);
     if (!entity || !profile)
@@ -235,21 +279,32 @@ export function armCombatCounter(ctx, entity, carrier, options = {})
     }
     if (combatExpansionEnabled(ctx))
     {
-        return armExpansionCounter(ctx, entity, carrier, options);
+        return armExpansionCounter(
+            ctx,
+            entity,
+            carrier,
+            options,
+        );
     }
     const previousCharges = entity.combatCounter?.charges || 0;
     entity.combatCounter = {
         charges: 1,
-        mode: options.mode || profile.counterMode || (isSpell(profile) ? 'spell' : 'melee'),
+        mode: options.mode || profile.counterMode || (isSpell(profile)
+            ? 'spell'
+            : 'melee'),
         damage: Math.max(0, Number(options.damage) || 0),
         poiseDamage: Math.max(0, Number(options.poiseDamage) || 0),
         bonus: Math.max(0, Number(options.bonus) || 0),
-        ...(Number.isFinite(ctx?.turn) ? { expiresOnTurn: ctx.turn + 1 } : {}),
+        ...(Number.isFinite(ctx?.turn)
+            ? { expiresOnTurn: ctx.turn + 1 }
+            : {}),
         carrier: structuredClone(carrier),
     };
     ctx.emit?.('combatCounterArmed', {
         ...eventCarrier(entity, carrier),
-        ...(ctx.playerIdForEntity ? { sourcePlayerId: ctx.playerIdForEntity(entity) } : {}),
+        ...(ctx.playerIdForEntity
+            ? { sourcePlayerId: ctx.playerIdForEntity(entity) }
+            : {}),
         sourceId: entity.id,
         mode: entity.combatCounter.mode,
         amount: Math.max(0, 1 - previousCharges),
@@ -269,7 +324,11 @@ export function clearCombatCounter(entity, ctx = null)
     {
         if (ctx)
         {
-            SpendCounterStacks(ctx, entity, entity.counterStacks);
+            SpendCounterStacks(
+                ctx,
+                entity,
+                entity.counterStacks,
+            );
         }
         else
         {
@@ -291,7 +350,11 @@ export function clearCombatCounter(entity, ctx = null)
  * Technique riders keyed by the carrier's authored card tags (the list
  * `cardTagIs` reads). A frozen table without `tagRiders` simply has none.
  */
-export function tagRidersFor(cfg, carrier, ctx = null)
+export function tagRidersFor(
+    cfg,
+    carrier,
+    ctx = null,
+)
 {
     const table = cfg?.tagRiders;
     if (!table)
@@ -305,14 +368,23 @@ export function tagRidersFor(cfg, carrier, ctx = null)
 }
 
 /** Damage-type and technique riders of one hit, in resolution order. */
-export function hitRiders(cfg, damageType, carrier, ctx = null)
+export function hitRiders(
+    cfg,
+    damageType,
+    carrier,
+    ctx = null,
+)
 {
     // A mixed-damage hit carries the rider of every type it deals (owner #23/#24).
     const parts = (carrier?.combatProfile?.damageComponents || []).map(c =>
         cfg?.damageAliases?.[c.type] || c.type
     );
     return [...new Set([damageType, ...parts])].map(type => cfg?.damageRiders?.[type])
-        .concat(tagRidersFor(cfg, carrier, ctx)).filter(Boolean);
+        .concat(tagRidersFor(
+            cfg,
+            carrier,
+            ctx,
+        )).filter(Boolean);
 }
 
 /** The larger guard bypass of the hit's riders; never their sum. */
@@ -322,15 +394,27 @@ export function riderGuardBypass(riders)
 }
 
 /** Pure: both ordinary damage previews and live resolution call this once. */
-export function prepareMatchupHit(ctx, source, target, carrier, computedDamage)
+export function prepareMatchupHit(
+    ctx,
+    source,
+    target,
+    carrier,
+    computedDamage,
+)
 {
     if (combatExpansionEnabled(ctx))
     {
         // The central action interpreter normally passes the shared action plan.
         // This pure fallback also supports a single-contact inspection.
-        const action = previewTacticalAction(ctx, source, target, carrier, [{
-            amount: computedDamage,
-        }]);
+        const action = previewTacticalAction(
+            ctx,
+            source,
+            target,
+            carrier,
+            [{
+                amount: computedDamage,
+            }],
+        );
         return {
             amount: action.amounts[0] || 0,
             profile: combatProfileOf(carrier),
@@ -347,18 +431,32 @@ export function prepareMatchupHit(ctx, source, target, carrier, computedDamage)
     const cfg = matchupRules(ctx);
     const smash = !!profile && !carrier?.combatReaction && profile.maneuver === 'smash'
         && guardBefore > 0;
-    const counter = raw > 0 && counterEligible(ctx, target, carrier, profile);
+    const counter = raw > 0 && counterEligible(
+        ctx,
+        target,
+        carrier,
+        profile,
+    );
     const damageType = cfg.damageAliases?.[profile?.damageType] || profile?.damageType;
     const targetKey = ctx.playerIdForEntity?.(target) || target?.id;
     const riderSpent = carrier?.combatRiderTargets?.includes(targetKey);
     const bypass = profile && !carrier?.combatReaction && !riderSpent
-        ? riderGuardBypass(hitRiders(cfg, damageType, carrier, ctx))
+        ? riderGuardBypass(hitRiders(
+            cfg,
+            damageType,
+            carrier,
+            ctx,
+        ))
         : 0;
     const amount = Math.max(
         0,
         Math.floor(
-            raw * (smash ? cfg.smash.guardedMultiplier : 1)
-                * (counter ? cfg.counter.incomingMultiplier : 1),
+            raw * (smash
+                ? cfg.smash.guardedMultiplier
+                : 1)
+                * (counter
+                    ? cfg.counter.incomingMultiplier
+                    : 1),
         ),
     );
     return {
@@ -367,15 +465,29 @@ export function prepareMatchupHit(ctx, source, target, carrier, computedDamage)
         guardBefore,
         smash,
         counterEligible: counter,
-        counter: counter ? structuredClone(target.combatCounter) : null,
-        guardBypass: counter && ['ranged', 'spell', 'magic'].includes(target.combatCounter.mode)
+        counter: counter
+            ? structuredClone(target.combatCounter)
+            : null,
+        guardBypass: counter && [
+                'ranged',
+                'spell',
+                'magic',
+            ].includes(target.combatCounter.mode)
             ? 0
-            : Math.min(amount, guardBefore, bypass),
+            : Math.min(
+                amount,
+                guardBefore,
+                bypass,
+            ),
     };
 }
 
 /** Whether the target's armed Counter would answer an attack with this profile now. */
-export function liveCounterCovers(ctx, target, profile)
+export function liveCounterCovers(
+    ctx,
+    target,
+    profile,
+)
 {
     if (!profile)
     {
@@ -383,13 +495,32 @@ export function liveCounterCovers(ctx, target, profile)
     }
     if (combatExpansionEnabled(ctx))
     {
-        const counter = preparedCounter(ctx, target, null, {});
-        return Boolean(counter) && counterCoverageMatches(counter.coverage, profile, 'damage');
+        const counter = preparedCounter(
+            ctx,
+            target,
+            null,
+            {},
+        );
+        return Boolean(counter) && counterCoverageMatches(
+            counter.coverage,
+            profile,
+            'damage',
+        );
     }
-    return counterEligible(ctx, target, null, profile);
+    return counterEligible(
+        ctx,
+        target,
+        null,
+        profile,
+    );
 }
 
-export function matchupPoiseMultiplier(ctx, source, target, carrier)
+export function matchupPoiseMultiplier(
+    ctx,
+    source,
+    target,
+    carrier,
+)
 {
     const profile = combatProfileOf(carrier);
     if (
@@ -410,10 +541,16 @@ export function matchupPoiseMultiplier(ctx, source, target, carrier)
     }
     const prepared = target?.pendingMove || target?.intent?.delayed || target?.intent?.pending
         || targetProfile?.maneuver === 'smash' || isSpell(targetProfile);
-    return prepared ? matchupRules(ctx).attack.preparedPoiseMultiplier : 1;
+    return prepared
+        ? matchupRules(ctx).attack.preparedPoiseMultiplier
+        : 1;
 }
 
-function seats(ctx, source, target)
+function seats(
+    ctx,
+    source,
+    target,
+)
 {
     return ctx.playerIdForEntity
         ? {
@@ -424,7 +561,12 @@ function seats(ctx, source, target)
 }
 
 /** Runs only from an executed action; Ward loss cannot spill into Health. */
-export function stripCombatWard(ctx, source, target, amount)
+export function stripCombatWard(
+    ctx,
+    source,
+    target,
+    amount,
+)
 {
     if (!target?.alive)
     {
@@ -443,7 +585,11 @@ export function stripCombatWard(ctx, source, target, amount)
         if (stripped)
         {
             ctx.emit?.('combatWardStripped', {
-                ...seats(ctx, source, target),
+                ...seats(
+                    ctx,
+                    source,
+                    target,
+                ),
                 sourceId: source?.id,
                 sourceKind: source?.kind,
                 targetId: target.id,
@@ -454,7 +600,11 @@ export function stripCombatWard(ctx, source, target, amount)
         }
         if (stripped && ward.value === 0)
         {
-            breakPersistentWard(ctx, target, { sourceId: source?.id });
+            breakPersistentWard(
+                ctx,
+                target,
+                { sourceId: source?.id },
+            );
         }
         return stripped;
     }
@@ -476,7 +626,11 @@ export function stripCombatWard(ctx, source, target, amount)
     if (stripped)
     {
         ctx.emit?.('combatWardStripped', {
-            ...seats(ctx, source, target),
+            ...seats(
+                ctx,
+                source,
+                target,
+            ),
             sourceId: source?.id,
             sourceKind: source?.kind,
             targetId: target.id,
@@ -492,7 +646,11 @@ export function completeMatchupHit(
     target,
     carrier,
     receipt,
-    { blocked = 0, hpLoss = 0, applySmashBreakPoise = null } = {},
+    {
+        blocked = 0,
+        hpLoss = 0,
+        applySmashBreakPoise = null,
+    } = {},
 )
 {
     // Version 2 finalizes the complete action through completeTacticalAction.
@@ -520,7 +678,11 @@ export function completeMatchupHit(
         // The break is reported even with no bonus, and even when this hit killed
         // the target: Guard broke all the same. A dead target takes no bonus Poise.
         ctx.emit?.('combatGuardBroken', {
-            ...seats(ctx, source, target),
+            ...seats(
+                ctx,
+                source,
+                target,
+            ),
             targetId: target.id,
             sourceId: source?.id,
             poise: amount,
@@ -535,12 +697,20 @@ export function completeMatchupHit(
         else if (amount && target.alive)
         {
             ctx.enqueue({
-                effect: { op: 'poiseDamage', amount },
+                effect: {
+                    op: 'poiseDamage',
+                    amount,
+                },
                 source,
                 owner: source,
                 target,
-                card: { ...carrier, combatReaction: true },
-                meta: { combatSmashBreak: true },
+                card: {
+                    ...carrier,
+                    combatReaction: true,
+                },
+                meta: {
+                    combatSmashBreak: true,
+                },
             });
         }
     }
@@ -550,7 +720,11 @@ export function completeMatchupHit(
         delete target.combatCounter;
         ctx.emit?.('combatCounterConsumed', {
             ...eventCarrier(target, counter.carrier),
-            ...seats(ctx, target, source),
+            ...seats(
+                ctx,
+                target,
+                source,
+            ),
             sourceId: target.id,
             targetId: source?.id,
             fullyBlocked: hpLoss === 0 && blocked >= receipt.amount,
@@ -568,20 +742,36 @@ export function completeMatchupHit(
             const wardOnly = ['spell', 'magic'].includes(counter.mode) && !isSpell(receipt.profile);
             ctx.emit?.('combatCounterTriggered', {
                 ...eventCarrier(target, counter.carrier),
-                ...seats(ctx, target, source),
+                ...seats(
+                    ctx,
+                    target,
+                    source,
+                ),
                 sourceId: target.id,
                 targetId: source.id,
                 amount,
-                poiseDamage: wardOnly ? 0 : poise,
+                poiseDamage: wardOnly
+                    ? 0
+                    : poise,
                 wardOnly,
             });
             if (wardOnly)
             {
-                creditKnowledgeBenefit(ctx, target, source, {
-                    amount: stripCombatWard(ctx, target, source, amount),
-                    kind: 'counter',
-                    actionSerial: source.knowledgeAction?.serial,
-                });
+                creditKnowledgeBenefit(
+                    ctx,
+                    target,
+                    source,
+                    {
+                        amount: stripCombatWard(
+                            ctx,
+                            target,
+                            source,
+                            amount,
+                        ),
+                        kind: 'counter',
+                        actionSerial: source.knowledgeAction?.serial,
+                    },
+                );
             }
             else
             {
@@ -591,7 +781,10 @@ export function completeMatchupHit(
                     skipRatingBonus: true,
                 };
                 ctx.enqueue({
-                    effect: { op: 'damage', amount },
+                    effect: {
+                        op: 'damage',
+                        amount,
+                    },
                     source: target,
                     owner: target,
                     target: source,
@@ -604,7 +797,10 @@ export function completeMatchupHit(
                 if (poise > 0)
                 {
                     ctx.enqueue({
-                        effect: { op: 'poiseDamage', amount: poise },
+                        effect: {
+                            op: 'poiseDamage',
+                            amount: poise,
+                        },
                         source: target,
                         owner: target,
                         target: source,
@@ -621,7 +817,13 @@ export function completeMatchupHit(
 }
 
 /** Once per action and target. Reactions never generate another rider chain. */
-export function matchupRiderEffects(ctx, source, target, carrier, { amount = 0, hpLoss = 0 } = {})
+export function matchupRiderEffects(
+    ctx,
+    source,
+    target,
+    carrier,
+    { amount = 0, hpLoss = 0 } = {},
+)
 {
     const profile = combatProfileOf(carrier);
     if (!profile || carrier?.combatReaction || !(amount > 0) || !target)
@@ -634,10 +836,17 @@ export function matchupRiderEffects(ctx, source, target, carrier, { amount = 0, 
     {
         return [];
     }
-    const cfg = combatExpansionEnabled(ctx) ? expansionMatchupRules(ctx) : matchupRules(ctx);
+    const cfg = combatExpansionEnabled(ctx)
+        ? expansionMatchupRules(ctx)
+        : matchupRules(ctx);
     const type = cfg.damageAliases?.[profile.damageType] || profile.damageType;
     // The damage-type rider and any technique (tag) riders share one budget.
-    const riders = hitRiders(cfg, type, carrier, ctx).filter(rider =>
+    const riders = hitRiders(
+        cfg,
+        type,
+        carrier,
+        ctx,
+    ).filter(rider =>
         !(rider.requiresHpLoss && hpLoss <= 0)
         && (target.alive || (rider.cleanse && source?.alive))
     );
@@ -658,7 +867,12 @@ export function matchupRiderEffects(ctx, source, target, carrier, { amount = 0, 
         }
         if (target.alive && rider.wardDrain)
         {
-            stripCombatWard(ctx, source, target, rider.wardDrain);
+            stripCombatWard(
+                ctx,
+                source,
+                target,
+                rider.wardDrain,
+            );
         }
         if (
             target.alive && rider.status && !statuses.has(rider.status)
@@ -687,7 +901,11 @@ export function matchupRiderEffects(ctx, source, target, carrier, { amount = 0, 
             }
             else
             {
-                effects.push({ op: 'applyStatus', status: rider.status, stacks: rider.stacks });
+                effects.push({
+                    op: 'applyStatus',
+                    status: rider.status,
+                    stacks: rider.stacks,
+                });
             }
         }
         if (rider.cleanse && source?.alive)
@@ -697,7 +915,12 @@ export function matchupRiderEffects(ctx, source, target, carrier, { amount = 0, 
             );
             if (status)
             {
-                effects.push({ op: 'removeStatus', target: 'self', status, amount: rider.cleanse });
+                effects.push({
+                    op: 'removeStatus',
+                    target: 'self',
+                    status,
+                    amount: rider.cleanse,
+                });
             }
         }
     }
@@ -711,7 +934,10 @@ export function expansionMatchupRules(ctx)
         || ctx?.registries?.balance?.combatExpansionMatchups || combatExpansionMatchups;
 }
 
-const number = value => Number.isFinite(value) ? Math.max(0, value) : 0;
+const number = value =>
+    Number.isFinite(value)
+        ? Math.max(0, value)
+        : 0;
 const hasTrait = (profile, name) =>
     profile?.traits?.includes(name) || profile?.combatTraits?.[name] === true
     || (Array.isArray(profile?.combatTraits) && profile.combatTraits.includes(name))
@@ -722,12 +948,16 @@ function normalizedProfile(carrier, contact = {})
 {
     const base = combatProfileOf(carrier) || {};
     const profile = { ...base, ...contact };
-    profile.camp = isSpell(profile) ? 'spell' : profile.camp;
+    profile.camp = isSpell(profile)
+        ? 'spell'
+        : profile.camp;
     // Compatibility mapping uses existing authored delivery, never card names.
     profile.range ||= profile.delivery === 'projectile' || profile.maneuver === 'ranged'
         ? 'reach'
         : 'melee';
-    profile.targeting ||= profile.maneuver === 'sweep' ? 'area' : 'single';
+    profile.targeting ||= profile.maneuver === 'sweep'
+        ? 'area'
+        : 'single';
     if (carrier?.counterReturnAttack)
     {
         profile.counterReturnAttack = true;
@@ -738,7 +968,11 @@ function normalizedProfile(carrier, contact = {})
     return profile;
 }
 
-function restrictions(ctx, entity, options = {})
+function restrictions(
+    ctx,
+    entity,
+    options = {},
+)
 {
     return options.restrictions || ctx.combatControlRestrictions?.(entity) || {
         counterDisabled: false,
@@ -773,7 +1007,12 @@ export const autoCounterCarrier = () => ({
 });
 export const autoCounterCost = () => Math.max(0, Math.floor(mechanics.counter.autoCounterStamina));
 /** True when `entity` may answer a hit with an auto-Counter right now: Core, Counter stance, nothing armed or spent, SP in hand. */
-export function autoCounterAvailable(ctx, entity, unpaid = 0, stackedCards = [])
+export function autoCounterAvailable(
+    ctx,
+    entity,
+    unpaid = 0,
+    stackedCards = [],
+)
 {
     if (
         !counterRuleActive(ctx) || !combatExpansionEnabled(ctx) || entity?.kind !== 'player'
@@ -815,14 +1054,27 @@ export function armAutoCounter(ctx, entity)
         ctx.emit?.('energySpent', { amount: cost });
         ctx.emit?.('staminaSpent', { amount: cost });
     }
-    return armCombatCounter(ctx, entity, autoCounterCarrier(), {
-        payload: { hp: 0, poise: 0, ward: 0 },
-        mode: 'melee',
-    });
+    return armCombatCounter(
+        ctx,
+        entity,
+        autoCounterCarrier(),
+        {
+            payload: {
+                hp: 0,
+                poise: 0,
+                ward: 0,
+            },
+            mode: 'melee',
+        },
+    );
 }
 
 /** Called only for an accepted play/telegraph; support preserves posture. */
-export function setCombatStance(ctx, entity, carrier)
+export function setCombatStance(
+    ctx,
+    entity,
+    carrier,
+)
 {
     if (fixCoreEnabled(ctx) && carrier && carrier.fixCoreSameStance === undefined)
     {
@@ -830,7 +1082,11 @@ export function setCombatStance(ctx, entity, carrier)
     }
     if (configuredCombat(ctx))
     {
-        setProfileStance(ctx, entity, carrier);
+        setProfileStance(
+            ctx,
+            entity,
+            carrier,
+        );
         return entity?.combatStance;
     }
     if (!combatExpansionEnabled(ctx) || !entity)
@@ -854,10 +1110,14 @@ export function setCombatStance(ctx, entity, carrier)
     const previous = entity.combatStance;
     const changed = !sameStance(entity, { combatProfile: profile });
     const provenance = {
-        ...(entity.kind === 'enemy' ? { preparing: true } : {}),
+        ...(entity.kind === 'enemy'
+            ? { preparing: true }
+            : {}),
         triggeredBy: {
             kind: 'stance',
-            id: entity.kind === 'enemy' ? 'combatStance' : next.maneuver,
+            id: entity.kind === 'enemy'
+                ? 'combatStance'
+                : next.maneuver,
             ownerId: entity.id,
         },
     };
@@ -876,7 +1136,11 @@ export function setCombatStance(ctx, entity, carrier)
             ? { expiresOnOwnerCycle: expiry }
             : {}),
     };
-    rememberCombatStance(ctx, entity, previous);
+    rememberCombatStance(
+        ctx,
+        entity,
+        previous,
+    );
     if (changed)
     {
         if (stanceCapacity(ctx, entity) <= 1)
@@ -885,14 +1149,21 @@ export function setCombatStance(ctx, entity, carrier)
         }
         syncWardMaximum(ctx, entity);
         const grants = carrier?.registryStanceEntry
-            ? { block: 0, barrier: 0, precision: 0, evade: 0 }
+            ? {
+                block: 0,
+                barrier: 0,
+                precision: 0,
+                evade: 0,
+            }
             : stanceEntryBonuses({ combatProfile: profile }, ctx);
         if (grants.evade > 0 && (profile.evade?.advantage || profile.evade?.disadvantage))
         {
             entity.nextEvadeMode = {
                 advantage: !!profile.evade.advantage,
                 disadvantage: !!profile.evade.disadvantage,
-                ...(profile.evade.whileStatus ? { whileStatus: profile.evade.whileStatus } : {}),
+                ...(profile.evade.whileStatus
+                    ? { whileStatus: profile.evade.whileStatus }
+                    : {}),
             };
         }
         for (const [op, amount] of [['block', grants.block], ['gainBarrier', grants.barrier]])
@@ -900,12 +1171,22 @@ export function setCombatStance(ctx, entity, carrier)
             if (amount > 0)
             {
                 ctx.enqueue({
-                    effect: { op, target: 'self', amount },
+                    effect: {
+                        op,
+                        target: 'self',
+                        amount,
+                    },
                     source: entity,
                     owner: entity,
                     target: entity,
-                    card: { ...carrier, skipRatingBonus: true },
-                    meta: { ...provenance, stanceEntry: true },
+                    card: {
+                        ...carrier,
+                        skipRatingBonus: true,
+                    },
+                    meta: {
+                        ...provenance,
+                        stanceEntry: true,
+                    },
                 });
             }
         }
@@ -914,12 +1195,20 @@ export function setCombatStance(ctx, entity, carrier)
             if (stacks > 0)
             {
                 ctx.enqueue({
-                    effect: { op: 'applyStatus', target: 'self', status, stacks },
+                    effect: {
+                        op: 'applyStatus',
+                        target: 'self',
+                        status,
+                        stacks,
+                    },
                     source: entity,
                     owner: entity,
                     target: entity,
                     card: carrier,
-                    meta: { ...provenance, stanceEntry: true },
+                    meta: {
+                        ...provenance,
+                        stanceEntry: true,
+                    },
                 });
             }
         }
@@ -937,7 +1226,9 @@ export function setCombatStance(ctx, entity, carrier)
         )
         {
             const pool = entity[poolName];
-            const restored = pool ? Math.min(amount, Math.max(0, pool.max - pool.value)) : 0;
+            const restored = pool
+                ? Math.min(amount, Math.max(0, pool.max - pool.value))
+                : 0;
             if (pool && restored)
             {
                 pool.value += restored;
@@ -955,12 +1246,22 @@ export function setCombatStance(ctx, entity, carrier)
             if (amount > restored)
             {
                 ctx.enqueue({
-                    effect: { op: overflowOp, target: 'self', amount: amount - restored },
+                    effect: {
+                        op: overflowOp,
+                        target: 'self',
+                        amount: amount - restored,
+                    },
                     source: entity,
                     owner: entity,
                     target: entity,
-                    card: { ...carrier, skipRatingBonus: true },
-                    meta: { ...provenance, stanceRestore: true },
+                    card: {
+                        ...carrier,
+                        skipRatingBonus: true,
+                    },
+                    meta: {
+                        ...provenance,
+                        stanceRestore: true,
+                    },
                 });
             }
         }
@@ -981,10 +1282,14 @@ export function setCombatStance(ctx, entity, carrier)
     {
         ctx.emit?.('combatStanceChanged', {
             sourceId: entity.id,
-            ...(ctx.playerIdForEntity ? { sourcePlayerId: ctx.playerIdForEntity(entity) } : {}),
+            ...(ctx.playerIdForEntity
+                ? { sourcePlayerId: ctx.playerIdForEntity(entity) }
+                : {}),
             ...entity.combatStance,
             // An enterStance effect names the play that caused the change, so a reader can tell it from the card's own maneuver.
-            ...(carrier?.stanceFromEffect ? { cardInstanceId: carrier.instanceId } : {}),
+            ...(carrier?.stanceFromEffect
+                ? { cardInstanceId: carrier.instanceId }
+                : {}),
         });
     }
     return entity.combatStance;
@@ -1040,13 +1345,19 @@ function SpendEnemyCounterBadge(ctx, target)
 {
     if (EnemyCounterBadgeRule(ctx, target))
     {
-        SpendCounterStacks(ctx, target, 1);
+        SpendCounterStacks(
+            ctx,
+            target,
+            1,
+        );
     }
 }
 
 /** The Counter stacks that scale a return: an enemy's Counter badge only counts its uses, so it adds nothing to the return. */
 const CounterReturnStacks = (ctx, target) =>
-    EnemyCounterBadgeRule(ctx, target) ? 0 : target?.counterStacks || 0;
+    EnemyCounterBadgeRule(ctx, target)
+        ? 0
+        : target?.counterStacks || 0;
 
 /** The turn owner calls this once; grants are returned for normal DSL gain. */
 export function startTacticalTurn(ctx, entity)
@@ -1078,7 +1389,11 @@ export function startTacticalTurn(ctx, entity)
     return { block: 0, barrier: 0 };
 }
 
-export function prepareCombatEvade(ctx, entity, config = {})
+export function prepareCombatEvade(
+    ctx,
+    entity,
+    config = {},
+)
 {
     if (!combatExpansionEnabled(ctx) || !entity?.alive)
     {
@@ -1094,12 +1409,16 @@ export function prepareCombatEvade(ctx, entity, config = {})
         bonus: Number(config.bonus) || 0,
         advantage: Boolean(config.advantage),
         disadvantage: Boolean(config.disadvantage),
-        ...(config.whileStatus ? { whileStatus: config.whileStatus } : {}),
+        ...(config.whileStatus
+            ? { whileStatus: config.whileStatus }
+            : {}),
         expiresOnOwnerCycle: (entity.combatOwnerCycle || 0) + 1,
     };
     ctx.emit?.('evadeGained', {
         sourceId: entity.id,
-        ...(ctx.playerIdForEntity ? { sourcePlayerId: ctx.playerIdForEntity(entity) } : {}),
+        ...(ctx.playerIdForEntity
+            ? { sourcePlayerId: ctx.playerIdForEntity(entity) }
+            : {}),
         charges: entity.combatEvade.charges,
         amount: Math.max(0, entity.combatEvade.charges - previousCharges),
         // Tells this prepared Evade apart from the foundation's evadeGained (combatRules.js).
@@ -1108,10 +1427,17 @@ export function prepareCombatEvade(ctx, entity, config = {})
     return entity.combatEvade;
 }
 
-function armExpansionCounter(ctx, entity, carrier, options)
+function armExpansionCounter(
+    ctx,
+    entity,
+    carrier,
+    options,
+)
 {
     const profile = normalizedProfile(carrier);
-    const mode = options.mode || profile.counterMode || (isSpell(profile) ? 'spell' : 'melee');
+    const mode = options.mode || profile.counterMode || (isSpell(profile)
+        ? 'spell'
+        : 'melee');
     entity.combatPreparationSerial = (entity.combatPreparationSerial || 0) + 1;
     const authored = options.payload || profile.counterPayload;
     const previousCharges = entity.combatCounter?.charges || 0;
@@ -1153,12 +1479,18 @@ function armExpansionCounter(ctx, entity, carrier, options)
         expiresOnOwnerCycle: (entity.combatOwnerCycle || 0) + 1,
         // The card count at arming: a spell Counter in Core stays armed only while no later card is accepted.
         armedAtCardCount: entity.counters?.cardsPlayedThisCombat ?? 0,
-        ...(profile.schoolEffect ? { schoolEffect: profile.schoolEffect } : {}),
+        ...(profile.schoolEffect
+            ? { schoolEffect: profile.schoolEffect }
+            : {}),
         carrier: structuredClone(carrier),
     };
     ctx.emit?.('combatCounterArmed', {
         ...eventCarrier(entity, carrier),
-        ...seats(ctx, entity, null),
+        ...seats(
+            ctx,
+            entity,
+            null,
+        ),
         sourceId: entity.id,
         mode,
         amount:
@@ -1170,7 +1502,11 @@ function armExpansionCounter(ctx, entity, carrier, options)
 }
 
 /** Every declared filter must match; Area is never inferred from target count. */
-export function counterCoverageMatches(coverage, profile, effect = 'damage')
+export function counterCoverageMatches(
+    coverage,
+    profile,
+    effect = 'damage',
+)
 {
     if (!coverage || !profile)
     {
@@ -1216,13 +1552,22 @@ export function counterCoverageMatches(coverage, profile, effect = 'damage')
     return true;
 }
 
-function preparedCounter(ctx, target, carrier, options)
+function preparedCounter(
+    ctx,
+    target,
+    carrier,
+    options,
+)
 {
     const counter = target?.combatCounter;
     if (
         !counter?.charges
         || (carrier?.combatReaction && carrier.manualCounterSerial !== counter.serial)
-        || restrictions(ctx, target, options).counterDisabled
+        || restrictions(
+            ctx,
+            target,
+            options,
+        ).counterDisabled
     )
     {
         return null;
@@ -1257,21 +1602,51 @@ function preparedCounter(ctx, target, carrier, options)
 }
 
 /** One matchup matrix for HP, Poise and Ward; callers apply it only to landed contacts. */
-export function stancePressureMultiplier(ctx, source, target, carrier, hitReceipt = null)
+export function stancePressureMultiplier(
+    ctx,
+    source,
+    target,
+    carrier,
+    hitReceipt = null,
+)
 {
     if (!combatExpansionEnabled(ctx))
     {
         return 1;
     }
     const hit = hitReceipt
-        || Hit.attackHitPreview(ctx, source, target, carrier, {
-            evadeDisabled: restrictions(ctx, target, {}).evadeDisabled,
-        });
-    return stanceMultiplier(ctx, target, normalizedProfile(carrier), hit);
+        || Hit.attackHitPreview(
+            ctx,
+            source,
+            target,
+            carrier,
+            {
+                evadeDisabled: restrictions(
+                    ctx,
+                    target,
+                    {},
+                ).evadeDisabled,
+            },
+        );
+    return stanceMultiplier(
+        ctx,
+        target,
+        normalizedProfile(carrier),
+        hit,
+    );
 }
-function stanceMultiplier(ctx, target, profile, hit)
+function stanceMultiplier(
+    ctx,
+    target,
+    profile,
+    hit,
+)
 {
-    const stance = stanceOf(defensiveCombatStance(ctx, target, { combatProfile: profile }));
+    const stance = stanceOf(defensiveCombatStance(
+        ctx,
+        target,
+        { combatProfile: profile },
+    ));
     const incoming = profile.maneuver === 'counter'
         ? { maneuver: 'counter' }
         : stanceOf({ combatProfile: profile });
@@ -1289,7 +1664,11 @@ function stanceMultiplier(ctx, target, profile, hit)
         : incoming.maneuver === 'sweep' && stance?.maneuver === 'counter'
         ? cfg.sweepCounterMultiplier
         : 1;
-    return offense * stanceMitigation(ctx, incoming.maneuver, stance?.maneuver).multiplier;
+    return offense * stanceMitigation(
+        ctx,
+        incoming.maneuver,
+        stance?.maneuver,
+    ).multiplier;
 }
 
 /** Largest-remainder distribution conserves the once-rounded action budget. */
@@ -1317,7 +1696,11 @@ export function assertSingleActionCamp(carrier, contacts = [])
     const camp = combatProfileOf(carrier)?.camp;
     const camps = [...new Set(
         [camp, ...contacts.map(contact => contact.camp)].filter(Boolean)
-            .map(value => isSpell({ camp: value }) ? 'spell' : value),
+            .map(value =>
+                isSpell({ camp: value })
+                    ? 'spell'
+                    : value
+            ),
     )];
     if (camps.length > 1)
     {
@@ -1326,18 +1709,38 @@ export function assertSingleActionCamp(carrier, contacts = [])
     return camps[0] || null;
 }
 
-export function previewTacticalAction(ctx, source, target, carrier, contacts = [], options = {})
+export function previewTacticalAction(
+    ctx,
+    source,
+    target,
+    carrier,
+    contacts = [],
+    options = {},
+)
 {
     if (!ctx.rangeState)
     {
         assertSingleActionCamp(carrier, contacts);
     }
     const cfg = expansionMatchupRules(ctx);
-    const control = restrictions(ctx, target, options);
-    const counter = preparedCounter(ctx, target, carrier, options);
+    const control = restrictions(
+        ctx,
+        target,
+        options,
+    );
+    const counter = preparedCounter(
+        ctx,
+        target,
+        carrier,
+        options,
+    );
     const profiles = contacts.map(contact => normalizedProfile(carrier, contact));
     const covered = profiles.map((profile, index) =>
-        counterCoverageMatches(counter?.coverage, profile, profile.effect || 'damage')
+        counterCoverageMatches(
+            counter?.coverage,
+            profile,
+            profile.effect || 'damage',
+        )
         && (profile.effect === 'status'
             ? number(contacts[index].pressure ?? contacts[index].amount) > 0
             : number(contacts[index].amount) > 0)
@@ -1347,7 +1750,11 @@ export function previewTacticalAction(ctx, source, target, carrier, contacts = [
     // their single damage provider owns stance, accuracy, Block and Poise.
     if (configuredCombat(ctx))
     {
-        const amounts = contacts.map(contact => contact.effect ? 0 : number(contact.amount));
+        const amounts = contacts.map(contact =>
+            contact.effect
+                ? 0
+                : number(contact.amount)
+        );
         const amount = amounts.reduce((sum, value) => sum + value, 0);
         return {
             version: 2,
@@ -1357,10 +1764,17 @@ export function previewTacticalAction(ctx, source, target, carrier, contacts = [
             amount,
             amounts,
             counterEligible: eligible,
-            counter: eligible ? structuredClone(counter) : null,
+            counter: eligible
+                ? structuredClone(counter)
+                : null,
             covered,
             counterDisabledAtStart: Boolean(control.counterDisabled),
-            avoidance: profileAvoidancePreview(ctx, target, carrier, amount),
+            avoidance: profileAvoidancePreview(
+                ctx,
+                target,
+                carrier,
+                amount,
+            ),
             hpLoss: 0,
             blocked: 0,
             wardResisted: 0,
@@ -1373,21 +1787,37 @@ export function previewTacticalAction(ctx, source, target, carrier, contacts = [
             completed: false,
         };
     }
-    const counterAttack = Hit.attackHitPreview(ctx, source, target, carrier, {
-        additionalTargets: options.additionalTargets ?? carrier?.additionalTargets ?? 0,
-        evadeDisabled: control.evadeDisabled,
-    });
+    const counterAttack = Hit.attackHitPreview(
+        ctx,
+        source,
+        target,
+        carrier,
+        {
+            additionalTargets: options.additionalTargets ?? carrier?.additionalTargets ?? 0,
+            evadeDisabled: control.evadeDisabled,
+        },
+    );
     const multiplier = profiles.map(profile =>
-        stanceMultiplier(ctx, target, profile, counterAttack)
+        stanceMultiplier(
+            ctx,
+            target,
+            profile,
+            counterAttack,
+        )
     );
     const weighted = contacts.map((contact, index) =>
-        contact.effect === 'status' ? 0 : number(contact.amount) * multiplier[index]
+        contact.effect === 'status'
+            ? 0
+            : number(contact.amount) * multiplier[index]
     );
     const rawTotal = weighted.reduce((n, amount) => n + amount, 0);
     const statusPercent = Array.isArray(options.contactModifiers) && rawTotal > 0
         ? weighted.reduce(
-            (sum, weight, index) =>
-                sum + weight * (Number(options.contactModifiers[index]?.percent) || 0),
+            (
+                sum,
+                weight,
+                index,
+            ) => sum + weight * (Number(options.contactModifiers[index]?.percent) || 0),
             0,
         ) / rawTotal
         : Number(options.percent) || 0;
@@ -1396,7 +1826,10 @@ export function previewTacticalAction(ctx, source, target, carrier, contacts = [
         0,
         stanceAmount
             - contacts.reduce(
-                (sum, contact) => sum + (contact.effect === 'status' ? 0 : number(contact.amount)),
+                (sum, contact) =>
+                    sum + (contact.effect === 'status'
+                        ? 0
+                        : number(contact.amount)),
                 0,
             ),
     );
@@ -1406,22 +1839,35 @@ export function previewTacticalAction(ctx, source, target, carrier, contacts = [
     );
     const amounts = allocateTacticalDamage(
         amount,
-        contacts.map(contact => contact.effect === 'status' ? 0 : number(contact.amount)),
+        contacts.map(contact =>
+            contact.effect === 'status'
+                ? 0
+                : number(contact.amount)
+        ),
     );
     const profile = normalizedProfile(carrier);
     // Pressure-only Counters still threaten a target. Their Evade DC uses the
     // total return pressure when there is no HP damage, never HP plus pressure.
     const avoidanceAmount = counterAttack && !(amount > 0)
         ? contacts.reduce(
-            (sum, contact) => sum + (contact.effect === 'impact' ? number(contact.pressure) : 0),
+            (sum, contact) =>
+                sum + (contact.effect === 'impact'
+                    ? number(contact.pressure)
+                    : 0),
             0,
         )
         : amount;
-    const avoidance = Avoidance.previewAvoidance(ctx, target, profile, avoidanceAmount, {
-        evadeDisabled: control.evadeDisabled,
-        evadeBonus: options.evadeBonus || 0,
-        hitCheck: Boolean(counterAttack),
-    });
+    const avoidance = Avoidance.previewAvoidance(
+        ctx,
+        target,
+        profile,
+        avoidanceAmount,
+        {
+            evadeDisabled: control.evadeDisabled,
+            evadeBonus: options.evadeBonus || 0,
+            hitCheck: Boolean(counterAttack),
+        },
+    );
     if (counterAttack)
     {
         avoidance.chance = 100 - counterAttack.hitChance
@@ -1437,8 +1883,16 @@ export function previewTacticalAction(ctx, source, target, carrier, contacts = [
     // The bypass lets that much of the hit past Block, magic part included (Block soaks the whole hit; owner, 2026-10-25).
     const physicalHit = profiles.some((p, i) => p.camp === 'physical' && amounts[i] > 0);
     const bypass = riderGuardBypass([
-        ...(pierce && cfg.damageRiders.piercing ? [cfg.damageRiders.piercing] : []),
-        ...(physicalHit ? tagRidersFor(cfg, carrier, ctx) : []),
+        ...(pierce && cfg.damageRiders.piercing
+            ? [cfg.damageRiders.piercing]
+            : []),
+        ...(physicalHit
+            ? tagRidersFor(
+                cfg,
+                carrier,
+                ctx,
+            )
+            : []),
     ]);
     // rawAmounts: each contact's damage before the stance multiplier (the figure a stance break compares with Block).
     return {
@@ -1450,18 +1904,30 @@ export function previewTacticalAction(ctx, source, target, carrier, contacts = [
         amounts,
         knowledgeBonus,
         rawAmounts: contacts.map(contact =>
-            contact.effect === 'status' ? 0 : number(contact.amount)
+            contact.effect === 'status'
+                ? 0
+                : number(contact.amount)
         ),
         guardBefore,
-        guardBypass: !carrier?.combatReaction ? Math.min(amount, guardBefore, bypass) : 0,
+        guardBypass: !carrier?.combatReaction
+            ? Math.min(
+                amount,
+                guardBefore,
+                bypass,
+            )
+            : 0,
         smash: profiles.some(p => p.maneuver === 'smash')
             && target?.combatStance?.maneuver === 'defend',
         counterEligible: eligible,
-        counter: eligible ? structuredClone(counter) : null,
+        counter: eligible
+            ? structuredClone(counter)
+            : null,
         covered,
         counterDisabledAtStart: Boolean(control.counterDisabled),
         avoidance,
-        ...(counterAttack ? { counterAttack, avoidanceAmount } : {}),
+        ...(counterAttack
+            ? { counterAttack, avoidanceAmount }
+            : {}),
         hpLoss: 0,
         blocked: 0,
         wardResisted: 0,
@@ -1474,17 +1940,37 @@ export function previewTacticalAction(ctx, source, target, carrier, contacts = [
 }
 
 /** The preventing status (Invulnerability, Decoy) an action would spend on target, or null. */
-export function PreventionFor(ctx, target, carrier, amount)
+export function PreventionFor(
+    ctx,
+    target,
+    carrier,
+    amount,
+)
 {
     const profile = normalizedProfile(carrier);
-    return Avoidance.previewAvoidance(ctx, target, profile, amount).prevention;
+    return Avoidance.previewAvoidance(
+        ctx,
+        target,
+        profile,
+        amount,
+    ).prevention;
 }
 
 // The preview's avoidance names a prevention but never marks the receipt avoided, because
 // beginTacticalAction builds on this receipt and must still spend the stack itself.
-function profileAvoidancePreview(ctx, target, carrier, amount)
+function profileAvoidancePreview(
+    ctx,
+    target,
+    carrier,
+    amount,
+)
 {
-    const prevention = PreventionFor(ctx, target, carrier, amount);
+    const prevention = PreventionFor(
+        ctx,
+        target,
+        carrier,
+        amount,
+    );
     return prevention
         ? {
             chance: PREVENTED_CHANCE,
@@ -1500,13 +1986,27 @@ function unpreventedAvoidance()
 }
 
 /** Consume preparation once, before a seeded action-wide avoidance decision. */
-export function beginTacticalAction(ctx, source, target, carrier, contacts = [], options = {})
+export function beginTacticalAction(
+    ctx,
+    source,
+    target,
+    carrier,
+    contacts = [],
+    options = {},
+)
 {
     if (options.receipt?.begun)
     {
         return options.receipt;
     }
-    const receipt = previewTacticalAction(ctx, source, target, carrier, contacts, options);
+    const receipt = previewTacticalAction(
+        ctx,
+        source,
+        target,
+        carrier,
+        contacts,
+        options,
+    );
     receipt.begun = true;
     if (configuredCombat(ctx))
     {
@@ -1514,31 +2014,49 @@ export function beginTacticalAction(ctx, source, target, carrier, contacts = [],
         receipt.avoidance = unpreventedAvoidance();
     }
     // An insight contest replaces the hit roll (SPEC §17 Contests): one seeded contest per target per card play.
-    const contest = Hit.rollContestFor(ctx, source, target, carrier);
+    const contest = Hit.rollContestFor(
+        ctx,
+        source,
+        target,
+        carrier,
+    );
     if (contest)
     {
         receipt.contest = contest;
         receipt.avoided = !contest.passed;
         receipt.connected = contest.passed;
-        ctx.emit?.(contest.passed ? 'contestPassed' : 'contestFailed', {
-            sourceId: source?.id,
-            targetId: target?.id,
-            cardId: carrier?.cardId,
-            ...seats(ctx, source, target),
-            contest,
-            contestKind: contest.kind,
-            roll: contest.roll,
-            total: contest.total,
-            dc: contest.dc,
-            passed: contest.passed,
-        });
+        ctx.emit?.(
+            contest.passed
+                ? 'contestPassed'
+                : 'contestFailed',
+            {
+                sourceId: source?.id,
+                targetId: target?.id,
+                cardId: carrier?.cardId,
+                ...seats(
+                    ctx,
+                    source,
+                    target,
+                ),
+                contest,
+                contestKind: contest.kind,
+                roll: contest.roll,
+                total: contest.total,
+                dc: contest.dc,
+                passed: contest.passed,
+            },
+        );
         if (receipt.counterEligible && !receipt.avoided && !CounterStackRule(ctx, target))
         {
             target.combatCounter.charges = 0;
             SpendEnemyCounterBadge(ctx, target);
             ctx.emit?.('combatCounterConsumed', {
                 ...eventCarrier(target, receipt.counter.carrier),
-                ...seats(ctx, target, source),
+                ...seats(
+                    ctx,
+                    target,
+                    source,
+                ),
                 sourceId: target.id,
                 targetId: source?.id,
                 serial: receipt.counter.serial,
@@ -1548,7 +2066,14 @@ export function beginTacticalAction(ctx, source, target, carrier, contacts = [],
     }
     if (configuredCombat(ctx))
     {
-        ResolveProfileContacts(ctx, source, target, carrier, contacts, receipt);
+        ResolveProfileContacts(
+            ctx,
+            source,
+            target,
+            carrier,
+            contacts,
+            receipt,
+        );
         if (receipt.counterEligible && !receipt.avoided && !CounterStackRule(ctx, target))
         {
             target.combatCounter.charges = 0;
@@ -1562,12 +2087,22 @@ export function beginTacticalAction(ctx, source, target, carrier, contacts = [],
         }
         return receipt;
     }
-    const control = restrictions(ctx, target, options);
-    const counterAttack = Hit.resolveAttackHit(ctx, source, target, carrier, {
-        additionalTargets: options.additionalTargets ?? carrier?.additionalTargets ?? 0,
-        evadeDisabled: control.evadeDisabled,
-        suppressOutcomeEvent: true,
-    });
+    const control = restrictions(
+        ctx,
+        target,
+        options,
+    );
+    const counterAttack = Hit.resolveAttackHit(
+        ctx,
+        source,
+        target,
+        carrier,
+        {
+            additionalTargets: options.additionalTargets ?? carrier?.additionalTargets ?? 0,
+            evadeDisabled: control.evadeDisabled,
+            suppressOutcomeEvent: true,
+        },
+    );
     if (counterAttack)
     {
         receipt.counterAttack = counterAttack;
@@ -1600,7 +2135,11 @@ export function beginTacticalAction(ctx, source, target, carrier, contacts = [],
         SpendEnemyCounterBadge(ctx, target);
         ctx.emit?.('combatCounterConsumed', {
             ...eventCarrier(target, receipt.counter.carrier),
-            ...seats(ctx, target, source),
+            ...seats(
+                ctx,
+                target,
+                source,
+            ),
             sourceId: target.id,
             targetId: source?.id,
             serial: receipt.counter.serial,
@@ -1616,14 +2155,23 @@ export function beginTacticalAction(ctx, source, target, carrier, contacts = [],
             : hit
             ? 'Hit'
             : 'Missed';
-        ctx.emit?.(hit ? 'attackHit' : 'attackMissed', {
-            sourceId: source?.id,
-            targetId: target?.id,
-            ...seats(ctx, source, target),
-            ...counterAttack,
-            hit,
-            label,
-        });
+        ctx.emit?.(
+            hit
+                ? 'attackHit'
+                : 'attackMissed',
+            {
+                sourceId: source?.id,
+                targetId: target?.id,
+                ...seats(
+                    ctx,
+                    source,
+                    target,
+                ),
+                ...counterAttack,
+                hit,
+                label,
+            },
+        );
     }
 
     const groundedStatus = ctx.combatExpansionRules?.statuses?.interactions?.grounded || 'grounded';
@@ -1639,7 +2187,11 @@ export function beginTacticalAction(ctx, source, target, carrier, contacts = [],
     return receipt;
 }
 
-export function recordTacticalContact(receipt, { hpLoss = 0, blocked = 0, wardResisted = 0 } = {})
+export function recordTacticalContact(receipt, {
+    hpLoss = 0,
+    blocked = 0,
+    wardResisted = 0,
+} = {})
 {
     receipt.hpLoss += number(hpLoss);
     receipt.blocked += number(blocked);
@@ -1656,7 +2208,11 @@ export function recordTacticalStatus(receipt, pressure = {})
     return receipt;
 }
 
-function schoolReturnMultiplier(ctx, counter, incoming)
+function schoolReturnMultiplier(
+    ctx,
+    counter,
+    incoming,
+)
 {
     const school = counter.carrier?.combatProfile?.school;
     const cfg = expansionMatchupRules(ctx).counter;
@@ -1675,7 +2231,9 @@ function schoolReturnMultiplier(ctx, counter, incoming)
     {
         return cfg.schoolWeakMultiplier;
     }
-    return check('strong') ? cfg.schoolStrongMultiplier : 1;
+    return check('strong')
+        ? cfg.schoolStrongMultiplier
+        : 1;
 }
 
 /**
@@ -1690,7 +2248,13 @@ export function isSmashGuardBreak(receipt, target)
 }
 
 /** A Smash that breaks the target's last Guard. Reported even when the hit killed the target. */
-export function completeGuardBreak(ctx, source, target, carrier, receipt)
+export function completeGuardBreak(
+    ctx,
+    source,
+    target,
+    carrier,
+    receipt,
+)
 {
     if (!isSmashGuardBreak(receipt, target))
     {
@@ -1701,7 +2265,11 @@ export function completeGuardBreak(ctx, source, target, carrier, receipt)
     // The break is reported even with no bonus, and even when this hit killed
     // the target: Guard broke all the same. A dead target takes no bonus Poise.
     ctx.emit?.('combatGuardBroken', {
-        ...seats(ctx, source, target),
+        ...seats(
+            ctx,
+            source,
+            target,
+        ),
         targetId: target.id,
         sourceId: source?.id,
         poise: Math.max(0, number(amount)),
@@ -1709,18 +2277,31 @@ export function completeGuardBreak(ctx, source, target, carrier, receipt)
     if (amount > 0 && target?.alive)
     {
         ctx.enqueue?.({
-            effect: { op: 'poiseDamage', amount },
+            effect: {
+                op: 'poiseDamage',
+                amount,
+            },
             source,
             owner: source,
             target,
-            card: { ...carrier, combatReaction: true },
-            meta: { combatSmashBreak: true },
+            card: {
+                ...carrier,
+                combatReaction: true,
+            },
+            meta: {
+                combatSmashBreak: true,
+            },
         });
     }
 }
 
 // Reaction rules version 2: a Defend guard answers the first enemy hit that Block, Barrier or Ward reduced.
-function completeTraitGuard(ctx, source, target, receipt)
+function completeTraitGuard(
+    ctx,
+    source,
+    target,
+    receipt,
+)
 {
     const guard = target?.combatTraitGuard;
     if (!guard || ctx.reactionRulesVersion !== 2 || source?.kind !== 'enemy' || receipt.avoided)
@@ -1738,23 +2319,45 @@ function completeTraitGuard(ctx, source, target, receipt)
     }
     if (guard.poise > 0)
     {
-        Actions.dealPoiseDamage(ctx, source, guard.poise, { cause: 'trait:guard', source: target });
+        Actions.dealPoiseDamage(
+            ctx,
+            source,
+            guard.poise,
+            { cause: 'trait:guard', source: target },
+        );
     }
     if (guard.ward > 0)
     {
-        spendPersistentWard(ctx, source, guard.ward, { sourceId: target.id });
+        spendPersistentWard(
+            ctx,
+            source,
+            guard.ward,
+            { sourceId: target.id },
+        );
     }
 }
 
 /** Root finalizes only after all direct contacts, pressure, and impact. */
-export function completeTacticalAction(ctx, source, target, carrier, receipt, options = {})
+export function completeTacticalAction(
+    ctx,
+    source,
+    target,
+    carrier,
+    receipt,
+    options = {},
+)
 {
     if (!receipt || receipt.completed)
     {
         return [];
     }
     receipt.completed = true;
-    completeTraitGuard(ctx, source, target, receipt);
+    completeTraitGuard(
+        ctx,
+        source,
+        target,
+        receipt,
+    );
     const queue = [];
     let returnCarrier = receipt.counter?.carrier;
     const enqueue = effect =>
@@ -1783,7 +2386,9 @@ export function completeTacticalAction(ctx, source, target, carrier, receipt, op
                     receipt.counter.carrier.reactionDepth || 0,
                     carrier?.reactionDepth || 0,
                 ),
-                ...(effect.op === 'wardDamage' ? { combatWardEdgeApplied: true } : {}),
+                ...(effect.op === 'wardDamage'
+                    ? { combatWardEdgeApplied: true }
+                    : {}),
             },
             meta: {
                 combatCounterReaction: true,
@@ -1793,7 +2398,13 @@ export function completeTacticalAction(ctx, source, target, carrier, receipt, op
         queue.push(action);
         // Returns resolve as one action-wide attack even when optional reactions are off.
     };
-    completeGuardBreak(ctx, source, target, carrier, receipt);
+    completeGuardBreak(
+        ctx,
+        source,
+        target,
+        carrier,
+        receipt,
+    );
     const counter = receipt.counter;
     // Core 2: a Poise break on the covered hit clears the Counter, but that hit still answers.
     const stillPrepared = counter && (target?.combatCounter?.serial === counter.serial
@@ -1802,7 +2413,11 @@ export function completeTacticalAction(ctx, source, target, carrier, receipt, op
     {
         delete target.combatCounterStaggered;
     }
-    const blocked = restrictions(ctx, target, options).counterDisabled
+    const blocked = restrictions(
+        ctx,
+        target,
+        options,
+    ).counterDisabled
         || receipt.counterDisabledAtStart;
     const unreflectable = receipt.profiles.some(p => hasTrait(p, 'unreflectable'));
     // Mitigation may round a positive incoming contact down to zero. Coverage
@@ -1820,7 +2435,11 @@ export function completeTacticalAction(ctx, source, target, carrier, receipt, op
         || (!counterRuleActive(ctx)
             && (receipt.hpLoss > 0 || receipt.statusAccepted > 0 || !resistedPayload))
         || (!CounterStackRule(ctx, target) && counterReturnSpent(target)
-            && !paidCounterContact(ctx, carrier, counter))
+            && !paidCounterContact(
+                ctx,
+                carrier,
+                counter,
+            ))
     )
     {
         return queue;
@@ -1845,11 +2464,20 @@ export function completeTacticalAction(ctx, source, target, carrier, receipt, op
         }
     }
     // Reaction rules version 2: Counterstrike scales the authored payload first; SPEC §4.8's return formulas run after.
-    const trait = ctx.reactionRulesVersion === 2 ? counter.carrier?.traitValues || {} : {};
+    const trait = ctx.reactionRulesVersion === 2
+        ? counter.carrier?.traitValues || {}
+        : {};
     const strike = trait.counterstrike
-        ? counterstrikePct(ctx, 'counter', stanceManeuverOf(source, receipt.profile?.maneuver))
+        ? counterstrikePct(
+            ctx,
+            'counter',
+            stanceManeuverOf(source, receipt.profile?.maneuver),
+        )
         : null;
-    const scale = value => strike === null ? value : counterstrikeAmount(value, strike);
+    const scale = value =>
+        strike === null
+            ? value
+            : counterstrikeAmount(value, strike);
     const payload = {
         hp: scale(number(counter.payload.hp)),
         poise: scale(number(counter.payload.poise)),
@@ -1898,16 +2526,22 @@ export function completeTacticalAction(ctx, source, target, carrier, receipt, op
     let counterBreakdown = null, cardHits = null;
     if (counterRuleActive(ctx))
     {
-        const core = counterReturnForReceipt(ctx, receipt, {
-            stacks: CounterReturnStacks(ctx, target),
-            base: number(counter.payload.hp),
-            owner: target,
-        });
+        const core = counterReturnForReceipt(
+            ctx,
+            receipt,
+            {
+                stacks: CounterReturnStacks(ctx, target),
+                base: number(counter.payload.hp),
+                owner: target,
+            },
+        );
         // The authored Ward return and Flux are not part of the Core rule (owner 2026-10-19): a spell Counter returns HP and Poise only.
         payload.hp = core.hp;
         payload.poise = core.poise;
         counterBreakdown = {
-            counterBase: number(counter.payload.hp) * (core.hits ? core.hits.length : 1),
+            counterBase: number(counter.payload.hp) * (core.hits
+                ? core.hits.length
+                : 1),
             counterStacks: CounterReturnStacks(ctx, target),
             counterIncoming: core.incoming,
             counterStackShare: core.stackShare,
@@ -1926,13 +2560,21 @@ export function completeTacticalAction(ctx, source, target, carrier, receipt, op
         // Card-stack rule (owner 2026-11-15): every answered hit spends consumePerHit stacks; the charge ends with the last stack.
         if (cardHits)
         {
-            SpendCounterStacks(ctx, target, core.consumed);
+            SpendCounterStacks(
+                ctx,
+                target,
+                core.consumed,
+            );
             if (!(target.counterStacks > 0) && target.combatCounter?.serial === counter.serial)
             {
                 target.combatCounter.charges = 0;
                 ctx.emit?.('combatCounterConsumed', {
                     ...eventCarrier(target, counter.carrier),
-                    ...seats(ctx, target, source),
+                    ...seats(
+                        ctx,
+                        target,
+                        source,
+                    ),
                     sourceId: target.id,
                     targetId: source?.id,
                     serial: counter.serial,
@@ -1953,8 +2595,16 @@ export function completeTacticalAction(ctx, source, target, carrier, receipt, op
     }
     const schoolEffect = counter.schoolEffect;
     const edges = receipt.profiles.filter((profile, index) => receipt.covered[index])
-        .map(profile => schoolReturnMultiplier(ctx, counter, profile));
-    const schoolEdge = edges.some(edge => edge < 1) ? Math.min(...edges) : Math.max(1, ...edges);
+        .map(profile =>
+            schoolReturnMultiplier(
+                ctx,
+                counter,
+                profile,
+            )
+        );
+    const schoolEdge = edges.some(edge => edge < 1)
+        ? Math.min(...edges)
+        : Math.max(1, ...edges);
     if (!coreFixed && schoolEffect && schoolEffect in payload && schoolEffect !== 'ward')
     {
         payload[schoolEffect] = Math.floor(payload[schoolEffect] * schoolEdge);
@@ -1978,15 +2628,23 @@ export function completeTacticalAction(ctx, source, target, carrier, receipt, op
             ))
     )
     {
-        payload.poise = payload.poise > 0 ? 2 * payload.poise : trait.impact;
+        payload.poise = payload.poise > 0
+            ? 2 * payload.poise
+            : trait.impact;
     }
     if (!(coreFixed && isSpellCounter(counter.carrier)) && trait.flux > 0)
     {
-        payload.ward = payload.ward > 0 ? 2 * payload.ward : trait.flux;
+        payload.ward = payload.ward > 0
+            ? 2 * payload.ward
+            : trait.flux;
     }
     const event = {
         ...eventCarrier(target, counter.carrier),
-        ...seats(ctx, target, source),
+        ...seats(
+            ctx,
+            target,
+            source,
+        ),
         sourceId: target.id,
         targetId: source.id,
         amount: payload.hp,
@@ -2036,11 +2694,15 @@ export function completeTacticalAction(ctx, source, target, carrier, receipt, op
     }
     if (queue.length)
     {
-        const group = enqueueExpandedAction(ctx, queue, {
-            source: target,
-            target: source,
-            carrier: queue[0].card,
-        });
+        const group = enqueueExpandedAction(
+            ctx,
+            queue,
+            {
+                source: target,
+                target: source,
+                carrier: queue[0].card,
+            },
+        );
         if (group)
         {
             group.counterReturn = event;
@@ -2072,7 +2734,10 @@ export function decayStanceRoundStart(ctx)
                 },
             }),
         )
-        : [{ entity: ctx.player, context: ctx }];
+        : [{
+            entity: ctx.player,
+            context: ctx,
+        }];
     rows.push(
         ...(ctx.enemies || []).map(entity => ({
             entity,
@@ -2094,7 +2759,12 @@ export function decayStanceRoundStart(ctx)
         {
             if (entity.statuses?.[status]?.stacks > 0)
             {
-                removeStatus(context, entity, status, { amount, reason: 'roundStart' });
+                removeStatus(
+                    context,
+                    entity,
+                    status,
+                    { amount, reason: 'roundStart' },
+                );
             }
         }
     }

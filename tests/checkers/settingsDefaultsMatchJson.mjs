@@ -66,7 +66,12 @@ function configuredValue(configs, mapping)
     return String(value);
 }
 
-function settingResult(row, settings, configs, mapping)
+function settingResult(
+    row,
+    settings,
+    configs,
+    mapping,
+)
 {
     const result = {
         name: row.key,
@@ -102,7 +107,14 @@ export function Check({ configs, criteria })
     const mappings = criteria.settings ?? {};
     const rows = settingRows(mappings, criteria.mappedOnly === true);
     const settings = freshSettings();
-    const checked = rows.map(row => settingResult(row, settings, configs, mappings[row.key]));
+    const checked = rows.map(row =>
+        settingResult(
+            row,
+            settings,
+            configs,
+            mappings[row.key],
+        )
+    );
     return [
         ...checked,
         ...orphanResults(rows, mappings),

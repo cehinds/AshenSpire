@@ -37,7 +37,11 @@ function shopFilterOn(shops)
 }
 
 // The class list a source draws from, or null when the JSON leaves class pools open.
-function classList(rules, classId, source)
+function classList(
+    rules,
+    classId,
+    source,
+)
 {
     const pools = rules.rewards.classPools;
     if (pools?.enabled !== true || pools.mode !== CLASS_LIST_MODE)
@@ -54,9 +58,18 @@ function classList(rules, classId, source)
         : null;
 }
 
-function poolProblem(rules, classId, source, card)
+function poolProblem(
+    rules,
+    classId,
+    source,
+    card,
+)
 {
-    const list = classList(rules, classId, source);
+    const list = classList(
+        rules,
+        classId,
+        source,
+    );
     const colorlessAllowed = rules.rewards.classPools?.includeColorlessFallback === true
         && card.class === COLORLESS_CLASS;
     if (list)
@@ -70,10 +83,19 @@ function poolProblem(rules, classId, source, card)
         : `${card.id} belongs to class ${card.class}`;
 }
 
-function cardProblems(rules, context, card)
+function cardProblems(
+    rules,
+    context,
+    card,
+)
 {
     const eligibility = rules.rewards.eligibility ?? {};
-    const problems = [poolProblem(rules, context.classId, context.source, card)];
+    const problems = [poolProblem(
+        rules,
+        context.classId,
+        context.source,
+        card,
+    )];
     if ((eligibility.excludeCardIds ?? []).includes(card.id))
     {
         problems.push(`${card.id} is in eligibility.excludeCardIds`);
@@ -117,24 +139,46 @@ function combatCountProblem(rules, offer)
         : '';
 }
 
-function countProblem(rules, source, offer)
+function countProblem(
+    rules,
+    source,
+    offer,
+)
 {
     return source === SHOP_SOURCE
         ? shopCountProblem(rules, offer)
         : combatCountProblem(rules, offer);
 }
 
-function offerResult(rules, context, offer)
+function offerResult(
+    rules,
+    context,
+    offer,
+)
 {
     const cards = offer.options
         .filter(option => option.kind === CARD_KIND)
         .map(option => context.registries.cards.get(option.id) ?? { id: option.id });
     const problems = [
-        countProblem(rules, context.source, offer),
-        ...cards.flatMap(card => cardProblems(rules, context, card)),
+        countProblem(
+            rules,
+            context.source,
+            offer,
+        ),
+        ...cards.flatMap(card =>
+            cardProblems(
+                rules,
+                context,
+                card,
+            )
+        ),
     ].filter(Boolean);
     return {
-        name: [context.classId, context.label, `seed ${context.seed}`].join(NAME_SEPARATOR),
+        name: [
+            context.classId,
+            context.label,
+            `seed ${context.seed}`,
+        ].join(NAME_SEPARATOR),
         ok: problems.length === 0,
         detail: problems.join(DETAIL_JOINER),
     };
@@ -146,12 +190,18 @@ function unlockedMeta(profileId, unlocks)
     const completedRunIds = unlocks.sequence.map((_, index) => `${RUN_ID_PREFIX}${index}`);
     return {
         gameProfileUnlocks: {
-            [profileId]: { completedRunIds },
+            [profileId]: {
+                completedRunIds,
+            },
         },
     };
 }
 
-function freshRun(game, classId, seed)
+function freshRun(
+    game,
+    classId,
+    seed,
+)
 {
     return createRunState({
         seed,
@@ -170,16 +220,35 @@ function ownedIds(run, criteria)
     return new Set([...runIds, ...(criteria.plantedOwnedCardIds ?? [])]);
 }
 
-function combatResults(game, rules, criteria, classId, seed)
+function combatResults(
+    game,
+    rules,
+    criteria,
+    classId,
+    seed,
+)
 {
     return criteria.pools.map((pool) =>
     {
-        const run = freshRun(game, classId, seed);
-        const offer = gameProfileRewardOffers(game.registries, run, createRng(seed), {
-            offerId: [OFFER_PREFIX, COMBAT_SOURCE, pool].join(NAME_SEPARATOR),
-            source: COMBAT_SOURCE,
-            pool,
-        });
+        const run = freshRun(
+            game,
+            classId,
+            seed,
+        );
+        const offer = gameProfileRewardOffers(
+            game.registries,
+            run,
+            createRng(seed),
+            {
+                offerId: [
+                    OFFER_PREFIX,
+                    COMBAT_SOURCE,
+                    pool,
+                ].join(NAME_SEPARATOR),
+                source: COMBAT_SOURCE,
+                pool,
+            },
+        );
         const context = {
             registries: game.registries,
             classId,
@@ -188,16 +257,35 @@ function combatResults(game, rules, criteria, classId, seed)
             label: `${COMBAT_SOURCE}:${pool}`,
             owned: ownedIds(run, criteria),
         };
-        return offerResult(rules, context, offer);
+        return offerResult(
+            rules,
+            context,
+            offer,
+        );
     });
 }
 
-function shopResult(game, rules, criteria, classId, seed)
+function shopResult(
+    game,
+    rules,
+    criteria,
+    classId,
+    seed,
+)
 {
-    const run = freshRun(game, classId, seed);
-    const stock = gameProfileShopStock(game.registries, run, createRng(seed), {
-        shopId: criteria.shopId,
-    });
+    const run = freshRun(
+        game,
+        classId,
+        seed,
+    );
+    const stock = gameProfileShopStock(
+        game.registries,
+        run,
+        createRng(seed),
+        {
+            shopId: criteria.shopId,
+        },
+    );
     const context = {
         registries: game.registries,
         classId,
@@ -206,7 +294,11 @@ function shopResult(game, rules, criteria, classId, seed)
         label: `${SHOP_SOURCE}:${criteria.shopId}`,
         owned: ownedIds(run, criteria),
     };
-    return offerResult(rules, context, stock);
+    return offerResult(
+        rules,
+        context,
+        stock,
+    );
 }
 
 function loadGame(profileId, unlocks)
@@ -234,8 +326,20 @@ export function Check({ configs, criteria })
     {
         for (const seed of seedList(criteria.seeds))
         {
-            results.push(...combatResults(game, rules, criteria, classId, seed));
-            results.push(shopResult(game, rules, criteria, classId, seed));
+            results.push(...combatResults(
+                game,
+                rules,
+                criteria,
+                classId,
+                seed,
+            ));
+            results.push(shopResult(
+                game,
+                rules,
+                criteria,
+                classId,
+                seed,
+            ));
         }
     }
     return results;

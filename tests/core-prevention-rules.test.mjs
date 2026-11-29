@@ -31,15 +31,19 @@ function counterSetting(plantCase)
 
 function openCase(plantCase)
 {
-    return OpenCoreFight(REGISTRIES, PLANT, {
-        enemyId: PLANT.enemyId,
-        enemyStatuses: [
-            ...Planted(PLANT.status, plantCase.stacks),
-            ...Planted(PLANT.evadeStatus, plantCase.evade),
-        ],
-        prevention: PLANT.rules[plantCase.rules],
-        counter: counterSetting(plantCase),
-    });
+    return OpenCoreFight(
+        REGISTRIES,
+        PLANT,
+        {
+            enemyId: PLANT.enemyId,
+            enemyStatuses: [
+                ...Planted(PLANT.status, plantCase.stacks),
+                ...Planted(PLANT.evadeStatus, plantCase.evade),
+            ],
+            prevention: PLANT.rules[plantCase.rules],
+            counter: counterSetting(plantCase),
+        },
+    );
 }
 
 function stacksOf(entity, status)
@@ -47,12 +51,24 @@ function stacksOf(entity, status)
     return entity.statuses?.[status]?.stacks ?? 0;
 }
 
-function assertSpent(plantCase, holder, label)
+function assertSpent(
+    plantCase,
+    holder,
+    label,
+)
 {
     const spent = plantCase.stacks - stacksOf(holder, PLANT.status);
     const evadeSpent = plantCase.evade - stacksOf(holder, PLANT.evadeStatus);
-    assert.equal(spent, plantCase.stacksSpent, `${label}: Invulnerability stacks spent`);
-    assert.equal(evadeSpent, plantCase.evadeSpent, `${label}: Evade stacks spent`);
+    assert.equal(
+        spent,
+        plantCase.stacksSpent,
+        `${label}: Invulnerability stacks spent`,
+    );
+    assert.equal(
+        evadeSpent,
+        plantCase.evadeSpent,
+        `${label}: Evade stacks spent`,
+    );
 }
 
 function liveLanded(receipt, hits)
@@ -67,7 +83,11 @@ function previewLanded(damages)
     return damages.map(damage => damage > 0);
 }
 
-function wholeActionPreview(combat, enemy, plantCase)
+function wholeActionPreview(
+    combat,
+    enemy,
+    plantCase,
+)
 {
     const state = damagePreviewState(combat, enemy);
     const preview = previewDamageHits(
@@ -87,7 +107,11 @@ function wholeActionPreview(combat, enemy, plantCase)
 }
 
 // The Counter forecast prices each hit in its own call on one shared state.
-function hitByHitPreview(combat, enemy, plantCase)
+function hitByHitPreview(
+    combat,
+    enemy,
+    plantCase,
+)
 {
     const state = damagePreviewState(combat, enemy);
     const damages = Array.from({ length: plantCase.hits }, () =>
@@ -110,16 +134,22 @@ function hitByHitPreview(combat, enemy, plantCase)
 // A player's start Evade wears off before the enemy acts, so the forecast's Evade is set held now.
 function openPlayerHolder(forecast)
 {
-    const combat = OpenCoreFight(REGISTRIES, PLANT, {
-        enemyId: PLANT.enemyId,
-        playerStatuses: Planted(PLANT.status, forecast.stacks),
-        prevention: PLANT.rules[forecast.rules],
-    });
+    const combat = OpenCoreFight(
+        REGISTRIES,
+        PLANT,
+        {
+            enemyId: PLANT.enemyId,
+            playerStatuses: Planted(PLANT.status, forecast.stacks),
+            prevention: PLANT.rules[forecast.rules],
+        },
+    );
     if (forecast.evade > 0)
     {
         combat.player.statuses = {
             ...combat.player.statuses,
-            [PLANT.evadeStatus]: { stacks: forecast.evade },
+            [PLANT.evadeStatus]: {
+                stacks: forecast.evade,
+            },
         };
     }
     return combat;
@@ -131,10 +161,19 @@ for (const forecast of PLANT.forecasts.cases)
     {
         const combat = openPlayerHolder(forecast);
         const enemy = combat.enemies[0];
-        const projected = projectEnemyIntentDamage(combat, enemy, enemy.intent, {
-            hits: forecast.hits,
-        }).projectedDamage;
-        assert.equal(projected.max > 0, forecast.intentLoses, 'forecast HP lost');
+        const projected = projectEnemyIntentDamage(
+            combat,
+            enemy,
+            enemy.intent,
+            {
+                hits: forecast.hits,
+            },
+        ).projectedDamage;
+        assert.equal(
+            projected.max > 0,
+            forecast.intentLoses,
+            'forecast HP lost',
+        );
         assert.equal(
             stacksOf(combat.player, PLANT.status),
             forecast.stacks,
@@ -146,9 +185,21 @@ for (const forecast of PLANT.forecasts.cases)
     {
         const combat = openPlayerHolder(forecast);
         const enemy = combat.enemies[0];
-        const read = CounterPreviewAgainst(combat, enemy, previewIntent(combat, enemy.id));
-        assert.equal(read.uncovered, true, 'a missed hit priced a Counter return');
-        assert.equal(read.prevented ?? null, forecast.counterPrevented, 'status that took the hit');
+        const read = CounterPreviewAgainst(
+            combat,
+            enemy,
+            previewIntent(combat, enemy.id),
+        );
+        assert.equal(
+            read.uncovered,
+            true,
+            'a missed hit priced a Counter return',
+        );
+        assert.equal(
+            read.prevented ?? null,
+            forecast.counterPrevented,
+            'status that took the hit',
+        );
     });
 }
 
@@ -162,14 +213,28 @@ for (const counterCase of PLANT.counterReturn.cases)
         const contacts = Array.from({ length: counterReturn.hits }, () => ({
             amount: PLANT.amount,
         }));
-        const receipt = beginTacticalAction(combat, combat.player, enemy, CARRIER, contacts);
+        const receipt = beginTacticalAction(
+            combat,
+            combat.player,
+            enemy,
+            CARRIER,
+            contacts,
+        );
         receipt.covered = Array(counterReturn.hits).fill(true);
-        const answer = counterReturnForReceipt(combat, receipt, {
-            stacks: counterReturn.counterStacks,
-            base: 0,
-            owner: enemy,
-        });
-        assert.equal(answer.incoming, counterCase.answered * PLANT.amount, 'contacts answered');
+        const answer = counterReturnForReceipt(
+            combat,
+            receipt,
+            {
+                stacks: counterReturn.counterStacks,
+                base: 0,
+                owner: enemy,
+            },
+        );
+        assert.equal(
+            answer.incoming,
+            counterCase.answered * PLANT.amount,
+            'contacts answered',
+        );
     });
 }
 
@@ -177,13 +242,21 @@ for (const counterCase of PLANT.counterReturn.cases)
 function evadedForecast(forecastCase, evade)
 {
     const plan = PLANT.counterEvadedForecast;
-    const combat = OpenCoreFight(REGISTRIES, PLANT, {
-        enemyId: PLANT.enemyId,
-        counter: { answerEvadedHits: forecastCase.answerEvadedHits },
-    });
+    const combat = OpenCoreFight(
+        REGISTRIES,
+        PLANT,
+        {
+            enemyId: PLANT.enemyId,
+            counter: {
+                answerEvadedHits: forecastCase.answerEvadedHits,
+            },
+        },
+    );
     combat.player.statuses = {
         ...combat.player.statuses,
-        [PLANT.evadeStatus]: { stacks: evade },
+        [PLANT.evadeStatus]: {
+            stacks: evade,
+        },
     };
     combat.reactionRules = {
         ...combat.reactionRules,
@@ -194,7 +267,11 @@ function evadedForecast(forecastCase, evade)
         ...enemy.intent,
         hits: plan.hits,
     };
-    return CounterPreviewAgainst(combat, enemy, previewIntent(combat, enemy.id));
+    return CounterPreviewAgainst(
+        combat,
+        enemy,
+        previewIntent(combat, enemy.id),
+    );
 }
 
 for (const forecastCase of PLANT.counterEvadedForecast.cases)
@@ -204,7 +281,11 @@ for (const forecastCase of PLANT.counterEvadedForecast.cases)
         const plan = PLANT.counterEvadedForecast;
         const everyHit = evadedForecast(forecastCase, 0).incoming;
         const read = evadedForecast(forecastCase, plan.evade);
-        assert.equal(read.incoming, everyHit * forecastCase.pricedHits / plan.hits, 'hits priced');
+        assert.equal(
+            read.incoming,
+            everyHit * forecastCase.pricedHits / plan.hits,
+            'hits priced',
+        );
     });
 }
 
@@ -230,17 +311,29 @@ for (const status of Object.keys(preventionTooltips))
 
 test('a new fight reads the shipped answerEvadedHits value', () =>
 {
-    const combat = OpenCoreFight(REGISTRIES, PLANT, { enemyId: PLANT.enemyId });
+    const combat = OpenCoreFight(
+        REGISTRIES,
+        PLANT,
+        { enemyId: PLANT.enemyId },
+    );
     const shipped = combatExpansionMatchups.counter.answerEvadedHits;
     assert.equal(CounterAnswersEvadedHits(combat), shipped);
 });
 
 test('a fight saved before answerEvadedHits keeps answering evaded hits', () =>
 {
-    const combat = OpenCoreFight(REGISTRIES, PLANT, { enemyId: PLANT.enemyId });
+    const combat = OpenCoreFight(
+        REGISTRIES,
+        PLANT,
+        { enemyId: PLANT.enemyId },
+    );
     const rules = combat.combatExpansionRules;
     const { answerEvadedHits, ...savedCounter } = rules.matchups.counter;
-    assert.equal(typeof answerEvadedHits, 'boolean', 'the new fight carries the key');
+    assert.equal(
+        typeof answerEvadedHits,
+        'boolean',
+        'the new fight carries the key',
+    );
     combat.combatExpansionRules = {
         ...rules,
         matchups: {
@@ -265,9 +358,23 @@ for (const plantCase of PLANT.cases)
         const combat = openCase(plantCase);
         const enemy = combat.enemies[0];
         const contacts = caseContacts(plantCase);
-        const receipt = beginTacticalAction(combat, combat.player, enemy, CARRIER, contacts);
-        assert.deepEqual(liveLanded(receipt, plantCase.hits), plantCase.landed, 'hits that land');
-        assertSpent(plantCase, enemy, 'live');
+        const receipt = beginTacticalAction(
+            combat,
+            combat.player,
+            enemy,
+            CARRIER,
+            contacts,
+        );
+        assert.deepEqual(
+            liveLanded(receipt, plantCase.hits),
+            plantCase.landed,
+            'hits that land',
+        );
+        assertSpent(
+            plantCase,
+            enemy,
+            'live',
+        );
     });
 
     const previews = plantCase.liveOnly
@@ -279,11 +386,27 @@ for (const plantCase of PLANT.cases)
         {
             const combat = openCase(plantCase);
             const enemy = combat.enemies[0];
-            const { state, damages } = preview(combat, enemy, plantCase);
-            assert.deepEqual(previewLanded(damages), plantCase.landed, 'hits the preview lands');
-            assertSpent(plantCase, state.defender, 'preview');
+            const { state, damages } = preview(
+                combat,
+                enemy,
+                plantCase,
+            );
+            assert.deepEqual(
+                previewLanded(damages),
+                plantCase.landed,
+                'hits the preview lands',
+            );
+            assertSpent(
+                plantCase,
+                state.defender,
+                'preview',
+            );
             const liveStacks = stacksOf(enemy, PLANT.status);
-            assert.equal(liveStacks, plantCase.stacks, 'the preview spent a live stack');
+            assert.equal(
+                liveStacks,
+                plantCase.stacks,
+                'the preview spent a live stack',
+            );
         });
     }
 }

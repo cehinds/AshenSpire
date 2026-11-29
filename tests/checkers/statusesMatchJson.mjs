@@ -30,20 +30,40 @@ const Fields = Object.freeze({
     burst: 'burst',
 });
 
-function composed(data, catalog, where)
+function composed(
+    data,
+    catalog,
+    where,
+)
 {
     return catalog
-        ? ProjectFeatureParts(data, catalog, where)
+        ? ProjectFeatureParts(
+            data,
+            catalog,
+            where,
+        )
         : data;
 }
 
 // The status rows a Core fight reads: each statuses.json row with its Core override over it.
-function jsonStatuses(configs, root, criteria)
+function jsonStatuses(
+    configs,
+    root,
+    criteria,
+)
 {
     const loaded = LoadFeatureCatalog(join(root, criteria.featureSourceDir));
     const catalog = loaded?.catalog ?? null;
-    const rows = composed(SingleData(configs, STATUSES_CONFIG), catalog, STATUSES_CONFIG);
-    const fixCore = composed(SingleData(configs, FIX_CORE_CONFIG), catalog, FIX_CORE_CONFIG);
+    const rows = composed(
+        SingleData(configs, STATUSES_CONFIG),
+        catalog,
+        STATUSES_CONFIG,
+    );
+    const fixCore = composed(
+        SingleData(configs, FIX_CORE_CONFIG),
+        catalog,
+        FIX_CORE_CONFIG,
+    );
     const overrides = fixCore.statuses?.overrides ?? {};
     return rows.map(row => ({
         ...row,
@@ -57,7 +77,11 @@ function expectedBurst(proc, maxHp)
     return Math.max(proc.burstMin, Math.min(proc.burstMax, share));
 }
 
-function fightWith(registries, criteria, holder)
+function fightWith(
+    registries,
+    criteria,
+    holder,
+)
 {
     const run = createRunState({
         registries,
@@ -80,34 +104,72 @@ function holderLabel(holder)
         + `${LABEL_SEPARATOR}${FLOOR_PREFIX}${holder.floor}`;
 }
 
-function isEventOn(event, type, holder, statusId)
+function isEventOn(
+    event,
+    type,
+    holder,
+    statusId,
+)
 {
     return event.type === type && event.targetId === holder.id && event.status === statusId;
 }
 
 // The stacks each application landed on the holder, weakness bonuses included.
-function landedStacks(events, holder, statusId)
+function landedStacks(
+    events,
+    holder,
+    statusId,
+)
 {
     return events
-        .filter(event => isEventOn(event, APPLIED_EVENT, holder, statusId))
+        .filter(event =>
+            isEventOn(
+                event,
+                APPLIED_EVENT,
+                holder,
+                statusId,
+            )
+        )
         .map(event => event.stacks);
 }
 
 // Applies one stack at a time until the meter bursts; returns the burst event and the stacks
 // landed before it, or null.
-function firstBurst(combat, holder, statusId, stackLimit)
+function firstBurst(
+    combat,
+    holder,
+    statusId,
+    stackLimit,
+)
 {
     const start = combat.eventLog.length;
     for (let applied = 0; applied < stackLimit; applied++)
     {
-        applyStatus(combat, holder, statusId, STACKS_PER_APPLICATION, combat.player);
+        applyStatus(
+            combat,
+            holder,
+            statusId,
+            STACKS_PER_APPLICATION,
+            combat.player,
+        );
         const events = combat.eventLog.slice(start);
-        const burst = events.find(event => isEventOn(event, BURST_EVENT, holder, statusId));
+        const burst = events.find(event =>
+            isEventOn(
+                event,
+                BURST_EVENT,
+                holder,
+                statusId,
+            )
+        );
         if (burst)
         {
             return {
                 burst,
-                landed: landedStacks(events, holder, statusId),
+                landed: landedStacks(
+                    events,
+                    holder,
+                    statusId,
+                ),
             };
         }
     }
@@ -126,7 +188,11 @@ function expectedFill(landed, threshold)
     return totals.find(total => total >= threshold) ?? null;
 }
 
-function result(name, actual, expected)
+function result(
+    name,
+    actual,
+    expected,
+)
 {
     return {
         name,
@@ -135,12 +201,26 @@ function result(name, actual, expected)
     };
 }
 
-function holderResults(registries, criteria, status, holder)
+function holderResults(
+    registries,
+    criteria,
+    status,
+    holder,
+)
 {
     const prefix = `${status.id}${NAME_SEPARATOR}${holderLabel(holder)}${NAME_SEPARATOR}`;
-    const combat = fightWith(registries, criteria, holder);
+    const combat = fightWith(
+        registries,
+        criteria,
+        holder,
+    );
     const [enemy] = combat.enemies;
-    const fill = firstBurst(combat, enemy, status.id, criteria.stackLimit);
+    const fill = firstBurst(
+        combat,
+        enemy,
+        status.id,
+        criteria.stackLimit,
+    );
     if (!fill)
     {
         return Object.values(Fields).map(field => ({
@@ -163,7 +243,11 @@ function holderResults(registries, criteria, status, holder)
     ];
 }
 
-function statusResults(registries, criteria, status)
+function statusResults(
+    registries,
+    criteria,
+    status,
+)
 {
     if (!registries.statuses.has(status.id))
     {
@@ -174,7 +258,14 @@ function statusResults(registries, criteria, status)
         })));
     }
     return criteria.holders
-        .flatMap(holder => holderResults(registries, criteria, status, holder));
+        .flatMap(holder =>
+            holderResults(
+                registries,
+                criteria,
+                status,
+                holder,
+            )
+        );
 }
 
 function validatedCriteria(criteria)
@@ -195,11 +286,25 @@ function validatedCriteria(criteria)
     }
 }
 
-export function Check({ configs, criteria, root })
+export function Check({
+    configs,
+    criteria,
+    root,
+})
 {
     validatedCriteria(criteria);
     const registries = GameRegistries(configs, GAME_CONFIG);
-    return jsonStatuses(configs, root, criteria)
+    return jsonStatuses(
+        configs,
+        root,
+        criteria,
+    )
         .filter(status => status.proc)
-        .flatMap(status => statusResults(registries, criteria, status));
+        .flatMap(status =>
+            statusResults(
+                registries,
+                criteria,
+                status,
+            )
+        );
 }

@@ -54,6 +54,10 @@ export function RegisterSuiteLane(lane)
 {
     for (const { id, suite } of SuitesInLane(LoadRegistry(), lane))
     {
-        registerOutcome(RunSuite(id, suite, ROOT));
+        registerOutcome(RunSuite(
+            id,
+            suite,
+            ROOT,
+        ));
     }
 }

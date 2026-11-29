@@ -5,12 +5,34 @@ import { preventionTooltips } from './generated/preventionTooltips.js';
 
 export const combatStatusRules = {
     version: 2,
-    recovery: { base: 30, minimum: 5, maximum: 80, stackPenalty: 10, pendingRemoval: 0.25 },
+    recovery: {
+        base: 30,
+        minimum: 5,
+        maximum: 80,
+        stackPenalty: 10,
+        pendingRemoval: 0.25,
+    },
     profiles: {
-        bodily: { constitution: 1, wisdom: 0, intelligence: 0 },
-        elemental: { constitution: 0.5, wisdom: 0, intelligence: 0.5 },
-        mental: { constitution: 0, wisdom: 0.75, intelligence: 0.25 },
-        curse: { constitution: 0, wisdom: 0.5, intelligence: 0.5 },
+        bodily: {
+            constitution: 1,
+            wisdom: 0,
+            intelligence: 0,
+        },
+        elemental: {
+            constitution: 0.5,
+            wisdom: 0,
+            intelligence: 0.5,
+        },
+        mental: {
+            constitution: 0,
+            wisdom: 0.75,
+            intelligence: 0.25,
+        },
+        curse: {
+            constitution: 0,
+            wisdom: 0.5,
+            intelligence: 0.5,
+        },
     },
     statuses: {
         bleed: {
@@ -39,7 +61,9 @@ export const combatStatusRules = {
             activeThreshold: 4,
             cap: 3,
             chanceRecovery: true,
-            grants: { chilled: 1 },
+            grants: {
+                chilled: 1,
+            },
         },
         burn: {
             camp: 'spell',
@@ -163,7 +187,10 @@ export const combatStatusRules = {
         rangedEvade: 4,
         standCost: 1,
     },
-    frozen: { status: 'frozen', actionLoss: 1 },
+    frozen: {
+        status: 'frozen',
+        actionLoss: 1,
+    },
     interactions: {
         frostGauge: 'frost',
         frozen: 'frozen',
@@ -175,7 +202,9 @@ export const combatStatusRules = {
         concealment: 'concealed',
         chilledBluntPercent: 25,
     },
-    restoration: { alterationCombatCap: 1 },
+    restoration: {
+        alterationCombatCap: 1,
+    },
 };
 
 // A preventing status's tooltip follows its shipped spend setting (per hit or per action).
@@ -196,7 +225,11 @@ export const expansionStatuses = [
             do: [{
                 op: 'loseHp',
                 target: 'owner',
-                amount: { f: 'stacks', status: 'bleeding', of: 'owner' },
+                amount: {
+                    f: 'stacks',
+                    status: 'bleeding',
+                    of: 'owner',
+                },
             }],
         }],
         tooltip: 'Lose 1 HP per stack at turn start. Bodily Chance Recovery.',
@@ -266,7 +299,9 @@ export const expansionStatuses = [
         name: 'Grounded',
         icon: 'poise',
         stackMode: 'refresh',
-        decay: { duration: 2 },
+        decay: {
+            duration: 2,
+        },
         tooltip:
             'Prevents electrical conductivity and backlash; grants Advantage on Paralysis recovery.',
     },
@@ -291,7 +326,9 @@ export const expansionStatuses = [
         name: 'Concealed',
         icon: 'unknown',
         stackMode: 'refresh',
-        decay: { duration: 2 },
+        decay: {
+            duration: 2,
+        },
         tooltip: 'Concealment. Sweep and Holy revelation clear it.',
     },
     // Psychic and Earth rider statuses (docs/design/elements-and-tag-mechanics.md 2.1, 2.2). Icons alias to
@@ -303,14 +340,26 @@ export const expansionStatuses = [
         tint: '#a06bd0',
         stackMode: 'add',
         decay: 'perTurnEnd',
-        modifiers: { damageDealtMult: 0.9 },
+        modifiers: {
+            damageDealtMult: 0.9,
+        },
         hooks: [{
             on: 'ownerTurnStart',
-            if: { p: 'random', pct: 50 },
+            if: {
+                p: 'random',
+                pct: 50,
+            },
             do: [{
                 op: 'poiseDamage',
                 target: 'owner',
-                amount: { f: 'mul', args: [3, { f: 'stacks', status: 'confused', of: 'owner' }] },
+                amount: {
+                    f: 'mul',
+                    args: [3, {
+                        f: 'stacks',
+                        status: 'confused',
+                        of: 'owner',
+                    }],
+                },
             }],
         }],
         tooltip:
@@ -323,7 +372,10 @@ export const expansionStatuses = [
         tint: '#8a7b5c',
         stackMode: 'add',
         decay: 'perTurnEnd',
-        modifiers: { damageDealtMult: 0.9, blockGainedMult: 0.75 },
+        modifiers: {
+            damageDealtMult: 0.9,
+            blockGainedMult: 0.75,
+        },
         tooltip: 'Deals 10% less damage and gains 25% less Block. 1 stack expires each turn.',
     },
     {
@@ -333,7 +385,10 @@ export const expansionStatuses = [
         tint: '#9a8a6a',
         stackMode: 'refresh',
         decay: 'perTurnEnd',
-        modifiers: { skipTurn: true, damageTakenMult: 0.75 },
+        modifiers: {
+            skipTurn: true,
+            damageTakenMult: 0.75,
+        },
         tooltip: 'Skips its next turn. Takes 25% less damage while entombed.',
     },
 ];

@@ -62,7 +62,11 @@ function counts(ids)
     return tally;
 }
 
-function comparison(name, actual, expected)
+function comparison(
+    name,
+    actual,
+    expected,
+)
 {
     return {
         name,
@@ -71,7 +75,11 @@ function comparison(name, actual, expected)
     };
 }
 
-function collectionResult(name, run, authored)
+function collectionResult(
+    name,
+    run,
+    authored,
+)
 {
     const missing = [...new Set(authored)].filter(id => !run.collectedCardIds?.includes(id));
     return {
@@ -83,7 +91,11 @@ function collectionResult(name, run, authored)
     };
 }
 
-function startedRun(game, classId, criteria)
+function startedRun(
+    game,
+    classId,
+    criteria,
+)
 {
     const unlockRuns = game.classUnlocks.sequence.map((_, index) => `${UNLOCK_RUN_PREFIX}${index}`);
     return createRunState({
@@ -100,7 +112,11 @@ function startedRun(game, classId, criteria)
     });
 }
 
-function classResults(game, classId, criteria)
+function classResults(
+    game,
+    classId,
+    criteria,
+)
 {
     const prefix = `${classId}${NAME_SEPARATOR}`;
     const authored = authoredIds(game.starterDeck, classId);
@@ -112,12 +128,28 @@ function classResults(game, classId, criteria)
             detail: `${MISSING_DETAIL}${classId}`,
         }));
     }
-    const run = startedRun(game, classId, criteria);
+    const run = startedRun(
+        game,
+        classId,
+        criteria,
+    );
     const expected = counts([...authored, ...weaponArtIds(game, classId)]);
     return [
-        comparison(`${prefix}${Parts.deck}`, counts(run.deck.map(card => card.cardId)), expected),
-        comparison(`${prefix}${Parts.sideboard}`, run.sideboard, []),
-        collectionResult(`${prefix}${Parts.collection}`, run, authored),
+        comparison(
+            `${prefix}${Parts.deck}`,
+            counts(run.deck.map(card => card.cardId)),
+            expected,
+        ),
+        comparison(
+            `${prefix}${Parts.sideboard}`,
+            run.sideboard,
+            [],
+        ),
+        collectionResult(
+            `${prefix}${Parts.collection}`,
+            run,
+            authored,
+        ),
     ];
 }
 
@@ -141,5 +173,11 @@ export function Check({ configs, criteria })
     }
     const game = gameSources(configs);
     const classes = UnlockClassIds(game.classUnlocks);
-    return classes.flatMap(classId => classResults(game, classId, criteria));
+    return classes.flatMap(classId =>
+        classResults(
+            game,
+            classId,
+            criteria,
+        )
+    );
 }

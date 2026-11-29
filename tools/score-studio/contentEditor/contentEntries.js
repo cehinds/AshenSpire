@@ -4,7 +4,11 @@ import { GetFieldValue, SetFieldValue } from './fieldPaths.js';
 const FOLDER_SEPARATOR = '/';
 const NO_PREFIX = '';
 
-function fieldsFor(section, group, fieldSets)
+function fieldsFor(
+    section,
+    group,
+    fieldSets,
+)
 {
     const setName = group.fieldSet || section.fieldSet;
     return setName
@@ -45,7 +49,11 @@ function entryKeys(group, container)
     return Object.keys(container).filter((key) => !skipped.has(key));
 }
 
-function pathAccess(store, file, path)
+function pathAccess(
+    store,
+    file,
+    path,
+)
 {
     return {
         read: () => GetFieldValue(store.Root(file), path),
@@ -56,14 +64,23 @@ function pathAccess(store, file, path)
                 store.SetRoot(file, value);
                 return;
             }
-            SetFieldValue(store.Root(file), path, value);
+            SetFieldValue(
+                store.Root(file),
+                path,
+                value,
+            );
             store.MarkChanged(file);
         },
     };
 }
 
 // A key may hold dots, as a file path does, so an item is reached through its container.
-function itemAccess(store, file, each, key)
+function itemAccess(
+    store,
+    file,
+    each,
+    key,
+)
 {
     const container = () => GetFieldValue(store.Root(file), each);
     return {
@@ -138,7 +155,11 @@ function fixedEntry(entry)
     return entry;
 }
 
-function eachEntries(section, group, base)
+function eachEntries(
+    section,
+    group,
+    base,
+)
 {
     const container = GetFieldValue(base.store.Root(base.file), group.each) || {};
     return entryKeys(group, container).map((key) =>
@@ -182,7 +203,11 @@ function eachEntries(section, group, base)
     });
 }
 
-async function fileEntries(section, fieldSets, store)
+async function fileEntries(
+    section,
+    fieldSets,
+    store,
+)
 {
     await store.Load(section.file);
     const entries = [];
@@ -191,13 +216,21 @@ async function fileEntries(section, fieldSets, store)
         const base = {
             file: section.file,
             store,
-            fields: fieldsFor(section, group, fieldSets),
+            fields: fieldsFor(
+                section,
+                group,
+                fieldSets,
+            ),
             fieldSets,
             lockedKeys: section.lockedKeys,
         };
         if (group.each !== undefined)
         {
-            entries.push(...eachEntries(section, group, base));
+            entries.push(...eachEntries(
+                section,
+                group,
+                base,
+            ));
             continue;
         }
         const labelOf = () => group.label;
@@ -215,7 +248,11 @@ async function fileEntries(section, fieldSets, store)
     return entries;
 }
 
-async function folderEntries(section, fieldSets, store)
+async function folderEntries(
+    section,
+    fieldSets,
+    store,
+)
 {
     const listed = await store.api.ListFolder(section.folder);
     const names = [...new Set([
@@ -236,7 +273,11 @@ async function folderEntries(section, fieldSets, store)
                 file,
                 '',
             ),
-            fields: fieldsFor(section, {}, fieldSets),
+            fields: fieldsFor(
+                section,
+                {},
+                fieldSets,
+            ),
             lockedKeys: section.lockedKeys,
             labelOf: (value) => value?.[section.labelField] ?? fallback,
             idOf: (value) => value?.[section.keyField] ?? fallback,
@@ -245,9 +286,21 @@ async function folderEntries(section, fieldSets, store)
 }
 
 /** Every entry of a section, in file or folder order. */
-export async function LoadEntries(section, fieldSets, store)
+export async function LoadEntries(
+    section,
+    fieldSets,
+    store,
+)
 {
     return section.folder
-        ? folderEntries(section, fieldSets, store)
-        : fileEntries(section, fieldSets, store);
+        ? folderEntries(
+            section,
+            fieldSets,
+            store,
+        )
+        : fileEntries(
+            section,
+            fieldSets,
+            store,
+        );
 }

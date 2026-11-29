@@ -48,7 +48,12 @@ function levelPoints(settings, tier)
     });
 }
 
-function fightAt(game, criteria, enemyId, point)
+function fightAt(
+    game,
+    criteria,
+    enemyId,
+    point,
+)
 {
     const run = createRunState({
         registries: game.registries,
@@ -65,7 +70,12 @@ function fightAt(game, criteria, enemyId, point)
     });
 }
 
-function fieldResults(prefix, fields, actual, expected)
+function fieldResults(
+    prefix,
+    fields,
+    actual,
+    expected,
+)
 {
     return fields.map(field => ({
         name: `${prefix}${field}`,
@@ -74,17 +84,45 @@ function fieldResults(prefix, fields, actual, expected)
     }));
 }
 
-function pointResults(game, criteria, row, point)
+function pointResults(
+    game,
+    criteria,
+    row,
+    point,
+)
 {
     const prefix = `${row.id}${NAME_SEPARATOR}${point.label}${NAME_SEPARATOR}`;
-    const combat = fightAt(game, criteria, row.id, point);
+    const combat = fightAt(
+        game,
+        criteria,
+        row.id,
+        point,
+    );
     const [enemy] = combat.enemies;
-    const actual = EnemyFightFields(combat, enemy, row);
-    const expected = ExpectedEnemy(combat, enemy, row, point);
-    return fieldResults(prefix, criteria.fields, actual, expected);
+    const actual = EnemyFightFields(
+        combat,
+        enemy,
+        row,
+    );
+    const expected = ExpectedEnemy(
+        combat,
+        enemy,
+        row,
+        point,
+    );
+    return fieldResults(
+        prefix,
+        criteria.fields,
+        actual,
+        expected,
+    );
 }
 
-function missingResults(sheet, settings, fields)
+function missingResults(
+    sheet,
+    settings,
+    fields,
+)
 {
     return levelPoints(settings, EnemySheetRow.TierOf(sheet)).flatMap(point =>
         fields.map(field => ({
@@ -95,15 +133,35 @@ function missingResults(sheet, settings, fields)
     );
 }
 
-function sheetResults(game, settings, criteria, sheet)
+function sheetResults(
+    game,
+    settings,
+    criteria,
+    sheet,
+)
 {
     if (!game.profile.content.enemies.some(row => row.id === sheet.id))
     {
-        return missingResults(sheet, settings, criteria.fields);
+        return missingResults(
+            sheet,
+            settings,
+            criteria.fields,
+        );
     }
-    const row = EnemySheetRow.Build(sheet, game.profile, settings);
+    const row = EnemySheetRow.Build(
+        sheet,
+        game.profile,
+        settings,
+    );
     return levelPoints(settings, row.tier)
-        .flatMap(point => pointResults(game, criteria, row, point));
+        .flatMap(point =>
+            pointResults(
+                game,
+                criteria,
+                row,
+                point,
+            )
+        );
 }
 
 function validatedCriteria(criteria)
@@ -131,5 +189,12 @@ export function Check({ configs, criteria })
         throw new Error('the game profile has no characters.enemyLevelScaling level table');
     }
     return enemySheets(configs)
-        .flatMap(sheet => sheetResults(game, settings, criteria, sheet));
+        .flatMap(sheet =>
+            sheetResults(
+                game,
+                settings,
+                criteria,
+                sheet,
+            )
+        );
 }

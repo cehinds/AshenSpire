@@ -49,7 +49,11 @@ function probeRow(entry)
 function profileWith(levelRange)
 {
     const source = structuredClone(CASES.profile);
-    source.modules.characters = { enemyLevelScaling: { levelRange } };
+    source.modules.characters = {
+        enemyLevelScaling: {
+            levelRange,
+        },
+    };
     return resolveGameProfile(source);
 }
 
@@ -93,7 +97,11 @@ for (const entry of CASES.probe.cases)
             act: entry.act,
             floor: entry.floor,
         };
-        const result = enemyFightLevel(probeRow(entry), probeSettings(entry.levelRange), point);
+        const result = enemyFightLevel(
+            probeRow(entry),
+            probeSettings(entry.levelRange),
+            point,
+        );
         assert.deepEqual(result, {
             level: entry.level,
             step: entry.step,

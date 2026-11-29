@@ -3,7 +3,10 @@ import { combatExpansionMatchups } from '../content/combatMatchups.js';
 import * as Statuses from './statuses.js';
 import { rollD20Check } from './d20Chance.js';
 
-const finite = value => Number.isFinite(value) ? value : 0;
+const finite = value =>
+    Number.isFinite(value)
+        ? value
+        : 0;
 export function chanceMode({ advantage = false, disadvantage = false } = {})
 {
     return Boolean(advantage) === Boolean(disadvantage)
@@ -17,18 +20,33 @@ export function effectiveChance(basePercent, flags = {})
 {
     const p = Math.max(0, Math.min(100, finite(basePercent))) / 100;
     const mode = chanceMode(flags);
-    return 100 * (mode === 'advantage' ? 1 - (1 - p) ** 2 : mode === 'disadvantage' ? p ** 2 : p);
+    return 100 * (mode === 'advantage'
+        ? 1 - (1 - p) ** 2
+        : mode === 'disadvantage'
+        ? p ** 2
+        : p);
 }
 
 /** The caller's seeded stream owns both dice; flags never stack. */
-export function rollChanceDie(rng, die, flags = {}, stream = 'combatAvoidance')
+export function rollChanceDie(
+    rng,
+    die,
+    flags = {},
+    stream = 'combatAvoidance',
+)
 {
     const draw = () =>
         typeof rng.int === 'function'
-            ? rng.int(stream, 1, die)
+            ? rng.int(
+                stream,
+                1,
+                die,
+            )
             : 1
                 + Math.floor(
-                    (typeof rng.float === 'function' ? rng.float(stream) : rng.next(stream)) * die,
+                    (typeof rng.float === 'function'
+                        ? rng.float(stream)
+                        : rng.next(stream)) * die,
                 );
     const mode = chanceMode(flags);
     const dice = [draw()];
@@ -37,7 +55,13 @@ export function rollChanceDie(rng, die, flags = {}, stream = 'combatAvoidance')
         dice.push(draw());
     }
     const keepHigh = mode !== 'disadvantage';
-    return { dice, roll: keepHigh ? Math.max(...dice) : Math.min(...dice), mode };
+    return {
+        dice,
+        roll: keepHigh
+            ? Math.max(...dice)
+            : Math.min(...dice),
+        mode,
+    };
 }
 
 function attributesFor(ctx, entity)
@@ -53,7 +77,10 @@ function attributesFor(ctx, entity)
     const key = ctx?.playerIdForEntity?.(entity);
     const seat = key && ctx?.players?.get?.(key);
     return seat?.attributes || seat?.entity?.attributes
-        || (entity === ctx?.player ? ctx.attributes : null) || {};
+        || (entity === ctx?.player
+            ? ctx.attributes
+            : null)
+        || {};
 }
 
 function trait(profile, name)
@@ -83,7 +110,9 @@ export function evadeRollPreview(
         + finite(evadeBonus) - penalty;
     const difficulty = cfg.baseDC + Math.max(0, finite(incomingDamage))
         + finite(profile?.difficultyBonus)
-        + (profile?.targeting === 'area' ? cfg.areaDifficulty[profile.range] || 0 : 0);
+        + (profile?.targeting === 'area'
+            ? cfg.areaDifficulty[profile.range] || 0
+            : 0);
     const eligible = !!prepared?.charges && !evadeDisabled && !trait(profile, 'unavoidable')
         && profile?.dodgeable !== false
         && (!prepared.whileStatus || entity.statuses?.[prepared.whileStatus]?.stacks > 0);
@@ -115,7 +144,11 @@ export function evadeRollPreview(
     };
 }
 
-export function distancePreview(ctx, entity, incomingProfile)
+export function distancePreview(
+    ctx,
+    entity,
+    incomingProfile,
+)
 {
     const cfg = (ctx?.combatExpansionRules?.matchups || ctx?.combatExpansionMatchupRules
         || combatExpansionMatchups).distance;
@@ -145,10 +178,26 @@ export function distancePreview(ctx, entity, incomingProfile)
     };
 }
 
-export function previewAvoidance(ctx, entity, profile, incomingDamage, options = {})
+export function previewAvoidance(
+    ctx,
+    entity,
+    profile,
+    incomingDamage,
+    options = {},
+)
 {
-    const distance = distancePreview(ctx, entity, profile);
-    const evade = evadeRollPreview(ctx, entity, profile, incomingDamage, options);
+    const distance = distancePreview(
+        ctx,
+        entity,
+        profile,
+    );
+    const evade = evadeRollPreview(
+        ctx,
+        entity,
+        profile,
+        incomingDamage,
+        options,
+    );
     if (ctx?.combatExpansionVersion === 2 || !(incomingDamage > 0))
     {
         distance.eligible = evade.eligible = false;
@@ -170,18 +219,35 @@ export function previewAvoidance(ctx, entity, profile, incomingDamage, options =
         distance,
         evade,
         prevention,
-        chance: prevention ? 100 : distance.chance + (1 - distance.chance / 100) * evade.chance,
+        chance: prevention
+            ? 100
+            : distance.chance + (1 - distance.chance / 100) * evade.chance,
     };
 }
 
-function consumePrevention(ctx, target, prevention, outcome)
+function consumePrevention(
+    ctx,
+    target,
+    prevention,
+    outcome,
+)
 {
-    Statuses.removeStatus(ctx, target, prevention, { amount: 1, reason: 'consumed' });
+    Statuses.removeStatus(
+        ctx,
+        target,
+        prevention,
+        { amount: 1, reason: 'consumed' },
+    );
     outcome.avoided = true;
     outcome.prevention = prevention;
 }
 
-function emitAvoidance(ctx, source, target, outcome)
+function emitAvoidance(
+    ctx,
+    source,
+    target,
+    outcome,
+)
 {
     const sourceAction = source?.knowledgeAction;
     const actionSerial = sourceAction
@@ -206,9 +272,20 @@ function emitAvoidance(ctx, source, target, outcome)
  * Spends one preventing status stack (Invulnerability, Decoy) on an action that connected.
  * Profile combat rolls its own hit, so it asks only this part of resolveAvoidance.
  */
-export function ResolvePrevention(ctx, source, target, profile, incomingDamage)
+export function ResolvePrevention(
+    ctx,
+    source,
+    target,
+    profile,
+    incomingDamage,
+)
 {
-    const { prevention, chance } = previewAvoidance(ctx, target, profile, incomingDamage);
+    const { prevention, chance } = previewAvoidance(
+        ctx,
+        target,
+        profile,
+        incomingDamage,
+    );
     if (!prevention)
     {
         return null;
@@ -220,8 +297,18 @@ export function ResolvePrevention(ctx, source, target, profile, incomingDamage)
         evade: null,
         chance,
     };
-    consumePrevention(ctx, target, prevention, outcome);
-    emitAvoidance(ctx, source, target, outcome);
+    consumePrevention(
+        ctx,
+        target,
+        prevention,
+        outcome,
+    );
+    emitAvoidance(
+        ctx,
+        source,
+        target,
+        outcome,
+    );
     return outcome;
 }
 
@@ -240,18 +327,31 @@ export function resolveAvoidance(
     {
         return saved;
     }
-    const preview = previewAvoidance(ctx, target, profile, incomingDamage, options);
+    const preview = previewAvoidance(
+        ctx,
+        target,
+        profile,
+        incomingDamage,
+        options,
+    );
     const outcome = {
         resolved: true,
         avoided: false,
         distance: null,
         evade: null,
         chance: preview.chance,
-        ...(options.hitCheck ? { hitCheck: true } : {}),
+        ...(options.hitCheck
+            ? { hitCheck: true }
+            : {}),
     };
     if (preview.prevention)
     {
-        consumePrevention(ctx, target, preview.prevention, outcome);
+        consumePrevention(
+            ctx,
+            target,
+            preview.prevention,
+            outcome,
+        );
     }
     if (incomingDamage > 0 && !outcome.avoided && preview.distance.eligible)
     {
@@ -274,7 +374,11 @@ export function resolveAvoidance(
     }
     if (incomingDamage > 0 && !outcome.avoided && preview.evade.eligible)
     {
-        const roll = rollChanceDie(ctx.rng, 20, preview.evade.flags);
+        const roll = rollChanceDie(
+            ctx.rng,
+            20,
+            preview.evade.flags,
+        );
         target.combatEvade.charges--;
         delete target.nextEvadeMode;
         outcome.evade = {
@@ -287,7 +391,12 @@ export function resolveAvoidance(
     }
     if (outcome.prevention || outcome.distance || outcome.evade)
     {
-        emitAvoidance(ctx, source, target, outcome);
+        emitAvoidance(
+            ctx,
+            source,
+            target,
+            outcome,
+        );
     }
     return outcome;
 }

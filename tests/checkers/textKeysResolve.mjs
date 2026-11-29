@@ -93,7 +93,11 @@ function lookupCalls(text, pattern)
         .map(start => lookupCall(text, start));
 }
 
-function folderFiles(root, folder, extensions)
+function folderFiles(
+    root,
+    folder,
+    extensions,
+)
 {
     const paths = readdirSync(resolve(root, folder), { recursive: true });
     return paths
@@ -103,21 +107,42 @@ function folderFiles(root, folder, extensions)
         .filter(path => extensions.includes(extname(path)));
 }
 
-function sourceFiles(root, folders, extensions)
+function sourceFiles(
+    root,
+    folders,
+    extensions,
+)
 {
-    return folders.flatMap(folder => folderFiles(root, folder, extensions)).sort();
+    return folders.flatMap(folder =>
+        folderFiles(
+            root,
+            folder,
+            extensions,
+        )
+    ).sort();
 }
 
 function collectUses(root, criteria)
 {
     const keys = new Map();
     const dynamic = new Map();
-    for (const file of sourceFiles(root, criteria.folders, criteria.extensions))
+    for (
+        const file of sourceFiles(
+            root,
+            criteria.folders,
+            criteria.extensions,
+        )
+    )
     {
         const text = readFileSync(resolve(root, file), TEXT_ENCODING);
         for (const call of lookupCalls(text, filePattern(text, criteria.lookups)))
         {
-            addUse(call, file, keys, dynamic);
+            addUse(
+                call,
+                file,
+                keys,
+                dynamic,
+            );
         }
     }
     return {
@@ -126,7 +151,12 @@ function collectUses(root, criteria)
     };
 }
 
-function addUse(call, file, keys, dynamic)
+function addUse(
+    call,
+    file,
+    keys,
+    dynamic,
+)
 {
     const target = call.key === undefined
         ? dynamic
@@ -147,7 +177,11 @@ function tableIds(configs)
     return new Set(rows.map(row => row[ID_COLUMN]));
 }
 
-function keyResult(key, files, ids)
+function keyResult(
+    key,
+    files,
+    ids,
+)
 {
     return {
         name: key,
@@ -166,12 +200,22 @@ function dynamicResult(file, samples)
     };
 }
 
-export function Check({ configs, criteria, root })
+export function Check({
+    configs,
+    criteria,
+    root,
+})
 {
     const ids = tableIds(configs);
     const uses = collectUses(root, criteria);
     return [
-        ...[...uses.keys].map(([key, files]) => keyResult(key, files, ids)),
+        ...[...uses.keys].map(([key, files]) =>
+            keyResult(
+                key,
+                files,
+                ids,
+            )
+        ),
         ...[...uses.dynamic].map(([file, samples]) => dynamicResult(file, samples)),
     ];
 }

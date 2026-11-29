@@ -58,7 +58,11 @@ function withMatchupOverrides(run, { prevention, counter })
  * plant: { classId, seed, unlockedRunIds };
  * fight: { enemyId, enemyStatuses, playerStatuses, prevention, counter }.
  */
-export function OpenCoreFight(registries, plant, fight)
+export function OpenCoreFight(
+    registries,
+    plant,
+    fight,
+)
 {
     const run = createRunState({
         registries,
@@ -66,7 +70,9 @@ export function OpenCoreFight(registries, plant, fight)
         seed: plant.seed,
         profileMeta: {
             gameProfileUnlocks: {
-                core: { completedRunIds: plant.unlockedRunIds },
+                core: {
+                    completedRunIds: plant.unlockedRunIds,
+                },
             },
         },
     });

@@ -27,11 +27,20 @@ function trackedFiles()
 {
     try
     {
-        return execFileSync('git', ['ls-files', '-z', '--', 'tools'], {
-            cwd: root,
-            encoding: 'utf8',
-            maxBuffer: 64 * 1024 * 1024,
-        })
+        return execFileSync(
+            'git',
+            [
+                'ls-files',
+                '-z',
+                '--',
+                'tools',
+            ],
+            {
+                cwd: root,
+                encoding: 'utf8',
+                maxBuffer: 64 * 1024 * 1024,
+            },
+        )
             .split('\0').filter(Boolean);
     }
     catch
@@ -54,7 +63,11 @@ test('parseReadme: multi-name rows, attic section, first column only', () =>
         '| `old.mjs` | y |',
     ].join('\n');
     const { main, attic } = parseReadme(md);
-    assert.deepEqual([...main].sort(), ['a.mjs', 'b.mjs', 'lib/']);
+    assert.deepEqual([...main].sort(), [
+        'a.mjs',
+        'b.mjs',
+        'lib/',
+    ]);
     assert.deepEqual([...attic], ['old.mjs']);
 });
 
@@ -78,7 +91,14 @@ test('checkReadme: reports missing, stale and attic entries', () =>
         'README row names `gone.py`, which is not tracked under tools/',
     ]);
     const ok = '## T\n| `a.mjs` | x |\n| `d/` | x |\n## Attic\n| `o.mjs` | x |';
-    assert.deepEqual(checkReadme(ok, ['tools/a.mjs', 'tools/d/q', 'tools/attic/o.mjs']), []);
+    assert.deepEqual(
+        checkReadme(ok, [
+            'tools/a.mjs',
+            'tools/d/q',
+            'tools/attic/o.mjs',
+        ]),
+        [],
+    );
 });
 
 test('tools/README.md lists every tracked tool and no stale name', (t) =>
@@ -92,5 +112,9 @@ test('tools/README.md lists every tracked tool and no stale name', (t) =>
         readFileSync(new URL('../tools/README.md', import.meta.url), 'utf8'),
         files,
     );
-    assert.deepEqual(problems, [], `tools/README.md is out of date:\n${problems.join('\n')}`);
+    assert.deepEqual(
+        problems,
+        [],
+        `tools/README.md is out of date:\n${problems.join('\n')}`,
+    );
 });

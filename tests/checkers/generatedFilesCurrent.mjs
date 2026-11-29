@@ -17,7 +17,11 @@ function outputTail(run, lines)
         .join(DETAIL_JOINER);
 }
 
-function commandResult(command, root, criteria)
+function commandResult(
+    command,
+    root,
+    criteria,
+)
 {
     const off = criteria.off ?? {};
     if (command.name in off)
@@ -28,10 +32,14 @@ function commandResult(command, root, criteria)
             detail: off[command.name],
         };
     }
-    const run = spawnSync(process.execPath, command.argv, {
-        cwd: root,
-        encoding: TEXT_ENCODING,
-    });
+    const run = spawnSync(
+        process.execPath,
+        command.argv,
+        {
+            cwd: root,
+            encoding: TEXT_ENCODING,
+        },
+    );
     return {
         name: command.name,
         ok: run.status === 0,
@@ -47,5 +55,11 @@ export function Check({ criteria, root })
             'criteria.commands must list { name, argv } and detailLines a whole number',
         );
     }
-    return criteria.commands.map(command => commandResult(command, root, criteria));
+    return criteria.commands.map(command =>
+        commandResult(
+            command,
+            root,
+            criteria,
+        )
+    );
 }

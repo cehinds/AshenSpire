@@ -74,7 +74,9 @@ test('discard waits for transient Windows handles without losing bytes or hiding
                 if (++attempts <= 2)
                 {
                     throw Object.assign(new Error('busy'), {
-                        code: attempts === 1 ? 'EPERM' : 'EBUSY',
+                        code: attempts === 1
+                            ? 'EPERM'
+                            : 'EBUSY',
                     });
                 }
                 renameSync(from, to);
@@ -94,7 +96,11 @@ test('discard waits for transient Windows handles without losing bytes or hiding
             pause: () =>
             {},
         }), /denied/);
-        assert.equal(refused, 21, 'bounded refusal is still an error');
+        assert.equal(
+            refused,
+            21,
+            'bounded refusal is still an error',
+        );
         assert.equal(readFileSync(join(aside, 'manifest'), 'utf8'), 'preserved');
         assert.equal(setAside(join(root, 'missing')), null);
     }
@@ -116,8 +122,14 @@ test('the shared zip writer produces the vector cehinds/AshenSpire-art pins', ()
     {
         const out = join(dir, 'v.zip');
         writeZip(out, [
-            { name: 'b/two.txt', data: Buffer.from('two\n') },
-            { name: 'a.txt', data: Buffer.from('one\n') },
+            {
+                name: 'b/two.txt',
+                data: Buffer.from('two\n'),
+            },
+            {
+                name: 'a.txt',
+                data: Buffer.from('one\n'),
+            },
         ]);
         const buf = readFileSync(out);
         assert.equal(sha(buf), 'dbe718937523d5bf1e635265ef5521109f596ec2e6762d8f01977032ea52c67c');
@@ -134,11 +146,18 @@ test('legacy and AshenSpire-scoped release tags retain the same archive basename
     for (const tag of ['hd-assets-v23', 'ashenspire-hd-assets-v23'])
     {
         assert.equal(artVersionForTag(tag), '23');
-        assert.deepEqual(['high', 'light', 'common'].map(pack => zipNameFor(pack, tag)), [
-            'hd-assets-v23.zip',
-            'light-assets-v23.zip',
-            'common-assets-v23.zip',
-        ]);
+        assert.deepEqual(
+            [
+                'high',
+                'light',
+                'common',
+            ].map(pack => zipNameFor(pack, tag)),
+            [
+                'hd-assets-v23.zip',
+                'light-assets-v23.zip',
+                'common-assets-v23.zip',
+            ],
+        );
     }
     for (
         const tag of [
@@ -167,15 +186,34 @@ test('both tag families validate schema-1 and schema-2 pins without renaming zip
             ]
         )
         {
-            const base = { repo, tag, zip: 'hd-assets-v23.zip', sha256: 'a'.repeat(64) };
+            const base = {
+                repo,
+                tag,
+                zip: 'hd-assets-v23.zip',
+                sha256: 'a'.repeat(64),
+            };
             writeFileSync(join(root, PIN_PATH), JSON.stringify(base));
             assert.equal(readPin(root).packs.high.zip, 'hd-assets-v23.zip');
             const packs = Object.fromEntries(
-                ['high', 'light', 'common'].map(
-                    pack => [pack, { zip: zipNameFor(pack, tag), sha256: base.sha256 }],
+                [
+                    'high',
+                    'light',
+                    'common',
+                ].map(
+                    pack => [pack, {
+                        zip: zipNameFor(pack, tag),
+                        sha256: base.sha256,
+                    }],
                 ),
             );
-            writeFileSync(join(root, PIN_PATH), JSON.stringify({ ...base, schema: 2, packs }));
+            writeFileSync(
+                join(root, PIN_PATH),
+                JSON.stringify({
+                    ...base,
+                    schema: 2,
+                    packs,
+                }),
+            );
             assert.deepEqual(readPin(root).packs, packs);
             writeFileSync(
                 join(root, PIN_PATH),
@@ -197,7 +235,11 @@ test('the committed pin is schema 2: one tag, three packs, the top level equal t
     assert.match(raw.tag, /^ashenspire-hd-assets-v[1-9]\d*$/);
     assert.equal(raw.schema, 2);
     const pin = readPin();
-    assert.deepEqual(Object.keys(pin.packs).sort(), ['common', 'high', 'light']);
+    assert.deepEqual(Object.keys(pin.packs).sort(), [
+        'common',
+        'high',
+        'light',
+    ]);
     const n = artVersionForTag(pin.tag);
     assert.equal(pin.packs.high.zip, `hd-assets-v${n}.zip`);
     assert.equal(pin.packs.light.zip, `light-assets-v${n}.zip`);
@@ -219,7 +261,11 @@ function fixture({ tamper = null } = {})
         'assets/ui/b.webp': Buffer.from('high-b'),
     };
     const record = (id) => ({
-        high: { path: id, bytes: files[id].length, sha256: sha(files[id]) },
+        high: {
+            path: id,
+            bytes: files[id].length,
+            sha256: sha(files[id]),
+        },
     });
     const manifest = {
         schema: 1,
@@ -228,7 +274,10 @@ function fixture({ tamper = null } = {})
     };
     writeFileSync(join(root, MANIFEST_PATH), JSON.stringify(manifest));
     let entries = [
-        { name: 'art-manifest.json', data: Buffer.from(JSON.stringify(manifest)) },
+        {
+            name: 'art-manifest.json',
+            data: Buffer.from(JSON.stringify(manifest)),
+        },
         ...Object.entries(files).map(([name, data]) => ({ name, data })),
     ];
     if (tamper)
@@ -244,7 +293,12 @@ function fixture({ tamper = null } = {})
         sha256: sha(readFileSync(zip)),
     };
     writeFileSync(join(root, PIN_PATH), JSON.stringify(pin));
-    return { root, zip, pin, manifest };
+    return {
+        root,
+        zip,
+        pin,
+        manifest,
+    };
 }
 
 test('a matching release is verified, unpacked into .art-cache/<tag>/, then reused', async () =>
@@ -257,7 +311,11 @@ test('a matching release is verified, unpacked into .art-cache/<tag>/, then reus
         assert.equal(readFileSync(join(first.dir, 'assets/bg/a.webp'), 'utf8'), 'high-a');
         assert.match(first.dir, /\.art-cache[\\/]hd-assets-v1[\\/]high$/);
         const again = await fetchArt({ root });
-        assert.equal(again.reused, true, 'a verified cache is reused without a download');
+        assert.equal(
+            again.reused,
+            true,
+            'a verified cache is reused without a download',
+        );
     }
     finally
     {
@@ -267,12 +325,24 @@ test('a matching release is verified, unpacked into .art-cache/<tag>/, then reus
 
 test('known-bad: a zip whose sha256 is not the pinned one is refused before it is read', () =>
 {
-    const { root, zip, pin, manifest } = fixture();
+    const {
+        root,
+        zip,
+        pin,
+        manifest,
+    } = fixture();
     try
     {
         const buf = readFileSync(zip);
         buf[buf.length - 1] ^= 1;
-        assert.match(verifyRelease(buf, pin, manifest).problems[0], /sha256 is .* pins/);
+        assert.match(
+            verifyRelease(
+                buf,
+                pin,
+                manifest,
+            ).problems[0],
+            /sha256 is .* pins/,
+        );
     }
     finally
     {
@@ -287,7 +357,10 @@ test('known-bad: a changed, missing or extra file is refused and leaves no cache
             (e) =>
                 e.map((
                     x,
-                ) => (x.name === 'assets/bg/a.webp' ? { ...x, data: Buffer.from('other') } : x)),
+                ) => (x.name === 'assets/bg/a.webp'
+                    ? { ...x, data: Buffer.from('other') }
+                    : x)
+                ),
             /assets\/bg\/a\.webp: the release's file differs/,
         ],
         [
@@ -295,7 +368,10 @@ test('known-bad: a changed, missing or extra file is refused and leaves no cache
             /assets\/ui\/b\.webp: not in the release/,
         ],
         [
-            (e) => [...e, { name: 'assets/extra.webp', data: Buffer.from('x') }],
+            (e) => [...e, {
+                name: 'assets/extra.webp',
+                data: Buffer.from('x'),
+            }],
             /assets\/extra\.webp: in the release, not in/,
         ],
         [
@@ -356,7 +432,11 @@ test('known-bad: --recheck finds a cached file edited after it was verified', as
 
 test('known-bad: a cache verified against another manifest is not reused', async () =>
 {
-    const { root, zip, manifest } = fixture();
+    const {
+        root,
+        zip,
+        manifest,
+    } = fixture();
     try
     {
         await fetchArt({ root, from: zip });
@@ -394,10 +474,18 @@ test('known-bad: a pin whose tag or zip could escape the cache is refused', () =
         };
         for (
             const [bad, want] of [
-                [{ tag: '..' }, /tag must be/],
-                [{ tag: '../../x' }, /tag must be/],
-                [{ zip: 'other.zip' }, /zip must be/],
-                [{ repo: 'x/../y' }, /repo must be/],
+                [{
+                    tag: '..',
+                }, /tag must be/],
+                [{
+                    tag: '../../x',
+                }, /tag must be/],
+                [{
+                    zip: 'other.zip',
+                }, /zip must be/],
+                [{
+                    repo: 'x/../y',
+                }, /repo must be/],
             ]
         )
         {
@@ -418,12 +506,26 @@ test('known-bad: the zip reader refuses duplicate names, and the writer refuses 
     {
         const out = join(dir, 'd.zip');
         writeZip(out, [
-            { name: 'a.txt', data: Buffer.from('1') },
-            { name: 'B.txt', data: Buffer.from('2') },
+            {
+                name: 'a.txt',
+                data: Buffer.from('1'),
+            },
+            {
+                name: 'B.txt',
+                data: Buffer.from('2'),
+            },
         ]);
         const buf = readFileSync(out);
-        buf.write('b', buf.indexOf('B.txt', buf.indexOf('B.txt') + 1), 'latin1'); // central name only: B.txt -> b.txt
-        buf.write('A', buf.lastIndexOf('b.txt'), 'latin1'); // -> A.txt, a case-fold duplicate of a.txt
+        buf.write(
+            'b',
+            buf.indexOf('B.txt', buf.indexOf('B.txt') + 1),
+            'latin1',
+        ); // central name only: B.txt -> b.txt
+        buf.write(
+            'A',
+            buf.lastIndexOf('b.txt'),
+            'latin1',
+        ); // -> A.txt, a case-fold duplicate of a.txt
         assert.throws(() => readZip(buf), /appears twice/);
         assert.throws(
             () =>
@@ -480,7 +582,14 @@ test('the cache directory can only ever be one name under .art-cache', async () 
     try
     {
         assert.match(cacheDirFor({ tag: 'hd-assets-v2' }, root), /\.art-cache[\\/]hd-assets-v2$/);
-        for (const tag of ['..', '../x', 'a/b', ''])
+        for (
+            const tag of [
+                '..',
+                '../x',
+                'a/b',
+                '',
+            ]
+        )
         {
             assert.throws(() => cacheDirFor({ tag }, root), /not a single directory name/);
         }
@@ -502,9 +611,21 @@ test('runs at the same time each publish a whole cache, and leave no staging beh
         }); await fetchArt({ root: ${JSON.stringify(root)}, from: ${JSON.stringify(zip)} });`;
         const run = () => new Promise((done) =>
         {
-            const child = spawn(process.execPath, ['--input-type=module', '-e', script], {
-                stdio: ['ignore', 'ignore', 'pipe'],
-            });
+            const child = spawn(
+                process.execPath,
+                [
+                    '--input-type=module',
+                    '-e',
+                    script,
+                ],
+                {
+                    stdio: [
+                        'ignore',
+                        'ignore',
+                        'pipe',
+                    ],
+                },
+            );
             let err = '';
             child.stderr.on('data', (d) =>
             {
@@ -515,7 +636,11 @@ test('runs at the same time each publish a whole cache, and leave no staging beh
         const results = await Promise.all(Array.from({ length: 6 }, run));
         for (const r of results)
         {
-            assert.equal(r.code, 0, r.err);
+            assert.equal(
+                r.code,
+                0,
+                r.err,
+            );
         }
         assert.deepEqual(
             readdirSync(join(root, '.art-cache')),
@@ -523,12 +648,20 @@ test('runs at the same time each publish a whole cache, and leave no staging beh
             'only the published cache is left',
         );
         assert.deepEqual(
-            readdirSync(join(root, '.art-cache', 'hd-assets-v1')),
+            readdirSync(join(
+                root,
+                '.art-cache',
+                'hd-assets-v1',
+            )),
             ['high'],
             'and no staging beside it',
         );
         const again = await fetchArt({ root, recheck: true });
-        assert.equal(again.reused, true, 'the published cache is whole and verified');
+        assert.equal(
+            again.reused,
+            true,
+            'the published cache is whole and verified',
+        );
     }
     finally
     {
@@ -545,7 +678,11 @@ test('known-bad: --from replaces a cache whose marker still matches but whose fi
         writeFileSync(join(first.dir, 'assets/bg/a.webp'), 'edited');
         rmSync(join(first.dir, 'assets/ui/b.webp'));
         const again = await fetchArt({ root, from: zip });
-        assert.equal(again.reused, false, '--from unpacks again rather than trusting the marker');
+        assert.equal(
+            again.reused,
+            false,
+            '--from unpacks again rather than trusting the marker',
+        );
         assert.equal(readFileSync(join(again.dir, 'assets/bg/a.webp'), 'utf8'), 'high-a');
         assert.equal(readFileSync(join(again.dir, 'assets/ui/b.webp'), 'utf8'), 'high-b');
     }
@@ -560,12 +697,28 @@ test('a cache copy an earlier run set aside but could not delete is swept by the
     const { root, zip } = fixture();
     try
     {
-        const leftover = join(root, '.art-cache', 'hd-assets-v1', 'high.discard-1-abandoned');
+        const leftover = join(
+            root,
+            '.art-cache',
+            'hd-assets-v1',
+            'high.discard-1-abandoned',
+        );
         mkdirSync(join(leftover, 'assets'), { recursive: true });
-        writeFileSync(join(leftover, 'assets', 'old.webp'), 'old');
+        writeFileSync(
+            join(
+                leftover,
+                'assets',
+                'old.webp',
+            ),
+            'old',
+        );
         await fetchArt({ root, from: zip });
         assert.deepEqual(
-            readdirSync(join(root, '.art-cache', 'hd-assets-v1')),
+            readdirSync(join(
+                root,
+                '.art-cache',
+                'hd-assets-v1',
+            )),
             ['high'],
             'the abandoned copy is gone',
         );
@@ -585,30 +738,53 @@ function schema2Fixture({ fontBytes = Buffer.from('font') } = {})
     const root = tmp();
     const art = Buffer.from('high-a');
     const font = Buffer.from('font');
-    const rec = (path, data) => ({ path, bytes: data.length, sha256: sha(data) });
+    const rec = (path, data) => ({
+        path,
+        bytes: data.length,
+        sha256: sha(data),
+    });
     const ours = {
         schema: 2,
         count: 3,
         assets: {
-            'assets/bg/a.webp': { high: rec('assets/bg/a.webp', art) },
-            'assets/fonts/f.woff2': { common: rec('assets/fonts/f.woff2', font) },
-            'music/title/title.mp3': { common: rec('music/title/title.mp3', Buffer.from('mp3')) },
+            'assets/bg/a.webp': {
+                high: rec('assets/bg/a.webp', art),
+            },
+            'assets/fonts/f.woff2': {
+                common: rec('assets/fonts/f.woff2', font),
+            },
+            'music/title/title.mp3': {
+                common: rec('music/title/title.mp3', Buffer.from('mp3')),
+            },
         },
     };
     const theirs = {
         schema: 1,
         count: 2,
         assets: {
-            'assets/bg/a.webp': { high: rec('assets/bg/a.webp', art) },
-            'assets/fonts/f.woff2': { high: rec('assets/fonts/f.woff2', fontBytes) },
+            'assets/bg/a.webp': {
+                high: rec('assets/bg/a.webp', art),
+            },
+            'assets/fonts/f.woff2': {
+                high: rec('assets/fonts/f.woff2', fontBytes),
+            },
         },
     };
     writeFileSync(join(root, MANIFEST_PATH), JSON.stringify(ours));
     const zip = join(root, 'hd-assets-v1.zip');
     writeZip(zip, [
-        { name: 'art-manifest.json', data: Buffer.from(JSON.stringify(theirs)) },
-        { name: 'assets/bg/a.webp', data: art },
-        { name: 'assets/fonts/f.woff2', data: fontBytes },
+        {
+            name: 'art-manifest.json',
+            data: Buffer.from(JSON.stringify(theirs)),
+        },
+        {
+            name: 'assets/bg/a.webp',
+            data: art,
+        },
+        {
+            name: 'assets/fonts/f.woff2',
+            data: fontBytes,
+        },
     ]);
     const pin = {
         repo: 'cehinds/AshenSpire-art',
@@ -617,15 +793,32 @@ function schema2Fixture({ fontBytes = Buffer.from('font') } = {})
         sha256: sha(readFileSync(zip)),
     };
     writeFileSync(join(root, PIN_PATH), JSON.stringify(pin));
-    return { root, zip, pin, manifest: ours };
+    return {
+        root,
+        zip,
+        pin,
+        manifest: ours,
+    };
 }
 
 test('schema-1 pin (schema-2 manifest): a legacy high release that still carries the fonts verifies against their common records', async () =>
 {
-    const { root, zip, pin, manifest } = schema2Fixture();
+    const {
+        root,
+        zip,
+        pin,
+        manifest,
+    } = schema2Fixture();
     try
     {
-        assert.deepEqual(verifyRelease(readFileSync(zip), pin, manifest).problems, []);
+        assert.deepEqual(
+            verifyRelease(
+                readFileSync(zip),
+                pin,
+                manifest,
+            ).problems,
+            [],
+        );
         const { dir } = await fetchArt({ root, from: zip });
         assert.equal(readFileSync(join(dir, 'assets/fonts/f.woff2'), 'utf8'), 'font');
         assert.equal(
@@ -642,14 +835,33 @@ test('schema-1 pin (schema-2 manifest): a legacy high release that still carries
 
 test('known-bad: a schema-2 high release that carries a common id is refused, not admitted as legacy', () =>
 {
-    const { root, zip, pin, manifest } = schema2Fixture();
+    const {
+        root,
+        zip,
+        pin,
+        manifest,
+    } = schema2Fixture();
     try
     {
         // The same zip and manifest that a schema-1 pin admits (hd-assets-v1 carried
         // the fonts), but pinned by a schema-2 art-release.json: the high pack is
         // pack-scoped there, so a common font in it is a disagreement and an extra.
-        const pin2 = { ...pin, schema: 2, packs: { high: { zip: pin.zip, sha256: pin.sha256 } } };
-        const problems = verifyRelease(readFileSync(zip), pin2, manifest, 'high').problems.join(
+        const pin2 = {
+            ...pin,
+            schema: 2,
+            packs: {
+                high: {
+                    zip: pin.zip,
+                    sha256: pin.sha256,
+                },
+            },
+        };
+        const problems = verifyRelease(
+            readFileSync(zip),
+            pin2,
+            manifest,
+            'high',
+        ).problems.join(
             '\n',
         );
         assert.match(
@@ -665,10 +877,19 @@ test('known-bad: a schema-2 high release that carries a common id is refused, no
 
 test('known-bad: schema 2, a carried font that differs from its common record is refused', () =>
 {
-    const { root, zip, pin, manifest } = schema2Fixture({ fontBytes: Buffer.from('other font') });
+    const {
+        root,
+        zip,
+        pin,
+        manifest,
+    } = schema2Fixture({ fontBytes: Buffer.from('other font') });
     try
     {
-        const problems = verifyRelease(readFileSync(zip), pin, manifest).problems.join('\n');
+        const problems = verifyRelease(
+            readFileSync(zip),
+            pin,
+            manifest,
+        ).problems.join('\n');
         assert.match(problems, /assets\/fonts\/f\.woff2: the release's file differs/);
         assert.match(
             problems,
@@ -728,7 +949,11 @@ test('--recheck --refetch: a restored cache that fails its recheck is removed an
                 return readFileSync(zip);
             },
         });
-        assert.equal(downloads, 1, 'the pack is downloaded again');
+        assert.equal(
+            downloads,
+            1,
+            'the pack is downloaded again',
+        );
         assert.equal(r.reused, false);
         assert.match(r.rejected.join('\n'), /assets\/fonts\/f\.woff2/);
         assert.equal(
@@ -763,7 +988,11 @@ test('the CI fetch action re-fetches a cache that fails its recheck', () =>
 
 test('known-bad: schema 2, a release whose manifest lists a font its zip lacks is refused', () =>
 {
-    const { root, pin, manifest } = schema2Fixture();
+    const {
+        root,
+        pin,
+        manifest,
+    } = schema2Fixture();
     try
     {
         const theirs = {
@@ -771,16 +1000,28 @@ test('known-bad: schema 2, a release whose manifest lists a font its zip lacks i
             count: 2,
             assets: {
                 'assets/bg/a.webp': manifest.assets['assets/bg/a.webp'],
-                'assets/fonts/f.woff2': { high: manifest.assets['assets/fonts/f.woff2'].common },
+                'assets/fonts/f.woff2': {
+                    high: manifest.assets['assets/fonts/f.woff2'].common,
+                },
             },
         };
         const zip = join(root, 'short.zip');
         writeZip(zip, [
-            { name: 'art-manifest.json', data: Buffer.from(JSON.stringify(theirs)) },
-            { name: 'assets/bg/a.webp', data: Buffer.from('high-a') },
+            {
+                name: 'art-manifest.json',
+                data: Buffer.from(JSON.stringify(theirs)),
+            },
+            {
+                name: 'assets/bg/a.webp',
+                data: Buffer.from('high-a'),
+            },
         ]);
         const buf = readFileSync(zip);
-        const problems = verifyRelease(buf, { ...pin, sha256: sha(buf) }, manifest).problems.join(
+        const problems = verifyRelease(
+            buf,
+            { ...pin, sha256: sha(buf) },
+            manifest,
+        ).problems.join(
             '\n',
         );
         assert.match(problems, /assets\/fonts\/f\.woff2: not in the release/);
@@ -794,21 +1035,35 @@ test('known-bad: schema 2, a release whose manifest lists a font its zip lacks i
 
 test('under a schema-1 pin the high cache marker folds in the fonts a legacy high release can carry, not music or tiles', () =>
 {
-    const rec = (n) => ({ path: `p${n}`, bytes: n, sha256: String(n).repeat(64).slice(0, 64) });
+    const rec = (n) => ({
+        path: `p${n}`,
+        bytes: n,
+        sha256: String(n).repeat(64).slice(0, 64),
+    });
     const pin = { sha256: 'a'.repeat(64) };
     const base = {
         assets: {
-            'assets/bg/a.webp': { high: rec(1) },
-            'assets/fonts/f.woff2': { common: rec(2) },
-            'music/title/title.mp3': { common: rec(3) },
+            'assets/bg/a.webp': {
+                high: rec(1),
+            },
+            'assets/fonts/f.woff2': {
+                common: rec(2),
+            },
+            'music/title/title.mp3': {
+                common: rec(3),
+            },
         },
     };
     const mark = markerFor(pin, base);
     const withTrack = {
         assets: {
             ...base.assets,
-            'music/boss/boss.mp3': { common: rec(4) },
-            'map-detail/x/256/0-0.webp': { common: rec(5) },
+            'music/boss/boss.mp3': {
+                common: rec(4),
+            },
+            'map-detail/x/256/0-0.webp': {
+                common: rec(5),
+            },
         },
     };
     assert.equal(
@@ -816,28 +1071,58 @@ test('under a schema-1 pin the high cache marker folds in the fonts a legacy hig
         mark,
         'a new track or tile leaves the high cache valid',
     );
-    const newFont = { assets: { ...base.assets, 'assets/fonts/f.woff2': { common: rec(6) } } };
-    assert.notEqual(markerFor(pin, newFont), mark, 'a changed font re-verifies the cache');
+    const newFont = {
+        assets: {
+            ...base.assets,
+            'assets/fonts/f.woff2': {
+                common: rec(6),
+            },
+        },
+    };
+    assert.notEqual(
+        markerFor(pin, newFont),
+        mark,
+        'a changed font re-verifies the cache',
+    );
 });
 
 test('known-bad: schema 2, a common file the release carries but its own manifest does not declare is an extra file', () =>
 {
-    const { root, pin, manifest } = schema2Fixture();
+    const {
+        root,
+        pin,
+        manifest,
+    } = schema2Fixture();
     try
     {
         const theirs = {
             schema: 1,
             count: 1,
-            assets: { 'assets/bg/a.webp': manifest.assets['assets/bg/a.webp'] },
+            assets: {
+                'assets/bg/a.webp': manifest.assets['assets/bg/a.webp'],
+            },
         };
         const zip = join(root, 'undeclared.zip');
         writeZip(zip, [
-            { name: 'art-manifest.json', data: Buffer.from(JSON.stringify(theirs)) },
-            { name: 'assets/bg/a.webp', data: Buffer.from('high-a') },
-            { name: 'assets/fonts/f.woff2', data: Buffer.from('font') },
+            {
+                name: 'art-manifest.json',
+                data: Buffer.from(JSON.stringify(theirs)),
+            },
+            {
+                name: 'assets/bg/a.webp',
+                data: Buffer.from('high-a'),
+            },
+            {
+                name: 'assets/fonts/f.woff2',
+                data: Buffer.from('font'),
+            },
         ]);
         const buf = readFileSync(zip);
-        const problems = verifyRelease(buf, { ...pin, sha256: sha(buf) }, manifest).problems.join(
+        const problems = verifyRelease(
+            buf,
+            { ...pin, sha256: sha(buf) },
+            manifest,
+        ).problems.join(
             '\n',
         );
         assert.match(
@@ -856,13 +1141,29 @@ test('known-bad: schema 2, a common file the release carries but its own manifes
 // way cehinds/AshenSpire-art's tools/pack.mjs packs them: each zip carries the
 // manifest's header, `"pack"`, and that pack's rows only, and every file at its
 // record's path.
-function webp(width, height, salt = 0)
+function webp(
+    width,
+    height,
+    salt = 0,
+)
 {
     const buf = Buffer.alloc(40);
-    buf.write('RIFF', 0, 'ascii');
+    buf.write(
+        'RIFF',
+        0,
+        'ascii',
+    );
     buf.writeUInt32LE(32, 4);
-    buf.write('WEBP', 8, 'ascii');
-    buf.write('VP8L', 12, 'ascii');
+    buf.write(
+        'WEBP',
+        8,
+        'ascii',
+    );
+    buf.write(
+        'VP8L',
+        12,
+        'ascii',
+    );
     buf.writeUInt32LE(20, 16);
     buf[20] = 0x2f;
     buf.writeUInt32LE(((width - 1) | ((height - 1) << 14)) >>> 0, 21);
@@ -879,25 +1180,57 @@ const TREE = {
     'asset-data/fonts/OFL.txt': 'SIL OPEN FONT LICENSE\nVersion 1.1\n',
     'music/manifest.json': '{\n  "tracks": ["title"]\n}\n',
     'music/title/title.mp3': Buffer.from('ID3-title'),
-    'map-detail/abc/256/0-0.webp': webp(256, 256, 2),
+    'map-detail/abc/256/0-0.webp': webp(
+        256,
+        256,
+        2,
+    ),
 };
-const STEMS = { high: 'hd', light: 'light', common: 'common' };
-const inPackOf = (entry, pack) => (pack === 'common' ? Boolean(entry.common) : !entry.common);
+const STEMS = {
+    high: 'hd',
+    light: 'light',
+    common: 'common',
+};
+const inPackOf = (entry, pack) => (pack === 'common'
+    ? Boolean(entry.common)
+    : !entry.common);
 
 /** The zip entries pack.mjs writes for `pack`, from the tree at `root`. */
-function packEntries(root, manifest, pack)
+function packEntries(
+    root,
+    manifest,
+    pack,
+)
 {
     const sources = new Map(commonSources(root).map((c) => [c.id, c.source]));
     const rows = Object.fromEntries(
         Object.entries(manifest.assets).filter(([, e]) => inPackOf(e, pack)),
     );
-    const { _, schema, tiers } = manifest;
-    const embedded = { _, schema, pack, tiers, count: Object.keys(rows).length, assets: rows };
+    const {
+        _,
+        schema,
+        tiers,
+    } = manifest;
+    const embedded = {
+        _,
+        schema,
+        pack,
+        tiers,
+        count: Object.keys(rows).length,
+        assets: rows,
+    };
     return [
-        { name: MANIFEST_PATH, data: Buffer.from(serialize(embedded)) },
+        {
+            name: MANIFEST_PATH,
+            data: Buffer.from(serialize(embedded)),
+        },
         ...Object.entries(rows).map(([id, e]) => ({
             name: e[pack].path,
-            data: canonicalBytes(pack === 'common' ? sources.get(id) : join(root, e[pack].path)),
+            data: canonicalBytes(
+                pack === 'common'
+                    ? sources.get(id)
+                    : join(root, e[pack].path),
+            ),
         })),
     ];
 }
@@ -907,22 +1240,43 @@ function threePacks({ tamper = {} } = {})
     const root = tmp();
     for (const [rel, data] of Object.entries(TREE))
     {
-        mkdirSync(join(root, rel, '..'), { recursive: true });
+        mkdirSync(
+            join(
+                root,
+                rel,
+                '..',
+            ),
+            { recursive: true },
+        );
         writeFileSync(join(root, rel), data);
     }
     const manifest = buildManifest(root);
     writeFileSync(join(root, MANIFEST_PATH), serialize(manifest));
     const zips = {};
     const packs = {};
-    for (const pack of ['high', 'light', 'common'])
+    for (
+        const pack of [
+            'high',
+            'light',
+            'common',
+        ]
+    )
     {
-        let entries = packEntries(root, manifest, pack);
+        let entries = packEntries(
+            root,
+            manifest,
+            pack,
+        );
         if (tamper[pack])
         {
             entries = tamper[pack](entries, manifest);
         }
         const name = `${STEMS[pack]}-assets-v2.zip`;
-        zips[pack] = join(root, 'dl', name);
+        zips[pack] = join(
+            root,
+            'dl',
+            name,
+        );
         mkdirSync(join(root, 'dl'), { recursive: true });
         writeZip(zips[pack], entries);
         packs[pack] = { zip: name, sha256: sha(readFileSync(zips[pack])) };
@@ -936,14 +1290,29 @@ function threePacks({ tamper = {} } = {})
         packs,
     };
     writeFileSync(join(root, PIN_PATH), JSON.stringify(pin));
-    return { root, zips, pin, manifest };
+    return {
+        root,
+        zips,
+        pin,
+        manifest,
+    };
 }
 
 const fetchAll = async (root, zips) =>
 {
-    for (const pack of ['high', 'light', 'common'])
+    for (
+        const pack of [
+            'high',
+            'light',
+            'common',
+        ]
+    )
     {
-        await fetchArt({ root, pack, from: zips[pack] });
+        await fetchArt({
+            root,
+            pack,
+            from: zips[pack],
+        });
     }
 };
 
@@ -953,28 +1322,59 @@ test('schema 2: each pack is verified into .art-cache/<tag>/<pack>/, and the man
     try
     {
         const got = {};
-        for (const pack of ['high', 'light', 'common'])
+        for (
+            const pack of [
+                'high',
+                'light',
+                'common',
+            ]
+        )
         {
-            const r = await fetchArt({ root, pack, from: zips[pack] });
+            const r = await fetchArt({
+                root,
+                pack,
+                from: zips[pack],
+            });
             assert.match(r.dir, new RegExp(`\\.art-cache[\\\\/]hd-assets-v2[\\\\/]${pack}$`));
             got[pack] = r.count;
         }
         assert.deepEqual(
             got,
-            { high: 2, light: 2, common: 5 },
+            {
+                high: 2,
+                light: 2,
+                common: 5,
+            },
             'art ids in high and light; fonts, licence, music and tiles in common',
         );
         assert.equal(
             readFileSync(join(root, '.art-cache/hd-assets-v2/common/licenses/OFL.txt'), 'utf8'),
             TREE['asset-data/fonts/OFL.txt'],
         );
-        for (const pack of ['high', 'light', 'common'])
+        for (
+            const pack of [
+                'high',
+                'light',
+                'common',
+            ]
+        )
         {
-            assert.equal((await fetchArt({ root, pack, recheck: true })).reused, true);
+            assert.equal(
+                (await fetchArt({
+                    root,
+                    pack,
+                    recheck: true,
+                })).reused,
+                true,
+            );
         }
         const { docs, missing } = releaseDocsFromCache(root);
         assert.deepEqual(missing, []);
-        assert.deepEqual(Object.keys(docs).sort(), ['common', 'high', 'light']);
+        assert.deepEqual(Object.keys(docs).sort(), [
+            'common',
+            'high',
+            'light',
+        ]);
         assert.deepEqual(
             checkManifest(root, { docs }),
             [],
@@ -990,13 +1390,29 @@ test('schema 2: each pack is verified into .art-cache/<tag>/<pack>/, and the man
 test('schema 2: asset-pack writes the same objects and indexes from the fetched cache as from the trees', async () =>
 {
     const { root, zips } = threePacks();
-    const a = join(root, 'build', 'out-trees');
-    const b = join(root, 'build', 'out-cache');
+    const a = join(
+        root,
+        'build',
+        'out-trees',
+    );
+    const b = join(
+        root,
+        'build',
+        'out-cache',
+    );
     try
     {
         await fetchAll(root, zips);
-        writePacks({ root, out: a, source: 'trees' });
-        writePacks({ root, out: b, source: 'cache' });
+        writePacks({
+            root,
+            out: a,
+            source: 'trees',
+        });
+        writePacks({
+            root,
+            out: b,
+            source: 'cache',
+        });
         const files = (dir) =>
         {
             const out = {};
@@ -1037,15 +1453,31 @@ test('known-bad: asset-pack --source cache refuses a pack that was not fetched, 
     const { root, zips } = threePacks();
     try
     {
-        await fetchArt({ root, pack: 'high', from: zips.high });
-        const plan = planPacks(root, ['light', 'high'], { source: 'cache' });
+        await fetchArt({
+            root,
+            pack: 'high',
+            from: zips.high,
+        });
+        const plan = planPacks(
+            root,
+            ['light', 'high'],
+            { source: 'cache' },
+        );
         assert.match(
             plan.problems.join('\n'),
             /light pack of hd-assets-v2 is not fetched.*fetch-art\.mjs --pack light/,
         );
         assert.doesNotMatch(plan.problems.join('\n'), /high pack/);
         assert.throws(
-            () => writePacks({ root, out: join(root, 'build', 'out'), source: 'cache' }),
+            () => writePacks({
+                root,
+                out: join(
+                    root,
+                    'build',
+                    'out',
+                ),
+                source: 'cache',
+            }),
             /nothing was written/,
         );
     }
@@ -1059,7 +1491,11 @@ test('known-bad: asset-pack --source cache refuses a pack that was not fetched, 
 // written from the pinned release itself, and --agree (cache vs trees) is retired.
 test('art-manifest --write rebuilds the manifest byte for byte from the pinned zips alone', async () =>
 {
-    const { root, zips, manifest } = threePacks();
+    const {
+        root,
+        zips,
+        manifest,
+    } = threePacks();
     try
     {
         const docs = await releaseDocsFromZips(root, { from: join(root, 'dl') });
@@ -1078,7 +1514,11 @@ test('art-manifest --write rebuilds the manifest byte for byte from the pinned z
                 return readFileSync(zips[pack]);
             },
         });
-        assert.deepEqual(asked, ['high', 'light', 'common']);
+        assert.deepEqual(asked, [
+            'high',
+            'light',
+            'common',
+        ]);
         assert.equal(serialize(releaseManifest(viaDownload).manifest), serialize(manifest));
         await assert.rejects(
             releaseDocsFromZips(root, {
@@ -1100,7 +1540,11 @@ test('art-manifest --write rebuilds the manifest byte for byte from the pinned z
 
 test("known-bad: the release's packs that disagree, or a manifest a fetched pack contradicts, are refused by name", async () =>
 {
-    const { root, zips, manifest } = threePacks();
+    const {
+        root,
+        zips,
+        manifest,
+    } = threePacks();
     try
     {
         const docs = await releaseDocsFromZips(root, { from: join(root, 'dl') });
@@ -1142,10 +1586,19 @@ test("known-bad: the release's packs that disagree, or a manifest a fetched pack
         writeFileSync(p, text);
         const extra = JSON.parse(JSON.stringify(fetched.common));
         extra.assets['music/extra.mp3'] = {
-            common: { path: 'music/extra.mp3', bytes: 1, sha256: sha('x') },
+            common: {
+                path: 'music/extra.mp3',
+                bytes: 1,
+                sha256: sha('x'),
+            },
         };
         assert.match(
-            checkManifest(root, { docs: { ...fetched, common: extra } }).join('\n'),
+            checkManifest(root, {
+                docs: {
+                    ...fetched,
+                    common: extra,
+                },
+            }).join('\n'),
             /music\/extra\.mp3: in the common pack's manifest, not in this one/,
         );
     }
@@ -1170,7 +1623,11 @@ test('known-bad: an edited manifest is compared with the fetched packs, not take
         m.assets['assets/bg/a.webp'].high.sha256 = 'e'.repeat(64);
         writeFileSync(p, serialize(m));
         const { missing, stale } = releaseDocsFromCache(root);
-        assert.deepEqual(missing, [], 'the caches of this pin are still read');
+        assert.deepEqual(
+            missing,
+            [],
+            'the caches of this pin are still read',
+        );
         assert.match(
             stale.join('\n'),
             /the fetched (high|light) pack of hd-assets-v2 was verified against another art-manifest\.json/,
@@ -1190,9 +1647,17 @@ test('fetch-art --agree is retired with the trees: it exits 2 and says so', () =
     const tool = fileURLToPath(new URL('../tools/fetch-art.mjs', import.meta.url));
     return new Promise((done, fail) =>
     {
-        const child = spawn(process.execPath, [tool, '--agree'], {
-            stdio: ['ignore', 'pipe', 'pipe'],
-        });
+        const child = spawn(
+            process.execPath,
+            [tool, '--agree'],
+            {
+                stdio: [
+                    'ignore',
+                    'pipe',
+                    'pipe',
+                ],
+            },
+        );
         let err = '';
         child.stderr.on('data', (d) =>
         {
@@ -1271,18 +1736,39 @@ test('known-bad: a pack zip that names another pack, carries an art id in common
             /assets\/fonts\/f-400-normal\.woff2: in the release, not in art-manifest\.json/,
         ],
     ];
-    for (const [pack, t, want] of cases)
+    for (
+        const [
+            pack,
+            t,
+            want,
+        ] of cases
+    )
     {
-        const { root, zips } = threePacks({ tamper: { [pack]: t } });
+        const { root, zips } = threePacks({
+            tamper: {
+                [pack]: t,
+            },
+        });
         try
         {
-            await assert.rejects(fetchArt({ root, pack, from: zips[pack] }), (e) =>
-            {
-                assert.match(e.problems.join('\n'), want);
-                return true;
-            });
+            await assert.rejects(
+                fetchArt({
+                    root,
+                    pack,
+                    from: zips[pack],
+                }),
+                (e) =>
+                {
+                    assert.match(e.problems.join('\n'), want);
+                    return true;
+                },
+            );
             assert.ok(
-                !existsSync(join(root, '.art-cache/hd-assets-v2', pack)),
+                !existsSync(join(
+                    root,
+                    '.art-cache/hd-assets-v2',
+                    pack,
+                )),
                 'nothing is unpacked',
             );
         }
@@ -1306,37 +1792,67 @@ test('known-bad: a schema-2 pin that is not one tag, three packs and a top level
             zip: 'hd-assets-v2.zip',
             sha256: h,
             packs: {
-                high: { zip: 'hd-assets-v2.zip', sha256: h },
-                light: { zip: 'light-assets-v2.zip', sha256: 'b'.repeat(64) },
-                common: { zip: 'common-assets-v2.zip', sha256: 'c'.repeat(64) },
+                high: {
+                    zip: 'hd-assets-v2.zip',
+                    sha256: h,
+                },
+                light: {
+                    zip: 'light-assets-v2.zip',
+                    sha256: 'b'.repeat(64),
+                },
+                common: {
+                    zip: 'common-assets-v2.zip',
+                    sha256: 'c'.repeat(64),
+                },
             },
         };
         writeFileSync(join(root, PIN_PATH), JSON.stringify(good));
-        assert.deepEqual(packsOf(readPin(root)), ['high', 'light', 'common']);
+        assert.deepEqual(packsOf(readPin(root)), [
+            'high',
+            'light',
+            'common',
+        ]);
         assert.deepEqual(packsOf(readPin(root), 'common,light'), ['light', 'common']);
         const bad = [
-            [{ sha256: 'd'.repeat(64) }, /top-level zip and sha256 must equal packs\.high/],
+            [{
+                sha256: 'd'.repeat(64),
+            }, /top-level zip and sha256 must equal packs\.high/],
             [
-                { packs: { high: good.packs.high, light: good.packs.light } },
+                {
+                    packs: {
+                        high: good.packs.high,
+                        light: good.packs.light,
+                    },
+                },
                 /must name exactly high, light, common/,
             ],
             [{
                 packs: {
                     ...good.packs,
-                    light: { zip: 'light-assets-v1.zip', sha256: 'b'.repeat(64) },
+                    light: {
+                        zip: 'light-assets-v1.zip',
+                        sha256: 'b'.repeat(64),
+                    },
                 },
             }, /packs\.light\.zip must be light-assets-v2\.zip/],
             [
                 {
                     packs: {
                         ...good.packs,
-                        common: { zip: 'common-assets-v2.zip', sha256: 'XYZ' },
+                        common: {
+                            zip: 'common-assets-v2.zip',
+                            sha256: 'XYZ',
+                        },
                     },
                 },
                 /packs\.common\.sha256 must be/,
             ],
-            [{ schema: 3 }, /schema must be 1 or 2/],
-            [{ schema: undefined }, /"packs" needs "schema": 2/],
+            [{
+                schema: 3,
+            }, /schema must be 1 or 2/],
+            [{
+                schema: undefined,
+            }, /"packs" needs "schema": 2/],
         ];
         for (const [change, want] of bad)
         {
@@ -1352,7 +1868,11 @@ test('known-bad: a schema-2 pin that is not one tag, three packs and a top level
                 sha256: h,
             }),
         );
-        assert.deepEqual(packsOf(readPin(root)), ['high'], 'a schema-1 pin is the high zip alone');
+        assert.deepEqual(
+            packsOf(readPin(root)),
+            ['high'],
+            'a schema-1 pin is the high zip alone',
+        );
         assert.throws(() => packsOf(readPin(root), 'light'), /pins no light zip/);
         assert.throws(() => packsOf(readPin(root), 'medium'), /unknown pack "medium"/);
     }
@@ -1364,12 +1884,20 @@ test('known-bad: a schema-2 pin that is not one tag, three packs and a top level
 
 test('--from finds its pack by the zip name, else by its sha256', () =>
 {
-    const { root, zips, pin } = threePacks();
+    const {
+        root,
+        zips,
+        pin,
+    } = threePacks();
     try
     {
         const p = readPin(root);
         assert.equal(packOfZip(p, zips.light), 'light');
-        const renamed = join(root, 'dl', 'downloaded.zip');
+        const renamed = join(
+            root,
+            'dl',
+            'downloaded.zip',
+        );
         writeFileSync(renamed, readFileSync(zips.common));
         assert.equal(packOfZip(p, renamed), 'common');
         writeFileSync(renamed, 'not a release');
@@ -1393,7 +1921,11 @@ test('every refusal a download can meet names its cause and what to do', () =>
         statusText: '',
         headers: new Headers(headers),
     });
-    const ctx = { pin, zip: 'light-assets-v2.zip', url: 'https://github.com/x' };
+    const ctx = {
+        pin,
+        zip: 'light-assets-v2.zip',
+        url: 'https://github.com/x',
+    };
     assert.match(
         httpCause(res(404), { ...ctx, tokenName: null }),
         /no token was set.*private.*ART_REPO_TOKEN.*step's env/,
@@ -1420,7 +1952,11 @@ test('every refusal a download can meet names its cause and what to do', () =>
     assert.match(httpCause(res(502), { ...ctx, tokenName: null }), /server error/);
     assert.match(
         netCause(
-            Object.assign(new TypeError('fetch failed'), { cause: { code: 'ENOTFOUND' } }),
+            Object.assign(new TypeError('fetch failed'), {
+                cause: {
+                    code: 'ENOTFOUND',
+                },
+            }),
             'https://github.com/x',
         ),
         /could not reach github\.com: ENOTFOUND/,
@@ -1438,12 +1974,17 @@ test('every refusal a download can meet names its cause and what to do', () =>
 const rewriteManifest = (fn) => (e) =>
     e.map((
         x,
-    ) => (x.name === MANIFEST_PATH ? { ...x, data: Buffer.from(fn(x.data.toString())) } : x));
+    ) => (x.name === MANIFEST_PATH
+        ? { ...x, data: Buffer.from(fn(x.data.toString())) }
+        : x)
+    );
 
 test('known-bad: under a schema-2 pin the high zip must name its pack; only a schema-1 pin may omit it', async () =>
 {
     const { root, zips } = threePacks({
-        tamper: { high: rewriteManifest((t) => t.replace('  "pack": "high",\n', '')) },
+        tamper: {
+            high: rewriteManifest((t) => t.replace('  "pack": "high",\n', '')),
+        },
     });
     try
     {
@@ -1452,11 +1993,18 @@ test('known-bad: under a schema-2 pin the high zip must name its pack; only a sc
             /"pack"/,
             'the plant removed the field',
         );
-        await assert.rejects(fetchArt({ root, pack: 'high', from: zips.high }), (e) =>
-        {
-            assert.match(e.problems.join('\n'), /is for pack null, not high/);
-            return true;
-        });
+        await assert.rejects(
+            fetchArt({
+                root,
+                pack: 'high',
+                from: zips.high,
+            }),
+            (e) =>
+            {
+                assert.match(e.problems.join('\n'), /is for pack null, not high/);
+                return true;
+            },
+        );
     }
     finally
     {
@@ -1469,17 +2017,28 @@ test('known-bad: --recheck under a schema-2 pin refuses a cached high manifest t
     const { root, zips } = threePacks();
     try
     {
-        const { dir } = await fetchArt({ root, pack: 'high', from: zips.high });
+        const { dir } = await fetchArt({
+            root,
+            pack: 'high',
+            from: zips.high,
+        });
         const file = join(dir, MANIFEST_PATH);
         writeFileSync(file, readFileSync(file, 'utf8').replace('  "pack": "high",\n', ''));
-        await assert.rejects(fetchArt({ root, pack: 'high', recheck: true }), (e) =>
-        {
-            assert.match(
-                e.problems.join('\n'),
-                /the cached art-manifest\.json is for pack null, not high/,
-            );
-            return true;
-        });
+        await assert.rejects(
+            fetchArt({
+                root,
+                pack: 'high',
+                recheck: true,
+            }),
+            (e) =>
+            {
+                assert.match(
+                    e.problems.join('\n'),
+                    /the cached art-manifest\.json is for pack null, not high/,
+                );
+                return true;
+            },
+        );
     }
     finally
     {
@@ -1489,20 +2048,40 @@ test('known-bad: --recheck under a schema-2 pin refuses a cached high manifest t
 
 test('known-bad: an embedded or cached manifest that parses to something other than an object is refused', async () =>
 {
-    for (const text of ['null', '[]', '42', '"x"', '{"assets":[]}', '{"assets":null}'])
+    for (
+        const text of [
+            'null',
+            '[]',
+            '42',
+            '"x"',
+            '{"assets":[]}',
+            '{"assets":null}',
+        ]
+    )
     {
-        const { root, zips } = threePacks({ tamper: { light: rewriteManifest(() => text) } });
+        const { root, zips } = threePacks({
+            tamper: {
+                light: rewriteManifest(() => text),
+            },
+        });
         try
         {
-            await assert.rejects(fetchArt({ root, pack: 'light', from: zips.light }), (e) =>
-            {
-                assert.match(
-                    e.problems.join('\n'),
-                    /the release's art-manifest\.json (is not a JSON object|has an "assets" that is not an object)/,
-                    text,
-                );
-                return true;
-            });
+            await assert.rejects(
+                fetchArt({
+                    root,
+                    pack: 'light',
+                    from: zips.light,
+                }),
+                (e) =>
+                {
+                    assert.match(
+                        e.problems.join('\n'),
+                        /the release's art-manifest\.json (is not a JSON object|has an "assets" that is not an object)/,
+                        text,
+                    );
+                    return true;
+                },
+            );
         }
         finally
         {
@@ -1511,21 +2090,32 @@ test('known-bad: an embedded or cached manifest that parses to something other t
         const ok = threePacks();
         try
         {
-            const { dir } = await fetchArt({ root: ok.root, pack: 'common', from: ok.zips.common });
-            writeFileSync(join(dir, MANIFEST_PATH), text);
-            await assert.rejects(fetchArt({ root: ok.root, pack: 'common', recheck: true }), (e) =>
-            {
-                assert.ok(
-                    Array.isArray(e.problems),
-                    `Expected manifest refusal for ${text}; received ${e.stack}`,
-                );
-                assert.match(
-                    e.problems.join('\n'),
-                    /the cached art-manifest\.json (is not a JSON object|has an "assets" that is not an object)/,
-                    text,
-                );
-                return true;
+            const { dir } = await fetchArt({
+                root: ok.root,
+                pack: 'common',
+                from: ok.zips.common,
             });
+            writeFileSync(join(dir, MANIFEST_PATH), text);
+            await assert.rejects(
+                fetchArt({
+                    root: ok.root,
+                    pack: 'common',
+                    recheck: true,
+                }),
+                (e) =>
+                {
+                    assert.ok(
+                        Array.isArray(e.problems),
+                        `Expected manifest refusal for ${text}; received ${e.stack}`,
+                    );
+                    assert.match(
+                        e.problems.join('\n'),
+                        /the cached art-manifest\.json (is not a JSON object|has an "assets" that is not an object)/,
+                        text,
+                    );
+                    return true;
+                },
+            );
         }
         finally
         {
@@ -1551,14 +2141,21 @@ test("known-bad: the light pack's manifest may not list a common id, even with t
     });
     try
     {
-        await assert.rejects(fetchArt({ root, pack: 'light', from: zips.light }), (e) =>
-        {
-            assert.match(
-                e.problems.join('\n'),
-                /assets\/fonts\/f-400-normal\.woff2: the release's art-manifest\.json disagrees/,
-            );
-            return true;
-        });
+        await assert.rejects(
+            fetchArt({
+                root,
+                pack: 'light',
+                from: zips.light,
+            }),
+            (e) =>
+            {
+                assert.match(
+                    e.problems.join('\n'),
+                    /assets\/fonts\/f-400-normal\.woff2: the release's art-manifest\.json disagrees/,
+                );
+                return true;
+            },
+        );
     }
     finally
     {
@@ -1569,9 +2166,16 @@ test("known-bad: the light pack's manifest may not list a common id, even with t
 test('an anonymous 403 that is not the rate limit says to set a token or check the repository is public', () =>
 {
     const msg = httpCause(
-        { status: 403, statusText: '', headers: new Headers() },
         {
-            pin: { repo: 'cehinds/AshenSpire-art', tag: 'hd-assets-v2' },
+            status: 403,
+            statusText: '',
+            headers: new Headers(),
+        },
+        {
+            pin: {
+                repo: 'cehinds/AshenSpire-art',
+                tag: 'hd-assets-v2',
+            },
             zip: 'hd-assets-v2.zip',
             url: 'https://github.com/x',
             tokenName: null,
@@ -1588,7 +2192,12 @@ test('an anonymous 403 that is not the rate limit says to set a token or check t
 // release URL. And a 404 is told apart: token blind to the repo, or no release.
 async function withGitHub(
     fn,
-    { repoVisible = true, release = true, publicRepo = true, storage = 200 } = {},
+    {
+        repoVisible = true,
+        release = true,
+        publicRepo = true,
+        storage = 200,
+    } = {},
 )
 {
     const zip = Buffer.from('the zip bytes');
@@ -1600,7 +2209,11 @@ async function withGitHub(
             auth: req.headers.authorization || null,
             accept: req.headers.accept || null,
         });
-        const send = (status, body, headers = {}) =>
+        const send = (
+            status,
+            body,
+            headers = {},
+        ) =>
         {
             res.writeHead(status, headers);
             res.end(body);
@@ -1608,7 +2221,12 @@ async function withGitHub(
         const authed = req.headers.authorization === 'Bearer t0ken';
         if (req.url === '/repos/cehinds/AshenSpire-art')
         {
-            return send(authed && repoVisible ? 200 : 404, '{}');
+            return send(
+                authed && repoVisible
+                    ? 200
+                    : 404,
+                '{}',
+            );
         }
         if (req.url === '/repos/cehinds/AshenSpire-art/releases/tags/hd-assets-v2')
         {
@@ -1616,9 +2234,18 @@ async function withGitHub(
             {
                 return send(404, '{"message":"Not Found"}');
             }
-            return send(200, JSON.stringify({ assets: [{ id: 7, name: 'light-assets-v2.zip' }] }), {
-                'content-type': 'application/json',
-            });
+            return send(
+                200,
+                JSON.stringify({
+                    assets: [{
+                        id: 7,
+                        name: 'light-assets-v2.zip',
+                    }],
+                }),
+                {
+                    'content-type': 'application/json',
+                },
+            );
         }
         if (req.url === '/repos/cehinds/AshenSpire-art/releases/assets/7')
         {
@@ -1626,9 +2253,13 @@ async function withGitHub(
             {
                 return send(404, '');
             }
-            return send(302, '', {
-                location: `http://127.0.0.1:${server.address().port}/storage/signed?x=1`,
-            });
+            return send(
+                302,
+                '',
+                {
+                    location: `http://127.0.0.1:${server.address().port}/storage/signed?x=1`,
+                },
+            );
         }
         if (req.url === '/storage/signed?x=1')
         {
@@ -1643,15 +2274,28 @@ async function withGitHub(
             === '/web/cehinds/AshenSpire-art/releases/download/hd-assets-v2/light-assets-v2.zip'
         )
         {
-            return publicRepo ? send(200, zip) : send(404, '');
+            return publicRepo
+                ? send(200, zip)
+                : send(404, '');
         }
         return send(404, '');
     });
-    await new Promise((done) => server.listen(0, '127.0.0.1', done));
+    await new Promise((done) =>
+        server.listen(
+            0,
+            '127.0.0.1',
+            done,
+        )
+    );
     const base = `http://127.0.0.1:${server.address().port}`;
     try
     {
-        return await fn({ api: base, web: `${base}/web`, seen, zip });
+        return await fn({
+            api: base,
+            web: `${base}/web`,
+            seen,
+            zip,
+        });
     }
     finally
     {
@@ -1661,14 +2305,33 @@ async function withGitHub(
 const PIN2 = {
     repo: 'cehinds/AshenSpire-art',
     tag: 'hd-assets-v2',
-    packs: { light: { zip: 'light-assets-v2.zip' } },
+    packs: {
+        light: {
+            zip: 'light-assets-v2.zip',
+        },
+    },
 };
 
 test('with a token, a private release comes through the API and the storage hop carries no token', async () =>
 {
-    await withGitHub(async ({ api, web, seen, zip }) =>
+    await withGitHub(async ({
+        api,
+        web,
+        seen,
+        zip,
+    }) =>
     {
-        const got = await download(PIN2, 'light', { api, web, env: { ART_REPO_TOKEN: 't0ken' } });
+        const got = await download(
+            PIN2,
+            'light',
+            {
+                api,
+                web,
+                env: {
+                    ART_REPO_TOKEN: 't0ken',
+                },
+            },
+        );
         assert.deepEqual(got, zip);
         assert.deepEqual(seen.map((r) => r.url), [
             '/repos/cehinds/AshenSpire-art/releases/tags/hd-assets-v2',
@@ -1677,15 +2340,35 @@ test('with a token, a private release comes through the API and the storage hop 
         ]);
         assert.equal(seen[1].accept, 'application/octet-stream');
         assert.equal(seen[1].auth, 'Bearer t0ken');
-        assert.equal(seen[2].auth, null, 'the token never reaches storage');
+        assert.equal(
+            seen[2].auth,
+            null,
+            'the token never reaches storage',
+        );
     });
 });
 
 test('with no token, the public release URL is used and nothing is sent to the API', async () =>
 {
-    await withGitHub(async ({ api, web, seen, zip }) =>
+    await withGitHub(async ({
+        api,
+        web,
+        seen,
+        zip,
+    }) =>
     {
-        assert.deepEqual(await download(PIN2, 'light', { api, web, env: {} }), zip);
+        assert.deepEqual(
+            await download(
+                PIN2,
+                'light',
+                {
+                    api,
+                    web,
+                    env: {},
+                },
+            ),
+            zip,
+        );
         assert.deepEqual(seen.map((r) => [r.url, r.auth]), [[
             '/web/cehinds/AshenSpire-art/releases/download/hd-assets-v2/light-assets-v2.zip',
             null,
@@ -1698,21 +2381,51 @@ test('known-bad: a 404 says whether the token cannot see the repository or the r
     await withGitHub(async ({ api, web }) =>
     {
         await assert.rejects(
-            download(PIN2, 'light', { api, web, env: { ART_REPO_TOKEN: 't0ken' } }),
+            download(
+                PIN2,
+                'light',
+                {
+                    api,
+                    web,
+                    env: {
+                        ART_REPO_TOKEN: 't0ken',
+                    },
+                },
+            ),
             /token in ART_REPO_TOKEN cannot see cehinds\/AshenSpire-art at all.*read access.*or make the repository public/,
         );
     }, { repoVisible: false, publicRepo: false });
     await withGitHub(async ({ api, web }) =>
     {
         await assert.rejects(
-            download(PIN2, 'light', { api, web, env: { ART_REPO_TOKEN: 't0ken' } }),
+            download(
+                PIN2,
+                'light',
+                {
+                    api,
+                    web,
+                    env: {
+                        ART_REPO_TOKEN: 't0ken',
+                    },
+                },
+            ),
             /can read cehinds\/AshenSpire-art, but it has no published release tagged hd-assets-v2/,
         );
     }, { release: false });
     await withGitHub(async ({ api, web }) =>
     {
         await assert.rejects(
-            download(PIN2, 'light', { api, web, env: { ART_REPO_TOKEN: 'wrong' } }),
+            download(
+                PIN2,
+                'light',
+                {
+                    api,
+                    web,
+                    env: {
+                        ART_REPO_TOKEN: 'wrong',
+                    },
+                },
+            ),
             /token in ART_REPO_TOKEN cannot see/,
             "a refused token with a private repo keeps the token's diagnosis",
         );
@@ -1720,7 +2433,15 @@ test('known-bad: a 404 says whether the token cannot see the repository or the r
     await withGitHub(async ({ api, web }) =>
     {
         await assert.rejects(
-            download({ ...PIN2, tag: 'hd-assets-v9' }, 'light', { api, web, env: {} }),
+            download(
+                { ...PIN2, tag: 'hd-assets-v9' },
+                'light',
+                {
+                    api,
+                    web,
+                    env: {},
+                },
+            ),
             /HTTP 404 at .*no token was set/,
         );
     });
@@ -1728,21 +2449,36 @@ test('known-bad: a 404 says whether the token cannot see the repository or the r
 
 test('once the repository is public, a token that cannot read it does not stop the fetch: the public URL serves it, with a warning', async () =>
 {
-    await withGitHub(async ({ api, web, zip, seen }) =>
+    await withGitHub(async ({
+        api,
+        web,
+        zip,
+        seen,
+    }) =>
     {
         const warnings = [];
-        const got = await download(PIN2, 'light', {
-            api,
-            web,
-            env: { ART_REPO_TOKEN: 't0ken' },
-            warn: (m) => warnings.push(m),
-        });
+        const got = await download(
+            PIN2,
+            'light',
+            {
+                api,
+                web,
+                env: {
+                    ART_REPO_TOKEN: 't0ken',
+                },
+                warn: (m) => warnings.push(m),
+            },
+        );
         assert.deepEqual(got, zip);
         assert.match(
             warnings.join('\n'),
             /could not read cehinds\/AshenSpire-art.*public release URL served it.*fix or remove ART_REPO_TOKEN/,
         );
-        assert.equal(seen.at(-1).auth, null, 'the public URL is fetched with no token');
+        assert.equal(
+            seen.at(-1).auth,
+            null,
+            'the public URL is fetched with no token',
+        );
     }, { repoVisible: false, publicRepo: true });
 });
 
@@ -1751,13 +2487,19 @@ test('known-bad: a storage hop that fails is named as the storage URL, not blame
     await withGitHub(async ({ api, web }) =>
     {
         await assert.rejects(
-            download(PIN2, 'light', {
-                api,
-                web,
-                env: { ART_REPO_TOKEN: 't0ken' },
-                warn: () =>
-                {},
-            }),
+            download(
+                PIN2,
+                'light',
+                {
+                    api,
+                    web,
+                    env: {
+                        ART_REPO_TOKEN: 't0ken',
+                    },
+                    warn: () =>
+                    {},
+                },
+            ),
             (e) =>
             {
                 assert.match(
@@ -1782,7 +2524,10 @@ function zipNamed(name, data = Buffer.from('x'))
     {
         const safe = 'a'.repeat(name.length);
         const file = join(dir, 'z.zip');
-        writeZip(file, [{ name: safe, data }]);
+        writeZip(file, [{
+            name: safe,
+            data,
+        }]);
         const buf = readFileSync(file);
         const from = Buffer.from(safe);
         let at = buf.indexOf(from);
@@ -1793,7 +2538,11 @@ function zipNamed(name, data = Buffer.from('x'))
             n += 1;
             at = buf.indexOf(from, at + 1);
         }
-        assert.equal(n, 2, 'the name sits in the local header and the central directory');
+        assert.equal(
+            n,
+            2,
+            'the name sits in the local header and the central directory',
+        );
         return buf;
     }
     finally
@@ -1808,14 +2557,26 @@ test('known-bad: the zip reader refuses an entry that climbs out with ../, and s
     assert.throws(() => readZip(buf), /refusing entry name "\.\.\/x"/);
     assert.throws(() => readZip(zipNamed('a/../../x')), /refusing entry name/);
     assert.throws(() => readZip(zipNamed('/abs')), /refusing entry name/);
-    const { root, pin, manifest } = fixture();
+    const {
+        root,
+        pin,
+        manifest,
+    } = fixture();
     try
     {
-        const problems = verifyRelease(buf, { ...pin, sha256: sha(buf) }, manifest).problems.join(
+        const problems = verifyRelease(
+            buf,
+            { ...pin, sha256: sha(buf) },
+            manifest,
+        ).problems.join(
             '\n',
         );
         assert.match(problems, /refusing entry name "\.\.\/x"/);
-        assert.equal(existsSync(join(root, '.art-cache')), false, 'nothing was unpacked');
+        assert.equal(
+            existsSync(join(root, '.art-cache')),
+            false,
+            'nothing was unpacked',
+        );
     }
     finally
     {
@@ -1828,8 +2589,19 @@ test('known-bad: unpack refuses an entry that escapes the cache, and publishes n
     const root = tmp();
     try
     {
-        const dir = join(root, '.art-cache', 'hd-assets-v2', 'high');
-        for (const name of ['../x', '../../escaped', 'ok/../../../escaped'])
+        const dir = join(
+            root,
+            '.art-cache',
+            'hd-assets-v2',
+            'high',
+        );
+        for (
+            const name of [
+                '../x',
+                '../../escaped',
+                'ok/../../../escaped',
+            ]
+        )
         {
             assert.throws(
                 () =>
@@ -1841,12 +2613,35 @@ test('known-bad: unpack refuses an entry that escapes the cache, and publishes n
                 /escapes the cache directory/,
                 name,
             );
-            assert.equal(existsSync(dir), false, `${name}: no cache was published`);
+            assert.equal(
+                existsSync(dir),
+                false,
+                `${name}: no cache was published`,
+            );
         }
-        assert.equal(existsSync(join(root, '.art-cache', 'hd-assets-v2', 'x')), false);
-        assert.equal(existsSync(join(root, '.art-cache', 'escaped')), false);
+        assert.equal(
+            existsSync(join(
+                root,
+                '.art-cache',
+                'hd-assets-v2',
+                'x',
+            )),
+            false,
+        );
+        assert.equal(
+            existsSync(join(
+                root,
+                '.art-cache',
+                'escaped',
+            )),
+            false,
+        );
         assert.deepEqual(
-            readdirSync(join(root, '.art-cache', 'hd-assets-v2')),
+            readdirSync(join(
+                root,
+                '.art-cache',
+                'hd-assets-v2',
+            )),
             [],
             'no staging directory is left behind',
         );
@@ -1859,25 +2654,64 @@ test('known-bad: unpack refuses an entry that escapes the cache, and publishes n
 
 test('known-bad: asset-pack --source cache refuses a manifest path that escapes the verified cache', async () =>
 {
-    const { root, zips, pin } = threePacks();
+    const {
+        root,
+        zips,
+        pin,
+    } = threePacks();
     try
     {
-        await fetchArt({ root, pack: 'light', from: zips.light });
+        await fetchArt({
+            root,
+            pack: 'light',
+            from: zips.light,
+        });
         const manifest = JSON.parse(readFileSync(join(root, MANIFEST_PATH), 'utf8'));
         const id = 'assets/bg/a.webp';
         const rec = manifest.assets[id].light;
         // The escaping path points at a real file with the record's bytes, so only
         // the containment check stands between it and the pack.
-        const outside = join(root, '.art-cache', 'outside.webp');
-        writeFileSync(outside, readFileSync(join(packDirFor(pin, 'light', root), rec.path)));
+        const outside = join(
+            root,
+            '.art-cache',
+            'outside.webp',
+        );
+        writeFileSync(
+            outside,
+            readFileSync(join(
+                packDirFor(
+                    pin,
+                    'light',
+                    root,
+                ),
+                rec.path,
+            )),
+        );
         manifest.assets[id].light = { ...rec, path: '../../outside.webp' };
         writeFileSync(join(root, MANIFEST_PATH), JSON.stringify(manifest));
         // Re-mark the cache against the edited manifest, so verifiedPackDir admits it.
         writeFileSync(
-            join(packDirFor(pin, 'light', root), '.verified'),
-            `${markerFor(pin, manifest, 'light')}\n`,
+            join(
+                packDirFor(
+                    pin,
+                    'light',
+                    root,
+                ),
+                '.verified',
+            ),
+            `${
+                markerFor(
+                    pin,
+                    manifest,
+                    'light',
+                )
+            }\n`,
         );
-        const plan = planPacks(root, ['light'], { source: 'cache' });
+        const plan = planPacks(
+            root,
+            ['light'],
+            { source: 'cache' },
+        );
         assert.match(
             plan.problems.join('\n'),
             /assets\/bg\/a\.webp: its light path \.\.\/\.\.\/outside\.webp escapes the cache/,
@@ -1891,44 +2725,92 @@ test('known-bad: asset-pack --source cache refuses a manifest path that escapes 
 
 test('under a schema-2 pin the high cache marker leaves out the font rows: a font change does not re-download the high pack', () =>
 {
-    const rec = (n) => ({ path: `p${n}`, bytes: n, sha256: String(n).repeat(64).slice(0, 64) });
+    const rec = (n) => ({
+        path: `p${n}`,
+        bytes: n,
+        sha256: String(n).repeat(64).slice(0, 64),
+    });
     const pin = {
         schema: 2,
         sha256: 'a'.repeat(64),
         zip: 'hd-assets-v2.zip',
         packs: {
-            high: { zip: 'hd-assets-v2.zip', sha256: 'a'.repeat(64) },
-            light: { zip: 'light-assets-v2.zip', sha256: 'b'.repeat(64) },
-            common: { zip: 'common-assets-v2.zip', sha256: 'c'.repeat(64) },
+            high: {
+                zip: 'hd-assets-v2.zip',
+                sha256: 'a'.repeat(64),
+            },
+            light: {
+                zip: 'light-assets-v2.zip',
+                sha256: 'b'.repeat(64),
+            },
+            common: {
+                zip: 'common-assets-v2.zip',
+                sha256: 'c'.repeat(64),
+            },
         },
     };
     const base = {
         assets: {
-            'assets/bg/a.webp': { high: rec(1) },
-            'assets/fonts/f.woff2': { common: rec(2) },
+            'assets/bg/a.webp': {
+                high: rec(1),
+            },
+            'assets/fonts/f.woff2': {
+                common: rec(2),
+            },
         },
     };
-    const mark = markerFor(pin, base, 'high');
+    const mark = markerFor(
+        pin,
+        base,
+        'high',
+    );
     const newFont = {
         assets: {
             ...base.assets,
-            'assets/fonts/f.woff2': { common: rec(6) },
-            'assets/fonts/g.woff2': { common: rec(7) },
+            'assets/fonts/f.woff2': {
+                common: rec(6),
+            },
+            'assets/fonts/g.woff2': {
+                common: rec(7),
+            },
         },
     };
     assert.equal(
-        markerFor(pin, newFont, 'high'),
+        markerFor(
+            pin,
+            newFont,
+            'high',
+        ),
         mark,
         'a changed or added font leaves the schema-2 high cache valid',
     );
     assert.notEqual(
-        markerFor(pin, newFont, 'common'),
-        markerFor(pin, base, 'common'),
+        markerFor(
+            pin,
+            newFont,
+            'common',
+        ),
+        markerFor(
+            pin,
+            base,
+            'common',
+        ),
         'the common cache still re-verifies',
     );
-    const newArt = { assets: { ...base.assets, 'assets/bg/a.webp': { high: rec(8) } } };
+    const newArt = {
+        assets: {
+            ...base.assets,
+            'assets/bg/a.webp': {
+                high: rec(8),
+            },
+        },
+    };
     assert.notEqual(
-        markerFor(pin, newArt, 'high'),
+        markerFor(
+            pin,
+            newArt,
+            'high',
+        ),
         mark,
         'a changed high record still re-verifies the high cache',
     );
@@ -2172,7 +3054,9 @@ function jobsRunningToolsBeforeFetch(yml)
         const stepEnd = (i) =>
         {
             const dash = lines.slice(0, i + 1).reverse().find((l) => /^\s*-\s/.test(l));
-            const indent = dash ? dash.match(/^\s*/)[0].length : 0;
+            const indent = dash
+                ? dash.match(/^\s*/)[0].length
+                : 0;
             let j = i + 1;
             while (
                 j < lines.length
@@ -2206,9 +3090,11 @@ function jobsRunningToolsBeforeFetch(yml)
                 !/^\s*#/.test(l) && /(^|[\s{,-])["']?if["']?\s*:/.test(l)
             );
         const fetched = at >= 0 && !conditional;
-        const before = (fetched ? lines.slice(0, at) : lines).filter((l) => !/^\s*#/.test(l)).join(
-            ' ',
-        ).replace(/\\\s+/g, ' ');
+        const before = (fetched
+            ? lines.slice(0, at)
+            : lines).filter((l) => !/^\s*#/.test(l)).join(
+                ' ',
+            ).replace(/\\\s+/g, ' ');
         const bad = TOOL_CMD.test(before);
         if (!fetched || bad)
         {
@@ -2381,16 +3267,24 @@ test('the art-free simulation declaration rejects any unreviewed job or executab
     for (const [label, mutate] of mutations)
     {
         const body = mutate(HEADLESS_WINDOWS_SIMULATION_JOB);
-        assert.notEqual(body, HEADLESS_WINDOWS_SIMULATION_JOB, `${label} is a real mutation`);
+        assert.notEqual(
+            body,
+            HEADLESS_WINDOWS_SIMULATION_JOB,
+            `${label} is a real mutation`,
+        );
         assert.deepEqual(
             scan(body).missing,
             [name],
             `${label} must fetch art or receive a new dependency review`,
         );
     }
-    assert.deepEqual(scan(HEADLESS_WINDOWS_SIMULATION_JOB, 'another-headless-job').missing, [
-        'another-headless-job',
-    ], 'the declaration covers only its named job');
+    assert.deepEqual(
+        scan(HEADLESS_WINDOWS_SIMULATION_JOB, 'another-headless-job').missing,
+        [
+            'another-headless-job',
+        ],
+        'the declaration covers only its named job',
+    );
 });
 
 test('the art-free simulation matrix is the reviewed slow lane in tests/registry.json', () =>
@@ -2398,7 +3292,11 @@ test('the art-free simulation matrix is the reviewed slow lane in tests/registry
     const { lanes } = LoadRunnerSettings();
     const slow = [...lanes.slow.keys()].sort();
     const reviewed = [...HEADLESS_SIMULATION_FILES].sort();
-    assert.deepEqual(slow, reviewed, 'a new slow file needs a dependency review');
+    assert.deepEqual(
+        slow,
+        reviewed,
+        'a new slow file needs a dependency review',
+    );
 });
 
 test('the art-free shard plan declaration rejects any unreviewed executable change', () =>
@@ -2424,7 +3322,11 @@ test('the art-free shard plan declaration rejects any unreviewed executable chan
     for (const [label, mutate] of mutations)
     {
         const body = mutate(HEADLESS_SHARD_PLAN_JOB);
-        assert.notEqual(body, HEADLESS_SHARD_PLAN_JOB, `${label} is a real mutation`);
+        assert.notEqual(
+            body,
+            HEADLESS_SHARD_PLAN_JOB,
+            `${label} is a real mutation`,
+        );
         assert.deepEqual(
             scan(body).missing,
             [name],

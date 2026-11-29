@@ -34,7 +34,11 @@ const unknown = reason => ({
 
 // Detached copies let shared defense preparation resize/deplete pools without
 // writing to live combat, its event queue, entities, or named RNG streams.
-function detached(combat, enemy, neutral)
+function detached(
+    combat,
+    enemy,
+    neutral,
+)
 {
     const player = structuredClone(combat.player);
     const source = structuredClone(enemy);
@@ -46,7 +50,11 @@ function detached(combat, enemy, neutral)
     const ctx = {
         ...combat,
         player,
-        enemies: combat.enemies.map(row => row.id === enemy.id ? source : structuredClone(row)),
+        enemies: combat.enemies.map(row =>
+            row.id === enemy.id
+                ? source
+                : structuredClone(row)
+        ),
         queue: [],
         eventLog: [],
         emit()
@@ -64,7 +72,11 @@ function detached(combat, enemy, neutral)
             },
         },
     };
-    return { ctx, player, source };
+    return {
+        ctx,
+        player,
+        source,
+    };
 }
 
 // The status tick of an enemy's own turn start on a detached copy. The pools (Poise, Ward, Block) are read as they stand: the tick re-syncs their
@@ -122,7 +134,14 @@ function restoreEntity(entity, saved)
     Object.assign(entity, saved);
 }
 
-function applyMoveEffects(ctx, other, move, carrier, moveId, prepared)
+function applyMoveEffects(
+    ctx,
+    other,
+    move,
+    carrier,
+    moveId,
+    prepared,
+)
 {
     for (const effect of move.effects || [])
     {
@@ -159,7 +178,9 @@ function applyMoveEffects(ctx, other, move, carrier, moveId, prepared)
                 owner: other,
                 target: prepared.defender,
                 card: carrier,
-                meta: { moveId },
+                meta: {
+                    moveId,
+                },
             });
         }
         catch
@@ -173,23 +194,48 @@ function applyMoveEffects(ctx, other, move, carrier, moveId, prepared)
 }
 
 // 'stop' ends the whole advance (an action that cannot be known), 'delay' ends this enemy's plan, 'ok' goes on.
-function advanceThroughEarlierEnemies(ctx, source, prepared, ownMoves = [])
+function advanceThroughEarlierEnemies(
+    ctx,
+    source,
+    prepared,
+    ownMoves = [],
+)
 {
-    const advance = (other, moveId, damage, hits, followUp = false) =>
+    const advance = (
+        other,
+        moveId,
+        damage,
+        hits,
+        followUp = false,
+    ) =>
     {
-        const authored = EnemyMoveOf(ctx.registries, other, moveId);
+        const authored = EnemyMoveOf(
+            ctx.registries,
+            other,
+            moveId,
+        );
         if (!authored)
         {
             return 'stop';
         }
-        const move = Tactics.expandedEnemyMove(other, authored, moveId, ctx);
+        const move = Tactics.expandedEnemyMove(
+            other,
+            authored,
+            moveId,
+            ctx,
+        );
         // A delayed move only starts charging this turn: it lands nothing on the player yet, so it neither spends the
         // player's Block and Poise nor applies its effects in the forecast (its charging badge shows no damage either).
         if (move.delay)
         {
             return 'delay';
         }
-        const carrier = Tactics.enemyMoveCarrier(other, move, moveId, ctx);
+        const carrier = Tactics.enemyMoveCarrier(
+            other,
+            move,
+            moveId,
+            ctx,
+        );
         try
         {
             // Live (combat.js presentIntent -> primeEnemyCounter) a planned follow-up is presented just before it plays, and presenting it enters its stance
@@ -200,7 +246,12 @@ function advanceThroughEarlierEnemies(ctx, source, prepared, ownMoves = [])
                 ProfileCombat.setProfileStance(
                     ctx,
                     other,
-                    Tactics.enemyMoveCarrier(other, move, moveId, ctx),
+                    Tactics.enemyMoveCarrier(
+                        other,
+                        move,
+                        moveId,
+                        ctx,
+                    ),
                 );
             }
             prepared.prevention = null; // each move is its own action: it meets prevention afresh
@@ -218,13 +269,26 @@ function advanceThroughEarlierEnemies(ctx, source, prepared, ownMoves = [])
                     prepared,
                 );
             }
-            ProfileCombat.setProfileStance(ctx, other, carrier);
+            ProfileCombat.setProfileStance(
+                ctx,
+                other,
+                carrier,
+            );
         }
         catch
         {
             return 'stop';
         }
-        if (!applyMoveEffects(ctx, other, move, carrier, moveId, prepared))
+        if (
+            !applyMoveEffects(
+                ctx,
+                other,
+                move,
+                carrier,
+                moveId,
+                prepared,
+            )
+        )
         {
             return 'stop';
         }
@@ -238,7 +302,15 @@ function advanceThroughEarlierEnemies(ctx, source, prepared, ownMoves = [])
             // The enemy's own earlier moves this turn (a follow-up is priced after its head and the follow-ups before it).
             for (const [i, own] of ownMoves.entries())
             {
-                if (advance(source, own.moveId, own.damage, own.hits, i > 0) !== 'ok')
+                if (
+                    advance(
+                        source,
+                        own.moveId,
+                        own.damage,
+                        own.hits,
+                        i > 0,
+                    ) !== 'ok'
+                )
                 {
                     return 'stop';
                 }
@@ -269,7 +341,13 @@ function advanceThroughEarlierEnemies(ctx, source, prepared, ownMoves = [])
             continue;
         }
         decayAtTurnStart(ctx, other);
-        if (getFlag(ctx, other, 'skipTurn'))
+        if (
+            getFlag(
+                ctx,
+                other,
+                'skipTurn',
+            )
+        )
         {
             continue;
         }
@@ -289,7 +367,10 @@ function advanceThroughEarlierEnemies(ctx, source, prepared, ownMoves = [])
         if (
             shockChance > 0 || (!control?.resolveNextTurn && Control.controlRestrictions(ctx, {
                 ...other,
-                statusControl: { ...control, resolveActive: false },
+                statusControl: {
+                    ...control,
+                    resolveActive: false,
+                },
             }).locked)
         )
         {
@@ -303,7 +384,12 @@ function advanceThroughEarlierEnemies(ctx, source, prepared, ownMoves = [])
         }
         if (!broken)
         {
-            const head = advance(other, intent.moveId, intent.damage, intent.hits);
+            const head = advance(
+                other,
+                intent.moveId,
+                intent.damage,
+                intent.hits,
+            );
             if (head === 'stop')
             {
                 return 'stop';
@@ -315,12 +401,21 @@ function advanceThroughEarlierEnemies(ctx, source, prepared, ownMoves = [])
         }
         for (const planned of other.plannedMoves || [])
         {
-            const authored = EnemyMoveOf(ctx.registries, other, planned.moveId);
+            const authored = EnemyMoveOf(
+                ctx.registries,
+                other,
+                planned.moveId,
+            );
             if (!authored || authored.reaction)
             {
                 continue;
             }
-            const move = Tactics.expandedEnemyMove(other, authored, planned.moveId, ctx);
+            const move = Tactics.expandedEnemyMove(
+                other,
+                authored,
+                planned.moveId,
+                ctx,
+            );
             if (move.delay)
             {
                 break;
@@ -328,7 +423,9 @@ function advanceThroughEarlierEnemies(ctx, source, prepared, ownMoves = [])
             const step = advance(
                 other,
                 planned.moveId,
-                move.damage == null ? null : enemyMoveDamage(other, move),
+                move.damage == null
+                    ? null
+                    : enemyMoveDamage(other, move),
                 move.hits ?? 1,
                 true,
             );
@@ -350,7 +447,16 @@ function advanceThroughEarlierEnemies(ctx, source, prepared, ownMoves = [])
  * own Poise and Ward damage at the player then drain it as live does (previewPoiseDrain, the same door applyMoveEffects uses for earlier moves).
  * { min, max, breaks, mayBreak } in whole Poise, or null when the player holds no Poise pool.
  */
-function PoiseBounds(source, move, carrier, prepared, states, start, mostLanded, proposalChance)
+function PoiseBounds(
+    source,
+    move,
+    carrier,
+    prepared,
+    states,
+    start,
+    mostLanded,
+    proposalChance,
+)
 {
     if (!Number.isFinite(start))
     {
@@ -358,7 +464,12 @@ function PoiseBounds(source, move, carrier, prepared, states, start, mostLanded,
     }
     if (prepared.unreadBefore && start > 0)
     {
-        return { min: null, max: null, breaks: false, mayBreak: true };
+        return {
+            min: null,
+            max: null,
+            breaks: false,
+            mayBreak: true,
+        };
     }
     const pools = (move.effects || []).filter(effect =>
         PLAYER_POOL_OPS.has(effect?.op) && effect.target === 'player'
@@ -366,7 +477,9 @@ function PoiseBounds(source, move, carrier, prepared, states, start, mostLanded,
     );
     const outcomes = states.map(row =>
     {
-        const target = pools.length ? structuredClone(row.target) : row.target;
+        const target = pools.length
+            ? structuredClone(row.target)
+            : row.target;
         for (const effect of pools)
         {
             Damage.previewPoiseDrain(
@@ -407,16 +520,28 @@ function PoiseLabelled(poise)
 
 // The forecast row after a hit Invulnerability or Decoy blocks (no HP lost, none landed), or null.
 // Each row keeps its own verdict, so a per-action block covers that row's later hits only.
-function blockedHitRow(ctx, source, state, carrier, amount, targetKey)
+function blockedHitRow(
+    ctx,
+    source,
+    state,
+    carrier,
+    amount,
+    targetKey,
+)
 {
     const target = structuredClone(state.target);
     const memo = { prevention: state.prevention };
-    const blocked = PreviewHitBlocked(memo, target, ctx, {
-        source,
-        attacker: state.attacker || source,
-        carrier,
-        amount,
-    });
+    const blocked = PreviewHitBlocked(
+        memo,
+        target,
+        ctx,
+        {
+            source,
+            attacker: state.attacker || source,
+            carrier,
+            amount,
+        },
+    );
     if (!blocked)
     {
         return null;
@@ -429,21 +554,50 @@ function blockedHitRow(ctx, source, state, carrier, amount, targetKey)
     };
 }
 
-function damageBounds(combat, enemy, move, base, hits, neutral, action = null, own = null)
+function damageBounds(
+    combat,
+    enemy,
+    move,
+    base,
+    hits,
+    neutral,
+    action = null,
+    own = null,
+)
 {
-    const { ctx, player, source } = detached(combat, enemy, neutral);
+    const {
+        ctx,
+        player,
+        source,
+    } = detached(
+        combat,
+        enemy,
+        neutral,
+    );
     const effect = move.effects?.find(row => row.op === 'damage');
     const moveId = action?.meta?.moveId || own?.moveId || enemy.intent?.moveId;
     const carrier = {
-        ...(action?.card || Tactics.enemyMoveCarrier(source, move, moveId, ctx)),
+        ...(action?.card || Tactics.enemyMoveCarrier(
+            source,
+            move,
+            moveId,
+            ctx,
+        )),
         damageSchool: action?.effect?.damageSchool || action?.card?.damageSchool
             || (effect?.damageSchool || move.damageSchool),
     };
-    const proposal = Proposal.proposalTargetPlan(ctx, source, player, carrier);
+    const proposal = Proposal.proposalTargetPlan(
+        ctx,
+        source,
+        player,
+        carrier,
+    );
     // Dynamic perception/charge consumption and reactive damage are not a
     // deterministic HP promise; the shared attack-only projection reports a range.
     // Perception and evade are d20 checks at 5% steps (owner, 2026-11-01): the projection uses the step they really roll.
-    const proposalChance = (proposal.allowed === false ? 0 : 1)
+    const proposalChance = (proposal.allowed === false
+        ? 0
+        : 1)
         * (proposal.perceptionChance == null
             ? 1
             : effectiveD20Percent(proposal.perceptionChance) / 100)
@@ -480,10 +634,17 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
             carrier,
             base,
             action,
-            action ? null : state =>
-            {
-                advance = advanceThroughEarlierEnemies(ctx, source, state, own?.moves);
-            },
+            action
+                ? null
+                : state =>
+                {
+                    advance = advanceThroughEarlierEnemies(
+                        ctx,
+                        source,
+                        state,
+                        own?.moves,
+                    );
+                },
         );
         if (advance === 'precedingActionUncertain' || (advance === 'stop' && own))
         {
@@ -531,7 +692,14 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
                 const hitCarrier = hit > 0
                     ? ProfileCombat.StripFlatBreakCarrier(carrier)
                     : carrier;
-                const blocked = blockedHitRow(ctx, source, state, hitCarrier, base, targetKey);
+                const blocked = blockedHitRow(
+                    ctx,
+                    source,
+                    state,
+                    hitCarrier,
+                    base,
+                    targetKey,
+                );
                 if (blocked)
                 {
                     add(blocked);
@@ -546,9 +714,20 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
                     { forecast: true },
                 );
                 const landed = structuredClone(state.target);
-                Damage.applyReceiptToPreviewTarget(ctx, landed, receipt, state.attacker || source);
+                Damage.applyReceiptToPreviewTarget(
+                    ctx,
+                    landed,
+                    receipt,
+                    state.attacker || source,
+                );
                 const attacker = Damage.cloneDetachedAttacker(state.attacker);
-                Damage.PreviewHitReturns(ctx, attacker, landed, receipt, carrier);
+                Damage.PreviewHitReturns(
+                    ctx,
+                    attacker,
+                    landed,
+                    receipt,
+                    carrier,
+                );
                 const attackerKey = `|${attacker?.hp}|${attacker?.combatStance}`
                     + `|${attacker?.persistentPoise?.value}|${JSON.stringify(attacker?.statuses)}`;
                 add({
@@ -561,7 +740,9 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
                     prevention: state.prevention,
                 });
                 // A hit Evade cancels spends one stack, so the next hit of the same move meets one stack fewer, as live does.
-                const missed = receipt.evaded ? structuredClone(state.target) : state.target;
+                const missed = receipt.evaded
+                    ? structuredClone(state.target)
+                    : state.target;
                 if (receipt.evaded)
                 {
                     Damage.SpendPreviewEvade(missed);
@@ -569,7 +750,9 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
                 add({
                     ...state,
                     target: missed,
-                    key: receipt.evaded ? targetKey(missed) : state.key,
+                    key: receipt.evaded
+                        ? targetKey(missed)
+                        : state.key,
                     probability: state.probability * (1 - receipt.hitChance),
                 });
             }
@@ -594,11 +777,17 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
                 proposalChance,
             );
         return {
-            min: proposalChance === 0 ? 0 : min,
-            max: proposalChance === 0 ? 0 : max,
+            min: proposalChance === 0
+                ? 0
+                : min,
+            max: proposalChance === 0
+                ? 0
+                : max,
             hitChance: sum(connected.map(row => row.probability)) * proposalChance,
             expected,
-            ...(poise ? { poise } : {}),
+            ...(poise
+                ? { poise }
+                : {}),
         };
     }
     else if (ctx.combatExpansionVersion === 2)
@@ -615,14 +804,35 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
         const contacts = Array.from({ length: hits }, () => ({
             amount,
             splitBase: base,
-            ratingBonus: Actions.cardRatingDamage(ctx, source, carrier, base),
+            ratingBonus: Actions.cardRatingDamage(
+                ctx,
+                source,
+                carrier,
+                base,
+            ),
             ratingPart: Actions.ratingBonusPart(ctx, carrier),
         }));
-        const receipt = Matchups.previewTacticalAction(ctx, source, player, carrier, contacts, {
-            ...Control.statusIncomingModifier(ctx, player, carrier.combatProfile),
-            restrictions: Control.controlRestrictions(ctx, player),
-        });
-        Actions.prepareExpandedDefense(ctx, player, receipt, carrier);
+        const receipt = Matchups.previewTacticalAction(
+            ctx,
+            source,
+            player,
+            carrier,
+            contacts,
+            {
+                ...Control.statusIncomingModifier(
+                    ctx,
+                    player,
+                    carrier.combatProfile,
+                ),
+                restrictions: Control.controlRestrictions(ctx, player),
+            },
+        );
+        Actions.prepareExpandedDefense(
+            ctx,
+            player,
+            receipt,
+            carrier,
+        );
         max = sum(receipt.hpAmounts);
         chance = 1 - (receipt.avoidance?.chance || 0) / 100;
     }
@@ -635,7 +845,14 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
     {
         max = 0;
     }
-    return { min: chance < 1 ? 0 : max, max, hitChance: chance, expected: max * chance };
+    return {
+        min: chance < 1
+            ? 0
+            : max,
+        max,
+        hitChance: chance,
+        expected: max * chance,
+    };
 }
 
 // The caller must apply its observer gate before handing us a public intent.
@@ -645,8 +862,12 @@ export function projectEnemyIntentDamage(
     combat,
     enemy,
     intent,
-    { action = null, base = enemy.intent?.damage, hits = enemy.intent?.hits ?? 1, move = null } =
-        {},
+    {
+        action = null,
+        base = enemy.intent?.damage,
+        hits = enemy.intent?.hits ?? 1,
+        move = null,
+    } = {},
 )
 {
     if (intent.hidden || intent.revealed === false || intent.kind === 'staggered')
@@ -667,7 +888,11 @@ export function projectEnemyIntentDamage(
     const moveId = action?.meta?.moveId || enemy.intent?.moveId;
     move ||= Tactics.expandedEnemyMove(
         enemy,
-        EnemyMoveOf(combat.registries, enemy, moveId) || {},
+        EnemyMoveOf(
+            combat.registries,
+            enemy,
+            moveId,
+        ) || {},
         moveId,
         combat,
     );
@@ -680,8 +905,24 @@ export function projectEnemyIntentDamage(
     {
         return { ...intent, projectedDamage: unknown('unresolvedDamage') };
     }
-    const actual = damageBounds(combat, enemy, move, base, hits, false, action);
-    const baseline = damageBounds(combat, enemy, move, base, hits, true, action);
+    const actual = damageBounds(
+        combat,
+        enemy,
+        move,
+        base,
+        hits,
+        false,
+        action,
+    );
+    const baseline = damageBounds(
+        combat,
+        enemy,
+        move,
+        base,
+        hits,
+        true,
+        action,
+    );
     if (!actual || !baseline)
     {
         return { ...intent, projectedDamage: unknown('unsupportedDefenseMode') };
@@ -692,22 +933,39 @@ export function projectEnemyIntentDamage(
     const { poise, ...hp } = actual;
     return {
         ...intent,
-        ...(poise ? { projectedPoise: PoiseLabelled(poise) } : {}),
+        ...(poise
+            ? { projectedPoise: PoiseLabelled(poise) }
+            : {}),
         projectedDamage: {
             basis: 'hp',
             ...hp,
-            label: actual.min === actual.max ? String(actual.max) : `${actual.min}–${actual.max}`,
-            tone: displayedReduction ? 'green' : 'red',
+            label: actual.min === actual.max
+                ? String(actual.max)
+                : `${actual.min}–${actual.max}`,
+            tone: displayedReduction
+                ? 'green'
+                : 'red',
             stanceReduced,
             displayedReduction,
             uncertain: actual.min !== actual.max,
-            baseline: { min: baseline.min, max: baseline.max, expected: baseline.expected },
+            baseline: {
+                min: baseline.min,
+                max: baseline.max,
+                expected: baseline.expected,
+            },
             scope: 'directDamageAtCurrentDefenses',
         },
     };
 }
 
-export function enemyIntentDamageState(ctx, enemy, carrier, base, action = null, before = null)
+export function enemyIntentDamageState(
+    ctx,
+    enemy,
+    carrier,
+    base,
+    action = null,
+    before = null,
+)
 {
     const state = Damage.damagePreviewState(ctx, ctx.player);
     before?.(state);
@@ -720,17 +978,23 @@ export function enemyIntentDamageState(ctx, enemy, carrier, base, action = null,
     const planned = contact && action.meta?.expansionContacts?.[0]?.[0];
     const serial = contact && group?.manualCounterSerials?.[ctx.playerKey || 'player'];
     const receipt = (contact && planned && group?.targets?.[planned.key]?.receipt)
-        || Matchups.previewTacticalAction(state.previewCtx, enemy, state.defender, carrier, [{
-            amount: Actions.computeAttackDamage(
-                state.previewCtx,
-                enemy,
-                state.defender,
-                base,
-                carrier.tags,
-                carrier,
-                { matchups: false, beforeDefense: true },
-            ),
-        }]);
+        || Matchups.previewTacticalAction(
+            state.previewCtx,
+            enemy,
+            state.defender,
+            carrier,
+            [{
+                amount: Actions.computeAttackDamage(
+                    state.previewCtx,
+                    enemy,
+                    state.defender,
+                    base,
+                    carrier.tags,
+                    carrier,
+                    { matchups: false, beforeDefense: true },
+                ),
+            }],
+        );
     const paid = serial && serial === receipt?.counter?.serial;
     if (receipt && (!Counter.counterReturnSpent(ctx.player) || paid))
     {
@@ -744,11 +1008,17 @@ export function enemyIntentDamageState(ctx, enemy, carrier, base, action = null,
         const extra = Counter.counterBlockBonus(
             state.previewCtx,
             receipt,
-            contact ? planned.index : 0,
+            contact
+                ? planned.index
+                : 0,
             chance.damageReceipt?.hits?.[0]?.incoming,
         );
         state.defender.block = (state.defender.block || 0)
-            + Matchups.CounterBlockGrant(state.previewCtx, state.defender, extra);
+            + Matchups.CounterBlockGrant(
+                state.previewCtx,
+                state.defender,
+                extra,
+            );
         state.counterBlocked = true; // previewDamageHits must not grant it a second time
     }
     return state;
@@ -758,7 +1028,11 @@ export function enemyIntentDamageState(ctx, enemy, carrier, base, action = null,
 // `enemy.plannedMoves` is priced as the HP the player loses when it lands after the head and the follow-ups before it have resolved
 // (their Block spent, Poise broken, the attacker's own stance and statuses carried). null when it has no number: it is not an attack, a
 // delayed move ends the plan before it, a reaction, or something in front of it cannot be known.
-export function ProjectPlannedMoveDamage(combat, enemy, index)
+export function ProjectPlannedMoveDamage(
+    combat,
+    enemy,
+    index,
+)
 {
     const planned = enemy.plannedMoves || [], head = enemy.intent;
     const defs = EnemyMovesOf(combat.registries, enemy);
@@ -768,7 +1042,13 @@ export function ProjectPlannedMoveDamage(combat, enemy, index)
         return null;
     }
     // A Broken enemy lost its head, not its plan: the follow-ups are priced as the first moves it plays.
-    const moves = broken ? [] : [{ moveId: head.moveId, damage: head.damage, hits: head.hits }];
+    const moves = broken
+        ? []
+        : [{
+            moveId: head.moveId,
+            damage: head.damage,
+            hits: head.hits,
+        }];
     for (let i = 0; i < index; i++)
     {
         const authored = defs[planned[i].moveId];
@@ -776,10 +1056,17 @@ export function ProjectPlannedMoveDamage(combat, enemy, index)
         {
             return null;
         }
-        const move = Tactics.expandedEnemyMove(enemy, authored, planned[i].moveId, combat);
+        const move = Tactics.expandedEnemyMove(
+            enemy,
+            authored,
+            planned[i].moveId,
+            combat,
+        );
         moves.push({
             moveId: planned[i].moveId,
-            damage: move.damage == null ? null : enemyMoveDamage(enemy, move),
+            damage: move.damage == null
+                ? null
+                : enemyMoveDamage(enemy, move),
             hits: move.hits ?? 1,
         });
     }
@@ -788,7 +1075,12 @@ export function ProjectPlannedMoveDamage(combat, enemy, index)
     {
         return null;
     }
-    const move = Tactics.expandedEnemyMove(enemy, authored, planned[index].moveId, combat);
+    const move = Tactics.expandedEnemyMove(
+        enemy,
+        authored,
+        planned[index].moveId,
+        combat,
+    );
     if (
         move.delay || move.damage == null
         || (move.effects || []).filter(row => row.op === 'damage').length > 1
@@ -803,10 +1095,19 @@ export function ProjectPlannedMoveDamage(combat, enemy, index)
     }
     try
     {
-        const bounds = damageBounds(combat, enemy, move, base, hits, false, null, {
-            moves,
-            moveId: planned[index].moveId,
-        });
+        const bounds = damageBounds(
+            combat,
+            enemy,
+            move,
+            base,
+            hits,
+            false,
+            null,
+            {
+                moves,
+                moveId: planned[index].moveId,
+            },
+        );
         // The follow-up carries its Poise too (owner, 2026-11-17): what it takes after the head and the follow-ups before it, and whether it breaks.
         return bounds
             && {
@@ -815,7 +1116,9 @@ export function ProjectPlannedMoveDamage(combat, enemy, index)
                 label: bounds.min === bounds.max
                     ? String(bounds.max)
                     : `${bounds.min}–${bounds.max}`,
-                ...(bounds.poise ? { poise: PoiseLabelled(bounds.poise) } : {}),
+                ...(bounds.poise
+                    ? { poise: PoiseLabelled(bounds.poise) }
+                    : {}),
             };
     }
     catch

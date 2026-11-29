@@ -51,7 +51,11 @@ function memoryStore()
 
 async function suiteEntry(store, suiteId)
 {
-    const entries = await LoadEntries(SECTION, EDITOR_CONFIG.fieldSets, store);
+    const entries = await LoadEntries(
+        SECTION,
+        EDITOR_CONFIG.fieldSets,
+        store,
+    );
     const entry = entries.find((candidate) => candidate.key === suiteId);
     assert.ok(entry, `${suiteId} is listed`);
     return entry;
@@ -85,13 +89,23 @@ function problemPaths(entry)
 
 function canonicalText(value)
 {
-    return `${JSON.stringify(value, null, INDENT)}${NEWLINE}`;
+    return `${
+        JSON.stringify(
+            value,
+            null,
+            INDENT,
+        )
+    }${NEWLINE}`;
 }
 
 test('the Test checkers section lists every suite and none of the block notes', async () =>
 {
     const store = memoryStore();
-    const entries = await LoadEntries(SECTION, EDITOR_CONFIG.fieldSets, store);
+    const entries = await LoadEntries(
+        SECTION,
+        EDITOR_CONFIG.fieldSets,
+        store,
+    );
     const suiteIds = Object.keys(store.root.suites).filter((key) => !key.startsWith(NOTE_PREFIX));
     assert.deepEqual(entries.map((entry) => entry.key), suiteIds);
 });
@@ -112,10 +126,18 @@ test('every registry suite has its own criteria field set', () =>
 
 test('every suite in the registry opens with no problem', async () =>
 {
-    const entries = await LoadEntries(SECTION, EDITOR_CONFIG.fieldSets, memoryStore());
+    const entries = await LoadEntries(
+        SECTION,
+        EDITOR_CONFIG.fieldSets,
+        memoryStore(),
+    );
     for (const entry of entries)
     {
-        assert.deepEqual(problemPaths(entry), [], entry.key);
+        assert.deepEqual(
+            problemPaths(entry),
+            [],
+            entry.key,
+        );
     }
 });
 
@@ -139,20 +161,40 @@ for (const testCase of CASES.cases)
         for (const edit of testCase.edits)
         {
             assert.ok(formReaches(entry, edit.path), `a form field reaches ${edit.path}`);
-            SetFieldValue(entry.Read(), edit.path, structuredClone(edit.value));
+            SetFieldValue(
+                entry.Read(),
+                edit.path,
+                structuredClone(edit.value),
+            );
         }
         assert.deepEqual(problemPaths(entry), testCase.problems);
-        const saved = FormatJsonLike(REGISTRY_TEXT, store.root, INDENT);
+        const saved = FormatJsonLike(
+            REGISTRY_TEXT,
+            store.root,
+            INDENT,
+        );
         const expected = JSON.parse(REGISTRY_TEXT);
         for (const edit of testCase.edits)
         {
-            SetFieldValue(expected.suites[testCase.suite], edit.path, structuredClone(edit.value));
+            SetFieldValue(
+                expected.suites[testCase.suite],
+                edit.path,
+                structuredClone(edit.value),
+            );
         }
-        assert.equal(saved, canonicalText(expected), 'only the edit changes the file');
+        assert.equal(
+            saved,
+            canonicalText(expected),
+            'only the edit changes the file',
+        );
         for (const [path, value] of Object.entries(testCase.writes))
         {
             const written = LookUpPath(JSON.parse(saved).suites[testCase.suite], path).value;
-            assert.deepEqual(written, value, `${testCase.suite} writes ${path}`);
+            assert.deepEqual(
+                written,
+                value,
+                `${testCase.suite} writes ${path}`,
+            );
         }
     });
 }
@@ -197,7 +239,11 @@ function emptiedListValue(field, value)
         while (current?.length)
         {
             const context = listContext(field.path, changes);
-            const control = renderers[field.type].Control(field, current, context);
+            const control = renderers[field.type].Control(
+                field,
+                current,
+                context,
+            );
             const [remove] = elementsWithClass(control, UI_CONFIG.classes.remove);
             remove.dispatchEvent(new Event(CLICK_EVENT));
             current = changes.at(-1);
@@ -219,11 +265,31 @@ for (const testCase of CASES.emptiedLists)
         const field = entry.fields.find((candidate) => candidate.path === testCase.path);
         assert.ok(field, `a form field edits ${testCase.path}`);
         const written = emptiedListValue(field, testCase.value);
-        assert.equal(written, undefined, `emptying ${testCase.path} removes the key`);
-        SetFieldValue(entry.Read(), testCase.path, testCase.value);
-        SetFieldValue(entry.Read(), testCase.path, written);
-        const saved = JSON.parse(FormatJsonLike(REGISTRY_TEXT, store.root, INDENT));
+        assert.equal(
+            written,
+            undefined,
+            `emptying ${testCase.path} removes the key`,
+        );
+        SetFieldValue(
+            entry.Read(),
+            testCase.path,
+            testCase.value,
+        );
+        SetFieldValue(
+            entry.Read(),
+            testCase.path,
+            written,
+        );
+        const saved = JSON.parse(FormatJsonLike(
+            REGISTRY_TEXT,
+            store.root,
+            INDENT,
+        ));
         const kept = LookUpPath(saved.suites[testCase.suite], testCase.path);
-        assert.equal(kept.value, undefined, `${testCase.suite} saves no ${testCase.path}`);
+        assert.equal(
+            kept.value,
+            undefined,
+            `${testCase.suite} saves no ${testCase.path}`,
+        );
     });
 }

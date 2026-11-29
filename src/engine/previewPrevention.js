@@ -21,7 +21,11 @@ function spendPreviewPrevention(defender, status)
 }
 
 // A per-action verdict this source already paid for covers its later hits.
-function paidForAction(ctx, memo, source)
+function paidForAction(
+    ctx,
+    memo,
+    source,
+)
 {
     const earlier = memo.prevention;
     return earlier?.source === source && !SpendsPerHit(ctx, earlier.status)
@@ -31,7 +35,11 @@ function paidForAction(ctx, memo, source)
 
 // Under the Evade-first rule a hit Evade takes never reaches prevention. Only a certain Evade
 // (0% hit chance) counts; a chance-based one is assumed to miss and the hit meets prevention.
-function evadedFirst(ctx, hit, defender)
+function evadedFirst(
+    ctx,
+    hit,
+    defender,
+)
 {
     if (PreventionFirst(ctx))
     {
@@ -54,12 +62,32 @@ function evadedFirst(ctx, hit, defender)
  * `memo` keeps the action's verdict (a preview state or a forecast row); `defender` is the copy
  * whose stacks it spends; `hit` is { source, attacker, carrier, amount }.
  */
-export function PreviewHitBlocked(memo, defender, ctx, hit)
+export function PreviewHitBlocked(
+    memo,
+    defender,
+    ctx,
+    hit,
+)
 {
-    const paid = paidForAction(ctx, memo, hit.source);
+    const paid = paidForAction(
+        ctx,
+        memo,
+        hit.source,
+    );
     const held = paid
-        || (defender && Matchups.PreventionFor(ctx, defender, hit.carrier, hit.amount));
-    if (!held || evadedFirst(ctx, hit, defender))
+        || (defender && Matchups.PreventionFor(
+            ctx,
+            defender,
+            hit.carrier,
+            hit.amount,
+        ));
+    if (
+        !held || evadedFirst(
+            ctx,
+            hit,
+            defender,
+        )
+    )
     {
         return null;
     }
@@ -89,7 +117,9 @@ export function PreventedHitReceipt(status)
             0,
             0,
         ],
-        damageReceipt: { hits: [] },
+        damageReceipt: {
+            hits: [],
+        },
         prevention: status,
     };
 }

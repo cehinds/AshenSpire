@@ -30,19 +30,30 @@ function allClassesUnlockedMeta(registries)
     const completedRunIds = Array.from(sequence.keys(), step => `${UNLOCK_RUN_PREFIX}${step}`);
     return {
         gameProfileUnlocks: {
-            [profile.id]: { completedRunIds },
+            [profile.id]: {
+                completedRunIds,
+            },
         },
     };
 }
 
-function playCardAction(registries, combat, card)
+function playCardAction(
+    registries,
+    combat,
+    card,
+)
 {
     const target = combat.enemies.find(enemy => enemy.alive);
     const choicePlan = cardChoicePlan(combat, card.instanceId);
     return {
         type: PLAY_CARD_ACTION,
         cardInstanceId: card.instanceId,
-        targetId: botCardTargetId(registries, combat, card, target?.id),
+        targetId: botCardTargetId(
+            registries,
+            combat,
+            card,
+            target?.id,
+        ),
         choice: choicePlan?.options[0]?.id,
     };
 }
@@ -74,16 +85,33 @@ function botStep(registries, combat)
         return;
     }
     const refused = refusalsFor(combat);
-    const [card] = affordableCards(registries, combat, refused);
+    const [card] = affordableCards(
+        registries,
+        combat,
+        refused,
+    );
     if (card)
     {
-        if (!dispatchOrRefused(combat, playCardAction(registries, combat, card)))
+        if (
+            !dispatchOrRefused(
+                combat,
+                playCardAction(
+                    registries,
+                    combat,
+                    card,
+                ),
+            )
+        )
         {
             refused.add(card.instanceId);
         }
         return;
     }
-    const drink = outOfPlaysAction(registries, combat, refused);
+    const drink = outOfPlaysAction(
+        registries,
+        combat,
+        refused,
+    );
     if (drink && dispatchOrRefused(combat, drink))
     {
         return;
@@ -91,7 +119,13 @@ function botStep(registries, combat)
     dispatch(combat, END_TURN_ACTION);
 }
 
-function openFight({ registries, classId, enemyId, seed, statuses })
+function openFight({
+    registries,
+    classId,
+    enemyId,
+    seed,
+    statuses,
+})
 {
     const run = createRunState({
         seed,
@@ -113,7 +147,14 @@ function openFight({ registries, classId, enemyId, seed, statuses })
 
 // { result, turn, actions }: result is null when the fight was still open at a limit.
 // `registries` are the profile-bound ones the game builds, so the run carries its gameProfile.
-export function PlayFight({ registries, classId, enemyId, seed, limits, statuses })
+export function PlayFight({
+    registries,
+    classId,
+    enemyId,
+    seed,
+    limits,
+    statuses,
+})
 {
     const combat = openFight({
         registries,

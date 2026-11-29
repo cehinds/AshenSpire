@@ -28,7 +28,9 @@ export function clampStackCounts(entity, capsLifted = false)
     if (
         Number.isSafeInteger(entity.reflectStacks)
         && entity.reflectStacks
-            > (capsLifted ? COUNTER_STACK_SAFETY_CEILING : mechanics.reflect.stackCap)
+            > (capsLifted
+                ? COUNTER_STACK_SAFETY_CEILING
+                : mechanics.reflect.stackCap)
     )
     {
         entity.reflectStacks = capsLifted
@@ -91,7 +93,11 @@ export function combatMatchupRulesProblems(rules, path = 'combatMatchupRules')
         return [`${path} must be an object`];
     }
     const problems = [];
-    const object = (value, at, keys) =>
+    const object = (
+        value,
+        at,
+        keys,
+    ) =>
     {
         if (!record(value))
         {
@@ -107,12 +113,24 @@ export function combatMatchupRulesProblems(rules, path = 'combatMatchupRules')
         }
         return true;
     };
-    const numeric = (value, at, integer = false) =>
+    const numeric = (
+        value,
+        at,
+        integer = false,
+    ) =>
     {
-        if (!(integer ? whole(value) : nonNegative(value)))
+        if (
+            !(integer
+                ? whole(value)
+                : nonNegative(value))
+        )
         {
             problems.push(
-                `${at} must be a finite non-negative ${integer ? 'whole number' : 'number'}`,
+                `${at} must be a finite non-negative ${
+                    integer
+                        ? 'whole number'
+                        : 'number'
+                }`,
             );
         }
     };
@@ -126,15 +144,19 @@ export function combatMatchupRulesProblems(rules, path = 'combatMatchupRules')
             problems.push(`${at} must contain unique non-empty strings`);
         }
     };
-    object(rules, path, [
-        'counter',
-        'smash',
-        'attack',
-        'damageRiders',
-        'tagRiders',
-        'damageAliases',
-        'cleanseStatuses',
-    ]);
+    object(
+        rules,
+        path,
+        [
+            'counter',
+            'smash',
+            'attack',
+            'damageRiders',
+            'tagRiders',
+            'damageAliases',
+            'cleanseStatuses',
+        ],
+    );
     const counterNumbers = [
         'incomingMultiplier',
         'retaliationMultiplier',
@@ -145,26 +167,50 @@ export function combatMatchupRulesProblems(rules, path = 'combatMatchupRules')
         'defaultDamage',
     ];
     if (
-        object(rules.counter, `${path}.counter`, [
-            ...counterNumbers,
-            'meleeBypassDamageTypes',
-            'meleeIncomingManeuvers',
-        ])
+        object(
+            rules.counter,
+            `${path}.counter`,
+            [
+                ...counterNumbers,
+                'meleeBypassDamageTypes',
+                'meleeIncomingManeuvers',
+            ],
+        )
     )
     {
         for (const key of counterNumbers)
         {
-            numeric(rules.counter[key], `${path}.counter.${key}`, !key.endsWith('Multiplier'));
+            numeric(
+                rules.counter[key],
+                `${path}.counter.${key}`,
+                !key.endsWith('Multiplier'),
+            );
         }
         list(rules.counter.meleeBypassDamageTypes, `${path}.counter.meleeBypassDamageTypes`);
         list(rules.counter.meleeIncomingManeuvers, `${path}.counter.meleeIncomingManeuvers`);
     }
-    if (object(rules.smash, `${path}.smash`, ['guardedMultiplier', 'guardBreakPoiseBonus']))
+    if (
+        object(
+            rules.smash,
+            `${path}.smash`,
+            ['guardedMultiplier', 'guardBreakPoiseBonus'],
+        )
+    )
     {
         numeric(rules.smash.guardedMultiplier, `${path}.smash.guardedMultiplier`);
-        numeric(rules.smash.guardBreakPoiseBonus, `${path}.smash.guardBreakPoiseBonus`, true);
+        numeric(
+            rules.smash.guardBreakPoiseBonus,
+            `${path}.smash.guardBreakPoiseBonus`,
+            true,
+        );
     }
-    if (object(rules.attack, `${path}.attack`, ['preparedPoiseMultiplier']))
+    if (
+        object(
+            rules.attack,
+            `${path}.attack`,
+            ['preparedPoiseMultiplier'],
+        )
+    )
     {
         numeric(rules.attack.preparedPoiseMultiplier, `${path}.attack.preparedPoiseMultiplier`);
     }
@@ -189,24 +235,40 @@ export function combatMatchupRulesProblems(rules, path = 'combatMatchupRules')
                     problems.push(`${at} requires a ${label}`);
                 }
                 if (
-                    !object(rider, at, [
-                        'status',
-                        'stacks',
-                        'requiresHpLoss',
-                        'poise',
-                        'guardBypass',
-                        'wardDrain',
-                        'cleanse',
-                    ])
+                    !object(
+                        rider,
+                        at,
+                        [
+                            'status',
+                            'stacks',
+                            'requiresHpLoss',
+                            'poise',
+                            'guardBypass',
+                            'wardDrain',
+                            'cleanse',
+                        ],
+                    )
                 )
                 {
                     continue;
                 }
-                for (const key of ['stacks', 'poise', 'guardBypass', 'wardDrain', 'cleanse'])
+                for (
+                    const key of [
+                        'stacks',
+                        'poise',
+                        'guardBypass',
+                        'wardDrain',
+                        'cleanse',
+                    ]
+                )
                 {
                     if (rider[key] !== undefined)
                     {
-                        numeric(rider[key], `${at}.${key}`, true);
+                        numeric(
+                            rider[key],
+                            `${at}.${key}`,
+                            true,
+                        );
                     }
                 }
                 if (rider.status !== undefined && !text(rider.status))
@@ -235,7 +297,11 @@ export function combatMatchupRulesProblems(rules, path = 'combatMatchupRules')
     return problems;
 }
 
-export function combatCounterProblems(counter, path, version = 1)
+export function combatCounterProblems(
+    counter,
+    path,
+    version = 1,
+)
 {
     if (version === 2 || counter?.version === 2)
     {
@@ -250,11 +316,24 @@ export function combatCounterProblems(counter, path, version = 1)
     {
         problems.push(`${path}.charges must be 1 for an armed reaction`);
     }
-    if (!['melee', 'ranged', 'spell', 'magic'].includes(counter.mode))
+    if (
+        ![
+            'melee',
+            'ranged',
+            'spell',
+            'magic',
+        ].includes(counter.mode)
+    )
     {
         problems.push(`${path}.mode must name a supported Counter mode`);
     }
-    for (const key of ['damage', 'poiseDamage', 'bonus'])
+    for (
+        const key of [
+            'damage',
+            'poiseDamage',
+            'bonus',
+        ]
+    )
     {
         if (!nonNegative(counter[key]))
         {
@@ -277,7 +356,15 @@ export function combatCounterProblems(counter, path, version = 1)
 
 const CAMPS = ['physical', 'spell'];
 const TARGETING = ['single', 'area'];
-const MANEUVERS = ['attack', 'defend', 'counter', 'sweep', 'ranged', 'smash', 'casting'];
+const MANEUVERS = [
+    'attack',
+    'defend',
+    'counter',
+    'sweep',
+    'ranged',
+    'smash',
+    'casting',
+];
 // A saved combatStance may also be the Poise-break Staggered stance; counter coverage (MANEUVERS) must not accept it.
 const STANCE_MANEUVERS = [...MANEUVERS, 'staggered'];
 const SCHOOLS = [
@@ -292,7 +379,12 @@ const SCHOOLS = [
     'earth',
 ];
 
-function stringsProblems(value, path, allowed = null, required = false)
+function stringsProblems(
+    value,
+    path,
+    allowed = null,
+    required = false,
+)
 {
     if (value === undefined && !required)
     {
@@ -329,19 +421,64 @@ export function counterCoverageProblems(coverage, path = 'counterCoverage')
         `${path}.${key} is unknown`
     );
     for (
-        const [key, values, required] of [
-            ['camps', CAMPS, true],
-            ['schools', SCHOOLS, false],
-            ['ranges', RANGES, true],
-            ['targeting', TARGETING, true],
-            ['maneuvers', MANEUVERS, false],
-            ['effects', ['damage', 'status', 'support'], true],
-            ['requiredTraits', null, false],
-            ['excludedTraits', null, false],
+        const [
+            key,
+            values,
+            required,
+        ] of [
+            [
+                'camps',
+                CAMPS,
+                true,
+            ],
+            [
+                'schools',
+                SCHOOLS,
+                false,
+            ],
+            [
+                'ranges',
+                RANGES,
+                true,
+            ],
+            [
+                'targeting',
+                TARGETING,
+                true,
+            ],
+            [
+                'maneuvers',
+                MANEUVERS,
+                false,
+            ],
+            [
+                'effects',
+                [
+                    'damage',
+                    'status',
+                    'support',
+                ],
+                true,
+            ],
+            [
+                'requiredTraits',
+                null,
+                false,
+            ],
+            [
+                'excludedTraits',
+                null,
+                false,
+            ],
         ]
     )
     {
-        problems.push(...stringsProblems(coverage[key], `${path}.${key}`, values, required));
+        problems.push(...stringsProblems(
+            coverage[key],
+            `${path}.${key}`,
+            values,
+            required,
+        ));
     }
     return problems;
 }
@@ -384,7 +521,13 @@ export function expansionCounterProblems(counter, path = 'combatCounter')
     {
         problems.push(`${path}.serial must be a positive whole number`);
     }
-    if (!['melee', 'ranged', 'spell'].includes(counter.mode))
+    if (
+        ![
+            'melee',
+            'ranged',
+            'spell',
+        ].includes(counter.mode)
+    )
     {
         problems.push(`${path}.mode is unsupported`);
     }
@@ -407,7 +550,13 @@ export function expansionCounterProblems(counter, path = 'combatCounter')
     }
     else
     {
-        for (const key of ['hp', 'poise', 'ward'])
+        for (
+            const key of [
+                'hp',
+                'poise',
+                'ward',
+            ]
+        )
         {
             if (!whole(counter.payload[key]))
             {
@@ -428,7 +577,13 @@ export function expansionCounterProblems(counter, path = 'combatCounter')
         {
             problems.push(`${path}.payload.hpAgainstNonCaster must be boolean`);
         }
-        for (const key of ['hpBase', 'hpRating', 'poiseBase'])
+        for (
+            const key of [
+                'hpBase',
+                'hpRating',
+                'poiseBase',
+            ]
+        )
         {
             if (counter.payload[key] !== undefined && !whole(counter.payload[key]))
             {
@@ -456,7 +611,11 @@ export function expansionCounterProblems(counter, path = 'combatCounter')
     }
     if (
         counter.schoolEffect !== undefined
-        && !['hp', 'poise', 'ward'].includes(counter.schoolEffect)
+        && ![
+            'hp',
+            'poise',
+            'ward',
+        ].includes(counter.schoolEffect)
     )
     {
         problems.push(`${path}.schoolEffect must name one return effect`);
@@ -544,7 +703,13 @@ export function combatExpansionEntityProblems(entity, path = 'entity')
         return [`${path} must be an object`];
     }
     const problems = [];
-    for (const key of ['combatOwnerCycle', 'combatPreparationSerial', 'combatCounterReturnedCycle'])
+    for (
+        const key of [
+            'combatOwnerCycle',
+            'combatPreparationSerial',
+            'combatCounterReturnedCycle',
+        ]
+    )
     {
         if (entity[key] !== undefined && !whole(entity[key]))
         {
@@ -682,7 +847,11 @@ export function combatExpansionMatchupRulesProblems(rules, path = 'combatExpansi
     numbers('smash', ['defendedMultiplier', 'guardBreakPoiseBonus']);
     numbers('defend', ['sweepMultiplier', 'turnStartProtection']);
     numbers('evade', ['die', 'baseDC']);
-    numbers('distance', ['reachChance', 'rangedChance', 'maximumBaseChance']);
+    numbers('distance', [
+        'reachChance',
+        'rangedChance',
+        'maximumBaseChance',
+    ]);
     if (rules.evade?.die !== 20)
     {
         problems.push(`${path}.evade.die must be 20`);
@@ -697,7 +866,11 @@ export function combatExpansionMatchupRulesProblems(rules, path = 'combatExpansi
     }
     for (
         const [group, keys] of [
-            ['armorPenalty', ['light', 'medium', 'heavy']],
+            ['armorPenalty', [
+                'light',
+                'medium',
+                'heavy',
+            ]],
             ['areaDifficulty', RANGES],
         ]
     )
@@ -716,7 +889,13 @@ export function combatExpansionMatchupRulesProblems(rules, path = 'combatExpansi
     }
     else
     {
-        for (const mode of ['melee', 'ranged', 'spell'])
+        for (
+            const mode of [
+                'melee',
+                'ranged',
+                'spell',
+            ]
+        )
         {
             problems.push(
                 ...counterCoverageProblems(
@@ -773,7 +952,11 @@ export function combatExpansionMatchupRulesProblems(rules, path = 'combatExpansi
                     problems.push(`${path}.${group}.${type} must be an object`);
                     continue;
                 }
-                const { pressure, recoveryProfile, ...rest } = rider;
+                const {
+                    pressure,
+                    recoveryProfile,
+                    ...rest
+                } = rider;
                 if (rider.status !== undefined && (!whole(pressure) || pressure === 0))
                 {
                     problems.push(
@@ -782,7 +965,12 @@ export function combatExpansionMatchupRulesProblems(rules, path = 'combatExpansi
                 }
                 if (
                     rider.status !== undefined
-                    && !['bodily', 'elemental', 'mental', 'curse'].includes(recoveryProfile)
+                    && ![
+                        'bodily',
+                        'elemental',
+                        'mental',
+                        'curse',
+                    ].includes(recoveryProfile)
                 )
                 {
                     problems.push(`${path}.${group}.${type}.recoveryProfile is unsupported`);
@@ -793,7 +981,9 @@ export function combatExpansionMatchupRulesProblems(rules, path = 'combatExpansi
                 }
                 normalized[group][type] = {
                     ...rest,
-                    ...(rider.status ? { stacks: pressure } : {}),
+                    ...(rider.status
+                        ? { stacks: pressure }
+                        : {}),
                 };
             }
         }
@@ -801,7 +991,9 @@ export function combatExpansionMatchupRulesProblems(rules, path = 'combatExpansi
     const riderRules = {
         ...combatMatchups,
         damageRiders: normalized.damageRiders,
-        ...(rules.tagRiders !== undefined ? { tagRiders: normalized.tagRiders } : {}),
+        ...(rules.tagRiders !== undefined
+            ? { tagRiders: normalized.tagRiders }
+            : {}),
         damageAliases: rules.damageAliases,
         cleanseStatuses: rules.cleanseStatuses,
     };

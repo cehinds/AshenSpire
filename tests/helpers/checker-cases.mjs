@@ -34,11 +34,20 @@ function deepMerge(base, patch)
     return merged;
 }
 
-function patchedCopy(directory, name, path, patch)
+function patchedCopy(
+    directory,
+    name,
+    path,
+    patch,
+)
 {
     const source = JSON.parse(readFileSync(resolve(RepoRoot, path), TEXT_ENCODING));
     const target = join(directory, `${name}.json`);
-    const text = JSON.stringify(deepMerge(source, patch), null, JSON_INDENT);
+    const text = JSON.stringify(
+        deepMerge(source, patch),
+        null,
+        JSON_INDENT,
+    );
     writeFileSync(target, text);
     return target;
 }
@@ -55,7 +64,11 @@ export function LoadCheckerCases()
 }
 
 // Runs `body(configs)` with each patched config swapped for its temp copy, then removes the copies.
-export function WithPatchedConfigs(configs, patches, body)
+export function WithPatchedConfigs(
+    configs,
+    patches,
+    body,
+)
 {
     const directory = mkdtempSync(join(tmpdir(), TEMP_PREFIX));
     try
@@ -63,7 +76,12 @@ export function WithPatchedConfigs(configs, patches, body)
         const swapped = { ...configs };
         for (const [name, patch] of Object.entries(patches ?? {}))
         {
-            swapped[name] = patchedCopy(directory, name, configs[name], patch);
+            swapped[name] = patchedCopy(
+                directory,
+                name,
+                configs[name],
+                patch,
+            );
         }
         return body(swapped);
     }

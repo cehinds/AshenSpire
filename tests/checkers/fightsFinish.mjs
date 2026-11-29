@@ -41,7 +41,11 @@ function configuredEnemyIds(configs)
 
 // criteria[field] narrows the configured ids; a name outside them is a typo, so it fails here.
 // Missing or an empty list means every configured id.
-function selectedIds(criteria, field, configured)
+function selectedIds(
+    criteria,
+    field,
+    configured,
+)
 {
     const chosen = criteria[field];
     if (chosen === undefined || (Array.isArray(chosen) && chosen.length === 0))
@@ -121,8 +125,16 @@ function pairResult(fight, seeds)
 
 export function Check({ configs, criteria })
 {
-    const classIds = selectedIds(criteria, CLASSES_FIELD, configuredClassIds(configs));
-    const enemyIds = selectedIds(criteria, ENEMIES_FIELD, configuredEnemyIds(configs));
+    const classIds = selectedIds(
+        criteria,
+        CLASSES_FIELD,
+        configuredClassIds(configs),
+    );
+    const enemyIds = selectedIds(
+        criteria,
+        ENEMIES_FIELD,
+        configuredEnemyIds(configs),
+    );
     const limits = validatedLimits(criteria);
     const statuses = fightStatuses(criteria);
     const registries = GameRegistries(configs, PROFILE_CONFIG);

@@ -12,25 +12,45 @@ function isInclude(value)
     return isPlainObject(value) && typeof value[INCLUDE_KEY] === 'string';
 }
 
-function resolveObject(node, loadJson, seen)
+function resolveObject(
+    node,
+    loadJson,
+    seen,
+)
 {
     const entries = Object.entries(node).map(([key, value]) => [
         key,
-        ResolveIncludes(value, loadJson, seen),
+        ResolveIncludes(
+            value,
+            loadJson,
+            seen,
+        ),
     ]);
     return Object.fromEntries(entries);
 }
 
-function includedValue(node, loadJson, seen)
+function includedValue(
+    node,
+    loadJson,
+    seen,
+)
 {
     const path = node[INCLUDE_KEY];
     if (seen.includes(path))
     {
         throw new Error(`JSON include "${path}" includes itself.`);
     }
-    const loaded = ResolveIncludes(loadJson(path), loadJson, [...seen, path]);
+    const loaded = ResolveIncludes(
+        loadJson(path),
+        loadJson,
+        [...seen, path],
+    );
     const ownEntries = Object.entries(node).filter(([key]) => key !== INCLUDE_KEY);
-    const own = resolveObject(Object.fromEntries(ownEntries), loadJson, seen);
+    const own = resolveObject(
+        Object.fromEntries(ownEntries),
+        loadJson,
+        seen,
+    );
     if (!Array.isArray(loaded))
     {
         return {
@@ -45,11 +65,19 @@ function includedValue(node, loadJson, seen)
     return loaded;
 }
 
-function resolveArray(items, loadJson, seen)
+function resolveArray(
+    items,
+    loadJson,
+    seen,
+)
 {
     return items.flatMap((item) =>
     {
-        const resolved = ResolveIncludes(item, loadJson, seen);
+        const resolved = ResolveIncludes(
+            item,
+            loadJson,
+            seen,
+        );
         const spliced = isInclude(item) && Array.isArray(resolved);
         return spliced
             ? resolved
@@ -58,18 +86,34 @@ function resolveArray(items, loadJson, seen)
 }
 
 /** The value with every `$include` object replaced by its loaded file, own keys winning. */
-export function ResolveIncludes(value, loadJson, seen = [])
+export function ResolveIncludes(
+    value,
+    loadJson,
+    seen = [],
+)
 {
     if (Array.isArray(value))
     {
-        return resolveArray(value, loadJson, seen);
+        return resolveArray(
+            value,
+            loadJson,
+            seen,
+        );
     }
     if (isInclude(value))
     {
-        return includedValue(value, loadJson, seen);
+        return includedValue(
+            value,
+            loadJson,
+            seen,
+        );
     }
     return isPlainObject(value)
-        ? resolveObject(value, loadJson, seen)
+        ? resolveObject(
+            value,
+            loadJson,
+            seen,
+        )
         : value;
 }
 

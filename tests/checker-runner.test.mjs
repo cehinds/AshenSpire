@@ -24,19 +24,23 @@ const LINE_SEPARATOR = '  ';
 function runCase(runnerCase)
 {
     const suite = runnerCase.suite;
-    return WithPatchedConfigs(suite.configs, runnerCase.patches, configs =>
-        RunSuite(
-            SUITE_ID,
-            {
-                ...suite,
-                configs,
-                criteria: {
-                    ...suite.criteria,
-                    off: runnerCase.off,
+    return WithPatchedConfigs(
+        suite.configs,
+        runnerCase.patches,
+        configs =>
+            RunSuite(
+                SUITE_ID,
+                {
+                    ...suite,
+                    configs,
+                    criteria: {
+                        ...suite.criteria,
+                        off: runnerCase.off,
+                    },
                 },
-            },
-            RepoRoot,
-        ));
+                RepoRoot,
+            ),
+    );
 }
 
 function linePrefix(outcome)
@@ -110,8 +114,16 @@ test('every committed suite names a known checker, a known lane and a category',
     assert.ok(FailNamesShown(registry) > 0);
     for (const { id, suite } of SuiteList(registry))
     {
-        assert.equal(typeof Checkers[suite.check], 'function', `${id} names ${suite.check}`);
+        assert.equal(
+            typeof Checkers[suite.check],
+            'function',
+            `${id} names ${suite.check}`,
+        );
         assert.ok(Object.values(SuiteLanes).includes(suite.lane), `${id} names lane ${suite.lane}`);
-        assert.equal(typeof suite.category, 'string', `${id} has a category`);
+        assert.equal(
+            typeof suite.category,
+            'string',
+            `${id} has a category`,
+        );
     }
 });

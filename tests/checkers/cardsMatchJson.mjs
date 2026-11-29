@@ -59,16 +59,29 @@ function rampedEffects(gameCard, face)
     );
 }
 
-function gameValue(gameCard, face, field)
+function gameValue(
+    gameCard,
+    face,
+    field,
+)
 {
     return field === EFFECTS_FIELD
         ? rampedEffects(gameCard, face)
         : gameCard[field];
 }
 
-function fieldResult(name, gameCard, face, field)
+function fieldResult(
+    name,
+    gameCard,
+    face,
+    field,
+)
 {
-    const actual = gameValue(gameCard, face, field);
+    const actual = gameValue(
+        gameCard,
+        face,
+        field,
+    );
     const expected = face[field];
     return {
         name,
@@ -77,7 +90,12 @@ function fieldResult(name, gameCard, face, field)
     };
 }
 
-function faceResults(registries, card, faceName, fields)
+function faceResults(
+    registries,
+    card,
+    faceName,
+    fields,
+)
 {
     const upgraded = Faces[faceName];
     const prefix = `${card.id}${NAME_SEPARATOR}${faceName}${NAME_SEPARATOR}`;
@@ -94,7 +112,14 @@ function faceResults(registries, card, faceName, fields)
         upgraded,
     });
     const face = jsonFace(card, upgraded);
-    return fields.map(field => fieldResult(`${prefix}${field}`, gameCard, face, field));
+    return fields.map(field =>
+        fieldResult(
+            `${prefix}${field}`,
+            gameCard,
+            face,
+            field,
+        )
+    );
 }
 
 function selectedCards(cards, classes)
@@ -114,6 +139,13 @@ export function Check({ configs, criteria })
     const cards = selectedCards(SingleData(configs, CARDS_CONFIG), criteria.classes);
     return cards.flatMap(card =>
         Object.keys(Faces)
-            .flatMap(faceName => faceResults(registries, card, faceName, criteria.fields))
+            .flatMap(faceName =>
+                faceResults(
+                    registries,
+                    card,
+                    faceName,
+                    criteria.fields,
+                )
+            )
     );
 }

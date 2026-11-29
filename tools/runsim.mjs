@@ -80,7 +80,9 @@ const argv = process.argv.slice(2);
 // prints the measurement against the shipped curve; `--xp-levels=base,growth,
 // roundTo` reruns the fleet under another curve without touching content.
 const XP_LEVELS = argv.find((a) => a === '--xp-levels' || a.startsWith('--xp-levels='));
-const XP_CURVE = XP_LEVELS && XP_LEVELS.includes('=') ? XP_LEVELS.slice('--xp-levels='.length) : '';
+const XP_CURVE = XP_LEVELS && XP_LEVELS.includes('=')
+    ? XP_LEVELS.slice('--xp-levels='.length)
+    : '';
 const levelBundle = XP_CURVE
     ? (() =>
     {
@@ -89,7 +91,11 @@ const levelBundle = XP_CURVE
         {
             throw new Error(`--xp-levels expects exactly base,growth,roundTo — got '${XP_CURVE}'`);
         }
-        const [base, growth, roundTo] = fields.map(Number);
+        const [
+            base,
+            growth,
+            roundTo,
+        ] = fields.map(Number);
         if (!Number.isFinite(base) || base <= 0)
         {
             throw new Error(`--xp-levels: base must be a positive number — got ${base}`);
@@ -106,7 +112,14 @@ const levelBundle = XP_CURVE
             ...contentBundle,
             balance: {
                 ...contentBundle.balance,
-                level: { ...contentBundle.balance.level, xp: { base, growth, roundTo } },
+                level: {
+                    ...contentBundle.balance.level,
+                    xp: {
+                        base,
+                        growth,
+                        roundTo,
+                    },
+                },
             },
         };
     })()
@@ -115,7 +128,9 @@ const levelBundle = XP_CURVE
 // simulator corpus when the flag is absent.
 const SINGLE_BREAK = argv.includes('--single-break-meter');
 const REG = createRegistries(
-    SINGLE_BREAK ? configuredContentBundle(levelBundle, advancedConfigSnapshot()) : levelBundle,
+    SINGLE_BREAK
+        ? configuredContentBundle(levelBundle, advancedConfigSnapshot())
+        : levelBundle,
 );
 // THE GRACE REFILL A/B (Sten, 2026-08-08). Constantine flagged the cost himself
 // — "However, that would mean making combat harder" — and a nod is not an
@@ -179,7 +194,12 @@ const LEVEL_STAT =
 const LEVEL_PATH = LEVEL_STAT.split(',').map((entry) =>
 {
     const [id, cap] = entry.split(':');
-    return { id: id.trim(), cap: cap === undefined ? Infinity : Number(cap) };
+    return {
+        id: id.trim(),
+        cap: cap === undefined
+            ? Infinity
+            : Number(cap),
+    };
 });
 const levelPick = (run) =>
     (LEVEL_PATH.find((step) => ((run.attributes && run.attributes[step.id]) || 0) < step.cap)
@@ -236,7 +256,12 @@ function spendAllocation(classId)
     // unnamed mode as the default.
     const mode = REG.creationModes.all().find((m) => m.id === REG.attributeRules.defaultMode);
     const alloc = { ...REG.attributeRules.presets[mode.id][classId] };
-    const kit = resolveStartingKit(REG, classId, undefined, {});
+    const kit = resolveStartingKit(
+        REG,
+        classId,
+        undefined,
+        {},
+    );
     const floors = Object.fromEntries(ids.map((id) => [id, Math.max(mode.minimum, mode.baseline)]));
     for (const slot of ['rightHand', 'leftHand'])
     {
@@ -265,7 +290,12 @@ function spendAllocation(classId)
     return alloc;
 }
 // Per-class Mana book for --mana-ab, zeroed at each class's first seed.
-let manaBook = { spent: 0, waived: 0, fights: 0, flasks: 0 };
+let manaBook = {
+    spent: 0,
+    waived: 0,
+    fights: 0,
+    flasks: 0,
+};
 // Every per-fleet counter, zeroed together: the A/B runs fleet() twice and a
 // counter that survived the first fleet would report the OFF side's level-ups
 // and cinders inside the ON side's lines.
@@ -288,7 +318,9 @@ if (PLANT && !PLANTS.includes(PLANT))
 const STEP_BUDGET_ARG = (argv.find((a) => a.startsWith('--step-budget=')) || '').slice(
     '--step-budget='.length,
 );
-const STEP_BUDGET = STEP_BUDGET_ARG ? Number(STEP_BUDGET_ARG) : null;
+const STEP_BUDGET = STEP_BUDGET_ARG
+    ? Number(STEP_BUDGET_ARG)
+    : null;
 if (STEP_BUDGET_ARG && !(Number.isInteger(STEP_BUDGET) && STEP_BUDGET > 0))
 {
     throw new Error(`--step-budget expects a positive integer — got '${STEP_BUDGET_ARG}'`);
@@ -324,13 +356,21 @@ function newDeepStats()
         playerHealed: 0,
         flasksDrunk: 0,
         deaths: 0,
-        deathActs: [0, 0, 0],
+        deathActs: [
+            0,
+            0,
+            0,
+        ],
         deathMaxHp: 0,
         deathHpIn: 0,
         hpInSum: 0, // HP entering every fight, victories included
     };
 }
-function tallyFight(ds, combat, hpEntering)
+function tallyFight(
+    ds,
+    combat,
+    hpEntering,
+)
 {
     ds.fights++;
     ds.hpInSum += hpEntering;
@@ -397,7 +437,12 @@ function newIncomingBook()
 // Every class's opening-three total, pooled across the fleet: the one figure
 // a shared pool row (derivedStats hp.base) is sized against.
 const openingAll = [];
-function tallyIncoming(book, combat, run, pool)
+function tallyIncoming(
+    book,
+    combat,
+    run,
+    pool,
+)
 {
     let incoming = 0;
     let hpLost = 0;
@@ -445,13 +490,22 @@ function tallyIncoming(book, combat, run, pool)
         });
     }
 }
-function noteActOpen(book, run, act)
+function noteActOpen(
+    book,
+    run,
+    act,
+)
 {
     if (!book)
     {
         return;
     }
-    const row = book.acts[act] = book.acts[act] || { runs: 0, maxHp: 0, level: 0, energyMax: 0 };
+    const row = book.acts[act] = book.acts[act] || {
+        runs: 0,
+        maxHp: 0,
+        level: 0,
+        energyMax: 0,
+    };
     row.runs++;
     row.maxHp += run.maxHp;
     row.level += (run.level && run.level.level) || 1;
@@ -462,10 +516,20 @@ function printIncoming(book, runs)
     const q = (xs, p) =>
     {
         const s = [...xs].sort((a, b) => a - b);
-        return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : 0;
+        return s.length
+            ? s[Math.min(s.length - 1, Math.floor(p * s.length))]
+            : 0;
     };
-    const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
-    for (const n of [1, 2, 3])
+    const mean = (xs) => (xs.length
+        ? xs.reduce((a, b) => a + b, 0) / xs.length
+        : 0);
+    for (
+        const n of [
+            1,
+            2,
+            3,
+        ]
+    )
     {
         const rows = book.fights[`open:${n}`] || [];
         if (!rows.length)
@@ -493,7 +557,13 @@ function printIncoming(book, runs)
             } p90 ${q(sum, 0.9)} max ${Math.max(...sum)}`,
         );
     }
-    for (const act of [1, 2, 3])
+    for (
+        const act of [
+            1,
+            2,
+            3,
+        ]
+    )
     {
         const open = book.acts[act];
         if (open)
@@ -506,7 +576,13 @@ function printIncoming(book, runs)
                 }`,
             );
         }
-        for (const pool of ['normal', 'elite', 'boss'])
+        for (
+            const pool of [
+                'normal',
+                'elite',
+                'boss',
+            ]
+        )
         {
             const rows = book.fights[`${act}:${pool}`] || [];
             if (!rows.length)
@@ -530,7 +606,13 @@ function printIncoming(book, runs)
 
 // ---- the combat bot (same policy as tests/balance) --------------------------
 const sourceRegistries = REG;
-function botFight(run, rng, encounterId, cm = {}, deepStats = null)
+function botFight(
+    run,
+    rng,
+    encounterId,
+    cm = {},
+    deepStats = null,
+)
 {
     const REG = sourceRegistries;
     const enc = REG.encounters.get(encounterId);
@@ -546,14 +628,22 @@ function botFight(run, rng, encounterId, cm = {}, deepStats = null)
         run,
         enemyIds: enc.enemies,
         encounter: enc,
-        hpMult: boss ? (cm.loopMult || 1) * boss.hp : (cm.hpMult || 1),
-        enemyDamageMult: boss ? boss.damage : 1,
+        hpMult: boss
+            ? (cm.loopMult || 1) * boss.hp
+            : (cm.hpMult || 1),
+        enemyDamageMult: boss
+            ? boss.damage
+            : 1,
         enemyStatuses: cm.enemyStatuses || [],
     });
     stampCombatPlaysEver(run, combat);
     if (DIGEST)
     {
-        decisionDigest.beginFight(run.class, run.seed, fightFingerprint(combat, rng));
+        decisionDigest.beginFight(
+            run.class,
+            run.seed,
+            fightFingerprint(combat, rng),
+        );
     }
     let guard = 0;
     // A STALEMATE IS A LOSS, NOT A CRASH. Neither side can finish the other: a
@@ -605,7 +695,9 @@ function botFight(run, rng, encounterId, cm = {}, deepStats = null)
                     botDispatch(combat, {
                         type: 'useFlask',
                         slot: 0,
-                        targetId: fdef.targeted ? ftgt && ftgt.id : undefined,
+                        targetId: fdef.targeted
+                            ? ftgt && ftgt.id
+                            : undefined,
                     });
                     continue;
                 }
@@ -623,7 +715,11 @@ function botFight(run, rng, encounterId, cm = {}, deepStats = null)
         {
             waiveMana(combat, refused);
         }
-        const card = affordableCards(REG, combat, refused)[0];
+        const card = affordableCards(
+            REG,
+            combat,
+            refused,
+        )[0];
         const tgt = combat.enemies.find((e) => e.alive);
         if (!card)
         {
@@ -635,7 +731,13 @@ function botFight(run, rng, encounterId, cm = {}, deepStats = null)
             // of Mana, so its charges stay where they are.
             // The decision itself is tools/simbot.mjs outOfPlaysAction, which
             // measure-classes' copied bot calls too.
-            const drink = MANA_ON ? outOfPlaysAction(REG, combat, refused) : null;
+            const drink = MANA_ON
+                ? outOfPlaysAction(
+                    REG,
+                    combat,
+                    refused,
+                )
+                : null;
             if (drink)
             {
                 try
@@ -669,7 +771,12 @@ function botFight(run, rng, encounterId, cm = {}, deepStats = null)
             botDispatch(combat, {
                 type: 'playCard',
                 cardInstanceId: card.instanceId,
-                targetId: botCardTargetId(REG, combat, card, tgt?.id),
+                targetId: botCardTargetId(
+                    REG,
+                    combat,
+                    card,
+                    tgt?.id,
+                ),
                 choice: cardChoicePlan(combat, card.instanceId)?.options[0]?.id,
             });
         }
@@ -706,11 +813,20 @@ function botFight(run, rng, encounterId, cm = {}, deepStats = null)
     }
     if (deepStats)
     {
-        tallyFight(deepStats, combat, run.hp);
+        tallyFight(
+            deepStats,
+            combat,
+            run.hp,
+        );
     }
     if (INCOMING && run._incoming)
     {
-        tallyIncoming(run._incoming, combat, run, enc.pool);
+        tallyIncoming(
+            run._incoming,
+            combat,
+            run,
+            enc.pool,
+        );
     }
     // THE WRITE-BACK THE REAL RUN LOOP PERFORMS (engine/runCombat.js runCombatEnd,
     // the first thing main.js onCombatEnd does): HP and Stamina carry to
@@ -735,7 +851,12 @@ function botFight(run, rng, encounterId, cm = {}, deepStats = null)
     }
     // The XP the fight pays (skill receipt, character level), as main.js
     // onCombatEnd pays it after the write-back — tools/simrun.mjs payFightXp.
-    payFightXp(REG, run, combat, enc);
+    payFightXp(
+        REG,
+        run,
+        combat,
+        enc,
+    );
     return outcome;
 }
 
@@ -770,7 +891,19 @@ function waiveMana(combat, refused)
 // tools/simrun.mjs's, which measure-classes runs too, so the two tools cannot
 // drift apart between fights. This file passes its bot and its flags.
 const loop = createRunLoop(REG, {
-    fight: (run, rng, encId, cm, ds) => botFight(run, rng, encId, cm, ds),
+    fight: (
+        run,
+        rng,
+        encId,
+        cm,
+        ds,
+    ) => botFight(
+        run,
+        rng,
+        encId,
+        cm,
+        ds,
+    ),
     levelPick,
     attributes: spendAllocation,
     get graceOn()
@@ -788,9 +921,19 @@ const loop = createRunLoop(REG, {
                 run._incoming = ds.incoming;
             }
         },
-        onActOpen: (run, act) => noteActOpen(run._incoming, run, act),
+        onActOpen: (run, act) =>
+            noteActOpen(
+                run._incoming,
+                run,
+                act,
+            ),
         // The death book: act, the run's maxHp, and the HP it walked into the fatal node with.
-        onDeath: (run, act, hpIn, ds) =>
+        onDeath: (
+            run,
+            act,
+            hpIn,
+            ds,
+        ) =>
         {
             if (!ds)
             {
@@ -810,14 +953,24 @@ function fleet()
 {
     console.log(`AshenSpire full-run simulation — ${N} runs/class, greedy bot`);
     console.log(
-        `grace refill: ${GRACE_ON ? 'ON' : 'OFF'}  |  level-up points into ${LEVEL_STAT}` + (SPEND
+        `grace refill: ${
+            GRACE_ON
+                ? 'ON'
+                : 'OFF'
+        }  |  level-up points into ${LEVEL_STAT}` + (SPEND
             ? `  |  allocation: shipped preset with every movable point moved into ${SPEND}`
             : '  |  allocation: shipped class presets')
             + '\n',
     );
     let crash = null;
     let crashes = 0, softLocks = 0;
-    const tally = { wins: 0, runs: 0, acts: 0, eventChoices: 0, questSteps: 0 };
+    const tally = {
+        wins: 0,
+        runs: 0,
+        acts: 0,
+        eventChoices: 0,
+        questSteps: 0,
+    };
     const skillLevelsByClass = {};
     const classRows = [];
     // tierBook[`${classId}|${tier}`] and [`*|${tier}|${seat}`]: { reached, cleared }
@@ -826,9 +979,16 @@ function fleet()
     for (const cls of REG.classes.all())
     {
         let wins = 0, acts = 0, floors = 0, maxAct = 0;
-        manaBook = { spent: 0, waived: 0, fights: 0, flasks: 0 };
+        manaBook = {
+            spent: 0,
+            waived: 0,
+            fights: 0,
+            flasks: 0,
+        };
         const deaths = {};
-        const ds = DEEP || INCOMING ? newDeepStats() : null;
+        const ds = DEEP || INCOMING
+            ? newDeepStats()
+            : null;
         if (ds && INCOMING)
         {
             ds.incoming = newIncomingBook();
@@ -838,7 +998,11 @@ function fleet()
             let r;
             try
             {
-                r = simulateRun(cls.id, fleetSeed(i), ds);
+                r = simulateRun(
+                    cls.id,
+                    fleetSeed(i),
+                    ds,
+                );
             }
             catch (e)
             {
@@ -872,7 +1036,11 @@ function fleet()
             {
                 for (const t of r.tiers)
                 {
-                    const keys = [`${cls.id}|${t.tier}`, `*|${t.tier}|${t.seat}`, `*|${t.tier}`];
+                    const keys = [
+                        `${cls.id}|${t.tier}`,
+                        `*|${t.tier}|${t.seat}`,
+                        `*|${t.tier}`,
+                    ];
                     if (t.boss)
                     {
                         keys.push(`*|${t.tier}|${t.seat}|${t.boss}`);
@@ -999,8 +1167,14 @@ function fleet()
     {
         console.error('\nFULL-RUN SIM FAILED');
         console.log(
-            `RESULT: FAILED — ${crashes} crash${crashes === 1 ? '' : 'es'}, ${softLocks} soft-lock${
-                softLocks === 1 ? '' : 's'
+            `RESULT: FAILED — ${crashes} crash${
+                crashes === 1
+                    ? ''
+                    : 'es'
+            }, ${softLocks} soft-lock${
+                softLocks === 1
+                    ? ''
+                    : 's'
             }: ${crash}.`,
         );
         process.exit(1);
@@ -1017,7 +1191,9 @@ function fleet()
     }
     console.log(
         `\ngraces visited ${counters.graces}, flask charges/grants poured ${counters.poured}`
-            + (GRACE_ON && counters.graces && !counters.poured ? '  <-- REFILL RAN DEAD' : ''),
+            + (GRACE_ON && counters.graces && !counters.poured
+                ? '  <-- REFILL RAN DEAD'
+                : ''),
     );
     const levelsPerWin = counters.levelsReachedInWins / Math.max(1, tally.wins);
     const inBand = tally.wins > 0 && levelsPerWin >= 10 && levelsPerWin <= 20;
@@ -1027,16 +1203,33 @@ function fleet()
         } per run over ${tally.runs} runs; ${
             levelsPerWin.toFixed(1)
         } per full (victorious) run over ${tally.wins}`
-            + (XP_CURVE ? ` (curve ${XP_CURVE})` : ' (shipped curve)')
+            + (XP_CURVE
+                ? ` (curve ${XP_CURVE})`
+                : ' (shipped curve)')
             + ` — the acceptance band is 10-20 per full run: ${
-                tally.wins ? (inBand ? 'IN BAND' : '<-- OUT OF BAND') : 'no full run to measure'
+                tally.wins
+                    ? (inBand
+                        ? 'IN BAND'
+                        : '<-- OUT OF BAND')
+                    : 'no full run to measure'
             } (plan phase 6; a greedy bot, the ceiling a real climb approaches)`,
     );
     console.log(
         `XP earned per full run: ${
             (counters.xpEarnedInWins / Math.max(1, tally.wins)).toFixed(0)
         } (this curve's receipt: ${
-            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].reduce((sum, l) => sum + xpToNextLevel(REG, l), 0)
+            [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+            ].reduce((sum, l) => sum + xpToNextLevel(REG, l), 0)
         } reaches level 11)`,
     );
     console.log(
@@ -1074,10 +1267,17 @@ function fleet()
     const classCount = REG.classes.all().length;
     console.log(
         `RESULT: ${tally.runs} runs over ${classCount} classes (${N} fixed seeds each), every one to a win or a death — ${tally.wins} win${
-            tally.wins === 1 ? '' : 's'
+            tally.wins === 1
+                ? ''
+                : 's'
         }, 0 crashes, 0 soft-locks.`,
     );
-    return { ...tally, graces: counters.graces, poured: counters.poured, classes: classRows };
+    return {
+        ...tally,
+        graces: counters.graces,
+        poured: counters.poured,
+        classes: classRows,
+    };
 }
 
 // ---- --seat-tiers: per-tier clear rates beside the configured multipliers ----
@@ -1087,8 +1287,12 @@ function printSeatTiers(book)
 {
     const pct = (
         row,
-    ) => (row && row.reached ? `${((100 * row.cleared) / row.reached).toFixed(1)}%` : '—');
-    const cell = (row) => (row ? `${row.cleared}/${row.reached} (${pct(row)})` : '—');
+    ) => (row && row.reached
+        ? `${((100 * row.cleared) / row.reached).toFixed(1)}%`
+        : '—');
+    const cell = (row) => (row
+        ? `${row.cleared}/${row.reached} (${pct(row)})`
+        : '—');
     const tiers = Object.keys(REG.balance.seatTiers).map(Number).filter(Number.isInteger).sort((
         a,
         b,
@@ -1133,7 +1337,11 @@ function printSeatTiers(book)
             }
             console.log(
                 `  tier ${t} in ${seat.id.padEnd(8)} enemy HP x${
-                    seatTierHpMult(REG, seat.id, t).toFixed(3)
+                    seatTierHpMult(
+                        REG,
+                        seat.id,
+                        t,
+                    ).toFixed(3)
                 }  cleared ${cell(row)}`,
             );
             // THE BOSS ACTUALLY FOUGHT, and its own scale. The final tier can send a
@@ -1259,7 +1467,11 @@ function selftest()
 {
     const self = fileURLToPath(import.meta.url);
     const runSelf = (args, timeout) =>
-        spawnSync(process.execPath, [self, ...args], { encoding: 'utf8', timeout });
+        spawnSync(
+            process.execPath,
+            [self, ...args],
+            { encoding: 'utf8', timeout },
+        );
     const expect = {
         'fight-throw': 'CRASH',
         'combat-stall': 'SOFT-LOCK',
@@ -1275,8 +1487,14 @@ function selftest()
         {
             bad.push(
                 `${plant}: wanted exit 1 and a ${kind} line, got ${
-                    r.error ? r.error.code || r.error.message : `exit ${r.status}`
-                }${said ? '' : `, no ${kind} line`}`,
+                    r.error
+                        ? r.error.code || r.error.message
+                        : `exit ${r.status}`
+                }${
+                    said
+                        ? ''
+                        : `, no ${kind} line`
+                }`,
             );
         }
         else

@@ -41,7 +41,11 @@ function flatRow(characterRow)
     return flat;
 }
 
-function build(sheet, profile, settings)
+function build(
+    sheet,
+    profile,
+    settings,
+)
 {
     const characterRow = rowFromSheet(resolvedSheet(sheet));
     const row = flatRow(characterRow);

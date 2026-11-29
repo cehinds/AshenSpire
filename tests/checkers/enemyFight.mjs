@@ -74,7 +74,11 @@ function clampsToRange(combat)
 }
 
 // Under levelRange clamp the fought level lies in the sheet's levelProfile range; else unchecked.
-function levelInSheetRange(combat, row, level)
+function levelInSheetRange(
+    combat,
+    row,
+    level,
+)
 {
     if (!clampsToRange(combat))
     {
@@ -84,11 +88,19 @@ function levelInSheetRange(combat, row, level)
     return level >= range.min && level <= range.max;
 }
 
-export function EnemyFightFields(combat, enemy, row)
+export function EnemyFightFields(
+    combat,
+    enemy,
+    row,
+)
 {
     return {
         level: enemy.level,
-        levelInRange: levelInSheetRange(combat, row, enemy.level),
+        levelInRange: levelInSheetRange(
+            combat,
+            row,
+            enemy.level,
+        ),
         hp: enemy.maxHp,
         attributes: enemy.attributes,
         cards: sortedCards([
@@ -98,10 +110,19 @@ export function EnemyFightFields(combat, enemy, row)
     };
 }
 
-export function ExpectedEnemy(combat, enemy, row, point)
+export function ExpectedEnemy(
+    combat,
+    enemy,
+    row,
+    point,
+)
 {
     const settings = characterSettings(combat.gameProfile.modules);
-    const { level, step } = enemyFightLevel(row, settings, point);
+    const { level, step } = enemyFightLevel(
+        row,
+        settings,
+        point,
+    );
     const context = jsonContext(combat, row);
     const holder = {
         id: enemy.id,
@@ -109,10 +130,14 @@ export function ExpectedEnemy(combat, enemy, row, point)
         level,
         ratings: {},
     };
-    const ratings = gameProfileEnemyRatings(context, holder, {
-        actLevelled: true,
-        levelStep: step,
-    });
+    const ratings = gameProfileEnemyRatings(
+        context,
+        holder,
+        {
+            actLevelled: true,
+            levelStep: step,
+        },
+    );
     const levelMoves = GameProfileEnemyLevelMoves(context, {
         ...holder,
         levelStep: ratings.levelStep,
