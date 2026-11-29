@@ -17354,6 +17354,15 @@
         "a reader other than the load door never carries the upgrade list": true
       }
     },
+    "tests/save-fixtures.test.mjs": {
+      "category": "run",
+      "$note": "each formatted save fixture rebuilds its build's exact bytes.",
+      "on": true,
+      "tests": {
+        "every captured save rebuilds the exact bytes its build wrote": true,
+        "every captured save is its own formatted JSON file": true
+      }
+    },
     "tests/save-migration.test.mjs": {
       "category": "run",
       "$note": "every run schema a build ever wrote comes",

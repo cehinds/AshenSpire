@@ -51,7 +51,8 @@
     "tests/save-feature-migrations.test.mjs",
     "src/model/features/featureMigrationCodes.js",
     "src/model/features/featureMigrationOps.js",
-    "tests/helpers/saveFixtures.mjs"
+    "tests/helpers/saveFixtures.mjs",
+    "tests/save-fixtures.test.mjs"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
