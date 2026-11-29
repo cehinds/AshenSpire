@@ -1,5 +1,5 @@
-// The card form's SP field on source cards: a formula-priced card shows the formula price, typing
-// an SP pins it (Price fixed, both cost keys), and setting Price back to formula unpins it.
+// Source card SP field: it shows the formula price, a typed SP pins it, formula Price unpins it.
+// The cards, the typed SP and the field paths come from content-editor-source-card-price.json.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

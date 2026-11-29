@@ -1,5 +1,5 @@
-// Option lists read from one export of a game module, for catalogs that code extends past a
-// JSON file (the status list joins statuses.json with the statuses combat rules add).
+// Option lists read from one export of a game module, for catalogs that code extends.
+// The status list is one: it joins statuses.json with the statuses the combat rules add.
 const REPO_ROOT_URL = new URL('../../../../', import.meta.url);
 const KEY_JOIN = '#';
 

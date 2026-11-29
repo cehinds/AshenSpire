@@ -1,5 +1,5 @@
-// Expands a section with `filesIn` into one section per file in that folder, so a new file there
-// shows up in the Content tab without a config edit. Labels fill `{name}` from the file name.
+// A `filesIn` section becomes one section per file in its folder, so a new file needs no entry.
+// Each label fills `{name}` from its file name.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 
 const FILES_IN_KEY = 'filesIn';

@@ -1,5 +1,5 @@
-// The SP field of a card the cost formula prices: it shows the formula price under its own label,
-// and typing an SP pins the card (its `pin` rule), so a fixed price is always a visible choice.
+// A formula-priced card's SP field shows the formula price under its own label.
+// Typing an SP pins the card with the field's `pin` rule, so a fixed price is a visible choice.
 import { applyActionCosts, isCostOptOut } from '../../../src/model/actionCosts.js';
 import { registries } from '../studio/studioCore.js';
 import { FieldShownValue, SetFieldValue } from './fieldPaths.js';
