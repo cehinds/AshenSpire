@@ -246,7 +246,7 @@ for (const charge of FIXTURE.charges)
         assert.equal(projected.resourceCosts.sp, FIXTURE.card[charge.chargedField]);
     });
 
-    test(`${charge.name}: a profile card without the charged field is not charged its fallback`, () =>
+    test(`${charge.name}: a profile card without the charged field is charged its fallback`, () =>
     {
         const rules = engineRulesFor(charge);
         const fallbackOnly = { ...FIXTURE.card };
@@ -263,7 +263,7 @@ for (const charge of FIXTURE.charges)
             },
         };
         const projected = ProjectGameCardProbe(subject, FIXTURE.card.id);
-        assert.equal(projected.resourceCosts.sp, FIXTURE.fallback.missing);
+        assert.equal(projected.resourceCosts.sp, FIXTURE.card[rules.fallbackCostField]);
     });
 
     test(`${charge.name}: a gear rule keeps the charged price`, () =>
