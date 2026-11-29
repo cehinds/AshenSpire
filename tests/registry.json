@@ -470,6 +470,31 @@
         "actionCosts": "content/source/actionCosts.json"
       },
       "criteria": {}
+    },
+    "cardsMatchJson": {
+      "$note": "Each card the game resolves, base and upgraded, has the cost, Stamina, Mana and effects its cards.json entry gives; a ramped amount compares its base and growth.",
+      "check": "cardsMatchJson",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "cards": "games/ashenspire/packs/core/cards.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "fields": [
+          "cost",
+          "staminaCost",
+          "manaCost",
+          "effects"
+        ],
+        "off": {
+          "core.ironbreaker › base › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
+          "core.ironbreaker › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
+          "core.rallyingRoar › base › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
+          "core.rallyingRoar › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2."
+        }
+      }
     }
   },
   "files": {

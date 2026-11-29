@@ -40,6 +40,56 @@
       "failing": [
         "tests/fixtures/checkers/cards.json › fixture.twoEffects"
       ]
+    },
+    {
+      "name": "cardsMatchJson passes the shipped colorless cards, ramped ones included",
+      "check": "cardsMatchJson",
+      "configs": {
+        "cards": "games/ashenspire/packs/core/cards.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "classes": [
+          "colorless"
+        ],
+        "fields": [
+          "cost",
+          "staminaCost",
+          "manaCost",
+          "effects"
+        ]
+      },
+      "failing": []
+    },
+    {
+      "name": "cardsMatchJson reports a card whose JSON cost and effects differ from the game",
+      "check": "cardsMatchJson",
+      "configs": {
+        "cards": "games/ashenspire/packs/core/cards.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "cards": [
+          {
+            "id": "core.strike",
+            "class": "colorless",
+            "cost": -1,
+            "effects": []
+          }
+        ]
+      },
+      "criteria": {
+        "fields": [
+          "cost",
+          "effects"
+        ]
+      },
+      "failing": [
+        "core.strike › base › cost",
+        "core.strike › base › effects",
+        "core.strike › upgraded › cost",
+        "core.strike › upgraded › effects"
+      ]
     }
   ],
   "runner": {
