@@ -335,144 +335,11 @@
     ],
     "tooltip": "At the start of your turn, gain Starstone Charge."
   },
-  {
-    "id": "astralArmor",
-    "name": "Astral Armour",
-    "icon": "progression",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "ownerTurnEnd",
-        "do": [
-          {
-            "op": "block",
-            "target": "owner",
-            "amount": {
-              "f": "mul",
-              "args": [
-                4,
-                {
-                  "f": "stacks",
-                  "status": "astralArmor",
-                  "of": "owner"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "At the end of your turn, gain 4 Block per stack."
-  },
+  { "id": "astralArmor", "$feature": "astralArmor", "part": "status" },
   { "id": "constellation", "$feature": "constellation", "part": "status" },
-  {
-    "id": "azureCoil",
-    "name": "Azure Coil",
-    "icon": "madness",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "cardPlayed",
-        "if": {
-          "p": "cardTypeIs",
-          "type": "skill"
-        },
-        "do": [
-          {
-            "op": "block",
-            "target": "owner",
-            "amount": {
-              "f": "mul",
-              "args": [
-                2,
-                {
-                  "f": "stacks",
-                  "status": "azureCoil",
-                  "of": "owner"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "Whenever you play a Skill, gain 2 Block per stack."
-  },
-  {
-    "id": "waxingMoon",
-    "name": "Waxing Moon",
-    "icon": "progression",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "ownerTurnStart",
-        "do": [
-          {
-            "op": "applyStatus",
-            "target": "allEnemies",
-            "status": "vulnerable",
-            "stacks": {
-              "f": "mul",
-              "args": [
-                2,
-                {
-                  "f": "stacks",
-                  "status": "waxingMoon",
-                  "of": "owner"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "At the start of your turn, apply 2 Vulnerable to ALL enemies per stack."
-  },
-  {
-    "id": "moonlitShield",
-    "name": "Moonlit Shield",
-    "icon": "skill",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "statusApplied",
-        "if": {
-          "p": "all",
-          "preds": [
-            {
-              "p": "eventStatusIs",
-              "status": "starstoneCharge"
-            },
-            {
-              "p": "eventTargetIsOwner"
-            }
-          ]
-        },
-        "do": [
-          {
-            "op": "block",
-            "target": "owner",
-            "amount": {
-              "f": "mul",
-              "args": [
-                3,
-                {
-                  "f": "stacks",
-                  "status": "moonlitShield",
-                  "of": "owner"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "Whenever you gain Starstone Charge, gain 3 Block per stack."
-  },
+  { "id": "azureCoil", "$feature": "azureCoil", "part": "status" },
+  { "id": "waxingMoon", "$feature": "waxingMoon", "part": "status" },
+  { "id": "moonlitShield", "$feature": "moonlitShield", "part": "status" },
   {
     "id": "astromancer",
     "name": "Astromancer",
@@ -499,31 +366,7 @@
     ],
     "tooltip": "At the start of your turn, gain Starstone Charge and draw a card."
   },
-  {
-    "id": "thornHalo",
-    "name": "Thorn Halo",
-    "icon": "regen",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "ownerTurnStart",
-        "do": [
-          {
-            "op": "applyStatus",
-            "target": "allEnemies",
-            "status": "crimsonBlight",
-            "stacks": {
-              "f": "stacks",
-              "status": "thornHalo",
-              "of": "owner"
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "At the start of your turn, apply 1 Crimson Blight per stack to ALL enemies."
-  },
+  { "id": "thornHalo", "$feature": "thornHalo", "part": "status" },
   {
     "id": "communion",
     "name": "Communion",
@@ -628,40 +471,7 @@
   },
   { "id": "prepared", "$feature": "prepared", "part": "status" },
   { "id": "venom", "$feature": "venom", "part": "status" },
-  {
-    "id": "afterimage",
-    "name": "Afterimage",
-    "icon": "motion",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "cardPlayed",
-        "if": {
-          "p": "everyNthCardThisCombat",
-          "n": 3
-        },
-        "do": [
-          {
-            "op": "block",
-            "target": "owner",
-            "amount": {
-              "f": "mul",
-              "args": [
-                3,
-                {
-                  "f": "stacks",
-                  "status": "afterimage",
-                  "of": "owner"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "Every third card played each combat grants 3 Block per stack."
-  },
+  { "id": "afterimage", "$feature": "afterimage", "part": "status" },
   {
     "id": "deadlyTempo",
     "name": "Deadly Tempo",
