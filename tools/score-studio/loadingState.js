@@ -1,5 +1,6 @@
 // tools/score-studio/loadingState.js — pure helpers for Score Studio's card & art loading indicators.
 // No DOM here, so tests/score-studio.test.mjs can verify the logic directly in Node.
+import { StudioText } from './studioText.js';
 
 export const DEFAULT_ART_LOAD_TIMEOUT_MS = 15000;
 
@@ -40,19 +41,19 @@ export function artLoadingPercent(settled, total)
     return Math.round((safeSettled / safeTotal) * 100);
 }
 
-/**
- * Format the non-blocking card-art loading strip label.
- */
+// The non-blocking card-art loading strip label.
 export function formatArtLoadingStatus(settled, total)
 {
     const safeTotal = Math.max(0, Math.floor(Number(total) || 0));
     if (safeTotal === 0)
     {
-        return 'Loading card art…';
+        return StudioText('cardsTab.loading.art');
     }
     const safeSettled = Math.max(0, Math.min(safeTotal, Math.floor(Number(settled) || 0)));
-    const noun = safeTotal === 1 ? 'card' : 'cards';
-    return `Loading card art… ${safeSettled} / ${safeTotal} ${noun}`;
+    const progressKey = safeTotal === 1
+        ? 'cardsTab.loading.artProgressOne'
+        : 'cardsTab.loading.artProgressMany';
+    return StudioText(progressKey, { settled: safeSettled, total: safeTotal });
 }
 
 /**

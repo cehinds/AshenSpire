@@ -47,6 +47,8 @@
   "loading": {
     "$note": "What the Cards gallery shows while card art and the card pool load.",
     "art": "Loading card art…",
+    "artProgressOne": "Loading card art… {settled} / {total} card",
+    "artProgressMany": "Loading card art… {settled} / {total} cards",
     "title": "Loading cards…",
     "detail": "Loading studio modules and card pool…"
   },
