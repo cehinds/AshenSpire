@@ -5387,11 +5387,6 @@
     "mountConfiguredShop",
     "wireShopLayout"
   ],
-  "src/ui/screens/smithServices.js": [
-    "mountReceiptLine",
-    "mountServiceOffer",
-    "openMountService"
-  ],
   "src/ui/screens/title.js": [
     "focusTitleDefault",
     "mountTitle"

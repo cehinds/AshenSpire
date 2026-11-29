@@ -22,6 +22,7 @@
     "src/ui/screens/draft.js",
     "src/ui/screens/gameover.js",
     "src/ui/screens/history.js",
+    "src/ui/screens/smithServices.js",
     "src/ui/selection.js",
     "src/ui/viewModels/RunHudViewModel.js"
   ],
@@ -134,6 +135,27 @@
       "path": "src/ui/screens/history.js",
       "name": "mountHistory",
       "target": "MountHistory",
+      "kind": "binding",
+      "reason": "Existing consumers can retain the old import during migration."
+    },
+    {
+      "path": "src/ui/screens/smithServices.js",
+      "name": "mountReceiptLine",
+      "target": "MountReceiptLine",
+      "kind": "binding",
+      "reason": "Existing consumers can retain the old import during migration."
+    },
+    {
+      "path": "src/ui/screens/smithServices.js",
+      "name": "mountServiceOffer",
+      "target": "MountServiceOffer",
+      "kind": "binding",
+      "reason": "Existing consumers can retain the old import during migration."
+    },
+    {
+      "path": "src/ui/screens/smithServices.js",
+      "name": "openMountService",
+      "target": "OpenMountService",
       "kind": "binding",
       "reason": "Existing consumers can retain the old import during migration."
     },
