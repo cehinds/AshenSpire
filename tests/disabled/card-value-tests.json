@@ -181,12 +181,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/seeded-mechanical-upgrade-integration.test.mjs": [
-      {
-        "name": "production classic bundle executes seeded schedule and mechanical upgrade paths with live dependencies",
-        "kind": "cardValue"
-      }
-    ],
     "tests/spell-defense.test.mjs": [
       {
         "name": "upcast protection keeps its stack total and the faces read Gain N Poise",
