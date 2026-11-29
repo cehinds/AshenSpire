@@ -1,0 +1,59 @@
+{
+  "$note": "Words the Rebalance power workspace builds in code: effect choices, validation and tier gates, the comparison diff, status lines and preview history. {tokens} are filled by the code.",
+  "effectOptions": {
+    "$note": "Effect choice names whose id does not read as a word; other effects use their id in title case.",
+    "poise": "Poise damage",
+    "restoreSp": "Restore stamina",
+    "restoreMp": "Restore mana"
+  },
+  "settings": {
+    "$note": "Why the requested rank, rarity, costs, effect count or CP cannot be used.",
+    "rankRange": "Rank {rank} is outside 0..{maxRank}.",
+    "unknownRarity": "Unknown rarity '{rarity}'.",
+    "costRange": "{cost} must be an integer from 0 to 3.",
+    "effectCountRange": "Effect count must be from 1 to 4.",
+    "cpNotFinite": "Combat Power must be a finite number."
+  },
+  "gates": {
+    "$note": "Schools, statuses and hybrid damage the requested rank and rarity do not unlock.",
+    "school": "{school} school requires effective tier {minimum}; requested rank and rarity give tier {tier}. Raise rank or rarity, or change the school.",
+    "status": "{status} requires effective tier {minimum}; requested rank and rarity give tier {tier}.",
+    "hybrid": "Hybrid damage is unavailable at requested effective tier {tier}."
+  },
+  "constraints": {
+    "$note": "Why a candidate breaks the cost, status, ceiling, school or keyword rules of its measured tier.",
+    "costs": "Costs must be integers from 0 to 3.",
+    "zeroCost": "Zero total cost is locked at tier {tier}.",
+    "martialMana": "A martial card cannot gain a Mana cost.",
+    "statusLocked": "{status} or its stack count is locked at tier {tier}.",
+    "chargeCap": "{status} charge exceeds its tier cap.",
+    "ceiling": "{op} exceeds the tier {tier} ceiling{dynamic}.",
+    "ceilingDynamic": " (dynamic formula has no finite authored maximum)",
+    "locked": "{name} is locked at tier {tier}.",
+    "hybridLocked": "Hybrid damage is locked at tier {tier}."
+  },
+  "shape": {
+    "$note": "What happened to the preferred effects and stances of a reroll.",
+    "unsupportedEffect": "Unsupported preferred effect '{id}'.",
+    "excludedStatus": "{status} requires effective tier {minimum}; requested rank and rarity give tier {tier}. Excluded from this reroll's palette.",
+    "noUnlockedEffect": "No preferred effect is unlocked at the requested tier.",
+    "unsupportedStance": "Unsupported preferred stance '{id}'.",
+    "noStanceFits": "No preferred stance fits the current tier and protected effect slots; the current form is preserved.",
+    "stanceSelected": "This reroll selected {stance} from {count} preferred stance options.",
+    "riderFailed": "The requested rider could not be materialized with existing mechanics.",
+    "noStanceSlot": "Effect count leaves no secondary slot for the requested stance.",
+    "effectsUsed": "Used {selected} of {count} preferred effect options; the remaining options stay in the reroll palette. Primary and unchanged signature slots are preserved."
+  },
+  "report": {
+    "$note": "The checks a finished preview reports: no legal candidate, text, upgrades, formulas and measured results.",
+    "noLegalCandidate": "No legal candidate satisfies the fixed shape and cost constraints.",
+    "textUnsafe": "This card has an authored effect whose text cannot be safely regenerated.",
+    "upgradePreserved": "Authored upgrade effects were preserved; review them after changing the effect layout.",
+    "formulaProjection": "CP uses the authoring projection; state-dependent formula values still depend on combat context.",
+    "measuredRank": "Measured Rank {measured}; requested Rank {requested}.",
+    "measuredCp": "Measured CP {measured}; requested CP {requested}.",
+    "measuredEffects": "Measured {measured} effects; requested {requested}.",
+    "fixedCost": "{cost} differs from the fixed requested cost.",
+    "closestCp": "Closest measured CP is {cp}; search target was {target}."
+  }
+}

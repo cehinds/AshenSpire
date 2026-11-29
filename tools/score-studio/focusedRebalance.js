@@ -31,6 +31,7 @@ import {
 import { RefreshSubclassCard, SubclassCardText } from '../../src/model/subclassCardGenerator.js';
 import { constantFormulaValue } from '../../src/model/formulas.js';
 import { ProjectCardMechanicalValues } from '../../src/model/cardMechanicalProjection.js';
+import { StudioText } from './studioText.js';
 
 export const FOCUSED_EFFECTS = RIDER_EFFECTS;
 export const FOCUSED_STANCES = GENERATOR_STANCES;
@@ -64,13 +65,35 @@ const matchesPreference = (effect, id) =>
         ? effect.op === 'applyStatus' && effect.status === statusOf(id)
         : effect.op === OPS[id];
 
+function measuredRankText(metrics, context)
+{
+    return StudioText(
+        'rebalance.report.measuredRank',
+        {
+            measured: metrics.rank,
+            requested: context.rank,
+        },
+    );
+}
+
+function measuredCpText(metrics, settings)
+{
+    return StudioText(
+        'rebalance.report.measuredCp',
+        {
+            measured: metrics.cp,
+            requested: settings.targetCp,
+        },
+    );
+}
+
 /** Dynamic UI choices come only from the existing scored status catalog. */
 export function focusedEffectOptions(scoring = defaultScoring)
 {
     const labels = {
-        poise: 'Poise damage',
-        restoreSp: 'Restore stamina',
-        restoreMp: 'Restore mana',
+        poise: StudioText('rebalance.effectOptions.poise'),
+        restoreSp: StudioText('rebalance.effectOptions.restoreSp'),
+        restoreMp: StudioText('rebalance.effectOptions.restoreMp'),
     };
     return [
         ...RIDER_EFFECTS.map(id => ({ id, label: labels[id] || title(id), kind: 'effect' })),
@@ -92,11 +115,14 @@ function requestedMechanicGates(card, rank, scoring)
             const school = tag.slice(7), minimum = ElementMinTier(school, scoring);
             if (tier < minimum)
             {
-                reasons.push(
-                    `${
-                        title(school)
-                    } school requires effective tier ${minimum}; requested rank and rarity give tier ${tier}. Raise rank or rarity, or change the school.`,
-                );
+                reasons.push(StudioText(
+                    'rebalance.gates.school',
+                    {
+                        school: title(school),
+                        minimum,
+                        tier,
+                    },
+                ));
             }
         }
     }
@@ -115,16 +141,19 @@ function requestedMechanicGates(card, rank, scoring)
             : null;
         if (status && tier < StatusMinTier(status, scoring))
         {
-            reasons.push(
-                `${title(status)} requires effective tier ${
-                    StatusMinTier(status, scoring)
-                }; requested rank and rarity give tier ${tier}.`,
-            );
+            reasons.push(StudioText(
+                'rebalance.gates.status',
+                {
+                    status: title(status),
+                    minimum: StatusMinTier(status, scoring),
+                    tier,
+                },
+            ));
         }
     }
     if (card.magicShare > 0 && !HybridUnlocked(tier, scoring))
     {
-        reasons.push(`Hybrid damage is unavailable at requested effective tier ${tier}.`);
+        reasons.push(StudioText('rebalance.gates.hybrid', { tier }));
     }
     return unique(reasons);
 }
@@ -155,11 +184,17 @@ function settingsFor(entry, settings, metrics, scoring)
     const errors = [];
     if (rank < 0 || rank > scoring.rank.maxRank)
     {
-        errors.push(`Rank ${rank} is outside 0..${scoring.rank.maxRank}.`);
+        errors.push(StudioText(
+            'rebalance.settings.rankRange',
+            {
+                rank,
+                maxRank: scoring.rank.maxRank,
+            },
+        ));
     }
     if (!(rarity in scoring.rarity.discount))
     {
-        errors.push(`Unknown rarity '${rarity}'.`);
+        errors.push(StudioText('rebalance.settings.unknownRarity', { rarity }));
     }
     for (const key of ['sp', 'mp'])
     {
@@ -168,7 +203,7 @@ function settingsFor(entry, settings, metrics, scoring)
             && (!Number.isInteger(settings[key]) || settings[key] < 0 || settings[key] > 3)
         )
         {
-            errors.push(`${key.toUpperCase()} must be an integer from 0 to 3.`);
+            errors.push(StudioText('rebalance.settings.costRange', { cost: key.toUpperCase() }));
         }
     }
     if (
@@ -177,11 +212,11 @@ function settingsFor(entry, settings, metrics, scoring)
             || settings.effectCount > 4)
     )
     {
-        errors.push('Effect count must be from 1 to 4.');
+        errors.push(StudioText('rebalance.settings.effectCountRange'));
     }
     if (settings.targetCp != null && !number(settings.targetCp))
     {
-        errors.push('Combat Power must be a finite number.');
+        errors.push(StudioText('rebalance.settings.cpNotFinite'));
     }
     const band = errors.length ? { min: metrics.cp, max: metrics.cp } : RankBand(rank, scoring);
     const rand = SeededRandom(
@@ -206,15 +241,15 @@ export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
     const sp = Number(card.staminaCost ?? card.cost ?? 0), mp = Number(card.manaCost ?? 0);
     if (!Number.isInteger(sp) || sp < 0 || sp > 3 || !Number.isInteger(mp) || mp < 0 || mp > 3)
     {
-        errors.push('Costs must be integers from 0 to 3.');
+        errors.push(StudioText('rebalance.constraints.costs'));
     }
     if (sp === 0 && mp === 0 && !ZeroCostUnlocked(tier, scoring))
     {
-        errors.push(`Zero total cost is locked at tier ${tier}.`);
+        errors.push(StudioText('rebalance.constraints.zeroCost', { tier }));
     }
     if (!spell(card) && mp > 0)
     {
-        errors.push('A martial card cannot gain a Mana cost.');
+        errors.push(StudioText('rebalance.constraints.martialMana'));
     }
     const upper = value =>
     {
@@ -262,27 +297,40 @@ export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
                         > StatusStackCapAtTier(effect.status, tier, scoring))
             )
             {
-                errors.push(`${effect.status} or its stack count is locked at tier ${tier}.`);
+                errors.push(StudioText(
+                    'rebalance.constraints.statusLocked',
+                    {
+                        status: effect.status,
+                        tier,
+                    },
+                ));
             }
             if (
                 effect.op === 'grantCardCharge' && effect.buildupStatus
                 && upper(effect.buildup) > StatusStackCapAtTier(effect.buildupStatus, tier, scoring)
             )
             {
-                errors.push(`${effect.buildupStatus} charge exceeds its tier cap.`);
+                errors.push(StudioText(
+                    'rebalance.constraints.chargeCap',
+                    { status: effect.buildupStatus },
+                ));
             }
         }
         for (const op of ['damage', 'block'])
         {
             if (totals[op] > NumericCeilingAtTier(op, tier, scoring))
             {
-                errors.push(
-                    `${op} exceeds the tier ${tier} ceiling${
-                        Number.isFinite(totals[op])
-                            ? ''
-                            : ' (dynamic formula has no finite authored maximum)'
-                    }.`,
-                );
+                const dynamic = Number.isFinite(totals[op])
+                    ? ''
+                    : StudioText('rebalance.constraints.ceilingDynamic');
+                errors.push(StudioText(
+                    'rebalance.constraints.ceiling',
+                    {
+                        op,
+                        tier,
+                        dynamic,
+                    },
+                ));
             }
         }
     }
@@ -290,12 +338,18 @@ export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
     {
         if (tag.startsWith('school:') && !ElementUnlocked(tag.slice(7), tier, scoring))
         {
-            errors.push(`${tag} is locked at tier ${tier}.`);
+            errors.push(StudioText(
+                'rebalance.constraints.locked',
+                {
+                    name: tag,
+                    tier,
+                },
+            ));
         }
     }
     if (card.magicShare > 0 && !HybridUnlocked(tier, scoring))
     {
-        errors.push(`Hybrid damage is locked at tier ${tier}.`);
+        errors.push(StudioText('rebalance.constraints.hybridLocked', { tier }));
     }
     for (const keyword of card.keywords || [])
     {
@@ -304,7 +358,13 @@ export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
             && !UpgradeKindUnlocked(`fx:${keyword}`, tier, scoring)
         )
         {
-            errors.push(`${keyword} is locked at tier ${tier}.`);
+            errors.push(StudioText(
+                'rebalance.constraints.locked',
+                {
+                    name: keyword,
+                    tier,
+                },
+            ));
         }
     }
     return unique(errors);
@@ -344,15 +404,18 @@ function preferredShape(card, settings, context, scoring, errors, warnings)
             && !(status && Object.hasOwn(scoring.statuses || {}, status))
         )
         {
-            errors.push(`Unsupported preferred effect '${id}'.`);
+            errors.push(StudioText('rebalance.shape.unsupportedEffect', { id }));
         }
         else if (status && !StatusUnlocked(status, requestedTier, scoring))
         {
-            warnings.push(
-                `${title(status)} requires effective tier ${
-                    StatusMinTier(status, scoring)
-                }; requested rank and rarity give tier ${requestedTier}. Excluded from this reroll's palette.`,
-            );
+            warnings.push(StudioText(
+                'rebalance.shape.excludedStatus',
+                {
+                    status: title(status),
+                    minimum: StatusMinTier(status, scoring),
+                    tier: requestedTier,
+                },
+            ));
         }
         else
         {
@@ -361,13 +424,13 @@ function preferredShape(card, settings, context, scoring, errors, warnings)
     }
     if (effects.length && !eligible.length && !errors.length)
     {
-        errors.push('No preferred effect is unlocked at the requested tier.');
+        errors.push(StudioText('rebalance.shape.noUnlockedEffect'));
     }
     for (const id of stances)
     {
         if (!GENERATOR_STANCES.includes(id))
         {
-            errors.push(`Unsupported preferred stance '${id}'.`);
+            errors.push(StudioText('rebalance.shape.unsupportedStance', { id }));
         }
     }
     if (errors.length)
@@ -399,17 +462,17 @@ function preferredShape(card, settings, context, scoring, errors, warnings)
         : [];
     if (stances.length && !stancePool.length)
     {
-        warnings.push(
-            'No preferred stance fits the current tier and protected effect slots; the current form is preserved.',
-        );
+        warnings.push(StudioText('rebalance.shape.noStanceFits'));
     }
     else if (stances.length > 1)
     {
-        warnings.push(
-            `This reroll selected ${
-                selectedStances[0]
-            } from ${stances.length} preferred stance options.`,
-        );
+        warnings.push(StudioText(
+            'rebalance.shape.stanceSelected',
+            {
+                stance: selectedStances[0],
+                count: stances.length,
+            },
+        ));
     }
     const used = new Set();
     const nextSlot = () =>
@@ -423,7 +486,7 @@ function preferredShape(card, settings, context, scoring, errors, warnings)
     {
         if (!effect)
         {
-            errors.push('The requested rider could not be materialized with existing mechanics.');
+            errors.push(StudioText('rebalance.shape.riderFailed'));
             return;
         }
         card.effects[index] = clone(effect);
@@ -442,7 +505,7 @@ function preferredShape(card, settings, context, scoring, errors, warnings)
             const index = nextSlot();
             if (index < 0)
             {
-                errors.push('Effect count leaves no secondary slot for the requested stance.');
+                errors.push(StudioText('rebalance.shape.noStanceSlot'));
             }
             else
             {
@@ -480,9 +543,13 @@ function preferredShape(card, settings, context, scoring, errors, warnings)
     }
     if (eligible.length && selected < eligible.length)
     {
-        warnings.push(
-            `Used ${selected} of ${eligible.length} preferred effect options; the remaining options stay in the reroll palette. Primary and unchanged signature slots are preserved.`,
-        );
+        warnings.push(StudioText(
+            'rebalance.shape.effectsUsed',
+            {
+                selected,
+                count: eligible.length,
+            },
+        ));
     }
     if (selectedStances.length)
     {
@@ -642,7 +709,7 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
             card = tuned.card;
             if (!tuned.legalCandidate)
             {
-                errors.push('No legal candidate satisfies the fixed shape and cost constraints.');
+                errors.push(StudioText('rebalance.report.noLegalCandidate'));
             }
             if (shapeChanged)
             {
@@ -653,9 +720,7 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
                 }
                 catch
                 {
-                    errors.push(
-                        'This card has an authored effect whose text cannot be safely regenerated.',
-                    );
+                    errors.push(StudioText('rebalance.report.textUnsafe'));
                 }
             }
             if (original.id?.startsWith('subclass.'))
@@ -686,9 +751,7 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
             }
             else if (original.upgrade?.effects && shapeChanged)
             {
-                warnings.push(
-                    'Authored upgrade effects were preserved; review them after changing the effect layout.',
-                );
+                warnings.push(StudioText('rebalance.report.upgradePreserved'));
             }
         }
     }
@@ -700,9 +763,7 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
         )
     )
     {
-        warnings.push(
-            'CP uses the authoring projection; state-dependent formula values still depend on combat context.',
-        );
+        warnings.push(StudioText('rebalance.report.formulaProjection'));
     }
     if (settings.generateNames && !errors.length)
     {
@@ -725,17 +786,21 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
     errors.push(...focusedCardConstraints(card, metrics, scoring));
     if (metrics.rank !== context.rank)
     {
-        errors.push(`Measured Rank ${metrics.rank}; requested Rank ${context.rank}.`);
+        errors.push(measuredRankText(metrics, context));
     }
     if (number(settings.targetCp) && metrics.cp !== settings.targetCp)
     {
-        errors.push(`Measured CP ${metrics.cp}; requested CP ${settings.targetCp}.`);
+        errors.push(measuredCpText(metrics, settings));
     }
     if (settings.effectCount != null && card.effects?.length !== settings.effectCount)
     {
-        errors.push(
-            `Measured ${card.effects?.length || 0} effects; requested ${settings.effectCount}.`,
-        );
+        errors.push(StudioText(
+            'rebalance.report.measuredEffects',
+            {
+                measured: card.effects?.length || 0,
+                requested: settings.effectCount,
+            },
+        ));
     }
     for (const [setting, field] of [['sp', 'staminaCost'], ['mp', 'manaCost']])
     {
@@ -744,14 +809,21 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
             && Number(card[field] ?? (setting === 'sp' ? card.cost : 0)) !== settings[setting]
         )
         {
-            errors.push(`${setting.toUpperCase()} differs from the fixed requested cost.`);
+            errors.push(StudioText(
+                'rebalance.report.fixedCost',
+                { cost: setting.toUpperCase() },
+            ));
         }
     }
     if (metrics.cp !== context.targetCp && !number(settings.targetCp))
     {
-        warnings.push(
-            `Closest measured CP is ${metrics.cp}; search target was ${context.targetCp}.`,
-        );
+        warnings.push(StudioText(
+            'rebalance.report.closestCp',
+            {
+                cp: metrics.cp,
+                target: context.targetCp,
+            },
+        ));
     }
     if (errors.length)
     {
@@ -826,11 +898,11 @@ export function rebalanceItem(
     }
     if (metrics.rank !== context.rank)
     {
-        errors.push(`Measured Rank ${metrics.rank}; requested Rank ${context.rank}.`);
+        errors.push(measuredRankText(metrics, context));
     }
     if (number(settings.targetCp) && metrics.cp !== settings.targetCp)
     {
-        errors.push(`Measured CP ${metrics.cp}; requested CP ${settings.targetCp}.`);
+        errors.push(measuredCpText(metrics, settings));
     }
     return {
         item,
