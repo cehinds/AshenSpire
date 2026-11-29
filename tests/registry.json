@@ -6815,6 +6815,8 @@
         "every section has a unique id, a label, and one file or folder the owner may edit": true,
         "every entry group of a file section points at data that is in the file": true,
         "every named field set exists and every field type has a renderer": true,
+        "every list value provider and option source a section names resolves": true,
+        "a section with list value providers fills every token of its list value": true,
         "the toolbar buttons, their classes and the check lock name only known things": true,
         "every API route sits under the API prefix": true
       }
@@ -7052,11 +7054,28 @@
         "the token picker offers what code passes first, then tokens other forms use": true
       }
     },
+    "tests/content-entries.test.mjs": {
+      "category": "content",
+      "$note": "Studio entries read and write their own item, even when its key holds dots (a file path).",
+      "on": true,
+      "tests": {
+        "an entry of an object-keyed section reads and writes the item under its own key": true
+      }
+    },
     "tests/content-expansion-equipment.test.mjs": {
       "category": "content",
       "$note": "Step 12: an art path ships when art-manifest.json lists it, not when a tree",
       "on": true,
       "tests": {}
+    },
+    "tests/content-template-readers.test.mjs": {
+      "category": "content",
+      "$note": "Every tool and test that reads a templated content file sees what the game sees, extends filled in.",
+      "on": true,
+      "tests": {
+        "no tool or test reads a templated content file raw unless it is listed": true,
+        "every listed raw reader still exists and still reads raw": true
+      }
     },
     "tests/content-templates.test.mjs": {
       "category": "content",
@@ -7067,6 +7086,7 @@
         "${found.name} fails with the message from templates.json": true,
         "every template in templates.json resolves with no problem": true,
         "templated card and relic entries resolve through the content files": true,
+        "ReadResolvedContent reads a templated file the way the build sees it": true,
         "files no kind names and entries without extends pass through untouched": true,
         "a templated enemy sheet builds a row and keeps its short form on write": true
       }
@@ -16623,6 +16643,15 @@
         "outside Properties the column beside the card holds the view fields only when the composition root draws some": true,
         "the dock requires a selectCard callback instead of writing the active card itself": true,
         "filters that hide the active card keep it active; one notice with Clear brings its tile back": true
+      }
+    },
+    "tests/score-studio-face-amount.test.mjs": {
+      "category": "tooling",
+      "$note": "Owner rule: the Studio number is the card's own number, with no hidden multiplier.",
+      "on": true,
+      "tests": {
+        "a Necrotic card box shows its own amount, without the element stage": true,
+        "every typed Necrotic amount round-trips through the stored authored amount": true
       }
     },
     "tests/score-studio-focused-controller.test.mjs": {

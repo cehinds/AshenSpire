@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_PACK, check, write, extract, plan, WriteSheetIfUnchanged } from '../tools/enemy-sheets.mjs';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const clone = () => {
   const dir = mkdtempSync(join(tmpdir(), 'enemy-sheets-'));
@@ -86,7 +87,7 @@ test('the reference table lists every referenced id', () => {
   const ref = JSON.parse(readFileSync(join(DEFAULT_PACK, 'enemies', '_reference.json'), 'utf8'));
   const md = readFileSync(join(DEFAULT_PACK, 'enemies', '_reference.md'), 'utf8');
   for (const f of readdirSync(join(DEFAULT_PACK, 'enemies')).filter(f => !f.startsWith('_'))) {
-    const s = JSON.parse(readFileSync(join(DEFAULT_PACK, 'enemies', f), 'utf8'));
+    const s = ReadResolvedContent(join(DEFAULT_PACK, 'enemies', f));
     assert.ok(ref.enemies[`enemy:${s.id}`], s.id);
     for (const c of [...s.deck, ...s.reserve, ...Object.keys(s.ai)]) { assert.ok(ref.cards[c], c); assert.ok(md.includes(`| ${c} |`), c); }
     for (const g of s.equipment) assert.ok(ref.gear[g.ref], g.ref);

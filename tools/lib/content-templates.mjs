@@ -102,3 +102,13 @@ export function ResolveContentEntry(path, entry, root = ROOT)
     failOn(problems, config, filePath);
     return value;
 }
+
+// A content file read the way the game sees it: a list resolves per entry, a sheet as one entry.
+// Readers that write the file back must keep reading it raw.
+export function ReadResolvedContent(path, root = ROOT)
+{
+    const parsed = JSON.parse(readFileSync(resolve(root, path), TEXT_ENCODING));
+    return Array.isArray(parsed)
+        ? ResolveContentEntries(path, parsed, root)
+        : ResolveContentEntry(path, parsed, root);
+}
