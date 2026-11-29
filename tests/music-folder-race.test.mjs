@@ -15,6 +15,13 @@ const graph = stubGraph();
 
 const SHIPPED = 'music';
 const CUSTOM = 'https://music.example/pack';
+// Music is off by default; this race only exists once the player turns it on.
+const AUDIO_SETTINGS = Object.freeze({
+  musicEnabled: true,
+  musicVolume: 100,
+  sfxVolume: 100,
+  muteAudio: false,
+});
 let releaseShipped;
 const shippedGate = new Promise((r) => { releaseShipped = r; });
 globalThis.fetch = async (url) => {
@@ -29,7 +36,7 @@ globalThis.fetch = async (url) => {
 const { initAudio } = await import('../src/ui/audio.js');
 
 test('a stale shipped manifest does not overwrite a newer custom folder', async () => {
-  const engine = initAudio({ musicVolume: 100, sfxVolume: 100, muteAudio: false });
+  const engine = initAudio(AUDIO_SETTINGS);
   const slow = engine.configureMusic({ folder: SHIPPED });
   await engine.configureMusic({ folder: CUSTOM });
   releaseShipped();
