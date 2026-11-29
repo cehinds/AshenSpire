@@ -1487,6 +1487,7 @@ function mountCardPickDoor(appRoot, doorArgs)
         }
         // Skip leaves the cards at once; the danger colour is the warning, not a second modal.
         selected.clear();
+        refresh();
         afterCards();
     }
 
