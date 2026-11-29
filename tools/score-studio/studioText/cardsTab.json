@@ -53,10 +53,22 @@
     "detail": "Loading studio modules and card pool…"
   },
   "nameSets": {
-    "$note": "Card name set words: the authored set's name, a new set's dated name and the Load names error.",
+    "$note": "Card name set words: set names, the Load names error, the Restore names delete button and the name set toasts.",
     "defaultLabel": "Default names",
     "datedLabel": "Names {year}-{month}-{day} {hours}:{minutes}",
-    "noNamesInFile": "no card names in this file"
+    "noNamesInFile": "no card names in this file",
+    "deleteIcon": "×",
+    "deleteTip": "Delete this saved set",
+    "deleteLabel": "Delete {label}",
+    "storageFull": "Could not keep the name sets: browser storage is full",
+    "allAutoNamed": "Every card already uses Auto-name",
+    "autoNameOn": "Auto-name is on for {count} more card(s). Undo puts the names back.",
+    "restored": "Restored {label} on {count} card(s); Auto-name is off for them",
+    "alreadyRestored": "Every card already has {label}",
+    "saved": "Saved {label} to {fileName}",
+    "loadFailed": "Could not load names: {message}",
+    "loaded": "Loaded {label}: {count} card(s) renamed{more}. Undo puts the names back.",
+    "moreSets": " ({count} more set(s) added to Restore names)"
   },
   "inspector": {
     "$note": "The card inspector pane's label and its back button on narrow screens.",
