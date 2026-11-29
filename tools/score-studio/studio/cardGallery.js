@@ -29,7 +29,7 @@ import {
     RenderItemsGrid,
 } from './itemsGallery.js';
 import { RenderArtTab } from './artTab.js';
-import { IsNarrowLayout } from '../studio.js';
+import { IsNarrowLayout } from './studioEnv.js';
 import { OpenInspectorSheet } from './inspectorSheet.js';
 import {
     GalleryFilters,

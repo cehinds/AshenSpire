@@ -9,6 +9,21 @@ import { RenderItemInspector, RenderItemsGrid } from './itemsGallery.js';
 import { RenderWeights } from './weightsPanel.js';
 import { PopulateRebalanceStatusOptions } from './rebalancePreview.js';
 
+const EDITOR_PANEL = 'editor';
+
+/** Shows a customization pane view beside the active gallery, opening the pane when undocked. */
+export function SetCustomizationView(view)
+{
+    document.querySelector(`.studio-tab[data-tab="${StudioUi.activeGallery}"]`).click();
+    StudioUi.cardEditorDockUi?.setView(view);
+    // On narrow screens the pane is a panel of its own: show it, or the chosen view stays hidden.
+    StudioUi.cardEditorDockUi?.setPanel?.(EDITOR_PANEL);
+    if (StudioUi.cardEditorDockUi && !StudioUi.cardEditorDockUi.isDocked())
+    {
+        StudioUi.cardEditorDockUi.open?.();
+    }
+}
+
 export function SyncAllViews()
 {
     // Content changed: keep a still-valid active entity, clear a removed one.

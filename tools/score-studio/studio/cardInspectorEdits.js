@@ -21,7 +21,7 @@ import { fitCardFace } from '../../../src/ui/components/card.js';
 import {
     ReadStoredJson,
     WriteStoredJson,
-} from '../studio.js';
+} from './studioEnv.js';
 
 const FieldId = Object.freeze({
     name: 'edit-name',

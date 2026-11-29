@@ -11,7 +11,7 @@ import { GalleryKind } from '../workingContext.js';
 import {
     ReadStoredJson,
     WriteStoredJson,
-} from '../studio.js';
+} from './studioEnv.js';
 
 const CHANGE_EVENT = 'change';
 const CLICK_EVENT = 'click';

@@ -158,5 +158,15 @@
     "$note": "The toast after View > Expand sections or Collapse sections.",
     "expanded": "Expanded all sections",
     "collapsed": "Collapsed all sections"
+  },
+  "boot": {
+    "$note": "The galleries and draft pill while the studio boots, in web mode, and when boot fails; and the pill after a draft is restored.",
+    "cardsDetail": "Preparing card pool and scoring…",
+    "restoredDraft": "Restored local draft temp copy",
+    "webModeTip": "Web mode: use Download JSON in the More menu to export",
+    "unexpectedError": "Unexpected error while starting Score Studio.",
+    "cardsFailed": "Failed to load cards",
+    "itemsFailed": "Failed to load items",
+    "loadFailed": "Load failed"
   }
 }

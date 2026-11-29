@@ -6,7 +6,7 @@ import { StudioText } from '../studioText.js';
 import {
     ReadStoredJson,
     WriteStoredJson,
-} from '../studio.js';
+} from './studioEnv.js';
 
 const CLICK_EVENT = 'click';
 const TOGGLE_EVENT = 'toggle';

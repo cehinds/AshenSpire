@@ -12,10 +12,8 @@ import { BuildGalleryControls } from './galleryControls.js';
 import { StudioText } from '../studioText.js';
 import { GalleryKind } from '../workingContext.js';
 import { StudioSaveResult } from '../studioSave.js';
-import {
-    isLocalServer,
-    SetCustomizationView,
-} from '../studio.js';
+import { isLocalServer } from './studioEnv.js';
+import { SetCustomizationView } from './views.js';
 import { SetFiltersOpen } from './filterPanel.js';
 
 const GROUP_LABEL_CLASS = 'studio-menu-group-label';

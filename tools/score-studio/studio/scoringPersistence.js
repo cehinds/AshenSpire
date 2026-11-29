@@ -37,10 +37,8 @@ import {
     StageWholeScoring,
 } from './weightStaging.js';
 import { RecomputeBaselineRanks, RenderRankShiftList } from './scoringRanks.js';
-import {
-    BuildCardList,
-    isLocalServer,
-} from '../studio.js';
+import { BuildCardList } from './studioCore.js';
+import { isLocalServer } from './studioEnv.js';
 import { CloseMenus } from './menus.js';
 
 export const GAME_SCORING_PATH = 'content/source/scoring.json';

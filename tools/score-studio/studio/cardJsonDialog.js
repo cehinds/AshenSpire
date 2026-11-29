@@ -9,7 +9,8 @@ import { RestoreSnapshot, SnapshotState, UpdateUndoButtons } from './history.js'
 import { NormalizeStudioCard, ScoreCardEntry } from './cardModel.js';
 import { SelectStudioCard } from './cardGallery.js';
 import { AUTO_TEXT_KEY, MutateSelectedCard, SelectedCardDef } from './cardEdit.js';
-import { SetCustomizationView, WriteStoredJson } from '../studio.js';
+import { SetCustomizationView } from './views.js';
+import { WriteStoredJson } from './studioEnv.js';
 
 const STUDIO_FLAG_PREFIX = '_';
 const DECKS_VIEW = 'decks';
