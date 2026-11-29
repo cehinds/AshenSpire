@@ -20,7 +20,8 @@ function IsPlainPrototype(value)
 
 function CloneArray(value, ancestors)
 {
-  const out = new Array(value.length);
+  // Filled by push so the copy stays a packed array, as Array.map makes it.
+  const out = [];
   for (let index = 0; index < value.length; index += 1)
   {
     const item = CloneValue(value[index], ancestors);
@@ -28,7 +29,7 @@ function CloneArray(value, ancestors)
     {
       return Refused;
     }
-    out[index] = item;
+    out.push(item);
   }
   return out;
 }
