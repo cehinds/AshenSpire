@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Score Studio top bar words in JSON** ([#3108](https://github.com/cehinds/AshenSpire/pull/3108), `0.7.5.259`). Score Studio's menu headings, tabs and top bar buttons read their words from a JSON file, so they can be reworded without code. Nothing looks different.
 - **Switch tests on and off in Score Studio** ([#3098](https://github.com/cehinds/AshenSpire/pull/3098), `0.7.5.259`). Game content has Tests and Test categories sections with a checkbox and a reason for each test.
 - **Tools and tests read templates like the game** ([#3105](https://github.com/cehinds/AshenSpire/pull/3105), `0.7.5.257`). Every tool and test that reads cards or relics now fills in template values first, and a test stops raw reads coming back. Nothing changes in play.
 - **Studio damage box ignores Necrotic** ([#3093](https://github.com/cehinds/AshenSpire/pull/3093), `0.7.5.255`). A Necrotic card's amount box in Score Studio shows its own number again. Typing a number now keeps it.
