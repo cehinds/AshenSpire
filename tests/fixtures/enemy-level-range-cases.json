@@ -1,0 +1,51 @@
+{
+  "$note": "Cases for tests/enemy-level-range.test.mjs: how characters.enemyLevelScaling.levelRange combines the act table with an enemy's levelProfile. A null levelRange is a snapshot saved before the setting.",
+  "profile": {
+    "formatVersion": 1,
+    "core": "ashen.core@2.0.0",
+    "modules": {}
+  },
+  "coreLevelRange": "clamp",
+  "fight": {
+    "classId": "reaver",
+    "seed": 77
+  },
+  "probe": {
+    "scaling": {
+      "floorsPerStep": 3,
+      "bossSteps": 2,
+      "levels": {
+        "act1": {
+          "minion": [1, 2, 3],
+          "elite": [2, 3, 4],
+          "boss": 5
+        },
+        "act2": {
+          "minion": [3, 4, 5],
+          "elite": [4, 5, 6],
+          "boss": 8
+        }
+      }
+    },
+    "cases": [
+      { "levelRange": "clamp", "tier": "minion", "levelProfile": { "min": 1, "max": 3 }, "act": 2, "floor": 7, "level": 3, "step": 2 },
+      { "levelRange": "actTable", "tier": "minion", "levelProfile": { "min": 1, "max": 3 }, "act": 2, "floor": 7, "level": 5, "step": 2 },
+      { "levelRange": null, "tier": "minion", "levelProfile": { "min": 1, "max": 3 }, "act": 2, "floor": 7, "level": 5, "step": 2 },
+      { "levelRange": "clamp", "tier": "minion", "levelProfile": { "min": 3, "max": 5 }, "act": 1, "floor": 1, "level": 3, "step": 0 },
+      { "levelRange": "actTable", "tier": "minion", "levelProfile": { "min": 3, "max": 5 }, "act": 1, "floor": 1, "level": 1, "step": 0 },
+      { "levelRange": "clamp", "tier": "minion", "levelProfile": { "min": 1, "max": 3 }, "act": 1, "floor": 4, "level": 2, "step": 1 },
+      { "levelRange": "clamp", "tier": "elite", "levelProfile": { "min": 2, "max": 4 }, "act": 2, "floor": 7, "level": 4, "step": 2 },
+      { "levelRange": "clamp", "tier": "boss", "levelProfile": { "min": 5, "max": 5 }, "act": 2, "floor": 1, "level": 5, "step": 2 },
+      { "levelRange": "actTable", "tier": "boss", "levelProfile": { "min": 5, "max": 5 }, "act": 2, "floor": 1, "level": 8, "step": 2 }
+    ]
+  },
+  "fights": [
+    { "enemyId": "brackenTusker", "act": 2, "floor": 4, "levels": { "clamp": 3, "actTable": 4 } },
+    { "enemyId": "kilnshellTortoise", "act": 2, "floor": 1, "levels": { "clamp": 5, "actTable": 3 } },
+    { "enemyId": "kilnshellTortoise", "act": 2, "floor": 4, "levels": { "clamp": 5, "actTable": 4 } },
+    { "enemyId": "sootwingBat", "act": 2, "floor": 1, "levels": { "clamp": 5, "actTable": 3 } },
+    { "enemyId": "sootwingBat", "act": 2, "floor": 4, "levels": { "clamp": 5, "actTable": 4 } },
+    { "enemyId": "carrionHeadsman", "act": 3, "floor": 4, "levels": { "clamp": 5, "actTable": 6 } },
+    { "enemyId": "pallidOathCamel", "act": 3, "floor": 5, "levels": { "clamp": 6, "actTable": 7 } }
+  ]
+}
