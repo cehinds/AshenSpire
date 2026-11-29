@@ -34,7 +34,11 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Starseer balance measured** ([#3077](https://github.com/cehinds/AshenSpire/pull/3077), `0.7.5.231`). A report measures the Starseer playtest claims and gives options for each. No game values changed.
+- **Starseer balance measured** ([#3077](https://github.com/cehinds/AshenSpire/pull/3077), `0.7.5.233`). A report measures the Starseer playtest claims and gives options for each. No game values changed.
+- **Card text, Settings rows and window frames, merge train** ([#3085](https://github.com/cehinds/AshenSpire/pull/3085), `0.7.5.233`). Lands #3071, #3072 and #3081 together.
+- **Slimmer window headers and footers** ([#3081](https://github.com/cehinds/AshenSpire/pull/3081), `0.7.5.231`). Every window's title bar and button bar now sits close to its buttons, giving the content about 10 to 18px more room.
+- **Settings rows on one line** ([#3072](https://github.com/cehinds/AshenSpire/pull/3072), `0.7.5.231`). On a phone each setting keeps its name on the left and its control on the right. Long notes such as Art quality's moved into the row's hover text.
+- **Card text stays readable without art** ([#3071](https://github.com/cehinds/AshenSpire/pull/3071), `0.7.5.231`). Card body text now sits on a parchment fill, so it reads even when the card art has not loaded.
 - **Score Studio change list, Ship and Wording, merge train** ([#3086](https://github.com/cehinds/AshenSpire/pull/3086), `0.7.5.231`). Lands #3082, #3067 and #3069 together.
 - **Changes and Ship in Score Studio** ([#3082](https://github.com/cehinds/AshenSpire/pull/3082), `0.7.5.229`). Game content lists every field you changed since dev, old and new value side by side. Ship checks the data, opens the pull request and shows its link.
 - **Wording editor in Score Studio** ([#3067](https://github.com/cehinds/AshenSpire/pull/3067), `0.7.5.229`). The Game content tab has a Wording section for every line the game says. It shows a live preview, checks the copy rules and flags tokens the code does not pass.
