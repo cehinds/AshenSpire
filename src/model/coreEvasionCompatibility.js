@@ -42,6 +42,8 @@
 // The 2026-11-19 deferred Axe Strength grant repoints its generated mechanic reader to finishAbilityPlay; the preceding runtime keeps its own snapshotted rules.
 const PREVIOUS_RUNTIMES = new Set([
   // Dev before the feature model versions (modelVersion, migrations).
+  'sha256:9ff69e4a56c44527143d511ce01118cda4d8316238ea145c8040fae49f51aa9a',
+  // Dev before: Ward, Bonus Poise and Staggered tooltips from their feature files.
   'sha256:1091fb4d789d3137cdc502e920ac8c42a4e189c5f1bba5071c736af5d9c9364e',
   // Dev before: Bonus Poise reads as Poise from barrier.json parts.face.
   'sha256:50bca3f5a136f219a886509967f324fd7ababd118a8f9695dcd739d9c5037fb7',
@@ -247,8 +249,10 @@ const COMPATIBLE_HOST_RUNTIMES = new Set([
   'sha256:50bca3f5a136f219a886509967f324fd7ababd118a8f9695dcd739d9c5037fb7',
   // Bonus Poise reads as Poise from barrier.json parts.face; no rule changed.
   'sha256:1091fb4d789d3137cdc502e920ac8c42a4e189c5f1bba5071c736af5d9c9364e',
+  // Defense statuses decay and read tooltips from their feature files; no rule changed.
+  'sha256:9ff69e4a56c44527143d511ce01118cda4d8316238ea145c8040fae49f51aa9a',
   // Feature model versions and migration steps join the feature files; no rule changed.
-  'sha256:3fdc26db629f70d19dd24d58bed46092130d36862ebb155bdc9b0ae0c180a295',
+  'sha256:2dd8bbeba1c7af97047211664cc10bf88c401ccc064e91a6b15e611daaef2e88',
 ]);
 export function coreEvasionCompatibleRuntime(profile, currentRuntime) {
   return COMPATIBLE_HOST_RUNTIMES.has(currentRuntime)
