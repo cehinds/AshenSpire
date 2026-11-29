@@ -24,6 +24,7 @@ config, so the owner can change the game without reading code, and in time from 
 - **Engine internals stay in code:** caches, internal record ids, and result codes callers check.
 - **Every change:** move the values the touched code uses into config, and prove the output is
   unchanged before and after.
+- **No blobs in JSON:** big text or data inside a JSON file goes in its own file, referenced.
 
 ## Layout
 
@@ -70,6 +71,8 @@ export function ReferenceClassId(definition, scoreReference)
 ## Comments and changelog
 
 - **Few comments, at most 2 lines each,** saying why, not what. Names explain the code.
+- **One statement per line:** README text and comments stay short, one whole statement a line.
+- **No wrapped clauses:** never carry a clause onto the next line.
 - No history, dates, issue numbers or owner quotes, and no comments about code that no longer
   exists.
 - **CHANGELOG receipts:** 2 short sentences at most.
