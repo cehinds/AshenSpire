@@ -1,0 +1,94 @@
+{
+  "id": "ward",
+  "name": "Ward",
+  "extends": "statusBase",
+  "$note": "Ward is a health buffer over HP. Hits meet Block first, then Ward soaks the rest 1:1 before Poise and HP.",
+  "family": "defense",
+  "statusId": "ward",
+  "values": {
+    "hpPerStack": 5,
+    "decayPerTurn": 1
+  },
+  "derived": {
+    "decayHp": {
+      "f": "mul",
+      "args": [
+        "{values.decayPerTurn}",
+        "{values.hpPerStack}"
+      ]
+    }
+  },
+  "fields": {
+    "values.hpPerStack": {
+      "label": "Ward HP per stack",
+      "hint": "Health each Ward stack adds on top of the HP bar."
+    },
+    "values.decayPerTurn": {
+      "label": "Stacks lost each turn",
+      "hint": "Ward stacks lost at the start of the holder's turn."
+    },
+    "parts.combat.routing": {
+      "label": "How Ward soaks",
+      "hint": "hpBuffer: Ward is extra HP after Block. blockFirst: Ward gives Poise that soaks after Block.",
+      "options": [
+        "hpBuffer",
+        "blockFirst"
+      ]
+    },
+    "parts.combat.enabled": {
+      "label": "Old Ward meter",
+      "hint": "The older Ward rating and meter from attributes. Off in Core; the Ward status works either way."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Ward",
+      "icon": "skill",
+      "tint": "#6fa8ff",
+      "stackMode": "add",
+      "decay": "perTurnEnd",
+      "tooltip": "Ward adds a health buffer on your HP bar: each stack adds {values.hpPerStack} Ward HP. Hits meet Block first, then Ward absorbs the rest 1:1 before Poise and HP. Lose {values.decayPerTurn} stack ({derived.decayHp} Ward HP) at the start of your turn.",
+      "sharedWord": true
+    },
+    "combat": {
+      "enabled": false,
+      "hpPerStack": "{values.hpPerStack}",
+      "routing": "hpBuffer",
+      "decayPerTurn": "{values.decayPerTurn}"
+    }
+  },
+  "rules": [
+    {
+      "on": "damageTaken",
+      "do": [
+        {
+          "method": "wardHp"
+        }
+      ]
+    },
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "loseStacks",
+          "amount": "{values.decayPerTurn}"
+        }
+      ]
+    }
+  ],
+  "text": {
+    "tooltip": "status.ward.tooltipHpBuffer",
+    "help": "combat.protection.ward"
+  },
+  "cases": [
+    {
+      "name": "One stack adds its Ward HP",
+      "values": {
+        "hpPerStack": 5
+      },
+      "expect": {
+        "derived.decayHp": 5
+      }
+    }
+  ]
+}

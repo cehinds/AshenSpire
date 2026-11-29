@@ -1,0 +1,20 @@
+{
+  "id": "block",
+  "name": "Block",
+  "extends": "poolBase",
+  "$note": "Block soaks attack damage before anything else and is gone at the start of its owner's next turn.",
+  "family": "defense",
+  "rules": [
+    {
+      "on": "damageTaken",
+      "do": [
+        {
+          "method": "block"
+        }
+      ]
+    }
+  ],
+  "text": {
+    "help": "combat.protection.block"
+  }
+}

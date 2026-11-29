@@ -34,9 +34,11 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Slimmer window headers and footers** ([#3081](https://github.com/cehinds/AshenSpire/pull/3081), `0.7.5.225`). Every window's title bar and button bar now sits close to its buttons, giving the content about 10 to 18px more room.
-- **Settings rows on one line** ([#3072](https://github.com/cehinds/AshenSpire/pull/3072), `0.7.5.225`). On a phone each setting keeps its name on the left and its control on the right. Long notes such as Art quality's moved into the row's hover text.
-- **Card text stays readable without art** ([#3071](https://github.com/cehinds/AshenSpire/pull/3071), `0.7.5.225`). Card body text now sits on a parchment fill, so it reads even when the card art has not loaded.
+- **Slimmer window headers and footers** ([#3081](https://github.com/cehinds/AshenSpire/pull/3081), `0.7.5.229`). Every window's title bar and button bar now sits close to its buttons, giving the content about 10 to 18px more room.
+- **Settings rows on one line** ([#3072](https://github.com/cehinds/AshenSpire/pull/3072), `0.7.5.229`). On a phone each setting keeps its name on the left and its control on the right. Long notes such as Art quality's moved into the row's hover text.
+- **Card text stays readable without art** ([#3071](https://github.com/cehinds/AshenSpire/pull/3071), `0.7.5.229`). Card body text now sits on a parchment fill, so it reads even when the card art has not loaded.
+- **Defenses live in one file each** ([#3061](https://github.com/cehinds/AshenSpire/pull/3061), `0.7.5.229`). Ward, Block, Bonus Poise, Poise and Staggered each keep their numbers, switches and wording in one JSON file. Play is unchanged.
+- **Card templates in Score Studio** ([#3078](https://github.com/cehinds/AshenSpire/pull/3078), `0.7.5.227`). Save a card's mechanics as a named template, then start new cards from it with Add card. Tools > Card templates renames, deletes, imports and exports them, and File > Save keeps them.
 - **Phone map bar stays guarded** ([#3075](https://github.com/cehinds/AshenSpire/pull/3075), `0.7.5.225`). New checks keep the map's bottom bar and full Enter label on 375px and 390px phones. Nothing changes in play.
 - **Where used in Score Studio** ([#3065](https://github.com/cehinds/AshenSpire/pull/3065), `0.7.5.223`). Each entry in Game content shows which other entries name it. Delete is refused while anything still uses it.
 - **Balance impact in Score Studio** ([#3063](https://github.com/cehinds/AshenSpire/pull/3063), `0.7.5.221`). While you edit a card, enemy or relic in Game content, a panel shows how Combat Power and enemy difficulty move, and which cards change rank, before you save.
