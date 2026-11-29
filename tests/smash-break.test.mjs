@@ -146,6 +146,13 @@ test('with Poise off a Smash face drops its Break sentence, as the hit breaks no
   assert.match(text, /^Deal \d+ damage\./);
 });
 
+test('with Poise off an upgraded Smash carries no Block break either', async () => {
+  const { resolveCard } = await import('../src/model/registries.js');
+  const shipped = profileRegistries(resolveGameProfile('core'));
+  const upgraded = resolveCard(shipped, { cardId: 'core.hammerBlow', upgraded: true });
+  assert.ok(upgraded.effects.every(effect => effect.breakBlock == null), JSON.stringify(upgraded.effects));
+});
+
 test('with Poise on Smash cards read "Break N Block. Deal N damage." on the face and in their text', async () => {
   // The worked-example profile above keeps Poise on.
   const { face, text } = await smashFace(reg);

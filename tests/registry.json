@@ -18633,6 +18633,7 @@
         "a multi-hit Smash breaks once: the preview and the live play agree": true,
         "live: a two-hit Smash breaks Block on its first hit only": true,
         "with Poise off a Smash face drops its Break sentence, as the hit breaks nothing": true,
+        "with Poise off an upgraded Smash carries no Block break either": true,
         "with Poise on Smash cards read \"Break N Block. Deal N damage.\" on the face and in their text": true
       }
     },

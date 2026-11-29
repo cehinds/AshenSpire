@@ -1,5 +1,6 @@
 import { RetreatRulesActive } from './fixCoreMechanics.js';
 import { ProjectRetreatRuleFace } from './retreatRuleFaces.js';
+import { GateBlockBreakFace } from './blockBreakFace.js';
 import { applyBaseManaPolicy } from './cardManaPolicy.js';
 import { cardRank, primaryEffectIndex, rankBonus, rankedEffects } from './cardRank.js';
 export { cardRank, primaryEffectIndex, rankBonus };
@@ -647,7 +648,9 @@ function gradedBase(legacyBase, abilityRank, stable) {
 }
 
 export function resolveCard(registries, instanceOrRef, breakMeterVersion = instanceOrRef.breakMeterVersion ?? registries.breakMeterVersion, ruleContext = registries) {
-  return resolveCardAuthored(registries, instanceOrRef, breakMeterVersion, ruleContext);
+  // An upgrade can carry a Block break of its own, so the gate runs on the resolved card.
+  const resolved = resolveCardAuthored(registries, instanceOrRef, breakMeterVersion, ruleContext);
+  return GateBlockBreakFace(resolved, ruleContext);
 }
 
 function resolveCardAuthored(registries, instanceOrRef, breakMeterVersion = instanceOrRef.breakMeterVersion ?? registries.breakMeterVersion, ruleContext = registries) {
