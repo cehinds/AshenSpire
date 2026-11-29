@@ -6,6 +6,7 @@ import { fixCoreProtection } from '../content/generated/fixCoreProtection.js';
 import { compileBindings, evaluateModifiers, queryBinding, parameterDefaults } from './mechanicsKernel.js';
 import { tFull } from './strings.js';
 import { FeatureCoreStatusParts, FeatureValue } from './features/featureValues.js';
+import { FillTemplate } from './textTemplate.js';
 import { ValidateSpellCostRules } from './spellCostRules.js';
 import { featureCatalog } from '../content/generated/featureCatalog.js';
 import {
@@ -443,10 +444,14 @@ export function fixCoreStatusDefinition(ctx, id, baseDefinition, holder = null) 
   const facts = {
     evade: FixCoreHitRollOff(rules) ? 'The next attack against you misses.' : `Each stack adds ${rules.accuracy.baseAC} + DEX to fixed Evasion. Only attacks roll.`,
   };
-  // A feature with a coreStatus part words its status under Core (content/source/features/).
+  // A feature with a coreStatus part words its status under Core (content/source/features/);
+  // its {rules.…} tokens read this run's Core rules, not the feature file.
   if (CORE_STATUS_PARTS.has(id))
   {
-    row.tooltip = row.description = CORE_STATUS_PARTS.get(id).tooltip ?? row.tooltip;
+    const template = CORE_STATUS_PARTS.get(id).tooltip;
+    row.tooltip = row.description = template === undefined
+      ? row.tooltip
+      : FillTemplate(template, { rules });
   }
   else if (facts[id]) row.tooltip = row.description = `${facts[id]} Applications add stacks. Lose ${rules.statuses.decayAmount} stack at the start of the owner's turn each round.`;
   return row;
