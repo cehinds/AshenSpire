@@ -942,7 +942,7 @@ test('every ART_REPO_TOKEN in a workflow_run workflow also requires a same-repos
 const TOOL_CMD = { test: (cmd) => /(^|[^\w-])node([^\w-]|$)/.test(cmd) && /(^|[^\w-])(\.[\\/])?(tools|tests)[\\/][\w./\\-]+\.[cm]?js\b/.test(cmd) };
 // Any valid GitHub job id: letters, digits, `-` and `_`, starting with a letter or `_`.
 const JOB_ID = '[A-Za-z_][A-Za-z0-9_-]*';
-// Reviewed art-free checkout: only these four headless simulations, each using
+// Reviewed art-free checkout: only these five headless simulations, each using
 // the native Node test runner. Their dependencies are repository JS/data and
 // Markdown, never art packs, images, fonts, audio or an artwork encoder.
 // Pin the whole executable job shape so this is not an exemption by job name:
@@ -952,6 +952,7 @@ const JOB_ID = '[A-Za-z_][A-Za-z0-9_-]*';
 // The matrix files come from runner.lanes.slow, so that lane is pinned to the reviewed list below.
 const HEADLESS_SIMULATION_FILES = [
   'tests/balance-doc.test.mjs',
+  'tests/data-driven-slow.test.mjs',
   'tests/runsim-report-flags.test.mjs',
   'tests/simbot-decisions.test.mjs',
   'tests/simrun-loop.test.mjs',

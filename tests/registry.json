@@ -393,6 +393,7 @@
       },
       "slow": {
         "tests/balance-doc.test.mjs": "regenerates the full 300-seed tools/balance.mjs report",
+        "tests/data-driven-slow.test.mjs": "runs the slow data-driven suites, whose tools/runsim.mjs fleets take minutes",
         "tests/runsim-report-flags.test.mjs": "spawns tools/runsim.mjs fleets for each report flag",
         "tests/simbot-decisions.test.mjs": "runs tools/measure-classes.mjs --check against runsim",
         "tests/simrun-loop.test.mjs": "runs tools/measure-classes.mjs --check against runsim"
@@ -459,7 +460,7 @@
     }
   },
   "suites": {
-    "$note": "Data-driven tests. Each entry names a checker in tests/checkers/index.mjs, the files it reads (`configs`, repo paths or globs) and its success rule (`criteria`). `lane` core runs in tests/run-node.mjs, discovered in tests/data-driven.test.mjs. Set `on: false` and a `reason` to switch one off; `criteria.off` maps one checked item to the reason it is off. Hand-edited; a refresh keeps the block.",
+    "$note": "Data-driven tests. Each entry names a checker in tests/checkers/index.mjs, the files it reads (`configs`, repo paths or globs) and its success rule (`criteria`). `lane` core runs in tests/run-node.mjs, discovered in tests/data-driven.test.mjs, slow in tests/data-driven-slow.test.mjs (a runner.lanes.slow file). Set `on: false` and a `reason` to switch one off; `criteria.off` maps one checked item to the reason it is off. Hand-edited; a refresh keeps the block.",
     "cardLimitsRespected": {
       "$note": "No card has more effects or drawbacks than CARD_LIMITS allows, in every card file CARD_LIMITS names.",
       "check": "cardLimitsRespected",
@@ -8581,14 +8582,17 @@
         "an Entombed enemy skips its turn and the status then decays; Confused and Slowed tick without throwing": true
       }
     },
+    "tests/data-driven-slow.test.mjs": {
+      "category": "general",
+      "$note": "runs the tests/registry.json suites whose lane is slow.",
+      "on": true,
+      "tests": {}
+    },
     "tests/data-driven.test.mjs": {
       "category": "general",
       "$note": "runs the tests/registry.json suites whose lane is discovered.",
       "on": true,
-      "tests": {
-        "${outcome.id}: ${outcome.reason}": true,
-        "${name}: ${result.detail}": true
-      }
+      "tests": {}
     },
     "tests/debug-banner.test.mjs": {
       "category": "ui",
