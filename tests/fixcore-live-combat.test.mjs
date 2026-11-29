@@ -20,15 +20,19 @@ import { attackHitPreview } from '../src/engine/stanceHit.js';
 import { chargeFlaskId,utilityFlaskIds } from '../src/model/gracerefill.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
 import { withLegacyDefaults } from './legacyHitRules.mjs';
+import { FixCoreFactorRules } from './helpers/mech-a.mjs';
+// Owner 2026-11-28 ships the same-stance factor neutral; the fights that price it set it.
+const SAME_STANCE_FACTORS = ['sameStance'];
 const profile=resolveGameProfile({formatVersion:1,core:'ashen.core@2.0.0',modules:{effects:{physicalDamageMultiplier: 1, playerDamageMultiplier: 1,enemyDamageMultiplier:1,blockGainMultiplier:1}}});
 const reg=bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle,profile)),profile);
-function live(classId='reaver') {
+function live(classId='reaver', factors=[]) {
  const run=createRunState({registries:reg,classId,seed:511,profileMeta:{gameProfileUnlocks:{core:{completedRunIds:['a','b','c']}}}});
  // These suites price the d20, the perception check and the three-stack Evade, so the fight is created with the rules of one saved before the
  // 2026-11-14 ruling (no hitRoll / perception.roll keys); tests/core-attacks-hit.test.mjs and core-intents-exact.test.mjs cover the shipped rules.
  const combat=withLegacyDefaults(()=>createRunCombat({registries:reg,run,rng:createRng(511),enemyIds:['wanderingSoldier']}));
  // Ward is toggled off in shipped data (owner, 2026-10-18); these tests exercise the Ward path, so switch it on.
  combat.fixCoreRules={...structuredClone(combat.fixCoreRules||combat.gameProfile.fixCoreRules),ward:{enabled:true}};
+ combat.fixCoreRules=FixCoreFactorRules(combat.fixCoreRules, ...factors);
  combat.player.persistentWard={value:20,max:20};
  const target=combat.enemies[0];Object.assign(target,{hp:500,maxHp:500,block:0,barrier:0,statuses:{},persistentWard:{value:20,max:20},persistentPoise:{value:20,max:20},attributes:{dexterity:0}});
  delete target.combatStance;delete target.combatCounter;
@@ -135,7 +139,7 @@ test('selected card hit odds match configured stance entry and Evade grants actu
 test('registered owner and active card parameters affect live shared math and reject typos',async()=>{
  const {fixCoreRules,validateFixCoreRules}=await import('../src/model/fixCoreMechanics.js');
  const {stanceEffectiveness}=await import('../src/model/stanceRules.js');
- const {combat}=live(), entity=combat.player;
+ const {combat}=live('reaver', SAME_STANCE_FACTORS), entity=combat.player;
  entity.mechanicBindings=[{tag:'combat:stance',parameters:{effectivenessMultiplier:1.25}}];
  const card={combatProfile:{camp:'physical',maneuver:'attack'}};entity.combatStance=card.combatProfile;
  assert.equal(stanceEffectiveness(combat,entity,card),1.25);
@@ -269,7 +273,7 @@ test('enemy held gear and relic behavior mounts are owner scoped and leave on un
 
 const FRACTIONAL_BASE = 7;
 test('fractional offense reaches final rounding without a fabricated status modifier',()=>{
- const {combat,target}=live();
+ const {combat,target}=live('reaver', SAME_STANCE_FACTORS);
  const card={skipRatingBonus:true,combatProfile:{camp:'physical',maneuver:'attack',range:'melee'}};
  combat.player.combatStance={...card.combatProfile};delete target.combatStance;
  target.statuses={};combat.player.statuses={};
