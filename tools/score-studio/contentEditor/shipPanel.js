@@ -124,19 +124,32 @@ export class ShipPanel
         this.log.append(...shown);
     }
 
+    SaveFirstMessage()
+    {
+        const unsaved = this.unsavedFiles();
+        if (unsaved.length === 0)
+        {
+            return '';
+        }
+        const files = unsaved.join(this.text.listSeparator);
+        return FillTemplate(this.text.saveFirst, { files });
+    }
+
+    // Asked again after the list loads: the form stays editable while it loads.
     /** The plain reason Ship cannot start yet, or '' when it can. */
     async Refusal()
     {
-        const unsaved = this.unsavedFiles();
-        if (unsaved.length > 0)
+        const before = this.SaveFirstMessage();
+        if (before)
         {
-            const files = unsaved.join(this.text.listSeparator);
-            return FillTemplate(this.text.saveFirst, { files });
+            return before;
         }
         const files = await this.Refresh();
-        return files.length
-            ? ''
-            : this.text.nothingToShip;
+        if (files.length === 0)
+        {
+            return this.text.nothingToShip;
+        }
+        return this.SaveFirstMessage();
     }
 
     async Ship()
