@@ -41,6 +41,8 @@
 // Prepared-only Focus wording and the shared Evade grant source reference move only the runtime artifact identity.
 // The 2026-11-19 deferred Axe Strength grant repoints its generated mechanic reader to finishAbilityPlay; the preceding runtime keeps its own snapshotted rules.
 const PREVIOUS_RUNTIMES = new Set([
+  // Dev before the feature switches (the generated feature folders runtime).
+  'sha256:962c85bc18c47afbccfb64caecab744be6b09f920b156e4e48da1c889876f28e',
   // Dev before the generated feature folders (the feature catalog runtime).
   'sha256:03f00b34700d93bf9f42fd5558aa141515fa94f45657c5c045ad9a24cb1c60c7',
   // Dev before the feature files joined the runtime inputs (the stances triangle runtime).
@@ -233,6 +235,8 @@ const COMPATIBLE_HOST_RUNTIMES = new Set([
   'sha256:03f00b34700d93bf9f42fd5558aa141515fa94f45657c5c045ad9a24cb1c60c7',
   // Each feature's engine/mechanics folder is generated from its feature file; no rule changed.
   'sha256:962c85bc18c47afbccfb64caecab744be6b09f920b156e4e48da1c889876f28e',
+  // Feature switches: Poise's switch moves into its feature file; no rule changed in Core.
+  'sha256:d69beaa2075f55f394230b1b521a3baf98e78454a60ced8de6ffca89939846ee',
 ]);
 export function coreEvasionCompatibleRuntime(profile, currentRuntime) {
   return COMPATIBLE_HOST_RUNTIMES.has(currentRuntime)

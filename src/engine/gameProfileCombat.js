@@ -35,6 +35,7 @@ import { reflectStackCount, reflectCut, reflectReducePct } from './guardStacks.j
 import { AttackDamageMultiplier, PoiseLossAdjust, ApplyDefendPoiseFloor, DefendPoiseFloor, StanceWeaknessMultiplier } from './stanceBenefits.js';
 import { FluxMultiplier } from './elementFlux.js';
 import { FightMagicShare } from '../model/elementIdentityRules.js';
+import { SwitchedOffDamageStages } from '../model/features/featureValues.js';
 import { ElementReceiptStages, ElementProtectionView, ElementReceiptFinish, ForcePoiseShare } from './elementIdentity.js';
 
 // A pierce hit: the card tag `pierce` or `damage:piercing`, or a piercing damage type (content/source/tagging.csv, combatRules.js).
@@ -416,6 +417,9 @@ function selectProtectionPipelineId(flags)
   return null;
 }
 
+// A stage that a switched-off feature runs (content/source/features/) is skipped.
+const SWITCHED_OFF_STAGES = SwitchedOffDamageStages();
+
 const PROTECTION_STAGE_HANDLERS = Object.freeze({
   block(state, pipeline)
   {
@@ -750,7 +754,7 @@ function runProtectionPipeline(pipeline, state)
   for (const stageId of order)
   {
     const handler = PROTECTION_STAGE_HANDLERS[stageId];
-    if (handler)
+    if (handler && !SWITCHED_OFF_STAGES.has(stageId))
     {
       handler(state, pipeline);
     }

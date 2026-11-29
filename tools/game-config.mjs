@@ -4,7 +4,8 @@ import { readFileSync, writeFileSync, mkdirSync, renameSync, unlinkSync, existsS
 import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holdForCli } from './lib/build-lock.mjs';
-import { AllFeatureSourcePaths, ReadComposedSource } from './lib/featureSources.mjs';
+import { AllFeatureSourcePaths, LoadFeatureCatalog, ReadComposedSource } from './lib/featureSources.mjs';
+import { ProjectFeatureParts } from '../src/model/features/featureCatalog.js';
 import { catalogJSONExpression } from './catalog-json.mjs';
 import { compileBaseCards, BASE_CARD_OUTPUT } from './base-cards.mjs';
 import { resolveGameAuthor, canonicalGameJSON, gameDigest, dataClone } from '../engine/kernel/gameConfig.js';
@@ -13,7 +14,22 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GENERATED = 'src/content/generated/gameProfiles.js';
 const LOCK = 'games/ashenspire/game.lock.json';
 const inside = (path,root=ROOT) => { const full = realpathSync(resolve(root,path)); if (!full.startsWith(root+sep)) throw new Error(`Source reference escapes repository: ${path}`); return full; };
-const json = path => { try { return JSON.parse(readFileSync(inside(path),'utf8')); } catch(error) { throw new Error(`${path}: ${error.message}`); } };
+// Game files may hold {"$feature": id, "part": name} placeholders (Poise's switch in the Core bundle).
+let featureCatalogCache = null;
+function featureCatalog()
+{
+  featureCatalogCache ??= LoadFeatureCatalog(resolve(ROOT, COMPOSED_SOURCE_PREFIX));
+  return featureCatalogCache;
+}
+function readJson(path)
+{
+  const data = JSON.parse(readFileSync(inside(path), 'utf8'));
+  const loaded = featureCatalog();
+  return loaded
+    ? ProjectFeatureParts(data, loaded.catalog, path)
+    : data;
+}
+const json = path => { try { return readJson(path); } catch(error) { throw new Error(`${path}: ${error.message}`); } };
 // A content/source JSON file is hashed as the engine reads it, its feature placeholders filled.
 const COMPOSED_SOURCE_PREFIX = 'content/source/';
 function artifactJson(path, text, root)

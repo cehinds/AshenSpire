@@ -90,6 +90,27 @@ FAIL games/ashenspire/packs/core/cards.json: core.backstep (Backstep) has 2 draw
 - `weight`: Combat Power per drawback (negative lowers it), for example `-5`.
 - `multiplier`: `true` to make each drawback scale the card's positive score instead, for example `-0.1` is 10% less per drawback.
 
+## Mechanics: Ward, Block, Bonus Poise, Poise, Staggered
+
+Each one is a single file in `content/source/features/defense/` (`ward.json`, `block.json`,
+`barrier.json` for Bonus Poise, `poise.json`, `staggered.json`).
+
+- **Numbers**: change them under `values`. Every tooltip that names the number updates itself.
+  - Ward HP per stack: `ward.json` `values.hpPerStack`.
+  - Bonus Poise per stack: `barrier.json` `values.poisePerStack`.
+- **Switch one off**: set `"enabled": false`. It is off everywhere: its status is never applied and its
+  damage steps are skipped.
+  - A feature that needs it (`requires`) goes off too.
+  - Poise is off in Core: `poise.json` has `"enabled": false`. Poise's switch goes into the game
+    profile, so Bonus Poise and Staggered still follow each fight's own Poise setting.
+- **Words**: tooltips sit under `parts.status.tooltip`; write a number as `{values.hpPerStack}`.
+- **Rules** list what the feature does, step by step, from `content/source/features/methods.json`.
+- **Mistakes**: the build names the file, the field and what is wrong (an unknown `{token}`, method or
+  requirement).
+- The folders in `engine/mechanics/` for these features are made from the files. Do not edit them.
+- `fixCoreMechanics.json` and `statuses.json` hold `{"$feature": ...}` lines where these used to be.
+  Leave them as they are.
+
 ## Switch tests on or off
 
 `tests/registry.json` lists every test file and every test inside it.
