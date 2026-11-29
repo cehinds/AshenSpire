@@ -340,6 +340,22 @@ function scoreChipTitle(
             total: totalText,
         });
     }
+    return perUnitTitle(
+        row,
+        rows,
+        total,
+        totalText,
+    );
+}
+
+// "weight per unit x count = total", with the capped, targeting and hero's bonus notes.
+function perUnitTitle(
+    row,
+    rows,
+    total,
+    totalText,
+)
+{
     const sameRows = rows.filter(sameRow => sameRow.part === row.part);
     const ownCount = sameRows.reduce((sum, sameRow) => sum + sameRow.count, 0);
     const count = row.scoredCount ?? ownCount;

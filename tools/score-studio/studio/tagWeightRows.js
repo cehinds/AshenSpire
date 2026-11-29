@@ -25,6 +25,7 @@ const ItemLabelText = Object.freeze({
     conditionFactor: 'weightsTab.rowLabels.conditionFactor',
     attributeBudgetCost: 'weightsTab.rowLabels.attributeBudgetCost',
 });
+const DEFAULT_TAG_MULTIPLIER_KEY = 'pMultiplier';
 const MULTIPLICATIVE_MODE = 'multiplicative';
 const FLAT_MODE = 'flat';
 const LINEAR_ESCALATION = 'linear';
@@ -201,6 +202,37 @@ function setTagValue(key, value)
     }
 }
 
+// A multiplier tag may be set flat (adds its weight); switching resets to the no-change value.
+// A tag with no multiplier of its own or in the repo multiplies through pMultiplier (P x n).
+function tagMultSwitch(
+    repo,
+    key,
+    entry,
+)
+{
+    const repoEntry = repo.tags?.[key];
+    const multKey = TagMultiplierKey(entry, repoEntry) || DEFAULT_TAG_MULTIPLIER_KEY;
+    if (!multKey)
+    {
+        return null;
+    }
+    return {
+        value: hasTagMultiplier(entry),
+        base: repoEntry
+            ? hasTagMultiplier(repoEntry)
+            : undefined,
+        set: (on) =>
+        {
+            SetTagForm(
+                state.scoring.tags[key],
+                multKey,
+                on,
+                repo.tags?.[key],
+            );
+        },
+    };
+}
+
 function tagRow(
     repo,
     key,
@@ -209,27 +241,6 @@ function tagRow(
 {
     const repoEntry = repo.tags?.[key];
     const isMult = hasTagMultiplier(entry);
-    // Every weighted tag can multiply: one with no multiplier of its own or in the repo uses
-    // pMultiplier (P x n).
-    const multKey = TagMultiplierKey(entry, repoEntry) || 'pMultiplier';
-    // A multiplier tag may be set flat (adds its weight). Switching resets to the no-change value.
-    const mult = multKey
-        ? {
-            value: isMult,
-            base: repoEntry
-                ? hasTagMultiplier(repoEntry)
-                : undefined,
-            set: (on) =>
-            {
-                SetTagForm(
-                    state.scoring.tags[key],
-                    multKey,
-                    on,
-                    repo.tags?.[key],
-                );
-            },
-        }
-        : null;
     return {
         id: key,
         label: withKeyLabel(entry, key),
@@ -244,7 +255,11 @@ function tagRow(
             entry,
             repoEntry,
         ),
-        mult,
+        mult: tagMultSwitch(
+            repo,
+            key,
+            entry,
+        ),
         surcharge: SurchargeSwitch(
             entry,
             repoEntry,

@@ -193,7 +193,8 @@
     "resetPer": "Reset to {value} per {per}",
     "resetAria": "{label}: {title}",
     "pendingTitle": "Staged: Apply to rescore the cards",
-    "compactTitle": "{label}: {before} {value} {mid} {after}"
+    "compactTitle": "{label}: {before} {value} {mid} {after}",
+    "resetGlyph": "↺"
   },
   "contextHead": {
     "$note": "The small header over the toggle columns of the weight rows beside the card.",

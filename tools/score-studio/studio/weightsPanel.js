@@ -98,14 +98,13 @@ function matchesQuery(
     return !query || `${group.title} ${entry.id} ${entry.label}`.toLowerCase().includes(query);
 }
 
-// Rows show the pending copy when weight edits are staged; a row whose value differs from the
-// applied config is marked pending. `shifts: false` skips rescoring every card for the summary.
-export function RenderWeights({ shifts = true } = {})
+// One card per weight group the filter and search leave any rows in.
+function renderGroupCards(
+    container,
+    query,
+    groupFilter,
+)
 {
-    const query = document.getElementById(SEARCH_ID).value.trim().toLowerCase();
-    const groupFilter = document.getElementById(GROUP_FILTER_ID).value;
-    const container = document.getElementById(CONTAINER_ID);
-    container.innerHTML = '';
     const { appliedGroups, groups } = WeightGroupsShown();
     for (const group of groups)
     {
@@ -129,6 +128,21 @@ export function RenderWeights({ shifts = true } = {})
             ));
         }
     }
+}
+
+// Rows show the staged weights; a row unlike the applied config is marked pending.
+// `shifts: false` skips rescoring every card for the summary.
+export function RenderWeights({ shifts = true } = {})
+{
+    const query = document.getElementById(SEARCH_ID).value.trim().toLowerCase();
+    const groupFilter = document.getElementById(GROUP_FILTER_ID).value;
+    const container = document.getElementById(CONTAINER_ID);
+    container.innerHTML = '';
+    renderGroupCards(
+        container,
+        query,
+        groupFilter,
+    );
     if (groupFilter === ALL_GROUPS || groupFilter === NAMING_GROUP)
     {
         RenderNamingLimitGroup(container, query);

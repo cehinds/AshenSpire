@@ -17,7 +17,16 @@ const ControlText = Object.freeze({
     reset: 'weightsTab.rowControls.reset',
     resetPer: 'weightsTab.rowControls.resetPer',
     resetAria: 'weightsTab.rowControls.resetAria',
+    resetGlyph: 'weightsTab.rowControls.resetGlyph',
 });
+const SentencePart = Object.freeze({
+    before: 'before',
+    mid: 'mid',
+    after: 'after',
+});
+const SENTENCE_OPEN_HTML = '<span class="weight-sentence">';
+const SENTENCE_CLOSE_HTML = '</span>';
+const EXAMPLE_HTML = '<div class="weight-example"></div>';
 
 // One control text, filled with the row's label and escaped for the markup.
 function controlHtml(key, tokens)
@@ -131,6 +140,34 @@ function resetTitleFor(
     });
 }
 
+function weightBoxHtml(entry, numVal)
+{
+    const label = controlHtml(ControlText.pointsAria, { label: entry.label });
+    return `<input type="number" class="weight-input" `
+        + `step="${EscapeHtml(SafeNum(entry.step, 1))}" value="${EscapeHtml(numVal)}" `
+        + `aria-label="${label}" />`;
+}
+
+function resetButtonHtml(
+    entry,
+    baseNum,
+    numVal,
+)
+{
+    const resetTitle = resetTitleFor(
+        entry,
+        baseNum,
+        numVal,
+    );
+    const resetAria = controlHtml(ControlText.resetAria, {
+        label: entry.label,
+        title: resetTitle,
+    });
+    return `<button type="button" class="weight-reset-btn" `
+        + `title="${EscapeHtml(resetTitle)}" `
+        + `aria-label="${resetAria}">${controlHtml(ControlText.resetGlyph)}</button>`;
+}
+
 // The row reads as a sentence: "[1] pts per [3] damage", with a worked example under it.
 export function WeightRowHtml(
     group,
@@ -144,42 +181,31 @@ export function WeightRowHtml(
     },
 )
 {
-    const resetTitle = resetTitleFor(
-        entry,
-        baseNum,
-        numVal,
-    );
-    const resetAria = controlHtml(ControlText.resetAria, {
-        label: entry.label,
-        title: resetTitle,
-    });
     const words = weightSentence(
         group.key,
         entry.id,
         scoring,
         entry.label,
     );
-    const weightBox = `<input type="number" class="weight-input" `
-        + `step="${EscapeHtml(SafeNum(entry.step, 1))}" value="${EscapeHtml(numVal)}" `
-        + `aria-label="${controlHtml(ControlText.pointsAria, { label: entry.label })}" />`;
-    const resetButton = `<button type="button" class="weight-reset-btn" `
-        + `title="${EscapeHtml(resetTitle)}" `
-        + `aria-label="${resetAria}">↺</button>`;
     const example = compact
         ? ''
-        : '<div class="weight-example"></div>';
+        : EXAMPLE_HTML;
     return [
         labelHtml(entry, info),
-        '<span class="weight-sentence">',
-        wordsHtml('before', words.before),
-        weightBox,
-        wordsHtml('mid', words.mid),
+        SENTENCE_OPEN_HTML,
+        wordsHtml(SentencePart.before, words.before),
+        weightBoxHtml(entry, numVal),
+        wordsHtml(SentencePart.mid, words.mid),
         perControlHtml(entry),
-        wordsHtml('after', words.after),
+        wordsHtml(SentencePart.after, words.after),
         multControlHtml(entry),
         surchargeControlHtml(entry),
-        resetButton,
-        '</span>',
+        resetButtonHtml(
+            entry,
+            baseNum,
+            numVal,
+        ),
+        SENTENCE_CLOSE_HTML,
         example,
     ].join('');
 }

@@ -14,6 +14,11 @@ export const COUNT_RULE_FALLBACKS = Object.freeze({
     drawbackCount: -5,
 });
 const HYBRID_CATEGORY = 'hybrid';
+const RankField = Object.freeze({
+    unrankedMax: 'unrankedMax',
+    width: 'width',
+    maxRank: 'maxRank',
+});
 const RowLabelText = Object.freeze({
     withKey: 'weightsTab.rowLabels.withKey',
     hybrid: 'weightsTab.rowLabels.hybrid',
@@ -205,6 +210,18 @@ function statusRows()
     }));
 }
 
+// Reads the stored form, not the drawn one, since the switch may have changed it.
+function setKeywordValue(key, value)
+{
+    const keyword = state.scoring.keywords[key];
+    if (keyword.flat !== undefined)
+    {
+        keyword.flat = value;
+        return;
+    }
+    keyword.multiplier = value;
+}
+
 function keywordRow(
     repo,
     key,
@@ -218,20 +235,7 @@ function keywordRow(
         val: entry.flat ?? entry.multiplier,
         base: repoEntry?.flat ?? repoEntry?.multiplier,
         step: StepFor(entry.flat === undefined),
-        // Reads the stored form, not the one this row was drawn with: the switch may have
-        // changed it.
-        set: (value) =>
-        {
-            const keyword = state.scoring.keywords[key];
-            if (keyword.flat !== undefined)
-            {
-                keyword.flat = value;
-            }
-            else
-            {
-                keyword.multiplier = value;
-            }
-        },
+        set: (value) => setKeywordValue(key, value),
         // Flat adds `flat`; multiplier adds the positive score times it. Switching resets to 0.
         mult: {
             value: entry.flat === undefined,
@@ -277,39 +281,47 @@ function rarityRows(repo)
     }));
 }
 
+// One rank band row; `stored` turns a typed value into the one the band keeps.
+function rankBandRow(
+    repo,
+    field,
+    labelKey,
+    stored,
+)
+{
+    return {
+        id: field,
+        label: StudioText(labelKey),
+        val: state.scoring.rank[field],
+        base: repo.rank?.[field],
+        set: (value) =>
+        {
+            state.scoring.rank[field] = stored(value);
+        },
+    };
+}
+
 function rankRows(repo)
 {
     return [
-        {
-            id: 'unrankedMax',
-            label: StudioText(RowLabelText.unrankedMax),
-            val: state.scoring.rank.unrankedMax,
-            base: repo.rank?.unrankedMax,
-            set: (value) =>
-            {
-                state.scoring.rank.unrankedMax = value;
-            },
-        },
-        {
-            id: 'width',
-            label: StudioText(RowLabelText.bandWidth),
-            val: state.scoring.rank.width,
-            base: repo.rank?.width,
-            set: (value) =>
-            {
-                state.scoring.rank.width = Math.max(1, value);
-            },
-        },
-        {
-            id: 'maxRank',
-            label: StudioText(RowLabelText.maxRank),
-            val: state.scoring.rank.maxRank,
-            base: repo.rank?.maxRank,
-            set: (value) =>
-            {
-                state.scoring.rank.maxRank = Math.max(1, Math.round(value));
-            },
-        },
+        rankBandRow(
+            repo,
+            RankField.unrankedMax,
+            RowLabelText.unrankedMax,
+            (value) => value,
+        ),
+        rankBandRow(
+            repo,
+            RankField.width,
+            RowLabelText.bandWidth,
+            (value) => Math.max(1, value),
+        ),
+        rankBandRow(
+            repo,
+            RankField.maxRank,
+            RowLabelText.maxRank,
+            (value) => Math.max(1, Math.round(value)),
+        ),
         countRuleRow(
             repo,
             'effectCount',

@@ -112,6 +112,11 @@ const PartKey = Object.freeze({
     effectCount: 'effect count',
     drawbackCount: 'drawback count',
 });
+// The scoring.costs entry each cost part reads.
+const COST_PART_KEYS = Object.freeze({
+    [PartKey.sp]: 'sp',
+    [PartKey.mp]: 'mp',
+});
 const AMOUNT_PARTS = new Set([
     PartKey.damage,
     PartKey.block,
@@ -680,20 +685,12 @@ function partFormula(
 )
 {
     const scoring = state.scoring;
-    if (key === PartKey.sp)
+    if (Object.hasOwn(COST_PART_KEYS, key))
     {
         return costFormula(
             scored.face,
-            scoring.costs.sp,
-            PartKey.sp,
-        );
-    }
-    if (key === PartKey.mp)
-    {
-        return costFormula(
-            scored.face,
-            scoring.costs.mp,
-            PartKey.mp,
+            scoring.costs[COST_PART_KEYS[key]],
+            key,
         );
     }
     if (AMOUNT_PARTS.has(key))

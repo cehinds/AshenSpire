@@ -28,6 +28,69 @@ const WEIGHT_FORM_GROUPS = new Set([
 ]);
 const PENDING_TITLE_TEXT = 'weightsTab.rowControls.pendingTitle';
 const COMPACT_TITLE_TEXT = 'weightsTab.rowControls.compactTitle';
+const RowSelector = Object.freeze({
+    input: '.weight-input',
+    per: '.weight-per',
+    mult: '.weight-mult',
+    surcharge: '.weight-surcharge',
+    reset: '.weight-reset-btn',
+    example: '.weight-example',
+    words: '.weight-sentence > .weight-words',
+    twins: '.weight-row[data-weight-key]',
+});
+const RowState = Object.freeze({
+    modified: 'is-modified',
+    pending: 'is-pending',
+    surchargeOff: 'is-surcharge-off',
+    clean: 'is-clean',
+});
+const ROW_ELEMENT = 'div';
+const INFO_POSITION = 'beforeend';
+const RANK_GROUP = 'rank';
+const TAGS_GROUP = 'tags';
+const CHANGE_EVENT = 'change';
+const INPUT_EVENT = 'input';
+const CLICK_EVENT = 'click';
+const TITLE_LINE_BREAK = '\n';
+const RUN_OF_SPACES = /\s+/g;
+const SINGLE_SPACE = ' ';
+
+// A compact row (beside the card) leaves the description and worked example to the main list.
+function rowInfo(
+    group,
+    entry,
+    compact,
+)
+{
+    const kind = WEIGHT_GROUP_KINDS[group.key];
+    return kind && !compact
+        ? DescribeFeature(kind, entry.id)
+        : null;
+}
+
+// The row's shown value and its repo value (undefined when the repo has none).
+function rowNumbers(entry)
+{
+    const baseNum = entry.base !== undefined
+        ? SafeNum(entry.base, 0)
+        : undefined;
+    return {
+        numVal: SafeNum(entry.val, 0),
+        baseNum,
+    };
+}
+
+function rowControls(row)
+{
+    return {
+        input: row.querySelector(RowSelector.input),
+        perInput: row.querySelector(RowSelector.per),
+        multInput: row.querySelector(RowSelector.mult),
+        surchargeInput: row.querySelector(RowSelector.surcharge),
+        resetBtn: row.querySelector(RowSelector.reset),
+        exampleEl: row.querySelector(RowSelector.example),
+    };
+}
 
 // One row's elements and what it was drawn from, shared by its marking and edit helpers.
 function createWeightRowView(
@@ -37,25 +100,13 @@ function createWeightRowView(
     compact,
 )
 {
-    const numVal = SafeNum(entry.val, 0);
-    const baseNum = entry.base !== undefined
-        ? SafeNum(entry.base, 0)
-        : undefined;
-    const applied = WeightEntryIn(
-        appliedGroups,
-        group.key,
-        entry.id,
+    const { numVal, baseNum } = rowNumbers(entry);
+    const info = rowInfo(
+        group,
+        entry,
+        compact,
     );
-    const row = document.createElement('div');
-    row.className = RowClassName(entry, compact);
-    // Rows for the same weight (the main list and the one beside the card) share this key.
-    row.dataset.weightKey = `${group.key}:${entry.id}`;
-    const kind = WEIGHT_GROUP_KINDS[group.key];
-    // A compact row (beside the card) leaves the description and worked example to the main list.
-    const info = kind && !compact
-        ? DescribeFeature(kind, entry.id)
-        : null;
-    row.innerHTML = WeightRowHtml(
+    const row = rowElement(
         group,
         entry,
         {
@@ -63,28 +114,46 @@ function createWeightRowView(
             baseNum,
             numVal,
             compact,
-            scoring: ShownScoring(),
         },
     );
     return {
         group,
         entry,
-        applied,
+        applied: WeightEntryIn(
+            appliedGroups,
+            group.key,
+            entry.id,
+        ),
         baseNum,
         compact,
         info,
         row,
-        input: row.querySelector('.weight-input'),
-        perInput: row.querySelector('.weight-per'),
-        multInput: row.querySelector('.weight-mult'),
-        surchargeInput: row.querySelector('.weight-surcharge'),
-        resetBtn: row.querySelector('.weight-reset-btn'),
-        exampleEl: row.querySelector('.weight-example'),
+        ...rowControls(row),
     };
 }
 
-// The example follows the boxes as they are typed in: a copy of the shown config with the boxes'
-// values set.
+// Rows for the same weight (the main list and the one beside the card) share one weight key.
+function rowElement(
+    group,
+    entry,
+    rowOptions,
+)
+{
+    const row = document.createElement(ROW_ELEMENT);
+    row.className = RowClassName(entry, rowOptions.compact);
+    row.dataset.weightKey = `${group.key}:${entry.id}`;
+    row.innerHTML = WeightRowHtml(
+        group,
+        entry,
+        {
+            ...rowOptions,
+            scoring: ShownScoring(),
+        },
+    );
+    return row;
+}
+
+// The example follows the typed boxes: a copy of the shown config with the boxes' values set.
 function typedScoring(view)
 {
     const {
@@ -129,12 +198,12 @@ function isMultiplierForm(
     {
         return scoring[groupKey]?.[id]?.multiplier === true;
     }
-    const countRule = groupKey === 'rank' && COUNT_RULE_FALLBACKS[id] !== undefined;
+    const countRule = groupKey === RANK_GROUP && COUNT_RULE_FALLBACKS[id] !== undefined;
     if (countRule && scoring[id]?.multiplier === true)
     {
         return true;
     }
-    return groupKey === 'tags' && scoring.tags?.[id]?.pMultiplier !== undefined;
+    return groupKey === TAGS_GROUP && scoring.tags?.[id]?.pMultiplier !== undefined;
 }
 
 // The selected card's name and positive score, for the multiplier-form examples; null with no card
@@ -159,8 +228,7 @@ function exampleCard(scoringRef)
     }
 }
 
-// Compact rows beside the card keep only the value on the line; the sentence and example are on
-// hover.
+// Compact rows beside the card keep only the value; the sentence and example show on hover.
 function compactRowTitle(
     view,
     now,
@@ -168,7 +236,7 @@ function compactRowTitle(
 )
 {
     const { entry, row } = view;
-    const shownValue = row.querySelector('.weight-input')?.value ?? '';
+    const shownValue = row.querySelector(RowSelector.input)?.value ?? '';
     const sentence = StudioText(COMPACT_TITLE_TEXT, {
         label: entry.label,
         before: now.before,
@@ -176,12 +244,36 @@ function compactRowTitle(
         mid: now.mid,
         after: now.after,
     })
-        .replace(/\s+/g, ' ')
+        .replace(RUN_OF_SPACES, SINGLE_SPACE)
         .trim();
     return [
         sentence,
         exampleText,
-    ].filter(Boolean).join('\n');
+    ].filter(Boolean).join(TITLE_LINE_BREAK);
+}
+
+function exampleCardFor(
+    group,
+    entry,
+    scoring,
+)
+{
+    const multiplierForm = isMultiplierForm(
+        group.key,
+        entry.id,
+        scoring,
+    );
+    return multiplierForm
+        ? exampleCard(scoring)
+        : null;
+}
+
+function showSentence(row, now)
+{
+    for (const part of row.querySelectorAll(RowSelector.words))
+    {
+        part.textContent = now[part.dataset.part];
+    }
 }
 
 function showExample(view, scoring = ShownScoring())
@@ -198,17 +290,12 @@ function showExample(view, scoring = ShownScoring())
         scoring,
         entry.label,
     );
-    for (const part of row.querySelectorAll('.weight-sentence > .weight-words'))
-    {
-        part.textContent = now[part.dataset.part];
-    }
-    const card = isMultiplierForm(
-            group.key,
-            entry.id,
-            scoring,
-        )
-        ? exampleCard(scoring)
-        : null;
+    showSentence(row, now);
+    const card = exampleCardFor(
+        group,
+        entry,
+        scoring,
+    );
     const exampleText = weightExample(
         group.key,
         entry.id,
@@ -293,13 +380,13 @@ function markRow(view)
             applied.mult?.value,
             applied.surcharge?.value,
         );
-    row.classList.toggle('is-modified', modified);
-    row.classList.toggle('is-pending', pending);
-    row.classList.toggle('is-surcharge-off', Boolean(surchargeInput && !surchargeInput.checked));
+    row.classList.toggle(RowState.modified, modified);
+    row.classList.toggle(RowState.pending, pending);
+    row.classList.toggle(RowState.surchargeOff, Boolean(surchargeInput && !surchargeInput.checked));
     row.title = pending
         ? StudioText(PENDING_TITLE_TEXT)
         : '';
-    resetBtn.classList.toggle('is-clean', !modified);
+    resetBtn.classList.toggle(RowState.clean, !modified);
 }
 
 // After an edit the row shows what its setter stored (Band Width 0 is stored as 1), then re-marks.
@@ -343,7 +430,7 @@ function showStored(view)
 // After an edit in one row, every other row for the same weight shows the stored value too.
 function syncWeightTwins(source)
 {
-    for (const row of document.querySelectorAll('.weight-row[data-weight-key]'))
+    for (const row of document.querySelectorAll(RowSelector.twins))
     {
         if (row !== source && row.dataset.weightKey === source.dataset.weightKey)
         {
@@ -373,7 +460,7 @@ function wireValueEdits(view)
         multInput,
         surchargeInput,
     } = view;
-    input.addEventListener('change', () =>
+    input.addEventListener(CHANGE_EVENT, () =>
     {
         const value = Number(input.value);
         if (!Number.isFinite(value))
@@ -382,7 +469,7 @@ function wireValueEdits(view)
         }
         stageRowEdit(view, () => entry.set(value));
     });
-    perInput?.addEventListener('change', () =>
+    perInput?.addEventListener(CHANGE_EVENT, () =>
     {
         const next = entry.per.options
             ? perInput.value
@@ -393,11 +480,11 @@ function wireValueEdits(view)
         }
         stageRowEdit(view, () => entry.per.set(next));
     });
-    multInput?.addEventListener('change', () =>
+    multInput?.addEventListener(CHANGE_EVENT, () =>
     {
         stageRowEdit(view, () => entry.mult.set(multInput.checked));
     });
-    surchargeInput?.addEventListener('change', () =>
+    surchargeInput?.addEventListener(CHANGE_EVENT, () =>
     {
         stageRowEdit(view, () => entry.surcharge.set(surchargeInput.checked));
     });
@@ -464,18 +551,18 @@ export function BuildWeightRow(
         info,
     } = view;
     showExample(view);
-    input.addEventListener('input', () => showExample(view, typedScoring(view)));
+    input.addEventListener(INPUT_EVENT, () => showExample(view, typedScoring(view)));
     if (perInput && !entry.per.options)
     {
-        perInput.addEventListener('input', () => showExample(view, typedScoring(view)));
+        perInput.addEventListener(INPUT_EVENT, () => showExample(view, typedScoring(view)));
     }
     row.weightSync = () => showStored(view);
     markRow(view);
     wireValueEdits(view);
-    resetBtn.addEventListener('click', () => resetRow(view));
+    resetBtn.addEventListener(CLICK_EVENT, () => resetRow(view));
     if (info)
     {
-        row.insertAdjacentHTML('beforeend', InfoLineHtml(info));
+        row.insertAdjacentHTML(INFO_POSITION, InfoLineHtml(info));
     }
     return row;
 }
