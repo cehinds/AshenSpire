@@ -60,14 +60,14 @@ export function projectCardBehavior(ctx, instance, def, { applyGear = true } = {
 }
 
 /** Price the selected mode's projected growth. Re-reading a projected definition never adds it twice. */
-export function ChoiceModeCard(def, choice = null) {
+export function ChoiceModeCard(def, choice = null, ctx = null) {
   if (!def.choiceModes?.length) return def;
   const selected = choice ?? def.selectedChoice ?? def.choiceModes[0].id;
   const mode = def.choiceModes.find(row => row.id === selected);
   if (!mode) throw new Error(`Unknown card mode '${selected}'`);
   const growth = mode.costGrowthApplied || { stamina: 0, mana: 0 };
   const prior = def.modeCostGrowthApplied || { stamina: 0, mana: 0 };
-  const base = def.resourceCosts?.sp ?? StaminaCostOf(def);
+  const base = def.resourceCosts?.sp ?? StaminaCostOf(def, CardChargeRules(ctx?.registries));
   const stamina = typeof base === 'number' ? Math.max(0, base - prior.stamina + growth.stamina) : base;
   const mana = Math.max(0, (def.resourceCosts?.mp ?? def.manaCost ?? 0) - prior.mana + growth.mana);
   return { ...def, selectedChoice: selected, choiceModeGrowth: !!mode.costGrowthApplied, modeCostGrowthApplied: growth,

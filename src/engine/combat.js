@@ -1668,7 +1668,7 @@ export function resolvedCardPlayCosts(combat, def, { choice = null } = {}) {
 // Restore cards show their full discounted price, although their own restore
 // funds part of the payment. Keep both amounts before payment clamps to zero.
 function resolvedCardPriceReceipt(combat,def,choice=null) {
- def=ChoiceModeCard(def,choice);
+ def=ChoiceModeCard(def,choice,combat);
  def=CardModeEffects(def,def.selectedChoice);
  const result=baseCardPriceReceipt(combat,def),status=proposalCardPlan(combat,combat.player,def);
  if(status.staminaTax || status.manaTax) {
@@ -1733,7 +1733,7 @@ export function cardPlayCosts(combat, cardInstanceId, upcastRanks, { choice = nu
 // A card's price as its play pays it: after its cardPreparing triggers (a preparing discount or surcharge), on a
 // detached preview when anything listens. `targetId` aims the preview's preparing event.
 function preparedPlayCosts(combat, inst, def, targetId, choice=null) {
-  def = ChoiceModeCard(def, choice);
+  def = ChoiceModeCard(def, choice, combat);
   def = CardModeEffects(def, def.selectedChoice);
   // cardPreparing has no ledger side effect in recordAbilityEvent/skill XP.
   // With no listener or queued work it cannot change any input to playCosts.
@@ -1877,7 +1877,7 @@ function doPlayCard(combat, { cardInstanceId, targetId, choice, upcastTier, upca
   if (!Control.controlGate(combat, p, def).allowed) throw F.playRefusal('Recover from the active control statuses before playing cards', 'controlled');
   if (p.ashenBlight?.milestones?.some(row => row.path === null)) throw new Error('Choose the pending Ashen Blight feat first');
   const chosen = assertCardChoice(cardChoice(combat.registries, def, p.classId), choice);
-  def = ChoiceModeCard(def, chosen);
+  def = ChoiceModeCard(def, chosen, combat);
 
   if (combat.registries.framework.isUnplayable(def)) throw F.playRefusal(`'${def.name}' is unplayable`, 'unplayable');
 
@@ -2246,7 +2246,7 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
     combat.piles.exhaust.find((c) => c.instanceId === cardInstanceId);
   if (!inst) throw new Error(`Unknown card instance '${cardInstanceId}'`);
   let def = resolveCombatCard(combat, inst, { upcastRanks });
-  def = ChoiceModeCard(def, choice);
+  def = ChoiceModeCard(def, choice, combat);
   def = CardModeEffects(def, def.selectedChoice);
   if (targetId == null && def.playIf && needsEnemyTarget(def)) targetId = PlayConditionEnemies(combat, def)[0]?.id;
   if (!combat._abilityPreparingPreview) {
@@ -2263,7 +2263,7 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
   // Resolve the same upgraded/ranked variant before combat Gear projection. Face comparisons
   // apply its always-on Gear once, independently of live triggered bonuses and charged effects.
   const faceDefinition = configuredCombat(combat) && combat.gameProfile
-    ? CardModeEffects(ChoiceModeCard(selectCardVariant(combat, resolveCombatCard(combat, inst, { upcastRanks, applyGear: false }), paidCosts, targetId ? findEntity(combat, targetId) : null), choice), def.selectedChoice) : null;
+    ? CardModeEffects(ChoiceModeCard(selectCardVariant(combat, resolveCombatCard(combat, inst, { upcastRanks, applyGear: false }), paidCosts, targetId ? findEntity(combat, targetId) : null), choice, combat), def.selectedChoice) : null;
   const displayCosts = priceReceipt.display;
   const shownCost = configuredCombat(combat) || combat.combatExpansionVersion === 2 ? paidCosts.energy : isX ? p.energy : effectiveCost(combat, def);
   const target = targetId != null ? findEntity(combat, targetId) : null;
