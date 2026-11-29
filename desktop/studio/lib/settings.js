@@ -18,6 +18,7 @@ function DefaultSettings(config)
     channel: config.defaultChannel,
     mode: config.desktop.modes[0],
     repoFolder: '',
+    bundledCommit: '',
     installed: { ...EMPTY_INSTALLED },
   };
 }
