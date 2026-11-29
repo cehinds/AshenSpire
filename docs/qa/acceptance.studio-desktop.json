@@ -1,7 +1,7 @@
 {
   "request": "i'd like it if the score tool had a windows installer and update button for changes split between dev test and release",
-  "success": "In the browser Studio (npm run studio) the Tools menu opens as before, with no Desktop entry and no console errors. The Desktop panel itself appears only in the desktop app; tests/score-studio-desktop-panel.browser.mjs drives it with a fake bridge.",
-  "failure": "A Desktop entry or panel shows in the browser Studio, or the Tools menu throws.",
+  "success": "The browser Studio's Tools menu opens with no Desktop entry and no console errors.",
+  "failure": "A Desktop entry shows in the browser Studio, or the Tools menu throws.",
   "viewports": [
     {
       "name": "desktop",

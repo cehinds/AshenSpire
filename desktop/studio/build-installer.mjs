@@ -1,20 +1,6 @@
 #!/usr/bin/env node
-// desktop/studio/build-installer.mjs — build the Score Studio installer.
-//
-//   node desktop/studio/build-installer.mjs --channel <dev|test|release> [--out <dir>]
-//                                           [--stage-only]
-//
-//     --channel     the channel the build belongs to (studioDesktop.json channels)
-//     --out         where everything is written (default build/score-studio-desktop/)
-//     --stage-only  stop after staging the snapshot (no Electron package, no makensis)
-//
-// Runs build-snapshot.mjs first when <out>/stage/snapshot-files.json is missing.
-// Needs Node 22+, npx (it runs @electron/packager) and NSIS 3 (`makensis` on PATH, or
-// in its default Windows folder; `apt install nsis` on Linux). It can be built on
-// Linux and is only ever run on Windows. Layout:
-//   <out>/installer-stage/app/   packaged app + snapshot/ + snapshot-files.json
-//                                + studio-manifest.json: the install tree
-//   <out>/ScoreStudio-Setup-<version>.exe, and a copy named as assets.installer
+// Builds the Score Studio installer; usage and layout are in desktop/studio/README.md.
+// Usage: node desktop/studio/build-installer.mjs --channel <id> [--out <dir>] [--stage-only]
 
 import { spawnSync } from 'node:child_process';
 import {
@@ -230,8 +216,7 @@ function PackagerArguments(packagerOut, version)
     return packagerArgs;
 }
 
-// npx through its JS entry, never a shell: on Windows `npx` is a .cmd that needs cmd.exe,
-// which would split the --ignore regexes at `|`.
+// npx runs through its JS entry, because the Windows npx.cmd would split --ignore at `|`.
 function RunPackager(packagerArgs)
 {
     const npxCli = NpmCli('npx-cli.js');
@@ -335,8 +320,7 @@ function FolderLines(folder, files)
     return lines;
 }
 
-// The install list: File lines per folder, plus the log the uninstaller reads back
-// (files first, then folders deepest first, so each folder is empty when it is removed).
+// The install list and the uninstall log, with folders deepest first so each is empty when removed.
 function WriteInstallerFiles(stageFolder)
 {
     const { files, dirs } = ListTree(APP);

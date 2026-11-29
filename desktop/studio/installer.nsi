@@ -1,14 +1,5 @@
-; desktop/studio/installer.nsi — the Score Studio Windows installer (NSIS 3).
-;
-; Built by desktop/studio/build-installer.mjs, which stages the files and passes
-; every value below with -D; do not run makensis on this file by hand.
-;
-; Installs per user (no administrator prompt) into
-; %LOCALAPPDATA%\Programs\Score Studio. /S installs silently, /D=<dir> picks the folder;
-; the folder always ends in the product name, so a chosen parent such as D:\Tools is
-; never the install folder itself. The installer logs every file and folder it creates,
-; and the uninstaller removes only those, then the folder if it is empty. It asks before
-; it removes the workspace in %APPDATA%\ScoreStudio, which holds the user's edits.
+; The Score Studio Windows installer (NSIS 3); behaviour is described in desktop/studio/README.md.
+; build-installer.mjs passes every value below with -D, so do not run makensis on this file by hand.
 
 !macro Need NAME
   !ifndef ${NAME}
@@ -74,8 +65,7 @@ VIAddVersionKey "CompanyName" "${PUBLISHER}"
   Sleep 1000
 !macroend
 
-; A chosen folder gets the product folder appended, so the uninstaller never owns a
-; folder the user already had (D:\Tools becomes D:\Tools\Score Studio).
+; A chosen folder gets the product folder appended, so D:\Tools becomes D:\Tools\Score Studio.
 !macro EnsureProductFolder
   StrCpy $R2 $INSTDIR 1 -1
   ${If} $R2 == "\"
@@ -126,8 +116,7 @@ Section "${APP_NAME}" SecApp
   !insertmacro CloseRunningApp
   !insertmacro EnsureProductFolder
 
-  ; An earlier install of this app in this folder is replaced by removing what it
-  ; logged; anything else in the folder is left alone.
+  ; An earlier install here is replaced by removing only the files it logged.
   ReadRegStr $0 HKCU "${UNINST_KEY}" "InstallLocation"
   ${If} $0 == $INSTDIR
     !insertmacro RemoveLoggedFiles

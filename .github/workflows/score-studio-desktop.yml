@@ -1,7 +1,7 @@
 name: score studio desktop
 
-# Builds ScoreStudio-Setup-<version>.exe (desktop/studio/README.md). A push to
-# dev, test or release replaces the rolling `studio-<branch>` prerelease.
+# Builds ScoreStudio-Setup-<version>.exe (desktop/studio/README.md).
+# A push to dev, test or release replaces the rolling `studio-<branch>` prerelease.
 
 on:
   push:
@@ -95,8 +95,8 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-  # Installs, starts and removes the real installer. Runs at the test and
-  # release stages (and on a hand dispatch), not on every dev push.
+  # Installs, starts and removes the real installer.
+  # It runs for test, release, pull requests and hand dispatches, not for every dev push.
   smoke:
     needs: build
     if: github.event_name != 'push' || github.ref_name != 'dev'
@@ -184,8 +184,7 @@ jobs:
           name: score-studio-${{ github.sha }}
           path: assets
 
-      # Artifacts need a sign-in, so the build is also a rolling prerelease with
-      # fixed asset names. Prerelease: never "Latest".
+      # Artifacts need a sign-in, so the build is also a rolling prerelease with fixed asset names.
       - name: Publish the studio-<branch> prerelease
         env:
           GH_TOKEN: ${{ github.token }}
