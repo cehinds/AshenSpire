@@ -6,7 +6,11 @@ import * as Registries from './registries.js';
 import * as State from './state.js';
 import * as Profile from './gameProfile.js';
 // Card power is tuned on the pre-element figure; only faces add the element stages.
-import { staticCardTokens, PrepareStaticCardTokenReader, PRE_ELEMENT_TOKENS } from './playingCard.js';
+import {
+    staticCardTokens,
+    PrepareStaticCardTokenReader,
+    PRE_ELEMENT_TOKENS
+} from './playingCard.js';
 import { computeTokenBindings } from './validate/tokenBindings.js';
 import { BarrierPoiseFactor } from './combatRatings.js';
 import { ApplyGearCardRules, GearAlwaysOn } from './gearEffects.js';

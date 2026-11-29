@@ -46,7 +46,11 @@ import { initCardEditorDock } from './cardEditorDock.js';
 import { initDeckListPanel } from './deckListPanel.js';
 import { filterMembership, deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
 import { initGalleryZoom } from './galleryZoom.js';
-import { StudioOwnTokens, FaceAmountFor, AuthoredAmountForFace } from './faceAmount.js';
+import {
+    StudioOwnTokens,
+    FaceAmountFor,
+    AuthoredAmountForFace
+} from './faceAmount.js';
 import { focusedEffectOptions } from './focusedRebalance.js';
 import { createAddCardTile, CaptureCardTilePositions, animateCardInsertion } from './addCardTile.js';
 import { InitCardTemplatesUi } from './cardTemplatesUi.js';
@@ -1389,15 +1393,18 @@ function cardOwnFaceRules(def) {
   return { ...refContextFor(def).run, faceAttributes: {}, gearRules: [] };
 }
 
-function readOwnTokens(def) {
+function readOwnTokens(def)
+{
   return StudioOwnTokens(projectEditedCard(def), studioRegistries, cardOwnFaceRules(def));
 }
 
-function faceAmountFor(def, effectIndex) {
+function faceAmountFor(def, effectIndex)
+{
   return FaceAmountFor(def, effectIndex, readOwnTokens);
 }
 
-function authoredAmountForFace(def, effectIndex, wanted) {
+function authoredAmountForFace(def, effectIndex, wanted)
+{
   return AuthoredAmountForFace(def, effectIndex, wanted, readOwnTokens);
 }
 
