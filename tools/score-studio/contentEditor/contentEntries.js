@@ -79,6 +79,15 @@ function removeItem(
     }
 }
 
+// Entries of a tool-kept list, such as the test registry, are not game ids: game files never
+// name them, so they offer neither Where used nor Delete.
+function fixedEntry(entry)
+{
+    entry.hasId = false;
+    entry.Remove = null;
+    return entry;
+}
+
 function eachEntries(section, group, base)
 {
     const container = GetFieldValue(base.store.Root(base.file), group.each) || {};
@@ -101,7 +110,7 @@ function eachEntries(section, group, base)
             );
             base.store.MarkChanged(base.file);
         };
-        return makeEntry({
+        const entry = makeEntry({
             ...base,
             key: itemKey,
             path: childPath(group.each, key),
@@ -109,6 +118,9 @@ function eachEntries(section, group, base)
             remove,
             idOf: () => itemKey,
         });
+        return section.fixedEntries
+            ? fixedEntry(entry)
+            : entry;
     });
 }
 
