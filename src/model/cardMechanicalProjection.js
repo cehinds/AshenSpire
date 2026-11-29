@@ -15,6 +15,7 @@ const probeScopes = new WeakMap();
 const referencesByRegistry = new WeakMap();
 const contextCaches = new WeakMap();
 const projectedDefinitions = new WeakMap();
+const frozenPlainSubtrees = new WeakMap();
 // Card power is tuned on the pre-element figure; only faces add the element stages.
 const PRE_ELEMENT = Object.freeze({ elementStages: false });
 let defaultRegistries;
@@ -65,6 +66,43 @@ export function CreateCardUpgradeProjectionScope()
   return scope;
 }
 
+// A deeply frozen plain subtree cannot change, so its objects are listed once and
+// replayed into `seen`; shared references are still caught.
+function replayFrozenSubtree(nodes, seen)
+{
+  for (let nodeIndex = 0; nodeIndex < nodes.length; nodeIndex += 1)
+  {
+    const node = nodes[nodeIndex];
+    if (seen.has(node))
+    {
+      return true;
+    }
+    seen.add(node);
+  }
+  return false;
+}
+
+// The subtree's objects when it and every object below it is frozen; null otherwise.
+function frozenSubtreeNodes(value, objectChildren)
+{
+  if (!Object.isFrozen(value))
+  {
+    return null;
+  }
+  const nodes = [value];
+  for (let childIndex = 0; childIndex < objectChildren.length; childIndex += 1)
+  {
+    const child = objectChildren[childIndex];
+    const childNodes = frozenPlainSubtrees.get(child);
+    if (!childNodes)
+    {
+      return null;
+    }
+    nodes.push(...childNodes);
+  }
+  return nodes;
+}
+
 // True when only native cloning can copy the value: functions, accessors, $comment,
 // shared or cyclic references, or non-plain prototypes.
 function needsNativeNormalization(value, seen = new Set())
@@ -77,6 +115,11 @@ function needsNativeNormalization(value, seen = new Set())
   {
     return false;
   }
+  const knownNodes = frozenPlainSubtrees.get(value);
+  if (knownNodes)
+  {
+    return replayFrozenSubtree(knownNodes, seen);
+  }
   if (seen.has(value))
   {
     return true;
@@ -87,15 +130,67 @@ function needsNativeNormalization(value, seen = new Set())
   {
     return true;
   }
-  for (const key of Object.keys(value))
+  const objectChildren = [];
+  const ownKeys = Object.keys(value);
+  for (let keyIndex = 0; keyIndex < ownKeys.length; keyIndex += 1)
   {
+    const key = ownKeys[keyIndex];
     const descriptor = Object.getOwnPropertyDescriptor(value, key);
     if (key === '$comment' || !Object.hasOwn(descriptor, 'value') || needsNativeNormalization(descriptor.value, seen))
     {
       return true;
     }
+    if (descriptor.value && typeof descriptor.value === 'object')
+    {
+      objectChildren.push(descriptor.value);
+    }
+  }
+  const nodes = frozenSubtreeNodes(value, objectChildren);
+  if (nodes)
+  {
+    frozenPlainSubtrees.set(value, nodes);
   }
   return false;
+}
+
+// True when JSON.stringify would merge this value with a different one: undefined,
+// a non-finite number, -0 or an array hole. Only plain data reaches this check.
+function hasLossyJson(value)
+{
+  if (value === undefined)
+  {
+    return true;
+  }
+  if (typeof value === 'number')
+  {
+    return !Number.isFinite(value) || Object.is(value, NegativeZero);
+  }
+  if (!value || typeof value !== 'object')
+  {
+    return false;
+  }
+  const keys = Object.keys(value);
+  if (Array.isArray(value) && keys.length !== value.length)
+  {
+    return true;
+  }
+  return keys.some(key => hasLossyJson(value[key]));
+}
+
+// The definition without its editor-only fields, as a fresh top-level copy.
+function AuthoredFields(def)
+{
+  const authored = {};
+  const definitionKeys = Object.keys(def || {});
+  for (let keyIndex = 0; keyIndex < definitionKeys.length; keyIndex += 1)
+  {
+    const key = definitionKeys[keyIndex];
+    if (!transient.has(key))
+    {
+      authored[key] = def[key];
+    }
+  }
+  return authored;
 }
 
 function contextSignature(rules)
@@ -111,8 +206,10 @@ function freeze(value)
 {
   if (value && typeof value === 'object' && !Object.isFrozen(value))
   {
-    for (const item of Object.values(value))
+    const items = Object.values(value);
+    for (let itemIndex = 0; itemIndex < items.length; itemIndex += 1)
     {
+      const item = items[itemIndex];
       freeze(item);
     }
     Object.freeze(value);
@@ -123,6 +220,7 @@ function freeze(value)
 const ReferenceCompletedRunIds = ['a', 'b', 'c'];
 const MaxCachedProjections = 512;
 const WholeNumberText = /^\d+$/;
+const NegativeZero = -0;
 
 function DefaultReferenceRegistries()
 {
@@ -207,6 +305,15 @@ function ProjectProbeCard(scoped, profile, source)
   }
 }
 
+// The strict probe projection, or a plain copy where the profile has no content.
+function ProbeCardFor(scoped, profile, source)
+{
+  const projected = profile?.content
+    ? ProjectProbeCard(scoped, profile, source)
+    : null;
+  return projected || structuredClone(source);
+}
+
 // projectGameCard returns a frozen clone; only its effects are written below.
 function ProjectPublicCard(profile, source)
 {
@@ -255,8 +362,9 @@ function MechanicalFieldValues(card, tokens, bindings, registries)
 {
   const values = (card.effects || []).map(() => ({}));
   let packetAdded = false;
-  for (const binding of bindings)
+  for (let bindingIndex = 0; bindingIndex < bindings.length; bindingIndex += 1)
   {
+    const binding = bindings[bindingIndex];
     let value = tokens[binding.token];
     // Evade's face may print a whole-number string; keep that count.
     if (typeof value === 'string' && WholeNumberText.test(value))
@@ -335,23 +443,24 @@ export function ProjectCardMechanicalValues(def, { registries, rules, projection
   const cache = probe
     ? scoped.probeCache ||= new Map()
     : context.cache;
-  const authored = Object.fromEntries(Object.entries(def || {}).filter(([key]) => !transient.has(key)));
+  const authored = AuthoredFields(def);
   const key = JSON.stringify(authored);
+  let data = cache.get(key);
   let probeSource;
   let probeCard;
   if (probe)
   {
-    // JSON keys are lossy, so every probe is projected strictly before a cache hit is trusted.
-    probeSource = needsNativeNormalization(authored)
+    const native = needsNativeNormalization(authored);
+    probeSource = native
       ? structuredClone(authored)
       : authored;
-    if (profile?.content)
+    // A lossless key proves this exact source already projected; a merged key re-checks it.
+    const keyIsExact = data && !native && !hasLossyJson(authored);
+    if (!keyIsExact)
     {
-      probeCard = ProjectProbeCard(scoped, profile, probeSource);
+      probeCard = ProbeCardFor(scoped, profile, probeSource);
     }
-    probeCard ||= structuredClone(probeSource);
   }
-  let data = cache.get(key);
   if (!data)
   {
     const source = probe
@@ -377,9 +486,9 @@ export function ProjectCardMechanicalValues(def, { registries, rules, projection
       : staticCardTokens(card, registries, tokenRules, PRE_ELEMENT);
     const bindings = computeTokenBindings(card.effects || []);
     const values = MechanicalFieldValues(card, tokens, bindings, registries);
-    for (const [index, fields] of values.entries())
+    for (let index = 0; index < values.length; index += 1)
     {
-      Object.assign(card.effects[index], fields);
+      Object.assign(card.effects[index], values[index]);
     }
     data = freeze({ card, values, tokens, bindings });
     const definitions = probe

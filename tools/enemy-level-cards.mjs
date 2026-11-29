@@ -14,6 +14,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ResolveContentEntries } from './lib/content-templates.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const PACK = join(ROOT, 'games/ashenspire/packs/core');
@@ -37,18 +38,20 @@ const UNIQUE_KINDS = [
 ];
 
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
+const PLAYER_CARDS_FILE = 'cards.json';
 const display = name => String(name).replace(/_/g, ' ');
 const upperFirst = text => text.charAt(0).toUpperCase() + text.slice(1);
 
 export function loadSources()
 {
+    const playerCardsPath = join(PACK, PLAYER_CARDS_FILE);
     const sharedEnemies = [1, 2, 3].flatMap(act =>
         json(join(ROOT, `content/source/act${act}Enemies.json`)).map(enemy => ({ ...enemy, act }))
     );
     return {
         rows: json(join(PACK, 'characters.json')),
         enemyCards: json(join(PACK, 'enemyCards.json')),
-        playerCards: json(join(PACK, 'cards.json')),
+        playerCards: ResolveContentEntries(playerCardsPath, json(playerCardsPath)),
         sharedEnemies,
     };
 }
