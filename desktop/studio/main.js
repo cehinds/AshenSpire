@@ -219,8 +219,16 @@ async function Boot()
 {
   session = BuildSession();
   fs.mkdirSync(session.paths.snapshots, { recursive: true });
-  SyncBundledSnapshot();
   RegisterHandlers();
+  try
+  {
+    SyncBundledSnapshot();
+  }
+  catch (error)
+  {
+    // The merge rolled itself back; open the Studio on the workspace as it was.
+    console.error(`Bundled snapshot sync failed: ${error.message}`);
+  }
   try
   {
     await OpenWindow(await StartStudio());
