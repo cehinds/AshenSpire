@@ -1,0 +1,245 @@
+// The gallery loading states and the card-art loading bar.
+import {
+    DEFAULT_ART_LOAD_TIMEOUT_MS,
+    parseLoadingShotMode,
+    artLoadingPercent,
+    formatArtLoadingStatus,
+    summarizeTileArtLoad,
+} from '../loadingState.js';
+
+/** The ?shot= screenshot mode: 'loading', 'art-loading' or null. */
+export const LOADING_SHOT_MODE = parseLoadingShotMode(location.search);
+const ART_LOADING_SHOT = 'art-loading';
+// The art-loading screenshot shows this share of tiles settled and a few still loading.
+const SHOT_SETTLED_SHARE = 0.4;
+const SHOT_LOADING_TILES = 4;
+const CARDS_GALLERY = 'cards';
+const ITEMS_GALLERY = 'items';
+const DEFAULT_CARDS_TITLE = 'Loading cards…';
+const DEFAULT_ITEMS_TITLE = 'Loading items…';
+const CARD_TILE_SELECTOR = '.studio-card-tile';
+const IMAGE_SELECTOR = 'img';
+const ART_LOADING_CLASS = 'is-art-loading';
+const ERROR_CLASS = 'is-error';
+const ARIA_BUSY = 'aria-busy';
+const ArtLoadingBarId = Object.freeze({
+    bar: 'cards-art-loading',
+    text: 'cards-art-loading-text',
+    fill: 'cards-art-loading-fill',
+});
+const IMAGE_SETTLED_EVENTS = Object.freeze([
+    'load',
+    'error',
+]);
+
+let artLoadGeneration = 0;
+let artLoadSafetyTimer = null;
+
+function stopArtSafetyTimer()
+{
+    clearTimeout(artLoadSafetyTimer);
+    artLoadSafetyTimer = null;
+}
+
+function setTextIfPresent(elementId, text)
+{
+    const element = document.getElementById(elementId);
+    if (element)
+    {
+        element.textContent = text;
+    }
+}
+
+function showLoadingPanel(gallery, visible, title, detail, error)
+{
+    const panel = document.getElementById(`${gallery}-loading`);
+    if (!panel)
+    {
+        return;
+    }
+    panel.hidden = !visible;
+    const busy = visible && !error;
+    panel.setAttribute(
+        ARIA_BUSY,
+        busy
+            ? 'true'
+            : 'false',
+    );
+    panel.classList.toggle(ERROR_CLASS, Boolean(error));
+    if (title)
+    {
+        setTextIfPresent(`${gallery}-loading-title`, title);
+    }
+    if (detail !== undefined)
+    {
+        setTextIfPresent(`${gallery}-loading-detail`, detail);
+    }
+}
+
+// The loading panel replaces the gallery's grid while it is shown.
+function setGalleryLoading(gallery, visible, title, detail, error)
+{
+    showLoadingPanel(gallery, visible, title, detail, error);
+    const grid = document.getElementById(`${gallery}-grid`);
+    if (grid)
+    {
+        grid.hidden = visible;
+    }
+}
+
+function clearTileArtLoading(tileEntries)
+{
+    for (const entry of tileEntries)
+    {
+        entry.tile.classList.remove(ART_LOADING_CLASS);
+    }
+    SetCardsArtLoadingBar(false);
+}
+
+function showArtLoadingShot(tiles)
+{
+    const total = Math.max(1, tiles.length);
+    const settled = Math.max(1, Math.round(total * SHOT_SETTLED_SHARE));
+    const loadingTiles = tiles.slice(settled, settled + SHOT_LOADING_TILES);
+    for (const tile of loadingTiles)
+    {
+        tile.classList.add(ART_LOADING_CLASS);
+    }
+    SetCardsArtLoadingBar(true, settled, total);
+}
+
+function tilesWithImages(tiles)
+{
+    return tiles
+        .map(tile => ({
+            tile,
+            imgs: [...tile.querySelectorAll(IMAGE_SELECTOR)],
+        }))
+        .filter(entry => entry.imgs.length > 0);
+}
+
+function summarizeEntries(tileEntries)
+{
+    return summarizeTileArtLoad(tileEntries.map(entry => entry.imgs));
+}
+
+// Marks each tile still loading and moves the bar; the latest gallery render wins.
+function artProgressUpdater(token, tileEntries)
+{
+    return () =>
+    {
+        if (token !== artLoadGeneration)
+        {
+            return;
+        }
+        for (const entry of tileEntries)
+        {
+            const done = entry.imgs.every(img => img.complete);
+            entry.tile.classList.toggle(ART_LOADING_CLASS, !done);
+        }
+        const summary = summarizeEntries(tileEntries);
+        if (summary.complete)
+        {
+            stopArtSafetyTimer();
+            SetCardsArtLoadingBar(false);
+            return;
+        }
+        SetCardsArtLoadingBar(true, summary.settled, summary.total);
+    };
+}
+
+function listenForPendingImages(tileEntries, update)
+{
+    for (const entry of tileEntries)
+    {
+        const pendingImages = entry.imgs.filter(img => !img.complete);
+        for (const img of pendingImages)
+        {
+            for (const eventName of IMAGE_SETTLED_EVENTS)
+            {
+                img.addEventListener(eventName, update, { once: true });
+            }
+        }
+    }
+}
+
+export function NextPaint()
+{
+    return new Promise(resolve => requestAnimationFrame(() => resolve()));
+}
+
+export function SetCardsLoading(
+    visible,
+    title = DEFAULT_CARDS_TITLE,
+    detail = '',
+    { error = false } = {},
+)
+{
+    if (visible)
+    {
+        ++artLoadGeneration;
+        stopArtSafetyTimer();
+        SetCardsArtLoadingBar(false);
+    }
+    setGalleryLoading(CARDS_GALLERY, visible, title, detail, error);
+}
+
+export function SetItemsLoading(
+    visible,
+    title = DEFAULT_ITEMS_TITLE,
+    detail = '',
+    { error = false } = {},
+)
+{
+    setGalleryLoading(ITEMS_GALLERY, visible, title, detail, error);
+}
+
+export function SetCardsArtLoadingBar(visible, settled = 0, total = 0)
+{
+    const bar = document.getElementById(ArtLoadingBarId.bar);
+    if (!bar)
+    {
+        return;
+    }
+    bar.hidden = !visible;
+    if (!visible)
+    {
+        return;
+    }
+    setTextIfPresent(ArtLoadingBarId.text, formatArtLoadingStatus(settled, total));
+    const fill = document.getElementById(ArtLoadingBarId.fill);
+    if (fill)
+    {
+        fill.style.width = `${artLoadingPercent(settled, total)}%`;
+    }
+}
+
+/** Tracks the card tiles' art as it loads, with a safety timeout so the bar never sticks. */
+export function TrackCardsArtLoading(grid)
+{
+    const token = ++artLoadGeneration;
+    stopArtSafetyTimer();
+    const tiles = [...grid.querySelectorAll(CARD_TILE_SELECTOR)];
+    if (LOADING_SHOT_MODE === ART_LOADING_SHOT)
+    {
+        showArtLoadingShot(tiles);
+        return;
+    }
+    const tileEntries = tilesWithImages(tiles);
+    if (summarizeEntries(tileEntries).complete)
+    {
+        clearTileArtLoading(tileEntries);
+        return;
+    }
+    const update = artProgressUpdater(token, tileEntries);
+    update();
+    listenForPendingImages(tileEntries, update);
+    artLoadSafetyTimer = setTimeout(() =>
+    {
+        if (token !== artLoadGeneration)
+        {
+            return;
+        }
+        clearTileArtLoading(tileEntries);
+    }, DEFAULT_ART_LOAD_TIMEOUT_MS);
+}

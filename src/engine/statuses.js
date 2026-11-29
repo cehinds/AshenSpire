@@ -3,7 +3,6 @@ import { GainStackPool, LoseStackPool, StackPoolActive, StackPoolPointsOf } from
 import { ItemStatusStacks } from './itemPropertyHooks.js';
 import { SwitchedOffStatusIds, TurnStartStackLosses } from '../model/features/featureValues.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
-import { mechanics } from '../framework/data/mechanics.js';
 import { GearTypeEffectsEnabled } from '../model/gearEffects.js';
 // src/engine/statuses.js — generic status-model interpreter (SPEC §3.7)
 //
@@ -53,6 +52,7 @@ function syncPoolsAfterStatus(ctx, target) {
 
 const SWITCHED_OFF_STATUSES = SwitchedOffStatusIds();
 const TURN_START_LOSSES = TurnStartStackLosses();
+const TURN_START_REASON = 'ownerTurnStart';
 const STACK_POOL_ACCESS = Object.freeze({
   stacksOf: getStacks,
   removeRaw: removeStatusRaw,
@@ -462,6 +462,28 @@ export function ExpireBreakStatuses(ctx, entity) {
   RemoveBreakGrants(ctx, entity, record.statusGrants);
   delete record.statusGrants;
 }
+// A feature loseStacks rule, or the shared stack decay, takes stacks at its owner's turn start.
+function losesStacksAtTurnStart(id, def)
+{
+  return TURN_START_LOSSES.has(id) || def.decay === 'perTurnEnd' || id === 'evade';
+}
+
+// Persistent stacks (granted by a Persistent effect) are spared; only the rest are lost.
+function loseTurnStartStacks(ctx, entity, id, loss)
+{
+  const persistent = entity.statuses[id].persistentStacks || 0;
+  const temporary = Math.max(0, getStacks(entity, id) - persistent);
+  const lost = Math.min(temporary, loss);
+  if (lost <= 0)
+  {
+    return;
+  }
+  removeStatus(ctx, entity, id, {
+    amount: lost,
+    reason: TURN_START_REASON,
+  });
+}
+
 export function decayAtTurnStart(ctx, entity) {
   if (!fixCoreEnabled(ctx) || entity.fixCoreDecayRound === ctx.turn) return;
   ExpireBreakStatuses(ctx, entity);
@@ -470,18 +492,13 @@ export function decayAtTurnStart(ctx, entity) {
   for (const id of Object.keys(entity.statuses || {})) {
     const inst = entity.statuses[id], def = statusDefinition(ctx, id);
     if (reachDecaysAtOwnerEnd(ctx, id, def)) continue;
-    if (id === 'precision') {
-      // Persistent stacks are exempt; the decay amount is the Core 2 accuracy constant, not statuses.decayAmount.
-      const temporary = Math.max(0, inst.stacks - (inst.persistentStacks || 0));
-      const lost = Math.min(temporary, mechanics.accuracy.precisionDecayPerTurn);
-      if (lost > 0) removeStatus(ctx, entity, id, { amount: lost, reason: 'ownerTurnStart' });
-    } else if (def.decay === 'ownerTurnStart') {
+    if (def.decay === 'ownerTurnStart') {
       // Gone entirely at the start of its owner's turn, like Block (Stone Skin).
       removeStatus(ctx, entity, id, { reason: 'ownerTurnStart' });
-    } else if (def.decay === 'perTurnEnd' || id === 'evade') {
+    } else if (losesStacksAtTurnStart(id, def)) {
       // A feature status loses what its own loseStacks rule says (content/source/features/).
       const loss = TURN_START_LOSSES.get(id) ?? amount;
-      removeStatus(ctx, entity, id, { amount: loss, reason: 'ownerTurnStart' });
+      loseTurnStartStacks(ctx, entity, id, loss);
     } else if (isDurationDecay(def.decay)) {
       inst.duration -= 1;
       if (inst.duration <= 0) removeStatus(ctx, entity, id, { reason: 'expired' });
