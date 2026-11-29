@@ -280,10 +280,16 @@ function compareKept(builder, names, models, context)
         {
             builder.Rename(fieldName, fields.saved, fields.edited);
         }
-        if (moved.some((key) => key !== SAVED_AT_KEY))
-        {
-            builder.handWork.push(handWork(fieldName, HAND_WORK.valueMap));
-        }
+        checkValueShape(builder, fieldName, moved);
+    }
+}
+
+// A moved type or minimum may leave old values invalid; no op can guess their map.
+function checkValueShape(builder, fieldName, moved)
+{
+    if (moved.some((key) => key !== SAVED_AT_KEY))
+    {
+        builder.handWork.push(handWork(fieldName, HAND_WORK.valueMap));
     }
 }
 
@@ -308,8 +314,9 @@ function pairUp(removed, added, models)
     return pairs;
 }
 
-function comparePaired(builder, pairs, models, choices)
+function comparePaired(builder, pairs, models, context)
 {
+    const choices = context.choices;
     for (const pair of pairs)
     {
         const choice = choices[PairKey(pair.from, pair.to)] ?? PAIR_CHOICES.rename;
@@ -319,7 +326,13 @@ function comparePaired(builder, pairs, models, choices)
         });
         if (choice === PAIR_CHOICES.rename)
         {
-            builder.Rename(pair.to, models.saved[pair.from], models.edited[pair.to]);
+            const fields = {
+                saved: models.saved[pair.from],
+                edited: models.edited[pair.to],
+            };
+            builder.Rename(pair.to, fields.saved, fields.edited);
+            const moved = movedKeys(fields, context.features, context.shapeKeys);
+            checkValueShape(builder, pair.to, moved);
             continue;
         }
         builder.Remove(pair.from, models.saved[pair.from]);
@@ -378,7 +391,10 @@ export function ModelChange({ saved, edited, templates, shapeKeys, choices = {} 
     const groups = fieldGroups(models);
     const pairs = pairUp(groups.removed, groups.added, models);
     compareKept(builder, groups.kept, models, context);
-    comparePaired(builder, pairs, models, choices);
+    comparePaired(builder, pairs, models, {
+        ...context,
+        choices,
+    });
     for (const fieldName of unpaired(groups.removed, pairs, PAIR_SIDES.from))
     {
         builder.Remove(fieldName, models.saved[fieldName]);

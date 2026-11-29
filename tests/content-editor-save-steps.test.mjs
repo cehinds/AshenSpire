@@ -705,3 +705,18 @@ test('an op added by hand to a written step stays when the edit changes again', 
         restore();
     }
 });
+
+test('a renamed field whose minimum also rises keeps the value-map hand work', () =>
+{
+    const saved = ownModelWard();
+    const edited = renamed(saved);
+    edited.model[NEW_NAME].minimum = STACKS_FIELD.minimum + 1;
+    const found = change(saved, edited);
+    assert.deepEqual(found.ops, [RENAME_OP]);
+    assert.deepEqual(found.handWork, [
+        {
+            field: NEW_NAME,
+            reason: HAND_WORK.valueMap,
+        },
+    ]);
+});
