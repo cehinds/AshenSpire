@@ -24,6 +24,7 @@ import { deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
 import { initFocusedRebalanceUi } from './focusedRebalanceUi.js';
 import { removeCardsAndReferences } from './cardSelection.js';
 import { SelectionOptions } from './workingContext.js';
+import { StudioText } from './studioText.js';
 
 const esc = (s) =>
     String(s ?? '').replace(
@@ -31,6 +32,182 @@ const esc = (s) =>
         (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]),
     );
 const BUILTIN_CLASSES = Object.freeze(['reaver', 'starseer', 'rogue', 'herald', 'colorless']);
+const STUDIO_BUNDLE_FILE_NAME = 'ashenspire-studio-bundle.json';
+const ITEM_DECK_FILTER_ID = 'filter-item-deck';
+const FLAT_MODE = 'flat';
+const ITEMS_TARGET = 'items';
+
+function rebalancedListFileName(target)
+{
+    return `ashenspire-${target}-list.json`;
+}
+
+function deckFileName(deckId)
+{
+    return `deck-${deckId}.json`;
+}
+
+// The word for the rebalance target ('cards' or 'items') in sentences.
+function targetNoun(target)
+{
+    return target === ITEMS_TARGET
+        ? StudioText('toolsDialogs.toolsModal.itemsNoun')
+        : StudioText('toolsDialogs.toolsModal.cardsNoun');
+}
+
+function allDecksLabel(selectId)
+{
+    return selectId === ITEM_DECK_FILTER_ID
+        ? StudioText('toolsDialogs.toolsModal.allItems')
+        : StudioText('toolsDialogs.toolsModal.allCards');
+}
+
+function deckOptionTag(deck)
+{
+    if (deck.isActiveDeckList)
+    {
+        return StudioText('toolsDialogs.toolsModal.deckActiveTag');
+    }
+    return deck.assignedClassId
+        ? StudioText(
+            'toolsDialogs.toolsModal.deckClassTag',
+            { classId: deck.assignedClassId },
+        )
+        : '';
+}
+
+function deckOptionLabel(deck)
+{
+    return StudioText(
+        'toolsDialogs.toolsModal.deckOption',
+        {
+            name: deck.name,
+            cards: deck.cardIds.length,
+            items: deck.itemKeys.length,
+            tag: deckOptionTag(deck),
+        },
+    );
+}
+
+function quotaSumText(mode, sum)
+{
+    return mode === FLAT_MODE
+        ? StudioText('toolsDialogs.toolsModal.sumFlat', { sum })
+        : StudioText('toolsDialogs.toolsModal.sumPercent', { sum });
+}
+
+// counts is { key: count }; each non-zero entry is formatted and the entries are joined.
+function countLine(counts, formatEntry)
+{
+    const entries = Object.entries(counts).filter(([, count]) => count > 0).map(formatEntry);
+    return entries.join(StudioText('toolsDialogs.toolsModal.countSeparator'))
+        || StudioText('toolsDialogs.toolsModal.countNone');
+}
+
+function rebalancedText(report, target)
+{
+    const generated = report.createdCount
+        ? StudioText(
+            'toolsDialogs.toolsModal.rebalancedGenerated',
+            { count: report.createdCount },
+        )
+        : '';
+    const trimmed = report.removedCount
+        ? StudioText(
+            'toolsDialogs.toolsModal.rebalancedTrimmed',
+            { count: report.removedCount },
+        )
+        : '';
+    return StudioText(
+        'toolsDialogs.toolsModal.rebalanced',
+        {
+            count: report.tunedCount,
+            target: targetNoun(target),
+            generated,
+            trimmed,
+        },
+    );
+}
+
+function intoDeckText(deck)
+{
+    return deck
+        ? StudioText(
+            'toolsDialogs.toolsModal.generatedInto',
+            { name: deck.name },
+        )
+        : '';
+}
+
+function mutedNote(text)
+{
+    return `<div class="studio-muted">${esc(text)}</div>`;
+}
+
+function classDetails(cls)
+{
+    return StudioText(
+        'toolsDialogs.toolsModal.classDetails',
+        {
+            id: cls.id,
+            hp: cls.maxHp,
+        },
+    );
+}
+
+function classDescription(cls, deck)
+{
+    const description = cls.description
+        || StudioText('toolsDialogs.toolsModal.classDescriptionDefault');
+    const deckPart = deck
+        ? StudioText(
+            'toolsDialogs.toolsModal.classDeck',
+            { name: deck.name },
+        )
+        : '';
+    return description + deckPart;
+}
+
+function activeListBadge()
+{
+    return `<span class="badge">${
+        esc(StudioText('toolsDialogs.toolsModal.activeListBadge'))
+    }</span>`;
+}
+
+function deckCounts(deck)
+{
+    return StudioText(
+        'toolsDialogs.toolsModal.deckCounts',
+        {
+            cards: deck.cardIds.length,
+            items: deck.itemKeys.length,
+        },
+    );
+}
+
+function activeToggleLabel(deck)
+{
+    return deck.isActiveDeckList
+        ? StudioText('toolsDialogs.toolsModal.clearActive')
+        : StudioText('toolsDialogs.toolsModal.setActive');
+}
+
+function addedSelectedText(addedCard, addedItem, deckName)
+{
+    const tokens = { name: deckName };
+    if (addedCard && addedItem)
+    {
+        return StudioText('toolsDialogs.toolsModal.addedCardAndItem', tokens);
+    }
+    if (addedCard)
+    {
+        return StudioText('toolsDialogs.toolsModal.addedCard', tokens);
+    }
+    return addedItem
+        ? StudioText('toolsDialogs.toolsModal.addedItem', tokens)
+        : StudioText('toolsDialogs.toolsModal.alreadyInDeck', tokens);
+}
 
 export function downloadJsonFile(filename, data)
 {
@@ -66,14 +243,13 @@ export function initStudioToolsModals(ctx)
     let balanceSelection = new Set();
     let balanceItemSelection = new Set();
     let focusedRebalanceUi = null;
-    const READ_ONLY_DECK_MESSAGE =
-        'Class lists are read only. Copy the list to a custom deck before adding members or changing its assignment.';
+    const READ_ONLY_DECK_MESSAGE = StudioText('toolsDialogs.toolsModal.readOnlyDeck');
     const writableDeck = id =>
     {
         const view = resolveStudioDeck(state, id);
         if (!view)
         {
-            toast('This deck no longer exists. Choose a current custom deck.');
+            toast(StudioText('toolsDialogs.toolsModal.deckGone'));
             return null;
         }
         if (view.readOnly)
@@ -117,7 +293,11 @@ export function initStudioToolsModals(ctx)
     function populateDeckAndClassDropdowns()
     {
         const classes = allClassOptions();
-        const fillClass = (id, includeAuto, autoLabel = 'Auto') =>
+        const fillClass = (
+            id,
+            includeAuto,
+            autoLabel = StudioText('toolsDialogs.toolsModal.classAuto'),
+        ) =>
         {
             const sel = document.getElementById(id);
             if (!sel)
@@ -132,15 +312,21 @@ export function initStudioToolsModals(ctx)
             }
             for (const c of classes)
             {
-                sel.append(new Option(c.custom ? `${c.name} (Custom)` : c.name, c.id));
+                const label = c.custom
+                    ? StudioText(
+                        'toolsDialogs.toolsModal.customClassOption',
+                        { name: c.name },
+                    )
+                    : c.name;
+                sel.append(new Option(label, c.id));
             }
             if ([...sel.options].some((o) => o.value === prev))
             {
                 sel.value = prev;
             }
         };
-        fillClass('gen-card-class', true, 'Auto');
-        fillClass('new-deck-class', 'empty', '(Unassigned)');
+        fillClass('gen-card-class', true, StudioText('toolsDialogs.toolsModal.classAuto'));
+        fillClass('new-deck-class', 'empty', StudioText('toolsDialogs.toolsModal.classUnassigned'));
 
         const fillDecks = (id, noneLabel) =>
         {
@@ -158,22 +344,14 @@ export function initStudioToolsModals(ctx)
                 {
                     continue;
                 }
-                const tag = d.isActiveDeckList
-                    ? ' ★ Active'
-                    : (d.assignedClassId ? ` · ${d.assignedClassId}` : '');
-                sel.append(
-                    new Option(
-                        `${d.name} (${d.cardIds.length}c/${d.itemKeys.length}i)${tag}`,
-                        d.id,
-                    ),
-                );
+                sel.append(new Option(deckOptionLabel(d), d.id));
             }
             if ([...sel.options].some((o) => o.value === prev))
             {
                 sel.value = prev;
             }
         };
-        fillDecks('gen-deck', '(None — studio pool only)');
+        fillDecks('gen-deck', StudioText('toolsDialogs.toolsModal.deckNone'));
         for (const id of ['filter-deck', 'filter-item-deck'])
         {
             const select = document.getElementById(id);
@@ -188,7 +366,7 @@ export function initStudioToolsModals(ctx)
             {
                 const option = new Option(
                     row.value === 'all'
-                        ? (id === 'filter-item-deck' ? 'All items' : 'All cards')
+                        ? allDecksLabel(id)
                         : row.label,
                     row.value,
                 );
@@ -209,8 +387,10 @@ export function initStudioToolsModals(ctx)
                 }
             }
             const actions = document.createElement('optgroup');
-            actions.label = 'Actions';
-            actions.append(new Option('Manage decks…', '__manage__'));
+            actions.label = StudioText('toolsDialogs.toolsModal.actionsGroup');
+            actions.append(
+                new Option(StudioText('toolsDialogs.toolsModal.manageDecks'), '__manage__'),
+            );
             select.append(actions);
             select.value = [...select.options].some(option => option.value === previous)
                 ? previous
@@ -226,7 +406,7 @@ export function initStudioToolsModals(ctx)
     // -------------------------------------------------------------------------
     // Save / Export / Load JSON Bundle helpers
     // -------------------------------------------------------------------------
-    function currentBundle(name = 'Score Studio Bundle')
+    function currentBundle(name = StudioText('toolsDialogs.toolsModal.bundleName'))
     {
         return buildStudioBundle({
             name,
@@ -241,7 +421,7 @@ export function initStudioToolsModals(ctx)
     {
         if (!isLocalServer)
         {
-            toast('Save to Repo requires running locally via npm run studio.');
+            toast(StudioText('toolsDialogs.toolsModal.saveNeedsLocal'));
             return false;
         }
         try
@@ -254,16 +434,30 @@ export function initStudioToolsModals(ctx)
             const data = await r.json();
             if (!r.ok || !data.ok)
             {
-                throw new Error(data.error || `HTTP ${r.status}`);
+                throw new Error(
+                    data.error || StudioText(
+                        'toolsDialogs.toolsModal.httpError',
+                        { status: r.status },
+                    ),
+                );
             }
-            toast(
-                `Saved to ${data.path} (${data.cardCount} cards, ${data.itemCount} items, ${data.deckCount} decks)`,
-            );
+            toast(StudioText(
+                'toolsDialogs.toolsModal.savedToRepo',
+                {
+                    path: data.path,
+                    cards: data.cardCount,
+                    items: data.itemCount,
+                    decks: data.deckCount,
+                },
+            ));
             return true;
         }
         catch (err)
         {
-            toast(`Save failed: ${err.message}`);
+            toast(StudioText(
+                'toolsDialogs.toolsModal.saveFailed',
+                { message: err.message },
+            ));
             return false;
         }
     }
@@ -370,9 +564,15 @@ export function initStudioToolsModals(ctx)
         populateDeckAndClassDropdowns();
         renderDecksModal();
         saveDraft({ autoName: false });
-        toast(
-            `Loaded JSON: ${cardCount} cards, ${itemCount} items, ${bundle.customDecks.length} decks, ${bundle.customClasses.length} classes`,
-        );
+        toast(StudioText(
+            'toolsDialogs.toolsModal.loadedJson',
+            {
+                cards: cardCount,
+                items: itemCount,
+                decks: bundle.customDecks.length,
+                classes: bundle.customClasses.length,
+            },
+        ));
     }
 
     function wireFileLoadInput(inputId)
@@ -396,7 +596,10 @@ export function initStudioToolsModals(ctx)
             }
             catch (err)
             {
-                toast(`Invalid JSON: ${err.message}`);
+                toast(StudioText(
+                    'toolsDialogs.toolsModal.invalidJson',
+                    { message: err.message },
+                ));
             }
         });
     }
@@ -418,22 +621,52 @@ export function initStudioToolsModals(ctx)
             const current = state.cards.find(card => card.id === state.selectedCardId);
             if (current)
             {
-                sel.append(new Option(`Current card: ${current.name}`, 'current'));
+                sel.append(new Option(
+                    StudioText(
+                        'toolsDialogs.toolsModal.scopeCurrentCard',
+                        { name: current.name },
+                    ),
+                    'current',
+                ));
             }
             if (balanceSelection.size)
             {
-                sel.append(new Option(`Selected cards (${balanceSelection.size})`, 'selected'));
+                sel.append(new Option(
+                    StudioText(
+                        'toolsDialogs.toolsModal.scopeSelectedCards',
+                        { count: balanceSelection.size },
+                    ),
+                    'selected',
+                ));
             }
-            sel.append(new Option(`All Cards (${state.cards.length})`, 'all'));
+            sel.append(new Option(
+                StudioText(
+                    'toolsDialogs.toolsModal.scopeAllCards',
+                    { count: state.cards.length },
+                ),
+                'all',
+            ));
             sel.append(
-                new Option(`Current Filtered View (${getFilteredCards().length})`, 'filtered'),
+                new Option(
+                    StudioText(
+                        'toolsDialogs.toolsModal.scopeFiltered',
+                        { count: getFilteredCards().length },
+                    ),
+                    'filtered',
+                ),
             );
             const activeDeck = (state.customDecks || []).find((d) => d.isActiveDeckList);
             if (activeDeck)
             {
                 sel.append(
                     new Option(
-                        `Active Deck List: ${activeDeck.name} (${activeDeck.cardIds.length})`,
+                        StudioText(
+                            'toolsDialogs.toolsModal.scopeActiveDeck',
+                            {
+                                name: activeDeck.name,
+                                count: activeDeck.cardIds.length,
+                            },
+                        ),
                         `deck:${activeDeck.id}`,
                     ),
                 );
@@ -442,7 +675,16 @@ export function initStudioToolsModals(ctx)
             {
                 const cnt =
                     state.cards.filter((card) => (card.class || 'colorless') === c.id).length;
-                sel.append(new Option(`Class: ${c.name} (${cnt})`, `class:${c.id}`));
+                sel.append(new Option(
+                    StudioText(
+                        'toolsDialogs.toolsModal.scopeClass',
+                        {
+                            name: c.name,
+                            count: cnt,
+                        },
+                    ),
+                    `class:${c.id}`,
+                ));
             }
             for (const d of state.customDecks || [])
             {
@@ -451,47 +693,99 @@ export function initStudioToolsModals(ctx)
                     continue;
                 }
                 sel.append(
-                    new Option(`Custom Deck: ${d.name} (${d.cardIds.length})`, `deck:${d.id}`),
+                    new Option(
+                        StudioText(
+                            'toolsDialogs.toolsModal.scopeCustomDeck',
+                            {
+                                name: d.name,
+                                count: d.cardIds.length,
+                            },
+                        ),
+                        `deck:${d.id}`,
+                    ),
                 );
             }
         }
         else
         {
+            const kindCount = kind => state.items.filter((i) => i.kind === kind).length;
             const current = state.items.find(item => item.key === state.selectedItemKey);
             if (current)
             {
-                sel.append(new Option(`Current item: ${current.name}`, 'current'));
+                sel.append(new Option(
+                    StudioText(
+                        'toolsDialogs.toolsModal.scopeCurrentItem',
+                        { name: current.name },
+                    ),
+                    'current',
+                ));
             }
-            sel.append(new Option(`All Items (${state.items.length})`, 'all'));
+            sel.append(new Option(
+                StudioText(
+                    'toolsDialogs.toolsModal.scopeAllItems',
+                    { count: state.items.length },
+                ),
+                'all',
+            ));
             if (balanceItemSelection.size)
             {
-                sel.append(new Option(`Selected items (${balanceItemSelection.size})`, 'selected'));
+                sel.append(new Option(
+                    StudioText(
+                        'toolsDialogs.toolsModal.scopeSelectedItems',
+                        { count: balanceItemSelection.size },
+                    ),
+                    'selected',
+                ));
             }
             sel.append(
-                new Option(`Current Filtered View (${getFilteredItems().length})`, 'filtered'),
+                new Option(
+                    StudioText(
+                        'toolsDialogs.toolsModal.scopeFiltered',
+                        { count: getFilteredItems().length },
+                    ),
+                    'filtered',
+                ),
             );
             sel.append(
                 new Option(
-                    `Weapons (${state.items.filter((i) => i.kind === 'weapon').length})`,
+                    StudioText(
+                        'toolsDialogs.toolsModal.scopeWeapons',
+                        { count: kindCount('weapon') },
+                    ),
                     'kind:weapon',
                 ),
             );
             sel.append(
                 new Option(
-                    `Armours (${state.items.filter((i) => i.kind === 'armour').length})`,
+                    StudioText(
+                        'toolsDialogs.toolsModal.scopeArmours',
+                        { count: kindCount('armour') },
+                    ),
                     'kind:armour',
                 ),
             );
             sel.append(
                 new Option(
-                    `Relics (${state.items.filter((i) => i.kind === 'relic').length})`,
+                    StudioText(
+                        'toolsDialogs.toolsModal.scopeRelics',
+                        { count: kindCount('relic') },
+                    ),
                     'kind:relic',
                 ),
             );
             for (const d of state.customDecks || [])
             {
                 sel.append(
-                    new Option(`Custom Deck: ${d.name} (${d.itemKeys.length})`, `deck:${d.id}`),
+                    new Option(
+                        StudioText(
+                            'toolsDialogs.toolsModal.scopeCustomDeck',
+                            {
+                                name: d.name,
+                                count: d.itemKeys.length,
+                            },
+                        ),
+                        `deck:${d.id}`,
+                    ),
                 );
             }
         }
@@ -645,17 +939,15 @@ export function initStudioToolsModals(ctx)
                 trimSurplus: false,
             });
         }
-        const unit = cfg.mode === 'flat' ? '(#)' : '(%)';
+        const unit = cfg.mode === 'flat'
+            ? StudioText('toolsDialogs.toolsModal.unitFlat')
+            : StudioText('toolsDialogs.toolsModal.unitPercent');
         document.getElementById('rebal-rank-unit').textContent = unit;
         document.getElementById('rebal-rarity-unit').textContent = unit;
         const rankSum = Object.values(cfg.rankQuotas).reduce((a, b) => a + b, 0);
         const rarSum = Object.values(cfg.rarityQuotas).reduce((a, b) => a + b, 0);
-        document.getElementById('rebal-rank-total').textContent = cfg.mode === 'flat'
-            ? `Sum: ${rankSum}`
-            : `Sum: ${rankSum}%`;
-        document.getElementById('rebal-rarity-total').textContent = cfg.mode === 'flat'
-            ? `Sum: ${rarSum}`
-            : `Sum: ${rarSum}%`;
+        document.getElementById('rebal-rank-total').textContent = quotaSumText(cfg.mode, rankSum);
+        document.getElementById('rebal-rarity-total').textContent = quotaSumText(cfg.mode, rarSum);
 
         const effectiveCount = cfg.mode === 'flat'
             ? Math.max(rankSum, rarSum, cfg.targetCount)
@@ -665,35 +957,78 @@ export function initStudioToolsModals(ctx)
         const slots = BuildTargetSlots(rankCounts, rarCounts);
         const shortage = Math.max(0, slots.length - scoped.length);
         const surplus = Math.max(0, scoped.length - slots.length);
-        const rankLine =
-            Object.entries(rankCounts).filter(([, n]) => n > 0).map(([r, n]) => `R${r}: ${n}`).join(
-                ' · ',
-            ) || 'none';
-        const rarLine =
-            Object.entries(rarCounts).filter(([, n]) => n > 0).map(([k, n]) => `${k}: ${n}`).join(
-                ' · ',
-            ) || 'none';
+        const rankLine = countLine(
+            rankCounts,
+            ([rank, count]) =>
+                StudioText(
+                    'toolsDialogs.toolsModal.rankCount',
+                    { rank, count },
+                ),
+        );
+        const rarLine = countLine(
+            rarCounts,
+            ([rarity, count]) =>
+                StudioText(
+                    'toolsDialogs.toolsModal.rarityCount',
+                    { rarity, count },
+                ),
+        );
+        const target = targetNoun(rebalTarget);
         const notes = [];
         if (shortage > 0)
         {
             notes.push(
                 cfg.generateShortage
-                    ? `Will procedurally generate +${shortage} missing ${rebalTarget}.`
-                    : `Shortage of ${shortage} (generation disabled).`,
+                    ? StudioText(
+                        'toolsDialogs.toolsModal.willGenerate',
+                        {
+                            count: shortage,
+                            target,
+                        },
+                    )
+                    : StudioText(
+                        'toolsDialogs.toolsModal.shortage',
+                        { count: shortage },
+                    ),
             );
         }
         if (surplus > 0)
         {
             notes.push(
                 cfg.trimSurplus
-                    ? `Will trim ${surplus} surplus ${rebalTarget}.`
-                    : `${surplus} surplus ${rebalTarget} will remain untouched.`,
+                    ? StudioText(
+                        'toolsDialogs.toolsModal.willTrim',
+                        {
+                            count: surplus,
+                            target,
+                        },
+                    )
+                    : StudioText(
+                        'toolsDialogs.toolsModal.surplusKept',
+                        {
+                            count: surplus,
+                            target,
+                        },
+                    ),
             );
         }
         document.getElementById('rebal-preview-summary').textContent = [
-            `Scope: ${scoped.length} ${rebalTarget} -> Target slots: ${slots.length}`,
-            `Ranks:   ${rankLine}`,
-            `Rarity:  ${rarLine}`,
+            StudioText(
+                'toolsDialogs.toolsModal.summaryScope',
+                {
+                    count: scoped.length,
+                    target,
+                    slots: slots.length,
+                },
+            ),
+            StudioText(
+                'toolsDialogs.toolsModal.summaryRanks',
+                { line: rankLine },
+            ),
+            StudioText(
+                'toolsDialogs.toolsModal.summaryRarity',
+                { line: rarLine },
+            ),
             ...notes,
         ].join('\n');
     }
@@ -702,8 +1037,8 @@ export function initStudioToolsModals(ctx)
     {
         rebalTarget = target === 'items' ? 'items' : 'cards';
         document.getElementById('rebalance-modal-title').textContent = rebalTarget === 'cards'
-            ? 'Rebalance power: Cards'
-            : 'Rebalance power: Items';
+            ? StudioText('toolsDialogs.toolsModal.rebalanceCardsTitle')
+            : StudioText('toolsDialogs.toolsModal.rebalanceItemsTitle');
         document.getElementById('rebal-target-cards').classList.toggle(
             'is-active',
             rebalTarget === 'cards',
@@ -738,7 +1073,7 @@ export function initStudioToolsModals(ctx)
         balanceSelection = new Set(ids.filter(id => present.has(id)));
         if (!balanceSelection.size)
         {
-            toast('Select cards to rebalance power first.');
+            toast(StudioText('toolsDialogs.toolsModal.selectCardsFirst'));
             return;
         }
         setRebalanceTarget('cards');
@@ -755,7 +1090,7 @@ export function initStudioToolsModals(ctx)
         balanceItemSelection = new Set(keys.filter(key => present.has(key)));
         if (!balanceItemSelection.size)
         {
-            toast('Select an item to rebalance power first.');
+            toast(StudioText('toolsDialogs.toolsModal.selectItemFirst'));
             return;
         }
         setRebalanceTarget('items');
@@ -767,7 +1102,8 @@ export function initStudioToolsModals(ctx)
 
     function applyPoolRebalance()
     {
-        // Generation/trimming is an explicit Advanced pool operation; selected scopes always use staged editing.
+        // Generation/trimming is an explicit Advanced pool operation; selected scopes always
+        // use staged editing.
         if (
             !document.getElementById('rebal-pool-mode')?.checked
             || ['selected', 'current'].includes(document.getElementById('rebal-scope').value)
@@ -788,7 +1124,7 @@ export function initStudioToolsModals(ctx)
         }
         if (!scoped.length && !cfg.generateShortage)
         {
-            toast('No entries in scope to rebalance power.');
+            toast(StudioText('toolsDialogs.toolsModal.nothingInScope'));
             return;
         }
         let deckTarget = scope.startsWith('deck:')
@@ -799,7 +1135,7 @@ export function initStudioToolsModals(ctx)
             const view = resolveStudioDeck(state, scope.slice(5));
             if (!view)
             {
-                toast('This deck no longer exists. Choose a current scope.');
+                toast(StudioText('toolsDialogs.toolsModal.scopeDeckGone'));
                 return;
             }
             const slots = BuildTargetSlots(
@@ -857,11 +1193,7 @@ export function initStudioToolsModals(ctx)
             syncAllViews();
             saveDraft({ autoName: false });
             document.getElementById('rebalance-modal').close();
-            toast(
-                `Rebalanced power for ${res.report.tunedCount} cards${
-                    res.report.createdCount ? ` (+${res.report.createdCount} generated)` : ''
-                }${res.report.removedCount ? ` (-${res.report.removedCount} trimmed)` : ''}`,
-            );
+            toast(rebalancedText(res.report, rebalTarget));
         }
         else
         {
@@ -892,11 +1224,7 @@ export function initStudioToolsModals(ctx)
             syncAllViews();
             saveDraft({ autoName: false });
             document.getElementById('rebalance-modal').close();
-            toast(
-                `Rebalanced power for ${res.report.tunedCount} items${
-                    res.report.createdCount ? ` (+${res.report.createdCount} generated)` : ''
-                }${res.report.removedCount ? ` (-${res.report.removedCount} trimmed)` : ''}`,
-            );
+            toast(rebalancedText(res.report, rebalTarget));
         }
     }
 
@@ -907,8 +1235,8 @@ export function initStudioToolsModals(ctx)
     {
         genTarget = target === 'items' ? 'items' : 'cards';
         document.getElementById('generate-modal-title').textContent = genTarget === 'cards'
-            ? 'Batch Generate Cards'
-            : 'Batch Generate Items';
+            ? StudioText('toolsDialogs.toolsModal.generateCardsTitle')
+            : StudioText('toolsDialogs.toolsModal.generateItemsTitle');
         document.getElementById('gen-target-cards').classList.toggle(
             'is-active',
             genTarget === 'cards',
@@ -1009,7 +1337,13 @@ export function initStudioToolsModals(ctx)
             populateDeckAndClassDropdowns();
             saveDraft({ autoName: false });
             document.getElementById('generate-modal').close();
-            toast(`Generated ${cards.length} card(s)${deck ? ` into "${deck.name}"` : ''}`);
+            toast(StudioText(
+                'toolsDialogs.toolsModal.generatedCards',
+                {
+                    count: cards.length,
+                    into: intoDeckText(deck),
+                },
+            ));
         }
         else
         {
@@ -1050,7 +1384,13 @@ export function initStudioToolsModals(ctx)
             populateDeckAndClassDropdowns();
             saveDraft({ autoName: false });
             document.getElementById('generate-modal').close();
-            toast(`Generated ${items.length} item(s)${deck ? ` into "${deck.name}"` : ''}`);
+            toast(StudioText(
+                'toolsDialogs.toolsModal.generatedItems',
+                {
+                    count: items.length,
+                    into: intoDeckText(deck),
+                },
+            ));
         }
     }
 
@@ -1065,8 +1405,11 @@ export function initStudioToolsModals(ctx)
         if (badge)
         {
             badge.textContent = activeDeck
-                ? `Active deck list: ${activeDeck.name}`
-                : 'Active deck list: None (full pool)';
+                ? StudioText(
+                    'toolsDialogs.toolsModal.activeDeckBadge',
+                    { name: activeDeck.name },
+                )
+                : StudioText('toolsDialogs.toolsModal.activeDeckNone');
         }
 
         const clsList = document.getElementById('custom-classes-list');
@@ -1075,8 +1418,7 @@ export function initStudioToolsModals(ctx)
             clsList.innerHTML = '';
             if (!(state.customClasses || []).length)
             {
-                clsList.innerHTML =
-                    '<div class="studio-muted">No custom classes yet. Create one above to assign cards and decks to it.</div>';
+                clsList.innerHTML = mutedNote(StudioText('toolsDialogs.toolsModal.noClasses'));
             }
             else
             {
@@ -1091,14 +1433,12 @@ export function initStudioToolsModals(ctx)
             <div class="deck-row-head">
               <strong><span class="class-swatch" style="background:${esc(cls.tint)}"></span>${
                   esc(cls.name)
-              } <span class="studio-muted">(${esc(cls.id)} · ${cls.maxHp} HP)</span></strong>
-              <button type="button" class="s-btn s-btn-sm" data-del-class="${
-                  esc(cls.id)
-              }">Delete</button>
+              } <span class="studio-muted">${esc(classDetails(cls))}</span></strong>
+              <button type="button" class="s-btn s-btn-sm" data-del-class="${esc(cls.id)}">${
+                  esc(StudioText('toolsDialogs.toolsModal.delete'))
+              }</button>
             </div>
-            <div class="studio-muted">${esc(cls.description || 'Custom class')}${
-                deck ? ` · Deck: ${esc(deck.name)}` : ''
-            }</div>
+            <div class="studio-muted">${esc(classDescription(cls, deck))}</div>
           `;
                     clsList.appendChild(row);
                 }
@@ -1111,8 +1451,7 @@ export function initStudioToolsModals(ctx)
             deckList.innerHTML = '';
             if (!(state.customDecks || []).length)
             {
-                deckList.innerHTML =
-                    '<div class="studio-muted">No custom decks yet. Create one above to group cards/items or drive the Sandbox.</div>';
+                deckList.innerHTML = mutedNote(StudioText('toolsDialogs.toolsModal.noDecks'));
             }
             else
             {
@@ -1122,7 +1461,10 @@ export function initStudioToolsModals(ctx)
                     const readOnly = !!resolveStudioDeck(state, deck.id)?.readOnly;
                     const row = document.createElement('div');
                     row.className = 'deck-row-card' + (deck.isActiveDeckList ? ' is-active' : '');
-                    const clsOptions = `<option value="">Unassigned</option>`
+                    const clsOptions =
+                        `<option value="">${
+                            esc(StudioText('toolsDialogs.toolsModal.unassigned'))
+                        }</option>`
                         + classes.map((c) =>
                             `<option value="${esc(c.id)}"${
                                 deck.assignedClassId === c.id ? ' selected' : ''
@@ -1130,31 +1472,31 @@ export function initStudioToolsModals(ctx)
                         ).join('');
                     row.innerHTML = `
             <div class="deck-row-head">
-              <strong>${esc(deck.name)} ${
-                  deck.isActiveDeckList ? '<span class="badge">Active List</span>' : ''
-              }</strong>
-              <span class="studio-muted">${deck.cardIds.length} cards · ${deck.itemKeys.length} items</span>
+              <strong>${esc(deck.name)} ${deck.isActiveDeckList ? activeListBadge() : ''}</strong>
+              <span class="studio-muted">${esc(deckCounts(deck))}</span>
             </div>
             <div class="deck-row-actions">
-              <select data-assign-deck="${esc(deck.id)}" aria-label="Assign deck to class"${
-                  readOnly ? ' disabled' : ''
-              }>${clsOptions}</select>
+              <select data-assign-deck="${esc(deck.id)}" aria-label="${
+                  esc(StudioText('toolsDialogs.toolsModal.assignDeckLabel'))
+              }"${readOnly ? ' disabled' : ''}>${clsOptions}</select>
               <button type="button" class="s-btn s-btn-sm" data-active-deck="${esc(deck.id)}">${
-                  deck.isActiveDeckList ? 'Clear Active' : 'Set Active List'
+                  esc(activeToggleLabel(deck))
               }</button>
               <button type="button" class="s-btn s-btn-sm" data-add-selected="${
                   esc(deck.id)
               }" title="${
                   readOnly
                       ? esc(READ_ONLY_DECK_MESSAGE)
-                      : 'Add the currently selected card &amp; item to this deck'
-              }"${readOnly ? ' disabled' : ''}>+ Add Selected</button>
-              <button type="button" class="s-btn s-btn-sm" data-export-deck="${
-                  esc(deck.id)
-              }">Export JSON</button>
+                      : esc(StudioText('toolsDialogs.toolsModal.addSelectedTitle'))
+              }"${readOnly ? ' disabled' : ''}>${
+                  esc(StudioText('toolsDialogs.toolsModal.addSelected'))
+              }</button>
+              <button type="button" class="s-btn s-btn-sm" data-export-deck="${esc(deck.id)}">${
+                  esc(StudioText('toolsDialogs.toolsModal.exportJson'))
+              }</button>
               <button type="button" class="s-btn s-btn-sm" data-del-deck="${esc(deck.id)}"${
                   readOnly ? ' disabled' : ''
-              }>Delete</button>
+              }>${esc(StudioText('toolsDialogs.toolsModal.delete'))}</button>
             </div>
             ${readOnly ? `<p class="studio-muted">${esc(READ_ONLY_DECK_MESSAGE)}</p>` : ''}
           `;
@@ -1206,18 +1548,30 @@ export function initStudioToolsModals(ctx)
     {
         const entries = scopedEntriesForRebalance();
         const bundle = buildStudioBundle({
-            name: `Rebalanced ${rebalTarget}`,
+            name: StudioText(
+                'toolsDialogs.toolsModal.rebalancedBundleName',
+                { target: targetNoun(rebalTarget) },
+            ),
             cards: rebalTarget === 'cards' ? entries : null,
             items: rebalTarget === 'items' ? entries : null,
             customClasses: state.customClasses || [],
             customDecks: state.customDecks || [],
         });
-        downloadJsonFile(`ashenspire-${rebalTarget}-list.json`, bundle);
-        toast(`Exported ${entries.length} ${rebalTarget} as JSON`);
+        downloadJsonFile(rebalancedListFileName(rebalTarget), bundle);
+        toast(StudioText(
+            'toolsDialogs.toolsModal.exportedEntries',
+            {
+                count: entries.length,
+                target: targetNoun(rebalTarget),
+            },
+        ));
     });
     document.getElementById('btn-rebal-save-repo')?.addEventListener(
         'click',
-        () => saveBundleToRepo(currentBundle('Rebalanced Studio Bundle')),
+        () =>
+            saveBundleToRepo(
+                currentBundle(StudioText('toolsDialogs.toolsModal.rebalancedStudioBundle')),
+            ),
     );
     wireFileLoadInput('input-rebal-load-json');
 
@@ -1299,7 +1653,7 @@ export function initStudioToolsModals(ctx)
         const name = document.getElementById('new-class-name').value.trim();
         if (!name)
         {
-            toast('Enter a class name first.');
+            toast(StudioText('toolsDialogs.toolsModal.enterClassName'));
             return;
         }
         pushHistory();
@@ -1319,7 +1673,10 @@ export function initStudioToolsModals(ctx)
         syncAllViews();
         renderDecksModal();
         saveDraft({ autoName: false });
-        toast(`Created custom class "${cls.name}"`);
+        toast(StudioText(
+            'toolsDialogs.toolsModal.createdClass',
+            { name: cls.name },
+        ));
     });
 
     document.getElementById('btn-create-deck')?.addEventListener('click', () =>
@@ -1327,7 +1684,7 @@ export function initStudioToolsModals(ctx)
         const name = document.getElementById('new-deck-name').value.trim();
         if (!name)
         {
-            toast('Enter a deck name first.');
+            toast(StudioText('toolsDialogs.toolsModal.enterDeckName'));
             return;
         }
         pushHistory();
@@ -1371,7 +1728,13 @@ export function initStudioToolsModals(ctx)
         syncAllViews();
         renderDecksModal();
         saveDraft({ autoName: false });
-        toast(`Created deck "${deck.name}" (${deck.cardIds.length} cards)`);
+        toast(StudioText(
+            'toolsDialogs.toolsModal.createdDeck',
+            {
+                name: deck.name,
+                count: deck.cardIds.length,
+            },
+        ));
     });
 
     document.getElementById('custom-classes-list')?.addEventListener('click', (e) =>
@@ -1390,7 +1753,10 @@ export function initStudioToolsModals(ctx)
         syncAllViews();
         renderDecksModal();
         saveDraft({ autoName: false });
-        toast(`Deleted custom class ${cid}`);
+        toast(StudioText(
+            'toolsDialogs.toolsModal.deletedClass',
+            { id: cid },
+        ));
     });
 
     document.getElementById('custom-decks-list')?.addEventListener('change', (e) =>
@@ -1417,7 +1783,14 @@ export function initStudioToolsModals(ctx)
         syncAllViews();
         renderDecksModal();
         saveDraft({ autoName: false });
-        toast(sel.value ? `Assigned deck to ${sel.value}` : 'Unassigned deck from class');
+        toast(
+            sel.value
+                ? StudioText(
+                    'toolsDialogs.toolsModal.assignedDeck',
+                    { classId: sel.value },
+                )
+                : StudioText('toolsDialogs.toolsModal.unassignedDeck'),
+        );
     });
 
     document.getElementById('custom-decks-list')?.addEventListener('click', (e) =>
@@ -1443,7 +1816,14 @@ export function initStudioToolsModals(ctx)
             syncAllViews();
             renderDecksModal();
             saveDraft({ autoName: false });
-            toast(nextId ? `Active deck list set to "${deck.name}"` : 'Cleared active deck list');
+            toast(
+                nextId
+                    ? StudioText(
+                        'toolsDialogs.toolsModal.activeDeckSet',
+                        { name: deck.name },
+                    )
+                    : StudioText('toolsDialogs.toolsModal.activeDeckCleared'),
+            );
             return;
         }
         const addBtn = e.target.closest('[data-add-selected]');
@@ -1455,25 +1835,22 @@ export function initStudioToolsModals(ctx)
                 return;
             }
             pushHistory();
-            const added = [];
-            if (state.selectedCardId && !deck.cardIds.includes(state.selectedCardId))
+            const addedCard = Boolean(state.selectedCardId)
+                && !deck.cardIds.includes(state.selectedCardId);
+            if (addedCard)
             {
                 deck.cardIds.push(state.selectedCardId);
-                added.push('card');
             }
-            if (state.selectedItemKey && !deck.itemKeys.includes(state.selectedItemKey))
+            const addedItem = Boolean(state.selectedItemKey)
+                && !deck.itemKeys.includes(state.selectedItemKey);
+            if (addedItem)
             {
                 deck.itemKeys.push(state.selectedItemKey);
-                added.push('item');
             }
             syncAllViews();
             renderDecksModal();
             saveDraft({ autoName: false });
-            toast(
-                added.length
-                    ? `Added selected ${added.join(' & ')} to "${deck.name}"`
-                    : `Selected card & item are already in "${deck.name}"`,
-            );
+            toast(addedSelectedText(addedCard, addedItem, deck.name));
             return;
         }
         const expBtn = e.target.closest('[data-export-deck]');
@@ -1495,8 +1872,11 @@ export function initStudioToolsModals(ctx)
                     : [],
                 customDecks: [deck],
             });
-            downloadJsonFile(`deck-${deck.id}.json`, bundle);
-            toast(`Exported "${deck.name}" as JSON`);
+            downloadJsonFile(deckFileName(deck.id), bundle);
+            toast(StudioText(
+                'toolsDialogs.toolsModal.exportedDeck',
+                { name: deck.name },
+            ));
             return;
         }
         const delBtn = e.target.closest('[data-del-deck]');
@@ -1516,21 +1896,22 @@ export function initStudioToolsModals(ctx)
             syncAllViews();
             renderDecksModal();
             saveDraft({ autoName: false });
-            toast('Deleted custom deck');
+            toast(StudioText('toolsDialogs.toolsModal.deletedDeck'));
         }
     });
 
     document.getElementById('btn-decks-export-json')?.addEventListener('click', () =>
     {
         downloadJsonFile(
-            'ashenspire-studio-bundle.json',
-            currentBundle('Score Studio Full Bundle'),
+            STUDIO_BUNDLE_FILE_NAME,
+            currentBundle(StudioText('toolsDialogs.toolsModal.fullBundleName')),
         );
-        toast('Exported full Studio bundle JSON');
+        toast(StudioText('toolsDialogs.toolsModal.exportedFullBundle'));
     });
     document.getElementById('btn-decks-save-repo')?.addEventListener(
         'click',
-        () => saveBundleToRepo(currentBundle('Score Studio Decks & Lists')),
+        () =>
+            saveBundleToRepo(currentBundle(StudioText('toolsDialogs.toolsModal.decksBundleName'))),
     );
     wireFileLoadInput('input-decks-load-json');
 
