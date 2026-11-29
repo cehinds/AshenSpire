@@ -53,20 +53,46 @@ function withoutBreakLines(lines)
     .filter(line => line);
 }
 
+function blockCarriesBreak(block)
+{
+  return Array.isArray(block?.effects) && block.effects.some(carriesBreak);
+}
+
+// One face block (a card, or its `upgrade`) without its Block break or the sentence naming it.
+function withoutBreakFace(block)
+{
+  if (!block || typeof block !== 'object')
+  {
+    return block;
+  }
+  const gated = { ...block };
+  if (Array.isArray(block.effects))
+  {
+    gated.effects = block.effects.map(withoutBreak);
+  }
+  if (block.textTemplate !== undefined)
+  {
+    gated.textTemplate = withoutBreakSentence(block.textTemplate);
+  }
+  if (block.faceTemplate)
+  {
+    gated.faceTemplate = withoutBreakLines(block.faceTemplate);
+  }
+  return gated;
+}
+
 /** The definition as the current rules show it: unchanged while the Block break applies. */
 export function GateBlockBreakFace(definition, context)
 {
-  const effects = definition?.effects;
-  if (!Array.isArray(effects) || !effects.some(carriesBreak) || BlockBreakBonusActive(context))
+  const breaks = blockCarriesBreak(definition) || blockCarriesBreak(definition?.upgrade);
+  if (!breaks || BlockBreakBonusActive(context))
   {
     return definition;
   }
-  return {
-    ...definition,
-    effects: effects.map(withoutBreak),
-    textTemplate: withoutBreakSentence(definition.textTemplate),
-    ...(definition.faceTemplate
-      ? { faceTemplate: withoutBreakLines(definition.faceTemplate) }
-      : {}),
-  };
+  const gated = withoutBreakFace(definition);
+  if (definition.upgrade)
+  {
+    gated.upgrade = withoutBreakFace(definition.upgrade);
+  }
+  return gated;
 }

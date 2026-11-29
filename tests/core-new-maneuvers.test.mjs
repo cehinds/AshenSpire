@@ -63,7 +63,10 @@ test('every new card resolves at base and upgraded with its authored SP cost, a 
     assert.equal(base.manaCost, 0, id);
     assert.equal(up.cost, base.cost, `${id}: the upgrade keeps its cost`);
     assert.ok(base.textTemplate && up.textTemplate, id);
-    assert.notDeepEqual(up.effects, base.effects, `${id}: the upgrade changes numbers`);
+    // The authored upgrade changes a number; a Block break it raises is hidden while Poise is off.
+    const authored = def(id);
+    const authoredUpgrade = { ...authored, ...authored.upgrade };
+    assert.notDeepEqual(authoredUpgrade.effects, authored.effects, `${id}: the upgrade changes numbers`);
     assert.deepEqual(up.keywords, base.keywords, `${id}: the upgrade keeps its keywords`);
   }
   for (const id of BASICS) assert.equal(def(id).rarity, 'common', id);
