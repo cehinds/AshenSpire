@@ -511,33 +511,31 @@
       <div class="sandbox-toolbar">
         <div class="ab-controls">
           <div class="studio-menu">
-            <button id="btn-slots" class="s-btn" aria-haspopup="true" aria-expanded="false" aria-controls="slots-menu">Slots ▾</button>
+            <button id="btn-slots" class="s-btn" aria-haspopup="true" aria-expanded="false" aria-controls="slots-menu" data-text="sandboxTab.slots.menu"></button>
             <div id="slots-menu" class="studio-menu-panel" hidden>
-              <button id="btn-slot-a-save" class="menu-item">Save to A</button>
-              <button id="btn-slot-a-load" class="menu-item">Load A</button>
+              <button id="btn-slot-a-save" class="menu-item" data-text="sandboxTab.slots.saveA"></button>
+              <button id="btn-slot-a-load" class="menu-item" data-text="sandboxTab.slots.loadA"></button>
               <hr />
-              <button id="btn-slot-b-save" class="menu-item">Save to B</button>
-              <button id="btn-slot-b-load" class="menu-item">Load B</button>
+              <button id="btn-slot-b-save" class="menu-item" data-text="sandboxTab.slots.saveB"></button>
+              <button id="btn-slot-b-load" class="menu-item" data-text="sandboxTab.slots.loadB"></button>
             </div>
           </div>
-          <span id="ab-active-label" class="studio-pill">Draft</span>
-          <button id="btn-apply-sandbox" class="s-btn">Apply</button>
+          <span id="ab-active-label" class="studio-pill" data-text="sandboxTab.slots.active"></span>
+          <button id="btn-apply-sandbox" class="s-btn" data-text="sandboxTab.slots.apply"></button>
         </div>
         <div class="scenario-controls">
-          <label>Class
-            <select id="sandbox-class">
-              <option value="reaver">Reaver</option>
-              <option value="rogue">Rogue</option>
-              <option value="starseer">Starseer</option>
-              <option value="herald">Herald</option>
+          <label data-text="sandboxTab.scenario.class"><select id="sandbox-class">
+              <option value="reaver" data-text="cardsTab.classes.reaver"></option>
+              <option value="rogue" data-text="cardsTab.classes.rogue"></option>
+              <option value="starseer" data-text="cardsTab.classes.starseer"></option>
+              <option value="herald" data-text="cardsTab.classes.herald"></option>
             </select>
           </label>
-          <label>Enemy
-            <select id="sandbox-enemy"></select>
+          <label data-text="sandboxTab.scenario.enemy"><select id="sandbox-enemy"></select>
           </label>
-          <button id="btn-sandbox-refill" class="s-btn" title="Top up SP and MP to test high-cost cards">Refill SP/MP</button>
-          <button id="btn-sandbox-reset" class="s-btn">Reset</button>
-          <button id="btn-sandbox-endturn" class="s-btn">End Turn</button>
+          <button id="btn-sandbox-refill" class="s-btn" data-text-title="sandboxTab.scenario.refillTip" data-text="sandboxTab.scenario.refill"></button>
+          <button id="btn-sandbox-reset" class="s-btn" data-text="sandboxTab.scenario.reset"></button>
+          <button id="btn-sandbox-endturn" class="s-btn" data-text="sandboxTab.scenario.endTurn"></button>
         </div>
       </div>
       <div class="sandbox-arena">
@@ -547,22 +545,22 @@
         </div>
         <details class="sandbox-hand-section studio-section" data-section="sandbox-hand" open>
           <summary class="section-head">
-            <h3>Hand: tap a card to play. Your edited card is first.</h3>
+            <h3 data-text="sandboxTab.arena.hand"></h3>
             <span id="sandbox-turn-info" class="studio-muted"></span>
           </summary>
           <div id="sandbox-hand" class="sandbox-hand"></div>
         </details>
         <details class="sandbox-log-section studio-section" data-section="sandbox-log" open>
-          <summary class="section-head"><h3>Combat Log</h3></summary>
+          <summary class="section-head"><h3 data-text="sandboxTab.arena.log"></h3></summary>
           <div id="sandbox-log" class="sandbox-log"></div>
         </details>
       </div>
     </section>
     <section id="tab-effects" class="studio-panel" role="tabpanel" aria-labelledby="effects-tab-button">
       <div class="effects-frame-toolbar">
-        <a href="tools/recipient-effects-runtime-preview.html" target="_blank" rel="noopener">Open standalone preview</a>
+        <a href="tools/recipient-effects-runtime-preview.html" target="_blank" rel="noopener" data-text="sandboxTab.effects.openPreview"></a>
       </div>
-      <iframe id="effects-timing-frame" title="Recipient effects timing editor" data-src="tools/recipient-effects-runtime-preview.html"></iframe>
+      <iframe id="effects-timing-frame" data-text-title="sandboxTab.effects.frame" data-src="tools/recipient-effects-runtime-preview.html"></iframe>
     </section>
     <section id="tab-content" class="studio-panel" role="tabpanel"></section>
   </main>
