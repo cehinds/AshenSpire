@@ -6,9 +6,13 @@ import {
     selectedCards,
 } from './cardSelection.js';
 import { deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
+import { StudioText } from './studioText.js';
 
 const label = text =>
-    String(text || 'other').replace(/[_-]/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase());
+    String(text || StudioText('gallery.deckList.otherGroup')).replace(/[_-]/g, ' ').replace(
+        /\b\w/g,
+        ch => ch.toUpperCase(),
+    );
 const unique = ids => [...new Set(ids || [])];
 export const isSubclassTemplate = deck => !!deck?.id?.startsWith('subclass-list.');
 
@@ -70,7 +74,7 @@ export function createDeckFromSelection(state, name, ids)
 {
     const cardIds = selectedCards(state.cards, ids).map(card => card.id);
     const deck = createCustomDeck(
-        { name: String(name || '').trim() || 'New deck', cardIds },
+        { name: String(name || '').trim() || StudioText('gallery.decks.defaultName'), cardIds },
         new Set((state.customDecks || []).map(row => row.id)),
     );
     return { deck, customDecks: [...(state.customDecks || []), deck] };
@@ -131,11 +135,11 @@ export function addSelectedItemsToDeck(decks, deckId, keys)
 {
     if (!(decks || []).some(deck => deck.id === deckId))
     {
-        throw new Error('Choose a deck first.');
+        throw new Error(StudioText('gallery.decks.chooseFirst'));
     }
     if (deckId.startsWith('subclass-list.'))
     {
-        throw new Error('Subclass lists are templates. Copy the template to a custom deck first.');
+        throw new Error(StudioText('gallery.deckList.templateItems'));
     }
     return decks.map(deck =>
         deck.id === deckId
@@ -148,11 +152,11 @@ export function removeSelectedItemsFromDeck(decks, deckId, keys)
 {
     if (!(decks || []).some(deck => deck.id === deckId))
     {
-        throw new Error('Choose a deck first.');
+        throw new Error(StudioText('gallery.decks.chooseFirst'));
     }
     if (deckId.startsWith('subclass-list.'))
     {
-        throw new Error('Choose a custom deck rather than a subclass template.');
+        throw new Error(StudioText('gallery.decks.chooseCustom'));
     }
     const wanted = new Set(keys || []);
     return decks.map(deck =>
@@ -166,7 +170,7 @@ export function createDeckFromItems(state, name, keys)
 {
     const available = new Set((state.items || []).map(item => item.key));
     const deck = createCustomDeck({
-        name: String(name || '').trim() || 'New deck',
+        name: String(name || '').trim() || StudioText('gallery.decks.defaultName'),
         itemKeys: unique(keys).filter(key => available.has(key)),
     }, new Set((state.customDecks || []).map(row => row.id)));
     return { deck, customDecks: [...(state.customDecks || []), deck] };
@@ -177,15 +181,88 @@ export function copyDeckList(state, deckId, name)
     const source = resolveStudioDeck(state, deckId);
     if (!source)
     {
-        throw new Error('Choose a deck to copy.');
+        throw new Error(StudioText('gallery.deckList.chooseCopy'));
     }
     const deck = createCustomDeck({
-        name: String(name || '').trim() || `${source.name} deck`,
+        name: String(name || '').trim()
+            || StudioText('gallery.deckList.copyName', { name: source.name }),
         cardIds: source.cardIds || [],
         itemKeys: source.itemKeys || [],
         assignedClassId: source.assignedClassId || null,
     }, new Set((state.customDecks || []).map(row => row.id)));
     return { deck, customDecks: [...(state.customDecks || []), deck] };
+}
+
+function nounFor(isItem)
+{
+    return isItem
+        ? StudioText('gallery.nouns.item')
+        : StudioText('gallery.nouns.card');
+}
+
+// The deck's size, then how many the search shows and how many are missing, when they apply.
+function deckCountText(view, noun, query, missing)
+{
+    const tokens = {
+        count: view.total,
+        noun,
+        shown: view.shown,
+        missing: missing.length,
+    };
+    const parts = [
+        view.total === 1
+            ? StudioText('gallery.deckList.countOne', tokens)
+            : StudioText('gallery.deckList.countMany', tokens),
+    ];
+    if (query)
+    {
+        parts.push(StudioText('gallery.deckList.countShown', tokens));
+    }
+    if (missing.length)
+    {
+        parts.push(StudioText('gallery.deckList.countMissing', tokens));
+    }
+    return parts.join('');
+}
+
+function createText(selectedCount, isItem)
+{
+    if (!selectedCount)
+    {
+        return StudioText('gallery.deckList.create');
+    }
+    return isItem
+        ? StudioText('gallery.deckList.createWithItem')
+        : StudioText('gallery.deckList.createWithSelection');
+}
+
+// A group's name with its shown count, and the full count when the search hides some.
+function groupHeading(group, shown, isItem)
+{
+    const name = isItem
+        ? label(group.kind)
+        : StudioText(
+            'gallery.deckList.cardGroup',
+            {
+                class: label(group.classId),
+                type: label(group.type),
+            },
+        );
+    const tokens = { name, count: shown, total: group.total };
+    return shown !== group.total
+        ? StudioText('gallery.deckList.groupPartial', tokens)
+        : StudioText('gallery.deckList.group', tokens);
+}
+
+function emptyText(view, noun)
+{
+    if (!view.deck)
+    {
+        return StudioText('gallery.deckList.emptyNoDeck', { noun });
+    }
+    return view.total
+        ? StudioText('gallery.deckList.emptyNoMatch', { noun })
+        : StudioText('gallery.deckList.emptyDeck', { noun });
 }
 
 export function initDeckListPanel(ctx)
@@ -194,14 +271,39 @@ export function initDeckListPanel(ctx)
     const document = ctx.document || globalThis.document;
     const element = document.createElement('section');
     element.className = 'deck-list-panel';
-    element.setAttribute('aria-label', 'Deck lists');
-    element.innerHTML =
-        `<div class="deck-list-heading"><h3>Deck lists</h3><button type="button" class="s-btn s-btn-sm" data-deck-manage>Manage decks…</button></div>
-    <label class="deck-list-field">Deck <select data-deck-select aria-label="Deck list"></select></label>
-    <div class="deck-list-create"><label class="deck-list-field">New deck name <input data-deck-name placeholder="New deck name" maxlength="80" /></label><button type="button" class="s-btn" data-deck-create>Create deck</button></div>
-    <div class="deck-list-actions"><button type="button" class="s-btn" data-deck-add>Add selected cards</button><button type="button" class="s-btn" data-deck-remove-selected>Remove selected cards</button><button type="button" class="s-btn" data-deck-copy>Copy template to a deck</button><button type="button" class="s-btn s-btn-sm" data-deck-select-shown>Select shown cards</button></div>
+    element.setAttribute('aria-label', StudioText('gallery.deckList.label'));
+    element.innerHTML = `<div class="deck-list-heading"><h3>${
+        StudioText('gallery.deckList.heading')
+    }</h3><button type="button" class="s-btn s-btn-sm" data-deck-manage>${
+        StudioText('gallery.deckList.manage')
+    }</button></div>
+    <label class="deck-list-field">${
+        StudioText('gallery.deckList.deck')
+    }<select data-deck-select aria-label="${
+        StudioText('gallery.deckList.deckLabel')
+    }"></select></label>
+    <div class="deck-list-create"><label class="deck-list-field">${
+        StudioText('gallery.deckList.newName')
+    }<input data-deck-name placeholder="${
+        StudioText('gallery.deckList.newNamePlaceholder')
+    }" maxlength="80" /></label><button type="button" class="s-btn" data-deck-create>${
+        StudioText('gallery.deckList.create')
+    }</button></div>
+    <div class="deck-list-actions"><button type="button" class="s-btn" data-deck-add>${
+        StudioText('gallery.deckList.addCards')
+    }</button><button type="button" class="s-btn" data-deck-remove-selected>${
+        StudioText('gallery.deckList.removeCards')
+    }</button><button type="button" class="s-btn" data-deck-copy>${
+        StudioText('gallery.deckList.copyTemplate')
+    }</button><button type="button" class="s-btn s-btn-sm" data-deck-select-shown>${
+        StudioText('gallery.deckList.selectShown')
+    }</button></div>
     <p class="studio-muted deck-list-note" data-deck-note></p>
-    <label class="deck-list-field">Find in this deck <input type="search" data-deck-search placeholder="Name, class, type, rarity…" /></label>
+    <label class="deck-list-field">${
+        StudioText('gallery.deckList.find')
+    }<input type="search" data-deck-search placeholder="${
+        StudioText('gallery.deckList.searchCards')
+    }" /></label>
     <output class="deck-list-count" data-deck-count aria-live="polite"></output><div class="deck-list-groups" data-deck-groups></div>`;
     const el = selector => element.querySelector(selector);
     const select = el('[data-deck-select]'),
@@ -234,9 +336,14 @@ export function initDeckListPanel(ctx)
         activeDeckId = result.deck.id;
         el('[data-deck-name]').value = '';
         changed();
-        ctx.toast?.(
-            `Created ${result.deck.name} with ${result.deck.cardIds.length} card(s) and ${result.deck.itemKeys.length} item(s).`,
-        );
+        ctx.toast?.(StudioText(
+            'gallery.deckList.created',
+            {
+                name: result.deck.name,
+                cards: result.deck.cardIds.length,
+                items: result.deck.itemKeys.length,
+            },
+        ));
     }
     function create(name, ids)
     {
@@ -267,13 +374,19 @@ export function initDeckListPanel(ctx)
         name.textContent = card.name;
         const details = document.createElement('span');
         details.className = 'deck-list-card-details';
+        const rarity = label(card.rarity || 'common');
         details.textContent = isItem
-            ? `${label(card.kind)} · ${label(card.rarity || 'common')}`
-            : `${card.staminaCost ?? card.cost ?? 0} SP · ${card.manaCost ?? 0} MP · ${
-                label(card.rarity || 'common')
-            }`;
+            ? StudioText('gallery.deckList.itemDetails', { kind: label(card.kind), rarity })
+            : StudioText(
+                'gallery.deckList.cardDetails',
+                {
+                    sp: card.staminaCost ?? card.cost ?? 0,
+                    mp: card.manaCost ?? 0,
+                    rarity,
+                },
+            );
         main.append(name, details);
-        main.title = `Inspect ${card.name}`;
+        main.title = StudioText('gallery.deckList.inspect', { name: card.name });
         if (id === (isItem ? state.selectedItemKey : state.selectedCardId))
         {
             row.classList.add('is-current');
@@ -299,8 +412,11 @@ export function initDeckListPanel(ctx)
             const remove = document.createElement('button');
             remove.type = 'button';
             remove.className = 's-btn s-btn-sm deck-list-remove';
-            remove.textContent = 'Remove';
-            remove.setAttribute('aria-label', `Remove ${card.name} from ${deck.name}`);
+            remove.textContent = StudioText('gallery.deckList.remove');
+            remove.setAttribute(
+                'aria-label',
+                StudioText('gallery.deckList.removeLabel', { card: card.name, deck: deck.name }),
+            );
             remove.addEventListener('click', () =>
             {
                 try
@@ -311,7 +427,12 @@ export function initDeckListPanel(ctx)
                     ctx.pushHistory();
                     state.customDecks = decks;
                     changed();
-                    ctx.toast?.(`Removed ${card.name} from ${deck.name}.`);
+                    ctx.toast?.(
+                        StudioText('gallery.deckList.removed', {
+                            card: card.name,
+                            deck: deck.name,
+                        }),
+                    );
                 }
                 catch (error)
                 {
@@ -324,7 +445,11 @@ export function initDeckListPanel(ctx)
     }
     function refresh()
     {
-        const mode = context(), isItem = mode === 'items', noun = isItem ? 'item' : 'card';
+        const mode = context();
+        const isItem = mode === 'items';
+        const noun = isItem
+            ? StudioText('gallery.nouns.item')
+            : StudioText('gallery.nouns.card');
         if (mode !== previousContext)
         {
             search.value = '';
@@ -341,9 +466,14 @@ export function initDeckListPanel(ctx)
         {
             const option = document.createElement('option');
             option.value = row.value;
-            option.textContent = `${row.label} (${
-                isItem ? row.itemCount : row.cardCount
-            } ${noun}s)`;
+            option.textContent = StudioText(
+                'gallery.deckList.option',
+                {
+                    label: row.label,
+                    count: isItem ? row.itemCount : row.cardCount,
+                    noun,
+                },
+            );
             if (!row.group)
             {
                 select.append(option);
@@ -368,32 +498,30 @@ export function initDeckListPanel(ctx)
             selected = selectionIds();
         const missing = isItem ? view.missingKeys : view.missingIds;
         el('[data-deck-count]').textContent = view.deck
-            ? `${view.total} ${noun}${view.total === 1 ? '' : 's'}${
-                search.value ? ` · ${view.shown} shown` : ''
-            }${missing.length ? ` · ${missing.length} unavailable` : ''}`
-            : 'Create a deck or open a subclass template.';
+            ? deckCountText(view, noun, search.value, missing)
+            : StudioText('gallery.deckList.noDeck');
         el('[data-deck-note]').textContent = readonly
-            ? 'Class view · read only. Copy it to a custom deck to edit membership; the copy keeps both cards and items.'
-            : `Rows open ${noun} properties. Removing a row changes only this deck; the ${noun} stays in the gallery.`;
-        search.placeholder = isItem ? 'Name, kind, rarity…' : 'Name, class, type, rarity…';
+            ? StudioText('gallery.deckList.readOnlyNote')
+            : StudioText('gallery.deckList.rowsNote', { noun });
+        search.placeholder = isItem
+            ? StudioText('gallery.deckList.searchItems')
+            : StudioText('gallery.deckList.searchCards');
         const add = el('[data-deck-add]');
         add.disabled = !view.deck || readonly || !selected.length;
         add.hidden = !selected.length;
         add.textContent = selected.length
-            ? `Add ${selected.length} selected ${noun}(s)`
-            : `Add selected ${noun}s`;
+            ? StudioText('gallery.deckList.addCount', { count: selected.length, noun })
+            : StudioText('gallery.deckList.addAll', { noun });
         const removeSelected = el('[data-deck-remove-selected]');
         removeSelected.disabled = !view.deck || readonly || !selected.length;
         removeSelected.hidden = !selected.length;
-        removeSelected.textContent = `Remove selected ${noun}s`;
+        removeSelected.textContent = StudioText('gallery.deckList.removeAll', { noun });
         el('[data-deck-copy]').hidden = !readonly;
-        el('[data-deck-copy]').textContent = 'Copy to custom deck';
+        el('[data-deck-copy]').textContent = StudioText('gallery.deckList.copy');
         el('[data-deck-select-shown]').disabled = !view.shown
             || !(ctx.selectCards || ctx.setSelectedCardIds);
         el('[data-deck-select-shown]').hidden = isItem;
-        el('[data-deck-create]').textContent = selected.length
-            ? (isItem ? 'Create with item' : 'Create with selection')
-            : 'Create deck';
+        el('[data-deck-create]').textContent = createText(selected.length, isItem);
         groups.replaceChildren();
         for (const group of view.groups)
         {
@@ -401,9 +529,7 @@ export function initDeckListPanel(ctx)
             section.className = 'deck-list-group';
             const members = isItem ? group.items : group.cards;
             const heading = document.createElement('h4');
-            heading.textContent = `${
-                isItem ? label(group.kind) : `${label(group.classId)} · ${label(group.type)}`
-            } (${members.length}${members.length !== group.total ? `/${group.total}` : ''})`;
+            heading.textContent = groupHeading(group, members.length, isItem);
             section.append(heading);
             for (const card of members)
             {
@@ -415,20 +541,17 @@ export function initDeckListPanel(ctx)
         {
             const empty = document.createElement('p');
             empty.className = 'studio-muted';
-            empty.textContent = !view.deck
-                ? `Select gallery ${noun}s and create a deck here.`
-                : view.total
-                ? `No matching ${noun}s in this deck.`
-                : `This deck has no ${noun}s. Select gallery ${noun}s, then Add selected ${noun}s.`;
+            empty.textContent = emptyText(view, noun);
             groups.append(empty);
         }
         if (missing.length)
         {
             const note = document.createElement('p');
             note.className = 'studio-muted';
-            note.textContent = `Unavailable ${isItem ? 'item keys' : 'card IDs'}: ${
-                missing.join(', ')
-            }`;
+            const list = missing.join(StudioText('gallery.deckList.listSeparator'));
+            note.textContent = isItem
+                ? StudioText('gallery.deckList.missingItems', { list })
+                : StudioText('gallery.deckList.missingCards', { list });
             groups.append(note);
         }
     }
@@ -477,7 +600,10 @@ export function initDeckListPanel(ctx)
             ctx.pushHistory();
             state.customDecks = decks;
             changed();
-            ctx.toast?.(`Added ${ids.length} selected ${isItem ? 'item' : 'card'}(s) to the deck.`);
+            ctx.toast?.(StudioText(
+                'gallery.deckList.addedToDeck',
+                { count: ids.length, noun: nounFor(isItem) },
+            ));
         }
         catch (error)
         {
@@ -500,7 +626,7 @@ export function initDeckListPanel(ctx)
             ctx.pushHistory();
             state.customDecks = decks;
             changed();
-            ctx.toast?.(`Removed selected ${isItem ? 'items' : 'cards'} from this deck.`);
+            ctx.toast?.(StudioText('gallery.deckList.removedFromDeck', { noun: nounFor(isItem) }));
         }
         catch (error)
         {
