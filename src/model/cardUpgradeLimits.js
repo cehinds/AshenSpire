@@ -11,7 +11,7 @@ import { OfferSalted } from './upgradeOffer.js';
 import { ActNodeUpgradeStock, NodeScheduleKey } from './actSeedSchedule.js';
 import { EffectiveTier } from './tierUnlocks.js';
 import { GetActiveScoring } from './activeScoring.js';
-import { staticCardTokens } from './playingCard.js';
+import { PrepareStaticCardTokenReader } from './playingCard.js';
 // Upgrade planning is reached while these engine/model cycles initialize in
 // the classic bundle. Read the pure receipt dependencies only when invoked.
 import * as Offense from './profileDamageOffense.js';
@@ -151,7 +151,13 @@ function checkDamageUpgrade(run, registries, rank, ranked, projectionScope)
   {
     return undefined;
   }
-  const tokens = (def, atRank) => staticCardTokens(RankedCard(def, atRank), registries, run);
+  // One synchronous roll reads one unchanged run, so its face context is prepared once.
+  let readTokens;
+  const tokens = (def, atRank) =>
+  {
+    readTokens ||= PrepareStaticCardTokenReader(registries, run);
+    return readTokens(RankedCard(def, atRank));
+  };
   let before;
   let intrinsicBefore;
   let receiptContext;
