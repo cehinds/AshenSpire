@@ -9,6 +9,7 @@ import * as Actions from './actions.js';
 import * as Matchups from './combatMatchups.js';
 import * as Counter from './counterRule.js';
 import { EvadeSpendPlan } from './stanceHit.js';
+import { PreviewHitBlocked, PreventedHitReceipt } from './previewPrevention.js';
 import { reconcileWardBlock } from '../model/blockPresentation.js';
 import { reflectReturned } from './guardStacks.js';
 import * as Blight from './ashenBlight.js';
@@ -240,67 +241,6 @@ export function SpendPreviewEvade(defender) {
   if (plan.stack && evade) defender.statuses = { ...defender.statuses, evade: { ...evade, stacks: evade.stacks - 1 } };
 }
 
-// Spends one detached stack as ResolvePrevention does live, so a later action meets one fewer.
-function spendPreviewPrevention(defender, prevention)
-{
-  const held = defender.statuses[prevention];
-  defender.statuses = {
-    ...defender.statuses,
-    [prevention]: {
-      ...held,
-      stacks: held.stacks - 1,
-    },
-  };
-}
-
-/**
- * The prevention one action of `source` meets in this detached state, spending its stack once:
- * later hits and damage effects of the same action reuse it, as applyProfilePrevention does.
- */
-export function PreviewActionPrevention(state, ctx, source, carrier, amount)
-{
-  const { defender } = state;
-  const earlier = state.prevention;
-  if (earlier?.source === source)
-  {
-    return earlier.status;
-  }
-  const status = defender && Matchups.PreventionFor(ctx, defender, carrier, amount);
-  if (!status)
-  {
-    return null;
-  }
-  spendPreviewPrevention(defender, status);
-  state.prevention = {
-    source,
-    status,
-  };
-  return status;
-}
-
-// The whole action is avoided: every hit lands for 0, as applyProfilePrevention resolves it.
-function preventedPreview(target, prevention, hitCount)
-{
-  return {
-    damageReceipt: damageReceipt(target?.id, []),
-    damage: 0,
-    hits: hitCount,
-    hitDamages: Array(hitCount).fill(0),
-    totalDamage: 0,
-    hpLoss: 0,
-    attackerDead: false,
-    poiseLoss: 0,
-    poiseBreaks: false,
-    hitChance: 1,
-    uncertain: false,
-    hpLossBounds: [
-      0,
-      0,
-    ],
-    prevention,
-  };
-}
-
 /** Pure per-hit threat before Block; only detached tactical defense is spent. */
 export function previewDamageHits(ctx, source, target, base, tags, carrier, hits = 1, state = null) {
   const local = state || damagePreviewState(ctx, target);
@@ -312,12 +252,6 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
     if (local.attackerSource !== source) { local.attackerSource = source; local.attacker = cloneDetachedAttacker(source); }
     const attacker = local.attacker;
     const previewCtx = bindDetachedAttacker(local.previewCtx, source, attacker);
-    const hitCount = Math.max(0, Math.floor(hits));
-    const prevention = PreviewActionPrevention(local, previewCtx, source, carrier, base * hitCount);
-    if (prevention)
-    {
-      return preventedPreview(target, prevention, hitCount);
-    }
     // A target holding a Counter that beats this hit adds Block to itself before the hit is absorbed (SPEC §17), as applyProfileDamage does:
     // the face names the HP the play will cost, so the preview grants that Block too. An intent's own state has already granted it (counterBlocked).
     const counterPlan = defender?.combatCounter && fixCoreEnabled(ctx) && !local.counterBlocked && defender !== source && defender.kind !== source?.kind
@@ -325,6 +259,17 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
     let counterAnswered = false;
     const poiseStart = defender?.persistentPoise?.value ?? 0;
     for (let hit = 0; hit < Math.max(0, Math.floor(hits)); hit++) {
+      const blocked = PreviewHitBlocked(local, defender, previewCtx, {
+        source,
+        attacker,
+        carrier,
+        amount: base,
+      });
+      if (blocked)
+      {
+        receipts.push(PreventedHitReceipt(blocked));
+        continue;
+      }
       if (counterPlan && !counterAnswered && !Counter.counterReturnSpent(defender)) {
         const probe = ProfileCombat.profileDamageReceipt(previewCtx, attacker || source, defender, base, carrier, { forecast: true });
         const bonus = Counter.counterBlockBonus(previewCtx, counterPlan, hit, probe.damageReceipt?.hits?.[0]?.incoming);
@@ -370,6 +315,7 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
       poiseLoss: modern ? Math.max(0, poiseStart - (defender?.persistentPoise?.value ?? 0)) : 0,
       poiseBreaks: modern && poiseStart > 0 && defender?.persistentPoise?.value === 0,
       hitChance: receipts[0]?.hitChance ?? 1, uncertain: receipts.some(receipt => receipt.uncertain),
+      prevention: receipts.find(receipt => receipt.prevention)?.prevention ?? null,
       hpLossBounds: modern ? [rawTotal, rawTotal]
         : [receipts.reduce((sum, receipt) => sum + receipt.hpLossBounds[0], 0), receipts.reduce((sum, receipt) => sum + receipt.hpLossBounds[1], 0)] };
   }

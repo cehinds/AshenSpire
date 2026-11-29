@@ -22,6 +22,7 @@ import { counterstrikeAmount, counterstrikePct, stanceManeuverOf } from './comba
 import * as Actions from './actions.js';
 import { spendPersistentWard } from './combatStatusControl.js';
 import * as Ratings from './combatRatings.js';
+import { ResolveProfileContacts } from './profileHitPrevention.js';
 
 // A prevented action is avoided for certain, as previewAvoidance reports it.
 const PREVENTED_CHANCE = 100;
@@ -707,26 +708,6 @@ function unpreventedAvoidance()
   return { chance: 0 };
 }
 
-// Profile combat never reaches resolveAvoidance, so a connected action spends Invulnerability
-// or Decoy here, before any Counter is consumed.
-function applyProfilePrevention(ctx, source, target, receipt)
-{
-  const prevented = Avoidance.ResolvePrevention(
-    ctx,
-    source,
-    target,
-    receipt.profile,
-    receipt.amount,
-  );
-  if (!prevented)
-  {
-    return;
-  }
-  receipt.avoidance = prevented;
-  receipt.avoided = true;
-  receipt.connected = false;
-}
-
 /** Consume preparation once, before a seeded action-wide avoidance decision. */
 export function beginTacticalAction(ctx, source, target, carrier, contacts = [], options = {}) {
   if (options.receipt?.begun) return options.receipt;
@@ -734,7 +715,7 @@ export function beginTacticalAction(ctx, source, target, carrier, contacts = [],
   receipt.begun = true;
   if (configuredCombat(ctx))
   {
-    // The previewed prevention is a forecast; applyProfilePrevention sets it once a stack is spent.
+    // The previewed prevention is a forecast; ResolveProfileContacts sets it once a stack is spent.
     receipt.avoidance = unpreventedAvoidance();
   }
   // An insight contest replaces the hit roll (SPEC §17 Contests): one seeded contest per target per card play.
@@ -754,26 +735,7 @@ export function beginTacticalAction(ctx, source, target, carrier, contacts = [],
     return receipt;
   }
   if (configuredCombat(ctx)) {
-    if (fixCoreEnabled(ctx)) {
-      const hit = Hit.resolveAttackHit(ctx, source, target, carrier);
-      receipt.counterAttack = hit;
-      receipt.avoided = hit ? !hit.hit : false;
-      // Owner, 2026-11-14 (hitRoll off): a multi-hit attack is evaded hit by hit, each hit spending one Evade stack. The first
-      // hit was decided above; each later damaging contact asks again, and the action is avoided only when every hit was.
-      if (hit?.noRoll && hit.inRange) {
-        const damaging = contacts.map((contact, index) => contact.effect ? -1 : index).filter(index => index >= 0);
-        if (damaging.length > 1) {
-          receipt.contactHits = {};
-          damaging.forEach((index, order) => { receipt.contactHits[index] = order === 0 ? hit.hit : Hit.resolveAttackHit(ctx, source, target, carrier)?.hit !== false; });
-          receipt.avoided = damaging.every(index => !receipt.contactHits[index]);
-        }
-      }
-      receipt.connected = !receipt.avoided;
-    }
-    if (!receipt.avoided)
-    {
-      applyProfilePrevention(ctx, source, target, receipt);
-    }
+    ResolveProfileContacts(ctx, source, target, carrier, contacts, receipt);
     if (receipt.counterEligible && !receipt.avoided && !CounterStackRule(ctx, target)) {
       target.combatCounter.charges = 0;
     SpendEnemyCounterBadge(ctx, target);

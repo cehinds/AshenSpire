@@ -1,5 +1,6 @@
 import * as ProfileCombat from './gameProfileCombat.js';
 import * as Damage from './combatDamagePreview.js';
+import { PreviewHitBlocked } from './previewPrevention.js';
 import * as Actions from './actions.js';
 import * as Matchups from './combatMatchups.js';
 import * as Tactics from './combatCardTactics.js';
@@ -54,13 +55,6 @@ function decayAtTurnStart(ctx, enemy) {
 // moveEngagement changes where the enemy stands, which this forecast does not model (it never did).
 const NEUTRAL_EFFECT_OPS = new Set(['addCard', 'moveEngagement']);
 const PLAYER_POOL_OPS = new Set(['poiseDamage', 'wardDamage']);
-// A move Invulnerability or Decoy prevents costs no HP and lands no hit.
-const PREVENTED_BOUNDS = Object.freeze({
-  min: 0,
-  max: 0,
-  hitChance: 0,
-  expected: 0,
-});
 const APPLIED_EFFECT_OPS = new Set(['applyStatus', 'buildup', 'removeStatus', 'block', 'gainBlock', 'gainBarrier', 'heal', 'applyReflect', 'gainCounterStacks']);
 
 // Restores an entity object in place (the previewed state is shared by reference with its callers).
@@ -186,6 +180,30 @@ function PoiseLabelled(poise) {
   return { ...poise, label };
 }
 
+// The forecast row after a hit Invulnerability or Decoy blocks (no HP lost, none landed), or null.
+// Each row keeps its own verdict, so a per-action block covers that row's later hits only.
+function blockedHitRow(ctx, source, state, carrier, amount, targetKey)
+{
+  const target = structuredClone(state.target);
+  const memo = { prevention: state.prevention };
+  const blocked = PreviewHitBlocked(memo, target, ctx, {
+    source,
+    attacker: state.attacker || source,
+    carrier,
+    amount,
+  });
+  if (!blocked)
+  {
+    return null;
+  }
+  return {
+    ...state,
+    target,
+    key: targetKey(target),
+    prevention: memo.prevention,
+  };
+}
+
 function damageBounds(combat, enemy, move, base, hits, neutral, action = null, own = null) {
   const { ctx, player, source } = detached(combat, enemy, neutral);
   const effect = move.effects?.find(row => row.op === 'damage');
@@ -215,12 +233,6 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
       advance = advanceThroughEarlierEnemies(ctx, source, state, own?.moves);
     });
     if (advance === 'precedingActionUncertain' || (advance === 'stop' && own)) return null;
-    // This move is its own action, so an earlier move's verdict does not carry into it.
-    prepared.prevention = null;
-    if (Damage.PreviewActionPrevention(prepared, ctx, source, carrier, base * hits))
-    {
-      return { ...PREVENTED_BOUNDS };
-    }
     // Owner, 2026-11-14: the shown number is the HP the player loses if the move resolved now (receipt.hpLoss): after the player's Block, Poise, stance,
     // Reflect and Evade, carried hit to hit. Supersedes the 2026-11-03 raw hit. `landed` counts the hits that connected so the displayed range ignores misses.
     const poiseStart = prepared.defender?.persistentPoise?.value ?? null;
@@ -240,6 +252,12 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
         const hitCarrier = hit > 0
           ? ProfileCombat.StripFlatBreakCarrier(carrier)
           : carrier;
+        const blocked = blockedHitRow(ctx, source, state, hitCarrier, base, targetKey);
+        if (blocked)
+        {
+          add(blocked);
+          continue;
+        }
         const receipt = ProfileCombat.profileDamageReceipt(
           ctx,
           state.attacker || source,
@@ -252,7 +270,17 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
         Damage.applyReceiptToPreviewTarget(ctx, landed, receipt, state.attacker || source);
         const attacker = Damage.cloneDetachedAttacker(state.attacker);
         Damage.PreviewHitReturns(ctx, attacker, landed, receipt, carrier);
-        add({ attacker, target: landed, key: targetKey(landed) + `|${attacker?.hp}|${attacker?.combatStance}|${attacker?.persistentPoise?.value}|${JSON.stringify(attacker?.statuses)}`, loss: state.loss + receipt.hpLoss, landed: state.landed + 1, probability: state.probability * receipt.hitChance });
+        const attackerKey = `|${attacker?.hp}|${attacker?.combatStance}`
+          + `|${attacker?.persistentPoise?.value}|${JSON.stringify(attacker?.statuses)}`;
+        add({
+          attacker,
+          target: landed,
+          key: targetKey(landed) + attackerKey,
+          loss: state.loss + receipt.hpLoss,
+          landed: state.landed + 1,
+          probability: state.probability * receipt.hitChance,
+          prevention: state.prevention,
+        });
         // A hit Evade cancels spends one stack, so the next hit of the same move meets one stack fewer, as live does.
         const missed = receipt.evaded ? structuredClone(state.target) : state.target;
         if (receipt.evaded) Damage.SpendPreviewEvade(missed);
