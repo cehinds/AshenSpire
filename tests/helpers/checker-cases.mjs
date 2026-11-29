@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const CASES_URL = new URL('../fixtures/checker-cases.json', import.meta.url);
+const CASES_PATH = fileURLToPath(new URL('../fixtures/checker-cases.json', import.meta.url));
 const TEMP_PREFIX = 'checker-case-';
 const TEXT_ENCODING = 'utf8';
 const JSON_INDENT = 2;
@@ -43,7 +43,7 @@ function patchedCopy(directory, name, path, patch)
 
 export function LoadCheckerCases()
 {
-  return JSON.parse(readFileSync(CASES_URL, TEXT_ENCODING));
+  return JSON.parse(readFileSync(CASES_PATH, TEXT_ENCODING));
 }
 
 // Runs `body(configs)` with each patched config swapped for its temp copy, then removes the copies.
