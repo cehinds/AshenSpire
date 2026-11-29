@@ -11,7 +11,8 @@ import {
 } from '../tools/content-editor-string-usage.mjs';
 
 const FIXTURE_URL = new URL('./fixtures/content-editor-wording.json', import.meta.url);
-const SOURCE = JSON.parse(readFileSync(FIXTURE_URL, 'utf8')).source;
+const FIXTURE_PATH = fileURLToPath(FIXTURE_URL);
+const SOURCE = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8')).source;
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 test('calls are read with their tokens; spreads and variables mark the call open', () =>

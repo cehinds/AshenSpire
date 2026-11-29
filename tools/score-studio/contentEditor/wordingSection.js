@@ -16,7 +16,7 @@ async function fetchConfig(fileName)
 
 function loadStylesheet(fileName)
 {
-    const href = new URL(`./${fileName}`, import.meta.url).href;
+    const href = String(new URL(`./${fileName}`, import.meta.url));
     document.head.append(El('link', {
         attributes: {
             rel: STYLESHEET_REL,

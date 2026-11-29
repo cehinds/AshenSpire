@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-11-29
+
+- **Balance impact in Score Studio** ([#3063](https://github.com/cehinds/AshenSpire/pull/3063), `0.7.5.221`). While you edit a card, enemy or relic in Game content, a panel shows how Combat Power and enemy difficulty move, and which cards change rank, before you save.
+
 ## 2026-11-28
 
 - **Wording editor in Score Studio** ([#3067](https://github.com/cehinds/AshenSpire/pull/3067), `0.7.5.219`). The Game content tab has a Wording section for every line the game says. It shows a live preview, checks the copy rules and flags tokens the code does not pass.
