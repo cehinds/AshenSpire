@@ -156,10 +156,12 @@ function freshRun(game, classId, seed)
   });
 }
 
-function ownedIds(run)
+// The run's own cards, plus any criteria.plantedOwnedCardIds a planted case claims are owned.
+function ownedIds(run, criteria)
 {
-  return new Set([...(run.deck ?? []), ...(run.sideboard ?? [])]
-    .map(card => card?.cardId ?? card?.id ?? card));
+  const runIds = [...(run.deck ?? []), ...(run.sideboard ?? [])]
+    .map(card => card?.cardId ?? card?.id ?? card);
+  return new Set([...runIds, ...(criteria.plantedOwnedCardIds ?? [])]);
 }
 
 function combatResults(game, rules, criteria, classId, seed)
@@ -178,7 +180,7 @@ function combatResults(game, rules, criteria, classId, seed)
       seed,
       source: COMBAT_SOURCE,
       label: `${COMBAT_SOURCE}:${pool}`,
-      owned: ownedIds(run),
+      owned: ownedIds(run, criteria),
     };
     return offerResult(rules, context, offer);
   });
@@ -196,7 +198,7 @@ function shopResult(game, rules, criteria, classId, seed)
     seed,
     source: SHOP_SOURCE,
     label: `${SHOP_SOURCE}:${criteria.shopId}`,
-    owned: ownedIds(run),
+    owned: ownedIds(run, criteria),
   };
   return offerResult(rules, context, stock);
 }
