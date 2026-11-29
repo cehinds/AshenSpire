@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Deadly Tempo",
-  "description": "At turn start, become Prepared and draw 1 card per stack.",
+  "description": "Deadly Tempo makes its holder Prepared and draws cards at the start of each turn.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "feature": "deadlyTempo",
+  "source": "content/source/features/classBuffs/deadlyTempo.json"
 }

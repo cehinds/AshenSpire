@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Blood Unction",
-  "description": "Your attacks apply 2 extra Bleed per hit this turn.",
+  "description": "Blood Unction puts extra Bleed on whatever its holder's attacks hit this turn.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "feature": "bloodUnction",
+  "source": "content/source/features/classBuffs/bloodUnction.json"
 }
