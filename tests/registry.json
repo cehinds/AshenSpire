@@ -471,6 +471,21 @@
         "actionCosts": "content/source/actionCosts.json"
       },
       "criteria": {}
+    },
+    "balanceBands": {
+      "$note": "Report only (owner): each class in classes.json reports its tools/runsim.mjs win rate over `seeds` fixed fleet seeds per class and passes. A class named in `bands` as [min, max] percent fails outside it; none is set yet. `timeoutSeconds` bounds the one fleet spawn.",
+      "check": "balanceBands",
+      "category": "balance",
+      "lane": "slow",
+      "on": true,
+      "configs": {
+        "classes": "content/source/classes.json"
+      },
+      "criteria": {
+        "seeds": 30,
+        "timeoutSeconds": 600,
+        "bands": {}
+      }
     }
   },
   "files": {
