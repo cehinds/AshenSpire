@@ -1,5 +1,7 @@
 // @ts-check
+import { canonicalGameJSON } from '../../engine/kernel/gameConfig.js';
 import { contentBundle } from '../content/index.js';
+import { previousRuntimes } from '../content/generated/runtimeHistory.js';
 import {
     applyGameProfileToContent,
     bindGameProfileRegistries,
@@ -9,10 +11,13 @@ import { createRegistries } from '../model/registries.js';
 import { retiredProfileReason } from '../model/retiredProfile.js';
 import { validateContent } from '../model/validate.js';
 
+const ACCEPTED_PREVIOUS_RUNTIMES = new Set(previousRuntimes);
+
 /** @typedef {{ id: string, hash: string }} SavedProfile */
 /** @typedef {{ schemaVersion: number, overrides?: Record<string, unknown> }} SavedConfiguration */
 /** @typedef {{ advancedConfigSnapshot?: SavedConfiguration | null }} SavedRunHeader */
 /** @typedef {ReturnType<typeof createRegistries> & { readonly gameProfile?: SavedProfile }} SaveContextRegistries */
+/** @typedef {{ repinFrom?: string | null }} LoadRunOptions */
 /** @typedef {{ ok: boolean, errors: readonly { path: string, msg: string }[] }} ContentValidation */
 
 /**
@@ -20,7 +25,12 @@ import { validateContent } from '../model/validate.js';
  * @typedef {object} SaveContextManager
  * @property {(slot: number) => SavedProfile | null} peekRunGameProfile
  * @property {(slot: number) => boolean} hasRun
- * @property {(registries: SaveContextRegistries, slot: number) => Run | null} loadRun
+ * @property {(slot: number) => boolean} [peekRunHoldsFight]
+ * @property {(
+ *     registries: SaveContextRegistries,
+ *     slot: number,
+ *     options?: LoadRunOptions,
+ * ) => Run | null} loadRun
  * @property {() => { reason: string | null }} runStatus
  */
 
@@ -35,6 +45,67 @@ import { validateContent } from '../model/validate.js';
  * @typedef {{ run: Run | null, reason: string | null, retiredReason?: string } |
  * { run: Run, registries: SaveContextRegistries, gameProfile: SavedProfile, configuration: SavedConfiguration, reason?: never }} SavedRunContext
  */
+
+/**
+ * This build's catalog profile for a saved pin from the same author, or null (imported or custom).
+ * @param {SavedProfile & { author?: unknown }} savedProfile
+ * @returns {(SavedProfile & { author?: unknown, lock?: { runtimeHash?: string } }) | null}
+ */
+function catalogProfileFor(savedProfile)
+{
+    let current;
+    try
+    {
+        current = resolveGameProfile(savedProfile.id);
+    }
+    catch
+    {
+        return null;
+    }
+    const sameAuthor = canonicalGameJSON(current.author) === canonicalGameJSON(savedProfile.author);
+    return sameAuthor
+        ? current
+        : null;
+}
+
+/**
+ * @param {SavedProfile & { lock?: { runtimeHash?: string } }} savedProfile
+ * @param {{ lock?: { runtimeHash?: string } }} current
+ */
+function runtimeAccepted(savedProfile, current)
+{
+    const savedRuntime = savedProfile.lock?.runtimeHash;
+    const currentRuntime = current.lock?.runtimeHash;
+    return savedRuntime === currentRuntime || ACCEPTED_PREVIOUS_RUNTIMES.has(savedRuntime);
+}
+
+/**
+ * The current profile an old fight-free catalog run moves onto, or null to keep its own pin.
+ * @template {SavedRunHeader} Run
+ * @param {SaveContextManager<Run>} manager
+ * @param {number} slot
+ * @param {SavedProfile | null} savedProfile
+ * @returns {SavedProfile | null}
+ */
+function repinTarget(manager, slot, savedProfile)
+{
+    if (!savedProfile || typeof savedProfile.id !== 'string')
+    {
+        return null;
+    }
+    const current = catalogProfileFor(savedProfile);
+    if (!current || current.hash === savedProfile.hash || !runtimeAccepted(savedProfile, current))
+    {
+        return null;
+    }
+    if (retiredProfileReason(current) || typeof manager.peekRunHoldsFight !== 'function')
+    {
+        return null;
+    }
+    return manager.peekRunHoldsFight(slot)
+        ? null
+        : current;
+}
 
 /**
  * Load a slot against its own Core 2 pin without installing a live context.
@@ -62,13 +133,19 @@ export function LoadSavedRunContext(manager, slot, {
         return { run: null, reason: `retired game mode: ${retiredReason}`, retiredReason };
     }
 
+    const repinProfile = manager.hasRun(slot)
+        ? repinTarget(manager, slot, savedProfile)
+        : null;
     /** @type {SavedProfile} */
-    const gameProfile = savedProfile || resolveGameProfile('default');
+    const gameProfile = repinProfile || savedProfile || resolveGameProfile('default');
     /** @type {object} */
     const authored = applyGameProfileToContent(contentBundle, gameProfile);
     /** @type {SaveContextRegistries} */
     const registries = bindGameProfileRegistries(createRegistries(authored), gameProfile);
-    const run = manager.loadRun(registries, slot);
+    const loadOptions = repinProfile && savedProfile
+        ? { repinFrom: savedProfile.hash }
+        : {};
+    const run = manager.loadRun(registries, slot, loadOptions);
     if (!run)
     {
         return { run: null, reason: manager.runStatus().reason };
