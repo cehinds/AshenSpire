@@ -1,6 +1,7 @@
 // tests/checkers/enemyJsonNumbers.mjs — an enemy's fight level and HP worked out from JSON alone.
 // Reads the characters settings tables directly, so a bug in the game's level or HP code shows.
 
+import { EnemyLevelRange } from '../../engine/kernel/gameConfig.js';
 import { createRng } from '../../src/engine/rng.js';
 import { EnemyHpOverride } from '../../src/model/enemyHpOverride.js';
 
@@ -13,6 +14,8 @@ const MINIMUM_LEVEL = 1;
 const MINIMUM_HP = 1;
 const UNSCALED = 1;
 const HP_MODIFIER = /^self\.hp=([+-]\d+)$/;
+// A snapshot without levelRange uses the act table's level alone.
+const ABSENT_LEVEL_RANGE = EnemyLevelRange.actTable;
 
 const Rounding = Object.freeze({
   up: Math.ceil,
@@ -32,9 +35,20 @@ function levelStep(scaling, levels, floor)
   return Math.min(levels.length - 1, Math.max(0, climbed));
 }
 
-function levelAt(scaling, tier, point)
+// levelRange clamp holds the table's level inside the sheet's levelProfile min-max.
+function rangedLevel(scaling, row, tableLevel)
 {
-  const levels = scaling.levels[`${ACT_KEY_PREFIX}${point.act}`]?.[tier];
+  const mode = scaling.levelRange ?? ABSENT_LEVEL_RANGE;
+  const range = row.levelProfile;
+  const level = mode === EnemyLevelRange.clamp && range
+    ? Math.min(range.max, Math.max(range.min, tableLevel))
+    : tableLevel;
+  return Math.max(MINIMUM_LEVEL, level);
+}
+
+function levelAt(scaling, row, point)
+{
+  const levels = scaling.levels[`${ACT_KEY_PREFIX}${point.act}`]?.[row.tier];
   if (levels === undefined)
   {
     return null;
@@ -42,14 +56,14 @@ function levelAt(scaling, tier, point)
   if (!Array.isArray(levels))
   {
     return {
-      level: Math.max(MINIMUM_LEVEL, levels),
+      level: rangedLevel(scaling, row, levels),
       step: scaling.bossSteps ?? 0,
       stepped: false,
     };
   }
   const step = levelStep(scaling, levels, point.floor);
   return {
-    level: Math.max(MINIMUM_LEVEL, levels[step]),
+    level: rangedLevel(scaling, row, levels[step]),
     step,
     stepped: true,
   };
@@ -139,7 +153,7 @@ function unscaledHp(row, settings, content, levelPoint, fight)
 // authored HP range and the attribute totals (checked as their own field).
 export function EnemyJsonNumbers({ row, settings, content, point, fight })
 {
-  const levelPoint = levelAt(settings.enemyLevelScaling, row.tier, point);
+  const levelPoint = levelAt(settings.enemyLevelScaling, row, point);
   if (levelPoint === null)
   {
     return {
