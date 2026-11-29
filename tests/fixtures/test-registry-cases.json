@@ -85,7 +85,7 @@
   },
   "selection": {
     "registry": {
-      "categories": [{ "id": "off", "on": false, "reason": "category off" }],
+      "categories": [{ "id": "off", "on": false, "reason": "category off", "files": ["c"] }],
       "files": {
         "a": { "category": "general", "on": true, "tests": { "x": true, "y": false }, "reasons": { "y": "bad" } },
         "b": { "category": "general", "on": false, "reason": "file off", "tests": { "x": true } },
@@ -142,6 +142,11 @@
           "slow": { "tests/slow.t.mjs": "slow reason" },
           "isolatedTiming": {},
           "elsewhere": { "tools/other.t.mjs": "elsewhere reason" }
+        },
+        "shards": {
+          "$note": { "one-list": "a shards note is not a job" },
+          "one-list": ["0/2", "1/2"],
+          "per-platform": { "$note": "not a platform", "linux": ["0/1"], "windows": ["0/4", "2/4", "1/2"] }
         }
       }
     },
@@ -155,6 +160,21 @@
         "slow": [["tests/slow.t.mjs", "slow reason"]],
         "isolatedTiming": [],
         "elsewhere": [["tools/other.t.mjs", "elsewhere reason"]]
+      },
+      "shards": {
+        "one-list": ["0/2", "1/2"],
+        "per-platform": { "linux": ["0/1"], "windows": ["0/4", "2/4", "1/2"] }
+      },
+      "matrices": {
+        "one-list": { "shard": ["0/2", "1/2"] },
+        "per-platform": {
+          "include": [
+            { "os": "linux", "shard": "0/1" },
+            { "os": "windows", "shard": "0/4" },
+            { "os": "windows", "shard": "2/4" },
+            { "os": "windows", "shard": "1/2" }
+          ]
+        }
       }
     },
     "walks": { "src": true, "vendor": false, ".git": false, ".ci": true },
@@ -165,7 +185,15 @@
       { "change": { "windowsTestConcurrency": "4" }, "error": "windowsTestConcurrency must be" },
       { "change": { "discovery": { "skipDirs": [], "keptDotDirs": [] } }, "error": "discovery.suffix" },
       { "change": { "discovery": { "suffix": ".t.mjs", "keptDotDirs": [] } }, "error": "discovery.skipDirs" },
-      { "change": { "lanes": { "slow": {}, "isolatedTiming": {} } }, "error": "lanes.elsewhere" }
+      { "change": { "lanes": { "slow": {}, "isolatedTiming": {} } }, "error": "lanes.elsewhere" },
+      { "change": { "shards": null }, "error": "runner.shards: is missing" },
+      { "change": { "shards": { "job": [] } }, "error": "job must be a nonempty list" },
+      { "change": { "shards": { "job": ["2/2"] } }, "error": "job has \"2/2\"" },
+      { "change": { "shards": { "job": ["1/02"] } }, "error": "job has \"1/02\"" },
+      { "change": { "shards": { "job": ["0/2", "0/2"] } }, "error": "job lists a shard twice" },
+      { "change": { "shards": { "job": "0/2" } }, "error": "job must be a shard list or a map" },
+      { "change": { "shards": { "job": { "$note": "only a note" } } }, "error": "job must name at least one platform" },
+      { "change": { "shards": { "job": { "linux": ["0/1", "x"] } } }, "error": "job.linux has \"x\"" }
     ]
   }
 }

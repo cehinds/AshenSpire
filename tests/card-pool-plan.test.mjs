@@ -5,8 +5,9 @@ import { PlanCardPool, PlanCardPoolInputs, Apportion, NormalisePercent, MeasureP
 import { ScoreCard, CombatPower } from '../src/model/combatPower.js';
 import { GenerateFace } from '../src/model/cardGenerator.js';
 import { cardCombatPower } from '../src/content/generated/combatPower.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
-const coreCards = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+const coreCards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const coreShape = () => MeasurePoolShape(coreCards, { rankOf: (c) => cardCombatPower[c.id]?.rank ?? 0 });
 
 test('card pool plan: largest-remainder rounding adds up exactly and spreads an all-zero group evenly', () => {

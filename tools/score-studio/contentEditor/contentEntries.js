@@ -11,13 +11,44 @@ function fieldsFor(section, group, fieldSets)
         : section.fields;
 }
 
+function pathAccess(store, file, path)
+{
+    return {
+        read: () => GetFieldValue(store.Root(file), path),
+        write: (value) =>
+        {
+            if (!path)
+            {
+                store.SetRoot(file, value);
+                return;
+            }
+            SetFieldValue(store.Root(file), path, value);
+            store.MarkChanged(file);
+        },
+    };
+}
+
+// A key may hold dots, as a file path does, so an item is reached through its container.
+function itemAccess(store, file, each, key)
+{
+    const container = () => GetFieldValue(store.Root(file), each);
+    return {
+        read: () => container()?.[key],
+        write: (value) =>
+        {
+            container()[key] = value;
+            store.MarkChanged(file);
+        },
+    };
+}
+
 /** One entry: how to name it, read it and write it back through the store. */
 // `idOf(value)` gives the game id other content names the entry by; entries without one have none.
 function makeEntry({
     key,
     file,
     store,
-    path,
+    access,
     fields,
     labelOf,
     lockedKeys,
@@ -33,28 +64,13 @@ function makeEntry({
         file,
         fields,
         lockedKeys: lockedKeys || [],
-        Read: () => GetFieldValue(store.Root(file), path),
+        Read: access.read,
+        Write: access.write,
         View: () => entry.Read(),
+        FileRoot: () => store.Root(file),
         Label: () => labelOf(entry.View()),
-        Write: (value) =>
-        {
-            if (!path)
-            {
-                store.SetRoot(file, value);
-                return;
-            }
-            SetFieldValue(store.Root(file), path, value);
-            store.MarkChanged(file);
-        },
     };
     return entry;
-}
-
-function childPath(parentPath, key)
-{
-    return parentPath
-        ? `${parentPath}.${key}`
-        : String(key);
 }
 
 // A list item is found again by identity, since positions shift after an earlier removal.
@@ -79,6 +95,15 @@ function removeItem(
     }
 }
 
+// Entries of a tool-kept list, such as the test registry, are not game ids: game files never
+// name them, so they offer neither Where used nor Delete.
+function fixedEntry(entry)
+{
+    entry.hasId = false;
+    entry.Remove = null;
+    return entry;
+}
+
 function eachEntries(section, group, base)
 {
     const container = GetFieldValue(base.store.Root(base.file), group.each) || {};
@@ -101,14 +126,22 @@ function eachEntries(section, group, base)
             );
             base.store.MarkChanged(base.file);
         };
-        return makeEntry({
+        const entry = makeEntry({
             ...base,
             key: itemKey,
-            path: childPath(group.each, key),
+            access: itemAccess(
+                base.store,
+                base.file,
+                group.each,
+                key,
+            ),
             labelOf,
             remove,
             idOf: () => itemKey,
         });
+        return section.fixedEntries
+            ? fixedEntry(entry)
+            : entry;
     });
 }
 
@@ -133,7 +166,11 @@ async function fileEntries(section, fieldSets, store)
         entries.push(makeEntry({
             ...base,
             key: group.path || group.label,
-            path: group.path,
+            access: pathAccess(
+                store,
+                section.file,
+                group.path,
+            ),
             labelOf,
         }));
     }
@@ -156,7 +193,11 @@ async function folderEntries(section, fieldSets, store)
             key: fallback,
             file,
             store,
-            path: '',
+            access: pathAccess(
+                store,
+                file,
+                '',
+            ),
             fields: fieldsFor(section, {}, fieldSets),
             lockedKeys: section.lockedKeys,
             labelOf: (value) => value?.[section.labelField] ?? fallback,

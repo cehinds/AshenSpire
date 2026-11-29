@@ -20,12 +20,21 @@ function suiteError(id, detail)
   return new Error(`suite ${id}: ${detail}`);
 }
 
-function validatedSuite(id, suite)
+function isKnownLane(suite)
 {
-  if (!Object.values(SuiteLanes).includes(suite?.lane))
+  return Object.values(SuiteLanes).includes(suite?.lane);
+}
+
+function validatedLane(id, suite)
+{
+  if (!isKnownLane(suite))
   {
     throw suiteError(id, `lane must be one of ${Object.values(SuiteLanes).join(NAME_JOINER)}`);
   }
+}
+
+function validatedSuite(id, suite)
+{
   const checker = Checkers[suite.check];
   if (typeof checker !== 'function')
   {
@@ -38,6 +47,12 @@ function validatedSuite(id, suite)
 function applyOffItems(results, criteria)
 {
   const off = criteria?.off ?? {};
+  const names = new Set(results.map(result => result.name));
+  const unmatched = Object.keys(off).find(name => !names.has(name));
+  if (unmatched !== undefined)
+  {
+    throw new Error(`off item ${unmatched} matches nothing`);
+  }
   return results.map((result) =>
   {
     if (!(result.name in off))
@@ -66,7 +81,12 @@ function checkedResults(id, suite, root)
   {
     throw suiteError(id, `checker ${suite.check} returned no result list`);
   }
-  return applyOffItems(results, suite.criteria);
+  const applied = applyOffItems(results, suite.criteria);
+  if (!CheckedResults(applied).length)
+  {
+    throw suiteError(id, 'checked nothing; a suite must check at least one item');
+  }
+  return applied;
 }
 
 export function SuiteList(registry)
@@ -80,9 +100,17 @@ export function SuiteList(registry)
     }));
 }
 
+// A suite with an unknown or missing lane runs in the core lane, where it fails naming itself.
 export function SuitesInLane(registry, lane)
 {
-  return SuiteList(registry).filter(({ suite }) => suite?.lane === lane);
+  return SuiteList(registry).filter(({ suite }) => suite?.lane === lane
+    || (lane === SuiteLanes.core && !isKnownLane(suite)));
+}
+
+// The results that were checked; items switched off in criteria.off are not counted.
+export function CheckedResults(results)
+{
+  return results.filter(result => !result.skipped);
 }
 
 // The outcome of one suite: skipped with a reason, an error naming the suite, or its results.
@@ -95,16 +123,18 @@ export function RunSuite(id, suite, root)
     results: [],
     error: '',
   };
-  if (outcome.skipped)
-  {
-    return outcome;
-  }
   try
   {
+    validatedLane(id, suite);
+    if (outcome.skipped)
+    {
+      return outcome;
+    }
     outcome.results = checkedResults(id, suite, root);
   }
   catch (error)
   {
+    outcome.skipped = false;
     outcome.error = error.message.startsWith(`suite ${id}`)
       ? error.message
       : `suite ${id}: ${error.message}`;
@@ -146,7 +176,7 @@ export function SuiteLine(outcome, shown)
     return `FAIL  ${outcome.error}`;
   }
   const failing = FailingResults(outcome);
-  const checked = `${outcome.id}: ${outcome.results.length} checked`;
+  const checked = `${outcome.id}: ${CheckedResults(outcome.results).length} checked`;
   if (!failing.length)
   {
     return `PASS  ${checked}`;

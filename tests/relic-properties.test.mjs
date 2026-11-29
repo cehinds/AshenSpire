@@ -8,9 +8,10 @@ import { createRegistries, relicPropertyRules, passiveMult, passiveSum } from '.
 import { relicTokens, tokenRe, validateContent } from '../src/model/validate.js';
 import { relicInRewardPool } from '../src/model/schemas.js';
 import { rollRelicReward, rollRuneReward } from '../src/engine/encounters.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const json = name => JSON.parse(readFileSync(new URL(`../content/source/${name}.json`, import.meta.url), 'utf8'));
-const authored = [...json('relics'), ...json('progressionRelics')];
+const authored = [...ReadResolvedContent('content/source/relics.json'), ...json('progressionRelics')];
 const REG = createRegistries(contentBundle);
 
 test('current relic JSON reaches the runtime with its authored fields intact', () => {
