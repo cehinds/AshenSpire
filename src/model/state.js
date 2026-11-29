@@ -183,6 +183,8 @@ const RUN_SCHEMA_CONSUMABLES = 16;
 const RUN_SCHEMA_TRAINING_POOL = 18;
 // Attuned sigils first appear in v19.
 const RUN_SCHEMA_ATTUNED_SIGILS = 19;
+// The stored form may carry gameProfileRef (model/runStorage.js) first in v26.
+export const RUN_SCHEMA_PROFILE_REF = 26;
 // Armour owned by acquisition only (shared sets included) first applies in v27.
 export const RUN_SCHEMA_ACQUIRED_ARMOUR = 27;
 

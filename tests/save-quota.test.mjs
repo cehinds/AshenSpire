@@ -2,7 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
-import { createRunState, RUN_SCHEMA_VERSION, serializeRun } from '../src/model/state.js';
+import {
+  createRunState,
+  RUN_SCHEMA_ACQUIRED_ARMOUR,
+  RUN_SCHEMA_PROFILE_REF,
+  RUN_SCHEMA_VERSION,
+  serializeRun,
+} from '../src/model/state.js';
+import { REPACKABLE_SCHEMAS } from '../src/engine/saveReclaim.js';
 import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } from '../src/model/gameProfile.js';
 import { runCombatEnd } from '../src/engine/runCombat.js';
 import { createBrowserSaveManager } from '../src/engine/browserSave.js';
@@ -274,49 +281,108 @@ test('a full store is packed smaller, losslessly, and the save then lands', () =
   }
 });
 
-const PRE_WARD_SCHEMA = 27;
-const FEATURE_VERSIONS_KEY = 'featureModelVersions';
-const SHARED_COPY_ROOM = 665000;
-const PACKED_SLOT = 2;
-const SAVING_SLOT = 1;
+// ---- a repack keeps the save's own schema, so every version-gated heal still runs ---------------
+const REPACK_SLOT = 2;
+const SAVE_SLOT = 1;
+const SHARED_COPY_ROOM = 665000; // the shared profile copy fits, the slot-1 save after it does not
+const REPACK_SEED = 71;
+const CORPUS = JSON.parse(
+  readFileSync(new URL('./fixtures/run-save-schema-versions.json', import.meta.url), 'utf8'),
+);
 
-// A schema-27 inline save, as the last build before the Ward step wrote it: no feature stamp.
-function preWardInlineSave(seed)
+function storeHolding(bytes)
 {
-  const saved = JSON.parse(inlineSave(seed, PRE_WARD_SCHEMA));
-  delete saved[FEATURE_VERSIONS_KEY];
-  return JSON.stringify(saved);
-}
-
-function loadedPlain(save, slot)
-{
-  const loaded = save.loadRun(coreRegistries, slot);
-  assert.ok(loaded, save.runStatus().reason);
-  return JSON.parse(JSON.stringify(loaded));
-}
-
-test('a schema-27 save repacks to the current schema, keeps no feature stamp and loads as before', () =>
-{
-  const original = preWardInlineSave(25);
   const store = limitedStorage();
-  store.map.set(runKey(PACKED_SLOT), original);
+  store.map.set(runKey(REPACK_SLOT), bytes);
+  return store;
+}
+
+// Fills the store so the next save must reclaim space, then saves another run to force it.
+function repackOnFullStore(bytes, registriesForSave, seed)
+{
+  const store = storeHolding(bytes);
   store.budget = store.used() + SHARED_COPY_ROOM;
   const save = createSaveManager(store);
-  const { run, rng } = coreRun(26);
-  save.saveRun(
-    run,
-    rng,
-    SAVING_SLOT,
+  const run = createRunState(
+    {
+      registries: registriesForSave,
+      seed,
+      classId: 'reaver',
+    },
   );
-  const repacked = store.map.get(runKey(PACKED_SLOT));
-  assert.ok(repacked.length < original.length, 'the schema-27 slot was packed');
-  const stored = JSON.parse(repacked);
-  assert.equal(stored.schemaVersion, RUN_SCHEMA_VERSION);
-  assert.equal(Object.hasOwn(stored, FEATURE_VERSIONS_KEY), false, 'the feature versions stay as saved');
-  const untouched = limitedStorage();
-  untouched.map.set(runKey(PACKED_SLOT), original);
-  const fromOriginal = loadedPlain(createSaveManager(untouched), PACKED_SLOT);
-  assert.deepEqual(loadedPlain(save, PACKED_SLOT), fromOriginal);
+  try
+  {
+    save.saveRun(run, createRng(seed), SAVE_SLOT);
+  }
+  catch (error)
+  {
+    if (!isStorageFullError(error)) throw error;
+  }
+  return { store, save };
+}
+
+function loadedDirectly(bytes, registriesForLoad)
+{
+  const save = createSaveManager(storeHolding(bytes));
+  const loaded = save.loadRun(registriesForLoad, REPACK_SLOT);
+  assert.ok(loaded, save.runStatus().reason);
+  return loaded;
+}
+
+function repackedThenLoaded(bytes)
+{
+  const { store, save } = repackOnFullStore(bytes, coreRegistries, REPACK_SEED);
+  const stored = JSON.parse(store.map.get(runKey(REPACK_SLOT)));
+  const loaded = save.loadRun(coreRegistries, REPACK_SLOT);
+  assert.ok(loaded, save.runStatus().reason);
+  return { stored, loaded };
+}
+
+test('a repacked save of each repackable schema loads as it did unrepacked', () =>
+{
+  for (const schema of REPACKABLE_SCHEMAS)
+  {
+    const bytes = inlineSave(REPACK_SEED, schema);
+    const { stored, loaded } = repackedThenLoaded(bytes);
+    assert.ok(stored.gameProfileRef && !stored.gameProfile, `schema ${schema} was repacked`);
+    const expectedStamp = Math.max(schema, RUN_SCHEMA_PROFILE_REF);
+    assert.equal(
+      stored.schemaVersion,
+      expectedStamp,
+      `schema ${schema} is stamped ${expectedStamp}`,
+    );
+    assert.deepEqual(loaded, loadedDirectly(bytes, coreRegistries), `schema ${schema} loads the same`);
+  }
+});
+
+test('a captured corpus save of each repackable schema is left as it is and loads the same', () =>
+{
+  for (const schema of REPACKABLE_SCHEMAS)
+  {
+    const bytes = CORPUS.versions[String(schema)].bytes;
+    const { store, save } = repackOnFullStore(bytes, registries, REPACK_SEED);
+    // The capture pins no profile, so there is nothing to pack and no byte may move.
+    assert.equal(store.map.get(runKey(REPACK_SLOT)), bytes, `corpus schema ${schema} is untouched`);
+    const loaded = save.loadRun(registries, REPACK_SLOT);
+    assert.ok(loaded, save.runStatus().reason);
+    assert.deepEqual(loaded, loadedDirectly(bytes, registries), `corpus schema ${schema} loads the same`);
+  }
+});
+
+test('a schema-26 save keeps its unworn class armour after a repack and a load', () =>
+{
+  const schema = RUN_SCHEMA_ACQUIRED_ARMOUR - 1;
+  assert.ok(REPACKABLE_SCHEMAS.has(schema), `schema ${schema} is repackable`);
+  const bytes = inlineSave(REPACK_SEED, schema);
+  const saved = JSON.parse(bytes);
+  const worn = new Set(saved.loadout.sets.armor);
+  const unworn = coreRegistries.equipment.armour
+    .find((piece) => piece.classId === saved.class && !piece.unlock && !worn.has(piece.id));
+  assert.ok(unworn, 'the class has an unworn armour set with no unlock');
+  const owned = (run) => run.loadout.boughtArmour
+    .some((row) => row.classId === unworn.classId && row.id === unworn.id && row.legacy);
+  assert.ok(owned(loadedDirectly(bytes, coreRegistries)), 'unrepacked, the save keeps it');
+  assert.ok(owned(repackedThenLoaded(bytes).loaded), 'repacked, the save still keeps it');
 });
 
 test('packing never touches an older schema, an unknown profile, or a corrupt slot, and a still-full store says so', () => {
