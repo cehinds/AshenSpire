@@ -1,0 +1,55 @@
+{
+  "id": "stargazer",
+  "name": "Stargazer",
+  "extends": "classBuffBase",
+  "$note": "Stargazer gives its holder Starstone Charge at the start of each turn.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "statusId": "stargazer",
+  "values": {
+    "chargeGained": 1
+  },
+  "fields": {
+    "values.chargeGained": {
+      "label": "Charge gained",
+      "hint": "Starstone Charge its holder gains at the start of each turn."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Stargazer",
+      "icon": "progression",
+      "stackMode": "unique",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "ownerTurnStart",
+          "do": [
+            {
+              "op": "applyStatus",
+              "target": "owner",
+              "status": "starstoneCharge",
+              "stacks": "{values.chargeGained}"
+            }
+          ]
+        }
+      ],
+      "tooltip": "At the start of your turn, gain Starstone Charge."
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "applyStatus",
+          "entity": "self",
+          "status": "starstoneCharge",
+          "stacks": "{values.chargeGained}"
+        }
+      ]
+    }
+  ]
+}

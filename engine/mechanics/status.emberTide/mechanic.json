@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Ember Tide",
-  "description": "Whenever you heal, gain 1 Strength per stack.",
+  "description": "Ember Tide gives its holder Strength each time it heals, by its stacks.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "feature": "emberTide",
+  "source": "content/source/features/classBuffs/emberTide.json"
 }

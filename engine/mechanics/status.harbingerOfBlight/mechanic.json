@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Harbinger of Blight",
-  "description": "Whenever you apply Blight (Crimson or Necrotic) to an enemy, heal 1 HP per stack.",
+  "description": "Harbinger of Blight heals its holder each time it applies Crimson or Necrotic Blight, by its stacks.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "feature": "harbingerOfBlight",
+  "source": "content/source/features/classBuffs/harbingerOfBlight.json"
 }

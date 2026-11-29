@@ -1,6 +1,5 @@
 # Zealotry (`status.zealotry`)
-Whenever you lose HP, deal 3 damage to a random enemy per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Zealotry hits a random enemy each time its holder loses HP.
+- Rules: When anyone loses HP: only if this happens to it, then a random enemy takes 3 damage for each stack.
+- Values: Damage per stack 3
+- Edit `content/source/features/classBuffs/zealotry.json` (or Score Studio, Game content, Mechanics). This folder is generated.

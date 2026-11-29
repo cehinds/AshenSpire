@@ -1,6 +1,5 @@
 # Astral Armour (`status.astralArmor`)
-At the end of your turn, gain 4 Block per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Astral Armour gives its holder Block at the end of each turn.
+- Rules: At the end of its turn: it gains 4 Block for each stack.
+- Values: Block per stack 4
+- Edit `content/source/features/classBuffs/astralArmor.json` (or Score Studio, Game content, Mechanics). This folder is generated.
