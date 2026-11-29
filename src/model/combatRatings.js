@@ -12,7 +12,9 @@ import { cardIsMagical } from './attackCardDamage.js';
 import { attributeRatingReceipt, equipmentRatingBase, ratingAttributeIds, ratingIds } from './ratingFormula.js';
 import { STAT_ROW_KEY_PREFIX, STAT_ROW_NO_MAX } from './statRows.js';
 import { resolvedRuleRow } from './derivedStats.js';
-import { combatRules as damageTypeRules } from '../content/combatRules.js';
+import { balance } from '../content/balance.js';
+
+const damageTypeRules = balance.combatRules;
 
 export { ratingIds };
 const attributes = ratingAttributeIds;

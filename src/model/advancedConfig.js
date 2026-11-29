@@ -1021,8 +1021,20 @@ function withGates(rows, bundle) {
   });
 }
 
+// Balance tables the engine reads straight from content, so a stored override would do nothing.
+// They are edited in Score Studio and get no generated rows.
+const STUDIO_ONLY_BALANCE_PREFIXES = Object.freeze([
+  'ui.',
+  'combatRules.',
+]);
+
+const generatedBalanceRow = (row) =>
+  !STUDIO_ONLY_BALANCE_PREFIXES.some((prefix) => row.searchPath.startsWith(prefix))
+  && !LEGACY_BALANCE_PATHS.has(row.searchPath);
+
 export function advancedConfigRows(bundle) {
-  const generated = leafRows(materializeCardValueBonuses(bundle).balance || {}, [], [], bundle).filter((row) => !row.searchPath.startsWith('ui.') && !LEGACY_BALANCE_PATHS.has(row.searchPath));
+  const generated = leafRows(materializeCardValueBonuses(bundle).balance || {}, [], [], bundle)
+    .filter(generatedBalanceRow);
   return withGates([...combatRatingRows(bundle), ...startingStatRows(bundle), ...handRulesRows(), ...prologueRows(), ...progressionRows(bundle), ...explicitRows(bundle), ...presentationRows(), ...balanceOwnRows(bundle), ...shopConfigRows(bundle), ...consumableConfigRows(bundle), ...generated], bundle);
 }
 
