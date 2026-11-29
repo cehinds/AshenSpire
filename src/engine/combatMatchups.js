@@ -23,6 +23,9 @@ import * as Actions from './actions.js';
 import { spendPersistentWard } from './combatStatusControl.js';
 import * as Ratings from './combatRatings.js';
 
+// A prevented action is avoided for certain, as previewAvoidance reports it.
+const PREVENTED_CHANCE = 100;
+
 /** Caps a Counter Block grant at the amount the defender can still hold. */
 export function CounterBlockGrant(ctx, entity, amount)
 {
@@ -627,10 +630,12 @@ export function previewTacticalAction(ctx, source, target, carrier, contacts = [
   // their single damage provider owns stance, accuracy, Block and Poise.
   if (configuredCombat(ctx)) {
     const amounts = contacts.map(contact => contact.effect ? 0 : number(contact.amount));
+    const amount = amounts.reduce((sum, value) => sum + value, 0);
     return { version: 2, targetKey: targetKey(ctx, target), profile: normalizedProfile(carrier), profiles,
-      amount: amounts.reduce((sum, value) => sum + value, 0), amounts,
+      amount, amounts,
       counterEligible: eligible, counter: eligible ? structuredClone(counter) : null, covered,
-      counterDisabledAtStart: Boolean(control.counterDisabled), avoidance: { chance: 0 },
+      counterDisabledAtStart: Boolean(control.counterDisabled),
+      avoidance: profileAvoidancePreview(ctx, target, carrier, amount),
       hpLoss: 0, blocked: 0, wardResisted: 0, statusAccepted: 0, statusResisted: 0,
       // The Block the target held when the action arrived: its Poise riders keep the Defend floor of that Block (theme B, 2026-11-17).
       blockBefore: number(target?.block),
@@ -674,6 +679,26 @@ export function previewTacticalAction(ctx, source, target, carrier, contacts = [
     ...(counterAttack ? { counterAttack, avoidanceAmount } : {}),
     hpLoss: 0, blocked: 0, wardResisted: 0, statusAccepted: 0, statusResisted: 0,
     avoided: false, connected: false, completed: false };
+}
+
+/** The preventing status (Invulnerability, Decoy) an action would spend on target, or null. */
+export function PreventionFor(ctx, target, carrier, amount)
+{
+  const profile = normalizedProfile(carrier);
+  return Avoidance.previewAvoidance(ctx, target, profile, amount).prevention;
+}
+
+// The preview's avoidance names a prevention but never marks the receipt avoided, because
+// beginTacticalAction builds on this receipt and must still spend the stack itself.
+function profileAvoidancePreview(ctx, target, carrier, amount)
+{
+  const prevention = PreventionFor(ctx, target, carrier, amount);
+  return prevention
+    ? {
+      chance: PREVENTED_CHANCE,
+      prevention,
+    }
+    : { chance: 0 };
 }
 
 // Profile combat never reaches resolveAvoidance, so a connected action spends Invulnerability

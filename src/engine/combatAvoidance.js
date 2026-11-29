@@ -121,7 +121,7 @@ function emitAvoidance(ctx, source, target, outcome)
  */
 export function ResolvePrevention(ctx, source, target, profile, incomingDamage)
 {
-  const { prevention } = previewAvoidance(ctx, target, profile, incomingDamage);
+  const { prevention, chance } = previewAvoidance(ctx, target, profile, incomingDamage);
   if (!prevention)
   {
     return null;
@@ -131,7 +131,7 @@ export function ResolvePrevention(ctx, source, target, profile, incomingDamage)
     avoided: false,
     distance: null,
     evade: null,
-    chance: 100,
+    chance,
   };
   consumePrevention(ctx, target, prevention, outcome);
   emitAvoidance(ctx, source, target, outcome);
