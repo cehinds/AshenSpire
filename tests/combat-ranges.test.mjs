@@ -47,15 +47,14 @@ test('bringRangesForward renames legacy keys and values in place and leaves othe
 });
 
 // ---- an old frozen run, end to end ------------------------------------------
-import { readFileSync } from 'node:fs';
 import { createCombatExpansionRuleSnapshot, bringCombatExpansionRulesForward, combatExpansionRulesProblems, backfillCombatStatusRuleRows } from '../src/model/combatExpansionRules.js';
 import { resolveAvoidance } from '../src/engine/combatAvoidance.js';
 import { combatProfileFor, combatProfileTags } from '../src/model/combatCardProfile.js';
+import { SaveFixtureBytes } from './helpers/saveFixtures.mjs';
 
 // The schema-23 capture was frozen before the rename; the fixture is never edited.
-const CORPUS = JSON.parse(readFileSync(new URL('./fixtures/run-save-schema-versions.json', import.meta.url), 'utf8'));
 // Status rows added since that capture are backfilled exactly as the load door does.
-const frozenBeforeRename = () => backfillCombatStatusRuleRows(JSON.parse(CORPUS.versions['23'].bytes)).combatExpansionRules;
+const frozenBeforeRename = () => backfillCombatStatusRuleRows(JSON.parse(SaveFixtureBytes('23'))).combatExpansionRules;
 
 test('a run frozen with contact/near/far rules loads, validates and normalizes to the current tables', () => {
   const old = frozenBeforeRename();
