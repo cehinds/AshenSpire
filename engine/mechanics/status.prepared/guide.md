@@ -1,5 +1,4 @@
 # Prepared (`status.prepared`)
-Your next setup payoff is empowered. Expires at turn end.
-- Carried by: statuses on any entity.
-- Lives in: `src/engine/actions.js` (`OPCODE_HANDLERS`).
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Prepared empowers the holder's next setup payoff and is gone at turn end.
+- Rules: When it attacks: empower the next setup payoff. At the end of its turn: lose 1 Prepared.
+- Edit `content/source/features/modifiers/prepared.json` (or Score Studio, Game content, Mechanics). This folder is generated.

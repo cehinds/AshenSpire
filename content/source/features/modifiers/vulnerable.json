@@ -1,0 +1,85 @@
+{
+  "id": "vulnerable",
+  "name": "Vulnerable",
+  "extends": "statusBase",
+  "$note": "Vulnerable raises the attack damage the holder takes and fades one stack a turn.",
+  "family": "modifiers",
+  "legacyCode": {
+    "file": "src/model/profileDamageOffense.js",
+    "symbol": "vulnerable"
+  },
+  "statusId": "vulnerable",
+  "runtime": "portable",
+  "values": {
+    "damageTakenMult": 1.25,
+    "turnStartLoss": 1
+  },
+  "derived": {
+    "damageMorePercent": {
+      "f": "add",
+      "args": [
+        {
+          "f": "mul",
+          "args": [
+            "{values.damageTakenMult}",
+            100
+          ]
+        },
+        -100
+      ]
+    }
+  },
+  "fields": {
+    "values.damageTakenMult": {
+      "label": "Damage taken multiplier",
+      "hint": "Attack damage the holder takes while Vulnerable."
+    },
+    "values.turnStartLoss": {
+      "label": "Stacks lost each turn",
+      "hint": "Stacks it loses at the start of its holder's turn."
+    }
+  },
+  "parts": {
+    "status": {
+      "tint": "var(--grace)",
+      "name": "Vulnerable",
+      "icon": "vulnerable",
+      "stackMode": "add",
+      "decay": "perTurnEnd",
+      "modifiers": {
+        "damageTakenMult": "{values.damageTakenMult}"
+      },
+      "tooltip": "Takes {derived.damageMorePercent}% more attack damage. 1 stack expires each turn."
+    },
+    "coreOverride": {
+      "stackMode": "add",
+      "modifiers": {
+        "damageTakenMult": "{values.damageTakenMult}"
+      }
+    },
+    "coreStatus": {
+      "tooltip": "Damage taken ×{values.damageTakenMult} while active. Applications add stacks. Lose {values.turnStartLoss} stack at the start of the owner's turn each round."
+    }
+  },
+  "rules": [
+    {
+      "on": "attacked",
+      "do": [
+        {
+          "method": "multiplyWhileHeld",
+          "quantity": "damageTaken",
+          "factor": "{values.damageTakenMult}"
+        }
+      ]
+    },
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "loseStacks",
+          "amount": "{values.turnStartLoss}"
+        }
+      ]
+    }
+  ]
+}

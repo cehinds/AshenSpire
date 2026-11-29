@@ -1,6 +1,8 @@
 // tests/helpers/test-registry.mjs — reads and rebuilds tests/registry.json, the test list.
 // Pure functions only, so the runner, the registry tool and Score Studio share one reading.
 
+import { ShardPlans } from './test-shards.mjs';
+
 const TEST_CALL = new RegExp(
   [
     '(?<![\\w$.])(?:test|it|describe|suite)',
@@ -409,6 +411,7 @@ export function RunnerSettings(registry)
     discovery: discoverySettings(runner.discovery),
     ...counts,
     lanes,
+    shards: ShardPlans(runner.shards),
   };
 }
 

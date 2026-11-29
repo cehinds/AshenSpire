@@ -1,7 +1,7 @@
 {
   "$note": "Words of Score Studio's Cards tab: the gallery toolbar, loading state and card inspector. The Items tab reuses the gallery, rarity, override and breakdown words.",
   "gallery": {
-    "$note": "Gallery controls the Cards and Items tabs share.",
+    "$note": "Gallery words, mostly shared by the Cards and Items tabs. A Cards-only tooltip for a shared button sits in toolbar.",
     "searchPlaceholder": "Search cards by name, tag, effect",
     "searchLabel": "Search cards",
     "contentType": "Content type",

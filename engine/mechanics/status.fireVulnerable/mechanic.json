@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Fire Vulnerable",
-  "description": "Each stack: +5% Fire damage taken. 1 stack expires each turn.",
+  "description": "Fire Vulnerable raises Fire damage taken per stack and fades one stack a turn.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/model/elementReceiptStages.js",
+    "symbol": "ElementReceiptStages"
+  },
+  "feature": "fireVulnerable",
+  "source": "content/source/features/modifiers/fireVulnerable.json"
 }
