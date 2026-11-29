@@ -110,9 +110,11 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
   - Try it: the compiled `parts`, every token filled, so a changed value shows at once.
   - Saves (`savesPanel.js`, `modelChange.js`): `modelVersion` and the steps in `migrations`.
     An unsaved edit that moves the saved model (`runtimeHistory.savedShapeKeys`) shows a notice
-    and Write step, which adds `{from, to, scope, ops}` and raises `modelVersion`; a second
-    write in one edit replaces that step. A type or minimum change gets no op: write the
-    `mapValue` by hand. Words are under `mechanics.saves`.
+    and Write step, which adds `{from, to, scope, ops}` and raises `modelVersion`. Until Save,
+    that step follows the edit: rewritten when it changes, dropped when it is undone. Ops run
+    removals, renames, then adds. A type or minimum change, a changed status id, a move with no
+    savedAt or default, and fields that swap places get no op: their lines stay until the edit
+    is saved or undone. Words are under `mechanics.saves`.
   - New makes `<folder>/<id><fileExtension>` from a template (through the create-only file
     save; the folder is listed in `createFolders`).
   - Remove refuses while a feature needs it or `ContentApi.WhereUsed` finds its `statusKey` status.
