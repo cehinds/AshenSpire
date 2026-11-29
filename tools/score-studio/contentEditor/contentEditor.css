@@ -169,3 +169,58 @@ body.studio-body .ce-wording { display: flex; flex-direction: column; gap: var(-
 body.studio-body .ce-token-picker { align-self: flex-start; width: auto; }
 body.studio-body .ce-preview { color: var(--st-muted); }
 body.studio-body .ce-preview-text { color: var(--st-text); }
+/* Balance impact: old and new CP and difficulty of unsaved edits, scored in a worker. */
+body.studio-body .ce-impact {
+  margin-bottom: var(--studio-gap-3);
+  padding: var(--studio-gap-2) var(--studio-gap-3);
+  border: 1px solid var(--st-border);
+  border-radius: var(--studio-radius);
+  background: var(--st-surface);
+  max-width: 900px;
+}
+body.studio-body .ce-impact-summary { cursor: pointer; font-weight: 700; }
+body.studio-body .ce-impact.is-working .ce-impact-summary { color: var(--st-muted); }
+body.studio-body .ce-impact.is-error .ce-impact-summary { color: var(--st-bad); }
+body.studio-body .ce-impact-hint { margin-top: var(--studio-gap-1); color: var(--st-muted); }
+body.studio-body .ce-impact-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--studio-gap-2) var(--studio-gap-4);
+  margin-top: var(--studio-gap-2);
+}
+body.studio-body .ce-impact-group,
+body.studio-body .ce-impact-crossings { min-width: 0; }
+body.studio-body .ce-impact-group-title { color: var(--st-muted); margin-bottom: var(--studio-gap-1); }
+body.studio-body .ce-impact-crossing { color: var(--st-accent); white-space: nowrap; }
+body.studio-body .ce-impact-table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+body.studio-body .ce-impact-table th {
+  color: var(--st-muted);
+  font-weight: 400;
+  text-align: right;
+  padding: 0 var(--studio-gap-2);
+}
+body.studio-body .ce-impact-table th:first-child { text-align: left; padding-left: 0; }
+body.studio-body .ce-impact-table td { padding: 1px var(--studio-gap-2); white-space: nowrap; }
+body.studio-body .ce-impact-name {
+  max-width: 180px;
+  padding-left: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.studio-body .ce-impact-value { text-align: right; }
+body.studio-body .ce-impact-delta { margin-left: var(--studio-gap-1); }
+body.studio-body .ce-impact-delta.is-up { color: var(--st-good); }
+body.studio-body .ce-impact-delta.is-down { color: var(--st-bad); }
+body.studio-body .ce-impact-more { color: var(--st-muted); }
+/* Phones: the entry list sits above the form so the form and the impact panel get the width. */
+@media (max-width: 700px) {
+  body.studio-body .ce-body { flex-direction: column; }
+  body.studio-body .ce-list-pane {
+    width: auto;
+    max-height: 30vh;
+    border-right: none;
+    border-bottom: 1px solid var(--st-border);
+  }
+  body.studio-body .ce-form-pane { padding: var(--studio-gap-2); }
+  body.studio-body .ce-form-body { grid-template-columns: 90px minmax(0, 1fr); }
+}
