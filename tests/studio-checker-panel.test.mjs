@@ -43,7 +43,8 @@ function memoryStore()
         {
             store.root = value;
         },
-        MarkChanged: () => {},
+        MarkChanged: () =>
+        {},
     };
     return store;
 }
@@ -59,8 +60,10 @@ async function suiteEntry(store, suiteId)
 // The form can make an edit when a field has its path, or a map field holds it.
 function formReaches(entry, path)
 {
-    return entry.fields.some((field) => field.path === path
-        || path.startsWith(`${field.path}${PATH_SEPARATOR}`));
+    return entry.fields.some((field) =>
+        field.path === path
+        || path.startsWith(`${field.path}${PATH_SEPARATOR}`)
+    );
 }
 
 function problemPaths(entry)
@@ -172,9 +175,13 @@ function listContext(path, changes)
     return {
         path,
         onChange: (changed) => changes.push(changed),
-        refresh: () => {},
+        refresh: () =>
+        {},
         listId: () => '',
-        slots: { Add: () => {} },
+        slots: {
+            Add: () =>
+            {},
+        },
     };
 }
 

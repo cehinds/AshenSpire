@@ -8,9 +8,9 @@ import { characterSettings, enemyFightLevel } from '../engine/kernel/gameConfig.
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import {
-  applyGameProfileToContent,
-  bindGameProfileRegistries,
-  resolveGameProfile,
+    applyGameProfileToContent,
+    bindGameProfileRegistries,
+    resolveGameProfile,
 } from '../src/model/gameProfile.js';
 import { createRunState } from '../src/model/state.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
@@ -25,92 +25,92 @@ const TIER_TAG_PREFIX = 'tier.';
 
 function probeSettings(levelRange)
 {
-  const scaling = { ...CASES.probe.scaling };
-  if (levelRange !== null)
-  {
-    scaling.levelRange = levelRange;
-  }
-  return { enemyLevelScaling: scaling };
+    const scaling = { ...CASES.probe.scaling };
+    if (levelRange !== null)
+    {
+        scaling.levelRange = levelRange;
+    }
+    return { enemyLevelScaling: scaling };
 }
 
 function probeRow(entry)
 {
-  return {
-    id: `${PROBE_ID_PREFIX}${entry.tier}`,
-    tags: [
-      ENEMY_TAG,
-      `${TIER_TAG_PREFIX}${entry.tier}`,
-    ],
-    levelProfile: entry.levelProfile,
-  };
+    return {
+        id: `${PROBE_ID_PREFIX}${entry.tier}`,
+        tags: [
+            ENEMY_TAG,
+            `${TIER_TAG_PREFIX}${entry.tier}`,
+        ],
+        levelProfile: entry.levelProfile,
+    };
 }
 
 // The Core profile with only levelRange set, through the profile's own module settings.
 function profileWith(levelRange)
 {
-  const source = structuredClone(CASES.profile);
-  source.modules.characters = { enemyLevelScaling: { levelRange } };
-  return resolveGameProfile(source);
+    const source = structuredClone(CASES.profile);
+    source.modules.characters = { enemyLevelScaling: { levelRange } };
+    return resolveGameProfile(source);
 }
 
 function registriesFor(profile)
 {
-  const content = applyGameProfileToContent(contentBundle, profile);
-  return bindGameProfileRegistries(createRegistries(content), profile);
+    const content = applyGameProfileToContent(contentBundle, profile);
+    return bindGameProfileRegistries(createRegistries(content), profile);
 }
 
 function foughtLevel(registries, fight)
 {
-  const run = createRunState({
-    registries,
-    classId: CASES.fight.classId,
-    seed: CASES.fight.seed,
-  });
-  run.actNumber = fight.act;
-  run.floor = fight.floor;
-  const combat = createRunCombat({
-    registries,
-    run,
-    rng: createRng(CASES.fight.seed),
-    enemyIds: [fight.enemyId],
-  });
-  return combat.enemies[0].level;
+    const run = createRunState({
+        registries,
+        classId: CASES.fight.classId,
+        seed: CASES.fight.seed,
+    });
+    run.actNumber = fight.act;
+    run.floor = fight.floor;
+    const combat = createRunCombat({
+        registries,
+        run,
+        rng: createRng(CASES.fight.seed),
+        enemyIds: [fight.enemyId],
+    });
+    return combat.enemies[0].level;
 }
 
 test('Core ships levelRange at its JSON default', () =>
 {
-  const settings = characterSettings(resolveGameProfile(CASES.profile).modules);
-  assert.equal(settings.enemyLevelScaling.levelRange, CASES.coreLevelRange);
+    const settings = characterSettings(resolveGameProfile(CASES.profile).modules);
+    assert.equal(settings.enemyLevelScaling.levelRange, CASES.coreLevelRange);
 });
 
 for (const entry of CASES.probe.cases)
 {
-  const range = `${entry.levelProfile.min}-${entry.levelProfile.max}`;
-  const name = `${entry.levelRange} ${entry.tier} ${range}`;
-  test(`levelRange ${name} at act ${entry.act} floor ${entry.floor}`, () =>
-  {
-    const point = {
-      act: entry.act,
-      floor: entry.floor,
-    };
-    const result = enemyFightLevel(probeRow(entry), probeSettings(entry.levelRange), point);
-    assert.deepEqual(result, {
-      level: entry.level,
-      step: entry.step,
+    const range = `${entry.levelProfile.min}-${entry.levelProfile.max}`;
+    const name = `${entry.levelRange} ${entry.tier} ${range}`;
+    test(`levelRange ${name} at act ${entry.act} floor ${entry.floor}`, () =>
+    {
+        const point = {
+            act: entry.act,
+            floor: entry.floor,
+        };
+        const result = enemyFightLevel(probeRow(entry), probeSettings(entry.levelRange), point);
+        assert.deepEqual(result, {
+            level: entry.level,
+            step: entry.step,
+        });
     });
-  });
 }
 
 const levelRanges = Object.keys(CASES.fights[0].levels);
 for (const levelRange of levelRanges)
 {
-  const registries = registriesFor(profileWith(levelRange));
-  for (const fight of CASES.fights)
-  {
-    const where = `act ${fight.act} floor ${fight.floor}`;
-    test(`${fight.enemyId} ${where} fights at its ${levelRange} level`, () =>
+    const registries = registriesFor(profileWith(levelRange));
+    for (const fight of CASES.fights)
     {
-      assert.equal(foughtLevel(registries, fight), fight.levels[levelRange]);
-    });
-  }
+        const where = `act ${fight.act} floor ${fight.floor}`;
+        test(`${fight.enemyId} ${where} fights at its ${levelRange} level`, () =>
+        {
+            assert.equal(foughtLevel(registries, fight), fight.levels[levelRange]);
+        });
+    }
 }

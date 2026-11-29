@@ -29,7 +29,8 @@ function sectionWith(card)
         store: {
             MarkChanged: (file) => changedFiles.push(file),
         },
-        AfterChange: () => {},
+        AfterChange: () =>
+        {},
     };
     return {
         section,
@@ -76,10 +77,12 @@ function setOverride(card, ticked)
 {
     const templates = {
         store: {
-            MarkChanged: () => {},
+            MarkChanged: () =>
+            {},
         },
         hooks: {
-            onOverridden: () => {},
+            onOverridden: () =>
+            {},
         },
     };
     const entry = {

@@ -14,8 +14,7 @@ function isInclude(value)
 
 function resolveObject(node, loadJson, seen)
 {
-    const entries = Object.entries(node).map(([key, value]) =>
-    [
+    const entries = Object.entries(node).map(([key, value]) => [
         key,
         ResolveIncludes(value, loadJson, seen),
     ]);
