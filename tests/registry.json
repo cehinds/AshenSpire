@@ -10305,7 +10305,7 @@
       "tests": {
         "Core ships levelRange at its JSON default": true,
         "levelRange ${name} at act ${entry.act} floor ${entry.floor}": true,
-        "${fight.enemyId} act ${fight.act} floor ${fight.floor} fights at its ${levelRange} level": true
+        "${fight.enemyId} ${where} fights at its ${levelRange} level": true
       }
     },
     "tests/enemy-level-scaling.test.mjs": {
