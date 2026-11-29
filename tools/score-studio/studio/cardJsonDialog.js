@@ -105,7 +105,11 @@ const JsonText = Object.freeze({
     textTemplateText: 'editorDock.cardJson.textTemplateText',
 });
 
-function actionButtonHtml(className, attribute, textKey)
+function actionButtonHtml(
+    className,
+    attribute,
+    textKey,
+)
 {
     const label = EscapeHtml(StudioText(textKey));
     return `<button type="button" class="${className}" ${attribute}>${label}</button>`;
@@ -114,9 +118,21 @@ function actionButtonHtml(className, attribute, textKey)
 function dialogHtml()
 {
     const actions = [
-        actionButtonHtml(BUTTON_CLASS, DialogAttribute.copy, JsonText.copy),
-        actionButtonHtml(BUTTON_CLASS, DialogAttribute.close, JsonText.close),
-        actionButtonHtml(PRIMARY_BUTTON_CLASS, DialogAttribute.apply, JsonText.apply),
+        actionButtonHtml(
+            BUTTON_CLASS,
+            DialogAttribute.copy,
+            JsonText.copy,
+        ),
+        actionButtonHtml(
+            BUTTON_CLASS,
+            DialogAttribute.close,
+            JsonText.close,
+        ),
+        actionButtonHtml(
+            PRIMARY_BUTTON_CLASS,
+            DialogAttribute.apply,
+            JsonText.apply,
+        ),
     ].join('');
     const note = EscapeHtml(StudioText(JsonText.note));
     const textLabel = EscapeHtml(StudioText(JsonText.textLabel));
@@ -354,7 +370,11 @@ function setAutoText(on)
 
 // An explicit name or text in the JSON wins, exactly like typing in the Name or Text field:
 // it switches that generation off instead of being overwritten by it.
-function replaceSelectedCard(next, nameChanged, textChanged)
+function replaceSelectedCard(
+    next,
+    nameChanged,
+    textChanged,
+)
 {
     MutateSelectedCard(card =>
     {
@@ -365,7 +385,11 @@ function replaceSelectedCard(next, nameChanged, textChanged)
         {
             delete card[key];
         }
-        Object.assign(card, next, internal);
+        Object.assign(
+            card,
+            next,
+            internal,
+        );
         if (nameChanged)
         {
             card._autoName = false;
@@ -381,7 +405,11 @@ function replaceSelectedCard(next, nameChanged, textChanged)
 }
 
 // Roll back everything the edit touched: all cards, the history entry, Auto-text and the views.
-function rollBackCardJson({ snapshot, history, autoTextBefore })
+function rollBackCardJson({
+    snapshot,
+    history,
+    autoTextBefore,
+})
 {
     try
     {
@@ -430,7 +458,11 @@ function captureRollback()
     };
 }
 
-function applyValidCardJson(id, next, error)
+function applyValidCardJson(
+    id,
+    next,
+    error,
+)
 {
     if (state.selectedCardId !== id)
     {
@@ -446,7 +478,11 @@ function applyValidCardJson(id, next, error)
     }
     try
     {
-        replaceSelectedCard(next, nameChanged, textChanged);
+        replaceSelectedCard(
+            next,
+            nameChanged,
+            textChanged,
+        );
     }
     catch (applyError)
     {
@@ -490,9 +526,15 @@ export function OpenCardJson(id)
     StudioUi.cardJsonDialog.dataset.cardId = id;
     dialogPart(DialogSelector.title).textContent = StudioText(
         JsonText.title,
-        { name: def.name || id },
+        {
+            name: def.name || id,
+        },
     );
-    dialogPart(DialogSelector.text).value = JSON.stringify(shownFields(def), null, JSON_INDENT);
+    dialogPart(DialogSelector.text).value = JSON.stringify(
+        shownFields(def),
+        null,
+        JSON_INDENT,
+    );
     dialogPart(DialogSelector.error).textContent = '';
     StudioUi.cardJsonDialog.showModal();
 }
@@ -544,5 +586,9 @@ export function ApplyCardJson()
         error.textContent = problem;
         return;
     }
-    applyValidCardJson(id, parsed.next, error);
+    applyValidCardJson(
+        id,
+        parsed.next,
+        error,
+    );
 }

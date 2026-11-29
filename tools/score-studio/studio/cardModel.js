@@ -14,7 +14,12 @@ import {
 } from '../../../src/model/combatPower.js';
 import { CardDefinitionToScoreFace } from '../../../src/model/cardUpgradeCp.js';
 import { state } from './studioState.js';
-import { SafeNum, studioCardOverrides, studioRegistries, UNLOCK_META } from './studioCore.js';
+import {
+    SafeNum,
+    studioCardOverrides,
+    studioRegistries,
+    UNLOCK_META,
+} from './studioCore.js';
 import { NamingScoring } from './naming.js';
 import { ProjectEditedCard } from './cardText.js';
 import { StudioText } from '../studioText.js';
@@ -304,7 +309,11 @@ function syncSchoolsToKind(def, kind)
     }
 }
 
-function applySchoolDamage(def, spellOnly, magic)
+function applySchoolDamage(
+    def,
+    spellOnly,
+    magic,
+)
 {
     if (spellOnly)
     {
@@ -320,7 +329,11 @@ function applySchoolDamage(def, spellOnly, magic)
     }
 }
 
-function applyMagicShare(def, martial, magic)
+function applyMagicShare(
+    def,
+    martial,
+    magic,
+)
 {
     if (!(magic && martial))
     {
@@ -399,7 +412,11 @@ export function RefContextFor(def)
 
 export function SafeCardName(face, scoringRef)
 {
-    return CardName(face, 0, NamingScoring(scoringRef));
+    return CardName(
+        face,
+        0,
+        NamingScoring(scoringRef),
+    );
 }
 
 export function NormalizeStudioCard(def)
@@ -505,8 +522,16 @@ export function SetCardSchools(def, { martial, magic })
     {
         tags.push(SPELL_SOURCE_TAG);
     }
-    applySchoolDamage(def, spellOnly, magic);
-    applyMagicShare(def, martial, magic);
+    applySchoolDamage(
+        def,
+        spellOnly,
+        magic,
+    );
+    applyMagicShare(
+        def,
+        martial,
+        magic,
+    );
     def.tags = tags;
     syncCastingToSchools(def, spellOnly);
 }
@@ -556,14 +581,22 @@ export function ScoreCardEntry(def, scoringRef = state.scoring)
 {
     const face = CardDefToFace(def, scoringRef);
     const result = ScoreCard(face, scoringRef);
-    const cp = CombatPower(result.raw, face.rarity, scoringRef);
+    const cp = CombatPower(
+        result.raw,
+        face.rarity,
+        scoringRef,
+    );
     const baseRow = {
         raw: result.raw,
         cp,
         rank: RankOf(cp, scoringRef),
         rarity: face.rarity,
     };
-    const finalRow = ApplyScoringOverride(baseRow, mergedOverride(def, scoringRef), scoringRef);
+    const finalRow = ApplyScoringOverride(
+        baseRow,
+        mergedOverride(def, scoringRef),
+        scoringRef,
+    );
     return {
         ...finalRow,
         parts: result.parts,

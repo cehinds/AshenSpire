@@ -113,7 +113,11 @@ function addFeatureSearchText(value, label)
     return `${label} ${value} ${FeatureTitleText(FeatureValueInfo(value))}`.toLowerCase();
 }
 
-function namesEveryWord(words, value, text)
+function namesEveryWord(
+    words,
+    value,
+    text,
+)
 {
     const named = `${text} ${value}`.toLowerCase();
     return words.every(word => named.includes(word));
@@ -126,7 +130,12 @@ function matchingOptions(options, words)
     {
         return options;
     }
-    const named = ([value, text]) => namesEveryWord(words, value, text);
+    const named = ([value, text]) =>
+        namesEveryWord(
+            words,
+            value,
+            text,
+        );
     return options
         .filter(([value, text]) =>
         {
@@ -189,7 +198,12 @@ function appendMatchingGroups(select, words)
 }
 
 // A new search picks its best match: the first name match in any group, else the first match.
-function pickSearchOption(select, words, previous, pickBest)
+function pickSearchOption(
+    select,
+    words,
+    previous,
+    pickBest,
+)
 {
     const options = [...select.querySelectorAll(GROUP_OPTION_SELECTOR)];
     // A rebuild that is not a new search (a rescore, undo, import) keeps the pick while listed.
@@ -200,7 +214,13 @@ function pickSearchOption(select, words, previous, pickBest)
             : '';
         return;
     }
-    const best = options.find(option => namesEveryWord(words, option.value, option.textContent))
+    const best = options.find(option =>
+        namesEveryWord(
+            words,
+            option.value,
+            option.textContent,
+        )
+    )
         || options[0];
     select.value = best
         ? best.value
@@ -239,5 +259,10 @@ export function RenderAddFeatureOptions({ pickBest = false } = {})
     {
         search.placeholder = StudioText(AddFeatureText.searchPlaceholder, { total });
     }
-    pickSearchOption(select, words, previous, pickBest);
+    pickSearchOption(
+        select,
+        words,
+        previous,
+        pickBest,
+    );
 }

@@ -268,7 +268,11 @@ function stacksControlHtml(effect, index)
         + `data-eff-stacks="${index}" />`;
 }
 
-function statusRowHtml(effect, index, chip)
+function statusRowHtml(
+    effect,
+    index,
+    chip,
+)
 {
     const info = DescribeFeature(FeatureKind.status, effect.status);
     const name = EscapeHtml(statusDisplayName(effect.status));
@@ -295,7 +299,12 @@ function chargeLabels(effect)
     return labels;
 }
 
-function chargeFieldHtml(effect, index, field, label)
+function chargeFieldHtml(
+    effect,
+    index,
+    field,
+    label,
+)
 {
     const value = EscapeHtml(effect[field]);
     const input = `<input type="number" min="0" max="${MAX_AMOUNT}" value="${value}" `
@@ -303,12 +312,23 @@ function chargeFieldHtml(effect, index, field, label)
     return `<label>${EscapeHtml(label)}${input}</label>`;
 }
 
-function chargeRowHtml(effect, index, chip)
+function chargeRowHtml(
+    effect,
+    index,
+    chip,
+)
 {
     const labels = chargeLabels(effect);
     const fieldsHtml = Object.keys(labels)
         .filter(field => Number.isFinite(effect[field]))
-        .map(field => chargeFieldHtml(effect, index, field, labels[field]))
+        .map(field =>
+            chargeFieldHtml(
+                effect,
+                index,
+                field,
+                labels[field],
+            )
+        )
         .join('');
     const titleKey = effect.abilityKind === SPELL_ABILITY
         ? RowText.nextSpellCharge
@@ -318,7 +338,11 @@ function chargeRowHtml(effect, index, chip)
         <div class="${FEATURE_CONTROLS_CLASS}">${chip}${fieldsHtml}${remove}</div>`;
 }
 
-function amountControlHtml(def, effect, index)
+function amountControlHtml(
+    def,
+    effect,
+    index,
+)
 {
     if (!isPlainNumber(effect.amount))
     {
@@ -336,7 +360,12 @@ function amountControlHtml(def, effect, index)
         + `data-eff-amt="${index}" title="${text(titleKey)}" />`;
 }
 
-function effectRowHtml(def, effect, index, chip)
+function effectRowHtml(
+    def,
+    effect,
+    index,
+    chip,
+)
 {
     const info = DescribeFeature(FeatureKind.effect, effect.op);
     const name = effect.op === EffectOp.gainBarrier
@@ -350,23 +379,47 @@ function effectRowHtml(def, effect, index, chip)
         }</strong> ${InfoButtonHtml()}</span>
         <div class="${FEATURE_CONTROLS_CLASS}">
           ${chip}
-          ${amountControlHtml(def, effect, index)}
+          ${
+              amountControlHtml(
+                  def,
+                  effect,
+                  index,
+              )
+          }
           ${removeEffectButtonHtml(index)}
         </div>
         ${InfoLineHtml(info)}`;
 }
 
-function effectRowContent(def, effect, index, chip)
+function effectRowContent(
+    def,
+    effect,
+    index,
+    chip,
+)
 {
     if (effect.op === EffectOp.applyStatus)
     {
-        return statusRowHtml(effect, index, chip);
+        return statusRowHtml(
+            effect,
+            index,
+            chip,
+        );
     }
     if (effect.op === EffectOp.grantCardCharge)
     {
-        return chargeRowHtml(effect, index, chip);
+        return chargeRowHtml(
+            effect,
+            index,
+            chip,
+        );
     }
-    return effectRowHtml(def, effect, index, chip);
+    return effectRowHtml(
+        def,
+        effect,
+        index,
+        chip,
+    );
 }
 
 function keywordNote(keyword)
@@ -391,7 +444,11 @@ function controlsHtml(chip, remove)
     return `<div class="${FEATURE_CONTROLS_CLASS}">${chip}${remove}</div>`;
 }
 
-function keywordRowHtml(keyword, index, chip)
+function keywordRowHtml(
+    keyword,
+    index,
+    chip,
+)
 {
     const info = DescribeFeature(FeatureKind.keyword, keyword);
     const note = `<span class="${MUTED_CLASS}">${EscapeHtml(keywordNote(keyword))}</span>`;
@@ -418,6 +475,18 @@ function appendFeatureRow(list, html)
     list.appendChild(row);
 }
 
+function appendEmptyNote(list)
+{
+    if (list.children.length)
+    {
+        return;
+    }
+    const empty = document.createElement(ROW_TAG);
+    empty.className = MUTED_CLASS;
+    empty.textContent = StudioText(RowText.empty);
+    list.appendChild(empty);
+}
+
 // Active features list (only what is on this card). Each row carries a score chip, in row order.
 function renderFeatureList(def, sc)
 {
@@ -430,24 +499,33 @@ function renderFeatureList(def, sc)
     {
         if (effect.op !== EffectOp.loseHp)
         {
-            appendFeatureRow(list, effectRowContent(def, effect, index, nextChip()));
+            appendFeatureRow(
+                list,
+                effectRowContent(
+                    def,
+                    effect,
+                    index,
+                    nextChip(),
+                ),
+            );
         }
     });
     (def.keywords || []).forEach((keyword, index) =>
     {
-        appendFeatureRow(list, keywordRowHtml(keyword, index, nextChip()));
+        appendFeatureRow(
+            list,
+            keywordRowHtml(
+                keyword,
+                index,
+                nextChip(),
+            ),
+        );
     });
     ShownTagsOf(def).forEach(tag =>
     {
         appendFeatureRow(list, tagRowHtml(tag, nextChip()));
     });
-    if (!list.children.length)
-    {
-        const empty = document.createElement(ROW_TAG);
-        empty.className = MUTED_CLASS;
-        empty.textContent = StudioText(RowText.empty);
-        list.appendChild(empty);
-    }
+    appendEmptyNote(list);
 }
 
 export function ShownTagsOf(def)

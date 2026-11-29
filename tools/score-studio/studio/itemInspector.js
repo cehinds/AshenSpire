@@ -147,7 +147,11 @@ function scoreClass(points)
         : ScoreClass.zero;
 }
 
-function optionHtml(value, selected, labelHtml)
+function optionHtml(
+    value,
+    selected,
+    labelHtml,
+)
 {
     const selectedAttribute = selected
         ? SELECTED_ATTRIBUTE
@@ -274,7 +278,11 @@ function weaponTypeOptions(entry)
                 label: row.label || id,
                 poise: row.poiseDamage ?? DEFAULT_POISE_DAMAGE,
             });
-            return optionHtml(id, entry.gearType === id, label);
+            return optionHtml(
+                id,
+                entry.gearType === id,
+                label,
+            );
         })
         .join('');
 }
@@ -282,7 +290,13 @@ function weaponTypeOptions(entry)
 function armourGroupOptions(entry)
 {
     return Object.entries(GEAR_TYPES.armourGroups || {})
-        .map(([id, row]) => optionHtml(id, entry.gearGroup === id, EscapeHtml(row.label || id)))
+        .map(([id, row]) =>
+            optionHtml(
+                id,
+                entry.gearGroup === id,
+                EscapeHtml(row.label || id),
+            )
+        )
         .join('');
 }
 
@@ -428,8 +442,16 @@ export function RenderItemInspector()
     }
     StudioUi.cardEditorDockUi?.refreshEntity?.();
     populateItemTraitControls();
-    const score = scoreItemEntry(entry, state.scoring, state.itemRules);
-    RenderItemCardPreview(entry, byId(ItemId.previewHost), INSPECT_LEVEL);
+    const score = scoreItemEntry(
+        entry,
+        state.scoring,
+        state.itemRules,
+    );
+    RenderItemCardPreview(
+        entry,
+        byId(ItemId.previewHost),
+        INSPECT_LEVEL,
+    );
     renderItemScore(score);
     renderItemName(entry, score);
     renderItemTypeControls(entry);

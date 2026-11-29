@@ -133,7 +133,11 @@ function cardFaceErrorHtml(def, error)
 }
 
 // The card under its live id (so edits reach the face), projected the way the game projects it.
-function renderCardFace(def, liveId, container)
+function renderCardFace(
+    def,
+    liveId,
+    container,
+)
 {
     const { run } = RefContextFor(def);
     const liveDef = studioCardOverrides.get(liveId) || def;
@@ -147,11 +151,23 @@ function renderCardFace(def, liveId, container)
         rules: run,
         showArt: true,
     };
-    const face = renderCard(studioRegistries, { cardId: liveId }, faceOptions);
+    const face = renderCard(
+        studioRegistries,
+        {
+            cardId: liveId,
+        },
+        faceOptions,
+    );
     if (!face)
     {
         return;
     }
+    mountCardFace(face, container);
+}
+
+// Shapes the face, adds it, and fits its text once it is laid out.
+function mountCardFace(face, container)
+{
     for (const [property, value] of Object.entries(CARD_SHAPE_PROPS))
     {
         face.style.setProperty(property, value);
@@ -227,7 +243,11 @@ export function RankShiftOf(rank, baseRank)
         : RankShift.down;
 }
 
-export function SetRankBadge(container, def, sc = null)
+export function SetRankBadge(
+    container,
+    def,
+    sc = null,
+)
 {
     const badge = rankBadgeIn(container);
     try
@@ -244,19 +264,31 @@ export function SetRankBadge(container, def, sc = null)
 }
 
 // One face path for the gallery, inspector, Art preview and sandbox hand.
-export function RenderCardWithLayers(def, container, sc = null)
+export function RenderCardWithLayers(
+    def,
+    container,
+    sc = null,
+)
 {
     container.innerHTML = '';
     // Resolved outside the try so a bad card throws to the caller.
     const liveId = LiveCardIdFor(def);
     try
     {
-        renderCardFace(def, liveId, container);
+        renderCardFace(
+            def,
+            liveId,
+            container,
+        );
     }
     catch (error)
     {
         container.innerHTML = cardFaceErrorHtml(def, error);
     }
     appendLayerOverlay(def, container);
-    SetRankBadge(container, def, sc);
+    SetRankBadge(
+        container,
+        def,
+        sc,
+    );
 }
