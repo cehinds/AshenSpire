@@ -342,6 +342,33 @@
       ]
     },
     {
+      "name": "mapsRespectRoutes reports a shop share far from a planted shop weight",
+      "check": "mapsRespectRoutes",
+      "configs": {
+        "routes": "games/ashenspire/packs/core/routes.json",
+        "seats": "content/source/seats.json"
+      },
+      "patches": {
+        "routes": {
+          "typeWeights": {
+            "shop": 30
+          }
+        }
+      },
+      "criteria": {
+        "profile": "core",
+        "tiers": [
+          1
+        ],
+        "seeds": 40,
+        "tolerance": 0.05
+      },
+      "failing": [
+        "tier 1 › fight share",
+        "tier 1 › shop share"
+      ]
+    },
+    {
       "name": "mapsRespectRoutes reports rest depths outside a planted rest floor",
       "check": "mapsRespectRoutes",
       "configs": {

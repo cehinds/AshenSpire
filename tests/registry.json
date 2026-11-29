@@ -536,7 +536,7 @@
       }
     },
     "mapsRespectRoutes": {
-      "$note": "Generated act maps keep routes.json: rest depths within restFloorSpread of restFloors and restGap apart, the pre-boss rest, the firstFloor room, shopsPerBranch shops, no elite before minimumThreatFloor, and weighed room draws within tolerance of typeWeights. The real map generator draws each tier's map for each seed.",
+      "$note": "Generated act maps keep routes.json: rest depths within restFloorSpread of restFloors and restGap apart, the pre-boss rest, the firstFloor room, shopsPerBranch shops, no elite before minimumThreatFloor, and weighed room draws, shops included, within tolerance of typeWeights; the depths a guaranteed shop may take are skipped. The real map generator draws each tier's map for each seed.",
       "check": "mapsRespectRoutes",
       "category": "map",
       "lane": "core",

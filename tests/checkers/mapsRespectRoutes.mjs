@@ -3,6 +3,7 @@
 
 import { buildGameProfileActMap } from '../../src/engine/actmap.js';
 import { createRng } from '../../src/model/rng.js';
+import { RouteShapeOf } from '../../src/model/routeShape.js';
 import { ProfileGame } from './gameRegistries.mjs';
 import { SingleData } from './load.mjs';
 
@@ -157,16 +158,8 @@ function mapResult(routes, map)
   };
 }
 
-// Types the generator places by rule (an elite per lane, a shop per branch) are not weighed draws.
-function placedTypes(routes)
-{
-  const placed = new Set([REST_TYPE, BOSS_TYPE, ELITE_TYPE]);
-  if ((routes.shopsPerBranch ?? 0) > 0)
-  {
-    placed.add(SHOP_TYPE);
-  }
-  return placed;
-}
+// Types the generator places by rule (rests, bosses, an elite per lane) are not weighed draws.
+const PLACED_TYPES = new Set([REST_TYPE, BOSS_TYPE, ELITE_TYPE]);
 
 // variedNeighbours steers a lane away from the room beside it, so only unsteered draws are weighed.
 function steered(routes, graph, node)
@@ -180,25 +173,38 @@ function steered(routes, graph, node)
   return Boolean(beside) && beside.branch === node.branch && beside.actualType !== REST_TYPE;
 }
 
-function pinnedDepths(routes)
+// The depths a branch's guaranteed shop may take: skipped, so shops left there are all draws.
+function shopWindowDepths(routes, shape)
 {
-  const pinned = new Set(Object.keys(routes.floorTypes ?? {}).map(Number));
-  if (routes.firstFloor)
+  if ((routes.shopsPerBranch ?? 0) <= 0)
   {
-    pinned.add(FIRST_DEPTH);
+    return [];
   }
-  return pinned;
+  const window = shape.guaranteedShopDepths;
+  const length = window.last - window.first + 1;
+  return Array.from({ length }, (_, index) => window.first + index);
 }
 
-function drawnCounts(routes, graph)
+function skippedDepths(routes, shape)
 {
-  const placed = placedTypes(routes);
-  const pinned = pinnedDepths(routes);
+  const skipped = new Set([
+    ...Object.keys(routes.floorTypes ?? {}).map(Number),
+    ...shopWindowDepths(routes, shape),
+  ]);
+  if (routes.firstFloor)
+  {
+    skipped.add(FIRST_DEPTH);
+  }
+  return skipped;
+}
+
+function drawnCounts(routes, skipped, graph)
+{
   const counts = {};
   for (const node of Object.values(graph.nodes))
   {
-    const free = !pinned.has(node.floor) && !steered(routes, graph, node);
-    if (free && !placed.has(node.actualType))
+    const free = !skipped.has(node.floor) && !steered(routes, graph, node);
+    if (free && !PLACED_TYPES.has(node.actualType))
     {
       counts[node.actualType] = (counts[node.actualType] ?? 0) + 1;
     }
@@ -206,15 +212,18 @@ function drawnCounts(routes, graph)
   return counts;
 }
 
-function shareResults(routes, criteria, tier, maps)
+// rules holds routes.json and the game's routeShape for the profile.
+function shareResults(rules, criteria, tier, maps)
 {
-  const placed = placedTypes(routes);
-  const weights = Object.entries(routes.typeWeights).filter(([type]) => !placed.has(type));
+  const routes = rules.routes;
+  const skipped = skippedDepths(routes, rules.shape);
+  const weights = Object.entries(routes.typeWeights)
+    .filter(([type]) => !PLACED_TYPES.has(type));
   const totalWeight = sum(weights.map(([, weight]) => weight));
   const counts = {};
   for (const map of maps)
   {
-    for (const [type, count] of Object.entries(drawnCounts(routes, map.graph)))
+    for (const [type, count] of Object.entries(drawnCounts(routes, skipped, map.graph)))
     {
       counts[type] = (counts[type] ?? 0) + count;
     }
@@ -248,6 +257,10 @@ export function Check({ configs, criteria })
   const routes = SingleData(configs, ROUTES_CONFIG);
   const seats = SingleData(configs, SEATS_CONFIG);
   const registries = ProfileGame(criteria.profile).registries;
+  const rules = {
+    routes,
+    shape: RouteShapeOf(registries),
+  };
   const results = [];
   for (const tier of criteria.tiers)
   {
@@ -258,7 +271,7 @@ export function Check({ configs, criteria })
       graph: buildGameProfileActMap(registries, createRng(seed), seat, tier),
     }));
     results.push(...maps.map(map => mapResult(routes, map)));
-    results.push(...shareResults(routes, criteria, tier, maps));
+    results.push(...shareResults(rules, criteria, tier, maps));
   }
   return results;
 }
