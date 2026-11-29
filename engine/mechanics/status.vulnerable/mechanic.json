@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Vulnerable",
-  "description": "Takes 25% more attack damage. 1 stack expires each turn.",
+  "description": "Vulnerable raises the attack damage the holder takes and fades one stack a turn.",
   "attaches": [
     "status"
   ],
@@ -20,8 +20,9 @@
   },
   "portability": "portable",
   "legacy": {
-    "file": "src/engine/combatCardTactics.js",
-    "symbol": "enqueueCounterWard"
+    "file": "src/model/profileDamageOffense.js",
+    "symbol": "vulnerable"
   },
-  "authored": true
+  "feature": "vulnerable",
+  "source": "content/source/features/modifiers/vulnerable.json"
 }

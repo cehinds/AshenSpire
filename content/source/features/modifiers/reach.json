@@ -1,0 +1,40 @@
+{
+  "id": "reach",
+  "name": "Reach",
+  "extends": "statusBase",
+  "$note": "Reach lets the holder's physical attacks hit the back row and Retreat-stacked enemies.",
+  "family": "modifiers",
+  "legacyCode": {
+    "file": "src/engine/statuses.js",
+    "symbol": "reachDecaysAtOwnerEnd"
+  },
+  "statusId": "reach",
+  "parts": {
+    "status": {
+      "name": "Reach",
+      "icon": "target",
+      "stackMode": "add",
+      "decay": "perTurnEnd",
+      "tooltip": "The holder's physical attacks have Reach: they hit a back-row or Retreat-stacked enemy without removing its Retreat stacks. 1 stack expires at the end of its owner's turn."
+    }
+  },
+  "rules": [
+    {
+      "on": "attacks",
+      "do": [
+        {
+          "method": "ignoreRetreat"
+        }
+      ]
+    },
+    {
+      "on": "ownerTurnEnd",
+      "do": [
+        {
+          "method": "loseStacks",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

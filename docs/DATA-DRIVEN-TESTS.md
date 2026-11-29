@@ -1,6 +1,6 @@
 # Data-driven tests: proposed list
 
-Status: proposal for the owner to approve or deny, row by row.
+Status: approved list (owner). A checker marked (built) runs from its `suites` entry.
 
 ## How they work
 
@@ -9,7 +9,7 @@ Status: proposal for the owner to approve or deny, row by row.
   - `check`: which checker runs it.
   - `configs`: which game JSON files it reads (paths, so a moved file is one edit).
   - `criteria`: the success rule (seeds, limits, tolerances, which classes or files).
-  - `on`, `lane` (core, discovered, slow), `category`, `$note`.
+  - `on`, `lane` (core or discovered; a slow lane is not built yet), `category`, `$note`.
 - No expected number is typed in a test. Expected values come from the same JSON the game reads.
 - Adding a test is a new entry. Removing one is deleting the entry.
 
@@ -23,13 +23,13 @@ Status: proposal for the owner to approve or deny, row by row.
 | 4 | `statusesMatchJson` | Each status (Ward, Bleed, Frost and others) triggers at the threshold and amount its JSON says. | status JSON | statuses |
 | 5 | `rewardsRespectPools` | Rewards and shops offer only cards their pools allow for the class and rank. | `core/cardPools.json`, `balanceRewards.json` | seeds, classes |
 | 6 | `mapsRespectRoutes` | Generated maps keep rest floors, shops and room odds from `routes.json`. | `core/routes.json` | seeds, tolerance |
-| 7 | `cardLimitsRespected` | No card has more effects or drawbacks than `CARD_LIMITS` allows. | `actionCosts.json` | card files |
+| 7 | `cardLimitsRespected` (built) | No card has more effects or drawbacks than `CARD_LIMITS` allows. | `actionCosts.json` | card files |
 | 8 | `settingsDefaultsMatchJson` | Each setting (music, speed and others) starts at its configured default. | settings JSON | settings |
 | 9 | `generatedFilesCurrent` | Each generated file matches what its generator builds now. | generator list | generator commands |
 | 10 | `textKeysResolve` | Every text key the game uses has a row in `uiStrings.csv`. | `uiStrings.csv` | source folders |
 | 11 | `contentFilesValid` | Every content JSON parses, matches its schema, and each number has a `$note`. | `content/source/*.json` | files |
 | 12 | `fightsFinish` | Headless fights for each class end without a crash within a turn limit. | classes, enemies | seeds, turn limit |
-| 13 | `balanceBands` | Simulated win rates per class stay inside bands (slow lane). | sim config | seeds, bands |
+| 13 | `balanceBands` | Simulated win rates per class stay inside bands. Needs a slow lane, not built yet. | sim config | seeds, bands |
 | 14 | `toolsIndexed` | `tools/README.md` names every tool (kept from today). | `tools/README.md` | none |
 
 ## Plan after approval

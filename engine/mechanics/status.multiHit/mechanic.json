@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Multi-hit",
-  "description": "Each stack repeats the holder's attack once more: 1 stack makes 1 attack into 2. 1 stack expires each turn.",
+  "description": "Multi-hit repeats the holder's attack once per stack and fades one stack a turn.",
   "attaches": [
     "status"
   ],
@@ -22,5 +22,7 @@
   "legacy": {
     "file": "src/model/gearEffects.js",
     "symbol": "GearStatusRules"
-  }
+  },
+  "feature": "multiHit",
+  "source": "content/source/features/modifiers/multiHit.json"
 }

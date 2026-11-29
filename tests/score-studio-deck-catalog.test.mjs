@@ -5,6 +5,7 @@ import { deckCatalogOptions, resolveStudioDeck, filterMembership } from '../tool
 import { copyDeckList, groupedDeckCards, groupedDeckItems, removeSelectedItemsFromDeck, initDeckListPanel } from '../tools/score-studio/deckListPanel.js';
 import { withKitDom } from './helpers/dom.mjs';
 import { removeSelectedCardsFromDeck } from '../tools/score-studio/cardSelection.js';
+import { StudioText } from '../tools/score-studio/studioText.js';
 import { GenerateSubclassCatalog } from '../src/model/subclassCardGenerator.js';
 import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
@@ -74,7 +75,7 @@ test('copying a virtual class deck makes an editable Custom deck while the class
   assert.equal(resolveStudioDeck(next, created.deck.id).cardIds.length, original.cardIds.length - 1); assert.equal(resolveStudioDeck(next, created.deck.id).itemKeys.length, 0);
   assert.deepEqual(resolveStudioDeck(next, 'class:reaver'), original);
   assert.equal(deckCatalogOptions(next).find(row => row.id === created.deck.id).group, 'Custom decks');
-  assert.throws(() => removeSelectedCardsFromDeck(state.customDecks, 'class:reaver', [oneCard]), /Choose a deck/);
+  assert.throws(() => removeSelectedCardsFromDeck(state.customDecks, 'class:reaver', [oneCard]), { message: StudioText('gallery.decks.chooseFirst') });
 });
 
 test('missing IDs are reported without losing references; invalid/deleted filters match nothing', () => {
@@ -93,7 +94,7 @@ test('a deck row selects its card and then asks for the properties it promises',
   const panel = initDeckListPanel({ document: dom.document, state, pushHistory() {},
     selectCard: id => { state.selectedCardId = id; calls.push(['select', id]); },
     onRowSelect: (id, isItem) => calls.push(['row', id, isItem, state.selectedCardId]) });
-  assert.match(panel.element.querySelector('[data-deck-note]').textContent, /Rows open card properties/);
+  assert.equal(panel.element.querySelector('[data-deck-note]').textContent, StudioText('gallery.deckList.rowsNote', { noun: StudioText('gallery.nouns.card') }));
   const row = panel.element.querySelector('[data-deck-card-id="b"] .deck-list-card-main');
   row.click();
   assert.deepEqual(calls, [['select', 'b'], ['row', 'b', false, 'b']]);

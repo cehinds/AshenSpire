@@ -5,6 +5,10 @@
     "defense": {
       "label": "Defense",
       "hint": "What stands between a hit and HP: Block, Ward, Bonus Poise, Poise and Staggered."
+    },
+    "modifiers": {
+      "label": "Modifiers",
+      "hint": "What changes a number while it is held: Strength, Dexterity, Weak, Vulnerable, Frail and the rest."
     }
   },
   "events": {
@@ -12,7 +16,11 @@
     "ownerTurnStart": "At the start of its turn",
     "ownerTurnEnd": "At the end of its turn",
     "gained": "When it gains this",
-    "poiseBroken": "When its Poise breaks"
+    "poiseBroken": "When its Poise breaks",
+    "attacks": "When it attacks",
+    "attacked": "When an attack hits it",
+    "gainsBlock": "When it gains Block from a card",
+    "rollsPrecision": "When it rolls Precision"
   },
   "entityWords": {
     "self": "it",
@@ -41,6 +49,26 @@
     "file": "content/source/mechanics/protection.json",
     "hint": "The order a hit meets each damage stage. Each stage is a method from methods.json."
   },
+  "migrations": {
+    "$note": "How old saves follow a feature whose saved model changed. A feature lists steps from one modelVersion to the next; each op names the settings it needs. Paths are on a saved fighter, with the feature's own fields filled, such as {statusId}.",
+    "ops": {
+      "addField": [
+        "path",
+        "default"
+      ],
+      "renameField": [
+        "from",
+        "to"
+      ],
+      "removeField": [
+        "path"
+      ],
+      "mapValue": [
+        "path",
+        "map"
+      ]
+    }
+  },
   "problems": {
     "unknownTemplate": "{name} is not a template.",
     "templateCycle": "Template {name} extends itself.",
@@ -55,6 +83,20 @@
     "requirementOff": "Needs {required}, which is switched off, so this feature is off too.",
     "requirementCycle": "These features need each other in a loop: {cycle}.",
     "badFormula": "This formula does not work out: {message}",
-    "missingStatusId": "A status feature needs a statusId: the status it is, which saves use as its key."
+    "missingStatusId": "A status feature needs a statusId: the status it is, which saves use as its key.",
+    "migrationGap": "Step {index} must go from version {expected} to {next}.",
+    "migrationPastModel": "Step {index} goes to version {to}, past this feature's modelVersion {modelVersion}.",
+    "unknownMigrationOp": "{op} is not a save step.",
+    "missingMigrationParam": "This save step needs a value for {name}.",
+    "savedVersionNewer": "This save holds {feature} version {saved}, newer than this build's {current}.",
+    "missingMigrationStep": "No step takes {feature} from version {from} to {to}.",
+    "badSavedValue": "The saved {path} of {feature} does not fit its model.",
+    "badMigrationParam": "{name} has the wrong kind of value for this save step.",
+    "unsafeMigrationPath": "{name} uses a name a save path may not use.",
+    "renameSamePath": "A rename must move the value to a different path.",
+    "renameParentsDiffer": "A rename must stay in one place: {from} and {to} sit in different objects.",
+    "renameTargetTaken": "The saved {to} of {feature} already holds a value, so {from} cannot move there.",
+    "badSavedStamp": "The save's version for {feature} is not a whole number of at least 1.",
+    "badModelNumber": "modelVersion must be a whole number of at least 1."
   }
 }
