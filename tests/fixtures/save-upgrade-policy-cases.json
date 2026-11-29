@@ -20,11 +20,13 @@
     "$note": "A run saved at level 7 under a class bonus every 2 levels; every 3 pays fewer points.",
     "level": 7,
     "savedEvery": 2,
-    "changedEvery": 3
+    "changedEvery": 3,
+    "otherAttribute": "dexterity"
   },
   "brokenPolicy": {
     "repinOldRuns": "yes",
     "unknownGroup": "later",
     "badChoice": "later"
-  }
+  },
+  "keptLedgerField": "repinKeptRuleGroups"
 }

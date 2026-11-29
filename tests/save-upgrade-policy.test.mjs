@@ -43,6 +43,7 @@ const CLASS_BONUS_POINTS = 'classBonusPoints';
 const CLASS_TRACK = `class:${CLASS_ID}`;
 const UNKNOWN_GROUP = 'unknownGroup';
 const FIRST_LEVEL = 1;
+const EARNED_CADENCE = /earned cadence/;
 const TEXT_ENCODING = 'utf8';
 const FIXTURES = new URL('./fixtures/', import.meta.url);
 const DEFAULT_POLICY = readFixture('save-upgrades-default.json');
@@ -73,7 +74,11 @@ function oldCatalogProfile()
     return validateGameProfileSnapshot(profile);
 }
 
-function savedSlot(editRun = () => {})
+function leaveRunAsSaved()
+{
+}
+
+function savedSlot(editRun = leaveRunAsSaved)
 {
     const profile = oldCatalogProfile();
     const storage = createMemoryStorage();
@@ -107,7 +112,11 @@ function policyWith({ ruleGroups = {}, repinOldRuns = DEFAULT_POLICY.repinOldRun
 
 function loadWith(slot, changes)
 {
-    return LoadSavedRunContext(slot.manager, SLOT, { saveUpgrades: policyWith(changes) });
+    return LoadSavedRunContext(
+        slot.manager,
+        SLOT,
+        { saveUpgrades: policyWith(changes) },
+    );
 }
 
 function assertOwnPin(context, slot)
@@ -115,6 +124,27 @@ function assertOwnPin(context, slot)
     assert.ok(context.run, context.reason);
     assert.equal(context.run.gameProfile.hash, slot.profile.hash);
     assert.equal(slot.manager.listArchives().length, 0);
+}
+
+// Why the load kept a rule group's own copy, from the load ledger, or null when it did not.
+function keptReason(slot, groupId)
+{
+    const field = `${CASES.keptLedgerField}.${groupId}`;
+    const entries = slot.manager.runStatus().ledger?.entries ?? [];
+    const entry = entries.find((row) => row.field === field);
+    return entry
+        ? entry.why
+        : null;
+}
+
+// The run moved onto today's profile and took today's range, but kept one group's own copy.
+function assertRepinnedKeeping(context, slot, groupId)
+{
+    assert.ok(context.run, context.reason);
+    assert.equal(context.repinRefused, undefined);
+    assert.equal(context.run.gameProfile.hash, current.hash);
+    assert.notEqual(context.run.rangePolicy.advanceSpPerBand, CASES.oldAdvanceCost);
+    assert.ok(keptReason(slot, groupId));
 }
 
 function withOldAdvanceCost(run)
@@ -184,11 +214,18 @@ test('the shipped policy file has a sound shape and words for every line', () =>
     for (const groupId of REPIN_RULE_GROUP_IDS)
     {
         const group = shippedPolicy.ruleGroups[groupId];
-        assert.ok(group.label && group.hint, groupId);
+        assert.ok(
+            group.label && group.hint,
+            groupId,
+        );
     }
     for (const code of Object.values(SAVE_UPGRADE_PROBLEMS))
     {
-        assert.equal(typeof shippedPolicy.problemWords[code], 'string', code);
+        assert.equal(
+            typeof shippedPolicy.problemWords[code],
+            'string',
+            code,
+        );
     }
     assert.deepEqual(SaveUpgradeProblems(DEFAULT_POLICY), []);
 });
@@ -233,18 +270,26 @@ test('a group set to keep leaves the run its own copy while the run re-pins', ()
     assert.deepEqual(context.run.rangePolicy, slot.saved.rangePolicy);
 });
 
-test("today's progression with an older cadence loads the run on its own pin", () =>
+test("today's progression that would break earned milestones keeps the run's own", () =>
 {
-    const slot = savedSlot(withOldCadenceMilestone);
+    const slot = savedSlot((run) =>
+    {
+        withOldCadenceMilestone(run);
+        withOldAdvanceCost(run);
+    });
     const context = loadWith(slot, { ruleGroups: { [PROGRESSION_GROUP]: REPIN_TODAY } });
-    assertOwnPin(context, slot);
-    assert.match(String(context.repinRefused), /earned cadence/);
+    assertRepinnedKeeping(context, slot, PROGRESSION_GROUP);
+    assert.match(keptReason(slot, PROGRESSION_GROUP), EARNED_CADENCE);
     assert.deepEqual(context.run.progressionRuleSnapshot, slot.saved.progressionRuleSnapshot);
 });
 
-test("today's level rewards that would change an earned character refuse the re-pin", () =>
+test("today's level rewards that would change an earned character keep the run's own", () =>
 {
-    const { level, savedEvery, changedEvery } = CASES.levelRewards;
+    const {
+        level,
+        savedEvery,
+        changedEvery,
+    } = CASES.levelRewards;
     const run = {
         class: CLASS_ID,
         level: { level },
@@ -253,34 +298,55 @@ test("today's level rewards that would change an earned character refuse the re-
     saved.classPrimary.every = savedEvery;
     const changed = structuredClone(saved);
     changed.classPrimary.every = changedEvery;
-    assert.ok(LevelRewardChanges(run, saved, changed).includes(CLASS_BONUS_POINTS));
+    const changes = LevelRewardChanges(
+        run,
+        saved,
+        changed,
+    );
+    assert.ok(changes.includes(CLASS_BONUS_POINTS));
 
-    const slot = savedSlot(withClassBonusEvery(savedEvery, level));
+    const slot = savedSlot((saving, registries) =>
+    {
+        withClassBonusEvery(savedEvery, level)(saving, registries);
+        withOldAdvanceCost(saving);
+    });
     const context = loadWith(slot, levelRewardsToday());
-    assertOwnPin(context, slot);
-    assert.match(String(context.repinRefused), new RegExp(CLASS_BONUS_POINTS));
+    assertRepinnedKeeping(context, slot, LEVEL_REWARDS_GROUP);
+    assert.ok(keptReason(slot, LEVEL_REWARDS_GROUP).includes(CLASS_BONUS_POINTS));
     assert.deepEqual(context.run.levelRewardRuleSnapshot, slot.saved.levelRewardRuleSnapshot);
 });
 
 test("today's level rewards move a run that has earned nothing they would change", () =>
 {
-    const slot = savedSlot(withClassBonusEvery(CASES.levelRewards.savedEvery, FIRST_LEVEL));
+    const { savedEvery, otherAttribute } = CASES.levelRewards;
+    const slot = savedSlot((run, registries) =>
+    {
+        withClassBonusEvery(savedEvery, FIRST_LEVEL)(run, registries);
+        run.levelRewardRuleSnapshot.classPrimaryAttribute[CLASS_ID] = otherAttribute;
+    });
     const context = loadWith(slot, levelRewardsToday());
     assert.ok(context.run, context.reason);
     assert.equal(context.run.gameProfile.hash, current.hash);
+    assert.equal(keptReason(slot, LEVEL_REWARDS_GROUP), null);
     assert.deepEqual(context.run.levelRewardRuleSnapshot, structuredClone(todaysLevelRewards));
 });
 
-test('a re-pin with no level-reward rules today throws instead of dropping the snapshot', () =>
+test("a re-pin with no level-reward rules today keeps the run's snapshot and says so", () =>
 {
     const { saved } = savedSlot();
+    const before = structuredClone(saved.levelRewardRuleSnapshot);
     const registries = {
         gameProfile: current,
         balance: {},
     };
-    const policy = policyWith(levelRewardsToday());
-    assert.throws(() => RepinRunRules(saved, registries, {}, policy), /Level rewards/);
-    assert.ok(saved.levelRewardRuleSnapshot);
+    const kept = RepinRunRules(
+        saved,
+        registries,
+        {},
+        policyWith(levelRewardsToday()),
+    );
+    assert.deepEqual(kept.map((group) => group.groupId), [LEVEL_REWARDS_GROUP]);
+    assert.deepEqual(saved.levelRewardRuleSnapshot, before);
 });
 
 test('an onLoad outside the choices refuses the re-pin instead of keeping quietly', () =>

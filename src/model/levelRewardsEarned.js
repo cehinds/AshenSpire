@@ -26,9 +26,14 @@ export function EarnedLevelRewards(run, rules)
     };
     const level = runLevel(run);
     const free = rules.freeAttribute;
+    const classBonusPoints = ClassBonusCount(level, subject) * ClassBonusAmount(subject);
+    // The bonus attribute matters only once a class bonus has been paid.
+    const classBonusAttribute = classBonusPoints > 0
+        ? ClassBonusAttribute(run.class, subject)
+        : null;
     return {
-        classBonusAttribute: ClassBonusAttribute(run.class, subject),
-        classBonusPoints: ClassBonusCount(level, subject) * ClassBonusAmount(subject),
+        classBonusAttribute,
+        classBonusPoints,
         freeAttributePoints: AttributePointsEarnedBetween(
             FIRST_LEVEL,
             level,
@@ -41,7 +46,11 @@ export function EarnedLevelRewards(run, rules)
 }
 
 /** The earned rewards that differ between the run's saved rules and today's, by name. */
-export function LevelRewardChanges(run, savedRules, todaysRules)
+export function LevelRewardChanges(
+    run,
+    savedRules,
+    todaysRules,
+)
 {
     const saved = EarnedLevelRewards(run, savedRules);
     const today = EarnedLevelRewards(run, todaysRules);
