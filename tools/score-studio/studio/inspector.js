@@ -13,7 +13,12 @@ import {
 } from './featureText.js';
 import { RenderNameHint } from './naming.js';
 import { FaceAmountFor, RenderTextWarnings } from './cardText.js';
-import { CardKindOf, CardSchoolsOf, GetCardTarget, ScoreCardEntry } from './cardModel.js';
+import {
+    CardKindOf,
+    CardSchoolsOf,
+    GetCardTarget,
+    ScoreCardEntry,
+} from './cardModel.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import {
     ChipHtml,

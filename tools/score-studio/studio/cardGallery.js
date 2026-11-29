@@ -16,10 +16,18 @@ import {
 } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
 import { EscapeHtml } from './studioCore.js';
-import { LOADING_SHOT_MODE, SetCardsLoading, TrackCardsArtLoading } from './loadingUi.js';
+import {
+    LOADING_SHOT_MODE,
+    SetCardsLoading,
+    TrackCardsArtLoading,
+} from './loadingUi.js';
 import { HasStaleText, STALE_TEXT_CHIP } from './cardText.js';
 import { ScoreCardEntry, ActForRank } from './cardModel.js';
-import { RankShift, RankShiftOf, RenderCardWithLayers } from './cardFace.js';
+import {
+    RankShift,
+    RankShiftOf,
+    RenderCardWithLayers,
+} from './cardFace.js';
 import { FILTER_ALL, GalleryGrid } from './galleryView.js';
 import { RenderInspector } from './inspector.js';
 import { editBursts } from './cardEdit.js';
