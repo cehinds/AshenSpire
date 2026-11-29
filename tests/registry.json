@@ -7685,6 +7685,7 @@
         "a second Write step in one edit updates the step instead of adding one": true,
         "a changed status id is hand work, never a step op": true,
         "a move into another object drops the old field and adds the new, never a rename": true,
+        "a field key renamed with the same savedAt needs a step with no ops": true,
         "every op Write step writes passes the content build checks": true,
         "an added default is a copy, never the model object itself": true,
         "hand work stays in the Saves panel after Write step": true

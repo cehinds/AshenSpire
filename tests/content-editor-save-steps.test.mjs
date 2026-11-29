@@ -396,6 +396,19 @@ test('a move into another object drops the old field and adds the new, never a r
     assert.deepEqual(writtenStepProblems(WARD, edited), []);
 });
 
+test('a field key renamed with the same savedAt needs a step with no ops', () =>
+{
+    const saved = ownModelWard();
+    const edited = structuredClone(saved);
+    edited.model = {
+        [NEW_NAME]: structuredClone(STACKS_FIELD),
+    };
+    const found = change(saved, edited);
+    assert.equal(found.changed, true);
+    assert.deepEqual(found.ops, []);
+    assert.deepEqual(writtenStepProblems(saved, edited), []);
+});
+
 test('every op Write step writes passes the content build checks', () =>
 {
     const saved = ownModelWard();

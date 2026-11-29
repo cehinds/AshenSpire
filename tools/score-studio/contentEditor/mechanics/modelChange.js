@@ -200,6 +200,10 @@ class ChangeBuilder
             this.handWork.push(handWork(fieldName, HAND_WORK.saveKey));
             return;
         }
+        if (source.filled === target.filled)
+        {
+            return;
+        }
         // The loader renames only inside one object, as FeatureMigrationProblems requires.
         if (parentPath(source.filled) !== parentPath(target.filled))
         {
@@ -335,8 +339,10 @@ export function ModelChange({ saved, edited, templates, shapeKeys, choices = {} 
     {
         builder.Add(fieldName, models.edited[fieldName]);
     }
+    // The runtime history hashes field names, so a renamed field needs a step even with no ops.
+    const namesMoved = groups.removed.length > 0 || groups.added.length > 0;
     return {
-        changed: builder.ops.length > 0 || builder.handWork.length > 0,
+        changed: builder.ops.length > 0 || builder.handWork.length > 0 || namesMoved,
         fromVersion: before.version,
         ops: builder.ops,
         handWork: builder.handWork,
