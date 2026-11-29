@@ -228,7 +228,10 @@
         "opJoiner": "; ",
         "needsStep": "Old saves need a step for this change.",
         "pairLabel": "{from} to {to}",
-        "pairTitle": "One field went and one of the same type came: rename it, or drop the old and add the new."
+        "pairTitle": "One field went and one of the same type came: rename it, or drop the old and add the new.",
+        "writeButton": "Write step",
+        "writeButtonTitle": "Add the step old saves take to this model and raise the model version. Save writes it.",
+        "written": "Wrote step {from} to {to}. Save to keep it."
       },
       "choices": {
         "rename": "Rename",

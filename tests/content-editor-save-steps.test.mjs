@@ -15,16 +15,25 @@ import {
     StepForChange,
     WriteStep,
 } from '../tools/score-studio/contentEditor/mechanics/modelChange.js';
+import { FeaturePanels } from '../tools/score-studio/contentEditor/mechanics/featurePanels.js';
+import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.js';
+import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
+import { FillTemplate } from '../src/model/textTemplate.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
+import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
+import { installDom } from './helpers/dom.mjs';
 
 const FEATURES_FOLDER = 'content/source/features';
+const WARD_FILE = `${FEATURES_FOLDER}/defense/ward.json`;
+const JSON_INDENT = 2;
+const SAVES_TEXT = UI_CONFIG.mechanics.saves.text;
 
 function readRepoJson(path)
 {
     return JSON.parse(readFileSync(join(REPO_ROOT, path), 'utf8'));
 }
 
-const WARD = readRepoJson(`${FEATURES_FOLDER}/defense/ward.json`);
+const WARD = readRepoJson(WARD_FILE);
 const PARENT = readRepoJson(`${FEATURES_FOLDER}/features.json`);
 const TEMPLATES = readRepoJson(`${FEATURES_FOLDER}/templates.json`);
 const SHAPE_KEYS = PARENT.runtimeHistory.savedShapeKeys;
@@ -33,6 +42,7 @@ const STATUS_TEMPLATE = 'statusBase';
 const BASE_TEMPLATE = TEMPLATES[STATUS_TEMPLATE].extends;
 const [STACKS_NAME] = Object.keys(TEMPLATES[STATUS_TEMPLATE].model);
 const STACKS_FIELD = TEMPLATES[STATUS_TEMPLATE].model[STACKS_NAME];
+const FIRST_VERSION = TEMPLATES[BASE_TEMPLATE].modelVersion;
 const NEW_NAME = 'count';
 const NEW_SAVED_AT = STACKS_FIELD.savedAt.replace(STACKS_NAME, NEW_NAME);
 const OTHER_TYPE = 'number';
@@ -211,4 +221,113 @@ test('writing the step raises modelVersion, and writing again updates the same s
     WriteStep(edited, StepForChange(second, SCOPE), TEMPLATES);
     assert.equal(FeatureSteps(edited, TEMPLATES).length, 1);
     assert.equal(edited.modelVersion, first.fromVersion + 1);
+});
+
+// Every text in a drawn fake-DOM tree, depth first.
+function textsOf(element)
+{
+    return [
+        element.textContent,
+        ...element.children.flatMap(textsOf),
+    ].filter(Boolean);
+}
+
+// FeaturePanels over the Defense section with Ward open as an unsaved, editable file.
+function wardPanels()
+{
+    const ownFolder = WARD_FILE.slice(0, WARD_FILE.lastIndexOf('/'));
+    const config = ResolveSections(EDITOR_CONFIG).find((section) => section.folder === ownFolder);
+    const store = new ContentStore(null, JSON_INDENT, () =>
+    {});
+    for (const file of [...Object.values(config.featureFiles), WARD_FILE])
+    {
+        store.File(file).Reset(JSON.stringify(readRepoJson(file)));
+    }
+    const entry = {
+        file: WARD_FILE,
+        Read: () => store.Root(WARD_FILE),
+    };
+    const section = {
+        config,
+        store,
+        ui: UI_CONFIG,
+        entries: [entry],
+        selected: entry,
+        AfterChange: () => panels.Update(),
+    };
+    const panels = new FeaturePanels(section);
+    panels.Render();
+    return {
+        panels,
+        entry,
+        store,
+    };
+}
+
+function moveStacks(ward, savedAt)
+{
+    ward.model = {
+        [STACKS_NAME]: {
+            savedAt,
+        },
+    };
+}
+
+test('the Saves panel asks for a step, and Write step adds it and raises modelVersion', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const { panels, entry, store } = wardPanels();
+        panels.Update();
+        assert.ok(!textsOf(panels.host).includes(SAVES_TEXT.needsStep));
+        moveStacks(entry.Read(), NEW_SAVED_AT);
+        store.MarkChanged(WARD_FILE);
+        panels.Update();
+        assert.ok(textsOf(panels.host).includes(SAVES_TEXT.needsStep));
+        panels.saves.Write(entry);
+        const ward = entry.Read();
+        assert.equal(ward.modelVersion, FIRST_VERSION + 1);
+        assert.deepEqual(ward.migrations, [
+            {
+                from: FIRST_VERSION,
+                to: FIRST_VERSION + 1,
+                scope: SCOPE,
+                ops: [RENAME_OP],
+            },
+        ]);
+        const texts = textsOf(panels.host);
+        assert.ok(!texts.includes(SAVES_TEXT.needsStep));
+        assert.ok(texts.includes(FillTemplate(SAVES_TEXT.stepLabel, ward.migrations[0])));
+        assert.equal(panels.message, FillTemplate(SAVES_TEXT.written, ward.migrations[0]));
+        assert.equal(store.File(WARD_FILE).dirty, true);
+    }
+    finally
+    {
+        restore();
+    }
+});
+
+test('a second Write step in one edit updates the step instead of adding one', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const { panels, entry } = wardPanels();
+        moveStacks(entry.Read(), NEW_SAVED_AT);
+        panels.saves.Write(entry);
+        const otherSavedAt = NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL);
+        moveStacks(entry.Read(), otherSavedAt);
+        panels.Update();
+        assert.ok(textsOf(panels.host).includes(SAVES_TEXT.needsStep));
+        panels.saves.Write(entry);
+        const ward = entry.Read();
+        assert.equal(ward.migrations.length, 1);
+        assert.equal(ward.modelVersion, FIRST_VERSION + 1);
+        assert.equal(ward.migrations[0].ops[0].to, otherSavedAt);
+    }
+    finally
+    {
+        restore();
+    }
 });

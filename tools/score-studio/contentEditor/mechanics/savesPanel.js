@@ -1,7 +1,7 @@
 // The Saves panel under a Mechanics form: the model version, the steps old saves take, and a
 // notice when an unsaved edit changed the saved model without a step.
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
-import { El, Option } from '../dom.js';
+import { Button, El, Option } from '../dom.js';
 import {
     FeatureSteps,
     ModelChange,
@@ -10,6 +10,7 @@ import {
     PairKey,
     ResolvedModel,
     StepForChange,
+    WriteStep,
 } from './modelChange.js';
 
 const OP_KEY = 'op';
@@ -124,14 +125,32 @@ export class SavesPanel
         return El('div', { className: this.panels.classes.panelLine }, children);
     }
 
-    NoticeLines(feature, change)
+    // The notice with its Write step button, label left and button right.
+    NoticeRow(entry, step)
     {
-        const step = StepForChange(change, this.Scope());
-        const notice = this.panels.Line(
-            this.Words('needsStep'),
-            this.panels.classes.warning,
-            this.OpsText(step.ops),
-        );
+        const children = [
+            El('span', {
+                className: this.panels.classes.warning,
+                text: this.Words('needsStep'),
+                title: this.OpsText(step.ops),
+            }),
+            Button(
+                this.Words('writeButton'),
+                this.panels.ui.classes.button,
+                () => this.Write(entry),
+                this.Words('writeButtonTitle'),
+            ),
+        ];
+        const classNames = [
+            this.panels.classes.panelLine,
+            this.panels.classes.savesRow,
+        ];
+        return El('div', { className: classNames.join(' ') }, children);
+    }
+
+    NoticeLines(entry, feature, change)
+    {
+        const notice = this.NoticeRow(entry, StepForChange(change, this.Scope()));
         const handWork = change.handWork.map((item) =>
         {
             return this.panels.Line(
@@ -156,13 +175,29 @@ export class SavesPanel
             : [this.panels.Line(this.Words('noSteps'))];
         const change = this.Change(entry, feature);
         const notice = this.NeedsStep(change, feature)
-            ? this.NoticeLines(feature, change)
+            ? this.NoticeLines(entry, feature, change)
             : [];
         return [
             this.panels.ValueLine(this.Words('version'), version),
             ...stepLines,
             ...notice,
         ];
+    }
+
+    // Writes the step the edit needs into the entry, as an unsaved edit Save writes later.
+    Write(entry)
+    {
+        const feature = entry.Read();
+        const change = this.Change(entry, feature);
+        if (!this.NeedsStep(change, feature))
+        {
+            return;
+        }
+        const step = StepForChange(change, this.Scope());
+        WriteStep(feature, step, this.Templates());
+        this.store.MarkChanged(entry.file);
+        this.panels.message = this.Words('written', step);
+        this.panels.section.AfterChange();
     }
 
     Render(entry, feature)

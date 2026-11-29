@@ -7680,7 +7680,9 @@
         "a moved savedAt on an inherited field proposes renameField": true,
         "a label, hint or default change needs no step": true,
         "a type change asks for a step with no ops, as a value map cannot be guessed": true,
-        "writing the step raises modelVersion, and writing again updates the same step": true
+        "writing the step raises modelVersion, and writing again updates the same step": true,
+        "the Saves panel asks for a step, and Write step adds it and raises modelVersion": true,
+        "a second Write step in one edit updates the step instead of adding one": true
       }
     },
     "tests/content-editor-save.test.mjs": {
