@@ -432,6 +432,18 @@ function faceDamageProfile(def, registries, rules, canonicalProfile = combatProf
     sourceHand: def.sourceHand, combatProfile: profile };
   try { return ResolveCarrierDamageType(carrier, registries, loadout, classId, findPiece).combatProfile; } catch { return profile; }
 }
+// The always-on gear a static face carries: the rules' own gear, else the loadout's.
+function StaticFaceGear(registries, rules)
+{
+  if (rules?.gearRules)
+  {
+    return { rules: rules.gearRules, state: rules.gearState || {} };
+  }
+  return rules?.loadout
+    ? GearAlwaysOn(registries, rules)
+    : null;
+}
+
 function EvadePhraseContext(registries, rules)
 {
   return {
@@ -472,6 +484,7 @@ export function PrepareStaticCardTokenReader(registries, rules) {
       combatExpansionVersion: holder?.combatExpansionVersion ?? 2, core2ActionRulesVersion: actionVersion }),
     traditions: SpellTraditionsActive(holder),
     findPiece: PrepareWieldedPieceReader(),
+    gear: StaticFaceGear(registries, rules),
     evadePhrases: new Map(),
   };
   return def => readStaticTokens(def, registries, rules, prepared);
@@ -482,7 +495,9 @@ function readStaticTokens(def, registries, rules, prepared) {
   // the same selected card before that projection, retaining its rank and upgrades.
   if (rules?.faceDefinition && rules.faceDefinition.id === def.id) def = rules.faceDefinition;
   // Owner, 2026-11-18: always-on gear (a Sword's +1, a Heavy set's Block) is in the baseline face; triggered gear is not (it colours in the fight).
-  const gear = rules?.gearRules ? { rules: rules.gearRules, state: rules.gearState || {} } : rules?.loadout ? GearAlwaysOn(registries, rules) : null;
+  const gear = prepared
+    ? prepared.gear
+    : StaticFaceGear(registries, rules);
   if (gear?.rules.length) def = ApplyGearCardRules(gear.rules, def, gear.state);
   // Keep any saved combat policy with the always-on attributes; an explicit profile pin wins over the registries' own.
   const holder = prepared ? prepared.holder : rules?.gameProfile ? rules : rules?.faceAttributes && registries?.gameProfile ? { ...rules, gameProfile: registries.gameProfile } : null;
