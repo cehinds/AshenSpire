@@ -228,8 +228,13 @@ async function ChooseRepoFolder(session)
   {
     return { ok: false, repoFolder: current, message: 'That folder is not an AshenSpire checkout.' };
   }
+  const changed = folder !== current;
   session.settings.repoFolder = folder;
   Save(session);
+  if (changed && session.settings.mode === FOLDER_KEYS.repo)
+  {
+    await session.restart();
+  }
   return { ok: true, repoFolder: folder, message: '' };
 }
 
