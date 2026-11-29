@@ -111,7 +111,8 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
   - Saves (`savesPanel.js`, `modelChange.js`): `modelVersion` and the steps in `migrations`.
     An unsaved edit that moves the saved model (`runtimeHistory.savedShapeKeys`) shows a notice
     and Write step, which adds `{from, to, scope, ops}` and raises `modelVersion`. Until Save,
-    that step follows the edit: rewritten when it changes, dropped when it is undone. Ops run
+    that step follows the edit: rewritten when it changes, dropped when it is undone. Once its
+    ops are edited by hand it stays put and says so; Rewrite step swaps in the new ops only. Ops run
     removals, renames, then adds. A type or minimum change, a changed status id, a move with no
     savedAt or default, and fields that swap places get no op: their lines stay until the edit
     is saved or undone. Words are under `mechanics.saves`.

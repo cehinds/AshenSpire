@@ -231,7 +231,11 @@
         "pairTitle": "One field went and one of the same type came: rename it, or drop the old and add the new.",
         "writeButton": "Write step",
         "writeButtonTitle": "Add the step old saves take to this model and raise the model version. Save writes it.",
-        "written": "Wrote step {from} to {to}. Save to keep it."
+        "written": "Wrote step {from} to {to}. Save to keep it.",
+        "handEdited": "This step was edited by hand.",
+        "rewriteButton": "Rewrite step",
+        "rewriteButtonTitle": "Put this edit's ops in place of the ones Write step made. Ops you added stay where they are.",
+        "rewritten": "Rewrote step {from} to {to}. Save to keep it."
       },
       "choices": {
         "rename": "Rename",

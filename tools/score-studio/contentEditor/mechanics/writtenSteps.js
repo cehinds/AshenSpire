@@ -1,0 +1,137 @@
+// The save steps Write step wrote in this edit session and the ops it generated for each, so a
+// step follows the edit until the owner changes it by hand. Kept in memory, never in the JSON.
+import {
+    DropStep,
+    FeatureSteps,
+    StepForChange,
+    WriteStep,
+} from './modelChange.js';
+
+const KEY_JOINER = '#';
+
+function sameOps(first, second)
+{
+    return JSON.stringify(first) === JSON.stringify(second);
+}
+
+// `ops` without the old generated ops, the new ones placed where the first old one stood.
+function replaceGenerated(ops, oldOps, newOps)
+{
+    const left = oldOps.map((op) => JSON.stringify(op));
+    let insertAt = -1;
+    const kept = [];
+    for (const op of ops)
+    {
+        const index = left.indexOf(JSON.stringify(op));
+        if (index < 0)
+        {
+            kept.push(op);
+            continue;
+        }
+        left.splice(index, 1);
+        insertAt = insertAt < 0
+            ? kept.length
+            : insertAt;
+    }
+    const at = Math.max(insertAt, 0);
+    return [
+        ...kept.slice(0, at),
+        ...newOps,
+        ...kept.slice(at),
+    ];
+}
+
+export class WrittenSteps
+{
+    constructor()
+    {
+        this.generated = new Map();
+    }
+
+    Key(file, change)
+    {
+        return `${file}${KEY_JOINER}${change.fromVersion}`;
+    }
+
+    Has(file, change)
+    {
+        return this.generated.has(this.Key(file, change));
+    }
+
+    Generated(file, change)
+    {
+        return this.generated.get(this.Key(file, change));
+    }
+
+    Record(file, change)
+    {
+        this.generated.set(this.Key(file, change), structuredClone(change.ops));
+    }
+
+    CurrentOps(feature, step, templates)
+    {
+        const current = FeatureSteps(feature, templates)
+            .find((found) => found.from === step.from && found.to === step.to);
+        return current?.ops ?? [];
+    }
+
+    // True when the owner changed a written step's ops since Write step last generated them.
+    HandEdited({ file, feature, change, templates, scope })
+    {
+        if (!this.Has(file, change))
+        {
+            return false;
+        }
+        const step = StepForChange(change, scope);
+        return !sameOps(this.CurrentOps(feature, step, templates), this.Generated(file, change));
+    }
+
+    // True when the edit now asks for other ops than the written step was generated with.
+    Stale(file, change)
+    {
+        return this.Has(file, change) && !sameOps(change.ops, this.Generated(file, change));
+    }
+
+    // Rewrites an untouched written step to the current diff, or drops it once the edit is
+    // undone. Returns true when the feature changed.
+    Sync(context)
+    {
+        const { file, feature, change, saved, templates, scope } = context;
+        if (!this.Has(file, change) || this.HandEdited(context))
+        {
+            return false;
+        }
+        const step = StepForChange(change, scope);
+        if (!change.changed)
+        {
+            DropStep(feature, step, saved, templates);
+            this.generated.delete(this.Key(file, change));
+            return true;
+        }
+        if (!this.Stale(file, change))
+        {
+            return false;
+        }
+        WriteStep(feature, step, templates);
+        this.Record(file, change);
+        return true;
+    }
+
+    // Puts the current diff's ops in place of the ones last generated; hand ops keep their order.
+    Rewrite({ file, feature, change, templates, scope })
+    {
+        const proposed = StepForChange(change, scope);
+        const ops = replaceGenerated(
+            this.CurrentOps(feature, proposed, templates),
+            this.Generated(file, change),
+            change.ops,
+        );
+        const step = {
+            ...proposed,
+            ops,
+        };
+        WriteStep(feature, step, templates);
+        this.Record(file, change);
+        return step;
+    }
+}

@@ -3,7 +3,6 @@
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import { Button, El, Option } from '../dom.js';
 import {
-    DropStep,
     FeatureSteps,
     ModelChange,
     NeedsStep,
@@ -13,26 +12,11 @@ import {
     StepForChange,
     WriteStep,
 } from './modelChange.js';
+import { WrittenSteps } from './writtenSteps.js';
 
 const OP_KEY = 'op';
-const WRITTEN_KEY_JOINER = '#';
-
-// The ops of `ops` that are not in `generatedOps`, one match each: the ones the owner added.
-function handOps(ops, generatedOps)
-{
-    const left = generatedOps.map((op) => JSON.stringify(op));
-    return ops.filter((op) =>
-    {
-        const index = left.indexOf(JSON.stringify(op));
-        if (index < 0)
-        {
-            return true;
-        }
-        left.splice(index, 1);
-        return false;
-    });
-}
-
+const WRITE_ACTION = 'write';
+const REWRITE_ACTION = 'rewrite';
 export class SavesPanel
 {
     // `panels` is the FeaturePanels that draws this panel among the others.
@@ -43,8 +27,7 @@ export class SavesPanel
         this.config = panels.config;
         this.words = panels.ui.mechanics.saves;
         this.choices = {};
-        // The ops Write step last generated per written step; never saved in the feature JSON.
-        this.generated = new Map();
+        this.writtenSteps = new WrittenSteps();
     }
 
     Words(key, words = {})
@@ -150,8 +133,8 @@ export class SavesPanel
         return El('div', { className: this.panels.classes.panelLine }, children);
     }
 
-    // The notice with its Write step button, label left and button right.
-    NoticeRow(entry, step)
+    // The notice with its button (Write step or Rewrite step), label left and button right.
+    NoticeRow(step, action)
     {
         const children = [
             El('span', {
@@ -160,10 +143,10 @@ export class SavesPanel
                 title: this.OpsText(step.ops),
             }),
             Button(
-                this.Words('writeButton'),
+                this.Words(`${action.name}Button`),
                 this.panels.ui.classes.button,
-                () => this.Write(entry),
-                this.Words('writeButtonTitle'),
+                action.run,
+                this.Words(`${action.name}ButtonTitle`),
             ),
         ];
         const classNames = [
@@ -173,10 +156,10 @@ export class SavesPanel
         return El('div', { className: classNames.join(' ') }, children);
     }
 
-    NoticeLines(entry, feature, change)
+    NoticeLines(feature, change, action)
     {
         return [
-            this.NoticeRow(entry, StepForChange(change, this.Scope())),
+            this.NoticeRow(StepForChange(change, this.Scope()), action),
             ...change.pairs.map((pair) => this.PairLine(feature, pair)),
         ];
     }
@@ -193,71 +176,74 @@ export class SavesPanel
         });
     }
 
-    WrittenKey(entry, change)
+    WrittenContext(entry, feature, change)
     {
-        return `${entry.file}${WRITTEN_KEY_JOINER}${change.fromVersion}`;
-    }
-
-    // The written step's generated ops, then the ops the owner added to it by hand.
-    SyncedStep(feature, change, key)
-    {
-        const proposed = StepForChange(change, this.Scope());
-        const current = FeatureSteps(feature, this.Templates())
-            .find((found) => found.from === proposed.from && found.to === proposed.to);
         return {
-            ...proposed,
-            ops: [
-                ...change.ops,
-                ...handOps(current?.ops ?? [], this.generated.get(key)),
-            ],
-            current,
+            file: entry.file,
+            feature,
+            change,
+            saved: this.Saved(entry),
+            templates: this.Templates(),
+            scope: this.Scope(),
         };
     }
 
-    // The step Write step wrote in this edit follows the current diff: its generated ops are
-    // rewritten when the edit changes, and the step goes when the edit is undone and none is left.
-    SyncWritten(entry, feature, change)
+    // Write step for an edit with no step yet; Rewrite step once a written step was edited by
+    // hand and the edit moved on, as such a step is never rewritten by itself.
+    NoticeFor(entry, feature, change)
     {
-        const key = this.WrittenKey(entry, change);
-        if (!this.generated.has(key))
+        const context = this.WrittenContext(entry, feature, change);
+        if (this.writtenSteps.Has(entry.file, change))
         {
-            return;
+            const stale = this.writtenSteps.HandEdited(context)
+                && this.writtenSteps.Stale(entry.file, change);
+            return stale
+                ? this.NoticeLines(feature, change, this.Action(REWRITE_ACTION, entry))
+                : [];
         }
-        const { current, ...step } = this.SyncedStep(feature, change, key);
-        if (step.ops.length === 0 && !change.changed)
-        {
-            DropStep(feature, step, this.Saved(entry), this.Templates());
-            this.generated.delete(key);
-            this.store.MarkChanged(entry.file);
-            return;
-        }
-        this.generated.set(key, change.ops);
-        if (JSON.stringify(current) === JSON.stringify(step))
-        {
-            return;
-        }
-        WriteStep(feature, step, this.Templates());
-        this.store.MarkChanged(entry.file);
+        return this.NeedsStep(change, feature)
+            ? this.NoticeLines(feature, change, this.Action(WRITE_ACTION, entry))
+            : [];
+    }
+
+    Action(name, entry)
+    {
+        const runs = {
+            [WRITE_ACTION]: () => this.Write(entry),
+            [REWRITE_ACTION]: () => this.Rewrite(entry),
+        };
+        return {
+            name,
+            run: runs[name],
+        };
+    }
+
+    HandEditedLines(entry, feature, change)
+    {
+        const context = this.WrittenContext(entry, feature, change);
+        return this.writtenSteps.HandEdited(context)
+            ? [this.panels.Line(this.Words('handEdited'))]
+            : [];
     }
 
     Lines(entry, feature)
     {
-        this.SyncWritten(entry, feature, this.Change(entry, feature));
+        const change = this.Change(entry, feature);
+        if (this.writtenSteps.Sync(this.WrittenContext(entry, feature, change)))
+        {
+            this.store.MarkChanged(entry.file);
+        }
         const templates = this.Templates();
         const version = ResolvedModel(feature, templates).version;
         const steps = FeatureSteps(feature, templates);
         const stepLines = steps.length > 0
             ? steps.map((step) => this.StepLine(step))
             : [this.panels.Line(this.Words('noSteps'))];
-        const change = this.Change(entry, feature);
-        const written = this.generated.has(this.WrittenKey(entry, change));
-        const notice = !written && this.NeedsStep(change, feature)
-            ? this.NoticeLines(entry, feature, change)
-            : [];
         return [
             this.panels.ValueLine(this.Words('version'), version),
             ...stepLines,
-            ...notice,
+            ...this.HandEditedLines(entry, feature, change),
+            ...this.NoticeFor(entry, feature, change),
             ...this.HandWorkLines(change),
         ];
     }
@@ -273,9 +259,23 @@ export class SavesPanel
         }
         const step = StepForChange(change, this.Scope());
         WriteStep(feature, step, this.Templates());
-        this.generated.set(this.WrittenKey(entry, change), change.ops);
+        this.writtenSteps.Record(entry.file, change);
+        this.Applied(entry, this.Words('written', step));
+    }
+
+    // Puts the current edit's ops into a written step the owner edited by hand.
+    Rewrite(entry)
+    {
+        const feature = entry.Read();
+        const change = this.Change(entry, feature);
+        const step = this.writtenSteps.Rewrite(this.WrittenContext(entry, feature, change));
+        this.Applied(entry, this.Words('rewritten', step));
+    }
+
+    Applied(entry, message)
+    {
         this.store.MarkChanged(entry.file);
-        this.panels.message = this.Words('written', step);
+        this.panels.message = message;
         this.panels.section.AfterChange();
     }
 

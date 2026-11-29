@@ -670,35 +670,40 @@ test('renames chain on filled paths, and a fighter holding both loads with both 
     });
 });
 
-test('an op added by hand to a written step stays when the edit changes again', () =>
+const HAND_MAP_VALUE = {
+    op: 'mapValue',
+    path: NEW_SAVED_AT,
+    map: {
+        [SAVED_STACKS]: SAVED_EXTRA,
+    },
+};
+
+// Ward with a written step that the owner then gave a mapValue ahead of its rename.
+function handEditedWard()
+{
+    const drawn = wardPanels();
+    moveStacks(drawn.entry.Read(), NEW_SAVED_AT);
+    drawn.panels.saves.Write(drawn.entry);
+    drawn.entry.Read().migrations[0].ops.unshift(structuredClone(HAND_MAP_VALUE));
+    drawn.panels.Update();
+    return drawn;
+}
+
+test('a step edited by hand is left alone by an unrelated edit and says so', () =>
 {
     const restore = installDom();
     try
     {
-        const { panels, entry } = wardPanels();
-        moveStacks(entry.Read(), NEW_SAVED_AT);
-        panels.saves.Write(entry);
-        const mapValue = {
-            op: 'mapValue',
-            path: NEW_SAVED_AT,
-            map: {
-                [SAVED_STACKS]: SAVED_EXTRA,
-            },
-        };
-        entry.Read().migrations[0].ops.push(mapValue);
+        const { panels, entry } = handEditedWard();
+        entry.Read().model[STACKS_NAME].label = NEW_LABEL;
         panels.Update();
-        const otherSavedAt = NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL);
-        moveStacks(entry.Read(), otherSavedAt);
-        panels.Update();
-        const [step] = entry.Read().migrations;
-        assert.deepEqual(step.ops, [
-            {
-                ...RENAME_OP,
-                to: otherSavedAt,
-            },
-            mapValue,
+        assert.deepEqual(entry.Read().migrations[0].ops, [
+            HAND_MAP_VALUE,
+            RENAME_OP,
         ]);
-        assert.ok(!textsOf(panels.host).includes(SAVES_TEXT.needsStep));
+        const texts = textsOf(panels.host);
+        assert.ok(texts.includes(SAVES_TEXT.handEdited));
+        assert.ok(!texts.includes(SAVES_TEXT.needsStep));
     }
     finally
     {
@@ -706,17 +711,32 @@ test('an op added by hand to a written step stays when the edit changes again', 
     }
 });
 
-test('a renamed field whose minimum also rises keeps the value-map hand work', () =>
+test('a hand-edited step changes only on Rewrite step, and its hand ops keep their place', () =>
 {
-    const saved = ownModelWard();
-    const edited = renamed(saved);
-    edited.model[NEW_NAME].minimum = STACKS_FIELD.minimum + 1;
-    const found = change(saved, edited);
-    assert.deepEqual(found.ops, [RENAME_OP]);
-    assert.deepEqual(found.handWork, [
-        {
-            field: NEW_NAME,
-            reason: HAND_WORK.valueMap,
-        },
-    ]);
+    const restore = installDom();
+    try
+    {
+        const { panels, entry } = handEditedWard();
+        const otherSavedAt = NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL);
+        moveStacks(entry.Read(), otherSavedAt);
+        panels.Update();
+        assert.deepEqual(entry.Read().migrations[0].ops, [
+            HAND_MAP_VALUE,
+            RENAME_OP,
+        ]);
+        assert.ok(textsOf(panels.host).includes(SAVES_TEXT.needsStep));
+        panels.saves.Rewrite(entry);
+        assert.deepEqual(entry.Read().migrations[0].ops, [
+            HAND_MAP_VALUE,
+            {
+                ...RENAME_OP,
+                to: otherSavedAt,
+            },
+        ]);
+        assert.ok(!textsOf(panels.host).includes(SAVES_TEXT.needsStep));
+    }
+    finally
+    {
+        restore();
+    }
 });
