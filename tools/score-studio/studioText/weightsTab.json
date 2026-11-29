@@ -1,0 +1,44 @@
+{
+  "$note": "Words of Score Studio's Weights tab: the search, group filter, weight change buttons and intro line.",
+  "toolbar": {
+    "$note": "The weights search, the group filter's label and the line above the weight list.",
+    "searchPlaceholder": "Search weights by name, group, or key (e.g. exhaust, evade, burn, mp)...",
+    "groupLabel": "Weight group",
+    "intro": "Each card's score adds up these parts. Score minus the rarity discount is its CP, and CP sets its rank."
+  },
+  "groups": {
+    "$note": "The weight group filter's choices.",
+    "all": "All Groups",
+    "costs": "Costs (SP / MP)",
+    "effects": "Effects",
+    "statuses": "Statuses",
+    "keywords": "Keywords",
+    "rarity": "Rarity Discounts",
+    "rank": "Rank Bands",
+    "categories": "Categories",
+    "tags": "Weighted Tags",
+    "upgradeTags": "Upgrade Tags & Surcharges",
+    "items": "Equipment & Items",
+    "gearFields": "Gear Traits",
+    "naming": "Naming"
+  },
+  "actions": {
+    "$note": "The buttons that stage, apply, save, import and export weight changes, and their tooltips.",
+    "label": "Weight changes",
+    "apply": "Apply",
+    "applyTip": "Rescore every card with the staged weights",
+    "discard": "Discard",
+    "discardTip": "Drop the staged weight edits",
+    "save": "Save",
+    "saveTip": "Keep the applied weights as the studio's saved config",
+    "openSaved": "Open saved",
+    "openSavedTip": "Stage the studio's saved config for review",
+    "import": "Import JSON",
+    "importTip": "Stage a scoring JSON file for review",
+    "exportMenu": "Export ▾",
+    "exportGame": "To game…",
+    "exportDownload": "Download JSON",
+    "acceptRanks": "Accept new ranks…",
+    "acceptRanksTip": "Write the applied weights to the game so every card takes its new rank"
+  }
+}
