@@ -50,7 +50,11 @@
     "src/model/features/featureMigrations.js",
     "tests/save-feature-migrations.test.mjs",
     "src/model/features/featureMigrationCodes.js",
-    "src/model/features/featureMigrationOps.js"
+    "src/model/features/featureMigrationOps.js",
+    "src/engine/bandRows.js",
+    "src/engine/handRules.js",
+    "src/engine/counterReturn.js",
+    "src/engine/enemyReactions.js"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
