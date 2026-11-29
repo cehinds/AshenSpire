@@ -19,10 +19,7 @@ import { TextFromEffects } from './effectText.js';
 import { PinStudioMana, PinStudioStamina } from './chargedCosts.js';
 import { StudioText } from '../studioText.js';
 import { fitCardFace } from '../../../src/ui/components/card.js';
-import {
-    ReadStoredJson,
-    WriteStoredJson,
-} from './studioEnv.js';
+import { ReadStoredJson, WriteStoredJson } from './studioEnv.js';
 
 const FieldId = Object.freeze({
     name: 'edit-name',

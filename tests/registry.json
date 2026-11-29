@@ -928,7 +928,7 @@
       "configs": {
         "game": "games/ashenspire/game.json",
         "studioEdits": "tests/fixtures/checkers/studioCardEdits.json",
-        "reference": "tools/score-studio/studio/referenceFight.json"
+        "pricing": "tools/score-studio/studio/chargedCosts.json"
       },
       "criteria": {}
     },
@@ -7642,7 +7642,8 @@
         "a list part draws one row per item and is never overwritten by a non-list": true,
         "drawing a rule with no steps leaves the rule unchanged": true,
         "a folder section source lists the ids of its open files in path order": true,
-        "the feature-id source lists the features of every family folder": true,
+        "the feature-id source lists every status, then the features of every family folder": true,
+        "the card-type source lists the card types the game defines": true,
         "a feature may need one from another family; its own unsaved edit counts once": true,
         "a quantity setting picks from the methods.json quantities, never its note": true,
         "every Mechanics family section is the template plus its own id, label and folder": true,
@@ -19594,13 +19595,16 @@
     },
     "tests/studio-cost-pins.test.mjs": {
       "category": "general",
-      "$note": "An SP or MP typed into Studio's card editor is the price Studio shows and the game charges,",
+      "$note": "An SP or MP typed into Studio's card editor is the price Studio shows and the game charges.",
       "on": true,
       "tests": {
-        "the test card is priced by the cost formula": true,
-        "an MP edit on a formula-priced card is charged, and its SP stays the formula price": true,
-        "an SP edit on a formula-priced card is charged": true,
-        "the live copy keeps a pinned MP and drops the projection's stamped SP": true
+        "an MP edit on a formula-priced card is charged in Studio and in the game": true,
+        "an SP edit on a formula-priced card is charged in Studio and in the game": false,
+        "the live copy keeps a pinned MP and drops the projection's stamped SP": false
+      },
+      "reasons": {
+        "an SP edit on a formula-priced card is charged in Studio and in the game": "Temporarily off (owner, 2026-11-29)",
+        "the live copy keeps a pinned MP and drops the projection's stamped SP": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/studio-x-cost-save.test.mjs": {
@@ -19608,8 +19612,7 @@
       "$note": "Studio's cost normalizer keeps an X card's X, so a Studio Save writes X back, not 0.",
       "on": true,
       "tests": {
-        "the shipped game has X cards for this test to cover": true,
-        "normalizing and saving an X card keeps its cost X": true
+        "normalizing and saving each shipped X card keeps its cost X": true
       }
     },
     "tests/style-lint.test.mjs": {

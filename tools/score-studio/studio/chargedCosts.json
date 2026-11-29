@@ -1,0 +1,10 @@
+{
+  "$note": "How Score Studio prices a card the way a fight charges it.",
+  "referenceFight": {
+    "$note": "The fight Studio prices cards in and opens its sandbox with. A card is priced as its own class when the game has it, else as defaultClassId.",
+    "defaultClassId": "reaver",
+    "enemyId": "wanderingSoldier",
+    "seed": 42
+  },
+  "xCost": "X"
+}

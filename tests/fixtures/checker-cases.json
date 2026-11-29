@@ -698,7 +698,7 @@
       "configs": {
         "game": "games/ashenspire/game.json",
         "studioEdits": "tests/fixtures/checkers/studioCardEdits.json",
-        "reference": "tools/score-studio/studio/referenceFight.json"
+        "pricing": "tools/score-studio/studio/chargedCosts.json"
       },
       "criteria": {},
       "failing": []
@@ -708,16 +708,8 @@
       "check": "studioCostsMatchFight",
       "configs": {
         "game": "games/ashenspire/game.json",
-        "studioEdits": "tests/fixtures/checkers/studioCardEdits.json",
-        "reference": "tools/score-studio/studio/referenceFight.json"
-      },
-      "patches": {
-        "studioEdits": [
-          {
-            "id": "twinFang",
-            "staminaCost": 1
-          }
-        ]
+        "studioEdits": "tests/fixtures/checkers/studioCardEditsStaleSp.json",
+        "pricing": "tools/score-studio/studio/chargedCosts.json"
       },
       "criteria": {},
       "failing": [

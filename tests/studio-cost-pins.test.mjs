@@ -1,104 +1,117 @@
-// An SP or MP typed into Studio's card editor is the price Studio shows and the game charges,
-// even on a card the cost formula prices.
+// An SP or MP typed into Studio's card editor is the price Studio shows and the game charges.
+// The edits land on a card the cost formula prices (tests/fixtures/studio-cost-pins.json).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import * as Profile from '../src/model/gameProfile.js';
 import {
-  ChargedCardCosts,
-  ChargedCostReader,
-  NormalizeStudioCosts,
-  PinStudioMana,
-  PinStudioStamina,
-  StudioLiveCard,
+    ChargedCardCosts,
+    ChargedCostReader,
+    NormalizeStudioCosts,
+    PinStudioMana,
+    PinStudioStamina,
+    StudioLiveCard,
 } from '../tools/score-studio/studio/chargedCosts.js';
-import {
-  registries,
-  studioCardOverrides,
-} from '../tools/score-studio/studio/studioCore.js';
+import { registries, studioCardOverrides } from '../tools/score-studio/studio/studioCore.js';
 
-const FORMULA_CARD_ID = 'goreslash';
-const STUDIO_PROFILE_ID = 'default';
-const PINNED_MANA = 5;
-const PINNED_STAMINA = 3;
-const PROJECTED_STAMINA = 0;
+const FIXTURE_URL = new URL('./fixtures/studio-cost-pins.json', import.meta.url);
+const TEXT_ENCODING = 'utf8';
+const Case = JSON.parse(readFileSync(FIXTURE_URL, TEXT_ENCODING));
+
+function leaveUnedited()
+{
+}
 
 function editedCard(pin)
 {
-  const card = structuredClone(registries.cards.get(FORMULA_CARD_ID));
-  NormalizeStudioCosts(card);
-  pin(card);
-  return card;
+    const card = structuredClone(registries.cards.get(Case.formulaCardId));
+    NormalizeStudioCosts(card);
+    pin(card);
+    return card;
+}
+
+function pinnedManaCard()
+{
+    return editedCard(card => PinStudioMana(card, Case.pinnedMana));
 }
 
 function studioPrice(card)
 {
-  studioCardOverrides.set(FORMULA_CARD_ID, card);
-  try
-  {
-    return ChargedCardCosts(FORMULA_CARD_ID);
-  }
-  finally
-  {
-    studioCardOverrides.delete(FORMULA_CARD_ID);
-  }
+    studioCardOverrides.set(Case.formulaCardId, card);
+    try
+    {
+        return ChargedCardCosts(Case.formulaCardId);
+    }
+    finally
+    {
+        studioCardOverrides.delete(Case.formulaCardId);
+    }
+}
+
+function withCard(card)
+{
+    return contentBundle.cards.map(shipped =>
+        shipped.id === Case.formulaCardId
+            ? card
+            : shipped
+    );
 }
 
 // The game built from content whose card JSON holds the Studio edit, as a Save writes it.
 function gamePrice(card)
 {
-  const profile = Profile.resolveGameProfile(STUDIO_PROFILE_ID);
-  const cards = contentBundle.cards.map(shipped => shipped.id === FORMULA_CARD_ID
-    ? card
-    : shipped);
-  const content = Profile.applyGameProfileToContent(
-    {
-      ...contentBundle,
-      cards,
-    },
-    profile,
-  );
-  const game = Profile.bindGameProfileRegistries(createRegistries(content), profile);
-  return ChargedCostReader(game)(FORMULA_CARD_ID);
+    const profile = Profile.resolveGameProfile(Case.studioProfileId);
+    const content = Profile.applyGameProfileToContent(
+        {
+            ...contentBundle,
+            cards: withCard(card),
+        },
+        profile,
+    );
+    const game = Profile.bindGameProfileRegistries(createRegistries(content), profile);
+    return ChargedCostReader(game)(Case.formulaCardId);
 }
 
-test('the test card is priced by the cost formula', () =>
+function projectedCard()
 {
-  const shipped = registries.cards.get(FORMULA_CARD_ID);
-  assert.equal(shipped.staminaCost, undefined);
-  assert.equal(shipped.costRule, undefined);
+    return {
+        id: Case.formulaCardId,
+        resourceCosts: {
+            sp: Case.projectedStamina,
+            mp: Case.pinnedMana,
+        },
+    };
+}
+
+test('an MP edit on a formula-priced card is charged in Studio and in the game', () =>
+{
+    const shipped = registries.cards.get(Case.formulaCardId);
+    assert.equal(shipped.staminaCost, undefined, 'the card is priced by the cost formula');
+    const unedited = studioPrice(editedCard(leaveUnedited));
+    const card = pinnedManaCard();
+    const shown = studioPrice(card);
+    assert.equal(shown.mana, Case.pinnedMana);
+    assert.equal(shown.stamina, unedited.stamina, 'its SP stays the formula price');
+    assert.deepEqual(gamePrice(card), shown, 'the game charges what Studio shows');
 });
 
-test('an MP edit on a formula-priced card is charged, and its SP stays the formula price', () =>
+test('an SP edit on a formula-priced card is charged in Studio and in the game', () =>
 {
-  const unedited = studioPrice(editedCard(() => {}));
-  const card = editedCard(edited => PinStudioMana(edited, PINNED_MANA));
-  const shown = studioPrice(card);
-  assert.equal(shown.mana, PINNED_MANA);
-  assert.equal(shown.stamina, unedited.stamina);
-  assert.deepEqual(gamePrice(card), shown, 'the game charges what Studio shows');
+    const card = editedCard(edited => PinStudioStamina(edited, Case.pinnedStamina));
+    const shown = studioPrice(card);
+    assert.equal(shown.stamina, Case.pinnedStamina);
+    assert.deepEqual(gamePrice(card), shown, 'the game charges what Studio shows');
 });
 
-test('an SP edit on a formula-priced card is charged', () =>
+test("the live copy keeps a pinned MP and drops the projection's stamped SP", () =>
 {
-  const card = editedCard(edited => PinStudioStamina(edited, PINNED_STAMINA));
-  const shown = studioPrice(card);
-  assert.equal(shown.stamina, PINNED_STAMINA);
-  assert.deepEqual(gamePrice(card), shown, 'the game charges what Studio shows');
-});
-
-test('the live copy keeps a pinned MP and drops the projection\'s stamped SP', () =>
-{
-  const pinned = editedCard(edited => PinStudioMana(edited, PINNED_MANA));
-  const unpinned = editedCard(() => {});
-  const projected = {
-    id: FORMULA_CARD_ID,
-    resourceCosts: {
-      sp: PROJECTED_STAMINA,
-      mp: PINNED_MANA,
-    },
-  };
-  assert.deepEqual(StudioLiveCard(projected, pinned).resourceCosts, { mp: PINNED_MANA });
-  assert.equal(StudioLiveCard(projected, unpinned).resourceCosts, undefined);
+    const pinned = StudioLiveCard(projectedCard(), pinnedManaCard());
+    const unpinned = StudioLiveCard(projectedCard(), editedCard(leaveUnedited));
+    const pinnedOnly = {
+        mp: Case.pinnedMana,
+    };
+    assert.deepEqual(pinned.resourceCosts, pinnedOnly);
+    assert.equal(unpinned.resourceCosts, undefined);
 });

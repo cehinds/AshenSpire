@@ -161,8 +161,8 @@ function authoredCosts(def)
     };
 }
 
-// The SP and MP a fight charges for the card. An X card spends the whole pool, so it shows its
-// authored costs, as does a card the engine cannot price.
+// The SP and MP a fight charges for the card.
+// An X card, or one the engine cannot price, shows its authored costs.
 function shownCosts(def)
 {
     if (IsXCostCard(def))
