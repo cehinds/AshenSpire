@@ -62,8 +62,9 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
         ctx,
     );
     const carrier = enemyMoveCarrier(enemy, move, intent.moveId, ctx);
-    // Live plays the move's current damage (enemyMoveActions), so the return is priced from it too.
-    const moveDamage = enemyMoveDamage(enemy, move);
+    // Live plays the move's current damage (enemyMoveActions), so the return is priced from it too;
+    // an id the registry cannot resolve keeps the intent's own damage.
+    const moveDamage = enemyMoveDamage(enemy, move) ?? enemy.intent.damage;
     // Price against the defender after the card's immediate defense and stance entry.
     const base = projected || ctx.player;
     const spell = card && isSpellCounter(card);

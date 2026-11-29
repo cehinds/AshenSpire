@@ -300,6 +300,20 @@ test('a per-hit Counter preview covers the current contact, while saved whole-ro
   assert.equal(historical.hp, 2); assert.equal(historical.poise, 0); assert.equal(historical.block, 2);
 });
 
+const UNRESOLVED_MOVE_ID = 'test.noSuchMove';
+const RAISED_INTENT_DAMAGE = 4;
+
+test('a Counter preview of an unresolved move id prices the return from the intent damage', () =>
+{
+  const { combat, enemy } = live('cinderMantis');
+  combat.player.combatStance = { maneuver: 'counter', camp: 'physical', range: 'melee' };
+  const intent = { ...previewIntent(combat, enemy.id), moveId: UNRESOLVED_MOVE_ID };
+  const row = CounterPreviewAgainst(combat, enemy, intent);
+  enemy.intent.damage += RAISED_INTENT_DAMAGE;
+  const raised = CounterPreviewAgainst(combat, enemy, intent);
+  assert.ok(raised.incoming > row.incoming, 'a larger intent damage raises the priced hit');
+});
+
 test('the Counter preview carries the return\'s Poise damage and the Block it adds (8-damage attack, 7 stacks: Poise 4, Block +2)', () => {
   const { combat, enemy } = live();
   const damage = previewCard(combat, 'cx1', enemy.id).values.find(row => row.op === 'damage');
