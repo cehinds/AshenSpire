@@ -69,7 +69,14 @@ export function SetFieldWithMirrors(
     value,
 )
 {
-    FieldWritePaths(field).forEach((path) => SetFieldValue(entry, path, value));
+    FieldWritePaths(field).forEach((path) =>
+    {
+        SetFieldValue(
+            entry,
+            path,
+            value,
+        );
+    });
     return entry;
 }
 
