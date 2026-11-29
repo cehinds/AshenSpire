@@ -9,6 +9,7 @@ const RUN_AS_NODE_ENV = 'ELECTRON_RUN_AS_NODE';
 const STDIO = ['ignore', 'pipe', 'pipe'];
 
 let activeServer = null;
+let restartQueue = Promise.resolve();
 
 function Sleep(milliseconds)
 {
@@ -73,7 +74,7 @@ async function WaitUntilReady(state, config)
   throw new Error('Score Studio server did not start in time.');
 }
 
-async function StartServer(root, config)
+async function StartOne(root, config)
 {
   await StopServer();
   const child = spawn(process.execPath, ServerArguments(root, config), {
@@ -98,16 +99,31 @@ async function StartServer(root, config)
   }
   catch (error)
   {
-    await StopServer();
+    await StopState(state);
     throw error;
   }
 }
 
-function StopServer()
+function IgnoreFailure()
 {
-  const state = activeServer;
-  activeServer = null;
-  if (!state || state.exited)
+  return undefined;
+}
+
+// Starts run one after another, so a slow or failing start never touches a newer one.
+function StartServer(root, config)
+{
+  const run = restartQueue.then(() => StartOne(root, config));
+  restartQueue = run.catch(IgnoreFailure);
+  return run;
+}
+
+function StopState(state)
+{
+  if (activeServer === state)
+  {
+    activeServer = null;
+  }
+  if (state.exited)
   {
     return Promise.resolve();
   }
@@ -116,6 +132,11 @@ function StopServer()
     state.child.once('exit', resolve);
     state.child.kill();
   });
+}
+
+function StopServer()
+{
+  return activeServer ? StopState(activeServer) : Promise.resolve();
 }
 
 function HasArtPacks(root, config)
