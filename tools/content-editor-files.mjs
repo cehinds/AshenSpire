@@ -13,6 +13,8 @@ const PARENT_SEGMENT = '..';
 const CARRIAGE_RETURN_LINE = /\r\n?/g;
 const NEWLINE = '\n';
 const TEXT_ENCODING = 'utf8';
+const MISSING_FILE_CODE = 'ENOENT';
+const NEW_FILE_TEXT = '';
 
 function slashPath(path)
 {
@@ -81,6 +83,23 @@ export async function ReadContentFile(root, path)
     return readFile(ResolveEditablePath(root, path), TEXT_ENCODING);
 }
 
+// A missing file reads as empty text, so a save based on empty text creates it.
+async function readOrEmpty(absolutePath)
+{
+    try
+    {
+        return await readFile(absolutePath, TEXT_ENCODING);
+    }
+    catch (error)
+    {
+        if (error.code !== MISSING_FILE_CODE)
+        {
+            throw error;
+        }
+        return NEW_FILE_TEXT;
+    }
+}
+
 /** Writes `text` only when the file still hashes to `baseHash`, the text it was opened from. */
 export async function SaveContentFile(root, path, text, baseHash)
 {
@@ -88,7 +107,7 @@ export async function SaveContentFile(root, path, text, baseHash)
     const prepared = PrepareContentText(text);
     return WithPathLock(absolutePath, async () =>
     {
-        const onDisk = await readFile(absolutePath, TEXT_ENCODING);
+        const onDisk = await readOrEmpty(absolutePath);
         if (TextHash(onDisk) !== baseHash)
         {
             const message = ApiMessage('staleFile', { path: slashPath(path) });
