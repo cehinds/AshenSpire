@@ -46,13 +46,15 @@ export function PreviewStateSnapshot(state) {
   return { defender: { ...d, statuses: structuredClone(d.statuses || {}),
     persistentWard: d.persistentWard && { ...d.persistentWard }, persistentPoise: d.persistentPoise && { ...d.persistentPoise },
     ...(d.combatCounter ? { combatCounter: structuredClone(d.combatCounter) } : {}),
-    ...(d.combatStance ? { combatStance: structuredClone(d.combatStance) } : {}) }, riders: [...state.combatRiderTargets] };
+    ...(d.combatStance ? { combatStance: structuredClone(d.combatStance) } : {}) }, riders: [...state.combatRiderTargets],
+    prevention: state.prevention };
 }
 export function PreviewStateRestore(state, snapshot) {
   if (!state?.defender || !snapshot) return;
   for (const key of Object.keys(state.defender)) delete state.defender[key];
   Object.assign(state.defender, snapshot.defender);
   state.combatRiderTargets.splice(0, state.combatRiderTargets.length, ...snapshot.riders);
+  state.prevention = snapshot.prevention;
 }
 
 /**
@@ -250,10 +252,34 @@ function spendPreviewPrevention(defender, prevention)
   };
 }
 
-// The whole action is avoided: every hit lands for 0, as applyProfilePrevention resolves it.
-function preventedPreview(target, defender, prevention, hitCount)
+/**
+ * The prevention one action of `source` meets in this detached state, spending its stack once:
+ * later hits and damage effects of the same action reuse the verdict, as applyProfilePrevention does.
+ */
+export function PreviewActionPrevention(state, ctx, source, carrier, amount)
 {
-  spendPreviewPrevention(defender, prevention);
+  const { defender } = state;
+  const earlier = state.prevention;
+  if (earlier?.source === source)
+  {
+    return earlier.status;
+  }
+  const status = defender && Matchups.PreventionFor(ctx, defender, carrier, amount);
+  if (!status)
+  {
+    return null;
+  }
+  spendPreviewPrevention(defender, status);
+  state.prevention = {
+    source,
+    status,
+  };
+  return status;
+}
+
+// The whole action is avoided: every hit lands for 0, as applyProfilePrevention resolves it.
+function preventedPreview(target, prevention, hitCount)
+{
   return {
     damageReceipt: damageReceipt(target?.id, []),
     damage: 0,
@@ -286,11 +312,10 @@ export function previewDamageHits(ctx, source, target, base, tags, carrier, hits
     const attacker = local.attacker;
     const previewCtx = bindDetachedAttacker(local.previewCtx, source, attacker);
     const hitCount = Math.max(0, Math.floor(hits));
-    const prevention = defender
-      && Matchups.PreventionFor(previewCtx, defender, carrier, base * hitCount);
+    const prevention = PreviewActionPrevention(local, previewCtx, source, carrier, base * hitCount);
     if (prevention)
     {
-      return preventedPreview(target, defender, prevention, hitCount);
+      return preventedPreview(target, prevention, hitCount);
     }
     // A target holding a Counter that beats this hit adds Block to itself before the hit is absorbed (SPEC §17), as applyProfileDamage does:
     // the face names the HP the play will cost, so the preview grants that Block too. An intent's own state has already granted it (counterBlocked).
