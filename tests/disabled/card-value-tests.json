@@ -148,24 +148,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/combat-card-hit-preview.test.mjs": [
-      {
-        "name": "solo card preview evolves Counter across effects",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "solo card preview evolves Counter across hits",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "solo card preview evolves Guard across effects",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "solo card preview evolves Guard across hits",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/combat-counter-defense.test.mjs": [
       {
         "name": "older unprimed Counter intent still resolves its ordinary Block payload",
