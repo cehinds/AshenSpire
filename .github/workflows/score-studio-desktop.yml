@@ -18,10 +18,10 @@ on:
         required: false
         default: ''
 
-# A newer push to the same branch makes the older build stale.
+# A newer push to a branch makes its older build stale; pull request runs finish, so the Windows smoke completes.
 concurrency:
-  group: score-studio-desktop-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  group: score-studio-desktop-${{ github.head_ref || github.ref_name }}-${{ github.event_name == 'pull_request' && github.sha || 'branch' }}
+  cancel-in-progress: ${{ github.event_name != 'pull_request' }}
 
 permissions:
   contents: read
