@@ -27,7 +27,7 @@
       "tooltip": "Each stack adds 1 Accuracy."
     },
     "coreStatus": {
-      "tooltip": "Each stack adds another multiple of your Precision score (attributes and level) to your Precision roll. Applications add stacks. Expires at the end of the owner's turn unless the granting effect is Persistent. Does not increase damage."
+      "tooltip": "Each stack adds another multiple of your Precision score (attributes and level) to your Precision roll. Applications add stacks. Loses {values.turnStartLoss} stacks at the start of the owner's turn; Persistent stacks remain. Does not increase damage."
     }
   },
   "rules": [
