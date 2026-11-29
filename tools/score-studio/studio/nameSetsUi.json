@@ -1,0 +1,84 @@
+{
+  "$note": "Rename all, Save names, Load names and Restore names, read by studio/nameSetsUi.js: the page ids it uses, and the bindings Wire() adds. Generate cards is wired between the two binding groups; closeOnEnter's arg names the dialog Enter closes with Save.",
+  "elementIds": {
+    "$note": "The Restore names list, the Rename all and Save names as dialogs and their fields, and the buttons.",
+    "restoreList": "restore-names-list",
+    "renameAllModal": "rename-all-modal",
+    "renameAllSetName": "rename-all-set-name",
+    "saveNamesModal": "save-names-modal",
+    "saveNamesLabel": "save-names-label",
+    "saveNamesButton": "btn-save-names",
+    "saveNamesAsButton": "btn-save-names-as",
+    "loadNamesInput": "input-load-names",
+    "renameAllButton": "btn-rename-all",
+    "restoreApplyButton": "btn-restore-names-apply"
+  },
+  "bindings": {
+    "$note": "beforePoolGenerator binds, then Generate cards is wired, then afterPoolGenerator binds.",
+    "beforePoolGenerator": [
+      {
+        "idKey": "saveNamesButton",
+        "event": "click",
+        "action": "saveNames"
+      },
+      {
+        "idKey": "saveNamesAsButton",
+        "event": "click",
+        "action": "openSaveNamesAs"
+      },
+      {
+        "idKey": "saveNamesModal",
+        "event": "close",
+        "action": "finishSaveNames"
+      },
+      {
+        "idKey": "saveNamesLabel",
+        "event": "keydown",
+        "action": "closeOnEnter",
+        "args": [
+          "saveNamesModal"
+        ]
+      },
+      {
+        "idKey": "loadNamesInput",
+        "event": "change",
+        "action": "loadNames"
+      },
+      {
+        "idKey": "renameAllButton",
+        "event": "click",
+        "action": "openRenameAll"
+      }
+    ],
+    "afterPoolGenerator": [
+      {
+        "idKey": "renameAllModal",
+        "event": "close",
+        "action": "finishRenameAll"
+      },
+      {
+        "idKey": "renameAllSetName",
+        "event": "keydown",
+        "action": "closeOnEnter",
+        "args": [
+          "renameAllModal"
+        ]
+      },
+      {
+        "idKey": "restoreList",
+        "event": "change",
+        "action": "selectNameSet"
+      },
+      {
+        "idKey": "restoreList",
+        "event": "click",
+        "action": "deleteNameSet"
+      },
+      {
+        "idKey": "restoreApplyButton",
+        "event": "click",
+        "action": "restoreNameSet"
+      }
+    ]
+  }
+}

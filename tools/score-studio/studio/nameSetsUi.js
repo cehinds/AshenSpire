@@ -24,12 +24,13 @@ import { CloseMenus } from './menus.js';
 import { RenderInspector } from './inspector.js';
 import { RenderCardsGrid } from './cardGallery.js';
 import { WireStudioModule } from './studioModuleLoader.js';
+import nameSetsTable from './nameSetsUi.json' with { type: 'json' };
 import {
     ById,
-    DomEvent,
     KeyName,
     MaybeById,
 } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 
 // Saved name sets, kept apart from the draft so they survive a clean or exported draft.
 const NAME_SETS_STORAGE_KEY = 'ashenspire:scoreStudioNameSets:v1';
@@ -41,18 +42,20 @@ const SAVE_CHOICE = 'save';
 const SKIP_CHOICE = 'skip';
 const NAME_SET_INPUT_NAME = 'name-set';
 const DELETE_SET_SELECTOR = '[data-name-set-delete]';
-const ElementId = Object.freeze({
-    restoreList: 'restore-names-list',
-    renameAllModal: 'rename-all-modal',
-    renameAllSetName: 'rename-all-set-name',
-    saveNamesModal: 'save-names-modal',
-    saveNamesLabel: 'save-names-label',
-    saveNamesButton: 'btn-save-names',
-    saveNamesAsButton: 'btn-save-names-as',
-    loadNamesInput: 'input-load-names',
-    renameAllButton: 'btn-rename-all',
-    restoreApplyButton: 'btn-restore-names-apply',
+const NameSetActions = Object.freeze({
+    saveNames,
+    openSaveNamesAs: openSaveNamesAsDialog,
+    finishSaveNames: finishSaveNamesDialog,
+    closeOnEnter,
+    loadNames: loadNamesFile,
+    openRenameAll: openRenameAllDialog,
+    finishRenameAll: finishRenameAllDialog,
+    selectNameSet,
+    deleteNameSet: deleteClickedNameSet,
+    restoreNameSet: restoreSelectedNameSet,
 });
+const ElementId = Object.freeze(nameSetsTable.elementIds);
+const nameSetBindings = nameSetsTable.bindings;
 const NameSetToast = Object.freeze({
     storageFull: 'Could not keep the name sets: browser storage is full',
     allAutoNamed: 'Every card already uses Auto-name',
@@ -279,17 +282,14 @@ async function loadNamesFile(event)
 }
 
 // Enter in a dialog's name field saves (the form's first button is Cancel).
-function closeOnEnter(inputId, dialogId)
+function closeOnEnter(event, dialogKey)
 {
-    ById(inputId).addEventListener(DomEvent.KeyDown, event =>
+    if (event.key !== KeyName.Enter)
     {
-        if (event.key !== KeyName.Enter)
-        {
-            return;
-        }
-        event.preventDefault();
-        ById(dialogId).close(SAVE_CHOICE);
-    });
+        return;
+    }
+    event.preventDefault();
+    ById(ElementId[dialogKey]).close(SAVE_CHOICE);
 }
 
 function finishSaveNamesDialog()
@@ -368,18 +368,9 @@ export function RenderNameSetsList()
 /** Wires Save names, Load names, Rename all, Generate cards and Restore names. */
 export function Wire()
 {
-    ById(ElementId.saveNamesButton).addEventListener(DomEvent.Click, saveNames);
-    ById(ElementId.saveNamesAsButton).addEventListener(DomEvent.Click, openSaveNamesAsDialog);
-    ById(ElementId.saveNamesModal).addEventListener(DomEvent.Close, finishSaveNamesDialog);
-    closeOnEnter(ElementId.saveNamesLabel, ElementId.saveNamesModal);
-    ById(ElementId.loadNamesInput).addEventListener(DomEvent.Change, loadNamesFile);
-    ById(ElementId.renameAllButton).addEventListener(DomEvent.Click, openRenameAllDialog);
+    const options = { ids: ElementId };
+    BindControls(nameSetBindings.beforePoolGenerator, NameSetActions, options);
     WireStudioModule('poolGenerator');
-    ById(ElementId.renameAllModal).addEventListener(DomEvent.Close, finishRenameAllDialog);
-    closeOnEnter(ElementId.renameAllSetName, ElementId.renameAllModal);
-    const list = ById(ElementId.restoreList);
-    list.addEventListener(DomEvent.Change, selectNameSet);
-    list.addEventListener(DomEvent.Click, deleteClickedNameSet);
-    ById(ElementId.restoreApplyButton).addEventListener(DomEvent.Click, restoreSelectedNameSet);
+    BindControls(nameSetBindings.afterPoolGenerator, NameSetActions, options);
     RenderNameSetsList();
 }
