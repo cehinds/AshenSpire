@@ -225,7 +225,11 @@ function attributesHtml(attributes)
 }
 
 // `content` is markup: escape any player text before passing it in.
-function elementHtml(tag, attributes, content = '')
+function elementHtml(
+    tag,
+    attributes,
+    content = '',
+)
 {
     return `<${tag}${attributesHtml(attributes)}>${content}</${tag}>`;
 }
@@ -237,10 +241,14 @@ function voidElementHtml(tag, attributes)
 
 function buttonHtml(attributes, label)
 {
-    return elementHtml(TAG_BUTTON, {
-        type: BUTTON_TYPE,
-        ...attributes,
-    }, label);
+    return elementHtml(
+        TAG_BUTTON,
+        {
+            type: BUTTON_TYPE,
+            ...attributes,
+        },
+        label,
+    );
 }
 
 function cancelButtonHtml()
@@ -261,7 +269,11 @@ function submitButtonHtml(label)
 
 function actionsHtml(...buttons)
 {
-    return elementHtml(TAG_DIV, { class: CLASS_ACTIONS }, buttons.join(NO_SEPARATOR));
+    return elementHtml(
+        TAG_DIV,
+        { class: CLASS_ACTIONS },
+        buttons.join(NO_SEPARATOR),
+    );
 }
 
 function errorHtml()
@@ -273,12 +285,20 @@ function errorHtml()
     });
 }
 
-function titleHtml(id, text, extraAttributes = {})
+function titleHtml(
+    id,
+    text,
+    extraAttributes = {},
+)
 {
-    return elementHtml(TAG_H3, {
-        id,
-        ...extraAttributes,
-    }, text);
+    return elementHtml(
+        TAG_H3,
+        {
+            id,
+            ...extraAttributes,
+        },
+        text,
+    );
 }
 
 function nameFormHtml()
@@ -299,7 +319,11 @@ function nameFormHtml()
                 class: CLASS_MUTED,
                 [DATA_SOURCE]: true,
             }),
-            elementHtml(TAG_LABEL, { class: CLASS_FIELD }, nameLabel + nameInput),
+            elementHtml(
+                TAG_LABEL,
+                { class: CLASS_FIELD },
+                nameLabel + nameInput,
+            ),
             errorHtml(),
             actionsHtml(
                 cancelButtonHtml(),
@@ -318,7 +342,11 @@ function replaceFormHtml()
             hidden: true,
         },
         [
-            titleHtml(ID_REPLACE_TITLE, '', { [DATA_REPLACE_TITLE]: true }),
+            titleHtml(
+                ID_REPLACE_TITLE,
+                '',
+                { [DATA_REPLACE_TITLE]: true },
+            ),
             elementHtml(
                 TAG_P,
                 { class: CLASS_MUTED },
@@ -388,7 +416,11 @@ function managerDialogHtml()
 
 function groupLabelHtml(type)
 {
-    return elementHtml(TAG_DIV, { class: CLASS_GROUP_LABEL }, escapeHtml(typeLabel(type)));
+    return elementHtml(
+        TAG_DIV,
+        { class: CLASS_GROUP_LABEL },
+        escapeHtml(typeLabel(type)),
+    );
 }
 
 function layersGoneHtml(missing)
@@ -404,7 +436,11 @@ function layersGoneHtml(missing)
 
 function emptyListHtml(text)
 {
-    return elementHtml(TAG_P, { class: CLASS_EMPTY_LIST }, text);
+    return elementHtml(
+        TAG_P,
+        { class: CLASS_EMPTY_LIST },
+        text,
+    );
 }
 
 function blankChoiceHtml()
@@ -419,7 +455,11 @@ function blankChoiceHtml()
 function templateChoiceHtml(template, layers)
 {
     const missing = MissingArtLayerIds(template, layers);
-    const name = elementHtml(TAG_SPAN, { class: CLASS_NAME }, escapeHtml(template.name));
+    const name = elementHtml(
+        TAG_SPAN,
+        { class: CLASS_NAME },
+        escapeHtml(template.name),
+    );
     return buttonHtml({
         class: CLASS_CHOICE,
         [DATA_CHOICE]: template.id,
@@ -471,11 +511,15 @@ function renameRowHtml(template)
         type: SUBMIT_TYPE,
         class: CLASS_ROW_SAVE,
     }, StudioText('cardTemplates.actions.save'));
-    return elementHtml(TAG_FORM, {
-        class: CLASS_ROW,
-        [DATA_ROW_ID]: template.id,
-        [DATA_RENAME_FORM]: true,
-    }, input + save + rowCancelHtml());
+    return elementHtml(
+        TAG_FORM,
+        {
+            class: CLASS_ROW,
+            [DATA_ROW_ID]: template.id,
+            [DATA_RENAME_FORM]: true,
+        },
+        input + save + rowCancelHtml(),
+    );
 }
 
 function deleteRowHtml(template)
@@ -487,13 +531,26 @@ function deleteRowHtml(template)
         class: CLASS_ROW_DELETE,
         [DATA_ROW_ACTION]: ACTION_DELETE,
     }, StudioText('cardTemplates.actions.delete'));
-    return elementHtml(TAG_DIV, {
-        class: CLASS_ROW,
-        [DATA_ROW_ID]: template.id,
-    }, elementHtml(TAG_SPAN, { class: CLASS_ROW_PROMPT }, prompt) + remove + rowCancelHtml());
+    const promptHtml = elementHtml(
+        TAG_SPAN,
+        { class: CLASS_ROW_PROMPT },
+        prompt,
+    );
+    return elementHtml(
+        TAG_DIV,
+        {
+            class: CLASS_ROW,
+            [DATA_ROW_ID]: template.id,
+        },
+        promptHtml + remove + rowCancelHtml(),
+    );
 }
 
-function rowActionHtml(action, label, ariaLabel)
+function rowActionHtml(
+    action,
+    label,
+    ariaLabel,
+)
 {
     return buttonHtml({
         class: CLASS_ROW_ACTION,
@@ -505,10 +562,14 @@ function rowActionHtml(action, label, ariaLabel)
 function listRowHtml(template, layers)
 {
     const missing = MissingArtLayerIds(template, layers);
-    const name = elementHtml(TAG_SPAN, {
-        class: CLASS_NAME,
-        title: templateDetails(template, missing),
-    }, escapeHtml(template.name));
+    const name = elementHtml(
+        TAG_SPAN,
+        {
+            class: CLASS_NAME,
+            title: templateDetails(template, missing),
+        },
+        escapeHtml(template.name),
+    );
     return elementHtml(
         TAG_DIV,
         {
@@ -532,7 +593,11 @@ function listRowHtml(template, layers)
     );
 }
 
-function managerRowHtml(template, layers, { mode, targetId })
+function managerRowHtml(
+    template,
+    layers,
+    { mode, targetId },
+)
 {
     if (targetId === template.id && mode === MODE_RENAME)
     {
@@ -545,7 +610,11 @@ function managerRowHtml(template, layers, { mode, targetId })
     return listRowHtml(template, layers);
 }
 
-function managerListHtml(templates, layers, rowMode)
+function managerListHtml(
+    templates,
+    layers,
+    rowMode,
+)
 {
     const groups = GroupTemplatesByType(templates);
     const rows = [];
@@ -554,7 +623,11 @@ function managerListHtml(templates, layers, rowMode)
         rows.push(groupLabelHtml(group.type));
         for (const template of group.templates)
         {
-            rows.push(managerRowHtml(template, layers, rowMode));
+            rows.push(managerRowHtml(
+                template,
+                layers,
+                rowMode,
+            ));
         }
     }
     if (!groups.length)
@@ -564,7 +637,11 @@ function managerListHtml(templates, layers, rowMode)
     return rows.join(NO_SEPARATOR);
 }
 
-function makeDialog(className, titleId, html)
+function makeDialog(
+    className,
+    titleId,
+    html,
+)
 {
     const dialog = document.createElement(TAG_DIALOG);
     dialog.className = classList(CLASS_DIALOG, className);
@@ -582,7 +659,11 @@ function focusableButtons(container, selector)
     });
 }
 
-function arrowTarget(nodes, index, key)
+function arrowTarget(
+    nodes,
+    index,
+    key,
+)
 {
     const step = key === KEY_UP
         ? STEP_BACK
@@ -614,7 +695,12 @@ function wireArrowKeys(container, selector)
             return;
         }
         event.preventDefault();
-        arrowTarget(nodes, index, event.key)?.focus();
+        const target = arrowTarget(
+            nodes,
+            index,
+            event.key,
+        );
+        target?.focus();
     });
 }
 
@@ -777,7 +863,11 @@ class SaveTemplateDialog
         {
             return this.dialog;
         }
-        this.dialog = makeDialog(CLASS_SAVE_DIALOG, ID_SAVE_TITLE, saveDialogHtml());
+        this.dialog = makeDialog(
+            CLASS_SAVE_DIALOG,
+            ID_SAVE_TITLE,
+            saveDialogHtml(),
+        );
         for (const button of this.dialog.querySelectorAll(SELECTOR_CANCEL))
         {
             button.addEventListener(EVENT_CLICK, () => this.dialog.close());
@@ -855,11 +945,15 @@ class SaveTemplateDialog
             this.showProblem(cardProblem);
             return;
         }
-        const result = SaveCardAsTemplate(state.templates, card, {
-            name: this.dialog.querySelector(SELECTOR_NAME_INPUT).value,
-            artLayerIds: ctx.artLayerIdsFor(card),
-            replace,
-        });
+        const result = SaveCardAsTemplate(
+            state.templates,
+            card,
+            {
+                name: this.dialog.querySelector(SELECTOR_NAME_INPUT).value,
+                artLayerIds: ctx.artLayerIdsFor(card),
+                replace,
+            },
+        );
         if (result.problem)
         {
             this.showProblem(result.problem);
@@ -902,7 +996,11 @@ class TemplatePicker
         {
             return this.dialog;
         }
-        this.dialog = makeDialog(CLASS_PICKER, ID_PICKER_TITLE, pickerDialogHtml());
+        this.dialog = makeDialog(
+            CLASS_PICKER,
+            ID_PICKER_TITLE,
+            pickerDialogHtml(),
+        );
         this.dialog.querySelector(SELECTOR_CANCEL).addEventListener(EVENT_CLICK, () =>
         {
             this.dialog.close();
@@ -1003,7 +1101,11 @@ class TemplateManager
         {
             return this.dialog;
         }
-        this.dialog = makeDialog(CLASS_MANAGER, ID_MANAGER_TITLE, managerDialogHtml());
+        this.dialog = makeDialog(
+            CLASS_MANAGER,
+            ID_MANAGER_TITLE,
+            managerDialogHtml(),
+        );
         this.wireList();
         this.wireFileButtons();
         this.dialog.querySelector(SELECTOR_CLOSE).addEventListener(EVENT_CLICK, () =>
@@ -1064,14 +1166,22 @@ class TemplateManager
             this.mode = MODE_LIST;
             this.targetId = null;
         }
-        const html = managerListHtml(state.templates, ctx.artLayers(), {
-            mode: this.mode,
-            targetId: this.targetId,
-        });
+        const html = managerListHtml(
+            state.templates,
+            ctx.artLayers(),
+            {
+                mode: this.mode,
+                targetId: this.targetId,
+            },
+        );
         this.dialog.querySelector(SELECTOR_LIST).innerHTML = html;
     }
 
-    setRowMode(mode, id, focusSelector)
+    setRowMode(
+        mode,
+        id,
+        focusSelector,
+    )
     {
         this.mode = mode;
         this.targetId = id;
@@ -1093,7 +1203,11 @@ class TemplateManager
         const focusSelector = id
             ? rowActionSelector(id, action)
             : SELECTOR_CLOSE;
-        this.setRowMode(MODE_LIST, null, focusSelector);
+        this.setRowMode(
+            MODE_LIST,
+            null,
+            focusSelector,
+        );
     }
 
     runRowAction(button)
@@ -1112,7 +1226,11 @@ class TemplateManager
         }
         if (action === ACTION_RENAME)
         {
-            this.setRowMode(MODE_RENAME, id, SELECTOR_RENAME_INPUT);
+            this.setRowMode(
+                MODE_RENAME,
+                id,
+                SELECTOR_RENAME_INPUT,
+            );
             return;
         }
         if (action !== ACTION_DELETE)
@@ -1124,7 +1242,11 @@ class TemplateManager
             this.deleteTemplate(id);
             return;
         }
-        this.setRowMode(MODE_DELETE, id, rowActionSelector(id, ACTION_CANCEL));
+        this.setRowMode(
+            MODE_DELETE,
+            id,
+            rowActionSelector(id, ACTION_CANCEL),
+        );
     }
 
     submitRename()
@@ -1136,7 +1258,11 @@ class TemplateManager
         }
         const id = form.dataset.templateId;
         const name = form.querySelector(SELECTOR_RENAME_INPUT).value;
-        const result = RenameTemplate(this.store.state.templates, id, name);
+        const result = RenameTemplate(
+            this.store.state.templates,
+            id,
+            name,
+        );
         if (result.problem)
         {
             this.dialog.querySelector(SELECTOR_ERROR).textContent = result.problem;

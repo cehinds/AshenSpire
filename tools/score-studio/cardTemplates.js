@@ -97,7 +97,16 @@ function slugOf(name)
     return slug || FALLBACK_SLUG;
 }
 
-function buildTemplate(card, name, existing, { templates, artLayerIds, now })
+function buildTemplate(
+    card,
+    name,
+    existing,
+    {
+        templates,
+        artLayerIds,
+        now,
+    },
+)
 {
     const fields = TemplateCardFields(card);
     const id = existing
@@ -116,7 +125,11 @@ function buildTemplate(card, name, existing, { templates, artLayerIds, now })
     };
 }
 
-function listWithTemplate(templates, template, existing)
+function listWithTemplate(
+    templates,
+    template,
+    existing,
+)
 {
     const list = templates || [];
     if (!existing)
@@ -199,7 +212,11 @@ function entryLabel(index)
     return StudioText('cardTemplates.file.entryLabel', { number: index + LABEL_NUMBER_OFFSET });
 }
 
-function templateProblem(entry, index, checkCard)
+function templateProblem(
+    entry,
+    index,
+    checkCard,
+)
 {
     const label = entryLabel(index);
     if (!isPlainObject(entry))
@@ -268,7 +285,12 @@ function fileHeaderProblem(data)
     return '';
 }
 
-function duplicateProblem(entry, index, ids, names)
+function duplicateProblem(
+    entry,
+    index,
+    ids,
+    names,
+)
 {
     if (ids.has(entry.id))
     {
@@ -293,8 +315,17 @@ function templateListProblem(entries, checkCard)
     const names = new Set();
     for (const [index, entry] of entries.entries())
     {
-        const problem = templateProblem(entry, index, checkCard)
-            || duplicateProblem(entry, index, ids, names);
+        const entryProblem = templateProblem(
+            entry,
+            index,
+            checkCard,
+        );
+        const problem = entryProblem || duplicateProblem(
+            entry,
+            index,
+            ids,
+            names,
+        );
         if (problem)
         {
             return problem;
@@ -369,7 +400,11 @@ export function TemplateNameProblem(name)
 }
 
 // The template with this name, ignoring case and outer spaces; null when the name is free.
-export function FindTemplateByName(templates, name, { exceptId = null } = {})
+export function FindTemplateByName(
+    templates,
+    name,
+    { exceptId = null } = {},
+)
 {
     const key = nameKey(name);
     const match = (templates || []).find(template =>
@@ -380,7 +415,11 @@ export function FindTemplateByName(templates, name, { exceptId = null } = {})
 }
 
 // A `template.<slug>` id that no template in `templates` or `takenIds` has.
-export function TemplateIdFor(name, templates = [], takenIds = [])
+export function TemplateIdFor(
+    name,
+    templates = [],
+    takenIds = [],
+)
 {
     const templateIds = (templates || []).map(template => template.id);
     const taken = new Set([
@@ -398,12 +437,16 @@ export function TemplateIdFor(name, templates = [], takenIds = [])
 
 // Saves `card` as a template; a replaced one keeps its id, and the input never changes.
 // Returns `{ problem }`, `{ taken }` when the name is used, or `{ templates, template, replaced }`.
-export function SaveCardAsTemplate(templates, card, {
-    name,
-    artLayerIds = [],
-    now = new Date().toISOString(),
-    replace = false,
-} = {})
+export function SaveCardAsTemplate(
+    templates,
+    card,
+    {
+        name,
+        artLayerIds = [],
+        now = new Date().toISOString(),
+        replace = false,
+    } = {},
+)
 {
     const problem = TemplateNameProblem(name);
     if (problem)
@@ -416,20 +459,33 @@ export function SaveCardAsTemplate(templates, card, {
     {
         return { taken: existing };
     }
-    const template = buildTemplate(card, trimmed, existing, {
-        templates,
-        artLayerIds,
-        now,
-    });
+    const template = buildTemplate(
+        card,
+        trimmed,
+        existing,
+        {
+            templates,
+            artLayerIds,
+            now,
+        },
+    );
     return {
-        templates: listWithTemplate(templates, template, existing),
+        templates: listWithTemplate(
+            templates,
+            template,
+            existing,
+        ),
         template: clone(template),
         replaced: Boolean(existing),
     };
 }
 
 // Renames a template; its id and content stay. Returns `{ problem }` or `{ templates }`.
-export function RenameTemplate(templates, id, name)
+export function RenameTemplate(
+    templates,
+    id,
+    name,
+)
 {
     const problem = TemplateNameProblem(name);
     if (problem)
@@ -441,7 +497,11 @@ export function RenameTemplate(templates, id, name)
         return { problem: TEMPLATE_GONE };
     }
     const trimmed = String(name).trim();
-    const clash = FindTemplateByName(templates, trimmed, { exceptId: id });
+    const clash = FindTemplateByName(
+        templates,
+        trimmed,
+        { exceptId: id },
+    );
     if (clash)
     {
         return { problem: StudioText('cardTemplates.names.clash', { name: clash.name }) };
@@ -466,7 +526,14 @@ export function DeleteTemplate(templates, id)
 
 // A new card from a template: fresh id, Auto-name on, New card's defaults and copied mechanics.
 // It keeps no link back; `normalize` and `textFor` come from the Studio.
-export function CardFromTemplate(template, { id, normalize = card => card, textFor = null } = {})
+export function CardFromTemplate(
+    template,
+    {
+        id,
+        normalize = card => card,
+        textFor = null,
+    } = {},
+)
 {
     if (!id)
     {
