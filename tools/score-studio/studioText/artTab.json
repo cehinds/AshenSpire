@@ -55,6 +55,15 @@
     "zIndex": "Z-Index",
     "opacity": "Opacity ({value})"
   },
+  "context": {
+    "$note": "The Design view's art layer rows beside the card: their buttons, screen-reader labels and the line when no layer applies.",
+    "show": "Show",
+    "showLabel": "Show {name}",
+    "edit": "Edit",
+    "editLabel": "Edit {name} in the layer list",
+    "opacityLabel": "{name} opacity",
+    "noMatch": "No art layers match this card."
+  },
   "itemKinds": {
     "$note": "The Applies to checkboxes of an item layer, by item kind.",
     "weapon": "weapon",

@@ -10,6 +10,7 @@ import { RefreshGalleryArtSoon, ShowGallery } from './galleryView.js';
 import { RenderInspector } from './inspector.js';
 import { RenderItemInspector } from './itemInspector.js';
 import { RenderArtPreviewOnly, RenderArtTab } from './artTab.js';
+import { StudioText } from '../studioText.js';
 
 const ITEMS_TARGET = 'items';
 const DEFAULT_ENTITY_KINDS = Object.freeze([
@@ -18,8 +19,8 @@ const DEFAULT_ENTITY_KINDS = Object.freeze([
     'relic',
 ]);
 const FULL_OPACITY = 100;
-const NO_MATCH_HTML =
-    '<p class="studio-muted art-context-empty">No art layers match this card.</p>';
+const NO_MATCH_HTML = '<p class="studio-muted art-context-empty">'
+    + `${StudioText('artTab.context.noMatch')}</p>`;
 
 function matchesCard(layer, def, tags, statuses)
 {
@@ -204,7 +205,9 @@ function artContextRowHtml(layer, idx)
 {
     const name = layer.name || layer.id;
     const safeName = EscapeHtml(name);
-    const opacityLabel = EscapeHtml(`${name} opacity`);
+    const opacityLabel = EscapeHtml(StudioText('artTab.context.opacityLabel', { name }));
+    const showLabel = EscapeHtml(StudioText('artTab.context.showLabel', { name }));
+    const editLabel = EscapeHtml(StudioText('artTab.context.editLabel', { name }));
     const opacity = EscapeHtml(SafeNum(layer.opacity, FULL_OPACITY));
     const off = layer.enabled === false
         ? ' is-off'
@@ -217,10 +220,10 @@ function artContextRowHtml(layer, idx)
         `      <span class="art-context-name" title="${safeName}">${safeName}</span>`,
         '      <label class="art-context-show">'
         + `<input type="checkbox" data-l-enabled="${idx}" ${checked} `
-        + `aria-label="${EscapeHtml(`Show ${name}`)}" /> Show</label>`,
+        + `aria-label="${showLabel}" /> ${StudioText('artTab.context.show')}</label>`,
         '      <button type="button" class="s-btn s-btn-sm art-context-edit" '
         + `data-layer-edit="${idx}" `
-        + `aria-label="${EscapeHtml(`Edit ${name} in the layer list`)}">Edit</button>`,
+        + `aria-label="${editLabel}">${StudioText('artTab.context.edit')}</button>`,
         `      <label class="art-context-opacity"><input type="range" data-l-num="opacity" `
         + `data-l-idx="${idx}" min="0" max="100" value="${opacity}" `
         + `aria-label="${opacityLabel}" /><span class="opacity-val">${opacity}%</span>`
