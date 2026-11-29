@@ -39,6 +39,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { holdForCli } from './lib/build-lock.mjs';
+import { ReadComposedSource } from './lib/featureSources.mjs';
 import { createStepRunner, stopStepsOnSignal } from './lib/build-steps.mjs';
 
 export const FORMAT = 'ashenspire.engine-export/1';
@@ -411,7 +412,10 @@ async function collect() {
   const sourceDir = join(ROOT, 'content', 'source');
   for (const file of listDir(sourceDir, /\.(csv|json)$/)) {
     const text = readFileSync(join(sourceDir, file), 'utf8');
-    raw.push([`source.${basename(file, extname(file))}`, file.endsWith('.csv') ? parseCsv(text) : JSON.parse(text)]);
+    const data = file.endsWith('.csv')
+      ? parseCsv(text)
+      : ReadComposedSource(sourceDir, file);
+    raw.push([`source.${basename(file, extname(file))}`, data]);
   }
   const frameworkDir = join(ROOT, 'content', 'framework');
   for (const file of listDir(frameworkDir, /\.json$/)) {
