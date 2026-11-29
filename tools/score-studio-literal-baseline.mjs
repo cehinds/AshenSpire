@@ -14,6 +14,7 @@ const FLAGS = Object.freeze(
     },
 );
 const JSON_INDENT = 2;
+const COUNT_WIDTH = 5;
 const POSIX_SEPARATOR = '/';
 const NEWLINE = '\n';
 const BACKSLASH = '\\';
@@ -426,10 +427,16 @@ function printCounts(measured)
     const rows = Object.entries(measured).sort((left, right) => right[1].total - left[1].total);
     for (const [path, counts] of rows)
     {
-        console.log(`${String(counts.total).padStart(5)}  ${path}`);
+        console.log(`${FormatCount(counts.total)}  ${path}`);
     }
     const sum = rows.reduce((total, [, counts]) => total + counts.total, 0);
-    console.log(`${String(sum).padStart(5)}  total in ${rows.length} files`);
+    console.log(`${FormatCount(sum)}  total in ${rows.length} files`);
+}
+
+// A count right-aligned for the per-file listing.
+export function FormatCount(total)
+{
+    return String(total).padStart(COUNT_WIDTH);
 }
 
 // Literal counts for one source text under the allowlist's scan rules.

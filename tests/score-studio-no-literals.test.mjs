@@ -4,15 +4,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     CountLiterals,
+    FormatCount,
     LoadAllowlist,
     MeasureFiles,
 } from '../tools/score-studio-literal-baseline.mjs';
 
-const ALLOWLIST_PATH = 'tests/fixtures/score-studio-literal-allowlist.json';
 const REFRESH_COMMAND = 'node tools/score-studio-literal-baseline.mjs --write';
-const COUNT_WIDTH = 5;
 
-const allowlist = LoadAllowlist(ALLOWLIST_PATH);
+const allowlist = LoadAllowlist();
 const measured = MeasureFiles(allowlist.scan);
 
 function countLine(path, counts)
@@ -21,7 +20,7 @@ function countLine(path, counts)
     const limit = entry === undefined
         ? 'no entry'
         : `max ${entry.max}`;
-    return `${String(counts.total).padStart(COUNT_WIDTH)}  ${path} (${limit})`;
+    return `${FormatCount(counts.total)}  ${path} (${limit})`;
 }
 
 test('the scanner counts what its cases expect', () =>
