@@ -398,6 +398,12 @@ test('a move into another object drops the old field and adds the new, never a r
             default: STACKS_FIELD.default,
         },
     ]);
+    assert.deepEqual(change(WARD, edited).handWork, [
+        {
+            field: STACKS_NAME,
+            reason: HAND_WORK.valueReset,
+        },
+    ]);
     assert.deepEqual(writtenStepProblems(WARD, edited), []);
 });
 
@@ -863,6 +869,40 @@ test('the Saves panel shows one line on an error and the other panels still draw
         const texts = textsOf(panels.host);
         assert.ok(texts.includes(FillTemplate(SAVES_TEXT.failed, { message: BROKEN_WORDS })));
         assert.ok(texts.includes(UI_CONFIG.mechanics.text.rulesTitle));
+    }
+    finally
+    {
+        restore();
+    }
+});
+
+test('Rewrite step never adds a generated op beside a hand-changed op on the same path', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const { panels, entry } = wardPanels();
+        const addedField = {
+            ...structuredClone(STACKS_FIELD),
+            type: OTHER_TYPE,
+            savedAt: NEW_SAVED_AT,
+        };
+        entry.Read().model = {
+            [NEW_NAME]: addedField,
+        };
+        panels.saves.Write(entry);
+        entry.Read().migrations[0].ops[0].default = SAVED_EXTRA;
+        panels.Update();
+        const otherSavedAt = NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL);
+        entry.Read().model[STACKS_NAME] = {
+            savedAt: otherSavedAt,
+        };
+        panels.Update();
+        panels.saves.Rewrite(entry);
+        const ops = entry.Read().migrations[0].ops;
+        const adds = ops.filter((op) => op.op === MODEL_OPS.add);
+        assert.deepEqual(adds.map((op) => op.default), [SAVED_EXTRA]);
+        assert.equal(ops.filter((op) => op.op === MODEL_OPS.rename).length, 1);
     }
     finally
     {

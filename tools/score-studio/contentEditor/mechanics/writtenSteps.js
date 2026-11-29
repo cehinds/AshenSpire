@@ -8,10 +8,27 @@ import {
 } from './modelChange.js';
 
 const KEY_JOINER = '#';
+const PATH_PARAMS = [
+    'path',
+    'from',
+    'to',
+];
 
 function sameOps(first, second)
 {
     return JSON.stringify(first) === JSON.stringify(second);
+}
+
+function opPaths(op)
+{
+    return PATH_PARAMS.map((name) => op[name]).filter((path) => typeof path === 'string');
+}
+
+// The new ops that touch no path a hand op already sets, so a hand change is never run twice.
+function freeOps(newOps, handOps)
+{
+    const taken = new Set(handOps.flatMap(opPaths));
+    return newOps.filter((op) => !opPaths(op).some((path) => taken.has(path)));
 }
 
 // `ops` without the old generated ops, the new ones placed where the first old one stood.
@@ -36,7 +53,7 @@ function replaceGenerated(ops, oldOps, newOps)
     const at = Math.max(insertAt, 0);
     return [
         ...kept.slice(0, at),
-        ...newOps,
+        ...freeOps(newOps, kept),
         ...kept.slice(at),
     ];
 }
