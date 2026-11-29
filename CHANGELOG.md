@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Choose what old runs take on load** ([#3162](https://github.com/cehinds/AshenSpire/pull/3162), `0.7.5.323`). Score Studio's new Saves section sets which rules an old run switches to today's values when it loads, with an on/off switch. Play is unchanged with the default settings.
 - **Full storage no longer loses old armour** ([#3155](https://github.com/cehinds/AshenSpire/pull/3155), `0.7.5.323`). A save packed smaller to free space keeps its own version, so an older run still gets its load-time fixes, such as keeping its unworn class armour.
 - **Old runs use today's rules** ([#3144](https://github.com/cehinds/AshenSpire/pull/3144), `0.7.5.323`). A run saved before a rule change now loads on today's numbers, and a custom game keeps its own settings. A run saved mid-fight finishes that fight on its old rules first.
 - **Invulnerability works in Core fights** ([#3142](https://github.com/cehinds/AshenSpire/pull/3142), `0.7.5.321`). Invulnerability and Decoy now block a hit and spend a stack under the Core rules.
