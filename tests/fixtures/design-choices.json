@@ -1,0 +1,65 @@
+{
+  "$note": "Cases for the design choices in content/source/balanceDesignChoices.json and their Studio section.",
+  "studio": {
+    "sectionId": "designChoices",
+    "file": "content/source/balanceDesignChoices.json",
+    "edits": [
+      {
+        "path": "deckViewOwnStanceBonus",
+        "value": true
+      },
+      {
+        "path": "rewardConfirmStyle",
+        "value": "inline"
+      }
+    ]
+  },
+  "deckView": {
+    "setting": "deckViewOwnStanceBonus",
+    "profile": "default",
+    "seed": 31,
+    "enemyId": "wanderingSoldier",
+    "deckKind": "deckView",
+    "otherKind": "drawPile",
+    "cases": [
+      {
+        "classId": "reaver",
+        "cardId": "core.strike",
+        "op": "damage"
+      },
+      {
+        "classId": "reaver",
+        "cardId": "core.defend",
+        "op": "block"
+      },
+      {
+        "classId": "starseer",
+        "cardId": "core.astralBolt",
+        "op": "damage"
+      },
+      {
+        "classId": "starseer",
+        "cardId": "custom.card_mwx2mb6p",
+        "op": "block"
+      },
+      {
+        "classId": "herald",
+        "cardId": "core.cantrip",
+        "op": "damage"
+      }
+    ]
+  },
+  "rewardConfirm": {
+    "setting": "rewardConfirmStyle",
+    "profile": "core",
+    "classId": "reaver",
+    "cardId": "core.strike",
+    "modalSelector": ".confirmation-modal",
+    "inlineSelector": ".reward-inline-confirm",
+    "styles": [
+      "modal",
+      "inline"
+    ],
+    "inlineStyle": "inline"
+  }
+}

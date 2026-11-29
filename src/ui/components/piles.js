@@ -35,6 +35,8 @@ import { SPENT_PILES, spentPileView } from '../models/PileViewerModel.js';
 import { t as translate } from '../strings.js';
 import { MarkSelected } from '../selection.js';
 import { ResolveModalConfig } from '../models/ModalModel.js';
+import { WithOwnStanceBonus } from '../../model/faceOwnStance.js';
+import { balance } from '../../content/balance.js';
 
 export const PILE_MODAL_KIND = 'pileViewer';
 export const DECK_VIEW_MODAL_KIND = 'deckView';
@@ -63,6 +65,18 @@ function shuffleCards(cards)
         [list[currentIndex], list[swapIndex]] = [list[swapIndex], list[currentIndex]];
     }
     return list;
+}
+
+// The View Deck design choice: deck view faces add the card's own stance bonus, as the hand does.
+export function DeckViewFaceRules(kind, rules)
+{
+    const addsOwnStance = kind === DECK_VIEW_MODAL_KIND
+        && balance.designChoices.deckViewOwnStanceBonus === true;
+    if (!addsOwnStance)
+    {
+        return rules;
+    }
+    return WithOwnStanceBonus(rules);
 }
 
 function buildCloseButton(config)
@@ -119,6 +133,7 @@ export function openPileModal(
 )
 {
     const config = ResolveModalConfig(kind);
+    const faceRules = DeckViewFaceRules(kind, rules);
     const list = config.shuffleForDisplay
         ? shuffleCards(cards)
         : [...cards];
@@ -147,7 +162,7 @@ export function openPileModal(
                 registries,
                 list,
                 config,
-                rules,
+                faceRules,
             ));
         },
         primary: done,

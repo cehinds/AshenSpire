@@ -9524,6 +9524,16 @@
         "every attribute total = own + listed bonus sources, and HP terms add up": true
       }
     },
+    "tests/design-choice-deck-view.test.mjs": {
+      "category": "general",
+      "$note": "View Deck design choice: on, a deck view face shows its hand number; off, the plain face.",
+      "on": true,
+      "tests": {
+        "on, each View Deck face equals its hand number and differs from the plain face": true,
+        "off, View Deck keeps the plain face and the same rules": true,
+        "on, other pile viewers keep the plain face": true
+      }
+    },
     "tests/desktop-combat-footer.test.mjs": {
       "category": "general",
       "$note": "",
