@@ -8,6 +8,8 @@ import { contentBundle } from '../src/content/index.js';
 import { ChoiceModeCard } from '../src/engine/cardBehavior.js';
 import { cardPlayCosts, previewCard } from '../src/engine/combat.js';
 import { HeadlessCardFace } from '../src/model/autoBalance.js';
+import { applyUpgradeSteps } from '../src/model/cardUpgrade.js';
+import { CardDefinitionToScoreFace } from '../src/model/cardUpgradeCp.js';
 import { rollUpgradeStep, upgradeStepRng } from '../src/model/cardUpgradeSteps.js';
 import { ApplyGearCardRules } from '../src/model/gearEffects.js';
 import { createRng } from '../src/engine/rng.js';
@@ -210,6 +212,33 @@ for (const charge of FIXTURE.charges)
         });
         const expected = FIXTURE.card[charge.chargedField] - FIXTURE.costUpgrade.cut;
         assert.equal(cardPlayCosts(combat, upgradedId).stamina, expected);
+    });
+
+    test(`${charge.name}: a cost cut starts from the charged price, fallback included`, () =>
+    {
+        const rules = engineRulesFor(charge);
+        const keep = FIXTURE.chargedOnlyCut;
+        const oneField = {
+            ...FIXTURE.card,
+            [rules.chargedCostField.sp]: undefined,
+            [rules.fallbackCostField]: undefined,
+            [keep.keepField]: keep.amount,
+        };
+        const cut = applyUpgradeSteps(oneField, FIXTURE.costUpgrade.upgradeSteps, rules);
+        assert.equal(StaminaCostOf(cut, rules), keep.amount - FIXTURE.costUpgrade.cut);
+    });
+
+    test(`${charge.name}: the upgrade scorer reads the registries' charged field`, () =>
+    {
+        const registries = createRegistries({
+            ...contentBundle,
+            balance: {
+                ...contentBundle.balance,
+                cardCharge: engineRulesFor(charge),
+            },
+        });
+        const face = CardDefinitionToScoreFace(FIXTURE.card, { registries });
+        assert.equal(face.sp, FIXTURE.card[charge.chargedField]);
     });
 
     test(`${charge.name}: a choice mode prices the fight's charged field`, () =>

@@ -75,6 +75,10 @@
     ],
     "cut": 1
   },
+  "chargedOnlyCut": {
+    "keepField": "staminaCost",
+    "amount": 3
+  },
   "choiceMode": {
     "id": "only"
   },

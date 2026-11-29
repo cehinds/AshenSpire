@@ -4512,6 +4512,8 @@
         "${charge.name}: the Studio card form edits ${charge.chargedField}": true,
         "${charge.name}: the Studio card editor writes every cost field": true,
         "${charge.name}: a cost upgrade lowers what the fight charges": true,
+        "${charge.name}: a cost cut starts from the charged price, fallback included": true,
+        "${charge.name}: the upgrade scorer reads the registries' charged field": true,
         "${charge.name}: a choice mode prices the fight's charged field": true,
         "${charge.name}: a profile-owned card projects the charged field": true,
         "${charge.name}: a profile card without the charged field is charged its fallback": true,
