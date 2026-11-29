@@ -117,6 +117,25 @@ export class WordingTable
         return [id, ...forms].some((text) => text.toLowerCase().includes(query));
     }
 
+    // The token names to offer for one form: those its calls pass, then any other form uses.
+    TokenChoices(
+        id,
+        form,
+        usage,
+    )
+    {
+        const passed = usage?.ids?.[id]?.[form]?.tokens ?? [];
+        const pattern = this.config.tokenPattern;
+        const used = [...this.formColumns.keys()].flatMap((column) =>
+        {
+            return TemplateTokens(this.Resolved(id, column).text, pattern);
+        });
+        return [...new Set([
+            ...passed,
+            ...used,
+        ])];
+    }
+
     // [{ kind, form, token }]: a token a form uses that a call to it does not pass, and a token
     // code passes that no form uses. Forms whose calls pass unreadable tokens are skipped.
     Flags(id, usage)

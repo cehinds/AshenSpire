@@ -6965,7 +6965,8 @@
         "the copy rules from wording.json catch dashes, long labels and wordy sentences": true,
         "the token preview fills sampled tokens and leaves the rest marked": true,
         "a blank cell inherits from the row it extends": true,
-        "flags name a token code does not pass and one no form uses; open calls are skipped": true
+        "flags name a token code does not pass and one no form uses; open calls are skipped": true,
+        "the token picker offers what code passes first, then tokens other forms use": true
       }
     },
     "tests/content-entries.test.mjs": {
