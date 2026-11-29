@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Balance impact in Score Studio** ([#3063](https://github.com/cehinds/AshenSpire/pull/3063), `0.7.5.217`). While you edit a card, enemy or relic in Game content, a panel shows how Combat Power and enemy difficulty move, and which cards change rank, before you save.
+- **Balance impact in Score Studio** ([#3063](https://github.com/cehinds/AshenSpire/pull/3063), `0.7.5.219`). While you edit a card, enemy or relic in Game content, a panel shows how Combat Power and enemy difficulty move, and which cards change rank, before you save.
 
 ## 2026-11-28
 
