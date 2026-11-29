@@ -1,372 +1,298 @@
 // tests/ci-stage-placement.test.mjs — the browser full run is a functional
 // check, so it runs at the test stage (push to test), not only at release.
 //
-// WHY. It sat as the last step of browser-guard-stamp, which is release-only,
-// so a functional regression reached release before anything ran it. A check
-// moves to the stage whose job it is; this pins the full run to a test-stage
-// job (its `if:` admits push to test and not release) and forbids the release-
-// only stamp job from running it again.
+// A check moves to the stage whose job it is: this pins the full run to a test-stage job and
+// forbids the release-only stamp job from running it again. Patterns live in the fixture.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { FillTemplate, LoadTestFixture } from './helpers/testFixture.mjs';
 
-const CI = fileURLToPath(new URL('../.github/workflows/ci.yml', import.meta.url));
+const FIXTURE = LoadTestFixture('ci-stage-placement.json');
+const WORKFLOW_FOLDER = new URL(FIXTURE.workflowFolder, import.meta.url);
+const JOB_HEADER = new RegExp(FIXTURE.jobHeader, 'gm');
+const WINDOWS_LINE_END = /\r\n/g;
+const LINE_END = '\n';
+const LIST_SEPARATOR = ' ';
+const NEEDS_SEPARATOR = ',';
+
+function readWorkflow(fileName)
+{
+    const text = readFileSync(new URL(fileName, WORKFLOW_FOLDER), 'utf8');
+    return text.replace(WINDOWS_LINE_END, LINE_END);
+}
 
 function jobs(text)
 {
     const out = new Map();
-    const body = text.slice(text.indexOf('\njobs:\n'));
-    const marks = [...body.matchAll(/^ {2}([A-Za-z0-9_-]+):\n/gm)];
-    marks.forEach((m, i) =>
-        out.set(
-            m[1],
-            body.slice(
-                m.index,
-                i + 1 < marks.length
-                    ? marks[i + 1].index
-                    : body.length,
-            ),
-        )
-    );
+    const body = text.slice(text.indexOf(FIXTURE.jobsMarker));
+    const marks = [...body.matchAll(JOB_HEADER)];
+    marks.forEach((mark, index) =>
+    {
+        const end = index + 1 < marks.length
+            ? marks[index + 1].index
+            : body.length;
+        out.set(mark[1], body.slice(mark.index, end));
+    });
     return out;
+}
+
+function ciJobs()
+{
+    return jobs(readWorkflow(FIXTURE.ciWorkflow));
+}
+
+function pattern(rule)
+{
+    return new RegExp(rule.pattern, rule.flags ?? '');
+}
+
+function message(rule, values)
+{
+    return rule.message && FillTemplate(rule.message, values);
+}
+
+function assertRules(
+    text,
+    expectation,
+    values = {},
+)
+{
+    for (const rule of expectation.matches ?? [])
+    {
+        assert.match(
+            text,
+            pattern(rule),
+            message(rule, values),
+        );
+    }
+    for (const rule of expectation.absent ?? [])
+    {
+        assert.doesNotMatch(
+            text,
+            pattern(rule),
+            message(rule, values),
+        );
+    }
+    for (const fragment of expectation.includes ?? [])
+    {
+        assert.ok(text.includes(fragment), `missing ${fragment}`);
+    }
+}
+
+function assertJobRules(all, expectations)
+{
+    for (const expectation of expectations)
+    {
+        const job = all.get(expectation.job);
+        assert.ok(job, `the workflow has no ${expectation.job} job`);
+        assertRules(
+            job,
+            expectation,
+            { name: expectation.job },
+        );
+    }
+}
+
+function jobsRunning(all, runPattern)
+{
+    const runs = new RegExp(runPattern);
+    return [...all].filter(([, job]) => runs.test(job)).map(([name]) => name);
+}
+
+function stageOf(job, summary)
+{
+    if (new RegExp(summary.testStagePattern).test(job))
+    {
+        return summary.testStage;
+    }
+    const release = job.match(new RegExp(summary.releaseStagePattern));
+    return release
+        ? release[1]
+        : null;
+}
+
+function listedJobs(
+    boundary,
+    name,
+    summary,
+)
+{
+    const listed = boundary.match(new RegExp(FillTemplate(summary.listPattern, { name })));
+    assert.ok(listed, `boundary does not declare ${name}`);
+    return listed[1].split(LIST_SEPARATOR).sort();
+}
+
+function boundaryNeeds(boundary, summary)
+{
+    const needs = [...boundary.matchAll(new RegExp(summary.needsPattern, 'g'))][0][1];
+    return needs
+        .split(NEEDS_SEPARATOR)
+        .map((name) => name.trim())
+        .filter((name) => name !== summary.stageJob);
+}
+
+function gateBranch(
+    step,
+    claims,
+    gate,
+)
+{
+    const start = step.indexOf(FillTemplate(claims.gateLine, { gate }));
+    assert.ok(start >= 0, `boundary has no if [ "$${gate}" = 1 ] block`);
+    const elseAt = step.indexOf(claims.elseLine, start);
+    const fiAt = step.indexOf(claims.fiLine, elseAt);
+    assert.ok(elseAt > start && fiAt > elseAt, `${gate} block has no else/fi`);
+    return {
+        claims: step.slice(start, elseAt),
+        otherwise: step.slice(elseAt, fiAt),
+    };
 }
 
 test('the whole-run probe runs in a test-stage job, not in the release-only stamp job', () =>
 {
-    const all = jobs(readFileSync(CI, 'utf8').replace(/\r\n/g, '\n'));
-    const probing = [...all].filter(([, job]) => /run: .*node tools\/full-run-probe\.mjs/.test(job))
-        .map(([name]) => name);
+    const all = ciJobs();
+    const probe = FIXTURE.wholeRunProbe;
+    const probing = jobsRunning(all, probe.runPattern);
     assert.deepEqual(
         probing,
-        ['browser-full-run'],
+        probe.expectedJobs,
         `full-run-probe runs in: ${probing.join(', ')}`,
     );
-    const job = all.get('browser-full-run');
-    assert.match(
-        job,
-        /needs: stage\n/,
-        'browser-full-run does not depend on the stage decision',
-    );
-    assert.match(
-        job,
-        /if: \$\{\{ needs\.stage\.outputs\.functional == 'true' \}\}/,
-        'browser-full-run is not gated on the functional stage output',
-    );
-    assert.match(
-        job,
-        /uses: \.\/\.github\/actions\/prepare/,
-        'browser-full-run runs without Node and the fetched art packs',
-    );
-    assert.match(
-        job,
-        /uses: \.\/\.github\/actions\/which-browser/,
-        'browser-full-run runs without a browser',
-    );
-    assert.match(
-        all.get('boundary'),
-        /browser-full-run/,
-        'boundary does not name browser-full-run',
-    );
+    assertJobRules(all, probe.jobs);
 });
 
 test('the boundary stage summary lists the same test and release jobs the job-level if: lines assign', () =>
 {
-    const all = jobs(readFileSync(CI, 'utf8').replace(/\r\n/g, '\n'));
-    const boundary = all.get('boundary');
-    const listed = (name) =>
+    const all = ciJobs();
+    const summary = FIXTURE.boundarySummary;
+    const boundary = all.get(summary.job);
+    const needed = boundaryNeeds(boundary, summary);
+    let staged = 0;
+    for (const list of summary.lists)
     {
-        const m = boundary.match(new RegExp(`${name}="([^"]+)"`));
-        assert.ok(m, `boundary does not declare ${name}`);
-        return m[1].split(' ').sort();
-    };
-    const stageOf = (job) =>
-    {
-        if (/needs\.stage\.outputs\.functional/.test(job))
-        {
-            return 'test';
-        }
-        const m = job.match(/\["all","(release)"\]/);
-        return m
-            ? m[1]
-            : null;
-    };
-    const needed = [...boundary.matchAll(/needs: \[([^\]]+)\]/g)][0][1].split(',').map((s) =>
-        s.trim()
-    ).filter((j) => j !== 'stage');
-    const testJobs = needed.filter((j) => stageOf(all.get(j)) === 'test').sort();
-    const releaseJobs = needed.filter((j) => stageOf(all.get(j)) === 'release').sort();
-    assert.deepEqual(
-        listed('TEST_JOBS'),
-        testJobs,
-        'TEST_JOBS differs from the test-stage if: lines',
-    );
-    assert.deepEqual(
-        listed('RELEASE_JOBS'),
-        releaseJobs,
-        'RELEASE_JOBS differs from the release-stage if: lines',
-    );
+        const stageJobs = needed.filter((name) => stageOf(all.get(name), summary) === list.stage);
+        staged += stageJobs.length;
+        const message = `${list.name} differs from the ${list.stage}-stage if: lines`;
+        assert.deepEqual(
+            listedJobs(
+                boundary,
+                list.name,
+                summary,
+            ),
+            stageJobs.sort(),
+            message,
+        );
+    }
     assert.equal(
-        testJobs.length + releaseJobs.length,
+        staged,
         needed.length,
         'a boundary need has no stage',
     );
+    const notRun = new RegExp(summary.notRunPattern);
     assert.match(
         boundary,
-        /NOT RUN AT THIS STAGE/,
+        notRun,
         'boundary does not print what did not run at this stage',
     );
 });
 
 test('the boundary claims print per stage, and only for a stage that ran', () =>
 {
-    const boundary = jobs(readFileSync(CI, 'utf8').replace(/\r\n/g, '\n')).get('boundary');
+    const claims = FIXTURE.boundaryClaims;
+    const boundary = ciJobs().get(claims.job);
     const step = boundary.slice(
-        boundary.indexOf('      - name: Named boundary'),
-        boundary.indexOf('      - name: Fail when a job that ran'),
+        boundary.indexOf(claims.stepStart),
+        boundary.indexOf(claims.stepEnd),
     );
+    const header = new RegExp(claims.unconditionalHeader);
     assert.doesNotMatch(
         step,
-        /A GREEN RUN OF THIS WORKFLOW MEANS/,
+        header,
         'the unconditional both-stage claim header is still printed',
     );
-    // Each stage's claims sit between its own `if [ "$RAN_… " = 1 ]; then` and the `else`
-    // line, and the `else` prints one line saying those claims do not apply to this run.
-    const branch = (gate) =>
+    // Each stage's claims sit between its own gate line and the `else` line, and the `else`
+    // prints one line saying those claims do not apply to this run.
+    for (const gate of claims.gates)
     {
-        const start = step.indexOf(`if [ "$${gate}" = 1 ]; then`);
-        assert.ok(start >= 0, `boundary has no if [ "$${gate}" = 1 ] block`);
-        const elseAt = step.indexOf('\n          else\n', start);
-        const fiAt = step.indexOf('\n          fi\n', elseAt);
-        assert.ok(elseAt > start && fiAt > elseAt, `${gate} block has no else/fi`);
-        return { claims: step.slice(start, elseAt), otherwise: step.slice(elseAt, fiAt) };
-    };
-    const test = branch('RAN_TEST');
-    const release = branch('RAN_RELEASE');
-    // test-stage claims: engine suite, the cold-boot storage gate, the UNAVAILABLE probe branches.
-    assert.match(
-        test.claims,
-        /the whole engine suite passes/,
-        'engine-suite claim is not in the test-stage block',
-    );
-    assert.match(
-        test.claims,
-        /\?shot= cannot write to localStorage/,
-        'storage claim is not in the test-stage block',
-    );
-    assert.match(
-        test.claims,
-        /UNAVAILABLE branches/,
-        'UNAVAILABLE claim is not in the test-stage block',
-    );
-    assert.doesNotMatch(
-        test.claims,
-        /reproducible|byte-identical|Armoury arrives|build version has ONE home/,
-        'a release-stage claim is in the test-stage block',
-    );
-    assert.match(
-        test.otherwise,
-        /THE TEST-STAGE CLAIMS DO NOT APPLY TO THIS RUN/,
-        'test stage has no does-not-apply line',
-    );
-    // release-stage claims: the reproducible build, the three runners, the ink, layout, motion.
-    assert.match(
-        release.claims,
-        /the three runners build byte-identical standalones/,
-        'byte-identical claim is not in the release-stage block',
-    );
-    assert.match(
-        release.claims,
-        /the Armoury arrives with the FIGURE WHOLE/,
-        'Armoury claim is not in the release-stage block',
-    );
-    assert.match(
-        release.claims,
-        /the build version has ONE home/,
-        'build-version claim is not in the release-stage block',
-    );
-    assert.doesNotMatch(
-        release.claims,
-        /the whole engine suite passes|\?shot= cannot write/,
-        'a test-stage claim is in the release-stage block',
-    );
-    assert.match(
-        release.otherwise,
-        /THE RELEASE-STAGE CLAIMS DO NOT APPLY TO THIS RUN/,
-        'release stage has no does-not-apply line',
-    );
+        const branch = gateBranch(
+            step,
+            claims,
+            gate.gate,
+        );
+        assertRules(branch.claims, {
+            matches: gate.claims,
+            absent: [gate.forbidden],
+        });
+        assertRules(branch.otherwise, { matches: [gate.otherwise] });
+    }
 });
 
 test('every functional job depends on the stage decision and is gated on its functional output', () =>
 {
-    const all = jobs(readFileSync(CI, 'utf8').replace(/\r\n/g, '\n'));
-    const functional = [
-        'plan',
-        'test',
-        'test-discovered',
-        'test-discovered-slow-windows',
-        'test-selftests',
-        'parse-gate',
-        'browser-guard',
-        'browser-slot-load-plants',
-        'browser-full-run',
-        'browser-flask-menu',
-        'browser-flask-menu-plants',
-        'browser-guard-changelog',
-        'browser-startup-plants',
-    ];
-    for (const name of functional)
-    {
-        const job = all.get(name);
-        assert.ok(job, `ci.yml has no ${name} job`);
-        // A shard job also needs the plan job, which reads its matrix; the stage decision comes first.
-        const needsStage = /\n    needs: (?:stage|\[stage(?:, [\w-]+)+\])\n/;
-        assert.match(
+    const all = ciJobs();
+    const functional = FIXTURE.functionalJobs;
+    assertJobRules(
+        all,
+        functional.jobs.map((job) => ({
             job,
-            needsStage,
-            `${name} does not need the stage job`,
-        );
-        assert.match(
-            job,
-            /if: \$\{\{ needs\.stage\.outputs\.functional == 'true' \}\}/,
-            `${name} is not gated on needs.stage.outputs.functional`,
-        );
-        assert.doesNotMatch(
-            job,
-            /github\.ref_name != 'release'/,
-            `${name} still decides its stage from the ref`,
-        );
-    }
-    const stage = all.get('stage');
-    assert.ok(stage, 'ci.yml has no stage job');
-    assert.match(
-        stage,
-        /functional: \$\{\{ steps\.decide\.outputs\.functional \}\}/,
-        'stage job does not output functional',
+            matches: functional.matches,
+            absent: functional.absent,
+        })),
     );
-    assert.match(
-        stage,
-        /polish: \$\{\{ steps\.decide\.outputs\.polish \}\}/,
-        'stage job does not output polish',
-    );
-    assert.match(
-        stage,
-        /git diff --quiet origin\/test HEAD/,
-        'stage job does not compare the release tree with test',
-    );
-    assert.match(
-        all.get('boundary'),
-        /needs: \[stage,/,
-        'boundary does not need the stage job',
-    );
-    assert.match(
-        all.get('boundary'),
-        /release tree differs from test: functional suites ran/,
-        'boundary does not print the differing-tree line',
-    );
+    assertJobRules(all, functional.stageJobs);
 });
 
-// The three browser-check workflows run on a push to release only when its tree
-// differs from origin/test, through the same stage decision as ci.yml, and their
-// gated job waits on that decision.
-const STAGED = [
-    'tutorial-reach.yml',
-    'map-camera.yml',
-    'quick-start.yml',
-];
-
+// The browser-check workflows run on a push to release only when its tree differs from
+// origin/test, through the same stage decision as ci.yml, and their gated job waits on it.
 test('tutorial-reach, map-camera and quick-start gate their job on the stage output', () =>
 {
-    for (const file of STAGED)
+    const staged = FIXTURE.stagedWorkflows;
+    const gatedNeeds = new RegExp(staged.gatedNeeds);
+    for (const file of staged.files)
     {
-        const text = readFileSync(new URL(`../.github/workflows/${file}`, import.meta.url), 'utf8')
-            .replace(/\r\n/g, '\n');
+        const text = readWorkflow(file);
         const all = jobs(text);
-        assert.match(
+        assertRules(
             text,
-            /^  push:\n    branches: \[[^\]\n]*\brelease\b/m,
-            `${file} does not push-trigger on release`,
+            { matches: staged.workflowMatches },
+            { file },
         );
-        const stage = all.get('stage');
+        const stage = all.get(staged.stageJob);
         assert.ok(stage, `${file} has no stage job`);
-        assert.match(
+        assertRules(
             stage,
-            /outputs:\n      run: \$\{\{ steps\.decide\.outputs\.run \}\}/,
-            `${file} stage job does not output run`,
-        );
-        assert.match(
-            stage,
-            /filter: blob:none/,
-            `${file} stage checkout is not blobless`,
-        );
-        assert.match(
-            stage,
-            /git diff --quiet origin\/test HEAD/,
-            `${file} stage job does not compare the release tree with test`,
+            { matches: staged.stageMatches },
+            { file },
         );
         const gated = [...all].filter(([name, job]) =>
-            name !== 'stage' && /\n    needs: stage\n/.test(job)
+            name !== staged.stageJob && gatedNeeds.test(job)
         );
+        const count = gated.length;
         assert.equal(
-            gated.length,
-            1,
-            `${file} gates ${gated.length} jobs on the stage, expected one`,
+            count,
+            staged.gatedCount,
+            `${file} gates ${count} jobs on the stage`,
         );
+        const [gatedName, gatedJob] = gated[0];
+        const gateMessage = `${file} job ${gatedName} is not gated on needs.stage.outputs.run`;
         assert.match(
-            gated[0][1],
-            /\n    if: needs\.stage\.outputs\.run == 'true'\n/,
-            `${file} job ${gated[0][0]} is not gated on needs.stage.outputs.run`,
+            gatedJob,
+            new RegExp(staged.gatedIf),
+            gateMessage,
         );
     }
 });
 
 test('slot-load plants have a dedicated source-only functional job and remain required by the boundary', () =>
 {
-    const all = jobs(readFileSync(CI, 'utf8').replace(/\r\n/g, '\n'));
-    const guard = all.get('browser-guard');
-    assert.match(guard, /run: node tools\/verdict\.mjs -- node tools\/slot-load-door\.mjs\n/);
-    assert.doesNotMatch(guard, /slot-load-door\.mjs --selftest/);
-    const plantJobs = [...all].filter(([, body]) =>
-        /run: .*slot-load-door\.mjs --selftest/.test(body)
-    ).map(([name]) => name);
-    assert.deepEqual(plantJobs, ['browser-slot-load-plants']);
-    const job = all.get('browser-slot-load-plants');
-    assert.match(job, /timeout-minutes: 20\n/);
-    assert.match(job, /fail-fast: false\n/);
-    for (
-        const action of [
-            'actions/checkout@',
-            './.github/actions/prepare',
-            './.github/actions/which-browser',
-        ]
-    )
-    {
-        assert.ok(job.includes(action), `missing ${action}`);
-    }
-    assert.doesNotMatch(
-        job,
-        /tools\/(?:launch|bundle)\.mjs|--build-only/,
-        'the plants consume source, so no standalone build is needed',
-    );
-    const boundary = all.get('boundary');
-    assert.match(boundary, /needs: \[[^\]\n]*browser-slot-load-plants/);
-    assert.match(boundary, /TEST_JOBS="[^"]*browser-slot-load-plants/);
-    assert.ok(
-        boundary.includes(
-            "browser-slot-load-plants=${{ needs['browser-slot-load-plants'].result }}",
-        ),
-    );
+    const all = ciJobs();
+    const plants = FIXTURE.slotLoadPlants;
+    assert.deepEqual(jobsRunning(all, plants.plantRunPattern), plants.expectedPlantJobs);
+    assertJobRules(all, plants.jobs);
 });
 
 test('isolated Windows simulations remain required by the functional boundary', () =>
 {
-    const all = jobs(readFileSync(CI, 'utf8').replace(/\r\n/g, '\n'));
-    const boundary = all.get('boundary');
-    assert.match(boundary, /needs: \[[^\]\n]*test-discovered-slow-windows/);
-    assert.match(boundary, /TEST_JOBS="[^"]*test-discovered-slow-windows/);
-    assert.ok(
-        boundary.includes(
-            "test-discovered-slow-windows=${{ needs['test-discovered-slow-windows'].result }}",
-        ),
-    );
+    assertJobRules(ciJobs(), FIXTURE.windowsSimulations.jobs);
 });
