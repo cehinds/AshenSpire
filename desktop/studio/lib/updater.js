@@ -141,12 +141,13 @@ function ReadFileList(snapshotRoot, config)
 async function PrepareSnapshot(options)
 {
   const { config, manifest, snapshotsDir, fetchImpl } = options;
-  const finalDir = path.join(snapshotsDir, manifest.commit);
-  const tempDir = path.join(snapshotsDir, `${config.desktop.tempPrefix}${manifest.commit}`);
-  const archiveFile = path.join(tempDir, manifest.snapshot.asset);
-  const assetUrl = ReleaseAssetUrl(config, manifest.channel, manifest.snapshot.asset);
+  let tempDir = '';
   try
   {
+    const finalDir = path.join(snapshotsDir, manifest.commit);
+    tempDir = path.join(snapshotsDir, `${config.desktop.tempPrefix}${manifest.commit}`);
+    const archiveFile = path.join(tempDir, manifest.snapshot.asset);
+    const assetUrl = ReleaseAssetUrl(config, manifest.channel, manifest.snapshot.asset);
     fs.rmSync(tempDir, { recursive: true, force: true });
     await DownloadAsset(assetUrl, archiveFile, config.updateCheck.timeoutMs, fetchImpl);
     if (!VerifyArchive(archiveFile, manifest.snapshot.sha256, manifest.snapshot.bytes))
@@ -166,7 +167,10 @@ async function PrepareSnapshot(options)
   }
   finally
   {
-    fs.rmSync(tempDir, { recursive: true, force: true });
+    if (tempDir)
+    {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
   }
 }
 

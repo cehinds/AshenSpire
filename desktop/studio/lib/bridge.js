@@ -141,34 +141,66 @@ async function InstallerFallback(session, channel)
   return { ok: false, kept: [], message: 'This build needs a newer app. The installer is opening.' };
 }
 
-async function ApplyUpdate(session, channel)
+function FailedUpdate(message)
 {
-  const check = await CheckForUpdate(session, channel);
-  if (check.status === 'error')
-  {
-    return { ok: false, kept: [], message: check.message };
-  }
-  if (check.status === 'shell-required')
-  {
-    return InstallerFallback(session, channel);
-  }
-  if (check.status === 'current')
-  {
-    return { ok: true, kept: [], message: 'Already up to date.' };
-  }
-  const fetched = await Updater.FetchManifest(session.config, channel);
+  return { ok: false, kept: [], message };
+}
+
+async function InstallPrepared(session, manifest)
+{
   const prepared = await Updater.PrepareSnapshot({
     config: session.config,
-    manifest: fetched.manifest,
+    manifest,
     snapshotsDir: session.paths.snapshots,
   });
   if (prepared.status !== 'ok')
   {
-    return { ok: false, kept: [], message: prepared.message };
+    return FailedUpdate(prepared.message);
   }
-  const merged = MergeAndRecord(session, fetched.manifest, prepared);
+  const merged = MergeAndRecord(session, manifest, prepared);
   await session.restart();
-  return { ok: true, kept: merged.kept, message: `Updated to ${fetched.manifest.version}.` };
+  return { ok: true, kept: merged.kept, message: `Updated to ${manifest.version}.` };
+}
+
+// One manifest is read and used for both the comparison and the install.
+async function ApplyUpdateUnguarded(session, channel)
+{
+  if (!IsChannel(session, channel))
+  {
+    return FailedUpdate(`Unknown channel: ${channel}`);
+  }
+  const fetched = await Updater.FetchManifest(session.config, channel);
+  if (fetched.status !== 'ok')
+  {
+    return FailedUpdate(fetched.message);
+  }
+  const status = Updater.CompareManifest({
+    installed: session.settings.installed,
+    manifest: fetched.manifest,
+    channel,
+    shellVersion: session.config.shellVersion,
+  });
+  if (status === 'shell-required')
+  {
+    return InstallerFallback(session, channel);
+  }
+  if (status === 'current')
+  {
+    return FailedUpdate('Up to date.');
+  }
+  return InstallPrepared(session, fetched.manifest);
+}
+
+async function ApplyUpdate(session, channel)
+{
+  try
+  {
+    return await ApplyUpdateUnguarded(session, channel);
+  }
+  catch (error)
+  {
+    return FailedUpdate(`The update did not install: ${error.message}`);
+  }
 }
 
 function SetChannel(session, channel)
