@@ -698,7 +698,13 @@ function profileAvoidancePreview(ctx, target, carrier, amount)
       chance: PREVENTED_CHANCE,
       prevention,
     }
-    : { chance: 0 };
+    : unpreventedAvoidance();
+}
+
+// Profile combat's own avoidance before any stack is spent: the hit roll owns every chance.
+function unpreventedAvoidance()
+{
+  return { chance: 0 };
 }
 
 // Profile combat never reaches resolveAvoidance, so a connected action spends Invulnerability
@@ -726,6 +732,11 @@ export function beginTacticalAction(ctx, source, target, carrier, contacts = [],
   if (options.receipt?.begun) return options.receipt;
   const receipt = previewTacticalAction(ctx, source, target, carrier, contacts, options);
   receipt.begun = true;
+  if (configuredCombat(ctx))
+  {
+    // The previewed prevention is only a forecast; applyProfilePrevention sets it once a stack is spent.
+    receipt.avoidance = unpreventedAvoidance();
+  }
   // An insight contest replaces the hit roll (SPEC §17 Contests): one seeded contest per target per card play.
   const contest = Hit.rollContestFor(ctx, source, target, carrier);
   if (contest) {
