@@ -435,7 +435,12 @@ function faceDamageProfile(def, registries, rules, canonicalProfile = combatProf
   try { return ResolveCarrierDamageType(carrier, registries, loadout, classId).combatProfile; } catch { return profile; }
 }
 // `elementStages: false` reads the pre-element figure card power and upgrade sizing are tuned on.
-export function staticCardTokens(def, registries = null, rules = null, { elementStages = true } = {})
+export function staticCardTokens(
+  def,
+  registries = null,
+  rules = null,
+  { elementStages = true } = {},
+)
 {
   return readStaticTokens(def, registries, rules, null, elementStages);
 }
