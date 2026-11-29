@@ -27,7 +27,11 @@ import { gameProfileShopPurchasePlan } from '../../model/gameProfileRewards.js';
 import { gameProfileShopSalePlans, StackCardSalePlans } from '../../model/gameProfileShopSales.js';
 import { runHudHtml, wireRunHud, RefreshRunHud, RunHudRefreshSignature } from '../components/runHud.js';
 import { clearSelection } from '../components/cardSelection.js';
-import { shopWorkspaceLayout, MerchantRowHeightPx } from '../models/ShopWorkspaceModel.js';
+import {
+  shopWorkspaceLayout,
+  MerchantRowHeightPx,
+  MerchantShelfVars,
+} from '../models/ShopWorkspaceModel.js';
 import { purchaseReview, ShopPurchaseKind } from '../models/ConfirmationReviewModel.js';
 
 // Configured stock uses the same merchant frame, category dock, offer rows,
@@ -317,6 +321,10 @@ function writeMerchantRowHeight(root, frame, zoom)
     zoom,
   });
   root.style.setProperty('--merchant-row-height', `${rowPx}px`);
+  for (const [name, value] of Object.entries(MerchantShelfVars()))
+  {
+    root.style.setProperty(name, value);
+  }
 }
 
 /**

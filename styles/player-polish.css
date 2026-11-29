@@ -647,8 +647,8 @@ body.reduced-motion .rest-screen .rest-traveler-foreground { animation:none; }
 :root .shop-workspace.merchant-workspace .shop-pane-head { display:flex; justify-content:space-between; align-items:center; flex:0 0 auto; min-height:2.8rem; margin:0; color:var(--gold); }
 :root .shop-workspace.merchant-workspace .shop-pane > .shop-body { height:auto; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); gap:0; }
 :root .shop-workspace.merchant-workspace .shop-offers { min-height:0; }
-:root .shop-workspace.merchant-workspace .shop-offers > .shop-shelf:not([hidden]):not(.shop-services) { display:grid; grid-template-columns:minmax(0,1fr); grid-auto-rows:var(--merchant-row-height,110px); gap:6px; align-content:start; }
-:root .merchant-workspace .shop-offers > #shop-skillBooks:not([hidden]) { grid-auto-rows:var(--merchant-row-height,110px); gap:6px; }
+:root .shop-workspace.merchant-workspace .shop-offers > .shop-shelf:not([hidden]):not(.shop-services) { display:grid; grid-template-columns:minmax(0,1fr); grid-auto-rows:var(--merchant-row-height,110px); gap:var(--merchant-row-gap); align-content:start; }
+:root .merchant-workspace .shop-offers > #shop-skillBooks:not([hidden]) { grid-auto-rows:var(--merchant-row-height,110px); gap:var(--merchant-row-gap); }
 :root .merchant-workspace #shop-skillBooks > .shop-book-offer,
 :root .shop-workspace.merchant-workspace .shop-shelf :is(.merchant-offer,.shop-book-offer) {
  display:grid; grid-template-columns:calc(60px / var(--ui-zoom,1)) minmax(0,1fr) calc(76px / var(--ui-zoom,1));
@@ -861,7 +861,8 @@ body.reduced-motion .rest-screen .rest-traveler-foreground { animation:none; }
 
 /* SERVICE AND SHRINE SPACING (playtest 2026-11-28): art that failed to load takes no room, and the
    Merchant and Shrine panels are as tall as their content so no empty band sits inside them. */
-:root :is(.polish-scene-painting, .service-portrait)[hidden]
+:root :is(.polish-scene-painting, .service-portrait)[hidden],
+:root[data-composition] :is(.rest-screen, .event-screen) .polish-scene-painting[hidden]
 {
   display: none;
 }
@@ -871,6 +872,13 @@ body.reduced-motion .rest-screen .rest-traveler-foreground { animation:none; }
 {
   flex: 0 1 auto;
   height: auto;
+}
+
+/* Shelf gap and padding come from shop.json merchantRows (written by shop.js), the numbers the
+   row height is counted with. */
+:root .shop-workspace.merchant-workspace .shop-offers > .shop-shelf
+{
+  padding: var(--merchant-shelf-padding);
 }
 
 /* The phone panel covers the portrait's band, so the portrait is not drawn there. */
@@ -889,9 +897,26 @@ body.reduced-motion .rest-screen .rest-traveler-foreground { animation:none; }
 :root[data-layout='narrow'] .shop-workspace.merchant-workspace .merchant-category-dock .shop-railitem
 {
   flex: 1 1 auto;
+  min-width: min-content;
   padding-inline: 2px;
   white-space: normal;
   text-align: center;
+}
+
+/* The smallest phones (320px) need a slightly smaller label for six tabs to share the row. */
+@media (max-width: 359px)
+{
+  :root[data-layout='narrow'] .shop-workspace.merchant-workspace .merchant-category-dock
+  {
+    gap: 1px;
+    padding-inline: 2px;
+  }
+
+  :root[data-layout='narrow'] .shop-workspace.merchant-workspace .merchant-category-dock .shop-railitem
+  {
+    padding-inline: 1px;
+    font-size: calc(10px / var(--ui-zoom, 1));
+  }
 }
 
 /* Shrine: the door is as tall as its options, up to the screen. */

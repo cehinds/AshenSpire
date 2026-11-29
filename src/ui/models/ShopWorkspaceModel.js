@@ -114,3 +114,13 @@ export function MerchantRowHeightPx(
   const fillPx = Math.floor((availablePx - gapsPx) / rows.visibleRows);
   return Math.max(rows.minHeightPx / zoom, fillPx);
 }
+
+/** The shelf spacing CSS draws with, from the same config the row height is counted from. */
+export function MerchantShelfVars(rows = uiConfig.screens.shop.sizing.merchantRows)
+{
+  const edges = 2;
+  return Object.freeze({
+    '--merchant-row-gap': `${rows.gapPx}px`,
+    '--merchant-shelf-padding': `${rows.shelfPaddingPx / edges}px`,
+  });
+}

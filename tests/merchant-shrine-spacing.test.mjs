@@ -4,10 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { MerchantRowHeightPx } from '../src/ui/models/ShopWorkspaceModel.js';
+import { MerchantRowHeightPx, MerchantShelfVars } from '../src/ui/models/ShopWorkspaceModel.js';
 import { uiConfig } from '../src/config/generated/ui.js';
 
 const ROWS = uiConfig.screens.shop.sizing.merchantRows;
+const SHOP_CONFIG = '../content/config/ui/screens/shop.json';
 const POLISH_CSS = readFileSync(new URL('../styles/player-polish.css', import.meta.url), 'utf8');
 const PORT_CASES = [
   {
@@ -34,7 +35,8 @@ const ART_COMPONENTS = [
 const CSS_RULES = [
   /\.shop-workspace\.merchant-workspace:not\(\.blacksmith-workspace\) > \.shop-frame\s*\{\s*flex: 0 1 auto;/,
   /\.rest-screen\.choice-screen \.rest-door\s*\{\s*height: auto;/,
-  /:is\(\.polish-scene-painting, \.service-portrait\)\[hidden\]\s*\{\s*display: none;/,
+  /:is\(\.polish-scene-painting, \.service-portrait\)\[hidden\],/,
+  /\[data-composition\] :is\(\.rest-screen, \.event-screen\) \.polish-scene-painting\[hidden\]\s*\{\s*display: none;/,
   /\.rest-door > \.modal-head \.modal-head-id h2\s*\{\s*white-space: nowrap;/,
 ];
 
@@ -60,6 +62,21 @@ test('a shrunken frame keeps the rows it had at full height', () =>
   const shelfPx = offers * fullRowPx + (offers - 1) * ROWS.gapPx + ROWS.shelfPaddingPx;
   const slackPx = fullPortPx - shelfPx;
   assert.equal(MerchantRowHeightPx({ portPx: shelfPx, slackPx }), fullRowPx);
+});
+
+test('shelf CSS spacing comes from the same config as the row height', () =>
+{
+  const vars = MerchantShelfVars();
+  assert.equal(vars['--merchant-row-gap'], `${ROWS.gapPx}px`);
+  assert.equal(vars['--merchant-shelf-padding'], `${ROWS.shelfPaddingPx / 2}px`);
+  assert.doesNotMatch(POLISH_CSS, /grid-auto-rows:var\(--merchant-row-height,110px\); gap:6px/);
+});
+
+test('merchantRows carries a $note in source that never reaches the game', () =>
+{
+  const source = JSON.parse(readFileSync(new URL(SHOP_CONFIG, import.meta.url), 'utf8'));
+  assert.equal(typeof source.sizing.merchantRows.$note, 'string');
+  assert.equal('$note' in ROWS, false);
 });
 
 test('failed scene and portrait art hide their figure', () =>
