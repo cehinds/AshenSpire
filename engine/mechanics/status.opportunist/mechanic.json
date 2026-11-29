@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Opportunist",
-  "description": "When an enemy is Broken, become Prepared and draw 1 card per stack.",
+  "description": "Opportunist makes its holder Prepared and draws cards each time an enemy is Broken.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "feature": "opportunist",
+  "source": "content/source/features/classBuffs/opportunist.json"
 }

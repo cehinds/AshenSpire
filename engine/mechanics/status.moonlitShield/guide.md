@@ -1,6 +1,5 @@
 # Moonlit Shield (`status.moonlitShield`)
-Whenever you gain Starstone Charge, gain 3 Block per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Moonlit Shield gives its holder Block each time it gains Starstone Charge.
+- Rules: When a status is applied: only for starstoneCharge, then only if this happens to it, then it gains 3 Block for each stack.
+- Values: Block per stack 3
+- Edit `content/source/features/classBuffs/moonlitShield.json` (or Score Studio, Game content, Mechanics). This folder is generated.
