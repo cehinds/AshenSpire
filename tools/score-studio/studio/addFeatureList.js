@@ -1,5 +1,5 @@
-// The inspector's Add Feature list: every effect, status, keyword and tag a card can take,
-// narrowed by the search box, with the best match picked while typing.
+// The inspector's Add Feature list: every effect, status, keyword and tag a card can take.
+// The search box narrows it and picks the best match while typing.
 import { state, StudioUi } from './studioState.js';
 import { FeatureTitleText, FeatureValueInfo } from './featureText.js';
 import { StudioText } from '../studioText.js';
@@ -12,6 +12,9 @@ const EFFECT_VALUE_PREFIX = 'effect:';
 const STATUS_VALUE_PREFIX = 'status:';
 const KEYWORD_VALUE_PREFIX = 'kw:';
 const TAG_VALUE_PREFIX = 'tag:';
+const GROUP_TAG = 'optgroup';
+const OPTION_TAG = 'option';
+const GROUP_OPTION_SELECTOR = `${GROUP_TAG} ${OPTION_TAG}`;
 // The effects Add Feature offers, by op, in list order; their words are addFeature.effects.
 const ADD_FEATURE_EFFECT_OPS = Object.freeze([
     'damage',
@@ -149,11 +152,11 @@ function matchingOptions(options, words)
 
 function optionGroup(label, options)
 {
-    const group = document.createElement('optgroup');
+    const group = document.createElement(GROUP_TAG);
     group.label = label;
     for (const [value, text] of options)
     {
-        const option = document.createElement('option');
+        const option = document.createElement(OPTION_TAG);
         option.value = value;
         option.textContent = text;
         group.appendChild(option);
@@ -202,7 +205,7 @@ function appendMatchingGroups(select, words)
 // A new search picks its best match: the first name match in any group, else the first match.
 function pickSearchOption(select, words, previous, pickBest)
 {
-    const options = [...select.querySelectorAll('optgroup option')];
+    const options = [...select.querySelectorAll(GROUP_OPTION_SELECTOR)];
     // A rebuild that is not a new search (a rescore, undo, import) keeps the pick while listed.
     if (!pickBest || !words.length)
     {
@@ -227,7 +230,7 @@ export function RenderAddFeatureOptions({ pickBest = false } = {})
     const words = (search?.value || '').toLowerCase().split(SEARCH_WORD_BREAK).filter(Boolean);
     const previous = select.value;
     select.innerHTML = '';
-    const placeholder = document.createElement('option');
+    const placeholder = document.createElement(OPTION_TAG);
     placeholder.value = '';
     select.appendChild(placeholder);
     const { total, matched } = appendMatchingGroups(select, words);

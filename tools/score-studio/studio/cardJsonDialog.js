@@ -3,12 +3,24 @@
 import { downloadJsonFile } from '../studioToolsModal.js';
 import { isAddedCard } from '../cardSelection.js';
 import { state, StudioUi } from './studioState.js';
-import { Clone, EscapeHtml, registries } from './studioCore.js';
+import {
+    Clone,
+    EscapeHtml,
+    registries,
+} from './studioCore.js';
 import { Toast } from './toast.js';
-import { RestoreSnapshot, SnapshotState, UpdateUndoButtons } from './history.js';
+import {
+    RestoreSnapshot,
+    SnapshotState,
+    UpdateUndoButtons,
+} from './history.js';
 import { NormalizeStudioCard, ScoreCardEntry } from './cardModel.js';
 import { SelectStudioCard } from './cardGallery.js';
-import { AUTO_TEXT_KEY, MutateSelectedCard, SelectedCardDef } from './cardEdit.js';
+import {
+    AUTO_TEXT_KEY,
+    MutateSelectedCard,
+    SelectedCardDef,
+} from './cardEdit.js';
 import { SetCustomizationView } from './views.js';
 import { WriteStoredJson } from './studioEnv.js';
 import { StudioText } from '../studioText.js';
@@ -22,6 +34,7 @@ const DELETE_BUTTON_ID = 'btn-delete-card';
 const RESET_BUTTON_ID = 'btn-reset-card';
 const AUTO_TEXT_TOGGLE_ID = 'toggle-auto-text';
 const JSON_INDENT = 2;
+const JSON_FILE_EXTENSION = '.json';
 const DialogSelector = Object.freeze({
     title: '#card-json-title',
     text: '#card-json-text',
@@ -34,6 +47,18 @@ const DIALOG_ID = 'card-json-dialog';
 const DIALOG_CLASS = 'card-json-dialog';
 const DIALOG_TITLE_ID = 'card-json-title';
 const DIALOG_LINE_BREAK = '\n      ';
+const DialogPartId = Object.freeze({
+    text: 'card-json-text',
+    error: 'card-json-error',
+});
+const DialogPartClass = Object.freeze({
+    note: 'studio-muted',
+    error: 'card-json-error',
+    actions: 'card-json-actions',
+});
+const DIALOG_TAG = 'dialog';
+const LABELLED_BY_ATTRIBUTE = 'aria-labelledby';
+const CLICK_EVENT = 'click';
 const DialogAttribute = Object.freeze({
     copy: 'data-json-copy',
     close: 'data-json-close',
@@ -95,12 +120,14 @@ function dialogHtml()
     ].join('');
     const note = EscapeHtml(StudioText(JsonText.note));
     const textLabel = EscapeHtml(StudioText(JsonText.textLabel));
+    const textArea = `<textarea id="${DialogPartId.text}" spellcheck="false" `
+        + `aria-label="${textLabel}"></textarea>`;
     return [
         `<h2 id="${DIALOG_TITLE_ID}"></h2>`,
-        `<p class="studio-muted">${note}</p>`,
-        `<textarea id="card-json-text" spellcheck="false" aria-label="${textLabel}"></textarea>`,
-        '<p id="card-json-error" class="card-json-error" role="alert"></p>',
-        `<div class="card-json-actions">${actions}</div>`,
+        `<p class="${DialogPartClass.note}">${note}</p>`,
+        textArea,
+        `<p id="${DialogPartId.error}" class="${DialogPartClass.error}" role="alert"></p>`,
+        `<div class="${DialogPartClass.actions}">${actions}</div>`,
     ].join(DIALOG_LINE_BREAK);
 }
 
@@ -158,7 +185,7 @@ function exportAction(def)
         label: StudioText(MenuText.exportJson),
         hint: StudioText(MenuText.exportJsonHint),
         run: () =>
-            downloadJsonFile(`${def.id}.json`, {
+            downloadJsonFile(`${def.id}${JSON_FILE_EXTENSION}`, {
                 name: def.name,
                 cards: [shownFields(def)],
             }),
@@ -172,6 +199,64 @@ function openDecksFor(def)
     StudioUi.deckListPanelUi?.element.querySelector(DECK_SELECT_SELECTOR)?.focus();
 }
 
+function menuAction(textKey, run)
+{
+    return {
+        label: StudioText(textKey),
+        run,
+    };
+}
+
+function menuSeparator()
+{
+    return {
+        separator: true,
+    };
+}
+
+function cardActions(def)
+{
+    const added = isAddedCard(def);
+    const inGame = registries.cards.has(def.id);
+    return [
+        menuAction(MenuText.duplicate, () => clickButton(DUPLICATE_BUTTON_ID)),
+        {
+            label: StudioText(MenuText.saveTemplate),
+            hint: StudioText(MenuText.saveTemplateHint),
+            run: () => StudioUi.cardTemplatesUi?.openSaveAsTemplate(def.id),
+        },
+        deleteAction(added),
+        resetAction(def, inGame),
+    ];
+}
+
+function deckActions(def)
+{
+    const openDecks = () => openDecksFor(def);
+    return [
+        menuAction(MenuText.addToDeck, openDecks),
+        menuAction(MenuText.removeFromDeck, openDecks),
+        menuAction(
+            MenuText.rebalance,
+            () => StudioUi.studioToolsUi.openBalanceSelection([def.id]),
+        ),
+    ];
+}
+
+function viewActions(def)
+{
+    return [
+        menuAction(MenuText.editArt, () => SetCustomizationView(DESIGN_VIEW)),
+        menuAction(MenuText.viewJson, () => OpenCardJson(def.id)),
+        exportAction(def),
+        {
+            label: StudioText(MenuText.undock),
+            enabled: StudioUi.cardEditorDockUi?.isDocked?.() !== false,
+            run: () => StudioUi.cardEditorDockUi?.open?.(),
+        },
+    ];
+}
+
 // The card options menu beside the card. Each item runs the handler the rest of the Studio uses.
 export function CardMenuActions()
 {
@@ -180,49 +265,12 @@ export function CardMenuActions()
     {
         return [];
     }
-    const added = isAddedCard(def);
-    const inGame = registries.cards.has(def.id);
-    const openDecks = () => openDecksFor(def);
     return [
-        {
-            label: StudioText(MenuText.duplicate),
-            run: () => clickButton(DUPLICATE_BUTTON_ID),
-        },
-        {
-            label: StudioText(MenuText.saveTemplate),
-            hint: StudioText(MenuText.saveTemplateHint),
-            run: () => StudioUi.cardTemplatesUi?.openSaveAsTemplate(def.id),
-        },
-        deleteAction(added),
-        resetAction(def, inGame),
-        { separator: true },
-        {
-            label: StudioText(MenuText.addToDeck),
-            run: openDecks,
-        },
-        {
-            label: StudioText(MenuText.removeFromDeck),
-            run: openDecks,
-        },
-        {
-            label: StudioText(MenuText.rebalance),
-            run: () => StudioUi.studioToolsUi.openBalanceSelection([def.id]),
-        },
-        { separator: true },
-        {
-            label: StudioText(MenuText.editArt),
-            run: () => SetCustomizationView(DESIGN_VIEW),
-        },
-        {
-            label: StudioText(MenuText.viewJson),
-            run: () => OpenCardJson(def.id),
-        },
-        exportAction(def),
-        {
-            label: StudioText(MenuText.undock),
-            enabled: StudioUi.cardEditorDockUi?.isDocked?.() !== false,
-            run: () => StudioUi.cardEditorDockUi?.open?.(),
-        },
+        ...cardActions(def),
+        menuSeparator(),
+        ...deckActions(def),
+        menuSeparator(),
+        ...viewActions(def),
     ];
 }
 
@@ -239,19 +287,19 @@ function copyCardJson()
 
 function createCardJsonDialog()
 {
-    const dialog = document.createElement('dialog');
+    const dialog = document.createElement(DIALOG_TAG);
     StudioUi.cardJsonDialog = dialog;
     dialog.id = DIALOG_ID;
     dialog.className = DIALOG_CLASS;
-    dialog.setAttribute('aria-labelledby', DIALOG_TITLE_ID);
+    dialog.setAttribute(LABELLED_BY_ATTRIBUTE, DIALOG_TITLE_ID);
     dialog.innerHTML = dialogHtml();
     document.body.append(dialog);
     dialogPart(DialogSelector.close).addEventListener(
-        'click',
+        CLICK_EVENT,
         () => StudioUi.cardJsonDialog.close(),
     );
-    dialogPart(DialogSelector.copy).addEventListener('click', copyCardJson);
-    dialogPart(DialogSelector.apply).addEventListener('click', ApplyCardJson);
+    dialogPart(DialogSelector.copy).addEventListener(CLICK_EVENT, copyCardJson);
+    dialogPart(DialogSelector.apply).addEventListener(CLICK_EVENT, ApplyCardJson);
 }
 
 // View or edit one card as JSON.

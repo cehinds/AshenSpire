@@ -14,12 +14,7 @@ import {
 } from '../../../src/model/combatPower.js';
 import { CardDefinitionToScoreFace } from '../../../src/model/cardUpgradeCp.js';
 import { state } from './studioState.js';
-import {
-    SafeNum,
-    studioCardOverrides,
-    studioRegistries,
-    UNLOCK_META,
-} from './studioCore.js';
+import { SafeNum, studioCardOverrides, studioRegistries, UNLOCK_META } from './studioCore.js';
 import { NamingScoring } from './naming.js';
 import { ProjectEditedCard } from './cardText.js';
 import { StudioText } from '../studioText.js';
@@ -76,8 +71,8 @@ const ATTACK_ICON_TYPES = Object.freeze([
 ]);
 export const LIVE_ID_PREFIX = '__studio_live_';
 
-// The studio's Card Type is the card's play style: its authored type plus the maneuver tag the
-// game reads (combatProfileFor). Martial is the physical camp, Magic the spell camp.
+// The studio's Card Type is the play style: the type plus the maneuver tag combatProfileFor reads.
+// Martial is the physical camp, Magic the spell camp.
 export const CARD_KINDS = Object.freeze([
     'attack',
     'skill',
@@ -112,6 +107,7 @@ const SKILL_TYPE_KINDS = Object.freeze([
 const ATTACK_TYPE = 'attack';
 const SKILL_TYPE = 'skill';
 const SPELL_KIND = 'spell';
+const SPELL_CAMP = 'spell';
 // Both schools is a physical hit with a magic share (the game's packet hit).
 const HYBRID_MAGIC_SHARE = 0.5;
 export const SCHOOL_CATEGORIES = Object.freeze([
@@ -391,7 +387,7 @@ function mergedOverride(def, scoringRef)
     };
 }
 
-/** One reference run and combat per class; scoring measures each card's in-play values here. */
+// One reference run and combat per class; scoring measures each card's in-play values here.
 export function RefContextFor(def)
 {
     // Card faces are drawn under the same run, so a card reads as its class would see it.
@@ -435,7 +431,7 @@ export function NormalizeStudioCard(def)
     return def;
 }
 
-/** The id previewCard, dispatch and renderCard read: edited and custom cards get a live copy. */
+// The id previewCard, dispatch and renderCard read: edited and custom cards get a live copy.
 export function LiveCardIdFor(def)
 {
     NormalizeStudioCard(def);
@@ -445,8 +441,8 @@ export function LiveCardIdFor(def)
         return def.id;
     }
     const liveId = `${LIVE_ID_PREFIX}${def.id}`;
-    // The live copy is projected the way the game projects the shipped card, so previewCard
-    // prices it with the same rules instead of charging spell costs twice.
+    // The live copy is projected the way the game projects the shipped card.
+    // So previewCard prices it with the same rules instead of charging spell costs twice.
     const liveDef = {
         ...structuredClone(ProjectEditedCard(def)),
         id: liveId,
@@ -465,7 +461,7 @@ export function CardDefToFace(def, scoringRef)
     });
 }
 
-/** The same play style ScoreCard scores (CardKind), so the studio and the shipped table agree. */
+// The same play style ScoreCard scores (CardKind), so the studio and the shipped table agree.
 export function CardKindOf(def)
 {
     return CardKind(def);
@@ -517,11 +513,11 @@ export function SetCardSchools(def, { martial, magic })
     syncCastingToSchools(def, spellOnly);
 }
 
-/** The scoring categories the studio card belongs to (ScoreCard's scoring.categories). */
+// The scoring categories the studio card belongs to (ScoreCard's scoring.categories).
 export function CardCategoriesOf(def)
 {
     const camp = tagsOf(def).includes(SPELL_CAMP_TAG)
-        ? 'spell'
+        ? SPELL_CAMP
         : PHYSICAL_SCHOOL;
     return CardCategories({
         type: def.type,

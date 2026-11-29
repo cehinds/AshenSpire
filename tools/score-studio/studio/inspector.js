@@ -1,5 +1,5 @@
-// The card inspector: Card Basics, the scoring override and the Active Features rows with
-// their score chips. The Add Feature list and search are addFeatureList.js.
+// The card inspector: Card Basics, the scoring override and the Active Features rows with chips.
+// The Add Feature list and search are addFeatureList.js.
 import { state, StudioUi } from './studioState.js';
 import { EscapeHtml, SafeNum } from './studioCore.js';
 import { upgradeNames } from '../subclassCatalog.js';
@@ -62,6 +62,7 @@ const InspectorId = Object.freeze({
 });
 const HIDDEN_CLASS = 'hidden';
 const FEATURE_ROW_CLASS = 'feature-row';
+const ROW_TAG = 'div';
 const SUBCLASS_PREFIX = 'subclass.';
 const MUTED_CLASS = 'studio-muted';
 const FEATURE_LABEL_CLASS = 'feature-label';
@@ -418,7 +419,7 @@ function tagRowHtml(tag, chip)
 
 function appendFeatureRow(list, html)
 {
-    const row = document.createElement('div');
+    const row = document.createElement(ROW_TAG);
     row.className = FEATURE_ROW_CLASS;
     row.innerHTML = html;
     list.appendChild(row);
@@ -449,7 +450,7 @@ function renderFeatureList(def, sc)
     });
     if (!list.children.length)
     {
-        const empty = document.createElement('div');
+        const empty = document.createElement(ROW_TAG);
         empty.className = MUTED_CLASS;
         empty.textContent = StudioText(RowText.empty);
         list.appendChild(empty);
