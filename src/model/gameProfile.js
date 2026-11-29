@@ -40,8 +40,8 @@ const DISABLED_EFFECT_SCALES = Object.freeze([...effectScales.disabled]);
 const neutralEffectsByRule = new WeakMap();
 const NEUTRAL_SCALE = 1;
 const SWITCHED_OFF_SCALE = 0;
-// A disabled multiplier reads as 1 for every profile, saved snapshots included, without touching the
-// hashed snapshot; an explicit 0 switches the factor off and stays 0.
+// A disabled multiplier reads as 1 for every profile, saved snapshots included, without
+// touching the hashed snapshot; an explicit 0 switches the factor off and stays 0.
 function isScaledEffectKey(rule, key)
 {
   const value = rule[key];

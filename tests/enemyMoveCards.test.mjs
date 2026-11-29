@@ -41,8 +41,9 @@ test('a charging move is the one active card and shows its preview, delay and ch
   const before = JSON.stringify({ warden, chargingEnemy, chargingPreview });
   const cards = enemyMoveCards(warden, { enemy: chargingEnemy, preview: chargingPreview });
   assert.equal(cards.filter((c) => c.active).length, 1);
-  assert.match(cards.find((c) => c.moveId === 'heldBlade').detail, /19 projected damage.*Delayed 1 turn/);
-  assert.match(cards.find((c) => c.moveId === 'heldBlade').meta, /Charging/);
+  const heldBlade = cards.find((c) => c.moveId === 'heldBlade');
+  assert.match(heldBlade.detail, /19 projected damage.*Delayed 1 turn/);
+  assert.match(heldBlade.meta, /Charging/);
   assert.equal(JSON.stringify({ warden, chargingEnemy, chargingPreview }), before);
 });
 
