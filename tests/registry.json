@@ -4584,7 +4584,13 @@
         "${runnerCase.name} fails naming the suite": true,
         "a suite with an unknown or missing lane runs in the core lane only, where it fails": true,
         "an item listed in criteria.off is skipped with its reason and not counted": true,
+        "a template suite runs its parts after its own template, in order, under one id": false,
+        "a studio oracle with a reason keeps the suite rules": false,
         "every committed suite names a known checker, a known lane and a category": true
+      },
+      "reasons": {
+        "a template suite runs its parts after its own template, in order, under one id": "Temporarily off (owner, 2026-11-29)",
+        "a studio oracle with a reason keeps the suite rules": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/checker-templates.test.mjs": {

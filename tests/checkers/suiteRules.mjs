@@ -1,6 +1,8 @@
 // tests/checkers/suiteRules.mjs — the rules one `suites` entry in tests/registry.json must keep.
 // Headless and engine-free, so Score Studio checks an edited suite with the runner's own lanes.
 
+import { TemplateProblemCodes, TemplateProblems } from './templateRules.mjs';
+
 const NAME_JOINER = ', ';
 const PATH_SEPARATOR = '.';
 const LANE_PATH = 'lane';
@@ -20,6 +22,7 @@ export const SuiteProblemCodes = Object.freeze({
     offNeedsReason: 'suiteOffNeedsReason',
     offItemNeedsReason: 'suiteOffItemNeedsReason',
     configNeedsPath: 'suiteConfigNeedsPath',
+    ...TemplateProblemCodes,
 });
 
 function hasText(value)
@@ -91,7 +94,8 @@ function blankValueProblems(
 }
 
 /** Every rule one suite breaks, as { path, code, words }; path is relative to the suite. */
-export function SuiteProblems(suite)
+// The runner passes the known template and probe ids; Score Studio may leave them out.
+export function SuiteProblems(suite, known = {})
 {
     const value = suite ?? {};
     return [
@@ -107,5 +111,6 @@ export function SuiteProblems(suite)
             OFF_PATH,
             SuiteProblemCodes.offItemNeedsReason,
         ),
+        ...TemplateProblems(value, known),
     ];
 }

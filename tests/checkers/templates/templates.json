@@ -37,6 +37,9 @@
       "game"
     ],
     "expectedKind": "json",
+    "oracleTemplates": [
+      "valuesMatch"
+    ],
     "oracleOptOut": "studio"
   }
 }

@@ -63,7 +63,8 @@
     "tests/checkers/templates/valuesMatch.mjs",
     "tests/checker-templates.test.mjs",
     "tests/checkers/suiteRules.mjs",
-    "tests/checkers/suites.mjs"
+    "tests/checkers/suites.mjs",
+    "tests/checkers/templateRules.mjs"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
