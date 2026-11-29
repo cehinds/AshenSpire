@@ -2,6 +2,10 @@ import { fixCoreEnabled, fixCoreStatusDefinition, FixCoreHitRollOff } from './fi
 import { mechanics } from '../framework/data/mechanics.js';
 import { keyFor as fixCoreRulesKey, fixCoreRules } from './fixCoreRulesCache.js';
 import { ElementStatusTooltip } from './elementIdentityRules.js';
+import { TurnStartStackLosses } from './features/featureValues.js';
+
+// Each feature status words the loss its own loseStacks rule takes.
+const TURN_START_LOSSES = TurnStartStackLosses();
 
 // UI wording is separate from the versioned mechanic source: changing a label
 // must not invalidate saved rules. Adapt only known legacy wording here, never
@@ -26,7 +30,9 @@ function present(ctx, id, definition, holder) {
     else if (id === 'evade') {
       // Owner, 2026-11-14: with no hit roll a stack of Evade cancels the next attack, whatever the Evasion numbers say.
       const fixed = FixCoreHitRollOff(fixCoreRules(ctx, holder)) ? 'The next attack against you misses.' : `Each stack adds ${mechanics.accuracy.evadePerStack} Evasion. Only attacks roll.`;
-      const text = `${fixed} Applications add stacks. Lose ${fixCoreRules(ctx, holder).statuses.decayAmount} stack at the start of the owner's turn each round.`;
+      const loss = TURN_START_LOSSES.get(id) ?? fixCoreRules(ctx, holder).statuses.decayAmount;
+      const lossText = `Lose ${loss} stack at the start of the owner's turn each round.`;
+      const text = `${fixed} Applications add stacks. ${lossText}`;
       resolved = { ...resolved, tooltip: text, description: text };
     }
   }
