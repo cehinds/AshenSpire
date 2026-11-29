@@ -170,5 +170,45 @@
       "barrier": "Status: Bonus Poise (barrier)",
       "ward": "Status: Ward — Temp HP (ward)"
     }
+  },
+  "featureRows": {
+    "$note": "The Active Features rows: each row's kind word, its number controls, tooltips and remove button. Self reuses cardsTab.targets.self.",
+    "statusPrefix": "Status: ",
+    "effectPrefix": "Effect: ",
+    "keywordPrefix": "Keyword: ",
+    "tagPrefix": "Tag: ",
+    "remove": "×",
+    "targetEnemy": "Enemy",
+    "formula": "formula",
+    "stacksFormulaTip": "Formula-computed stack count",
+    "amountFormulaTip": "Formula-computed value",
+    "gainBarrier": "Gain Bonus Poise (gainBarrier)",
+    "gainBarrierAmountTip": "Bonus Poise stacks (+5 Poise per stack)",
+    "ownAmountTip": "The card's own number, before the hero's bonus",
+    "keywordMultiplier": "×{multiplier}",
+    "nextSpellCharge": "Next spell charge",
+    "nextAttackCharge": "Next attack charge",
+    "empty": "No active features. Use \"+ Add Feature\" above.",
+    "statusNames": {
+      "$note": "Statuses shown under their own words in a row, keyed by status id; the rest show their id.",
+      "barrier": "Bonus Poise (barrier)",
+      "ward": "Ward (ward)"
+    },
+    "charge": {
+      "$note": "The number fields of a Next attack or spell charge row, keyed by charge field. {status} is the buildup status.",
+      "damage": "Damage",
+      "block": "Block",
+      "heal": "Healing",
+      "break": "Poise damage",
+      "manaDiscount": "Mana discount",
+      "buildup": "{status} buildup",
+      "buildupFallback": "Status"
+    }
+  },
+  "upgrades": {
+    "$note": "The line under the inspector's score listing a card's upgrade choices; subclass cards lead with the note.",
+    "line": "{note}Upgrade choices (unlocked by tier): {names}",
+    "subclassNote": "CP projects conditional and next-card effects. ",
+    "separator": ", "
   }
 }
