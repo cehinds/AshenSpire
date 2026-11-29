@@ -70,6 +70,15 @@ test('shelf CSS spacing comes from the same config as the row height', () =>
   assert.equal(vars['--merchant-row-gap'], `${ROWS.gapPx}px`);
   assert.equal(vars['--merchant-shelf-padding'], `${ROWS.shelfPaddingPx / 2}px`);
   assert.doesNotMatch(POLISH_CSS, /grid-auto-rows:var\(--merchant-row-height,110px\); gap:6px/);
+  assert.match(POLISH_CSS, new RegExp(`var\\(--merchant-row-gap, ${vars['--merchant-row-gap']}\\)`));
+  assert.match(POLISH_CSS, new RegExp(`var\\(--merchant-shelf-padding, ${vars['--merchant-shelf-padding']}\\)`));
+});
+
+test('narrow merchant tabs keep their label size and wrap instead of clipping', () =>
+{
+  const dockRule = /\.merchant-category-dock\s*\{\s*flex-wrap: wrap;/;
+  assert.match(POLISH_CSS, dockRule);
+  assert.doesNotMatch(POLISH_CSS, /\.shop-railitem\s*\{[^}]*font-size: calc\(10px/);
 });
 
 test('merchantRows carries a $note in source that never reaches the game', () =>
