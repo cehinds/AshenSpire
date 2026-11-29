@@ -208,5 +208,13 @@
     "bitSeparator": ", ",
     "scoresSeparator": " · ",
     "projection": " ({projection})"
+  },
+  "naming": {
+    "$note": "The muted line under Name that says what the name is built from, and the Auto-name toast.",
+    "hint": "Convention: {name}{trimmed} · from {source} · {rank}",
+    "trimmed": " · Trimmed: {parts}",
+    "partSeparator": ", ",
+    "noSecondEffect": "no second effect",
+    "autoNamed": "Auto-named {count} selected cards"
   }
 }
