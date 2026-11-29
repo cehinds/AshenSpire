@@ -15,10 +15,10 @@ A feature file (`content/source/features/<family>/<id>.json`) carries `modelVers
 5. When the first feature reaches `modelVersion` 2, raise `RUN_SCHEMA_VERSION` in the same change,
    so a build from before migrations refuses those saves as newer instead of rewriting them.
 
-On load (`src/model/features/featureMigrations.js`), every saved fight runs the steps it is behind
-on, each on its scope's fighters or snapshots, the stepped fields are checked against the model, and the heal ledger notes each
-upgrade. A save from a newer build is refused and kept in its slot. A run stores
-`featureModelVersions` only for features above version 1.
+On load (`src/model/features/featureMigrations.js`), every saved fight runs the steps it is
+behind on, each on its scope's fighters or snapshots; the stepped fields are checked against the
+model, and the heal ledger notes each upgrade. A save from a newer build is refused and kept in
+its slot. A run stores `featureModelVersions` only for features above version 1.
 
 ## The runtime history
 
