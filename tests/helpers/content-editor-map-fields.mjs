@@ -47,7 +47,9 @@ function stepName(
     {
         return key;
     }
-    return child?.id ?? child?.path ?? key;
+    const sectionId = child?.id;
+    const fieldPath = child?.path;
+    return sectionId ?? fieldPath ?? key;
 }
 
 // `{ where, field }` for each map field in the config that `keep(field)` accepts.
