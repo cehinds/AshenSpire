@@ -15,6 +15,15 @@ import { compileBaseCards, BASE_CARD_OUTPUT } from './base-cards.mjs';
 import { resolveGameAuthor, canonicalGameJSON, gameDigest, dataClone } from '../engine/kernel/gameConfig.js';
 import { coreContentBundle } from '../src/content/index.js';
 import { ResolveContentEntries } from './lib/content-templates.mjs';
+import {
+  AdvanceRuntimeHistory,
+  ParseRuntimeHistory,
+  RUNTIME_HISTORY_MODULE,
+  RUNTIME_HISTORY_PATH,
+  RuntimeHistoryJSON,
+  RuntimeHistoryModule,
+  RuntimeHistoryProblems,
+} from './lib/runtimeHistory.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GENERATED = 'src/content/generated/gameProfiles.js';
 const LOCK = 'games/ashenspire/game.lock.json';
@@ -209,6 +218,56 @@ function atomicWrite(path, text) {
   mkdirSync(dirname(full),{recursive:true});const temporary=`${full}.${process.pid}.tmp`;
   try {writeFileSync(temporary,text,{flag:'wx'});renameSync(temporary,full);} finally {if(existsSync(temporary))unlinkSync(temporary);}
 }
+function readRepositoryText(path)
+{
+  const full = resolve(ROOT, path);
+  return existsSync(full)
+    ? readFileSync(full, 'utf8')
+    : null;
+}
+// The runtime hashes the lock pins now, read before the build overwrites it.
+function lockRuntimes()
+{
+  const text = readRepositoryText(LOCK);
+  if (text === null)
+  {
+    return [];
+  }
+  const profiles = Object.values(JSON.parse(text).profiles ?? {});
+  return [...new Set(profiles.map(profile => profile.runtimeHash).filter(Boolean))];
+}
+function runtimeHistoryInputs(compiled)
+{
+  return {
+    history: ParseRuntimeHistory(readRepositoryText(RUNTIME_HISTORY_PATH)),
+    currentRuntime: compiled.catalog.runtimeHash,
+    featureCatalog: featureCatalog()?.catalog,
+  };
+}
+// Build: old saves keep loading; the build stops before writing when a saved model moved alone.
+function builtHistoryOutputs(compiled)
+{
+  const history = AdvanceRuntimeHistory({
+    ...runtimeHistoryInputs(compiled),
+    lockRuntimes: lockRuntimes(),
+  });
+  return {
+    [RUNTIME_HISTORY_PATH]: RuntimeHistoryJSON(history),
+    [RUNTIME_HISTORY_MODULE]: RuntimeHistoryModule(history),
+  };
+}
+function checkedHistoryOutputs(compiled)
+{
+  const inputs = runtimeHistoryInputs(compiled);
+  const problems = RuntimeHistoryProblems(inputs);
+  if (problems.length)
+  {
+    throw new Error(problems.join('\n'));
+  }
+  return {
+    [RUNTIME_HISTORY_MODULE]: RuntimeHistoryModule(inputs.history),
+  };
+}
 async function main(args) {
   const command=args.shift()||'validate',options={};
   while(args.length) { const arg=args.shift();if(arg==='--portable')options.portable=true;else if(['--input','--out'].includes(arg)){if(!args.length||args[0].startsWith('--'))throw new Error(`${arg} requires a path`);options[arg.slice(2)]=args.shift();}else throw new Error(`Unknown argument ${arg}`); }
@@ -224,7 +283,14 @@ async function main(args) {
   if(options.portable&&!profile.portability.portable)throw new Error(`Unsupported required capability: ${profile.portability.requiredCapabilities.join(', ')}`);
   if(command==='build'||command==='check') {
     const compiled=compileGameProfiles();
-    for(const [path,value]of Object.entries(compiled.outputs)) {
+    const historyOutputs = command === 'build'
+      ? builtHistoryOutputs(compiled)
+      : checkedHistoryOutputs(compiled);
+    const outputs = {
+      ...compiled.outputs,
+      ...historyOutputs,
+    };
+    for(const [path,value]of Object.entries(outputs)) {
       if(command==='build')atomicWrite(path,value);
       else if(!existsSync(resolve(ROOT,path))||readFileSync(resolve(ROOT,path),'utf8')!==value)throw new Error(`Stale generated game configuration: ${path}; run node tools/game-config.mjs build`);
     }
