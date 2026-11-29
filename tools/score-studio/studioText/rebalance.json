@@ -55,5 +55,14 @@
     "measuredEffects": "Measured {measured} effects; requested {requested}.",
     "fixedCost": "{cost} differs from the fixed requested cost.",
     "closestCp": "Closest measured CP is {cp}; search target was {target}."
+  },
+  "session": {
+    "$note": "Why a preview run or Apply stops, and the reroll note when a seed repeats.",
+    "sameResult": "This seed found the same legal result.",
+    "identityChanged": "Rebalance cannot replace the identity of '{id}'.",
+    "needsPreview": "Create a current preview before applying changes.",
+    "missing": "'{id}' is no longer in the draft. Reopen the rebalance dialog.",
+    "changedOutside": "'{id}' changed outside this preview. Reopen the rebalance dialog.",
+    "applyIdentity": "Cannot apply changed identity '{id}'."
   }
 }

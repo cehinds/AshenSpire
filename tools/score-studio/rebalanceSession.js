@@ -1,4 +1,6 @@
 // Detached, cancellable preview history. This module never writes the live Studio draft.
+import { StudioText } from './studioText.js';
+
 const clone = value => structuredClone(value);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const pause = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -211,7 +213,7 @@ export class RebalanceSession
                 const entry = result?.card ?? result?.item ?? result?.entry;
                 if (!entry || entry[this.key] !== id)
                 {
-                    throw new Error(`Rebalance cannot replace the identity of '${id}'.`);
+                    throw new Error(StudioText('rebalance.session.identityChanged', { id }));
                 }
                 const report = clone({
                     ...result,
@@ -223,7 +225,7 @@ export class RebalanceSession
                 {
                     report.warnings = [
                         ...(report.warnings || []),
-                        'This seed found the same legal result.',
+                        StudioText('rebalance.session.sameResult'),
                     ];
                 }
                 results.push({ id, reroll, entry: clone(entry), report });
@@ -278,7 +280,7 @@ export function applyRebalanceSession(
 {
     if (!session.canApply)
     {
-        throw new Error('Create a current preview before applying changes.');
+        throw new Error(StudioText('rebalance.session.needsPreview'));
     }
     const list = state[session.target],
         key = session.key,
@@ -287,11 +289,11 @@ export function applyRebalanceSession(
     {
         if (!byId.has(id))
         {
-            throw new Error(`'${id}' is no longer in the draft. Reopen the rebalance dialog.`);
+            throw new Error(StudioText('rebalance.session.missing', { id }));
         }
         if (!same(byId.get(id), session.originals.get(id)))
         {
-            throw new Error(`'${id}' changed outside this preview. Reopen the rebalance dialog.`);
+            throw new Error(StudioText('rebalance.session.changedOutside', { id }));
         }
     }
     const updates = new Map(
@@ -301,7 +303,7 @@ export function applyRebalanceSession(
                 replacement = normalize({ ...entry, _edited: true, _newDraft: false });
             if (!replacement || replacement[key] !== id)
             {
-                throw new Error(`Cannot apply changed identity '${id}'.`);
+                throw new Error(StudioText('rebalance.session.applyIdentity', { id }));
             }
             return [id, replacement];
         }),
