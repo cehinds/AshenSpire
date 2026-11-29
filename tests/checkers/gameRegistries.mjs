@@ -22,15 +22,20 @@ function builtGame(profileSource)
   };
 }
 
-function gameFor(configs, name)
+// The game's { profile, registries } for a profile id or author object, built once per text.
+export function ProfileGame(profileSource)
 {
-  const profileSource = SingleData(configs, name);
   const key = JSON.stringify(profileSource);
   if (!builtByProfile.has(key))
   {
     builtByProfile.set(key, builtGame(profileSource));
   }
   return builtByProfile.get(key);
+}
+
+function gameFor(configs, name)
+{
+  return ProfileGame(SingleData(configs, name));
 }
 
 // The game's resolved profile for the profile source the named config holds.

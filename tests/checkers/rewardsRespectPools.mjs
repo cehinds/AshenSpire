@@ -1,18 +1,13 @@
 // tests/checkers/rewardsRespectPools.mjs — rewards and shops offer only cards their pools allow.
 // The game rolls real offers; the allowed pools come from the rewards and shops JSON it reads.
 
-import { contentBundle } from '../../src/content/index.js';
-import { createRegistries } from '../../src/model/registries.js';
 import { createRunState } from '../../src/model/state.js';
-import {
-  applyGameProfileToContent,
-  resolveGameProfile,
-} from '../../src/model/gameProfile.js';
 import {
   gameProfileRewardOffers,
   gameProfileShopStock,
 } from '../../src/model/gameProfileRewards.js';
 import { createRng } from '../../src/model/rng.js';
+import { ProfileGame } from './gameRegistries.mjs';
 import { SingleData } from './load.mjs';
 
 const REWARDS_CONFIG = 'rewards';
@@ -205,10 +200,8 @@ function shopResult(game, rules, criteria, classId, seed)
 
 function loadGame(profileId, unlocks)
 {
-  const profile = resolveGameProfile(profileId);
   return {
-    profile,
-    registries: createRegistries(applyGameProfileToContent(contentBundle, profile)),
+    ...ProfileGame(profileId),
     meta: unlockedMeta(profileId, unlocks),
   };
 }

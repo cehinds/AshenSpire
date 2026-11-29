@@ -1,14 +1,9 @@
 // tests/checkers/mapsRespectRoutes.mjs — generated act maps keep the rest floors, shops and room
 // odds routes.json sets. The real map generator draws each map; the rules come from the JSON.
 
-import { contentBundle } from '../../src/content/index.js';
-import { createRegistries } from '../../src/model/registries.js';
-import {
-  applyGameProfileToContent,
-  resolveGameProfile,
-} from '../../src/model/gameProfile.js';
 import { buildGameProfileActMap } from '../../src/engine/actmap.js';
 import { createRng } from '../../src/model/rng.js';
+import { ProfileGame } from './gameRegistries.mjs';
 import { SingleData } from './load.mjs';
 
 const ROUTES_CONFIG = 'routes';
@@ -238,15 +233,6 @@ function shareResults(routes, criteria, tier, maps)
   });
 }
 
-function loadRegistries(profileId)
-{
-  const profile = resolveGameProfile(profileId);
-  return {
-    ...createRegistries(applyGameProfileToContent(contentBundle, profile)),
-    gameProfile: profile,
-  };
-}
-
 function seatOfTier(seats, tier)
 {
   const seat = seats.seats.find(row => row.baseTier === tier);
@@ -261,7 +247,7 @@ export function Check({ configs, criteria })
 {
   const routes = SingleData(configs, ROUTES_CONFIG);
   const seats = SingleData(configs, SEATS_CONFIG);
-  const registries = loadRegistries(criteria.profile);
+  const registries = ProfileGame(criteria.profile).registries;
   const results = [];
   for (const tier of criteria.tiers)
   {
