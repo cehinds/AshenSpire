@@ -101,6 +101,8 @@
   "desktop": {
     "settingsFile": "settings.json",
     "baseFilesFile": "workspace-base-files.json",
+    "partitionPrefix": "persist:studio-",
+    "partitionHashLength": 16,
     "workspaceFolder": "workspace",
     "snapshotsFolder": "snapshots",
     "bundledSnapshotFolder": "snapshot",

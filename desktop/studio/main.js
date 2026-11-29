@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
@@ -136,16 +137,34 @@ async function StartStudio()
   }
   const started = await Server.StartServer(root, config);
   session.origin = new URL(started.url).origin;
+  session.activeRoot = root;
   return started.url;
+}
+
+// Each root gets its own storage, so drafts from one root never load into another.
+function PartitionFor(root)
+{
+  const digest = crypto.createHash('sha256').update(path.resolve(root)).digest('hex');
+  const { partitionPrefix, partitionHashLength } = config.desktop;
+  return `${partitionPrefix}${digest.slice(0, partitionHashLength)}`;
 }
 
 async function RestartAndReload()
 {
+  const previousRoot = session.activeRoot;
   const url = await StartStudio();
-  if (mainWindow)
+  if (!mainWindow)
+  {
+    return;
+  }
+  if (session.activeRoot === previousRoot)
   {
     await mainWindow.loadURL(url);
+    return;
   }
+  const oldWindow = mainWindow;
+  await OpenWindow(url);
+  oldWindow.destroy();
 }
 
 function OpenExternalIfAllowed(url)
@@ -196,12 +215,17 @@ async function OpenWindow(url)
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
+      partition: PartitionFor(session.activeRoot),
     },
   });
-  GuardNavigation(mainWindow);
-  mainWindow.on('closed', () =>
+  const window = mainWindow;
+  GuardNavigation(window);
+  window.on('closed', () =>
   {
-    mainWindow = null;
+    if (mainWindow === window)
+    {
+      mainWindow = null;
+    }
   });
   await mainWindow.loadURL(url);
 }
