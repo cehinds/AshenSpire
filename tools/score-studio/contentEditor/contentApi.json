@@ -16,7 +16,8 @@
   "createFolders": [
     "games/ashenspire/packs/core/enemies",
     "content/source/features/defense",
-    "content/source/features/modifiers"
+    "content/source/features/modifiers",
+    "content/source/features/damageOverTime"
   ],
   "hash": {
     "node": "sha256",

@@ -8,6 +8,12 @@ const BOOLEAN_TYPE = 'boolean';
 const NUMBER_TYPE = 'number';
 const TEXT_TYPE = 'text';
 const LIST_TYPE = 'list';
+const BLANK_KEY = 'blankIs';
+const SCALAR_TYPES = Object.freeze([
+    NUMBER_TYPE,
+    TEXT_TYPE,
+    BOOLEAN_TYPE,
+]);
 export const METHOD_KEY = 'method';
 
 function isPlainObject(value)
@@ -59,8 +65,8 @@ export function PartItemType(spec, value)
         : scalarType(first);
 }
 
-// The input a part line needs: a list for a stored list, a select for listed options, else one
-// matching the stored value.
+// The input a part line needs: a list for a stored list, a select for listed options, the type its
+// field names (a null cap stays a number box), else one matching the stored value.
 export function PartInputType(spec, value)
 {
     if (Array.isArray(value))
@@ -71,7 +77,17 @@ export function PartInputType(spec, value)
     {
         return SELECT_TYPE;
     }
-    return scalarType(value);
+    return SCALAR_TYPES.includes(spec?.type)
+        ? spec.type
+        : scalarType(value);
+}
+
+// The `blankIs` a field names, as a spread: an emptied input saves that value instead of text.
+export function BlankValue(spec)
+{
+    return Object.hasOwn(spec ?? {}, BLANK_KEY)
+        ? { [BLANK_KEY]: spec[BLANK_KEY] }
+        : {};
 }
 
 // False when an edit would write a non-list over a stored list.
@@ -115,6 +131,7 @@ export function PartLines(entryValue, partsPath, specsPath)
                 type: PartInputType(specs[path], value),
                 itemType: PartItemType(specs[path], value),
                 options: specs[path].options,
+                ...BlankValue(specs[path]),
                 value,
             };
         });

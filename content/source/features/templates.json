@@ -64,5 +64,10 @@
         "label": "point"
       }
     }
+  },
+  "overTimeBase": {
+    "$note": "A status that hurts or heals its holder at the start of each of its turns, by its stacks.",
+    "extends": "statusBase",
+    "family": "damageOverTime"
   }
 }
