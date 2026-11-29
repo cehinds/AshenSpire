@@ -523,7 +523,7 @@
       }
     },
     "enemiesMatchJson": {
-      "$note": "Each Core enemy, fought alone at every act and floor step of characters.enemyLevelScaling, has the level, HP, attributes and cards that gameProfileEnemyRatings gives from its sheet.",
+      "$note": "Each Core enemy, fought alone at every act and floor step of characters.enemyLevelScaling, has the level, HP, attributes and cards that gameProfileEnemyRatings gives from its sheet; under levelRange clamp its level lies in its sheet's levelProfile range.",
       "check": "enemiesMatchJson",
       "category": "enemies",
       "lane": "core",
@@ -537,6 +537,7 @@
         "seed": 7,
         "fields": [
           "level",
+          "levelInRange",
           "hp",
           "attributes",
           "cards"
@@ -8358,6 +8359,20 @@
         "rules saved without the key keep rolling reads from the start of the fight": true
       }
     },
+    "tests/core-invulnerability.test.mjs": {
+      "category": "cards",
+      "$note": "Under the Core profile an Invulnerability or Decoy holder takes no direct damage and spends",
+      "on": true,
+      "tests": {
+        "Core Invulnerability blocks damage: ${plantCase.id}": true,
+        "Core previews quote 0 HP against an Invulnerability holder, as the engine resolves": true,
+        "Core intent forecast shows 0 HP lost against an invulnerable player": true,
+        "Core intent forecast prices each planned move as its own prevention action": true,
+        "Core Counter forecast prices no return against a prevented action": true,
+        "Core prevention per action: ${plantCase.id}": true,
+        "Core Counter and prevention: ${counterCase.id}": true
+      }
+    },
     "tests/core-mana-policy.test.mjs": {
       "category": "cards",
       "$note": "",
@@ -8487,6 +8502,22 @@
         "dispatch: a player multi-hit pierce card on Block 40 loses 1 (one Pierce stack) per hit": true,
         "property: over a grid of damage, Block and Poise, pierce never lowers HP loss (Smash vs defensive included) and preview equals apply": true,
         "property: over multi-hit actions (2-4 hits, mixed damage, Ward on and off), pierce never lowers total HP loss and preview equals apply": true
+      }
+    },
+    "tests/core-prevention-rules.test.mjs": {
+      "category": "cards",
+      "$note": "Both values of each prevention setting, live and in previews: Evade first or prevention first,",
+      "on": true,
+      "tests": {
+        "Core prevention intent forecast: ${forecast.id}": true,
+        "Core prevention Counter forecast: ${forecast.id}": true,
+        "Core Counter answers landed contacts only: ${counterCase.id}": true,
+        "Core Counter forecast follows answerEvadedHits: ${forecastCase.id}": true,
+        "${status} tooltip follows the shipped spend setting": true,
+        "a new fight reads the shipped answerEvadedHits value": true,
+        "a fight saved before answerEvadedHits keeps answering evaded hits": true,
+        "Core prevention live: ${plantCase.id}": true,
+        "Core prevention preview (${name}): ${plantCase.id}": true
       }
     },
     "tests/core-rest-one-pick.test.mjs": {
@@ -10322,6 +10353,16 @@
         "level-card moves are fresh copies under level. ids": true
       }
     },
+    "tests/enemy-level-range.test.mjs": {
+      "category": "combat",
+      "$note": "SPEC §17, Enemy levels and stat budget: characters.enemyLevelScaling.levelRange combines the act",
+      "on": true,
+      "tests": {
+        "Core ships levelRange at its JSON default": true,
+        "levelRange ${name} at act ${entry.act} floor ${entry.floor}": true,
+        "${fight.enemyId} ${where} fights at its ${levelRange} level": true
+      }
+    },
     "tests/enemy-level-scaling.test.mjs": {
       "category": "combat",
       "$note": "SPEC §17, Enemy levels and stat budget (owner, 2026-11-20): a Core enemy's fight level comes from its act,",
@@ -11141,6 +11182,7 @@
         "Core wording fills its multiplier and loss from the run rules": true,
         "Core wording in a fight follows the coreStatus parts": true,
         "Precision loses the stacks its own feature value names, and play takes that many": true,
+        "the fading modifiers lose the run decay amount, and Precision its own loss": true,
         "Persistent stacks stay through the turn-start loss of any status": true,
         "the lifecycle wording names the run decay amount for a shared-clock status": true
       }
@@ -12450,7 +12492,7 @@
         "core class/hand/deck facts are source-owned and immutable per profile": true,
         "run pin includes the engine and canonical mechanic runtime while excluding unrelated source and docs": true,
         "actual Continue lands a failed saved-context load before presenting its error": true,
-        "saved Core2 context matches the previous two-pass load for current and historical pins": true
+        "saved Core2 context matches the two-pass load for a current pin and re-pins a historical one": true
       }
     },
     "tests/gameover-cause.test.mjs": {
@@ -17395,6 +17437,26 @@
         "the archive index is re-read, not overwritten with a stale copy": true
       }
     },
+    "tests/save-repin-run.test.mjs": {
+      "category": "run",
+      "$note": "An old run moves onto today's game profile when it loads, unless it holds a saved fight,",
+      "on": true,
+      "tests": {
+        "a fight-free run on an older catalog profile loads on today's rules": true,
+        "a run with a saved fight finishes it on its own rules and re-pins on the next load": true,
+        "a custom-author run re-pins to today's values and keeps its own override": true,
+        "a run whose author no longer resolves keeps its own pin": true,
+        "a retired profile is still refused with its bytes kept": true,
+        "a newer-schema save on an old catalog profile is refused and kept, not re-pinned": true,
+        "a saved profile whose digest no longer matches is refused as before": true,
+        "a re-pinned run keeps the kit it was born with when the class loadout moved": true,
+        "a re-pin that cannot load keeps the run on its own pin, nothing archived": true,
+        "a save import with a run the re-pin cannot load is accepted on its own pin": true,
+        "a re-pinned run part-way up the map saves, reloads and plays its next node": true,
+        "a re-pinned run keeps the milestones it earned under an older cadence across reloads": true,
+        "a re-pin is refused when an unclaimed offer names a card today's profile dropped": true
+      }
+    },
     "tests/save-transfer-context.test.mjs": {
       "category": "run",
       "$note": "",
@@ -19558,6 +19620,18 @@
       "tests": {
         "stance statuses require a positive grant from an actual projected carrier": true,
         "a gear status needs an actual piece carrying its grant before it is reachable": true
+      }
+    },
+    "tests/studio-checker-panel.test.mjs": {
+      "category": "general",
+      "$note": "Studio's Test checkers section edits tests/registry.json suites, held by the runner's rules.",
+      "on": true,
+      "tests": {
+        "the Test checkers section lists every suite and none of the block notes": true,
+        "every registry suite has its own criteria field set": true,
+        "every suite in the registry opens with no problem": true,
+        "the lane field offers exactly the lanes the runner knows": true,
+        "the registry is in the canonical layout Save keeps": true
       }
     },
     "tests/style-lint.test.mjs": {

@@ -1,5 +1,5 @@
 {
-  "$note": "Known-good and planted-bad cases for each data-driven checker, and runner cases. `patches` deep-merges into a temp copy of the named config; `failing` lists the item names that must fail, and nothing else may. `lane` slow runs the case in tests/checker-cases-slow.test.mjs (a runner.lanes.slow file); a case without one runs in tests/checker-cases.test.mjs.",
+  "$note": "Known-good and planted-bad cases for each data-driven checker, and runner cases. `patches` deep-merges into a temp copy of the named config; `failing` lists the item names that must fail, and nothing else may. `lane` slow runs the case in tests/checker-cases-slow.test.mjs (a runner.lanes.slow file); a case without one runs in tests/checker-cases.test.mjs. A runner `failing` case may name `errorIncludes`, text its error must hold.",
   "checkers": [
     {
       "name": "cardLimitsRespected passes cards inside the limit",
@@ -79,6 +79,82 @@
       ]
     },
     {
+      "name": "fightsFinish reports a fight where both sides are planted invulnerable",
+      "$note": "9999 Invulnerability on both sides blocks every damaging action, so no one can fall.",
+      "check": "fightsFinish",
+      "lane": "slow",
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "profile": "games/ashenspire/presets/core.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "turnLimit": 5,
+        "actionLimit": 9000,
+        "classes": [
+          "reaver"
+        ],
+        "enemies": [
+          "huskBrute"
+        ],
+        "enemyStatuses": [
+          {
+            "status": "invulnerability",
+            "stacks": 9999
+          }
+        ],
+        "playerStatuses": [
+          {
+            "status": "invulnerability",
+            "stacks": 9999
+          }
+        ]
+      },
+      "failing": [
+        "reaver › huskBrute"
+      ]
+    },
+    {
+      "name": "fightsFinish passes a fight with a planted status that prevents no damage",
+      "$note": "9999 Slowed only trims damage and Block, so the fight still ends.",
+      "check": "fightsFinish",
+      "lane": "slow",
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "profile": "games/ashenspire/presets/core.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "turnLimit": 150,
+        "actionLimit": 9000,
+        "classes": [
+          "reaver"
+        ],
+        "enemies": [
+          "huskBrute"
+        ],
+        "enemyStatuses": [
+          {
+            "status": "slowed",
+            "stacks": 9999
+          }
+        ],
+        "playerStatuses": [
+          {
+            "status": "slowed",
+            "stacks": 9999
+          }
+        ]
+      },
+      "failing": []
+    },
+    {
       "name": "contentFilesValid passes a parsed file whose numbers all have notes",
       "check": "contentFilesValid",
       "configs": {
@@ -128,12 +204,102 @@
         "seed": 7,
         "fields": [
           "level",
+          "levelInRange",
           "hp",
           "attributes",
           "cards"
         ]
       },
       "failing": []
+    },
+    {
+      "name": "enemiesMatchJson passes the shipped enemies whose ids start with a under levelRange actTable",
+      "check": "enemiesMatchJson",
+      "configs": {
+        "enemies": "games/ashenspire/packs/core/enemies/a*.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "fields": [
+          "level",
+          "levelInRange",
+          "hp",
+          "attributes",
+          "cards"
+        ]
+      },
+      "failing": [],
+      "patches": {
+        "game": {
+          "modules": {
+            "characters": {
+              "enemyLevelScaling": {
+                "levelRange": "actTable"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "enemiesMatchJson reports an enemy fought outside its sheet level range",
+      "check": "enemiesMatchJson",
+      "configs": {
+        "enemies": "games/ashenspire/packs/core/enemies/ashRevenant.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "enemies": {
+          "stats": {
+            "levelProfile": {
+              "min": 9,
+              "max": 9
+            }
+          }
+        }
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "fields": [
+          "level",
+          "levelInRange",
+          "hp",
+          "attributes",
+          "cards"
+        ]
+      },
+      "failing": [
+        "ashRevenant › act1 › step0 › level",
+        "ashRevenant › act1 › step1 › level",
+        "ashRevenant › act1 › step2 › level",
+        "ashRevenant › act2 › step0 › level",
+        "ashRevenant › act2 › step1 › level",
+        "ashRevenant › act2 › step2 › level",
+        "ashRevenant › act3 › step0 › level",
+        "ashRevenant › act3 › step1 › level",
+        "ashRevenant › act3 › step2 › level",
+        "ashRevenant › act1 › step0 › levelInRange",
+        "ashRevenant › act1 › step1 › levelInRange",
+        "ashRevenant › act1 › step2 › levelInRange",
+        "ashRevenant › act2 › step0 › levelInRange",
+        "ashRevenant › act2 › step1 › levelInRange",
+        "ashRevenant › act2 › step2 › levelInRange",
+        "ashRevenant › act3 › step0 › levelInRange",
+        "ashRevenant › act3 › step1 › levelInRange",
+        "ashRevenant › act3 › step2 › levelInRange",
+        "ashRevenant › act1 › step0 › attributes",
+        "ashRevenant › act1 › step1 › attributes",
+        "ashRevenant › act1 › step2 › attributes",
+        "ashRevenant › act2 › step0 › attributes",
+        "ashRevenant › act2 › step1 › attributes",
+        "ashRevenant › act2 › step2 › attributes",
+        "ashRevenant › act3 › step0 › attributes",
+        "ashRevenant › act3 › step1 › attributes",
+        "ashRevenant › act3 › step2 › attributes"
+      ]
     },
     {
       "name": "enemiesMatchJson reports an enemy whose sheet HP and deck differ from the game",
@@ -689,6 +855,26 @@
       "failing": []
     },
     {
+      "name": "rewardsRespectPools treats an empty class list as every class",
+      "check": "rewardsRespectPools",
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "patches": {},
+      "criteria": {
+        "profile": "core",
+        "classes": [],
+        "seeds": 1,
+        "pools": [
+          "normal"
+        ],
+        "shopId": "1:shop1"
+      },
+      "failing": []
+    },
+    {
       "name": "rewardsRespectPools reports offers outside a planted one-card class pool",
       "check": "rewardsRespectPools",
       "configs": {
@@ -990,6 +1176,28 @@
       "failing": []
     },
     {
+      "name": "fightsFinish treats an empty class list as every class",
+      "check": "fightsFinish",
+      "lane": "slow",
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "profile": "games/ashenspire/presets/core.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "turnLimit": 150,
+        "actionLimit": 9000,
+        "enemies": [
+          "huskBrute"
+        ],
+        "classes": []
+      },
+      "failing": []
+    },
+    {
       "name": "fightsFinish reports a fight under a planted turn limit of 0",
       "check": "fightsFinish",
       "lane": "slow",
@@ -1200,6 +1408,55 @@
             "actionCosts": "content/source/balance*.json"
           }
         }
+      },
+      {
+        "name": "an off suite with no reason",
+        "suite": {
+          "check": "cardLimitsRespected",
+          "lane": "core",
+          "on": false,
+          "configs": {
+            "actionCosts": "content/source/actionCosts.json"
+          }
+        },
+        "errorIncludes": "suiteOffNeedsReason at reason"
+      },
+      {
+        "name": "an off item with a blank reason",
+        "suite": {
+          "check": "cardLimitsRespected",
+          "lane": "core",
+          "on": true,
+          "configs": {
+            "actionCosts": "content/source/actionCosts.json"
+          }
+        },
+        "patches": {
+          "actionCosts": {
+            "CARD_LIMITS": {
+              "cardFiles": [
+                "tests/fixtures/checkers/cards.json"
+              ]
+            }
+          }
+        },
+        "off": {
+          "tests/fixtures/checkers/cards.json › fixture.twoEffects": " "
+        },
+        "errorIncludes": "suiteOffItemNeedsReason at criteria.off."
+      },
+      {
+        "name": "a config with a blank path",
+        "suite": {
+          "check": "cardLimitsRespected",
+          "lane": "core",
+          "on": true,
+          "configs": {
+            "actionCosts": "content/source/actionCosts.json",
+            "unused": ""
+          }
+        },
+        "errorIncludes": "suiteConfigNeedsPath at configs.unused"
       }
     ],
     "failLinePrefix": "FAIL",

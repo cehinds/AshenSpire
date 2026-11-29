@@ -34,8 +34,13 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Old runs use today's rules** ([#3144](https://github.com/cehinds/AshenSpire/pull/3144), `0.7.5.321`). A run saved before a rule change now loads on today's numbers, and a custom game keeps its own settings. A run saved mid-fight finishes that fight on its old rules first.
+- **Invulnerability works in Core fights** ([#3142](https://github.com/cehinds/AshenSpire/pull/3142), `0.7.5.321`). Invulnerability and Decoy now block a hit and spend a stack under the Core rules.
+- **Modifiers fade by the run's decay** ([#3156](https://github.com/cehinds/AshenSpire/pull/3156), `0.7.5.321`). Weak, Vulnerable, Frail and Fire Vulnerable lose a run's own Core decay amount each turn again. Default play is unchanged.
+- **Test checkers in Score Studio** ([#3151](https://github.com/cehinds/AshenSpire/pull/3151), `0.7.5.321`). Score Studio lists every data-driven test checker; switch it on or off with a reason, change its lane and edit its settings.
+- **Enemy levels follow Score Studio** ([#3149](https://github.com/cehinds/AshenSpire/pull/3149), `0.7.5.319`). Fights keep each enemy inside its own level range, and Score Studio can edit the act level table and that rule.
+- **Score Studio weights, item and loading words in JSON** ([#3135](https://github.com/cehinds/AshenSpire/pull/3135), `0.7.5.317`). Score Studio's Weights rows and examples, item trait labels, card art loading label and name set labels come from JSON files, so they can be reworded without code. Nothing looks different.
 - **Card numbers match Score Studio** ([#3114](https://github.com/cehinds/AshenSpire/pull/3114), `0.7.5.315`). A card now plays the number Score Studio shows, and Studio saves straight into the game. Defend gives 5 Block and is no longer a Reaction card.
-- **Score Studio weights, item and loading words in JSON** ([#3135](https://github.com/cehinds/AshenSpire/pull/3135), `0.7.5.315`). Score Studio's Weights rows and examples, item trait labels, card art loading label and name set labels come from JSON files, so they can be reworded without code. Nothing looks different.
 - **Fixed saves are not refused first** ([#3146](https://github.com/cehinds/AshenSpire/pull/3146), `0.7.5.315`). A feature's save steps now run before an old save is checked, so a save a step is meant to fix loads instead of being refused. Nothing changes in play.
 - **One cost field in Score Studio** ([#3145](https://github.com/cehinds/AshenSpire/pull/3145), `0.7.5.313`). The Content tab card form edits one SP Cost, which sets both the card's stamina cost and its cost.
 - **Damage over time statuses get feature files** ([#3138](https://github.com/cehinds/AshenSpire/pull/3138), `0.7.5.311`). Burn, Venom, both Blights and Regen each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.

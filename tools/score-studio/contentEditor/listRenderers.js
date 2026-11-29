@@ -3,11 +3,31 @@ import { SetFieldValue } from './fieldPaths.js';
 import { ARIA_LABEL, FieldRenderer, NUMBER_TYPE } from './fieldRenderer.js';
 import { ChildPath } from './formKit/fieldProblems.js';
 
+// With `omitEmpty`, a list left with no items removes its key, as an unset criteria list means all.
+function listContext(field, context)
+{
+    if (!field.omitEmpty)
+    {
+        return context;
+    }
+    return {
+        ...context,
+        onChange: (items) =>
+        {
+            const kept = items.length > 0
+                ? items
+                : undefined;
+            context.onChange(kept);
+        },
+    };
+}
+
 /** A list of plain values (strings or numbers), one input per line. */
 export class ListRenderer extends FieldRenderer
 {
-    Control(field, value, context)
+    Control(field, value, fieldContext)
     {
+        const context = listContext(field, fieldContext);
         const items = Array.isArray(value)
             ? value
             : [];
@@ -40,8 +60,9 @@ export class ListRenderer extends FieldRenderer
 /** A list of objects; each line shows the configured sub-fields and keeps any other keys. */
 export class ObjectsRenderer extends FieldRenderer
 {
-    Control(field, value, context)
+    Control(field, value, fieldContext)
     {
+        const context = listContext(field, fieldContext);
         const items = Array.isArray(value)
             ? value
             : [];
