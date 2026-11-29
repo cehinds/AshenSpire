@@ -96,7 +96,7 @@ function storeWith(files)
     return store;
 }
 
-test('value lines follow the entry\'s own keys and take words from its fields', () =>
+test("value lines follow the entry's own keys and take words from its fields", () =>
 {
     const lines = ValueLines(WARD, VALUES_PATH, SPECS_PATH);
     assert.deepEqual(lines.map((line) => line.relativePath), Object.keys(WARD.values));
@@ -422,11 +422,14 @@ test('a folder section source lists the ids of its open files in path order', ()
         [`${FOLDER}/block.json`]: { id: 'block' },
         'content/source/other/poise.json': { id: 'poise' },
     });
-    const options = SourceOptions({ section: FOLDER_SECTION.id }, {
-        store,
-        sections: [FOLDER_SECTION],
-        entryValue: {},
-    });
+    const options = SourceOptions(
+        { section: FOLDER_SECTION.id },
+        {
+            store,
+            sections: [FOLDER_SECTION],
+            entryValue: {},
+        },
+    );
     assert.deepEqual(options, [
         'block',
         'ward',
