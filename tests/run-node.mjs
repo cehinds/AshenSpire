@@ -714,23 +714,31 @@ if (CORE) try {
 if (CORE)
 {
   const suites = await import('./checkers/suites.mjs');
-  const shown = suites.FailNamesShown(registry);
-  for (const { id, suite } of suites.SuitesInLane(registry, suites.SuiteLanes.core))
+  try
   {
-    const outcome = suites.RunSuite(id, suite, ROOT_DIR);
-    console.log(suites.SuiteLine(outcome, shown));
-    if (outcome.skipped)
+    const shown = suites.FailNamesShown(registry);
+    for (const { id, suite } of suites.SuitesInLane(registry, suites.SuiteLanes.core))
     {
-      continue;
+      const outcome = suites.RunSuite(id, suite, ROOT_DIR);
+      console.log(suites.SuiteLine(outcome, shown));
+      if (outcome.skipped)
+      {
+        continue;
+      }
+      if (suites.SuitePassed(outcome))
+      {
+        zoomPassed++;
+      }
+      else
+      {
+        zoomExtra++;
+      }
     }
-    if (suites.SuitePassed(outcome))
-    {
-      zoomPassed++;
-    }
-    else
-    {
-      zoomExtra++;
-    }
+  }
+  catch (error)
+  {
+    console.log(`FAIL  data-driven suites: ${error.message}`);
+    zoomExtra++;
   }
 }
 console.log(`\n${passed + zoomPassed} passed, ${failed + zoomExtra} failed`);
