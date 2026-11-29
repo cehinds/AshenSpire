@@ -218,6 +218,11 @@ common.take,,Take,Collect this into your kit.,Take
 reward.eyebrow.spoils,,Spoils,What the fight left behind.,Spoils
 reward.eyebrow.claim,,Claim your spoils,Take what the fight left behind.,Claim your spoils
 reward.title.victory,,Victory,The fight is won.,Victory
+reward.door.title.default,,Victory rewards,,
+reward.door.title.level,,Level reward,,
+reward.door.title.elite,,Elite spoils,,
+reward.door.title.armament,,Armament reward,,
+reward.door.title.treasure,,Treasure,,
 reward.continue,common.continue,,"Leave the spoils door; anything unclaimed stays behind.",
 reward.back,common.back,,Return to the list of spoils.,
 reward.skip,common.skip,,Leave this blocked reward behind.,Skip unavailable reward
