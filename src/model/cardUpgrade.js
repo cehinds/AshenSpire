@@ -309,7 +309,7 @@ function applyStep(card, step, chargeRules = undefined) {
         if (step.pool === 'mp') out.manaCost = (card.manaCost || 0) - cut;
         else
         {
-          const charged = (card[ChargedStaminaField(chargeRules)] || 0) - cut;
+          const charged = (StaminaCostOf(card, chargeRules) || 0) - cut;
           SetStaminaCostWith(
             out,
             charged,
