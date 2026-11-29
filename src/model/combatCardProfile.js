@@ -112,8 +112,9 @@ function collectTags(tags)
 {
   const identities = IdentityPrefixes.map(() => []);
   const collected = { identities, damageTypes: [], traits: [] };
-  for (const tag of tags)
+  for (let tagIndex = 0; tagIndex < tags.length; tagIndex += 1)
   {
+    const tag = tags[tagIndex];
     recordIdentityTag(collected, tag);
   }
   return collected;
@@ -224,8 +225,9 @@ export function combatProfileFor(carrier = {}) {
   if (traits.length) profile.traits = traits;
   // These are authored payloads, not guessed from a card's name or damage type.
   if (typeof carrier.reach === 'string' && carrier.range === undefined && RANGE.has(normalizeRange(carrier.reach))) profile.range = normalizeRange(carrier.reach);
-  for (const key of CopiedProfileKeys)
+  for (let keyIndex = 0; keyIndex < CopiedProfileKeys.length; keyIndex += 1)
   {
+    const key = CopiedProfileKeys[keyIndex];
     if (carrier[key] !== undefined)
     {
       profile[key] = copyPayload(carrier[key]);

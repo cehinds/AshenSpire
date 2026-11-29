@@ -68,8 +68,9 @@ export function CreateCardUpgradeProjectionScope()
 // replayed into `seen`; shared references are still caught.
 function replayFrozenSubtree(nodes, seen)
 {
-  for (const node of nodes)
+  for (let nodeIndex = 0; nodeIndex < nodes.length; nodeIndex += 1)
   {
+    const node = nodes[nodeIndex];
     if (seen.has(node))
     {
       return true;
@@ -87,8 +88,9 @@ function frozenSubtreeNodes(value, objectChildren)
     return null;
   }
   const nodes = [value];
-  for (const child of objectChildren)
+  for (let childIndex = 0; childIndex < objectChildren.length; childIndex += 1)
   {
+    const child = objectChildren[childIndex];
     const childNodes = frozenPlainSubtrees.get(child);
     if (!childNodes)
     {
@@ -127,8 +129,10 @@ function needsNativeNormalization(value, seen = new Set())
     return true;
   }
   const objectChildren = [];
-  for (const key of Object.keys(value))
+  const ownKeys = Object.keys(value);
+  for (let keyIndex = 0; keyIndex < ownKeys.length; keyIndex += 1)
   {
+    const key = ownKeys[keyIndex];
     const descriptor = Object.getOwnPropertyDescriptor(value, key);
     if (key === '$comment' || !Object.hasOwn(descriptor, 'value') || needsNativeNormalization(descriptor.value, seen))
     {
@@ -175,8 +179,10 @@ function hasLossyJson(value)
 function AuthoredFields(def)
 {
   const authored = {};
-  for (const key of Object.keys(def || {}))
+  const definitionKeys = Object.keys(def || {});
+  for (let keyIndex = 0; keyIndex < definitionKeys.length; keyIndex += 1)
   {
+    const key = definitionKeys[keyIndex];
     if (!transient.has(key))
     {
       authored[key] = def[key];
@@ -198,8 +204,10 @@ function freeze(value)
 {
   if (value && typeof value === 'object' && !Object.isFrozen(value))
   {
-    for (const item of Object.values(value))
+    const items = Object.values(value);
+    for (let itemIndex = 0; itemIndex < items.length; itemIndex += 1)
     {
+      const item = items[itemIndex];
       freeze(item);
     }
     Object.freeze(value);
@@ -352,8 +360,9 @@ function MechanicalFieldValues(card, tokens, bindings, registries)
 {
   const values = (card.effects || []).map(() => ({}));
   let packetAdded = false;
-  for (const binding of bindings)
+  for (let bindingIndex = 0; bindingIndex < bindings.length; bindingIndex += 1)
   {
+    const binding = bindings[bindingIndex];
     let value = tokens[binding.token];
     // Evade's face may print a whole-number string; keep that count.
     if (typeof value === 'string' && WholeNumberText.test(value))
@@ -475,9 +484,9 @@ export function ProjectCardMechanicalValues(def, { registries, rules, projection
       : staticCardTokens(card, registries, tokenRules);
     const bindings = computeTokenBindings(card.effects || []);
     const values = MechanicalFieldValues(card, tokens, bindings, registries);
-    for (const [index, fields] of values.entries())
+    for (let index = 0; index < values.length; index += 1)
     {
-      Object.assign(card.effects[index], fields);
+      Object.assign(card.effects[index], values[index]);
     }
     data = freeze({ card, values, tokens, bindings });
     const definitions = probe

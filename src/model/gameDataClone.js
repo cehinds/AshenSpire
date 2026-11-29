@@ -37,8 +37,10 @@ function CloneArray(value, ancestors)
 function CloneRecord(value, ancestors)
 {
   const out = {};
-  for (const key of Object.keys(value))
+  const ownKeys = Object.keys(value);
+  for (let keyIndex = 0; keyIndex < ownKeys.length; keyIndex += 1)
   {
+    const key = ownKeys[keyIndex];
     if (ReservedKeys.has(key))
     {
       return Refused;
