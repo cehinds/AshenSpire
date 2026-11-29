@@ -1,5 +1,5 @@
-// Which card field the game charges for Stamina, read from balance.cardCharge
-// (content/source/balanceCardCharge.json), so the engine and Score Studio name one field.
+// Which card field the game charges for Stamina, read from balance.cardCharge.
+// The engine and Score Studio both read it, so they always name the same field.
 import { balance } from '../content/balance.js';
 
 const STAMINA_SIDE = 'sp';

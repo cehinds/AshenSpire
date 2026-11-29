@@ -1,5 +1,5 @@
-// A field with `chargedCost` edits the card field the game charges, named in that file's
-// charge rules, and mirrors the value to every other cost field so they stay equal.
+// A `chargedCost` field edits the card field the game charges, as its rules file names it.
+// It mirrors the value to every other cost field, so the fields stay equal.
 import { ChargedStaminaLabel, StaminaCostFields } from '../../../src/model/chargedCost.js';
 
 const CHARGED_KEY = 'chargedCost';
