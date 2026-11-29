@@ -6,7 +6,14 @@ import { rangeHitLabel, canChooseRangeRoute } from '../models/CombatRangeActionM
 import { TargetQuote } from '../models/TargetQuoteModel.js';
 import { acFor } from '../models/acBadge.js';
 import { PoiseBarRemaining, PoiseNearBreak, PoiseLeft, PoiseBonusView, HealthWardView } from '../models/CombatHealthModel.js';
-import { fixCoreEnabled, fixCoreProtectionDescription, FixCoreHitRollOff, FixCoreCounterStacks, EffectiveWardHp } from '../../model/fixCoreMechanics.js';
+import {
+  fixCoreEnabled,
+  fixCoreProtectionDescription,
+  FixCoreHitRollOff,
+  FixCoreCounterStacks,
+  FixCoreStackPoolPoints,
+  WARD_STATUS_ID,
+} from '../../model/fixCoreMechanics.js';
 import { poiseHelpText } from '../poiseHelp.js';
 import { ApplyCombatBeat, CaptureCombatDisplay, PlayCostEvents, RequoteHeldHand } from '../models/CombatPlaybackModel.js';
 import { PendingCombatTargetPlan, ResolveTargetHudAction } from '../models/CombatTargetingModel.js';
@@ -1955,7 +1962,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   function poiseTip(kind, entity = null) {
     return (bar) => {
       if (bar.id === 'hp') {
-        const wardHp = EffectiveWardHp(combat, entity || combat.player);
+        const wardHp = FixCoreStackPoolPoints(combat, entity || combat.player, WARD_STATUS_ID);
         return wardHp > 0
           ? `${esc(helpText('hp'))}<br>${esc(UiFullText('combat.protection.hpWardAria', { hp: (entity || combat.player).hp, maxHp: (entity || combat.player).maxHp, ward: wardHp }))}`
           : esc(helpText('hp'));
@@ -2154,7 +2161,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       precisionHelp: fixCoreEnabled(combat) ? registries.statuses.get('precision', entity)?.tooltip : undefined,
       poiseHelp: poiseHelpText(combat, v),
       broken: !!v.broken, // Wave 3: re-render the Poise bar and the fighter when Broken starts or ends
-      wardHp: EffectiveWardHp(combat, v),
+      wardHp: FixCoreStackPoolPoints(combat, v, WARD_STATUS_ID),
       wardHelp: fixCoreProtectionDescription(combat, v, 'ward') || UiFullText('combat.protection.ward'),
     };
     const arcane = procPlan && !stackHidden.has('arcaneExposure') ? arcaneExposureReceipt(registries, v, disp ? disp.arcaneEvents : recentArcaneEvents) : null;

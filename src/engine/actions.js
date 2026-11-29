@@ -10,7 +10,21 @@ import { resolveAttackHit } from './stanceHit.js';
 import { evadeStackGain } from './stanceHit.js';
 import { stanceEffectiveness, stanceOf } from '../model/stanceRules.js';
 import { FightMagicShare, ForceRules } from '../model/elementIdentityRules.js';
-import { fixCoreEnabled, protectionReceipt, fixCoreWardDisabled, damageReceipt, fixCoreStaggeredRules, fixCoreStaggeredStance, FixCoreBrokenRules, FixCoreWardBreaksAtZeroPoise, FixCoreWardHpPerStack, EffectiveWardHp, fixCorePierceRules, FixCoreWeaponPoiseRules, ReceiptPoiseLoss } from '../model/fixCoreMechanics.js';
+import {
+  fixCoreEnabled,
+  protectionReceipt,
+  fixCoreWardDisabled,
+  damageReceipt,
+  fixCoreStaggeredRules,
+  fixCoreStaggeredStance,
+  FixCoreBrokenRules,
+  FixCoreStackPoolPerStack,
+  FixCoreStackPoolPoints,
+  WARD_STATUS_ID,
+  fixCorePierceRules,
+  FixCoreWeaponPoiseRules,
+  ReceiptPoiseLoss,
+} from '../model/fixCoreMechanics.js';
 import { BreakCombatant } from './brokenRule.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
 import { weaponDamageBasis } from './cardBehavior.js';
@@ -354,8 +368,6 @@ function fixCorePoiseBreak(ctx, source, target, carrier = null) {
   if (target.kind === 'enemy') { claimStagger(ctx, target); staggerEnemy(ctx, target, { cause: 'poiseBreak' }); }
   else fixCoreStagger(ctx, target, { cause: 'poiseBreak' });
   OnPoiseBreak(ctx, source, target, ctx.elementHit); // element identity (W25): Burn, Shock, Freeze, Smite
-  // Owner, 2026-11-18: Poise at 0 breaks Ward: every stack goes, and the maximum Poise it gave goes with it (removeStatus re-syncs the pool).
-  if (FixCoreWardBreaksAtZeroPoise(ctx) && target.statuses?.ward?.stacks > 0) statuses.removeStatus(ctx, target, 'ward', { reason: 'poiseBroken' });
   GearBreakRiders(ctx, source, target, carrier);
 }
 
@@ -459,8 +471,6 @@ function buildDamageDealtEvent(source, target, receipt, carrier, hpBefore)
     [Boolean(receipt.wardHpAbsorbed), 'wardAbsorbed', receipt.wardHpAbsorbed],
     [Boolean(receipt.wardHpAbsorbed), 'wardHpBuffer', true],
     [Boolean(receipt.wardHpAbsorbed), 'wardHpRemaining', target.wardHp || 0],
-    [Boolean(receipt.wardRouted), 'wardRouted', true],
-    [Boolean(receipt.wardBlockFirst), 'wardBlockFirst', true],
     [Boolean(receipt.pierceBypassed), 'pierced', receipt.pierceBypassed],
     [Boolean(receipt.pierceBypassed), 'piercePoise', receipt.piercePoise],
     [Boolean(receipt.magicPoise), 'magicPoise', receipt.magicPoise],
@@ -532,11 +542,11 @@ function applyProfileDamage(ctx, source, target, base, carrier) {
   if (target.earthBlock) target.earthBlock = Math.min(target.earthBlock, target.block);
   if (fixCoreEnabled(ctx)) {
     if (receipt.wardHpAbsorbed > 0) {
-      wardBefore = EffectiveWardHp(ctx, target);
+      wardBefore = FixCoreStackPoolPoints(ctx, target, WARD_STATUS_ID);
       wardAfter = Math.max(0, wardBefore - receipt.wardHpAbsorbed);
       if (wardAfter > 0) {
         target.wardHp = wardAfter;
-        const per = FixCoreWardHpPerStack(ctx);
+        const per = FixCoreStackPoolPerStack(ctx, WARD_STATUS_ID);
         if (per > 0 && target.statuses?.ward) target.statuses.ward.stacks = Math.ceil(wardAfter / per);
       } else {
         delete target.wardHp;

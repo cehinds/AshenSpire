@@ -856,24 +856,19 @@ export function persistentWardMaximum(ctx, entity) {
   return Math.max(0, Math.floor(ratingValue(ctx, entity, 'ward') * (Number.isFinite(share) ? share : combatRatingDefaults.resistance.wardPool)));
 }
 
-/** barrierPoiseBonus(ctx, entity) → the +Poise the entity's Barrier stacks give (SPEC 4.1a): `barrier.poisePerStack` per stack, 5 by default. */
+// Barrier stacks raise maximum Poise by `barrier.poisePerStack` each (SPEC 4.1a).
 export function barrierPoiseBonus(ctx, entity)
 {
   if (!PoiseEnabled(ctx))
   {
     return 0;
   }
-  const per = ctx?.ratingsRules?.barrier?.poisePerStack;
-  return Math.max(0, Math.floor((entity?.statuses?.barrier?.stacks || 0) * (Number.isFinite(per) ? per : DEFAULT_BARRIER_POISE_PER_STACK))) + wardPoiseBonus(ctx, entity);
-}
-
-/** wardPoiseBonus(ctx, entity) → the +Poise the entity's Ward stacks give (owner, 2026-11-14): `ward.poisePerStack` per stack in the
- * fight's FixCore rules, the same Poise effect Barrier is (no separate Ward pool). A fight whose rules carry no `poisePerStack`
- * (saved before this ruling) gives none. It rides on the Poise `barrierBonus` field with Barrier's, so it is clamped the same way. */
-function wardPoiseBonus(ctx, entity) {
-  if (ctx?.fixCoreRules?.ward?.routing === 'hpBuffer') return 0;
-  const per = ctx?.fixCoreRules?.ward?.poisePerStack;
-  return Number.isInteger(per) && per > 0 ? Math.floor((entity?.statuses?.ward?.stacks || 0) * per) : 0;
+  const authoredPerStack = ctx?.ratingsRules?.barrier?.poisePerStack;
+  const perStack = Number.isFinite(authoredPerStack)
+    ? authoredPerStack
+    : DEFAULT_BARRIER_POISE_PER_STACK;
+  const stacks = entity?.statuses?.barrier?.stacks || 0;
+  return Math.max(0, Math.floor(stacks * perStack));
 }
 
 /** persistentPoiseMaximum(ctx, entity) → the Poise pool a combatant starts a fight with (physical only). */

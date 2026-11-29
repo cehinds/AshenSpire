@@ -18,7 +18,7 @@ import { reviewedCardArtCatalog } from '../../src/content/reviewedCardArt.genera
 import { scoring as shippedScoring } from '../../src/content/generated/scoring.js';
 import { CardKind, CardCategories, ScoreCard, CombatPower, RankOf, RankName, CardName, CardNameParts, ApplyScoringOverride, ParseUpgradeTag, UpgradeTagLabel } from '../../src/model/combatPower.js';
 import { ValidateScoringConfig, NAME_LIMIT_PARTS } from '../../src/model/activeScoring.js';
-import { EffectiveWardHp } from '../../src/model/fixCoreMechanics.js';
+import { FixCoreStackPoolPoints, WARD_STATUS_ID } from '../../src/model/fixCoreMechanics.js';
 import { staticCardTokens } from '../../src/model/playingCard.js';
 import { tokenRe, computeTokenBindings } from '../../src/model/validate.js';
 import { ScoringDiffPaths, MergePendingScoring, HasRankPin, WithoutRankPin, STUDIO_SAVE_PATH, RefreshRestoredNaming } from './weightsStaging.js';
@@ -4189,7 +4189,7 @@ function renderSandbox() {
     .map(([k, n]) => `${k === 'barrier' ? 'Bonus Poise' : k === 'ward' ? 'Ward' : k} ${n}`)
     .join(', ') || 'None';
 
-  const pWardHp = EffectiveWardHp(combat, p);
+  const pWardHp = FixCoreStackPoolPoints(combat, p, WARD_STATUS_ID);
   const pPoise = p.persistentPoise;
   const pBonus = pPoise?.barrierBonus || 0;
   document.getElementById('sandbox-player-panel').innerHTML = `
@@ -4204,7 +4204,9 @@ function renderSandbox() {
     <div class="studio-muted">Statuses: ${esc(fmtStatuses(p))}</div>
   `;
 
-  const eWardHp = e ? EffectiveWardHp(combat, e) : 0;
+  const eWardHp = e
+    ? FixCoreStackPoolPoints(combat, e, WARD_STATUS_ID)
+    : 0;
   const eBonus = e?.persistentPoise?.barrierBonus || 0;
   document.getElementById('sandbox-enemy-panel').innerHTML = e ? `
     <h4>${esc(e.name || e.enemyId)} ${e.hp <= 0 ? '(DEFEATED)' : ''}</h4>

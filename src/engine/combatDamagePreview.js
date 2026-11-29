@@ -13,7 +13,12 @@ import { reconcileWardBlock } from '../model/blockPresentation.js';
 import { reflectReturned } from './guardStacks.js';
 import * as Blight from './ashenBlight.js';
 import { ElementPreviewBreak } from './elementIdentity.js';
-import { fixCoreWardDisabled, FixCoreWardHpPerStack, EffectiveWardHp } from '../model/fixCoreMechanics.js';
+import {
+  fixCoreWardDisabled,
+  FixCoreStackPoolPerStack,
+  FixCoreStackPoolPoints,
+  WARD_STATUS_ID,
+} from '../model/fixCoreMechanics.js';
 import { DefendPoiseFloor, HeldStance } from './stanceBenefits.js';
 import { reviveTokenFor, reviveHp, adjustCount } from '../model/consumables.js';
 
@@ -126,11 +131,12 @@ export function applyReceiptToPreviewTarget(ctx, defender, receipt, attacker = n
   }
   if (!fixCoreEnabled(ctx)) return;
   if (receipt.wardHpAbsorbed > 0) {
-    const wardAfter = Math.max(0, EffectiveWardHp(ctx, defender) - receipt.wardHpAbsorbed);
+    const wardBefore = FixCoreStackPoolPoints(ctx, defender, WARD_STATUS_ID);
+    const wardAfter = Math.max(0, wardBefore - receipt.wardHpAbsorbed);
     defender.wardHp = wardAfter;
     const nextStatuses = { ...(defender.statuses || {}) };
     if (wardAfter > 0) {
-      const per = FixCoreWardHpPerStack(ctx);
+      const per = FixCoreStackPoolPerStack(ctx, WARD_STATUS_ID);
       if (per > 0 && nextStatuses.ward) nextStatuses.ward = { ...nextStatuses.ward, stacks: Math.ceil(wardAfter / per) };
     } else {
       delete nextStatuses.ward;

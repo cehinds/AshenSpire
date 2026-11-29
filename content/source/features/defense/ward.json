@@ -33,10 +33,9 @@
     },
     "parts.combat.routing": {
       "label": "How Ward soaks",
-      "hint": "hpBuffer: Ward is extra HP after Block. blockFirst: Ward gives Poise that soaks after Block.",
+      "hint": "hpBuffer: Ward is extra HP after Block.",
       "options": [
-        "hpBuffer",
-        "blockFirst"
+        "hpBuffer"
       ]
     },
     "parts.combat.enabled": {
@@ -55,8 +54,7 @@
       "label": "Ward HP on when Ward soaks as",
       "hint": "Ward stacks fill Ward HP only when the fight rules route Ward this way.",
       "options": [
-        "hpBuffer",
-        "blockFirst"
+        "hpBuffer"
       ]
     },
     "parts.pool.rulesPerStack": {

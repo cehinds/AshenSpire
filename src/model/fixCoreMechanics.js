@@ -17,7 +17,8 @@ import {
 
 const STAGGERED_FEATURE_ID = 'staggered';
 const STAGGERED_COMBAT_PART = 'parts.combat';
-const WARD_STATUS_ID = 'ward';
+export const WARD_STATUS_ID = 'ward';
+const WARD_ROUTING_HP_BUFFER = 'hpBuffer';
 const CORE_STATUS_PARTS = FeatureCoreStatusParts();
 
 const mechanics = new Map(fixCoreProtection);
@@ -146,13 +147,6 @@ export const fixCorePierceRules = rules => ({ ...FIXCORE_PIERCE_DEFAULTS, ...(ru
 export const FixCoreHitRollOff = rules => rules?.accuracy?.hitRoll === false;
 export const FixCorePerceptionRollOff = rules => rules?.perception?.roll === false;
 export const fixCoreWardEnabled = rules => rules?.ward?.enabled !== false;
-// Owner, 2026-11-15 (W25-W): every hit meets Block first; a target holding Ward stacks then has its Poise absorb the whole remainder 1:1 before HP.
-// `ward.routing: "blockFirst"` turns it on; a fight saved without the key keeps the Poise-first Ward routing (the whole hit to Poise, the rest to Block).
-// Owner, 2026-11-18 (section 20): Ward loses `ward.decayPerTurn` stacks (1) at the start of its holder's turn, and its +poisePerStack maximum Poise leaves
-// with each stack; when the holder's Poise reaches 0 (`ward.breaksAtZeroPoise`) every Ward stack is removed. A fight saved without the keys keeps the old decay and no break.
-/** FixCoreWardBreaksAtZeroPoise(ctx) -> true when a Poise break strips every Ward stack. */
-export const FixCoreWardBreaksAtZeroPoise = ctx => fixCoreEnabled(ctx) && rawRules(ctx).ward?.breaksAtZeroPoise === true;
-export const FixCoreWardBlockFirst = ctx => fixCoreEnabled(ctx) && rawRules(ctx).ward?.routing === 'blockFirst';
 // True when status `statusId` keeps a stack pool (parts.pool) and this fight's rules switch it on.
 export function FixCoreStackPoolOn(ctx, statusId, catalog = featureCatalog)
 {
@@ -182,16 +176,6 @@ export function FixCoreStackPoolPoints(ctx, entity, statusId, catalog = featureC
   const pool = StackPoolPart(statusId, catalog);
   const perStack = FixCoreStackPoolPerStack(ctx, statusId, catalog);
   return StackPoolPoints(entity, statusId, pool, perStack);
-}
-// Ward names kept for the callers that still ask about Ward HP by name.
-export const FixCoreWardHpBuffer = ctx => FixCoreStackPoolOn(ctx, WARD_STATUS_ID);
-export function FixCoreWardHpPerStack(ctx)
-{
-  return FixCoreStackPoolPerStack(ctx, WARD_STATUS_ID);
-}
-export function EffectiveWardHp(ctx, entity)
-{
-  return FixCoreStackPoolPoints(ctx, entity, WARD_STATUS_ID);
 }
 // Owner, 2026-11-14 (W25): PR (spell damage) is priced from max(INT, WIS). `ratings.prAttributes` lists the attributes PR reads the highest
 // of; rules without the key (a run or fight made before this ruling) keep PR on Intelligence alone.
@@ -283,6 +267,56 @@ export function RetreatRulesActive(ctx) {
   return ctx?.fixCoreRules ? ctx.fixCoreRules.retreatRulesVersion === 1
     : ctx?.gameProfile?.modules?.effects?.retreatRulesVersion === 1;
 }
+// Saved fights may still carry the retired Poise keys, so they are allowed but read by nothing.
+const WARD_RULE_KEYS = new Set([
+  'enabled',
+  'poisePerStack',
+  'hpPerStack',
+  'routing',
+  'decayPerTurn',
+  'breaksAtZeroPoise',
+]);
+const WARD_WHOLE_NUMBER_KEYS = [
+  'poisePerStack',
+  'hpPerStack',
+  'decayPerTurn',
+];
+const WARD_RULES_ERROR = 'FixCore ward requires {enabled:boolean, hpPerStack?:whole number, '
+  + 'poisePerStack?:whole number, routing?:"hpBuffer", decayPerTurn?:whole number, '
+  + 'breaksAtZeroPoise?:boolean}';
+
+function isOptionalWholeNumber(value)
+{
+  return value === undefined
+    || (Number.isInteger(value) && value >= 0);
+}
+
+function wardRulesValid(ward)
+{
+  if (typeof ward !== 'object' || ward === null || typeof ward.enabled !== 'boolean')
+  {
+    return false;
+  }
+  const unknownKey = Object.keys(ward).some(key => !WARD_RULE_KEYS.has(key));
+  const wholeNumbers = WARD_WHOLE_NUMBER_KEYS.every(key => isOptionalWholeNumber(ward[key]));
+  const breakFlagValid = ward.breaksAtZeroPoise === undefined
+    || typeof ward.breaksAtZeroPoise === 'boolean';
+  const routingValid = ward.routing === undefined
+    || ward.routing === WARD_ROUTING_HP_BUFFER;
+  return !unknownKey && wholeNumbers && breakFlagValid && routingValid;
+}
+
+function validateWardRules(ward)
+{
+  if (ward === undefined)
+  {
+    return;
+  }
+  if (!wardRulesValid(ward))
+  {
+    throw new Error(WARD_RULES_ERROR);
+  }
+}
 function validateElementFlux(row) {
   if (row === undefined) return;
   if (typeof row !== 'object' || row === null || row.version !== 1 || Object.keys(row).some(key => !['version', 'multiplier'].includes(key)) || !(Number.isFinite(row.multiplier) && row.multiplier >= 1)) throw new Error('FixCore elementFlux requires {version:1, multiplier:number >= 1}');
@@ -292,12 +326,7 @@ export function validateFixCoreRules(rules) {
   if (rules.spellTraditionsVersion !== undefined && ![0, 1].includes(rules.spellTraditionsVersion)) throw new Error('FixCore spellTraditionsVersion must be 0 or 1');
   if (rules.retreatRulesVersion !== undefined && ![0, 1].includes(rules.retreatRulesVersion)) throw new Error('FixCore retreatRulesVersion must be 0 or 1');
   const known = new Set(['retreatRulesVersion','spellTraditionsVersion','version','enabled','statusCaps','range','ward','poise','staggered','smashVsDefensive','pierce','counter','reaction','defaultTags','protectionParameters','ratings','stanceBenefits','elements','bands','spellCosts','elementFlux',...families.filter(id=>id!=='actionCosts'),'enemyHealBlockCost']);
-  if (rules.ward !== undefined && (typeof rules.ward !== 'object' || rules.ward === null || typeof rules.ward.enabled !== 'boolean' || Object.keys(rules.ward).some(key => !['enabled', 'poisePerStack', 'hpPerStack', 'routing', 'decayPerTurn', 'breaksAtZeroPoise'].includes(key))
-    || (rules.ward.poisePerStack !== undefined && !(Number.isInteger(rules.ward.poisePerStack) && rules.ward.poisePerStack >= 0))
-    || (rules.ward.hpPerStack !== undefined && !(Number.isInteger(rules.ward.hpPerStack) && rules.ward.hpPerStack >= 0))
-    || (rules.ward.decayPerTurn !== undefined && !(Number.isInteger(rules.ward.decayPerTurn) && rules.ward.decayPerTurn >= 0))
-    || (rules.ward.breaksAtZeroPoise !== undefined && typeof rules.ward.breaksAtZeroPoise !== 'boolean')
-    || (rules.ward.routing !== undefined && !['blockFirst', 'hpBuffer'].includes(rules.ward.routing)))) throw new Error('FixCore ward requires {enabled:boolean, hpPerStack?:whole number, poisePerStack?:whole number, routing?:"blockFirst"|"hpBuffer", decayPerTurn?:whole number, breaksAtZeroPoise?:boolean}');
+  validateWardRules(rules.ward);
   if (rules.statusCaps !== undefined && rules.statusCaps !== 'none') throw new Error('FixCore statusCaps requires "none" (or no key: the old caps)');
   if (rules.range !== undefined && rangePolicyProblems(rules.range).length) throw new Error('FixCore range requires a valid versioned range policy');
   const poise = rules.poise, stag = rules.staggered;
