@@ -338,6 +338,11 @@ export async function main(argv) {
   const outDir = resolve(opts.out);
   mkdirSync(outDir, { recursive: true });
   const { serve } = await import('./serve.mjs');
+  if (spec.editorWrite === true) {
+    // Ship from Studio only lists its edits here; a browser test must never push or open a PR.
+    const { CONTENT_API } = await import('./content-editor-config.mjs');
+    process.env[CONTENT_API.ship.dryRunVariable] = '1';
+  }
   const require = createRequire(import.meta.url);
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('/opt/node-tools/node_modules/playwright/index.js')); }

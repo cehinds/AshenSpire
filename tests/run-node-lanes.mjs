@@ -1,4 +1,8 @@
 // Closed runner lanes: selection changes scheduling, never verdict semantics.
+import { LoadRunnerSettings } from './helpers/test-registry-file.mjs';
+
+const RUNNER_SETTINGS = LoadRunnerSettings();
+
 export function parseRunNodeOptions(argv) {
   const seen = new Set();
   let shard = null;
@@ -51,28 +55,11 @@ export function parseRunNodeOptions(argv) {
   };
 }
 
-// DISCOVERED FILES TOO SLOW FOR THE DEV-PR GATE. A pull request into `dev` is
-// gated by fast checks only, about five minutes (owner, 2026-09-26). These
-// four spawn full simulation runs and were over half of all discovered-test
-// time; balance-doc alone set one shard to 8m19s (run 38028766946). They are
-// not removed: ci.yml runs them at the functional stage. Linux/macOS retain
-// full discovered shards; Windows runs each slow file in its own job, with
-// --no-slow shards exhaustive for the rest. An entry whose file has gone fails
-// tests/run-node-lanes.test.mjs, so the list cannot rot.
-export const SLOW_DISCOVERED = new Map([
-  ['tests/balance-doc.test.mjs', 'regenerates the full 300-seed tools/balance.mjs report'],
-  ['tests/runsim-report-flags.test.mjs', 'spawns tools/runsim.mjs fleets for each report flag'],
-  ['tests/simbot-decisions.test.mjs', 'runs tools/measure-classes.mjs --check against runsim'],
-  ['tests/simrun-loop.test.mjs', 'runs tools/measure-classes.mjs --check against runsim'],
-]);
+// The slow and timing-isolated lanes are closed lists in tests/registry.json `runner.lanes`,
+// each file with its reason; tests/run-node-lanes.test.mjs fails an entry whose file has gone.
+export const SLOW_DISCOVERED = RUNNER_SETTINGS.lanes.slow;
 
-// These files assert wall-clock limits. Keep each in its original discovery
-// shard, but run it alone before that shard's CPU-heavy parallel batch. No
-// assertions, limits, discovery membership or platform concurrency change.
-export const ISOLATED_TIMING_DISCOVERED = new Map([
-  ['tests/seed-driven-schedule-and-perf.test.mjs', 'measures the cold 60-card Blacksmith picker against its 250ms limit'],
-  ['tests/upgrade-tags-and-perf.test.mjs', 'measures the 60-card Blacksmith picker against its 500ms limit'],
-]);
+export const ISOLATED_TIMING_DISCOVERED = RUNNER_SETTINGS.lanes.isolatedTiming;
 
 export function discoveryExecutionBatches(files) {
   if (!files.length || new Set(files).size !== files.length) throw new Error('discovery batches require nonempty, unique assigned files');
