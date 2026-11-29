@@ -31,11 +31,8 @@ import {
 import { FILTER_ALL, GalleryGrid } from './galleryView.js';
 import { RenderInspector } from './inspector.js';
 import { editBursts } from './cardEdit.js';
-import {
-    RenderItemCardPreview,
-    RenderItemInspector,
-    RenderItemsGrid,
-} from './itemsGallery.js';
+import { RenderItemCardPreview, RenderItemsGrid } from './itemsGallery.js';
+import { RenderItemInspector } from './itemInspector.js';
 import { RenderArtTab } from './artTab.js';
 import { IsNarrowLayout } from './studioEnv.js';
 import { OpenInspectorSheet } from './inspectorSheet.js';

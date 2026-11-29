@@ -277,7 +277,13 @@
       "id": "itemsGallery",
       "path": "./itemsGallery.js",
       "enabled": true,
-      "$note": "The Items gallery: weapon, armour and relic tiles with filters and sort, the item card face, and the item inspector. No listeners beyond each tile's own; itemEdits wires the item controls."
+      "$note": "The Items gallery: weapon, armour and relic tiles with filters and sort, and the item card face. No listeners beyond each tile's own; itemEdits wires the item controls."
+    },
+    {
+      "id": "itemInspector",
+      "path": "./itemInspector.js",
+      "enabled": true,
+      "$note": "The item inspector: score, convention name, type controls, base and editable traits, the override and the breakdown. No listeners; itemEdits wires the item controls."
     },
     {
       "id": "itemEdits",

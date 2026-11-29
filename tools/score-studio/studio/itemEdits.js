@@ -6,11 +6,8 @@ import { SafeNum } from './studioCore.js';
 import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
-import {
-    RenderItemCardPreview,
-    RenderItemInspector,
-    RenderItemsGrid,
-} from './itemsGallery.js';
+import { RenderItemCardPreview, RenderItemsGrid } from './itemsGallery.js';
+import { RenderItemInspector } from './itemInspector.js';
 import { RenderArtTab } from './artTab.js';
 import { RenderWeights } from './weightsPanel.js';
 import {

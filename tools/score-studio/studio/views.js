@@ -5,7 +5,8 @@ import { PopulateCardOptions, PopulateRankFilter } from './galleryView.js';
 import { PopulateAddFeatureDropdown, RenderInspector } from './inspector.js';
 import { RenderArtTab } from './artTab.js';
 import { RenderSandbox } from './sandbox.js';
-import { RenderItemInspector, RenderItemsGrid } from './itemsGallery.js';
+import { RenderItemsGrid } from './itemsGallery.js';
+import { RenderItemInspector } from './itemInspector.js';
 import { RenderWeights } from './weightsPanel.js';
 import { PopulateRebalanceStatusOptions } from './rebalancePreview.js';
 

@@ -18,10 +18,8 @@ import {
     SelectStudioItem,
 } from './cardGallery.js';
 import { RenderInspector } from './inspector.js';
-import {
-    RenderItemInspector,
-    RenderItemsGrid,
-} from './itemsGallery.js';
+import { RenderItemsGrid } from './itemsGallery.js';
+import { RenderItemInspector } from './itemInspector.js';
 import { ShowGallery } from './galleryView.js';
 import {
     ART_PREVIEW_SELECT_ID,
