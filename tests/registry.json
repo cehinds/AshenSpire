@@ -7694,7 +7694,8 @@
         "two fields that swap saved places are hand work, not a rename ring": true,
         "undoing the edit drops the written step and puts the model version back": true,
         "a written step loses the op of an edit put back, and keeps the rest": true,
-        "renames chain on filled paths, and a fighter holding both loads with both moved": true
+        "renames chain on filled paths, and a fighter holding both loads with both moved": true,
+        "an op added by hand to a written step stays when the edit changes again": true
       }
     },
     "tests/content-editor-save.test.mjs": {

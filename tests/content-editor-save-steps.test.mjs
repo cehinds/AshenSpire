@@ -669,3 +669,39 @@ test('renames chain on filled paths, and a fighter holding both loads with both 
         c: fighterStatus.b,
     });
 });
+
+test('an op added by hand to a written step stays when the edit changes again', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const { panels, entry } = wardPanels();
+        moveStacks(entry.Read(), NEW_SAVED_AT);
+        panels.saves.Write(entry);
+        const mapValue = {
+            op: 'mapValue',
+            path: NEW_SAVED_AT,
+            map: {
+                [SAVED_STACKS]: SAVED_EXTRA,
+            },
+        };
+        entry.Read().migrations[0].ops.push(mapValue);
+        panels.Update();
+        const otherSavedAt = NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL);
+        moveStacks(entry.Read(), otherSavedAt);
+        panels.Update();
+        const [step] = entry.Read().migrations;
+        assert.deepEqual(step.ops, [
+            {
+                ...RENAME_OP,
+                to: otherSavedAt,
+            },
+            mapValue,
+        ]);
+        assert.ok(!textsOf(panels.host).includes(SAVES_TEXT.needsStep));
+    }
+    finally
+    {
+        restore();
+    }
+});

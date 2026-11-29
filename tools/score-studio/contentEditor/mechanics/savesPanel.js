@@ -17,6 +17,22 @@ import {
 const OP_KEY = 'op';
 const WRITTEN_KEY_JOINER = '#';
 
+// The ops of `ops` that are not in `generatedOps`, one match each: the ones the owner added.
+function handOps(ops, generatedOps)
+{
+    const left = generatedOps.map((op) => JSON.stringify(op));
+    return ops.filter((op) =>
+    {
+        const index = left.indexOf(JSON.stringify(op));
+        if (index < 0)
+        {
+            return true;
+        }
+        left.splice(index, 1);
+        return false;
+    });
+}
+
 export class SavesPanel
 {
     // `panels` is the FeaturePanels that draws this panel among the others.
@@ -27,7 +43,8 @@ export class SavesPanel
         this.config = panels.config;
         this.words = panels.ui.mechanics.saves;
         this.choices = {};
-        this.written = new Set();
+        // The ops Write step last generated per written step; never saved in the feature JSON.
+        this.generated = new Map();
     }
 
     Words(key, words = {})
@@ -181,24 +198,41 @@ export class SavesPanel
         return `${entry.file}${WRITTEN_KEY_JOINER}${change.fromVersion}`;
     }
 
-    // The step Write step wrote in this edit always matches the current diff: rewritten when the
-    // edit changes, dropped with the raised version when the edit is undone.
+    // The written step's generated ops, then the ops the owner added to it by hand.
+    SyncedStep(feature, change, key)
+    {
+        const proposed = StepForChange(change, this.Scope());
+        const current = FeatureSteps(feature, this.Templates())
+            .find((found) => found.from === proposed.from && found.to === proposed.to);
+        return {
+            ...proposed,
+            ops: [
+                ...change.ops,
+                ...handOps(current?.ops ?? [], this.generated.get(key)),
+            ],
+            current,
+        };
+    }
+
+    // The step Write step wrote in this edit follows the current diff: its generated ops are
+    // rewritten when the edit changes, and the step goes when the edit is undone and none is left.
     SyncWritten(entry, feature, change)
     {
         const key = this.WrittenKey(entry, change);
-        if (!this.written.has(key))
+        if (!this.generated.has(key))
         {
             return;
         }
-        const step = StepForChange(change, this.Scope());
-        if (!change.changed)
+        const { current, ...step } = this.SyncedStep(feature, change, key);
+        if (step.ops.length === 0 && !change.changed)
         {
             DropStep(feature, step, this.Saved(entry), this.Templates());
-            this.written.delete(key);
+            this.generated.delete(key);
             this.store.MarkChanged(entry.file);
             return;
         }
-        if (!this.NeedsStep(change, feature))
+        this.generated.set(key, change.ops);
+        if (JSON.stringify(current) === JSON.stringify(step))
         {
             return;
         }
@@ -216,7 +250,8 @@ export class SavesPanel
             ? steps.map((step) => this.StepLine(step))
             : [this.panels.Line(this.Words('noSteps'))];
         const change = this.Change(entry, feature);
-        const notice = this.NeedsStep(change, feature)
+        const written = this.generated.has(this.WrittenKey(entry, change));
+        const notice = !written && this.NeedsStep(change, feature)
             ? this.NoticeLines(entry, feature, change)
             : [];
         return [
@@ -238,7 +273,7 @@ export class SavesPanel
         }
         const step = StepForChange(change, this.Scope());
         WriteStep(feature, step, this.Templates());
-        this.written.add(this.WrittenKey(entry, change));
+        this.generated.set(this.WrittenKey(entry, change), change.ops);
         this.store.MarkChanged(entry.file);
         this.panels.message = this.Words('written', step);
         this.panels.section.AfterChange();

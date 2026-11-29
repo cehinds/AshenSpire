@@ -224,7 +224,7 @@ class ChangeBuilder
             this.Add(fieldName, toField);
             return;
         }
-        // The build compares a rename's parents as written, so mixed token and plain paths go filled.
+        // The build compares rename parents as written, so mixed token and plain paths go filled.
         const asWritten = parentPath(source.path) === parentPath(target.path);
         this.renames.push({
             field: fieldName,
