@@ -102,8 +102,25 @@ export async function SaveContentFile(root, path, text, baseHash)
 }
 
 // Create never overwrites: the exclusive flag fails on an existing file instead of replacing it.
+// Only the configured one-file-per-entry folders take new files, and never hidden `_` names.
+function rejectUncreatable(path)
+{
+    const slashed = slashPath(path);
+    const cut = slashed.lastIndexOf(FORWARD_SLASH);
+    const folder = slashed.slice(0, cut);
+    const name = slashed.slice(cut + 1);
+    const { createFolders, hiddenPrefix } = CONTENT_API;
+    if (createFolders.includes(folder) && !name.startsWith(hiddenPrefix))
+    {
+        return;
+    }
+    const message = ApiMessage('notCreatable', { path: slashed });
+    throw new ContentError(CONTENT_STATUS.forbidden, message);
+}
+
 export async function CreateContentFile(root, path, text)
 {
+    rejectUncreatable(path);
     const absolutePath = ResolveEditablePath(root, path);
     const prepared = PrepareContentText(text);
     return WithPathLock(absolutePath, async () =>

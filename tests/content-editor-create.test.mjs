@@ -81,3 +81,19 @@ test('a PUT with create true goes through the create path', async () =>
     assert.equal(response.body.error, ApiMessage('fileExists', { path: TAKEN_PATH }));
     assert.equal(readRepoFile(TAKEN_PATH), TAKEN_TEXT);
 });
+
+test('create refuses folders that are not one-file-per-entry and hidden names', async () =>
+{
+    const refusedPaths = [
+        `content/source/stray${CONTENT_API.listExtension}`,
+        `${ENEMY_FOLDER}/_hidden${CONTENT_API.listExtension}`,
+    ];
+    for (const path of refusedPaths)
+    {
+        await assert.rejects(CreateContentFile(root, path, NEW_TEXT), {
+            status: CONTENT_STATUS.forbidden,
+            message: ApiMessage('notCreatable', { path }),
+        });
+        assert.equal(existsSync(join(root, path)), false);
+    }
+});

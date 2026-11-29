@@ -27,6 +27,7 @@ const INDENT = UI_CONFIG.sizes.jsonIndent;
 const NEW_ID = 'qa.newEntry';
 const TAKEN_ID = 'core.strike';
 const PATH_LIKE_ID = '../outside';
+const HIDDEN_ID = '_boss';
 const TAKEN_SHEET = 'huskBrute';
 
 function section(sectionId)
@@ -230,4 +231,22 @@ test('override copies the inherited value; un-override removes it and its empty 
     SetOverride(raw, inherited, 'stats.levelProfile.min', false);
     SetOverride(raw, inherited, 'effects', false);
     assert.deepEqual(raw, { id: NEW_ID });
+});
+
+test('an id that differs from a used one only in case is a clash', () =>
+{
+    const enemies = section('enemies');
+    const store = openStore({});
+    const entries = [{ key: `${TAKEN_SHEET}${EXTENSION}` }];
+    const shouted = TAKEN_SHEET.toUpperCase();
+    const result = create(enemies, store, entries, shouted);
+    assert.equal(result.problem, FillTemplate(MESSAGES.idClash, { id: shouted }));
+});
+
+test('an id that starts with an underscore is refused', () =>
+{
+    const enemies = section('enemies');
+    const store = openStore({});
+    const result = create(enemies, store, [], HIDDEN_ID);
+    assert.equal(result.problem, FillTemplate(MESSAGES.badId, { id: HIDDEN_ID }));
 });

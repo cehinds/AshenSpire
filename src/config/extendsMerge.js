@@ -131,7 +131,14 @@ export class ExtendsResolver
             ];
             return {
                 value: {},
-                problems: [problem(EXTENDS_PROBLEMS.cycle, id, id, loop)],
+                problems: [
+                    problem(
+                        EXTENDS_PROBLEMS.cycle,
+                        id,
+                        id,
+                        loop,
+                    ),
+                ],
             };
         }
         const result = this.ResolveFrom(this.templates[id], id, [
@@ -148,7 +155,13 @@ export class ExtendsResolver
         {
             return {
                 value: MergeOver({}, entry),
-                problems: [problem(EXTENDS_PROBLEMS.badExtends, id, entry[EXTENDS_KEY])],
+                problems: [
+                    problem(
+                        EXTENDS_PROBLEMS.badExtends,
+                        id,
+                        entry[EXTENDS_KEY],
+                    ),
+                ],
             };
         }
         const parentId = entry[EXTENDS_KEY];
@@ -163,7 +176,13 @@ export class ExtendsResolver
         {
             return {
                 value: MergeOver({}, entry),
-                problems: [problem(EXTENDS_PROBLEMS.unknownTemplate, id, parentId)],
+                problems: [
+                    problem(
+                        EXTENDS_PROBLEMS.unknownTemplate,
+                        id,
+                        parentId,
+                    ),
+                ],
             };
         }
         const parent = this.Template(parentId, chain);
@@ -200,7 +219,12 @@ export class ExtendsResolver
             const id = entry?.[keyField] ?? String(index);
             if (seen.has(id))
             {
-                problems.push(problem(EXTENDS_PROBLEMS.idClash, id, entry[EXTENDS_KEY]));
+                const clash = problem(
+                    EXTENDS_PROBLEMS.idClash,
+                    id,
+                    entry[EXTENDS_KEY],
+                );
+                problems.push(clash);
             }
             seen.add(id);
             const result = this.Resolve(entry, id);

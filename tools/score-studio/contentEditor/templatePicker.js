@@ -68,7 +68,12 @@ export class TemplatePicker
             };
             actions[event.key]?.();
         });
-        const { pickerLabel, create: createText, createTitle, cancel: cancelText } = this.text;
+        const {
+            pickerLabel,
+            create: createText,
+            createTitle,
+            cancel: cancelText,
+        } = this.text;
         this.host.replaceChildren(El('div', { className: this.classes.newRow }, [
             El('label', { className: this.classes.templateLabel, text: pickerLabel }),
             select,

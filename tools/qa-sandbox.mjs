@@ -23,7 +23,19 @@ import { execFileSync } from 'node:child_process';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const CHECK_KINDS = ['visible', 'hidden', 'count', 'text', 'within', 'noOverlap', 'style', 'consoleErrors', 'stamped', 'scrollTop'];
-export const ACTION_KINDS = ['click', 'tap', 'rightClick', 'hold', 'key', 'wait', 'stamp', 'scrollTo', 'drag', 'select', 'fill'];
+export const ACTION_KINDS = [
+  'click',
+  'tap',
+  'rightClick',
+  'hold',
+  'key',
+  'wait',
+  'stamp',
+  'scrollTo',
+  'drag',
+  'select',
+  'fill',
+];
 
 // ---------- pure: spec validation ----------
 
@@ -68,7 +80,11 @@ export function validateAction(action, where) {
   if ((kind === 'click' || kind === 'tap' || kind === 'rightClick' || kind === 'key' || kind === 'stamp') && !isStr(v)) return [`${where}: ${kind} needs a string`];
   if (kind === 'scrollTo' && !(v && isStr(v.selector) && Number.isFinite(v.top))) return [`${where}: scrollTo needs {selector, top}`];
   if (kind === 'drag' && !(v && isStr(v.from) && isStr(v.to))) return [`${where}: drag needs {from, to} selectors`];
-  if ((kind === 'select' || kind === 'fill') && !(v && isStr(v.selector) && typeof v.value === 'string')) return [`${where}: ${kind} needs {selector, value}`];
+  const picksValue = kind === 'select' || kind === 'fill';
+  if (picksValue && !(v && isStr(v.selector) && typeof v.value === 'string'))
+  {
+    return [`${where}: ${kind} needs {selector, value}`];
+  }
   if (kind === 'wait' && !(v && Number.isFinite(v.ms))) return [`${where}: wait needs {ms}`];
   if (kind === 'hold' && !(v && isStr(v.selector) && Number.isFinite(v.ms))) return [`${where}: hold needs {selector, ms}`];
   if (kind === 'hold' && v.position != null && !['x', 'y'].every(axis => Number.isFinite(v.position[axis]) && v.position[axis] >= 0 && v.position[axis] <= 1)) return [`${where}: hold position needs x and y fractions between 0 and 1`];
@@ -83,7 +99,10 @@ export function validateSpec(spec) {
   else spec.viewports.forEach((v, i) => {
     if (!isStr(v?.name) || !(v.width > 0) || !(v.height > 0)) errs.push(`viewports[${i}]: needs name, width, height`);
   });
-  if (spec.editorWrite != null && typeof spec.editorWrite !== 'boolean') errs.push('editorWrite must be true or false');
+  if (spec.editorWrite != null && typeof spec.editorWrite !== 'boolean')
+  {
+    errs.push('editorWrite must be true or false');
+  }
   if (!Array.isArray(spec.scenes) || !spec.scenes.length) errs.push('scenes must be a non-empty array');
   else spec.scenes.forEach((s, i) => {
     const w = `scenes[${i}]`;
@@ -233,7 +252,10 @@ async function runActions(page, actions) {
       await page.mouse.up();
     }
     else if (a.scrollTo) await page.evaluate(({ selector, top }) => { const e = document.querySelector(selector); if (e) e.scrollTop = top; }, a.scrollTo);
-    else if (a.select) await page.selectOption(a.select.selector, a.select.value, { timeout: 5000 });
+    else if (a.select)
+    {
+      await page.selectOption(a.select.selector, a.select.value, { timeout: 5000 });
+    }
     else if (a.fill) await page.fill(a.fill.selector, a.fill.value, { timeout: 5000 });
     else if (a.click) await page.click(a.click, { timeout: 5000 });
     else if (a.rightClick) await page.click(a.rightClick, { button: 'right', timeout: 5000 });
@@ -315,7 +337,13 @@ export async function main(argv) {
 
   let browser = null, after = null, before = null, worktree = null, tmpRoot = null;
   // Score Studio's Game content tab only loads from a server that allows local editor writes.
-  const editorWrite = spec.editorWrite === true;
+  const serveOptions = {
+    port: 0,
+    open: false,
+    quiet: true,
+    host: '127.0.0.1',
+    editorWrite: spec.editorWrite === true,
+  };
   try {
     if (opts.base) {
       tmpRoot = mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'qa-base-'));
@@ -323,9 +351,9 @@ export async function main(argv) {
       execFileSync('git', ['worktree', 'add', '--detach', worktree, opts.base], { cwd: ROOT, stdio: 'pipe' });
       // the art packs live in the untracked .art-cache; share it so the base tree draws the same art
       if (existsSync(join(ROOT, '.art-cache'))) symlinkSync(join(ROOT, '.art-cache'), join(worktree, '.art-cache'), 'junction');
-      before = await serve({ root: worktree, port: 0, open: false, quiet: true, host: '127.0.0.1', editorWrite });
+      before = await serve({ ...serveOptions, root: worktree });
     }
-    after = await serve({ root: ROOT, port: 0, open: false, quiet: true, host: '127.0.0.1', editorWrite });
+    after = await serve({ ...serveOptions, root: ROOT });
     browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
     const urlOf = (s) => s.url.replace(/\/$/, '');
     const runs = [];

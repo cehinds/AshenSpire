@@ -93,7 +93,9 @@ export class EntryTemplates
         {
             return messageFor(BAD_ID_CODE, id, this.messages);
         }
-        if (taken.includes(takenKey))
+        // Windows file names ignore case, so ids that differ only in case clash too.
+        const lowerKey = takenKey.toLowerCase();
+        if (taken.some((usedKey) => usedKey.toLowerCase() === lowerKey))
         {
             return messageFor(EXTENDS_PROBLEMS.idClash, id, this.messages);
         }
