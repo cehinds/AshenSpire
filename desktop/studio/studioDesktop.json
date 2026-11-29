@@ -51,10 +51,11 @@
       "art-release.json",
       "art-manifest.json"
     ],
-    "exclude": [
-      "tools/code-quality/",
-      "tools/owner/"
-    ]
+    "importScanExtensions": [
+      ".js",
+      ".mjs"
+    ],
+    "exclude": []
   },
   "workspace": {
     "ignore": [

@@ -2,12 +2,18 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 
 const PATH_SEPARATOR = '/';
 const MANIFEST_SCHEMA = 1;
 const HASH_ALGORITHM = 'sha256';
 const HASH_ENCODING = 'hex';
+const TEXT_ENCODING = 'utf8';
+// Static imports, re-exports and import('...') with a relative specifier.
+const IMPORT_PATTERNS = Object.freeze([
+  /(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"](\.[^'"]+)['"]/g,
+  /import\(\s*['"](\.[^'"]+)['"]\s*\)/g,
+]);
 
 function IsUnderRoot(filePath, root)
 {
@@ -31,6 +37,51 @@ export function SelectSnapshotFiles(paths, snapshotConfig)
     const inRoot = roots.some((root) => IsUnderRoot(filePath, root));
     return inRoot || rootFiles.includes(filePath);
   });
+}
+
+function RelativeImports(source)
+{
+  return IMPORT_PATTERNS.flatMap((pattern) =>
+  {
+    return [...source.matchAll(pattern)].map((match) => match[1]);
+  });
+}
+
+function ImportTargets(root, filePath)
+{
+  const source = readFileSync(join(root, filePath), TEXT_ENCODING);
+  return RelativeImports(source).map((specifier) =>
+  {
+    return posix.normalize(posix.join(posix.dirname(filePath), specifier));
+  });
+}
+
+/**
+ * Adds every tracked file the selection imports (transitively), so modules the Studio
+ * loads from outside the snapshot roots, such as shared test helpers, ship too.
+ */
+export function AddImportClosure(root, selected, trackedPaths, extensions)
+{
+  const tracked = new Set(trackedPaths);
+  const result = new Set(selected);
+  const queue = [...selected];
+  while (queue.length)
+  {
+    const filePath = queue.pop();
+    if (!extensions.some((extension) => filePath.endsWith(extension)))
+    {
+      continue;
+    }
+    for (const target of ImportTargets(root, filePath))
+    {
+      if (tracked.has(target) && !result.has(target))
+      {
+        result.add(target);
+        queue.push(target);
+      }
+    }
+  }
+  return [...result].sort();
 }
 
 export function Sha256Hex(bytes)

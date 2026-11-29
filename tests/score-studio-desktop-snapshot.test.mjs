@@ -2,10 +2,19 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  AddImportClosure,
   BuildManifest,
   HashFiles,
   SelectSnapshotFiles,
@@ -114,4 +123,33 @@ test('HashFiles maps sorted paths to sha256 of the bytes', () =>
   {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('the snapshot holds every module its own files import', () =>
+{
+  const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const studioConfig = JSON.parse(
+    readFileSync(join(repoRoot, 'desktop/studio/studioDesktop.json'), 'utf8'),
+  );
+  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: repoRoot, encoding: 'utf8' })
+    .split('\0')
+    .filter(Boolean);
+  const selected = SelectSnapshotFiles(tracked, studioConfig.snapshot);
+  const files = AddImportClosure(
+    repoRoot,
+    selected,
+    tracked,
+    studioConfig.snapshot.importScanExtensions,
+  );
+  for (const studioImport of ['tests/helpers/test-registry.mjs', 'tests/checkers/suiteRules.mjs'])
+  {
+    assert.ok(files.includes(studioImport), `snapshot misses ${studioImport}`);
+  }
+  const again = AddImportClosure(
+    repoRoot,
+    files,
+    tracked,
+    studioConfig.snapshot.importScanExtensions,
+  );
+  assert.deepEqual(again, files);
 });

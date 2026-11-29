@@ -14,6 +14,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   BuildManifest,
+  AddImportClosure,
   HashFiles,
   SelectSnapshotFiles,
   Sha256Hex,
@@ -112,7 +113,14 @@ function Main()
   rmSync(stageDir, { recursive: true, force: true });
   mkdirSync(stageDir, { recursive: true });
 
-  const files = SelectSnapshotFiles(ListTrackedFiles(), config.snapshot);
+  const tracked = ListTrackedFiles();
+  const selected = SelectSnapshotFiles(tracked, config.snapshot);
+  const files = AddImportClosure(
+    REPO_ROOT,
+    selected,
+    tracked,
+    config.snapshot.importScanExtensions,
+  );
   StageFiles(files, stageDir, config.snapshot.folder);
   WriteJson(join(stageDir, config.snapshot.fileList), HashFiles(REPO_ROOT, files));
 
