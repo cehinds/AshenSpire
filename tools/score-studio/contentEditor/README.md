@@ -34,6 +34,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `options`: a fixed list (unchanged behaviour), or `from`: a source.
   - With `from`, a stored value missing from the list still shows, marked red.
   - With `from` and `omitEmpty` or `allowEmpty`, a blank choice removes the key.
+  - `optionLabels`: a dot path in the entry to a `{ value: name }` map; each option shows its name.
 - `numberOrToken`: a number, or a token picked from `tokens`.
   - Anything else turns red and is not written.
   - A stored token missing from the list turns red.
@@ -51,7 +52,10 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 ### Field options
 
 - `alsoWrites`: dot paths that get the same value whenever this top-level field is edited.
-  - The card `staminaCost` field lists `cost`, so the form edits one cost and both keys match.
+- `chargedCost: { file }`: the field edits the card field the game charges, named in that rules file.
+  - Its path, label and `alsoWrites` come from the rules (`chargedCostField.js`).
+  - Every other cost field gets the same value, so the fields never disagree.
+  - The Card costs section edits those rules (`content/source/balanceCardCharge.json`).
 
 ### Section options
 
