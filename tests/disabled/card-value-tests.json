@@ -150,9 +150,6 @@
     "tests/spell-defense.test.mjs": [
       "upcast protection keeps its stack total and the faces read Gain N Poise"
     ],
-    "tests/stance-paced-hud.test.mjs": [
-      "a paused display capture retains the painted quote and ordered hand instances"
-    ],
     "tests/subclass-card-generator.test.mjs": [
       "charge and conditional projections are priced, and spending an enemy status is not rewarded as cleansing"
     ],
