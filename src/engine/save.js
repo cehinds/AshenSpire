@@ -372,14 +372,15 @@ function noteFeatureUpgrades(run, upgrades)
   }
 }
 
-// newerRunSchemaVersion(json) → the save's schemaVersion when a NEWER build
-// wrote it, else null. Corrupt JSON is null here: it is refused and archived by
-// the ordinary door, which names why.
+// True when a newer build wrote this parsed run's schema.
 function newerSchema(parsed)
 {
   return Number.isInteger(parsed.schemaVersion) && parsed.schemaVersion > RUN_SCHEMA_VERSION;
 }
 
+// newerRunSchemaVersion(json) → the save's schemaVersion when a NEWER build
+// wrote it, else null. Corrupt JSON is null here: it is refused and archived by
+// the ordinary door, which names why.
 function newerRunSchemaVersion(json) {
   let v;
   try { v = JSON.parse(json)?.schemaVersion; } catch { return null; }
