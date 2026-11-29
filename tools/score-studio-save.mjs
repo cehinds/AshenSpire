@@ -20,6 +20,7 @@ import {
   StudioSaveHeaderKeys,
   StableJson,
 } from './score-studio/studioSaveFiles.js';
+import { ResolveContentEntries } from './lib/content-templates.mjs';
 
 export const DEFAULT_SCORING_PATH = 'content/source/scoring.json';
 export const DEFAULT_ART_LAYERS_PATH = 'content/source/cardArtLayers.json';
@@ -283,7 +284,9 @@ function saveSubclassCatalogLocked(rootDir, { catalog, rebuild, env }) {
   const corePath = 'games/ashenspire/packs/core/cards.json';
   const coreCards = json(corePath);
   const classesPath = 'content/source/classes.json', classes = json(classesPath);
-  const allCards = [...sourceCards.values()].flat().concat(coreCards);
+  // Checks see the cards as the game does; the write below keeps the authored rows.
+  const resolvedCore = ResolveContentEntries(corePath, coreCards, root);
+  const allCards = [...sourceCards.values()].flat().concat(resolvedCore);
   const registries = {
     cards: new Set([...allCards, ...catalog.cards].map(card => card.id)), classes: new Set(classes.map(row => row.id)), scripts: new Set(),
     ...Object.fromEntries(['statuses', 'stances', 'keywords'].map(kind => [kind, new Set(json(`content/source/${kind}.json`).map(row => row.id))])),

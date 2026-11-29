@@ -9,7 +9,7 @@ Status: approved list (owner). A checker marked (built) runs from its `suites` e
   - `check`: which checker runs it.
   - `configs`: which game JSON files it reads (paths, so a moved file is one edit).
   - `criteria`: the success rule (seeds, limits, tolerances, which classes or files).
-  - `on`, `lane` (core, discovered, slow), `category`, `$note`.
+  - `on`, `lane` (core or discovered; a slow lane is not built yet), `category`, `$note`.
 - No expected number is typed in a test. Expected values come from the same JSON the game reads.
 - Adding a test is a new entry. Removing one is deleting the entry.
 
@@ -29,7 +29,7 @@ Status: approved list (owner). A checker marked (built) runs from its `suites` e
 | 10 | `textKeysResolve` | Every text key the game uses has a row in `uiStrings.csv`. | `uiStrings.csv` | source folders |
 | 11 | `contentFilesValid` | Every content JSON parses, matches its schema, and each number has a `$note`. | `content/source/*.json` | files |
 | 12 | `fightsFinish` | Headless fights for each class end without a crash within a turn limit. | classes, enemies | seeds, turn limit |
-| 13 | `balanceBands` | Simulated win rates per class stay inside bands (slow lane). | sim config | seeds, bands |
+| 13 | `balanceBands` | Simulated win rates per class stay inside bands. Needs a slow lane, not built yet. | sim config | seeds, bands |
 | 14 | `toolsIndexed` | `tools/README.md` names every tool (kept from today). | `tools/README.md` | none |
 
 ## Plan after approval

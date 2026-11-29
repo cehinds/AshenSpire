@@ -19,6 +19,7 @@ import {
 } from '../src/config/extendsMerge.js';
 import {
     CONTENT_TEMPLATES_PATH,
+    ReadResolvedContent,
     ResolveContentEntries,
 } from '../tools/lib/content-templates.mjs';
 import {
@@ -145,6 +146,22 @@ test('templated card and relic entries resolve through the content files', () =>
             assert.deepEqual(resolved[key], value, `${path} ${key}`);
         }
     }
+});
+
+test('ReadResolvedContent reads a templated file the way the build sees it', () =>
+{
+    const root = mkdtempSync(join(tmpdir(), 'content-templates-read-'));
+    cpSync(join(ROOT, CONTENT_TEMPLATES_PATH), join(root, CONTENT_TEMPLATES_PATH));
+    for (const { path, entries } of CASES.templatedFiles)
+    {
+        writeJson(join(root, path), entries);
+        const expected = ResolveContentEntries(path, entries, root);
+        assert.deepEqual(ReadResolvedContent(path, root), expected, path);
+    }
+    rmSync(root, {
+        recursive: true,
+        force: true,
+    });
 });
 
 test('files no kind names and entries without extends pass through untouched', () =>

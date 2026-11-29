@@ -1,0 +1,27 @@
+{
+  "$note": "Files that may read a templated content file raw: they write it back, or test the authored form itself. Every other reader goes through ReadResolvedContent or ResolveContentEntries.",
+  "roots": [
+    "tools",
+    "tests"
+  ],
+  "extensions": [
+    ".mjs",
+    ".js"
+  ],
+  "skipFolders": [
+    "node_modules",
+    "fixtures",
+    "attic"
+  ],
+  "rawReadCall": "\\b(JSON\\.parse|read|json|readJson|readFile|readFileSync)\\(",
+  "pathHints": [
+    "('relics')",
+    "'enemies', "
+  ],
+  "rawReaders": {
+    "tests/enemy-projection.test.mjs": "breaks one authored sheet on purpose to test the sheet checks",
+    "tests/subclass-catalog-export.test.mjs": "checks the exact rows the Studio export writes back",
+    "tests/enemy-sheets.test.mjs": "edits sheets in a scratch pack and checks the files the tool writes back"
+  },
+  "resolverCall": "\\b(ReadResolvedContent|ResolveContentEntries|ResolveContentEntry)\\("
+}

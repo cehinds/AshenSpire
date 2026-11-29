@@ -368,7 +368,8 @@
       "shardLimitMinutes": "Minutes one discovered shard may run before it is stopped and its output printed, so a hung test is named before the CI job timeout cuts it silently.",
       "windowsTestConcurrency": "Test files node --test runs at once on Windows, so simulation files that spawn CPU-heavy processes stay inside their own deadlines.",
       "lanes": "Closed file lists, each file with its reason. A listed file that is gone fails tests/run-node-lanes.test.mjs.",
-      "suiteFailNamesShown": "Failing item names one data-driven suite line names in the core lane before it says how many more failed."
+      "suiteFailNamesShown": "Failing item names one data-driven suite line names in the core lane before it says how many more failed.",
+      "shards": "Discovered-test shards per workflow job, each \"index/count\". tools/test-matrix.mjs turns them into the job matrix; tests/run-node-lanes.test.mjs checks they cover the corpus once per platform."
     },
     "discovery": {
       "suffix": ".test.mjs",
@@ -406,7 +407,56 @@
         "tools/bundle.test.mjs": "runs the real bundler against temporary checkouts for several minutes; ci.yml runs it as its own job, `parse-gate`"
       }
     },
-    "suiteFailNamesShown": 5
+    "suiteFailNamesShown": 5,
+    "shards": {
+      "$note": {
+        "tests-discovered": "tests.yml discovered (ubuntu-latest, slow files excluded). The old 4/6 group and its 10/12 subgroup hit the subprocess limit, so they split.",
+        "ci-test-discovered": "ci.yml test-discovered, per runner. Windows excludes the slow files, which run one per job from lanes.slow; its 6/8 group split after twice hitting the subprocess limit."
+      },
+      "tests-discovered": [
+        "0/6",
+        "1/6",
+        "2/6",
+        "3/6",
+        "4/12",
+        "10/24",
+        "22/24",
+        "5/6"
+      ],
+      "ci-test-discovered": {
+        "ubuntu-latest": [
+          "0/8",
+          "1/8",
+          "2/8",
+          "3/8",
+          "4/8",
+          "5/8",
+          "6/8",
+          "7/8"
+        ],
+        "macos-latest": [
+          "0/8",
+          "1/8",
+          "2/8",
+          "3/8",
+          "4/8",
+          "5/8",
+          "6/8",
+          "7/8"
+        ],
+        "windows-latest": [
+          "0/8",
+          "1/8",
+          "2/8",
+          "3/8",
+          "4/8",
+          "5/8",
+          "6/16",
+          "14/16",
+          "7/8"
+        ]
+      }
+    }
   },
   "suites": {
     "$note": "Data-driven tests. Each entry names a checker in tests/checkers/index.mjs, the files it reads (`configs`, repo paths or globs) and its success rule (`criteria`). `lane` core runs in tests/run-node.mjs, discovered in tests/data-driven.test.mjs. Set `on: false` and a `reason` to switch one off; `criteria.off` maps one checked item to the reason it is off. Hand-edited; a refresh keeps the block.",
@@ -3997,8 +4047,10 @@
       "tests": {
         "an off suite is reported as skipped with its reason": true,
         "an unknown checker or missing config fails naming the suite": true,
-        "an item listed in criteria.off is skipped with its reason, not failed": true,
-        "every committed suite names a known checker and a lane, with a fail-line cap": true
+        "${runnerCase.name} fails naming the suite": true,
+        "a suite with an unknown or missing lane runs in the core lane only, where it fails": true,
+        "an item listed in criteria.off is skipped with its reason and not counted": true,
+        "every committed suite names a known checker, a known lane and a category": true
       }
     },
     "tests/choice-modal.test.mjs": {
@@ -6938,6 +6990,8 @@
         "every section has a unique id, a label, and one file or folder the owner may edit": true,
         "every entry group of a file section points at data that is in the file": true,
         "every named field set exists and every field type has a renderer": true,
+        "every list value provider and option source a section names resolves": true,
+        "a section with list value providers fills every token of its list value": true,
         "the toolbar buttons, their classes and the check lock name only known things": true,
         "every API route sits under the API prefix": true
       }
@@ -7175,11 +7229,28 @@
         "the token picker offers what code passes first, then tokens other forms use": true
       }
     },
+    "tests/content-entries.test.mjs": {
+      "category": "content",
+      "$note": "Studio entries read and write their own item, even when its key holds dots (a file path).",
+      "on": true,
+      "tests": {
+        "an entry of an object-keyed section reads and writes the item under its own key": true
+      }
+    },
     "tests/content-expansion-equipment.test.mjs": {
       "category": "content",
       "$note": "Step 12: an art path ships when art-manifest.json lists it, not when a tree",
       "on": true,
       "tests": {}
+    },
+    "tests/content-template-readers.test.mjs": {
+      "category": "content",
+      "$note": "Every tool and test that reads a templated content file sees what the game sees, extends filled in.",
+      "on": true,
+      "tests": {
+        "no tool or test reads a templated content file raw unless it is listed": true,
+        "every listed raw reader still exists and still reads raw": true
+      }
     },
     "tests/content-templates.test.mjs": {
       "category": "content",
@@ -7190,6 +7261,7 @@
         "${found.name} fails with the message from templates.json": true,
         "every template in templates.json resolves with no problem": true,
         "templated card and relic entries resolve through the content files": true,
+        "ReadResolvedContent reads a templated file the way the build sees it": true,
         "files no kind names and entries without extends pass through untouched": true,
         "a templated enemy sheet builds a row and keeps its short form on write": true
       }
@@ -10553,7 +10625,9 @@
         "every ART_REPO_TOKEN in a workflow_run workflow also requires a same-repository head": true,
         "every ci.yml checkout fetches art before tools or matches the reviewed headless declaration": true,
         "known-bad: the art-fetch ordering guard sees inline and block-scalar tool steps before the fetch": true,
-        "the art-free simulation declaration rejects any unreviewed job or executable change": true
+        "the art-free simulation declaration rejects any unreviewed job or executable change": true,
+        "the art-free simulation matrix is the reviewed slow lane in tests/registry.json": true,
+        "the art-free shard plan declaration rejects any unreviewed executable change": true
       }
     },
     "tests/finesse-face-weight-2026-11-18.test.mjs": {
@@ -16416,6 +16490,8 @@
         "actual link group runs only the original link verdict, and unknown remains red": true,
         "both workflow matrices execute all discovery shards and both selftest groups under unchanged bounds": true,
         "the configured discovery shards and isolated jobs cover the real corpus once per platform": true,
+        "a registry shard list that drops a CI shard, or a slow file, fails the coverage check": true,
+        "a registry shard list that drops or repeats a Dev shard fails the coverage check": true,
         "the split Dev shard covers every index of its parent exactly once": true,
         "the split Windows shard covers every index of its parent exactly once": true,
         "browser layout and startup matrices retain every shard with an independent twenty-minute bound": true,
@@ -16752,6 +16828,15 @@
         "outside Properties the column beside the card holds the view fields only when the composition root draws some": true,
         "the dock requires a selectCard callback instead of writing the active card itself": true,
         "filters that hide the active card keep it active; one notice with Clear brings its tile back": true
+      }
+    },
+    "tests/score-studio-face-amount.test.mjs": {
+      "category": "tooling",
+      "$note": "Owner rule: the Studio number is the card's own number, with no hidden multiplier.",
+      "on": true,
+      "tests": {
+        "a Necrotic card box shows its own amount, without the element stage": true,
+        "every typed Necrotic amount round-trips through the stored authored amount": true
       }
     },
     "tests/score-studio-focused-controller.test.mjs": {

@@ -6,10 +6,11 @@ import { copyDeckList, groupedDeckCards, groupedDeckItems, removeSelectedItemsFr
 import { withKitDom } from './helpers/dom.mjs';
 import { removeSelectedCardsFromDeck } from '../tools/score-studio/cardSelection.js';
 import { GenerateSubclassCatalog } from '../src/model/subclassCardGenerator.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 function generatedState() {
   const catalog = GenerateSubclassCatalog({ seed: 'deck-catalog' });
-  const base = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+  const base = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
   return { cards: [...base, ...catalog.cards], items: [],
     customClasses: [], customDecks: catalog.lists.map(list => ({ id: `subclass-list.${list.id}`, name: list.name, assignedClassId: list.classId, cardIds: list.cardIds, itemKeys: [] })) };
 }
