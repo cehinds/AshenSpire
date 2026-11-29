@@ -9,7 +9,12 @@
       {
         "id": "chill"
       }
-    ]
+    ],
+    "words": {
+      "$note": "Metadata, never an option.",
+      "burn": "burning",
+      "chill": "chilled"
+    }
   },
   "section": {
     "id": "statusList",
@@ -33,6 +38,11 @@
     "prefix": "{values.",
     "suffix": "}"
   },
+  "wordsPath": "words",
+  "wordKeys": [
+    "burn",
+    "chill"
+  ],
   "fixedOptions": [
     "low",
     "high"
