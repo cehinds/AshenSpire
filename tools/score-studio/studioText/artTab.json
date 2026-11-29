@@ -1,0 +1,25 @@
+{
+  "$note": "Words of Score Studio's Art & Layers tab: the layer stack, the live preview and the cutout asset list.",
+  "layers": {
+    "$note": "The layer stack section: its target switch, buttons and description.",
+    "heading": "Procedural Layer Stack & Priority",
+    "target": "Art layer target",
+    "targetCards": "Combat Cards",
+    "targetItems": "Equipment & Relics",
+    "add": "+ Add Layer",
+    "save": "Save Layers to Repo",
+    "download": "Download JSON",
+    "description": "Assign PNG assets to card components, set priority match rules (tag, school, status, type, or default), reorder Z-index layers, and adjust position, scale, opacity, and blend mode. Changes reflect live on the selected card and gallery."
+  },
+  "preview": {
+    "$note": "The live preview section and its card picker.",
+    "heading": "Live Layered Preview",
+    "card": "Preview card"
+  },
+  "assets": {
+    "$note": "The cutout asset section; the asset count sits between the heading and its closing bracket.",
+    "heading": "Available Cutout Assets (",
+    "headingEnd": ")",
+    "searchPlaceholder": "Filter PNG assets (e.g. burn, venom, shield, background)..."
+  }
+}
