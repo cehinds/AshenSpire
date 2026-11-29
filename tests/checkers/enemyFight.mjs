@@ -1,7 +1,11 @@
 // tests/checkers/enemyFight.mjs — what a fight's enemy holds, and what its JSON row says.
 // Level and HP come from the JSON tables alone; attributes and cards from the profile functions.
 
-import { characterSettings, enemyFightLevel } from '../../engine/kernel/gameConfig.js';
+import {
+  characterSettings,
+  enemyFightLevel,
+  EnemyLevelRange,
+} from '../../engine/kernel/gameConfig.js';
 import { EnemyDefinitionOf } from '../../src/model/enemyMoveSet.js';
 import { gameContent } from '../../src/model/gameProfile.js';
 import {
@@ -63,10 +67,28 @@ function fightDeck(combat, enemy)
   });
 }
 
-export function EnemyFightFields(combat, enemy)
+function clampsToRange(combat)
+{
+  const settings = characterSettings(combat.gameProfile.modules);
+  return settings.enemyLevelScaling?.levelRange === EnemyLevelRange.clamp;
+}
+
+// Under levelRange clamp the fought level lies in the sheet's levelProfile range; else unchecked.
+function levelInSheetRange(combat, row, level)
+{
+  if (!clampsToRange(combat))
+  {
+    return null;
+  }
+  const range = row.levelProfile;
+  return level >= range.min && level <= range.max;
+}
+
+export function EnemyFightFields(combat, enemy, row)
 {
   return {
     level: enemy.level,
+    levelInRange: levelInSheetRange(combat, row, enemy.level),
     hp: enemy.maxHp,
     attributes: enemy.attributes,
     cards: sortedCards([
@@ -106,8 +128,12 @@ export function ExpectedEnemy(combat, enemy, row, point)
       attributes: enemy.attributes,
     },
   });
+  const levelInRange = clampsToRange(combat)
+    ? true
+    : null;
   return {
     level: numbers.level,
+    levelInRange,
     hp: numbers.hp,
     attributes: ratings.attributes,
     cards: sortedCards([
