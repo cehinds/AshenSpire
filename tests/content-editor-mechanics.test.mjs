@@ -80,6 +80,8 @@ const RULES_PATH = 'rules';
 const DEFENSE_FAMILY = 'defense';
 const MODIFIERS_FAMILY = 'modifiers';
 const INPUT_EVENT = 'input';
+const ARIA_ATTRIBUTE = 'aria-label';
+const ARIA_SELECTOR = `[${ARIA_ATTRIBUTE}]`;
 
 function storeWith(files)
 {
@@ -601,4 +603,26 @@ test('Remove refuses a feature that another family needs', async () =>
     const words = { names: needer.name ?? needer.id };
     const expected = FillTemplate(UI_CONFIG.mechanics.text.removeNeededBy, words);
     assert.equal(panels.message, expected);
+});
+
+test('a part field that names its type saves a number, and its blankIs when emptied', () =>
+{
+    const burn = readRepoJson(`${FEATURES_FOLDER}/damageOverTime/burn.json`);
+    const capPath = 'parts.coreElement.cap';
+    const capSpec = burn.fields[capPath];
+    const partsField = MECHANICS_SECTION.fields.find((field) => field.type === PARTS_TYPE);
+    withRenderers((renderers) =>
+    {
+        const { changes, context } = renderContext(burn, PARTS_PATH);
+        const control = renderers[PARTS_TYPE].Control(partsField, burn.parts, context);
+        const input = [...control.querySelectorAll(ARIA_SELECTOR)]
+            .find((node) => node.getAttribute(ARIA_ATTRIBUTE) === capSpec.label);
+        assert.equal(input.getAttribute('type'), capSpec.type);
+        input.value = '3';
+        input.dispatchEvent(new Event(INPUT_EVENT));
+        assert.equal(changes.at(-1).coreElement.cap, 3);
+        input.value = '';
+        input.dispatchEvent(new Event(INPUT_EVENT));
+        assert.equal(changes.at(-1).coreElement.cap, capSpec.blankIs);
+    });
 });

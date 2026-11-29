@@ -4,7 +4,7 @@ import { LoadEntries } from './contentEntries.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { Button, El } from './dom.js';
 import { EntryList } from './entryList.js';
-import { CloneJson, GetFieldValue, SetFieldValue } from './fieldPaths.js';
+import { CloneJson, GetFieldValue, SetFieldWithMirrors } from './fieldPaths.js';
 import { RenderField } from './fieldRenderers.js';
 import { RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
@@ -273,7 +273,7 @@ export class ContentSection
             this.AfterChange();
             return;
         }
-        SetFieldValue(entry.Read(), field.path, value);
+        SetFieldWithMirrors(entry.Read(), field, value);
         this.store.MarkChanged(entry.file);
         this.AfterChange();
     }

@@ -262,14 +262,12 @@
         ]
       },
       {
-        "path": "cost",
-        "label": "Cost",
-        "type": "number"
-      },
-      {
         "path": "staminaCost",
-        "label": "Stamina",
-        "type": "number"
+        "label": "SP Cost",
+        "type": "number",
+        "alsoWrites": [
+          "cost"
+        ]
       },
       {
         "path": "manaCost",
@@ -797,6 +795,12 @@
       "extends": "mechanicsFolder",
       "label": "Mechanics: Modifiers",
       "folder": "content/source/features/modifiers"
+    },
+    {
+      "id": "mechanicsDamageOverTime",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Damage over time",
+      "folder": "content/source/features/damageOverTime"
     },
     {
       "id": "wording",

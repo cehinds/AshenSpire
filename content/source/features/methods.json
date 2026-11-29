@@ -72,6 +72,13 @@
       "params": {},
       "runs": "src/engine/statuses.js removeStatus"
     },
+    "fadeByDecay": {
+      "kind": "lifecycle",
+      "label": "Fade by the shared decay",
+      "sentence": "lose {feature} by the shared decay amount",
+      "params": {},
+      "runs": "src/engine/statuses.js decayAtTurnStart"
+    },
     "stackPool": {
       "kind": "lifecycle",
       "label": "Stacks fill a pool",
@@ -189,6 +196,56 @@
       "sentence": "empower the next setup payoff",
       "params": {},
       "runs": "src/content/combatDefenseEffects.js prepared"
+    },
+    "loseHpPerStack": {
+      "kind": "op",
+      "label": "Lose HP per stack",
+      "sentence": "lose HP equal to its {feature} stacks, past Block",
+      "params": {},
+      "runs": "engine/runtime/ops.json loseHp"
+    },
+    "healPerStack": {
+      "kind": "op",
+      "label": "Heal per stack",
+      "sentence": "heal HP equal to its {feature} stacks",
+      "params": {},
+      "runs": "engine/runtime/ops.json heal"
+    },
+    "drainWard": {
+      "kind": "op",
+      "label": "Drain Ward",
+      "sentence": "its Ward loses {amount} under the newer reaction rules",
+      "params": {
+        "amount": "number"
+      },
+      "runs": "src/engine/triggers.js fireOwnerHooks"
+    },
+    "countDownTurns": {
+      "kind": "lifecycle",
+      "label": "Count down turns",
+      "sentence": "one of its {turns} turns passes, and with none left it loses all {feature}",
+      "params": {
+        "turns": "number"
+      },
+      "runs": "src/engine/statuses.js decayAtTurnStart"
+    },
+    "restartTurns": {
+      "kind": "lifecycle",
+      "label": "Restart the turn count",
+      "sentence": "its {turns} turns start again",
+      "params": {
+        "turns": "number"
+      },
+      "runs": "src/engine/statuses.js applyStatus"
+    },
+    "explodeChance": {
+      "kind": "op",
+      "label": "Chance to explode",
+      "sentence": "{percent}% chance per stack that it explodes, hurting its allies for its stacks and clearing {feature}",
+      "params": {
+        "percent": "number"
+      },
+      "runs": "src/engine/elementIdentity.js ElementTurnStart"
     }
   },
   "quantities": {
