@@ -31,11 +31,173 @@ const esc = (s) =>
         /[&<>"']/g,
         (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]),
     );
-const BUILTIN_CLASSES = Object.freeze(['reaver', 'starseer', 'rogue', 'herald', 'colorless']);
+const SHARED_CLASS_ID = 'colorless';
+const BUILTIN_CLASSES = Object.freeze(
+    [
+        'reaver',
+        'starseer',
+        'rogue',
+        'herald',
+        SHARED_CLASS_ID,
+    ],
+);
 const STUDIO_BUNDLE_FILE_NAME = 'ashenspire-studio-bundle.json';
-const ITEM_DECK_FILTER_ID = 'filter-item-deck';
-const FLAT_MODE = 'flat';
-const ITEMS_TARGET = 'items';
+const ElementId = Object.freeze(
+    {
+        btnAutoBalanceCards: 'btn-auto-balance-cards',
+        btnAutoBalanceItems: 'btn-auto-balance-items',
+        btnBatchGenerateCards: 'btn-batch-generate-cards',
+        btnBatchGenerateItems: 'btn-batch-generate-items',
+        btnCreateClass: 'btn-create-class',
+        btnCreateDeck: 'btn-create-deck',
+        btnCustomDecks: 'btn-custom-decks',
+        btnDecksExportJson: 'btn-decks-export-json',
+        btnDecksSaveRepo: 'btn-decks-save-repo',
+        btnGenRun: 'btn-gen-run',
+        btnRebalApply: 'btn-rebal-apply',
+        btnRebalDefaults: 'btn-rebal-defaults',
+        btnRebalExportJson: 'btn-rebal-export-json',
+        btnRebalSaveRepo: 'btn-rebal-save-repo',
+        customClassesList: 'custom-classes-list',
+        customDecksList: 'custom-decks-list',
+        decksActiveBadge: 'decks-active-badge',
+        decksModal: 'decks-modal',
+        filterDeck: 'filter-deck',
+        filterItemDeck: 'filter-item-deck',
+        genAimMax: 'gen-aim-max',
+        genCardCamp: 'gen-card-camp',
+        genCardClass: 'gen-card-class',
+        genCardEffects: 'gen-card-effects',
+        genCardFields: 'gen-card-fields',
+        genCardRarity: 'gen-card-rarity',
+        genCardSchool: 'gen-card-school',
+        genCardTargeting: 'gen-card-targeting',
+        genCardType: 'gen-card-type',
+        genCount: 'gen-count',
+        genDeck: 'gen-deck',
+        genItemArmourGroup: 'gen-item-armour-group',
+        genItemElement: 'gen-item-element',
+        genItemFields: 'gen-item-fields',
+        genItemKind: 'gen-item-kind',
+        genItemRange: 'gen-item-range',
+        genItemRarity: 'gen-item-rarity',
+        genItemRelicMode: 'gen-item-relic-mode',
+        genItemTraits: 'gen-item-traits',
+        genItemWeaponType: 'gen-item-weapon-type',
+        genNaming: 'gen-naming',
+        genRank: 'gen-rank',
+        genSeed: 'gen-seed',
+        genTargetCards: 'gen-target-cards',
+        genTargetItems: 'gen-target-items',
+        generateModal: 'generate-modal',
+        generateModalTitle: 'generate-modal-title',
+        inputDecksLoadJson: 'input-decks-load-json',
+        inputRebalLoadJson: 'input-rebal-load-json',
+        newClassDesc: 'new-class-desc',
+        newClassHp: 'new-class-hp',
+        newClassName: 'new-class-name',
+        newClassTint: 'new-class-tint',
+        newDeckClass: 'new-deck-class',
+        newDeckFromFilter: 'new-deck-from-filter',
+        newDeckName: 'new-deck-name',
+        newDeckSetActive: 'new-deck-set-active',
+        rebalAimMax: 'rebal-aim-max',
+        rebalCount: 'rebal-count',
+        rebalGenShortage: 'rebal-gen-shortage',
+        rebalMode: 'rebal-mode',
+        rebalNaming: 'rebal-naming',
+        rebalPoolMode: 'rebal-pool-mode',
+        rebalPreviewSummary: 'rebal-preview-summary',
+        rebalRank0: 'rebal-rank-0',
+        rebalRank1: 'rebal-rank-1',
+        rebalRank2: 'rebal-rank-2',
+        rebalRank3: 'rebal-rank-3',
+        rebalRank4: 'rebal-rank-4',
+        rebalRank5: 'rebal-rank-5',
+        rebalRankTotal: 'rebal-rank-total',
+        rebalRankUnit: 'rebal-rank-unit',
+        rebalRarBoss: 'rebal-rar-boss',
+        rebalRarBossWrap: 'rebal-rar-boss-wrap',
+        rebalRarCommon: 'rebal-rar-common',
+        rebalRarRare: 'rebal-rar-rare',
+        rebalRarUncommon: 'rebal-rar-uncommon',
+        rebalRarityTotal: 'rebal-rarity-total',
+        rebalRarityUnit: 'rebal-rarity-unit',
+        rebalScope: 'rebal-scope',
+        rebalSeed: 'rebal-seed',
+        rebalTargetCards: 'rebal-target-cards',
+        rebalTargetItems: 'rebal-target-items',
+        rebalTrimSurplus: 'rebal-trim-surplus',
+        rebalanceModal: 'rebalance-modal',
+        rebalanceModalTitle: 'rebalance-modal-title',
+    },
+);
+const RANK_INPUT_PREFIX = 'rebal-rank-';
+const CHECKED_STANCES_SELECTOR = '#gen-card-stances input:checked';
+const CHECKED_KEYWORDS_SELECTOR = '#gen-card-keywords input:checked';
+const Target = Object.freeze(
+    {
+        cards: 'cards',
+        items: 'items',
+    },
+);
+const ALL_VALUE = 'all';
+const MANAGE_DECKS_VALUE = '__manage__';
+const AUTO_VALUE = 'auto';
+const EMPTY_CLASS_OPTION = 'empty';
+const DEFAULT_REBALANCE_SEED = '42';
+const CUSTOM_DECKS_ENDPOINT = '/__studio/custom-decks';
+const JSON_CONTENT_TYPE = 'application/json';
+const ScopeValue = Object.freeze(
+    {
+        current: 'current',
+        selected: 'selected',
+        filtered: 'filtered',
+    },
+);
+const ScopePrefix = Object.freeze(
+    {
+        class: 'class:',
+        deck: 'deck:',
+        kind: 'kind:',
+    },
+);
+const ItemKind = Object.freeze(
+    {
+        weapon: 'weapon',
+        armour: 'armour',
+        relic: 'relic',
+    },
+);
+const BalanceMode = Object.freeze(
+    {
+        flat: 'flat',
+        percent: 'percent',
+    },
+);
+const CssClass = Object.freeze(
+    {
+        active: 'is-active',
+        hidden: 'hidden',
+        deckRow: 'deck-row-card',
+    },
+);
+const DataSelector = Object.freeze(
+    {
+        deleteClass: '[data-del-class]',
+        assignDeck: '[data-assign-deck]',
+        activeDeck: '[data-active-deck]',
+        addSelected: '[data-add-selected]',
+        exportDeck: '[data-export-deck]',
+        deleteDeck: '[data-del-deck]',
+    },
+);
+const NewClassDefaults = Object.freeze(
+    {
+        tint: '#7aa2f7',
+        maxHp: 76,
+    },
+);
 
 function rebalancedListFileName(target)
 {
@@ -47,17 +209,17 @@ function deckFileName(deckId)
     return `deck-${deckId}.json`;
 }
 
-// The word for the rebalance target ('cards' or 'items') in sentences.
+// The word for the rebalance target (cards or items) in sentences.
 function targetNoun(target)
 {
-    return target === ITEMS_TARGET
+    return target === Target.items
         ? StudioText('toolsDialogs.toolsModal.itemsNoun')
         : StudioText('toolsDialogs.toolsModal.cardsNoun');
 }
 
 function allDecksLabel(selectId)
 {
-    return selectId === ITEM_DECK_FILTER_ID
+    return selectId === ElementId.filterItemDeck
         ? StudioText('toolsDialogs.toolsModal.allItems')
         : StudioText('toolsDialogs.toolsModal.allCards');
 }
@@ -91,7 +253,7 @@ function deckOptionLabel(deck)
 
 function quotaSumText(mode, sum)
 {
-    return mode === FLAT_MODE
+    return mode === BalanceMode.flat
         ? StudioText('toolsDialogs.toolsModal.sumFlat', { sum })
         : StudioText('toolsDialogs.toolsModal.sumPercent', { sum });
 }
@@ -211,7 +373,7 @@ function addedSelectedText(addedCard, addedItem, deckName)
 
 export function downloadJsonFile(filename, data)
 {
-    const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: JSON_CONTENT_TYPE });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = filename;
@@ -238,8 +400,8 @@ export function initStudioToolsModals(ctx)
         studioCardOverrides,
     } = ctx;
 
-    let rebalTarget = 'cards'; // 'cards' | 'items'
-    let genTarget = 'cards'; // 'cards' | 'items'
+    let rebalTarget = Target.cards;
+    let genTarget = Target.cards;
     let balanceSelection = new Set();
     let balanceItemSelection = new Set();
     let focusedRebalanceUi = null;
@@ -279,7 +441,7 @@ export function initStudioToolsModals(ctx)
 
     function populateWeaponTypeOptions()
     {
-        const sel = document.getElementById('gen-item-weapon-type');
+        const sel = document.getElementById(ElementId.genItemWeaponType);
         if (!sel || sel.options.length > 1)
         {
             return;
@@ -308,7 +470,9 @@ export function initStudioToolsModals(ctx)
             sel.innerHTML = '';
             if (includeAuto)
             {
-                sel.append(new Option(autoLabel, includeAuto === 'empty' ? '' : 'auto'));
+                sel.append(
+                    new Option(autoLabel, includeAuto === EMPTY_CLASS_OPTION ? '' : AUTO_VALUE),
+                );
             }
             for (const c of classes)
             {
@@ -325,8 +489,12 @@ export function initStudioToolsModals(ctx)
                 sel.value = prev;
             }
         };
-        fillClass('gen-card-class', true, StudioText('toolsDialogs.toolsModal.classAuto'));
-        fillClass('new-deck-class', 'empty', StudioText('toolsDialogs.toolsModal.classUnassigned'));
+        fillClass(ElementId.genCardClass, true, StudioText('toolsDialogs.toolsModal.classAuto'));
+        fillClass(
+            ElementId.newDeckClass,
+            EMPTY_CLASS_OPTION,
+            StudioText('toolsDialogs.toolsModal.classUnassigned'),
+        );
 
         const fillDecks = (id, noneLabel) =>
         {
@@ -337,7 +505,7 @@ export function initStudioToolsModals(ctx)
             }
             const prev = sel.value;
             sel.innerHTML = '';
-            sel.append(new Option(noneLabel, id === 'filter-deck' ? 'all' : ''));
+            sel.append(new Option(noneLabel, id === ElementId.filterDeck ? ALL_VALUE : ''));
             for (const d of state.customDecks || [])
             {
                 if (resolveStudioDeck(state, d.id)?.readOnly)
@@ -351,8 +519,8 @@ export function initStudioToolsModals(ctx)
                 sel.value = prev;
             }
         };
-        fillDecks('gen-deck', StudioText('toolsDialogs.toolsModal.deckNone'));
-        for (const id of ['filter-deck', 'filter-item-deck'])
+        fillDecks(ElementId.genDeck, StudioText('toolsDialogs.toolsModal.deckNone'));
+        for (const id of [ElementId.filterDeck, ElementId.filterItemDeck])
         {
             const select = document.getElementById(id);
             if (!select)
@@ -365,7 +533,7 @@ export function initStudioToolsModals(ctx)
             for (const row of deckCatalogOptions(state))
             {
                 const option = new Option(
-                    row.value === 'all'
+                    row.value === ALL_VALUE
                         ? allDecksLabel(id)
                         : row.label,
                     row.value,
@@ -389,15 +557,15 @@ export function initStudioToolsModals(ctx)
             const actions = document.createElement('optgroup');
             actions.label = StudioText('toolsDialogs.toolsModal.actionsGroup');
             actions.append(
-                new Option(StudioText('toolsDialogs.toolsModal.manageDecks'), '__manage__'),
+                new Option(StudioText('toolsDialogs.toolsModal.manageDecks'), MANAGE_DECKS_VALUE),
             );
             select.append(actions);
             select.value = [...select.options].some(option => option.value === previous)
                 ? previous
-                : 'all';
-            if (select.value === '__manage__')
+                : ALL_VALUE;
+            if (select.value === MANAGE_DECKS_VALUE)
             {
-                select.value = 'all';
+                select.value = ALL_VALUE;
             }
             select.dataset.previousDeckValue = select.value;
         }
@@ -426,9 +594,9 @@ export function initStudioToolsModals(ctx)
         }
         try
         {
-            const r = await fetch('/__studio/custom-decks', {
+            const r = await fetch(CUSTOM_DECKS_ENDPOINT, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': JSON_CONTENT_TYPE },
                 body: JSON.stringify({ path, bundle }),
             });
             const data = await r.json();
@@ -609,14 +777,14 @@ export function initStudioToolsModals(ctx)
     // -------------------------------------------------------------------------
     function populateRebalanceScopes()
     {
-        const sel = document.getElementById('rebal-scope');
+        const sel = document.getElementById(ElementId.rebalScope);
         if (!sel)
         {
             return;
         }
         const prev = sel.value;
         sel.innerHTML = '';
-        if (rebalTarget === 'cards')
+        if (rebalTarget === Target.cards)
         {
             const current = state.cards.find(card => card.id === state.selectedCardId);
             if (current)
@@ -626,7 +794,7 @@ export function initStudioToolsModals(ctx)
                         'toolsDialogs.toolsModal.scopeCurrentCard',
                         { name: current.name },
                     ),
-                    'current',
+                    ScopeValue.current,
                 ));
             }
             if (balanceSelection.size)
@@ -636,7 +804,7 @@ export function initStudioToolsModals(ctx)
                         'toolsDialogs.toolsModal.scopeSelectedCards',
                         { count: balanceSelection.size },
                     ),
-                    'selected',
+                    ScopeValue.selected,
                 ));
             }
             sel.append(new Option(
@@ -644,7 +812,7 @@ export function initStudioToolsModals(ctx)
                     'toolsDialogs.toolsModal.scopeAllCards',
                     { count: state.cards.length },
                 ),
-                'all',
+                ALL_VALUE,
             ));
             sel.append(
                 new Option(
@@ -652,7 +820,7 @@ export function initStudioToolsModals(ctx)
                         'toolsDialogs.toolsModal.scopeFiltered',
                         { count: getFilteredCards().length },
                     ),
-                    'filtered',
+                    ScopeValue.filtered,
                 ),
             );
             const activeDeck = (state.customDecks || []).find((d) => d.isActiveDeckList);
@@ -667,14 +835,14 @@ export function initStudioToolsModals(ctx)
                                 count: activeDeck.cardIds.length,
                             },
                         ),
-                        `deck:${activeDeck.id}`,
+                        `${ScopePrefix.deck}${activeDeck.id}`,
                     ),
                 );
             }
             for (const c of allClassOptions())
             {
                 const cnt =
-                    state.cards.filter((card) => (card.class || 'colorless') === c.id).length;
+                    state.cards.filter((card) => (card.class || SHARED_CLASS_ID) === c.id).length;
                 sel.append(new Option(
                     StudioText(
                         'toolsDialogs.toolsModal.scopeClass',
@@ -683,7 +851,7 @@ export function initStudioToolsModals(ctx)
                             count: cnt,
                         },
                     ),
-                    `class:${c.id}`,
+                    `${ScopePrefix.class}${c.id}`,
                 ));
             }
             for (const d of state.customDecks || [])
@@ -701,7 +869,7 @@ export function initStudioToolsModals(ctx)
                                 count: d.cardIds.length,
                             },
                         ),
-                        `deck:${d.id}`,
+                        `${ScopePrefix.deck}${d.id}`,
                     ),
                 );
             }
@@ -717,7 +885,7 @@ export function initStudioToolsModals(ctx)
                         'toolsDialogs.toolsModal.scopeCurrentItem',
                         { name: current.name },
                     ),
-                    'current',
+                    ScopeValue.current,
                 ));
             }
             sel.append(new Option(
@@ -725,7 +893,7 @@ export function initStudioToolsModals(ctx)
                     'toolsDialogs.toolsModal.scopeAllItems',
                     { count: state.items.length },
                 ),
-                'all',
+                ALL_VALUE,
             ));
             if (balanceItemSelection.size)
             {
@@ -734,7 +902,7 @@ export function initStudioToolsModals(ctx)
                         'toolsDialogs.toolsModal.scopeSelectedItems',
                         { count: balanceItemSelection.size },
                     ),
-                    'selected',
+                    ScopeValue.selected,
                 ));
             }
             sel.append(
@@ -743,34 +911,34 @@ export function initStudioToolsModals(ctx)
                         'toolsDialogs.toolsModal.scopeFiltered',
                         { count: getFilteredItems().length },
                     ),
-                    'filtered',
+                    ScopeValue.filtered,
                 ),
             );
             sel.append(
                 new Option(
                     StudioText(
                         'toolsDialogs.toolsModal.scopeWeapons',
-                        { count: kindCount('weapon') },
+                        { count: kindCount(ItemKind.weapon) },
                     ),
-                    'kind:weapon',
+                    `${ScopePrefix.kind}${ItemKind.weapon}`,
                 ),
             );
             sel.append(
                 new Option(
                     StudioText(
                         'toolsDialogs.toolsModal.scopeArmours',
-                        { count: kindCount('armour') },
+                        { count: kindCount(ItemKind.armour) },
                     ),
-                    'kind:armour',
+                    `${ScopePrefix.kind}${ItemKind.armour}`,
                 ),
             );
             sel.append(
                 new Option(
                     StudioText(
                         'toolsDialogs.toolsModal.scopeRelics',
-                        { count: kindCount('relic') },
+                        { count: kindCount(ItemKind.relic) },
                     ),
-                    'kind:relic',
+                    `${ScopePrefix.kind}${ItemKind.relic}`,
                 ),
             );
             for (const d of state.customDecks || [])
@@ -784,7 +952,7 @@ export function initStudioToolsModals(ctx)
                                 count: d.itemKeys.length,
                             },
                         ),
-                        `deck:${d.id}`,
+                        `${ScopePrefix.deck}${d.id}`,
                     ),
                 );
             }
@@ -797,54 +965,58 @@ export function initStudioToolsModals(ctx)
 
     function scopedEntriesForRebalance()
     {
-        const scope = document.getElementById('rebal-scope')?.value || 'all';
-        if (rebalTarget === 'cards')
+        const scope = document.getElementById(ElementId.rebalScope)?.value || ALL_VALUE;
+        if (rebalTarget === Target.cards)
         {
-            if (scope === 'current')
+            if (scope === ScopeValue.current)
             {
                 return state.cards.filter(card => card.id === state.selectedCardId);
             }
-            if (scope === 'selected')
+            if (scope === ScopeValue.selected)
             {
                 return state.cards.filter(card => balanceSelection.has(card.id));
             }
-            if (scope === 'filtered')
+            if (scope === ScopeValue.filtered)
             {
                 return getFilteredCards();
             }
-            if (scope.startsWith('class:'))
+            if (scope.startsWith(ScopePrefix.class))
             {
-                const cls = scope.slice(6);
-                return state.cards.filter((c) => (c.class || 'colorless') === cls);
+                const cls = scope.slice(ScopePrefix.class.length);
+                return state.cards.filter((c) => (c.class || SHARED_CLASS_ID) === cls);
             }
-            if (scope.startsWith('deck:'))
+            if (scope.startsWith(ScopePrefix.deck))
             {
-                const deck = (state.customDecks || []).find((d) => d.id === scope.slice(5));
+                const deck = (state.customDecks || []).find((d) =>
+                    d.id === scope.slice(ScopePrefix.deck.length)
+                );
                 const set = new Set(deck?.cardIds || []);
                 return state.cards.filter((c) => set.has(c.id));
             }
             return [...state.cards];
         }
-        if (scope === 'current')
+        if (scope === ScopeValue.current)
         {
             return state.items.filter(item => item.key === state.selectedItemKey);
         }
-        if (scope === 'selected')
+        if (scope === ScopeValue.selected)
         {
             return state.items.filter(item => balanceItemSelection.has(item.key));
         }
-        if (scope === 'filtered')
+        if (scope === ScopeValue.filtered)
         {
             return getFilteredItems();
         }
-        if (scope.startsWith('kind:'))
+        if (scope.startsWith(ScopePrefix.kind))
         {
-            const kind = scope.slice(5);
+            const kind = scope.slice(ScopePrefix.kind.length);
             return state.items.filter((i) => i.kind === kind);
         }
-        if (scope.startsWith('deck:'))
+        if (scope.startsWith(ScopePrefix.deck))
         {
-            const deck = (state.customDecks || []).find((d) => d.id === scope.slice(5));
+            const deck = (state.customDecks || []).find((d) =>
+                d.id === scope.slice(ScopePrefix.deck.length)
+            );
             const set = new Set(deck?.itemKeys || []);
             return state.items.filter((i) => set.has(i.key));
         }
@@ -853,50 +1025,67 @@ export function initStudioToolsModals(ctx)
 
     function loadRebalanceDefaults()
     {
-        const preset = rebalTarget === 'cards'
+        const preset = rebalTarget === Target.cards
             ? DEFAULT_CARD_BALANCE_PRESET
             : DEFAULT_ITEM_BALANCE_PRESET;
-        document.getElementById('rebal-mode').value = preset.mode;
+        document.getElementById(ElementId.rebalMode).value = preset.mode;
         for (let r = 0; r <= 5; r++)
         {
-            document.getElementById(`rebal-rank-${r}`).value = String(preset.ranks[r] ?? 0);
+            document.getElementById(`${RANK_INPUT_PREFIX}${r}`).value = String(
+                preset.ranks[r] ?? 0,
+            );
         }
-        document.getElementById('rebal-rar-common').value = String(preset.rarities.common ?? 0);
-        document.getElementById('rebal-rar-uncommon').value = String(preset.rarities.uncommon ?? 0);
-        document.getElementById('rebal-rar-rare').value = String(preset.rarities.rare ?? 0);
-        document.getElementById('rebal-rar-boss').value = String(preset.rarities.boss ?? 0);
-        document.getElementById('rebal-aim-max').checked = preset.aimMaxCp;
-        document.getElementById('rebal-naming').checked = preset.applyNaming;
-        document.getElementById('rebal-gen-shortage').checked = preset.generateShortage;
-        document.getElementById('rebal-trim-surplus').checked = preset.trimSurplus;
-        document.getElementById('rebal-seed').value = String(preset.seed);
+        document.getElementById(ElementId.rebalRarCommon).value = String(
+            preset.rarities.common ?? 0,
+        );
+        document.getElementById(ElementId.rebalRarUncommon).value = String(
+            preset.rarities.uncommon ?? 0,
+        );
+        document.getElementById(ElementId.rebalRarRare).value = String(preset.rarities.rare ?? 0);
+        document.getElementById(ElementId.rebalRarBoss).value = String(preset.rarities.boss ?? 0);
+        document.getElementById(ElementId.rebalAimMax).checked = preset.aimMaxCp;
+        document.getElementById(ElementId.rebalNaming).checked = preset.applyNaming;
+        document.getElementById(ElementId.rebalGenShortage).checked = preset.generateShortage;
+        document.getElementById(ElementId.rebalTrimSurplus).checked = preset.trimSurplus;
+        document.getElementById(ElementId.rebalSeed).value = String(preset.seed);
         const scoped = scopedEntriesForRebalance();
-        document.getElementById('rebal-count').value = String(Math.max(1, scoped.length));
+        document.getElementById(ElementId.rebalCount).value = String(Math.max(1, scoped.length));
         updateRebalancePreview();
     }
 
     function readRebalanceForm()
     {
-        const mode = document.getElementById('rebal-mode').value === 'flat' ? 'flat' : 'percent';
+        const mode = document.getElementById(ElementId.rebalMode).value === BalanceMode.flat
+            ? BalanceMode.flat
+            : BalanceMode.percent;
         const targetCount = Math.max(
             1,
-            Math.round(Number(document.getElementById('rebal-count').value) || 1),
+            Math.round(Number(document.getElementById(ElementId.rebalCount).value) || 1),
         );
         const rankQuotas = {};
         for (let r = 0; r <= 5; r++)
         {
             rankQuotas[r] = Math.max(
                 0,
-                Number(document.getElementById(`rebal-rank-${r}`).value) || 0,
+                Number(document.getElementById(`${RANK_INPUT_PREFIX}${r}`).value) || 0,
             );
         }
         const rarityQuotas = {
-            common: Math.max(0, Number(document.getElementById('rebal-rar-common').value) || 0),
-            uncommon: Math.max(0, Number(document.getElementById('rebal-rar-uncommon').value) || 0),
-            rare: Math.max(0, Number(document.getElementById('rebal-rar-rare').value) || 0),
-            ...(rebalTarget === 'items'
+            common: Math.max(
+                0,
+                Number(document.getElementById(ElementId.rebalRarCommon).value) || 0,
+            ),
+            uncommon: Math.max(
+                0,
+                Number(document.getElementById(ElementId.rebalRarUncommon).value) || 0,
+            ),
+            rare: Math.max(0, Number(document.getElementById(ElementId.rebalRarRare).value) || 0),
+            ...(rebalTarget === Target.items
                 ? {
-                    boss: Math.max(0, Number(document.getElementById('rebal-rar-boss').value) || 0),
+                    boss: Math.max(
+                        0,
+                        Number(document.getElementById(ElementId.rebalRarBoss).value) || 0,
+                    ),
                 }
                 : {}),
         };
@@ -905,29 +1094,30 @@ export function initStudioToolsModals(ctx)
             targetCount,
             rankQuotas,
             rarityQuotas,
-            aimMaxCp: document.getElementById('rebal-aim-max').checked,
-            applyNaming: document.getElementById('rebal-naming').checked,
-            generateShortage: document.getElementById('rebal-gen-shortage').checked,
-            trimSurplus: document.getElementById('rebal-trim-surplus').checked,
-            seed: document.getElementById('rebal-seed').value.trim() || '42',
+            aimMaxCp: document.getElementById(ElementId.rebalAimMax).checked,
+            applyNaming: document.getElementById(ElementId.rebalNaming).checked,
+            generateShortage: document.getElementById(ElementId.rebalGenShortage).checked,
+            trimSurplus: document.getElementById(ElementId.rebalTrimSurplus).checked,
+            seed: document.getElementById(ElementId.rebalSeed).value.trim()
+                || DEFAULT_REBALANCE_SEED,
         };
     }
 
     function updateRebalancePreview()
     {
-        const selectedScope = ['selected', 'current'].includes(
-            document.getElementById('rebal-scope').value,
+        const selectedScope = [ScopeValue.selected, ScopeValue.current].includes(
+            document.getElementById(ElementId.rebalScope).value,
         );
-        document.getElementById('rebal-count').disabled = selectedScope;
-        document.getElementById('rebal-gen-shortage').disabled = selectedScope;
-        document.getElementById('rebal-trim-surplus').disabled = selectedScope;
+        document.getElementById(ElementId.rebalCount).disabled = selectedScope;
+        document.getElementById(ElementId.rebalGenShortage).disabled = selectedScope;
+        document.getElementById(ElementId.rebalTrimSurplus).disabled = selectedScope;
         if (selectedScope)
         {
-            document.getElementById('rebal-count').value = String(
+            document.getElementById(ElementId.rebalCount).value = String(
                 scopedEntriesForRebalance().length,
             );
-            document.getElementById('rebal-gen-shortage').checked = false;
-            document.getElementById('rebal-trim-surplus').checked = false;
+            document.getElementById(ElementId.rebalGenShortage).checked = false;
+            document.getElementById(ElementId.rebalTrimSurplus).checked = false;
         }
         const cfg = readRebalanceForm();
         const scoped = scopedEntriesForRebalance();
@@ -939,17 +1129,23 @@ export function initStudioToolsModals(ctx)
                 trimSurplus: false,
             });
         }
-        const unit = cfg.mode === 'flat'
+        const unit = cfg.mode === BalanceMode.flat
             ? StudioText('toolsDialogs.toolsModal.unitFlat')
             : StudioText('toolsDialogs.toolsModal.unitPercent');
-        document.getElementById('rebal-rank-unit').textContent = unit;
-        document.getElementById('rebal-rarity-unit').textContent = unit;
+        document.getElementById(ElementId.rebalRankUnit).textContent = unit;
+        document.getElementById(ElementId.rebalRarityUnit).textContent = unit;
         const rankSum = Object.values(cfg.rankQuotas).reduce((a, b) => a + b, 0);
         const rarSum = Object.values(cfg.rarityQuotas).reduce((a, b) => a + b, 0);
-        document.getElementById('rebal-rank-total').textContent = quotaSumText(cfg.mode, rankSum);
-        document.getElementById('rebal-rarity-total').textContent = quotaSumText(cfg.mode, rarSum);
+        document.getElementById(ElementId.rebalRankTotal).textContent = quotaSumText(
+            cfg.mode,
+            rankSum,
+        );
+        document.getElementById(ElementId.rebalRarityTotal).textContent = quotaSumText(
+            cfg.mode,
+            rarSum,
+        );
 
-        const effectiveCount = cfg.mode === 'flat'
+        const effectiveCount = cfg.mode === BalanceMode.flat
             ? Math.max(rankSum, rarSum, cfg.targetCount)
             : cfg.targetCount;
         const rankCounts = ResolveQuotaCounts(cfg.rankQuotas, effectiveCount, cfg.mode);
@@ -1012,7 +1208,7 @@ export function initStudioToolsModals(ctx)
                     ),
             );
         }
-        document.getElementById('rebal-preview-summary').textContent = [
+        document.getElementById(ElementId.rebalPreviewSummary).textContent = [
             StudioText(
                 'toolsDialogs.toolsModal.summaryScope',
                 {
@@ -1035,33 +1231,34 @@ export function initStudioToolsModals(ctx)
 
     function setRebalanceTarget(target)
     {
-        rebalTarget = target === 'items' ? 'items' : 'cards';
-        document.getElementById('rebalance-modal-title').textContent = rebalTarget === 'cards'
-            ? StudioText('toolsDialogs.toolsModal.rebalanceCardsTitle')
-            : StudioText('toolsDialogs.toolsModal.rebalanceItemsTitle');
-        document.getElementById('rebal-target-cards').classList.toggle(
-            'is-active',
-            rebalTarget === 'cards',
+        rebalTarget = target === Target.items ? Target.items : Target.cards;
+        document.getElementById(ElementId.rebalanceModalTitle).textContent =
+            rebalTarget === Target.cards
+                ? StudioText('toolsDialogs.toolsModal.rebalanceCardsTitle')
+                : StudioText('toolsDialogs.toolsModal.rebalanceItemsTitle');
+        document.getElementById(ElementId.rebalTargetCards).classList.toggle(
+            CssClass.active,
+            rebalTarget === Target.cards,
         );
-        document.getElementById('rebal-target-items').classList.toggle(
-            'is-active',
-            rebalTarget === 'items',
+        document.getElementById(ElementId.rebalTargetItems).classList.toggle(
+            CssClass.active,
+            rebalTarget === Target.items,
         );
-        document.getElementById('rebal-rar-boss-wrap').classList.toggle(
-            'hidden',
-            rebalTarget !== 'items',
+        document.getElementById(ElementId.rebalRarBossWrap).classList.toggle(
+            CssClass.hidden,
+            rebalTarget !== Target.items,
         );
         populateRebalanceScopes();
         loadRebalanceDefaults();
         focusedRebalanceUi?.reset();
     }
 
-    function openRebalanceModal(target = 'cards')
+    function openRebalanceModal(target = Target.cards)
     {
         balanceSelection = new Set();
         balanceItemSelection = new Set();
         setRebalanceTarget(target);
-        document.getElementById('rebal-scope').value = 'all';
+        document.getElementById(ElementId.rebalScope).value = ALL_VALUE;
         updateRebalancePreview();
         focusedRebalanceUi.open();
     }
@@ -1076,9 +1273,9 @@ export function initStudioToolsModals(ctx)
             toast(StudioText('toolsDialogs.toolsModal.selectCardsFirst'));
             return;
         }
-        setRebalanceTarget('cards');
-        document.getElementById('rebal-scope').value = 'selected';
-        document.getElementById('rebal-count').value = String(balanceSelection.size);
+        setRebalanceTarget(Target.cards);
+        document.getElementById(ElementId.rebalScope).value = ScopeValue.selected;
+        document.getElementById(ElementId.rebalCount).value = String(balanceSelection.size);
         updateRebalancePreview();
         focusedRebalanceUi.open();
     }
@@ -1093,9 +1290,9 @@ export function initStudioToolsModals(ctx)
             toast(StudioText('toolsDialogs.toolsModal.selectItemFirst'));
             return;
         }
-        setRebalanceTarget('items');
-        document.getElementById('rebal-scope').value = 'selected';
-        document.getElementById('rebal-count').value = String(balanceItemSelection.size);
+        setRebalanceTarget(Target.items);
+        document.getElementById(ElementId.rebalScope).value = ScopeValue.selected;
+        document.getElementById(ElementId.rebalCount).value = String(balanceItemSelection.size);
         updateRebalancePreview();
         focusedRebalanceUi.open();
     }
@@ -1105,16 +1302,18 @@ export function initStudioToolsModals(ctx)
         // Generation/trimming is an explicit Advanced pool operation; selected scopes always
         // use staged editing.
         if (
-            !document.getElementById('rebal-pool-mode')?.checked
-            || ['selected', 'current'].includes(document.getElementById('rebal-scope').value)
+            !document.getElementById(ElementId.rebalPoolMode)?.checked
+            || [ScopeValue.selected, ScopeValue.current].includes(
+                document.getElementById(ElementId.rebalScope).value,
+            )
         )
         {
             return;
         }
         const cfg = readRebalanceForm();
-        const scope = document.getElementById('rebal-scope').value || 'all';
+        const scope = document.getElementById(ElementId.rebalScope).value || ALL_VALUE;
         const scoped = scopedEntriesForRebalance();
-        if (scope === 'selected')
+        if (scope === ScopeValue.selected)
         {
             Object.assign(cfg, {
                 targetCount: scoped.length,
@@ -1127,12 +1326,12 @@ export function initStudioToolsModals(ctx)
             toast(StudioText('toolsDialogs.toolsModal.nothingInScope'));
             return;
         }
-        let deckTarget = scope.startsWith('deck:')
-            ? (state.customDecks || []).find((d) => d.id === scope.slice(5))
+        let deckTarget = scope.startsWith(ScopePrefix.deck)
+            ? (state.customDecks || []).find((d) => d.id === scope.slice(ScopePrefix.deck.length))
             : null;
-        if (scope.startsWith('deck:'))
+        if (scope.startsWith(ScopePrefix.deck))
         {
-            const view = resolveStudioDeck(state, scope.slice(5));
+            const view = resolveStudioDeck(state, scope.slice(ScopePrefix.deck.length));
             if (!view)
             {
                 toast(StudioText('toolsDialogs.toolsModal.scopeDeckGone'));
@@ -1150,18 +1349,18 @@ export function initStudioToolsModals(ctx)
         }
         pushHistory();
 
-        if (rebalTarget === 'cards')
+        if (rebalTarget === Target.cards)
         {
-            const defaultClass = scope.startsWith('class:')
-                ? scope.slice(6)
-                : (deckTarget?.assignedClassId || scoped[0]?.class || 'colorless');
+            const defaultClass = scope.startsWith(ScopePrefix.class)
+                ? scope.slice(ScopePrefix.class.length)
+                : (deckTarget?.assignedClassId || scoped[0]?.class || SHARED_CLASS_ID);
             const res = AutoBalanceCards(scoped, {
                 ...cfg,
                 scoring: state.scoring,
                 defaultClass,
                 faceOf: (def) => deriveFaceFromDef(def),
             });
-            const selectedScope = scope === 'selected'
+            const selectedScope = scope === ScopeValue.selected
                 ? new Set(scoped.map(card => card.id))
                 : null;
             const updatedMap = new Map(
@@ -1175,8 +1374,10 @@ export function initStudioToolsModals(ctx)
             // Quota trimming explicitly authorizes these IDs (including Core cards),
             // and must remove their references from every list, not only this scope.
             Object.assign(state, removeCardsAndReferences(state, res.removedIds).nextState);
-            deckTarget = scope.startsWith('deck:')
-                ? (state.customDecks || []).find((d) => d.id === scope.slice(5))
+            deckTarget = scope.startsWith(ScopePrefix.deck)
+                ? (state.customDecks || []).find((d) =>
+                    d.id === scope.slice(ScopePrefix.deck.length)
+                )
                 : null;
             state.cards = state.cards
                 .map((c) => updatedMap.get(c.id) || c);
@@ -1192,12 +1393,14 @@ export function initStudioToolsModals(ctx)
             studioCardOverrides.clear();
             syncAllViews();
             saveDraft({ autoName: false });
-            document.getElementById('rebalance-modal').close();
+            document.getElementById(ElementId.rebalanceModal).close();
             toast(rebalancedText(res.report, rebalTarget));
         }
         else
         {
-            const defaultKind = scope.startsWith('kind:') ? scope.slice(5) : 'weapon';
+            const defaultKind = scope.startsWith(ScopePrefix.kind)
+                ? scope.slice(ScopePrefix.kind.length)
+                : ItemKind.weapon;
             const res = AutoBalanceItems(scoped, {
                 ...cfg,
                 scoring: state.scoring,
@@ -1223,7 +1426,7 @@ export function initStudioToolsModals(ctx)
             }
             syncAllViews();
             saveDraft({ autoName: false });
-            document.getElementById('rebalance-modal').close();
+            document.getElementById(ElementId.rebalanceModal).close();
             toast(rebalancedText(res.report, rebalTarget));
         }
     }
@@ -1233,77 +1436,81 @@ export function initStudioToolsModals(ctx)
     // -------------------------------------------------------------------------
     function setGeneratorTarget(target)
     {
-        genTarget = target === 'items' ? 'items' : 'cards';
-        document.getElementById('generate-modal-title').textContent = genTarget === 'cards'
-            ? StudioText('toolsDialogs.toolsModal.generateCardsTitle')
-            : StudioText('toolsDialogs.toolsModal.generateItemsTitle');
-        document.getElementById('gen-target-cards').classList.toggle(
-            'is-active',
-            genTarget === 'cards',
+        genTarget = target === Target.items ? Target.items : Target.cards;
+        document.getElementById(ElementId.generateModalTitle).textContent =
+            genTarget === Target.cards
+                ? StudioText('toolsDialogs.toolsModal.generateCardsTitle')
+                : StudioText('toolsDialogs.toolsModal.generateItemsTitle');
+        document.getElementById(ElementId.genTargetCards).classList.toggle(
+            CssClass.active,
+            genTarget === Target.cards,
         );
-        document.getElementById('gen-target-items').classList.toggle(
-            'is-active',
-            genTarget === 'items',
+        document.getElementById(ElementId.genTargetItems).classList.toggle(
+            CssClass.active,
+            genTarget === Target.items,
         );
-        document.getElementById('gen-card-fields').classList.toggle(
-            'hidden',
-            genTarget !== 'cards',
+        document.getElementById(ElementId.genCardFields).classList.toggle(
+            CssClass.hidden,
+            genTarget !== Target.cards,
         );
-        document.getElementById('gen-item-fields').classList.toggle(
-            'hidden',
-            genTarget !== 'items',
+        document.getElementById(ElementId.genItemFields).classList.toggle(
+            CssClass.hidden,
+            genTarget !== Target.items,
         );
         populateWeaponTypeOptions();
         populateDeckAndClassDropdowns();
     }
 
-    function openGenerateModal(target = 'cards')
+    function openGenerateModal(target = Target.cards)
     {
         setGeneratorTarget(target);
-        document.getElementById('generate-modal').showModal();
+        document.getElementById(ElementId.generateModal).showModal();
     }
 
     function runBatchGenerate()
     {
         const count = Math.max(
             1,
-            Math.min(100, Math.round(Number(document.getElementById('gen-count').value) || 5)),
+            Math.min(
+                100,
+                Math.round(Number(document.getElementById(ElementId.genCount).value) || 5),
+            ),
         );
-        const seed = document.getElementById('gen-seed').value.trim()
+        const seed = document.getElementById(ElementId.genSeed).value.trim()
             || String(Date.now().toString(36));
-        const deckId = document.getElementById('gen-deck').value;
+        const deckId = document.getElementById(ElementId.genDeck).value;
         const deck = deckId ? writableDeck(deckId) : null;
         if (deckId && !deck)
         {
             return;
         }
-        const rankVal = document.getElementById('gen-rank').value;
-        const rank = rankVal === 'auto' ? 'auto' : Number(rankVal);
-        const aimMaxCp = document.getElementById('gen-aim-max').checked;
-        const applyNaming = document.getElementById('gen-naming').checked;
+        const rankVal = document.getElementById(ElementId.genRank).value;
+        const rank = rankVal === AUTO_VALUE ? AUTO_VALUE : Number(rankVal);
+        const aimMaxCp = document.getElementById(ElementId.genAimMax).checked;
+        const applyNaming = document.getElementById(ElementId.genNaming).checked;
 
         pushHistory();
-        if (genTarget === 'cards')
+        if (genTarget === Target.cards)
         {
-            const stances = [...document.querySelectorAll('#gen-card-stances input:checked')].map((
+            const stances = [...document.querySelectorAll(CHECKED_STANCES_SELECTOR)].map((
                 el,
             ) => el.value);
-            const keywords = [...document.querySelectorAll('#gen-card-keywords input:checked')].map(
+            const keywords = [...document.querySelectorAll(CHECKED_KEYWORDS_SELECTOR)].map(
                 (el) => el.value,
             );
-            const effVal = document.getElementById('gen-card-effects').value;
+            const effVal = document.getElementById(ElementId.genCardEffects).value;
             const { cards } = GenerateCardBatch(
                 {
                     count,
                     seed,
-                    cls: document.getElementById('gen-card-class').value,
-                    rarity: document.getElementById('gen-card-rarity').value,
+                    cls: document.getElementById(ElementId.genCardClass).value,
+                    rarity: document.getElementById(ElementId.genCardRarity).value,
                     rank,
-                    type: document.getElementById('gen-card-type').value,
-                    camp: document.getElementById('gen-card-camp').value,
-                    school: document.getElementById('gen-card-school').value,
-                    effectCount: effVal === 'auto' ? 'auto' : Number(effVal),
-                    targeting: document.getElementById('gen-card-targeting').value,
+                    type: document.getElementById(ElementId.genCardType).value,
+                    camp: document.getElementById(ElementId.genCardCamp).value,
+                    school: document.getElementById(ElementId.genCardSchool).value,
+                    effectCount: effVal === AUTO_VALUE ? AUTO_VALUE : Number(effVal),
+                    targeting: document.getElementById(ElementId.genCardTargeting).value,
                     stances,
                     keywords,
                     aimMaxCp,
@@ -1336,7 +1543,7 @@ export function initStudioToolsModals(ctx)
             syncAllViews();
             populateDeckAndClassDropdowns();
             saveDraft({ autoName: false });
-            document.getElementById('generate-modal').close();
+            document.getElementById(ElementId.generateModal).close();
             toast(StudioText(
                 'toolsDialogs.toolsModal.generatedCards',
                 {
@@ -1347,20 +1554,20 @@ export function initStudioToolsModals(ctx)
         }
         else
         {
-            const traitsVal = document.getElementById('gen-item-traits').value;
+            const traitsVal = document.getElementById(ElementId.genItemTraits).value;
             const { items } = GenerateItemBatch(
                 {
                     count,
                     seed,
-                    kind: document.getElementById('gen-item-kind').value,
-                    rarity: document.getElementById('gen-item-rarity').value,
+                    kind: document.getElementById(ElementId.genItemKind).value,
+                    rarity: document.getElementById(ElementId.genItemRarity).value,
                     rank,
-                    gearType: document.getElementById('gen-item-weapon-type').value,
-                    gearGroup: document.getElementById('gen-item-armour-group').value,
-                    range: document.getElementById('gen-item-range').value,
-                    element: document.getElementById('gen-item-element').value,
-                    traitCount: traitsVal === 'auto' ? 'auto' : Number(traitsVal),
-                    relicMode: document.getElementById('gen-item-relic-mode').value,
+                    gearType: document.getElementById(ElementId.genItemWeaponType).value,
+                    gearGroup: document.getElementById(ElementId.genItemArmourGroup).value,
+                    range: document.getElementById(ElementId.genItemRange).value,
+                    element: document.getElementById(ElementId.genItemElement).value,
+                    traitCount: traitsVal === AUTO_VALUE ? AUTO_VALUE : Number(traitsVal),
+                    relicMode: document.getElementById(ElementId.genItemRelicMode).value,
                     aimMaxCp,
                     applyNaming,
                     idPrefix: `genItem_${Date.now().toString(36)}`,
@@ -1383,7 +1590,7 @@ export function initStudioToolsModals(ctx)
             syncAllViews();
             populateDeckAndClassDropdowns();
             saveDraft({ autoName: false });
-            document.getElementById('generate-modal').close();
+            document.getElementById(ElementId.generateModal).close();
             toast(StudioText(
                 'toolsDialogs.toolsModal.generatedItems',
                 {
@@ -1401,7 +1608,7 @@ export function initStudioToolsModals(ctx)
     {
         populateDeckAndClassDropdowns();
         const activeDeck = (state.customDecks || []).find((d) => d.isActiveDeckList);
-        const badge = document.getElementById('decks-active-badge');
+        const badge = document.getElementById(ElementId.decksActiveBadge);
         if (badge)
         {
             badge.textContent = activeDeck
@@ -1412,7 +1619,7 @@ export function initStudioToolsModals(ctx)
                 : StudioText('toolsDialogs.toolsModal.activeDeckNone');
         }
 
-        const clsList = document.getElementById('custom-classes-list');
+        const clsList = document.getElementById(ElementId.customClassesList);
         if (clsList)
         {
             clsList.innerHTML = '';
@@ -1428,7 +1635,7 @@ export function initStudioToolsModals(ctx)
                         d.id === cls.deckId || d.assignedClassId === cls.id
                     );
                     const row = document.createElement('div');
-                    row.className = 'deck-row-card';
+                    row.className = CssClass.deckRow;
                     row.innerHTML = `
             <div class="deck-row-head">
               <strong><span class="class-swatch" style="background:${esc(cls.tint)}"></span>${
@@ -1445,7 +1652,7 @@ export function initStudioToolsModals(ctx)
             }
         }
 
-        const deckList = document.getElementById('custom-decks-list');
+        const deckList = document.getElementById(ElementId.customDecksList);
         if (deckList)
         {
             deckList.innerHTML = '';
@@ -1460,7 +1667,9 @@ export function initStudioToolsModals(ctx)
                 {
                     const readOnly = !!resolveStudioDeck(state, deck.id)?.readOnly;
                     const row = document.createElement('div');
-                    row.className = 'deck-row-card' + (deck.isActiveDeckList ? ' is-active' : '');
+                    row.className = deck.isActiveDeckList
+                        ? `${CssClass.deckRow} ${CssClass.active}`
+                        : CssClass.deckRow;
                     const clsOptions =
                         `<option value="">${
                             esc(StudioText('toolsDialogs.toolsModal.unassigned'))
@@ -1509,7 +1718,7 @@ export function initStudioToolsModals(ctx)
     function openDecksModal()
     {
         renderDecksModal();
-        document.getElementById('decks-modal').showModal();
+        document.getElementById(ElementId.decksModal).showModal();
     }
 
     // -------------------------------------------------------------------------
@@ -1522,29 +1731,32 @@ export function initStudioToolsModals(ctx)
         refreshLegacy: updateRebalancePreview,
         applyPool: applyPoolRebalance,
     });
-    document.getElementById('btn-auto-balance-cards')?.addEventListener(
+    document.getElementById(ElementId.btnAutoBalanceCards)?.addEventListener(
         'click',
-        () => openRebalanceModal('cards'),
+        () => openRebalanceModal(Target.cards),
     );
-    document.getElementById('btn-auto-balance-items')?.addEventListener(
+    document.getElementById(ElementId.btnAutoBalanceItems)?.addEventListener(
         'click',
-        () => openRebalanceModal('items'),
+        () => openRebalanceModal(Target.items),
     );
-    document.getElementById('rebal-target-cards')?.addEventListener(
+    document.getElementById(ElementId.rebalTargetCards)?.addEventListener(
         'click',
-        () => setRebalanceTarget('cards'),
+        () => setRebalanceTarget(Target.cards),
     );
-    document.getElementById('rebal-target-items')?.addEventListener(
+    document.getElementById(ElementId.rebalTargetItems)?.addEventListener(
         'click',
-        () => setRebalanceTarget('items'),
+        () => setRebalanceTarget(Target.items),
     );
-    document.getElementById('btn-rebal-defaults')?.addEventListener('click', () =>
+    document.getElementById(ElementId.btnRebalDefaults)?.addEventListener('click', () =>
     {
         loadRebalanceDefaults();
         focusedRebalanceUi.reset({ defaults: true });
     });
-    document.getElementById('btn-rebal-apply')?.addEventListener('click', focusedRebalanceUi.apply);
-    document.getElementById('btn-rebal-export-json')?.addEventListener('click', () =>
+    document.getElementById(ElementId.btnRebalApply)?.addEventListener(
+        'click',
+        focusedRebalanceUi.apply,
+    );
+    document.getElementById(ElementId.btnRebalExportJson)?.addEventListener('click', () =>
     {
         const entries = scopedEntriesForRebalance();
         const bundle = buildStudioBundle({
@@ -1552,8 +1764,8 @@ export function initStudioToolsModals(ctx)
                 'toolsDialogs.toolsModal.rebalancedBundleName',
                 { target: targetNoun(rebalTarget) },
             ),
-            cards: rebalTarget === 'cards' ? entries : null,
-            items: rebalTarget === 'items' ? entries : null,
+            cards: rebalTarget === Target.cards ? entries : null,
+            items: rebalTarget === Target.items ? entries : null,
             customClasses: state.customClasses || [],
             customDecks: state.customDecks || [],
         });
@@ -1566,35 +1778,35 @@ export function initStudioToolsModals(ctx)
             },
         ));
     });
-    document.getElementById('btn-rebal-save-repo')?.addEventListener(
+    document.getElementById(ElementId.btnRebalSaveRepo)?.addEventListener(
         'click',
         () =>
             saveBundleToRepo(
                 currentBundle(StudioText('toolsDialogs.toolsModal.rebalancedStudioBundle')),
             ),
     );
-    wireFileLoadInput('input-rebal-load-json');
+    wireFileLoadInput(ElementId.inputRebalLoadJson);
 
     for (
         const id of [
-            'rebal-scope',
-            'rebal-mode',
-            'rebal-count',
-            'rebal-seed',
-            'rebal-rank-0',
-            'rebal-rank-1',
-            'rebal-rank-2',
-            'rebal-rank-3',
-            'rebal-rank-4',
-            'rebal-rank-5',
-            'rebal-rar-common',
-            'rebal-rar-uncommon',
-            'rebal-rar-rare',
-            'rebal-rar-boss',
-            'rebal-aim-max',
-            'rebal-naming',
-            'rebal-gen-shortage',
-            'rebal-trim-surplus',
+            ElementId.rebalScope,
+            ElementId.rebalMode,
+            ElementId.rebalCount,
+            ElementId.rebalSeed,
+            ElementId.rebalRank0,
+            ElementId.rebalRank1,
+            ElementId.rebalRank2,
+            ElementId.rebalRank3,
+            ElementId.rebalRank4,
+            ElementId.rebalRank5,
+            ElementId.rebalRarCommon,
+            ElementId.rebalRarUncommon,
+            ElementId.rebalRarRare,
+            ElementId.rebalRarBoss,
+            ElementId.rebalAimMax,
+            ElementId.rebalNaming,
+            ElementId.rebalGenShortage,
+            ElementId.rebalTrimSurplus,
         ]
     )
     {
@@ -1605,52 +1817,52 @@ export function initStudioToolsModals(ctx)
         }
         el.addEventListener('input', () =>
         {
-            if (id === 'rebal-scope')
+            if (id === ElementId.rebalScope)
             {
                 const scoped = scopedEntriesForRebalance();
                 if (scoped.length)
                 {
-                    document.getElementById('rebal-count').value = String(scoped.length);
+                    document.getElementById(ElementId.rebalCount).value = String(scoped.length);
                 }
             }
             updateRebalancePreview();
         });
         el.addEventListener('change', () =>
         {
-            if (id === 'rebal-scope')
+            if (id === ElementId.rebalScope)
             {
                 const scoped = scopedEntriesForRebalance();
                 if (scoped.length)
                 {
-                    document.getElementById('rebal-count').value = String(scoped.length);
+                    document.getElementById(ElementId.rebalCount).value = String(scoped.length);
                 }
             }
             updateRebalancePreview();
         });
     }
 
-    document.getElementById('btn-batch-generate-cards')?.addEventListener(
+    document.getElementById(ElementId.btnBatchGenerateCards)?.addEventListener(
         'click',
-        () => openGenerateModal('cards'),
+        () => openGenerateModal(Target.cards),
     );
-    document.getElementById('btn-batch-generate-items')?.addEventListener(
+    document.getElementById(ElementId.btnBatchGenerateItems)?.addEventListener(
         'click',
-        () => openGenerateModal('items'),
+        () => openGenerateModal(Target.items),
     );
-    document.getElementById('gen-target-cards')?.addEventListener(
+    document.getElementById(ElementId.genTargetCards)?.addEventListener(
         'click',
-        () => setGeneratorTarget('cards'),
+        () => setGeneratorTarget(Target.cards),
     );
-    document.getElementById('gen-target-items')?.addEventListener(
+    document.getElementById(ElementId.genTargetItems)?.addEventListener(
         'click',
-        () => setGeneratorTarget('items'),
+        () => setGeneratorTarget(Target.items),
     );
-    document.getElementById('btn-gen-run')?.addEventListener('click', runBatchGenerate);
+    document.getElementById(ElementId.btnGenRun)?.addEventListener('click', runBatchGenerate);
 
-    document.getElementById('btn-custom-decks')?.addEventListener('click', openDecksModal);
-    document.getElementById('btn-create-class')?.addEventListener('click', () =>
+    document.getElementById(ElementId.btnCustomDecks)?.addEventListener('click', openDecksModal);
+    document.getElementById(ElementId.btnCreateClass)?.addEventListener('click', () =>
     {
-        const name = document.getElementById('new-class-name').value.trim();
+        const name = document.getElementById(ElementId.newClassName).value.trim();
         if (!name)
         {
             toast(StudioText('toolsDialogs.toolsModal.enterClassName'));
@@ -1663,13 +1875,14 @@ export function initStudioToolsModals(ctx)
         ]);
         const cls = createCustomClass({
             name,
-            maxHp: Number(document.getElementById('new-class-hp').value) || 76,
-            tint: document.getElementById('new-class-tint').value || '#7aa2f7',
-            description: document.getElementById('new-class-desc').value.trim(),
+            maxHp: Number(document.getElementById(ElementId.newClassHp).value)
+                || NewClassDefaults.maxHp,
+            tint: document.getElementById(ElementId.newClassTint).value || NewClassDefaults.tint,
+            description: document.getElementById(ElementId.newClassDesc).value.trim(),
         }, existing);
         state.customClasses.push(cls);
-        document.getElementById('new-class-name').value = '';
-        document.getElementById('new-class-desc').value = '';
+        document.getElementById(ElementId.newClassName).value = '';
+        document.getElementById(ElementId.newClassDesc).value = '';
         syncAllViews();
         renderDecksModal();
         saveDraft({ autoName: false });
@@ -1679,18 +1892,18 @@ export function initStudioToolsModals(ctx)
         ));
     });
 
-    document.getElementById('btn-create-deck')?.addEventListener('click', () =>
+    document.getElementById(ElementId.btnCreateDeck)?.addEventListener('click', () =>
     {
-        const name = document.getElementById('new-deck-name').value.trim();
+        const name = document.getElementById(ElementId.newDeckName).value.trim();
         if (!name)
         {
             toast(StudioText('toolsDialogs.toolsModal.enterDeckName'));
             return;
         }
         pushHistory();
-        const assignedClassId = document.getElementById('new-deck-class').value || null;
-        const fromFilter = document.getElementById('new-deck-from-filter').checked;
-        const setActive = document.getElementById('new-deck-set-active').checked;
+        const assignedClassId = document.getElementById(ElementId.newDeckClass).value || null;
+        const fromFilter = document.getElementById(ElementId.newDeckFromFilter).checked;
+        const setActive = document.getElementById(ElementId.newDeckSetActive).checked;
         const existing = new Set((state.customDecks || []).map((d) => d.id));
         const deck = createCustomDeck({
             name,
@@ -1715,10 +1928,10 @@ export function initStudioToolsModals(ctx)
             state.customDecks = assigned.customDecks;
             state.customClasses = assigned.customClasses;
         }
-        document.getElementById('new-deck-name').value = '';
+        document.getElementById(ElementId.newDeckName).value = '';
         if (setActive)
         {
-            const filterEl = document.getElementById('filter-deck');
+            const filterEl = document.getElementById(ElementId.filterDeck);
             populateDeckAndClassDropdowns();
             if (filterEl)
             {
@@ -1737,9 +1950,9 @@ export function initStudioToolsModals(ctx)
         ));
     });
 
-    document.getElementById('custom-classes-list')?.addEventListener('click', (e) =>
+    document.getElementById(ElementId.customClassesList)?.addEventListener('click', (e) =>
     {
-        const btn = e.target.closest('[data-del-class]');
+        const btn = e.target.closest(DataSelector.deleteClass);
         if (!btn)
         {
             return;
@@ -1759,9 +1972,9 @@ export function initStudioToolsModals(ctx)
         ));
     });
 
-    document.getElementById('custom-decks-list')?.addEventListener('change', (e) =>
+    document.getElementById(ElementId.customDecksList)?.addEventListener('change', (e) =>
     {
-        const sel = e.target.closest('[data-assign-deck]');
+        const sel = e.target.closest(DataSelector.assignDeck);
         if (!sel)
         {
             return;
@@ -1793,9 +2006,9 @@ export function initStudioToolsModals(ctx)
         );
     });
 
-    document.getElementById('custom-decks-list')?.addEventListener('click', (e) =>
+    document.getElementById(ElementId.customDecksList)?.addEventListener('click', (e) =>
     {
-        const activeBtn = e.target.closest('[data-active-deck]');
+        const activeBtn = e.target.closest(DataSelector.activeDeck);
         if (activeBtn)
         {
             const did = activeBtn.dataset.activeDeck;
@@ -1808,10 +2021,10 @@ export function initStudioToolsModals(ctx)
             const nextId = deck.isActiveDeckList ? null : did;
             state.customDecks = setActiveDeckList(state.customDecks, nextId);
             populateDeckAndClassDropdowns();
-            const filterEl = document.getElementById('filter-deck');
+            const filterEl = document.getElementById(ElementId.filterDeck);
             if (filterEl)
             {
-                filterEl.value = nextId || 'all';
+                filterEl.value = nextId || ALL_VALUE;
             }
             syncAllViews();
             renderDecksModal();
@@ -1826,7 +2039,7 @@ export function initStudioToolsModals(ctx)
             );
             return;
         }
-        const addBtn = e.target.closest('[data-add-selected]');
+        const addBtn = e.target.closest(DataSelector.addSelected);
         if (addBtn)
         {
             const deck = writableDeck(addBtn.dataset.addSelected);
@@ -1853,7 +2066,7 @@ export function initStudioToolsModals(ctx)
             toast(addedSelectedText(addedCard, addedItem, deck.name));
             return;
         }
-        const expBtn = e.target.closest('[data-export-deck]');
+        const expBtn = e.target.closest(DataSelector.exportDeck);
         if (expBtn)
         {
             const deck = state.customDecks.find((d) => d.id === expBtn.dataset.exportDeck);
@@ -1879,7 +2092,7 @@ export function initStudioToolsModals(ctx)
             ));
             return;
         }
-        const delBtn = e.target.closest('[data-del-deck]');
+        const delBtn = e.target.closest(DataSelector.deleteDeck);
         if (delBtn)
         {
             const did = delBtn.dataset.delDeck;
@@ -1900,7 +2113,7 @@ export function initStudioToolsModals(ctx)
         }
     });
 
-    document.getElementById('btn-decks-export-json')?.addEventListener('click', () =>
+    document.getElementById(ElementId.btnDecksExportJson)?.addEventListener('click', () =>
     {
         downloadJsonFile(
             STUDIO_BUNDLE_FILE_NAME,
@@ -1908,40 +2121,45 @@ export function initStudioToolsModals(ctx)
         );
         toast(StudioText('toolsDialogs.toolsModal.exportedFullBundle'));
     });
-    document.getElementById('btn-decks-save-repo')?.addEventListener(
+    document.getElementById(ElementId.btnDecksSaveRepo)?.addEventListener(
         'click',
         () =>
             saveBundleToRepo(currentBundle(StudioText('toolsDialogs.toolsModal.decksBundleName'))),
     );
-    wireFileLoadInput('input-decks-load-json');
+    wireFileLoadInput(ElementId.inputDecksLoadJson);
 
-    for (const [id, context] of [['filter-deck', 'cards'], ['filter-item-deck', 'items']])
+    for (
+        const [id, context] of [
+            [ElementId.filterDeck, Target.cards],
+            [ElementId.filterItemDeck, Target.items],
+        ]
+    )
     {
         const select = document.getElementById(id);
         select?.addEventListener('focus', () =>
         {
-            if (select.value !== '__manage__')
+            if (select.value !== MANAGE_DECKS_VALUE)
             {
                 select.dataset.previousDeckValue = select.value;
             }
         });
         select?.addEventListener('change', () =>
         {
-            if (select.value === '__manage__')
+            if (select.value === MANAGE_DECKS_VALUE)
             {
                 const previous = select.dataset.previousDeckValue;
                 const restored =
                     [...select.options].some(option =>
-                            option.value === previous && previous !== '__manage__'
+                            option.value === previous && previous !== MANAGE_DECKS_VALUE
                         )
                         ? previous
-                        : 'all';
+                        : ALL_VALUE;
                 select.value = restored;
                 ctx.onDeckFilterChange?.({ context, id: restored, manage: true });
                 return;
             }
             select.dataset.previousDeckValue = select.value;
-            if (context === 'items')
+            if (context === Target.items)
             {
                 ctx.renderItemsGrid?.();
             }
