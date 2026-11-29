@@ -35,6 +35,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 ## 2026-11-29
 
 - **Card costs follow Score Studio** ([#3143](https://github.com/cehinds/AshenSpire/pull/3143), `0.7.5.305`). Ironbreaker and Rallying Roar list cost 2 in their card data, matching the SP Score Studio shows and the game charges.
+- **Score Studio code split into modules** ([#3131](https://github.com/cehinds/AshenSpire/pull/3131), `0.7.5.305`). Score Studio's code now lives in one file per job, such as the card gallery, inspector, Weights, Items, Art and sandbox, so each part is easier to change. Nothing looks or works differently.
 - **Precision's fade lives in its file** ([#3139](https://github.com/cehinds/AshenSpire/pull/3139), `0.7.5.305`). Precision's 3 stacks lost each turn is now set in its own file, and Weak and Vulnerable tooltips follow a run's own Core rules again. Play is unchanged.
 - **Enemies, statuses, settings and text checked against JSON** ([#3134](https://github.com/cehinds/AshenSpire/pull/3134), `0.7.5.305`). Data-driven tests compare enemy stats, status bursts, setting defaults and text keys with their JSON.
 - **Every fight finishes** ([#3133](https://github.com/cehinds/AshenSpire/pull/3133), `0.7.5.303`). A slow data-driven test fights every class against every enemy and checks each fight ends; win rates are reported per class.
