@@ -1,6 +1,7 @@
 // Renderers for lists: plain values one per line, or objects with configured sub-fields.
 import { SetFieldValue } from './fieldPaths.js';
 import { ARIA_LABEL, FieldRenderer, NUMBER_TYPE } from './fieldRenderer.js';
+import { ChildPath } from './formKit/fieldProblems.js';
 
 /** A list of plain values (strings or numbers), one input per line. */
 export class ListRenderer extends FieldRenderer
@@ -18,6 +19,7 @@ export class ListRenderer extends FieldRenderer
         {
             const itemContext = {
                 ...context,
+                path: ChildPath(context.path, index),
                 onChange: (itemValue) =>
                 {
                     items[index] = itemValue;
@@ -45,9 +47,13 @@ export class ObjectsRenderer extends FieldRenderer
             : [];
         const rows = items.map((item, index) =>
         {
+            const itemContext = {
+                ...context,
+                path: ChildPath(context.path, index),
+            };
             const inputs = field.fields.map((subField) =>
             {
-                return this.SubControl(subField, item, items, context);
+                return this.SubControl(subField, item, items, itemContext);
             });
             const remove = () => this.Change(context, items, () => items.splice(index, 1));
             return this.Row(inputs, remove, JSON.stringify(item));
@@ -64,6 +70,7 @@ export class ObjectsRenderer extends FieldRenderer
         };
         const subContext = {
             ...context,
+            path: ChildPath(context.path, subField.path),
             onChange: (subValue) =>
             {
                 SetFieldValue(item, subField.path, subValue);
@@ -74,6 +81,10 @@ export class ObjectsRenderer extends FieldRenderer
         const control = renderer.Control(compactField, item[subField.path], subContext);
         control.title = subField.label;
         control.setAttribute(ARIA_LABEL, subField.label);
+        context.slots.Add({
+            path: subContext.path,
+            control,
+        });
         return control;
     }
 }
