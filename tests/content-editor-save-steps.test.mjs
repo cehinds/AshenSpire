@@ -17,6 +17,7 @@ import {
 } from '../tools/score-studio/contentEditor/mechanics/modelChange.js';
 import { FeaturePanels } from '../tools/score-studio/contentEditor/mechanics/featurePanels.js';
 import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.js';
+import { ContentSection } from '../tools/score-studio/contentEditor/contentSection.js';
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
 import { BuildFeatureCatalog } from '../src/model/features/featureCatalog.js';
@@ -259,7 +260,9 @@ function wardPanels()
         ui: UI_CONFIG,
         entries: [entry],
         selected: entry,
+        showJson: false,
         AfterChange: () => panels.Update(),
+        RenderForm: () => panels.Update(),
     };
     const panels = new FeaturePanels(section);
     panels.Render();
@@ -756,6 +759,61 @@ test('after Revert drops a written step, the same edit offers Write step again',
         const texts = textsOf(panels.host);
         assert.ok(texts.includes(SAVES_TEXT.needsStep));
         assert.ok(!texts.includes(SAVES_TEXT.handEdited));
+    }
+    finally
+    {
+        restore();
+    }
+});
+
+// Ward with its JSON view open: each form draw copies the entry, as FormFields does, and a JSON
+// edit applies the copy through ContentSection.ApplyJson.
+function wardJsonView()
+{
+    const drawn = wardPanels();
+    const { panels, entry, store } = drawn;
+    const section = panels.section;
+    entry.Write = (value) => store.SetRoot(WARD_FILE, value);
+    entry.lockedKeys = [];
+    section.showJson = true;
+    section.RenderForm = () =>
+    {
+        drawn.shownJson = structuredClone(entry.Read());
+        panels.Update();
+    };
+    section.RenderForm();
+    drawn.EditJson = (edit) =>
+    {
+        const edited = structuredClone(drawn.shownJson);
+        edit(edited);
+        ContentSection.prototype.ApplyJson.call(section, edited);
+    };
+    return drawn;
+}
+
+test('with the JSON view open, a step Write step adds survives the next JSON edit', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const drawn = wardJsonView();
+        drawn.EditJson((ward) => moveStacks(ward, NEW_SAVED_AT));
+        drawn.panels.saves.Write(drawn.entry);
+        drawn.EditJson((ward) =>
+        {
+            ward.name = NEW_LABEL;
+        });
+        const ward = drawn.entry.Read();
+        assert.equal(ward.name, NEW_LABEL);
+        assert.equal(ward.modelVersion, FIRST_VERSION + 1);
+        assert.deepEqual(ward.migrations[0].ops, [RENAME_OP]);
+        const otherSavedAt = NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL);
+        drawn.EditJson((edited) => moveStacks(edited, otherSavedAt));
+        drawn.EditJson((edited) =>
+        {
+            edited.name = WARD.name;
+        });
+        assert.equal(drawn.entry.Read().migrations[0].ops[0].to, otherSavedAt);
     }
     finally
     {

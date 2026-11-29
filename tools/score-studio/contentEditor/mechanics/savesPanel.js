@@ -27,6 +27,7 @@ export class SavesPanel
         this.config = panels.config;
         this.words = panels.ui.mechanics.saves;
         this.choices = {};
+        this.redrawJson = false;
         this.writtenSteps = new WrittenSteps();
     }
 
@@ -232,6 +233,7 @@ export class SavesPanel
         if (this.writtenSteps.Sync(this.WrittenContext(entry, feature, change)))
         {
             this.store.MarkChanged(entry.file);
+            this.redrawJson = true;
         }
         const templates = this.Templates();
         const version = ResolvedModel(feature, templates).version;
@@ -276,7 +278,16 @@ export class SavesPanel
     {
         this.store.MarkChanged(entry.file);
         this.panels.message = message;
-        this.panels.section.AfterChange();
+        // The form redraws so an open JSON view holds the step before its next whole-entry edit.
+        this.panels.section.RenderForm();
+    }
+
+    // True once after a step synced by itself, so an open JSON view is redrawn with it.
+    TakeJsonRedraw()
+    {
+        const redraw = this.redrawJson && this.panels.section.showJson;
+        this.redrawJson = false;
+        return Boolean(redraw);
     }
 
     Render(entry, feature)
