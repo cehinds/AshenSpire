@@ -362,6 +362,50 @@
       ]
     }
   ],
+  "runner": {
+    "$note": {
+      "discovery": "How tests/run-node.mjs and tools/test-registry.mjs find test files: the file suffix, folders never walked, and the dot-folders walked anyway. Hand-edited; a refresh keeps the whole runner block.",
+      "shardLimitMinutes": "Minutes one discovered shard may run before it is stopped and its output printed, so a hung test is named before the CI job timeout cuts it silently.",
+      "windowsTestConcurrency": "Test files node --test runs at once on Windows, so simulation files that spawn CPU-heavy processes stay inside their own deadlines.",
+      "lanes": "Closed file lists, each file with its reason. A listed file that is gone fails tests/run-node-lanes.test.mjs."
+    },
+    "discovery": {
+      "suffix": ".test.mjs",
+      "skipDirs": [
+        "node_modules",
+        "dist",
+        "build",
+        "scratch"
+      ],
+      "keptDotDirs": [
+        ".github"
+      ]
+    },
+    "shardLimitMinutes": 15,
+    "windowsTestConcurrency": 4,
+    "lanes": {
+      "$note": {
+        "slow": "Too slow for the dev pull-request gate; ci.yml runs them at the functional stage (--slow-only, or one Windows job each).",
+        "isolatedTiming": "Assert wall-clock limits, so each runs alone before its shard's parallel batch.",
+        "elsewhere": "Never spawned by the discovered lane: run-node.mjs calls them itself, or ci.yml runs them as their own job."
+      },
+      "slow": {
+        "tests/balance-doc.test.mjs": "regenerates the full 300-seed tools/balance.mjs report",
+        "tests/runsim-report-flags.test.mjs": "spawns tools/runsim.mjs fleets for each report flag",
+        "tests/simbot-decisions.test.mjs": "runs tools/measure-classes.mjs --check against runsim",
+        "tests/simrun-loop.test.mjs": "runs tools/measure-classes.mjs --check against runsim"
+      },
+      "isolatedTiming": {
+        "tests/seed-driven-schedule-and-perf.test.mjs": "measures the cold 60-card Blacksmith picker against its 250ms limit",
+        "tests/upgrade-tags-and-perf.test.mjs": "measures the 60-card Blacksmith picker against its 500ms limit"
+      },
+      "elsewhere": {
+        "tests/confirmation-modal.test.mjs": "exports runConfirmationModalContract(); check 76 in tests/run-node.mjs calls it",
+        "tests/card-removal-flick.test.mjs": "exports runCardRemovalFlickTests(); tests/run-node.mjs calls it in the core lane",
+        "tools/bundle.test.mjs": "runs the real bundler against temporary checkouts for several minutes; ci.yml runs it as its own job, `parse-gate`"
+      }
+    }
+  },
   "files": {
     "docs/tag-model/tools/bands.test.mjs": {
       "category": "rewards",
@@ -18542,7 +18586,11 @@
         "file, test and category switches give the selection the runner uses": true,
         "skip patterns never share a run with a file whose enabled test they would hide": true,
         "the run plan lists switched-off files and gives partial batches their own skips": true,
-        "the committed registry lists the engine suite and every file has a switch": true
+        "the committed registry lists the engine suite and every file has a switch": true,
+        "runner settings read discovery, limits and lanes from the registry block": true,
+        "discovery walks and matches files the way the runner settings say": true,
+        "a missing or malformed runner block fails loudly instead of running defaults": true,
+        "the committed registry carries a readable runner block": true
       }
     },
     "tests/tier-unlocks-and-upgrade-tags.test.mjs": {
