@@ -79,6 +79,13 @@
       "params": {},
       "runs": "src/engine/statuses.js removeStatus"
     },
+    "fadeByDecay": {
+      "kind": "lifecycle",
+      "label": "Fade by the shared decay",
+      "sentence": "lose {feature} by the shared decay amount",
+      "params": {},
+      "runs": "src/engine/statuses.js decayAtTurnStart"
+    },
     "stackPool": {
       "kind": "lifecycle",
       "label": "Stacks fill a pool",

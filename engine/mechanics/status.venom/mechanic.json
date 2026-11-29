@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Venom",
-  "description": "Venom takes HP from its holder at the start of each turn, past Block, and fades one stack a turn.",
+  "description": "Venom takes HP from its holder at the start of each turn, past Block, and fades by the shared decay each turn.",
   "attaches": [
     "status"
   ],

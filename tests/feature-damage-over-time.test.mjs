@@ -31,10 +31,11 @@ const MEMBER_IDS = Object.freeze([
     'necroticBlight',
     'regen',
 ]);
-const STACK_LOSERS = Object.freeze([
+const FADING_IDS = Object.freeze([
     'burn',
     'venom',
 ]);
+const FADE_METHOD = 'fadeByDecay';
 const loaded = LoadFeatureCatalog(SOURCE_DIR);
 const catalog = loaded.catalog;
 
@@ -133,21 +134,26 @@ test('member rules read as plain sentences with no token or problem left', () =>
         }
     }
     const [burnTurn] = RuleSentences(catalog, catalog.features.burn);
-    assert.match(burnTurn, /lose 1 Burn, then .*lose HP equal to its Burn stacks, past Block/);
+    assert.match(burnTurn, /lose Burn by the shared decay amount, then .*lose HP equal to its Burn/);
     const [regenTurn] = RuleSentences(catalog, catalog.features.regen);
     assert.match(regenTurn, /heal HP equal to its Regen stacks/);
     const problems = loaded.problems.filter(entry => MEMBER_IDS.includes(entry.feature));
     assert.deepEqual(problems, []);
 });
 
-test('a turn-start loss in the rules is the loss the engine takes', () =>
+// A run's custom Core decay amount must still reach Burn and Venom, so no member pins its own loss.
+test('members fade by the shared decay amount, not a pinned loss', () =>
 {
     const losses = TurnStartStackLosses(catalog);
-    for (const id of STACK_LOSERS)
+    for (const id of MEMBER_IDS)
     {
-        assert.equal(losses.get(id), catalog.features[id].values.turnStartLoss, id);
+        assert.ok(!losses.has(id), id);
     }
-    assert.ok(!losses.has('crimsonBlight'));
+    for (const id of FADING_IDS)
+    {
+        const methods = catalog.features[id].rules.flatMap(rule => rule.do.map(step => step.method));
+        assert.ok(methods.includes(FADE_METHOD), id);
+    }
 });
 
 test('Score Studio has a Mechanics section for the family folder', () =>

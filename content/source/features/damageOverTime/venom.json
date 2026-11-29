@@ -2,21 +2,12 @@
   "id": "venom",
   "name": "Venom",
   "extends": "overTimeBase",
-  "$note": "Venom takes HP from its holder at the start of each turn, past Block, and fades one stack a turn.",
+  "$note": "Venom takes HP from its holder at the start of each turn, past Block, and fades by the shared decay each turn.",
   "legacyCode": {
     "file": "src/engine/triggers.js",
     "symbol": "fireOwnerHooks"
   },
   "statusId": "venom",
-  "values": {
-    "turnStartLoss": 1
-  },
-  "fields": {
-    "values.turnStartLoss": {
-      "label": "Stacks lost each turn",
-      "hint": "Stacks it loses at the start of its holder's turn."
-    }
-  },
   "parts": {
     "status": {
       "name": "Venom",
@@ -39,7 +30,7 @@
           ]
         }
       ],
-      "tooltip": "At turn start, lose HP equal to Venom. {values.turnStartLoss} stack expires each turn."
+      "tooltip": "At turn start, lose HP equal to Venom. 1 stack expires each turn."
     }
   },
   "rules": [
@@ -47,8 +38,7 @@
       "on": "ownerTurnStart",
       "do": [
         {
-          "method": "loseStacks",
-          "amount": "{values.turnStartLoss}"
+          "method": "fadeByDecay"
         },
         {
           "method": "loseHpPerStack"

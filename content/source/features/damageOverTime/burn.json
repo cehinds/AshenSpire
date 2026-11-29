@@ -2,14 +2,13 @@
   "id": "burn",
   "name": "Burn",
   "extends": "overTimeBase",
-  "$note": "Burn takes HP from its holder at the start of each turn, past Block, and burns out one stack a turn.",
+  "$note": "Burn takes HP from its holder at the start of each turn, past Block, and burns out by the shared decay each turn.",
   "legacyCode": {
     "file": "src/engine/triggers.js",
     "symbol": "fireOwnerHooks"
   },
   "statusId": "burn",
   "values": {
-    "turnStartLoss": 1,
     "wardDamagePerTurn": 1,
     "damageTakenPerStack": 0.05,
     "explodeChancePerStack": 5
@@ -24,10 +23,6 @@
     }
   },
   "fields": {
-    "values.turnStartLoss": {
-      "label": "Stacks lost each turn",
-      "hint": "Stacks it loses at the start of its holder's turn."
-    },
     "values.wardDamagePerTurn": {
       "label": "Ward lost each turn",
       "hint": "Newer reaction rules only: Ward its holder loses at the start of each turn while it has this."
@@ -86,8 +81,7 @@
           "percent": "{values.explodeChancePerStack}"
         },
         {
-          "method": "loseStacks",
-          "amount": "{values.turnStartLoss}"
+          "method": "fadeByDecay"
         },
         {
           "method": "drainWard",

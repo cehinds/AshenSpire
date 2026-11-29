@@ -10442,7 +10442,7 @@
         "each placeholder in the old homes resolves to a filled part": true,
         "Core Burn element numbers come from the Burn feature values": true,
         "member rules read as plain sentences with no token or problem left": true,
-        "a turn-start loss in the rules is the loss the engine takes": true,
+        "members fade by the shared decay amount, not a pinned loss": true,
         "Score Studio has a Mechanics section for the family folder": true
       }
     },
