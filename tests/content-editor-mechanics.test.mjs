@@ -9,6 +9,7 @@ import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.j
 import { GetFieldValue } from '../tools/score-studio/contentEditor/fieldPaths.js';
 import { SourceOptions } from '../tools/score-studio/contentEditor/formKit/optionSource.js';
 import { CreateFieldRenderers } from '../tools/score-studio/contentEditor/fieldRenderers.js';
+import { FeaturePanels } from '../tools/score-studio/contentEditor/mechanics/featurePanels.js';
 import {
     FieldProblems,
     ProblemSlots,
@@ -76,6 +77,8 @@ const FOLDER_SECTION = {
 const JSON_INDENT = 2;
 const MECHANICS_TEMPLATE = 'mechanicsFolder';
 const RULES_PATH = 'rules';
+const DEFENSE_FAMILY = 'defense';
+const MODIFIERS_FAMILY = 'modifiers';
 const INPUT_EVENT = 'input';
 
 function storeWith(files)
@@ -549,4 +552,52 @@ test('a rule number takes a {derived.x} token of the entry as well as {values.x}
         ]);
         assert.equal(context.problems.At(RULES_PATH).length, 1);
     });
+});
+
+// FeaturePanels over one family section, with every family's files open and no file saves.
+function familyPanels(familyId)
+{
+    const ownFolder = `${FEATURES_FOLDER}/${familyId}`;
+    const config = ResolveSections(EDITOR_CONFIG).find((section) => section.folder === ownFolder);
+    const store = familyStore();
+    for (const file of Object.values(config.featureFiles))
+    {
+        store.File(file).Reset(JSON.stringify(readRepoJson(file)));
+    }
+    store.api = {
+        SaveFile: () => Promise.reject(new Error(config.id)),
+        WhereUsed: () => Promise.resolve([]),
+    };
+    const entries = store.FolderValues(ownFolder).map((value) =>
+    {
+        return { Read: () => value };
+    });
+    const section = {
+        config,
+        store,
+        ui: UI_CONFIG,
+        entries,
+    };
+    return new FeaturePanels(section);
+}
+
+test('New refuses an id that another family already uses', async () =>
+{
+    const panels = familyPanels(MODIFIERS_FAMILY);
+    const [templateName] = Object.keys(TEMPLATES).filter((key) => key !== NOTE_KEY);
+    await panels.New(WARD.id, templateName);
+    const expected = FillTemplate(UI_CONFIG.mechanics.text.newExists, { id: WARD.id });
+    assert.equal(panels.message, expected);
+});
+
+test('Remove refuses a feature that another family needs', async () =>
+{
+    const panels = familyPanels(DEFENSE_FAMILY);
+    const [needer] = panels.store.FolderValues(`${FEATURES_FOLDER}/${MODIFIERS_FAMILY}`);
+    needer.requires = [WARD.id];
+    const ward = panels.Features().find((feature) => feature.id === WARD.id);
+    await panels.Remove({ file: `${FOLDER}/ward.json` }, ward);
+    const words = { names: needer.name ?? needer.id };
+    const expected = FillTemplate(UI_CONFIG.mechanics.text.removeNeededBy, words);
+    assert.equal(panels.message, expected);
 });

@@ -75,6 +75,17 @@ export class FeaturePanels
         return this.section.entries.map((entry) => entry.Read());
     }
 
+    // Every family's features, this section's own entries first; ids are unique across them.
+    AllFeatures()
+    {
+        return CatalogFeatures({
+            ownFeatures: this.Features(),
+            ownFolder: this.config.folder,
+            familyFolders: this.FamilyFolders(),
+            store: this.store,
+        });
+    }
+
     Inputs()
     {
         const files = this.config.featureFiles;
@@ -82,12 +93,7 @@ export class FeaturePanels
             parent: this.store.Root(files.parent),
             templates: this.store.Root(files.templates),
             methods: this.store.Root(files.methods),
-            features: CatalogFeatures({
-                ownFeatures: this.Features(),
-                ownFolder: this.config.folder,
-                familyFolders: this.FamilyFolders(),
-                store: this.store,
-            }),
+            features: this.AllFeatures(),
             warningCodes: this.config.warningCodes,
         };
     }
@@ -241,7 +247,7 @@ export class FeaturePanels
 
     async New(featureId, templateName)
     {
-        const existing = this.Features().map((feature) => feature?.id);
+        const existing = this.AllFeatures().map((feature) => feature?.id);
         const problem = NewIdProblem(featureId, this.config.newIdPattern, existing);
         if (problem)
         {
@@ -282,7 +288,7 @@ export class FeaturePanels
     async Remove(entry, feature)
     {
         const joiner = this.text.listJoiner;
-        const others = this.Features().filter((other) => other !== feature);
+        const others = this.AllFeatures().filter((other) => other !== feature);
         const neededBy = NeededBy(others, feature.id);
         if (neededBy.length > 0)
         {

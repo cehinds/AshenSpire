@@ -6974,7 +6974,9 @@
         "a feature may need one from another family; its own unsaved edit counts once": true,
         "a quantity setting picks from the methods.json quantities": true,
         "every Mechanics family section is the template plus its own id, label and folder": true,
-        "a rule number takes a {derived.x} token of the entry as well as {values.x}": true
+        "a rule number takes a {derived.x} token of the entry as well as {values.x}": true,
+        "New refuses an id that another family already uses": true,
+        "Remove refuses a feature that another family needs": true
       }
     },
     "tests/content-editor-new-file.test.mjs": {
