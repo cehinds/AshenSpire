@@ -1,5 +1,5 @@
 // tests/checkers/fightsFinish.mjs — headless fights for each class end without a crash in time.
-// Classes come from the classes config; seeds, enemies or an encounter pool and limits from criteria.
+// Classes come from the classes config; seeds, enemies or a pool and limits from criteria.
 
 import { contentBundle } from '../../src/content/index.js';
 import { createRegistries } from '../../src/model/registries.js';
