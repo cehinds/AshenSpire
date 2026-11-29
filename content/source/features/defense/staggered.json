@@ -75,6 +75,9 @@
     "coreOverride": {
       "stackMode": "add",
       "modifiers": {}
+    },
+    "coreStatus": {
+      "tooltip": "Poise broke: lose {values.staminaLoss} Stamina next turn and gain {values.vulnerableStacks} Vulnerable. Repeat breaks only extend Vulnerable."
     }
   },
   "rules": [
@@ -95,7 +98,7 @@
       ]
     },
     {
-      "on": "ownerTurnEnd",
+      "on": "ownerTurnStart",
       "do": [
         {
           "method": "loseStacks",

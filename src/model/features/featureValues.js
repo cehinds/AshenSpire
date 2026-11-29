@@ -4,6 +4,9 @@ import { featureCatalog } from '../../content/generated/featureCatalog.js';
 import { LookUpPath } from '../valuePath.js';
 
 const DAMAGE_STAGE_KIND = 'damageStage';
+const CORE_STATUS_PART = 'coreStatus';
+const TURN_START_EVENT = 'ownerTurnStart';
+const LOSE_STACKS_METHOD = 'loseStacks';
 
 // The compiled feature `featureId`; throws on an unknown id so a typo fails loudly.
 export function FeatureEntry(featureId, catalog = featureCatalog)
@@ -25,6 +28,40 @@ export function FeatureValue(featureId, path, catalog = featureCatalog)
         throw new Error(`Feature '${featureId}' has no '${path}'`);
     }
     return value;
+}
+
+// Every status id a feature file defines.
+export function FeatureStatusIds(catalog = featureCatalog)
+{
+    const ids = Object.values(catalog.features)
+        .map(feature => feature.statusId)
+        .filter(Boolean);
+    return new Set(ids);
+}
+
+// The tooltip a status's feature gives it under the Core rules (`parts.coreStatus`), or null.
+export function FeatureCoreTooltip(statusId, catalog = featureCatalog)
+{
+    const feature = Object.values(catalog.features).find(entry => entry.statusId === statusId);
+    return feature?.parts?.[CORE_STATUS_PART]?.tooltip ?? null;
+}
+
+// Stacks each feature status loses at the start of its holder's turn (its loseStacks rule).
+export function TurnStartStackLosses(catalog = featureCatalog)
+{
+    const losses = new Map();
+    for (const feature of Object.values(catalog.features))
+    {
+        const steps = (feature.rules ?? [])
+            .filter(rule => rule.on === TURN_START_EVENT)
+            .flatMap(rule => rule.do ?? []);
+        const loss = steps.find(step => step.method === LOSE_STACKS_METHOD);
+        if (feature.statusId && Number.isFinite(loss?.amount))
+        {
+            losses.set(feature.statusId, loss.amount);
+        }
+    }
+    return losses;
 }
 
 // True when feature `featureId` and everything it requires is switched on.
