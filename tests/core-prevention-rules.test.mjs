@@ -11,6 +11,7 @@ import { previewIntent } from '../src/engine/combat.js';
 import { CounterPreviewAgainst } from '../src/engine/combatCounterPreview.js';
 import { counterReturnForReceipt } from '../src/engine/counterRule.js';
 import { projectEnemyIntentDamage } from '../src/engine/enemyIntentProjection.js';
+import { CounterAnswersEvadedHits } from '../src/model/preventionRules.js';
 import { CoreRegistries, OpenCoreFight, Planted } from './helpers/corePreventionFight.mjs';
 
 const PLANT = JSON.parse(
@@ -217,6 +218,29 @@ for (const status of Object.keys(combatExpansionMatchups.prevention.tooltips))
     }
   });
 }
+
+test('a new fight reads the shipped answerEvadedHits value', () =>
+{
+  const combat = OpenCoreFight(REGISTRIES, PLANT, { enemyId: PLANT.enemyId });
+  const shipped = combatExpansionMatchups.counter.answerEvadedHits;
+  assert.equal(CounterAnswersEvadedHits(combat), shipped);
+});
+
+test('a fight saved before answerEvadedHits keeps answering evaded hits', () =>
+{
+  const combat = OpenCoreFight(REGISTRIES, PLANT, { enemyId: PLANT.enemyId });
+  const rules = combat.combatExpansionRules;
+  const { answerEvadedHits, ...savedCounter } = rules.matchups.counter;
+  assert.equal(typeof answerEvadedHits, 'boolean', 'the new fight carries the key');
+  combat.combatExpansionRules = {
+    ...rules,
+    matchups: {
+      ...rules.matchups,
+      counter: savedCounter,
+    },
+  };
+  assert.equal(CounterAnswersEvadedHits(combat), true);
+});
 
 // Each hit deals the plant amount unless the case lists its own amounts.
 function caseContacts(plantCase)
