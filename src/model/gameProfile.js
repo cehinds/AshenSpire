@@ -38,15 +38,24 @@ function subjectProfile(subject) { return subject?.gameProfile || (subject?.form
 const EFFECTS_MODULE = 'effects';
 const DISABLED_EFFECT_SCALES = Object.freeze([...effectScales.disabled]);
 const neutralEffectsByRule = new WeakMap();
-// A disabled scale reads as 1 for every profile, saved snapshots included, without touching the hashed snapshot.
+const NEUTRAL_SCALE = 1;
+const SWITCHED_OFF_SCALE = 0;
+// A disabled multiplier reads as 1 for every profile, saved snapshots included, without touching the
+// hashed snapshot; an explicit 0 switches the factor off and stays 0.
+function isScaledEffectKey(rule, key)
+{
+  const value = rule[key];
+  return Number.isFinite(value) && value !== NEUTRAL_SCALE && value !== SWITCHED_OFF_SCALE;
+}
+
 function NeutralEffects(rule)
 {
   if (!rule || typeof rule !== 'object') return rule;
   const cached = neutralEffectsByRule.get(rule);
   if (cached) return cached;
-  const scaled = DISABLED_EFFECT_SCALES.filter(key => Number.isFinite(rule[key]) && rule[key] !== 1);
+  const scaled = DISABLED_EFFECT_SCALES.filter(key => isScaledEffectKey(rule, key));
   const neutral = scaled.length
-    ? Object.freeze({ ...rule, ...Object.fromEntries(scaled.map(key => [key, 1])) })
+    ? Object.freeze({ ...rule, ...Object.fromEntries(scaled.map(key => [key, NEUTRAL_SCALE])) })
     : rule;
   neutralEffectsByRule.set(rule, neutral);
   return neutral;

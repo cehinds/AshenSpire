@@ -8953,6 +8953,16 @@
         "the multiplier form scales the positive score per drawback": true
       }
     },
+    "tests/effect-scales-neutral.test.mjs": {
+      "category": "general",
+      "$note": "Disabled effect multipliers read as 1 so a card value is the value played; additive",
+      "on": true,
+      "tests": {
+        "only multipliers are disabled, never an additive weight": true,
+        "a disabled multiplier reads as 1 while additive weights keep their value": true,
+        "an explicit 0 on a disabled multiplier stays 0": true
+      }
+    },
     "tests/effects-fx-guards.test.mjs": {
       "category": "art",
       "$note": "EFFECTS OFF (owner, 2026-10-30): no sparks, slashes, glyphs, flares, proc flashes",
@@ -10566,6 +10576,7 @@
         "a covered hit that breaks Poise still gets its return once; the break then clears the Counter": true,
         "a Core Counter return ignores the target's Vulnerable: 8 incoming (base 4, no stacks) returns exactly 6 before protection": true,
         "a per-hit Counter preview covers the current contact, while saved whole-root policy covers both": true,
+        "a Counter preview of an unresolved move id prices the return from the intent damage": true,
         "the Counter preview carries the return's Poise damage and the Block it adds (8-damage attack, 7 stacks: Poise 4, Block +2)": true,
         "the Counter help is profile-aware: Core 2 says what a stack returns, a fight before batch 5 keeps the Block-as-stacks wording, legacy keeps Block or Ward absorption": true,
         "Core card and health Counter copy share the configured percentage without float artifacts": true,
