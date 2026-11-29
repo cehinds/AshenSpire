@@ -2314,14 +2314,20 @@ function insertNewCard(build, { autoName = false, message })
   toast(message);
 }
 
-// A Save that wrote or matched the files makes the working templates the saved copy.
-function markTemplatesSaved(outcome)
+// File > Save and Ctrl+S. When the Save lands, the templates it sent become the saved copy.
+function saveStudioFiles()
+{
+  const sentTemplates = cardTemplatesUi?.workingCopy();
+  return studioSaveUi?.save().then(outcome => markTemplatesSaved(outcome, sentTemplates));
+}
+
+function markTemplatesSaved(outcome, sentTemplates)
 {
   if (!TEMPLATES_SAVED_RESULTS.includes(outcome?.result))
   {
     return;
   }
-  cardTemplatesUi?.markSaved();
+  cardTemplatesUi?.markSaved(sentTemplates);
   refreshDirtyStatus();
 }
 
@@ -4836,7 +4842,7 @@ function setupStudioMenubar() {
       // Focus goes back to the File heading, as Escape and the other menu commands do.
       closeMenus();
       document.getElementById(fileMenuHeadingId).focus();
-      studioSaveUi.save().then(markTemplatesSaved);
+      saveStudioFiles();
     },
   );
   const studioSaveMenuItem = document.getElementById(studioSaveMenuId);
@@ -4976,7 +4982,7 @@ function setupShortcuts() {
       {
         return;
       }
-      studioSaveUi?.save();
+      saveStudioFiles();
       return;
     }
     // Inside a text field, leave undo to the browser so typing can be undone natively.

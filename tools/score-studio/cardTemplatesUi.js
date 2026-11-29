@@ -583,6 +583,8 @@ class TemplateStore
   {
     this.ctx = ctx;
     this.state = ctx.state;
+    // Templates on disk that no longer pass the checks: hidden in the UI, written back by Save.
+    this.heldTemplates = [];
     this.onChange = () =>
     {
     };
@@ -592,7 +594,12 @@ class TemplateStore
       path: CARD_TEMPLATES_PATH,
       read: () =>
       {
-        return { templates: clone(this.state.templates) };
+        return {
+          templates: [
+            ...clone(this.state.templates),
+            ...clone(this.heldTemplates),
+          ],
+        };
       },
       apply: data =>
       {
@@ -608,25 +615,58 @@ class TemplateStore
     return ParseTemplateFile(raw, { checkCard: this.ctx.checkCard });
   }
 
-  // A missing file means no templates; a broken one changes nothing.
+  // A missing file means no templates. Templates that fail the checks are held, not dropped,
+  // so a Save never deletes them.
   applyStoredFile(raw)
   {
     const parsed = raw == null
       ? { templates: [] }
       : this.parse(raw);
+    const loaded = parsed.problem
+      ? this.splitStoredTemplates(raw.templates)
+      : {
+        templates: parsed.templates,
+        held: [],
+      };
+    this.heldTemplates = loaded.held;
+    this.state.templates = loaded.templates;
+    this.state.savedTemplates = clone(loaded.templates);
     if (parsed.problem)
     {
-      return parsed.problem;
+      this.ctx.toast(`${loaded.held.length} card template(s) did not load: ${parsed.problem}`);
     }
-    this.state.templates = parsed.templates;
-    this.state.savedTemplates = clone(parsed.templates);
-    return '';
+    return parsed.problem || '';
   }
 
-  // After File > Save wrote templates.json, the working list is the saved copy.
-  markSaved()
+  splitStoredTemplates(entries)
   {
-    this.state.savedTemplates = clone(this.state.templates);
+    const templates = [];
+    const held = [];
+    for (const entry of Array.isArray(entries) ? entries : [])
+    {
+      const single = this.parse(TemplateFile([entry]));
+      if (single.problem)
+      {
+        held.push(clone(entry));
+        continue;
+      }
+      templates.push(single.templates[0]);
+    }
+    return {
+      templates,
+      held,
+    };
+  }
+
+  workingCopy()
+  {
+    return clone(this.state.templates);
+  }
+
+  // After File > Save wrote templates.json, the list it sent is the saved copy.
+  markSaved(sentTemplates)
+  {
+    this.state.savedTemplates = clone(sentTemplates ?? this.state.templates);
   }
 
   changed()
@@ -1127,7 +1167,8 @@ export function InitCardTemplatesUi(ctx)
   };
   store.onChange = refresh;
   return {
-    markSaved: () => store.markSaved(),
+    markSaved: sentTemplates => store.markSaved(sentTemplates),
+    workingCopy: () => store.workingCopy(),
     saveFile: store.saveFile,
     changed: () => store.changed(),
     restoreDraft: list => store.restoreDraft(list),
