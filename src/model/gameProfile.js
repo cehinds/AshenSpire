@@ -1,5 +1,5 @@
 import { ProjectRetreatRuleFace } from './retreatRuleFaces.js';
-import { CardChargeRules, ChargedStaminaField, StaminaCostFields } from './chargedCost.js';
+import { CardChargeRules, NumericStaminaCost, StaminaCostFields } from './chargedCost.js';
 // Immutable per-run configuration snapshots. No mutable active-profile singleton.
 import { gameProfileCatalog, gameProfileAuthors } from '../content/generated/gameProfiles.js';
 import { resolveGameAuthor, freezeGameData, dataClone, GameConfigError } from '../../engine/kernel/gameConfig.js';
@@ -55,8 +55,8 @@ function projectGameCardCore(subject,idOrInstance,{rampless=false,probe=false}={
   const variants = gameContent(subject,'resourceVariants')?.[id];
   const variantKey = ['sp','mp'].filter(pool => enabled.includes(pool)).join(',') || 'none';
   const alternate = variants?.[variantKey];
-  const chargedField = ChargedStaminaField(CardChargeRules(subject?.registries ?? subject));
-  if ((!enabled.includes('sp') && def[chargedField] > 0) || (!enabled.includes('mp') && def.manaCost > 0)) {
+  const chargeRules = CardChargeRules(subject?.registries ?? subject);
+  if ((!enabled.includes('sp') && NumericStaminaCost(def, 0, chargeRules) > 0) || (!enabled.includes('mp') && def.manaCost > 0)) {
     if (!alternate) throw new GameConfigError(`$/content/cards/${id}`,'missing authored disabled-resource variant');
   }
   let chosen = alternate ? {...FastDataClone(def),...FastDataClone(alternate)} : FastDataClone(def);
@@ -85,7 +85,7 @@ function projectGameCardCore(subject,idOrInstance,{rampless=false,probe=false}={
   // Ramp lands last, after upgrade and rank growth, so the amount it wraps is still a plain number (SPEC §4.3).
   if (chosen.ramp && !rampless) chosen = applyRamp(chosen, chosen.ramp.scope === 'run' ? playsEverOf(idOrInstance) : 0, (chosen.tags || []).filter(tag => !tag.startsWith('classification.')));
   chosen.kindIds = ['classification.' + chosen.type];
-  chosen.resourceCosts = {sp:chosen[chargedField] || 0,mp:chosen.manaCost || 0};
+  chosen.resourceCosts = {sp:NumericStaminaCost(chosen, 0, chargeRules),mp:chosen.manaCost || 0};
   return probe ? chosen : freezeGameData(chosen);
 }
 function cloneLegacy(value,seen = new Map()) {
@@ -110,7 +110,7 @@ function projectWeaponArtResources(bundle,profile) {
     const out={...def};
     const freeFields = sp
       ? []
-      : StaminaCostFields().filter((field) => out[field] !== undefined);
+      : StaminaCostFields(CardChargeRules(bundle)).filter((field) => out[field] !== undefined);
     freeFields.forEach((field) =>
     {
       out[field] = 0;
