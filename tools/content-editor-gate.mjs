@@ -11,6 +11,16 @@ export class ContentGate
         this.drainWaiters = [];
     }
 
+    IsChecking()
+    {
+        return Boolean(this.check);
+    }
+
+    HasSavesInFlight()
+    {
+        return this.saves > 0;
+    }
+
     Drained()
     {
         if (this.saves === 0)
