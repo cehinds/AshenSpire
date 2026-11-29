@@ -63,12 +63,17 @@ export function UsesTemplates(entries)
 }
 
 // A file's array of entries with templates merged in; throws plain messages on a problem.
+// Files without `extends` return before the templates file is read, so most builds never read it.
 export function ResolveContentEntries(path, entries, root = ROOT)
 {
+    if (!Array.isArray(entries) || !UsesTemplates(entries))
+    {
+        return entries;
+    }
     const config = readTemplates(root);
     const filePath = repoPath(root, path);
     const kind = kindFor(config, filePath);
-    if (!kind || !Array.isArray(entries) || !UsesTemplates(entries))
+    if (!kind)
     {
         return entries;
     }
@@ -81,10 +86,14 @@ export function ResolveContentEntries(path, entries, root = ROOT)
 // One file that is a single entry (an enemy sheet) with its template merged in.
 export function ResolveContentEntry(path, entry, root = ROOT)
 {
+    if (!UsesTemplates(entry))
+    {
+        return entry;
+    }
     const config = readTemplates(root);
     const filePath = repoPath(root, path);
     const kind = kindFor(config, filePath);
-    if (!kind || !UsesTemplates(entry))
+    if (!kind)
     {
         return entry;
     }
