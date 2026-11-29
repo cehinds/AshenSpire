@@ -30,6 +30,7 @@
     "probe:text-size": "node tools/verdict.mjs -- node tools/text-size-probe.mjs",
     "test": "node tests/run-node.mjs --no-selftests --no-discovered",
     "test:all": "node tests/run-node.mjs",
+    "tests:registry": "node tools/test-registry.mjs",
     "test:pr": "node tools/verdict.mjs -- node tests/run-node.mjs --no-selftests --no-discovered && node tools/verdict.mjs -- node tests/run-node.mjs --discovered-only --no-slow",
     "test:fixcore": "node --test tests/fixcore-*.test.mjs",
     "test:fixcore:ui": "node tests/fixcore-combat-ui.browser.mjs",
