@@ -6,11 +6,13 @@ import { ARIA_LABEL, FieldRenderer } from '../fieldRenderer.js';
 import { ChildPath } from '../formKit/fieldProblems.js';
 import { PartLines, ValueLines } from './featureForm.js';
 
+const UNIMPLEMENTED_LINES = 'FeatureLinesRenderer.Lines';
+
 class FeatureLinesRenderer extends FieldRenderer
 {
     Lines()
     {
-        throw new Error('Each feature line type lists its own lines.');
+        throw new Error(UNIMPLEMENTED_LINES);
     }
 
     Control(field, value, context)
