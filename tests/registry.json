@@ -7648,6 +7648,17 @@
         "revert drops a new file without reading it from disk": true
       }
     },
+    "tests/content-editor-one-cost.test.mjs": {
+      "category": "content",
+      "$note": "The Content tab card form edits one cost, and saving it writes every paired cost key equal.",
+      "on": true,
+      "tests": {
+        "the card form shows one cost field for the paired cost keys": true,
+        "saving a new SP cost writes staminaCost and cost equal": true,
+        "clearing the SP cost removes both keys rather than leaving them apart": true,
+        "un-overriding the SP cost drops both keys so the card inherits them together": true
+      }
+    },
     "tests/content-editor-path-lock.test.mjs": {
       "category": "content",
       "$note": "The per-file lock behind content saves: one task per path at a time; a failure frees the path.",
@@ -11036,6 +11047,22 @@
         "deck and pile Mana faces share gear pricing with quotes, payments and resumes": true
       }
     },
+    "tests/feature-buildup.test.mjs": {
+      "category": "general",
+      "$note": "Build-up statuses and the resistance their bursts leave live in content/source/features/buildup/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the build-up members": true,
+        "every member fills its status row with no token left": true,
+        "each placeholder in the old homes resolves to a filled part": true,
+        "burst values reach the status rows the engine reads": true,
+        "resistance values reach the status rows the engine reads": true,
+        "a burst names the resistance status it leaves, and that status resists it": true,
+        "build-up statuses save their meter, not stacks": true,
+        "member rules read as plain sentences with no token or problem left": true,
+        "Score Studio has a Mechanics section for the family folder": true
+      }
+    },
     "tests/feature-catalog.test.mjs": {
       "category": "general",
       "$note": "The feature catalog (content/source/features/) builds clean, fills its tokens, works out",
@@ -11055,6 +11082,22 @@
         "a placeholder key that the part also sets is refused": true,
         "a derived value can use an earlier derived value": true,
         "a status feature without a statusId is named": true
+      }
+    },
+    "tests/feature-control.test.mjs": {
+      "category": "general",
+      "$note": "Control statuses live in content/source/features/control/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the control members": true,
+        "every member fills its status row with no token left": true,
+        "each placeholder in the old homes resolves to a filled part": true,
+        "Core element numbers come from the control feature values": true,
+        "Chill and Shock values reach the damage stages": true,
+        "Chill and Shock values reach the turn start": true,
+        "member rules read as plain sentences with no token or problem left": true,
+        "members fade by the shared decay amount, not a pinned loss": true,
+        "Score Studio has a Mechanics section for the family folder": true
       }
     },
     "tests/feature-damage-over-time.test.mjs": {
