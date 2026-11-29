@@ -16,9 +16,23 @@ import { contentBundle as b } from '../src/content/index.js';
 import { scoring } from '../src/content/generated/scoring.js';
 import { GEAR_TYPES } from '../src/content/gearTypes.js';
 import { GearWeaponTypeOf, GearArmourGroupOf } from '../src/model/gearEffects.js';
-import { BaseFace, ScoreCard, ScoreItem, CombatPower, RankOf, ApplyScoringOverride } from '../src/model/combatPower.js';
+import { BaseFace } from '../src/model/combatPower.js';
 import { CardDefinitionToScoreFace } from '../src/model/cardUpgradeCp.js';
 import { registries, configuredCustomCardIds, holdable, CLASSES } from './lib/cardBudgetMeasure.mjs';
+import {
+  CardCpRow,
+  FamilyTagIndex,
+  ItemCpRow,
+  ItemPropertyRules,
+  RelicItemKey,
+  RelicScoreFace,
+} from '../src/model/combatPowerRows.js';
+
+const TAGGED_ITEM_FAMILIES = [
+  'armament',
+  'armour',
+  'relic',
+];
 
 const OUT = fileURLToPath(new URL('../src/content/generated/combatPower.js', import.meta.url));
 const args = process.argv.slice(2);
@@ -49,10 +63,7 @@ const parseMods = mods => (mods || []).map(m => { const [k, v] = String(m).split
 
 export function itemFaces() {
   const rules = Object.fromEntries(b.propertyRules.map(r => [r.tag, r]));
-  const everyNthOf = pred => (pred && pred.p === 'everyNthCardThisCombat' && Number.isFinite(pred.n) ? pred.n : 0);
-  const ruleOf = r => ({ triggers: (r.triggers || []).map(t => ({ on: t.on, cond: !!t.if, once: !!t.once, perTurn: t.limitPerTurn || 0, everyNth: everyNthOf(t.if), do: t.do })), passives: r.passives || null });
-  const tagFam = {};
-  for (const t of b.tagging) if (['armament', 'armour', 'relic'].includes(t.family)) (tagFam[t.family + ':' + (t.scope ? t.scope + '/' : '') + t.objectId] ??= []).push(t.tagId);
+  const tagFam = FamilyTagIndex(b.tagging, TAGGED_ITEM_FAMILIES);
   const items = [];
   const profile = Object.fromEntries(b.equipment.basicCardProfiles.map(p => [p.id, p]));
   const cardsById = Object.fromEntries(b.cards.map(c => [c.id, c]));
@@ -103,39 +114,28 @@ export function itemFaces() {
       props: tags.filter(t => rules[t]), tags: tags.filter(t => !rules[t]), poise: a.poiseThreshold,
       ...(a.scoringOverride ? { scoringOverride: a.scoringOverride } : {}) });
   }
-  for (const r of b.relics) {
-    const tags = [...new Set([...(tagFam['relic:' + r.id] || []), ...(r.properties || [])])];
-    const mods = (r.passives?.modifiers || []).map(m => ['passive.' + m.tag + (m.resource ? '.' + m.resource : m.school ? '.' + m.school : ''), m.amount]);
-    if (Number.isFinite(r.passives?.poiseThresholdAdd) && r.passives.poiseThresholdAdd !== 0) mods.push(['passive.resource.flat.poise', r.passives.poiseThresholdAdd]);
-    items.push({ kind: 'relic', id: r.id, name: r.name, rarity: r.rarity, base: r.icon, mods,
-      props: tags.filter(t => rules[t]), tags: tags.filter(t => !rules[t]),
-      ...(r.scoringOverride ? { scoringOverride: r.scoringOverride } : {}) });
+  for (const relic of b.relics)
+  {
+    items.push(RelicScoreFace(relic, tagFam[RelicItemKey(relic.id)] || [], rules));
   }
-  return { items, rules: Object.fromEntries(Object.entries(rules).map(([k, r]) => [k, ruleOf(r)])) };
+  return { items, rules: ItemPropertyRules(b.propertyRules) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Table
 // ---------------------------------------------------------------------------------------------------------------------
 export function buildTable() {
-  const overrideFor = (key, def) => {
-    const rawA = scoring.overrides && scoring.overrides[key];
-    const a = rawA && typeof rawA === 'object' ? rawA : null;
-    const b = def && def.scoringOverride && typeof def.scoringOverride === 'object' ? def.scoringOverride : null;
-    return (a || b) ? { ...(a || {}), ...(b || {}) } : null;
-  };
   const cardCombatPower = {};
   const faces = measureCards();
-  for (const id of Object.keys(faces).sort()) {
-    const f = faces[id], raw = ScoreCard(f).raw, cp = CombatPower(raw, f.rarity);
-    cardCombatPower[id] = ApplyScoringOverride({ raw, cp, rank: RankOf(cp), rarity: f.rarity }, overrideFor(id, registries.cards.get(id)), scoring);
+  for (const id of Object.keys(faces).sort())
+  {
+    cardCombatPower[id] = CardCpRow(registries.cards.get(id), scoring);
   }
   const itemCombatPower = {};
   const { items, rules } = itemFaces();
   for (const it of items.sort((x, y) => (x.kind + ':' + x.id).localeCompare(y.kind + ':' + y.id))) {
-    const s = ScoreItem(it, scoring, rules);
     const key = it.kind + ':' + it.id;
-    itemCombatPower[key] = ApplyScoringOverride({ raw: s.raw, cp: s.cp, rank: RankOf(s.cp), rarity: it.rarity }, overrideFor(key, it), scoring);
+    itemCombatPower[key] = ItemCpRow(it, scoring, rules, key);
   }
   return { cardCombatPower, itemCombatPower };
 }

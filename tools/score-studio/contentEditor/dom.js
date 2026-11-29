@@ -66,6 +66,17 @@ export function TextInput(value, onText, { className = '', type = 'text', list =
     return input;
 }
 
+// One <option> of a dropdown: the text shown and the value it stands for.
+export function Option(text, value)
+{
+    return El('option', {
+        text,
+        attributes: {
+            value,
+        },
+    });
+}
+
 /** A datalist of suggestions with a stable id. */
 export function DataList(id, options)
 {
