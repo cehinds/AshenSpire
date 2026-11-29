@@ -368,6 +368,7 @@
       "shardLimitMinutes": "Minutes one discovered shard may run before it is stopped and its output printed, so a hung test is named before the CI job timeout cuts it silently.",
       "windowsTestConcurrency": "Test files node --test runs at once on Windows, so simulation files that spawn CPU-heavy processes stay inside their own deadlines.",
       "lanes": "Closed file lists, each file with its reason. A listed file that is gone fails tests/run-node-lanes.test.mjs.",
+      "suiteFailNamesShown": "Failing item names one data-driven suite line names in the core lane before it says how many more failed.",
       "shards": "Discovered-test shards per workflow job, each \"index/count\". tools/test-matrix.mjs turns them into the job matrix; tests/run-node-lanes.test.mjs checks they cover the corpus once per platform."
     },
     "discovery": {
@@ -406,6 +407,7 @@
         "tools/bundle.test.mjs": "runs the real bundler against temporary checkouts for several minutes; ci.yml runs it as its own job, `parse-gate`"
       }
     },
+    "suiteFailNamesShown": 5,
     "shards": {
       "$note": {
         "tests-discovered": "tests.yml discovered (ubuntu-latest, slow files excluded). The old 4/6 group and its 10/12 subgroup hit the subprocess limit, so they split.",
@@ -454,6 +456,20 @@
           "7/8"
         ]
       }
+    }
+  },
+  "suites": {
+    "$note": "Data-driven tests. Each entry names a checker in tests/checkers/index.mjs, the files it reads (`configs`, repo paths or globs) and its success rule (`criteria`). `lane` core runs in tests/run-node.mjs, discovered in tests/data-driven.test.mjs. Set `on: false` and a `reason` to switch one off; `criteria.off` maps one checked item to the reason it is off. Hand-edited; a refresh keeps the block.",
+    "cardLimitsRespected": {
+      "$note": "No card has more effects or drawbacks than CARD_LIMITS allows, in every card file CARD_LIMITS names.",
+      "check": "cardLimitsRespected",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "actionCosts": "content/source/actionCosts.json"
+      },
+      "criteria": {}
     }
   },
   "files": {
@@ -3926,6 +3942,25 @@
         "a pending receipt with a stamp that is not a build still fails, named as shape-checked": true,
         "a bad --pending value is a usage error, exit 2, not a finding": true,
         "tests.yml passes --pending auto only on pull_request and dev pushes, and reads the base SHA from env": true
+      }
+    },
+    "tests/checker-cases.test.mjs": {
+      "category": "tooling",
+      "$note": "each data-driven checker passes its good case and reports its",
+      "on": true,
+      "tests": {}
+    },
+    "tests/checker-runner.test.mjs": {
+      "category": "tooling",
+      "$note": "the data-driven suite runner skips off suites and items with",
+      "on": true,
+      "tests": {
+        "an off suite is reported as skipped with its reason": true,
+        "an unknown checker or missing config fails naming the suite": true,
+        "${runnerCase.name} fails naming the suite": true,
+        "a suite with an unknown or missing lane runs in the core lane only, where it fails": true,
+        "an item listed in criteria.off is skipped with its reason and not counted": true,
+        "every committed suite names a known checker, a known lane and a category": true
       }
     },
     "tests/choice-modal.test.mjs": {
@@ -8553,6 +8588,15 @@
         "the four illusion cards now deal psychic, not arcane": true,
         "Confused, Slowed and Entombed carry their modifiers and Earth is a known school": true,
         "an Entombed enemy skips its turn and the status then decays; Confused and Slowed tick without throwing": true
+      }
+    },
+    "tests/data-driven.test.mjs": {
+      "category": "general",
+      "$note": "runs the tests/registry.json suites whose lane is discovered.",
+      "on": true,
+      "tests": {
+        "${outcome.id}: ${outcome.reason}": true,
+        "${name}: ${result.detail}": true
       }
     },
     "tests/debug-banner.test.mjs": {
@@ -16878,6 +16922,18 @@
         "studio save: templates.json is saved in its own shape, kind and no savedAt": true
       }
     },
+    "tests/score-studio-ui-text.test.mjs": {
+      "category": "tooling",
+      "$note": "Score Studio's own words live in tools/score-studio/studioText/*.json: every key the page or",
+      "on": true,
+      "tests": {
+        "every Studio text key in index.html resolves to a string": true,
+        "every StudioText key in the Studio code resolves to a string": true,
+        "every Studio text area and group carries a $note": true,
+        "StudioText fills tokens and returns a missing key as written": true,
+        "ApplyStudioText fills text, leading text, trailing text and attributes": true
+      }
+    },
     "tests/score-studio.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -20930,7 +20986,10 @@
       "a value placeholder keeps the keys around it in order": true,
       "a value placeholder naming a missing value is refused": true,
       "a portable feature keeps its JSON runtime rules": true,
-      "modifier rules read as plain sentences with quantity words": true
+      "modifier rules read as plain sentences with quantity words": true,
+      "Core wording comes from a coreStatus part, and only a feature with one is reworded": true,
+      "a turn-start loss in the wording is the loss the rule takes": true,
+      "Core wording in a fight follows the coreStatus parts": true
     }
   }
 }
