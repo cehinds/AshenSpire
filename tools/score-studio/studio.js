@@ -2,7 +2,6 @@
 // Uses the real in-game scoring engine, procedural card renderer, reviewed cutout assets, and combat engine.
 
 import { contentBundle } from '../../src/content/index.js';
-import { dispatch } from '../../src/engine/combat.js';
 import { fitCardFace } from '../../src/ui/components/card.js';
 import {
   ScoreCard,
@@ -112,10 +111,6 @@ import {
 import { RenderWeights } from './studio/weightsPanel.js';
 import { RenderCardWeightFields } from './studio/cardWeightRows.js';
 import {
-  ApplyPendingWeights,
-  DiscardPendingWeights,
-} from './studio/weightStaging.js';
-import {
   PopulateRebalanceStatusOptions,
   PrepareRebalanceCommit,
   RenderRebalancePreview,
@@ -134,30 +129,16 @@ import {
 } from './studio/artLayers.js';
 import {
   InitSandboxEnemies,
-  RenderSandbox,
-  StartSandboxCombat,
 } from './studio/sandbox.js';
 import {
-  DiscardSummaryHtml,
-  DownloadScoringJson,
-  ExportPath,
-  ImportScoringFile,
   LoadFromRepo,
-  OpenExportDialog,
-  OpenSavedConfig,
-  RevertToRepo,
-  SaveStudioConfig,
   WEIGHTS_REPO_BUTTON_IDS,
-  WriteScoringToGame,
 } from './studio/scoringPersistence.js';
-import {
-  AcceptNewRanks,
-  OpenAcceptRanksDialog,
-} from './studio/scoringRanks.js';
 import { RefreshCommandStates } from './studio/menus.js';
 import { BuildStudioMenubar } from './studio/menuBuilder.js';
 import { IsTextEntry } from './studio/shortcuts.js';
 import { CheckCardArt } from './studio/artBanner.js';
+import { LoadAbSlots } from './studio/sandboxControls.js';
 import {
   CreateBlankCard,
   CreateCardFromTemplate,
@@ -168,7 +149,6 @@ import {
 } from './studio/filterPanel.js';
 
 const restoredDraftText = 'Restored local draft temp copy';
-const AB_STORAGE_KEY = 'ashenspire:scoreStudioAB:v1';
 const CHANGE_EVENT = 'change';
 // On GitHub Pages there is no local server: the studio runs on shipped scoring and exports by Download JSON.
 export const isLocalServer = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -271,99 +251,16 @@ function wireEvents() {
   WireStudioModule('inspectorSheet');
   WireStudioModule('artBanner');
   WireStudioModule('workspaceTabs');
-
   WireStudioModule('cardGallery');
   WireStudioModule('cardCommands');
-
   WireStudioModule('cardInspectorEdits');
   WireStudioModule('cardFeatureEdits');
-
   WireStudioModule('weightsPanel');
   WireStudioModule('itemEdits');
-
   WireStudioModule('artLayerEdits');
-
-  // Sandbox + A/B Testing
-  const saveAB = (slot) => {
-    state.abSlots[slot] = Clone(state.scoring);
-    localStorage.setItem(AB_STORAGE_KEY, JSON.stringify({ A: state.abSlots.A, B: state.abSlots.B }));
-    Toast(`Saved current weights → Slot ${slot}`);
-  };
-  const loadAB = (slot) => {
-    if (!state.abSlots[slot]) { Toast(`Slot ${slot} is empty`); return; }
-    PushHistory();
-    state.scoring = RefreshRestoredNaming(Clone(state.abSlots[slot]), state.repoScoring);
-    state.abSlots.activeLabel = `Slot ${slot}`;
-    document.getElementById('ab-active-label').textContent = `Slot ${slot}`;
-    SyncAllViews();
-    SaveDraft();
-    Toast(`Loaded Slot ${slot}`);
-  };
-  document.getElementById('btn-slot-a-save').addEventListener('click', () => saveAB('A'));
-  document.getElementById('btn-slot-b-save').addEventListener('click', () => saveAB('B'));
-  document.getElementById('btn-slot-a-load').addEventListener('click', () => loadAB('A'));
-  document.getElementById('btn-slot-b-load').addEventListener('click', () => loadAB('B'));
-  document.getElementById('btn-apply-sandbox').addEventListener('click', () => { StartSandboxCombat(); Toast('Applied current config to Combat Sandbox'); });
-  document.getElementById('btn-sandbox-refill').addEventListener('click', () => {
-    if (!state.sandbox.combat) return;
-    const sp = Math.max(state.sandbox.combat.player.maxStamina || 3, 10);
-    const mp = Math.max(state.sandbox.combat.player.maxMana || 3, 10);
-    state.sandbox.combat.player.stamina = sp;
-    state.sandbox.combat.player.mana = mp;
-    state.sandbox.log.unshift(`Refilled player to ${sp} SP & ${mp} MP.`);
-    RenderSandbox();
-  });
-  document.getElementById('btn-sandbox-reset').addEventListener('click', StartSandboxCombat);
-  document.getElementById('sandbox-class').addEventListener('change', StartSandboxCombat);
-  document.getElementById('sandbox-enemy').addEventListener('change', StartSandboxCombat);
-  document.getElementById('btn-sandbox-endturn').addEventListener('click', () => {
-    const combat = state.sandbox.combat;
-    if (!combat) return;
-    if (combat.result) { state.sandbox.log.unshift(`Combat already ended (${combat.result}). Click Reset to start again.`); RenderSandbox(); return; }
-    try {
-      dispatch(combat, { type: 'endTurn' });
-      // Reactions are off in the sandbox; decline any the enemy turn still offers so the turn can finish.
-      for (let guard = 0; guard < 8 && combat.pendingReaction && !combat.result; guard++) {
-        dispatch(combat, { type: 'chooseReaction', offerId: combat.pendingReaction.id, optionId: null });
-      }
-      if (combat.result) state.sandbox.log.unshift(`Combat ended: ${combat.result}`);
-      else state.sandbox.log.unshift(`Ended turn → Turn ${combat.turn}`);
-    } catch (err) {
-      state.sandbox.log.unshift(`End turn error: ${err.message}`);
-    }
-    RenderSandbox();
-  });
-
-  // Topbar Undo / Redo / Revert / Export / Download / Upload / Path
+  WireStudioModule('sandboxControls');
   WireStudioModule('history');
-  document.getElementById('toggle-autosave').addEventListener('change', (e) => {
-    state.autosave = e.target.checked;
-    WriteDraftNow();
-  });
-  document.getElementById('btn-load-path').addEventListener('click', () => LoadFromRepo(document.getElementById('repo-path-input').value));
-
-  // Revert asks first, in the page, and says what will be thrown away.
-  document.getElementById('btn-revert').addEventListener('click', () => {
-    document.getElementById('revert-modal-summary').innerHTML = DiscardSummaryHtml();
-    document.getElementById('revert-modal').showModal();
-  });
-  document.getElementById('btn-confirm-revert').addEventListener('click', RevertToRepo);
-
-  document.getElementById('btn-export-repo').addEventListener('click', OpenExportDialog);
-  document.getElementById('btn-confirm-export').addEventListener('click', () => WriteScoringToGame(ExportPath()));
-  document.getElementById('btn-download-json').addEventListener('click', DownloadScoringJson);
-  document.getElementById('input-upload-json').addEventListener('change', ImportScoringFile);
-
-  // Weights toolbar: staged edits, the studio's saved config, import, export and accepting the new ranks.
-  document.getElementById('btn-weights-apply').addEventListener('click', ApplyPendingWeights);
-  document.getElementById('btn-weights-discard').addEventListener('click', DiscardPendingWeights);
-  document.getElementById('btn-weights-save').addEventListener('click', SaveStudioConfig);
-  document.getElementById('btn-weights-load-saved').addEventListener('click', OpenSavedConfig);
-  document.getElementById('input-weights-import').addEventListener('change', ImportScoringFile);
-  document.getElementById('btn-weights-export-game').addEventListener('click', OpenExportDialog);
-  document.getElementById('btn-weights-export-download').addEventListener('click', DownloadScoringJson);
-  document.getElementById('btn-weights-accept-ranks').addEventListener('click', OpenAcceptRanksDialog);
-  document.getElementById('btn-confirm-accept-ranks').addEventListener('click', AcceptNewRanks);
+  WireStudioModule('scoringControls');
 }
 
 // ---------------------------------------------------------------------------
@@ -403,10 +300,7 @@ async function boot() {
   state.repoArtLayers = Clone(state.artLayers);
   state.repoItemArtLayers = Clone(state.itemArtLayers);
 
-  try {
-    const ab = JSON.parse(localStorage.getItem(AB_STORAGE_KEY) || 'null');
-    if (ab) { state.abSlots.A = ab.A || null; state.abSlots.B = ab.B || null; }
-  } catch { /* ignore */ }
+  LoadAbSlots();
 
   StudioUi.studioSaveUi = InitStudioSaveUi({
     state,

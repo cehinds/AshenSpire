@@ -221,7 +221,7 @@
       "id": "weightStaging",
       "path": "./weightStaging.js",
       "enabled": true,
-      "$note": "Staged weight edits: the pending copy, Apply, Discard, staging a whole config and the Weights toolbar. No listeners; studio.js wires the toolbar."
+      "$note": "Staged weight edits: the pending copy, Apply, Discard, staging a whole config and the Weights toolbar. No listeners; scoringControls wires the toolbar."
     },
     {
       "id": "weightRowHtml",
@@ -293,7 +293,13 @@
       "id": "sandbox",
       "path": "./sandbox.js",
       "enabled": true,
-      "$note": "The live combat sandbox: a real combat with the edited card in the opening hand, the player and enemy panels, the playable hand and the log. No listeners beyond each hand card's own; studio.js wires the sandbox controls."
+      "$note": "The live combat sandbox: a real combat with the edited card in the opening hand, the player and enemy panels, the playable hand and the log. No listeners beyond each hand card's own; sandboxControls wires the sandbox controls."
+    },
+    {
+      "id": "sandboxControls",
+      "path": "./sandboxControls.js",
+      "enabled": true,
+      "$note": "The Combat Sandbox controls from sandboxControls.json: the A/B weight slots (LoadAbSlots at boot), Apply, Refill, Reset, the class and enemy pickers and End turn. Wire() adds their listeners."
     },
     {
       "id": "history",
@@ -305,13 +311,19 @@
       "id": "scoringRanks",
       "path": "./scoringRanks.js",
       "enabled": true,
-      "$note": "Ranks against the repo baseline: the rank-shift lists, stale rank pins and Accept new ranks. No listeners; studio.js wires the ranks dialog."
+      "$note": "Ranks against the repo baseline: the rank-shift lists, stale rank pins and Accept new ranks. No listeners; scoringControls wires the ranks dialog."
     },
     {
       "id": "scoringPersistence",
       "path": "./scoringPersistence.js",
       "enabled": true,
-      "$note": "Scoring persistence: loading the repo config, the weight diff, export to the game or a download, import, the saved config and Revert. No listeners; studio.js wires the toolbar and dialogs."
+      "$note": "Scoring persistence: loading the repo config, the weight diff, export to the game or a download, import, the saved config and Revert. No listeners; scoringControls wires the toolbar and dialogs."
+    },
+    {
+      "id": "scoringControls",
+      "path": "./scoringControls.js",
+      "enabled": true,
+      "$note": "The scoring toolbar and More menu controls from scoringControls.json: auto-save, the repo path, Revert, Export, Download, Import and the Weights toolbar. Wire() binds each, in order."
     }
   ]
 }
