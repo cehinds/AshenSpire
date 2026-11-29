@@ -172,13 +172,6 @@
       "a missed incoming contact neither refunds nor preserves its paid Counter reservation",
       "paid hand Counter reserves its return approach after stance discount and never pays twice"
     ],
-    "tests/range-save-boundary.test.mjs": [
-      "a paid Counter reservation is bound to one incoming contact and cannot reload consumed",
-      "a paused reaction preserves a paid mixed-source quote after persistent movement",
-      "a real paid three-hit approach resumes through SaveManager without repeat charge or RNG draws",
-      "queued source snapshots retain committed weapon coverage and reject source tampering",
-      "serialized copies cannot disagree about one accepted root receipt"
-    ],
     "tests/reaction-stance-block.test.mjs": [
       "the reaction prompt shows the Block the card gains with its stance bonus, and that is the Block it gains"
     ],
