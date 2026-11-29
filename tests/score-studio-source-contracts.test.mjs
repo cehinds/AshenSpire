@@ -8,6 +8,7 @@ import {
     StudioModuleEntries,
     StudioSourceFiles,
     StudioSourcePaths,
+    UnlistedStudioModules,
 } from './helpers/score-studio-source.mjs';
 
 const CONTRACTS_FILE = fileURLToPath(
@@ -54,6 +55,7 @@ test('the Score Studio module manifest names distinct files that exist', () =>
     {
         assert.ok(existsSync(path), `${path} exists`);
     }
+    assert.deepEqual(UnlistedStudioModules(), [], 'every module under studio/ is in the manifest');
 });
 
 test('every source contract has an id, a pattern, a reason and one bound', () =>

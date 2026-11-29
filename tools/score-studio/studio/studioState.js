@@ -1,6 +1,8 @@
 // Shared Score Studio state: the content being edited and the page's mutable UI handles.
 import { scoring as shippedScoring } from '../../../src/content/generated/scoring.js';
-import { itemArtLayers as shippedItemArtLayers } from '../../../src/content/generated/itemArtLayers.js';
+import {
+    itemArtLayers as shippedItemArtLayers,
+} from '../../../src/content/generated/itemArtLayers.js';
 import { DEFAULT_NAME_SET_ID } from '../nameSets.js';
 import { GalleryKind } from '../workingContext.js';
 

@@ -1,13 +1,16 @@
 // Reads Score Studio's composition-root source: studio.js plus every module in its manifest.
 // studio.js boots the page on import, so source pins read text instead of importing it.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const STUDIO_DIRECTORY = fileURLToPath(new URL('../../tools/score-studio/', import.meta.url));
 const ENTRY_FILE = 'studio.js';
 const MANIFEST_FILE = 'studio/studioModules.json';
+const MODULE_DIRECTORY = 'studio';
+const MODULE_LOADER_FILE = 'studioModuleLoader.js';
+const MODULE_EXTENSION = '.js';
 const TOP_LEVEL_FUNCTION = /\n(?:export )?(?:async )?function /g;
 
 function readStudioFile(path)
@@ -30,6 +33,17 @@ export function StudioSourcePaths()
         join(STUDIO_DIRECTORY, ENTRY_FILE),
         ...modulePaths,
     ];
+}
+
+/** Modules under studio/ that the manifest does not list; the loader itself is never listed. */
+export function UnlistedStudioModules()
+{
+    const listed = new Set(StudioSourcePaths());
+    const moduleDirectory = join(STUDIO_DIRECTORY, MODULE_DIRECTORY);
+    return readdirSync(moduleDirectory)
+        .filter(name => name.endsWith(MODULE_EXTENSION) && name !== MODULE_LOADER_FILE)
+        .map(name => join(moduleDirectory, name))
+        .filter(path => !listed.has(path));
 }
 
 /** Each composition-root file as { path, text }, studio.js first. */

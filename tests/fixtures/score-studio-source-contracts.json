@@ -45,6 +45,7 @@
       "id": "select-card-no-full-sync",
       "inFunction": "selectStudioCard",
       "pattern": "SyncAllViews",
+      "flags": "i",
       "count": 0,
       "why": "selectStudioCard never rebuilds every view."
     },
@@ -52,6 +53,7 @@
       "id": "select-item-no-full-sync",
       "inFunction": "selectStudioItem",
       "pattern": "SyncAllViews",
+      "flags": "i",
       "count": 0,
       "why": "selectStudioItem never rebuilds every view."
     },
@@ -59,6 +61,7 @@
       "id": "gallery-setter-no-full-sync",
       "inFunction": "selectGalleryEntity",
       "pattern": "SyncAllViews",
+      "flags": "i",
       "count": 0,
       "why": "selectGalleryEntity never rebuilds every view."
     },

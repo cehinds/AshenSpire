@@ -1,4 +1,4 @@
-// The game registries Score Studio scores against, and the small helpers every studio module shares.
+// The game registries Score Studio scores against, and the helpers every studio module shares.
 // Studio card edits override the game's cards through studioRegistries, never the base registries.
 import { contentBundle } from '../../../src/content/index.js';
 import { createRegistries } from '../../../src/model/registries.js';

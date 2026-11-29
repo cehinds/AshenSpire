@@ -5474,11 +5474,30 @@ async function boot() {
     studioCardOverrides,
     selectCard: selectStudioCard,
   });
-  StudioUi.cardSelectionUi = initCardSelectionUi({ state, pushHistory: PushHistory, saveDraft: SaveDraft, syncAllViews: SyncAllViews, toast: Toast, getFilteredCards, normalizeStudioCard: NormalizeStudioCard,
-    prepareSubclassEdit: prepareCardEdit, applyAutoNames: autoNameSelectedCards,
+  StudioUi.cardSelectionUi = initCardSelectionUi({
+    state,
+    pushHistory: PushHistory,
+    saveDraft: SaveDraft,
+    syncAllViews: SyncAllViews,
+    toast: Toast,
+    getFilteredCards,
+    normalizeStudioCard: NormalizeStudioCard,
+    prepareSubclassEdit: prepareCardEdit,
+    applyAutoNames: autoNameSelectedCards,
     openBalanceSelection: ids => StudioUi.studioToolsUi.openBalanceSelection(ids),
-    onCardsRemoved: ids => { for (const id of ids) { studioCardOverrides.delete(id); studioCardOverrides.delete(`${LIVE_ID_PREFIX}${id}`); } },
-    onSelectionChange: () => { StudioUi.deckListPanelUi?.refresh(); refreshCommandStates(); },
+    onCardsRemoved: ids =>
+    {
+      for (const id of ids)
+      {
+        studioCardOverrides.delete(id);
+        studioCardOverrides.delete(`${LIVE_ID_PREFIX}${id}`);
+      }
+    },
+    onSelectionChange: () =>
+    {
+      StudioUi.deckListPanelUi?.refresh();
+      refreshCommandStates();
+    },
   });
   StudioUi.deckListPanelUi = initDeckListPanel({ state, pushHistory: PushHistory, saveDraft: SaveDraft, syncAllViews: SyncAllViews, toast: Toast,
     getContext: () => StudioUi.activeGallery,

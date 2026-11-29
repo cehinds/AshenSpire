@@ -91,7 +91,7 @@ export function SaveDraft({ autoName = true } = {})
     StudioUi.draftTimer = setTimeout(WriteDraftNow, DRAFT_SAVE_DELAY_MS);
 }
 
-/** Writes a pending draft at once, so closing or hiding the tab inside the debounce loses nothing. */
+/** Writes a pending draft at once, so closing or hiding the tab mid-debounce loses nothing. */
 export function FlushDraft()
 {
     if (StudioUi.draftPending)

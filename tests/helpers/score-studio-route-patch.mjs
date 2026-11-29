@@ -1,4 +1,5 @@
-// Serves Score Studio modules with test-only patches, each applied to the one file holding its marker.
+// Serves Score Studio modules with test-only patches.
+// Each patch is applied to the one file that holds its marker.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +64,7 @@ function applyPatch(text, patch)
     {
         return `${text}\n${patch.append}`;
     }
-    return text.replace(patch.find, patch.replace);
+    return text.replace(patch.find, () => patch.replace);
 }
 
 /** Routes the page's Score Studio modules through the patches; returns once the route is set. */
