@@ -247,8 +247,8 @@ const COMPATIBLE_HOST_RUNTIMES = new Set([
   'sha256:50bca3f5a136f219a886509967f324fd7ababd118a8f9695dcd739d9c5037fb7',
   // Bonus Poise reads as Poise from barrier.json parts.face; no rule changed.
   'sha256:1091fb4d789d3137cdc502e920ac8c42a4e189c5f1bba5071c736af5d9c9364e',
-  // Ward, Bonus Poise and Staggered tooltips from their feature files; no rule changed.
-  'sha256:3032a33d046e4bbacd6a96d25948385a64ba99219d375762e6af2e22f0cd4b58',
+  // Defense statuses decay and read tooltips from their feature files; no rule changed.
+  'sha256:9ff69e4a56c44527143d511ce01118cda4d8316238ea145c8040fae49f51aa9a',
 ]);
 export function coreEvasionCompatibleRuntime(profile, currentRuntime) {
   return COMPATIBLE_HOST_RUNTIMES.has(currentRuntime)

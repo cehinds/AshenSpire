@@ -6,11 +6,12 @@ import { fixCoreProtection } from '../content/generated/fixCoreProtection.js';
 import { compileBindings, evaluateModifiers, queryBinding, parameterDefaults } from './mechanicsKernel.js';
 import { tFull } from './strings.js';
 import { FeatureCoreTooltip, FeatureStatusIds, FeatureValue } from './features/featureValues.js';
+import { ValidateSpellCostRules } from './spellCostRules.js';
 
 const STAGGERED_FEATURE_ID = 'staggered';
 const STAGGERED_COMBAT_PART = 'parts.combat';
 const FEATURE_STATUS_IDS = FeatureStatusIds();
-import { ValidateSpellCostRules } from './spellCostRules.js';
+
 const mechanics = new Map(fixCoreProtection);
 const behaviorTags = new Set(fixCoreProtection.map(([, row]) => row.manifest.tag));
 
@@ -141,11 +142,6 @@ export const fixCoreWardEnabled = rules => rules?.ward?.enabled !== false;
 // `ward.routing: "blockFirst"` turns it on; a fight saved without the key keeps the Poise-first Ward routing (the whole hit to Poise, the rest to Block).
 // Owner, 2026-11-18 (section 20): Ward loses `ward.decayPerTurn` stacks (1) at the start of its holder's turn, and its +poisePerStack maximum Poise leaves
 // with each stack; when the holder's Poise reaches 0 (`ward.breaksAtZeroPoise`) every Ward stack is removed. A fight saved without the keys keeps the old decay and no break.
-/** FixCoreWardDecay(ctx, entity) -> the Ward stacks lost at the start of the holder's turn (`ward.decayPerTurn`), else the generic status decay. */
-export function FixCoreWardDecay(ctx, entity, fallback) {
-  const rules = fixCoreEnabled(ctx) ? fixCoreRules(ctx, entity).ward : null;
-  return Number.isInteger(rules?.decayPerTurn) ? rules.decayPerTurn : fallback;
-}
 /** FixCoreWardBreaksAtZeroPoise(ctx) -> true when a Poise break strips every Ward stack. */
 export const FixCoreWardBreaksAtZeroPoise = ctx => fixCoreEnabled(ctx) && rawRules(ctx).ward?.breaksAtZeroPoise === true;
 export const FixCoreWardBlockFirst = ctx => fixCoreEnabled(ctx) && rawRules(ctx).ward?.routing === 'blockFirst';
