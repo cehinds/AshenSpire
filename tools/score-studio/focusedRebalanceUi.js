@@ -1,5 +1,5 @@
 // Staged Rebalance workspace. No live draft writes occur until Apply changes.
-import { RebalanceSession, applyRebalanceSession } from './rebalanceSession.js';
+import { RebalanceSession, ApplyRebalanceSession } from './rebalanceSession.js';
 import {
     rebalanceCardAsync,
     rebalanceItem,
@@ -924,7 +924,7 @@ export function initFocusedRebalanceUi(ctx)
         }
         try
         {
-            const result = applyRebalanceSession(
+            const result = ApplyRebalanceSession(
                 session,
                 state,
                 {

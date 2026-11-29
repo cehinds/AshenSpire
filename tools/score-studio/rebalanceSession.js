@@ -1,16 +1,136 @@
 // Detached, cancellable preview history. This module never writes the live Studio draft.
 import { StudioText } from './studioText.js';
 
-const clone = value => structuredClone(value);
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const pause = () => new Promise(resolve => setTimeout(resolve, 0));
+const Target = Object.freeze(
+    {
+        cards: 'cards',
+        items: 'items',
+    },
+);
+const EntryKey = Object.freeze(
+    {
+        cards: 'id',
+        items: 'key',
+    },
+);
+const DraftFlag = Object.freeze(
+    {
+        edited: '_edited',
+        newDraft: '_newDraft',
+    },
+);
+const DEFAULT_SEED = '42';
+const SEED_SEPARATOR = '|';
+const ORIGINAL_CURSOR = 0;
+const FIRST_REVISION = 0;
+const FIRST_JOB = 0;
+const FIRST_INDEX = 0;
+const NO_REROLLS = 0;
+const REROLL_STEP = 1;
+const NO_PROGRESS = 0;
+
+function cloneValue(value)
+{
+    return structuredClone(value);
+}
+
+function sameValue(first, second)
+{
+    return JSON.stringify(first) === JSON.stringify(second);
+}
+
+function pause()
+{
+    return new Promise(resolve => setTimeout(resolve, 0));
+}
+
+function ignoreProgress()
+{
+}
+
+function clampIndex(value, lastIndex)
+{
+    return Math.max(FIRST_INDEX, Math.min(lastIndex, value));
+}
+
+function cancelledResult()
+{
+    return { cancelled: true };
+}
+
+function progressOf(completed, total)
+{
+    return {
+        completed,
+        total,
+    };
+}
+
+function hasUniqueIds(ids)
+{
+    const allNamed = ids.every(id => typeof id === 'string' && id);
+    return allNamed && new Set(ids).size === ids.length;
+}
+
+function assertSessionInputs(entries, tune)
+{
+    if (!Array.isArray(entries) || !entries.length)
+    {
+        throw new Error(StudioText('rebalance.session.noEntries'));
+    }
+    if (typeof tune !== 'function')
+    {
+        throw new Error(StudioText('rebalance.session.noTuner'));
+    }
+}
+
+function originalVariant(entry)
+{
+    return {
+        entry: cloneValue(entry),
+        original: true,
+        revision: FIRST_REVISION,
+        report: null,
+    };
+}
+
+function isInvalidReport(report)
+{
+    const errorCount = report.constraintErrors?.length || report.errors?.length;
+    return report.feasible === false || errorCount;
+}
+
+// The tuner's result minus the entry it returned; the keys stay, set to undefined.
+function reportOf(result)
+{
+    return cloneValue({
+        ...result,
+        card: undefined,
+        item: undefined,
+        entry: undefined,
+    });
+}
+
+function rerollSeed(
+    settings,
+    id,
+    reroll,
+)
+{
+    const seed = settings.seed ?? DEFAULT_SEED;
+    return [
+        seed,
+        id,
+        reroll,
+    ].join(SEED_SEPARATOR);
+}
 
 export class RebalanceSession
 {
     constructor(
         {
             entries,
-            target = 'cards',
+            target = Target.cards,
             settings = {},
             tune,
             measure = () => null,
@@ -18,50 +138,41 @@ export class RebalanceSession
         },
     )
     {
-        if (!Array.isArray(entries) || !entries.length)
-        {
-            throw new Error('No entries in this scope.');
-        }
-        if (typeof tune !== 'function')
-        {
-            throw new Error('A rebalance tuner is required.');
-        }
-        this.target = target === 'items'
-            ? 'items'
-            : 'cards';
-        this.key = this.target === 'items'
-            ? 'key'
-            : 'id';
+        assertSessionInputs(entries, tune);
+        this.target = target === Target.items
+            ? Target.items
+            : Target.cards;
+        this.key = EntryKey[this.target];
         this.ids = Object.freeze(entries.map(entry => entry[this.key]));
-        if (
-            this.ids.some(id => typeof id !== 'string' || !id)
-            || new Set(this.ids).size !== this.ids.length
-        )
+        if (!hasUniqueIds(this.ids))
         {
-            throw new Error('Rebalance scope must contain unique existing IDs.');
+            throw new Error(StudioText('rebalance.session.duplicateIds'));
         }
-        this.originals = new Map(entries.map(entry => [entry[this.key], clone(entry)]));
-        this.history = new Map(
-            this.ids.map(
-                id => [id, [{
-                    entry: clone(this.originals.get(id)),
-                    original: true,
-                    revision: 0,
-                    report: null,
-                }]],
-            ),
+        this.originals = new Map(entries.map(entry => [entry[this.key], cloneValue(entry)]));
+        this.history = new Map(this.ids.map(id => [id, [originalVariant(this.originals.get(id))]]));
+        this.cursors = new Map(this.ids.map(id => [id, ORIGINAL_CURSOR]));
+        this.rerolls = new Map(this.ids.map(id => [id, NO_REROLLS]));
+        this.settings = cloneValue(settings);
+        this.resetState(
+            tune,
+            measure,
+            yieldToUi,
         );
-        this.cursors = new Map(this.ids.map(id => [id, 0]));
-        this.rerolls = new Map(this.ids.map(id => [id, 0]));
-        this.settings = clone(settings);
-        this.revision = 0;
-        this.job = 0;
-        this.index = 0;
+    }
+    resetState(
+        tune,
+        measure,
+        yieldToUi,
+    )
+    {
+        this.revision = FIRST_REVISION;
+        this.job = FIRST_JOB;
+        this.index = FIRST_INDEX;
         this.busy = false;
         this.closed = false;
         this.previewReady = false;
         this.settingsInvalidated = false;
-        this.progress = { completed: 0, total: this.ids.length };
+        this.progress = progressOf(NO_PROGRESS, this.ids.length);
         this.error = null;
         this.tune = tune;
         this.measure = measure;
@@ -83,16 +194,19 @@ export class RebalanceSession
     {
         return this.ids.filter(id =>
         {
-            const variant = this.currentVariant(id), report = variant.report;
-            return !variant.original && report
-                && (report.feasible === false || report.constraintErrors?.length
-                    || report.errors?.length);
+            const variant = this.currentVariant(id);
+            const report = variant.report;
+            return !variant.original && report && isInvalidReport(report);
         });
     }
     get canApply()
     {
-        return !this.closed && !this.busy && this.previewReady && !this.stale
-            && !this.invalidCandidates.length && this.changedEntries().length > 0;
+        const idle = !this.closed && !this.busy;
+        if (!idle || !this.previewReady || this.stale)
+        {
+            return false;
+        }
+        return !this.invalidCandidates.length && this.changedEntries().length > 0;
     }
     currentVariant(id = this.currentId)
     {
@@ -100,12 +214,12 @@ export class RebalanceSession
     }
     setSettings(settings)
     {
-        if (same(this.settings, settings))
+        if (sameValue(this.settings, settings))
         {
             return false;
         }
         this.cancel();
-        this.settings = clone(settings);
+        this.settings = cloneValue(settings);
         this.revision++;
         this.settingsInvalidated = true;
         this.error = null;
@@ -123,22 +237,20 @@ export class RebalanceSession
     }
     navigateCard(delta)
     {
-        this.index = Math.max(0, Math.min(this.ids.length - 1, this.index + delta));
+        this.index = clampIndex(this.index + delta, this.ids.length - 1);
         return this.view();
     }
     navigateVariation(delta)
     {
         const id = this.currentId;
-        this.cursors.set(
-            id,
-            Math.max(0, Math.min(this.history.get(id).length - 1, this.cursors.get(id) + delta)),
-        );
+        const lastVariation = this.history.get(id).length - 1;
+        this.cursors.set(id, clampIndex(this.cursors.get(id) + delta, lastVariation));
         return this.view();
     }
     revertCurrent()
     {
         this.cancel();
-        this.cursors.set(this.currentId, 0);
+        this.cursors.set(this.currentId, ORIGINAL_CURSOR);
         return this.view();
     }
     revertAll()
@@ -146,7 +258,7 @@ export class RebalanceSession
         this.cancel();
         for (const id of this.ids)
         {
-            this.cursors.set(id, 0);
+            this.cursors.set(id, ORIGINAL_CURSOR);
         }
         return this.view();
     }
@@ -155,28 +267,30 @@ export class RebalanceSession
         return this.ids.flatMap(id =>
         {
             const entry = this.currentVariant(id).entry;
-            return same(entry, this.originals.get(id))
+            return sameValue(entry, this.originals.get(id))
                 ? []
-                : [clone(entry)];
+                : [cloneValue(entry)];
         });
     }
     view()
     {
-        const id = this.currentId,
-            cursor = this.cursors.get(id),
-            variants = this.history.get(id),
-            variant = variants[cursor];
-        const original = clone(this.originals.get(id)), candidate = clone(variant.entry);
+        const id = this.currentId;
+        const cursor = this.cursors.get(id);
+        const variants = this.history.get(id);
+        const variant = variants[cursor];
+        const original = cloneValue(this.originals.get(id));
+        const candidate = cloneValue(variant.entry);
+        const previousVariant = variants[Math.max(ORIGINAL_CURSOR, cursor - 1)];
         return {
             id,
             index: this.index,
             total: this.ids.length,
             original,
             candidate,
-            previous: clone(variants[Math.max(0, cursor - 1)].entry),
+            previous: cloneValue(previousVariant.entry),
             variationIndex: cursor,
             variationTotal: variants.length - 1,
-            report: clone(variant.report),
+            report: cloneValue(variant.report),
             originalMetrics: this.measure(original),
             candidateMetrics: this.measure(candidate),
             busy: this.busy,
@@ -188,114 +302,194 @@ export class RebalanceSession
             error: this.error,
         };
     }
-    async run({
-        currentOnly = false,
-        onProgress = () =>
-        {},
-    } = {})
+    startJob(currentOnly)
+    {
+        const jobId = this.job;
+        const revision = this.revision;
+        return {
+            revision,
+            currentOnly,
+            settings: cloneValue(this.settings),
+            isCurrent: () => !this.closed && this.job === jobId && this.revision === revision,
+        };
+    }
+    returnedEntry(result, id)
+    {
+        const entry = result?.card ?? result?.item ?? result?.entry;
+        if (!entry || entry[this.key] !== id)
+        {
+            throw new Error(StudioText('rebalance.session.identityChanged', { id }));
+        }
+        return entry;
+    }
+    tuneEntry(
+        id,
+        job,
+        reroll,
+    )
+    {
+        const settings = {
+            ...job.settings,
+            seed: rerollSeed(
+                job.settings,
+                id,
+                reroll,
+            ),
+            reroll,
+        };
+        const tuneOptions = {
+            isCurrent: job.isCurrent,
+            yieldToUi: this.yieldToUi,
+        };
+        return this.tune(
+            cloneValue(this.originals.get(id)),
+            settings,
+            tuneOptions,
+        );
+    }
+    // One tuned candidate for `id`, or null once the job is no longer current.
+    async previewEntry(id, job)
+    {
+        await this.yieldToUi();
+        if (!job.isCurrent())
+        {
+            return null;
+        }
+        const reroll = this.rerolls.get(id) + REROLL_STEP;
+        const result = await this.tuneEntry(
+            id,
+            job,
+            reroll,
+        );
+        if (!job.isCurrent())
+        {
+            return null;
+        }
+        return this.candidateRow(
+            id,
+            job,
+            reroll,
+            result,
+        );
+    }
+    candidateRow(
+        id,
+        job,
+        reroll,
+        result,
+    )
+    {
+        const entry = this.returnedEntry(result, id);
+        const report = reportOf(result);
+        if (job.currentOnly && sameValue(entry, this.currentVariant(id).entry))
+        {
+            report.warnings = [
+                ...(report.warnings || []),
+                StudioText('rebalance.session.sameResult'),
+            ];
+        }
+        return {
+            id,
+            reroll,
+            entry: cloneValue(entry),
+            report,
+        };
+    }
+    async previewAll(
+        ids,
+        job,
+        onProgress,
+    )
+    {
+        const results = [];
+        for (const id of ids)
+        {
+            const row = await this.previewEntry(id, job);
+            if (!row)
+            {
+                return null;
+            }
+            results.push(row);
+            this.progress = progressOf(results.length, ids.length);
+            onProgress(this.view());
+            await this.yieldToUi();
+            if (!job.isCurrent())
+            {
+                return null;
+            }
+        }
+        return results;
+    }
+    commitResults(results, revision)
+    {
+        for (const row of results)
+        {
+            const variants = this.history.get(row.id);
+            variants.push({
+                entry: row.entry,
+                report: row.report,
+                revision,
+                original: false,
+            });
+            this.cursors.set(row.id, variants.length - 1);
+            this.rerolls.set(row.id, row.reroll);
+        }
+        this.previewReady = true;
+        this.settingsInvalidated = false;
+    }
+    async run({ currentOnly = false, onProgress = ignoreProgress } = {})
     {
         if (this.closed)
         {
-            return { cancelled: true };
+            return cancelledResult();
         }
         this.cancel();
-        const job = this.job, revision = this.revision, settings = clone(this.settings);
+        const job = this.startJob(currentOnly);
         const ids = currentOnly
-                ? [this.currentId]
-                : [...this.ids],
-            results = [];
-        const current = () => !this.closed && this.job === job && this.revision === revision;
+            ? [this.currentId]
+            : [...this.ids];
         this.busy = true;
         this.error = null;
-        this.progress = { completed: 0, total: ids.length };
+        this.progress = progressOf(NO_PROGRESS, ids.length);
         onProgress(this.view());
+        return this.runJob(
+            ids,
+            job,
+            onProgress,
+        );
+    }
+    async runJob(
+        ids,
+        job,
+        onProgress,
+    )
+    {
         try
         {
-            for (const id of ids)
+            const results = await this.previewAll(
+                ids,
+                job,
+                onProgress,
+            );
+            if (!results || !job.isCurrent())
             {
-                await this.yieldToUi();
-                if (!current())
-                {
-                    return { cancelled: true };
-                }
-                const reroll = this.rerolls.get(id) + 1;
-                const result = await this.tune(
-                    clone(this.originals.get(id)),
-                    {
-                        ...settings,
-                        seed: `${settings.seed ?? '42'}|${id}|${reroll}`,
-                        reroll,
-                    },
-                    { isCurrent: current, yieldToUi: this.yieldToUi },
-                );
-                if (!current())
-                {
-                    return { cancelled: true };
-                }
-                const entry = result?.card ?? result?.item ?? result?.entry;
-                if (!entry || entry[this.key] !== id)
-                {
-                    throw new Error(StudioText('rebalance.session.identityChanged', { id }));
-                }
-                const report = clone({
-                    ...result,
-                    card: undefined,
-                    item: undefined,
-                    entry: undefined,
-                });
-                if (currentOnly && same(entry, this.currentVariant(id).entry))
-                {
-                    report.warnings = [
-                        ...(report.warnings || []),
-                        StudioText('rebalance.session.sameResult'),
-                    ];
-                }
-                results.push({
-                    id,
-                    reroll,
-                    entry: clone(entry),
-                    report,
-                });
-                this.progress = { completed: results.length, total: ids.length };
-                onProgress(this.view());
-                await this.yieldToUi();
-                if (!current())
-                {
-                    return { cancelled: true };
-                }
+                return cancelledResult();
             }
-            if (!current())
-            {
-                return { cancelled: true };
-            }
-            for (const row of results)
-            {
-                const variants = this.history.get(row.id);
-                variants.push({
-                    entry: row.entry,
-                    report: row.report,
-                    revision,
-                    original: false,
-                });
-                this.cursors.set(row.id, variants.length - 1);
-                this.rerolls.set(row.id, row.reroll);
-            }
-            this.previewReady = true;
-            this.settingsInvalidated = false;
+            this.commitResults(results, job.revision);
             return { cancelled: false, count: results.length };
         }
         catch (error)
         {
-            if (!current())
+            if (!job.isCurrent())
             {
-                return { cancelled: true };
+                return cancelledResult();
             }
             this.error = error.message;
             throw error;
         }
         finally
         {
-            if (current())
+            if (job.isCurrent())
             {
                 this.busy = false;
             }
@@ -303,8 +497,44 @@ export class RebalanceSession
     }
 }
 
+function assertScopeUnchanged(session, entriesById)
+{
+    for (const id of session.ids)
+    {
+        if (!entriesById.has(id))
+        {
+            throw new Error(StudioText('rebalance.session.missing', { id }));
+        }
+        if (!sameValue(entriesById.get(id), session.originals.get(id)))
+        {
+            throw new Error(StudioText('rebalance.session.changedOutside', { id }));
+        }
+    }
+}
+
+function replacementsFor(session, normalize)
+{
+    const key = session.key;
+    return new Map(
+        session.changedEntries().map(entry =>
+        {
+            const id = entry[key];
+            const replacement = normalize({
+                ...entry,
+                [DraftFlag.edited]: true,
+                [DraftFlag.newDraft]: false,
+            });
+            if (!replacement || replacement[key] !== id)
+            {
+                throw new Error(StudioText('rebalance.session.applyIdentity', { id }));
+            }
+            return [id, replacement];
+        }),
+    );
+}
+
 // Checks every replacement first, then takes one undo point and commits only the changed ids.
-export function applyRebalanceSession(
+export function ApplyRebalanceSession(
     session,
     state,
     { pushHistory, normalize = value => value } = {},
@@ -314,36 +544,11 @@ export function applyRebalanceSession(
     {
         throw new Error(StudioText('rebalance.session.needsPreview'));
     }
-    const list = state[session.target],
-        key = session.key,
-        byId = new Map(list.map(entry => [entry[key], entry]));
-    for (const id of session.ids)
-    {
-        if (!byId.has(id))
-        {
-            throw new Error(StudioText('rebalance.session.missing', { id }));
-        }
-        if (!same(byId.get(id), session.originals.get(id)))
-        {
-            throw new Error(StudioText('rebalance.session.changedOutside', { id }));
-        }
-    }
-    const updates = new Map(
-        session.changedEntries().map(entry =>
-        {
-            const id = entry[key],
-                replacement = normalize({
-                    ...entry,
-                    _edited: true,
-                    _newDraft: false,
-                });
-            if (!replacement || replacement[key] !== id)
-            {
-                throw new Error(StudioText('rebalance.session.applyIdentity', { id }));
-            }
-            return [id, replacement];
-        }),
-    );
+    const list = state[session.target];
+    const key = session.key;
+    const entriesById = new Map(list.map(entry => [entry[key], entry]));
+    assertScopeUnchanged(session, entriesById);
+    const updates = replacementsFor(session, normalize);
     const next = list.map(entry => updates.get(entry[key]) || entry);
     pushHistory?.();
     state[session.target] = next;
