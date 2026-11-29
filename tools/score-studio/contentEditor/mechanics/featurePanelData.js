@@ -13,6 +13,7 @@ const NEW_FIELDS_KEY = 'newFields';
 const NOTE_KEY = '$note';
 const MAX_TEMPLATE_DEPTH = 16;
 const REQUIRES_KEY = 'requires';
+const FAMILIES_KEY = 'families';
 export const NEW_ID_PROBLEMS = Object.freeze({
     badId: 'newBadId',
     exists: 'newExists',
@@ -129,6 +130,25 @@ export function FilledPartLines(parts, parentPath = '')
     {
         return FilledPartLines(value, joinPath(parentPath, key));
     });
+}
+
+// The folder of every family the parent file names in `families`.
+export function FamilyFolders(parent, featuresFolder)
+{
+    const familyIds = Object.keys(parent?.[FAMILIES_KEY] || {});
+    return familyIds.map((familyId) => `${featuresFolder}${FOLDER_SEPARATOR}${familyId}`);
+}
+
+// The section's own features, so an unsaved edit wins, then the open files of the other families.
+export function CatalogFeatures({ ownFeatures, ownFolder, familyFolders, store })
+{
+    const otherFeatures = familyFolders
+        .filter((folder) => folder !== ownFolder)
+        .flatMap((folder) => store.FolderValues(folder));
+    return [
+        ...ownFeatures,
+        ...otherFeatures,
+    ];
 }
 
 // The names of the features that list `featureId` in their `requires`.
