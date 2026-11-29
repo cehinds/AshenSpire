@@ -2406,8 +2406,10 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
   // Damage effects execute in authored order, so later effects must see a
   // Counter, Guard, Ward, and rider budget spent by earlier contacts.
   const damagePreviewStates = new Map(living.map(enemy => [enemy.id, damagePreviewState(combat, enemy)]));
+  let selfBlockGained = 0;
   preparedEffects.forEach((eff, i) => {
     if (typeof eff.op !== 'string') return;
+    action.previewSelfBlockGained = selfBlockGained;
     const authoredIndex = (def.effects || []).indexOf(chargedEffects[i]);
     const entry = { op: eff.op, target: eff.target || null };
     const primary = firstResolvedTarget(combat, action, eff);
@@ -2545,6 +2547,8 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
         entry.defenseSplit = A.computeSpellDefenseGain(combat, p, base, action.card);
         entry.value = entry.defenseSplit ? entry.defenseSplit.block + entry.defenseSplit.ward
           : A.computeBlockGain(combat, p, base, action.card);
+        const ownBlock = !eff.target || eff.target === 'self';
+        if (ownBlock) selfBlockGained += entry.defenseSplit ? entry.defenseSplit.block : entry.value;
         break;
       }
       case 'gainBarrier': {
@@ -2735,7 +2739,20 @@ function firstResolvedTarget(combat, action, eff) {
 function evalPreview(combat, action, value, target) {
   if (value == null) return 0;
   if (typeof value === 'number') return Math.floor(value);
-  return evaluate(value, A.formulaCtxFor(combat, action, target));
+  return evaluate(value, previewFormulaCtx(combat, action, target));
+}
+
+// Live resolves a card's effects in order, so a later formula (Shield Crash's blockOf self) reads
+// the Block its earlier rows gave; the preview reads the same projected self.
+function previewFormulaCtx(combat, action, target) {
+  const ctx = A.formulaCtxFor(combat, action, target);
+  const gained = action.previewSelfBlockGained || 0;
+  const self = ctx.entities.self;
+  if (!gained || !self) return ctx;
+  const projected = { ...self, block: (self.block || 0) + gained };
+  const entities = Object.fromEntries(Object.entries(ctx.entities)
+    .map(([key, entity]) => [key, entity === self ? projected : entity]));
+  return { ...ctx, entities };
 }
 
 // The observer's read of the enemy's CURRENT intent: the one gate previewIntent and the follow-up trace share, so the
