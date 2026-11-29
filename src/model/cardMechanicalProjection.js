@@ -96,6 +96,44 @@ function needsNativeNormalization(value, seen = new Set())
   return false;
 }
 
+// True when JSON.stringify would merge this value with a different one: undefined,
+// a non-finite number, -0 or an array hole. Only plain data reaches this check.
+function hasLossyJson(value)
+{
+  if (value === undefined)
+  {
+    return true;
+  }
+  if (typeof value === 'number')
+  {
+    return !Number.isFinite(value) || Object.is(value, NegativeZero);
+  }
+  if (!value || typeof value !== 'object')
+  {
+    return false;
+  }
+  const keys = Object.keys(value);
+  if (Array.isArray(value) && keys.length !== value.length)
+  {
+    return true;
+  }
+  return keys.some(key => hasLossyJson(value[key]));
+}
+
+// The definition without its editor-only fields, as a fresh top-level copy.
+function AuthoredFields(def)
+{
+  const authored = {};
+  for (const key of Object.keys(def || {}))
+  {
+    if (!transient.has(key))
+    {
+      authored[key] = def[key];
+    }
+  }
+  return authored;
+}
+
 function contextSignature(rules)
 {
   return JSON.stringify([
@@ -121,6 +159,7 @@ function freeze(value)
 const ReferenceCompletedRunIds = ['a', 'b', 'c'];
 const MaxCachedProjections = 512;
 const WholeNumberText = /^\d+$/;
+const NegativeZero = -0;
 
 function DefaultReferenceRegistries()
 {
@@ -203,6 +242,15 @@ function ProjectProbeCard(scoped, profile, source)
   {
     slot[0] = null;
   }
+}
+
+// The strict probe projection, or a plain copy where the profile has no content.
+function ProbeCardFor(scoped, profile, source)
+{
+  const projected = profile?.content
+    ? ProjectProbeCard(scoped, profile, source)
+    : null;
+  return projected || structuredClone(source);
 }
 
 // projectGameCard returns a frozen clone; only its effects are written below.
@@ -333,23 +381,24 @@ export function ProjectCardMechanicalValues(def, { registries, rules, projection
   const cache = probe
     ? scoped.probeCache ||= new Map()
     : context.cache;
-  const authored = Object.fromEntries(Object.entries(def || {}).filter(([key]) => !transient.has(key)));
+  const authored = AuthoredFields(def);
   const key = JSON.stringify(authored);
+  let data = cache.get(key);
   let probeSource;
   let probeCard;
   if (probe)
   {
-    // JSON keys are lossy, so every probe is projected strictly before a cache hit is trusted.
-    probeSource = needsNativeNormalization(authored)
+    const native = needsNativeNormalization(authored);
+    probeSource = native
       ? structuredClone(authored)
       : authored;
-    if (profile?.content)
+    // A lossless key proves this exact source already projected; a merged key re-checks it.
+    const keyIsExact = data && !native && !hasLossyJson(authored);
+    if (!keyIsExact)
     {
-      probeCard = ProjectProbeCard(scoped, profile, probeSource);
+      probeCard = ProbeCardFor(scoped, profile, probeSource);
     }
-    probeCard ||= structuredClone(probeSource);
   }
-  let data = cache.get(key);
   if (!data)
   {
     const source = probe
