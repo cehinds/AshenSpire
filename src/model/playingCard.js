@@ -4,7 +4,7 @@ import { projectGameCard } from './gameProfile.js';
 import { configuredModule } from './profileModule.js';
 import { CardSpellTraditions, SpellCategory, SpellTraditionLabel } from './spellTraditions.js';
 import { FaceCostProfile } from './faceCosts.js';
-import { evadeStackGainPhrase } from './fixCoreMechanics.js';
+import { evadeStackGainPhrase, fixCoreEnabled } from './fixCoreMechanics.js';
 import { core2MultiHitRulesEnabled } from './core2ActionPolicy.js';
 import { SpellScalingValue, SpellTraditionsActive } from './spellTraditions.js';
 import { PoiseEnabled } from './simpleCombatFlags.js';
@@ -475,7 +475,11 @@ function FaceElementContext(holder)
   {
     return holder;
   }
-  // A holder whose profile carries no Core rules (a fixture, a legacy run) has no element stages.
+  // A holder that combat leaves non-Core (a fixture, a legacy run) has no element stages.
+  if (!fixCoreEnabled(holder))
+  {
+    return null;
+  }
   try
   {
     return {

@@ -7,6 +7,7 @@ import { createRegistries } from '../src/model/registries.js';
 import * as Profile from '../src/model/gameProfile.js';
 import { createRunState } from '../src/model/state.js';
 import { playingCardModel } from '../src/model/playingCard.js';
+import { fixCoreEnabled } from '../src/model/fixCoreMechanics.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { previewCard } from '../src/engine/combat.js';
@@ -17,6 +18,8 @@ const SEED = 31;
 const ENEMY_ID = 'wanderingSoldier';
 const DAMAGE_OP = 'damage';
 const PROBE_PREFIX = 'parity-';
+const BLIGHT_TOUCH_ID = 'blightTouch';
+const NECROTIC_CORE_FACE = 2;
 // Defend is a stance no hit is weak against, so the quote carries no enemy stance stage.
 const NEUTRAL_ENEMY_STANCE = {
     maneuver: 'defend',
@@ -113,4 +116,26 @@ test('every Starseer starter damage card reads the same in View Deck and in comb
         compared++;
     }
     assert.ok(compared >= 2, 'the starter deck carries damage cards to compare');
+});
+
+test('a Necrotic spell face takes its element stage only for a Core holder', () =>
+{
+    const world = StarterWorld();
+    const instance = {
+        instanceId: 'necrotic-probe',
+        cardId: BLIGHT_TOUCH_ID,
+    };
+    const coreHolder = world.run;
+    const legacyHolder = {
+        ...world.run,
+        fixCoreRules: undefined,
+        combatExpansionVersion: undefined,
+        gameProfile: undefined,
+    };
+    assert.equal(fixCoreEnabled(coreHolder), true);
+    assert.equal(fixCoreEnabled(legacyHolder), false);
+    const coreFace = playingCardModel(registries, instance, { rules: coreHolder }).tokens.damage;
+    const legacyFace = playingCardModel(registries, instance, { rules: legacyHolder }).tokens.damage;
+    assert.equal(coreFace, NECROTIC_CORE_FACE, 'Core holder keeps the Necrotic x0.7 stage');
+    assert.ok(legacyFace > coreFace, 'a non-Core holder reads the unstaged damage');
 });
