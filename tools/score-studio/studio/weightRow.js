@@ -1,5 +1,5 @@
-// One weight row's behaviour: its worked example as the boxes are typed in, its staged and
-// modified marks, its edits staged through ApplyWeightEdit, and its twin rows kept in sync.
+// One weight row's behaviour: its live worked example, its staged and modified marks.
+// Its edits are staged through ApplyWeightEdit, and its twin rows are kept in sync.
 import { ScoreCard } from '../../../src/model/combatPower.js';
 import { weightExample, weightSentence } from '../weightExamples.js';
 import { state } from './studioState.js';
@@ -186,8 +186,7 @@ function typedScoring(view)
     return typed;
 }
 
-// Only a multiplier-form cost, effect, status, multi-effect bonus or tag reads the selected card's
-// positive score.
+// Only a multiplier-form row reads the selected card's positive score.
 function isMultiplierForm(
     groupKey,
     id,
@@ -206,8 +205,7 @@ function isMultiplierForm(
     return groupKey === TAGS_GROUP && scoring.tags?.[id]?.pMultiplier !== undefined;
 }
 
-// The selected card's name and positive score, for the multiplier-form examples; null with no card
-// selected.
+// The selected card's name and positive score for multiplier examples, or null with no card.
 function exampleCard(scoringRef)
 {
     const def = SelectedCardDef();
@@ -351,8 +349,7 @@ function controlsDiffer(
     return perDiffers(view, per) || multDiffers(view, mult) || surchargeDiffers(view, surcharge);
 }
 
-// Staged edits update this row's marks in place, so focus and scroll stay where the owner left
-// them.
+// Staged edits update this row's marks in place, so focus and scroll stay put.
 function markRow(view)
 {
     const {
@@ -528,8 +525,8 @@ function resetRow(view)
     });
 }
 
-// One weight row: label, the number box and its per / multiply / surcharge controls, reset and a
-// worked example. The main list and the rows beside the card share this code.
+// One weight row: label, number box, per, multiply and surcharge controls, reset and example.
+// The main list and the rows beside the card share this code.
 export function BuildWeightRow(
     group,
     entry,

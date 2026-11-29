@@ -16,8 +16,7 @@ const SCORE_PART_EFFECT_WEIGHTS = Object.freeze({
     blockBreak: 'blockBreak',
 });
 const CATEGORY_PART_PREFIX = 'category:';
-// The weights most edited for one card (owner, 2026-11-26): its costs, its card type, then up to
-// this many feature rows.
+// The weights most edited for one card are its costs, its card type, then this many features.
 const CONTEXT_FEATURE_ROWS = 4;
 const HeadText = Object.freeze({
     feature: 'weightsTab.contextHead.feature',
@@ -31,8 +30,7 @@ const HeadText = Object.freeze({
 });
 const SENTENCE_CLASS = 'weight-sentence';
 
-// The weight row each effect op is scored by: its EFFECT_SCORE_KEYS weight, else an effects entry
-// of its own name.
+// The weight row an effect op is scored by: its EFFECT_SCORE_KEYS weight, else its own entry.
 function effectWeightKey(op)
 {
     const weight = EFFECT_SCORE_KEYS[op]?.weight ?? (state.scoring.effects?.[op]
@@ -67,8 +65,7 @@ function namedWeightKey(part)
     return null;
 }
 
-// The weight row a ScoreCard part is scored by, for one card (upgrade parts are named by the
-// card's tags).
+// The weight row a ScoreCard part is scored by; upgrade parts are named by the card's tags.
 function scorePartWeightKey(def, part)
 {
     if (part === 'SP' || part === 'MP')
@@ -111,8 +108,7 @@ function effectRowKey(effect)
         : effectWeightKey(effect.op);
 }
 
-// Fewer than CONTEXT_FEATURE_ROWS feature rows are topped up with the card's largest other score
-// parts.
+// Too few feature rows are topped up with the card's largest other score parts.
 function topUpFromScoreParts(
     def,
     head,
@@ -136,8 +132,8 @@ function topUpFromScoreParts(
     }
 }
 
-// The weights most edited for one card: SP and MP cost, its card type, damage, then what its own
-// effects and statuses are multiplied by in effect order.
+// The weights most edited for one card: SP and MP cost, its card type, then damage.
+// Then come the weights of its own effects and statuses, in effect order.
 export function CardWeightKeys(def)
 {
     const head = [
@@ -204,8 +200,7 @@ function weightContextHead()
     return head;
 }
 
-// The Weights view's rows beside the card: the same rows as the main list (staged, synced with
-// their twins).
+// The Weights view's rows beside the card: the main list's rows, staged and synced with them.
 export function RenderCardWeightFields(container, def)
 {
     const { appliedGroups, groups } = WeightGroupsShown();

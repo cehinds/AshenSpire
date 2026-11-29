@@ -1,5 +1,5 @@
-// The Weights rows as data: every scoring weight, grouped, with its shown value, the repo value,
-// its step and the setters its controls write through. Setters write state.scoring when they run.
+// The Weights rows as data: every scoring weight, grouped, with its value, repo value and step.
+// Each row's setters write state.scoring when they run.
 import { state } from './studioState.js';
 import { Capitalise, Clone } from './studioCore.js';
 import { CARD_KINDS, SCHOOL_CATEGORIES } from './cardModel.js';
@@ -403,8 +403,7 @@ function weightGroup(key, entries)
     };
 }
 
-// Every weight row, grouped, as the scoring config in state.scoring stands now (swap it with
-// WithScoring).
+// Every weight row, grouped, as state.scoring stands now (swap it with WithScoring).
 export function BuildWeightGroups()
 {
     const repo = state.repoScoring;

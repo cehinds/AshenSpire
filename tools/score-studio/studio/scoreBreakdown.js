@@ -1,5 +1,5 @@
-// The inspector's Score Breakdown: what each card property does to the score, the score parts,
-// the CP formula and the Math table, and the weight chips beside the Card Basics fields.
+// The inspector's Score Breakdown: card property pills, score parts, the CP formula and Math table.
+// It also draws the weight chips beside the Card Basics fields.
 import { CardCategories, ScoreCard, RankName, RankOf } from '../../../src/model/combatPower.js';
 import { state } from './studioState.js';
 import { Capitalise, EscapeHtml, SafeNum } from './studioCore.js';
@@ -149,8 +149,8 @@ function rarityDiscount(rarity, scoringRef = state.scoring)
     return SafeNum(discounts[rarity], 0);
 }
 
-// How much one property of the card moves its raw score: rescore a copy with that property set
-// to a neutral value and take the difference. Zero means ScoreCard does not read it.
+// How much one card property moves the raw score: rescore a copy with it neutral and subtract.
+// Zero means ScoreCard does not read that property.
 function rawScoreDelta(face, neutralize)
 {
     const neutral = {
@@ -328,8 +328,8 @@ function neutralPropertyRow(face, [
     };
 }
 
-// What each card property does to the score: one source for the Score Breakdown "Card" row and
-// the weight chips beside the Card Basics fields. count is the "×N" targets of an area card.
+// What each card property does to the score, for the "Card" row and the Card Basics chips.
+// count is the "×N" targets of an area card.
 function cardPropertyScores(def, scored)
 {
     const face = scored.face;

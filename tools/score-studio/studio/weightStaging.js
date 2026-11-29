@@ -1,5 +1,5 @@
-// Staged weight edits (owner, 2026-11-23): they change only the pending copy, so nothing rescores
-// or redraws until Apply. Apply is one undo step; Discard drops the pending copy.
+// Staged weight edits change only the pending copy, so nothing rescores or redraws until Apply.
+// Apply is one undo step; Discard drops the pending copy.
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import { MergePendingScoring, RefreshRestoredNaming, ScoringDiffPaths } from '../weightsStaging.js';
 import { MergeNameSets, SplitSavedConfig } from '../nameSets.js';
@@ -29,8 +29,7 @@ const StagingText = Object.freeze({
     acceptReady: 'weightsTab.actions.acceptRanksTip',
 });
 
-// Runs fn with state.scoring swapped for another config, so the Weights rows' setters write
-// into it.
+// Runs fn with state.scoring swapped for another config, so the rows' setters write into it.
 export function WithScoring(scoring, fn)
 {
     const applied = state.scoring;
@@ -45,8 +44,7 @@ export function WithScoring(scoring, fn)
     }
 }
 
-// The config Apply would produce: the applied config with the staged differences replayed on it,
-// or null.
+// The config Apply would produce (the staged differences replayed on the applied one), or null.
 export function StagedScoring()
 {
     return state.pendingScoring && state.pendingBase
@@ -80,8 +78,7 @@ export function ClearPendingWeights()
 
 export function ApplyWeightEdit(apply)
 {
-    // Rebase on the applied config as it is now (an undo or A/B load may have changed it),
-    // then edit.
+    // Rebase on the applied config as it is now, since an undo or A/B load may have changed it.
     state.pendingScoring = StagedScoring() || Clone(state.scoring);
     state.pendingBase = Clone(state.scoring);
     WithScoring(state.pendingScoring, apply);
@@ -127,12 +124,12 @@ export function DiscardPendingWeights()
     Toast(StudioText(StagingText.discarded));
 }
 
-// Stages a whole scoring config (an imported file or the saved config) for review; Apply makes it
-// live.
+// Stages a whole scoring config (an imported file or the saved one) for review.
+// Apply makes it live.
 export function StageWholeScoring(incoming, sourceName)
 {
-    // A studio config (Save, or an imported copy of it) carries name sets beside the weights: they
-    // join the list and never reach the weights, so Apply and Export cannot write them to the game.
+    // A studio config carries name sets beside the weights, and they join the name set list.
+    // They never reach the weights, so Apply and Export cannot write them to the game.
     const { scoring, nameSets } = SplitSavedConfig(incoming);
     if (nameSets.length)
     {
@@ -145,8 +142,7 @@ export function StageWholeScoring(incoming, sourceName)
     {
         throw new Error(errors.join(' '));
     }
-    // A config saved before convention names gets the repo's naming tables and loses the retired
-    // word tables.
+    // A config saved before convention names gets the repo's naming tables instead of old ones.
     state.pendingScoring = RefreshRestoredNaming(Clone(scoring), state.repoScoring);
     state.pendingBase = Clone(state.scoring);
     document.querySelector(WEIGHTS_TAB_SELECTOR)?.click();

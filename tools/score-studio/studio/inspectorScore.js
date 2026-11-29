@@ -1,5 +1,5 @@
-// Inspector score chips: what each Active Features row and cost adds to the raw score, the banner's
-// rank, rarity and CP against the in-game card, and the live rescore while a number is typed.
+// Inspector score chips: what each Active Features row and cost adds to the raw score.
+// It also draws the banner's rank, rarity and CP, and rescores live while a number is typed.
 import { RankName } from '../../../src/model/combatPower.js';
 import { state } from './studioState.js';
 import { Clone, EscapeHtml, registries } from './studioCore.js';
@@ -18,8 +18,7 @@ const COUNTED_ONCE_OPS = new Set([
     'swapRows',
     'moveEngagement',
 ]);
-// Statuses ScoreCard values with a closed form instead of weight x stacks
-// (exactStatus in combatPower.js).
+// Statuses ScoreCard values in closed form, not weight x stacks (exactStatus in combatPower.js).
 const EXACT_SCORED_STATUSES = new Set([
     'burn',
     'venom',
@@ -642,8 +641,8 @@ export function RenderScoreSummary(def, sc)
         + `</span>${cpTrendHtml(sc, before)}`;
 }
 
-// Live rescore while a number is typed or spun: chips, summary and breakdown update in place,
-// never rebuilding the feature list, so focus and a held spinner survive.
+// Live rescore while a number is typed: chips, summary and breakdown update in place.
+// The feature list is never rebuilt, so focus and a held spinner survive.
 export function RefreshInspectorScoreInPlace(def)
 {
     const sc = ScoreCardEntry(def);

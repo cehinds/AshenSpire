@@ -1,5 +1,4 @@
-// One weight row's markup: its label, the sentence with the number box, and the per, multiply,
-// surcharge and reset controls.
+// One weight row's markup: its label, its sentence with the number box, and its controls.
 import { weightSentence } from '../weightExamples.js';
 import { EscapeHtml, SafeNum } from './studioCore.js';
 import { FeatureTitleText, InfoButtonHtml } from './featureText.js';
@@ -41,8 +40,7 @@ function checkedAttribute(on)
         : '';
 }
 
-// "multiply instead" switch for category, keyword and multiplier-tag rows: off adds the number
-// flat, on multiplies.
+// The multiply switch of category, keyword and multiplier-tag rows: off adds flat, on multiplies.
 function multControlHtml(entry)
 {
     if (!entry.mult)
@@ -82,8 +80,7 @@ function perOptionHtml(option, selected)
     return `<option value="${value}" ${selectedAttribute}>${value}</option>`;
 }
 
-// The per box for effects (a whole number of at least 1) and the per select for damage-type tags;
-// the row's words say "per".
+// The per box for effects (a whole number from 1) or the per select for damage-type tags.
 function perControlHtml(entry)
 {
     if (!entry.per)

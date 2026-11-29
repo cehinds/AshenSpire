@@ -1,5 +1,5 @@
-// Scoring persistence: loading the repo config, the weight diff, exporting to the game or a
-// download, importing a file, the studio's saved config, and Revert to the repo version.
+// Scoring persistence: loading the repo config, the weight diff, export, import and download.
+// It also keeps the studio's saved config and reverts to the repo version.
 import { contentBundle } from '../../../src/content/index.js';
 import { scoring as shippedScoring } from '../../../src/content/generated/scoring.js';
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
@@ -278,8 +278,7 @@ function postScoring(body)
     });
 }
 
-// Writes the applied scoring to a repo file and rebuilds the game's scoring, combat-power and Act
-// tables.
+// Writes the applied scoring to a repo file and rebuilds the game's scoring and Act tables.
 export async function WriteScoringToGame(path, doneNote = StudioText(PersistText.exported))
 {
     try
@@ -390,8 +389,7 @@ async function stageSavedConfig()
         Toast(StudioText(PersistText.nothingSaved));
         return;
     }
-    // The saved config carries the name sets beside the weights: the sets join the list, the
-    // weights are staged.
+    // The saved config's name sets join the list, and its weights are staged.
     const saved = SplitSavedConfig(data.scoring);
     if (saved.nameSets.length)
     {

@@ -1,5 +1,5 @@
-// Card and item ranks against the repo baseline: the rank-shift lists, stale rank pins, and
-// Accept new ranks, which clears those pins and writes the applied weights to the game.
+// Card and item ranks against the repo baseline: the rank-shift lists and stale rank pins.
+// Accept new ranks clears those pins and writes the applied weights to the game.
 import { CombatPower, RankName, RankOf, ScoreCard } from '../../../src/model/combatPower.js';
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import { HasRankPin, WithoutRankPin } from '../weightsStaging.js';
@@ -138,8 +138,8 @@ function cardOverride(def)
     };
 }
 
-// Cards whose override pins a rank the applied weights no longer give them. Accept new ranks
-// clears these pins.
+// Cards whose override pins a rank the applied weights no longer give them.
+// Accept new ranks clears these pins.
 function stalePinnedCards()
 {
     return state.cards.filter((def) =>
@@ -166,8 +166,8 @@ function pinsText(pinned)
     });
 }
 
-// The game derives every card's rank (and so its Act) from scoring.json when the tables rebuild,
-// so accepting the new ranks is: clear stale rank pins, write the applied weights, rebuild.
+// The game derives every card's rank (and so its Act) from scoring.json when its tables rebuild.
+// So accepting the new ranks clears stale pins, writes the applied weights and rebuilds.
 export function OpenAcceptRanksDialog()
 {
     if (PendingWeightCount() > 0)
@@ -247,8 +247,7 @@ export async function AcceptNewRanks()
     const written = await WriteScoringToGame(GAME_SCORING_PATH, note);
     if (!written && pinned.length)
     {
-        // The pins are cleared in the studio (Undo restores them); show that and keep it in the
-        // draft.
+        // The pins are cleared in the studio (Undo restores them), so show that and draft it.
         SyncAllViews();
         SaveDraft();
     }

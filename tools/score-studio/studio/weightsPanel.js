@@ -1,5 +1,5 @@
-// The Weights tab: every weight group's rows, the Naming group, the description gaps line and the
-// toolbar count. Edits are staged until Apply.
+// The Weights tab: every weight group's rows, the Naming group, the gaps line and toolbar count.
+// Edits are staged until Apply.
 import { state, StudioUi } from './studioState.js';
 import { EscapeHtml } from './studioCore.js';
 import { DescribeFeature, WireInfoButtons } from './featureText.js';
@@ -28,8 +28,7 @@ const GapsText = Object.freeze({
     none: 'weightsTab.descriptionGaps.none',
 });
 
-// The groups as the applied config has them (to mark pending rows) and as Apply would make them
-// (what rows show).
+// The groups as applied (to mark pending rows) and as Apply would make them (what rows show).
 export function WeightGroupsShown()
 {
     const appliedGroups = BuildWeightGroups();
