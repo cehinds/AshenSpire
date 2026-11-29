@@ -16679,6 +16679,15 @@
         "filters that hide the active card keep it active; one notice with Clear brings its tile back": true
       }
     },
+    "tests/score-studio-face-amount.test.mjs": {
+      "category": "tooling",
+      "$note": "Owner rule: the Studio number is the card's own number, with no hidden multiplier.",
+      "on": true,
+      "tests": {
+        "a Necrotic card box shows its own amount, without the element stage": true,
+        "every typed Necrotic amount round-trips through the stored authored amount": true
+      }
+    },
     "tests/score-studio-focused-controller.test.mjs": {
       "category": "tooling",
       "$note": "",
