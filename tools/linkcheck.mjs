@@ -134,21 +134,18 @@ function declaredToolExports(root, importer, spec) {
   return exports;
 }
 
-/**
- * link(entry) → null when the whole graph instantiates, or the first error.
- *
- * NOTHING IS EVALUATED. We stop at instantiate(): link() resolves and binds
- * every named import, which is where a missing export is raised, and no module
- * body runs. That is the point — this tool has no side effects on the tree it
- * inspects and cannot be broken by a module that throws on load.
- */
 // A JSON import (`with { type: 'json' }`) has one default export; parsing it here makes a
 // broken JSON file fail its importer's link, as a browser would.
 const JSON_MODULE_EXTENSION = '.json';
 const JSON_DEFAULT_EXPORT = 'default';
+const JSON_IMPORT_TYPE = 'json';
 
-function jsonModule(file, context)
+function jsonModule(file, context, attributes)
 {
+  if (attributes?.type !== JSON_IMPORT_TYPE)
+  {
+    throw new Error(`${file} is imported without with { type: 'json' }, which a browser refuses`);
+  }
   const value = JSON.parse(readFileSync(file, 'utf8'));
   return new vm.SyntheticModule(
     [JSON_DEFAULT_EXPORT],
@@ -163,6 +160,14 @@ function jsonModule(file, context)
   );
 }
 
+/**
+ * link(entry) → null when the whole graph instantiates, or the first error.
+ *
+ * NOTHING IS EVALUATED. We stop at instantiate(): link() resolves and binds
+ * every named import, which is where a missing export is raised, and no module
+ * body runs. That is the point — this tool has no side effects on the tree it
+ * inspects and cannot be broken by a module that throws on load.
+ */
 async function linkGraph(entry, root, shared) {
   // ONE CONTEXT FOR THE WHOLE GRAPH. A context per module is rejected with
   // "Linked modules must use the same context" — which my first run reported
@@ -184,7 +189,7 @@ async function linkGraph(entry, root, shared) {
     cache.set(key, m);
     return m;
   };
-  const linker = async (spec, referencing) => {
+  const linker = async (spec, referencing, extra) => {
     if (isBuiltin(spec)) {
       // Built-ins have no source text to link. The synthetic module uses the
       // real namespace so an invalid named import still fails instantiation.
@@ -202,7 +207,7 @@ async function linkGraph(entry, root, shared) {
     if (!existsSync(file)) { const e = new Error(`ENOENT: no such file or directory, open '${relative(root, file)}'`); e.code = 'ENOENT'; throw e; }
     if (file.endsWith(JSON_MODULE_EXTENSION))
     {
-      return jsonModule(file, referencing.context);
+      return jsonModule(file, referencing.context, extra?.attributes);
     }
     return make(file);
   };
@@ -254,7 +259,7 @@ async function checkTree(root) {
 }
 
 // ---------------------------------------------------------------- selftest
-// FIVE PLANTS, EACH THE SHAPE OF A REAL FAILURE THIS TREE HAS HAD OR COULD.
+// SEVEN PLANTS, EACH THE SHAPE OF A REAL FAILURE THIS TREE HAS HAD OR COULD.
 // They are applied to a COPY, so --selftest never edits the working tree and a
 // crash mid-run cannot leave it dirty.
 //
@@ -335,6 +340,21 @@ const PLANTS = [
   { name: 'a default import from a module with no default export',
     expect: /does not provide an export named 'default'/,
     apply: (t) => prepend(t, 'src/main.js', `import notADefault from './ui/surfaces.js';\n`) },
+  {
+    name: 'a JSON module that no longer parses',
+    expect: /in JSON at position/,
+    apply: (t) => edit(t, 'tools/score-studio/studioText/menus.json', /^\{/, '{,'),
+  },
+  {
+    name: 'a JSON import without its type attribute',
+    expect: /imported without with \{ type: 'json' \}/,
+    apply: (t) => edit(
+      t,
+      'tools/score-studio/studioText.js',
+      / with \{ type: 'json' \};/,
+      ';',
+    ),
+  },
 ];
 
 function copyTree() {
