@@ -1,0 +1,77 @@
+// Dense label-left, value-right lines for a feature's `values` and its engine `parts`; the keys
+// and words come from the entry (its `values` and its `fields` hints), never from code.
+import { El } from '../dom.js';
+import { SetFieldValue } from '../fieldPaths.js';
+import { ARIA_LABEL, FieldRenderer } from '../fieldRenderer.js';
+import { ChildPath } from '../formKit/fieldProblems.js';
+import { PartLines, ValueLines } from './featureForm.js';
+
+class FeatureLinesRenderer extends FieldRenderer
+{
+    Lines()
+    {
+        throw new Error('Each feature line type lists its own lines.');
+    }
+
+    Control(field, value, context)
+    {
+        const classes = this.ui.mechanics.classes;
+        const container = value !== null && typeof value === 'object'
+            ? value
+            : {};
+        const lines = this.Lines(field, context.entryValue()).map((spec) =>
+        {
+            return this.Line(spec, container, context);
+        });
+        return El('div', { className: classes.lines }, lines);
+    }
+
+    Line(spec, container, context)
+    {
+        const classes = this.ui.mechanics.classes;
+        const lineContext = {
+            ...context,
+            path: ChildPath(context.path, spec.relativePath),
+            onChange: (lineValue) =>
+            {
+                SetFieldValue(container, spec.relativePath, lineValue);
+                context.onChange(container);
+            },
+        };
+        const lineField = {
+            type: spec.type,
+            label: spec.label,
+            options: spec.options,
+        };
+        const control = this.registry[spec.type].Control(lineField, spec.value, lineContext);
+        control.setAttribute(ARIA_LABEL, spec.label);
+        context.slots.Add({
+            path: lineContext.path,
+            control,
+        });
+        const label = El('span', { className: classes.lineLabel, text: spec.label });
+        const children = [
+            label,
+            control,
+        ];
+        return El('div', { className: classes.line, title: spec.hint }, children);
+    }
+}
+
+// `values`: one number line per key the entry holds.
+export class FeatureValuesRenderer extends FeatureLinesRenderer
+{
+    Lines(field, entryValue)
+    {
+        return ValueLines(entryValue, field.path, field.specsPath);
+    }
+}
+
+// `parts`: one line per `fields` path under the parts, typed by its options or stored value.
+export class FeaturePartsRenderer extends FeatureLinesRenderer
+{
+    Lines(field, entryValue)
+    {
+        return PartLines(entryValue, field.path, field.specsPath);
+    }
+}

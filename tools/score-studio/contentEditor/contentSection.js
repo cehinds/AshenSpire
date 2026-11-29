@@ -143,6 +143,7 @@ export class ContentSection
             listId: (source) => this.suggestions.ListId(source, entryValue()),
             options: (source) => this.suggestions.Options(source, entryValue()),
             entryValue,
+            root: (file) => this.store.Root(file),
             kit: this.kit,
             problems: this.ScopeOf(this.selected),
             slots: this.slots,

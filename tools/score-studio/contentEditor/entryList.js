@@ -7,6 +7,7 @@ const BLANK_MISSING = {
     missing: '',
 };
 const FOCUSABLE = '0';
+const WORD_DEFAULT_KEY = 'default';
 
 export class EntryList
 {
@@ -35,9 +36,28 @@ export class EntryList
         }
         return FillTemplate(
             template,
-            entry.Read(),
+            this.Worded(entry.Read()),
             BLANK_MISSING,
         ).trim();
+    }
+
+    // `listWords` shows a key's stored value as a word, such as true as "on"; `default` covers
+    // a missing value or one without its own word.
+    Worded(value)
+    {
+        const words = this.section.listWords;
+        if (!words)
+        {
+            return value;
+        }
+        const worded = {
+            ...value,
+        };
+        for (const [key, byValue] of Object.entries(words))
+        {
+            worded[key] = byValue[String(value?.[key])] ?? byValue[WORD_DEFAULT_KEY];
+        }
+        return worded;
     }
 
     Value(entry)

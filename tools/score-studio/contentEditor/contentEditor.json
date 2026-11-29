@@ -19,6 +19,37 @@
       "listValue": "{type} {cost}",
       "cardLimits": true,
       "fieldSet": "card"
+    },
+    "mechanicsFolder": {
+      "keyField": "id",
+      "labelField": "name",
+      "listValue": "{enabled} {extends}",
+      "listWords": {
+        "enabled": {
+          "false": "off",
+          "default": "on"
+        }
+      },
+      "featureFiles": {
+        "parent": "content/source/features/features.json",
+        "templates": "content/source/features/templates.json",
+        "methods": "content/source/features/methods.json"
+      },
+      "warningCodes": [
+        "requirementOff"
+      ],
+      "newIdPattern": "^[a-z][A-Za-z0-9]*$",
+      "fileExtension": ".json",
+      "statusKey": "statusId",
+      "usage": {
+        "files": [
+          "games/ashenspire/packs/core/cards.json",
+          "games/ashenspire/packs/core/enemyCards.json"
+        ],
+        "listPath": "effects",
+        "statusKey": "status",
+        "nameKey": "name"
+      }
     }
   },
   "fieldSets": {
@@ -637,6 +668,104 @@
           "path": "trader.smithChance",
           "label": "Trader smith chance (%)",
           "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "mechanicsDefense",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Defense",
+      "folder": "content/source/features/defense",
+      "fields": [
+        {
+          "path": "name",
+          "label": "Name",
+          "type": "text"
+        },
+        {
+          "path": "enabled",
+          "label": "On",
+          "type": "boolean",
+          "default": true,
+          "hint": "Off switches this feature off, and every feature that needs it."
+        },
+        {
+          "path": "$note",
+          "label": "Description",
+          "type": "wording",
+          "multiline": true,
+          "preview": false
+        },
+        {
+          "path": "requires",
+          "label": "Needs",
+          "type": "list",
+          "itemType": "select",
+          "from": {
+            "section": "mechanicsDefense"
+          },
+          "hint": "Features that must be on for this one to work."
+        },
+        {
+          "path": "values",
+          "label": "Values",
+          "type": "featureValues",
+          "specsPath": "fields",
+          "hint": "The numbers this feature is tuned by. Hover a line for what it does."
+        },
+        {
+          "path": "parts",
+          "label": "Engine parts",
+          "type": "featureParts",
+          "specsPath": "fields",
+          "hint": "The engine settings this feature names in its fields."
+        },
+        {
+          "path": "rules",
+          "label": "Rules",
+          "type": "featureRules",
+          "hint": "When something happens, the steps this feature takes.",
+          "events": {
+            "file": "content/source/features/features.json",
+            "path": "events"
+          },
+          "methods": {
+            "file": "content/source/features/methods.json",
+            "path": "methods",
+            "labelKey": "label"
+          },
+          "paramInputs": {
+            "number": {
+              "type": "numberOrToken",
+              "tokens": {
+                "entry": "values",
+                "prefix": "{values.",
+                "suffix": "}"
+              }
+            },
+            "featureId": {
+              "type": "select",
+              "from": {
+                "section": "mechanicsDefense"
+              }
+            },
+            "entity": {
+              "type": "select",
+              "from": {
+                "file": "content/source/features/methods.json",
+                "path": "entities"
+              }
+            },
+            "modelField": {
+              "type": "select",
+              "from": {
+                "entry": "model"
+              }
+            }
+          },
+          "defaultParamInput": {
+            "type": "text"
+          }
         }
       ]
     }

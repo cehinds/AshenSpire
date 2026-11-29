@@ -67,3 +67,19 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `options(source)`, `listId(source)`: a source's options; a datalist id for it.
 - `entryValue()`: the entry being edited.
 - `kit`, `problems`, `slots`: the kit config, this entry's problem scope, the drawn form's marks.
+- `root(file)`: an open file's parsed value (the section loads every file its sources name).
+
+## Mechanics (`mechanics/`)
+
+Feature files under `content/source/features/<family>/`, one per entry. Sections extend the
+`mechanicsFolder` template; words and classes are under `mechanics` in `contentEditorUi.json`.
+
+- `featureValues` (path `values`): one number line per key of the entry's `values`; the label
+  and hover come from the entry's `fields["values.<key>"]`.
+- `featureParts` (path `parts`): one line per `fields` path under `parts.`: a select for
+  `options`, else a checkbox, number or text by the stored value.
+- `featureRules` (path `rules`): an event select (`events` source) and steps; each step has a
+  method select (`methods` source, shown by `labelKey`) and one input per setting, typed by
+  `paramInputs[<param type>]` (else `defaultParamInput`).
+- `listWords` on a section shows a stored value as a word in the entry list (`default` for
+  missing); a `boolean` field's `default` is what a missing value shows.
