@@ -19,16 +19,24 @@ function checkSourceCases(sourceCases)
         const sourceText = readText(sourceCase.file);
         for (const pattern of sourceCase.matches)
         {
-            assert.match(sourceText, new RegExp(pattern), `${sourceCase.file}: ${pattern}`);
+            assert.match(
+                sourceText,
+                new RegExp(pattern),
+                `${sourceCase.file}: ${pattern}`,
+            );
         }
         for (const pattern of sourceCase.absent)
         {
-            assert.doesNotMatch(sourceText, new RegExp(pattern), `${sourceCase.file}: ${pattern}`);
+            assert.doesNotMatch(
+                sourceText,
+                new RegExp(pattern),
+                `${sourceCase.file}: ${pattern}`,
+            );
         }
     }
 }
 
-test('shared modal head/foot and modal screens tighten spacing', () =>
+test(FIXTURE.testNames.spacing, () =>
 {
     checkSourceCases(FIXTURE.spacingCases);
     const tokens = JSON.parse(readText(FIXTURE.tokensFile));
@@ -40,13 +48,13 @@ test('shared modal head/foot and modal screens tighten spacing', () =>
     assert.ok(tokensCss.includes(`${barToken.css}: ${barToken.px}px;`));
 });
 
-test('desktop density does not pad the shared modal head and foot back out', () =>
+test(FIXTURE.testNames.density, () =>
 {
     checkSourceCases(FIXTURE.densityCases);
 });
 
 // The inline confirmation is a design choice; design-choice-reward-confirm drives both styles.
-test('card reward confirms in a modal by default', () =>
+test(FIXTURE.testNames.rewardConfirm, () =>
 {
     const defaultStyle = balance.designChoices.rewardConfirmStyle;
     assert.equal(defaultStyle, FIXTURE.rewardConfirm.modalStyle);

@@ -1,5 +1,5 @@
 // Reward confirmation design choice: "modal" confirms a pick in a window, "inline" in the panel.
-// The styles, card and selectors come from tests/fixtures/design-choices.json.
+// Styles, the card, selectors and expected answers come from tests/fixtures/design-choices.json.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -15,23 +15,37 @@ const FIXTURE = JSON.parse(readFileSync(
     new URL('./fixtures/design-choices.json', import.meta.url),
     'utf8',
 )).rewardConfirm;
+const SELECTORS = FIXTURE.selectors;
 const PROFILE = Profile.resolveGameProfile(FIXTURE.profile);
 const REGISTRIES = Profile.bindGameProfileRegistries(
     createRegistries(Profile.applyGameProfileToContent(contentBundle, PROFILE)),
     PROFILE,
 );
-const PICK_SELECTOR = '.reward-pick';
-const CONTINUE_SELECTOR = '#reward-card-confirm';
-const CONFIRM_SELECTOR = '.confirmation-confirm';
-const ALTERNATE_SELECTOR = '.confirmation-alternate';
-const CANCEL_SELECTOR = '.confirmation-cancel';
-const MESSAGE_SELECTOR = 'p';
-const OFFER_ID = 'design-choice';
+
+function restoreGlobals(savedGlobals)
+{
+    for (const [globalName, value] of Object.entries(savedGlobals))
+    {
+        if (value === undefined)
+        {
+            delete globalThis[globalName];
+            continue;
+        }
+        globalThis[globalName] = value;
+    }
+}
 
 function withDom(body)
 {
-    const { globals } = withKitDom((dom, kitGlobals) => ({ globals: kitGlobals }));
-    const before = Object.fromEntries(Object.keys(globals).map((key) => [key, globalThis[key]]));
+    const { globals } = withKitDom((dom, kitGlobals) => ({
+        globals: kitGlobals,
+    }));
+    const savedGlobals = Object.fromEntries(
+        Object.keys(globals).map((globalName) => [
+            globalName,
+            globalThis[globalName],
+        ]),
+    );
     Object.assign(globalThis, globals);
     document.documentElement = document.body;
     document.getSelection = () => null;
@@ -41,15 +55,7 @@ function withDom(body)
     }
     finally
     {
-        for (const [key, value] of Object.entries(before))
-        {
-            if (value === undefined)
-            {
-                delete globalThis[key];
-                continue;
-            }
-            globalThis[key] = value;
-        }
+        restoreGlobals(savedGlobals);
     }
 }
 
@@ -67,89 +73,109 @@ function withStyle(style, body)
     }
 }
 
-// Mounts a one-card door, picks the card and presses Continue.
-function continueWithPick(claims = [])
+function oneCardOffer()
 {
-    const app = document.createElement('main');
-    document.body.append(app);
-    const offer = {
-        id: OFFER_ID,
+    return {
+        id: FIXTURE.offer.id,
         options: [
             {
-                kind: 'combatCards',
+                kind: FIXTURE.offer.kind,
                 id: FIXTURE.cardId,
             },
         ],
         taken: [],
         claimed: null,
-        takeCount: 1,
+        takeCount: FIXTURE.offer.takeCount,
     };
+}
+
+// Mounts a one-card door, picks the card and presses Continue.
+function continueWithPick(claims = [])
+{
+    const app = document.createElement(FIXTURE.appTag);
+    document.body.append(app);
+    const claim = (optionIndex) => claims.push(optionIndex);
     MountGameProfileOffers(app, {
         registries: REGISTRIES,
         run: {
+            ...structuredClone(FIXTURE.run),
             class: FIXTURE.classId,
-            deck: [],
-            cinders: 0,
         },
-        offer,
-        title: OFFER_ID,
-        onTake: (optionIndex) => claims.push(optionIndex),
-        onAddToDeck: (optionIndex) => claims.push(optionIndex),
+        offer: oneCardOffer(),
+        title: FIXTURE.offer.id,
+        onTake: claim,
+        onAddToDeck: claim,
         addRefusal: () => '',
-        onEditDeck: () => {},
-        onContinue: () => {},
+        onEditDeck: () =>
+        {},
+        onContinue: () =>
+        {},
         canEditDeck: true,
     });
-    app.querySelector(PICK_SELECTOR).click();
-    app.querySelector(CONTINUE_SELECTOR).click();
+    app.querySelector(SELECTORS.pick).click();
+    app.querySelector(SELECTORS.continue).click();
     return app;
 }
 
 function showsMessage(answers)
 {
     const message = translate(FIXTURE.messageKey);
-    const notes = [...answers.querySelectorAll(MESSAGE_SELECTOR)];
+    const notes = [...answers.querySelectorAll(SELECTORS.message)];
     return notes.some((note) => note.textContent === message);
 }
 
-function shownInline(app)
+function isPanelShown(panel)
 {
-    const panel = app.querySelector(FIXTURE.inlineSelector);
     return !!panel && !panel.hidden;
 }
 
-test('each confirmation style shows its own confirmation and not the other', () =>
+// One runner for each style case: which surface shows, and the answers it must carry.
+function checkStyleCase(styleTest, styleCase)
 {
-    for (const style of FIXTURE.styles)
+    const messages = styleTest.messages;
+    const app = continueWithPick();
+    const panel = app.querySelector(SELECTORS.inline);
+    const modal = document.querySelector(SELECTORS.modal);
+    const label = styleCase.style;
+    assert.equal(
+        isPanelShown(panel),
+        styleCase.inlineShown,
+        `${label}: ${messages.inline}`,
+    );
+    assert.equal(
+        !!modal,
+        styleCase.modalShown,
+        `${label}: ${messages.modal}`,
+    );
+    const answers = styleCase.inlineShown
+        ? panel
+        : modal;
+    for (const answer of styleTest.answers)
     {
-        withStyle(style, () =>
-        {
-            const app = continueWithPick();
-            const modal = document.querySelector(FIXTURE.modalSelector);
-            const isInline = style === FIXTURE.inlineStyle;
-            assert.equal(shownInline(app), isInline, `${style}: inline panel`);
-            assert.equal(!!modal, !isInline, `${style}: modal`);
-            const answers = isInline
-                ? app.querySelector(FIXTURE.inlineSelector)
-                : modal;
-            assert.ok(answers.querySelector(CONFIRM_SELECTOR), `${style}: Add to deck`);
-            assert.ok(answers.querySelector(ALTERNATE_SELECTOR), `${style}: Send to library`);
-            assert.ok(showsMessage(answers), `${style}: picks message`);
-            document.querySelector(CANCEL_SELECTOR)?.click();
-            app.remove();
-        });
+        assert.ok(answers.querySelector(answer.selector), `${label}: ${answer.label}`);
+    }
+    assert.ok(showsMessage(answers), `${label}: ${messages.picksMessage}`);
+    document.querySelector(SELECTORS.cancel)?.click();
+    app.remove();
+}
+
+test(FIXTURE.styleTest.name, () =>
+{
+    for (const styleCase of FIXTURE.styleTest.cases)
+    {
+        withStyle(styleCase.style, () => checkStyleCase(FIXTURE.styleTest, styleCase));
     }
 });
 
-test('inline Back hides the panel and leaves nothing claimed', () =>
+test(FIXTURE.backTest.name, () =>
 {
-    withStyle(FIXTURE.inlineStyle, () =>
+    withStyle(FIXTURE.backTest.style, () =>
     {
         const claims = [];
         const app = continueWithPick(claims);
-        const panel = app.querySelector(FIXTURE.inlineSelector);
-        const backButton = [...panel.querySelectorAll('button')]
-            .find((answer) => answer.dataset.controlRole === 'exit');
+        const panel = app.querySelector(SELECTORS.inline);
+        const backButton = [...panel.querySelectorAll(SELECTORS.button)]
+            .find((answer) => answer.dataset.controlRole === FIXTURE.backRole);
         backButton.click();
         assert.equal(panel.hidden, true);
         assert.deepEqual(claims, []);

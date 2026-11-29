@@ -1,5 +1,10 @@
 {
   "$note": "Stylesheet rules that keep modals tight. Each case names a file and the patterns it must or must not hold.",
+  "testNames": {
+    "spacing": "shared modal head/foot and modal screens tighten spacing",
+    "density": "desktop density does not pad the shared modal head and foot back out",
+    "rewardConfirm": "card reward confirms in a modal by default"
+  },
   "tokensFile": "../content/config/ui/tokens.json",
   "tokensCssFile": "../styles/tokens.generated.css",
   "barToken": {

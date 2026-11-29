@@ -1,5 +1,5 @@
 // View Deck design choice: on, a deck view face shows its hand number; off, the plain face.
-// Cards and the setting come from tests/fixtures/design-choices.json.
+// Cards, settings and every check come from tests/fixtures/design-choices.json.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -15,27 +15,21 @@ import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch, previewCard } from '../src/engine/combat.js';
 import { DeckViewFaceRules } from '../src/ui/components/piles.js';
 
-const FIXTURE = JSON.parse(readFileSync(
+const FIXTURE_FILE = JSON.parse(readFileSync(
     new URL('./fixtures/design-choices.json', import.meta.url),
     'utf8',
-)).deckView;
+));
+const FIXTURE = FIXTURE_FILE.deckView;
 const PROFILE = Profile.resolveGameProfile(FIXTURE.profile);
 const REGISTRIES = Profile.bindGameProfileRegistries(
     createRegistries(Profile.applyGameProfileToContent(contentBundle, PROFILE)),
     PROFILE,
 );
-const META = {
+const PROFILE_META = {
     gameProfileUnlocks: {
-        [PROFILE.id]: {
-            completedRunIds: [
-                'a',
-                'b',
-                'c',
-            ],
-        },
+        [PROFILE.id]: FIXTURE.profileMeta,
     },
 };
-const HAND_INSTANCE = 'design-choice-hand';
 
 function runFor(classId)
 {
@@ -43,10 +37,14 @@ function runFor(classId)
         registries: REGISTRIES,
         classId,
         seed: FIXTURE.seed,
-        profileMeta: META,
+        profileMeta: PROFILE_META,
     });
     run.relics = [];
-    rederivePools(REGISTRIES, run, 'design choice fixture');
+    rederivePools(
+        REGISTRIES,
+        run,
+        FIXTURE.poolReason,
+    );
     return run;
 }
 
@@ -59,37 +57,40 @@ function handPreview(run, handCard)
         rng: createRng(FIXTURE.seed),
         enemyIds: [FIXTURE.enemyId],
     });
-    dispatch(combat, { type: 'setReactions', enabled: false });
+    dispatch(combat, {
+        type: 'setReactions',
+        enabled: false,
+    });
     const enemy = combat.enemies[0];
     enemy.weaknesses = [];
     combat.piles.hand.push({
         ...handCard,
-        instanceId: HAND_INSTANCE,
+        instanceId: FIXTURE.handInstance,
     });
-    return previewCard(combat, HAND_INSTANCE, enemy.id);
+    return previewCard(
+        combat,
+        FIXTURE.handInstance,
+        enemy.id,
+    );
 }
 
-function handValue(run, row)
+function handValue(classId, row)
 {
-    const preview = handPreview(run, { cardId: row.cardId });
+    const preview = handPreview(runFor(classId), {
+        cardId: row.cardId,
+    });
     const effect = preview.values.find((value) => value.op === row.op);
     return effect.faceValue ?? effect.value;
 }
 
-function packetRef(row)
-{
-    return {
-        instanceId: HAND_INSTANCE,
-        cardId: row.cardId,
-        upgraded: true,
-        upgradeSteps: row.upgradeSteps,
-    };
-}
-
-function deckViewValue(run, row, kind)
+function faceValue(rules, row)
 {
     const definition = REGISTRIES.cards.get(row.cardId);
-    return staticCardTokens(definition, REGISTRIES, DeckViewFaceRules(kind, run))[row.op];
+    return staticCardTokens(
+        definition,
+        REGISTRIES,
+        rules,
+    )[row.op];
 }
 
 function withSetting(value, body)
@@ -106,62 +107,97 @@ function withSetting(value, body)
     }
 }
 
-test('on, each View Deck face equals its hand number and differs from the plain face', () =>
-{
-    withSetting(true, () =>
-    {
-        for (const row of FIXTURE.cases)
-        {
-            const run = runFor(row.classId);
-            const plain = deckViewValue(run, row, FIXTURE.otherKind);
-            const deckView = deckViewValue(run, row, FIXTURE.deckKind);
-            const hand = handValue(runFor(row.classId), row);
-            assert.equal(deckView, hand, `${row.cardId} matches the hand`);
-            assert.notEqual(deckView, plain, `${row.cardId} adds its own stance bonus`);
-        }
-    });
-});
+// What a viewer face is compared with: the hand number, the plain face, or the plain rules.
+const COMPARISONS = {
+    hand: ({ row }) => ({
+        actual: faceValue(DeckViewFaceRules(row.kind, row.run), row),
+        expected: handValue(row.classId, row),
+    }),
+    plain: ({ row }) => ({
+        actual: faceValue(DeckViewFaceRules(row.kind, row.run), row),
+        expected: faceValue(row.run, row),
+    }),
+    rules: ({ row }) => ({
+        actual: DeckViewFaceRules(row.kind, row.run),
+        expected: row.run,
+    }),
+};
 
-test('on, a split physical and magic packet face equals its hand face', () =>
+// One runner for every face test: each card case meets each check in the test's JSON.
+function runFaceTest(faceTest)
 {
-    withSetting(true, () =>
+    withSetting(faceTest.setting, () =>
     {
-        for (const row of FIXTURE.packetCases)
+        for (const cardCase of FIXTURE.cases)
         {
-            const run = runFor(row.classId);
-            const rules = DeckViewFaceRules(FIXTURE.deckKind, run);
-            const definition = playingCardDefinition(REGISTRIES, packetRef(row), { rules });
-            const deckView = staticCardTokens(definition, REGISTRIES, rules);
-            const hand = handPreview(runFor(row.classId), packetRef(row)).tokens;
-            for (const token of row.tokens)
+            const row = {
+                ...cardCase,
+                kind: faceTest.kind,
+                run: runFor(cardCase.classId),
+            };
+            for (const check of faceTest.checks)
             {
-                const message = `${row.cardId} {${token}} matches the hand`;
-                assert.equal(deckView[token], hand[token], message);
+                const { actual, expected } = COMPARISONS[check.against]({ row });
+                const message = `${row.cardId} ${check.message}`;
+                const compare = check.equal
+                    ? assert.equal
+                    : assert.notEqual;
+                compare(
+                    actual,
+                    expected,
+                    message,
+                );
             }
         }
     });
-});
+}
 
-test('off, View Deck keeps the plain face and the same rules', () =>
+function packetRef(row)
 {
-    withSetting(false, () =>
+    return {
+        instanceId: FIXTURE.handInstance,
+        cardId: row.cardId,
+        upgraded: true,
+        upgradeSteps: row.upgradeSteps,
+    };
+}
+
+function runPacketTest(packetTest)
+{
+    withSetting(packetTest.setting, () =>
     {
-        for (const row of FIXTURE.cases)
+        for (const row of FIXTURE.packetCases)
         {
-            const run = runFor(row.classId);
-            assert.equal(DeckViewFaceRules(FIXTURE.deckKind, run), run);
-            const definition = REGISTRIES.cards.get(row.cardId);
-            const plain = staticCardTokens(definition, REGISTRIES, run)[row.op];
-            assert.equal(deckViewValue(run, row, FIXTURE.deckKind), plain, row.cardId);
+            const rules = DeckViewFaceRules(packetTest.kind, runFor(row.classId));
+            const definition = playingCardDefinition(
+                REGISTRIES,
+                packetRef(row),
+                {
+                    rules,
+                },
+            );
+            const deckView = staticCardTokens(
+                definition,
+                REGISTRIES,
+                rules,
+            );
+            const hand = handPreview(runFor(row.classId), packetRef(row)).tokens;
+            for (const token of row.tokens)
+            {
+                const message = `${row.cardId} {${token}} ${packetTest.message}`;
+                assert.equal(
+                    deckView[token],
+                    hand[token],
+                    message,
+                );
+            }
         }
     });
-});
+}
 
-test('on, other pile viewers keep the plain face', () =>
+for (const faceTest of FIXTURE.faceTests)
 {
-    withSetting(true, () =>
-    {
-        const run = runFor(FIXTURE.cases[0].classId);
-        assert.equal(DeckViewFaceRules(FIXTURE.otherKind, run), run);
-    });
-});
+    test(faceTest.name, () => runFaceTest(faceTest));
+}
+
+test(FIXTURE.packetTest.name, () => runPacketTest(FIXTURE.packetTest));
