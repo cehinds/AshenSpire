@@ -7639,7 +7639,8 @@
         "every Mechanics family section is the template plus its own id, label and folder": true,
         "a rule number takes a {derived.x} token of the entry as well as {values.x}": true,
         "New refuses an id that another family already uses": true,
-        "Remove refuses a feature that another family needs": true
+        "Remove refuses a feature that another family needs": true,
+        "a part field that names its type saves a number, and its blankIs when emptied": true
       }
     },
     "tests/content-editor-new-file.test.mjs": {
@@ -7650,6 +7651,17 @@
         "a new file is unsaved, listed in its folder, and its first save creates it": true,
         "a refused create keeps the new file unsaved and reads nothing": true,
         "revert drops a new file without reading it from disk": true
+      }
+    },
+    "tests/content-editor-one-cost.test.mjs": {
+      "category": "content",
+      "$note": "The Content tab card form edits one cost, and saving it writes every paired cost key equal.",
+      "on": true,
+      "tests": {
+        "the card form shows one cost field for the paired cost keys": true,
+        "saving a new SP cost writes staminaCost and cost equal": true,
+        "clearing the SP cost removes both keys rather than leaving them apart": true,
+        "un-overriding the SP cost drops both keys so the card inherits them together": true
       }
     },
     "tests/content-editor-path-lock.test.mjs": {
@@ -11086,6 +11098,21 @@
         "a placeholder key that the part also sets is refused": true,
         "a derived value can use an earlier derived value": true,
         "a status feature without a statusId is named": true
+      }
+    },
+    "tests/feature-damage-over-time.test.mjs": {
+      "category": "general",
+      "$note": "Damage-over-time statuses live in content/source/features/damageOverTime/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the damage-over-time members": true,
+        "every member fills its status row with no token left": true,
+        "each placeholder in the old homes resolves to a filled part": true,
+        "Core Burn element numbers come from the Burn feature values": true,
+        "member rules read as plain sentences with no token or problem left": true,
+        "members fade by the shared decay amount, not a pinned loss": true,
+        "Score Studio has a Mechanics section for the family folder": true,
+        "a number field holding text is a mistake, and its blankIs value is not": true
       }
     },
     "tests/feature-mechanic-folders.test.mjs": {

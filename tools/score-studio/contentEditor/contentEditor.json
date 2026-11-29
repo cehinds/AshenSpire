@@ -262,14 +262,12 @@
         ]
       },
       {
-        "path": "cost",
-        "label": "Cost",
-        "type": "number"
-      },
-      {
         "path": "staminaCost",
-        "label": "Stamina",
-        "type": "number"
+        "label": "SP Cost",
+        "type": "number",
+        "alsoWrites": [
+          "cost"
+        ]
       },
       {
         "path": "manaCost",
@@ -837,6 +835,12 @@
           "hint": "The share of its damage a flat-break Smash still deals."
         }
       ]
+    },
+    {
+      "id": "mechanicsDamageOverTime",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Damage over time",
+      "folder": "content/source/features/damageOverTime"
     },
     {
       "id": "wording",
