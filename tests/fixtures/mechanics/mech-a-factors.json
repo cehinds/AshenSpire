@@ -8,6 +8,12 @@
         "defendDamageMultiplier": 1.5
       }
     },
+    "smashDefendOverride": {
+      "$note": "Only the Defend override: a Smash into Defend deals x1.5.",
+      "smashVsDefensive": {
+        "defendDamageMultiplier": 1.5
+      }
+    },
     "sameStance": {
       "$note": "Playing a card in the stance it names raises its effect x1.25.",
       "stance": {

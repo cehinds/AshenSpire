@@ -21,6 +21,12 @@ import { withLegacyDefaults, withoutBatch2Rules, withoutSpellCostRules, withoutS
 import { legacyGearProfile } from './helpers/legacy-gear.mjs';
 import { LegacySpellCostBlock } from './helpers/spellCostRules.mjs';
 import { fixCoreMechanics } from '../src/content/generated/fixCoreMechanics.js';
+import { FixCoreFactorRules } from './helpers/mech-a.mjs';
+const SAVED_SMASH_FACTORS = [
+  'smashDefendOverride',
+  'sameStance',
+  'idleWeakness'
+];
 
 // Exact resolved Dev profile at a1d31db6b5, runtime 521250500d421c9742b8877b11e395c5718e0fc218c1add1c27c85d338253772.
 // Archive SHA256: 40c87e9a705457ca0504cd44677f7e1a8cb630edb6a3ff5067439af7a6ca0324.
@@ -95,6 +101,12 @@ function withSavedSmashBlockFraction(combat)
 function preGearFight(setup, profile = legacyGearProfile(preRetreatProfile)) {
   // Explicit pre-type-effects compatibility lane. The current stat policy remains enabled.
   return withoutSmashOverride(withoutGearPierce(fight(setup, profile)));
+}
+// Owner 2026-11-28 ships these factors neutral; the Smash controls replay fights saved with them.
+function withSavedSmashFactors(combat)
+{
+  combat.fixCoreRules = FixCoreFactorRules(combat.fixCoreRules, ...SAVED_SMASH_FACTORS);
+  return combat;
 }
 function withoutSmashOverride(combat) {
   // A saved fixture from before the Defend-only Smash ruling retains its entire original state and arithmetic.
@@ -279,8 +291,10 @@ const SMASH_PINNED = [
 ];
 for (const [index, [setup, expected, incomingState]] of SMASH_PINNED.entries()) {
   test(`pre-Retreat pre-gear Smash fight ${setup[0]}/${setup[1]} matches genuine Dev and preserves pre-ruling controls`, () => {
-    const current = play(withoutGearPierce(fight(setup, legacyGearProfile(preRetreatProfile))), 5);
-    const incoming = play(withoutGearPierce(fight(setup, legacyGearProfile(smashDevProfile))), 5);
+    const currentFight = withoutGearPierce(fight(setup, legacyGearProfile(preRetreatProfile)));
+    const incomingFight = withoutGearPierce(fight(setup, legacyGearProfile(smashDevProfile)));
+    const current = play(withSavedSmashFactors(currentFight), 5);
+    const incoming = play(withSavedSmashFactors(incomingFight), 5);
     assert.equal(current.fixCoreRules.smashVsDefensive.defendDamageMultiplier, 1.5);
     assert.deepEqual(digest(current), expected);
     assert.deepEqual(digest(incoming), { ...expected, state: incomingState }, 'the genuine incoming profile reproduces its Dev golden');
@@ -314,7 +328,7 @@ for (const [setup, expected] of SMASH_PARENT_PINNED) {
     const derived = legacyGearProfile(gearParentProfile);
     assert.equal(derived.modules.gear.typeEffectsVersion, undefined);
     assert.equal(derived.modules.effects.spellTraditionsVersion, undefined);
-    const combat = withoutGearPierce(fight(setup, derived));
+    const combat = withSavedSmashFactors(withoutGearPierce(fight(setup, derived)));
     assert.equal(combat.fixCoreRules.smashVsDefensive.defendDamageMultiplier, 1.5, 'the current override is active in this control');
     assert.deepEqual(digest(play(combat, 5)), expected, 'preserve the exact incoming pin, without recapture');
     assert.equal(JSON.stringify(gearParentProfile), original, 'the genuine parent profile remains untouched');
@@ -324,7 +338,7 @@ for (const [setup, expected] of SMASH_PARENT_PINNED) {
 for (const setup of [['PERF1', 'reaver'], [4242, 'reaver']]) {
   test(`current Retreat and gear seeded fight ${setup[0]}/${setup[1]} keeps real stat ownership, preview receipts and deterministic play`, () => {
     function scenario() {
-      const combat = fight(setup);
+      const combat = withSavedSmashFactors(fight(setup));
       assert.equal(combat.gameProfile.modules.gear.typeEffectsVersion, 1, 'exercise current gear, not the pre-gear fixture');
       assert.equal(combat.fixCoreRules.spellTraditionsVersion, 1);
       assert.equal(combat.fixCoreRules.retreatRulesVersion, 1, 'new default fights own the Retreat opt-in');
