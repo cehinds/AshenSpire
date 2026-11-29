@@ -244,12 +244,6 @@
         "kind": "mechanicNeedsFixture"
       }
     ],
-    "tests/core-blacksmith-economy.test.mjs": [
-      {
-        "name": "weapon-art shelf: the Core art is sold at the weaponArt price, once, into the sideboard",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/core-card-upgrade-choices-tags.test.mjs": [
       {
         "name": "an element step carries the exposure an authored card of that school builds, so combat reads both",

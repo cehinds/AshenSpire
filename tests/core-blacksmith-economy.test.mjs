@@ -31,6 +31,23 @@ const profile = resolveGameProfile(JSON.parse(readFileSync(new URL('../games/ash
 const OUT_ROWS = Object.fromEntries(shippedShops.blacksmith.offerings.map((row) => [`gameConfig.shops.blacksmith.${row.id}.chance`, 100]));
 const coreOut = bindGameProfileRegistries(createRegistries(configuredContentBundle(applyGameProfileToContent(contentBundle, profile), OUT_ROWS)), profile);
 
+const UNPAYABLE_ART = JSON.parse(
+  readFileSync(new URL('./fixtures/mechanics/blacksmith-unpayable-art.json', import.meta.url), 'utf8'),
+);
+
+// The shipped bundle with one learnable art given a mana cost the Reaver cannot pay.
+function unpayableArtRegistries()
+{
+  const bundle = configuredContentBundle(applyGameProfileToContent(contentBundle, profile), OUT_ROWS);
+  const cards = bundle.cards.map(card =>
+  {
+    return card.id === UNPAYABLE_ART.cardId
+      ? { ...card, manaCost: UNPAYABLE_ART.manaCost }
+      : card;
+  });
+  return bindGameProfileRegistries(createRegistries({ ...bundle, cards }), profile);
+}
+
 function smithRun(registries, { stones = 3, cinders = 2000, seed = 31 } = {}) {
   const run = createRunState({ seed, classId: 'reaver', registries, runId: 'bs-economy' });
   run.smithingStones = stones;
@@ -186,20 +203,20 @@ test('armament purchase: refuses without cinders or room, and a stale quote spen
 });
 
 test('weapon-art shelf: the Core art is sold at the weaponArt price, once, into the sideboard', () => {
-  const run = smithRun(coreOut);
-  // Owner 2026-11-05: the shelf is the carried greatsword's two learnable arts (its default is granted, so never sold).
-  // Owner 2026-11-14 (playableOnly): poiseBreaker costs mana a Reaver cannot pay, so the shelf stocks only executioner.
-  assert.deepEqual(run.shopStock.weaponArts.map((row) => row.id).sort(), ['executioner']);
+  const artOut = unpayableArtRegistries();
+  const run = smithRun(artOut);
+  // The shelf is the carried greatsword's learnable arts; playableOnly leaves out the fixture's unpayable one.
+  assert.deepEqual(run.shopStock.weaponArts.map((row) => row.id).sort(), UNPAYABLE_ART.shelf);
   const row = run.shopStock.weaponArts[0];
   assert.ok(row.cost >= 68 && row.cost <= 90);
   const before = run.cinders;
-  const receipt = commitCoreWeaponArt(coreOut, run, coreWeaponArtPlan(coreOut, run, row.id));
+  const receipt = commitCoreWeaponArt(artOut, run, coreWeaponArtPlan(artOut, run, row.id));
   assert.equal(run.cinders, before - row.cost);
   assert.ok(run.sideboard.some((card) => card.instanceId === receipt.instance.instanceId && card.cardId === row.id));
   assert.equal(run.shopStock.weaponArts.length, 0, 'the only art on the shelf is sold once');
-  assert.equal(coreWeaponArtPlan(coreOut, run, row.id).ok, false);
-  const poor = smithRun(coreOut, { cinders: 1 });
-  assert.match(coreWeaponArtPlan(coreOut, poor, poor.shopStock.weaponArts[0].id).reason, /cinders/i);
+  assert.equal(coreWeaponArtPlan(artOut, run, row.id).ok, false);
+  const poor = smithRun(artOut, { cinders: 1 });
+  assert.match(coreWeaponArtPlan(artOut, poor, poor.shopStock.weaponArts[0].id).reason, /cinders/i);
 });
 
 test('blacksmith upgrade: insufficient cinders refuses and keeps both purses; stale quote refuses', () => {
