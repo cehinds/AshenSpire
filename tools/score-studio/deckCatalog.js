@@ -1,11 +1,42 @@
 // Read-only class views and persisted custom decks share one selector vocabulary.
+import { StudioText } from './studioText.js';
+
+const ALL_DECK_ID = 'all';
+const CLASS_DECK_PREFIX = 'class:';
+const SUBCLASS_LIST_PREFIX = 'subclass-list.';
+const SHARED_CLASS_ID = 'colorless';
+const ITEMS_CONTEXT = 'items';
+const CARDS_CONTEXT = 'cards';
+const DeckKind = Object.freeze(
+    {
+        all: 'all',
+        class: 'class',
+        custom: 'custom',
+    },
+);
 const BUILTIN_CLASSES = [
-    ['reaver', 'Reaver'],
-    ['rogue', 'Rogue'],
-    ['starseer', 'Starseer'],
-    ['herald', 'Herald'],
-    ['colorless', 'Shared'],
+    [
+        'reaver',
+        StudioText('toolsDialogs.deckCatalog.reaver'),
+    ],
+    [
+        'rogue',
+        StudioText('toolsDialogs.deckCatalog.rogue'),
+    ],
+    [
+        'starseer',
+        StudioText('toolsDialogs.deckCatalog.starseer'),
+    ],
+    [
+        'herald',
+        StudioText('toolsDialogs.deckCatalog.herald'),
+    ],
+    [
+        SHARED_CLASS_ID,
+        StudioText('toolsDialogs.deckCatalog.shared'),
+    ],
 ];
+
 const unique = values => [...new Set(values || [])];
 const classesFor = state =>
 {
@@ -19,18 +50,47 @@ const classesFor = state =>
     }
     return rows;
 };
-const itemClass = item => item.class || item.classId || item.assignedClassId || 'colorless';
+const itemClass = item => item.class || item.classId || item.assignedClassId || SHARED_CLASS_ID;
+
+function deckGroupName(isClassList)
+{
+    return isClassList
+        ? StudioText('toolsDialogs.deckCatalog.classGroup')
+        : StudioText('toolsDialogs.deckCatalog.customGroup');
+}
+
+function deckOptionLabel(deck)
+{
+    if (deck.kind === DeckKind.all)
+    {
+        return StudioText('toolsDialogs.deckCatalog.all');
+    }
+    const kindName = deck.kind === DeckKind.class
+        ? StudioText('toolsDialogs.deckCatalog.classKind')
+        : StudioText('toolsDialogs.deckCatalog.customKind');
+    const activeTag = deck.isActiveDeckList
+        ? StudioText('toolsDialogs.deckCatalog.activeTag')
+        : '';
+    return StudioText(
+        'toolsDialogs.deckCatalog.option',
+        {
+            name: deck.name,
+            kind: kindName,
+            active: activeTag,
+        },
+    );
+}
 
 export function resolveStudioDeck(state, id)
 {
     const cards = state.cards || [], items = state.items || [];
     let deck;
-    if (id === 'all')
+    if (id === ALL_DECK_ID)
     {
         deck = {
             id,
-            name: 'All',
-            kind: 'all',
+            name: StudioText('toolsDialogs.deckCatalog.all'),
+            kind: DeckKind.all,
             group: null,
             readOnly: true,
             virtual: true,
@@ -38,9 +98,11 @@ export function resolveStudioDeck(state, id)
             itemKeys: items.map(item => item.key),
         };
     }
-    else if (typeof id === 'string' && id.startsWith('class:'))
+    else if (typeof id === 'string' && id.startsWith(CLASS_DECK_PREFIX))
     {
-        const row = classesFor(state).find(entry => entry.id === id.slice(6));
+        const row = classesFor(state).find(entry =>
+            entry.id === id.slice(CLASS_DECK_PREFIX.length)
+        );
         if (!row)
         {
             return null;
@@ -50,11 +112,11 @@ export function resolveStudioDeck(state, id)
             name: row.name,
             classId: row.id,
             assignedClassId: row.id,
-            kind: 'class',
-            group: 'Class decks',
+            kind: DeckKind.class,
+            group: deckGroupName(true),
             readOnly: true,
             virtual: true,
-            cardIds: cards.filter(card => (card.class || 'colorless') === row.id).map(card =>
+            cardIds: cards.filter(card => (card.class || SHARED_CLASS_ID) === row.id).map(card =>
                 card.id
             ),
             itemKeys: items.filter(item => itemClass(item) === row.id).map(item => item.key),
@@ -67,11 +129,13 @@ export function resolveStudioDeck(state, id)
         {
             return null;
         }
-        const classList = row.id.startsWith('subclass-list.');
+        const classList = row.id.startsWith(SUBCLASS_LIST_PREFIX);
         deck = {
             ...row,
-            kind: classList ? 'class' : 'custom',
-            group: classList ? 'Class decks' : 'Custom decks',
+            kind: classList
+                ? DeckKind.class
+                : DeckKind.custom,
+            group: deckGroupName(classList),
             readOnly: classList,
             virtual: false,
             cardIds: [...(row.cardIds || [])],
@@ -93,19 +157,15 @@ export function resolveStudioDeck(state, id)
 export function deckCatalogOptions(state)
 {
     const ids = [
-        'all',
-        ...classesFor(state).map(row => `class:${row.id}`),
+        ALL_DECK_ID,
+        ...classesFor(state).map(row => `${CLASS_DECK_PREFIX}${row.id}`),
         ...(state.customDecks || []).map(row => row.id),
     ];
     return unique(ids).map(id => resolveStudioDeck(state, id)).filter(Boolean).map(deck => ({
         id: deck.id,
         value: deck.id,
         name: deck.name,
-        label: deck.kind === 'all'
-            ? 'All'
-            : `${deck.name} · ${deck.kind === 'class' ? 'Class' : 'Custom'}${
-                deck.isActiveDeckList ? ' ★ Active' : ''
-            }`,
+        label: deckOptionLabel(deck),
         group: deck.group,
         kind: deck.kind,
         readOnly: deck.readOnly,
@@ -114,13 +174,21 @@ export function deckCatalogOptions(state)
     }));
 }
 
-/** null is the unfiltered All view; an invalid/deleted ID matches nothing. */
-export function filterMembership(state, id, context = 'cards')
+// null is the unfiltered All view; an invalid/deleted ID matches nothing.
+export function filterMembership(state, id, context = CARDS_CONTEXT)
 {
-    if (id === 'all')
+    if (id === ALL_DECK_ID)
     {
         return null;
     }
     const deck = resolveStudioDeck(state, id);
-    return new Set(deck ? (context === 'items' ? deck.itemKeys : deck.cardIds) : []);
+    if (!deck)
+    {
+        return new Set();
+    }
+    return new Set(
+        context === ITEMS_CONTEXT
+            ? deck.itemKeys
+            : deck.cardIds,
+    );
 }

@@ -1,0 +1,18 @@
+{
+  "$note": "Words of Score Studio's tool dialogs: rebalance power, batch generate, decks and classes, the card pool form, subclass lists, deck filters and File > Save. One group per module; {tokens} are filled by the code.",
+  "deckCatalog": {
+    "$note": "deckCatalog.js: deck filter names, groups and labels shared by the card and item galleries.",
+    "all": "All",
+    "reaver": "Reaver",
+    "rogue": "Rogue",
+    "starseer": "Starseer",
+    "herald": "Herald",
+    "shared": "Shared",
+    "classGroup": "Class decks",
+    "customGroup": "Custom decks",
+    "classKind": "Class",
+    "customKind": "Custom",
+    "activeTag": " ★ Active",
+    "option": "{name} · {kind}{active}"
+  }
+}
