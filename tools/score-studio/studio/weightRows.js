@@ -1,0 +1,319 @@
+// The Weights rows as data: every scoring weight, grouped, with its shown value, the repo value,
+// its step and the setters its controls write through. Setters write state.scoring when they run.
+import { state } from './studioState.js';
+import { Capitalise, Clone } from './studioCore.js';
+import { CARD_KINDS, SCHOOL_CATEGORIES } from './cardModel.js';
+import { SetKeywordForm, SetWeightForm } from '../weightExamples.js';
+import { StepFor, SurchargeSwitch } from './weightRowKit.js';
+import {
+    GearFieldRows,
+    ItemRows,
+    TagRows,
+    UpgradeTagRows,
+} from './tagWeightRows.js';
+
+// Fallback weights when scoring.json has no effectCount or drawbackCount block.
+export const COUNT_RULE_FALLBACKS = Object.freeze({
+    effectCount: 5,
+    drawbackCount: -5,
+});
+const HYBRID_CATEGORY = 'hybrid';
+const HYBRID_LABEL = 'Hybrid (Martial + Magic)';
+// The fixed status labels; other statuses read "<id> (<target>)".
+const STATUS_LABELS = Object.freeze({
+    barrier: 'Bonus Poise / barrier',
+    ward: 'Ward (Temp HP) / ward',
+});
+// Score categories (ScoreCard's scoring.categories): Martial, Magic and each Card Type.
+export const CATEGORY_KEYS = Object.freeze([
+    ...SCHOOL_CATEGORIES,
+    ...CARD_KINDS,
+]);
+
+// One Weights row for a count rule (effectCount, drawbackCount): weight, multiplier and on/off.
+function countRuleRow(repo, id, label)
+{
+    // An old draft without this block shows and edits the shipped rule, not an implicit "on".
+    const rule = () => (state.scoring[id] ||= structuredClone(repo[id] || {}));
+    const current = () => state.scoring[id] ?? repo[id];
+    const fallback = COUNT_RULE_FALLBACKS[id];
+    const isMultiplier = current()?.multiplier === true;
+    return {
+        id,
+        label,
+        val: current()?.weight ?? fallback,
+        base: repo[id]?.weight ?? fallback,
+        step: StepFor(isMultiplier),
+        set: (value) =>
+        {
+            rule().weight = value;
+        },
+        mult: {
+            value: isMultiplier,
+            base: repo[id]?.multiplier === true,
+            set: (on) =>
+            {
+                SetWeightForm(rule(), repo[id], on);
+            },
+        },
+        surcharge: SurchargeSwitch(current(), repo[id], rule),
+    };
+}
+
+// Costs, effects and statuses switch between flat (weight per unit) and multiplier form.
+// Switching resets to the no-change value: weight 0 when on, the repo's flat weight when off.
+function weightFormSwitch(section, key, entry)
+{
+    const repo = state.repoScoring?.[section]?.[key];
+    return {
+        value: entry.multiplier === true,
+        base: repo
+            ? repo.multiplier === true
+            : undefined,
+        set: (on) =>
+        {
+            SetWeightForm(state.scoring[section][key], repo, on);
+        },
+    };
+}
+
+// A cost, effect or status row: its weight, in flat or multiplier form.
+function formRow(section, key, entry, label)
+{
+    return {
+        id: key,
+        label,
+        val: entry.weight,
+        base: state.repoScoring[section]?.[key]?.weight,
+        step: StepFor(entry.multiplier === true),
+        set: (value) =>
+        {
+            state.scoring[section][key].weight = value;
+        },
+    };
+}
+
+function costRows()
+{
+    return Object.entries(state.scoring.costs || {}).map(([key, entry]) => ({
+        ...formRow('costs', key, entry, key.toUpperCase()),
+        mult: weightFormSwitch('costs', key, entry),
+    }));
+}
+
+function effectRows(repo)
+{
+    return Object.entries(state.scoring.effects || {}).map(([key, entry]) => ({
+        ...formRow('effects', key, entry, key),
+        per: {
+            value: entry.per,
+            base: repo.effects?.[key]?.per,
+            set: (value) =>
+            {
+                state.scoring.effects[key].per = value;
+            },
+        },
+        mult: weightFormSwitch('effects', key, entry),
+    }));
+}
+
+function statusLabel(key, entry)
+{
+    return Object.hasOwn(STATUS_LABELS, key)
+        ? `${STATUS_LABELS[key]} (${entry.target})`
+        : `${key} (${entry.target})`;
+}
+
+function statusRows()
+{
+    return Object.entries(state.scoring.statuses || {}).map(([key, entry]) => ({
+        ...formRow('statuses', key, entry, statusLabel(key, entry)),
+        mult: weightFormSwitch('statuses', key, entry),
+    }));
+}
+
+function keywordRow(repo, key, entry)
+{
+    const repoEntry = repo.keywords?.[key];
+    return {
+        id: key,
+        label: key,
+        val: entry.flat ?? entry.multiplier,
+        base: repoEntry?.flat ?? repoEntry?.multiplier,
+        step: StepFor(entry.flat === undefined),
+        // Reads the stored form, not the one this row was drawn with: the switch may have
+        // changed it.
+        set: (value) =>
+        {
+            const keyword = state.scoring.keywords[key];
+            if (keyword.flat !== undefined)
+            {
+                keyword.flat = value;
+            }
+            else
+            {
+                keyword.multiplier = value;
+            }
+        },
+        // Flat adds `flat`; multiplier adds the positive score times it. Switching resets to 0.
+        mult: {
+            value: entry.flat === undefined,
+            base: repoEntry
+                ? repoEntry.flat === undefined
+                : undefined,
+            set: (on) =>
+            {
+                SetKeywordForm(state.scoring.keywords[key], on);
+            },
+        },
+        surcharge: SurchargeSwitch(entry, repoEntry, () => state.scoring.keywords[key]),
+    };
+}
+
+function keywordRows(repo)
+{
+    return Object.entries(state.scoring.keywords || {})
+        .map(([key, entry]) => keywordRow(repo, key, entry));
+}
+
+function rarityRows(repo)
+{
+    return Object.entries(state.scoring.rarity?.discount || {}).map(([key, value]) => ({
+        id: key,
+        label: key,
+        val: value,
+        base: repo.rarity?.discount?.[key],
+        set: (next) =>
+        {
+            state.scoring.rarity.discount[key] = next;
+        },
+    }));
+}
+
+function rankRows(repo)
+{
+    return [
+        {
+            id: 'unrankedMax',
+            label: 'Unranked Max CP',
+            val: state.scoring.rank.unrankedMax,
+            base: repo.rank?.unrankedMax,
+            set: (value) =>
+            {
+                state.scoring.rank.unrankedMax = value;
+            },
+        },
+        {
+            id: 'width',
+            label: 'Band Width',
+            val: state.scoring.rank.width,
+            base: repo.rank?.width,
+            set: (value) =>
+            {
+                state.scoring.rank.width = Math.max(1, value);
+            },
+        },
+        {
+            id: 'maxRank',
+            label: 'Max Rank',
+            val: state.scoring.rank.maxRank,
+            base: repo.rank?.maxRank,
+            set: (value) =>
+            {
+                state.scoring.rank.maxRank = Math.max(1, Math.round(value));
+            },
+        },
+        countRuleRow(repo, 'effectCount', 'Multi-Effect Bonus'),
+        countRuleRow(repo, 'drawbackCount', 'Drawback Cost'),
+    ];
+}
+
+function categoryWeight(scoring, key)
+{
+    scoring.categories ||= {};
+    // A category the table lacks starts at the repo's weight (Hybrid +10), not at 0.
+    scoring.categories[key] ||= Clone(
+        state.repoScoring?.categories?.[key] || {
+            weight: 0,
+            multiplier: false,
+        },
+    );
+    return scoring.categories[key];
+}
+
+function categoryRow(repo, key)
+{
+    const entry = categoryWeight(state.scoring, key);
+    const repoEntry = repo.categories?.[key];
+    const liveCategory = () => categoryWeight(state.scoring, key);
+    return {
+        id: key,
+        label: key === HYBRID_CATEGORY
+            ? HYBRID_LABEL
+            : Capitalise(key),
+        val: entry.weight,
+        base: repoEntry?.weight,
+        step: StepFor(Boolean(entry.multiplier)),
+        set: (value) =>
+        {
+            liveCategory().weight = value;
+        },
+        // Flat adds the weight; multiplier scales the positive score by it. Switching resets it.
+        mult: {
+            value: Boolean(entry.multiplier),
+            base: repoEntry
+                ? Boolean(repoEntry.multiplier)
+                : undefined,
+            set: (on) =>
+            {
+                Object.assign(liveCategory(), {
+                    multiplier: on,
+                    weight: on
+                        ? 1
+                        : 0,
+                });
+            },
+        },
+        surcharge: SurchargeSwitch(entry, repoEntry, liveCategory),
+    };
+}
+
+function categoryRows(repo)
+{
+    return CATEGORY_KEYS.map((key) => categoryRow(repo, key));
+}
+
+function weightGroup(key, title, entries)
+{
+    return {
+        key,
+        title,
+        entries,
+    };
+}
+
+// Every weight row, grouped, as the scoring config in state.scoring stands now (swap it with
+// WithScoring).
+export function BuildWeightGroups()
+{
+    const repo = state.repoScoring;
+    return [
+        weightGroup('costs', 'Costs (SP / MP)', costRows()),
+        weightGroup('effects', 'Effects', effectRows(repo)),
+        weightGroup('statuses', 'Statuses', statusRows()),
+        weightGroup('keywords', 'Keywords', keywordRows(repo)),
+        weightGroup('rarity', 'Rarity Discounts', rarityRows(repo)),
+        weightGroup('rank', 'Rank Bands', rankRows(repo)),
+        weightGroup('categories', 'Categories', categoryRows(repo)),
+        weightGroup('tags', 'Weighted Tags', TagRows(repo)),
+        weightGroup('upgradeTags', 'Upgrade Tags & Surcharges', UpgradeTagRows(repo)),
+        weightGroup('items', 'Equipment & Items', ItemRows(repo)),
+        weightGroup('gearFields', 'Gear Traits', GearFieldRows(repo)),
+    ];
+}
+
+export function WeightEntryIn(groupList, groupKey, id)
+{
+    const group = groupList.find((entryGroup) => entryGroup.key === groupKey);
+    return group?.entries.find((entry) => entry.id === id);
+}

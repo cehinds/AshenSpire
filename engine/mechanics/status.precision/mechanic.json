@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Precision",
-  "description": "Precision adds the holder's Precision score to its Precision roll again, per stack, and fades one stack a turn.",
+  "description": "Precision adds the holder's Precision score to its Precision roll again, per stack, and loses temporary stacks at the start of each turn.",
   "attaches": [
     "status"
   ],
