@@ -103,14 +103,6 @@
     "tests/combat-mechanics-protection.test.mjs": [
       "editing protection.weaponPoise order in combatMechanics config changes mitigation without JS edits"
     ],
-    "tests/combat-snapshot-malformed.test.mjs": [
-      "a well-shaped missing card reference is refused by the registry check",
-      "malformed combat collections report their field or row instead of throwing",
-      "malformed numeric objects cannot trigger coercion during validation or restore",
-      "malformed slots are archived with a field diagnostic and original bytes",
-      "multiple malformed collections report together without cascading exceptions",
-      "snapshot roots must be objects; an absent reference input stays allowed"
-    ],
     "tests/config-lifetimes.test.mjs": [
       "framework tuning stays live across portable restore while each run keeps its profile and fight rules"
     ],

@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { gameProfileCatalog } from '../../src/content/generated/gameProfiles.js';
 import { resolveGameAuthor } from '../../engine/kernel/gameConfig.js';
+import { contentBundle } from '../../src/content/index.js';
+import { createRegistries } from '../../src/model/registries.js';
+import {
+  applyGameProfileToContent,
+  bindGameProfileRegistries,
+} from '../../src/model/gameProfile.js';
 
 const ReactionCarriers = JSON.parse(
   readFileSync(new URL('../fixtures/reaction-carriers.json', import.meta.url), 'utf8'),
@@ -10,6 +16,8 @@ const CORE_AUTHOR = Object.freeze({
   core: ReactionCarriers.core,
   modules: {},
 });
+
+let cachedRegistries = null;
 
 export const REACTION_TAG = ReactionCarriers.tag;
 export const REACTION_CARRIER_IDS = Object.freeze([...ReactionCarriers.cards]);
@@ -36,4 +44,14 @@ export function ReactionCarrierCatalog(cardIds = REACTION_CARRIER_IDS)
 export function ReactionCarrierProfile(author = CORE_AUTHOR, cardIds = REACTION_CARRIER_IDS)
 {
   return resolveGameAuthor(author, ReactionCarrierCatalog(cardIds));
+}
+
+// Registries bound to the default carrier profile, built once per process (do not mutate them).
+export function ReactionCarrierRegistries()
+{
+  if (cachedRegistries) return cachedRegistries;
+  const profile = ReactionCarrierProfile();
+  const content = applyGameProfileToContent(contentBundle, profile);
+  cachedRegistries = bindGameProfileRegistries(createRegistries(content), profile);
+  return cachedRegistries;
 }
