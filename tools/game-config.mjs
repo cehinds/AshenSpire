@@ -17,6 +17,7 @@ import { coreContentBundle } from '../src/content/index.js';
 import { ResolveContentEntries } from './lib/content-templates.mjs';
 import {
   AdvanceRuntimeHistory,
+  ParseBuildJSON,
   ParseRuntimeHistory,
   RUNTIME_HISTORY_MODULE,
   RUNTIME_HISTORY_PATH,
@@ -231,15 +232,17 @@ function lockRuntimes()
   {
     return [];
   }
-  const profiles = Object.values(JSON.parse(text).profiles ?? {});
+  const lock = ParseBuildJSON(text, LOCK, featureCatalog()?.catalog);
+  const profiles = Object.values(lock.profiles ?? {});
   return [...new Set(profiles.map(profile => profile.runtimeHash).filter(Boolean))];
 }
 function runtimeHistoryInputs(compiled)
 {
+  const catalog = featureCatalog()?.catalog;
   return {
-    history: ParseRuntimeHistory(readRepositoryText(RUNTIME_HISTORY_PATH)),
+    history: ParseRuntimeHistory(readRepositoryText(RUNTIME_HISTORY_PATH), catalog),
     currentRuntime: compiled.catalog.runtimeHash,
-    featureCatalog: featureCatalog()?.catalog,
+    featureCatalog: catalog,
   };
 }
 // Build: old saves keep loading; the build stops before writing when a saved model moved alone.

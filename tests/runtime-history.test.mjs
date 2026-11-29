@@ -8,6 +8,7 @@ import { LoadFeatureCatalog } from '../tools/lib/featureSources.mjs';
 import {
     AdvanceRuntimeHistory,
     FeatureModelRecords,
+    ParseBuildJSON,
     ParseRuntimeHistory,
     RUNTIME_HISTORY_PATH,
     RuntimeHistoryJSON,
@@ -20,6 +21,7 @@ const SOURCE_DIR = `${ROOT}content/source`;
 const LOCK_PATH = 'games/ashenspire/game.lock.json';
 const OLD_RUNTIME = `sha256:${'a'.repeat(64)}`;
 const NEW_RUNTIME = `sha256:${'b'.repeat(64)}`;
+const MERGED_AWAY_RUNTIME = `sha256:${'c'.repeat(64)}`;
 const FEATURE_ID = 'ward';
 const CHANGED_DEFAULT = 7;
 
@@ -72,6 +74,44 @@ test('the build appends a moved runtime hash once and stays idempotent', () =>
     });
     assert.equal(RuntimeHistoryJSON(again), RuntimeHistoryJSON(advanced));
     assert.deepEqual(RuntimeHistoryProblems({ ...inputs, history: again }), []);
+});
+
+test('every runtime the game hosted keeps its saves when a merge kept the other lock', () =>
+{
+    const catalog = featureCatalog();
+    const history = recordedHistory(catalog, OLD_RUNTIME);
+    history.hostRuntimes.push({
+        hash: MERGED_AWAY_RUNTIME,
+        note: 'the other branch',
+    });
+    const advanced = AdvanceRuntimeHistory({
+        history,
+        lockRuntimes: [NEW_RUNTIME],
+        currentRuntime: NEW_RUNTIME,
+        featureCatalog: catalog,
+    });
+    assert.deepEqual(hashes(advanced.previousRuntimes), [
+        OLD_RUNTIME,
+        MERGED_AWAY_RUNTIME,
+    ]);
+    assert.ok(!hashes(advanced.previousRuntimes).includes(NEW_RUNTIME));
+});
+
+test('a lock or history left with conflict markers fails with the features.json words', () =>
+{
+    const catalog = featureCatalog();
+    const conflicted = `{\n<<<<<<< HEAD\n  "a": 1\n=======\n  "a": 2\n>>>>>>> other\n}\n`;
+    const template = catalog.parent.problems.unreadableBuildFile;
+    const leadingWords = template.slice(template.indexOf('resolve'), template.indexOf(','));
+    assert.throws(() =>
+    {
+        return ParseRuntimeHistory(conflicted, catalog);
+    }, error => error.message.startsWith(RUNTIME_HISTORY_PATH)
+        && error.message.includes(leadingWords));
+    assert.throws(() =>
+    {
+        return ParseBuildJSON(conflicted, LOCK_PATH, catalog);
+    }, error => error.message.startsWith(LOCK_PATH));
 });
 
 test('check fails on a history that lacks the current host or a feature model', () =>

@@ -8,6 +8,7 @@ export const RUNTIME_HISTORY_MODULE = 'src/content/generated/runtimeHistory.js';
 export const RuntimeHistoryProblemCodes = Object.freeze({
     modelChangedWithoutVersion: 'modelChangedWithoutVersion',
     modelVersionLowered: 'modelVersionLowered',
+    unreadableBuildFile: 'unreadableBuildFile',
 });
 
 const HISTORY_NOTE = 'Runtime hashes whose saves still load (previousRuntimes) and the runtimes '
@@ -147,8 +148,26 @@ function moduleList(name, hashes)
     return `export const ${name} = Object.freeze([\n${lines.join('\n')}\n]);`;
 }
 
+// A build input's JSON; a merge-conflicted file fails with the features.json words, not a stack.
+export function ParseBuildJSON(text, file, featureCatalog)
+{
+    try
+    {
+        return JSON.parse(text);
+    }
+    catch (error)
+    {
+        const code = RuntimeHistoryProblemCodes.unreadableBuildFile;
+        const tokens = {
+            file,
+            reason: error.message,
+        };
+        throw new Error(FeatureProblemText(featureCatalog, { code, tokens }));
+    }
+}
+
 // The history as stored, or an empty one when the file does not exist yet.
-export function ParseRuntimeHistory(text)
+export function ParseRuntimeHistory(text, featureCatalog)
 {
     if (text === null)
     {
@@ -156,7 +175,7 @@ export function ParseRuntimeHistory(text)
     }
     return {
         ...emptyHistory(),
-        ...JSON.parse(text),
+        ...ParseBuildJSON(text, RUNTIME_HISTORY_PATH, featureCatalog),
     };
 }
 
@@ -185,8 +204,11 @@ export function AdvanceRuntimeHistory({ history, lockRuntimes, currentRuntime, f
     {
         throw new Error(problems.join('\n'));
     }
+    // Any runtime this game ever hosted keeps its saves, even when a merge kept the other lock.
+    const hosted = history.hostRuntimes.map(entry => entry.hash);
+    const retired = [...lockRuntimes, ...hosted].filter(hash => hash !== currentRuntime);
     let previousRuntimes = history.previousRuntimes;
-    for (const runtime of lockRuntimes.filter(hash => hash !== currentRuntime))
+    for (const runtime of retired)
     {
         previousRuntimes = withHash(previousRuntimes, runtime);
     }
@@ -221,7 +243,7 @@ export function RuntimeHistoryProblems({ history, currentRuntime, featureCatalog
     return lines;
 }
 
-// One entry per line, so two branches that each append merge as a plain union of lines.
+// One entry per line: a merge conflict here is whole entries, and the fix is keeping both sides.
 export function RuntimeHistoryJSON(history)
 {
     const blocks = [

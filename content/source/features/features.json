@@ -99,6 +99,7 @@
     "badSavedStamp": "The save's version for {feature} is not a whole number of at least 1.",
     "badModelNumber": "modelVersion must be a whole number of at least 1.",
     "modelChangedWithoutVersion": "{feature}'s saved model changed, so old saves no longer fit it: raise modelVersion and add a step.",
-    "modelVersionLowered": "{feature}'s modelVersion went down from {recorded} to {current}; it only goes up."
+    "modelVersionLowered": "{feature}'s modelVersion went down from {recorded} to {current}; it only goes up.",
+    "unreadableBuildFile": "{file} is not valid JSON ({reason}). If a merge left conflict markers in it, resolve the merge conflict first, then run node tools/game-config.mjs build."
   }
 }
