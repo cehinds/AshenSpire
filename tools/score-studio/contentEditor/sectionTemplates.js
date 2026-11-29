@@ -1,0 +1,103 @@
+// Everything templates add to one section: the New picker, resolved entries, inherited fields
+// and the form head note. A section without a templates kind gets none of it.
+import { FillTemplate } from '../../../src/model/textTemplate.js';
+import { ApplyTemplates, LoadEntryTemplates } from './entryTemplates.js';
+import { RenderInheritedField } from './inheritedField.js';
+import { SetOverride } from './inheritedValue.js';
+import { CreateFromTemplate } from './newEntry.js';
+import { TemplateHeadLines } from './templateHead.js';
+import { TemplatePicker } from './templatePicker.js';
+
+export class SectionTemplates
+{
+    // `entriesOf()` gives the shown entries; `onCreated(key)` shows a new entry; `onOverridden()`
+    // redraws the form after an Override switch.
+    constructor({
+        config,
+        store,
+        ui,
+        renderers,
+        templateSource,
+        host,
+        setStatus,
+        hooks,
+    })
+    {
+        this.config = config;
+        this.store = store;
+        this.ui = ui;
+        this.renderers = renderers;
+        this.templateSource = templateSource;
+        this.setStatus = setStatus;
+        this.hooks = hooks;
+        this.templates = null;
+        this.picker = new TemplatePicker({
+            host,
+            ui,
+            onCreate: (templateId, id) => this.Create(templateId, id),
+        });
+    }
+
+    async Load(entries)
+    {
+        this.templates = await LoadEntryTemplates(this.config, this.templateSource, this.store);
+        ApplyTemplates(entries, this.templates);
+    }
+
+    ShowPicker()
+    {
+        this.picker.Render(this.templates);
+    }
+
+    HeadLines(entry)
+    {
+        return TemplateHeadLines(entry, this.ui);
+    }
+
+    // The form line of a field the entry may inherit, or null to draw it as usual.
+    FieldLine(entry, field, context)
+    {
+        const inherited = entry.templates?.Inherited(entry.Read());
+        if (!inherited || !field.path)
+        {
+            return null;
+        }
+        return RenderInheritedField({
+            registry: this.renderers,
+            ui: this.ui,
+            field,
+            entryValue: entry.Read(),
+            inherited,
+            context,
+            onOverride: (ticked) => this.Override(entry, field, ticked, inherited),
+        });
+    }
+
+    Override(entry, field, ticked, inherited)
+    {
+        SetOverride(entry.Read(), inherited, field.path, ticked);
+        this.store.MarkChanged(entry.file);
+        this.hooks.onOverridden();
+    }
+
+    async Create(templateId, id)
+    {
+        const result = CreateFromTemplate({
+            section: this.config,
+            store: this.store,
+            templates: this.templates,
+            entries: this.hooks.entriesOf(),
+            templateId,
+            id,
+            extension: this.templateSource.extension,
+        });
+        if (result.problem)
+        {
+            this.setStatus(result.problem, true);
+            return false;
+        }
+        await this.hooks.onCreated(result.key);
+        this.setStatus(FillTemplate(this.ui.text.templates.created, { id: id.trim() }));
+        return true;
+    }
+}
