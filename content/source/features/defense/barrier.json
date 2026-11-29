@@ -51,7 +51,8 @@
       "decay": "perTurnEnd",
       "tooltip": "Poise gained above your maximum. Each stack is +{values.poisePerStack} maximum and current Poise. Lose {values.decayPerTurn} stack at the start of your turn, and its +{values.poisePerStack} maximum Poise with it.",
       "sharedWord": true
-    }
+    },
+    "coreStatus": {}
   },
   "rules": [
     {
