@@ -1,5 +1,5 @@
 {
-  "request": "Add a Wording section to Score Studio's Game content editor for editing every player-facing sentence in content/source/uiStrings.csv: search by key or text, group by key prefix (status., combat., card. and so on), edit text with a live {token} preview filled from sample values, flag rows whose tokens no longer match what the code passes, and keep the CSV's comments, order and format byte-for-byte except the edited cells. Saving goes through the existing editor save path and check. Lint new text against the owner's copy rules (short, plain, no em dashes) with the rule list in JSON. All Studio labels and messages from JSON.",
+  "request": "Add a Wording section to Score Studio's Game content editor for editing every player-facing sentence in content/source/uiStrings.csv: search by key or text, group by key prefix (status., combat., card. and so on), edit text with a live {token} preview filled from sample values, flag rows whose tokens no longer match what the code passes, and keep the CSV's comments, order and format byte-for-byte except the edited cells. Saving goes through the existing editor save path and check. Lint new text against the owner's copy rules (short, plain, no em dashes) with the rule list in JSON. All Studio labels and messages from JSON. Use the shared form kit token picker.",
   "editorWrite": true,
   "viewports": [
     {
@@ -352,6 +352,89 @@
           "label": "Leaving Wording for Cards and coming back shows the groups again",
           "selector": ".ce-wording-group",
           "min": 30
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs 404 and are ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The content editor failed to open",
+          "selector": ".ce-open-error"
+        },
+        {
+          "kind": "text",
+          "label": "The status line shows a server or save error",
+          "selector": ".ce-status",
+          "matches": "Not valid JSON|cannot be edited|npm run play|Could not"
+        }
+      ]
+    },
+    {
+      "name": "token-picker-inserts",
+      "url": "/tools/score-studio/?contentSection=wording",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "click": ".ce-wording-row[title=\"combat.card.splitDamage\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-wording-editor .ce-token-picker",
+            "value": "{magic}"
+          }
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Each form with tokens has an Insert value picker",
+          "selector": ".ce-wording-editor .ce-token-picker"
+        },
+        {
+          "kind": "text",
+          "label": "The picked token lands in the text and the preview",
+          "selector": ".ce-wording-preview",
+          "includes": "3"
+        },
+        {
+          "kind": "visible",
+          "label": "The insert counts as an edit",
+          "selector": ".ce-wording-row.is-edited"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "The picker does not cover the text box",
+          "a": ".ce-wording-editor .ce-token-picker",
+          "b": "textarea.ce-wording-text"
         },
         {
           "kind": "consoleErrors",

@@ -4,6 +4,10 @@
   "extends": "meterBase",
   "$note": "Poise is a bar that soaks part of each hit. Hits drain it; at 0 it breaks and the holder is Staggered or Broken.",
   "family": "defense",
+  "legacyCode": {
+    "file": "src/engine/gameProfileCombat.js",
+    "symbol": "PROTECTION_STAGE_HANDLERS"
+  },
   "values": {
     "breakStatusStacks": 2,
     "defaultWeaponPoise": 2,

@@ -32,6 +32,15 @@ body.studio-body .ce-wording-line {
   gap: 2px;
   min-width: 0;
 }
+body.studio-body .ce-wording-editor {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--studio-gap-2);
+}
+body.studio-body .ce-wording-editor > .ce-token-picker {
+  flex: none;
+  width: auto;
+}
 body.studio-body textarea.ce-wording-text {
   width: 100%;
   min-height: 26px;

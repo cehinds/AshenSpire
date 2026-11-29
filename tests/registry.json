@@ -6987,7 +6987,8 @@
         "the copy rules from wording.json catch dashes, long labels and wordy sentences": true,
         "the token preview fills sampled tokens and leaves the rest marked": true,
         "a blank cell inherits from the row it extends": true,
-        "flags name a token code does not pass and one no form uses; open calls are skipped": true
+        "flags name a token code does not pass and one no form uses; open calls are skipped": true,
+        "the token picker offers what code passes first, then tokens other forms use": true
       }
     },
     "tests/content-expansion-equipment.test.mjs": {
@@ -10229,7 +10230,18 @@
         "two requirements that share a third keep a feature on": true,
         "a requirement loop is named and stops the build": true,
         "a broken derived formula is named, not thrown": true,
-        "a placeholder key that the part also sets is refused": true
+        "a placeholder key that the part also sets is refused": true,
+        "a derived value can use an earlier derived value": true
+      }
+    },
+    "tests/feature-mechanic-folders.test.mjs": {
+      "category": "general",
+      "$note": "Each feature's engine/mechanics folder is the one tools/mechanics-generate.mjs plans from its",
+      "on": true,
+      "tests": {
+        "every feature has one generated folder that matches its plan": true,
+        "a generated folder names its feature, so removing the feature deletes it": true,
+        "the guide lists each rule in plain words": true
       }
     },
     "tests/feature-modules.test.mjs": {
