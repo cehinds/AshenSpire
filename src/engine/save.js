@@ -40,6 +40,7 @@ import { migrateAbilityGrades } from '../model/abilityGrades.js';
 import { retiredProfileReason } from '../model/retiredProfile.js';
 import { storedGameProfile, expandStoredRun, HoldsSavedFight } from '../model/runStorage.js';
 import { RepinRunRules } from '../model/runRuleCopies.js';
+import { RepinReferenceProblems } from '../model/repinReferences.js';
 import { gameProfileStatOptions } from '../model/gameProfileRun.js';
 import { serializeRun, deserializeRun, initializeRunDerivedStats, initializeRunFlaskCharges, syncZones, RUN_SCHEMA_VERSION, RUN_SCHEMA_ACQUIRED_ARMOUR } from '../model/state.js';
 import { createEquipmentProfileRuleSnapshot, createLoadout, normalizeArmamentLocations } from '../model/loadout.js';
@@ -74,6 +75,7 @@ import {
 const HISTORY_LIMIT = 20;
 // A re-pinned load that failed: nothing archived, the slot untouched, the caller loads the old pin.
 export const REPIN_REFUSED_STATE = 'repin-refused';
+const REPIN_OPEN_REFERENCES = "today's profile no longer has what the run holds open";
 const REPIN_WHY = "an old run moved onto this build's game profile: "
   + "its rules are today's, its own state kept";
 
@@ -893,6 +895,13 @@ export function createSaveManager(
         if (dangling) {
           const reason = `contentVersion ${run.contentVersion} → ${registries.contentVersion}: dangling id`;
           return refuseLoad(reason, run);
+        }
+        const openReferences = repinning
+          ? RepinReferenceProblems(registries, run)
+          : [];
+        if (openReferences.length)
+        {
+          return refuseLoad(`${REPIN_OPEN_REFERENCES}: ${openReferences.join('; ')}`, run);
         }
         // Ids all still resolve: the run survives the content patch.
         if (contentChanged)

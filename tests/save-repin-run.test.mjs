@@ -480,3 +480,31 @@ test('a re-pinned run keeps the milestones it earned under an older cadence acro
     }
     assert.equal(nextFight(context).gameProfile.hash, current.hash);
 });
+
+test("a re-pin is refused when an unclaimed offer names a card today's profile dropped", () =>
+{
+    const oldProfile = oldCatalogProfile(withDroppedCard);
+    const { storage, manager } = savedSlot(oldProfile, {
+        editRun: (run) =>
+        {
+            run.gameProfileRewardOffers = {
+                [COMBAT_OFFER_ID]: {
+                    id: COMBAT_OFFER_ID,
+                    source: 'combat',
+                    options: [
+                        {
+                            kind: 'combatCards',
+                            id: DROPPED_CARD_ID,
+                        },
+                    ],
+                    takeCount: 1,
+                    taken: [],
+                    claimed: null,
+                },
+            };
+        },
+    });
+    const context = assertKeptOwnPin(storage, manager, oldProfile);
+    assert.ok(String(context.repinRefused).includes(DROPPED_CARD_ID), context.repinRefused);
+    assert.equal(manager.listArchives().length, 0);
+});
