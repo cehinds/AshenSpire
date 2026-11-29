@@ -17,15 +17,14 @@ try {
   // Test-only access to actual module bindings, using the existing browser QA pattern.
   const hook = `
       (() => {
-        const inspector = renderInspector, sync = syncAllViews, history = pushHistory;
-        let pushes = 0, fixtureIds = null;
-        pushHistory = () => { pushes++; return history(); };
+        const inspector = renderInspector, sync = SyncAllViews;
+        let fixtureIds = null;
         globalThis.__jsonRollbackQa = {
-          capture() { return { snapshot: snapshotState(), undo: [...state.undoStack], redo: [...state.redoStack],
+          capture() { return { snapshot: SnapshotState(), undo: [...state.undoStack], redo: [...state.redoStack],
             autoText: document.getElementById('toggle-auto-text').checked, storedAutoText: localStorage.getItem(AUTO_TEXT_KEY),
             undoDisabled: document.getElementById('btn-undo').disabled, redoDisabled: document.getElementById('btn-redo').disabled }; },
           seed(undoCount, redoCount) {
-            renderInspector = inspector; syncAllViews = sync;
+            renderInspector = inspector; SyncAllViews = sync;
             const ids = fixtureIds ||= [...registries.cards.ids()].filter(id => state.cards.some(card => card.id === id)).slice(0, 2);
             state.cards = ids.map((id, index) => ({ id, name: index ? 'Other manual name' : 'Before', class: 'reaver',
               type: 'skill', rarity: 'common', cost: 1, staminaCost: 1, manaCost: 0, costRule: 'fixed', icon: 'skill',
@@ -37,12 +36,12 @@ try {
             state.baselineRanks = {}; state.artLayers = { version: 1, layers: [] };
             state.itemArtLayers = { version: 1, layers: [] };
             document.getElementById('toggle-auto-text').checked = true; writeStoredJson(AUTO_TEXT_KEY, true);
-            syncAllViews();
-            const snapshot = JSON.parse(snapshotState());
+            SyncAllViews();
+            const snapshot = JSON.parse(SnapshotState());
             const point = name => { const copy = structuredClone(snapshot); copy.cards[0].name = name; return JSON.stringify(copy); };
             state.undoStack = Array.from({ length: undoCount }, (_, i) => point('Undo ' + i));
             state.redoStack = Array.from({ length: redoCount }, (_, i) => point('Redo ' + i));
-            updateUndoButtons(); clearTimeout(StudioUi.draftTimer); StudioUi.draftPending = false; pushes = 0;
+            UpdateUndoButtons(); clearTimeout(StudioUi.draftTimer); StudioUi.draftPending = false; globalThis.__studioHistoryPushes = 0;
             return this.capture();
           },
           apply(changes, failure = '') {
@@ -52,11 +51,11 @@ try {
             StudioUi.cardJsonDialog.querySelector('#card-json-text').value = JSON.stringify(next);
             let renderFailed = false;
             if (failure) renderInspector = () => { if (!renderFailed) { renderFailed = true; throw new Error('controlled late render failure'); } return inspector(); };
-            if (failure === 'both') syncAllViews = () => { throw new Error('controlled rollback render failure'); };
+            if (failure === 'both') SyncAllViews = () => { throw new Error('controlled rollback render failure'); };
             let escaped = null;
             try { applyCardJson(); } catch (error) { escaped = error.message; }
-            finally { renderInspector = inspector; syncAllViews = sync; }
-            const result = { ...this.capture(), pushes, escaped, error: StudioUi.cardJsonDialog.querySelector('#card-json-error').textContent,
+            finally { renderInspector = inspector; SyncAllViews = sync; }
+            const result = { ...this.capture(), pushes: globalThis.__studioHistoryPushes, escaped, error: StudioUi.cardJsonDialog.querySelector('#card-json-error').textContent,
               dialogOpen: StudioUi.cardJsonDialog.open, card: structuredClone(state.cards[0]) };
             if (StudioUi.cardJsonDialog.open) StudioUi.cardJsonDialog.close();
             return result;
@@ -84,7 +83,13 @@ try {
         };
       })();
     `;
-  await RouteStudioPatches(page, [{ find: '\nboot()\n', append: hook }]);
+  // Counts every undo point, wherever PushHistory is called from.
+  const countPushes = 'globalThis.__studioHistoryPushes = (globalThis.__studioHistoryPushes || 0) + 1;';
+  const pushHistoryStart = 'export function PushHistory()\n{\n';
+  await RouteStudioPatches(page, [
+    { find: '\nboot()\n', append: hook },
+    { find: pushHistoryStart, replace: pushHistoryStart + countPushes + '\n' },
+  ]);
   await page.goto(server.url + 'tools/score-studio/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => globalThis.__jsonRollbackQa && document.querySelectorAll('.studio-card-tile').length > 0, null, { timeout: 120000 });
   const run = async (name, fn) => {

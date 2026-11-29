@@ -12,6 +12,12 @@
       "path": "./toast.js",
       "enabled": true,
       "$note": "The status toast (Toast). No listeners."
+    },
+    {
+      "id": "history",
+      "path": "./history.js",
+      "enabled": true,
+      "$note": "Undo and redo snapshots and the dirty status. Wire() adds the Undo and Redo button listeners."
     }
   ]
 }

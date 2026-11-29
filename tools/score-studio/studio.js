@@ -77,7 +77,24 @@ import {
   StudioUi,
   PATH_STORAGE_KEY,
 } from './studio/studioState.js';
-import { LoadStudioModules } from './studio/studioModuleLoader.js';
+import {
+  LoadStudioModules,
+  WireStudioModule,
+} from './studio/studioModuleLoader.js';
+import {
+  DRAFT_STATUS_ID,
+  SnapshotState,
+  UpdateUndoButtons,
+  PushHistory,
+  EditedCards,
+  EditedItems,
+  WeightChangeCount,
+  ArtLayersChanged,
+  RemovedCoreIds,
+  IsDirty,
+  RefreshDirtyStatus,
+  RestoreSnapshot,
+} from './studio/history.js';
 import { Toast } from './studio/toast.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
@@ -126,14 +143,12 @@ const fileMenuHeadingId = 'menu-file';
 const studioSaveMenuId = 'menu-studio-save';
 const studioSaveShortcutAria = 'Control+S';
 const ariaKeyShortcutsAttribute = 'aria-keyshortcuts';
-const draftStatusId = 'draft-status';
 const restoredDraftText = 'Restored local draft temp copy';
 const AB_STORAGE_KEY = 'ashenspire:scoreStudioAB:v1';
 // Saved name sets (Rename all), kept apart from the draft so they survive a clean or exported draft.
 const NAME_SETS_STORAGE_KEY = 'ashenspire:scoreStudioNameSets:v1';
 const DRAFT_SAVE_DELAY_MS = 300;
 const TEXT_EDIT_BURST_MS = 1000;
-const UNDO_DEPTH = 40;
 const INSPECTOR_WIDTH_KEY = 'ashenspire:studioInspectorW';
 const INSPECTOR_WIDTH_MIN = 340;
 const INSPECTOR_WIDTH_MAX = 780;
@@ -195,7 +210,7 @@ const registries = Profile.bindGameProfileRegistries(
   createRegistries(Profile.applyGameProfileToContent(contentBundle, profile)),
   profile
 );
-const studioCardOverrides = new Map();
+export const studioCardOverrides = new Map();
 const studioRegistries = {
   ...registries,
   cards: {
@@ -400,81 +415,8 @@ function actForRank(rank, scoringRef = state.scoring) {
 }
 
 // ---------------------------------------------------------------------------
-// History & Autosave
+// Loading & Autosave
 // ---------------------------------------------------------------------------
-function snapshotState() {
-  return JSON.stringify({
-    scoring: state.scoring,
-    baselineRanks: state.baselineRanks,
-    cards: state.cards,
-    items: state.items,
-    artLayers: state.artLayers,
-    itemArtLayers: state.itemArtLayers,
-    customClasses: state.customClasses,
-    customDecks: state.customDecks,
-    subclassCatalog: state.subclassCatalog,
-  });
-}
-
-function updateUndoButtons() {
-  document.getElementById('btn-undo').disabled = state.undoStack.length === 0;
-  document.getElementById('btn-redo').disabled = state.redoStack.length === 0;
-}
-
-// Records an undo point for the state as it is now. Call before mutating; call saveDraft() after.
-function pushHistory() {
-  state.undoStack.push(snapshotState());
-  if (state.undoStack.length > UNDO_DEPTH) state.undoStack.shift();
-  state.redoStack = [];
-  updateUndoButtons();
-}
-
-function editedCards() {
-  return state.cards.filter((c) => c._edited || c._custom);
-}
-
-function editedItems() {
-  return state.items.filter((it) => it._edited);
-}
-
-function weightChangeCount() {
-  return buildScoringDiff().length;
-}
-
-function artLayersChanged() {
-  return JSON.stringify(state.artLayers) !== JSON.stringify(state.repoArtLayers)
-    || JSON.stringify(state.itemArtLayers) !== JSON.stringify(state.repoItemArtLayers);
-}
-
-// Shipped Core cards no longer in the list (Replace everything removed them).
-function removedCoreIds() {
-  const present = new Set(state.cards.map((c) => c.id));
-  return state.coreCardIds.filter((id) => !present.has(id));
-}
-
-function isDirty() {
-  return removedCoreIds().length > 0
-    || weightChangeCount() > 0
-    || pendingWeightCount() > 0
-    || editedCards().length > 0
-    || editedItems().length > 0
-    || (state.customClasses || []).length > 0
-    || (state.customDecks || []).length > 0
-    || artLayersChanged();
-}
-
-function refreshDirtyStatus() {
-  const pill = document.getElementById('draft-status');
-  const dirty = isDirty();
-  pill.classList.remove('is-loading');
-  pill.classList.toggle('is-dirty', dirty);
-  if (!dirty) pill.textContent = 'Synced with repo';
-  else if (!state.autosave) pill.textContent = 'Unsaved edits';
-  else if (state.draftStorageFailed) pill.textContent = 'Unsaved edits (storage full)';
-  else pill.textContent = 'Draft auto-saved (local temp copy)';
-  StudioUi.studioSaveUi?.decoratePill(pill);
-}
-
 const LOADING_SHOT_MODE = parseLoadingShotMode(location.search);
 
 function nextPaint() {
@@ -590,7 +532,7 @@ function writeDraftNow() {
   state.draftStorageFailed = false;
   if (state.autosave) {
     try {
-      const keepsDraft = isDirty() || Boolean(StudioUi.studioSaveUi?.hasUnsavedChanges());
+      const keepsDraft = IsDirty() || Boolean(StudioUi.studioSaveUi?.hasUnsavedChanges());
       if (keepsDraft) {
         localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
           savedAt: new Date().toISOString(),
@@ -599,9 +541,9 @@ function writeDraftNow() {
           pendingBase: state.pendingBase,
           artLayers: state.artLayers,
           itemArtLayers: state.itemArtLayers,
-          customCards: editedCards(),
-          editedItems: editedItems(),
-          removedCardIds: removedCoreIds(),
+          customCards: EditedCards(),
+          editedItems: EditedItems(),
+          removedCardIds: RemovedCoreIds(),
           generatorSettings: state.generatorSettings,
           customClasses: state.customClasses,
           customDecks: state.customDecks,
@@ -615,11 +557,11 @@ function writeDraftNow() {
       state.draftStorageFailed = true;
     }
   }
-  refreshDirtyStatus();
+  RefreshDirtyStatus();
 }
 
 // Saves the local draft after a change has been applied, debounced so typing stays cheap.
-function saveDraft({ autoName = true } = {}) {
+export function SaveDraft({ autoName = true } = {}) {
   // Every mutation ends here, so this is where auto-named cards follow edits, weight changes and loads.
   // An edit that asks not to rename (typing a name or card text) passes autoName: false.
   if (autoName !== false) syncAutoNames();
@@ -645,23 +587,6 @@ function storeDraft(draft)
   {
     state.draftStorageFailed = true;
   }
-}
-
-function restoreSnapshot(snapStr) {
-  const snap = JSON.parse(snapStr);
-  state.scoring = snap.scoring;
-  state.baselineRanks = clone(snap.baselineRanks || {});
-  state.cards = snap.cards;
-  if (Array.isArray(snap.items)) state.items = snap.items;
-  state.artLayers = snap.artLayers;
-  if (snap.itemArtLayers?.layers) state.itemArtLayers = snap.itemArtLayers;
-  if (Array.isArray(snap.customClasses)) state.customClasses = snap.customClasses;
-  if (Array.isArray(snap.customDecks)) state.customDecks = snap.customDecks;
-  state.subclassCatalog = snap.subclassCatalog || null;
-  studioCardOverrides.clear();
-  // syncAllViews reconciles the active card and item with the restored content.
-  syncAllViews();
-  saveDraft();
 }
 
 // ---------------------------------------------------------------------------
@@ -882,7 +807,7 @@ function autoNameSelectedCards(ids) {
   const selected = new Set(ids);
   const cards = state.cards.filter(card => selected.has(card.id));
   if (!cards.length) return;
-  pushHistory();
+  PushHistory();
   for (const card of cards) {
     clearNewDraft(card);
     card._autoName = true;
@@ -890,8 +815,8 @@ function autoNameSelectedCards(ids) {
     card._edited = true;
     refreshSubclassEdit(card);
   }
-  syncAllViews();
-  saveDraft({ autoName: false });
+  SyncAllViews();
+  SaveDraft({ autoName: false });
   Toast(`Auto-named ${cards.length} selected cards`);
 }
 
@@ -1064,7 +989,7 @@ function applyGeneratedPool() {
     Toast(`Cannot generate: ${err.message}`);
     return false;
   }
-  pushHistory();
+  PushHistory();
   state.generatorSettings = clone(settings);
   const kept = settings.mode === 'replaceAll' ? [] : settings.mode === 'add' ? state.cards : state.cards.filter((c) => !c._generated);
   const keptIds = new Set(kept.map((c) => c.id));
@@ -1089,8 +1014,8 @@ function applyGeneratedPool() {
   {
     selectStudioCard(fresh[0].id, SelectionOptions.DeferredReveal);
   }
-  syncAllViews();
-  saveDraft();
+  SyncAllViews();
+  SaveDraft();
   Toast(`Generated ${fresh.length} card(s), ${exact} at their exact CP. Undo puts the list back.`);
   return true;
 }
@@ -1126,12 +1051,12 @@ function wireGenerateCards() {
 }
 
 function renameAll() {
-  pushHistory();
+  PushHistory();
   const count = TurnOnAutoNames(state.cards);
   syncAutoNames({ render: false });
   renderCardsGrid();
   renderInspector();
-  saveDraft();
+  SaveDraft();
   Toast(count ? `Auto-name is on for ${count} more card(s). Undo puts the names back.` : 'Every card already uses Auto-name');
 }
 
@@ -1157,11 +1082,11 @@ function finishRenameAllDialog() {
 function restoreSelectedNameSet() {
   const set = nameSetById(StudioUi.selectedNameSetId);
   if (!set) return;
-  pushHistory();
+  PushHistory();
   const count = ApplyNameSet(state.cards, set);
   renderCardsGrid();
   renderInspector();
-  saveDraft({ autoName: false });
+  SaveDraft({ autoName: false });
   closeMenus();
   Toast(count ? `Restored ${set.label} on ${count} card(s); Auto-name is off for them` : `Every card already has ${set.label}`);
 }
@@ -1224,11 +1149,11 @@ async function loadNamesFile(e) {
   StudioUi.selectedNameSetId = set.id;
   StudioUi.lastNamesFileLabel = set.label;
   renderNameSetsList();
-  pushHistory();
+  PushHistory();
   const count = ApplyNameSet(state.cards, set);
   renderCardsGrid();
   renderInspector();
-  saveDraft({ autoName: false });
+  SaveDraft({ autoName: false });
   const more = sets.length > 1 ? ` (${sets.length - 1} more set(s) added to Restore names)` : '';
   Toast(`Loaded ${set.label}: ${count} card(s) renamed${more}. Undo puts the names back.`);
 }
@@ -2291,7 +2216,7 @@ function applyCardJson() {
   // it switches that generation off instead of being overwritten by it.
   const nameChanged = (next.name ?? '') !== (before.name ?? ''), textChanged = (next.textTemplate ?? '') !== (before.textTemplate ?? '');
   // Snapshot everything first: a failed apply must also undo other cards' auto-names and the Auto-text setting.
-  const snapshot = snapshotState(), autoTextBefore = document.getElementById('toggle-auto-text')?.checked;
+  const snapshot = SnapshotState(), autoTextBefore = document.getElementById('toggle-auto-text')?.checked;
   if (textChanged) {
     const autoTextToggle = document.getElementById('toggle-auto-text');
     if (autoTextToggle?.checked) { autoTextToggle.checked = false; writeStoredJson(AUTO_TEXT_KEY, false); }
@@ -2306,13 +2231,13 @@ function applyCardJson() {
     }, { autoName: !nameChanged, autoText: !textChanged });
   } catch (err) {
     // Roll back everything the edit touched: all cards, the history entry, the Auto-text setting and the views.
-    try { restoreSnapshot(snapshot); } catch { /* Snapshot data is restored before the views; retain the original apply error. */ }
+    try { RestoreSnapshot(snapshot); } catch { /* Snapshot data is restored before the views; retain the original apply error. */ }
     finally {
       state.undoStack = history.undo;
       state.redoStack = history.redo;
       const autoTextToggle = document.getElementById('toggle-auto-text');
       if (autoTextToggle && autoTextBefore !== undefined && autoTextToggle.checked !== autoTextBefore) { autoTextToggle.checked = autoTextBefore; writeStoredJson(AUTO_TEXT_KEY, autoTextBefore); }
-      updateUndoButtons();
+      UpdateUndoButtons();
     }
     error.textContent = `Not applied: ${err.message}`;
     return;
@@ -2568,7 +2493,7 @@ function selectedCardDef() {
 
 // One undo step per typing burst. A change of active entity ends every open burst.
 const editBursts = CreateEditBursts({
-  pushHistory: () => pushHistory(),
+  pushHistory: () => PushHistory(),
   delayMs: TEXT_EDIT_BURST_MS,
 });
 function createEditBurst()
@@ -2591,7 +2516,7 @@ function applyLiveCardEdit(burst, fn) {
   applyAutoText(def);
   refreshSubclassEdit(def);
   refreshInspectorScoreInPlace(def);
-  saveDraft();
+  SaveDraft();
 }
 
 // Card text Auto: while on, every feature edit rewrites the card text from its effects, the way Auto
@@ -2636,7 +2561,7 @@ function commitLiveCardEdit() {
 function mutateSelectedCard(fn, { recordHistory = true, autoName = true, autoText = true } = {}) {
   const def = selectedCardDef();
   if (!def) return;
-  if (recordHistory) pushHistory();
+  if (recordHistory) PushHistory();
   const beforeEdit = JSON.stringify(def);
   fn(def);
   if (JSON.stringify(def) !== beforeEdit) { clearNewDraft(def); def._edited = true; }
@@ -2648,7 +2573,7 @@ function mutateSelectedCard(fn, { recordHistory = true, autoName = true, autoTex
   renderInspector();
   updateCardTileInPlace(def.id);
   computeShiftCount();
-  saveDraft({ autoName });
+  SaveDraft({ autoName });
 }
 
 // ---------------------------------------------------------------------------
@@ -3059,10 +2984,10 @@ function renderCardDeckFields(container, def) {
     <select class="deck-context-add" aria-label="${esc(`Add ${def.name} to a deck`)}" ${addable.length ? '' : 'disabled'}><option value="">${addable.length ? 'Add to deck…' : 'No other deck to add to'}</option>${options}</select>`;
   // Same commit as the Deck lists panel: one undo step, the draft, then every view and the panel.
   const commit = (next, message) => {
-    pushHistory();
+    PushHistory();
     state.customDecks = next;
-    saveDraft({ autoName: false });
-    syncAllViews();
+    SaveDraft({ autoName: false });
+    SyncAllViews();
     StudioUi.deckListPanelUi?.refresh();
     Toast(message);
   };
@@ -3161,7 +3086,7 @@ function applyWeightEdit(apply) {
   state.pendingBase = clone(state.scoring);
   withScoring(state.pendingScoring, apply);
   updateWeightsToolbar();
-  saveDraft({ autoName: false });
+  SaveDraft({ autoName: false });
 }
 
 // Runs fn with state.scoring swapped for another config, so the Weights rows' setters write into it.
@@ -3176,7 +3101,7 @@ function stagedScoring() {
   return state.pendingScoring && state.pendingBase ? MergePendingScoring(state.scoring, state.pendingBase, state.pendingScoring) : null;
 }
 
-function pendingWeightCount() {
+export function PendingWeightCount() {
   const staged = stagedScoring();
   return staged ? ScoringDiffPaths(state.scoring, staged).length : 0;
 }
@@ -3192,11 +3117,11 @@ function applyPendingWeights() {
   const count = ScoringDiffPaths(state.scoring, staged).length;
   const errors = ValidateScoringConfig(staged);
   if (errors.length) { Toast(`Cannot apply: ${errors[0]}`); return; }
-  pushHistory();
+  PushHistory();
   state.scoring = staged;
   clearPendingWeights();
-  syncAllViews();
-  saveDraft();
+  SyncAllViews();
+  SaveDraft();
   Toast(`Applied ${count} weight change(s). ${computeShiftCount()} card(s) now differ in rank from the game.`);
 }
 
@@ -3204,7 +3129,7 @@ function discardPendingWeights() {
   if (!state.pendingScoring) return;
   clearPendingWeights();
   renderWeights({ shifts: false });
-  saveDraft({ autoName: false });
+  SaveDraft({ autoName: false });
   Toast('Discarded staged weight edits');
 }
 
@@ -3221,21 +3146,21 @@ function stageWholeScoring(incoming, sourceName) {
   state.pendingBase = clone(state.scoring);
   document.querySelector('.studio-tab[data-tab="weights"]')?.click();
   renderWeights({ shifts: false });
-  saveDraft({ autoName: false });
-  Toast(`Staged ${sourceName}: ${pendingWeightCount()} change(s). Review, then Apply.`);
+  SaveDraft({ autoName: false });
+  Toast(`Staged ${sourceName}: ${PendingWeightCount()} change(s). Review, then Apply.`);
 }
 
 function updateWeightsToolbar() {
   const apply = document.getElementById('btn-weights-apply');
   if (!apply) return;
-  const count = pendingWeightCount();
+  const count = PendingWeightCount();
   apply.textContent = count ? `Apply (${count})` : 'Apply';
   apply.disabled = count === 0;
   document.getElementById('btn-weights-discard').disabled = !state.pendingScoring;
   const accept = document.getElementById('btn-weights-accept-ranks');
   accept.disabled = count > 0;
   accept.title = count > 0 ? 'Apply or discard the staged edits first' : 'Write the applied weights to the game so every card takes its new rank';
-  refreshDirtyStatus();
+  RefreshDirtyStatus();
 }
 
 // Which feature kind each weight group's rows are, for their descriptions.
@@ -3672,7 +3597,7 @@ function applyArtLayerInput(control, layer, isItems) {
       if (span) span.textContent = `${layer.opacity}%`;
     }
   }
-  saveDraft();
+  SaveDraft();
   renderArtPreviewOnly();
   refreshGalleryArtSoon();
   if (isItems) renderItemInspector();
@@ -3716,7 +3641,7 @@ function renderCardArtFields(container, def) {
     // Read the layer from the current state at edit time, not from the list these rows were built from.
     const layer = (state.artLayers.layers || [])[idx];
     if (!layer) return;
-    if (!historyPushed) { pushHistory(); historyPushed = true; }
+    if (!historyPushed) { PushHistory(); historyPushed = true; }
     applyArtLayerInput(e.target, layer, false);
     e.target.closest('.art-context-row')?.classList.toggle('is-off', layer.enabled === false);
     mirrorArtListControls(idx, layer);
@@ -3917,9 +3842,9 @@ function renderArtTab() {
     t.addEventListener('click', () => {
       const targetLayer = layers[activeArtLayerIdx()] || layers[0];
       if (!targetLayer) return;
-      pushHistory();
+      PushHistory();
       targetLayer.assetId = a.id;
-      saveDraft();
+      SaveDraft();
       renderArtTab();
       if (isItems) { renderItemsGrid(); renderItemInspector(); }
       else { renderCardsGrid(); renderInspector(); }
@@ -4078,7 +4003,7 @@ function renderSandbox() {
 // ---------------------------------------------------------------------------
 // Repo Sync, Export Diff Modal, Revert, Download/Upload
 // ---------------------------------------------------------------------------
-function buildScoringDiff() {
+export function BuildScoringDiff() {
   const lines = [];
   const walk = (a, b, prefix = '') => {
     const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
@@ -4103,7 +4028,7 @@ async function loadFromRepo(customPath = state.repoPath) {
     state.repoScoring = clone(shippedScoring);
     state.scoring = clone(shippedScoring);
     recomputeBaselineRanks();
-    syncAllViews();
+    SyncAllViews();
     return true;
   }
   try {
@@ -4132,14 +4057,14 @@ async function loadFromRepo(customPath = state.repoPath) {
     document.getElementById('path-status').textContent = data.scoringExists ? `Loaded: ${data.scoringPath}` : `New path (will create): ${data.scoringPath}`;
     document.getElementById('draft-status').title = `Repo file: ${data.scoringPath}`;
     recomputeBaselineRanks();
-    syncAllViews();
+    SyncAllViews();
     Toast(`Loaded ${data.scoringPath}`);
     return true;
   } catch (err) {
     document.getElementById('path-status').textContent = `Offline / fallback to shipped scoring (${err.message})`;
     // Still show the shipped scoring so the studio works without the local server.
     recomputeBaselineRanks();
-    syncAllViews();
+    SyncAllViews();
     return false;
   }
 }
@@ -4177,14 +4102,14 @@ const exportPath = () => document.getElementById('repo-path-input').value.trim()
 
 // A note for exports and saves: they carry the applied weights, never the staged ones.
 function stagedNotIncludedNote() {
-  const count = pendingWeightCount();
+  const count = PendingWeightCount();
   return count ? ` ${count} staged edit(s) are not included until Apply.` : '';
 }
 
 function openExportDialog() {
   const errors = ValidateScoringConfig(state.scoring);
   if (errors.length) { Toast(`Validation failed: ${errors[0]}`); return; }
-  const diff = buildScoringDiff();
+  const diff = BuildScoringDiff();
   document.getElementById('export-modal-path').textContent = `Target: ${exportPath()} (${diff.length} change(s))`;
   document.getElementById('export-modal-diff').textContent = diff.length ? diff.slice(0, 80).join('\n') : 'No weight differences from the loaded repo file.';
   document.getElementById('export-modal-naming').textContent = stagedNotIncludedNote();
@@ -4200,7 +4125,7 @@ async function writeScoringToGame(path, doneNote = 'Exported') {
     if (!data.ok) throw new Error(data.error);
     state.repoScoring = clone(state.scoring);
     recomputeBaselineRanks();
-    syncAllViews();
+    SyncAllViews();
     writeDraftNow();
     Toast(`${doneNote}: ${data.path}, rebuilt ${data.rebuilt.length} table script(s)`);
     return true;
@@ -4279,7 +4204,7 @@ function stalePinnedCards() {
 // The game derives every card's rank (and so its Act) from scoring.json when the tables rebuild, so accepting
 // the new ranks is: clear stale rank pins, write the applied weights to the game, rebuild.
 function openAcceptRanksDialog() {
-  if (pendingWeightCount() > 0) { Toast('Apply or discard the staged edits first'); return; }
+  if (PendingWeightCount() > 0) { Toast('Apply or discard the staged edits first'); return; }
   const errors = ValidateScoringConfig(state.scoring);
   if (errors.length) { Toast(`Validation failed: ${errors[0]}`); return; }
   const pinned = stalePinnedCards();
@@ -4297,7 +4222,7 @@ function openAcceptRanksDialog() {
 async function acceptNewRanks() {
   const pinned = stalePinnedCards();
   if (pinned.length) {
-    pushHistory();
+    PushHistory();
     for (const def of pinned) {
       if (state.scoring.overrides?.[def.id]) {
         const kept = WithoutRankPin(state.scoring.overrides[def.id]);
@@ -4316,18 +4241,18 @@ async function acceptNewRanks() {
   const written = await writeScoringToGame(GAME_SCORING_PATH, `${moved} card(s) took their new rank in the game`);
   if (!written && pinned.length) {
     // The pins are cleared in the studio (Undo restores them); show that and keep it in the draft.
-    syncAllViews();
-    saveDraft();
+    SyncAllViews();
+    SaveDraft();
   }
 }
 
 function discardSummaryHtml() {
-  const weightChanges = weightChangeCount();
-  const cardsEdited = editedCards().length;
+  const weightChanges = WeightChangeCount();
+  const cardsEdited = EditedCards().length;
   const lines = [
     `${weightChanges} weight change(s)`,
     `${cardsEdited} edited or new card(s)`,
-    artLayersChanged() ? 'Art layer changes' : 'No art layer changes',
+    ArtLayersChanged() ? 'Art layer changes' : 'No art layer changes',
   ];
   return `<ul>${lines.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>`;
 }
@@ -4345,7 +4270,7 @@ async function revertToRepo() {
   // syncAllViews keeps a still-valid active card or item and clears a removed one.
   state.undoStack = [];
   state.redoStack = [];
-  updateUndoButtons();
+  UpdateUndoButtons();
   // Revert to the last loaded repo copy first, so a failed reload (server offline) still reverts.
   state.scoring = clone(state.repoScoring);
   state.artLayers = clone(state.repoArtLayers);
@@ -4353,7 +4278,7 @@ async function revertToRepo() {
   const reloaded = await loadFromRepo(state.repoPath);
   state.artLayers = clone(state.repoArtLayers);
   state.itemArtLayers = clone(state.repoItemArtLayers);
-  syncAllViews();
+  SyncAllViews();
   // Keeps the revert as a draft when it differs from the Studio save files; refreshes status.
   writeDraftNow();
   Toast(reloaded ? 'Reverted to the repo version' : 'Reverted to the last loaded repo copy (server offline)');
@@ -4466,7 +4391,7 @@ function populateCardOptions() {
   document.querySelectorAll('.pool-label').forEach((el) => { el.textContent = poolText; });
 }
 
-function syncAllViews() {
+export function SyncAllViews() {
   // Content changed: keep a still-valid active entity, clear a removed one.
   activeEntities.reconcile();
   populateRebalanceStatusOptions();
@@ -4971,7 +4896,7 @@ function wireEvents() {
   document.getElementById('btn-new-card').addEventListener('click', () => {
     const grid = document.getElementById('cards-grid');
     const before = CaptureCardTilePositions(grid);
-    pushHistory();
+    PushHistory();
     let id = `custom.card_${Date.now().toString(36)}`;
     while (state.cards.some(card => card.id === id)) id += '_new';
     const card = normalizeStudioCard({
@@ -4987,19 +4912,19 @@ function wireEvents() {
     renderCardsGrid();
     selectStudioCard(id, SelectionOptions.Reveal);
     animateCardInsertion(grid, id, { before });
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
     Toast('Added a new card. Edit its properties to begin.');
   });
 
   document.getElementById('btn-duplicate-card').addEventListener('click', () => {
     const src = selectedCardDef();
     if (!src) return;
-    pushHistory();
+    PushHistory();
     const copy = normalizeStudioCard({ ...clone(src), id: `custom.copy_${Date.now().toString(36)}`, name: `${src.name} (Copy)`, _custom: true, _edited: true, _autoName: true });
     state.cards.unshift(copy);
     renderCardsGrid();
     selectStudioCard(copy.id, SelectionOptions.Reveal);
-    saveDraft();
+    SaveDraft();
     Toast(`Duplicated "${src.name}"`);
   });
 
@@ -5008,14 +4933,14 @@ function wireEvents() {
     if (idx < 0) return;
     const orig = registries.cards.get(state.cards[idx].id);
     if (!orig) return;
-    pushHistory();
+    PushHistory();
     state.cards[idx] = clone(orig);
     studioCardOverrides.delete(orig.id);
     studioCardOverrides.delete(`${LIVE_ID_PREFIX}${orig.id}`);
     if (state.scoring.overrides) delete state.scoring.overrides[orig.id];
     renderCardsGrid();
     renderInspector();
-    saveDraft();
+    SaveDraft();
     Toast(`Reverted "${orig.name}" to repo baseline`);
   });
 
@@ -5029,14 +4954,14 @@ function wireEvents() {
       removed.id,
       state.cards.map((card) => card.id),
     );
-    pushHistory();
+    PushHistory();
     Object.assign(state, plan.nextState);
     studioCardOverrides.delete(removed.id);
     studioCardOverrides.delete(`${LIVE_ID_PREFIX}${removed.id}`);
     const activeId = selectStudioCard(nextId, SelectionOptions.DeferredReveal);
     const next = state.cards.find((card) => card.id === activeId);
-    syncAllViews();
-    saveDraft({ autoName: false });
+    SyncAllViews();
+    SaveDraft({ autoName: false });
     const deletedMessage = next
       ? DeletedCardToast.withNext(removed.name, next.name)
       : DeletedCardToast.withoutNext(removed.name);
@@ -5268,7 +5193,7 @@ function wireEvents() {
     document.getElementById(id)?.addEventListener(id === 'item-filter-search' ? 'input' : 'change', () => { updateItemFilterCount(); renderItemsGrid(); });
   }
   document.getElementById('btn-rename-all-items')?.addEventListener('click', () => {
-    pushHistory();
+    PushHistory();
     for (const it of state.items) {
       const next = scoreItemEntry(it, state.scoring, state.itemRules).convention.name;
       if (it.name !== next) { it.name = next; it._edited = true; }
@@ -5276,11 +5201,11 @@ function wireEvents() {
     renderItemsGrid();
     renderItemInspector();
     renderArtTab();
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
     Toast(`Applied convention names to ${state.items.length} items`);
   });
   document.getElementById('btn-restore-item-names')?.addEventListener('click', () => {
-    pushHistory();
+    PushHistory();
     for (const it of state.items) {
       const orig = state.defaultItemNames[it.key];
       if (orig) { it.name = orig; it._edited = false; }
@@ -5288,18 +5213,18 @@ function wireEvents() {
     renderItemsGrid();
     renderItemInspector();
     renderArtTab();
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
     Toast('Restored shipped item names');
   });
   document.getElementById('btn-item-autoname')?.addEventListener('click', () => {
     const it = selectedItem();
     if (!it) return;
-    pushHistory();
+    PushHistory();
     it.name = scoreItemEntry(it, state.scoring, state.itemRules).convention.name;
     it._edited = true;
     renderItemsGrid();
     renderItemInspector();
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
   });
   document.getElementById('item-edit-name')?.addEventListener('input', (e) => {
     const it = selectedItem();
@@ -5308,22 +5233,22 @@ function wireEvents() {
     it._edited = true;
     renderItemsGrid();
     renderItemCardPreview(it, document.getElementById('item-preview-host'), 'inspect');
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
   });
   document.getElementById('item-edit-rarity')?.addEventListener('change', (e) => {
     const it = selectedItem();
     if (!it) return;
-    pushHistory();
+    PushHistory();
     it.rarity = e.target.value;
     it._edited = true;
     renderItemsGrid();
     renderItemInspector();
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
   });
   document.getElementById('item-edit-type')?.addEventListener('change', (e) => {
     const it = selectedItem();
     if (!it) return;
-    pushHistory();
+    PushHistory();
     if (it.kind === 'weapon') {
       it.gearType = e.target.value;
       const row = GEAR_TYPES.weaponTypes?.[it.gearType];
@@ -5334,37 +5259,37 @@ function wireEvents() {
     it._edited = true;
     renderItemsGrid();
     renderItemInspector();
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
   });
   document.getElementById('item-edit-poise-dmg')?.addEventListener('change', (e) => {
     const it = selectedItem();
     if (!it || it.kind !== 'weapon') return;
-    pushHistory();
+    PushHistory();
     it.poiseDamage = Math.max(0, Math.round(safeNum(e.target.value, 1)));
     it._edited = true;
     renderItemsGrid();
     renderItemInspector();
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
   });
   document.getElementById('item-edit-range')?.addEventListener('change', (e) => {
     const it = selectedItem();
     if (!it || it.kind !== 'weapon') return;
-    pushHistory();
+    PushHistory();
     it.range = e.target.value;
     it._edited = true;
     renderItemsGrid();
     renderItemInspector();
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
   });
   document.getElementById('item-edit-poise')?.addEventListener('change', (e) => {
     const it = selectedItem();
     if (!it || it.kind !== 'armour') return;
-    pushHistory();
+    PushHistory();
     it.poise = Math.max(0, Math.round(safeNum(e.target.value, 0)));
     it._edited = true;
     renderItemsGrid();
     renderItemInspector();
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
   });
   document.getElementById('btn-item-add-trait')?.addEventListener('click', () => {
     const it = selectedItem();
@@ -5373,34 +5298,34 @@ function wireEvents() {
     const field = document.getElementById('item-trait-field').value;
     const amt = safeNum(document.getElementById('item-trait-amount').value, 1);
     if (!field) return;
-    pushHistory();
+    PushHistory();
     (it.mods ||= []).push(formatModString(`${sel}.${field}`, amt));
     it._edited = true;
     renderItemsGrid();
     renderItemInspector();
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
   });
   document.getElementById('item-quick-traits')?.addEventListener('click', (e) => {
     const mod = e.target.closest('[data-item-quick-trait]')?.dataset.itemQuickTrait;
     const it = selectedItem();
     if (!mod || !it || it.kind === 'relic') return;
-    pushHistory();
+    PushHistory();
     (it.mods ||= []).push(mod);
     it._edited = true;
     renderItemsGrid();
     renderItemInspector();
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
   });
   document.getElementById('item-active-traits')?.addEventListener('click', (e) => {
     const del = e.target.dataset.itemModDel;
     const it = selectedItem();
     if (del === undefined || !it) return;
-    pushHistory();
+    PushHistory();
     it.mods.splice(Number(del), 1);
     it._edited = true;
     renderItemsGrid();
     renderItemInspector();
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
   });
   document.getElementById('item-active-traits')?.addEventListener('change', (e) => {
     const idx = e.target.dataset.itemModIdx;
@@ -5409,17 +5334,17 @@ function wireEvents() {
     const i = Number(idx);
     const [key] = String(it.mods[i] || '').split('=');
     if (!key) return;
-    pushHistory();
+    PushHistory();
     it.mods[i] = formatModString(key, safeNum(e.target.value, 1));
     it._edited = true;
     renderItemsGrid();
     renderItemInspector();
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
   });
   const updateItemOverride = () => {
     const it = selectedItem();
     if (!it) return;
-    pushHistory();
+    PushHistory();
     const enabled = document.getElementById('item-override-enabled').checked;
     state.scoring.overrides ||= {};
     if (!enabled) {
@@ -5435,7 +5360,7 @@ function wireEvents() {
     renderItemsGrid();
     renderItemInspector();
     renderWeights();
-    saveDraft({ autoName: false });
+    SaveDraft({ autoName: false });
   };
   document.getElementById('item-override-enabled')?.addEventListener('change', updateItemOverride);
   document.getElementById('item-override-rank')?.addEventListener('change', updateItemOverride);
@@ -5462,7 +5387,7 @@ function wireEvents() {
     });
   });
   document.getElementById('btn-add-layer').addEventListener('click', () => {
-    pushHistory();
+    PushHistory();
     const layers = activeArtLayersObj().layers;
     if (state.artTarget === 'items') {
       layers.push({ id: `item-layer-${Date.now().toString(36)}`, name: 'New Item Layer', enabled: true, entityKinds: ['weapon', 'armour', 'relic'], matchKind: 'trait', matchValue: 'statPoise', assetId: 'cue.unbreakable.glow', motif: '', color: '#c9a227', glow: '#c9a227', mode: 'under', blendMode: 'screen', x: 50, y: 50, scale: 100, opacity: 60, zIndex: layers.length + 1 });
@@ -5472,7 +5397,7 @@ function wireEvents() {
     setActiveArtLayerIdx(layers.length - 1);
     renderArtTab();
     if (state.artTarget === 'items') { renderItemsGrid(); renderItemInspector(); }
-    saveDraft();
+    SaveDraft();
   });
   document.getElementById(ART_PREVIEW_SELECT_ID).addEventListener(CHANGE_EVENT, (event) => {
     if (!event.target.value)
@@ -5503,14 +5428,14 @@ function wireEvents() {
     const idx = Number(e.target.dataset.lUp ?? e.target.dataset.lDown ?? e.target.dataset.lDel);
     if (Number.isNaN(idx)) return;
     const layers = activeArtLayersObj().layers;
-    pushHistory();
+    PushHistory();
     if (e.target.dataset.lUp !== undefined && idx > 0) { [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]]; setActiveArtLayerIdx(idx - 1); }
     if (e.target.dataset.lDown !== undefined && idx < layers.length - 1) { [layers[idx + 1], layers[idx]] = [layers[idx], layers[idx + 1]]; setActiveArtLayerIdx(idx + 1); }
     if (e.target.dataset.lDel !== undefined) layers.splice(idx, 1);
     renderArtTab();
     if (state.artTarget === 'items') { renderItemsGrid(); renderItemInspector(); }
     else { renderCardsGrid(); renderInspector(); }
-    saveDraft();
+    SaveDraft();
   });
   // Typing and slider drags in a layer record one undo step per focus.
   let layerEditHistoryPushed = false;
@@ -5520,7 +5445,7 @@ function wireEvents() {
     if (Number.isNaN(idx)) return;
     const layer = activeArtLayersObj().layers[idx];
     if (!layer) return;
-    if (!layerEditHistoryPushed) { pushHistory(); layerEditHistoryPushed = true; }
+    if (!layerEditHistoryPushed) { PushHistory(); layerEditHistoryPushed = true; }
     applyArtLayerInput(e.target, layer, state.artTarget === 'items');
   });
   document.getElementById('art-layers-list').addEventListener('change', () => {
@@ -5536,7 +5461,7 @@ function wireEvents() {
         if (!data.ok) throw new Error(data.error);
         state.repoItemArtLayers = clone(state.itemArtLayers);
         writeDraftNow();
-        refreshDirtyStatus();
+        RefreshDirtyStatus();
         Toast(`Saved ${data.layerCount} item art layer(s) to ${data.path}`);
       } else {
         const r = await fetch('/__studio/art-layers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ artLayers: state.artLayers }) });
@@ -5544,7 +5469,7 @@ function wireEvents() {
         if (!data.ok) throw new Error(data.error);
         state.repoArtLayers = clone(state.artLayers);
         writeDraftNow();
-        refreshDirtyStatus();
+        RefreshDirtyStatus();
         Toast(`Saved ${data.layerCount} art layer(s) to ${data.path}`);
       }
     } catch (err) { Toast(`Save failed: ${err.message}`); }
@@ -5567,12 +5492,12 @@ function wireEvents() {
   };
   const loadAB = (slot) => {
     if (!state.abSlots[slot]) { Toast(`Slot ${slot} is empty`); return; }
-    pushHistory();
+    PushHistory();
     state.scoring = RefreshRestoredNaming(clone(state.abSlots[slot]), state.repoScoring);
     state.abSlots.activeLabel = `Slot ${slot}`;
     document.getElementById('ab-active-label').textContent = `Slot ${slot}`;
-    syncAllViews();
-    saveDraft();
+    SyncAllViews();
+    SaveDraft();
     Toast(`Loaded Slot ${slot}`);
   };
   document.getElementById('btn-slot-a-save').addEventListener('click', () => saveAB('A'));
@@ -5611,18 +5536,7 @@ function wireEvents() {
   });
 
   // Topbar Undo / Redo / Revert / Export / Download / Upload / Path
-  document.getElementById('btn-undo').addEventListener('click', () => {
-    if (!state.undoStack.length) return;
-    state.redoStack.push(snapshotState());
-    restoreSnapshot(state.undoStack.pop());
-    updateUndoButtons();
-  });
-  document.getElementById('btn-redo').addEventListener('click', () => {
-    if (!state.redoStack.length) return;
-    state.undoStack.push(snapshotState());
-    restoreSnapshot(state.redoStack.pop());
-    updateUndoButtons();
-  });
+  WireStudioModule('history');
   document.getElementById('toggle-autosave').addEventListener('change', (e) => {
     state.autosave = e.target.checked;
     writeDraftNow();
@@ -5716,15 +5630,15 @@ async function boot() {
 
   StudioUi.studioSaveUi = InitStudioSaveUi({
     state,
-    editedCards,
-    removedCoreIds,
+    editedCards: EditedCards,
+    removedCoreIds: RemovedCoreIds,
     mergeStudioCards,
     isLocalServer,
     isTextEntry,
     flushDraft,
     writeDraftNow,
     storeDraft,
-    refreshDirtyStatus,
+    refreshDirtyStatus: RefreshDirtyStatus,
     toast: Toast,
     download: downloadJsonFile,
     clone,
@@ -5736,9 +5650,9 @@ async function boot() {
   StudioUi.studioToolsUi = initStudioToolsModals({
     state,
     isLocalServer,
-    pushHistory,
-    saveDraft,
-    syncAllViews,
+    pushHistory: PushHistory,
+    saveDraft: SaveDraft,
+    syncAllViews: SyncAllViews,
     renderCardsGrid,
     renderItemsGrid,
     onDeckFilterChange: ({ id, manage }) => {
@@ -5767,21 +5681,21 @@ async function boot() {
   StudioUi.subclassCatalogUi = initSubclassCatalogUi({
     state,
     isLocalServer,
-    pushHistory,
-    saveDraft,
-    syncAllViews,
+    pushHistory: PushHistory,
+    saveDraft: SaveDraft,
+    syncAllViews: SyncAllViews,
     toast: Toast,
     normalizeStudioCard,
     studioCardOverrides,
     selectCard: selectStudioCard,
   });
-  StudioUi.cardSelectionUi = initCardSelectionUi({ state, pushHistory, saveDraft, syncAllViews, toast: Toast, getFilteredCards, normalizeStudioCard,
+  StudioUi.cardSelectionUi = initCardSelectionUi({ state, pushHistory: PushHistory, saveDraft: SaveDraft, syncAllViews: SyncAllViews, toast: Toast, getFilteredCards, normalizeStudioCard,
     prepareSubclassEdit: prepareCardEdit, applyAutoNames: autoNameSelectedCards,
     openBalanceSelection: ids => StudioUi.studioToolsUi.openBalanceSelection(ids),
     onCardsRemoved: ids => { for (const id of ids) { studioCardOverrides.delete(id); studioCardOverrides.delete(`${LIVE_ID_PREFIX}${id}`); } },
     onSelectionChange: () => { StudioUi.deckListPanelUi?.refresh(); refreshCommandStates(); },
   });
-  StudioUi.deckListPanelUi = initDeckListPanel({ state, pushHistory, saveDraft, syncAllViews, toast: Toast,
+  StudioUi.deckListPanelUi = initDeckListPanel({ state, pushHistory: PushHistory, saveDraft: SaveDraft, syncAllViews: SyncAllViews, toast: Toast,
     getContext: () => StudioUi.activeGallery,
     selectedItemKeys: () => state.selectedItemKey ? [state.selectedItemKey] : [],
     selectionIds: () => StudioUi.cardSelectionUi.selectedIds(),
@@ -5869,11 +5783,11 @@ async function boot() {
         ? draft.removedCardIds
         : [];
       mergeStudioCards(draftCards, draftRemovedIds);
-      syncAllViews();
-      refreshDirtyStatus();
-      if (isDirty() && !StudioUi.studioSaveUi.hasStatus())
+      SyncAllViews();
+      RefreshDirtyStatus();
+      if (IsDirty() && !StudioUi.studioSaveUi.hasStatus())
       {
-        document.getElementById(draftStatusId).textContent = restoredDraftText;
+        document.getElementById(DRAFT_STATUS_ID).textContent = restoredDraftText;
       }
       restoredDraft = true;
     }
@@ -5881,8 +5795,8 @@ async function boot() {
   if (!restoredDraft)
   {
     StudioUi.studioSaveUi.applySavedFiles({ draftApplies: false });
-    syncAllViews();
-    refreshDirtyStatus();
+    SyncAllViews();
+    RefreshDirtyStatus();
   }
   restoreWorkingContext();
 }
