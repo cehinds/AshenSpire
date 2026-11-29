@@ -322,6 +322,8 @@ test('a save from a build with a newer Ward is refused and its bytes stay in the
     assert.equal(manager.runStatus().state, NEWER_STATE);
     assert.ok(manager.runStatus().reason.includes(FEATURE_ID));
     assert.equal(savedBytes(storage), bytes);
+    assert.equal(manager.slotSummary().newer, true);
+    assert.equal(createSaveManager(savedWardFight()).slotSummary().newer, false);
 });
 
 test('with the shipped catalog a saved run round-trips with no version key', () =>

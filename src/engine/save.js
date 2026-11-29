@@ -375,6 +375,11 @@ function noteFeatureUpgrades(run, upgrades)
 // newerRunSchemaVersion(json) → the save's schemaVersion when a NEWER build
 // wrote it, else null. Corrupt JSON is null here: it is refused and archived by
 // the ordinary door, which names why.
+function newerSchema(parsed)
+{
+  return Number.isInteger(parsed.schemaVersion) && parsed.schemaVersion > RUN_SCHEMA_VERSION;
+}
+
 function newerRunSchemaVersion(json) {
   let v;
   try { v = JSON.parse(json)?.schemaVersion; } catch { return null; }
@@ -1051,7 +1056,7 @@ export function createSaveManager(
           // Written by a NEWER build: loadRun refuses it and keeps the bytes
           // (state 'newer'), so the picker must say so rather than offer it
           // as a climb that Continue can open.
-          newer: Number.isInteger(r.schemaVersion) && r.schemaVersion > RUN_SCHEMA_VERSION,
+          newer: newerSchema(r) || NewerFeatureModelVersion(r, featureCatalog) !== null,
         };
       } catch (e) {
         return null;
