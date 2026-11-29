@@ -96,6 +96,8 @@ function settle(receipt, damaging, rolled, prevented)
       lands(index),
     ]));
   }
+  // A Counter never answers a prevented contact; an evaded one follows counter.answerEvadedHits.
+  receipt.preventedContacts = prevented;
   receipt.connected = !receipt.avoided;
 }
 

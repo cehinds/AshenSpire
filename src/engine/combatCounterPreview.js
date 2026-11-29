@@ -9,6 +9,7 @@ import {
 import { expandedEnemyMove, enemyMoveCarrier } from './combatCardTactics.js';
 import { CounterBlockGrant } from './combatMatchups.js';
 import { PreviewHitBlocked } from './previewPrevention.js';
+import { CounterAnswersEvadedHits } from '../model/preventionRules.js';
 import { counterCoversAttack } from './combatReactions.js';
 import { rememberCombatStance } from './concurrentStances.js';
 import {
@@ -22,6 +23,9 @@ import {
 import { counterStackCount } from './guardStacks.js';
 import { FixCoreCounterStacks } from '../model/fixCoreMechanics.js';
 import { EnemyMoveOf } from '../model/enemyMoveSet.js';
+
+// A hit Evade takes for certain has no chance to connect (Core Evade is a held stack).
+const CERTAIN_MISS = 0;
 
 /** Forecasts a Counter from a revealed attack, using its committed move on detached combatants. */
 export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected = null, baseHp = 0)
@@ -87,7 +91,8 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
     const advantaged = counterBeats(ctx, maneuver);
     const state = damagePreviewState(ctx, defender);
     let prevented = null;
-    let blockedHits = 0;
+    let missedHits = 0;
+    let returnsPriced = 0;
     const total = { hp: 0, poise: 0, block: 0 };
     let incoming = 0;
     // A new Counter adds its resulting Block as stacks before contact.
@@ -114,25 +119,32 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
         if (blocked)
         {
             prevented = blocked;
-            blockedHits += 1;
+            missedHits += 1;
             continue;
         }
-        const seen = profileDamageReceipt(
+        const probe = profileDamageReceipt(
             view.previewCtx,
             view.attacker,
             state.defender,
             enemy.intent.damage,
             carrier,
-        ).damageReceipt?.hits?.[0]?.incoming ?? 0;
+        );
+        const seen = probe.damageReceipt?.hits?.[0]?.incoming ?? 0;
+        // A hit Evade takes answers only when counter.answerEvadedHits says so, as live.
+        const evaded = probe.hitChance === CERTAIN_MISS;
+        missedHits += evaded
+            ? 1
+            : 0;
         // Card-stack rule (same predicate as counterReturnForReceipt): a hit answers only while stacks are held and it has incoming damage; each answered hit spends consumePerHit.
-        const answered = !cardStacks || CounterHitAnswers(held, seen);
+        const answersHit = !evaded || CounterAnswersEvadedHits(ctx);
+        const answered = answersHit && (!cardStacks || CounterHitAnswers(held, seen));
         const row = !answered
             ? { hp: 0, poise: 0, block: 0 }
             : cardStacks
             ? counterReturn(ctx, seen, advantaged, { stacks: held, base: baseHp })
             : counterReturn(ctx, seen, advantaged, {
                 stacks,
-                base: hit === blockedHits ? baseHp : 0,
+                base: returnsPriced === 0 ? baseHp : 0,
             });
         if (answered && cardStacks)
         {
@@ -156,13 +168,18 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
         {
             return { uncovered: true, attackerDies: true };
         }
-        incoming += seen;
+        returnsPriced += answered
+            ? 1
+            : 0;
+        incoming += answersHit
+            ? seen
+            : 0;
         total.hp += row.hp;
         total.poise += row.poise;
         total.block += granted;
     }
-    // Every hit prevented: the action is avoided live, so the Counter is neither spent nor returns.
-    if (blockedHits === hits)
+    // No hit landed: the action is avoided live, so the Counter is neither spent nor returns.
+    if (missedHits === hits)
     {
         return { uncovered: true, prevented };
     }

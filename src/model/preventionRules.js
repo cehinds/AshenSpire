@@ -24,11 +24,26 @@ function isRecord(value)
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+// The matchup rules the run carries (frozen when it began), if any.
+function carriedMatchups(ctx)
+{
+  return ctx?.combatExpansionRules?.matchups || ctx?.combatExpansionMatchupRules;
+}
+
 // A run saved before these rules carries no block, so it reads the shipped one.
 export function PreventionRules(ctx)
 {
-  const carried = ctx?.combatExpansionRules?.matchups || ctx?.combatExpansionMatchupRules;
+  const carried = carriedMatchups(ctx);
   return carried?.prevention ?? combatExpansionMatchups.prevention;
+}
+
+// In an action that still lands, whether a Counter answers the hits Evade took
+// (counter.answerEvadedHits); a run saved without the key reads the shipped value.
+export function CounterAnswersEvadedHits(ctx)
+{
+  const carried = carriedMatchups(ctx);
+  const shipped = combatExpansionMatchups.counter.answerEvadedHits;
+  return (carried?.counter?.answerEvadedHits ?? shipped) === true;
 }
 
 export function PreventionFirst(ctx)
