@@ -94,11 +94,9 @@ export class FeatureRulesRenderer extends FieldRenderer
 
     Steps(rule, lists, context)
     {
-        if (!Array.isArray(rule[STEPS_KEY]))
-        {
-            rule[STEPS_KEY] = [];
-        }
-        const steps = rule[STEPS_KEY];
+        const steps = Array.isArray(rule[STEPS_KEY])
+            ? rule[STEPS_KEY]
+            : [];
         const stepsPath = ChildPath(context.path, STEPS_KEY);
         const rows = steps.map((step, index) =>
         {
@@ -113,7 +111,11 @@ export class FeatureRulesRenderer extends FieldRenderer
         {
             const firstMethod = lists.methodChoices[0]?.value;
             const newStep = StepFor(firstMethod, lists.methods[firstMethod]);
-            this.Change(context, steps, () => steps.push(newStep));
+            this.Change(context, steps, () =>
+            {
+                steps.push(newStep);
+                rule[STEPS_KEY] = steps;
+            });
         };
         return this.RowList(rows, addStep);
     }

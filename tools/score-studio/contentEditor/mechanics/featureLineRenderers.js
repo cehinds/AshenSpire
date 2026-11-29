@@ -1,10 +1,10 @@
 // Dense label-left, value-right lines for a feature's `values` and its engine `parts`; the keys
 // and words come from the entry (its `values` and its `fields` hints), never from code.
 import { El } from '../dom.js';
-import { SetFieldValue } from '../fieldPaths.js';
+import { GetFieldValue, SetFieldValue } from '../fieldPaths.js';
 import { ARIA_LABEL, FieldRenderer } from '../fieldRenderer.js';
 import { ChildPath } from '../formKit/fieldProblems.js';
-import { PartLines, ValueLines } from './featureForm.js';
+import { KeepsShape, PartLines, ValueLines } from './featureForm.js';
 
 const UNIMPLEMENTED_LINES = 'FeatureLinesRenderer.Lines';
 
@@ -36,12 +36,17 @@ class FeatureLinesRenderer extends FieldRenderer
             path: ChildPath(context.path, spec.relativePath),
             onChange: (lineValue) =>
             {
+                if (!KeepsShape(GetFieldValue(container, spec.relativePath), lineValue))
+                {
+                    return;
+                }
                 SetFieldValue(container, spec.relativePath, lineValue);
                 context.onChange(container);
             },
         };
         const lineField = {
             type: spec.type,
+            itemType: spec.itemType,
             label: spec.label,
             options: spec.options,
         };

@@ -7,6 +7,7 @@ const SELECT_TYPE = 'select';
 const BOOLEAN_TYPE = 'boolean';
 const NUMBER_TYPE = 'number';
 const TEXT_TYPE = 'text';
+const LIST_TYPE = 'list';
 export const METHOD_KEY = 'method';
 
 function isPlainObject(value)
@@ -32,13 +33,8 @@ function line(path, relativePath, spec)
     };
 }
 
-// The input a part line needs: a select for listed options, else one matching the stored value.
-export function PartInputType(spec, value)
+function scalarType(value)
 {
-    if (Array.isArray(spec?.options))
-    {
-        return SELECT_TYPE;
-    }
     if (typeof value === 'boolean')
     {
         return BOOLEAN_TYPE;
@@ -46,6 +42,42 @@ export function PartInputType(spec, value)
     return typeof value === 'number'
         ? NUMBER_TYPE
         : TEXT_TYPE;
+}
+
+// A list part's item input: a select for listed options, else one matching its first item.
+export function PartItemType(spec, value)
+{
+    if (Array.isArray(spec?.options))
+    {
+        return SELECT_TYPE;
+    }
+    const first = Array.isArray(value)
+        ? value[0]
+        : undefined;
+    return first === undefined
+        ? TEXT_TYPE
+        : scalarType(first);
+}
+
+// The input a part line needs: a list for a stored list, a select for listed options, else one
+// matching the stored value.
+export function PartInputType(spec, value)
+{
+    if (Array.isArray(value))
+    {
+        return LIST_TYPE;
+    }
+    if (Array.isArray(spec?.options))
+    {
+        return SELECT_TYPE;
+    }
+    return scalarType(value);
+}
+
+// False when an edit would write a non-list over a stored list.
+export function KeepsShape(stored, edited)
+{
+    return !Array.isArray(stored) || Array.isArray(edited);
 }
 
 // One line per key of the entry's `values`, named by its `fields["values.<key>"]` words.
@@ -81,6 +113,7 @@ export function PartLines(entryValue, partsPath, specsPath)
             return {
                 ...line(path, path.slice(start.length), specs[path]),
                 type: PartInputType(specs[path], value),
+                itemType: PartItemType(specs[path], value),
                 options: specs[path].options,
                 value,
             };

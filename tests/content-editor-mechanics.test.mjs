@@ -8,8 +8,14 @@ import { ResolveSections } from '../tools/score-studio/contentEditor/contentConf
 import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.js';
 import { GetFieldValue } from '../tools/score-studio/contentEditor/fieldPaths.js';
 import { SourceOptions } from '../tools/score-studio/contentEditor/formKit/optionSource.js';
+import { CreateFieldRenderers } from '../tools/score-studio/contentEditor/fieldRenderers.js';
+import {
+    FieldProblems,
+    ProblemSlots,
+} from '../tools/score-studio/contentEditor/formKit/fieldProblems.js';
 import {
     Choices,
+    KeepsShape,
     ParamInputs,
     PartInputType,
     PartLines,
@@ -31,6 +37,7 @@ import {
 import { FillTemplate } from '../src/model/textTemplate.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
+import { installDom } from './helpers/dom.mjs';
 
 const FOLDER = 'content/source/features/defense';
 const FEATURES_FOLDER = 'content/source/features';
@@ -38,6 +45,10 @@ const VALUES_PATH = 'values';
 const PARTS_PATH = 'parts';
 const SPECS_PATH = 'fields';
 const RULES_TYPE = 'featureRules';
+const PARTS_TYPE = 'featureParts';
+const LIST_PART_PATH = 'parts.combat.mitigationStances';
+const ROWS_SELECTOR = `.${UI_CONFIG.classes.rows.split(' ')[0]}`;
+const ROW_SELECTOR = `.${UI_CONFIG.classes.row.split(' ')[0]}`;
 
 function readRepoJson(path)
 {
@@ -272,6 +283,80 @@ test('Remove names the features that need this one', () =>
         .map((feature) => feature.name);
     assert.deepEqual(needed, expected);
     assert.deepEqual(NeededBy(defenseFeatures(), WARD.id), []);
+});
+
+// A render context like ContentSection.FieldContext builds, recording every onChange value.
+function renderContext(entryValue, path)
+{
+    const changes = [];
+    const context = {
+        path,
+        onChange: (value) => changes.push(value),
+        refresh: () =>
+        {},
+        listId: () => '',
+        options: () => [],
+        entryValue: () => entryValue,
+        root: (file) => readRepoJson(file),
+        kit: UI_CONFIG.formKit,
+        problems: new FieldProblems().Scope(path),
+        slots: new ProblemSlots(UI_CONFIG.formKit),
+    };
+    return {
+        changes,
+        context,
+    };
+}
+
+function withRenderers(run)
+{
+    const restore = installDom();
+    try
+    {
+        run(CreateFieldRenderers(UI_CONFIG));
+    }
+    finally
+    {
+        restore();
+    }
+}
+
+test('a list part draws one row per item and is never overwritten by a non-list', () =>
+{
+    const poise = readRepoJson(`${FOLDER}/${POISE_ID}.json`);
+    const stored = GetFieldValue(poise, LIST_PART_PATH);
+    assert.ok(Array.isArray(stored));
+    const lines = PartLines(poise, PARTS_PATH, SPECS_PATH);
+    const line = lines.find((part) => part.path === LIST_PART_PATH);
+    assert.equal(line.type, 'list');
+    assert.equal(line.itemType, 'text');
+    assert.equal(KeepsShape(stored, 'counter'), false);
+    assert.equal(KeepsShape(stored, ['counter']), true);
+    assert.equal(KeepsShape(1, 2), true);
+    const partsField = MECHANICS_SECTION.fields.find((field) => field.type === PARTS_TYPE);
+    withRenderers((renderers) =>
+    {
+        const { changes, context } = renderContext(poise, PARTS_PATH);
+        const control = renderers[PARTS_TYPE].Control(partsField, poise.parts, context);
+        const rows = control.querySelector(ROWS_SELECTOR).querySelectorAll(ROW_SELECTOR);
+        assert.equal(rows.length, stored.length);
+        assert.deepEqual(changes, []);
+    });
+});
+
+test('drawing a rule with no steps leaves the rule unchanged', () =>
+{
+    const rule = {
+        on: Object.keys(PARENT.events)[0],
+    };
+    const before = structuredClone(rule);
+    withRenderers((renderers) =>
+    {
+        const { changes, context } = renderContext(WARD, 'rules');
+        renderers[RULES_TYPE].Control(RULES_FIELD, [rule], context);
+        assert.deepEqual(rule, before);
+        assert.deepEqual(changes, []);
+    });
 });
 
 test('a folder section source lists the ids of its open files in path order', () =>
