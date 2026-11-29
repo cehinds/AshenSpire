@@ -1161,6 +1161,14 @@
         "armour with no concrete effect shows its authored flavour, never rank or points": true
       }
     },
+    "tests/armoury-character-spacing.test.mjs": {
+      "category": "gear",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a hidden portrait pane is never shown by a stronger display rule": true
+      }
+    },
     "tests/armoury-class-card.test.mjs": {
       "category": "gear",
       "$note": "SPEC §14.3: the Inventory may equip one learned card or leave the core slot empty. With the item grid gone (owner",
@@ -8610,6 +8618,16 @@
         "two set-aside basics on one retired slot are refused at the load door": true
       }
     },
+    "tests/deck-view-damage-parity.test.mjs": {
+      "category": "cards",
+      "$note": "Playtest 2026-11-28: View Deck and the combat hand price a card with one calculation.",
+      "on": true,
+      "tests": {
+        "every Starseer starter damage card reads the same in View Deck and in combat": true,
+        "a Necrotic spell face takes its element stage only for a Core holder": true,
+        "a mixed physical and magic Necrotic face splits after the element stage, as combat does": true
+      }
+    },
     "tests/default-combat-perspective.test.mjs": {
       "category": "general",
       "$note": "",
@@ -10169,6 +10187,25 @@
         "a run made before the rules keeps printed costs; the registered run is the one read": true,
         "in a fight the pile faces are priced by the fight, Prepared included, as paid": true,
         "deck and pile Mana faces share gear pricing with quotes, payments and resumes": true
+      }
+    },
+    "tests/feature-catalog.test.mjs": {
+      "category": "general",
+      "$note": "The feature catalog (content/source/features/) builds clean, fills its tokens, works out",
+      "on": true,
+      "tests": {
+        "the shipped features build with no problems": true,
+        "the compiled catalog is the one content-build wrote": true,
+        "a whole-string token keeps its type and an embedded token is filled": true,
+        "a placeholder is replaced by the feature part, keeping its own keys first": true,
+        "switching a feature off turns off what requires it and applies whenOff values": true,
+        "mistakes are named: unknown token, method and requirement": true,
+        "every damage stage in protection.json is a method in the catalog": true,
+        "every feature case holds": true,
+        "two requirements that share a third keep a feature on": true,
+        "a requirement loop is named and stops the build": true,
+        "a broken derived formula is named, not thrown": true,
+        "a placeholder key that the part also sets is refused": true
       }
     },
     "tests/feature-modules.test.mjs": {
@@ -13465,6 +13502,7 @@
       "on": true,
       "tests": {
         "shared modal head/foot and modal screens tighten spacing": true,
+        "desktop density does not pad the shared modal head and foot back out": true,
         "card reward confirms in a modal, not an inline section": true
       }
     },
@@ -15971,6 +16009,7 @@
         "the rank-up is not a tile in the card strip": true,
         "Confirm claims the cards, then opens the rank-up step, then leaves the door": true,
         "closing the rank-up picker declines it and the chain goes on": true,
+        "Skip over a chosen card, then a failed rank-up claim, leaves nothing drawn as chosen": true,
         "a reload after the cards goes straight to the rank-up step": true,
         "Skip leaves the cards and still offers the rank-up step": true
       }
@@ -16399,6 +16438,30 @@
         "only the price keys move: the pinned chances and uses stay as saved": true
       }
     },
+    "tests/score-studio-card-templates.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "the template file lives in the Studio save folder": true,
+        "a template keeps mechanics only and drops the id, the name, `_` flags and  + …": true,
+        "Save as template stores a named template under its type and leaves the card untouched": true,
+        "an empty or overlong name stores nothing and names the problem": true,
+        "a taken name asks first; Cancel stores nothing and Replace keeps the id with the new  + …": true,
+        "template ids are template.<slug> and stay unique": true,
+        "a card from a template gets a fresh id, Auto-name on, New card defaults and equal  + …": true,
+        "copy, not linked: editing or replacing a template never changes a card made from it": true,
+        "rename keeps the id and content and refuses an empty or taken name; delete removes one": true,
+        "templates group by card type, attacks first, names sorted": true,
+        "missing art layers are reported, layers are never copied": true,
+        "export then import round-trips the templates": true,
+        "importing clashing names numbers them and every imported template gets a fresh id": true,
+        "a broken file changes nothing and names its first problem": true,
+        "import keeps only template card fields": true,
+        "a stored file that fails the checks is held whole: none load, Save writes it back": true,
+        "a numbered import name stays within the name limit": true
+      }
+    },
     "tests/score-studio-deck-catalog.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -16531,6 +16594,7 @@
         "studio save hook: a file carries its own kind; SS-004 templates register without one  + …": true,
         "studio save: a loaded file whose kind is not the registered kind is refused": true,
         "studio save: once Keep my draft or Use the saved file is chosen, the next load asks nothing": true,
+        "studio save: a draft whose templates differ from the saved file asks before it applies": true,
         "studio save: a failed save gives a plain message, and the full detail": true,
         "studio save: an edit made while a save is in flight stays Draft and is sent next time": true,
         "studio save: deleting a saved card back to the game baseline still counts as unsaved": true,
@@ -18158,7 +18222,7 @@
       "$note": "",
       "on": true,
       "tests": {
-        "card body rules text uses the dark ink from card-layout.json": true,
+        "card body rules text uses the dark card ink token from card-layout.json": true,
         "combat stage omits the 64px Card placeholder and hides failed backdrop images": true
       }
     },
@@ -19410,7 +19474,7 @@
         "the cinders line comes from the receipt, never from the live purse": true,
         "Add to deck, Send to library and a relic Confirm leave without a second Continue press": true,
         "a weapon keeps the review foot (Equip now / Continue)": true,
-        "Skip then \"Leave it\" is two clicks": true,
+        "Skip leaves the victory door in one click": true,
         "points to spend: the strip offers a compact control that opens the level-up modal and never blocks the choice": true,
         "a receipt without an offer still mounts the receipt screen, with the cinders line and a Continue": true
       }

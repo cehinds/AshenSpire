@@ -316,7 +316,10 @@ export function compileEntries(entries, { requireInteractionConfigs = false } = 
   // The token groups are plain data: copied through as written.
   if (tokenFiles[0]) {
     for (const group of TOKEN_GROUPS) {
-      if (group in tokenFiles[0].data) config.tokens[group] = JSON.parse(JSON.stringify(tokenFiles[0].data[group]));
+      if (group in tokenFiles[0].data)
+      {
+        config.tokens[group] = withoutNotes(tokenFiles[0].data[group]);
+      }
     }
   }
   // Audit pass: every declared variable resolves (unknowns and cycles inside
@@ -359,6 +362,13 @@ const isNameKey = (k) => /^[a-z][A-Za-z0-9]*$/.test(k);
  * is already declared in that stylesheet (one home per fact), so the generated
  * stylesheet does not declare it again.
  */
+
+/** A deep copy of a token group without the authors' `$note` keys, which never ship. */
+function withoutNotes(value)
+{
+  const text = JSON.stringify(value, (key, child) => (key === NOTE_KEY ? undefined : child));
+  return JSON.parse(text);
+}
 
 export function tokenGroupProblems(rel, data) {
   const out = [];
