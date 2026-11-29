@@ -194,8 +194,8 @@
           ],
           "stats": {
             "levelProfile": {
-              "min": 7,
-              "max": 9
+              "min": 6,
+              "max": 8
             },
             "poiseMax": 5
           }
@@ -218,8 +218,9 @@
           "flavor": ""
         },
         "maxHp": {
-          "$note": "Raises max HP.",
+          "$note": "Raises max HP. Only a class starting relic may change resources, so it is a starter.",
           "extends": "relicBase",
+          "rarity": "starter",
           "passives": {
             "modifiers": [
               {
