@@ -7696,7 +7696,8 @@
         "a written step loses the op of an edit put back, and keeps the rest": true,
         "renames chain on filled paths, and a fighter holding both loads with both moved": true,
         "a step edited by hand is left alone by an unrelated edit and says so": true,
-        "a hand-edited step changes only on Rewrite step, and its hand ops keep their place": true
+        "a hand-edited step changes only on Rewrite step, and its hand ops keep their place": true,
+        "after Revert drops a written step, the same edit offers Write step again": true
       }
     },
     "tests/content-editor-save.test.mjs": {

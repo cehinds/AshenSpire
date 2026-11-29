@@ -740,3 +740,25 @@ test('a hand-edited step changes only on Rewrite step, and its hand ops keep the
         restore();
     }
 });
+
+test('after Revert drops a written step, the same edit offers Write step again', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const { panels, entry, store } = wardPanels();
+        moveStacks(entry.Read(), NEW_SAVED_AT);
+        panels.saves.Write(entry);
+        store.File(WARD_FILE).SetValue(store.File(WARD_FILE).SavedValue());
+        panels.Update();
+        moveStacks(entry.Read(), NEW_SAVED_AT);
+        panels.Update();
+        const texts = textsOf(panels.host);
+        assert.ok(texts.includes(SAVES_TEXT.needsStep));
+        assert.ok(!texts.includes(SAVES_TEXT.handEdited));
+    }
+    finally
+    {
+        restore();
+    }
+});

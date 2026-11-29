@@ -68,11 +68,26 @@ export class WrittenSteps
         this.generated.set(this.Key(file, change), structuredClone(change.ops));
     }
 
+    CurrentStep(feature, step, templates)
+    {
+        return FeatureSteps(feature, templates)
+            .find((found) => found.from === step.from && found.to === step.to);
+    }
+
     CurrentOps(feature, step, templates)
     {
-        const current = FeatureSteps(feature, templates)
-            .find((found) => found.from === step.from && found.to === step.to);
-        return current?.ops ?? [];
+        return this.CurrentStep(feature, step, templates)?.ops ?? [];
+    }
+
+    // Forgets a written step that is gone from the file (Revert, a reload, or a hand delete), so
+    // the same edit offers Write step again.
+    Prune({ file, feature, change, templates, scope })
+    {
+        const step = StepForChange(change, scope);
+        if (this.Has(file, change) && !this.CurrentStep(feature, step, templates))
+        {
+            this.generated.delete(this.Key(file, change));
+        }
     }
 
     // True when the owner changed a written step's ops since Write step last generated them.
@@ -97,6 +112,7 @@ export class WrittenSteps
     Sync(context)
     {
         const { file, feature, change, saved, templates, scope } = context;
+        this.Prune(context);
         if (!this.Has(file, change) || this.HandEdited(context))
         {
             return false;
