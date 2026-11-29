@@ -1,5 +1,5 @@
 {
-  "$note": "Score Studio modules split out of studio.js, one concern each, in boot wiring order. Boot imports every enabled module (path is relative to this file); studio.js calls WireStudioModule(id) where that concern's listeners belong, and a module's Wire() export, if it has one, runs there. enabled: false skips its Wire() (callers still import its functions statically). Every module under studio/ except this loader is listed, wired or not, so the source-contract test reads it.",
+  "$note": "Score Studio modules, one concern each, in boot wiring order. Boot imports every enabled module (path is relative to this file), then wires each module marked wiredByBoot, in this order, by calling its Wire() export; a module wired by another (poolGenerator by nameSetsUi) is not marked. enabled: false skips its Wire() (callers still import its functions statically). Every module under studio/ except this loader is listed, wired or not, so the source-contract test reads it.",
   "modules": [
     {
       "id": "state",
@@ -20,9 +20,29 @@
       "$note": "The status toast (Toast). No listeners."
     },
     {
+      "id": "menus",
+      "path": "./menus.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The menus' behaviour: open, close, keyboard walking and the selection command states. Wire() adds every menu's listeners and the outside click and focus that close them."
+    },
+    {
+      "id": "galleryControls",
+      "path": "./galleryControls.js",
+      "enabled": true,
+      "$note": "The Cards and Items gallery Rebalance split button and deck list field, from galleryControls.json. No Wire(); its buttons carry their own listeners and menuBuilder builds it."
+    },
+    {
+      "id": "menuBuilder",
+      "path": "./menuBuilder.js",
+      "enabled": true,
+      "$note": "Fills the menu bar from menuCommands.json and runs each command's action, File > Save among them. No Wire(); boot builds the menus before any module is wired."
+    },
+    {
       "id": "nameSetsUi",
       "path": "./nameSetsUi.js",
       "enabled": true,
+      "wiredByBoot": true,
       "$note": "Rename all, Save, Save as and Load names, and Restore names. Wire() adds their listeners and wires Generate cards in its place."
     },
     {
@@ -35,13 +55,50 @@
       "id": "draft",
       "path": "./draft.js",
       "enabled": true,
+      "wiredByBoot": true,
       "$note": "The debounced local draft. Wire() flushes a pending draft when the tab is hidden or closed."
     },
     {
-      "id": "history",
-      "path": "./history.js",
+      "id": "shortcuts",
+      "path": "./shortcuts.js",
       "enabled": true,
-      "$note": "Undo and redo snapshots and the dirty status. Wire() adds the Undo and Redo button listeners."
+      "wiredByBoot": true,
+      "$note": "Keyboard shortcuts from shortcuts.json: Escape, Ctrl+S, Undo and Redo, and IsTextEntry. Wire() adds the one document keydown listener."
+    },
+    {
+      "id": "filterPanel",
+      "path": "./filterPanel.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The gallery filters from filterPanel.json: the filter count badges, resets, the Cards filters dialog and the rank badge toggle. Wire() adds the toggle's, the dialog's, its button's and Reset's listeners."
+    },
+    {
+      "id": "sections",
+      "path": "./sections.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Collapsible sections from sections.json: each remembers whether it is open (RememberSection), and Collapse or Expand sections folds or opens them all. Wire() remembers every section on the page and adds those two buttons."
+    },
+    {
+      "id": "inspectorSheet",
+      "path": "./inspectorSheet.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The narrow-screen inspector sheet: open over the gallery, and Back to the card it came from. Wire() adds Back's listener."
+    },
+    {
+      "id": "artBanner",
+      "path": "./artBanner.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The card art missing banner from artBanner.json: CheckCardArt after boot, and Wire() adds its Dismiss button."
+    },
+    {
+      "id": "workspaceTabs",
+      "path": "./workspaceTabs.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The workspace tabs, the gallery content-type selectors and the embedded Effects timing editor. Wire() pauses Effects when the page hides and adds every tab and selector listener."
     },
     {
       "id": "loadingUi",
@@ -59,7 +116,7 @@
       "id": "featureText",
       "path": "./featureText.js",
       "enabled": true,
-      "$note": "What a status, keyword, tag, effect or cost does in play and how it scores, the info buttons, the Add feature description and EFFECT_SCORE_KEYS. No listeners of its own; studio.js wires the info buttons."
+      "$note": "What a status, keyword, tag, effect or cost does in play and how it scores, the info buttons, the Add feature description and EFFECT_SCORE_KEYS. No listeners of its own; cardFeatureEdits wires the info buttons."
     },
     {
       "id": "naming",
@@ -83,7 +140,29 @@
       "id": "cardGallery",
       "path": "./cardGallery.js",
       "enabled": true,
-      "$note": "The card gallery: card faces with art layers and rank badge, tiles, card filters, and the setters that make a card or item active. No listeners beyond each tile's own."
+      "wiredByBoot": true,
+      "$note": "The card gallery: card faces with art layers and rank badge, tiles, card filters, and the setters that make a card or item active. Wire() adds the search box, the filter selects and the grid or single view toggle."
+    },
+    {
+      "id": "cardCommands",
+      "path": "./cardCommands.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "New, Duplicate, Reset and Delete card from cardCommands.json, and the Blank and template cards the New picker makes. Wire() adds the four buttons' listeners."
+    },
+    {
+      "id": "cardInspectorEdits",
+      "path": "./cardInspectorEdits.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The card inspector's name, text, preview and inspector sizes, basics, schools, target and costs; the stored inspector width range from cardInspectorEdits.json. Wire() adds their listeners."
+    },
+    {
+      "id": "cardFeatureEdits",
+      "path": "./cardFeatureEdits.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The card inspector's Add feature list, search and quick-add chips, the active feature rows, the scoring override and Test selected card in simulator; new feature defaults from cardInspectorEdits.json. Wire() adds their listeners."
     },
     {
       "id": "galleryView",
@@ -101,7 +180,13 @@
       "id": "inspector",
       "path": "./inspector.js",
       "enabled": true,
-      "$note": "The card inspector: Add Feature list and search, Card Basics, the scoring override and the Active Features rows. No listeners; studio.js wires the inspector controls."
+      "$note": "The card inspector: Card Basics, the scoring override and the Active Features rows. No listeners; cardInspectorEdits and cardFeatureEdits wire the inspector controls."
+    },
+    {
+      "id": "addFeatureList",
+      "path": "./addFeatureList.js",
+      "enabled": true,
+      "$note": "The inspector's Add Feature list and search: every effect, status, keyword and tag a card can take. No listeners; cardFeatureEdits wires the list and search."
     },
     {
       "id": "inspectorScore",
@@ -131,7 +216,7 @@
       "id": "cardEdit",
       "path": "./cardEdit.js",
       "enabled": true,
-      "$note": "Edits to the selected card: one Undo step per typing burst, live number edits rescored in place, Auto text and MutateSelectedCard. No listeners; studio.js wires the inspector controls."
+      "$note": "Edits to the selected card: one Undo step per typing burst, live number edits rescored in place, Auto text and MutateSelectedCard. No listeners; cardInspectorEdits and cardFeatureEdits wire the inspector controls."
     },
     {
       "id": "weightRowKit",
@@ -155,7 +240,7 @@
       "id": "weightStaging",
       "path": "./weightStaging.js",
       "enabled": true,
-      "$note": "Staged weight edits: the pending copy, Apply, Discard, staging a whole config and the Weights toolbar. No listeners; studio.js wires the toolbar."
+      "$note": "Staged weight edits: the pending copy, Apply, Discard, staging a whole config and the Weights toolbar. No listeners; scoringControls wires the toolbar."
     },
     {
       "id": "weightRowHtml",
@@ -179,7 +264,8 @@
       "id": "weightsPanel",
       "path": "./weightsPanel.js",
       "enabled": true,
-      "$note": "The Weights tab: every weight group's rows, the Naming group, the description gaps line and the toolbar count. No listeners; studio.js wires search and filter."
+      "wiredByBoot": true,
+      "$note": "The Weights tab: every weight group's rows, the Naming group, the description gaps line and the toolbar count. Wire() adds the search box and group filter."
     },
     {
       "id": "cardWeightRows",
@@ -197,7 +283,20 @@
       "id": "itemsGallery",
       "path": "./itemsGallery.js",
       "enabled": true,
-      "$note": "The Items gallery: weapon, armour and relic tiles with filters and sort, the item card face, and the item inspector. No listeners beyond each tile's own; studio.js wires the item controls."
+      "$note": "The Items gallery: weapon, armour and relic tiles with filters and sort, and the item card face. No listeners beyond each tile's own; itemEdits wires the item controls."
+    },
+    {
+      "id": "itemInspector",
+      "path": "./itemInspector.js",
+      "enabled": true,
+      "$note": "The item inspector: score, convention name, type controls, base and editable traits, the override and the breakdown. No listeners; itemEdits wires the item controls."
+    },
+    {
+      "id": "itemEdits",
+      "path": "./itemEdits.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Items filters dialog, search and selects, and every item inspector edit: names, rarity, type, poise, range, traits and the scoring override; fallbacks from itemEdits.json. Wire() adds their listeners."
     },
     {
       "id": "artLayers",
@@ -209,25 +308,83 @@
       "id": "artTab",
       "path": "./artTab.js",
       "enabled": true,
-      "$note": "The Art & Layers tab: the layer list for cards or items, the PNG asset gallery, the Design picker and its live preview. No listeners beyond each asset thumb's own; studio.js wires the layer controls."
+      "$note": "The Art & Layers tab: the layer list for cards or items, the PNG asset gallery, the Design picker and its live preview. No listeners beyond each asset thumb's own; artLayerEdits wires the layer controls."
+    },
+    {
+      "id": "artLayerEdits",
+      "path": "./artLayerEdits.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Art & Layers edits for cards or items: the Design target, + Add Layer (new layers from artLayerEdits.json), the preview picker, asset search, the layer list, Save Layers to Repo and Download JSON. Wire() adds their listeners."
     },
     {
       "id": "sandbox",
       "path": "./sandbox.js",
       "enabled": true,
-      "$note": "The live combat sandbox: a real combat with the edited card in the opening hand, the player and enemy panels, the playable hand and the log. No listeners beyond each hand card's own; studio.js wires the sandbox controls."
+      "$note": "The live combat sandbox: a real combat with the edited card in the opening hand, the player and enemy panels, the playable hand and the log. No listeners beyond each hand card's own; sandboxControls wires the sandbox controls."
+    },
+    {
+      "id": "sandboxControls",
+      "path": "./sandboxControls.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Combat Sandbox controls from sandboxControls.json: the A/B weight slots (LoadAbSlots at boot), Apply, Refill, Reset, the class and enemy pickers and End turn. Wire() adds their listeners."
+    },
+    {
+      "id": "history",
+      "path": "./history.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Undo and redo snapshots and the dirty status. Wire() adds the Undo and Redo button listeners."
     },
     {
       "id": "scoringRanks",
       "path": "./scoringRanks.js",
       "enabled": true,
-      "$note": "Ranks against the repo baseline: the rank-shift lists, stale rank pins and Accept new ranks. No listeners; studio.js wires the ranks dialog."
+      "$note": "Ranks against the repo baseline: the rank-shift lists, stale rank pins and Accept new ranks. No listeners; scoringControls wires the ranks dialog."
     },
     {
       "id": "scoringPersistence",
       "path": "./scoringPersistence.js",
       "enabled": true,
-      "$note": "Scoring persistence: loading the repo config, the weight diff, export to the game or a download, import, the saved config and Revert. No listeners; studio.js wires the toolbar and dialogs."
+      "$note": "Scoring persistence: loading the repo config, the weight diff, export to the game or a download, import, the saved config and Revert. No listeners; scoringControls wires the toolbar and dialogs."
+    },
+    {
+      "id": "scoringControls",
+      "path": "./scoringControls.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The scoring toolbar and More menu controls from scoringControls.json: auto-save, the repo path, Revert, Export, Download, Import and the Weights toolbar. Wire() binds each, in order."
+    },
+    {
+      "id": "studioEnv",
+      "path": "./studioEnv.js",
+      "enabled": true,
+      "$note": "Where the studio runs and what the browser keeps: isLocalServer, the narrow layout, and JSON in localStorage. No listeners."
+    },
+    {
+      "id": "contextFields",
+      "path": "./contextFields.js",
+      "enabled": true,
+      "$note": "The fields beside the card in the pane's Weights, Design and Deck lists views. No listeners beyond each deck list's own."
+    },
+    {
+      "id": "draftRestore",
+      "path": "./draftRestore.js",
+      "enabled": true,
+      "$note": "Restores the local draft over the game content and the Studio's saved files, and merges saved or drafted cards by id. No listeners."
+    },
+    {
+      "id": "studioUis",
+      "path": "./studioUis.js",
+      "enabled": true,
+      "$note": "Starts the tool UIs at boot (File > Save, tools dialogs, subclass lists, card selection, deck lists, the dock, templates) with the studio functions each calls. No Wire(); boot starts them after wiring."
+    },
+    {
+      "id": "boot",
+      "path": "./boot.js",
+      "enabled": true,
+      "$note": "Boots the studio: content, menus, wiring the wiredByBoot modules, tool UIs, then saved work and the draft; texts and web mode from boot.json. studio.js calls BootStudio()."
     }
   ]
 }
