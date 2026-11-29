@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Every tool is listed** ([#3122](https://github.com/cehinds/AshenSpire/pull/3122), `0.7.5.281`). A data-driven test checks tools/README.md names every tool, and the missing rows are added.
-- **Ward HP through a shared stack pool** ([#3125](https://github.com/cehinds/AshenSpire/pull/3125), `0.7.5.281`). Ward's HP buffer now runs through a general stack pool that reads its field, event and per-stack value from `ward.json`, so another status can use it by naming a pool. Play is unchanged.
+- **Every tool is listed** ([#3122](https://github.com/cehinds/AshenSpire/pull/3122), `0.7.5.283`). A data-driven test checks tools/README.md names every tool, and the missing rows are added.
+- **Ward HP through a shared stack pool** ([#3125](https://github.com/cehinds/AshenSpire/pull/3125), `0.7.5.283`). Ward's HP buffer now runs through a general stack pool that reads its field, event and per-stack value from `ward.json`, so another status can use it by naming a pool. Play is unchanged.
 - **Score Studio edits modifiers** ([#3124](https://github.com/cehinds/AshenSpire/pull/3124), `0.7.5.281`). Game content has a Mechanics: Modifiers section with dropdowns for every rule. Play is unchanged.
 - **Old saves upgrade when a feature changes** ([#3111](https://github.com/cehinds/AshenSpire/pull/3111), `0.7.5.279`). When a feature's saved data changes shape, old saves step up through its JSON steps instead of being refused. Nothing changes in play.
 - **Bonus Poise words from its file** ([#3117](https://github.com/cehinds/AshenSpire/pull/3117), `0.7.5.277`). Cards, the combat log and tooltips print a Bonus Poise grant with the word and amount its JSON file names. Play is unchanged.
