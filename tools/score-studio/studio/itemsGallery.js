@@ -1,12 +1,9 @@
-// The Items gallery: weapon, armour and relic tiles with their filters and sort, and the item
-// card face. The item inspector beside it is itemInspector.js.
+// The Items gallery: weapon, armour and relic tiles with their filters and sort, and the item face.
+// The item inspector beside it is itemInspector.js.
 import { renderEquipmentCard } from '../../../src/ui/components/equipmentCard.js';
 import { renderCollectibleCard } from '../../../src/ui/components/collectibleCard.js';
 import { RankName } from '../../../src/model/combatPower.js';
-import {
-    livePieceFromEntry,
-    scoreItemEntry,
-} from '../itemStudio.js';
+import { livePieceFromEntry, scoreItemEntry } from '../itemStudio.js';
 import { filterMembership } from '../deckCatalog.js';
 import { GalleryKind } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
@@ -21,16 +18,44 @@ import {
     FinishGalleryRender,
     SelectStudioItem,
 } from './cardGallery.js';
+import { StudioText } from '../studioText.js';
 
 const FILTER_ALL = 'all';
 const ITEMS_DECK_KIND = 'items';
 const RELIC = 'relic';
 const WEAPON = 'weapon';
 const ARMOUR = 'armour';
+// The game's own type line on a relic's face (smithUpgradeModal.js passes the same word).
 const RELIC_TYPE_LABEL = 'Relic';
 const INSPECT_LEVEL = 'inspect';
 const GLANCE_LEVEL = 'glance';
-const DEFAULT_SORT = 'rank-desc';
+const ItemSort = Object.freeze({
+    rankDesc: 'rank-desc',
+    cpDesc: 'cp-desc',
+    cpAsc: 'cp-asc',
+    name: 'name',
+});
+const DEFAULT_SORT = ItemSort.rankDesc;
+const ItemText = Object.freeze({
+    gearPoise: 'gallery.itemTiles.gearPoise',
+    cpRank: 'gallery.itemTiles.cpRank',
+    count: 'gallery.itemTiles.count',
+});
+const ItemClass = Object.freeze({
+    meta: 'item-tile-meta',
+    kindPill: 'item-kind-pill',
+    tile: 'item-grid-tile',
+    selected: 'is-selected',
+});
+const ITEMS_GRID_ID = 'items-grid';
+const ITEMS_COUNT_ID = 'items-count';
+const ELEMENT_TAG = 'div';
+const CLICK_EVENT = 'click';
+const CARD_HOST_STYLE = Object.freeze({
+    width: '100%',
+    display: 'flex',
+    justifyContent: 'center',
+});
 // Rank filter values from this one up match every rank at least as high.
 const TOP_RANK_FILTER = 5;
 const ENTRY_COPY_KEYS = Object.freeze([
@@ -217,66 +242,75 @@ export function GetFilteredItems()
 function compareItems(sort, first, second)
 {
     const byName = () => first.entry.name.localeCompare(second.entry.name);
-    if (sort === 'cp-desc')
+    if (sort === ItemSort.cpDesc)
     {
         return second.score.cp - first.score.cp || byName();
     }
-    if (sort === 'cp-asc')
+    if (sort === ItemSort.cpAsc)
     {
         return first.score.cp - second.score.cp || byName();
     }
-    if (sort === 'name')
+    if (sort === ItemSort.name)
     {
         return byName();
     }
     return second.score.rank - first.score.rank || second.score.cp - first.score.cp || byName();
 }
 
+function gearPoiseText(gear, poise)
+{
+    return StudioText(ItemText.gearPoise, {
+        gear,
+        poise,
+    });
+}
+
 function itemSubtitle(entry)
 {
     if (entry.kind === WEAPON)
     {
-        return `${entry.gearType || WEAPON} · P${entry.poiseDamage}`;
+        return gearPoiseText(entry.gearType || WEAPON, entry.poiseDamage);
     }
     return entry.kind === ARMOUR
-        ? `${entry.gearGroup || ARMOUR} · P${entry.poise}`
+        ? gearPoiseText(entry.gearGroup || ARMOUR, entry.poise)
         : RELIC;
 }
 
 function itemTileMeta(entry, score)
 {
-    const meta = document.createElement('div');
-    meta.className = 'item-tile-meta';
-    const pill = `<span class="item-kind-pill">${EscapeHtml(itemSubtitle(entry))}</span>`;
-    const cp = `<span>CP <strong>${EscapeHtml(score.cp)}</strong> · `
-        + `${EscapeHtml(RankName(score.rank))}</span>`;
-    meta.innerHTML = pill + cp;
+    const meta = document.createElement(ELEMENT_TAG);
+    meta.className = ItemClass.meta;
+    const subtitle = EscapeHtml(itemSubtitle(entry));
+    const pill = `<span class="${ItemClass.kindPill}">${subtitle}</span>`;
+    const cpRank = StudioText(ItemText.cpRank, {
+        cp: `<strong>${EscapeHtml(score.cp)}</strong>`,
+        rank: EscapeHtml(RankName(score.rank)),
+    });
+    meta.innerHTML = `${pill}<span>${cpRank}</span>`;
     return meta;
 }
 
 function itemTile(entry, score)
 {
-    const tile = document.createElement('div');
+    const tile = document.createElement(ELEMENT_TAG);
     const selected = entry.key === state.selectedItemKey
-        ? ' is-selected'
+        ? ` ${ItemClass.selected}`
         : '';
-    tile.className = 'item-grid-tile' + selected;
+    tile.className = ItemClass.tile + selected;
     tile.dataset.itemKey = entry.key;
-    const cardHost = document.createElement('div');
-    cardHost.style.width = '100%';
-    cardHost.style.display = 'flex';
-    cardHost.style.justifyContent = 'center';
+    const cardHost = document.createElement(ELEMENT_TAG);
+    Object.assign(cardHost.style, CARD_HOST_STYLE);
     RenderItemCardPreview(entry, cardHost, GLANCE_LEVEL);
     tile.appendChild(cardHost);
     tile.appendChild(itemTileMeta(entry, score));
-    tile.addEventListener('click', () => SelectStudioItem(entry.key));
+    tile.addEventListener(CLICK_EVENT, () => SelectStudioItem(entry.key));
     StudioUi.cardEditorDockUi?.decorateItemTile?.(tile, entry);
     return tile;
 }
 
 export function RenderItemsGrid()
 {
-    const grid = document.getElementById('items-grid');
+    const grid = document.getElementById(ITEMS_GRID_ID);
     if (!grid)
     {
         return;
@@ -287,10 +321,13 @@ export function RenderItemsGrid()
         score: scoreItemEntry(entry, state.scoring, state.itemRules),
     }));
     filtered.sort((first, second) => compareItems(sort, first, second));
-    const countElement = document.getElementById('items-count');
+    const countElement = document.getElementById(ITEMS_COUNT_ID);
     if (countElement)
     {
-        countElement.textContent = `${filtered.length} / ${state.items.length} items`;
+        countElement.textContent = StudioText(ItemText.count, {
+            shown: filtered.length,
+            total: state.items.length,
+        });
     }
     const galleryView = BeginGalleryRender(
         GalleryKind.Items,

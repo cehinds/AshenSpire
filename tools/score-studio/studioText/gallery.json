@@ -147,6 +147,12 @@
     "shiftDown": "↓ R{from}→R{to}",
     "itemOption": "[{kind}] {name}"
   },
+  "itemTiles": {
+    "$note": "Item tile captions and the Items gallery's shown count; {cp} arrives bold.",
+    "gearPoise": "{gear} · P{poise}",
+    "cpRank": "CP {cp} · {rank}",
+    "count": "{shown} / {total} items"
+  },
   "shift": {
     "$note": "The Weights tab's summary of cards whose rank moved from the repo baseline.",
     "some": "{count} card(s) shifted rank vs. repo baseline",
