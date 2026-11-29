@@ -34,7 +34,9 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Score Studio card template words in JSON** ([#3132](https://github.com/cehinds/AshenSpire/pull/3132), `0.7.5.295`). The words in Score Studio's card templates manager, picker and save dialog come from a JSON file, so they can be reworded without code. Nothing looks different.
+- **Score Studio card template words in JSON** ([#3132](https://github.com/cehinds/AshenSpire/pull/3132), `0.7.5.297`). The words in Score Studio's card templates manager, picker and save dialog come from a JSON file, so they can be reworded without code. Nothing looks different.
+- **Cards, decks, rewards and maps checked against JSON** ([#3130](https://github.com/cehinds/AshenSpire/pull/3130), `0.7.5.297`). Data-driven tests compare cards, starting decks, reward offers and generated maps with their JSON.
+- **Generated files stay current** ([#3120](https://github.com/cehinds/AshenSpire/pull/3120), `0.7.5.297`). A data-driven test runs every generator check, and enemy level cards are rebuilt from their generator.
 - **Feature edits keep old saves loading** ([#3127](https://github.com/cehinds/AshenSpire/pull/3127), `0.7.5.295`). Editing a feature in Score Studio no longer refuses saves made before. The build stops only a change to a feature's saved data that has no migration step. Nothing changes in play.
 - **Every tool is listed** ([#3122](https://github.com/cehinds/AshenSpire/pull/3122), `0.7.5.293`). A data-driven test checks tools/README.md names every tool, and the missing rows are added.
 - **Content files are checked** ([#3121](https://github.com/cehinds/AshenSpire/pull/3121), `0.7.5.291`). A data-driven test checks every content file parses and every balance number explains itself.
