@@ -20,7 +20,7 @@ test('kernel/runtime edits change the behavior pin without mutating the shared r
  t.after(()=>rmSync(fixtureRoot,{recursive:true,force:true}));
  // The loader derives ROOT from its module location. Importing a copied loader
  // exercises the real compiler without adding writable roots to production APIs.
- for(const file of ['src','engine','games/ashenspire','content/source','tools/game-config.mjs','tools/base-cards.mjs','tools/catalog-json.mjs','tools/lib']) {
+ for(const file of ['src','engine','games/ashenspire','content/source','tools/game-config.mjs','tools/base-cards.mjs','tools/catalog-json.mjs','tools/dirorder.mjs','tools/lib']) {
   const destination=resolve(fixtureRoot,file);mkdirSync(dirname(destination),{recursive:true});
   cpSync(resolve(root,file),destination,{recursive:true});
  }
@@ -44,6 +44,12 @@ test('kernel/runtime edits change the behavior pin without mutating the shared r
  probe('engine/runtime/__gameProfileRuntimeProbe.md','# doc\n',false);
  probe('engine/contracts/__gameProfileRuntimeProbe.schema.json','{}\n',false);
  probe('src/model/__gameProfileRuntimeProbe.js','export const probe = 1;\n',false);
+ // A shared feature file (a template here) can change every feature, so it moves the pin too.
+ const templatesPath=resolve(fixtureRoot,'content/source/features/templates.json');
+ const templatesText=readFileSync(templatesPath,'utf8');
+ writeFileSync(templatesPath,templatesText.replace('"enabled": true','"enabled": false'));
+ assert.notEqual(loadFixtureCatalog().runtimeHash,before.runtimeHash,'a feature template edit moves the runtime pin');
+ writeFileSync(templatesPath,templatesText);
 });
 test('unresolved pack/class card references fail before a game can start',()=>{
  const {catalog,authors}=compileGameProfiles(),changed=JSON.parse(JSON.stringify(catalog));selectedCoreContent(changed,authors.core).characters.find(c=>c.tags.includes('character.player')).player.specialCardId='missing';
