@@ -293,7 +293,8 @@ function mechanicalNumbers(card, registries, projectionScope, suppliedProjection
   const payloads = [[...(projected.effects || []), ...(card.onTurnEndInHand || [])],
     ...(card.effectVariants || []).map(variant => [...variant.effects, ...(card.onTurnEndInHand || [])])];
   const totals = { damage: 0, block: 0 };
-  for (let index = 0; index < payloads.length; index += 1) {
+  for (let index = 0; index < payloads.length; index += 1)
+  {
     const payload = payloads[index];
     const effects = index === 0 && !card.onTurnEndInHand?.length ? payload
       : MechanicalProjection.ProjectCardMechanicalValues({ ...card, effects: index === 0 ? [...(card.effects || []), ...(card.onTurnEndInHand || [])] : payload }, { registries, projectionScope }).card.effects;

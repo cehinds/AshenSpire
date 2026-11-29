@@ -431,7 +431,8 @@ function faceDamageProfile(
   rules,
   canonicalProfile = combatProfileFor(def),
   findPiece = undefined,
-) {
+)
+{
   const profile = { ...(canonicalProfile || {}), ...(def?.combatProfile || {}) };
   const loadout = rules?.loadout;
   if (!loadout || !registries) return profile;

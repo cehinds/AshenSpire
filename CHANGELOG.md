@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Faster Blacksmith card list** ([#3096](https://github.com/cehinds/AshenSpire/pull/3096), `0.7.5.239`). The Blacksmith's upgrade list opens about a tenth faster and uses a third less memory. Nothing changes in play.
 - **Notes stay out of the UI config** ([#3088](https://github.com/cehinds/AshenSpire/pull/3088), `0.7.5.239`). An author's note on a UI token no longer reaches the compiled game config. Nothing changes in play.
 - **Starseer balance measured** ([#3077](https://github.com/cehinds/AshenSpire/pull/3077), `0.7.5.237`). A report measures the Starseer playtest claims and gives options for each. No game values changed.
 - **Armoury, Merchant and Shrine panels and card-face damage, merge train** ([#3087](https://github.com/cehinds/AshenSpire/pull/3087), `0.7.5.237`). Lands #3076, #3073 and #3084 together.

@@ -5,7 +5,6 @@ import { attackDescriptor, weaponDamageType, weaponDamageComponents, dominantDam
 import { combatRules } from '../content/combatRules.js';
 import { equippedIn, slotHand } from './loadout.js';
 
-const PieceKeySeparator = '|';
 
 /** The armament a card is dealt with: its lending piece, else the first piece of that kind in its hand. */
 export function WieldedPiece(registries, loadout, classId, carrier, kind) {
@@ -30,7 +29,8 @@ export function ResolveCarrierDamageType(
   loadout,
   classId,
   findPiece = WieldedPiece,
-) {
+)
+{
   const weaponPart = !!(carrier.attack?.weaponDamage && carrier.attack.components);
   if ((carrier.combatProfile.damageType && !weaponPart) || !carrier.combatProfile.camp || !registries) return carrier;
   const attack = attackDescriptor(carrier);
@@ -70,11 +70,12 @@ export function PrepareWieldedPieceReader()
     {
       return WieldedPiece(registries, loadout, classId, carrier, kind);
     }
-    const key = [
-      carrier.sourceArmamentId,
-      carrier.sourceHand,
+    // WieldedPiece treats a missing lending piece or hand like an empty one.
+    const key = JSON.stringify([
+      carrier.sourceArmamentId || '',
+      carrier.sourceHand || '',
       kind,
-    ].join(PieceKeySeparator);
+    ]);
     if (!pieces.has(key))
     {
       pieces.set(key, WieldedPiece(registries, loadout, classId, carrier, kind));
