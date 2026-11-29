@@ -94,6 +94,8 @@ test('a face outside combat is always black', () => {
 
 test('attributes and gear alone leave a combat number black', () => {
   const world = fight('starseer');
+  // The stance's offensive rating is a fight effect; without it only attributes and gear remain.
+  isolateAttributeColours(world);
   // The static face (run rules) and the live preview agree on core.venomSpray, so the figure carries no mark.
   const live = damageClasses(world, 'core.venomSpray');
   assert.deepEqual(live, ['black'], 'the always-on Divine WIS bonus is part of the baseline');
@@ -108,6 +110,7 @@ test('a fight boost turns the number green', () => {
 
 test('a fight debuff on the player turns the number red', () => {
   const world = fight('starseer');
+  isolateAttributeColours(world);
   ChangeAttribute(world.combat, world.combat.player, 'wisdom', -2);
   assert.deepEqual(damageClasses(world, 'core.venomSpray'), ['down']);
 });

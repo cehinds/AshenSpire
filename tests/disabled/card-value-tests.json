@@ -2,18 +2,6 @@
   "$note": "owner 2026-11-28: card values are owned in Score Studio; parity test replaces these. tests/run-node.mjs skips each listed test by its exact name and reports it as skipped. Each entry's kind is one of tests/fixtures/disabled-entry-kinds.json. Remove an entry to turn its test back on.",
   "reason": "card values are owned in Score Studio (owner 2026-11-28)",
   "tests": {
-    "tests/action-costs-cards.test.mjs": [
-      {
-        "name": "card text shows the scaled number, because the text reads the same resolved effects",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
-    "tests/action-costs-formula.test.mjs": [
-      {
-        "name": "all smashes deal Poise damage: only absent authored Poise gains the fallback; the face says it",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/attack-card-damage.test.mjs": [
       {
         "name": "advanced settings deterministically change costs and per-status reductions",
@@ -28,16 +16,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/automatic-counter-forecast.test.mjs": [
-      {
-        "name": "bundled full-action forecast retains the automatic Counter owner-cycle budget (spent=false)",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "bundled full-action forecast retains the automatic Counter owner-cycle budget (spent=true)",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/balance-intent.test.mjs": [
       {
         "name": "Gilded Knight keeps its 5.5 intent DPS (thrust 11 at weight 50 of 100)",
@@ -48,16 +26,6 @@
       {
         "name": "generated card components match the authoritative visual definitions",
         "kind": "cardValue"
-      }
-    ],
-    "tests/card-face-colours-2026-11-18.test.mjs": [
-      {
-        "name": "a fight debuff on the player turns the number red",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "attributes and gear alone leave a combat number black",
-        "kind": "mechanicNeedsFixture"
       }
     ],
     "tests/card-face-projection.test.mjs": [
@@ -138,12 +106,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/card-zones.test.mjs": [
-      {
-        "name": "configured X spends remaining SP and scales actual damage and target count with the paid amount",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/codex-equipment-mana-compat.test.mjs": [
       {
         "name": "all 395 legacy cards keep their resolved Mana categories and base and upgrade prices",
@@ -184,50 +146,6 @@
       {
         "name": "relic, status, enemy and encounter audit has explicit coverage under native loading",
         "kind": "cardValue"
-      }
-    ],
-    "tests/combat-card-hit-preview.test.mjs": [
-      {
-        "name": "solo card preview evolves Counter across effects",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "solo card preview evolves Counter across hits",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "solo card preview evolves Guard across effects",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "solo card preview evolves Guard across hits",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
-    "tests/combat-counter-defense.test.mjs": [
-      {
-        "name": "older unprimed Counter intent still resolves its ordinary Block payload",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "solo Counter defense prepares once and leaves no phantom Block on fresh Attack",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "solo Counter keeps support effects that were not primed",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
-    "tests/combat-counter-targeting.test.mjs": [
-      {
-        "name": "expanded Shield Bash targets its defender, not the deferred reply enemy",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
-    "tests/combat-damage-split.test.mjs": [
-      {
-        "name": "a technique face with a +4 Attack splits as its committed hit: the Technique share of its base, the Attack all physical",
-        "kind": "mechanicNeedsFixture"
       }
     ],
     "tests/combat-expansion-martial.test.mjs": [

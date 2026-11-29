@@ -7,6 +7,8 @@ import { createCombat, dispatch, previewCard } from '../src/engine/combat.js';
 import { armCombatCounter } from '../src/engine/combatMatchups.js';
 import { playingCardModel, combatCardSummary } from '../src/model/playingCard.js';
 
+const FLURRY_HITS = 3;
+
 function fight({ split = false, smash = false } = {}) {
   const registries = createRegistries({ ...contentBundle,
     tagging: contentBundle.tagging.map(row => smash && row.family === 'card' && row.objectId === 'twinbladeFlurry'
@@ -41,9 +43,17 @@ for (const split of [false, true]) for (const smash of [false, true]) {
     const shown = f.preview();
     const values = shown.values.filter(value => value.op === 'damage');
     const hits = values.flatMap(value => value.hitDamages);
-    // The flurry carries damage:slashing (dev's fixed Slashing type), so it costs 2 SP as an attack or a smash (SPEC
-    // §4.3a) and its 3s scale to 5 either way; only the first hit differs, by the Guard or the armed Counter it meets.
-    assert.deepEqual(hits, smash ? [7, 5, 5] : [2, 5, 5]);
+    // Only the first hit differs from the plain hits after it.
+    // The Guard a Smash meets raises it; the armed Counter cuts it.
+    const [first, ...rest] = hits;
+    const plain = rest[0];
+    assert.equal(hits.length, FLURRY_HITS);
+    assert.deepEqual(rest, Array(rest.length).fill(plain), 'the hits after the first are plain');
+    assert.ok(plain > 0, 'fixture: the plain hit deals damage');
+    const firstMoved = smash
+      ? first > plain
+      : first < plain;
+    assert.ok(firstMoved, `first hit ${first} against plain ${plain}`);
     if (!split) {
       const summary = combatCardSummary(shown.resolvedDefinition, shown, f.registries);
       assert.ok(summary.includes(`${hits.join(' + ')} Slashing damage (${hits.reduce((sum, amount) => sum + amount, 0)} total across 3 hits)`), summary);

@@ -8,8 +8,9 @@ import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries, resolveCard } from '../src/model/registries.js';
 import { combatCardSummary } from '../src/model/playingCard.js';
-import { applyActionCosts, cardCostBudget } from '../src/model/actionCosts.js';
+import { COST_CONFIG, applyActionCosts, cardCostBudget } from '../src/model/actionCosts.js';
 import { TWO_COST_EFFECT_MULTIPLIER } from '../src/content/actionCosts.js';
+import { ActionCostFactorRules } from './helpers/mech-a.mjs';
 
 const registries = createRegistries(contentBundle);
 const cardOf = (cardId) => resolveCard(registries, { cardId });
@@ -48,12 +49,28 @@ test('a cost-1 card keeps its base values, the weaker option', () => {
   assert.equal(cardOf('defend').effects[0].amount, authoredOf('defend').effects[0].amount);
 });
 
+// Colossus Smash ships at a fixed price with a neutral multiplier; the fixture prices it by the formula at x1.8.
+const SCALED_CARD_ID = 'colossusSmash';
+const TWO_COST_FACTOR = 'twoCostMultiplier';
+
+function formulaScaledCard(cardId)
+{
+  const { costRule, ...priced } = authoredOf(cardId);
+  const config = {
+    ...COST_CONFIG,
+    budget: ActionCostFactorRules(COST_CONFIG.budget, TWO_COST_FACTOR),
+  };
+  return applyActionCosts(priced, priced, { config });
+}
+
 test('card text shows the scaled number, because the text reads the same resolved effects', () => {
-  const def = cardOf('colossusSmash');
+  const def = formulaScaledCard(SCALED_CARD_ID);
   const text = combatCardSummary(def, null, registries);
-  assert.ok(text.includes(`Deal ${amountOf(def, 'damage')}`), `summary "${text}" carries the scaled damage`);
-  assert.notEqual(amountOf(def, 'damage'), amountOf(authoredOf('colossusSmash'), 'damage'), 'fixture: the scaled number differs from the base');
-  assert.ok(!text.includes(`Deal ${amountOf(authoredOf('colossusSmash'), 'damage')} damage`), 'the base number is not printed');
+  const scaled = amountOf(def, 'damage');
+  const base = amountOf(authoredOf(SCALED_CARD_ID), 'damage');
+  assert.ok(text.includes(`Deal ${scaled}`), `summary "${text}" carries the scaled damage`);
+  assert.notEqual(scaled, base, 'fixture: the scaled number differs from the base');
+  assert.ok(!text.includes(`Deal ${base} damage`), 'the base number is not printed');
 });
 
 test('the opt-outs keep their authored cost and their numbers: costRule fixed, curses, statuses, X', () => {

@@ -117,14 +117,58 @@ test('enemy generated burden overlay skips once, exhausts, reveals and survives 
  dispatch(restored,{type:'endTurn'});assert.ok(restored.eventLog.some(e=>e.type==='enemyMoveStarted'),'normal authored move resumes after burden expires');
 });
 
-test('configured X spends remaining SP and scales actual damage and target count with the paid amount',()=>{
- const combat=fixture([{op:'damage',target:'allEnemies',amount:{f:'energySpent',per:4}}],{cost:'X',manaCost:1,definition:{targetLimit:{f:'energySpent',per:1}}});
- combat.gameProfile=resolveGameProfile('core');combat.player.stamina=2;
- combat.enemies.push(...[1,2].map(i=>({...structuredClone(combat.enemies[0]),id:`extra-${i}`})));
- const id=combat.piles.hand[0].instanceId;assert.equal(cardPlayCosts(combat,id).stamina,2);const preview=previewCard(combat,id);assert.equal(preview.values[0].value,1); // the authored 8 is halved to 4 by the Core base-damage scale, scaled by the player side x0.7 (2.8), then configured Poise mitigates it by 25%
+// The X fixture: 4 damage and 1 target per SP paid, over three enemies of 1000 HP.
+const X_DAMAGE_PER_SP=4;
+const X_ENEMY_HP=1000;
+const X_EXTRA_ENEMIES=2;
+const X_HIGH_PAID=2;
+const X_LOW_PAID=1;
 
- dispatch(combat,{type:'playCard',cardInstanceId:id});assert.equal(combat.player.stamina,0);
- assert.deepEqual(combat.enemies.map(e=>1000-e.hp),[1,1,0]);
+function playConfiguredX(paid)
+{
+ const combat=fixture(
+  [
+   {
+    op:'damage',
+    target:'allEnemies',
+    amount:{f:'energySpent',per:X_DAMAGE_PER_SP},
+   },
+  ],
+  {
+   cost:'X',
+   manaCost:1,
+   definition:{targetLimit:{f:'energySpent',per:1}},
+  },
+ );
+ combat.gameProfile=resolveGameProfile('core');
+ combat.player.stamina=paid;
+ const extras=Array.from({length:X_EXTRA_ENEMIES},(_,index)=>
+ {
+  return {...structuredClone(combat.enemies[0]),id:`extra-${index+1}`};
+ });
+ combat.enemies.push(...extras);
+ const id=combat.piles.hand[0].instanceId;
+ assert.equal(cardPlayCosts(combat,id).stamina,paid);
+ const previewed=previewCard(combat,id).values[0].value;
+ dispatch(combat,{type:'playCard',cardInstanceId:id});
+ assert.equal(combat.player.stamina,0);
+ const dealt=combat.enemies.map(enemy=>X_ENEMY_HP-enemy.hp);
+ return {previewed,dealt};
+}
+
+test('configured X spends remaining SP and scales actual damage and target count with the paid amount',()=>
+{
+ const high=playConfiguredX(X_HIGH_PAID);
+ const low=playConfiguredX(X_LOW_PAID);
+ assert.ok(high.previewed>low.previewed,'more SP paid deals more damage');
+ for(const {previewed,dealt} of [high,low])
+ {
+  const hit=dealt.filter(amount=>amount>0);
+  assert.ok(previewed>0,'the paid X deals damage');
+  assert.deepEqual(hit,Array(hit.length).fill(previewed),'each target takes the previewed hit');
+ }
+ assert.equal(high.dealt.filter(amount=>amount>0).length,X_HIGH_PAID,'one target per SP paid');
+ assert.equal(low.dealt.filter(amount=>amount>0).length,X_LOW_PAID,'one target per SP paid');
 });
 test('Many Forms uses one best defensive receipt for each attack and expires back to the primary stance',()=>{
  const combat=fixture([{op:'block',amount:1,target:'self'}]);
