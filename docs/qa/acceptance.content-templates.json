@@ -54,7 +54,7 @@
         {
           "fill": {
             "selector": ".ce-new-id",
-            "value": "qa.newAttack"
+            "text": "qa.newAttack"
           }
         },
         {
@@ -154,7 +154,7 @@
         {
           "fill": {
             "selector": ".ce-new-id",
-            "value": "qa.newAttack"
+            "text": "qa.newAttack"
           }
         },
         {
@@ -176,7 +176,7 @@
         {
           "fill": {
             "selector": ".ce-form-body input.ce-control",
-            "value": "Quick Cut"
+            "text": "Quick Cut"
           }
         },
         {
@@ -256,7 +256,7 @@
         {
           "fill": {
             "selector": ".ce-new-id",
-            "value": "qa.newElite"
+            "text": "qa.newElite"
           }
         },
         {
@@ -339,7 +339,7 @@
         {
           "fill": {
             "selector": ".ce-new-id",
-            "value": "goldenSprout"
+            "text": "goldenSprout"
           }
         },
         {
@@ -416,7 +416,7 @@
         {
           "fill": {
             "selector": ".ce-new-id",
-            "value": ""
+            "text": ""
           }
         },
         {

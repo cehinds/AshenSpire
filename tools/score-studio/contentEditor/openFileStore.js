@@ -5,7 +5,12 @@ import { FormatJsonLike } from './jsonText.js';
 export class OpenFileStore
 {
     /** `api` is a ContentApi; `indent` is the JSON indent; `onChange` runs after any change. */
-    constructor(path, api, indent, onChange)
+    constructor(
+        path,
+        api,
+        indent,
+        onChange,
+    )
     {
         this.path = path;
         this.api = api;
@@ -73,6 +78,12 @@ export class OpenFileStore
         this.onChange();
     }
 
+    // A fresh copy of the value as last read or saved, before any unsaved edit.
+    SavedValue()
+    {
+        return JSON.parse(this.savedShape);
+    }
+
     SetValue(value)
     {
         this.value = value;
@@ -80,7 +91,11 @@ export class OpenFileStore
     }
 
     /** Applies `text` read from disk only if nothing was edited since `revision` was taken. */
-    ApplyRead(text, revision, onlyWhenChanged = true)
+    ApplyRead(
+        text,
+        revision,
+        onlyWhenChanged = true,
+    )
     {
         const unchanged = onlyWhenChanged && text === this.text;
         if (this.editRevision !== revision || unchanged)
@@ -107,14 +122,19 @@ export class OpenFileStore
     async Revert()
     {
         const revision = this.editRevision;
-        return this.ApplyRead(await this.api.ReadFile(this.path), revision, false);
+        return this.ApplyRead(
+            await this.api.ReadFile(this.path),
+            revision,
+            false,
+        );
     }
 
     /** Queues a save; each runs after the previous one and sends the newest value and base text. */
     Save()
     {
         const run = this.saving.then(() => this.SaveNow());
-        this.saving = run.catch(() => {});
+        this.saving = run.catch(() =>
+        {});
         return run;
     }
 
@@ -127,11 +147,20 @@ export class OpenFileStore
         }
         const shape = JSON.stringify(this.value);
         const revision = this.editRevision;
-        const text = FormatJsonLike(this.text, this.value, this.indent);
+        const text = FormatJsonLike(
+            this.text,
+            this.value,
+            this.indent,
+        );
         const creating = Boolean(this.isNew);
         try
         {
-            await this.api.SaveFile(this.path, text, this.text, creating);
+            await this.api.SaveFile(
+                this.path,
+                text,
+                this.text,
+                creating,
+            );
         }
         catch (error)
         {
@@ -142,7 +171,11 @@ export class OpenFileStore
             // A refused create keeps the new file unsaved; nothing of ours is on disk to reread.
             if (!creating)
             {
-                this.ApplyRead(await this.api.ReadFile(this.path), revision, false);
+                this.ApplyRead(
+                    await this.api.ReadFile(this.path),
+                    revision,
+                    false,
+                );
             }
             return { saved: false, refused: error.message };
         }

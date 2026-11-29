@@ -9,6 +9,7 @@ import {
     EntryTemplates,
 } from '../tools/score-studio/contentEditor/entryTemplates.js';
 import { CreateFieldRenderers } from '../tools/score-studio/contentEditor/fieldRenderers.js';
+import { ProblemSlots } from '../tools/score-studio/contentEditor/formKit/fieldProblems.js';
 import { SectionTemplates } from '../tools/score-studio/contentEditor/sectionTemplates.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { installDom } from './helpers/dom.mjs';
@@ -76,6 +77,7 @@ function fieldContext()
         onChange: () => {},
         refresh: () => {},
         listId: () => '',
+        slots: new ProblemSlots(UI_CONFIG.formKit),
     };
 }
 

@@ -1,19 +1,25 @@
 // One configured section: its entry list on the left and the selected entry's form on the right.
 import { RenderCardLimits } from './cardLimitsBadge.js';
 import { LoadEntries } from './contentEntries.js';
-import { El } from './dom.js';
+import { FillTemplate } from '../../../src/model/textTemplate.js';
+import { Button, El } from './dom.js';
 import { EntryList } from './entryList.js';
 import { CloneJson, GetFieldValue, SetFieldValue } from './fieldPaths.js';
 import { RenderField } from './fieldRenderers.js';
+import { RunFieldChecks } from './formKit/fieldChecks.js';
+import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
 import { SectionTemplates } from './sectionTemplates.js';
 import { SuggestionLists } from './suggestionLists.js';
+import { UsersSummary } from './whereUsedPanel.js';
 
 const CHECKBOX_TYPE = 'checkbox';
+const SCOPE_JOIN = '|';
 
 export class ContentSection
 {
-    /** `config` is one resolved section; `panes` holds list, form, scroller and suggestions. */
+    // `config` is one resolved section; `panes` holds list, form, scroller and suggestions.
+    // `problems` is the editor's FieldProblems; `sections` lets option sources name a section.
     constructor({
         config,
         fieldSets,
@@ -22,9 +28,14 @@ export class ContentSection
         ui,
         renderers,
         templateSource,
+        problems,
+        sections,
+        whereUsed,
         setStatus,
     })
     {
+        this.whereUsed = whereUsed;
+        this.setStatus = setStatus;
         this.config = config;
         this.fieldSets = fieldSets;
         this.store = store;
@@ -32,6 +43,10 @@ export class ContentSection
         this.ui = ui;
         this.classes = ui.classes;
         this.renderers = renderers;
+        this.problems = problems;
+        this.kit = ui.formKit;
+        this.slots = new ProblemSlots(this.kit);
+        this.formScope = null;
         this.entries = [];
         this.selected = null;
         this.showJson = false;
@@ -40,6 +55,7 @@ export class ContentSection
             store,
             prefix: ui.suggestListPrefix,
             sectionId: config.id,
+            sections,
         });
         this.list = new EntryList({
             host: panes.list,
@@ -87,6 +103,8 @@ export class ContentSection
     {
         const selectedKey = this.selected?.key;
         this.entries = entries;
+        this.problems.ResetChecks(`${this.config.id}${SCOPE_JOIN}`);
+        entries.forEach((entry) => this.RunChecks(entry));
         const previous = entries.find((entry) => entry.key === selectedKey);
         this.selected = previous || entries[0] || null;
         this.list.Render(entries, this.selected);
@@ -107,6 +125,74 @@ export class ContentSection
         this.list.Filter(text, this.entries, this.selected);
     }
 
+    // Selects the entry with `key`; false when this section has none.
+    SelectKey(key)
+    {
+        const entry = this.entries.find((candidate) => candidate.key === key);
+        if (!entry)
+        {
+            return false;
+        }
+        this.Select(entry);
+        return true;
+    }
+
+    // Refused while saved files still name the entry; otherwise removed until Save writes it.
+    async Delete(entry)
+    {
+        if (this.deleting)
+        {
+            return;
+        }
+        this.deleting = true;
+        try
+        {
+            await this.DeleteUnused(entry);
+        }
+        finally
+        {
+            this.deleting = false;
+        }
+    }
+
+    async DeleteUnused(entry)
+    {
+        const { text } = this.whereUsed;
+        const uses = await this.store.api.WhereUsed(entry.UsageId(), entry);
+        const words = {
+            name: entry.Label(),
+            users: UsersSummary(uses, this.whereUsed),
+        };
+        if (uses.length > 0)
+        {
+            this.setStatus(FillTemplate(text.deleteRefused, words), true);
+            return;
+        }
+        entry.Remove();
+        this.selected = null;
+        await this.Open();
+        this.setStatus(FillTemplate(text.deleted, words));
+    }
+
+    DeleteButton(entry)
+    {
+        if (!entry.Remove)
+        {
+            return null;
+        }
+        const { delete: label, deleteTitle } = this.whereUsed.text;
+        const onDelete = () => this.Delete(entry).catch((error) =>
+        {
+            this.setStatus(error.message, true);
+        });
+        return Button(
+            label,
+            this.whereUsed.classes.delete,
+            onDelete,
+            deleteTitle,
+        );
+    }
+
     Select(entry)
     {
         this.selected = entry;
@@ -114,12 +200,61 @@ export class ContentSection
         this.RenderForm();
     }
 
-    FieldContext(onChange)
+    // The problems of one entry, named apart from every other section's and file's entries.
+    ScopeOf(entry)
     {
+        const scopeKey = [
+            this.config.id,
+            entry.file,
+            entry.key,
+        ].join(SCOPE_JOIN);
+        return this.problems.Scope(scopeKey);
+    }
+
+    RunChecks(entry)
+    {
+        const context = {
+            kit: this.kit,
+            entryKey: entry.key,
+            sectionId: this.config.id,
+        };
+        RunFieldChecks({
+            names: this.config.fieldChecks,
+            entryValue: entry.Read(),
+            scope: this.ScopeOf(entry),
+            context,
+        });
+    }
+
+    // Marks the drawn form's fields with the selected entry's problems.
+    ShowProblems()
+    {
+        if (this.selected)
+        {
+            this.slots.Show(this.ScopeOf(this.selected));
+        }
+    }
+
+    // Drops the drawn form's own field problems; the form that replaces it reports its own.
+    Leave()
+    {
+        this.formScope?.ResetInput();
+        this.formScope = null;
+    }
+
+    FieldContext(onChange, path)
+    {
+        const entryValue = () => this.selected.Read();
         return {
             onChange,
+            path,
             refresh: () => this.RenderForm(),
-            listId: (suggest) => this.suggestions.ListId(suggest),
+            listId: (source) => this.suggestions.ListId(source, entryValue()),
+            options: (source) => this.suggestions.Options(source, entryValue()),
+            entryValue,
+            kit: this.kit,
+            problems: this.ScopeOf(this.selected),
+            slots: this.slots,
         };
     }
 
@@ -146,6 +281,8 @@ export class ContentSection
 
     AfterChange()
     {
+        this.RunChecks(this.selected);
+        this.ShowProblems();
         this.list.Update(this.selected);
         if (this.limitsHost)
         {
@@ -184,6 +321,7 @@ export class ContentSection
             ...this.templates.HeadLines(entry),
             this.limitsHost,
             this.JsonToggle(),
+            this.DeleteButton(entry),
         ]);
     }
 
@@ -192,12 +330,13 @@ export class ContentSection
         if (this.showJson)
         {
             const visible = CloneJson(WithoutLockedKeys(entry.Read(), entry.lockedKeys));
-            const context = this.FieldContext((edited) => this.ApplyJson(edited));
+            const jsonPath = this.ui.jsonField.path;
+            const context = this.FieldContext((edited) => this.ApplyJson(edited), jsonPath);
             return [RenderField(this.renderers, this.ui, this.ui.jsonField, visible, context)];
         }
         return entry.fields.map((field) =>
         {
-            const context = this.FieldContext((value) => this.ApplyField(field, value));
+            const context = this.FieldContext((value) => this.ApplyField(field, value), field.path);
             const value = GetFieldValue(entry.Read(), field.path);
             return this.templates.FieldLine(entry, field, context)
                 ?? RenderField(this.renderers, this.ui, field, value, context);
@@ -207,12 +346,18 @@ export class ContentSection
     RenderForm()
     {
         const entry = this.selected;
+        this.panes.whereUsed.Show(entry);
         if (!entry)
         {
+            this.Leave();
             this.panes.form.replaceChildren();
             return;
         }
         const scrollTop = this.panes.scroller.scrollTop;
+        this.Leave();
+        this.formScope = this.ScopeOf(entry);
+        this.formScope.ResetFields();
+        this.slots = new ProblemSlots(this.kit);
         const body = El('div', { className: this.classes.formBody }, this.FormFields(entry));
         this.panes.form.replaceChildren(this.FormHead(entry), body);
         this.panes.scroller.scrollTop = scrollTop;

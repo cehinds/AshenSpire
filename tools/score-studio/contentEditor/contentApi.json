@@ -4,7 +4,8 @@
   "routes": {
     "file": "/__content/file",
     "list": "/__content/list",
-    "check": "/__content/check"
+    "check": "/__content/check",
+    "usage": "/__content/usage"
   },
   "maxBodyBytes": 8388608,
   "listExtension": ".json",
@@ -32,6 +33,8 @@
     "checkBusy": "A check is already running.",
     "checkTimedOut": "FAIL The check took longer than {seconds} seconds and was stopped.",
     "checkStopped": "FAIL The check stopped before it finished (exit code {code}).",
+    "noUsageId": "Name the id to look up.",
+    "usageBadFile": "{path} is not valid JSON, so uses could not be listed: {error}",
     "notCreatable": "New files can only be made in a folder of one-file entries: {path}"
   }
 }

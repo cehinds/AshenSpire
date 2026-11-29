@@ -80,11 +80,8 @@ export function validateAction(action, where) {
   if ((kind === 'click' || kind === 'tap' || kind === 'rightClick' || kind === 'key' || kind === 'stamp') && !isStr(v)) return [`${where}: ${kind} needs a string`];
   if (kind === 'scrollTo' && !(v && isStr(v.selector) && Number.isFinite(v.top))) return [`${where}: scrollTo needs {selector, top}`];
   if (kind === 'drag' && !(v && isStr(v.from) && isStr(v.to))) return [`${where}: drag needs {from, to} selectors`];
-  const picksValue = kind === 'select' || kind === 'fill';
-  if (picksValue && !(v && isStr(v.selector) && typeof v.value === 'string'))
-  {
-    return [`${where}: ${kind} needs {selector, value}`];
-  }
+  if (kind === 'fill' && !(v && isStr(v.selector) && typeof v.text === 'string')) return [`${where}: fill needs {selector, text}`];
+  if (kind === 'select' && !(v && isStr(v.selector) && isStr(v.value))) return [`${where}: select needs {selector, value}`];
   if (kind === 'wait' && !(v && Number.isFinite(v.ms))) return [`${where}: wait needs {ms}`];
   if (kind === 'hold' && !(v && isStr(v.selector) && Number.isFinite(v.ms))) return [`${where}: hold needs {selector, ms}`];
   if (kind === 'hold' && v.position != null && !['x', 'y'].every(axis => Number.isFinite(v.position[axis]) && v.position[axis] >= 0 && v.position[axis] <= 1)) return [`${where}: hold position needs x and y fractions between 0 and 1`];
@@ -95,14 +92,14 @@ export function validateSpec(spec) {
   const errs = [];
   if (!spec || typeof spec !== 'object') return ['spec is not an object'];
   if (!isStr(spec.request)) errs.push('missing request (the owner\'s exact words)');
-  if (!Array.isArray(spec.viewports) || !spec.viewports.length) errs.push('viewports must be a non-empty array');
-  else spec.viewports.forEach((v, i) => {
-    if (!isStr(v?.name) || !(v.width > 0) || !(v.height > 0)) errs.push(`viewports[${i}]: needs name, width, height`);
-  });
   if (spec.editorWrite != null && typeof spec.editorWrite !== 'boolean')
   {
     errs.push('editorWrite must be true or false');
   }
+  if (!Array.isArray(spec.viewports) || !spec.viewports.length) errs.push('viewports must be a non-empty array');
+  else spec.viewports.forEach((v, i) => {
+    if (!isStr(v?.name) || !(v.width > 0) || !(v.height > 0)) errs.push(`viewports[${i}]: needs name, width, height`);
+  });
   if (!Array.isArray(spec.scenes) || !spec.scenes.length) errs.push('scenes must be a non-empty array');
   else spec.scenes.forEach((s, i) => {
     const w = `scenes[${i}]`;
@@ -252,11 +249,8 @@ async function runActions(page, actions) {
       await page.mouse.up();
     }
     else if (a.scrollTo) await page.evaluate(({ selector, top }) => { const e = document.querySelector(selector); if (e) e.scrollTop = top; }, a.scrollTo);
-    else if (a.select)
-    {
-      await page.selectOption(a.select.selector, a.select.value, { timeout: 5000 });
-    }
-    else if (a.fill) await page.fill(a.fill.selector, a.fill.value, { timeout: 5000 });
+    else if (a.fill) await page.fill(a.fill.selector, a.fill.text, { timeout: 5000 });
+    else if (a.select) await page.selectOption(a.select.selector, a.select.value, { timeout: 5000 });
     else if (a.click) await page.click(a.click, { timeout: 5000 });
     else if (a.rightClick) await page.click(a.rightClick, { button: 'right', timeout: 5000 });
     else if (a.tap) await page.tap(a.tap, { timeout: 5000 }).catch(() => page.click(a.tap, { timeout: 5000 }));
@@ -273,6 +267,19 @@ async function runActions(page, actions) {
 // '?shot=...' (or '') targets the game's index.html; a path ('/tools/x/index.html') is served as is.
 export function sceneUrl(baseUrl, url = '') {
   return url.startsWith('/') ? new URL(url, baseUrl).href : `${baseUrl}/index.html${url}`;
+}
+
+// editorWrite turns on the local Game content API for Score Studio scenes; actions never click Save.
+function serveOptions(root, spec)
+{
+  return {
+    root,
+    port: 0,
+    open: false,
+    quiet: true,
+    host: '127.0.0.1',
+    editorWrite: spec.editorWrite === true,
+  };
 }
 
 async function runScene(browser, baseUrl, viewport, scene, shotPath) {
@@ -309,16 +316,14 @@ async function runScene(browser, baseUrl, viewport, scene, shotPath) {
 // ---------- main ----------
 
 function parseArgs(argv) {
-  const o = { spec: null, out: 'qa-sandbox-out', base: null, channel: null };
+  const o = { spec: null, out: 'qa-sandbox-out', base: null };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--out') o.out = argv[++i];
     else if (argv[i] === '--base') o.base = argv[++i];
-    // An installed browser such as msedge, for machines where Playwright cannot unpack its own.
-    else if (argv[i] === '--channel') o.channel = argv[++i];
     else if (!o.spec) o.spec = argv[i];
     else throw new Error(`unexpected argument ${argv[i]}`);
   }
-  if (!o.spec) throw new Error('usage: node tools/qa-sandbox.mjs <acceptance.json> [--out <dir>] [--base <ref>] [--channel <name>]');
+  if (!o.spec) throw new Error('usage: node tools/qa-sandbox.mjs <acceptance.json> [--out <dir>] [--base <ref>]');
   return o;
 }
 
@@ -338,14 +343,6 @@ export async function main(argv) {
   try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('/opt/node-tools/node_modules/playwright/index.js')); }
 
   let browser = null, after = null, before = null, worktree = null, tmpRoot = null;
-  // Score Studio's Game content tab only loads from a server that allows local editor writes.
-  const serveOptions = {
-    port: 0,
-    open: false,
-    quiet: true,
-    host: '127.0.0.1',
-    editorWrite: spec.editorWrite === true,
-  };
   try {
     if (opts.base) {
       tmpRoot = mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'qa-base-'));
@@ -353,16 +350,18 @@ export async function main(argv) {
       execFileSync('git', ['worktree', 'add', '--detach', worktree, opts.base], { cwd: ROOT, stdio: 'pipe' });
       // the art packs live in the untracked .art-cache; share it so the base tree draws the same art
       if (existsSync(join(ROOT, '.art-cache'))) symlinkSync(join(ROOT, '.art-cache'), join(worktree, '.art-cache'), 'junction');
-      before = await serve({ ...serveOptions, root: worktree });
+      before = await serve(serveOptions(worktree, spec));
     }
-    after = await serve({ ...serveOptions, root: ROOT });
-    const launchArgs = [
-      '--no-sandbox',
-      '--disable-dev-shm-usage',
-      '--disable-gpu',
-    ];
-    const channel = opts.channel || undefined;
-    browser = await chromium.launch({ args: launchArgs, channel });
+    after = await serve(serveOptions(ROOT, spec));
+    // CHROME or CHROME_PATH picks a local browser; unset keeps Playwright's own Chromium.
+    browser = await chromium.launch({
+      executablePath: process.env.CHROME || process.env.CHROME_PATH || undefined,
+      args: [
+        '--no-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+      ],
+    });
     const urlOf = (s) => s.url.replace(/\/$/, '');
     const runs = [];
     for (const vp of spec.viewports) {

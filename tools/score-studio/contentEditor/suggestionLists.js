@@ -1,64 +1,73 @@
-// Datalists of suggested values (fixed options, or ids from another content file) for text inputs.
+// Datalists of suggested values for text inputs, and the file loads every option source needs.
+// Sources are the kit's (formKit/optionSource.js): fixed options, a file, a section or the entry.
 import { DataList } from './dom.js';
+import { IsEntrySource, SourceFiles, SourceOptions } from './formKit/optionSource.js';
 
 const LIST_ID_JOIN = '-';
+const SOURCE_KEYS = [
+    'suggest',
+    'from',
+    'tokens',
+];
 
-function suggestFiles(fields)
+function fieldSources(fields)
 {
     return fields.flatMap((field) =>
     {
-        const own = field.suggest?.file
-            ? [field.suggest.file]
-            : [];
+        const own = SOURCE_KEYS.map((key) => field[key]).filter(Boolean);
         return [
             ...own,
-            ...suggestFiles(field.fields || []),
+            ...fieldSources(field.fields || []),
         ];
     });
 }
 
 export class SuggestionLists
 {
-    /** `host` holds the datalists; ids start with `prefix` and the section id. */
-    constructor({ host, store, prefix, sectionId })
+    // `host` holds the datalists; ids start with `prefix` and the section id.
+    constructor({ host, store, prefix, sectionId, sections })
     {
         this.host = host;
         this.store = store;
+        this.sections = sections || [];
         this.idStart = [prefix, sectionId].join(LIST_ID_JOIN);
         this.ids = new Map();
+        this.lists = new Map();
     }
 
-    /** Loads every file the fields suggest ids from. */
+    // Loads every file the fields read options from.
     async LoadFor(fields)
     {
-        const files = [...new Set(suggestFiles(fields))];
-        await Promise.all(files.map((file) => this.store.Load(file)));
+        const files = fieldSources(fields).flatMap((source) => SourceFiles(source, this.sections));
+        await Promise.all([...new Set(files)].map((file) => this.store.Load(file)));
     }
 
-    Options(suggest)
+    Options(source, entryValue)
     {
-        if (!suggest.file)
-        {
-            return suggest.options || [];
-        }
-        const prefix = suggest.prefix || '';
-        const items = this.store.Root(suggest.file);
-        const list = Array.isArray(items)
-            ? items
-            : [];
-        return list.map((item) => `${prefix}${item.id}`);
+        return SourceOptions(source, {
+            store: this.store,
+            sections: this.sections,
+            entryValue,
+        });
     }
 
-    /** The datalist id for a field's `suggest` config, created on first use. */
-    ListId(suggest)
+    // The datalist id for a source; an entry source is rebuilt each time, as the entry changes.
+    ListId(source, entryValue)
     {
-        const cacheKey = JSON.stringify(suggest);
-        if (!this.ids.has(cacheKey))
+        const cacheKey = JSON.stringify(source);
+        const isNew = !this.ids.has(cacheKey);
+        if (isNew)
         {
-            const id = [this.idStart, this.ids.size].join(LIST_ID_JOIN);
-            this.ids.set(cacheKey, id);
-            this.host.append(DataList(id, this.Options(suggest)));
+            this.ids.set(cacheKey, [this.idStart, this.ids.size].join(LIST_ID_JOIN));
         }
-        return this.ids.get(cacheKey);
+        const id = this.ids.get(cacheKey);
+        if (isNew || IsEntrySource(source))
+        {
+            const list = DataList(id, this.Options(source, entryValue));
+            this.lists.get(id)?.remove();
+            this.lists.set(id, list);
+            this.host.append(list);
+        }
+        return id;
     }
 }

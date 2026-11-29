@@ -1,19 +1,40 @@
 // The field renderer registry and one labelled form line built from a configured field.
 import { El } from './dom.js';
 import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
+import { SelectRenderer } from './formKit/sourceSelect.js';
+import { NumberOrTokenRenderer, WordingRenderer } from './formKit/tokenInputs.js';
 import { JsonRenderer } from './jsonRenderer.js';
 import { ListRenderer, ObjectsRenderer } from './listRenderers.js';
 import { MapRenderer } from './mapRenderer.js';
-import { ScalarRenderer, SelectRenderer, TextRenderer } from './scalarRenderers.js';
+import {
+    BooleanRenderer,
+    ScalarRenderer,
+    TextRenderer,
+} from './scalarRenderers.js';
 
 const RENDERER_TYPES = {
     text: TextRenderer,
     select: SelectRenderer,
+    boolean: BooleanRenderer,
+    numberOrToken: NumberOrTokenRenderer,
+    wording: WordingRenderer,
     list: ListRenderer,
     objects: ObjectsRenderer,
     map: MapRenderer,
     json: JsonRenderer,
 };
+const keepControl = (control) => control;
+
+// The line under a field that lists its problems; hidden while there are none.
+function problemLine(kit)
+{
+    return El('div', {
+        className: kit.classes.problem,
+        attributes: {
+            hidden: '',
+        },
+    });
+}
 
 /** The renderer registry, keyed by the `type` a field names in contentEditor.json. */
 export function CreateFieldRenderers(ui)
@@ -27,10 +48,16 @@ export function CreateFieldRenderers(ui)
     return registry;
 }
 
-const keepControl = (control) => control;
-
-/** One labelled form line for a configured field; `wrapControl` may add to the control's cell. */
-export function RenderField(registry, ui, field, value, context, wrapControl = keepControl)
+// One labelled form line for a configured field, with its problems listed under it.
+// `wrapControl` may add to the control's cell, as inherited template fields do.
+export function RenderField(
+    registry,
+    ui,
+    field,
+    value,
+    context,
+    wrapControl = keepControl,
+)
 {
     const control = registry[field.type].Control(field, value, context);
     control.setAttribute(ARIA_LABEL, field.label);
@@ -39,9 +66,16 @@ export function RenderField(registry, ui, field, value, context, wrapControl = k
         text: field.label,
         title: field.hint || field.path,
     });
+    const line = problemLine(ui.formKit);
+    context.slots.Add({
+        path: context.path,
+        control,
+        line,
+    });
     const className = `${ui.classes.field} ${ui.classes.fieldTypePrefix}${field.type}`;
     return El('div', { className }, [
         label,
         wrapControl(control),
+        line,
     ]);
 }

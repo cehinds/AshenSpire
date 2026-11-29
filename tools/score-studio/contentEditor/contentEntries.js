@@ -12,9 +12,23 @@ function fieldsFor(section, group, fieldSets)
 }
 
 /** One entry: how to name it, read it and write it back through the store. */
-function makeEntry({ key, file, store, path, fields, labelOf, lockedKeys })
+// `idOf(value)` gives the game id other content names the entry by; entries without one have none.
+function makeEntry({
+    key,
+    file,
+    store,
+    path,
+    fields,
+    labelOf,
+    lockedKeys,
+    remove,
+    idOf,
+})
 {
     const entry = {
+        hasId: Boolean(idOf),
+        UsageId: () => idOf?.(entry.Read()),
+        Remove: remove,
         key,
         file,
         fields,
@@ -43,6 +57,28 @@ function childPath(parentPath, key)
         : String(key);
 }
 
+// A list item is found again by identity, since positions shift after an earlier removal.
+function removeItem(
+    container,
+    key,
+    item,
+)
+{
+    if (Array.isArray(container))
+    {
+        const index = container.indexOf(item);
+        if (index >= 0)
+        {
+            container.splice(index, 1);
+        }
+        return;
+    }
+    if (container[key] === item)
+    {
+        delete container[key];
+    }
+}
+
 function eachEntries(section, group, base)
 {
     const container = GetFieldValue(base.store.Root(base.file), group.each) || {};
@@ -56,11 +92,22 @@ function eachEntries(section, group, base)
             ? item?.[section.keyField] ?? String(key)
             : key;
         const labelOf = (value) => value?.[section.labelField] ?? itemKey;
+        const remove = () =>
+        {
+            removeItem(
+                container,
+                key,
+                item,
+            );
+            base.store.MarkChanged(base.file);
+        };
         return makeEntry({
             ...base,
             key: itemKey,
             path: childPath(group.each, key),
             labelOf,
+            remove,
+            idOf: () => itemKey,
         });
     });
 }
@@ -113,6 +160,7 @@ async function folderEntries(section, fieldSets, store)
             fields: fieldsFor(section, {}, fieldSets),
             lockedKeys: section.lockedKeys,
             labelOf: (value) => value?.[section.labelField] ?? fallback,
+            idOf: (value) => value?.[section.keyField] ?? fallback,
         });
     });
 }

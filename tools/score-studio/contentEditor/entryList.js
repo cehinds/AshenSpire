@@ -14,7 +14,12 @@ const REVEAL_NEAREST = {
 export class EntryList
 {
     /** `host` holds the rows; `onSelect(entry)` runs when a row is clicked. */
-    constructor({ host, section, ui, onSelect })
+    constructor({
+        host,
+        section,
+        ui,
+        onSelect,
+    })
     {
         this.host = host;
         this.section = section;
@@ -31,7 +36,11 @@ export class EntryList
         {
             return '';
         }
-        return FillTemplate(template, entry.View(), BLANK_MISSING).trim();
+        return FillTemplate(
+            template,
+            entry.View(),
+            BLANK_MISSING,
+        ).trim();
     }
 
     Value(entry)
@@ -44,20 +53,24 @@ export class EntryList
         const detail = this.Fill(this.section.listDetail, entry);
         const name = El('span', { className: this.classes.entryName, text: entry.Label() });
         const value = El('span', { className: this.classes.entryValue, text: this.Value(entry) });
-        const row = El('div', {
-            className: this.classes.entry,
-            title: detail || entry.key,
-            attributes: {
-                role: OPTION_ROLE,
-                tabindex: FOCUSABLE,
+        const row = El(
+            'div',
+            {
+                className: this.classes.entry,
+                title: detail || entry.key,
+                attributes: {
+                    role: OPTION_ROLE,
+                    tabindex: FOCUSABLE,
+                },
+                on: {
+                    click: () => this.onSelect(entry),
+                },
             },
-            on: {
-                click: () => this.onSelect(entry),
-            },
-        }, [
-            name,
-            value,
-        ]);
+            [
+                name,
+                value,
+            ],
+        );
         row.classList.toggle(this.classes.selected, entry === selected);
         return row;
     }
@@ -81,7 +94,11 @@ export class EntryList
         this.host.replaceChildren(...rows);
     }
 
-    Filter(text, entries, selected)
+    Filter(
+        text,
+        entries,
+        selected,
+    )
     {
         this.filterText = text.trim().toLowerCase();
         this.Render(entries, selected);
