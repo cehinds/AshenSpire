@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import { gameDigest } from '../engine/kernel/gameConfig.js';
 import { contentBundle } from '../src/content/index.js';
 import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
+import { buildGameProfileActMap } from '../src/engine/actmap.js';
 import { createRng } from '../src/engine/rng.js';
+import { blacksmithVisitStock } from '../src/engine/shopKinds.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { createMemoryStorage, createSaveManager, runKey } from '../src/engine/save.js';
 import { LoadSavedRunContext } from '../src/engine/savedRunContext.js';
@@ -18,6 +20,9 @@ import {
     validateGameProfileSnapshot,
 } from '../src/model/gameProfile.js';
 import { createRegistries } from '../src/model/registries.js';
+import { beginGameProfileRest } from '../src/model/gameProfileRest.js';
+import { gameProfileRewardOffers, gameProfileShopStock } from '../src/model/gameProfileRewards.js';
+import { seatAtTier } from '../src/model/seats.js';
 import { createRunState, RUN_SCHEMA_VERSION } from '../src/model/state.js';
 
 const SLOT = 1;
@@ -28,6 +33,10 @@ const STRIKE_ID = 'core.strike';
 const OLD_STRIKE_STEP = 3;
 const OLD_RIGHT_HAND = 'straightSword';
 const DROPPED_CARD_ID = 'core.oldStrike';
+const REST_NODE_TYPE = 'shrine';
+const SHOP_NODE_TYPE = 'merchant';
+const FIGHT_NODE_TYPE = 'monster';
+const COMBAT_OFFER_ID = 'combat:repin';
 const RELOADS = [
     'second load',
     'third load',
@@ -375,4 +384,57 @@ test('a save import with a run the re-pin cannot load is accepted on its own pin
     const context = LoadSavedRunContext(createSaveManager(target), SLOT);
     assert.ok(context.run, context.reason);
     assert.match(String(context.repinRefused), /dangling id/);
+});
+
+function nodeOfType(mapGraph, type)
+{
+    return Object.values(mapGraph.nodes).find((node) => node.type === type);
+}
+
+// A run part-way up the map: standing at a rest site, with a reward offer, trader stock and a
+// blacksmith shelf rolled on the profile it was saved on.
+function midClimbRun(run, registries)
+{
+    const rng = createRng(SEED);
+    const seat = seatAtTier(run.seatOrder, run.actNumber);
+    run.mapGraph = buildGameProfileActMap(registries, rng, seat, run.actNumber);
+    const rest = nodeOfType(run.mapGraph, REST_NODE_TYPE);
+    run.mapNodeId = rest.id;
+    run.path = [rest.id];
+    run.floor = rest.floor;
+    beginGameProfileRest(run);
+    gameProfileRewardOffers(registries, run, rng, { offerId: COMBAT_OFFER_ID });
+    const shop = nodeOfType(run.mapGraph, SHOP_NODE_TYPE);
+    gameProfileShopStock(registries, run, rng, { shopId: shop.id });
+    run.shopStock = blacksmithVisitStock(registries, rng, run);
+}
+
+test('a re-pinned run part-way up the map saves, reloads and plays its next node', () =>
+{
+    const oldProfile = oldCatalogProfile();
+    const { manager } = savedSlot(oldProfile, {
+        editRun: (run) => midClimbRun(run, registriesFor(oldProfile)),
+    });
+    let context = LoadSavedRunContext(manager, SLOT);
+    assertRepinned(context, manager, oldProfile);
+    assert.equal(context.repinRefused, undefined);
+    for (const load of RELOADS)
+    {
+        manager.saveRun(context.run, createRng(SEED), SLOT);
+        context = LoadSavedRunContext(manager, SLOT);
+        assert.ok(context.run, `${load}: ${context.reason}`);
+        assert.ok(context.run.gameProfileRewardOffers[COMBAT_OFFER_ID], load);
+        assert.ok(context.run.gameProfileRestVisitId, load);
+    }
+    const fight = nodeOfType(context.run.mapGraph, FIGHT_NODE_TYPE);
+    context.run.mapNodeId = fight.id;
+    context.run.path.push(fight.id);
+    context.run.floor = fight.floor;
+    context.run.shopStock = null;
+    const combat = nextFight(context);
+    assert.equal(combat.gameProfile.hash, current.hash);
+    manager.saveRun(context.run, combat.rng, SLOT);
+    const afterTravel = LoadSavedRunContext(manager, SLOT);
+    assert.ok(afterTravel.run, afterTravel.reason);
+    assert.equal(afterTravel.run.mapNodeId, fight.id);
 });
