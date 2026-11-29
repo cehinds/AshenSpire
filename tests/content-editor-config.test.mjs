@@ -11,6 +11,8 @@ import { IsEditableContentPath, OWNER_TOOLS, REPO_ROOT } from '../tools/owner/ow
 import { API_CONFIG, EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 
 const SECTIONS = ResolveSections(EDITOR_CONFIG);
+// A section with a `kind` has its own editor and config; the rest are JSON field forms.
+const FIELD_SECTIONS = SECTIONS.filter((section) => !section.kind);
 const RENDERERS = CreateFieldRenderers(UI_CONFIG);
 const FOLDER_SEPARATOR = '/';
 
@@ -67,7 +69,7 @@ test('every section has a unique id, a label, and one file or folder the owner m
 
 test('every entry group of a file section points at data that is in the file', () =>
 {
-    for (const section of SECTIONS.filter((candidate) => candidate.file))
+    for (const section of FIELD_SECTIONS.filter((candidate) => candidate.file))
     {
         const data = readRepoJson(section.file);
         for (const group of section.entries)
@@ -80,7 +82,7 @@ test('every entry group of a file section points at data that is in the file', (
 
 test('every named field set exists and every field type has a renderer', () =>
 {
-    for (const section of SECTIONS)
+    for (const section of FIELD_SECTIONS)
     {
         for (const name of sectionFieldSets(section))
         {

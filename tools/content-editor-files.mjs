@@ -1,4 +1,4 @@
-// Reads, lists and writes the owner's game JSON for the Score Studio "Game content" tab.
+// Reads, lists and writes the owner's game JSON and CSV for the Score Studio "Game content" tab.
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { ApiMessage, CONTENT_API } from './content-editor-config.mjs';
@@ -6,6 +6,7 @@ import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
 import { TextHash } from './content-editor-hash.mjs';
 import { WithPathLock } from './content-editor-path-lock.mjs';
 import { IsEditableContentPath, OWNER_TOOLS } from './owner/ownerSteps.mjs';
+import { CsvShapeProblems } from './score-studio/contentEditor/csvText.js';
 
 const BACKSLASH = /\\/g;
 const FORWARD_SLASH = '/';
@@ -15,6 +16,7 @@ const NEWLINE = '\n';
 const TEXT_ENCODING = 'utf8';
 const MISSING_FILE_CODE = 'ENOENT';
 const NEW_FILE_TEXT = '';
+const CSV_EXTENSION = '.csv';
 
 function slashPath(path)
 {
@@ -61,8 +63,18 @@ export function ResolveEditablePath(root, requestedPath)
     return absolutePath;
 }
 
-/** The text to write: LF line endings, one trailing newline; throws when it is not JSON. */
-export function PrepareContentText(text)
+// A CSV is written exactly as sent, so its own line endings and comments stay byte for byte.
+function prepareCsvText(text)
+{
+    const [problem] = CsvShapeProblems(text);
+    if (problem)
+    {
+        throw new ContentError(CONTENT_STATUS.badRequest, ApiMessage('notCsv', problem));
+    }
+    return String(text);
+}
+
+function prepareJsonText(text)
 {
     const withLineFeeds = String(text).replace(CARRIAGE_RETURN_LINE, NEWLINE);
     const normalized = `${withLineFeeds.trimEnd()}${NEWLINE}`;
@@ -76,6 +88,14 @@ export function PrepareContentText(text)
         throw new ContentError(CONTENT_STATUS.badRequest, message);
     }
     return normalized;
+}
+
+// The text to write: a JSON file gets LF line endings and one trailing newline, a CSV is kept.
+export function PrepareContentText(text, path = '')
+{
+    return slashPath(path).toLowerCase().endsWith(CSV_EXTENSION)
+        ? prepareCsvText(text)
+        : prepareJsonText(text);
 }
 
 export async function ReadContentFile(root, path)
@@ -104,7 +124,7 @@ async function readOrEmpty(absolutePath)
 export async function SaveContentFile(root, path, text, baseHash)
 {
     const absolutePath = ResolveEditablePath(root, path);
-    const prepared = PrepareContentText(text);
+    const prepared = PrepareContentText(text, path);
     return WithPathLock(absolutePath, async () =>
     {
         const onDisk = await readOrEmpty(absolutePath);

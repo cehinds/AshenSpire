@@ -4,7 +4,11 @@
   "routes": {
     "file": "/__content/file",
     "list": "/__content/list",
-    "check": "/__content/check"
+    "check": "/__content/check",
+    "changes": "/__content/changes",
+    "ship": "/__content/ship",
+    "strings": "/__content/strings",
+    "usage": "/__content/usage"
   },
   "maxBodyBytes": 8388608,
   "listExtension": ".json",
@@ -14,6 +18,16 @@
     "web": "SHA-256"
   },
   "checkTimeoutMs": 600000,
+  "ship": {
+    "$note": "Ship in Studio runs this owner script; the pull request link is read from its output.",
+    "script": "tools/owner/ship.mjs",
+    "dryRunVariable": "ASHEN_SHIP_DRY_RUN",
+    "dryRunFlag": "--dry-run",
+    "pullUrlPattern": "https://github\\.com/\\S+/pull/\\d+",
+    "environment": {
+      "GIT_TERMINAL_PROMPT": "0"
+    }
+  },
   "messages": {
     "notLocal": "Game content editing needs `npm run play` on this computer.",
     "notFromStudio": "Save from the local Score Studio.",
@@ -27,6 +41,39 @@
     "staleFile": "{path} changed on disk since you opened it, so it was not saved. It is reloaded now; make your change again.",
     "checkBusy": "A check is already running.",
     "checkTimedOut": "FAIL The check took longer than {seconds} seconds and was stopped.",
-    "checkStopped": "FAIL The check stopped before it finished (exit code {code})."
+    "checkStopped": "FAIL The check stopped before it finished (exit code {code}).",
+    "shipBusy": "Ship is already running.",
+    "savePending": "A save is still being written. Ship again in a moment.",
+    "shipChecking": "Checking the game data before shipping.",
+    "shipCheckFailed": "FAIL A check failed, so nothing was shipped. Fix the file it names, Save, then Ship again.",
+    "shipStarting": "Checks passed. Shipping your changes.",
+    "shipFailed": "FAIL Ship stopped (exit code {code}).",
+    "shipCouldNotStart": "FAIL Could not start ship: {error}",
+    "noUsageId": "Name the id to look up.",
+    "usageBadFile": "{path} is not valid JSON, so uses could not be listed: {error}",
+    "notCsv": "Line {line} has {cells} cells, the header has {expected}. Nothing saved."
+  },
+  "stringUsage": {
+    "$note": "Where the Wording section looks for the uiStrings ids code asks for, and which form each lookup reads.",
+    "roots": [
+      "src"
+    ],
+    "extensions": [
+      ".js",
+      ".mjs"
+    ],
+    "skipFolders": [
+      "generated"
+    ],
+    "calls": {
+      "t": "short",
+      "translate": "short",
+      "UiShortText": "short",
+      "uiText": "short",
+      "tFull": "full",
+      "translateFull": "full",
+      "UiFullText": "full",
+      "UiTooltipTitle": "tip"
+    }
   }
 }

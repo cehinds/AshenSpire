@@ -95,7 +95,18 @@ export function rootDeclarationCount(css, name) {
  */
 export function tokenEntries(data) {
   const out = [];
-  const add = (group, key, path, name, value, entry) => out.push({ group, key, path, name: entry?.css ?? name, value, home: entry?.home ?? null, px: typeof entry?.px === 'number' ? entry.px : null });
+  const add = (group, key, path, name, value, entry) => out.push({
+    group,
+    key,
+    path,
+    name: entry?.css ?? name,
+    value,
+    home: entry?.home ?? null,
+    px: typeof entry?.px === 'number'
+      ? entry.px
+      : null,
+    note: entry?.$note ?? null,
+  });
   for (const [key, entry] of Object.entries(data.type?.scale ?? {})) {
     add('type', key, `type.scale.${key}`, `--t-${kebab(key)}`, entry.px == null ? null : `${num(entry.px / REM_PX)}rem`, entry);
   }
@@ -204,7 +215,13 @@ export function generateTokensCss(data, { stylesheets = {}, file = TOKENS_JSON }
     const homed = entries.filter((e) => e.group === group && e.home);
     if (!own.length && !homed.length) continue;
     lines.push(`  /* ${GROUP_TITLES[group]} */`);
-    for (const e of own) lines.push(`  ${e.name}: ${e.value};`);
+    for (const e of own)
+    {
+      const note = e.note
+        ? noteComment(e.note, '  ')
+        : '';
+      lines.push(`  ${e.name}: ${e.value};${note}`);
+    }
     if (homed.length) lines.push(`  /* already declared where they live, not repeated: ${homed.map((e) => `${e.name} (${e.home})`).join(', ')} */`);
   }
   const own = colours.filter((c) => c.block === 'palette');

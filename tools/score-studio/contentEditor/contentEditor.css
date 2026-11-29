@@ -160,6 +160,52 @@ body.studio-body .ce-check {
 body.studio-body .ce-check .is-pass { color: var(--st-muted); }
 body.studio-body .ce-check .is-fail { color: var(--st-bad); font-weight: 700; }
 body.studio-body .ce-open-error { padding: var(--studio-gap-4); color: var(--st-bad); }
+/* Where used: a narrow column beside the form, stacked under it on small screens. */
+body.studio-body .ce-form-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--studio-gap-4);
+}
+body.studio-body .ce-form-row > .ce-form { flex: 1; min-width: 0; }
+body.studio-body .ce-used {
+  position: sticky;
+  top: 0;
+  width: 260px;
+  flex: none;
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+  background: var(--st-surface);
+}
+body.studio-body .ce-used-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--studio-gap-1) var(--studio-gap-2);
+  border-bottom: 1px solid var(--st-border);
+  font-weight: 700;
+}
+body.studio-body .ce-used-rows { max-height: 60vh; overflow: auto; }
+body.studio-body .ce-used-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--studio-gap-2);
+  padding: 2px var(--studio-gap-2);
+  line-height: 18px;
+  white-space: nowrap;
+}
+body.studio-body .ce-used-row.is-link { cursor: pointer; }
+body.studio-body .ce-used-row.is-link:hover { background: var(--st-surface-2); }
+body.studio-body .ce-used-kind { flex: none; color: var(--st-muted); }
+body.studio-body .ce-used-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+body.studio-body .ce-used-empty { padding: var(--studio-gap-1) var(--studio-gap-2); color: var(--st-muted); }
+@media (max-width: 900px) {
+  body.studio-body .ce-form-row { flex-direction: column; align-items: stretch; }
+  body.studio-body .ce-used { position: static; width: auto; }
+}
 
 /* Shared form kit: problems on the field, token picker and filled preview. */
 body.studio-body .ce-control.has-problem,
@@ -238,3 +284,59 @@ body.studio-body .ce-feature-actions {
 }
 body.studio-body .ce-feature-actions > .ce-control { flex: 0 1 160px; }
 body.studio-body .ce-feature-message { color: var(--st-muted); }
+
+/* Balance impact: old and new CP and difficulty of unsaved edits, scored in a worker. */
+body.studio-body .ce-impact {
+  margin-bottom: var(--studio-gap-3);
+  padding: var(--studio-gap-2) var(--studio-gap-3);
+  border: 1px solid var(--st-border);
+  border-radius: var(--studio-radius);
+  background: var(--st-surface);
+  max-width: 900px;
+}
+body.studio-body .ce-impact-summary { cursor: pointer; font-weight: 700; }
+body.studio-body .ce-impact.is-working .ce-impact-summary { color: var(--st-muted); }
+body.studio-body .ce-impact.is-error .ce-impact-summary { color: var(--st-bad); }
+body.studio-body .ce-impact-hint { margin-top: var(--studio-gap-1); color: var(--st-muted); }
+body.studio-body .ce-impact-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--studio-gap-2) var(--studio-gap-4);
+  margin-top: var(--studio-gap-2);
+}
+body.studio-body .ce-impact-group,
+body.studio-body .ce-impact-crossings { min-width: 0; }
+body.studio-body .ce-impact-group-title { color: var(--st-muted); margin-bottom: var(--studio-gap-1); }
+body.studio-body .ce-impact-crossing { color: var(--st-accent); white-space: nowrap; }
+body.studio-body .ce-impact-table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+body.studio-body .ce-impact-table th {
+  color: var(--st-muted);
+  font-weight: 400;
+  text-align: right;
+  padding: 0 var(--studio-gap-2);
+}
+body.studio-body .ce-impact-table th:first-child { text-align: left; padding-left: 0; }
+body.studio-body .ce-impact-table td { padding: 1px var(--studio-gap-2); white-space: nowrap; }
+body.studio-body .ce-impact-name {
+  max-width: 180px;
+  padding-left: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.studio-body .ce-impact-value { text-align: right; }
+body.studio-body .ce-impact-delta { margin-left: var(--studio-gap-1); }
+body.studio-body .ce-impact-delta.is-up { color: var(--st-good); }
+body.studio-body .ce-impact-delta.is-down { color: var(--st-bad); }
+body.studio-body .ce-impact-more { color: var(--st-muted); }
+/* Phones: the entry list sits above the form so the form and the impact panel get the width. */
+@media (max-width: 700px) {
+  body.studio-body .ce-body { flex-direction: column; }
+  body.studio-body .ce-list-pane {
+    width: auto;
+    max-height: 30vh;
+    border-right: none;
+    border-bottom: 1px solid var(--st-border);
+  }
+  body.studio-body .ce-form-pane { padding: var(--studio-gap-2); }
+  body.studio-body .ce-form-body { grid-template-columns: 90px minmax(0, 1fr); }
+}

@@ -1,7 +1,8 @@
 // One configured section: its entry list on the left and the selected entry's form on the right.
 import { RenderCardLimits } from './cardLimitsBadge.js';
 import { LoadEntries } from './contentEntries.js';
-import { El } from './dom.js';
+import { FillTemplate } from '../../../src/model/textTemplate.js';
+import { Button, El } from './dom.js';
 import { EntryList } from './entryList.js';
 import { CloneJson, GetFieldValue, SetFieldValue } from './fieldPaths.js';
 import { RenderField } from './fieldRenderers.js';
@@ -10,6 +11,7 @@ import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
 import { FeaturePanels } from './mechanics/featurePanels.js';
 import { SuggestionLists } from './suggestionLists.js';
+import { UsersSummary } from './whereUsedPanel.js';
 
 const CHECKBOX_TYPE = 'checkbox';
 const SCOPE_JOIN = '|';
@@ -18,8 +20,21 @@ export class ContentSection
 {
     // `config` is one resolved section; `panes` holds list, form, scroller and suggestions.
     // `problems` is the editor's FieldProblems; `sections` lets option sources name a section.
-    constructor({ config, fieldSets, store, panes, ui, renderers, problems, sections })
+    constructor({
+        config,
+        fieldSets,
+        store,
+        panes,
+        ui,
+        renderers,
+        problems,
+        sections,
+        whereUsed,
+        setStatus,
+    })
     {
+        this.whereUsed = whereUsed;
+        this.setStatus = setStatus;
         this.config = config;
         this.fieldSets = fieldSets;
         this.store = store;
@@ -87,6 +102,74 @@ export class ContentSection
     Filter(text)
     {
         this.list.Filter(text, this.entries, this.selected);
+    }
+
+    // Selects the entry with `key`; false when this section has none.
+    SelectKey(key)
+    {
+        const entry = this.entries.find((candidate) => candidate.key === key);
+        if (!entry)
+        {
+            return false;
+        }
+        this.Select(entry);
+        return true;
+    }
+
+    // Refused while saved files still name the entry; otherwise removed until Save writes it.
+    async Delete(entry)
+    {
+        if (this.deleting)
+        {
+            return;
+        }
+        this.deleting = true;
+        try
+        {
+            await this.DeleteUnused(entry);
+        }
+        finally
+        {
+            this.deleting = false;
+        }
+    }
+
+    async DeleteUnused(entry)
+    {
+        const { text } = this.whereUsed;
+        const uses = await this.store.api.WhereUsed(entry.UsageId(), entry);
+        const words = {
+            name: entry.Label(),
+            users: UsersSummary(uses, this.whereUsed),
+        };
+        if (uses.length > 0)
+        {
+            this.setStatus(FillTemplate(text.deleteRefused, words), true);
+            return;
+        }
+        entry.Remove();
+        this.selected = null;
+        await this.Open();
+        this.setStatus(FillTemplate(text.deleted, words));
+    }
+
+    DeleteButton(entry)
+    {
+        if (!entry.Remove)
+        {
+            return null;
+        }
+        const { delete: label, deleteTitle } = this.whereUsed.text;
+        const onDelete = () => this.Delete(entry).catch((error) =>
+        {
+            this.setStatus(error.message, true);
+        });
+        return Button(
+            label,
+            this.whereUsed.classes.delete,
+            onDelete,
+            deleteTitle,
+        );
     }
 
     Select(entry)
@@ -218,6 +301,7 @@ export class ContentSection
             El('span', { className: this.classes.formKey, text: entry.key }),
             this.limitsHost,
             this.JsonToggle(),
+            this.DeleteButton(entry),
         ]);
     }
 
@@ -241,6 +325,7 @@ export class ContentSection
     RenderForm()
     {
         const entry = this.selected;
+        this.panes.whereUsed.Show(entry);
         if (!entry)
         {
             this.Leave();

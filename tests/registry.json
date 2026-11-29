@@ -362,6 +362,50 @@
       ]
     }
   ],
+  "runner": {
+    "$note": {
+      "discovery": "How tests/run-node.mjs and tools/test-registry.mjs find test files: the file suffix, folders never walked, and the dot-folders walked anyway. Hand-edited; a refresh keeps the whole runner block.",
+      "shardLimitMinutes": "Minutes one discovered shard may run before it is stopped and its output printed, so a hung test is named before the CI job timeout cuts it silently.",
+      "windowsTestConcurrency": "Test files node --test runs at once on Windows, so simulation files that spawn CPU-heavy processes stay inside their own deadlines.",
+      "lanes": "Closed file lists, each file with its reason. A listed file that is gone fails tests/run-node-lanes.test.mjs."
+    },
+    "discovery": {
+      "suffix": ".test.mjs",
+      "skipDirs": [
+        "node_modules",
+        "dist",
+        "build",
+        "scratch"
+      ],
+      "keptDotDirs": [
+        ".github"
+      ]
+    },
+    "shardLimitMinutes": 15,
+    "windowsTestConcurrency": 4,
+    "lanes": {
+      "$note": {
+        "slow": "Too slow for the dev pull-request gate; ci.yml runs them at the functional stage (--slow-only, or one Windows job each).",
+        "isolatedTiming": "Assert wall-clock limits, so each runs alone before its shard's parallel batch.",
+        "elsewhere": "Never spawned by the discovered lane: run-node.mjs calls them itself, or ci.yml runs them as their own job."
+      },
+      "slow": {
+        "tests/balance-doc.test.mjs": "regenerates the full 300-seed tools/balance.mjs report",
+        "tests/runsim-report-flags.test.mjs": "spawns tools/runsim.mjs fleets for each report flag",
+        "tests/simbot-decisions.test.mjs": "runs tools/measure-classes.mjs --check against runsim",
+        "tests/simrun-loop.test.mjs": "runs tools/measure-classes.mjs --check against runsim"
+      },
+      "isolatedTiming": {
+        "tests/seed-driven-schedule-and-perf.test.mjs": "measures the cold 60-card Blacksmith picker against its 250ms limit",
+        "tests/upgrade-tags-and-perf.test.mjs": "measures the 60-card Blacksmith picker against its 500ms limit"
+      },
+      "elsewhere": {
+        "tests/confirmation-modal.test.mjs": "exports runConfirmationModalContract(); check 76 in tests/run-node.mjs calls it",
+        "tests/card-removal-flick.test.mjs": "exports runCardRemovalFlickTests(); tests/run-node.mjs calls it in the core lane",
+        "tools/bundle.test.mjs": "runs the real bundler against temporary checkouts for several minutes; ci.yml runs it as its own job, `parse-gate`"
+      }
+    }
+  },
   "files": {
     "docs/tag-model/tools/bands.test.mjs": {
       "category": "rewards",
@@ -1115,6 +1159,14 @@
         "armour with attribute grants states the rating and spells out each attribute": true,
         "armour with only a Poise value says just that": true,
         "armour with no concrete effect shows its authored flavour, never rank or points": true
+      }
+    },
+    "tests/armoury-character-spacing.test.mjs": {
+      "category": "gear",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a hidden portrait pane is never shown by a stronger display rule": true
       }
     },
     "tests/armoury-class-card.test.mjs": {
@@ -2807,6 +2859,15 @@
         "resizing a face re-fits it and never swaps in the Inspect text": true,
         "a scoped rules font reduction refits the same face, then restores the normal fit": true,
         "phone rules retain their existing readable floor when a hand or reward surface also reduces type": true
+      }
+    },
+    "tests/card-face-ink-contrast.test.mjs": {
+      "category": "cards",
+      "$note": "Card body ink reads on the panel fill in every colour theme.",
+      "on": true,
+      "tests": {
+        "card body ink is readable on the card panel fill in every palette": true,
+        "every card face prints its rules text in the card ink token over a filled panel": true
       }
     },
     "tests/card-face-observer.test.mjs": {
@@ -6704,6 +6765,19 @@
         "sfx: the recipe, family and tier tables deep-equal their authored JSON; aliases share one frozen row": true
       }
     },
+    "tests/content-editor-balance-impact.test.mjs": {
+      "category": "content",
+      "$note": "The Balance impact panel scores content with the same steps as the combat-power report.",
+      "on": true,
+      "tests": {
+        "every subject names a known kind, real files and configured metrics": true,
+        "saved content scores the same CP and rank as the generated combat-power table": true,
+        "unchanged content shows no change": true,
+        "raising a card effect raises its CP and lists the rank crossing": true,
+        "an enemy card edit moves the deck CP of every enemy that plays it": true,
+        "pre-scored groups compare the same way, for changes scored outside the editor": true
+      }
+    },
     "tests/content-editor-card-limits.test.mjs": {
       "category": "content",
       "$note": "The Game content card counter: plain counts without a cap, red with the reason past one.",
@@ -6840,6 +6914,22 @@
         "two saves from the same opened text: the first writes, the second is stale": true
       }
     },
+    "tests/content-editor-ship.test.mjs": {
+      "category": "content",
+      "$note": "Studio change list and Ship: one row per changed field since dev, and a ship that refuses on a",
+      "on": true,
+      "tests": {
+        "the change list names each changed field with its old and new value": true,
+        "a file that no longer parses is listed with its error, not dropped": true,
+        "ship refuses when the check fails and never runs the ship script": true,
+        "ship refuses while a save is in flight or another ship runs": true,
+        "the ship route streams the script lines and finds the pull request link": true,
+        "a failed ship script ends the job with its exit code": true,
+        "RunShipScript runs the configured script with the title and reads both streams": true,
+        "a title written like a flag reaches ship as a plain title": true,
+        "the dry-run variable makes the ship script only list its edits": true
+      }
+    },
     "tests/content-editor-store.test.mjs": {
       "category": "content",
       "$note": "The Game content store: saves run one at a time and never lose an edit made while one is pending.",
@@ -6854,12 +6944,46 @@
         "a file that fails to parse stays unloaded, so the next Load reads it again": true
       }
     },
+    "tests/content-editor-string-usage.test.mjs": {
+      "category": "content",
+      "$note": "The scan behind the Wording section's token flags: which uiStrings ids code names and the",
+      "on": true,
+      "tests": {
+        "calls are read with their tokens; spreads and variables mark the call open": true,
+        "the real source tree yields usage for ids in uiStrings.csv": true
+      }
+    },
     "tests/content-editor-unused-key.test.mjs": {
       "category": "content",
       "$note": "Adding map rows twice before renaming them gives each a fresh key, keeping entered values.",
       "on": true,
       "tests": {
         "each added row gets a key no other row uses, and entered values are kept": true
+      }
+    },
+    "tests/content-editor-usage.test.mjs": {
+      "category": "content",
+      "$note": "Where used: which saved entries name an id, the per-file cache, and the /__content/ route.",
+      "on": true,
+      "tests": {
+        "lists every entry that names an id, by value, prefix or key, never itself": true,
+        "keeps a file cached until it changes or is forgotten": true,
+        "the usage route answers, refuses a missing id and sees a save at once": true
+      }
+    },
+    "tests/content-editor-wording.test.mjs": {
+      "category": "content",
+      "$note": "The Wording section's pure parts: CSV saves that change only edited cells, the copy lint,",
+      "on": true,
+      "tests": {
+        "the real uiStrings.csv round-trips byte for byte and has every configured column": true,
+        "an edit re-encodes only that cell and keeps comments and line endings": true,
+        "a line break is written as \\n inside quotes and reads back the same": true,
+        "the save check keeps a CSV as sent and refuses a row of the wrong width": true,
+        "the copy rules from wording.json catch dashes, long labels and wordy sentences": true,
+        "the token preview fills sampled tokens and leaves the rest marked": true,
+        "a blank cell inherits from the row it extends": true,
+        "flags name a token code does not pass and one no form uses; open calls are skipped": true
       }
     },
     "tests/content-expansion-equipment.test.mjs": {
@@ -8512,6 +8636,16 @@
         "content validation refuses a malformed deck-rules table by name": true,
         "a save whose sideboard repeats an owned id is refused at the load door": true,
         "two set-aside basics on one retired slot are refused at the load door": true
+      }
+    },
+    "tests/deck-view-damage-parity.test.mjs": {
+      "category": "cards",
+      "$note": "Playtest 2026-11-28: View Deck and the combat hand price a card with one calculation.",
+      "on": true,
+      "tests": {
+        "every Starseer starter damage card reads the same in View Deck and in combat": true,
+        "a Necrotic spell face takes its element stage only for a Core holder": true,
+        "a mixed physical and magic Necrotic face splits after the element stage, as combat does": true
       }
     },
     "tests/default-combat-perspective.test.mjs": {
@@ -13206,6 +13340,19 @@
         "late errors from a replaced thumbnail cannot consume the next live artwork fallback": true
       }
     },
+    "tests/merchant-shrine-spacing.test.mjs": {
+      "category": "rewards",
+      "$note": "Merchant and Shrine spacing (playtest 2026-11-28): panels are as tall as their content, the",
+      "on": true,
+      "tests": {
+        "merchant row height with no slack matches the old five-row rule": true,
+        "a shrunken frame keeps the rows it had at full height": true,
+        "shelf CSS spacing comes from the same config as the row height": true,
+        "merchantRows carries a $note in source that never reaches the game": true,
+        "failed scene and portrait art hide their figure": true,
+        "merchant and shrine panels size to content and keep the status on the title line": true
+      }
+    },
     "tests/midcombat-reload.test.mjs": {
       "category": "combat",
       "$note": "SPEC §9 M2 — \"reload restores exactly\" and \"abandoning mid-combat restarts",
@@ -13375,6 +13522,7 @@
       "on": true,
       "tests": {
         "shared modal head/foot and modal screens tighten spacing": true,
+        "desktop density does not pad the shared modal head and foot back out": true,
         "card reward confirms in a modal, not an inline section": true
       }
     },
@@ -13968,6 +14116,15 @@
         "evaluateRow / budgetFailed: only a gated row over +25% (or missing) fails": true,
         "size budget table: the owner's numbers and gates": true,
         "size-budget: formatRow prints the SIZE line shape": true
+      }
+    },
+    "tests/phone-map-bar.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "no map.css rule hides the map bottom bar row": true,
+        "the map Enter button grows and wraps a long node name": true
       }
     },
     "tests/physical-damage-scale-2026-11-18.test.mjs": {
@@ -15738,6 +15895,16 @@
         "first doors vary across 50 seeds: no card in more than 35% of doors, 45+ distinct cards": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
+    "tests/reward-door-title.test.mjs": {
+      "category": "rewards",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a treasure chest door has its own title, not the victory one": true,
+        "a combat door without a receipt keeps the default title": true,
+        "a won fight receipt still heads the door": true
+      }
+    },
     "tests/reward-header-cinders.test.mjs": {
       "category": "rewards",
       "$note": "A won fight's cinders reach the header as the reward door opens (the header and the spoils strip agree).",
@@ -15862,6 +16029,7 @@
         "the rank-up is not a tile in the card strip": true,
         "Confirm claims the cards, then opens the rank-up step, then leaves the door": true,
         "closing the rank-up picker declines it and the chain goes on": true,
+        "Skip over a chosen card, then a failed rank-up claim, leaves nothing drawn as chosen": true,
         "a reload after the cards goes straight to the rank-up step": true,
         "Skip leaves the cards and still offers the rank-up step": true
       }
@@ -16290,6 +16458,30 @@
         "only the price keys move: the pinned chances and uses stay as saved": true
       }
     },
+    "tests/score-studio-card-templates.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "the template file lives in the Studio save folder": true,
+        "a template keeps mechanics only and drops the id, the name, `_` flags and  + …": true,
+        "Save as template stores a named template under its type and leaves the card untouched": true,
+        "an empty or overlong name stores nothing and names the problem": true,
+        "a taken name asks first; Cancel stores nothing and Replace keeps the id with the new  + …": true,
+        "template ids are template.<slug> and stay unique": true,
+        "a card from a template gets a fresh id, Auto-name on, New card defaults and equal  + …": true,
+        "copy, not linked: editing or replacing a template never changes a card made from it": true,
+        "rename keeps the id and content and refuses an empty or taken name; delete removes one": true,
+        "templates group by card type, attacks first, names sorted": true,
+        "missing art layers are reported, layers are never copied": true,
+        "export then import round-trips the templates": true,
+        "importing clashing names numbers them and every imported template gets a fresh id": true,
+        "a broken file changes nothing and names its first problem": true,
+        "import keeps only template card fields": true,
+        "a stored file that fails the checks is held whole: none load, Save writes it back": true,
+        "a numbered import name stays within the name limit": true
+      }
+    },
     "tests/score-studio-deck-catalog.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -16422,6 +16614,7 @@
         "studio save hook: a file carries its own kind; SS-004 templates register without one  + …": true,
         "studio save: a loaded file whose kind is not the registered kind is refused": true,
         "studio save: once Keep my draft or Use the saved file is chosen, the next load asks nothing": true,
+        "studio save: a draft whose templates differ from the saved file asks before it applies": true,
         "studio save: a failed save gives a plain message, and the full detail": true,
         "studio save: an edit made while a save is in flight stays Draft and is sent next time": true,
         "studio save: deleting a saved card back to the game baseline still counts as unsaved": true,
@@ -16721,6 +16914,21 @@
         "active run capabilities win over a future new-game choice": true,
         "both standalone and in-run overlay settings receive the active profile context": true,
         "the flask setting is filed under the Interface window, section Map & HUD, not Rewards": true
+      }
+    },
+    "tests/settings-compact-rows.test.mjs": {
+      "category": "ui",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "settings row hint: ${hintCase.name}": true,
+        "steady status lines are visually hidden, event lines stay drawn": true,
+        "MarkStatusEvent sets and clears the event marker": true,
+        "fullscreen and art status events are marked so they stay drawn": true,
+        "an unsupported fullscreen row draws its reason on first render": true,
+        "renderSettings watches row hints and stops watching on cleanup": true,
+        "phone choice rows keep label and choices on one line": true,
+        "fullscreen status lines read their words from uiStrings": true
       }
     },
     "tests/settings-default-choice.test.mjs": {
@@ -18034,7 +18242,7 @@
       "$note": "",
       "on": true,
       "tests": {
-        "card body rules text uses the dark ink from card-layout.json": true,
+        "card body rules text uses the dark card ink token from card-layout.json": true,
         "combat stage omits the 64px Card placeholder and hides failed backdrop images": true
       }
     },
@@ -18509,7 +18717,11 @@
         "file, test and category switches give the selection the runner uses": true,
         "skip patterns never share a run with a file whose enabled test they would hide": true,
         "the run plan lists switched-off files and gives partial batches their own skips": true,
-        "the committed registry lists the engine suite and every file has a switch": true
+        "the committed registry lists the engine suite and every file has a switch": true,
+        "runner settings read discovery, limits and lanes from the registry block": true,
+        "discovery walks and matches files the way the runner settings say": true,
+        "a missing or malformed runner block fails loudly instead of running defaults": true,
+        "the committed registry carries a readable runner block": true
       }
     },
     "tests/tier-unlocks-and-upgrade-tags.test.mjs": {
@@ -19282,7 +19494,7 @@
         "the cinders line comes from the receipt, never from the live purse": true,
         "Add to deck, Send to library and a relic Confirm leave without a second Continue press": true,
         "a weapon keeps the review foot (Equip now / Continue)": true,
-        "Skip then \"Leave it\" is two clicks": true,
+        "Skip leaves the victory door in one click": true,
         "points to spend: the strip offers a compact control that opens the level-up modal and never blocks the choice": true,
         "a receipt without an offer still mounts the receipt screen, with the cinders line and a Continue": true
       }
