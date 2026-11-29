@@ -7609,6 +7609,15 @@
         "a single load is shown": true
       }
     },
+    "tests/content-editor-map-parity.test.mjs": {
+      "category": "content",
+      "$note": "Every map field in contentEditor.json without the newer map options draws as it did before them.",
+      "on": true,
+      "tests": {
+        "the baseline covers every map field that uses none of the newer options": true,
+        "each plain map field draws the same tree as before the newer options": true
+      }
+    },
     "tests/content-editor-mechanics.test.mjs": {
       "category": "content",
       "$note": "Score Studio's Mechanics sections: the feature field builders, the panels' pure helpers and the",
