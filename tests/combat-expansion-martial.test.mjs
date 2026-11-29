@@ -13,7 +13,9 @@ import { previewAvoidance } from '../src/engine/combatAvoidance.js';
 import { applyStatusPressure } from '../src/engine/combatStatusControl.js';
 import { createCombat, previewCard } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
-import { combatExpansionMartialTables } from '../src/content/generated/combatExpansionMartialTables.js';
+import {
+  combatExpansionMartialTables,
+} from '../src/content/generated/combatExpansionMartialTables.js';
 import { readFileSync } from 'node:fs';
 
 // These checks read the authored card numbers, so every card keeps its authored cost and numbers: it opts out of the
@@ -30,7 +32,8 @@ const REPLY_OPS = [
   'poiseDamage',
 ];
 
-// Shipped card numbers are Score Studio's: the reply card keeps its other effects and earns the fixture's amounts.
+// Shipped card numbers are Score Studio's: the reply card keeps its other effects
+// and earns the fixture's amounts.
 function ReplyFixtureDef(cardId, abilityRank)
 {
   const def = resolveCard(registries, { cardId, abilityRank }, 2);
@@ -48,12 +51,15 @@ function ReplyFixtureDef(cardId, abilityRank)
       effects.push({ ...effect, amount: REPLY_FIXTURE.conditionalAmount });
     }
   }
-  effects.push({ op: 'damage', target: 'enemy', amount: sourceBase.damage + REPLY_FIXTURE.earnedDamage });
-  effects.push({ op: 'poiseDamage', target: 'enemy', amount: sourceBase.poise + REPLY_FIXTURE.earnedPoise });
+  const earnedDamage = sourceBase.damage + REPLY_FIXTURE.earnedDamage;
+  const earnedPoise = sourceBase.poise + REPLY_FIXTURE.earnedPoise;
+  effects.push({ op: 'damage', target: 'enemy', amount: earnedDamage });
+  effects.push({ op: 'poiseDamage', target: 'enemy', amount: earnedPoise });
   return applyCombatExpansionMartial({ ...def, effects });
 }
 
-// The Poise a reply returns: its configured base plus the damage and Poise it earned above its source base.
+// The Poise a reply returns: its configured base plus the damage and Poise
+// it earned above its source base.
 function ExpectedReplyPoise(cardId)
 {
   return combatExpansionMartialTables.poiseReplies[cardId]
