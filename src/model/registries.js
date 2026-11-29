@@ -625,14 +625,16 @@ function singleBreakBase(authored, stable) {
   if (!base) singleBreakBases.set(authored, (base = deepFreeze({ ...authored, ...authored.singleBreak })));
   return base;
 }
-const gradedBases = new WeakMap();
-function gradedBase(legacyBase, abilityRank, stable) {
-  if (!stable) return deepFreeze(applyAbilityGrade(legacyBase, abilityRank));
+const gradedBasesByRules = new WeakMap();
+function gradedBase(legacyBase, abilityRank, stable, chargeRules) {
+  if (!stable) return deepFreeze(applyAbilityGrade(legacyBase, abilityRank, chargeRules));
+  let gradedBases = gradedBasesByRules.get(chargeRules);
+  if (!gradedBases) gradedBasesByRules.set(chargeRules, (gradedBases = new WeakMap()));
   let byRank = gradedBases.get(legacyBase);
   if (!byRank) gradedBases.set(legacyBase, (byRank = new Map()));
   const key = String(abilityRank);
   let base = byRank.get(key);
-  if (!base) byRank.set(key, (base = deepFreeze(applyAbilityGrade(legacyBase, abilityRank))));
+  if (!base) byRank.set(key, (base = deepFreeze(applyAbilityGrade(legacyBase, abilityRank, chargeRules))));
   return base;
 }
 
@@ -652,7 +654,7 @@ function resolveCardAuthored(registries, instanceOrRef, breakMeterVersion = inst
   const stable = !legacyResolved && definition === sourceDefinition; // only an unchanged registry definition may be memoised on identity
   const legacyBase = breakMeterVersion === 1 && authored.singleBreak ? singleBreakBase(authored, stable) : authored;
   const usesAbilityGrade = Array.isArray(authored.gradeProfiles) && (instanceOrRef.abilityRank !== undefined || instanceOrRef.rank === undefined);
-  const base = usesAbilityGrade ? gradedBase(legacyBase, instanceOrRef.abilityRank, stable) : legacyBase;
+  const base = usesAbilityGrade ? gradedBase(legacyBase, instanceOrRef.abilityRank, stable, CardChargeRules(registries)) : legacyBase;
   const mods = instanceOrRef.mods;
   const profileId = instanceOrRef.profileId;
   const smithingLevel = Number.isInteger(instanceOrRef.smithingLevel) ? instanceOrRef.smithingLevel : 0;
