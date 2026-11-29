@@ -6,9 +6,9 @@ const path = require('node:path');
 const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const config = require('./studioDesktop.json');
 const {
-  Handlers,
-  MergeAndRecord,
-  WriteBaseFiles,
+    Handlers,
+    MergeAndRecord,
+    WriteBaseFiles,
 } = require('./lib/bridge');
 const Server = require('./lib/server');
 const Settings = require('./lib/settings');
@@ -22,251 +22,250 @@ let session = null;
 
 function ReadBundledManifest(snapshotDir)
 {
-  const manifestPath = path.join(path.dirname(snapshotDir), config.assets.manifest);
-  try
-  {
-    return JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  }
-  catch
-  {
-    return null;
-  }
+    const manifestPath = path.join(path.dirname(snapshotDir), config.assets.manifest);
+    try
+    {
+        return JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    }
+    catch
+    {
+        return null;
+    }
 }
 
 function BundledSnapshot()
 {
-  const override = process.env[config.desktop.snapshotDirEnv];
-  const snapshotDir = override
-    || path.join(path.dirname(process.execPath), config.snapshot.folder);
-  return {
-    snapshotDir,
-    manifest: ReadBundledManifest(snapshotDir),
-  };
+    const override = process.env[config.desktop.snapshotDirEnv];
+    const snapshotDir = override
+        || path.join(path.dirname(process.execPath), config.snapshot.folder);
+    return {
+        snapshotDir,
+        manifest: ReadBundledManifest(snapshotDir),
+    };
 }
 
 function BuildSession()
 {
-  const userDataDir = app.getPath('userData');
-  return {
-    config,
-    userDataDir,
-    settings: Settings.ReadSettings(userDataDir, config),
-    bundled: BundledSnapshot(),
-    paths: {
-      workspace: path.join(userDataDir, config.desktop.workspaceFolder),
-      snapshots: path.join(userDataDir, config.desktop.snapshotsFolder),
-    },
-    dialog,
-    shell,
-    restart: RestartAndReload,
-  };
+    const userDataDir = app.getPath('userData');
+    return {
+        config,
+        userDataDir,
+        settings: Settings.ReadSettings(userDataDir, config),
+        bundled: BundledSnapshot(),
+        paths: {
+            workspace: path.join(userDataDir, config.desktop.workspaceFolder),
+            snapshots: path.join(userDataDir, config.desktop.snapshotsFolder),
+        },
+        dialog,
+        shell,
+        restart: RestartAndReload,
+    };
 }
 
 function RecordBundled(manifest)
 {
-  const { snapshotDir } = session.bundled;
-  const known = manifest || {};
-  session.settings.channel = known.channel || session.settings.channel;
-  session.settings.installed =
-  {
-    version: known.version || '',
-    commit: known.commit || '',
-    channel: session.settings.channel,
-    builtAt: known.builtAt || '',
-    snapshotDir,
-  };
-  Settings.WriteSettings(session.userDataDir, config, session.settings);
+    const { snapshotDir } = session.bundled;
+    const known = manifest || {};
+    session.settings.channel = known.channel || session.settings.channel;
+    session.settings.installed = {
+        version: known.version || '',
+        commit: known.commit || '',
+        channel: session.settings.channel,
+        builtAt: known.builtAt || '',
+        snapshotDir,
+    };
+    Settings.WriteSettings(session.userDataDir, config, session.settings);
 }
 
 function BundledIsNewer(manifest)
 {
-  const { installed } = session.settings;
-  if (!manifest || manifest.commit === installed.commit)
-  {
-    return false;
-  }
-  return !installed.builtAt || manifest.builtAt > installed.builtAt;
+    const { installed } = session.settings;
+    if (!manifest || manifest.commit === installed.commit)
+    {
+        return false;
+    }
+    return !installed.builtAt || manifest.builtAt > installed.builtAt;
 }
 
 function RecordBundledCommit(manifest)
 {
-  session.settings.bundledCommit = manifest ? manifest.commit : '';
-  Settings.WriteSettings(session.userDataDir, config, session.settings);
+    session.settings.bundledCommit = manifest ? manifest.commit : '';
+    Settings.WriteSettings(session.userDataDir, config, session.settings);
 }
 
 // Only a newly run installer merges its snapshot in (keeping the user's edits); an
 // in-app update to another build is not undone by the older bundled one on the next launch.
 function SyncBundledSnapshot()
 {
-  const { workspace } = session.paths;
-  const { snapshotDir, manifest } = session.bundled;
-  const isNewInstaller = Boolean(manifest) && manifest.commit !== session.settings.bundledCommit;
-  const fileList = Workspace.ListSnapshotFiles(snapshotDir, config.snapshot.fileList);
-  if (!Workspace.IsRepoFolder(workspace, config.repoMarkers))
-  {
-    Workspace.SeedWorkspace(snapshotDir, fileList, workspace);
-    RecordBundled(manifest);
-    WriteBaseFiles(session, fileList);
+    const { workspace } = session.paths;
+    const { snapshotDir, manifest } = session.bundled;
+    const isNewInstaller = Boolean(manifest) && manifest.commit !== session.settings.bundledCommit;
+    const fileList = Workspace.ListSnapshotFiles(snapshotDir, config.snapshot.fileList);
+    if (!Workspace.IsRepoFolder(workspace, config.repoMarkers))
+    {
+        Workspace.SeedWorkspace(snapshotDir, fileList, workspace);
+        RecordBundled(manifest);
+        WriteBaseFiles(session, fileList);
+        RecordBundledCommit(manifest);
+        return;
+    }
+    if (isNewInstaller && BundledIsNewer(manifest))
+    {
+        MergeAndRecord(session, manifest, { snapshotDir, fileList });
+    }
     RecordBundledCommit(manifest);
-    return;
-  }
-  if (isNewInstaller && BundledIsNewer(manifest))
-  {
-    MergeAndRecord(session, manifest, { snapshotDir, fileList });
-  }
-  RecordBundledCommit(manifest);
 }
 
 function ActiveRoot()
 {
-  const { mode, repoFolder } = session.settings;
-  const repoOk = mode === MODE_REPO && Workspace.IsRepoFolder(repoFolder, config.repoMarkers);
-  if (mode === MODE_REPO && !repoOk)
-  {
-    console.error('Repo mode needs a valid linked folder; using the workspace.');
-  }
-  return repoOk ? repoFolder : session.paths.workspace;
+    const { mode, repoFolder } = session.settings;
+    const repoOk = mode === MODE_REPO && Workspace.IsRepoFolder(repoFolder, config.repoMarkers);
+    if (mode === MODE_REPO && !repoOk)
+    {
+        console.error('Repo mode needs a valid linked folder; using the workspace.');
+    }
+    return repoOk ? repoFolder : session.paths.workspace;
 }
 
 async function StartStudio()
 {
-  const root = ActiveRoot();
-  if (root === session.paths.workspace)
-  {
-    Server.FetchArtInBackground(root, config);
-  }
-  const started = await Server.StartServer(root, config);
-  session.origin = new URL(started.url).origin;
-  session.activeRoot = root;
-  return started.url;
+    const root = ActiveRoot();
+    if (root === session.paths.workspace)
+    {
+        Server.FetchArtInBackground(root, config);
+    }
+    const started = await Server.StartServer(root, config);
+    session.origin = new URL(started.url).origin;
+    session.activeRoot = root;
+    return started.url;
 }
 
 // Each root gets its own storage, so drafts from one root never load into another.
 function PartitionFor(root)
 {
-  const digest = crypto.createHash('sha256').update(path.resolve(root)).digest('hex');
-  const { partitionPrefix, partitionHashLength } = config.desktop;
-  return `${partitionPrefix}${digest.slice(0, partitionHashLength)}`;
+    const digest = crypto.createHash('sha256').update(path.resolve(root)).digest('hex');
+    const { partitionPrefix, partitionHashLength } = config.desktop;
+    return `${partitionPrefix}${digest.slice(0, partitionHashLength)}`;
 }
 
 async function RestartAndReload()
 {
-  const previousRoot = session.activeRoot;
-  const url = await StartStudio();
-  if (!mainWindow)
-  {
-    return;
-  }
-  if (session.activeRoot === previousRoot)
-  {
-    await mainWindow.loadURL(url);
-    return;
-  }
-  const oldWindow = mainWindow;
-  await OpenWindow(url);
-  oldWindow.destroy();
+    const previousRoot = session.activeRoot;
+    const url = await StartStudio();
+    if (!mainWindow)
+    {
+        return;
+    }
+    if (session.activeRoot === previousRoot)
+    {
+        await mainWindow.loadURL(url);
+        return;
+    }
+    const oldWindow = mainWindow;
+    await OpenWindow(url);
+    oldWindow.destroy();
 }
 
 function OpenExternalIfAllowed(url)
 {
-  let scheme = '';
-  try
-  {
-    scheme = new URL(url).protocol;
-  }
-  catch
-  {
-    return;
-  }
-  if (config.desktop.externalLinkSchemes.includes(scheme))
-  {
-    shell.openExternal(url);
-  }
+    let scheme = '';
+    try
+    {
+        scheme = new URL(url).protocol;
+    }
+    catch
+    {
+        return;
+    }
+    if (config.desktop.externalLinkSchemes.includes(scheme))
+    {
+        shell.openExternal(url);
+    }
 }
 
 function GuardNavigation(window)
 {
-  const isOurs = (url) => new URL(url).origin === session.origin;
-  window.webContents.on('will-navigate', (event, url) =>
-  {
-    if (!isOurs(url))
+    const isOurs = (url) => new URL(url).origin === session.origin;
+    window.webContents.on('will-navigate', (event, url) =>
     {
-      event.preventDefault();
-    }
-  });
-  window.webContents.setWindowOpenHandler(({ url }) =>
-  {
-    if (!isOurs(url))
+        if (!isOurs(url))
+        {
+            event.preventDefault();
+        }
+    });
+    window.webContents.setWindowOpenHandler(({ url }) =>
     {
-      OpenExternalIfAllowed(url);
-    }
-    return { action: 'deny' };
-  });
+        if (!isOurs(url))
+        {
+            OpenExternalIfAllowed(url);
+        }
+        return { action: 'deny' };
+    });
 }
 
 async function OpenWindow(url)
 {
-  mainWindow = new BrowserWindow({
-    width: config.desktop.window.width,
-    height: config.desktop.window.height,
-    title: LOADING_TITLE,
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: false,
-      partition: PartitionFor(session.activeRoot),
-    },
-  });
-  const window = mainWindow;
-  GuardNavigation(window);
-  window.on('closed', () =>
-  {
-    if (mainWindow === window)
+    mainWindow = new BrowserWindow({
+        width: config.desktop.window.width,
+        height: config.desktop.window.height,
+        title: LOADING_TITLE,
+        webPreferences: {
+            preload: path.join(__dirname, 'preload.js'),
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: false,
+            partition: PartitionFor(session.activeRoot),
+        },
+    });
+    const window = mainWindow;
+    GuardNavigation(window);
+    window.on('closed', () =>
     {
-      mainWindow = null;
-    }
-  });
-  await mainWindow.loadURL(url);
+        if (mainWindow === window)
+        {
+            mainWindow = null;
+        }
+    });
+    await mainWindow.loadURL(url);
 }
 
 function RegisterHandlers()
 {
-  const handlers = Handlers(session);
-  Object.entries(config.desktop.ipc).forEach(([name, channel]) =>
-  {
-    ipcMain.handle(channel, (event, ...args) => handlers[name](...args));
-  });
+    const handlers = Handlers(session);
+    Object.entries(config.desktop.ipc).forEach(([name, channel]) =>
+    {
+        ipcMain.handle(channel, (event, ...args) => handlers[name](...args));
+    });
 }
 
 async function Boot()
 {
-  session = BuildSession();
-  fs.mkdirSync(session.paths.snapshots, { recursive: true });
-  RegisterHandlers();
-  try
-  {
-    SyncBundledSnapshot();
-  }
-  catch (error)
-  {
-    // The merge rolled itself back; open the Studio on the workspace as it was.
-    console.error(`Bundled snapshot sync failed: ${error.message}`);
-  }
-  try
-  {
-    await OpenWindow(await StartStudio());
-  }
-  catch (error)
-  {
-    dialog.showErrorBox(config.appName, error.message);
-    app.quit();
-  }
+    session = BuildSession();
+    fs.mkdirSync(session.paths.snapshots, { recursive: true });
+    RegisterHandlers();
+    try
+    {
+        SyncBundledSnapshot();
+    }
+    catch (error)
+    {
+        // The merge rolled itself back; open the Studio on the workspace as it was.
+        console.error(`Bundled snapshot sync failed: ${error.message}`);
+    }
+    try
+    {
+        await OpenWindow(await StartStudio());
+    }
+    catch (error)
+    {
+        dialog.showErrorBox(config.appName, error.message);
+        app.quit();
+    }
 }
 
 app.whenReady().then(Boot);
 app.on('window-all-closed', () => app.quit());
 app.on('before-quit', () =>
 {
-  Server.StopServer();
+    Server.StopServer();
 });

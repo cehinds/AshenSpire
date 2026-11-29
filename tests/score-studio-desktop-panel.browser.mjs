@@ -130,7 +130,10 @@ async function checkRows(page)
     const rowText = await page.locator(Selector.rows).allInnerTexts();
     assert.equal(rowText.length, 6, 'version, channel, update, mode, repo and edits rows');
     assert.match(rowText[0], /0\.7\.5\.315 · dev/);
-    assert.match(await page.locator(`${Selector.rows} >> nth=0`).getAttribute('title'), /abc1234def/);
+    assert.match(
+        await page.locator(`${Selector.rows} >> nth=0`).getAttribute('title'),
+        /abc1234def/,
+    );
     assert.match(rowText[2], /Not checked/);
     assert.equal(await page.locator(Selector.copyButton).isDisabled(), false);
     const overflow = await page.evaluate(
@@ -143,7 +146,10 @@ async function checkUpdateAndCopy(page)
 {
     await page.locator(Selector.updateButton).click();
     await page.locator(Selector.confirmYes).waitFor({ state: 'visible' });
-    assert.match(await page.locator('.desktop-question').innerText(), /Update to dev 0\.7\.5\.320\?/);
+    assert.match(
+        await page.locator('.desktop-question').innerText(),
+        /Update to dev 0\.7\.5\.320\?/,
+    );
     await page.locator(Selector.confirmYes).click();
     await page.locator('.desktop-note').waitFor();
     assert.match(await page.locator('.desktop-note').innerText(), /Kept your 2 edited files/);
@@ -168,7 +174,10 @@ async function checkModeConfirm(page)
 async function checkRejectedApply(browser, url)
 {
     const { page } = await bootPage(browser, url, Viewport.desktop, true);
-    await page.evaluate(() => { window.__rejectApply = true; });
+    await page.evaluate(() =>
+    {
+        window.__rejectApply = true;
+    });
     await openPanel(page);
     await page.locator(Selector.updateButton).click();
     await page.locator(Selector.confirmYes).click();

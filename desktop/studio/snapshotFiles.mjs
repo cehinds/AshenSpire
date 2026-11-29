@@ -11,49 +11,49 @@ const HASH_ENCODING = 'hex';
 const TEXT_ENCODING = 'utf8';
 // Static imports, re-exports and import('...') with a relative specifier.
 const IMPORT_PATTERNS = Object.freeze([
-  /(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"](\.[^'"]+)['"]/g,
-  /import\(\s*['"](\.[^'"]+)['"]\s*\)/g,
+    /(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"](\.[^'"]+)['"]/g,
+    /import\(\s*['"](\.[^'"]+)['"]\s*\)/g,
 ]);
 
 function IsUnderRoot(filePath, root)
 {
-  return filePath.startsWith(root + PATH_SEPARATOR);
+    return filePath.startsWith(root + PATH_SEPARATOR);
 }
 
 function IsExcluded(filePath, excludePrefixes)
 {
-  return excludePrefixes.some((prefix) => filePath.startsWith(prefix));
+    return excludePrefixes.some((prefix) => filePath.startsWith(prefix));
 }
 
 export function SelectSnapshotFiles(paths, snapshotConfig)
 {
-  const { roots, rootFiles, exclude } = snapshotConfig;
-  return paths.filter((filePath) =>
-  {
-    if (IsExcluded(filePath, exclude))
+    const { roots, rootFiles, exclude } = snapshotConfig;
+    return paths.filter((filePath) =>
     {
-      return false;
-    }
-    const inRoot = roots.some((root) => IsUnderRoot(filePath, root));
-    return inRoot || rootFiles.includes(filePath);
-  });
+        if (IsExcluded(filePath, exclude))
+        {
+            return false;
+        }
+        const inRoot = roots.some((root) => IsUnderRoot(filePath, root));
+        return inRoot || rootFiles.includes(filePath);
+    });
 }
 
 function RelativeImports(source)
 {
-  return IMPORT_PATTERNS.flatMap((pattern) =>
-  {
-    return [...source.matchAll(pattern)].map((match) => match[1]);
-  });
+    return IMPORT_PATTERNS.flatMap((pattern) =>
+    {
+        return [...source.matchAll(pattern)].map((match) => match[1]);
+    });
 }
 
 function ImportTargets(root, filePath)
 {
-  const source = readFileSync(join(root, filePath), TEXT_ENCODING);
-  return RelativeImports(source).map((specifier) =>
-  {
-    return posix.normalize(posix.join(posix.dirname(filePath), specifier));
-  });
+    const source = readFileSync(join(root, filePath), TEXT_ENCODING);
+    return RelativeImports(source).map((specifier) =>
+    {
+        return posix.normalize(posix.join(posix.dirname(filePath), specifier));
+    });
 }
 
 /**
@@ -62,53 +62,53 @@ function ImportTargets(root, filePath)
  */
 export function AddImportClosure(root, selected, trackedPaths, extensions)
 {
-  const tracked = new Set(trackedPaths);
-  const result = new Set(selected);
-  const queue = [...selected];
-  while (queue.length)
-  {
-    const filePath = queue.pop();
-    if (!extensions.some((extension) => filePath.endsWith(extension)))
+    const tracked = new Set(trackedPaths);
+    const result = new Set(selected);
+    const queue = [...selected];
+    while (queue.length)
     {
-      continue;
+        const filePath = queue.pop();
+        if (!extensions.some((extension) => filePath.endsWith(extension)))
+        {
+            continue;
+        }
+        for (const target of ImportTargets(root, filePath))
+        {
+            if (tracked.has(target) && !result.has(target))
+            {
+                result.add(target);
+                queue.push(target);
+            }
+        }
     }
-    for (const target of ImportTargets(root, filePath))
-    {
-      if (tracked.has(target) && !result.has(target))
-      {
-        result.add(target);
-        queue.push(target);
-      }
-    }
-  }
-  return [...result].sort();
+    return [...result].sort();
 }
 
 export function Sha256Hex(bytes)
 {
-  return createHash(HASH_ALGORITHM).update(bytes).digest(HASH_ENCODING);
+    return createHash(HASH_ALGORITHM).update(bytes).digest(HASH_ENCODING);
 }
 
 export function HashFiles(root, paths)
 {
-  const hashes = {};
-  for (const filePath of [...paths].sort())
-  {
-    hashes[filePath] = Sha256Hex(readFileSync(join(root, filePath)));
-  }
-  return hashes;
+    const hashes = {};
+    for (const filePath of [...paths].sort())
+    {
+        hashes[filePath] = Sha256Hex(readFileSync(join(root, filePath)));
+    }
+    return hashes;
 }
 
 export function BuildManifest(details)
 {
-  const { channel, version, commit, builtAt, shellVersion, asset, sha256, bytes } = details;
-  return {
-    schema: MANIFEST_SCHEMA,
-    channel,
-    version,
-    commit,
-    builtAt,
-    shellVersion,
-    snapshot: { asset, sha256, bytes },
-  };
+    const { channel, version, commit, builtAt, shellVersion, asset, sha256, bytes } = details;
+    return {
+        schema: MANIFEST_SCHEMA,
+        channel,
+        version,
+        commit,
+        builtAt,
+        shellVersion,
+        snapshot: { asset, sha256, bytes },
+    };
 }
