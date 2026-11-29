@@ -540,6 +540,27 @@
         ],
         "shopId": "1:shop1"
       }
+    },
+    "mapsRespectRoutes": {
+      "$note": "Generated act maps keep routes.json: rest depths within restFloorSpread of restFloors and restGap apart, the pre-boss rest, the firstFloor room, shopsPerBranch shops, no elite before minimumThreatFloor, and weighed room draws within tolerance of typeWeights. The real map generator draws each tier's map for each seed.",
+      "check": "mapsRespectRoutes",
+      "category": "map",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "routes": "games/ashenspire/packs/core/routes.json",
+        "seats": "content/source/seats.json"
+      },
+      "criteria": {
+        "profile": "core",
+        "tiers": [
+          1,
+          2,
+          3
+        ],
+        "seeds": 100,
+        "tolerance": 0.03
+      }
     }
   },
   "files": {
