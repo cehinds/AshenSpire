@@ -5,8 +5,9 @@ import { readFileSync } from 'node:fs';
 import { rollUpgradeOptions, upgradeStepRng, UPGRADE_KIND_WEIGHTS, UpgradeRarityOdds, UpgradeCategoryOf, UPGRADE_VENDORS } from '../src/model/cardUpgradeSteps.js';
 import { applyUpgradeSteps, upgradeStepsProblems } from '../src/model/cardUpgrade.js';
 import { combatProfileFor } from '../src/model/combatCardProfile.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
-const cards = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+const cards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const byId = (id) => cards.find((c) => c.id === id);
 const rollMany = (card, applied = [], n = 600, limits = {}) => {
   const out = [];
