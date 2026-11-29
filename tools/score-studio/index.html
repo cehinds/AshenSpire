@@ -1033,51 +1033,50 @@
   <dialog id="decks-modal" class="studio-modal studio-modal-wide">
     <form method="dialog" id="decks-form">
       <div class="modal-head-row">
-        <h3>Custom Decks &amp; Classes</h3>
+        <h3 data-text="dialogs.decks.heading"></h3>
         <span id="decks-active-badge" class="studio-muted"></span>
       </div>
-      <p class="studio-muted">Create custom classes and custom decks, assign decks to any class or set one as the active deck list, and export/load bundles as JSON or save to the repo.</p>
+      <p class="studio-muted" data-text="dialogs.decks.intro"></p>
 
       <div class="decks-modal-columns">
         <div class="decks-col">
-          <h4>Custom Classes</h4>
+          <h4 data-text="dialogs.decks.classes"></h4>
           <div class="modal-form-grid">
-            <label>Class Name<input id="new-class-name" type="text" placeholder="e.g. Ashblade" /></label>
-            <label>Max HP<input id="new-class-hp" type="number" min="20" max="200" value="76" /></label>
-            <label>Tint<input id="new-class-tint" type="color" value="#7aa2f7" /></label>
-            <label>Description<input id="new-class-desc" type="text" placeholder="Short role blurb" /></label>
+            <label data-text="dialogs.decks.className"><input id="new-class-name" type="text" data-text-placeholder="dialogs.decks.classNamePlaceholder" /></label>
+            <label data-text="dialogs.decks.maxHp"><input id="new-class-hp" type="number" min="20" max="200" value="76" /></label>
+            <label data-text="dialogs.decks.tint"><input id="new-class-tint" type="color" value="#7aa2f7" /></label>
+            <label data-text="dialogs.decks.description"><input id="new-class-desc" type="text" data-text-placeholder="dialogs.decks.descriptionPlaceholder" /></label>
           </div>
-          <button id="btn-create-class" type="button" class="s-btn">+ Create Class</button>
+          <button id="btn-create-class" type="button" class="s-btn" data-text="dialogs.decks.createClass"></button>
           <div id="custom-classes-list" class="decks-list"></div>
         </div>
 
         <div class="decks-col">
-          <h4>Custom Decks</h4>
+          <h4 data-text="dialogs.decks.decksHeading"></h4>
           <div class="modal-form-grid">
-            <label>Deck Name<input id="new-deck-name" type="text" placeholder="e.g. Burn Control v1" /></label>
-            <label>Assign to Class
-              <select id="new-deck-class">
-                <option value="">(Unassigned)</option>
+            <label data-text="dialogs.decks.deckName"><input id="new-deck-name" type="text" data-text-placeholder="dialogs.decks.deckNamePlaceholder" /></label>
+            <label data-text="dialogs.decks.assignClass"><select id="new-deck-class">
+                <option value="" data-text="dialogs.decks.unassigned"></option>
               </select>
             </label>
           </div>
           <div class="modal-checks-row">
-            <label class="studio-check"><input id="new-deck-from-filter" type="checkbox" checked /> Populate with current filtered cards</label>
-            <label class="studio-check"><input id="new-deck-set-active" type="checkbox" /> Set as active deck list</label>
+            <label class="studio-check" data-text-end="dialogs.decks.fromFilter"><input id="new-deck-from-filter" type="checkbox" checked /></label>
+            <label class="studio-check" data-text-end="dialogs.decks.setActive"><input id="new-deck-set-active" type="checkbox" /></label>
           </div>
-          <button id="btn-create-deck" type="button" class="s-btn s-btn-primary">+ Create Deck</button>
+          <button id="btn-create-deck" type="button" class="s-btn s-btn-primary" data-text="dialogs.decks.createDeck"></button>
           <div id="custom-decks-list" class="decks-list"></div>
         </div>
       </div>
 
       <div class="modal-actions modal-actions-split">
         <div class="modal-actions-left">
-          <button id="btn-decks-export-json" type="button" class="s-btn">Export Bundle JSON</button>
-          <label class="s-btn s-file-btn">Load JSON…<input id="input-decks-load-json" type="file" accept=".json,application/json" hidden /></label>
-          <button id="btn-decks-save-repo" type="button" class="s-btn" title="Save custom decks, classes, and edited lists to content/source/studioDecks.json">Save to Repo</button>
+          <button id="btn-decks-export-json" type="button" class="s-btn" data-text="dialogs.decks.exportJson"></button>
+          <label class="s-btn s-file-btn" data-text="dialogs.decks.loadJson"><input id="input-decks-load-json" type="file" accept=".json,application/json" hidden /></label>
+          <button id="btn-decks-save-repo" type="button" class="s-btn" data-text-title="dialogs.decks.saveRepoTip" data-text="dialogs.decks.saveRepo"></button>
         </div>
         <div class="modal-actions-right">
-          <button value="cancel" class="s-btn">Close</button>
+          <button value="cancel" class="s-btn" data-text="dialogs.decks.close"></button>
         </div>
       </div>
     </form>
