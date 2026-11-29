@@ -24,7 +24,7 @@ function registerResult(id, result)
   test(name, (context) =>
   {
     assert.ok(result.ok, result.detail);
-    // A report-only result (a win rate) still shows its measurement on a pass.
+    // A passing result with a detail still shows that detail as a diagnostic.
     if (result.detail)
     {
       context.diagnostic(result.detail);

@@ -393,7 +393,7 @@
       },
       "slow": {
         "tests/balance-doc.test.mjs": "regenerates the full 300-seed tools/balance.mjs report",
-        "tests/checker-cases-slow.test.mjs": "runs the balanceBands and fightsFinish checker cases, which run runsim fleets and fights",
+        "tests/checker-cases-slow.test.mjs": "runs the fightsFinish checker cases, which run headless fights fleets and fights",
         "tests/data-driven-slow.test.mjs": "runs the slow data-driven suites, whose tools/runsim.mjs fleets take minutes",
         "tests/runsim-report-flags.test.mjs": "spawns tools/runsim.mjs fleets for each report flag",
         "tests/simbot-decisions.test.mjs": "runs tools/measure-classes.mjs --check against runsim",
@@ -472,21 +472,6 @@
         "actionCosts": "content/source/actionCosts.json"
       },
       "criteria": {}
-    },
-    "balanceBands": {
-      "$note": "Report only (owner): each class in classes.json reports its tools/runsim.mjs win rate over `seeds` fixed fleet seeds per class and passes. A class named in `bands` as [min, max] percent fails outside it; none is set yet. `timeoutSeconds` bounds the one fleet spawn.",
-      "check": "balanceBands",
-      "category": "balance",
-      "lane": "slow",
-      "on": true,
-      "configs": {
-        "classes": "content/source/classes.json"
-      },
-      "criteria": {
-        "seeds": 30,
-        "timeoutSeconds": 600,
-        "bands": {}
-      }
     },
     "fightsFinish": {
       "$note": "Each class in classUnlocks.json fights each enemy alone, one headless fight per seed with the simulators' bot (tools/simbot.mjs). Each must end, player or enemy defeated, without a throw, within `turnLimit` turns (tools/runsim.mjs concedes at 150) and `actionLimit` bot actions (its soft-lock guard). Fights use the registries the game builds for the `profile` config (Core), so runs carry that gameProfile. Optional `classes` and `enemies` narrow the lists. Slow lane: about 50 s for two seeds.",
@@ -16904,7 +16889,10 @@
         "a version stamp that is not a whole number of at least 1 is a malformed save": true,
         "the load door archives a run whose version stamp is malformed": true,
         "a step never reads or writes through Object.prototype at load": true,
-        "a rename never overwrites a value already at its target": true
+        "a rename never overwrites a value already at its target": true,
+        "a fight-scope step runs its ops in order and every migrated fight resumes with Ward HP": true,
+        "a step with fighter scope never reaches the saved fight root": true,
+        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true
       }
     },
     "tests/save-migration.test.mjs": {

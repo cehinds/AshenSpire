@@ -29,7 +29,7 @@ Status: approved list (owner). A checker marked (built) runs from its `suites` e
 | 10 | `textKeysResolve` | Every text key the game uses has a row in `uiStrings.csv`. | `uiStrings.csv` | source folders |
 | 11 | `contentFilesValid` (built: parse, notes) | Every content JSON parses and each number has a `$note`. Schema checks are not built: no content file has a schema yet. | `content/source/*.json` | files |
 | 12 | `fightsFinish` (built, slow lane) | Headless fights for each class against each enemy end without a crash within a turn limit. | `classUnlocks.json`, `enemies/*.json` | seeds, turn limit, action limit |
-| 13 | `balanceBands` (built, slow lane) | Simulated win rates per class stay inside bands. Report-only until the owner sets bands. | sim config | seeds, bands |
+| 13 | `balanceBands` (dropped) | Removed at the owner's request (2026-11-29): simulated win rates do not reflect real play. | — | — |
 | 14 | `toolsIndexed` (built) | `tools/README.md` names every tool (kept from today). | `tools/README.md` | none |
 
 ## Plan after approval
