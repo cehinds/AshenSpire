@@ -2,6 +2,7 @@
 import { GetFieldValue, SetFieldValue } from './fieldPaths.js';
 
 const FOLDER_SEPARATOR = '/';
+const NO_PREFIX = '';
 
 function fieldsFor(section, group, fieldSets)
 {
@@ -9,6 +10,39 @@ function fieldsFor(section, group, fieldSets)
     return setName
         ? fieldSets[setName]
         : section.fields;
+}
+
+// `fieldSetBy` adds the field set an item names, such as a test suite's checker criteria:
+// `{ key, prefix, fallback }` picks fieldSets[prefix + item[key]], else fieldSets[fallback].
+function itemFields(
+    group,
+    fieldSets,
+    item,
+    baseFields,
+)
+{
+    const pick = group.fieldSetBy;
+    if (!pick)
+    {
+        return baseFields;
+    }
+    const named = fieldSets[`${pick.prefix ?? NO_PREFIX}${item?.[pick.key]}`];
+    const extra = named ?? fieldSets[pick.fallback] ?? [];
+    return [
+        ...baseFields,
+        ...extra,
+    ];
+}
+
+// Keys a group lists in `skipKeys`, such as a block's own `$note`, are not entries.
+function entryKeys(group, container)
+{
+    if (Array.isArray(container))
+    {
+        return container.map((item, index) => index);
+    }
+    const skipped = new Set(group.skipKeys || []);
+    return Object.keys(container).filter((key) => !skipped.has(key));
 }
 
 function pathAccess(store, file, path)
@@ -107,10 +141,7 @@ function fixedEntry(entry)
 function eachEntries(section, group, base)
 {
     const container = GetFieldValue(base.store.Root(base.file), group.each) || {};
-    const keys = Array.isArray(container)
-        ? container.map((item, index) => index)
-        : Object.keys(container);
-    return keys.map((key) =>
+    return entryKeys(group, container).map((key) =>
     {
         const item = container[key];
         const itemKey = Array.isArray(container)
@@ -128,6 +159,12 @@ function eachEntries(section, group, base)
         };
         const entry = makeEntry({
             ...base,
+            fields: itemFields(
+                group,
+                base.fieldSets,
+                item,
+                base.fields,
+            ),
             key: itemKey,
             access: itemAccess(
                 base.store,
@@ -155,6 +192,7 @@ async function fileEntries(section, fieldSets, store)
             file: section.file,
             store,
             fields: fieldsFor(section, group, fieldSets),
+            fieldSets,
             lockedKeys: section.lockedKeys,
         };
         if (group.each !== undefined)

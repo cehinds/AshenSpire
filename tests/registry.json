@@ -19519,6 +19519,18 @@
         "a gear status needs an actual piece carrying its grant before it is reachable": true
       }
     },
+    "tests/studio-checker-panel.test.mjs": {
+      "category": "general",
+      "$note": "Studio's Test checkers section edits tests/registry.json suites, held by the runner's rules.",
+      "on": true,
+      "tests": {
+        "the Test checkers section lists every suite and none of the block notes": true,
+        "every registry suite has its own criteria field set": true,
+        "every suite in the registry opens with no problem": true,
+        "the lane field offers exactly the lanes the runner knows": true,
+        "the registry is in the canonical layout Save keeps": true
+      }
+    },
     "tests/style-lint.test.mjs": {
       "category": "tooling",
       "$note": "tools/style-lint.mjs, the ratchet on raw font sizes,",
