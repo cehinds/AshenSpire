@@ -38,7 +38,9 @@ import { migrateAbilityGrades } from '../model/abilityGrades.js';
 //      for lost.
 
 import { retiredProfileReason } from '../model/retiredProfile.js';
-import { storedGameProfile, expandStoredRun } from '../model/runStorage.js';
+import { storedGameProfile, expandStoredRun, HoldsSavedFight } from '../model/runStorage.js';
+import { RepinRunRules } from '../model/runRuleCopies.js';
+import { gameProfileStatOptions } from '../model/gameProfileRun.js';
 import { serializeRun, deserializeRun, initializeRunDerivedStats, initializeRunFlaskCharges, syncZones, RUN_SCHEMA_VERSION, RUN_SCHEMA_ACQUIRED_ARMOUR } from '../model/state.js';
 import { createEquipmentProfileRuleSnapshot, createLoadout, normalizeArmamentLocations } from '../model/loadout.js';
 // Every composition step — plan, apply, restamp — through the ONE framework
@@ -70,6 +72,8 @@ import {
 
 // RUN_KEY, RUN_ARCHIVE_KEY, SLOTS and runKey live in saveArchive.js (re-exported below).
 const HISTORY_LIMIT = 20;
+const REPIN_WHY = "an old run moved onto this build's game profile: "
+  + "its rules are today's, its own state kept";
 
 
 /**
@@ -88,6 +92,14 @@ export function inlineRunJson(json, storage) {
 }
 
 const COMBAT_SNAPSHOT_PILE_ORDER = Object.freeze(['draw', 'hand', 'discard', 'exhaust']);
+
+// A load moves the run onto the load registry's profile only when the caller named the saved hash.
+function isRepin(pinned, registries, repinFrom)
+{
+  const currentHash = registries.gameProfile?.hash;
+  const namedSavedHash = Boolean(repinFrom) && pinned.hash === repinFrom;
+  return namedSavedHash && Boolean(currentHash) && currentHash !== repinFrom;
+}
 
 /**
  * A new authored profile is additive content, not grounds to discard an older
@@ -525,7 +537,14 @@ export function createSaveManager(
       return snapshot ? validateResolvedGameProfile(snapshot) : null;
     },
 
-    loadRun(registries, slot = 1) {
+    // Whether the slot holds a saved fight, read before any load; never mutates the slot.
+    peekRunHoldsFight(slot = 1)
+    {
+      const json = storage.getItem(runKey(slot));
+      return Boolean(json) && HoldsSavedFight(JSON.parse(json));
+    },
+
+    loadRun(registries, slot = 1, { repinFrom = null } = {}) {
       const json = storage.getItem(runKey(slot));
       if (!json) {
         runStatusRecord = { state: 'none', reason: `slot ${slot} is empty`, ledger: null };
@@ -535,6 +554,7 @@ export function createSaveManager(
       // of archiving a slot against the wrong content registry.
       let pinned = null;
       let parsedForProfile = null;
+      let repinning = false;
       try { parsedForProfile = JSON.parse(json); } catch { /* Legacy malformed JSON follows the existing archive path below. */ }
       try {
         // A reference (`gameProfileRef`) resolves from THIS build's catalog; one
@@ -544,7 +564,12 @@ export function createSaveManager(
           validateResolvedGameProfile(pinned);
           // Core 2 is the only supported game: a retired profile is refused like a mismatch, bytes kept.
           if (retiredProfileReason(pinned)) throw new Error(`retired game mode: ${retiredProfileReason(pinned)}`);
-          if (registries.gameProfile?.hash !== pinned.hash) throw new Error('Pinned game profile does not match the load registry');
+          repinning = isRepin(pinned, registries, repinFrom);
+          if (repinning && HoldsSavedFight(parsedForProfile))
+          {
+            throw new Error('A run with a saved fight keeps its own game profile');
+          }
+          if (registries.gameProfile?.hash !== pinned.hash && !repinning) throw new Error('Pinned game profile does not match the load registry');
         } else if (parsedForProfile && registries.gameProfile) {
           // A run with no pinned profile predates game profiles (legacy). Under the Core 2
           // registries the game always loads with, it is refused and kept, never migrated,
@@ -583,6 +608,10 @@ export function createSaveManager(
       let featureUpgrades = [];
       try {
         run = deserializeRun(json, readSharedProfile);
+        if (repinning)
+        {
+          RepinRunRules(run, registries, registries.gameProfile, this.loadMeta().settings || {});
+        }
         // A run saved while LAN co-op existed may carry its host-held card
         // receipts. Co-op is gone (owner, 2026-10-31); the run is a solo run, so
         // the field is dropped here, once, and the save loads as it always did.
@@ -641,6 +670,17 @@ export function createSaveManager(
             was: run.migratedFromRunSchemaVersion,
             now: RUN_SCHEMA_VERSION,
             why: 'an older build wrote this save; the schema stamp was brought forward',
+          });
+        }
+        if (repinning)
+        {
+          note(run, {
+            kind: 'overwrite',
+            site: 'save.js:loadRun',
+            field: 'gameProfile',
+            was: repinFrom,
+            now: registries.gameProfile.hash,
+            why: REPIN_WHY,
           });
         }
         noteFeatureUpgrades(run, featureUpgrades);
@@ -763,24 +803,30 @@ export function createSaveManager(
           });
         }
         normalizeRunAttributes(run, registries);
-        if (gameModule(run, 'class-selection')?.mode === 'configured') {
-          // A configured birth kit is pinned by the class pack, not the legacy
-          // baseline kit sharing its UI identity. Current equipment may differ.
-          const birth = run.startingKitSnapshot;
-          const fixed = gameContent(run, 'classes')?.find(row => row.id === birth?.classId)?.loadout;
-          if (!fixed || birth.id !== run.startingKitId || birth.classId !== run.class
-            || ['rightHand', 'leftHand'].some(hand => (birth[hand] || null) !== (fixed[hand] || null))) {
-            throw new Error('Configured starting kit disagrees with the pinned class loadout');
-          }
-          for (const id of Object.values(fixed).filter(Boolean)) if (!(registries.equipment.armaments || []).some(row => row.id === id)) throw new Error(`Configured starting kit has unknown armament '${id}'`);
-        } else validateRunStartingKit(run, registries, this.loadMeta(), { legacy: run.migratedFromRunSchemaVersion === 1 });
+        // A re-pinned run keeps the kit it was born with, even if the class loadout moved since.
+        if (!repinning)
+        {
+          if (gameModule(run, 'class-selection')?.mode === 'configured') {
+            // A configured birth kit is pinned by the class pack, not the legacy
+            // baseline kit sharing its UI identity. Current equipment may differ.
+            const birth = run.startingKitSnapshot;
+            const fixed = gameContent(run, 'classes')?.find(row => row.id === birth?.classId)?.loadout;
+            if (!fixed || birth.id !== run.startingKitId || birth.classId !== run.class
+              || ['rightHand', 'leftHand'].some(hand => (birth[hand] || null) !== (fixed[hand] || null))) {
+              throw new Error('Configured starting kit disagrees with the pinned class loadout');
+            }
+            for (const id of Object.values(fixed).filter(Boolean)) if (!(registries.equipment.armaments || []).some(row => row.id === id)) throw new Error(`Configured starting kit has unknown armament '${id}'`);
+          } else validateRunStartingKit(run, registries, this.loadMeta(), { legacy: run.migratedFromRunSchemaVersion === 1 });
+        }
       } catch (e) {
         const reason = e && e.message ? e.message : 'corrupt save';
         const archiveId = archive(json, reason, slot);
         runStatusRecord = { state: 'archived', reason, ledger: readLedger(run, { currentSchemaVersion: RUN_SCHEMA_VERSION }), archiveId };
         return null;
       }
-      if (run.contentVersion !== registries.contentVersion) {
+      const contentChanged = run.contentVersion !== registries.contentVersion;
+      // A re-pin checks every held id against the new profile even when the content stamp is unchanged.
+      if (contentChanged || repinning) {
         const dangling =
           [...(run.deck || []), ...(run.sideboard || [])].find((c) => !registries.cards.has(c.cardId)) ||
           (run.relics || []).find((id) => !registries.relics.has(id)) ||
@@ -792,15 +838,18 @@ export function createSaveManager(
           return null;
         }
         // Ids all still resolve: the run survives the content patch.
-        note(run, {
-          kind: 'overwrite',
-          site: 'save.js:loadRun',
-          field: 'contentVersion',
-          was: run.contentVersion,
-          now: registries.contentVersion,
-          why: 'the content changed under this run and every id it holds still resolves, so it was re-stamped rather than archived',
-        });
-        run.contentVersion = registries.contentVersion;
+        if (contentChanged)
+        {
+          note(run, {
+            kind: 'overwrite',
+            site: 'save.js:loadRun',
+            field: 'contentVersion',
+            was: run.contentVersion,
+            now: registries.contentVersion,
+            why: 'the content changed under this run and every id it holds still resolves, so it was re-stamped rather than archived',
+          });
+          run.contentVersion = registries.contentVersion;
+        }
       }
       // A run saved before equipment existed has no loadout. Give it the bare
       // starting one and re-stamp, rather than throwing away someone's climb.
@@ -963,7 +1012,14 @@ export function createSaveManager(
         }
         migrateCombatSnapshotWeaponCards(registries, run);
         migrateAbilityGrades(registries,run);
-        initializeRunDerivedStats(run, registries, { preserveDeficits: true });
+        // A re-pinned run dropped its derived rules; they are rebuilt as a new run's are.
+        const derivedStatOptions = repinning
+          ? gameProfileStatOptions(run, {}, run.class)
+          : {};
+        initializeRunDerivedStats(run, registries, {
+          derivedStatOptions,
+          preserveDeficits: true,
+        });
         // Every load crosses the same deterministic composition door. This is
         // also the one-time migration for legacy role-only attack instances:
         // deck order binds them to attack:0..N-1; no instance is appended.

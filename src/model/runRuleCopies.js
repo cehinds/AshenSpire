@@ -1,4 +1,5 @@
-// The run-level rule copies a run takes from its game profile at birth.
+// The run-level rule copies a run takes from its game profile at birth, and the same copies
+// rebuilt when an old run is moved onto this build's profile (re-pinned) at the load door.
 import { ValidLevelRewardRules } from './classLevelBonus.js';
 import { IsCanonicalVerifiedProfile } from './verifiedProfiles.js';
 import { gameModule } from './gameProfile.js';
@@ -16,6 +17,16 @@ export const PROGRESSION_RULES_VERSION = 1;
 const REACTION_RULES_VERSIONS = [
     1,
     2,
+];
+const PROFILE_RULE_FIELDS = [
+    'rangePolicy',
+    'reactionRulesVersion',
+    'reactionRules',
+    'levelRewardRuleSnapshot',
+];
+const DERIVED_RULE_FIELDS = [
+    'derivedStatRuleSnapshot',
+    'equipmentProfileRuleSnapshot',
 ];
 
 // Normalization already established finite, acyclic plain data; preserve -0,
@@ -36,6 +47,16 @@ function copyCanonical(value)
         copy[key] = copyCanonical(value[key]);
     }
     return copy;
+}
+
+function setOrDrop(run, field, value)
+{
+    if (value === undefined || value === null)
+    {
+        delete run[field];
+        return;
+    }
+    run[field] = value;
 }
 
 // Only factory-made canonical profiles skip native cloning; raw snapshots may carry metadata.
@@ -112,4 +133,38 @@ export function RunProgressionRules(registries)
     return registries.balance.progression
         ? structuredClone(registries.balance.progression)
         : null;
+}
+
+// Moves a loaded run onto this build's profile: the profile and every rule copy it owns are
+// replaced; the player's own state stays. Derived-stat rules are dropped for the load to rebuild.
+export function RepinRunRules(run, registries, gameProfile, settings)
+{
+    const reactionRulesVersion = ConfiguredReactionRulesVersion(gameProfile);
+    const copies = {
+        rangePolicy: RunRangePolicy(gameProfile, run.combatExpansionVersion, settings),
+        reactionRulesVersion,
+        reactionRules: RunReactionRules(reactionRulesVersion),
+        levelRewardRuleSnapshot: RunLevelRewardRules(registries, gameProfile),
+    };
+    run.gameProfile = RunGameProfile(gameProfile, false);
+    for (const field of PROFILE_RULE_FIELDS)
+    {
+        setOrDrop(run, field, copies[field]);
+    }
+    const combatExpansionRules = RunCombatExpansionRules(run.combatExpansionVersion);
+    if (combatExpansionRules)
+    {
+        run.combatExpansionRules = combatExpansionRules;
+    }
+    const progressionRules = RunProgressionRules(registries);
+    if (progressionRules)
+    {
+        run.progressionRulesVersion = PROGRESSION_RULES_VERSION;
+        run.progressionRuleSnapshot = progressionRules;
+        run.classMilestones = run.classMilestones || {};
+    }
+    for (const field of DERIVED_RULE_FIELDS)
+    {
+        delete run[field];
+    }
 }
