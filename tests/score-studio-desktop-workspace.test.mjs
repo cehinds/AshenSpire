@@ -1,0 +1,199 @@
+// tests/score-studio-desktop-workspace.test.mjs — workspace seed, merge and copy-to-repo rules
+// (desktop/studio/lib/workspace.js). Cases are tables; each runs in its own temp dir.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdtempSync, mkdirSync, readFileSync, existsSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
+
+const require = createRequire(import.meta.url);
+const Workspace = require('../desktop/studio/lib/workspace.js');
+
+const IGNORE = ['.art-cache/'];
+const TARGET_FILE = 'content/a.json';
+const IGNORED_FILE = '.art-cache/pack.bin';
+const MISSING = null;
+
+const MERGE_CASES = [
+  { name: 'unchanged since old snapshot is replaced', old: 'v1', next: 'v2', work: 'v1', bucket: 'replaced', final: 'v2' },
+  { name: 'edited by the user is kept', old: 'v1', next: 'v2', work: 'mine', bucket: 'kept', final: 'mine' },
+  { name: 'new upstream file is added', old: MISSING, next: 'v2', work: MISSING, bucket: 'added', final: 'v2' },
+  { name: 'deleted by the user comes back', old: 'v1', next: 'v2', work: MISSING, bucket: 'added', final: 'v2' },
+  { name: 'removed upstream and unedited is deleted', old: 'v1', next: MISSING, work: 'v1', bucket: 'deleted', final: MISSING },
+  { name: 'removed upstream but edited is kept', old: 'v1', next: MISSING, work: 'mine', bucket: 'kept', final: 'mine' },
+  { name: 'already equal to new is left alone', old: 'v1', next: 'v2', work: 'v2', bucket: null, final: 'v2' },
+  { name: 'new upstream file the user also made is kept', old: MISSING, next: 'v2', work: 'mine', bucket: 'kept', final: 'mine' },
+];
+
+function Sha(text)
+{
+  return createHash('sha256').update(text).digest('hex');
+}
+
+function NewDir(label)
+{
+  return mkdtempSync(join(tmpdir(), `studio-${label}-`));
+}
+
+function Put(dir, relativePath, text)
+{
+  const file = join(dir, relativePath);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text);
+}
+
+function ListOf(entries)
+{
+  const list = {};
+  Object.entries(entries).forEach(([relativePath, text]) =>
+  {
+    list[relativePath] = Sha(text);
+  });
+  return list;
+}
+
+function Read(dir, relativePath)
+{
+  const file = join(dir, relativePath);
+  return existsSync(file) ? readFileSync(file, 'utf8') : MISSING;
+}
+
+for (const testCase of MERGE_CASES)
+{
+  test(`MergeSnapshot: ${testCase.name}`, () =>
+  {
+    const workspaceDir = NewDir('ws');
+    const snapshotDir = NewDir('snap');
+    const oldEntries = testCase.old === MISSING ? {} : { [TARGET_FILE]: testCase.old };
+    const newEntries = testCase.next === MISSING ? {} : { [TARGET_FILE]: testCase.next };
+    if (testCase.work !== MISSING)
+    {
+      Put(workspaceDir, TARGET_FILE, testCase.work);
+    }
+    if (testCase.next !== MISSING)
+    {
+      Put(snapshotDir, TARGET_FILE, testCase.next);
+    }
+    const result = Workspace.MergeSnapshot({
+      workspaceDir,
+      oldFiles: ListOf(oldEntries),
+      newFiles: ListOf(newEntries),
+      newSnapshotDir: snapshotDir,
+      ignore: IGNORE,
+    });
+    ['replaced', 'added', 'kept', 'deleted'].forEach((bucket) =>
+    {
+      const expected = bucket === testCase.bucket ? [TARGET_FILE] : [];
+      assert.deepEqual(result[bucket], expected, bucket);
+    });
+    assert.equal(Read(workspaceDir, TARGET_FILE), testCase.final);
+    rmSync(workspaceDir, { recursive: true, force: true });
+    rmSync(snapshotDir, { recursive: true, force: true });
+  });
+}
+
+test('MergeSnapshot never touches ignored prefixes', () =>
+{
+  const workspaceDir = NewDir('ws');
+  const snapshotDir = NewDir('snap');
+  Put(workspaceDir, IGNORED_FILE, 'cache');
+  Put(snapshotDir, IGNORED_FILE, 'upstream');
+  const result = Workspace.MergeSnapshot({
+    workspaceDir,
+    oldFiles: ListOf({ [IGNORED_FILE]: 'cache' }),
+    newFiles: ListOf({ [IGNORED_FILE]: 'upstream' }),
+    newSnapshotDir: snapshotDir,
+    ignore: IGNORE,
+  });
+  assert.deepEqual(result, { replaced: [], added: [], kept: [], deleted: [] });
+  assert.equal(Read(workspaceDir, IGNORED_FILE), 'cache');
+});
+
+test('MergeSnapshot skips paths that climb out of the workspace', () =>
+{
+  const workspaceDir = NewDir('ws');
+  const snapshotDir = NewDir('snap');
+  const escape = '../escape.txt';
+  Put(snapshotDir, 'escape.txt', 'x');
+  const result = Workspace.MergeSnapshot({
+    workspaceDir,
+    oldFiles: {},
+    newFiles: { [escape]: Sha('x') },
+    newSnapshotDir: snapshotDir,
+    ignore: IGNORE,
+  });
+  assert.deepEqual(result.added, []);
+  assert.equal(existsSync(join(workspaceDir, '..', 'escape.txt')), false);
+});
+
+test('SeedWorkspace copies every listed file', () =>
+{
+  const workspaceDir = NewDir('ws');
+  const snapshotDir = NewDir('snap');
+  const entries = { 'a/one.txt': 'one', 'two.txt': 'two' };
+  Object.entries(entries).forEach(([path, text]) => Put(snapshotDir, path, text));
+  const copied = Workspace.SeedWorkspace(snapshotDir, ListOf(entries), workspaceDir);
+  assert.deepEqual(copied.sort(), Object.keys(entries).sort());
+  assert.equal(Read(workspaceDir, 'a/one.txt'), 'one');
+});
+
+const COPY_CASES = [
+  { name: 'edited file with an untouched repo copies', base: 'v1', work: 'mine', repo: 'v1', out: 'copied', repoAfter: 'mine' },
+  { name: 'repo also changed is a conflict', base: 'v1', work: 'mine', repo: 'theirs', out: 'conflicts', repoAfter: 'theirs' },
+  { name: 'repo already holds the edit is copied', base: 'v1', work: 'mine', repo: 'mine', out: 'copied', repoAfter: 'mine' },
+  { name: 'missing in repo copies', base: 'v1', work: 'mine', repo: MISSING, out: 'copied', repoAfter: 'mine' },
+  { name: 'unedited file is not listed', base: 'v1', work: 'v1', repo: 'v1', out: null, repoAfter: 'v1' },
+];
+
+for (const testCase of COPY_CASES)
+{
+  test(`CopyEditsToRepo: ${testCase.name}`, () =>
+  {
+    const workspaceDir = NewDir('ws');
+    const repoDir = NewDir('repo');
+    Put(workspaceDir, TARGET_FILE, testCase.work);
+    if (testCase.repo !== MISSING)
+    {
+      Put(repoDir, TARGET_FILE, testCase.repo);
+    }
+    const result = Workspace.CopyEditsToRepo({
+      workspaceDir,
+      repoDir,
+      baseFiles: ListOf({ [TARGET_FILE]: testCase.base }),
+      ignore: IGNORE,
+    });
+    ['copied', 'conflicts'].forEach((bucket) =>
+    {
+      const expected = bucket === testCase.out ? [TARGET_FILE] : [];
+      assert.deepEqual(result[bucket], expected, bucket);
+    });
+    assert.equal(Read(repoDir, TARGET_FILE), testCase.repoAfter);
+  });
+}
+
+test('ChangedFiles skips ignored prefixes and missing files', () =>
+{
+  const workspaceDir = NewDir('ws');
+  Put(workspaceDir, IGNORED_FILE, 'changed');
+  const base = ListOf({ [IGNORED_FILE]: 'orig', [TARGET_FILE]: 'orig' });
+  assert.deepEqual(Workspace.ChangedFiles(workspaceDir, base, IGNORE), []);
+});
+
+const MARKERS = ['tools/serve.mjs', 'content/source'];
+const REPO_CASES = [
+  { name: 'every marker present', make: MARKERS, expected: true },
+  { name: 'one marker missing', make: [MARKERS[0]], expected: false },
+];
+
+for (const testCase of REPO_CASES)
+{
+  test(`IsRepoFolder: ${testCase.name}`, () =>
+  {
+    const dir = NewDir('repo');
+    testCase.make.forEach((marker) => Put(dir, `${marker}/.keep`, ''));
+    assert.equal(Workspace.IsRepoFolder(dir, MARKERS), testCase.expected);
+  });
+}
