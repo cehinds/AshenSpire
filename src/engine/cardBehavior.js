@@ -1,5 +1,6 @@
 import { equippedIn } from '../model/loadout.js';
 import { gameContent } from '../model/gameProfile.js';
+import { CardChargeRules, StaminaCostOf } from '../model/chargedCost.js';
 // Runtime projections of authored behavior. The same definition is used for
 // presentation, affordability and actual effect execution.
 import * as Triggers from './triggers.js';
@@ -38,7 +39,7 @@ export function projectCardBehavior(ctx, instance, def, { applyGear = true } = {
     const riders=ctx.player.abilityRiders;
     const plays=((instance.instanceId && !growth.perCard) ? riders?.instanceUsesCombat?.[instance.instanceId] : riders?.cardUsesCombat?.[instance.cardId]) || 0;
     const steps=growthSteps(growth,plays);
-    const baseStamina=result.resourceCosts?.sp ?? result.staminaCost ?? result.cost;
+    const baseStamina=result.resourceCosts?.sp ?? StaminaCostOf(result,CardChargeRules(ctx.registries));
     const stamina=typeof baseStamina==='number' ? Math.max(0,baseStamina+steps*(growth.stamina || 0)) : baseStamina;
     const mana=Math.max(0,(result.manaCost || 0)+steps*(growth.mana || 0));
     result={...result,costGrowthApplied:{stamina:steps*(growth.stamina || 0)},cost:stamina,staminaCost:stamina,manaCost:mana,...(result.resourceCosts ? {resourceCosts:{...result.resourceCosts,sp:stamina,mp:mana}} : {})};
@@ -66,7 +67,7 @@ export function ChoiceModeCard(def, choice = null) {
   if (!mode) throw new Error(`Unknown card mode '${selected}'`);
   const growth = mode.costGrowthApplied || { stamina: 0, mana: 0 };
   const prior = def.modeCostGrowthApplied || { stamina: 0, mana: 0 };
-  const base = def.resourceCosts?.sp ?? def.staminaCost ?? def.cost;
+  const base = def.resourceCosts?.sp ?? StaminaCostOf(def);
   const stamina = typeof base === 'number' ? Math.max(0, base - prior.stamina + growth.stamina) : base;
   const mana = Math.max(0, (def.resourceCosts?.mp ?? def.manaCost ?? 0) - prior.mana + growth.mana);
   return { ...def, selectedChoice: selected, choiceModeGrowth: !!mode.costGrowthApplied, modeCostGrowthApplied: growth,

@@ -7,6 +7,7 @@ import { ChannelWeight } from '../model/damageChannels.js';
 
 import { sourceRatingValue, splitContactParts, PacketSplit, canonicalDamageType, finesseRatingView, IsFinesseHit } from '../model/combatRatings.js';
 import { core2MultiHitRulesEnabled } from '../model/core2ActionPolicy.js';
+import { CardChargeRules, NumericStaminaCost } from '../model/chargedCost.js';
 import { ScaleCardBaseDamage, isSpellCard } from '../model/combatCardProfile.js';
 import { sameStance, stanceEntryBonuses, stanceStaminaCost, stanceManaCost } from '../model/stanceRules.js';
 import { fixCoreEnabled, fixCorePierceRules, fixCoreSmashVsDefensiveRules, protectionReceipt, damageReceipt, fixCoreWardDisabled, FixCoreWardBlockFirst, FixCoreWardHpBuffer, EffectiveWardHp, FixCoreWeaponPoiseRules, ReceiptPoiseLoss } from '../model/fixCoreMechanics.js';
@@ -1040,7 +1041,7 @@ export function profileCardCosts(ctx, def) {
   const resources = configuredModule(ctx, 'resources');
   const include = resources?.include || [];
   const authored = def.resourceCosts || def.costs || {};
-  const baseSp = def.cost==='X' && include.includes('sp') ? Math.max(0,ctx.player?.stamina ?? ctx.player?.energy ?? 0) : authored.sp ?? def.staminaCost ?? (typeof def.cost === 'number' ? def.cost : 0);
+  const baseSp = def.cost==='X' && include.includes('sp') ? Math.max(0,ctx.player?.stamina ?? ctx.player?.energy ?? 0) : authored.sp ?? NumericStaminaCost(def, 0, CardChargeRules(ctx.registries));
   const baseMp = authored.mp ?? def.manaCost ?? 0;
   // A per-fight rising cost (core.retreat, owner 2026-11-19) is added after the stance discount, so the Nth use costs N-1 whatever stance the player is in.
   const grown = (def.costGrowth?.perCard ? (def.costGrowthApplied?.stamina || 0) : 0) + (def.modeCostGrowthApplied?.stamina || 0);

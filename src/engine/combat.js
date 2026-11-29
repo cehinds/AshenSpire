@@ -70,6 +70,7 @@ import { reconcileWardBlock } from '../model/blockPresentation.js';
 
 import * as A from './actions.js';
 import { spellCardCostSurcharge } from '../model/combatCardProfile.js';
+import { CardChargeRules, NumericStaminaCost, StaminaCostOf } from '../model/chargedCost.js';
 import * as R from './abilityRiders.js';
 import { turnDrawCount, endTurnCardFate, validateDiscardChoice, applyDiscardChoice, returnUnplayedCards } from './handRules.js';
 import { handRow, scaledCards } from '../model/handRules.js';
@@ -680,7 +681,7 @@ function endPlayerTurn(combat, discardIds = []) {
   // fate of each card is the framework's call (src/framework/lifecycle.js);
   // this engine only moves the card and emits the receipt.
   // W25 step 6: a Retain property keeps its dearest cards (never Ethereal ones) through the discard.
-  const kept = ItemRetainIds(combat, p, (card) => { const def = resolveCombatCard(combat, card); return (def.keywords || []).includes('ethereal') ? null : (Number(def.staminaCost ?? def.cost) || 0) + (Number(def.manaCost) || 0); });
+  const kept = ItemRetainIds(combat, p, (card) => { const def = resolveCombatCard(combat, card); return (def.keywords || []).includes('ethereal') ? null : (Number(StaminaCostOf(def, CardChargeRules(combat.registries))) || 0) + (Number(def.manaCost) || 0); });
   if (kept.length) p.combatRetainedCards = [...(p.combatRetainedCards || []), ...kept];
   applyDiscardChoice(combat, discardIds);
   if (Reactions.usesReactions(combat)) {
@@ -2659,7 +2660,7 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
   // A Counter with no authored damage effect (a support-only Counter) still returns half the incoming hit under Core 2:
   // the conditional return is read from the revealed attack, independent of any damage opcode.
   const authoredCosts = def.resourceCosts || def.costs || {};
-  const authoredSp = authoredCosts.sp ?? def.staminaCost ?? (typeof def.cost === 'number' ? def.cost : undefined); // profileCardCosts' chain
+  const authoredSp = authoredCosts.sp ?? NumericStaminaCost(def, undefined, CardChargeRules(combat.registries)); // profileCardCosts' chain
   // The one computed return (SPEC §17) for any Core Counter, with or without an authored damage opcode: the card face
   // reads it for the HP, Poise and conditional Block rows its effects do not already carry.
   const counterStackGrant = coreCounterCard ? A.CounterStacksGranted(combat, action.card, p, preparedEffects, effect => Math.floor(evalPreview(combat, action, effect.amount, p))) : 0;
