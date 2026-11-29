@@ -494,21 +494,14 @@
     }
   ],
   "shapeFixStep": {
-    "$note": "A step that makes a saved fighter the run shape check would refuse valid again.",
-    "modelVersion": 2,
-    "migrations": [
+    "$note": "A step, laid on top of the shipped Ward as its next version, that makes a saved fighter the run shape check would refuse valid again.",
+    "ops": [
       {
-        "from": 1,
-        "to": 2,
-        "ops": [
-          {
-            "op": "mapValue",
-            "path": "reactionsEnabled",
-            "map": {
-              "on": true
-            }
-          }
-        ]
+        "op": "mapValue",
+        "path": "reactionsEnabled",
+        "map": {
+          "on": true
+        }
       }
     ]
   },

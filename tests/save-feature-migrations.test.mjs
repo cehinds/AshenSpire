@@ -94,13 +94,13 @@ function shippedWardStamp()
     };
 }
 
-// A synthetic next Ward version: the shipped steps plus the cases' test step on top.
-function nextWardVersion()
+// A synthetic next Ward version: the shipped steps plus `step` (the cases' test step) on top.
+function nextWardVersion(step = CASES.wardVersionTwo.migrations[0])
 {
     const ward = shippedWard();
     const nextVersion = ward.modelVersion + 1;
     const testStep = {
-        ...structuredClone(CASES.wardVersionTwo.migrations[0]),
+        ops: structuredClone(step.ops),
         from: ward.modelVersion,
         to: nextVersion,
     };
@@ -622,7 +622,7 @@ test('a step that makes a malformed saved fighter valid runs before the shape ch
     const stored = JSON.parse(savedBytes(storage));
     stored.combatEntered.snapshot.player[CASES.shapeFixField] = CASES.shapeFixOldValue;
     storage.setItem(RUN_SLOT_KEY, JSON.stringify(stored));
-    const { catalog } = buildCatalog(CASES.shapeFixStep);
+    const { catalog } = buildCatalog(nextWardVersion(CASES.shapeFixStep));
     const manager = createSaveManager(storage, {
         featureCatalog: catalog,
     });
@@ -660,7 +660,7 @@ test('a reader other than the load door never carries the upgrade list', () =>
     const storage = savedWardFight();
     const stored = JSON.parse(savedBytes(storage));
     stored.combatEntered.snapshot.player[CASES.shapeFixField] = CASES.shapeFixOldValue;
-    const { catalog } = buildCatalog(CASES.shapeFixStep);
+    const { catalog } = buildCatalog(nextWardVersion(CASES.shapeFixStep));
     const run = deserializeRun(
         JSON.stringify(stored),
         null,
