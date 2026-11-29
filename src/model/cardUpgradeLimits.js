@@ -3,6 +3,7 @@
 // 2026-10-28). Pure reads of the run: nothing here mutates.
 import { cardRank, rankedEffectsCapped, VisibleCardRank } from './cardRank.js';
 import { mulberry32 } from './rng.js';
+import { CardChargeRules } from './chargedCost.js';
 import { upgradeCount, paidUpgradeCount, upgradeStepsOf, FlatSteps, applyUpgradeSteps, MAX_CARD_UPGRADES, firstPlainIndex, isPlainEffect } from './cardUpgrade.js';
 import { CardUpgradeRules } from './cardUpgradeRules.js';
 import { uiSentence } from './blacksmithConfig.js';
@@ -183,7 +184,12 @@ function checkDamageUpgrade(run, registries, rank, ranked, projectionScope)
       return null;
     }
     const { source, ctx, gear } = receiptContext;
-    const shown = Gear.ApplyGearCardRules(gear.rules, RankedCard(def, atRank), gear.state);
+    const shown = Gear.ApplyGearCardRules(
+      gear.rules,
+      RankedCard(def, atRank),
+      gear.state,
+      CardChargeRules(registries),
+    );
     const carrierCard = {
       ...shown,
       cardId: shown.id,

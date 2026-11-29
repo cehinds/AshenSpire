@@ -14,6 +14,7 @@ import {
 import { computeTokenBindings } from './validate/tokenBindings.js';
 import { EffectFaceScale } from './features/statusFace.js';
 import { ApplyGearCardRules, GearAlwaysOn } from './gearEffects.js';
+import { CardChargeRules } from './chargedCost.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
 
 const probeScopes = new WeakMap();
@@ -495,7 +496,7 @@ export function ProjectCardMechanicalValues(def, { registries, rules, projection
     // Always-on gear applies once, as staticCardTokens does, so its effects are bound too.
     if (gear?.rules?.length)
     {
-      card = ApplyGearCardRules(gear.rules, card, gear.state);
+      card = ApplyGearCardRules(gear.rules, card, gear.state, CardChargeRules(registries));
     }
     if (probe && !scoped.tokenReader)
     {

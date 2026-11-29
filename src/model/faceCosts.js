@@ -1,3 +1,4 @@
+import { CardChargeRules } from './chargedCost.js';
 import { ApplyGearCardRules, GearSummary, GearConditionState, GearTypeEffectsEnabled } from './gearEffects.js';
 import { stanceManaCost, stanceStaminaCost } from './stanceRules.js';
 // Card faces without a combat preview (deck, rewards, shop, upgrade picker, and the draw and discard pile viewers) used to print the card's authored cost
@@ -40,7 +41,8 @@ export function FaceCostProfile(registries, def, run = faceRun ?? runSource?.() 
   if (GearTypeEffectsEnabled(ctx) && !def.gearManaRules && !def.gearApplied?.some(row => row.stat === 'cost' || row.stat === 'manaCost')) {
     const summary = GearSummary(registries, ctx.loadout, ctx.player?.classId, ctx);
     const rules = (fight?.player?.itemProps?.cardRules || summary.cardRules).filter(row => row.stat === 'cost' || row.stat === 'manaCost');
-    def = ApplyGearCardRules(rules, def, GearConditionState(ctx.player, summary.mainWeaponType));
+    const chargeRules = CardChargeRules(registries);
+    def = ApplyGearCardRules(rules, def, GearConditionState(ctx.player, summary.mainWeaponType), chargeRules);
   }
   let profile = registries.framework.costProfile(def);
   if (fight && GearTypeEffectsEnabled(ctx)) {
