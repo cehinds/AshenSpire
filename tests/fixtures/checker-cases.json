@@ -40,6 +40,45 @@
       "failing": [
         "tests/fixtures/checkers/cards.json › fixture.twoEffects"
       ]
+    },
+    {
+      "name": "startingDecksMatchJson passes every class's shipped starting deck",
+      "check": "startingDecksMatchJson",
+      "configs": {
+        "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
+        "characters": "games/ashenspire/packs/core/characters.json",
+        "weaponPackages": "content/source/weaponCardPackages.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "seed": 1
+      },
+      "failing": []
+    },
+    {
+      "name": "startingDecksMatchJson reports a class whose JSON deck differs from the run",
+      "check": "startingDecksMatchJson",
+      "configs": {
+        "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
+        "characters": "games/ashenspire/packs/core/characters.json",
+        "weaponPackages": "content/source/weaponCardPackages.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "starterDeck": {
+          "classDecks": {
+            "reaver": []
+          }
+        }
+      },
+      "criteria": {
+        "seed": 1
+      },
+      "failing": [
+        "reaver › deck"
+      ]
     }
   ],
   "runner": {

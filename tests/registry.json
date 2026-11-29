@@ -470,6 +470,23 @@
         "actionCosts": "content/source/actionCosts.json"
       },
       "criteria": {}
+    },
+    "startingDecksMatchJson": {
+      "$note": "Each class classUnlocks names starts a new run with the deck starterDeck.json lists plus the weapon arts its default gear lends, an empty sideboard, and its starter cards in the collection.",
+      "check": "startingDecksMatchJson",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
+        "characters": "games/ashenspire/packs/core/characters.json",
+        "weaponPackages": "content/source/weaponCardPackages.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "seed": 511
+      }
     }
   },
   "files": {
