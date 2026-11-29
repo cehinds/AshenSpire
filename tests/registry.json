@@ -481,6 +481,44 @@
         "readme": "tools/README.md"
       },
       "criteria": {}
+    },
+    "contentFilesValid": {
+      "$note": "Every content/source JSON file (nested folders included) and Core pack JSON file parses, and every top-level number in a content/source/balance*.json file has its own $note entry. Numbers without one yet are listed in criteria.off.",
+      "check": "contentFilesValid",
+      "category": "content",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "content": "content/source/**/*.json",
+        "packs": "games/ashenspire/packs/core/**/*.json",
+        "balance": "content/source/balance*.json"
+      },
+      "criteria": {
+        "parseConfigs": [
+          "content",
+          "packs"
+        ],
+        "noteConfigs": [
+          "balance"
+        ],
+        "noteKey": "$note",
+        "off": {
+          "note › content/source/balanceCosts.json › action": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceCosts.json › stamina": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceCosts.json › mana": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceLevelUp.json › pointsPerLevel": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceSeatTiers.json › 1": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceSeatTiers.json › 2": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceSeatTiers.json › 3": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceShop.json › cardStock": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceShop.json › relicStock": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceShop.json › flaskStock": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceShop.json › armamentStock": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceShop.json › weaponArtStock": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceUi.json › backdropActs": "No $note yet; add one to switch this check on.",
+          "note › content/source/balanceUi.json › parchmentActs": "No $note yet; add one to switch this check on."
+        }
+      }
     }
   },
   "files": {
