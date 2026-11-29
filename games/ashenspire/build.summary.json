@@ -4,8 +4,8 @@
   "artifactFormat": "ashen.build@1",
   "game": "ashenspire",
   "version": "2.0.0",
-  "hash": "sha256:085c4bb66f6128ac71d0e3f89f660842f8ffba3070e3054b538bf872a5f5996b",
-  "bytes": 3285845,
+  "hash": "sha256:3ab15f7d656f63661732f51343fb092c81877770d7d78441a97f8a70d9f7f2dd",
+  "bytes": 3285733,
   "report": {
     "mechanics": 281,
     "portable": 15,

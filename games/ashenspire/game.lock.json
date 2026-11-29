@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:38d731e113d378f86202987b7dfb8d856431bfbcbf6d6cbdbe52da34e6fa2a01",
+      "hash": "sha256:fb0222a571e206ec05654558f52b8a1ff19e23b39ca9afeab918f93caa8cad0e",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -658,7 +658,7 @@
           "path": "games/ashenspire/packs/core/enemyLevelCards.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:ba42ba50c00cb75d4583982f2d98e5f24ab45d42ffb947424c2844bda0df2d3e"
+          "hash": "sha256:4cc8107f644a9f8d0a69b0521b6b203e78e52b6abef6ec2ba6f02de7e2b1574f"
         },
         {
           "path": "games/ashenspire/packs/core/enemyRelics.json",
@@ -732,7 +732,7 @@
       "runtimeHash": "sha256:50bca3f5a136f219a886509967f324fd7ababd118a8f9695dcd739d9c5037fb7"
     },
     "core": {
-      "hash": "sha256:38d731e113d378f86202987b7dfb8d856431bfbcbf6d6cbdbe52da34e6fa2a01",
+      "hash": "sha256:fb0222a571e206ec05654558f52b8a1ff19e23b39ca9afeab918f93caa8cad0e",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -1388,7 +1388,7 @@
           "path": "games/ashenspire/packs/core/enemyLevelCards.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:ba42ba50c00cb75d4583982f2d98e5f24ab45d42ffb947424c2844bda0df2d3e"
+          "hash": "sha256:4cc8107f644a9f8d0a69b0521b6b203e78e52b6abef6ec2ba6f02de7e2b1574f"
         },
         {
           "path": "games/ashenspire/packs/core/enemyRelics.json",
