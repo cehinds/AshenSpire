@@ -34,6 +34,9 @@
     "content/config/",
     "games/ashenspire/"
   ],
+  "editableFiles": [
+    "tests/registry.json"
+  ],
   "editableExtensions": [
     ".json",
     ".csv"

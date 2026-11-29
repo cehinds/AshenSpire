@@ -85,7 +85,7 @@
   },
   "selection": {
     "registry": {
-      "categories": [{ "id": "off", "on": false, "reason": "category off" }],
+      "categories": [{ "id": "off", "on": false, "reason": "category off", "files": ["c"] }],
       "files": {
         "a": { "category": "general", "on": true, "tests": { "x": true, "y": false }, "reasons": { "y": "bad" } },
         "b": { "category": "general", "on": false, "reason": "file off", "tests": { "x": true } },

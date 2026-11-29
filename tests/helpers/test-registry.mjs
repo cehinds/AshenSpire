@@ -195,9 +195,11 @@ export function FileSelection(registry, path)
   {
     return emptySelection();
   }
-  const category = categoryRecord(registry, entry.category);
+  // Category rules decide, so a rule edit applies before the next registry refresh.
+  const categoryId = CategoryFor(registry.categories, path);
+  const category = categoryRecord(registry, categoryId);
   const fileReason = category?.on === false
-    ? category.reason ?? `category ${entry.category} is off`
+    ? category.reason ?? `category ${categoryId} is off`
     : entry.reason ?? '';
   const names = Object.keys(entry.tests ?? {});
   const fileOff = entry.on === false || category?.on === false;
