@@ -23,4 +23,5 @@ upgrade. A save from a newer build is refused and kept in its slot. A run stores
 `games/ashenspire/runtime-history.json` lists the runtime hashes old saves may carry
 (`previousRuntimes`, `hostRuntimes`) and each feature's `modelVersion` and saved-model hash.
 `node tools/game-config.mjs build` appends a moved runtime hash itself; no hand pin is needed.
-It refuses a changed saved model whose `modelVersion` was not raised, and `check` fails on a stale file.
+It refuses a changed saved model whose `modelVersion` was not raised, and `check` fails on a
+stale file.
