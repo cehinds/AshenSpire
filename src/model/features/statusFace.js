@@ -43,6 +43,21 @@ function sourcedPerStack(face, source)
     return face.perStack;
 }
 
+// True when a grant of `statusId` prints as another feature (its feature has `parts.face`).
+export function StatusHasFace(statusId, catalog = featureCatalog)
+{
+    return faceForStatus(statusId, catalog) !== null;
+}
+
+// The word a grant of `statusId` prints as: the name of the feature its face names, or null.
+export function StatusFaceWord(statusId, catalog = featureCatalog)
+{
+    const face = faceForStatus(statusId, catalog);
+    return face
+        ? catalog.features[face.asFeature]?.name ?? null
+        : null;
+}
+
 // The number one stack of `statusId` prints as (Bonus Poise: its Poise per stack), else 1.
 export function StatusFaceScale(statusId, source, catalog = featureCatalog)
 {
