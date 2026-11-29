@@ -12,12 +12,28 @@ import {
     ReadStoredJson,
     WriteStoredJson,
 } from './studioEnv.js';
-import { DomEvent } from './kit/dom.js';
+import { ById } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 
 const ARIA_EXPANDED = 'aria-expanded';
 const EXPANDED_FALSE = 'false';
 const cardFilters = filterTable.cardFilters;
 const rankBadges = filterTable.rankBadges;
+const FilterActions = Object.freeze({
+    showRankBadges: event =>
+    {
+        setRankBadgesShown(event.target.checked);
+    },
+    markFiltersClosed: () =>
+    {
+        ById(cardFilters.buttonId).setAttribute(ARIA_EXPANDED, EXPANDED_FALSE);
+    },
+    openFilters: () =>
+    {
+        SetFiltersOpen(true);
+    },
+    resetFilters: resetCardFilters,
+});
 
 /** Each gallery's filter ids, from filterPanel.json. */
 export const GalleryFilters = Object.freeze({
@@ -95,24 +111,10 @@ export function SetFiltersOpen(open)
     document.getElementById(cardFilters.buttonId).setAttribute(ARIA_EXPANDED, String(open));
 }
 
-/** The rank badge toggle, then the Cards filters dialog, its button and Reset. */
+/** The rank badge toggle, then the Cards filters dialog, its button and Reset, from the JSON. */
 export function Wire()
 {
     setRankBadgesShown(ReadStoredJson(rankBadges.storage, true) !== false);
-    const rankBadgeToggle = document.getElementById(rankBadges.toggleId);
-    rankBadgeToggle.addEventListener(DomEvent.Change, event =>
-    {
-        setRankBadgesShown(event.target.checked);
-    });
     SetFiltersOpen(false);
-    const filtersButton = document.getElementById(cardFilters.buttonId);
-    document.getElementById(cardFilters.dialogId).addEventListener(DomEvent.Close, () =>
-    {
-        filtersButton.setAttribute(ARIA_EXPANDED, EXPANDED_FALSE);
-    });
-    filtersButton.addEventListener(DomEvent.Click, () =>
-    {
-        SetFiltersOpen(true);
-    });
-    document.getElementById(cardFilters.resetId).addEventListener(DomEvent.Click, resetCardFilters);
+    BindControls(filterTable.bindings, FilterActions, { ids: filterTable });
 }
