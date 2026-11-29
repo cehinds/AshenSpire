@@ -16640,6 +16640,24 @@
         "a timed out subprocess is rejected with its actual error": true
       }
     },
+    "tests/runtime-history.test.mjs": {
+      "category": "run",
+      "$note": "The game-config build keeps runtime-history.json: moved hashes are appended, and a feature's",
+      "on": true,
+      "tests": {
+        "the build appends a moved runtime hash once and stays idempotent": true,
+        "every runtime the game hosted keeps its saves when a merge kept the other lock": true,
+        "a lock or history left with conflict markers fails with the features.json words": true,
+        "check fails on a history that lacks the current host or a feature model": true,
+        "check fails when a hosted runtime is not kept in previousRuntimes": true,
+        "missing saved-shape keys fail loudly instead of hashing field names only": true,
+        "a saved-model change without a modelVersion raise fails with the features.json words": true,
+        "a reworded label leaves the saved shape and passes without a raise": true,
+        "a statusId change moves the saved path and fails without a modelVersion raise": true,
+        "a raised modelVersion records the new saved-model hash": true,
+        "the stored history is in its one-entry-per-line form and the module mirrors it": true
+      }
+    },
     "tests/runtime-interpreter.test.mjs": {
       "category": "run",
       "$note": "Portable rules runtime: engine/runtime/interpreter.mjs (docs/ai/json-game-modules/MECHANICS-ARCHITECTURE.md).",
@@ -21038,6 +21056,14 @@
         "the temp file keeps the target extension, because Chrome refuses a --screenshot path that is not .png": true,
         "screenshot.mjs writes each combat frame through writeFileAtomic and no longer deletes the old frame up front": true,
         "a one-shot capture has Chrome write a temp file beside the PNG, renamed over it only when Chrome reports it written": true
+      }
+    },
+    "tests/write-if-changed.test.mjs": {
+      "category": "tooling",
+      "$note": "A build that changes nothing writes nothing, so serve's watcher never loops on its own output.",
+      "on": true,
+      "tests": {
+        "the writer writes new text and skips the same text, leaving the mtime alone": true
       }
     },
     "tests/xp-rates.test.mjs": {
