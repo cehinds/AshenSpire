@@ -13,6 +13,7 @@
 // so a preview equals the play. A rule with a target condition (Retreat-stacked, back row, front row) reads the target, so it rides the hit
 // (engine/gearHooks.js), through the same receipt the quote uses.
 import { RANGES } from './combatRanges.js';
+import { StaminaCostOf, WriteStaminaCost } from './chargedCost.js';
 import * as CombatProfiles from './combatCardProfile.js';
 import { GEAR_TYPES } from '../content/gearTypes.js';
 import { parseMod } from './loadout/modStrings.js';
@@ -187,7 +188,7 @@ export function GearItemProps(summary) {
 // ---- selectors and conditions -------------------------------------------------------------------------------------------------------------------
 
 const tagsOfDef = def => (def?.cardTags ?? def?.tags ?? []).map(tag => (typeof tag === 'string' ? tag : tag?.id)).filter(Boolean);
-const totalCostOf = def => (Number(def?.resourceCosts?.sp ?? def?.staminaCost ?? def?.cost) || 0) + (Number(def?.resourceCosts?.mp ?? def?.manaCost) || 0);
+const totalCostOf = def => (Number(def?.resourceCosts?.sp ?? StaminaCostOf(def)) || 0) + (Number(def?.resourceCosts?.mp ?? def?.manaCost) || 0);
 
 /** Whether a selector (equipmentTypes.json `selectors`) names this card. `def` is a card definition or a hit carrier (tags only). */
 export function GearSelectorMatches(selector, arg, def) {
@@ -317,7 +318,7 @@ export function ApplyGearCardRules(rules, def, state = {}) {
   if (!live.length && !(def.effectVariants || []).some(variant => eligible.some(rule => EFFECT_STATS.has(rule.stat) && GearSelectorMatches(rule.selector, rule.arg, { ...def, effects: variant.effects })))) return def;
   const base = projectGearEffects(eligible, def), common = new Set();
   const gear = { ...(def.gear || {}) };
-  let stamina = Number(def.resourceCosts?.sp ?? def.staminaCost ?? def.cost);
+  let stamina = Number(def.resourceCosts?.sp ?? StaminaCostOf(def));
   const manaRules = [...(def.gearManaRules || [])];
   let keywords = def.keywords, costGrowth = def.costGrowth;
   let range = [def.range, def.combatProfile?.range, ...tagsOfDef(def).filter(tag => tag.startsWith('range:')).map(tag => tag.slice(6))].filter(id => RANGES.includes(id)).sort((a, b) => RANGES.indexOf(a) - RANGES.indexOf(b)).at(-1);
@@ -347,7 +348,9 @@ export function ApplyGearCardRules(rules, def, state = {}) {
     const projection = projectGearEffects(eligible, { ...def, effects: variant.effects });
     return { ...variant, effects: projection.effects, gearApplied: notes(projection, variant) };
   });
-  const costs = hasCost ? { cost: stamina, staminaCost: stamina } : {};
+  const costs = hasCost
+    ? WriteStaminaCost({}, stamina)
+    : {};
   const next = { ...def, effects: base.effects, ...(variants ? { effectVariants: variants } : {}), ...costs, ...(manaRules.length ? { gearManaRules: manaRules } : {}), keywords, gear, gearApplied: notes(base),
     ...(costGrowth ? { costGrowth } : {}), ...(range && range !== def.range ? { range, combatProfile: { ...CombatProfiles.combatProfileFor(def), ...(def.combatProfile || {}), range } } : {}) };
   if (def.resourceCosts && hasCost) next.resourceCosts = { ...def.resourceCosts, sp: stamina };

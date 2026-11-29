@@ -1,5 +1,6 @@
 import { dataClone, GameConfigError } from '../../engine/kernel/gameConfig.js';
 import { deriveEnemyMoves, resolveEnemyMoveSources } from './enemyMoveSources.js';
+import { ChargedStaminaField } from './chargedCost.js';
 
 const cardOverlayFields = ['coreOffense', 'coreSp', 'coreBlock'];
 const hasCardOverlay = hint => cardOverlayFields.some(field => hint[field] === 'card');
@@ -77,8 +78,9 @@ function rangeMove(row, owned, cards, field, bands)
     const card = entry && cards.get(entry[0]);
     const effect = card?.effects?.[0];
     const retreat = bands === 1;
+    const cardSp = card?.[ChargedStaminaField()];
     if (
-        !card || !Number.isSafeInteger(card.staminaCost) || card.staminaCost < 0
+        !card || !Number.isSafeInteger(cardSp) || cardSp < 0
         || card.manaCost !== 0
         || card.effects?.length !== 1 || effect?.op !== 'moveEngagement'
         || effect.target !== 'enemy' || effect.bands !== bands
@@ -93,7 +95,7 @@ function rangeMove(row, owned, cards, field, bands)
     const move = retreat
         ? {
             intent: 'buff',
-            sp: card.staminaCost,
+            sp: cardSp,
             weight: 0,
             retreatWeight: hint.aiWeight ?? 0,
             ...(hint.maxConsecutive ? { maxConsecutive: hint.maxConsecutive } : {}),
@@ -101,7 +103,7 @@ function rangeMove(row, owned, cards, field, bands)
         }
         : {
             intent: 'buff',
-            sp: card.staminaCost,
+            sp: cardSp,
             weight: hint.aiWeight ?? 0,
             effects: dataClone(card.effects),
         };
@@ -156,17 +158,19 @@ function applyCardOverlay(moves, hint, source, owned, path)
     }
     if (hint.coreSp === 'card')
     {
+        const chargedField = ChargedStaminaField();
+        const sourceSp = source?.[chargedField];
         if (
-            !owned || !source || !Number.isSafeInteger(source.staminaCost)
-            || source.staminaCost < 0
+            !owned || !source || !Number.isSafeInteger(sourceSp)
+            || sourceSp < 0
         )
         {
             throw new GameConfigError(
                 `${path}/coreSp`,
-                'requires an owned card with a whole-number staminaCost',
+                `requires an owned card with a whole-number ${chargedField}`,
             );
         }
-        moves[moveId] = { ...moves[moveId], sp: source.staminaCost };
+        moves[moveId] = { ...moves[moveId], sp: sourceSp };
     }
 }
 
