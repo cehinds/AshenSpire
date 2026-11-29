@@ -17442,6 +17442,19 @@
         "a deck row selects its card and then asks for the properties it promises": true
       }
     },
+    "tests/score-studio-desktop-panel.test.mjs": {
+      "category": "tooling",
+      "$note": "The Score Studio Desktop panel's logic: what each bridge answer shows, and the bridge adapter.",
+      "on": true,
+      "tests": {
+        "update row: status text, button and next step for each check result": true,
+        "copy summary: counts on the line, conflicted paths on hover": true,
+        "kept summary: nothing kept shows nothing, else count and paths on hover": true,
+        "version, channel, repo folder and copy button come from getInfo": true,
+        "update confirm names the channel and the new version": true,
+        "bridge adapter: absent in the browser, promise-returning over a fake bridge": true
+      }
+    },
     "tests/score-studio-desktop-snapshot.test.mjs": {
       "category": "tooling",
       "$note": "snapshot file selection, hashing, manifest.",

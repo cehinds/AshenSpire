@@ -28,6 +28,7 @@ import { initCardEditorDock } from './cardEditorDock.js';
 import { initDeckListPanel } from './deckListPanel.js';
 import { deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
 import { initGalleryZoom } from './galleryZoom.js';
+import { InitDesktopPanel } from './desktopPanel.js';
 import { CaptureCardTilePositions, animateCardInsertion } from './addCardTile.js';
 import { InitCardTemplatesUi } from './cardTemplatesUi.js';
 import { CardFromTemplate, FreshCardId } from './cardTemplates.js';
@@ -598,6 +599,14 @@ function setupStudioMenubar() {
   for (const [id, text] of [['menu-add-selected-deck', 'Add selected cards to a deck…'], ['menu-remove-selected-deck', 'Remove selected cards from a deck…']]) command('tools', id, text, () => {
     SetCustomizationView('decks');
     StudioUi.deckListPanelUi?.element.querySelector('[data-deck-select]')?.focus();
+  });
+  InitDesktopPanel({
+    toast: Toast,
+    addMenuEntry: ({ group: groupText, id, text, run }) =>
+    {
+      group('tools', groupText);
+      command('tools', id, text, run);
+    },
   });
   // These links use this checkout's verified origin; the menu performs no Git writes.
   for (const [id, label, href] of [['menu-git-repository', 'Open GitHub repository', 'https://github.com/cehinds/AshenSpire'], ['menu-git-pulls', 'Pull requests', 'https://github.com/cehinds/AshenSpire/pulls'], ['menu-git-history', 'Dev commit history', 'https://github.com/cehinds/AshenSpire/commits/dev/']]) {
