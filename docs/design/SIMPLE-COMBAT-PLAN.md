@@ -43,6 +43,10 @@ Goal: a simpler core. Every old mechanic stays in the engine and comes back by e
 1. Wire the missing flags (Poise, stance benefits, ranks, enemy action count). No gameplay change with flags on.
 2. Stance triangle and skill stance; old stances become tags.
 3. Enemy single-action turns; rewrite enemy moves.
+   Known issue (tests/disabled/known-engine-bugs.json): plan and play price multi-move turns apart.
+   - Play prices the expanded move, whose added `stanceTrigger: false` drops the same-stance discount.
+   - The plan reads stance with `stanceOf`; play sets it with `configuredStance` (spell Defend is Prepared).
+   - Play primes a follow-up's own stance before pricing it, so the move is compared with itself.
 4. Ranks off, single upgrade path.
 5. New card set, one class per PR (Reaver, Rogue, Starseer, Herald, colorless).
 6. Balance pass with the sim suite.

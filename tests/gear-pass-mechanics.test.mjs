@@ -20,6 +20,7 @@ import { applyStatus } from '../src/engine/statuses.js';
 import { ThornsReturn } from '../src/engine/actions.js';
 import { ItemIncomingPercent } from '../src/engine/itemPropertyHooks.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
+import { WithStanceAdvantage } from './helpers/mech-b.mjs';
 import { GEAR_TYPES } from '../src/content/gearTypes.js';
 import { ParseGearMod, GearPieceMods, GearSummary, ApplyGearCardRules, GearHitRiders, GearHitAdds, GearModText, GearRuleTriggered, GearManaCost } from '../src/model/gearEffects.js';
 
@@ -215,6 +216,7 @@ function profileReceipt(combat, enemy, gear) {
 
 test('Resist takes 25% less damage of its element; Fire Vulnerable adds 5% per stack', () => {
   const { combat, enemy } = build({ right: 'straightSword' });
+  WithStanceAdvantage(combat);
   const wearer = { kind: 'player', itemProps: { gearResist: { fire: 25 } } };
   assert.equal(ItemIncomingPercent(wearer, 'fire'), -25);
   assert.equal(ItemIncomingPercent(wearer, 'physical', 'fire'), -25);
@@ -231,7 +233,7 @@ test('Resist takes 25% less damage of its element; Fire Vulnerable adds 5% per s
   const hot = hotReceipt.hpLoss;
   const coldHit = coldReceipt.damageReceipt.hits[0], hotHit = hotReceipt.damageReceipt.hits[0];
   assert.equal(hotHit.sources.find(source => source.id === 'element-vulnerable-fire').multiplier, 1.2, 'four stacks add exactly 20% before mitigation');
-  // Owner ruling 2026-11-28: 40 + PR 1 meets only the weakness and advantage x1.25 stages (no scales).
+  // 40 + PR 1 meets the blunt weakness and the fixture's stance advantage, x1.25 each (no scales).
   assert.deepEqual([coldHit.incoming, hotHit.incoming], [64, 76]);
   assert.deepEqual([coldHit.poiseReduced, hotHit.poiseReduced], [0, 0]);
   assert.deepEqual([coldHit.hpLoss, hotHit.hpLoss], [64, 76], 'the Fire increase reaches HP when both pools are empty');

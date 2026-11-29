@@ -20,6 +20,7 @@ import { startQueuedEnemy } from '../src/engine/combatReactions.js';
 import { prepareTacticalCard, tacticalCarrier, enemyMoveCarrier } from '../src/engine/combatCardTactics.js';
 import { resolveCombatCard } from '../src/engine/combatExpansion.js';
 import { ReactionCarrierProfile } from './helpers/reaction-carriers.mjs';
+import { WithDefenseMitigation } from './helpers/mech-b.mjs';
 // Fund the authored three-contact Slash before the planner selects its head. This file pins the
 // per-contact contract, and the Core Counter answers as a Reaction card from tests/fixtures/reaction-carriers.json.
 const profile = ReactionCarrierProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {
@@ -390,6 +391,8 @@ test('intent playback clears only the acting instance and restores a prepared ho
 test('Core2 armed Counter is priced identically before the move, at the first contact, and at impact', async () => {
   const { projectCombatIntent } = await import('../src/ui/models/CombatIntentProjectionModel.js');
   const ctx = live(20); counters(ctx); primeAccuracyRolls(ctx, { count: 3 });
+  // The Counter stance's 25% defensive cut is the factor this case prices.
+  WithDefenseMitigation(ctx);
   dispatch(ctx, { type: 'playCard', cardInstanceId: 'counter-0' });
   ctx.player.block = 0; ctx.enemies[0].hp = ctx.enemies[0].maxHp = 1000;
   const id = ctx.enemies[0].id;

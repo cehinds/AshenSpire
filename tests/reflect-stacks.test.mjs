@@ -19,6 +19,7 @@ import { combatSnapshotProblems } from '../src/model/combatSnapshot.js';
 import { mechanics } from '../src/framework/data/mechanics.js';
 import { StatusCapsLifted } from '../src/model/fixCoreMechanics.js';
 import { legacyGearProfile, legacyGearRegistries } from './helpers/legacy-gear.mjs';
+import { WithIdleWeakness, WithSameStanceBonus, WithWorkedCounterHit } from './helpers/mech-b.mjs';
 
 const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { effects: { physicalDamageMultiplier: 1 } } }); // the playtest physical cut is off: this file pins its own hand-sized arithmetic
 const reg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
@@ -180,7 +181,14 @@ test('Mirror Guard\'s face states the amount: 1 Reflect, 2 upgraded', async () =
 });
 
 test('a lethal hit on the Reflect holder still returns damage and spends the stack', () => {
-  const { reflected, back, combat } = exchange(1, (c) => { c.player.hp = 1; });
+  // The stored Slash is 2: the held-stance bonus and Idle weakness lift it so Reflect returns 1+.
+  const lethal = combat =>
+  {
+    combat.player.hp = 1;
+    WithSameStanceBonus(combat.fixCoreRules);
+    WithIdleWeakness(combat.fixCoreRules);
+  };
+  const { reflected, back, combat } = exchange(1, lethal);
   assert.equal(combat.player.alive, false, 'the holder died');
   assert.ok(reflected, 'the reflection resolved');
   assert.equal(back.damageReceipt.hits[0].incoming, reflected.amount);
@@ -236,6 +244,8 @@ test('a Reflect return that breaks the attacker\'s Poise ends its matching-stanc
     const { combat, enemy } = live();
     combat.player.reflectStacks = 1;
     pinHistoricalReflectPoise(combat);
+    // The bonus the broken Poise ends is the held-stance x1.25.
+    WithSameStanceBonus(combat.fixCoreRules);
     // Enough HP that no hit is a killing blow: the stance-less player is Idle and takes x1.25 (theme B, 2026-11-17), so three hits outgrow a level-1 pool.
     Object.assign(combat.player, { hp: 500, maxHp: 500 });
     enemy.persistentPoise = { value: 1, max: 5 };
@@ -318,6 +328,8 @@ test('per-root Counter forecast prices later contacts from the Poise-broken atta
     const triple = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(bundle, rules)), rules);
     const { combat, enemy } = live(triple);
     pinHistoricalReflectPoise(combat);
+    // The held-stance bonus the broken Poise ends, and the Counter's 25% off each contact.
+    WithWorkedCounterHit(combat);
     delete combat.reactionRules.contactPolicy;
     combat.player.reflectStacks = 1;
     combat.player.counterStacks = 10;

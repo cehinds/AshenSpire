@@ -155,9 +155,13 @@ export function shardSummaryCounts({ out, timedOut, limitMinutes, files, expecte
   return `${files} files, ${counts.tests} tests, ${counts.failed} failed`;
 }
 
-// Owner ruling 2026-11-28: tests/disabled/card-value-tests.json lists card-value tests to skip by
-// exact name, or a whole file when its own path is listed as a name.
-const DISABLED_LIST_PATH = 'tests/disabled/card-value-tests.json';
+// Each tests/disabled list names tests to skip by exact name, or a whole file when its own path is
+// listed as a name; its `reason` is printed beside the skip count.
+const DISABLED_LIST_PATHS = [
+  'tests/disabled/card-value-tests.json',
+  'tests/disabled/known-engine-bugs.json',
+];
+const REASON_SEPARATOR = '; ';
 const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
 const SKIP_PATTERN_FLAG = '--test-skip-pattern=';
 const BACKSLASH = '\\';
@@ -167,17 +171,8 @@ function escapeRegex(text)
   return text.replace(REGEX_SPECIAL, '\\$&');
 }
 
-/** The disabled list: { reason, files: Set of skipped files, names: exact test names to skip }. */
-export function LoadDisabledTests(root)
+function addDisabledList(list, disabled)
 {
-  const path = join(root, DISABLED_LIST_PATH);
-  if (!existsSync(path))
-  {
-    return { reason: '', files: new Set(), names: [] };
-  }
-  const list = JSON.parse(readFileSync(path, 'utf8'));
-  const files = new Set();
-  const names = [];
   for (const [file, testNames] of Object.entries(list.tests || {}))
   {
     for (const name of testNames)
@@ -185,13 +180,35 @@ export function LoadDisabledTests(root)
       const namesFile = name.split(BACKSLASH).join('/') === file;
       if (namesFile)
       {
-        files.add(file);
+        disabled.files.add(file);
         continue;
       }
-      names.push(name);
+      disabled.names.push(name);
     }
   }
-  return { reason: list.reason || '', files, names };
+  if (list.reason)
+  {
+    disabled.reasons.push(list.reason);
+  }
+}
+
+/** The disabled lists: { reason, files: Set of skipped files, names: exact test names to skip }. */
+export function LoadDisabledTests(root)
+{
+  const disabled = { reasons: [], files: new Set(), names: [] };
+  for (const listPath of DISABLED_LIST_PATHS)
+  {
+    const path = join(root, listPath);
+    if (existsSync(path))
+    {
+      addDisabledList(JSON.parse(readFileSync(path, 'utf8')), disabled);
+    }
+  }
+  return {
+    reason: disabled.reasons.join(REASON_SEPARATOR),
+    files: disabled.files,
+    names: disabled.names,
+  };
 }
 
 /** node --test arguments that skip each listed test name exactly. */

@@ -17,6 +17,7 @@ import { combatLogEntries } from '../src/model/combatLog.js';
 import { CounterHitAnswers, counterReturnForReceipt } from '../src/engine/counterRule.js';
 import { primeEnemyCounter } from '../src/engine/combatCardTactics.js';
 import { legacyGearRegistries } from './helpers/legacy-gear.mjs';
+import { WithWorkedCounterHit } from './helpers/mech-b.mjs';
 
 // Pins this file's SPEC worked examples (a Counter, Poise or Smash rule): every damage scale and
 // stance factor is 1 (owner ruling 2026-11-28), so an 8-damage Slash arrives as 8.
@@ -65,6 +66,8 @@ test('a Counter card grants its own stacks (core.counter 1, upgraded 2), never t
 
 test('the reported 100+ case: four Counter plays then one 8-damage hit return 1 + floor(8 x 0.1 x 4) = 4', () => {
   const { combat } = live();
+  // The worked 8-damage hit is 8 + STR 1, x1.25 for the held stance, less the Counter's 25%.
+  WithWorkedCounterHit(combat);
   for (let i = 0; i < 4; i++) { give(combat, `c${i}`); play(combat, `c${i}`); }
   const events = endTurn(combat);
   const hit = events.find(e => e.type === 'combatCounterTriggered');

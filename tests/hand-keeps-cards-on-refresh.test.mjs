@@ -15,6 +15,7 @@ import { clearSelection, resetSelection } from '../src/ui/components/cardSelecti
 import { withModalDom } from './helpers/dom.mjs';
 import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } from '../src/model/gameProfile.js';
 import { fixCoreMechanics } from '../src/content/generated/fixCoreMechanics.js';
+import { MechBFactors } from './helpers/mech-b.mjs';
 
 const registries = createRegistries(contentBundle);
 const player = {
@@ -163,7 +164,16 @@ test('a mounted live hand refreshes saved Smash rules with an unchanged preview 
   combat.uiTestCycle = combat;
   const cases = [
     ['old', { damageMultiplier: 1.25, blockFraction: 0.25, poiseFraction: 0.5 }, 'Against Defend or Prepared: 1.25× damage. It breaks Poise for half of the total.'],
-    ['shipped', { ...fixCoreMechanics.smashVsDefensive }, 'Against Defend: 1.5× damage. Against Prepared: 1.25× damage. It breaks Poise for half of the total.'],
+    // Shipped Smash factors read 1 (owner ruling 2026-11-28); a split Defend factor reads apart.
+    [
+      'split',
+      {
+        ...fixCoreMechanics.smashVsDefensive,
+        ...MechBFactors.smashVsDefensive,
+      },
+      'Against Defend: 1.5× damage. Against Prepared: 1.25× damage. '
+        + 'It breaks Poise for half of the total.',
+    ],
     ['custom', { damageMultiplier: 3, blockFraction: 0.3, poiseFraction: 0.4 }, 'Against Defend or Prepared: 3× damage. It breaks Poise for 40% of the total.'],
   ];
   withHand(({ hand, handEl, wired, updated }) => {
@@ -184,7 +194,12 @@ test('a mounted live hand refreshes saved Smash rules with an unchanged preview 
         assert.ok(tag.getAttribute(attribute).includes(expected), `${name}: actual hand ${attribute}`);
         assert.doesNotMatch(tag.getAttribute(attribute), /defendDamageMultiplier|fixCoreRules/, `${name}: no internal keys`);
       }
-      if (name !== 'shipped') assert.doesNotMatch(tag.getAttribute('aria-description'), /Against Defend: 1\.5× damage\./, `${name}: no shipped-rule leak`);
+      if (name !== 'split')
+      {
+        const description = tag.getAttribute('aria-description');
+        const splitSentence = /Against Defend: 1\.5× damage\./;
+        assert.doesNotMatch(description, splitSentence, `${name}: no split-rule leak`);
+      }
       const shell = openBoundCardInspection(card);
       assert.ok(shell, `${name}: opens the actual bound Information door`);
       const information = [...shell.panel.querySelectorAll('.inspection-tag')].find(node => node.getAttribute('data-tip')?.startsWith('Heavy strike.'));
