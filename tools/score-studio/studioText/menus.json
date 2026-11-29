@@ -1,0 +1,65 @@
+{
+  "$note": "Words of Score Studio's top bar: the menu bar, workspace tabs, toolbar actions, More menu and art banner. index.html names a key with data-text (text), data-text-end (trailing text) or data-text-title, data-text-aria-label, data-text-placeholder, data-text-value (attributes).",
+  "topbar": {
+    "$note": "The draft pill before the first save status, and the tool's name.",
+    "draftLoading": "Loading…",
+    "title": "Score Studio"
+  },
+  "menubar": {
+    "$note": "The six menu headings; each one's panel is labelled with the same word.",
+    "label": "Studio commands",
+    "file": "File",
+    "edit": "Edit",
+    "view": "View",
+    "tools": "Tools",
+    "git": "Git",
+    "test": "Test"
+  },
+  "tabs": {
+    "$note": "Workspace tabs. Long names show on wide screens, short ones on narrow screens.",
+    "label": "Score Studio workspaces",
+    "cardsLong": "Cards",
+    "cardsShort": "Cards",
+    "itemsLong": "Items",
+    "itemsShort": "Items",
+    "weights": "Weights ",
+    "artLong": "Art & Layers",
+    "artShort": "Art",
+    "effectsLong": "Effects Timing",
+    "effectsShort": "Effects",
+    "sandboxLong": "Combat Sandbox",
+    "sandboxShort": "Sandbox",
+    "content": "Game content"
+  },
+  "actions": {
+    "$note": "Undo, Redo, Export and the More button beside them.",
+    "undoIcon": "↶",
+    "undo": "Undo (Ctrl+Z)",
+    "redoIcon": "↷",
+    "redo": "Redo (Ctrl+Y)",
+    "export": "Export…",
+    "moreIcon": "⋯",
+    "more": "More"
+  },
+  "moreMenu": {
+    "$note": "The More menu: revert, sections, JSON files, the repo scoring file and auto-save.",
+    "revert": "Revert to in-game…",
+    "collapseAll": "Collapse all sections",
+    "expandAll": "Expand all sections",
+    "downloadJson": "Download JSON",
+    "uploadJson": "Upload JSON…",
+    "repoFile": "Repo file",
+    "repoPathDefault": "content/source/scoring.json",
+    "load": "Load",
+    "pathStatusDefault": "Default: content/source/scoring.json",
+    "autoSave": " Auto-save draft"
+  },
+  "artBanner": {
+    "$note": "Shown when card art is not fetched: the text before, inside and after the command.",
+    "before": "Card art is missing. Run ",
+    "command": "node tools/fetch-art.mjs --pack light,common",
+    "after": ", then reload.",
+    "dismissIcon": "×",
+    "dismiss": "Dismiss"
+  }
+}
