@@ -12,7 +12,7 @@ import {
 } from './weightStaging.js';
 import { BuildWeightRow } from './weightRow.js';
 import { RenderNamingLimitGroup } from './namingLimitGroup.js';
-import { RememberSection } from '../studio.js';
+import { RememberSection } from './sections.js';
 
 const SEARCH_ID = 'weights-search';
 const GROUP_FILTER_ID = 'weights-group-filter';

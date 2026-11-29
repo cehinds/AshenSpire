@@ -1,0 +1,9 @@
+{
+  "$note": "Score Studio's collapsible sections, read by studio/sections.js: every details element with a data-section name remembers whether it is open under storage (a localStorage key), and View > Collapse or Expand sections folds or opens them all.",
+  "sectionSelector": "details[data-section]",
+  "storage": "ashenspire:scoreStudioSections:v1",
+  "collapseButtonId": "btn-collapse-all",
+  "expandButtonId": "btn-expand-all",
+  "expandedToastKey": "menus.sections.expanded",
+  "collapsedToastKey": "menus.sections.collapsed"
+}

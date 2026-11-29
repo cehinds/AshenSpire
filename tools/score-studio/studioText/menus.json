@@ -153,5 +153,10 @@
     "caretCardsLabel": "Rebalance and generate names for cards",
     "caretItemsLabel": "Rebalance and generate names for items",
     "nameSelected": "Generate names for {count} selected cards"
+  },
+  "sections": {
+    "$note": "The toast after View > Expand sections or Collapse sections.",
+    "expanded": "Expanded all sections",
+    "collapsed": "Collapsed all sections"
   }
 }

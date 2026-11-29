@@ -357,7 +357,6 @@ function renderContextFields(view, container, cardId) {
 // ---------------------------------------------------------------------------
 // Chrome: menus, shortcuts, filter panel, collapsible sections, inspector sheet
 // ---------------------------------------------------------------------------
-const SECTIONS_KEY = 'ashenspire:scoreStudioSections:v1';
 const NARROW_LAYOUT_QUERY = '(max-width: 900px)';
 
 export function ReadStoredJson(key, fallback) {
@@ -378,36 +377,6 @@ export function SetCustomizationView(view) {
   // On narrow screens the pane is a panel of its own: show it, or the chosen view stays hidden.
   StudioUi.cardEditorDockUi?.setPanel?.('editor');
   if (StudioUi.cardEditorDockUi && !StudioUi.cardEditorDockUi.isDocked()) StudioUi.cardEditorDockUi.open?.();
-}
-
-// Every collapsible section remembers whether it is open. Controls in a section header (buttons, selects,
-// the override toggle) are interactive content, so clicking them does not toggle the section.
-export function RememberSection(section) {
-  const name = section.dataset.section;
-  const stored = ReadStoredJson(SECTIONS_KEY, {});
-  if (Object.hasOwn(stored, name)) section.open = stored[name] === true;
-  section.addEventListener('toggle', () => {
-    const current = ReadStoredJson(SECTIONS_KEY, {});
-    current[name] = section.open;
-    WriteStoredJson(SECTIONS_KEY, current);
-  });
-}
-
-function setupSections() {
-  document.querySelectorAll('details[data-section]').forEach(RememberSection);
-  document.getElementById('btn-collapse-all').addEventListener('click', () => setAllSectionsOpen(false));
-  document.getElementById('btn-expand-all').addEventListener('click', () => setAllSectionsOpen(true));
-}
-
-// Folds or opens every section on every tab, and remembers it, including weight groups drawn later.
-function setAllSectionsOpen(open) {
-  const stored = ReadStoredJson(SECTIONS_KEY, {});
-  document.querySelectorAll('details[data-section]').forEach((section) => {
-    section.open = open;
-    stored[section.dataset.section] = open;
-  });
-  WriteStoredJson(SECTIONS_KEY, stored);
-  Toast(open ? 'Expanded all sections' : 'Collapsed all sections');
 }
 
 export function OpenInspectorSheet() {
@@ -437,7 +406,7 @@ function wireEvents() {
   WireStudioModule('draft');
   WireStudioModule('shortcuts');
   WireStudioModule('filterPanel');
-  setupSections();
+  WireStudioModule('sections');
   document.getElementById('btn-inspector-back').addEventListener('click', CloseInspectorSheet);
   document.getElementById('btn-dismiss-art-banner').addEventListener('click', () => {
     document.getElementById('art-missing-banner').hidden = true;
