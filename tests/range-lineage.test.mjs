@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { live as cappedLive } from './helpers/fixcore-combat-rules.mjs';
 import { uncappedCombat } from './helpers/uncapped-range.mjs';
-const live = () => uncappedCombat(cappedLive());
+// Paid Counter replies need a Reaction card; shipped Core cards carry none (owner, 2026-11-28).
+const live = () => uncappedCombat(cappedLive({ reactions: true }));
 import { dispatch,previewCard } from '../src/engine/combat.js';
 import { quoteRangeActions } from '../src/engine/combatEngagement.js';
 import { rangePairKey } from '../src/model/combatEngagement.js';

@@ -165,13 +165,6 @@
       "a reload during a reaction window: the follow-up stays \"?\" until its own enemyMoveStarted",
       "the row stays complete while a reaction window is open, with \"?\" for moves not read yet"
     ],
-    "tests/range-lineage.test.mjs": [
-      "paid Counter reserves its far inherited rider and reuses that graph on the actual return"
-    ],
-    "tests/range-runtime.test.mjs": [
-      "a missed incoming contact neither refunds nor preserves its paid Counter reservation",
-      "paid hand Counter reserves its return approach after stance discount and never pays twice"
-    ],
     "tests/reaction-stance-block.test.mjs": [
       "the reaction prompt shows the Block the card gains with its stance bonus, and that is the Block it gains"
     ],
