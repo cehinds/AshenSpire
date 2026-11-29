@@ -7,6 +7,7 @@ import { StanceWeaknessFor } from '../src/model/stanceWeakness.js';
 import { StanceBenefitRules } from '../src/engine/stanceBenefits.js';
 import { StanceWeaknessChip } from '../src/ui/components/weaknessChips.js';
 import { withKitDom } from './helpers/dom.mjs';
+import { WithFixCoreFactors } from './helpers/mech-c.mjs';
 
 // The rule block a fight carries once the stance-weakness rule ships (#2813): stanceBenefits version 1 with the two multipliers.
 const RULES = { version: 1, prepared: { damageMultiplier: 1.25, meleeDamageTakenMultiplier: 1.25 }, neutral: { extraDrawNextTurn: 1, damageTakenMultiplier: 1.25 } };
@@ -39,6 +40,8 @@ test('no stance row is Idle: the chip shows weak to all damage, matching the hit
   const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
   const run = createRunState({ registries, classId: 'reaver', seed: 511, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
   const combat = createRunCombat({ registries, run, rng: createRng(511), enemyIds: ['wanderingSoldier'] });
+  // The Idle weakness ships as 1 (owner ruling 2026-11-28); the fight sets the fixture x1.25.
+  WithFixCoreFactors(combat.fixCoreRules, 'idleWeakness');
   const enemy = combat.enemies[0];
   delete enemy.combatStance;
   const chip = StanceWeaknessFor(enemy.combatStance, StanceBenefitRules(combat));

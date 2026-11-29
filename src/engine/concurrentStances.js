@@ -28,16 +28,61 @@ export function rememberCombatStance(ctx,entity,previous) {
  entity.concurrentStances=[...unique.values()].slice(-stanceCapacity(ctx,entity));
 }
 export function trimCombatStances(ctx,entity) {if(stanceCapacity(ctx,entity)<=1)delete entity.concurrentStances;else entity.concurrentStances=activeCombatStances(ctx,entity);}
+const DEFAULT_DEFENSE_PRIORITY=Object.freeze([
+ 'counter',
+ 'defend',
+ 'casting',
+ 'attack',
+ 'smash',
+ 'sweep',
+]);
+// The matchups a profile without a configured stance module plays, and the penalty they carry.
+const LEGACY_MATCHUPS=Object.freeze({
+ smash:['defend','casting'],
+ counter:['attack','smash'],
+ sweep:['counter'],
+});
+const FALLBACK_ADVANTAGE_MULTIPLIER=2;
+const NO_PENALTY=1;
+function incomingManeuver(carrier)
+{
+ const raw=carrier.combatProfile?.maneuver || carrier.maneuver;
+ return raw==='casting'
+  ? 'prepared'
+  : raw;
+}
+function hitBeatsStance(profile,incoming,stance)
+{
+ const matchups=profile?.mode==='configured'
+  ? profile.matchups
+  : LEGACY_MATCHUPS;
+ return !!matchups?.[incoming]?.includes(stance.maneuver);
+}
+function advantagePenalty(profile,incoming,stance)
+{
+ if(!hitBeatsStance(profile,incoming,stance))return NO_PENALTY;
+ return profile?.mode==='configured'
+  ? profile.advantageMultiplier || FALLBACK_ADVANTAGE_MULTIPLIER
+  : FALLBACK_ADVANTAGE_MULTIPLIER;
+}
 // One deterministic defense is selected for each hostile carrier, for preview
 // and live receipts alike. It cannot apply two defense multipliers to one hit.
-export function defensiveCombatStance(ctx,entity,carrier={}) {
- const rows=activeCombatStances(ctx,entity);if(rows.length<2)return entity?.combatStance;
- const rawIncoming=carrier.combatProfile?.maneuver || carrier.maneuver,incoming=rawIncoming==='casting' ? 'prepared' : rawIncoming;
+export function defensiveCombatStance(ctx,entity,carrier={})
+{
+ const rows=activeCombatStances(ctx,entity);
+ if(rows.length<2)return entity?.combatStance;
+ const incoming=incomingManeuver(carrier);
  const profile=ctx.gameProfile?.modules?.stances;
- const priority=policy(ctx,entity).defensePriority || ['counter','defend','casting','attack','smash','sweep'];
- const penalty=stance=>profile?.mode==='configured' ? (profile.matchups?.[incoming]?.includes(stance.maneuver) ? profile.advantageMultiplier || 2 : 1) : incoming==='smash' && ['defend','casting'].includes(stance.maneuver) || incoming==='counter' && ['attack','smash'].includes(stance.maneuver) || incoming==='sweep' && stance.maneuver==='counter' ? 2 : 1;
- const damageFactor=stance=>penalty(stance)*stanceMitigation(ctx,incoming,stance.maneuver).multiplier;
- return [...rows].sort((a,b)=>damageFactor(a)-damageFactor(b) || priority.indexOf(a.maneuver==='prepared' ? 'casting' : a.maneuver)-priority.indexOf(b.maneuver==='prepared' ? 'casting' : b.maneuver))[0];
+ const priority=policy(ctx,entity).defensePriority || DEFAULT_DEFENSE_PRIORITY;
+ const rank=stance=>priority.indexOf(stance.maneuver==='prepared'
+  ? 'casting'
+  : stance.maneuver);
+ const damageFactor=stance=>advantagePenalty(profile,incoming,stance)
+  *stanceMitigation(ctx,incoming,stance.maneuver).multiplier;
+ // A neutral advantage factor ties a beaten stance with an unbeaten one: the unbeaten one defends.
+ const beaten=stance=>Number(hitBeatsStance(profile,incoming,stance));
+ const order=(a,b)=>damageFactor(a)-damageFactor(b) || beaten(a)-beaten(b) || rank(a)-rank(b);
+ return [...rows].sort(order)[0];
 }
 
 // Core 2: a Poise break puts the owner in the Staggered stance and never adds a `staggered` status, yet content gates

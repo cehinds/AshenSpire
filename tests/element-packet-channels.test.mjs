@@ -6,6 +6,7 @@ import { live, registries, profile } from './helpers/fixcore-combat-rules.mjs';
 import { projectGameCard } from '../src/model/gameProfile.js';
 import { tacticalCarrier } from '../src/engine/combatCardTactics.js';
 import { profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
+import { WithFixCoreFactors } from './helpers/mech-c.mjs';
 
 const subject = { gameProfile: profile };
 const MAGIC_POISE_STAGE = 'poise-magic';
@@ -142,6 +143,8 @@ test('face and preview read exactly the split the live receipt deals (Vulnerable
 
 test('a non-packet fire hit still takes flux on the whole hit', () => {
   const combat = live();
+  // The flux ships as x1 (owner ruling 2026-11-28); the fight sets the fixture x1.25.
+  WithFixCoreFactors(combat.fixCoreRules, 'elementFlux');
   const legacy = carrierFor(combat, [{ k: 'tag', tag: 'school:fire', damage: 'fire', damageSchool: 'fire', magicShare: 1 }]);
   const authored = legacy.card.effects.find((e) => e.op === 'damage').amount;
   Object.assign(combat.player.ratings, { ar: 10, pr: 10 });
