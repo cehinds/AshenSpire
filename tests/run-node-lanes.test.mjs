@@ -149,6 +149,7 @@ function fixture(run) {
   copyFileSync(join(ROOT, 'tests/helpers/run-node-fixtures.mjs'), join(dir, 'tests/helpers/run-node-fixtures.mjs'));
   copyFileSync(join(ROOT, 'tests/helpers/test-registry.mjs'), join(dir, 'tests/helpers/test-registry.mjs'));
   copyFileSync(join(ROOT, 'tests/helpers/test-registry-file.mjs'), join(dir, 'tests/helpers/test-registry-file.mjs'));
+  copyFileSync(join(ROOT, 'tests/helpers/test-shards.mjs'), join(dir, 'tests/helpers/test-shards.mjs'));
   // The runner reads its lanes and limits from the registry and refuses to run without one.
   copyFileSync(join(ROOT, 'tests/registry.json'), join(dir, 'tests/registry.json'));
   writeFileSync(join(dir, 'tests/engine.test.js'), 'export function runTests(){throw new Error("ENGINE_LANE_MUST_NOT_RUN")}');
