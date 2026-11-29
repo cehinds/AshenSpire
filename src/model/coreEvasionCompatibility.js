@@ -41,6 +41,8 @@
 // Prepared-only Focus wording and the shared Evade grant source reference move only the runtime artifact identity.
 // The 2026-11-19 deferred Axe Strength grant repoints its generated mechanic reader to finishAbilityPlay; the preceding runtime keeps its own snapshotted rules.
 const PREVIOUS_RUNTIMES = new Set([
+  // Dev before: Precision's turn-start loss from its feature value (values.turnStartLoss)
+  'sha256:8e7161e44b52835697127f6973ad08c1c150677831880eeab32d6311f83b4101',
   // Dev before: Ward HP runs through the generic stack pool (parts.pool)
   'sha256:2f90acb0539958711992394e73bf6569b4fda120d36616c0f4975d72d8412c2a',
   // Dev before the feature model versions (modelVersion, migrations).
@@ -260,7 +262,8 @@ const COMPATIBLE_HOST_RUNTIMES = new Set([
   // Feature model versions and migration steps join the feature files; no rule changed.
   'sha256:2f90acb0539958711992394e73bf6569b4fda120d36616c0f4975d72d8412c2a',
   // Ward HP runs through the generic stack pool (parts.pool); no rule changed.
-  'sha256:8e7161e44b52835697127f6973ad08c1c150677831880eeab32d6311f83b4101',
+  'sha256:8e7161e44b52835697127f6973ad08c1c150677831880eeab32d6311f83b4101',  // Precision's turn-start loss reads its own feature value; play still loses 3.
+  'sha256:779de9d51443272b679dd01d0e0049a89d008500c2f948ae4f730fbbb6468342',
 ]);
 export function coreEvasionCompatibleRuntime(profile, currentRuntime) {
   return COMPATIBLE_HOST_RUNTIMES.has(currentRuntime)
