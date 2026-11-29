@@ -49,3 +49,12 @@ export function GameRegistries(configs, name)
 {
   return gameFor(configs, name).registries;
 }
+
+// Every class a classUnlocks config names: the starting classes, then the unlock sequence.
+export function UnlockClassIds(classUnlocks)
+{
+  return [
+    ...classUnlocks.initial,
+    ...classUnlocks.sequence,
+  ];
+}

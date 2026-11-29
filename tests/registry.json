@@ -514,7 +514,7 @@
       }
     },
     "rewardsRespectPools": {
-      "$note": "Combat rewards and shops offer only cards the class pools allow: classPools.cardLists, never an excluded or already owned card. The game rolls real offers for each class, seed and fight pool.",
+      "$note": "Combat rewards and shops offer only cards the class pools allow: classPools.cardLists, never an excluded or already owned card, and at least takeCount (combat) or the smallest itemsPerCategory shelf (shop) card options. The game rolls real offers for each class classUnlocks names (criteria.classes narrows it), seed and fight pool.",
       "check": "rewardsRespectPools",
       "category": "rewards",
       "lane": "core",
@@ -526,12 +526,6 @@
       },
       "criteria": {
         "profile": "core",
-        "classes": [
-          "reaver",
-          "rogue",
-          "starseer",
-          "herald"
-        ],
         "seeds": 5,
         "pools": [
           "normal",

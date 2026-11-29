@@ -7,7 +7,10 @@ import {
   gameProfileShopStock,
 } from '../../src/model/gameProfileRewards.js';
 import { createRng } from '../../src/model/rng.js';
-import { ProfileGame } from './gameRegistries.mjs';
+import {
+  ProfileGame,
+  UnlockClassIds,
+} from './gameRegistries.mjs';
 import { SingleData } from './load.mjs';
 
 const REWARDS_CONFIG = 'rewards';
@@ -212,9 +215,11 @@ export function Check({ configs, criteria })
     rewards: SingleData(configs, REWARDS_CONFIG),
     shops: SingleData(configs, SHOPS_CONFIG),
   };
-  const game = loadGame(criteria.profile, SingleData(configs, UNLOCKS_CONFIG));
+  const unlocks = SingleData(configs, UNLOCKS_CONFIG);
+  const game = loadGame(criteria.profile, unlocks);
+  const classes = criteria.classes ?? UnlockClassIds(unlocks);
   const results = [];
-  for (const classId of criteria.classes)
+  for (const classId of classes)
   {
     for (const seed of seedList(criteria.seeds))
     {

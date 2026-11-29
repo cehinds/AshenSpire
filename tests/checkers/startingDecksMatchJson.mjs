@@ -6,6 +6,7 @@ import { createRunState } from '../../src/model/state.js';
 import {
   GameProfile,
   GameRegistries,
+  UnlockClassIds,
 } from './gameRegistries.mjs';
 import { SingleData } from './load.mjs';
 
@@ -141,9 +142,6 @@ export function Check({ configs, criteria })
     throw new Error('criteria.seed must be a whole number');
   }
   const game = gameSources(configs);
-  const classes = [
-    ...game.classUnlocks.initial,
-    ...game.classUnlocks.sequence,
-  ];
+  const classes = UnlockClassIds(game.classUnlocks);
   return classes.flatMap(classId => classResults(game, classId, criteria));
 }
