@@ -152,6 +152,7 @@
     "unkeptHostRuntime": "runtime-history.json hosted {runtime} but does not keep its saves in previousRuntimes; run node tools/game-config.mjs build.",
     "missingShapeKeys": "features.json runtimeHistory.savedShapeKeys is missing or empty, so saved-model changes cannot be checked.",
     "unreadableBuildFile": "{file} is not valid JSON ({reason}). If a merge left conflict markers in it, resolve the merge conflict first, then run node tools/game-config.mjs build.",
-    "badFieldValue": "{path} must be a number, or left empty where it may be blank."
+    "badFieldValue": "{path} must be a number, or left empty where it may be blank.",
+    "runnerHandWritten": "This family runs on its rules, which set {field}; remove it from the part."
   }
 }

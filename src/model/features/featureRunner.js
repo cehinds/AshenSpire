@@ -98,6 +98,19 @@ function ownedFields(catalog)
     ]);
 }
 
+// The fields a feature on the runner still writes by hand in its runner part: each one is a
+// mistake, since its rules write it.
+export function HandWrittenRunnerFields(feature, catalog)
+{
+    const part = feature.parts?.[runnerSettings(catalog).part];
+    if (!part || !RunsOnRunner(feature, catalog))
+    {
+        return [];
+    }
+    const owned = ownedFields(catalog);
+    return Object.keys(part).filter(key => owned.has(key));
+}
+
 // True when feature `feature`'s family runs on the runner (features.json runner.families).
 export function RunsOnRunner(feature, catalog)
 {

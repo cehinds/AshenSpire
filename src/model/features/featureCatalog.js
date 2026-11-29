@@ -4,7 +4,7 @@ import { FillTemplate } from '../textTemplate.js';
 import { LookUpPath } from '../valuePath.js';
 import { evaluateRaw } from '../formulas.js';
 import { FillTokens } from './featureTokens.js';
-import { RunnerPart } from './featureRunner.js';
+import { HandWrittenRunnerFields, RunnerPart } from './featureRunner.js';
 import { FeatureMigrationProblems, MigrationProblemCodes } from './featureMigrations.js';
 
 const EXTENDS_KEY = 'extends';
@@ -52,6 +52,7 @@ export const FeatureProblemCodes = Object.freeze({
     placeholderClash: 'placeholderClash',
     missingStatusId: 'missingStatusId',
     badFieldValue: 'badFieldValue',
+    runnerHandWritten: 'runnerHandWritten',
     ...MigrationProblemCodes,
 });
 
@@ -404,6 +405,21 @@ function collectFeatures(rawFeatures, templates, problems)
     return features;
 }
 
+// A family on the runner writes these fields from its rules, so a hand-written copy is a mistake.
+function checkRunnerParts(feature, catalog, problems)
+{
+    const partName = catalog.parent.runner?.part;
+    for (const field of HandWrittenRunnerFields(feature, catalog))
+    {
+        problems.push(problem(
+            feature.id,
+            `parts.${partName}.${field}`,
+            FeatureProblemCodes.runnerHandWritten,
+            { field },
+        ));
+    }
+}
+
 // { catalog, problems } from the parsed parent, templates, methods and feature files.
 export function BuildFeatureCatalog({ parent, templates, methods, features: rawFeatures })
 {
@@ -423,6 +439,7 @@ export function BuildFeatureCatalog({ parent, templates, methods, features: rawF
         checkRules(filled, catalog, problems);
         checkFields(filled, problems);
         checkStatusId(filled, problems);
+        checkRunnerParts(filled, catalog, problems);
         problems.push(...FeatureMigrationProblems(filled, parent));
         catalog.features[featureId] = filled;
     }
@@ -461,17 +478,17 @@ function projectPlaceholder(placeholder, catalog, where)
         throw new Error(`${where}: ${FeatureProblemCodes.unknownPart} '${featureId}.${partName}'`);
     }
     const own = withoutKeys(placeholder, PLACEHOLDER_KEYS);
-    const clash = Object.keys(own).find(key => Object.hasOwn(feature.parts[partName], key));
-    if (clash)
-    {
-        throw new Error(`${where}: ${FeatureProblemCodes.placeholderClash} '${clash}'`);
-    }
     const part = RunnerPart(
         feature,
         partName,
         structuredClone(feature.parts[partName]),
         catalog,
     );
+    const clash = Object.keys(own).find(key => Object.hasOwn(part, key));
+    if (clash)
+    {
+        throw new Error(`${where}: ${FeatureProblemCodes.placeholderClash} '${clash}'`);
+    }
     return {
         ...own,
         ...part,

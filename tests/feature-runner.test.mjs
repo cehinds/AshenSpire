@@ -11,7 +11,11 @@ import { createCombat, dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { applyStatus } from '../src/engine/statuses.js';
 import { CompileRuleFields, RunnerPart } from '../src/model/features/featureRunner.js';
-import { BuildFeatureCatalog, ProjectFeatureParts } from '../src/model/features/featureCatalog.js';
+import {
+    BuildFeatureCatalog,
+    FeatureProblemCodes,
+    ProjectFeatureParts,
+} from '../src/model/features/featureCatalog.js';
 import { LoadFeatureCatalog } from '../tools/lib/featureSources.mjs';
 
 const CASES = JSON.parse(
@@ -294,4 +298,26 @@ test('every compiling method writes a hook or a named field', () =>
         const writesField = typeof compiles.field === 'string' && Object.hasOwn(compiles, 'value');
         assert.ok(writesHook !== writesField, `${name} compiles to exactly one hook or field`);
     }
+});
+
+test('a family switched on with a hand-written runner field is a blocking mistake', () =>
+{
+    const guard = CASES.handWrittenGuard;
+    const loaded = LoadFeatureCatalog(SOURCE_PATH);
+    const raw = loaded.files.map(path => readSource(path));
+    const target = raw.find(feature => feature.id === guard.feature);
+    target.parts[RUNNER_PART][guard.field] = guard.value;
+    const parent = readSource('features/features.json');
+    parent.runner.families[featureCatalog.features[guard.feature].family] = true;
+    const { problems } = BuildFeatureCatalog({
+        parent,
+        templates: readSource('features/templates.json'),
+        methods: readSource('features/methods.json'),
+        features: raw,
+    });
+    const mistakes = problems.filter(entry => entry.code === FeatureProblemCodes.runnerHandWritten);
+    assert.ok(mistakes.some(entry =>
+        entry.feature === guard.feature
+        && entry.path === `parts.${RUNNER_PART}.${guard.field}`
+    ));
 });

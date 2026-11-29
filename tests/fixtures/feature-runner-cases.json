@@ -93,5 +93,10 @@
       "before": 1,
       "after": 3
     }
-  ]
+  ],
+  "handWrittenGuard": {
+    "feature": "regen",
+    "field": "decay",
+    "value": "perTurnEnd"
+  }
 }
