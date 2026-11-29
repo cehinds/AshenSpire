@@ -51,6 +51,22 @@ export class ContentStore
         this.files.get(path).SetValue(value);
     }
 
+    // A new file that Save will create; it counts as unsaved until then.
+    CreateFile(path, value)
+    {
+        this.File(path).StartNew(value);
+    }
+
+    // The names of new, not yet saved files directly inside `folder`.
+    NewNamesIn(folder)
+    {
+        const prefix = `${folder}${FOLDER_SEPARATOR}`;
+        return this.LoadedFiles()
+            .filter((file) => file.isNew && file.path.startsWith(prefix))
+            .map((file) => file.path.slice(prefix.length))
+            .filter((name) => !name.includes(FOLDER_SEPARATOR));
+    }
+
     MarkChanged(path)
     {
         this.files.get(path).MarkChanged();
@@ -101,7 +117,12 @@ export class ContentStore
     async RevertAll()
     {
         const files = this.LoadedFiles().filter((file) => file.dirty);
-        await Promise.all(files.map((file) => file.Revert()));
+        const onDisk = files.filter((file) => !file.isNew);
+        for (const file of files.filter((candidate) => candidate.isNew))
+        {
+            this.files.delete(file.path);
+        }
+        await Promise.all(onDisk.map((file) => file.Revert()));
         this.onChange();
         return files.map((file) => file.path);
     }

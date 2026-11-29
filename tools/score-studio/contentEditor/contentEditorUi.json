@@ -28,6 +28,19 @@
       },
       "separator": " · "
     },
+    "templates": {
+      "newButton": "+ New",
+      "newTitle": "Make a new entry from a template",
+      "pickerLabel": "Template",
+      "idPlaceholder": "New id",
+      "create": "Create",
+      "createTitle": "Add the entry. Save writes it to the file.",
+      "cancel": "Cancel",
+      "created": "Made {id}. Save to keep it.",
+      "fromTemplate": "From template {template}",
+      "override": "Override",
+      "overrideTitle": "Tick to set this value here. Untick to use the template value again."
+    },
     "listSeparator": ", ",
     "messageSeparator": " "
   },
@@ -145,7 +158,18 @@
     "row": "ce-row",
     "add": "s-btn s-btn-sm ce-add",
     "remove": "s-btn s-btn-sm ce-remove",
-    "invalid": "is-invalid"
+    "invalid": "is-invalid",
+    "newBar": "ce-new-bar",
+    "newButton": "s-btn s-btn-sm ce-new",
+    "newRow": "ce-new-row",
+    "templateLabel": "ce-template-label",
+    "templateSelect": "ce-control ce-template-select",
+    "newId": "ce-control ce-new-id",
+    "inherited": "is-inherited",
+    "inheritCell": "ce-inherit-cell",
+    "override": "ce-override",
+    "templateNote": "ce-template-note",
+    "templateProblem": "ce-template-problem"
   },
   "mechanics": {
     "$note": "Words and class names of the Mechanics sections: feature lines, rule rows, and the panels under the form.",

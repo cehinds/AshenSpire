@@ -10,6 +10,7 @@ import { RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
 import { FeaturePanels } from './mechanics/featurePanels.js';
+import { SectionTemplates } from './sectionTemplates.js';
 import { SuggestionLists } from './suggestionLists.js';
 import { UsersSummary } from './whereUsedPanel.js';
 
@@ -27,6 +28,7 @@ export class ContentSection
         panes,
         ui,
         renderers,
+        templateSource,
         problems,
         sections,
         whereUsed,
@@ -65,6 +67,20 @@ export class ContentSection
         this.panels = config.featurePanels
             ? new FeaturePanels(this)
             : null;
+        this.templates = new SectionTemplates({
+            config,
+            store,
+            ui,
+            renderers,
+            templateSource,
+            host: panes.newBar,
+            setStatus,
+            hooks: {
+                entriesOf: () => this.entries,
+                onCreated: (key) => this.ShowCreated(key),
+                onOverridden: () => this.RenderForm(),
+            },
+        });
     }
 
     get filterText()
@@ -81,6 +97,7 @@ export class ContentSection
     async Load()
     {
         const entries = await LoadEntries(this.config, this.fieldSets, this.store);
+        await this.templates.Load(entries);
         await this.suggestions.LoadFor(entries.flatMap((entry) => entry.fields));
         await this.panels?.Load();
         return entries;
@@ -96,7 +113,16 @@ export class ContentSection
         const previous = entries.find((entry) => entry.key === selectedKey);
         this.selected = previous || entries[0] || null;
         this.list.Render(entries, this.selected);
+        this.templates.ShowPicker();
         this.RenderForm();
+    }
+
+    // Reloads the entries so a new one shows, then selects it by its list key.
+    async ShowCreated(key)
+    {
+        this.selected = { key };
+        await this.Open();
+        this.list.Reveal(this.selected);
     }
 
     Filter(text)
@@ -266,7 +292,7 @@ export class ContentSection
         this.list.Update(this.selected);
         if (this.limitsHost)
         {
-            RenderCardLimits(this.limitsHost, this.selected.Read(), this.ui);
+            RenderCardLimits(this.limitsHost, this.selected.View(), this.ui);
         }
         this.panels?.Update();
     }
@@ -299,6 +325,7 @@ export class ContentSection
         return El('div', { className: this.classes.formHead }, [
             El('span', { className: this.classes.formTitle, text: entry.Label() }),
             El('span', { className: this.classes.formKey, text: entry.key }),
+            ...this.templates.HeadLines(entry),
             this.limitsHost,
             this.JsonToggle(),
             this.DeleteButton(entry),
@@ -318,7 +345,8 @@ export class ContentSection
         {
             const context = this.FieldContext((value) => this.ApplyField(field, value), field.path);
             const value = GetFieldValue(entry.Read(), field.path);
-            return RenderField(this.renderers, this.ui, field, value, context);
+            return this.templates.FieldLine(entry, field, context)
+                ?? RenderField(this.renderers, this.ui, field, value, context);
         });
     }
 

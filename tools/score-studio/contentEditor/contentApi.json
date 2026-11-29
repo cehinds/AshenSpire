@@ -13,6 +13,10 @@
   "maxBodyBytes": 8388608,
   "listExtension": ".json",
   "hiddenPrefix": "_",
+  "createFolders": [
+    "games/ashenspire/packs/core/enemies",
+    "content/source/features/defense"
+  ],
   "hash": {
     "node": "sha256",
     "web": "SHA-256"
@@ -36,10 +40,10 @@
     "notRepoPath": "Not a repo path: {path}",
     "notEditable": "This file cannot be edited here: {path}",
     "notListable": "This folder cannot be listed here: {path}",
-    "notFolder": "A new file cannot make this folder: {path}",
     "notJson": "Not valid JSON, nothing saved: {error}",
     "noServer": "Game content needs `npm run play`. Start it and open Score Studio from it.",
     "staleFile": "{path} changed on disk since you opened it, so it was not saved. It is reloaded now; make your change again.",
+    "fileExists": "{path} already exists, so it was not created. Pick another id.",
     "checkBusy": "A check is already running.",
     "checkTimedOut": "FAIL The check took longer than {seconds} seconds and was stopped.",
     "checkStopped": "FAIL The check stopped before it finished (exit code {code}).",
@@ -52,6 +56,7 @@
     "shipCouldNotStart": "FAIL Could not start ship: {error}",
     "noUsageId": "Name the id to look up.",
     "usageBadFile": "{path} is not valid JSON, so uses could not be listed: {error}",
+    "notCreatable": "New files can only be made in a folder of one-file entries: {path}",
     "notCsv": "Line {line} has {cells} cells, the header has {expected}. Nothing saved."
   },
   "stringUsage": {

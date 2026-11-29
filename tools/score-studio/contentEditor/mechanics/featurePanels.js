@@ -16,6 +16,7 @@ import {
 
 const EMPTY_TEXT = '';
 const NEWLINE = '\n';
+const CREATE_FILE = true;
 
 function asText(value)
 {
@@ -238,6 +239,7 @@ export class FeaturePanels
                 file,
                 text,
                 EMPTY_TEXT,
+                CREATE_FILE,
             );
         }
         catch (error)

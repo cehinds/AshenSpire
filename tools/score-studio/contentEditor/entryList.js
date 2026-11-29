@@ -8,6 +8,9 @@ const BLANK_MISSING = {
 };
 const FOCUSABLE = '0';
 const WORD_DEFAULT_KEY = 'default';
+const REVEAL_NEAREST = {
+    block: 'nearest',
+};
 
 export class EntryList
 {
@@ -36,7 +39,7 @@ export class EntryList
         }
         return FillTemplate(
             template,
-            this.Worded(entry.Read()),
+            this.Worded(entry.View()),
             BLANK_MISSING,
         ).trim();
     }
@@ -127,6 +130,12 @@ export class EntryList
         {
             row.classList.toggle(this.classes.selected, entry === selected);
         }
+    }
+
+    // Scrolls the list just enough to show `entry`, such as one just added at the end.
+    Reveal(entry)
+    {
+        this.rows.get(entry)?.scrollIntoView(REVEAL_NEAREST);
     }
 
     /** Redraws one row's name and value after an edit. */

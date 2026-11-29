@@ -1,6 +1,6 @@
 // Reads, lists and writes the owner's game JSON and CSV for the Score Studio "Game content" tab.
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { isAbsolute, relative, resolve } from 'node:path';
 import { ApiMessage, CONTENT_API } from './content-editor-config.mjs';
 import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
 import { TextHash } from './content-editor-hash.mjs';
@@ -14,8 +14,8 @@ const PARENT_SEGMENT = '..';
 const CARRIAGE_RETURN_LINE = /\r\n?/g;
 const NEWLINE = '\n';
 const TEXT_ENCODING = 'utf8';
-const MISSING_FILE_CODE = 'ENOENT';
-const NEW_FILE_TEXT = '';
+const CREATE_ONLY_FLAG = 'wx';
+const ALREADY_EXISTS_CODE = 'EEXIST';
 const CSV_EXTENSION = '.csv';
 
 function slashPath(path)
@@ -103,34 +103,6 @@ export async function ReadContentFile(root, path)
     return readFile(ResolveEditablePath(root, path), TEXT_ENCODING);
 }
 
-// A missing file reads as empty text, so a save based on empty text creates it.
-async function readOrEmpty(absolutePath)
-{
-    try
-    {
-        return await readFile(absolutePath, TEXT_ENCODING);
-    }
-    catch (error)
-    {
-        if (error.code !== MISSING_FILE_CODE)
-        {
-            throw error;
-        }
-        return NEW_FILE_TEXT;
-    }
-}
-
-// A new file's folder is made only under an editable root; anything else is refused in words.
-async function makeEditableFolder(root, path)
-{
-    const folder = dirname(slashPath(path));
-    if (!isEditableFolder(folder))
-    {
-        throw new ContentError(CONTENT_STATUS.forbidden, ApiMessage('notFolder', { path: folder }));
-    }
-    await mkdir(resolve(root, folder), { recursive: true });
-}
-
 /** Writes `text` only when the file still hashes to `baseHash`, the text it was opened from. */
 export async function SaveContentFile(root, path, text, baseHash)
 {
@@ -138,17 +110,57 @@ export async function SaveContentFile(root, path, text, baseHash)
     const prepared = PrepareContentText(text, path);
     return WithPathLock(absolutePath, async () =>
     {
-        const onDisk = await readOrEmpty(absolutePath);
+        const onDisk = await readFile(absolutePath, TEXT_ENCODING);
         if (TextHash(onDisk) !== baseHash)
         {
             const message = ApiMessage('staleFile', { path: slashPath(path) });
             throw new ContentError(CONTENT_STATUS.conflict, message, true);
         }
-        if (onDisk === NEW_FILE_TEXT)
-        {
-            await makeEditableFolder(root, path);
-        }
         await writeFile(absolutePath, prepared, TEXT_ENCODING);
+        return { path: slashPath(path) };
+    });
+}
+
+// Create never overwrites: the exclusive flag fails on an existing file instead of replacing it.
+// Only the configured one-file-per-entry folders take new files, and never hidden `_` names.
+function rejectUncreatable(path)
+{
+    const slashed = slashPath(path);
+    const cut = slashed.lastIndexOf(FORWARD_SLASH);
+    const folder = slashed.slice(0, cut);
+    const name = slashed.slice(cut + 1);
+    const { createFolders, hiddenPrefix } = CONTENT_API;
+    if (createFolders.includes(folder) && !name.startsWith(hiddenPrefix))
+    {
+        return;
+    }
+    const message = ApiMessage('notCreatable', { path: slashed });
+    throw new ContentError(CONTENT_STATUS.forbidden, message);
+}
+
+export async function CreateContentFile(root, path, text)
+{
+    rejectUncreatable(path);
+    const absolutePath = ResolveEditablePath(root, path);
+    const prepared = PrepareContentText(text, path);
+    return WithPathLock(absolutePath, async () =>
+    {
+        try
+        {
+            await writeFile(absolutePath, prepared, {
+                encoding: TEXT_ENCODING,
+                flag: CREATE_ONLY_FLAG,
+            });
+        }
+        catch (error)
+        {
+            if (error.code !== ALREADY_EXISTS_CODE)
+            {
+                throw error;
+            }
+            const message = ApiMessage('fileExists', { path: slashPath(path) });
+            throw new ContentError(CONTENT_STATUS.conflict, message, true);
+        }
         return { path: slashPath(path) };
     });
 }
