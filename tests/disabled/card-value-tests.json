@@ -134,9 +134,6 @@
     "tests/gear-pass-save-compatibility.test.mjs": [
       "pre-type profiles use eligible boss and Blacksmith ranks without additional theme rolls"
     ],
-    "tests/reaction-stance-block.test.mjs": [
-      "the reaction prompt shows the Block the card gains with its stance bonus, and that is the Block it gains"
-    ],
     "tests/score-studio-face-amount.test.mjs": [
       "a Necrotic card box shows its own amount, without the element stage"
     ],
