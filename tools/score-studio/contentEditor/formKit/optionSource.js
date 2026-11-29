@@ -1,5 +1,5 @@
-// Option lists named in config: fixed options, ids or keys from a file, another section's ids,
-// keys inside the entry being edited, or `any` of these. Dropdowns and token lists read these.
+// Option lists named in config: fixed options, a file's ids or keys, or a section's ids.
+// A source may also read keys of the entry being edited, or join several with `any`.
 import { GetFieldValue } from '../fieldPaths.js';
 
 const DEFAULT_KEY = 'id';

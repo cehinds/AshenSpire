@@ -1,5 +1,5 @@
-// The modifier statuses live in content/source/features/modifiers/; their old homes hold
-// placeholders that the content build fills from the feature files.
+// The modifier statuses live in content/source/features/modifiers/.
+// Their old homes hold placeholders that the content build fills from the feature files.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

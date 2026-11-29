@@ -514,8 +514,8 @@ function projectPlaceholder(placeholder, catalog, where)
     };
 }
 
-// Replaces each {"$feature": id, "part": name} object in `data` with that feature's part, and
-// each {"$feature": id, "value": path} with that one value.
+// Replaces each {"$feature": id, "part": name} object in `data` with that feature's part.
+// Each {"$feature": id, "value": path} object becomes that one value.
 export function ProjectFeatureParts(data, catalog, where = '')
 {
     if (Array.isArray(data))

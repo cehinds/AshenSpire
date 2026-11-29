@@ -23,8 +23,8 @@ const ctxWith = (rules = legacyRules(fixCoreMechanics)) => ({ combatExpansionVer
 // The reference: what the code did before the cache.
 const uncached = (ctx, id, definition, holder = null) => {
   let resolved = fixCoreStatusDefinition(ctx, id, definition, holder);
-  // Core 2 accuracy: Precision and Evade wording come from mechanics.accuracy, Precision's
-  // feature loss and the effective statuses rules.
+  // Core 2 accuracy: Precision and Evade wording come from mechanics.accuracy.
+  // Precision adds its feature loss, and Evade the effective statuses rules.
   if (resolved !== definition && fixCoreEnabled(ctx) && definition && typeof definition === 'object') {
     if (id === 'precision') {
       const values = {

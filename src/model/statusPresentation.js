@@ -35,8 +35,8 @@ const LEGACY_TOOLTIPS = Object.freeze({
 });
 function present(ctx, id, definition, holder) {
   let resolved = fixCoreStatusDefinition(ctx, id, definition, holder);
-  // The locked FixCore override words Precision/Evade by old formulas, so Precision shows
-  // accuracy.precisionTooltip with its precision.json loss, and Evade the accuracy constants.
+  // The locked FixCore override words Precision and Evade by old formulas.
+  // Precision shows its mechanics.accuracy tooltip with its own loss; Evade shows the constants.
   if (resolved !== definition && fixCoreEnabled(ctx) && definition && typeof definition === 'object') {
     if (id === 'precision') {
       // Owner, 2026-11-14: with no hit roll Precision changes nothing; say so instead of promising Accuracy.
@@ -186,8 +186,8 @@ export function resolveStatusPresentationDefinition(def, context = {}) {
     ? statusPresentationDefinition(context, def.id, def, context.statusHolder ?? null) : def;
 }
 
-// Evade loses stacks at owner turn start. Precision loses only temporary stacks
-// there (its feature's turnStartLoss), so it gets its own clock.
+// Evade loses stacks at owner turn start.
+// Precision loses only temporary stacks there (its feature's turnStartLoss), so has its own clock.
 const clockFor = def => def.id === 'precision' ? 'precisionOwnerTurnStart'
   : def.decay === 'perTurnEnd' || def.id === 'evade' ? 'stackOwnerTurnStart'
     : typeof def.decay === 'object' && Number.isFinite(def.decay?.duration) ? 'timerOwnerTurnStart' : null;

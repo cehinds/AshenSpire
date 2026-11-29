@@ -11156,7 +11156,7 @@
     },
     "tests/feature-modifiers.test.mjs": {
       "category": "general",
-      "$note": "The modifier statuses live in content/source/features/modifiers/; their old homes hold",
+      "$note": "The modifier statuses live in content/source/features/modifiers/.",
       "on": true,
       "tests": {
         "every modifier feature fills its status row with no token left": true,
