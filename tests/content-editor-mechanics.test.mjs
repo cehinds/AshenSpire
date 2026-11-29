@@ -573,7 +573,8 @@ test('every Mechanics family section is the template plus its own id, label and 
 
 test('a rule number takes a {derived.x} token of the entry as well as {values.x}', () =>
 {
-    const fireVulnerable = readRepoJson(`${FEATURES_FOLDER}/${MODIFIERS_FAMILY}/fireVulnerable.json`);
+    const modifiersFolder = `${FEATURES_FOLDER}/${MODIFIERS_FAMILY}`;
+    const fireVulnerable = readRepoJson(`${modifiersFolder}/fireVulnerable.json`);
     const numberField = RULES_FIELD.paramInputs.number;
     const [derivedKey] = Object.keys(fireVulnerable.derived);
     const [valueKey] = Object.keys(fireVulnerable.values);
