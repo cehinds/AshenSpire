@@ -53,6 +53,25 @@ jobs:
       - name: Build the snapshot
         run: node desktop/studio/build-snapshot.mjs --channel "$CHANNEL"
 
+      # The snapshot alone must run the server and serve the Studio, without the repo around it.
+      - name: The snapshot serves the Studio on its own
+        run: |
+          check_dir="$RUNNER_TEMP/snapshot-check"
+          mkdir -p "$check_dir"
+          tar -xzf "$OUT_DIR/ScoreStudio-snapshot.tar.gz" -C "$check_dir"
+          cd "$check_dir/snapshot"
+          node tools/serve.mjs --host localhost --port 4199 --no-open > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -sf -o /dev/null http://localhost:4199/tools/score-studio/; then
+              curl -sf -o /dev/null http://localhost:4199/tests/helpers/test-registry.mjs
+              echo "snapshot serves the Studio"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/serve.log"
+          exit 1
+
       - name: Build the installer
         run: node desktop/studio/build-installer.mjs --channel "$CHANNEL"
 
