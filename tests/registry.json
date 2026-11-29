@@ -3246,6 +3246,15 @@
         "the level is derived, promoted rather than replaced, and a view only selects one": true
       }
     },
+    "tests/card-projection-speed-parity.test.mjs": {
+      "category": "cards",
+      "$note": "The cold-picker speed-ups must answer exactly as the paths they replace.",
+      "on": true,
+      "tests": {
+        "FastDataClone answers exactly as dataClone, errors and paths included": true,
+        "a probe cache hit returns what a fresh projection of the same card returns": true
+      }
+    },
     "tests/card-rank-up.test.mjs": {
       "category": "cards",
       "$note": "SPEC §13.4o B2b: each level of a card-school",
@@ -6809,6 +6818,18 @@
         "every API route sits under the API prefix": true
       }
     },
+    "tests/content-editor-create.test.mjs": {
+      "category": "content",
+      "$note": "Creating a new content file: it must not exist yet, and the same path guard as a save applies.",
+      "on": true,
+      "tests": {
+        "create writes a file that did not exist": true,
+        "create refuses a file that already exists and leaves it alone": true,
+        "create keeps the editable path checks of a save": true,
+        "a PUT with create true goes through the create path": true,
+        "create refuses folders that are not one-file-per-entry and hidden names": true
+      }
+    },
     "tests/content-editor-fields.test.mjs": {
       "category": "content",
       "$note": "The content editor helpers: field paths, input parsing, templates, layout-keeping writes.",
@@ -6854,6 +6875,17 @@
         "a save waits for a running check, and a second check is refused": true
       }
     },
+    "tests/content-editor-inherited-field.test.mjs": {
+      "category": "content",
+      "$note": "Form lines of templated entries: inherited values are greyed and locked with Override; own",
+      "on": true,
+      "tests": {
+        "an untemplated entry gets no inherited line, so it draws as before": true,
+        "an inherited field shows the template value greyed and locked, Override unticked": true,
+        "ticking Override copies the value in; unticking removes it again": true,
+        "an own value shows Override ticked and the form head names the template": true
+      }
+    },
     "tests/content-editor-latest-load.test.mjs": {
       "category": "content",
       "$note": "Switching sections mid-load: a load that finishes after a newer one never replaces the panes.",
@@ -6861,6 +6893,16 @@
       "tests": {
         "an older section load that finishes last is dropped": true,
         "a single load is shown": true
+      }
+    },
+    "tests/content-editor-new-file.test.mjs": {
+      "category": "content",
+      "$note": "A new file in the content store: unsaved until Save creates it, then normal; Revert drops it.",
+      "on": true,
+      "tests": {
+        "a new file is unsaved, listed in its folder, and its first save creates it": true,
+        "a refused create keeps the new file unsaved and reads nothing": true,
+        "revert drops a new file without reading it from disk": true
       }
     },
     "tests/content-editor-path-lock.test.mjs": {
@@ -6933,6 +6975,26 @@
         "the real source tree yields usage for ids in uiStrings.csv": true
       }
     },
+    "tests/content-editor-templates.test.mjs": {
+      "category": "content",
+      "$note": "New from template in the Game content tab: id rules, the written shape, the resolved view,",
+      "on": true,
+      "tests": {
+        "every templated section names a kind the templates file has": true,
+        "an empty id is refused with the configured message": true,
+        "an id with a path character is refused with the configured message": true,
+        "an id an array file already has is a clash": true,
+        "an id whose file a folder already has is a clash": true,
+        "a new card is pushed as just its id and template, and the file is unsaved": true,
+        "a new enemy is a new unsaved file named after its id": true,
+        "the list view of a templated entry is resolved; the raw entry is left alone": true,
+        "an unknown template shows its plain message": true,
+        "a field the entry does not set is inherited; one it sets is its own": true,
+        "override copies the inherited value; un-override removes it and its empty parents": true,
+        "an id that differs from a used one only in case is a clash": true,
+        "an id that starts with an underscore is refused": true
+      }
+    },
     "tests/content-editor-unused-key.test.mjs": {
       "category": "content",
       "$note": "Adding map rows twice before renaming them gives each a fresh key, keeping entered values.",
@@ -6972,6 +7034,19 @@
       "$note": "Step 12: an art path ships when art-manifest.json lists it, not when a tree",
       "on": true,
       "tests": {}
+    },
+    "tests/content-templates.test.mjs": {
+      "category": "content",
+      "$note": "content entries that extend a template build as full entries.",
+      "on": true,
+      "tests": {
+        "MergeOver merges objects deep, replaces lists and drops notes and extends": true,
+        "${found.name} fails with the message from templates.json": true,
+        "every template in templates.json resolves with no problem": true,
+        "templated card and relic entries resolve through the content files": true,
+        "files no kind names and entries without extends pass through untouched": true,
+        "a templated enemy sheet builds a row and keeps its short form on write": true
+      }
     },
     "tests/content-validation-cache.test.mjs": {
       "category": "content",
@@ -10250,7 +10325,8 @@
         "the shipped switches: Poise is off through the profile, so no status is gated": true,
         "Ward off stops the Ward status and its damage stage": true,
         "Staggered off in its own file stops only Staggered": true,
-        "a requirement switched by the profile leaves the decision to each fight": true
+        "a requirement switched by the profile leaves the decision to each fight": true,
+        "the status and damage-stage gates are wired into the engine": true
       }
     },
     "tests/feint-grade-prepare.test.mjs": {

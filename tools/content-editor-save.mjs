@@ -5,7 +5,12 @@ import { ListContentChanges } from './content-editor-changes.mjs';
 import { RunContentCheck } from './content-editor-check.mjs';
 import { ApiMessage, CONTENT_API } from './content-editor-config.mjs';
 import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
-import { ListContentFolder, ReadContentFile, SaveContentFile } from './content-editor-files.mjs';
+import {
+    CreateContentFile,
+    ListContentFolder,
+    ReadContentFile,
+    SaveContentFile,
+} from './content-editor-files.mjs';
 import { ContentGate } from './content-editor-gate.mjs';
 import { ForgetUsage, WhereUsed } from './content-editor-usage.mjs';
 import {
@@ -43,15 +48,15 @@ const ROUTES = {
     [`${METHOD_PUT} ${routes.file}`]: async (req, root) =>
     {
         const body = await ReadJsonBody(req);
-        const saved = await GATE.RunSave(() =>
-        {
-            return SaveContentFile(
+        const write = body.create === true
+            ? () => CreateContentFile(root, body.path, body.text)
+            : () => SaveContentFile(
                 root,
                 body.path,
                 body.text,
                 body.baseHash,
             );
-        });
+        const saved = await GATE.RunSave(write);
         ForgetUsage(root, saved.path);
         return saved;
     },

@@ -1,0 +1,192 @@
+{
+  "$note": "Cases for tests/content-templates.test.mjs: how extends merges and the problems it reports.",
+  "merge": {
+    "parent": {
+      "$note": "A template note, never inherited.",
+      "name": "Base",
+      "stats": {
+        "$note": "A nested note, never inherited.",
+        "speed": 1,
+        "range": {
+          "min": 2,
+          "max": 3
+        }
+      },
+      "tags": [
+        "first",
+        "second",
+        "third"
+      ],
+      "flavor": "kept"
+    },
+    "child": {
+      "extends": "base",
+      "id": "merged",
+      "stats": {
+        "range": {
+          "max": 4
+        }
+      },
+      "tags": [
+        "own"
+      ]
+    },
+    "expected": {
+      "id": "merged",
+      "stats": {
+        "range": {
+          "max": 4,
+          "min": 2
+        },
+        "speed": 1
+      },
+      "tags": [
+        "own"
+      ],
+      "name": "Base",
+      "flavor": "kept"
+    }
+  },
+  "problemFile": "games/ashenspire/packs/core/cards.json",
+  "problems": [
+    {
+      "name": "an unknown template",
+      "templates": {
+        "base": {
+          "name": "Base"
+        }
+      },
+      "entries": [
+        {
+          "id": "lost",
+          "extends": "missing"
+        }
+      ],
+      "code": "unknownTemplate",
+      "fill": {
+        "id": "lost",
+        "template": "missing",
+        "chain": ""
+      }
+    },
+    {
+      "name": "a cycle",
+      "templates": {
+        "a": {
+          "extends": "b"
+        },
+        "b": {
+          "extends": "a"
+        }
+      },
+      "entries": [
+        {
+          "id": "looped",
+          "extends": "a"
+        }
+      ],
+      "code": "cycle",
+      "fill": {
+        "id": "a",
+        "template": "a",
+        "chain": "a > b > a"
+      }
+    },
+    {
+      "name": "a bad extends",
+      "templates": {
+        "base": {
+          "name": "Base"
+        }
+      },
+      "entries": [
+        {
+          "id": "blank",
+          "extends": ""
+        }
+      ],
+      "code": "badExtends",
+      "fill": {
+        "id": "blank",
+        "template": "",
+        "chain": ""
+      }
+    },
+    {
+      "name": "an id clash",
+      "templates": {
+        "base": {
+          "name": "Base"
+        }
+      },
+      "entries": [
+        {
+          "id": "twin",
+          "extends": "base"
+        },
+        {
+          "id": "twin",
+          "extends": "base"
+        }
+      ],
+      "code": "idClash",
+      "fill": {
+        "id": "twin",
+        "template": "base",
+        "chain": ""
+      }
+    }
+  ],
+  "templatedFiles": [
+    {
+      "path": "games/ashenspire/packs/core/cards.json",
+      "entries": [
+        {
+          "id": "templateProbe.attack",
+          "extends": "attack"
+        }
+      ],
+      "expected": {
+        "id": "templateProbe.attack",
+        "name": "New Card",
+        "type": "attack",
+        "textTemplate": "Deal {damage} damage."
+      }
+    },
+    {
+      "path": "content/source/relics.json",
+      "entries": [
+        {
+          "id": "templateProbe.boss",
+          "extends": "boss",
+          "name": "Probe Relic"
+        }
+      ],
+      "expected": {
+        "id": "templateProbe.boss",
+        "name": "Probe Relic",
+        "rarity": "boss",
+        "icon": "relic"
+      }
+    }
+  ],
+  "untemplatedPath": "content/source/statuses.json",
+  "enemySheet": {
+    "sheet": {
+      "id": "templateProbeElite",
+      "extends": "elite"
+    },
+    "expectedRow": {
+      "tags": [
+        "character.enemy",
+        "tier.elite"
+      ],
+      "levelProfile": {
+        "min": 6,
+        "max": 8
+      },
+      "poiseMax": 5
+    },
+    "expectedTier": "elite"
+  }
+}
