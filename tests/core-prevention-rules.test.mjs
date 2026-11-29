@@ -5,6 +5,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beginTacticalAction } from '../src/engine/combatMatchups.js';
 import { damagePreviewState, previewDamageHits } from '../src/engine/combatDamagePreview.js';
+import { previewIntent } from '../src/engine/combat.js';
+import { CounterPreviewAgainst } from '../src/engine/combatCounterPreview.js';
+import { counterReturnForReceipt } from '../src/engine/counterRule.js';
+import { projectEnemyIntentDamage } from '../src/engine/enemyIntentProjection.js';
 import { CoreRegistries, OpenCoreFight, Planted } from './helpers/corePreventionFight.mjs';
 
 const PLANT = JSON.parse(
@@ -86,6 +90,65 @@ function hitByHitPreview(combat, enemy, plantCase)
     state,
     damages,
   };
+}
+
+// A player's start Evade wears off before the enemy acts, so the forecast's Evade is set held now.
+function openPlayerHolder(forecast)
+{
+  const combat = OpenCoreFight(REGISTRIES, PLANT, {
+    enemyId: PLANT.enemyId,
+    playerStatuses: Planted(PLANT.status, forecast.stacks),
+    prevention: PLANT.rules[forecast.rules],
+  });
+  if (forecast.evade > 0)
+  {
+    combat.player.statuses = {
+      ...combat.player.statuses,
+      [PLANT.evadeStatus]: { stacks: forecast.evade },
+    };
+  }
+  return combat;
+}
+
+for (const forecast of PLANT.forecasts.cases)
+{
+  test(`Core prevention intent forecast: ${forecast.id}`, () =>
+  {
+    const combat = openPlayerHolder(forecast);
+    const enemy = combat.enemies[0];
+    const projected = projectEnemyIntentDamage(combat, enemy, enemy.intent, {
+      hits: forecast.hits,
+    }).projectedDamage;
+    assert.equal(projected.max > 0, forecast.intentLoses, 'forecast HP lost');
+    assert.equal(stacksOf(combat.player, PLANT.status), forecast.stacks, 'forecast spent a stack');
+  });
+
+  test(`Core prevention Counter forecast: ${forecast.id}`, () =>
+  {
+    const combat = openPlayerHolder(forecast);
+    const enemy = combat.enemies[0];
+    const read = CounterPreviewAgainst(combat, enemy, previewIntent(combat, enemy.id));
+    assert.equal(read.prevented ?? null, forecast.counterPrevented, 'status that took the hit');
+  });
+}
+
+for (const counterCase of PLANT.counterReturn.cases)
+{
+  test(`Core Counter answers landed contacts only: ${counterCase.id}`, () =>
+  {
+    const { counterReturn } = PLANT;
+    const combat = openCase(counterCase);
+    const enemy = combat.enemies[0];
+    const contacts = Array.from({ length: counterReturn.hits }, () => ({ amount: PLANT.amount }));
+    const receipt = beginTacticalAction(combat, combat.player, enemy, CARRIER, contacts);
+    receipt.covered = Array(counterReturn.hits).fill(true);
+    const answer = counterReturnForReceipt(combat, receipt, {
+      stacks: counterReturn.counterStacks,
+      base: 0,
+      owner: enemy,
+    });
+    assert.equal(answer.incoming, counterCase.answered * PLANT.amount, 'contacts answered');
+  });
 }
 
 const PREVIEWS = Object.freeze({

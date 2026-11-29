@@ -43,6 +43,13 @@
         "invulnerability": "perHit",
         "decoy": "perAction"
       }
+    },
+    "preventionFirstPerAction": {
+      "order": "preventionFirst",
+      "spend": {
+        "invulnerability": "perAction",
+        "decoy": "perAction"
+      }
     }
   },
   "cases": [
@@ -132,5 +139,74 @@
       "stacksSpent": 1,
       "evadeSpent": 0
     }
-  ]
+  ],
+  "counterReturn": {
+    "$note": "A live Counter answers only contacts that landed: not one a prevention stack or Evade took.",
+    "counterStacks": 9,
+    "hits": 3,
+    "cases": [
+      {
+        "id": "everyContactLands",
+        "rules": "evadeFirstPerHit",
+        "stacks": 0,
+        "evade": 0,
+        "answered": 3
+      },
+      {
+        "id": "perHitBlockedContactNotAnswered",
+        "rules": "evadeFirstPerHit",
+        "stacks": 1,
+        "evade": 0,
+        "answered": 2
+      },
+      {
+        "id": "evadedContactNotAnswered",
+        "rules": "evadeFirstPerHit",
+        "stacks": 0,
+        "evade": 1,
+        "answered": 2
+      }
+    ]
+  },
+  "forecasts": {
+    "$note": "Intent and Counter forecasts against a player holding the statuses, one case per setting value. The Counter forecast prices one hit (Core reacts per hit).",
+    "cases": [
+      {
+        "id": "perHitIntentLandsAfterStack",
+        "rules": "evadeFirstPerHit",
+        "hits": 3,
+        "stacks": 1,
+        "evade": 0,
+        "intentLoses": true,
+        "counterPrevented": "invulnerability"
+      },
+      {
+        "id": "perActionIntentFullyBlocked",
+        "rules": "evadeFirstPerAction",
+        "hits": 3,
+        "stacks": 1,
+        "evade": 0,
+        "intentLoses": false,
+        "counterPrevented": "invulnerability"
+      },
+      {
+        "id": "evadeFirstEvadeTakesHit",
+        "rules": "evadeFirstPerHit",
+        "hits": 1,
+        "stacks": 1,
+        "evade": 1,
+        "intentLoses": false,
+        "counterPrevented": null
+      },
+      {
+        "id": "preventionFirstStackTakesHit",
+        "rules": "preventionFirstPerAction",
+        "hits": 1,
+        "stacks": 1,
+        "evade": 1,
+        "intentLoses": false,
+        "counterPrevented": "invulnerability"
+      }
+    ]
+  }
 }
