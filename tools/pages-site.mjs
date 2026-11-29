@@ -1371,7 +1371,7 @@ function sourceAssetPlan(outDir, mainRef) {
   return plan;
 }
 /** Publish Score Studio from dev's tip at /score-studio/ so it can be used directly on GitHub Pages (Download JSON mode). */
-const SCORE_STUDIO_TREES = ['engine', 'src', 'styles', 'tools/score-studio'];
+const SCORE_STUDIO_TREES = ['engine', 'src', 'styles', 'tools/score-studio', 'tests/helpers/test-registry.mjs'];
 const SCORE_STUDIO_TIMING_FILES = [
   'tools/recipient-effects-runtime-preview.html',
   'tools/recipient-effects-runtime-preview.css',

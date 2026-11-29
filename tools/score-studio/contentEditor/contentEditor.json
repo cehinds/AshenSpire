@@ -661,6 +661,10 @@
         }
       ],
       "fixedEntries": true,
+      "lockedKeys": [
+        "category",
+        "$note"
+      ],
       "listValues": [
         "testSwitches"
       ],
