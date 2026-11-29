@@ -327,11 +327,27 @@ function parseArgs(argv) {
   return o;
 }
 
+// A spec may keep the owner's long request in its own JSON file (`requestFile`, beside the spec).
+function readSpec(specPath)
+{
+  const spec = JSON.parse(readFileSync(specPath, 'utf8'));
+  if (typeof spec.requestFile !== 'string')
+  {
+    return spec;
+  }
+  const requestPath = resolve(dirname(specPath), spec.requestFile);
+  const { request } = JSON.parse(readFileSync(requestPath, 'utf8'));
+  return {
+    ...spec,
+    request,
+  };
+}
+
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export async function main(argv) {
   const opts = parseArgs(argv);
-  const spec = JSON.parse(readFileSync(resolve(opts.spec), 'utf8'));
+  const spec = readSpec(resolve(opts.spec));
   const problems = validateSpec(spec);
   if (problems.length) { console.error('qa-sandbox: invalid acceptance spec:\n  ' + problems.join('\n  ')); return 2; }
 
