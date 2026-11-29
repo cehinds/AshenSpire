@@ -34,7 +34,9 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Merchant tabs stay readable** ([#3092](https://github.com/cehinds/AshenSpire/pull/3092), `0.7.5.243`). Merchant tab labels keep their size on the smallest phones and wrap to a second row instead of being cut off.
+- **Merchant tabs stay readable** ([#3092](https://github.com/cehinds/AshenSpire/pull/3092), `0.7.5.247`). Merchant tab labels keep their size on the smallest phones and wrap to a second row instead of being cut off.
+- **New from template in Score Studio** ([#3095](https://github.com/cehinds/AshenSpire/pull/3095), `0.7.5.247`). Game content can start a new card, enemy or relic from a template and keep only what differs. Inherited values show greyed with an Override box. Nothing changes in play.
+- **Faster Blacksmith card list** ([#3096](https://github.com/cehinds/AshenSpire/pull/3096), `0.7.5.245`). The Blacksmith's upgrade list opens about a tenth faster and uses a third less memory. Nothing changes in play.
 - **Mechanic guides made from the feature files** ([#3090](https://github.com/cehinds/AshenSpire/pull/3090), `0.7.5.243`). Each defense feature's guide and folder in engine/mechanics are written from its JSON file and removed with it. Play is unchanged.
 - **Insert values in Wording** ([#3091](https://github.com/cehinds/AshenSpire/pull/3091), `0.7.5.241`). Each line in Score Studio's Wording section has a + Value list that puts a value into the text where the cursor is.
 - **Notes stay out of the UI config** ([#3088](https://github.com/cehinds/AshenSpire/pull/3088), `0.7.5.239`). An author's note on a UI token no longer reaches the compiled game config. Nothing changes in play.

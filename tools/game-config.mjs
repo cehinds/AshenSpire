@@ -9,6 +9,7 @@ import { catalogJSONExpression } from './catalog-json.mjs';
 import { compileBaseCards, BASE_CARD_OUTPUT } from './base-cards.mjs';
 import { resolveGameAuthor, canonicalGameJSON, gameDigest, dataClone } from '../engine/kernel/gameConfig.js';
 import { coreContentBundle } from '../src/content/index.js';
+import { ResolveContentEntries } from './lib/content-templates.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GENERATED = 'src/content/generated/gameProfiles.js';
 const LOCK = 'games/ashenspire/game.lock.json';
@@ -160,7 +161,12 @@ export function loadGameProfileCatalog() {
       const packPath=referenced(path,ref.path), pack=json(packPath),key=`${ref.id}@${ref.version}`;
       if(pack.id!==ref.id || pack.version!==ref.version) throw new Error(`${packPath}: exact pack identity/version mismatch`);
       const content={},artifacts=[artifact(packPath,pack.id,pack.version)];
-      for(const [kind,file] of Object.entries(pack.content)) { const source=referenced(packPath,file);content[kind]=json(source);artifacts.push(artifact(source,pack.id,pack.version)); }
+      for(const [kind,file] of Object.entries(pack.content))
+      {
+        const source=referenced(packPath,file);
+        content[kind]=ResolveContentEntries(source,json(source));
+        artifacts.push(artifact(source,pack.id,pack.version));
+      }
       appendSharedCards(pack, content, packPath);
       catalog.packs[key]={manifest:pack,content,artifacts};
     }
