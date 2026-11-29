@@ -9,7 +9,7 @@ import { applyCardArtStyle } from '../src/ui/cardArtStyle.js';
 import { withModalDom } from './helpers/dom.mjs';
 
 const registries = createRegistries(contentBundle);
-const FULL_EFFECT_TEXT = /Deal d+ damage and d+ Poise damage./;
+const FULL_EFFECT_TEXT = /Deal \d+ damage and \d+ Poise damage\./;
 
 test('selecting and dousing retain face, artwork, tag and input nodes while updating level', () => withModalDom(() => {
   clearSelection();
