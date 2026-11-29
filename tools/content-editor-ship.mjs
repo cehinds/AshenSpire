@@ -5,8 +5,10 @@ import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { ApiMessage, CONTENT_API } from './content-editor-config.mjs';
 import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
+import { OWNER_TOOLS } from './owner/ownerSteps.mjs';
 
 const SHIP = CONTENT_API.ship;
+const FLAG_PREFIX = OWNER_TOOLS.flags.prefix;
 const PULL_URL = new RegExp(SHIP.pullUrlPattern);
 const NEWLINE = '\n';
 const EXIT_OK = 0;
@@ -71,14 +73,26 @@ export class ShipJob
     }
 }
 
+// ship.mjs reads any word starting with the flag prefix as a flag, so a title never starts with it.
+function plainTitle(title)
+{
+    let plain = String(title || '').trim();
+    while (plain.startsWith(FLAG_PREFIX))
+    {
+        plain = plain.slice(FLAG_PREFIX.length).trim();
+    }
+    return plain;
+}
+
 // The QA sandbox sets the dry-run variable so a browser test can never push or open a PR.
 function shipArguments(root, title)
 {
     const dryRun = process.env[SHIP.dryRunVariable]
         ? [SHIP.dryRunFlag]
         : [];
-    const titleWords = title
-        ? [title]
+    const shownTitle = plainTitle(title);
+    const titleWords = shownTitle
+        ? [shownTitle]
         : [];
     return [
         resolve(root, SHIP.script),

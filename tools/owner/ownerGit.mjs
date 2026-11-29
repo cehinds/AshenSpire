@@ -257,6 +257,7 @@ function namesChangedSince(ref, cwd)
     const args = [
         'diff',
         '--name-only',
+        '--no-renames',
         '-z',
         ref,
     ];

@@ -17,6 +17,7 @@ export class ShipPanel
         this.unsavedFiles = unsavedFiles;
         this.onBusy = onBusy;
         this.next = 0;
+        this.failedPolls = 0;
         this.changeList = new ChangeList(shipUi);
         this.toggle = Button(
             this.text.toggle,
@@ -178,6 +179,8 @@ export class ShipPanel
     {
         this.AppendLines(status.lines);
         this.next = status.next;
+        this.failedPolls = 0;
+        this.log.scrollTop = this.log.scrollHeight;
         if (status.finished)
         {
             this.Done(status);
@@ -194,9 +197,21 @@ export class ShipPanel
         }
         catch (error)
         {
-            this.SetStatus(error.message, true);
-            this.SetBusy(false);
+            this.PollFailed(error);
         }
+    }
+
+    // One lost poll must not free Save while the server still ships; give up only after many.
+    PollFailed(error)
+    {
+        this.SetStatus(error.message, true);
+        this.failedPolls += 1;
+        if (this.failedPolls >= this.ui.timing.pollRetries)
+        {
+            this.SetBusy(false);
+            return;
+        }
+        setTimeout(() => this.Poll(), this.ui.timing.pollMs);
     }
 
     Done(status)
@@ -225,10 +240,15 @@ export class ShipPanel
         try
         {
             const status = await this.api.ShipStatus(0);
-            if (status.running)
+            if (!status.running)
             {
-                this.Follow(status);
+                return;
             }
+            if (!this.IsOpen())
+            {
+                this.Toggle();
+            }
+            this.Follow(status);
         }
         catch
         {

@@ -27,7 +27,7 @@
     "nothingToShip": "Nothing to ship.",
     "shipping": "Shipping. Checks run first, so this takes a few minutes.",
     "shipped": "Shipped. Pull request:",
-    "noPull": "Ship finished without opening a pull request. See the lines above.",
+    "noPull": "Ship finished without opening a pull request. The lines above say why, such as an edit already in an open pull request.",
     "shipFailed": "Ship stopped. See the lines above.",
     "listSeparator": ", "
   },
@@ -37,7 +37,8 @@
     "Check"
   ],
   "timing": {
-    "pollMs": 1000
+    "pollMs": 1000,
+    "pollRetries": 30
   },
   "linkTarget": "_blank",
   "linkRel": "noopener",
