@@ -64,5 +64,59 @@
     "missing": "'{id}' is no longer in the draft. Reopen the rebalance dialog.",
     "changedOutside": "'{id}' changed outside this preview. Reopen the rebalance dialog.",
     "applyIdentity": "Cannot apply changed identity '{id}'."
+  },
+  "workspace": {
+    "$note": "The workspace's metrics line, card and variation positions, status lines and Apply toast.",
+    "metrics": "CP {cp} · Rank {rank} · {rarity}",
+    "unknownValue": "?",
+    "otherChangesCount": "Other changes ({count})",
+    "cardPosition": "Card {index} of {total}",
+    "itemPosition": "Item {index} of {total}",
+    "emptyScope": "Empty scope",
+    "variationPosition": "Variation {index} of {total}",
+    "originalPosition": "Original · {total} variations",
+    "preparing": "Preparing {target}: {completed} of {total}…",
+    "poolHelp": "Pool mode can generate or trim entries using the Advanced quotas.",
+    "stale": "Settings changed. Rebalance again before applying.",
+    "invalid": "{count} previews cannot meet these constraints. Adjust settings or revert those entries.",
+    "staged": "{count} staged changes. Apply changes to update the draft.",
+    "ready": "Choose settings, then Rebalance to preview changes.",
+    "noEntries": "No entries in this scope.",
+    "previewFailed": "Preview could not render: {message}",
+    "runFailed": "Rebalance failed: {message}",
+    "poolUpdated": "Pool quota preview updated. Apply pool changes commits the Advanced settings.",
+    "applied": "Applied {count} {target} changes."
+  },
+  "diff": {
+    "$note": "The Changes list: one line per changed metric, cost, effect number or field.",
+    "change": "{label}: {before} → {after}",
+    "conditionalChange": "{label} (conditional): {before} → {after}",
+    "none": "none",
+    "cp": "CP",
+    "rank": "Rank",
+    "cost": "Cost",
+    "chargeField": "Next card {field}",
+    "statusStacks": "{status} stacks",
+    "effectField": "{label} {field}",
+    "upgradeMenu": "Upgrade choices updated",
+    "tags": "Tags updated",
+    "fieldUpdated": "{label} updated",
+    "noChanges": "No mechanical changes.",
+    "effects": {
+      "$note": "Effect names in the Changes list; an effect not listed shows its op id.",
+      "damage": "Damage",
+      "block": "Block",
+      "heal": "Healing",
+      "poiseDamage": "Poise damage",
+      "draw": "Draw",
+      "restoreMana": "Restore Mana",
+      "restoreStamina": "Restore Stamina"
+    },
+    "fields": {
+      "$note": "Card field names in the Changes list; a field not listed shows its id.",
+      "damageSchool": "Damage school",
+      "abilityKind": "Ability category",
+      "keywords": "Keywords"
+    }
   }
 }

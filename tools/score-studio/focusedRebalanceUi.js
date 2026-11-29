@@ -7,26 +7,205 @@ import {
     focusedChanges,
 } from './focusedRebalance.js';
 import { ScoreGeneratedItem } from '../../src/model/itemGenerator.js';
+import { StudioText } from './studioText.js';
 
 const clone = value => structuredClone(value);
 const pause = () => new Promise(resolve => setTimeout(resolve, 25));
-const formatMetrics = row =>
-    row ? `CP ${row.cp ?? '?'} · Rank ${row.rank ?? '?'} · ${row.rarity || 'common'}` : '';
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+function formatMetrics(row)
+{
+    if (!row)
+    {
+        return '';
+    }
+    const unknown = StudioText('rebalance.workspace.unknownValue');
+    return StudioText(
+        'rebalance.workspace.metrics',
+        {
+            cp: row.cp ?? unknown,
+            rank: row.rank ?? unknown,
+            rarity: row.rarity || 'common',
+        },
+    );
+}
+
+function changeText(label, before, after)
+{
+    return StudioText(
+        'rebalance.diff.change',
+        {
+            label,
+            before,
+            after,
+        },
+    );
+}
+
+function effectLabels()
+{
+    return {
+        damage: StudioText('rebalance.diff.effects.damage'),
+        block: StudioText('rebalance.diff.effects.block'),
+        heal: StudioText('rebalance.diff.effects.heal'),
+        poiseDamage: StudioText('rebalance.diff.effects.poiseDamage'),
+        draw: StudioText('rebalance.diff.effects.draw'),
+        restoreMana: StudioText('rebalance.diff.effects.restoreMana'),
+        restoreStamina: StudioText('rebalance.diff.effects.restoreStamina'),
+    };
+}
+
+function fieldLabels()
+{
+    return {
+        damageSchool: StudioText('rebalance.diff.fields.damageSchool'),
+        abilityKind: StudioText('rebalance.diff.fields.abilityKind'),
+        keywords: StudioText('rebalance.diff.fields.keywords'),
+    };
+}
+
+function costLabels()
+{
+    return {
+        staminaCost: StudioText('dialogs.rebalance.spCost'),
+        manaCost: StudioText('dialogs.rebalance.mpCost'),
+        cost: StudioText('rebalance.diff.cost'),
+    };
+}
+
+function effectFieldLabel(effect, field, labels)
+{
+    const effectLabel = labels[effect.op] || effect.op;
+    if (effect.op === 'grantCardCharge')
+    {
+        return StudioText('rebalance.diff.chargeField', { field });
+    }
+    if (field === 'stacks')
+    {
+        return StudioText('rebalance.diff.statusStacks', { status: effect.status });
+    }
+    if (field === 'amount')
+    {
+        return effectLabel;
+    }
+    return StudioText(
+        'rebalance.diff.effectField',
+        {
+            label: effectLabel,
+            field,
+        },
+    );
+}
+
+function fieldChangeText(effect, label, before, after)
+{
+    if (!effect.if)
+    {
+        return changeText(label, before, after);
+    }
+    return StudioText(
+        'rebalance.diff.conditionalChange',
+        {
+            label,
+            before,
+            after,
+        },
+    );
+}
+
+// The status line: busy progress, a message, pool mode, an error, then the preview state.
+function statusText({ view, target, pool, session, statusMessage })
+{
+    if (view?.busy)
+    {
+        return StudioText(
+            'rebalance.workspace.preparing',
+            {
+                target,
+                completed: view.progress.completed,
+                total: view.progress.total,
+            },
+        );
+    }
+    if (statusMessage)
+    {
+        return statusMessage;
+    }
+    if (pool)
+    {
+        return StudioText('rebalance.workspace.poolHelp');
+    }
+    return view?.error || previewStatusText(view, session);
+}
+
+function previewStatusText(view, session)
+{
+    if (view?.stale)
+    {
+        return StudioText('rebalance.workspace.stale');
+    }
+    if (session?.invalidCandidates.length)
+    {
+        return StudioText(
+            'rebalance.workspace.invalid',
+            { count: session.invalidCandidates.length },
+        );
+    }
+    if (session?.canApply)
+    {
+        return StudioText(
+            'rebalance.workspace.staged',
+            { count: session.changedEntries().length },
+        );
+    }
+    return view
+        ? StudioText('rebalance.workspace.ready')
+        : StudioText('rebalance.workspace.noEntries');
+}
+
+function cardPositionText(view, target)
+{
+    if (!view)
+    {
+        return StudioText('rebalance.workspace.emptyScope');
+    }
+    const tokens = {
+        index: view.index + 1,
+        total: view.total,
+    };
+    return target === 'cards'
+        ? StudioText('rebalance.workspace.cardPosition', tokens)
+        : StudioText('rebalance.workspace.itemPosition', tokens);
+}
+
+function variationPositionText(view)
+{
+    if (!view)
+    {
+        return '';
+    }
+    if (!view.variationIndex)
+    {
+        return StudioText(
+            'rebalance.workspace.originalPosition',
+            { total: view.variationTotal },
+        );
+    }
+    return StudioText(
+        'rebalance.workspace.variationPosition',
+        {
+            index: view.variationIndex,
+            total: view.variationTotal,
+        },
+    );
+}
 
 export function rebalanceMechanicalChanges(before = [], after = [])
 {
-    const labels = {
-        damage: 'Damage',
-        block: 'Block',
-        heal: 'Healing',
-        poiseDamage: 'Poise damage',
-        draw: 'Draw',
-        restoreMana: 'Restore Mana',
-        restoreStamina: 'Restore Stamina',
-    };
+    const labels = effectLabels();
+    const none = StudioText('rebalance.diff.none');
     const display = value =>
-        value === undefined ? 'none' : typeof value === 'object' ? JSON.stringify(value) : value;
+        value === undefined ? none : typeof value === 'object' ? JSON.stringify(value) : value;
     const lines = [];
     for (let i = 0; i < Math.max(before.length, after.length); i++)
     {
@@ -37,11 +216,11 @@ export function rebalanceMechanicalChanges(before = [], after = [])
         }
         if (first?.op !== next?.op)
         {
-            lines.push(
-                `${labels[effect.op] || effect.op}: ${first ? JSON.stringify(first) : 'none'} → ${
-                    next ? JSON.stringify(next) : 'none'
-                }`,
-            );
+            lines.push(changeText(
+                labels[effect.op] || effect.op,
+                first ? JSON.stringify(first) : none,
+                next ? JSON.stringify(next) : none,
+            ));
             continue;
         }
         for (
@@ -63,18 +242,13 @@ export function rebalanceMechanicalChanges(before = [], after = [])
             {
                 continue;
             }
-            const label = effect.op === 'grantCardCharge'
-                ? `Next card ${field}`
-                : field === 'stacks'
-                ? `${effect.status} stacks`
-                : field === 'amount'
-                ? labels[effect.op] || effect.op
-                : `${labels[effect.op] || effect.op} ${field}`;
-            lines.push(
-                `${label}${effect.if ? ' (conditional)' : ''}: ${display(first[field])} → ${
-                    display(next[field])
-                }`,
-            );
+            const label = effectFieldLabel(effect, field, labels);
+            lines.push(fieldChangeText(
+                effect,
+                label,
+                display(first[field]),
+                display(next[field]),
+            ));
         }
     }
     return lines;
@@ -224,9 +398,10 @@ export function initFocusedRebalanceUi(ctx)
         li.textContent = text;
         el('rebal-other-diff').append(li);
         el('rebal-other-changes').hidden = false;
-        el('rebal-other-summary').textContent = `Other changes (${
-            el('rebal-other-diff').children.length
-        })`;
+        el('rebal-other-summary').textContent = StudioText(
+            'rebalance.workspace.otherChangesCount',
+            { count: el('rebal-other-diff').children.length },
+        );
     }
     function render()
     {
@@ -248,23 +423,37 @@ export function initFocusedRebalanceUi(ctx)
                 el(id).hidden = target === 'items';
             }
         }
+        const itemTarget = target === 'items';
         if (el('btn-rebal-revert'))
         {
-            const label = `Revert current ${target === 'items' ? 'item' : 'card'}`;
+            const label = itemTarget
+                ? StudioText('dialogs.rebalance.revertItemTip')
+                : StudioText('dialogs.rebalance.revertTip');
             el('btn-rebal-revert').setAttribute('aria-label', label);
             el('btn-rebal-revert').title = label;
         }
         for (
-            const [id, direction, arrow] of [
-                ['btn-rebal-prev-card', 'Previous', '‹'],
-                ['btn-rebal-next-card', 'Next', '›'],
+            const [id, arrow, label] of [
+                [
+                    'btn-rebal-prev-card',
+                    StudioText('dialogs.rebalance.previous'),
+                    itemTarget
+                        ? StudioText('dialogs.rebalance.previousItem')
+                        : StudioText('dialogs.rebalance.previousCard'),
+                ],
+                [
+                    'btn-rebal-next-card',
+                    StudioText('dialogs.rebalance.next'),
+                    itemTarget
+                        ? StudioText('dialogs.rebalance.nextItem')
+                        : StudioText('dialogs.rebalance.nextCard'),
+                ],
             ]
         )
         {
             if (el(id))
             {
                 el(id).textContent = arrow;
-                const label = `${direction} ${target === 'items' ? 'item' : 'card'}`;
                 el(id).setAttribute('aria-label', label);
                 el(id).title = label;
             }
@@ -275,7 +464,9 @@ export function initFocusedRebalanceUi(ctx)
             el('rebal-card-navigation').hidden = !hasCards;
             el('rebal-card-navigation').setAttribute(
                 'aria-label',
-                target === 'items' ? 'Items' : 'Cards',
+                itemTarget
+                    ? StudioText('dialogs.rebalance.items')
+                    : StudioText('dialogs.rebalance.cards'),
             );
         }
         if (el('rebal-version-navigation'))
@@ -317,41 +508,31 @@ export function initFocusedRebalanceUi(ctx)
         dialog?.setAttribute('aria-busy', String(busy));
         if (el('btn-rebal-apply'))
         {
-            el('btn-rebal-apply').textContent = pool ? 'Apply pool changes' : 'Apply changes';
+            el('btn-rebal-apply').textContent = pool
+                ? StudioText('dialogs.rebalance.applyPool')
+                : StudioText('dialogs.rebalance.apply');
         }
         if (el('btn-rebal-preview'))
         {
-            el('btn-rebal-preview').textContent = pool ? 'Preview pool quotas' : 'Rebalance';
+            el('btn-rebal-preview').textContent = pool
+                ? StudioText('dialogs.rebalance.previewPool')
+                : StudioText('dialogs.rebalance.preview');
         }
         if (el('rebal-card-position'))
         {
-            el('rebal-card-position').textContent = view
-                ? `${target === 'cards' ? 'Card' : 'Item'} ${view.index + 1} of ${view.total}`
-                : 'Empty scope';
+            el('rebal-card-position').textContent = cardPositionText(view, target);
         }
         if (el('rebal-variation-position'))
         {
-            el('rebal-variation-position').textContent = view
-                ? view.variationIndex
-                    ? `Variation ${view.variationIndex} of ${view.variationTotal}`
-                    : `Original · ${view.variationTotal} variations`
-                : '';
+            el('rebal-variation-position').textContent = variationPositionText(view);
         }
-        const status = busy
-            ? `Preparing ${target}: ${view.progress.completed} of ${view.progress.total}…`
-            : statusMessage
-                || (pool
-                    ? 'Pool mode can generate or trim entries using the Advanced quotas.'
-                    : view?.error
-                        || (view?.stale
-                            ? 'Settings changed. Rebalance again before applying.'
-                            : session?.invalidCandidates.length
-                            ? `${session.invalidCandidates.length} previews cannot meet these constraints. Adjust settings or revert those entries.`
-                            : session?.canApply
-                            ? `${session.changedEntries().length} staged changes. Apply changes to update the draft.`
-                            : view
-                            ? 'Choose settings, then Rebalance to preview changes.'
-                            : 'No entries in this scope.'));
+        const status = statusText({
+            view,
+            target,
+            pool,
+            session,
+            statusMessage,
+        });
         if (el('rebal-status'))
         {
             el('rebal-status').textContent = status;
@@ -402,7 +583,10 @@ export function initFocusedRebalanceUi(ctx)
             }
             catch (error)
             {
-                statusMessage = `Preview could not render: ${error.message}`;
+                statusMessage = StudioText(
+                    'rebalance.workspace.previewFailed',
+                    { message: error.message },
+                );
                 if (el('rebal-status'))
                 {
                     el('rebal-status').textContent = statusMessage;
@@ -427,8 +611,8 @@ export function initFocusedRebalanceUi(ctx)
             if (el('rebal-before-label'))
             {
                 el('rebal-before-label').textContent = compareOriginal
-                    ? 'Original'
-                    : 'Previous variation';
+                    ? StudioText('dialogs.rebalance.original')
+                    : StudioText('dialogs.rebalance.previousVariation');
             }
             el('rebal-diff')?.replaceChildren();
             el('rebal-other-diff')?.replaceChildren();
@@ -436,24 +620,29 @@ export function initFocusedRebalanceUi(ctx)
             {
                 el('rebal-other-changes').hidden = true;
             }
-            for (const [field, label] of [['cp', 'CP'], ['rank', 'Rank']])
+            const metricLabels = [
+                [
+                    'cp',
+                    StudioText('rebalance.diff.cp'),
+                ],
+                [
+                    'rank',
+                    StudioText('rebalance.diff.rank'),
+                ],
+            ];
+            for (const [field, label] of metricLabels)
             {
                 if (beforeMetrics[field] !== afterMetrics[field])
                 {
-                    addDiff(`${label}: ${beforeMetrics[field]} → ${afterMetrics[field]}`);
+                    addDiff(changeText(label, beforeMetrics[field], afterMetrics[field]));
                 }
             }
             for (const change of focusedChanges(before, view.candidate))
             {
                 if (['name', 'rarity', 'staminaCost', 'manaCost', 'cost'].includes(change.field))
                 {
-                    addDiff(
-                        `${
-                            ({ staminaCost: 'SP cost', manaCost: 'MP cost', cost: 'Cost' })[
-                                change.field
-                            ] || change.field
-                        }: ${change.before ?? 0} → ${change.after ?? 0}`,
-                    );
+                    const label = costLabels()[change.field] || change.field;
+                    addDiff(changeText(label, change.before ?? 0, change.after ?? 0));
                 }
                 else if (change.field === 'effects')
                 {
@@ -466,11 +655,11 @@ export function initFocusedRebalanceUi(ctx)
                 }
                 else if (change.field === 'upgradeMenu')
                 {
-                    addOtherDiff('Upgrade choices updated');
+                    addOtherDiff(StudioText('rebalance.diff.upgradeMenu'));
                 }
                 else if (change.field === 'tags')
                 {
-                    addOtherDiff('Tags updated');
+                    addOtherDiff(StudioText('rebalance.diff.tags'));
                 }
                 else if (
                     ![
@@ -484,15 +673,8 @@ export function initFocusedRebalanceUi(ctx)
                     ].includes(change.field)
                 )
                 {
-                    addDiff(
-                        `${
-                            ({
-                                damageSchool: 'Damage school',
-                                abilityKind: 'Ability category',
-                                keywords: 'Keywords',
-                            })[change.field] || change.field
-                        } updated`,
-                    );
+                    const label = fieldLabels()[change.field] || change.field;
+                    addDiff(StudioText('rebalance.diff.fieldUpdated', { label }));
                 }
             }
             for (
@@ -507,7 +689,7 @@ export function initFocusedRebalanceUi(ctx)
             }
             if (!el('rebal-diff')?.children.length)
             {
-                addDiff('No mechanical changes.');
+                addDiff(StudioText('rebalance.diff.noChanges'));
             }
         }
     }
@@ -516,8 +698,7 @@ export function initFocusedRebalanceUi(ctx)
         if (poolMode())
         {
             ctx.refreshLegacy();
-            statusMessage =
-                'Pool quota preview updated. Apply pool changes commits the Advanced settings.';
+            statusMessage = StudioText('rebalance.workspace.poolUpdated');
             render();
             return;
         }
@@ -540,7 +721,10 @@ export function initFocusedRebalanceUi(ctx)
         {
             if (session === active && !active.closed)
             {
-                statusMessage = `Rebalance failed: ${error.message}`;
+                statusMessage = StudioText(
+                    'rebalance.workspace.runFailed',
+                    { message: error.message },
+                );
             }
         }
         if (session === active && !active.closed)
@@ -642,7 +826,13 @@ export function initFocusedRebalanceUi(ctx)
             syncAllViews();
             saveDraft({ autoName: false });
             dialog.close();
-            toast(`Applied ${result.count} ${getTarget()} changes.`);
+            toast(StudioText(
+                'rebalance.workspace.applied',
+                {
+                    count: result.count,
+                    target: getTarget(),
+                },
+            ));
         }
         catch (error)
         {
