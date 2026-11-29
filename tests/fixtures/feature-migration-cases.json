@@ -46,6 +46,18 @@
     null
   ],
   "archivedState": "archived",
+  "pollutedKey": "polluted",
+  "protoOps": [
+    {
+      "op": "addField",
+      "path": "statuses.__proto__.polluted",
+      "default": 7
+    },
+    {
+      "op": "removeField",
+      "path": "constructor.name"
+    }
+  ],
   "allOps": {
     "modelVersion": 2,
     "migrations": [
@@ -174,6 +186,124 @@
       ],
       "codes": [
         "missingMigrationParam"
+      ]
+    },
+    {
+      "name": "a path that is not a string",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "removeField",
+              "path": 7
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "badMigrationParam"
+      ]
+    },
+    {
+      "name": "an empty path",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "removeField",
+              "path": ""
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "badMigrationParam"
+      ]
+    },
+    {
+      "name": "a path with an empty name",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "removeField",
+              "path": "statuses..stacks"
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "badMigrationParam"
+      ]
+    },
+    {
+      "name": "a map that is not an object",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "mapValue",
+              "path": "statuses.{statusId}.kind",
+              "map": [
+                "oldKind"
+              ]
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "badMigrationParam"
+      ]
+    },
+    {
+      "name": "a __proto__ path",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "addField",
+              "path": "statuses.__proto__.polluted",
+              "default": 1
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "unsafeMigrationPath"
+      ]
+    },
+    {
+      "name": "a constructor path",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "removeField",
+              "path": "constructor.prototype"
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "unsafeMigrationPath"
       ]
     },
     {

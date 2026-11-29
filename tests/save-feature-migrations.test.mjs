@@ -392,3 +392,15 @@ test('the load door archives a run whose version stamp is malformed', () =>
     assert.equal(manager.runStatus().state, CASES.archivedState);
     assert.ok(manager.runStatus().reason.includes(FEATURE_ID));
 });
+
+test('a step never reads or writes through Object.prototype at load', () =>
+{
+    const { catalog } = buildCatalog(CASES.wardVersionTwo);
+    const forced = structuredClone(catalog);
+    forced.features[FEATURE_ID].migrations[0].ops = structuredClone(CASES.protoOps);
+    const run = runWithFight(wardHolder(CASES.savedStacks), {});
+    MigrateRunFeatures(run, forced);
+    assert.equal(Object.hasOwn(Object.prototype, CASES.pollutedKey), false);
+    assert.equal({}[CASES.pollutedKey], undefined);
+    assert.equal(typeof Object.prototype.constructor.name, 'string');
+});

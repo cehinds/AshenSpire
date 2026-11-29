@@ -1,11 +1,11 @@
 // Upgrades the fighters of a saved fight when a feature's saved model changed: each feature
 // lists steps from one modelVersion to the next, and a step is a list of ops on fighter paths.
 import { FillTemplate } from '../textTemplate.js';
-import { LookUpPath } from '../valuePath.js';
+import { MigrationProblemCodes } from './featureMigrationCodes.js';
+import { MigrationOpHandler, MigrationOpParamProblems, OwnLookUp } from './featureMigrationOps.js';
 
 const BASE_MODEL_VERSION = 1;
 const VERSIONS_KEY = 'featureModelVersions';
-const PATH_SEPARATOR = '.';
 const OP_KEY = 'op';
 const MODEL_VERSION_KEY = 'modelVersion';
 const SNAPSHOT_HOLDERS = Object.freeze([
@@ -18,17 +18,6 @@ const PATH_PARAMS = Object.freeze([
     'from',
     'to',
 ]);
-
-export const MigrationProblemCodes = Object.freeze({
-    migrationGap: 'migrationGap',
-    migrationPastVersion: 'migrationPastVersion',
-    unknownMigrationOp: 'unknownMigrationOp',
-    missingMigrationParam: 'missingMigrationParam',
-    savedVersionNewer: 'savedVersionNewer',
-    missingMigrationStep: 'missingMigrationStep',
-    badSavedValue: 'badSavedValue',
-    badSavedVersion: 'badSavedVersion',
-});
 
 const VALUE_CHECKS = Object.freeze({
     integer: value => Number.isInteger(value),
@@ -59,79 +48,6 @@ function modelVersionOf(feature)
 {
     return feature[MODEL_VERSION_KEY] ?? BASE_MODEL_VERSION;
 }
-
-// The container that holds the last key of `dotPath`, or null when that container is absent.
-function locate(fighter, dotPath)
-{
-    const keys = dotPath.split(PATH_SEPARATOR);
-    const key = keys.pop();
-    const { found, value } = LookUpPath(fighter, keys.join(PATH_SEPARATOR));
-    if (!found || !isPlainObject(value))
-    {
-        return null;
-    }
-    return {
-        container: value,
-        key,
-    };
-}
-
-function holds(spot)
-{
-    return spot !== null && Object.hasOwn(spot.container, spot.key);
-}
-
-function addField(fighter, op)
-{
-    const spot = locate(fighter, op.path);
-    if (spot === null || holds(spot))
-    {
-        return;
-    }
-    spot.container[spot.key] = structuredClone(op.default);
-}
-
-function renameField(fighter, op)
-{
-    const source = locate(fighter, op.from);
-    const target = locate(fighter, op.to);
-    if (!holds(source) || target === null)
-    {
-        return;
-    }
-    target.container[target.key] = source.container[source.key];
-    delete source.container[source.key];
-}
-
-function removeField(fighter, op)
-{
-    const spot = locate(fighter, op.path);
-    if (holds(spot))
-    {
-        delete spot.container[spot.key];
-    }
-}
-
-function mapValue(fighter, op)
-{
-    const spot = locate(fighter, op.path);
-    if (!holds(spot))
-    {
-        return;
-    }
-    const saved = String(spot.container[spot.key]);
-    if (Object.hasOwn(op.map, saved))
-    {
-        spot.container[spot.key] = structuredClone(op.map[saved]);
-    }
-}
-
-const OP_HANDLERS = Object.freeze({
-    addField,
-    renameField,
-    removeField,
-    mapValue,
-});
 
 // An op whose paths have the feature's own top-level fields ({statusId}) filled in.
 function filledOp(feature, op)
@@ -291,11 +207,17 @@ function opProblems(
     parent,
 )
 {
-    const opParams = parent.migrations?.ops?.[op[OP_KEY]];
-    if (!Array.isArray(opParams) || !OP_HANDLERS[op[OP_KEY]])
+    const opName = isPlainObject(op)
+        ? op[OP_KEY]
+        : undefined;
+    const knownOps = parent.migrations?.ops ?? {};
+    const opParams = Object.hasOwn(knownOps, opName)
+        ? knownOps[opName]
+        : undefined;
+    if (!Array.isArray(opParams) || !MigrationOpHandler(op))
     {
         const tokens = {
-            op: op[OP_KEY],
+            op: opName,
         };
         return [
             problem(
@@ -306,17 +228,15 @@ function opProblems(
             ),
         ];
     }
-    return opParams
-        .filter(name => op[name] === undefined)
-        .map(name =>
-        {
-            return problem(
-                feature.id,
-                `${path}.${name}`,
-                MigrationProblemCodes.missingMigrationParam,
-                { name },
-            );
-        });
+    return MigrationOpParamProblems(op, opParams).map(({ name, code }) =>
+    {
+        return problem(
+            feature.id,
+            `${path}.${name}`,
+            code,
+            { name },
+        );
+    });
 }
 
 function chainEndProblems(feature)
@@ -351,7 +271,7 @@ function applyStep(context, step)
     } = context;
     for (const op of step.ops ?? [])
     {
-        const handler = OP_HANDLERS[op[OP_KEY]];
+        const handler = MigrationOpHandler(op);
         if (!handler)
         {
             const tokens = {
@@ -422,7 +342,7 @@ function checkSavedFields(context)
         const path = FillTemplate(field.savedAt, feature);
         for (const fighter of fighters)
         {
-            const { found, value } = LookUpPath(fighter, path);
+            const { found, value } = OwnLookUp(fighter, path);
             if (found && !valueFits(field, value))
             {
                 const tokens = {
@@ -602,4 +522,4 @@ export function StampFeatureModelVersions(run, catalog)
     return run;
 }
 
-export { FeatureMigrationError };
+export { FeatureMigrationError, MigrationProblemCodes };
