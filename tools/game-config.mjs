@@ -14,6 +14,7 @@ import { catalogJSONExpression } from './catalog-json.mjs';
 import { compileBaseCards, BASE_CARD_OUTPUT } from './base-cards.mjs';
 import { resolveGameAuthor, canonicalGameJSON, gameDigest, dataClone } from '../engine/kernel/gameConfig.js';
 import { coreContentBundle } from '../src/content/index.js';
+import { ChargedStaminaField, StaminaCostOf } from '../src/model/chargedCost.js';
 import { ResolveContentEntries } from './lib/content-templates.mjs';
 import {
   AdvanceRuntimeHistory,
@@ -143,8 +144,10 @@ function appendSharedCards(pack, content, packPath) {
     const def = source.get(id);
     if (def?.minCombatExpansionVersion !== 2) throw new Error(`${packPath}: unknown expanded shared card '${id}'`);
     const tags = coreContentBundle.tagging.filter(row => row.family === 'card' && row.objectId === id).map(row => row.tagId);
-    const card = { ...def, tags, costRule: 'fixed', staminaCost: def.staminaCost ?? def.cost, manaCost: def.manaCost ?? 0 };
-    if (def.upgrade?.cost !== undefined) card.upgrade = { ...def.upgrade, staminaCost: def.upgrade.staminaCost ?? def.upgrade.cost };
+    const chargedField = ChargedStaminaField();
+    const card = { ...def, tags, costRule: 'fixed', [chargedField]: StaminaCostOf(def), manaCost: def.manaCost ?? 0 };
+    const upgradeCost = StaminaCostOf(def.upgrade);
+    if (upgradeCost !== undefined) card.upgrade = { ...def.upgrade, [chargedField]: upgradeCost };
     content.cards.push(card);
     const variants = {
       none: sharedCardVariant(card, false, false),
