@@ -281,7 +281,13 @@
       "id": "artTab",
       "path": "./artTab.js",
       "enabled": true,
-      "$note": "The Art & Layers tab: the layer list for cards or items, the PNG asset gallery, the Design picker and its live preview. No listeners beyond each asset thumb's own; studio.js wires the layer controls."
+      "$note": "The Art & Layers tab: the layer list for cards or items, the PNG asset gallery, the Design picker and its live preview. No listeners beyond each asset thumb's own; artLayerEdits wires the layer controls."
+    },
+    {
+      "id": "artLayerEdits",
+      "path": "./artLayerEdits.js",
+      "enabled": true,
+      "$note": "Art & Layers edits for cards or items: the Design target, + Add Layer (new layers from artLayerEdits.json), the preview picker, asset search, the layer list, Save Layers to Repo and Download JSON. Wire() adds their listeners."
     },
     {
       "id": "sandbox",

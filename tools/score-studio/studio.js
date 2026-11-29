@@ -35,8 +35,6 @@ import { InitCardTemplatesUi } from './cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from './studioSave.js';
 import { InitStudioSaveUi } from './studioSaveUi.js';
 import {
-  GalleryKind,
-  ToGalleryKind,
   ReadWorkingContext,
   ResolveWorkingContext,
   SelectionOptions,
@@ -125,20 +123,14 @@ import {
 } from './studio/rebalancePreview.js';
 import {
   GetFilteredItems,
-  RenderItemInspector,
   RenderItemsGrid,
 } from './studio/itemsGallery.js';
 import {
-  ART_PREVIEW_SELECT_ID,
   RenderArtTab,
 } from './studio/artTab.js';
 import {
-  ActiveArtLayerIdx,
-  ActiveArtLayersObj,
-  ApplyArtLayerInput,
   MatchingCustomLayers,
   RenderCardArtFields,
-  SetActiveArtLayerIdx,
 } from './studio/artLayers.js';
 import {
   InitSandboxEnemies,
@@ -289,123 +281,7 @@ function wireEvents() {
   WireStudioModule('weightsPanel');
   WireStudioModule('itemEdits');
 
-  // Art & Layers events (supports both Combat Cards and Equipment & Relics)
-  // The Design target is the gallery context, so it switches the gallery too.
-  document.querySelectorAll('[data-art-target]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const kind = ToGalleryKind(btn.dataset.artTarget);
-      if (kind !== StudioUi.activeGallery)
-      {
-        ShowGallery(kind);
-      }
-      else
-      {
-        RenderArtTab();
-      }
-      // The pane moved with the gallery; keep focus on the button, not the page body.
-      if (document.activeElement !== btn)
-      {
-        btn.focus({ preventScroll: true });
-      }
-    });
-  });
-  document.getElementById('btn-add-layer').addEventListener('click', () => {
-    PushHistory();
-    const layers = ActiveArtLayersObj().layers;
-    if (state.artTarget === 'items') {
-      layers.push({ id: `item-layer-${Date.now().toString(36)}`, name: 'New Item Layer', enabled: true, entityKinds: ['weapon', 'armour', 'relic'], matchKind: 'trait', matchValue: 'statPoise', assetId: 'cue.unbreakable.glow', motif: '', color: '#c9a227', glow: '#c9a227', mode: 'under', blendMode: 'screen', x: 50, y: 50, scale: 100, opacity: 60, zIndex: layers.length + 1 });
-    } else {
-      layers.push({ id: `layer-${Date.now().toString(36)}`, name: 'New Layer', matchKind: 'default', matchValue: '', mode: 'stack', assetId: 'Z.effect.5', zIndex: layers.length + 1, x: 50, y: 50, scale: 80, opacity: 60, blendMode: 'screen', enabled: true });
-    }
-    SetActiveArtLayerIdx(layers.length - 1);
-    RenderArtTab();
-    if (state.artTarget === 'items') { RenderItemsGrid(); RenderItemInspector(); }
-    SaveDraft();
-  });
-  document.getElementById(ART_PREVIEW_SELECT_ID).addEventListener(CHANGE_EVENT, (event) => {
-    if (!event.target.value)
-    {
-      return;
-    }
-    if (state.artTarget === GalleryKind.Items)
-    {
-      SelectStudioItem(event.target.value, SelectionOptions.Reveal);
-    }
-    else
-    {
-      SelectStudioCard(event.target.value, SelectionOptions.Reveal);
-    }
-  });
-  document.getElementById('asset-search').addEventListener('input', RenderArtTab);
-  document.getElementById('art-layers-list').addEventListener('click', (e) => {
-    // A click elsewhere on a layer card selects it; asset thumbnails then assign to that layer.
-    const cardEl = e.target.closest('.layer-card');
-    if (cardEl && e.target.dataset.lUp === undefined && e.target.dataset.lDown === undefined && e.target.dataset.lDel === undefined) {
-      const selIdx = Number(cardEl.dataset.layerCardIdx);
-      if (!Number.isNaN(selIdx) && selIdx !== ActiveArtLayerIdx()) {
-        SetActiveArtLayerIdx(selIdx);
-        document.querySelectorAll('#art-layers-list .layer-card').forEach((n, i) => n.classList.toggle('is-selected', i === selIdx));
-      }
-      return;
-    }
-    const idx = Number(e.target.dataset.lUp ?? e.target.dataset.lDown ?? e.target.dataset.lDel);
-    if (Number.isNaN(idx)) return;
-    const layers = ActiveArtLayersObj().layers;
-    PushHistory();
-    if (e.target.dataset.lUp !== undefined && idx > 0) { [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]]; SetActiveArtLayerIdx(idx - 1); }
-    if (e.target.dataset.lDown !== undefined && idx < layers.length - 1) { [layers[idx + 1], layers[idx]] = [layers[idx], layers[idx + 1]]; SetActiveArtLayerIdx(idx + 1); }
-    if (e.target.dataset.lDel !== undefined) layers.splice(idx, 1);
-    RenderArtTab();
-    if (state.artTarget === 'items') { RenderItemsGrid(); RenderItemInspector(); }
-    else { RenderCardsGrid(); RenderInspector(); }
-    SaveDraft();
-  });
-  // Typing and slider drags in a layer record one undo step per focus.
-  let layerEditHistoryPushed = false;
-  document.getElementById('art-layers-list').addEventListener('focusin', () => { layerEditHistoryPushed = false; });
-  document.getElementById('art-layers-list').addEventListener('input', (e) => {
-    const idx = Number(e.target.dataset.lIdx ?? e.target.dataset.lEnabled);
-    if (Number.isNaN(idx)) return;
-    const layer = ActiveArtLayersObj().layers[idx];
-    if (!layer) return;
-    if (!layerEditHistoryPushed) { PushHistory(); layerEditHistoryPushed = true; }
-    ApplyArtLayerInput(e.target, layer, state.artTarget === 'items');
-  });
-  document.getElementById('art-layers-list').addEventListener('change', () => {
-    layerEditHistoryPushed = false;
-    if (state.artTarget === 'items') RenderItemsGrid();
-    else RenderCardsGrid();
-  });
-  document.getElementById('btn-save-art').addEventListener('click', async () => {
-    try {
-      if (state.artTarget === 'items') {
-        const r = await fetch('/__studio/item-art-layers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ itemArtLayers: state.itemArtLayers }) });
-        const data = await r.json();
-        if (!data.ok) throw new Error(data.error);
-        state.repoItemArtLayers = Clone(state.itemArtLayers);
-        WriteDraftNow();
-        RefreshDirtyStatus();
-        Toast(`Saved ${data.layerCount} item art layer(s) to ${data.path}`);
-      } else {
-        const r = await fetch('/__studio/art-layers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ artLayers: state.artLayers }) });
-        const data = await r.json();
-        if (!data.ok) throw new Error(data.error);
-        state.repoArtLayers = Clone(state.artLayers);
-        WriteDraftNow();
-        RefreshDirtyStatus();
-        Toast(`Saved ${data.layerCount} art layer(s) to ${data.path}`);
-      }
-    } catch (err) { Toast(`Save failed: ${err.message}`); }
-  });
-  document.getElementById('btn-download-art').addEventListener('click', () => {
-    const isItems = state.artTarget === 'items';
-    const payload = isItems ? state.itemArtLayers : state.artLayers;
-    const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = Object.assign(document.createElement('a'), { href: url, download: isItems ? 'itemArtLayers.json' : 'cardArtLayers.json' });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
+  WireStudioModule('artLayerEdits');
 
   // Sandbox + A/B Testing
   const saveAB = (slot) => {
