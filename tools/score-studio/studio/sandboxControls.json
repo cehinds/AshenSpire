@@ -1,18 +1,68 @@
 {
-  "$note": "The Combat Sandbox controls, read by studio/sandboxControls.js: the A/B weight slots (kept in localStorage under storage), Refill, and End turn.",
+  "$note": "The Combat Sandbox controls, read by studio/sandboxControls.js: the A/B weight slots (kept in localStorage under storage), Refill, and End turn. bindings are wired in order: every slot Save, every Load (args name the slot), then Apply, Refill, Reset, the pickers and End turn.",
   "storage": "ashenspire:scoreStudioAB:v1",
-  "slots": [
+  "bindings": [
     {
-      "$note": "Slot A's Save and Load buttons.",
-      "slot": "A",
-      "saveId": "btn-slot-a-save",
-      "loadId": "btn-slot-a-load"
+      "id": "btn-slot-a-save",
+      "event": "click",
+      "action": "saveSlot",
+      "args": [
+        "A"
+      ]
     },
     {
-      "$note": "Slot B's Save and Load buttons.",
-      "slot": "B",
-      "saveId": "btn-slot-b-save",
-      "loadId": "btn-slot-b-load"
+      "id": "btn-slot-b-save",
+      "event": "click",
+      "action": "saveSlot",
+      "args": [
+        "B"
+      ]
+    },
+    {
+      "id": "btn-slot-a-load",
+      "event": "click",
+      "action": "loadSlot",
+      "args": [
+        "A"
+      ]
+    },
+    {
+      "id": "btn-slot-b-load",
+      "event": "click",
+      "action": "loadSlot",
+      "args": [
+        "B"
+      ]
+    },
+    {
+      "id": "btn-apply-sandbox",
+      "event": "click",
+      "action": "apply"
+    },
+    {
+      "id": "btn-sandbox-refill",
+      "event": "click",
+      "action": "refill"
+    },
+    {
+      "id": "btn-sandbox-reset",
+      "event": "click",
+      "action": "restart"
+    },
+    {
+      "id": "sandbox-class",
+      "event": "change",
+      "action": "restart"
+    },
+    {
+      "id": "sandbox-enemy",
+      "event": "change",
+      "action": "restart"
+    },
+    {
+      "id": "btn-sandbox-endturn",
+      "event": "click",
+      "action": "endTurn"
     }
   ],
   "refill": {

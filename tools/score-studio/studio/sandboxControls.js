@@ -14,16 +14,11 @@ import {
 import { RefreshRestoredNaming } from '../weightsStaging.js';
 import { StudioText } from '../studioText.js';
 import { dispatch } from '../../../src/engine/combat.js';
-import { ById, DomEvent } from './kit/dom.js';
+import { ById } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 
 const FieldId = Object.freeze({
     activeLabel: 'ab-active-label',
-    apply: 'btn-apply-sandbox',
-    refill: 'btn-sandbox-refill',
-    reset: 'btn-sandbox-reset',
-    classPicker: 'sandbox-class',
-    enemyPicker: 'sandbox-enemy',
-    endTurn: 'btn-sandbox-endturn',
 });
 const SandboxText = Object.freeze({
     slotSaved: 'sandboxTab.controls.slotSaved',
@@ -39,6 +34,18 @@ const SandboxText = Object.freeze({
 });
 const END_TURN_ACTION = 'endTurn';
 const CHOOSE_REACTION_ACTION = 'chooseReaction';
+const SandboxActions = Object.freeze({
+    saveSlot: (event, slot) => saveSlot(slot),
+    loadSlot: (event, slot) => loadSlot(slot),
+    apply: () =>
+    {
+        StartSandboxCombat();
+        Toast(StudioText(SandboxText.applied));
+    },
+    refill: refillPlayer,
+    restart: StartSandboxCombat,
+    endTurn,
+});
 
 function logLine(textKey, tokens)
 {
@@ -169,25 +176,8 @@ export function LoadAbSlots()
     }
 }
 
-/** Every slot Save, then every Load, then Apply, Refill, Reset, the pickers and End turn. */
+/** Binds sandboxControls.json's bindings in order. */
 export function Wire()
 {
-    for (const { slot, saveId } of controlTable.slots)
-    {
-        ById(saveId).addEventListener(DomEvent.Click, () => saveSlot(slot));
-    }
-    for (const { slot, loadId } of controlTable.slots)
-    {
-        ById(loadId).addEventListener(DomEvent.Click, () => loadSlot(slot));
-    }
-    ById(FieldId.apply).addEventListener(DomEvent.Click, () =>
-    {
-        StartSandboxCombat();
-        Toast(StudioText(SandboxText.applied));
-    });
-    ById(FieldId.refill).addEventListener(DomEvent.Click, refillPlayer);
-    ById(FieldId.reset).addEventListener(DomEvent.Click, StartSandboxCombat);
-    ById(FieldId.classPicker).addEventListener(DomEvent.Change, StartSandboxCombat);
-    ById(FieldId.enemyPicker).addEventListener(DomEvent.Change, StartSandboxCombat);
-    ById(FieldId.endTurn).addEventListener(DomEvent.Click, endTurn);
+    BindControls(controlTable.bindings, SandboxActions);
 }
