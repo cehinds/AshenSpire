@@ -7,9 +7,17 @@ import { compileBindings, evaluateModifiers, queryBinding, parameterDefaults } f
 import { tFull } from './strings.js';
 import { FeatureCoreStatusParts, FeatureValue } from './features/featureValues.js';
 import { ValidateSpellCostRules } from './spellCostRules.js';
+import { featureCatalog } from '../content/generated/featureCatalog.js';
+import {
+  StackPoolPart,
+  StackPoolPoints,
+  StackPoolRulesPerStack,
+  StackPoolSwitchedOn,
+} from './features/stackPool.js';
 
 const STAGGERED_FEATURE_ID = 'staggered';
 const STAGGERED_COMBAT_PART = 'parts.combat';
+const WARD_STATUS_ID = 'ward';
 const CORE_STATUS_PARTS = FeatureCoreStatusParts();
 
 const mechanics = new Map(fixCoreProtection);
@@ -145,20 +153,45 @@ export const fixCoreWardEnabled = rules => rules?.ward?.enabled !== false;
 /** FixCoreWardBreaksAtZeroPoise(ctx) -> true when a Poise break strips every Ward stack. */
 export const FixCoreWardBreaksAtZeroPoise = ctx => fixCoreEnabled(ctx) && rawRules(ctx).ward?.breaksAtZeroPoise === true;
 export const FixCoreWardBlockFirst = ctx => fixCoreEnabled(ctx) && rawRules(ctx).ward?.routing === 'blockFirst';
-/** FixCoreWardHpBuffer(ctx) -> true when Ward adds a health buffer (Block > Ward > Poise + Health). */
-export const FixCoreWardHpBuffer = ctx => fixCoreEnabled(ctx) && rawRules(ctx).ward?.routing === 'hpBuffer';
-/** FixCoreWardHpPerStack(ctx) -> Ward HP per stack when hpBuffer routing is active, else 0. */
-export function FixCoreWardHpPerStack(ctx) {
-  if (!FixCoreWardHpBuffer(ctx)) return 0;
-  const per = rawRules(ctx).ward?.hpPerStack;
-  return Number.isInteger(per) && per > 0 ? per : 0;
+// True when status `statusId` keeps a stack pool (parts.pool) and this fight's rules switch it on.
+export function FixCoreStackPoolOn(ctx, statusId, catalog = featureCatalog)
+{
+  const pool = StackPoolPart(statusId, catalog);
+  if (!pool)
+  {
+    return false;
+  }
+  return fixCoreEnabled(ctx) && StackPoolSwitchedOn(pool, rawRules(ctx));
 }
-/** EffectiveWardHp(ctx, entity) -> current Ward health buffer points on entity under hpBuffer routing, else 0. */
-export function EffectiveWardHp(ctx, entity) {
-  if (!FixCoreWardHpBuffer(ctx) || !entity) return 0;
-  if (!(entity.statuses?.ward?.stacks > 0)) return 0;
-  if (Number.isFinite(entity.wardHp)) return Math.max(0, Math.floor(entity.wardHp));
-  return Math.max(0, Math.floor(entity.statuses.ward.stacks * FixCoreWardHpPerStack(ctx)));
+// Points one stack of `statusId` adds to its pool in this fight, else 0.
+export function FixCoreStackPoolPerStack(ctx, statusId, catalog = featureCatalog)
+{
+  if (!FixCoreStackPoolOn(ctx, statusId, catalog))
+  {
+    return 0;
+  }
+  return StackPoolRulesPerStack(StackPoolPart(statusId, catalog), rawRules(ctx));
+}
+// The pool points `entity` holds for `statusId` in this fight, else 0.
+export function FixCoreStackPoolPoints(ctx, entity, statusId, catalog = featureCatalog)
+{
+  if (!FixCoreStackPoolOn(ctx, statusId, catalog) || !entity)
+  {
+    return 0;
+  }
+  const pool = StackPoolPart(statusId, catalog);
+  const perStack = FixCoreStackPoolPerStack(ctx, statusId, catalog);
+  return StackPoolPoints(entity, statusId, pool, perStack);
+}
+// Ward names kept for the callers that still ask about Ward HP by name.
+export const FixCoreWardHpBuffer = ctx => FixCoreStackPoolOn(ctx, WARD_STATUS_ID);
+export function FixCoreWardHpPerStack(ctx)
+{
+  return FixCoreStackPoolPerStack(ctx, WARD_STATUS_ID);
+}
+export function EffectiveWardHp(ctx, entity)
+{
+  return FixCoreStackPoolPoints(ctx, entity, WARD_STATUS_ID);
 }
 // Owner, 2026-11-14 (W25): PR (spell damage) is priced from max(INT, WIS). `ratings.prAttributes` lists the attributes PR reads the highest
 // of; rules without the key (a run or fight made before this ruling) keep PR on Intelligence alone.
