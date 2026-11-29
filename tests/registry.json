@@ -17000,6 +17000,18 @@
         "studio save: templates.json is saved in its own shape, kind and no savedAt": true
       }
     },
+    "tests/score-studio-ui-text.test.mjs": {
+      "category": "tooling",
+      "$note": "Score Studio's own words live in tools/score-studio/studioText/*.json: every key the page or",
+      "on": true,
+      "tests": {
+        "every Studio text key in index.html resolves to a string": true,
+        "every StudioText key in the Studio code resolves to a string": true,
+        "every Studio text area and group carries a $note": true,
+        "StudioText fills tokens and returns a missing key as written": true,
+        "ApplyStudioText fills text, leading text, trailing text and attributes": true
+      }
+    },
     "tests/score-studio.test.mjs": {
       "category": "tooling",
       "$note": "",
