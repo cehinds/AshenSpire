@@ -159,11 +159,6 @@
       "tryTitle": "Try it",
       "tryTitleHint": "The engine parts with every value filled in, as the game gets them.",
       "noParts": "No engine parts.",
-      "usedTitle": "Where used",
-      "usedCount": "{count} entries name {status}.",
-      "notUsed": "Nothing names {status}.",
-      "notStatus": "Not a status, so nothing names it.",
-      "usedLine": "{kind}: {name}",
       "newId": "new id",
       "newIdTitle": "The new feature's id; it names its file and never changes",
       "templateTitle": "The template the new feature starts from",
@@ -177,8 +172,7 @@
       "removeNeededBy": "Not removed: {names} need it.",
       "removeUsed": "Not removed: {cards} name its status.",
       "removeUnavailable": "Removing a feature file is not available here yet. Delete {file} by hand.",
-      "listJoiner": ", ",
-      "usedLoading": "Looking..."
+      "listJoiner": ", "
     },
     "classes": {
       "lines": "ce-feature-lines",

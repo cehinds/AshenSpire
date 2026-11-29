@@ -88,6 +88,6 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
   - Mistakes: `BuildFeatureCatalog` over `featureFiles` and every entry of the section; the
     `featureCatalog` field check puts each one on its field and holds Save. `warningCodes` only warn.
   - Try it: the compiled `parts`, every token filled, so a changed value shows at once.
-  - Where used: the shared Where used scan (`ContentApi.WhereUsed`) for the `statusKey` status.
   - New makes `<folder>/<id><fileExtension>` from a template (a save based on empty text creates
-    the file); Remove refuses while a feature needs it or a card uses its status.
+    the file); Remove refuses while a feature needs it or `ContentApi.WhereUsed` finds its
+    `statusKey` status.

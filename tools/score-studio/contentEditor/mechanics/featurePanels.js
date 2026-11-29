@@ -1,5 +1,5 @@
 // The panels under a Mechanics form: the rules in plain words, the mistakes, the filled engine
-// parts (Try it), where cards use the status, and the New and Remove actions.
+// parts (Try it), and the New and Remove actions.
 import { RuleSentences } from '../../../../src/model/features/ruleText.js';
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import { Button, El, Option, TextInput } from '../dom.js';
@@ -37,7 +37,6 @@ export class FeaturePanels
         this.classes = section.ui.mechanics.classes;
         this.message = EMPTY_TEXT;
         this.host = null;
-        this.usage = new Map();
         RegisterFeatureInputs(this.config.id, () => this.Inputs());
     }
 
@@ -46,10 +45,9 @@ export class FeaturePanels
         return FillTemplate(this.text[key], words);
     }
 
-    // Loads the feature JSON before the section's checks first run; saved uses are asked again.
+    // Loads the feature JSON before the section's checks first run.
     Load()
     {
-        this.usage.clear();
         const files = Object.values(this.config.featureFiles);
         return Promise.all(files.map((file) => this.store.Load(file)));
     }
@@ -91,7 +89,6 @@ export class FeaturePanels
             this.RulesPanel(built, feature),
             this.MistakesPanel(built, feature),
             this.TryPanel(built, feature),
-            this.UsedPanel(feature),
             this.Actions(entry, feature),
         );
     }
@@ -176,53 +173,6 @@ export class FeaturePanels
         return this.Panel('tryTitle', lines.length > 0
             ? lines
             : [this.Line(this.Words('noParts'))], this.Words('tryTitleHint'));
-    }
-
-    // The saved entries that name the status, from the shared Where used scan; asked once each.
-    Uses(statusId)
-    {
-        if (!this.usage.has(statusId))
-        {
-            const asked = this.store.api.WhereUsed(statusId).then((uses) =>
-            {
-                this.usage.set(statusId, uses);
-                this.Update();
-                return uses;
-            }, (error) =>
-            {
-                this.usage.set(statusId, []);
-                this.Say(error.message);
-                return [];
-            });
-            this.usage.set(statusId, asked);
-        }
-        return this.usage.get(statusId);
-    }
-
-    UsedPanel(feature)
-    {
-        const status = feature[this.config.statusKey];
-        if (!status)
-        {
-            return this.Panel('usedTitle', [this.Line(this.Words('notStatus'))]);
-        }
-        const uses = this.Uses(status);
-        if (!Array.isArray(uses))
-        {
-            return this.Panel('usedTitle', [this.Line(this.Words('usedLoading'))]);
-        }
-        const countKey = uses.length > 0
-            ? 'usedCount'
-            : 'notUsed';
-        const count = this.Line(this.Words(countKey, {
-            count: uses.length,
-            status,
-        }));
-        const lines = uses.map((use) => this.Line(this.Words('usedLine', use)));
-        return this.Panel('usedTitle', [
-            count,
-            ...lines,
-        ]);
     }
 
     Actions(entry, feature)
@@ -321,7 +271,7 @@ export class FeaturePanels
         }
         const status = feature[this.config.statusKey];
         const uses = status
-            ? await this.Uses(status)
+            ? await this.store.api.WhereUsed(status)
             : [];
         if (uses.length > 0)
         {
