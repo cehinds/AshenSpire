@@ -3,6 +3,7 @@
 
 import { Check as cardLimitsRespected } from './cardLimitsRespected.mjs';
 import { Check as cardsMatchJson } from './cardsMatchJson.mjs';
+import { Check as contentFilesValid } from './contentFilesValid.mjs';
 import { Check as mapsRespectRoutes } from './mapsRespectRoutes.mjs';
 import { Check as rewardsRespectPools } from './rewardsRespectPools.mjs';
 import { Check as startingDecksMatchJson } from './startingDecksMatchJson.mjs';
@@ -10,6 +11,7 @@ import { Check as startingDecksMatchJson } from './startingDecksMatchJson.mjs';
 export const Checkers = Object.freeze({
   cardLimitsRespected,
   cardsMatchJson,
+  contentFilesValid,
   mapsRespectRoutes,
   rewardsRespectPools,
   startingDecksMatchJson,
