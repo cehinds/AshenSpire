@@ -143,11 +143,6 @@
     "tests/fixcore-precision-lifetime.test.mjs": [
       "Precision affects hit chance but never per-hit damage or live damage on a landed hit"
     ],
-    "tests/gear-pass-earth-block.test.mjs": [
-      "mixed Earth and ordinary Block stays bounded across repeated pure multi-hit previews and live hits",
-      "partial consumption retains only the Earth Block still held before ordinary Block is added",
-      "save/restore retains 2 Earth Block after consumption and preserves the next Lightning hit"
-    ],
     "tests/gear-pass-save-compatibility.test.mjs": [
       "pre-type profiles use eligible boss and Blacksmith ranks without additional theme rolls"
     ],
