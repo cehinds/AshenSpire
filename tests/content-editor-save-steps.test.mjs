@@ -1088,3 +1088,47 @@ test('a step list holding a non-object never throws from the panel or the Save c
         restore();
     }
 });
+
+const CHANGE_EVENT = 'change';
+
+// Every element in a drawn fake-DOM tree, depth first.
+function elementsOf(element)
+{
+    return [
+        element,
+        ...element.children.flatMap(elementsOf),
+    ];
+}
+
+test('a pair choice reruns the section checks with the panels, not the panels alone', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const { panels, entry, store } = wardPanels();
+        const saved = ownModelWard();
+        store.File(WARD_FILE).Reset(JSON.stringify(saved));
+        store.File(WARD_FILE).SetValue(renamed(saved));
+        let afterChanges = 0;
+        panels.section.AfterChange = () =>
+        {
+            afterChanges += 1;
+            panels.Update();
+        };
+        panels.Update();
+        const pairTitle = SAVES_TEXT.pairTitle;
+        const select = elementsOf(panels.host)
+            .find((element) => element.title === pairTitle);
+        select.value = PAIR_CHOICES.replace;
+        select.dispatchEvent({
+            type: CHANGE_EVENT,
+        });
+        assert.equal(afterChanges, 1);
+        const found = panels.saves.Change(entry, entry.Read());
+        assert.deepEqual(found.pairs.map((pair) => pair.choice), [PAIR_CHOICES.replace]);
+    }
+    finally
+    {
+        restore();
+    }
+});

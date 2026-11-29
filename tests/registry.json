@@ -7705,7 +7705,8 @@
         "a written step whose scope was changed by hand counts as edited by hand": false,
         "a step the edit moved past or undid holds Save until it is rewritten or removed": false,
         "Write step never replaces a step already in the saved file": false,
-        "a step list holding a non-object never throws from the panel or the Save check": false
+        "a step list holding a non-object never throws from the panel or the Save check": false,
+        "a pair choice reruns the section checks with the panels, not the panels alone": false
       },
       "reasons": {
         "a field renamed with the same type proposes renameField from old to new savedAt": "Off for now at the owner's request; the catalog smoke test stays on.",
@@ -7737,7 +7738,8 @@
         "a written step whose scope was changed by hand counts as edited by hand": "Off for now at the owner's request; the catalog smoke test stays on.",
         "a step the edit moved past or undid holds Save until it is rewritten or removed": "Off for now at the owner's request; the catalog smoke test stays on.",
         "Write step never replaces a step already in the saved file": "Off for now at the owner's request; the catalog smoke test stays on.",
-        "a step list holding a non-object never throws from the panel or the Save check": "Off for now at the owner's request; the catalog smoke test stays on."
+        "a step list holding a non-object never throws from the panel or the Save check": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a pair choice reruns the section checks with the panels, not the panels alone": "Off for now at the owner's request; the catalog smoke test stays on."
       }
     },
     "tests/content-editor-save.test.mjs": {

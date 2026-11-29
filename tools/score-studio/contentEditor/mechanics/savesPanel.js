@@ -136,7 +136,8 @@ export class SavesPanel
         select.addEventListener('change', () =>
         {
             this.ChoicesFor(feature)[PairKey(pair.from, pair.to)] = select.value;
-            this.panels.Update();
+            // The choice changes the proposed ops, so the Save check reruns with the panels.
+            this.panels.section.AfterChange();
         });
         return select;
     }
