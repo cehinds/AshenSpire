@@ -8,8 +8,10 @@ A feature file (`content/source/features/<family>/<id>.json`) carries `modelVers
 3. Ops (`features.json` → `migrations.ops` lists each one's settings): `addField {path, default}`,
    `renameField {from, to}`, `removeField {path}`, `mapValue {path, map}`. Paths are on a saved
    fighter, with the feature's own fields filled, such as `statuses.{statusId}.stacks`.
-4. The content build refuses a gap in the steps, a step past `modelVersion`, an unknown op or a
-   missing setting.
+4. The content build refuses a gap in the steps, a step past `modelVersion`, an unknown op, a
+   missing or wrong-kind setting, and a rename to the same path or into another object.
+5. When the first feature reaches `modelVersion` 2, raise `RUN_SCHEMA_VERSION` in the same change,
+   so a build from before migrations refuses those saves as newer instead of rewriting them.
 
 On load (`src/model/features/featureMigrations.js`), every saved fight fighter runs the steps it
 is behind on, the stepped fields are checked against the model, and the heal ledger notes each
