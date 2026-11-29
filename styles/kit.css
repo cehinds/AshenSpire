@@ -28,6 +28,8 @@
   --ink-dim: #b9ac91;
   --rule: #2a2419;
   --r-pill: 999px;
+  /* Modal head and foot hug their 44 px controls: a hairline of air, not a band. */
+  --modal-bar-pad-block: 0.2rem;
 }
 
 /* ═══ BUTTON STATE LAYER — hover, press, disabled and focus, named once ═════ */
@@ -503,7 +505,7 @@ button.modal-close { position: relative; padding: 0; background: transparent; bo
 .modal-head, .as-head {
   display: flex; align-items: center; justify-content: space-between; gap: var(--modal-head-gap, 1.2rem);
   flex: 0 0 auto;
-  padding: 0.45rem var(--modal-inset);
+  padding: var(--modal-bar-pad-block) var(--modal-inset);
   border-bottom: 1px solid var(--line);
 }
 .modal-head-id, .as-head-id { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
@@ -516,7 +518,7 @@ button.modal-close { position: relative; padding: 0; background: transparent; bo
 .modal-foot, .as-foot {
   display: flex; align-items: center; justify-content: space-between; gap: var(--modal-foot-gap, 1.2rem);
   flex: 0 0 auto;
-  padding: 0.45rem var(--modal-inset);
+  padding: var(--modal-bar-pad-block) var(--modal-inset);
   border-top: 1px solid var(--line);
 }
 .as-foot-note, .modal-foot-note { flex: 1 12 27rem; min-width: 0; container-type: inline-size; color: var(--muted); font-size: 1.23rem; }
