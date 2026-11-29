@@ -34,7 +34,16 @@ stale file.
 
 A run's saved author is resolved again against this build's catalog, keeping its own overrides,
 and the run loads on the result (`LoadSavedRunContext`, `loadRun(..., { repinFrom })`): its
-profile and rule copies are replaced, but its deck, HP, gold, map, starting kit and the
-progression and level-reward snapshots that check what it earned stay. A run holding a saved
+profile is replaced, and its deck, HP, gold, map and starting kit stay. A run holding a saved
 fight finishes it on its own rules first. A re-pin that fails, or whose run would not load again
 after a save, is dropped: the run loads on its own pin, nothing archived (`repinRefused`).
+
+Which rule copies a moved run takes is configuration, edited in Score Studio under Game content,
+Saves (`content/source/balanceSaveUpgrades.json`, read as `balance.saveUpgrades`):
+
+- `repinOldRuns`: the master switch; off, every run keeps the rules it was saved with.
+- `ruleGroups.<id>.onLoad`: `today` rebuilds that group from today's profile, `keep` leaves the
+  run's copy. Range, reactions, combat matchups, derived stats and equipment profiles ship as
+  `today`; progression and level rewards ship as `keep`, since they check what the run earned.
+  Set to `today`, a run whose earned milestones or rewards no longer fit falls back to its own pin.
+- The group ids map to run fields in `REPIN_RULE_GROUPS` (`src/model/runRuleCopies.js`).
