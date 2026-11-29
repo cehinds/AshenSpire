@@ -116,6 +116,7 @@ export const previousRuntimes = Object.freeze([
   "sha256:80a96c9211d1596d5c28a9d061184d5d0dbf0ab52623b6fd244a13f62cd61ae7",
   "sha256:6ef5d30c3d03a486ab6dafa5756463219cd801324544beedfa76d170066865eb",
   "sha256:edb03b160d360fcbd7ac312134fc535bc1e2b90ad45d6bcbfcff780c6dc8ec06",
+  "sha256:2dd8bbeba1c7af97047211664cc10bf88c401ccc064e91a6b15e611daaef2e88",
 ]);
 export const hostRuntimes = Object.freeze([
   "sha256:5311c2f843c0f42ef94e4b8ab0f4050400fdbc383c4c2395ef14bb563453801d",
@@ -140,4 +141,5 @@ export const hostRuntimes = Object.freeze([
   "sha256:1091fb4d789d3137cdc502e920ac8c42a4e189c5f1bba5071c736af5d9c9364e",
   "sha256:9ff69e4a56c44527143d511ce01118cda4d8316238ea145c8040fae49f51aa9a",
   "sha256:2dd8bbeba1c7af97047211664cc10bf88c401ccc064e91a6b15e611daaef2e88",
+  "sha256:f7d6e7776d918284bb50931727ea6f588c8b9b0c93270ccb1662aa87cec95fb8",
 ]);

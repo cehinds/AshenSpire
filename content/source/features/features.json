@@ -89,6 +89,8 @@
     "renameParentsDiffer": "A rename must stay in one place: {from} and {to} sit in different objects.",
     "renameTargetTaken": "The saved {to} of {feature} already holds a value, so {from} cannot move there.",
     "badSavedStamp": "The save's version for {feature} is not a whole number of at least 1.",
-    "badModelNumber": "modelVersion must be a whole number of at least 1."
+    "badModelNumber": "modelVersion must be a whole number of at least 1.",
+    "modelChangedWithoutVersion": "{feature}'s saved model changed, so old saves no longer fit it: raise modelVersion and add a step.",
+    "modelVersionLowered": "{feature}'s modelVersion went down from {recorded} to {current}; it only goes up."
   }
 }
