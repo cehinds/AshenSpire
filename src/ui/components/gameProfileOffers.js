@@ -28,6 +28,20 @@ const RELIC_KIND = 'relics';
 const POTION_KIND = 'potions';
 
 const CONFIRM_LABEL_KEY = 'common.confirm';
+const BACK_LABEL_KEY = 'common.back';
+const ADD_TO_DECK_LABEL_KEY = 'reward.configured.addToDeck';
+const SEND_TO_LIBRARY_LABEL_KEY = 'reward.configured.sendToLibrary';
+const PICKS_CONFIRM_TITLE_KEY = 'reward.picks.continue.title';
+const PICKS_CONFIRM_MESSAGE_KEY = 'reward.picks.continue.message';
+const UNUSED_ONE_KEY = 'reward.picks.continue.unusedOne';
+const UNUSED_MANY_KEY = 'reward.picks.continue.unusedMany';
+const DECK_DESTINATION = 'deck';
+const LIBRARY_DESTINATION = 'library';
+const PICK_CONFIRM_CLASS = 'reward-pick-confirm';
+const PICK_CONFIRM_CARDS_CLASS = 'reward-pick-confirm-cards';
+const PICK_CONFIRM_FACE_CLASS = 'reward-pick-confirm-face';
+const PICK_CONFIRM_NOTE_CLASS = 'reward-pick-confirm-unused';
+const PICK_COUNT_PROPERTY = '--pick-count';
 const SKIP_LABEL_KEY = 'common.skip';
 const CHOSEN_CLASS = 'is-chosen';
 const REWARD_SURFACE = 'reward';
@@ -38,6 +52,10 @@ const READ_ONLY_FACE_OPTIONS = Object.freeze({
     inspection: true,
     actionOwnsTouch: true,
     level: GLANCE_LEVEL,
+});
+const PICKED_FACE_OPTIONS = Object.freeze({
+    inspection: false,
+    infoBadge: false,
 });
 const READ_ONLY_REWARD_FACE_OPTIONS = Object.freeze({
     ...READ_ONLY_FACE_OPTIONS,
@@ -951,59 +969,67 @@ function buildPickPrompt(picksLeft)
     );
 }
 
-function buildPickConfirmDetails({
-    names,
+function buildPickConfirmNote(text)
+{
+    return buildElement('p', {
+        class: PICK_CONFIRM_NOTE_CLASS,
+        text,
+    });
+}
+
+function buildUnusedPicksNote(unused)
+{
+    const unusedKey = unused === 1
+        ? UNUSED_ONE_KEY
+        : UNUSED_MANY_KEY;
+    return buildPickConfirmNote(translate(unusedKey, {
+        count: unused,
+    }));
+}
+
+function buildPickConfirmCards(faces)
+{
+    const cardRow = buildElement(
+        'div',
+        {
+            class: PICK_CONFIRM_CARDS_CLASS,
+        },
+        faces,
+    );
+    cardRow.style.setProperty(PICK_COUNT_PROPERTY, String(faces.length));
+    return cardRow;
+}
+
+// The chosen cards show as their own faces, not a bordered name list.
+function buildPickConfirmContent({
+    faces,
     unused,
     canDeck,
 })
 {
-    const details = buildElement('div', {
-        class: 'reward-pick-confirm',
+    const content = buildElement('div', {
+        class: PICK_CONFIRM_CLASS,
     });
-    if (names.length)
+    if (!faces.length)
     {
-        details.append(buildElement(
-            'ul',
-            {
-                class: 'reward-pick-confirm-list',
-            },
-            names.map((name) => buildElement('li', {
-                text: name,
-            })),
-        ));
+        content.append(buildPickConfirmNote(translate('reward.picks.continue.none')));
     }
     else
     {
-        details.append(buildElement('p', {
-            text: translate('reward.picks.continue.none'),
-        }));
+        content.append(buildPickConfirmCards(faces));
     }
     if (unused > 0)
     {
-        details.append(buildElement('p', {
-            class: 'reward-pick-confirm-unused',
-            text: translate(
-                unused === 1
-                    ? 'reward.picks.continue.unusedOne'
-                    : 'reward.picks.continue.unusedMany',
-                {
-                    count: unused,
-                },
-            ),
-        }));
+        content.append(buildUnusedPicksNote(unused));
     }
-    if (!names.length)
+    if (
+        faces.length
+        && !canDeck
+    )
     {
-        return details;
+        content.append(buildPickConfirmNote(translate('reward.picks.destination.deckFull')));
     }
-    if (!canDeck)
-    {
-        details.append(buildElement('p', {
-            class: 'reward-pick-confirm-unused',
-            text: translate('reward.picks.destination.deckFull'),
-        }));
-    }
-    return details;
+    return content;
 }
 
 function mountCardPickDoor(appRoot, doorArgs)
@@ -1043,10 +1069,6 @@ function mountCardPickDoor(appRoot, doorArgs)
     });
     const statusLine = buildStatusLine();
     statusLine.textContent = initialStatus || '';
-    const inlineConfirm = buildElement('div', {
-        class: 'reward-inline-confirm',
-        hidden: true,
-    });
     const continueButton = button({
         label: translate('common.continue'),
         id: 'reward-card-confirm',
@@ -1078,7 +1100,6 @@ function mountCardPickDoor(appRoot, doorArgs)
             spoils,
             promptLine,
             choiceStrip,
-            inlineConfirm,
             statusLine,
         ],
         foot: modalFooter({
@@ -1174,7 +1195,6 @@ function mountCardPickDoor(appRoot, doorArgs)
             return;
         }
         statusLine.textContent = '';
-        hideInlineConfirm();
         if (selected.has(optionIndex))
         {
             selected.delete(optionIndex);
@@ -1326,74 +1346,71 @@ function mountCardPickDoor(appRoot, doorArgs)
         }
         const picks = [...selected].sort((a, b) => a - b);
         const canDeck = canAllJoinDeck(picks);
-        showInlineConfirm(picks, canDeck);
+        openPickConfirmation(picks, canDeck);
     }
 
-    function hideInlineConfirm()
+    // Add to deck and Send to library are the modal's own one-click answers, not a radio group.
+    function buildPickAnswers(picks, canDeck)
     {
-        inlineConfirm.hidden = true;
-        inlineConfirm.replaceChildren();
-    }
-
-    function showInlineConfirm(picks, canDeck)
-    {
-        const libraryLabel = translate('reward.configured.sendToLibrary');
-        const details = buildPickConfirmDetails({
-            names: picks.map((optionIndex) =>
-            {
-                return findOptionDefinition(registries, activeRun, offer.options[optionIndex])?.name
-                    || offer.options[optionIndex].id;
-            }),
-            unused: picksAllowed - picks.length,
-            canDeck,
-        });
-        const confirmLabel = !picks.length
-            ? translate(CONFIRM_LABEL_KEY)
-            : canDeck
-                ? translate('reward.configured.addToDeck')
-                : libraryLabel;
-        const confirmDest = !picks.length
-            ? 'library'
-            : canDeck
-                ? 'deck'
-                : 'library';
-        const confirmBtn = button({
-            label: confirmLabel,
-            weight: 'primary',
-            className: 'confirmation-confirm',
-        });
-        confirmBtn.addEventListener('click', () =>
+        const libraryLabel = translate(SEND_TO_LIBRARY_LABEL_KEY);
+        const claimToLibrary = () => claimChosen(picks, LIBRARY_DESTINATION);
+        if (!picks.length)
         {
-            hideInlineConfirm();
-            claimChosen(picks, confirmDest);
-        });
-        const actionButtons = [];
-        if (picks.length && canDeck)
-        {
-            const altBtn = button({
-                label: libraryLabel,
-                className: 'confirmation-alternate',
-            });
-            altBtn.addEventListener('click', () =>
-            {
-                hideInlineConfirm();
-                claimChosen(picks, 'library');
-            });
-            actionButtons.push(altBtn);
+            return {
+                confirmLabel: translate(CONFIRM_LABEL_KEY),
+                onConfirm: claimToLibrary,
+            };
         }
-        const backBtn = button({
-            label: translate('common.back'),
-            role: 'exit',
-        });
-        backBtn.addEventListener('click', hideInlineConfirm);
-        actionButtons.push(backBtn, confirmBtn);
-        const actionsRow = buildElement(
-            'div',
-            { class: 'reward-inline-confirm-actions' },
-            actionButtons,
+        if (!canDeck)
+        {
+            return {
+                confirmLabel: libraryLabel,
+                onConfirm: claimToLibrary,
+            };
+        }
+        return {
+            confirmLabel: translate(ADD_TO_DECK_LABEL_KEY),
+            onConfirm: () => claimChosen(picks, DECK_DESTINATION),
+            alternate: {
+                label: libraryLabel,
+                onSelect: claimToLibrary,
+            },
+        };
+    }
+
+    function buildPickedFace(optionIndex)
+    {
+        const option = offer.options[optionIndex];
+        const definition = findOptionDefinition(registries, activeRun, option);
+        const face = buildOptionFace(
+            registries,
+            activeRun,
+            option,
+            optionIndex,
+            definition,
+            PICKED_FACE_OPTIONS,
         );
-        inlineConfirm.replaceChildren(details, actionsRow);
-        inlineConfirm.hidden = false;
+        face.classList.add(PICK_CONFIRM_FACE_CLASS);
+        return face;
+    }
+
+    function openPickConfirmation(picks, canDeck)
+    {
+        const message = picks.length
+            ? translate(PICKS_CONFIRM_MESSAGE_KEY)
+            : '';
+        OpenConfirmationModal({
+            title: translate(PICKS_CONFIRM_TITLE_KEY),
+            message,
+            contentNode: buildPickConfirmContent({
+                faces: picks.map(buildPickedFace),
+                unused: picksAllowed - picks.length,
+                canDeck,
+            }),
+            ...buildPickAnswers(picks, canDeck),
+            cancelLabel: translate(BACK_LABEL_KEY),
+            returnFocusElement: continueButton,
+        });
     }
 
     function adoptOffer(result)
@@ -1468,22 +1485,10 @@ function mountCardPickDoor(appRoot, doorArgs)
         {
             return;
         }
-        if (
-            offer.taken.length
-            || picksAllowed < 1
-        )
-        {
-            afterCards();
-            return;
-        }
-        OpenConfirmationModal({
-            title: translate('reward.leave.question'),
-            message: translate('reward.leave.message'),
-            confirmLabel: translate('reward.leave.confirm'),
-            cancelLabel: translate('reward.leave.take'),
-            returnFocusElement: skipButton,
-            onConfirm: afterCards,
-        });
+        // Skip leaves the cards at once; the danger colour is the warning, not a second modal.
+        selected.clear();
+        refresh();
+        afterCards();
     }
 
     // The step after the cards: the rank-up card picker when a rank-up is still owed, else the door's own exit.

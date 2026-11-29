@@ -27,6 +27,7 @@
   /* touch sizes (px: a finger does not grow with Text size) */
   --touch-comfortable: 48px;
   --touch-primary-row: 56px;
+  --modal-bar-pad-block: 2px; /* Space above and below the controls in every modal head and foot. */
   --touch-min-gap: 8px;
   /* already declared where they live, not repeated: --tap-floor (styles/base.css), --iconbtn-size (styles/base.css) */
   /* colours */
@@ -87,6 +88,9 @@
   --danger: #d4622e; /* The kit's danger tint (the kit page's rgba(212, 98, 46)); nothing in base.css named it, so every `.danger` weight read an unset variable. */
   --face-up: #205e2b;
   --face-down: #8d2424;
+  --service-removal: #b9826b; /* The accent of the merchant's card removal service on its offer card. */
+  --card-ink: #291f16; /* Card body (rules) text. It is printed on the card's parchment panel, never on the dark frame. */
+  --card-panel: var(--parchment); /* The parchment panel's own fill under its art, so the body ink stays readable when the panel image is missing. */
 }
 /* colour theme: hiContrast */
 body.hi-contrast {
@@ -95,6 +99,7 @@ body.hi-contrast {
   --line: #6a5b43;
   --line-soft: #85714f;
   --map-structure: #85714f; /* unchanged shipped value — hi-contrast map keeps its exact look */
+  --card-panel: var(--parchment); /* Redeclared here so the panel fill follows this theme's parchment; a :root var() resolves once at :root. */
 }
 /* colour theme: cbSafe */
 body.cb-safe {

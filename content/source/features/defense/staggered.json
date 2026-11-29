@@ -1,0 +1,107 @@
+{
+  "id": "staggered",
+  "name": "Staggered",
+  "extends": "statusBase",
+  "$note": "Staggered follows a Poise break: the holder loses Stamina next turn and gains Vulnerable.",
+  "family": "defense",
+  "legacyCode": {
+    "file": "src/engine/actions.js",
+    "symbol": "staggerEnemy"
+  },
+  "statusId": "staggered",
+  "requires": [
+    "poise"
+  ],
+  "values": {
+    "staminaLoss": 1,
+    "vulnerableStacks": 1,
+    "damageTakenMult": 1.5
+  },
+  "derived": {
+    "damageTakenPercent": {
+      "f": "add",
+      "args": [
+        {
+          "f": "mul",
+          "args": [
+            "{values.damageTakenMult}",
+            100
+          ]
+        },
+        -100
+      ]
+    }
+  },
+  "fields": {
+    "values.staminaLoss": {
+      "label": "Stamina lost",
+      "hint": "Stamina the Staggered fighter loses on its next turn."
+    },
+    "values.vulnerableStacks": {
+      "label": "Vulnerable gained",
+      "hint": "Vulnerable stacks a break adds. Repeat breaks only extend it."
+    },
+    "values.damageTakenMult": {
+      "label": "Damage taken multiplier",
+      "hint": "Older rules only: attack damage taken while Staggered. Core replaces it with Vulnerable."
+    },
+    "parts.combat.stance": {
+      "label": "Break enters the Staggered stance",
+      "hint": "On: a Poise break puts the holder in the Staggered stance."
+    },
+    "parts.combat.extendOnly": {
+      "label": "Repeat breaks only extend",
+      "hint": "On: a second break extends Vulnerable instead of adding stacks."
+    }
+  },
+  "parts": {
+    "status": {
+      "tint": "var(--gold)",
+      "name": "Staggered",
+      "icon": "staggered",
+      "stackMode": "refresh",
+      "decay": "perTurnEnd",
+      "modifiers": {
+        "damageTakenMult": "{values.damageTakenMult}"
+      },
+      "tooltip": "Poise broken: skips its next turn and takes {derived.damageTakenPercent}% more attack damage until the end of your next turn."
+    },
+    "combat": {
+      "stance": true,
+      "staminaLoss": "{values.staminaLoss}",
+      "vulnerableStacks": "{values.vulnerableStacks}",
+      "extendOnly": true
+    },
+    "coreOverride": {
+      "stackMode": "add",
+      "modifiers": {}
+    }
+  },
+  "rules": [
+    {
+      "on": "gained",
+      "do": [
+        {
+          "method": "loseStamina",
+          "entity": "self",
+          "amount": "{values.staminaLoss}"
+        },
+        {
+          "method": "applyStatus",
+          "entity": "self",
+          "status": "vulnerable",
+          "stacks": "{values.vulnerableStacks}"
+        }
+      ]
+    },
+    {
+      "on": "ownerTurnEnd",
+      "do": [
+        {
+          "method": "loseStacks",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

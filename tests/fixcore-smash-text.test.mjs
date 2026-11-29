@@ -16,9 +16,10 @@ import { fixCoreMechanics as shipped } from '../src/content/generated/fixCoreMec
 import { coreSmashClause, coreSmashHelp, withCoreSmashBlurb } from '../src/model/smashClause.js';
 import { configuredStance } from '../src/model/profileStance.js';
 import { uiStrings } from '../src/content/generated/uiStrings.js';
+import { POISE_ON_MODULES } from './helpers/poise-on.mjs';
 import { FixCoreFactorRules } from './helpers/mech-a.mjs';
 
-const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
+const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { ...POISE_ON_MODULES } });
 const profiled = createRegistries(applyGameProfileToContent(contentBundle, profile));
 const bound = bindGameProfileRegistries(profiled, profile);
 // Owner 2026-11-28 ships the Smash multipliers neutral; this fixture sets them for the sentence.

@@ -1,16 +1,22 @@
 // One open game file owns all its state: the base text from disk, the live value, what was saved,
 // one shared read, an edit revision so late reads never replace newer edits, and a queue of saves.
-import { FormatJsonLike } from './jsonText.js';
+import { CodecFor } from './fileCodecs.js';
 
 export class OpenFileStore
 {
     /** `api` is a ContentApi; `indent` is the JSON indent; `onChange` runs after any change. */
-    constructor(path, api, indent, onChange)
+    constructor(
+        path,
+        api,
+        indent,
+        onChange,
+    )
     {
         this.path = path;
         this.api = api;
         this.indent = indent;
         this.onChange = onChange;
+        this.codec = CodecFor(path);
         this.loaded = false;
         this.read = null;
         this.editRevision = 0;
@@ -41,7 +47,7 @@ export class OpenFileStore
     /** Parses before committing, so a malformed file stays unloaded and the next Load retries. */
     Reset(text)
     {
-        const value = JSON.parse(text);
+        const value = this.codec.Parse(text);
         this.loaded = true;
         this.text = text;
         this.value = value;
@@ -62,6 +68,12 @@ export class OpenFileStore
         this.onChange();
     }
 
+    // A fresh copy of the value as last read or saved, before any unsaved edit.
+    SavedValue()
+    {
+        return JSON.parse(this.savedShape);
+    }
+
     SetValue(value)
     {
         this.value = value;
@@ -69,7 +81,11 @@ export class OpenFileStore
     }
 
     /** Applies `text` read from disk only if nothing was edited since `revision` was taken. */
-    ApplyRead(text, revision, onlyWhenChanged = true)
+    ApplyRead(
+        text,
+        revision,
+        onlyWhenChanged = true,
+    )
     {
         const unchanged = onlyWhenChanged && text === this.text;
         if (this.editRevision !== revision || unchanged)
@@ -96,14 +112,19 @@ export class OpenFileStore
     async Revert()
     {
         const revision = this.editRevision;
-        return this.ApplyRead(await this.api.ReadFile(this.path), revision, false);
+        return this.ApplyRead(
+            await this.api.ReadFile(this.path),
+            revision,
+            false,
+        );
     }
 
     /** Queues a save; each runs after the previous one and sends the newest value and base text. */
     Save()
     {
         const run = this.saving.then(() => this.SaveNow());
-        this.saving = run.catch(() => {});
+        this.saving = run.catch(() =>
+        {});
         return run;
     }
 
@@ -116,10 +137,18 @@ export class OpenFileStore
         }
         const shape = JSON.stringify(this.value);
         const revision = this.editRevision;
-        const text = FormatJsonLike(this.text, this.value, this.indent);
+        const text = this.codec.Format(
+            this.text,
+            this.value,
+            this.indent,
+        );
         try
         {
-            await this.api.SaveFile(this.path, text, this.text);
+            await this.api.SaveFile(
+                this.path,
+                text,
+                this.text,
+            );
         }
         catch (error)
         {
@@ -127,7 +156,11 @@ export class OpenFileStore
             {
                 throw error;
             }
-            this.ApplyRead(await this.api.ReadFile(this.path), revision, false);
+            this.ApplyRead(
+                await this.api.ReadFile(this.path),
+                revision,
+                false,
+            );
             return { saved: false, refused: error.message };
         }
         this.text = text;

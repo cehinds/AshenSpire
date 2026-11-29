@@ -22,6 +22,32 @@
     "src/ui/selection.js",
     "src/ui/viewModels/RunHudViewModel.js"
   ],
+  "styleEnrolled": [
+    "tools/code-quality/style.mjs",
+    "tools/code-quality/style-fix.mjs",
+    "tools/score-studio/contentEditor/cardLimitsBadge.js",
+    "tools/score-studio/contentEditor/checkOutput.js",
+    "tools/score-studio/contentEditor/contentApi.js",
+    "tools/score-studio/contentEditor/contentStore.js",
+    "tools/score-studio/contentEditor/entryList.js",
+    "tools/score-studio/contentEditor/fieldPaths.js",
+    "tools/score-studio/contentEditor/jsonText.js",
+    "tools/score-studio/contentEditor/latestLoad.js",
+    "tools/score-studio/contentEditor/openFileStore.js",
+    "tools/score-studio/contentEditor/textHash.js",
+    "tools/score-studio/contentEditor/unusedKey.js",
+    "tools/score-studio/workingContext.js",
+    "tools/content-editor-source-scan.mjs",
+    "tools/content-editor-string-usage.mjs",
+    "tools/score-studio/contentEditor/copyLint.js",
+    "tools/score-studio/contentEditor/csvText.js",
+    "tools/score-studio/contentEditor/fileCodecs.js",
+    "tools/score-studio/contentEditor/tokenPreview.js",
+    "tools/score-studio/contentEditor/wordingForm.js",
+    "tools/score-studio/contentEditor/wordingList.js",
+    "tools/score-studio/contentEditor/wordingModel.js",
+    "tools/score-studio/contentEditor/wordingSection.js"
+  ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
     "src/model/formulas.js"

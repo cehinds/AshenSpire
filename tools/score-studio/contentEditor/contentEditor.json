@@ -2,7 +2,10 @@
   "$note": "Sections of the Score Studio Game content tab. Add a section or field here; no code change needed.",
   "configFiles": {
     "ui": "contentEditorUi.json",
-    "api": "contentApi.json"
+    "api": "contentApi.json",
+    "whereUsed": "whereUsed.json",
+    "impact": "balanceImpact.json",
+    "ship": "changeListUi.json"
   },
   "sectionTemplates": {
     "arrayFile": {
@@ -203,29 +206,9 @@
           {
             "path": "status",
             "label": "Status",
-            "type": "text",
-            "suggest": {
-              "options": [
-                "bleed",
-                "burn",
-                "chill",
-                "frail",
-                "frost",
-                "shock",
-                "venom",
-                "vulnerable",
-                "weak",
-                "strength",
-                "dexterity",
-                "ward",
-                "barrier",
-                "evade",
-                "regen",
-                "prepared",
-                "stoneskin",
-                "insanity",
-                "crimsonBlight"
-              ]
+            "type": "select",
+            "from": {
+              "file": "content/source/statuses.json"
             }
           },
           {
@@ -383,7 +366,8 @@
             "prefix": "card:"
           }
         }
-      ]
+      ],
+      "keyField": "id"
     },
     {
       "id": "enemyCards",
@@ -659,6 +643,13 @@
           "type": "number"
         }
       ]
+    },
+    {
+      "id": "wording",
+      "kind": "wording",
+      "label": "Wording",
+      "file": "content/source/uiStrings.csv",
+      "config": "wording.json"
     }
   ]
 }

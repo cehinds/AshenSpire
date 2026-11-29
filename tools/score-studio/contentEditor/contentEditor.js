@@ -9,7 +9,13 @@ import { ContentStore } from './contentStore.js';
 import { El, TextInput } from './dom.js';
 import { EditorToolbar } from './editorToolbar.js';
 import { CreateFieldRenderers } from './fieldRenderers.js';
+import { KitText } from './formKit/fieldChecks.js';
+import { FieldProblems } from './formKit/fieldProblems.js';
+import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
+import { ShipPanel } from './shipPanel.js';
+import { WhereUsedPanel } from './whereUsedPanel.js';
+import { WordingSection } from './wordingSection.js';
 
 const OPENED_FLAG = 'contentEditorOpened';
 const LISTBOX_ROLE = 'listbox';
@@ -17,6 +23,11 @@ const STYLESHEET_REL = 'stylesheet';
 // This class cannot come from config: the config itself may be what failed to load.
 const OPEN_ERROR_CLASS = 'ce-open-error';
 const SHOWN_PANEL_CLASS = 'is-active';
+const FOLDER_SEPARATOR = '/';
+// A section's `kind` picks its class; a section without one is a JSON field form.
+const SECTION_KINDS = {
+    wording: WordingSection,
+};
 
 let openEditor = null;
 
@@ -29,6 +40,16 @@ function loadStylesheet(href)
         },
     });
     document.head.append(link);
+}
+
+// The section named in the page address, else the first one, so a link can open a section.
+function initialSectionId(config)
+{
+    const wanted = new URLSearchParams(window.location.search).get(config.ui.sectionParam);
+    const known = config.sections.some((section) => section.id === wanted);
+    return known
+        ? wanted
+        : config.sections[0].id;
 }
 
 function showOpenError(panel, error)
@@ -46,6 +67,7 @@ class ContentEditor
         this.text = config.ui.text;
         this.sections = new Map();
         this.renderers = CreateFieldRenderers(this.ui);
+        this.problems = new FieldProblems(() => this.current?.ShowProblems());
         const api = new ContentApi(config.api);
         this.store = new ContentStore(api, this.ui.sizes.jsonIndent, () => this.ShowDirty());
         this.toolbar = new EditorToolbar({
@@ -55,9 +77,28 @@ class ContentEditor
             onAction: (action) => this[action](),
         });
         this.checkOutput = new CheckOutput(this.ui);
+        this.shipPanel = this.CreateShipPanel(config, api);
+        this.toolbar.element.append(this.shipPanel.toggle);
+        this.impact = new ImpactPanel({
+            store: this.store,
+            config: config.impact,
+            folderUrl: config.folderUrl,
+        });
         this.BuildPanes();
         panel.append(this.Layout());
         window.addEventListener('beforeunload', (event) => this.WarnUnsaved(event));
+    }
+
+    CreateShipPanel(config, api)
+    {
+        const disabledWhileShipping = config.ship.disabledWhileShipping;
+        return new ShipPanel({
+            shipUi: config.ship,
+            checkLines: this.ui.checkLines,
+            api,
+            unsavedFiles: () => this.store.DirtyPaths().map(ContentStore.ShortName),
+            onBusy: (isBusy) => this.toolbar.SetDisabled(disabledWhileShipping, isBusy),
+        });
     }
 
     BuildPanes()
@@ -67,9 +108,26 @@ class ContentEditor
         this.search = TextInput('', filter, { className: classes.search });
         this.search.placeholder = this.text.search;
         const form = El('div', { className: classes.form });
-        const scrollerChildren = [
-            this.checkOutput.element,
+        const whereUsed = new WhereUsedPanel({
+            api: this.store.api,
+            settings: this.config.whereUsed.panel,
+            canOpen: (use) => Boolean(this.SectionOfFile(use.file)),
+            onOpen: (use) => this.OpenUse(use),
+        });
+        const formRowChildren = [
             form,
+            whereUsed.element,
+        ];
+        const formRow = El(
+            'div',
+            { className: this.config.whereUsed.panel.classes.formRow },
+            formRowChildren,
+        );
+        const scrollerChildren = [
+            this.shipPanel.element,
+            this.impact.element,
+            this.checkOutput.element,
+            formRow,
         ];
         this.panes = {
             list: El('div', { className: classes.list, attributes: { role: LISTBOX_ROLE } }),
@@ -77,6 +135,7 @@ class ContentEditor
             scroller: El('div', { className: classes.formPane }, scrollerChildren),
             suggestions: El('div', { attributes: { hidden: '' } }),
             latestLoad: new LatestLoad(),
+            whereUsed,
         };
     }
 
@@ -129,6 +188,7 @@ class ContentEditor
     ShowDirty()
     {
         this.toolbar.ShowUnsaved(this.ShortNames(this.store.DirtyPaths()));
+        this.impact.Schedule();
     }
 
     WarnUnsaved(event)
@@ -139,25 +199,54 @@ class ContentEditor
         }
     }
 
+    SectionConfig(sectionId)
+    {
+        return this.config.sections.find((candidate) => candidate.id === sectionId);
+    }
+
     SectionFor(sectionId)
     {
         if (!this.sections.has(sectionId))
         {
-            const section = new ContentSection({
-                config: this.config.sections.find((candidate) => candidate.id === sectionId),
+            const sectionConfig = this.SectionConfig(sectionId);
+            const SectionType = SECTION_KINDS[sectionConfig.kind] ?? ContentSection;
+            const section = new SectionType({
+                config: sectionConfig,
                 fieldSets: this.config.fieldSets,
                 store: this.store,
                 panes: this.panes,
                 ui: this.ui,
                 renderers: this.renderers,
+                whereUsed: this.config.whereUsed.panel,
+                setStatus: (text, isError) => this.SetStatus(text, isError),
+                problems: this.problems,
+                sections: this.config.sections,
             });
             this.sections.set(sectionId, section);
         }
         return this.sections.get(sectionId);
     }
 
+    // The section that edits `file`, by its file or the folder holding it.
+    SectionOfFile(file)
+    {
+        const folder = file.slice(0, file.lastIndexOf(FOLDER_SEPARATOR));
+        return this.config.sections.find((section) =>
+        {
+            return section.file === file || section.folder === folder;
+        });
+    }
+
+    async OpenUse(use)
+    {
+        const section = this.SectionOfFile(use.file);
+        await this.ShowSection(section.id);
+        this.SectionFor(section.id).SelectKey(use.key);
+    }
+
     ShowSection(sectionId)
     {
+        this.current?.Leave();
         this.current = this.SectionFor(sectionId);
         this.toolbar.ShowSection(sectionId);
         this.search.value = this.current.filterText;
@@ -188,8 +277,28 @@ class ContentEditor
         }, this.ui.timing.reloadAfterSaveMs);
     }
 
+    // While any field shows a problem, Save says how many and writes nothing.
+    HeldByProblems()
+    {
+        const count = this.problems.Count();
+        if (count > 0)
+        {
+            const message = KitText(
+                this.ui.formKit,
+                'saveHeld',
+                { count },
+            );
+            this.SetStatus(message, true);
+        }
+        return count > 0;
+    }
+
     Save()
     {
+        if (this.HeldByProblems())
+        {
+            return Promise.resolve();
+        }
         return this.Run(async () =>
         {
             this.toolbar.SetDisabled(this.ui.disabledDuringSave, true);
@@ -215,6 +324,8 @@ class ContentEditor
         }
         this.SetStatus(this.FilesMessage(this.text.saved, this.text.nothingToSave, saved));
         this.ScheduleReload();
+        this.shipPanel.Refresh();
+        await this.panes.whereUsed.Refresh();
     }
 
     Revert()
@@ -222,6 +333,7 @@ class ContentEditor
         return this.Run(async () =>
         {
             const reverted = await this.store.RevertAll();
+            this.problems.ClearAll();
             await this.current.Open();
             const { reverted: template, nothingToRevert } = this.text;
             this.SetStatus(this.FilesMessage(template, nothingToRevert, reverted));
@@ -264,10 +376,12 @@ export async function OpenContentEditor(panel)
     {
         const config = await LoadContentConfig();
         loadStylesheet(new URL(config.ui.stylesheet, config.folderUrl).href);
+        loadStylesheet(new URL(config.ship.stylesheet, config.folderUrl).href);
         panel.replaceChildren();
         const editor = new ContentEditor(panel, config);
         openEditor = editor;
-        await editor.ShowSection(config.sections[0].id);
+        await editor.ShowSection(initialSectionId(config));
+        editor.shipPanel.Resume();
     }
     catch (error)
     {

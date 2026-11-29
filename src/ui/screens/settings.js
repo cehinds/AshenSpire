@@ -26,8 +26,13 @@ import { renderAboutSection, renderChangelogSection } from './about.js';
 import { AUDIO_DEFAULTS, resolveMusicEnabled } from '../audio.js';
 import { openModal, button, settingRowOpenHtml, settingLabelStackHtml } from '../kit/index.js';
 import { OpenConfirmationModal } from '../components/confirmationModal.js';
-import { t, tFull } from '../strings.js';
+import { t, UiFullText } from '../strings.js';
 import { settingsRowShowsHelp, stepCategory } from '../models/SettingsWorkspaceModel.js';
+import {
+  MarkStatusEvent,
+  StatusEventAttribute,
+  WatchSettingsRowHints,
+} from '../settingsRowHint.js';
 import { cardLevelsWithOverrides, cardSizingExport, cardSizingExportPath } from '../models/CardSizeModel.js';
 import {
   ApplySeedPatch, BuildSeedPatch, CommitNumberRow, CreateSettingsDraftModel,
@@ -242,24 +247,24 @@ const ADVANCED_GROUPS = Object.freeze([
   //
   // A retired tab id resolves through `activeAdvancedGroup`, so a profile that
   // last had "Rules" open lands on the first tab rather than a blank panel.
-  { id: 'Opening', label: t('settings.group.Opening'), tip: tFull('settings.group.Opening') },
+  { id: 'Opening', label: t('settings.group.Opening'), tip: UiFullText('settings.group.Opening') },
   // Progression, Rewards, Equipment and World went with their rows (owner, 2026-11-20):
   // Core 2 drew none of them, and their values are authored content now.
-  { id: 'Deck', label: t('settings.group.Deck'), tip: tFull('settings.group.Deck') },
+  { id: 'Deck', label: t('settings.group.Deck'), tip: UiFullText('settings.group.Deck') },
   // The four Range rules moved here from General › Combat (owner, 2026-11-20): they change the
   // next run's rules, not how a fight looks.
-  { id: 'Range', label: t('settings.group.Range'), tip: tFull('settings.group.Range') },
+  { id: 'Range', label: t('settings.group.Range'), tip: UiFullText('settings.group.Range') },
   // The four map rows, split from Interface (owner, 2026-11-20).
-  { id: 'Map', label: t('settings.group.Map'), tip: tFull('settings.group.Map') },
-  { id: 'Interface', label: t('settings.group.Interface'), tip: tFull('settings.group.Interface') },
-  { id: 'Text', label: t('settings.group.Text'), tip: tFull('settings.group.Text') },
-  { id: 'Export', label: t('settings.group.Export'), tip: tFull('settings.group.Export') },
+  { id: 'Map', label: t('settings.group.Map'), tip: UiFullText('settings.group.Map') },
+  { id: 'Interface', label: t('settings.group.Interface'), tip: UiFullText('settings.group.Interface') },
+  { id: 'Text', label: t('settings.group.Text'), tip: UiFullText('settings.group.Text') },
+  { id: 'Export', label: t('settings.group.Export'), tip: UiFullText('settings.group.Export') },
   // Author and QA dials (owner, 2026-11-20): the wireframe choices, card sizes and their export,
   // the settings window and the creation shortcut. Dev and test builds only.
-  { id: 'Developer', label: t('settings.group.Developer'), tip: tFull('settings.group.Developer') },
-  { id: 'Sync', label: t('settings.group.Sync'), tip: tFull('settings.group.Sync') },
-  { id: 'Changelog', label: t('settings.group.Changelog'), tip: tFull('settings.group.Changelog') },
-  { id: 'About', label: t('settings.group.About'), tip: tFull('settings.group.About') },
+  { id: 'Developer', label: t('settings.group.Developer'), tip: UiFullText('settings.group.Developer') },
+  { id: 'Sync', label: t('settings.group.Sync'), tip: UiFullText('settings.group.Sync') },
+  { id: 'Changelog', label: t('settings.group.Changelog'), tip: UiFullText('settings.group.Changelog') },
+  { id: 'About', label: t('settings.group.About'), tip: UiFullText('settings.group.About') },
 ]);
 
 // ---- DEBUG-ONLY SECTIONS (owner, 2026-09-24) --------------------------------
@@ -367,7 +372,7 @@ export function SettingsGroupLabel(row) {
 export function SettingsGroupButtonRow(id) {
   const spec = SETTINGS_GROUP_MODALS[id];
   return {
-    cat: 'Advanced', key: `groupModal.${id}`, type: 'button', label: t(spec.labelId), note: tFull(spec.labelId),
+    cat: 'Advanced', key: `groupModal.${id}`, type: 'button', label: t(spec.labelId), note: UiFullText(spec.labelId),
     btn: (settings = {}) => {
       const changed = SettingsGroupRows(id).filter((row) => rowModified(settings, row)).length;
       return changed ? t('settings.groupModal.changed', { count: changed }) : t('settings.groupModal.allDefault');
@@ -690,18 +695,54 @@ export function musicEnabledCondition(settings = {}) {
   return `Music on · volume ${volume}%.`;
 }
 
-export function resolveArmamentsPresentation(settings = {}) {
-  return ['radial', 'fixed'].includes(settings.armamentsPresentation)
-    ? settings.armamentsPresentation : 'radial';
+
+const ARMAMENTS_PLACEMENT_KEY = 'armamentsPhonePlacement';
+const ARMAMENTS_PRESENTATION_KEY = 'armamentsPresentation';
+
+// A stored armaments choice stands only when balanceUi.json still lists it.
+function resolveArmamentsChoice(settings, key)
+{
+  const setting = UI_DEFAULTS.armaments[key];
+  const stored = settings[key];
+  return setting.choices.includes(stored)
+    ? stored
+    : setting.def;
 }
 
-export function resolveArmamentsPhonePlacement(settings = {}) {
-  return ['left', 'center', 'right'].includes(settings.armamentsPhonePlacement)
-    ? settings.armamentsPhonePlacement : 'left';
+export function resolveArmamentsPresentation(settings = {})
+{
+  return resolveArmamentsChoice(settings, ARMAMENTS_PRESENTATION_KEY);
+}
+
+export function resolveArmamentsPhonePlacement(settings = {})
+{
+  return resolveArmamentsChoice(settings, ARMAMENTS_PLACEMENT_KEY);
 }
 
 function rowNote(settings, row) {
   return typeof row.note === 'function' ? row.note(settings) : row.note;
+}
+
+const FULLSCREEN_ROW_TEXT_ID = 'settings.row.fullscreen';
+const FULLSCREEN_UNSUPPORTED_TEXT_ID = 'settings.fullscreen.unsupported';
+const FULLSCREEN_REFUSED_TEXT_ID = 'settings.fullscreen.refused';
+
+// A supported browser repeats the row's own note, so its hover text says it once.
+function fullscreenStatusText(supported)
+{
+  return supported
+    ? UiFullText(FULLSCREEN_ROW_TEXT_ID)
+    : UiFullText(FULLSCREEN_UNSUPPORTED_TEXT_ID);
+}
+
+// Unsupported is drawn, not hover-only: it explains why the switch is off.
+function unsupportedFullscreenStatusHtml(key)
+{
+  const id = `set-${esc(key)}-status`;
+  const eventAttribute = StatusEventAttribute(true);
+  const text = esc(fullscreenStatusText(false));
+  return `<span class="ls-hint set-note" id="${id}" data-fullscreen-status`
+    + ` aria-live="polite"${eventAttribute}>${text}</span>`;
 }
 
 // ---- A ROW THAT DOES NOTHING RIGHT NOW IS DISABLED, AND SAYS WHY ----------
@@ -1012,7 +1053,7 @@ export function allResettableKeys(stored = {}) {
 export function confirmResetAll(onConfirm, returnFocusElement = document.activeElement) {
   return OpenConfirmationModal({
     title: t('settings.resetAll.title'),
-    message: tFull('settings.resetAll.title'),
+    message: UiFullText('settings.resetAll.title'),
     confirmLabel: t('settings.resetAll.confirm'),
     cancelLabel: t('common.cancel'),
     tone: 'danger',
@@ -1301,7 +1342,7 @@ export function settingsRowHtml(settings, r, doc = globalThis.document) {
       <span class="as-labelstack">
         <span class="ls-label">${esc(r.label)}</span>
         <span class="ls-hint set-note">${note}</span>
-        <span class="ls-hint set-note" id="set-${esc(r.key)}-status" data-fullscreen-status aria-live="polite">On iPhone, use Safari’s Share menu → Add to Home Screen, then launch the saved game icon.</span>
+        ${unsupportedFullscreenStatusHtml(r.key)}
       </span>
       <span class="r-trail">${switchHtml({ label: r.label, on: false, attrs: ` data-key="${esc(r.key)}" data-action="1" aria-describedby="set-${esc(r.key)}-status" disabled` })}</span>
     </div>`;
@@ -1472,7 +1513,10 @@ function artQualityHtml(settings) {
   // refreshApplied) draws the button busy from the shared in-flight flag.
   const busy = retryRunning() ? ' aria-disabled="true" aria-busy="true"' : '';
   const retry = `<button type="button" class="as-btn" data-art-retry aria-describedby="set-artQuality-tier"${retryOffered() ? '' : ' hidden'}${busy}>${esc(t('art.retry'))}</button>`;
-  const tier = `<span class="ls-hint set-note" id="set-artQuality-tier" data-art-tier-status aria-live="polite">${esc(tierStatus(settings))}</span> ${retry}`;
+  // A failed load is an event: its line stays drawn beside Retry.
+  const failedAttribute = StatusEventAttribute(retryOffered());
+  const tier = `<span class="ls-hint set-note" id="set-artQuality-tier" data-art-tier-status`
+    + ` aria-live="polite"${failedAttribute}>${esc(tierStatus(settings))}</span> ${retry}`;
   if (!wantsHighRes(settings)) return tier;
   return `${tier} ${artFolderHtml(settings)}`;
 }
@@ -2120,9 +2164,8 @@ export function renderSettings(container, { settings, onChange, grouped = true, 
     btn.setAttribute('aria-disabled', String(!capability.supported));
     const status = btn.closest('.set-row')?.querySelector('[data-fullscreen-status]');
     if (status) {
-      status.textContent = message || (capability.supported
-        ? 'Fill the screen when this browser allows it.'
-        : 'Fullscreen is unavailable in this browser. On iPhone, Add to Home Screen provides the closest app-like view.');
+      status.textContent = message || fullscreenStatusText(capability.supported);
+      MarkStatusEvent(status, Boolean(message) || !capability.supported);
     }
   };
 
@@ -2978,7 +3021,7 @@ export function renderSettings(container, { settings, onChange, grouped = true, 
         const result = await toggleFullscreen();
         syncFullscreen(result.ok || result.reason === 'unsupported'
           ? ''
-          : 'Fullscreen was refused by the browser. Try again from this button or use the browser controls.');
+          : UiFullText(FULLSCREEN_REFUSED_TEXT_ID));
         return;
       }
       const now = btn.checked;
@@ -3027,7 +3070,8 @@ export function renderSettings(container, { settings, onChange, grouped = true, 
   const onResize = () => { refreshApplied(container, settings); };
   window.addEventListener('resize', onResize);
   const onFullscreenChange = () => syncFullscreen();
-  const onFullscreenError = () => syncFullscreen('Fullscreen was refused by the browser. Try again from this button or use the browser controls.');
+  const onFullscreenError = () => syncFullscreen(UiFullText(FULLSCREEN_REFUSED_TEXT_ID));
+  const stopRowHints = WatchSettingsRowHints(container);
   document.addEventListener('fullscreenchange', onFullscreenChange);
   document.addEventListener('webkitfullscreenchange', onFullscreenChange);
   document.addEventListener('fullscreenerror', onFullscreenError);
@@ -3042,6 +3086,7 @@ export function renderSettings(container, { settings, onChange, grouped = true, 
     document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
     document.removeEventListener('fullscreenerror', onFullscreenError);
     document.removeEventListener('webkitfullscreenerror', onFullscreenError);
+    stopRowHints();
     if (claimedRing) setTabRing(null);
     nav?.release();
     obs.disconnect();

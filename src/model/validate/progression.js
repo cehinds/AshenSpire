@@ -6,6 +6,14 @@ import { CARD_RARITIES } from '../schemas.js';
 import { normalizeCardMountRules } from '../cardMounts.js';
 import { ValidLevelRewardRules } from '../classLevelBonus.js';
 
+// The keys balanceDeck.json may hold.
+const DECK_BALANCE_KEYS = Object.freeze([
+  'minimum',
+  'minimumStepLevels',
+  'minimumPerStep',
+  'editing',
+]);
+
 export function progressionProblems(b, err, ctx) {
   const { bundle } = ctx;
   if (b.balance && b.balance.level !== undefined) {
@@ -73,12 +81,13 @@ export function progressionProblems(b, err, ctx) {
   }
   if (b.balance && b.balance.deck !== undefined) {
     const deck = b.balance.deck;
-    if (!deck || typeof deck !== 'object' || Array.isArray(deck)) err('balance.deck', 'must be an object { minimum, minimumStepLevels, minimumPerStep }');
+    if (!deck || typeof deck !== 'object' || Array.isArray(deck)) err('balance.deck', 'must be an object { minimum, minimumStepLevels, minimumPerStep, editing }');
     else {
-      for (const key of Object.keys(deck)) if (!['minimum', 'minimumStepLevels', 'minimumPerStep'].includes(key)) err(`balance.deck.${key}`, 'Unknown field');
+      for (const key of Object.keys(deck)) if (!DECK_BALANCE_KEYS.includes(key)) err(`balance.deck.${key}`, 'Unknown field');
       if (!Number.isInteger(deck.minimum) || deck.minimum < 0) err('balance.deck.minimum', `must be a non-negative integer, got ${JSON.stringify(deck.minimum)}`);
       if (!Number.isInteger(deck.minimumStepLevels) || deck.minimumStepLevels < 1) err('balance.deck.minimumStepLevels', `must be a positive integer, got ${JSON.stringify(deck.minimumStepLevels)}`);
       if (!Number.isInteger(deck.minimumPerStep) || deck.minimumPerStep < 0) err('balance.deck.minimumPerStep', `must be a non-negative integer, got ${JSON.stringify(deck.minimumPerStep)}`);
+      if (deck.editing !== undefined && typeof deck.editing !== 'boolean') err('balance.deck.editing', `must be true or false, got ${JSON.stringify(deck.editing)}`);
     }
   }
   // The skill tracks' numbers (plan phase 4a): the curve and the award rows

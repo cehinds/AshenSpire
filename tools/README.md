@@ -26,9 +26,8 @@ This index is enforced by `tests/tools-readme.test.mjs`: every tracked top-level
 | `hud-component-studio/` (1295 files) | From this directory, run 'python -m http.server 8360 --bind 127.0.0.1' and open http://localhost:8360/. On Windows,… | docs CREDITS.md, docs/ai/CHARACTER-CREATION-HANDOFF.md, docs/design/character-creation/README.md +1; other docs/component-catalog.html, workbench/tools.json |
 | `lib/` (7 files) | tools/lib/build-lock — one writer of the generated trees across processes. | tests build-lock, build-steps, class-smash-qa-notices +4; tools config-build, content-build, engine-export +2; other .gitignore, editor/server.mjs +12 |
 | `owner/` (19 files) | The owner's no-code commands: `npm run play`, `check`, `ship`, `sync`, driven by ownerTools.json, ownerText.json and ownerDiff.json (docs/OWNER-EDITING.md). | npm play, check, ship, sync; tests owner-tools |
-| `plants/` (1 file) | Startup-gate plants kept as JSON instead of inline in the gate. | tools plantsites, plantsites-baseline.json |
-| `scenarios/` (1 file) | The A8 load-slot flows a startup gate plays, as JSON scenarios. | tools startup-gate |
 | `score/` (4 files) | tools/score/alt — the "alt" cut of a score (owner, 2026-09-26: "alt | tests music-score; docs CREDITS.md, DEVELOPER.md, SPEC.md +5; other music/score/_motifs.mjs, music/score/boss.mjs +13 |
+| `scenarios/` (1 file) | JSON gate scenarios that tools/gate-scenario.mjs plays. | tools gate-scenario |
 | `score-studio/` (4 files) | Interactive Score Studio: procedural card art grid, weights editor, Art & Layers stack, and live combat sandbox (`npm run studio`). | npm studio; tools serve, score-studio-save |
 | `about-changelog.mjs` | Focused contract for #189. CHANGELOG.md is authored; the generated browser | wf sync-dev-to-alternative-dev, build-stamp, ci +2; tests build-stamp, check-order-pending; tools build-stamp, plantsites-baseline.json, pr-restamp +1; docs .claude/skills/finish/SKILL.md, DEVELOPER.md, docs/FINISH.md +11; other src/content/changelog.generated.js, src/content/changelog.js +1 |
 | `actionreach.mjs` | actionreach — is the way OUT of a screen on screen when the screen | tools flaskbox, mapreach, menufit +2 |
@@ -158,7 +157,7 @@ This index is enforced by `tests/tools-readme.test.mjs`: every tracked top-level
 | `full-run-probe.mjs` | full-run-probe — one whole run, played in Chromium from the title | wf ci; tests full-run-probe; docs DEVELOPER.md, docs/FINISH.md |
 | `fullscreen-control.mjs` | Deterministic controller checks for Settings > Fullscreen. No browser claims: | wf ci; tools plantsites-baseline.json; docs SPEC.md |
 | `game-config.mjs` | Compile source JSON to importable JS for the repository's import-only bundler. | wf feature-preview; tests base-card-pack, enemies-module, engine-export +4; tools build-game, content-build, derived-tables +2; docs DEVELOPER.md, docs/ENGINE-EXPORT.md, docs/ai/json-game-modules/ARCHITECTURE.md +32; other src/content/generated/gameProfiles.js, workbench/core/files.mjs +6 |
-| `gate-scenario.mjs` | Play a JSON gate scenario through a startup-gate page. | tools startup-gate |
+| `gate-scenario.mjs` | gate-scenario: plays a JSON gate scenario through a startup-gate page. | tools plants/, scenarios/ |
 | `gatelist.mjs` | gatelist — WHICH INSTRUMENTS DOES A GATE ACTUALLY RUN, AND DOES IT | wf ci; tests run-node; tools plantsites-baseline.json, watched |
 | `gesture-cancel.mjs` | gesture-cancel — the gesture lifecycle, observed: a cancelled drag | tools card-drag-targeting, inspecthold, plantsites-baseline.json |
 | `git-artifact.mjs` | Read a committed artifact regardless of whether Git stores its bytes or an | wf pages-builds; tools git-artifact.test, pages-site |
@@ -217,6 +216,7 @@ This index is enforced by `tests/tools-readme.test.mjs`: every tracked top-level
 | `palette-check.sh` | tools/palette-check.sh — gate on tools/palette-probe.html. | wf ci; tools gatelist, pages-site, palette-audit.py +1; docs docs/EXTERNAL-ASSETS-PLAN.md; other asset-data/equipment/manifest.json |
 | `parchment.mjs` | parchment — writes the act plates: 'assets/map/parchment_actN.svg'. | tests engine.test.js; tools credits-check; docs CREDITS.md, docs/ART-REPO-PLAN.md, docs/design/player-components-2026-10-03/SOURCE-CREDITS.md +1; other assets-mobile/map/parchment_act1.svg, assets-mobile/map/parchment_act2.svg +8 |
 | `placement.mjs` | placement — ANCHORED PLACEMENT HAS ONE HOME, AND THE GAP HAS ONE | tools flask-menu-cancel, flaskbox, hintstrip +1; other docs/design/battlefield-options-2026-10-16/visual-preview.html, src/ui/components/flask.js +2 |
+| `plants/` (1 file) | JSON plants that tools/gate-scenario.mjs loads into a startup-gate page. | tools gate-scenario |
 | `plantsites.mjs` | Issue #498: 28 plant sites across 9 gates had drifted — their find-strings no | wf dev-preview; tools doorplant, placement, plantsites-baseline.json +2; docs DEVELOPER.md, docs/MOBILE-PERFORMANCE.md, docs/ai/AI-ROUTING.md +1; other package.json |
 | `player-hud-clearance-qa.mjs` | Geometry and screenshots from the real screenshot route and mountCombat. | wf player-hud-clearance; docs docs/preview/full-combat-audit/resumed/css-followup.md |
 | `player-hurt-registration.py` | Register each class's HURT outfit art onto its ready card figure. | tests player-hurt-registration-paths; other src/content/playerHurtFrames.js |
@@ -272,6 +272,7 @@ This index is enforced by `tests/tools-readme.test.mjs`: every tracked top-level
 | `surfaces.mjs` | surfaces — is every navigable surface DECLARED IN DATA also HANDLED? | tests config-migration, run-node; tools gatelist, screen-census; other src/config/authored.js, src/main.js +1 |
 | `sync-alternatives.mjs` | Merge a promoted test snapshot into existing alternative pairs. No force | wf sync-test-to-alternatives; tests alternative-branches |
 | `tapsize.mjs` | tapsize — does Minimum tap size actually move the floor, on glass? | tests engine.test.js; tools flaskbox, hud-quick-compact, mapreach +4; other docs/design/battlefield-options-2026-10-16/visual-preview.html, src/ui/screens/settings.js +1 |
+| `test-registry.mjs` | test-registry: keeps tests/registry.json listing every test, with its on/off switch. | tests run-node; package.json tests:registry |
 | `testnumbers.mjs` | testnumbers — NO TWO TESTS WEAR THE SAME NUMBER. | tests run-node; tools plantsites-baseline.json |
 | `tokens-css.mjs` | tools/tokens-css.mjs — publish the design tokens in content/config/ui/tokens.json as CSS custom properties. | tests run-node, serve-watch, tokens-css; tools launch, serve; docs DEVELOPER.md; other index.html, styles/tokens.generated.css |
 | `textfit.mjs` | textfit — THE GATE FOR "NOTHING BLEEDS", MEASURED ON A REAL PAGE. | tests card-presentation-levels |

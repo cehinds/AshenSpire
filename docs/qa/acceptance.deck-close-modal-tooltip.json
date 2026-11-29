@@ -1,0 +1,49 @@
+{
+  "request": "Closing the deck view goes to the wrong screen: close from the map deck view must land on the map, not the Character/Armoury panel. A map tooltip (Floor N) must not stay on top of the Armoury modal.",
+  "viewports": [
+    { "name": "desktop", "width": 1280, "height": 800 },
+    { "name": "phone", "width": 390, "height": 844 }
+  ],
+  "scenes": [
+    {
+      "name": "deck-close-to-map",
+      "url": "?shot=map&shotClass=starseer&shotSeed=OBSERVE1",
+      "ready": ".mapscreen",
+      "settleMs": 800,
+      "actions": [
+        { "click": ".mapscreen [data-action=\"deck\"]" },
+        { "wait": { "ms": 500 } },
+        { "click": ".deck-view-modal .modal-close" },
+        { "wait": { "ms": 500 } }
+      ],
+      "success": [
+        { "kind": "visible", "label": "The map is on screen after Close", "selector": ".mapscreen" },
+        { "kind": "visible", "label": "The map's Deck button is on screen", "selector": ".mapscreen [data-action=\"deck\"]" },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["404", "navigator\\.vibrate"] }
+      ],
+      "failure": [
+        { "kind": "visible", "label": "Armoury / Character panel shown after closing the deck view", "selector": ".armoury-overlay" },
+        { "kind": "visible", "label": "Deck view still open after Close", "selector": ".deck-view-modal" }
+      ]
+    },
+    {
+      "name": "armoury-hides-map-tooltip",
+      "url": "?shot=map&shotClass=starseer&shotSeed=OBSERVE1",
+      "ready": ".mapscreen g[data-node]:not(.reachable)",
+      "settleMs": 800,
+      "actions": [
+        { "hold": { "selector": ".mapscreen g[data-node]:not(.reachable)", "ms": 50 } },
+        { "wait": { "ms": 1500 } },
+        { "key": "r" },
+        { "wait": { "ms": 1500 } }
+      ],
+      "success": [
+        { "kind": "visible", "label": "The Armoury is open", "selector": ".armoury-overlay" },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["404", "navigator\\.vibrate"] }
+      ],
+      "failure": [
+        { "kind": "visible", "label": "A map tooltip stands over the Armoury", "selector": ".as-tip[data-open=\"true\"]" }
+      ]
+    }
+  ]
+}

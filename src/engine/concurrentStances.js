@@ -2,6 +2,8 @@ import { stanceMitigation } from './stanceMitigation.js';
 import { proposalCardPlan, proposalContext } from './proposalStatusRuntime.js';
 import { fixCoreEnabled, FixCoreBrokenRules } from '../model/fixCoreMechanics.js';
 import * as StatusHelpers from '../framework/statusSemantics.js';
+import { configuredStance } from '../model/profileStance.js';
+import { TriangleRules, TriangleBeats } from '../model/stanceTriangle.js';
 export const MANEUVERS=Object.freeze(['attack','smash','defend','sweep','counter','casting']);
 function policy(ctx,entity) {
  const {rules}=proposalContext(ctx);
@@ -67,10 +69,31 @@ function advantagePenalty(profile,incoming,stance)
 }
 // One deterministic defense is selected for each hostile carrier, for preview
 // and live receipts alike. It cannot apply two defense multipliers to one hit.
+// Under the triangle a held stance the incoming stance beats takes its winnerMultiplier; the
+// lowest factor defends, then an unbeaten stance, then the most recent one.
+function triangleDefense(ctx, triangle, rows, carrier)
+{
+  const incoming = configuredStance(carrier, ctx);
+  const beaten = row => Number(TriangleBeats(triangle, incoming, configuredStance(row, ctx)));
+  const damageFactor = row =>
+  {
+    return beaten(row)
+      ? triangle.winnerMultiplier
+      : 1;
+  };
+  const order = (first, second) =>
+  {
+    return damageFactor(first) - damageFactor(second) || beaten(first) - beaten(second);
+  };
+  return [...rows].reverse().sort(order)[0];
+}
+
 export function defensiveCombatStance(ctx,entity,carrier={})
 {
  const rows=activeCombatStances(ctx,entity);
  if(rows.length<2)return entity?.combatStance;
+ const triangle=TriangleRules(ctx);
+ if(triangle)return triangleDefense(ctx,triangle,rows,carrier);
  const incoming=incomingManeuver(carrier);
  const profile=ctx.gameProfile?.modules?.stances;
  const priority=policy(ctx,entity).defensePriority || DEFAULT_DEFENSE_PRIORITY;

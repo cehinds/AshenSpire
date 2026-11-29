@@ -1,16 +1,21 @@
-// The /__content/ API behind the Score Studio "Game content" tab: read, list, save, check.
+// The /__content/ API behind Score Studio's "Game content" tab: read, list, save, check, uses, ship.
+// It also finds the uiStrings ids code asks for.
 // It answers only on localhost when serve runs with --editor-write; routes live in contentApi.json.
+import { ListContentChanges } from './content-editor-changes.mjs';
 import { RunContentCheck } from './content-editor-check.mjs';
 import { ApiMessage, CONTENT_API } from './content-editor-config.mjs';
 import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
 import { ListContentFolder, ReadContentFile, SaveContentFile } from './content-editor-files.mjs';
 import { ContentGate } from './content-editor-gate.mjs';
+import { ForgetUsage, WhereUsed } from './content-editor-usage.mjs';
 import {
     IsFromStudio,
     IsLocalEditorRequest,
     ReadJsonBody,
     Reply,
 } from './content-editor-request.mjs';
+import { RunShipScript, ShipJob, StartShip } from './content-editor-ship.mjs';
+import { ReadStringUsage } from './content-editor-string-usage.mjs';
 
 export const CONTENT_API_PREFIX = CONTENT_API.prefix;
 
@@ -20,6 +25,7 @@ const METHOD_POST = 'POST';
 const MISSING_FILE_CODE = 'ENOENT';
 const { routes } = CONTENT_API;
 const GATE = new ContentGate();
+const SHIP_JOB = new ShipJob();
 
 const ROUTES = {
     [`${METHOD_GET} ${routes.file}`]: async (req, root, query) =>
@@ -30,15 +36,57 @@ const ROUTES = {
     {
         return { files: await ListContentFolder(root, query.get('folder')) };
     },
+    [`${METHOD_GET} ${routes.strings}`]: async (req, root) =>
+    {
+        return ReadStringUsage(root);
+    },
     [`${METHOD_PUT} ${routes.file}`]: async (req, root) =>
     {
         const body = await ReadJsonBody(req);
-        return GATE.RunSave(() => SaveContentFile(root, body.path, body.text, body.baseHash));
+        const saved = await GATE.RunSave(() =>
+        {
+            return SaveContentFile(
+                root,
+                body.path,
+                body.text,
+                body.baseHash,
+            );
+        });
+        ForgetUsage(root, saved.path);
+        return saved;
+    },
+    [`${METHOD_GET} ${routes.usage}`]: async (req, root, query) =>
+    {
+        return { uses: await WhereUsed(root, query.get('id')) };
     },
     [`${METHOD_POST} ${routes.check}`]: async (req, root, query, runCheck) =>
     {
         await ReadJsonBody(req);
         return GATE.RunCheck(() => runCheck(root), 'checkBusy');
+    },
+    [`${METHOD_GET} ${routes.changes}`]: async (req, root) =>
+    {
+        return ListContentChanges(root);
+    },
+    [`${METHOD_GET} ${routes.ship}`]: async (req, root, query) =>
+    {
+        return SHIP_JOB.Status(Number(query.get('since')) || 0);
+    },
+    [`${METHOD_POST} ${routes.ship}`]: async (
+        req,
+        root,
+        query,
+        runCheck,
+        runShip,
+    ) =>
+    {
+        const body = await ReadJsonBody(req);
+        return StartShip(SHIP_JOB, GATE, {
+            root,
+            title: String(body.title || '').trim(),
+            runCheck,
+            runShip,
+        });
     },
 };
 
@@ -64,13 +112,14 @@ function refusal(req, editorWrite)
         : null;
 }
 
-/** Answers one /__content/ request; `runCheck` is replaceable so tests need no real build. */
+/** Answers one /__content/ request; `runCheck` and `runShip` are replaceable for tests. */
 export async function HandleContentRequest(req, res, options)
 {
     const {
         root,
         editorWrite,
         runCheck = RunContentCheck,
+        runShip = RunShipScript,
     } = options;
     const refused = refusal(req, editorWrite);
     if (refused)
@@ -87,7 +136,13 @@ export async function HandleContentRequest(req, res, options)
     }
     try
     {
-        const result = await route(req, root, url.searchParams, runCheck);
+        const result = await route(
+            req,
+            root,
+            url.searchParams,
+            runCheck,
+            runShip,
+        );
         Reply(res, CONTENT_STATUS.ok, { ok: true, ...result });
     }
     catch (error)

@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, renameSync, unlinkSync, existsS
 import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holdForCli } from './lib/build-lock.mjs';
+import { AllFeatureSourcePaths, ReadComposedSource } from './lib/featureSources.mjs';
 import { catalogJSONExpression } from './catalog-json.mjs';
 import { compileBaseCards, BASE_CARD_OUTPUT } from './base-cards.mjs';
 import { resolveGameAuthor, canonicalGameJSON, gameDigest, dataClone } from '../engine/kernel/gameConfig.js';
@@ -13,7 +14,33 @@ const GENERATED = 'src/content/generated/gameProfiles.js';
 const LOCK = 'games/ashenspire/game.lock.json';
 const inside = (path,root=ROOT) => { const full = realpathSync(resolve(root,path)); if (!full.startsWith(root+sep)) throw new Error(`Source reference escapes repository: ${path}`); return full; };
 const json = path => { try { return JSON.parse(readFileSync(inside(path),'utf8')); } catch(error) { throw new Error(`${path}: ${error.message}`); } };
-function artifact(path,id,version,root=ROOT) { const text=readFileSync(inside(path,root),'utf8'); return {path,id,version,hash:gameDigest(path.endsWith('.json') ? canonicalGameJSON(JSON.parse(text)) : text)}; }
+// A content/source JSON file is hashed as the engine reads it, its feature placeholders filled.
+const COMPOSED_SOURCE_PREFIX = 'content/source/';
+function artifactJson(path, text, root)
+{
+  if (!path.startsWith(COMPOSED_SOURCE_PREFIX))
+  {
+    return JSON.parse(text);
+  }
+  const sourceDir = resolve(root, COMPOSED_SOURCE_PREFIX);
+  return ReadComposedSource(sourceDir, path.slice(COMPOSED_SOURCE_PREFIX.length));
+}
+function artifactText(path, text, root)
+{
+  return path.endsWith('.json')
+    ? canonicalGameJSON(artifactJson(path, text, root))
+    : text;
+}
+function artifact(path, id, version, root = ROOT)
+{
+  const text = readFileSync(inside(path, root), 'utf8');
+  return {
+    path,
+    id,
+    version,
+    hash: gameDigest(artifactText(path, text, root)),
+  };
+}
 function referenced(base,path) { if (typeof path !== 'string') throw new Error(`${base}: expected file reference`); return relative(ROOT,resolve(ROOT,dirname(base),path)).split(sep).join('/'); }
 // These source modules execute the authored mechanic definitions in the live
 // browser. The generated data mirrors are derived from the canonical JSON.
@@ -28,14 +55,17 @@ const MECHANIC_RUNTIME_SOURCES = Object.freeze([
   'src/model/spellPoolPolicy.js',
   'content/source/spellTraditions.json',
 ]);
-export const MECHANIC_RUNTIME_PATH = 'engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js';
+export const MECHANIC_RUNTIME_PATH = 'engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js + content/source/features/**/*.json';
 
 // Cases and guides are authoring/test evidence, not executable rules. Hash the
 // registered definitions explicitly so a JSON-only tuning or attachment-policy
 // change cannot reinterpret a saved run under the same compatibility pin.
 export function collectMechanicsRuntimeArtifacts(root = ROOT) {
   root=realpathSync(resolve(root));
-  const paths=['engine/mechanics/index.json',...MECHANIC_RUNTIME_SOURCES];
+  // Feature files feed combat both through placeholders and directly (Bonus Poise per stack).
+  const featurePaths = AllFeatureSourcePaths(resolve(root, COMPOSED_SOURCE_PREFIX))
+    .map(path => `${COMPOSED_SOURCE_PREFIX}${path}`);
+  const paths=['engine/mechanics/index.json',...MECHANIC_RUNTIME_SOURCES,...featurePaths];
   const index=JSON.parse(readFileSync(inside(paths[0],root),'utf8'));
   const seen=new Set();
   for(const entry of [...index.mechanics].sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {

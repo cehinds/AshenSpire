@@ -20,8 +20,9 @@ import { mechanics } from '../src/framework/data/mechanics.js';
 import { StatusCapsLifted } from '../src/model/fixCoreMechanics.js';
 import { legacyGearProfile, legacyGearRegistries } from './helpers/legacy-gear.mjs';
 import { WithIdleWeakness, WithSameStanceBonus, WithWorkedCounterHit } from './helpers/mech-b.mjs';
+import { POISE_ON_MODULES } from './helpers/poise-on.mjs';
 
-const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { effects: { physicalDamageMultiplier: 1 } } }); // the playtest physical cut is off: this file pins its own hand-sized arithmetic
+const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { ...POISE_ON_MODULES, effects: { physicalDamageMultiplier: 1 } } }); // the playtest physical cut is off: this file pins its own hand-sized arithmetic
 const reg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
 const REFLECT_SLASH_DAMAGE = 8;
 const TRIPLE_SLASH_DAMAGE = 20;

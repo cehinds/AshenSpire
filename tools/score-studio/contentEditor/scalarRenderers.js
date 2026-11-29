@@ -1,4 +1,4 @@
-// Renderers for one value: a number, a line or block of text, a choice from a list, or on/off.
+// Renderers for one value: a number, a line or block of text, or a checkbox (dropdowns: formKit/).
 import { El, TextInput } from './dom.js';
 import { FormatFieldInput, ParseFieldInput } from './fieldPaths.js';
 import { FieldRenderer, NUMBER_TYPE, TEXT_TYPE } from './fieldRenderer.js';
@@ -76,47 +76,20 @@ export class TextRenderer extends ScalarRenderer
     }
 }
 
-export class SelectRenderer extends FieldRenderer
-{
-    Control(field, value, context)
-    {
-        const current = FormatFieldInput(value);
-        const known = field.options.includes(current) || current === '';
-        const choices = known
-            ? field.options
-            : [
-                current,
-                ...field.options,
-            ];
-        const optionElements = choices.map((choice) =>
-        {
-            return El('option', { text: choice, attributes: { value: choice } });
-        });
-        const select = El('select', {
-            className: this.classes.control,
-            on: {
-                change: () => context.onChange(select.value),
-            },
-        }, optionElements);
-        select.value = current;
-        return select;
-    }
-}
-
 export class BooleanRenderer extends FieldRenderer
 {
     Control(field, value, context)
     {
-        const checkbox = El('input', {
+        const box = El('input', {
             className: this.classes.control,
             attributes: {
                 type: CHECKBOX_TYPE,
             },
             on: {
-                change: () => context.onChange(checkbox.checked),
+                change: () => context.onChange(box.checked),
             },
         });
-        checkbox.checked = value === true;
-        return checkbox;
+        box.checked = value === true;
+        return box;
     }
 }

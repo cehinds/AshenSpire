@@ -41,6 +41,12 @@
 // Prepared-only Focus wording and the shared Evade grant source reference move only the runtime artifact identity.
 // The 2026-11-19 deferred Axe Strength grant repoints its generated mechanic reader to finishAbilityPlay; the preceding runtime keeps its own snapshotted rules.
 const PREVIOUS_RUNTIMES = new Set([
+  // Dev before the generated feature folders (the feature catalog runtime).
+  'sha256:03f00b34700d93bf9f42fd5558aa141515fa94f45657c5c045ad9a24cb1c60c7',
+  // Dev before the feature files joined the runtime inputs (the stances triangle runtime).
+  'sha256:8285db7e6ab355d97ccb9c2c7d214587c9413f766c8f7a346821cb96afd51081',
+  // Dev before the stances.ruleset triangle switch (the breakBlock/breakPoise manaOnly runtime).
+  'sha256:86b335d2ec3ae5b290afd68343bf41686eb9e8f67e15a5eee6ec1f4b2420a21c',
   // Before catalog regeneration 7c32f9ef4bc: keep the exact recorded profile and its tradition tags.
   'sha256:c77d4f30494cb821fc66b9b9ef19b91fbb2c699633fe0137b72ab89d261ec831',
   // Dev c5c5ec4a before #3002: no enemyLevelScaling table or enemy level-card lists.
@@ -166,6 +172,10 @@ const PREVIOUS_RUNTIMES = new Set([
   'sha256:18e3cb54a980c9ab0cd86e6fa5feb164431553b7b3987bfd79c1472dcaa39068',
   // Before the stance, element and two-cost multipliers turned neutral (Owner ruling 2026-11-28).
   'sha256:dfeee14ac5d2eef699e68fcceec4359e72034f805f10b5089a25ecc28bb5095f',
+  // Block-scale before dev's simple-combat merge (the 1:1 values runtime).
+  'sha256:f93c6587b856e583a5ed2b69c24c213a80fd46ca19bad4ac4c8352b7474dc696',
+  // Dev before the 1:1 values merged in (the generated feature folders runtime).
+  'sha256:96d9b1ea59976e3731d1b70455ca6a96479331c2b903b8a466ce9f3c82eba312',
 ]);
 // Moved by the rankUpCard row (batch 3), then the spellCosts/elementFlux rules (W25-F), Ward routing (W25-W), the cost.manaOnly tag and its spells (W25-MS);
 // the statusCaps rule key (W25-NC); the Counter stack rule (batch 5); the bands rules (W25-BANDS) with the swapRows op, Upset the Ranks, formation Block and spell lanes (rules 6-9). Then W25-EvadeCards (Evade card data, card modes, the self Advance). Then the Evade card faces, the Quickstep Counter stack and the Evade-grant face phrase (src/model/fixCoreMechanics.js, playingCard.js). Pinned once at the batch-5 + bands + Evade cards merge; 8c57f3... is now in PREVIOUS_RUNTIMES.
@@ -227,12 +237,20 @@ const COMPATIBLE_HOST_RUNTIMES = new Set([
   'sha256:26b1b0c446b58265c9a7c6264f824e0455cef63f7ea8ee5f937aac06049ad85e',
   // breakBlock/breakPoise op fields merged onto the cost.manaOnly manifest move the host runtime.
   'sha256:86b335d2ec3ae5b290afd68343bf41686eb9e8f67e15a5eee6ec1f4b2420a21c',
+  // The stances.ruleset triangle switch (stance reads in Block gain and concurrent defenses).
+  'sha256:8285db7e6ab355d97ccb9c2c7d214587c9413f766c8f7a346821cb96afd51081',
+  // The feature files (content/source/features/) join the runtime inputs; no rule changed.
+  'sha256:03f00b34700d93bf9f42fd5558aa141515fa94f45657c5c045ad9a24cb1c60c7',
+  // Each feature's engine/mechanics folder is generated from its feature file; no rule changed.
+  'sha256:96d9b1ea59976e3731d1b70455ca6a96479331c2b903b8a466ce9f3c82eba312',
   // The 1:1 values (owner, 2026-11-28): effect scales and stance factors at 1 move the host runtime.
   'sha256:18e3cb54a980c9ab0cd86e6fa5feb164431553b7b3987bfd79c1472dcaa39068',
   // A neutral Prepared stance (Owner ruling 2026-11-28) moves the host runtime again.
   'sha256:dfeee14ac5d2eef699e68fcceec4359e72034f805f10b5089a25ecc28bb5095f',
   // Neutral stance, element and two-cost multipliers (Owner ruling 2026-11-28) move it again.
   'sha256:f93c6587b856e583a5ed2b69c24c213a80fd46ca19bad4ac4c8352b7474dc696',
+  // The 1:1 values merged with dev's simple-combat triangle and feature files.
+  'sha256:729fb84957ab18255af5d9045e61b61822f109295fd6ad1a14b52674672302fb',
 ]);
 export function coreEvasionCompatibleRuntime(profile, currentRuntime) {
   return COMPATIBLE_HOST_RUNTIMES.has(currentRuntime)

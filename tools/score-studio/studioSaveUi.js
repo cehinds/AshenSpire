@@ -256,13 +256,23 @@ class StudioSaveUi
         cardArtLayers: layersOr(draft.artLayers, state.artLayers),
         itemArtLayers: layersOr(draft.itemArtLayers, state.itemArtLayers),
       },
+      [StudioSaveFileNames.Templates]: {
+        templates: arrayOrEmpty(draft.templates),
+      },
     };
   }
 
+  // Templates count only when the draft carries them; an older draft keeps the saved ones.
   #draftMatchesSavedFiles(draft)
   {
     const scope = this.#draftSaveScope(draft);
-    return draftCarriedFiles.every((name) => this.#controller.matchesSaved(name, scope[name]));
+    const names = Array.isArray(draft.templates)
+      ? [
+        ...draftCarriedFiles,
+        StudioSaveFileNames.Templates,
+      ]
+      : draftCarriedFiles;
+    return names.every((name) => this.#controller.matchesSaved(name, scope[name]));
   }
 
   #draftNeedsChoice(draft)
@@ -289,12 +299,14 @@ class StudioSaveUi
       cardArtLayers: state.repoArtLayers,
       itemArtLayers: state.repoItemArtLayers,
     };
+    const savedTemplates = this.#controller.loadedFile(StudioSaveFileNames.Templates);
     // Saved cards already live in the game's card file, so the draft drops its card edits.
     Object.assign(draft, clone({
       customCards: [],
       removedCardIds: [],
       artLayers: savedArt.cardArtLayers,
       itemArtLayers: savedArt.itemArtLayers,
+      templates: savedTemplates?.templates ?? [],
     }));
   }
 

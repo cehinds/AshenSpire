@@ -1,0 +1,65 @@
+{
+  "id": "barrier",
+  "name": "Bonus Poise",
+  "extends": "statusBase",
+  "$note": "Bonus Poise: Poise above the maximum. Each stack adds maximum and current Poise and fades one stack a turn.",
+  "family": "defense",
+  "legacyCode": {
+    "file": "src/engine/actions.js",
+    "symbol": "gainBarrierAmount"
+  },
+  "statusId": "barrier",
+  "requires": [
+    "poise"
+  ],
+  "values": {
+    "poisePerStack": 5
+  },
+  "whenOff": {
+    "values": {
+      "poisePerStack": 0
+    }
+  },
+  "fields": {
+    "values.poisePerStack": {
+      "label": "Poise per stack",
+      "hint": "Maximum and current Poise each Bonus Poise stack adds."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Bonus Poise",
+      "icon": "skill",
+      "tint": "#a066e0",
+      "stackMode": "add",
+      "decay": "perTurnEnd",
+      "tooltip": "Poise gained above your maximum. Each stack is +{values.poisePerStack} maximum and current Poise. Lose 1 stack each turn, and its +{values.poisePerStack} maximum Poise with it.",
+      "sharedWord": true
+    }
+  },
+  "rules": [
+    {
+      "on": "gained",
+      "do": [
+        {
+          "method": "raiseMaximum",
+          "entity": "self",
+          "meter": "poise",
+          "amount": "{values.poisePerStack}"
+        }
+      ]
+    },
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "loseStacks",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "text": {
+    "help": "combat.protection.barrier"
+  }
+}

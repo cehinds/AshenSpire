@@ -4,9 +4,10 @@ import { projectGameCard } from './gameProfile.js';
 import { configuredModule } from './profileModule.js';
 import { CardSpellTraditions, SpellCategory, SpellTraditionLabel } from './spellTraditions.js';
 import { FaceCostProfile } from './faceCosts.js';
-import { evadeStackGainPhrase } from './fixCoreMechanics.js';
+import { evadeStackGainPhrase, fixCoreEnabled } from './fixCoreMechanics.js';
 import { core2MultiHitRulesEnabled } from './core2ActionPolicy.js';
 import { SpellScalingValue, SpellTraditionsActive } from './spellTraditions.js';
+import { PoiseEnabled } from './simpleCombatFlags.js';
 // src/model/playingCard.js — what a playing card IS, with no opinion about
 // how it looks.
 //
@@ -69,7 +70,9 @@ import { constantFormulaValue, describeFormula } from './formulas.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
 import { cardIsMagical } from './attackCardDamage.js';
 import { ChannelWeight } from './damageChannels.js';
-import { ResolveCarrierDamageType } from './carrierDamageType.js';
+import { ResolveCarrierDamageType, PrepareWieldedPieceReader } from './carrierDamageType.js';
+import { ElementReceiptStages } from './elementReceiptStages.js';
+import { fixCoreRules } from './fixCoreRulesCache.js';
 
 const freeze = (value) => Object.freeze(value);
 const HOSTILE_HP_LOSS = Object.freeze({
@@ -179,6 +182,29 @@ export function CardPresentationContext(def, preview = null, rules = null) {
  * predicate phrase (`condition`), the combat profile, the token bindings and the
  * static tokens. Every card-face text model reads through this one context.
  */
+const POISE_FACE_OPS = new Set([
+  'poiseDamage',
+  'gainBarrier',
+  'gainPoise',
+  'restorePoise',
+]);
+const POISE_FACE_STATUS = 'barrier';
+
+/**
+ * Whether a Poise row is left off a card face: stagger.poise off gives and deals no Poise, so the
+ * "N Poise" clause (or a Ward row merged into it) says nothing true. No profile keeps it.
+ */
+export function PoiseFaceClauseHidden(
+  effect,
+  merged,
+  registries,
+)
+{
+  const barrierRow = effect.op === 'applyStatus' && effect.status === POISE_FACE_STATUS;
+  const poiseRow = POISE_FACE_OPS.has(effect.op) || barrierRow || Boolean(merged);
+  return poiseRow && !PoiseEnabled(registries);
+}
+
 export function cardSummaryContext(def, preview = null, registries = null, rules = null) {
   const bindings = computeTokenBindings(def.effects || []), tokens = staticCardTokens(def, registries, CardPresentationContext(def, preview, rules));
   const value = (effect, index, field = 'amount') => {
@@ -254,6 +280,15 @@ export function combatCardSummary(def, preview = null, registries = null, rules 
     const n = value(effect, index), area = effect.target === 'allEnemies' ? ' to all enemies'
       : effect.target === 'randomEnemy' ? ' to a random enemy' : effect.target === 'otherEnemy' ? ' to another enemy' : '';
     let text;
+    const poiseHidden = PoiseFaceClauseHidden(
+      effect,
+      poiseMerge?.get(index),
+      registries,
+    );
+    if (poiseHidden)
+    {
+      continue;
+    }
     switch (effect.op) {
       case 'damage': {
         const live = preview?.values?.[index], hits = live?.hits ?? effect.hits ?? 1;
@@ -390,19 +425,79 @@ function faceAttributes(registries, rules) {
   try { return gameProfileEffectiveAttributes(registries, rules); } catch { return null; }
 }
 /** The card's combat profile with an untyped damage type resolved from the face holder's wielded armament (run or combat loadout). */
-function faceDamageProfile(def, registries, rules, canonicalProfile = combatProfileFor(def)) {
+function faceDamageProfile(
+  def,
+  registries,
+  rules,
+  canonicalProfile = combatProfileFor(def),
+  findPiece = undefined,
+)
+{
   const profile = { ...(canonicalProfile || {}), ...(def?.combatProfile || {}) };
   const loadout = rules?.loadout;
   if (!loadout || !registries) return profile;
   const classId = rules.classId ?? (Array.isArray(rules.deck) ? rules.class : rules.player?.classId);
   const carrier = { tags: def.cardTags ?? def.tags, attack: def.attack, damageSchool: def.damageSchool, sourceArmamentId: def.sourceArmamentId,
     sourceHand: def.sourceHand, combatProfile: profile };
-  try { return ResolveCarrierDamageType(carrier, registries, loadout, classId).combatProfile; } catch { return profile; }
+  try
+  {
+    return ResolveCarrierDamageType(carrier, registries, loadout, classId, findPiece).combatProfile;
+  }
+  catch
+  {
+    return profile;
+  }
 }
-export function staticCardTokens(def, registries = null, rules = null) { return readStaticTokens(def, registries, rules, null); }
+// The always-on gear a static face carries: the rules' own gear, else the loadout's.
+function StaticFaceGear(registries, rules)
+{
+  if (rules?.gearRules)
+  {
+    return { rules: rules.gearRules, state: rules.gearState || {} };
+  }
+  return rules?.loadout
+    ? GearAlwaysOn(registries, rules)
+    : null;
+}
+
+function EvadePhraseContext(registries, rules)
+{
+  return {
+    combatExpansionVersion: 2,
+    fixCoreRules: rules?.fixCoreRules,
+    gameProfile: rules?.gameProfile ?? registries?.gameProfile,
+  };
+}
+
+// The phrase reads a card only through its own mechanic tags, so a card without them
+// shares one phrase per multiplier within a prepared reader.
+function EvadePhrase(prepared, registries, rules, def, per)
+{
+  const ownMechanics = def.mechanicTags || def.mechanicBindings;
+  if (!prepared || ownMechanics)
+  {
+    return evadeStackGainPhrase(EvadePhraseContext(registries, rules), def, per);
+  }
+  const phrases = prepared.evadePhrases;
+  if (!phrases.has(per))
+  {
+    phrases.set(per, evadeStackGainPhrase(EvadePhraseContext(registries, rules), def, per));
+  }
+  return phrases.get(per);
+}
+// `elementStages: false` reads the pre-element figure card power and upgrade sizing are tuned on.
+export function staticCardTokens(
+  def,
+  registries = null,
+  rules = null,
+  { elementStages = true } = {},
+)
+{
+  return readStaticTokens(def, registries, rules, null, elementStages);
+}
 // A plan supplies a read-only run context. Card identity, hand selection, gear
 // application and every rounding stage remain in the ordinary shared body.
-export function PrepareStaticCardTokenReader(registries, rules) {
+export function PrepareStaticCardTokenReader(registries, rules, { elementStages = true } = {}) {
   const holder = rules?.gameProfile ? rules : rules?.faceAttributes && registries?.gameProfile ? { ...rules, gameProfile: registries.gameProfile } : null;
   const faceEffects = holder ? configuredModule(holder, 'effects') : null;
   const baseDamageMultiplier = faceEffects?.baseDamageMultiplier;
@@ -413,16 +508,65 @@ export function PrepareStaticCardTokenReader(registries, rules) {
     finesseRules: core2MultiHitRulesEnabled({ gameProfile: holder?.gameProfile, fixCoreRules: holder?.fixCoreRules,
       combatExpansionVersion: holder?.combatExpansionVersion ?? 2, core2ActionRulesVersion: actionVersion }),
     traditions: SpellTraditionsActive(holder),
+    findPiece: PrepareWieldedPieceReader(),
+    gear: StaticFaceGear(registries, rules),
+    evadePhrases: new Map(),
   };
-  return def => readStaticTokens(def, registries, rules, prepared);
+  return def => readStaticTokens(def, registries, rules, prepared, elementStages);
 }
-function readStaticTokens(def, registries, rules, prepared) {
+const FACE_SOURCE = Object.freeze({ kind: 'player' });
+// A face has no target, opponent or status: only the stages every play of the card takes.
+const FACE_ELEMENT_READERS = Object.freeze({
+  stacksOf: () => 0,
+  hasTag: () => false,
+  opponents: () => [],
+  bandsActive: () => false,
+});
+
+function FaceElementContext(holder)
+{
+  if (holder.fixCoreRules)
+  {
+    return holder;
+  }
+  // A holder that combat leaves non-Core (a fixture, a legacy run) has no element stages.
+  if (!fixCoreEnabled(holder))
+  {
+    return null;
+  }
+  try
+  {
+    return {
+      ...holder,
+      fixCoreRules: fixCoreRules(holder),
+    };
+  }
+  catch
+  {
+    return null;
+  }
+}
+
+function FaceElementFactor(holder, carrier)
+{
+  const ctx = FaceElementContext(holder);
+  if (!ctx)
+  {
+    return 1;
+  }
+  const element = ElementReceiptStages(ctx, FACE_SOURCE, null, carrier, 0, FACE_ELEMENT_READERS);
+  const stages = element?.stages || [];
+  return stages.reduce((factor, stage) => factor * stage.multiplier, 1);
+}
+function readStaticTokens(def, registries, rules, prepared, elementStages = true) {
   const tokens = {};
   // A live definition already contains combat Gear and charged effects. Compare it with
   // the same selected card before that projection, retaining its rank and upgrades.
   if (rules?.faceDefinition && rules.faceDefinition.id === def.id) def = rules.faceDefinition;
   // Owner, 2026-11-18: always-on gear (a Sword's +1, a Heavy set's Block) is in the baseline face; triggered gear is not (it colours in the fight).
-  const gear = rules?.gearRules ? { rules: rules.gearRules, state: rules.gearState || {} } : rules?.loadout ? GearAlwaysOn(registries, rules) : null;
+  const gear = prepared
+    ? prepared.gear
+    : StaticFaceGear(registries, rules);
   if (gear?.rules.length) def = ApplyGearCardRules(gear.rules, def, gear.state);
   // Keep any saved combat policy with the always-on attributes; an explicit profile pin wins over the registries' own.
   const holder = prepared ? prepared.holder : rules?.gameProfile ? rules : rules?.faceAttributes && registries?.gameProfile ? { ...rules, gameProfile: registries.gameProfile } : null;
@@ -438,7 +582,9 @@ function readStaticTokens(def, registries, rules, prepared) {
   const physicalMultiplier = faceEffects?.physicalDamageMultiplier;
   // Codex review on PR #2835: an untyped card takes its wielded armament's type before the split, as tacticalCarrier resolves it in combat
   // (a Herald's Arcane Spark is Arcane, half magic), so the face and the receipt cut the same physical share.
-  const faceProfile = holder ? faceDamageProfile(def, registries, rules, canonicalProfile) : (canonicalProfile || {});
+  const faceProfile = holder
+    ? faceDamageProfile(def, registries, rules, canonicalProfile, prepared?.findPiece)
+    : (canonicalProfile || {});
   const physicalFraction = 1 - Math.min(1, Math.max(0, magicShareOf(faceProfile) || 0));
   // Owner, 2026-11-18: a face outside combat carries the run character's always-on attribute bonus, as a normal neutral-stance hit does:
   // physical damage adds STR, a finesse hit DEX, and magic its saved tradition's attribute (legacy: max(INT, WIS)), each at its effects weight; Block adds DEX. No stance, status or enemy defence.
@@ -460,18 +606,24 @@ function readStaticTokens(def, registries, rules, prepared) {
   const damageBonus = damageStat * ChannelWeight(faceEffects, magicHit ? 'pr' : 'ar');
   const blockBonus = attributes ? (attributes.dexterity || 0) * ChannelWeight(faceEffects, 'dr') : 0;
   const blockMultiplier = faceEffects?.blockGainMultiplier;
+  // Always-on element stages (Necrotic's cut) come from the receipt's own reader, as in combat.
+  const withElements = holder && elementStages;
+  const elementFactor = withElements
+    ? FaceElementFactor(holder, { ...def, combatProfile: faceProfile })
+    : 1;
   const sideScale = (value, scaled) => {
     if (!scaled || counterCard || !(value > 0)) return value;
     const hasSide = Number.isFinite(playerMultiplier) && playerMultiplier !== 1;
     if (damageBonus > 0) {
-      const raw = value + damageBonus;
-      const split = splitContactParts({ amount: raw, base: value, ratingBonus: damageBonus, share: faceShare, ratingPart: magicHit ? 'magic' : 'physical', primary: faceShare >= 1 ? 'magic' : 'physical' });
+      // Combat splits the figure after the element stages, so the face does too.
+      const staged = (value + damageBonus) * elementFactor;
+      const split = splitContactParts({ amount: staged, base: value, ratingBonus: damageBonus, share: faceShare, ratingPart: magicHit ? 'magic' : 'physical', primary: faceShare >= 1 ? 'magic' : 'physical' });
       const fraction = split.physical + split.magic > 0 ? split.physical / (split.physical + split.magic) : 0;
-      let boosted = ScalePhysicalDamage(raw, fraction, physicalMultiplier);
+      let boosted = ScalePhysicalDamage(staged, fraction, physicalMultiplier);
       if (hasSide) boosted = Math.max(boosted >= 1 && playerMultiplier > 0 ? 1 : 0, boosted * playerMultiplier);
       return Math.max(0, Math.floor(boosted));
     }
-    let chain = ScalePhysicalDamage(value, physicalFraction, physicalMultiplier);
+    let chain = ScalePhysicalDamage(value * elementFactor, physicalFraction, physicalMultiplier);
     if (hasSide) chain = Math.max(chain >= 1 && playerMultiplier > 0 ? 1 : 0, chain * playerMultiplier);
     return chain === value ? value : Math.max(0, Math.floor(chain));
   };
@@ -503,7 +655,7 @@ function readStaticTokens(def, registries, rules, prepared) {
       // A combat's snapshotted fixCoreRules win over the profile's, so a resumed fight's face matches what the card grants.
       const configured = raw?.f === 'metric' && raw.metric === 'evadeStackGain' && raw.of === 'self' && (raw.per === undefined || (Number.isInteger(raw.per) && raw.per > 0))
         && Object.keys(raw).every(key => ['f', 'metric', 'of', 'per'].includes(key))
-        ? evadeStackGainPhrase({ combatExpansionVersion: 2, fixCoreRules: rules?.fixCoreRules, gameProfile: rules?.gameProfile ?? registries?.gameProfile }, def, raw.per ?? 1) : undefined;
+        ? EvadePhrase(prepared, registries, rules, def, raw.per ?? 1) : undefined;
       const authored = configured ?? constantFormulaValue(raw) ?? describeFormula(raw);
       if (authored !== undefined) tokens[binding.token] = typeof authored === 'number' ? blockScale(sideScale(ScaleCardBaseDamage(authored, damageScale), effect.op === 'damage' && binding.field === 'amount'), effect.op === 'block' && binding.field === 'amount') : authored;
       // Weapon-scaled attacks have a static authored multiplier even though

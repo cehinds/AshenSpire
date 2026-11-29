@@ -1,0 +1,49 @@
+{
+  "request": "Deck view and combat show different numbers. Arcane Strike reads 17 damage in View Deck but 11 in combat. Arcane Bolt reads 37 in the deck view. Make both views use the same damage calculation.",
+  "viewports": [
+    { "name": "desktop", "width": 1280, "height": 800 },
+    { "name": "phone", "width": 390, "height": 844 }
+  ],
+  "scenes": [
+    {
+      "name": "view-deck",
+      "url": "?shot=map&shotClass=starseer&shotSeed=OBSERVE1",
+      "ready": "#map-enter",
+      "settleMs": 1500,
+      "actions": [
+        { "click": "[data-action=\"deck\"]" },
+        { "wait": { "ms": 800 } }
+      ],
+      "success": [
+        { "kind": "visible", "label": "View Deck is open", "selector": ".deck-view-modal" },
+        { "kind": "text", "label": "Arcane Strike reads combat's pre-stance hit, 5 damage", "selector": ".deck-view-modal .card", "matches": "Arcane Strike\\D*5 damage" },
+        { "kind": "text", "label": "Arcane Bolt reads combat's pre-stance hit, 10 damage", "selector": ".deck-view-modal .card", "matches": "Arcane Bolt\\D*10 damage" },
+        { "kind": "text", "label": "Blight Touch takes the Necrotic x0.7 stage every hit takes: 2 damage", "selector": ".deck-view-modal .card", "matches": "Blight Touch\\D*2 Necrotic damage" },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator\\.vibrate", "Failed to load resource"] }
+      ],
+      "failure": [
+        { "kind": "text", "label": "Arcane Strike shows the raw authored 17", "selector": ".deck-view-modal .card", "matches": "Arcane Strike\\D*17 damage" },
+        { "kind": "text", "label": "Arcane Bolt shows the raw authored 37", "selector": ".deck-view-modal .card", "matches": "Arcane Bolt\\D*37 damage" },
+        { "kind": "text", "label": "Blight Touch skips the Necrotic stage (4)", "selector": ".deck-view-modal .card", "matches": "Blight Touch\\D*4 Necrotic damage" }
+      ]
+    },
+    {
+      "name": "combat-hand",
+      "url": "?shot=map&shotClass=starseer&shotSeed=OBSERVE1",
+      "ready": "#map-enter",
+      "settleMs": 1500,
+      "actions": [
+        { "click": "#map-enter" },
+        { "wait": { "ms": 3000 } }
+      ],
+      "success": [
+        { "kind": "count", "label": "Hand shows at least 3 cards", "selector": ".hand .card", "min": 3 },
+        { "kind": "text", "label": "Arcane Strike in hand prints a damage number", "selector": ".hand .card", "matches": "Arcane Strike\\D*\\d+ damage" },
+        { "kind": "consoleErrors", "label": "No console errors", "max": 0, "ignore": ["navigator\\.vibrate", "Failed to load resource"] }
+      ],
+      "failure": [
+        { "kind": "count", "label": "Hand is empty", "selector": ".hand .card", "eq": 0 }
+      ]
+    }
+  ]
+}

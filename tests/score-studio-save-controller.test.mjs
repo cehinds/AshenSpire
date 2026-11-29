@@ -529,6 +529,69 @@ test('studio save: once Keep my draft or Use the saved file is chosen, the next 
     }
   });
 
+test('studio save: a draft whose templates differ from the saved file asks before it applies',
+  async () =>
+  {
+    const savedCardsData = {
+      cards: [qaCard],
+      removedCardIds: [],
+    };
+    const savedTemplate = {
+      id: 'template.kit',
+      name: 'Kit',
+    };
+    const savedFiles = {
+      cards: savedDocument(cardsName, savedCardsData),
+      templates: savedDocument(templatesName, {
+        templates: [savedTemplate],
+      }),
+    };
+    const staleDraft = {
+      customCards: [qaCard],
+      removedCardIds: [],
+      studioSaveRevision: revisionTwo,
+    };
+    const cases = [
+      {
+        label: 'stale templates',
+        draft: {
+          ...staleDraft,
+          templates: [],
+        },
+        asks: 1,
+      },
+      {
+        label: 'no templates key',
+        draft: staleDraft,
+        asks: 0,
+      },
+    ];
+    for (const { label, draft, asks } of cases)
+    {
+      const asked = {
+        count: 0,
+      };
+      const ui = setupSaveUi({
+        savedFiles,
+        choice: StudioSaveChoice.UseSaved,
+        storage: {
+          draft: null,
+        },
+        asked,
+      });
+      RegisterStudioSaveFile({
+        name: templatesName,
+        path: templatesPath,
+        read: () => ({
+          templates: [savedTemplate],
+        }),
+      });
+      await ui.loadSavedFiles();
+      await ui.reconcileDraft(draft);
+      assert.equal(asked.count, asks, label);
+    }
+  });
+
 test('studio save: a failed save gives a plain message, and the full detail',
   async () =>
   {
