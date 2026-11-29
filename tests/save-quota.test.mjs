@@ -5,6 +5,7 @@ import { createRegistries } from '../src/model/registries.js';
 import {
   createRunState,
   RUN_SCHEMA_ACQUIRED_ARMOUR,
+  RUN_SCHEMA_PROFILE_REF,
   RUN_SCHEMA_VERSION,
   serializeRun,
 } from '../src/model/state.js';
@@ -337,14 +338,19 @@ function repackedThenLoaded(bytes)
   return { stored, loaded };
 }
 
-test('a repacked save of each repackable schema keeps its stamp and loads as it did unrepacked', () =>
+test('a repacked save of each repackable schema loads as it did unrepacked', () =>
 {
   for (const schema of REPACKABLE_SCHEMAS)
   {
     const bytes = inlineSave(REPACK_SEED, schema);
     const { stored, loaded } = repackedThenLoaded(bytes);
     assert.ok(stored.gameProfileRef && !stored.gameProfile, `schema ${schema} was repacked`);
-    assert.equal(stored.schemaVersion, schema, `schema ${schema} keeps its own stamp`);
+    const expectedStamp = Math.max(schema, RUN_SCHEMA_PROFILE_REF);
+    assert.equal(
+      stored.schemaVersion,
+      expectedStamp,
+      `schema ${schema} is stamped ${expectedStamp}`,
+    );
     assert.deepEqual(loaded, loadedDirectly(bytes, coreRegistries), `schema ${schema} loads the same`);
   }
 });

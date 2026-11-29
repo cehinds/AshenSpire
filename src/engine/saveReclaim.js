@@ -1,11 +1,11 @@
 // src/engine/saveReclaim.js — lossless space reclamation, split out of save.js
-// (the fourth of the four factories createSaveManager composes). A pure move:
-// behaviour is what it was when these were inner functions of createSaveManager.
+// (the fourth of the four factories createSaveManager composes).
 import { compactRun, expandStoredRun, withLeanCheckpoints } from '../model/runStorage.js';
+import { RUN_SCHEMA_PROFILE_REF } from '../model/state.js';
 import { RUN_ARCHIVE_KEY, SLOTS, runKey } from './saveArchive.js';
 
-// Schemas a stored run may be repacked from. A repack keeps the save's own
-// schemaVersion, so every version-gated heal still runs on the next load.
+// Schemas a stored run may be repacked from. A repack raises the stamp only to the first
+// schema that allows gameProfileRef, so every later version-gated heal still runs on load.
 export const REPACKABLE_SCHEMAS = new Set(
   [
     25,
@@ -36,15 +36,26 @@ export function createSpaceReclaimer(storage, { readSharedProfile, ensureSharedP
     if (!parsed || typeof parsed !== 'object' || !REPACKABLE_SCHEMAS.has(parsed.schemaVersion)) return null;
     const packed = compactRun(parsed);
     if (packed === parsed) return null;
-    // Packing is a storage concern: the stamp stays what the writing build said.
-    const next = JSON.stringify(packed);
+    // An older build must refuse and keep a save carrying gameProfileRef, so the stamp is
+    // raised to that schema and no further.
+    const packedSchemaVersion = Math.max(parsed.schemaVersion, RUN_SCHEMA_PROFILE_REF);
+    const next = JSON.stringify(
+      {
+        ...packed,
+        schemaVersion: packedSchemaVersion,
+      },
+    );
     if (next.length >= json.length) return null;
     try {
       // The reference may point only at a copy that is written and verified.
       // compactRun also strips the legacy ability context from checkpoint logs, so the original is compared in that lean form.
       if (writeCopy) ensureSharedProfile(parsed.gameProfile);
       const expanded = expandStoredRun(JSON.parse(next), readSharedProfile);
-      if (canonical(expanded) !== canonical(withLeanCheckpoints(parsed))) return null;
+      const restamped = {
+        ...expanded,
+        schemaVersion: parsed.schemaVersion,
+      };
+      if (canonical(restamped) !== canonical(withLeanCheckpoints(parsed))) return null;
     } catch { return null; }
     return next;
   }
