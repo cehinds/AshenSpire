@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Data-driven tests start** ([#3112](https://github.com/cehinds/AshenSpire/pull/3112), `0.7.5.261`). Tests can now be added as entries in `tests/registry.json`; the first checks every card against the card limits.
-- **Test shard lists are in JSON** ([#3100](https://github.com/cehinds/AshenSpire/pull/3100), `0.7.5.261`). CI builds its test shard jobs from `tests/registry.json` instead of typed workflow lists.
+- **Data-driven tests start** ([#3112](https://github.com/cehinds/AshenSpire/pull/3112), `0.7.5.263`). Tests can now be added as entries in `tests/registry.json`; the first checks every card against the card limits.
+- **Test shard lists are in JSON** ([#3100](https://github.com/cehinds/AshenSpire/pull/3100), `0.7.5.263`). CI builds its test shard jobs from `tests/registry.json` instead of typed workflow lists.
 - **Bonus Poise numbers from its file** ([#3106](https://github.com/cehinds/AshenSpire/pull/3106), `0.7.5.261`). Cards, intents and stance grants print Bonus Poise as Poise using the value in its JSON file. Play is unchanged.
 - **Switch tests on and off in Score Studio** ([#3098](https://github.com/cehinds/AshenSpire/pull/3098), `0.7.5.259`). Game content has Tests and Test categories sections with a checkbox and a reason for each test.
 - **Tools and tests read templates like the game** ([#3105](https://github.com/cehinds/AshenSpire/pull/3105), `0.7.5.257`). Every tool and test that reads cards or relics now fills in template values first, and a test stops raw reads coming back. Nothing changes in play.
