@@ -16,7 +16,8 @@ import { createRunState } from '../src/model/state.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { createRng } from '../src/engine/rng.js';
 
-const CASES_PATH = fileURLToPath(new URL('./fixtures/enemy-level-range-cases.json', import.meta.url));
+const CASES_URL = new URL('./fixtures/enemy-level-range-cases.json', import.meta.url);
+const CASES_PATH = fileURLToPath(CASES_URL);
 const CASES = JSON.parse(readFileSync(CASES_PATH));
 const PROBE_ID_PREFIX = 'probe.';
 const ENEMY_TAG = 'character.enemy';
@@ -84,7 +85,8 @@ test('Core ships levelRange at its JSON default', () =>
 
 for (const entry of CASES.probe.cases)
 {
-  const name = `${entry.levelRange} ${entry.tier} ${entry.levelProfile.min}-${entry.levelProfile.max}`;
+  const range = `${entry.levelProfile.min}-${entry.levelProfile.max}`;
+  const name = `${entry.levelRange} ${entry.tier} ${range}`;
   test(`levelRange ${name} at act ${entry.act} floor ${entry.floor}`, () =>
   {
     const point = {
@@ -105,7 +107,8 @@ for (const levelRange of levelRanges)
   const registries = registriesFor(profileWith(levelRange));
   for (const fight of CASES.fights)
   {
-    test(`${fight.enemyId} act ${fight.act} floor ${fight.floor} fights at its ${levelRange} level`, () =>
+    const where = `act ${fight.act} floor ${fight.floor}`;
+    test(`${fight.enemyId} ${where} fights at its ${levelRange} level`, () =>
     {
       assert.equal(foughtLevel(registries, fight), fight.levels[levelRange]);
     });

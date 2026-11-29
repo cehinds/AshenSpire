@@ -500,7 +500,7 @@ export function enemyLevel(row, settings) {
   const profile = row.levelProfile || {};
   return Math.max(1, settings.levelFrom === 'levelProfile.max' ? profile.max ?? 1 : profile.min ?? 1);
 }
-// The names enemyLevelScaling.levelRange takes: how the act table and an enemy's levelProfile combine.
+// Values of enemyLevelScaling.levelRange: how the act table and an enemy's levelProfile combine.
 export const EnemyLevelRange = Object.freeze({
   clamp: 'clamp',
   actTable: 'actTable',
