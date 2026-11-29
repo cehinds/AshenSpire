@@ -1,0 +1,15 @@
+{
+  "$note": "Score Studio's boot, read by studio/boot.js: the draft pill, and on GitHub Pages (no local server) the repo controls that hide because nothing can be written to the repo; Download JSON in the More menu is how work leaves the studio there.",
+  "draftStatusId": "draft-status",
+  "webMode": {
+    "$note": "Hidden in web mode: the repo write buttons (with the Weights toolbar's own) and the More menu's repo section.",
+    "hiddenButtonIds": [
+      "btn-export-repo",
+      "btn-save-art",
+      "btn-revert",
+      "btn-rebal-save-repo",
+      "btn-decks-save-repo"
+    ],
+    "hiddenSectionSelector": "#more-menu .menu-section"
+  }
+}
