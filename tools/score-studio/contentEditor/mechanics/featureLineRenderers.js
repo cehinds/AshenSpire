@@ -4,7 +4,12 @@ import { El } from '../dom.js';
 import { GetFieldValue, SetFieldValue } from '../fieldPaths.js';
 import { ARIA_LABEL, FieldRenderer } from '../fieldRenderer.js';
 import { ChildPath } from '../formKit/fieldProblems.js';
-import { KeepsShape, PartLines, ValueLines } from './featureForm.js';
+import {
+    BlankValue,
+    KeepsShape,
+    PartLines,
+    ValueLines,
+} from './featureForm.js';
 
 const UNIMPLEMENTED_LINES = 'FeatureLinesRenderer.Lines';
 
@@ -49,6 +54,7 @@ class FeatureLinesRenderer extends FieldRenderer
             itemType: spec.itemType,
             label: spec.label,
             options: spec.options,
+            ...BlankValue(spec),
         };
         const control = this.registry[spec.type].Control(lineField, spec.value, lineContext);
         control.setAttribute(ARIA_LABEL, spec.label);
