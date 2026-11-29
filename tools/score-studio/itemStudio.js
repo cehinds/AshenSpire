@@ -16,6 +16,7 @@ import {
     ModLabel,
 } from '../../src/model/combatPower.js';
 import { scoring as shippedScoring } from '../../src/content/generated/scoring.js';
+import { StudioText } from './studioText.js';
 
 const clone = (v) => structuredClone(v);
 
@@ -42,43 +43,61 @@ export const ITEM_MOTIF_OPTIONS = Object.freeze([
     'halo',
 ]);
 
-export const ITEM_TRAIT_SELECTORS = Object.freeze([
-    { id: 'self', label: 'Self (passive)' },
-    { id: 'start', label: 'Start of turn' },
-    { id: 'end', label: 'End of turn' },
-    { id: 'attack', label: 'Attack cards' },
-    { id: 'sweep', label: 'Sweep cards' },
-    { id: 'smash', label: 'Smash cards' },
-    { id: 'counter', label: 'Counter cards' },
-    { id: 'defend', label: 'Defend cards' },
-    { id: 'anyAttack', label: 'Any physical attack' },
-    { id: 'zeroCost', label: '0-cost attacks' },
-    { id: 'blockCard', label: 'Block cards' },
-    { id: 'spell', label: 'Spells' },
-    { id: 'healSpell', label: 'Healing spells' },
-    { id: 'arcaneSpell', label: 'Arcane spells' },
-    { id: 'divineSpell', label: 'Divine spells' },
-    { id: 'schoolSpell:fire', label: 'Fire spells' },
-    { id: 'schoolSpell:lightning', label: 'Lightning spells' },
-    { id: 'schoolSpell:frost', label: 'Frost spells' },
-    { id: 'schoolSpell:force', label: 'Force spells' },
-    { id: 'schoolSpell:decay', label: 'Decay spells' },
-    { id: 'schoolSpell:necrotic', label: 'Necrotic spells' },
-    { id: 'schoolSpell:divine', label: 'Divine-school spells' },
+// The trait trigger ids the inspector offers, in order; each label is itemsTab.traitSelectors.<id>.
+const ITEM_TRAIT_SELECTOR_IDS = Object.freeze([
+    'self',
+    'start',
+    'end',
+    'attack',
+    'sweep',
+    'smash',
+    'counter',
+    'defend',
+    'anyAttack',
+    'zeroCost',
+    'blockCard',
+    'spell',
+    'healSpell',
+    'arcaneSpell',
+    'divineSpell',
+    'schoolSpell:fire',
+    'schoolSpell:lightning',
+    'schoolSpell:frost',
+    'schoolSpell:force',
+    'schoolSpell:decay',
+    'schoolSpell:necrotic',
+    'schoolSpell:divine',
 ]);
+const TRAIT_SELECTOR_TEXT = 'itemsTab.traitSelectors';
 
-export const ITEM_QUICK_TRAITS = Object.freeze([
-    { label: '+ Poise', mod: 'self.statPoise=+1' },
-    { label: '+ Block', mod: 'blockCard.cardBlock=+1' },
-    { label: '+ Ward', mod: 'start.turnWard=+1' },
-    { label: '+ Bleed', mod: 'attack.hitBleed=+1' },
-    { label: '+ Burn', mod: 'smash.hitBurn=+1' },
-    { label: '+ Frost', mod: 'attack.hitFrost=+1' },
-    { label: '+ Pierce', mod: 'anyAttack.cardPierce=+1' },
-    { label: '+ Thorns', mod: 'self.thorns=+1' },
-    { label: 'Arcane Initiate', mod: 'arcaneSpell.cardInitiate=-1' },
-    { label: 'Divine Initiate', mod: 'divineSpell.cardInitiate=-1' },
-]);
+// Each quick trait button's mod, keyed by its label at itemsTab.quickTraits.<key>.
+const ITEM_QUICK_TRAIT_MODS = Object.freeze({
+    poise: 'self.statPoise=+1',
+    block: 'blockCard.cardBlock=+1',
+    ward: 'start.turnWard=+1',
+    bleed: 'attack.hitBleed=+1',
+    burn: 'smash.hitBurn=+1',
+    frost: 'attack.hitFrost=+1',
+    pierce: 'anyAttack.cardPierce=+1',
+    thorns: 'self.thorns=+1',
+    arcaneInitiate: 'arcaneSpell.cardInitiate=-1',
+    divineInitiate: 'divineSpell.cardInitiate=-1',
+});
+const QUICK_TRAIT_TEXT = 'itemsTab.quickTraits';
+
+export const ITEM_TRAIT_SELECTORS = Object.freeze(
+    ITEM_TRAIT_SELECTOR_IDS.map((id) => ({
+        id,
+        label: StudioText(`${TRAIT_SELECTOR_TEXT}.${id}`),
+    })),
+);
+
+export const ITEM_QUICK_TRAITS = Object.freeze(
+    Object.entries(ITEM_QUICK_TRAIT_MODS).map(([textKey, mod]) => ({
+        label: StudioText(`${QUICK_TRAIT_TEXT}.${textKey}`),
+        mod,
+    })),
+);
 
 export function parseModPairs(mods)
 {
