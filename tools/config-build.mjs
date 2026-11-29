@@ -359,7 +359,6 @@ const isNameKey = (k) => /^[a-z][A-Za-z0-9]*$/.test(k);
  * is already declared in that stylesheet (one home per fact), so the generated
  * stylesheet does not declare it again.
  */
-const NOTE_KEY = '$note';
 
 export function tokenGroupProblems(rel, data) {
   const out = [];
