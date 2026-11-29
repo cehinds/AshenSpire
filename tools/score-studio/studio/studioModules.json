@@ -210,6 +210,12 @@
       "path": "./artTab.js",
       "enabled": true,
       "$note": "The Art & Layers tab: the layer list for cards or items, the PNG asset gallery, the Design picker and its live preview. No listeners beyond each asset thumb's own; studio.js wires the layer controls."
+    },
+    {
+      "id": "sandbox",
+      "path": "./sandbox.js",
+      "enabled": true,
+      "$note": "The live combat sandbox: a real combat with the edited card in the opening hand, the player and enemy panels, the playable hand and the log. No listeners beyond each hand card's own; studio.js wires the sandbox controls."
     }
   ]
 }

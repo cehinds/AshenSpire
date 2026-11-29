@@ -2,10 +2,7 @@
 // Uses the real in-game scoring engine, procedural card renderer, reviewed cutout assets, and combat engine.
 
 import { contentBundle } from '../../src/content/index.js';
-import { createRunState } from '../../src/model/state.js';
-import { createRng } from '../../src/engine/rng.js';
-import { createRunCombat } from '../../src/engine/runCombat.js';
-import { dispatch, previewCard, cardPlayCosts } from '../../src/engine/combat.js';
+import { dispatch } from '../../src/engine/combat.js';
 import { fitCardFace } from '../../src/ui/components/card.js';
 import { GEAR_TYPES } from '../../src/content/gearTypes.js';
 import { scoring as shippedScoring } from '../../src/content/generated/scoring.js';
@@ -17,7 +14,6 @@ import {
   CardName,
 } from '../../src/model/combatPower.js';
 import { ValidateScoringConfig } from '../../src/model/activeScoring.js';
-import { EffectiveWardHp } from '../../src/model/fixCoreMechanics.js';
 import { HasRankPin, WithoutRankPin, STUDIO_SAVE_PATH, RefreshRestoredNaming } from './weightsStaging.js';
 import {
   DefaultNameSet,
@@ -78,8 +74,6 @@ import {
   registries,
   SafeNum,
   studioCardOverrides,
-  studioRegistries,
-  UNLOCK_META,
 } from './studio/studioCore.js';
 import {
   FeatureTitleText,
@@ -124,7 +118,6 @@ import {
 import {
   LIVE_ID_PREFIX,
   NormalizeStudioCard,
-  LiveCardIdFor,
   CardDefToFace,
   SetCardKind,
   SetCardSchools,
@@ -145,7 +138,7 @@ import {
   SelectStudioCard,
   SelectStudioItem,
 } from './studio/cardGallery.js';
-import { RenderCardWithLayers, SetRankBadge } from './studio/cardFace.js';
+import { SetRankBadge } from './studio/cardFace.js';
 import {
   FILTER_ALL,
   RememberGalleryScroll,
@@ -202,6 +195,11 @@ import {
   RenderCardArtFields,
   SetActiveArtLayerIdx,
 } from './studio/artLayers.js';
+import {
+  InitSandboxEnemies,
+  RenderSandbox,
+  StartSandboxCombat,
+} from './studio/sandbox.js';
 
 const saveShortcutKey = 's';
 const contentPanelId = 'tab-content';
@@ -398,152 +396,6 @@ function renderContextFields(view, container, cardId) {
   if (view === 'design') return RenderCardArtFields(container, def);
   if (view === 'decks') return renderCardDeckFields(container, def);
   return false;
-}
-
-// ---------------------------------------------------------------------------
-// Live Combat Sandbox (Real Engine + A/B Slots)
-// ---------------------------------------------------------------------------
-function initSandboxEnemies() {
-  const sel = document.getElementById('sandbox-enemy');
-  sel.innerHTML = '';
-  for (const e of registries.enemies.all()) {
-    const o = document.createElement('option');
-    o.value = e.id;
-    o.textContent = e.name || e.id;
-    sel.appendChild(o);
-  }
-  if (registries.enemies.has('wanderingSoldier')) sel.value = 'wanderingSoldier';
-}
-
-function startSandboxCombat() {
-  const classId = document.getElementById('sandbox-class').value || 'reaver';
-  const enemyId = document.getElementById('sandbox-enemy').value || 'wanderingSoldier';
-  const activeCard = state.cards.find((c) => c.id === state.selectedCardId) || state.cards[0];
-  const liveId = activeCard ? LiveCardIdFor(activeCard) : null;
-
-  const run = createRunState({ registries: studioRegistries, classId, seed: 42, profileMeta: UNLOCK_META });
-  const activeDeck = (state.customDecks || []).find((d) => d.isActiveDeckList)
-    || (state.customDecks || []).find((d) => d.assignedClassId === classId);
-  if (activeDeck && activeDeck.cardIds.length) {
-    const deckCards = activeDeck.cardIds
-      .map((id) => state.cards.find((c) => c.id === id))
-      .filter(Boolean);
-    if (deckCards.length) {
-      run.deck = deckCards.map((c, idx) => ({ instanceId: `deck-${idx}`, cardId: LiveCardIdFor(c), upgraded: false }));
-    }
-  }
-  const combat = createRunCombat({ registries: studioRegistries, run, rng: createRng(42), enemyIds: [enemyId] });
-  dispatch(combat, { type: 'setReactions', enabled: false });
-  if (activeCard && liveId) {
-    combat.piles.hand.unshift({ instanceId: 'studio-test-card', cardId: liveId, upgraded: false });
-    // Ensure the player can immediately play their edited card on Turn 1 (using real resolved play costs)
-    let costs = { stamina: activeCard.staminaCost || 0, mana: activeCard.manaCost || 0, energy: activeCard.cost || 0 };
-    try { costs = cardPlayCosts(combat, 'studio-test-card'); } catch { /* fallback to authored costs */ }
-    if ((costs.stamina || 0) > (combat.player.stamina ?? 0)) combat.player.stamina = costs.stamina;
-    if ((costs.mana || 0) > (combat.player.mana ?? 0)) combat.player.mana = costs.mana;
-    if ((costs.energy || 0) > (combat.player.energy ?? 0)) combat.player.energy = costs.energy;
-  }
-  state.sandbox = {
-    combat,
-    classId,
-    enemyId,
-    appliedScoring: Clone(state.scoring),
-    customCardId: liveId,
-    log: [`Combat started: ${classId} vs ${registries.enemies.get(enemyId)?.name || enemyId}. Injected "${activeCard?.name || 'none'}" into opening hand.`],
-  };
-  RenderSandbox();
-}
-
-export function RenderSandbox() {
-  const { combat, log, customCardId } = state.sandbox;
-  if (!combat) return;
-  const p = combat.player;
-  const e = combat.enemies[0];
-  document.getElementById('sandbox-turn-info').textContent = `Turn ${combat.turn} · Phase: ${combat.phase} · Config: ${state.abSlots.activeLabel}`;
-
-  const fmtStatuses = (actor) => Object.entries(actor?.statuses || {})
-    .map(([k, v]) => [k, typeof v === 'number' ? v : (v?.stacks ?? 0)])
-    .filter(([, n]) => n > 0)
-    .map(([k, n]) => `${k === 'barrier' ? 'Bonus Poise' : k === 'ward' ? 'Ward' : k} ${n}`)
-    .join(', ') || 'None';
-
-  const pWardHp = EffectiveWardHp(combat, p);
-  const pPoise = p.persistentPoise;
-  const pBonus = pPoise?.barrierBonus || 0;
-  document.getElementById('sandbox-player-panel').innerHTML = `
-    <h4>Player (${EscapeHtml(state.sandbox.classId)})</h4>
-    <div class="stat-line">
-      <span>HP: <strong>${p.hp}/${p.maxHp}</strong>${pWardHp > 0 ? ` <span class="sandbox-ward-hp">+${pWardHp} Ward</span>` : ''}</span>
-      <span>Block: <strong>${p.block || 0}</strong></span>
-      <span>Poise: <strong>${pPoise?.value ?? 0}/${pPoise?.max ?? 0}</strong>${pBonus > 0 ? ` <span class="sandbox-poise-bonus">(+${pBonus} Bonus)</span>` : ''}</span>
-      <span>SP: <strong>${p.stamina ?? p.energy ?? 0}</strong></span>
-      <span>MP: <strong>${p.mana ?? 0}</strong></span>
-    </div>
-    <div class="studio-muted">Statuses: ${EscapeHtml(fmtStatuses(p))}</div>
-  `;
-
-  const eWardHp = e ? EffectiveWardHp(combat, e) : 0;
-  const eBonus = e?.persistentPoise?.barrierBonus || 0;
-  document.getElementById('sandbox-enemy-panel').innerHTML = e ? `
-    <h4>${EscapeHtml(e.name || e.enemyId)} ${e.hp <= 0 ? '(DEFEATED)' : ''}</h4>
-    <div class="stat-line">
-      <span>HP: <strong>${e.hp}/${e.maxHp}</strong>${eWardHp > 0 ? ` <span class="sandbox-ward-hp">+${eWardHp} Ward</span>` : ''}</span>
-      <span>Block: <strong>${e.block || 0}</strong></span>
-      <span>Poise: <strong>${e.persistentPoise?.value ?? e.poiseMeter?.current ?? 0}/${e.persistentPoise?.max ?? e.poiseMeter?.max ?? 0}</strong>${eBonus > 0 ? ` <span class="sandbox-poise-bonus">(+${eBonus} Bonus)</span>` : ''}</span>
-    </div>
-    <div class="studio-muted">Statuses: ${EscapeHtml(fmtStatuses(e))}</div>
-  ` : '<div class="studio-muted">No enemies remaining.</div>';
-
-  const handEl = document.getElementById('sandbox-hand');
-  handEl.innerHTML = '';
-  for (const inst of combat.piles.hand) {
-    const def = studioRegistries.cards.get(inst.cardId);
-    if (!def) continue;
-    const wrap = document.createElement('div');
-    wrap.className = 'sandbox-hand-card' + (inst.instanceId === 'studio-test-card' ? ' is-custom' : '');
-    const stage = document.createElement('div');
-    stage.className = 'studio-card-stage';
-    RenderCardWithLayers(def, stage);
-    wrap.appendChild(stage);
-    let costLabel = 'Play';
-    try {
-      const c = cardPlayCosts(combat, inst.instanceId);
-      const parts = [];
-      if (c.stamina) parts.push(`${c.stamina} SP`);
-      if (c.mana) parts.push(`${c.mana} MP`);
-      costLabel = parts.length ? `Play (${parts.join(' · ')})` : 'Play (Free)';
-    } catch { /* fallback */ }
-    const foot = document.createElement('div');
-    foot.className = 'studio-card-meta';
-    foot.innerHTML = `<div class="studio-card-meta-row"><span>${inst.instanceId === 'studio-test-card' ? '★ Edited Card' : EscapeHtml(def.name)}</span><span class="cp-chip">${EscapeHtml(costLabel)}</span></div>`;
-    wrap.appendChild(foot);
-    wrap.addEventListener('click', () => {
-      try {
-        let needsTarget = false;
-        let targetId = null;
-        try {
-          const pv = previewCard(combat, inst.instanceId);
-          needsTarget = Boolean(pv?.needsTarget);
-        } catch { needsTarget = false; }
-        if (needsTarget) {
-          const defTarget = GetCardTarget(def);
-          targetId = (defTarget === 'self' || defTarget === 'ally' || defTarget === 'allAllies')
-            ? combat.player.id
-            : (combat.enemies.find((x) => x.hp > 0)?.id || null);
-        }
-        const intent = { type: 'playCard', cardInstanceId: inst.instanceId, ...(needsTarget && targetId ? { targetId } : {}) };
-        const res = dispatch(combat, intent);
-        if (res && res.error) state.sandbox.log.unshift(`Cannot play ${def.name}: ${res.error}`);
-        else state.sandbox.log.unshift(`Played ${def.name}${needsTarget && targetId ? ` → ${targetId === combat.player.id ? 'Player' : (e?.name || targetId)}` : ''}`);
-      } catch (err) {
-        state.sandbox.log.unshift(`Play error: ${err.message}`);
-      }
-      RenderSandbox();
-    });
-    handEl.appendChild(wrap);
-  }
-
-  document.getElementById('sandbox-log').innerHTML = log.slice(0, 20).map((line) => `<div>${EscapeHtml(line)}</div>`).join('');
 }
 
 // ---------------------------------------------------------------------------
@@ -1295,7 +1147,7 @@ function wireEvents() {
         }
         SaveWorkingContext();
       }
-      if (tab === 'sandbox' && !state.sandbox.combat) startSandboxCombat();
+      if (tab === 'sandbox' && !state.sandbox.combat) StartSandboxCombat();
       if (tab === 'content') OpenContentEditor(document.getElementById(contentPanelId));
       if (tab === 'art') RenderArtTab();
       if (tab === 'effects') {
@@ -1589,7 +1441,7 @@ function wireEvents() {
   // Send to sandbox
   document.getElementById('btn-send-sandbox').addEventListener('click', () => {
     document.querySelector('.studio-tab[data-tab="sandbox"]').click();
-    startSandboxCombat();
+    StartSandboxCombat();
   });
 
   // Weights search
@@ -1920,7 +1772,7 @@ function wireEvents() {
   document.getElementById('btn-slot-b-save').addEventListener('click', () => saveAB('B'));
   document.getElementById('btn-slot-a-load').addEventListener('click', () => loadAB('A'));
   document.getElementById('btn-slot-b-load').addEventListener('click', () => loadAB('B'));
-  document.getElementById('btn-apply-sandbox').addEventListener('click', () => { startSandboxCombat(); Toast('Applied current config to Combat Sandbox'); });
+  document.getElementById('btn-apply-sandbox').addEventListener('click', () => { StartSandboxCombat(); Toast('Applied current config to Combat Sandbox'); });
   document.getElementById('btn-sandbox-refill').addEventListener('click', () => {
     if (!state.sandbox.combat) return;
     const sp = Math.max(state.sandbox.combat.player.maxStamina || 3, 10);
@@ -1930,9 +1782,9 @@ function wireEvents() {
     state.sandbox.log.unshift(`Refilled player to ${sp} SP & ${mp} MP.`);
     RenderSandbox();
   });
-  document.getElementById('btn-sandbox-reset').addEventListener('click', startSandboxCombat);
-  document.getElementById('sandbox-class').addEventListener('change', startSandboxCombat);
-  document.getElementById('sandbox-enemy').addEventListener('change', startSandboxCombat);
+  document.getElementById('btn-sandbox-reset').addEventListener('click', StartSandboxCombat);
+  document.getElementById('sandbox-class').addEventListener('change', StartSandboxCombat);
+  document.getElementById('sandbox-enemy').addEventListener('change', StartSandboxCombat);
   document.getElementById('btn-sandbox-endturn').addEventListener('click', () => {
     const combat = state.sandbox.combat;
     if (!combat) return;
@@ -2059,7 +1911,7 @@ async function boot() {
     download: downloadJsonFile,
     clone: Clone,
   });
-  initSandboxEnemies();
+  InitSandboxEnemies();
   setupStudioMenubar();
   wireEvents();
   initGalleryZoom({ onCardsResize: () => requestAnimationFrame(() => document.querySelectorAll('#cards-grid .card').forEach(el => fitCardFace(el))) });
