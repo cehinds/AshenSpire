@@ -13,6 +13,10 @@
     "damageOverTime": {
       "label": "Damage over time",
       "hint": "What hurts or heals at the start of each turn: Burn, Venom, Crimson Blight, Necrotic Blight and Regen."
+    },
+    "classBuffs": {
+      "label": "Class buffs",
+      "hint": "What a class power leaves on its holder: Iron Vow, Madness, Stargazer and the rest, each acting when something happens."
     }
   },
   "events": {
@@ -24,12 +28,22 @@
     "attacks": "When it attacks",
     "attacked": "When an attack hits it",
     "gainsBlock": "When it gains Block from a card",
-    "rollsPrecision": "When it rolls Precision"
+    "rollsPrecision": "When it rolls Precision",
+    "hpLost": "When anyone loses HP",
+    "healed": "When anyone heals",
+    "damageDealt": "When damage is dealt",
+    "statusApplied": "When a status is applied",
+    "meterFilled": "When a meter fills",
+    "cardPlayed": "When a card is played",
+    "enemyDied": "When an enemy dies",
+    "enemyStaggered": "When an enemy is Broken"
   },
   "entityWords": {
     "self": "it",
     "target": "the target",
-    "source": "the attacker"
+    "source": "the attacker",
+    "allEnemies": "every enemy",
+    "randomEnemy": "a random enemy"
   },
   "mechanicFolders": {
     "$note": "Each feature's folder under engine/mechanics/, written by tools/mechanics-generate.mjs. A status keeps its status.<id> folder.",
@@ -55,7 +69,8 @@
     "families": {
       "defense": false,
       "modifiers": false,
-      "damageOverTime": false
+      "damageOverTime": false,
+      "classBuffs": false
     },
     "fieldDefaults": {
       "decay": "none"

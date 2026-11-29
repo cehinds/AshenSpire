@@ -1,6 +1,5 @@
 # Life Tithe (`status.lifeTithe`)
-Whenever an enemy dies, heal 8 HP per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Life Tithe heals its holder each time an enemy dies.
+- Rules: When an enemy dies: it heals 8 HP for each stack.
+- Values: Heal per stack 8
+- Edit `content/source/features/classBuffs/lifeTithe.json` (or Score Studio, Game content, Mechanics). This folder is generated.
