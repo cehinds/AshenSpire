@@ -42,6 +42,12 @@ export const counterStacksAfterCard = (entity, block, ctx = null, card = null) =
 /** Card-stack rule: a covered hit answers only while stacks are held and it carries incoming damage. The live return and its forecast share this. */
 export const CounterHitAnswers = (held, incoming) => held > 0 && incoming > 0;
 
+// A covered contact answers only when it landed: one Evade or a prevention stack took never does.
+function answersContact(receipt, covered, index)
+{
+  return Boolean(covered) && receipt.contactHits?.[index] !== false;
+}
+
 /**
  * The return of an executed action: the sum over the contacts the Counter covered. `base` is the card's own damage, paid on the first (Block-as-stacks rule)
  * or on every answered hit (card-stack rule, where each landed covered hit returns once and spends consumePerHit stacks while any are held).
@@ -54,7 +60,7 @@ export function counterReturnForReceipt(ctx, receipt, { stacks = 0, base = 0, ow
     total.hits = []; total.consumed = 0;
     let held = Math.max(0, Math.floor(Number(stacks) || 0));
     (receipt.covered || []).forEach((covered, index) => {
-      if (!covered) return;
+      if (!answersContact(receipt, covered, index)) return;
       const incoming = receipt.incomings?.[index] ?? receipt.amounts?.[index] ?? 0;
       if (!CounterHitAnswers(held, incoming)) return;
       const row = counterReturn(ctx, incoming, counterBeats(ctx, receipt.profiles?.[index]?.maneuver), { stacks: held, base, owner });
@@ -67,7 +73,7 @@ export function counterReturnForReceipt(ctx, receipt, { stacks = 0, base = 0, ow
   }
   let basePaid = false;
   (receipt.covered || []).forEach((covered, index) => {
-    if (!covered) return;
+    if (!answersContact(receipt, covered, index)) return;
     const incoming = receipt.incomings?.[index] ?? receipt.amounts?.[index] ?? 0;
     const row = counterReturn(ctx, incoming, counterBeats(ctx, receipt.profiles?.[index]?.maneuver), { stacks, base: basePaid ? 0 : base, owner });
     if (row.hp > 0 || incoming > 0) basePaid = true;
@@ -84,7 +90,8 @@ export const paidCounterContact = (ctx, carrier, counter) => ctx.reactionRules?.
 
 /** The Block a covered, advantaged hit adds to the Counter's owner before it is absorbed (0 otherwise). */
 export function counterBlockBonus(ctx, receipt, index, incoming) {
-  if (!counterRuleActive(ctx) || !receipt?.counterEligible || receipt.avoided || !receipt.covered?.[index]) return 0;
+  if (!counterRuleActive(ctx) || !receipt?.counterEligible || receipt.avoided
+    || !answersContact(receipt, receipt.covered?.[index], index)) return 0;
   if (!counterBeats(ctx, receipt.profiles?.[index]?.maneuver)) return 0;
   return counterReturn(ctx, incoming, true).block;
 }
