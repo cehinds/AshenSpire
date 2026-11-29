@@ -1,5 +1,5 @@
 # Frail (`status.frail`)
-Gains 25% less Block from cards. 1 stack expires each turn.
-- Carried by: statuses on any entity; stacks add (decay: perTurnEnd). Numeric effect rows stay in `src/content/statuses.js`.
-- Lives in: `src/content/statuses.js`; portable service is `service.json` (ops `applyStatus`, `removeStatus`).
-- Portability: portable for apply, remove and the `stacks` query (`{ f: 'stacks', of: 'target', status: 'frail' }`).
+Frail lowers the Block the holder gains from cards and fades one stack a turn.
+- Rules: When it gains Block from a card: Block gained from cards ×0.75. At the start of its turn: lose 1 Frail.
+- Values: Block gained multiplier 0.75
+- Edit `content/source/features/modifiers/frail.json` (or Score Studio, Game content, Mechanics). This folder is generated.

@@ -5,6 +5,7 @@ import { FillTemplate } from '../textTemplate.js';
 const METHOD_KEY = 'method';
 const FEATURE_PARAM_TYPE = 'featureId';
 const ENTITY_PARAM_TYPE = 'entity';
+const QUANTITY_PARAM_TYPE = 'quantity';
 const OWN_FEATURE_TOKEN = 'feature';
 
 function featureName(catalog, featureId)
@@ -21,6 +22,10 @@ function paramWord(catalog, type, value)
     if (type === ENTITY_PARAM_TYPE)
     {
         return catalog.parent.entityWords?.[value] ?? value;
+    }
+    if (type === QUANTITY_PARAM_TYPE)
+    {
+        return catalog.methods.quantities?.[value] ?? value;
     }
     return value;
 }

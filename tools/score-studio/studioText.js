@@ -1,0 +1,99 @@
+// Score Studio's own words, read from studioText/*.json so the tool can be reworded without code.
+// Keys are dot paths, area first; {tokens} fill through the game's one template filler.
+import { FillTemplate } from '../../src/model/textTemplate.js';
+import { LookUpPath } from '../../src/model/valuePath.js';
+import menusText from './studioText/menus.json' with { type: 'json' };
+import cardsTabText from './studioText/cardsTab.json' with { type: 'json' };
+import itemsTabText from './studioText/itemsTab.json' with { type: 'json' };
+import weightsTabText from './studioText/weightsTab.json' with { type: 'json' };
+import artTabText from './studioText/artTab.json' with { type: 'json' };
+import sandboxTabText from './studioText/sandboxTab.json' with { type: 'json' };
+
+const STUDIO_TEXT = Object.freeze(
+    {
+        menus: menusText,
+        cardsTab: cardsTabText,
+        itemsTab: itemsTabText,
+        weightsTab: weightsTabText,
+        artTab: artTabText,
+        sandboxTab: sandboxTabText,
+    },
+);
+
+// Each data attribute (dataset name) a page element carries, and what it fills. data-text is
+// the element's text, or its leading text when it has child elements; data-text-end trails them.
+const TEXT_KEY_DATASET = 'text';
+const TEXT_END_DATASET = 'textEnd';
+const ATTRIBUTE_DATASETS = Object.freeze(
+    {
+        textTitle: 'title',
+        textAriaLabel: 'aria-label',
+        textPlaceholder: 'placeholder',
+        textValue: 'value',
+    },
+);
+const DATASET_ATTRIBUTE_PREFIX = 'data-';
+
+function datasetSelector(datasetName)
+{
+    const kebab = datasetName.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+    return `[${DATASET_ATTRIBUTE_PREFIX}${kebab}]`;
+}
+
+function fillElementText(element)
+{
+    const text = StudioText(element.dataset[TEXT_KEY_DATASET]);
+    if (!element.childElementCount)
+    {
+        element.textContent = text;
+        return;
+    }
+    element.prepend(text);
+}
+
+function fillElementEndText(element)
+{
+    element.append(StudioText(element.dataset[TEXT_END_DATASET]));
+}
+
+function fillElementAttributes(root, datasetName)
+{
+    const attributeName = ATTRIBUTE_DATASETS[datasetName];
+    for (const element of root.querySelectorAll(datasetSelector(datasetName)))
+    {
+        element.setAttribute(attributeName, StudioText(element.dataset[datasetName]));
+    }
+}
+
+// The text at `key` with its {tokens} filled; a missing key comes back as the key itself.
+export function StudioText(key, tokens = {})
+{
+    const { found, value } = LookUpPath(STUDIO_TEXT, key);
+    const template = found && typeof value === 'string'
+        ? value
+        : key;
+    return FillTemplate(template, tokens);
+}
+
+// Every key the Studio text files hold, for the test that checks each page key resolves.
+export function StudioTextAreas()
+{
+    return STUDIO_TEXT;
+}
+
+// Fills the text and attributes of every element under `root` that names a Studio text key.
+export function ApplyStudioText(root)
+{
+    for (const element of root.querySelectorAll(datasetSelector(TEXT_KEY_DATASET)))
+    {
+        fillElementText(element);
+    }
+    for (const element of root.querySelectorAll(datasetSelector(TEXT_END_DATASET)))
+    {
+        fillElementEndText(element);
+    }
+    for (const datasetName of Object.keys(ATTRIBUTE_DATASETS))
+    {
+        fillElementAttributes(root, datasetName);
+    }
+}

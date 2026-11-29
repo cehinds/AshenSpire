@@ -5,7 +5,7 @@ import { fixCoreMechanics as defaults } from '../content/generated/fixCoreMechan
 import { fixCoreProtection } from '../content/generated/fixCoreProtection.js';
 import { compileBindings, evaluateModifiers, queryBinding, parameterDefaults } from './mechanicsKernel.js';
 import { tFull } from './strings.js';
-import { FeatureCoreTooltip, FeatureStatusIds, FeatureValue } from './features/featureValues.js';
+import { FeatureCoreStatusParts, FeatureValue } from './features/featureValues.js';
 import { ValidateSpellCostRules } from './spellCostRules.js';
 import { featureCatalog } from '../content/generated/featureCatalog.js';
 import {
@@ -18,7 +18,7 @@ import {
 const STAGGERED_FEATURE_ID = 'staggered';
 const STAGGERED_COMBAT_PART = 'parts.combat';
 const WARD_STATUS_ID = 'ward';
-const FEATURE_STATUS_IDS = FeatureStatusIds();
+const CORE_STATUS_PARTS = FeatureCoreStatusParts();
 
 const mechanics = new Map(fixCoreProtection);
 const behaviorTags = new Set(fixCoreProtection.map(([, row]) => row.manifest.tag));
@@ -441,14 +441,13 @@ export function fixCoreStatusDefinition(ctx, id, baseDefinition, holder = null) 
   const rules = fixCoreRules(ctx, holder), overrides = rules.statuses.overrides?.[id];
   const row = overrides ? {...base,...overrides} : {...base};
   const facts = {
-    weak: `Attack rating ×${rules.statuses.weakARMultiplier} while active.`,
-    vulnerable: `Damage taken ×${rules.statuses.vulnerabilityMultiplier} while active.`,
     evade: FixCoreHitRollOff(rules) ? 'The next attack against you misses.' : `Each stack adds ${rules.accuracy.baseAC} + DEX to fixed Evasion. Only attacks roll.`,
-    precision: `Each stack adds another multiple of your Precision score (attributes and level) to your Precision roll.`,
   };
-  if (id === 'precision') row.tooltip = row.description = `${facts[id]} Applications add stacks. Expires at the end of the owner's turn unless the granting effect is Persistent. Does not increase damage.`;
-  // A status a feature file defines carries its own wording (content/source/features/).
-  else if (FEATURE_STATUS_IDS.has(id)) row.tooltip = row.description = FeatureCoreTooltip(id) ?? row.tooltip;
+  // A feature with a coreStatus part words its status under Core (content/source/features/).
+  if (CORE_STATUS_PARTS.has(id))
+  {
+    row.tooltip = row.description = CORE_STATUS_PARTS.get(id).tooltip ?? row.tooltip;
+  }
   else if (facts[id]) row.tooltip = row.description = `${facts[id]} Applications add stacks. Lose ${rules.statuses.decayAmount} stack at the start of the owner's turn each round.`;
   return row;
 }

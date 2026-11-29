@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Frail",
-  "description": "Gains 25% less Block from cards. 1 stack expires each turn.",
+  "description": "Frail lowers the Block the holder gains from cards and fades one stack a turn.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "portable",
   "legacy": {
-    "file": "src/content/statuses.js"
+    "file": "src/engine/actions.js",
+    "symbol": "computeBlockGain"
   },
-  "authored": true
+  "feature": "frail",
+  "source": "content/source/features/modifiers/frail.json"
 }

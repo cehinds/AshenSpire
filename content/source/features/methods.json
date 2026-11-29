@@ -5,7 +5,8 @@
     "number": "A number, or a {values.name} token from the feature.",
     "featureId": "Another feature's id.",
     "modelField": "A field of this feature's model.",
-    "entity": "Who it happens to."
+    "entity": "Who it happens to.",
+    "quantity": "A number the engine changes, from the quantities list."
   },
   "entities": [
     "self",
@@ -135,6 +136,76 @@
         "percent": "number"
       },
       "runs": "src/engine/statuses.js damageTakenMult"
+    },
+    "addPerStack": {
+      "kind": "modifier",
+      "label": "Add per stack",
+      "sentence": "{quantity} +{amount} for each stack",
+      "params": {
+        "quantity": "quantity",
+        "amount": "number"
+      },
+      "runs": "src/engine/statuses.js getAdd"
+    },
+    "multiplyWhileHeld": {
+      "kind": "modifier",
+      "label": "Multiply while held",
+      "sentence": "{quantity} ×{factor}",
+      "params": {
+        "quantity": "quantity",
+        "factor": "number"
+      },
+      "runs": "src/engine/statuses.js getMult"
+    },
+    "addPercentPerStack": {
+      "kind": "modifier",
+      "label": "Add a percent per stack",
+      "sentence": "{quantity} +{percent}% for each stack",
+      "params": {
+        "quantity": "quantity",
+        "percent": "number"
+      },
+      "runs": "src/model/elementReceiptStages.js ElementReceiptStages"
+    },
+    "raiseByGrant": {
+      "kind": "modifier",
+      "label": "Raise by what the effect gave",
+      "sentence": "{quantity} rises by what the effect gave",
+      "params": {
+        "quantity": "quantity"
+      },
+      "runs": "src/engine/actions.js computeAttackDamage"
+    },
+    "repeatAttack": {
+      "kind": "modifier",
+      "label": "Repeat the attack",
+      "sentence": "repeat the attack once for each stack",
+      "params": {},
+      "runs": "src/model/gearEffects.js GearStatusRules"
+    },
+    "ignoreRetreat": {
+      "kind": "modifier",
+      "label": "Hit past Retreat",
+      "sentence": "hit the back row or a Retreat-stacked enemy and keep its Retreat",
+      "params": {},
+      "runs": "src/engine/statuses.js reachDecaysAtOwnerEnd"
+    },
+    "empowerNextPayoff": {
+      "kind": "modifier",
+      "label": "Empower the next payoff",
+      "sentence": "empower the next setup payoff",
+      "params": {},
+      "runs": "src/content/combatDefenseEffects.js prepared"
     }
+  },
+  "quantities": {
+    "$note": "The numbers a modifier method can change, with the words its rule sentence uses.",
+    "damageDealt": "attack damage dealt",
+    "damageTaken": "attack damage taken",
+    "attackRating": "attack rating",
+    "blockGained": "Block gained from cards",
+    "precisionScore": "Precision score in the roll",
+    "fireDamageTaken": "Fire damage taken",
+    "magicDamageTaken": "magic-school HP damage taken"
   }
 }
