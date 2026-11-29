@@ -148,12 +148,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/combat-damage-split.test.mjs": [
-      {
-        "name": "a technique face with a +4 Attack splits as its committed hit: the Technique share of its base, the Attack all physical",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/combat-expansion-martial.test.mjs": [
       {
         "name": "Shield Bash is Counter with authored Block and Poise instead of immediate Smash damage",
