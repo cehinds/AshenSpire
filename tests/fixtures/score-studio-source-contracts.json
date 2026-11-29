@@ -186,7 +186,7 @@
     },
     {
       "id": "rebalance-faces-from-detached-cards",
-      "pattern": "deriveFaceFromDef:\\s*def\\s*=>\\s*withRebalancePreviewRegistry\\(\\(\\)\\s*=>\\s*CardDefToFace\\(Clone\\(def\\),\\s*state\\.scoring\\)\\)",
+      "pattern": "deriveFaceFromDef:\\s*def\\s*=>\\s*WithRebalancePreviewRegistry\\(\\(\\)\\s*=>\\s*CardDefToFace\\(Clone\\(def\\),\\s*state\\.scoring\\)\\)",
       "min": 1,
       "why": "Rebalance derives faces from detached cards without leaking preview cache changes."
     }

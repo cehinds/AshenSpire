@@ -186,6 +186,12 @@
       "path": "./cardWeightRows.js",
       "enabled": true,
       "$note": "The weight rows a card is most edited by, shown beside the card in the Weights view. No listeners beyond each row's own."
+    },
+    {
+      "id": "rebalancePreview",
+      "path": "./rebalancePreview.js",
+      "enabled": true,
+      "$note": "The rebalance preview: before and after faces for a staged candidate scored apart from the live cards, the commit hook that drops stale rank pins, and the status-effect choices. No listeners."
     }
   ]
 }

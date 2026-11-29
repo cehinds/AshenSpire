@@ -4,13 +4,13 @@ import { activeEntities, RenderCardsGrid } from './cardGallery.js';
 import { PopulateCardOptions, PopulateRankFilter } from './galleryView.js';
 import { PopulateAddFeatureDropdown, RenderInspector } from './inspector.js';
 import {
-    PopulateRebalanceStatusOptions,
     RenderArtTab,
     RenderItemInspector,
     RenderItemsGrid,
     RenderSandbox,
 } from '../studio.js';
 import { RenderWeights } from './weightsPanel.js';
+import { PopulateRebalanceStatusOptions } from './rebalancePreview.js';
 
 export function SyncAllViews()
 {

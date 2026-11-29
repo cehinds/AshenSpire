@@ -29,7 +29,6 @@ import {
   SplitSavedConfig,
 } from './nameSets.js';
 import { MeasurePoolShape } from '../../src/model/cardPoolPlan.js';
-import { ScoreGeneratedItem } from '../../src/model/itemGenerator.js';
 import { buildItemRoster, typeModsForEntry, scoreItemEntry, livePieceFromEntry, describeItemMod, formatModString, ITEM_TRAIT_SELECTORS, ITEM_QUICK_TRAITS, ITEM_MOTIF_OPTIONS } from './itemStudio.js';
 import { initStudioToolsModals, downloadJsonFile } from './studioToolsModal.js';
 import {
@@ -39,13 +38,11 @@ import {
   SetItemsLoading,
 } from './studio/loadingUi.js';
 import { initSubclassCatalogUi } from './subclassCatalog.js';
-import { ProjectCardMechanicalValues } from '../../src/model/cardMechanicalProjection.js';
 import { initCardSelectionUi, isAddedCard, removeAddedCardsFromState, addSelectedCardsToDeck, removeSelectedCardsFromDeck } from './cardSelection.js';
 import { initCardEditorDock } from './cardEditorDock.js';
 import { initDeckListPanel } from './deckListPanel.js';
 import { filterMembership, deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
 import { initGalleryZoom } from './galleryZoom.js';
-import { focusedEffectOptions } from './focusedRebalance.js';
 import { CaptureCardTilePositions, animateCardInsertion } from './addCardTile.js';
 import { InitCardTemplatesUi } from './cardTemplatesUi.js';
 import { CardFromTemplate, FreshCardId } from './cardTemplates.js';
@@ -131,7 +128,6 @@ import {
 } from './studio/draft.js';
 import {
   LIVE_ID_PREFIX,
-  RefContextFor,
   NormalizeStudioCard,
   LiveCardIdFor,
   CardDefToFace,
@@ -191,6 +187,12 @@ import {
   PendingWeightCount,
   StageWholeScoring,
 } from './studio/weightStaging.js';
+import {
+  PopulateRebalanceStatusOptions,
+  PrepareRebalanceCommit,
+  RenderRebalancePreview,
+  WithRebalancePreviewRegistry,
+} from './studio/rebalancePreview.js';
 
 const saveShortcutKey = 's';
 const contentPanelId = 'tab-content';
@@ -444,73 +446,6 @@ export function RenderItemCardPreview(entry, container, level = 'inspect', { pre
     ? renderCollectibleCard(studioRegistries, piece, 'Relic', { interactive: false, inspection: false, level, itemLayerConfig: state.itemArtLayers })
     : renderEquipmentCard(studioRegistries, piece, { interactive: false, inspection: false, level, itemLayerConfig: state.itemArtLayers });
   container.appendChild(rendered.card);
-}
-
-// Staged candidates share the authored art ID but never become the live card.
-function withRebalancePreviewRegistry(action) {
-  const savedOverrides = new Map(studioCardOverrides);
-  try { return action(); }
-  finally {
-    studioCardOverrides.clear();
-    for (const [id, definition] of savedOverrides) studioCardOverrides.set(id, definition);
-  }
-}
-
-function renderRebalancePreview({ target, original, candidate, beforeElement, afterElement }) {
-  if (!original) { beforeElement.replaceChildren(); afterElement.replaceChildren(); return null; }
-  return withRebalancePreviewRegistry(() => {
-    const before = Clone(original), after = Clone(candidate || original);
-    if (target === 'items') {
-      RenderItemCardPreview(before, beforeElement, 'inspect', { preferEntry: true });
-      RenderItemCardPreview(after, afterElement, 'inspect', { preferEntry: true });
-      return { before: ScoreGeneratedItem(before, state.scoring, state.itemRules), after: ScoreGeneratedItem(after, state.scoring, state.itemRules) };
-    }
-    const score = definition => {
-      const face = CardDefToFace(definition, state.scoring), result = ScoreCard(face, state.scoring);
-      const cp = CombatPower(result.raw, face.rarity, state.scoring);
-      const mechanics = ProjectCardMechanicalValues(definition, { registries: studioRegistries, rules: RefContextFor(definition).run });
-      return { raw: result.raw, cp, rank: RankOf(cp, state.scoring), rarity: face.rarity, parts: result.parts, face,
-        projectedEffects: mechanics.card.effects, faceTokens: mechanics.tokens, effectValues: mechanics.values, tokenBindings: mechanics.bindings };
-    };
-    const beforeScore = score(before), afterScore = score(after);
-    RenderCardWithLayers(before, beforeElement, beforeScore);
-    RenderCardWithLayers(after, afterElement, afterScore);
-    return { before: beforeScore, after: afterScore };
-  });
-}
-
-// The staged session has already taken its undo snapshot before this commit hook.
-function prepareRebalanceCommit(entry, target = 'cards') {
-  const id = target === 'items' ? entry.key : entry.id;
-  if (state.scoring.overrides?.[id]) {
-    const remaining = WithoutRankPin(state.scoring.overrides[id]);
-    if (remaining) state.scoring.overrides[id] = remaining;
-    else delete state.scoring.overrides[id];
-  }
-  if (entry.scoringOverride) {
-    const remaining = WithoutRankPin(entry.scoringOverride);
-    if (remaining) entry.scoringOverride = remaining;
-    else delete entry.scoringOverride;
-  }
-  if (target === 'cards') PrepareCardEdit(entry);
-}
-
-export function PopulateRebalanceStatusOptions() {
-  const effects = document.getElementById('rebal-effect-options');
-  if (!effects) return;
-  let statuses = document.getElementById('rebal-status-effect-options');
-  if (!statuses) {
-    const heading = document.createElement('p'); heading.className = 'studio-muted'; heading.textContent = 'Status effects';
-    statuses = document.createElement('div'); statuses.id = 'rebal-status-effect-options'; statuses.className = 'rebalance-status-choices'; statuses.setAttribute('role', 'group'); statuses.setAttribute('aria-label', 'Preferred status effects');
-    effects.append(heading, statuses);
-  }
-  const checked = new Set([...statuses.querySelectorAll('input:checked')].map(input => input.value));
-  statuses.replaceChildren();
-  for (const option of focusedEffectOptions(state.scoring).filter(row => row.kind === 'status')) {
-    const label = document.createElement('label'); label.className = 'studio-check';
-    const input = document.createElement('input'); input.type = 'checkbox'; input.dataset.rebalEffect = ''; input.value = option.id; input.checked = checked.has(option.id);
-    label.append(input, document.createTextNode(` ${option.label}`)); statuses.append(label);
-  }
 }
 
 function populateItemTraitControls() {
@@ -2718,9 +2653,9 @@ async function boot() {
     },
     toast: Toast,
     normalizeStudioCard: NormalizeStudioCard,
-    deriveFaceFromDef: def => withRebalancePreviewRegistry(() => CardDefToFace(Clone(def), state.scoring)),
-    renderRebalancePreview,
-    prepareRebalanceCommit,
+    deriveFaceFromDef: def => WithRebalancePreviewRegistry(() => CardDefToFace(Clone(def), state.scoring)),
+    renderRebalancePreview: RenderRebalancePreview,
+    prepareRebalanceCommit: PrepareRebalanceCommit,
     getFilteredCards: GetFilteredCards,
     getFilteredItems,
     studioCardOverrides,
