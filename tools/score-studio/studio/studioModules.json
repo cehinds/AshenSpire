@@ -120,6 +120,12 @@
       "path": "./effectText.js",
       "enabled": true,
       "$note": "Card text written from the card's effects, for Write from effects and Auto text. No listeners."
+    },
+    {
+      "id": "cardJsonDialog",
+      "path": "./cardJsonDialog.js",
+      "enabled": true,
+      "$note": "The card options menu and the View or edit JSON dialog: shape checks, a scoring dry run, and an apply that is one Undo step and rolls back on failure. No listeners beyond the dialog's own."
     }
   ]
 }

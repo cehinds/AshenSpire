@@ -132,7 +132,6 @@ import {
   RemovedCoreIds,
   IsDirty,
   RefreshDirtyStatus,
-  RestoreSnapshot,
 } from './studio/history.js';
 import {
   DRAFT_STORAGE_KEY,
@@ -190,6 +189,7 @@ import {
 } from './studio/inspector.js';
 import { RefreshInspectorScoreInPlace } from './studio/inspectorScore.js';
 import { TextFromEffects } from './studio/effectText.js';
+import { CardMenuActions, TemplateCardProblem } from './studio/cardJsonDialog.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
 export const COUNT_RULE_FALLBACKS = Object.freeze({
@@ -396,150 +396,6 @@ function createCardFromTemplate(template)
   insertNewCard(buildCard, { autoName: true, message: `Added a card from "${template.name}"` });
 }
 
-// The card options menu beside the card. Each item runs the handler the rest of the Studio already uses.
-function cardMenuActions() {
-  const def = SelectedCardDef();
-  if (!def) return [];
-  const added = isAddedCard(def), inGame = registries.cards.has(def.id);
-  const openDecks = () => {
-    StudioUi.cardSelectionUi?.select([def.id], { replace: true });
-    setCustomizationView('decks');
-    StudioUi.deckListPanelUi?.element.querySelector('[data-deck-select]')?.focus();
-  };
-  return [
-    { label: 'Duplicate', run: () => document.getElementById('btn-duplicate-card').click() },
-    {
-      label: 'Save as template…',
-      hint: "Keep this card's mechanics to start new cards from",
-      run: () => StudioUi.cardTemplatesUi?.openSaveAsTemplate(def.id),
-    },
-    { label: 'Delete', enabled: added, hint: added ? '' : 'Only cards you added can be deleted', run: () => document.getElementById('btn-delete-card').click() },
-    { label: 'Reset to default', enabled: inGame && !!def._edited && !def._custom, hint: inGame ? (def._edited ? '' : 'No edits to reset') : 'Not a game card', run: () => document.getElementById('btn-reset-card').click() },
-    { separator: true },
-    { label: 'Add to deck…', run: openDecks },
-    { label: 'Remove from deck…', run: openDecks },
-    { label: 'Rebalance…', run: () => StudioUi.studioToolsUi.openBalanceSelection([def.id]) },
-    { separator: true },
-    { label: 'Edit card art', run: () => setCustomizationView('design') },
-    { label: 'View or edit JSON…', run: () => openCardJson(def.id) },
-    { label: 'Export card JSON', hint: 'Download this card as an importable JSON file', run: () => downloadJsonFile(`${def.id}.json`, { name: def.name, cards: [Object.fromEntries(Object.entries(def).filter(([key]) => !key.startsWith('_')))] }) },
-    { label: 'Undock', enabled: StudioUi.cardEditorDockUi?.isDocked?.() !== false, run: () => StudioUi.cardEditorDockUi?.open?.() },
-  ];
-}
-
-// View or edit one card as JSON. Applying goes through mutateSelectedCard, so it is one Undo step.
-function openCardJson(id) {
-  const def = state.cards.find((card) => card.id === id);
-  if (!def) return;
-  if (!StudioUi.cardJsonDialog) {
-    StudioUi.cardJsonDialog = document.createElement('dialog'); StudioUi.cardJsonDialog.id = 'card-json-dialog'; StudioUi.cardJsonDialog.className = 'card-json-dialog';
-    StudioUi.cardJsonDialog.setAttribute('aria-labelledby', 'card-json-title');
-    StudioUi.cardJsonDialog.innerHTML = `<h2 id="card-json-title"></h2>
-      <p class="studio-muted">Edits apply to this card only and can be undone. The card ID cannot change here.</p>
-      <textarea id="card-json-text" spellcheck="false" aria-label="Card JSON"></textarea>
-      <p id="card-json-error" class="card-json-error" role="alert"></p>
-      <div class="card-json-actions"><button type="button" class="s-btn" data-json-copy>Copy</button><button type="button" class="s-btn" data-json-close>Close</button><button type="button" class="s-btn s-btn-primary" data-json-apply>Apply</button></div>`;
-    document.body.append(StudioUi.cardJsonDialog);
-    StudioUi.cardJsonDialog.querySelector('[data-json-close]').addEventListener('click', () => StudioUi.cardJsonDialog.close());
-    StudioUi.cardJsonDialog.querySelector('[data-json-copy]').addEventListener('click', () => navigator.clipboard?.writeText(StudioUi.cardJsonDialog.querySelector('#card-json-text').value).then(() => Toast('Card JSON copied')));
-    StudioUi.cardJsonDialog.querySelector('[data-json-apply]').addEventListener('click', applyCardJson);
-  }
-  const visible = Object.fromEntries(Object.entries(def).filter(([key]) => !key.startsWith('_')));
-  StudioUi.cardJsonDialog.dataset.cardId = id;
-  StudioUi.cardJsonDialog.querySelector('#card-json-title').textContent = `${def.name || id} JSON`;
-  StudioUi.cardJsonDialog.querySelector('#card-json-text').value = JSON.stringify(visible, null, 2);
-  StudioUi.cardJsonDialog.querySelector('#card-json-error').textContent = '';
-  StudioUi.cardJsonDialog.showModal();
-}
-
-// Shape checks the Studio's renderers rely on, reported before anything changes.
-function cardJsonProblem(card) {
-  if (card.effects !== undefined) {
-    if (!Array.isArray(card.effects)) return '"effects" must be a list.';
-    const bad = card.effects.findIndex((effect) => !effect || typeof effect !== 'object' || Array.isArray(effect) || typeof effect.op !== 'string');
-    if (bad >= 0) return `Effect ${bad + 1} must be an object with an "op" name.`;
-  }
-  if (card.tags !== undefined && (!Array.isArray(card.tags) || card.tags.some((tag) => typeof tag !== 'string'))) return '"tags" must be a list of text.';
-  if (card.name !== undefined && typeof card.name !== 'string') return '"name" must be text.';
-  if (card.textTemplate !== undefined && typeof card.textTemplate !== 'string') return '"textTemplate" must be text.';
-  return '';
-}
-
-const STUDIO_FLAG_PREFIX = '_';
-
-function isShownCardField([key])
-{
-  return !key.startsWith(STUDIO_FLAG_PREFIX);
-}
-
-// The JSON dialog's checks for a template's card: shape first, then a scoring dry run on a copy.
-function templateCardProblem(card)
-{
-  const shownEntries = Object.entries(card || {}).filter(isShownCardField);
-  const visible = Object.fromEntries(shownEntries);
-  const problem = cardJsonProblem(visible);
-  if (problem)
-  {
-    return problem;
-  }
-  try
-  {
-    ScoreCardEntry(NormalizeStudioCard(Clone(visible)));
-  }
-  catch (error)
-  {
-    return `Not a valid card: ${error.message}`;
-  }
-  return '';
-}
-
-function applyCardJson() {
-  const id = StudioUi.cardJsonDialog.dataset.cardId, error = StudioUi.cardJsonDialog.querySelector('#card-json-error');
-  let next;
-  try { next = JSON.parse(StudioUi.cardJsonDialog.querySelector('#card-json-text').value); } catch (err) { error.textContent = `Not valid JSON: ${err.message}`; return; }
-  if (!next || typeof next !== 'object' || Array.isArray(next)) { error.textContent = 'The card must be one JSON object.'; return; }
-  if (next.id !== id) { error.textContent = `Keep the card ID "${id}".`; return; }
-  const problem = cardJsonProblem(next);
-  if (problem) { error.textContent = problem; return; }
-  // Dry run on a copy first: the live card is only touched by JSON that scores.
-  try { ScoreCardEntry(NormalizeStudioCard(Clone(next))); } catch (err) { error.textContent = `Not a valid card: ${err.message}`; return; }
-  if (state.selectedCardId !== id) SelectStudioCard(id);
-  const index = state.cards.findIndex((card) => card.id === id), before = Clone(state.cards[index]);
-  const history = { undo: [...state.undoStack], redo: [...state.redoStack] };
-  // An explicit name or text in the JSON wins, exactly like typing in the Name or Text field:
-  // it switches that generation off instead of being overwritten by it.
-  const nameChanged = (next.name ?? '') !== (before.name ?? ''), textChanged = (next.textTemplate ?? '') !== (before.textTemplate ?? '');
-  // Snapshot everything first: a failed apply must also undo other cards' auto-names and the Auto-text setting.
-  const snapshot = SnapshotState(), autoTextBefore = document.getElementById('toggle-auto-text')?.checked;
-  if (textChanged) {
-    const autoTextToggle = document.getElementById('toggle-auto-text');
-    if (autoTextToggle?.checked) { autoTextToggle.checked = false; writeStoredJson(AUTO_TEXT_KEY, false); }
-  }
-  try {
-    mutateSelectedCard((card) => {
-      const internal = Object.fromEntries(Object.entries(card).filter(([key]) => key.startsWith('_')));
-      for (const key of Object.keys(card)) delete card[key];
-      Object.assign(card, next, internal);
-      if (nameChanged) card._autoName = false;
-      if (textChanged) card._autoText = false;
-    }, { autoName: !nameChanged, autoText: !textChanged });
-  } catch (err) {
-    // Roll back everything the edit touched: all cards, the history entry, the Auto-text setting and the views.
-    try { RestoreSnapshot(snapshot); } catch { /* Snapshot data is restored before the views; retain the original apply error. */ }
-    finally {
-      state.undoStack = history.undo;
-      state.redoStack = history.redo;
-      const autoTextToggle = document.getElementById('toggle-auto-text');
-      if (autoTextToggle && autoTextBefore !== undefined && autoTextToggle.checked !== autoTextBefore) { autoTextToggle.checked = autoTextBefore; writeStoredJson(AUTO_TEXT_KEY, autoTextBefore); }
-      UpdateUndoButtons();
-    }
-    error.textContent = `Not applied: ${err.message}`;
-    return;
-  }
-  StudioUi.cardJsonDialog.close();
-  Toast(`Applied JSON to "${next.name || id}"`);
-}
-
 export function SelectedCardDef() {
   return state.cards.find((c) => c.id === state.selectedCardId);
 }
@@ -574,7 +430,7 @@ function applyLiveCardEdit(burst, fn) {
 
 // Card text Auto: while on, every feature edit rewrites the card text from its effects, the way Auto
 // renames the card. Typing in the text box turns it off, so the designer's own words are never overwritten.
-const AUTO_TEXT_KEY = 'ashenspire:scoreStudioAutoText:v1';
+export const AUTO_TEXT_KEY = 'ashenspire:scoreStudioAutoText:v1';
 const isAutoText = () => Boolean(document.getElementById('toggle-auto-text')?.checked);
 
 function applyAutoText(def) {
@@ -611,7 +467,7 @@ function commitLiveCardEdit() {
   ComputeShiftCount();
 }
 
-function mutateSelectedCard(fn, { recordHistory = true, autoName = true, autoText = true } = {}) {
+export function MutateSelectedCard(fn, { recordHistory = true, autoName = true, autoText = true } = {}) {
   const def = SelectedCardDef();
   if (!def) return;
   if (recordHistory) PushHistory();
@@ -2354,7 +2210,7 @@ const NARROW_LAYOUT_QUERY = '(max-width: 900px)';
 function readStoredJson(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 }
-function writeStoredJson(key, value) {
+export function WriteStoredJson(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage unavailable */ }
 }
 
@@ -2429,7 +2285,7 @@ function setupMenus() {
   document.addEventListener('focusin', e => { if (!e.target.closest('.studio-menu')) CloseMenus(); });
 }
 
-function setCustomizationView(view) {
+export function SetCustomizationView(view) {
   document.querySelector(`.studio-tab[data-tab="${StudioUi.activeGallery}"]`).click();
   StudioUi.cardEditorDockUi?.setView(view);
   // On narrow screens the pane is a panel of its own: show it, or the chosen view stays hidden.
@@ -2524,7 +2380,7 @@ function setupStudioMenubar() {
   const contentTab = '.studio-tab[data-tab="content"]';
   command('view', 'menu-view-content', 'Game content', () => document.querySelector(contentTab).click());
   group('view', 'Customization pane');
-  for (const [view, text] of [['properties', 'Properties'], ['design', 'Design and art layers'], ['weights', 'Weights'], ['decks', 'Deck lists']]) command('view', `menu-view-${view}`, text, () => setCustomizationView(view));
+  for (const [view, text] of [['properties', 'Properties'], ['design', 'Design and art layers'], ['weights', 'Weights'], ['decks', 'Deck lists']]) command('view', `menu-view-${view}`, text, () => SetCustomizationView(view));
   command('view', 'menu-view-dock', 'Dock customization pane', () => StudioUi.cardEditorDockUi?.setDocked(true));
   command('view', 'menu-view-undock', 'Undock customization pane', () => { StudioUi.cardEditorDockUi?.setDocked(false); StudioUi.cardEditorDockUi?.open?.(); });
   group('view', 'Gallery'); command('view', 'menu-view-filters', 'Show or hide card filters', click('btn-filters'));
@@ -2543,7 +2399,7 @@ function setupStudioMenubar() {
   group('tools', 'Items'); move('tools', 'btn-batch-generate-items', 'Batch generate items…'); move('tools', 'btn-auto-balance-items', 'Rebalance power for items…');
   group('tools', 'Lists'); move('tools', 'btn-open-decks', 'Deck lists…'); move('tools', 'btn-custom-decks', 'Manage decks and classes…');
   for (const [id, text] of [['menu-add-selected-deck', 'Add selected cards to a deck…'], ['menu-remove-selected-deck', 'Remove selected cards from a deck…']]) command('tools', id, text, () => {
-    setCustomizationView('decks');
+    SetCustomizationView('decks');
     StudioUi.deckListPanelUi?.element.querySelector('[data-deck-select]')?.focus();
   });
   // These links use this checkout's verified origin; the menu performs no Git writes.
@@ -2681,7 +2537,7 @@ const RANK_BADGES_KEY = 'ashenspire:scoreStudioRankBadges:v1';
 function setRankBadgesShown(shown) {
   document.body.classList.toggle('hide-rank-badges', !shown);
   document.getElementById('toggle-rank-badges').checked = shown;
-  writeStoredJson(RANK_BADGES_KEY, shown);
+  WriteStoredJson(RANK_BADGES_KEY, shown);
 }
 
 function setupFilterPanel() {
@@ -2707,7 +2563,7 @@ function rememberSection(section) {
   section.addEventListener('toggle', () => {
     const current = readStoredJson(SECTIONS_KEY, {});
     current[name] = section.open;
-    writeStoredJson(SECTIONS_KEY, current);
+    WriteStoredJson(SECTIONS_KEY, current);
   });
 }
 
@@ -2724,7 +2580,7 @@ function setAllSectionsOpen(open) {
     section.open = open;
     stored[section.dataset.section] = open;
   });
-  writeStoredJson(SECTIONS_KEY, stored);
+  WriteStoredJson(SECTIONS_KEY, stored);
   Toast(open ? 'Expanded all sections' : 'Collapsed all sections');
 }
 
@@ -2904,13 +2760,13 @@ function wireEvents() {
       def._autoName = false;
       Toast('Auto-name off: you named this card');
     }
-    mutateSelectedCard((d) => { d.name = e.target.value; }, { recordHistory: false, autoName: false });
+    MutateSelectedCard((d) => { d.name = e.target.value; }, { recordHistory: false, autoName: false });
   });
   // Auto-name is per card. Turning it on renames the card to its convention name at once; the toggle and
   // the rename are one undo step.
   document.getElementById('toggle-auto-name').addEventListener('change', (e) => {
     const on = e.target.checked;
-    mutateSelectedCard((d) => { d._autoName = on; });
+    MutateSelectedCard((d) => { d._autoName = on; });
   });
   const textBurst = createEditBurst();
   const textInput = document.getElementById('edit-text');
@@ -2919,20 +2775,20 @@ function wireEvents() {
     const autoTextToggle = document.getElementById('toggle-auto-text');
     if (autoTextToggle?.checked) {
       autoTextToggle.checked = false;
-      writeStoredJson(AUTO_TEXT_KEY, false);
+      WriteStoredJson(AUTO_TEXT_KEY, false);
     }
     textBurst.begin();
-    mutateSelectedCard((d) => { d.textTemplate = e.target.value; }, { recordHistory: false, autoName: false, autoText: false });
+    MutateSelectedCard((d) => { d.textTemplate = e.target.value; }, { recordHistory: false, autoName: false, autoText: false });
   });
   document.getElementById('btn-text-from-effects').addEventListener('click', () => {
-    mutateSelectedCard((d) => { d.textTemplate = TextFromEffects(d); }, { autoName: false, autoText: false });
+    MutateSelectedCard((d) => { d.textTemplate = TextFromEffects(d); }, { autoName: false, autoText: false });
   });
   const autoTextToggle = document.getElementById('toggle-auto-text');
   autoTextToggle.checked = readStoredJson(AUTO_TEXT_KEY, false) === true;
   autoTextToggle.addEventListener('change', () => {
-    writeStoredJson(AUTO_TEXT_KEY, autoTextToggle.checked);
+    WriteStoredJson(AUTO_TEXT_KEY, autoTextToggle.checked);
     // Turning Auto on writes the text straight away; turning it off keeps the text as it is.
-    if (autoTextToggle.checked) mutateSelectedCard(def => { def._autoText = true; }, { autoName: false });
+    if (autoTextToggle.checked) MutateSelectedCard(def => { def._autoText = true; }, { autoName: false });
   });
 
   // Gallery card size and inspector preview size (Filters panel), and the inspector resizer (desktop only)
@@ -2947,18 +2803,18 @@ function wireEvents() {
     if (cardEl) requestAnimationFrame(() => fitCardFace(cardEl));
   });
   // The shared customization pane owns both card and item resize handles.
-  document.getElementById('edit-type').addEventListener('change', (e) => mutateSelectedCard((d) => SetCardKind(d, e.target.value)));
-  document.getElementById('edit-class').addEventListener('change', (e) => mutateSelectedCard((d) => { d.class = e.target.value; }));
-  document.getElementById('edit-rarity').addEventListener('change', (e) => mutateSelectedCard((d) => { d.rarity = e.target.value; }));
+  document.getElementById('edit-type').addEventListener('change', (e) => MutateSelectedCard((d) => SetCardKind(d, e.target.value)));
+  document.getElementById('edit-class').addEventListener('change', (e) => MutateSelectedCard((d) => { d.class = e.target.value; }));
+  document.getElementById('edit-rarity').addEventListener('change', (e) => MutateSelectedCard((d) => { d.rarity = e.target.value; }));
   // Martial and Magic: at least one stays ticked; both is a hybrid hit.
   const schoolBoxes = ['edit-martial', 'edit-magic'].map((id) => document.getElementById(id));
   for (const box of schoolBoxes) {
     box.addEventListener('change', () => {
       if (!schoolBoxes.some((b) => b.checked)) box.checked = true;
-      mutateSelectedCard((d) => SetCardSchools(d, { martial: schoolBoxes[0].checked, magic: schoolBoxes[1].checked }));
+      MutateSelectedCard((d) => SetCardSchools(d, { martial: schoolBoxes[0].checked, magic: schoolBoxes[1].checked }));
     });
   }
-  document.getElementById('edit-target').addEventListener('change', (e) => mutateSelectedCard((d) => SetCardTarget(d, e.target.value)));
+  document.getElementById('edit-target').addEventListener('change', (e) => MutateSelectedCard((d) => SetCardTarget(d, e.target.value)));
   // Cost inputs rescore live on every keystroke or spinner tick; the tile and preview refresh on change.
   const costBurst = createEditBurst();
   const nonNegative = (input) => Math.max(0, Number(input.value) || 0);
@@ -2986,7 +2842,7 @@ function wireEvents() {
   document.getElementById('edit-loseHp').addEventListener('blur', () => {
     const def = SelectedCardDef();
     if (def?.effects?.some((x) => x.op === 'loseHp' && !x.amount)) {
-      mutateSelectedCard((d) => { d.effects = d.effects.filter((x) => !(x.op === 'loseHp' && !x.amount)); }, { recordHistory: false });
+      MutateSelectedCard((d) => { d.effects = d.effects.filter((x) => !(x.op === 'loseHp' && !x.amount)); }, { recordHistory: false });
     }
   });
 
@@ -2994,7 +2850,7 @@ function wireEvents() {
   const addFeatureValue = (val) => {
     if (!val) return;
     const [kind, key] = [val.slice(0, val.indexOf(':')), val.slice(val.indexOf(':') + 1)];
-    mutateSelectedCard((d) => {
+    MutateSelectedCard((d) => {
       d.effects ||= [];
       d.keywords ||= [];
       d.tags ||= [];
@@ -3033,9 +2889,9 @@ function wireEvents() {
     const rmEff = e.target.dataset.rmEff;
     const rmKw = e.target.dataset.rmKw;
     const rmTag = e.target.dataset.rmTag;
-    if (rmEff !== undefined) mutateSelectedCard((d) => { d.effects.splice(Number(rmEff), 1); DropStaleTextClauses(d); });
-    else if (rmKw !== undefined) mutateSelectedCard((d) => { d.keywords.splice(Number(rmKw), 1); });
-    else if (rmTag !== undefined) mutateSelectedCard((d) => { d.tags = d.tags.filter((t) => t !== rmTag); });
+    if (rmEff !== undefined) MutateSelectedCard((d) => { d.effects.splice(Number(rmEff), 1); DropStaleTextClauses(d); });
+    else if (rmKw !== undefined) MutateSelectedCard((d) => { d.keywords.splice(Number(rmKw), 1); });
+    else if (rmTag !== undefined) MutateSelectedCard((d) => { d.tags = d.tags.filter((t) => t !== rmTag); });
   });
   // Amount and stack inputs rescore live without rebuilding the list, so focus and spinner holds survive.
   const featureBurst = createEditBurst();
@@ -3069,11 +2925,11 @@ function wireEvents() {
       commitLiveCardEdit();
       return;
     }
-    if (e.target.dataset.effTarget !== undefined) mutateSelectedCard((d) => { d.effects[Number(e.target.dataset.effTarget)].target = e.target.value; });
+    if (e.target.dataset.effTarget !== undefined) MutateSelectedCard((d) => { d.effects[Number(e.target.dataset.effTarget)].target = e.target.value; });
   });
 
   // Scoring override toggle
-  const applyOv = () => mutateSelectedCard((d) => {
+  const applyOv = () => MutateSelectedCard((d) => {
     const on = document.getElementById('edit-override-enabled').checked;
     if (!on) {
       delete d.scoringOverride;
@@ -3584,7 +3440,7 @@ async function boot() {
         const filterDialogs = [...document.querySelectorAll('#card-filters-modal[open], #item-filters-modal[open]')];
         if (manage) for (const dialog of filterDialogs) dialog.close();
         if (filterDialogs.length && !manage) StudioUi.cardEditorDockUi?.setView('decks');
-        else setCustomizationView('decks');
+        else SetCustomizationView('decks');
         StudioUi.deckListPanelUi?.open(id);
         if (!filterDialogs.length || manage) StudioUi.deckListPanelUi?.element.querySelector('[data-deck-select]')?.focus();
       }
@@ -3648,7 +3504,7 @@ async function boot() {
     onOpen: () => { StudioUi.cardEditorDockUi?.setView('decks'); StudioUi.cardEditorDockUi?.setPanel?.('editor'); },
     onRowSelect: () => StudioUi.cardEditorDockUi?.showProperties(),
   });
-  StudioUi.cardEditorDockUi = initCardEditorDock({ state, selectCard: SelectStudioCard, getCardActions: cardMenuActions, narrowQuery: NARROW_LAYOUT_QUERY,
+  StudioUi.cardEditorDockUi = initCardEditorDock({ state, selectCard: SelectStudioCard, getCardActions: CardMenuActions, narrowQuery: NARROW_LAYOUT_QUERY,
     renameCard: () => { const input = document.getElementById('edit-name'); input.focus(); input.select(); },
     balanceCard: id => StudioUi.studioToolsUi.openBalanceSelection([id]),
     selectItem: SelectStudioItem, getSelectedItemId: () => state.selectedItemKey,
@@ -3663,7 +3519,7 @@ async function boot() {
     onContextChange: kind => ShowGallery(kind),
     onViewChange: view => { if (view === 'design') RenderArtTab(); else if (view === 'weights') RenderWeights(); else if (view === 'decks') StudioUi.deckListPanelUi?.refresh(); },
   });
-  document.getElementById('btn-open-decks').addEventListener('click', () => { setCustomizationView('decks'); StudioUi.deckListPanelUi?.refresh(); });
+  document.getElementById('btn-open-decks').addEventListener('click', () => { SetCustomizationView('decks'); StudioUi.deckListPanelUi?.refresh(); });
   document.getElementById('btn-custom-decks-items')?.addEventListener('click', () => StudioUi.studioToolsUi.openDecksModal());
 
   // Web mode (GitHub Pages): nothing can be written to the repo, so the repo controls go and
@@ -3677,7 +3533,7 @@ async function boot() {
   // Templates join File > Save before the saved files load, so the draft is restored over them.
   StudioUi.cardTemplatesUi = InitCardTemplatesUi({
     state,
-    checkCard: templateCardProblem,
+    checkCard: TemplateCardProblem,
     pushHistory: PushHistory,
     saveDraft: SaveDraft,
     toast: Toast,
