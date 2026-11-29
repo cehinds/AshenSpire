@@ -89,7 +89,8 @@ export class BooleanRenderer extends FieldRenderer
                 change: () => context.onChange(box.checked),
             },
         });
-        box.checked = value === true;
+        // `default` is what a missing key means, as a category without `on` is on.
+        box.checked = (value ?? field.default) === true;
         return box;
     }
 }

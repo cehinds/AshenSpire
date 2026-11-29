@@ -147,6 +147,14 @@ body.studio-body .ce-row {
 body.studio-body .ce-row > .ce-control { flex: 1 1 90px; }
 body.studio-body .ce-row > input[type="number"].ce-control { flex: 0 1 80px; }
 body.studio-body .ce-row > .ce-key { flex: 0 1 160px; }
+body.studio-body .ce-row > .ce-fixed-key {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.studio-body .ce-row > input[type="checkbox"].ce-control { flex: none; }
 body.studio-body .ce-remove { flex: none; width: 26px; padding: 0; }
 body.studio-body .ce-check {
   margin-bottom: var(--studio-gap-3);

@@ -141,6 +141,7 @@
     "control": "ce-control",
     "json": "ce-json",
     "key": "ce-key",
+    "fixedKey": "ce-fixed-key",
     "rows": "ce-rows",
     "row": "ce-row",
     "add": "s-btn s-btn-sm ce-add",

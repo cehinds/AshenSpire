@@ -8,6 +8,7 @@ const SOURCE_KEYS = [
     'suggest',
     'from',
     'tokens',
+    'keySuggest',
 ];
 
 function fieldSources(fields)
