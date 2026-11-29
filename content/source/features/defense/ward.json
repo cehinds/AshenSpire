@@ -42,6 +42,26 @@
     "parts.combat.enabled": {
       "label": "Old Ward meter",
       "hint": "The older Ward rating and meter from attributes. Off in Core; the Ward status works either way."
+    },
+    "parts.pool.field": {
+      "label": "Ward HP saved as",
+      "hint": "The fighter field that holds Ward HP. A save key: never change it."
+    },
+    "parts.pool.changedEvent": {
+      "label": "Ward HP event",
+      "hint": "The event a change in Ward HP sends. The log and HP bar listen for it."
+    },
+    "parts.pool.rulesSwitch.equals": {
+      "label": "Ward HP on when Ward soaks as",
+      "hint": "Ward stacks fill Ward HP only when the fight rules route Ward this way.",
+      "options": [
+        "hpBuffer",
+        "blockFirst"
+      ]
+    },
+    "parts.pool.rulesPerStack": {
+      "label": "Ward HP per stack from",
+      "hint": "The fight rule that sets Ward HP per stack. 0 or missing: no Ward HP."
     }
   },
   "parts": {
@@ -60,9 +80,26 @@
       "routing": "hpBuffer",
       "decayPerTurn": "{values.decayPerTurn}"
     },
+    "pool": {
+      "field": "wardHp",
+      "changedEvent": "wardHpChanged",
+      "rulesSwitch": {
+        "path": "ward.routing",
+        "equals": "hpBuffer"
+      },
+      "rulesPerStack": "ward.hpPerStack"
+    },
     "coreStatus": {}
   },
   "rules": [
+    {
+      "on": "gained",
+      "do": [
+        {
+          "method": "stackPool"
+        }
+      ]
+    },
     {
       "on": "damageTaken",
       "do": [
