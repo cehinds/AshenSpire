@@ -37,9 +37,9 @@ export function StanceWeaknessMultiplier(ctx, carrier, defendingStance, profile 
 }
 
 /** Counter +25%, Defend +50%: the multiplier on the Block a card or turn-start protection grants. */
-export function BlockGainMultiplier(ctx, entity, card = null) {
-  const rules = StanceRead.StanceBonusRules(ctx);
-  return rules ? count(rules[HeldStance(entity, card, ctx)]?.blockMultiplier) || 1 : 1;
+export function BlockGainMultiplier(ctx, entity, card = null)
+{
+  return StanceRead.BlockGainMultiplier(ctx, entity, card);
 }
 
 /**

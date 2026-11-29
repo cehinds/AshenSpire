@@ -55,6 +55,17 @@ export function AttackDamageMultiplier(ctx, source, carrier) {
   return count(rules[damageStance(ctx, source, carrier)]?.damageMultiplier) || 1;
 }
 
+/** Counter +25%, Defend +50%: the multiplier on the Block a card or turn-start protection grants. */
+export function BlockGainMultiplier(ctx, entity, card = null)
+{
+  const rules = StanceBonusRules(ctx);
+  if (!rules)
+  {
+    return 1;
+  }
+  return count(rules[HeldStance(entity, card, ctx)]?.blockMultiplier) || 1;
+}
+
 /**
  * The range a hit is delivered at: its authored range, else the engine's default for a card or move that names none (expandedEnemyMove,
  * combatCardTactics.js; applyExpandedDamage reads a missing range as melee too): a Ranged maneuver or a spell reaches, everything else is melee.
