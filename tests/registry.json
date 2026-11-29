@@ -2863,7 +2863,7 @@
     },
     "tests/card-face-ink-contrast.test.mjs": {
       "category": "cards",
-      "$note": "Card body ink reads on the panel fill in every colour theme.",
+      "$note": "",
       "on": true,
       "tests": {
         "card body ink is readable on the card panel fill in every palette": true,
@@ -6963,7 +6963,8 @@
         "the copy rules from wording.json catch dashes, long labels and wordy sentences": true,
         "the token preview fills sampled tokens and leaves the rest marked": true,
         "a blank cell inherits from the row it extends": true,
-        "flags name a token code does not pass and one no form uses; open calls are skipped": true
+        "flags name a token code does not pass and one no form uses; open calls are skipped": true,
+        "the token picker offers what code passes first, then tokens other forms use": true
       }
     },
     "tests/content-expansion-equipment.test.mjs": {
