@@ -24,6 +24,7 @@ import {
 } from './inspectorScore.js';
 import { RenderScoreParts } from './scoreBreakdown.js';
 import { SelectedCardDef } from './cardEdit.js';
+import { StaminaCostOf } from '../../../src/model/chargedCost.js';
 
 const ADD_FEATURE_SELECT_ID = 'add-feature-select';
 const ADD_FEATURE_SEARCH_ID = 'add-feature-search';
@@ -354,7 +355,7 @@ function renderBasicsFields(def)
     byId(InspectorId.martial).checked = schools.martial;
     byId(InspectorId.magic).checked = schools.magic;
     byId(InspectorId.target).value = GetCardTarget(def);
-    byId(InspectorId.staminaCost).value = def.staminaCost ?? def.cost ?? 0;
+    byId(InspectorId.staminaCost).value = StaminaCostOf(def) ?? 0;
     byId(InspectorId.manaCost).value = def.manaCost ?? 0;
     const hpEffect = (def.effects || []).find(effect => effect.op === EffectOp.loseHp);
     byId(InspectorId.loseHp).value = hpEffect

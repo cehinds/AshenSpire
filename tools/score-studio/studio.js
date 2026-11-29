@@ -3,6 +3,7 @@
 
 import { contentBundle } from '../../src/content/index.js';
 import { dispatch } from '../../src/engine/combat.js';
+import { WriteStaminaCost } from '../../src/model/chargedCost.js';
 import { fitCardFace } from '../../src/ui/components/card.js';
 import { GEAR_TYPES } from '../../src/content/gearTypes.js';
 import {
@@ -1016,7 +1017,10 @@ function wireEvents() {
   const costBurst = CreateEditBurst();
   const nonNegative = (input) => Math.max(0, Number(input.value) || 0);
   const costSetters = {
-    'edit-sp': (d, n) => { d.staminaCost = n; d.cost = n; },
+    'edit-sp': (definition, amount) =>
+    {
+      WriteStaminaCost(definition, amount);
+    },
     'edit-mp': (d, n) => { d.manaCost = n; },
     // Edits the HP cost effect in place so the feature rows' effect indexes stay valid while typing.
     'edit-loseHp': (d, n) => {
