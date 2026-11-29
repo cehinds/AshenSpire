@@ -845,36 +845,32 @@
   <dialog id="generate-modal" class="studio-modal studio-modal-wide">
     <form method="dialog" id="generate-form">
       <div class="modal-head-row">
-        <h3 id="generate-modal-title">Batch Generate Cards</h3>
-        <div class="art-target-switch" role="group" aria-label="Generator target">
-          <button id="gen-target-cards" type="button" class="s-btn is-active">Cards</button>
-          <button id="gen-target-items" type="button" class="s-btn">Items</button>
+        <h3 id="generate-modal-title" data-text="dialogs.batchGenerate.heading"></h3>
+        <div class="art-target-switch" role="group" data-text-aria-label="dialogs.batchGenerate.target">
+          <button id="gen-target-cards" type="button" class="s-btn is-active" data-text="dialogs.batchGenerate.cards"></button>
+          <button id="gen-target-items" type="button" class="s-btn" data-text="dialogs.batchGenerate.items"></button>
         </div>
       </div>
-      <p class="studio-muted">Specify any criteria you want; leave anything on Auto to have the deterministic generator fill it in and tune it to the rank's CP target.</p>
+      <p class="studio-muted" data-text="dialogs.batchGenerate.intro"></p>
 
       <div class="modal-form-grid">
-        <label>Count
-          <input id="gen-count" type="number" min="1" max="100" value="8" />
+        <label data-text="dialogs.batchGenerate.count"><input id="gen-count" type="number" min="1" max="100" value="8" />
         </label>
-        <label>Seed
-          <input id="gen-seed" type="text" value="1" />
+        <label data-text="dialogs.batchGenerate.seed"><input id="gen-seed" type="text" value="1" />
         </label>
-        <label>Add to Custom Deck
-          <select id="gen-deck">
-            <option value="">(None — studio pool only)</option>
+        <label data-text="dialogs.batchGenerate.deck"><select id="gen-deck">
+            <option value="" data-text="dialogs.batchGenerate.noDeck"></option>
           </select>
         </label>
-        <label>Target Rank
-          <select id="gen-rank">
-            <option value="auto">Auto</option>
-            <option value="0">Unranked (0)</option>
-            <option value="1">Rank 1 (1–4 CP)</option>
-            <option value="2">Rank 2 (5–8 CP)</option>
-            <option value="3">Rank 3 (9–12 CP)</option>
-            <option value="4">Rank 4 (13–16 CP)</option>
-            <option value="5">Rank 5 (17–20 CP)</option>
-            <option value="6">Rank 6 (21–24 CP)</option>
+        <label data-text="dialogs.batchGenerate.rank"><select id="gen-rank">
+            <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+            <option value="0" data-text="dialogs.batchGenerate.unranked"></option>
+            <option value="1" data-text="dialogs.batchGenerate.rank1"></option>
+            <option value="2" data-text="dialogs.batchGenerate.rank2"></option>
+            <option value="3" data-text="dialogs.batchGenerate.rank3"></option>
+            <option value="4" data-text="dialogs.batchGenerate.rank4"></option>
+            <option value="5" data-text="dialogs.batchGenerate.rank5"></option>
+            <option value="6" data-text="dialogs.batchGenerate.rank6"></option>
           </select>
         </label>
       </div>
@@ -882,82 +878,75 @@
       <!-- Card-specific criteria -->
       <div id="gen-card-fields">
         <div class="modal-form-grid">
-          <label>Class
-            <select id="gen-card-class">
-              <option value="auto">Auto</option>
+          <label data-text="dialogs.batchGenerate.cardCriteria.class"><select id="gen-card-class">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
             </select>
           </label>
-          <label>Rarity
-            <select id="gen-card-rarity">
-              <option value="auto">Auto</option>
-              <option value="common">Common</option>
-              <option value="uncommon">Uncommon</option>
-              <option value="rare">Rare</option>
+          <label data-text="dialogs.batchGenerate.cardCriteria.rarity"><select id="gen-card-rarity">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="common" data-text="dialogs.batchGenerate.cardCriteria.common"></option>
+              <option value="uncommon" data-text="dialogs.batchGenerate.cardCriteria.uncommon"></option>
+              <option value="rare" data-text="dialogs.batchGenerate.cardCriteria.rare"></option>
             </select>
           </label>
-          <label>Card Type
-            <select id="gen-card-type">
-              <option value="auto">Auto</option>
-              <option value="attack">Attack</option>
-              <option value="skill">Skill</option>
+          <label data-text="dialogs.batchGenerate.cardCriteria.type"><select id="gen-card-type">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="attack" data-text="dialogs.batchGenerate.cardCriteria.attack"></option>
+              <option value="skill" data-text="dialogs.batchGenerate.cardCriteria.skill"></option>
             </select>
           </label>
-          <label>Camp
-            <select id="gen-card-camp">
-              <option value="auto">Auto</option>
-              <option value="physical">Physical (Martial)</option>
-              <option value="spell">Spell (Magic)</option>
+          <label data-text="dialogs.batchGenerate.cardCriteria.camp"><select id="gen-card-camp">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="physical" data-text="dialogs.batchGenerate.cardCriteria.physical"></option>
+              <option value="spell" data-text="dialogs.batchGenerate.cardCriteria.spell"></option>
             </select>
           </label>
-          <label>Magic School
-            <select id="gen-card-school">
-              <option value="auto">Auto</option>
-              <option value="fire">Fire</option>
-              <option value="frost">Frost</option>
-              <option value="lightning">Lightning</option>
-              <option value="decay">Decay</option>
-              <option value="divine">Divine</option>
-              <option value="earth">Earth</option>
-              <option value="force">Force</option>
-              <option value="illusion">Illusion</option>
-              <option value="alteration">Alteration</option>
+          <label data-text="dialogs.batchGenerate.cardCriteria.school"><select id="gen-card-school">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="fire" data-text="dialogs.batchGenerate.cardCriteria.fire"></option>
+              <option value="frost" data-text="dialogs.batchGenerate.cardCriteria.frost"></option>
+              <option value="lightning" data-text="dialogs.batchGenerate.cardCriteria.lightning"></option>
+              <option value="decay" data-text="dialogs.batchGenerate.cardCriteria.decay"></option>
+              <option value="divine" data-text="dialogs.batchGenerate.cardCriteria.divine"></option>
+              <option value="earth" data-text="dialogs.batchGenerate.cardCriteria.earth"></option>
+              <option value="force" data-text="dialogs.batchGenerate.cardCriteria.force"></option>
+              <option value="illusion" data-text="dialogs.batchGenerate.cardCriteria.illusion"></option>
+              <option value="alteration" data-text="dialogs.batchGenerate.cardCriteria.alteration"></option>
             </select>
           </label>
-          <label>Number of Effects
-            <select id="gen-card-effects">
-              <option value="auto">Auto (1–3)</option>
-              <option value="1">1 Effect</option>
-              <option value="2">2 Effects</option>
-              <option value="3">3 Effects</option>
-              <option value="4">4 Effects</option>
+          <label data-text="dialogs.batchGenerate.cardCriteria.effects"><select id="gen-card-effects">
+              <option value="auto" data-text="dialogs.batchGenerate.cardCriteria.autoEffects"></option>
+              <option value="1" data-text="dialogs.batchGenerate.cardCriteria.effects1"></option>
+              <option value="2" data-text="dialogs.batchGenerate.cardCriteria.effects2"></option>
+              <option value="3" data-text="dialogs.batchGenerate.cardCriteria.effects3"></option>
+              <option value="4" data-text="dialogs.batchGenerate.cardCriteria.effects4"></option>
             </select>
           </label>
-          <label>Targeting
-            <select id="gen-card-targeting">
-              <option value="auto">Auto</option>
-              <option value="single">Single Target</option>
-              <option value="area">Area (All Enemies)</option>
+          <label data-text="dialogs.batchGenerate.cardCriteria.targeting"><select id="gen-card-targeting">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="single" data-text="dialogs.batchGenerate.cardCriteria.single"></option>
+              <option value="area" data-text="dialogs.batchGenerate.cardCriteria.area"></option>
             </select>
           </label>
         </div>
         <div class="quota-group">
-          <h4>Stance(s) <span class="studio-muted">(leave unchecked for Auto)</span></h4>
+          <h4 data-text="dialogs.batchGenerate.cardCriteria.stances"><span class="studio-muted" data-text="dialogs.batchGenerate.cardCriteria.stancesHint"></span></h4>
           <div class="modal-checks-row" id="gen-card-stances">
-            <label class="studio-check"><input type="checkbox" value="attack" /> Attack</label>
-            <label class="studio-check"><input type="checkbox" value="defend" /> Defend</label>
-            <label class="studio-check"><input type="checkbox" value="counter" /> Counter</label>
-            <label class="studio-check"><input type="checkbox" value="evade" /> Evade</label>
-            <label class="studio-check"><input type="checkbox" value="prepared" /> Prepared</label>
-            <label class="studio-check"><input type="checkbox" value="smash" /> Smash</label>
-            <label class="studio-check"><input type="checkbox" value="sweep" /> Sweep</label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.stanceChoices.attack"><input type="checkbox" value="attack" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.stanceChoices.defend"><input type="checkbox" value="defend" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.stanceChoices.counter"><input type="checkbox" value="counter" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.stanceChoices.evade"><input type="checkbox" value="evade" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.stanceChoices.prepared"><input type="checkbox" value="prepared" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.stanceChoices.smash"><input type="checkbox" value="smash" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.stanceChoices.sweep"><input type="checkbox" value="sweep" /></label>
           </div>
         </div>
         <div class="quota-group">
-          <h4>Keywords <span class="studio-muted">(optional)</span></h4>
+          <h4 data-text="dialogs.batchGenerate.cardCriteria.keywords"><span class="studio-muted" data-text="dialogs.batchGenerate.cardCriteria.keywordsHint"></span></h4>
           <div class="modal-checks-row" id="gen-card-keywords">
-            <label class="studio-check"><input type="checkbox" value="exhaust" /> Exhaust</label>
-            <label class="studio-check"><input type="checkbox" value="retain" /> Retain</label>
-            <label class="studio-check"><input type="checkbox" value="innate" /> Innate</label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.keywordChoices.exhaust"><input type="checkbox" value="exhaust" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.keywordChoices.retain"><input type="checkbox" value="retain" /></label>
+            <label class="studio-check" data-text-end="dialogs.batchGenerate.cardCriteria.keywordChoices.innate"><input type="checkbox" value="innate" /></label>
           </div>
         </div>
       </div>
@@ -965,85 +954,77 @@
       <!-- Item-specific criteria -->
       <div id="gen-item-fields" class="hidden">
         <div class="modal-form-grid">
-          <label>Item Kind
-            <select id="gen-item-kind">
-              <option value="auto">Auto (Mixed)</option>
-              <option value="weapon">Weapon</option>
-              <option value="armour">Armour</option>
-              <option value="relic">Relic</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.kind"><select id="gen-item-kind">
+              <option value="auto" data-text="dialogs.batchGenerate.itemCriteria.autoMixed"></option>
+              <option value="weapon" data-text="dialogs.batchGenerate.itemCriteria.weapon"></option>
+              <option value="armour" data-text="dialogs.batchGenerate.itemCriteria.armour"></option>
+              <option value="relic" data-text="dialogs.batchGenerate.itemCriteria.relic"></option>
             </select>
           </label>
-          <label>Rarity
-            <select id="gen-item-rarity">
-              <option value="auto">Auto</option>
-              <option value="common">Common</option>
-              <option value="uncommon">Uncommon</option>
-              <option value="rare">Rare</option>
-              <option value="boss">Boss</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.rarity"><select id="gen-item-rarity">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="common" data-text="dialogs.batchGenerate.itemCriteria.common"></option>
+              <option value="uncommon" data-text="dialogs.batchGenerate.itemCriteria.uncommon"></option>
+              <option value="rare" data-text="dialogs.batchGenerate.itemCriteria.rare"></option>
+              <option value="boss" data-text="dialogs.batchGenerate.itemCriteria.boss"></option>
             </select>
           </label>
-          <label>Weapon Type
-            <select id="gen-item-weapon-type">
-              <option value="auto">Auto</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.weaponType"><select id="gen-item-weapon-type">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
             </select>
           </label>
-          <label>Armour Group
-            <select id="gen-item-armour-group">
-              <option value="auto">Auto</option>
-              <option value="unarmoured">Unarmoured</option>
-              <option value="light">Light</option>
-              <option value="medium">Medium</option>
-              <option value="heavy">Heavy</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.armourGroup"><select id="gen-item-armour-group">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="unarmoured" data-text="dialogs.batchGenerate.itemCriteria.unarmoured"></option>
+              <option value="light" data-text="dialogs.batchGenerate.itemCriteria.light"></option>
+              <option value="medium" data-text="dialogs.batchGenerate.itemCriteria.medium"></option>
+              <option value="heavy" data-text="dialogs.batchGenerate.itemCriteria.heavy"></option>
             </select>
           </label>
-          <label>Range (Weapon)
-            <select id="gen-item-range">
-              <option value="auto">Auto</option>
-              <option value="melee">Melee</option>
-              <option value="reach">Reach</option>
-              <option value="ranged">Ranged</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.range"><select id="gen-item-range">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="melee" data-text="dialogs.batchGenerate.itemCriteria.melee"></option>
+              <option value="reach" data-text="dialogs.batchGenerate.itemCriteria.reach"></option>
+              <option value="ranged" data-text="dialogs.batchGenerate.itemCriteria.ranged"></option>
             </select>
           </label>
-          <label>Element / Theme
-            <select id="gen-item-element">
-              <option value="auto">Auto</option>
-              <option value="none">Physical / Neutral</option>
-              <option value="fire">Fire</option>
-              <option value="frost">Frost</option>
-              <option value="lightning">Lightning</option>
-              <option value="decay">Decay</option>
-              <option value="bleed">Bleed</option>
-              <option value="venom">Venom</option>
-              <option value="divine">Divine</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.element"><select id="gen-item-element">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="none" data-text="dialogs.batchGenerate.itemCriteria.neutral"></option>
+              <option value="fire" data-text="dialogs.batchGenerate.itemCriteria.fire"></option>
+              <option value="frost" data-text="dialogs.batchGenerate.itemCriteria.frost"></option>
+              <option value="lightning" data-text="dialogs.batchGenerate.itemCriteria.lightning"></option>
+              <option value="decay" data-text="dialogs.batchGenerate.itemCriteria.decay"></option>
+              <option value="bleed" data-text="dialogs.batchGenerate.itemCriteria.bleed"></option>
+              <option value="venom" data-text="dialogs.batchGenerate.itemCriteria.venom"></option>
+              <option value="divine" data-text="dialogs.batchGenerate.itemCriteria.divine"></option>
             </select>
           </label>
-          <label>Trait Count
-            <select id="gen-item-traits">
-              <option value="auto">Auto</option>
-              <option value="0">0 Traits</option>
-              <option value="1">1 Trait</option>
-              <option value="2">2 Traits</option>
-              <option value="3">3 Traits</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.traits"><select id="gen-item-traits">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="0" data-text="dialogs.batchGenerate.itemCriteria.traits0"></option>
+              <option value="1" data-text="dialogs.batchGenerate.itemCriteria.traits1"></option>
+              <option value="2" data-text="dialogs.batchGenerate.itemCriteria.traits2"></option>
+              <option value="3" data-text="dialogs.batchGenerate.itemCriteria.traits3"></option>
             </select>
           </label>
-          <label>Relic Mode
-            <select id="gen-item-relic-mode">
-              <option value="auto">Auto</option>
-              <option value="triggered">Triggered</option>
-              <option value="passive">Passive</option>
+          <label data-text="dialogs.batchGenerate.itemCriteria.relicMode"><select id="gen-item-relic-mode">
+              <option value="auto" data-text="dialogs.batchGenerate.auto"></option>
+              <option value="triggered" data-text="dialogs.batchGenerate.itemCriteria.triggered"></option>
+              <option value="passive" data-text="dialogs.batchGenerate.itemCriteria.passive"></option>
             </select>
           </label>
         </div>
       </div>
 
       <div class="modal-checks-row">
-        <label class="studio-check"><input id="gen-aim-max" type="checkbox" checked /> Aim closest to max allowed CP</label>
-        <label class="studio-check"><input id="gen-naming" type="checkbox" checked /> Apply naming conventions</label>
+        <label class="studio-check" data-text-end="dialogs.batchGenerate.aimMax"><input id="gen-aim-max" type="checkbox" checked /></label>
+        <label class="studio-check" data-text-end="dialogs.batchGenerate.naming"><input id="gen-naming" type="checkbox" checked /></label>
       </div>
 
       <div class="modal-actions">
-        <button value="cancel" class="s-btn">Cancel</button>
-        <button id="btn-gen-run" type="button" class="s-btn s-btn-primary">Generate Batch</button>
+        <button value="cancel" class="s-btn" data-text="dialogs.batchGenerate.cancel"></button>
+        <button id="btn-gen-run" type="button" class="s-btn s-btn-primary" data-text="dialogs.batchGenerate.run"></button>
       </div>
     </form>
   </dialog>
