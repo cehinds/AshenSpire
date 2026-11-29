@@ -8349,10 +8349,13 @@
     },
     "tests/core-invulnerability.test.mjs": {
       "category": "cards",
-      "$note": "Under the Core profile an Invulnerability holder takes no direct damage and spends one",
+      "$note": "Under the Core profile an Invulnerability or Decoy holder takes no direct damage and spends",
       "on": true,
       "tests": {
-        "Core Invulnerability blocks damage: ${plantCase.id}": true
+        "Core Invulnerability blocks damage: ${plantCase.id}": true,
+        "Core previews quote 0 HP against an Invulnerability holder, as the engine resolves": true,
+        "Core prevention per action: ${plantCase.id}": true,
+        "Core Counter and prevention: ${counterCase.id}": true
       }
     },
     "tests/core-mana-policy.test.mjs": {
