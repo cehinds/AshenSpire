@@ -34,6 +34,13 @@
       ],
       "success": [
         {
+          "kind": "style",
+          "label": "wording.css is loaded (group headers are bold)",
+          "selector": ".ce-wording-group",
+          "prop": "font-weight",
+          "equals": "600"
+        },
+        {
           "kind": "count",
           "label": "Rows are grouped by key prefix (30 or more groups)",
           "selector": ".ce-wording-group",
@@ -59,14 +66,17 @@
         },
         {
           "kind": "consoleErrors",
-          "label": "No console errors",
-          "max": 0
+          "label": "No console errors (missing local art packs 404 and are ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
         },
         {
-          "kind": "within",
-          "label": "The form stays inside the page width",
-          "selector": ".ce-wording-form",
-          "container": "body"
+          "kind": "noOverlap",
+          "label": "The list and the form do not overlap",
+          "a": ".ce-list-pane",
+          "b": ".ce-form-pane"
         }
       ],
       "failure": [
@@ -115,13 +125,25 @@
           "key": "End"
         },
         {
-          "key": " "
+          "key": "Space"
         },
         {
-          "key": "—"
+          "key": "r"
         },
         {
-          "key": " "
+          "key": "e"
+        },
+        {
+          "key": "a"
+        },
+        {
+          "key": "l"
+        },
+        {
+          "key": "m"
+        },
+        {
+          "key": "Space"
         },
         {
           "key": "{"
@@ -152,9 +174,9 @@
         },
         {
           "kind": "text",
-          "label": "The em dash breaks a copy rule",
+          "label": "An AI-sounding word breaks a copy rule",
           "selector": ".ce-wording-lint",
-          "includes": "No em or en dashes"
+          "includes": "Sounds written by AI"
         },
         {
           "kind": "text",
@@ -174,14 +196,17 @@
         },
         {
           "kind": "consoleErrors",
-          "label": "No console errors",
-          "max": 0
+          "label": "No console errors (missing local art packs 404 and are ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
         },
         {
-          "kind": "within",
-          "label": "The form stays inside the page width",
-          "selector": ".ce-wording-form",
-          "container": "body"
+          "kind": "noOverlap",
+          "label": "The list and the form do not overlap",
+          "a": ".ce-list-pane",
+          "b": ".ce-form-pane"
         }
       ],
       "failure": [
@@ -260,8 +285,11 @@
         },
         {
           "kind": "consoleErrors",
-          "label": "No console errors",
-          "max": 0
+          "label": "No console errors (missing local art packs 404 and are ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
         }
       ],
       "failure": [
