@@ -540,6 +540,36 @@
           "cards"
         ]
       }
+    },
+    "statusesMatchJson": {
+      "$note": "Each status with a proc, applied one stack at a time in a real fight, bursts at the threshold and for the amount its statuses.json row and fixCoreMechanics.json override give. The holders cover the burst floor and the percent share.",
+      "check": "statusesMatchJson",
+      "category": "statuses",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "statuses": "content/source/statuses.json",
+        "fixCore": "content/source/fixCoreMechanics.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "stackLimit": 100,
+        "featureSourceDir": "content/source",
+        "holders": [
+          {
+            "enemyId": "ashRevenant",
+            "act": 1,
+            "floor": 1
+          },
+          {
+            "enemyId": "ashheartDragon",
+            "act": 3,
+            "floor": 1
+          }
+        ]
+      }
     }
   },
   "files": {
