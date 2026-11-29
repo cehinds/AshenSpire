@@ -22,8 +22,8 @@
       "defaultView": "list",
       "gridColumns": 3,
       "compactList": {
-        "thumbnailWidthPx": 82,
-        "phoneThumbnailWidthPx": 68,
+        "thumbnailWidthPx": 52,
+        "phoneThumbnailWidthPx": 44,
         "inspectionWidthPx": 264
       }
     },

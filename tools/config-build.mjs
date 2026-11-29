@@ -53,6 +53,7 @@ export const TOKEN_GROUPS = ['type', 'layer', 'motion', 'touch', 'color'];
 export const FOOTER_ACTIONS = ['back', 'skipSpeech', 'continue'];
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const REF = /^\$([A-Za-z_][A-Za-z0-9_]*)$/;
+const NOTE_KEY = '$note';
 const maxTimerDelayMs = 2_147_483_647;
 const interactionConfigContracts = new Map([
   ['ui/presentation/armamentRadial.json', {
@@ -247,6 +248,12 @@ export function compileEntries(entries, { requireInteractionConfigs = false } = 
       }
       const out = {};
       for (const k of keys) {
+        // `$note` is the author's note on its object (CODE-STYLE.md); it never reaches the game.
+        if (k === NOTE_KEY)
+        {
+          if (typeof value[k] !== 'string') misuse(file, `${path}.${k}`, `"${NOTE_KEY}" must be a string`);
+          continue;
+        }
         if (k.includes('$')) misuse(file, `${path}.${k}`, `key "${k}" misuses "$" — "$" marks a variable reference in a string value, never a key`);
         out[k] = resolveValue(value[k], scope, file, `${path}.${k}`, trail, count);
       }
@@ -355,7 +362,6 @@ const isNameKey = (k) => /^[a-z][A-Za-z0-9]*$/.test(k);
  * is already declared in that stylesheet (one home per fact), so the generated
  * stylesheet does not declare it again.
  */
-const NOTE_KEY = '$note';
 
 /** A deep copy of a token group without the authors' `$note` keys, which never ship. */
 function withoutNotes(value)

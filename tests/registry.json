@@ -1161,6 +1161,14 @@
         "armour with no concrete effect shows its authored flavour, never rank or points": true
       }
     },
+    "tests/armoury-character-spacing.test.mjs": {
+      "category": "gear",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a hidden portrait pane is never shown by a stronger display rule": true
+      }
+    },
     "tests/armoury-class-card.test.mjs": {
       "category": "gear",
       "$note": "SPEC §14.3: the Inventory may equip one learned card or leave the core slot empty. With the item grid gone (owner",
@@ -2855,7 +2863,7 @@
     },
     "tests/card-face-ink-contrast.test.mjs": {
       "category": "cards",
-      "$note": "",
+      "$note": "Card body ink reads on the panel fill in every colour theme.",
       "on": true,
       "tests": {
         "card body ink is readable on the card panel fill in every palette": true,
@@ -8610,6 +8618,16 @@
         "two set-aside basics on one retired slot are refused at the load door": true
       }
     },
+    "tests/deck-view-damage-parity.test.mjs": {
+      "category": "cards",
+      "$note": "Playtest 2026-11-28: View Deck and the combat hand price a card with one calculation.",
+      "on": true,
+      "tests": {
+        "every Starseer starter damage card reads the same in View Deck and in combat": true,
+        "a Necrotic spell face takes its element stage only for a Core holder": true,
+        "a mixed physical and magic Necrotic face splits after the element stage, as combat does": true
+      }
+    },
     "tests/default-combat-perspective.test.mjs": {
       "category": "general",
       "$note": "",
@@ -13300,6 +13318,19 @@
         "fitted SVG errors restore the original image and invoke its established fallback": true,
         "merchant clones the artwork well and its layers, forwarding missing cutouts to the renderer fallback": true,
         "late errors from a replaced thumbnail cannot consume the next live artwork fallback": true
+      }
+    },
+    "tests/merchant-shrine-spacing.test.mjs": {
+      "category": "rewards",
+      "$note": "Merchant and Shrine spacing (playtest 2026-11-28): panels are as tall as their content, the",
+      "on": true,
+      "tests": {
+        "merchant row height with no slack matches the old five-row rule": true,
+        "a shrunken frame keeps the rows it had at full height": true,
+        "shelf CSS spacing comes from the same config as the row height": true,
+        "merchantRows carries a $note in source that never reaches the game": true,
+        "failed scene and portrait art hide their figure": true,
+        "merchant and shrine panels size to content and keep the status on the title line": true
       }
     },
     "tests/midcombat-reload.test.mjs": {
