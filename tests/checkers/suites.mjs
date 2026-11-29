@@ -3,13 +3,19 @@
 
 import { Checkers } from './index.mjs';
 import { LoadConfigs } from './load.mjs';
-import { IsKnownLane, SuiteLanes } from './suiteRules.mjs';
+import {
+  IsKnownLane,
+  SuiteLanes,
+  SuiteProblemCodes,
+  SuiteProblems,
+} from './suiteRules.mjs';
 
 const SUITES_KEY = 'suites';
 const RUNNER_KEY = 'runner';
 const NOTE_KEY = '$note';
 const FAIL_NAMES_FIELD = 'suiteFailNamesShown';
 const NAME_JOINER = ', ';
+const RULE_JOINER = '; ';
 
 export { SuiteLanes };
 
@@ -28,6 +34,18 @@ function validatedLane(id, suite)
   if (!isKnownLane(suite))
   {
     throw suiteError(id, `lane must be one of ${Object.values(SuiteLanes).join(NAME_JOINER)}`);
+  }
+}
+
+// A wrong lane already fails above, in the core lane; every other broken rule fails here.
+function validatedRules(id, suite)
+{
+  const broken = SuiteProblems(suite)
+    .filter(problem => problem.code !== SuiteProblemCodes.laneUnknown)
+    .map(problem => `${problem.code} at ${problem.path}`);
+  if (broken.length)
+  {
+    throw suiteError(id, `breaks suite rules: ${broken.join(RULE_JOINER)}`);
   }
 }
 
@@ -124,6 +142,7 @@ export function RunSuite(id, suite, root)
   try
   {
     validatedLane(id, suite);
+    validatedRules(id, suite);
     if (outcome.skipped)
     {
       return outcome;
