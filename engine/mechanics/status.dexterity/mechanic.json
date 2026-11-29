@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Dexterity",
-  "description": "Cards grant +1 Block per stack.",
+  "description": "Dexterity adds Block to every Block card, per stack. It never fades on its own.",
   "attaches": [
     "status"
   ],
@@ -20,6 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/engine/elementIdentity.js"
-  }
+    "file": "src/engine/actions.js",
+    "symbol": "computeBlockGain"
+  },
+  "feature": "dexterity",
+  "source": "content/source/features/modifiers/dexterity.json"
 }
