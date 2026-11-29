@@ -7,8 +7,11 @@ import { cardPlayCosts } from '../../../src/engine/combat.js';
 import { isCostOptOut } from '../../../src/model/actionCosts.js';
 import { studioRegistries, UNLOCK_META } from './studioCore.js';
 
-const PRICE_CARD_INSTANCE_ID = 'studio-price-card';
+const PRICE_CARD_INSTANCE_PREFIX = 'studio-price-card-';
 const X_COST = 'X';
+// One reader per registries object, built on first use; edits reach it through the overrides.
+const readersByRegistries = new WeakMap();
+const pricedCards = { count: 0 };
 
 /** The fight Studio prices cards in: the sandbox's default class, enemy and seed. */
 export const ReferenceFight = Object.freeze({
@@ -41,18 +44,29 @@ function referenceCombat(registries, reference)
 function pricedInHand(combat, cardId)
 {
     const hand = combat.piles.hand;
+    pricedCards.count += 1;
+    const instanceId = `${PRICE_CARD_INSTANCE_PREFIX}${pricedCards.count}`;
     hand.push({
         cardId,
-        instanceId: PRICE_CARD_INSTANCE_ID,
+        instanceId,
     });
     try
     {
-        return cardPlayCosts(combat, PRICE_CARD_INSTANCE_ID);
+        return cardPlayCosts(combat, instanceId);
     }
     finally
     {
         hand.pop();
     }
+}
+
+function sharedReader(registries)
+{
+    if (!readersByRegistries.has(registries))
+    {
+        readersByRegistries.set(registries, ChargedCostReader(registries));
+    }
+    return readersByRegistries.get(registries);
 }
 
 /** True for an X card: it spends the whole pool, so it has no fixed price to show. */
@@ -89,7 +103,7 @@ export function ChargedCardCosts(cardId, registries = studioRegistries)
 {
     try
     {
-        return ChargedCostReader(registries)(cardId);
+        return sharedReader(registries)(cardId);
     }
     catch
     {
