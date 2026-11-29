@@ -13,22 +13,43 @@
     "poise"
   ],
   "values": {
-    "poisePerStack": 5
+    "poisePerStack": 5,
+    "decayPerTurn": 1
   },
   "fields": {
+    "parts.face.asFeature": {
+      "label": "Shown on cards as",
+      "hint": "Cards and logs print a grant of this status as this feature, times Poise per stack."
+    },
     "values.poisePerStack": {
       "label": "Poise per stack",
       "hint": "Maximum and current Poise each Bonus Poise stack adds."
+    },
+    "values.decayPerTurn": {
+      "label": "Stacks lost each turn",
+      "hint": "Bonus Poise stacks lost at the start of the holder's turn."
     }
   },
   "parts": {
+    "face": {
+      "asFeature": "poise",
+      "grantOps": [
+        "gainBarrier"
+      ],
+      "perStack": "{values.poisePerStack}",
+      "ruleSources": [
+        "ratingsRules.barrier.poisePerStack",
+        "balance.combatRatings.barrier.poisePerStack",
+        "registries.balance.combatRatings.barrier.poisePerStack"
+      ]
+    },
     "status": {
       "name": "Bonus Poise",
       "icon": "skill",
       "tint": "#a066e0",
       "stackMode": "add",
       "decay": "perTurnEnd",
-      "tooltip": "Poise gained above your maximum. Each stack is +{values.poisePerStack} maximum and current Poise. Lose 1 stack each turn, and its +{values.poisePerStack} maximum Poise with it.",
+      "tooltip": "Poise gained above your maximum. Each stack is +{values.poisePerStack} maximum and current Poise. Lose {values.decayPerTurn} stack at the start of your turn, and its +{values.poisePerStack} maximum Poise with it.",
       "sharedWord": true
     }
   },
@@ -49,7 +70,7 @@
       "do": [
         {
           "method": "loseStacks",
-          "amount": 1
+          "amount": "{values.decayPerTurn}"
         }
       ]
     }

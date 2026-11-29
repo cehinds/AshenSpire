@@ -90,7 +90,11 @@ test('pages-site publishScoreStudio extracts every module tree transitively impo
   extractedTrees.push(...timingFiles);
 
   const seen = new Set();
-  const queue = [join(root, 'tools/score-studio/studio.js'), previewModule];
+  const queue = [
+    join(root, 'tools/score-studio/studio.js'),
+    join(root, 'tools/score-studio/studioTextApply.js'),
+    previewModule,
+  ];
   const importRe = /(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"](\.[^'"]+)['"]/g;
   while (queue.length) {
     const file = queue.pop();
