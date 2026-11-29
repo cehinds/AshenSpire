@@ -1,0 +1,11 @@
+{
+  "$note": "Score Studio modules split out of studio.js, one concern each, in boot wiring order. Boot imports every enabled module (path is relative to this file); studio.js calls WireStudioModule(id) where that concern's listeners belong, and a module's Wire() export, if it has one, runs there. enabled: false skips its Wire() (callers still import its functions statically). Every module under studio/ except this loader is listed, wired or not, so the source-contract test reads it.",
+  "modules": [
+    {
+      "id": "state",
+      "path": "./studioState.js",
+      "enabled": true,
+      "$note": "Shared state: the edited content (state) and the reassignable page handles (StudioUi). No listeners."
+    }
+  ]
+}

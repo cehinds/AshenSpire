@@ -12,7 +12,6 @@ import { renderCard, fitCardFace } from '../../src/ui/components/card.js';
 import { renderEquipmentCard } from '../../src/ui/components/equipmentCard.js';
 import { renderCollectibleCard } from '../../src/ui/components/collectibleCard.js';
 import { GEAR_TYPES } from '../../src/content/gearTypes.js';
-import { itemArtLayers as shippedItemArtLayers } from '../../src/content/generated/itemArtLayers.js';
 import { cardShapeCssProperties } from '../../src/ui/models/CardSizeModel.js';
 import { reviewedCardArtCatalog } from '../../src/content/reviewedCardArt.generated.js';
 import { scoring as shippedScoring } from '../../src/content/generated/scoring.js';
@@ -73,6 +72,12 @@ import {
   RestoreTileFocus,
   SelectionOptions,
 } from './workingContext.js';
+import {
+  state,
+  StudioUi,
+  PATH_STORAGE_KEY,
+} from './studio/studioState.js';
+import { LoadStudioModules } from './studio/studioModuleLoader.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
 const COUNT_RULE_FALLBACKS = Object.freeze({
@@ -125,7 +130,6 @@ const restoredDraftText = 'Restored local draft temp copy';
 const AB_STORAGE_KEY = 'ashenspire:scoreStudioAB:v1';
 // Saved name sets (Rename all), kept apart from the draft so they survive a clean or exported draft.
 const NAME_SETS_STORAGE_KEY = 'ashenspire:scoreStudioNameSets:v1';
-const PATH_STORAGE_KEY = 'ashenspire:scoreStudioPath:v1';
 const DRAFT_SAVE_DELAY_MS = 300;
 const TEXT_EDIT_BURST_MS = 1000;
 const UNDO_DEPTH = 40;
@@ -234,54 +238,6 @@ const ALLOWED_BLEND_MODES = new Set(['normal', 'screen', 'multiply', 'overlay', 
 function safeCardName(face, scoringRef) {
   return CardName(face, 0, namingScoring(scoringRef));
 }
-
-// ---------------------------------------------------------------------------
-// State
-// ---------------------------------------------------------------------------
-const state = {
-  repoScoring: clone(shippedScoring),
-  scoring: clone(shippedScoring),
-  repoPath: localStorage.getItem(PATH_STORAGE_KEY) || 'content/source/scoring.json',
-  autosave: true,
-  draftStorageFailed: false,
-  pendingScoring: null,        // staged weight edits; null when none (applied on Apply, owner 2026-11-23)
-  pendingBase: null,           // the applied config the pending copy was taken from; Apply replays base -> pending
-  undoStack: [],
-  redoStack: [],
-  cards: [],            // editable card definitions + derived faces
-  baselineRanks: {},    // id -> baseline rank under repoScoring
-  items: [],            // editable weapons, armours, and relics
-  itemRules: {},        // relic property-rule table for ScoreItem
-  defaultItemNames: {}, // key -> shipped authored item name
-  baselineItemRanks: {}, // key -> baseline rank under repoScoring
-  selectedCardId: null,
-  selectedItemKey: null,
-  customClasses: [],
-  customDecks: [],
-  subclassCatalog: null,
-  selectedLayerIdx: 0,
-  artTarget: 'cards',   // 'cards' | 'items'
-  selectedItemLayerIdx: 0,
-  viewMode: 'grid',
-  artLayers: {
-    version: 1,
-    layers: [
-      { id: 'layer-1', name: 'Fire Overlay', matchKind: 'tag', matchValue: 'school:fire', mode: 'stack', assetId: 'Z.effect.5', zIndex: 10, x: 50, y: 50, scale: 85, opacity: 35, blendMode: 'screen', enabled: true },
-    ],
-  },
-  repoArtLayers: null,  // art layers as loaded from the repo (or the built-in default); set in boot
-  itemArtLayers: clone(shippedItemArtLayers),
-  repoItemArtLayers: clone(shippedItemArtLayers),
-  abSlots: { A: null, B: null, activeLabel: 'Draft' },
-  // Rename all: the repo's authored names (never overwritten) and the saved name sets, newest first.
-  defaultNameSet: null,
-  nameSets: [],
-  // Generate cards (owner, 2026-11-24): the shipped Core ids (so Replace everything is remembered), the measured Core shape, the modal's last settings.
-  coreCardIds: [],
-  coreShape: null,
-  generatorSettings: null,
-  sandbox: { combat: null, classId: 'reaver', enemyId: 'wanderingSoldier', appliedScoring: null, customCardId: null, log: [] },
-};
 
 // ---------------------------------------------------------------------------
 // Card <-> Face conversion
@@ -445,13 +401,12 @@ function actForRank(rank, scoringRef = state.scoring) {
 // ---------------------------------------------------------------------------
 // Toast & History & Autosave
 // ---------------------------------------------------------------------------
-let toastTimer = null;
 function toast(msg) {
   const el = document.getElementById('studio-toast');
   el.textContent = msg;
   el.classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+  clearTimeout(StudioUi.toastTimer);
+  StudioUi.toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
 }
 
 function snapshotState() {
@@ -524,12 +479,10 @@ function refreshDirtyStatus() {
   else if (!state.autosave) pill.textContent = 'Unsaved edits';
   else if (state.draftStorageFailed) pill.textContent = 'Unsaved edits (storage full)';
   else pill.textContent = 'Draft auto-saved (local temp copy)';
-  studioSaveUi?.decoratePill(pill);
+  StudioUi.studioSaveUi?.decoratePill(pill);
 }
 
 const LOADING_SHOT_MODE = parseLoadingShotMode(location.search);
-let artLoadGeneration = 0;
-let artLoadSafetyTimer = null;
 
 function nextPaint() {
   return new Promise((resolve) => requestAnimationFrame(() => resolve()));
@@ -537,9 +490,9 @@ function nextPaint() {
 
 function setCardsLoading(visible, title = 'Loading cards…', detail = '', { error = false } = {}) {
   if (visible) {
-    ++artLoadGeneration;
-    clearTimeout(artLoadSafetyTimer);
-    artLoadSafetyTimer = null;
+    ++StudioUi.artLoadGeneration;
+    clearTimeout(StudioUi.artLoadSafetyTimer);
+    StudioUi.artLoadSafetyTimer = null;
     setCardsArtLoadingBar(false);
   }
   const el = document.getElementById('cards-loading');
@@ -583,9 +536,9 @@ function setCardsArtLoadingBar(visible, settled = 0, total = 0) {
 }
 
 function trackCardsArtLoading(grid) {
-  const token = ++artLoadGeneration;
-  clearTimeout(artLoadSafetyTimer);
-  artLoadSafetyTimer = null;
+  const token = ++StudioUi.artLoadGeneration;
+  clearTimeout(StudioUi.artLoadSafetyTimer);
+  StudioUi.artLoadSafetyTimer = null;
 
   const tiles = [...grid.querySelectorAll('.studio-card-tile')];
   if (LOADING_SHOT_MODE === 'art-loading') {
@@ -601,15 +554,15 @@ function trackCardsArtLoading(grid) {
     .filter((entry) => entry.imgs.length > 0);
 
   const update = () => {
-    if (token !== artLoadGeneration) return;
+    if (token !== StudioUi.artLoadGeneration) return;
     for (const entry of tileEntries) {
       const done = entry.imgs.every((img) => img.complete);
       entry.tile.classList.toggle('is-art-loading', !done);
     }
     const summary = summarizeTileArtLoad(tileEntries.map((e) => e.imgs));
     if (summary.complete) {
-      clearTimeout(artLoadSafetyTimer);
-      artLoadSafetyTimer = null;
+      clearTimeout(StudioUi.artLoadSafetyTimer);
+      StudioUi.artLoadSafetyTimer = null;
       setCardsArtLoadingBar(false);
     } else {
       setCardsArtLoadingBar(true, summary.settled, summary.total);
@@ -631,20 +584,20 @@ function trackCardsArtLoading(grid) {
       img.addEventListener('error', update, { once: true });
     }
   }
-  artLoadSafetyTimer = setTimeout(() => {
-    if (token !== artLoadGeneration) return;
+  StudioUi.artLoadSafetyTimer = setTimeout(() => {
+    if (token !== StudioUi.artLoadGeneration) return;
     for (const entry of tileEntries) entry.tile.classList.remove('is-art-loading');
     setCardsArtLoadingBar(false);
   }, DEFAULT_ART_LOAD_TIMEOUT_MS);
 }
 
 function writeDraftNow() {
-  clearTimeout(draftTimer);
-  draftPending = false;
+  clearTimeout(StudioUi.draftTimer);
+  StudioUi.draftPending = false;
   state.draftStorageFailed = false;
   if (state.autosave) {
     try {
-      const keepsDraft = isDirty() || Boolean(studioSaveUi?.hasUnsavedChanges());
+      const keepsDraft = isDirty() || Boolean(StudioUi.studioSaveUi?.hasUnsavedChanges());
       if (keepsDraft) {
         localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
           savedAt: new Date().toISOString(),
@@ -660,7 +613,7 @@ function writeDraftNow() {
           customClasses: state.customClasses,
           customDecks: state.customDecks,
           subclassCatalog: state.subclassCatalog,
-          studioSaveRevision: studioSaveUi?.revision() ?? null,
+          studioSaveRevision: StudioUi.studioSaveUi?.revision() ?? null,
         }));
       } else {
         localStorage.removeItem(DRAFT_STORAGE_KEY);
@@ -673,20 +626,18 @@ function writeDraftNow() {
 }
 
 // Saves the local draft after a change has been applied, debounced so typing stays cheap.
-let draftTimer = null;
-let draftPending = false;
 function saveDraft({ autoName = true } = {}) {
   // Every mutation ends here, so this is where auto-named cards follow edits, weight changes and loads.
   // An edit that asks not to rename (typing a name or card text) passes autoName: false.
   if (autoName !== false) syncAutoNames();
-  clearTimeout(draftTimer);
-  draftPending = true;
-  draftTimer = setTimeout(writeDraftNow, DRAFT_SAVE_DELAY_MS);
+  clearTimeout(StudioUi.draftTimer);
+  StudioUi.draftPending = true;
+  StudioUi.draftTimer = setTimeout(writeDraftNow, DRAFT_SAVE_DELAY_MS);
 }
 
 // Writes a pending draft at once, so closing or hiding the tab inside the debounce loses nothing.
 function flushDraft() {
-  if (draftPending) writeDraftNow();
+  if (StudioUi.draftPending) writeDraftNow();
 }
 
 // Stores a draft object as it is, such as one settled by the draft-or-saved choice.
@@ -929,7 +880,7 @@ function syncAutoNames({ render = true } = {}) {
     document.getElementById('inspector-sheet-title').textContent = selected.name;
     renderCardWithLayers(selected, document.getElementById('inspector-card-preview'));
     renderNameHint(selected);
-    cardEditorDockUi?.refreshEntity?.();
+    StudioUi.cardEditorDockUi?.refreshEntity?.();
   }
   return renamed;
 }
@@ -967,7 +918,6 @@ function renderNameHint(def, sc = scoreCardEntry(def)) {
 // Rename all turns Auto-name on for every card. Before it, the owner may save the current names as a set;
 // Restore names puts back Default names (the repo's authored names) or a saved set, with Auto-name off.
 // Sets stay in the studio (local storage and the saved JSON config); Export never writes them.
-let selectedNameSetId = DEFAULT_NAME_SET_ID;
 
 function loadStoredNameSets() {
   try { state.nameSets = SortedNameSets(ValidNameSets(JSON.parse(localStorage.getItem(NAME_SETS_STORAGE_KEY) || '[]'))); } catch { state.nameSets = []; }
@@ -984,12 +934,12 @@ function nameSetById(id) {
 function renderNameSetsList() {
   const list = document.getElementById('restore-names-list');
   if (!list) return;
-  if (!nameSetById(selectedNameSetId)) selectedNameSetId = DEFAULT_NAME_SET_ID;
+  if (!nameSetById(StudioUi.selectedNameSetId)) StudioUi.selectedNameSetId = DEFAULT_NAME_SET_ID;
   const sets = [state.defaultNameSet, ...state.nameSets].filter(Boolean);
   list.innerHTML = sets.map((set) => {
     const id = esc(set.id);
     const remove = set.id === DEFAULT_NAME_SET_ID ? '' : `<button type="button" class="name-set-delete" data-name-set-delete="${id}" title="Delete this saved set" aria-label="${esc(`Delete ${set.label}`)}">×</button>`;
-    return `<label class="name-set-row"><input type="radio" name="name-set" value="${id}" ${set.id === selectedNameSetId ? 'checked' : ''} /><span>${esc(set.label)}</span>${remove}</label>`;
+    return `<label class="name-set-row"><input type="radio" name="name-set" value="${id}" ${set.id === StudioUi.selectedNameSetId ? 'checked' : ''} /><span>${esc(set.label)}</span>${remove}</label>`;
   }).join('');
 }
 
@@ -1212,7 +1162,7 @@ function finishRenameAllDialog() {
 }
 
 function restoreSelectedNameSet() {
-  const set = nameSetById(selectedNameSetId);
+  const set = nameSetById(StudioUi.selectedNameSetId);
   if (!set) return;
   pushHistory();
   const count = ApplyNameSet(state.cards, set);
@@ -1232,7 +1182,6 @@ function deleteNameSet(id) {
 // Save names / Save as / Load names (owner, 2026-11-24): card names as a JSON file. Save reuses the last file name;
 // Save as asks for a name. Both also add the names to Restore names. Load adds the file's names there and gives them
 // to the cards as one undo step.
-let lastNamesFileLabel = '';
 
 function downloadNameSet(set) {
   const blob = new Blob([JSON.stringify(NameSetFile(set), null, 2) + '\n'], { type: 'application/json' });
@@ -1245,7 +1194,7 @@ function downloadNameSet(set) {
 
 function saveNamesAs(label) {
   const set = CaptureNameSet(state.cards, label);
-  lastNamesFileLabel = set.label;
+  StudioUi.lastNamesFileLabel = set.label;
   // Saving under a name already in the list replaces that set, so repeated Saves keep one entry.
   state.nameSets = SortedNameSets([set, ...state.nameSets.filter((other) => other.label !== set.label)]);
   storeNameSets();
@@ -1254,13 +1203,13 @@ function saveNamesAs(label) {
 }
 
 function saveNames() {
-  if (!lastNamesFileLabel) { openSaveNamesAsDialog(); return; }
-  saveNamesAs(lastNamesFileLabel);
+  if (!StudioUi.lastNamesFileLabel) { openSaveNamesAsDialog(); return; }
+  saveNamesAs(StudioUi.lastNamesFileLabel);
 }
 
 function openSaveNamesAsDialog() {
   const dialog = document.getElementById('save-names-modal');
-  document.getElementById('save-names-label').value = lastNamesFileLabel || DefaultNameSetLabel();
+  document.getElementById('save-names-label').value = StudioUi.lastNamesFileLabel || DefaultNameSetLabel();
   dialog.returnValue = '';
   dialog.showModal();
 }
@@ -1279,8 +1228,8 @@ async function loadNamesFile(e) {
   state.nameSets = MergeNameSets(state.nameSets, sets);
   storeNameSets();
   const set = sets[0];
-  selectedNameSetId = set.id;
-  lastNamesFileLabel = set.label;
+  StudioUi.selectedNameSetId = set.id;
+  StudioUi.lastNamesFileLabel = set.label;
   renderNameSetsList();
   pushHistory();
   const count = ApplyNameSet(state.cards, set);
@@ -1313,7 +1262,7 @@ function wireNameSets() {
     document.getElementById('rename-all-modal').close('save');
   });
   const list = document.getElementById('restore-names-list');
-  list.addEventListener('change', (e) => { if (e.target.name === 'name-set') selectedNameSetId = e.target.value; });
+  list.addEventListener('change', (e) => { if (e.target.name === 'name-set') StudioUi.selectedNameSetId = e.target.value; });
   list.addEventListener('click', (e) => {
     const remove = e.target.closest('[data-name-set-delete]');
     if (!remove) return;
@@ -1582,8 +1531,8 @@ function updateCardTileInPlace(cardId) {
   renderCardWithLayers(def, tile.querySelector('.studio-card-stage'), sc);
   tile.querySelector('.studio-card-meta').innerHTML = tileMetaHtml(def, sc, shiftHtml);
   tile.classList.toggle('is-new-draft', Boolean(def._newDraft));
-  cardSelectionUi?.decorateTile(tile, def);
-  cardEditorDockUi?.decorateTile(tile, def);
+  StudioUi.cardSelectionUi?.decorateTile(tile, def);
+  StudioUi.cardEditorDockUi?.decorateTile(tile, def);
 }
 
 // Tile caption: the name on its own line, then CP, rank and act, the rank shift, and the stale-text marker.
@@ -1650,12 +1599,12 @@ function renderCardsGrid() {
     };
     tile.addEventListener('click', selectTile);
     tile.addEventListener('keydown', (e) => { if (e.target === tile && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectTile(); } });
-    cardSelectionUi?.decorateTile(tile, def);
-    cardEditorDockUi?.decorateTile(tile, def);
+    StudioUi.cardSelectionUi?.decorateTile(tile, def);
+    StudioUi.cardEditorDockUi?.decorateTile(tile, def);
     grid.appendChild(tile);
   }
-  cardSelectionUi?.refresh();
-  cardEditorDockUi?.refresh();
+  StudioUi.cardSelectionUi?.refresh();
+  StudioUi.cardEditorDockUi?.refresh();
   if (LOADING_SHOT_MODE !== 'loading') {
     setCardsLoading(false);
     trackCardsArtLoading(grid);
@@ -1680,16 +1629,15 @@ const activeEntities = CreateActiveEntities({
 });
 
 // View state for reload, under its own key. Writes start once boot has restored it.
-let workingContextReady = false;
 
 function saveWorkingContext()
 {
-  if (!workingContextReady)
+  if (!StudioUi.workingContextReady)
   {
     return;
   }
   WriteWorkingContext(localStorage, {
-    gallery: activeGallery,
+    gallery: StudioUi.activeGallery,
     cardId: state.selectedCardId,
     itemKey: state.selectedItemKey,
   });
@@ -1840,8 +1788,8 @@ function selectGalleryEntity(
   markActiveTile(kind, activeId);
   GalleryView[kind].renderInspector();
   renderArtTab();
-  deckListPanelUi?.refresh();
-  cardEditorDockUi?.refresh();
+  StudioUi.deckListPanelUi?.refresh();
+  StudioUi.cardEditorDockUi?.refresh();
   if (reveal)
   {
     revealActiveTile(kind);
@@ -1857,7 +1805,7 @@ function selectStudioCard(id, options = {})
     options,
   );
   const rendered = options.render !== false;
-  if (rendered && activeId && isNarrowLayout() && !cardEditorDockUi)
+  if (rendered && activeId && isNarrowLayout() && !StudioUi.cardEditorDockUi)
   {
     openInspectorSheet();
   }
@@ -1905,12 +1853,11 @@ function populateAddFeatureDropdown() {
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([k, v]) => [`tag:${k}`, `${v.label || k} (${k})`]),
   };
-  addFeatureGroups = groups;
+  StudioUi.addFeatureGroups = groups;
   renderAddFeatureOptions();
 }
 
 // The full Add Feature list, kept so the search box can rebuild the select with only the matches.
-let addFeatureGroups = {};
 
 // Every word a search can match: the label, the id, and the feature's description and score text.
 function addFeatureSearchText(value, label) {
@@ -1930,7 +1877,7 @@ function renderAddFeatureOptions({ pickBest = false } = {}) {
   const placeholder = document.createElement('option');
   placeholder.value = '';
   sel.appendChild(placeholder);
-  for (const [label, opts] of Object.entries(addFeatureGroups)) {
+  for (const [label, opts] of Object.entries(StudioUi.addFeatureGroups)) {
     total += opts.length;
     // Name or id matches list first, then matches found only in the description.
     const named = ([val, text]) => words.every((word) => `${text} ${val}`.toLowerCase().includes(word));
@@ -1970,10 +1917,10 @@ function renderInspector() {
     // No active card: clear the stale preview; never fall back to the first card.
     document.getElementById('inspector-card-preview').replaceChildren();
     document.getElementById('inspector-sheet-title').textContent = '';
-    cardEditorDockUi?.refresh();
+    StudioUi.cardEditorDockUi?.refresh();
     return;
   }
-  cardEditorDockUi?.refreshEntity?.();
+  StudioUi.cardEditorDockUi?.refreshEntity?.();
 
   renderCardWithLayers(def, document.getElementById('inspector-card-preview'));
   document.getElementById('inspector-sheet-title').textContent = def.name || '';
@@ -2276,9 +2223,9 @@ function cardMenuActions() {
   if (!def) return [];
   const added = isAddedCard(def), inGame = registries.cards.has(def.id);
   const openDecks = () => {
-    cardSelectionUi?.select([def.id], { replace: true });
+    StudioUi.cardSelectionUi?.select([def.id], { replace: true });
     setCustomizationView('decks');
-    deckListPanelUi?.element.querySelector('[data-deck-select]')?.focus();
+    StudioUi.deckListPanelUi?.element.querySelector('[data-deck-select]')?.focus();
   };
   return [
     { label: 'Duplicate', run: () => document.getElementById('btn-duplicate-card').click() },
@@ -2287,39 +2234,38 @@ function cardMenuActions() {
     { separator: true },
     { label: 'Add to deck…', run: openDecks },
     { label: 'Remove from deck…', run: openDecks },
-    { label: 'Rebalance…', run: () => studioToolsUi.openBalanceSelection([def.id]) },
+    { label: 'Rebalance…', run: () => StudioUi.studioToolsUi.openBalanceSelection([def.id]) },
     { separator: true },
     { label: 'Edit card art', run: () => setCustomizationView('design') },
     { label: 'View or edit JSON…', run: () => openCardJson(def.id) },
     { label: 'Export card JSON', hint: 'Download this card as an importable JSON file', run: () => downloadJsonFile(`${def.id}.json`, { name: def.name, cards: [Object.fromEntries(Object.entries(def).filter(([key]) => !key.startsWith('_')))] }) },
-    { label: 'Undock', enabled: cardEditorDockUi?.isDocked?.() !== false, run: () => cardEditorDockUi?.open?.() },
+    { label: 'Undock', enabled: StudioUi.cardEditorDockUi?.isDocked?.() !== false, run: () => StudioUi.cardEditorDockUi?.open?.() },
   ];
 }
 
 // View or edit one card as JSON. Applying goes through mutateSelectedCard, so it is one Undo step.
-let cardJsonDialog = null;
 function openCardJson(id) {
   const def = state.cards.find((card) => card.id === id);
   if (!def) return;
-  if (!cardJsonDialog) {
-    cardJsonDialog = document.createElement('dialog'); cardJsonDialog.id = 'card-json-dialog'; cardJsonDialog.className = 'card-json-dialog';
-    cardJsonDialog.setAttribute('aria-labelledby', 'card-json-title');
-    cardJsonDialog.innerHTML = `<h2 id="card-json-title"></h2>
+  if (!StudioUi.cardJsonDialog) {
+    StudioUi.cardJsonDialog = document.createElement('dialog'); StudioUi.cardJsonDialog.id = 'card-json-dialog'; StudioUi.cardJsonDialog.className = 'card-json-dialog';
+    StudioUi.cardJsonDialog.setAttribute('aria-labelledby', 'card-json-title');
+    StudioUi.cardJsonDialog.innerHTML = `<h2 id="card-json-title"></h2>
       <p class="studio-muted">Edits apply to this card only and can be undone. The card ID cannot change here.</p>
       <textarea id="card-json-text" spellcheck="false" aria-label="Card JSON"></textarea>
       <p id="card-json-error" class="card-json-error" role="alert"></p>
       <div class="card-json-actions"><button type="button" class="s-btn" data-json-copy>Copy</button><button type="button" class="s-btn" data-json-close>Close</button><button type="button" class="s-btn s-btn-primary" data-json-apply>Apply</button></div>`;
-    document.body.append(cardJsonDialog);
-    cardJsonDialog.querySelector('[data-json-close]').addEventListener('click', () => cardJsonDialog.close());
-    cardJsonDialog.querySelector('[data-json-copy]').addEventListener('click', () => navigator.clipboard?.writeText(cardJsonDialog.querySelector('#card-json-text').value).then(() => toast('Card JSON copied')));
-    cardJsonDialog.querySelector('[data-json-apply]').addEventListener('click', applyCardJson);
+    document.body.append(StudioUi.cardJsonDialog);
+    StudioUi.cardJsonDialog.querySelector('[data-json-close]').addEventListener('click', () => StudioUi.cardJsonDialog.close());
+    StudioUi.cardJsonDialog.querySelector('[data-json-copy]').addEventListener('click', () => navigator.clipboard?.writeText(StudioUi.cardJsonDialog.querySelector('#card-json-text').value).then(() => toast('Card JSON copied')));
+    StudioUi.cardJsonDialog.querySelector('[data-json-apply]').addEventListener('click', applyCardJson);
   }
   const visible = Object.fromEntries(Object.entries(def).filter(([key]) => !key.startsWith('_')));
-  cardJsonDialog.dataset.cardId = id;
-  cardJsonDialog.querySelector('#card-json-title').textContent = `${def.name || id} JSON`;
-  cardJsonDialog.querySelector('#card-json-text').value = JSON.stringify(visible, null, 2);
-  cardJsonDialog.querySelector('#card-json-error').textContent = '';
-  cardJsonDialog.showModal();
+  StudioUi.cardJsonDialog.dataset.cardId = id;
+  StudioUi.cardJsonDialog.querySelector('#card-json-title').textContent = `${def.name || id} JSON`;
+  StudioUi.cardJsonDialog.querySelector('#card-json-text').value = JSON.stringify(visible, null, 2);
+  StudioUi.cardJsonDialog.querySelector('#card-json-error').textContent = '';
+  StudioUi.cardJsonDialog.showModal();
 }
 
 // Shape checks the Studio's renderers rely on, reported before anything changes.
@@ -2336,9 +2282,9 @@ function cardJsonProblem(card) {
 }
 
 function applyCardJson() {
-  const id = cardJsonDialog.dataset.cardId, error = cardJsonDialog.querySelector('#card-json-error');
+  const id = StudioUi.cardJsonDialog.dataset.cardId, error = StudioUi.cardJsonDialog.querySelector('#card-json-error');
   let next;
-  try { next = JSON.parse(cardJsonDialog.querySelector('#card-json-text').value); } catch (err) { error.textContent = `Not valid JSON: ${err.message}`; return; }
+  try { next = JSON.parse(StudioUi.cardJsonDialog.querySelector('#card-json-text').value); } catch (err) { error.textContent = `Not valid JSON: ${err.message}`; return; }
   if (!next || typeof next !== 'object' || Array.isArray(next)) { error.textContent = 'The card must be one JSON object.'; return; }
   if (next.id !== id) { error.textContent = `Keep the card ID "${id}".`; return; }
   const problem = cardJsonProblem(next);
@@ -2378,7 +2324,7 @@ function applyCardJson() {
     error.textContent = `Not applied: ${err.message}`;
     return;
   }
-  cardJsonDialog.close();
+  StudioUi.cardJsonDialog.close();
   toast(`Applied JSON to "${next.name || id}"`);
 }
 
@@ -2901,7 +2847,7 @@ function renderWeights({ shifts = true } = {}) {
   updateWeightsToolbar();
   if (shifts) computeShiftCount();
   // The rows beside the card show the same staged values as this list.
-  if (cardEditorDockUi?.getView?.() === 'weights') cardEditorDockUi.refreshContextFields?.();
+  if (StudioUi.cardEditorDockUi?.getView?.() === 'weights') StudioUi.cardEditorDockUi.refreshContextFields?.();
 }
 
 // One weight row: label, the number box and its per / multiply / surcharge controls, reset and a worked example.
@@ -3124,7 +3070,7 @@ function renderCardDeckFields(container, def) {
     state.customDecks = next;
     saveDraft({ autoName: false });
     syncAllViews();
-    deckListPanelUi?.refresh();
+    StudioUi.deckListPanelUi?.refresh();
     toast(message);
   };
   // Listeners live on this list, which every render replaces, so they never pile up on the column.
@@ -3573,10 +3519,10 @@ function renderItemsGrid() {
     tile.appendChild(meta);
 
     tile.addEventListener('click', () => selectStudioItem(entry.key));
-    cardEditorDockUi?.decorateItemTile?.(tile, entry);
+    StudioUi.cardEditorDockUi?.decorateItemTile?.(tile, entry);
     grid.appendChild(tile);
   }
-  cardEditorDockUi?.refresh();
+  StudioUi.cardEditorDockUi?.refresh();
   setItemsLoading(false);
   finishGalleryRender(
     GalleryKind.Items,
@@ -3595,10 +3541,10 @@ function renderItemInspector() {
   {
     // No active item: the pane shows its empty state rather than the first item.
     document.getElementById('item-preview-host')?.replaceChildren();
-    cardEditorDockUi?.refresh();
+    StudioUi.cardEditorDockUi?.refresh();
     return;
   }
-  cardEditorDockUi?.refreshEntity?.();
+  StudioUi.cardEditorDockUi?.refreshEntity?.();
   populateItemTraitControls();
   const sc = scoreItemEntry(entry, state.scoring, state.itemRules);
 
@@ -3742,14 +3688,13 @@ function applyArtLayerInput(control, layer, isItems) {
 
 // The Design view's rows beside the card: each card art layer that applies to it, with Show and Opacity bound to
 // the layer (the same edit path as the Art layers list) and Edit to find it in that list.
-let artContextHold = false;
 function renderCardArtFields(container, def) {
   // While a row's control is in use (focused, or a pointer is down on it) the rows are kept, so an edit's
   // queued gallery refresh never rebuilds the slider under the pointer or takes keyboard focus away.
   const inUse = container.contains(document.activeElement) && document.activeElement.matches('input');
   const allLayers = state.artLayers.layers || [];
   // Undo or a reload replaces the layer list: then the rows are rebuilt even while in use, never left on stale layers.
-  if (container.firstChild && container.dataset.cardId === def.id && container.artLayersRef === allLayers && (artContextHold || inUse)) return true;
+  if (container.firstChild && container.dataset.cardId === def.id && container.artLayersRef === allLayers && (StudioUi.artContextHold || inUse)) return true;
   container.dataset.cardId = def.id; container.artLayersRef = allLayers;
   const layers = matchingCustomLayers(def, { includeDisabled: true });
   const list = document.createElement('div');
@@ -3784,8 +3729,8 @@ function renderCardArtFields(container, def) {
     mirrorArtListControls(idx, layer);
   });
   list.addEventListener('pointerdown', () => {
-    artContextHold = true;
-    window.addEventListener('pointerup', () => { artContextHold = false; }, { once: true });
+    StudioUi.artContextHold = true;
+    window.addEventListener('pointerup', () => { StudioUi.artContextHold = false; }, { once: true });
   });
   list.addEventListener('change', () => { historyPushed = false; renderCardsGrid(); });
   list.addEventListener('click', (e) => {
@@ -4395,7 +4340,7 @@ function discardSummaryHtml() {
 }
 
 async function revertToRepo() {
-  clearTimeout(draftTimer);
+  clearTimeout(StudioUi.draftTimer);
   try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch { /* storage unavailable */ }
   studioCardOverrides.clear();
   state.cards = buildCardList();
@@ -4453,19 +4398,10 @@ function fillSelect(select, values, allLabel = null) {
   select.value = keep ? previous : (allLabel ? 'all' : values[0] ?? '');
 }
 
-let studioToolsUi = null;
-let subclassCatalogUi = null;
-let studioSaveUi = null;
-let cardSelectionUi = null;
-let cardEditorDockUi = null;
-let deckListPanelUi = null;
-// The Cards and Items tabs set activeGallery, state.artTarget and the dock context together.
-let activeGallery = GalleryKind.Cards;
-let artGalleryFrame = null;
 
 function showGallery(kind)
 {
-  if (kind === activeGallery)
+  if (kind === StudioUi.activeGallery)
   {
     return;
   }
@@ -4512,9 +4448,9 @@ function restoreGalleryScroll(kind)
 }
 
 function refreshGalleryArtSoon() {
-  if (artGalleryFrame !== null) return;
-  artGalleryFrame = requestAnimationFrame(() => {
-    artGalleryFrame = null;
+  if (StudioUi.artGalleryFrame !== null) return;
+  StudioUi.artGalleryFrame = requestAnimationFrame(() => {
+    StudioUi.artGalleryFrame = null;
     if (state.artTarget === 'items') renderItemsGrid(); else renderCardsGrid();
   });
 }
@@ -4529,7 +4465,7 @@ function populateCardOptions() {
   fillSelect(document.getElementById('filter-class'), classes, 'All Classes');
   fillSelect(document.getElementById('edit-class'), classes);
   fillSelect(document.getElementById('edit-rarity'), rarities);
-  studioToolsUi?.populateDeckAndClassDropdowns();
+  StudioUi.studioToolsUi?.populateDeckAndClassDropdowns();
   const activeDeck = (state.customDecks || []).find((d) => d.isActiveDeckList);
   const poolText = activeDeck
     ? `Active deck: ${activeDeck.name} (${activeDeck.cardIds.length}) · ${state.cards.length} total`
@@ -4550,8 +4486,8 @@ function syncAllViews() {
   renderItemInspector();
   renderWeights();
   renderArtTab();
-  subclassCatalogUi?.refresh();
-  deckListPanelUi?.refresh();
+  StudioUi.subclassCatalogUi?.refresh();
+  StudioUi.deckListPanelUi?.refresh();
   // The sandbox hand's rank badges follow undo, redo, slot loads, imports and Revert too.
   if (state.sandbox.combat) renderSandbox();
 }
@@ -4638,28 +4574,28 @@ function setupMenus() {
 }
 
 function setCustomizationView(view) {
-  document.querySelector(`.studio-tab[data-tab="${activeGallery}"]`).click();
-  cardEditorDockUi?.setView(view);
+  document.querySelector(`.studio-tab[data-tab="${StudioUi.activeGallery}"]`).click();
+  StudioUi.cardEditorDockUi?.setView(view);
   // On narrow screens the pane is a panel of its own: show it, or the chosen view stays hidden.
-  cardEditorDockUi?.setPanel?.('editor');
-  if (cardEditorDockUi && !cardEditorDockUi.isDocked()) cardEditorDockUi.open?.();
+  StudioUi.cardEditorDockUi?.setPanel?.('editor');
+  if (StudioUi.cardEditorDockUi && !StudioUi.cardEditorDockUi.isDocked()) StudioUi.cardEditorDockUi.open?.();
 }
 
 function refreshCommandStates() {
-  const hasSelection = activeGallery === 'cards' && Boolean(cardSelectionUi?.selectedIds().length);
+  const hasSelection = StudioUi.activeGallery === 'cards' && Boolean(StudioUi.cardSelectionUi?.selectedIds().length);
   for (const id of ['menu-new-deck-selection', 'menu-clear-selection', 'menu-rename-selected', 'menu-remove-added', 'menu-balance-selected', 'menu-add-selected-deck', 'menu-remove-selected-deck']) {
     const button = document.getElementById(id); if (button) button.disabled = !hasSelection;
   }
   const selectVisible = document.getElementById('menu-select-visible');
-  if (selectVisible) selectVisible.disabled = activeGallery !== 'cards' || !getFilteredCards().length;
+  if (selectVisible) selectVisible.disabled = StudioUi.activeGallery !== 'cards' || !getFilteredCards().length;
   const quickBalance = document.getElementById('btn-quick-balance-cards');
   if (quickBalance) quickBalance.title = hasSelection ? 'Rebalance power for selected cards' : 'Rebalance power for cards';
   const quickRename = document.getElementById('btn-quick-rename-cards');
-  if (quickRename) quickRename.textContent = hasSelection ? `Generate names for ${cardSelectionUi.selectedIds().length} selected cards` : 'Generate names for all cards…';
+  if (quickRename) quickRename.textContent = hasSelection ? `Generate names for ${StudioUi.cardSelectionUi.selectedIds().length} selected cards` : 'Generate names for all cards…';
   const remove = document.getElementById('menu-remove-added');
-  if (remove && cardSelectionUi?.toolbar.querySelector('[data-selection-action="delete"]')?.disabled) remove.disabled = true;
+  if (remove && StudioUi.cardSelectionUi?.toolbar.querySelector('[data-selection-action="delete"]')?.disabled) remove.disabled = true;
   const rename = document.getElementById('menu-rename-current');
-  if (rename) rename.textContent = activeGallery === 'items' ? 'Rename item…' : 'Rename card…';
+  if (rename) rename.textContent = StudioUi.activeGallery === 'items' ? 'Rename item…' : 'Rename card…';
 }
 
 function setupStudioMenubar() {
@@ -4692,13 +4628,13 @@ function setupStudioMenubar() {
       // Focus goes back to the File heading, as Escape and the other menu commands do.
       closeMenus();
       document.getElementById(fileMenuHeadingId).focus();
-      studioSaveUi.save();
+      StudioUi.studioSaveUi.save();
     },
   );
   const studioSaveMenuItem = document.getElementById(studioSaveMenuId);
   studioSaveMenuItem.setAttribute(ariaKeyShortcutsAttribute, studioSaveShortcutAria);
   move('file', 'btn-new-card', 'New card');
-  command('file', 'menu-new-deck-selection', 'New deck from selected cards…', () => cardSelectionUi?.createDeckFromSelection());
+  command('file', 'menu-new-deck-selection', 'New deck from selected cards…', () => StudioUi.cardSelectionUi?.createDeckFromSelection());
   group('file', 'Subclass catalogs');
   command('file', 'menu-import-catalog', 'Import subclass catalog…', () => { document.getElementById('btn-subclass-lists').click(); document.getElementById('input-subclass-catalog').click(); });
   command('file', 'menu-export-catalog', 'Export subclass catalogs…', () => { document.getElementById('btn-subclass-lists').click(); document.getElementById('btn-subclass-download').focus(); });
@@ -4716,15 +4652,15 @@ function setupStudioMenubar() {
   move('edit', 'btn-undo', 'Undo'); move('edit', 'btn-redo', 'Redo');
   command('edit', 'menu-rename-current', 'Rename card…', () => {
     // The docked pane lives in the gallery panel; show it first when Sandbox or Effects is active.
-    document.querySelector(`.studio-tab[data-tab="${activeGallery}"]`)?.click();
-    if (activeGallery === 'items') cardEditorDockUi.editItem(state.selectedItemKey); else cardEditorDockUi.edit(state.selectedCardId);
-    const input = document.getElementById(activeGallery === 'items' ? 'item-edit-name' : 'edit-name'); input.focus(); input.select();
+    document.querySelector(`.studio-tab[data-tab="${StudioUi.activeGallery}"]`)?.click();
+    if (StudioUi.activeGallery === 'items') StudioUi.cardEditorDockUi.editItem(state.selectedItemKey); else StudioUi.cardEditorDockUi.edit(state.selectedCardId);
+    const input = document.getElementById(StudioUi.activeGallery === 'items' ? 'item-edit-name' : 'edit-name'); input.focus(); input.select();
   });
   group('edit', 'Card selection');
-  command('edit', 'menu-select-visible', 'Select visible cards', () => cardSelectionUi?.selectVisible());
-  command('edit', 'menu-clear-selection', 'Clear card selection', () => cardSelectionUi?.clear());
-  command('edit', 'menu-rename-selected', 'Rename selected cards…', () => cardSelectionUi?.renameSelected());
-  command('edit', 'menu-remove-added', 'Remove selected added cards…', () => cardSelectionUi?.removeAdded());
+  command('edit', 'menu-select-visible', 'Select visible cards', () => StudioUi.cardSelectionUi?.selectVisible());
+  command('edit', 'menu-clear-selection', 'Clear card selection', () => StudioUi.cardSelectionUi?.clear());
+  command('edit', 'menu-rename-selected', 'Rename selected cards…', () => StudioUi.cardSelectionUi?.renameSelected());
+  command('edit', 'menu-remove-added', 'Remove selected added cards…', () => StudioUi.cardSelectionUi?.removeAdded());
   move('edit', 'btn-rename-all', 'Generate names for all cards…'); move('edit', 'btn-rename-all-items', 'Generate names for all items'); move('edit', 'btn-restore-item-names', 'Restore item names');
   const restore = document.getElementById('btn-restore-names')?.closest('.studio-menu'); if (restore) { panel('edit').append(restore); document.getElementById('btn-restore-names').classList.add('menu-item'); }
   command('view', 'menu-view-cards', 'Cards', () => document.querySelector('.studio-tab[data-tab="cards"]').click());
@@ -4733,20 +4669,20 @@ function setupStudioMenubar() {
   command('view', 'menu-view-content', 'Game content', () => document.querySelector(contentTab).click());
   group('view', 'Customization pane');
   for (const [view, text] of [['properties', 'Properties'], ['design', 'Design and art layers'], ['weights', 'Weights'], ['decks', 'Deck lists']]) command('view', `menu-view-${view}`, text, () => setCustomizationView(view));
-  command('view', 'menu-view-dock', 'Dock customization pane', () => cardEditorDockUi?.setDocked(true));
-  command('view', 'menu-view-undock', 'Undock customization pane', () => { cardEditorDockUi?.setDocked(false); cardEditorDockUi?.open?.(); });
+  command('view', 'menu-view-dock', 'Dock customization pane', () => StudioUi.cardEditorDockUi?.setDocked(true));
+  command('view', 'menu-view-undock', 'Undock customization pane', () => { StudioUi.cardEditorDockUi?.setDocked(false); StudioUi.cardEditorDockUi?.open?.(); });
   group('view', 'Gallery'); command('view', 'menu-view-filters', 'Show or hide card filters', click('btn-filters'));
   command('view', 'menu-view-scale', 'Card size…', () => { setFiltersOpen(true); document.getElementById('card-scale-slider').focus(); });
   move('view', 'btn-collapse-all', 'Collapse sections'); move('view', 'btn-expand-all', 'Expand sections');
   group('tools', 'Cards');
-  command('tools', 'menu-balance-selected', 'Rebalance power for selected cards…', () => cardSelectionUi?.balanceSelected());
+  command('tools', 'menu-balance-selected', 'Rebalance power for selected cards…', () => StudioUi.cardSelectionUi?.balanceSelected());
   move('tools', 'btn-generate-cards', 'Generate card pool…'); move('tools', 'btn-subclass-lists', 'Generate subclass lists…');
   move('tools', 'btn-batch-generate-cards', 'Batch generate cards…'); move('tools', 'btn-auto-balance-cards', 'Rebalance power for cards…');
   group('tools', 'Items'); move('tools', 'btn-batch-generate-items', 'Batch generate items…'); move('tools', 'btn-auto-balance-items', 'Rebalance power for items…');
   group('tools', 'Lists'); move('tools', 'btn-open-decks', 'Deck lists…'); move('tools', 'btn-custom-decks', 'Manage decks and classes…');
   for (const [id, text] of [['menu-add-selected-deck', 'Add selected cards to a deck…'], ['menu-remove-selected-deck', 'Remove selected cards from a deck…']]) command('tools', id, text, () => {
     setCustomizationView('decks');
-    deckListPanelUi?.element.querySelector('[data-deck-select]')?.focus();
+    StudioUi.deckListPanelUi?.element.querySelector('[data-deck-select]')?.focus();
   });
   // These links use this checkout's verified origin; the menu performs no Git writes.
   for (const [id, label, href] of [['menu-git-repository', 'Open GitHub repository', 'https://github.com/cehinds/AshenSpire'], ['menu-git-pulls', 'Pull requests', 'https://github.com/cehinds/AshenSpire/pulls'], ['menu-git-history', 'Dev commit history', 'https://github.com/cehinds/AshenSpire/commits/dev/']]) {
@@ -4765,7 +4701,7 @@ function setupStudioMenubar() {
     deckLabel.append(document.getElementById(context === 'cards' ? 'filter-deck' : 'filter-item-deck'));
     document.querySelector(context === 'cards' ? '#filter-panel' : '#item-filters-modal .item-filter-fields').prepend(deckLabel);
     for (const [id, label, action] of [[`btn-quick-balance-${context}`, 'Rebalance', () => {
-      if (context === 'cards' && cardSelectionUi?.selectedIds().length) cardSelectionUi.balanceSelected();
+      if (context === 'cards' && StudioUi.cardSelectionUi?.selectedIds().length) StudioUi.cardSelectionUi.balanceSelected();
       else click(`btn-auto-balance-${context}`)();
     }]]) {
       const button = document.createElement('button'); button.id = id; button.type = 'button'; button.className = 's-btn gallery-quick-action'; button.textContent = label;
@@ -4778,7 +4714,7 @@ function setupStudioMenubar() {
         const options = document.createElement('div'); options.id = `quick-balance-menu-${context}`; options.className = 'studio-menu-panel is-right'; options.setAttribute('role', 'menu'); options.hidden = true;
         const rename = document.createElement('button'); rename.id = `btn-quick-rename-${context}`; rename.type = 'button'; rename.className = 'menu-item'; rename.setAttribute('role', 'menuitem'); rename.textContent = `Generate names for all ${context}${context === 'cards' ? '…' : ''}`;
         rename.addEventListener('click', () => {
-          const ids = context === 'cards' ? cardSelectionUi?.selectedIds() || [] : [];
+          const ids = context === 'cards' ? StudioUi.cardSelectionUi?.selectedIds() || [] : [];
           if (ids.length) autoNameSelectedCards([...ids]);
           else click(context === 'cards' ? 'btn-rename-all' : 'btn-rename-all-items')();
           if (!document.querySelector('dialog[open]')) caret.focus();
@@ -4826,7 +4762,7 @@ function setupShortcuts() {
       {
         return;
       }
-      studioSaveUi?.save();
+      StudioUi.studioSaveUi?.save();
       return;
     }
     // Inside a text field, leave undo to the browser so typing can be undone natively.
@@ -4930,9 +4866,8 @@ function setAllSectionsOpen(open) {
   toast(open ? 'Expanded all sections' : 'Collapsed all sections');
 }
 
-let sheetReturnCardId = null;
 function openInspectorSheet() {
-  sheetReturnCardId = state.selectedCardId;
+  StudioUi.sheetReturnCardId = state.selectedCardId;
   const def = selectedCardDef();
   document.getElementById('inspector-sheet-title').textContent = def?.name || '';
   document.body.classList.add('inspector-open');
@@ -4942,7 +4877,7 @@ function openInspectorSheet() {
 
 function closeInspectorSheet() {
   document.body.classList.remove('inspector-open');
-  const tile = sheetReturnCardId && document.querySelector(`.studio-card-tile[data-card-id="${CSS.escape(sheetReturnCardId)}"]`);
+  const tile = StudioUi.sheetReturnCardId && document.querySelector(`.studio-card-tile[data-card-id="${CSS.escape(StudioUi.sheetReturnCardId)}"]`);
   if (tile) {
     tile.scrollIntoView({ block: 'center' });
     tile.focus({ preventScroll: true });
@@ -4981,10 +4916,10 @@ function wireEvents() {
     btn.addEventListener('click', () => {
       const tab = btn.dataset.tab;
       if (tab === 'weights' || tab === 'art') {
-        document.querySelector(`.studio-tab[data-tab="${activeGallery}"]`).click();
-        cardEditorDockUi?.setView?.(tab === 'art' ? 'design' : 'weights');
+        document.querySelector(`.studio-tab[data-tab="${StudioUi.activeGallery}"]`).click();
+        StudioUi.cardEditorDockUi?.setView?.(tab === 'art' ? 'design' : 'weights');
         // Import and saved-settings flows land here; on narrow screens the pane must be shown too.
-        cardEditorDockUi?.setPanel?.('editor');
+        StudioUi.cardEditorDockUi?.setPanel?.('editor');
         if (tab === 'art') renderArtTab(); else renderWeights();
         return;
       }
@@ -4997,12 +4932,12 @@ function wireEvents() {
       document.querySelectorAll('.studio-tab').forEach((b) => { b.classList.toggle('is-active', b === btn); b.setAttribute('aria-selected', String(b === btn)); });
       document.querySelectorAll('.studio-main > .studio-panel').forEach((p) => p.classList.toggle('is-active', p.id === `tab-${tab}`));
       if (tab === 'cards' || tab === 'items') {
-        activeGallery = tab;
+        StudioUi.activeGallery = tab;
         for (const selector of document.querySelectorAll('.gallery-content-type')) selector.value = tab;
         state.artTarget = tab;
-        cardEditorDockUi?.setContext?.(tab);
+        StudioUi.cardEditorDockUi?.setContext?.(tab);
         renderArtTab();
-        deckListPanelUi?.refresh();
+        StudioUi.deckListPanelUi?.refresh();
         if (previousTab !== tab)
         {
           restoreGalleryScroll(tab);
@@ -5055,7 +4990,7 @@ function wireEvents() {
     state.cards.unshift(card);
     resetGalleryFilters(GalleryKind.Cards);
     document.querySelector('.studio-tab[data-tab="cards"]').click();
-    cardEditorDockUi?.setView('properties');
+    StudioUi.cardEditorDockUi?.setView('properties');
     renderCardsGrid();
     selectStudioCard(id, SelectionOptions.Reveal);
     animateCardInsertion(grid, id, { before });
@@ -5518,7 +5453,7 @@ function wireEvents() {
   document.querySelectorAll('[data-art-target]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const kind = ToGalleryKind(btn.dataset.artTarget);
-      if (kind !== activeGallery)
+      if (kind !== StudioUi.activeGallery)
       {
         showGallery(kind);
       }
@@ -5766,6 +5701,7 @@ async function boot() {
     }
     return;
   }
+  await LoadStudioModules();
   state.cards = buildCardList();
   const roster = buildItemRoster(contentBundle);
   state.items = roster.items;
@@ -5785,7 +5721,7 @@ async function boot() {
     if (ab) { state.abSlots.A = ab.A || null; state.abSlots.B = ab.B || null; }
   } catch { /* ignore */ }
 
-  studioSaveUi = InitStudioSaveUi({
+  StudioUi.studioSaveUi = InitStudioSaveUi({
     state,
     editedCards,
     removedCoreIds,
@@ -5804,7 +5740,7 @@ async function boot() {
   setupStudioMenubar();
   wireEvents();
   initGalleryZoom({ onCardsResize: () => requestAnimationFrame(() => document.querySelectorAll('#cards-grid .card').forEach(el => fitCardFace(el))) });
-  studioToolsUi = initStudioToolsModals({
+  StudioUi.studioToolsUi = initStudioToolsModals({
     state,
     isLocalServer,
     pushHistory,
@@ -5817,10 +5753,10 @@ async function boot() {
       if (manage || id !== 'all') {
         const filterDialogs = [...document.querySelectorAll('#card-filters-modal[open], #item-filters-modal[open]')];
         if (manage) for (const dialog of filterDialogs) dialog.close();
-        if (filterDialogs.length && !manage) cardEditorDockUi?.setView('decks');
+        if (filterDialogs.length && !manage) StudioUi.cardEditorDockUi?.setView('decks');
         else setCustomizationView('decks');
-        deckListPanelUi?.open(id);
-        if (!filterDialogs.length || manage) deckListPanelUi?.element.querySelector('[data-deck-select]')?.focus();
+        StudioUi.deckListPanelUi?.open(id);
+        if (!filterDialogs.length || manage) StudioUi.deckListPanelUi?.element.querySelector('[data-deck-select]')?.focus();
       }
     },
     toast,
@@ -5835,7 +5771,7 @@ async function boot() {
     selectCard: selectStudioCard,
     selectItem: selectStudioItem,
   });
-  subclassCatalogUi = initSubclassCatalogUi({
+  StudioUi.subclassCatalogUi = initSubclassCatalogUi({
     state,
     isLocalServer,
     pushHistory,
@@ -5846,40 +5782,40 @@ async function boot() {
     studioCardOverrides,
     selectCard: selectStudioCard,
   });
-  cardSelectionUi = initCardSelectionUi({ state, pushHistory, saveDraft, syncAllViews, toast, getFilteredCards, normalizeStudioCard,
+  StudioUi.cardSelectionUi = initCardSelectionUi({ state, pushHistory, saveDraft, syncAllViews, toast, getFilteredCards, normalizeStudioCard,
     prepareSubclassEdit: prepareCardEdit, applyAutoNames: autoNameSelectedCards,
-    openBalanceSelection: ids => studioToolsUi.openBalanceSelection(ids),
+    openBalanceSelection: ids => StudioUi.studioToolsUi.openBalanceSelection(ids),
     onCardsRemoved: ids => { for (const id of ids) { studioCardOverrides.delete(id); studioCardOverrides.delete(`${LIVE_ID_PREFIX}${id}`); } },
-    onSelectionChange: () => { deckListPanelUi?.refresh(); refreshCommandStates(); },
+    onSelectionChange: () => { StudioUi.deckListPanelUi?.refresh(); refreshCommandStates(); },
   });
-  deckListPanelUi = initDeckListPanel({ state, pushHistory, saveDraft, syncAllViews, toast,
-    getContext: () => activeGallery,
+  StudioUi.deckListPanelUi = initDeckListPanel({ state, pushHistory, saveDraft, syncAllViews, toast,
+    getContext: () => StudioUi.activeGallery,
     selectedItemKeys: () => state.selectedItemKey ? [state.selectedItemKey] : [],
-    selectionIds: () => cardSelectionUi.selectedIds(),
-    selectCards: (ids, options) => cardSelectionUi.select(ids, options),
+    selectionIds: () => StudioUi.cardSelectionUi.selectedIds(),
+    selectCards: (ids, options) => StudioUi.cardSelectionUi.select(ids, options),
     selectCard: id => { document.querySelector('.studio-tab[data-tab="cards"]').click(); selectStudioCard(id); },
     selectItem: key => { document.querySelector('.studio-tab[data-tab="items"]').click(); selectStudioItem(key); },
-    openDeckManager: () => studioToolsUi.openDecksModal(),
-    onOpen: () => { cardEditorDockUi?.setView('decks'); cardEditorDockUi?.setPanel?.('editor'); },
-    onRowSelect: () => cardEditorDockUi?.showProperties(),
+    openDeckManager: () => StudioUi.studioToolsUi.openDecksModal(),
+    onOpen: () => { StudioUi.cardEditorDockUi?.setView('decks'); StudioUi.cardEditorDockUi?.setPanel?.('editor'); },
+    onRowSelect: () => StudioUi.cardEditorDockUi?.showProperties(),
   });
-  cardEditorDockUi = initCardEditorDock({ state, selectCard: selectStudioCard, getCardActions: cardMenuActions, narrowQuery: NARROW_LAYOUT_QUERY,
+  StudioUi.cardEditorDockUi = initCardEditorDock({ state, selectCard: selectStudioCard, getCardActions: cardMenuActions, narrowQuery: NARROW_LAYOUT_QUERY,
     renameCard: () => { const input = document.getElementById('edit-name'); input.focus(); input.select(); },
-    balanceCard: id => studioToolsUi.openBalanceSelection([id]),
+    balanceCard: id => StudioUi.studioToolsUi.openBalanceSelection([id]),
     selectItem: selectStudioItem, getSelectedItemId: () => state.selectedItemKey,
     getSelectedItemName: key => state.items.find(item => item.key === key)?.name,
     renameItem: () => { const input = document.getElementById('item-edit-name'); input?.focus(); input?.select(); },
-    balanceItem: key => studioToolsUi.openBalanceItems([key]),
-    views: { design: document.getElementById('tab-art'), weights: document.getElementById('tab-weights'), decks: () => deckListPanelUi?.element },
+    balanceItem: key => StudioUi.studioToolsUi.openBalanceItems([key]),
+    views: { design: document.getElementById('tab-art'), weights: document.getElementById('tab-weights'), decks: () => StudioUi.deckListPanelUi?.element },
     renderContextFields,
     isHiddenByFilters,
     clearFilters: clearGalleryFilters,
     // A context change from inside the dock moves the gallery with it.
     onContextChange: kind => showGallery(kind),
-    onViewChange: view => { if (view === 'design') renderArtTab(); else if (view === 'weights') renderWeights(); else if (view === 'decks') deckListPanelUi?.refresh(); },
+    onViewChange: view => { if (view === 'design') renderArtTab(); else if (view === 'weights') renderWeights(); else if (view === 'decks') StudioUi.deckListPanelUi?.refresh(); },
   });
-  document.getElementById('btn-open-decks').addEventListener('click', () => { setCustomizationView('decks'); deckListPanelUi?.refresh(); });
-  document.getElementById('btn-custom-decks-items')?.addEventListener('click', () => studioToolsUi.openDecksModal());
+  document.getElementById('btn-open-decks').addEventListener('click', () => { setCustomizationView('decks'); StudioUi.deckListPanelUi?.refresh(); });
+  document.getElementById('btn-custom-decks-items')?.addEventListener('click', () => StudioUi.studioToolsUi.openDecksModal());
 
   // Web mode (GitHub Pages): nothing can be written to the repo, so the repo controls go and
   // Download JSON in the More menu is how work leaves the studio.
@@ -5893,15 +5829,15 @@ async function boot() {
   state.coreCardIds = state.cards.map((c) => c.id);
   state.coreShape = MeasurePoolShape(state.cards, { rankOf: (c) => state.baselineRanks[c.id] ?? 0, scoring: state.repoScoring });
   // The Studio's own saved files load after the game content and before the draft.
-  await studioSaveUi.loadSavedFiles();
+  await StudioUi.studioSaveUi.loadSavedFiles();
 
   // Restore local draft temp copy if present. Everything is checked first; state changes only after.
   let restoredDraft = false;
   try {
     const draft = JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) || 'null');
     if (draft?.scoring && ValidateScoringConfig(draft.scoring).length === 0) {
-      await studioSaveUi.reconcileDraft(draft);
-      studioSaveUi.applySavedFiles({ draftApplies: true });
+      await StudioUi.studioSaveUi.reconcileDraft(draft);
+      StudioUi.studioSaveUi.applySavedFiles({ draftApplies: true });
       const draftArtLayers = Array.isArray(draft.artLayers?.layers) ? draft.artLayers : null;
       const draftCards = (Array.isArray(draft.customCards) ? draft.customCards : [])
         .filter((card) => card && typeof card === 'object' && !Array.isArray(card) && typeof card.id === 'string' && card.id);
@@ -5942,7 +5878,7 @@ async function boot() {
       mergeStudioCards(draftCards, draftRemovedIds);
       syncAllViews();
       refreshDirtyStatus();
-      if (isDirty() && !studioSaveUi.hasStatus())
+      if (isDirty() && !StudioUi.studioSaveUi.hasStatus())
       {
         document.getElementById(draftStatusId).textContent = restoredDraftText;
       }
@@ -5951,7 +5887,7 @@ async function boot() {
   } catch { /* ignore */ }
   if (!restoredDraft)
   {
-    studioSaveUi.applySavedFiles({ draftApplies: false });
+    StudioUi.studioSaveUi.applySavedFiles({ draftApplies: false });
     syncAllViews();
     refreshDirtyStatus();
   }
@@ -5964,7 +5900,7 @@ function restoreWorkingContext()
 {
   const saved = ReadWorkingContext(localStorage);
   const defaults = {
-    gallery: activeGallery,
+    gallery: StudioUi.activeGallery,
     cardId: state.selectedCardId ?? state.cards[0]?.id,
     itemKey: state.selectedItemKey ?? state.items[0]?.key,
   };
@@ -5979,7 +5915,7 @@ function restoreWorkingContext()
   );
   selectStudioItem(itemKey);
   selectStudioCard(cardId);
-  if (gallery !== activeGallery)
+  if (gallery !== StudioUi.activeGallery)
   {
     showGallery(gallery);
   }
@@ -5987,7 +5923,7 @@ function restoreWorkingContext()
   {
     revealActiveTile(gallery);
   }
-  workingContextReady = true;
+  StudioUi.workingContextReady = true;
   saveWorkingContext();
 }
 

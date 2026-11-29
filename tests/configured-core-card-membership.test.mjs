@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { StudioFunction } from './helpers/score-studio-source.mjs';
 import { buildTable, measureCards } from '../tools/combat-power-report.mjs';
 import { configuredCustomCardIds, holdable, registries, shipped } from '../tools/lib/cardBudgetMeasure.mjs';
 import { filterMembership } from '../tools/score-studio/deckCatalog.js';
@@ -32,22 +32,19 @@ test('a configured nonstarter custom card is scored and belongs to its class sur
 });
 
 test('the fresh Studio list includes configured custom cards once and restores a draft by replacing their IDs', () => {
-  const source = readFileSync(new URL('../tools/score-studio/studio.js', import.meta.url), 'utf8');
-  const start = source.indexOf('function buildCardList()');
-  const end = source.indexOf('\nasync function boot()', start);
-  assert.ok(start > 0 && end > start);
+  const buildCardListSource = StudioFunction('buildCardList').body;
   const legacy = { id: 'legacy.unrelated', name: 'Unrelated legacy card', class: 'starseer' };
   const authoring = { id: placeholder, name: 'Authoring-only placeholder', class: 'starseer' };
   const studioRegistries = { cards: { all: () => [...registries.cards.all(), legacy, authoring] } };
-  const cards = new Function('registries', 'configuredCustomCardIds', 'clone', source.slice(start, end) + '\nreturn buildCardList();')(studioRegistries, configuredCustomCardIds, structuredClone);
+  const cards = new Function('registries', 'configuredCustomCardIds', 'clone', buildCardListSource + '\nreturn buildCardList();')(studioRegistries, configuredCustomCardIds, structuredClone);
   assert.equal(cards.filter(card => card.id === smash).length, 1);
   assert.equal(cards.some(card => card.id === placeholder || card.id === legacy.id || card.id === excludedLegacy), false);
   const state = { cards };
-  const restoreStart = source.indexOf('function mergeStudioCards(');
-  const restoreEnd = source.indexOf('\n}', restoreStart) + 2;
-  assert.ok(restoreStart > 0 && restoreEnd > restoreStart);
+  const mergeBody = StudioFunction('mergeStudioCards').body;
+  const mergeEnd = mergeBody.indexOf('\n}') + 2;
+  assert.ok(mergeEnd > 2);
   const edited = { ...cards.find(card => card.id === smash), name: 'Edited Arcane Smash' };
-  const mergeSource = source.slice(restoreStart, restoreEnd) + '\nmergeStudioCards(draftCards, []);';
+  const mergeSource = mergeBody.slice(0, mergeEnd) + '\nmergeStudioCards(draftCards, []);';
   new Function('state', 'draftCards', mergeSource)(state, [edited]);
   assert.equal(state.cards.filter(card => card.id === smash).length, 1);
   assert.equal(state.cards.find(card => card.id === smash).name, edited.name);

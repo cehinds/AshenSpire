@@ -448,38 +448,17 @@ test(
   }),
 );
 
-// Static routing checks on the composition root.
-// studio.js boots the page on import, so these read its source.
+// Static routing checks on the modules the composition root hands context to.
+// The composition root's own pins live in fixtures/score-studio-source-contracts.json.
 function source(name)
 {
   return readFileSync(new URL(`../tools/score-studio/${name}`, import.meta.url), 'utf8');
 }
 
-function body(sourceText, name)
-{
-  const start = sourceText.indexOf(`function ${name}(`);
-  assert.ok(start >= 0, `${name} exists`);
-  const nextFunction = sourceText.indexOf('\nfunction ', start + 1);
-  const nextAsyncFunction = sourceText.indexOf('\nasync function ', start + 1);
-  const ends = [
-    nextFunction,
-    nextAsyncFunction,
-    sourceText.length,
-  ].filter(index => index > start);
-  return sourceText.slice(start, Math.min(...ends));
-}
-
-// One pattern from consecutive parts, so a long source pattern reads piece by piece.
-function joinedPattern(...parts)
-{
-  return new RegExp(parts.map(part => part.source).join(''));
-}
-
-function assertNoDirectActiveWrites()
+test('every writer of the active card and item goes through the two setters', () =>
 {
   const writes = /state\.selected(CardId|ItemKey)\s*=(?!=)/;
   const writerFiles = [
-    'studio.js',
     'studioToolsModal.js',
     'subclassCatalog.js',
     'cardSelection.js',
@@ -494,120 +473,16 @@ function assertNoDirectActiveWrites()
       `${file} writes the active entity only through the setters`,
     );
   }
-}
-
-function assertSelectorsUseSetters(studio)
-{
-  assert.match(body(studio, 'selectStudioCard'), /selectGalleryEntity\(\s*GalleryKind\.Cards,/);
-  assert.match(body(studio, 'selectStudioItem'), /selectGalleryEntity\(\s*GalleryKind\.Items,/);
-  assert.match(body(studio, 'selectGalleryEntity'), /activeEntities\.set\(kind,/);
-  for (const name of [
-    'selectStudioCard',
-    'selectStudioItem',
-    'selectGalleryEntity',
-  ])
-  {
-    assert.doesNotMatch(
-      body(studio, name),
-      /syncAllViews/,
-      `${name} never rebuilds every view`,
-    );
-  }
-  assert.match(
-    body(studio, 'syncAllViews'),
-    /activeEntities\.reconcile\(\)/,
-    'content changes reconcile through the setters',
-  );
-}
-
-// The Design picker and target route through the setter and the gallery tabs.
-function assertPickersUseSetters(studio)
-{
-  const pickerListener = /getElementById\(ART_PREVIEW_SELECT_ID\)\.addEventListener\(CHANGE_EVENT/;
-  const pickerSelectsThroughSetter = joinedPattern(
-    pickerListener,
-    /[\s\S]{0,200}/,
-    /selectStudio(Item|Card)\(event\.target\.value/,
-  );
-  assert.match(studio, /const ART_PREVIEW_SELECT_ID = 'art-preview-card-select';/);
-  assert.match(studio, pickerSelectsThroughSetter);
-  assert.match(studio, /data-art-target[\s\S]{0,300}showGallery\(kind\)/);
   assert.match(source('studioToolsModal.js'), /ctx\.selectCard\(state\.cards\[0\]\.id/);
   assert.match(source('studioToolsModal.js'), /ctx\.selectItem\(state\.items\[0\]\.key/);
   assert.match(source('subclassCatalog.js'), /ctx\.selectCard\(list\.cardIds\[0\]/);
-}
+});
 
-test('every writer of the active card and item goes through the two setters', () =>
+test('view state stays out of the tools modal bundles', () =>
 {
-  assertNoDirectActiveWrites();
-  const studio = source('studio.js');
-  assert.equal(
-    studio.match(/state\.artTarget\s*=(?!=)/g)?.length,
-    1,
-    'artTarget is set in one place, with activeGallery and the dock context',
+  assert.doesNotMatch(
+    source('studioToolsModal.js'),
+    /scoreStudioWorkingContext/,
+    'studioToolsModal.js does not spell the view-state key itself',
   );
-  assertSelectorsUseSetters(studio);
-  assertPickersUseSetters(studio);
 });
-
-test('no silent first-card fallback in the inspectors, the preview, undo or revert', () =>
-{
-  const studio = source('studio.js');
-  const viewFunctions = [
-    'renderInspector',
-    'renderItemInspector',
-    'renderArtPreviewOnly',
-    'restoreSnapshot',
-    'revertToRepo',
-  ];
-  for (const name of viewFunctions)
-  {
-    assert.doesNotMatch(
-      body(studio, name),
-      /state\.(cards|items)\[0\]/,
-      `${name} never falls back to the first entity`,
-    );
-  }
-  const pickerFunctions = [
-    'renderArtTab',
-    'renderArtPicker',
-  ];
-  for (const name of pickerFunctions)
-  {
-    assert.doesNotMatch(
-      body(studio, name),
-      /state\.(cards|items)\[0\]/,
-      `${name}: the picker follows the active entity`,
-    );
-  }
-});
-
-test(
-  'edit bursts end on entity change and view state stays out of snapshots, the draft and bundles',
-  () =>
-  {
-    const studio = source('studio.js');
-    const endsBurstsOnChange = joinedPattern(
-      /CreateActiveEntities\(\{\s*state,/,
-      /\s*onChange: \(\) =>\s*\{\s*editBursts\.endAll\(\);/,
-    );
-    assert.match(studio, endsBurstsOnChange);
-    assert.match(body(studio, 'createEditBurst'), /editBursts\.create\(\)/);
-    for (const name of ['snapshotState', 'writeDraftNow'])
-    {
-      assert.doesNotMatch(
-        body(studio, name),
-        /selectedCardId|selectedItemKey|activeGallery|WorkingContext/,
-        `${name} holds content only`,
-      );
-    }
-    for (const file of ['studioToolsModal.js', 'studio.js'])
-    {
-      assert.doesNotMatch(
-        source(file),
-        /scoreStudioWorkingContext/,
-        `${file} does not spell the view-state key itself`,
-      );
-    }
-  },
-);
