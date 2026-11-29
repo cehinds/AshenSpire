@@ -1146,6 +1146,68 @@
       ]
     },
     {
+      "id": "preventionRules",
+      "label": "Invulnerability and Evade",
+      "file": "content/source/combatExpansionMatchups.json",
+      "entries": [
+        {
+          "path": "prevention",
+          "label": "Invulnerability and Evade"
+        }
+      ],
+      "fields": [
+        {
+          "path": "order",
+          "label": "Spend order",
+          "type": "select",
+          "from": {
+            "file": "content/source/combatExpansionMatchups.json",
+            "path": "prevention.choices.order"
+          },
+          "hint": "evadeFirst: Evade tries each hit first and Invulnerability is kept. preventionFirst: Invulnerability or Decoy is spent first and Evade is kept."
+        },
+        {
+          "path": "spend.invulnerability",
+          "label": "Invulnerability spend",
+          "type": "select",
+          "from": {
+            "file": "content/source/combatExpansionMatchups.json",
+            "path": "prevention.choices.spend"
+          },
+          "hint": "perHit: one stack for each hit it blocks. perAction: one stack blocks every hit of a card or move."
+        },
+        {
+          "path": "spend.decoy",
+          "label": "Decoy spend",
+          "type": "select",
+          "from": {
+            "file": "content/source/combatExpansionMatchups.json",
+            "path": "prevention.choices.spend"
+          },
+          "hint": "perHit: one stack for each Near or Far hit it blocks. perAction: one stack blocks the whole action."
+        }
+      ]
+    },
+    {
+      "id": "counterEvadedHits",
+      "label": "Counter and Evade",
+      "file": "content/source/combatExpansionMatchups.json",
+      "entries": [
+        {
+          "path": "counter",
+          "label": "Counter and Evade"
+        }
+      ],
+      "fields": [
+        {
+          "path": "answerEvadedHits",
+          "label": "Answer evaded hits",
+          "type": "boolean",
+          "hint": "In a Core attack that still lands, on: a Counter answers the hits Evade took too. Off: only the hits that landed. A hit Invulnerability or Decoy took never answers."
+        }
+      ]
+    },
+    {
       "id": "cardCharge",
       "label": "Card costs",
       "file": "content/source/balanceCardCharge.json",
@@ -1391,68 +1453,6 @@
           "type": "map",
           "valueType": "text",
           "hint": "Checked item name to the reason it is off."
-        }
-      ]
-    },
-    {
-      "id": "preventionRules",
-      "label": "Invulnerability and Evade",
-      "file": "content/source/combatExpansionMatchups.json",
-      "entries": [
-        {
-          "path": "prevention",
-          "label": "Invulnerability and Evade"
-        }
-      ],
-      "fields": [
-        {
-          "path": "order",
-          "label": "Spend order",
-          "type": "select",
-          "from": {
-            "file": "content/source/combatExpansionMatchups.json",
-            "path": "prevention.choices.order"
-          },
-          "hint": "evadeFirst: Evade tries each hit first and Invulnerability is kept. preventionFirst: Invulnerability or Decoy is spent first and Evade is kept."
-        },
-        {
-          "path": "spend.invulnerability",
-          "label": "Invulnerability spend",
-          "type": "select",
-          "from": {
-            "file": "content/source/combatExpansionMatchups.json",
-            "path": "prevention.choices.spend"
-          },
-          "hint": "perHit: one stack for each hit it blocks. perAction: one stack blocks every hit of a card or move."
-        },
-        {
-          "path": "spend.decoy",
-          "label": "Decoy spend",
-          "type": "select",
-          "from": {
-            "file": "content/source/combatExpansionMatchups.json",
-            "path": "prevention.choices.spend"
-          },
-          "hint": "perHit: one stack for each Near or Far hit it blocks. perAction: one stack blocks the whole action."
-        }
-      ]
-    },
-    {
-      "id": "counterEvadedHits",
-      "label": "Counter and Evade",
-      "file": "content/source/combatExpansionMatchups.json",
-      "entries": [
-        {
-          "path": "counter",
-          "label": "Counter and Evade"
-        }
-      ],
-      "fields": [
-        {
-          "path": "answerEvadedHits",
-          "label": "Answer evaded hits",
-          "type": "boolean",
-          "hint": "In a Core attack that still lands, on: a Counter answers the hits Evade took too. Off: only the hits that landed. A hit Invulnerability or Decoy took never answers."
         }
       ]
     }
