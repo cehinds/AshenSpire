@@ -160,9 +160,15 @@ export function EffectiveSmashGuardRules(fixCoreRulesObj = null, ctx = null) {
 }
 
 // Owner, 2026-11-29: with Poise off, a Block-break bonus does not apply when the rule says it needs Poise.
-function BlockBreakNeedsPoise(rule, ctx)
+/** True when a hit's Block-break bonus applies under the rules and profile of `ctx`. */
+export function BlockBreakBonusActive(ctx = null)
 {
-  return rule?.requiresPoise === true && !PoiseEnabled(ctx);
+  const rule = MechanicRule('blockBreak', ctx);
+  if (rule && rule.enabled === false)
+  {
+    return false;
+  }
+  return rule?.requiresPoise !== true || PoiseEnabled(ctx);
 }
 
 /**
@@ -170,9 +176,7 @@ function BlockBreakNeedsPoise(rule, ctx)
  * Reads explicit `carrier.breakBlock` / `carrier.blockBreak` (if > 0) or derives from `smashRule.mode` (`"flatBreak"` | `"both"`).
  */
 export function EffectiveBlockBreakAmount(carrier, rawAmount = 0, smashRule = null, ctx = null) {
-  const rule = MechanicRule('blockBreak', ctx);
-  if (rule && rule.enabled === false) return 0;
-  if (BlockBreakNeedsPoise(rule, ctx)) return 0;
+  if (!BlockBreakBonusActive(ctx)) return 0;
   const explicit = Number(carrier?.breakBlock ?? carrier?.blockBreak);
   if (Number.isFinite(explicit) && explicit > 0) return Math.floor(explicit);
   if (smashRule && (smashRule.mode === 'flatBreak' || smashRule.mode === 'both') && smashRule.flatBreak) {

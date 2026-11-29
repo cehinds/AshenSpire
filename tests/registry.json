@@ -4232,6 +4232,8 @@
       "$note": "",
       "on": true,
       "tests": {
+        "Codex Smashes keep a supported cost, an agreed face cost and one damage effect": true,
+        "Codex Smashes break their damage in Block only while the break bonus is on": true,
         "Codex Smashes pay one Stamina more than the matching Attack damage tier": true,
         "every Codex deck and phase reserve stays affordable with optional modules disabled": true,
         "Core projects the repriced Smash costs and damage into real enemy moves": true
@@ -18015,6 +18017,7 @@
       "on": true,
       "tests": {
         "Break 8 Block, Deal 8 against 10 Block: Block 10 -> 2, then 2 absorbed and 6 HP lost": true,
+        "with Poise off the Block-break bonus does not apply (owner, 2026-11-29)": true,
         "the break never takes more Block than the target has": true,
         "an evaded Smash breaks nothing and deals nothing": true,
         "breakPoise removes that much Poise on top of the hit": true,
