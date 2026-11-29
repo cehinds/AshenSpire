@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Armoury, Merchant and Shrine panels and card-face damage, merge train** ([#3087](https://github.com/cehinds/AshenSpire/pull/3087), `0.7.5.235`). Lands #3076, #3073 and #3084 together.
+- **Armoury, Merchant and Shrine panels and card-face damage, merge train** ([#3087](https://github.com/cehinds/AshenSpire/pull/3087), `0.7.5.237`). Lands #3076, #3073 and #3084 together.
 - **Tighter Armoury and Character tabs** ([#3076](https://github.com/cehinds/AshenSpire/pull/3076), `0.7.5.235`). Replace and Unequip now sit on the same line as the item name. A missing portrait no longer leaves an empty box, and both tabs shrink to fit.
 - **Tighter Merchant and Shrine** ([#3073](https://github.com/cehinds/AshenSpire/pull/3073), `0.7.5.235`). The Merchant tabs sit right under the offers and fit one row on a phone. The Shrine panel is only as tall as its options, with the status beside the title.
 - **Necrotic card faces match the hit** ([#3084](https://github.com/cehinds/AshenSpire/pull/3084), `0.7.5.235`). View Deck and card faces now apply the Necrotic damage cut, so Blight Touch reads what it deals. In a fight, your stance and an enemy weakness can still raise the hand number.
