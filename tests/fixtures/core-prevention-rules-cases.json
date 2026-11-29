@@ -1,0 +1,136 @@
+{
+  "$note": "Both values of each prevention setting (combatExpansionMatchups.json prevention), live and in previews, under the Core profile.",
+  "profile": {
+    "formatVersion": 1,
+    "core": "ashen.core@2.0.0",
+    "modules": {}
+  },
+  "unlockedRunIds": [
+    "a",
+    "b",
+    "c"
+  ],
+  "classId": "reaver",
+  "seed": 511,
+  "enemyId": "wanderingSoldier",
+  "status": "invulnerability",
+  "evadeStatus": "evade",
+  "amount": 5,
+  "profileOfHit": {
+    "camp": "physical",
+    "maneuver": "attack",
+    "range": "melee",
+    "targeting": "single"
+  },
+  "rules": {
+    "evadeFirstPerHit": {
+      "order": "evadeFirst",
+      "spend": {
+        "invulnerability": "perHit",
+        "decoy": "perAction"
+      }
+    },
+    "evadeFirstPerAction": {
+      "order": "evadeFirst",
+      "spend": {
+        "invulnerability": "perAction",
+        "decoy": "perAction"
+      }
+    },
+    "preventionFirstPerHit": {
+      "order": "preventionFirst",
+      "spend": {
+        "invulnerability": "perHit",
+        "decoy": "perAction"
+      }
+    }
+  },
+  "cases": [
+    {
+      "$note": "Per hit, enough stacks: every hit is blocked and each spends one.",
+      "id": "perHitThreeHitsFiveStacks",
+      "rules": "evadeFirstPerHit",
+      "hits": 3,
+      "stacks": 5,
+      "evade": 0,
+      "landed": [
+        false,
+        false,
+        false
+      ],
+      "stacksSpent": 3,
+      "evadeSpent": 0
+    },
+    {
+      "$note": "Per hit, one stack: the first hit is blocked and the other two land.",
+      "id": "perHitThreeHitsOneStack",
+      "rules": "evadeFirstPerHit",
+      "hits": 3,
+      "stacks": 1,
+      "evade": 0,
+      "landed": [
+        false,
+        true,
+        true
+      ],
+      "stacksSpent": 1,
+      "evadeSpent": 0
+    },
+    {
+      "$note": "Per action, enough stacks: one stack blocks every hit.",
+      "id": "perActionThreeHitsFiveStacks",
+      "rules": "evadeFirstPerAction",
+      "hits": 3,
+      "stacks": 5,
+      "evade": 0,
+      "landed": [
+        false,
+        false,
+        false
+      ],
+      "stacksSpent": 1,
+      "evadeSpent": 0
+    },
+    {
+      "$note": "Per action, one stack: that stack still blocks every hit.",
+      "id": "perActionThreeHitsOneStack",
+      "rules": "evadeFirstPerAction",
+      "hits": 3,
+      "stacks": 1,
+      "evade": 0,
+      "landed": [
+        false,
+        false,
+        false
+      ],
+      "stacksSpent": 1,
+      "evadeSpent": 0
+    },
+    {
+      "$note": "Evade first, both held: Evade takes the hit and Invulnerability is kept.",
+      "id": "evadeFirstBothHeld",
+      "rules": "evadeFirstPerHit",
+      "hits": 1,
+      "stacks": 5,
+      "evade": 1,
+      "landed": [
+        false
+      ],
+      "stacksSpent": 0,
+      "evadeSpent": 1
+    },
+    {
+      "$note": "Prevention first, both held: Invulnerability takes the hit and Evade is kept.",
+      "id": "preventionFirstBothHeld",
+      "rules": "preventionFirstPerHit",
+      "hits": 1,
+      "stacks": 5,
+      "evade": 1,
+      "landed": [
+        false
+      ],
+      "stacksSpent": 1,
+      "evadeSpent": 0
+    }
+  ]
+}
