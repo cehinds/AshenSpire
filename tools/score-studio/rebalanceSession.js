@@ -271,7 +271,7 @@ export class RebalanceSession
     }
 }
 
-/** Validate and normalize every replacement before taking one undo point and committing exact changed IDs. */
+// Checks every replacement first, then takes one undo point and commits only the changed ids.
 export function applyRebalanceSession(
     session,
     state,

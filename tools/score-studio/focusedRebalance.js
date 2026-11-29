@@ -87,7 +87,7 @@ function measuredCpText(metrics, settings)
     );
 }
 
-/** Dynamic UI choices come only from the existing scored status catalog. */
+// Dynamic UI choices come only from the existing scored status catalog.
 export function focusedEffectOptions(scoring = defaultScoring)
 {
     const labels = {
@@ -233,7 +233,7 @@ function settingsFor(entry, settings, metrics, scoring)
     return { rank, rarity, band, targetCp, errors, rand };
 }
 
-/** Return actionable gate failures using the candidate's measured rank. */
+// Returns actionable gate failures, using the candidate's measured rank.
 export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
 {
     card = ProjectCardMechanicalValues(card).card;
@@ -262,8 +262,8 @@ export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
         {
             return Math.max(0, constant);
         }
-        // An authored explicit max is a proven bound. Unbounded actor-dependent
-        // formulas cannot be certified against a finite static tier ceiling.
+        // An authored explicit max is a proven bound.
+        // Actor-dependent formulas cannot be certified against a static tier ceiling.
         return number(value?.max) ? Math.max(0, value.max) : Infinity;
     };
     const payloads = [
@@ -372,8 +372,8 @@ export function focusedCardConstraints(card, metrics, scoring = defaultScoring)
 
 function rider(card, id, seed, scoring)
 {
-    // Generate the existing portable rider, then compose it with this card's
-    // authored primary. High rank prevents the materializer dropping a rider.
+    // Generate the portable rider, then compose it with this card's authored primary.
+    // A high rank stops the materializer dropping the rider.
     const generated = GenerateCard(
         {
             rank: Math.min(5, scoring.rank.maxRank),
@@ -625,7 +625,7 @@ function scaleChoice(card)
     return null;
 }
 
-/** Both entry points share preparation, candidate order, and final reports. */
+// Both entry points share preparation, candidate order and final reports.
 export function rebalanceCard(original, settings = {}, options = {})
 {
     const flow = rebalanceCardFlow(original, settings, options);
@@ -669,8 +669,8 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
     {
         base.rarity = context.rarity;
         const shapeChanged = preferredShape(base, settings, context, scoring, errors, warnings);
-        // Structural school/status gates cannot be solved by changing numbers or
-        // costs. Stop before hundreds of combat previews for an impossible tier.
+        // School and status gates cannot be solved by changing numbers or costs.
+        // Stop before running hundreds of combat previews for an impossible tier.
         errors.push(...requestedMechanicGates(base, context.rank, scoring));
         if (!errors.length)
         {

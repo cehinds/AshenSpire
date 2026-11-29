@@ -381,7 +381,8 @@ export function initFocusedRebalanceUi(ctx)
                             scoring: state.scoring,
                             shouldCancel: () => !job.isCurrent(),
                             yieldToUi: job.yieldToUi,
-                            // Authored originals keep their real opening projection; every detached candidate uses its edited definition.
+                            // Authored originals keep their opening projection.
+                            // Detached candidates use their edited definitions.
                             faceOf: def =>
                                 ctx.deriveFaceFromDef(def === entry ? clone(def) : stagedCard(def)),
                         }),
