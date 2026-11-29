@@ -232,7 +232,7 @@ const COMPATIBLE_HOST_RUNTIMES = new Set([
   // The feature files (content/source/features/) join the runtime inputs; no rule changed.
   'sha256:03f00b34700d93bf9f42fd5558aa141515fa94f45657c5c045ad9a24cb1c60c7',
   // Each feature's engine/mechanics folder is generated from its feature file; no rule changed.
-  'sha256:962c85bc18c47afbccfb64caecab744be6b09f920b156e4e48da1c889876f28e',
+  'sha256:96d9b1ea59976e3731d1b70455ca6a96479331c2b903b8a466ce9f3c82eba312',
 ]);
 export function coreEvasionCompatibleRuntime(profile, currentRuntime) {
   return COMPATIBLE_HOST_RUNTIMES.has(currentRuntime)
