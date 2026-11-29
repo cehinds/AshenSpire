@@ -8,12 +8,6 @@
         "kind": "mechanicNeedsFixture"
       }
     ],
-    "tests/action-costs-formula.test.mjs": [
-      {
-        "name": "all smashes deal Poise damage: only absent authored Poise gains the fallback; the face says it",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/attack-card-damage.test.mjs": [
       {
         "name": "advanced settings deterministically change costs and per-status reductions",
