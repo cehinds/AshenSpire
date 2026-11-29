@@ -5,7 +5,7 @@ import { StudioUi } from './studioState.js';
 import { GetFilteredCards } from './cardGallery.js';
 import { StudioText } from '../studioText.js';
 import { GalleryKind } from '../workingContext.js';
-import { IsTextEntry } from '../studio.js';
+import { IsTextEntry } from './shortcuts.js';
 
 const MENU_CLASS = 'studio-menu';
 const MENU_SELECTOR = `.${MENU_CLASS}`;

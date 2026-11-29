@@ -32,10 +32,7 @@ import { CaptureCardTilePositions, animateCardInsertion } from './addCardTile.js
 import { InitCardTemplatesUi } from './cardTemplatesUi.js';
 import { CardFromTemplate, FreshCardId } from './cardTemplates.js';
 import { RegisterStudioSaveFile } from './studioSave.js';
-import {
-  OpenContentEditor,
-  SaveShownContentEditor,
-} from './contentEditor/contentEditor.js';
+import { OpenContentEditor } from './contentEditor/contentEditor.js';
 import { InitStudioSaveUi } from './studioSaveUi.js';
 import {
   GalleryKind,
@@ -197,17 +194,10 @@ import {
   AcceptNewRanks,
   OpenAcceptRanksDialog,
 } from './studio/scoringRanks.js';
-import {
-  AnyMenuOpen,
-  CloseMenus,
-  RefreshCommandStates,
-} from './studio/menus.js';
-import {
-  BuildStudioMenubar,
-  SaveStudioFiles,
-} from './studio/menuBuilder.js';
+import { RefreshCommandStates } from './studio/menus.js';
+import { BuildStudioMenubar } from './studio/menuBuilder.js';
+import { IsTextEntry } from './studio/shortcuts.js';
 
-const saveShortcutKey = 's';
 const contentPanelId = 'tab-content';
 const restoredDraftText = 'Restored local draft temp copy';
 const AB_STORAGE_KEY = 'ashenspire:scoreStudioAB:v1';
@@ -403,54 +393,6 @@ export function SetCustomizationView(view) {
   if (StudioUi.cardEditorDockUi && !StudioUi.cardEditorDockUi.isDocked()) StudioUi.cardEditorDockUi.open?.();
 }
 
-const TEXT_ENTRY_INPUT_TYPES = new Set(['text', 'search', 'number', 'email', 'url', 'tel', 'password']);
-
-// Fields where the browser's own undo applies to what was typed; checkboxes and selects are not among them.
-export function IsTextEntry(target) {
-  if (target instanceof HTMLTextAreaElement) return true;
-  if (target instanceof HTMLInputElement) return TEXT_ENTRY_INPUT_TYPES.has(target.type);
-  return Boolean(target?.isContentEditable);
-}
-
-function setupShortcuts() {
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      if (AnyMenuOpen()) {
-        CloseMenus();
-        return;
-      }
-      if (document.body.classList.contains('inspector-open') && !document.querySelector('dialog[open]')) {
-        closeInspectorSheet();
-      }
-      return;
-    }
-    const modifier = e.ctrlKey || e.metaKey;
-    if (!modifier) return;
-    const key = e.key.toLowerCase();
-    // Ctrl+S saves from anywhere, a text field included,
-    // and never opens the browser's Save page dialog.
-    if (key === saveShortcutKey && !e.altKey)
-    {
-      e.preventDefault();
-      if (SaveShownContentEditor(document.getElementById(contentPanelId)))
-      {
-        return;
-      }
-      SaveStudioFiles();
-      return;
-    }
-    // Inside a text field, leave undo to the browser so typing can be undone natively.
-    if (IsTextEntry(e.target)) return;
-    if (key === 'z' && !e.shiftKey) {
-      e.preventDefault();
-      document.getElementById('btn-undo').click();
-    } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
-      e.preventDefault();
-      document.getElementById('btn-redo').click();
-    }
-  });
-}
-
 function activeFilterCount() {
   return ['filter-type', 'filter-class', 'filter-rank', 'filter-shift', 'filter-deck']
     .filter((id) => document.getElementById(id).value !== 'all').length;
@@ -549,7 +491,7 @@ export function OpenInspectorSheet() {
   document.getElementById('btn-inspector-back').focus();
 }
 
-function closeInspectorSheet() {
+export function CloseInspectorSheet() {
   document.body.classList.remove('inspector-open');
   const tile = StudioUi.sheetReturnCardId && document.querySelector(`.studio-card-tile[data-card-id="${CSS.escape(StudioUi.sheetReturnCardId)}"]`);
   if (tile) {
@@ -565,10 +507,10 @@ function wireEvents() {
   WireStudioModule('menus');
   WireStudioModule('nameSetsUi');
   WireStudioModule('draft');
-  setupShortcuts();
+  WireStudioModule('shortcuts');
   setupFilterPanel();
   setupSections();
-  document.getElementById('btn-inspector-back').addEventListener('click', closeInspectorSheet);
+  document.getElementById('btn-inspector-back').addEventListener('click', CloseInspectorSheet);
   document.getElementById('btn-dismiss-art-banner').addEventListener('click', () => {
     document.getElementById('art-missing-banner').hidden = true;
   });

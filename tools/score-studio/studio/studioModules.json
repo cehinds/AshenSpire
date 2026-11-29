@@ -56,6 +56,12 @@
       "$note": "The debounced local draft. Wire() flushes a pending draft when the tab is hidden or closed."
     },
     {
+      "id": "shortcuts",
+      "path": "./shortcuts.js",
+      "enabled": true,
+      "$note": "Keyboard shortcuts from shortcuts.json: Escape, Ctrl+S, Undo and Redo, and IsTextEntry. Wire() adds the one document keydown listener."
+    },
+    {
       "id": "history",
       "path": "./history.js",
       "enabled": true,
