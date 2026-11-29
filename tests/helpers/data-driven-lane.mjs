@@ -21,9 +21,14 @@ function registerResult(id, result)
     test.skip(`${name}: ${result.detail}`);
     return;
   }
-  test(name, () =>
+  test(name, (context) =>
   {
     assert.ok(result.ok, result.detail);
+    // A report-only result (a win rate) still shows its measurement on a pass.
+    if (result.detail)
+    {
+      context.diagnostic(result.detail);
+    }
   });
 }
 
