@@ -454,13 +454,15 @@ test('a re-pinned run part-way up the map saves, reloads and plays its next node
 function withOldCadenceMilestone(run)
 {
     const cadence = run.progressionRuleSnapshot.cadence;
-    cadence.feat = [...new Set([...cadence.feat, OLD_FEAT_LEVEL])].sort((left, right) => left - right);
+    const featLevels = new Set([...cadence.feat, OLD_FEAT_LEVEL]);
+    cadence.feat = [...featLevels].sort((left, right) => left - right);
     run.skills[CLASS_TRACK] = {
         xp: 0,
         level: OLD_FEAT_LEVEL,
         pendingDrafts: 0,
     };
-    run.classMilestones[`${CLASS_TRACK}:${OLD_FEAT_LEVEL}`] = structuredClone(OLD_CADENCE_MILESTONE);
+    const milestoneId = `${CLASS_TRACK}:${OLD_FEAT_LEVEL}`;
+    run.classMilestones[milestoneId] = structuredClone(OLD_CADENCE_MILESTONE);
 }
 
 test('a re-pinned run keeps the milestones it earned under an older cadence across reloads', () =>
