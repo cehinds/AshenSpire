@@ -114,7 +114,6 @@
       "a Necrotic spell face takes its element stage only for a Core holder"
     ],
     "tests/enemy-level-cards-wiring.test.mjs": [
-      "an enemy chooses and resolves a level move, and the registry definition is unchanged",
       "level moves cost 2 SP and show under the card name"
     ],
     "tests/enemy-planned-same-stance-numbers.test.mjs": [
