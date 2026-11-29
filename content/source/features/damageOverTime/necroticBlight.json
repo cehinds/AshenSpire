@@ -1,0 +1,47 @@
+{
+  "id": "necroticBlight",
+  "name": "Necrotic Blight",
+  "extends": "overTimeBase",
+  "$note": "Necrotic Blight takes HP from its holder at the start of each turn, past Block, for the whole fight.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "statusId": "necroticBlight",
+  "parts": {
+    "status": {
+      "tint": "var(--rot)",
+      "name": "Necrotic Blight",
+      "icon": "blight",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "ownerTurnStart",
+          "do": [
+            {
+              "op": "loseHp",
+              "target": "owner",
+              "amount": {
+                "f": "stacks",
+                "status": "necroticBlight",
+                "of": "owner"
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "At the start of its turn, loses HP equal to Necrotic Blight stacks (ignores Block). Applied by Necrotic damage. Stacks do not tick down and it lasts the whole fight; only a cleanse removes it."
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "loseHpPerStack"
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { ApplyTemplates, LoadEntryTemplates } from './entryTemplates.js';
 import { RenderInheritedField } from './inheritedField.js';
+import { FieldWritePaths } from './fieldPaths.js';
 import { SetOverride } from './inheritedValue.js';
 import { CreateFromTemplate } from './newEntry.js';
 import { TemplateHeadLines } from './templateHead.js';
@@ -75,7 +76,16 @@ export class SectionTemplates
 
     Override(entry, field, ticked, inherited)
     {
-        SetOverride(entry.Read(), inherited, field.path, ticked);
+        const entryValue = entry.Read();
+        FieldWritePaths(field).forEach((path) =>
+        {
+            SetOverride(
+                entryValue,
+                inherited,
+                path,
+                ticked,
+            );
+        });
         this.store.MarkChanged(entry.file);
         this.hooks.onOverridden();
     }

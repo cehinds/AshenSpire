@@ -17,20 +17,20 @@ Status: approved list (owner). A checker marked (built) runs from its `suites` e
 
 | # | Checker | What it proves | Reads | Criteria |
 | --- | --- | --- | --- | --- |
-| 1 | `cardsMatchJson` | Each card built in a fight has the cost, damage, block and effects its JSON says, before and after upgrade. | `core/cards.json` | card files, classes |
-| 2 | `startingDecksMatchJson` | Each class starts with the deck `starterDeck.json` lists. | `core/starterDeck.json` | classes |
-| 3 | `enemiesMatchJson` | Each enemy in a fight has the HP, attributes and cards its JSON and level profile give. | `core/enemies/*.json` | enemies, levels |
-| 4 | `statusesMatchJson` | Each status (Ward, Bleed, Frost and others) triggers at the threshold and amount its JSON says. | status JSON | statuses |
-| 5 | `rewardsRespectPools` | Rewards and shops offer only cards their pools allow for the class and rank. | `core/cardPools.json`, `balanceRewards.json` | seeds, classes |
-| 6 | `mapsRespectRoutes` | Generated maps keep rest floors, shops and room odds from `routes.json`. | `core/routes.json` | seeds, tolerance |
+| 1 | `cardsMatchJson` (built) | Each card built in a fight has the cost, damage, block and effects its JSON says, before and after upgrade. | `core/cards.json` | card files, classes |
+| 2 | `startingDecksMatchJson` (built) | Each class starts with the deck `starterDeck.json` lists. | `core/starterDeck.json` | classes |
+| 3 | `enemiesMatchJson` (built) | Each enemy in a fight has the level and HP the JSON tables give (worked out in the checker), and the attributes and cards the profile functions build from its JSON. | `core/enemies/*.json` | enemies, levels |
+| 4 | `statusesMatchJson` (built) | Each status (Ward, Bleed, Frost and others) triggers at the threshold and amount its JSON says. | status JSON | statuses |
+| 5 | `rewardsRespectPools` (built) | Rewards and shops offer only cards their pools allow for the class. | `core/rewards.json`, `core/shops.json`, `core/classUnlocks.json` | profile, classes, seeds, pools, shop |
+| 6 | `mapsRespectRoutes` (built) | Generated maps keep rest floors, shops and room odds from `routes.json`. | `core/routes.json`, `seats.json` | profile, tiers, seeds, tolerance |
 | 7 | `cardLimitsRespected` (built) | No card has more effects or drawbacks than `CARD_LIMITS` allows. | `actionCosts.json` | card files |
-| 8 | `settingsDefaultsMatchJson` | Each setting (music, speed and others) starts at its configured default. | settings JSON | settings |
-| 9 | `generatedFilesCurrent` | Each generated file matches what its generator builds now. | generator list | generator commands |
-| 10 | `textKeysResolve` | Every text key the game uses has a row in `uiStrings.csv`. | `uiStrings.csv` | source folders |
-| 11 | `contentFilesValid` | Every content JSON parses, matches its schema, and each number has a `$note`. | `content/source/*.json` | files |
-| 12 | `fightsFinish` | Headless fights for each class end without a crash within a turn limit. | classes, enemies | seeds, turn limit |
-| 13 | `balanceBands` | Simulated win rates per class stay inside bands. Needs a slow lane, not built yet. | sim config | seeds, bands |
-| 14 | `toolsIndexed` | `tools/README.md` names every tool (kept from today). | `tools/README.md` | none |
+| 8 | `settingsDefaultsMatchJson` (built) | Each setting (music, speed and others) starts at its configured default. | `balanceUi.json`, `actionPacing.json` and other setting JSON | settings (key to config path) |
+| 9 | `generatedFilesCurrent` (built) | Each generated file matches what its generator builds now. | generator list | generator commands |
+| 10 | `textKeysResolve` (built) | Every text key the game uses has a row in `uiStrings.csv`. | `uiStrings.csv` | source folders, file kinds, lookup names |
+| 11 | `contentFilesValid` (built: parse, notes) | Every content JSON parses and each number has a `$note`. Schema checks are not built: no content file has a schema yet. | `content/source/*.json` | files |
+| 12 | `fightsFinish` (built, slow lane) | Headless fights for each class against each enemy end without a crash within a turn limit. | `classUnlocks.json`, `enemies/*.json` | seeds, turn limit, action limit |
+| 13 | `balanceBands` (dropped) | Removed at the owner's request (2026-11-29): simulated win rates do not reflect real play. | — | — |
+| 14 | `toolsIndexed` (built) | `tools/README.md` names every tool (kept from today). | `tools/README.md` | none |
 
 ## Plan after approval
 

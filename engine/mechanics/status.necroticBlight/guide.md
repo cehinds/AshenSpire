@@ -1,5 +1,4 @@
 # Necrotic Blight (`status.necroticBlight`)
-At the start of its turn, loses HP equal to Necrotic Blight stacks (ignores Block). Applied by Necrotic damage. Stacks do not tick down and it lasts the whole fight; only a cleanse removes it.
-- Carried by: statuses on any entity.
-- Lives in: `src/engine/combatMatchups.js` (`matchupRiderEffects`).
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Necrotic Blight takes HP from its holder at the start of each turn, past Block, for the whole fight.
+- Rules: At the start of its turn: lose HP equal to its Necrotic Blight stacks, past Block.
+- Edit `content/source/features/damageOverTime/necroticBlight.json` (or Score Studio, Game content, Mechanics). This folder is generated.

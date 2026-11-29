@@ -9,6 +9,8 @@ import { fixCoreEnabled, fixCoreStatusDefinition, FixCoreHitRollOff } from '../s
 import { legacyRules } from './legacyHitRules.mjs';
 import { fixCoreRules } from '../src/model/fixCoreRulesCache.js';
 import { mechanics } from '../src/framework/data/mechanics.js';
+import { TurnStartStackLosses } from '../src/model/features/featureValues.js';
+import { CatalogWithTurnStartLoss } from './featureLossCatalog.mjs';
 import { statusPresentationDefinition as cached, statusPresentationCacheSize, clearStatusPresentationCache } from '../src/model/statusPresentation.js';
 
 const weak = { id: 'weak', name: 'Weak', tooltip: 'Legacy.', modifiers: { damageDealtMult: .75 } };
@@ -21,11 +23,17 @@ const ctxWith = (rules = legacyRules(fixCoreMechanics)) => ({ combatExpansionVer
 // The reference: what the code did before the cache.
 const uncached = (ctx, id, definition, holder = null) => {
   let resolved = fixCoreStatusDefinition(ctx, id, definition, holder);
-  // Core 2 accuracy: Precision and Evade wording come from mechanics.accuracy and the effective statuses rules.
+  // Core 2 accuracy: Precision and Evade wording come from mechanics.accuracy, Precision's
+  // feature loss and the effective statuses rules.
   if (resolved !== definition && fixCoreEnabled(ctx) && definition && typeof definition === 'object') {
     if (id === 'precision') {
-      const text = mechanics.accuracy.precisionTooltip.replace(/\{(precisionStackValue|precisionDecayPerTurn)\}/g,
-        (_, key) => String(mechanics.accuracy[key]));
+      const values = {
+        ...mechanics.accuracy,
+        turnStartLoss: TurnStartStackLosses(ctx.featureCatalog).get(id),
+      };
+      const tokens = /\{(precisionStackValue|turnStartLoss)\}/g;
+      const template = mechanics.accuracy.precisionTooltip;
+      const text = template.replace(tokens, (_, key) => String(values[key]));
       resolved = { ...resolved, tooltip: text, description: text };
     }
     else if (id === 'evade') {
@@ -69,22 +77,24 @@ test('Precision wording resolves its two live values and invalidates only its re
   const original = {
     tooltip: mechanics.accuracy.precisionTooltip,
     value: mechanics.accuracy.precisionStackValue,
-    decay: mechanics.accuracy.precisionDecayPerTurn,
   };
   try {
-    mechanics.accuracy.precisionTooltip = 'Each stack adds {precisionStackValue} Precision; loses {precisionDecayPerTurn}.';
+    const tooltip = 'Each stack adds {precisionStackValue} Precision; loses {turnStartLoss}.';
+    mechanics.accuracy.precisionTooltip = tooltip;
     mechanics.accuracy.precisionStackValue = 2;
-    mechanics.accuracy.precisionDecayPerTurn = 4;
-    assert.equal(cached(ctx, 'precision', precision).tooltip, 'Each stack adds 2 Precision; loses 4.');
-    agree(ctx, 'precision', precision);
+    const four = { ...ctx, featureCatalog: CatalogWithTurnStartLoss('precision', 4) };
+    const fourText = 'Each stack adds 2 Precision; loses 4.';
+    assert.equal(cached(four, 'precision', precision).tooltip, fourText);
+    agree(four, 'precision', precision);
 
-    mechanics.accuracy.precisionDecayPerTurn = 6;
-    assert.equal(cached(ctx, 'precision', precision).tooltip, 'Each stack adds 2 Precision; loses 6.', 'changed decay invalidates the cached wording');
-    agree(ctx, 'precision', precision);
+    const six = { ...ctx, featureCatalog: CatalogWithTurnStartLoss('precision', 6) };
+    const sixText = 'Each stack adds 2 Precision; loses 6.';
+    const message = 'changed decay invalidates the cached wording';
+    assert.equal(cached(six, 'precision', precision).tooltip, sixText, message);
+    agree(six, 'precision', precision);
   } finally {
     mechanics.accuracy.precisionTooltip = original.tooltip;
     mechanics.accuracy.precisionStackValue = original.value;
-    mechanics.accuracy.precisionDecayPerTurn = original.decay;
     clearStatusPresentationCache();
   }
 });
