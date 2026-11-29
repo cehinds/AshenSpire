@@ -3,7 +3,7 @@
 // 2026-10-28). Pure reads of the run: nothing here mutates.
 import { cardRank, rankedEffectsCapped, VisibleCardRank } from './cardRank.js';
 import { mulberry32 } from './rng.js';
-import { upgradeCount, paidUpgradeCount, upgradeStepsOf, FlatSteps, applyUpgradeSteps, MAX_CARD_UPGRADES, firstPlainIndex, isPlainEffect } from './cardUpgrade.js';
+import { upgradeCount, paidUpgradeCount, upgradeStepsOf, FlatSteps, applyUpgradeSteps, MAX_CARD_UPGRADES } from './cardUpgrade.js';
 import { CardUpgradeRules } from './cardUpgradeRules.js';
 import { uiSentence } from './blacksmithConfig.js';
 import * as UpgradeSteps from './cardUpgradeSteps.js';
@@ -12,18 +12,8 @@ import { ActNodeUpgradeStock, NodeScheduleKey } from './actSeedSchedule.js';
 import { EffectiveTier } from './tierUnlocks.js';
 import { GetActiveScoring } from './activeScoring.js';
 import { staticCardTokens } from './playingCard.js';
-// Upgrade planning is reached while these engine/model cycles initialize in
-// the classic bundle. Read the pure receipt dependencies only when invoked.
-import * as Offense from './profileDamageOffense.js';
-import * as StanceRead from './stanceBenefitsRead.js';
-import * as ElementStages from './elementReceiptStages.js';
-import * as ProfileRun from './gameProfileRun.js';
-import * as Gear from './gearEffects.js';
-import * as ItemProperties from './itemProperties.js';
-import * as Stances from './stanceRules.js';
-import * as CardProfile from './combatCardProfile.js';
-import * as CarrierDamage from './carrierDamageType.js';
-import * as FixCore from './fixCoreRulesCache.js';
+// Upgrade planning is reached while model/engine cycles initialize; read it only when invoked.
+import * as FirstPlay from './cardFirstPlayDamage.js';
 import { AuthoredUpgradesOnly } from './simpleCombatFlags.js';
 
 // canUpgrade's refusal text lives in content/source/uiStrings.csv.
@@ -31,8 +21,6 @@ const RefusalSentence = 'upgrade.refuse.';
 const OneSlotSentence = 'slots.one';
 const ManySlotsSentence = 'slots.many';
 
-// One damage receipt source per plan scope; it reads only the run and registries.
-const receiptContextsByScope = new WeakMap();
 const AUTHORED_STEP = Object.freeze({ k: 'authored' });
 
 // progression.upgradeMode "authored": one upgrade, the card's own block, and nothing rolled.
@@ -58,93 +46,6 @@ function RankedCard(def, atRank)
     : def;
 }
 
-// A detached first-play source: no statuses, enemy, flux or prior stance.
-function BuildDamageReceiptContext(run, registries)
-{
-  const ratings = ProfileRun.gameProfileRatingReceipt(registries, run);
-  if (!ratings)
-  {
-    return null;
-  }
-  const attributes = ProfileRun.gameProfileEffectiveAttributes(registries, run);
-  const source = {
-    id: 'player',
-    kind: 'player',
-    classId: run.class,
-    attributes,
-    ratings: ratings.totals,
-    ratingSources: ratings.sources,
-    statuses: {},
-    alive: true,
-    itemProps: {
-      ...ItemProperties.ItemPropertySummary(run),
-      ...Gear.GearItemProps(Gear.GearSummary(registries, run.loadout, run.class, run)),
-    },
-  };
-  return {
-    source,
-    gear: Gear.GearAlwaysOn(registries, run),
-    ctx: {
-      ...run,
-      registries,
-      fixCoreRules: FixCore.fixCoreRules(run),
-      attributes,
-      enemies: [],
-      phase: 'player',
-      elementFlux: null,
-    },
-  };
-}
-
-function SharedDamageReceiptContext(projectionScope, run, registries)
-{
-  const shared = projectionScope
-    ? receiptContextsByScope.get(projectionScope)
-    : null;
-  if (shared && shared.run === run && shared.registries === registries)
-  {
-    return shared.value;
-  }
-  const value = BuildDamageReceiptContext(run, registries);
-  if (projectionScope)
-  {
-    receiptContextsByScope.set(projectionScope, { run, registries, value });
-  }
-  return value;
-}
-
-// Readers for a detached hit: no adds, flux, defender stance or weaknesses.
-function NeutralOffenseHooks()
-{
-  return {
-    getAdd: () => 0,
-    FluxMultiplier: () => 1,
-    defensiveCombatStance: () => undefined,
-    hitWeaknessTriggers: () => [],
-    matchingHitWeaknesses: () => [],
-    weaknessLabel: () => '',
-    AttackDamageMultiplier: StanceRead.AttackDamageMultiplier,
-    StanceWeaknessMultiplier: StanceRead.StanceWeaknessMultiplier,
-    ElementReceiptStages: (...args) => ElementStages.ElementReceiptStages(...args, {
-      stacksOf: () => 0,
-      hasTag: () => false,
-      opponents: () => [],
-      bandsActive: () => false,
-    }),
-  };
-}
-
-// Conditional payloads, charges and Counter returns keep the static fallback.
-function HasIntrinsicDamage(run, registries, def)
-{
-  if (!run.class || !run.attributes || !registries?.gameProfile || def.effectVariants?.length || def.comboHook)
-  {
-    return false;
-  }
-  return !(def.effects || []).some(effect => effect.op === 'grantCardCharge'
-    || effect.op === 'damage' && !isPlainEffect(effect, 'damage'));
-}
-
 function checkDamageUpgrade(run, registries, rank, ranked, projectionScope)
 {
   if (!Number.isFinite(run.gameProfile?.modules?.effects?.baseDamageMultiplier))
@@ -154,40 +55,12 @@ function checkDamageUpgrade(run, registries, rank, ranked, projectionScope)
   const tokens = (def, atRank) => staticCardTokens(RankedCard(def, atRank), registries, run);
   let before;
   let intrinsicBefore;
-  let receiptContext;
-  const intrinsicDamage = (def, atRank) =>
-  {
-    if (!HasIntrinsicDamage(run, registries, def))
-    {
-      return null;
-    }
-    const index = firstPlainIndex(def.effects, 'damage');
-    if (index < 0 || CardProfile.combatProfileFor(def).maneuver === 'counter')
-    {
-      return null;
-    }
-    // Built lazily, after a numeric damage candidate passed the static-face check.
-    if (receiptContext === undefined)
-    {
-      receiptContext = SharedDamageReceiptContext(projectionScope, run, registries);
-    }
-    if (!receiptContext)
-    {
-      return null;
-    }
-    const { source, ctx, gear } = receiptContext;
-    const shown = Gear.ApplyGearCardRules(gear.rules, RankedCard(def, atRank), gear.state);
-    const carrierCard = {
-      ...shown,
-      cardId: shown.id,
-      combatProfile: { ...CardProfile.combatProfileFor(shown) },
-      fixCoreSameStance: false,
-    };
-    const carrier = CarrierDamage.ResolveCarrierDamageType(carrierCard, registries, run.loadout, run.class);
-    const attacker = { ...source, combatStance: Stances.stanceOf(carrier, source) };
-    const amount = shown.effects[index].amount;
-    return Offense.ProfileDamageOffense({ ...ctx, player: attacker }, attacker, null, amount, carrier, NeutralOffenseHooks()).rawHit;
-  };
+  const intrinsicDamage = (def, atRank) => FirstPlay.FirstPlayDamage(
+    run,
+    registries,
+    RankedCard(def, atRank),
+    projectionScope,
+  );
   return (current, step, nextRank) =>
   {
     before ??= tokens(current, rank);
