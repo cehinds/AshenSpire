@@ -11,6 +11,10 @@ import {
 } from '../tools/lib/featureSources.mjs';
 import { ProjectFeatureParts } from '../src/model/features/featureCatalog.js';
 import { RuleSentences } from '../src/model/features/ruleText.js';
+import {
+    FeatureCoreStatusParts,
+    TurnStartStackLosses,
+} from '../src/model/features/featureValues.js';
 
 const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
 const MECHANICS_DIR = fileURLToPath(new URL('../engine/mechanics/', import.meta.url));
@@ -112,4 +116,26 @@ test('modifier rules read as plain sentences with quantity words', () =>
     const modifierIds = modifierFeatures().map(feature => feature.id);
     const problems = loaded.problems.filter(entry => modifierIds.includes(entry.feature));
     assert.deepEqual(problems, []);
+});
+
+test('Core wording comes from a coreStatus part, and only a feature with one is reworded', () =>
+{
+    const parts = FeatureCoreStatusParts(catalog);
+    const weak = catalog.features.weak;
+    assert.match(parts.get('weak').tooltip, new RegExp(`×${weak.values.attackRatingMult} `));
+    assert.ok(!parts.has('strength'));
+});
+
+test('a turn-start loss in the wording is the loss the rule takes', () =>
+{
+    for (const id of [
+        'weak',
+        'vulnerable',
+    ])
+    {
+        const feature = catalog.features[id];
+        const loss = TurnStartStackLosses(catalog).get(id);
+        assert.equal(loss, feature.values.turnStartLoss);
+        assert.match(feature.parts.coreStatus.tooltip, new RegExp(`Lose ${loss} stack`));
+    }
 });

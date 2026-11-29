@@ -59,7 +59,8 @@
       "hpPerStack": "{values.hpPerStack}",
       "routing": "hpBuffer",
       "decayPerTurn": "{values.decayPerTurn}"
-    }
+    },
+    "coreStatus": {}
   },
   "rules": [
     {
@@ -81,7 +82,6 @@
     }
   ],
   "text": {
-    "tooltip": "status.ward.tooltipHpBuffer",
     "help": "combat.protection.ward"
   },
   "cases": [

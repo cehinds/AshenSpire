@@ -12,7 +12,8 @@
   "runtime": "portable",
   "values": {
     "attackRatingMult": 0.75,
-    "damageDealtMult": 0.75
+    "damageDealtMult": 0.75,
+    "turnStartLoss": 1
   },
   "derived": {
     "damageLessPercent": {
@@ -37,6 +38,10 @@
     "values.damageDealtMult": {
       "label": "Damage dealt multiplier",
       "hint": "Older rules only: attack damage dealt while Weak. Core lowers attack rating instead."
+    },
+    "values.turnStartLoss": {
+      "label": "Stacks lost each turn",
+      "hint": "Stacks it loses at the start of its holder's turn."
     }
   },
   "parts": {
@@ -54,6 +59,9 @@
     "coreOverride": {
       "stackMode": "add",
       "modifiers": {}
+    },
+    "coreStatus": {
+      "tooltip": "Attack rating ×{values.attackRatingMult} while active. Applications add stacks. Lose {values.turnStartLoss} stack at the start of the owner's turn each round."
     }
   },
   "rules": [
@@ -72,7 +80,7 @@
       "do": [
         {
           "method": "loseStacks",
-          "amount": 1
+          "amount": "{values.turnStartLoss}"
         }
       ]
     }

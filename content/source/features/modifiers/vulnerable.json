@@ -11,7 +11,8 @@
   "statusId": "vulnerable",
   "runtime": "portable",
   "values": {
-    "damageTakenMult": 1.25
+    "damageTakenMult": 1.25,
+    "turnStartLoss": 1
   },
   "derived": {
     "damageMorePercent": {
@@ -32,6 +33,10 @@
     "values.damageTakenMult": {
       "label": "Damage taken multiplier",
       "hint": "Attack damage the holder takes while Vulnerable."
+    },
+    "values.turnStartLoss": {
+      "label": "Stacks lost each turn",
+      "hint": "Stacks it loses at the start of its holder's turn."
     }
   },
   "parts": {
@@ -51,6 +56,9 @@
       "modifiers": {
         "damageTakenMult": "{values.damageTakenMult}"
       }
+    },
+    "coreStatus": {
+      "tooltip": "Damage taken ×{values.damageTakenMult} while active. Applications add stacks. Lose {values.turnStartLoss} stack at the start of the owner's turn each round."
     }
   },
   "rules": [
@@ -69,7 +77,7 @@
       "do": [
         {
           "method": "loseStacks",
-          "amount": 1
+          "amount": "{values.turnStartLoss}"
         }
       ]
     }

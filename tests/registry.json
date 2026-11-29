@@ -20921,7 +20921,9 @@
       "a value placeholder keeps the keys around it in order": true,
       "a value placeholder naming a missing value is refused": true,
       "a portable feature keeps its JSON runtime rules": true,
-      "modifier rules read as plain sentences with quantity words": true
+      "modifier rules read as plain sentences with quantity words": true,
+      "Core wording comes from a coreStatus part, and only a feature with one is reworded": true,
+      "a turn-start loss in the wording is the loss the rule takes": true
     }
   }
 }

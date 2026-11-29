@@ -1,6 +1,6 @@
-import { fixCoreEnabled, fixCoreStatusDefinition, FixCoreWardDecay, FixCoreWardHpBuffer, FixCoreWardHpPerStack, EffectiveWardHp } from '../model/fixCoreMechanics.js';
+import { fixCoreEnabled, fixCoreStatusDefinition, FixCoreWardHpBuffer, FixCoreWardHpPerStack, EffectiveWardHp } from '../model/fixCoreMechanics.js';
 import { ItemStatusStacks } from './itemPropertyHooks.js';
-import { SwitchedOffStatusIds } from '../model/features/featureValues.js';
+import { SwitchedOffStatusIds, TurnStartStackLosses } from '../model/features/featureValues.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
 import { mechanics } from '../framework/data/mechanics.js';
 import { GearTypeEffectsEnabled } from '../model/gearEffects.js';
@@ -51,6 +51,7 @@ function syncPoolsAfterStatus(ctx, target) {
 }
 
 const SWITCHED_OFF_STATUSES = SwitchedOffStatusIds();
+const TURN_START_LOSSES = TurnStartStackLosses();
 
 const seatOf = (ctx, entity) => ctx?.playerIdForEntity && entity?.kind === 'player' ? { targetPlayerId: ctx.playerIdForEntity(entity) } : {};
 
@@ -504,8 +505,9 @@ export function decayAtTurnStart(ctx, entity) {
       // Gone entirely at the start of its owner's turn, like Block (Stone Skin).
       removeStatus(ctx, entity, id, { reason: 'ownerTurnStart' });
     } else if (def.decay === 'perTurnEnd' || id === 'evade') {
-      // Owner, 2026-11-18: Ward's own decay is `ward.decayPerTurn`; its max Poise leaves with each stack (syncPoolsAfterStatus clamps current Poise).
-      removeStatus(ctx, entity, id, { amount: id === 'ward' ? FixCoreWardDecay(ctx, entity, amount) : amount, reason: 'ownerTurnStart' });
+      // A feature status loses what its own loseStacks rule says (content/source/features/).
+      const loss = TURN_START_LOSSES.get(id) ?? amount;
+      removeStatus(ctx, entity, id, { amount: loss, reason: 'ownerTurnStart' });
     } else if (isDurationDecay(def.decay)) {
       inst.duration -= 1;
       if (inst.duration <= 0) removeStatus(ctx, entity, id, { reason: 'expired' });
