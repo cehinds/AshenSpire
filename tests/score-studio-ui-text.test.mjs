@@ -1,5 +1,5 @@
-// Score Studio's own words live in tools/score-studio/studioText/*.json: every key the page or
-// the code names must resolve, every group says what it holds, and the page filler fills them.
+// Score Studio's own words live in tools/score-studio/studioText/*.json.
+// Every key the page or code names resolves, every group has a $note, and the page filler works.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';

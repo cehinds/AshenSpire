@@ -628,8 +628,7 @@ class TemplateStore
         this.onChange = () =>
         {
         };
-        // studio.js registers this with RegisterStudioSaveFile, so File > Save writes
-        // templates.json.
+        // studio.js registers this with RegisterStudioSaveFile, so File > Save writes it.
         this.saveFile = Object.freeze({
             name: CARD_TEMPLATES_SAVE_NAME,
             path: CARD_TEMPLATES_PATH,
@@ -654,8 +653,8 @@ class TemplateStore
         return ParseTemplateFile(raw, { checkCard: this.ctx.checkCard });
     }
 
-    // A missing file means no templates. A file that fails the checks loads none and is held,
-    // so no edit or Save can lose it; new templates wait until it is fixed.
+    // A missing file means no templates.
+    // A broken file loads none and is held until fixed, so no edit or Save can lose it.
     applyStoredFile(raw)
     {
         const parsed = raw == null
