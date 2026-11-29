@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
-import { createRunState, RUN_SCHEMA_VERSION, serializeRun } from '../src/model/state.js';
+import {
+  createRunState,
+  RUN_SCHEMA_ACQUIRED_ARMOUR,
+  RUN_SCHEMA_VERSION,
+  serializeRun,
+} from '../src/model/state.js';
+import { REPACKABLE_SCHEMAS } from '../src/engine/saveReclaim.js';
 import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } from '../src/model/gameProfile.js';
 import { runCombatEnd } from '../src/engine/runCombat.js';
 import { createBrowserSaveManager } from '../src/engine/browserSave.js';
@@ -272,6 +278,105 @@ test('a full store is packed smaller, losslessly, and the save then lands', () =
     assert.ok(loaded, save.runStatus().reason);
     assert.equal(loaded.gameProfile.hash, coreProfile.hash, `slot ${slot} still pins the same profile`);
   }
+});
+
+// ---- a repack keeps the save's own schema, so every version-gated heal still runs ---------------
+const REPACK_SLOT = 2;
+const SAVE_SLOT = 1;
+const SHARED_COPY_ROOM = 665000; // the shared profile copy fits, the slot-1 save after it does not
+const REPACK_SEED = 71;
+const CORPUS = JSON.parse(
+  readFileSync(new URL('./fixtures/run-save-schema-versions.json', import.meta.url), 'utf8'),
+);
+
+function storeHolding(bytes)
+{
+  const store = limitedStorage();
+  store.map.set(runKey(REPACK_SLOT), bytes);
+  return store;
+}
+
+// Fills the store so the next save must reclaim space, then saves another run to force it.
+function repackOnFullStore(bytes, registriesForSave, seed)
+{
+  const store = storeHolding(bytes);
+  store.budget = store.used() + SHARED_COPY_ROOM;
+  const save = createSaveManager(store);
+  const run = createRunState(
+    {
+      registries: registriesForSave,
+      seed,
+      classId: 'reaver',
+    },
+  );
+  try
+  {
+    save.saveRun(run, createRng(seed), SAVE_SLOT);
+  }
+  catch (error)
+  {
+    if (!isStorageFullError(error)) throw error;
+  }
+  return { store, save };
+}
+
+function loadedDirectly(bytes, registriesForLoad)
+{
+  const save = createSaveManager(storeHolding(bytes));
+  const loaded = save.loadRun(registriesForLoad, REPACK_SLOT);
+  assert.ok(loaded, save.runStatus().reason);
+  return loaded;
+}
+
+function repackedThenLoaded(bytes)
+{
+  const { store, save } = repackOnFullStore(bytes, coreRegistries, REPACK_SEED);
+  const stored = JSON.parse(store.map.get(runKey(REPACK_SLOT)));
+  const loaded = save.loadRun(coreRegistries, REPACK_SLOT);
+  assert.ok(loaded, save.runStatus().reason);
+  return { stored, loaded };
+}
+
+test('a repacked save of each repackable schema keeps its stamp and loads as it did unrepacked', () =>
+{
+  for (const schema of REPACKABLE_SCHEMAS)
+  {
+    const bytes = inlineSave(REPACK_SEED, schema);
+    const { stored, loaded } = repackedThenLoaded(bytes);
+    assert.ok(stored.gameProfileRef && !stored.gameProfile, `schema ${schema} was repacked`);
+    assert.equal(stored.schemaVersion, schema, `schema ${schema} keeps its own stamp`);
+    assert.deepEqual(loaded, loadedDirectly(bytes, coreRegistries), `schema ${schema} loads the same`);
+  }
+});
+
+test('a captured corpus save of each repackable schema is left as it is and loads the same', () =>
+{
+  for (const schema of REPACKABLE_SCHEMAS)
+  {
+    const bytes = CORPUS.versions[String(schema)].bytes;
+    const { store, save } = repackOnFullStore(bytes, registries, REPACK_SEED);
+    // The capture pins no profile, so there is nothing to pack and no byte may move.
+    assert.equal(store.map.get(runKey(REPACK_SLOT)), bytes, `corpus schema ${schema} is untouched`);
+    const loaded = save.loadRun(registries, REPACK_SLOT);
+    assert.ok(loaded, save.runStatus().reason);
+    assert.deepEqual(loaded, loadedDirectly(bytes, registries), `corpus schema ${schema} loads the same`);
+  }
+});
+
+test('a schema-26 save keeps its unworn class armour after a repack and a load', () =>
+{
+  const schema = RUN_SCHEMA_ACQUIRED_ARMOUR - 1;
+  assert.ok(REPACKABLE_SCHEMAS.has(schema), `schema ${schema} is repackable`);
+  const bytes = inlineSave(REPACK_SEED, schema);
+  const saved = JSON.parse(bytes);
+  const worn = new Set(saved.loadout.sets.armor);
+  const unworn = coreRegistries.equipment.armour
+    .find((piece) => piece.classId === saved.class && !piece.unlock && !worn.has(piece.id));
+  assert.ok(unworn, 'the class has an unworn armour set with no unlock');
+  const owned = (run) => run.loadout.boughtArmour
+    .some((row) => row.classId === unworn.classId && row.id === unworn.id && row.legacy);
+  assert.ok(owned(loadedDirectly(bytes, coreRegistries)), 'unrepacked, the save keeps it');
+  assert.ok(owned(repackedThenLoaded(bytes).loaded), 'repacked, the save still keeps it');
 });
 
 test('packing never touches an older schema, an unknown profile, or a corrupt slot, and a still-full store says so', () => {

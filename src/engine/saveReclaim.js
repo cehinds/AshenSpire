@@ -6,7 +6,7 @@ import { RUN_ARCHIVE_KEY, SLOTS, runKey } from './saveArchive.js';
 
 // Schemas a stored run may be repacked from. A repack keeps the save's own
 // schemaVersion, so every version-gated heal still runs on the next load.
-const REPACKABLE_SCHEMAS = new Set(
+export const REPACKABLE_SCHEMAS = new Set(
   [
     25,
     26,
