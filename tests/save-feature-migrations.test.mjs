@@ -22,7 +22,7 @@ import {
     bindGameProfileRegistries,
     resolveGameProfile,
 } from '../src/model/gameProfile.js';
-import { createRunState } from '../src/model/state.js';
+import { createRunState, FEATURE_UPGRADES_KEY } from '../src/model/state.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { commitCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
 import { dispatch } from '../src/engine/combat.js';
@@ -555,4 +555,24 @@ test('a saved fight with old Ward routing steps up, plays a turn and re-saves st
     assert.deepEqual(JSON.parse(savedBytes(storage))[VERSIONS_KEY], {
         [FEATURE_ID]: CASES.wardRoutingStep.modelVersion,
     });
+});
+
+test('a step that makes a malformed saved fighter valid runs before the shape check', () =>
+{
+    const storage = savedWardFight();
+    const stored = JSON.parse(savedBytes(storage));
+    stored.combatEntered.snapshot.player[CASES.shapeFixField] = CASES.shapeFixOldValue;
+    storage.setItem(RUN_SLOT_KEY, JSON.stringify(stored));
+    const { catalog } = buildCatalog(CASES.shapeFixStep);
+    const manager = createSaveManager(storage, {
+        featureCatalog: catalog,
+    });
+    const loaded = manager.loadRun(coreRegistries);
+    assert.ok(loaded, manager.runStatus().reason);
+    assert.equal(loaded.combatEntered.snapshot.player[CASES.shapeFixField], true);
+    assert.equal(upgradeNotes(manager).length, 1);
+    assert.equal(Object.hasOwn(loaded, FEATURE_UPGRADES_KEY), false);
+    const { phaseBefore, eventTypes } = playOneTurn(loaded);
+    assert.equal(phaseBefore, PLAYER_PHASE);
+    assert.ok(eventTypes.includes(TURN_END_EVENT));
 });

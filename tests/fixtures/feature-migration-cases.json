@@ -1,5 +1,5 @@
 {
-  "$note": "Cases for tests/save-feature-migrations.test.mjs: a Ward version 2 with one step, the ops on saved fighters and on the saved fight, and broken step lists with the problems they raise.",
+  "$note": "Cases for tests/save-feature-migrations.test.mjs: a Ward version 2 with one step, the ops on saved fighters and on the saved fight, a step that makes a malformed saved fighter valid, and broken step lists with the problems they raise.",
   "featureId": "ward",
   "fight": {
     "profileId": "core",
@@ -521,5 +521,26 @@
         "routing": "hpBuffer"
       }
     }
-  ]
+  ],
+  "shapeFixStep": {
+    "$note": "A step that makes a saved fighter the run shape check would refuse valid again.",
+    "modelVersion": 2,
+    "migrations": [
+      {
+        "from": 1,
+        "to": 2,
+        "ops": [
+          {
+            "op": "mapValue",
+            "path": "reactionsEnabled",
+            "map": {
+              "on": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "shapeFixField": "reactionsEnabled",
+  "shapeFixOldValue": "on"
 }
