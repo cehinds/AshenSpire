@@ -28,6 +28,10 @@ import { expandedEnemyMove, enemyMoveCarrier } from '../src/engine/combatCardTac
 import { DragFaceQuote, DragFaceTargetId } from '../src/ui/models/DragFaceModel.js';
 import { BreakCombatant, BREAK_STATUS_IDS } from '../src/engine/brokenRule.js';
 import { FixCoreBrokenRules } from '../src/model/fixCoreMechanics.js';
+import { WithMechAFactors } from './helpers/mech-a.mjs';
+// Owner 2026-11-28 ships these factors neutral; the fights that price them set them.
+const SAME_STANCE_FACTORS = { fixCore: ['sameStance'] };
+const DEFEND_SMASH_FACTORS = { fixCore: ['smashVsDefensive'] };
 
 const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
 const reg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
@@ -386,6 +390,7 @@ test('the later intent accounts for control, Freeze, Shock and owner-start hooks
 test('a lethal enemy multi-hit stops at the exact forecast prefix while a survivor takes the full intent', () => {
   for (const hp of [1, 100]) {
     const combat = fightFor('starseer', 162, ['cinderMantis']);
+    WithMechAFactors(combat, SAME_STANCE_FACTORS);
     const enemy = combat.enemies[0];
     enemy.plannedMoves = [];
     enemy.planDue = true;
@@ -450,6 +455,7 @@ test('a target with Block, a target with Poise, and both', () => {
 test('a target in a defensive stance', () => {
   for (const hand of ['core.strike', 'greatswordSunderingHew', 'core.reaverSpecial']) {
     const { combat, card } = fixture({ hand });
+    WithMechAFactors(combat, DEFEND_SMASH_FACTORS);
     combat.enemies[0].combatStance = { maneuver: 'defend', camp: 'physical', range: 'melee' };
     const open = fixture({ hand }).combat; // the same hit with no stance, for comparison
     // An Idle target takes the stance weakness (theme B, 2026-11-17); the comparison is with a target that has none, so it is left out here.
