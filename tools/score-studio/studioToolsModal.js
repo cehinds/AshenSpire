@@ -458,7 +458,7 @@ export function initStudioToolsModals(ctx)
         const fillClass = (
             id,
             includeAuto,
-            autoLabel = StudioText('toolsDialogs.toolsModal.classAuto'),
+            autoLabel = StudioText('dialogs.batchGenerate.auto'),
         ) =>
         {
             const sel = document.getElementById(id);
@@ -489,11 +489,11 @@ export function initStudioToolsModals(ctx)
                 sel.value = prev;
             }
         };
-        fillClass(ElementId.genCardClass, true, StudioText('toolsDialogs.toolsModal.classAuto'));
+        fillClass(ElementId.genCardClass, true, StudioText('dialogs.batchGenerate.auto'));
         fillClass(
             ElementId.newDeckClass,
             EMPTY_CLASS_OPTION,
-            StudioText('toolsDialogs.toolsModal.classUnassigned'),
+            StudioText('dialogs.decks.unassigned'),
         );
 
         const fillDecks = (id, noneLabel) =>
@@ -519,7 +519,7 @@ export function initStudioToolsModals(ctx)
                 sel.value = prev;
             }
         };
-        fillDecks(ElementId.genDeck, StudioText('toolsDialogs.toolsModal.deckNone'));
+        fillDecks(ElementId.genDeck, StudioText('dialogs.batchGenerate.noDeck'));
         for (const id of [ElementId.filterDeck, ElementId.filterItemDeck])
         {
             const select = document.getElementById(id);
@@ -1130,8 +1130,8 @@ export function initStudioToolsModals(ctx)
             });
         }
         const unit = cfg.mode === BalanceMode.flat
-            ? StudioText('toolsDialogs.toolsModal.unitFlat')
-            : StudioText('toolsDialogs.toolsModal.unitPercent');
+            ? StudioText('dialogs.rebalance.unitFlat')
+            : StudioText('dialogs.rebalance.unit');
         document.getElementById(ElementId.rebalRankUnit).textContent = unit;
         document.getElementById(ElementId.rebalRarityUnit).textContent = unit;
         const rankSum = Object.values(cfg.rankQuotas).reduce((a, b) => a + b, 0);
@@ -1234,8 +1234,8 @@ export function initStudioToolsModals(ctx)
         rebalTarget = target === Target.items ? Target.items : Target.cards;
         document.getElementById(ElementId.rebalanceModalTitle).textContent =
             rebalTarget === Target.cards
-                ? StudioText('toolsDialogs.toolsModal.rebalanceCardsTitle')
-                : StudioText('toolsDialogs.toolsModal.rebalanceItemsTitle');
+                ? StudioText('dialogs.rebalance.heading')
+                : StudioText('dialogs.rebalance.headingItems');
         document.getElementById(ElementId.rebalTargetCards).classList.toggle(
             CssClass.active,
             rebalTarget === Target.cards,
@@ -1439,8 +1439,8 @@ export function initStudioToolsModals(ctx)
         genTarget = target === Target.items ? Target.items : Target.cards;
         document.getElementById(ElementId.generateModalTitle).textContent =
             genTarget === Target.cards
-                ? StudioText('toolsDialogs.toolsModal.generateCardsTitle')
-                : StudioText('toolsDialogs.toolsModal.generateItemsTitle');
+                ? StudioText('dialogs.batchGenerate.heading')
+                : StudioText('dialogs.batchGenerate.headingItems');
         document.getElementById(ElementId.genTargetCards).classList.toggle(
             CssClass.active,
             genTarget === Target.cards,

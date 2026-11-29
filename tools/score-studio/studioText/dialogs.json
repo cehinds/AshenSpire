@@ -156,6 +156,7 @@
   "rebalance": {
     "$note": "The staged Rebalance power workspace for cards and items: targets, comparison, options and pool quotas.",
     "heading": "Rebalance power: Cards",
+    "headingItems": "Rebalance power: Items",
     "status": "Choose settings, then preview changes.",
     "target": "Rebalance target",
     "cards": "Cards",
@@ -235,6 +236,7 @@
     "seed": "Deterministic Seed ",
     "rankQuotas": "Rank Quotas ",
     "unit": "(%)",
+    "unitFlat": "(#)",
     "unrankedZero": "Unranked (0)",
     "rarityQuotas": "Rarity Quotas ",
     "boss": "Boss",
@@ -263,6 +265,7 @@
   "batchGenerate": {
     "$note": "The Batch Generate dialog for cards and items: count, seed, deck, rank and the run button.",
     "heading": "Batch Generate Cards",
+    "headingItems": "Batch Generate Items",
     "target": "Generator target",
     "cards": "Cards",
     "items": "Items",
