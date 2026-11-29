@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Score Studio writes save steps** ([#3153](https://github.com/cehinds/AshenSpire/pull/3153), `0.7.5.321`). The Mechanics section shows a Saves panel for each feature. When an edit changes what a feature saves, it says so and writes the step for old saves with one click. Nothing changes in play.
+- **Score Studio writes save steps** ([#3153](https://github.com/cehinds/AshenSpire/pull/3153), `0.7.5.323`). The Mechanics section shows a Saves panel for each feature. When an edit changes what a feature saves, it says so and writes the step for old saves with one click. Nothing changes in play.
+- **Old runs use today's rules** ([#3144](https://github.com/cehinds/AshenSpire/pull/3144), `0.7.5.323`). A run saved before a rule change now loads on today's numbers, and a custom game keeps its own settings. A run saved mid-fight finishes that fight on its old rules first.
 - **Invulnerability works in Core fights** ([#3142](https://github.com/cehinds/AshenSpire/pull/3142), `0.7.5.321`). Invulnerability and Decoy now block a hit and spend a stack under the Core rules.
 - **Modifiers fade by the run's decay** ([#3156](https://github.com/cehinds/AshenSpire/pull/3156), `0.7.5.321`). Weak, Vulnerable, Frail and Fire Vulnerable lose a run's own Core decay amount each turn again. Default play is unchanged.
 - **Test checkers in Score Studio** ([#3151](https://github.com/cehinds/AshenSpire/pull/3151), `0.7.5.321`). Score Studio lists every data-driven test checker; switch it on or off with a reason, change its lane and edit its settings.
