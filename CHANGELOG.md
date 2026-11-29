@@ -35,6 +35,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 ## 2026-11-29
 
 - **Notes stay out of the UI config** ([#3088](https://github.com/cehinds/AshenSpire/pull/3088), `0.7.5.237`). An author's note on a UI token no longer reaches the compiled game config. Nothing changes in play.
+- **Starseer balance measured** ([#3077](https://github.com/cehinds/AshenSpire/pull/3077), `0.7.5.237`). A report measures the Starseer playtest claims and gives options for each. No game values changed.
 - **Armoury, Merchant and Shrine panels and card-face damage, merge train** ([#3087](https://github.com/cehinds/AshenSpire/pull/3087), `0.7.5.237`). Lands #3076, #3073 and #3084 together.
 - **Tighter Armoury and Character tabs** ([#3076](https://github.com/cehinds/AshenSpire/pull/3076), `0.7.5.235`). Replace and Unequip now sit on the same line as the item name. A missing portrait no longer leaves an empty box, and both tabs shrink to fit.
 - **Tighter Merchant and Shrine** ([#3073](https://github.com/cehinds/AshenSpire/pull/3073), `0.7.5.235`). The Merchant tabs sit right under the offers and fit one row on a phone. The Shrine panel is only as tall as its options, with the status beside the title.
