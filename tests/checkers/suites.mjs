@@ -3,6 +3,7 @@
 
 import { Checkers } from './index.mjs';
 import { LoadConfigs } from './load.mjs';
+import { IsKnownLane, SuiteLanes } from './suiteRules.mjs';
 
 const SUITES_KEY = 'suites';
 const RUNNER_KEY = 'runner';
@@ -10,11 +11,7 @@ const NOTE_KEY = '$note';
 const FAIL_NAMES_FIELD = 'suiteFailNamesShown';
 const NAME_JOINER = ', ';
 
-export const SuiteLanes = Object.freeze({
-  core: 'core',
-  discovered: 'discovered',
-  slow: 'slow',
-});
+export { SuiteLanes };
 
 function suiteError(id, detail)
 {
@@ -23,7 +20,7 @@ function suiteError(id, detail)
 
 function isKnownLane(suite)
 {
-  return Object.values(SuiteLanes).includes(suite?.lane);
+  return IsKnownLane(suite?.lane);
 }
 
 function validatedLane(id, suite)
