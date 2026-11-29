@@ -4,6 +4,7 @@ export const MigrationProblemCodes = Object.freeze({
     migrationPastModel: 'migrationPastModel',
     unknownMigrationOp: 'unknownMigrationOp',
     missingMigrationParam: 'missingMigrationParam',
+    unknownMigrationScope: 'unknownMigrationScope',
     savedVersionNewer: 'savedVersionNewer',
     missingMigrationStep: 'missingMigrationStep',
     badSavedValue: 'badSavedValue',

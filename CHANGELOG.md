@@ -34,6 +34,13 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Precision's fade lives in its file** ([#3139](https://github.com/cehinds/AshenSpire/pull/3139), `0.7.5.301`). Precision's 3 stacks lost each turn is now set in its own file, and Weak and Vulnerable tooltips follow a run's own Core rules again. Play is unchanged.
+- **Old fights move to new rules** ([#3136](https://github.com/cehinds/AshenSpire/pull/3136), `0.7.5.301`). A feature's save step can now update the rules a saved fight carries, so an old fight loads on today's rules instead of being refused. Nothing changes in play.
+- **Cards, decks, rewards and maps checked against JSON** ([#3130](https://github.com/cehinds/AshenSpire/pull/3130), `0.7.5.299`). Data-driven tests compare cards, starting decks, reward offers and generated maps with their JSON.
+- **Generated files stay current** ([#3120](https://github.com/cehinds/AshenSpire/pull/3120), `0.7.5.297`). A data-driven test runs every generator check, and enemy level cards are rebuilt from their generator.
+- **Feature edits keep old saves loading** ([#3127](https://github.com/cehinds/AshenSpire/pull/3127), `0.7.5.295`). Editing a feature in Score Studio no longer refuses saves made before. The build stops only a change to a feature's saved data that has no migration step. Nothing changes in play.
+- **Every tool is listed** ([#3122](https://github.com/cehinds/AshenSpire/pull/3122), `0.7.5.293`). A data-driven test checks tools/README.md names every tool, and the missing rows are added.
+- **Content files are checked** ([#3121](https://github.com/cehinds/AshenSpire/pull/3121), `0.7.5.291`). A data-driven test checks every content file parses and every balance number explains itself.
 - **Score Studio editor and gallery words in JSON** ([#3116](https://github.com/cehinds/AshenSpire/pull/3116), `0.7.5.289`). The card editor, card selection, zoom and deck list words in Score Studio come from JSON files, so they can be reworded without code. Nothing looks different.
 - **Score Studio dialog words in JSON** ([#3119](https://github.com/cehinds/AshenSpire/pull/3119), `0.7.5.287`). The words in Score Studio's decks, subclass lists, save and generator dialogs come from a JSON file, so they can be reworded without code. Nothing looks different.
 - **Score Studio dialog words in JSON** ([#3126](https://github.com/cehinds/AshenSpire/pull/3126), `0.7.5.285`). The words in Score Studio's dialogs come from a JSON file, so they can be reworded without code. Nothing looks different.
