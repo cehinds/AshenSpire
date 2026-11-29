@@ -52,6 +52,34 @@ export function SetFieldValue(
     return entry;
 }
 
+/** Sets the field's `path` and every path in its `alsoWrites`, so paired keys stay equal. */
+/** Every path a field writes: its own path, then each `alsoWrites` mirror. */
+export function FieldWritePaths(field)
+{
+    const mirrorPaths = field.alsoWrites || [];
+    return [
+        field.path,
+        ...mirrorPaths,
+    ];
+}
+
+export function SetFieldWithMirrors(
+    entry,
+    field,
+    value,
+)
+{
+    FieldWritePaths(field).forEach((path) =>
+    {
+        SetFieldValue(
+            entry,
+            path,
+            value,
+        );
+    });
+    return entry;
+}
+
 /** What an input's text means for a field: a number, text, or undefined when left empty. */
 export function ParseFieldInput(fieldType, text)
 {
