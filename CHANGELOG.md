@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Score Studio weights, item and loading words in JSON** ([#3135](https://github.com/cehinds/AshenSpire/pull/3135), `0.7.5.293`). Score Studio's Weights rows and examples, item trait labels, card art loading label and name set labels come from JSON files, so they can be reworded without code. Nothing looks different.
 - **Every tool is listed** ([#3122](https://github.com/cehinds/AshenSpire/pull/3122), `0.7.5.293`). A data-driven test checks tools/README.md names every tool, and the missing rows are added.
 - **Content files are checked** ([#3121](https://github.com/cehinds/AshenSpire/pull/3121), `0.7.5.291`). A data-driven test checks every content file parses and every balance number explains itself.
 - **Score Studio editor and gallery words in JSON** ([#3116](https://github.com/cehinds/AshenSpire/pull/3116), `0.7.5.289`). The card editor, card selection, zoom and deck list words in Score Studio come from JSON files, so they can be reworded without code. Nothing looks different.
