@@ -577,14 +577,21 @@ function onSubmit(form, handler)
 
 // The templates themselves: Undo, the snapshot and the local draft cover `state.templates`;
 // `state.savedTemplates` is the last stored copy.
+function heldFileMessage(problem)
+{
+  const fix = `Fix ${CARD_TEMPLATES_PATH}; Save keeps it as it is.`;
+  return `Card templates did not load (${problem}). ${fix}`;
+}
+
 class TemplateStore
 {
   constructor(ctx)
   {
     this.ctx = ctx;
     this.state = ctx.state;
-    // Templates on disk that no longer pass the checks: hidden in the UI, written back by Save.
-    this.heldTemplates = [];
+    // A stored file that fails the checks is kept exactly as it is, and Save writes it back.
+    this.heldTemplates = null;
+    this.heldProblem = '';
     this.onChange = () =>
     {
     };
@@ -594,12 +601,8 @@ class TemplateStore
       path: CARD_TEMPLATES_PATH,
       read: () =>
       {
-        return {
-          templates: [
-            ...clone(this.state.templates),
-            ...clone(this.heldTemplates),
-          ],
-        };
+        const templates = this.heldTemplates ?? this.state.templates;
+        return { templates: clone(templates) };
       },
       apply: data =>
       {
@@ -615,47 +618,39 @@ class TemplateStore
     return ParseTemplateFile(raw, { checkCard: this.ctx.checkCard });
   }
 
-  // A missing file means no templates. Templates that fail the checks are held, not dropped,
-  // so a Save never deletes them.
+  // A missing file means no templates. A file that fails the checks loads none and is held,
+  // so no edit or Save can lose it; new templates wait until it is fixed.
   applyStoredFile(raw)
   {
     const parsed = raw == null
       ? { templates: [] }
       : this.parse(raw);
-    const loaded = parsed.problem
-      ? this.splitStoredTemplates(raw.templates)
-      : {
-        templates: parsed.templates,
-        held: [],
-      };
-    this.heldTemplates = loaded.held;
-    this.state.templates = loaded.templates;
-    this.state.savedTemplates = clone(loaded.templates);
-    if (parsed.problem)
+    const problem = parsed.problem || '';
+    const entries = raw?.templates;
+    this.heldProblem = problem;
+    this.heldTemplates = problem
+      ? clone(Array.isArray(entries) ? entries : [])
+      : null;
+    this.state.templates = problem
+      ? []
+      : parsed.templates;
+    this.state.savedTemplates = clone(this.state.templates);
+    if (problem)
     {
-      this.ctx.toast(`${loaded.held.length} card template(s) did not load: ${parsed.problem}`);
+      this.ctx.toast(heldFileMessage(problem));
     }
-    return parsed.problem || '';
+    return problem;
   }
 
-  splitStoredTemplates(entries)
+  // True, with a toast, while a broken stored file is held.
+  blocked()
   {
-    const templates = [];
-    const held = [];
-    for (const entry of Array.isArray(entries) ? entries : [])
+    if (!this.heldProblem)
     {
-      const single = this.parse(TemplateFile([entry]));
-      if (single.problem)
-      {
-        held.push(clone(entry));
-        continue;
-      }
-      templates.push(single.templates[0]);
+      return false;
     }
-    return {
-      templates,
-      held,
-    };
+    this.ctx.toast(heldFileMessage(this.heldProblem));
+    return true;
   }
 
   workingCopy()
@@ -678,7 +673,7 @@ class TemplateStore
   // Draft templates are checked as a whole file first, so a bad draft keeps the saved ones.
   restoreDraft(list)
   {
-    if (!Array.isArray(list))
+    if (!Array.isArray(list) || this.heldProblem)
     {
       return false;
     }
@@ -756,6 +751,10 @@ class SaveTemplateDialog
 
   open(cardId)
   {
+    if (this.store.blocked())
+    {
+      return;
+    }
     const card = this.store.state.cards.find(entry => entry.id === cardId);
     if (!card)
     {
@@ -1117,6 +1116,10 @@ class TemplateManager
       return;
     }
     error.textContent = '';
+    if (this.store.blocked())
+    {
+      return;
+    }
     if (!parsed.templates.length)
     {
       ctx.toast(TEXT_NO_TEMPLATES_IN_FILE);

@@ -18,6 +18,7 @@ import {
   ParseTemplateFile,
   MergeImportedTemplates,
 } from '../tools/score-studio/cardTemplates.js';
+import { InitCardTemplatesUi } from '../tools/score-studio/cardTemplatesUi.js';
 
 const EXPECTED_TEMPLATES_PATH = 'content/source/studio/templates.json';
 const NAME_MISSING_TEXT = 'Give the template a name.';
@@ -471,4 +472,46 @@ test('import keeps only template card fields', () =>
     effects: [],
   });
   assert.deepEqual(templates[0].artLayerIds, []);
+});
+
+test('a stored file that fails the checks is held whole: none load, Save writes it back', () =>
+{
+  const toasts = [];
+  const state = {
+    templates: [],
+    savedTemplates: [],
+    cards: [],
+  };
+  const ui = InitCardTemplatesUi({
+    state,
+    checkCard: () => '',
+    toast: message => toasts.push(message),
+    pushHistory: () => undefined,
+    saveDraft: () => undefined,
+  });
+  const keptTemplate = {
+    id: 'template.kit',
+    name: 'Kit',
+    cardType: 'attack',
+    createdAt: '',
+    card: {
+      type: 'attack',
+      effects: [],
+    },
+    artLayerIds: [],
+  };
+  const stored = [
+    {
+      id: 'template.broken',
+    },
+    keptTemplate,
+  ];
+  assert.match(ui.saveFile.apply({ templates: stored }), /name/);
+  assert.deepEqual(state.templates, []);
+  assert.deepEqual(ui.saveFile.read().templates, stored);
+  assert.equal(toasts.length, 1);
+  ui.openSaveAsTemplate('any.card');
+  assert.equal(toasts.length, 2, 'Save as template is refused while the file is held');
+  assert.equal(ui.restoreDraft([keptTemplate]), false);
+  assert.deepEqual(ui.saveFile.read().templates, stored);
 });
