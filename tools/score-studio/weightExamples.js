@@ -10,58 +10,67 @@ import {
     RankRange,
     UpgradeTagSurcharge,
 } from '../../src/model/combatPower.js';
+import { LookUpPath } from '../../src/model/valuePath.js';
+import { StudioText, StudioTextAreas } from './studioText.js';
+
+// Where the rows' words live in studioText/weightsTab.json.
+const SENTENCE_TEXT = 'weightsTab.sentences';
+const EXAMPLE_TEXT = 'weightsTab.examples';
+const POINTS_TEXT = 'weightsTab.points';
+const EFFECT_UNIT_TEXT = 'weightsTab.effectUnits';
+const NOTE_KEY = '$note';
+
+// A text group as a plain id table, without its $note, so a missing id looks up as before.
+function textTable(groupPath)
+{
+    const { value } = LookUpPath(StudioTextAreas(), groupPath);
+    const entries = Object.entries(value || {}).filter(([key]) => key !== NOTE_KEY);
+    return Object.freeze(Object.fromEntries(entries));
+}
+
+const sentenceText = (key, tokens) => StudioText(`${SENTENCE_TEXT}.${key}`, tokens);
+const exampleText = (key, tokens) => StudioText(`${EXAMPLE_TEXT}.${key}`, tokens);
 
 // The thing an effect's "per" counts. Anything not listed falls back to the effect's own label.
-const EFFECT_UNITS = Object.freeze({
-    damage: 'damage',
-    block: 'Block',
-    ward: 'Ward HP',
-    gainBarrier: 'Bonus Poise stacks',
-    poiseDamage: 'Poise',
-    restorePoise: 'Poise',
-    heal: 'HP healed',
-    loseHp: 'HP lost',
-    draw: 'cards drawn',
-    discard: 'cards discarded',
-    addCard: 'cards added',
-    restoreMana: 'MP',
-    restoreStamina: 'SP',
-    gainEnergy: 'energy',
-    applyReflect: 'Reflect stacks',
-    evadeStack: 'Evade stacks',
-    counterStack: 'Counter stacks',
-    buildup: 'buildup',
-    removeStatus: 'debuffs removed',
-    pullEnemy: 'pulls',
-    swapRows: 'swaps',
-    moveEngagement: 'moves',
-});
+const EFFECT_UNITS = textTable(EFFECT_UNIT_TEXT);
 
 // Effects the scorer counts once per effect, whatever the amount (see cardDefToFace in studio.js).
 const COUNTED_ONCE_EFFECTS = new Set(['removeStatus', 'pullEnemy', 'swapRows', 'moveEngagement']);
-// Effects cardDefToFace (studio.js) scores with another row's weight (EFFECT_SCORE_KEYS there): their own box does nothing.
+// Effects cardDefToFace (studio.js) scores with another row's weight (EFFECT_SCORE_KEYS there):
+// their own box does nothing.
 const BORROWED_EFFECT_WEIGHTS = Object.freeze({
     ward: 'block',
     restorePoise: 'block',
     gainEnergy: 'restoreStamina',
     swapRows: 'pullEnemy',
 });
-// Effects the scorer never reads; Evade stacks score through the evade status row, and gainBarrier through barrier.
+// Effects the scorer never reads, with the line each shows; Evade stacks score through the
+// evade status row, and gainBarrier through barrier.
 const UNREAD_EFFECTS = Object.freeze({
-    evadeStack: 'Not scored here: Evade uses the evade status row',
-    gainBarrier: 'Not scored here: Bonus Poise uses the barrier status row',
-    addCard: 'Not scored yet',
-    buildup: 'Not scored yet',
+    evadeStack: exampleText('unreadEvade'),
+    gainBarrier: exampleText('unreadBarrier'),
+    addCard: exampleText('notScoredYet'),
+    buildup: exampleText('notScoredYet'),
 });
-// Statuses ScoreCard values with a fixed formula that ignores the weight (exactStatus in combatPower.js).
+// Statuses ScoreCard values with a fixed formula that ignores the weight
+// (exactStatus in combatPower.js).
 const FORMULA_STATUSES = new Set(['burn', 'venom', 'shock', 'chill']);
 // A round positive score for the multiplier examples.
 const EXAMPLE_POSITIVE_SCORE = 20;
+const DEFAULT_EXAMPLE = Object.freeze({ name: '', positive: EXAMPLE_POSITIVE_SCORE });
 const EXAMPLE_RAW_SCORE = 10;
 const EXAMPLE_STACKS = 3;
 const EXAMPLE_EFFECTS = 3;
 const EXAMPLE_DRAWBACKS = 2;
 const EXAMPLE_HITS = 3;
+const EXAMPLE_COST_AMOUNT = 2;
+// The sample gear the item rows work out: a Hammer, Plate armour, a weapon art and a trait.
+const EXAMPLE_WEAPON_POISE = 3;
+const EXAMPLE_ARMOUR_POISE = 6;
+const EXAMPLE_WEAPON_ART_RAW = 12;
+const EXAMPLE_TRAIT_WORTH = 4;
+const EXAMPLE_IMPROVED_DAMAGE = 10;
+const EMPTY_WORDS = '';
 
 export function effectUnit(id, label)
 {
@@ -71,19 +80,26 @@ export function effectUnit(id, label)
 function num(value)
 {
     const rounded = Math.round(Number(value) * 10) / 10;
-    return Object.is(rounded, -0) ? '0' : String(rounded);
+    return Object.is(rounded, -0)
+        ? '0'
+        : String(rounded);
 }
 
 function pts(value)
 {
     const text = num(value);
-    return `${text} ${text === '1' || text === '-1' ? 'pt' : 'pts'}`;
+    const pointsKey = text === '1' || text === '-1'
+        ? 'one'
+        : 'many';
+    return StudioText(`${POINTS_TEXT}.${pointsKey}`, { value: text });
 }
 
 function signedPts(value)
 {
     const text = pts(value);
-    return Number(value) > 0 ? `+${text}` : text;
+    return Number(value) > 0
+        ? StudioText(`${POINTS_TEXT}.positive`, { points: text })
+        : text;
 }
 
 function tagKind(tag)
@@ -107,50 +123,59 @@ function tagKind(tag)
     return 'flat';
 }
 
-/**
- * The words around a row's boxes: before the weight box, between it and the per box, and after.
- * `scoring` is the config the row shows (staged or applied).
- */
+// One row's words: before the weight box, between it and the per box, and after.
+function rowWords(beforeKey, midKey, tokens = {})
+{
+    return {
+        before: beforeKey
+            ? sentenceText(beforeKey, tokens)
+            : EMPTY_WORDS,
+        mid: midKey
+            ? sentenceText(midKey, tokens)
+            : EMPTY_WORDS,
+        after: EMPTY_WORDS,
+    };
+}
+
+// The unit word of a flat or multiplier-form weight: "pts" or "× P".
+function unitWord(isMultiplied)
+{
+    return isMultiplied
+        ? sentenceText('multipliedUnit')
+        : sentenceText('points');
+}
+
+// The words around a row's boxes; `scoring` is the config the row shows (staged or applied).
 export function weightSentence(groupKey, id, scoring, label)
 {
     switch (groupKey)
     {
         case 'costs':
-            return {
-                before: '',
-                mid: `${multiplied(scoring, 'costs', id) ? '× P' : 'pts'} per ${
-                    String(id).toUpperCase()
-                }`,
-                after: '',
-            };
+            return rowWords(null, 'costMid', {
+                unit: unitWord(multiplied(scoring, 'costs', id)),
+                cost: String(id).toUpperCase(),
+            });
         case 'effects':
             return {
-                before: '',
-                mid: `${multiplied(scoring, 'effects', id) ? '× P' : 'pts'} per`,
+                ...rowWords(null, 'effectMid', {
+                    unit: unitWord(multiplied(scoring, 'effects', id)),
+                }),
                 after: effectUnit(id, label),
             };
         case 'statuses':
-            if (!multiplied(scoring, 'statuses', id))
-            {
-                return { before: '', mid: 'pts per stack', after: '' };
-            }
-            return {
-                before: '',
-                mid: FORMULA_STATUSES.has(id) ? '× P per formula pt' : '× P per stack',
-                after: '',
-            };
+            return statusSentence(id, scoring);
         case 'keywords':
             return scoring.keywords?.[id]?.flat !== undefined
-                ? { before: 'adds', mid: 'pts', after: '' }
-                : { before: 'adds', mid: '× positive score', after: '' };
+                ? rowWords('adds', 'points')
+                : rowWords('adds', 'timesPositive');
         case 'rarity':
-            return { before: '', mid: `pts off a ${id} card`, after: '' };
+            return rowWords(null, 'rarityMid', { rarity: id });
         case 'rank':
             return rankSentence(id, scoring);
         case 'categories':
             return scoring.categories?.[id]?.multiplier
-                ? { before: '×', mid: 'positive score', after: '' }
-                : { before: 'adds', mid: 'pts', after: '' };
+                ? rowWords('times', 'positiveScore')
+                : rowWords('adds', 'points');
         case 'tags':
             return tagSentence(scoring.tags?.[id]);
         case 'upgradeTags':
@@ -158,10 +183,21 @@ export function weightSentence(groupKey, id, scoring, label)
         case 'items':
             return itemParamSentence(id);
         case 'gearFields':
-            return { before: '', mid: 'pts per stack / point', after: '' };
+            return rowWords(null, 'gearFieldMid');
         default:
-            return { before: '', mid: '', after: '' };
+            return rowWords(null, null);
     }
+}
+
+function statusSentence(id, scoring)
+{
+    if (!multiplied(scoring, 'statuses', id))
+    {
+        return rowWords(null, 'statusPoints');
+    }
+    return FORMULA_STATUSES.has(id)
+        ? rowWords(null, 'statusFormula')
+        : rowWords(null, 'statusMultiplied');
 }
 
 function itemParamSentence(id)
@@ -169,25 +205,25 @@ function itemParamSentence(id)
     switch (id)
     {
         case 'weaponPoiseDamage.perPoint':
-            return { before: '', mid: 'pts per inherent Poise dmg', after: '' };
+            return rowWords(null, 'weaponPoisePerPoint');
         case 'weaponPoiseDamage.baseline':
-            return { before: 'Free up to', mid: 'Poise dmg', after: '' };
+            return rowWords('freeUpTo', 'weaponPoiseBaseline');
         case 'poiseThreshold.perPoint':
-            return { before: '', mid: 'pts per armour Poise', after: '' };
+            return rowWords(null, 'armourPoisePerPoint');
         case 'poiseThreshold.baseline':
-            return { before: 'Free up to', mid: 'armour Poise', after: '' };
+            return rowWords('freeUpTo', 'armourPoiseBaseline');
         case 'plays.weaponArt':
-            return { before: '×', mid: 'weapon art raw score', after: '' };
+            return rowWords('times', 'weaponArt');
         case 'range.reach':
-            return { before: 'Reach weapon adds', mid: 'pts', after: '' };
+            return rowWords('reachAdds', 'points');
         case 'range.ranged':
-            return { before: 'Ranged weapon adds', mid: 'pts', after: '' };
+            return rowWords('rangedAdds', 'points');
         case 'conditionFactor':
-            return { before: 'Conditional trait ×', mid: '', after: '' };
+            return rowWords('conditionFactor', null);
         case 'attributeBudgetCost':
-            return { before: 'Each +1 gear stat costs', mid: 'ratings / Poise budget', after: '' };
+            return rowWords('attributeBudgetBefore', 'attributeBudgetMid');
         default:
-            return { before: '', mid: 'pts', after: '' };
+            return rowWords(null, 'points');
     }
 }
 
@@ -195,14 +231,14 @@ function upgradeTagSentence(id, scoring)
 {
     if (id === 'improved.effectMultPerStack')
     {
-        return { before: '×', mid: 'compounding per stack', after: '' };
+        return rowWords('times', 'compoundingPerStack');
     }
     const rule = scoring.upgradeTags?.[id];
     if (rule?.mode === 'multiplicative')
     {
-        return { before: 'adds', mid: '× positive score (compounding/stack)', after: '' };
+        return rowWords('adds', 'timesPositiveCompounding');
     }
-    return { before: 'starts at', mid: 'pts (doubles per stack)', after: '' };
+    return rowWords('startsAt', 'doublesPerStack');
 }
 
 function rankSentence(id, scoring)
@@ -210,28 +246,21 @@ function rankSentence(id, scoring)
     switch (id)
     {
         case 'unrankedMax':
-            return { before: 'Unranked up to', mid: 'CP', after: '' };
+            return rowWords('unrankedUpTo', 'cp');
         case 'width':
-            return { before: 'Each rank spans', mid: 'CP', after: '' };
+            return rowWords('rankSpans', 'cp');
         case 'maxRank':
-            return { before: 'Highest rank', mid: '', after: '' };
+            return rowWords('highestRank', null);
         case 'effectCount':
-            return {
-                before: '',
-                mid: `${
-                    scoring?.effectCount?.multiplier === true ? '× P' : 'pts'
-                } per extra effect`,
-                after: '',
-            };
+            return rowWords(null, 'perExtraEffect', {
+                unit: unitWord(scoring?.effectCount?.multiplier === true),
+            });
         case 'drawbackCount':
-        {
-            const unit = scoring?.drawbackCount?.multiplier === true
-                ? '× P'
-                : 'pts';
-            return { before: '', mid: `${unit} per drawback`, after: '' };
-        }
+            return rowWords(null, 'perDrawback', {
+                unit: unitWord(scoring?.drawbackCount?.multiplier === true),
+            });
         default:
-            return { before: '', mid: '', after: '' };
+            return rowWords(null, null);
     }
 }
 
@@ -240,17 +269,15 @@ function tagSentence(tag)
     switch (tagKind(tag))
     {
         case 'times':
-            return { before: '×', mid: 'positive score', after: '' };
+            return rowWords('times', 'positiveScore');
         case 'share':
-            return {
-                before: 'adds',
-                mid: tag?.per !== undefined ? '× positive score per' : '× positive score',
-                after: '',
-            };
+            return tag?.per !== undefined
+                ? rowWords('adds', 'timesPositivePer')
+                : rowWords('adds', 'timesPositive');
         case 'per':
-            return { before: '', mid: 'pts per', after: '' };
+            return rowWords(null, 'pointsPer');
         default:
-            return { before: 'adds', mid: 'pts', after: '' };
+            return rowWords('adds', 'points');
     }
 }
 
@@ -260,15 +287,26 @@ const multiplied = (scoring, section, id) => scoring?.[section]?.[id]?.multiplie
 // "Positive score 20" or, for the card in hand, "Strike (positive score 14)".
 function positiveLead(example)
 {
+    const tokens = {
+        name: example.name,
+        positive: num(example.positive),
+    };
     return example.name
-        ? `${example.name} (positive score ${num(example.positive)})`
-        : `Positive score ${num(example.positive)}`;
+        ? exampleText('leadNamed', tokens)
+        : exampleText('lead', tokens);
 }
 
-/**
- * One short line showing what the row's numbers do to a card, worked out with the scorer's math.
- * `card` ({name, positive}) is the card the multiplier-form examples use; without it they use positive score 20.
- */
+// An example line led by the card it is worked out on: "Strike (positive score 14): 2 SP = 4 pts".
+function ledBy(example, text)
+{
+    return exampleText('withLead', {
+        lead: positiveLead(example),
+        text,
+    });
+}
+
+// One short line showing what the row's numbers do to a card, worked out with the scorer's math.
+// `card` ({name, positive}) leads the multiplier-form examples; without it they use score 20.
 export function weightExample(groupKey, id, scoring, label, card = null)
 {
     const example = Number.isFinite(card?.positive)
@@ -303,6 +341,26 @@ export function weightExample(groupKey, id, scoring, label, card = null)
     }
 }
 
+function weaponPoiseExample(items)
+{
+    const base = Number(items.weaponPoiseDamage?.baseline ?? 1);
+    const per = Number(items.weaponPoiseDamage?.perPoint ?? 1);
+    return exampleText('weaponPoise', {
+        poise: EXAMPLE_WEAPON_POISE,
+        points: signedPts((EXAMPLE_WEAPON_POISE - base) * per),
+    });
+}
+
+function armourPoiseExample(items)
+{
+    const base = Number(items.poiseThreshold?.baseline ?? 0);
+    const per = Number(items.poiseThreshold?.perPoint ?? 0.5);
+    return exampleText('armourPoise', {
+        poise: EXAMPLE_ARMOUR_POISE,
+        points: signedPts(Math.max(0, EXAMPLE_ARMOUR_POISE - base) * per),
+    });
+}
+
 function itemParamExample(id, scoring)
 {
     const items = scoring.items || {};
@@ -310,47 +368,53 @@ function itemParamExample(id, scoring)
     {
         case 'weaponPoiseDamage.perPoint':
         case 'weaponPoiseDamage.baseline':
-        {
-            const base = Number(items.weaponPoiseDamage?.baseline ?? 1);
-            const per = Number(items.weaponPoiseDamage?.perPoint ?? 1);
-            return `Poise dmg 3 weapon (e.g. Hammer) = ${signedPts((3 - base) * per)}`;
-        }
+            return weaponPoiseExample(items);
         case 'poiseThreshold.perPoint':
         case 'poiseThreshold.baseline':
-        {
-            const base = Number(items.poiseThreshold?.baseline ?? 0);
-            const per = Number(items.poiseThreshold?.perPoint ?? 0.5);
-            return `Armour Poise 6 (Plate) = ${signedPts(Math.max(0, 6 - base) * per)}`;
-        }
+            return armourPoiseExample(items);
         case 'plays.weaponArt':
-            return `Weapon art raw 12 = ${
-                signedPts(12 * (Number(items.plays?.weaponArt ?? 0.25)))
-            }`;
+            return exampleText('weaponArt', {
+                raw: EXAMPLE_WEAPON_ART_RAW,
+                points: signedPts(
+                    EXAMPLE_WEAPON_ART_RAW * (Number(items.plays?.weaponArt ?? 0.25)),
+                ),
+            });
         case 'range.reach':
-            return `Spear / Staff = ${signedPts(Number(items.range?.reach ?? 2))}`;
+            return exampleText('reach', { points: signedPts(Number(items.range?.reach ?? 2)) });
         case 'range.ranged':
-            return `Bow / Crossbow = ${signedPts(Number(items.range?.ranged ?? 3))}`;
+            return exampleText('ranged', { points: signedPts(Number(items.range?.ranged ?? 3)) });
         case 'conditionFactor':
-            return `Trait worth 4 pts with @stance = ${
-                signedPts(4 * (Number(items.conditionFactor ?? 0.65)))
-            }`;
+            return exampleText('conditionFactor', {
+                worth: EXAMPLE_TRAIT_WORTH,
+                points: signedPts(EXAMPLE_TRAIT_WORTH * (Number(items.conditionFactor ?? 0.65))),
+            });
         case 'attributeBudgetCost':
-            return `+1 flat attribute on armour trims ${
-                num(items.attributeBudgetCost ?? 3)
-            } pts from its Poise / ratings pool`;
+            return exampleText('attributeBudget', { cost: num(items.attributeBudgetCost ?? 3) });
         default:
             return '';
     }
+}
+
+function improvedExample(scoring)
+{
+    const factor = Math.max(1, Number(scoring.upgradeTags?.improved?.effectMultPerStack) || 1.1);
+    const damage = EXAMPLE_IMPROVED_DAMAGE;
+    return exampleText('improvedStacks', {
+        one: num(factor),
+        two: num(factor * factor),
+        three: num(factor * factor * factor),
+        damage,
+        oneDamage: Math.round(damage * factor),
+        twoDamage: Math.round(damage * factor * factor),
+        threeDamage: Math.round(damage * factor * factor * factor),
+    });
 }
 
 function upgradeTagExample(id, scoring)
 {
     if (id === 'improved.effectMultPerStack')
     {
-        const m = Math.max(1, Number(scoring.upgradeTags?.improved?.effectMultPerStack) || 1.1);
-        return `Stacks: ×${num(m)} / ×${num(m * m)} / ×${num(m * m * m)} (10 dmg → ${
-            Math.round(10 * m)
-        } / ${Math.round(10 * m * m)} / ${Math.round(10 * m * m * m)})`;
+        return improvedExample(scoring);
     }
     const rule = scoring.upgradeTags?.[id];
     if (!rule)
@@ -359,20 +423,18 @@ function upgradeTagExample(id, scoring)
     }
     if (rule.surchargeEnabled === false)
     {
-        return 'Surcharge disabled (0 pts)';
+        return exampleText('surchargeDisabled');
     }
-    const s1 = UpgradeTagSurcharge(rule, 1, EXAMPLE_POSITIVE_SCORE);
-    const s2 = UpgradeTagSurcharge(rule, 2, EXAMPLE_POSITIVE_SCORE);
-    const s3 = UpgradeTagSurcharge(rule, 3, EXAMPLE_POSITIVE_SCORE);
+    const stackPoints = {
+        one: signedPts(UpgradeTagSurcharge(rule, 1, EXAMPLE_POSITIVE_SCORE)),
+        two: signedPts(UpgradeTagSurcharge(rule, 2, EXAMPLE_POSITIVE_SCORE)),
+        three: signedPts(UpgradeTagSurcharge(rule, 3, EXAMPLE_POSITIVE_SCORE)),
+    };
     if (rule.mode === 'multiplicative')
     {
-        return `Positive score ${EXAMPLE_POSITIVE_SCORE}: stack 1 ${signedPts(s1)} · stack 2 (+) ${
-            signedPts(s2)
-        } · stack 3 (+2) ${signedPts(s3)}`;
+        return ledBy(DEFAULT_EXAMPLE, exampleText('upgradeMultiplicative', stackPoints));
     }
-    return `Stack 1: ${signedPts(s1)} · Stack 2 (+): ${signedPts(s2)} · Stack 3 (+2): ${
-        signedPts(s3)
-    }`;
+    return exampleText('upgradeFlat', stackPoints);
 }
 
 function gearFieldExample(id, scoring, label)
@@ -382,25 +444,68 @@ function gearFieldExample(id, scoring, label)
     {
         return '';
     }
-    const w = Number(field.weight) || 0;
-    return `+1 ${field.label || label || id} (always-on) = ${signedPts(w)}; conditional = ${
-        signedPts(w * (Number(scoring.items?.conditionFactor ?? 0.65)))
-    }`;
+    const weight = Number(field.weight) || 0;
+    const conditionFactor = Number(scoring.items?.conditionFactor ?? 0.65);
+    return exampleText('gearField', {
+        field: field.label || label || id,
+        always: signedPts(weight),
+        conditional: signedPts(weight * conditionFactor),
+    });
 }
 
 function costExample(id, scoring, example)
 {
     const weight = Number(scoring.costs?.[id]?.weight) || 0;
-    if (multiplied(scoring, 'costs', id))
-    {
-        return `${positiveLead(example)}: 2 ${String(id).toUpperCase()} = ${
-            pts(example.positive * weight * 2)
-        }`;
-    }
-    return `2 ${String(id).toUpperCase()} = ${pts(weight * 2)}`;
+    const isMultiplied = multiplied(scoring, 'costs', id);
+    const scale = isMultiplied
+        ? example.positive
+        : 1;
+    const text = exampleText('cost', {
+        amount: EXAMPLE_COST_AMOUNT,
+        cost: String(id).toUpperCase(),
+        points: pts(scale * weight * EXAMPLE_COST_AMOUNT),
+    });
+    return isMultiplied
+        ? ledBy(example, text)
+        : text;
 }
 
-// ScoreCard's effect value: weight x amount / per (ew in combatPower.js), times P in multiplier form.
+// An effect the scorer reads through another row's weight: that row's example, in this row's unit.
+function borrowedEffectExample(id, source, scoring, label, example)
+{
+    const sourceExample = effectExample(source, scoring, source, example).replace(
+        effectUnit(source, source),
+        effectUnit(id, label),
+    );
+    return exampleText('borrowed', {
+        source,
+        example: sourceExample,
+    });
+}
+
+// The line an effect with its own weight shows, before any lead.
+function ownEffectLine(id, entry, label, scale)
+{
+    const per = Math.max(1, Number(entry.per) || 1);
+    const weight = Number(entry.weight) || 0;
+    if (COUNTED_ONCE_EFFECTS.has(id))
+    {
+        return exampleText('countedOnce', { points: signedPts(scale * weight / per) });
+    }
+    if (id === 'counterStack')
+    {
+        return exampleText('anyCounter', { points: signedPts(scale * weight / per) });
+    }
+    const amount = per * 2;
+    return exampleText('effectAmount', {
+        amount,
+        unit: effectUnit(id, label),
+        points: pts(scale * weight * amount / per),
+    });
+}
+
+// ScoreCard's effect value: weight x amount / per (ew in combatPower.js), times P in multiplier
+// form.
 function effectExample(id, scoring, label, example)
 {
     if (UNREAD_EFFECTS[id])
@@ -410,37 +515,38 @@ function effectExample(id, scoring, label, example)
     const source = BORROWED_EFFECT_WEIGHTS[id];
     if (source)
     {
-        return `Not this box: scored with the ${source} row (${
-            effectExample(source, scoring, source, example).replace(
-                effectUnit(source, source),
-                effectUnit(id, label),
-            )
-        })`;
+        return borrowedEffectExample(id, source, scoring, label, example);
     }
     const entry = scoring.effects?.[id];
     if (!entry)
     {
         return '';
     }
-    const per = Math.max(1, Number(entry.per) || 1);
-    const weight = Number(entry.weight) || 0;
-    const mult = multiplied(scoring, 'effects', id);
-    const scale = mult ? example.positive : 1;
-    const lead = mult ? `${positiveLead(example)}: ` : '';
-    if (COUNTED_ONCE_EFFECTS.has(id))
+    const isMultiplied = multiplied(scoring, 'effects', id);
+    const scale = isMultiplied
+        ? example.positive
+        : 1;
+    const line = ownEffectLine(id, entry, label, scale);
+    return isMultiplied
+        ? ledBy(example, line)
+        : line;
+}
+
+// The note after a status's stacks: a formula's points, or the stack cap of a one-round status.
+function statusNote(id, scoring, formulaNote)
+{
+    if (FORMULA_STATUSES.has(id))
     {
-        return `${lead}Counted once per card: ${signedPts(scale * weight / per)}`;
+        return formulaNote;
     }
-    if (id === 'counterStack')
-    {
-        return `${lead}Any Counter card: ${signedPts(scale * weight / per)}`;
-    }
-    const amount = per * 2;
-    return `${lead}${amount} ${effectUnit(id, label)} = ${pts(scale * weight * amount / per)}`;
+    const decayOne = (scoring.cardModel?.decayOneStatuses || []).includes(id);
+    return decayOne
+        ? exampleText('decayNote', { rounds: scoring.model?.R })
+        : '';
 }
 
 // The scorer's real value for a few stacks, so capped and formula statuses show what they score.
-// In multiplier form the units are the flat form at weight 1 (the formula value for a formula status), times P x weight.
+// Multiplier form: P x weight x the flat form at weight 1 (a formula status's formula value).
 function statusExample(id, scoring, example)
 {
     const status = scoring.statuses?.[id];
@@ -448,11 +554,10 @@ function statusExample(id, scoring, example)
     {
         return '';
     }
-    const target = status.target === 'self' ? 'self' : 'enemy';
+    const target = status.target === 'self'
+        ? 'self'
+        : 'enemy';
     const face = { ...BaseFace(), statuses: [[id, EXAMPLE_STACKS, target]] };
-    const decayNote = (scoring.cardModel?.decayOneStatuses || []).includes(id)
-        ? ` (counts at most ${scoring.model?.R} stacks)`
-        : '';
     if (multiplied(scoring, 'statuses', id))
     {
         const unitScoring = {
@@ -460,17 +565,22 @@ function statusExample(id, scoring, example)
             statuses: { ...scoring.statuses, [id]: { ...status, weight: 1, multiplier: false } },
         };
         const units = ScoreCard(face, unitScoring).parts[id] || 0;
-        const note = FORMULA_STATUSES.has(id) ? ` (${num(units)} formula pts)` : decayNote;
-        return `${positiveLead(example)}: ${EXAMPLE_STACKS} stacks = ${
-            pts(example.positive * (Number(status.weight) || 0) * units)
-        }${note}`;
+        const text = exampleText('stacks', {
+            stacks: EXAMPLE_STACKS,
+            points: pts(example.positive * (Number(status.weight) || 0) * units),
+            note: statusNote(id, scoring, exampleText('formulaPoints', { points: num(units) })),
+        });
+        return ledBy(example, text);
     }
     const value = ScoreCard(face, scoring).parts[id] || 0;
-    const note = FORMULA_STATUSES.has(id) ? ' (set by a formula, not this box)' : decayNote;
-    return `${EXAMPLE_STACKS} stacks = ${pts(value)}${note}`;
+    return exampleText('stacks', {
+        stacks: EXAMPLE_STACKS,
+        points: pts(value),
+        note: statusNote(id, scoring, exampleText('formulaNote')),
+    });
 }
 
-// ScoreCard's keyword value: flat, or the positive score times the multiplier, either held to `min`.
+// ScoreCard's keyword value: flat, or the positive score times the multiplier, held to `min`.
 function keywordExample(id, scoring)
 {
     const keyword = scoring.keywords?.[id];
@@ -480,7 +590,7 @@ function keywordExample(id, scoring)
     }
     if (keyword.surchargeEnabled === false)
     {
-        return 'Surcharge disabled (0 pts)';
+        return exampleText('surchargeDisabled');
     }
     const flat = keyword.flat !== undefined;
     let value = flat
@@ -489,17 +599,64 @@ function keywordExample(id, scoring)
     // ScoreCard holds either form to `min` (at least min, or at most a negative min).
     if (keyword.min !== undefined)
     {
-        value = keyword.min < 0 ? Math.min(value, keyword.min) : Math.max(value, keyword.min);
+        value = keyword.min < 0
+            ? Math.min(value, keyword.min)
+            : Math.max(value, keyword.min);
     }
     return flat
-        ? `Any card with it: ${signedPts(value)}`
-        : `Positive score ${EXAMPLE_POSITIVE_SCORE}: ${signedPts(value)}`;
+        ? exampleText('anyCardWithIt', { points: signedPts(value) })
+        : ledBy(DEFAULT_EXAMPLE, signedPts(value));
 }
 
 function rarityExample(id, scoring)
 {
     const cp = CombatPower(EXAMPLE_RAW_SCORE, id, scoring);
-    return `Score ${EXAMPLE_RAW_SCORE} = CP ${num(cp)} = ${RankName(RankOf(cp, scoring))}`;
+    return exampleText('rarity', {
+        score: EXAMPLE_RAW_SCORE,
+        cp: num(cp),
+        rank: RankName(RankOf(cp, scoring)),
+    });
+}
+
+function effectCountExample(scoring, example)
+{
+    if (scoring.effectCount?.surchargeEnabled === false)
+    {
+        return exampleText('surchargeDisabled');
+    }
+    const skipped = scoring.effectCount?.skipFirst
+        ? 1
+        : 0;
+    const extra = Math.max(0, EXAMPLE_EFFECTS - skipped);
+    const weight = Number(scoring.effectCount?.weight) || 0;
+    const isMultiplied = scoring.effectCount?.multiplier === true;
+    const scale = isMultiplied
+        ? example.positive
+        : 1;
+    const text = exampleText('effects', {
+        count: EXAMPLE_EFFECTS,
+        points: pts(scale * weight * extra),
+    });
+    return isMultiplied
+        ? ledBy(example, text)
+        : text;
+}
+
+function drawbackCountExample(scoring, example)
+{
+    const rule = scoring.drawbackCount;
+    if (!rule || rule.surchargeEnabled === false)
+    {
+        return exampleText('surchargeDisabled');
+    }
+    const weight = Number(rule.weight) || 0;
+    const total = rule.multiplier === true
+        ? example.positive * weight * EXAMPLE_DRAWBACKS
+        : weight * EXAMPLE_DRAWBACKS;
+    return exampleText('drawbacks', {
+        count: EXAMPLE_DRAWBACKS,
+        points: pts(total),
+    });
 }
 
 function rankExample(id, scoring, example)
@@ -508,51 +665,35 @@ function rankExample(id, scoring, example)
     switch (id)
     {
         case 'unrankedMax':
-            return `CP ${num(rank.unrankedMax)} = Unranked, CP ${num(rank.unrankedMax + 1)} = ${
-                RankName(RankOf(rank.unrankedMax + 1, scoring))
-            }`;
+            return exampleText('unrankedMax', {
+                max: num(rank.unrankedMax),
+                next: num(rank.unrankedMax + 1),
+                rank: RankName(RankOf(rank.unrankedMax + 1, scoring)),
+            });
         case 'width':
         {
             const cp = Math.max(rank.width * 2 + 1, rank.unrankedMax + 1);
-            return `CP ${num(cp)} = ${RankName(RankOf(cp, scoring))}`;
+            return exampleText('rankAt', {
+                cp: num(cp),
+                rank: RankName(RankOf(cp, scoring)),
+            });
         }
         case 'maxRank':
-            return `Rank ${num(rank.maxRank)} covers CP ${RankRange(rank.maxRank, scoring)}`;
+            return exampleText('maxRank', {
+                rank: num(rank.maxRank),
+                range: RankRange(rank.maxRank, scoring),
+            });
         case 'effectCount':
-        {
-            if (scoring.effectCount?.surchargeEnabled === false)
-            {
-                return 'Surcharge disabled (0 pts)';
-            }
-            const extra = Math.max(0, EXAMPLE_EFFECTS - (scoring.effectCount?.skipFirst ? 1 : 0));
-            const weight = Number(scoring.effectCount?.weight) || 0;
-            if (scoring.effectCount?.multiplier === true)
-            {
-                return `${positiveLead(example)}: ${EXAMPLE_EFFECTS} effects = ${
-                    pts(example.positive * weight * extra)
-                }`;
-            }
-            return `${EXAMPLE_EFFECTS} effects = ${pts(weight * extra)}`;
-        }
+            return effectCountExample(scoring, example);
         case 'drawbackCount':
-        {
-            const rule = scoring.drawbackCount;
-            if (!rule || rule.surchargeEnabled === false)
-            {
-                return 'Surcharge disabled (0 pts)';
-            }
-            const weight = Number(rule.weight) || 0;
-            const total = rule.multiplier === true
-                ? example.positive * weight * EXAMPLE_DRAWBACKS
-                : weight * EXAMPLE_DRAWBACKS;
-            return `${EXAMPLE_DRAWBACKS} drawbacks = ${pts(total)}`;
-        }
+            return drawbackCountExample(scoring, example);
         default:
             return '';
     }
 }
 
-// ScoreCard's category value: the flat weight, or with multiplier on, positive score x (weight - 1).
+// ScoreCard's category value: the flat weight, or with multiplier on, positive score x
+// (weight - 1).
 function categoryExample(id, scoring, label)
 {
     const category = scoring.categories?.[id];
@@ -562,16 +703,49 @@ function categoryExample(id, scoring, label)
     }
     if (category.surchargeEnabled === false)
     {
-        return 'Surcharge disabled (0 pts)';
+        return exampleText('surchargeDisabled');
     }
     const weight = Number(category.weight) || 0;
     if (category.multiplier)
     {
-        return `Positive score ${EXAMPLE_POSITIVE_SCORE}: ${
-            signedPts(EXAMPLE_POSITIVE_SCORE * (weight - 1))
-        }`;
+        return ledBy(DEFAULT_EXAMPLE, signedPts(EXAMPLE_POSITIVE_SCORE * (weight - 1)));
     }
-    return `${label || id} card: ${signedPts(weight)}`;
+    return exampleText('categoryFlat', {
+        category: label || id,
+        points: signedPts(weight),
+    });
+}
+
+// ScoreCard reads a tag multiplier only for Counterstrike; the area tag instead scores damage,
+// Poise and enemy statuses once per enemy (model.ENEMIES); other multiplier tags are not scored.
+function timesTagExample(id, tag, scoring)
+{
+    const model = scoring.cardModel || {};
+    if (id === model.areaTag)
+    {
+        return exampleText('areaTag', { enemies: num(scoring.model?.ENEMIES) });
+    }
+    if (id !== model.counterstrikeTag)
+    {
+        return exampleText('notScoredYet');
+    }
+    const points = signedPts(EXAMPLE_POSITIVE_SCORE * ((Number(tag.multiplier) || 0) - 1));
+    return ledBy(DEFAULT_EXAMPLE, points);
+}
+
+// ScoreCard counts a per-hit pMultiplier tag once per hit, as its flat form does.
+function shareTagExample(tag, example)
+{
+    const share = example.positive * (Number(tag.pMultiplier) || 0);
+    if (tag.per === 'hit')
+    {
+        const text = exampleText('hits', {
+            hits: EXAMPLE_HITS,
+            points: signedPts(share * EXAMPLE_HITS),
+        });
+        return ledBy(example, text);
+    }
+    return ledBy(example, signedPts(share));
 }
 
 // ScoreCard's tag value: weight once, or once per hit; multiplier tags scale the positive score.
@@ -584,53 +758,29 @@ function tagExample(id, scoring, example)
     }
     if (tag.surchargeEnabled === false)
     {
-        return 'Surcharge disabled (0 pts)';
+        return exampleText('surchargeDisabled');
     }
     switch (tagKind(tag))
     {
         case 'times':
-        {
-            // ScoreCard reads a tag multiplier only for the Counterstrike tag; the area tag instead scores damage, Poise
-            // and enemy statuses once per enemy (model.ENEMIES); any other multiplier tag is not scored.
-            const model = scoring.cardModel || {};
-            if (id === model.areaTag)
-            {
-                return `Not this box: area effects count once per enemy (${
-                    num(scoring.model?.ENEMIES)
-                } enemies)`;
-            }
-            if (id !== model.counterstrikeTag)
-            {
-                return 'Not scored yet';
-            }
-            return `Positive score ${EXAMPLE_POSITIVE_SCORE}: ${
-                signedPts(EXAMPLE_POSITIVE_SCORE * ((Number(tag.multiplier) || 0) - 1))
-            }`;
-        }
+            return timesTagExample(id, tag, scoring);
         case 'share':
-        {
-            // ScoreCard counts a per-hit pMultiplier tag once per hit, as its flat form does.
-            const share = example.positive * (Number(tag.pMultiplier) || 0);
-            if (tag.per === 'hit')
-            {
-                return `${positiveLead(example)}: ${EXAMPLE_HITS} hits = ${
-                    signedPts(share * EXAMPLE_HITS)
-                }`;
-            }
-            return `${positiveLead(example)}: ${signedPts(share)}`;
-        }
+            return shareTagExample(tag, example);
         case 'per':
             return tag.per === 'hit'
-                ? `${EXAMPLE_HITS} hits = ${pts((Number(tag.weight) || 0) * EXAMPLE_HITS)}`
-                : `Any card with it: ${signedPts(tag.weight)}`;
+                ? exampleText('hits', {
+                    hits: EXAMPLE_HITS,
+                    points: pts((Number(tag.weight) || 0) * EXAMPLE_HITS),
+                })
+                : exampleText('anyCardWithIt', { points: signedPts(tag.weight) });
         default:
-            if (tag.perN !== undefined && id === scoring.cardModel?.honedTag)
-            {
-                return `Any card with it: ${
-                    signedPts((Number(tag.weight) || 0) + (Number(tag.perN) || 0))
-                }`;
-            }
-            return `Any card with it: ${signedPts(tag.weight)}`;
+        {
+            const honed = tag.perN !== undefined && id === scoring.cardModel?.honedTag;
+            const weight = honed
+                ? (Number(tag.weight) || 0) + (Number(tag.perN) || 0)
+                : tag.weight;
+            return exampleText('anyCardWithIt', { points: signedPts(weight) });
+        }
     }
 }
 
