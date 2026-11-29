@@ -13,7 +13,7 @@ const WRAPPING_WHITE_SPACE = /(^|;)\s*white-space\s*:\s*normal\b/;
 const GROWING_FLEX = /(^|;)\s*flex\s*:\s*1\s+1\b/;
 
 // Each rule's selector list split per selector, with its declaration block.
-function ReadMapRules()
+function readMapRules()
 {
     const source = readFileSync(fileURLToPath(MAP_CSS_URL), 'utf8').replace(COMMENT_PATTERN, '');
     const rules = [];
@@ -33,7 +33,7 @@ function ReadMapRules()
 
 test('no map.css rule hides the map bottom bar row', () =>
 {
-    const hiding = ReadMapRules().filter((rule) =>
+    const hiding = readMapRules().filter((rule) =>
     {
         const targetsRow = rule.selectors.some((selector) =>
         {
@@ -53,7 +53,7 @@ test('no map.css rule hides the map bottom bar row', () =>
 
 test('the map Enter button grows and wraps a long node name', () =>
 {
-    const enterRules = ReadMapRules().filter((rule) =>
+    const enterRules = readMapRules().filter((rule) =>
     {
         return rule.selectors.includes(ENTER_SELECTOR);
     });
