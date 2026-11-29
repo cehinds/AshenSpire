@@ -1,0 +1,246 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const Settings = require('./settings');
+const Updater = require('./updater');
+const Workspace = require('./workspace');
+
+const OPEN_DIRECTORY = 'openDirectory';
+const FOLDER_KEYS = { workspace: 'workspace', repo: 'repo' };
+
+function Save(session)
+{
+  Settings.WriteSettings(session.userDataDir, session.config, session.settings);
+}
+
+function IsChannel(session, channel)
+{
+  return session.config.channels.some((entry) => entry.id === channel);
+}
+
+function IsUsableRepo(session)
+{
+  const folder = session.settings.repoFolder;
+  return Boolean(folder) && Workspace.IsRepoFolder(folder, session.config.repoMarkers);
+}
+
+function InstalledSnapshotDir(session)
+{
+  const stored = session.settings.installed.snapshotDir;
+  return stored && fs.existsSync(stored) ? stored : session.bundled.snapshotDir;
+}
+
+function InstalledFiles(session)
+{
+  return Workspace.ListSnapshotFiles(InstalledSnapshotDir(session), session.config.snapshot.fileList);
+}
+
+function CurrentOf(session)
+{
+  const { version, commit, channel } = session.settings.installed;
+  return { version, commit, channel };
+}
+
+function GetInfo(session)
+{
+  return {
+    ...CurrentOf(session),
+    channel: session.settings.channel,
+    channels: session.config.channels.map(({ id, label }) => ({ id, label })),
+    mode: session.settings.mode,
+    repoFolder: session.settings.repoFolder,
+    workspaceFolder: session.paths.workspace,
+    shellVersion: session.config.shellVersion,
+  };
+}
+
+function LatestOf(manifest)
+{
+  return { version: manifest.version, commit: manifest.commit, builtAt: manifest.builtAt };
+}
+
+async function CheckForUpdate(session, channel)
+{
+  const current = CurrentOf(session);
+  if (!IsChannel(session, channel))
+  {
+    return { status: 'error', current, latest: null, message: `Unknown channel: ${channel}` };
+  }
+  const fetched = await Updater.FetchManifest(session.config, channel);
+  if (fetched.status !== 'ok')
+  {
+    return { status: 'error', current, latest: null, message: fetched.message };
+  }
+  const status = Updater.CompareManifest({
+    installed: session.settings.installed,
+    manifest: fetched.manifest,
+    channel,
+    shellVersion: session.config.shellVersion,
+  });
+  return { status, current, latest: LatestOf(fetched.manifest), message: '' };
+}
+
+function RemoveOldSnapshot(session, previousDir, newDir)
+{
+  const snapshotsRoot = session.paths.snapshots;
+  const isOurs = previousDir && path.dirname(path.dirname(previousDir)) === snapshotsRoot;
+  if (isOurs && previousDir !== newDir)
+  {
+    fs.rmSync(path.dirname(previousDir), { recursive: true, force: true });
+  }
+}
+
+function MergeAndRecord(session, manifest, prepared)
+{
+  const previousDir = InstalledSnapshotDir(session);
+  const merged = Workspace.MergeSnapshot({
+    workspaceDir: session.paths.workspace,
+    oldFiles: InstalledFiles(session),
+    newFiles: prepared.fileList,
+    newSnapshotDir: prepared.snapshotDir,
+    ignore: session.config.workspace.ignore,
+  });
+  session.settings.channel = manifest.channel;
+  session.settings.installed =
+  {
+    version: manifest.version,
+    commit: manifest.commit,
+    channel: manifest.channel,
+    snapshotDir: prepared.snapshotDir,
+  };
+  Save(session);
+  RemoveOldSnapshot(session, previousDir, prepared.snapshotDir);
+  return merged;
+}
+
+async function InstallerFallback(session, channel)
+{
+  const url = Updater.ReleaseAssetUrl(session.config, channel, session.config.assets.installer);
+  await session.shell.openExternal(url);
+  return { ok: false, kept: [], message: 'This build needs a newer app. The installer is opening.' };
+}
+
+async function ApplyUpdate(session, channel)
+{
+  const check = await CheckForUpdate(session, channel);
+  if (check.status === 'error')
+  {
+    return { ok: false, kept: [], message: check.message };
+  }
+  if (check.status === 'shell-required')
+  {
+    return InstallerFallback(session, channel);
+  }
+  if (check.status === 'current')
+  {
+    return { ok: true, kept: [], message: 'Already up to date.' };
+  }
+  const fetched = await Updater.FetchManifest(session.config, channel);
+  const prepared = await Updater.PrepareSnapshot({
+    config: session.config,
+    manifest: fetched.manifest,
+    snapshotsDir: session.paths.snapshots,
+  });
+  if (prepared.status !== 'ok')
+  {
+    return { ok: false, kept: [], message: prepared.message };
+  }
+  const merged = MergeAndRecord(session, fetched.manifest, prepared);
+  await session.restart();
+  return { ok: true, kept: merged.kept, message: `Updated to ${fetched.manifest.version}.` };
+}
+
+function SetChannel(session, channel)
+{
+  if (!IsChannel(session, channel))
+  {
+    return { ok: false, channel: session.settings.channel };
+  }
+  session.settings.channel = channel;
+  Save(session);
+  return { ok: true, channel };
+}
+
+async function ChooseRepoFolder(session)
+{
+  const picked = await session.dialog.showOpenDialog({ properties: [OPEN_DIRECTORY] });
+  const current = session.settings.repoFolder;
+  if (picked.canceled || !picked.filePaths.length)
+  {
+    return { ok: false, repoFolder: current, message: 'No folder chosen.' };
+  }
+  const folder = picked.filePaths[0];
+  if (!Workspace.IsRepoFolder(folder, session.config.repoMarkers))
+  {
+    return { ok: false, repoFolder: current, message: 'That folder is not an AshenSpire checkout.' };
+  }
+  session.settings.repoFolder = folder;
+  Save(session);
+  return { ok: true, repoFolder: folder, message: '' };
+}
+
+async function SetMode(session, mode)
+{
+  if (!session.config.desktop.modes.includes(mode))
+  {
+    return { ok: false, mode: session.settings.mode, message: `Unknown mode: ${mode}` };
+  }
+  if (mode === FOLDER_KEYS.repo && !IsUsableRepo(session))
+  {
+    return { ok: false, mode: session.settings.mode, message: 'Link a repo folder first.' };
+  }
+  session.settings.mode = mode;
+  Save(session);
+  await session.restart();
+  return { ok: true, mode, message: '' };
+}
+
+function CopyMessage(copied, conflicts)
+{
+  const skipped = conflicts.length ? `, ${conflicts.length} skipped as conflicts` : '';
+  return `Copied ${copied.length} files${skipped}.`;
+}
+
+function CopyEditsToRepo(session)
+{
+  if (!IsUsableRepo(session))
+  {
+    return { ok: false, copied: [], conflicts: [], message: 'Link a repo folder first.' };
+  }
+  const { copied, conflicts } = Workspace.CopyEditsToRepo({
+    workspaceDir: session.paths.workspace,
+    repoDir: session.settings.repoFolder,
+    baseFiles: InstalledFiles(session),
+    ignore: session.config.workspace.ignore,
+  });
+  return { ok: true, copied, conflicts, message: CopyMessage(copied, conflicts) };
+}
+
+async function OpenFolder(session, which)
+{
+  const folders = { workspace: session.paths.workspace, repo: session.settings.repoFolder };
+  const folder = folders[which];
+  if (!folder || !fs.existsSync(folder))
+  {
+    return { ok: false };
+  }
+  await session.shell.openPath(folder);
+  return { ok: true };
+}
+
+function Handlers(session)
+{
+  return {
+    getInfo: () => GetInfo(session),
+    checkForUpdate: (channel) => CheckForUpdate(session, channel),
+    applyUpdate: (channel) => ApplyUpdate(session, channel),
+    setChannel: (channel) => SetChannel(session, channel),
+    chooseRepoFolder: () => ChooseRepoFolder(session),
+    setMode: (mode) => SetMode(session, mode),
+    copyEditsToRepo: () => CopyEditsToRepo(session),
+    openFolder: (which) => OpenFolder(session, which),
+  };
+}
+
+module.exports = { Handlers };

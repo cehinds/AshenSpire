@@ -17293,7 +17293,10 @@
         "a rename never overwrites a value already at its target": true,
         "a fight-scope step runs its ops in order and every migrated fight resumes with Ward HP": true,
         "a step with fighter scope never reaches the saved fight root": true,
-        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true
+        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true,
+        "a step that makes a malformed saved fighter valid runs before the shape check": true,
+        "a planted upgrade list in a save is dropped and never reaches the ledger": true,
+        "a reader other than the load door never carries the upgrade list": true
       }
     },
     "tests/save-migration.test.mjs": {
@@ -17447,6 +17450,32 @@
         "SelectSnapshotFiles applies roots, rootFiles and excludes": true,
         "BuildManifest has the README schema": true,
         "HashFiles maps sorted paths to sha256 of the bytes": true
+      }
+    },
+    "tests/score-studio-desktop-updater.test.mjs": {
+      "category": "tooling",
+      "$note": "release URLs, manifest checks and update status",
+      "on": true,
+      "tests": {
+        "ReleaseAssetUrl ${testCase.channel} ${testCase.asset}": true,
+        "CompareManifest: ${testCase.name}": true,
+        "ValidateManifest: ${testCase.name}": true,
+        "FetchManifest returns an error result when the request fails": true,
+        "FetchManifest returns the manifest when it is valid": true
+      }
+    },
+    "tests/score-studio-desktop-workspace.test.mjs": {
+      "category": "tooling",
+      "$note": "workspace seed, merge and copy-to-repo rules",
+      "on": true,
+      "tests": {
+        "MergeSnapshot: ${testCase.name}": true,
+        "MergeSnapshot never touches ignored prefixes": true,
+        "MergeSnapshot skips paths that climb out of the workspace": true,
+        "SeedWorkspace copies every listed file": true,
+        "CopyEditsToRepo: ${testCase.name}": true,
+        "ChangedFiles skips ignored prefixes and missing files": true,
+        "IsRepoFolder: ${testCase.name}": true
       }
     },
     "tests/score-studio-editor-dock.test.mjs": {
