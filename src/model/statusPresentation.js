@@ -3,10 +3,10 @@ import { mechanics } from '../framework/data/mechanics.js';
 import { keyFor as fixCoreRulesKey, fixCoreRules } from './fixCoreRulesCache.js';
 import { ElementStatusTooltip } from './elementIdentityRules.js';
 import { TurnStartStackLosses } from './features/featureValues.js';
+import { FillTemplate } from './textTemplate.js';
 
 // Each feature status words the loss its own loseStacks rule takes.
 const TURN_START_LOSSES = TurnStartStackLosses();
-const PRECISION_TOOLTIP_TOKENS = /\{(precisionStackValue|turnStartLoss)\}/g;
 
 // A context may carry its own feature catalog (a test varying a value); play uses the shipped one.
 function turnStartLosses(context)
@@ -17,16 +17,12 @@ function turnStartLosses(context)
     : TURN_START_LOSSES;
 }
 
-// accuracy.precisionTooltip with its stack value and Precision's own turn-start loss.
-function precisionTooltipText(loss)
+// A Precision tooltip from mechanics.accuracy, with its stack value and its own turn-start loss.
+function precisionTooltipText(template, loss)
 {
-  const values = {
+  return FillTemplate(template, {
     precisionStackValue: mechanics.accuracy.precisionStackValue,
     turnStartLoss: loss,
-  };
-  return mechanics.accuracy.precisionTooltip.replace(PRECISION_TOOLTIP_TOKENS, (token, key) =>
-  {
-    return String(values[key]);
   });
 }
 
@@ -45,20 +41,18 @@ function present(ctx, id, definition, holder) {
     if (id === 'precision') {
       // Owner, 2026-11-14: with no hit roll Precision changes nothing; say so instead of promising Accuracy.
       const loss = turnStartLosses(ctx).get(id);
-      const idleText = 'Precision does nothing under the current rules: '
-        + 'every attack lands unless the target has Evade. '
-        + `Loses ${loss} stacks at the start of the owner's turn.`;
-      const text = FixCoreHitRollOff(fixCoreRules(ctx, holder))
-        ? idleText
-        : precisionTooltipText(loss);
+      const template = FixCoreHitRollOff(fixCoreRules(ctx, holder))
+        ? mechanics.accuracy.precisionIdleTooltip
+        : mechanics.accuracy.precisionTooltip;
+      const text = precisionTooltipText(template, loss);
       resolved = { ...resolved, tooltip: text, description: text };
     }
     else if (id === 'evade') {
       // Owner, 2026-11-14: with no hit roll a stack of Evade cancels the next attack, whatever the Evasion numbers say.
       const fixed = FixCoreHitRollOff(fixCoreRules(ctx, holder)) ? 'The next attack against you misses.' : `Each stack adds ${mechanics.accuracy.evadePerStack} Evasion. Only attacks roll.`;
       const loss = fixCoreRules(ctx, holder).statuses.decayAmount;
-      const lossText = `Lose ${loss} stack at the start of the owner's turn each round.`;
-      const text = `${fixed} Applications add stacks. ${lossText}`;
+      const lossText = FillTemplate(mechanics.accuracy.evadeLossTooltip, { decayAmount: loss });
+      const text = `${fixed} ${lossText}`;
       resolved = { ...resolved, tooltip: text, description: text };
     }
   }
@@ -132,8 +126,14 @@ function presentationKey(ctx, id, definition, holder) {
           mechanics.accuracy.precisionStackValue,
           turnStartLosses(ctx).get(id),
           mechanics.accuracy.precisionTooltip,
+          mechanics.accuracy.precisionIdleTooltip,
         ]
-        : id === 'evade' ? [mechanics.accuracy.evadePerStack] : null
+        : id === 'evade'
+          ? [
+            mechanics.accuracy.evadePerStack,
+            mechanics.accuracy.evadeLossTooltip,
+          ]
+          : null
       : null;
     return JSON.stringify([ctx?.combatExpansionVersion ?? 0, ctx?.fixCoreRules?.version ?? 0,
       ctx?.gameProfile?.modules?.effects?.fixCoreVersion ?? 0, rules, String(id), base, accuracy]);

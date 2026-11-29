@@ -6,7 +6,14 @@
   "properties": {
     "accuracy": {
       "type": "object",
-      "required": ["evasionBase", "evadePerStack", "precisionStackValue", "precisionTooltip"],
+      "required": [
+        "evasionBase",
+        "evadePerStack",
+        "precisionStackValue",
+        "precisionTooltip",
+        "precisionIdleTooltip",
+        "evadeLossTooltip"
+      ],
       "properties": {
         "evasionBase": { "type": "number" },
         "evadePerStack": { "type": "number", "minimum": 0 },
@@ -14,6 +21,14 @@
         "precisionTooltip": {
           "type": "string",
           "pattern": "^(?:[^{}]|\\{(?:precisionStackValue|turnStartLoss)\\})*$"
+        },
+        "precisionIdleTooltip": {
+          "type": "string",
+          "pattern": "^(?:[^{}]|\\{turnStartLoss\\})*$"
+        },
+        "evadeLossTooltip": {
+          "type": "string",
+          "pattern": "^(?:[^{}]|\\{decayAmount\\})*$"
         }
       }
     },
