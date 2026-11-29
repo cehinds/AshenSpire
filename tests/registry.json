@@ -545,6 +545,107 @@
           "note › content/source/balanceUi.json › parchmentActs": "No $note yet; add one to switch this check on."
         }
       }
+    },
+    "generatedFilesCurrent": {
+      "$note": "Each generated file matches what its generator builds now: every generator's --check exits 0. The list follows checkSteps in tools/owner/ownerTools.json.",
+      "check": "generatedFilesCurrent",
+      "category": "tooling",
+      "lane": "discovered",
+      "on": true,
+      "configs": {},
+      "criteria": {
+        "detailLines": 3,
+        "commands": [
+          {
+            "name": "enemySheets",
+            "argv": [
+              "tools/enemy-sheets.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "configBuild",
+            "argv": [
+              "tools/config-build.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "tokensCss",
+            "argv": [
+              "tools/tokens-css.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "contentBuild",
+            "argv": [
+              "tools/content-build.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "enemyLevelCards",
+            "argv": [
+              "tools/enemy-level-cards.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "gameConfig",
+            "argv": [
+              "tools/game-config.mjs",
+              "check"
+            ]
+          },
+          {
+            "name": "buildGame",
+            "argv": [
+              "tools/build-game.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "combatPowerReport",
+            "argv": [
+              "tools/combat-power-report.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "levelLists",
+            "argv": [
+              "tools/level-lists.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "derivedTables",
+            "argv": [
+              "tools/derived-tables.mjs",
+              "--check"
+            ]
+          },
+          {
+            "name": "readmeSync",
+            "argv": [
+              "tools/readme-sync.mjs",
+              "--check"
+            ]
+          }
+        ]
+      }
+    },
+    "toolsIndexed": {
+      "$note": "tools/README.md names every tracked tool and folder, and every name it lists is tracked.",
+      "check": "toolsIndexed",
+      "category": "tooling",
+      "lane": "discovered",
+      "on": true,
+      "configs": {
+        "readme": "tools/README.md"
+      },
+      "criteria": {}
     }
   },
   "files": {
@@ -9736,13 +9837,10 @@
         "every Core enemy has 4 to 6 level cards, at least two unique and two shared": true,
         "every level-card move costs 2 SP and carries a known intent and a positive weight": true,
         "level-card ids are unique and names are short and plain": true,
-        "the committed list is what the generator builds": false,
+        "the committed list is what the generator builds": true,
         "no level card hits harder than 1.6x the enemy's strongest move in the shipped game": true,
         "picks are deterministic, never repeat, and a larger pick keeps the smaller one": true,
         "level-card moves are fresh copies under level. ids": true
-      },
-      "reasons": {
-        "the committed list is what the generator builds": "enemyLevelCards.json no longer matches its generator. Owner call: run node tools/enemy-level-cards.mjs --write."
       }
     },
     "tests/enemy-level-scaling.test.mjs": {
@@ -16588,6 +16686,24 @@
         "a timed out subprocess is rejected with its actual error": true
       }
     },
+    "tests/runtime-history.test.mjs": {
+      "category": "run",
+      "$note": "The game-config build keeps runtime-history.json: moved hashes are appended, and a feature's",
+      "on": true,
+      "tests": {
+        "the build appends a moved runtime hash once and stays idempotent": true,
+        "every runtime the game hosted keeps its saves when a merge kept the other lock": true,
+        "a lock or history left with conflict markers fails with the features.json words": true,
+        "check fails on a history that lacks the current host or a feature model": true,
+        "check fails when a hosted runtime is not kept in previousRuntimes": true,
+        "missing saved-shape keys fail loudly instead of hashing field names only": true,
+        "a saved-model change without a modelVersion raise fails with the features.json words": true,
+        "a reworded label leaves the saved shape and passes without a raise": true,
+        "a statusId change moves the saved path and fails without a modelVersion raise": true,
+        "a raised modelVersion records the new saved-model hash": true,
+        "the stored history is in its one-entry-per-line form and the module mirrors it": true
+      }
+    },
     "tests/runtime-interpreter.test.mjs": {
       "category": "run",
       "$note": "Portable rules runtime: engine/runtime/interpreter.mjs (docs/ai/json-game-modules/MECHANICS-ARCHITECTURE.md).",
@@ -19210,7 +19326,10 @@
       "tests": {
         "parseReadme: multi-name rows, attic section, first column only": true,
         "checkReadme: reports missing, stale and attic entries": true,
-        "tools/README.md lists every tracked tool and no stale name": true
+        "tools/README.md lists every tracked tool and no stale name": false
+      },
+      "reasons": {
+        "tools/README.md lists every tracked tool and no stale name": "Replaced by suite toolsIndexed"
       }
     },
     "tests/tooltip-added-node-scan.test.mjs": {
@@ -20983,6 +21102,14 @@
         "the temp file keeps the target extension, because Chrome refuses a --screenshot path that is not .png": true,
         "screenshot.mjs writes each combat frame through writeFileAtomic and no longer deletes the old frame up front": true,
         "a one-shot capture has Chrome write a temp file beside the PNG, renamed over it only when Chrome reports it written": true
+      }
+    },
+    "tests/write-if-changed.test.mjs": {
+      "category": "tooling",
+      "$note": "A build that changes nothing writes nothing, so serve's watcher never loops on its own output.",
+      "on": true,
+      "tests": {
+        "the writer writes new text and skips the same text, leaving the mtime alone": true
       }
     },
     "tests/xp-rates.test.mjs": {

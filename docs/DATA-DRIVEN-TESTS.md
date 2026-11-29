@@ -25,7 +25,7 @@ Status: approved list (owner). A checker marked (built) runs from its `suites` e
 | 6 | `mapsRespectRoutes` | Generated maps keep rest floors, shops and room odds from `routes.json`. | `core/routes.json` | seeds, tolerance |
 | 7 | `cardLimitsRespected` (built) | No card has more effects or drawbacks than `CARD_LIMITS` allows. | `actionCosts.json` | card files |
 | 8 | `settingsDefaultsMatchJson` | Each setting (music, speed and others) starts at its configured default. | settings JSON | settings |
-| 9 | `generatedFilesCurrent` | Each generated file matches what its generator builds now. | generator list | generator commands |
+| 9 | `generatedFilesCurrent` (built) | Each generated file matches what its generator builds now. | generator list | generator commands |
 | 10 | `textKeysResolve` | Every text key the game uses has a row in `uiStrings.csv`. | `uiStrings.csv` | source folders |
 | 11 | `contentFilesValid` (built: parse, notes) | Every content JSON parses and each number has a `$note`. Schema checks are not built: no content file has a schema yet. | `content/source/*.json` | files |
 | 12 | `fightsFinish` (built, slow lane) | Headless fights for each class against each enemy end without a crash within a turn limit. | `classUnlocks.json`, `enemies/*.json` | seeds, turn limit, action limit |

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:b480abdcd1e3941b25f3fd8b6b6d50ac1c2af5ce066f19d86849a9a03dc1746b",
+      "hash": "sha256:a54f0b6ce790d73f0f39fec9e10d79d64ef5500db34746cce9781638456f9082",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -34,7 +34,7 @@
           "id": "ashen.mechanics-runtime",
           "version": "1.0.0",
           "path": "engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js + content/source/features/**/*.json",
-          "hash": "sha256:60617238c6b8114068ef1bf3f3305329daa3e54801c97bab772b11dbdbba70b7"
+          "hash": "sha256:0bf3eaeeb53ac00dc3aa5767a212a1b6927ac574d6ef11bf9ced489ecb2dff82"
         },
         {
           "path": "engine/modules/animation/defaults.json",
@@ -658,7 +658,7 @@
           "path": "games/ashenspire/packs/core/enemyLevelCards.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:ba42ba50c00cb75d4583982f2d98e5f24ab45d42ffb947424c2844bda0df2d3e"
+          "hash": "sha256:4cc8107f644a9f8d0a69b0521b6b203e78e52b6abef6ec2ba6f02de7e2b1574f"
         },
         {
           "path": "games/ashenspire/packs/core/enemyRelics.json",
@@ -729,10 +729,10 @@
       ],
       "runtimeABI": "ashen.runtime@1",
       "numericPolicy": "ashen.adapter-numbers@1",
-      "runtimeHash": "sha256:8e7161e44b52835697127f6973ad08c1c150677831880eeab32d6311f83b4101"
+      "runtimeHash": "sha256:1851b5dcb39e8abf4eed6d048c5c598dc5c56ac23ac8b100144522cd3911ffd9"
     },
     "core": {
-      "hash": "sha256:b480abdcd1e3941b25f3fd8b6b6d50ac1c2af5ce066f19d86849a9a03dc1746b",
+      "hash": "sha256:a54f0b6ce790d73f0f39fec9e10d79d64ef5500db34746cce9781638456f9082",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -764,7 +764,7 @@
           "id": "ashen.mechanics-runtime",
           "version": "1.0.0",
           "path": "engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js + content/source/features/**/*.json",
-          "hash": "sha256:60617238c6b8114068ef1bf3f3305329daa3e54801c97bab772b11dbdbba70b7"
+          "hash": "sha256:0bf3eaeeb53ac00dc3aa5767a212a1b6927ac574d6ef11bf9ced489ecb2dff82"
         },
         {
           "path": "engine/modules/animation/defaults.json",
@@ -1388,7 +1388,7 @@
           "path": "games/ashenspire/packs/core/enemyLevelCards.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:ba42ba50c00cb75d4583982f2d98e5f24ab45d42ffb947424c2844bda0df2d3e"
+          "hash": "sha256:4cc8107f644a9f8d0a69b0521b6b203e78e52b6abef6ec2ba6f02de7e2b1574f"
         },
         {
           "path": "games/ashenspire/packs/core/enemyRelics.json",
@@ -1459,7 +1459,7 @@
       ],
       "runtimeABI": "ashen.runtime@1",
       "numericPolicy": "ashen.adapter-numbers@1",
-      "runtimeHash": "sha256:8e7161e44b52835697127f6973ad08c1c150677831880eeab32d6311f83b4101"
+      "runtimeHash": "sha256:1851b5dcb39e8abf4eed6d048c5c598dc5c56ac23ac8b100144522cd3911ffd9"
     }
   }
 }
