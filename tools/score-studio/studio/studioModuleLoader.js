@@ -3,8 +3,11 @@
 const MANIFEST_FILE = './studioModules.json';
 const WIRE_EXPORT = 'Wire';
 
+const BOOT_WIRED_FIELD = 'wiredByBoot';
+
 const loadedModules = new Map();
 const manifestOrder = [];
+const bootWiredIds = [];
 let lastWiredIndex = -1;
 
 async function fetchManifest()
@@ -29,6 +32,7 @@ export async function LoadStudioModules()
     const manifest = await fetchManifest();
     const entries = manifest.modules || [];
     manifestOrder.push(...entries.map(entry => entry.id));
+    bootWiredIds.push(...entries.filter(entry => entry[BOOT_WIRED_FIELD]).map(entry => entry.id));
     const enabledEntries = entries.filter(entry => entry.enabled !== false);
     await Promise.all(enabledEntries.map(loadEntry));
 }
@@ -53,4 +57,13 @@ export function WireStudioModule(id)
         return;
     }
     wire();
+}
+
+/** Wires every module the manifest marks wiredByBoot, in manifest order. */
+export function WireBootModules()
+{
+    for (const id of bootWiredIds)
+    {
+        WireStudioModule(id);
+    }
 }

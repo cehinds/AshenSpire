@@ -28,5 +28,18 @@
     "$note": "The Effects Timing tab: its standalone preview link and the frame that holds the editor.",
     "openPreview": "Open standalone preview",
     "frame": "Recipient effects timing editor"
+  },
+  "controls": {
+    "$note": "Toasts and log lines from the A/B slots, Apply, Refill and End turn; {slot} is A or B.",
+    "slotSaved": "Saved current weights → Slot {slot}",
+    "slotEmpty": "Slot {slot} is empty",
+    "slotLabel": "Slot {slot}",
+    "slotLoaded": "Loaded Slot {slot}",
+    "applied": "Applied current config to Combat Sandbox",
+    "refilled": "Refilled player to {stamina} SP & {mana} MP.",
+    "alreadyEnded": "Combat already ended ({result}). Click Reset to start again.",
+    "ended": "Combat ended: {result}",
+    "endedTurn": "Ended turn → Turn {turn}",
+    "endTurnError": "End turn error: {message}"
   }
 }

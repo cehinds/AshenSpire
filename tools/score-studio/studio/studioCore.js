@@ -110,3 +110,23 @@ export function Capitalise(text)
         ? text[0].toUpperCase() + text.slice(1)
         : text;
 }
+
+// The studio works on the core card pool only; the body reads nothing beyond these three names.
+export function BuildCardList()
+{
+    return registries.cards.all()
+        .filter((card) => card && card.id && card.name && !card.ruleTemplate
+            && (card.id.startsWith('core.')
+                || card.id.startsWith('subclass.')
+                || configuredCustomCardIds.has(card.id)))
+        .map((card) => Clone(card))
+        .sort((first, second) => first.name.localeCompare(second.name));
+}
+
+/** labels[key] when labels holds key itself, else fallback. */
+export function OwnLabel(labels, key, fallback)
+{
+    return Object.hasOwn(labels, key)
+        ? labels[key]
+        : fallback;
+}
