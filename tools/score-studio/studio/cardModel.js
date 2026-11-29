@@ -22,6 +22,7 @@ import {
 } from './studioCore.js';
 import { NamingScoring } from './naming.js';
 import { ProjectEditedCard } from './cardText.js';
+import { StudioText } from '../studioText.js';
 
 export const REF_CLASSES = Object.freeze([
     'reaver',
@@ -151,8 +152,10 @@ const TARGETED_EFFECT_OPS = Object.freeze([
 const APPLY_STATUS_OP = 'applyStatus';
 const SELF_TARGET = 'self';
 const ACT_TIER_PREFIX = 'act';
-const ACT_LABEL_PREFIX = 'Act ';
-const BEYOND_ACTS_LABEL = 'Beyond';
+const ActText = Object.freeze({
+    prefix: 'editorDock.acts.actPrefix',
+    beyond: 'editorDock.acts.beyond',
+});
 
 const refContexts = new Map();
 
@@ -577,10 +580,11 @@ export function ScoreCardEntry(def, scoringRef = state.scoring)
 export function ActForRank(rank, scoringRef = state.scoring)
 {
     const tiers = scoringRef.levelLists?.tiers || [];
+    const actPrefix = StudioText(ActText.prefix);
     const hits = tiers
         .filter(tier => rank >= tier.minRank && rank <= tier.maxRank)
-        .map(tier => tier.id.replace(ACT_TIER_PREFIX, ACT_LABEL_PREFIX));
+        .map(tier => tier.id.replace(ACT_TIER_PREFIX, () => actPrefix));
     return hits.length
         ? hits[0]
-        : BEYOND_ACTS_LABEL;
+        : StudioText(ActText.beyond);
 }

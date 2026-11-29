@@ -210,5 +210,16 @@
     "line": "{note}Upgrade choices (unlocked by tier): {names}",
     "subclassNote": "CP projects conditional and next-card effects. ",
     "separator": ", "
+  },
+  "rankBadge": {
+    "$note": "The rank badge on a card's art and its tooltip; {was} is the was line when the rank moved.",
+    "unranked": "U",
+    "title": "{rank} · CP {cp}{was}",
+    "was": " (was {rank})"
+  },
+  "acts": {
+    "$note": "The act a card's rank falls in, shown in the gallery and the score breakdown. actPrefix replaces the tier id's act prefix.",
+    "actPrefix": "Act ",
+    "beyond": "Beyond"
   }
 }
