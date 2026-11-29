@@ -3801,10 +3801,33 @@ article.enemy-move-card.as-option:not(.is-selected):hover { border-color: var(--
 .armoury .armoury-character-stats { overflow: visible; }
 .armoury[data-responsive='phone'] .armoury-body { width: 100%; max-width: 100%; padding: 0; }
 .armoury[data-pane='character'][data-responsive='desktop'] .armoury-character-stats { grid-column: 2; grid-row: 2; }
+/* A portrait that failed to load is hidden; its column and its reserved row go with it. */
+.armoury[data-pane='character'][data-responsive='desktop']
+  .armoury-character:has(> .armoury-sprite-pane[hidden])
+{
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+}
+.armoury[data-pane='character'][data-responsive='desktop']
+  .armoury-character:has(> .armoury-sprite-pane[hidden])
+  > .armoury-character-stats
+{
+  grid-column: 1;
+  grid-row: auto;
+}
+/* The Character tab and the Armoury list fit their content: no empty band above the footer. */
+.armoury[data-size='xl']:is([data-pane='character'], [data-page='rack'])
+{
+  height: auto;
+}
 .armoury .armoury-position-values strong { white-space: normal; overflow: visible; text-overflow: clip; }
 .armoury summary.armoury-section-head::after { content: '▸'; }
 .armoury details[open] > summary.armoury-section-head::after { content: '▾'; transform: none; }
 .armoury .armoury-sprite-pane.as-artwell { display: flex; align-items: center; justify-content: center; }
+.armoury .armoury-sprite-pane.as-artwell[hidden]
+{
+  display: none;
+}
 
 /* Dedicated Armoury pages keep deck faces and inventory out of folding trays. */
 .armoury[data-pane='inventory'] .armoury-content { display: flex; }

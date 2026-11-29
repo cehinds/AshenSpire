@@ -1860,13 +1860,33 @@ button.armoury-position-card { display: grid; grid-template-columns: var(--armou
 .armoury .armament-card-thumbnail .equipment-poker-card { position: absolute; left: 0; top: 0; width: calc(var(--armament-inspection-width) * 1px) !important; max-width: none !important; min-width: 0 !important; --epc-level-w: calc(var(--armament-inspection-width) * 1px); transform: scale(calc(var(--armament-thumb-width) / var(--armament-inspection-width))); transform-origin: top left; }
 .armoury .armament-compact-body { min-width: 0; }
 .armoury .armament-compact-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+/* One line per row: name and badge left, Replace and Unequip right; it wraps only when narrow. */
+.armoury :is(.armament-compact-body, .armament-vacant-row.is-empty)
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem 1rem;
+}
+.armoury :is(.armament-compact-body, .armament-vacant-row.is-empty) > .armament-compact-heading
+{
+  flex: 1 1 16rem;
+  min-width: 0;
+}
 .armoury .armament-position-code { color: var(--gold); white-space: nowrap; font-size: max(1.2rem, calc(12px / var(--ui-zoom, 1))); }
 .armoury .armament-position-name { font-size: max(1.5rem, calc(14px / var(--ui-zoom, 1))); overflow-wrap: anywhere; }
 .armoury .armament-equipped-badge { margin-left: auto; flex: none; }
-.armoury .armament-compact-row .armament-position-actions { gap: .6rem; padding-top: 1.2rem; }
+.armoury .armament-compact-row .armament-position-actions
+{
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  gap: .6rem;
+  padding-top: 0;
+}
 .armoury .armament-compact-row .armament-position-actions > button { flex: 0 1 auto; min-width: 0; padding-inline: 1rem; font-size: max(1.3rem, calc(13px / var(--ui-zoom, 1))); }
-.armoury .armament-compact-row .armament-unequip { margin-left: auto; order: 2; }
-.armoury .armament-compact-row .armament-action-reason { order: 3; }
+.armoury .armament-compact-row .armament-unequip { order: 2; }
+.armoury .armament-compact-row .armament-action-reason { order: 3; min-width: 0; overflow-wrap: anywhere; }
 /* The row is one stretched button (Inspect select); Replace, Unequip and Activate sit above it. */
 .armoury .armoury-position-card:is(.armament-compact-row, .armament-vacant-row.is-empty) { position: relative; }
 .armoury .armament-row-select { position: absolute; inset: 0; z-index: 0; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; box-shadow: none; cursor: pointer; }
@@ -1880,9 +1900,15 @@ button.armoury-position-card { display: grid; grid-template-columns: var(--armou
 .armoury .armament-vacant-row.is-locked { padding-block: .7rem; color: var(--muted); }
 .armoury .armament-unlock-requirement { margin-left: auto; font-size: max(1.2rem, calc(12px / var(--ui-zoom, 1))); }
 .armoury .armament-vacant-row .armament-position-actions { padding-top: .5rem; }
+.armoury .armament-vacant-row.is-empty .armament-position-actions
+{
+  flex: 0 0 auto;
+  padding-top: 0;
+}
+.armoury .armament-vacant-row.is-empty .armament-position-actions > button { flex: 0 1 auto; }
 .armoury[data-responsive="phone"] .armament-list-workspace { display: block; --armament-thumb-width: var(--armament-phone-thumb-width); }
 .armoury[data-responsive="phone"] .armament-compact-row { gap: 1rem; padding: .8rem; }
-.armoury[data-responsive="phone"] .armament-compact-row .armament-position-actions { gap: .5rem; padding-top: .9rem; }
+.armoury[data-responsive="phone"] .armament-compact-row .armament-position-actions { gap: .5rem; }
 .armoury[data-responsive="phone"] .armament-compact-row .armament-position-actions > button { padding-inline: .7rem; }
 .armoury .ep-list.armoury-split.is-picker-table > .armoury-item-collection { grid-column: 1 / -1; }
 .armoury .equip-picker { display: grid; gap: .8rem; min-width: 0; }
