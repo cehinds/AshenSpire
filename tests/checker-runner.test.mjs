@@ -53,6 +53,10 @@ function assertFailsNamingSuite(runnerCase, expectedPrefix)
   assert.equal(SuitePassed(outcome), false);
   assert.match(outcome.error, new RegExp(SUITE_ID));
   assert.equal(linePrefix(outcome), expectedPrefix);
+  if (runnerCase.errorIncludes)
+  {
+    assert.ok(outcome.error.includes(runnerCase.errorIncludes), outcome.error);
+  }
 }
 
 test('an off suite is reported as skipped with its reason', () =>
