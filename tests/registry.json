@@ -420,6 +420,17 @@
         "actionCosts": "content/source/actionCosts.json"
       },
       "criteria": {}
+    },
+    "toolsIndexed": {
+      "$note": "tools/README.md names every tracked tool and folder, and every name it lists is tracked.",
+      "check": "toolsIndexed",
+      "category": "tooling",
+      "lane": "discovered",
+      "on": true,
+      "configs": {
+        "readme": "tools/README.md"
+      },
+      "criteria": {}
     }
   },
   "files": {
@@ -18969,9 +18980,14 @@
       "$note": "tools/README.md names every tracked tool, and only tracked ones.",
       "on": true,
       "tests": {
-        "parseReadme: multi-name rows, attic section, first column only": true,
-        "checkReadme: reports missing, stale and attic entries": true,
-        "tools/README.md lists every tracked tool and no stale name": true
+        "parseReadme: multi-name rows, attic section, first column only": false,
+        "checkReadme: reports missing, stale and attic entries": false,
+        "tools/README.md lists every tracked tool and no stale name": false
+      },
+      "reasons": {
+        "parseReadme: multi-name rows, attic section, first column only": "Replaced by suite toolsIndexed",
+        "checkReadme: reports missing, stale and attic entries": "Replaced by suite toolsIndexed",
+        "tools/README.md lists every tracked tool and no stale name": "Replaced by suite toolsIndexed"
       }
     },
     "tests/tooltip-added-node-scan.test.mjs": {
