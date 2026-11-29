@@ -5,10 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-    LoadFeatureCatalog,
-    ReadComposedSource,
-} from '../tools/lib/featureSources.mjs';
+import { LoadFeatureCatalog, ReadComposedSource } from '../tools/lib/featureSources.mjs';
 import { BuildFeatureCatalog } from '../src/model/features/featureCatalog.js';
 import { SwitchedOffStatusIds } from '../src/model/features/featureValues.js';
 import { RuleSentences } from '../src/model/features/ruleText.js';
@@ -83,7 +80,11 @@ test('every member fills its status row with no token left', () =>
     {
         const row = composedRow(feature.statusId);
         assert.ok(row, feature.id);
-        assert.doesNotMatch(JSON.stringify(row), UNFILLED_TOKEN, feature.id);
+        assert.doesNotMatch(
+            JSON.stringify(row),
+            UNFILLED_TOKEN,
+            feature.id,
+        );
         assert.ok(!row[TOOLTIP_KEY].includes(OPEN_BRACE), feature.id);
         assert.deepEqual(row, {
             id: feature.statusId,
@@ -97,7 +98,11 @@ test('one value feeds both its hook and its tooltip', () =>
 {
     for (const id of MEMBER_IDS)
     {
-        const source = readSource(join(FEATURES_DIR, FAMILY, `${id}.json`));
+        const source = readSource(join(
+            FEATURES_DIR,
+            FAMILY,
+            `${id}.json`,
+        ));
         for (const name of Object.keys(source.values ?? {}))
         {
             const token = `{values.${name}}`;
@@ -111,7 +116,10 @@ test('one value feeds both its hook and its tooltip', () =>
                 }),
             });
             const part = probed.features[id].parts[STATUS_PART];
-            assert.ok(JSON.stringify(part[HOOKS_KEY]).includes(String(PROBE_VALUE)), `${id}.${name}`);
+            assert.ok(
+                JSON.stringify(part[HOOKS_KEY]).includes(String(PROBE_VALUE)),
+                `${id}.${name}`,
+            );
             if (sourcePart[TOOLTIP_KEY].includes(token))
             {
                 assert.ok(part[TOOLTIP_KEY].includes(String(PROBE_VALUE)), `${id}.${name}`);
@@ -128,7 +136,11 @@ test('member rules read as plain sentences with no token or problem left', () =>
         assert.ok(sentences.length > 0, feature.id);
         for (const sentence of sentences)
         {
-            assert.doesNotMatch(sentence, ANY_TOKEN, feature.id);
+            assert.doesNotMatch(
+                sentence,
+                ANY_TOKEN,
+                feature.id,
+            );
         }
     }
     const problems = loaded.problems.filter(entry => MEMBER_IDS.includes(entry.feature));

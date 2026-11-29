@@ -5,10 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-    LoadFeatureCatalog,
-    ReadComposedSource,
-} from '../tools/lib/featureSources.mjs';
+import { LoadFeatureCatalog, ReadComposedSource } from '../tools/lib/featureSources.mjs';
 import { ProjectFeatureParts } from '../src/model/features/featureCatalog.js';
 import { RuleSentences } from '../src/model/features/ruleText.js';
 import { fixCoreStatusDefinition } from '../src/model/fixCoreMechanics.js';
@@ -65,7 +62,11 @@ test('every modifier feature fills its status row with no token left', () =>
     {
         const row = projectedStatusRow(feature.statusId);
         assert.ok(row, feature.id);
-        assert.doesNotMatch(JSON.stringify(row), /\{(?:values|derived)\./, feature.id);
+        assert.doesNotMatch(
+            JSON.stringify(row),
+            /\{(?:values|derived)\./,
+            feature.id,
+        );
     }
 });
 
@@ -91,7 +92,10 @@ test('a value placeholder keeps the keys around it in order', () =>
     const projected = ProjectFeatureParts(placeholder, catalog);
     const picked = placeholder.picked;
     const pickedPath = picked.value.split('.');
-    const expected = pickedPath.reduce((value, key) => value[key], catalog.features[picked.$feature]);
+    const expected = pickedPath.reduce(
+        (value, key) => value[key],
+        catalog.features[picked.$feature],
+    );
     assert.deepEqual(Object.keys(projected), Object.keys(placeholder));
     assert.equal(projected.picked, expected);
 });
@@ -109,7 +113,11 @@ test('a portable feature keeps its JSON runtime rules', () =>
     for (const feature of portable)
     {
         const folder = join(MECHANICS_DIR, `status.${feature.statusId}`);
-        assert.equal(readJson(join(folder, 'mechanic.json')).portability, PORTABLE, feature.id);
+        assert.equal(
+            readJson(join(folder, 'mechanic.json')).portability,
+            PORTABLE,
+            feature.id,
+        );
         assert.ok(readJson(join(folder, 'service.json')).handlers.length > 0, feature.id);
     }
 });
@@ -145,10 +153,26 @@ test('Core wording fills its multiplier and loss from the run rules', () =>
     for (const id of FIXTURE.coreWordingStatuses)
     {
         const row = rows.find(entry => entry.id === id);
-        const tooltip = fixCoreStatusDefinition(ctx, id, row).tooltip;
-        assert.match(tooltip, new RegExp(`×${CUSTOM_MULTIPLIER} while active`), id);
-        assert.match(tooltip, new RegExp(`Lose ${SHARED_DECAY_AMOUNT} stack`), id);
-        assert.doesNotMatch(tooltip, /\{/, id);
+        const tooltip = fixCoreStatusDefinition(
+            ctx,
+            id,
+            row,
+        ).tooltip;
+        assert.match(
+            tooltip,
+            new RegExp(`×${CUSTOM_MULTIPLIER} while active`),
+            id,
+        );
+        assert.match(
+            tooltip,
+            new RegExp(`Lose ${SHARED_DECAY_AMOUNT} stack`),
+            id,
+        );
+        assert.doesNotMatch(
+            tooltip,
+            /\{/,
+            id,
+        );
     }
 });
 
@@ -161,8 +185,16 @@ test('Core wording in a fight follows the coreStatus parts', () =>
         fixCoreRules: fixCoreMechanics,
     };
     const rowOf = id => rows.find(row => row.id === id);
-    const weak = fixCoreStatusDefinition(ctx, 'weak', rowOf('weak'));
-    const strength = fixCoreStatusDefinition(ctx, 'strength', rowOf('strength'));
+    const weak = fixCoreStatusDefinition(
+        ctx,
+        'weak',
+        rowOf('weak'),
+    );
+    const strength = fixCoreStatusDefinition(
+        ctx,
+        'strength',
+        rowOf('strength'),
+    );
     const template = catalog.features.weak.parts.coreStatus.tooltip;
     assert.equal(weak.tooltip, FillTemplate(template, { rules: fixCoreMechanics }));
     assert.equal(weak.description, weak.tooltip);
@@ -219,7 +251,11 @@ test('the fading modifiers lose the run decay amount, and Precision its own loss
     };
     for (const id of DECAY_FADING_STATUSES)
     {
-        assert.equal(TurnStartStackLosses(catalog).has(id), false, id);
+        assert.equal(
+            TurnStartStackLosses(catalog).has(id),
+            false,
+            id,
+        );
         held[id] = {
             stacks: SHARED_DECAY_AMOUNT + EXTRA_STACKS,
         };
@@ -227,7 +263,11 @@ test('the fading modifiers lose the run decay amount, and Precision its own loss
     const statuses = turnStartFight(held, rules);
     for (const id of DECAY_FADING_STATUSES)
     {
-        assert.equal(statuses[id].stacks, EXTRA_STACKS, id);
+        assert.equal(
+            statuses[id].stacks,
+            EXTRA_STACKS,
+            id,
+        );
     }
     assert.equal(statuses.precision.stacks, EXTRA_STACKS);
 });
