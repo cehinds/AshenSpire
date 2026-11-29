@@ -34,10 +34,11 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Where used in Score Studio** ([#3065](https://github.com/cehinds/AshenSpire/pull/3065), `0.7.5.217`). Each entry in Game content shows which other entries name it. Delete is refused while anything still uses it.
+- **Where used in Score Studio** ([#3065](https://github.com/cehinds/AshenSpire/pull/3065), `0.7.5.219`). Each entry in Game content shows which other entries name it. Delete is refused while anything still uses it.
 
 ## 2026-11-28
 
+- **Studio form kit** ([#3064](https://github.com/cehinds/AshenSpire/pull/3064), `0.7.5.219`). In Score Studio's Game content tab, a card effect's Status is now a dropdown of every status. A wrong value shows in red, and Save waits until you fix it.
 - **Tests can be switched on and off** ([#3060](https://github.com/cehinds/AshenSpire/pull/3060), `0.7.5.217`). `tests/registry.json` lists every test with a switch, and old tests that pinned retuned numbers are off, each with its reason.
 - **Code style checked by tools** ([#3062](https://github.com/cehinds/AshenSpire/pull/3062), `0.7.5.215`). `npm run format` fixes the code layout and `npm run lint:code` lists the rest. Nothing changes in the game.
 - **Deck editing off, card removal back** ([#3058](https://github.com/cehinds/AshenSpire/pull/3058), `0.7.5.213`). You can no longer edit your deck at rests or shops. Merchants sell card removal again: pay to take one card out of your deck.
