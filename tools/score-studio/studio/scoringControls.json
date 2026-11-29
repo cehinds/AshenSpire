@@ -1,0 +1,93 @@
+{
+  "$note": "The scoring toolbar and More menu controls, read by studio/scoringControls.js, in wiring order: each binds one element's event to an action named in that module. Revert asks first, in the page, and says what will be thrown away.",
+  "bindings": [
+    {
+      "id": "toggle-autosave",
+      "event": "change",
+      "action": "autosave"
+    },
+    {
+      "id": "btn-load-path",
+      "event": "click",
+      "action": "loadPath"
+    },
+    {
+      "id": "btn-revert",
+      "event": "click",
+      "action": "openRevert"
+    },
+    {
+      "id": "btn-confirm-revert",
+      "event": "click",
+      "action": "revert"
+    },
+    {
+      "id": "btn-export-repo",
+      "event": "click",
+      "action": "openExport"
+    },
+    {
+      "id": "btn-confirm-export",
+      "event": "click",
+      "action": "export"
+    },
+    {
+      "id": "btn-download-json",
+      "event": "click",
+      "action": "download"
+    },
+    {
+      "id": "input-upload-json",
+      "event": "change",
+      "action": "import"
+    },
+    {
+      "id": "btn-weights-apply",
+      "event": "click",
+      "action": "applyWeights"
+    },
+    {
+      "id": "btn-weights-discard",
+      "event": "click",
+      "action": "discardWeights"
+    },
+    {
+      "id": "btn-weights-save",
+      "event": "click",
+      "action": "saveConfig"
+    },
+    {
+      "id": "btn-weights-load-saved",
+      "event": "click",
+      "action": "openSavedConfig"
+    },
+    {
+      "id": "input-weights-import",
+      "event": "change",
+      "action": "import"
+    },
+    {
+      "id": "btn-weights-export-game",
+      "event": "click",
+      "action": "openExport"
+    },
+    {
+      "id": "btn-weights-export-download",
+      "event": "click",
+      "action": "download"
+    },
+    {
+      "id": "btn-weights-accept-ranks",
+      "event": "click",
+      "action": "openAcceptRanks"
+    },
+    {
+      "id": "btn-confirm-accept-ranks",
+      "event": "click",
+      "action": "acceptRanks"
+    }
+  ],
+  "repoPathInputId": "repo-path-input",
+  "revertSummaryId": "revert-modal-summary",
+  "revertDialogId": "revert-modal"
+}

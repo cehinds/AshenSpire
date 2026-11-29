@@ -8,7 +8,7 @@ import { SaveDraft } from './draft.js';
 import { RenderCardsGrid } from './cardGallery.js';
 import { RefreshGalleryArtSoon, ShowGallery } from './galleryView.js';
 import { RenderInspector } from './inspector.js';
-import { RenderItemInspector } from './itemsGallery.js';
+import { RenderItemInspector } from './itemInspector.js';
 import { RenderArtPreviewOnly, RenderArtTab } from './artTab.js';
 
 const ITEMS_TARGET = 'items';

@@ -1,0 +1,60 @@
+{
+  "$note": "Art & Layers edits, read by studio/artLayerEdits.js: the layer + Add Layer makes for cards or items (id and zIndex are filled in: idPrefix plus a time stamp, and one above the top layer), where Save Layers to Repo posts each target's layers, and the Download JSON file names.",
+  "targets": {
+    "cards": {
+      "$note": "Card art layers: a stacked default-match effect layer.",
+      "idPrefix": "layer-",
+      "newLayer": {
+        "id": null,
+        "name": "New Layer",
+        "matchKind": "default",
+        "matchValue": "",
+        "mode": "stack",
+        "assetId": "Z.effect.5",
+        "zIndex": null,
+        "x": 50,
+        "y": 50,
+        "scale": 80,
+        "opacity": 60,
+        "blendMode": "screen",
+        "enabled": true
+      },
+      "saveEndpoint": "/__studio/art-layers",
+      "bodyField": "artLayers",
+      "downloadName": "cardArtLayers.json",
+      "savedToastKey": "artTab.layerEdits.savedCards"
+    },
+    "items": {
+      "$note": "Item art layers: a glow under every weapon, armour and relic with the Poise trait.",
+      "idPrefix": "item-layer-",
+      "newLayer": {
+        "id": null,
+        "name": "New Item Layer",
+        "enabled": true,
+        "entityKinds": [
+          "weapon",
+          "armour",
+          "relic"
+        ],
+        "matchKind": "trait",
+        "matchValue": "statPoise",
+        "assetId": "cue.unbreakable.glow",
+        "motif": "",
+        "color": "#c9a227",
+        "glow": "#c9a227",
+        "mode": "under",
+        "blendMode": "screen",
+        "x": 50,
+        "y": 50,
+        "scale": 100,
+        "opacity": 60,
+        "zIndex": null
+      },
+      "saveEndpoint": "/__studio/item-art-layers",
+      "bodyField": "itemArtLayers",
+      "downloadName": "itemArtLayers.json",
+      "savedToastKey": "artTab.layerEdits.savedItems"
+    }
+  },
+  "downloadUrlLifetimeMs": 1000
+}
