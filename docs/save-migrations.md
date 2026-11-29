@@ -32,7 +32,7 @@ stale file.
 
 A run's saved author is resolved again against this build's catalog, keeping its own overrides,
 and the run loads on the result (`LoadSavedRunContext`, `loadRun(..., { repinFrom })`): its
-profile and rule copies are replaced, the ledger notes `gameProfile`, and its deck, HP, gold, map
-and starting kit stay. A run holding a saved fight finishes that fight on its own rules and moves
-on the next load after it. An author that no longer resolves, a retired profile, a newer save and
-a digest mismatch keep their old handling.
+profile and rule copies are replaced, but its deck, HP, gold, map, starting kit and the
+progression and level-reward snapshots that check what it earned stay. A run holding a saved
+fight finishes it on its own rules first. A re-pin that fails, or whose run would not load again
+after a save, is dropped: the run loads on its own pin, nothing archived (`repinRefused`).
