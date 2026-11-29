@@ -1,0 +1,174 @@
+{
+  "$note": "Data for tests/score-studio-comparison.browser.mjs: the test-only patch, the seeded cards, the pages, viewports, waits and selectors it drives.",
+  "patch": {
+    "$note": "The QA hooks in `bodyFile` are appended to the one Studio module that holds `find`, the line that boots the page.",
+    "find": "\nBootStudio();\n",
+    "bodyFile": "tests/fixtures/score-studio-comparison-qa.js"
+  },
+  "seed": {
+    "baselineRank": 3,
+    "overrideRank": 4,
+    "rarity": "common",
+    "$note": {
+      "baselineRank": "The baseline rank seeded for the generated card before it is deleted.",
+      "overrideRank": "The rank of the scoring override seeded for that card.",
+      "rarity": "The rarity of that override."
+    }
+  },
+  "targetRank": 3,
+  "desktopMinWidth": 650,
+  "desktopMaxDialogHeight": 640,
+  "geometryTolerance": 1,
+  "studioReadyTimeoutMs": 120000,
+  "$note": {
+    "targetRank": "The rank the rebalance asks for; the target CP is the first CP of that rank band.",
+    "desktopMinWidth": "Viewports wider than this are desktop and get the dialog height check.",
+    "desktopMaxDialogHeight": "The tallest the rebalance dialog may be on desktop, so no blank filler sits below the cards.",
+    "geometryTolerance": "Pixels of rounding allowed where the dialog's header, body and footer meet.",
+    "studioReadyTimeoutMs": "How long the first card tile may take to appear after the Studio page opens."
+  },
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 1280,
+      "height": 650
+    }
+  ],
+  "deleteViewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "browser": {
+    "$note": "Launch arguments, motion setting and the evidence folder prefix in the temp directory.",
+    "args": [
+      "--no-sandbox"
+    ],
+    "reducedMotion": "reduce",
+    "evidencePrefix": "score-comparison-final-"
+  },
+  "pages": {
+    "$note": "Paths under the served repo root.",
+    "studio": "tools/score-studio/",
+    "componentCatalog": "docs/component-catalog.html"
+  },
+  "cards": {
+    "$note": "Two custom attack cards seeded into the draft; the second differs only in id and name.",
+    "ids": [
+      "subclass.qa.compact-a",
+      "subclass.qa.compact-b"
+    ],
+    "secondName": "Second card",
+    "base": {
+      "name": "Visible damage",
+      "class": "reaver",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "attack",
+      "icon": "attack",
+      "keywords": [],
+      "tags": [
+        "camp:physical",
+        "maneuver:attack",
+        "blood",
+        "theme:blood",
+        "source:weapon",
+        "classification.attack"
+      ],
+      "textTemplate": "Deal {damage} damage. Apply {bleed} bleed.",
+      "damageSchool": "physical",
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 8
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "bleed",
+          "stacks": 1
+        }
+      ],
+      "_custom": true,
+      "_autoName": false,
+      "$note": {
+        "cost": "No energy cost.",
+        "staminaCost": "No stamina cost.",
+        "manaCost": "No mana cost."
+      }
+    }
+  },
+  "catalog": {
+    "subclassIds": [
+      "bloodletter"
+    ],
+    "seed": "delete-regression",
+    "cardCount": 15,
+    "fileName": "bloodletter.json",
+    "mimeType": "application/json",
+    "$note": {
+      "seed": "The generator seed, so the catalog is the same every run.",
+      "cardCount": "How many cards the generated catalog holds; a delete leaves one fewer."
+    }
+  },
+  "zeroCost": "0",
+  "itemsContentType": "items",
+  "currentScope": "current",
+  "selectors": {
+    "$note": "Page selectors; {id} is replaced by a card id.",
+    "cardTile": "[data-card-id=\"{id}\"]",
+    "cardSelection": "input[data-card-selection=\"{id}\"]",
+    "anyCardTile": ".studio-card-tile",
+    "selectionMode": "#card-selection-mode",
+    "quickBalanceCards": "#btn-quick-balance-cards",
+    "quickBalanceItems": "#btn-quick-balance-items",
+    "rebalanceModal": "#rebalance-modal",
+    "rebalanceCancel": "#rebalance-modal button[value=\"cancel\"]",
+    "navigation": "#rebal-navigation",
+    "cardBeforeFace": "#rebal-card-before .illustrated-card-face",
+    "cardBefore": "#rebal-card-before",
+    "itemFaces": ".equipment-poker-card, .collectible-poker-card",
+    "targetRank": "#rebal-target-rank",
+    "targetCp": "#rebal-target-cp",
+    "costsSummary": "#rebal-costs-section summary",
+    "staminaCost": "#rebal-sp",
+    "manaCost": "#rebal-mp",
+    "generateNames": "#rebal-generate-names",
+    "preview": "#btn-rebal-preview",
+    "variationPosition": "#rebal-variation-position",
+    "diff": "#rebal-diff",
+    "beforeMetrics": "#rebal-before-metrics",
+    "afterMetrics": "#rebal-after-metrics",
+    "cardNavigation": "#rebal-card-navigation",
+    "versionNavigation": "#rebal-version-navigation",
+    "revert": "#btn-rebal-revert",
+    "nextVariation": "#btn-rebal-next-variation",
+    "previousVariation": "#btn-rebal-prev-variation",
+    "reroll": "#btn-rebal-reroll",
+    "rebalanceBody": ".rebalance-body",
+    "rebalanceHeader": ".rebalance-header",
+    "rebalanceFooter": ".rebalance-footer",
+    "rebalanceSummary": ".rebalance-summary",
+    "apply": "#btn-rebal-apply",
+    "undo": "#btn-undo",
+    "nextCard": "#btn-rebal-next-card",
+    "cardPosition": "#rebal-card-position",
+    "galleryContentType": "#tab-cards .gallery-content-type",
+    "scope": "#rebal-scope",
+    "effectsSection": "#rebal-effects-section",
+    "subclassCatalogInput": "#input-subclass-catalog",
+    "subclassCatalogModal": "#subclass-catalog-modal",
+    "deleteCard": "#btn-delete-card",
+    "componentComposition": "#score-studio-composition"
+  }
+}
