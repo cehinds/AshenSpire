@@ -41,9 +41,18 @@
     "today": "Today's rules",
     "keep": "Run's own rules"
   },
+  "problemWords": {
+    "switchNotBoolean": "Update old runs must be on or off.",
+    "groupMissing": "Add the rule group {name}.",
+    "groupUnknown": "{name} is not a rule group the game knows.",
+    "onLoadUnknown": "{name}: pick one of {choices}, not {value}.",
+    "choiceMissing": "Add words for the {name} choice.",
+    "choiceUnknown": "{name} is not a choice the game knows."
+  },
   "$note": {
     "repinOldRuns": "On: a saved run with no fight in progress moves onto today's game profile when it loads. Off: every run keeps the rules it was saved with.",
     "ruleGroups": "For each group of rule copies a run carries, whether a moved run takes today's copy (today) or keeps the one it was saved with (keep).",
-    "choices": "The words the Studio shows for each onLoad choice."
+    "choices": "The words the Studio shows for each onLoad choice.",
+    "problemWords": "What the Studio and the content check say about each mistake in this file."
   }
 }

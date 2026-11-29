@@ -1220,6 +1220,9 @@
         }
       ],
       "fixedEntries": true,
+      "fieldChecks": [
+        "saveUpgrades"
+      ],
       "fields": [
         {
           "path": "repinOldRuns",

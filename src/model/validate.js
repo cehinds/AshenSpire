@@ -44,6 +44,7 @@ import { cardCostProblems } from './validate/cardCosts.js';
 import { balanceRowProblems } from './validate/balanceRows.js';
 import { rewardScheduleProblems } from './validate/rewardSchedule.js';
 import { progressionProblems } from './validate/progression.js';
+import { saveUpgradeProblems } from './validate/saveUpgrades.js';
 import { classTreeProblems } from './validate/classTree.js';
 import { tagContextProblems } from './validate/tagContext.js';
 import { equipmentProblems } from './validate/equipment.js';
@@ -125,6 +126,7 @@ function collectContentProblems(bundle, errors = [], options = {}) {
   rewardScheduleProblems(b, err, ctx);
 
   progressionProblems(b, err, ctx);
+  saveUpgradeProblems(b, err);
   classTreeProblems(b, err, ctx);
 
   tagContextProblems(b, err, ctx);
