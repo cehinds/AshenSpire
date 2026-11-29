@@ -147,7 +147,8 @@ function eachEntries(section, group, base)
         const itemKey = Array.isArray(container)
             ? item?.[section.keyField] ?? String(key)
             : key;
-        const labelOf = (value) => value?.[section.labelField] ?? itemKey;
+        const entryKey = `${group.keyPrefix ?? NO_PREFIX}${itemKey}`;
+        const labelOf = (value) => value?.[section.labelField] ?? entryKey;
         const remove = () =>
         {
             removeItem(
@@ -165,7 +166,7 @@ function eachEntries(section, group, base)
                 item,
                 base.fields,
             ),
-            key: itemKey,
+            key: entryKey,
             access: itemAccess(
                 base.store,
                 base.file,
