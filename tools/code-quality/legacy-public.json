@@ -3552,9 +3552,6 @@
     "bookSymbolUrl",
     "renderBookArt"
   ],
-  "src/ui/components/bookLearning.js": [
-    "openBookLearning"
-  ],
   "src/ui/components/bootArtStatus.js": [
     "bootArtStatusHtml",
     "mountBootArtStatus"
