@@ -81,9 +81,8 @@ test('Skip leaves the cards and still offers the rank-up step', async () => {
   await withDom(async () => {
     const { app, calls } = mount(savedOffer('skip'));
     app.querySelector('#reward-continue').click();
-    document.querySelector('.confirmation-confirm').click();
+    assert.equal(document.querySelector('.confirmation-modal'), null, 'Skip asks nothing');
     await tick(); await tick();
     assert.deepEqual(calls, ['rankUp', 'continue']);
-    await new Promise(resolve => setTimeout(resolve, 700));
   });
 });
