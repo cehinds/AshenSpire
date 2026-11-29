@@ -80,7 +80,9 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
   `options`, else a checkbox, number or text by the stored value.
 - `featureRules` (path `rules`): an event select (`events` source) and steps; each step has a
   method select (`methods` source, shown by `labelKey`) and one input per setting, typed by
-  `paramInputs[<param type>]` (else `defaultParamInput`).
+  `paramInputs[<param type>]` (else `defaultParamInput`); a `quantity` picks a `quantities` key.
+- Feature ids (`requires`, `featureId`) read the source `{"folder": "content/source/features"}`,
+  so every family lists; Mistakes also see the other families' files. `$` keys are never options.
 - `listWords` on a section shows a stored value as a word in the entry list (`default` for
   missing); a `boolean` field's `default` is what a missing value shows.
 - `featurePanels: true` draws the panels under the form (`mechanics/featurePanels.js`):
