@@ -35,7 +35,8 @@
     "games/ashenspire/"
   ],
   "editableFiles": [
-    "tests/registry.json"
+    "tests/registry.json",
+    "engine/modules/characters/defaults.json"
   ],
   "editableExtensions": [
     ".json",
