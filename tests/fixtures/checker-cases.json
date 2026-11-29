@@ -251,6 +251,132 @@
       ]
     },
     {
+      "name": "statusesMatchJson reports a status whose Core override burst percent differs from the game",
+      "check": "statusesMatchJson",
+      "configs": {
+        "statuses": "content/source/statuses.json",
+        "fixCore": "content/source/fixCoreMechanics.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "fixCore": {
+          "statuses": {
+            "overrides": {
+              "bleed": {
+                "proc": {
+                  "threshold": 7,
+                  "burstPercent": 30,
+                  "burstMin": 8,
+                  "burstMax": 35,
+                  "poiseDamage": 3
+                }
+              }
+            }
+          }
+        }
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "stackLimit": 100,
+        "featureSourceDir": "content/source",
+        "holders": [
+          {
+            "enemyId": "ashheartDragon",
+            "act": 3,
+            "floor": 1
+          }
+        ]
+      },
+      "failing": [
+        "bleed › ashheartDragon act3 floor1 › burst"
+      ]
+    },
+    {
+      "name": "statusesMatchJson reports a status whose Core override burst floor differs from the game",
+      "check": "statusesMatchJson",
+      "configs": {
+        "statuses": "content/source/statuses.json",
+        "fixCore": "content/source/fixCoreMechanics.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "fixCore": {
+          "statuses": {
+            "overrides": {
+              "bleed": {
+                "proc": {
+                  "threshold": 7,
+                  "burstPercent": 15,
+                  "burstMin": 2,
+                  "burstMax": 35,
+                  "poiseDamage": 3
+                }
+              }
+            }
+          }
+        }
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "stackLimit": 100,
+        "featureSourceDir": "content/source",
+        "holders": [
+          {
+            "enemyId": "ashRevenant",
+            "act": 1,
+            "floor": 1
+          }
+        ]
+      },
+      "failing": [
+        "bleed › ashRevenant act1 floor1 › burst"
+      ]
+    },
+    {
+      "name": "statusesMatchJson reports a status whose Core override burst cap differs from the game",
+      "check": "statusesMatchJson",
+      "configs": {
+        "statuses": "content/source/statuses.json",
+        "fixCore": "content/source/fixCoreMechanics.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "fixCore": {
+          "statuses": {
+            "overrides": {
+              "bleed": {
+                "proc": {
+                  "threshold": 7,
+                  "burstPercent": 15,
+                  "burstMin": 8,
+                  "burstMax": 9,
+                  "poiseDamage": 3
+                }
+              }
+            }
+          }
+        }
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "stackLimit": 100,
+        "featureSourceDir": "content/source",
+        "holders": [
+          {
+            "enemyId": "ashheartDragon",
+            "act": 3,
+            "floor": 1
+          }
+        ]
+      },
+      "failing": [
+        "bleed › ashheartDragon act3 floor1 › burst"
+      ]
+    },
+    {
       "name": "settingsDefaultsMatchJson passes settings that start at their JSON default",
       "check": "settingsDefaultsMatchJson",
       "configs": {

@@ -15,6 +15,7 @@ const STATUSES_CONFIG = 'statuses';
 const FIX_CORE_CONFIG = 'fixCore';
 const GAME_CONFIG = 'game';
 const BURST_EVENT = 'procBurst';
+const APPLIED_EVENT = 'statusApplied';
 const STACKS_PER_APPLICATION = 1;
 const PERCENT = 100;
 const NAME_SEPARATOR = ' › ';
@@ -79,20 +80,50 @@ function holderLabel(holder)
     + `${LABEL_SEPARATOR}${FLOOR_PREFIX}${holder.floor}`;
 }
 
-// Applies one stack at a time until the meter bursts; returns the burst event or null.
+function isEventOn(event, type, holder, statusId)
+{
+  return event.type === type && event.targetId === holder.id && event.status === statusId;
+}
+
+// The stacks each application landed on the holder, weakness bonuses included.
+function landedStacks(events, holder, statusId)
+{
+  return events
+    .filter(event => isEventOn(event, APPLIED_EVENT, holder, statusId))
+    .map(event => event.stacks);
+}
+
+// Applies one stack at a time until the meter bursts; returns the burst event and the stacks
+// landed before it, or null.
 function firstBurst(combat, holder, statusId, stackLimit)
 {
   const start = combat.eventLog.length;
   for (let applied = 0; applied < stackLimit; applied++)
   {
     applyStatus(combat, holder, statusId, STACKS_PER_APPLICATION, combat.player);
-    const burst = combat.eventLog.slice(start).find(event => event.type === BURST_EVENT);
+    const events = combat.eventLog.slice(start);
+    const burst = events.find(event => isEventOn(event, BURST_EVENT, holder, statusId));
     if (burst)
     {
-      return burst;
+      return {
+        burst,
+        landed: landedStacks(events, holder, statusId),
+      };
     }
   }
   return null;
+}
+
+function sum(values)
+{
+  return values.reduce((total, value) => total + value, 0);
+}
+
+// The stacks the meter holds when it first reaches the JSON threshold, or null if it never does.
+function expectedFill(landed, threshold)
+{
+  const totals = landed.map((stacks, index) => sum(landed.slice(0, index + 1)));
+  return totals.find(total => total >= threshold) ?? null;
 }
 
 function result(name, actual, expected)
@@ -109,8 +140,8 @@ function holderResults(registries, criteria, status, holder)
   const prefix = `${status.id}${NAME_SEPARATOR}${holderLabel(holder)}${NAME_SEPARATOR}`;
   const combat = fightWith(registries, criteria, holder);
   const [enemy] = combat.enemies;
-  const burst = firstBurst(combat, enemy, status.id, criteria.stackLimit);
-  if (!burst)
+  const fill = firstBurst(combat, enemy, status.id, criteria.stackLimit);
+  if (!fill)
   {
     return Object.values(Fields).map(field => ({
       name: `${prefix}${field}`,
@@ -119,8 +150,12 @@ function holderResults(registries, criteria, status, holder)
     }));
   }
   return [
-    result(`${prefix}${Fields.threshold}`, burst.threshold, status.proc.threshold),
-    result(`${prefix}${Fields.burst}`, burst.amount, expectedBurst(status.proc, enemy.maxHp)),
+    result(
+      `${prefix}${Fields.threshold}`,
+      sum(fill.landed),
+      expectedFill(fill.landed, status.proc.threshold),
+    ),
+    result(`${prefix}${Fields.burst}`, fill.burst.amount, expectedBurst(status.proc, enemy.maxHp)),
   ];
 }
 
