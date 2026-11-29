@@ -1,10 +1,11 @@
 // Fixture rules for the mech-b mechanic tests: each sets the factor it tests (shipped reads 1).
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const FACTORS_URL = new URL('./mech-b-factors.json', import.meta.url);
+const FACTORS_PATH = fileURLToPath(new URL('./mech-b-factors.json', import.meta.url));
 const STANCES_MODULE = 'stances';
 
-export const MechBFactors = Object.freeze(JSON.parse(readFileSync(FACTORS_URL, 'utf8')));
+export const MechBFactors = Object.freeze(JSON.parse(readFileSync(FACTORS_PATH, 'utf8')));
 
 /** Gives an Idle target (no stance) its x1.25 weakness to every hit. */
 export function WithIdleWeakness(rules)
