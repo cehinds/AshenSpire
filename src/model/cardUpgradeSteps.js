@@ -249,6 +249,41 @@ function resolveEffectiveTier(base, current, limits, scoring) {
   return Infinity;
 }
 
+// A payload number counts at least 0; an unread formula counts as unbounded.
+function UpperBound(value)
+{
+  if (typeof value === 'number' && Number.isFinite(value))
+  {
+    return Math.max(0, value);
+  }
+  return value === undefined
+    ? 0
+    : Infinity;
+}
+
+// One payload's damage and Block, each hit and repeat counted, charges included.
+function PayloadTotals(effects)
+{
+  const sum = { damage: 0, block: 0 };
+  for (let effectIndex = 0; effectIndex < effects.length; effectIndex += 1)
+  {
+    const effect = effects[effectIndex];
+    if (effect.op in sum)
+    {
+      const hits = effect.op === 'damage'
+        ? Math.max(1, UpperBound(effect.hits ?? 1))
+        : 1;
+      sum[effect.op] += UpperBound(effect.amount) * hits * Math.max(1, UpperBound(effect.repeat ?? 1));
+    }
+    if (effect.op === 'grantCardCharge')
+    {
+      sum.damage += UpperBound(effect.damage);
+      sum.block += UpperBound(effect.block);
+    }
+  }
+  return sum;
+}
+
 // Numeric tier limits are in the mechanic units the card face displays. The
 // saved step still stores an authored delta; never compare those input units to
 // a mechanical ceiling or offer an input-only change hidden by rounding.
@@ -257,16 +292,13 @@ function mechanicalNumbers(card, registries, projectionScope, suppliedProjection
   const payloads = [[...(projected.effects || []), ...(card.onTurnEndInHand || [])],
     ...(card.effectVariants || []).map(variant => [...variant.effects, ...(card.onTurnEndInHand || [])])];
   const totals = { damage: 0, block: 0 };
-  for (const [index, payload] of payloads.entries()) {
+  for (let index = 0; index < payloads.length; index += 1) {
+    const payload = payloads[index];
     const effects = index === 0 && !card.onTurnEndInHand?.length ? payload
       : MechanicalProjection.ProjectCardMechanicalValues({ ...card, effects: index === 0 ? [...(card.effects || []), ...(card.onTurnEndInHand || [])] : payload }, { registries, projectionScope }).card.effects;
-    const sum = { damage: 0, block: 0 };
-    const upper = value => typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : value === undefined ? 0 : Infinity;
-    for (const effect of effects) {
-      if (effect.op in sum) sum[effect.op] += upper(effect.amount) * (effect.op === 'damage' ? Math.max(1, upper(effect.hits ?? 1)) : 1) * Math.max(1, upper(effect.repeat ?? 1));
-      if (effect.op === 'grantCardCharge') for (const op of ['damage', 'block']) sum[op] += upper(effect[op]);
-    }
-    for (const op of ['damage', 'block']) totals[op] = Math.max(totals[op], sum[op]);
+    const sum = PayloadTotals(effects);
+    totals.damage = Math.max(totals.damage, sum.damage);
+    totals.block = Math.max(totals.block, sum.block);
   }
   return { projected, totals };
 }
