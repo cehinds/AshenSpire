@@ -41,6 +41,7 @@
       "success": [
         { "kind": "visible", "label": "Character tab is open", "selector": ".armoury[data-pane=\"character\"] .armoury-character" },
         { "kind": "within", "label": "Progression sits on the title row", "selector": ".character-title-row .character-level-action", "container": ".character-title-row" },
+        { "kind": "style", "label": "Broken portrait pane is marked hidden and takes no space (fails if no pane is hidden)", "selector": ".armoury-sprite-pane[hidden]", "prop": "display", "equals": "none" },
         { "kind": "hidden", "label": "Broken portrait is collapsed", "selector": ".armoury-sprite-pane" },
         { "kind": "visible", "label": "Stats are shown", "selector": ".armoury-character-stats" },
         { "kind": "consoleErrors", "label": "No console errors (missing art 404s ignored)", "max": 0, "ignore": ["Failed to load resource", "navigator\\.vibrate", "status of 404"] }
