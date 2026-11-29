@@ -26,10 +26,6 @@
       {
         "name": "Shared Sacrifice shows what allies pay before its Block payoff",
         "kind": "cardValue"
-      },
-      {
-        "name": "a split-type hit keeps its hit count and area: never split into unqualified fragments",
-        "kind": "cardValue"
       }
     ],
     "tests/card-mechanical-projection.test.mjs": [
