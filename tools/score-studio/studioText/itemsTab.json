@@ -53,5 +53,43 @@
     "field": "Trait field",
     "value": "Trait value",
     "add": "Add"
+  },
+  "traitSelectors": {
+    "$note": "The trait trigger picker's choices, keyed by trigger id.",
+    "self": "Self (passive)",
+    "start": "Start of turn",
+    "end": "End of turn",
+    "attack": "Attack cards",
+    "sweep": "Sweep cards",
+    "smash": "Smash cards",
+    "counter": "Counter cards",
+    "defend": "Defend cards",
+    "anyAttack": "Any physical attack",
+    "zeroCost": "0-cost attacks",
+    "blockCard": "Block cards",
+    "spell": "Spells",
+    "healSpell": "Healing spells",
+    "arcaneSpell": "Arcane spells",
+    "divineSpell": "Divine spells",
+    "schoolSpell:fire": "Fire spells",
+    "schoolSpell:lightning": "Lightning spells",
+    "schoolSpell:frost": "Frost spells",
+    "schoolSpell:force": "Force spells",
+    "schoolSpell:decay": "Decay spells",
+    "schoolSpell:necrotic": "Necrotic spells",
+    "schoolSpell:divine": "Divine-school spells"
+  },
+  "quickTraits": {
+    "$note": "The quick trait buttons under the trait picker.",
+    "poise": "+ Poise",
+    "block": "+ Block",
+    "ward": "+ Ward",
+    "bleed": "+ Bleed",
+    "burn": "+ Burn",
+    "frost": "+ Frost",
+    "pierce": "+ Pierce",
+    "thorns": "+ Thorns",
+    "arcaneInitiate": "Arcane Initiate",
+    "divineInitiate": "Divine Initiate"
   }
 }
