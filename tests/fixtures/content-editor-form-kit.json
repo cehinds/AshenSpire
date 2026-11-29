@@ -1,0 +1,49 @@
+{
+  "$note": "Data for tests/content-editor-form-kit.test.mjs: a fake file, a section naming it, and one entry with values.",
+  "file": "fixtures/statuses.json",
+  "fileRoot": {
+    "list": [
+      {
+        "id": "burn"
+      },
+      {
+        "id": "chill"
+      }
+    ]
+  },
+  "section": {
+    "id": "statusList",
+    "file": "fixtures/statuses.json",
+    "entries": [
+      {
+        "each": "list"
+      }
+    ],
+    "keyField": "id"
+  },
+  "entry": {
+    "values": {
+      "damage": 6,
+      "hits": 2
+    },
+    "status": "burn"
+  },
+  "tokenSource": {
+    "entry": "values",
+    "prefix": "{values.",
+    "suffix": "}"
+  },
+  "fixedOptions": [
+    "low",
+    "high"
+  ],
+  "unknownStatus": "nope",
+  "typedNumber": "7",
+  "junkText": "lots",
+  "wordingStart": "Deal  damage.",
+  "insertAt": 5,
+  "problemPath": "effects.0.status",
+  "parentPath": "effects",
+  "otherPath": "cost",
+  "problemMessage": "Broken."
+}
