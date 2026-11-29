@@ -533,7 +533,7 @@ export function ParseTemplateFile(raw, { checkCard = null } = {})
 }
 
 /** Adds imported templates to `existing`: each gets a fresh id, and a used name gets a number
- *  ("Heavy blow 2") cut to the name limit. Returns `{ templates, added }`; inputs stay as they are. */
+ *  cut to the name limit ("Heavy blow 2"). Returns `{ templates, added }`. */
 export function MergeImportedTemplates(existing, imported)
 {
   const next = (existing || []).map(clone);
