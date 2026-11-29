@@ -3,6 +3,7 @@
 import { FillTemplate } from '../../src/model/textTemplate.js';
 import { LookUpPath } from '../../src/model/valuePath.js';
 import menusText from './studioText/menus.json' with { type: 'json' };
+import toolsDialogsText from './studioText/toolsDialogs.json' with { type: 'json' };
 import cardsTabText from './studioText/cardsTab.json' with { type: 'json' };
 import itemsTabText from './studioText/itemsTab.json' with { type: 'json' };
 import weightsTabText from './studioText/weightsTab.json' with { type: 'json' };
@@ -13,6 +14,7 @@ import dialogsText from './studioText/dialogs.json' with { type: 'json' };
 const STUDIO_TEXT = Object.freeze(
     {
         menus: menusText,
+        toolsDialogs: toolsDialogsText,
         cardsTab: cardsTabText,
         itemsTab: itemsTabText,
         weightsTab: weightsTabText,
