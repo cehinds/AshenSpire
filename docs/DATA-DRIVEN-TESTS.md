@@ -1,6 +1,6 @@
 # Data-driven tests: proposed list
 
-Status: proposal for the owner to approve or deny, row by row.
+Status: approved list (owner). A checker marked (built) runs from its `suites` entry.
 
 ## How they work
 
@@ -23,7 +23,7 @@ Status: proposal for the owner to approve or deny, row by row.
 | 4 | `statusesMatchJson` | Each status (Ward, Bleed, Frost and others) triggers at the threshold and amount its JSON says. | status JSON | statuses |
 | 5 | `rewardsRespectPools` | Rewards and shops offer only cards their pools allow for the class and rank. | `core/cardPools.json`, `balanceRewards.json` | seeds, classes |
 | 6 | `mapsRespectRoutes` | Generated maps keep rest floors, shops and room odds from `routes.json`. | `core/routes.json` | seeds, tolerance |
-| 7 | `cardLimitsRespected` | No card has more effects or drawbacks than `CARD_LIMITS` allows. | `actionCosts.json` | card files |
+| 7 | `cardLimitsRespected` (built) | No card has more effects or drawbacks than `CARD_LIMITS` allows. | `actionCosts.json` | card files |
 | 8 | `settingsDefaultsMatchJson` | Each setting (music, speed and others) starts at its configured default. | settings JSON | settings |
 | 9 | `generatedFilesCurrent` | Each generated file matches what its generator builds now. | generator list | generator commands |
 | 10 | `textKeysResolve` | Every text key the game uses has a row in `uiStrings.csv`. | `uiStrings.csv` | source folders |
