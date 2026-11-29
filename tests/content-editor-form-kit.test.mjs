@@ -114,6 +114,15 @@ test('option sources read fixed lists, file ids, a section and keys inside the e
     assert.deepEqual(readOptions({ section: FIXTURE.unknownStatus }), []);
 });
 
+test('an object source lists its keys but never a $ metadata key', () =>
+{
+    const wordsSource = {
+        file: FIXTURE.file,
+        path: FIXTURE.wordsPath,
+    };
+    assert.deepEqual(readOptions(wordsSource), FIXTURE.wordKeys);
+});
+
 test('problems sit at a path, show under their parent, and a field fix clears them', () =>
 {
     const problems = new FieldProblems();

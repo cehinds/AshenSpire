@@ -3,6 +3,8 @@
 import { GetFieldValue } from '../fieldPaths.js';
 
 const DEFAULT_KEY = 'id';
+// Keys such as $note describe a file; they are never options.
+const METADATA_PREFIX = '$';
 
 function namedSection(source, sections)
 {
@@ -49,7 +51,7 @@ function listOptions(container, key)
     }
     const isObject = container !== null && typeof container === 'object';
     return isObject
-        ? Object.keys(container)
+        ? Object.keys(container).filter((name) => !name.startsWith(METADATA_PREFIX))
         : [];
 }
 

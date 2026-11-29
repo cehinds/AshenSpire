@@ -6856,6 +6856,7 @@
       "on": true,
       "tests": {
         "option sources read fixed lists, file ids, a section and keys inside the entry": true,
+        "an object source lists its keys but never a $ metadata key": true,
         "problems sit at a path, show under their parent, and a field fix clears them": true,
         "leaving a form drops refused typing but keeps a wrong stored value": true,
         "slots mark the control red and list messages on the line under the field": true,
