@@ -21,12 +21,17 @@ function readJson(path)
     return JSON.parse(readFileSync(path, TEXT_ENCODING));
 }
 
+// File paths from templates.json, plus hints for reads that build the path from a name.
 function templatedPaths()
 {
-    return Object.values(TEMPLATES.kinds).flatMap((kind) =>
+    const paths = Object.values(TEMPLATES.kinds).flatMap((kind) =>
     {
         return kind.files ?? [kind.folder];
     });
+    return [
+        ...paths,
+        ...RULES.pathHints,
+    ];
 }
 
 function sourceFiles(folder)
@@ -47,13 +52,16 @@ function sourceFiles(folder)
     });
 }
 
+// A line that already calls the resolver reads through it, whatever else it reads.
 function rawReadsIn(file, paths, call)
 {
+    const resolverCall = new RegExp(RULES.resolverCall);
     const lines = readFileSync(join(ROOT, file), TEXT_ENCODING).split(LINE_BREAK);
     return lines.flatMap((line, index) =>
     {
         const namesFile = paths.some((path) => line.includes(path));
-        return namesFile && call.test(line)
+        const rawRead = call.test(line) && !resolverCall.test(line);
+        return namesFile && rawRead
             ? [`${file}${LINE_SEPARATOR}${index + 1}`]
             : [];
     });
