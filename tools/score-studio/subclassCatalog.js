@@ -12,6 +12,7 @@ import { CardDefinitionToScoreFace } from '../../src/model/cardUpgradeCp.js';
 import { ScoreCard, CombatPower, RankOf } from '../../src/model/combatPower.js';
 import { scoring as shippedScoring } from '../../src/content/generated/scoring.js';
 import { SelectionOptions } from './workingContext.js';
+import { StudioText } from './studioText.js';
 
 const clone = value => structuredClone(value);
 const esc = value =>
@@ -22,9 +23,70 @@ const esc = value =>
 const DECK_PREFIX = 'subclass-list.';
 const SUBCLASS_REPLACE_ID = 'subclass-replace';
 const CARD_STUDIO_FIELDS = new Set(['face', 'scoringOverride', 'kindIds', 'cardRatingValues']);
+const SHOWN_ERROR_COUNT = 3;
+const SHOWN_MISSING_COUNT = 3;
+const DEFAULT_SEED = 'subclasses';
+const CATALOG_KIND = 'ashenspire.subclassCatalog';
+const CATALOG_DOWNLOAD_NAME = 'ashenspire-subclass-catalog.json';
+const CATALOG_EXPORT_ENDPOINT = '/__studio/subclass-catalog';
+const JSON_CONTENT_TYPE = 'application/json';
+const CATALOG_SCORING_NOTE = 'Uses the card renderer static mechanical baseline. '
+    + 'Conditional and next-card effects use estimated reliability.';
+const CARDS_PER_LIST = 15;
+const ALL_VALUE = 'all';
+const PAINT_DELAY_MS = 30;
+const URL_REVOKE_DELAY_MS = 1000;
+const ERROR_CLASS = 'is-error';
+const OPEN_SUBCLASS_SELECTOR = '[data-open-subclass]';
+const ElementId = Object.freeze(
+    {
+        dialog: 'subclass-catalog-modal',
+        classSelect: 'subclass-class',
+        styleSelect: 'subclass-style',
+        rank: 'subclass-rank',
+        seed: 'subclass-seed',
+        status: 'subclass-status',
+        scoreNote: 'subclass-score-note',
+        count: 'subclass-count',
+        preview: 'subclass-preview',
+        openButton: 'btn-subclass-lists',
+        previewButton: 'btn-subclass-preview',
+        generateButton: 'btn-subclass-generate',
+        downloadButton: 'btn-subclass-download',
+        exportButton: 'btn-subclass-export',
+        importInput: 'input-subclass-catalog',
+        cardSearch: 'card-search',
+        deckFilter: 'filter-deck',
+    },
+);
+const RESET_FILTER_IDS = Object.freeze(
+    [
+        'filter-type',
+        'filter-class',
+        'filter-rank',
+        'filter-shift',
+    ],
+);
+const CHOICE_IDS = Object.freeze(
+    [
+        ElementId.classSelect,
+        ElementId.styleSelect,
+        ElementId.rank,
+        ElementId.seed,
+    ],
+);
 const errorSummary = errors =>
-    errors.slice(0, 3).join(' ')
-    + (errors.length > 3 ? ` (${errors.length - 3} more validation errors.)` : '');
+{
+    const shown = errors.slice(0, SHOWN_ERROR_COUNT).join(' ');
+    if (errors.length <= SHOWN_ERROR_COUNT)
+    {
+        return shown;
+    }
+    return shown + StudioText(
+        'toolsDialogs.subclassCatalog.moreErrors',
+        { count: errors.length - SHOWN_ERROR_COUNT },
+    );
+};
 
 function metadataForState(state)
 {
@@ -167,33 +229,34 @@ function refreshForExport(card, prior, scoring = shippedScoring)
     return RefreshSubclassCard(original, { scoring, requestedRank: minimum, rebuildText: false });
 }
 
-/** Always export the current edited cards. Missing list members are errors, never silently dropped. */
+// Always export the current edited cards. Missing list members are errors, never silently dropped.
 export function currentSubclassCatalog(state, subclassIds = null)
 {
     const allowed = subclassIds ? new Set(subclassIds) : null;
     const lists = subclassListsForState(state).filter(list => !allowed || allowed.has(list.id));
     if (!lists.length)
     {
-        throw new Error('Generate or import a subclass list first.');
+        throw new Error(StudioText('toolsDialogs.subclassCatalog.noLists'));
     }
     const cardsById = new Map((state.cards || []).map(card => [card.id, card]));
     const ids = [...new Set(lists.flatMap(list => list.cardIds))];
     const missing = ids.filter(id => !cardsById.has(id));
     if (missing.length)
     {
-        throw new Error(
-            `List cards are missing: ${
-                missing.slice(0, 3).join(', ')
-            }. Restore the cards before exporting.`,
-        );
+        const shownIds = missing.slice(0, SHOWN_MISSING_COUNT)
+            .join(StudioText('toolsDialogs.subclassCatalog.listSeparator'));
+        throw new Error(StudioText(
+            'toolsDialogs.subclassCatalog.missingCards',
+            { ids: shownIds },
+        ));
     }
     const seed = state.subclassCatalog?.seed
         ?? (state.customDecks || []).find(deck => deck.id?.startsWith(DECK_PREFIX))?.subclassSeed
-        ?? 'subclasses';
+        ?? DEFAULT_SEED;
     const priorMetadata = new Map(metadataForState(state).map(row => [row.cardId, row]));
     const catalog = {
         formatVersion: 1,
-        kind: 'ashenspire.subclassCatalog',
+        kind: CATALOG_KIND,
         seed,
         cards: ids.map(id =>
             cleanSubclassCard(
@@ -237,8 +300,7 @@ export function currentSubclassCatalog(state, subclassIds = null)
     catalog.summary = {
         cardCount: catalog.cards.length,
         subclassCount: lists.length,
-        scoring:
-            'Uses the card renderer static mechanical baseline. Conditional and next-card effects use estimated reliability.',
+        scoring: CATALOG_SCORING_NOTE,
         missCount: catalog.metadata.filter(row => row.miss).length,
     };
     const errors = ValidateSubclassCatalog(catalog);
@@ -271,15 +333,14 @@ export function mergeSubclassCatalog(
         }
         if (!owned.has(card.id))
         {
-            throw new Error(
-                `Card ${card.id} already exists outside these subclass lists. It will not be replaced.`,
-            );
+            throw new Error(StudioText(
+                'toolsDialogs.subclassCatalog.outsideLists',
+                { id: card.id },
+            ));
         }
         if (!replace)
         {
-            throw new Error(
-                'These lists already contain cards. Select “Replace cards already in these lists” to regenerate or import over them.',
-            );
+            throw new Error(StudioText('toolsDialogs.subclassCatalog.alreadyListed'));
         }
     }
     const cards = catalog.cards.map(card =>
@@ -329,28 +390,29 @@ export function mergeSubclassCatalog(
 export function upgradeNames(card)
 {
     const names = {
-        dmg: 'Damage',
-        blk: 'Block',
-        poise: 'Poise damage',
-        stk: 'Status strength',
-        addStatus: 'Add status',
-        cost: 'Efficient',
-        hits: 'Extra hit',
-        element: 'Element',
-        range: 'Reach',
-        targeting: 'Targets',
-        maneuver: 'Stance',
-        school: 'School',
-        'fx:heal': 'Purified: healing',
-        'fx:cleanse': 'Purified: cleanse',
-        'fx:unexhaust': 'Refined: remove Exhaust',
-        'fx:unethereal': 'Refined: remove Ethereal',
-        'fx:steady': 'Refined: steady',
-        'fx:block': 'Tempered: Block',
-        'fx:counter': 'Tempered: Counter',
+        dmg: StudioText('toolsDialogs.subclassCatalog.upgrade.dmg'),
+        blk: StudioText('toolsDialogs.subclassCatalog.upgrade.blk'),
+        poise: StudioText('toolsDialogs.subclassCatalog.upgrade.poise'),
+        stk: StudioText('toolsDialogs.subclassCatalog.upgrade.stk'),
+        addStatus: StudioText('toolsDialogs.subclassCatalog.upgrade.addStatus'),
+        cost: StudioText('toolsDialogs.subclassCatalog.upgrade.cost'),
+        hits: StudioText('toolsDialogs.subclassCatalog.upgrade.hits'),
+        element: StudioText('toolsDialogs.subclassCatalog.upgrade.element'),
+        range: StudioText('toolsDialogs.subclassCatalog.upgrade.range'),
+        targeting: StudioText('toolsDialogs.subclassCatalog.upgrade.targeting'),
+        maneuver: StudioText('toolsDialogs.subclassCatalog.upgrade.maneuver'),
+        school: StudioText('toolsDialogs.subclassCatalog.upgrade.school'),
+        'fx:heal': StudioText('toolsDialogs.subclassCatalog.upgrade.fxHeal'),
+        'fx:cleanse': StudioText('toolsDialogs.subclassCatalog.upgrade.fxCleanse'),
+        'fx:unexhaust': StudioText('toolsDialogs.subclassCatalog.upgrade.fxUnexhaust'),
+        'fx:unethereal': StudioText('toolsDialogs.subclassCatalog.upgrade.fxUnethereal'),
+        'fx:steady': StudioText('toolsDialogs.subclassCatalog.upgrade.fxSteady'),
+        'fx:block': StudioText('toolsDialogs.subclassCatalog.upgrade.fxBlock'),
+        'fx:counter': StudioText('toolsDialogs.subclassCatalog.upgrade.fxCounter'),
     };
+    const signature = StudioText('toolsDialogs.subclassCatalog.upgrade.signature');
     return [
-        ...(card.upgrade ? ['Signature upgrade'] : []),
+        ...(card.upgrade ? [signature] : []),
         ...(card.upgradeMenu || []).map(kind =>
             names[kind] || String(kind).replace(/^fx:/, '').replace(/([a-z])([A-Z])/g, '$1 $2')
         ),
@@ -360,14 +422,227 @@ export function upgradeNames(card)
 function downloadCatalog(catalog)
 {
     const url = URL.createObjectURL(
-        new Blob([SerializeSubclassCatalog(catalog)], { type: 'application/json' }),
+        new Blob([SerializeSubclassCatalog(catalog)], { type: JSON_CONTENT_TYPE }),
     );
     const a = Object.assign(document.createElement('a'), {
         href: url,
-        download: 'ashenspire-subclass-catalog.json',
+        download: CATALOG_DOWNLOAD_NAME,
     });
     a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setTimeout(() => URL.revokeObjectURL(url), URL_REVOKE_DELAY_MS);
+}
+
+function cardCombatPower(card, scoring)
+{
+    const face = CardDefinitionToScoreFace(card, { scoring });
+    return CombatPower(ScoreCard(face, scoring).raw, card.rarity, scoring);
+}
+
+function scoreNoteText(misses, adapted, hasMetadata)
+{
+    const missesPart = hasMetadata
+        ? StudioText(
+            'toolsDialogs.subclassCatalog.scoreNoteMisses',
+            {
+                misses,
+                adapted,
+            },
+        )
+        : '';
+    return StudioText(
+        'toolsDialogs.subclassCatalog.scoreNote',
+        { misses: missesPart },
+    );
+}
+
+function countText(listCount)
+{
+    const tokens = {
+        count: listCount,
+        cards: listCount * CARDS_PER_LIST,
+    };
+    return listCount === 1
+        ? StudioText('toolsDialogs.subclassCatalog.countOne', tokens)
+        : StudioText('toolsDialogs.subclassCatalog.countMany', tokens);
+}
+
+function cardScoreText(cp, meta, scoring)
+{
+    const hasTarget = Number.isFinite(meta?.targetCp);
+    const missPart = hasTarget && meta.targetCp !== cp
+        ? StudioText('toolsDialogs.subclassCatalog.scoreMiss')
+        : '';
+    const targetPart = hasTarget
+        ? StudioText(
+            'toolsDialogs.subclassCatalog.scoreTarget',
+            {
+                target: meta.targetCp,
+                miss: missPart,
+            },
+        )
+        : '';
+    return StudioText(
+        'toolsDialogs.subclassCatalog.score',
+        {
+            cp,
+            rank: RankOf(cp, scoring),
+            target: targetPart,
+        },
+    );
+}
+
+function rulesSpan(text)
+{
+    return `<span class="subclass-card-rules">${esc(text)}</span>`;
+}
+
+function upgradesSpan(card)
+{
+    const separator = StudioText('toolsDialogs.subclassCatalog.listSeparator');
+    const names = upgradeNames(card).join(separator)
+        || StudioText('toolsDialogs.subclassCatalog.upgradesNone');
+    const text = StudioText(
+        'toolsDialogs.subclassCatalog.upgrades',
+        { names },
+    );
+    return `<span class="subclass-card-upgrades">${esc(text)}</span>`;
+}
+
+function renderMemberItem(id, cards, metadata, scoring)
+{
+    const card = cards.get(id);
+    if (!card)
+    {
+        const missingText = StudioText(
+            'toolsDialogs.subclassCatalog.missingCard',
+            { id },
+        );
+        return `<li><strong>${esc(missingText)}</strong></li>`;
+    }
+    const meta = metadata.get(id);
+    const adaptations = meta?.adaptations || [];
+    const scoreText = cardScoreText(cardCombatPower(card, scoring), meta, scoring);
+    const adaptationSpan = adaptations.length
+        ? rulesSpan(adaptations.join(' '))
+        : '';
+    return `<li><strong>${esc(card.name)}</strong>${rulesSpan(scoreText)}${
+        rulesSpan(card.textTemplate || '')
+    }${upgradesSpan(card)}${adaptationSpan}</li>`;
+}
+
+function renderListDetail(members, cards, metadata, scoring)
+{
+    if (!members.length)
+    {
+        return StudioText('toolsDialogs.subclassCatalog.notGenerated');
+    }
+    const missingCount = members.filter(id => !cards.has(id)).length;
+    const missingPart = missingCount
+        ? StudioText(
+            'toolsDialogs.subclassCatalog.summaryMissing',
+            { count: missingCount },
+        )
+        : '';
+    const summary = StudioText(
+        'toolsDialogs.subclassCatalog.summaryCards',
+        {
+            count: members.length,
+            missing: missingPart,
+        },
+    );
+    const items = members.map(id => renderMemberItem(id, cards, metadata, scoring)).join('');
+    return `<details><summary>${summary}</summary><ol>${items}</ol></details>`;
+}
+
+function renderViewButton(styleId)
+{
+    const label = StudioText('toolsDialogs.subclassCatalog.viewCards');
+    return `<button class="s-btn" type="button" data-open-subclass="${
+        esc(styleId)
+    }">${label}</button>`;
+}
+
+function renderStyleRow(style, view)
+{
+    const list = view.lists.find(row => row.id === style.id);
+    const detail = renderListDetail(list?.cardIds || [], view.cards, view.metadata, view.scoring);
+    const viewButton = !view.isPreview && list
+        ? renderViewButton(style.id)
+        : '';
+    const description = `<span class="subclass-style-description">${
+        esc(style.description || '')
+    }</span>`;
+    return `<tr><th scope="row">${esc(style.name)}${description}</th><td>${
+        esc(style.classId)
+    }</td><td>${detail}${viewButton}</td></tr>`;
+}
+
+function renderTableHead()
+{
+    const headings = [
+        StudioText('toolsDialogs.subclassCatalog.headSubclass'),
+        StudioText('toolsDialogs.subclassCatalog.headClass'),
+        StudioText('toolsDialogs.subclassCatalog.headCards'),
+    ];
+    const cells = headings.map(heading => `<th scope="col">${heading}</th>`).join('');
+    return `<thead><tr>${cells}</tr></thead>`;
+}
+
+function renderPreviewTable(styles, view)
+{
+    const caption = view.isPreview
+        ? StudioText('toolsDialogs.subclassCatalog.captionPreview')
+        : StudioText('toolsDialogs.subclassCatalog.captionLists');
+    const rows = styles.map(style => renderStyleRow(style, view)).join('');
+    return `<table><caption>${caption}</caption>${renderTableHead()}<tbody>${rows}</tbody></table>`;
+}
+
+function renderStyleOptions(styles)
+{
+    const allOption = `<option value="${ALL_VALUE}">${
+        StudioText('toolsDialogs.subclassCatalog.allSubclasses')
+    }</option>`;
+    return allOption
+        + styles.map(style => `<option value="${esc(style.id)}">${esc(style.name)}</option>`)
+            .join('');
+}
+
+function openingStatus(isLocalServer)
+{
+    return isLocalServer
+        ? StudioText('toolsDialogs.subclassCatalog.openLocal')
+        : StudioText('toolsDialogs.subclassCatalog.openWeb');
+}
+
+// Card counts that differ from their target power, and cards with rules adjustments.
+function metadataCounts(shownMetadata, cards, scoring)
+{
+    const misses = shownMetadata.filter(row =>
+    {
+        const card = cards.get(row.cardId);
+        return card && Number.isFinite(row.targetCp)
+            && cardCombatPower(card, scoring) !== row.targetCp;
+    }).length;
+    const adapted = shownMetadata.filter(row => row.adaptations?.length).length;
+    return {
+        misses,
+        adapted,
+    };
+}
+
+async function postCatalog(catalog)
+{
+    const response = await fetch(CATALOG_EXPORT_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': JSON_CONTENT_TYPE },
+        body: JSON.stringify({ catalog, rebuild: true }),
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok)
+    {
+        throw new Error(result.error || StudioText('toolsDialogs.subclassCatalog.exportFailed'));
+    }
+    return result;
 }
 
 export function initSubclassCatalogUi(ctx)
@@ -383,7 +658,7 @@ export function initSubclassCatalogUi(ctx)
         studioCardOverrides,
     } = ctx;
     const el = id => document.getElementById(id);
-    const dialog = el('subclass-catalog-modal');
+    const dialog = el(ElementId.dialog);
     // Persist/reconstruct lists from existing full Studio bundles and exported game cards.
     for (const list of subclassListsForState(state))
     {
@@ -401,36 +676,34 @@ export function initSubclassCatalogUi(ctx)
     }
     let preview = null;
     let busy = false;
+    const matchesChoice = (choiceId, value) =>
+        el(choiceId).value === ALL_VALUE || value === el(choiceId).value;
     const selectedIds = () =>
         SUBCLASS_CATALOG.filter(style =>
-            (el('subclass-class').value === 'all' || style.classId === el('subclass-class').value)
-            && (el('subclass-style').value === 'all' || style.id === el('subclass-style').value)
+            matchesChoice(ElementId.classSelect, style.classId)
+            && matchesChoice(ElementId.styleSelect, style.id)
         ).map(style => style.id);
     const status = (text, error = false) =>
     {
-        el('subclass-status').textContent = text;
-        el('subclass-status').classList.toggle('is-error', error);
+        el(ElementId.status).textContent = text;
+        el(ElementId.status).classList.toggle(ERROR_CLASS, error);
     };
 
     function populateStyles()
     {
-        const value = el('subclass-style').value;
+        const value = el(ElementId.styleSelect).value;
         const styles = SUBCLASS_CATALOG.filter(style =>
-            el('subclass-class').value === 'all' || style.classId === el('subclass-class').value
+            matchesChoice(ElementId.classSelect, style.classId)
         );
-        el('subclass-style').innerHTML = '<option value="all">All subclasses</option>'
-            + styles.map(style => `<option value="${esc(style.id)}">${esc(style.name)}</option>`)
-                .join('');
+        el(ElementId.styleSelect).innerHTML = renderStyleOptions(styles);
         if (styles.some(style => style.id === value))
         {
-            el('subclass-style').value = value;
+            el(ElementId.styleSelect).value = value;
         }
     }
 
-    function render()
+    function currentView(ids)
     {
-        const ids = new Set(selectedIds());
-        const styles = SUBCLASS_CATALOG.filter(style => ids.has(style.id));
         const lists = preview?.lists || subclassListsForState(state);
         const cards = new Map((preview?.cards || state.cards).map(card => [card.id, card]));
         const metadata = new Map(
@@ -439,103 +712,39 @@ export function initSubclassCatalogUi(ctx)
         const listedIds = new Set(
             lists.filter(list => ids.has(list.id)).flatMap(list => list.cardIds),
         );
-        const shownMetadata = [...metadata.values()].filter(row => listedIds.has(row.cardId));
-        const misses = shownMetadata.filter(row =>
-        {
-            const card = cards.get(row.cardId);
-            return card && Number.isFinite(row.targetCp)
-                && CombatPower(
-                    ScoreCard(
-                        CardDefinitionToScoreFace(card, { scoring: state.scoring }),
-                        state.scoring,
-                    ).raw,
-                    card.rarity,
-                    state.scoring,
-                ) !== row.targetCp;
-        }).length;
-        const adapted = shownMetadata.filter(row => row.adaptations?.length).length;
-        el('subclass-score-note').textContent =
-            `Scores estimate conditional and next-card effects.${
-                shownMetadata.length
-                    ? ` ${misses} cards differ from target power; ${adapted} have rules adjustments.`
-                    : ''
-            } Expand a list to review its cards and upgrade choices.`;
-        el('subclass-count').textContent = `${styles.length} subclass list${
-            styles.length === 1 ? '' : 's'
-        } · ${styles.length * 15} cards to generate`;
-        el('subclass-preview').innerHTML = `<table><caption>${
-            preview ? 'Generated preview — not added yet' : 'Subclass lists'
-        }</caption><thead><tr><th scope="col">Subclass</th><th scope="col">Class</th><th scope="col">Cards and upgrades</th></tr></thead><tbody>${
-            styles.map(style =>
-            {
-                const list = lists.find(row => row.id === style.id);
-                const members = list?.cardIds || [];
-                const missing = members.filter(id => !cards.has(id));
-                const detail = members.length
-                    ? `<details><summary>${members.length} cards${
-                        missing.length ? ` · ${missing.length} missing` : ''
-                    }</summary><ol>${
-                        members.map(id =>
-                        {
-                            const card = cards.get(id);
-                            const adaptations = metadata.get(id)?.adaptations || [];
-                            const meta = metadata.get(id);
-                            const raw = card
-                                ? ScoreCard(
-                                    CardDefinitionToScoreFace(card, { scoring: state.scoring }),
-                                    state.scoring,
-                                ).raw
-                                : 0;
-                            const cp = card ? CombatPower(raw, card.rarity, state.scoring) : 0;
-                            const scoreText = card
-                                ? `Projected CP ${cp} · Rank ${RankOf(cp, state.scoring)}${
-                                    Number.isFinite(meta?.targetCp)
-                                        ? ` · Target CP ${meta.targetCp}${
-                                            meta.targetCp !== cp ? ' (miss)' : ''
-                                        }`
-                                        : ''
-                                }`
-                                : '';
-                            return `<li>${
-                                card
-                                    ? `<strong>${
-                                        esc(card.name)
-                                    }</strong><span class="subclass-card-rules">${
-                                        esc(scoreText)
-                                    }</span><span class="subclass-card-rules">${
-                                        esc(card.textTemplate || '')
-                                    }</span><span class="subclass-card-upgrades">Upgrades: ${
-                                        esc(upgradeNames(card).join(', ') || 'None')
-                                    }</span>${
-                                        adaptations.length
-                                            ? `<span class="subclass-card-rules">${
-                                                esc(adaptations.join(' '))
-                                            }</span>`
-                                            : ''
-                                    }`
-                                    : `<strong>Missing: ${esc(id)}</strong>`
-                            }</li>`;
-                        }).join('')
-                    }</ol></details>`
-                    : 'Not generated';
-                return `<tr><th scope="row">${
-                    esc(style.name)
-                }<span class="subclass-style-description">${
-                    esc(style.description || '')
-                }</span></th><td>${esc(style.classId)}</td><td>${detail}${
-                    !preview && list
-                        ? `<button class="s-btn" type="button" data-open-subclass="${
-                            esc(style.id)
-                        }">View cards</button>`
-                        : ''
-                }</td></tr>`;
-            }).join('')
-        }</tbody></table>`;
+        return {
+            lists,
+            cards,
+            metadata,
+            shownMetadata: [...metadata.values()].filter(row => listedIds.has(row.cardId)),
+            scoring: state.scoring,
+            isPreview: Boolean(preview),
+        };
+    }
+
+    function renderButtons(ids)
+    {
         const hasLists = subclassListsForState(state).some(list => ids.has(list.id));
-        el('btn-subclass-download').disabled = busy || !hasLists;
-        el('btn-subclass-export').disabled = busy || !hasLists || !isLocalServer;
-        el('btn-subclass-generate').disabled = busy;
-        el('btn-subclass-preview').disabled = busy;
+        el(ElementId.downloadButton).disabled = busy || !hasLists;
+        el(ElementId.exportButton).disabled = busy || !hasLists || !isLocalServer;
+        el(ElementId.generateButton).disabled = busy;
+        el(ElementId.previewButton).disabled = busy;
+    }
+
+    function render()
+    {
+        const ids = new Set(selectedIds());
+        const styles = SUBCLASS_CATALOG.filter(style => ids.has(style.id));
+        const view = currentView(ids);
+        const { misses, adapted } = metadataCounts(view.shownMetadata, view.cards, view.scoring);
+        el(ElementId.scoreNote).textContent = scoreNoteText(
+            misses,
+            adapted,
+            view.shownMetadata.length > 0,
+        );
+        el(ElementId.count).textContent = countText(styles.length);
+        el(ElementId.preview).innerHTML = renderPreviewTable(styles, view);
+        renderButtons(ids);
     }
 
     function generate()
@@ -543,13 +752,13 @@ export function initSubclassCatalogUi(ctx)
         const ids = selectedIds();
         if (!ids.length)
         {
-            throw new Error('Select at least one subclass.');
+            throw new Error(StudioText('toolsDialogs.subclassCatalog.selectOne'));
         }
-        const rankText = el('subclass-rank').value;
+        const rankText = el(ElementId.rank).value;
         return GenerateSubclassCatalog(
             {
                 subclassIds: ids,
-                seed: el('subclass-seed').value.trim() || 'subclasses',
+                seed: el(ElementId.seed).value.trim() || DEFAULT_SEED,
                 ...(rankText ? { rank: Number(rankText) } : {}),
             },
             { scoring: state.scoring },
@@ -574,10 +783,12 @@ export function initSubclassCatalogUi(ctx)
         syncAllViews();
         saveDraft({ autoName: false });
         render();
-        status(
-            `Added ${catalog.cards.length} cards in ${catalog.lists.length} subclass lists. Review or edit them in the gallery before exporting.`,
-        );
-        toast(`Added ${catalog.lists.length} subclass lists`);
+        const counts = {
+            cards: catalog.cards.length,
+            lists: catalog.lists.length,
+        };
+        status(StudioText('toolsDialogs.subclassCatalog.added', counts));
+        toast(StudioText('toolsDialogs.subclassCatalog.addedToast', counts));
     }
 
     async function run(button, action)
@@ -588,11 +799,11 @@ export function initSubclassCatalogUi(ctx)
         }
         busy = true;
         const label = button.textContent;
-        button.textContent = 'Working…';
-        status('Preparing subclass lists…');
+        button.textContent = StudioText('toolsDialogs.subclassCatalog.working');
+        status(StudioText('toolsDialogs.subclassCatalog.preparing'));
         render();
         // Leave a paint before scoring a complete set of lists.
-        await new Promise(resolve => setTimeout(resolve, 30));
+        await new Promise(resolve => setTimeout(resolve, PAINT_DELAY_MS));
         try
         {
             await action();
@@ -609,97 +820,40 @@ export function initSubclassCatalogUi(ctx)
         }
     }
 
-    el('btn-subclass-lists').addEventListener('click', () =>
+    async function exportIntoGame()
     {
-        preview = null;
-        populateStyles();
-        render();
-        status(
-            isLocalServer
-                ? 'Generate lists, review their cards, then export them into this local game.'
-                : 'Generate and edit here, then download the catalog. Open it in a local Score Studio to export into the game.',
-        );
-        dialog.showModal();
-    });
-    for (const id of ['subclass-class', 'subclass-style', 'subclass-rank', 'subclass-seed'])
-    {
-        el(id).addEventListener('change', () =>
-        {
-            preview = null;
-            if (id === 'subclass-class')
+        const catalog = currentSubclassCatalog(state, selectedIds());
+        const result = await postCatalog(catalog);
+        status(StudioText(
+            'toolsDialogs.subclassCatalog.exported',
             {
-                populateStyles();
-            }
-            render();
-        });
+                cards: result.cardCount ?? catalog.cards.length,
+                lists: result.listCount ?? catalog.lists.length,
+            },
+        ));
+        toast(StudioText('toolsDialogs.subclassCatalog.exportedToast'));
     }
-    el('btn-subclass-preview').addEventListener('click', event => run(event.currentTarget, () =>
-    {
-        preview = generate();
-        status(
-            `Preview ready: ${preview.cards.length} cards. Generate to add them to your editable lists.`,
-        );
-    }));
-    el('btn-subclass-generate').addEventListener(
-        'click',
-        event => run(event.currentTarget, () => apply(preview || generate())),
-    );
-    el('btn-subclass-download').addEventListener('click', () =>
+
+    function downloadSelected()
     {
         try
         {
             const catalog = currentSubclassCatalog(state, selectedIds());
             downloadCatalog(catalog);
-            status(
-                `Downloaded ${catalog.cards.length} current card definitions and their upgrade choices.`,
-            );
+            status(StudioText(
+                'toolsDialogs.subclassCatalog.downloaded',
+                { count: catalog.cards.length },
+            ));
         }
         catch (error)
         {
             status(error.message, true);
         }
-    });
-    el('input-subclass-catalog').addEventListener('change', async event =>
+    }
+
+    function openListInGallery(event)
     {
-        const file = event.target.files?.[0];
-        event.target.value = '';
-        if (!file)
-        {
-            return;
-        }
-        await run(el('btn-subclass-generate'), async () =>
-        {
-            const catalog = JSON.parse(await file.text());
-            apply(catalog);
-        });
-    });
-    el('btn-subclass-export').hidden = !isLocalServer;
-    el('btn-subclass-export').addEventListener(
-        'click',
-        event => run(event.currentTarget, async () =>
-        {
-            const catalog = currentSubclassCatalog(state, selectedIds());
-            const response = await fetch('/__studio/subclass-catalog', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ catalog, rebuild: true }),
-            });
-            const result = await response.json();
-            if (!response.ok || !result.ok)
-            {
-                throw new Error(result.error || 'Game export failed.');
-            }
-            status(
-                `Exported ${result.cardCount ?? catalog.cards.length} cards in ${
-                    result.listCount ?? catalog.lists.length
-                } lists into the game. Reload the game to use the rebuilt content.`,
-            );
-            toast('Subclass lists exported into the game');
-        }),
-    );
-    el('subclass-preview').addEventListener('click', event =>
-    {
-        const button = event.target.closest('[data-open-subclass]');
+        const button = event.target.closest(OPEN_SUBCLASS_SELECTOR);
         if (!button)
         {
             return;
@@ -711,17 +865,71 @@ export function initSubclassCatalogUi(ctx)
         {
             return;
         }
-        for (const id of ['filter-type', 'filter-class', 'filter-rank', 'filter-shift'])
+        for (const id of RESET_FILTER_IDS)
         {
-            el(id).value = 'all';
+            el(id).value = ALL_VALUE;
         }
-        el('card-search').value = '';
+        el(ElementId.cardSearch).value = '';
         ctx.selectCard(list.cardIds[0], SelectionOptions.DeferredReveal);
         syncAllViews();
-        el('filter-deck').value = DECK_PREFIX + list.id;
+        el(ElementId.deckFilter).value = DECK_PREFIX + list.id;
         syncAllViews();
         dialog.close();
+    }
+
+    el(ElementId.openButton).addEventListener('click', () =>
+    {
+        preview = null;
+        populateStyles();
+        render();
+        status(openingStatus(isLocalServer));
+        dialog.showModal();
     });
+    for (const id of CHOICE_IDS)
+    {
+        el(id).addEventListener('change', () =>
+        {
+            preview = null;
+            if (id === ElementId.classSelect)
+            {
+                populateStyles();
+            }
+            render();
+        });
+    }
+    el(ElementId.previewButton).addEventListener('click', event => run(event.currentTarget, () =>
+    {
+        preview = generate();
+        status(StudioText(
+            'toolsDialogs.subclassCatalog.previewReady',
+            { count: preview.cards.length },
+        ));
+    }));
+    el(ElementId.generateButton).addEventListener(
+        'click',
+        event => run(event.currentTarget, () => apply(preview || generate())),
+    );
+    el(ElementId.downloadButton).addEventListener('click', downloadSelected);
+    el(ElementId.importInput).addEventListener('change', async event =>
+    {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (!file)
+        {
+            return;
+        }
+        await run(el(ElementId.generateButton), async () =>
+        {
+            const catalog = JSON.parse(await file.text());
+            apply(catalog);
+        });
+    });
+    el(ElementId.exportButton).hidden = !isLocalServer;
+    el(ElementId.exportButton).addEventListener(
+        'click',
+        event => run(event.currentTarget, exportIntoGame),
+    );
+    el(ElementId.preview).addEventListener('click', openListInGallery);
     populateStyles();
     return {
         refresh()
