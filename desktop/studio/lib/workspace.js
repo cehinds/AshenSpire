@@ -137,17 +137,42 @@ function MergeSnapshot(options)
   return result;
 }
 
+// Every file under the workspace, skipping ignored folders without walking into them.
+function ListWorkspaceFiles(workspaceDir, ignore, relativeDir = '')
+{
+  const found = [];
+  const entries = fs.readdirSync(path.join(workspaceDir, relativeDir), { withFileTypes: true });
+  entries.forEach((entry) =>
+  {
+    const relativePath = relativeDir ? `${relativeDir}/${entry.name}` : entry.name;
+    if (!entry.isDirectory())
+    {
+      found.push(relativePath);
+      return;
+    }
+    if (!IsIgnored(`${relativePath}/`, ignore))
+    {
+      found.push(...ListWorkspaceFiles(workspaceDir, ignore, relativePath));
+    }
+  });
+  return found;
+}
+
+function IsEdited(workspaceDir, files, relativePath)
+{
+  const workspaceHash = HashFile(path.join(workspaceDir, relativePath));
+  return workspaceHash !== '' && workspaceHash !== files[relativePath];
+}
+
+// Edited base files, and files the workspace has that the base list never had.
 function ChangedFiles(workspaceDir, baseFiles, ignore)
 {
   const files = FilesOf(baseFiles);
-  return Object.keys(files).filter((relativePath) =>
+  const present = new Set(ListWorkspaceFiles(workspaceDir, ignore));
+  const candidates = new Set([...Object.keys(files), ...present]);
+  return [...candidates].filter((relativePath) =>
   {
-    if (!IsManaged(relativePath, ignore))
-    {
-      return false;
-    }
-    const workspaceHash = HashFile(path.join(workspaceDir, relativePath));
-    return workspaceHash !== '' && workspaceHash !== files[relativePath];
+    return IsManaged(relativePath, ignore) && IsEdited(workspaceDir, files, relativePath);
   });
 }
 

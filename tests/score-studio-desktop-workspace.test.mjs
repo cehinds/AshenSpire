@@ -192,6 +192,46 @@ for (const testCase of COPY_CASES)
   });
 }
 
+const NEW_FILE = 'content/source/studio/cards.json';
+const NEW_FILE_CASES = [
+  { name: 'new file the repo lacks is copied', repo: MISSING, out: 'copied' },
+  { name: 'new file the repo holds identically is copied', repo: 'new', out: 'copied' },
+  { name: 'new file the repo holds differently is a conflict', repo: 'theirs', out: 'conflicts' },
+];
+
+for (const testCase of NEW_FILE_CASES)
+{
+  test(`CopyEditsToRepo: ${testCase.name}`, () =>
+  {
+    const workspaceDir = NewDir('ws');
+    const repoDir = NewDir('repo');
+    Put(workspaceDir, NEW_FILE, 'new');
+    Put(workspaceDir, IGNORED_FILE, 'cache');
+    if (testCase.repo !== MISSING)
+    {
+      Put(repoDir, NEW_FILE, testCase.repo);
+    }
+    const result = Workspace.CopyEditsToRepo({
+      workspaceDir,
+      repoDir,
+      baseFiles: ListOf({ [TARGET_FILE]: 'v1' }),
+      ignore: IGNORE,
+    });
+    assert.deepEqual(result[testCase.out], [NEW_FILE]);
+    assert.equal(existsSync(join(repoDir, IGNORED_FILE)), false, 'ignored files stay out');
+  });
+}
+
+test('ChangedFiles lists new workspace files beside edited base files', () =>
+{
+  const workspaceDir = NewDir('ws');
+  Put(workspaceDir, NEW_FILE, 'new');
+  Put(workspaceDir, TARGET_FILE, 'mine');
+  Put(workspaceDir, IGNORED_FILE, 'cache');
+  const changed = Workspace.ChangedFiles(workspaceDir, ListOf({ [TARGET_FILE]: 'v1' }), IGNORE);
+  assert.deepEqual(changed.sort(), [TARGET_FILE, NEW_FILE].sort());
+});
+
 test('ChangedFiles skips ignored prefixes and missing files', () =>
 {
   const workspaceDir = NewDir('ws');
