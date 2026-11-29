@@ -9,6 +9,10 @@
     "modifiers": {
       "label": "Modifiers",
       "hint": "What changes a number while it is held: Strength, Dexterity, Weak, Vulnerable, Frail and the rest."
+    },
+    "damageOverTime": {
+      "label": "Damage over time",
+      "hint": "What hurts or heals at the start of each turn: Burn, Venom, Crimson Blight, Necrotic Blight and Regen."
     }
   },
   "events": {
@@ -120,6 +124,7 @@
     "staleFeatureModel": "runtime-history.json does not hold the current saved model of {featureId}; run node tools/game-config.mjs build.",
     "unkeptHostRuntime": "runtime-history.json hosted {runtime} but does not keep its saves in previousRuntimes; run node tools/game-config.mjs build.",
     "missingShapeKeys": "features.json runtimeHistory.savedShapeKeys is missing or empty, so saved-model changes cannot be checked.",
-    "unreadableBuildFile": "{file} is not valid JSON ({reason}). If a merge left conflict markers in it, resolve the merge conflict first, then run node tools/game-config.mjs build."
+    "unreadableBuildFile": "{file} is not valid JSON ({reason}). If a merge left conflict markers in it, resolve the merge conflict first, then run node tools/game-config.mjs build.",
+    "badFieldValue": "{path} must be a number, or left empty where it may be blank."
   }
 }
