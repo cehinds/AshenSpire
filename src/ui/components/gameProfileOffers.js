@@ -9,6 +9,12 @@ import { openBoundCardInspection } from './cardInspection.js';
 import { el as buildElement, button, modalFooter } from '../kit/index.js';
 import { t as translate } from '../strings.js';
 import { OpenConfirmationModal } from './confirmationModal.js';
+import {
+    BuildInlineConfirmActions,
+    BuildInlineConfirmPanel,
+    BuildPickNameList,
+    UsesInlineRewardConfirm,
+} from './rewardInlineConfirm.js';
 import { OfferPicksLeft, IsBonusOption, BonusFreeOffer } from '../../model/gameProfileRewards.js';
 import { armouryOpensDeckEditor, noncombatEditing } from '../../model/armouryRules.js';
 import { ModalModelFor } from '../models/ModalModel.js';
@@ -1000,9 +1006,9 @@ function buildPickConfirmCards(faces)
     return cardRow;
 }
 
-// The chosen cards show as their own faces, not a bordered name list.
+// The modal shows the chosen cards as their own faces; the inline panel lists their names.
 function buildPickConfirmContent({
-    faces,
+    chosenNode,
     unused,
     canDeck,
 })
@@ -1010,20 +1016,20 @@ function buildPickConfirmContent({
     const content = buildElement('div', {
         class: PICK_CONFIRM_CLASS,
     });
-    if (!faces.length)
+    if (!chosenNode)
     {
         content.append(buildPickConfirmNote(translate('reward.picks.continue.none')));
     }
     else
     {
-        content.append(buildPickConfirmCards(faces));
+        content.append(chosenNode);
     }
     if (unused > 0)
     {
         content.append(buildUnusedPicksNote(unused));
     }
     if (
-        faces.length
+        chosenNode
         && !canDeck
     )
     {
@@ -1069,6 +1075,9 @@ function mountCardPickDoor(appRoot, doorArgs)
     });
     const statusLine = buildStatusLine();
     statusLine.textContent = initialStatus || '';
+    const inlineConfirm = UsesInlineRewardConfirm()
+        ? BuildInlineConfirmPanel()
+        : null;
     const continueButton = button({
         label: translate('common.continue'),
         id: 'reward-card-confirm',
@@ -1100,8 +1109,9 @@ function mountCardPickDoor(appRoot, doorArgs)
             spoils,
             promptLine,
             choiceStrip,
+            inlineConfirm,
             statusLine,
-        ],
+        ].filter(Boolean),
         foot: modalFooter({
             secondary: [skipButton],
             primary: continueButton,
@@ -1195,6 +1205,7 @@ function mountCardPickDoor(appRoot, doorArgs)
             return;
         }
         statusLine.textContent = '';
+        hideInlineConfirm();
         if (selected.has(optionIndex))
         {
             selected.delete(optionIndex);
@@ -1346,7 +1357,47 @@ function mountCardPickDoor(appRoot, doorArgs)
         }
         const picks = [...selected].sort((a, b) => a - b);
         const canDeck = canAllJoinDeck(picks);
+        if (inlineConfirm)
+        {
+            showInlineConfirm(picks, canDeck);
+            return;
+        }
         openPickConfirmation(picks, canDeck);
+    }
+
+    function hideInlineConfirm()
+    {
+        if (!inlineConfirm)
+        {
+            return;
+        }
+        inlineConfirm.hidden = true;
+        inlineConfirm.replaceChildren();
+    }
+
+    function pickedName(optionIndex)
+    {
+        const option = offer.options[optionIndex];
+        return findOptionDefinition(registries, activeRun, option)?.name || option.id;
+    }
+
+    // The rewardConfirmStyle "inline" design choice: the same answers, inside the reward panel.
+    function showInlineConfirm(picks, canDeck)
+    {
+        const chosenNode = picks.length
+            ? BuildPickNameList(picks.map(pickedName))
+            : null;
+        const content = buildPickConfirmContent({
+            chosenNode,
+            unused: picksAllowed - picks.length,
+            canDeck,
+        });
+        const actions = BuildInlineConfirmActions(
+            buildPickAnswers(picks, canDeck),
+            hideInlineConfirm,
+        );
+        inlineConfirm.replaceChildren(content, actions);
+        inlineConfirm.hidden = false;
     }
 
     // Add to deck and Send to library are the modal's own one-click answers, not a radio group.
@@ -1403,7 +1454,9 @@ function mountCardPickDoor(appRoot, doorArgs)
             title: translate(PICKS_CONFIRM_TITLE_KEY),
             message,
             contentNode: buildPickConfirmContent({
-                faces: picks.map(buildPickedFace),
+                chosenNode: picks.length
+                    ? buildPickConfirmCards(picks.map(buildPickedFace))
+                    : null,
                 unused: picksAllowed - picks.length,
                 canDeck,
             }),

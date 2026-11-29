@@ -42,13 +42,13 @@ test('desktop density does not pad the shared modal head and foot back out', () 
     assert.doesNotMatch(densityCss, /\.modal-(head|foot)\s*\{\s*padding-block/);
 });
 
-test('card reward confirms in a modal, not an inline section', () =>
+// The inline confirmation lives in rewardInlineConfirm.js behind the rewardConfirmStyle design choice.
+test('card reward confirms in a modal unless the inline design choice is set', () =>
 {
     const offersSrc = readText('../src/ui/components/gameProfileOffers.js');
-    const kitCss = readText('../styles/kit.css');
     const modalCall = String.raw`OpenConfirmationModal\(\{\s*`;
     const pickTitle = String.raw`title:\s*translate\(PICKS_CONFIRM_TITLE_KEY\)`;
     assert.match(offersSrc, new RegExp(modalCall + pickTitle));
     assert.doesNotMatch(offersSrc, /reward-inline-confirm/);
-    assert.doesNotMatch(kitCss, /reward-inline-confirm/);
+    assert.match(offersSrc, /if \(inlineConfirm\)\s*\{\s*showInlineConfirm/);
 });

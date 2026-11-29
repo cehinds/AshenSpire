@@ -1911,6 +1911,24 @@ body:has(.reward-veil) .hand-overlay { visibility: hidden; }
   box-sizing: border-box;
 }
 .reward-pick-confirm-unused { margin: .25rem 0 .5rem; opacity: .85; }
+/* The rewardConfirmStyle "inline" design choice: the answers sit in the reward panel and list the chosen names. */
+.reward-pick-confirm-list { margin: 0 0 .5rem; padding-left: 1.2rem; }
+.reward-inline-confirm {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--panel);
+}
+.reward-inline-confirm[hidden] { display: none; }
+.reward-inline-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
 
 /* ═══ PAGE DOOR — a door that stands on the page, edge to edge ═══════════ */
 /* A PAGE DOOR wears the door's box without the veil (as the event does), in

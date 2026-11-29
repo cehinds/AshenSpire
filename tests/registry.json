@@ -9534,6 +9534,15 @@
         "on, other pile viewers keep the plain face": true
       }
     },
+    "tests/design-choice-reward-confirm.test.mjs": {
+      "category": "general",
+      "$note": "Reward confirmation design choice: \"modal\" confirms a pick in a window, \"inline\" in the panel.",
+      "on": true,
+      "tests": {
+        "each confirmation style shows its own confirmation and not the other": true,
+        "inline Back hides the panel and leaves nothing claimed": true
+      }
+    },
     "tests/desktop-combat-footer.test.mjs": {
       "category": "general",
       "$note": "",
@@ -14433,7 +14442,7 @@
       "tests": {
         "shared modal head/foot and modal screens tighten spacing": true,
         "desktop density does not pad the shared modal head and foot back out": true,
-        "card reward confirms in a modal, not an inline section": true
+        "card reward confirms in a modal unless the inline design choice is set": true
       }
     },
     "tests/motion-probe-alternative.test.mjs": {
