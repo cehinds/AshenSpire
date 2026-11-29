@@ -2294,8 +2294,8 @@ const PROPERTIES_VIEW = 'properties';
 const BLANK_CARD_NAME = 'New card';
 const BLANK_CARD_MESSAGE = 'Added a new card. Edit its properties to begin.';
 
-// Adds a card at the top of the gallery as the active card, with the filters cleared so it is in view.
-// One Undo step. `build(id)` makes the card from a fresh id (New's id loop over every card).
+// Adds a card at the top of the gallery as the active card, filters cleared so it is in view;
+// one Undo step. `build(id)` makes the card from a fresh id (New's id loop over every card).
 function insertNewCard(build, { autoName = false, message })
 {
   const grid = document.getElementById(CARDS_GRID_ID);
@@ -2326,9 +2326,9 @@ function markTemplatesSaved(outcome)
 }
 
 // Blank: the card New has always made.
-function createBlankCard()
+function blankCard(id)
 {
-  insertNewCard(id => normalizeStudioCard({
+  return normalizeStudioCard({
     id,
     name: BLANK_CARD_NAME,
     class: 'colorless',
@@ -2353,18 +2353,29 @@ function createBlankCard()
     _autoName: false,
     _autoText: false,
     _newDraft: true,
-  }), { autoName: false, message: BLANK_CARD_MESSAGE });
+  });
 }
 
-// A copy of a template's mechanics with a fresh id, a generated name and automatic text; no link to the template.
+function createBlankCard()
+{
+  insertNewCard(blankCard, { autoName: false, message: BLANK_CARD_MESSAGE });
+}
+
+// A copy of a template's mechanics with a fresh id, a generated name and automatic text.
+// It keeps no link to the template.
 function createCardFromTemplate(template)
 {
-  insertNewCard(id =>
+  const buildCard = id =>
   {
-    const card = CardFromTemplate(template, { id, normalize: normalizeStudioCard, textFor: textFromEffects });
+    const card = CardFromTemplate(template, {
+      id,
+      normalize: normalizeStudioCard,
+      textFor: textFromEffects,
+    });
     card.name = autoNameFor(card);
     return card;
-  }, { autoName: true, message: `Added a card from "${template.name}"` });
+  };
+  insertNewCard(buildCard, { autoName: true, message: `Added a card from "${template.name}"` });
 }
 
 // The card options menu beside the card. Each item runs the handler the rest of the Studio already uses.
@@ -2439,10 +2450,16 @@ function cardJsonProblem(card) {
 
 const STUDIO_FLAG_PREFIX = '_';
 
-// The JSON dialog's checks for a card a template keeps or makes: shape first, then a scoring dry run on a copy.
+function isShownCardField([key])
+{
+  return !key.startsWith(STUDIO_FLAG_PREFIX);
+}
+
+// The JSON dialog's checks for a template's card: shape first, then a scoring dry run on a copy.
 function templateCardProblem(card)
 {
-  const visible = Object.fromEntries(Object.entries(card || {}).filter(([key]) => !key.startsWith(STUDIO_FLAG_PREFIX)));
+  const shownEntries = Object.entries(card || {}).filter(isShownCardField);
+  const visible = Object.fromEntries(shownEntries);
   const problem = cardJsonProblem(visible);
   if (problem)
   {
@@ -4869,7 +4886,12 @@ function setupStudioMenubar() {
   command('tools', 'menu-balance-selected', 'Rebalance power for selected cards…', () => cardSelectionUi?.balanceSelected());
   move('tools', 'btn-generate-cards', 'Generate card pool…'); move('tools', 'btn-subclass-lists', 'Generate subclass lists…');
   move('tools', 'btn-batch-generate-cards', 'Batch generate cards…'); move('tools', 'btn-auto-balance-cards', 'Rebalance power for cards…');
-  command('tools', CARD_TEMPLATES_MENU_ID, 'Card templates…', () => cardTemplatesUi?.openManager());
+  command(
+    'tools',
+    CARD_TEMPLATES_MENU_ID,
+    'Card templates…',
+    () => cardTemplatesUi?.openManager(),
+  );
   group('tools', 'Items'); move('tools', 'btn-batch-generate-items', 'Batch generate items…'); move('tools', 'btn-auto-balance-items', 'Rebalance power for items…');
   group('tools', 'Lists'); move('tools', 'btn-open-decks', 'Deck lists…'); move('tools', 'btn-custom-decks', 'Manage decks and classes…');
   for (const [id, text] of [['menu-add-selected-deck', 'Add selected cards to a deck…'], ['menu-remove-selected-deck', 'Remove selected cards from a deck…']]) command('tools', id, text, () => {
@@ -5168,8 +5190,11 @@ function wireEvents() {
   document.getElementById('view-single').addEventListener('click', () => { state.viewMode = 'single'; document.getElementById('view-single').classList.add('is-active'); document.getElementById('view-grid').classList.remove('is-active'); renderCardsGrid(); });
 
   // New / Duplicate / Reset / Delete card (the last three live in Card Basics' ⋯ menu)
-  // New card and the Add card tile open the picker: Blank (today's New) first, then card templates.
-  document.getElementById('btn-new-card').addEventListener('click', () => cardTemplatesUi.openPicker());
+  // New card and the Add card tile open the picker: Blank (today's New), then card templates.
+  document.getElementById('btn-new-card').addEventListener('click', () =>
+  {
+    cardTemplatesUi.openPicker();
+  });
 
   document.getElementById('btn-duplicate-card').addEventListener('click', () => {
     const src = selectedCardDef();
@@ -5997,7 +6022,7 @@ async function boot() {
     document.getElementById('draft-status').title = 'Web mode: use Download JSON in the More menu to export';
   }
 
-  // Templates register with File > Save before the saved files load, so the draft is restored over them.
+  // Templates join File > Save before the saved files load, so the draft is restored over them.
   cardTemplatesUi = InitCardTemplatesUi({
     state,
     checkCard: templateCardProblem,
