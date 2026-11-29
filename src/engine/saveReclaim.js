@@ -8,7 +8,13 @@ import { RUN_ARCHIVE_KEY, SLOTS, runKey } from './saveArchive.js';
 // Schemas a stored run may be repacked from: each reads with no migration step
 // beyond the stamp, so moving the stamp loses nothing. A future schema joins
 // ONLY after its migration from these is proven a no-op and a test says so.
-const REPACKABLE_SCHEMAS = new Set([25, 26]);
+// 27 and 28 differ only by the feature version stamp, which a repack keeps as saved.
+const REPACKABLE_SCHEMAS = new Set([
+  25,
+  26,
+  27,
+  28,
+]);
 
 /**
  * createSpaceReclaimer(storage, { readSharedProfile, ensureSharedProfile, collectProfileCopies }) →

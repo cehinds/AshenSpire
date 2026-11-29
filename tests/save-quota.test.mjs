@@ -274,6 +274,51 @@ test('a full store is packed smaller, losslessly, and the save then lands', () =
   }
 });
 
+const PRE_WARD_SCHEMA = 27;
+const FEATURE_VERSIONS_KEY = 'featureModelVersions';
+const SHARED_COPY_ROOM = 665000;
+const PACKED_SLOT = 2;
+const SAVING_SLOT = 1;
+
+// A schema-27 inline save, as the last build before the Ward step wrote it: no feature stamp.
+function preWardInlineSave(seed)
+{
+  const saved = JSON.parse(inlineSave(seed, PRE_WARD_SCHEMA));
+  delete saved[FEATURE_VERSIONS_KEY];
+  return JSON.stringify(saved);
+}
+
+function loadedPlain(save, slot)
+{
+  const loaded = save.loadRun(coreRegistries, slot);
+  assert.ok(loaded, save.runStatus().reason);
+  return JSON.parse(JSON.stringify(loaded));
+}
+
+test('a schema-27 save repacks to the current schema, keeps no feature stamp and loads as before', () =>
+{
+  const original = preWardInlineSave(25);
+  const store = limitedStorage();
+  store.map.set(runKey(PACKED_SLOT), original);
+  store.budget = store.used() + SHARED_COPY_ROOM;
+  const save = createSaveManager(store);
+  const { run, rng } = coreRun(26);
+  save.saveRun(
+    run,
+    rng,
+    SAVING_SLOT,
+  );
+  const repacked = store.map.get(runKey(PACKED_SLOT));
+  assert.ok(repacked.length < original.length, 'the schema-27 slot was packed');
+  const stored = JSON.parse(repacked);
+  assert.equal(stored.schemaVersion, RUN_SCHEMA_VERSION);
+  assert.equal(Object.hasOwn(stored, FEATURE_VERSIONS_KEY), false, 'the feature versions stay as saved');
+  const untouched = limitedStorage();
+  untouched.map.set(runKey(PACKED_SLOT), original);
+  const fromOriginal = loadedPlain(createSaveManager(untouched), PACKED_SLOT);
+  assert.deepEqual(loadedPlain(save, PACKED_SLOT), fromOriginal);
+});
+
 test('packing never touches an older schema, an unknown profile, or a corrupt slot, and a still-full store says so', () => {
   const store = limitedStorage();
   const older = inlineSave(31, RUN_SCHEMA_VERSION - 3);
