@@ -2,10 +2,12 @@
 // Keys are dot paths, area first; {tokens} fill through the game's one template filler.
 import { FillTemplate } from '../../src/model/textTemplate.js';
 import { LookUpPath } from '../../src/model/valuePath.js';
+import editorDockText from './studioText/editorDock.json' with { type: 'json' };
 import menusText from './studioText/menus.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
     {
+        editorDock: editorDockText,
         menus: menusText,
     },
 );

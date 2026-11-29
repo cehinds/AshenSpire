@@ -1,18 +1,32 @@
+import { StudioText } from './studioText.js';
+
+const AddCardClass = Object.freeze(
+    {
+        Tile: 'studio-add-card-tile',
+        Button: 'studio-add-card-button',
+        Plus: 'studio-add-card-plus',
+    },
+);
+const CARD_TILE_SELECTOR = '.studio-card-tile[data-card-id]';
+const BUTTON_TYPE = 'button';
+const ARIA_LABEL = 'aria-label';
+const ARIA_HIDDEN = 'aria-hidden';
+
 // The add cell is an action, never a selectable or exportable card definition.
 export function createAddCardTile({ onAdd, document: doc = document } = {})
 {
     const tile = doc.createElement('div');
-    tile.className = 'studio-add-card-tile';
+    tile.className = AddCardClass.Tile;
     const button = doc.createElement('button');
-    button.type = 'button';
-    button.className = 'studio-add-card-button';
-    button.setAttribute('aria-label', 'Add card');
+    button.type = BUTTON_TYPE;
+    button.className = AddCardClass.Button;
+    button.setAttribute(ARIA_LABEL, StudioText('editorDock.addCard.label'));
     const plus = doc.createElement('span');
-    plus.className = 'studio-add-card-plus';
-    plus.textContent = '+';
-    plus.setAttribute('aria-hidden', 'true');
+    plus.className = AddCardClass.Plus;
+    plus.textContent = StudioText('editorDock.addCard.plus');
+    plus.setAttribute(ARIA_HIDDEN, String(true));
     const text = doc.createElement('span');
-    text.textContent = 'Add card';
+    text.textContent = StudioText('editorDock.addCard.label');
     button.append(plus, text);
     button.addEventListener('click', event =>
     {
@@ -26,7 +40,7 @@ export function createAddCardTile({ onAdd, document: doc = document } = {})
 /** Capture real card positions before a gallery render; the Add cell is excluded. */
 export function CaptureCardTilePositions(grid)
 {
-    return new Map([...grid.querySelectorAll('.studio-card-tile[data-card-id]')].map(tile =>
+    return new Map([...grid.querySelectorAll(CARD_TILE_SELECTOR)].map(tile =>
     {
         const box = tile.getBoundingClientRect();
         return [tile.dataset.cardId, { left: box.left, top: box.top }];
@@ -49,7 +63,7 @@ export function animateCardInsertion(
         return [];
     }
     const animations = [];
-    for (const tile of grid.querySelectorAll('.studio-card-tile[data-card-id]'))
+    for (const tile of grid.querySelectorAll(CARD_TILE_SELECTOR))
     {
         if (typeof tile.animate !== 'function')
         {

@@ -8,6 +8,7 @@ import {
 } from '../tools/score-studio/cardEditorDock.js';
 import { GalleryKind } from '../tools/score-studio/workingContext.js';
 import { createAddCardTile, CaptureCardTilePositions, animateCardInsertion } from '../tools/score-studio/addCardTile.js';
+import { StudioText } from '../tools/score-studio/studioText.js';
 
 // The fixture's cards and the filter notice's parts, for the filter notice test.
 const FilterNoteFixture = Object.freeze({
@@ -191,7 +192,7 @@ test('the Add card cell is one accessible action and never participates in card 
   assert.equal(tile.hasAttribute('data-card-id'), false);
   assert.equal(tile.querySelector('[data-card-selection]'), null);
   const buttons = tile.querySelectorAll('button');
-  assert.equal(buttons.length, 1); assert.equal(buttons[0].getAttribute('aria-label'), 'Add card');
+  assert.equal(buttons.length, 1); assert.equal(buttons[0].getAttribute('aria-label'), StudioText('editorDock.addCard.label'));
   buttons[0].click(); assert.equal(additions, 1);
   assert.deepEqual([...CaptureCardTilePositions(grid).keys()], ['a', 'b']);
 }));
