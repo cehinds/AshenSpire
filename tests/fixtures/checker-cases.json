@@ -115,6 +115,75 @@
         "parses › tests/fixtures/checkers/content/nested/brokenNested.json",
         "note › tests/fixtures/checkers/content/unnoted.json › uncounted"
       ]
+    },
+    {
+      "name": "enemiesMatchJson passes the shipped enemies whose ids start with a",
+      "check": "enemiesMatchJson",
+      "configs": {
+        "enemies": "games/ashenspire/packs/core/enemies/a*.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "fields": [
+          "level",
+          "hp",
+          "attributes",
+          "cards"
+        ]
+      },
+      "failing": []
+    },
+    {
+      "name": "enemiesMatchJson reports an enemy whose sheet HP and deck differ from the game",
+      "check": "enemiesMatchJson",
+      "configs": {
+        "enemies": "games/ashenspire/packs/core/enemies/ashRevenant.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "enemies": {
+          "stats": {
+            "hp": 999
+          },
+          "deck": [
+            "card:ashRevenant.cinderSlash",
+            "card:ashRevenant.reform",
+            "card:ashRevenant.advance"
+          ]
+        }
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "fields": [
+          "level",
+          "hp",
+          "attributes",
+          "cards"
+        ]
+      },
+      "failing": [
+        "ashRevenant › act1 › step0 › hp",
+        "ashRevenant › act1 › step1 › hp",
+        "ashRevenant › act1 › step2 › hp",
+        "ashRevenant › act2 › step0 › hp",
+        "ashRevenant › act2 › step1 › hp",
+        "ashRevenant › act2 › step2 › hp",
+        "ashRevenant › act3 › step0 › hp",
+        "ashRevenant › act3 › step1 › hp",
+        "ashRevenant › act3 › step2 › hp",
+        "ashRevenant › act1 › step0 › cards",
+        "ashRevenant › act1 › step1 › cards",
+        "ashRevenant › act1 › step2 › cards",
+        "ashRevenant › act2 › step0 › cards",
+        "ashRevenant › act2 › step1 › cards",
+        "ashRevenant › act2 › step2 › cards",
+        "ashRevenant › act3 › step0 › cards",
+        "ashRevenant › act3 › step1 › cards",
+        "ashRevenant › act3 › step2 › cards"
+      ]
     }
   ],
   "runner": {
