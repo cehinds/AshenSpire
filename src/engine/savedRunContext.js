@@ -8,6 +8,7 @@ import {
 } from '../model/gameProfile.js';
 import { createRegistries } from '../model/registries.js';
 import { retiredProfileReason } from '../model/retiredProfile.js';
+import { RepinsOldRuns } from '../model/runRuleCopies.js';
 import { validateContent } from '../model/validate.js';
 import { REPIN_REFUSED_STATE, createMemoryStorage, createSaveManager } from './save.js';
 
@@ -17,7 +18,7 @@ const ACCEPTED_PREVIOUS_RUNTIMES = new Set(previousRuntimes);
 /** @typedef {{ schemaVersion: number, overrides?: Record<string, unknown> }} SavedConfiguration */
 /** @typedef {{ advancedConfigSnapshot?: SavedConfiguration | null }} SavedRunHeader */
 /** @typedef {ReturnType<typeof createRegistries> & { readonly gameProfile?: SavedProfile }} SaveContextRegistries */
-/** @typedef {{ repinFrom?: string | null }} LoadRunOptions */
+/** @typedef {{ repinFrom?: string | null, saveUpgrades?: object }} LoadRunOptions */
 /** @typedef {{ ok: boolean, errors: readonly { path: string, msg: string }[] }} ContentValidation */
 
 /**
@@ -38,6 +39,7 @@ const ACCEPTED_PREVIOUS_RUNTIMES = new Set(previousRuntimes);
  * @typedef {object} SavedRunOptions
  * @property {SaveContextRegistries | null} [unpinnedRegistries]
  * @property {(profile: SavedProfile, configuration: SavedConfiguration, authored: object) => ContentValidation} [validate]
+ * @property {object} [saveUpgrades] Which rules an old run takes on load (balance.saveUpgrades).
  */
 
 /**
@@ -191,19 +193,21 @@ function reloadProblem(registries, run)
  * @template {SavedRunHeader} Run
  * @param {SaveContextManager<Run>} manager
  * @param {number} slot
- * @param {SavedProfile} repinProfile
- * @param {SavedProfile} savedProfile
+ * @param {{ repinProfile: SavedProfile, savedProfile: SavedProfile, saveUpgrades: object }} profiles
  * @param {NonNullable<SavedRunOptions['validate']>} validate
  * @returns {SavedRunContext<Run>}
  */
-function loadRepinnedOrOwn(manager, slot, repinProfile, savedProfile, validate)
+function loadRepinnedOrOwn(manager, slot, { repinProfile, savedProfile, saveUpgrades }, validate)
 {
     let refusal;
     try
     {
         const repinned = loadOnProfile(manager, slot, {
             gameProfile: repinProfile,
-            loadOptions: { repinFrom: savedProfile.hash },
+            loadOptions: {
+                repinFrom: savedProfile.hash,
+                saveUpgrades,
+            },
             validate,
         });
         if (!repinned.run && manager.runStatus().state !== REPIN_REFUSED_STATE)
@@ -245,6 +249,7 @@ function loadRepinnedOrOwn(manager, slot, repinProfile, savedProfile, validate)
 export function LoadSavedRunContext(manager, slot, {
     unpinnedRegistries = null,
     validate = (_profile, _configuration, authored) => validateContent(authored),
+    saveUpgrades = contentBundle.balance.saveUpgrades,
 } = {})
 {
     const savedProfile = manager.peekRunGameProfile(slot);
@@ -260,12 +265,17 @@ export function LoadSavedRunContext(manager, slot, {
         return { run: null, reason: `retired game mode: ${retiredReason}`, retiredReason };
     }
 
-    const repinProfile = manager.hasRun(slot)
+    const repinProfile = manager.hasRun(slot) && RepinsOldRuns(saveUpgrades)
         ? repinTarget(manager, slot, savedProfile)
         : null;
     if (repinProfile && savedProfile)
     {
-        return loadRepinnedOrOwn(manager, slot, repinProfile, savedProfile, validate);
+        const profiles = {
+            repinProfile,
+            savedProfile,
+            saveUpgrades,
+        };
+        return loadRepinnedOrOwn(manager, slot, profiles, validate);
     }
     return loadOnProfile(manager, slot, {
         gameProfile: savedProfile || resolveGameProfile('default'),

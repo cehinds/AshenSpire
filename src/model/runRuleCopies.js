@@ -18,15 +18,8 @@ const REACTION_RULES_VERSIONS = [
     1,
     2,
 ];
-const PROFILE_RULE_FIELDS = [
-    'rangePolicy',
-    'reactionRulesVersion',
-    'reactionRules',
-];
-const DERIVED_RULE_FIELDS = [
-    'derivedStatRuleSnapshot',
-    'equipmentProfileRuleSnapshot',
-];
+// The onLoad word in balance.saveUpgrades that moves a group onto today's copy.
+export const REPIN_TODAY = 'today';
 
 // Normalization already established finite, acyclic plain data; preserve -0,
 // array holes and every value while creating a fresh graph for the run.
@@ -134,29 +127,97 @@ export function RunProgressionRules(registries)
         : null;
 }
 
-// Moves a loaded run onto this build's profile, keeping the player's state; level-reward and
-// progression snapshots stay as saved because they validate what the run already earned.
-export function RepinRunRules(run, gameProfile, settings)
+// Each re-pin rule group (balance.saveUpgrades.ruleGroups) and the run copies it rebuilds.
+// A group whose copy returns undefined drops the field; a derived snapshot is rebuilt on load.
+const REPIN_RULE_GROUPS = {
+    rangePolicy: (subject) =>
+    {
+        return {
+            rangePolicy: RunRangePolicy(
+                subject.gameProfile,
+                subject.run.combatExpansionVersion,
+                subject.settings,
+            ),
+        };
+    },
+    reactionRules: (subject) =>
+    {
+        const reactionRulesVersion = ConfiguredReactionRulesVersion(subject.gameProfile);
+        return {
+            reactionRulesVersion,
+            reactionRules: RunReactionRules(reactionRulesVersion),
+        };
+    },
+    combatExpansionRules: (subject) =>
+    {
+        const rules = RunCombatExpansionRules(subject.run.combatExpansionVersion);
+        return rules
+            ? { combatExpansionRules: rules }
+            : {};
+    },
+    derivedStats: () =>
+    {
+        return { derivedStatRuleSnapshot: undefined };
+    },
+    equipmentProfiles: () =>
+    {
+        return { equipmentProfileRuleSnapshot: undefined };
+    },
+    progression: (subject) =>
+    {
+        return subject.run.progressionRuleSnapshot
+            ? { progressionRuleSnapshot: RunProgressionRules(subject.registries) }
+            : {};
+    },
+    levelRewards: (subject) =>
+    {
+        if (!subject.run.levelRewardRuleSnapshot)
+        {
+            return {};
+        }
+        const rules = RunLevelRewardRules(subject.registries, subject.gameProfile);
+        return { levelRewardRuleSnapshot: rules };
+    },
+};
+
+/** The rule group ids balance.saveUpgrades.ruleGroups must name. */
+export const REPIN_RULE_GROUP_IDS = Object.freeze(Object.keys(REPIN_RULE_GROUPS));
+
+/** Whether old runs move onto today's profile at all (balance.saveUpgrades.repinOldRuns). */
+export function RepinsOldRuns(saveUpgrades)
 {
-    const reactionRulesVersion = ConfiguredReactionRulesVersion(gameProfile);
-    const copies = {
-        rangePolicy: RunRangePolicy(gameProfile, run.combatExpansionVersion, settings),
-        reactionRulesVersion,
-        reactionRules: RunReactionRules(reactionRulesVersion),
+    return saveUpgrades?.repinOldRuns === true;
+}
+
+function takesToday(saveUpgrades, groupId)
+{
+    const group = saveUpgrades?.ruleGroups?.[groupId];
+    return group?.onLoad === REPIN_TODAY;
+}
+
+// Moves a loaded run onto this build's profile, keeping the player's state; each rule group
+// takes today's copy or keeps the run's own, as balance.saveUpgrades.ruleGroups chooses.
+export function RepinRunRules(run, registries, settings, saveUpgrades)
+{
+    const gameProfile = registries.gameProfile;
+    const subject = {
+        run,
+        registries,
+        gameProfile,
+        settings,
     };
+    const copies = {};
+    for (const [groupId, rebuild] of Object.entries(REPIN_RULE_GROUPS))
+    {
+        if (takesToday(saveUpgrades, groupId))
+        {
+            Object.assign(copies, rebuild(subject));
+        }
+    }
     run.startingKitProfileHash = run.startingKitProfileHash || run.gameProfile?.hash;
     run.gameProfile = RunGameProfile(gameProfile, false);
-    for (const field of PROFILE_RULE_FIELDS)
+    for (const [field, value] of Object.entries(copies))
     {
-        setOrDrop(run, field, copies[field]);
-    }
-    const combatExpansionRules = RunCombatExpansionRules(run.combatExpansionVersion);
-    if (combatExpansionRules)
-    {
-        run.combatExpansionRules = combatExpansionRules;
-    }
-    for (const field of DERIVED_RULE_FIELDS)
-    {
-        delete run[field];
+        setOrDrop(run, field, value);
     }
 }

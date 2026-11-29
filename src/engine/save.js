@@ -594,7 +594,10 @@ export function createSaveManager(
       return Boolean(json) && HoldsSavedFight(JSON.parse(json));
     },
 
-    loadRun(registries, slot = 1, { repinFrom = /** @type {string | null} */ (null) } = {})
+    loadRun(registries, slot = 1, {
+      repinFrom = /** @type {string | null} */ (null),
+      saveUpgrades = registries.balance?.saveUpgrades,
+    } = {})
     {
       const json = storage.getItem(runKey(slot));
       if (!json) {
@@ -699,7 +702,12 @@ export function createSaveManager(
         delete run[FEATURE_UPGRADES_KEY];
         if (repinning)
         {
-          RepinRunRules(run, registries.gameProfile, this.loadMeta().settings || {});
+          RepinRunRules(
+            run,
+            registries,
+            this.loadMeta().settings || {},
+            saveUpgrades,
+          );
         }
         // A run saved while LAN co-op existed may carry its host-held card
         // receipts. Co-op is gone (owner, 2026-10-31); the run is a solo run, so
@@ -1093,8 +1101,8 @@ export function createSaveManager(
         }
         migrateCombatSnapshotWeaponCards(registries, run);
         migrateAbilityGrades(registries,run);
-        // A re-pinned run dropped its derived rules; they are rebuilt as a new run's are.
-        const derivedStatOptions = repinning
+        // A re-pinned run that dropped its derived rules rebuilds them as a new run's are.
+        const derivedStatOptions = repinning && !run.derivedStatRuleSnapshot
           ? gameProfileStatOptions(run, {}, run.class)
           : {};
         initializeRunDerivedStats(run, registries, {
