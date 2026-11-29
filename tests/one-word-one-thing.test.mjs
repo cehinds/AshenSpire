@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { FeatureFilePaths } from '../tools/lib/featureSources.mjs';
 import { uiStrings } from '../src/content/generated/uiStrings.js';
 import { CharacterDisplayName } from '../src/model/characterName.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const TEXT_KEYS = new Set(['name', 'text', 'textTemplate', 'flavor', 'description', 'tooltip', 'label', 'title', 'short', 'full', 'tip', 'summary', 'blurb', 'resultText', 'prompt']);
 const json = path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
@@ -40,7 +41,7 @@ const interfaceText = uiStrings.flatMap(row => ['short', 'full', 'tip'].map(fiel
 const contentText = [
   'games/ashenspire/packs/core/cards.json', 'games/ashenspire/packs/core/enemyCards.json', 'games/ashenspire/packs/core/enemyRelics.json',
   'games/ashenspire/packs/base-cards/cards.json', 'content/source/relics.json', 'content/source/events.json',
-  'content/source/statuses.json', 'content/source/act2Enemies.json',
+  'content/source/statuses.json', 'content/source/act2Enemies.json', 'games/ashenspire/templates.json',
 ].flatMap(path => playerText(json(path), path))
   .concat(featureText());
 const everything = [...interfaceText, ...contentText];
@@ -101,7 +102,7 @@ test('no shipped-profile help says attacks roll to hit or that intents can be hi
 });
 
 test('only one card is named Evade; the base-pack twin is Sidestep', () => {
-  const names = [...json('games/ashenspire/packs/core/cards.json').cards ?? json('games/ashenspire/packs/core/cards.json')].map(card => card.name);
+  const names = ReadResolvedContent('games/ashenspire/packs/core/cards.json').map(card => card.name);
   assert.equal(names.filter(name => name === 'Evade').length, 1);
   const twin = json('games/ashenspire/packs/base-cards/cards.json').cards.find(card => card.definition.id === 'base.evade');
   assert.equal(twin.definition.name, 'Sidestep');

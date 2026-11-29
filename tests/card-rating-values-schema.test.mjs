@@ -9,6 +9,7 @@ import { contentBundle } from '../src/content/index.js';
 import { gameProfileCatalog, gameProfileAuthors } from '../src/content/generated/gameProfiles.js';
 import { resolveGameAuthor } from '../engine/kernel/gameConfig.js';
 import { applyGameProfileToContent } from '../src/model/gameProfile.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const card = { id: 'schemaProbe', name: 'Schema probe', class: 'colorless', rarity: 'common', cost: 0, type: 'skill', keywords: [], effects: [], textTemplate: '' };
 function errorsFor(values, upgraded) {
@@ -44,7 +45,7 @@ test('finite validation is opt-in and leaves existing numeric descriptors unchan
 test('real profile application carries explicit Exposure metadata for an upgrade-only damage card through boot validation', () => {
   const catalog = structuredClone(gameProfileCatalog);
   const core = Object.values(catalog.packs).find(pack => pack.manifest.id === 'ashen.core-content');
-  const authored = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8')).find(row => row.id === 'core.arcaneSiphon');
+  const authored = ReadResolvedContent('games/ashenspire/packs/core/cards.json').find(row => row.id === 'core.arcaneSiphon');
   assert.ok(authored);
   assert.equal(authored.effects.some(effect => effect.op === 'damage'), false);
   assert.ok(authored.upgrade.effects.some(effect => effect.op === 'damage'));
