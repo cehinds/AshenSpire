@@ -47,6 +47,31 @@
   ],
   "archivedState": "archived",
   "pollutedKey": "polluted",
+  "renameStep": {
+    "modelVersion": 2,
+    "migrations": [
+      {
+        "from": 1,
+        "to": 2,
+        "ops": [
+          {
+            "op": "renameField",
+            "from": "statuses.{statusId}.old",
+            "to": "statuses.{statusId}.renamed"
+          }
+        ]
+      }
+    ]
+  },
+  "renameTakenPlayer": {
+    "statuses": {
+      "ward": {
+        "stacks": 2,
+        "old": 5,
+        "renamed": 6
+      }
+    }
+  },
   "protoOps": [
     {
       "op": "addField",
@@ -304,6 +329,46 @@
       ],
       "codes": [
         "unsafeMigrationPath"
+      ]
+    },
+    {
+      "name": "a rename to the same path",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "renameField",
+              "from": "statuses.{statusId}.old",
+              "to": "statuses.{statusId}.old"
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "renameSamePath"
+      ]
+    },
+    {
+      "name": "a rename across objects",
+      "modelVersion": 2,
+      "migrations": [
+        {
+          "from": 1,
+          "to": 2,
+          "ops": [
+            {
+              "op": "renameField",
+              "from": "statuses.{statusId}.old",
+              "to": "meters.old"
+            }
+          ]
+        }
+      ],
+      "codes": [
+        "renameParentsDiffer"
       ]
     },
     {

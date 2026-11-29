@@ -88,6 +88,7 @@ function addField(fighter, op)
     return null;
 }
 
+// Never overwrites: a value already at the target is a refusal the step author must resolve.
 function renameField(fighter, op)
 {
     const source = locate(fighter, op.from);
@@ -95,6 +96,16 @@ function renameField(fighter, op)
     if (!holds(source) || target === null)
     {
         return null;
+    }
+    if (holds(target))
+    {
+        return {
+            code: MigrationProblemCodes.renameTargetTaken,
+            tokens: {
+                from: op.from,
+                to: op.to,
+            },
+        };
     }
     target.container[target.key] = source.container[source.key];
     delete source.container[source.key];
@@ -160,6 +171,27 @@ const PARAM_PROBLEMS = Object.freeze({
     map: mapProblem,
 });
 
+function parentPath(path)
+{
+    return path.split(PATH_SEPARATOR).slice(0, -1).join(PATH_SEPARATOR);
+}
+
+// A rename stays inside one object, so the target's parent always exists when the source does.
+function renameProblem(op)
+{
+    if (op.from === op.to)
+    {
+        return MigrationProblemCodes.renameSamePath;
+    }
+    return parentPath(op.from) === parentPath(op.to)
+        ? null
+        : MigrationProblemCodes.renameParentsDiffer;
+}
+
+const OP_RULES = Object.freeze({
+    renameField: renameProblem,
+});
+
 function paramProblem(op, name)
 {
     if (op[name] === undefined)
@@ -180,18 +212,48 @@ export function MigrationOpHandler(op)
         : undefined;
 }
 
-// [{ name, code }] for an op whose params `opParams` names are missing or of the wrong kind.
+function ruleProblems(op)
+{
+    const rule = OP_RULES[op[OP_KEY]];
+    const code = rule
+        ? rule(op)
+        : null;
+    if (code === null)
+    {
+        return [];
+    }
+    const tokens = {
+        from: op.from,
+        to: op.to,
+    };
+    return [
+        {
+            name: OP_KEY,
+            code,
+            tokens,
+        },
+    ];
+}
+
+// [{ name, code, tokens }] for an op whose params are missing or of the wrong kind, or that
+// breaks its op's own rule.
 export function MigrationOpParamProblems(op, opParams)
 {
-    return opParams
+    const paramProblems = opParams
         .map(name =>
         {
             return {
                 name,
                 code: paramProblem(op, name),
+                tokens: {
+                    name,
+                },
             };
         })
         .filter(entry => entry.code !== null);
+    return paramProblems.length
+        ? paramProblems
+        : ruleProblems(op);
 }
 
 // { found, value } at a dot path, walking own keys only.

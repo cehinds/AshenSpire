@@ -200,6 +200,18 @@ function stepProblems(
     return problems;
 }
 
+// The param names features.json lists for an op, or null for an op it does not name.
+function knownOpParams(parent, opName)
+{
+    const knownOps = parent.migrations?.ops ?? {};
+    const opParams = Object.hasOwn(knownOps, opName)
+        ? knownOps[opName]
+        : null;
+    return Array.isArray(opParams)
+        ? opParams
+        : null;
+}
+
 function opProblems(
     feature,
     op,
@@ -210,11 +222,8 @@ function opProblems(
     const opName = isPlainObject(op)
         ? op[OP_KEY]
         : undefined;
-    const knownOps = parent.migrations?.ops ?? {};
-    const opParams = Object.hasOwn(knownOps, opName)
-        ? knownOps[opName]
-        : undefined;
-    if (!Array.isArray(opParams) || !MigrationOpHandler(op))
+    const opParams = knownOpParams(parent, opName);
+    if (!opParams || !MigrationOpHandler(op))
     {
         const tokens = {
             op: opName,
@@ -228,13 +237,17 @@ function opProblems(
             ),
         ];
     }
-    return MigrationOpParamProblems(op, opParams).map(({ name, code }) =>
+    return MigrationOpParamProblems(op, opParams).map(({
+        name,
+        code,
+        tokens,
+    }) =>
     {
         return problem(
             feature.id,
             `${path}.${name}`,
             code,
-            { name },
+            tokens,
         );
     });
 }
@@ -262,6 +275,23 @@ function chainEndProblems(feature)
     ];
 }
 
+function throwRefusal(context, refusal)
+{
+    if (refusal === null)
+    {
+        return;
+    }
+    const tokens = {
+        ...refusal.tokens,
+        feature: context.feature.id,
+    };
+    throw migrationError(
+        context.catalog,
+        refusal.code,
+        tokens,
+    );
+}
+
 function applyStep(context, step)
 {
     const {
@@ -286,7 +316,7 @@ function applyStep(context, step)
         const filled = filledOp(feature, op);
         for (const fighter of fighters)
         {
-            handler(fighter, filled);
+            throwRefusal(context, handler(fighter, filled));
         }
     }
 }

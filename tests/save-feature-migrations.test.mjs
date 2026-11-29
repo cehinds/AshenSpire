@@ -404,3 +404,14 @@ test('a step never reads or writes through Object.prototype at load', () =>
     assert.equal({}[CASES.pollutedKey], undefined);
     assert.equal(typeof Object.prototype.constructor.name, 'string');
 });
+
+test('a rename never overwrites a value already at its target', () =>
+{
+    const { catalog, problems } = buildCatalog(CASES.renameStep);
+    assert.deepEqual(problems.filter(entry => MIGRATION_CODES.has(entry.code)), []);
+    const run = runWithFight(CASES.renameTakenPlayer, {});
+    assertMigrationError(
+        () => MigrateRunFeatures(run, catalog),
+        MigrationProblemCodes.renameTargetTaken,
+    );
+});

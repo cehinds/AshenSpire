@@ -10,4 +10,7 @@ export const MigrationProblemCodes = Object.freeze({
     badSavedVersion: 'badSavedVersion',
     badMigrationParam: 'badMigrationParam',
     unsafeMigrationPath: 'unsafeMigrationPath',
+    renameSamePath: 'renameSamePath',
+    renameParentsDiffer: 'renameParentsDiffer',
+    renameTargetTaken: 'renameTargetTaken',
 });
