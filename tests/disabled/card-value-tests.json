@@ -148,20 +148,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/combat-counter-defense.test.mjs": [
-      {
-        "name": "older unprimed Counter intent still resolves its ordinary Block payload",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "solo Counter defense prepares once and leaves no phantom Block on fresh Attack",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "solo Counter keeps support effects that were not primed",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/combat-counter-targeting.test.mjs": [
       {
         "name": "expanded Shield Bash targets its defender, not the deferred reply enemy",
