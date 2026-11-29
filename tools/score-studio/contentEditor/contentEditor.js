@@ -11,6 +11,7 @@ import { EditorToolbar } from './editorToolbar.js';
 import { CreateFieldRenderers } from './fieldRenderers.js';
 import { KitText } from './formKit/fieldChecks.js';
 import { FieldProblems } from './formKit/fieldProblems.js';
+import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
 import { WhereUsedPanel } from './whereUsedPanel.js';
 
@@ -60,6 +61,11 @@ class ContentEditor
             onAction: (action) => this[action](),
         });
         this.checkOutput = new CheckOutput(this.ui);
+        this.impact = new ImpactPanel({
+            store: this.store,
+            config: config.impact,
+            folderUrl: config.folderUrl,
+        });
         this.BuildPanes();
         panel.append(this.Layout());
         window.addEventListener('beforeunload', (event) => this.WarnUnsaved(event));
@@ -88,6 +94,7 @@ class ContentEditor
             formRowChildren,
         );
         const scrollerChildren = [
+            this.impact.element,
             this.checkOutput.element,
             formRow,
         ];
@@ -150,6 +157,7 @@ class ContentEditor
     ShowDirty()
     {
         this.toolbar.ShowUnsaved(this.ShortNames(this.store.DirtyPaths()));
+        this.impact.Schedule();
     }
 
     WarnUnsaved(event)

@@ -3,7 +3,8 @@
   "configFiles": {
     "ui": "contentEditorUi.json",
     "api": "contentApi.json",
-    "whereUsed": "whereUsed.json"
+    "whereUsed": "whereUsed.json",
+    "impact": "balanceImpact.json"
   },
   "sectionTemplates": {
     "arrayFile": {
