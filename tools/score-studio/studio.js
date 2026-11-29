@@ -2,7 +2,6 @@
 // Uses the real in-game scoring engine, procedural card renderer, reviewed cutout assets, and combat engine.
 
 import { contentBundle } from '../../src/content/index.js';
-import { createRegistries } from '../../src/model/registries.js';
 import * as Profile from '../../src/model/gameProfile.js';
 import { createRunState } from '../../src/model/state.js';
 import { createRng } from '../../src/engine/rng.js';
@@ -97,6 +96,17 @@ import {
   WireStudioModule,
 } from './studio/studioModuleLoader.js';
 import { Toast } from './studio/toast.js';
+import {
+  Capitalise,
+  Clone,
+  configuredCustomCardIds,
+  EscapeHtml,
+  registries,
+  SafeNum,
+  studioCardOverrides,
+  studioRegistries,
+  UNLOCK_META,
+} from './studio/studioCore.js';
 import {
   DRAFT_STATUS_ID,
   SnapshotState,
@@ -240,31 +250,8 @@ const DeletedCardToast = Object.freeze({
 // On GitHub Pages there is no local server: the studio runs on shipped scoring and exports by Download JSON.
 const isLocalServer = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
-// Bootstrap real game registries
-const profile = Profile.resolveGameProfile('default');
-const configuredCustomCardIds = new Set(Profile.gameModule(profile, 'cards')?.mode === 'configured'
-  ? (Profile.gameContent(profile, 'cards') || []).filter(card => card.id.startsWith('custom.')).map(card => card.id) : []);
-const registries = Profile.bindGameProfileRegistries(
-  createRegistries(Profile.applyGameProfileToContent(contentBundle, profile)),
-  profile
-);
-export const studioCardOverrides = new Map();
-export const studioRegistries = {
-  ...registries,
-  cards: {
-    ...registries.cards,
-    get: (id) => studioCardOverrides.get(id) ?? registries.cards.get(id),
-    has: (id) => studioCardOverrides.has(id) || registries.cards.has(id),
-    ids: () => [...new Set([...studioCardOverrides.keys(), ...registries.cards.ids()])],
-    all: () => [...studioCardOverrides.values(), ...registries.cards.all().filter((c) => !studioCardOverrides.has(c.id))],
-  },
-};
-export const UNLOCK_META = { gameProfileUnlocks: { [profile.id]: { completedRunIds: ['a', 'b', 'c'] } } };
 const CARD_SHAPE_PROPS = cardShapeCssProperties();
 
-const clone = (v) => structuredClone(v);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const SafeNum = (v, fb = 0) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };
 const ALLOWED_BLEND_MODES = new Set(['normal', 'screen', 'multiply', 'overlay', 'color']);
 
 // ---------------------------------------------------------------------------
@@ -322,13 +309,13 @@ function describeFeature(kind, id) {
   let unit = '';
   if (kind === 'status') {
     const status = registryEntry(registries.statuses, id);
-    title = status?.name || capitalise(id);
+    title = status?.name || Capitalise(id);
     does = status?.tooltip || null;
     entry = S.statuses?.[id];
     unit = entry?.target ? ` per stack (${entry.target})` : ' per stack';
   } else if (kind === 'keyword') {
     const keyword = registryEntry(registries.keywords, id);
-    title = keyword?.name || capitalise(id);
+    title = keyword?.name || Capitalise(id);
     does = keyword?.tooltip || null;
     entry = S.keywords?.[id];
   } else if (kind === 'tag') {
@@ -344,7 +331,7 @@ function describeFeature(kind, id) {
       unit = ' per stack (self)';
     } else {
       const keys = EFFECT_SCORE_KEYS[id];
-      title = capitalise(id);
+      title = Capitalise(id);
       entry = S.effects?.[keys?.weight || id];
     }
   } else if (kind === 'cost') {
@@ -385,8 +372,8 @@ function infoButtonHtml() {
 }
 function infoLineHtml(info) {
   if (!info) return '';
-  const does = info.does ? esc(info.does) : `<span class="no-desc">${NO_DESCRIPTION}</span>`;
-  return `<div class="feature-desc" hidden>${showsDoes(info) ? `<div><strong>Does:</strong> ${does}</div>` : ''}${info.scores ? `<div><strong>Scores:</strong> ${esc(info.scores)}</div>` : ''}</div>`;
+  const does = info.does ? EscapeHtml(info.does) : `<span class="no-desc">${NO_DESCRIPTION}</span>`;
+  return `<div class="feature-desc" hidden>${showsDoes(info) ? `<div><strong>Does:</strong> ${does}</div>` : ''}${info.scores ? `<div><strong>Scores:</strong> ${EscapeHtml(info.scores)}</div>` : ''}</div>`;
 }
 
 // One handler for every ⓘ in a container: it opens or closes the line in the same row.
@@ -415,8 +402,8 @@ function renderAddFeatureDescription() {
   if (!line) return;
   const info = featureValueInfo(document.getElementById('add-feature-select').value);
   if (!info) { line.textContent = ''; return; }
-  const doesHtml = info.does ? esc(info.does) : showsDoes(info) ? `<span class="no-desc">${NO_DESCRIPTION}</span>` : '';
-  line.innerHTML = `<strong>${esc(info.title)}.</strong> ${doesHtml}${info.scores ? ` <span class="desc-scores">Scores: ${esc(info.scores)}</span>` : ''}`;
+  const doesHtml = info.does ? EscapeHtml(info.does) : showsDoes(info) ? `<span class="no-desc">${NO_DESCRIPTION}</span>` : '';
+  line.innerHTML = `<strong>${EscapeHtml(info.title)}.</strong> ${doesHtml}${info.scores ? ` <span class="desc-scores">Scores: ${EscapeHtml(info.scores)}</span>` : ''}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -533,9 +520,9 @@ function renderNameSetsList() {
   if (!nameSetById(StudioUi.selectedNameSetId)) StudioUi.selectedNameSetId = DEFAULT_NAME_SET_ID;
   const sets = [state.defaultNameSet, ...state.nameSets].filter(Boolean);
   list.innerHTML = sets.map((set) => {
-    const id = esc(set.id);
-    const remove = set.id === DEFAULT_NAME_SET_ID ? '' : `<button type="button" class="name-set-delete" data-name-set-delete="${id}" title="Delete this saved set" aria-label="${esc(`Delete ${set.label}`)}">×</button>`;
-    return `<label class="name-set-row"><input type="radio" name="name-set" value="${id}" ${set.id === StudioUi.selectedNameSetId ? 'checked' : ''} /><span>${esc(set.label)}</span>${remove}</label>`;
+    const id = EscapeHtml(set.id);
+    const remove = set.id === DEFAULT_NAME_SET_ID ? '' : `<button type="button" class="name-set-delete" data-name-set-delete="${id}" title="Delete this saved set" aria-label="${EscapeHtml(`Delete ${set.label}`)}">×</button>`;
+    return `<label class="name-set-row"><input type="radio" name="name-set" value="${id}" ${set.id === StudioUi.selectedNameSetId ? 'checked' : ''} /><span>${EscapeHtml(set.label)}</span>${remove}</label>`;
   }).join('');
 }
 
@@ -549,7 +536,7 @@ const GENERATOR_SAMPLE_NAMES = 8;
 const GENERATE_PAINT_DELAY_MS = 30;
 
 function generatorDefaults() {
-  return { mode: 'replaceGenerated', ...clone(state.coreShape || MeasurePoolShape(buildCardList(), { scoring: state.repoScoring })) };
+  return { mode: 'replaceGenerated', ...Clone(state.coreShape || MeasurePoolShape(buildCardList(), { scoring: state.repoScoring })) };
 }
 
 const generatorMaxRank = () => state.scoring.rank.maxRank;
@@ -595,14 +582,14 @@ function previewGeneratedPool() {
   const line = (counts, label) => Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${label(k)} ${n}`).join(', ');
   preview.innerHTML = `
     <h4>${plan.count} cards</h4>
-    <div><strong>Rarity:</strong> ${esc(line(plan.counts.rarity, (k) => k))}</div>
-    <div><strong>Rank:</strong> ${esc(line(plan.counts.rank, (k) => RankName(Number(k))))}</div>
-    <div><strong>School:</strong> ${esc(line(plan.counts.school, (k) => (k === 'none' ? 'no school' : k)))}</div>
+    <div><strong>Rarity:</strong> ${EscapeHtml(line(plan.counts.rarity, (k) => k))}</div>
+    <div><strong>Rank:</strong> ${EscapeHtml(line(plan.counts.rank, (k) => RankName(Number(k))))}</div>
+    <div><strong>School:</strong> ${EscapeHtml(line(plan.counts.school, (k) => (k === 'none' ? 'no school' : k)))}</div>
     ${plan.martialToMagic ? `<div class="gen-preview-note">${plan.martialToMagic} martial card${plan.martialToMagic === 1 ? '' : 's'} became magic to fit the school counts.</div>` : ''}
     ${costRaisedCount(plan) ? `<div class="gen-preview-note">${costRaisedCount(plan)} card${costRaisedCount(plan) === 1 ? ' costs' : 's cost'} more than planned, to stay at their CP without an HP cost.</div>` : ''}
     ${plan.misses ? `<div class="gen-preview-note">${plan.misses === 1 ? '1 card is too strong for its CP and keeps' : `${plan.misses} cards are too strong for their CP and keep`} the nearest.</div>` : ''}
     <h4>Sample names</h4>
-    <ul class="gen-sample-names">${plan.cards.slice(0, GENERATOR_SAMPLE_NAMES).map((c) => `<li>${esc(c.name)}</li>`).join('')}</ul>`;
+    <ul class="gen-sample-names">${plan.cards.slice(0, GENERATOR_SAMPLE_NAMES).map((c) => `<li>${EscapeHtml(c.name)}</li>`).join('')}</ul>`;
   preview.hidden = false;
 }
 
@@ -668,7 +655,7 @@ function applyGeneratedPool() {
     return false;
   }
   PushHistory();
-  state.generatorSettings = clone(settings);
+  state.generatorSettings = Clone(settings);
   const kept = settings.mode === 'replaceAll' ? [] : settings.mode === 'add' ? state.cards : state.cards.filter((c) => !c._generated);
   const keptIds = new Set(kept.map((c) => c.id));
   // Removed Core cards leave the studio view only: their scoring overrides stay, so Export writes the same weights.
@@ -933,7 +920,7 @@ function faceAmountFor(def, effectIndex) {
 }
 
 function faceAmountAt(def, effectIndex, amount) {
-  const trial = clone(def);
+  const trial = Clone(def);
   trial.effects[effectIndex].amount = amount;
   return faceAmountFor(trial, effectIndex);
 }
@@ -959,7 +946,7 @@ function authoredAmountForFace(def, effectIndex, wanted) {
 function tokenLabel(token) {
   const root = token.split('.')[0];
   const status = registries.statuses?.has?.(root) ? registries.statuses.get(root) : null;
-  return status?.name || capitalise(root);
+  return status?.name || Capitalise(root);
 }
 
 // Only edited cards can have gone stale; shipped cards are checked by the content build.
@@ -971,7 +958,7 @@ const STALE_TEXT_CHIP = '<span class="text-warn-chip" title="Card text has a {to
 
 function renderTextWarnings(def) {
   const warnings = staleTextTokens(def).map((token) => `Card text mentions {${token}}, but the card has no ${tokenLabel(token)} effect.`);
-  document.getElementById('text-warnings').innerHTML = warnings.map((line) => `<div>${esc(line)}</div>`).join('');
+  document.getElementById('text-warnings').innerHTML = warnings.map((line) => `<div>${EscapeHtml(line)}</div>`).join('');
 }
 
 // Plain clauses + Add Feature appends when the card text does not mention the new token yet.
@@ -1067,7 +1054,7 @@ function renderCardWithLayers(def, container, sc = null) {
       requestAnimationFrame(() => { if (el.isConnected) fitCardFace(el); });
     }
   } catch (err) {
-    container.innerHTML = `<div style="padding:10px;text-align:center;"><strong>${esc(def.name)}</strong><div class="studio-muted">${esc(def.type)} (${esc(err.message)})</div></div>`;
+    container.innerHTML = `<div style="padding:10px;text-align:center;"><strong>${EscapeHtml(def.name)}</strong><div class="studio-muted">${EscapeHtml(def.type)} (${EscapeHtml(err.message)})</div></div>`;
   }
   const layers = matchingCustomLayers(def);
   if (layers.length) {
@@ -1133,10 +1120,10 @@ function updateCardTileInPlace(cardId) {
 
 // Tile caption: the name on its own line, then CP, rank and act, the rank shift, and the stale-text marker.
 function tileMetaHtml(def, sc, shiftHtml) {
-  return `<div class="studio-card-meta-title" title="${esc(def.name)}">${esc(def.name)}</div>
+  return `<div class="studio-card-meta-title" title="${EscapeHtml(def.name)}">${EscapeHtml(def.name)}</div>
     <div class="studio-card-meta-row">
-      <span class="cp-chip">CP ${esc(sc.cp)}${sc.overridden ? '*' : ''}</span>
-      <span class="rank-chip">${esc(RankName(sc.rank))} · ${esc(ActForRank(sc.rank))}</span>
+      <span class="cp-chip">CP ${EscapeHtml(sc.cp)}${sc.overridden ? '*' : ''}</span>
+      <span class="rank-chip">${EscapeHtml(RankName(sc.rank))} · ${EscapeHtml(ActForRank(sc.rank))}</span>
       ${shiftHtml}
       ${hasStaleText(def) ? STALE_TEXT_CHIP : ''}
     </div>`;
@@ -1569,11 +1556,11 @@ function renderInspector() {
       // A formula-driven count has no number to edit.
       const stacksIsNum = eff.stacks == null || (typeof eff.stacks === 'number' && Number.isFinite(eff.stacks));
       const stacksCtrl = stacksIsNum
-        ? `<input type="number" min="1" max="30" value="${esc(SafeNum(eff.stacks, 1))}" data-eff-stacks="${idx}" />`
+        ? `<input type="number" min="1" max="30" value="${EscapeHtml(SafeNum(eff.stacks, 1))}" data-eff-stacks="${idx}" />`
         : '<span class="studio-muted" title="Formula-computed stack count">formula</span>';
       const statusDisplay = eff.status === 'barrier' ? 'Bonus Poise (barrier)' : eff.status === 'ward' ? 'Ward (ward)' : eff.status;
       row.innerHTML = `
-        <span class="feature-label" title="${esc(featureTitleText(describeFeature('status', eff.status)))}">Status: <strong>${esc(statusDisplay)}</strong> ${infoButtonHtml()}</span>
+        <span class="feature-label" title="${EscapeHtml(featureTitleText(describeFeature('status', eff.status)))}">Status: <strong>${EscapeHtml(statusDisplay)}</strong> ${infoButtonHtml()}</span>
         <div class="feature-controls">
           ${chipFor()}
           ${stacksCtrl}
@@ -1588,18 +1575,18 @@ function renderInspector() {
       const labels = { damage: 'Damage', block: 'Block', heal: 'Healing', break: 'Poise damage', manaDiscount: 'Mana discount', buildup: `${eff.buildupStatus || 'Status'} buildup` };
       const fields = Object.keys(labels).filter(field => Number.isFinite(eff[field]));
       row.innerHTML = `<span class="feature-label">Next ${eff.abilityKind === 'spell' ? 'spell' : 'attack'} charge</span>
-        <div class="feature-controls">${chipFor()}${fields.map(field => `<label>${esc(labels[field])}<input type="number" min="0" max="99" value="${esc(eff[field])}" data-eff-charge="${idx}" data-charge-field="${field}" /></label>`).join('')}<button class="s-btn s-btn-sm" data-rm-eff="${idx}">×</button></div>`;
+        <div class="feature-controls">${chipFor()}${fields.map(field => `<label>${EscapeHtml(labels[field])}<input type="number" min="0" max="99" value="${EscapeHtml(eff[field])}" data-eff-charge="${idx}" data-charge-field="${field}" /></label>`).join('')}<button class="s-btn s-btn-sm" data-rm-eff="${idx}">×</button></div>`;
     } else {
       const amtIsNum = eff.amount == null || (typeof eff.amount === 'number' && Number.isFinite(eff.amount));
       const isDirectStacks = eff.op === 'gainBarrier';
       const displayedAmt = isDirectStacks ? SafeNum(eff.amount, 1) : (faceAmountFor(def, idx) ?? SafeNum(eff.amount, 1));
       const amtTitle = isDirectStacks ? 'Bonus Poise stacks (+5 Poise per stack)' : "The card's own number, before the hero's bonus";
       const amtCtrl = amtIsNum
-        ? `<input type="number" min="0" max="99" value="${esc(displayedAmt)}" data-eff-amt="${idx}" title="${esc(amtTitle)}" />`
+        ? `<input type="number" min="0" max="99" value="${EscapeHtml(displayedAmt)}" data-eff-amt="${idx}" title="${EscapeHtml(amtTitle)}" />`
         : '<span class="studio-muted" title="Formula-computed value">formula</span>';
       const opDisplay = eff.op === 'gainBarrier' ? 'Gain Bonus Poise (gainBarrier)' : eff.op;
       row.innerHTML = `
-        <span class="feature-label" title="${esc(featureTitleText(describeFeature('effect', eff.op)))}">Effect: <strong>${esc(opDisplay)}</strong> ${infoButtonHtml()}</span>
+        <span class="feature-label" title="${EscapeHtml(featureTitleText(describeFeature('effect', eff.op)))}">Effect: <strong>${EscapeHtml(opDisplay)}</strong> ${infoButtonHtml()}</span>
         <div class="feature-controls">
           ${chipFor()}
           ${amtCtrl}
@@ -1616,7 +1603,7 @@ function renderInspector() {
     const w = state.scoring.keywords?.[kw];
     const note = w ? (w.flat !== undefined ? `${w.flat}` : `×${w.multiplier}`) : '';
     const info = describeFeature('keyword', kw);
-    row.innerHTML = `<span class="feature-label" title="${esc(featureTitleText(info))}">Keyword: <strong>${esc(kw)}</strong> <span class="studio-muted">${esc(note)}</span> ${infoButtonHtml()}</span><div class="feature-controls">${chipFor()}<button class="s-btn s-btn-sm" data-rm-kw="${idx}">×</button></div>${infoLineHtml(info)}`;
+    row.innerHTML = `<span class="feature-label" title="${EscapeHtml(featureTitleText(info))}">Keyword: <strong>${EscapeHtml(kw)}</strong> <span class="studio-muted">${EscapeHtml(note)}</span> ${infoButtonHtml()}</span><div class="feature-controls">${chipFor()}<button class="s-btn s-btn-sm" data-rm-kw="${idx}">×</button></div>${infoLineHtml(info)}`;
     list.appendChild(row);
   });
 
@@ -1624,7 +1611,7 @@ function renderInspector() {
     const row = document.createElement('div');
     row.className = 'feature-row';
     const info = describeFeature('tag', tag);
-    row.innerHTML = `<span class="feature-label" title="${esc(featureTitleText(info))}">Tag: <strong>${esc(tag)}</strong> ${infoButtonHtml()}</span><div class="feature-controls">${chipFor()}<button class="s-btn s-btn-sm" data-rm-tag="${esc(tag)}">×</button></div>${infoLineHtml(info)}`;
+    row.innerHTML = `<span class="feature-label" title="${EscapeHtml(featureTitleText(info))}">Tag: <strong>${EscapeHtml(tag)}</strong> ${infoButtonHtml()}</span><div class="feature-controls">${chipFor()}<button class="s-btn s-btn-sm" data-rm-tag="${EscapeHtml(tag)}">×</button></div>${infoLineHtml(info)}`;
     list.appendChild(row);
   });
 
@@ -1775,7 +1762,7 @@ function chipHtml(chip) {
   if (!chip) return '';
   const countHtml = chip.count === null || chip.count === undefined ? '' : `<span class="feature-count">×${chip.count}</span>`;
   if (chip.shared) return `<span class="feature-score is-zero" title="Counted in the row above">${countHtml}<span class="feature-total">in ↑</span></span>`;
-  return `<span class="feature-score ${scoreClass(chip.total)}" title="${esc(chip.title)}">${countHtml}<span class="feature-total">${formatScore(chip.total)}</span></span>`;
+  return `<span class="feature-score ${scoreClass(chip.total)}" title="${EscapeHtml(chip.title)}">${countHtml}<span class="feature-total">${formatScore(chip.total)}</span></span>`;
 }
 
 // Score chips beside the SP, MP and HP cost inputs in Card Basics.
@@ -1806,8 +1793,8 @@ function renderScoreSummary(def, sc) {
   const rarityNow = RARITY_ORDER.indexOf(String(sc.rarity || '').toLowerCase());
   const rarityThen = before ? RARITY_ORDER.indexOf(String(before.rarity || '').toLowerCase()) : -1;
   document.getElementById('inspector-score-summary').innerHTML =
-    `<span class="inspector-score-rank${trendClass(sc.rank, before?.rank)}"${trendTitle(before ? RankName(before.rank) : "", sc.rank, before?.rank) || (shiftTxt ? ` title="${esc(shiftTxt.trim().replace(/^\(|\)$/g, ''))} before weight changes"` : '')}>${esc(RankName(sc.rank))}</span>`
-    + `<span class="inspector-score-rarity${rarityNow >= 0 && rarityThen >= 0 ? trendClass(rarityNow, rarityThen) : ''}"${rarityNow >= 0 && rarityThen >= 0 ? trendTitle(before.rarity, rarityNow, rarityThen) : ''}>${esc(rarity)}${sc.overridden ? ' · Overridden' : ''}</span>`
+    `<span class="inspector-score-rank${trendClass(sc.rank, before?.rank)}"${trendTitle(before ? RankName(before.rank) : "", sc.rank, before?.rank) || (shiftTxt ? ` title="${EscapeHtml(shiftTxt.trim().replace(/^\(|\)$/g, ''))} before weight changes"` : '')}>${EscapeHtml(RankName(sc.rank))}</span>`
+    + `<span class="inspector-score-rarity${rarityNow >= 0 && rarityThen >= 0 ? trendClass(rarityNow, rarityThen) : ''}"${rarityNow >= 0 && rarityThen >= 0 ? trendTitle(before.rarity, rarityNow, rarityThen) : ''}>${EscapeHtml(rarity)}${sc.overridden ? ' · Overridden' : ''}</span>`
     + `<span class="inspector-score-big">CP: ${sc.cp}</span>${cpTrendHtml(sc, before)}`;
 }
 
@@ -2002,7 +1989,7 @@ function templateCardProblem(card)
   }
   try
   {
-    ScoreCardEntry(NormalizeStudioCard(clone(visible)));
+    ScoreCardEntry(NormalizeStudioCard(Clone(visible)));
   }
   catch (error)
   {
@@ -2020,9 +2007,9 @@ function applyCardJson() {
   const problem = cardJsonProblem(next);
   if (problem) { error.textContent = problem; return; }
   // Dry run on a copy first: the live card is only touched by JSON that scores.
-  try { ScoreCardEntry(NormalizeStudioCard(clone(next))); } catch (err) { error.textContent = `Not a valid card: ${err.message}`; return; }
+  try { ScoreCardEntry(NormalizeStudioCard(Clone(next))); } catch (err) { error.textContent = `Not a valid card: ${err.message}`; return; }
   if (state.selectedCardId !== id) selectStudioCard(id);
-  const index = state.cards.findIndex((card) => card.id === id), before = clone(state.cards[index]);
+  const index = state.cards.findIndex((card) => card.id === id), before = Clone(state.cards[index]);
   const history = { undo: [...state.undoStack], redo: [...state.redoStack] };
   // An explicit name or text in the JSON wins, exactly like typing in the Name or Text field:
   // it switches that generation off instead of being overwritten by it.
@@ -2066,7 +2053,7 @@ function inGameScore(def)
     return null;
   }
   const original = registries.cards.get(def.id);
-  const scored = ScoreCardEntry(clone(original), state.repoScoring);
+  const scored = ScoreCardEntry(Clone(original), state.repoScoring);
   return {
     cp: scored.cp,
     rank: scored.rank,
@@ -2081,7 +2068,7 @@ function trendClass(now, then) {
 
 function trendTitle(thenLabel, now, then) {
   if (!Number.isFinite(now) || !Number.isFinite(then) || now === then) return '';
-  return ` title="${esc(`${now > then ? 'Up' : 'Down'} from ${thenLabel} in game`)}"`;
+  return ` title="${EscapeHtml(`${now > then ? 'Up' : 'Down'} from ${thenLabel} in game`)}"`;
 }
 
 // Arrow after CP: green and down when CP is below the in-game card, red and up when above.
@@ -2089,7 +2076,7 @@ function cpTrendHtml(sc, before) {
   if (!Number.isFinite(before?.cp) || before.cp === sc.cp) return '<span class="cp-trend" aria-hidden="true"></span>';
   const down = sc.cp < before.cp;
   const words = `${down ? 'down' : 'up'} from CP ${before.cp} in game`;
-  return `<span class="cp-trend ${down ? 'is-down' : 'is-up'}" title="${esc(words)}" aria-label="${esc(words)}">${down ? '▼' : '▲'}</span>`;
+  return `<span class="cp-trend ${down ? 'is-down' : 'is-up'}" title="${EscapeHtml(words)}" aria-label="${EscapeHtml(words)}">${down ? '▼' : '▲'}</span>`;
 }
 
 const TARGET_LABELS = Object.freeze({
@@ -2118,7 +2105,7 @@ function rawScoreDelta(face, neutralize) {
 
 function breakdownPill(text, value, title) {
   const tone = value === null ? 'zero' : value > 0 ? 'pos' : value < 0 ? 'neg' : 'zero';
-  return `<span class="part-pill ${tone}" title="${esc(title || '')}">${esc(text)}</span>`;
+  return `<span class="part-pill ${tone}" title="${EscapeHtml(title || '')}">${EscapeHtml(text)}</span>`;
 }
 
 function signedDelta(value) {
@@ -2135,7 +2122,7 @@ function cardPropertyScores(def, sc) {
   const discount = rarityDiscount(sc.rarity);
   const rows = [{
     field: 'rarity',
-    label: capitalise(sc.rarity),
+    label: Capitalise(sc.rarity),
     value: discount ? -discount : 0,
     text: `−${discount}`,
     title: `Rarity discount: CP = raw − ${discount}`,
@@ -2150,7 +2137,7 @@ function cardPropertyScores(def, sc) {
   });
   rows.push({
     field: 'target',
-    label: TARGET_LABELS[target] || capitalise(target),
+    label: TARGET_LABELS[target] || Capitalise(target),
     count: isArea ? S.model?.ENEMIES ?? 2 : null,
     value: targetDelta,
     text: signedDelta(targetDelta),
@@ -2159,9 +2146,9 @@ function cardPropertyScores(def, sc) {
 
   const categories = CardCategories(face);
   const neutralProperties = [
-    ['class', capitalise(face.cls), (neutral) => { neutral.cls = 'colorless'; }],
-    ['type', capitalise(categories.at(-1)), (neutral) => { neutral.type = 'skill'; neutral.categories = [...categories.slice(0, -1), 'skill']; }],
-    ['camp', categories.filter((c) => c === 'martial' || c === 'magic').map(capitalise).join(' + '), (neutral) => {
+    ['class', Capitalise(face.cls), (neutral) => { neutral.cls = 'colorless'; }],
+    ['type', Capitalise(categories.at(-1)), (neutral) => { neutral.type = 'skill'; neutral.categories = [...categories.slice(0, -1), 'skill']; }],
+    ['camp', categories.filter((c) => c === 'martial' || c === 'magic').map(Capitalise).join(' + '), (neutral) => {
       neutral.camp = 'physical';
       neutral.magicShare = 0;
       neutral.categories = ['martial', ...categories.filter((c) => !SCHOOL_CATEGORIES.includes(c))];
@@ -2186,10 +2173,10 @@ function renderFieldChips(def, sc, propertyScores = cardPropertyScores(def, sc))
     const el = document.getElementById(`field-score-${row.field}`);
     if (!el) continue;
     const tone = row.value > 0 ? 'is-pos' : row.value < 0 ? 'is-neg' : 'is-zero';
-    const countHtml = row.count ? `<span class="feature-count">×${esc(row.count)}</span>` : '';
+    const countHtml = row.count ? `<span class="feature-count">×${EscapeHtml(row.count)}</span>` : '';
     el.className = `feature-score ${tone}`;
     el.title = `${row.label}: ${row.text}. ${row.title}`;
-    el.innerHTML = `${countHtml}<span class="feature-total">${esc(row.text)}</span>`;
+    el.innerHTML = `${countHtml}<span class="feature-total">${EscapeHtml(row.text)}</span>`;
   }
 }
 
@@ -2209,10 +2196,10 @@ function renderScoreParts(def, sc) {
   const formula = `Raw ${raw} − rarity ${discount} = CP ${baseCp} → ${RankName(RankOf(baseCp, state.scoring))}`
     + (sc.overridden ? `; override → CP ${sc.cp}, ${RankName(sc.rank)}` : '');
   partsEl.innerHTML = `
-    <span class="part-pill rank-pill" title="${esc(rankTitle)}">Rank: ${esc(RankName(sc.rank))} (CP ${esc(sc.cp)})${shifted ? ` (was ${esc(RankName(baseRank))})` : ''}</span>
+    <span class="part-pill rank-pill" title="${EscapeHtml(rankTitle)}">Rank: ${EscapeHtml(RankName(sc.rank))} (CP ${EscapeHtml(sc.cp)})${shifted ? ` (was ${EscapeHtml(RankName(baseRank))})` : ''}</span>
     <div class="breakdown-row" data-breakdown="card"><span class="breakdown-label">Card</span>${cardBreakdownPills(def, sc, propertyScores)}</div>
     <div class="breakdown-row" data-breakdown="parts"><span class="breakdown-label">Parts</span>${partPills || '<span class="studio-muted">None</span>'}</div>
-    <div class="breakdown-formula" id="breakdown-formula">${esc(formula)}</div>
+    <div class="breakdown-formula" id="breakdown-formula">${EscapeHtml(formula)}</div>
     <details class="breakdown-math"><summary>Math</summary>${scoreMathTableHtml(sc)}</details>`;
 }
 
@@ -2226,7 +2213,7 @@ function scoreMathTableHtml(sc) {
     if (k === 'damage') return `${sc.face.dmg} final (authored ${sc.face._meta?.authoredDmg ?? sc.face.dmg}) × ${S.effects.damage.weight}/${S.effects.damage.per}${area > 1 ? ` × ${area} AoE` : ''}`;
     if (k === 'block') return `${sc.face.blk} final (authored ${sc.face._meta?.authoredBlk ?? sc.face.blk}) × ${S.effects.block.weight}/${S.effects.block.per}`;
     if (k === 'poise') return `${sc.face.poise} Poise × ${S.effects.poiseDamage.weight}/${S.effects.poiseDamage.per}${area > 1 ? ` × ${area} AoE` : ''}`;
-    if (k.startsWith('category:')) { const w = S.categories?.[k.slice(9)]; return w?.multiplier ? `×${w.weight} of positive score` : `${capitalise(k.slice(9))} flat`; }
+    if (k.startsWith('category:')) { const w = S.categories?.[k.slice(9)]; return w?.multiplier ? `×${w.weight} of positive score` : `${Capitalise(k.slice(9))} flat`; }
     if (k === 'effect count') return `multi-effect bonus (+${S.effectCount?.weight ?? COUNT_RULE_FALLBACKS.effectCount}/extra)`;
     if (k === 'drawback count') return `drawback cost (${S.drawbackCount?.weight ?? COUNT_RULE_FALLBACKS.drawbackCount}/drawback)`;
     if (S.keywords?.[k]) return S.keywords[k].flat !== undefined ? `flat ${S.keywords[k].flat}` : `×${S.keywords[k].multiplier}`;
@@ -2236,13 +2223,13 @@ function scoreMathTableHtml(sc) {
   const discount = SafeNum(S.rarity?.discount?.[sc.rarity] ?? S.items?.rarityDiscount?.[sc.rarity], 0);
   const rowsHtml = Object.entries(sc.parts || {}).map(([k, v]) => {
     const val = Math.round(SafeNum(v, 0) * 10) / 10;
-    return `<tr><td>${esc(k)}</td><td class="formula">${esc(formulaNote(k))}</td><td class="num ${val >= 0 ? 'pos' : 'neg'}">${val > 0 ? '+' : ''}${esc(val)}</td></tr>`;
+    return `<tr><td>${EscapeHtml(k)}</td><td class="formula">${EscapeHtml(formulaNote(k))}</td><td class="num ${val >= 0 ? 'pos' : 'neg'}">${val > 0 ? '+' : ''}${EscapeHtml(val)}</td></tr>`;
   }).join('');
   return `<table class="score-math-table"><tbody>
     ${rowsHtml}
-    <tr class="total"><td>Raw score</td><td class="formula">rounded sum</td><td class="num">${esc(sc.raw)}</td></tr>
-    <tr><td>Rarity discount</td><td class="formula">${esc(sc.rarity)} (−${esc(discount)})</td><td class="num neg">${discount ? `−${esc(discount)}` : '0'}</td></tr>
-    <tr class="total"><td>Combat Power (CP)</td><td class="formula">${esc(RankName(sc.rank))} · ${esc(ActForRank(sc.rank))}${sc.overridden ? ' (override)' : ''}</td><td class="num">${esc(sc.cp)}</td></tr>
+    <tr class="total"><td>Raw score</td><td class="formula">rounded sum</td><td class="num">${EscapeHtml(sc.raw)}</td></tr>
+    <tr><td>Rarity discount</td><td class="formula">${EscapeHtml(sc.rarity)} (−${EscapeHtml(discount)})</td><td class="num neg">${discount ? `−${EscapeHtml(discount)}` : '0'}</td></tr>
+    <tr class="total"><td>Combat Power (CP)</td><td class="formula">${EscapeHtml(RankName(sc.rank))} · ${EscapeHtml(ActForRank(sc.rank))}${sc.overridden ? ' (override)' : ''}</td><td class="num">${EscapeHtml(sc.cp)}</td></tr>
   </tbody></table>`;
 }
 
@@ -2278,7 +2265,7 @@ function textFromEffects(def) {
     else if (e.op === 'swapRows') parts.push('Swap rows.');
     else parts.push(`${e.op}${typeof e.amount === 'number' ? ` ${e.amount}` : ''}.`);
   }
-  for (const kw of def.keywords || []) parts.push(`${capitalise(kw)}.`);
+  for (const kw of def.keywords || []) parts.push(`${Capitalise(kw)}.`);
   return parts.join(' ') || 'No effect.';
 }
 
@@ -2318,7 +2305,7 @@ function applyLiveCardEdit(burst, fn) {
   const def = selectedCardDef();
   if (!def) return;
   // A change event that repeats the value the input already applied records no undo step.
-  const probe = clone(def);
+  const probe = Clone(def);
   fn(probe);
   if (JSON.stringify(probe) === JSON.stringify(def)) return;
   burst.begin();
@@ -2435,7 +2422,7 @@ function buildWeightGroups() {
       const bv = R.categories?.[k];
       return {
         id: k,
-        label: k === 'hybrid' ? 'Hybrid (Martial + Magic)' : capitalise(k),
+        label: k === 'hybrid' ? 'Hybrid (Martial + Magic)' : Capitalise(k),
         val: v.weight,
         base: bv?.weight,
         step: v.multiplier ? 0.05 : 1,
@@ -2566,7 +2553,7 @@ function renderWeights({ shifts = true } = {}) {
     card.className = 'weight-group-card studio-section';
     card.dataset.section = `weights-${g.key}`;
     card.open = true;
-    card.innerHTML = `<summary class="section-head"><h3>${esc(g.title)}</h3></summary>`;
+    card.innerHTML = `<summary class="section-head"><h3>${EscapeHtml(g.title)}</h3></summary>`;
     rememberSection(card);
     wireInfoButtons(card, '.weight-row');
     for (const r of rows) card.appendChild(buildWeightRow(g, r, appliedGroups));
@@ -2594,14 +2581,14 @@ function buildWeightRow(g, r, appliedGroups, { compact = false } = {}) {
   // A compact row (beside the card) leaves the description and worked example to the main list.
   const info = kind && !compact ? describeFeature(kind, r.id) : null;
   const labelHtml = info
-    ? `<span class="feature-label" title="${esc(featureTitleText(info))}">${esc(r.label)} ${infoButtonHtml()}</span>`
-    : `<span>${esc(r.label)}</span>`;
+    ? `<span class="feature-label" title="${EscapeHtml(featureTitleText(info))}">${EscapeHtml(r.label)} ${infoButtonHtml()}</span>`
+    : `<span>${EscapeHtml(r.label)}</span>`;
   const resetTitle = `Reset to ${baseNum ?? numVal}${r.per ? ` per ${r.per.base ?? r.per.value}` : ''}`;
   // The row reads as a sentence: "[1] pts per [3] damage", with a worked example under it.
   const shownScoring = () => stagedScoring() || state.scoring;
   const words = weightSentence(g.key, r.id, shownScoring(), r.label);
-  const weightBox = `<input type="number" class="weight-input" step="${esc(SafeNum(r.step, 1))}" value="${esc(numVal)}" aria-label="${esc(`${r.label} points`)}" />`;
-  row.innerHTML = `${labelHtml}<span class="weight-sentence"><span class="weight-words" data-part="before">${esc(words.before)}</span>${weightBox}<span class="weight-words" data-part="mid">${esc(words.mid)}</span>${perControlHtml(r)}<span class="weight-words" data-part="after">${esc(words.after)}</span>${multControlHtml(r)}${surchargeControlHtml(r)}<button type="button" class="weight-reset-btn" title="${esc(resetTitle)}" aria-label="${esc(`${r.label}: ${resetTitle}`)}">↺</button></span>${compact ? '' : '<div class="weight-example"></div>'}`;
+  const weightBox = `<input type="number" class="weight-input" step="${EscapeHtml(SafeNum(r.step, 1))}" value="${EscapeHtml(numVal)}" aria-label="${EscapeHtml(`${r.label} points`)}" />`;
+  row.innerHTML = `${labelHtml}<span class="weight-sentence"><span class="weight-words" data-part="before">${EscapeHtml(words.before)}</span>${weightBox}<span class="weight-words" data-part="mid">${EscapeHtml(words.mid)}</span>${perControlHtml(r)}<span class="weight-words" data-part="after">${EscapeHtml(words.after)}</span>${multControlHtml(r)}${surchargeControlHtml(r)}<button type="button" class="weight-reset-btn" title="${EscapeHtml(resetTitle)}" aria-label="${EscapeHtml(`${r.label}: ${resetTitle}`)}">↺</button></span>${compact ? '' : '<div class="weight-example"></div>'}`;
   const input = row.querySelector('.weight-input');
   const perInput = row.querySelector('.weight-per');
   const multInput = row.querySelector('.weight-mult');
@@ -2610,7 +2597,7 @@ function buildWeightRow(g, r, appliedGroups, { compact = false } = {}) {
   const exampleEl = row.querySelector('.weight-example');
   // The example follows the boxes as they are typed in: a copy of the shown config with the boxes' values set.
   const typedScoring = () => {
-    const typed = clone(shownScoring());
+    const typed = Clone(shownScoring());
     withScoring(typed, () => {
       const value = Number(input.value);
       if (input.value !== '' && Number.isFinite(value)) r.set(value);
@@ -2785,15 +2772,15 @@ function renderCardDeckFields(container, def) {
   const list = document.createElement('div');
   list.className = 'deck-context-list';
   // Deck ids hold no duplicates (resolveStudioDeck), so a row needs no copy count.
-  const rows = holding.map((deck) => `<div class="deck-context-row" data-deck-id="${esc(deck.id)}">
-      <span class="deck-context-name" title="${esc(deck.name)}">${esc(deck.name)}</span>
+  const rows = holding.map((deck) => `<div class="deck-context-row" data-deck-id="${EscapeHtml(deck.id)}">
+      <span class="deck-context-name" title="${EscapeHtml(deck.name)}">${EscapeHtml(deck.name)}</span>
       ${deck.readOnly
     ? '<span class="deck-context-template" title="Read-only template">template</span>'
-    : `<button type="button" class="s-btn s-btn-sm deck-context-remove" data-deck-remove="${esc(deck.id)}" aria-label="${esc(`Remove ${def.name} from ${deck.name}`)}">✕</button>`}
+    : `<button type="button" class="s-btn s-btn-sm deck-context-remove" data-deck-remove="${EscapeHtml(deck.id)}" aria-label="${EscapeHtml(`Remove ${def.name} from ${deck.name}`)}">✕</button>`}
     </div>`).join('');
-  const options = addable.map((deck) => `<option value="${esc(deck.id)}">${esc(deck.name)}</option>`).join('');
+  const options = addable.map((deck) => `<option value="${EscapeHtml(deck.id)}">${EscapeHtml(deck.name)}</option>`).join('');
   list.innerHTML = `${rows || '<p class="studio-muted deck-context-empty">Not in any deck yet.</p>'}
-    <select class="deck-context-add" aria-label="${esc(`Add ${def.name} to a deck`)}" ${addable.length ? '' : 'disabled'}><option value="">${addable.length ? 'Add to deck…' : 'No other deck to add to'}</option>${options}</select>`;
+    <select class="deck-context-add" aria-label="${EscapeHtml(`Add ${def.name} to a deck`)}" ${addable.length ? '' : 'disabled'}><option value="">${addable.length ? 'Add to deck…' : 'No other deck to add to'}</option>${options}</select>`;
   // Same commit as the Deck lists panel: one undo step, the draft, then every view and the panel.
   const commit = (next, message) => {
     PushHistory();
@@ -2860,20 +2847,20 @@ const CATEGORY_KEYS = Object.freeze([...SCHOOL_CATEGORIES, ...CARD_KINDS]);
 function categoryWeight(scoring, key) {
   scoring.categories ||= {};
   // A category the table lacks starts at the repo's weight (Hybrid +10), not at 0.
-  scoring.categories[key] ||= clone(state.repoScoring?.categories?.[key] || { weight: 0, multiplier: false });
+  scoring.categories[key] ||= Clone(state.repoScoring?.categories?.[key] || { weight: 0, multiplier: false });
   return scoring.categories[key];
 }
 
 // "multiply instead" switch for category, keyword and multiplier-tag rows: off adds the number flat, on multiplies.
 function multControlHtml(entry) {
   if (!entry.mult) return '';
-  return `<label class="weight-per-label weight-mult-label" title="Off: add the number as flat points. On: use it as a multiplier of the card's positive score."><input type="checkbox" class="weight-mult" ${entry.mult.value ? 'checked' : ''} aria-label="${esc(`${entry.label} is a multiplier`)}" /> multiply instead</label>`;
+  return `<label class="weight-per-label weight-mult-label" title="Off: add the number as flat points. On: use it as a multiplier of the card's positive score."><input type="checkbox" class="weight-mult" ${entry.mult.value ? 'checked' : ''} aria-label="${EscapeHtml(`${entry.label} is a multiplier`)}" /> multiply instead</label>`;
 }
 
 // "surcharge" switch for upgrade tags, keywords, categories, weighted tags and multi-effect bonus: off disables the CP surcharge (0 pts).
 function surchargeControlHtml(entry) {
   if (!entry.surcharge) return '';
-  return `<label class="weight-per-label weight-surcharge-label" title="On: apply this CP surcharge. Off: disable it (0 CP)."><input type="checkbox" class="weight-surcharge" ${entry.surcharge.value ? 'checked' : ''} aria-label="${esc(`${entry.label} surcharge enabled`)}" /> surcharge</label>`;
+  return `<label class="weight-per-label weight-surcharge-label" title="On: apply this CP surcharge. Off: disable it (0 CP)."><input type="checkbox" class="weight-surcharge" ${entry.surcharge.value ? 'checked' : ''} aria-label="${EscapeHtml(`${entry.label} surcharge enabled`)}" /> surcharge</label>`;
 }
 
 // The values a tag's per can take: score once per action, or once per hit.
@@ -2885,17 +2872,17 @@ function perControlHtml(entry) {
   const label = `${entry.label} per`;
   if (entry.per.options) {
     const options = [...new Set([...entry.per.options, entry.per.value])];
-    return `<label class="weight-per-label"><select class="weight-per" aria-label="${esc(label)}">${options.map((option) => `<option value="${esc(option)}" ${option === entry.per.value ? 'selected' : ''}>${esc(option)}</option>`).join('')}</select></label>`;
+    return `<label class="weight-per-label"><select class="weight-per" aria-label="${EscapeHtml(label)}">${options.map((option) => `<option value="${EscapeHtml(option)}" ${option === entry.per.value ? 'selected' : ''}>${EscapeHtml(option)}</option>`).join('')}</select></label>`;
   }
-  return `<label class="weight-per-label"><input type="number" class="weight-per" min="1" step="1" value="${esc(SafeNum(entry.per.value, 1))}" aria-label="${esc(label)}" /></label>`;
+  return `<label class="weight-per-label"><input type="number" class="weight-per" min="1" step="1" value="${EscapeHtml(SafeNum(entry.per.value, 1))}" aria-label="${EscapeHtml(label)}" /></label>`;
 }
 
 // Weight edits are staged (owner, 2026-11-23): they change only the pending copy, so nothing rescores or
 // redraws until Apply. Apply is one undo step; Discard drops the pending copy.
 function applyWeightEdit(apply) {
   // Rebase on the applied config as it is now (an undo or A/B load may have changed it), then edit.
-  state.pendingScoring = stagedScoring() || clone(state.scoring);
-  state.pendingBase = clone(state.scoring);
+  state.pendingScoring = stagedScoring() || Clone(state.scoring);
+  state.pendingBase = Clone(state.scoring);
   withScoring(state.pendingScoring, apply);
   updateWeightsToolbar();
   SaveDraft({ autoName: false });
@@ -2954,8 +2941,8 @@ function stageWholeScoring(incoming, sourceName) {
   const errors = ValidateScoringConfig(scoring);
   if (errors.length) throw new Error(errors.join(' '));
   // A config saved before convention names gets the repo's naming tables and loses the retired word tables.
-  state.pendingScoring = RefreshRestoredNaming(clone(scoring), state.repoScoring);
-  state.pendingBase = clone(state.scoring);
+  state.pendingScoring = RefreshRestoredNaming(Clone(scoring), state.repoScoring);
+  state.pendingBase = Clone(state.scoring);
   document.querySelector('.studio-tab[data-tab="weights"]')?.click();
   renderWeights({ shifts: false });
   SaveDraft({ autoName: false });
@@ -3008,7 +2995,7 @@ function renderNamingLimitGroup(container, query) {
   rememberSection(group);
   const stage = (fn) => {
     applyWeightEdit(() => {
-      const card = ((state.scoring.naming ||= clone(shippedScoring.naming)).card ||= {});
+      const card = ((state.scoring.naming ||= Clone(shippedScoring.naming)).card ||= {});
       fn(card);
     });
     draw();
@@ -3019,9 +3006,9 @@ function renderNamingLimitGroup(container, query) {
     const pending = JSON.stringify(limit) !== JSON.stringify(appliedLimit());
     group.classList.toggle('is-pending', pending);
     group.innerHTML = `<summary class="section-head"><h3>Naming</h3></summary>
-      <div class="weight-row naming-limit-row${pending ? ' is-pending' : ''}"><span>Name length</span><span class="weight-sentence"><input type="number" class="weight-input naming-max-chars" min="1" step="1" value="${Number.isFinite(limit?.maxChars) ? esc(limit.maxChars) : ''}" placeholder="none" aria-label="Most characters in a card name" /><span class="weight-words">characters max</span></span>
+      <div class="weight-row naming-limit-row${pending ? ' is-pending' : ''}"><span>Name length</span><span class="weight-sentence"><input type="number" class="weight-input naming-max-chars" min="1" step="1" value="${Number.isFinite(limit?.maxChars) ? EscapeHtml(limit.maxChars) : ''}" placeholder="none" aria-label="Most characters in a card name" /><span class="weight-words">characters max</span></span>
       <div class="weight-example">Too long: drop parts from the bottom of this list until the name fits. Base, rank and upgrade always stay. Empty: no limit.</div></div>
-      <ol class="naming-keep-list">${keep.map((part, i) => `<li class="naming-keep-item" data-part="${esc(part)}"><span>${esc(NAME_PART_LABELS[part] || part)}</span><button type="button" class="naming-keep-move" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="${esc(`Move ${part} up`)}">↑</button><button type="button" class="naming-keep-move" data-dir="1" ${i === keep.length - 1 ? 'disabled' : ''} aria-label="${esc(`Move ${part} down`)}">↓</button></li>`).join('')}</ol>`;
+      <ol class="naming-keep-list">${keep.map((part, i) => `<li class="naming-keep-item" data-part="${EscapeHtml(part)}"><span>${EscapeHtml(NAME_PART_LABELS[part] || part)}</span><button type="button" class="naming-keep-move" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="${EscapeHtml(`Move ${part} up`)}">↑</button><button type="button" class="naming-keep-move" data-dir="1" ${i === keep.length - 1 ? 'disabled' : ''} aria-label="${EscapeHtml(`Move ${part} down`)}">↓</button></li>`).join('')}</ol>`;
     group.querySelector('.naming-max-chars').addEventListener('change', (e) => {
       const raw = e.target.value.trim();
       const n = Math.round(Number(raw));
@@ -3059,7 +3046,7 @@ function renderItemCardPreview(entry, container, level = 'inspect', { preferEntr
   if (preferEntry) {
     piece = livePieceFromEntry(entry);
     for (const key of ['props', 'tags', 'passives', 'triggers', 'mods']) {
-      if (entry[key] != null) piece[key] = clone(entry[key]);
+      if (entry[key] != null) piece[key] = Clone(entry[key]);
     }
   } else if (entry.kind === 'relic' && studioRegistries.relics.has(entry.id)) {
     piece = { ...studioRegistries.relics.get(entry.id), name: entry.name, rarity: entry.rarity };
@@ -3091,7 +3078,7 @@ function withRebalancePreviewRegistry(action) {
 function renderRebalancePreview({ target, original, candidate, beforeElement, afterElement }) {
   if (!original) { beforeElement.replaceChildren(); afterElement.replaceChildren(); return null; }
   return withRebalancePreviewRegistry(() => {
-    const before = clone(original), after = clone(candidate || original);
+    const before = Clone(original), after = Clone(candidate || original);
     if (target === 'items') {
       renderItemCardPreview(before, beforeElement, 'inspect', { preferEntry: true });
       renderItemCardPreview(after, afterElement, 'inspect', { preferEntry: true });
@@ -3245,7 +3232,7 @@ function renderItemsGrid() {
       : entry.kind === 'armour'
         ? `${entry.gearGroup || 'armour'} · P${entry.poise}`
         : 'relic';
-    meta.innerHTML = `<span class="item-kind-pill">${esc(sub)}</span><span>CP <strong>${esc(sc.cp)}</strong> · ${esc(RankName(sc.rank))}</span>`;
+    meta.innerHTML = `<span class="item-kind-pill">${EscapeHtml(sub)}</span><span>CP <strong>${EscapeHtml(sc.cp)}</strong> · ${EscapeHtml(RankName(sc.rank))}</span>`;
     tile.appendChild(meta);
 
     tile.addEventListener('click', () => selectStudioItem(entry.key));
@@ -3306,7 +3293,7 @@ function renderItemInspector() {
     rangeWrap.classList.remove('hidden');
     poiseWrap.classList.add('hidden');
     typeLabel.textContent = 'Weapon Type';
-    typeSel.innerHTML = Object.entries(GEAR_TYPES.weaponTypes || {}).map(([id, row]) => `<option value="${esc(id)}" ${entry.gearType === id ? 'selected' : ''}>${esc(row.label || id)} (Poise ${row.poiseDamage ?? 1})</option>`).join('');
+    typeSel.innerHTML = Object.entries(GEAR_TYPES.weaponTypes || {}).map(([id, row]) => `<option value="${EscapeHtml(id)}" ${entry.gearType === id ? 'selected' : ''}>${EscapeHtml(row.label || id)} (Poise ${row.poiseDamage ?? 1})</option>`).join('');
     document.getElementById('item-edit-poise-dmg').value = String(entry.poiseDamage ?? 1);
     document.getElementById('item-edit-range').value = entry.range || 'melee';
   } else if (entry.kind === 'armour') {
@@ -3315,7 +3302,7 @@ function renderItemInspector() {
     rangeWrap.classList.add('hidden');
     poiseWrap.classList.remove('hidden');
     typeLabel.textContent = 'Armour Group';
-    typeSel.innerHTML = Object.entries(GEAR_TYPES.armourGroups || {}).map(([id, row]) => `<option value="${esc(id)}" ${entry.gearGroup === id ? 'selected' : ''}>${esc(row.label || id)}</option>`).join('');
+    typeSel.innerHTML = Object.entries(GEAR_TYPES.armourGroups || {}).map(([id, row]) => `<option value="${EscapeHtml(id)}" ${entry.gearGroup === id ? 'selected' : ''}>${EscapeHtml(row.label || id)}</option>`).join('');
     document.getElementById('item-edit-poise').value = String(entry.poise ?? 0);
   } else {
     typeWrap.classList.add('hidden');
@@ -3328,14 +3315,14 @@ function renderItemInspector() {
   const baseList = document.getElementById('item-type-base-list');
   const baseMods = typeModsForEntry(entry);
   if (entry.kind === 'relic') {
-    const props = (entry.props || []).map((p) => `<span class="item-base-chip">Property: ${esc(p)}</span>`).join('');
+    const props = (entry.props || []).map((p) => `<span class="item-base-chip">Property: ${EscapeHtml(p)}</span>`).join('');
     baseList.innerHTML = props || '<span class="studio-muted">Passive / trigger relic</span>';
   } else {
     baseList.innerHTML = baseMods.length
       ? baseMods.map((raw) => {
         const info = describeItemMod(raw, state.scoring);
         const cls = info.pts > 0 ? 'pos' : info.pts < 0 ? 'neg' : 'zero';
-        return `<span class="item-base-chip">Base: ${esc(info.label)} (${esc(raw)}) <span class="feature-score ${cls}">${info.pts >= 0 ? `+${info.pts}` : info.pts}</span></span>`;
+        return `<span class="item-base-chip">Base: ${EscapeHtml(info.label)} (${EscapeHtml(raw)}) <span class="feature-score ${cls}">${info.pts >= 0 ? `+${info.pts}` : info.pts}</span></span>`;
       }).join('')
       : '<span class="studio-muted">No inherited type/group traits</span>';
   }
@@ -3351,9 +3338,9 @@ function renderItemInspector() {
     const row = document.createElement('div');
     row.className = 'feature-chip';
     row.innerHTML = `
-      <span class="fc-title"><strong>${esc(info.label)}</strong> <span class="studio-muted">${esc(info.key)}</span></span>
+      <span class="fc-title"><strong>${EscapeHtml(info.label)}</strong> <span class="studio-muted">${EscapeHtml(info.key)}</span></span>
       <span class="feature-score ${cls}">${info.pts >= 0 ? `+${info.pts}` : info.pts} pts</span>
-      <input type="number" class="fc-num" data-item-mod-idx="${idx}" value="${esc(info.value)}" step="1" aria-label="${esc(info.label)} value" />
+      <input type="number" class="fc-num" data-item-mod-idx="${idx}" value="${EscapeHtml(info.value)}" step="1" aria-label="${EscapeHtml(info.label)} value" />
       <button type="button" class="s-btn s-btn-sm s-btn-warn" data-item-mod-del="${idx}" title="Remove trait">×</button>`;
     activeTraits.appendChild(row);
   });
@@ -3372,7 +3359,7 @@ function renderItemInspector() {
     ? entries.map(([k, v]) => {
       const r = Math.round(v * 10) / 10;
       const cls = r > 0 ? 'pos' : r < 0 ? 'neg' : 'zero';
-      return `<div class="score-part-row"><span>${esc(k)}</span><strong class="feature-score ${cls}">${r >= 0 ? `+${r}` : r}</strong></div>`;
+      return `<div class="score-part-row"><span>${EscapeHtml(k)}</span><strong class="feature-score ${cls}">${r >= 0 ? `+${r}` : r}</strong></div>`;
     }).join('')
     : '<div class="studio-muted">No scored parts (raw 0).</div>';
 }
@@ -3439,10 +3426,10 @@ function renderCardArtFields(container, def) {
     const name = layer.name || layer.id;
     const opacity = SafeNum(layer.opacity, 100);
     return `<div class="art-context-row${layer.enabled === false ? ' is-off' : ''}" data-layer-idx="${idx}">
-      <span class="art-context-name" title="${esc(name)}">${esc(name)}</span>
-      <label class="art-context-show"><input type="checkbox" data-l-enabled="${idx}" ${layer.enabled !== false ? 'checked' : ''} aria-label="${esc(`Show ${name}`)}" /> Show</label>
-      <button type="button" class="s-btn s-btn-sm art-context-edit" data-layer-edit="${idx}" aria-label="${esc(`Edit ${name} in the layer list`)}">Edit</button>
-      <label class="art-context-opacity"><input type="range" data-l-num="opacity" data-l-idx="${idx}" min="0" max="100" value="${esc(opacity)}" aria-label="${esc(`${name} opacity`)}" /><span class="opacity-val">${esc(opacity)}%</span></label>
+      <span class="art-context-name" title="${EscapeHtml(name)}">${EscapeHtml(name)}</span>
+      <label class="art-context-show"><input type="checkbox" data-l-enabled="${idx}" ${layer.enabled !== false ? 'checked' : ''} aria-label="${EscapeHtml(`Show ${name}`)}" /> Show</label>
+      <button type="button" class="s-btn s-btn-sm art-context-edit" data-layer-edit="${idx}" aria-label="${EscapeHtml(`Edit ${name} in the layer list`)}">Edit</button>
+      <label class="art-context-opacity"><input type="range" data-l-num="opacity" data-l-idx="${idx}" min="0" max="100" value="${EscapeHtml(opacity)}" aria-label="${EscapeHtml(`${name} opacity`)}" /><span class="opacity-val">${EscapeHtml(opacity)}%</span></label>
     </div>`;
   }).join('');
   // Listeners live on this list, which every render replaces, so they never pile up on the column.
@@ -3596,15 +3583,15 @@ function renderArtTab() {
       ? `
         <label>SVG Motif
           <select data-l-field="motif" data-l-idx="${idx}">
-            ${ITEM_MOTIF_OPTIONS.map((m) => `<option value="${esc(m)}" ${(layer.motif || '') === m ? 'selected' : ''}>${m || '(none)'}</option>`).join('')}
+            ${ITEM_MOTIF_OPTIONS.map((m) => `<option value="${EscapeHtml(m)}" ${(layer.motif || '') === m ? 'selected' : ''}>${m || '(none)'}</option>`).join('')}
           </select>
         </label>
-        <label>Tint Color <input type="text" data-l-field="color" data-l-idx="${idx}" value="${esc(layer.color || '#c9a227')}" placeholder="#c9a227" /></label>
-        <label>Glow Color <input type="text" data-l-field="glow" data-l-idx="${idx}" value="${esc(layer.glow || '')}" placeholder="optional #hex" /></label>`
+        <label>Tint Color <input type="text" data-l-field="color" data-l-idx="${idx}" value="${EscapeHtml(layer.color || '#c9a227')}" placeholder="#c9a227" /></label>
+        <label>Glow Color <input type="text" data-l-field="glow" data-l-idx="${idx}" value="${EscapeHtml(layer.glow || '')}" placeholder="optional #hex" /></label>`
       : '';
     el.innerHTML = `
       <div class="layer-card-head">
-        <strong>#${idx + 1} · ${esc(layer.name || layer.id)}</strong>
+        <strong>#${idx + 1} · ${EscapeHtml(layer.name || layer.id)}</strong>
         <div>
           <label class="studio-toggle"><input type="checkbox" data-l-enabled="${idx}" ${layer.enabled !== false ? 'checked' : ''} /> On</label>
           <button class="s-btn s-btn-sm" data-l-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
@@ -3614,14 +3601,14 @@ function renderArtTab() {
       </div>
       <div class="layer-grid">
         ${kindsHtml}
-        <label>Name <input type="text" data-l-field="name" data-l-idx="${idx}" value="${esc(layer.name)}" /></label>
+        <label>Name <input type="text" data-l-field="name" data-l-idx="${idx}" value="${EscapeHtml(layer.name)}" /></label>
         <label>Match Rule
           <select data-l-field="matchKind" data-l-idx="${idx}">
             ${matchOptions.map(([val, lbl]) => `<option value="${val}" ${layer.matchKind === val ? 'selected' : ''}>${lbl}</option>`).join('')}
           </select>
         </label>
-        <label>Match Value <input type="text" data-l-field="matchValue" data-l-idx="${idx}" value="${esc(layer.matchValue)}" placeholder="${isItems ? 'e.g. hitBurn,statPoise or weaponPoise>=3' : 'e.g. school:fire'}" /></label>
-        <label>PNG Asset ID <input type="text" data-l-field="assetId" data-l-idx="${idx}" value="${esc(layer.assetId)}" placeholder="click thumbnail →" /></label>
+        <label>Match Value <input type="text" data-l-field="matchValue" data-l-idx="${idx}" value="${EscapeHtml(layer.matchValue)}" placeholder="${isItems ? 'e.g. hitBurn,statPoise or weaponPoise>=3' : 'e.g. school:fire'}" /></label>
+        <label>PNG Asset ID <input type="text" data-l-field="assetId" data-l-idx="${idx}" value="${EscapeHtml(layer.assetId)}" placeholder="click thumbnail →" /></label>
         <label>Mode
           <select data-l-field="mode" data-l-idx="${idx}">
             ${modeOptions.map(([val, lbl]) => `<option value="${val}" ${layer.mode === val ? 'selected' : ''}>${lbl}</option>`).join('')}
@@ -3633,11 +3620,11 @@ function renderArtTab() {
           </select>
         </label>
         ${extraItemFields}
-        <label>X % <input type="number" data-l-num="x" data-l-idx="${idx}" min="0" max="100" value="${esc(SafeNum(layer.x, 50))}" /></label>
-        <label>Y % <input type="number" data-l-num="y" data-l-idx="${idx}" min="0" max="100" value="${esc(SafeNum(layer.y, 50))}" /></label>
-        <label>Scale % <input type="number" data-l-num="scale" data-l-idx="${idx}" min="10" max="150" value="${esc(SafeNum(layer.scale, 80))}" /></label>
-        <label>Z-Index <input type="number" data-l-num="zIndex" data-l-idx="${idx}" value="${esc(SafeNum(layer.zIndex, 1))}" /></label>
-        <label style="grid-column: span 2;"><span style="white-space:nowrap;">Opacity (<span class="opacity-val">${esc(SafeNum(layer.opacity, 100))}%</span>)</span><input type="range" data-l-num="opacity" data-l-idx="${idx}" min="0" max="100" value="${esc(SafeNum(layer.opacity, 100))}" /></label>
+        <label>X % <input type="number" data-l-num="x" data-l-idx="${idx}" min="0" max="100" value="${EscapeHtml(SafeNum(layer.x, 50))}" /></label>
+        <label>Y % <input type="number" data-l-num="y" data-l-idx="${idx}" min="0" max="100" value="${EscapeHtml(SafeNum(layer.y, 50))}" /></label>
+        <label>Scale % <input type="number" data-l-num="scale" data-l-idx="${idx}" min="10" max="150" value="${EscapeHtml(SafeNum(layer.scale, 80))}" /></label>
+        <label>Z-Index <input type="number" data-l-num="zIndex" data-l-idx="${idx}" value="${EscapeHtml(SafeNum(layer.zIndex, 1))}" /></label>
+        <label style="grid-column: span 2;"><span style="white-space:nowrap;">Opacity (<span class="opacity-val">${EscapeHtml(SafeNum(layer.opacity, 100))}%</span>)</span><input type="range" data-l-num="opacity" data-l-idx="${idx}" min="0" max="100" value="${EscapeHtml(SafeNum(layer.opacity, 100))}" /></label>
       </div>`;
     list.appendChild(el);
   });
@@ -3650,7 +3637,7 @@ function renderArtTab() {
     const t = document.createElement('div');
     t.className = 'asset-thumb';
     t.title = `${a.id} — ${a.name} (click to assign to selected layer #${selIdx + 1})`;
-    t.innerHTML = `<img src="${esc(a.path)}" loading="lazy" alt="" /><div title="${esc(a.id)}">${esc(a.id)}</div>`;
+    t.innerHTML = `<img src="${EscapeHtml(a.path)}" loading="lazy" alt="" /><div title="${EscapeHtml(a.id)}">${EscapeHtml(a.id)}</div>`;
     t.addEventListener('click', () => {
       const targetLayer = layers[activeArtLayerIdx()] || layers[0];
       if (!targetLayer) return;
@@ -3713,7 +3700,7 @@ function startSandboxCombat() {
     combat,
     classId,
     enemyId,
-    appliedScoring: clone(state.scoring),
+    appliedScoring: Clone(state.scoring),
     customCardId: liveId,
     log: [`Combat started: ${classId} vs ${registries.enemies.get(enemyId)?.name || enemyId}. Injected "${activeCard?.name || 'none'}" into opening hand.`],
   };
@@ -3737,7 +3724,7 @@ function renderSandbox() {
   const pPoise = p.persistentPoise;
   const pBonus = pPoise?.barrierBonus || 0;
   document.getElementById('sandbox-player-panel').innerHTML = `
-    <h4>Player (${esc(state.sandbox.classId)})</h4>
+    <h4>Player (${EscapeHtml(state.sandbox.classId)})</h4>
     <div class="stat-line">
       <span>HP: <strong>${p.hp}/${p.maxHp}</strong>${pWardHp > 0 ? ` <span class="sandbox-ward-hp">+${pWardHp} Ward</span>` : ''}</span>
       <span>Block: <strong>${p.block || 0}</strong></span>
@@ -3745,19 +3732,19 @@ function renderSandbox() {
       <span>SP: <strong>${p.stamina ?? p.energy ?? 0}</strong></span>
       <span>MP: <strong>${p.mana ?? 0}</strong></span>
     </div>
-    <div class="studio-muted">Statuses: ${esc(fmtStatuses(p))}</div>
+    <div class="studio-muted">Statuses: ${EscapeHtml(fmtStatuses(p))}</div>
   `;
 
   const eWardHp = e ? EffectiveWardHp(combat, e) : 0;
   const eBonus = e?.persistentPoise?.barrierBonus || 0;
   document.getElementById('sandbox-enemy-panel').innerHTML = e ? `
-    <h4>${esc(e.name || e.enemyId)} ${e.hp <= 0 ? '(DEFEATED)' : ''}</h4>
+    <h4>${EscapeHtml(e.name || e.enemyId)} ${e.hp <= 0 ? '(DEFEATED)' : ''}</h4>
     <div class="stat-line">
       <span>HP: <strong>${e.hp}/${e.maxHp}</strong>${eWardHp > 0 ? ` <span class="sandbox-ward-hp">+${eWardHp} Ward</span>` : ''}</span>
       <span>Block: <strong>${e.block || 0}</strong></span>
       <span>Poise: <strong>${e.persistentPoise?.value ?? e.poiseMeter?.current ?? 0}/${e.persistentPoise?.max ?? e.poiseMeter?.max ?? 0}</strong>${eBonus > 0 ? ` <span class="sandbox-poise-bonus">(+${eBonus} Bonus)</span>` : ''}</span>
     </div>
-    <div class="studio-muted">Statuses: ${esc(fmtStatuses(e))}</div>
+    <div class="studio-muted">Statuses: ${EscapeHtml(fmtStatuses(e))}</div>
   ` : '<div class="studio-muted">No enemies remaining.</div>';
 
   const handEl = document.getElementById('sandbox-hand');
@@ -3781,7 +3768,7 @@ function renderSandbox() {
     } catch { /* fallback */ }
     const foot = document.createElement('div');
     foot.className = 'studio-card-meta';
-    foot.innerHTML = `<div class="studio-card-meta-row"><span>${inst.instanceId === 'studio-test-card' ? '★ Edited Card' : esc(def.name)}</span><span class="cp-chip">${esc(costLabel)}</span></div>`;
+    foot.innerHTML = `<div class="studio-card-meta-row"><span>${inst.instanceId === 'studio-test-card' ? '★ Edited Card' : EscapeHtml(def.name)}</span><span class="cp-chip">${EscapeHtml(costLabel)}</span></div>`;
     wrap.appendChild(foot);
     wrap.addEventListener('click', () => {
       try {
@@ -3809,7 +3796,7 @@ function renderSandbox() {
     handEl.appendChild(wrap);
   }
 
-  document.getElementById('sandbox-log').innerHTML = log.slice(0, 20).map((line) => `<div>${esc(line)}</div>`).join('');
+  document.getElementById('sandbox-log').innerHTML = log.slice(0, 20).map((line) => `<div>${EscapeHtml(line)}</div>`).join('');
 }
 
 // ---------------------------------------------------------------------------
@@ -3837,8 +3824,8 @@ async function loadFromRepo(customPath = state.repoPath) {
   SetCardsLoading(true, 'Loading cards…', isLocalServer ? 'Reading repository configuration…' : 'Preparing card pool and scoring…');
   if (!isLocalServer) {
     await NextPaint();
-    state.repoScoring = clone(shippedScoring);
-    state.scoring = clone(shippedScoring);
+    state.repoScoring = Clone(shippedScoring);
+    state.scoring = Clone(shippedScoring);
     recomputeBaselineRanks();
     SyncAllViews();
     return true;
@@ -3848,20 +3835,20 @@ async function loadFromRepo(customPath = state.repoPath) {
     const data = await r.json();
     if (!data.ok) throw new Error(data.error || 'Failed to read repo config.');
     if (data.scoring) {
-      state.repoScoring = clone(data.scoring);
-      state.scoring = clone(data.scoring);
+      state.repoScoring = Clone(data.scoring);
+      state.scoring = Clone(data.scoring);
     }
     if (data.artLayers?.layers) {
-      state.artLayers = clone(data.artLayers);
-      state.repoArtLayers = clone(data.artLayers);
+      state.artLayers = Clone(data.artLayers);
+      state.repoArtLayers = Clone(data.artLayers);
     }
     if (data.itemArtLayers?.layers) {
-      state.itemArtLayers = clone(data.itemArtLayers);
-      state.repoItemArtLayers = clone(data.itemArtLayers);
+      state.itemArtLayers = Clone(data.itemArtLayers);
+      state.repoItemArtLayers = Clone(data.itemArtLayers);
     }
     if (data.customDecks && typeof data.customDecks === 'object') {
-      if (Array.isArray(data.customDecks.customClasses)) state.customClasses = clone(data.customDecks.customClasses);
-      if (Array.isArray(data.customDecks.customDecks)) state.customDecks = clone(data.customDecks.customDecks);
+      if (Array.isArray(data.customDecks.customClasses)) state.customClasses = Clone(data.customDecks.customClasses);
+      if (Array.isArray(data.customDecks.customDecks)) state.customDecks = Clone(data.customDecks.customDecks);
     }
     state.repoPath = data.scoringPath;
     localStorage.setItem(PATH_STORAGE_KEY, state.repoPath);
@@ -3899,7 +3886,7 @@ function renderRankShiftList(shifts = rankShifts(), countId = 'export-modal-shif
   const list = document.getElementById(listId);
   const shown = shifts.slice(0, RANK_SHIFT_LIST_LIMIT).map((shift) => {
     const direction = shift.now > shift.before ? 'shift-up' : 'shift-down';
-    return `<li><span>${esc(shift.card.name)}</span><span class="${direction}">${esc(RankName(shift.before))} → ${esc(RankName(shift.now))}</span></li>`;
+    return `<li><span>${EscapeHtml(shift.card.name)}</span><span class="${direction}">${EscapeHtml(RankName(shift.before))} → ${EscapeHtml(RankName(shift.now))}</span></li>`;
   });
   const hidden = shifts.length - RANK_SHIFT_LIST_LIMIT;
   if (hidden > 0) shown.push(`<li class="studio-muted">+${hidden} more</li>`);
@@ -3935,7 +3922,7 @@ async function writeScoringToGame(path, doneNote = 'Exported') {
     const r = await fetch('/__studio/scoring', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, scoring: SplitSavedConfig(state.scoring).scoring, rebuild: true }) });
     const data = await r.json();
     if (!data.ok) throw new Error(data.error);
-    state.repoScoring = clone(state.scoring);
+    state.repoScoring = Clone(state.scoring);
     recomputeBaselineRanks();
     SyncAllViews();
     WriteDraftNow();
@@ -4066,7 +4053,7 @@ function discardSummaryHtml() {
     `${cardsEdited} edited or new card(s)`,
     ArtLayersChanged() ? 'Art layer changes' : 'No art layer changes',
   ];
-  return `<ul>${lines.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>`;
+  return `<ul>${lines.map((line) => `<li>${EscapeHtml(line)}</li>`).join('')}</ul>`;
 }
 
 async function revertToRepo() {
@@ -4085,12 +4072,12 @@ async function revertToRepo() {
   state.redoStack = [];
   UpdateUndoButtons();
   // Revert to the last loaded repo copy first, so a failed reload (server offline) still reverts.
-  state.scoring = clone(state.repoScoring);
-  state.artLayers = clone(state.repoArtLayers);
-  state.itemArtLayers = clone(state.repoItemArtLayers);
+  state.scoring = Clone(state.repoScoring);
+  state.artLayers = Clone(state.repoArtLayers);
+  state.itemArtLayers = Clone(state.repoItemArtLayers);
   const reloaded = await loadFromRepo(state.repoPath);
-  state.artLayers = clone(state.repoArtLayers);
-  state.itemArtLayers = clone(state.repoItemArtLayers);
+  state.artLayers = Clone(state.repoArtLayers);
+  state.itemArtLayers = Clone(state.repoItemArtLayers);
   SyncAllViews();
   // Keeps the revert as a draft when it differs from the Studio save files; refreshes status.
   WriteDraftNow();
@@ -4117,14 +4104,13 @@ function populateRankFilter() {
   sel.value = prev || 'all';
 }
 
-const capitalise = (text) => (text ? text[0].toUpperCase() + text.slice(1) : text);
 
 // Fills a select with the values that actually occur, keeping the current choice when it still exists.
 function fillSelect(select, values, allLabel = null) {
   const previous = select.value;
   select.innerHTML = '';
   if (allLabel) select.append(new Option(allLabel, 'all'));
-  for (const value of values) select.append(new Option(capitalise(value), value));
+  for (const value of values) select.append(new Option(Capitalise(value), value));
   const keep = previous === 'all' ? Boolean(allLabel) : values.includes(previous);
   select.value = keep ? previous : (allLabel ? 'all' : values[0] ?? '');
 }
@@ -4719,7 +4705,7 @@ function wireEvents() {
     const src = selectedCardDef();
     if (!src) return;
     PushHistory();
-    const copy = NormalizeStudioCard({ ...clone(src), id: `custom.copy_${Date.now().toString(36)}`, name: `${src.name} (Copy)`, _custom: true, _edited: true, _autoName: true });
+    const copy = NormalizeStudioCard({ ...Clone(src), id: `custom.copy_${Date.now().toString(36)}`, name: `${src.name} (Copy)`, _custom: true, _edited: true, _autoName: true });
     state.cards.unshift(copy);
     renderCardsGrid();
     selectStudioCard(copy.id, SelectionOptions.Reveal);
@@ -4733,7 +4719,7 @@ function wireEvents() {
     const orig = registries.cards.get(state.cards[idx].id);
     if (!orig) return;
     PushHistory();
-    state.cards[idx] = clone(orig);
+    state.cards[idx] = Clone(orig);
     studioCardOverrides.delete(orig.id);
     studioCardOverrides.delete(`${LIVE_ID_PREFIX}${orig.id}`);
     if (state.scoring.overrides) delete state.scoring.overrides[orig.id];
@@ -5258,7 +5244,7 @@ function wireEvents() {
         const r = await fetch('/__studio/item-art-layers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ itemArtLayers: state.itemArtLayers }) });
         const data = await r.json();
         if (!data.ok) throw new Error(data.error);
-        state.repoItemArtLayers = clone(state.itemArtLayers);
+        state.repoItemArtLayers = Clone(state.itemArtLayers);
         WriteDraftNow();
         RefreshDirtyStatus();
         Toast(`Saved ${data.layerCount} item art layer(s) to ${data.path}`);
@@ -5266,7 +5252,7 @@ function wireEvents() {
         const r = await fetch('/__studio/art-layers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ artLayers: state.artLayers }) });
         const data = await r.json();
         if (!data.ok) throw new Error(data.error);
-        state.repoArtLayers = clone(state.artLayers);
+        state.repoArtLayers = Clone(state.artLayers);
         WriteDraftNow();
         RefreshDirtyStatus();
         Toast(`Saved ${data.layerCount} art layer(s) to ${data.path}`);
@@ -5285,14 +5271,14 @@ function wireEvents() {
 
   // Sandbox + A/B Testing
   const saveAB = (slot) => {
-    state.abSlots[slot] = clone(state.scoring);
+    state.abSlots[slot] = Clone(state.scoring);
     localStorage.setItem(AB_STORAGE_KEY, JSON.stringify({ A: state.abSlots.A, B: state.abSlots.B }));
     Toast(`Saved current weights → Slot ${slot}`);
   };
   const loadAB = (slot) => {
     if (!state.abSlots[slot]) { Toast(`Slot ${slot} is empty`); return; }
     PushHistory();
-    state.scoring = RefreshRestoredNaming(clone(state.abSlots[slot]), state.repoScoring);
+    state.scoring = RefreshRestoredNaming(Clone(state.abSlots[slot]), state.repoScoring);
     state.abSlots.activeLabel = `Slot ${slot}`;
     document.getElementById('ab-active-label').textContent = `Slot ${slot}`;
     SyncAllViews();
@@ -5392,7 +5378,7 @@ async function checkCardArt() {
 function buildCardList() {
   return registries.cards.all()
     .filter((c) => c && c.id && c.name && !c.ruleTemplate && (c.id.startsWith('core.') || c.id.startsWith('subclass.') || configuredCustomCardIds.has(c.id)))
-    .map((c) => clone(c))
+    .map((c) => Clone(c))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -5419,8 +5405,8 @@ async function boot() {
   state.defaultNameSet = DefaultNameSet(state.cards);
   loadStoredNameSets();
   selectStudioCard(state.cards[0]?.id, SelectionOptions.Deferred);
-  state.repoArtLayers = clone(state.artLayers);
-  state.repoItemArtLayers = clone(state.itemArtLayers);
+  state.repoArtLayers = Clone(state.artLayers);
+  state.repoItemArtLayers = Clone(state.itemArtLayers);
 
   try {
     const ab = JSON.parse(localStorage.getItem(AB_STORAGE_KEY) || 'null');
@@ -5440,7 +5426,7 @@ async function boot() {
     refreshDirtyStatus: RefreshDirtyStatus,
     toast: Toast,
     download: downloadJsonFile,
-    clone,
+    clone: Clone,
   });
   initSandboxEnemies();
   setupStudioMenubar();
@@ -5467,7 +5453,7 @@ async function boot() {
     },
     toast: Toast,
     normalizeStudioCard: NormalizeStudioCard,
-    deriveFaceFromDef: def => withRebalancePreviewRegistry(() => CardDefToFace(clone(def), state.scoring)),
+    deriveFaceFromDef: def => withRebalancePreviewRegistry(() => CardDefToFace(Clone(def), state.scoring)),
     renderRebalancePreview,
     prepareRebalanceCommit,
     getFilteredCards,
@@ -5567,12 +5553,12 @@ async function boot() {
       // A draft saved before a category existed takes the repo's weight for it (Hybrid +10 reaches old drafts).
       for (const [key, weight] of Object.entries(state.repoScoring.categories || {})) {
         if (key === 'rule' || state.scoring.categories?.[key]) continue;
-        (state.scoring.categories ||= {})[key] = clone(weight);
+        (state.scoring.categories ||= {})[key] = Clone(weight);
       }
       // Hydrate upgradeTags (Efficient, Improved, gearAttribute, etc.) on drafts saved before they existed.
       for (const [key, rule] of Object.entries(state.repoScoring.upgradeTags || {})) {
         if (key[0] === '$' || state.scoring.upgradeTags?.[key]) continue;
-        (state.scoring.upgradeTags ||= {})[key] = clone(rule);
+        (state.scoring.upgradeTags ||= {})[key] = Clone(rule);
       }
       if (state.repoScoring.items?.attributeBudgetCost !== undefined && state.scoring.items && state.scoring.items.attributeBudgetCost === undefined) {
         state.scoring.items.attributeBudgetCost = state.repoScoring.items.attributeBudgetCost;

@@ -3,9 +3,9 @@ import { state, StudioUi } from './studioState.js';
 import {
     BuildScoringDiff,
     PendingWeightCount,
-    studioCardOverrides,
     SyncAllViews,
 } from '../studio.js';
+import { studioCardOverrides } from './studioCore.js';
 import { SaveDraft } from './draft.js';
 
 export const DRAFT_STATUS_ID = 'draft-status';

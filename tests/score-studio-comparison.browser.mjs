@@ -10,7 +10,7 @@ import { RouteStudioPatches } from './helpers/score-studio-route-patch.mjs';
 import { scoring } from '../src/content/generated/scoring.js';
 import { GenerateSubclassCatalog } from '../src/model/subclassCardGenerator.js';
 // Test-only access to module bindings, appended to the module that boots the page.
-const comparisonPatches = [{ find: '\nboot()\n', append: `globalThis.__comparisonQa={capture:()=>JSON.parse(SnapshotState()),measure:(id)=>{const card=state.cards.find(row=>row.id===id),face=withRebalancePreviewRegistry(()=>CardDefToFace(clone(card),state.scoring)),raw=ScoreCard(face,state.scoring).raw;return {damage:face.dmg,cp:CombatPower(raw,card.rarity,state.scoring),rank:RankOf(CombatPower(raw,card.rarity,state.scoring),state.scoring)};},seed:(id)=>{state.baselineRanks[id]=3;(state.scoring.overrides ||= {})[id]={rank:4,rarity:'common'};}};` }];
+const comparisonPatches = [{ find: '\nboot()\n', append: `globalThis.__comparisonQa={capture:()=>JSON.parse(SnapshotState()),measure:(id)=>{const card=state.cards.find(row=>row.id===id),face=withRebalancePreviewRegistry(()=>CardDefToFace(Clone(card),state.scoring)),raw=ScoreCard(face,state.scoring).raw;return {damage:face.dmg,cp:CombatPower(raw,card.rarity,state.scoring),rank:RankOf(CombatPower(raw,card.rarity,state.scoring),state.scoring)};},seed:(id)=>{state.baselineRanks[id]=3;(state.scoring.overrides ||= {})[id]={rank:4,rarity:'common'};}};` }];
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 // Browser plugin not available; use private Playwright contexts with shipped weights.
 const targetRank = 3;

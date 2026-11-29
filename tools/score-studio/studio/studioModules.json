@@ -8,6 +8,12 @@
       "$note": "Shared state: the edited content (state) and the reassignable page handles (StudioUi). No listeners."
     },
     {
+      "id": "core",
+      "path": "./studioCore.js",
+      "enabled": true,
+      "$note": "The game registries the studio scores against, its card overrides, and the shared helpers (Clone, EscapeHtml, SafeNum, Capitalise). No listeners."
+    },
+    {
       "id": "toast",
       "path": "./toast.js",
       "enabled": true,

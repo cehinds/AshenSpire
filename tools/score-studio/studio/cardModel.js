@@ -15,12 +15,14 @@ import {
 import { CardDefinitionToScoreFace } from '../../../src/model/cardUpgradeCp.js';
 import { state } from './studioState.js';
 import {
-    NamingScoring,
-    ProjectEditedCard,
     SafeNum,
     studioCardOverrides,
     studioRegistries,
     UNLOCK_META,
+} from './studioCore.js';
+import {
+    NamingScoring,
+    ProjectEditedCard,
 } from '../studio.js';
 
 export const REF_CLASSES = Object.freeze([
