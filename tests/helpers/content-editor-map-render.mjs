@@ -55,7 +55,8 @@ function mapContext(entryValue, changes)
     return {
         path: '',
         onChange: (value) => changes.push(value),
-        refresh: () => {},
+        refresh: () =>
+        {},
         listId: () => '',
         options: () => [],
         entryValue: () => entryValue,
