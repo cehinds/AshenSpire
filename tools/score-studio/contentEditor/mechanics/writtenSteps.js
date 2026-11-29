@@ -1,4 +1,4 @@
-// The save steps Write step wrote in this edit session and the ops it generated for each, so the
+// The save steps Write step wrote in this edit session, each as generated, so the
 // panel can tell an untouched step from one the owner edited. Kept in memory, never in the JSON.
 import {
     DropStep,
@@ -9,7 +9,7 @@ import {
 
 const KEY_JOINER = '#';
 
-function sameOps(first, second)
+function sameJson(first, second)
 {
     return JSON.stringify(first) === JSON.stringify(second);
 }
@@ -31,9 +31,9 @@ export class WrittenSteps
         return this.generated.has(this.Key(context));
     }
 
-    Record(context)
+    Record(context, step)
     {
-        this.generated.set(this.Key(context), structuredClone(context.change.ops));
+        this.generated.set(this.Key(context), structuredClone(step));
     }
 
     CurrentStep({ feature, change, templates, scope })
@@ -53,13 +53,14 @@ export class WrittenSteps
         }
     }
 
-    // True while the written step still holds exactly the ops Write step generated.
+    // True while the written step is exactly as Write step generated it: from, to, scope, ops
+    // and any other key.
     Untouched(context)
     {
         const current = this.CurrentStep(context);
         return this.Has(context)
             && Boolean(current)
-            && sameOps(current.ops, this.generated.get(this.Key(context)));
+            && sameJson(current, this.generated.get(this.Key(context)));
     }
 
     HandEdited(context)
@@ -71,7 +72,7 @@ export class WrittenSteps
     Stale(context)
     {
         return this.Has(context)
-            && !sameOps(context.change.ops, this.generated.get(this.Key(context)));
+            && !sameJson(context.change.ops, this.generated.get(this.Key(context)).ops);
     }
 
     // Writes the current edit's step, whole, in place of any step with the same from and to.
@@ -80,7 +81,7 @@ export class WrittenSteps
         const { feature, change, templates, scope } = context;
         const step = StepForChange(change, scope);
         WriteStep(feature, step, templates);
-        this.Record(context);
+        this.Record(context, step);
         return step;
     }
 

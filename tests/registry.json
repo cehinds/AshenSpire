@@ -7700,7 +7700,8 @@
         "with the JSON view open, a step Write step adds survives the next JSON edit": true,
         "a savedAt that is not a path is hand work and never throws": true,
         "the Saves panel shows one line on an error and the other panels still draw": true,
-        "a JSON edit never redraws the form; only a button click does": true
+        "a JSON edit never redraws the form; only a button click does": true,
+        "a written step whose scope was changed by hand counts as edited by hand": true
       }
     },
     "tests/content-editor-save.test.mjs": {

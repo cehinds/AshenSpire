@@ -891,3 +891,27 @@ test('a JSON edit never redraws the form; only a button click does', () =>
         restore();
     }
 });
+
+const OTHER_SCOPE = PARENT.migrations.scopes.find((scope) => scope !== SCOPE);
+
+test('a written step whose scope was changed by hand counts as edited by hand', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const { panels, entry } = wardPanels();
+        moveStacks(entry.Read(), NEW_SAVED_AT);
+        panels.saves.Write(entry);
+        entry.Read().migrations[0].scope = OTHER_SCOPE;
+        moveStacks(entry.Read(), NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL));
+        panels.Update();
+        const texts = textsOf(panels.host);
+        assert.ok(texts.includes(SAVES_TEXT.handEdited));
+        assert.ok(!texts.includes(SAVES_TEXT.rewriteButton));
+        assert.equal(entry.Read().migrations[0].scope, OTHER_SCOPE);
+    }
+    finally
+    {
+        restore();
+    }
+});
