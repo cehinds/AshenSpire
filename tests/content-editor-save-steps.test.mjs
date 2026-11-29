@@ -937,7 +937,7 @@ function heldProblems(panels, entry)
     return problems.Count();
 }
 
-test('a written step the edit moved past or undid holds Save until it is rewritten or removed', () =>
+test('a step the edit moved past or undid holds Save until it is rewritten or removed', () =>
 {
     const restore = installDom();
     try
