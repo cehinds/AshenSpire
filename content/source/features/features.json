@@ -73,6 +73,16 @@
       ]
     }
   },
+  "runtimeHistory": {
+    "$note": "How the game-config build keeps games/ashenspire/runtime-history.json. A feature's saved-model hash covers only these keys of each model field (and the field names), so rewording a label needs no modelVersion raise.",
+    "fileNote": "Runtime hashes whose saves still load (previousRuntimes) and the runtimes allowed to load them (hostRuntimes), plus each feature's saved-model fingerprint. The game-config build keeps this file; never edit it by hand.",
+    "addedNote": "Added by the game-config build when the runtime hash moved.",
+    "savedShapeKeys": [
+      "type",
+      "minimum",
+      "savedAt"
+    ]
+  },
   "problems": {
     "unknownTemplate": "{name} is not a template.",
     "templateCycle": "Template {name} extends itself.",
@@ -101,6 +111,13 @@
     "renameParentsDiffer": "A rename must stay in one place: {from} and {to} sit in different objects.",
     "renameTargetTaken": "The saved {to} of {feature} already holds a value, so {from} cannot move there.",
     "badSavedStamp": "The save's version for {feature} is not a whole number of at least 1.",
-    "badModelNumber": "modelVersion must be a whole number of at least 1."
+    "badModelNumber": "modelVersion must be a whole number of at least 1.",
+    "modelChangedWithoutVersion": "{feature}'s saved model changed, so old saves no longer fit it: raise modelVersion and add a step.",
+    "modelVersionLowered": "{feature}'s modelVersion went down from {recorded} to {current}; it only goes up.",
+    "staleHostRuntime": "runtime-history.json does not list the current runtime as a host ({runtime}); run node tools/game-config.mjs build.",
+    "staleFeatureModel": "runtime-history.json does not hold the current saved model of {featureId}; run node tools/game-config.mjs build.",
+    "unkeptHostRuntime": "runtime-history.json hosted {runtime} but does not keep its saves in previousRuntimes; run node tools/game-config.mjs build.",
+    "missingShapeKeys": "features.json runtimeHistory.savedShapeKeys is missing or empty, so saved-model changes cannot be checked.",
+    "unreadableBuildFile": "{file} is not valid JSON ({reason}). If a merge left conflict markers in it, resolve the merge conflict first, then run node tools/game-config.mjs build."
   }
 }
