@@ -10,6 +10,7 @@ import {
 } from '../tools/score-studio-literal-baseline.mjs';
 
 const REFRESH_COMMAND = 'node tools/score-studio-literal-baseline.mjs --write';
+const NEWLINE = '\n';
 
 const allowlist = LoadAllowlist();
 const measured = MeasureFiles(allowlist.scan);
@@ -38,16 +39,39 @@ test('every scanned file has an allowlist entry', () =>
     assert.deepEqual(missing, [], `add these files with: ${REFRESH_COMMAND}`);
 });
 
-test('no file holds more literals than its max', () =>
+function entryMismatches(compare, describe)
 {
-    const rows = Object.entries(measured).sort((left, right) => right[1].total - left[1].total);
-    console.log(rows.map(([path, counts]) => countLine(path, counts)).join('\n'));
-    const over = rows
+    return Object.entries(measured)
         .filter(([path, counts]) =>
         {
             const entry = allowlist.files[path];
-            return entry !== undefined && counts.total > entry.max;
+            return entry !== undefined && compare(counts.total, entry.max);
         })
-        .map(([path, counts]) => `${path}: ${counts.total} > ${allowlist.files[path].max}`);
+        .map(([path, counts]) => describe(path, counts.total, allowlist.files[path].max));
+}
+
+test('no file holds more literals than its max', () =>
+{
+    const rows = Object.entries(measured).sort((left, right) => right[1].total - left[1].total);
+    console.log(rows.map(([path, counts]) => countLine(path, counts)).join(NEWLINE));
+    const over = entryMismatches(
+        (total, max) => total > max,
+        (path, total, max) => `${path}: ${total} > ${max}`,
+    );
     assert.deepEqual(over, [], 'move the new literals to JSON instead of raising a max');
+});
+
+test('no max sits above its file count', () =>
+{
+    const under = entryMismatches(
+        (total, max) => total < max,
+        (path, total, max) => `${path}: ${total} < ${max}`,
+    );
+    assert.deepEqual(under, [], `lower these maxes to the count, or run: ${REFRESH_COMMAND}`);
+});
+
+test('every allowlist entry names a scanned file', () =>
+{
+    const stale = Object.keys(allowlist.files).filter(path => measured[path] === undefined);
+    assert.deepEqual(stale, [], `remove these entries, or run: ${REFRESH_COMMAND}`);
 });
