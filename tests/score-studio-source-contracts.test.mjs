@@ -15,6 +15,7 @@ const CONTRACTS_FILE = fileURLToPath(
     new URL('./fixtures/score-studio-source-contracts.json', import.meta.url),
 );
 const GLOBAL_FLAG = 'g';
+const MODULE_DIR = 'studio';
 const { contracts } = JSON.parse(readFileSync(CONTRACTS_FILE, 'utf8'));
 
 function matchCount(text, contract)
@@ -24,8 +25,20 @@ function matchCount(text, contract)
     return text.match(pattern)?.length ?? 0;
 }
 
+function isNamedModule(file, moduleNames)
+{
+    const path = file.path.replaceAll('\\', '/');
+    return moduleNames.some(name => path.endsWith(`/${MODULE_DIR}/${name}`));
+}
+
 function contractTexts(contract)
 {
+    if (contract.inModules)
+    {
+        const files = StudioSourceFiles().filter(file => isNamedModule(file, contract.inModules));
+        assert.equal(files.length, contract.inModules.length, `${contract.id}: modules exist`);
+        return files.map(file => file.text);
+    }
     if (contract.inFunction)
     {
         return [StudioFunction(contract.inFunction).body];
