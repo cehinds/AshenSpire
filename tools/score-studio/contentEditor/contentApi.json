@@ -6,7 +6,8 @@
     "list": "/__content/list",
     "check": "/__content/check",
     "changes": "/__content/changes",
-    "ship": "/__content/ship"
+    "ship": "/__content/ship",
+    "usage": "/__content/usage"
   },
   "maxBodyBytes": 8388608,
   "listExtension": ".json",
@@ -46,6 +47,8 @@
     "shipCheckFailed": "FAIL A check failed, so nothing was shipped. Fix the file it names, Save, then Ship again.",
     "shipStarting": "Checks passed. Shipping your changes.",
     "shipFailed": "FAIL Ship stopped (exit code {code}).",
-    "shipCouldNotStart": "FAIL Could not start ship: {error}"
+    "shipCouldNotStart": "FAIL Could not start ship: {error}",
+    "noUsageId": "Name the id to look up.",
+    "usageBadFile": "{path} is not valid JSON, so uses could not be listed: {error}"
   }
 }

@@ -6871,6 +6871,16 @@
         "each added row gets a key no other row uses, and entered values are kept": true
       }
     },
+    "tests/content-editor-usage.test.mjs": {
+      "category": "content",
+      "$note": "Where used: which saved entries name an id, the per-file cache, and the /__content/ route.",
+      "on": true,
+      "tests": {
+        "lists every entry that names an id, by value, prefix or key, never itself": true,
+        "keeps a file cached until it changes or is forgotten": true,
+        "the usage route answers, refuses a missing id and sees a save at once": true
+      }
+    },
     "tests/content-expansion-equipment.test.mjs": {
       "category": "content",
       "$note": "Step 12: an art path ships when art-manifest.json lists it, not when a tree",
@@ -13958,6 +13968,15 @@
         "evaluateRow / budgetFailed: only a gated row over +25% (or missing) fails": true,
         "size budget table: the owner's numbers and gates": true,
         "size-budget: formatRow prints the SIZE line shape": true
+      }
+    },
+    "tests/phone-map-bar.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "no map.css rule hides the map bottom bar row": true,
+        "the map Enter button grows and wraps a long node name": true
       }
     },
     "tests/physical-damage-scale-2026-11-18.test.mjs": {

@@ -1,4 +1,4 @@
-// The /__content/ API behind the Score Studio "Game content" tab: read, list, save, check, ship.
+// The /__content/ API behind the Studio "Game content" tab: read, list, save, check, uses, ship.
 // It answers only on localhost when serve runs with --editor-write; routes live in contentApi.json.
 import { ListContentChanges } from './content-editor-changes.mjs';
 import { RunContentCheck } from './content-editor-check.mjs';
@@ -6,6 +6,7 @@ import { ApiMessage, CONTENT_API } from './content-editor-config.mjs';
 import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
 import { ListContentFolder, ReadContentFile, SaveContentFile } from './content-editor-files.mjs';
 import { ContentGate } from './content-editor-gate.mjs';
+import { ForgetUsage, WhereUsed } from './content-editor-usage.mjs';
 import {
     IsFromStudio,
     IsLocalEditorRequest,
@@ -36,7 +37,21 @@ const ROUTES = {
     [`${METHOD_PUT} ${routes.file}`]: async (req, root) =>
     {
         const body = await ReadJsonBody(req);
-        return GATE.RunSave(() => SaveContentFile(root, body.path, body.text, body.baseHash));
+        const saved = await GATE.RunSave(() =>
+        {
+            return SaveContentFile(
+                root,
+                body.path,
+                body.text,
+                body.baseHash,
+            );
+        });
+        ForgetUsage(root, saved.path);
+        return saved;
+    },
+    [`${METHOD_GET} ${routes.usage}`]: async (req, root, query) =>
+    {
+        return { uses: await WhereUsed(root, query.get('id')) };
     },
     [`${METHOD_POST} ${routes.check}`]: async (req, root, query, runCheck) =>
     {
