@@ -41,6 +41,8 @@
 // Prepared-only Focus wording and the shared Evade grant source reference move only the runtime artifact identity.
 // The 2026-11-19 deferred Axe Strength grant repoints its generated mechanic reader to finishAbilityPlay; the preceding runtime keeps its own snapshotted rules.
 const PREVIOUS_RUNTIMES = new Set([
+  // Dev before: Ward HP read by Ward name in statuses.js.
+  'sha256:9ff69e4a56c44527143d511ce01118cda4d8316238ea145c8040fae49f51aa9a',
   // Dev before: Ward, Bonus Poise and Staggered tooltips from their feature files.
   'sha256:1091fb4d789d3137cdc502e920ac8c42a4e189c5f1bba5071c736af5d9c9364e',
   // Dev before: Bonus Poise reads as Poise from barrier.json parts.face.
@@ -249,6 +251,8 @@ const COMPATIBLE_HOST_RUNTIMES = new Set([
   'sha256:1091fb4d789d3137cdc502e920ac8c42a4e189c5f1bba5071c736af5d9c9364e',
   // Defense statuses decay and read tooltips from their feature files; no rule changed.
   'sha256:9ff69e4a56c44527143d511ce01118cda4d8316238ea145c8040fae49f51aa9a',
+  // Ward HP runs through the generic stack pool (parts.pool); no rule changed.
+  'sha256:0189bedefb821a0411866189ecac11b0680bc9f7df1926354e639194676efc33',
 ]);
 export function coreEvasionCompatibleRuntime(profile, currentRuntime) {
   return COMPATIBLE_HOST_RUNTIMES.has(currentRuntime)
