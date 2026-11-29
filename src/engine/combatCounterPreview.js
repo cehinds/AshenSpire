@@ -7,7 +7,7 @@ import {
     previewAttackerView,
 } from './combatDamagePreview.js';
 import { expandedEnemyMove, enemyMoveCarrier } from './combatCardTactics.js';
-import { CounterBlockGrant } from './combatMatchups.js';
+import { CounterBlockGrant, PreventionFor } from './combatMatchups.js';
 import { counterCoversAttack } from './combatReactions.js';
 import { rememberCombatStance } from './concurrentStances.js';
 import {
@@ -85,6 +85,17 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
         : Math.max(1, Math.floor(enemy.intent.hits ?? 1));
     const advantaged = counterBeats(ctx, maneuver);
     const state = damagePreviewState(ctx, defender);
+    const prevented = PreventionFor(
+        state.previewCtx,
+        state.defender,
+        carrier,
+        enemy.intent.damage * hits,
+    );
+    // A prevented action is avoided live, so the Counter is neither spent nor returns.
+    if (prevented)
+    {
+        return { uncovered: true, prevented };
+    }
     const total = { hp: 0, poise: 0, block: 0 };
     let incoming = 0;
     // A new Counter adds its resulting Block as stacks before contact.
