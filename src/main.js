@@ -166,7 +166,7 @@ import { mapMusicContext } from './content/music.js';
 import { regionForRun } from './model/environmentArt.js';
 import { migrateEffectsSetting } from './ui/performance.js';
 import { clearPosePreloads } from './ui/services/posePreloads.js';
-import { installHoldBeat } from './ui/components/holdbeat.js';
+import { InstallHoldBeat } from './ui/components/holdbeat.js';
 import { surfaceReport } from './ui/surfaces.js';
 // failureBanner is the ONE home for "the game says something is structurally
 // wrong" — the two boot checks below used to build that element by hand, and a
@@ -542,7 +542,7 @@ if (typeof window !== 'undefined') window.__equipCfg = registries.balance.equipm
 // armHold already publishes on every held control, so nothing at any call site
 // wires it and a control that starts holding LATER is covered the day it does.
 // `at` is the one home of the fractions; the sounds are content/sfx.js.
-installHoldBeat({ root: document, at: (UI.holdBeat || {}).at || [] });
+InstallHoldBeat({ root: document, at: (UI.holdBeat || {}).at || [] });
 
 // Apply persisted display settings at boot (defaults: sprites on, motion normal).
 // The music folder: in a build that pins packs (the web edition) it is first

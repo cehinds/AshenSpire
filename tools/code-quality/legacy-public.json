@@ -3865,9 +3865,6 @@
     "refreshHintBars",
     "setHintMode"
   ],
-  "src/ui/components/holdbeat.js": [
-    "installHoldBeat"
-  ],
   "src/ui/components/holdconfirm.js": [
     "armConfirm",
     "armHold",
