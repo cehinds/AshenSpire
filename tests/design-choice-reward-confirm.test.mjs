@@ -8,6 +8,7 @@ import { balance } from '../src/content/balance.js';
 import { createRegistries } from '../src/model/registries.js';
 import * as Profile from '../src/model/gameProfile.js';
 import { MountGameProfileOffers } from '../src/ui/components/gameProfileOffers.js';
+import { t as translate } from '../src/ui/strings.js';
 import { withKitDom } from './helpers/dom.mjs';
 
 const FIXTURE = JSON.parse(readFileSync(
@@ -24,6 +25,7 @@ const CONTINUE_SELECTOR = '#reward-card-confirm';
 const CONFIRM_SELECTOR = '.confirmation-confirm';
 const ALTERNATE_SELECTOR = '.confirmation-alternate';
 const CANCEL_SELECTOR = '.confirmation-cancel';
+const MESSAGE_SELECTOR = 'p';
 const OFFER_ID = 'design-choice';
 
 function withDom(body)
@@ -103,6 +105,13 @@ function continueWithPick(claims = [])
     return app;
 }
 
+function showsMessage(answers)
+{
+    const message = translate(FIXTURE.messageKey);
+    const notes = [...answers.querySelectorAll(MESSAGE_SELECTOR)];
+    return notes.some((note) => note.textContent === message);
+}
+
 function shownInline(app)
 {
     const panel = app.querySelector(FIXTURE.inlineSelector);
@@ -125,6 +134,7 @@ test('each confirmation style shows its own confirmation and not the other', () 
                 : modal;
             assert.ok(answers.querySelector(CONFIRM_SELECTOR), `${style}: Add to deck`);
             assert.ok(answers.querySelector(ALTERNATE_SELECTOR), `${style}: Send to library`);
+            assert.ok(showsMessage(answers), `${style}: picks message`);
             document.querySelector(CANCEL_SELECTOR)?.click();
             app.remove();
         });

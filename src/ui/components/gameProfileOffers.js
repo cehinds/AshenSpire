@@ -1398,6 +1398,11 @@ function mountCardPickDoor(appRoot, doorArgs)
         );
         inlineConfirm.replaceChildren(content, actions);
         inlineConfirm.hidden = false;
+        if (!picks.length)
+        {
+            return;
+        }
+        inlineConfirm.prepend(buildPickConfirmNote(translate(PICKS_CONFIRM_MESSAGE_KEY)));
     }
 
     // Add to deck and Send to library are the modal's own one-click answers, not a radio group.
