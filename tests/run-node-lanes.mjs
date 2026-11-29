@@ -142,7 +142,7 @@ export function shardSummaryCounts({ out, timedOut, limitMinutes, files, expecte
 }
 
 // Each tests/disabled list names tests to skip by exact name, or a whole file when its own path is
-// listed as a name; its `reason` is printed beside the skip count.
+// listed as a name; its `reason`, and any entry's own `reason`, is printed beside the skip count.
 export const DISABLED_LIST_PATHS = [
   'tests/disabled/card-value-tests.json',
   'tests/disabled/known-engine-bugs.json',
@@ -165,6 +165,14 @@ export function DisabledEntryName(entry)
     : entry.name;
 }
 
+function addDisabledReason(reason, disabled)
+{
+  if (reason && !disabled.reasons.includes(reason))
+  {
+    disabled.reasons.push(reason);
+  }
+}
+
 function addDisabledList(list, disabled)
 {
   for (const [file, testNames] of Object.entries(list.tests || {}))
@@ -172,6 +180,7 @@ function addDisabledList(list, disabled)
     for (const entry of testNames)
     {
       const name = DisabledEntryName(entry);
+      addDisabledReason(entry.reason, disabled);
       const namesFile = name.split(BACKSLASH).join('/') === file;
       if (namesFile)
       {
@@ -181,10 +190,7 @@ function addDisabledList(list, disabled)
       disabled.names.push(name);
     }
   }
-  if (list.reason)
-  {
-    disabled.reasons.push(list.reason);
-  }
+  addDisabledReason(list.reason, disabled);
 }
 
 /** The disabled lists: { reason, files: Set of skipped files, names: exact test names to skip }. */
