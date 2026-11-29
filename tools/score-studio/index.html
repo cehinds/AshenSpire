@@ -677,15 +677,15 @@
   <!-- GENERATE CARDS MODAL (owner, 2026-11-24) -->
   <dialog id="generate-cards-modal" class="studio-modal generate-cards-modal">
     <form method="dialog">
-      <h3>Generate cards</h3>
-      <p class="studio-muted">Each card lands exactly on its combat power under the current weights. One undo step. Nothing reaches the game until Export.</p>
+      <h3 data-text="dialogs.generateCards.heading"></h3>
+      <p class="studio-muted" data-text="dialogs.generateCards.intro"></p>
       <div id="gen-body" class="gen-body"></div>
       <div id="gen-preview" class="gen-preview" hidden></div>
       <div class="modal-actions">
-        <button value="cancel" class="s-btn" title="Close without changing any card">Cancel</button>
-        <button id="btn-gen-defaults" type="button" class="s-btn" title="Put every setting back to the shape of today's Core cards">Defaults</button>
-        <button id="btn-gen-preview" type="button" class="s-btn" title="Show counts and sample names without changing any card">Preview</button>
-        <button id="btn-gen-apply" type="button" class="s-btn s-btn-primary" title="Make the cards now (one undo step)">Generate</button>
+        <button value="cancel" class="s-btn" data-text-title="dialogs.generateCards.cancelTip" data-text="dialogs.generateCards.cancel"></button>
+        <button id="btn-gen-defaults" type="button" class="s-btn" data-text-title="dialogs.generateCards.defaultsTip" data-text="dialogs.generateCards.defaults"></button>
+        <button id="btn-gen-preview" type="button" class="s-btn" data-text-title="dialogs.generateCards.previewTip" data-text="dialogs.generateCards.preview"></button>
+        <button id="btn-gen-apply" type="button" class="s-btn s-btn-primary" data-text-title="dialogs.generateCards.generateTip" data-text="dialogs.generateCards.generate"></button>
       </div>
     </form>
   </dialog>
@@ -693,42 +693,42 @@
   <!-- ACCEPT NEW RANKS MODAL -->
   <dialog id="subclass-catalog-modal" class="studio-modal subclass-catalog-modal" aria-labelledby="subclass-catalog-title">
     <form method="dialog">
-      <div class="subclass-dialog-heading"><h3 id="subclass-catalog-title">Subclass card lists</h3><button class="s-btn" value="close" aria-label="Close subclass lists">Close</button></div>
-      <p class="studio-muted">Build 15 cards for each subclass, with compatible upgrade choices. Existing cards stay in your gallery.</p>
+      <div class="subclass-dialog-heading"><h3 id="subclass-catalog-title" data-text="dialogs.subclassCatalog.heading"></h3><button class="s-btn" value="close" data-text-aria-label="dialogs.subclassCatalog.closeLabel" data-text="dialogs.subclassCatalog.close"></button></div>
+      <p class="studio-muted" data-text="dialogs.subclassCatalog.intro"></p>
       <div class="subclass-controls">
-        <label>Class<select id="subclass-class"><option value="all">All classes</option><option value="reaver">Reaver</option><option value="rogue">Rogue</option><option value="starseer">Starseer</option><option value="herald">Herald</option></select></label>
-        <label>Subclass<select id="subclass-style"><option value="all">All subclasses</option></select></label>
-        <label>Rank<select id="subclass-rank"><option value="">Recipe defaults</option><option value="1">Rank 1</option><option value="2">Rank 2</option><option value="3">Rank 3</option><option value="4">Rank 4</option><option value="5">Rank 5</option></select></label>
-        <label>Seed<input id="subclass-seed" type="text" maxlength="80" value="subclasses" /></label>
+        <label data-text="dialogs.subclassCatalog.class"><select id="subclass-class"><option value="all" data-text="dialogs.subclassCatalog.allClasses"></option><option value="reaver" data-text="dialogs.subclassCatalog.reaver"></option><option value="rogue" data-text="dialogs.subclassCatalog.rogue"></option><option value="starseer" data-text="dialogs.subclassCatalog.starseer"></option><option value="herald" data-text="dialogs.subclassCatalog.herald"></option></select></label>
+        <label data-text="dialogs.subclassCatalog.subclass"><select id="subclass-style"><option value="all" data-text="dialogs.subclassCatalog.allSubclasses"></option></select></label>
+        <label data-text="dialogs.subclassCatalog.rank"><select id="subclass-rank"><option value="" data-text="dialogs.subclassCatalog.recipeDefaults"></option><option value="1" data-text="dialogs.subclassCatalog.rank1"></option><option value="2" data-text="dialogs.subclassCatalog.rank2"></option><option value="3" data-text="dialogs.subclassCatalog.rank3"></option><option value="4" data-text="dialogs.subclassCatalog.rank4"></option><option value="5" data-text="dialogs.subclassCatalog.rank5"></option></select></label>
+        <label data-text="dialogs.subclassCatalog.seed"><input id="subclass-seed" type="text" maxlength="80" value="subclasses" /></label>
       </div>
       <p id="subclass-count" class="studio-muted"></p>
-      <p id="subclass-score-note" class="studio-muted">Scores estimate conditional and next-card effects. Expand a generated list to review its cards and upgrade choices.</p>
-      <label class="subclass-replace-label"><input id="subclass-replace" type="checkbox" /> Replace cards already in these lists</label>
+      <p id="subclass-score-note" class="studio-muted" data-text="dialogs.subclassCatalog.scoreNote"></p>
+      <label class="subclass-replace-label" data-text-end="dialogs.subclassCatalog.replace"><input id="subclass-replace" type="checkbox" /></label>
       <div class="modal-actions subclass-actions">
-        <button id="btn-subclass-preview" class="s-btn" type="button">Preview</button>
-        <button id="btn-subclass-generate" class="s-btn s-btn-primary" type="button">Generate lists</button>
+        <button id="btn-subclass-preview" class="s-btn" type="button" data-text="dialogs.subclassCatalog.preview"></button>
+        <button id="btn-subclass-generate" class="s-btn s-btn-primary" type="button" data-text="dialogs.subclassCatalog.generate"></button>
       </div>
       <p id="subclass-status" class="subclass-status" role="status" aria-live="polite"></p>
       <div id="subclass-preview" class="subclass-preview"></div>
       <div class="modal-actions subclass-actions">
-        <label class="s-btn s-file-btn">Import catalog JSON<input id="input-subclass-catalog" type="file" accept=".json,application/json" hidden /></label>
-        <button id="btn-subclass-download" class="s-btn" type="button" disabled>Download selected lists</button>
-        <button id="btn-subclass-export" class="s-btn s-btn-primary" type="button" disabled>Export selected lists into game</button>
+        <label class="s-btn s-file-btn" data-text="dialogs.subclassCatalog.import"><input id="input-subclass-catalog" type="file" accept=".json,application/json" hidden /></label>
+        <button id="btn-subclass-download" class="s-btn" type="button" disabled data-text="dialogs.subclassCatalog.download"></button>
+        <button id="btn-subclass-export" class="s-btn s-btn-primary" type="button" disabled data-text="dialogs.subclassCatalog.export"></button>
       </div>
-      <p class="studio-muted">Downloads and game exports include your current card edits and upgrade choices. Export adds the selected lists to class rewards.</p>
+      <p class="studio-muted" data-text="dialogs.subclassCatalog.footnote"></p>
     </form>
   </dialog>
 
   <dialog id="ranks-modal" class="studio-modal">
     <form method="dialog">
-      <h3>Accept the new ranks in the game?</h3>
-      <p class="studio-muted">Writes the applied weights to content/source/scoring.json and rebuilds the rank and Act tables.</p>
+      <h3 data-text="dialogs.ranks.heading"></h3>
+      <p class="studio-muted" data-text="dialogs.ranks.intro"></p>
       <p id="ranks-modal-pins" class="export-naming-note"></p>
       <h4 id="ranks-modal-shift-count" class="export-shift-count"></h4>
       <ul id="ranks-modal-shifts" class="export-shifts"></ul>
       <div class="modal-actions">
-        <button value="cancel" class="s-btn">Cancel</button>
-        <button id="btn-confirm-accept-ranks" value="confirm" class="s-btn s-btn-primary">Accept ranks</button>
+        <button value="cancel" class="s-btn" data-text="dialogs.ranks.cancel"></button>
+        <button id="btn-confirm-accept-ranks" value="confirm" class="s-btn s-btn-primary" data-text="dialogs.ranks.confirm"></button>
       </div>
     </form>
   </dialog>
@@ -736,12 +736,12 @@
   <!-- REVERT CONFIRMATION MODAL -->
   <dialog id="revert-modal" class="studio-modal">
     <form method="dialog">
-      <h3>Revert to the repo version?</h3>
-      <p class="studio-muted">This throws away your draft and clears undo history:</p>
+      <h3 data-text="dialogs.revert.heading"></h3>
+      <p class="studio-muted" data-text="dialogs.revert.intro"></p>
       <div id="revert-modal-summary" class="export-diff"></div>
       <div class="modal-actions">
-        <button value="cancel" class="s-btn">Keep editing</button>
-        <button id="btn-confirm-revert" value="confirm" class="s-btn s-btn-warn">Discard and revert</button>
+        <button value="cancel" class="s-btn" data-text="dialogs.revert.keep"></button>
+        <button id="btn-confirm-revert" value="confirm" class="s-btn s-btn-warn" data-text="dialogs.revert.confirm"></button>
       </div>
     </form>
   </dialog>

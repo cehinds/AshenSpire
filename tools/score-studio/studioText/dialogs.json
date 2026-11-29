@@ -94,5 +94,63 @@
     "skipTip": "Rename all without saving the current names",
     "save": "Save",
     "saveTip": "Save the current names, then rename all"
+  },
+  "generateCards": {
+    "$note": "The Generate cards dialog that makes cards at exact combat power.",
+    "heading": "Generate cards",
+    "intro": "Each card lands exactly on its combat power under the current weights. One undo step. Nothing reaches the game until Export.",
+    "cancel": "Cancel",
+    "cancelTip": "Close without changing any card",
+    "defaults": "Defaults",
+    "defaultsTip": "Put every setting back to the shape of today's Core cards",
+    "preview": "Preview",
+    "previewTip": "Show counts and sample names without changing any card",
+    "generate": "Generate",
+    "generateTip": "Make the cards now (one undo step)"
+  },
+  "subclassCatalog": {
+    "$note": "The Subclass card lists dialog: class, subclass, rank and seed choices and its export actions.",
+    "heading": "Subclass card lists",
+    "close": "Close",
+    "closeLabel": "Close subclass lists",
+    "intro": "Build 15 cards for each subclass, with compatible upgrade choices. Existing cards stay in your gallery.",
+    "class": "Class",
+    "allClasses": "All classes",
+    "reaver": "Reaver",
+    "rogue": "Rogue",
+    "starseer": "Starseer",
+    "herald": "Herald",
+    "subclass": "Subclass",
+    "allSubclasses": "All subclasses",
+    "rank": "Rank",
+    "recipeDefaults": "Recipe defaults",
+    "rank1": "Rank 1",
+    "rank2": "Rank 2",
+    "rank3": "Rank 3",
+    "rank4": "Rank 4",
+    "rank5": "Rank 5",
+    "seed": "Seed",
+    "scoreNote": "Scores estimate conditional and next-card effects. Expand a generated list to review its cards and upgrade choices.",
+    "replace": " Replace cards already in these lists",
+    "preview": "Preview",
+    "generate": "Generate lists",
+    "import": "Import catalog JSON",
+    "download": "Download selected lists",
+    "export": "Export selected lists into game",
+    "footnote": "Downloads and game exports include your current card edits and upgrade choices. Export adds the selected lists to class rewards."
+  },
+  "ranks": {
+    "$note": "The Accept new ranks confirmation that writes the applied weights.",
+    "heading": "Accept the new ranks in the game?",
+    "intro": "Writes the applied weights to content/source/scoring.json and rebuilds the rank and Act tables.",
+    "cancel": "Cancel",
+    "confirm": "Accept ranks"
+  },
+  "revert": {
+    "$note": "The Revert to the repo version confirmation.",
+    "heading": "Revert to the repo version?",
+    "intro": "This throws away your draft and clears undo history:",
+    "keep": "Keep editing",
+    "confirm": "Discard and revert"
   }
 }
