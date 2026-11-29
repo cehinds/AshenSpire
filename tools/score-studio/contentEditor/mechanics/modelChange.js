@@ -484,7 +484,7 @@ export function WriteStep(feature, step, templates)
 {
     const steps = FeatureSteps(feature, templates);
     const written = structuredClone(step);
-    const replaces = (found) => found.from === step.from && found.to === step.to;
+    const replaces = (found) => SameEnds(found, step);
     feature[MIGRATIONS_KEY] = steps.some(replaces)
         ? steps.map((found) => (replaces(found)
             ? written
@@ -497,16 +497,18 @@ export function WriteStep(feature, step, templates)
     return feature;
 }
 
-function sameEnds(found, step)
+// True when `found` is a step object with the same from and to; anything else in the list is not.
+export function SameEnds(found, step)
 {
-    return found.from === step.from && found.to === step.to;
+    const isStep = found !== null && typeof found === 'object' && !Array.isArray(found);
+    return isStep && found.from === step.from && found.to === step.to;
 }
 
 // Takes `step` back out of the feature and puts back the saved file's own modelVersion and
 // migrations keys, as they were before Write step. Returns the feature.
 export function DropStep(feature, step, saved, templates)
 {
-    const steps = FeatureSteps(feature, templates).filter((found) => !sameEnds(found, step));
+    const steps = FeatureSteps(feature, templates).filter((found) => !SameEnds(found, step));
     const keptKeys = [
         [
             MIGRATIONS_KEY,

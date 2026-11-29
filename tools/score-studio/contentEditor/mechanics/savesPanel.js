@@ -25,6 +25,13 @@ const REWRITTEN_KEY = 'rewritten';
 const REMOVED_KEY = 'removed';
 const STALE_STEP_KEY = 'staleStep';
 const MIGRATIONS_PATH = 'migrations';
+const FAILED_KEY = 'failed';
+
+// A list entry the panel can draw as a step; the Mistakes panel names any other.
+function isPlainStep(step)
+{
+    return step !== null && typeof step === 'object' && !Array.isArray(step);
+}
 
 export class SavesPanel
 {
@@ -37,7 +44,7 @@ export class SavesPanel
         this.words = panels.ui.mechanics.saves;
         this.choices = {};
         this.writtenSteps = new WrittenSteps();
-        RegisterSaveStepChecker(this.config.id, (entryKey) => this.StepProblems(entryKey));
+        RegisterSaveStepChecker(this.config.id, (entryKey) => this.SafeStepProblems(entryKey));
     }
 
     Words(key, words = {})
@@ -250,6 +257,23 @@ export class SavesPanel
             : [];
     }
 
+    // A check that throws would stop the form drawing, so an error becomes one problem instead.
+    SafeStepProblems(entryKey)
+    {
+        try
+        {
+            return this.StepProblems(entryKey);
+        }
+        catch (error)
+        {
+            const problem = {
+                path: MIGRATIONS_PATH,
+                message: this.Words(FAILED_KEY, { message: error.message }),
+            };
+            return [problem];
+        }
+    }
+
     Action(name, entry)
     {
         const runs = {
@@ -274,7 +298,7 @@ export class SavesPanel
         const version = ResolvedModel(feature, templates).version;
         const steps = FeatureSteps(feature, templates);
         const stepLines = steps.length > 0
-            ? steps.map((step) => this.StepLine(step))
+            ? steps.filter(isPlainStep).map((step) => this.StepLine(step))
             : [this.panels.Line(this.Words('noSteps'))];
         return [
             this.panels.ValueLine(this.Words('version'), version),
@@ -324,7 +348,7 @@ export class SavesPanel
         }
         catch (error)
         {
-            const line = this.Words('failed', { message: error.message });
+            const line = this.Words(FAILED_KEY, { message: error.message });
             return [this.panels.Line(line, this.panels.classes.mistake)];
         }
     }

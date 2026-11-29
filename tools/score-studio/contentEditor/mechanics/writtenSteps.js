@@ -3,6 +3,7 @@
 import {
     DropStep,
     FeatureSteps,
+    SameEnds,
     StepForChange,
     WriteStep,
 } from './modelChange.js';
@@ -40,7 +41,7 @@ export class WrittenSteps
     {
         const step = StepForChange(change, scope);
         return FeatureSteps(feature, templates)
-            .find((found) => found.from === step.from && found.to === step.to);
+            .find((found) => SameEnds(found, step));
     }
 
     // Forgets a written step that is gone from the file (Revert, a reload, or a hand delete), so

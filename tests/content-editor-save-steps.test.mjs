@@ -990,3 +990,31 @@ test('Write step never replaces a step already in the saved file', () =>
         restore();
     }
 });
+
+const BROKEN_STEPS = [
+    null,
+    'not a step',
+];
+
+test('a step list holding a non-object never throws from the panel or the Save check', () =>
+{
+    const restore = installDom();
+    try
+    {
+        for (const brokenStep of BROKEN_STEPS)
+        {
+            const { panels, entry } = wardPanels();
+            entry.Read().migrations = [brokenStep];
+            moveStacks(entry.Read(), NEW_SAVED_AT);
+            panels.Update();
+            assert.equal(heldProblems(panels, entry), 0, String(brokenStep));
+            panels.saves.Write(entry);
+            assert.equal(entry.Read().migrations[0], brokenStep);
+            assert.equal(heldProblems(panels, entry), 0, String(brokenStep));
+        }
+    }
+    finally
+    {
+        restore();
+    }
+});
