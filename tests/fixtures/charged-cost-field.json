@@ -91,6 +91,15 @@
       }
     }
   },
+  "variableCostSwap": {
+    "cardIds": [
+      "base.pay-x-effect",
+      "base.pay-x-targets"
+    ],
+    "rolls": 400,
+    "seedLabel": "x",
+    "stepKind": "costSwap"
+  },
   "variableCard": {
     "cost": "X",
     "staminaCost": 2

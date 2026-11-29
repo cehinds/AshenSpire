@@ -8,6 +8,7 @@ import { contentBundle } from '../src/content/index.js';
 import { ChoiceModeCard } from '../src/engine/cardBehavior.js';
 import { cardPlayCosts, previewCard } from '../src/engine/combat.js';
 import { HeadlessCardFace } from '../src/model/autoBalance.js';
+import { rollUpgradeStep, upgradeStepRng } from '../src/model/cardUpgradeSteps.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import {
@@ -104,6 +105,30 @@ function chargedFormField(charge)
     );
     const index = EDITOR_CONFIG.fieldSets[FIXTURE.fieldSet].findIndex((field) => field[CHARGED_KEY]);
     return fields[index];
+}
+
+// Model code without registries reads the authored setting, so these tests switch it in place.
+function withAuthoredCharge(charge, run)
+{
+    const shipped = { ...balance.cardCharge };
+    Object.assign(balance.cardCharge, charge.overrides);
+    try
+    {
+        run();
+    }
+    finally
+    {
+        Object.assign(balance.cardCharge, shipped);
+    }
+}
+
+function rolledKinds(card, swap)
+{
+    return Array.from({ length: swap.rolls }, (unused, index) =>
+    {
+        const rng = upgradeStepRng(index, swap.seedLabel, index);
+        return rollUpgradeStep(card, [], 0, rng)?.k;
+    });
 }
 
 function applyFormValue(field, card, value)
@@ -232,16 +257,24 @@ for (const charge of FIXTURE.charges)
 
     test(`${charge.name}: the auto-balancer reads the charged field`, () =>
     {
-        const shipped = { ...balance.cardCharge };
-        Object.assign(balance.cardCharge, charge.overrides);
-        try
+        withAuthoredCharge(charge, () =>
         {
             assert.equal(HeadlessCardFace(FIXTURE.card).sp, FIXTURE.card[charge.chargedField]);
-        }
-        finally
+        });
+    });
+
+    test(`${charge.name}: an X-cost card is never offered a cost swap`, () =>
+    {
+        const swap = FIXTURE.variableCostSwap;
+        withAuthoredCharge(charge, () =>
         {
-            Object.assign(balance.cardCharge, shipped);
-        }
+            swap.cardIds.forEach((id) =>
+            {
+                const card = contentBundle.cards.find((candidate) => candidate.id === id);
+                assert.ok(card, id);
+                assert.deepEqual(rolledKinds(card, swap).filter((kind) => kind === swap.stepKind), []);
+            });
+        });
     });
 }
 
