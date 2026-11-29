@@ -13,12 +13,21 @@ import {
 } from '../cardPoolForm.js';
 import { SelectionOptions } from '../workingContext.js';
 import { state } from './studioState.js';
-import { Clone, EscapeHtml, studioCardOverrides } from './studioCore.js';
+import {
+    Clone,
+    EscapeHtml,
+    studioCardOverrides,
+} from './studioCore.js';
 import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
-import { LIVE_ID_PREFIX, NormalizeStudioCard, REF_CLASSES, ScoreCardEntry } from './cardModel.js';
-import { BuildCardList } from '../studio.js';
+import {
+    LIVE_ID_PREFIX,
+    NormalizeStudioCard,
+    REF_CLASSES,
+    ScoreCardEntry,
+} from './cardModel.js';
+import { BuildCardList } from './studioCore.js';
 import { SelectStudioCard } from './cardGallery.js';
 import { SyncAllViews } from './views.js';
 
