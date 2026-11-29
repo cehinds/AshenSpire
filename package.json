@@ -30,6 +30,7 @@
     "probe:text-size": "node tools/verdict.mjs -- node tools/text-size-probe.mjs",
     "test": "node tests/run-node.mjs --no-selftests --no-discovered",
     "test:all": "node tests/run-node.mjs",
+    "tests:registry": "node tools/test-registry.mjs",
     "test:pr": "node tools/verdict.mjs -- node tests/run-node.mjs --no-selftests --no-discovered && node tools/verdict.mjs -- node tests/run-node.mjs --discovered-only --no-slow",
     "test:fixcore": "node --test tests/fixcore-*.test.mjs",
     "test:fixcore:ui": "node tests/fixcore-combat-ui.browser.mjs",
@@ -42,6 +43,8 @@
     "lint:style": "node tools/style-lint.mjs --check",
     "code:check": "npm --prefix tools/code-quality run check",
     "code:format": "npm --prefix tools/code-quality run format",
+    "format": "npm --prefix tools/code-quality run format",
+    "lint:code": "npm --prefix tools/code-quality run style",
     "art:fetch": "node tools/fetch-art.mjs --pack light,common",
     "receipts": "node tools/receipts.mjs --check"
   }

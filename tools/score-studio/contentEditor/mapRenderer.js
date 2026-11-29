@@ -1,6 +1,7 @@
 // The renderer for name to value pairs, such as room odds.
 import { El } from './dom.js';
 import { FieldRenderer, TEXT_TYPE } from './fieldRenderer.js';
+import { ChildPath } from './formKit/fieldProblems.js';
 import { UnusedKey } from './unusedKey.js';
 
 /** An object of name to value pairs, such as room odds; renaming keeps the line in place. */
@@ -31,6 +32,7 @@ export class MapRenderer extends FieldRenderer
         };
         const valueContext = {
             ...context,
+            path: ChildPath(context.path, key),
             onChange: (entryValue) =>
             {
                 current[key] = entryValue;
