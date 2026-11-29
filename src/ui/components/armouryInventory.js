@@ -25,7 +25,7 @@ import { inventoryEligibility, inventoryFooterPlan } from '../models/ArmouryWork
 import {
   armouryInventoryModel, combatPowerRoleLabels, inventoryRowPresentation, inventorySelectionContextText,
 } from '../models/ArmouryInventoryModel.js';
-import { thumbSrc } from './armouryPicker.js';
+import { ThumbSrc } from './armouryPicker.js';
 import { UI_COMPONENTS as UI } from '../models/UiComponentId.js';
 import { t } from '../strings.js';
 import { el, prose, flavour, pill, button } from '../kit/index.js';
@@ -69,7 +69,7 @@ export function inventoryReveal(registries, row, {
   const item = row.item;
   let art;
   if (row.category === 'Armour' || ['Weapon', 'Shield', 'Staff', 'Armament'].includes(row.category)) {
-    art = { kind: 'image', value: thumbSrc(item) };
+    art = { kind: 'image', value: ThumbSrc(item) };
   } else if (item.artAsset) {
     art = { kind: 'image', value: assetUrl(item.artAsset) };
   } else {
@@ -589,7 +589,7 @@ export function armouryInventoryBlock(ctx) {
   // While picking, the table owns its own empty state.
   if (!entries.length && !selectedSlot) {
     // Nothing to select: the collection says why and takes the whole pane.
-    collection.appendChild(flavour(selectedSlot ? `Nothing in Inventory fits ${selectedSlot.label}.` : 'Inventory is empty.', { class: 'ep-hint' }));
+    collection.appendChild(flavour(selectedSlot ? t('armoury.picker.noneFits', { slot: selectedSlot.label }) : 'Inventory is empty.', { class: 'ep-hint' }));
     if (detail.isConnected) detail.remove();
     box.classList.add('is-empty');
   }
