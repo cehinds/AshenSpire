@@ -1,5 +1,9 @@
 [
-  { "id": "precision", "$feature": "precision", "part": "status" },
+  {
+    "id": "precision",
+    "$feature": "precision",
+    "part": "status"
+  },
   {
     "id": "retreat",
     "name": "Retreat",
@@ -16,8 +20,16 @@
     "decay": "none",
     "tooltip": "Each stack adds 3 Evasion. Lose 1 stack at the start of each round."
   },
-  { "id": "strength", "$feature": "strength", "part": "status" },
-  { "id": "dexterity", "$feature": "dexterity", "part": "status" },
+  {
+    "id": "strength",
+    "$feature": "strength",
+    "part": "status"
+  },
+  {
+    "id": "dexterity",
+    "$feature": "dexterity",
+    "part": "status"
+  },
   {
     "id": "wisdom",
     "tint": "#f0d99a",
@@ -44,9 +56,21 @@
     },
     "tooltip": "Magic-tagged attacks deal +1 damage per stack (+2 for Arcane)."
   },
-  { "id": "weak", "$feature": "weak", "part": "status" },
-  { "id": "vulnerable", "$feature": "vulnerable", "part": "status" },
-  { "id": "frail", "$feature": "frail", "part": "status" },
+  {
+    "id": "weak",
+    "$feature": "weak",
+    "part": "status"
+  },
+  {
+    "id": "vulnerable",
+    "$feature": "vulnerable",
+    "part": "status"
+  },
+  {
+    "id": "frail",
+    "$feature": "frail",
+    "part": "status"
+  },
   {
     "id": "bleed",
     "tint": "var(--ember)",
@@ -224,10 +248,22 @@
   { "id": "necroticBlight", "$feature": "necroticBlight", "part": "status" },
   { "id": "burn", "$feature": "burn", "part": "status" },
   { "id": "regen", "$feature": "regen", "part": "status" },
-  { "id": "madness", "$feature": "madness", "part": "status" },
+  {
+    "id": "madness",
+    "$feature": "madness",
+    "part": "status"
+  },
   { "id": "staggered", "$feature": "staggered", "part": "status" },
-  { "id": "rallyingStandard", "$feature": "rallyingStandard", "part": "status" },
-  { "id": "rallyingStandardUp", "$feature": "rallyingStandardUp", "part": "status" },
+  {
+    "id": "rallyingStandard",
+    "$feature": "rallyingStandard",
+    "part": "status"
+  },
+  {
+    "id": "rallyingStandardUp",
+    "$feature": "rallyingStandardUp",
+    "part": "status"
+  },
   {
     "id": "unbreakable",
     "name": "Unbreakable",
@@ -263,7 +299,11 @@
     },
     "tooltip": "Poise thresholds no longer increase after filling."
   },
-  { "id": "sanguinePact", "$feature": "sanguinePact", "part": "status" },
+  {
+    "id": "sanguinePact",
+    "$feature": "sanguinePact",
+    "part": "status"
+  },
   {
     "id": "starstoneCharge",
     "name": "Starstone Charge",
@@ -272,30 +312,122 @@
     "decay": "perTurnEnd",
     "tooltip": "A spell was cast this turn: your next Starstone bonus is live. Fades at end of turn."
   },
-  { "id": "stargazer", "$feature": "stargazer", "part": "status" },
-  { "id": "astralArmor", "$feature": "astralArmor", "part": "status" },
-  { "id": "constellation", "$feature": "constellation", "part": "status" },
-  { "id": "azureCoil", "$feature": "azureCoil", "part": "status" },
-  { "id": "waxingMoon", "$feature": "waxingMoon", "part": "status" },
-  { "id": "moonlitShield", "$feature": "moonlitShield", "part": "status" },
-  { "id": "astromancer", "$feature": "astromancer", "part": "status" },
-  { "id": "thornHalo", "$feature": "thornHalo", "part": "status" },
-  { "id": "communion", "$feature": "communion", "part": "status" },
-  { "id": "lifeTithe", "$feature": "lifeTithe", "part": "status" },
-  { "id": "stigmata", "$feature": "stigmata", "part": "status" },
-  { "id": "zealotry", "$feature": "zealotry", "part": "status" },
-  { "id": "emberTide", "$feature": "emberTide", "part": "status" },
-  { "id": "harbingerOfBlight", "$feature": "harbingerOfBlight", "part": "status" },
-  { "id": "bloodUnction", "$feature": "bloodUnction", "part": "status" },
-  { "id": "ironVow", "$feature": "ironVow", "part": "status" },
-  { "id": "bulwarkEcho", "$feature": "bulwarkEcho", "part": "status" },
-  { "id": "prepared", "$feature": "prepared", "part": "status" },
+  {
+    "id": "stargazer",
+    "$feature": "stargazer",
+    "part": "status"
+  },
+  {
+    "id": "astralArmor",
+    "$feature": "astralArmor",
+    "part": "status"
+  },
+  {
+    "id": "constellation",
+    "$feature": "constellation",
+    "part": "status"
+  },
+  {
+    "id": "azureCoil",
+    "$feature": "azureCoil",
+    "part": "status"
+  },
+  {
+    "id": "waxingMoon",
+    "$feature": "waxingMoon",
+    "part": "status"
+  },
+  {
+    "id": "moonlitShield",
+    "$feature": "moonlitShield",
+    "part": "status"
+  },
+  {
+    "id": "astromancer",
+    "$feature": "astromancer",
+    "part": "status"
+  },
+  {
+    "id": "thornHalo",
+    "$feature": "thornHalo",
+    "part": "status"
+  },
+  {
+    "id": "communion",
+    "$feature": "communion",
+    "part": "status"
+  },
+  {
+    "id": "lifeTithe",
+    "$feature": "lifeTithe",
+    "part": "status"
+  },
+  {
+    "id": "stigmata",
+    "$feature": "stigmata",
+    "part": "status"
+  },
+  {
+    "id": "zealotry",
+    "$feature": "zealotry",
+    "part": "status"
+  },
+  {
+    "id": "emberTide",
+    "$feature": "emberTide",
+    "part": "status"
+  },
+  {
+    "id": "harbingerOfBlight",
+    "$feature": "harbingerOfBlight",
+    "part": "status"
+  },
+  {
+    "id": "bloodUnction",
+    "$feature": "bloodUnction",
+    "part": "status"
+  },
+  {
+    "id": "ironVow",
+    "$feature": "ironVow",
+    "part": "status"
+  },
+  {
+    "id": "bulwarkEcho",
+    "$feature": "bulwarkEcho",
+    "part": "status"
+  },
+  {
+    "id": "prepared",
+    "$feature": "prepared",
+    "part": "status"
+  },
   { "id": "venom", "$feature": "venom", "part": "status" },
-  { "id": "afterimage", "$feature": "afterimage", "part": "status" },
-  { "id": "deadlyTempo", "$feature": "deadlyTempo", "part": "status" },
-  { "id": "opportunist", "$feature": "opportunist", "part": "status" },
-  { "id": "envenom", "$feature": "envenom", "part": "status" },
-  { "id": "magicVulnerable", "$feature": "magicVulnerable", "part": "status" },
+  {
+    "id": "afterimage",
+    "$feature": "afterimage",
+    "part": "status"
+  },
+  {
+    "id": "deadlyTempo",
+    "$feature": "deadlyTempo",
+    "part": "status"
+  },
+  {
+    "id": "opportunist",
+    "$feature": "opportunist",
+    "part": "status"
+  },
+  {
+    "id": "envenom",
+    "$feature": "envenom",
+    "part": "status"
+  },
+  {
+    "id": "magicVulnerable",
+    "$feature": "magicVulnerable",
+    "part": "status"
+  },
   {
     "id": "stanceShifted",
     "name": "Stance Shifted",
@@ -450,7 +582,19 @@
     },
     "tooltip": "When the holder's Block stops an attack, the attacker takes Fire damage equal to its Fire Thorns stacks."
   },
-  { "id": "multiHit", "$feature": "multiHit", "part": "status" },
-  { "id": "reach", "$feature": "reach", "part": "status" },
-  { "id": "fireVulnerable", "$feature": "fireVulnerable", "part": "status" }
+  {
+    "id": "multiHit",
+    "$feature": "multiHit",
+    "part": "status"
+  },
+  {
+    "id": "reach",
+    "$feature": "reach",
+    "part": "status"
+  },
+  {
+    "id": "fireVulnerable",
+    "$feature": "fireVulnerable",
+    "part": "status"
+  }
 ]
