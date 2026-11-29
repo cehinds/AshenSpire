@@ -5307,9 +5307,6 @@
     "mountGameOver",
     "slainByLine"
   ],
-  "src/ui/screens/history.js": [
-    "mountHistory"
-  ],
   "src/ui/screens/map.js": [
     "flushPendingSave",
     "mountMap",
