@@ -16,16 +16,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/automatic-counter-forecast.test.mjs": [
-      {
-        "name": "bundled full-action forecast retains the automatic Counter owner-cycle budget (spent=false)",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "bundled full-action forecast retains the automatic Counter owner-cycle budget (spent=true)",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/balance-intent.test.mjs": [
       {
         "name": "Gilded Knight keeps its 5.5 intent DPS (thrust 11 at weight 50 of 100)",
