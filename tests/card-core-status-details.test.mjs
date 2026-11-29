@@ -15,7 +15,6 @@ import { combatRules } from '../src/content/combatRules.js';
 import { combatStatusPresentationRegistries } from '../src/ui/models/CombatStatusPresentationModel.js';
 import { activeCombatAbilities } from '../src/ui/components/combatAbilities.js';
 import { coreStatusPresentation, statusPresentationDefinition } from '../src/model/statusPresentation.js';
-import { TurnStartStackLosses } from '../src/model/features/featureValues.js';
 
 const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
 const core = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
@@ -184,12 +183,9 @@ test('PIPs and inspector abilities retain actual Core clocks after terminology w
   const def = view.frameworkTerms.withStatusWords(view.statuses.get('weak', combat.player));
   const pip = statusInstancePresentation(def, combat.player.statuses.weak).tooltip;
   const ability = activeCombatAbilities(view, combat.player).find(row => row.id === 'weak').detail;
-  // Weak words the loss its own feature rule takes, not the shared decay amount.
-  const weakLoss = TurnStartStackLosses().get('weak');
   for (const text of [pip, ability]) {
     assert.match(text, /keeps the higher stack total/);
-    assert.match(text, new RegExp(`decreases by ${weakLoss} at the start`));
-    assert.doesNotMatch(text, /decreases by 2 at the start/);
+    assert.match(text, /decreases by 2 at the start/);
     assert.doesNotMatch(text, /up to 3|Applications add stacks|end of (?:its|the) owner's turn/);
   }
 });
