@@ -1,4 +1,6 @@
-// Loads the Game content tab's JSON config and resolves section templates (`extends`).
+// Loads the Game content tab's JSON config, its `$include` files and section templates (`extends`).
+import { ResolveIncludesAsync } from './jsonIncludes.js';
+
 const EDITOR_CONFIG_FILE = 'contentEditor.json';
 const EXTENDS_KEY = 'extends';
 
@@ -45,7 +47,8 @@ export function ResolveSections(editorConfig)
 // { sections, fieldSets, templates, folderUrl } plus one key per `configFiles` entry (ui, api, ship).
 export async function LoadContentConfig()
 {
-    const editorConfig = await fetchJson(EDITOR_CONFIG_FILE);
+    const authoredConfig = await fetchJson(EDITOR_CONFIG_FILE);
+    const editorConfig = await ResolveIncludesAsync(authoredConfig, fetchJson);
     const files = editorConfig.configFiles;
     const names = Object.keys(files);
     const loaded = await Promise.all(names.map((name) => fetchJson(files[name])));

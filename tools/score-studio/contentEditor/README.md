@@ -3,6 +3,9 @@
 Score Studio's Game content tab. Sections and fields live in `contentEditor.json`.
 Words, class names and sizes live in `contentEditorUi.json`.
 Adding a section or a field is a config edit; no code change is needed.
+A long section or field set sits in its own file under `sections/` or `fieldSets/`.
+The config names it with `{ "$include": "sections/name.json" }`; keys written beside it win.
+An included list is spliced into the list that holds it (`jsonIncludes.js`).
 
 ## Form kit (`formKit/`)
 
