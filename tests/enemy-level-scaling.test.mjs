@@ -6,7 +6,19 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { loadGameProfileCatalog } from '../tools/game-config.mjs';
-import { characterSettings, resolveGameAuthor, enemyFightLevel, enemyLevel, enemyEffectiveLevel, enemyScalingHpFactor, resolveEnemyAttributes, enemyPools, enemyItemBonuses, canonicalGameJSON } from '../engine/kernel/gameConfig.js';
+import {
+  EnemyLevelRange,
+  characterSettings,
+  resolveGameAuthor,
+  enemyFightLevel,
+  enemyLevel,
+  enemyEffectiveLevel,
+  enemyScalingHpFactor,
+  resolveEnemyAttributes,
+  enemyPools,
+  enemyItemBonuses,
+  canonicalGameJSON,
+} from '../engine/kernel/gameConfig.js';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries, validateGameProfileSnapshot } from '../src/model/gameProfile.js';
@@ -116,6 +128,16 @@ function fightEnemy(registries, enemyId, act, floor, seed = 77) {
   return createRunCombat({ registries, run, rng: createRng(seed), enemyIds: [enemyId] }).enemies[0];
 }
 
+// The live levelRange: clamp holds the table's level inside the enemy's own levelProfile range.
+function rangedLevel(definition, tableLevel)
+{
+  const clamps = liveSettings.enemyLevelScaling.levelRange === EnemyLevelRange.clamp;
+  const range = definition.levelProfile;
+  return clamps
+    ? Math.min(range.max, Math.max(range.min, tableLevel))
+    : tableLevel;
+}
+
 test('current authored act/floor levels, gear steps and HP settings reach live fights', () => {
   assert.deepEqual(core.gameProfile.modules.characters, profile.modules.characters, 'generated settings equal independently compiled source');
   assert.deepEqual(core.gameProfile.content.enemies, profile.content.enemies, 'generated enemies equal independently compiled source');
@@ -129,7 +151,10 @@ test('current authored act/floor levels, gear steps and HP settings reach live f
       for (const step of steps) {
         const floor = 1 + step * scaling.floorsPerStep;
         const enemy = fightEnemy(core, definition.id, act, floor);
-        assert.deepEqual([enemy.level, enemy.levelStep], [Array.isArray(levels) ? levels[step] : levels, step]);
+        const tableLevel = Array.isArray(levels)
+          ? levels[step]
+          : levels;
+        assert.deepEqual([enemy.level, enemy.levelStep], [rangedLevel(definition, tableLevel), step]);
         assert.equal(enemy.ratings.ar - enemy.attributes.strength, (scaling.gearPerStep.ar || 0) * step);
         assert.equal(enemy.ratings.dr - enemy.attributes.dexterity, (scaling.gearPerStep.dr || 0) * step);
         const scale = liveSettings.hpScaleByTier?.[tier] ?? 1;
