@@ -15,6 +15,7 @@ import { StudioSaveResult } from '../studioSave.js';
 import { isLocalServer } from './studioEnv.js';
 import { SetCustomizationView } from './views.js';
 import { SetFiltersOpen } from './filterPanel.js';
+import { DomEvent } from './kit/dom.js';
 
 const GROUP_LABEL_CLASS = 'studio-menu-group-label';
 const MOVED_BUTTON_CLASSES = Object.freeze([
@@ -26,8 +27,6 @@ const TAB_TOKEN = '{tab}';
 const LINK_TARGET = '_blank';
 const LINK_REL = 'noopener noreferrer';
 const ARIA_KEY_SHORTCUTS = 'aria-keyshortcuts';
-const CLICK_EVENT = 'click';
-const KEYDOWN_EVENT = 'keydown';
 const ElementTag = Object.freeze({
     div: 'div',
     label: 'label',
@@ -143,7 +142,7 @@ function commandLabel(entry)
 function addCommand(panel, entry)
 {
     const button = MenuItemButton(entry.id, commandLabel(entry));
-    button.addEventListener(CLICK_EVENT, () => MenuActions[entry.action](entry));
+    button.addEventListener(DomEvent.Click, () => MenuActions[entry.action](entry));
     panel.append(button);
     if (entry.ariaKeyShortcuts)
     {
@@ -191,7 +190,7 @@ function moveLabelIntoMenu(panel, entry)
     label.tabIndex = 0;
     label.setAttribute(MenuMarkup.roleAttribute, MenuMarkup.itemRole);
     panel.append(label);
-    label.addEventListener(KEYDOWN_EVENT, event =>
+    label.addEventListener(DomEvent.KeyDown, event =>
     {
         if (!ACTIVATE_KEYS.includes(event.key))
         {

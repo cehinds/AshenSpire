@@ -23,7 +23,11 @@ import {
 import { GalleryKind } from '../workingContext.js';
 import { StudioText } from '../studioText.js';
 import { GEAR_TYPES } from '../../../src/content/gearTypes.js';
-import { ById, MaybeById } from './kit/dom.js';
+import {
+    ById,
+    DomEvent,
+    MaybeById,
+} from './kit/dom.js';
 
 const FieldId = Object.freeze({
     renameAll: 'btn-rename-all-items',
@@ -59,9 +63,6 @@ const ItemText = Object.freeze({
     namesApplied: 'itemsTab.itemEdits.namesApplied',
     namesRestored: 'itemsTab.itemEdits.namesRestored',
 });
-const CLICK_EVENT = 'click';
-const CHANGE_EVENT = 'change';
-const INPUT_EVENT = 'input';
 const fallbacks = itemTable.fallbacks;
 const itemFilters = GalleryFilters[GalleryKind.Items];
 
@@ -97,7 +98,7 @@ function onItemChange({
     apply,
 })
 {
-    MaybeById(id)?.addEventListener(CHANGE_EVENT, event =>
+    MaybeById(id)?.addEventListener(DomEvent.Change, event =>
     {
         editSelectedItem(canEdit, item => apply(item, event.target.value));
     });
@@ -126,20 +127,20 @@ function resetItemFilters()
 
 function wireFilters()
 {
-    ById(itemFilters.buttonId).addEventListener(CLICK_EVENT, () =>
+    ById(itemFilters.buttonId).addEventListener(DomEvent.Click, () =>
     {
         ById(itemFilters.dialogId).showModal();
     });
-    ById(itemFilters.resetId).addEventListener(CLICK_EVENT, resetItemFilters);
+    ById(itemFilters.resetId).addEventListener(DomEvent.Click, resetItemFilters);
     const searchId = GallerySearchId[GalleryKind.Items];
     const listeners = [
         [
             searchId,
-            INPUT_EVENT,
+            DomEvent.Input,
         ],
         ...itemFilters.changeIds.map(id => [
             id,
-            CHANGE_EVENT,
+            DomEvent.Change,
         ]),
     ];
     for (const [id, eventName] of listeners)
@@ -199,24 +200,24 @@ function restoreShippedName(item)
 
 function wireNames()
 {
-    MaybeById(FieldId.renameAll)?.addEventListener(CLICK_EVENT, () =>
+    MaybeById(FieldId.renameAll)?.addEventListener(DomEvent.Click, () =>
     {
         renameEveryItem(applyConventionName, () => StudioText(ItemText.namesApplied, {
             count: state.items.length,
         }));
     });
-    MaybeById(FieldId.restoreNames)?.addEventListener(CLICK_EVENT, () =>
+    MaybeById(FieldId.restoreNames)?.addEventListener(DomEvent.Click, () =>
     {
         renameEveryItem(restoreShippedName, () => StudioText(ItemText.namesRestored));
     });
-    MaybeById(FieldId.autoName)?.addEventListener(CLICK_EVENT, () =>
+    MaybeById(FieldId.autoName)?.addEventListener(DomEvent.Click, () =>
     {
         editSelectedItem(anyItem, item =>
         {
             item.name = conventionName(item);
         });
     });
-    MaybeById(FieldId.name)?.addEventListener(INPUT_EVENT, event =>
+    MaybeById(FieldId.name)?.addEventListener(DomEvent.Input, event =>
     {
         const item = selectedItem();
         if (!item)
@@ -343,8 +344,8 @@ function changeTraitAmount(event)
 
 function wireTraits()
 {
-    MaybeById(FieldId.addTrait)?.addEventListener(CLICK_EVENT, addTrait);
-    MaybeById(FieldId.quickTraits)?.addEventListener(CLICK_EVENT, event =>
+    MaybeById(FieldId.addTrait)?.addEventListener(DomEvent.Click, addTrait);
+    MaybeById(FieldId.quickTraits)?.addEventListener(DomEvent.Click, event =>
     {
         const mod = event.target.closest(QUICK_TRAIT_SELECTOR)?.dataset.itemQuickTrait;
         editSelectedItem(item => mod && item.kind !== ItemKind.relic, item =>
@@ -353,7 +354,7 @@ function wireTraits()
         });
     });
     const activeTraits = MaybeById(FieldId.activeTraits);
-    activeTraits?.addEventListener(CLICK_EVENT, event =>
+    activeTraits?.addEventListener(DomEvent.Click, event =>
     {
         const removeIndex = event.target.dataset.itemModDel;
         editSelectedItem(() => removeIndex !== undefined, item =>
@@ -361,7 +362,7 @@ function wireTraits()
             item.mods.splice(Number(removeIndex), 1);
         });
     });
-    activeTraits?.addEventListener(CHANGE_EVENT, changeTraitAmount);
+    activeTraits?.addEventListener(DomEvent.Change, changeTraitAmount);
 }
 
 function readItemOverride()
@@ -412,7 +413,7 @@ function wireOverride()
         FieldId.overrideCp,
     ])
     {
-        MaybeById(id)?.addEventListener(CHANGE_EVENT, updateItemOverride);
+        MaybeById(id)?.addEventListener(DomEvent.Change, updateItemOverride);
     }
 }
 

@@ -29,7 +29,7 @@ import {
 import { BuildCardList } from './studioCore.js';
 import { SelectStudioCard } from './cardGallery.js';
 import { SyncAllViews } from './views.js';
-import { ById } from './kit/dom.js';
+import { ById, DomEvent } from './kit/dom.js';
 
 const GENERATOR_CLASSES = Object.freeze([
     'colorless',
@@ -72,9 +72,6 @@ const ElementId = Object.freeze({
     applyButton: 'btn-gen-apply',
 });
 const DICE_BUTTON_SELECTOR = '#btn-gen-dice';
-const CLICK_EVENT = 'click';
-const INPUT_EVENT = 'input';
-const CHANGE_EVENT = 'change';
 const GeneratorToast = Object.freeze({
     cannotPlan: message => `Cannot plan these cards: ${message}`,
     cannotGenerate: message => `Cannot generate: ${message}`,
@@ -535,13 +532,13 @@ function generateAfterPaint(event)
 /** Wires the Generate cards dialog: open, live sums, dice, defaults, preview and Generate. */
 export function Wire()
 {
-    ById(ElementId.openButton).addEventListener(CLICK_EVENT, openGenerateDialog);
+    ById(ElementId.openButton).addEventListener(DomEvent.Click, openGenerateDialog);
     const body = generatorForm();
     const updateSums = () => UpdatePoolSums(body, generatorMaxRank());
-    body.addEventListener(INPUT_EVENT, updateSums);
-    body.addEventListener(CHANGE_EVENT, updateSums);
-    body.addEventListener(CLICK_EVENT, rollSeed);
-    ById(ElementId.defaultsButton).addEventListener(CLICK_EVENT, resetGeneratorForm);
-    ById(ElementId.previewButton).addEventListener(CLICK_EVENT, previewGeneratedPool);
-    ById(ElementId.applyButton).addEventListener(CLICK_EVENT, generateAfterPaint);
+    body.addEventListener(DomEvent.Input, updateSums);
+    body.addEventListener(DomEvent.Change, updateSums);
+    body.addEventListener(DomEvent.Click, rollSeed);
+    ById(ElementId.defaultsButton).addEventListener(DomEvent.Click, resetGeneratorForm);
+    ById(ElementId.previewButton).addEventListener(DomEvent.Click, previewGeneratedPool);
+    ById(ElementId.applyButton).addEventListener(DomEvent.Click, generateAfterPaint);
 }

@@ -22,7 +22,11 @@ import {
     ReadStoredJson,
     WriteStoredJson,
 } from './studioEnv.js';
-import { ById, MaybeById } from './kit/dom.js';
+import {
+    ById,
+    DomEvent,
+    MaybeById,
+} from './kit/dom.js';
 
 const FieldId = Object.freeze({
     name: 'edit-name',
@@ -50,11 +54,6 @@ const PIXEL_UNIT = 'px';
 const HP_COST_OP = 'loseHp';
 const SELF_TARGET = 'self';
 const AUTO_NAME_OFF_TEXT = 'cardsTab.inspectorEdits.autoNameOff';
-const FOCUS_EVENT = 'focus';
-const INPUT_EVENT = 'input';
-const CHANGE_EVENT = 'change';
-const CLICK_EVENT = 'click';
-const BLUR_EVENT = 'blur';
 
 // Edits the HP cost effect in place so the feature rows' effect indexes stay valid while typing.
 function setHpCost(def, amount)
@@ -103,8 +102,8 @@ function wireName()
 {
     const nameBurst = CreateEditBurst();
     const nameInput = ById(FieldId.name);
-    nameInput.addEventListener(FOCUS_EVENT, () => nameBurst.end());
-    nameInput.addEventListener(INPUT_EVENT, event =>
+    nameInput.addEventListener(DomEvent.Focus, () => nameBurst.end());
+    nameInput.addEventListener(DomEvent.Input, event =>
     {
         // Snapshot first, so undo brings Auto-name back on along with the old name.
         nameBurst.begin();
@@ -123,7 +122,7 @@ function wireName()
         });
     });
     // Turning Auto-name on renames the card at once; the toggle and the rename are one undo step.
-    ById(FieldId.autoName).addEventListener(CHANGE_EVENT, event =>
+    ById(FieldId.autoName).addEventListener(DomEvent.Change, event =>
     {
         const on = event.target.checked;
         MutateSelectedCard(edited =>
@@ -137,8 +136,8 @@ function wireTextInput()
 {
     const textBurst = CreateEditBurst();
     const textInput = ById(FieldId.text);
-    textInput.addEventListener(FOCUS_EVENT, () => textBurst.end());
-    textInput.addEventListener(INPUT_EVENT, event =>
+    textInput.addEventListener(DomEvent.Focus, () => textBurst.end());
+    textInput.addEventListener(DomEvent.Input, event =>
     {
         const autoTextToggle = MaybeById(FieldId.autoText);
         if (autoTextToggle?.checked)
@@ -161,7 +160,7 @@ function wireTextInput()
 function wireText()
 {
     wireTextInput();
-    ById(FieldId.textFromEffects).addEventListener(CLICK_EVENT, () =>
+    ById(FieldId.textFromEffects).addEventListener(DomEvent.Click, () =>
     {
         MutateSelectedCard(edited =>
         {
@@ -173,7 +172,7 @@ function wireText()
     });
     const autoTextToggle = ById(FieldId.autoText);
     autoTextToggle.checked = ReadStoredJson(AUTO_TEXT_KEY, false) === true;
-    autoTextToggle.addEventListener(CHANGE_EVENT, () =>
+    autoTextToggle.addEventListener(DomEvent.Change, () =>
     {
         WriteStoredJson(AUTO_TEXT_KEY, autoTextToggle.checked);
         // Turning Auto on writes the text straight away; turning it off keeps the text as it is.
@@ -197,7 +196,7 @@ function wireSizes()
         const cardsLayout = document.querySelector(CARDS_LAYOUT_SELECTOR);
         cardsLayout.style.setProperty(INSPECTOR_WIDTH_PROPERTY, `${savedWidth}${PIXEL_UNIT}`);
     }
-    ById(FieldId.scaleSlider).addEventListener(INPUT_EVENT, event =>
+    ById(FieldId.scaleSlider).addEventListener(DomEvent.Input, event =>
     {
         const preview = ById(FieldId.preview);
         preview.style.setProperty(PREVIEW_WIDTH_PROPERTY, `${event.target.value}${PIXEL_UNIT}`);
@@ -211,7 +210,7 @@ function wireSizes()
 
 function onSelectChange(id, apply)
 {
-    ById(id).addEventListener(CHANGE_EVENT, event =>
+    ById(id).addEventListener(DomEvent.Change, event =>
     {
         MutateSelectedCard(def => apply(def, event.target.value));
     });
@@ -228,7 +227,7 @@ function wireSchools()
     ];
     for (const box of schoolBoxes)
     {
-        box.addEventListener(CHANGE_EVENT, () =>
+        box.addEventListener(DomEvent.Change, () =>
         {
             if (!schoolBoxes.some(other => other.checked))
             {
@@ -268,16 +267,16 @@ function wireCosts()
         {
             ApplyLiveCardEdit(costBurst, def => setCost(def, nonNegative(input)));
         };
-        input.addEventListener(FOCUS_EVENT, () => costBurst.end());
-        input.addEventListener(INPUT_EVENT, applyCost);
-        input.addEventListener(CHANGE_EVENT, () =>
+        input.addEventListener(DomEvent.Focus, () => costBurst.end());
+        input.addEventListener(DomEvent.Input, applyCost);
+        input.addEventListener(DomEvent.Change, () =>
         {
             applyCost();
             CommitLiveCardEdit();
         });
     }
     // A zero HP cost removes the effect; that reorders effects, so rebuild once editing ends.
-    ById(FieldId.hpCost).addEventListener(BLUR_EVENT, () =>
+    ById(FieldId.hpCost).addEventListener(DomEvent.Blur, () =>
     {
         const def = SelectedCardDef();
         if (!def?.effects?.some(isZeroHpCost))

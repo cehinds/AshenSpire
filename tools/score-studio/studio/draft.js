@@ -8,11 +8,10 @@ import {
     RemovedCoreIds,
 } from './history.js';
 import { SyncAutoNames } from './naming.js';
+import { DomEvent } from './kit/dom.js';
 
 export const DRAFT_STORAGE_KEY = 'ashenspire:scoreStudioDraft:v1';
 const DRAFT_SAVE_DELAY_MS = 300;
-const PAGE_HIDE_EVENT = 'pagehide';
-const VISIBILITY_CHANGE_EVENT = 'visibilitychange';
 const HIDDEN_VISIBILITY = 'hidden';
 
 function draftRecord()
@@ -117,6 +116,6 @@ export function StoreDraft(draft)
 /** Flushes a pending draft save when the tab is hidden or closed. */
 export function Wire()
 {
-    window.addEventListener(PAGE_HIDE_EVENT, FlushDraft);
-    document.addEventListener(VISIBILITY_CHANGE_EVENT, flushWhenHidden);
+    window.addEventListener(DomEvent.PageHide, FlushDraft);
+    document.addEventListener(DomEvent.VisibilityChange, flushWhenHidden);
 }

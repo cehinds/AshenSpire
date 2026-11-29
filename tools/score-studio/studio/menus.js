@@ -6,6 +6,7 @@ import { GetFilteredCards } from './cardGallery.js';
 import { StudioText } from '../studioText.js';
 import { GalleryKind } from '../workingContext.js';
 import { IsTextEntry } from './shortcuts.js';
+import { DomEvent } from './kit/dom.js';
 
 const MENU_CLASS = 'studio-menu';
 const MENU_SELECTOR = `.${MENU_CLASS}`;
@@ -19,9 +20,6 @@ const BUTTON_TAG = 'button';
 const BUTTON_TYPE = 'button';
 const ARIA_EXPANDED = 'aria-expanded';
 const ARIA_CONTROLS = 'aria-controls';
-const CLICK_EVENT = 'click';
-const KEYDOWN_EVENT = 'keydown';
-const FOCUSIN_EVENT = 'focusin';
 const Key = Object.freeze({
     down: 'ArrowDown',
     up: 'ArrowUp',
@@ -210,10 +208,10 @@ function wireMenu(menu)
             parts.focusable()[0]?.focus();
         }
     };
-    parts.button.addEventListener(CLICK_EVENT, parts.open);
-    parts.button.addEventListener(KEYDOWN_EVENT, event => onHeadingKey(event, parts));
-    parts.panel.addEventListener(CLICK_EVENT, onPanelClick);
-    parts.panel.addEventListener(KEYDOWN_EVENT, event => onPanelKey(event, parts));
+    parts.button.addEventListener(DomEvent.Click, parts.open);
+    parts.button.addEventListener(DomEvent.KeyDown, event => onHeadingKey(event, parts));
+    parts.panel.addEventListener(DomEvent.Click, onPanelClick);
+    parts.panel.addEventListener(DomEvent.KeyDown, event => onPanelKey(event, parts));
 }
 
 function closeMenusOutside(event)
@@ -337,6 +335,6 @@ export function RefreshCommandStates()
 export function Wire()
 {
     document.querySelectorAll(MENU_SELECTOR).forEach(wireMenu);
-    document.addEventListener(CLICK_EVENT, closeMenusOutside);
-    document.addEventListener(FOCUSIN_EVENT, closeMenusOutside);
+    document.addEventListener(DomEvent.Click, closeMenusOutside);
+    document.addEventListener(DomEvent.FocusIn, closeMenusOutside);
 }

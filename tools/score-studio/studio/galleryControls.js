@@ -8,6 +8,7 @@ import {
     MenuMarkup,
 } from './menus.js';
 import { StudioText } from '../studioText.js';
+import { DomEvent } from './kit/dom.js';
 
 const OPEN_DIALOG_SELECTOR = 'dialog[open]';
 const BUTTON_TYPE = 'button';
@@ -16,7 +17,6 @@ const ARIA_CONTROLS = 'aria-controls';
 const ARIA_LABEL = 'aria-label';
 const ARIA_HASPOPUP = 'aria-haspopup';
 const EXPANDED_FALSE = 'false';
-const CLICK_EVENT = 'click';
 const ElementTag = Object.freeze({
     button: 'button',
     div: 'div',
@@ -94,7 +94,7 @@ function balanceButton(controls)
     button.className = GalleryClass.quickAction;
     button.textContent = StudioText(GalleryText.rebalance);
     button.title = StudioText(controls.balanceTipKey);
-    button.addEventListener(CLICK_EVENT, () => quickBalance(controls));
+    button.addEventListener(DomEvent.Click, () => quickBalance(controls));
     return button;
 }
 
@@ -120,9 +120,9 @@ function caretPanel(controls, caret)
     options.setAttribute(MenuMarkup.roleAttribute, MenuMarkup.menuRole);
     options.hidden = true;
     const rename = MenuItemButton(controls.renameButtonId, StudioText(controls.renameKey));
-    rename.addEventListener(CLICK_EVENT, () => quickRename(controls, caret));
+    rename.addEventListener(DomEvent.Click, () => quickRename(controls, caret));
     const rebalance = MenuItemButton(null, StudioText(GalleryText.rebalanceItem));
-    rebalance.addEventListener(CLICK_EVENT, () => quickBalance(controls));
+    rebalance.addEventListener(DomEvent.Click, () => quickBalance(controls));
     options.append(rebalance, rename);
     return options;
 }

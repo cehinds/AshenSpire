@@ -80,7 +80,7 @@
     },
     {
       "id": "art-picker-selects-through-setter",
-      "pattern": "getElementById\\(ART_PREVIEW_SELECT_ID\\)\\.addEventListener\\(CHANGE_EVENT[\\s\\S]{0,200}SelectStudio(Item|Card)\\(event\\.target\\.value",
+      "pattern": "getElementById\\(ART_PREVIEW_SELECT_ID\\)\\.addEventListener\\(DomEvent\\.Change[\\s\\S]{0,200}SelectStudio(Item|Card)\\(event\\.target\\.value",
       "min": 1,
       "why": "The Design picker selects through the setter."
     },

@@ -83,6 +83,7 @@ import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from '../studioSave.js';
 import { InitStudioSaveUi } from '../studioSaveUi.js';
 import { fitCardFace } from '../../../src/ui/components/card.js';
+import { DomEvent } from './kit/dom.js';
 
 const ALL_DECKS_ID = 'all';
 const DECKS_VIEW = 'decks';
@@ -107,7 +108,6 @@ const FieldId = Object.freeze({
     openDecks: 'btn-open-decks',
     itemDecks: 'btn-custom-decks-items',
 });
-const CLICK_EVENT = 'click';
 
 function showTab(tab)
 {
@@ -312,12 +312,12 @@ function initEditorDock()
 
 function wireDeckButtons()
 {
-    document.getElementById(FieldId.openDecks).addEventListener(CLICK_EVENT, () =>
+    document.getElementById(FieldId.openDecks).addEventListener(DomEvent.Click, () =>
     {
         SetCustomizationView(DECKS_VIEW);
         StudioUi.deckListPanelUi?.refresh();
     });
-    document.getElementById(FieldId.itemDecks)?.addEventListener(CLICK_EVENT, () =>
+    document.getElementById(FieldId.itemDecks)?.addEventListener(DomEvent.Click, () =>
     {
         StudioUi.studioToolsUi.openDecksModal();
     });

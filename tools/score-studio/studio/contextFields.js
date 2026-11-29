@@ -17,6 +17,7 @@ import {
     removeSelectedCardsFromDeck,
 } from '../cardSelection.js';
 import { StudioText } from '../studioText.js';
+import { DomEvent } from './kit/dom.js';
 
 const ALL_DECKS_KIND = 'all';
 const CUSTOM_DECK_KIND = 'custom';
@@ -24,8 +25,6 @@ const LIST_CLASS = 'deck-context-list';
 const ADD_SELECT_SELECTOR = '.deck-context-add';
 const REMOVE_SELECTOR = '[data-deck-remove]';
 const LIST_TAG = 'div';
-const CLICK_EVENT = 'click';
-const CHANGE_EVENT = 'change';
 const ContextView = Object.freeze({
     weights: 'weights',
     design: 'design',
@@ -146,7 +145,7 @@ function tryCommit(change)
 // Listeners live on this list, which every render replaces, so they never pile up on the column.
 function wireDeckList(list, { def, decks })
 {
-    list.addEventListener(CLICK_EVENT, event =>
+    list.addEventListener(DomEvent.Click, event =>
     {
         const remove = event.target.closest(REMOVE_SELECTOR);
         if (!remove)
@@ -163,7 +162,7 @@ function wireDeckList(list, { def, decks })
             StudioText(DeckText.removed, deckTokens(def, deck)),
         ));
     });
-    list.querySelector(ADD_SELECT_SELECTOR).addEventListener(CHANGE_EVENT, event =>
+    list.querySelector(ADD_SELECT_SELECTOR).addEventListener(DomEvent.Change, event =>
     {
         const deck = decks.addable.find(row => row.id === event.target.value);
         if (!deck)

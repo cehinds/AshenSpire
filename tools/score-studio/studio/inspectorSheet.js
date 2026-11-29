@@ -2,13 +2,13 @@
 // which returns to the card it was opened from. Wire() adds Back's listener.
 import { state, StudioUi } from './studioState.js';
 import { SelectedCardDef } from './cardEdit.js';
+import { DomEvent } from './kit/dom.js';
 
 const OPEN_CLASS = 'inspector-open';
 const TITLE_ID = 'inspector-sheet-title';
 const INSPECTOR_ID = 'card-inspector';
 const BACK_ID = 'btn-inspector-back';
 const TILE_SELECTOR = '.studio-card-tile';
-const CLICK_EVENT = 'click';
 const CENTRED = Object.freeze({ block: 'center' });
 const NO_SCROLL = Object.freeze({ preventScroll: true });
 
@@ -54,5 +54,5 @@ export function CloseInspectorSheet()
 /** Back closes the sheet. */
 export function Wire()
 {
-    document.getElementById(BACK_ID).addEventListener(CLICK_EVENT, CloseInspectorSheet);
+    document.getElementById(BACK_ID).addEventListener(DomEvent.Click, CloseInspectorSheet);
 }

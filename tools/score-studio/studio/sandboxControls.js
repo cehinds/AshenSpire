@@ -14,7 +14,7 @@ import {
 import { RefreshRestoredNaming } from '../weightsStaging.js';
 import { StudioText } from '../studioText.js';
 import { dispatch } from '../../../src/engine/combat.js';
-import { ById } from './kit/dom.js';
+import { ById, DomEvent } from './kit/dom.js';
 
 const FieldId = Object.freeze({
     activeLabel: 'ab-active-label',
@@ -39,8 +39,6 @@ const SandboxText = Object.freeze({
 });
 const END_TURN_ACTION = 'endTurn';
 const CHOOSE_REACTION_ACTION = 'chooseReaction';
-const CLICK_EVENT = 'click';
-const CHANGE_EVENT = 'change';
 
 function logLine(textKey, tokens)
 {
@@ -176,20 +174,20 @@ export function Wire()
 {
     for (const { slot, saveId } of controlTable.slots)
     {
-        ById(saveId).addEventListener(CLICK_EVENT, () => saveSlot(slot));
+        ById(saveId).addEventListener(DomEvent.Click, () => saveSlot(slot));
     }
     for (const { slot, loadId } of controlTable.slots)
     {
-        ById(loadId).addEventListener(CLICK_EVENT, () => loadSlot(slot));
+        ById(loadId).addEventListener(DomEvent.Click, () => loadSlot(slot));
     }
-    ById(FieldId.apply).addEventListener(CLICK_EVENT, () =>
+    ById(FieldId.apply).addEventListener(DomEvent.Click, () =>
     {
         StartSandboxCombat();
         Toast(StudioText(SandboxText.applied));
     });
-    ById(FieldId.refill).addEventListener(CLICK_EVENT, refillPlayer);
-    ById(FieldId.reset).addEventListener(CLICK_EVENT, StartSandboxCombat);
-    ById(FieldId.classPicker).addEventListener(CHANGE_EVENT, StartSandboxCombat);
-    ById(FieldId.enemyPicker).addEventListener(CHANGE_EVENT, StartSandboxCombat);
-    ById(FieldId.endTurn).addEventListener(CLICK_EVENT, endTurn);
+    ById(FieldId.refill).addEventListener(DomEvent.Click, refillPlayer);
+    ById(FieldId.reset).addEventListener(DomEvent.Click, StartSandboxCombat);
+    ById(FieldId.classPicker).addEventListener(DomEvent.Change, StartSandboxCombat);
+    ById(FieldId.enemyPicker).addEventListener(DomEvent.Change, StartSandboxCombat);
+    ById(FieldId.endTurn).addEventListener(DomEvent.Click, endTurn);
 }

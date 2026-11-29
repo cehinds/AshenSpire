@@ -5,12 +5,12 @@ import { PendingWeightCount } from './weightStaging.js';
 import { SyncAllViews } from './views.js';
 import { studioCardOverrides } from './studioCore.js';
 import { SaveDraft } from './draft.js';
+import { DomEvent } from './kit/dom.js';
 
 export const DRAFT_STATUS_ID = 'draft-status';
 const UNDO_DEPTH = 40;
 const UNDO_BUTTON_ID = 'btn-undo';
 const REDO_BUTTON_ID = 'btn-redo';
-const CLICK_EVENT = 'click';
 const LOADING_CLASS = 'is-loading';
 const DIRTY_CLASS = 'is-dirty';
 const DirtyStatusText = Object.freeze({
@@ -185,11 +185,11 @@ export function RestoreSnapshot(snapshotText)
 /** The Undo and Redo buttons. */
 export function Wire()
 {
-    document.getElementById(UNDO_BUTTON_ID).addEventListener(CLICK_EVENT, () =>
+    document.getElementById(UNDO_BUTTON_ID).addEventListener(DomEvent.Click, () =>
     {
         stepHistory(UNDO_STACK, REDO_STACK);
     });
-    document.getElementById(REDO_BUTTON_ID).addEventListener(CLICK_EVENT, () =>
+    document.getElementById(REDO_BUTTON_ID).addEventListener(DomEvent.Click, () =>
     {
         stepHistory(REDO_STACK, UNDO_STACK);
     });

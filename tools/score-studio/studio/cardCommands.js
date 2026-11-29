@@ -43,8 +43,8 @@ import {
     SelectionOptions,
 } from '../workingContext.js';
 import { StudioText } from '../studioText.js';
+import { DomEvent } from './kit/dom.js';
 
-const CLICK_EVENT = 'click';
 const ID_RADIX = 36;
 const buttonIds = commandTable.buttonIds;
 const CommandText = Object.freeze({
@@ -216,11 +216,11 @@ export function CreateCardFromTemplate(template)
 /** New card opens the picker; Duplicate, Reset and Delete act on the selected card. */
 export function Wire()
 {
-    document.getElementById(buttonIds.new).addEventListener(CLICK_EVENT, () =>
+    document.getElementById(buttonIds.new).addEventListener(DomEvent.Click, () =>
     {
         StudioUi.cardTemplatesUi.openPicker();
     });
-    document.getElementById(buttonIds.duplicate).addEventListener(CLICK_EVENT, duplicateCard);
-    document.getElementById(buttonIds.reset).addEventListener(CLICK_EVENT, resetCard);
-    document.getElementById(buttonIds.delete).addEventListener(CLICK_EVENT, deleteCard);
+    document.getElementById(buttonIds.duplicate).addEventListener(DomEvent.Click, duplicateCard);
+    document.getElementById(buttonIds.reset).addEventListener(DomEvent.Click, resetCard);
+    document.getElementById(buttonIds.delete).addEventListener(DomEvent.Click, deleteCard);
 }

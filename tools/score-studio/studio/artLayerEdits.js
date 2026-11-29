@@ -37,7 +37,7 @@ import {
     ToGalleryKind,
 } from '../workingContext.js';
 import { StudioText } from '../studioText.js';
-import { ById } from './kit/dom.js';
+import { ById, DomEvent } from './kit/dom.js';
 
 const FieldId = Object.freeze({
     addLayer: 'btn-add-layer',
@@ -66,10 +66,6 @@ const StateField = Object.freeze({
         repo: 'repoItemArtLayers',
     }),
 });
-const CLICK_EVENT = 'click';
-const CHANGE_EVENT = 'change';
-const INPUT_EVENT = 'input';
-const FOCUSIN_EVENT = 'focusin';
 const NO_SCROLL = Object.freeze({ preventScroll: true });
 
 // Typing and slider drags in a layer record one undo step per focus.
@@ -131,7 +127,7 @@ function wireTargets()
 {
     document.querySelectorAll('[data-art-target]').forEach(button =>
     {
-        button.addEventListener(CLICK_EVENT, () =>
+        button.addEventListener(DomEvent.Click, () =>
         {
             const kind = ToGalleryKind(button.dataset.artTarget);
             if (kind !== StudioUi.activeGallery)
@@ -255,13 +251,13 @@ function onLayerInput(event)
 function wireLayerList()
 {
     const list = ById(FieldId.layersList);
-    list.addEventListener(CLICK_EVENT, onLayerListClick);
-    list.addEventListener(FOCUSIN_EVENT, () =>
+    list.addEventListener(DomEvent.Click, onLayerListClick);
+    list.addEventListener(DomEvent.FocusIn, () =>
     {
         layerEditHistoryPushed = false;
     });
-    list.addEventListener(INPUT_EVENT, onLayerInput);
-    list.addEventListener(CHANGE_EVENT, () =>
+    list.addEventListener(DomEvent.Input, onLayerInput);
+    list.addEventListener(DomEvent.Change, () =>
     {
         layerEditHistoryPushed = false;
         if (itemsTarget())
@@ -337,8 +333,8 @@ function downloadLayers()
 export function Wire()
 {
     wireTargets();
-    ById(FieldId.addLayer).addEventListener(CLICK_EVENT, addLayer);
-    document.getElementById(ART_PREVIEW_SELECT_ID).addEventListener(CHANGE_EVENT, (event) =>
+    ById(FieldId.addLayer).addEventListener(DomEvent.Click, addLayer);
+    document.getElementById(ART_PREVIEW_SELECT_ID).addEventListener(DomEvent.Change, (event) =>
     {
         if (!event.target.value)
         {
@@ -353,8 +349,8 @@ export function Wire()
             SelectStudioCard(event.target.value, SelectionOptions.Reveal);
         }
     });
-    ById(FieldId.assetSearch).addEventListener(INPUT_EVENT, RenderArtTab);
+    ById(FieldId.assetSearch).addEventListener(DomEvent.Input, RenderArtTab);
     wireLayerList();
-    ById(FieldId.save).addEventListener(CLICK_EVENT, saveLayers);
-    ById(FieldId.download).addEventListener(CLICK_EVENT, downloadLayers);
+    ById(FieldId.save).addEventListener(DomEvent.Click, saveLayers);
+    ById(FieldId.download).addEventListener(DomEvent.Click, downloadLayers);
 }

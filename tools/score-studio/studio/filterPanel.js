@@ -12,10 +12,8 @@ import {
     ReadStoredJson,
     WriteStoredJson,
 } from './studioEnv.js';
+import { DomEvent } from './kit/dom.js';
 
-const CHANGE_EVENT = 'change';
-const CLICK_EVENT = 'click';
-const CLOSE_EVENT = 'close';
 const ARIA_EXPANDED = 'aria-expanded';
 const EXPANDED_FALSE = 'false';
 const cardFilters = filterTable.cardFilters;
@@ -102,19 +100,19 @@ export function Wire()
 {
     setRankBadgesShown(ReadStoredJson(rankBadges.storage, true) !== false);
     const rankBadgeToggle = document.getElementById(rankBadges.toggleId);
-    rankBadgeToggle.addEventListener(CHANGE_EVENT, event =>
+    rankBadgeToggle.addEventListener(DomEvent.Change, event =>
     {
         setRankBadgesShown(event.target.checked);
     });
     SetFiltersOpen(false);
     const filtersButton = document.getElementById(cardFilters.buttonId);
-    document.getElementById(cardFilters.dialogId).addEventListener(CLOSE_EVENT, () =>
+    document.getElementById(cardFilters.dialogId).addEventListener(DomEvent.Close, () =>
     {
         filtersButton.setAttribute(ARIA_EXPANDED, EXPANDED_FALSE);
     });
-    filtersButton.addEventListener(CLICK_EVENT, () =>
+    filtersButton.addEventListener(DomEvent.Click, () =>
     {
         SetFiltersOpen(true);
     });
-    document.getElementById(cardFilters.resetId).addEventListener(CLICK_EVENT, resetCardFilters);
+    document.getElementById(cardFilters.resetId).addEventListener(DomEvent.Click, resetCardFilters);
 }
