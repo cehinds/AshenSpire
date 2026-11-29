@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Staggered",
-  "description": "Poise broken: skips its next turn and takes 50% more attack damage until the end of your next turn.",
+  "description": "Staggered follows a Poise break: the holder loses Stamina next turn and gains Vulnerable.",
   "attaches": [
     "status"
   ],
@@ -23,5 +23,6 @@
     "file": "src/engine/actions.js",
     "symbol": "staggerEnemy"
   },
-  "authored": true
+  "feature": "staggered",
+  "source": "content/source/features/defense/staggered.json"
 }

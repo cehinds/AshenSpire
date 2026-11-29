@@ -1,0 +1,276 @@
+{
+  "request": "Add a change list and a Ship button to Score Studio. The change list shows every content file the owner changed compared with origin/dev, with a readable per-entry diff (entry name, field, old value, new value) for JSON and CSV. Ship runs the existing owner ship command through the content editor server, streams its progress into Studio, and shows the PR link when done. It refuses while the content check fails or a save is pending, with plain messages.",
+  "editorWrite": true,
+  "$note": "Run with one valid edit not yet in dev: core.strike damage 6 to 7 in games/ashenspire/packs/core/cards.json. editorWrite makes Ship a dry run, so nothing is pushed.",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "change-list",
+      "url": "/tools/score-studio/",
+      "ready": "#studio-menubar",
+      "settleMs": 1000,
+      "actions": [
+        {
+          "click": "#studio-menubar > .studio-menu > button:text-is(\"View\")"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-changes-toggle"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Changes panel is open",
+          "selector": ".ce-changes"
+        },
+        {
+          "kind": "text",
+          "label": "Count line names files and changes",
+          "selector": ".ce-changes-count",
+          "matches": "\\d+ files?, \\d+ changes?"
+        },
+        {
+          "kind": "text",
+          "label": "The edited file is listed",
+          "selector": ".ce-change-path",
+          "includes": "cards.json"
+        },
+        {
+          "kind": "text",
+          "label": "Column heads read Entry, Field, Old, New",
+          "selector": ".ce-change-columns",
+          "matches": "Entry\\s*Field\\s*Old\\s*New"
+        },
+        {
+          "kind": "text",
+          "label": "The row shows the field and its old and new value",
+          "selector": ".ce-change-file .ce-change-row",
+          "matches": "Strikes*damage amounts*6s*7"
+        },
+        {
+          "kind": "visible",
+          "label": "Ship button is shown",
+          "selector": ".ce-ship-button"
+        },
+        {
+          "kind": "within",
+          "label": "Ship button stays inside the screen",
+          "selector": ".ce-ship-button",
+          "container": "body"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "List says nothing changed",
+          "selector": ".ce-changes-count",
+          "includes": "No changes"
+        },
+        {
+          "kind": "text",
+          "label": "List could not reach the server",
+          "selector": ".ce-changes-count",
+          "includes": "npm run play"
+        }
+      ]
+    },
+    {
+      "name": "ship-refuses-unsaved",
+      "url": "/tools/score-studio/",
+      "ready": "#studio-menubar",
+      "settleMs": 1000,
+      "actions": [
+        {
+          "click": "#studio-menubar > .studio-menu > button:text-is(\"View\")"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".ce-form input[type=\"number\"]"
+        },
+        {
+          "key": "ArrowUp"
+        },
+        {
+          "click": ".ce-changes-toggle"
+        },
+        {
+          "wait": {
+            "ms": 2000
+          }
+        },
+        {
+          "click": ".ce-ship-button"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Ship refuses with a plain save-first message",
+          "selector": ".ce-ship-status",
+          "matches": "Save first: .+ not saved\\."
+        },
+        {
+          "kind": "visible",
+          "label": "Not saved pill shows",
+          "selector": ".ce-dirty"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Ship started anyway",
+          "selector": ".ce-ship-status",
+          "includes": "Shipping"
+        },
+        {
+          "kind": "visible",
+          "label": "Ship output appeared",
+          "selector": ".ce-ship-log div"
+        }
+      ]
+    },
+    {
+      "name": "ship-streams-progress",
+      "url": "/tools/score-studio/",
+      "ready": "#studio-menubar",
+      "settleMs": 1000,
+      "actions": [
+        {
+          "click": "#studio-menubar > .studio-menu > button:text-is(\"View\")"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-changes-toggle"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "click": ".ce-ship-button"
+        },
+        {
+          "wait": {
+            "ms": 150000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Ship finishes; a dry run opens no pull request",
+          "selector": ".ce-ship-status",
+          "includes": "Ship finished without opening a pull request"
+        },
+        {
+          "kind": "text",
+          "label": "Check lines streamed into the log",
+          "selector": ".ce-ship-log",
+          "includes": "Checks passed. Shipping your changes."
+        },
+        {
+          "kind": "text",
+          "label": "Ship script lines streamed into the log",
+          "selector": ".ce-ship-log",
+          "matches": "cards.json: Raise Strike"
+        },
+        {
+          "kind": "within",
+          "label": "Log stays inside the screen",
+          "selector": ".ce-ship-log",
+          "container": "body"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Ship refused with save first",
+          "selector": ".ce-ship-status",
+          "includes": "Save first"
+        },
+        {
+          "kind": "text",
+          "label": "Ship stopped on a failed check",
+          "selector": ".ce-ship-status",
+          "includes": "Ship stopped"
+        }
+      ]
+    }
+  ]
+}

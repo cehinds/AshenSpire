@@ -3,12 +3,7 @@
   "enabled": true,
   "spellTraditionsVersion": 1,
   "statusCaps": "none",
-  "ward": {
-    "enabled": false,
-    "hpPerStack": 5,
-    "routing": "hpBuffer",
-    "decayPerTurn": 1
-  },
+  "ward": { "$feature": "ward", "part": "combat" },
   "ratings": {
     "prAttributes": ["intelligence", "wisdom"]
   },
@@ -16,36 +11,8 @@
     "defense:wardProtection",
     "defense:poiseProtection"
   ],
-  "poise": {
-    "drain": "prevented",
-    "breakRule": "broken",
-    "brokenDamageMultiplier": 1,
-    "breakStatusStacks": 2,
-    "weaponPoiseEnabled": true,
-    "defaultWeaponPoise": 2,
-    "enemyWeaponPoise": 1,
-    "weaponTypePoiseMultiplier": {
-      "sceptre": 1.2,
-      "bow": 1.2,
-      "staff": 1.2
-    },
-    "smashPoiseMultiplier": 1.25,
-    "smashVsGuardingPoiseMultiplier": 2,
-    "mitigationStances": [
-      "counter",
-      "prepared",
-      "smash"
-    ],
-    "mitigationPoiseFraction": 0.5,
-    "mitigationDrainDamageFraction": 0.5,
-    "mitigationDrainFlat": 1
-  },
-  "staggered": {
-    "stance": true,
-    "staminaLoss": 1,
-    "vulnerableStacks": 1,
-    "extendOnly": true
-  },
+  "poise": { "$feature": "poise", "part": "combat" },
+  "staggered": { "$feature": "staggered", "part": "combat" },
   "counter": {
     "returnFraction": 0.5,
     "poiseFraction": 0.2,
@@ -215,10 +182,7 @@
           "damageTakenMult": 1.25
         }
       },
-      "staggered": {
-        "stackMode": "add",
-        "modifiers": {}
-      }
+      "staggered": { "$feature": "staggered", "part": "coreOverride" }
     }
   },
   "enemyHealBlockCost": 3,

@@ -74,6 +74,7 @@
   },
   "newMapKey": "new",
   "suggestListPrefix": "ce-suggest-",
+  "sectionParam": "contentSection",
   "sizes": {
     "jsonIndent": 2,
     "maxTextRows": 24

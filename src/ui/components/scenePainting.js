@@ -2,6 +2,7 @@
 // Square sources retain the fire/bowl landmarks on phones instead of becoming
 // full-height background crops. This never enters combat or map geometry.
 import { assetUrl } from '../assetmap.js';
+import { hideOnError } from '../artFallback.js';
 import { UI_COMPONENTS as UI } from '../models/UiComponentId.js';
 
 const SCENES = Object.freeze({
@@ -20,6 +21,18 @@ export function scenePainting(id) {
   art.src = assetUrl(`assets/player-polish/scenes/${name}.webp`);
   art.alt = '';
   art.decoding = 'async';
+  // A painting that fails to load takes no room: the screen lays out as if it had none.
+  hideOnError(
+    art,
+    () =>
+    {
+      frame.hidden = false;
+    },
+    () =>
+    {
+      frame.hidden = true;
+    },
+  );
   if (id === 'rest') {
     // The backdrop and its foreground share one stage in the backdrop's own
     // coordinates (styles/player-polish.css, .rest-scene-stage), so the
