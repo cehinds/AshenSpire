@@ -1,4 +1,5 @@
 // PLAYWRIGHT_MODULE=/path/to/playwright CHROME=/path/to/chrome node tests/service-portrait-placement.browser.mjs
+// ASHEN_NO_ART=1 runs it without art packs: a portrait hidden because its art failed is then allowed.
 // The Blacksmith and Merchant portraits stand below the top HUD bar and above
 // the service panel (narrow), or beside it (wide). The narrow Merchant panel covers the band, so its
 // portrait is not drawn there. A ?shot= boot, real layout.
@@ -6,6 +7,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { serve } from '../tools/serve.mjs';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const NO_ART = process.env.ASHEN_NO_ART === '1';
 const server = await serve({ root: process.cwd(), port: 0, open: false, quiet: true });
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--no-sandbox'] });
 try {
@@ -29,6 +31,10 @@ try {
       if (narrowMerchant)
       {
         assert.equal(portrait.drawn, false, `${at}: narrow merchant portrait is hidden`);
+      }
+      if (!NO_ART)
+      {
+        assert.equal(portrait.artFailed, false, `${at}: default portrait art failed to load`);
       }
       if (!portrait.drawn)
       {
