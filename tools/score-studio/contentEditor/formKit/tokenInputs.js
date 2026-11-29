@@ -48,6 +48,58 @@ function unknownTokens(text, tokens)
     return found.filter((token) => !tokens.includes(token));
 }
 
+// Puts `token` into the editor where the cursor is, replacing any selection.
+export function InsertToken(editor, token)
+{
+    if (!token)
+    {
+        return;
+    }
+    const text = editor.value;
+    const start = editor.selectionStart ?? text.length;
+    const end = editor.selectionEnd ?? start;
+    editor.value = `${text.slice(0, start)}${token}${text.slice(end)}`;
+    const cursor = start + token.length;
+    editor.setSelectionRange?.(cursor, cursor);
+    editor.focus?.();
+}
+
+// A select of {tokens} that inserts the picked one into `editor`, then runs `onInsert`.
+// Any text field with tokens can use it: kit wording fields and the Wording section.
+export function TokenPicker({
+    kit,
+    controlClass,
+    editor,
+    tokens,
+    onInsert,
+})
+{
+    const title = KitText(kit, 'insertTokenTitle');
+    const options = [
+        Option(KitText(kit, 'insertToken'), EMPTY_VALUE),
+        ...tokens.map((token) => Option(token, token)),
+    ];
+    const onPick = () =>
+    {
+        InsertToken(editor, picker.value);
+        picker.value = EMPTY_VALUE;
+        onInsert();
+    };
+    const picker = El(
+        'select',
+        {
+            className: `${controlClass} ${kit.classes.tokenPicker}`,
+            title,
+            on: {
+                change: onPick,
+            },
+        },
+        options,
+    );
+    picker.setAttribute(ARIA_LABEL, title);
+    return picker;
+}
+
 export class NumberOrTokenRenderer extends FieldRenderer
 {
     Control(field, value, context)
@@ -144,52 +196,22 @@ export class WordingRenderer extends TextRenderer
     Picker(parts)
     {
         const { field, editor, tokens, context } = parts;
-        const kit = context.kit;
-        const title = KitText(kit, 'insertTokenTitle');
-        const options = [
-            Option(KitText(kit, 'insertToken'), EMPTY_VALUE),
-            ...tokens.map((token) => Option(token, token)),
-        ];
-        const onPick = () =>
-        {
-            this.Insert(editor, picker.value);
-            picker.value = EMPTY_VALUE;
-            this.Accept(
-                field,
-                editor,
-                editor.value,
-                context,
-            );
-            this.AfterText(parts);
-        };
-        const picker = El(
-            'select',
+        return TokenPicker({
+            kit: context.kit,
+            controlClass: this.classes.control,
+            editor,
+            tokens,
+            onInsert: () =>
             {
-                className: `${this.classes.control} ${kit.classes.tokenPicker}`,
-                title,
-                on: {
-                    change: onPick,
-                },
+                this.Accept(
+                    field,
+                    editor,
+                    editor.value,
+                    context,
+                );
+                this.AfterText(parts);
             },
-            options,
-        );
-        picker.setAttribute(ARIA_LABEL, title);
-        return picker;
-    }
-
-    Insert(editor, token)
-    {
-        if (!token)
-        {
-            return;
-        }
-        const text = editor.value;
-        const start = editor.selectionStart ?? text.length;
-        const end = editor.selectionEnd ?? start;
-        editor.value = `${text.slice(0, start)}${token}${text.slice(end)}`;
-        const cursor = start + token.length;
-        editor.setSelectionRange?.(cursor, cursor);
-        editor.focus?.();
+        });
     }
 
     Preview({ field, filled, context })
