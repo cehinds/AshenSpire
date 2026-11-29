@@ -1,5 +1,5 @@
 import { ChannelLabel } from '../../model/damageChannels.js';
-import { BarrierPoisePerStack } from '../../model/combatRatings.js';
+import { StatusFaceScale } from '../../model/features/statusFace.js';
 import { FaceCostProfile } from '../../model/faceCosts.js';
 import { bindDamageReceipt, cardDamageReceipt, damageReceiptHtml } from './damageReceipt.js';
 import { bindCardComponentFailures } from '../cardArtLayers.js';
@@ -1027,9 +1027,7 @@ function cardTooltip(registries, def, tokens, liveCosts = null, damageSequences 
         block: 'Block',
         barrier: UiShortText(POISE_STRING_ID),
       };
-      const grantAmount = (id, amount) => (id === 'barrier'
-        ? amount * BarrierPoisePerStack(ctx)
-        : amount);
+      const grantAmount = (id, amount) => amount * StatusFaceScale(id, ctx);
       const grants = Object.entries(entry)
         .filter(([, amount]) => amount > 0)
         .map(([id, amount]) => '+' + grantAmount(id, amount) + ' ' + grantWords[id]);

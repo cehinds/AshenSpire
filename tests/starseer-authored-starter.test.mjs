@@ -9,12 +9,13 @@ import { validateContent } from '../src/model/validate.js';
 import { applyGameProfileToContent, bindGameProfileRegistries, projectGameCard, resolveGameProfile } from '../src/model/gameProfile.js';
 import { createRunState, deserializeRun, serializeRun } from '../src/model/state.js';
 import { reconcileGrantedCards } from '../src/model/loadout.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
 const bundle = read('content/source/studioDecks.json');
 const active = bundle.customDecks.find(row => row.id === 'deck_starseeruncommonlist');
 const authored = active.cardIds.map(id => bundle.cards.find(card => card.id === id));
-const cards = read('games/ashenspire/packs/core/cards.json');
+const cards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const recipes = read('games/ashenspire/packs/core/starterDeck.json');
 const recipe = recipes.classDecks.starseer;
 const expectedCounts = Object.fromEntries(recipe.map(row => [row.card, row.copies]));

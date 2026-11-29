@@ -11,7 +11,8 @@ import { OfferSalted } from './upgradeOffer.js';
 import { ActNodeUpgradeStock, NodeScheduleKey } from './actSeedSchedule.js';
 import { EffectiveTier } from './tierUnlocks.js';
 import { GetActiveScoring } from './activeScoring.js';
-import { PrepareStaticCardTokenReader } from './playingCard.js';
+// Upgrade sizing reads the pre-element face; the intrinsic check prices the elements.
+import { PrepareStaticCardTokenReader, PRE_ELEMENT_TOKENS } from './playingCard.js';
 // Upgrade planning is reached while these engine/model cycles initialize in
 // the classic bundle. Read the pure receipt dependencies only when invoked.
 import * as Offense from './profileDamageOffense.js';
@@ -37,8 +38,6 @@ const AUTHORED_STEP = Object.freeze({ k: 'authored' });
 
 // progression.upgradeMode "authored": one upgrade, the card's own block, and nothing rolled.
 const AUTHORED_MODE_SLOTS = 1;
-// Upgrade sizing reads the pre-element face; the intrinsic check prices the elements.
-const PRE_ELEMENT = Object.freeze({ elementStages: false });
 
 function hasAuthoredUpgrade(base)
 {
@@ -157,7 +156,7 @@ function checkDamageUpgrade(run, registries, rank, ranked, projectionScope)
   let readTokens;
   const tokens = (def, atRank) =>
   {
-    readTokens ||= PrepareStaticCardTokenReader(registries, run, PRE_ELEMENT);
+    readTokens ||= PrepareStaticCardTokenReader(registries, run, PRE_ELEMENT_TOKENS);
     return readTokens(RankedCard(def, atRank));
   };
   let before;

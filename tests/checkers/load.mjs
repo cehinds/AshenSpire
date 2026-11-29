@@ -83,14 +83,15 @@ export function LoadConfigs(root, configs)
   return loaded;
 }
 
-// The parsed JSON of a config that names one file; a parse error fails the whole suite here.
+// The parsed JSON of a config that names one file; a parse error or a second match fails here.
 export function SingleData(configs, name)
 {
-  const [entry] = configs?.[name] ?? [];
-  if (!entry)
+  const entries = configs?.[name] ?? [];
+  if (entries.length !== 1)
   {
-    throw new Error(`config ${name} is not given`);
+    throw new Error(`config ${name} must name exactly one file, found ${entries.length}`);
   }
+  const [entry] = entries;
   if (entry.error)
   {
     throw new Error(`config ${name} (${entry.path}) is not valid JSON: ${entry.error}`);
