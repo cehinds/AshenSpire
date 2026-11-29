@@ -2,6 +2,12 @@
   "$note": "Score Studio modules, one concern each, in boot wiring order. Boot imports every enabled module (path is relative to this file), then wires each module marked wiredByBoot, in this order, by calling its Wire() export; a module wired by another (poolGenerator by nameSetsUi) is not marked. enabled: false skips its Wire() (callers still import its functions statically). Every module under studio/ except this loader is listed, wired or not, so the source-contract test reads it.",
   "modules": [
     {
+      "id": "kitDom",
+      "path": "./kit/dom.js",
+      "enabled": true,
+      "$note": "The shared DOM kit: ById, MaybeById, Query, QueryAll, On, Delegate, Fill, SetHidden, and the DomEvent and KeyName names. No listeners of its own."
+    },
+    {
       "id": "state",
       "path": "./studioState.js",
       "enabled": true,
