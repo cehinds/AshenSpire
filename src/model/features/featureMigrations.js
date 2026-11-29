@@ -27,6 +27,7 @@ export const MigrationProblemCodes = Object.freeze({
     savedVersionNewer: 'savedVersionNewer',
     missingMigrationStep: 'missingMigrationStep',
     badSavedValue: 'badSavedValue',
+    badSavedVersion: 'badSavedVersion',
 });
 
 const VALUE_CHECKS = Object.freeze({
@@ -438,6 +439,40 @@ function checkSavedFields(context)
     }
 }
 
+function badVersionError(catalog, featureId)
+{
+    const tokens = {
+        feature: featureId,
+    };
+    return migrationError(
+        catalog,
+        MigrationProblemCodes.badSavedVersion,
+        tokens,
+    );
+}
+
+// The run's own version stamp; anything but whole numbers of at least 1 is a malformed save.
+function savedVersions(run, catalog)
+{
+    if (!Object.hasOwn(run, VERSIONS_KEY))
+    {
+        return {};
+    }
+    const stamp = run[VERSIONS_KEY];
+    if (!isPlainObject(stamp))
+    {
+        throw badVersionError(catalog, VERSIONS_KEY);
+    }
+    for (const [featureId, version] of Object.entries(stamp))
+    {
+        if (!Number.isSafeInteger(version) || version < BASE_MODEL_VERSION)
+        {
+            throw badVersionError(catalog, featureId);
+        }
+    }
+    return stamp;
+}
+
 function assertNotNewer(run, catalog)
 {
     const newer = NewerFeatureModelVersion(run, catalog);
@@ -485,7 +520,8 @@ export function FeatureMigrationProblems(feature, parent)
 // { featureId, saved, current } for the first feature a run saved newer than this build, or null.
 export function NewerFeatureModelVersion(run, catalog)
 {
-    const saved = isPlainObject(run?.[VERSIONS_KEY])
+    const hasStamp = Object.hasOwn(run ?? {}, VERSIONS_KEY) && isPlainObject(run[VERSIONS_KEY]);
+    const saved = hasStamp
         ? run[VERSIONS_KEY]
         : {};
     const versions = FeatureModelVersions(catalog);
@@ -497,7 +533,7 @@ export function NewerFeatureModelVersion(run, catalog)
             continue;
         }
         const current = versions[featureId];
-        if (Number.isInteger(version) && version > current)
+        if (Number.isSafeInteger(version) && version > current)
         {
             return {
                 featureId,
@@ -522,13 +558,15 @@ export function NewerFeatureModelVersionText(catalog, newer)
 // Steps every saved fight fighter up to the catalog's model versions; the list of upgrades applied.
 export function MigrateRunFeatures(run, catalog)
 {
+    const saved = savedVersions(run, catalog);
     assertNotNewer(run, catalog);
-    const saved = run[VERSIONS_KEY] ?? {};
     const fighters = savedFighters(run);
     const applied = [];
     for (const [featureId, feature] of Object.entries(catalog.features ?? {}))
     {
-        const from = saved[featureId] ?? BASE_MODEL_VERSION;
+        const from = Object.hasOwn(saved, featureId)
+            ? saved[featureId]
+            : BASE_MODEL_VERSION;
         const to = modelVersionOf(feature);
         if (from >= to)
         {

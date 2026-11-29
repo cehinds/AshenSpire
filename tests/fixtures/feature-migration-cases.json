@@ -39,6 +39,13 @@
   "badStacks": -1,
   "newerVersion": 3,
   "removedFeatureId": "retiredFeature",
+  "badStamps": [
+    0,
+    1.5,
+    "2",
+    null
+  ],
+  "archivedState": "archived",
   "allOps": {
     "modelVersion": 2,
     "migrations": [

@@ -16543,7 +16543,9 @@
         "a fight saved before Ward version 2 loads, steps up, plays a turn and re-saves stamped": true,
         "a save from a build with a newer Ward is refused and its bytes stay in the slot": true,
         "with the shipped catalog a saved run round-trips with no version key": true,
-        "a stamp for a feature this build no longer has is ignored": true
+        "a stamp for a feature this build no longer has is ignored": true,
+        "a version stamp that is not a whole number of at least 1 is a malformed save": true,
+        "the load door archives a run whose version stamp is malformed": true
       }
     },
     "tests/save-migration.test.mjs": {

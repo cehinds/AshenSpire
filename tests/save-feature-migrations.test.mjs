@@ -353,3 +353,42 @@ test('a stamp for a feature this build no longer has is ignored', () =>
     StampFeatureModelVersions(run, catalog);
     assert.equal(Object.hasOwn(run[VERSIONS_KEY], CASES.removedFeatureId), false);
 });
+
+test('a version stamp that is not a whole number of at least 1 is a malformed save', () =>
+{
+    const { catalog } = buildCatalog(CASES.wardVersionTwo);
+    for (const badStamp of CASES.badStamps)
+    {
+        const run = runWithFight(wardHolder(CASES.savedStacks), {});
+        run[VERSIONS_KEY] = {
+            [FEATURE_ID]: badStamp,
+        };
+        assertMigrationError(
+            () => MigrateRunFeatures(run, catalog),
+            MigrationProblemCodes.badSavedVersion,
+        );
+    }
+    const listStamp = runWithFight(wardHolder(CASES.savedStacks), {});
+    listStamp[VERSIONS_KEY] = [];
+    assertMigrationError(
+        () => MigrateRunFeatures(listStamp, catalog),
+        MigrationProblemCodes.badSavedVersion,
+    );
+});
+
+test('the load door archives a run whose version stamp is malformed', () =>
+{
+    const storage = savedWardFight();
+    const stored = JSON.parse(savedBytes(storage));
+    stored[VERSIONS_KEY] = {
+        [FEATURE_ID]: CASES.badStamps[0],
+    };
+    storage.setItem(RUN_SLOT_KEY, JSON.stringify(stored));
+    const { catalog } = buildCatalog(CASES.wardVersionTwo);
+    const manager = createSaveManager(storage, {
+        featureCatalog: catalog,
+    });
+    assert.equal(manager.loadRun(coreRegistries), null);
+    assert.equal(manager.runStatus().state, CASES.archivedState);
+    assert.ok(manager.runStatus().reason.includes(FEATURE_ID));
+});
