@@ -152,6 +152,7 @@ async function InstallPrepared(session, manifest)
     config: session.config,
     manifest,
     snapshotsDir: session.paths.snapshots,
+    installedSnapshotDir: InstalledSnapshotDir(session),
   });
   if (prepared.status !== 'ok')
   {

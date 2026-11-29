@@ -138,13 +138,54 @@ function ReadFileList(snapshotRoot, config)
   return JSON.parse(fs.readFileSync(listFile, 'utf8'));
 }
 
+function IsInside(folder, file)
+{
+  const relative = path.relative(folder, file || '');
+  return Boolean(file) && !relative.startsWith('..') && !path.isAbsolute(relative);
+}
+
+// The installed snapshot is the workspace's merge base, so it is reused or left in place.
+function ReusableSnapshot(config, finalDir)
+{
+  try
+  {
+    const fileList = ReadFileList(finalDir, config);
+    const snapshotDir = path.join(finalDir, config.snapshot.folder);
+    const files = Object.keys(fileList.files || fileList);
+    const complete = files.every((file) => fs.existsSync(path.join(snapshotDir, file)));
+    return complete ? { status: 'ok', snapshotDir, fileList } : null;
+  }
+  catch
+  {
+    return null;
+  }
+}
+
+function TargetDir(options)
+{
+  const { config, manifest, snapshotsDir, installedSnapshotDir } = options;
+  const finalDir = path.join(snapshotsDir, manifest.commit);
+  if (!fs.existsSync(finalDir) || !IsInside(finalDir, installedSnapshotDir))
+  {
+    return { finalDir, reuse: null };
+  }
+  const reuse = ReusableSnapshot(config, finalDir);
+  const otherDir = path.join(snapshotsDir, `${manifest.commit}-${manifest.channel}`);
+  return { finalDir: reuse ? finalDir : otherDir, reuse };
+}
+
 async function PrepareSnapshot(options)
 {
   const { config, manifest, snapshotsDir, fetchImpl } = options;
   let tempDir = '';
   try
   {
-    const finalDir = path.join(snapshotsDir, manifest.commit);
+    const target = TargetDir(options);
+    if (target.reuse)
+    {
+      return target.reuse;
+    }
+    const { finalDir } = target;
     tempDir = path.join(snapshotsDir, `${config.desktop.tempPrefix}${manifest.commit}`);
     const archiveFile = path.join(tempDir, manifest.snapshot.asset);
     const assetUrl = ReleaseAssetUrl(config, manifest.channel, manifest.snapshot.asset);
