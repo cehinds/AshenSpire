@@ -43,6 +43,8 @@ const IdentityPrefixes = [
   RangePrefix,
   TargetingPrefix,
 ];
+const IdentityPrefixIndex = new Map(IdentityPrefixes.map((prefix, index) => [prefix, index]));
+const PrefixSeparator = ':';
 const CopiedProfileKeys = [
   'range',
   'defenseRange',
@@ -83,33 +85,43 @@ function identityTag(tag)
 function recordIdentityTag(collected, tag)
 {
   const identityText = identityTag(tag);
-  for (const prefix of IdentityPrefixes)
+  const separator = identityText.indexOf(PrefixSeparator);
+  if (separator < 0)
   {
-    if (identityText.startsWith(prefix))
-    {
-      addDistinct(collected.identities[prefix], identityText.slice(prefix.length));
-    }
+    return;
   }
-  if (tag.startsWith(DamagePrefix))
+  const prefix = identityText.slice(0, separator + 1);
+  const value = identityText.slice(separator + 1);
+  const identityIndex = IdentityPrefixIndex.get(prefix);
+  if (identityIndex !== undefined)
   {
-    collected.damageTypes.push(tag.slice(DamagePrefix.length));
+    addDistinct(collected.identities[identityIndex], value);
   }
-  if (tag.startsWith(TraitPrefix))
+  else if (prefix === DamagePrefix)
   {
-    addDistinct(collected.traits, tag.slice(TraitPrefix.length));
+    collected.damageTypes.push(value);
+  }
+  else if (prefix === TraitPrefix)
+  {
+    addDistinct(collected.traits, value);
   }
 }
 
 // Every prefixed tag in one pass, each family's values distinct and in tag order.
 function collectTags(tags)
 {
-  const identities = Object.fromEntries(IdentityPrefixes.map(prefix => [prefix, []]));
+  const identities = IdentityPrefixes.map(() => []);
   const collected = { identities, damageTypes: [], traits: [] };
   for (const tag of tags)
   {
     recordIdentityTag(collected, tag);
   }
   return collected;
+}
+
+function identityValues(collected, prefix)
+{
+  return collected.identities[IdentityPrefixIndex.get(prefix)];
 }
 
 function identity(values, prefix, allowed, name)
@@ -189,11 +201,10 @@ export function combatProfileFor(carrier = {}) {
   // replacement cardTags. The replacement is the resolved action identity.
   const tags = carrier.cardTags ?? carrier.tags ?? authored ?? objectTagIds(enemyId ? 'enemyMove' : 'card', id, enemyId || '');
   const collected = collectTags(tags);
-  const identities = collected.identities;
-  const camp = identity(identities[CampPrefix], CampPrefix, CAMP, id);
-  const maneuver = identity(identities[ManeuverPrefix], ManeuverPrefix, MANEUVER, id);
-  const school = identity(identities[SchoolPrefix], SchoolPrefix, SCHOOL, id);
-  const counterMode = identity(identities[CounterPrefix], CounterPrefix, COUNTER, id);
+  const camp = identity(identityValues(collected, CampPrefix), CampPrefix, CAMP, id);
+  const maneuver = identity(identityValues(collected, ManeuverPrefix), ManeuverPrefix, MANEUVER, id);
+  const school = identity(identityValues(collected, SchoolPrefix), SchoolPrefix, SCHOOL, id);
+  const counterMode = identity(identityValues(collected, CounterPrefix), CounterPrefix, COUNTER, id);
   const components = carrier.attack?.components;
   const types = [...new Set((components?.map(component => component.type)
     || (carrier.attack?.damageType ? [carrier.attack.damageType] : collected.damageTypes))
@@ -205,8 +216,8 @@ export function combatProfileFor(carrier = {}) {
     profile.damageComponents = components.map(({ type, weight }) => ({ type, weight }));
   }
   // `range:` is the family; a legacy `reach:contact|near|far` tag still reads, normalized.
-  const range = identity(identities[RangePrefix], RangePrefix, RANGE, id);
-  const targeting = identity(identities[TargetingPrefix], TargetingPrefix, TARGETING, id);
+  const range = identity(identityValues(collected, RangePrefix), RangePrefix, RANGE, id);
+  const targeting = identity(identityValues(collected, TargetingPrefix), TargetingPrefix, TARGETING, id);
   if (range) profile.range = range;
   if (targeting) profile.targeting = targeting;
   const traits = collected.traits;
