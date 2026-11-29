@@ -15,5 +15,9 @@
     "manaCost": 0
   },
   "newValue": 3,
-  "clearedText": ""
+  "clearedText": "",
+  "inherited": {
+    "cost": 1,
+    "staminaCost": 1
+  }
 }

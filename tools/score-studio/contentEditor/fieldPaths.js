@@ -53,18 +53,23 @@ export function SetFieldValue(
 }
 
 /** Sets the field's `path` and every path in its `alsoWrites`, so paired keys stay equal. */
+/** Every path a field writes: its own path, then each `alsoWrites` mirror. */
+export function FieldWritePaths(field)
+{
+    const mirrorPaths = field.alsoWrites || [];
+    return [
+        field.path,
+        ...mirrorPaths,
+    ];
+}
+
 export function SetFieldWithMirrors(
     entry,
     field,
     value,
 )
 {
-    const mirrorPaths = field.alsoWrites || [];
-    const paths = [
-        field.path,
-        ...mirrorPaths,
-    ];
-    paths.forEach((path) => SetFieldValue(entry, path, value));
+    FieldWritePaths(field).forEach((path) => SetFieldValue(entry, path, value));
     return entry;
 }
 

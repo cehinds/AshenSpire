@@ -7654,7 +7654,8 @@
       "tests": {
         "the card form shows one cost field for the paired cost keys": true,
         "saving a new SP cost writes staminaCost and cost equal": true,
-        "clearing the SP cost removes both keys rather than leaving them apart": true
+        "clearing the SP cost removes both keys rather than leaving them apart": true,
+        "un-overriding the SP cost drops both keys so the card inherits them together": true
       }
     },
     "tests/content-editor-path-lock.test.mjs": {

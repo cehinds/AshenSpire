@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ContentSection } from '../tools/score-studio/contentEditor/contentSection.js';
 import { CloneJson, ParseFieldInput } from '../tools/score-studio/contentEditor/fieldPaths.js';
+import { SectionTemplates } from '../tools/score-studio/contentEditor/sectionTemplates.js';
 import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
 
 const FIXTURE = JSON.parse(readFileSync(
@@ -68,4 +69,38 @@ test('clearing the SP cost removes both keys rather than leaving them apart', ()
     applyCost(card, ParseFieldInput(NUMBER_FIELD, FIXTURE.clearedText));
     FIXTURE.pairedPaths.forEach((path) => assert.equal(path in card, false, path));
     assert.equal(card.manaCost, FIXTURE.card.manaCost);
+});
+
+// Override runs as the inherited-field switch does, on a card made from a template.
+function setOverride(card, ticked)
+{
+    const templates = {
+        store: {
+            MarkChanged: () => {},
+        },
+        hooks: {
+            onOverridden: () => {},
+        },
+    };
+    const entry = {
+        file: CARD_FILE,
+        Read: () => card,
+    };
+    SectionTemplates.prototype.Override.call(
+        templates,
+        entry,
+        COST_FIELD,
+        ticked,
+        FIXTURE.inherited,
+    );
+}
+
+test('un-overriding the SP cost drops both keys so the card inherits them together', () =>
+{
+    const card = CloneJson(FIXTURE.card);
+    setOverride(card, true);
+    FIXTURE.pairedPaths.forEach((path) => assert.equal(card[path], FIXTURE.inherited[path], path));
+    applyCost(card, FIXTURE.newValue);
+    setOverride(card, false);
+    FIXTURE.pairedPaths.forEach((path) => assert.equal(path in card, false, path));
 });
