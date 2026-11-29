@@ -9,6 +9,8 @@ import { ContentStore } from './contentStore.js';
 import { El, TextInput } from './dom.js';
 import { EditorToolbar } from './editorToolbar.js';
 import { CreateFieldRenderers } from './fieldRenderers.js';
+import { KitText } from './formKit/fieldChecks.js';
+import { FieldProblems } from './formKit/fieldProblems.js';
 import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
 
@@ -47,6 +49,7 @@ class ContentEditor
         this.text = config.ui.text;
         this.sections = new Map();
         this.renderers = CreateFieldRenderers(this.ui);
+        this.problems = new FieldProblems(() => this.current?.ShowProblems());
         const api = new ContentApi(config.api);
         this.store = new ContentStore(api, this.ui.sizes.jsonIndent, () => this.ShowDirty());
         this.toolbar = new EditorToolbar({
@@ -158,6 +161,8 @@ class ContentEditor
                 panes: this.panes,
                 ui: this.ui,
                 renderers: this.renderers,
+                problems: this.problems,
+                sections: this.config.sections,
             });
             this.sections.set(sectionId, section);
         }
@@ -166,6 +171,7 @@ class ContentEditor
 
     ShowSection(sectionId)
     {
+        this.current?.Leave();
         this.current = this.SectionFor(sectionId);
         this.toolbar.ShowSection(sectionId);
         this.search.value = this.current.filterText;
@@ -196,8 +202,28 @@ class ContentEditor
         }, this.ui.timing.reloadAfterSaveMs);
     }
 
+    // While any field shows a problem, Save says how many and writes nothing.
+    HeldByProblems()
+    {
+        const count = this.problems.Count();
+        if (count > 0)
+        {
+            const message = KitText(
+                this.ui.formKit,
+                'saveHeld',
+                { count },
+            );
+            this.SetStatus(message, true);
+        }
+        return count > 0;
+    }
+
     Save()
     {
+        if (this.HeldByProblems())
+        {
+            return Promise.resolve();
+        }
         return this.Run(async () =>
         {
             this.toolbar.SetDisabled(this.ui.disabledDuringSave, true);
@@ -230,6 +256,7 @@ class ContentEditor
         return this.Run(async () =>
         {
             const reverted = await this.store.RevertAll();
+            this.problems.ClearAll();
             await this.current.Open();
             const { reverted: template, nothingToRevert } = this.text;
             this.SetStatus(this.FilesMessage(template, nothingToRevert, reverted));
