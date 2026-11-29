@@ -6767,6 +6767,23 @@
         "the JSON view hides locked keys and an edit puts them back in place": true
       }
     },
+    "tests/content-editor-form-kit.test.mjs": {
+      "category": "content",
+      "$note": "The Game content form kit: option sources, field problems, sourced dropdowns, number or token",
+      "on": true,
+      "tests": {
+        "option sources read fixed lists, file ids, a section and keys inside the entry": true,
+        "problems sit at a path, show under their parent, and a field fix clears them": true,
+        "leaving a form drops refused typing but keeps a wrong stored value": true,
+        "slots mark the control red and list messages on the line under the field": true,
+        "a sourced dropdown lists the file, flags an unlisted value and omits a blank choice": true,
+        "a fixed dropdown keeps its old shape: no blank choice and no problems": true,
+        "number or token takes a number or a listed token and refuses anything else": true,
+        "wording inserts a picked token at the cursor and previews it filled": true,
+        "a checkbox writes true or false": true,
+        "the Cards status dropdown reads statuses.json and lists every status cards use": true
+      }
+    },
     "tests/content-editor-gate.test.mjs": {
       "category": "content",
       "$note": "The server gate: a check waits for saves in flight, and saves wait for a running check.",
@@ -6836,6 +6853,16 @@
       "on": true,
       "tests": {
         "each added row gets a key no other row uses, and entered values are kept": true
+      }
+    },
+    "tests/content-editor-usage.test.mjs": {
+      "category": "content",
+      "$note": "Where used: which saved entries name an id, the per-file cache, and the /__content/ route.",
+      "on": true,
+      "tests": {
+        "lists every entry that names an id, by value, prefix or key, never itself": true,
+        "keeps a file cached until it changes or is forgotten": true,
+        "the usage route answers, refuses a missing id and sees a save at once": true
       }
     },
     "tests/content-expansion-equipment.test.mjs": {
@@ -13163,6 +13190,19 @@
         "late errors from a replaced thumbnail cannot consume the next live artwork fallback": true
       }
     },
+    "tests/merchant-shrine-spacing.test.mjs": {
+      "category": "rewards",
+      "$note": "Merchant and Shrine spacing (playtest 2026-11-28): panels are as tall as their content, the",
+      "on": true,
+      "tests": {
+        "merchant row height with no slack matches the old five-row rule": true,
+        "a shrunken frame keeps the rows it had at full height": true,
+        "shelf CSS spacing comes from the same config as the row height": true,
+        "merchantRows carries a $note in source that never reaches the game": true,
+        "failed scene and portrait art hide their figure": true,
+        "merchant and shrine panels size to content and keep the status on the title line": true
+      }
+    },
     "tests/midcombat-reload.test.mjs": {
       "category": "combat",
       "$note": "SPEC §9 M2 — \"reload restores exactly\" and \"abandoning mid-combat restarts",
@@ -14601,6 +14641,8 @@
         "a missing selector is rejected": true,
         "count needs a bound; text needs includes or matches": true,
         "a scene with no success check, or a bad action, is rejected": true,
+        "editorWrite must be a boolean": true,
+        "fill needs a selector and text; select needs a selector and a value": true,
         "visible / hidden": true,
         "count bounds": true,
         "text includes and matches": true,
