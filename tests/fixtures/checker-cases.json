@@ -40,6 +40,70 @@
       "failing": [
         "tests/fixtures/checkers/cards.json › fixture.twoEffects"
       ]
+    },
+    {
+      "name": "fightsFinish passes a fight that ends inside its limits",
+      "check": "fightsFinish",
+      "configs": {
+        "classes": "content/source/classes.json"
+      },
+      "patches": {
+        "classes": [
+          {
+            "id": "reaver"
+          }
+        ]
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "enemies": [
+          "wanderingSoldier"
+        ],
+        "turnLimit": 150,
+        "actionLimit": 9000,
+        "refusals": [
+          "^Cards can only be played on the player turn$",
+          "^Card '.*' is not in hand$",
+          "^'.*' is unplayable$",
+          "^Not enough (energy|mana|stamina) \\(need -?\\d+, have -?\\d+\\)$",
+          "^Invalid target '.*'$",
+          "^No living enemy to target$",
+          "^No \\w+ flask charges$"
+        ]
+      },
+      "failing": []
+    },
+    {
+      "name": "fightsFinish reports a fight over a planted turn limit and a crashing fight",
+      "check": "fightsFinish",
+      "configs": {
+        "classes": "content/source/classes.json"
+      },
+      "patches": {
+        "classes": [
+          {
+            "id": "reaver"
+          }
+        ]
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "enemies": [
+          "wanderingSoldier",
+          "fixtureNoSuchEnemy"
+        ],
+        "turnLimit": 1,
+        "actionLimit": 9000,
+        "refusals": []
+      },
+      "failing": [
+        "reaver › seed 1 › wanderingSoldier",
+        "reaver › seed 1 › fixtureNoSuchEnemy"
+      ]
     }
   ],
   "runner": {
