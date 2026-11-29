@@ -1012,6 +1012,8 @@ book.refuse.knownClass,,This class is already learned.,,
 book.read.class,,Learn this class card now. Equip or remove it later in your inventory; its progress is kept.,,
 # ---- Settings: each row's label (short) and its note (full); each Advanced section's name (short) and tip (full)
 settings.row.fullscreen,,Fullscreen,Fill the screen when this browser supports app-controlled fullscreen.,
+settings.fullscreen.unsupported,,Fullscreen unavailable,"This browser cannot go fullscreen. On iPhone, Add to Home Screen gives the closest app view.",
+settings.fullscreen.refused,,Fullscreen refused,"The browser refused fullscreen. Try this switch again or use the browser controls.",
 settings.row.downloadSaves,,Download & saves,"Export or import your saves, or get an offline copy of the game.",
 settings.row.resetAllSettings,,Reset all settings,Puts every setting back to its default. Asks first.,
 settings.resetAll.title,,Reset all settings?,"Every setting, in every section, goes back to its default. Saves and progress are not touched.",
