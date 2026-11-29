@@ -50,32 +50,40 @@ const BLEND_MODES = Object.freeze([
     'overlay',
     'color',
 ]);
-const ITEM_MATCH_OPTIONS = Object.freeze([
-    ['trait', 'Trait / Mod'],
-    ['element', 'Element'],
-    ['poise', 'Poise Rule'],
-    ['gearType', 'Weapon Type'],
-    ['armourGroup', 'Armour Group'],
-    ['rarity', 'Rarity'],
-    ['tag', 'Tag'],
-    ['default', 'Always (Default)'],
+const ITEM_MATCH_KINDS = Object.freeze([
+    'trait',
+    'element',
+    'poise',
+    'gearType',
+    'armourGroup',
+    'rarity',
+    'tag',
+    'default',
 ]);
-const CARD_MATCH_OPTIONS = Object.freeze([
-    ['tag', 'Tag'],
-    ['status', 'Status'],
-    ['type', 'Card Type'],
-    ['default', 'Always (Default)'],
+const CARD_MATCH_KINDS = Object.freeze([
+    'tag',
+    'status',
+    'type',
+    'default',
 ]);
-const ITEM_MODE_OPTIONS = Object.freeze([
-    ['under', 'Behind item (aura)'],
-    ['stack', 'On top (sigil)'],
+const ITEM_MODES = Object.freeze([
+    'under',
+    'stack',
 ]);
-const CARD_MODE_OPTIONS = Object.freeze([
-    ['stack', 'Stack on top'],
-    ['replace', 'Replace slot'],
+const CARD_MODES = Object.freeze([
+    'stack',
+    'replace',
 ]);
-const ITEM_MATCH_PLACEHOLDER = 'e.g. hitBurn,statPoise or weaponPoise>=3';
-const CARD_MATCH_PLACEHOLDER = 'e.g. school:fire';
+// The artTab.json groups that name each choice of a layer's checkboxes and selects.
+const ChoiceTextGroup = Object.freeze({
+    itemKinds: 'artTab.itemKinds',
+    matchRules: 'artTab.matchRules',
+    itemModes: 'artTab.itemModes',
+    cardModes: 'artTab.cardModes',
+    blendModes: 'artTab.blendModes',
+});
+const ITEM_MATCH_PLACEHOLDER = StudioText('artTab.layerCard.itemMatchPlaceholder');
+const CARD_MATCH_PLACEHOLDER = StudioText('artTab.layerCard.cardMatchPlaceholder');
 const DEFAULT_TINT = '#c9a227';
 const ITEMS_DESCRIPTION = StudioText('artTab.layers.itemsDescription');
 const CARDS_DESCRIPTION = StudioText('artTab.layers.description');
@@ -85,6 +93,20 @@ function attributeIf(on, attribute)
     return on
         ? attribute
         : '';
+}
+
+function choiceText(group, value)
+{
+    return StudioText(`${group}.${value}`);
+}
+
+// [value, label] pairs for a select, the labels read from one artTab.json group.
+function choiceOptions(values, group)
+{
+    return values.map((value) => [
+        value,
+        choiceText(group, value),
+    ]);
 }
 
 export function RenderArtPreviewOnly()
@@ -133,7 +155,8 @@ function kindCheckHtml(layer, idx, kind)
 {
     const kinds = layer.entityKinds || ITEM_KINDS;
     return `<label class="studio-check"><input type="checkbox" data-l-kind="${kind}" `
-        + `data-l-idx="${idx}" ${attributeIf(kinds.includes(kind), 'checked')} /> ${kind}</label>`;
+        + `data-l-idx="${idx}" ${attributeIf(kinds.includes(kind), 'checked')} /> `
+        + `${choiceText(ChoiceTextGroup.itemKinds, kind)}</label>`;
 }
 
 function kindsHtml(layer, idx, isItems)
@@ -144,7 +167,7 @@ function kindsHtml(layer, idx, isItems)
     }
     const checks = ITEM_KINDS.map((kind) => kindCheckHtml(layer, idx, kind)).join('');
     return '<div class="layer-kind-checks" style="grid-column: span 2;">'
-        + `<span>Applies to:</span>${checks}</div>`;
+        + `<span>${StudioText('artTab.layerCard.appliesTo')}</span>${checks}</div>`;
 }
 
 function optionHtml(value, label, selected)
@@ -165,7 +188,8 @@ function motifOptionsHtml(layer)
         .map((motif) =>
         {
             const selected = attributeIf((layer.motif || '') === motif, 'selected');
-            return `<option value="${EscapeHtml(motif)}" ${selected}>${motif || '(none)'}</option>`;
+            const label = motif || StudioText('artTab.layerCard.noMotif');
+            return `<option value="${EscapeHtml(motif)}" ${selected}>${label}</option>`;
         })
         .join('');
 }
@@ -195,16 +219,27 @@ function extraItemFieldsHtml(layer, idx, isItems)
         return '';
     }
     const tint = textFieldHtml(
-        'Tint Color',
+        StudioText('artTab.layerCard.tint'),
         'color',
         idx,
         layer.color || DEFAULT_TINT,
         DEFAULT_TINT,
     );
-    const glow = textFieldHtml('Glow Color', 'glow', idx, layer.glow || '', 'optional #hex');
+    const glow = textFieldHtml(
+        StudioText('artTab.layerCard.glow'),
+        'glow',
+        idx,
+        layer.glow || '',
+        StudioText('artTab.layerCard.glowPlaceholder'),
+    );
     return [
         '',
-        ...selectLines('SVG Motif', 'motif', idx, motifOptionsHtml(layer)),
+        ...selectLines(
+            StudioText('artTab.layerCard.motif'),
+            'motif',
+            idx,
+            motifOptionsHtml(layer),
+        ),
         `        ${tint}`,
         `        ${glow}`,
     ].join('\n');
@@ -219,8 +254,11 @@ function numberFieldHtml(label, field, idx, value, range = '')
 function opacityFieldHtml(layer, idx)
 {
     const opacity = EscapeHtml(SafeNum(layer.opacity, 100));
-    return '<label style="grid-column: span 2;"><span style="white-space:nowrap;">Opacity '
-        + `(<span class="opacity-val">${opacity}%</span>)</span><input type="range" `
+    const label = StudioText('artTab.layerCard.opacity', {
+        value: `<span class="opacity-val">${opacity}%</span>`,
+    });
+    return '<label style="grid-column: span 2;"><span style="white-space:nowrap;">'
+        + `${label}</span><input type="range" `
         + `data-l-num="opacity" data-l-idx="${idx}" min="0" max="100" `
         + `value="${opacity}" /></label>`;
 }
@@ -228,18 +266,25 @@ function opacityFieldHtml(layer, idx)
 function layerHeadLines(layer, idx, count)
 {
     const enabled = attributeIf(layer.enabled !== false, 'checked');
+    const heading = StudioText('artTab.layerCard.heading', {
+        number: idx + 1,
+        name: EscapeHtml(layer.name || layer.id),
+    });
     return [
         '',
         '      <div class="layer-card-head">',
-        `        <strong>#${idx + 1} · ${EscapeHtml(layer.name || layer.id)}</strong>`,
+        `        <strong>${heading}</strong>`,
         '        <div>',
         `          <label class="studio-toggle"><input type="checkbox" data-l-enabled="${idx}" `
-        + `${enabled} /> On</label>`,
+        + `${enabled} /> ${StudioText('artTab.layerCard.on')}</label>`,
         `          <button class="s-btn s-btn-sm" data-l-up="${idx}" `
-        + `${attributeIf(idx === 0, 'disabled')}>↑</button>`,
+        + `${attributeIf(idx === 0, 'disabled')}>`
+        + `${StudioText('artTab.layerCard.moveUp')}</button>`,
         `          <button class="s-btn s-btn-sm" data-l-down="${idx}" `
-        + `${attributeIf(idx === count - 1, 'disabled')}>↓</button>`,
-        `          <button class="s-btn s-btn-sm s-btn-warn" data-l-del="${idx}">×</button>`,
+        + `${attributeIf(idx === count - 1, 'disabled')}>`
+        + `${StudioText('artTab.layerCard.moveDown')}</button>`,
+        `          <button class="s-btn s-btn-sm s-btn-warn" data-l-del="${idx}">`
+        + `${StudioText('artTab.layerCard.remove')}</button>`,
         '        </div>',
         '      </div>',
     ];
@@ -247,29 +292,30 @@ function layerHeadLines(layer, idx, count)
 
 function layerMatchLines(layer, idx, isItems)
 {
-    const matchOptions = isItems
-        ? ITEM_MATCH_OPTIONS
-        : CARD_MATCH_OPTIONS;
+    const matchKinds = isItems
+        ? ITEM_MATCH_KINDS
+        : CARD_MATCH_KINDS;
+    const matchOptions = choiceOptions(matchKinds, ChoiceTextGroup.matchRules);
     const placeholder = isItems
         ? ITEM_MATCH_PLACEHOLDER
         : CARD_MATCH_PLACEHOLDER;
     const matchValue = textFieldHtml(
-        'Match Value',
+        StudioText('artTab.layerCard.matchValue'),
         'matchValue',
         idx,
         layer.matchValue,
         placeholder,
     );
     const assetId = textFieldHtml(
-        'PNG Asset ID',
+        StudioText('artTab.layerCard.assetId'),
         'assetId',
         idx,
         layer.assetId,
-        'click thumbnail →',
+        StudioText('artTab.layerCard.assetIdPlaceholder'),
     );
     return [
         ...selectLines(
-            'Match Rule',
+            StudioText('artTab.layerCard.matchRule'),
             'matchKind',
             idx,
             selectedOptionsHtml(matchOptions, layer.matchKind),
@@ -283,12 +329,38 @@ function layerPlacementLines(layer, idx)
 {
     const position = 'min="0" max="100" ';
     const scaleRange = 'min="10" max="150" ';
-    const scale = numberFieldHtml('Scale %', 'scale', idx, SafeNum(layer.scale, 80), scaleRange);
+    const scale = numberFieldHtml(
+        StudioText('artTab.layerCard.scale'),
+        'scale',
+        idx,
+        SafeNum(layer.scale, 80),
+        scaleRange,
+    );
+    const positionX = numberFieldHtml(
+        StudioText('artTab.layerCard.x'),
+        'x',
+        idx,
+        SafeNum(layer.x, 50),
+        position,
+    );
+    const positionY = numberFieldHtml(
+        StudioText('artTab.layerCard.y'),
+        'y',
+        idx,
+        SafeNum(layer.y, 50),
+        position,
+    );
+    const zIndex = numberFieldHtml(
+        StudioText('artTab.layerCard.zIndex'),
+        'zIndex',
+        idx,
+        SafeNum(layer.zIndex, 1),
+    );
     return [
-        `        ${numberFieldHtml('X %', 'x', idx, SafeNum(layer.x, 50), position)}`,
-        `        ${numberFieldHtml('Y %', 'y', idx, SafeNum(layer.y, 50), position)}`,
+        `        ${positionX}`,
+        `        ${positionY}`,
         `        ${scale}`,
-        `        ${numberFieldHtml('Z-Index', 'zIndex', idx, SafeNum(layer.zIndex, 1))}`,
+        `        ${zIndex}`,
         `        ${opacityFieldHtml(layer, idx)}`,
     ];
 }
@@ -296,20 +368,31 @@ function layerPlacementLines(layer, idx)
 function layerGridLines(layer, idx, isItems)
 {
     const modeOptions = isItems
-        ? ITEM_MODE_OPTIONS
-        : CARD_MODE_OPTIONS;
-    const blendOptions = BLEND_MODES
-        .map((mode) => optionHtml(mode, mode, layer.blendMode === mode))
+        ? choiceOptions(ITEM_MODES, ChoiceTextGroup.itemModes)
+        : choiceOptions(CARD_MODES, ChoiceTextGroup.cardModes);
+    const blendOptions = choiceOptions(BLEND_MODES, ChoiceTextGroup.blendModes)
+        .map(([mode, label]) => optionHtml(mode, label, layer.blendMode === mode))
         .join('');
-    const nameField = '<label>Name <input type="text" data-l-field="name" '
+    const nameLabel = StudioText('artTab.layerCard.name');
+    const nameField = `<label>${nameLabel} <input type="text" data-l-field="name" `
         + `data-l-idx="${idx}" value="${EscapeHtml(layer.name)}" /></label>`;
     return [
         '      <div class="layer-grid">',
         `        ${kindsHtml(layer, idx, isItems)}`,
         `        ${nameField}`,
         ...layerMatchLines(layer, idx, isItems),
-        ...selectLines('Mode', 'mode', idx, selectedOptionsHtml(modeOptions, layer.mode)),
-        ...selectLines('Blend Mode', 'blendMode', idx, blendOptions),
+        ...selectLines(
+            StudioText('artTab.layerCard.mode'),
+            'mode',
+            idx,
+            selectedOptionsHtml(modeOptions, layer.mode),
+        ),
+        ...selectLines(
+            StudioText('artTab.layerCard.blendMode'),
+            'blendMode',
+            idx,
+            blendOptions,
+        ),
         `        ${extraItemFieldsHtml(layer, idx, isItems)}`,
         ...layerPlacementLines(layer, idx),
         '      </div>',

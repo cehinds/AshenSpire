@@ -27,6 +27,71 @@
     "thumbTip": "{id} — {name} (click to assign to selected layer #{number})",
     "assigned": "Assigned {id} to layer #{number}"
   },
+  "layerCard": {
+    "$note": "One layer's card in the stack: its heading, buttons, field labels and placeholders; {value} in opacity is the live percent.",
+    "heading": "#{number} · {name}",
+    "on": "On",
+    "moveUp": "↑",
+    "moveDown": "↓",
+    "remove": "×",
+    "appliesTo": "Applies to:",
+    "name": "Name",
+    "matchRule": "Match Rule",
+    "matchValue": "Match Value",
+    "itemMatchPlaceholder": "e.g. hitBurn,statPoise or weaponPoise>=3",
+    "cardMatchPlaceholder": "e.g. school:fire",
+    "assetId": "PNG Asset ID",
+    "assetIdPlaceholder": "click thumbnail →",
+    "mode": "Mode",
+    "blendMode": "Blend Mode",
+    "motif": "SVG Motif",
+    "noMotif": "(none)",
+    "tint": "Tint Color",
+    "glow": "Glow Color",
+    "glowPlaceholder": "optional #hex",
+    "x": "X %",
+    "y": "Y %",
+    "scale": "Scale %",
+    "zIndex": "Z-Index",
+    "opacity": "Opacity ({value})"
+  },
+  "itemKinds": {
+    "$note": "The Applies to checkboxes of an item layer, by item kind.",
+    "weapon": "weapon",
+    "armour": "armour",
+    "relic": "relic"
+  },
+  "matchRules": {
+    "$note": "Match Rule choices, by rule; items use trait to default, cards tag, status, type and default.",
+    "trait": "Trait / Mod",
+    "element": "Element",
+    "poise": "Poise Rule",
+    "gearType": "Weapon Type",
+    "armourGroup": "Armour Group",
+    "rarity": "Rarity",
+    "tag": "Tag",
+    "status": "Status",
+    "type": "Card Type",
+    "default": "Always (Default)"
+  },
+  "itemModes": {
+    "$note": "Mode choices of an item layer.",
+    "under": "Behind item (aura)",
+    "stack": "On top (sigil)"
+  },
+  "cardModes": {
+    "$note": "Mode choices of a card layer.",
+    "stack": "Stack on top",
+    "replace": "Replace slot"
+  },
+  "blendModes": {
+    "$note": "Blend Mode choices, by CSS blend mode.",
+    "normal": "normal",
+    "screen": "screen",
+    "multiply": "multiply",
+    "overlay": "overlay",
+    "color": "color"
+  },
   "layerEdits": {
     "$note": "Toasts after Save Layers to Repo: saved card or item layers, or why the save failed.",
     "savedCards": "Saved {count} art layer(s) to {path}",
