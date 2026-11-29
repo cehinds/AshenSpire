@@ -8,6 +8,8 @@ const SOURCE_KEYS = [
     'suggest',
     'from',
     'tokens',
+    'events',
+    'methods',
 ];
 
 function fieldSources(fields)
@@ -15,9 +17,13 @@ function fieldSources(fields)
     return fields.flatMap((field) =>
     {
         const own = SOURCE_KEYS.map((key) => field[key]).filter(Boolean);
+        const children = [
+            ...(field.fields || []),
+            ...Object.values(field.paramInputs || {}),
+        ];
         return [
             ...own,
-            ...fieldSources(field.fields || []),
+            ...fieldSources(children),
         ];
     });
 }
