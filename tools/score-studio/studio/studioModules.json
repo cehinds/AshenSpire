@@ -30,6 +30,12 @@
       "path": "./loadingUi.js",
       "enabled": true,
       "$note": "The gallery loading states and the card-art loading bar. No listeners beyond the art images it tracks."
+    },
+    {
+      "id": "cardModel",
+      "path": "./cardModel.js",
+      "enabled": true,
+      "$note": "Studio card definitions: reference contexts, faces, play style, schools, targets and scores. No listeners."
     }
   ]
 }

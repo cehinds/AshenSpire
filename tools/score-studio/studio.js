@@ -15,7 +15,17 @@ import { GEAR_TYPES } from '../../src/content/gearTypes.js';
 import { cardShapeCssProperties } from '../../src/ui/models/CardSizeModel.js';
 import { reviewedCardArtCatalog } from '../../src/content/reviewedCardArt.generated.js';
 import { scoring as shippedScoring } from '../../src/content/generated/scoring.js';
-import { CardKind, CardCategories, ScoreCard, CombatPower, RankOf, RankName, CardName, CardNameParts, ApplyScoringOverride, ParseUpgradeTag, UpgradeTagLabel } from '../../src/model/combatPower.js';
+import {
+  CardCategories,
+  ScoreCard,
+  CombatPower,
+  RankOf,
+  RankName,
+  CardName,
+  CardNameParts,
+  ParseUpgradeTag,
+  UpgradeTagLabel,
+} from '../../src/model/combatPower.js';
 import { ValidateScoringConfig, NAME_LIMIT_PARTS } from '../../src/model/activeScoring.js';
 import { EffectiveWardHp } from '../../src/model/fixCoreMechanics.js';
 import { staticCardTokens } from '../../src/model/playingCard.js';
@@ -37,7 +47,6 @@ import {
   TrackCardsArtLoading,
 } from './studio/loadingUi.js';
 import { initSubclassCatalogUi, upgradeNames } from './subclassCatalog.js';
-import { CardDefinitionToScoreFace } from '../../src/model/cardUpgradeCp.js';
 import { ProjectCardMechanicalValues } from '../../src/model/cardMechanicalProjection.js';
 import { RefreshSubclassCard, SubclassCardText } from '../../src/model/subclassCardGenerator.js';
 import { initCardSelectionUi, isAddedCard, removeAddedCardsFromState, addSelectedCardsToDeck, removeSelectedCardsFromDeck } from './cardSelection.js';
@@ -109,6 +118,24 @@ import {
   FlushDraft,
   StoreDraft,
 } from './studio/draft.js';
+import {
+  REF_CLASSES,
+  LIVE_ID_PREFIX,
+  CARD_KINDS,
+  SCHOOL_CATEGORIES,
+  RefContextFor,
+  NormalizeStudioCard,
+  LiveCardIdFor,
+  CardDefToFace,
+  CardKindOf,
+  SetCardKind,
+  CardSchoolsOf,
+  SetCardSchools,
+  GetCardTarget,
+  SetCardTarget,
+  ScoreCardEntry,
+  ActForRank,
+} from './studio/cardModel.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
 const COUNT_RULE_FALLBACKS = Object.freeze({
@@ -222,7 +249,7 @@ const registries = Profile.bindGameProfileRegistries(
   profile
 );
 export const studioCardOverrides = new Map();
-const studioRegistries = {
+export const studioRegistries = {
   ...registries,
   cards: {
     ...registries.cards,
@@ -232,198 +259,13 @@ const studioRegistries = {
     all: () => [...studioCardOverrides.values(), ...registries.cards.all().filter((c) => !studioCardOverrides.has(c.id))],
   },
 };
-const UNLOCK_META = { gameProfileUnlocks: { [profile.id]: { completedRunIds: ['a', 'b', 'c'] } } };
-const REF_CLASSES = ['reaver', 'starseer', 'rogue', 'herald'];
-const refContexts = new Map();
-// One reference run and combat per class: scoring measures each card's final in-play values here, and card
-// faces are drawn under the same run, so a card reads as its class would see it.
-function refContextFor(def) {
-  const isSpell = (def.tags || []).includes('camp:spell') || (def.damageSchool && def.damageSchool !== 'physical');
-  const cls = REF_CLASSES.includes(def.class) ? def.class : (isSpell ? 'starseer' : 'reaver');
-  if (!refContexts.has(cls)) {
-    const run = createRunState({ registries: studioRegistries, classId: cls, seed: 31, profileMeta: UNLOCK_META });
-    run.relics = [];
-    const combat = createRunCombat({ registries: studioRegistries, run, rng: createRng(31), enemyIds: ['wanderingSoldier'] });
-    dispatch(combat, { type: 'setReactions', enabled: false });
-    const enemy = combat.enemies[0];
-    enemy.actorIntentRevealed = true;
-    enemy.weaknesses = [];
-    enemy.hp = enemy.maxHp = 5000;
-    enemy.ratings = { ...enemy.ratings, poise: 1000 };
-    enemy.persistentPoise = { value: 1000, max: 1000 };
-    Object.assign(combat.player, { stamina: 10, maxStamina: 10, mana: 10, maxMana: 10, energy: 10, energyMax: 10 });
-    refContexts.set(cls, { cls, run, combat, enemy });
-  }
-  return refContexts.get(cls);
-}
+export const UNLOCK_META = { gameProfileUnlocks: { [profile.id]: { completedRunIds: ['a', 'b', 'c'] } } };
 const CARD_SHAPE_PROPS = cardShapeCssProperties();
 
 const clone = (v) => structuredClone(v);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const safeNum = (v, fb = 0) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };
+export const SafeNum = (v, fb = 0) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };
 const ALLOWED_BLEND_MODES = new Set(['normal', 'screen', 'multiply', 'overlay', 'color']);
-function safeCardName(face, scoringRef) {
-  return CardName(face, 0, namingScoring(scoringRef));
-}
-
-// ---------------------------------------------------------------------------
-// Card <-> Face conversion
-// ---------------------------------------------------------------------------
-const KIND_BY_TYPE = {
-  attack: 'classification.attack',
-  skill: 'classification.skill',
-  power: 'classification.power',
-  guard: 'classification.guard',
-  strike: 'classification.strike',
-  curse: 'classification.curse',
-  status: 'classification.statusCard',
-};
-
-function normalizeStudioCard(def) {
-  if (!def || Object.isFrozen(def)) return def;
-  const kind = KIND_BY_TYPE[def.type] || 'classification.attack';
-  def.tags = Array.isArray(def.tags) ? def.tags.filter((t) => !t.startsWith('classification.')) : [];
-  def.tags.push(kind);
-  def.kindIds = [kind];
-  def.icon = def.icon || (def.type === 'attack' || def.type === 'strike' ? 'attack' : 'skill');
-  const isSpell = def.tags.includes('camp:spell');
-  if (isSpell && (!def.damageSchool || def.damageSchool === 'physical')) def.damageSchool = 'magic';
-  else if (!isSpell && !(def.magicShare > 0)) def.damageSchool = 'physical';
-  def.staminaCost = Math.max(0, Number(def.staminaCost ?? def.cost ?? 0) || 0);
-  def.cost = def.staminaCost;
-  def.manaCost = Math.max(0, Number(def.manaCost ?? 0) || 0);
-  def.effects = Array.isArray(def.effects) ? def.effects : [];
-  def.keywords = Array.isArray(def.keywords) ? def.keywords : [];
-  return def;
-}
-
-const LIVE_ID_PREFIX = '__studio_live_';
-
-// An edited or custom card is registered under a live id the game profile does not know, so previewCard,
-// dispatch and renderCard all read the studio's copy instead of the shipped profile card.
-function liveCardIdFor(def) {
-  normalizeStudioCard(def);
-  if (!def._edited && !def._custom) {
-    studioCardOverrides.set(def.id, def);
-    return def.id;
-  }
-  const liveId = `${LIVE_ID_PREFIX}${def.id}`;
-  // Register the edited copy the way the game projects the shipped card (projectEditedCard), so previewCard
-  // prices and measures it with the same rules. The raw authored copy missed the projection, and the spell
-  // cost rules then charged an extra MP: renaming Acid Splash dropped it from CP 13 to CP 5.
-  const liveDef = { ...clone(projectEditedCard(def)), id: liveId };
-  studioCardOverrides.set(def.id, def);
-  studioCardOverrides.set(liveId, liveDef);
-  return liveId;
-}
-
-function cardDefToFace(def, scoringRef) {
-  return CardDefinitionToScoreFace(def, { scoring: scoringRef, registries: studioRegistries, rules: refContextFor(def).run });
-}
-
-// ---------------------------------------------------------------------------
-// Card Type and Martial / Magic
-// ---------------------------------------------------------------------------
-// The studio's Card Type is the card's play style: its authored type plus the maneuver tag the game reads
-// (combatProfileFor). Martial is the physical camp, Magic the spell camp; both is a physical hit with a magic
-// share (the game's packet hit).
-const CARD_KINDS = Object.freeze(['attack', 'skill', 'spell', 'sweep', 'counter', 'defend', 'power', 'curse', 'status']);
-const KIND_MANEUVERS = Object.freeze({ attack: 'attack', sweep: 'sweep', counter: 'counter', defend: 'defend', spell: 'casting' });
-const PLAIN_KINDS = Object.freeze(['power', 'curse', 'status']);
-const HYBRID_MAGIC_SHARE = 0.5;
-const SCHOOL_CATEGORIES = Object.freeze(['martial', 'magic', 'hybrid']);
-
-const hasDamageEffect = (def) => (def.effects || []).some((e) => e.op === 'damage');
-
-// The same play style ScoreCard scores (CardKind), so the studio and the shipped table agree.
-const cardKindOf = (def) => CardKind(def);
-// Maneuvers outside the Card Type list; an Attack pick keeps them.
-const KEPT_ATTACK_MANEUVERS = Object.freeze(['maneuver:smash', 'maneuver:ranged']);
-
-function setCardKind(def, kind) {
-  const keptManeuver = kind === 'attack' ? (def.tags || []).find((t) => KEPT_ATTACK_MANEUVERS.includes(t)) : null;
-  const keep = (def.tags || []).filter((t) => !t.startsWith('maneuver:') && t !== 'source:spell' && !t.startsWith('classification.'));
-  const maneuver = keptManeuver ? keptManeuver.slice('maneuver:'.length) : KIND_MANEUVERS[kind];
-  if (PLAIN_KINDS.includes(kind)) def.type = kind;
-  else if (kind === 'attack' || kind === 'sweep') def.type = 'attack';
-  else if (kind === 'skill' || kind === 'defend') def.type = 'skill';
-  else def.type = hasDamageEffect(def) ? 'attack' : 'skill';
-  def.tags = [...keep, ...(maneuver ? [`maneuver:${maneuver}`] : []), `classification.${def.type}`];
-  if (kind === 'spell') setCardSchools(def, { martial: false, magic: true });
-  // Leaving Spell for a martial play style makes the card Martial; Power, Curse and Status keep their school.
-  else if (!PLAIN_KINDS.includes(kind) && cardSchoolsOf(def).magic && !cardSchoolsOf(def).martial) setCardSchools(def, { martial: true, magic: false });
-}
-
-function cardSchoolsOf(def) {
-  const spell = (def.tags || []).includes('camp:spell');
-  return { martial: !spell, magic: spell || safeNum(def.magicShare, 0) > 0 };
-}
-
-function setCardSchools(def, { martial, magic }) {
-  const tags = (def.tags || []).filter((t) => !t.startsWith('camp:') && t !== 'source:spell');
-  const spellOnly = magic && !martial;
-  tags.push(spellOnly ? 'camp:spell' : 'camp:physical');
-  if (spellOnly) {
-    tags.push('source:spell');
-    def.damageSchool = def.damageSchool && def.damageSchool !== 'physical' ? def.damageSchool : 'magic';
-  } else if (!magic && def.damageSchool && def.damageSchool !== 'physical') def.damageSchool = 'physical';
-  if (magic && martial) def.magicShare = safeNum(def.magicShare, 0) > 0 && def.magicShare < 1 ? def.magicShare : HYBRID_MAGIC_SHARE;
-  else delete def.magicShare;
-  def.tags = tags;
-  // A spell plays by casting; leaving Magic drops casting back to a plain attack or skill.
-  if (spellOnly && !def.tags.includes('maneuver:casting') && !PLAIN_KINDS.includes(def.type)) setCardKind(def, 'spell');
-  else if (!spellOnly && def.tags.includes('maneuver:casting')) setCardKind(def, hasDamageEffect(def) ? 'attack' : 'skill');
-}
-
-// The scoring categories the studio card belongs to (ScoreCard's scoring.categories).
-function cardCategoriesOf(def) {
-  const camp = (def.tags || []).includes('camp:spell') ? 'spell' : 'physical';
-  return CardCategories({ type: def.type, tags: def.tags, camp, magicShare: safeNum(def.magicShare, 0) });
-}
-
-function getCardTarget(def) {
-  const tags = def.tags || [];
-  if (tags.includes('targeting:area') || tags.includes('targeting.allEnemies')) return 'allEnemies';
-  if (tags.includes('targeting.randomEnemy')) return 'randomEnemy';
-  if (tags.includes('targeting.self')) return 'self';
-  if (tags.includes('targeting.ally')) return 'ally';
-  if (tags.includes('targeting.allAllies')) return 'allAllies';
-  const first = (def.effects || []).find((e) => e.target);
-  return first?.target || 'enemy';
-}
-
-function setCardTarget(def, target) {
-  def.tags = (def.tags || []).filter((t) => !t.startsWith('targeting:') && !t.startsWith('targeting.'));
-  if (target === 'allEnemies') def.tags.push('targeting:area', 'targeting.allEnemies');
-  else if (target === 'randomEnemy') def.tags.push('targeting.randomEnemy');
-  else if (target === 'self') def.tags.push('targeting.self');
-  else if (target === 'ally') def.tags.push('targeting.ally');
-  else if (target === 'allAllies') def.tags.push('targeting.allAllies');
-  else def.tags.push('targeting:single', 'targeting.enemy');
-  for (const e of def.effects || []) {
-    if (e.op === 'damage' || e.op === 'poiseDamage' || (e.op === 'applyStatus' && e.target !== 'self')) {
-      e.target = target;
-    }
-  }
-}
-
-function scoreCardEntry(def, scoringRef = state.scoring) {
-  const face = cardDefToFace(def, scoringRef);
-  const res = ScoreCard(face, scoringRef);
-  const cp = CombatPower(res.raw, face.rarity, scoringRef);
-  const baseRow = { raw: res.raw, cp, rank: RankOf(cp, scoringRef), rarity: face.rarity };
-  const ovA = scoringRef.overrides?.[def.id];
-  const ovB = def.scoringOverride;
-  const mergedOv = (ovA || ovB) ? { ...(ovA || {}), ...(ovB || {}) } : null;
-  const finalRow = ApplyScoringOverride(baseRow, mergedOv, scoringRef);
-  return { ...finalRow, parts: res.parts, face };
-}
-
-function actForRank(rank, scoringRef = state.scoring) {
-  const tiers = scoringRef.levelLists?.tiers || [];
-  const hits = tiers.filter((t) => rank >= t.minRank && rank <= t.maxRank).map((t) => t.id.replace('act', 'Act '));
-  return hits.length ? hits[0] : 'Beyond';
-}
 
 // ---------------------------------------------------------------------------
 // Procedural Art Layer Overlay
@@ -587,7 +429,7 @@ function romanFor(rank) {
 
 // A config's naming with the shipped word tables under it, so an older config (no range or tradition words) still names
 // cards. The length limit is not filled in: a config without one has no limit.
-function namingScoring(scoringRef) {
+export function NamingScoring(scoringRef) {
   const own = scoringRef?.naming;
   if (!own) return { ...scoringRef, naming: shippedScoring.naming };
   const { limit, ...shippedCard } = shippedScoring.naming.card;
@@ -600,16 +442,16 @@ function namingScoring(scoringRef) {
   return { ...scoringRef, naming: { ...shippedScoring.naming, ...own, card } };
 }
 
-function nameParts(def, sc = scoreCardEntry(def)) {
+function nameParts(def, sc = ScoreCardEntry(def)) {
   try {
-    return CardNameParts(sc.face, 0, namingScoring(state.scoring));
+    return CardNameParts(sc.face, 0, NamingScoring(state.scoring));
   } catch {
     return { name: def.name, effect: null, base: null, rank: sc.rank, source: null, dropped: [] };
   }
 }
 
 // The name Auto-name gives a card now: its convention name.
-function autoNameFor(def, sc = scoreCardEntry(def)) {
+function autoNameFor(def, sc = ScoreCardEntry(def)) {
   return nameParts(def, sc).name;
 }
 
@@ -657,7 +499,7 @@ function autoNameSelectedCards(ids) {
 }
 
 // The muted line under Name: what the name is built from.
-function renderNameHint(def, sc = scoreCardEntry(def)) {
+function renderNameHint(def, sc = ScoreCardEntry(def)) {
   const hint = document.getElementById('name-hint');
   if (!hint) return;
   const parts = nameParts(def, sc);
@@ -772,7 +614,7 @@ const FIT_STEP_LIMIT = 60;
 function fitCardToStudioCp(def, target) {
   const primary = def.effects?.[0];
   if (!primary || !Number.isFinite(primary.amount)) return Infinity;
-  const cpAt = (amount) => { primary.amount = amount; return scoreCardEntry(def).cp; };
+  const cpAt = (amount) => { primary.amount = amount; return ScoreCardEntry(def).cp; };
   let amount = primary.amount, cp = cpAt(amount);
   if (cp !== target) {
     const probe = Math.max(1, amount + (cp < target ? 2 : -2));
@@ -802,7 +644,7 @@ function fitCardToStudioCp(def, target) {
 function fitGeneratedCard(def, input, target) {
   const gap = fitCardToStudioCp(def, target);
   if (gap === 0 || input.effects === 1) return { def, gap };
-  const plain = normalizeStudioCard({ ...GenerateCard({ ...input, effects: 1 }, { scoring: state.scoring, spellExposureBuildup: contentBundle.balance.exposure.elementUpgradeBuildup }), id: def.id, _custom: true, _generated: true, _autoName: true });
+  const plain = NormalizeStudioCard({ ...GenerateCard({ ...input, effects: 1 }, { scoring: state.scoring, spellExposureBuildup: contentBundle.balance.exposure.elementUpgradeBuildup }), id: def.id, _custom: true, _generated: true, _autoName: true });
   const plainGap = fitCardToStudioCp(plain, target);
   return plainGap < gap ? { def: plain, gap: plainGap } : { def, gap };
 }
@@ -841,7 +683,7 @@ function applyGeneratedPool() {
     let id = card.id;
     for (let k = 2; keptIds.has(id); k++) id = `${card.id}.${k}`;
     keptIds.add(id);
-    return fitGeneratedCard(normalizeStudioCard({ ...card, id, _custom: true, _generated: true, _autoName: true }), plan.inputs[i], plan.targets[i]);
+    return fitGeneratedCard(NormalizeStudioCard({ ...card, id, _custom: true, _generated: true, _autoName: true }), plan.inputs[i], plan.targets[i]);
   });
   const fresh = fitted.map((f) => f.def);
   const exact = fitted.filter((f) => f.gap === 0).length;
@@ -1030,8 +872,8 @@ function wireNameSets() {
 // The game draws core cards from the profile's own card list (projectGameCard in src/model/gameProfile.js),
 // not from the registry, so an edited card would show its shipped face. Project the edited copy the same
 // way, from a profile whose card list holds it, and hand the result to renderCard as its definition.
-function projectEditedCard(def) {
-  const profile = refContextFor(def).run.gameProfile;
+export function ProjectEditedCard(def) {
+  const profile = RefContextFor(def).run.gameProfile;
   const content = profile?.content;
   if (!content) return def;
   const authored = Object.fromEntries(Object.entries(def).filter(([key]) => !STUDIO_ONLY_FIELDS.includes(key)));
@@ -1055,7 +897,7 @@ function staleTextTokens(def) {
   if (!template.includes('{')) return [];
   let tokens;
   try {
-    tokens = staticCardTokens(projectEditedCard(def), studioRegistries, refContextFor(def).run);
+    tokens = staticCardTokens(ProjectEditedCard(def), studioRegistries, RefContextFor(def).run);
   } catch {
     return [];
   }
@@ -1076,14 +918,14 @@ const FACE_AMOUNT_SEARCH_MAX = 999;
 
 // The reference run with no hero bonus: no attributes, no always-on gear.
 function cardOwnFaceRules(def) {
-  return { ...refContextFor(def).run, faceAttributes: {}, gearRules: [] };
+  return { ...RefContextFor(def).run, faceAttributes: {}, gearRules: [] };
 }
 
 function faceAmountFor(def, effectIndex) {
   const binding = computeTokenBindings(def.effects || []).find((b) => b.index === effectIndex && b.field === 'amount');
   if (!binding) return null;
   try {
-    const value = staticCardTokens(projectEditedCard(def), studioRegistries, cardOwnFaceRules(def))[binding.token];
+    const value = staticCardTokens(ProjectEditedCard(def), studioRegistries, cardOwnFaceRules(def))[binding.token];
     return Number.isFinite(value) ? value : null;
   } catch {
     return null;
@@ -1183,7 +1025,7 @@ function studioCardFor(def) {
 
 function rankBadgeParts(def, sc) {
   const card = studioCardFor(def);
-  const score = sc || scoreCardEntry(card);
+  const score = sc || ScoreCardEntry(card);
   const base = state.baselineRanks[card.id];
   const shift = base === undefined || base === score.rank ? 'same' : score.rank > base ? 'up' : 'down';
   return {
@@ -1213,11 +1055,11 @@ function setRankBadge(container, def, sc = null) {
 
 function renderCardWithLayers(def, container, sc = null) {
   container.innerHTML = '';
-  const liveId = liveCardIdFor(def);
+  const liveId = LiveCardIdFor(def);
   try {
-    const { run } = refContextFor(def);
+    const { run } = RefContextFor(def);
     const liveDef = studioCardOverrides.get(liveId) || def;
-    const definition = liveId === def.id ? liveDef : projectEditedCard(liveDef);
+    const definition = liveId === def.id ? liveDef : ProjectEditedCard(liveDef);
     const el = renderCard(studioRegistries, { cardId: liveId }, { inspection: false, level: 'inspect', definition, rules: run, showArt: true });
     if (el) {
       for (const [k, v] of Object.entries(CARD_SHAPE_PROPS)) el.style.setProperty(k, v);
@@ -1238,15 +1080,15 @@ function renderCardWithLayers(def, container, sc = null) {
       img.src = asset.path;
       img.alt = '';
       img.style.position = 'absolute';
-      img.style.left = `${safeNum(l.x, 50)}%`;
-      img.style.top = `${safeNum(l.y, 50)}%`;
-      img.style.width = `${safeNum(l.scale, 80)}%`;
-      img.style.height = `${safeNum(l.scale, 80)}%`;
+      img.style.left = `${SafeNum(l.x, 50)}%`;
+      img.style.top = `${SafeNum(l.y, 50)}%`;
+      img.style.width = `${SafeNum(l.scale, 80)}%`;
+      img.style.height = `${SafeNum(l.scale, 80)}%`;
       img.style.objectFit = 'contain';
       img.style.transform = 'translate(-50%,-50%)';
-      img.style.opacity = String(Math.max(0, Math.min(100, safeNum(l.opacity, 100))) / 100);
+      img.style.opacity = String(Math.max(0, Math.min(100, SafeNum(l.opacity, 100))) / 100);
       img.style.mixBlendMode = ALLOWED_BLEND_MODES.has(l.blendMode) ? l.blendMode : 'normal';
-      img.style.zIndex = String(Math.round(safeNum(l.zIndex, 1)));
+      img.style.zIndex = String(Math.round(SafeNum(l.zIndex, 1)));
       img.style.pointerEvents = 'none';
       overlay.appendChild(img);
     }
@@ -1261,7 +1103,7 @@ function renderCardWithLayers(def, container, sc = null) {
 function computeShiftCount() {
   let shifted = 0;
   for (const c of state.cards) {
-    const now = scoreCardEntry(c).rank;
+    const now = ScoreCardEntry(c).rank;
     const base = state.baselineRanks[c.id];
     if (base !== undefined && now !== base) shifted++;
   }
@@ -1277,7 +1119,7 @@ function updateCardTileInPlace(cardId) {
   const tile = document.querySelector(`.studio-card-tile[data-card-id="${CSS.escape(cardId)}"]`);
   const def = state.cards.find((c) => c.id === cardId);
   if (!tile || !def) return;
-  const sc = scoreCardEntry(def);
+  const sc = ScoreCardEntry(def);
   const baseRank = state.baselineRanks[def.id];
   const shiftHtml = (baseRank !== undefined && baseRank !== sc.rank)
     ? `<span class="${sc.rank > baseRank ? 'shift-up' : 'shift-down'}">${sc.rank > baseRank ? '↑' : '↓'} R${baseRank}→R${sc.rank}</span>`
@@ -1294,7 +1136,7 @@ function tileMetaHtml(def, sc, shiftHtml) {
   return `<div class="studio-card-meta-title" title="${esc(def.name)}">${esc(def.name)}</div>
     <div class="studio-card-meta-row">
       <span class="cp-chip">CP ${esc(sc.cp)}${sc.overridden ? '*' : ''}</span>
-      <span class="rank-chip">${esc(RankName(sc.rank))} · ${esc(actForRank(sc.rank))}</span>
+      <span class="rank-chip">${esc(RankName(sc.rank))} · ${esc(ActForRank(sc.rank))}</span>
       ${shiftHtml}
       ${hasStaleText(def) ? STALE_TEXT_CHIP : ''}
     </div>`;
@@ -1310,7 +1152,7 @@ function getFilteredCards() {
   const deckSet = filterMembership(state, deckF, 'cards');
 
   return state.cards.filter((c) => {
-    const sc = scoreCardEntry(c);
+    const sc = ScoreCardEntry(c);
     if (deckSet && !deckSet.has(c.id)) return false;
     if (typeF !== 'all' && c.type !== typeF) return false;
     if (clsF !== 'all' && (c.class || 'colorless') !== clsF) return false;
@@ -1337,7 +1179,7 @@ function renderCardsGrid() {
   grid.innerHTML = '';
   grid.appendChild(createAddCardTile({ onAdd: () => document.getElementById('btn-new-card').click() }));
   for (const def of filtered) {
-    const sc = scoreCardEntry(def);
+    const sc = ScoreCardEntry(def);
     const baseRank = state.baselineRanks[def.id];
     const shiftHtml = (baseRank !== undefined && baseRank !== sc.rank)
       ? `<span class="${sc.rank > baseRank ? 'shift-up' : 'shift-down'}">${sc.rank > baseRank ? '↑' : '↓'} R${baseRank}→R${sc.rank}</span>`
@@ -1678,7 +1520,7 @@ function renderInspector() {
 
   renderCardWithLayers(def, document.getElementById('inspector-card-preview'));
   document.getElementById('inspector-sheet-title').textContent = def.name || '';
-  const sc = scoreCardEntry(def);
+  const sc = ScoreCardEntry(def);
   renderScoreSummary(def, sc);
   const upgradeSummary = document.getElementById('inspector-upgrade-summary');
   upgradeSummary.textContent = def.upgradeMenu?.length ? `${def.id.startsWith('subclass.') ? 'CP projects conditional and next-card effects. ' : ''}Upgrade choices (unlocked by tier): ${upgradeNames(def).join(', ')}` : '';
@@ -1692,13 +1534,13 @@ function renderInspector() {
   const textInput = document.getElementById('edit-text');
   if (textInput.value !== (def.textTemplate || '')) textInput.value = def.textTemplate || '';
   renderTextWarnings(def);
-  document.getElementById('edit-type').value = cardKindOf(def);
+  document.getElementById('edit-type').value = CardKindOf(def);
   document.getElementById('edit-class').value = def.class || 'colorless';
   document.getElementById('edit-rarity').value = def.rarity || 'common';
-  const schools = cardSchoolsOf(def);
+  const schools = CardSchoolsOf(def);
   document.getElementById('edit-martial').checked = schools.martial;
   document.getElementById('edit-magic').checked = schools.magic;
-  document.getElementById('edit-target').value = getCardTarget(def);
+  document.getElementById('edit-target').value = GetCardTarget(def);
   document.getElementById('edit-sp').value = def.staminaCost ?? def.cost ?? 0;
   document.getElementById('edit-mp').value = def.manaCost ?? 0;
   const hpEff = (def.effects || []).find((e) => e.op === 'loseHp');
@@ -1727,7 +1569,7 @@ function renderInspector() {
       // A formula-driven count has no number to edit.
       const stacksIsNum = eff.stacks == null || (typeof eff.stacks === 'number' && Number.isFinite(eff.stacks));
       const stacksCtrl = stacksIsNum
-        ? `<input type="number" min="1" max="30" value="${esc(safeNum(eff.stacks, 1))}" data-eff-stacks="${idx}" />`
+        ? `<input type="number" min="1" max="30" value="${esc(SafeNum(eff.stacks, 1))}" data-eff-stacks="${idx}" />`
         : '<span class="studio-muted" title="Formula-computed stack count">formula</span>';
       const statusDisplay = eff.status === 'barrier' ? 'Bonus Poise (barrier)' : eff.status === 'ward' ? 'Ward (ward)' : eff.status;
       row.innerHTML = `
@@ -1750,7 +1592,7 @@ function renderInspector() {
     } else {
       const amtIsNum = eff.amount == null || (typeof eff.amount === 'number' && Number.isFinite(eff.amount));
       const isDirectStacks = eff.op === 'gainBarrier';
-      const displayedAmt = isDirectStacks ? safeNum(eff.amount, 1) : (faceAmountFor(def, idx) ?? safeNum(eff.amount, 1));
+      const displayedAmt = isDirectStacks ? SafeNum(eff.amount, 1) : (faceAmountFor(def, idx) ?? SafeNum(eff.amount, 1));
       const amtTitle = isDirectStacks ? 'Bonus Poise stacks (+5 Poise per stack)' : "The card's own number, before the hero's bonus";
       const amtCtrl = amtIsNum
         ? `<input type="number" min="0" max="99" value="${esc(displayedAmt)}" data-eff-amt="${idx}" title="${esc(amtTitle)}" />`
@@ -2022,7 +1864,7 @@ function markTemplatesSaved(outcome, sentTemplates)
 // Blank: the card New has always made.
 function blankCard(id)
 {
-  return normalizeStudioCard({
+  return NormalizeStudioCard({
     id,
     name: BLANK_CARD_NAME,
     class: 'colorless',
@@ -2063,7 +1905,7 @@ function createCardFromTemplate(template)
   {
     const card = CardFromTemplate(template, {
       id,
-      normalize: normalizeStudioCard,
+      normalize: NormalizeStudioCard,
       textFor: textFromEffects,
     });
     card.name = autoNameFor(card);
@@ -2160,7 +2002,7 @@ function templateCardProblem(card)
   }
   try
   {
-    scoreCardEntry(normalizeStudioCard(clone(visible)));
+    ScoreCardEntry(NormalizeStudioCard(clone(visible)));
   }
   catch (error)
   {
@@ -2178,7 +2020,7 @@ function applyCardJson() {
   const problem = cardJsonProblem(next);
   if (problem) { error.textContent = problem; return; }
   // Dry run on a copy first: the live card is only touched by JSON that scores.
-  try { scoreCardEntry(normalizeStudioCard(clone(next))); } catch (err) { error.textContent = `Not a valid card: ${err.message}`; return; }
+  try { ScoreCardEntry(NormalizeStudioCard(clone(next))); } catch (err) { error.textContent = `Not a valid card: ${err.message}`; return; }
   if (state.selectedCardId !== id) selectStudioCard(id);
   const index = state.cards.findIndex((card) => card.id === id), before = clone(state.cards[index]);
   const history = { undo: [...state.undoStack], redo: [...state.redoStack] };
@@ -2224,7 +2066,7 @@ function inGameScore(def)
     return null;
   }
   const original = registries.cards.get(def.id);
-  const scored = scoreCardEntry(clone(original), state.repoScoring);
+  const scored = ScoreCardEntry(clone(original), state.repoScoring);
   return {
     cp: scored.cp,
     rank: scored.rank,
@@ -2263,7 +2105,7 @@ const NO_SCORE_EFFECT_TITLE = "Doesn't change the score; used for naming and rew
 function rarityDiscount(rarity, scoringRef = state.scoring) {
   // Same lookup as CombatPower: rarity.discount wins over items.rarityDiscount.
   const discounts = { ...(scoringRef.items?.rarityDiscount || {}), ...(scoringRef.rarity?.discount || {}) };
-  return safeNum(discounts[rarity], 0);
+  return SafeNum(discounts[rarity], 0);
 }
 
 // How much one property of the card moves its raw score: rescore a copy with that property set to a
@@ -2299,7 +2141,7 @@ function cardPropertyScores(def, sc) {
     title: `Rarity discount: CP = raw − ${discount}`,
   }];
 
-  const target = getCardTarget(def);
+  const target = GetCardTarget(def);
   const areaTag = S.cardModel?.areaTag || 'targeting:area';
   const isArea = face.tags.includes(areaTag);
   const targetDelta = rawScoreDelta(face, (neutral) => {
@@ -2360,7 +2202,7 @@ function renderScoreParts(def, sc) {
   const discount = rarityDiscount(sc.rarity);
   const raw = ScoreCard(sc.face, state.scoring).raw;
   const baseCp = raw - discount;
-  const rankTitle = `${actForRank(sc.rank)}${shifted ? ` (was ${RankName(baseRank)})` : ''}`;
+  const rankTitle = `${ActForRank(sc.rank)}${shifted ? ` (was ${RankName(baseRank)})` : ''}`;
   const partPills = Object.entries(sc.parts || {})
     .map(([k, v]) => breakdownPill(`${k}: ${formatScore(v)}`, Math.round(v * 10) / 10, featureTitleText(describePartKey(k))))
     .join('');
@@ -2391,16 +2233,16 @@ function scoreMathTableHtml(sc) {
     if (S.statuses?.[k]) return `status over ${S.model?.R || 3}R${area > 1 && S.statuses[k].target === 'enemy' ? ` × ${area} AoE` : ''}`;
     return 'weight';
   };
-  const discount = safeNum(S.rarity?.discount?.[sc.rarity] ?? S.items?.rarityDiscount?.[sc.rarity], 0);
+  const discount = SafeNum(S.rarity?.discount?.[sc.rarity] ?? S.items?.rarityDiscount?.[sc.rarity], 0);
   const rowsHtml = Object.entries(sc.parts || {}).map(([k, v]) => {
-    const val = Math.round(safeNum(v, 0) * 10) / 10;
+    const val = Math.round(SafeNum(v, 0) * 10) / 10;
     return `<tr><td>${esc(k)}</td><td class="formula">${esc(formulaNote(k))}</td><td class="num ${val >= 0 ? 'pos' : 'neg'}">${val > 0 ? '+' : ''}${esc(val)}</td></tr>`;
   }).join('');
   return `<table class="score-math-table"><tbody>
     ${rowsHtml}
     <tr class="total"><td>Raw score</td><td class="formula">rounded sum</td><td class="num">${esc(sc.raw)}</td></tr>
     <tr><td>Rarity discount</td><td class="formula">${esc(sc.rarity)} (−${esc(discount)})</td><td class="num neg">${discount ? `−${esc(discount)}` : '0'}</td></tr>
-    <tr class="total"><td>Combat Power (CP)</td><td class="formula">${esc(RankName(sc.rank))} · ${esc(actForRank(sc.rank))}${sc.overridden ? ' (override)' : ''}</td><td class="num">${esc(sc.cp)}</td></tr>
+    <tr class="total"><td>Combat Power (CP)</td><td class="formula">${esc(RankName(sc.rank))} · ${esc(ActForRank(sc.rank))}${sc.overridden ? ' (override)' : ''}</td><td class="num">${esc(sc.cp)}</td></tr>
   </tbody></table>`;
 }
 
@@ -2443,7 +2285,7 @@ function textFromEffects(def) {
 // Live rescore while a number is being typed or spun: updates chips, summary and breakdown in place,
 // never rebuilding the feature list, so focus and a held spinner survive.
 function refreshInspectorScoreInPlace(def) {
-  const sc = scoreCardEntry(def);
+  const sc = ScoreCardEntry(def);
   setRankBadge(document.getElementById('inspector-card-preview'), def, sc);
   renderScoreSummary(def, sc);
   renderScoreParts(def, sc);
@@ -2741,8 +2583,8 @@ function renderWeights({ shifts = true } = {}) {
 // One weight row: label, the number box and its per / multiply / surcharge controls, reset and a worked example.
 // Edits are staged through applyWeightEdit; the main list and the rows beside the card share this code.
 function buildWeightRow(g, r, appliedGroups, { compact = false } = {}) {
-  const numVal = safeNum(r.val, 0);
-  const baseNum = r.base !== undefined ? safeNum(r.base, 0) : undefined;
+  const numVal = SafeNum(r.val, 0);
+  const baseNum = r.base !== undefined ? SafeNum(r.base, 0) : undefined;
   const applied = weightEntryIn(appliedGroups, g.key, r.id);
   const row = document.createElement('div');
   row.className = 'weight-row' + (r.per || r.mult || r.surcharge ? ' has-per' : '') + (compact ? ' is-compact' : '');
@@ -2758,7 +2600,7 @@ function buildWeightRow(g, r, appliedGroups, { compact = false } = {}) {
   // The row reads as a sentence: "[1] pts per [3] damage", with a worked example under it.
   const shownScoring = () => stagedScoring() || state.scoring;
   const words = weightSentence(g.key, r.id, shownScoring(), r.label);
-  const weightBox = `<input type="number" class="weight-input" step="${esc(safeNum(r.step, 1))}" value="${esc(numVal)}" aria-label="${esc(`${r.label} points`)}" />`;
+  const weightBox = `<input type="number" class="weight-input" step="${esc(SafeNum(r.step, 1))}" value="${esc(numVal)}" aria-label="${esc(`${r.label} points`)}" />`;
   row.innerHTML = `${labelHtml}<span class="weight-sentence"><span class="weight-words" data-part="before">${esc(words.before)}</span>${weightBox}<span class="weight-words" data-part="mid">${esc(words.mid)}</span>${perControlHtml(r)}<span class="weight-words" data-part="after">${esc(words.after)}</span>${multControlHtml(r)}${surchargeControlHtml(r)}<button type="button" class="weight-reset-btn" title="${esc(resetTitle)}" aria-label="${esc(`${r.label}: ${resetTitle}`)}">↺</button></span>${compact ? '' : '<div class="weight-example"></div>'}`;
   const input = row.querySelector('.weight-input');
   const perInput = row.querySelector('.weight-per');
@@ -2801,7 +2643,7 @@ function buildWeightRow(g, r, appliedGroups, { compact = false } = {}) {
   const markRow = () => {
     const value = Number(input.value);
     const modified = (baseNum !== undefined && value !== baseNum) || perDiffers(r.per?.base) || multDiffers(r.mult?.base) || surchargeDiffers(r.surcharge?.base);
-    const pending = !applied || value !== safeNum(applied.val, 0) || perDiffers(applied.per?.value) || multDiffers(applied.mult?.value) || surchargeDiffers(applied.surcharge?.value);
+    const pending = !applied || value !== SafeNum(applied.val, 0) || perDiffers(applied.per?.value) || multDiffers(applied.mult?.value) || surchargeDiffers(applied.surcharge?.value);
     row.classList.toggle('is-modified', modified);
     row.classList.toggle('is-pending', pending);
     row.classList.toggle('is-surcharge-off', Boolean(surchargeInput && !surchargeInput.checked));
@@ -2811,7 +2653,7 @@ function buildWeightRow(g, r, appliedGroups, { compact = false } = {}) {
   // After an edit the row shows what its setter stored (Band Width 0 is stored as 1), then re-marks.
   const showStored = () => {
     const stored = weightEntryIn(withScoring(stagedScoring() || state.scoring, buildWeightGroups), g.key, r.id);
-    if (stored) { input.value = String(safeNum(stored.val, 0)); input.step = String(safeNum(stored.step, 1)); }
+    if (stored) { input.value = String(SafeNum(stored.val, 0)); input.step = String(SafeNum(stored.step, 1)); }
     if (stored?.per && perInput) perInput.value = String(stored.per.value);
     if (stored?.mult && multInput) multInput.checked = stored.mult.value;
     if (stored?.surcharge && surchargeInput) surchargeInput.checked = stored.surcharge.value;
@@ -2888,7 +2730,7 @@ function scorePartWeightKey(def, part) {
 const CONTEXT_FEATURE_ROWS = 4;
 function cardWeightKeys(def) {
   const head = ['costs:sp', 'costs:mp'];
-  const kind = cardKindOf(def);
+  const kind = CardKindOf(def);
   if (CATEGORY_KEYS.includes(kind)) head.push(`categories:${kind}`);
   const features = [];
   const effects = def.effects || [];
@@ -2898,7 +2740,7 @@ function cardWeightKeys(def) {
     if (key && !features.includes(key)) features.push(key);
   }
   if (features.length < CONTEXT_FEATURE_ROWS) {
-    const parts = Object.entries(scoreCardEntry(def).parts || {}).filter(([, value]) => value).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const parts = Object.entries(ScoreCardEntry(def).parts || {}).filter(([, value]) => value).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
     for (const [part] of parts) {
       if (features.length >= CONTEXT_FEATURE_ROWS) break;
       const key = scorePartWeightKey(def, part);
@@ -3009,7 +2851,7 @@ function weightFormSwitch(section, key, entry) {
 function exampleCard(scoringRef) {
   const def = selectedCardDef();
   if (!def) return null;
-  try { return { name: def.name || def.id, positive: ScoreCard(cardDefToFace(def, scoringRef), scoringRef).positive }; } catch { return null; }
+  try { return { name: def.name || def.id, positive: ScoreCard(CardDefToFace(def, scoringRef), scoringRef).positive }; } catch { return null; }
 }
 
 // Score categories (ScoreCard's scoring.categories): Martial, Magic and each Card Type.
@@ -3045,7 +2887,7 @@ function perControlHtml(entry) {
     const options = [...new Set([...entry.per.options, entry.per.value])];
     return `<label class="weight-per-label"><select class="weight-per" aria-label="${esc(label)}">${options.map((option) => `<option value="${esc(option)}" ${option === entry.per.value ? 'selected' : ''}>${esc(option)}</option>`).join('')}</select></label>`;
   }
-  return `<label class="weight-per-label"><input type="number" class="weight-per" min="1" step="1" value="${esc(safeNum(entry.per.value, 1))}" aria-label="${esc(label)}" /></label>`;
+  return `<label class="weight-per-label"><input type="number" class="weight-per" min="1" step="1" value="${esc(SafeNum(entry.per.value, 1))}" aria-label="${esc(label)}" /></label>`;
 }
 
 // Weight edits are staged (owner, 2026-11-23): they change only the pending copy, so nothing rescores or
@@ -3256,9 +3098,9 @@ function renderRebalancePreview({ target, original, candidate, beforeElement, af
       return { before: ScoreGeneratedItem(before, state.scoring, state.itemRules), after: ScoreGeneratedItem(after, state.scoring, state.itemRules) };
     }
     const score = definition => {
-      const face = cardDefToFace(definition, state.scoring), result = ScoreCard(face, state.scoring);
+      const face = CardDefToFace(definition, state.scoring), result = ScoreCard(face, state.scoring);
       const cp = CombatPower(result.raw, face.rarity, state.scoring);
-      const mechanics = ProjectCardMechanicalValues(definition, { registries: studioRegistries, rules: refContextFor(definition).run });
+      const mechanics = ProjectCardMechanicalValues(definition, { registries: studioRegistries, rules: RefContextFor(definition).run });
       return { raw: result.raw, cp, rank: RankOf(cp, state.scoring), rarity: face.rarity, parts: result.parts, face,
         projectedEffects: mechanics.card.effects, faceTokens: mechanics.tokens, effectValues: mechanics.values, tokenBindings: mechanics.bindings };
     };
@@ -3561,7 +3403,7 @@ function applyArtLayerInput(control, layer, isItems) {
   }
   else if (control.dataset.lField) layer[control.dataset.lField] = control.value;
   else if (control.dataset.lNum) {
-    layer[control.dataset.lNum] = safeNum(control.value, 0);
+    layer[control.dataset.lNum] = SafeNum(control.value, 0);
     if (control.dataset.lNum === 'opacity') {
       const span = control.closest('label')?.querySelector('.opacity-val');
       if (span) span.textContent = `${layer.opacity}%`;
@@ -3595,7 +3437,7 @@ function renderCardArtFields(container, def) {
   list.innerHTML = layers.map((layer) => {
     const idx = allLayers.indexOf(layer);
     const name = layer.name || layer.id;
-    const opacity = safeNum(layer.opacity, 100);
+    const opacity = SafeNum(layer.opacity, 100);
     return `<div class="art-context-row${layer.enabled === false ? ' is-off' : ''}" data-layer-idx="${idx}">
       <span class="art-context-name" title="${esc(name)}">${esc(name)}</span>
       <label class="art-context-show"><input type="checkbox" data-l-enabled="${idx}" ${layer.enabled !== false ? 'checked' : ''} aria-label="${esc(`Show ${name}`)}" /> Show</label>
@@ -3638,9 +3480,9 @@ function mirrorArtListControls(idx, layer) {
   if (show) show.checked = layer.enabled !== false;
   const opacity = cardEl.querySelector('[data-l-num="opacity"]');
   if (opacity) {
-    opacity.value = String(safeNum(layer.opacity, 100));
+    opacity.value = String(SafeNum(layer.opacity, 100));
     const span = opacity.closest('label')?.querySelector('.opacity-val');
-    if (span) span.textContent = `${safeNum(layer.opacity, 100)}%`;
+    if (span) span.textContent = `${SafeNum(layer.opacity, 100)}%`;
   }
 }
 
@@ -3791,11 +3633,11 @@ function renderArtTab() {
           </select>
         </label>
         ${extraItemFields}
-        <label>X % <input type="number" data-l-num="x" data-l-idx="${idx}" min="0" max="100" value="${esc(safeNum(layer.x, 50))}" /></label>
-        <label>Y % <input type="number" data-l-num="y" data-l-idx="${idx}" min="0" max="100" value="${esc(safeNum(layer.y, 50))}" /></label>
-        <label>Scale % <input type="number" data-l-num="scale" data-l-idx="${idx}" min="10" max="150" value="${esc(safeNum(layer.scale, 80))}" /></label>
-        <label>Z-Index <input type="number" data-l-num="zIndex" data-l-idx="${idx}" value="${esc(safeNum(layer.zIndex, 1))}" /></label>
-        <label style="grid-column: span 2;"><span style="white-space:nowrap;">Opacity (<span class="opacity-val">${esc(safeNum(layer.opacity, 100))}%</span>)</span><input type="range" data-l-num="opacity" data-l-idx="${idx}" min="0" max="100" value="${esc(safeNum(layer.opacity, 100))}" /></label>
+        <label>X % <input type="number" data-l-num="x" data-l-idx="${idx}" min="0" max="100" value="${esc(SafeNum(layer.x, 50))}" /></label>
+        <label>Y % <input type="number" data-l-num="y" data-l-idx="${idx}" min="0" max="100" value="${esc(SafeNum(layer.y, 50))}" /></label>
+        <label>Scale % <input type="number" data-l-num="scale" data-l-idx="${idx}" min="10" max="150" value="${esc(SafeNum(layer.scale, 80))}" /></label>
+        <label>Z-Index <input type="number" data-l-num="zIndex" data-l-idx="${idx}" value="${esc(SafeNum(layer.zIndex, 1))}" /></label>
+        <label style="grid-column: span 2;"><span style="white-space:nowrap;">Opacity (<span class="opacity-val">${esc(SafeNum(layer.opacity, 100))}%</span>)</span><input type="range" data-l-num="opacity" data-l-idx="${idx}" min="0" max="100" value="${esc(SafeNum(layer.opacity, 100))}" /></label>
       </div>`;
     list.appendChild(el);
   });
@@ -3843,7 +3685,7 @@ function startSandboxCombat() {
   const classId = document.getElementById('sandbox-class').value || 'reaver';
   const enemyId = document.getElementById('sandbox-enemy').value || 'wanderingSoldier';
   const activeCard = state.cards.find((c) => c.id === state.selectedCardId) || state.cards[0];
-  const liveId = activeCard ? liveCardIdFor(activeCard) : null;
+  const liveId = activeCard ? LiveCardIdFor(activeCard) : null;
 
   const run = createRunState({ registries: studioRegistries, classId, seed: 42, profileMeta: UNLOCK_META });
   const activeDeck = (state.customDecks || []).find((d) => d.isActiveDeckList)
@@ -3853,7 +3695,7 @@ function startSandboxCombat() {
       .map((id) => state.cards.find((c) => c.id === id))
       .filter(Boolean);
     if (deckCards.length) {
-      run.deck = deckCards.map((c, idx) => ({ instanceId: `deck-${idx}`, cardId: liveCardIdFor(c), upgraded: false }));
+      run.deck = deckCards.map((c, idx) => ({ instanceId: `deck-${idx}`, cardId: LiveCardIdFor(c), upgraded: false }));
     }
   }
   const combat = createRunCombat({ registries: studioRegistries, run, rng: createRng(42), enemyIds: [enemyId] });
@@ -3950,7 +3792,7 @@ function renderSandbox() {
           needsTarget = Boolean(pv?.needsTarget);
         } catch { needsTarget = false; }
         if (needsTarget) {
-          const defTarget = getCardTarget(def);
+          const defTarget = GetCardTarget(def);
           targetId = (defTarget === 'self' || defTarget === 'ally' || defTarget === 'allAllies')
             ? combat.player.id
             : (combat.enemies.find((x) => x.hp > 0)?.id || null);
@@ -4044,7 +3886,7 @@ const RANK_SHIFT_LIST_LIMIT = 40;
 // Cards and items whose rank differs from the repo baseline, for the export dialog.
 function rankShifts() {
   const cardShifts = state.cards
-    .map((card) => ({ card, now: scoreCardEntry(card).rank, before: state.baselineRanks[card.id] }))
+    .map((card) => ({ card, now: ScoreCardEntry(card).rank, before: state.baselineRanks[card.id] }))
     .filter((shift) => shift.before !== undefined && shift.now !== shift.before);
   const itemShifts = state.items
     .map((it) => ({ card: { name: `[${it.kind}] ${it.name}` }, now: scoreItemEntry(it, state.scoring, state.itemRules).rank, before: state.baselineItemRanks[it.key] }))
@@ -4156,7 +3998,7 @@ async function openSavedConfig() {
 
 // The rank a card scores with no override holding it in place.
 function unpinnedRank(def) {
-  const face = cardDefToFace(def, state.scoring);
+  const face = CardDefToFace(def, state.scoring);
   const raw = ScoreCard(face, state.scoring).raw;
   return RankOf(CombatPower(raw, face.rarity, state.scoring), state.scoring);
 }
@@ -4168,7 +4010,7 @@ function cardOverride(def) {
 
 // Cards whose override pins a rank the applied weights no longer give them. Accept new ranks clears these pins.
 function stalePinnedCards() {
-  return state.cards.filter((def) => HasRankPin(cardOverride(def)) && unpinnedRank(def) !== scoreCardEntry(def).rank);
+  return state.cards.filter((def) => HasRankPin(cardOverride(def)) && unpinnedRank(def) !== ScoreCardEntry(def).rank);
 }
 
 // The game derives every card's rank (and so its Act) from scoring.json when the tables rebuild, so accepting
@@ -4180,7 +4022,7 @@ function openAcceptRanksDialog() {
   const pinned = stalePinnedCards();
   const pinnedIds = new Set(pinned.map((def) => def.id));
   const shifts = state.cards
-    .map((card) => ({ card, now: pinnedIds.has(card.id) ? unpinnedRank(card) : scoreCardEntry(card).rank, before: state.baselineRanks[card.id] }))
+    .map((card) => ({ card, now: pinnedIds.has(card.id) ? unpinnedRank(card) : ScoreCardEntry(card).rank, before: state.baselineRanks[card.id] }))
     .filter((shift) => shift.before !== undefined && shift.now !== shift.before);
   document.getElementById('ranks-modal-pins').textContent = pinned.length
     ? `Clears the pinned rank on ${pinned.length} card(s): ${pinned.slice(0, 8).map((def) => def.name).join(', ')}${pinned.length > 8 ? ', ...' : ''}`
@@ -4257,7 +4099,7 @@ async function revertToRepo() {
 
 function recomputeBaselineRanks() {
   state.baselineRanks = {};
-  for (const c of state.cards) state.baselineRanks[c.id] = scoreCardEntry(c, state.repoScoring).rank;
+  for (const c of state.cards) state.baselineRanks[c.id] = ScoreCardEntry(c, state.repoScoring).rank;
   state.baselineItemRanks = {};
   for (const it of state.items) state.baselineItemRanks[it.key] = scoreItemEntry(it, state.repoScoring, state.itemRules).rank;
 }
@@ -4877,7 +4719,7 @@ function wireEvents() {
     const src = selectedCardDef();
     if (!src) return;
     PushHistory();
-    const copy = normalizeStudioCard({ ...clone(src), id: `custom.copy_${Date.now().toString(36)}`, name: `${src.name} (Copy)`, _custom: true, _edited: true, _autoName: true });
+    const copy = NormalizeStudioCard({ ...clone(src), id: `custom.copy_${Date.now().toString(36)}`, name: `${src.name} (Copy)`, _custom: true, _edited: true, _autoName: true });
     state.cards.unshift(copy);
     renderCardsGrid();
     selectStudioCard(copy.id, SelectionOptions.Reveal);
@@ -4981,7 +4823,7 @@ function wireEvents() {
     if (cardEl) requestAnimationFrame(() => fitCardFace(cardEl));
   });
   // The shared customization pane owns both card and item resize handles.
-  document.getElementById('edit-type').addEventListener('change', (e) => mutateSelectedCard((d) => setCardKind(d, e.target.value)));
+  document.getElementById('edit-type').addEventListener('change', (e) => mutateSelectedCard((d) => SetCardKind(d, e.target.value)));
   document.getElementById('edit-class').addEventListener('change', (e) => mutateSelectedCard((d) => { d.class = e.target.value; }));
   document.getElementById('edit-rarity').addEventListener('change', (e) => mutateSelectedCard((d) => { d.rarity = e.target.value; }));
   // Martial and Magic: at least one stays ticked; both is a hybrid hit.
@@ -4989,10 +4831,10 @@ function wireEvents() {
   for (const box of schoolBoxes) {
     box.addEventListener('change', () => {
       if (!schoolBoxes.some((b) => b.checked)) box.checked = true;
-      mutateSelectedCard((d) => setCardSchools(d, { martial: schoolBoxes[0].checked, magic: schoolBoxes[1].checked }));
+      mutateSelectedCard((d) => SetCardSchools(d, { martial: schoolBoxes[0].checked, magic: schoolBoxes[1].checked }));
     });
   }
-  document.getElementById('edit-target').addEventListener('change', (e) => mutateSelectedCard((d) => setCardTarget(d, e.target.value)));
+  document.getElementById('edit-target').addEventListener('change', (e) => mutateSelectedCard((d) => SetCardTarget(d, e.target.value)));
   // Cost inputs rescore live on every keystroke or spinner tick; the tile and preview refresh on change.
   const costBurst = createEditBurst();
   const nonNegative = (input) => Math.max(0, Number(input.value) || 0);
@@ -5035,7 +4877,7 @@ function wireEvents() {
       if (kind === 'effect') {
         const selfOps = ['block', 'draw', 'heal', 'restoreStamina', 'restoreMana', 'applyReflect', 'gainBarrier', 'restorePoise', 'removeStatus'];
         const amt = key === 'damage' ? 6 : key === 'block' ? 5 : key === 'gainBarrier' ? 1 : key === 'restorePoise' ? 5 : 2;
-        d.effects.push({ op: key, target: selfOps.includes(key) ? 'self' : getCardTarget(d), amount: amt, ...(key === 'removeStatus' ? { status: 'weak' } : {}) });
+        d.effects.push({ op: key, target: selfOps.includes(key) ? 'self' : GetCardTarget(d), amount: amt, ...(key === 'removeStatus' ? { status: 'weak' } : {}) });
       } else if (kind === 'status') d.effects.push({ op: 'applyStatus', status: key, stacks: (key === 'ward' || key === 'barrier') ? 1 : 2, target: state.scoring.statuses?.[key]?.target || 'enemy' });
       else if (kind === 'kw' && !d.keywords.includes(key)) d.keywords.push(key);
       else if (kind === 'tag' && !d.tags.includes(key)) d.tags.push(key);
@@ -5222,7 +5064,7 @@ function wireEvents() {
     const it = selectedItem();
     if (!it || it.kind !== 'weapon') return;
     PushHistory();
-    it.poiseDamage = Math.max(0, Math.round(safeNum(e.target.value, 1)));
+    it.poiseDamage = Math.max(0, Math.round(SafeNum(e.target.value, 1)));
     it._edited = true;
     renderItemsGrid();
     renderItemInspector();
@@ -5242,7 +5084,7 @@ function wireEvents() {
     const it = selectedItem();
     if (!it || it.kind !== 'armour') return;
     PushHistory();
-    it.poise = Math.max(0, Math.round(safeNum(e.target.value, 0)));
+    it.poise = Math.max(0, Math.round(SafeNum(e.target.value, 0)));
     it._edited = true;
     renderItemsGrid();
     renderItemInspector();
@@ -5253,7 +5095,7 @@ function wireEvents() {
     if (!it || it.kind === 'relic') return;
     const sel = document.getElementById('item-trait-selector').value || 'self';
     const field = document.getElementById('item-trait-field').value;
-    const amt = safeNum(document.getElementById('item-trait-amount').value, 1);
+    const amt = SafeNum(document.getElementById('item-trait-amount').value, 1);
     if (!field) return;
     PushHistory();
     (it.mods ||= []).push(formatModString(`${sel}.${field}`, amt));
@@ -5292,7 +5134,7 @@ function wireEvents() {
     const [key] = String(it.mods[i] || '').split('=');
     if (!key) return;
     PushHistory();
-    it.mods[i] = formatModString(key, safeNum(e.target.value, 1));
+    it.mods[i] = formatModString(key, SafeNum(e.target.value, 1));
     it._edited = true;
     renderItemsGrid();
     renderItemInspector();
@@ -5624,8 +5466,8 @@ async function boot() {
       }
     },
     toast: Toast,
-    normalizeStudioCard,
-    deriveFaceFromDef: def => withRebalancePreviewRegistry(() => cardDefToFace(clone(def), state.scoring)),
+    normalizeStudioCard: NormalizeStudioCard,
+    deriveFaceFromDef: def => withRebalancePreviewRegistry(() => CardDefToFace(clone(def), state.scoring)),
     renderRebalancePreview,
     prepareRebalanceCommit,
     getFilteredCards,
@@ -5642,11 +5484,11 @@ async function boot() {
     saveDraft: SaveDraft,
     syncAllViews: SyncAllViews,
     toast: Toast,
-    normalizeStudioCard,
+    normalizeStudioCard: NormalizeStudioCard,
     studioCardOverrides,
     selectCard: selectStudioCard,
   });
-  StudioUi.cardSelectionUi = initCardSelectionUi({ state, pushHistory: PushHistory, saveDraft: SaveDraft, syncAllViews: SyncAllViews, toast: Toast, getFilteredCards, normalizeStudioCard,
+  StudioUi.cardSelectionUi = initCardSelectionUi({ state, pushHistory: PushHistory, saveDraft: SaveDraft, syncAllViews: SyncAllViews, toast: Toast, getFilteredCards, normalizeStudioCard: NormalizeStudioCard,
     prepareSubclassEdit: prepareCardEdit, applyAutoNames: autoNameSelectedCards,
     openBalanceSelection: ids => StudioUi.studioToolsUi.openBalanceSelection(ids),
     onCardsRemoved: ids => { for (const id of ids) { studioCardOverrides.delete(id); studioCardOverrides.delete(`${LIVE_ID_PREFIX}${id}`); } },
