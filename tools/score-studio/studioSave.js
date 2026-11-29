@@ -11,6 +11,7 @@ import {
     StudioSaveData,
     StudioSaveDocument,
 } from './studioSaveFiles.js';
+import { StudioText } from './studioText.js';
 
 export const StudioSaveStatus = Object.freeze({
     None: 'none',
@@ -33,17 +34,20 @@ export const StudioSaveChoice = Object.freeze({
 });
 
 export const StudioSavePillText = Object.freeze({
-    Draft: 'Draft',
-    Saved: 'Saved',
-    Saving: 'Saving…',
-    Failed: 'Save failed',
-    Web: 'Web mode · Download',
-    WebShort: 'Web · Download',
+    Draft: StudioText('toolsDialogs.studioSave.pillDraft'),
+    Saved: StudioText('toolsDialogs.studioSave.pillSaved'),
+    Saving: StudioText('toolsDialogs.studioSave.pillSaving'),
+    Failed: StudioText('toolsDialogs.studioSave.pillFailed'),
+    Web: StudioText('toolsDialogs.studioSave.pillWeb'),
+    WebShort: StudioText('toolsDialogs.studioSave.pillWebShort'),
 });
 
-const draftTitle = 'Studio edits are in the local draft only. File > Save (Ctrl+S) writes:';
-const savedTitle = 'Saved';
-const webTitle = `No local server: File > Save (Ctrl+S) downloads ${StudioSaveDownloadName}.`;
+const draftTitle = StudioText('toolsDialogs.studioSave.draftTitle');
+const savedTitle = StudioText('toolsDialogs.studioSave.savedTitle');
+const webTitle = StudioText(
+    'toolsDialogs.studioSave.webTitle',
+    { name: StudioSaveDownloadName },
+);
 const contentTypeHeader = 'Content-Type';
 const jsonContentType = 'application/json';
 const postMethod = 'POST';
@@ -69,10 +73,10 @@ const choiceDialogClass = Object.freeze({
     primaryButton: 's-btn s-btn-primary',
 });
 const choiceDialogText = Object.freeze({
-    heading: 'The Studio save files changed',
-    note: 'They changed after your local draft was made (another tab, or a git pull).',
-    useSaved: 'Use the saved file',
-    keepDraft: 'Keep my draft',
+    heading: StudioText('toolsDialogs.studioSave.choiceHeading'),
+    note: StudioText('toolsDialogs.studioSave.choiceNote'),
+    useSaved: StudioText('toolsDialogs.studioSave.useSaved'),
+    keepDraft: StudioText('toolsDialogs.studioSave.keepDraft'),
 });
 
 // Absolute paths, quoted as Node errors quote them, or bare Windows paths.
@@ -80,7 +84,7 @@ const quotedAbsolutePath = /'(?:[A-Za-z]:[\\/]|\/)[^']*'/g;
 const bareWindowsPath = /\b[A-Za-z]:[\\/][^\s'"]*/g;
 const pathSeparator = /[\\/]/;
 const quoteMark = "'";
-const failedMessage = 'Save failed. The save files may be read-only or open elsewhere.';
+const failedMessage = StudioText('toolsDialogs.studioSave.failedMessage');
 
 const registeredFiles = new Map();
 
@@ -243,7 +247,10 @@ class StudioSaveController
         const reply = await this.#fetchJson(StudioSaveEndpoint, { cache: noStore });
         if (!isOkReply(reply))
         {
-            const fallbackError = `Could not read the Studio save files (${reply.status}).`;
+            const fallbackError = StudioText(
+                'toolsDialogs.studioSave.loadFailedStatus',
+                { status: reply.status },
+            );
             throw new Error(reply.json?.error || fallbackError);
         }
         this.#revision = reply.json.revision;
@@ -347,7 +354,11 @@ class StudioSaveController
         }
         if (!isOkReply(reply))
         {
-            const detail = reply.json?.error || `Save failed (${reply.status}).`;
+            const statusDetail = StudioText(
+                'toolsDialogs.studioSave.saveFailedStatus',
+                { status: reply.status },
+            );
+            const detail = reply.json?.error || statusDetail;
             return {
                 result: StudioSaveResult.Failed,
                 message: failedMessage,
@@ -387,7 +398,13 @@ class StudioSaveController
     #savedHeading()
     {
         return this.#lastSavedAt
-            ? `${savedTitle} ${new Date(this.#lastSavedAt).toLocaleString()}`
+            ? StudioText(
+                'toolsDialogs.studioSave.savedAt',
+                {
+                    title: savedTitle,
+                    time: new Date(this.#lastSavedAt).toLocaleString(),
+                },
+            )
             : savedTitle;
     }
 
