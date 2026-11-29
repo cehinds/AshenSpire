@@ -13,6 +13,7 @@ const LIST_SUFFIX = '.json';
 const REGISTRY_PATH = 'tests/registry.json';
 const KINDS_PATH = 'tests/fixtures/disabled-entry-kinds.json';
 const BACKSLASH = '\\';
+const OWNER_PENDING_KIND = 'ownerPending';
 
 const readJson = path => JSON.parse(readFileSync(join(ROOT, path), 'utf8'));
 const registryFiles = readJson(REGISTRY_PATH).files;
@@ -51,6 +52,10 @@ function entryProblems(file, entry)
   if (typeof entry === 'string' || !allowedKinds.has(entry.kind))
   {
     problems.push(`${file} :: ${name} has no allowed kind`);
+  }
+  if (entry.kind === OWNER_PENDING_KIND && !entry.reason)
+  {
+    problems.push(`${file} :: ${name} is owner-pending without its own reason`);
   }
   if (!namesWholeFile(name, file) && !isRegisteredTest(file, name))
   {

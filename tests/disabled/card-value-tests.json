@@ -151,7 +151,8 @@
     "tests/core-card-upgrade-invariants.test.mjs": [
       {
         "name": "real Core cards at ranks 1, 3 and 10: caps, the +100% guard, loseHp, cost rules and \"every step changes something\" hold for 10 seeds x 10 upgrades",
-        "kind": "cardValue"
+        "kind": "ownerPending",
+        "reason": "Owner will set these upgrades in Score Studio (2026-11-28): drivingThrust, glimpse, galePush, galePull, pebbleThrow, whetstoneNick, spark, hallowedWard, jolt, stormLash"
       }
     ],
     "tests/enemy-level-cards-wiring.test.mjs": [
@@ -235,13 +236,15 @@
     "tests/upgrade-change-lines.test.mjs": [
       {
         "name": "every option offered for every shipped Core card names at least one change (first and second upgrade, rank-up bonus)",
-        "kind": "cardValue"
+        "kind": "ownerPending",
+        "reason": "Owner will set these upgrades in Score Studio (2026-11-28): drivingThrust, glimpse, galePush, galePull, pebbleThrow, whetstoneNick, spark, hallowedWard, jolt, stormLash"
       }
     ],
     "tests/zero-cost-ramp.test.mjs": [
       {
         "name": "plain upgrades raise the numbers: Pebble Throw 2 to 4, Quick Guard 3 to 5, Whetstone Nick 2 to 3",
-        "kind": "cardValue"
+        "kind": "ownerPending",
+        "reason": "Owner will set these upgrades in Score Studio (2026-11-28): drivingThrust, glimpse, galePush, galePull, pebbleThrow, whetstoneNick, spark, hallowedWard, jolt, stormLash"
       }
     ],
     "tools/card-components.test.mjs": [
