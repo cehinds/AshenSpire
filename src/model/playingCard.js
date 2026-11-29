@@ -432,6 +432,31 @@ function faceDamageProfile(def, registries, rules, canonicalProfile = combatProf
     sourceHand: def.sourceHand, combatProfile: profile };
   try { return ResolveCarrierDamageType(carrier, registries, loadout, classId, findPiece).combatProfile; } catch { return profile; }
 }
+function EvadePhraseContext(registries, rules)
+{
+  return {
+    combatExpansionVersion: 2,
+    fixCoreRules: rules?.fixCoreRules,
+    gameProfile: rules?.gameProfile ?? registries?.gameProfile,
+  };
+}
+
+// The phrase reads a card only through its own mechanic tags, so a card without them
+// shares one phrase per multiplier within a prepared reader.
+function EvadePhrase(prepared, registries, rules, def, per)
+{
+  const ownMechanics = def.mechanicTags || def.mechanicBindings;
+  if (!prepared || ownMechanics)
+  {
+    return evadeStackGainPhrase(EvadePhraseContext(registries, rules), def, per);
+  }
+  const phrases = prepared.evadePhrases;
+  if (!phrases.has(per))
+  {
+    phrases.set(per, evadeStackGainPhrase(EvadePhraseContext(registries, rules), def, per));
+  }
+  return phrases.get(per);
+}
 export function staticCardTokens(def, registries = null, rules = null) { return readStaticTokens(def, registries, rules, null); }
 // A plan supplies a read-only run context. Card identity, hand selection, gear
 // application and every rounding stage remain in the ordinary shared body.
@@ -447,6 +472,7 @@ export function PrepareStaticCardTokenReader(registries, rules) {
       combatExpansionVersion: holder?.combatExpansionVersion ?? 2, core2ActionRulesVersion: actionVersion }),
     traditions: SpellTraditionsActive(holder),
     findPiece: PrepareWieldedPieceReader(),
+    evadePhrases: new Map(),
   };
   return def => readStaticTokens(def, registries, rules, prepared);
 }
@@ -537,7 +563,7 @@ function readStaticTokens(def, registries, rules, prepared) {
       // A combat's snapshotted fixCoreRules win over the profile's, so a resumed fight's face matches what the card grants.
       const configured = raw?.f === 'metric' && raw.metric === 'evadeStackGain' && raw.of === 'self' && (raw.per === undefined || (Number.isInteger(raw.per) && raw.per > 0))
         && Object.keys(raw).every(key => ['f', 'metric', 'of', 'per'].includes(key))
-        ? evadeStackGainPhrase({ combatExpansionVersion: 2, fixCoreRules: rules?.fixCoreRules, gameProfile: rules?.gameProfile ?? registries?.gameProfile }, def, raw.per ?? 1) : undefined;
+        ? EvadePhrase(prepared, registries, rules, def, raw.per ?? 1) : undefined;
       const authored = configured ?? constantFormulaValue(raw) ?? describeFormula(raw);
       if (authored !== undefined) tokens[binding.token] = typeof authored === 'number' ? blockScale(sideScale(ScaleCardBaseDamage(authored, damageScale), effect.op === 'damage' && binding.field === 'amount'), effect.op === 'block' && binding.field === 'amount') : authored;
       // Weapon-scaled attacks have a static authored multiplier even though
