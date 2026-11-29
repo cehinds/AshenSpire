@@ -1,5 +1,5 @@
 {
-  "$note": "Cases for tests/save-feature-migrations.test.mjs: a Ward version 2 with one step, the ops on saved fighters and on the saved fight, and broken step lists with the problems they raise.",
+  "$note": "Cases for tests/save-feature-migrations.test.mjs: a Ward test step (stepped from 1, or laid on top of the shipped Ward as its next version), a Ward with nothing raised, the ops on saved fighters and on the saved fight, and broken step lists with the problems they raise.",
   "featureId": "ward",
   "fight": {
     "profileId": "core",
@@ -33,6 +33,10 @@
         ]
       }
     ]
+  },
+  "wardVersionOne": {
+    "modelVersion": 1,
+    "migrations": []
   },
   "plantedJunk": 7,
   "savedStacks": 3,
@@ -431,39 +435,6 @@
       ]
     }
   ],
-  "wardRoutingStep": {
-    "modelVersion": 2,
-    "migrations": [
-      {
-        "from": 1,
-        "to": 2,
-        "scope": "fight",
-        "ops": [
-          {
-            "op": "addField",
-            "path": "fixCoreRules.ward",
-            "default": {
-              "enabled": true,
-              "hpPerStack": 5,
-              "routing": "hpBuffer"
-            }
-          },
-          {
-            "op": "mapValue",
-            "path": "fixCoreRules.ward.routing",
-            "map": {
-              "blockFirst": "hpBuffer"
-            }
-          },
-          {
-            "op": "addField",
-            "path": "fixCoreRules.ward.routing",
-            "default": "hpBuffer"
-          }
-        ]
-      }
-    ]
-  },
   "oldRouting": "blockFirst",
   "newRouting": "hpBuffer",
   "fighterScope": "fighter",
