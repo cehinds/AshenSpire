@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Strength",
-  "description": "Attacks deal +1 damage per stack.",
+  "description": "Strength adds damage to every attack, per stack. It never fades on its own.",
   "attaches": [
     "status"
   ],
@@ -20,8 +20,9 @@
   },
   "portability": "portable",
   "legacy": {
-    "file": "src/model/ashenBlight.js",
-    "symbol": "ashenBlightBonuses"
+    "file": "src/engine/actions.js",
+    "symbol": "computeAttackDamage"
   },
-  "authored": true
+  "feature": "strength",
+  "source": "content/source/features/modifiers/strength.json"
 }
