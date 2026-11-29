@@ -523,7 +523,7 @@
       }
     },
     "enemiesMatchJson": {
-      "$note": "Each Core enemy, fought alone at every act and floor step of characters.enemyLevelScaling, has the level, HP, attributes and cards that gameProfileEnemyRatings gives from its sheet.",
+      "$note": "Each Core enemy, fought alone at every act and floor step of characters.enemyLevelScaling, has the level, HP, attributes and cards that gameProfileEnemyRatings gives from its sheet; under levelRange clamp its level lies in its sheet's levelProfile range.",
       "check": "enemiesMatchJson",
       "category": "enemies",
       "lane": "core",
@@ -537,6 +537,7 @@
         "seed": 7,
         "fields": [
           "level",
+          "levelInRange",
           "hp",
           "attributes",
           "cards"
@@ -10297,6 +10298,16 @@
         "level-card moves are fresh copies under level. ids": true
       }
     },
+    "tests/enemy-level-range.test.mjs": {
+      "category": "combat",
+      "$note": "SPEC §17, Enemy levels and stat budget: characters.enemyLevelScaling.levelRange combines the act",
+      "on": true,
+      "tests": {
+        "Core ships levelRange at its JSON default": true,
+        "levelRange ${name} at act ${entry.act} floor ${entry.floor}": true,
+        "${fight.enemyId} ${where} fights at its ${levelRange} level": true
+      }
+    },
     "tests/enemy-level-scaling.test.mjs": {
       "category": "combat",
       "$note": "SPEC §17, Enemy levels and stat budget (owner, 2026-11-20): a Core enemy's fight level comes from its act,",
@@ -17293,7 +17304,10 @@
         "a rename never overwrites a value already at its target": true,
         "a fight-scope step runs its ops in order and every migrated fight resumes with Ward HP": true,
         "a step with fighter scope never reaches the saved fight root": true,
-        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true
+        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true,
+        "a step that makes a malformed saved fighter valid runs before the shape check": true,
+        "a planted upgrade list in a save is dropped and never reaches the ledger": true,
+        "a reader other than the load door never carries the upgrade list": true
       }
     },
     "tests/save-migration.test.mjs": {
