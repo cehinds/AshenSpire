@@ -1,7 +1,14 @@
 // Every content/source/cards file has a Content tab section, and a card edit saves only that card.
 // Paths and the edited card come from tests/fixtures/content-editor-source-cards.json.
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import {
+    copyFileSync,
+    mkdirSync,
+    mkdtempSync,
+    readdirSync,
+    readFileSync,
+    rmSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
@@ -9,18 +16,21 @@ import { ReadContentFile, SaveContentFile } from '../tools/content-editor-files.
 import { TextHash } from '../tools/content-editor-hash.mjs';
 import { IsEditableContentPath, REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { buildToolFor } from '../tools/serve.mjs';
-import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { ContentSection } from '../tools/score-studio/contentEditor/contentSection.js';
 import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.js';
-import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
+import {
+    EDITOR_CONFIG,
+    ExpandedSections,
+    UI_CONFIG,
+} from './helpers/content-editor-config.mjs';
 
+const TEXT_ENCODING = 'utf8';
 const FIXTURE = JSON.parse(readFileSync(
     new URL('./fixtures/content-editor-source-cards.json', import.meta.url),
-    'utf8',
+    TEXT_ENCODING,
 ));
-const SECTIONS = ResolveSections(EDITOR_CONFIG);
+const SECTIONS = await ExpandedSections();
 const INDENT = UI_CONFIG.sizes.jsonIndent;
-const TEXT_ENCODING = 'utf8';
 const FOLDER_SEPARATOR = '/';
 const NEWLINE = '\n';
 const TRAILING_COMMA = /,$/;
@@ -102,7 +112,7 @@ test('every card pool file has a card section the owner may save and the game re
     }
 });
 
-test('editing one card in a card pool section saves that card and leaves the rest as they were', async () =>
+test('a card pool section saves the edited card and leaves the rest unchanged', async () =>
 {
     const { roundTrip } = FIXTURE;
     const section = SECTIONS.find((candidate) => candidate.id === roundTrip.section);

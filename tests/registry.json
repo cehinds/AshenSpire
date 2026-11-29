@@ -7718,10 +7718,10 @@
       "on": true,
       "tests": {
         "every card pool file has a card section the owner may save and the game rebuilds": true,
-        "editing one card in a card pool section saves that card and leaves the rest as they were": false
+        "a card pool section saves the edited card and leaves the rest unchanged": false
       },
       "reasons": {
-        "editing one card in a card pool section saves that card and leaves the rest as they were": "Temporarily off (owner, 2026-11-29)"
+        "a card pool section saves the edited card and leaves the rest unchanged": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/content-editor-store.test.mjs": {

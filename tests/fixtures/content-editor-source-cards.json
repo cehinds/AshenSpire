@@ -4,7 +4,7 @@
   "fileExtension": ".json",
   "rebuildTool": "content-build.mjs",
   "roundTrip": {
-    "section": "sourceCardsColorless",
+    "section": "sourceCards.colorless",
     "cardId": "twinFang",
     "field": "name",
     "value": "Twin Fang Edited"

@@ -28,7 +28,11 @@ const SCOPE_KEY = 'test';
 const CHANGE_EVENT = 'change';
 const INPUT_EVENT = 'input';
 const STATUS_FIELD_PATH = 'status';
-const CARD_SECTIONS = ResolveSections(EDITOR_CONFIG).filter((section) => section.cardLimits);
+// Pack card files only: content/source/cards also uses statuses that code adds to statuses.json.
+const CARD_SECTIONS = ResolveSections(EDITOR_CONFIG).filter((section) =>
+{
+    return section.cardLimits && section.file;
+});
 
 const STORE = {
     Root: (file) =>

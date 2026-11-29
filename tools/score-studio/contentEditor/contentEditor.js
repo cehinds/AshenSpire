@@ -9,6 +9,7 @@ import { ContentStore } from './contentStore.js';
 import { El, TextInput } from './dom.js';
 import { EditorToolbar } from './editorToolbar.js';
 import { CreateFieldRenderers } from './fieldRenderers.js';
+import { ExpandFileSections } from './fileSections.js';
 import { KitText } from './formKit/fieldChecks.js';
 import { FieldProblems } from './formKit/fieldProblems.js';
 import './formKit/suiteRulesCheck.js';
@@ -390,6 +391,11 @@ export async function OpenContentEditor(panel)
     try
     {
         const config = await LoadContentConfig();
+        const listing = new ContentApi(config.api);
+        config.sections = await ExpandFileSections(
+            config.sections,
+            (folder) => listing.ListFolder(folder),
+        );
         loadStylesheet(new URL(config.ui.stylesheet, config.folderUrl).href);
         loadStylesheet(new URL(config.ship.stylesheet, config.folderUrl).href);
         panel.replaceChildren();
