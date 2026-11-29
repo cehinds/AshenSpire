@@ -100,9 +100,6 @@
       "permanent grades retain Quickstep Evade, bonus draws and once-per-turn support",
       "zero-HP Counter grades move earned primary damage to Poise and preserve conditional reply bonuses"
     ],
-    "tests/config-lifetimes.test.mjs": [
-      "framework tuning stays live across portable restore while each run keeps its profile and fight rules"
-    ],
     "tests/core-blacksmith-economy.test.mjs": [
       "weapon-art shelf: the Core art is sold at the weaponArt price, once, into the sideboard"
     ],
@@ -178,7 +175,6 @@
     ],
     "tests/weapon-learnable-arts.test.mjs": [
       "200 doors for a Reaver carrying a greatsword and a katana offer at least three arts, never Sundering Art",
-      "a skipped door (no pending reward) does not hide its arts from the next shop or Blacksmith",
       "shops and the Blacksmith never stock an owned or granted art",
       "the Blacksmith shelf skips an art on the open reward door but keeps its own earlier shelf",
       "the art pool is the arts of carried weapons minus owned or granted ones"
