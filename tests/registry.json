@@ -470,6 +470,227 @@
         "actionCosts": "content/source/actionCosts.json"
       },
       "criteria": {}
+    },
+    "settingsDefaultsMatchJson": {
+      "$note": "Each player setting starts, on a fresh profile, at the default its JSON config gives. `settings` maps a setting key to the config and dotted path of its default; `asText` marks a number the game stores as text.",
+      "check": "settingsDefaultsMatchJson",
+      "category": "settings",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "balanceUi": "content/source/balanceUi.json",
+        "actionPacing": "content/config/ui/presentation/actionPacing.json",
+        "startupGate": "content/config/ui/presentation/startupGate.json",
+        "cardComponent": "content/config/ui/components/card.json",
+        "tooltipHelp": "content/config/ui/presentation/tooltipHelp.json",
+        "fixCoreMechanics": "content/source/fixCoreMechanics.json",
+        "characterCreation": "content/source/characterCreation.json"
+      },
+      "criteria": {
+        "settings": {
+          "touchFlickPlay": {
+            "config": "balanceUi",
+            "path": "touchFlick.enabled"
+          },
+          "touchFlickDistance": {
+            "config": "balanceUi",
+            "path": "touchFlick.distance.def"
+          },
+          "tapFloor": {
+            "config": "balanceUi",
+            "path": "tapSize.def",
+            "asText": true
+          },
+          "holdConfirm": {
+            "config": "balanceUi",
+            "path": "holdConfirm.def"
+          },
+          "rewardCollect": {
+            "config": "balanceUi",
+            "path": "rewardCollect.def"
+          },
+          "armamentsPresentation": {
+            "config": "balanceUi",
+            "path": "armaments.armamentsPresentation.def"
+          },
+          "armamentsPhonePlacement": {
+            "config": "balanceUi",
+            "path": "armaments.armamentsPhonePlacement.def"
+          },
+          "cardMotif": {
+            "config": "balanceUi",
+            "path": "cardMotif"
+          },
+          "musicEnabled": {
+            "config": "balanceUi",
+            "path": "audio.musicEnabled"
+          },
+          "musicVolume": {
+            "config": "balanceUi",
+            "path": "audio.musicVolume"
+          },
+          "sfxVolume": {
+            "config": "balanceUi",
+            "path": "audio.sfxVolume"
+          },
+          "autoCombat": {
+            "config": "actionPacing",
+            "path": "behavior.autoCombat"
+          },
+          "combatSpeed": {
+            "config": "actionPacing",
+            "path": "behavior.combatSpeed"
+          },
+          "combatPreference": {
+            "config": "actionPacing",
+            "path": "behavior.combatPreference"
+          },
+          "autoCombatSpeed": {
+            "config": "actionPacing",
+            "path": "behavior.autoCombatSpeed"
+          },
+          "combatStepPause": {
+            "config": "actionPacing",
+            "path": "motion.stageGapMs"
+          },
+          "animationStepDuration": {
+            "config": "actionPacing",
+            "path": "motion.animationStepDefaultMs"
+          },
+          "enemyAttackMs": {
+            "config": "actionPacing",
+            "path": "motion.enemyAttackDefaultMs"
+          },
+          "enemyFloaterIntervalMs": {
+            "config": "actionPacing",
+            "path": "motion.enemyFloaterIntervalDefaultMs"
+          },
+          "titleCityHold": {
+            "config": "startupGate",
+            "path": "motion.entrance.holdDefault"
+          },
+          "cardWidth_glance": {
+            "config": "cardComponent",
+            "path": "sizing.levels.glance.widthPx"
+          },
+          "cardWidth_glance_mobile": {
+            "config": "cardComponent",
+            "path": "sizing.levels.glance.variants.mobile"
+          },
+          "cardWidth_focus": {
+            "config": "cardComponent",
+            "path": "sizing.levels.focus.widthPx"
+          },
+          "cardWidth_inspect": {
+            "config": "cardComponent",
+            "path": "sizing.levels.inspect.widthPx"
+          },
+          "hoverTooltips": {
+            "config": "tooltipHelp",
+            "path": "behavior.help.settings.0.def"
+          },
+          "tooltipDelay": {
+            "config": "tooltipHelp",
+            "path": "behavior.help.settings.1.def"
+          },
+          "tooltipCloseDelay": {
+            "config": "tooltipHelp",
+            "path": "behavior.help.settings.2.def"
+          },
+          "rangeMechanics": {
+            "config": "fixCoreMechanics",
+            "path": "range.enabled"
+          },
+          "rangeAdvanceSpPerBand": {
+            "config": "fixCoreMechanics",
+            "path": "range.advanceSpPerBand"
+          },
+          "rangeReachPrecisionBonus": {
+            "config": "fixCoreMechanics",
+            "path": "range.reachPrecisionBonus"
+          },
+          "rangeThrowPrecisionPenalty": {
+            "config": "fixCoreMechanics",
+            "path": "range.throwPrecisionPenalty"
+          },
+          "creationAutoAdvance": {
+            "config": "characterCreation",
+            "path": "layout.equipmentAutoAdvance"
+          }
+        },
+        "off": {
+          "useSprites": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "combatLogConsole": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "combatLogPlayerColor": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "combatLogEnemyColor": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "fullscreen": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "combatPacingPreset": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "animSpeed": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "effects": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "fxGlow": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "fxSparks": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "fxFlash": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "screenShake": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "fxHitStop": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "ambient": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "motionAttack": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "motionHit": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "motionIdle": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "motionDefeat": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "fxBlur": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "fxShadows": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "mapZoom": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "mapMode": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "shrinePathGlow": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "useRestorativeFlasksOutsideCombat": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "walkedFade": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "accent": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "artQuality": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "cardArtStyle": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "viewPreset": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "uiScale": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "cardMotifStrength": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "loreFace": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "loreSize": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "loreLeading": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "loreTracking": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "loreSlant": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "loreIdentitySlant": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "controlHints": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "mapFreePan": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "mapHeaderDensity": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "mapHeaderRelics": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "mapHeaderSeed": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "uprightGate": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "quickNav": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "showPlayedCard": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "manaRing": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "hudShowVitality": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "hudShowRelics": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "hudShowCurrency": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "hudShowPosition": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "hudShowPotions": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "muteAudio": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "haptics": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "musicFolder": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "oneTapPlay": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "reducedMotion": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "highContrast": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "textSize": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "colorblindSafe": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "reduceFlashes": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "readableHeadings": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "debugMode": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "playInDeckOrder": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "promptSettingsExport": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "wireframeModalWidth": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "wireframeModalFooter": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "wireframeMenuNav": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "wireframeMenuFrame": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "wireframeSceneSkyline": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "wireframeSceneFloor": "default typed in code, not in JSON config; move it to JSON to check it here"
+        }
+      }
     }
   },
   "files": {
