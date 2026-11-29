@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Card templates in Score Studio** ([#3078](https://github.com/cehinds/AshenSpire/pull/3078), `0.7.5.223`). Save a card's mechanics as a named template, then start new cards from it with Add card. Tools > Card templates renames, deletes, imports and exports them, and File > Save keeps them.
-- **Phone map bar stays guarded** ([#3075](https://github.com/cehinds/AshenSpire/pull/3075), `0.7.5.223`). New checks keep the map's bottom bar and full Enter label on 375px and 390px phones. Nothing changes in play.
+- **Card templates in Score Studio** ([#3078](https://github.com/cehinds/AshenSpire/pull/3078), `0.7.5.225`). Save a card's mechanics as a named template, then start new cards from it with Add card. Tools > Card templates renames, deletes, imports and exports them, and File > Save keeps them.
+- **Phone map bar stays guarded** ([#3075](https://github.com/cehinds/AshenSpire/pull/3075), `0.7.5.225`). New checks keep the map's bottom bar and full Enter label on 375px and 390px phones. Nothing changes in play.
 - **Where used in Score Studio** ([#3065](https://github.com/cehinds/AshenSpire/pull/3065), `0.7.5.223`). Each entry in Game content shows which other entries name it. Delete is refused while anything still uses it.
 - **Balance impact in Score Studio** ([#3063](https://github.com/cehinds/AshenSpire/pull/3063), `0.7.5.221`). While you edit a card, enemy or relic in Game content, a panel shows how Combat Power and enemy difficulty move, and which cards change rank, before you save.
 
