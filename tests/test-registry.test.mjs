@@ -16,6 +16,7 @@ import {
   TestNamePattern,
   WalksDirectory,
 } from './helpers/test-registry.mjs';
+import { JobMatrix } from './helpers/test-shards.mjs';
 
 const CASES = JSON.parse(
   readFileSync(new URL('./fixtures/test-registry-cases.json', import.meta.url), 'utf8'),
@@ -141,6 +142,14 @@ test('runner settings read discovery, limits and lanes from the registry block',
   for (const [lane, entries] of Object.entries(expected.lanes))
   {
     assert.deepEqual([...settings.lanes[lane]], entries, lane);
+  }
+  assert.deepEqual([...settings.shards.keys()], Object.keys(expected.shards));
+  for (const [job, shards] of Object.entries(expected.shards))
+  {
+    const plan = settings.shards.get(job);
+    const read = plan.shards ?? Object.fromEntries(plan.platforms);
+    assert.deepEqual(read, shards, job);
+    assert.deepEqual(JobMatrix(plan), expected.matrices[job], job);
   }
 });
 

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { applyUpgradeSteps, RANK_DOWN_TAG } from '../src/model/cardUpgrade.js';
 import { rollUpgradeStep, upgradeStepRng } from '../src/model/cardUpgradeSteps.js';
 import { upgradeBasic } from '../src/model/cardUpgradeLimits.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const spell = (extra = {}) => ({ id: 't.bolt', name: 'Bolt', type: 'attack', rarity: 'uncommon', cost: 1, staminaCost: 1, manaCost: 2, keywords: [],
   tags: ['source:spell', 'camp:spell', 'school:fire'], effects: [{ op: 'damage', target: 'enemy', amount: 8 }], ...extra });
@@ -56,7 +57,7 @@ test('rank down is not offered where zeroing Mana would raise the multi-hit Stam
 
 test('a zero-cost card (core.flick) is never offered rank down', async () => {
   const { readFileSync } = await import('node:fs');
-  const cards = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+  const cards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
   const flick = cards.find((c) => c.id === 'core.flick');
   assert.ok(flick && flick.staminaCost === 0, 'core.flick is a 0 SP card');
   for (let i = 0; i < 2000; i += 1) {
