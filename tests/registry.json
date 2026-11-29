@@ -8081,7 +8081,7 @@
     },
     "tests/core2-enemy-budget-bundled.test.mjs": {
       "category": "legacy",
-      "$note": "Initialize through shipped main: a direct engine entry and native ESM both",
+      "$note": "",
       "on": true,
       "tests": {
         "bundled policy1 enemy reaction pays base at commit (after the player Advance persisted) and survives restore without double payment": true,
@@ -9818,7 +9818,14 @@
       "category": "combat",
       "$note": "",
       "on": true,
-      "tests": {}
+      "tests": {
+        "every enemy move becomes an inactive card without changing its definition": true,
+        "a charging move is the one active card and shows its preview, delay and charge state": true,
+        "a locked move says when it unlocks, and an unlocked one is not locked": true,
+        "a staggered preview leaves no card active": true,
+        "a status move names the status and the pile it targets": true,
+        "move cards print the authored enemy numbers": true
+      }
     },
     "tests/engine-export.test.mjs": {
       "category": "engine",
@@ -15102,7 +15109,7 @@
     },
     "tests/range-lineage.test.mjs": {
       "category": "combat",
-      "$note": "",
+      "$note": "Paid Counter replies need a Reaction card; shipped Core cards carry none (owner, 2026-11-28).",
       "on": true,
       "tests": {
         "real authored Envenom retains its contact and requires no second approach payment": true,
@@ -15130,7 +15137,7 @@
     },
     "tests/range-runtime.test.mjs": {
       "category": "combat",
-      "$note": "",
+      "$note": "Paid Counter replies need a Reaction card; shipped Core cards carry none (owner, 2026-11-28).",
       "on": true,
       "tests": {
         "real sourced Strike quotes and pays the approach surcharge once, retaining persistent engagement": true,

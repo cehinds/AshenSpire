@@ -126,7 +126,7 @@
       "every same-stance attack in the plan shows the HP the player loses from it, in order"
     ],
     "tests/enemyMoveCards.test.mjs": [
-      "tests\\enemyMoveCards.test.mjs"
+      "move cards print the authored enemy numbers"
     ],
     "tests/fixcore-card-text-polish.test.mjs": [
       "Counter face still reads as separate clean lines"
