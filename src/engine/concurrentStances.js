@@ -104,8 +104,10 @@ export function defensiveCombatStance(ctx,entity,carrier={})
   *stanceMitigation(ctx,incoming,stance.maneuver).multiplier;
  // A neutral advantage factor ties a beaten stance with an unbeaten one: the unbeaten one defends.
  const beaten=stance=>Number(hitBeatsStance(profile,incoming,stance));
- const order=(a,b)=>damageFactor(a)-damageFactor(b) || beaten(a)-beaten(b) || rank(a)-rank(b);
- return [...rows].sort(order)[0];
+ const byDefense=(first,second)=>damageFactor(first)-damageFactor(second)
+  || beaten(first)-beaten(second)
+  || rank(first)-rank(second);
+ return [...rows].sort(byDefense)[0];
 }
 
 // Core 2: a Poise break puts the owner in the Staggered stance and never adds a `staggered` status, yet content gates
