@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-11-29
+
+- **Balance impact in Score Studio** ([#3063](https://github.com/cehinds/AshenSpire/pull/3063), `0.7.5.219`). While you edit a card, enemy or relic in Game content, a panel shows how Combat Power and enemy difficulty move, and which cards change rank, before you save.
+
 ## 2026-11-28
 
 - **Studio form kit** ([#3064](https://github.com/cehinds/AshenSpire/pull/3064), `0.7.5.219`). In Score Studio's Game content tab, a card effect's Status is now a dropdown of every status. A wrong value shows in red, and Save waits until you fix it.
