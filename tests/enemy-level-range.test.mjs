@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { characterSettings, enemyFightLevel } from '../engine/kernel/gameConfig.js';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
@@ -15,8 +16,8 @@ import { createRunState } from '../src/model/state.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { createRng } from '../src/engine/rng.js';
 
-const CASES_URL = new URL('./fixtures/enemy-level-range-cases.json', import.meta.url);
-const CASES = JSON.parse(readFileSync(CASES_URL));
+const CASES_PATH = fileURLToPath(new URL('./fixtures/enemy-level-range-cases.json', import.meta.url));
+const CASES = JSON.parse(readFileSync(CASES_PATH));
 const PROBE_ID_PREFIX = 'probe.';
 const ENEMY_TAG = 'character.enemy';
 const TIER_TAG_PREFIX = 'tier.';
