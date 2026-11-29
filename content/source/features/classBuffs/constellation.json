@@ -1,0 +1,82 @@
+{
+  "id": "constellation",
+  "name": "Constellation",
+  "extends": "classBuffBase",
+  "$note": "Constellation hits a random enemy each time its holder gains Starstone Charge.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "statusId": "constellation",
+  "values": {
+    "damagePerStack": 4
+  },
+  "fields": {
+    "values.damagePerStack": {
+      "label": "Damage per stack",
+      "hint": "Damage dealt to a random enemy per stack each time its holder gains Starstone Charge."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Constellation",
+      "icon": "progression",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "statusApplied",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "eventStatusIs",
+                "status": "starstoneCharge"
+              },
+              {
+                "p": "eventTargetIsOwner"
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "damage",
+              "target": "randomEnemy",
+              "amount": {
+                "f": "mul",
+                "args": [
+                  "{values.damagePerStack}",
+                  {
+                    "f": "stacks",
+                    "status": "constellation",
+                    "of": "owner"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "Whenever you gain Starstone Charge, deal {values.damagePerStack} damage per stack to a random enemy."
+    }
+  },
+  "rules": [
+    {
+      "on": "statusApplied",
+      "do": [
+        {
+          "method": "ifStatusIs",
+          "status": "starstoneCharge"
+        },
+        {
+          "method": "ifItIsTarget"
+        },
+        {
+          "method": "damagePerStack",
+          "entity": "randomEnemy",
+          "amount": "{values.damagePerStack}"
+        }
+      ]
+    }
+  ]
+}

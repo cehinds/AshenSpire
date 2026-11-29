@@ -1,0 +1,73 @@
+{
+  "id": "sanguinePact",
+  "name": "Sanguine Pact",
+  "extends": "classBuffBase",
+  "$note": "Sanguine Pact gives its holder Strength each time Bleed bursts.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "statusId": "sanguinePact",
+  "values": {
+    "strengthPerStack": 2
+  },
+  "fields": {
+    "values.strengthPerStack": {
+      "label": "Strength per stack",
+      "hint": "Strength its holder gains per stack each time Bleed bursts."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Sanguine Pact",
+      "icon": "bleed",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "meterFilled",
+          "if": {
+            "p": "eventStatusIs",
+            "status": "bleed"
+          },
+          "do": [
+            {
+              "op": "applyStatus",
+              "target": "owner",
+              "status": "strength",
+              "stacks": {
+                "f": "mul",
+                "args": [
+                  "{values.strengthPerStack}",
+                  {
+                    "f": "stacks",
+                    "status": "sanguinePact",
+                    "of": "owner"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "Whenever Bleed bursts on an enemy, gain {values.strengthPerStack} Strength per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "meterFilled",
+      "do": [
+        {
+          "method": "ifStatusIs",
+          "status": "bleed"
+        },
+        {
+          "method": "gainStatusPerStack",
+          "entity": "self",
+          "status": "strength",
+          "amount": "{values.strengthPerStack}"
+        }
+      ]
+    }
+  ]
+}
