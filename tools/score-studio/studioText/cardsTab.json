@@ -243,6 +243,27 @@
     "upIcon": "↑",
     "downIcon": "↓"
   },
+  "poolGenerator": {
+    "$note": "The Generate cards dialog's busy button, its preview counts and notes, and its toasts.",
+    "generating": "Generating…",
+    "cannotPlan": "Cannot plan these cards: {message}",
+    "cannotGenerate": "Cannot generate: {message}",
+    "generated": "Generated {count} card(s), {exact} at their exact CP. Undo puts the list back.",
+    "cardCount": "{count} cards",
+    "rarity": "Rarity:",
+    "rank": "Rank:",
+    "school": "School:",
+    "noSchool": "no school",
+    "countEntry": "{key} {count}",
+    "countSeparator": ", ",
+    "sampleNames": "Sample names",
+    "martialToMagicOne": "{count} martial card became magic to fit the school counts.",
+    "martialToMagicMany": "{count} martial cards became magic to fit the school counts.",
+    "costRaisedOne": "{count} card costs more than planned, to stay at their CP without an HP cost.",
+    "costRaisedMany": "{count} cards cost more than planned, to stay at their CP without an HP cost.",
+    "missesOne": "{count} card is too strong for its CP and keeps the nearest.",
+    "missesMany": "{count} cards are too strong for their CP and keep the nearest."
+  },
   "nameParts": {
     "$note": "What each part of a convention name is, in the Naming group's keep-order list.",
     "base": "Base word (Strike)",
