@@ -428,41 +428,41 @@
     <!-- TAB 2: WEIGHTS -->
     <section id="tab-weights" class="studio-panel">
       <div class="weights-toolbar">
-        <input id="weights-search" type="search" placeholder="Search weights by name, group, or key (e.g. exhaust, evade, burn, mp)..." />
-        <select id="weights-group-filter" aria-label="Weight group">
-          <option value="all">All Groups</option>
-          <option value="costs">Costs (SP / MP)</option>
-          <option value="effects">Effects</option>
-          <option value="statuses">Statuses</option>
-          <option value="keywords">Keywords</option>
-          <option value="rarity">Rarity Discounts</option>
-          <option value="rank">Rank Bands</option>
-          <option value="categories">Categories</option>
-          <option value="tags">Weighted Tags</option>
-          <option value="upgradeTags">Upgrade Tags &amp; Surcharges</option>
-          <option value="items">Equipment &amp; Items</option>
-          <option value="gearFields">Gear Traits</option>
-          <option value="naming">Naming</option>
+        <input id="weights-search" type="search" data-text-placeholder="weightsTab.toolbar.searchPlaceholder" />
+        <select id="weights-group-filter" data-text-aria-label="weightsTab.toolbar.groupLabel">
+          <option value="all" data-text="weightsTab.groups.all"></option>
+          <option value="costs" data-text="weightsTab.groups.costs"></option>
+          <option value="effects" data-text="weightsTab.groups.effects"></option>
+          <option value="statuses" data-text="weightsTab.groups.statuses"></option>
+          <option value="keywords" data-text="weightsTab.groups.keywords"></option>
+          <option value="rarity" data-text="weightsTab.groups.rarity"></option>
+          <option value="rank" data-text="weightsTab.groups.rank"></option>
+          <option value="categories" data-text="weightsTab.groups.categories"></option>
+          <option value="tags" data-text="weightsTab.groups.tags"></option>
+          <option value="upgradeTags" data-text="weightsTab.groups.upgradeTags"></option>
+          <option value="items" data-text="weightsTab.groups.items"></option>
+          <option value="gearFields" data-text="weightsTab.groups.gearFields"></option>
+          <option value="naming" data-text="weightsTab.groups.naming"></option>
         </select>
-        <div class="weights-actions" role="group" aria-label="Weight changes">
-          <button id="btn-weights-apply" class="s-btn s-btn-primary" disabled title="Rescore every card with the staged weights">Apply</button>
-          <button id="btn-weights-discard" class="s-btn" disabled title="Drop the staged weight edits">Discard</button>
-          <button id="btn-weights-save" class="s-btn" title="Keep the applied weights as the studio's saved config">Save</button>
-          <button id="btn-weights-load-saved" class="s-btn" title="Stage the studio's saved config for review">Open saved</button>
-          <label class="s-btn s-file-btn" title="Stage a scoring JSON file for review">Import JSON<input id="input-weights-import" type="file" accept=".json" hidden /></label>
+        <div class="weights-actions" role="group" data-text-aria-label="weightsTab.actions.label">
+          <button id="btn-weights-apply" class="s-btn s-btn-primary" disabled data-text-title="weightsTab.actions.applyTip" data-text="weightsTab.actions.apply"></button>
+          <button id="btn-weights-discard" class="s-btn" disabled data-text-title="weightsTab.actions.discardTip" data-text="weightsTab.actions.discard"></button>
+          <button id="btn-weights-save" class="s-btn" data-text-title="weightsTab.actions.saveTip" data-text="weightsTab.actions.save"></button>
+          <button id="btn-weights-load-saved" class="s-btn" data-text-title="weightsTab.actions.openSavedTip" data-text="weightsTab.actions.openSaved"></button>
+          <label class="s-btn s-file-btn" data-text-title="weightsTab.actions.importTip" data-text="weightsTab.actions.import"><input id="input-weights-import" type="file" accept=".json" hidden /></label>
           <div class="studio-menu">
-            <button id="btn-weights-export" class="s-btn" aria-haspopup="true" aria-expanded="false" aria-controls="weights-export-menu">Export ▾</button>
+            <button id="btn-weights-export" class="s-btn" aria-haspopup="true" aria-expanded="false" aria-controls="weights-export-menu" data-text="weightsTab.actions.exportMenu"></button>
             <div id="weights-export-menu" class="studio-menu-panel" hidden>
-              <button id="btn-weights-export-game" class="menu-item">To game…</button>
-              <button id="btn-weights-export-download" class="menu-item">Download JSON</button>
+              <button id="btn-weights-export-game" class="menu-item" data-text="weightsTab.actions.exportGame"></button>
+              <button id="btn-weights-export-download" class="menu-item" data-text="weightsTab.actions.exportDownload"></button>
             </div>
           </div>
-          <button id="btn-weights-accept-ranks" class="s-btn" title="Write the applied weights to the game so every card takes its new rank">Accept new ranks…</button>
+          <button id="btn-weights-accept-ranks" class="s-btn" data-text-title="weightsTab.actions.acceptRanksTip" data-text="weightsTab.actions.acceptRanks"></button>
         </div>
         <div id="weights-impact-summary" class="studio-muted"></div>
         <div id="weights-desc-gaps" class="studio-muted desc-gaps"></div>
       </div>
-      <p id="weights-intro" class="weights-intro studio-muted">Each card's score adds up these parts. Score minus the rarity discount is its CP, and CP sets its rank.</p>
+      <p id="weights-intro" class="weights-intro studio-muted" data-text="weightsTab.toolbar.intro"></p>
       <div id="weights-container" class="weights-container"></div>
     </section>
 
