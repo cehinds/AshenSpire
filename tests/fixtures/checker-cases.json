@@ -269,6 +269,433 @@
         "tests/fixtures/checkers/tools/unlisted.py",
         "tests/fixtures/checkers/tools/README.md › stale.mjs"
       ]
+    },
+    {
+      "name": "cardsMatchJson passes the shipped colorless cards, ramped ones included",
+      "check": "cardsMatchJson",
+      "configs": {
+        "cards": "games/ashenspire/packs/core/cards.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "classes": [
+          "colorless"
+        ],
+        "fields": [
+          "cost",
+          "staminaCost",
+          "manaCost",
+          "effects"
+        ]
+      },
+      "failing": []
+    },
+    {
+      "name": "cardsMatchJson reports a card whose JSON cost and effects differ from the game",
+      "check": "cardsMatchJson",
+      "configs": {
+        "cards": "games/ashenspire/packs/core/cards.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "cards": [
+          {
+            "id": "core.strike",
+            "class": "colorless",
+            "cost": -1,
+            "effects": []
+          }
+        ]
+      },
+      "criteria": {
+        "fields": [
+          "cost",
+          "effects"
+        ]
+      },
+      "failing": [
+        "core.strike › base › cost",
+        "core.strike › base › effects",
+        "core.strike › upgraded › cost",
+        "core.strike › upgraded › effects"
+      ]
+    },
+    {
+      "name": "cardsMatchJson reports a ramped card whose JSON ramp scope differs from the game",
+      "check": "cardsMatchJson",
+      "configs": {
+        "cards": "games/ashenspire/packs/core/cards.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "cards": [
+          {
+            "id": "core.whetstoneNick",
+            "name": "Whetstone Nick",
+            "class": "colorless",
+            "rarity": "rare",
+            "cost": 0,
+            "staminaCost": 0,
+            "manaCost": 0,
+            "costRule": "fixed",
+            "type": "attack",
+            "icon": "attack",
+            "keywords": [
+              "exhaust"
+            ],
+            "effects": [
+              {
+                "op": "damage",
+                "target": "enemy",
+                "amount": 2
+              }
+            ],
+            "tags": [
+              "camp:physical",
+              "maneuver:attack",
+              "classification.attack",
+              "lifecycle.exhaust"
+            ],
+            "textTemplate": "Deal {damage} damage. Exhaust.",
+            "upgrade": {
+              "effects": [
+                {
+                  "op": "damage",
+                  "target": "enemy",
+                  "amount": 3
+                }
+              ]
+            },
+            "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
+            "damageSchool": "physical",
+            "exposureBuildupPerHit": 0,
+            "ramp": {
+              "scope": "combat",
+              "stat": "damage",
+              "per": 1
+            }
+          }
+        ]
+      },
+      "criteria": {
+        "classes": [
+          "colorless"
+        ],
+        "fields": [
+          "effects"
+        ]
+      },
+      "failing": [
+        "core.whetstoneNick › base › effects",
+        "core.whetstoneNick › upgraded › effects"
+      ]
+    },
+    {
+      "name": "startingDecksMatchJson passes every class's shipped starting deck",
+      "check": "startingDecksMatchJson",
+      "configs": {
+        "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
+        "characters": "games/ashenspire/packs/core/characters.json",
+        "weaponPackages": "content/source/weaponCardPackages.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "seed": 1
+      },
+      "failing": []
+    },
+    {
+      "name": "startingDecksMatchJson reports a class whose JSON deck differs from the run",
+      "check": "startingDecksMatchJson",
+      "configs": {
+        "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
+        "characters": "games/ashenspire/packs/core/characters.json",
+        "weaponPackages": "content/source/weaponCardPackages.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "patches": {
+        "starterDeck": {
+          "classDecks": {
+            "reaver": []
+          }
+        }
+      },
+      "criteria": {
+        "seed": 1
+      },
+      "failing": [
+        "reaver › deck"
+      ]
+    },
+    {
+      "name": "rewardsRespectPools passes offers drawn from the class pools",
+      "check": "rewardsRespectPools",
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "patches": {},
+      "criteria": {
+        "profile": "core",
+        "classes": [
+          "reaver"
+        ],
+        "seeds": 2,
+        "pools": [
+          "normal",
+          "boss"
+        ],
+        "shopId": "1:shop1"
+      },
+      "failing": []
+    },
+    {
+      "name": "rewardsRespectPools reports offers outside a planted one-card class pool",
+      "check": "rewardsRespectPools",
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "patches": {
+        "rewards": {
+          "classPools": {
+            "cardLists": {
+              "reaver": [
+                "core.strike"
+              ]
+            }
+          }
+        }
+      },
+      "criteria": {
+        "profile": "core",
+        "classes": [
+          "reaver"
+        ],
+        "seeds": 2,
+        "pools": [
+          "normal",
+          "boss"
+        ],
+        "shopId": "1:shop1"
+      },
+      "failing": [
+        "reaver › combat:boss › seed 1",
+        "reaver › combat:boss › seed 2",
+        "reaver › combat:normal › seed 1",
+        "reaver › combat:normal › seed 2",
+        "reaver › shop:1:shop1 › seed 1",
+        "reaver › shop:1:shop1 › seed 2"
+      ]
+    },
+    {
+      "name": "rewardsRespectPools reports an offered card planted in excludeCardIds",
+      "check": "rewardsRespectPools",
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "patches": {
+        "rewards": {
+          "eligibility": {
+            "excludeCardIds": [
+              "core.counter"
+            ]
+          }
+        }
+      },
+      "criteria": {
+        "profile": "core",
+        "classes": [
+          "reaver"
+        ],
+        "seeds": 2,
+        "pools": [
+          "normal",
+          "boss"
+        ],
+        "shopId": "1:shop1"
+      },
+      "failing": [
+        "reaver › combat:boss › seed 1",
+        "reaver › combat:boss › seed 2",
+        "reaver › combat:normal › seed 1",
+        "reaver › combat:normal › seed 2",
+        "reaver › shop:1:shop1 › seed 2"
+      ]
+    },
+    {
+      "name": "rewardsRespectPools reports an offered card planted as already owned",
+      "check": "rewardsRespectPools",
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "patches": {},
+      "criteria": {
+        "profile": "core",
+        "classes": [
+          "reaver"
+        ],
+        "seeds": 2,
+        "pools": [
+          "normal",
+          "boss"
+        ],
+        "shopId": "1:shop1",
+        "plantedOwnedCardIds": [
+          "core.counter"
+        ]
+      },
+      "failing": [
+        "reaver › combat:boss › seed 1",
+        "reaver › combat:boss › seed 2",
+        "reaver › combat:normal › seed 1",
+        "reaver › combat:normal › seed 2",
+        "reaver › shop:1:shop1 › seed 2"
+      ]
+    },
+    {
+      "name": "rewardsRespectPools reports rewards with fewer plain options than a planted takeCount",
+      "check": "rewardsRespectPools",
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "patches": {
+        "rewards": {
+          "takeCount": 9
+        }
+      },
+      "criteria": {
+        "profile": "core",
+        "classes": [
+          "reaver"
+        ],
+        "seeds": 2,
+        "pools": [
+          "normal",
+          "boss"
+        ],
+        "shopId": "1:shop1"
+      },
+      "failing": [
+        "reaver › combat:boss › seed 1",
+        "reaver › combat:boss › seed 2",
+        "reaver › combat:normal › seed 1",
+        "reaver › combat:normal › seed 2"
+      ]
+    },
+    {
+      "name": "mapsRespectRoutes passes maps drawn from the shipped routes",
+      "check": "mapsRespectRoutes",
+      "configs": {
+        "routes": "games/ashenspire/packs/core/routes.json",
+        "seats": "content/source/seats.json"
+      },
+      "patches": {},
+      "criteria": {
+        "profile": "core",
+        "tiers": [
+          1,
+          2
+        ],
+        "seeds": 40,
+        "tolerance": 0.05
+      },
+      "failing": []
+    },
+    {
+      "name": "mapsRespectRoutes reports room shares far from planted typeWeights",
+      "check": "mapsRespectRoutes",
+      "configs": {
+        "routes": "games/ashenspire/packs/core/routes.json",
+        "seats": "content/source/seats.json"
+      },
+      "patches": {
+        "routes": {
+          "typeWeights": {
+            "event": 70,
+            "fight": 16
+          }
+        }
+      },
+      "criteria": {
+        "profile": "core",
+        "tiers": [
+          1
+        ],
+        "seeds": 40,
+        "tolerance": 0.05
+      },
+      "failing": [
+        "tier 1 › event share",
+        "tier 1 › fight share"
+      ]
+    },
+    {
+      "name": "mapsRespectRoutes reports a shop share far from a planted shop weight",
+      "check": "mapsRespectRoutes",
+      "configs": {
+        "routes": "games/ashenspire/packs/core/routes.json",
+        "seats": "content/source/seats.json"
+      },
+      "patches": {
+        "routes": {
+          "typeWeights": {
+            "shop": 30
+          }
+        }
+      },
+      "criteria": {
+        "profile": "core",
+        "tiers": [
+          1
+        ],
+        "seeds": 40,
+        "tolerance": 0.05
+      },
+      "failing": [
+        "tier 1 › fight share",
+        "tier 1 › shop share"
+      ]
+    },
+    {
+      "name": "mapsRespectRoutes reports rest depths outside a planted rest floor",
+      "check": "mapsRespectRoutes",
+      "configs": {
+        "routes": "games/ashenspire/packs/core/routes.json",
+        "seats": "content/source/seats.json"
+      },
+      "patches": {
+        "routes": {
+          "restFloors": [
+            1,
+            9,
+            11
+          ]
+        }
+      },
+      "criteria": {
+        "profile": "core",
+        "tiers": [
+          1
+        ],
+        "seeds": 3,
+        "tolerance": 0.5
+      },
+      "failing": [
+        "tier 1 › seed 1",
+        "tier 1 › seed 2",
+        "tier 1 › seed 3"
+      ]
     }
   ],
   "runner": {
