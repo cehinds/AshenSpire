@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beginTacticalAction } from '../src/engine/combatMatchups.js';
 import { damagePreviewState, previewDamageHits } from '../src/engine/combatDamagePreview.js';
+import { combatExpansionMatchups } from '../src/content/combatMatchups.js';
+import { expansionStatuses } from '../src/content/combatStatusRules.js';
 import { previewIntent } from '../src/engine/combat.js';
 import { CounterPreviewAgainst } from '../src/engine/combatCounterPreview.js';
 import { counterReturnForReceipt } from '../src/engine/counterRule.js';
@@ -156,19 +158,40 @@ const PREVIEWS = Object.freeze({
   hitByHit: hitByHitPreview,
 });
 
+test('Invulnerability tooltip follows the shipped spend setting', () =>
+{
+  const { prevention } = combatExpansionMatchups;
+  const tooltips = prevention.tooltips[PLANT.status];
+  const shown = expansionStatuses.find(status => status.id === PLANT.status).tooltip;
+  assert.equal(shown, tooltips[prevention.spend[PLANT.status]]);
+  for (const spend of prevention.choices.spend)
+  {
+    assert.ok(tooltips[spend], `no tooltip for ${spend}`);
+  }
+});
+
+// Each hit deals the plant amount unless the case lists its own amounts.
+function caseContacts(plantCase)
+{
+  const amounts = plantCase.amounts ?? Array(plantCase.hits).fill(PLANT.amount);
+  return amounts.map(amount => ({ amount }));
+}
+
 for (const plantCase of PLANT.cases)
 {
   test(`Core prevention live: ${plantCase.id}`, () =>
   {
     const combat = openCase(plantCase);
     const enemy = combat.enemies[0];
-    const contacts = Array.from({ length: plantCase.hits }, () => ({ amount: PLANT.amount }));
-    const receipt = beginTacticalAction(combat, combat.player, enemy, CARRIER, contacts);
+    const receipt = beginTacticalAction(combat, combat.player, enemy, CARRIER, caseContacts(plantCase));
     assert.deepEqual(liveLanded(receipt, plantCase.hits), plantCase.landed, 'hits that land');
     assertSpent(plantCase, enemy, 'live');
   });
 
-  for (const [name, preview] of Object.entries(PREVIEWS))
+  const previews = plantCase.liveOnly
+    ? []
+    : Object.entries(PREVIEWS);
+  for (const [name, preview] of previews)
   {
     test(`Core prevention preview (${name}): ${plantCase.id}`, () =>
     {

@@ -138,6 +138,27 @@
       ],
       "stacksSpent": 1,
       "evadeSpent": 0
+    },
+    {
+      "$note": "Per hit, one stack, a 0-damage first hit: that hit meets no prevention and the stack blocks the next. Live only: previews price equal hits.",
+      "id": "perHitZeroDamageFirstHit",
+      "rules": "evadeFirstPerHit",
+      "hits": 3,
+      "amounts": [
+        0,
+        5,
+        5
+      ],
+      "liveOnly": true,
+      "stacks": 1,
+      "evade": 0,
+      "landed": [
+        true,
+        false,
+        true
+      ],
+      "stacksSpent": 1,
+      "evadeSpent": 0
     }
   ],
   "counterReturn": {
