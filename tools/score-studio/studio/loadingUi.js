@@ -6,6 +6,7 @@ import {
     formatArtLoadingStatus,
     summarizeTileArtLoad,
 } from '../loadingState.js';
+import { StudioText } from '../studioText.js';
 
 /** The ?shot= screenshot mode: 'loading', 'art-loading' or null. */
 export const LOADING_SHOT_MODE = parseLoadingShotMode(location.search);
@@ -15,13 +16,22 @@ const SHOT_SETTLED_SHARE = 0.4;
 const SHOT_LOADING_TILES = 4;
 const CARDS_GALLERY = 'cards';
 const ITEMS_GALLERY = 'items';
-const DEFAULT_CARDS_TITLE = 'Loading cards…';
-const DEFAULT_ITEMS_TITLE = 'Loading items…';
+const DEFAULT_CARDS_TITLE = StudioText('cardsTab.loading.title');
+const DEFAULT_ITEMS_TITLE = StudioText('itemsTab.loading.title');
 const CARD_TILE_SELECTOR = '.studio-card-tile';
 const IMAGE_SELECTOR = 'img';
 const ART_LOADING_CLASS = 'is-art-loading';
 const ERROR_CLASS = 'is-error';
 const ARIA_BUSY = 'aria-busy';
+const ARIA_TRUE = 'true';
+const ARIA_FALSE = 'false';
+// Each gallery's loading panel, its title and detail, and its grid: the gallery name plus these.
+const GalleryIdSuffix = Object.freeze({
+    panel: '-loading',
+    title: '-loading-title',
+    detail: '-loading-detail',
+    grid: '-grid',
+});
 const ArtLoadingBarId = Object.freeze({
     bar: 'cards-art-loading',
     text: 'cards-art-loading-text',
@@ -52,7 +62,7 @@ function setTextIfPresent(elementId, text)
 
 function showLoadingPanel(gallery, visible, title, detail, error)
 {
-    const panel = document.getElementById(`${gallery}-loading`);
+    const panel = document.getElementById(`${gallery}${GalleryIdSuffix.panel}`);
     if (!panel)
     {
         return;
@@ -62,17 +72,17 @@ function showLoadingPanel(gallery, visible, title, detail, error)
     panel.setAttribute(
         ARIA_BUSY,
         busy
-            ? 'true'
-            : 'false',
+            ? ARIA_TRUE
+            : ARIA_FALSE,
     );
     panel.classList.toggle(ERROR_CLASS, Boolean(error));
     if (title)
     {
-        setTextIfPresent(`${gallery}-loading-title`, title);
+        setTextIfPresent(`${gallery}${GalleryIdSuffix.title}`, title);
     }
     if (detail !== undefined)
     {
-        setTextIfPresent(`${gallery}-loading-detail`, detail);
+        setTextIfPresent(`${gallery}${GalleryIdSuffix.detail}`, detail);
     }
 }
 
@@ -80,7 +90,7 @@ function showLoadingPanel(gallery, visible, title, detail, error)
 function setGalleryLoading(gallery, visible, title, detail, error)
 {
     showLoadingPanel(gallery, visible, title, detail, error);
-    const grid = document.getElementById(`${gallery}-grid`);
+    const grid = document.getElementById(`${gallery}${GalleryIdSuffix.grid}`);
     if (grid)
     {
         grid.hidden = visible;
