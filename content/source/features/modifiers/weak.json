@@ -61,7 +61,7 @@
       "modifiers": {}
     },
     "coreStatus": {
-      "tooltip": "Attack rating ×{values.attackRatingMult} while active. Applications add stacks. Lose {values.turnStartLoss} stack at the start of the owner's turn each round."
+      "tooltip": "Attack rating ×{rules.statuses.weakARMultiplier} while active. Applications add stacks. Lose {rules.statuses.decayAmount} stack at the start of the owner's turn each round."
     }
   },
   "rules": [
