@@ -3,10 +3,11 @@
 import { RankName } from '../../../src/model/combatPower.js';
 import { GalleryKind, PerGallery } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
-import { Capitalise } from './studioCore.js';
+import { Capitalise, EscapeHtml } from './studioCore.js';
 import { RenderCardsGrid, RevealActiveTile } from './cardGallery.js';
 import { IsNarrowLayout } from './studioEnv.js';
 import { RenderItemsGrid } from './itemsGallery.js';
+import { StudioText } from '../studioText.js';
 
 const GalleryGridId = Object.freeze({
     [GalleryKind.Cards]: 'cards-grid',
@@ -15,7 +16,15 @@ const GalleryGridId = Object.freeze({
 const STUDIO_TAB_SELECTOR = '.studio-tab';
 const STUDIO_TAB_DATA_ATTRIBUTE = 'data-tab';
 const RANK_FILTER_ID = 'filter-rank';
-const ALL_RANKS_OPTION = '<option value="all">All Ranks</option>';
+const FilterAllKey = Object.freeze({
+    ranks: 'dialogs.cardFilters.allRanks',
+    types: 'dialogs.cardFilters.allTypes',
+    classes: 'dialogs.cardFilters.allClasses',
+});
+const PoolLabelKey = Object.freeze({
+    activeDeck: 'gallery.pool.activeDeck',
+    core: 'gallery.pool.core',
+});
 // The rank filter's last rank when scoring.json sets no maxRank.
 const DEFAULT_MAX_RANK = 10;
 const ART_TARGET_ITEMS = 'items';
@@ -53,11 +62,16 @@ export function GalleryGrid(kind)
     return document.getElementById(GalleryGridId[kind]);
 }
 
+function allRanksOptionHtml()
+{
+    return `<option value="${FILTER_ALL}">${EscapeHtml(StudioText(FilterAllKey.ranks))}</option>`;
+}
+
 export function PopulateRankFilter()
 {
     const select = document.getElementById(RANK_FILTER_ID);
     const previous = select.value;
-    select.innerHTML = ALL_RANKS_OPTION;
+    select.innerHTML = allRanksOptionHtml();
     const maxRank = state.scoring.rank?.maxRank ?? DEFAULT_MAX_RANK;
     for (let rank = 0; rank <= maxRank; rank++)
     {
@@ -176,9 +190,15 @@ function poolLabelText()
 {
     const activeDeck = (state.customDecks || []).find(deck => deck.isActiveDeckList);
     const total = state.cards.length;
-    return activeDeck
-        ? `Active deck: ${activeDeck.name} (${activeDeck.cardIds.length}) · ${total} total`
-        : `Core pool · ${total} cards`;
+    if (!activeDeck)
+    {
+        return StudioText(PoolLabelKey.core, { total });
+    }
+    return StudioText(PoolLabelKey.activeDeck, {
+        name: activeDeck.name,
+        count: activeDeck.cardIds.length,
+        total,
+    });
 }
 
 function selectById(id)
@@ -193,8 +213,16 @@ export function PopulateCardOptions()
     const types = distinctCardValues(CardOptionField.type);
     const classes = cardClassChoices();
     const rarities = distinctCardValues(CardOptionField.rarity);
-    fillSelect(selectById(CardOptionSelectId.filterType), types, 'All Types');
-    fillSelect(selectById(CardOptionSelectId.filterClass), classes, 'All Classes');
+    fillSelect(
+        selectById(CardOptionSelectId.filterType),
+        types,
+        StudioText(FilterAllKey.types),
+    );
+    fillSelect(
+        selectById(CardOptionSelectId.filterClass),
+        classes,
+        StudioText(FilterAllKey.classes),
+    );
     fillSelect(selectById(CardOptionSelectId.editClass), classes);
     fillSelect(selectById(CardOptionSelectId.editRarity), rarities);
     StudioUi.studioToolsUi?.populateDeckAndClassDropdowns();
