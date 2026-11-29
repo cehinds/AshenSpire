@@ -158,12 +158,6 @@
     "tests/upgrade-change-lines.test.mjs": [
       "every option offered for every shipped Core card names at least one change (first and second upgrade, rank-up bonus)"
     ],
-    "tests/weapon-learnable-arts.test.mjs": [
-      "200 doors for a Reaver carrying a greatsword and a katana offer at least three arts, never Sundering Art",
-      "shops and the Blacksmith never stock an owned or granted art",
-      "the Blacksmith shelf skips an art on the open reward door but keeps its own earlier shelf",
-      "the art pool is the arts of carried weapons minus owned or granted ones"
-    ],
     "tests/zero-cost-ramp.test.mjs": [
       "plain upgrades raise the numbers: Pebble Throw 2 to 4, Quick Guard 3 to 5, Whetstone Nick 2 to 3"
     ],
