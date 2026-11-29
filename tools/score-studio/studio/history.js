@@ -89,6 +89,7 @@ export function SnapshotState()
         customClasses: state.customClasses,
         customDecks: state.customDecks,
         subclassCatalog: state.subclassCatalog,
+        templates: state.templates,
     });
 }
 
@@ -150,7 +151,8 @@ export function IsDirty()
         || EditedItems().length > 0
         || hasCustomEntries(state.customClasses)
         || hasCustomEntries(state.customDecks)
-        || ArtLayersChanged();
+        || ArtLayersChanged()
+        || Boolean(StudioUi.cardTemplatesUi?.changed());
 }
 
 export function RefreshDirtyStatus()
@@ -172,6 +174,10 @@ export function RestoreSnapshot(snapshotText)
     state.artLayers = snapshot.artLayers;
     restoreOptionalFields(snapshot);
     state.subclassCatalog = snapshot.subclassCatalog || null;
+    if (Array.isArray(snapshot.templates))
+    {
+        state.templates = snapshot.templates;
+    }
     studioCardOverrides.clear();
     // SyncAllViews reconciles the active card and item with the restored content.
     SyncAllViews();

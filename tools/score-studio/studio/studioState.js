@@ -89,6 +89,9 @@ export const state = {
     coreCardIds: [],
     coreShape: null,
     generatorSettings: null,
+    // Card templates: the working list and the last stored copy (cardTemplatesUi.js).
+    templates: [],
+    savedTemplates: [],
     sandbox: structuredClone(DEFAULT_SANDBOX),
 };
 
@@ -103,6 +106,7 @@ export const StudioUi = {
     cardJsonDialog: null,
     artContextHold: false,
     studioToolsUi: null,
+    cardTemplatesUi: null,
     subclassCatalogUi: null,
     studioSaveUi: null,
     cardSelectionUi: null,

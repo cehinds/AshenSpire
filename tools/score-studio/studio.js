@@ -47,6 +47,12 @@ import { filterMembership, deckCatalogOptions, resolveStudioDeck } from './deckC
 import { initGalleryZoom } from './galleryZoom.js';
 import { focusedEffectOptions } from './focusedRebalance.js';
 import { createAddCardTile, CaptureCardTilePositions, animateCardInsertion } from './addCardTile.js';
+import { InitCardTemplatesUi } from './cardTemplatesUi.js';
+import { CardFromTemplate, FreshCardId } from './cardTemplates.js';
+import {
+  RegisterStudioSaveFile,
+  StudioSaveResult,
+} from './studioSave.js';
 import {
   OpenContentEditor,
   SaveShownContentEditor,
@@ -81,6 +87,7 @@ import {
   LoadStudioModules,
   WireStudioModule,
 } from './studio/studioModuleLoader.js';
+import { Toast } from './studio/toast.js';
 import {
   DRAFT_STATUS_ID,
   SnapshotState,
@@ -95,7 +102,6 @@ import {
   RefreshDirtyStatus,
   RestoreSnapshot,
 } from './studio/history.js';
-import { Toast } from './studio/toast.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
 const COUNT_RULE_FALLBACKS = Object.freeze({
@@ -439,6 +445,7 @@ function writeDraftNow() {
           customClasses: state.customClasses,
           customDecks: state.customDecks,
           subclassCatalog: state.subclassCatalog,
+          templates: state.templates,
           studioSaveRevision: StudioUi.studioSaveUi?.revision() ?? null,
         }));
       } else {
@@ -2026,6 +2033,107 @@ function renderScoreSummary(def, sc) {
 
 const RARITY_ORDER = Object.freeze(['starter', 'common', 'uncommon', 'rare', 'boss']);
 
+const CARDS_GRID_ID = 'cards-grid';
+const TEMPLATES_SAVED_RESULTS = Object.freeze([
+  StudioSaveResult.Saved,
+  StudioSaveResult.Unchanged,
+]);
+const CARD_TEMPLATES_MENU_ID = 'menu-card-templates';
+const CARDS_TAB_SELECTOR = '.studio-tab[data-tab="cards"]';
+const PROPERTIES_VIEW = 'properties';
+const BLANK_CARD_NAME = 'New card';
+const BLANK_CARD_MESSAGE = 'Added a new card. Edit its properties to begin.';
+
+// Adds a card at the top of the gallery as the active card, filters cleared so it is in view;
+// one Undo step. `build(id)` makes the card from a fresh id (New's id loop over every card).
+function insertNewCard(build, { autoName = false, message })
+{
+  const grid = document.getElementById(CARDS_GRID_ID);
+  const before = CaptureCardTilePositions(grid);
+  PushHistory();
+  const id = FreshCardId(state.cards);
+  const card = build(id);
+  state.cards.unshift(card);
+  resetGalleryFilters(GalleryKind.Cards);
+  document.querySelector(CARDS_TAB_SELECTOR).click();
+  StudioUi.cardEditorDockUi?.setView(PROPERTIES_VIEW);
+  renderCardsGrid();
+  selectStudioCard(id, SelectionOptions.Reveal);
+  animateCardInsertion(grid, id, { before });
+  SaveDraft({ autoName });
+  Toast(message);
+}
+
+// File > Save and Ctrl+S. When the Save lands, the templates it sent become the saved copy.
+function saveStudioFiles()
+{
+  const sentTemplates = StudioUi.cardTemplatesUi?.workingCopy();
+  return StudioUi.studioSaveUi?.save().then(outcome => markTemplatesSaved(outcome, sentTemplates));
+}
+
+function markTemplatesSaved(outcome, sentTemplates)
+{
+  if (!TEMPLATES_SAVED_RESULTS.includes(outcome?.result))
+  {
+    return;
+  }
+  StudioUi.cardTemplatesUi?.markSaved(sentTemplates);
+  RefreshDirtyStatus();
+}
+
+// Blank: the card New has always made.
+function blankCard(id)
+{
+  return normalizeStudioCard({
+    id,
+    name: BLANK_CARD_NAME,
+    class: 'colorless',
+    rarity: 'common',
+    type: 'skill',
+    icon: 'skill',
+    cost: 1,
+    staminaCost: 1,
+    manaCost: 0,
+    costRule: 'fixed',
+    damageSchool: 'physical',
+    effects: [],
+    keywords: [],
+    tags: [
+      'camp:physical',
+      'classification.skill',
+      'targeting.self',
+    ],
+    textTemplate: BLANK_CARD_NAME,
+    _custom: true,
+    _edited: true,
+    _autoName: false,
+    _autoText: false,
+    _newDraft: true,
+  });
+}
+
+function createBlankCard()
+{
+  insertNewCard(blankCard, { autoName: false, message: BLANK_CARD_MESSAGE });
+}
+
+// A copy of a template's mechanics with a fresh id, a generated name and automatic text.
+// It keeps no link to the template.
+function createCardFromTemplate(template)
+{
+  const buildCard = id =>
+  {
+    const card = CardFromTemplate(template, {
+      id,
+      normalize: normalizeStudioCard,
+      textFor: textFromEffects,
+    });
+    card.name = autoNameFor(card);
+    return card;
+  };
+  insertNewCard(buildCard, { autoName: true, message: `Added a card from "${template.name}"` });
+}
+
 // The card options menu beside the card. Each item runs the handler the rest of the Studio already uses.
 function cardMenuActions() {
   const def = selectedCardDef();
@@ -2038,6 +2146,11 @@ function cardMenuActions() {
   };
   return [
     { label: 'Duplicate', run: () => document.getElementById('btn-duplicate-card').click() },
+    {
+      label: 'Save as template…',
+      hint: "Keep this card's mechanics to start new cards from",
+      run: () => StudioUi.cardTemplatesUi?.openSaveAsTemplate(def.id),
+    },
     { label: 'Delete', enabled: added, hint: added ? '' : 'Only cards you added can be deleted', run: () => document.getElementById('btn-delete-card').click() },
     { label: 'Reset to default', enabled: inGame && !!def._edited && !def._custom, hint: inGame ? (def._edited ? '' : 'No edits to reset') : 'Not a game card', run: () => document.getElementById('btn-reset-card').click() },
     { separator: true },
@@ -2087,6 +2200,34 @@ function cardJsonProblem(card) {
   if (card.tags !== undefined && (!Array.isArray(card.tags) || card.tags.some((tag) => typeof tag !== 'string'))) return '"tags" must be a list of text.';
   if (card.name !== undefined && typeof card.name !== 'string') return '"name" must be text.';
   if (card.textTemplate !== undefined && typeof card.textTemplate !== 'string') return '"textTemplate" must be text.';
+  return '';
+}
+
+const STUDIO_FLAG_PREFIX = '_';
+
+function isShownCardField([key])
+{
+  return !key.startsWith(STUDIO_FLAG_PREFIX);
+}
+
+// The JSON dialog's checks for a template's card: shape first, then a scoring dry run on a copy.
+function templateCardProblem(card)
+{
+  const shownEntries = Object.entries(card || {}).filter(isShownCardField);
+  const visible = Object.fromEntries(shownEntries);
+  const problem = cardJsonProblem(visible);
+  if (problem)
+  {
+    return problem;
+  }
+  try
+  {
+    scoreCardEntry(normalizeStudioCard(clone(visible)));
+  }
+  catch (error)
+  {
+    return `Not a valid card: ${error.message}`;
+  }
   return '';
 }
 
@@ -4155,6 +4296,7 @@ async function revertToRepo() {
   state.cards = buildCardList();
   state.subclassCatalog = null;
   state.customDecks = state.customDecks.filter(deck => !deck.id?.startsWith('subclass-list.'));
+  StudioUi.cardTemplatesUi?.revert();
   const roster = buildItemRoster(contentBundle);
   state.items = roster.items;
   state.itemRules = roster.rules;
@@ -4297,6 +4439,7 @@ export function SyncAllViews() {
   renderArtTab();
   StudioUi.subclassCatalogUi?.refresh();
   StudioUi.deckListPanelUi?.refresh();
+  StudioUi.cardTemplatesUi?.refresh();
   // The sandbox hand's rank badges follow undo, redo, slot loads, imports and Revert too.
   if (state.sandbox.combat) renderSandbox();
 }
@@ -4437,7 +4580,7 @@ function setupStudioMenubar() {
       // Focus goes back to the File heading, as Escape and the other menu commands do.
       closeMenus();
       document.getElementById(fileMenuHeadingId).focus();
-      StudioUi.studioSaveUi.save();
+      saveStudioFiles();
     },
   );
   const studioSaveMenuItem = document.getElementById(studioSaveMenuId);
@@ -4487,6 +4630,12 @@ function setupStudioMenubar() {
   command('tools', 'menu-balance-selected', 'Rebalance power for selected cards…', () => StudioUi.cardSelectionUi?.balanceSelected());
   move('tools', 'btn-generate-cards', 'Generate card pool…'); move('tools', 'btn-subclass-lists', 'Generate subclass lists…');
   move('tools', 'btn-batch-generate-cards', 'Batch generate cards…'); move('tools', 'btn-auto-balance-cards', 'Rebalance power for cards…');
+  command(
+    'tools',
+    CARD_TEMPLATES_MENU_ID,
+    'Card templates…',
+    () => StudioUi.cardTemplatesUi?.openManager(),
+  );
   group('tools', 'Items'); move('tools', 'btn-batch-generate-items', 'Batch generate items…'); move('tools', 'btn-auto-balance-items', 'Rebalance power for items…');
   group('tools', 'Lists'); move('tools', 'btn-open-decks', 'Deck lists…'); move('tools', 'btn-custom-decks', 'Manage decks and classes…');
   for (const [id, text] of [['menu-add-selected-deck', 'Add selected cards to a deck…'], ['menu-remove-selected-deck', 'Remove selected cards from a deck…']]) command('tools', id, text, () => {
@@ -4571,7 +4720,7 @@ function setupShortcuts() {
       {
         return;
       }
-      StudioUi.studioSaveUi?.save();
+      saveStudioFiles();
       return;
     }
     // Inside a text field, leave undo to the browser so typing can be undone natively.
@@ -4784,27 +4933,10 @@ function wireEvents() {
   document.getElementById('view-single').addEventListener('click', () => { state.viewMode = 'single'; document.getElementById('view-single').classList.add('is-active'); document.getElementById('view-grid').classList.remove('is-active'); renderCardsGrid(); });
 
   // New / Duplicate / Reset / Delete card (the last three live in Card Basics' ⋯ menu)
-  document.getElementById('btn-new-card').addEventListener('click', () => {
-    const grid = document.getElementById('cards-grid');
-    const before = CaptureCardTilePositions(grid);
-    PushHistory();
-    let id = `custom.card_${Date.now().toString(36)}`;
-    while (state.cards.some(card => card.id === id)) id += '_new';
-    const card = normalizeStudioCard({
-      id, name: 'New card', class: 'colorless', rarity: 'common', type: 'skill', icon: 'skill',
-      cost: 1, staminaCost: 1, manaCost: 0, costRule: 'fixed', damageSchool: 'physical',
-      effects: [], keywords: [], tags: ['camp:physical', 'classification.skill', 'targeting.self'],
-      textTemplate: 'New card', _custom: true, _edited: true, _autoName: false, _autoText: false, _newDraft: true,
-    });
-    state.cards.unshift(card);
-    resetGalleryFilters(GalleryKind.Cards);
-    document.querySelector('.studio-tab[data-tab="cards"]').click();
-    StudioUi.cardEditorDockUi?.setView('properties');
-    renderCardsGrid();
-    selectStudioCard(id, SelectionOptions.Reveal);
-    animateCardInsertion(grid, id, { before });
-    SaveDraft({ autoName: false });
-    Toast('Added a new card. Edit its properties to begin.');
+  // New card and the Add card tile open the picker: Blank (today's New), then card templates.
+  document.getElementById('btn-new-card').addEventListener('click', () =>
+  {
+    StudioUi.cardTemplatesUi.openPicker();
   });
 
   document.getElementById('btn-duplicate-card').addEventListener('click', () => {
@@ -5623,6 +5755,21 @@ async function boot() {
     document.getElementById('draft-status').title = 'Web mode: use Download JSON in the More menu to export';
   }
 
+  // Templates join File > Save before the saved files load, so the draft is restored over them.
+  StudioUi.cardTemplatesUi = InitCardTemplatesUi({
+    state,
+    checkCard: templateCardProblem,
+    pushHistory: PushHistory,
+    saveDraft: SaveDraft,
+    toast: Toast,
+    artLayerIdsFor: def => matchingCustomLayers(def).map(layer => layer.id),
+    artLayers: () => state.artLayers.layers || [],
+    createBlankCard,
+    createCardFromTemplate,
+    downloadJsonFile,
+  });
+  RegisterStudioSaveFile(StudioUi.cardTemplatesUi.saveFile);
+
   await loadFromRepo(state.repoPath);
   state.coreCardIds = state.cards.map((c) => c.id);
   state.coreShape = MeasurePoolShape(state.cards, { rankOf: (c) => state.baselineRanks[c.id] ?? 0, scoring: state.repoScoring });
@@ -5663,6 +5810,7 @@ async function boot() {
       if (Array.isArray(draft.customClasses)) state.customClasses = draft.customClasses;
       if (Array.isArray(draft.customDecks)) state.customDecks = draft.customDecks;
       if (draft.subclassCatalog?.kind === 'ashenspire.subclassCatalog' && Array.isArray(draft.subclassCatalog.lists)) state.subclassCatalog = draft.subclassCatalog;
+      StudioUi.cardTemplatesUi.restoreDraft(draft.templates);
       for (const draftItem of (Array.isArray(draft.editedItems) ? draft.editedItems : [])) {
         if (!draftItem?.key) continue;
         const j = state.items.findIndex((x) => x.key === draftItem.key);
