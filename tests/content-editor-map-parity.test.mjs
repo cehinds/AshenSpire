@@ -22,17 +22,20 @@ function usesNewerOptions(field)
     return NEWER_OPTIONS.some((option) => option in field);
 }
 
+function plainMapFields()
+{
+    return MapFieldsOf(EDITOR_CONFIG, (field) => !usesNewerOptions(field));
+}
+
 test('the baseline covers every map field that uses none of the newer options', () =>
 {
-    const plainFields = MapFieldsOf(EDITOR_CONFIG, (field) => !usesNewerOptions(field));
-    const named = plainFields.map(({ where }) => where);
+    const named = plainMapFields().map(({ where }) => where);
     assert.deepEqual(named.sort(), Object.keys(FIXTURE.drawn).sort());
 });
 
 test('each plain map field draws the same tree as before the newer options', () =>
 {
-    const plainFields = MapFieldsOf(EDITOR_CONFIG, (item) => !usesNewerOptions(item));
-    for (const { where, field } of plainFields)
+    for (const { where, field } of plainMapFields())
     {
         const value = structuredClone(FIXTURE.valuesByType[field.valueType]);
         const drawn = WithMapControl(
