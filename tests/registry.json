@@ -7701,7 +7701,9 @@
         "a savedAt that is not a path is hand work and never throws": true,
         "the Saves panel shows one line on an error and the other panels still draw": true,
         "a JSON edit never redraws the form; only a button click does": true,
-        "a written step whose scope was changed by hand counts as edited by hand": true
+        "a written step whose scope was changed by hand counts as edited by hand": true,
+        "a written step the edit moved past or undid holds Save until it is rewritten or removed": true,
+        "Write step never replaces a step already in the saved file": true
       }
     },
     "tests/content-editor-save.test.mjs": {

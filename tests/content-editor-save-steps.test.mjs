@@ -28,6 +28,9 @@ import {
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 import { installDom } from './helpers/dom.mjs';
+import { FieldProblems } from '../tools/score-studio/contentEditor/formKit/fieldProblems.js';
+import { RunFieldChecks } from '../tools/score-studio/contentEditor/formKit/fieldChecks.js';
+import { SAVE_STEP_CHECK } from '../tools/score-studio/contentEditor/mechanics/saveStepCheck.js';
 
 const FEATURES_FOLDER = 'content/source/features';
 const WARD_FILE = `${FEATURES_FOLDER}/defense/ward.json`;
@@ -251,6 +254,7 @@ function wardPanels()
         store.File(file).Reset(JSON.stringify(readRepoJson(file)));
     }
     const entry = {
+        key: WARD_FILE,
         file: WARD_FILE,
         Read: () => store.Root(WARD_FILE),
     };
@@ -909,6 +913,77 @@ test('a written step whose scope was changed by hand counts as edited by hand', 
         assert.ok(texts.includes(SAVES_TEXT.handEdited));
         assert.ok(!texts.includes(SAVES_TEXT.rewriteButton));
         assert.equal(entry.Read().migrations[0].scope, OTHER_SCOPE);
+    }
+    finally
+    {
+        restore();
+    }
+});
+
+// How many problems hold Save for Ward, as the section's field checks report them.
+function heldProblems(panels, entry)
+{
+    const problems = new FieldProblems();
+    RunFieldChecks({
+        names: panels.config.fieldChecks.filter((name) => name === SAVE_STEP_CHECK),
+        entryValue: entry.Read(),
+        scope: problems.Scope(entry.key),
+        context: {
+            kit: UI_CONFIG.formKit,
+            entryKey: entry.key,
+            sectionId: panels.config.id,
+        },
+    });
+    return problems.Count();
+}
+
+test('a written step the edit moved past or undid holds Save until it is rewritten or removed', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const { panels, entry } = wardPanels();
+        assert.ok(panels.config.fieldChecks.includes(SAVE_STEP_CHECK));
+        moveStacks(entry.Read(), NEW_SAVED_AT);
+        panels.saves.Write(entry);
+        assert.equal(heldProblems(panels, entry), 0);
+        moveStacks(entry.Read(), NEW_SAVED_AT.replace(NEW_NAME, NEW_LABEL));
+        assert.equal(heldProblems(panels, entry), 1);
+        panels.saves.Rewrite(entry);
+        assert.equal(heldProblems(panels, entry), 0);
+        delete entry.Read().model;
+        assert.equal(heldProblems(panels, entry), 1);
+        panels.saves.RemoveStep(entry);
+        assert.equal(heldProblems(panels, entry), 0);
+    }
+    finally
+    {
+        restore();
+    }
+});
+
+test('Write step never replaces a step already in the saved file', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const { panels, entry, store } = wardPanels();
+        const handStep = {
+            from: FIRST_VERSION,
+            to: FIRST_VERSION + 1,
+            scope: SCOPE,
+            ops: [structuredClone(HAND_MAP_VALUE)],
+        };
+        const saved = structuredClone(WARD);
+        saved.migrations = [handStep];
+        store.File(WARD_FILE).Reset(JSON.stringify(saved));
+        moveStacks(entry.Read(), NEW_SAVED_AT);
+        panels.Update();
+        const texts = textsOf(panels.host);
+        assert.ok(texts.includes(SAVES_TEXT.handEdited));
+        assert.ok(!texts.includes(SAVES_TEXT.writeButton));
+        panels.saves.Write(entry);
+        assert.deepEqual(entry.Read().migrations, [handStep]);
     }
     finally
     {

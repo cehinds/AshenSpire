@@ -11,6 +11,7 @@ import {
     ResolvedModel,
     StepForChange,
 } from './modelChange.js';
+import { RegisterSaveStepChecker } from './saveStepCheck.js';
 import { WrittenSteps } from './writtenSteps.js';
 
 const OP_KEY = 'op';
@@ -19,6 +20,11 @@ const REWRITE_ACTION = 'rewrite';
 const REMOVE_ACTION = 'removeStep';
 const NEEDS_STEP_KEY = 'needsStep';
 const STEP_UNDONE_KEY = 'stepUndone';
+const WRITTEN_KEY = 'written';
+const REWRITTEN_KEY = 'rewritten';
+const REMOVED_KEY = 'removed';
+const STALE_STEP_KEY = 'staleStep';
+const MIGRATIONS_PATH = 'migrations';
 
 export class SavesPanel
 {
@@ -31,6 +37,7 @@ export class SavesPanel
         this.words = panels.ui.mechanics.saves;
         this.choices = {};
         this.writtenSteps = new WrittenSteps();
+        RegisterSaveStepChecker(this.config.id, (entryKey) => this.StepProblems(entryKey));
     }
 
     Words(key, words = {})
@@ -198,6 +205,10 @@ export class SavesPanel
         const context = this.WrittenContext(entry, feature, change);
         if (!this.writtenSteps.Has(context))
         {
+            if (this.writtenSteps.CurrentStep(context))
+            {
+                return [this.panels.Line(this.Words('handEdited'))];
+            }
             return this.NeedsStep(change, feature)
                 ? this.NoticeLines(feature, change, this.Action(WRITE_ACTION, entry))
                 : [];
@@ -213,6 +224,29 @@ export class SavesPanel
         }
         return this.writtenSteps.Stale(context)
             ? this.NoticeLines(feature, change, this.Action(REWRITE_ACTION, entry))
+            : [];
+    }
+
+    // A written, untouched step the edit has moved past or undone; Save holds until it is fixed.
+    StepProblems(entryKey)
+    {
+        const entry = this.panels.section.entries.find((found) => found.key === entryKey);
+        if (!entry?.file)
+        {
+            return [];
+        }
+        const feature = entry.Read();
+        const change = this.Change(entry, feature);
+        const context = this.WrittenContext(entry, feature, change);
+        const stale = this.writtenSteps.Untouched(context)
+            && (!change.changed || this.writtenSteps.Stale(context));
+        return stale
+            ? [
+                {
+                    path: MIGRATIONS_PATH,
+                    message: this.Words(STALE_STEP_KEY),
+                },
+            ]
             : [];
     }
 
@@ -256,6 +290,10 @@ export class SavesPanel
         const feature = entry.Read();
         const change = this.Change(entry, feature);
         const step = apply(this.WrittenContext(entry, feature, change));
+        if (!step)
+        {
+            return;
+        }
         this.store.MarkChanged(entry.file);
         this.panels.message = this.Words(messageKey, step);
         // Only a click redraws the form, so an open JSON view holds the step before its next edit.
@@ -264,17 +302,17 @@ export class SavesPanel
 
     Write(entry)
     {
-        this.Apply(entry, (context) => this.writtenSteps.Write(context), 'written');
+        this.Apply(entry, (context) => this.writtenSteps.Write(context), WRITTEN_KEY);
     }
 
     Rewrite(entry)
     {
-        this.Apply(entry, (context) => this.writtenSteps.Write(context), 'rewritten');
+        this.Apply(entry, (context) => this.writtenSteps.Write(context), REWRITTEN_KEY);
     }
 
     RemoveStep(entry)
     {
-        this.Apply(entry, (context) => this.writtenSteps.Remove(context), 'removed');
+        this.Apply(entry, (context) => this.writtenSteps.Remove(context), REMOVED_KEY);
     }
 
     // A broken feature file shows one line here and never takes the other panels down with it.

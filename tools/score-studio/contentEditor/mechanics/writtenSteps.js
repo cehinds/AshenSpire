@@ -75,11 +75,16 @@ export class WrittenSteps
             && !sameJson(context.change.ops, this.generated.get(this.Key(context)).ops);
     }
 
-    // Writes the current edit's step, whole, in place of any step with the same from and to.
+    // Writes the current edit's step, whole. It replaces only a step this session wrote, never
+    // one already in the file, whether saved or typed by hand.
     Write(context)
     {
         const { feature, change, templates, scope } = context;
         const step = StepForChange(change, scope);
+        if (!this.Has(context) && this.CurrentStep(context))
+        {
+            return null;
+        }
         WriteStep(feature, step, templates);
         this.Record(context, step);
         return step;

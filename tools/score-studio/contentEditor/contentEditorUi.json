@@ -244,7 +244,8 @@
         "stepUndone": "The edit was undone. This step is no longer needed.",
         "removeStepButton": "Remove step",
         "removeStepButtonTitle": "Take the step out and put the model version back. Save writes it.",
-        "removed": "Removed step {from} to {to}."
+        "removed": "Removed step {from} to {to}.",
+        "staleStep": "The save step no longer matches this edit. Rewrite or remove it before saving."
       },
       "choices": {
         "rename": "Rename",
