@@ -7033,6 +7033,8 @@
       "on": true,
       "tests": {
         "option sources read fixed lists, file ids, a section and keys inside the entry": true,
+        "an object source lists its keys but never a $ metadata key": true,
+        "an any source joins the options of its members in order, once each": true,
         "problems sit at a path, show under their parent, and a field fix clears them": true,
         "leaving a form drops refused typing but keeps a wrong stored value": true,
         "slots mark the control red and list messages on the line under the field": true,
@@ -7092,7 +7094,14 @@
         "Remove names the features that need this one": true,
         "a list part draws one row per item and is never overwritten by a non-list": true,
         "drawing a rule with no steps leaves the rule unchanged": true,
-        "a folder section source lists the ids of its open files in path order": true
+        "a folder section source lists the ids of its open files in path order": true,
+        "the feature-id source lists the features of every family folder": true,
+        "a feature may need one from another family; its own unsaved edit counts once": true,
+        "a quantity setting picks from the methods.json quantities, never its note": true,
+        "every Mechanics family section is the template plus its own id, label and folder": true,
+        "a rule number takes a {derived.x} token of the entry as well as {values.x}": true,
+        "New refuses an id that another family already uses": true,
+        "Remove refuses a feature that another family needs": true
       }
     },
     "tests/content-editor-new-file.test.mjs": {
