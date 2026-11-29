@@ -504,7 +504,7 @@ function familyStore()
 test('a feature may need one from another family; its own unsaved edit counts once', () =>
 {
     const store = familyStore();
-    const ownFolder = `${FEATURES_FOLDER}/modifiers`;
+    const ownFolder = `${FEATURES_FOLDER}/${MODIFIERS_FAMILY}`;
     const ownFeatures = store.FolderValues(ownFolder).map((feature) => structuredClone(feature));
     const [edited] = ownFeatures;
     edited.requires = [WARD.id];
@@ -573,7 +573,7 @@ test('every Mechanics family section is the template plus its own id, label and 
 
 test('a rule number takes a {derived.x} token of the entry as well as {values.x}', () =>
 {
-    const fireVulnerable = readRepoJson(`${FEATURES_FOLDER}/modifiers/fireVulnerable.json`);
+    const fireVulnerable = readRepoJson(`${FEATURES_FOLDER}/${MODIFIERS_FAMILY}/fireVulnerable.json`);
     const numberField = RULES_FIELD.paramInputs.number;
     const [derivedKey] = Object.keys(fireVulnerable.derived);
     const [valueKey] = Object.keys(fireVulnerable.values);
