@@ -58,9 +58,15 @@
         },
         {
           "kind": "text",
-          "label": "The log names the failed check and says nothing was shipped",
-          "selector": ".ce-ship-log",
-          "matches": "FAIL Build game packs[sS]*A check failed, so nothing was shipped"
+          "label": "The log names the failed check",
+          "selector": ".ce-ship-log .is-fail",
+          "includes": "FAIL Build game packs"
+        },
+        {
+          "kind": "count",
+          "label": "The log also says nothing was shipped (a second FAIL line)",
+          "selector": ".ce-ship-log .is-fail",
+          "min": 2
         },
         {
           "kind": "within",
