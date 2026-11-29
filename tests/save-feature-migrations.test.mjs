@@ -417,3 +417,96 @@ test('a rename never overwrites a value already at its target', () =>
         MigrationProblemCodes.renameTargetTaken,
     );
 });
+
+function deepFreeze(value)
+{
+    if (value !== null && typeof value === 'object')
+    {
+        Object.values(value).forEach(deepFreeze);
+        Object.freeze(value);
+    }
+    return value;
+}
+
+function runWithSnapshots(snapshot)
+{
+    return {
+        combatEntered: {
+            snapshot: structuredClone(snapshot),
+        },
+        combatPendingOutcome: {
+            snapshot: structuredClone(snapshot),
+        },
+    };
+}
+
+function routingOf(snapshot)
+{
+    return CASES.routingPath.reduce((value, key) => value?.[key], snapshot);
+}
+
+test('a fight-scope step runs its ops in order on each saved snapshot', () =>
+{
+    const { catalog, problems } = buildCatalog(CASES.wardRoutingStep);
+    assert.deepEqual(problems.filter(entry => MIGRATION_CODES.has(entry.code)), []);
+    deepFreeze(catalog);
+    for (const entry of CASES.routingCases)
+    {
+        const run = runWithSnapshots(entry.before);
+        MigrateRunFeatures(run, catalog);
+        const entered = run.combatEntered.snapshot;
+        const pending = run.combatPendingOutcome.snapshot;
+        for (const snapshot of [entered, pending])
+        {
+            assert.deepEqual(
+                snapshot,
+                entry.after,
+                entry.name,
+            );
+        }
+        assert.notEqual(
+            entered.fixCoreRules.ward,
+            pending.fixCoreRules.ward,
+            entry.name,
+        );
+        assert.equal(
+            Object.isFrozen(entered.fixCoreRules.ward),
+            false,
+            entry.name,
+        );
+    }
+});
+
+test('a step with fighter scope never reaches the saved fight root', () =>
+{
+    const fighterStep = structuredClone(CASES.wardRoutingStep);
+    fighterStep.migrations[0].scope = CASES.fighterScope;
+    const { catalog } = buildCatalog(fighterStep);
+    const blockFirst = CASES.routingCases[1].before;
+    const run = runWithSnapshots(blockFirst);
+    MigrateRunFeatures(run, catalog);
+    assert.deepEqual(run.combatEntered.snapshot, blockFirst);
+});
+
+test('a saved fight with old Ward routing steps up, plays a turn and re-saves stamped', () =>
+{
+    const storage = savedWardFight();
+    const stored = JSON.parse(savedBytes(storage));
+    stored.combatEntered.snapshot.fixCoreRules.ward.routing = CASES.oldRouting;
+    storage.setItem(RUN_SLOT_KEY, JSON.stringify(stored));
+    const { catalog } = buildCatalog(CASES.wardRoutingStep);
+    const manager = createSaveManager(storage, {
+        featureCatalog: catalog,
+    });
+    const loaded = manager.loadRun(coreRegistries);
+    assert.ok(loaded, manager.runStatus().reason);
+    assert.equal(routingOf(loaded.combatEntered.snapshot), CASES.newRouting);
+    assert.equal(upgradeNotes(manager).length, 1);
+    const { phaseBefore, eventTypes } = playOneTurn(loaded);
+    assert.equal(phaseBefore, PLAYER_PHASE);
+    assert.ok(eventTypes.includes(TURN_END_EVENT));
+    manager.saveRun(loaded, createRng(loaded.seed, loaded.streamCounters));
+    assert.deepEqual(JSON.parse(savedBytes(storage))[VERSIONS_KEY], {
+        [FEATURE_ID]: CASES.wardRoutingStep.modelVersion,
+    });
+});

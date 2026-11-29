@@ -50,7 +50,12 @@
     "hint": "The order a hit meets each damage stage. Each stage is a method from methods.json."
   },
   "migrations": {
-    "$note": "How old saves follow a feature whose saved model changed. A feature lists steps from one modelVersion to the next; each op names the settings it needs. Paths are on a saved fighter, with the feature's own fields filled, such as {statusId}.",
+    "$note": "How old saves follow a feature whose saved model changed. A feature lists steps from one modelVersion to the next; each op names the settings it needs. A step's scope says where its paths start: each saved fighter, or the saved fight itself. Paths have the feature's own fields filled, such as {statusId}.",
+    "scopes": [
+      "fighter",
+      "fight"
+    ],
+    "defaultScope": "fighter",
     "ops": {
       "addField": [
         "path",
@@ -88,6 +93,7 @@
     "migrationPastModel": "Step {index} goes to version {to}, past this feature's modelVersion {modelVersion}.",
     "unknownMigrationOp": "{op} is not a save step.",
     "missingMigrationParam": "This save step needs a value for {name}.",
+    "unknownMigrationScope": "{scope} is not a save step scope.",
     "savedVersionNewer": "This save holds {feature} version {saved}, newer than this build's {current}.",
     "missingMigrationStep": "No step takes {feature} from version {from} to {to}.",
     "badSavedValue": "The saved {path} of {feature} does not fit its model.",
