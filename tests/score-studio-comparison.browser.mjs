@@ -6,8 +6,11 @@ import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { serve } from '../tools/serve.mjs';
+import { RouteStudioPatches } from './helpers/score-studio-route-patch.mjs';
 import { scoring } from '../src/content/generated/scoring.js';
 import { GenerateSubclassCatalog } from '../src/model/subclassCardGenerator.js';
+// Test-only access to module bindings, appended to the module that boots the page.
+const comparisonPatches = [{ find: '\nboot()\n', append: `globalThis.__comparisonQa={capture:()=>JSON.parse(SnapshotState()),measure:(id)=>{const card=state.cards.find(row=>row.id===id),face=WithRebalancePreviewRegistry(()=>CardDefToFace(Clone(card),state.scoring)),raw=ScoreCard(face,state.scoring).raw;return {damage:face.dmg,cp:CombatPower(raw,card.rarity,state.scoring),rank:RankOf(CombatPower(raw,card.rarity,state.scoring),state.scoring)};},seed:(id)=>{state.baselineRanks[id]=3;(state.scoring.overrides ||= {})[id]={rank:4,rarity:'common'};}};` }];
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 // Browser plugin not available; use private Playwright contexts with shipped weights.
 const targetRank = 3;
@@ -29,10 +32,7 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     // Test instrumentation is served only to this private context; production source stays private.
-    await page.route('**/tools/score-studio/studio.js', async route => {
-      const response = await route.fetch();
-      await route.fulfill({ response, body: `${await response.text()}\nglobalThis.__comparisonQa={capture:()=>JSON.parse(snapshotState()),measure:(id)=>{const card=state.cards.find(row=>row.id===id),face=withRebalancePreviewRegistry(()=>cardDefToFace(clone(card),state.scoring)),raw=ScoreCard(face,state.scoring).raw;return {damage:face.dmg,cp:CombatPower(raw,card.rarity,state.scoring),rank:RankOf(CombatPower(raw,card.rarity,state.scoring),state.scoring)};},seed:(id)=>{state.baselineRanks[id]=3;(state.scoring.overrides ||= {})[id]={rank:4,rarity:'common'};}};` });
-    });
+    await RouteStudioPatches(page, comparisonPatches);
     await page.addInitScript(({ scoring, cards }) => localStorage.setItem('ashenspire:scoreStudioDraft:v1', JSON.stringify({ scoring, customCards: cards })), { scoring, cards });
     await page.goto(`${server.url}tools/score-studio/`, { waitUntil: 'domcontentloaded' });
     await page.locator('[data-card-id="subclass.qa.compact-a"]').waitFor({ timeout: 120000 });
@@ -114,10 +114,7 @@ try {
   const catalog = GenerateSubclassCatalog({ subclassIds: ['bloodletter'], seed: 'delete-regression' }, { scoring });
   assert.equal(catalog.cards.length, 15);
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  await page.route('**/tools/score-studio/studio.js', async route => {
-    const response = await route.fetch();
-    await route.fulfill({ response, body: `${await response.text()}\nglobalThis.__comparisonQa={capture:()=>JSON.parse(snapshotState()),measure:(id)=>{const card=state.cards.find(row=>row.id===id),face=withRebalancePreviewRegistry(()=>cardDefToFace(clone(card),state.scoring)),raw=ScoreCard(face,state.scoring).raw;return {damage:face.dmg,cp:CombatPower(raw,card.rarity,state.scoring),rank:RankOf(CombatPower(raw,card.rarity,state.scoring),state.scoring)};},seed:(id)=>{state.baselineRanks[id]=3;(state.scoring.overrides ||= {})[id]={rank:4,rarity:'common'};}};` });
-  });
+  await RouteStudioPatches(page, comparisonPatches);
   await page.goto(`${server.url}tools/score-studio/`);
   await page.locator('.studio-card-tile').first().waitFor({ timeout: 120000 });
   await page.locator('#input-subclass-catalog').setInputFiles({ name: 'bloodletter.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(catalog)) });
