@@ -1,0 +1,30 @@
+{
+  "$note": "Saved-run edits the old-run policy tests apply before a load.",
+  "oldAdvanceCost": 2,
+  "oldCadenceMilestone": {
+    "level": 2,
+    "milestone": {
+      "veteran": true,
+      "skillXpPaid": false,
+      "grants": {
+        "cards": {
+          "state": "pending"
+        },
+        "feat": {
+          "state": "pending"
+        }
+      }
+    }
+  },
+  "levelRewards": {
+    "$note": "A run saved at level 7 under a class bonus every 2 levels; every 3 pays fewer points.",
+    "level": 7,
+    "savedEvery": 2,
+    "changedEvery": 3
+  },
+  "brokenPolicy": {
+    "repinOldRuns": "yes",
+    "unknownGroup": "later",
+    "badChoice": "later"
+  }
+}

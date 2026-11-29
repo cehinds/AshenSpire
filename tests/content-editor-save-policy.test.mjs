@@ -12,6 +12,8 @@ import {
     ProblemSlots,
 } from '../tools/score-studio/contentEditor/formKit/fieldProblems.js';
 import { SourceOptions } from '../tools/score-studio/contentEditor/formKit/optionSource.js';
+import { RunFieldChecks } from '../tools/score-studio/contentEditor/formKit/fieldChecks.js';
+import '../tools/score-studio/contentEditor/formKit/saveUpgradesCheck.js';
 import { REPIN_RULE_GROUP_IDS } from '../src/model/runRuleCopies.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
@@ -143,4 +145,22 @@ test('a stored choice the file does not list is shown and flagged', () =>
         const path = `${LINES_FIELD.path}.${RANGE_GROUP}.onLoad`;
         assert.equal(context.problems.At(path).length, 1);
     });
+});
+
+test("the Saves check puts a policy mistake on its field in the file's own words", () =>
+{
+    const policy = readRepoJson(POLICY_FILE);
+    policy.ruleGroups[RANGE_GROUP].onLoad = STALE_CHOICE;
+    const scope = new FieldProblems().Scope(SECTION_ID);
+    RunFieldChecks({
+        names: SECTION.fieldChecks,
+        entryValue: policy,
+        scope,
+        context: { kit: UI_CONFIG.formKit },
+    });
+    const path = `${LINES_FIELD.path}.${RANGE_GROUP}.onLoad`;
+    const [found] = scope.At(path);
+    assert.ok(found);
+    assert.ok(found.message.includes(STALE_CHOICE));
+    assert.ok(found.message.includes(RANGE_GROUP));
 });
