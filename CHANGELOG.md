@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Design choices in Score Studio** ([#PR](https://github.com/cehinds/AshenSpire/pull/PR), `<stamp>`). The Game content tab has a Design choices section: View Deck can show a card's own stance bonus, and reward picks can confirm in a window or inline. Defaults are unchanged.
+- **Design choices in Score Studio** ([#3154](https://github.com/cehinds/AshenSpire/pull/3154), `0.7.5.311`). The Game content tab has a Design choices section: View Deck can show a card's own stance bonus, and reward picks can confirm in a window or inline. Defaults are unchanged.
 - **One cost field in Score Studio** ([#3145](https://github.com/cehinds/AshenSpire/pull/3145), `0.7.5.311`). The Content tab card form edits one SP Cost, which sets both the card's stamina cost and its cost.
 - **Damage over time statuses get feature files** ([#3138](https://github.com/cehinds/AshenSpire/pull/3138), `0.7.5.311`). Burn, Venom, both Blights and Regen each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
 - **Card costs follow Score Studio** ([#3143](https://github.com/cehinds/AshenSpire/pull/3143), `0.7.5.309`). Ironbreaker and Rallying Roar list cost 2 in their card data, matching the SP Score Studio shows and the game charges.
