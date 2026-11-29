@@ -6876,8 +6876,12 @@
         "the shipped defense features build with no blocking mistakes": true,
         "Try it shows a changed value filled into the engine parts": true,
         "a bad token is a blocking mistake on the rules; a switched-off need only warns": true,
+        "a missing template blocks Save on the feature that extends it": true,
+        "a build that throws blocks Save on every feature": true,
         "New refuses a bad or taken id and makes a file from a template": true,
         "Remove names the features that need this one": true,
+        "a list part draws one row per item and is never overwritten by a non-list": true,
+        "drawing a rule with no steps leaves the rule unchanged": true,
         "a folder section source lists the ids of its open files in path order": true
       }
     },
@@ -6900,6 +6904,7 @@
         "text that is not JSON is refused and the file is left alone": true,
         "a save writes LF line endings and one trailing newline": true,
         "a save based on empty text creates a missing file, and only then": true,
+        "a new file in a missing editable folder makes the folder": true,
         "a folder list shows only editable JSON and skips generated files": true,
         "the API answers only with --editor-write on a local request": true,
         "a save must come from the Studio, pass the path guard and fit the size limit": true,
