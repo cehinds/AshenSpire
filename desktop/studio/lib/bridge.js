@@ -60,16 +60,30 @@ function CurrentOf(session)
   return { version, commit, channel };
 }
 
+// The kept-files note outlives the restart: it is handed over once, by the next getInfo.
+function TakeLastUpdate(session)
+{
+  const lastUpdate = session.settings.lastUpdate || null;
+  if (lastUpdate)
+  {
+    session.settings.lastUpdate = null;
+    Save(session);
+  }
+  return lastUpdate;
+}
+
 function GetInfo(session)
 {
   return {
     ...CurrentOf(session),
     channel: session.settings.channel,
+    installedChannel: session.settings.installed.channel,
     channels: session.config.channels.map(({ id, label }) => ({ id, label })),
     mode: session.settings.mode,
     repoFolder: session.settings.repoFolder,
     workspaceFolder: session.paths.workspace,
     shellVersion: session.config.shellVersion,
+    lastUpdate: TakeLastUpdate(session),
   };
 }
 
@@ -118,6 +132,7 @@ function MergeAndRecord(session, manifest, prepared)
     newFiles: prepared.fileList,
     newSnapshotDir: prepared.snapshotDir,
     ignore: session.config.workspace.ignore,
+    backupPrefix: session.config.desktop.mergeBackupPrefix,
   });
   session.settings.channel = manifest.channel;
   session.settings.installed =
@@ -141,34 +156,74 @@ async function InstallerFallback(session, channel)
   return { ok: false, kept: [], message: 'This build needs a newer app. The installer is opening.' };
 }
 
-async function ApplyUpdate(session, channel)
+function FailedUpdate(message)
 {
-  const check = await CheckForUpdate(session, channel);
-  if (check.status === 'error')
-  {
-    return { ok: false, kept: [], message: check.message };
-  }
-  if (check.status === 'shell-required')
-  {
-    return InstallerFallback(session, channel);
-  }
-  if (check.status === 'current')
-  {
-    return { ok: true, kept: [], message: 'Already up to date.' };
-  }
-  const fetched = await Updater.FetchManifest(session.config, channel);
+  return { ok: false, kept: [], message };
+}
+
+async function InstallPrepared(session, manifest)
+{
   const prepared = await Updater.PrepareSnapshot({
     config: session.config,
-    manifest: fetched.manifest,
+    manifest,
     snapshotsDir: session.paths.snapshots,
+    installedSnapshotDir: InstalledSnapshotDir(session),
   });
   if (prepared.status !== 'ok')
   {
-    return { ok: false, kept: [], message: prepared.message };
+    return FailedUpdate(prepared.message);
   }
-  const merged = MergeAndRecord(session, fetched.manifest, prepared);
+  const merged = MergeAndRecord(session, manifest, prepared);
+  session.settings.lastUpdate =
+  {
+    kept: merged.kept,
+    version: manifest.version,
+    channel: manifest.channel,
+  };
+  Save(session);
   await session.restart();
-  return { ok: true, kept: merged.kept, message: `Updated to ${fetched.manifest.version}.` };
+  return { ok: true, kept: merged.kept, message: `Updated to ${manifest.version}.` };
+}
+
+// One manifest is read and used for both the comparison and the install.
+async function ApplyUpdateUnguarded(session, channel)
+{
+  if (!IsChannel(session, channel))
+  {
+    return FailedUpdate(`Unknown channel: ${channel}`);
+  }
+  const fetched = await Updater.FetchManifest(session.config, channel);
+  if (fetched.status !== 'ok')
+  {
+    return FailedUpdate(fetched.message);
+  }
+  const status = Updater.CompareManifest({
+    installed: session.settings.installed,
+    manifest: fetched.manifest,
+    channel,
+    shellVersion: session.config.shellVersion,
+  });
+  if (status === 'shell-required')
+  {
+    return InstallerFallback(session, channel);
+  }
+  if (status === 'current')
+  {
+    return FailedUpdate('Up to date.');
+  }
+  return InstallPrepared(session, fetched.manifest);
+}
+
+async function ApplyUpdate(session, channel)
+{
+  try
+  {
+    return await ApplyUpdateUnguarded(session, channel);
+  }
+  catch (error)
+  {
+    return FailedUpdate(`The update did not install: ${error.message}`);
+  }
 }
 
 function SetChannel(session, channel)
@@ -195,8 +250,13 @@ async function ChooseRepoFolder(session)
   {
     return { ok: false, repoFolder: current, message: 'That folder is not an AshenSpire checkout.' };
   }
+  const changed = folder !== current;
   session.settings.repoFolder = folder;
   Save(session);
+  if (changed && session.settings.mode === FOLDER_KEYS.repo)
+  {
+    await session.restart();
+  }
   return { ok: true, repoFolder: folder, message: '' };
 }
 

@@ -6,6 +6,10 @@ const path = require('node:path');
 
 const HASH_ALGORITHM = 'sha256';
 const PARENT_SEGMENT = '..';
+const EMPTY_SEGMENT = '';
+const BACKSLASH = '\\';
+const PATH_SEPARATOR = '/';
+const DRIVE_PATTERN = /^[A-Za-z]:/;
 
 function FilesOf(fileList)
 {
@@ -30,10 +34,19 @@ function IsIgnored(relativePath, ignore)
   return (ignore || []).some((prefix) => relativePath.startsWith(prefix));
 }
 
+// A snapshot path is relative, uses only `/`, and has no empty or `..` segment.
 function IsSafePath(relativePath)
 {
-  const segments = relativePath.split('/');
-  return !path.isAbsolute(relativePath) && !segments.includes(PARENT_SEGMENT);
+  if (typeof relativePath !== 'string' || relativePath.includes(BACKSLASH))
+  {
+    return false;
+  }
+  if (path.isAbsolute(relativePath) || DRIVE_PATTERN.test(relativePath))
+  {
+    return false;
+  }
+  const segments = relativePath.split(PATH_SEPARATOR);
+  return !segments.includes(PARENT_SEGMENT) && !segments.includes(EMPTY_SEGMENT);
 }
 
 function IsManaged(relativePath, ignore)
@@ -41,10 +54,10 @@ function IsManaged(relativePath, ignore)
   return IsSafePath(relativePath) && !IsIgnored(relativePath, ignore);
 }
 
-function CopyInto(sourceFile, targetFile)
+function CopyInto(sourceFile, targetFile, fileSystem = fs)
 {
   fs.mkdirSync(path.dirname(targetFile), { recursive: true });
-  fs.copyFileSync(sourceFile, targetFile);
+  fileSystem.copyFileSync(sourceFile, targetFile);
 }
 
 function SeedWorkspace(snapshotDir, fileList, workspaceDir)
@@ -58,83 +71,233 @@ function SeedWorkspace(snapshotDir, fileList, workspaceDir)
   return copied;
 }
 
-function MergeRemoved(context, relativePath)
+const ACTION = { copy: 'copy', remove: 'remove', keep: 'keep' };
+const BUCKET = { replaced: 'replaced', added: 'added', kept: 'kept', deleted: 'deleted' };
+
+function PlanRemoved(context, relativePath)
 {
-  const workspaceFile = path.join(context.workspaceDir, relativePath);
-  const workspaceHash = HashFile(workspaceFile);
+  const workspaceHash = HashFile(path.join(context.workspaceDir, relativePath));
   if (!workspaceHash)
   {
-    return;
+    return null;
   }
-  if (workspaceHash === context.oldFiles[relativePath])
-  {
-    fs.rmSync(workspaceFile, { force: true });
-    context.result.deleted.push(relativePath);
-    return;
-  }
-  context.result.kept.push(relativePath);
+  const isUnedited = workspaceHash === context.oldFiles[relativePath];
+  return {
+    relativePath,
+    action: isUnedited ? ACTION.remove : ACTION.keep,
+    bucket: isUnedited ? BUCKET.deleted : BUCKET.kept,
+  };
 }
 
-function MergePresent(context, relativePath)
+function PlanPresent(context, relativePath)
 {
-  const workspaceFile = path.join(context.workspaceDir, relativePath);
-  const sourceFile = path.join(context.newSnapshotDir, relativePath);
-  const workspaceHash = HashFile(workspaceFile);
+  const workspaceHash = HashFile(path.join(context.workspaceDir, relativePath));
   if (!workspaceHash)
   {
-    CopyInto(sourceFile, workspaceFile);
-    context.result.added.push(relativePath);
-    return;
+    return { relativePath, action: ACTION.copy, bucket: BUCKET.added };
   }
   if (workspaceHash === context.newFiles[relativePath])
   {
-    return;
+    return null;
   }
   if (workspaceHash === context.oldFiles[relativePath])
   {
-    CopyInto(sourceFile, workspaceFile);
-    context.result.replaced.push(relativePath);
+    return { relativePath, action: ACTION.copy, bucket: BUCKET.replaced };
+  }
+  return { relativePath, action: ACTION.keep, bucket: BUCKET.kept };
+}
+
+function PlanMerge(context)
+{
+  const { oldFiles, newFiles, ignore } = context;
+  const paths = new Set([...Object.keys(oldFiles), ...Object.keys(newFiles)]);
+  const plan = [];
+  paths.forEach((relativePath) =>
+  {
+    if (!IsManaged(relativePath, ignore))
+    {
+      return;
+    }
+    const planOne = relativePath in newFiles ? PlanPresent : PlanRemoved;
+    const step = planOne(context, relativePath);
+    if (step)
+    {
+      plan.push(step);
+    }
+  });
+  return plan;
+}
+
+function IsFile(file)
+{
+  try
+  {
+    return fs.statSync(file).isFile();
+  }
+  catch
+  {
+    return false;
+  }
+}
+
+// A file where a folder must go (or the reverse) is found before anything is written.
+function CheckCopyStep(context, step)
+{
+  const target = path.join(context.workspaceDir, step.relativePath);
+  if (!IsFile(path.join(context.newSnapshotDir, step.relativePath)))
+  {
+    throw new Error(`The update has no file ${step.relativePath}.`);
+  }
+  if (fs.existsSync(target) && !IsFile(target))
+  {
+    throw new Error(`${step.relativePath} is a folder in your workspace.`);
+  }
+  CheckParentFolders(context.workspaceDir, target);
+}
+
+function CheckParentFolders(workspaceDir, target)
+{
+  for (let folder = path.dirname(target); folder !== workspaceDir; folder = path.dirname(folder))
+  {
+    if (fs.existsSync(folder) && !fs.statSync(folder).isDirectory())
+    {
+      throw new Error(`${path.relative(workspaceDir, folder)} is a file in your workspace.`);
+    }
+  }
+}
+
+function TopMissingFolder(workspaceDir, target)
+{
+  let missing = '';
+  for (let folder = path.dirname(target); !fs.existsSync(folder); folder = path.dirname(folder))
+  {
+    missing = folder;
+    if (folder === workspaceDir)
+    {
+      break;
+    }
+  }
+  return missing;
+}
+
+function BackupFile(context, relativePath)
+{
+  const source = path.join(context.workspaceDir, relativePath);
+  if (!fs.existsSync(source))
+  {
+    return false;
+  }
+  CopyInto(source, path.join(context.backupDir, relativePath), fs);
+  return true;
+}
+
+function ApplyStep(context, step, journal)
+{
+  const target = path.join(context.workspaceDir, step.relativePath);
+  const entry = { relativePath: step.relativePath, hadOld: false, createdFolder: '' };
+  journal.push(entry);
+  entry.hadOld = BackupFile(context, step.relativePath);
+  if (step.action === ACTION.remove)
+  {
+    fs.rmSync(target, { force: true });
     return;
   }
-  context.result.kept.push(relativePath);
+  entry.createdFolder = TopMissingFolder(context.workspaceDir, target);
+  CopyInto(path.join(context.newSnapshotDir, step.relativePath), target, context.fileSystem);
+}
+
+function Rollback(context, journal)
+{
+  [...journal].reverse().forEach((entry) =>
+  {
+    const target = path.join(context.workspaceDir, entry.relativePath);
+    if (entry.createdFolder)
+    {
+      fs.rmSync(entry.createdFolder, { recursive: true, force: true });
+    }
+    if (entry.hadOld)
+    {
+      CopyInto(path.join(context.backupDir, entry.relativePath), target, fs);
+      return;
+    }
+    fs.rmSync(target, { force: true });
+  });
 }
 
 function MergeSnapshot(options)
 {
-  const oldFiles = FilesOf(options.oldFiles);
-  const newFiles = FilesOf(options.newFiles);
-  const result =
+  const context =
   {
-    replaced: [],
-    added: [],
-    kept: [],
-    deleted: [],
+    ...options,
+    oldFiles: FilesOf(options.oldFiles),
+    newFiles: FilesOf(options.newFiles),
+    fileSystem: options.fileSystem || fs,
   };
-  const context = { ...options, oldFiles, newFiles, result };
-  const paths = new Set([...Object.keys(oldFiles), ...Object.keys(newFiles)]);
-  paths.forEach((relativePath) =>
+  context.backupDir = path.join(
+    path.dirname(options.workspaceDir),
+    `${options.backupPrefix}${Date.now()}`,
+  );
+  const plan = PlanMerge(context);
+  const copies = plan.filter((step) => step.action === ACTION.copy);
+  copies.forEach((step) => CheckCopyStep(context, step));
+  const journal = [];
+  try
   {
-    if (!IsManaged(relativePath, options.ignore))
+    plan.filter((step) => step.action !== ACTION.keep).forEach((step) =>
     {
-      return;
-    }
-    const merge = relativePath in newFiles ? MergePresent : MergeRemoved;
-    merge(context, relativePath);
-  });
+      ApplyStep(context, step, journal);
+    });
+  }
+  catch (error)
+  {
+    Rollback(context, journal);
+    throw error;
+  }
+  finally
+  {
+    fs.rmSync(context.backupDir, { recursive: true, force: true });
+  }
+  const result = { replaced: [], added: [], kept: [], deleted: [] };
+  plan.forEach((step) => result[step.bucket].push(step.relativePath));
   return result;
 }
 
+// Every file under the workspace, skipping ignored folders without walking into them.
+function ListWorkspaceFiles(workspaceDir, ignore, relativeDir = '')
+{
+  const found = [];
+  const entries = fs.readdirSync(path.join(workspaceDir, relativeDir), { withFileTypes: true });
+  entries.forEach((entry) =>
+  {
+    const relativePath = relativeDir ? `${relativeDir}/${entry.name}` : entry.name;
+    if (!entry.isDirectory())
+    {
+      found.push(relativePath);
+      return;
+    }
+    if (!IsIgnored(`${relativePath}/`, ignore))
+    {
+      found.push(...ListWorkspaceFiles(workspaceDir, ignore, relativePath));
+    }
+  });
+  return found;
+}
+
+function IsEdited(workspaceDir, files, relativePath)
+{
+  const workspaceHash = HashFile(path.join(workspaceDir, relativePath));
+  return workspaceHash !== '' && workspaceHash !== files[relativePath];
+}
+
+// Edited base files, and files the workspace has that the base list never had.
 function ChangedFiles(workspaceDir, baseFiles, ignore)
 {
   const files = FilesOf(baseFiles);
-  return Object.keys(files).filter((relativePath) =>
+  const present = new Set(ListWorkspaceFiles(workspaceDir, ignore));
+  const candidates = new Set([...Object.keys(files), ...present]);
+  return [...candidates].filter((relativePath) =>
   {
-    if (!IsManaged(relativePath, ignore))
-    {
-      return false;
-    }
-    const workspaceHash = HashFile(path.join(workspaceDir, relativePath));
-    return workspaceHash !== '' && workspaceHash !== files[relativePath];
+    return IsManaged(relativePath, ignore) && IsEdited(workspaceDir, files, relativePath);
   });
 }
 
@@ -200,6 +363,7 @@ module.exports = {
   CopyEditsToRepo,
   HashFile,
   IsRepoFolder,
+  IsSafePath,
   ListSnapshotFiles,
   MergeSnapshot,
   SeedWorkspace,

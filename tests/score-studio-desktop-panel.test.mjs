@@ -56,6 +56,9 @@ test('kept summary: nothing kept shows nothing, else count and paths on hover', 
 test('version, channel, repo folder and copy button come from getInfo', () =>
 {
     assert.equal(VersionLabel(info), '0.7.5.315 · dev');
+    const reselected = { ...info, channel: 'test', installedChannel: 'dev' };
+    assert.equal(VersionLabel(reselected), '0.7.5.315 · dev', 'label shows the installed channel');
+    assert.equal(ChannelOptions(reselected).find((option) => option.selected)?.value, 'test');
     assert.equal(VersionHover(info), 'Commit abc1234');
     assert.deepEqual(
         ChannelOptions(info),

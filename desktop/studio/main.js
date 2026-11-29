@@ -87,23 +87,33 @@ function BundledIsNewer(manifest)
   return !installed.builtAt || manifest.builtAt > installed.builtAt;
 }
 
-// A reinstall with a newer installer merges its snapshot in, keeping the user's edits.
+function RecordBundledCommit(manifest)
+{
+  session.settings.bundledCommit = manifest ? manifest.commit : '';
+  Settings.WriteSettings(session.userDataDir, config, session.settings);
+}
+
+// Only a newly run installer merges its snapshot in (keeping the user's edits); an
+// in-app update to another build is not undone by the older bundled one on the next launch.
 function SyncBundledSnapshot()
 {
   const { workspace } = session.paths;
   const { snapshotDir, manifest } = session.bundled;
+  const isNewInstaller = Boolean(manifest) && manifest.commit !== session.settings.bundledCommit;
   const fileList = Workspace.ListSnapshotFiles(snapshotDir, config.snapshot.fileList);
   if (!Workspace.IsRepoFolder(workspace, config.repoMarkers))
   {
     Workspace.SeedWorkspace(snapshotDir, fileList, workspace);
     RecordBundled(manifest);
     WriteBaseFiles(session, fileList);
+    RecordBundledCommit(manifest);
     return;
   }
-  if (BundledIsNewer(manifest))
+  if (isNewInstaller && BundledIsNewer(manifest))
   {
     MergeAndRecord(session, manifest, { snapshotDir, fileList });
   }
+  RecordBundledCommit(manifest);
 }
 
 function ActiveRoot()
@@ -138,6 +148,23 @@ async function RestartAndReload()
   }
 }
 
+function OpenExternalIfAllowed(url)
+{
+  let scheme = '';
+  try
+  {
+    scheme = new URL(url).protocol;
+  }
+  catch
+  {
+    return;
+  }
+  if (config.desktop.externalLinkSchemes.includes(scheme))
+  {
+    shell.openExternal(url);
+  }
+}
+
 function GuardNavigation(window)
 {
   const isOurs = (url) => new URL(url).origin === session.origin;
@@ -152,7 +179,7 @@ function GuardNavigation(window)
   {
     if (!isOurs(url))
     {
-      shell.openExternal(url);
+      OpenExternalIfAllowed(url);
     }
     return { action: 'deny' };
   });

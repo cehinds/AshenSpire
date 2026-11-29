@@ -91,6 +91,8 @@
     "installRoot": "Programs",
     "userDataFolder": "ScoreStudio",
     "uninstallerName": "Uninstall.exe",
+    "installLog": "install-files.log",
+    "installerFilesName": "installer-files.nsh",
     "versionParts": 4
   },
   "updateCheck": {
@@ -104,10 +106,14 @@
     "bundledSnapshotFolder": "snapshot",
     "snapshotDirEnv": "SCORE_STUDIO_SNAPSHOT_DIR",
     "tempPrefix": ".incoming-",
+    "mergeBackupPrefix": "workspace-backup-",
     "tarCommand": "tar",
     "artFetchScript": "tools/fetch-art.mjs",
     "serverUrlPattern": "http://localhost:(\\d+)/",
     "readyPollMs": 250,
+    "externalLinkSchemes": [
+      "https:"
+    ],
     "modes": [
       "workspace",
       "repo"

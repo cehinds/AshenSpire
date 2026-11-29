@@ -74,7 +74,7 @@ async function FetchWithTimeout(url, timeoutMs, fetchImpl)
     {
       throw new Error(`HTTP ${response.status} for ${url}`);
     }
-    return { response, timer };
+    return { response, timer, signal: controller.signal };
   }
   catch (error)
   {
@@ -86,11 +86,13 @@ async function FetchWithTimeout(url, timeoutMs, fetchImpl)
 async function FetchManifest(config, channel, fetchImpl = fetch)
 {
   const url = ReleaseAssetUrl(config, channel, config.assets.manifest);
+  let timer = null;
   try
   {
-    const { response, timer } = await FetchWithTimeout(url, config.updateCheck.timeoutMs, fetchImpl);
-    const manifest = await response.json();
-    clearTimeout(timer);
+    const timeoutMs = config.updateCheck.timeoutMs;
+    const fetched = await FetchWithTimeout(url, timeoutMs, fetchImpl);
+    ({ timer } = fetched);
+    const manifest = await fetched.response.json();
     const problem = ValidateManifest(manifest, config, channel);
     return problem ? ErrorResult(problem) : { status: 'ok', manifest };
   }
@@ -98,14 +100,25 @@ async function FetchManifest(config, channel, fetchImpl = fetch)
   {
     return ErrorResult(`Could not read the ${channel} build list: ${error.message}`);
   }
+  finally
+  {
+    clearTimeout(timer);
+  }
 }
 
 async function DownloadAsset(url, destFile, timeoutMs, fetchImpl = fetch)
 {
-  const { response, timer } = await FetchWithTimeout(url, timeoutMs, fetchImpl);
-  clearTimeout(timer);
-  fs.mkdirSync(path.dirname(destFile), { recursive: true });
-  await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(destFile));
+  const { response, timer, signal } = await FetchWithTimeout(url, timeoutMs, fetchImpl);
+  try
+  {
+    fs.mkdirSync(path.dirname(destFile), { recursive: true });
+    const output = fs.createWriteStream(destFile);
+    await pipeline(Readable.fromWeb(response.body), output, { signal });
+  }
+  finally
+  {
+    clearTimeout(timer);
+  }
 }
 
 function VerifyArchive(archiveFile, sha256, bytes)
@@ -138,15 +151,57 @@ function ReadFileList(snapshotRoot, config)
   return JSON.parse(fs.readFileSync(listFile, 'utf8'));
 }
 
+function IsInside(folder, file)
+{
+  const relative = path.relative(folder, file || '');
+  return Boolean(file) && !relative.startsWith('..') && !path.isAbsolute(relative);
+}
+
+// The installed snapshot is the workspace's merge base, so it is reused or left in place.
+function ReusableSnapshot(config, finalDir)
+{
+  try
+  {
+    const fileList = ReadFileList(finalDir, config);
+    const snapshotDir = path.join(finalDir, config.snapshot.folder);
+    const files = Object.keys(fileList.files || fileList);
+    const complete = files.every((file) => fs.existsSync(path.join(snapshotDir, file)));
+    return complete ? { status: 'ok', snapshotDir, fileList } : null;
+  }
+  catch
+  {
+    return null;
+  }
+}
+
+function TargetDir(options)
+{
+  const { config, manifest, snapshotsDir, installedSnapshotDir } = options;
+  const finalDir = path.join(snapshotsDir, manifest.commit);
+  if (!fs.existsSync(finalDir) || !IsInside(finalDir, installedSnapshotDir))
+  {
+    return { finalDir, reuse: null };
+  }
+  const reuse = ReusableSnapshot(config, finalDir);
+  const otherDir = path.join(snapshotsDir, `${manifest.commit}-${manifest.channel}`);
+  return { finalDir: reuse ? finalDir : otherDir, reuse };
+}
+
 async function PrepareSnapshot(options)
 {
   const { config, manifest, snapshotsDir, fetchImpl } = options;
-  const finalDir = path.join(snapshotsDir, manifest.commit);
-  const tempDir = path.join(snapshotsDir, `${config.desktop.tempPrefix}${manifest.commit}`);
-  const archiveFile = path.join(tempDir, manifest.snapshot.asset);
-  const assetUrl = ReleaseAssetUrl(config, manifest.channel, manifest.snapshot.asset);
+  let tempDir = '';
   try
   {
+    const target = TargetDir(options);
+    if (target.reuse)
+    {
+      return target.reuse;
+    }
+    const { finalDir } = target;
+    tempDir = path.join(snapshotsDir, `${config.desktop.tempPrefix}${manifest.commit}`);
+    const archiveFile = path.join(tempDir, manifest.snapshot.asset);
+    const assetUrl = ReleaseAssetUrl(config, manifest.channel, manifest.snapshot.asset);
     fs.rmSync(tempDir, { recursive: true, force: true });
     await DownloadAsset(assetUrl, archiveFile, config.updateCheck.timeoutMs, fetchImpl);
     if (!VerifyArchive(archiveFile, manifest.snapshot.sha256, manifest.snapshot.bytes))
@@ -166,7 +221,10 @@ async function PrepareSnapshot(options)
   }
   finally
   {
-    fs.rmSync(tempDir, { recursive: true, force: true });
+    if (tempDir)
+    {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
   }
 }
 

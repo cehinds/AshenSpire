@@ -173,6 +173,11 @@ export function CreateDesktopPanel({ adapter, toast })
     async function refreshInfo()
     {
         session.info = await adapter.getInfo();
+        const kept = session.info?.lastUpdate?.kept;
+        if (kept)
+        {
+            session.keptSummary = KeptSummary(kept);
+        }
     }
 
     async function run(task)
@@ -183,8 +188,11 @@ export function CreateDesktopPanel({ adapter, toast })
         }
         catch (error)
         {
-            session.busyText = '';
             toast(failureMessage(error));
+        }
+        finally
+        {
+            session.busyText = '';
         }
         if (session.info)
         {
@@ -307,6 +315,25 @@ export function CreateDesktopPanel({ adapter, toast })
         }
     }
 
+    // A rejected bridge call becomes an error result, and the busy state always clears.
+    async function applyUpdate(channel)
+    {
+        session.busyText = StudioText('desktopPanel.update.applying');
+        render();
+        try
+        {
+            return await adapter.applyUpdate(channel);
+        }
+        catch (error)
+        {
+            return { ok: false, message: failureMessage(error) };
+        }
+        finally
+        {
+            session.busyText = '';
+        }
+    }
+
     async function applyChecked(check)
     {
         const channel = session.info.channel;
@@ -318,10 +345,7 @@ export function CreateDesktopPanel({ adapter, toast })
         {
             return;
         }
-        session.busyText = StudioText('desktopPanel.update.applying');
-        render();
-        const result = await adapter.applyUpdate(channel);
-        session.busyText = '';
+        const result = await applyUpdate(channel);
         session.keptSummary = KeptSummary(result?.kept);
         if (!result?.ok)
         {
@@ -337,7 +361,7 @@ export function CreateDesktopPanel({ adapter, toast })
         const channel = session.info.channel;
         if (step === UpdateStep.install)
         {
-            const result = await adapter.applyUpdate(channel);
+            const result = await applyUpdate(channel);
             if (!result?.ok)
             {
                 toast(result?.message || StudioText('desktopPanel.update.failed'));

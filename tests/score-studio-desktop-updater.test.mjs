@@ -4,7 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const Updater = require('../desktop/studio/lib/updater.js');
@@ -101,4 +103,85 @@ test('FetchManifest returns the manifest when it is valid', async () =>
   const result = await Updater.FetchManifest(config, 'dev', serving);
   assert.equal(result.status, 'ok');
   assert.equal(result.manifest.commit, COMMIT_A);
+});
+
+function MakeSnapshotsDir(listed)
+{
+  const snapshotsDir = mkdtempSync(join(tmpdir(), 'studio-snaps-'));
+  const finalDir = join(snapshotsDir, COMMIT_A);
+  const snapshotDir = join(finalDir, config.snapshot.folder);
+  mkdirSync(snapshotDir, { recursive: true });
+  writeFileSync(join(snapshotDir, 'a.json'), 'mine');
+  writeFileSync(join(finalDir, config.snapshot.fileList), JSON.stringify(listed));
+  return { snapshotsDir, snapshotDir };
+}
+
+function RefuseDownload()
+{
+  throw new Error('the installed snapshot must not be downloaded again');
+}
+
+test('PrepareSnapshot reuses the installed snapshot instead of deleting it', async () =>
+{
+  const { snapshotsDir, snapshotDir } = MakeSnapshotsDir({ 'a.json': 'x' });
+  const result = await Updater.PrepareSnapshot({
+    config,
+    manifest: Manifest(),
+    snapshotsDir,
+    installedSnapshotDir: snapshotDir,
+    fetchImpl: RefuseDownload,
+  });
+  assert.equal(result.status, 'ok');
+  assert.equal(result.snapshotDir, snapshotDir);
+  assert.equal(readFileSync(join(snapshotDir, 'a.json'), 'utf8'), 'mine');
+});
+
+test('PrepareSnapshot leaves an incomplete installed snapshot in place', async () =>
+{
+  const { snapshotsDir, snapshotDir } = MakeSnapshotsDir({ 'gone.json': 'x' });
+  const result = await Updater.PrepareSnapshot({
+    config,
+    manifest: Manifest(),
+    snapshotsDir,
+    installedSnapshotDir: snapshotDir,
+    fetchImpl: async () =>
+    {
+      throw new Error('offline');
+    },
+  });
+  assert.equal(result.status, 'error');
+  assert.equal(existsSync(join(snapshotDir, 'a.json')), true, 'the installed folder is untouched');
+});
+
+const STALL_TIMEOUT_MS = 100;
+const STALL_LIMIT_MS = 3000;
+
+function StalledBodyFetch()
+{
+  const body = new ReadableStream({ start() {} });
+  return Promise.resolve({ ok: true, status: 200, body });
+}
+
+test('DownloadAsset times out when the body stalls after the headers', async () =>
+{
+  const dest = join(mkdtempSync(join(tmpdir(), 'studio-dl-')), 'asset.bin');
+  const started = Date.now();
+  await assert.rejects(Updater.DownloadAsset('https://x/y', dest, STALL_TIMEOUT_MS, StalledBodyFetch));
+  assert.ok(Date.now() - started < STALL_LIMIT_MS, 'gave up near the timeout');
+});
+
+test('PrepareSnapshot returns an error result when the download body stalls', async () =>
+{
+  const snapshotsDir = mkdtempSync(join(tmpdir(), 'studio-snaps-'));
+  const fast = { ...config, updateCheck: { timeoutMs: STALL_TIMEOUT_MS } };
+  const started = Date.now();
+  const result = await Updater.PrepareSnapshot({
+    config: fast,
+    manifest: Manifest(),
+    snapshotsDir,
+    installedSnapshotDir: '',
+    fetchImpl: StalledBodyFetch,
+  });
+  assert.equal(result.status, 'error');
+  assert.ok(Date.now() - started < STALL_LIMIT_MS, 'gave up near the timeout');
 });

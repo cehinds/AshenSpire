@@ -96,9 +96,12 @@ jobs:
       - name: Install silently
         shell: pwsh
         run: |
-          $dir = Join-Path $env:RUNNER_TEMP 'ScoreStudio'
+          $config = Get-Content desktop/studio/studioDesktop.json -Raw | ConvertFrom-Json
+          # A chosen parent folder: the installer adds the product folder under it.
+          $parent = Join-Path $env:RUNNER_TEMP 'StudioTools'
+          $dir = Join-Path $parent $config.appName
           $setup = Join-Path $env:RUNNER_TEMP 'studio-artifact\ScoreStudio-Setup.exe'
-          $p = Start-Process $setup -ArgumentList '/S', "/D=$dir" -Wait -PassThru
+          $p = Start-Process $setup -ArgumentList '/S', "/D=$parent" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "installer exited $($p.ExitCode)" }
           foreach ($f in 'ScoreStudio.exe', 'snapshot\tools\score-studio\index.html', 'snapshot-files.json', 'Uninstall.exe') {
             if (-not (Test-Path (Join-Path $dir $f))) { throw "missing after install: $f" }
@@ -107,8 +110,8 @@ jobs:
       - name: The app starts and serves the Studio
         shell: pwsh
         run: |
-          $dir = Join-Path $env:RUNNER_TEMP 'ScoreStudio'
           $config = Get-Content desktop/studio/studioDesktop.json -Raw | ConvertFrom-Json
+          $dir = Join-Path (Join-Path $env:RUNNER_TEMP 'StudioTools') $config.appName
           Start-Process (Join-Path $dir 'ScoreStudio.exe')
           Start-Sleep -Seconds 20
           # By name, not the first PID: Electron may relaunch itself once.
@@ -131,12 +134,24 @@ jobs:
       - name: Uninstall silently
         shell: pwsh
         run: |
-          $dir = Join-Path $env:RUNNER_TEMP 'ScoreStudio'
+          $config = Get-Content desktop/studio/studioDesktop.json -Raw | ConvertFrom-Json
+          $parent = Join-Path $env:RUNNER_TEMP 'StudioTools'
+          $dir = Join-Path $parent $config.appName
           Start-Sleep -Seconds 3
+          # A file the user put in the install folder must outlive the uninstall.
+          $stray = Join-Path $dir 'user-notes.txt'
+          Set-Content $stray 'x'
           Start-Process (Join-Path $dir 'Uninstall.exe') -ArgumentList '/S' -Wait
-          # The uninstaller hands over to a temporary copy, so wait for the folder to go.
-          for ($try = 1; (Test-Path $dir) -and $try -le 30; $try++) { Start-Sleep -Seconds 2 }
-          if (Test-Path $dir) { Get-ChildItem $dir -Recurse -File | Select-Object -ExpandProperty FullName; throw 'install folder left after uninstall' }
+          # The uninstaller hands over to a temporary copy, so wait for the app files to go.
+          $exe = Join-Path $dir 'ScoreStudio.exe'
+          $uninstaller = Join-Path $dir 'Uninstall.exe'
+          for ($try = 1; ((Test-Path $exe) -or (Test-Path $uninstaller)) -and $try -le 30; $try++) { Start-Sleep -Seconds 2 }
+          if (Test-Path $exe) { throw 'the app was left after uninstall' }
+          if (-not (Test-Path $stray)) { throw 'the uninstall deleted a file it did not install' }
+          Remove-Item $stray
+          $left = Get-ChildItem $dir -Recurse -File -ErrorAction SilentlyContinue
+          if ($left) { $left.FullName; throw 'files left after uninstall' }
+          if (-not (Test-Path $parent)) { throw 'the chosen parent folder was removed' }
 
   publish:
     needs: [build, smoke]
