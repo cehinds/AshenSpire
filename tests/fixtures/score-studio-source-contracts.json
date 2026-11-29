@@ -147,7 +147,7 @@
     },
     {
       "id": "edit-burst-from-shared-bursts",
-      "inFunction": "createEditBurst",
+      "inFunction": "CreateEditBurst",
       "pattern": "editBursts\\.create\\(\\)",
       "min": 1,
       "why": "Each edit burst comes from the shared burst set."

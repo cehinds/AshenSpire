@@ -126,6 +126,12 @@
       "path": "./cardJsonDialog.js",
       "enabled": true,
       "$note": "The card options menu and the View or edit JSON dialog: shape checks, a scoring dry run, and an apply that is one Undo step and rolls back on failure. No listeners beyond the dialog's own."
+    },
+    {
+      "id": "cardEdit",
+      "path": "./cardEdit.js",
+      "enabled": true,
+      "$note": "Edits to the selected card: one Undo step per typing burst, live number edits rescored in place, Auto text and MutateSelectedCard. No listeners; studio.js wires the inspector controls."
     }
   ]
 }

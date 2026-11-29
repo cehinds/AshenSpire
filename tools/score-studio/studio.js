@@ -43,7 +43,6 @@ import {
 } from './studio/loadingUi.js';
 import { initSubclassCatalogUi } from './subclassCatalog.js';
 import { ProjectCardMechanicalValues } from '../../src/model/cardMechanicalProjection.js';
-import { RefreshSubclassCard } from '../../src/model/subclassCardGenerator.js';
 import { initCardSelectionUi, isAddedCard, removeAddedCardsFromState, addSelectedCardsToDeck, removeSelectedCardsFromDeck } from './cardSelection.js';
 import { initCardEditorDock } from './cardEditorDock.js';
 import { initDeckListPanel } from './deckListPanel.js';
@@ -68,7 +67,6 @@ import {
   GalleryEntity,
   ToGalleryKind,
   FindGalleryEntity,
-  CreateEditBursts,
   NextInDisplayedOrder,
   ReadWorkingContext,
   ResolveWorkingContext,
@@ -108,7 +106,6 @@ import {
 import {
   AutoNameFor,
   AutoNameSelectedCards,
-  SyncAutoNames,
 } from './studio/naming.js';
 import {
   AppendClauseForFeature,
@@ -171,7 +168,6 @@ import {
   SaveWorkingContext,
   SelectStudioCard,
   SelectStudioItem,
-  UpdateCardTileInPlace,
 } from './studio/cardGallery.js';
 import { RenderCardWithLayers, SetRankBadge } from './studio/cardFace.js';
 import {
@@ -187,9 +183,17 @@ import {
   RenderInspector,
   ShownTagsOf,
 } from './studio/inspector.js';
-import { RefreshInspectorScoreInPlace } from './studio/inspectorScore.js';
 import { TextFromEffects } from './studio/effectText.js';
 import { CardMenuActions, TemplateCardProblem } from './studio/cardJsonDialog.js';
+import {
+  AUTO_TEXT_KEY,
+  ApplyLiveCardEdit,
+  CommitLiveCardEdit,
+  CreateEditBurst,
+  MutateSelectedCard,
+  PrepareCardEdit,
+  SelectedCardDef,
+} from './studio/cardEdit.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
 export const COUNT_RULE_FALLBACKS = Object.freeze({
@@ -238,7 +242,6 @@ const studioSaveShortcutAria = 'Control+S';
 const ariaKeyShortcutsAttribute = 'aria-keyshortcuts';
 const restoredDraftText = 'Restored local draft temp copy';
 const AB_STORAGE_KEY = 'ashenspire:scoreStudioAB:v1';
-const TEXT_EDIT_BURST_MS = 1000;
 const INSPECTOR_WIDTH_KEY = 'ashenspire:studioInspectorW';
 const INSPECTOR_WIDTH_MIN = 340;
 const INSPECTOR_WIDTH_MAX = 780;
@@ -394,95 +397,6 @@ function createCardFromTemplate(template)
     return card;
   };
   insertNewCard(buildCard, { autoName: true, message: `Added a card from "${template.name}"` });
-}
-
-export function SelectedCardDef() {
-  return state.cards.find((c) => c.id === state.selectedCardId);
-}
-
-// One undo step per typing burst. A change of active entity ends every open burst.
-export const editBursts = CreateEditBursts({
-  pushHistory: () => PushHistory(),
-  delayMs: TEXT_EDIT_BURST_MS,
-});
-function createEditBurst()
-{
-  return editBursts.create();
-}
-
-// Applies a typed or spun number without rebuilding the inspector, then rescores in place.
-function applyLiveCardEdit(burst, fn) {
-  const def = SelectedCardDef();
-  if (!def) return;
-  // A change event that repeats the value the input already applied records no undo step.
-  const probe = Clone(def);
-  fn(probe);
-  if (JSON.stringify(probe) === JSON.stringify(def)) return;
-  burst.begin();
-  fn(def);
-  ClearNewDraft(def);
-  def._edited = true;
-  applyAutoText(def);
-  RefreshSubclassEdit(def);
-  RefreshInspectorScoreInPlace(def);
-  SaveDraft();
-}
-
-// Card text Auto: while on, every feature edit rewrites the card text from its effects, the way Auto
-// renames the card. Typing in the text box turns it off, so the designer's own words are never overwritten.
-export const AUTO_TEXT_KEY = 'ashenspire:scoreStudioAutoText:v1';
-const isAutoText = () => Boolean(document.getElementById('toggle-auto-text')?.checked);
-
-function applyAutoText(def) {
-  if (!isAutoText() || def._autoText === false) return;
-  def.textTemplate = TextFromEffects(def);
-  const textInput = document.getElementById('edit-text');
-  if (textInput && document.activeElement !== textInput) textInput.value = def.textTemplate;
-}
-
-export function RefreshSubclassEdit(def) {
-  if (!def.id?.startsWith('subclass.')) return;
-  const refreshed = RefreshSubclassCard(def, { scoring: state.scoring, rebuildText: false });
-  delete def.upgrade;
-  Object.assign(def, refreshed);
-}
-
-function prepareCardEdit(def) {
-  ClearNewDraft(def);
-  RefreshSubclassEdit(def);
-}
-
-export function ClearNewDraft(def) {
-  if (!def._newDraft) return;
-  delete def._newDraft;
-  delete def._autoText;
-}
-
-// Refreshes what sits outside the feature list once a number edit is committed.
-function commitLiveCardEdit() {
-  const def = SelectedCardDef();
-  if (!def) return;
-  RenderCardWithLayers(def, document.getElementById('inspector-card-preview'));
-  UpdateCardTileInPlace(def.id);
-  ComputeShiftCount();
-}
-
-export function MutateSelectedCard(fn, { recordHistory = true, autoName = true, autoText = true } = {}) {
-  const def = SelectedCardDef();
-  if (!def) return;
-  if (recordHistory) PushHistory();
-  const beforeEdit = JSON.stringify(def);
-  fn(def);
-  if (JSON.stringify(def) !== beforeEdit) { ClearNewDraft(def); def._edited = true; }
-  // Auto text and Auto-name run in the same step as the edit, so one undo reverts all three.
-  if (autoText) applyAutoText(def);
-  if (autoName) SyncAutoNames({ render: false });
-  RefreshSubclassEdit(def);
-  // Targeted update: refresh only the inspector and this one card tile.
-  RenderInspector();
-  UpdateCardTileInPlace(def.id);
-  ComputeShiftCount();
-  SaveDraft({ autoName });
 }
 
 // ---------------------------------------------------------------------------
@@ -1221,7 +1135,7 @@ function prepareRebalanceCommit(entry, target = 'cards') {
     if (remaining) entry.scoringOverride = remaining;
     else delete entry.scoringOverride;
   }
-  if (target === 'cards') prepareCardEdit(entry);
+  if (target === 'cards') PrepareCardEdit(entry);
 }
 
 export function PopulateRebalanceStatusOptions() {
@@ -2749,7 +2663,7 @@ function wireEvents() {
 
   // Card inspector edits
   // Typing and spinner holds record one undo step per editing burst, not one per keystroke or tick.
-  const nameBurst = createEditBurst();
+  const nameBurst = CreateEditBurst();
   const nameInput = document.getElementById('edit-name');
   nameInput.addEventListener('focus', () => nameBurst.end());
   nameInput.addEventListener('input', (e) => {
@@ -2768,7 +2682,7 @@ function wireEvents() {
     const on = e.target.checked;
     MutateSelectedCard((d) => { d._autoName = on; });
   });
-  const textBurst = createEditBurst();
+  const textBurst = CreateEditBurst();
   const textInput = document.getElementById('edit-text');
   textInput.addEventListener('focus', () => textBurst.end());
   textInput.addEventListener('input', (e) => {
@@ -2816,7 +2730,7 @@ function wireEvents() {
   }
   document.getElementById('edit-target').addEventListener('change', (e) => MutateSelectedCard((d) => SetCardTarget(d, e.target.value)));
   // Cost inputs rescore live on every keystroke or spinner tick; the tile and preview refresh on change.
-  const costBurst = createEditBurst();
+  const costBurst = CreateEditBurst();
   const nonNegative = (input) => Math.max(0, Number(input.value) || 0);
   const costSetters = {
     'edit-sp': (d, n) => { d.staminaCost = n; d.cost = n; },
@@ -2832,10 +2746,10 @@ function wireEvents() {
   for (const [inputId, setCost] of Object.entries(costSetters)) {
     const input = document.getElementById(inputId);
     input.addEventListener('focus', () => costBurst.end());
-    input.addEventListener('input', () => applyLiveCardEdit(costBurst, (d) => setCost(d, nonNegative(input))));
+    input.addEventListener('input', () => ApplyLiveCardEdit(costBurst, (d) => setCost(d, nonNegative(input))));
     input.addEventListener('change', () => {
-      applyLiveCardEdit(costBurst, (d) => setCost(d, nonNegative(input)));
-      commitLiveCardEdit();
+      ApplyLiveCardEdit(costBurst, (d) => setCost(d, nonNegative(input)));
+      CommitLiveCardEdit();
     });
   }
   // A zero HP cost removes the effect; that reorders effects, so rebuild the inspector once editing ends.
@@ -2894,26 +2808,26 @@ function wireEvents() {
     else if (rmTag !== undefined) MutateSelectedCard((d) => { d.tags = d.tags.filter((t) => t !== rmTag); });
   });
   // Amount and stack inputs rescore live without rebuilding the list, so focus and spinner holds survive.
-  const featureBurst = createEditBurst();
+  const featureBurst = CreateEditBurst();
   const featureList = document.getElementById('active-features-list');
   const applyFeatureNumber = (target) => {
     if (target.dataset.effCharge !== undefined) {
       const field = target.dataset.chargeField;
       if (!['damage', 'block', 'heal', 'break', 'manaDiscount', 'buildup'].includes(field)) return false;
-      applyLiveCardEdit(featureBurst, d => { d.effects[Number(target.dataset.effCharge)][field] = Math.max(0, Number(target.value) || 0); });
+      ApplyLiveCardEdit(featureBurst, d => { d.effects[Number(target.dataset.effCharge)][field] = Math.max(0, Number(target.value) || 0); });
       return true;
     }
     if (target.dataset.effAmt !== undefined) {
       const effectIndex = Number(target.dataset.effAmt);
       const wanted = Number(target.value) || 0;
-      applyLiveCardEdit(featureBurst, (d) => {
+      ApplyLiveCardEdit(featureBurst, (d) => {
         const eff = d.effects[effectIndex];
         eff.amount = eff.op === 'gainBarrier' ? wanted : AuthoredAmountForFace(d, effectIndex, wanted);
       });
       return true;
     }
     if (target.dataset.effStacks !== undefined) {
-      applyLiveCardEdit(featureBurst, (d) => { d.effects[Number(target.dataset.effStacks)].stacks = Number(target.value) || 1; });
+      ApplyLiveCardEdit(featureBurst, (d) => { d.effects[Number(target.dataset.effStacks)].stacks = Number(target.value) || 1; });
       return true;
     }
     return false;
@@ -2922,7 +2836,7 @@ function wireEvents() {
   featureList.addEventListener('input', (e) => applyFeatureNumber(e.target));
   featureList.addEventListener('change', (e) => {
     if (applyFeatureNumber(e.target)) {
-      commitLiveCardEdit();
+      CommitLiveCardEdit();
       return;
     }
     if (e.target.dataset.effTarget !== undefined) MutateSelectedCard((d) => { d.effects[Number(e.target.dataset.effTarget)].target = e.target.value; });
@@ -3453,7 +3367,7 @@ async function boot() {
     getFilteredCards: GetFilteredCards,
     getFilteredItems,
     studioCardOverrides,
-    prepareSubclassEdit: prepareCardEdit,
+    prepareSubclassEdit: PrepareCardEdit,
     selectCard: SelectStudioCard,
     selectItem: SelectStudioItem,
   });
@@ -3476,7 +3390,7 @@ async function boot() {
     toast: Toast,
     getFilteredCards: GetFilteredCards,
     normalizeStudioCard: NormalizeStudioCard,
-    prepareSubclassEdit: prepareCardEdit,
+    prepareSubclassEdit: PrepareCardEdit,
     applyAutoNames: AutoNameSelectedCards,
     openBalanceSelection: ids => StudioUi.studioToolsUi.openBalanceSelection(ids),
     onCardsRemoved: ids =>

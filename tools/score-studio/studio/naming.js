@@ -8,7 +8,7 @@ import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { ScoreCardEntry } from './cardModel.js';
-import { ClearNewDraft, RefreshSubclassEdit, SelectedCardDef } from '../studio.js';
+import { ClearNewDraft, RefreshSubclassEdit, SelectedCardDef } from './cardEdit.js';
 import { UpdateCardTileInPlace } from './cardGallery.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import { SyncAllViews } from './views.js';
