@@ -183,5 +183,30 @@
     "chip": "⚠ text",
     "chipTip": "Card text has a {token} with no matching effect",
     "missingEffect": "Card text mentions {{token}}, but the card has no {label} effect."
+  },
+  "featureInfo": {
+    "$note": "Feature descriptions: the Does and Scores lines, the ⓘ button and the scoring weight words.",
+    "does": "Does:",
+    "scores": "Scores:",
+    "noDescription": "No description yet",
+    "infoIcon": "ⓘ",
+    "infoLabel": "What this does",
+    "addTitle": "{title}.",
+    "bonusPoise": "Gain Bonus Poise",
+    "costTitle": "{cost} cost",
+    "perStack": " per stack",
+    "perStackTarget": " per stack ({target})",
+    "perStackSelf": " per stack (self)",
+    "perPoint": " per point",
+    "perUnit": " per {per}",
+    "flat": "flat {flat}",
+    "multiplier": "×{multiplier}",
+    "positiveShare": "×{multiplier} of the card's positive score",
+    "perN": "{perN} each",
+    "conditional": "conditional",
+    "noWeight": "no weight",
+    "bitSeparator": ", ",
+    "scoresSeparator": " · ",
+    "projection": " ({projection})"
   }
 }
