@@ -1,7 +1,11 @@
 // Feature descriptions: what a status, keyword, tag or effect does in play, and how it scores.
 // Game text is what the game already shows players; scoring text comes from the scoring table.
 import { state } from './studioState.js';
-import { Capitalise, EscapeHtml, registries } from './studioCore.js';
+import {
+    Capitalise,
+    EscapeHtml,
+    registries,
+} from './studioCore.js';
 
 // ScoreCard part key (src/model/combatPower.js) and scoring.effects weight entry
 // for each effect op.

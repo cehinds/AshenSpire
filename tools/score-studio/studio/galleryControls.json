@@ -1,0 +1,40 @@
+{
+  "$note": "The gallery toolbars' Rebalance split button, its caret menu and the deck list field, read by studio/galleryControls.js. One entry per gallery; labels are Studio text keys. parkedRowSelector rows move off screen once their buttons are in the menus.",
+  "controls": [
+    {
+      "$note": "The Cards gallery: Rebalance and the names command act on the card selection when there is one.",
+      "rowSelector": "#tab-cards .filter-bar > .filter-row",
+      "deckSelectId": "filter-deck",
+      "deckFieldHostSelector": "#filter-panel",
+      "filtersButtonId": "btn-filters",
+      "balanceButtonId": "btn-quick-balance-cards",
+      "caretId": "btn-quick-balance-menu-cards",
+      "caretMenuId": "quick-balance-menu-cards",
+      "renameButtonId": "btn-quick-rename-cards",
+      "autoBalanceId": "btn-auto-balance-cards",
+      "renameAllId": "btn-rename-all",
+      "usesCardSelection": true,
+      "balanceTipKey": "menus.galleryControls.balanceCardsTip",
+      "caretLabelKey": "menus.galleryControls.caretCardsLabel",
+      "renameKey": "menus.editMenu.nameAllCards"
+    },
+    {
+      "$note": "The Items gallery: Rebalance and the names command act on every item.",
+      "rowSelector": "#tab-items .filter-bar > .filter-row",
+      "deckSelectId": "filter-item-deck",
+      "deckFieldHostSelector": "#item-filters-modal .item-filter-fields",
+      "filtersButtonId": "btn-item-filters",
+      "balanceButtonId": "btn-quick-balance-items",
+      "caretId": "btn-quick-balance-menu-items",
+      "caretMenuId": "quick-balance-menu-items",
+      "renameButtonId": "btn-quick-rename-items",
+      "autoBalanceId": "btn-auto-balance-items",
+      "renameAllId": "btn-rename-all-items",
+      "usesCardSelection": false,
+      "balanceTipKey": "menus.galleryControls.balanceItemsTip",
+      "caretLabelKey": "menus.galleryControls.caretItemsLabel",
+      "renameKey": "menus.editMenu.nameAllItems"
+    }
+  ],
+  "parkedRowSelector": ".cards-gallery-pane .names-row"
+}
