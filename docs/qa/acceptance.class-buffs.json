@@ -1,0 +1,198 @@
+{
+  "request": "Port the class-buff statuses onto the JSON feature engine: each gets one JSON file with named values, editable in Studio. Open Game content, pick Mechanics: Class buffs, select Iron Vow, change Block per stack 3 -> 5 and see Try it and the plain-words rule say 5; Modifiers still shows Vulnerable with no mistakes.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "iron-vow-try-it",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "mechanicsClassBuffs"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Iron Vow"
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": "input[aria-label=\"Block per stack\"]",
+            "text": "5"
+          }
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The form shows Iron Vow",
+          "selector": ".ce-form-title",
+          "includes": "Iron Vow"
+        },
+        {
+          "kind": "visible",
+          "label": "Block per stack is one value line",
+          "selector": ".ce-feature-line input[aria-label=\"Block per stack\"]"
+        },
+        {
+          "kind": "text",
+          "label": "Try it shows the tooltip with the new Block",
+          "selector": ".ce-feature-panels",
+          "includes": "gain 5 Block per stack"
+        },
+        {
+          "kind": "text",
+          "label": "Rules in plain words use the new Block",
+          "selector": ".ce-feature-panels",
+          "includes": "it gains 5 Block for each stack"
+        },
+        {
+          "kind": "text",
+          "label": "Iron Vow has no mistakes",
+          "selector": ".ce-feature-panels",
+          "includes": "No mistakes."
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Try it still shows the old 3 Block",
+          "selector": ".ce-feature-panels",
+          "includes": "gain 3 Block per stack"
+        },
+        {
+          "kind": "visible",
+          "label": "A field shows a problem on a clean feature",
+          "selector": ".ce-problem:not([hidden])"
+        }
+      ]
+    },
+    {
+      "name": "modifiers-still-clean",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "mechanicsModifiers"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Vulnerable"
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The form shows a Vulnerable feature",
+          "selector": ".ce-form-title",
+          "includes": "Vulnerable"
+        },
+        {
+          "kind": "text",
+          "label": "Vulnerable has no mistakes",
+          "selector": ".ce-feature-panels",
+          "includes": "No mistakes."
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A field shows a problem on a clean feature",
+          "selector": ".ce-problem:not([hidden])"
+        }
+      ]
+    }
+  ]
+}

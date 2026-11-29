@@ -7629,7 +7629,8 @@
         "a list part draws one row per item and is never overwritten by a non-list": true,
         "drawing a rule with no steps leaves the rule unchanged": true,
         "a folder section source lists the ids of its open files in path order": true,
-        "the feature-id source lists the features of every family folder": true,
+        "the feature-id source lists every status, then the features of every family folder": true,
+        "the card-type source lists the card types the game defines": true,
         "a feature may need one from another family; its own unsaved edit counts once": true,
         "a quantity setting picks from the methods.json quantities, never its note": true,
         "every Mechanics family section is the template plus its own id, label and folder": true,
@@ -11119,6 +11120,19 @@
         "a placeholder key that the part also sets is refused": true,
         "a derived value can use an earlier derived value": true,
         "a status feature without a statusId is named": true
+      }
+    },
+    "tests/feature-class-buffs.test.mjs": {
+      "category": "general",
+      "$note": "Class-buff statuses live in content/source/features/classBuffs/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the class-buff members": true,
+        "every member fills its status row with no token left": true,
+        "one value feeds both its hook and its tooltip": true,
+        "member rules read as plain sentences with no token or problem left": true,
+        "switching a member off removes its status, and the shipped members are on": true,
+        "Score Studio has a Mechanics section for the family folder": true
       }
     },
     "tests/feature-damage-over-time.test.mjs": {

@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Thorn Halo",
-  "description": "At the start of your turn, apply 1 Crimson Blight per stack to ALL enemies.",
+  "description": "Thorn Halo puts Crimson Blight on every enemy at the start of each of its holder's turns, by its stacks.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "feature": "thornHalo",
+  "source": "content/source/features/classBuffs/thornHalo.json"
 }
