@@ -1,0 +1,109 @@
+{
+  "id": "poise",
+  "name": "Poise",
+  "extends": "meterBase",
+  "$note": "Poise is a bar that soaks part of each hit. Hits drain it; at 0 it breaks and the holder is Staggered or Broken.",
+  "family": "defense",
+  "values": {
+    "breakStatusStacks": 2,
+    "defaultWeaponPoise": 2,
+    "enemyWeaponPoise": 1,
+    "smashPoiseMultiplier": 1.25,
+    "smashVsGuardingPoiseMultiplier": 2
+  },
+  "fields": {
+    "values.breakStatusStacks": {
+      "label": "Break status stacks",
+      "hint": "Stacks of the break status a Poise break applies."
+    },
+    "values.defaultWeaponPoise": {
+      "label": "Player weapon Poise damage",
+      "hint": "Poise a player's weapon drains per hit when the weapon names none."
+    },
+    "values.enemyWeaponPoise": {
+      "label": "Enemy weapon Poise damage",
+      "hint": "Poise an enemy's hit drains when the enemy names none."
+    },
+    "values.smashPoiseMultiplier": {
+      "label": "Smash Poise multiplier",
+      "hint": "Poise damage times this on a Smash."
+    },
+    "values.smashVsGuardingPoiseMultiplier": {
+      "label": "Smash on a guard multiplier",
+      "hint": "Poise damage times this when a Smash meets a guarding stance."
+    },
+    "parts.combat.drain": {
+      "label": "What a hit drains",
+      "hint": "prevented: Poise loses the damage it soaked.",
+      "options": [
+        "prevented"
+      ]
+    },
+    "parts.combat.breakRule": {
+      "label": "Break rule",
+      "hint": "broken: a break applies Broken. staggered: a break applies the Staggered stance.",
+      "options": [
+        "broken",
+        "staggered"
+      ]
+    },
+    "parts.combat.weaponPoiseEnabled": {
+      "label": "Weapons drain Poise",
+      "hint": "On: each hit drains the weapon's Poise damage."
+    },
+    "parts.combat.mitigationStances": {
+      "label": "Stances where Poise softens hits",
+      "hint": "In these stances Poise soaks part of a hit for a Poise cost."
+    }
+  },
+  "parts": {
+    "combat": {
+      "drain": "prevented",
+      "breakRule": "broken",
+      "brokenDamageMultiplier": 1,
+      "breakStatusStacks": "{values.breakStatusStacks}",
+      "weaponPoiseEnabled": true,
+      "defaultWeaponPoise": "{values.defaultWeaponPoise}",
+      "enemyWeaponPoise": "{values.enemyWeaponPoise}",
+      "weaponTypePoiseMultiplier": {
+        "sceptre": 1.2,
+        "bow": 1.2,
+        "staff": 1.2
+      },
+      "smashPoiseMultiplier": "{values.smashPoiseMultiplier}",
+      "smashVsGuardingPoiseMultiplier": "{values.smashVsGuardingPoiseMultiplier}",
+      "mitigationStances": [
+        "counter",
+        "prepared",
+        "smash"
+      ],
+      "mitigationPoiseFraction": 0.5,
+      "mitigationDrainDamageFraction": 0.5,
+      "mitigationDrainFlat": 1
+    }
+  },
+  "rules": [
+    {
+      "on": "damageTaken",
+      "do": [
+        {
+          "method": "stancePoise"
+        },
+        {
+          "method": "weaponPoiseDrain"
+        }
+      ]
+    },
+    {
+      "on": "poiseBroken",
+      "do": [
+        {
+          "method": "applyStatus",
+          "entity": "self",
+          "status": "staggered",
+          "stacks": "{values.breakStatusStacks}"
+        }
+      ]
+    }
+  ]
+}
