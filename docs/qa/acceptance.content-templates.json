@@ -16,12 +16,15 @@
   "scenes": [
     {
       "url": "/tools/score-studio/",
-      "ready": ".studio-tab[data-tab=\"content\"]",
+      "ready": "#menu-view",
       "settleMs": 2000,
       "name": "card-from-template",
       "actions": [
         {
-          "click": ".studio-tab[data-tab=\"content\"]"
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
         },
         {
           "wait": {
@@ -79,7 +82,7 @@
         {
           "kind": "count",
           "label": "inherited fields are greyed",
-          "selector": ".ce-field.is-inherited",
+          "selector": ".ce-field.is-inherited > .ce-label",
           "min": 5
         },
         {
@@ -113,12 +116,15 @@
     },
     {
       "url": "/tools/score-studio/",
-      "ready": ".studio-tab[data-tab=\"content\"]",
+      "ready": "#menu-view",
       "settleMs": 2000,
       "name": "override-name",
       "actions": [
         {
-          "click": ".studio-tab[data-tab=\"content\"]"
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
         },
         {
           "wait": {
@@ -189,7 +195,7 @@
         {
           "kind": "count",
           "label": "one field fewer is inherited",
-          "selector": ".ce-field.is-inherited",
+          "selector": ".ce-field.is-inherited > .ce-label",
           "min": 1
         },
         {
@@ -212,12 +218,15 @@
     },
     {
       "url": "/tools/score-studio/",
-      "ready": ".studio-tab[data-tab=\"content\"]",
+      "ready": "#menu-view",
       "settleMs": 2000,
       "name": "enemy-from-template",
       "actions": [
         {
-          "click": ".studio-tab[data-tab=\"content\"]"
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
         },
         {
           "wait": {
@@ -292,12 +301,15 @@
     },
     {
       "url": "/tools/score-studio/",
-      "ready": ".studio-tab[data-tab=\"content\"]",
+      "ready": "#menu-view",
       "settleMs": 2000,
       "name": "relic-id-clash",
       "actions": [
         {
-          "click": ".studio-tab[data-tab=\"content\"]"
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
         },
         {
           "wait": {
@@ -366,12 +378,15 @@
     },
     {
       "url": "/tools/score-studio/",
-      "ready": ".studio-tab[data-tab=\"content\"]",
+      "ready": "#menu-view",
       "settleMs": 2000,
       "name": "empty-id",
       "actions": [
         {
-          "click": ".studio-tab[data-tab=\"content\"]"
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
         },
         {
           "wait": {

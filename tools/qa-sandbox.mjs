@@ -309,14 +309,16 @@ async function runScene(browser, baseUrl, viewport, scene, shotPath) {
 // ---------- main ----------
 
 function parseArgs(argv) {
-  const o = { spec: null, out: 'qa-sandbox-out', base: null };
+  const o = { spec: null, out: 'qa-sandbox-out', base: null, channel: null };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--out') o.out = argv[++i];
     else if (argv[i] === '--base') o.base = argv[++i];
+    // An installed browser such as msedge, for machines where Playwright cannot unpack its own.
+    else if (argv[i] === '--channel') o.channel = argv[++i];
     else if (!o.spec) o.spec = argv[i];
     else throw new Error(`unexpected argument ${argv[i]}`);
   }
-  if (!o.spec) throw new Error('usage: node tools/qa-sandbox.mjs <acceptance.json> [--out <dir>] [--base <ref>]');
+  if (!o.spec) throw new Error('usage: node tools/qa-sandbox.mjs <acceptance.json> [--out <dir>] [--base <ref>] [--channel <name>]');
   return o;
 }
 
@@ -354,7 +356,13 @@ export async function main(argv) {
       before = await serve({ ...serveOptions, root: worktree });
     }
     after = await serve({ ...serveOptions, root: ROOT });
-    browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
+    const launchArgs = [
+      '--no-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-gpu',
+    ];
+    const channel = opts.channel || undefined;
+    browser = await chromium.launch({ args: launchArgs, channel });
     const urlOf = (s) => s.url.replace(/\/$/, '');
     const runs = [];
     for (const vp of spec.viewports) {

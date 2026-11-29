@@ -6,6 +6,7 @@ opens your change in a real browser, compares it to the request and writes `repo
 - When to run it
   - Before opening any PR with a visible or behavioural change (UI, layout, combat feel, tools, Workbench).
   - Not needed for docs-only or pure-data changes with no on-screen effect.
+  - Add `--channel msedge` to use the installed Edge when Playwright's own browser will not unpack.
   - Use `--base origin/dev` to get before/after screenshots; the base tree is a throwaway `git worktree`, removed afterwards.
 - Writing the acceptance criteria from the request
   - Copy the owner's request word for word into `request`; it heads the report.
