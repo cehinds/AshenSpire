@@ -119,7 +119,7 @@ export function RomanFor(rank)
     return roman[rank] || '';
 }
 
-/** A config's naming with the shipped word tables under it, so an older config still names cards. */
+/** A config's naming over the shipped word tables, so an older config still names cards. */
 export function NamingScoring(scoringRef)
 {
     const own = scoringRef?.naming;
