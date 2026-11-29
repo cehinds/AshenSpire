@@ -6754,6 +6754,23 @@
         "the JSON view hides locked keys and an edit puts them back in place": true
       }
     },
+    "tests/content-editor-form-kit.test.mjs": {
+      "category": "content",
+      "$note": "The Game content form kit: option sources, field problems, sourced dropdowns, number or token",
+      "on": true,
+      "tests": {
+        "option sources read fixed lists, file ids, a section and keys inside the entry": true,
+        "problems sit at a path, show under their parent, and a field fix clears them": true,
+        "leaving a form drops refused typing but keeps a wrong stored value": true,
+        "slots mark the control red and list messages on the line under the field": true,
+        "a sourced dropdown lists the file, flags an unlisted value and omits a blank choice": true,
+        "a fixed dropdown keeps its old shape: no blank choice and no problems": true,
+        "number or token takes a number or a listed token and refuses anything else": true,
+        "wording inserts a picked token at the cursor and previews it filled": true,
+        "a checkbox writes true or false": true,
+        "the Cards status dropdown reads statuses.json and lists every status cards use": true
+      }
+    },
     "tests/content-editor-gate.test.mjs": {
       "category": "content",
       "$note": "The server gate: a check waits for saves in flight, and saves wait for a running check.",
@@ -6770,6 +6787,25 @@
       "tests": {
         "an older section load that finishes last is dropped": true,
         "a single load is shown": true
+      }
+    },
+    "tests/content-editor-mechanics.test.mjs": {
+      "category": "content",
+      "$note": "Score Studio's Mechanics sections: the feature field builders, the panels' pure helpers and the",
+      "on": true,
+      "tests": {
+        "value lines follow the entry's own keys and take words from its fields": true,
+        "part lines list the fields under parts, typed by options or the stored value": true,
+        "event and method choices come from the feature JSON words": true,
+        "each method setting gets the input its type names in config": true,
+        "a new method keeps only the settings it still has": true,
+        "the shipped defense features build with no blocking mistakes": true,
+        "Try it shows a changed value filled into the engine parts": true,
+        "a bad token is a blocking mistake on the rules; a switched-off need only warns": true,
+        "where used counts card effects of the status, in effects and upgrades": true,
+        "New refuses a bad or taken id and makes a file from a template": true,
+        "Remove names the features that need this one": true,
+        "a folder section source lists the ids of its open files in path order": true
       }
     },
     "tests/content-editor-path-lock.test.mjs": {
@@ -6790,6 +6826,7 @@
         "the path guard refuses code, generated and non-content files": true,
         "text that is not JSON is refused and the file is left alone": true,
         "a save writes LF line endings and one trailing newline": true,
+        "a save based on empty text creates a missing file, and only then": true,
         "a folder list shows only editable JSON and skips generated files": true,
         "the API answers only with --editor-write on a local request": true,
         "a save must come from the Studio, pass the path guard and fit the size limit": true,
@@ -10036,6 +10073,25 @@
         "a run made before the rules keeps printed costs; the registered run is the one read": true,
         "in a fight the pile faces are priced by the fight, Prepared included, as paid": true,
         "deck and pile Mana faces share gear pricing with quotes, payments and resumes": true
+      }
+    },
+    "tests/feature-catalog.test.mjs": {
+      "category": "general",
+      "$note": "The feature catalog (content/source/features/) builds clean, fills its tokens, works out",
+      "on": true,
+      "tests": {
+        "the shipped features build with no problems": true,
+        "the compiled catalog is the one content-build wrote": true,
+        "a whole-string token keeps its type and an embedded token is filled": true,
+        "a placeholder is replaced by the feature part, keeping its own keys first": true,
+        "switching a feature off turns off what requires it and applies whenOff values": true,
+        "mistakes are named: unknown token, method and requirement": true,
+        "every damage stage in protection.json is a method in the catalog": true,
+        "every feature case holds": true,
+        "two requirements that share a third keep a feature on": true,
+        "a requirement loop is named and stops the build": true,
+        "a broken derived formula is named, not thrown": true,
+        "a placeholder key that the part also sets is refused": true
       }
     },
     "tests/feature-modules.test.mjs": {
@@ -14588,6 +14644,8 @@
         "a missing selector is rejected": true,
         "count needs a bound; text needs includes or matches": true,
         "a scene with no success check, or a bad action, is rejected": true,
+        "editorWrite must be a boolean": true,
+        "fill needs a selector and text; select needs a selector and a value": true,
         "visible / hidden": true,
         "count bounds": true,
         "text includes and matches": true,
