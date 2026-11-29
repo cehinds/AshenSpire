@@ -262,8 +262,8 @@ const COMPATIBLE_HOST_RUNTIMES = new Set([
   // Feature model versions and migration steps join the feature files; no rule changed.
   'sha256:2f90acb0539958711992394e73bf6569b4fda120d36616c0f4975d72d8412c2a',
   // Ward HP runs through the generic stack pool (parts.pool); no rule changed.
-  'sha256:8e7161e44b52835697127f6973ad08c1c150677831880eeab32d6311f83b4101',  // Precision's turn-start loss reads its own feature value; play still loses 3.
-  'sha256:779de9d51443272b679dd01d0e0049a89d008500c2f948ae4f730fbbb6468342',
+  'sha256:8e7161e44b52835697127f6973ad08c1c150677831880eeab32d6311f83b4101',  // Precision's turn-start loss comes from its feature rule; play still loses 3.
+  'sha256:5f2413d8dce4d8648b4bfd80f9c6a6c9c72fdb68b75b614e57340dd62322f738',
 ]);
 export function coreEvasionCompatibleRuntime(profile, currentRuntime) {
   return COMPATIBLE_HOST_RUNTIMES.has(currentRuntime)
