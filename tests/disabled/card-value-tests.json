@@ -266,12 +266,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/enemy-planned-same-stance-numbers.test.mjs": [
-      {
-        "name": "every same-stance attack in the plan shows the HP the player loses from it, in order",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/enemyMoveCards.test.mjs": [
       {
         "name": "move cards print the authored enemy numbers",
