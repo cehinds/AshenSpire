@@ -7689,7 +7689,9 @@
         "a field key renamed with the same savedAt needs a step with no ops": true,
         "every op Write step writes passes the content build checks": true,
         "an added default is a copy, never the model object itself": true,
-        "hand work stays in the Saves panel after Write step": true
+        "hand work stays in the Saves panel after Write step": true,
+        "a field removed from a path runs before the rename that moves into it": true,
+        "two fields that swap saved places are hand work, not a rename ring": true
       }
     },
     "tests/content-editor-save.test.mjs": {

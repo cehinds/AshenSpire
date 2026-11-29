@@ -33,6 +33,7 @@ export const HAND_WORK = Object.freeze({
     noPath: 'noPath',
     noDefault: 'noDefault',
     saveKey: 'saveKey',
+    renameCycle: 'renameCycle',
 });
 
 // The feature and the templates it starts from, base first; stops at a missing or repeated name.
@@ -142,13 +143,24 @@ function parentPath(path)
     return path.split(PATH_SEPARATOR).slice(0, -1).join(PATH_SEPARATOR);
 }
 
+// A rename whose target no other waiting rename still has to move out of.
+function nextRename(waiting)
+{
+    return waiting.find((entry) =>
+    {
+        return !waiting.some((other) => other !== entry && other.op.from === entry.op.to);
+    });
+}
+
 // Collects ops and the hand work a step cannot guess while the diff walks the fields.
 class ChangeBuilder
 {
     constructor(features)
     {
         this.features = features;
-        this.ops = [];
+        this.removes = [];
+        this.renames = [];
+        this.adds = [];
         this.handWork = [];
         this.pairs = [];
     }
@@ -160,7 +172,7 @@ class ChangeBuilder
             this.handWork.push(handWork(fieldName, HAND_WORK.noPath));
             return;
         }
-        this.ops.push({
+        this.removes.push({
             op: MODEL_OPS.remove,
             path: savedPlace(field, this.features, SAVED_SIDE).path,
         });
@@ -178,7 +190,7 @@ class ChangeBuilder
             this.handWork.push(handWork(fieldName, HAND_WORK.noDefault));
             return;
         }
-        this.ops.push({
+        this.adds.push({
             op: MODEL_OPS.add,
             path: savedPlace(field, this.features, EDITED_SIDE).path,
             default: structuredClone(field[DEFAULT_KEY]),
@@ -211,11 +223,38 @@ class ChangeBuilder
             this.Add(fieldName, toField);
             return;
         }
-        this.ops.push({
-            op: MODEL_OPS.rename,
-            from: source.path,
-            to: target.path,
+        this.renames.push({
+            field: fieldName,
+            op: {
+                op: MODEL_OPS.rename,
+                from: source.path,
+                to: target.path,
+            },
         });
+    }
+
+    // Removals free their paths first; a rename runs after any rename out of its target; adds
+    // come last. Renames that wait on each other in a ring become hand work.
+    Ops()
+    {
+        const waiting = [...this.renames];
+        const ordered = [];
+        let ready = nextRename(waiting);
+        while (ready)
+        {
+            ordered.push(ready.op);
+            waiting.splice(waiting.indexOf(ready), 1);
+            ready = nextRename(waiting);
+        }
+        for (const ring of waiting)
+        {
+            this.handWork.push(handWork(ring.field, HAND_WORK.renameCycle));
+        }
+        return [
+            ...this.removes,
+            ...ordered,
+            ...this.adds,
+        ];
     }
 }
 
@@ -341,10 +380,11 @@ export function ModelChange({ saved, edited, templates, shapeKeys, choices = {} 
     }
     // The runtime history hashes field names, so a renamed field needs a step even with no ops.
     const namesMoved = groups.removed.length > 0 || groups.added.length > 0;
+    const ops = builder.Ops();
     return {
-        changed: builder.ops.length > 0 || builder.handWork.length > 0 || namesMoved,
+        changed: ops.length > 0 || builder.handWork.length > 0 || namesMoved,
         fromVersion: before.version,
-        ops: builder.ops,
+        ops,
         handWork: builder.handWork,
         pairs: builder.pairs,
     };

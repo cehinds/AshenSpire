@@ -20,7 +20,10 @@ import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.j
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
 import { BuildFeatureCatalog } from '../src/model/features/featureCatalog.js';
-import { FeatureMigrationProblems } from '../src/model/features/featureMigrations.js';
+import {
+    FeatureMigrationProblems,
+    MigrateRunFeatures,
+} from '../src/model/features/featureMigrations.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 import { installDom } from './helpers/dom.mjs';
@@ -480,4 +483,84 @@ test('hand work stays in the Saves panel after Write step', () =>
     {
         restore();
     }
+});
+
+const EXTRA_NAME = 'extra';
+const SAVED_STACKS = 3;
+const SAVED_EXTRA = 9;
+
+// Ward owning stacks and a second field saved where the edit moves stacks to.
+function crowdedWard()
+{
+    const saved = ownModelWard();
+    saved.model[EXTRA_NAME] = {
+        ...structuredClone(STACKS_FIELD),
+        savedAt: NEW_SAVED_AT,
+    };
+    return saved;
+}
+
+function stepCatalog(edited)
+{
+    return BuildFeatureCatalog({
+        parent: PARENT,
+        templates: TEMPLATES,
+        methods: METHODS,
+        features: [edited],
+    }).catalog;
+}
+
+test('a field removed from a path runs before the rename that moves into it', () =>
+{
+    const saved = crowdedWard();
+    const edited = withStacksAt(saved, NEW_SAVED_AT);
+    delete edited.model[EXTRA_NAME];
+    const found = change(saved, edited);
+    assert.deepEqual(found.ops.map((op) => op.op), [
+        MODEL_OPS.remove,
+        MODEL_OPS.rename,
+    ]);
+    WriteStep(edited, StepForChange(found, SCOPE), TEMPLATES);
+    const catalog = stepCatalog(edited);
+    assert.deepEqual(FeatureMigrationProblems(catalog.features[edited.id], PARENT), []);
+    const statusAt = (stacks, extra) =>
+    {
+        return {
+            statuses: {
+                [WARD.statusId]: {
+                    [STACKS_NAME]: stacks,
+                    [NEW_NAME]: extra,
+                },
+            },
+        };
+    };
+    const fighter = statusAt(SAVED_STACKS, SAVED_EXTRA);
+    const run = {
+        combatEntered: {
+            snapshot: {
+                player: fighter,
+                enemies: [],
+            },
+        },
+    };
+    MigrateRunFeatures(run, catalog);
+    assert.deepEqual(run.combatEntered.snapshot.player.statuses[WARD.statusId], {
+        [NEW_NAME]: SAVED_STACKS,
+    });
+});
+
+test('two fields that swap saved places are hand work, not a rename ring', () =>
+{
+    const saved = crowdedWard();
+    const edited = withStacksAt(saved, NEW_SAVED_AT);
+    edited.model[EXTRA_NAME] = {
+        ...saved.model[EXTRA_NAME],
+        savedAt: STACKS_FIELD.savedAt,
+    };
+    const found = change(saved, edited);
+    assert.deepEqual(found.ops, []);
+    assert.deepEqual(found.handWork.map((item) => item.reason), [
+        HAND_WORK.renameCycle,
+        HAND_WORK.renameCycle,
+    ]);
 });
