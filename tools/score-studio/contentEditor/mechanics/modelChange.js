@@ -1,0 +1,376 @@
+// What an edit to a feature's saved model means for old saves, without the DOM: the model before
+// and after, the ops a save step needs, and that step written into the feature.
+import { FillTemplate } from '../../../../src/model/textTemplate.js';
+
+const EXTENDS_KEY = 'extends';
+const MODEL_KEY = 'model';
+const MODEL_VERSION_KEY = 'modelVersion';
+const MIGRATIONS_KEY = 'migrations';
+const SAVED_AT_KEY = 'savedAt';
+const TYPE_KEY = 'type';
+const DEFAULT_KEY = 'default';
+const PAIR_JOINER = '>';
+const MAX_TEMPLATE_DEPTH = 16;
+const FIRST_MODEL_VERSION = 1;
+const PAIR_SIDES = Object.freeze({
+    from: 'from',
+    to: 'to',
+});
+export const MODEL_OPS = Object.freeze({
+    add: 'addField',
+    rename: 'renameField',
+    remove: 'removeField',
+});
+export const PAIR_CHOICES = Object.freeze({
+    rename: 'rename',
+    replace: 'replace',
+});
+export const HAND_WORK = Object.freeze({
+    valueMap: 'valueMap',
+    noPath: 'noPath',
+    noDefault: 'noDefault',
+});
+
+// The feature and the templates it starts from, base first; stops at a missing or repeated name.
+function layersOf(feature, templates)
+{
+    const layers = [feature];
+    let name = feature?.[EXTENDS_KEY];
+    while (name && templates?.[name] && layers.length <= MAX_TEMPLATE_DEPTH)
+    {
+        const template = templates[name];
+        if (layers.includes(template))
+        {
+            break;
+        }
+        layers.unshift(template);
+        name = template[EXTENDS_KEY];
+    }
+    return layers;
+}
+
+function mergeModel(model, layerModel)
+{
+    for (const [fieldName, field] of Object.entries(layerModel ?? {}))
+    {
+        model[fieldName] = {
+            ...model[fieldName],
+            ...field,
+        };
+    }
+    return model;
+}
+
+// The feature's model and modelVersion with its templates merged in, as the catalog builds them.
+export function ResolvedModel(feature, templates)
+{
+    const layers = layersOf(feature, templates);
+    const model = layers.reduce((merged, layer) => mergeModel(merged, layer?.[MODEL_KEY]), {});
+    const versions = layers
+        .map((layer) => layer?.[MODEL_VERSION_KEY])
+        .filter((version) => version !== undefined);
+    const version = versions.length > 0
+        ? versions[versions.length - 1]
+        : FIRST_MODEL_VERSION;
+    return {
+        model,
+        version,
+    };
+}
+
+function filledAt(field, feature)
+{
+    const savedAt = field?.[SAVED_AT_KEY];
+    return typeof savedAt === 'string'
+        ? FillTemplate(savedAt, feature)
+        : savedAt;
+}
+
+// The shape keys whose saved value moved, savedAt compared filled as the build compares it.
+function movedKeys(fields, features, shapeKeys)
+{
+    return shapeKeys.filter((key) =>
+    {
+        const [before, after] = key === SAVED_AT_KEY
+            ? [
+                filledAt(fields.saved, features.saved),
+                filledAt(fields.edited, features.edited),
+            ]
+            : [
+                fields.saved?.[key],
+                fields.edited?.[key],
+            ];
+        return JSON.stringify(before) !== JSON.stringify(after);
+    });
+}
+
+export function PairKey(fromName, toName)
+{
+    return `${fromName}${PAIR_JOINER}${toName}`;
+}
+
+function handWork(field, reason)
+{
+    return {
+        field,
+        reason,
+    };
+}
+
+function renameOp(fromField, toField)
+{
+    return {
+        op: MODEL_OPS.rename,
+        from: fromField[SAVED_AT_KEY],
+        to: toField[SAVED_AT_KEY],
+    };
+}
+
+function removeOp(field)
+{
+    return {
+        op: MODEL_OPS.remove,
+        path: field[SAVED_AT_KEY],
+    };
+}
+
+function addOp(field)
+{
+    return {
+        op: MODEL_OPS.add,
+        path: field[SAVED_AT_KEY],
+        default: field[DEFAULT_KEY],
+    };
+}
+
+// Collects ops and the hand work a step cannot guess while the diff walks the fields.
+class ChangeBuilder
+{
+    constructor()
+    {
+        this.ops = [];
+        this.handWork = [];
+        this.pairs = [];
+    }
+
+    Remove(fieldName, field)
+    {
+        if (field[SAVED_AT_KEY] === undefined)
+        {
+            this.handWork.push(handWork(fieldName, HAND_WORK.noPath));
+            return;
+        }
+        this.ops.push(removeOp(field));
+    }
+
+    Add(fieldName, field)
+    {
+        if (field[SAVED_AT_KEY] === undefined)
+        {
+            this.handWork.push(handWork(fieldName, HAND_WORK.noPath));
+            return;
+        }
+        if (field[DEFAULT_KEY] === undefined)
+        {
+            this.handWork.push(handWork(fieldName, HAND_WORK.noDefault));
+            return;
+        }
+        this.ops.push(addOp(field));
+    }
+
+    Rename(fieldName, fromField, toField)
+    {
+        if (fromField[SAVED_AT_KEY] === undefined || toField[SAVED_AT_KEY] === undefined)
+        {
+            this.handWork.push(handWork(fieldName, HAND_WORK.noPath));
+            return;
+        }
+        this.ops.push(renameOp(fromField, toField));
+    }
+}
+
+function compareKept(builder, names, models, context)
+{
+    for (const fieldName of names)
+    {
+        const fields = {
+            saved: models.saved[fieldName],
+            edited: models.edited[fieldName],
+        };
+        const moved = movedKeys(fields, context.features, context.shapeKeys);
+        if (moved.includes(SAVED_AT_KEY))
+        {
+            builder.Rename(fieldName, fields.saved, fields.edited);
+        }
+        if (moved.some((key) => key !== SAVED_AT_KEY))
+        {
+            builder.handWork.push(handWork(fieldName, HAND_WORK.valueMap));
+        }
+    }
+}
+
+// A removed field pairs with the first unpaired added field of the same type.
+function pairUp(removed, added, models)
+{
+    const free = [...added];
+    const pairs = [];
+    for (const fromName of removed)
+    {
+        const type = models.saved[fromName]?.[TYPE_KEY];
+        const index = free.findIndex((toName) => models.edited[toName]?.[TYPE_KEY] === type);
+        if (index >= 0)
+        {
+            pairs.push({
+                from: fromName,
+                to: free[index],
+            });
+            free.splice(index, 1);
+        }
+    }
+    return pairs;
+}
+
+function comparePaired(builder, pairs, models, choices)
+{
+    for (const pair of pairs)
+    {
+        const choice = choices[PairKey(pair.from, pair.to)] ?? PAIR_CHOICES.rename;
+        builder.pairs.push({
+            ...pair,
+            choice,
+        });
+        if (choice === PAIR_CHOICES.rename)
+        {
+            builder.Rename(pair.to, models.saved[pair.from], models.edited[pair.to]);
+            continue;
+        }
+        builder.Remove(pair.from, models.saved[pair.from]);
+        builder.Add(pair.to, models.edited[pair.to]);
+    }
+}
+
+function fieldGroups(models)
+{
+    const savedNames = Object.keys(models.saved);
+    const editedNames = Object.keys(models.edited);
+    return {
+        kept: savedNames.filter((name) => Object.hasOwn(models.edited, name)),
+        removed: savedNames.filter((name) => !Object.hasOwn(models.edited, name)),
+        added: editedNames.filter((name) => !Object.hasOwn(models.saved, name)),
+    };
+}
+
+function unpaired(names, pairs, side)
+{
+    return names.filter((name) => !pairs.some((pair) => pair[side] === name));
+}
+
+function noChange(version)
+{
+    return {
+        changed: false,
+        fromVersion: version,
+        ops: [],
+        handWork: [],
+        pairs: [],
+    };
+}
+
+// The save step an edit needs: { changed, fromVersion, ops, handWork, pairs }. `choices` maps a
+// PairKey to a PAIR_CHOICES word; a pair renames unless told otherwise.
+export function ModelChange({ saved, edited, templates, shapeKeys, choices = {} })
+{
+    const before = ResolvedModel(saved, templates);
+    if (!saved || !edited)
+    {
+        return noChange(before.version);
+    }
+    const models = {
+        saved: before.model,
+        edited: ResolvedModel(edited, templates).model,
+    };
+    const context = {
+        features: {
+            saved,
+            edited,
+        },
+        shapeKeys,
+    };
+    const builder = new ChangeBuilder();
+    const groups = fieldGroups(models);
+    const pairs = pairUp(groups.removed, groups.added, models);
+    compareKept(builder, groups.kept, models, context);
+    comparePaired(builder, pairs, models, choices);
+    for (const fieldName of unpaired(groups.removed, pairs, PAIR_SIDES.from))
+    {
+        builder.Remove(fieldName, models.saved[fieldName]);
+    }
+    for (const fieldName of unpaired(groups.added, pairs, PAIR_SIDES.to))
+    {
+        builder.Add(fieldName, models.edited[fieldName]);
+    }
+    return {
+        changed: builder.ops.length > 0 || builder.handWork.length > 0,
+        fromVersion: before.version,
+        ops: builder.ops,
+        handWork: builder.handWork,
+        pairs: builder.pairs,
+    };
+}
+
+// The step old saves at `change.fromVersion` take to the edited model.
+export function StepForChange(change, scope)
+{
+    return {
+        from: change.fromVersion,
+        to: change.fromVersion + 1,
+        scope,
+        ops: change.ops,
+    };
+}
+
+function sameStep(written, step)
+{
+    return written?.from === step.from
+        && written?.to === step.to
+        && JSON.stringify(written?.ops) === JSON.stringify(step.ops);
+}
+
+// The feature's steps: its own, else its templates' (featureBase starts with none).
+export function FeatureSteps(feature, templates)
+{
+    const layers = layersOf(feature, templates);
+    const owner = [...layers].reverse().find((layer) => Array.isArray(layer?.[MIGRATIONS_KEY]));
+    return owner?.[MIGRATIONS_KEY] ?? [];
+}
+
+// True when the edit changed the saved model and the feature does not yet carry its step.
+export function NeedsStep(change, edited, { templates, scope })
+{
+    if (!change.changed)
+    {
+        return false;
+    }
+    const step = StepForChange(change, scope);
+    const version = ResolvedModel(edited, templates).version;
+    const written = FeatureSteps(edited, templates).find((found) => sameStep(found, step));
+    return !(written && version === step.to);
+}
+
+// Writes `step` into the feature in place of a step with the same from and to, else last, and
+// raises modelVersion to the step's end. Returns the feature.
+export function WriteStep(feature, step, templates)
+{
+    const steps = FeatureSteps(feature, templates);
+    const replaces = (found) => found.from === step.from && found.to === step.to;
+    feature[MIGRATIONS_KEY] = steps.some(replaces)
+        ? steps.map((found) => (replaces(found)
+            ? step
+            : found))
+        : [
+            ...steps,
+            step,
+        ];
+    feature[MODEL_VERSION_KEY] = step.to;
+    return feature;
+}
