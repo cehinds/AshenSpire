@@ -5,7 +5,7 @@
 // itself (cardId, moveId, triggeredBy, source); when an older or thinner event
 // carries none, the card or move being resolved at that point in the stream
 // stands in, but only for an event by that same actor.
-import { BarrierPoisePerStack } from './combatRatings.js';
+import { StatusFaceScale, StatusFaceWord, StatusHasFace } from './features/statusFace.js';
 import { t } from './strings.js';
 
 /**
@@ -350,7 +350,7 @@ export function combatLogEntries(events, { registries, players = [], enemies = [
       case 'statusApplied': {
         const stacks = event.stacks > 1 ? `${event.stacks} ` : '';
         // Barrier stacks read as the Poise they give (owner, 2026-11-15: "Gain N Poise").
-        if (event.status === 'barrier' && Number.isFinite(event.stacks)) { text = `${target} gained ${event.stacks * BarrierPoisePerStack(registries)} Poise${paren(causeText())}.`; break; }
+        if (StatusHasFace(event.status) && Number.isFinite(event.stacks)) { text = `${target} gained ${event.stacks * StatusFaceScale(event.status, registries)} ${StatusFaceWord(event.status)}${paren(causeText())}.`; break; }
         text = `${target} gained ${stacks}${statusName(registries, event.status)}${paren(causeText())}.`;
         break;
       }
