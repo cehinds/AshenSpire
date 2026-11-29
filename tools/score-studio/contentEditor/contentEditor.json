@@ -262,14 +262,12 @@
         ]
       },
       {
-        "path": "cost",
-        "label": "Cost",
-        "type": "number"
-      },
-      {
         "path": "staminaCost",
-        "label": "Stamina",
-        "type": "number"
+        "label": "SP Cost",
+        "type": "number",
+        "alsoWrites": [
+          "cost"
+        ]
       },
       {
         "path": "manaCost",
