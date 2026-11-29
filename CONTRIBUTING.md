@@ -184,6 +184,9 @@ way: through review, into `dev`, then promoted to `review` (rule 6; the review s
    is left to you; the bot posts one comment on the pull request.
 4. **Keep it green.** A failing test or gate is yours to root-cause and fix;
    "flake" is not a diagnosis. Never skip or quarantine a test to get green.
+   The one way to switch a test off is `tests/registry.json`, with its reason;
+   old tests that pin retuned numbers are switched off there until a
+   data-driven test replaces them (owner, 2026-11-28; docs/DATA-DRIVEN-TESTS.md).
    Stages (owner, 2026-10-11; DEVELOPER.md, *Which checks gate a pull request*
    lists each check):
    - **PR into `dev` and push to `dev`: smoke, about five minutes or less.**

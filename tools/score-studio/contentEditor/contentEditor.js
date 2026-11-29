@@ -9,7 +9,11 @@ import { ContentStore } from './contentStore.js';
 import { El, TextInput } from './dom.js';
 import { EditorToolbar } from './editorToolbar.js';
 import { CreateFieldRenderers } from './fieldRenderers.js';
+import { KitText } from './formKit/fieldChecks.js';
+import { FieldProblems } from './formKit/fieldProblems.js';
+import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
+import { WhereUsedPanel } from './whereUsedPanel.js';
 
 const OPENED_FLAG = 'contentEditorOpened';
 const LISTBOX_ROLE = 'listbox';
@@ -17,6 +21,7 @@ const STYLESHEET_REL = 'stylesheet';
 // This class cannot come from config: the config itself may be what failed to load.
 const OPEN_ERROR_CLASS = 'ce-open-error';
 const SHOWN_PANEL_CLASS = 'is-active';
+const FOLDER_SEPARATOR = '/';
 
 let openEditor = null;
 
@@ -46,6 +51,7 @@ class ContentEditor
         this.text = config.ui.text;
         this.sections = new Map();
         this.renderers = CreateFieldRenderers(this.ui);
+        this.problems = new FieldProblems(() => this.current?.ShowProblems());
         const api = new ContentApi(config.api);
         this.store = new ContentStore(api, this.ui.sizes.jsonIndent, () => this.ShowDirty());
         this.toolbar = new EditorToolbar({
@@ -55,6 +61,11 @@ class ContentEditor
             onAction: (action) => this[action](),
         });
         this.checkOutput = new CheckOutput(this.ui);
+        this.impact = new ImpactPanel({
+            store: this.store,
+            config: config.impact,
+            folderUrl: config.folderUrl,
+        });
         this.BuildPanes();
         panel.append(this.Layout());
         window.addEventListener('beforeunload', (event) => this.WarnUnsaved(event));
@@ -67,9 +78,25 @@ class ContentEditor
         this.search = TextInput('', filter, { className: classes.search });
         this.search.placeholder = this.text.search;
         const form = El('div', { className: classes.form });
-        const scrollerChildren = [
-            this.checkOutput.element,
+        const whereUsed = new WhereUsedPanel({
+            api: this.store.api,
+            settings: this.config.whereUsed.panel,
+            canOpen: (use) => Boolean(this.SectionOfFile(use.file)),
+            onOpen: (use) => this.OpenUse(use),
+        });
+        const formRowChildren = [
             form,
+            whereUsed.element,
+        ];
+        const formRow = El(
+            'div',
+            { className: this.config.whereUsed.panel.classes.formRow },
+            formRowChildren,
+        );
+        const scrollerChildren = [
+            this.impact.element,
+            this.checkOutput.element,
+            formRow,
         ];
         this.panes = {
             list: El('div', { className: classes.list, attributes: { role: LISTBOX_ROLE } }),
@@ -77,6 +104,7 @@ class ContentEditor
             scroller: El('div', { className: classes.formPane }, scrollerChildren),
             suggestions: El('div', { attributes: { hidden: '' } }),
             latestLoad: new LatestLoad(),
+            whereUsed,
         };
     }
 
@@ -129,6 +157,7 @@ class ContentEditor
     ShowDirty()
     {
         this.toolbar.ShowUnsaved(this.ShortNames(this.store.DirtyPaths()));
+        this.impact.Schedule();
     }
 
     WarnUnsaved(event)
@@ -150,14 +179,36 @@ class ContentEditor
                 panes: this.panes,
                 ui: this.ui,
                 renderers: this.renderers,
+                whereUsed: this.config.whereUsed.panel,
+                setStatus: (text, isError) => this.SetStatus(text, isError),
+                problems: this.problems,
+                sections: this.config.sections,
             });
             this.sections.set(sectionId, section);
         }
         return this.sections.get(sectionId);
     }
 
+    // The section that edits `file`, by its file or the folder holding it.
+    SectionOfFile(file)
+    {
+        const folder = file.slice(0, file.lastIndexOf(FOLDER_SEPARATOR));
+        return this.config.sections.find((section) =>
+        {
+            return section.file === file || section.folder === folder;
+        });
+    }
+
+    async OpenUse(use)
+    {
+        const section = this.SectionOfFile(use.file);
+        await this.ShowSection(section.id);
+        this.SectionFor(section.id).SelectKey(use.key);
+    }
+
     ShowSection(sectionId)
     {
+        this.current?.Leave();
         this.current = this.SectionFor(sectionId);
         this.toolbar.ShowSection(sectionId);
         this.search.value = this.current.filterText;
@@ -188,8 +239,28 @@ class ContentEditor
         }, this.ui.timing.reloadAfterSaveMs);
     }
 
+    // While any field shows a problem, Save says how many and writes nothing.
+    HeldByProblems()
+    {
+        const count = this.problems.Count();
+        if (count > 0)
+        {
+            const message = KitText(
+                this.ui.formKit,
+                'saveHeld',
+                { count },
+            );
+            this.SetStatus(message, true);
+        }
+        return count > 0;
+    }
+
     Save()
     {
+        if (this.HeldByProblems())
+        {
+            return Promise.resolve();
+        }
         return this.Run(async () =>
         {
             this.toolbar.SetDisabled(this.ui.disabledDuringSave, true);
@@ -215,6 +286,7 @@ class ContentEditor
         }
         this.SetStatus(this.FilesMessage(this.text.saved, this.text.nothingToSave, saved));
         this.ScheduleReload();
+        await this.panes.whereUsed.Refresh();
     }
 
     Revert()
@@ -222,6 +294,7 @@ class ContentEditor
         return this.Run(async () =>
         {
             const reverted = await this.store.RevertAll();
+            this.problems.ClearAll();
             await this.current.Open();
             const { reverted: template, nothingToRevert } = this.text;
             this.SetStatus(this.FilesMessage(template, nothingToRevert, reverted));

@@ -1,0 +1,401 @@
+{
+  "request": "Build a \"where used\" index for Score Studio: given an id (card, status, enemy, relic, pool, tag, map rule), return every content entry that names it. Show it in the Game content editor as a \"Where used\" panel beside each entry, and use it to refuse a delete while the entry is still used (message names the users).",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "card-where-used",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "cards"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Where used panel shows beside the Strike card",
+          "selector": ".ce-used"
+        },
+        {
+          "kind": "text",
+          "label": "Panel is titled Where used",
+          "selector": ".ce-used-title",
+          "includes": "Where used"
+        },
+        {
+          "kind": "count",
+          "label": "Strike lists its users",
+          "selector": ".ce-used-row",
+          "min": 1
+        },
+        {
+          "kind": "text",
+          "label": "The strike card pool is one of them",
+          "selector": ".ce-used-rows",
+          "includes": "Card pool"
+        },
+        {
+          "kind": "visible",
+          "label": "A Delete button sits in the form head",
+          "selector": ".ce-form-head .ce-delete"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "The panel never covers the form",
+          "a": ".ce-used",
+          "b": ".ce-form"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art files aside)",
+          "max": 0,
+          "ignore": [
+            "status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "Panel shows a lookup error",
+          "selector": ".ce-used-empty"
+        }
+      ]
+    },
+    {
+      "name": "delete-refused",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "cards"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-delete"
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Delete is refused and names the users",
+          "selector": ".ce-status",
+          "matches": "Strike is still used by Card pool: strike.*so it was not deleted"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "The panel never covers the form",
+          "a": ".ce-used",
+          "b": ".ce-form"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art files aside)",
+          "max": 0,
+          "ignore": [
+            "status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The file is marked Not saved, so Strike was deleted",
+          "selector": ".ce-dirty"
+        }
+      ]
+    },
+    {
+      "name": "delete-unused",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "cards"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-search"
+        },
+        {
+          "key": "R"
+        },
+        {
+          "key": "e"
+        },
+        {
+          "key": "t"
+        },
+        {
+          "key": "r"
+        },
+        {
+          "key": "e"
+        },
+        {
+          "key": "a"
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
+          "click": ".ce-delete"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "An unused card deletes, pending Save",
+          "selector": ".ce-status",
+          "includes": "Deleted Retreat. Save to write it."
+        },
+        {
+          "kind": "visible",
+          "label": "The file is marked Not saved",
+          "selector": ".ce-dirty"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "The panel never covers the form",
+          "a": ".ce-used",
+          "b": ".ce-form"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art files aside)",
+          "max": 0,
+          "ignore": [
+            "status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Delete was refused",
+          "selector": ".ce-status",
+          "includes": "still used by"
+        }
+      ]
+    },
+    {
+      "name": "open-a-use",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "cards"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-used-row.is-link"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Clicking the pool use opens the strike card pool",
+          "selector": ".ce-form-key",
+          "matches": "^strike$"
+        },
+        {
+          "kind": "text",
+          "label": "The pool lists the classes that draw from it",
+          "selector": ".ce-used-rows",
+          "includes": "Character"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "The panel never covers the form",
+          "a": ".ce-used",
+          "b": ".ce-form"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art files aside)",
+          "max": 0,
+          "ignore": [
+            "status of 404"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fixed-entry-has-no-panel",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "hidden",
+          "label": "A settings block with no id shows no Where used panel",
+          "selector": ".ce-used"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art files aside)",
+          "max": 0,
+          "ignore": [
+            "status of 404"
+          ]
+        }
+      ]
+    }
+  ]
+}
