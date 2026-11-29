@@ -9,6 +9,10 @@
     "modifiers": {
       "label": "Modifiers",
       "hint": "What changes a number while it is held: Strength, Dexterity, Weak, Vulnerable, Frail and the rest."
+    },
+    "damageOverTime": {
+      "label": "Damage over time",
+      "hint": "What hurts or heals at the start of each turn: Burn, Venom, Crimson Blight, Necrotic Blight and Regen."
     }
   },
   "events": {

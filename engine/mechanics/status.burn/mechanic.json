@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Burn",
-  "description": "At the start of its turn, loses HP equal to Burn stacks (ignores Block). One stack burns out each turn.",
+  "description": "Burn takes HP from its holder at the start of each turn, past Block, and burns out one stack a turn.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/engine/ashenBlight.js",
-    "symbol": "ashenBlightSpellBuildup"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "feature": "burn",
+  "source": "content/source/features/damageOverTime/burn.json"
 }

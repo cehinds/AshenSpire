@@ -208,11 +208,7 @@
       "burnAttribute": "intelligence",
       "burnMin": 1
     },
-    "burn": {
-      "damageTakenPerStack": 0.05,
-      "explodeChancePerStack": 5,
-      "cap": null
-    },
+    "burn": { "$feature": "burn", "part": "coreElement" },
     "lightning": {
       "chainMultiplier": 0.5,
       "shockAttributes": [

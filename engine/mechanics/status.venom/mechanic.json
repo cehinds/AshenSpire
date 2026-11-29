@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Venom",
-  "description": "At turn start, lose HP equal to Venom. 1 stack expires each turn.",
+  "description": "Venom takes HP from its holder at the start of each turn, past Block, and fades one stack a turn.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "feature": "venom",
+  "source": "content/source/features/damageOverTime/venom.json"
 }
