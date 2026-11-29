@@ -18,6 +18,7 @@ const DEFAULT_ENTITY_KINDS = Object.freeze([
     'relic',
 ]);
 const FULL_OPACITY = 100;
+const NO_OPACITY = 0;
 const OPACITY_FIELD = 'opacity';
 const DEFAULT_MATCH = 'default';
 const APPLY_STATUS_OP = 'applyStatus';
@@ -57,7 +58,12 @@ function listLayerCardSelector(idx)
     return `#art-layers-list .layer-card[data-layer-card-idx="${idx}"]`;
 }
 
-function matchesCard(layer, def, tags, statuses)
+function matchesCard(
+    layer,
+    def,
+    tags,
+    statuses,
+)
 {
     if (layer.matchKind === DEFAULT_MATCH)
     {
@@ -88,7 +94,14 @@ export function MatchingCustomLayers(def, { includeDisabled = false } = {})
         .map((effect) => effect.status);
     return (state.artLayers.layers || [])
         .filter((layer) => (includeDisabled || layer.enabled !== false) && layer.assetId)
-        .filter((layer) => matchesCard(layer, def, tags, statuses))
+        .filter((layer) =>
+            matchesCard(
+                layer,
+                def,
+                tags,
+                statuses,
+            )
+        )
         .sort((first, second) => (first.zIndex ?? 0) - (second.zIndex ?? 0));
 }
 
@@ -149,7 +162,11 @@ function setLayerNumber(control, layer)
 
 // One edit from a layer control goes into the layer.
 // The previews and visible gallery update without rebuilding the layer controls.
-export function ApplyArtLayerInput(control, layer, isItems)
+export function ApplyArtLayerInput(
+    control,
+    layer,
+    isItems,
+)
 {
     if (control.dataset.lEnabled !== undefined)
     {
@@ -254,7 +271,7 @@ function artContextRowHtml(layer, idx)
         + `data-layer-edit="${idx}" `
         + `aria-label="${editLabel}">${StudioText('artTab.context.edit')}</button>`,
         `      <label class="art-context-opacity"><input type="range" data-l-num="opacity" `
-        + `data-l-idx="${idx}" min="0" max="100" value="${opacity}" `
+        + `data-l-idx="${idx}" min="${NO_OPACITY}" max="${FULL_OPACITY}" value="${opacity}" `
         + `aria-label="${opacityLabel}" /><span class="opacity-val">${opacity}%</span>`
         + '</label>',
         '    </div>',
@@ -276,7 +293,11 @@ function onArtContextInput(event, edit)
         PushHistory();
         edit.historyPushed = true;
     }
-    ApplyArtLayerInput(event.target, layer, false);
+    ApplyArtLayerInput(
+        event.target,
+        layer,
+        false,
+    );
     const row = event.target.closest(Selector.contextRow);
     row?.classList.toggle(OFF_CLASS, layer.enabled === false);
     mirrorArtListControls(idx, layer);
@@ -316,7 +337,11 @@ function wireArtContextList(list)
 
 // The rows are kept while one is in use or held by a pointer.
 // Undo or a reload replaces the layer list, and then they are rebuilt even while in use.
-function keepsArtRows(container, def, allLayers)
+function keepsArtRows(
+    container,
+    def,
+    allLayers,
+)
 {
     const inUse = container.contains(document.activeElement)
         && document.activeElement.matches(Selector.input);
@@ -331,7 +356,13 @@ export function RenderCardArtFields(container, def)
 {
     // Rows in use are kept, so a queued refresh never rebuilds the slider under the pointer.
     const allLayers = state.artLayers.layers || [];
-    if (keepsArtRows(container, def, allLayers))
+    if (
+        keepsArtRows(
+            container,
+            def,
+            allLayers,
+        )
+    )
     {
         return true;
     }
