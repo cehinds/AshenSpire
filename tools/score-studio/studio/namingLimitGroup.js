@@ -1,29 +1,53 @@
-// The Weights tab's Naming group: the card name length limit and the keep order, staged like
-// other weight edits.
+// The Weights tab's Naming group: the card name length limit and the keep order.
+// Its edits are staged like other weight edits.
 import { scoring as shippedScoring } from '../../../src/content/generated/scoring.js';
 import { NAME_LIMIT_PARTS } from '../../../src/model/activeScoring.js';
 import { state } from './studioState.js';
 import { Clone, EscapeHtml } from './studioCore.js';
 import { ApplyWeightEdit, ShownScoring } from './weightStaging.js';
 import { RememberSection } from './sections.js';
+import { StudioText } from '../studioText.js';
 
-const NAMING_SEARCH_TEXT = 'naming name length limit characters keep order';
+const LimitText = Object.freeze({
+    searchTerms: 'cardsTab.namingLimit.searchTerms',
+    heading: 'cardsTab.namingLimit.heading',
+    nameLength: 'cardsTab.namingLimit.nameLength',
+    maxCharsPlaceholder: 'cardsTab.namingLimit.maxCharsPlaceholder',
+    maxCharsLabel: 'cardsTab.namingLimit.maxCharsLabel',
+    charactersMax: 'cardsTab.namingLimit.charactersMax',
+    example: 'cardsTab.namingLimit.example',
+    moveUp: 'cardsTab.namingLimit.moveUp',
+    moveDown: 'cardsTab.namingLimit.moveDown',
+    upIcon: 'cardsTab.namingLimit.upIcon',
+    downIcon: 'cardsTab.namingLimit.downIcon',
+});
+const NAME_PART_TEXT_PREFIX = 'cardsTab.nameParts.';
+const LimitClass = Object.freeze({
+    group: 'weight-group-card studio-section naming-limit-group',
+    maxChars: 'naming-max-chars',
+    keepMove: 'naming-keep-move',
+    keepItem: 'naming-keep-item',
+    pending: 'is-pending',
+    sectionHead: 'section-head',
+    row: 'weight-row naming-limit-row',
+    sentence: 'weight-sentence',
+    input: 'weight-input',
+    words: 'weight-words',
+    example: 'weight-example',
+    keepList: 'naming-keep-list',
+});
+const DISABLED_ATTRIBUTE = 'disabled';
+const NAMING_SECTION_ID = 'weights-naming-limit';
+const GROUP_TAG = 'details';
+const MOVE_UP = '-1';
+const MOVE_DOWN = '1';
+const CHANGE_EVENT = 'change';
+const CLICK_EVENT = 'click';
 // Line breaks the Naming group's markup has always carried between its parts.
 const NAMING_HTML_BREAK = '\n      ';
-// What each part of a convention name is, for the keep-order list.
-const NAME_PART_LABELS = Object.freeze({
-    base: 'Base word (Strike)',
-    rank: 'Rank numeral (II)',
-    upgrade: 'Upgrade mark (+)',
-    element: 'Element word (Frost)',
-    effect: 'Second-effect word (Searing)',
-    rarity: 'Rarity word (Greater)',
-});
-const NAMING_EXAMPLE = 'Too long: drop parts from the bottom of this list until the name fits. '
-    + 'Base, rank and upgrade always stay. Empty: no limit.';
 
-// The keep order a limit uses; an empty or missing list shows (and edits) the default order, so
-// the owner can always reorder.
+// The keep order a limit uses; an empty or missing list shows (and edits) the default order.
+// So the owner can always reorder.
 function keepOrderOf(limit)
 {
     return limit?.keep?.length
@@ -34,47 +58,101 @@ function keepOrderOf(limit)
 function disabledAttribute(disabled)
 {
     return disabled
-        ? 'disabled'
+        ? DISABLED_ATTRIBUTE
         : '';
 }
 
-function keepMoveHtml(part, direction, disabled, arrow, word)
+// A part's keep-order label, or the part's own key when the text files have none.
+function namePartLabel(part)
 {
-    const label = EscapeHtml(`Move ${part} ${word}`);
-    return `<button type="button" class="naming-keep-move" data-dir="${direction}" `
+    const key = `${NAME_PART_TEXT_PREFIX}${part}`;
+    const label = StudioText(key);
+    return label === key
+        ? part
+        : label;
+}
+
+function keepMoveHtml(
+    part,
+    direction,
+    disabled,
+    arrowKey,
+    labelKey,
+)
+{
+    const label = EscapeHtml(StudioText(labelKey, { part }));
+    const arrow = StudioText(arrowKey);
+    return `<button type="button" class="${LimitClass.keepMove}" data-dir="${direction}" `
         + `${disabledAttribute(disabled)} aria-label="${label}">${arrow}</button>`;
 }
 
-function keepItemHtml(part, index, count)
+function keepItemHtml(
+    part,
+    index,
+    count,
+)
 {
-    const label = EscapeHtml(NAME_PART_LABELS[part] || part);
-    return `<li class="naming-keep-item" data-part="${EscapeHtml(part)}"><span>${label}</span>`
-        + keepMoveHtml(part, '-1', index === 0, '↑', 'up')
-        + keepMoveHtml(part, '1', index === count - 1, '↓', 'down')
+    const label = EscapeHtml(namePartLabel(part));
+    const item = `<li class="${LimitClass.keepItem}" data-part="${EscapeHtml(part)}">`;
+    return `${item}<span>${label}</span>`
+        + keepMoveHtml(
+            part,
+            MOVE_UP,
+            index === 0,
+            LimitText.upIcon,
+            LimitText.moveUp,
+        )
+        + keepMoveHtml(
+            part,
+            MOVE_DOWN,
+            index === count - 1,
+            LimitText.downIcon,
+            LimitText.moveDown,
+        )
         + '</li>';
 }
 
-function namingLimitHtml(limit, keep, pending)
+function maxCharsInputHtml(maxChars)
+{
+    const placeholder = EscapeHtml(StudioText(LimitText.maxCharsPlaceholder));
+    const label = EscapeHtml(StudioText(LimitText.maxCharsLabel));
+    return `<input type="number" class="${LimitClass.input} ${LimitClass.maxChars}" `
+        + `min="1" step="1" value="${maxChars}" placeholder="${placeholder}" `
+        + `aria-label="${label}" />`;
+}
+
+function namingLimitHtml(
+    limit,
+    keep,
+    pending,
+)
 {
     const pendingClass = pending
-        ? ' is-pending'
+        ? ` ${LimitClass.pending}`
         : '';
     const maxChars = Number.isFinite(limit?.maxChars)
         ? EscapeHtml(limit.maxChars)
         : '';
-    const items = keep.map((part, index) => keepItemHtml(part, index, keep.length)).join('');
-    return '<summary class="section-head"><h3>Naming</h3></summary>'
+    const items = keep.map((part, index) =>
+        keepItemHtml(
+            part,
+            index,
+            keep.length,
+        )
+    ).join('');
+    const heading = StudioText(LimitText.heading);
+    const nameLength = StudioText(LimitText.nameLength);
+    const charactersMax = StudioText(LimitText.charactersMax);
+    return `<summary class="${LimitClass.sectionHead}"><h3>${heading}</h3></summary>`
         + NAMING_HTML_BREAK
-        + `<div class="weight-row naming-limit-row${pendingClass}"><span>Name length</span>`
-        + '<span class="weight-sentence">'
-        + '<input type="number" class="weight-input naming-max-chars" '
-        + `min="1" step="1" value="${maxChars}" placeholder="none" `
-        + 'aria-label="Most characters in a card name" />'
-        + '<span class="weight-words">characters max</span></span>'
+        + `<div class="${LimitClass.row}${pendingClass}"><span>${nameLength}</span>`
+        + `<span class="${LimitClass.sentence}">`
+        + maxCharsInputHtml(maxChars)
+        + `<span class="${LimitClass.words}">${charactersMax}</span></span>`
         + NAMING_HTML_BREAK
-        + `<div class="weight-example">${NAMING_EXAMPLE}</div></div>`
+        + `<div class="${LimitClass.example}">${StudioText(LimitText.example)}</div></div>`
         + NAMING_HTML_BREAK
-        + `<ol class="naming-keep-list">${items}</ol>`;
+        + `<ol class="${LimitClass.keepList}">${items}</ol>`;
 }
 
 function stageMaxChars(stage, raw)
@@ -107,7 +185,11 @@ function stageMaxChars(stage, raw)
     }
 }
 
-function moveKeepPart(card, part, direction)
+function moveKeepPart(
+    card,
+    part,
+    direction,
+)
 {
     // Reordering never sets a length: with the box empty the limit stays off.
     const maxChars = Number.isFinite(card.limit?.maxChars)
@@ -129,37 +211,44 @@ function moveKeepPart(card, part, direction)
 
 function wireNamingLimit(group, stage)
 {
-    group.querySelector('.naming-max-chars').addEventListener('change', (event) =>
+    const maxChars = group.querySelector(`.${LimitClass.maxChars}`);
+    maxChars.addEventListener(CHANGE_EVENT, (event) =>
     {
         stageMaxChars(stage, event.target.value.trim());
     });
-    for (const button of group.querySelectorAll('.naming-keep-move'))
+    for (const button of group.querySelectorAll(`.${LimitClass.keepMove}`))
     {
-        button.addEventListener('click', () =>
+        button.addEventListener(CLICK_EVENT, () =>
         {
-            const part = button.closest('.naming-keep-item').dataset.part;
+            const part = button.closest(`.${LimitClass.keepItem}`).dataset.part;
             const direction = Number(button.dataset.dir);
-            stage((card) => moveKeepPart(card, part, direction));
-            const moveSelector = `.naming-keep-item[data-part="${part}"] `
-                + `.naming-keep-move[data-dir="${direction}"]`;
+            stage((card) =>
+                moveKeepPart(
+                    card,
+                    part,
+                    direction,
+                )
+            );
+            const moveSelector = `.${LimitClass.keepItem}[data-part="${part}"] `
+                + `.${LimitClass.keepMove}[data-dir="${direction}"]`;
             group.querySelector(moveSelector)?.focus();
         });
     }
 }
 
-// The card name length limit (scoring.naming.card.limit): a characters box and the keep order,
-// most important first. Edits are staged like other weight edits; Apply renames. Empty: no limit.
+// The card name length limit (scoring.naming.card.limit): a characters box and the keep order.
+// The keep order runs most important first; Apply renames, and an empty box means no limit.
 export function RenderNamingLimitGroup(container, query)
 {
-    if (query && !NAMING_SEARCH_TEXT.includes(query))
+    if (query && !StudioText(LimitText.searchTerms).includes(query))
     {
         return;
     }
     const shown = () => ShownScoring().naming?.card?.limit || null;
     const appliedLimit = () => state.scoring.naming?.card?.limit || null;
-    const group = document.createElement('details');
-    group.className = 'weight-group-card studio-section naming-limit-group';
-    group.dataset.section = 'weights-naming-limit';
+    const group = document.createElement(GROUP_TAG);
+    group.className = LimitClass.group;
+    group.dataset.section = NAMING_SECTION_ID;
     group.open = true;
     RememberSection(group);
     const draw = () =>
@@ -167,8 +256,12 @@ export function RenderNamingLimitGroup(container, query)
         const limit = shown();
         const keep = keepOrderOf(limit);
         const pending = JSON.stringify(limit) !== JSON.stringify(appliedLimit());
-        group.classList.toggle('is-pending', pending);
-        group.innerHTML = namingLimitHtml(limit, keep, pending);
+        group.classList.toggle(LimitClass.pending, pending);
+        group.innerHTML = namingLimitHtml(
+            limit,
+            keep,
+            pending,
+        );
         wireNamingLimit(group, stage);
     };
     const stage = (edit) =>
