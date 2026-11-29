@@ -9,8 +9,8 @@ import {
     RenderItemInspector,
     RenderItemsGrid,
     RenderSandbox,
-    RenderWeights,
 } from '../studio.js';
+import { RenderWeights } from './weightsPanel.js';
 
 export function SyncAllViews()
 {

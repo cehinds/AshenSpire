@@ -6,7 +6,7 @@ import { Capitalise, EscapeHtml, SafeNum } from './studioCore.js';
 import { DescribePartKey, FeatureTitleText } from './featureText.js';
 import { SCHOOL_CATEGORIES, GetCardTarget, ActForRank } from './cardModel.js';
 import { FormatScore, RoundedScore } from './inspectorScore.js';
-import { COUNT_RULE_FALLBACKS } from '../studio.js';
+import { COUNT_RULE_FALLBACKS } from './weightRows.js';
 
 const TARGET_LABELS = Object.freeze({
     enemy: 'Single enemy',

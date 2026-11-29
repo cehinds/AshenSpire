@@ -18,19 +18,16 @@ import {
   RankOf,
   RankName,
   CardName,
-  ParseUpgradeTag,
-  UpgradeTagLabel,
 } from '../../src/model/combatPower.js';
-import { ValidateScoringConfig, NAME_LIMIT_PARTS } from '../../src/model/activeScoring.js';
+import { ValidateScoringConfig } from '../../src/model/activeScoring.js';
 import { EffectiveWardHp } from '../../src/model/fixCoreMechanics.js';
-import { ScoringDiffPaths, MergePendingScoring, HasRankPin, WithoutRankPin, STUDIO_SAVE_PATH, RefreshRestoredNaming } from './weightsStaging.js';
+import { HasRankPin, WithoutRankPin, STUDIO_SAVE_PATH, RefreshRestoredNaming } from './weightsStaging.js';
 import {
   DefaultNameSet,
   JoinSavedConfig,
   MergeNameSets,
   SplitSavedConfig,
 } from './nameSets.js';
-import { weightSentence, weightExample, TagMultiplierKey, SetKeywordForm, SetTagForm, SetWeightForm } from './weightExamples.js';
 import { MeasurePoolShape } from '../../src/model/cardPoolPlan.js';
 import { ScoreGeneratedItem } from '../../src/model/itemGenerator.js';
 import { buildItemRoster, typeModsForEntry, scoreItemEntry, livePieceFromEntry, describeItemMod, formatModString, ITEM_TRAIT_SELECTORS, ITEM_QUICK_TRAITS, ITEM_MOTIF_OPTIONS } from './itemStudio.js';
@@ -83,7 +80,6 @@ import {
 } from './studio/studioModuleLoader.js';
 import { Toast } from './studio/toast.js';
 import {
-  Capitalise,
   Clone,
   configuredCustomCardIds,
   EscapeHtml,
@@ -94,12 +90,8 @@ import {
   UNLOCK_META,
 } from './studio/studioCore.js';
 import {
-  DescribeFeature,
-  EFFECT_SCORE_KEYS,
   FeatureTitleText,
   FeatureValueInfo,
-  InfoButtonHtml,
-  InfoLineHtml,
   RenderAddFeatureDescription,
   WireInfoButtons,
 } from './studio/featureText.js';
@@ -139,13 +131,10 @@ import {
 } from './studio/draft.js';
 import {
   LIVE_ID_PREFIX,
-  CARD_KINDS,
-  SCHOOL_CATEGORIES,
   RefContextFor,
   NormalizeStudioCard,
   LiveCardIdFor,
   CardDefToFace,
-  CardKindOf,
   SetCardKind,
   SetCardSchools,
   GetCardTarget,
@@ -156,7 +145,6 @@ import {
   activeEntities,
   BeginGalleryRender,
   ClearGalleryFilters,
-  ComputeShiftCount,
   displayedIds,
   FinishGalleryRender,
   GallerySearchId,
@@ -194,44 +182,15 @@ import {
   PrepareCardEdit,
   SelectedCardDef,
 } from './studio/cardEdit.js';
-
-// Fallback weights when scoring.json has no effectCount or drawbackCount block.
-export const COUNT_RULE_FALLBACKS = Object.freeze({
-  effectCount: 5,
-  drawbackCount: -5,
-});
-const COUNT_RULE_FLAT_STEP = 1;
-const COUNT_RULE_MULTIPLIER_STEP = 0.05;
-
-/** One Weights row for a count rule (effectCount, drawbackCount): weight, multiplier and on/off. */
-function CountRuleRow(state, R, id, label)
-{
-  // An old draft without this block shows and edits the shipped rule, not an implicit "on".
-  const rule = () => (state.scoring[id] ||= structuredClone(R[id] || {}));
-  const current = () => state.scoring[id] ?? R[id];
-  const fallback = COUNT_RULE_FALLBACKS[id];
-  const isMultiplier = current()?.multiplier === true;
-  return {
-    id,
-    label,
-    val: current()?.weight ?? fallback,
-    base: R[id]?.weight ?? fallback,
-    step: isMultiplier
-      ? COUNT_RULE_MULTIPLIER_STEP
-      : COUNT_RULE_FLAT_STEP,
-    set: (n) => { rule().weight = n; },
-    mult: {
-      value: isMultiplier,
-      base: R[id]?.multiplier === true,
-      set: (on) => { SetWeightForm(rule(), R[id], on); },
-    },
-    surcharge: {
-      value: current()?.surchargeEnabled !== false,
-      base: R[id]?.surchargeEnabled !== false,
-      set: (on) => { rule().surchargeEnabled = Boolean(on); },
-    },
-  };
-}
+import { RenderWeights } from './studio/weightsPanel.js';
+import { RenderCardWeightFields } from './studio/cardWeightRows.js';
+import {
+  ApplyPendingWeights,
+  ClearPendingWeights,
+  DiscardPendingWeights,
+  PendingWeightCount,
+  StageWholeScoring,
+} from './studio/weightStaging.js';
 
 const saveShortcutKey = 's';
 const contentPanelId = 'tab-content';
@@ -400,393 +359,8 @@ function createCardFromTemplate(template)
 }
 
 // ---------------------------------------------------------------------------
-// Weights Tab
+// Customize context fields
 // ---------------------------------------------------------------------------
-// Rows show the pending copy when weight edits are staged; a row whose value differs from the applied
-// config is marked pending. `shifts: false` skips rescoring every card for the rank-shift summary.
-// Every weight row, grouped, as the scoring config in state.scoring stands now (swap it with withScoring).
-function buildWeightGroups() {
-  const R = state.repoScoring;
-  return [
-    { key: 'costs', title: 'Costs (SP / MP)', entries: Object.entries(state.scoring.costs || {}).map(([k, v]) => ({
-      id: k, label: k.toUpperCase(), val: v.weight, base: R.costs?.[k]?.weight, step: v.multiplier === true ? 0.05 : 1, set: (n) => { state.scoring.costs[k].weight = n; },
-      mult: weightFormSwitch('costs', k, v),
-    })) },
-    { key: 'effects', title: 'Effects', entries: Object.entries(state.scoring.effects || {}).map(([k, v]) => ({
-      id: k, label: k, val: v.weight, base: R.effects?.[k]?.weight, step: v.multiplier === true ? 0.05 : 1, set: (n) => { state.scoring.effects[k].weight = n; },
-      per: { value: v.per, base: R.effects?.[k]?.per, set: (n) => { state.scoring.effects[k].per = n; } },
-      mult: weightFormSwitch('effects', k, v),
-    })) },
-    { key: 'statuses', title: 'Statuses', entries: Object.entries(state.scoring.statuses || {}).map(([k, v]) => ({
-      id: k, label: k === 'barrier' ? `Bonus Poise / barrier (${v.target})` : k === 'ward' ? `Ward (Temp HP) / ward (${v.target})` : `${k} (${v.target})`,
-      val: v.weight, base: R.statuses?.[k]?.weight, step: v.multiplier === true ? 0.05 : 1, set: (n) => { state.scoring.statuses[k].weight = n; },
-      mult: weightFormSwitch('statuses', k, v),
-    })) },
-    { key: 'keywords', title: 'Keywords', entries: Object.entries(state.scoring.keywords || {}).map(([k, v]) => {
-      const bv = R.keywords?.[k];
-      return {
-        id: k, label: k, val: v.flat ?? v.multiplier, base: bv?.flat ?? bv?.multiplier, step: v.flat !== undefined ? 1 : 0.05,
-        // Reads the stored form, not the one this row was drawn with: the switch may have changed it since.
-        set: (n) => { const kw = state.scoring.keywords[k]; if (kw.flat !== undefined) kw.flat = n; else kw.multiplier = n; },
-        // Flat adds `flat`; multiplier adds the positive score times it. Switching resets to the no-change value (0).
-        mult: { value: v.flat === undefined, base: bv ? bv.flat === undefined : undefined, set: (on) => { SetKeywordForm(state.scoring.keywords[k], on); } },
-        surcharge: { value: v.surchargeEnabled !== false, base: bv ? bv.surchargeEnabled !== false : true, set: (on) => { state.scoring.keywords[k].surchargeEnabled = Boolean(on); } },
-      };
-    }) },
-    { key: 'rarity', title: 'Rarity Discounts', entries: Object.entries(state.scoring.rarity?.discount || {}).map(([k, v]) => ({ id: k, label: k, val: v, base: R.rarity?.discount?.[k], set: (n) => { state.scoring.rarity.discount[k] = n; } })) },
-    { key: 'rank', title: 'Rank Bands', entries: [
-      { id: 'unrankedMax', label: 'Unranked Max CP', val: state.scoring.rank.unrankedMax, base: R.rank?.unrankedMax, set: (n) => { state.scoring.rank.unrankedMax = n; } },
-      { id: 'width', label: 'Band Width', val: state.scoring.rank.width, base: R.rank?.width, set: (n) => { state.scoring.rank.width = Math.max(1, n); } },
-      { id: 'maxRank', label: 'Max Rank', val: state.scoring.rank.maxRank, base: R.rank?.maxRank, set: (n) => { state.scoring.rank.maxRank = Math.max(1, Math.round(n)); } },
-      CountRuleRow(state, R, 'effectCount', 'Multi-Effect Bonus'),
-      CountRuleRow(state, R, 'drawbackCount', 'Drawback Cost'),
-    ] },
-    { key: 'categories', title: 'Categories', entries: CATEGORY_KEYS.map((k) => {
-      const v = categoryWeight(state.scoring, k);
-      const bv = R.categories?.[k];
-      return {
-        id: k,
-        label: k === 'hybrid' ? 'Hybrid (Martial + Magic)' : Capitalise(k),
-        val: v.weight,
-        base: bv?.weight,
-        step: v.multiplier ? 0.05 : 1,
-        set: (n) => { categoryWeight(state.scoring, k).weight = n; },
-        // Flat adds the weight; multiplier scales the positive score by it. Switching resets to the no-change value.
-        mult: { value: Boolean(v.multiplier), base: bv ? Boolean(bv.multiplier) : undefined, set: (on) => { Object.assign(categoryWeight(state.scoring, k), { multiplier: on, weight: on ? 1 : 0 }); } },
-        surcharge: { value: v.surchargeEnabled !== false, base: bv ? bv.surchargeEnabled !== false : true, set: (on) => { categoryWeight(state.scoring, k).surchargeEnabled = Boolean(on); } },
-      };
-    }) },
-    { key: 'tags', title: 'Weighted Tags', entries: Object.entries(state.scoring.tags || {}).filter(([k, v]) => {
-      if (k[0] === '$' || !v) return false;
-      const bv = R.tags?.[k];
-      return k === 'bonusPoise' || v.weight !== 0 || v.multiplier !== undefined || v.pMultiplier !== undefined || (bv && (bv.weight !== 0 || bv.multiplier !== undefined || bv.pMultiplier !== undefined));
-    }).map(([k, v]) => {
-      const bv = R.tags?.[k];
-      const isMult = v.multiplier !== undefined || v.pMultiplier !== undefined;
-      // Which multiplier this tag uses when switched on: its own, else the repo's.
-      // Every weighted tag can multiply: a tag with no multiplier of its own (or in the repo) switches to pMultiplier (P x n).
-      const multKey = TagMultiplierKey(v, bv) || 'pMultiplier';
-      return {
-        id: k,
-        label: `${v.label || k} (${k})`,
-        val: v.multiplier ?? v.pMultiplier ?? v.weight ?? 0,
-        base: bv ? (bv.multiplier ?? bv.pMultiplier ?? bv.weight ?? 0) : undefined,
-        step: isMult ? 0.05 : 1,
-        set: (n) => { const tag = state.scoring.tags[k]; if (tag.multiplier !== undefined) tag.multiplier = n; else if (tag.pMultiplier !== undefined) tag.pMultiplier = n; else tag.weight = n; },
-        // Damage-type tags score once per action or once per hit (ScoreCard reads per === 'hit').
-        per: v.per !== undefined ? { value: v.per, base: bv?.per, options: TAG_PER_OPTIONS, set: (n) => { state.scoring.tags[k].per = n; } } : null,
-        // A multiplier tag may be set flat (adds its weight). Switching resets to the no-change value.
-        mult: multKey ? { value: isMult, base: bv ? (bv.multiplier !== undefined || bv.pMultiplier !== undefined) : undefined, set: (on) => { SetTagForm(state.scoring.tags[k], multKey, on, R.tags?.[k]); } } : null,
-        surcharge: { value: v.surchargeEnabled !== false, base: bv ? bv.surchargeEnabled !== false : true, set: (on) => { state.scoring.tags[k].surchargeEnabled = Boolean(on); } },
-      };
-    }) },
-    { key: 'upgradeTags', title: 'Upgrade Tags & Surcharges', entries: [
-      ...Object.entries(state.scoring.upgradeTags || {}).filter(([k, v]) => k[0] !== '$' && v && typeof v === 'object').map(([k, v]) => {
-        const bv = R.upgradeTags?.[k];
-        const isMult = v.mode === 'multiplicative';
-        const baseIsMult = bv ? bv.mode === 'multiplicative' : false;
-        return {
-          id: k,
-          label: `${v.label || k} (${k})`,
-          val: isMult ? (v.pMultiplier ?? 0.1) : (v.base ?? (Array.isArray(v.stacks) ? v.stacks[0] : 0)),
-          base: bv ? (baseIsMult ? (bv.pMultiplier ?? 0.1) : (bv.base ?? (Array.isArray(bv.stacks) ? bv.stacks[0] : 0))) : undefined,
-          step: isMult ? 0.05 : 1,
-          set: (n) => {
-            const rule = state.scoring.upgradeTags[k];
-            if (rule.mode === 'multiplicative') {
-              rule.pMultiplier = n;
-            } else {
-              rule.base = n;
-              const maxS = Math.max(1, Number(rule.maxStacks) || 3);
-              rule.stacks = Array.from({ length: maxS }, (_, i) => (
-                rule.escalate === 'linear' ? n * (i + 1) : n * Math.pow(2, i)
-              ));
-            }
-          },
-          mult: {
-            value: isMult,
-            base: baseIsMult,
-            set: (on) => {
-              const rule = state.scoring.upgradeTags[k];
-              rule.mode = on ? 'multiplicative' : 'flat';
-              if (on && !Number.isFinite(rule.pMultiplier)) rule.pMultiplier = 0.1;
-              if (!on && !Number.isFinite(rule.base)) { rule.base = 0; rule.stacks = [0, 0, 0]; }
-            },
-          },
-          surcharge: {
-            value: v.surchargeEnabled !== false,
-            base: bv ? bv.surchargeEnabled !== false : true,
-            set: (on) => { state.scoring.upgradeTags[k].surchargeEnabled = Boolean(on); },
-          },
-        };
-      }),
-      {
-        id: 'improved.effectMultPerStack',
-        label: 'Improved Effect Multiplier / Stack',
-        val: state.scoring.upgradeTags?.improved?.effectMultPerStack ?? 1.1,
-        base: R.upgradeTags?.improved?.effectMultPerStack ?? 1.1,
-        step: 0.05,
-        set: (n) => { ((state.scoring.upgradeTags ||= {}).improved ||= {}).effectMultPerStack = Math.max(1, n); },
-      },
-    ] },
-    { key: 'items', title: 'Equipment & Items', entries: [
-      { id: 'weaponPoiseDamage.perPoint', label: 'Weapon Inherent Poise Dmg', val: state.scoring.items?.weaponPoiseDamage?.perPoint ?? 1, base: R.items?.weaponPoiseDamage?.perPoint ?? 1, step: 0.25, set: (n) => { ((state.scoring.items ||= {}).weaponPoiseDamage ||= { baseline: 1, perPoint: 1 }).perPoint = n; } },
-      { id: 'weaponPoiseDamage.baseline', label: 'Weapon Poise Dmg Baseline', val: state.scoring.items?.weaponPoiseDamage?.baseline ?? 1, base: R.items?.weaponPoiseDamage?.baseline ?? 1, step: 1, set: (n) => { ((state.scoring.items ||= {}).weaponPoiseDamage ||= { baseline: 1, perPoint: 1 }).baseline = n; } },
-      { id: 'poiseThreshold.perPoint', label: 'Armour Poise Weight', val: state.scoring.items?.poiseThreshold?.perPoint ?? 0.5, base: R.items?.poiseThreshold?.perPoint ?? 0.5, step: 0.25, set: (n) => { ((state.scoring.items ||= {}).poiseThreshold ||= { baseline: 0, perPoint: 0.5 }).perPoint = n; } },
-      { id: 'poiseThreshold.baseline', label: 'Armour Poise Baseline', val: state.scoring.items?.poiseThreshold?.baseline ?? 0, base: R.items?.poiseThreshold?.baseline ?? 0, step: 1, set: (n) => { ((state.scoring.items ||= {}).poiseThreshold ||= { baseline: 0, perPoint: 0.5 }).baseline = n; } },
-      { id: 'plays.weaponArt', label: 'Weapon Art Share', val: state.scoring.items?.plays?.weaponArt ?? 0.25, base: R.items?.plays?.weaponArt ?? 0.25, step: 0.05, set: (n) => { ((state.scoring.items ||= {}).plays ||= { strike: 3, defend: 2, weaponArt: 0.25 }).weaponArt = n; } },
-      { id: 'range.reach', label: 'Reach Weapon Bonus', val: state.scoring.items?.range?.reach ?? 2, base: R.items?.range?.reach ?? 2, step: 0.5, set: (n) => { ((state.scoring.items ||= {}).range ||= { melee: 0, reach: 2, ranged: 3 }).reach = n; } },
-      { id: 'range.ranged', label: 'Ranged Weapon Bonus', val: state.scoring.items?.range?.ranged ?? 3, base: R.items?.range?.ranged ?? 3, step: 0.5, set: (n) => { ((state.scoring.items ||= {}).range ||= { melee: 0, reach: 2, ranged: 3 }).ranged = n; } },
-      { id: 'conditionFactor', label: 'Conditional Trait Factor', val: state.scoring.items?.conditionFactor ?? 0.65, base: R.items?.conditionFactor ?? 0.65, step: 0.05, set: (n) => { (state.scoring.items ||= {}).conditionFactor = n; } },
-      { id: 'attributeBudgetCost', label: 'Gear Attribute Budget Cost', val: state.scoring.items?.attributeBudgetCost ?? 3, base: R.items?.attributeBudgetCost ?? 3, step: 1, set: (n) => { (state.scoring.items ||= {}).attributeBudgetCost = Math.max(0, Math.round(n)); } },
-    ] },
-    { key: 'gearFields', title: 'Gear Traits', entries: Object.entries(state.scoring.items?.gearFields || {}).map(([k, v]) => ({
-      id: k,
-      label: `${v.label || k} (${k})`,
-      val: v.weight ?? 0,
-      base: R.items?.gearFields?.[k]?.weight,
-      step: 0.5,
-      set: (n) => { state.scoring.items.gearFields[k].weight = n; },
-    })) },
-  ];
-}
-
-function weightEntryIn(groupList, groupKey, id) {
-  return groupList.find((eg) => eg.key === groupKey)?.entries.find((e) => e.id === id);
-}
-
-// The groups as the applied config has them (to mark pending rows) and as Apply would make them (what rows show).
-function weightGroupsShown() {
-  const appliedGroups = buildWeightGroups();
-  const staged = stagedScoring();
-  return { appliedGroups, groups: staged ? withScoring(staged, buildWeightGroups) : appliedGroups };
-}
-
-export function RenderWeights({ shifts = true } = {}) {
-  const q = document.getElementById('weights-search').value.trim().toLowerCase();
-  const groupF = document.getElementById('weights-group-filter').value;
-  const container = document.getElementById('weights-container');
-  container.innerHTML = '';
-  const { appliedGroups, groups } = weightGroupsShown();
-
-  for (const g of groups) {
-    if (groupF !== 'all' && g.key !== groupF) continue;
-    const rows = g.entries.filter((e) => !q || `${g.title} ${e.id} ${e.label}`.toLowerCase().includes(q));
-    if (!rows.length) continue;
-    const card = document.createElement('details');
-    card.className = 'weight-group-card studio-section';
-    card.dataset.section = `weights-${g.key}`;
-    card.open = true;
-    card.innerHTML = `<summary class="section-head"><h3>${EscapeHtml(g.title)}</h3></summary>`;
-    rememberSection(card);
-    WireInfoButtons(card, '.weight-row');
-    for (const r of rows) card.appendChild(buildWeightRow(g, r, appliedGroups));
-    container.appendChild(card);
-  }
-  if (groupF === 'all' || groupF === 'naming') renderNamingLimitGroup(container, q);
-  renderDescriptionGaps();
-  updateWeightsToolbar();
-  if (shifts) ComputeShiftCount();
-  // The rows beside the card show the same staged values as this list.
-  if (StudioUi.cardEditorDockUi?.getView?.() === 'weights') StudioUi.cardEditorDockUi.refreshContextFields?.();
-}
-
-// One weight row: label, the number box and its per / multiply / surcharge controls, reset and a worked example.
-// Edits are staged through applyWeightEdit; the main list and the rows beside the card share this code.
-function buildWeightRow(g, r, appliedGroups, { compact = false } = {}) {
-  const numVal = SafeNum(r.val, 0);
-  const baseNum = r.base !== undefined ? SafeNum(r.base, 0) : undefined;
-  const applied = weightEntryIn(appliedGroups, g.key, r.id);
-  const row = document.createElement('div');
-  row.className = 'weight-row' + (r.per || r.mult || r.surcharge ? ' has-per' : '') + (compact ? ' is-compact' : '');
-  // Rows for the same weight (the main list and the one beside the card) share this key and re-sync each other.
-  row.dataset.weightKey = `${g.key}:${r.id}`;
-  const kind = WEIGHT_GROUP_KINDS[g.key];
-  // A compact row (beside the card) leaves the description and worked example to the main list.
-  const info = kind && !compact ? DescribeFeature(kind, r.id) : null;
-  const labelHtml = info
-    ? `<span class="feature-label" title="${EscapeHtml(FeatureTitleText(info))}">${EscapeHtml(r.label)} ${InfoButtonHtml()}</span>`
-    : `<span>${EscapeHtml(r.label)}</span>`;
-  const resetTitle = `Reset to ${baseNum ?? numVal}${r.per ? ` per ${r.per.base ?? r.per.value}` : ''}`;
-  // The row reads as a sentence: "[1] pts per [3] damage", with a worked example under it.
-  const shownScoring = () => stagedScoring() || state.scoring;
-  const words = weightSentence(g.key, r.id, shownScoring(), r.label);
-  const weightBox = `<input type="number" class="weight-input" step="${EscapeHtml(SafeNum(r.step, 1))}" value="${EscapeHtml(numVal)}" aria-label="${EscapeHtml(`${r.label} points`)}" />`;
-  row.innerHTML = `${labelHtml}<span class="weight-sentence"><span class="weight-words" data-part="before">${EscapeHtml(words.before)}</span>${weightBox}<span class="weight-words" data-part="mid">${EscapeHtml(words.mid)}</span>${perControlHtml(r)}<span class="weight-words" data-part="after">${EscapeHtml(words.after)}</span>${multControlHtml(r)}${surchargeControlHtml(r)}<button type="button" class="weight-reset-btn" title="${EscapeHtml(resetTitle)}" aria-label="${EscapeHtml(`${r.label}: ${resetTitle}`)}">↺</button></span>${compact ? '' : '<div class="weight-example"></div>'}`;
-  const input = row.querySelector('.weight-input');
-  const perInput = row.querySelector('.weight-per');
-  const multInput = row.querySelector('.weight-mult');
-  const surchargeInput = row.querySelector('.weight-surcharge');
-  const resetBtn = row.querySelector('.weight-reset-btn');
-  const exampleEl = row.querySelector('.weight-example');
-  // The example follows the boxes as they are typed in: a copy of the shown config with the boxes' values set.
-  const typedScoring = () => {
-    const typed = Clone(shownScoring());
-    withScoring(typed, () => {
-      const value = Number(input.value);
-      if (input.value !== '' && Number.isFinite(value)) r.set(value);
-      if (r.per && perInput && !r.per.options) {
-        const per = Math.round(Number(perInput.value));
-        if (Number.isFinite(per) && per >= 1) r.per.set(per);
-      }
-      if (r.surcharge && surchargeInput) r.surcharge.set(surchargeInput.checked);
-    });
-    return typed;
-  };
-  const showExample = (scoring = shownScoring()) => {
-    const now = weightSentence(g.key, r.id, scoring, r.label);
-    for (const part of row.querySelectorAll('.weight-sentence > .weight-words')) part.textContent = now[part.dataset.part];
-    // Only a multiplier-form cost, effect, status, multi-effect bonus or tag reads the selected card's positive score.
-    const multForm = WEIGHT_FORM_GROUPS.has(g.key) ? scoring[g.key]?.[r.id]?.multiplier === true : (g.key === 'rank' && COUNT_RULE_FALLBACKS[r.id] !== undefined && scoring[r.id]?.multiplier === true) || (g.key === 'tags' && scoring.tags?.[r.id]?.pMultiplier !== undefined);
-    const exampleText = weightExample(g.key, r.id, scoring, r.label, multForm ? exampleCard(scoring) : null);
-    if (exampleEl) exampleEl.textContent = exampleText;
-    // Compact rows beside the card keep only the value on the line; the full sentence and example are on hover.
-    if (compact) row.firstElementChild.title = [`${r.label}: ${now.before} ${row.querySelector('.weight-input')?.value ?? ''} ${now.mid} ${now.after}`.replace(/\s+/g, ' ').trim(), exampleText].filter(Boolean).join('\n');
-  };
-  showExample();
-  input.addEventListener('input', () => showExample(typedScoring()));
-  if (perInput && !r.per.options) perInput.addEventListener('input', () => showExample(typedScoring()));
-  // Staged edits update this row's marks in place, so focus and scroll stay where the owner left them.
-  const perNow = () => (r.per.options ? perInput.value : Number(perInput.value));
-  const perDiffers = (other) => Boolean(r.per) && other !== undefined && perNow() !== other;
-  const multDiffers = (other) => Boolean(multInput) && other !== undefined && multInput.checked !== other;
-  const surchargeDiffers = (other) => Boolean(surchargeInput) && other !== undefined && surchargeInput.checked !== other;
-  const markRow = () => {
-    const value = Number(input.value);
-    const modified = (baseNum !== undefined && value !== baseNum) || perDiffers(r.per?.base) || multDiffers(r.mult?.base) || surchargeDiffers(r.surcharge?.base);
-    const pending = !applied || value !== SafeNum(applied.val, 0) || perDiffers(applied.per?.value) || multDiffers(applied.mult?.value) || surchargeDiffers(applied.surcharge?.value);
-    row.classList.toggle('is-modified', modified);
-    row.classList.toggle('is-pending', pending);
-    row.classList.toggle('is-surcharge-off', Boolean(surchargeInput && !surchargeInput.checked));
-    row.title = pending ? 'Staged: Apply to rescore the cards' : '';
-    resetBtn.classList.toggle('is-clean', !modified);
-  };
-  // After an edit the row shows what its setter stored (Band Width 0 is stored as 1), then re-marks.
-  const showStored = () => {
-    const stored = weightEntryIn(withScoring(stagedScoring() || state.scoring, buildWeightGroups), g.key, r.id);
-    if (stored) { input.value = String(SafeNum(stored.val, 0)); input.step = String(SafeNum(stored.step, 1)); }
-    if (stored?.per && perInput) perInput.value = String(stored.per.value);
-    if (stored?.mult && multInput) multInput.checked = stored.mult.value;
-    if (stored?.surcharge && surchargeInput) surchargeInput.checked = stored.surcharge.value;
-    markRow();
-    showExample();
-  };
-  row.weightSync = showStored;
-  const afterEdit = () => { showStored(); syncWeightTwins(row); };
-  markRow();
-  input.addEventListener('change', () => {
-    const n = Number(input.value);
-    if (!Number.isFinite(n)) return;
-    applyWeightEdit(() => r.set(n));
-    afterEdit();
-  });
-  perInput?.addEventListener('change', () => {
-    const next = r.per.options ? perInput.value : Math.max(1, Math.round(Number(perInput.value)));
-    if (!r.per.options && !Number.isFinite(next)) return;
-    applyWeightEdit(() => r.per.set(next));
-    afterEdit();
-  });
-  multInput?.addEventListener('change', () => {
-    applyWeightEdit(() => r.mult.set(multInput.checked));
-    afterEdit();
-  });
-  surchargeInput?.addEventListener('change', () => {
-    applyWeightEdit(() => r.surcharge.set(surchargeInput.checked));
-    afterEdit();
-  });
-  resetBtn.addEventListener('click', () => {
-    const perChanged = perDiffers(r.per?.base) || multDiffers(r.mult?.base) || surchargeDiffers(r.surcharge?.base);
-    if (baseNum === undefined && !perChanged) return;
-    // Read the row's live controls: staged edits do not redraw it, so r.per / r.mult values can be stale.
-    const resetMult = multDiffers(r.mult?.base);
-    const resetPer = perDiffers(r.per?.base);
-    const resetSurcharge = surchargeDiffers(r.surcharge?.base);
-    applyWeightEdit(() => {
-      if (resetMult) r.mult.set(r.mult.base);
-      if (resetSurcharge) r.surcharge.set(r.surcharge.base);
-      if (baseNum !== undefined) r.set(baseNum);
-      if (resetPer) r.per.set(r.per.base);
-    });
-    afterEdit();
-  });
-  if (info) row.insertAdjacentHTML('beforeend', InfoLineHtml(info));
-  return row;
-}
-
-// The weight row each effect op is scored by: its EFFECT_SCORE_KEYS weight, else an effects entry of its own name.
-function effectWeightKey(op) {
-  const weight = EFFECT_SCORE_KEYS[op]?.weight ?? (state.scoring.effects?.[op] ? op : null);
-  return weight ? `effects:${weight}` : null;
-}
-
-// The weight row a ScoreCard part is scored by, for one card (upgrade parts are named by the card's tags).
-const SCORE_PART_EFFECT_WEIGHTS = Object.freeze({ 'HP cost': 'loseHp', counter: 'counterStack', blockBreak: 'blockBreak' });
-function scorePartWeightKey(def, part) {
-  if (part === 'SP' || part === 'MP') return `costs:${part.toLowerCase()}`;
-  if (part.startsWith('category:')) return `categories:${part.slice('category:'.length)}`;
-  if (part === 'effect count') return 'rank:effectCount';
-  if (part === 'drawback count') return 'rank:drawbackCount';
-  if (state.scoring.statuses?.[part]) return `statuses:${part}`;
-  const effect = SCORE_PART_EFFECT_WEIGHTS[part] || Object.values(EFFECT_SCORE_KEYS).find((keys) => keys.part === part)?.weight;
-  if (effect) return `effects:${effect}`;
-  if (state.scoring.keywords?.[part]) return `keywords:${part}`;
-  if (state.scoring.tags?.[part]) return `tags:${part}`;
-  const upgrade = (def.tags || []).map(ParseUpgradeTag).find((parsed, i) => parsed && UpgradeTagLabel(def.tags[i]) === part);
-  return upgrade ? `upgradeTags:${upgrade.family}` : null;
-}
-
-// The weights most edited for one card (owner, 2026-11-26): SP and MP cost, its card type, damage, then what
-// its own effects and statuses are multiplied by in effect order; fewer than four of those are topped up with
-// its largest other score parts.
-const CONTEXT_FEATURE_ROWS = 4;
-function cardWeightKeys(def) {
-  const head = ['costs:sp', 'costs:mp'];
-  const kind = CardKindOf(def);
-  if (CATEGORY_KEYS.includes(kind)) head.push(`categories:${kind}`);
-  const features = [];
-  const effects = def.effects || [];
-  if (effects.some((eff) => eff.op === 'damage')) features.push('effects:damage');
-  for (const eff of effects) {
-    const key = eff.op === 'applyStatus' ? `statuses:${eff.status}` : eff.op === 'gainBarrier' ? 'statuses:barrier' : effectWeightKey(eff.op);
-    if (key && !features.includes(key)) features.push(key);
-  }
-  if (features.length < CONTEXT_FEATURE_ROWS) {
-    const parts = Object.entries(ScoreCardEntry(def).parts || {}).filter(([, value]) => value).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-    for (const [part] of parts) {
-      if (features.length >= CONTEXT_FEATURE_ROWS) break;
-      const key = scorePartWeightKey(def, part);
-      if (key && !head.includes(key) && !features.includes(key)) features.push(key);
-    }
-  }
-  return [...head, ...features];
-}
-
-// The Weights view's rows beside the card: the same rows as the main list (staged, synced with their twins).
-function renderCardWeightFields(container, def) {
-  const { appliedGroups, groups } = weightGroupsShown();
-  container.replaceChildren();
-  for (const key of cardWeightKeys(def)) {
-    const split = key.indexOf(':');
-    const g = groups.find((group) => group.key === key.slice(0, split));
-    const r = g && weightEntryIn(groups, g.key, key.slice(split + 1));
-    if (!r) continue;
-    // One small header over the toggle columns, before the first row that is not a cost.
-    if (g.key !== 'costs' && !container.querySelector('.weight-context-head')) container.append(weightContextHead());
-    container.append(buildWeightRow(g, r, appliedGroups, { compact: true }));
-  }
-  return container.children.length > 0;
-}
-
-function weightContextHead() {
-  const head = document.createElement('div');
-  head.className = 'weight-context-head'; head.setAttribute('aria-hidden', 'true');
-  head.innerHTML = '<span title="The weight, its tag or feature">Tag / feature</span><span class="weight-sentence">'
-    + '<span title="Points per unit: per SP, per stack, per damage">Pts</span>'
-    + '<span title="Scalar: use the value as a multiplier of the card\'s positive score">Scalar</span>'
-    + '<span title="Surcharge: apply this CP surcharge">Surch.</span><span></span></span>';
-  return head;
-}
-
 // The Deck lists view's rows beside the card: every deck holding it (custom decks and the read-only class and
 // subclass templates) and an Add to deck select. Changes go through the deck helpers and the panel's commit path.
 function renderCardDeckFields(container, def) {
@@ -837,227 +411,10 @@ function renderContextFields(view, container, cardId) {
   const def = state.cards.find((card) => card.id === cardId);
   if (!def) return false;
   container.dataset.contextView = view;
-  if (view === 'weights') return renderCardWeightFields(container, def);
+  if (view === 'weights') return RenderCardWeightFields(container, def);
   if (view === 'design') return renderCardArtFields(container, def);
   if (view === 'decks') return renderCardDeckFields(container, def);
   return false;
-}
-
-// After an edit in one row, every other row for the same weight shows the stored value too.
-function syncWeightTwins(source) {
-  for (const row of document.querySelectorAll('.weight-row[data-weight-key]')) {
-    if (row !== source && row.dataset.weightKey === source.dataset.weightKey) row.weightSync?.();
-  }
-}
-
-// Costs, effects and statuses switch between flat (weight per unit) and multiplier form (P x weight per unit, owner 2026-11-27).
-// Switching resets to the no-change value: weight 0 when on, the repo's flat weight when off.
-const WEIGHT_FORM_GROUPS = new Set(['costs', 'effects', 'statuses']);
-function weightFormSwitch(section, key, entry) {
-  const repo = state.repoScoring?.[section]?.[key];
-  return { value: entry.multiplier === true, base: repo ? repo.multiplier === true : undefined, set: (on) => { SetWeightForm(state.scoring[section][key], repo, on); } };
-}
-
-// The selected card's name and positive score, for the multiplier-form examples; null with no card selected.
-function exampleCard(scoringRef) {
-  const def = SelectedCardDef();
-  if (!def) return null;
-  try { return { name: def.name || def.id, positive: ScoreCard(CardDefToFace(def, scoringRef), scoringRef).positive }; } catch { return null; }
-}
-
-// Score categories (ScoreCard's scoring.categories): Martial, Magic and each Card Type.
-const CATEGORY_KEYS = Object.freeze([...SCHOOL_CATEGORIES, ...CARD_KINDS]);
-
-function categoryWeight(scoring, key) {
-  scoring.categories ||= {};
-  // A category the table lacks starts at the repo's weight (Hybrid +10), not at 0.
-  scoring.categories[key] ||= Clone(state.repoScoring?.categories?.[key] || { weight: 0, multiplier: false });
-  return scoring.categories[key];
-}
-
-// "multiply instead" switch for category, keyword and multiplier-tag rows: off adds the number flat, on multiplies.
-function multControlHtml(entry) {
-  if (!entry.mult) return '';
-  return `<label class="weight-per-label weight-mult-label" title="Off: add the number as flat points. On: use it as a multiplier of the card's positive score."><input type="checkbox" class="weight-mult" ${entry.mult.value ? 'checked' : ''} aria-label="${EscapeHtml(`${entry.label} is a multiplier`)}" /> multiply instead</label>`;
-}
-
-// "surcharge" switch for upgrade tags, keywords, categories, weighted tags and multi-effect bonus: off disables the CP surcharge (0 pts).
-function surchargeControlHtml(entry) {
-  if (!entry.surcharge) return '';
-  return `<label class="weight-per-label weight-surcharge-label" title="On: apply this CP surcharge. Off: disable it (0 CP)."><input type="checkbox" class="weight-surcharge" ${entry.surcharge.value ? 'checked' : ''} aria-label="${EscapeHtml(`${entry.label} surcharge enabled`)}" /> surcharge</label>`;
-}
-
-// The values a tag's per can take: score once per action, or once per hit.
-const TAG_PER_OPTIONS = Object.freeze(['action', 'hit']);
-
-// The per box for effects (a whole number of at least 1) and the per select for damage-type tags; the row's words say "per".
-function perControlHtml(entry) {
-  if (!entry.per) return '';
-  const label = `${entry.label} per`;
-  if (entry.per.options) {
-    const options = [...new Set([...entry.per.options, entry.per.value])];
-    return `<label class="weight-per-label"><select class="weight-per" aria-label="${EscapeHtml(label)}">${options.map((option) => `<option value="${EscapeHtml(option)}" ${option === entry.per.value ? 'selected' : ''}>${EscapeHtml(option)}</option>`).join('')}</select></label>`;
-  }
-  return `<label class="weight-per-label"><input type="number" class="weight-per" min="1" step="1" value="${EscapeHtml(SafeNum(entry.per.value, 1))}" aria-label="${EscapeHtml(label)}" /></label>`;
-}
-
-// Weight edits are staged (owner, 2026-11-23): they change only the pending copy, so nothing rescores or
-// redraws until Apply. Apply is one undo step; Discard drops the pending copy.
-function applyWeightEdit(apply) {
-  // Rebase on the applied config as it is now (an undo or A/B load may have changed it), then edit.
-  state.pendingScoring = stagedScoring() || Clone(state.scoring);
-  state.pendingBase = Clone(state.scoring);
-  withScoring(state.pendingScoring, apply);
-  updateWeightsToolbar();
-  SaveDraft({ autoName: false });
-}
-
-// Runs fn with state.scoring swapped for another config, so the Weights rows' setters write into it.
-function withScoring(scoring, fn) {
-  const applied = state.scoring;
-  state.scoring = scoring;
-  try { return fn(); } finally { state.scoring = applied; }
-}
-
-// The config Apply would produce: the applied config with the staged differences replayed on it, or null.
-function stagedScoring() {
-  return state.pendingScoring && state.pendingBase ? MergePendingScoring(state.scoring, state.pendingBase, state.pendingScoring) : null;
-}
-
-export function PendingWeightCount() {
-  const staged = stagedScoring();
-  return staged ? ScoringDiffPaths(state.scoring, staged).length : 0;
-}
-
-function clearPendingWeights() {
-  state.pendingScoring = null;
-  state.pendingBase = null;
-}
-
-function applyPendingWeights() {
-  const staged = stagedScoring();
-  if (!staged) return;
-  const count = ScoringDiffPaths(state.scoring, staged).length;
-  const errors = ValidateScoringConfig(staged);
-  if (errors.length) { Toast(`Cannot apply: ${errors[0]}`); return; }
-  PushHistory();
-  state.scoring = staged;
-  clearPendingWeights();
-  SyncAllViews();
-  SaveDraft();
-  Toast(`Applied ${count} weight change(s). ${ComputeShiftCount()} card(s) now differ in rank from the game.`);
-}
-
-function discardPendingWeights() {
-  if (!state.pendingScoring) return;
-  clearPendingWeights();
-  RenderWeights({ shifts: false });
-  SaveDraft({ autoName: false });
-  Toast('Discarded staged weight edits');
-}
-
-// Stages a whole scoring config (an imported file or the saved config) for review; Apply makes it live.
-function stageWholeScoring(incoming, sourceName) {
-  // A studio config (Save, or an imported copy of it) carries name sets beside the weights: they join the list and
-  // never reach the weights, so Apply and Export cannot write them into the game's scoring.json.
-  const { scoring, nameSets } = SplitSavedConfig(incoming);
-  if (nameSets.length) { state.nameSets = MergeNameSets(state.nameSets, nameSets); StoreNameSets(); RenderNameSetsList(); }
-  const errors = ValidateScoringConfig(scoring);
-  if (errors.length) throw new Error(errors.join(' '));
-  // A config saved before convention names gets the repo's naming tables and loses the retired word tables.
-  state.pendingScoring = RefreshRestoredNaming(Clone(scoring), state.repoScoring);
-  state.pendingBase = Clone(state.scoring);
-  document.querySelector('.studio-tab[data-tab="weights"]')?.click();
-  RenderWeights({ shifts: false });
-  SaveDraft({ autoName: false });
-  Toast(`Staged ${sourceName}: ${PendingWeightCount()} change(s). Review, then Apply.`);
-}
-
-function updateWeightsToolbar() {
-  const apply = document.getElementById('btn-weights-apply');
-  if (!apply) return;
-  const count = PendingWeightCount();
-  apply.textContent = count ? `Apply (${count})` : 'Apply';
-  apply.disabled = count === 0;
-  document.getElementById('btn-weights-discard').disabled = !state.pendingScoring;
-  const accept = document.getElementById('btn-weights-accept-ranks');
-  accept.disabled = count > 0;
-  accept.title = count > 0 ? 'Apply or discard the staged edits first' : 'Write the applied weights to the game so every card takes its new rank';
-  RefreshDirtyStatus();
-}
-
-// Which feature kind each weight group's rows are, for their descriptions.
-const WEIGHT_GROUP_KINDS = Object.freeze({ costs: 'cost', effects: 'effect', statuses: 'status', keywords: 'keyword', tags: 'tag' });
-
-// How many scoring tags have no description from the game or the scoring table.
-function renderDescriptionGaps() {
-  const gaps = document.getElementById('weights-desc-gaps');
-  if (!gaps) return;
-  const missing = Object.keys(state.scoring.tags || {}).filter((k) => k[0] !== '$' && DescribeFeature('tag', k).missing).length;
-  gaps.textContent = missing ? `${missing} tag${missing === 1 ? ' has' : 's have'} no description` : 'Every tag has a description';
-}
-
-// What each part of a convention name is, for the keep-order list.
-const NAME_PART_LABELS = Object.freeze({ base: 'Base word (Strike)', rank: 'Rank numeral (II)', upgrade: 'Upgrade mark (+)', element: 'Element word (Frost)', effect: 'Second-effect word (Searing)', rarity: 'Rarity word (Greater)' });
-
-// The card name length limit (scoring.naming.card.limit): a characters box and the keep order, most important first.
-// Edits are staged like other weight edits; Apply renames. An empty box means no limit.
-// The keep order a limit uses; an empty or missing list shows (and edits) the default order, so the owner can always reorder.
-function KeepOrderOf(limit)
-{
-  return limit?.keep?.length ? [...limit.keep] : [...NAME_LIMIT_PARTS];
-}
-
-function renderNamingLimitGroup(container, query) {
-  if (query && !'naming name length limit characters keep order'.includes(query)) return;
-  const shown = () => (stagedScoring() || state.scoring).naming?.card?.limit || null;
-  const appliedLimit = () => state.scoring.naming?.card?.limit || null;
-  const group = document.createElement('details');
-  group.className = 'weight-group-card studio-section naming-limit-group';
-  group.dataset.section = 'weights-naming-limit';
-  group.open = true;
-  rememberSection(group);
-  const stage = (fn) => {
-    applyWeightEdit(() => {
-      const card = ((state.scoring.naming ||= Clone(shippedScoring.naming)).card ||= {});
-      fn(card);
-    });
-    draw();
-  };
-  const draw = () => {
-    const limit = shown();
-    const keep = KeepOrderOf(limit);
-    const pending = JSON.stringify(limit) !== JSON.stringify(appliedLimit());
-    group.classList.toggle('is-pending', pending);
-    group.innerHTML = `<summary class="section-head"><h3>Naming</h3></summary>
-      <div class="weight-row naming-limit-row${pending ? ' is-pending' : ''}"><span>Name length</span><span class="weight-sentence"><input type="number" class="weight-input naming-max-chars" min="1" step="1" value="${Number.isFinite(limit?.maxChars) ? EscapeHtml(limit.maxChars) : ''}" placeholder="none" aria-label="Most characters in a card name" /><span class="weight-words">characters max</span></span>
-      <div class="weight-example">Too long: drop parts from the bottom of this list until the name fits. Base, rank and upgrade always stay. Empty: no limit.</div></div>
-      <ol class="naming-keep-list">${keep.map((part, i) => `<li class="naming-keep-item" data-part="${EscapeHtml(part)}"><span>${EscapeHtml(NAME_PART_LABELS[part] || part)}</span><button type="button" class="naming-keep-move" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="${EscapeHtml(`Move ${part} up`)}">↑</button><button type="button" class="naming-keep-move" data-dir="1" ${i === keep.length - 1 ? 'disabled' : ''} aria-label="${EscapeHtml(`Move ${part} down`)}">↓</button></li>`).join('')}</ol>`;
-    group.querySelector('.naming-max-chars').addEventListener('change', (e) => {
-      const raw = e.target.value.trim();
-      const n = Math.round(Number(raw));
-      // Empty: no limit. A keep order already set stays, with no maxChars.
-      if (raw === '') stage((card) => { if (card.limit?.keep) card.limit = { keep: [...card.limit.keep] }; else delete card.limit; });
-      else if (Number.isFinite(n) && n >= 1) stage((card) => { card.limit = { maxChars: n, keep: KeepOrderOf(card.limit) }; });
-    });
-    for (const btn of group.querySelectorAll('.naming-keep-move')) {
-      btn.addEventListener('click', () => {
-        const part = btn.closest('.naming-keep-item').dataset.part;
-        const dir = Number(btn.dataset.dir);
-        stage((card) => {
-          // Reordering never sets a length: with the box empty the limit stays off.
-          const next = { ...(Number.isFinite(card.limit?.maxChars) ? { maxChars: card.limit.maxChars } : {}), keep: KeepOrderOf(card.limit) };
-          const i = next.keep.indexOf(part), j = i + dir;
-          if (i < 0 || j < 0 || j >= next.keep.length) return;
-          [next.keep[i], next.keep[j]] = [next.keep[j], next.keep[i]];
-          card.limit = next;
-        });
-        group.querySelector(`.naming-keep-item[data-part="${part}"] .naming-keep-move[data-dir="${dir}"]`)?.focus();
-      });
-    }
-  };
-  draw();
-  container.appendChild(group);
 }
 
 // ---------------------------------------------------------------------------
@@ -1844,7 +1201,7 @@ export function BuildScoringDiff() {
 }
 
 async function loadFromRepo(customPath = state.repoPath) {
-  clearPendingWeights();
+  ClearPendingWeights();
   SetCardsLoading(true, 'Loading cards…', isLocalServer ? 'Reading repository configuration…' : 'Preparing card pool and scoring…');
   if (!isLocalServer) {
     await NextPaint();
@@ -1973,7 +1330,7 @@ async function importScoringFile(e) {
   const file = e.target.files?.[0];
   if (!file) return;
   try {
-    stageWholeScoring(JSON.parse(await file.text()), file.name);
+    StageWholeScoring(JSON.parse(await file.text()), file.name);
   } catch (err) {
     Toast(`Invalid JSON: ${err.message}`);
   }
@@ -2001,7 +1358,7 @@ async function openSavedConfig() {
     // The saved config carries the name sets beside the weights: the sets join the list, the weights are staged.
     const saved = SplitSavedConfig(data.scoring);
     if (saved.nameSets.length) { state.nameSets = MergeNameSets(state.nameSets, saved.nameSets); StoreNameSets(); RenderNameSetsList(); }
-    stageWholeScoring(saved.scoring, 'the saved config');
+    StageWholeScoring(saved.scoring, 'the saved config');
   } catch (err) {
     Toast(`Open saved failed: ${err.message}`);
   }
@@ -2470,7 +1827,7 @@ function setupFilterPanel() {
 
 // Every collapsible section remembers whether it is open. Controls in a section header (buttons, selects,
 // the override toggle) are interactive content, so clicking them does not toggle the section.
-function rememberSection(section) {
+export function RememberSection(section) {
   const name = section.dataset.section;
   const stored = readStoredJson(SECTIONS_KEY, {});
   if (Object.hasOwn(stored, name)) section.open = stored[name] === true;
@@ -2482,7 +1839,7 @@ function rememberSection(section) {
 }
 
 function setupSections() {
-  document.querySelectorAll('details[data-section]').forEach(rememberSection);
+  document.querySelectorAll('details[data-section]').forEach(RememberSection);
   document.getElementById('btn-collapse-all').addEventListener('click', () => setAllSectionsOpen(false));
   document.getElementById('btn-expand-all').addEventListener('click', () => setAllSectionsOpen(true));
 }
@@ -3249,8 +2606,8 @@ function wireEvents() {
   document.getElementById('input-upload-json').addEventListener('change', importScoringFile);
 
   // Weights toolbar: staged edits, the studio's saved config, import, export and accepting the new ranks.
-  document.getElementById('btn-weights-apply').addEventListener('click', applyPendingWeights);
-  document.getElementById('btn-weights-discard').addEventListener('click', discardPendingWeights);
+  document.getElementById('btn-weights-apply').addEventListener('click', ApplyPendingWeights);
+  document.getElementById('btn-weights-discard').addEventListener('click', DiscardPendingWeights);
   document.getElementById('btn-weights-save').addEventListener('click', saveStudioConfig);
   document.getElementById('btn-weights-load-saved').addEventListener('click', openSavedConfig);
   document.getElementById('input-weights-import').addEventListener('change', importScoringFile);
