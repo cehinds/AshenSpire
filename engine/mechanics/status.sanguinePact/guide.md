@@ -1,6 +1,5 @@
 # Sanguine Pact (`status.sanguinePact`)
-Whenever Bleed bursts on an enemy, gain 2 Strength per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Sanguine Pact gives its holder Strength each time Bleed bursts.
+- Rules: When a meter fills: only for Bleed, then it gains 2 Strength for each stack.
+- Values: Strength per stack 2
+- Edit `content/source/features/classBuffs/sanguinePact.json` (or Score Studio, Game content, Mechanics). This folder is generated.

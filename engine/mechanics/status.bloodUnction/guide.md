@@ -1,6 +1,5 @@
 # Blood Unction (`status.bloodUnction`)
-Your attacks apply 2 extra Bleed per hit this turn.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Blood Unction puts extra Bleed on whatever its holder's attacks hit this turn.
+- Rules: When damage is dealt: only if it did this, then only for an attack, then the target gains 2 Bleed.
+- Values: Bleed per hit 2
+- Edit `content/source/features/classBuffs/bloodUnction.json` (or Score Studio, Game content, Mechanics). This folder is generated.

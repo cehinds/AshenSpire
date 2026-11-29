@@ -1,6 +1,5 @@
 # Iron Vow (`status.ironVow`)
-Whenever you lose HP, gain 3 Block per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Iron Vow gives its holder Block each time it loses HP.
+- Rules: When anyone loses HP: only if this happens to it, then it gains 3 Block for each stack.
+- Values: Block per stack 3
+- Edit `content/source/features/classBuffs/ironVow.json` (or Score Studio, Game content, Mechanics). This folder is generated.

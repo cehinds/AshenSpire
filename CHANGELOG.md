@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Control and build-up statuses get feature files** ([#3152](https://github.com/cehinds/AshenSpire/pull/3152), `0.7.5.327`). Shock, Chill, Freeze, Silenced, Knockback, Bleed, Frost, Insanity and their Resist statuses each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
+- **Control and build-up statuses get feature files** ([#3152](https://github.com/cehinds/AshenSpire/pull/3152), `0.7.5.330`). Shock, Chill, Freeze, Silenced, Knockback, Bleed, Frost, Insanity and their Resist statuses each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
+- **Class buffs get their own files** ([#3159](https://github.com/cehinds/AshenSpire/pull/3159), `0.7.5.329`). Iron Vow, Rallying Standard, Afterimage and the other class buffs each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
 - **Score Studio menus and controls read from JSON** ([#3158](https://github.com/cehinds/AshenSpire/pull/3158), `0.7.5.327`). Score Studio's menus, shortcuts, filters, sections and edit controls are set out in JSON tables, and each part of the tool sets itself up. Nothing looks or works differently.
 - **Full storage no longer loses old armour** ([#3155](https://github.com/cehinds/AshenSpire/pull/3155), `0.7.5.325`). A save packed smaller to free space keeps its own version, so an older run still gets its load-time fixes, such as keeping its unworn class armour.
 - **Old runs use today's rules** ([#3144](https://github.com/cehinds/AshenSpire/pull/3144), `0.7.5.323`). A run saved before a rule change now loads on today's numbers, and a custom game keeps its own settings. A run saved mid-fight finishes that fight on its old rules first.

@@ -88,5 +88,10 @@
     "$note": "A status that limits what its holder can do, or moves it.",
     "extends": "statusBase",
     "family": "control"
+  },
+  "classBuffBase": {
+    "$note": "A status a class power leaves on its holder; its hooks act when an event happens, by its stacks.",
+    "extends": "statusBase",
+    "family": "classBuffs"
   }
 }

@@ -21,6 +21,10 @@
     "buildup": {
       "label": "Build-up",
       "hint": "What fills a meter and bursts at a threshold: Bleed, Frost and Insanity, and the short resistance each burst leaves."
+    },
+    "classBuffs": {
+      "label": "Class buffs",
+      "hint": "What a class power leaves on its holder: Iron Vow, Madness, Stargazer and the rest, each acting when something happens."
     }
   },
   "events": {
@@ -35,12 +39,22 @@
     "rollsPrecision": "When it rolls Precision",
     "bursts": "When its build-up bursts",
     "gainsStatus": "When it gains another status",
-    "castsSpell": "When it casts a spell"
+    "castsSpell": "When it casts a spell",
+    "hpLost": "When anyone loses HP",
+    "healed": "When anyone heals",
+    "damageDealt": "When damage is dealt",
+    "statusApplied": "When a status is applied",
+    "meterFilled": "When a meter fills",
+    "cardPlayed": "When a card is played",
+    "enemyDied": "When an enemy dies",
+    "enemyStaggered": "When an enemy is Broken"
   },
   "entityWords": {
     "self": "it",
     "target": "the target",
-    "source": "the attacker"
+    "source": "the attacker",
+    "allEnemies": "every enemy",
+    "randomEnemy": "a random enemy"
   },
   "mechanicFolders": {
     "$note": "Each feature's folder under engine/mechanics/, written by tools/mechanics-generate.mjs. A status keeps its status.<id> folder.",
