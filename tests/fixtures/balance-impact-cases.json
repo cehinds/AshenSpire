@@ -1,0 +1,28 @@
+{
+  "$note": "Edits the Balance impact tests make to real content; they check direction and parity, never a card's number.",
+  "cardSubject": "cards",
+  "enemyCardSubject": "enemyCards",
+  "enemySubject": "enemies",
+  "relicSubject": "relics",
+  "editOp": "damage",
+  "amountAdd": 100,
+  "relicKeyPrefix": "relic:",
+  "groupsCase": {
+    "id": "features",
+    "label": "Features",
+    "metrics": [
+      "cp"
+    ],
+    "boundary": "rank",
+    "key": "sample",
+    "name": "Sample",
+    "before": {
+      "cp": 10,
+      "rank": 1
+    },
+    "after": {
+      "cp": 30,
+      "rank": 2
+    }
+  }
+}
