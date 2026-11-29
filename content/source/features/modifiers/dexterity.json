@@ -1,0 +1,45 @@
+{
+  "id": "dexterity",
+  "name": "Dexterity",
+  "extends": "statusBase",
+  "$note": "Dexterity adds Block to every Block card, per stack. It never fades on its own.",
+  "family": "modifiers",
+  "legacyCode": {
+    "file": "src/engine/actions.js",
+    "symbol": "computeBlockGain"
+  },
+  "statusId": "dexterity",
+  "values": {
+    "blockPerStack": 1
+  },
+  "fields": {
+    "values.blockPerStack": {
+      "label": "Block per stack",
+      "hint": "Block each Dexterity stack adds to a Block card."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Dexterity",
+      "icon": "dexterity",
+      "stackMode": "add",
+      "decay": "none",
+      "modifiers": {
+        "blockAdd": "{values.blockPerStack}"
+      },
+      "tooltip": "Cards grant +{values.blockPerStack} Block per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "gainsBlock",
+      "do": [
+        {
+          "method": "addPerStack",
+          "quantity": "blockGained",
+          "amount": "{values.blockPerStack}"
+        }
+      ]
+    }
+  ]
+}
