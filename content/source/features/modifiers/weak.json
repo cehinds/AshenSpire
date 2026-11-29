@@ -1,0 +1,88 @@
+{
+  "id": "weak",
+  "name": "Weak",
+  "extends": "statusBase",
+  "$note": "Weak lowers the holder's attack rating while it lasts and fades one stack a turn.",
+  "family": "modifiers",
+  "legacyCode": {
+    "file": "src/model/combatRatings.js",
+    "symbol": "ratingValue"
+  },
+  "statusId": "weak",
+  "runtime": "portable",
+  "values": {
+    "attackRatingMult": 0.75,
+    "damageDealtMult": 0.75,
+    "turnStartLoss": 1
+  },
+  "derived": {
+    "damageLessPercent": {
+      "f": "add",
+      "args": [
+        100,
+        {
+          "f": "mul",
+          "args": [
+            "{values.damageDealtMult}",
+            -100
+          ]
+        }
+      ]
+    }
+  },
+  "fields": {
+    "values.attackRatingMult": {
+      "label": "Attack rating multiplier",
+      "hint": "Attack rating while Weak, rounded down."
+    },
+    "values.damageDealtMult": {
+      "label": "Damage dealt multiplier",
+      "hint": "Older rules only: attack damage dealt while Weak. Core lowers attack rating instead."
+    },
+    "values.turnStartLoss": {
+      "label": "Stacks lost each turn",
+      "hint": "Stacks it loses at the start of its holder's turn."
+    }
+  },
+  "parts": {
+    "status": {
+      "tint": "var(--muted)",
+      "name": "Weak",
+      "icon": "weak",
+      "stackMode": "add",
+      "decay": "perTurnEnd",
+      "modifiers": {
+        "damageDealtMult": "{values.damageDealtMult}"
+      },
+      "tooltip": "Deals {derived.damageLessPercent}% less attack damage. 1 stack expires each turn."
+    },
+    "coreOverride": {
+      "stackMode": "add",
+      "modifiers": {}
+    },
+    "coreStatus": {
+      "tooltip": "Attack rating ×{values.attackRatingMult} while active. Applications add stacks. Lose {values.turnStartLoss} stack at the start of the owner's turn each round."
+    }
+  },
+  "rules": [
+    {
+      "on": "attacks",
+      "do": [
+        {
+          "method": "multiplyWhileHeld",
+          "quantity": "attackRating",
+          "factor": "{values.attackRatingMult}"
+        }
+      ]
+    },
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "loseStacks",
+          "amount": "{values.turnStartLoss}"
+        }
+      ]
+    }
+  ]
+}

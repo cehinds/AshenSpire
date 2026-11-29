@@ -9,6 +9,7 @@ import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.j
 import { GetFieldValue } from '../tools/score-studio/contentEditor/fieldPaths.js';
 import { SourceOptions } from '../tools/score-studio/contentEditor/formKit/optionSource.js';
 import { CreateFieldRenderers } from '../tools/score-studio/contentEditor/fieldRenderers.js';
+import { FeaturePanels } from '../tools/score-studio/contentEditor/mechanics/featurePanels.js';
 import {
     FieldProblems,
     ProblemSlots,
@@ -27,6 +28,8 @@ import {
 } from '../tools/score-studio/contentEditor/mechanics/featureCatalogCheck.js';
 import {
     BuildSectionCatalog,
+    CatalogFeatures,
+    FamilyFolders,
     FeatureMistakes,
     FilledPartLines,
     NEW_ID_PROBLEMS,
@@ -72,6 +75,11 @@ const FOLDER_SECTION = {
     folder: FOLDER,
 };
 const JSON_INDENT = 2;
+const MECHANICS_TEMPLATE = 'mechanicsFolder';
+const RULES_PATH = 'rules';
+const DEFENSE_FAMILY = 'defense';
+const MODIFIERS_FAMILY = 'modifiers';
+const INPUT_EVENT = 'input';
 
 function storeWith(files)
 {
@@ -417,4 +425,180 @@ test('a folder section source lists the ids of its open files in path order', ()
         'block',
         'ward',
     ]);
+});
+
+function familyFiles(folder)
+{
+    const names = readdirSync(join(REPO_ROOT, folder)).filter((name) => name.endsWith('.json'));
+    return names.map((name) => `${folder}/${name}`);
+}
+
+test('the feature-id source lists the features of every family folder', () =>
+{
+    const families = FamilyFolders(PARENT, MECHANICS_SECTION.featuresFolder);
+    const expectedFolders = Object.keys(PARENT.families).map((id) => `${FEATURES_FOLDER}/${id}`);
+    assert.deepEqual(families, expectedFolders);
+    const sharedFiles = Object.values(MECHANICS_SECTION.featureFiles);
+    const featureFiles = families.flatMap(familyFiles);
+    const store = storeWith(Object.fromEntries([...sharedFiles, ...featureFiles].map((file) =>
+    {
+        return [file, readRepoJson(file)];
+    })));
+    const source = RULES_FIELD.paramInputs.featureId.from;
+    const options = SourceOptions(source, {
+        store,
+        sections: [],
+        entryValue: {},
+    });
+    const expected = [...featureFiles].sort().map((file) => readRepoJson(file).id);
+    assert.deepEqual(options, expected);
+    for (const folder of families)
+    {
+        assert.ok(options.includes(readRepoJson(familyFiles(folder)[0]).id), folder);
+    }
+});
+
+function familyStore()
+{
+    const files = FamilyFolders(PARENT, FEATURES_FOLDER).flatMap(familyFiles);
+    return storeWith(Object.fromEntries(files.map((file) => [file, readRepoJson(file)])));
+}
+
+test('a feature may need one from another family; its own unsaved edit counts once', () =>
+{
+    const store = familyStore();
+    const ownFolder = `${FEATURES_FOLDER}/modifiers`;
+    const ownFeatures = store.FolderValues(ownFolder).map((feature) => structuredClone(feature));
+    const [edited] = ownFeatures;
+    edited.requires = [WARD.id];
+    const features = CatalogFeatures({
+        ownFeatures,
+        ownFolder,
+        familyFolders: FamilyFolders(PARENT, FEATURES_FOLDER),
+        store,
+    });
+    const ids = features.map((feature) => feature.id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.ok(features.includes(edited));
+    const inputs = catalogInputs(features);
+    for (const feature of features)
+    {
+        assert.deepEqual(FeatureFieldProblems(feature, inputs), [], feature.id);
+    }
+    const alone = catalogInputs(ownFeatures);
+    assert.notDeepEqual(FeatureFieldProblems(edited, alone), []);
+});
+
+test('a quantity setting picks from the methods.json quantities, never its note', () =>
+{
+    const source = RULES_FIELD.paramInputs.quantity.from;
+    const store = storeWith({ [source.file]: METHODS });
+    const options = SourceOptions(source, {
+        store,
+        sections: [],
+        entryValue: {},
+    });
+    const quantityIds = Object.keys(METHODS.quantities).filter((key) => key !== NOTE_KEY);
+    assert.deepEqual(options, quantityIds);
+    assert.ok(options.every((option) => METHODS.quantities[option]));
+});
+
+test('every Mechanics family section is the template plus its own id, label and folder', () =>
+{
+    const template = EDITOR_CONFIG.sectionTemplates[MECHANICS_TEMPLATE];
+    const ownKeys = [
+        'id',
+        'label',
+        'folder',
+    ];
+    const sections = ResolveSections(EDITOR_CONFIG).filter((section) => section.featureFiles);
+    const folders = sections.map((section) => section.folder);
+    assert.deepEqual(folders, FamilyFolders(PARENT, FEATURES_FOLDER));
+    for (const section of sections)
+    {
+        assert.deepEqual(section.fields, template.fields, section.id);
+        const extraKeys = Object.keys(section).filter((key) => !(key in template));
+        assert.deepEqual(extraKeys.sort(), [...ownKeys].sort(), section.id);
+    }
+});
+
+test('a rule number takes a {derived.x} token of the entry as well as {values.x}', () =>
+{
+    const fireVulnerable = readRepoJson(`${FEATURES_FOLDER}/modifiers/fireVulnerable.json`);
+    const numberField = RULES_FIELD.paramInputs.number;
+    const [derivedKey] = Object.keys(fireVulnerable.derived);
+    const [valueKey] = Object.keys(fireVulnerable.values);
+    const derivedToken = `{derived.${derivedKey}}`;
+    const valueToken = `{values.${valueKey}}`;
+    const unknownToken = `{derived.${derivedKey}${derivedKey}}`;
+    withRenderers((renderers) =>
+    {
+        const { changes, context } = renderContext(fireVulnerable, RULES_PATH);
+        context.options = (source) => SourceOptions(source, {
+            store: null,
+            sections: [],
+            entryValue: fireVulnerable,
+        });
+        const input = renderers[numberField.type].Control(numberField, derivedToken, context);
+        assert.deepEqual(context.problems.At(RULES_PATH), []);
+        input.value = valueToken;
+        input.dispatchEvent(new Event(INPUT_EVENT));
+        input.value = derivedToken;
+        input.dispatchEvent(new Event(INPUT_EVENT));
+        input.value = unknownToken;
+        input.dispatchEvent(new Event(INPUT_EVENT));
+        assert.deepEqual(changes, [
+            valueToken,
+            derivedToken,
+        ]);
+        assert.equal(context.problems.At(RULES_PATH).length, 1);
+    });
+});
+
+// FeaturePanels over one family section, with every family's files open and no file saves.
+function familyPanels(familyId)
+{
+    const ownFolder = `${FEATURES_FOLDER}/${familyId}`;
+    const config = ResolveSections(EDITOR_CONFIG).find((section) => section.folder === ownFolder);
+    const store = familyStore();
+    for (const file of Object.values(config.featureFiles))
+    {
+        store.File(file).Reset(JSON.stringify(readRepoJson(file)));
+    }
+    store.api = {
+        SaveFile: () => Promise.reject(new Error(config.id)),
+        WhereUsed: () => Promise.resolve([]),
+    };
+    const entries = store.FolderValues(ownFolder).map((value) =>
+    {
+        return { Read: () => value };
+    });
+    const section = {
+        config,
+        store,
+        ui: UI_CONFIG,
+        entries,
+    };
+    return new FeaturePanels(section);
+}
+
+test('New refuses an id that another family already uses', async () =>
+{
+    const panels = familyPanels(MODIFIERS_FAMILY);
+    const [templateName] = Object.keys(TEMPLATES).filter((key) => key !== NOTE_KEY);
+    await panels.New(WARD.id, templateName);
+    const expected = FillTemplate(UI_CONFIG.mechanics.text.newExists, { id: WARD.id });
+    assert.equal(panels.message, expected);
+});
+
+test('Remove refuses a feature that another family needs', async () =>
+{
+    const panels = familyPanels(DEFENSE_FAMILY);
+    const [needer] = panels.store.FolderValues(`${FEATURES_FOLDER}/${MODIFIERS_FAMILY}`);
+    needer.requires = [WARD.id];
+    const ward = panels.Features().find((feature) => feature.id === WARD.id);
+    await panels.Remove({ file: `${FOLDER}/ward.json` }, ward);
+    const words = { names: needer.name ?? needer.id };
+    const expected = FillTemplate(UI_CONFIG.mechanics.text.removeNeededBy, words);
+    assert.equal(panels.message, expected);
 });

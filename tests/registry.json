@@ -6959,6 +6959,8 @@
       "on": true,
       "tests": {
         "option sources read fixed lists, file ids, a section and keys inside the entry": true,
+        "an object source lists its keys but never a $ metadata key": true,
+        "an any source joins the options of its members in order, once each": true,
         "problems sit at a path, show under their parent, and a field fix clears them": true,
         "leaving a form drops refused typing but keeps a wrong stored value": true,
         "slots mark the control red and list messages on the line under the field": true,
@@ -7018,7 +7020,14 @@
         "Remove names the features that need this one": true,
         "a list part draws one row per item and is never overwritten by a non-list": true,
         "drawing a rule with no steps leaves the rule unchanged": true,
-        "a folder section source lists the ids of its open files in path order": true
+        "a folder section source lists the ids of its open files in path order": true,
+        "the feature-id source lists the features of every family folder": true,
+        "a feature may need one from another family; its own unsaved edit counts once": true,
+        "a quantity setting picks from the methods.json quantities, never its note": true,
+        "every Mechanics family section is the template plus its own id, label and folder": true,
+        "a rule number takes a {derived.x} token of the entry as well as {values.x}": true,
+        "New refuses an id that another family already uses": true,
+        "Remove refuses a feature that another family needs": true
       }
     },
     "tests/content-editor-new-file.test.mjs": {
@@ -16592,6 +16601,27 @@
         "a stamp that does not read back clears nothing": true
       }
     },
+    "tests/save-feature-migrations.test.mjs": {
+      "category": "run",
+      "$note": "Feature save migrations: a feature's steps upgrade the fighters of a saved fight, the catalog",
+      "on": true,
+      "tests": {
+        "each op runs on the fighters that hold the field and leaves the others alone": true,
+        "the catalog names each broken step list": true,
+        "a saved version newer than this build is refused by name": true,
+        "a version with no step is refused by name": true,
+        "a stepped field that does not fit the current model is refused by name": true,
+        "the stamp names only raised versions and stepping again is a no-op": true,
+        "a fight saved before Ward version 2 loads, steps up, plays a turn and re-saves stamped": true,
+        "a save from a build with a newer Ward is refused and its bytes stay in the slot": true,
+        "with the shipped catalog a saved run round-trips with no version key": true,
+        "a stamp for a feature this build no longer has is ignored": true,
+        "a version stamp that is not a whole number of at least 1 is a malformed save": true,
+        "the load door archives a run whose version stamp is malformed": true,
+        "a step never reads or writes through Object.prototype at load": true,
+        "a rename never overwrites a value already at its target": true
+      }
+    },
     "tests/save-migration.test.mjs": {
       "category": "run",
       "$note": "every run schema a build ever wrote comes",
@@ -18130,6 +18160,16 @@
         "the sprite lunge and reaction are never shorter than one held frame": true,
         "the pilot attack (6 frames) holds each frame, so a phone swing is no longer 16 ms a frame": true,
         "per-enemy tempo still scales the expansion-stage swing and its frame hold, never under the floor": true
+      }
+    },
+    "tests/stack-pool.test.mjs": {
+      "category": "general",
+      "$note": "A status whose feature has a `parts.pool` part gains and loses pool points with no feature id",
+      "on": true,
+      "tests": {
+        "only the shipped Ward keeps a pool, and the variant adds one by data alone": true,
+        "a pooled status gains pool points for each new stack": true,
+        "a pooled status loses pool points by stacks and then all of them": true
       }
     },
     "tests/stage-extent.test.mjs": {
@@ -20983,6 +21023,23 @@
         "assets follow scene directory and embedded exports remain portable": true,
         "snapping uses grid, canvas and sibling anchors within tolerance": true
       }
+    }
+  },
+  "tests/feature-modifiers.test.mjs": {
+    "category": "general",
+    "$note": "The modifier statuses live in content/source/features/modifiers/; their old homes hold",
+    "on": true,
+    "tests": {
+      "every modifier feature fills its status row with no token left": true,
+      "Vulnerable feeds its row, its Core override and the Core multiplier from one value": true,
+      "Weak feeds the Core attack rating multiplier": true,
+      "a value placeholder keeps the keys around it in order": true,
+      "a value placeholder naming a missing value is refused": true,
+      "a portable feature keeps its JSON runtime rules": true,
+      "modifier rules read as plain sentences with quantity words": true,
+      "Core wording comes from a coreStatus part, and only a feature with one is reworded": true,
+      "a turn-start loss in the wording is the loss the rule takes": true,
+      "Core wording in a fight follows the coreStatus parts": true
     }
   }
 }

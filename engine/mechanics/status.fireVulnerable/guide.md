@@ -1,6 +1,5 @@
 # Fire Vulnerable (`status.fireVulnerable`)
-Each stack: +5% Fire damage taken. 1 stack expires each turn.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Fire Vulnerable raises Fire damage taken per stack and fades one stack a turn.
+- Rules: When an attack hits it: Fire damage taken +5% for each stack. At the start of its turn: lose 1 Fire Vulnerable.
+- Values: Fire damage per stack 0.05
+- Edit `content/source/features/modifiers/fireVulnerable.json` (or Score Studio, Game content, Mechanics). This folder is generated.

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { selectedCards, addSelectedCardsToDeck, removeSelectedCardsFromDeck, renameSelectedCards, removeAddedCardsFromState, removeCardsAndReferences, createCardSelectionMode } from '../tools/score-studio/cardSelection.js';
+import { StudioText } from '../tools/score-studio/studioText.js';
 import { groupedDeckCards, createDeckFromSelection, groupedDeckItems, addSelectedItemsToDeck, removeSelectedItemsFromDeck, createDeckFromItems, copyDeckList } from '../tools/score-studio/deckListPanel.js';
 
 const cards = () => [
@@ -67,7 +68,7 @@ test('add selection prevents duplicates and changes only the target custom deck'
   assert.equal(after[1], before[1]); assert.equal(after[2], before[2]);
   assert.deepEqual(before, snapshot);
   assert.throws(() => addSelectedCardsToDeck(before, 'subclass-list.bloodletter', ['core.original']), /templates/);
-  assert.throws(() => addSelectedCardsToDeck(before, 'missing', []), /Choose a deck/);
+  assert.throws(() => addSelectedCardsToDeck(before, 'missing', []), { message: StudioText('gallery.decks.chooseFirst') });
 });
 
 test('remove selection changes only membership in the target deck, preserving gallery and other decks', () => {
