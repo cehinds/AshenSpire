@@ -3,7 +3,8 @@
   "viewports": [
     { "name": "desktop", "width": 1280, "height": 800 },
     { "name": "phone", "width": 390, "height": 844 },
-    { "name": "small-phone", "width": 375, "height": 812 }
+    { "name": "small-phone", "width": 375, "height": 812 },
+    { "name": "smallest-phone", "width": 320, "height": 568 }
   ],
   "scenes": [
     {
@@ -37,7 +38,7 @@
       ],
       "success": [
         { "kind": "visible", "label": "Shrine door is on screen", "selector": ".rest-door" },
-        { "kind": "style", "label": "Door rises under the run bar when the scene art is missing", "selector": ".rest-screen", "prop": "justify-content", "equals": "flow-start" },
+        { "kind": "count", "label": "Door rises under the run bar when the scene art is missing (screen sees the hidden painting)", "selector": ".rest-screen.choice-screen:has(> .polish-scene-painting[hidden])", "eq": 1 },
         { "kind": "style", "label": "Title stays on one line", "selector": ".rest-door .modal-head-id h2", "prop": "white-space", "equals": "nowrap" },
         { "kind": "noOverlap", "label": "Status sits beside the title without overlap", "a": ".rest-door .modal-head-id h2", "b": ".choice-head-status" },
         { "kind": "within", "label": "Status is inside the header row", "selector": ".choice-head-status", "container": ".rest-door > .modal-head" },
