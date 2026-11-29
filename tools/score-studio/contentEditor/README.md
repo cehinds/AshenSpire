@@ -49,7 +49,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `keySuggest`: a source the name box suggests from.
   - `skipKeys`: keys not drawn; Save keeps them as they are.
   - `noteKey`: the key whose text shows as a hint above the rows.
-  - `groupType`: the renderer for an object value; `map` draws it as a sub-map with the same options.
+  - `groupType`: the renderer for an object value; `map` gives a sub-map with the same options.
   - Studio words uses all three over `tools/score-studio/studioText`, one entry per area file.
 
 ### Field options
