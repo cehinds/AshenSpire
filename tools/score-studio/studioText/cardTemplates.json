@@ -1,0 +1,89 @@
+{
+  "$note": "Words of Score Studio's card templates: Save as template, the Add card picker, Tools > Card templates, their toasts and the problems a templates file can have. Template data saved as content (New card's default name, numbered import names) stays in cardTemplates.js.",
+  "names": {
+    "$note": "Why a template name cannot be used; {limit} is the longest name allowed.",
+    "missing": "Give the template a name.",
+    "tooLong": "Keep the name to {limit} characters.",
+    "gone": "That template no longer exists.",
+    "clash": "A template is already named \"{name}\"."
+  },
+  "file": {
+    "$note": "The first problem a templates file names; {label} is the entry's label, Template 2 or Template 2 (\"Heavy blow\").",
+    "invalidJson": "Not valid JSON: {message}",
+    "notObject": "The file must be one JSON object.",
+    "wrongKind": "Not a card templates file: \"kind\" must be \"{kind}\".",
+    "wrongVersion": "Format version {found} is not supported; expected {expected}.",
+    "templatesNotList": "\"templates\" must be a list.",
+    "entryLabel": "Template {number}",
+    "entryNamed": "{label} (\"{name}\")",
+    "entryProblem": "{label}: {problem}",
+    "entryNotObject": "{label} must be an object.",
+    "entryNoName": "{label} needs a \"name\" text.",
+    "badId": "\"id\" must look like \"{prefix}<name>\".",
+    "cardNotObject": "\"card\" must be an object.",
+    "cardNoType": "the card needs a \"type\".",
+    "badArtLayerIds": "\"artLayerIds\" must be a list of text.",
+    "badCreatedAt": "\"createdAt\" must be text.",
+    "duplicateId": "{label}: the id \"{id}\" is used twice.",
+    "duplicateName": "{label}: the name \"{name}\" is used twice."
+  },
+  "actions": {
+    "$note": "Button words the template dialogs share.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "replace": "Replace",
+    "rename": "Rename",
+    "delete": "Delete",
+    "close": "Close",
+    "importJson": "Import JSON…",
+    "exportJson": "Export JSON"
+  },
+  "saveDialog": {
+    "$note": "Save as template… from a card's ⋮ menu, and its Replace question when the name is taken.",
+    "title": "Save as template",
+    "source": "Keeps the mechanics of \"{name}\". New cards from it get their own ID and name.",
+    "nameLabel": "Template name ",
+    "replaceTitle": "Replace template {name}?",
+    "replaceNote": "Cards made from it stay as they are."
+  },
+  "picker": {
+    "$note": "The Add card picker: Blank first, then the templates.",
+    "title": "Add card",
+    "blank": "Blank",
+    "blankTip": "A blank Skill with New card defaults",
+    "empty": "No templates yet. Use Save as template… in a card's ⋮ menu."
+  },
+  "manager": {
+    "$note": "Tools > Card templates…: the list, and each row's Rename and Delete labels and question.",
+    "title": "Card templates",
+    "empty": "No templates yet. Use Save as template… in a card's ⋮ menu, or Import JSON.",
+    "renameTip": "Rename {name}",
+    "deleteTip": "Delete {name}",
+    "renameInputLabel": "New name for {name}",
+    "deletePrompt": "Delete template {name}?"
+  },
+  "details": {
+    "$note": "A template's hover summary and its note when art layers it used are gone.",
+    "otherType": "Other",
+    "separator": " · ",
+    "listSeparator": ", ",
+    "costSeparator": " ",
+    "staminaCost": "{amount} SP",
+    "manaCost": "{amount} MP",
+    "noEffects": "no effects",
+    "layersGone": "layers gone",
+    "missingLayers": "Art layers no longer there: {layers}"
+  },
+  "toasts": {
+    "$note": "Messages after a template change, an import, or a stored file that did not load.",
+    "heldFile": "Card templates did not load ({problem}). Fix {path}; Save keeps it as it is.",
+    "saved": "Saved template \"{name}\"",
+    "replaced": "Replaced template \"{name}\"",
+    "renamed": "Renamed template to \"{name}\"",
+    "deleted": "Deleted template \"{name}\". Undo brings it back.",
+    "notImported": "Not imported: {problem}",
+    "noTemplatesInFile": "The file has no templates",
+    "importedOne": "Imported {count} template",
+    "importedMany": "Imported {count} templates"
+  }
+}

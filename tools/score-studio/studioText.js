@@ -12,6 +12,7 @@ import weightsTabText from './studioText/weightsTab.json' with { type: 'json' };
 import artTabText from './studioText/artTab.json' with { type: 'json' };
 import sandboxTabText from './studioText/sandboxTab.json' with { type: 'json' };
 import dialogsText from './studioText/dialogs.json' with { type: 'json' };
+import cardTemplatesText from './studioText/cardTemplates.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
     {
@@ -25,6 +26,7 @@ const STUDIO_TEXT = Object.freeze(
         artTab: artTabText,
         sandboxTab: sandboxTabText,
         dialogs: dialogsText,
+        cardTemplates: cardTemplatesText,
     },
 );
 
