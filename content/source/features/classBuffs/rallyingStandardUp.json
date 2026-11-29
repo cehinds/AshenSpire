@@ -1,0 +1,49 @@
+{
+  "id": "rallyingStandardUp",
+  "name": "Rallying Standard+",
+  "extends": "classBuffBase",
+  "$note": "The upgraded Rallying Standard: Strength at the start of each turn, by its stacks, with no HP cost.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "statusId": "rallyingStandardUp",
+  "parts": {
+    "status": {
+      "name": "Rallying Standard+",
+      "icon": "combat",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "ownerTurnStart",
+          "do": [
+            {
+              "op": "applyStatus",
+              "target": "owner",
+              "status": "strength",
+              "stacks": {
+                "f": "stacks",
+                "status": "rallyingStandardUp",
+                "of": "owner"
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "At the start of your turn: gain 1 Strength (per stack)."
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "gainStatusByStacks",
+          "entity": "self",
+          "status": "strength"
+        }
+      ]
+    }
+  ]
+}

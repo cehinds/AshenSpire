@@ -1,0 +1,69 @@
+{
+  "id": "zealotry",
+  "name": "Zealotry",
+  "extends": "classBuffBase",
+  "$note": "Zealotry hits a random enemy each time its holder loses HP.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "statusId": "zealotry",
+  "values": {
+    "damagePerStack": 3
+  },
+  "fields": {
+    "values.damagePerStack": {
+      "label": "Damage per stack",
+      "hint": "Damage dealt to a random enemy per stack each time its holder loses HP."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Zealotry",
+      "icon": "poise",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "hpLost",
+          "if": {
+            "p": "eventTargetIsOwner"
+          },
+          "do": [
+            {
+              "op": "damage",
+              "target": "randomEnemy",
+              "amount": {
+                "f": "mul",
+                "args": [
+                  "{values.damagePerStack}",
+                  {
+                    "f": "stacks",
+                    "status": "zealotry",
+                    "of": "owner"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "Whenever you lose HP, deal {values.damagePerStack} damage to a random enemy per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "hpLost",
+      "do": [
+        {
+          "method": "ifItIsTarget"
+        },
+        {
+          "method": "damagePerStack",
+          "entity": "randomEnemy",
+          "amount": "{values.damagePerStack}"
+        }
+      ]
+    }
+  ]
+}

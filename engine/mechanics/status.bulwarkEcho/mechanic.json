@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Shieldwall Echo",
-  "description": "At the start of your next turn: gain 4 Block per stack.",
+  "description": "Shieldwall Echo gives its holder Block at the start of its next turn, then clears.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/model/cardFaceText.js",
-    "symbol": "fail"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "feature": "bulwarkEcho",
+  "source": "content/source/features/classBuffs/bulwarkEcho.json"
 }

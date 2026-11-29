@@ -1,0 +1,68 @@
+{
+  "id": "ironVow",
+  "name": "Iron Vow",
+  "extends": "classBuffBase",
+  "$note": "Iron Vow gives its holder Block each time it loses HP.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "statusId": "ironVow",
+  "values": {
+    "blockPerStack": 3
+  },
+  "fields": {
+    "values.blockPerStack": {
+      "label": "Block per stack",
+      "hint": "Block its holder gains per stack each time it loses HP."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Iron Vow",
+      "icon": "block",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "hpLost",
+          "if": {
+            "p": "eventTargetIsOwner"
+          },
+          "do": [
+            {
+              "op": "block",
+              "target": "owner",
+              "amount": {
+                "f": "mul",
+                "args": [
+                  "{values.blockPerStack}",
+                  {
+                    "f": "stacks",
+                    "status": "ironVow",
+                    "of": "owner"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "Whenever you lose HP, gain {values.blockPerStack} Block per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "hpLost",
+      "do": [
+        {
+          "method": "ifItIsTarget"
+        },
+        {
+          "method": "gainBlockPerStack",
+          "amount": "{values.blockPerStack}"
+        }
+      ]
+    }
+  ]
+}
