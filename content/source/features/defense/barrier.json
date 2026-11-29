@@ -16,12 +16,28 @@
     "poisePerStack": 5
   },
   "fields": {
+    "parts.face.asFeature": {
+      "label": "Shown on cards as",
+      "hint": "Cards and logs print a grant of this status as this feature, times Poise per stack."
+    },
     "values.poisePerStack": {
       "label": "Poise per stack",
       "hint": "Maximum and current Poise each Bonus Poise stack adds."
     }
   },
   "parts": {
+    "face": {
+      "asFeature": "poise",
+      "grantOps": [
+        "gainBarrier"
+      ],
+      "perStack": "{values.poisePerStack}",
+      "ruleSources": [
+        "ratingsRules.barrier.poisePerStack",
+        "balance.combatRatings.barrier.poisePerStack",
+        "registries.balance.combatRatings.barrier.poisePerStack"
+      ]
+    },
     "status": {
       "name": "Bonus Poise",
       "icon": "skill",

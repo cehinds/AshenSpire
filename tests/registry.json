@@ -367,7 +367,8 @@
       "discovery": "How tests/run-node.mjs and tools/test-registry.mjs find test files: the file suffix, folders never walked, and the dot-folders walked anyway. Hand-edited; a refresh keeps the whole runner block.",
       "shardLimitMinutes": "Minutes one discovered shard may run before it is stopped and its output printed, so a hung test is named before the CI job timeout cuts it silently.",
       "windowsTestConcurrency": "Test files node --test runs at once on Windows, so simulation files that spawn CPU-heavy processes stay inside their own deadlines.",
-      "lanes": "Closed file lists, each file with its reason. A listed file that is gone fails tests/run-node-lanes.test.mjs."
+      "lanes": "Closed file lists, each file with its reason. A listed file that is gone fails tests/run-node-lanes.test.mjs.",
+      "shards": "Discovered-test shards per workflow job, each \"index/count\". tools/test-matrix.mjs turns them into the job matrix; tests/run-node-lanes.test.mjs checks they cover the corpus once per platform."
     },
     "discovery": {
       "suffix": ".test.mjs",
@@ -403,6 +404,55 @@
         "tests/confirmation-modal.test.mjs": "exports runConfirmationModalContract(); check 76 in tests/run-node.mjs calls it",
         "tests/card-removal-flick.test.mjs": "exports runCardRemovalFlickTests(); tests/run-node.mjs calls it in the core lane",
         "tools/bundle.test.mjs": "runs the real bundler against temporary checkouts for several minutes; ci.yml runs it as its own job, `parse-gate`"
+      }
+    },
+    "shards": {
+      "$note": {
+        "tests-discovered": "tests.yml discovered (ubuntu-latest, slow files excluded). The old 4/6 group and its 10/12 subgroup hit the subprocess limit, so they split.",
+        "ci-test-discovered": "ci.yml test-discovered, per runner. Windows excludes the slow files, which run one per job from lanes.slow; its 6/8 group split after twice hitting the subprocess limit."
+      },
+      "tests-discovered": [
+        "0/6",
+        "1/6",
+        "2/6",
+        "3/6",
+        "4/12",
+        "10/24",
+        "22/24",
+        "5/6"
+      ],
+      "ci-test-discovered": {
+        "ubuntu-latest": [
+          "0/8",
+          "1/8",
+          "2/8",
+          "3/8",
+          "4/8",
+          "5/8",
+          "6/8",
+          "7/8"
+        ],
+        "macos-latest": [
+          "0/8",
+          "1/8",
+          "2/8",
+          "3/8",
+          "4/8",
+          "5/8",
+          "6/8",
+          "7/8"
+        ],
+        "windows-latest": [
+          "0/8",
+          "1/8",
+          "2/8",
+          "3/8",
+          "4/8",
+          "5/8",
+          "6/16",
+          "14/16",
+          "7/8"
+        ]
       }
     }
   },
@@ -6815,6 +6865,8 @@
         "every section has a unique id, a label, and one file or folder the owner may edit": true,
         "every entry group of a file section points at data that is in the file": true,
         "every named field set exists and every field type has a renderer": true,
+        "every list value provider and option source a section names resolves": true,
+        "a section with list value providers fills every token of its list value": true,
         "the toolbar buttons, their classes and the check lock name only known things": true,
         "every API route sits under the API prefix": true
       }
@@ -7050,6 +7102,14 @@
         "a blank cell inherits from the row it extends": true,
         "flags name a token code does not pass and one no form uses; open calls are skipped": true,
         "the token picker offers what code passes first, then tokens other forms use": true
+      }
+    },
+    "tests/content-entries.test.mjs": {
+      "category": "content",
+      "$note": "Studio entries read and write their own item, even when its key holds dots (a file path).",
+      "on": true,
+      "tests": {
+        "an entry of an object-keyed section reads and writes the item under its own key": true
       }
     },
     "tests/content-expansion-equipment.test.mjs": {
@@ -10434,7 +10494,9 @@
         "every ART_REPO_TOKEN in a workflow_run workflow also requires a same-repository head": true,
         "every ci.yml checkout fetches art before tools or matches the reviewed headless declaration": true,
         "known-bad: the art-fetch ordering guard sees inline and block-scalar tool steps before the fetch": true,
-        "the art-free simulation declaration rejects any unreviewed job or executable change": true
+        "the art-free simulation declaration rejects any unreviewed job or executable change": true,
+        "the art-free simulation matrix is the reviewed slow lane in tests/registry.json": true,
+        "the art-free shard plan declaration rejects any unreviewed executable change": true
       }
     },
     "tests/finesse-face-weight-2026-11-18.test.mjs": {
@@ -16297,6 +16359,8 @@
         "actual link group runs only the original link verdict, and unknown remains red": true,
         "both workflow matrices execute all discovery shards and both selftest groups under unchanged bounds": true,
         "the configured discovery shards and isolated jobs cover the real corpus once per platform": true,
+        "a registry shard list that drops a CI shard, or a slow file, fails the coverage check": true,
+        "a registry shard list that drops or repeats a Dev shard fails the coverage check": true,
         "the split Dev shard covers every index of its parent exactly once": true,
         "the split Windows shard covers every index of its parent exactly once": true,
         "browser layout and startup matrices retain every shard with an independent twenty-minute bound": true,
@@ -16633,6 +16697,15 @@
         "outside Properties the column beside the card holds the view fields only when the composition root draws some": true,
         "the dock requires a selectCard callback instead of writing the active card itself": true,
         "filters that hide the active card keep it active; one notice with Clear brings its tile back": true
+      }
+    },
+    "tests/score-studio-face-amount.test.mjs": {
+      "category": "tooling",
+      "$note": "Owner rule: the Studio number is the card's own number, with no hidden multiplier.",
+      "on": true,
+      "tests": {
+        "a Necrotic card box shows its own amount, without the element stage": true,
+        "every typed Necrotic amount round-trips through the stored authored amount": true
       }
     },
     "tests/score-studio-focused-controller.test.mjs": {

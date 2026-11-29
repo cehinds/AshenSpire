@@ -87,11 +87,13 @@ test('the boundary claims print per stage, and only for a stage that ran', () =>
 
 test('every functional job depends on the stage decision and is gated on its functional output', () => {
   const all = jobs(readFileSync(CI, 'utf8').replace(/\r\n/g, '\n'));
-  const functional = ['test', 'test-discovered', 'test-discovered-slow-windows', 'test-selftests', 'parse-gate', 'browser-guard', 'browser-slot-load-plants', 'browser-full-run', 'browser-flask-menu', 'browser-flask-menu-plants', 'browser-guard-changelog', 'browser-startup-plants'];
+  const functional = ['plan', 'test', 'test-discovered', 'test-discovered-slow-windows', 'test-selftests', 'parse-gate', 'browser-guard', 'browser-slot-load-plants', 'browser-full-run', 'browser-flask-menu', 'browser-flask-menu-plants', 'browser-guard-changelog', 'browser-startup-plants'];
   for (const name of functional) {
     const job = all.get(name);
     assert.ok(job, `ci.yml has no ${name} job`);
-    assert.match(job, /\n    needs: stage\n/, `${name} does not need the stage job`);
+    // A shard job also needs the plan job, which reads its matrix; the stage decision comes first.
+    const needsStage = /\n    needs: (?:stage|\[stage(?:, [\w-]+)+\])\n/;
+    assert.match(job, needsStage, `${name} does not need the stage job`);
     assert.match(job, /if: \$\{\{ needs\.stage\.outputs\.functional == 'true' \}\}/, `${name} is not gated on needs.stage.outputs.functional`);
     assert.doesNotMatch(job, /github\.ref_name != 'release'/, `${name} still decides its stage from the ref`);
   }
