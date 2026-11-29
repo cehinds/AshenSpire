@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Bonus Poise",
-  "description": "Poise gained above your maximum. Each stack is +5 maximum and current Poise. Lose 1 stack each turn, and its +5 maximum Poise with it.",
+  "description": "Bonus Poise: Poise above the maximum. Each stack adds maximum and current Poise and fades one stack a turn.",
   "attaches": [
     "status"
   ],
@@ -22,5 +22,7 @@
   "legacy": {
     "file": "src/engine/actions.js",
     "symbol": "gainBarrierAmount"
-  }
+  },
+  "feature": "barrier",
+  "source": "content/source/features/defense/barrier.json"
 }

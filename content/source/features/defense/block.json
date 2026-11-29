@@ -4,6 +4,10 @@
   "extends": "poolBase",
   "$note": "Block soaks attack damage before anything else and is gone at the start of its owner's next turn.",
   "family": "defense",
+  "legacyCode": {
+    "file": "src/engine/gameProfileCombat.js",
+    "symbol": "PROTECTION_STAGE_HANDLERS"
+  },
   "rules": [
     {
       "on": "damageTaken",

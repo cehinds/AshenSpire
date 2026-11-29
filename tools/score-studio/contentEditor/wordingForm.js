@@ -3,6 +3,7 @@
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { LintCopy } from './copyLint.js';
 import { El } from './dom.js';
+import { TokenPicker } from './formKit/tokenInputs.js';
 import { RenderTokenPreview, TemplateTokens } from './tokenPreview.js';
 import { WORDING_FLAGS } from './wordingModel.js';
 
@@ -110,6 +111,40 @@ export class WordingForm
         return box;
     }
 
+    // The text box with a picker of the row's {tokens} beside it, when it has any.
+    Editor(form, box)
+    {
+        const {
+            table,
+            id,
+            usage,
+        } = this.view;
+        const names = table.TokenChoices(
+            id,
+            form.column,
+            usage,
+        );
+        if (names.length === 0)
+        {
+            return box;
+        }
+        const picker = TokenPicker({
+            kit: this.ui.formKit,
+            controlClass: this.ui.classes.control,
+            editor: box,
+            tokens: names.map((name) => `{${name}}`),
+            onInsert: () => this.onEdit(form.column, box.value),
+        });
+        return El(
+            'div',
+            { className: this.classes.editor },
+            [
+                box,
+                picker,
+            ],
+        );
+    }
+
     Block(form)
     {
         const box = this.TextBox(form);
@@ -118,7 +153,7 @@ export class WordingForm
             'div',
             { className: this.classes.formLine },
             [
-                box,
+                this.Editor(form, box),
                 notes,
             ],
         );
