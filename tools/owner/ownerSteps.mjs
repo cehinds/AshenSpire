@@ -6,6 +6,7 @@ export {
     CapturePatch,
     ChangedContentFiles,
     ChangedPaths,
+    ContentFilesChangedSince,
     CopyBetween,
     CopyOver,
     ReadAtRef,

@@ -1,0 +1,54 @@
+{
+  "request": "Merchant: 201px empty between the last item and the tab bar. The tabs wrap to 2 rows on a phone. The scene image above the panel takes 199px. Shrine: 215px empty above the panel. 114px empty below the options. An empty icon column pushes option text 46px in. Put the '2 of 3 available' status on the title line.",
+  "viewports": [
+    { "name": "desktop", "width": 1280, "height": 800 },
+    { "name": "phone", "width": 390, "height": 844 },
+    { "name": "small-phone", "width": 375, "height": 812 },
+    { "name": "smallest-phone", "width": 320, "height": 568 }
+  ],
+  "scenes": [
+    {
+      "name": "merchant",
+      "url": "?shot=shop&shotSeed=4",
+      "ready": ".merchant-category-dock .shop-railitem",
+      "settleMs": 1500,
+      "actions": [
+        { "wait": { "ms": 300 } }
+      ],
+      "success": [
+        { "kind": "visible", "label": "Tab bar is on screen", "selector": ".merchant-category-dock" },
+        { "kind": "style", "label": "Frame is as tall as its content (does not grow into empty space)", "selector": ".merchant-workspace > .shop-frame", "prop": "flex-grow", "equals": "0" },
+        { "kind": "within", "label": "Last tab fits in the tab bar (one row, no overflow)", "selector": ".merchant-category-dock .shop-railitem:last-child", "container": ".merchant-category-dock" },
+        { "kind": "within", "label": "Leave stays on screen", "selector": "#leave-shop", "container": ".merchant-workspace" },
+        { "kind": "noOverlap", "label": "Tab bar does not cover the offers", "a": ".merchant-category-dock", "b": ".shop-offers" },
+        { "kind": "consoleErrors", "label": "No console errors (missing local art ignored)", "max": 0, "ignore": ["Failed to load resource", "navigator\\.vibrate"] }
+      ],
+      "failure": [
+        { "kind": "visible", "label": "Empty portrait box still drawn (no art locally)", "selector": ".service-portrait" },
+        { "kind": "count", "label": "No tabs", "selector": ".merchant-category-dock .shop-railitem", "eq": 0 }
+      ]
+    },
+    {
+      "name": "shrine",
+      "url": "?shot=rest&shotClass=starseer&shotSeed=OBSERVE1",
+      "ready": ".rest-door .class-pick",
+      "settleMs": 1500,
+      "actions": [
+        { "wait": { "ms": 300 } }
+      ],
+      "success": [
+        { "kind": "visible", "label": "Shrine door is on screen", "selector": ".rest-door" },
+        { "kind": "count", "label": "Door rises under the run bar when the scene art is missing (screen sees the hidden painting)", "selector": ".rest-screen.choice-screen:has(> .polish-scene-painting[hidden])", "eq": 1 },
+        { "kind": "style", "label": "Title stays on one line", "selector": ".rest-door .modal-head-id h2", "prop": "white-space", "equals": "nowrap" },
+        { "kind": "noOverlap", "label": "Status sits beside the title without overlap", "a": ".rest-door .modal-head-id h2", "b": ".choice-head-status" },
+        { "kind": "within", "label": "Status is inside the header row", "selector": ".choice-head-status", "container": ".rest-door > .modal-head" },
+        { "kind": "within", "label": "Continue stays on screen", "selector": "#shrine-leave", "container": ".rest-screen" },
+        { "kind": "consoleErrors", "label": "No console errors (missing local art ignored)", "max": 0, "ignore": ["Failed to load resource", "navigator\\.vibrate"] }
+      ],
+      "failure": [
+        { "kind": "visible", "label": "Broken scene image still takes room", "selector": ".polish-scene-painting" },
+        { "kind": "visible", "label": "Empty icon column still pushes option text in", "selector": ".rest-door .class-pick > .glyph" }
+      ]
+    }
+  ]
+}

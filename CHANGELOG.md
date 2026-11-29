@@ -34,7 +34,29 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Defenses live in one file each** ([#3061](https://github.com/cehinds/AshenSpire/pull/3061), `0.7.5.219`). Ward, Block, Bonus Poise, Poise and Staggered each keep their numbers, switches and wording in one JSON file. Play is unchanged.
+- **Notes stay out of the UI config** ([#3088](https://github.com/cehinds/AshenSpire/pull/3088), `0.7.5.239`). An author's note on a UI token no longer reaches the compiled game config. Nothing changes in play.
+- **Starseer balance measured** ([#3077](https://github.com/cehinds/AshenSpire/pull/3077), `0.7.5.237`). A report measures the Starseer playtest claims and gives options for each. No game values changed.
+- **Armoury, Merchant and Shrine panels and card-face damage, merge train** ([#3087](https://github.com/cehinds/AshenSpire/pull/3087), `0.7.5.237`). Lands #3076, #3073 and #3084 together.
+- **Tighter Armoury and Character tabs** ([#3076](https://github.com/cehinds/AshenSpire/pull/3076), `0.7.5.235`). Replace and Unequip now sit on the same line as the item name. A missing portrait no longer leaves an empty box, and both tabs shrink to fit.
+- **Tighter Merchant and Shrine** ([#3073](https://github.com/cehinds/AshenSpire/pull/3073), `0.7.5.235`). The Merchant tabs sit right under the offers and fit one row on a phone. The Shrine panel is only as tall as its options, with the status beside the title.
+- **Necrotic card faces match the hit** ([#3084](https://github.com/cehinds/AshenSpire/pull/3084), `0.7.5.235`). View Deck and card faces now apply the Necrotic damage cut, so Blight Touch reads what it deals. In a fight, your stance and an enemy weakness can still raise the hand number.
+- **Card reward Skip, treasure title and deck close, merge train** ([#3083](https://github.com/cehinds/AshenSpire/pull/3083), `0.7.5.235`). Lands #3070, #3079 and #3074 together.
+- **Deck view and map tooltip checks** ([#3074](https://github.com/cehinds/AshenSpire/pull/3074), `0.7.5.233`). A browser test now checks that closing the map's deck view returns to the map. It also checks that the Armoury opens with no map tooltip on top.
+- **Treasure chest has its own title** ([#3079](https://github.com/cehinds/AshenSpire/pull/3079), `0.7.5.233`). A treasure chest now says Treasure at the top instead of Victory rewards.
+- **Skip leaves the card reward in one click** ([#3070](https://github.com/cehinds/AshenSpire/pull/3070), `0.7.5.233`). Skip on a card reward now leaves at once, with no "Leave without taking a reward?" check.
+- **Card text, Settings rows and window frames, merge train** ([#3085](https://github.com/cehinds/AshenSpire/pull/3085), `0.7.5.233`). Lands #3071, #3072 and #3081 together.
+- **Slimmer window headers and footers** ([#3081](https://github.com/cehinds/AshenSpire/pull/3081), `0.7.5.231`). Every window's title bar and button bar now sits close to its buttons, giving the content about 10 to 18px more room.
+- **Settings rows on one line** ([#3072](https://github.com/cehinds/AshenSpire/pull/3072), `0.7.5.231`). On a phone each setting keeps its name on the left and its control on the right. Long notes such as Art quality's moved into the row's hover text.
+- **Card text stays readable without art** ([#3071](https://github.com/cehinds/AshenSpire/pull/3071), `0.7.5.231`). Card body text now sits on a parchment fill, so it reads even when the card art has not loaded.
+- **Score Studio change list, Ship and Wording, merge train** ([#3086](https://github.com/cehinds/AshenSpire/pull/3086), `0.7.5.231`). Lands #3082, #3067 and #3069 together.
+- **Changes and Ship in Score Studio** ([#3082](https://github.com/cehinds/AshenSpire/pull/3082), `0.7.5.229`). Game content lists every field you changed since dev, old and new value side by side. Ship checks the data, opens the pull request and shows its link.
+- **Wording editor in Score Studio** ([#3067](https://github.com/cehinds/AshenSpire/pull/3067), `0.7.5.229`). The Game content tab has a Wording section for every line the game says. It shows a live preview, checks the copy rules and flags tokens the code does not pass.
+- **Test runner settings are in JSON** ([#3069](https://github.com/cehinds/AshenSpire/pull/3069), `0.7.5.229`). Slow, timed and run-elsewhere test lists, folders, time limit and worker count now live in `tests/registry.json`.
+- **Defenses live in one file each** ([#3061](https://github.com/cehinds/AshenSpire/pull/3061), `0.7.5.229`). Ward, Block, Bonus Poise, Poise and Staggered each keep their numbers, switches and wording in one JSON file. Play is unchanged.
+- **Card templates in Score Studio** ([#3078](https://github.com/cehinds/AshenSpire/pull/3078), `0.7.5.227`). Save a card's mechanics as a named template, then start new cards from it with Add card. Tools > Card templates renames, deletes, imports and exports them, and File > Save keeps them.
+- **Phone map bar stays guarded** ([#3075](https://github.com/cehinds/AshenSpire/pull/3075), `0.7.5.225`). New checks keep the map's bottom bar and full Enter label on 375px and 390px phones. Nothing changes in play.
+- **Where used in Score Studio** ([#3065](https://github.com/cehinds/AshenSpire/pull/3065), `0.7.5.223`). Each entry in Game content shows which other entries name it. Delete is refused while anything still uses it.
+- **Balance impact in Score Studio** ([#3063](https://github.com/cehinds/AshenSpire/pull/3063), `0.7.5.221`). While you edit a card, enemy or relic in Game content, a panel shows how Combat Power and enemy difficulty move, and which cards change rank, before you save.
 
 ## 2026-11-28
 
