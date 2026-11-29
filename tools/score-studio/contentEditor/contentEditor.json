@@ -46,6 +46,7 @@
         "templates": "content/source/features/templates.json",
         "methods": "content/source/features/methods.json"
       },
+      "featuresFolder": "content/source/features",
       "warningCodes": [
         "requirementOff"
       ],
@@ -78,7 +79,7 @@
           "type": "list",
           "itemType": "select",
           "from": {
-            "section": "mechanicsDefense"
+            "folder": "content/source/features"
           },
           "hint": "Features that must be on for this one to work."
         },
@@ -122,7 +123,7 @@
             "featureId": {
               "type": "select",
               "from": {
-                "section": "mechanicsDefense"
+                "folder": "content/source/features"
               }
             },
             "entity": {

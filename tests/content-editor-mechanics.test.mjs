@@ -27,6 +27,7 @@ import {
 } from '../tools/score-studio/contentEditor/mechanics/featureCatalogCheck.js';
 import {
     BuildSectionCatalog,
+    FamilyFolders,
     FeatureMistakes,
     FilledPartLines,
     NEW_ID_PROBLEMS,
@@ -417,4 +418,35 @@ test('a folder section source lists the ids of its open files in path order', ()
         'block',
         'ward',
     ]);
+});
+
+function familyFiles(folder)
+{
+    const names = readdirSync(join(REPO_ROOT, folder)).filter((name) => name.endsWith('.json'));
+    return names.map((name) => `${folder}/${name}`);
+}
+
+test('the feature-id source lists the features of every family folder', () =>
+{
+    const families = FamilyFolders(PARENT, MECHANICS_SECTION.featuresFolder);
+    const expectedFolders = Object.keys(PARENT.families).map((id) => `${FEATURES_FOLDER}/${id}`);
+    assert.deepEqual(families, expectedFolders);
+    const sharedFiles = Object.values(MECHANICS_SECTION.featureFiles);
+    const featureFiles = families.flatMap(familyFiles);
+    const store = storeWith(Object.fromEntries([...sharedFiles, ...featureFiles].map((file) =>
+    {
+        return [file, readRepoJson(file)];
+    })));
+    const source = RULES_FIELD.paramInputs.featureId.from;
+    const options = SourceOptions(source, {
+        store,
+        sections: [],
+        entryValue: {},
+    });
+    const expected = [...featureFiles].sort().map((file) => readRepoJson(file).id);
+    assert.deepEqual(options, expected);
+    for (const folder of families)
+    {
+        assert.ok(options.includes(readRepoJson(familyFiles(folder)[0]).id), folder);
+    }
 });

@@ -7,6 +7,7 @@ import { ContentStore } from '../contentStore.js';
 import { RegisterFeatureInputs } from './featureCatalogCheck.js';
 import {
     BuildSectionCatalog,
+    FamilyFolders,
     FeatureMistakes,
     FilledPartLines,
     NeededBy,
@@ -17,6 +18,7 @@ import {
 const EMPTY_TEXT = '';
 const NEWLINE = '\n';
 const CREATE_FILE = true;
+const FOLDER_SEPARATOR = '/';
 
 function asText(value)
 {
@@ -46,11 +48,25 @@ export class FeaturePanels
         return FillTemplate(this.text[key], words);
     }
 
-    // Loads the feature JSON before the section's checks first run.
-    Load()
+    // Loads the feature JSON and every family's files before the section's checks first run.
+    async Load()
     {
         const files = Object.values(this.config.featureFiles);
-        return Promise.all(files.map((file) => this.store.Load(file)));
+        await Promise.all(files.map((file) => this.store.Load(file)));
+        await Promise.all(this.FamilyFolders().map((folder) => this.LoadFolder(folder)));
+    }
+
+    FamilyFolders()
+    {
+        const parent = this.store.Root(this.config.featureFiles.parent);
+        return FamilyFolders(parent, this.config.featuresFolder);
+    }
+
+    async LoadFolder(folder)
+    {
+        const names = await this.store.api.ListFolder(folder);
+        const files = names.map((name) => `${folder}${FOLDER_SEPARATOR}${name}`);
+        await Promise.all(files.map((file) => this.store.Load(file)));
     }
 
     Features()
