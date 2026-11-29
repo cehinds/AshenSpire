@@ -74,7 +74,7 @@ async function FetchWithTimeout(url, timeoutMs, fetchImpl)
     {
       throw new Error(`HTTP ${response.status} for ${url}`);
     }
-    return { response, timer };
+    return { response, timer, signal: controller.signal };
   }
   catch (error)
   {
@@ -86,11 +86,13 @@ async function FetchWithTimeout(url, timeoutMs, fetchImpl)
 async function FetchManifest(config, channel, fetchImpl = fetch)
 {
   const url = ReleaseAssetUrl(config, channel, config.assets.manifest);
+  let timer = null;
   try
   {
-    const { response, timer } = await FetchWithTimeout(url, config.updateCheck.timeoutMs, fetchImpl);
-    const manifest = await response.json();
-    clearTimeout(timer);
+    const timeoutMs = config.updateCheck.timeoutMs;
+    const fetched = await FetchWithTimeout(url, timeoutMs, fetchImpl);
+    ({ timer } = fetched);
+    const manifest = await fetched.response.json();
     const problem = ValidateManifest(manifest, config, channel);
     return problem ? ErrorResult(problem) : { status: 'ok', manifest };
   }
@@ -98,14 +100,25 @@ async function FetchManifest(config, channel, fetchImpl = fetch)
   {
     return ErrorResult(`Could not read the ${channel} build list: ${error.message}`);
   }
+  finally
+  {
+    clearTimeout(timer);
+  }
 }
 
 async function DownloadAsset(url, destFile, timeoutMs, fetchImpl = fetch)
 {
-  const { response, timer } = await FetchWithTimeout(url, timeoutMs, fetchImpl);
-  clearTimeout(timer);
-  fs.mkdirSync(path.dirname(destFile), { recursive: true });
-  await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(destFile));
+  const { response, timer, signal } = await FetchWithTimeout(url, timeoutMs, fetchImpl);
+  try
+  {
+    fs.mkdirSync(path.dirname(destFile), { recursive: true });
+    const output = fs.createWriteStream(destFile);
+    await pipeline(Readable.fromWeb(response.body), output, { signal });
+  }
+  finally
+  {
+    clearTimeout(timer);
+  }
 }
 
 function VerifyArchive(archiveFile, sha256, bytes)

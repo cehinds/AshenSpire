@@ -152,3 +152,36 @@ test('PrepareSnapshot leaves an incomplete installed snapshot in place', async (
   assert.equal(result.status, 'error');
   assert.equal(existsSync(join(snapshotDir, 'a.json')), true, 'the installed folder is untouched');
 });
+
+const STALL_TIMEOUT_MS = 100;
+const STALL_LIMIT_MS = 3000;
+
+function StalledBodyFetch()
+{
+  const body = new ReadableStream({ start() {} });
+  return Promise.resolve({ ok: true, status: 200, body });
+}
+
+test('DownloadAsset times out when the body stalls after the headers', async () =>
+{
+  const dest = join(mkdtempSync(join(tmpdir(), 'studio-dl-')), 'asset.bin');
+  const started = Date.now();
+  await assert.rejects(Updater.DownloadAsset('https://x/y', dest, STALL_TIMEOUT_MS, StalledBodyFetch));
+  assert.ok(Date.now() - started < STALL_LIMIT_MS, 'gave up near the timeout');
+});
+
+test('PrepareSnapshot returns an error result when the download body stalls', async () =>
+{
+  const snapshotsDir = mkdtempSync(join(tmpdir(), 'studio-snaps-'));
+  const fast = { ...config, updateCheck: { timeoutMs: STALL_TIMEOUT_MS } };
+  const started = Date.now();
+  const result = await Updater.PrepareSnapshot({
+    config: fast,
+    manifest: Manifest(),
+    snapshotsDir,
+    installedSnapshotDir: '',
+    fetchImpl: StalledBodyFetch,
+  });
+  assert.equal(result.status, 'error');
+  assert.ok(Date.now() - started < STALL_LIMIT_MS, 'gave up near the timeout');
+});
