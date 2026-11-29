@@ -20,6 +20,7 @@ const DAMAGE_OP = 'damage';
 const PROBE_PREFIX = 'parity-';
 const BLIGHT_TOUCH_ID = 'blightTouch';
 const NECROTIC_CORE_FACE = 2;
+const DEATHBLOW_ID = 'deathblow';
 // Defend is a stance no hit is weak against, so the quote carries no enemy stance stage.
 const NEUTRAL_ENEMY_STANCE = {
     maneuver: 'defend',
@@ -138,4 +139,16 @@ test('a Necrotic spell face takes its element stage only for a Core holder', () 
     const legacyFace = playingCardModel(registries, instance, { rules: legacyHolder }).tokens.damage;
     assert.equal(coreFace, NECROTIC_CORE_FACE, 'Core holder keeps the Necrotic x0.7 stage');
     assert.ok(legacyFace > coreFace, 'a non-Core holder reads the unstaged damage');
+});
+
+test('a mixed physical and magic Necrotic face splits after the element stage, as combat does', () =>
+{
+    const world = StarterWorld();
+    const instance = {
+        instanceId: 'deathblow-probe',
+        cardId: DEATHBLOW_ID,
+    };
+    const deckFace = playingCardModel(registries, instance, { rules: world.run }).tokens.damage;
+    const combatFace = CombatFace(world, instance);
+    assert.equal(deckFace, combatFace, 'Deathblow: deck view and hand');
 });

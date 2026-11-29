@@ -557,10 +557,11 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
     if (!scaled || counterCard || !(value > 0)) return value;
     const hasSide = Number.isFinite(playerMultiplier) && playerMultiplier !== 1;
     if (damageBonus > 0) {
-      const raw = value + damageBonus;
-      const split = splitContactParts({ amount: raw, base: value, ratingBonus: damageBonus, share: faceShare, ratingPart: magicHit ? 'magic' : 'physical', primary: faceShare >= 1 ? 'magic' : 'physical' });
+      // Combat splits the figure after the element stages, so the face does too.
+      const staged = (value + damageBonus) * elementFactor;
+      const split = splitContactParts({ amount: staged, base: value, ratingBonus: damageBonus, share: faceShare, ratingPart: magicHit ? 'magic' : 'physical', primary: faceShare >= 1 ? 'magic' : 'physical' });
       const fraction = split.physical + split.magic > 0 ? split.physical / (split.physical + split.magic) : 0;
-      let boosted = ScalePhysicalDamage(raw * elementFactor, fraction, physicalMultiplier);
+      let boosted = ScalePhysicalDamage(staged, fraction, physicalMultiplier);
       if (hasSide) boosted = Math.max(boosted >= 1 && playerMultiplier > 0 ? 1 : 0, boosted * playerMultiplier);
       return Math.max(0, Math.floor(boosted));
     }
