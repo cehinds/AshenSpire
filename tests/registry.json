@@ -10286,6 +10286,16 @@
         "level-card moves are fresh copies under level. ids": true
       }
     },
+    "tests/enemy-level-range.test.mjs": {
+      "category": "combat",
+      "$note": "SPEC §17, Enemy levels and stat budget: characters.enemyLevelScaling.levelRange combines the act",
+      "on": true,
+      "tests": {
+        "Core ships levelRange at its JSON default": true,
+        "levelRange ${name} at act ${entry.act} floor ${entry.floor}": true,
+        "${fight.enemyId} act ${fight.act} floor ${fight.floor} fights at its ${levelRange} level": true
+      }
+    },
     "tests/enemy-level-scaling.test.mjs": {
       "category": "combat",
       "$note": "SPEC §17, Enemy levels and stat budget (owner, 2026-11-20): a Core enemy's fight level comes from its act,",
