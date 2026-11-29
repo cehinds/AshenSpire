@@ -1,5 +1,5 @@
-// The Balance impact panel: after typing pauses it sends saved and unsaved values to a worker,
-// which scores both, and shows old and new CP and difficulty plus any tier crossings.
+// The Balance impact panel shows old and new CP, difficulty and tier crossings.
+// After typing pauses it sends saved and unsaved values to a worker that scores both.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { El } from './dom.js';
 import { ImpactSources } from './impactSources.js';

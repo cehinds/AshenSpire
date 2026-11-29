@@ -1,5 +1,5 @@
-// The Balance impact panel scores saved and unsaved content with the same steps as the
-// combat-power report, and its compare keeps only moved rows and tier crossings.
+// The Balance impact panel scores content with the same steps as the combat-power report.
+// Its compare keeps only moved rows and tier crossings.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

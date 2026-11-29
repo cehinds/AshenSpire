@@ -1,5 +1,5 @@
-// Scores the Balance impact panel off the page thread, so typing stays smooth. A "content"
-// message carries saved and unsaved snapshots; a "groups" message carries rows already scored.
+// Scores the Balance impact panel off the page thread, so typing stays smooth.
+// A "content" message carries snapshots; a "groups" message carries scored rows.
 import { contentBundle } from '../../../src/content/index.js';
 import { scoring } from '../../../src/content/generated/scoring.js';
 import { FamilyTagIndex, ItemPropertyRules } from '../../../src/model/combatPowerRows.js';

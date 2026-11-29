@@ -1,5 +1,5 @@
-// Generic before/after compare of scored rows: content edits and feature changes both feed it
-// groups of { id, label, metrics, boundary, rows: { key: { name, values } } }.
+// Generic before/after compare of scored rows, fed by content edits and feature changes.
+// Each group is { id, label, metrics, boundary, rows: { key: { name, values } } }.
 
 function shownMetrics(group)
 {

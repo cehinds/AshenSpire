@@ -1,5 +1,5 @@
-// The files the Balance impact panel scores: loads each configured subject's file or folder
-// once, then hands out saved and unsaved snapshots keyed by subject id.
+// The files the Balance impact panel scores, each subject's file or folder loaded once.
+// It hands out saved and unsaved snapshots keyed by subject id.
 const FOLDER_SEPARATOR = '/';
 
 export class ImpactSources

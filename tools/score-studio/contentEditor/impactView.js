@@ -1,5 +1,5 @@
-// Render helpers of the Balance impact panel: the tier crossings and one old-to-new table per
-// group. Every word, class and limit comes from balanceImpact.json.
+// Render helpers of the Balance impact panel: tier crossings and old-to-new tables.
+// Every word, class and limit comes from balanceImpact.json.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { El } from './dom.js';
 

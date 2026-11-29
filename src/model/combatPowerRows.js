@@ -1,5 +1,5 @@
-// One scored row per card or relic, shared by the combat-power report and Score Studio, so the
-// Studio's live numbers and the generated table always come from the same steps.
+// One scored row per card or relic, shared by the combat-power report and Score Studio.
+// The Studio's live numbers and the generated table come from the same steps.
 import { CardDefinitionToScoreFace } from './cardUpgradeCp.js';
 import {
     ApplyScoringOverride,

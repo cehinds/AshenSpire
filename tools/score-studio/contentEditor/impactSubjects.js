@@ -1,5 +1,5 @@
-// Scores one content snapshot into compare groups: cards and relics by Combat Power, enemies by
-// their deck's CP and a difficulty whose weights and bands come from balanceImpact.json.
+// Scores one content snapshot into compare groups: cards and relics by Combat Power.
+// Enemies get deck CP and a difficulty whose weights and bands are in balanceImpact.json.
 import {
     CardCpRow,
     ItemCpRow,
