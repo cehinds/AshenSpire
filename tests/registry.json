@@ -4501,6 +4501,18 @@
         "expanded ability ladders use free activation, authored ranks and linear steps without proficiency overlays": true
       }
     },
+    "tests/charged-cost-field.test.mjs": {
+      "category": "combat",
+      "$note": "balance.cardCharge names the card field the game charges for Stamina.",
+      "on": true,
+      "tests": {
+        "${charge.name}: a fight charges the ${charge.chargedField} field": true,
+        "${charge.name}: the authored cost reads the charged field, else the fallback": true,
+        "${charge.name}: the Studio card form edits ${charge.chargedField}": true,
+        "${charge.name}: the Studio card editor writes every cost field": true,
+        "the form reads the charge rules from the file its field names": true
+      }
+    },
     "tests/charged-targeting.test.mjs": {
       "category": "combat",
       "$note": "",

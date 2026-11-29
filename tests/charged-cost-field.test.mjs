@@ -1,0 +1,180 @@
+// balance.cardCharge names the card field the game charges for Stamina.
+// Switching it switches what a fight charges and which field Studio's card form edits.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { contentBundle } from '../src/content/index.js';
+import { cardPlayCosts, previewCard } from '../src/engine/combat.js';
+import { createRng } from '../src/engine/rng.js';
+import { createRunCombat } from '../src/engine/runCombat.js';
+import {
+    NumericStaminaCost,
+    StaminaCostOf,
+    WriteStaminaCost,
+} from '../src/model/chargedCost.js';
+import {
+    applyGameProfileToContent,
+    bindGameProfileRegistries,
+    resolveGameProfile,
+} from '../src/model/gameProfile.js';
+import { createRegistries } from '../src/model/registries.js';
+import { createRunState } from '../src/model/state.js';
+import {
+    LoadChargedCostFields,
+    ResolveChargedCostFields,
+} from '../tools/score-studio/contentEditor/chargedCostField.js';
+import { ContentSection } from '../tools/score-studio/contentEditor/contentSection.js';
+import { CloneJson } from '../tools/score-studio/contentEditor/fieldPaths.js';
+import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
+
+const TEXT_ENCODING = 'utf8';
+const CHARGED_KEY = 'chargedCost';
+const CARD_FILE = 'cards.json';
+
+function readJson(path)
+{
+    return JSON.parse(readFileSync(new URL(path, import.meta.url), TEXT_ENCODING));
+}
+
+const FIXTURE = readJson('./fixtures/charged-cost-field.json');
+const AUTHORED_RULES = readJson(`../${FIXTURE.chargeRulesFile}`);
+
+function rulesFor(charge)
+{
+    return {
+        ...AUTHORED_RULES,
+        ...charge.overrides,
+    };
+}
+
+function engineRulesFor(charge)
+{
+    return {
+        ...contentBundle.balance.cardCharge,
+        ...charge.overrides,
+    };
+}
+
+function combatFor(charge)
+{
+    const profile = resolveGameProfile(FIXTURE.profile);
+    const content = {
+        ...contentBundle,
+        balance: {
+            ...contentBundle.balance,
+            cardCharge: engineRulesFor(charge),
+        },
+        cards: [
+            ...contentBundle.cards,
+            FIXTURE.card,
+        ],
+    };
+    const registries = bindGameProfileRegistries(
+        createRegistries(applyGameProfileToContent(content, profile)),
+        profile,
+    );
+    const run = createRunState({
+        registries,
+        classId: FIXTURE.run.classId,
+        seed: FIXTURE.run.seed,
+    });
+    const combat = createRunCombat({
+        registries,
+        run,
+        rng: createRng(FIXTURE.run.seed),
+        enemyIds: FIXTURE.run.enemyIds,
+    });
+    combat.player.stamina = FIXTURE.run.stamina;
+    combat.piles.hand.push({
+        instanceId: FIXTURE.card.id,
+        cardId: FIXTURE.card.id,
+    });
+    return combat;
+}
+
+function chargedFormField(charge)
+{
+    const fields = ResolveChargedCostFields(
+        EDITOR_CONFIG.fieldSets[FIXTURE.fieldSet],
+        rulesFor(charge),
+    );
+    const index = EDITOR_CONFIG.fieldSets[FIXTURE.fieldSet].findIndex((field) => field[CHARGED_KEY]);
+    return fields[index];
+}
+
+function applyFormValue(field, card, value)
+{
+    const section = {
+        selected: {
+            file: CARD_FILE,
+            Read: () => card,
+        },
+        store: {
+            MarkChanged: () => {},
+        },
+        AfterChange: () => {},
+    };
+    ContentSection.prototype.ApplyField.call(section, field, value);
+}
+
+for (const charge of FIXTURE.charges)
+{
+    test(`${charge.name}: a fight charges the ${charge.chargedField} field`, () =>
+    {
+        const combat = combatFor(charge);
+        const expected = FIXTURE.card[charge.chargedField];
+        assert.equal(cardPlayCosts(combat, FIXTURE.card.id).stamina, expected);
+        assert.equal(previewCard(combat, FIXTURE.card.id, combat.player.id).staminaCost, expected);
+    });
+
+    test(`${charge.name}: the authored cost reads the charged field, else the fallback`, () =>
+    {
+        const rules = rulesFor(charge);
+        assert.equal(StaminaCostOf(FIXTURE.card, rules), FIXTURE.card[charge.chargedField]);
+        const fallbackOnly = {
+            [rules.fallbackCostField]: FIXTURE.fallback.amount,
+        };
+        assert.equal(StaminaCostOf(fallbackOnly, rules), FIXTURE.fallback.amount);
+        const variableOnly = {
+            [rules.fallbackCostField]: FIXTURE.fallback.variableCost,
+        };
+        assert.equal(
+            NumericStaminaCost(variableOnly, FIXTURE.fallback.missing, rules),
+            FIXTURE.fallback.missing,
+        );
+    });
+
+    test(`${charge.name}: the Studio card form edits ${charge.chargedField}`, () =>
+    {
+        const field = chargedFormField(charge);
+        assert.equal(field.path, charge.chargedField);
+        assert.deepEqual(field.alsoWrites, charge.mirrorFields);
+        assert.equal(field.label, charge.label);
+        const card = CloneJson(FIXTURE.card);
+        applyFormValue(field, card, FIXTURE.newValue);
+        [charge.chargedField, ...charge.mirrorFields].forEach((path) =>
+        {
+            assert.equal(card[path], FIXTURE.newValue, path);
+        });
+    });
+
+    test(`${charge.name}: the Studio card editor writes every cost field`, () =>
+    {
+        const card = WriteStaminaCost(CloneJson(FIXTURE.card), FIXTURE.newValue, rulesFor(charge));
+        assert.equal(StaminaCostOf(card, rulesFor(charge)), FIXTURE.newValue);
+        charge.mirrorFields.forEach((path) => assert.equal(card[path], FIXTURE.newValue, path));
+    });
+}
+
+test('the form reads the charge rules from the file its field names', async () =>
+{
+    const [switched] = FIXTURE.charges.filter((charge) => Object.keys(charge.overrides).length);
+    const loaded = [];
+    const store = {
+        Load: async (path) => loaded.push(path),
+        Root: () => rulesFor(switched),
+    };
+    const fields = await LoadChargedCostFields(EDITOR_CONFIG.fieldSets[FIXTURE.fieldSet], store);
+    assert.deepEqual(loaded, [FIXTURE.chargeRulesFile]);
+    assert.ok(fields.some((field) => field.path === switched.chargedField));
+});

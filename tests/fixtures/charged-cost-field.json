@@ -1,0 +1,74 @@
+{
+  "$note": "balance.cardCharge names the card field the game charges; each charge switches the engine and the Studio cost field together.",
+  "chargeRulesFile": "content/source/balanceCardCharge.json",
+  "fieldSet": "card",
+  "profile": {
+    "formatVersion": 1,
+    "core": "ashen.core@2.0.0",
+    "modules": {}
+  },
+  "run": {
+    "classId": "reaver",
+    "seed": 5,
+    "enemyIds": [
+      "wanderingSoldier"
+    ],
+    "stamina": 10
+  },
+  "card": {
+    "id": "test.chargedCost",
+    "name": "Charged Cost",
+    "type": "skill",
+    "rarity": "common",
+    "class": "colorless",
+    "costRule": "fixed",
+    "cost": 1,
+    "staminaCost": 3,
+    "manaCost": 0,
+    "tags": [
+      "camp:physical",
+      "maneuver:defend",
+      "range:melee",
+      "targeting:single"
+    ],
+    "effects": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 2
+      }
+    ],
+    "textTemplate": "Gain {block} Block."
+  },
+  "newValue": 4,
+  "charges": [
+    {
+      "name": "shipped",
+      "overrides": {},
+      "chargedField": "staminaCost",
+      "mirrorFields": [
+        "cost"
+      ],
+      "label": "SP Cost"
+    },
+    {
+      "name": "switched",
+      "overrides": {
+        "chargedCostField": {
+          "sp": "cost"
+        },
+        "fallbackCostField": "staminaCost"
+      },
+      "chargedField": "cost",
+      "mirrorFields": [
+        "staminaCost"
+      ],
+      "label": "Cost"
+    }
+  ],
+  "fallback": {
+    "amount": 2,
+    "variableCost": "X",
+    "missing": 0
+  }
+}
