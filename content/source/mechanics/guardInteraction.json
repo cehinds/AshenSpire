@@ -19,7 +19,8 @@
     "extends": "guardInteraction",
     "mode": "destroyBeforeDamage",
     "damageScale": 0.6667,
-    "blockBreakRatio": 0.6667
+    "blockBreakRatio": 0.6667,
+    "requiresPoise": true
   },
   "smashVsDefensive": {
     "extends": "guardInteraction",

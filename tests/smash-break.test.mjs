@@ -15,13 +15,14 @@ import { previewDamageHits } from '../src/engine/combatDamagePreview.js';
 import { damageReceiptLines } from '../src/ui/components/damageReceipt.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
 
-// The damage scales are off so the worked example reads in whole card numbers.
-const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { effects: { baseDamageMultiplier: 1, physicalDamageMultiplier: 1, playerDamageMultiplier: 1, enemyDamageMultiplier: 1, blockGainMultiplier: 1 } } });
+// The damage scales are off so the worked example reads in whole card numbers. Poise is on:
+// the Block-break bonus needs it (owner, 2026-11-29).
+const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { effects: { baseDamageMultiplier: 1, physicalDamageMultiplier: 1, playerDamageMultiplier: 1, enemyDamageMultiplier: 1, blockGainMultiplier: 1 }, stagger: { poise: true } } });
 const reg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
 const smash = { skipRatingBonus: true, combatProfile: { camp: 'physical', maneuver: 'smash', range: 'melee' } };
-function live({ block = 10, poise = 0 } = {}) {
-  const run = createRunState({ registries: reg, classId: 'reaver', seed: 511, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
-  const combat = withoutStanceBenefits(createRunCombatWithBenefits({ registries: reg, run, rng: createRng(511), enemyIds: ['wanderingSoldier'] }));
+function live({ block = 10, poise = 0, registries = reg } = {}) {
+  const run = createRunState({ registries, classId: 'reaver', seed: 511, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
+  const combat = withoutStanceBenefits(createRunCombatWithBenefits({ registries, run, rng: createRng(511), enemyIds: ['wanderingSoldier'] }));
   const target = combat.enemies[0];
   Object.assign(target, { hp: 500, maxHp: 500, block, barrier: 0, statuses: {}, persistentPoise: { value: poise, max: 20 }, attributes: { dexterity: 0 }, ratings: { ar: 0, dr: 0, pr: 0, ward: 0, poise: 20 } });
   delete target.combatCounter; delete target.combatStance;
@@ -38,6 +39,23 @@ test('Break 8 Block, Deal 8 against 10 Block: Block 10 -> 2, then 2 absorbed and
   assert.equal(500 - target.hp, 6);
   assert.equal(target.block, 0);
   assert.ok(damageReceiptLines(event.damageReceipt).some(line => line.includes('Break Block −8')));
+});
+
+test('with Poise off the Block-break bonus does not apply (owner, 2026-11-29)', () => {
+  const poiseOff = resolveGameProfile({
+    formatVersion: 1,
+    core: 'ashen.core@2.0.0',
+    modules: { ...profile.modules, stagger: { poise: false } },
+  });
+  const offRegistries = bindGameProfileRegistries(
+    createRegistries(applyGameProfileToContent(contentBundle, poiseOff)),
+    poiseOff,
+  );
+  const { combat, target } = live({ registries: offRegistries });
+  const event = hit(combat, target, 8, breaking(8));
+  assert.equal(event.blockBroken || 0, 0);
+  assert.equal(target.block, 2, 'all 8 damage meets the full 10 Block');
+  assert.equal(target.hp, 500);
 });
 
 test('the break never takes more Block than the target has', () => {
