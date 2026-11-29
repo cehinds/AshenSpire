@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { inPreparedStance } from '../src/model/focusMana.js';
 import { CardSpellCostExceptions, ExpectedSpellPrice } from './helpers/spellCostRules.mjs';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
-const core = await read('../games/ashenspire/packs/core/cards.json');
+const core = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const rogue = await read('../content/source/cards/rogueCards.json');
 const card = id => core.find(row => row.id === id);
 const galePushId = 'core.galePush';

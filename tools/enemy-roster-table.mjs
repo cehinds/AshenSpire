@@ -16,6 +16,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ReadResolvedContent } from './lib/content-templates.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CORE = join(ROOT, 'games/ashenspire/packs/core');
@@ -49,7 +50,8 @@ export function loadAll() {
   };
 }
 
-const sheetOf = id => json(join(CORE, 'enemies', `${id}.json`));
+// Sheets read as the build reads them, so a templated enemy shows its inherited stats.
+const sheetOf = id => ReadResolvedContent(join(CORE, 'enemies', `${id}.json`));
 
 // "Deal {damage} damage and {poiseDamage} Poise damage." -> "Deal 16 damage and 8 Poise damage."
 function cardEffect(card) {

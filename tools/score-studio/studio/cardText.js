@@ -2,9 +2,14 @@
 // longer resolve, the clause Add feature appends, and the printed number the amount box edits.
 import * as Profile from '../../../src/model/gameProfile.js';
 import { staticCardTokens } from '../../../src/model/playingCard.js';
-import { computeTokenBindings, tokenRe } from '../../../src/model/validate.js';
+import { tokenRe } from '../../../src/model/validate.js';
+import {
+    AuthoredAmountForFace as AuthoredAmount,
+    FaceAmountFor as FaceAmount,
+    StudioOwnTokens,
+} from '../faceAmount.js';
 import { state } from './studioState.js';
-import { Capitalise, Clone, EscapeHtml, registries, studioRegistries } from './studioCore.js';
+import { Capitalise, EscapeHtml, registries, studioRegistries } from './studioCore.js';
 import { RefContextFor } from './cardModel.js';
 
 // Studio bookkeeping on a card definition that the game never reads.
@@ -18,9 +23,6 @@ const STUDIO_ONLY_FIELDS = Object.freeze([
     '_autoNameCore',
     '_autoNameBudget',
 ]);
-// The largest authored amount the face-number search tries.
-const FACE_AMOUNT_SEARCH_MAX = 999;
-const AMOUNT_FIELD = 'amount';
 const TOKEN_OPEN = '{';
 const TOKEN_PATH_SEPARATOR = '.';
 const SENTENCE_BREAK = /(?<=[.!?])\s+/;
@@ -94,31 +96,9 @@ function cardOwnFaceRules(def)
     };
 }
 
-function faceAmountAt(def, effectIndex, amount)
+function readOwnTokens(def)
 {
-    const trial = Clone(def);
-    trial.effects[effectIndex].amount = amount;
-    return FaceAmountFor(trial, effectIndex);
-}
-
-// Binary search for the smallest authored amount whose print reaches the wanted number.
-function lowestAmountReaching(def, effectIndex, wanted)
-{
-    let low = 0;
-    let high = FACE_AMOUNT_SEARCH_MAX;
-    while (low < high)
-    {
-        const middle = Math.floor((low + high) / 2);
-        if (faceAmountAt(def, effectIndex, middle) >= wanted)
-        {
-            high = middle;
-        }
-        else
-        {
-            low = middle + 1;
-        }
-    }
-    return low;
+    return StudioOwnTokens(ProjectEditedCard(def), studioRegistries, cardOwnFaceRules(def));
 }
 
 function statusClause(key)
@@ -206,51 +186,13 @@ export function StaleTextTokens(def)
 /** The number the card prints for an effect's amount, before the hero's bonus, or null. */
 export function FaceAmountFor(def, effectIndex)
 {
-    const binding = computeTokenBindings(def.effects || [])
-        .find(entry => entry.index === effectIndex && entry.field === AMOUNT_FIELD);
-    if (!binding)
-    {
-        return null;
-    }
-    try
-    {
-        const tokens = staticCardTokens(
-            ProjectEditedCard(def),
-            studioRegistries,
-            cardOwnFaceRules(def),
-        );
-        const value = tokens[binding.token];
-        return Number.isFinite(value)
-            ? value
-            : null;
-    }
-    catch
-    {
-        return null;
-    }
+    return FaceAmount(def, effectIndex, readOwnTokens);
 }
 
 /** The authored amount that prints the wanted number; when rounding skips it, the nearer wins. */
 export function AuthoredAmountForFace(def, effectIndex, wanted)
 {
-    if (faceAmountAt(def, effectIndex, wanted) === null)
-    {
-        return wanted;
-    }
-    if (faceAmountAt(def, effectIndex, FACE_AMOUNT_SEARCH_MAX) < wanted)
-    {
-        return FACE_AMOUNT_SEARCH_MAX;
-    }
-    const low = lowestAmountReaching(def, effectIndex, wanted);
-    if (low === 0)
-    {
-        return low;
-    }
-    const above = faceAmountAt(def, effectIndex, low);
-    const below = faceAmountAt(def, effectIndex, low - 1);
-    return wanted - below < above - wanted
-        ? low - 1
-        : low;
+    return AuthoredAmount(def, effectIndex, wanted, readOwnTokens);
 }
 
 /** A token's player name: its status name, else the capitalised token root. */
