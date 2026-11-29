@@ -106,9 +106,6 @@
     "tests/config-lifetimes.test.mjs": [
       "framework tuning stays live across portable restore while each run keeps its profile and fight rules"
     ],
-    "tests/configured-shop-transactions.test.mjs": [
-      "sales cover configured weapons, armor, relics, utility potions and spare cards without legacy stock"
-    ],
     "tests/core-blacksmith-economy.test.mjs": [
       "weapon-art shelf: the Core art is sold at the weaponArt price, once, into the sideboard"
     ],
@@ -146,9 +143,6 @@
     "tests/fixcore-precision-lifetime.test.mjs": [
       "Precision affects hit chance but never per-hit damage or live damage on a landed hit"
     ],
-    "tests/game-profile-run-rewards.test.mjs": [
-      "shop stock persists and failed purchases do not debit or grant"
-    ],
     "tests/gear-pass-earth-block.test.mjs": [
       "mixed Earth and ordinary Block stays bounded across repeated pure multi-hit previews and live hits",
       "partial consumption retains only the Earth Block still held before ordinary Block is added",
@@ -181,10 +175,6 @@
     ],
     "tests/seeded-mechanical-upgrade-integration.test.mjs": [
       "production classic bundle executes seeded schedule and mechanical upgrade paths with live dependencies"
-    ],
-    "tests/spell-costs-flux.test.mjs": [
-      "a flux card is lifted x1.25 and floored; other elements and old fights are not",
-      "flux lifts Block and healing too, floored; the face shows the lifted number"
     ],
     "tests/spell-defense.test.mjs": [
       "upcast protection keeps its stack total and the faces read Gain N Poise"
