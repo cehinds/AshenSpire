@@ -3,6 +3,8 @@
 import { FillTemplate } from '../textTemplate.js';
 import { LookUpPath } from '../valuePath.js';
 import { evaluateRaw } from '../formulas.js';
+import { FillTokens } from './featureTokens.js';
+import { RunnerPart } from './featureRunner.js';
 import { FeatureMigrationProblems, MigrationProblemCodes } from './featureMigrations.js';
 
 const EXTENDS_KEY = 'extends';
@@ -19,8 +21,10 @@ const TOKEN_SCOPES = Object.freeze([
     'derived',
 ]);
 const SWITCH_SCOPE = 'feature';
-const WHOLE_TOKEN = /^\{((?:values|derived|feature)\.[\w.]+)\}$/;
-const ANY_TOKEN = /\{((?:values|derived|feature)\.[\w.]+)\}/g;
+const FEATURE_TOKENS = Object.freeze({
+    whole: /^\{((?:values|derived|feature)\.[\w.]+)\}$/,
+    any: /\{((?:values|derived|feature)\.[\w.]+)\}/g,
+});
 const METHOD_KEY = 'method';
 const STATUS_KIND = 'status';
 const STATUS_ID_KEY = 'statusId';
@@ -130,53 +134,15 @@ function tokenScope(feature)
     };
 }
 
-function fillString(text, scope, onMissing)
-{
-    const whole = WHOLE_TOKEN.exec(text);
-    if (whole)
-    {
-        const { found, value } = LookUpPath(scope, whole[1]);
-        if (!found)
-        {
-            onMissing(whole[1]);
-        }
-        return found
-            ? value
-            : text;
-    }
-    for (const [, token] of text.matchAll(ANY_TOKEN))
-    {
-        if (!LookUpPath(scope, token).found)
-        {
-            onMissing(token);
-        }
-    }
-    return FillTemplate(text, scope);
-}
-
 // Fills every {values.x} / {derived.x} token in `value`; a whole-string token keeps its type.
 export function FillFeatureTokens(value, scope, onMissing = () => {})
 {
-    if (typeof value === 'string')
-    {
-        return fillString(value, scope, onMissing);
-    }
-    if (Array.isArray(value))
-    {
-        return value.map(item => FillFeatureTokens(item, scope, onMissing));
-    }
-    if (isPlainObject(value))
-    {
-        const entries = Object.entries(value);
-        return Object.fromEntries(entries.map(([key, item]) =>
-        {
-            return [
-                key,
-                FillFeatureTokens(item, scope, onMissing),
-            ];
-        }));
-    }
-    return value;
+    return FillTokens(
+        value,
+        scope,
+        FEATURE_TOKENS,
+        onMissing,
+    );
 }
 
 function evaluateDerived(featureId, name, filled, problems)
@@ -500,9 +466,15 @@ function projectPlaceholder(placeholder, catalog, where)
     {
         throw new Error(`${where}: ${FeatureProblemCodes.placeholderClash} '${clash}'`);
     }
+    const part = RunnerPart(
+        feature,
+        partName,
+        structuredClone(feature.parts[partName]),
+        catalog,
+    );
     return {
         ...own,
-        ...structuredClone(feature.parts[partName]),
+        ...part,
     };
 }
 
