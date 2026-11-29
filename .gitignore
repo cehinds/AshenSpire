@@ -567,6 +567,10 @@ artifacts/combat-foundations/
 # install tree, the packaged Electron app and AshenSpire-Setup-<version>.exe.
 build/windows-installer/
 
+# The Score Studio desktop build (desktop/studio/build-installer.mjs): snapshot,
+# packaged app and ScoreStudio-Setup-<version>.exe.
+build/score-studio-desktop/
+
 # Regenerable exports of the versioned player polish source kit.
 /docs/design/player-polish-asset-kit-2026-10-02.zip
 /docs/design/player-polish-asset-kit-2026-10-02.zip.sha256
