@@ -190,12 +190,6 @@
     "tests/reaction-stance-block.test.mjs": [
       "the reaction prompt shows the Block the card gains with its stance bonus, and that is the Block it gains"
     ],
-    "tests/save-transfer-context.test.mjs": [
-      "bundled: inspect, import and Continue use each slot's own Core 2 context",
-      "failed writes restore exact compact slot bytes and retain a portable recovery copy",
-      "failure to write recovery prevents any live writes",
-      "native: inspect, import and Continue use each slot's own Core 2 context"
-    ],
     "tests/score-studio-face-amount.test.mjs": [
       "a Necrotic card box shows its own amount, without the element stage"
     ],
