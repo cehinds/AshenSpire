@@ -144,21 +144,16 @@ export class FeaturePanels
 
     MistakesPanel(built, feature)
     {
-        const mistakes = FeatureMistakes(built, feature.id, this.config.warningCodes);
-        const errorLines = built.error
-            ? [this.Line(built.error, this.classes.mistake)]
-            : [];
-        const lines = mistakes.map((mistake) =>
+        const mistakes = FeatureMistakes(built, feature, this.config.warningCodes);
+        const shown = mistakes.map((mistake) =>
         {
-            const text = this.Words('mistakeLine', mistake);
+            const text = mistake.path
+                ? this.Words('mistakeLine', mistake)
+                : mistake.text;
             return mistake.warning
                 ? this.Line(text, this.classes.warning, this.Words('warningTitle'))
                 : this.Line(text, this.classes.mistake);
         });
-        const shown = [
-            ...errorLines,
-            ...lines,
-        ];
         return this.Panel('mistakesTitle', shown.length > 0
             ? shown
             : [this.Line(this.Words('noMistakes'))]);

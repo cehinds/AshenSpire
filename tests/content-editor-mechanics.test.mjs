@@ -244,8 +244,42 @@ test('a bad token is a blocking mistake on the rules; a switched-off need only w
     {
         assert.deepEqual(FeatureFieldProblems(feature, offInputs), [], feature.id);
         const built = BuildSectionCatalog(offInputs);
-        const mistakes = FeatureMistakes(built, feature.id, offInputs.warningCodes);
+        const mistakes = FeatureMistakes(built, feature, offInputs.warningCodes);
         assert.ok(mistakes.length > 0 && mistakes.every((mistake) => mistake.warning));
+    }
+});
+
+test('a missing template blocks Save on the feature that extends it', () =>
+{
+    const missing = 'noSuchTemplate';
+    const features = withWard((ward) =>
+    {
+        ward.extends = missing;
+    });
+    const inputs = catalogInputs(features);
+    const ward = features.find((feature) => feature.id === WARD.id);
+    const problems = FeatureFieldProblems(ward, inputs);
+    assert.ok(problems.some((found) => found.path === 'extends'), JSON.stringify(problems));
+    const others = features.filter((feature) => feature.id !== WARD.id);
+    for (const feature of others)
+    {
+        assert.deepEqual(FeatureFieldProblems(feature, inputs), [], feature.id);
+    }
+});
+
+test('a build that throws blocks Save on every feature', () =>
+{
+    const inputs = {
+        ...catalogInputs(defenseFeatures()),
+        templates: null,
+    };
+    const built = BuildSectionCatalog(inputs);
+    assert.equal(built.catalog, null);
+    for (const feature of inputs.features)
+    {
+        const problems = FeatureFieldProblems(feature, inputs);
+        assert.equal(problems.length, 1, feature.id);
+        assert.equal(problems[0].message, built.error);
     }
 });
 

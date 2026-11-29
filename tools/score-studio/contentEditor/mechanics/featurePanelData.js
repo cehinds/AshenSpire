@@ -48,19 +48,57 @@ export function BuildSectionCatalog({ parent, templates, methods, features })
     }
 }
 
+// The templates `feature` starts from, nearest first; stops at a missing or repeated name.
+function templateChain(feature, templates)
+{
+    const chain = [];
+    let name = feature?.[EXTENDS_KEY];
+    while (name && !chain.includes(name))
+    {
+        chain.push(name);
+        name = templates?.[name]?.[EXTENDS_KEY];
+    }
+    return chain;
+}
+
+// A problem is this feature's when it names the feature, or names a template it starts from.
+function isOwnProblem(found, feature, chain)
+{
+    if (found.feature !== null)
+    {
+        return found.feature === feature?.id;
+    }
+    return chain.includes(found.path);
+}
+
+function ownPath(found)
+{
+    return found.feature === null
+        ? EXTENDS_KEY
+        : found.path;
+}
+
 // One feature's mistakes as { path, text, warning }, warnings last; `warningCodes` do not block.
-export function FeatureMistakes(built, featureId, warningCodes = [])
+// A build that threw is one blocking mistake on every feature.
+export function FeatureMistakes(built, feature, warningCodes = [])
 {
     if (!built.catalog)
     {
-        return [];
+        return [
+            {
+                path: '',
+                text: built.error,
+                warning: false,
+            },
+        ];
     }
+    const chain = templateChain(feature, built.catalog.templates);
     const mistakes = built.problems
-        .filter((found) => found.feature === featureId)
+        .filter((found) => isOwnProblem(found, feature, chain))
         .map((found) =>
         {
             return {
-                path: found.path,
+                path: ownPath(found),
                 text: FeatureProblemText(built.catalog, found),
                 warning: warningCodes.includes(found.code),
             };

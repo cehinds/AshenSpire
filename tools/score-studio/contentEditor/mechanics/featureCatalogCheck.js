@@ -17,7 +17,7 @@ export function RegisterFeatureInputs(sectionId, readInputs)
 export function FeatureFieldProblems(entryValue, inputs)
 {
     const built = BuildSectionCatalog(inputs);
-    return FeatureMistakes(built, entryValue?.id, inputs.warningCodes)
+    return FeatureMistakes(built, entryValue, inputs.warningCodes)
         .filter((mistake) => !mistake.warning)
         .map((mistake) =>
         {
