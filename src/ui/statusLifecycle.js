@@ -1,12 +1,7 @@
 import { t, UiFullText } from './strings.js';
 import { combatStatusRules as defaultStatusRules } from '../content/combatStatusRules.js';
 import { resolveStatusPresentationDefinition, coreStatusLifecycle, statusPresentationContext } from '../model/statusPresentation.js';
-import { mechanics } from '../framework/data/mechanics.js';
 import { ElementStatusUncapped } from '../model/elementIdentityRules.js';
-import { TurnStartStackLosses } from '../model/features/featureValues.js';
-
-// Each feature status words the loss its own loseStacks rule takes.
-const TURN_START_LOSSES = TurnStartStackLosses();
 
 /** Explain the registered rules without inferring a buff's lifetime from its name. */
 export function statusLifecycleText(def, context = {}) {
@@ -54,11 +49,12 @@ export function statusLifecycleText(def, context = {}) {
 
 function coreDecayText(def, core, value) {
   if (core.clock === 'precisionOwnerTurnStart') return UiFullText('status.lifecycle.corePrecision', {
-    decay: mechanics.accuracy.precisionDecayPerTurn,
+    decay: core.turnStartLoss,
   });
   if (core.clock === 'stackOwnerTurnStart')
   {
-    const amount = TURN_START_LOSSES.get(def.id) ?? core.decayAmount;
+    // Each feature status words the loss its own loseStacks rule takes.
+    const amount = core.turnStartLoss ?? core.decayAmount;
     return UiFullText('status.lifecycle.coreDecay', {
       value,
       amount,
