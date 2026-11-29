@@ -56,12 +56,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/card-selection-face-reuse.test.mjs": [
-      {
-        "name": "inspection keeps the bounded face and complete Information while artwork refresh still repaints",
-        "kind": "cardValue"
-      }
-    ],
     "tests/card-upgrade-mechanical-ceilings.test.mjs": [
       {
         "name": "Block upgrades cross authored rounding plateaus and retain their mechanical ceiling and Improved stack",
