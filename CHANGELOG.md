@@ -32,9 +32,12 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
-## 2026-11-28
+## 2026-11-29
 
 - **Balance impact in Score Studio** ([#3063](https://github.com/cehinds/AshenSpire/pull/3063), `0.7.5.217`). While you edit a card, enemy or relic in Game content, a panel shows how Combat Power and enemy difficulty move, and which cards change rank, before you save.
+
+## 2026-11-28
+
 - **Tests can be switched on and off** ([#3060](https://github.com/cehinds/AshenSpire/pull/3060), `0.7.5.217`). `tests/registry.json` lists every test with a switch, and old tests that pinned retuned numbers are off, each with its reason.
 - **Code style checked by tools** ([#3062](https://github.com/cehinds/AshenSpire/pull/3062), `0.7.5.215`). `npm run format` fixes the code layout and `npm run lint:code` lists the rest. Nothing changes in the game.
 - **Deck editing off, card removal back** ([#3058](https://github.com/cehinds/AshenSpire/pull/3058), `0.7.5.213`). You can no longer edit your deck at rests or shops. Merchants sell card removal again: pay to take one card out of your deck.
