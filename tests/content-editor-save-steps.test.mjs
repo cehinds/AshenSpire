@@ -1105,7 +1105,11 @@ test('a pair choice reruns the section checks with the panels, not the panels al
     const restore = installDom();
     try
     {
-        const { panels, entry, store } = wardPanels();
+        const {
+            panels,
+            entry,
+            store,
+        } = wardPanels();
         const saved = ownModelWard();
         store.File(WARD_FILE).Reset(JSON.stringify(saved));
         store.File(WARD_FILE).SetValue(renamed(saved));
