@@ -142,7 +142,7 @@ export const MAX_CARD_RANK = 99;
 // (model/runStorage.js); a 25 save loads unchanged, an older build keeps a 26 one.
 // 27: a run owns only the armour it acquired. A 26-or-older save is given, at
 // the load door, the unworn sets the old rule let it own (engine/save.js).
-export const RUN_SCHEMA_VERSION = 27;
+export const RUN_SCHEMA_VERSION = 28;
 
 // Schema versions named for the version that FIRST carries each field. A run is
 // "pre-X" when its schemaVersion is below RUN_SCHEMA_X (migrateRunSchema).

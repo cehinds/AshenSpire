@@ -29,6 +29,7 @@ import { dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { createMemoryStorage, createSaveManager } from '../src/engine/save.js';
 import { runKey } from '../src/engine/saveArchive.js';
+import { FixCoreStackPoolPoints, WARD_STATUS_ID } from '../src/model/fixCoreMechanics.js';
 
 const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
 const CASES = JSON.parse(readFileSync(
@@ -45,6 +46,7 @@ const NEWER_STATE = 'newer';
 const END_TURN = 'endTurn';
 const PLAYER_PHASE = 'player';
 const TURN_END_EVENT = 'playerTurnEnd';
+const WARD_SOURCE = 'features/defense/ward.json';
 const UPGRADE_FIELD = `${VERSIONS_KEY}.${FEATURE_ID}`;
 const coreProfile = resolveGameProfile(CASES.fight.profileId);
 const coreRegistries = bindGameProfileRegistries(
@@ -254,19 +256,21 @@ function upgradeNotes(manager)
     return entries.filter(entry => entry.field === UPGRADE_FIELD);
 }
 
-function playOneTurn(run)
+function playOneTurn(run, snapshot = run.combatEntered.snapshot)
 {
     const combat = restoreCombatSnapshot({
         registries: coreRegistries,
         rng: createRng(run.seed, run.streamCounters),
-        snapshot: run.combatEntered.snapshot,
+        snapshot,
     });
     const phaseBefore = combat.phase;
+    const wardHpBefore = FixCoreStackPoolPoints(combat, combat.player, WARD_STATUS_ID);
     const { events } = dispatch(combat, {
         type: END_TURN,
     });
     return {
         phaseBefore,
+        wardHpBefore,
         phaseAfter: combat.phase,
         eventTypes: events.map(event => event.type),
     };
@@ -416,4 +420,139 @@ test('a rename never overwrites a value already at its target', () =>
         () => MigrateRunFeatures(run, catalog),
         MigrationProblemCodes.renameTargetTaken,
     );
+});
+
+function deepFreeze(value)
+{
+    if (value !== null && typeof value === 'object')
+    {
+        Object.values(value).forEach(deepFreeze);
+        Object.freeze(value);
+    }
+    return value;
+}
+
+// A real saved Core fight whose Ward rules are `ward`, or have no ward key when it is null.
+function savedRunWithWard(ward)
+{
+    const run = JSON.parse(savedBytes(savedWardFight()));
+    const rules = run.combatEntered.snapshot.fixCoreRules;
+    delete rules.ward;
+    if (ward !== null)
+    {
+        rules.ward = structuredClone(ward);
+    }
+    return run;
+}
+
+// The Ward HP a migrated fight gives each saved stack: the Ward feature's own hpPerStack.
+function expectedWardHp(snapshot)
+{
+    const { hpPerStack } = readSourceJson(WARD_SOURCE).values;
+    return snapshot.player.statuses[FEATURE_ID].stacks * hpPerStack;
+}
+
+function wardOf(snapshot)
+{
+    return snapshot.fixCoreRules.ward;
+}
+
+// The migrated snapshot holds the case's ward, restores, gives its Ward HP and plays a turn.
+function assertResumes(
+    run,
+    snapshot,
+    entry,
+)
+{
+    assert.deepEqual(
+        wardOf(snapshot),
+        entry.after,
+        entry.name,
+    );
+    const expectedHp = expectedWardHp(snapshot);
+    const {
+        phaseBefore,
+        wardHpBefore,
+        eventTypes,
+    } = playOneTurn(run, snapshot);
+    assert.equal(
+        wardHpBefore,
+        expectedHp,
+        entry.name,
+    );
+    assert.equal(
+        phaseBefore,
+        PLAYER_PHASE,
+        entry.name,
+    );
+    assert.ok(eventTypes.includes(TURN_END_EVENT), entry.name);
+}
+
+test('a fight-scope step runs its ops in order and every migrated fight resumes with Ward HP', () =>
+{
+    const { catalog, problems } = buildCatalog(CASES.wardRoutingStep);
+    assert.deepEqual(problems.filter(entry => MIGRATION_CODES.has(entry.code)), []);
+    deepFreeze(catalog);
+    for (const entry of CASES.routingCases)
+    {
+        const run = savedRunWithWard(entry.ward);
+        run.combatPendingOutcome = {
+            snapshot: structuredClone(run.combatEntered.snapshot),
+        };
+        MigrateRunFeatures(run, catalog);
+        const entered = run.combatEntered.snapshot;
+        const pending = run.combatPendingOutcome.snapshot;
+        for (const snapshot of [entered, pending])
+        {
+            assertResumes(
+                run,
+                snapshot,
+                entry,
+            );
+        }
+        assert.notEqual(
+            wardOf(entered),
+            wardOf(pending),
+            entry.name,
+        );
+        assert.equal(
+            Object.isFrozen(wardOf(entered)),
+            false,
+            entry.name,
+        );
+    }
+});
+
+test('a step with fighter scope never reaches the saved fight root', () =>
+{
+    const fighterStep = structuredClone(CASES.wardRoutingStep);
+    fighterStep.migrations[0].scope = CASES.fighterScope;
+    const { catalog } = buildCatalog(fighterStep);
+    const run = savedRunWithWard(CASES.routingCases[1].ward);
+    const before = structuredClone(run.combatEntered.snapshot);
+    MigrateRunFeatures(run, catalog);
+    assert.deepEqual(run.combatEntered.snapshot, before);
+});
+
+test('a saved fight with old Ward routing steps up, plays a turn and re-saves stamped', () =>
+{
+    const storage = savedWardFight();
+    const stored = JSON.parse(savedBytes(storage));
+    wardOf(stored.combatEntered.snapshot).routing = CASES.oldRouting;
+    storage.setItem(RUN_SLOT_KEY, JSON.stringify(stored));
+    const { catalog } = buildCatalog(CASES.wardRoutingStep);
+    const manager = createSaveManager(storage, {
+        featureCatalog: catalog,
+    });
+    const loaded = manager.loadRun(coreRegistries);
+    assert.ok(loaded, manager.runStatus().reason);
+    assert.equal(wardOf(loaded.combatEntered.snapshot).routing, CASES.newRouting);
+    assert.equal(upgradeNotes(manager).length, 1);
+    const { phaseBefore, eventTypes } = playOneTurn(loaded);
+    assert.equal(phaseBefore, PLAYER_PHASE);
+    assert.ok(eventTypes.includes(TURN_END_EVENT));
+    manager.saveRun(loaded, createRng(loaded.seed, loaded.streamCounters));
+    assert.deepEqual(JSON.parse(savedBytes(storage))[VERSIONS_KEY], {
+        [FEATURE_ID]: CASES.wardRoutingStep.modelVersion,
+    });
 });
