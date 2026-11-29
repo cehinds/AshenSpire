@@ -1,0 +1,98 @@
+{
+  "$note": "Edits the Score Studio Test checkers section makes to a tests/registry.json suite. `edits` set field paths as the form does; `problems` lists the paths that block Save; `writes` the values the saved file holds.",
+  "section": "testSuites",
+  "registry": "tests/registry.json",
+  "cases": [
+    {
+      "name": "switching a suite off without a reason blocks Save",
+      "suite": "mapsRespectRoutes",
+      "edits": [
+        {
+          "path": "on",
+          "value": false
+        }
+      ],
+      "problems": [
+        "reason"
+      ],
+      "writes": {}
+    },
+    {
+      "name": "switching a suite off with a reason writes on false and the reason",
+      "suite": "mapsRespectRoutes",
+      "edits": [
+        {
+          "path": "on",
+          "value": false
+        },
+        {
+          "path": "reason",
+          "value": "Routes are being retuned."
+        }
+      ],
+      "problems": [],
+      "writes": {
+        "on": false,
+        "reason": "Routes are being retuned."
+      }
+    },
+    {
+      "name": "editing a criteria number writes it",
+      "suite": "mapsRespectRoutes",
+      "edits": [
+        {
+          "path": "criteria.seeds",
+          "value": 42
+        }
+      ],
+      "problems": [],
+      "writes": {
+        "criteria.seeds": 42
+      }
+    },
+    {
+      "name": "moving a suite to a lane the runner does not know blocks Save",
+      "suite": "fightsFinish",
+      "edits": [
+        {
+          "path": "lane",
+          "value": "nightly"
+        }
+      ],
+      "problems": [
+        "lane"
+      ],
+      "writes": {}
+    },
+    {
+      "name": "an item switched off without a reason blocks Save",
+      "suite": "cardsMatchJson",
+      "edits": [
+        {
+          "path": "criteria.off",
+          "value": {
+            "strike": ""
+          }
+        }
+      ],
+      "problems": [
+        "criteria.off.strike"
+      ],
+      "writes": {}
+    },
+    {
+      "name": "a config with no path blocks Save",
+      "suite": "cardsMatchJson",
+      "edits": [
+        {
+          "path": "configs.cards",
+          "value": ""
+        }
+      ],
+      "problems": [
+        "configs.cards"
+      ],
+      "writes": {}
+    }
+  ]
+}
