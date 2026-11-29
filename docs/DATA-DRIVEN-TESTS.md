@@ -30,7 +30,7 @@ Status: approved list (owner). A checker marked (built) runs from its `suites` e
 | 11 | `contentFilesValid` (built: parse, notes) | Every content JSON parses and each number has a `$note`. Schema checks are not built: no content file has a schema yet. | `content/source/*.json` | files |
 | 12 | `fightsFinish` | Headless fights for each class end without a crash within a turn limit. | classes, enemies | seeds, turn limit |
 | 13 | `balanceBands` | Simulated win rates per class stay inside bands. Needs a slow lane, not built yet. | sim config | seeds, bands |
-| 14 | `toolsIndexed` | `tools/README.md` names every tool (kept from today). | `tools/README.md` | none |
+| 14 | `toolsIndexed` (built) | `tools/README.md` names every tool (kept from today). | `tools/README.md` | none |
 
 ## Plan after approval
 

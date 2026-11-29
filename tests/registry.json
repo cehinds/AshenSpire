@@ -598,6 +598,17 @@
           "note › content/source/balanceUi.json › parchmentActs": "No $note yet; add one to switch this check on."
         }
       }
+    },
+    "toolsIndexed": {
+      "$note": "tools/README.md names every tracked tool and folder, and every name it lists is tracked.",
+      "check": "toolsIndexed",
+      "category": "tooling",
+      "lane": "discovered",
+      "on": true,
+      "configs": {
+        "readme": "tools/README.md"
+      },
+      "criteria": {}
     }
   },
   "files": {
@@ -19251,7 +19262,10 @@
       "tests": {
         "parseReadme: multi-name rows, attic section, first column only": true,
         "checkReadme: reports missing, stale and attic entries": true,
-        "tools/README.md lists every tracked tool and no stale name": true
+        "tools/README.md lists every tracked tool and no stale name": false
+      },
+      "reasons": {
+        "tools/README.md lists every tracked tool and no stale name": "Replaced by suite toolsIndexed"
       }
     },
     "tests/tooltip-added-node-scan.test.mjs": {
