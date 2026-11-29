@@ -1,0 +1,208 @@
+// The rebalance preview: before and after faces for a staged candidate, scored without touching
+// the live cards, the commit hook that drops stale rank pins, and the status-effect choices.
+import {
+    CombatPower,
+    RankOf,
+    ScoreCard,
+} from '../../../src/model/combatPower.js';
+import { ScoreGeneratedItem } from '../../../src/model/itemGenerator.js';
+import { ProjectCardMechanicalValues } from '../../../src/model/cardMechanicalProjection.js';
+import { WithoutRankPin } from '../weightsStaging.js';
+import { focusedEffectOptions } from '../focusedRebalance.js';
+import { state } from './studioState.js';
+import {
+    Clone,
+    studioCardOverrides,
+    studioRegistries,
+} from './studioCore.js';
+import { CardDefToFace, RefContextFor } from './cardModel.js';
+import { RenderCardWithLayers } from './cardFace.js';
+import { PrepareCardEdit } from './cardEdit.js';
+import { RenderItemCardPreview } from './itemsGallery.js';
+
+const ITEMS_TARGET = 'items';
+const CARDS_TARGET = 'cards';
+const PREVIEW_LEVEL = 'inspect';
+const EFFECT_OPTIONS_ID = 'rebal-effect-options';
+const STATUS_OPTIONS_ID = 'rebal-status-effect-options';
+const STATUS_KIND = 'status';
+const STATUS_HEADING_TEXT = 'Status effects';
+const STATUS_GROUP_LABEL = 'Preferred status effects';
+
+// Staged candidates share the authored art ID but never become the live card.
+export function WithRebalancePreviewRegistry(action)
+{
+    const savedOverrides = new Map(studioCardOverrides);
+    try
+    {
+        return action();
+    }
+    finally
+    {
+        studioCardOverrides.clear();
+        for (const [id, definition] of savedOverrides)
+        {
+            studioCardOverrides.set(id, definition);
+        }
+    }
+}
+
+function renderItemPreview(before, after, beforeElement, afterElement)
+{
+    RenderItemCardPreview(before, beforeElement, PREVIEW_LEVEL, { preferEntry: true });
+    RenderItemCardPreview(after, afterElement, PREVIEW_LEVEL, { preferEntry: true });
+    return {
+        before: ScoreGeneratedItem(before, state.scoring, state.itemRules),
+        after: ScoreGeneratedItem(after, state.scoring, state.itemRules),
+    };
+}
+
+function scoreCandidate(definition)
+{
+    const face = CardDefToFace(definition, state.scoring);
+    const result = ScoreCard(face, state.scoring);
+    const cp = CombatPower(result.raw, face.rarity, state.scoring);
+    const mechanics = ProjectCardMechanicalValues(definition, {
+        registries: studioRegistries,
+        rules: RefContextFor(definition).run,
+    });
+    return {
+        raw: result.raw,
+        cp,
+        rank: RankOf(cp, state.scoring),
+        rarity: face.rarity,
+        parts: result.parts,
+        face,
+        projectedEffects: mechanics.card.effects,
+        faceTokens: mechanics.tokens,
+        effectValues: mechanics.values,
+        tokenBindings: mechanics.bindings,
+    };
+}
+
+function renderCardPreview(before, after, beforeElement, afterElement)
+{
+    const beforeScore = scoreCandidate(before);
+    const afterScore = scoreCandidate(after);
+    RenderCardWithLayers(before, beforeElement, beforeScore);
+    RenderCardWithLayers(after, afterElement, afterScore);
+    return {
+        before: beforeScore,
+        after: afterScore,
+    };
+}
+
+export function RenderRebalancePreview({ target, original, candidate, beforeElement, afterElement })
+{
+    if (!original)
+    {
+        beforeElement.replaceChildren();
+        afterElement.replaceChildren();
+        return null;
+    }
+    return WithRebalancePreviewRegistry(() =>
+    {
+        const before = Clone(original);
+        const after = Clone(candidate || original);
+        if (target === ITEMS_TARGET)
+        {
+            return renderItemPreview(before, after, beforeElement, afterElement);
+        }
+        return renderCardPreview(before, after, beforeElement, afterElement);
+    });
+}
+
+function dropOverridePin(id)
+{
+    if (!state.scoring.overrides?.[id])
+    {
+        return;
+    }
+    const remaining = WithoutRankPin(state.scoring.overrides[id]);
+    if (remaining)
+    {
+        state.scoring.overrides[id] = remaining;
+    }
+    else
+    {
+        delete state.scoring.overrides[id];
+    }
+}
+
+function dropEntryPin(entry)
+{
+    if (!entry.scoringOverride)
+    {
+        return;
+    }
+    const remaining = WithoutRankPin(entry.scoringOverride);
+    if (remaining)
+    {
+        entry.scoringOverride = remaining;
+    }
+    else
+    {
+        delete entry.scoringOverride;
+    }
+}
+
+// The staged session has already taken its undo snapshot before this commit hook.
+export function PrepareRebalanceCommit(entry, target = CARDS_TARGET)
+{
+    const id = target === ITEMS_TARGET
+        ? entry.key
+        : entry.id;
+    dropOverridePin(id);
+    dropEntryPin(entry);
+    if (target === CARDS_TARGET)
+    {
+        PrepareCardEdit(entry);
+    }
+}
+
+function createStatusGroup(effects)
+{
+    const heading = document.createElement('p');
+    heading.className = 'studio-muted';
+    heading.textContent = STATUS_HEADING_TEXT;
+    const statuses = document.createElement('div');
+    statuses.id = STATUS_OPTIONS_ID;
+    statuses.className = 'rebalance-status-choices';
+    statuses.setAttribute('role', 'group');
+    statuses.setAttribute('aria-label', STATUS_GROUP_LABEL);
+    effects.append(heading, statuses);
+    return statuses;
+}
+
+function statusChoice(option, checked)
+{
+    const label = document.createElement('label');
+    label.className = 'studio-check';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.dataset.rebalEffect = '';
+    input.value = option.id;
+    input.checked = checked.has(option.id);
+    label.append(input, document.createTextNode(` ${option.label}`));
+    return label;
+}
+
+export function PopulateRebalanceStatusOptions()
+{
+    const effects = document.getElementById(EFFECT_OPTIONS_ID);
+    if (!effects)
+    {
+        return;
+    }
+    const statuses = document.getElementById(STATUS_OPTIONS_ID) || createStatusGroup(effects);
+    const checkedInputs = [...statuses.querySelectorAll('input:checked')];
+    const checked = new Set(checkedInputs.map(input => input.value));
+    statuses.replaceChildren();
+    const statusOptions = focusedEffectOptions(state.scoring).filter(row =>
+        row.kind === STATUS_KIND
+    );
+    for (const option of statusOptions)
+    {
+        statuses.append(statusChoice(option, checked));
+    }
+}
