@@ -143,7 +143,7 @@ export function shardSummaryCounts({ out, timedOut, limitMinutes, files, expecte
 
 // Each tests/disabled list names tests to skip by exact name, or a whole file when its own path is
 // listed as a name; its `reason` is printed beside the skip count.
-const DISABLED_LIST_PATHS = [
+export const DISABLED_LIST_PATHS = [
   'tests/disabled/card-value-tests.json',
   'tests/disabled/known-engine-bugs.json',
 ];
@@ -157,12 +157,21 @@ function escapeRegex(text)
   return text.replace(REGEX_SPECIAL, '\\$&');
 }
 
+/** An entry names its test as a plain string or as { name, kind }. */
+export function DisabledEntryName(entry)
+{
+  return typeof entry === 'string'
+    ? entry
+    : entry.name;
+}
+
 function addDisabledList(list, disabled)
 {
   for (const [file, testNames] of Object.entries(list.tests || {}))
   {
-    for (const name of testNames)
+    for (const entry of testNames)
     {
+      const name = DisabledEntryName(entry);
       const namesFile = name.split(BACKSLASH).join('/') === file;
       if (namesFile)
       {

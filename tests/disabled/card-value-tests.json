@@ -1,168 +1,390 @@
 {
-  "$note": "owner 2026-11-28: card values are owned in Score Studio; parity test replaces these. tests/run-node.mjs skips each listed test by its exact name and reports it as skipped. Remove an entry to turn its test back on.",
+  "$note": "owner 2026-11-28: card values are owned in Score Studio; parity test replaces these. tests/run-node.mjs skips each listed test by its exact name and reports it as skipped. Each entry's kind is one of tests/fixtures/disabled-entry-kinds.json. Remove an entry to turn its test back on.",
   "reason": "card values are owned in Score Studio (owner 2026-11-28)",
   "tests": {
     "tests/action-costs-cards.test.mjs": [
-      "card text shows the scaled number, because the text reads the same resolved effects"
+      {
+        "name": "card text shows the scaled number, because the text reads the same resolved effects",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/action-costs-formula.test.mjs": [
-      "all smashes deal Poise damage: only absent authored Poise gains the fallback; the face says it"
+      {
+        "name": "all smashes deal Poise damage: only absent authored Poise gains the fallback; the face says it",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/attack-card-damage.test.mjs": [
-      "advanced settings deterministically change costs and per-status reductions",
-      "fixed upgrade effect valuation leaves preview and live payment at its authored price",
-      "fixed upgrades preserve authored value deltas while advanced settings still retune their base budget"
+      {
+        "name": "advanced settings deterministically change costs and per-status reductions",
+        "kind": "cardValue"
+      },
+      {
+        "name": "fixed upgrade effect valuation leaves preview and live payment at its authored price",
+        "kind": "cardValue"
+      },
+      {
+        "name": "fixed upgrades preserve authored value deltas while advanced settings still retune their base budget",
+        "kind": "cardValue"
+      }
     ],
     "tests/automatic-counter-forecast.test.mjs": [
-      "bundled full-action forecast retains the automatic Counter owner-cycle budget (spent=false)",
-      "bundled full-action forecast retains the automatic Counter owner-cycle budget (spent=true)"
+      {
+        "name": "bundled full-action forecast retains the automatic Counter owner-cycle budget (spent=false)",
+        "kind": "mechanicNeedsFixture"
+      },
+      {
+        "name": "bundled full-action forecast retains the automatic Counter owner-cycle budget (spent=true)",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/balance-intent.test.mjs": [
-      "Gilded Knight keeps its 5.5 intent DPS (thrust 11 at weight 50 of 100)"
+      {
+        "name": "Gilded Knight keeps its 5.5 intent DPS (thrust 11 at weight 50 of 100)",
+        "kind": "cardValue"
+      }
     ],
     "tests/card-appearance.test.mjs": [
-      "generated card components match the authoritative visual definitions"
+      {
+        "name": "generated card components match the authoritative visual definitions",
+        "kind": "cardValue"
+      }
     ],
     "tests/card-face-colours-2026-11-18.test.mjs": [
-      "a fight debuff on the player turns the number red",
-      "attributes and gear alone leave a combat number black"
+      {
+        "name": "a fight debuff on the player turns the number red",
+        "kind": "mechanicNeedsFixture"
+      },
+      {
+        "name": "attributes and gear alone leave a combat number black",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/card-face-projection.test.mjs": [
-      "Shared Sacrifice shows what allies pay before its Block payoff",
-      "a split-type hit keeps its hit count and area: never split into unqualified fragments"
+      {
+        "name": "Shared Sacrifice shows what allies pay before its Block payoff",
+        "kind": "cardValue"
+      },
+      {
+        "name": "a split-type hit keeps its hit count and area: never split into unqualified fragments",
+        "kind": "cardValue"
+      }
     ],
     "tests/card-mechanical-projection.test.mjs": [
-      "authored damage plateaus share exactly the displayed mechanic and CP",
-      "conditional/charge expected values retain reliability and barrier stacks retain their units",
-      "configured Evade counts and element packet channels preserve canonical mechanic units",
-      "custom bound profiles retain their own renderer values and raw registries keep the original partial-context fallback",
-      "identical full inputs reuse the frozen final projection while source and context changes invalidate it",
-      "rebalancing fixed costs/rarity changes actual displayed damage when CP changes",
-      "the shipped classic bundle initializes shared projection lazily without captured undefined imports"
+      {
+        "name": "authored damage plateaus share exactly the displayed mechanic and CP",
+        "kind": "cardValue"
+      },
+      {
+        "name": "conditional/charge expected values retain reliability and barrier stacks retain their units",
+        "kind": "cardValue"
+      },
+      {
+        "name": "configured Evade counts and element packet channels preserve canonical mechanic units",
+        "kind": "cardValue"
+      },
+      {
+        "name": "custom bound profiles retain their own renderer values and raw registries keep the original partial-context fallback",
+        "kind": "cardValue"
+      },
+      {
+        "name": "identical full inputs reuse the frozen final projection while source and context changes invalidate it",
+        "kind": "cardValue"
+      },
+      {
+        "name": "rebalancing fixed costs/rarity changes actual displayed damage when CP changes",
+        "kind": "cardValue"
+      },
+      {
+        "name": "the shipped classic bundle initializes shared projection lazily without captured undefined imports",
+        "kind": "cardValue"
+      }
     ],
     "tests/card-option-summary.test.mjs": [
-      "a card with conditional branches uses its own text, so the other branch is never mistaken for the figure"
+      {
+        "name": "a card with conditional branches uses its own text, so the other branch is never mistaken for the figure",
+        "kind": "cardValue"
+      }
     ],
     "tests/card-selection-face-reuse.test.mjs": [
-      "inspection keeps the bounded face and complete Information while artwork refresh still repaints"
+      {
+        "name": "inspection keeps the bounded face and complete Information while artwork refresh still repaints",
+        "kind": "cardValue"
+      }
     ],
     "tests/card-upgrade-mechanical-ceilings.test.mjs": [
-      "Block upgrades cross authored rounding plateaus and retain their mechanical ceiling and Improved stack",
-      "hits and area-to-single upgrades obey the same mechanical cap, and rounded area downgrades are absent",
-      "rolled damage upgrades cross authored rounding plateaus below a controlled mechanical ceiling"
+      {
+        "name": "Block upgrades cross authored rounding plateaus and retain their mechanical ceiling and Improved stack",
+        "kind": "cardValue"
+      },
+      {
+        "name": "hits and area-to-single upgrades obey the same mechanical cap, and rounded area downgrades are absent",
+        "kind": "cardValue"
+      },
+      {
+        "name": "rolled damage upgrades cross authored rounding plateaus below a controlled mechanical ceiling",
+        "kind": "cardValue"
+      }
     ],
     "tests/card-upgrade-ramp-compare.test.mjs": [
-      "a numeric upgrade on an already ramped (Honed) card shows the base change"
+      {
+        "name": "a numeric upgrade on an already ramped (Honed) card shows the base change",
+        "kind": "cardValue"
+      }
     ],
     "tests/card-upgrade-rarity-options.test.mjs": [
-      "a Sweep rolls dmg and hits: the gate is allEnemies, not only a single enemy"
+      {
+        "name": "a Sweep rolls dmg and hits: the gate is allEnemies, not only a single enemy",
+        "kind": "cardValue"
+      }
     ],
     "tests/card-zones.test.mjs": [
-      "configured X spends remaining SP and scales actual damage and target count with the paid amount"
+      {
+        "name": "configured X spends remaining SP and scales actual damage and target count with the paid amount",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/codex-equipment-mana-compat.test.mjs": [
-      "all 395 legacy cards keep their resolved Mana categories and base and upgrade prices"
+      {
+        "name": "all 395 legacy cards keep their resolved Mana categories and base and upgrade prices",
+        "kind": "cardValue"
+      }
     ],
     "tests/codex-smash-pricing.test.mjs": [
-      "Codex Smashes pay one Stamina more than the matching Attack damage tier"
+      {
+        "name": "Codex Smashes pay one Stamina more than the matching Attack damage tier",
+        "kind": "cardValue"
+      }
     ],
     "tests/combat-audit-cards.test.mjs": [
-      "bundled: real counter incoming, suppression, bypass and declined-reaction lifecycle",
-      "native: real counter incoming, suppression, bypass and declined-reaction lifecycle"
+      {
+        "name": "bundled: real counter incoming, suppression, bypass and declined-reaction lifecycle",
+        "kind": "cardValue"
+      },
+      {
+        "name": "native: real counter incoming, suppression, bypass and declined-reaction lifecycle",
+        "kind": "cardValue"
+      }
     ],
     "tests/combat-audit-conditional-family-contracts.test.mjs": [
-      "five remaining predicate families have exact paired state totals: bundled",
-      "five remaining predicate families have exact paired state totals: native"
+      {
+        "name": "five remaining predicate families have exact paired state totals: bundled",
+        "kind": "cardValue"
+      },
+      {
+        "name": "five remaining predicate families have exact paired state totals: native",
+        "kind": "cardValue"
+      }
     ],
     "tests/combat-audit-relic-enemy.test.mjs": [
-      "relic, status, enemy and encounter audit has explicit coverage under bundled loading",
-      "relic, status, enemy and encounter audit has explicit coverage under native loading"
+      {
+        "name": "relic, status, enemy and encounter audit has explicit coverage under bundled loading",
+        "kind": "cardValue"
+      },
+      {
+        "name": "relic, status, enemy and encounter audit has explicit coverage under native loading",
+        "kind": "cardValue"
+      }
     ],
     "tests/combat-card-hit-preview.test.mjs": [
-      "solo card preview evolves Counter across effects",
-      "solo card preview evolves Counter across hits",
-      "solo card preview evolves Guard across effects",
-      "solo card preview evolves Guard across hits"
+      {
+        "name": "solo card preview evolves Counter across effects",
+        "kind": "mechanicNeedsFixture"
+      },
+      {
+        "name": "solo card preview evolves Counter across hits",
+        "kind": "mechanicNeedsFixture"
+      },
+      {
+        "name": "solo card preview evolves Guard across effects",
+        "kind": "mechanicNeedsFixture"
+      },
+      {
+        "name": "solo card preview evolves Guard across hits",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/combat-counter-defense.test.mjs": [
-      "older unprimed Counter intent still resolves its ordinary Block payload",
-      "solo Counter defense prepares once and leaves no phantom Block on fresh Attack",
-      "solo Counter keeps support effects that were not primed"
+      {
+        "name": "older unprimed Counter intent still resolves its ordinary Block payload",
+        "kind": "mechanicNeedsFixture"
+      },
+      {
+        "name": "solo Counter defense prepares once and leaves no phantom Block on fresh Attack",
+        "kind": "mechanicNeedsFixture"
+      },
+      {
+        "name": "solo Counter keeps support effects that were not primed",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/combat-counter-targeting.test.mjs": [
-      "expanded Shield Bash targets its defender, not the deferred reply enemy"
+      {
+        "name": "expanded Shield Bash targets its defender, not the deferred reply enemy",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/combat-damage-split.test.mjs": [
-      "a technique face with a +4 Attack splits as its committed hit: the Technique share of its base, the Attack all physical"
+      {
+        "name": "a technique face with a +4 Attack splits as its committed hit: the Technique share of its base, the Attack all physical",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/combat-expansion-martial.test.mjs": [
-      "Shield Bash is Counter with authored Block and Poise instead of immediate Smash damage",
-      "permanent grades retain Quickstep Evade, bonus draws and once-per-turn support",
-      "zero-HP Counter grades move earned primary damage to Poise and preserve conditional reply bonuses"
+      {
+        "name": "Shield Bash is Counter with authored Block and Poise instead of immediate Smash damage",
+        "kind": "mechanicNeedsFixture"
+      },
+      {
+        "name": "permanent grades retain Quickstep Evade, bonus draws and once-per-turn support",
+        "kind": "mechanicNeedsFixture"
+      },
+      {
+        "name": "zero-HP Counter grades move earned primary damage to Poise and preserve conditional reply bonuses",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/core-blacksmith-economy.test.mjs": [
-      "weapon-art shelf: the Core art is sold at the weaponArt price, once, into the sideboard"
+      {
+        "name": "weapon-art shelf: the Core art is sold at the weaponArt price, once, into the sideboard",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/core-card-upgrade-choices-tags.test.mjs": [
-      "an element step carries the exposure an authored card of that school builds, so combat reads both",
-      "an element-stepped Strike with a slashing weapon adds a fire packet to its slashing hit in combat; an un-stepped one stays physical"
+      {
+        "name": "an element step carries the exposure an authored card of that school builds, so combat reads both",
+        "kind": "mechanicNeedsFixture"
+      },
+      {
+        "name": "an element-stepped Strike with a slashing weapon adds a fire packet to its slashing hit in combat; an un-stepped one stays physical",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/core-card-upgrade-invariants.test.mjs": [
-      "real Core cards at ranks 1, 3 and 10: caps, the +100% guard, loseHp, cost rules and \"every step changes something\" hold for 10 seeds x 10 upgrades"
+      {
+        "name": "real Core cards at ranks 1, 3 and 10: caps, the +100% guard, loseHp, cost rules and \"every step changes something\" hold for 10 seeds x 10 upgrades",
+        "kind": "cardValue"
+      }
     ],
     "tests/deck-view-damage-parity.test.mjs": [
-      "a Necrotic spell face takes its element stage only for a Core holder"
+      {
+        "name": "a Necrotic spell face takes its element stage only for a Core holder",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/enemy-level-cards-wiring.test.mjs": [
-      "level moves cost 2 SP and show under the card name"
+      {
+        "name": "level moves cost 2 SP and show under the card name",
+        "kind": "cardValue"
+      }
     ],
     "tests/enemy-planned-same-stance-numbers.test.mjs": [
-      "every same-stance attack in the plan shows the HP the player loses from it, in order"
+      {
+        "name": "every same-stance attack in the plan shows the HP the player loses from it, in order",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/enemyMoveCards.test.mjs": [
-      "move cards print the authored enemy numbers"
+      {
+        "name": "move cards print the authored enemy numbers",
+        "kind": "cardValue"
+      }
     ],
     "tests/fixcore-card-text-polish.test.mjs": [
-      "Counter face still reads as separate clean lines"
+      {
+        "name": "Counter face still reads as separate clean lines",
+        "kind": "cardValue"
+      }
     ],
     "tests/gear-pass-save-compatibility.test.mjs": [
-      "pre-type profiles use eligible boss and Blacksmith ranks without additional theme rolls"
+      {
+        "name": "pre-type profiles use eligible boss and Blacksmith ranks without additional theme rolls",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/score-studio-face-amount.test.mjs": [
-      "a Necrotic card box shows its own amount, without the element stage"
+      {
+        "name": "a Necrotic card box shows its own amount, without the element stage",
+        "kind": "mechanicNeedsFixture"
+      }
     ],
     "tests/score-studio-focused-controller.test.mjs": [
-      "controller previews and rerolls without draft writes; Apply commits exact scope after one undo",
-      "invalid numeric input is distinct from Automatic or Keep current and cannot apply an older preview",
-      "newly inserted existing-status preferences invalidate staged previews through delegated events"
+      {
+        "name": "controller previews and rerolls without draft writes; Apply commits exact scope after one undo",
+        "kind": "cardValue"
+      },
+      {
+        "name": "invalid numeric input is distinct from Automatic or Keep current and cannot apply an older preview",
+        "kind": "cardValue"
+      },
+      {
+        "name": "newly inserted existing-status preferences invalidate staged previews through delegated events",
+        "kind": "cardValue"
+      }
     ],
     "tests/score-studio-focused-rebalance.test.mjs": [
-      "all twelve subclass signatures keep conditions/charges and rebase authored upgrades",
-      "existing status preferences materialize exact Bleed/Venom riders and reject unknown or locked statuses",
-      "fixed costs, rarity and target rank are honored with actual shared CP and no new drawbacks",
-      "seeded rerolls vary numbers while preserving the authored mechanic shape",
-      "stances compose existing statuses, while unavailable slots preserve primary effects"
+      {
+        "name": "all twelve subclass signatures keep conditions/charges and rebase authored upgrades",
+        "kind": "cardValue"
+      },
+      {
+        "name": "existing status preferences materialize exact Bleed/Venom riders and reject unknown or locked statuses",
+        "kind": "cardValue"
+      },
+      {
+        "name": "fixed costs, rarity and target rank are honored with actual shared CP and no new drawbacks",
+        "kind": "cardValue"
+      },
+      {
+        "name": "seeded rerolls vary numbers while preserving the authored mechanic shape",
+        "kind": "cardValue"
+      },
+      {
+        "name": "stances compose existing statuses, while unavailable slots preserve primary effects",
+        "kind": "cardValue"
+      }
     ],
     "tests/seeded-mechanical-upgrade-integration.test.mjs": [
-      "production classic bundle executes seeded schedule and mechanical upgrade paths with live dependencies"
+      {
+        "name": "production classic bundle executes seeded schedule and mechanical upgrade paths with live dependencies",
+        "kind": "cardValue"
+      }
     ],
     "tests/spell-defense.test.mjs": [
-      "upcast protection keeps its stack total and the faces read Gain N Poise"
+      {
+        "name": "upcast protection keeps its stack total and the faces read Gain N Poise",
+        "kind": "cardValue"
+      }
     ],
     "tests/subclass-card-generator.test.mjs": [
-      "charge and conditional projections are priced, and spending an enemy status is not rewarded as cleansing"
+      {
+        "name": "charge and conditional projections are priced, and spending an enemy status is not rewarded as cleansing",
+        "kind": "cardValue"
+      }
     ],
     "tests/subclass-studio-ui.test.mjs": [
-      "current catalog metadata uses rendered mechanics and refreshes raw, CP, rank and authored-upgrade scores"
+      {
+        "name": "current catalog metadata uses rendered mechanics and refreshes raw, CP, rank and authored-upgrade scores",
+        "kind": "cardValue"
+      }
     ],
     "tests/upgrade-change-lines.test.mjs": [
-      "every option offered for every shipped Core card names at least one change (first and second upgrade, rank-up bonus)"
+      {
+        "name": "every option offered for every shipped Core card names at least one change (first and second upgrade, rank-up bonus)",
+        "kind": "cardValue"
+      }
     ],
     "tests/zero-cost-ramp.test.mjs": [
-      "plain upgrades raise the numbers: Pebble Throw 2 to 4, Quick Guard 3 to 5, Whetstone Nick 2 to 3"
+      {
+        "name": "plain upgrades raise the numbers: Pebble Throw 2 to 4, Quick Guard 3 to 5, Whetstone Nick 2 to 3",
+        "kind": "cardValue"
+      }
     ],
     "tools/card-components.test.mjs": [
-      "the generated module for the real layout stays small"
+      {
+        "name": "the generated module for the real layout stays small",
+        "kind": "cardValue"
+      }
     ]
   }
 }

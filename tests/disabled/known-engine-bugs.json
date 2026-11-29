@@ -3,7 +3,10 @@
   "reason": "Enemy plan and play price multi-move turns differently (expanded move drops stanceTrigger; stance vocabularies differ). Deferred to the simple-combat one-move enemy turn.",
   "tests": {
     "tests/enemy-intent-commit.test.mjs": [
-      "shown intent and plan equal what the enemy plays, over a seeded multi-round fight with player actions"
+      {
+        "name": "shown intent and plan equal what the enemy plays, over a seeded multi-round fight with player actions",
+        "kind": "engineBug"
+      }
     ]
   }
 }
