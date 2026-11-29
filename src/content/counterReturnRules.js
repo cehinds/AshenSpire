@@ -9,5 +9,7 @@ export const counterReturnRules = {
     wayfarerPlate: 'Plated', gutterLeathers: 'Leather',
     nightweave: 'Cloth', riteVestments: 'Cloth',
   },
+  // Used when no worn piece, tag or armour class names an evasion material.
+  evasionDefaults: { material: 'Cloth', shieldId: 'buckler', materialTagPrefix: 'material:' },
   enemyBaseEvasion: { wanderingSoldier: 1, blightHound: 3, huskBrute: 0, fellWarden: 2 },
 };

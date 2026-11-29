@@ -8,18 +8,25 @@ import { combatExpansionEquipment } from '../content/combatExpansionEquipment.js
 import { enemyAttributesOf } from '../model/actionCosts.js';
 import { equippedIn } from '../model/loadout.js';
 
-const armorDefaults = parseEvasionArmor(EVASION_ARMOR_CSV);
-const finite = value =>
-    Number.isFinite(value)
-        ? value
-        : 0;
-const ATTR_KEYS = {
+const ARMOR_DEFAULTS = parseEvasionArmor(EVASION_ARMOR_CSV);
+const ATTRIBUTE_KEYS = {
     strength: 'STR',
     dexterity: 'DEX',
     constitution: 'CON',
     wisdom: 'WIS',
     intelligence: 'INT',
 };
+const PIECE_KIND = Object.freeze({
+    armor: 'armor',
+    shield: 'shield',
+});
+const COUNTER_EXPANSION_VERSION = 2;
+const NO_LEVEL = 0;
+
+const finite = value =>
+    Number.isFinite(value)
+        ? value
+        : 0;
 
 function seatOf(combat, entity)
 {
@@ -28,52 +35,111 @@ function seatOf(combat, entity)
         ? combat.players?.get(key)
         : null;
 }
+
 function enemyDefinition(combat, entity)
 {
-    return entity?.enemyId && combat.registries?.enemies?.has?.(entity.enemyId)
-        ? combat.registries.enemies.get(entity.enemyId)
+    const enemies = combat.registries?.enemies;
+    return entity?.enemyId && enemies?.has?.(entity.enemyId)
+        ? enemies.get(entity.enemyId)
         : null;
 }
-export function attributesOf(combat, entity)
-{
-    const seat = seatOf(combat, entity), enemy = enemyDefinition(combat, entity);
-    return combat.attributesForEntity?.(entity) || entity?.attributes || seat?.attributes
-        || (entity === combat.player
-            ? combat.attributes
-            : null)
-        || (enemy
-            ? enemyAttributesOf(enemy)
-            : {});
-}
-export function timelineAttrs(attributes)
-{
-    return Object.fromEntries(
-        Object.entries(ATTR_KEYS).filter(([id]) => Number.isFinite(Number(attributes?.[id])))
-            .map(([id, key]) => [key, Number(attributes[id])]),
-    );
-}
+
 function wornPieces(combat, entity)
 {
     const seat = seatOf(combat, entity);
-    const loadout = seat?.loadout || (entity === combat.player
+    const ownLoadout = entity === combat.player
         ? combat.loadout
-        : null);
+        : null;
+    const loadout = seat?.loadout || ownLoadout;
     if (!loadout || !combat.registries)
     {
         return [];
     }
-    return (combat.registries.equipment?.slots || []).map(slot =>
+    const classId = entity.classId || seat?.classId;
+    const slots = combat.registries.equipment?.slots || [];
+    return slots.map(slot =>
         equippedIn(
             combat.registries,
             loadout,
-            entity.classId || seat?.classId,
+            classId,
             slot.id,
         )
     ).filter(Boolean);
 }
 
-/** Base Evasion excludes a prepared Evade/card bonus. Explicit evasion is a full override. */
-export function counterBaseEvasion(combat, entity)
+function classPieceKey(entity, piece)
+{
+    return `${entity.classId}:${piece.id}`;
+}
+
+function armourRuleOf(
+    combat,
+    entity,
+    armour,
+)
+{
+    if (!armour)
+    {
+        return armour;
+    }
+    const equippedRules = combat.combatExpansionRules?.equipment || combatExpansionEquipment;
+    return equippedRules.armour?.[classPieceKey(entity, armour)]
+        || equippedRules.sharedArmour?.[armour.id];
+}
+
+function taggedMaterial(armour, materialTagPrefix)
+{
+    const tags = armour?.tags || [];
+    const materialTag = tags.find(tag => tag.startsWith(materialTagPrefix))
+        ?.slice(materialTagPrefix.length);
+    if (!materialTag)
+    {
+        return materialTag;
+    }
+    const wanted = materialTag.toLowerCase();
+    return [...ARMOR_DEFAULTS.keys()].find(key => key.toLowerCase() === wanted);
+}
+
+function namedMaterial(
+    rules,
+    entity,
+    armour,
+)
+{
+    return armour
+        && (rules.starterMaterials[classPieceKey(entity, armour)]
+            || rules.starterMaterials[armour.id]);
+}
+
+function evasionMaterial(
+    combat,
+    entity,
+    armour,
+    definition,
+)
+{
+    const rules = combat.counterReturnRules || counterReturnRules;
+    const defaults = rules.evasionDefaults;
+    const explicit = entity?.evasionArmor || armour?.evasionArmor;
+    const material = taggedMaterial(armour, defaults.materialTagPrefix);
+    const named = namedMaterial(
+        rules,
+        entity,
+        armour,
+    );
+    const armourRule = armourRuleOf(
+        combat,
+        entity,
+        armour,
+    );
+    const armorClass = armourRule?.armorClass || entity?.armorClass || entity?.combatArmorClass;
+    const classMaterial = armour || definition
+        ? rules.armorClassMaterials[armorClass]
+        : null;
+    return explicit || material || named || classMaterial || defaults.material;
+}
+
+function presetEvasion(combat, entity)
 {
     if (Number.isFinite(entity?.evasion))
     {
@@ -84,79 +150,119 @@ export function counterBaseEvasion(combat, entity)
     {
         return Math.max(0, definition.evasion);
     }
-    const rules = combat.counterReturnRules || counterReturnRules;
-    if (definition && Number.isFinite(rules.enemyBaseEvasion[entity.enemyId]))
+    if (!definition)
     {
-        return rules.enemyBaseEvasion[entity.enemyId];
+        return null;
     }
-    const attributes = timelineAttrs(attributesOf(combat, entity)),
-        pieces = wornPieces(combat, entity);
-    const armour = pieces.find(piece => piece.kind === 'armor');
-    const equippedRules = combat.combatExpansionRules?.equipment || combatExpansionEquipment;
-    const armourRule = armour
-        && (equippedRules.armour?.[`${entity.classId}:${armour.id}`]
-            || equippedRules.sharedArmour?.[armour.id]);
-    const armor = armorDefaults;
-    const explicit = entity?.evasionArmor || armour?.evasionArmor;
-    const materialTag = (armour?.tags || []).find(tag => tag.startsWith('material:'))?.slice(9);
-    const material = materialTag
-        && [...armor.keys()].find(key => key.toLowerCase() === materialTag.toLowerCase());
-    const named = armour
-        && (rules.starterMaterials[`${entity.classId}:${armour.id}`]
-            || rules.starterMaterials[armour.id]);
-    const armorClass = armourRule?.armorClass || entity?.armorClass || entity?.combatArmorClass;
-    const evasionArmor = explicit || material || named
-        || (armour || definition
-            ? rules.armorClassMaterials[armorClass]
-            : null)
-        || 'Cloth';
-    const buckler = pieces.some(piece => piece.kind === 'shield' && piece.id === 'buckler');
+    const rules = combat.counterReturnRules || counterReturnRules;
+    const enemyEvasion = rules.enemyBaseEvasion[entity.enemyId];
+    return Number.isFinite(enemyEvasion)
+        ? enemyEvasion
+        : null;
+}
+
+function counterReturnActive(combat, carrier)
+{
+    return combat.combatExpansionVersion === COUNTER_EXPANSION_VERSION
+        && carrier?.counterReturnAttack;
+}
+
+export function AttributesOf(combat, entity)
+{
+    const seat = seatOf(combat, entity);
+    const enemy = enemyDefinition(combat, entity);
+    const ownAttributes = entity === combat.player
+        ? combat.attributes
+        : null;
+    const known = combat.attributesForEntity?.(entity) || entity?.attributes || seat?.attributes
+        || ownAttributes;
+    if (known)
+    {
+        return known;
+    }
+    return enemy
+        ? enemyAttributesOf(enemy)
+        : {};
+}
+
+export function TimelineAttrs(attributes)
+{
+    const present = Object.entries(ATTRIBUTE_KEYS)
+        .filter(([id]) => Number.isFinite(Number(attributes?.[id])));
+    return Object.fromEntries(present.map(([id, key]) => [
+        key,
+        Number(attributes[id]),
+    ]));
+}
+
+/** Base Evasion excludes a prepared Evade/card bonus. Explicit evasion is a full override. */
+export function CounterBaseEvasion(combat, entity)
+{
+    const preset = presetEvasion(combat, entity);
+    if (preset !== null)
+    {
+        return preset;
+    }
+    const attributes = TimelineAttrs(AttributesOf(combat, entity));
+    const pieces = wornPieces(combat, entity);
+    const armour = pieces.find(piece => piece.kind === PIECE_KIND.armor);
+    const definition = enemyDefinition(combat, entity);
+    const evasionArmor = evasionMaterial(
+        combat,
+        entity,
+        armour,
+        definition,
+    );
+    const { shieldId } = (combat.counterReturnRules || counterReturnRules).evasionDefaults;
+    const holdsShield = pieces.some(piece =>
+        piece.kind === PIECE_KIND.shield && piece.id === shieldId
+    );
+    const shield = holdsShield
+        ? shieldId
+        : undefined;
     return evasionFor(
         {
             attrs: attributes,
             evasionArmor,
-            shield: buckler
-                ? 'buckler'
-                : undefined,
+            shield,
         },
-        { armor },
+        { armor: ARMOR_DEFAULTS },
     );
 }
 
-/** An entity's level: the run level object or number, a seat's character level, or 0 (an enemy without a level field). */
-export function levelOf(combat, entity)
+/** An entity's level: the run level, a seat's character level, or 0 (an enemy without one). */
+export function LevelOf(combat, entity)
 {
     const seat = seatOf(combat, entity);
-    return finite(
-        entity?.level?.level ?? entity?.level ?? seat?.characterLevel
-            ?? (entity === combat.player
-                ? combat.characterLevel
-                : 0),
-    );
+    const ownLevel = entity === combat.player
+        ? combat.characterLevel
+        : NO_LEVEL;
+    return finite(entity?.level?.level ?? entity?.level ?? seat?.characterLevel ?? ownLevel);
 }
-export function attackAccuracy(
+
+export function AttackAccuracy(
     combat,
     source,
     carrier,
 )
 {
-    const level = levelOf(combat, source);
+    const level = LevelOf(combat, source);
     return accuracyFor({
-        attrs: timelineAttrs(attributesOf(combat, source)),
+        attrs: TimelineAttrs(AttributesOf(combat, source)),
         level,
         tags: carrier?.tags || [],
         accuracy: finite(source?.accuracy),
     });
 }
 
-export function counterAttackPreview(
+export function CounterAttackPreview(
     combat,
     source,
     target,
     carrier,
 )
 {
-    if (combat.combatExpansionVersion !== 2 || !carrier?.counterReturnAttack)
+    if (!counterReturnActive(combat, carrier))
     {
         return null;
     }
@@ -169,14 +275,14 @@ export function counterAttackPreview(
 }
 
 /** Counter replies use the same group Accuracy and Evasion decision as other offense. */
-export function resolveCounterAttack(
+export function ResolveCounterAttack(
     combat,
     source,
     target,
     carrier,
 )
 {
-    if (combat.combatExpansionVersion !== 2 || !carrier?.counterReturnAttack)
+    if (!counterReturnActive(combat, carrier))
     {
         return null;
     }
@@ -187,3 +293,12 @@ export function resolveCounterAttack(
         carrier,
     );
 }
+
+// Lowercase names stay for existing importers until they move to the PascalCase names.
+export const attributesOf = AttributesOf;
+export const timelineAttrs = TimelineAttrs;
+export const counterBaseEvasion = CounterBaseEvasion;
+export const levelOf = LevelOf;
+export const attackAccuracy = AttackAccuracy;
+export const counterAttackPreview = CounterAttackPreview;
+export const resolveCounterAttack = ResolveCounterAttack;
