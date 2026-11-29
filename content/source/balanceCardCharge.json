@@ -1,0 +1,15 @@
+{
+  "chargedCostField": {
+    "sp": "staminaCost"
+  },
+  "fallbackCostField": "cost",
+  "costFields": {
+    "staminaCost": "SP Cost",
+    "cost": "Cost"
+  },
+  "$note": {
+    "chargedCostField": "The card field the game charges for each resource; sp is the Stamina a card costs to play.",
+    "fallbackCostField": "The card field the game charges when a card does not have the charged field.",
+    "costFields": "Every card field that holds the Stamina cost, with the name Studio shows. Studio writes the same number to each."
+  }
+}
