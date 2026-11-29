@@ -98,6 +98,7 @@ body.hi-contrast {
   --line: #6a5b43;
   --line-soft: #85714f;
   --map-structure: #85714f; /* unchanged shipped value — hi-contrast map keeps its exact look */
+  --card-panel: var(--parchment); /* Redeclared here so the panel fill follows this theme's parchment; a :root var() resolves once at :root. */
 }
 /* colour theme: cbSafe */
 body.cb-safe {
