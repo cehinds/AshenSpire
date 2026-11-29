@@ -74,6 +74,7 @@ const FOLDER_SECTION = {
     folder: FOLDER,
 };
 const JSON_INDENT = 2;
+const MECHANICS_TEMPLATE = 'mechanicsFolder';
 
 function storeWith(files)
 {
@@ -494,4 +495,23 @@ test('a quantity setting picks from the methods.json quantities', () =>
     });
     assert.deepEqual(options, Object.keys(METHODS.quantities));
     assert.ok(options.every((option) => METHODS.quantities[option]));
+});
+
+test('every Mechanics family section is the template plus its own id, label and folder', () =>
+{
+    const template = EDITOR_CONFIG.sectionTemplates[MECHANICS_TEMPLATE];
+    const ownKeys = [
+        'id',
+        'label',
+        'folder',
+    ];
+    const sections = ResolveSections(EDITOR_CONFIG).filter((section) => section.featureFiles);
+    const folders = sections.map((section) => section.folder);
+    assert.deepEqual(folders, FamilyFolders(PARENT, FEATURES_FOLDER));
+    for (const section of sections)
+    {
+        assert.deepEqual(section.fields, template.fields, section.id);
+        const extraKeys = Object.keys(section).filter((key) => !(key in template));
+        assert.deepEqual(extraKeys.sort(), [...ownKeys].sort(), section.id);
+    }
 });
