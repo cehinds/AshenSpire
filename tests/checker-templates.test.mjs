@@ -4,14 +4,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { LoadConfigs } from './checkers/load.mjs';
 import { ComposeProbes, CreateProbeCaller, Probes } from './checkers/probes/index.mjs';
 import { Templates } from './checkers/templates/index.mjs';
 import { RepoRoot } from './helpers/checker-cases.mjs';
 
-const CASES_URL = new URL('./fixtures/checker-template-cases.json', import.meta.url);
+const CASES_PATH = fileURLToPath(
+    new URL('./fixtures/checker-template-cases.json', import.meta.url),
+);
 const TEXT_ENCODING = 'utf8';
-const CASES = JSON.parse(readFileSync(CASES_URL, TEXT_ENCODING));
+const CASES = JSON.parse(readFileSync(CASES_PATH, TEXT_ENCODING));
 const TEMPLATE_NAMES = Object.keys(Templates);
 
 function runTemplate(templateCase)
