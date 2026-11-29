@@ -262,12 +262,10 @@
         ]
       },
       {
-        "path": "staminaCost",
-        "label": "SP Cost",
-        "type": "number",
-        "alsoWrites": [
-          "cost"
-        ]
+        "chargedCost": {
+          "file": "content/source/balanceCardCharge.json"
+        },
+        "type": "number"
       },
       {
         "path": "manaCost",
