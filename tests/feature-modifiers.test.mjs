@@ -25,19 +25,16 @@ import { FillTemplate } from '../src/model/textTemplate.js';
 
 const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
 const MECHANICS_DIR = fileURLToPath(new URL('../engine/mechanics/', import.meta.url));
-const MODIFIER_FAMILY = 'modifiers';
-const PORTABLE = 'portable';
-const CORE_EXPANSION_VERSION = 2;
-const SHARED_DECAY_AMOUNT = 2;
-const CUSTOM_MULTIPLIER = 0.6;
-const EXTRA_STACKS = 2;
-const FIRST_TURN = 1;
-const DECAY_FADING_STATUSES = [
-    'weak',
-    'vulnerable',
-    'frail',
-    'fireVulnerable',
-];
+const FIXTURE_URL = new URL('./fixtures/feature-modifiers.json', import.meta.url);
+const FIXTURE = JSON.parse(readFileSync(FIXTURE_URL, 'utf8'));
+const MODIFIER_FAMILY = FIXTURE.family;
+const PORTABLE = FIXTURE.portable;
+const CORE_EXPANSION_VERSION = FIXTURE.coreExpansionVersion;
+const SHARED_DECAY_AMOUNT = FIXTURE.sharedDecayAmount;
+const CUSTOM_MULTIPLIER = FIXTURE.customMultiplier;
+const EXTRA_STACKS = FIXTURE.extraStacks;
+const FIRST_TURN = FIXTURE.firstTurn;
+const DECAY_FADING_STATUSES = FIXTURE.decayFadingStatuses;
 const loaded = LoadFeatureCatalog(SOURCE_DIR);
 const catalog = loaded.catalog;
 
@@ -90,28 +87,18 @@ test('Weak feeds the Core attack rating multiplier', () =>
 
 test('a value placeholder keeps the keys around it in order', () =>
 {
-    const projected = ProjectFeatureParts({
-        before: 1,
-        picked: {
-            $feature: 'strength',
-            value: 'values.damagePerStack',
-        },
-        after: 2,
-    }, catalog);
-    assert.deepEqual(Object.keys(projected), [
-        'before',
-        'picked',
-        'after',
-    ]);
-    assert.equal(projected.picked, catalog.features.strength.values.damagePerStack);
+    const placeholder = FIXTURE.valuePlaceholder;
+    const projected = ProjectFeatureParts(placeholder, catalog);
+    const picked = placeholder.picked;
+    const pickedPath = picked.value.split('.');
+    const expected = pickedPath.reduce((value, key) => value[key], catalog.features[picked.$feature]);
+    assert.deepEqual(Object.keys(projected), Object.keys(placeholder));
+    assert.equal(projected.picked, expected);
 });
 
 test('a value placeholder naming a missing value is refused', () =>
 {
-    const placeholder = {
-        $feature: 'strength',
-        value: 'values.noSuchValue',
-    };
+    const placeholder = FIXTURE.missingValuePlaceholder;
     assert.throws(() => ProjectFeatureParts(placeholder, catalog), /unknownValue/);
 });
 
@@ -155,10 +142,7 @@ test('Core wording fills its multiplier and loss from the run rules', () =>
         fixCoreRules: rules,
     };
     const rows = ReadComposedSource(SOURCE_DIR, 'statuses.json');
-    for (const id of [
-        'weak',
-        'vulnerable',
-    ])
+    for (const id of FIXTURE.coreWordingStatuses)
     {
         const row = rows.find(entry => entry.id === id);
         const tooltip = fixCoreStatusDefinition(ctx, id, row).tooltip;
@@ -202,9 +186,7 @@ function turnStartFight(statuses, rules = structuredClone(fixCoreMechanics))
         },
     };
     const entity = {
-        id: 'owner',
-        kind: 'player',
-        alive: true,
+        ...FIXTURE.turnStartHolder,
         statuses,
     };
     decayAtTurnStart(ctx, entity);

@@ -16,44 +16,20 @@ import { ResolveSections } from '../tools/score-studio/contentEditor/contentConf
 import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
 
 const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
-const FAMILY = 'classBuffs';
-const FEATURES_DIR = 'features';
+const FIXTURE_URL = new URL('./fixtures/feature-class-buffs.json', import.meta.url);
+const FIXTURE = JSON.parse(readFileSync(FIXTURE_URL, 'utf8'));
+const FAMILY = FIXTURE.family;
+const FEATURES_DIR = FIXTURE.featuresDir;
 const FAMILY_FOLDER = `content/source/${FEATURES_DIR}/${FAMILY}`;
-const STATUSES_FILE = 'statuses.json';
+const STATUSES_FILE = FIXTURE.statusesFile;
 const STATUS_PART = 'status';
 const TOOLTIP_KEY = 'tooltip';
 const HOOKS_KEY = 'hooks';
 const OPEN_BRACE = '{';
 const UNFILLED_TOKEN = /\{(?:values|derived)\./;
 const ANY_TOKEN = /\{[\w.]+\}/;
-const PROBE_VALUE = 97;
-const MEMBER_IDS = Object.freeze([
-    'rallyingStandard',
-    'rallyingStandardUp',
-    'ironVow',
-    'sanguinePact',
-    'stigmata',
-    'zealotry',
-    'emberTide',
-    'lifeTithe',
-    'harbingerOfBlight',
-    'constellation',
-    'moonlitShield',
-    'azureCoil',
-    'afterimage',
-    'astralArmor',
-    'waxingMoon',
-    'thornHalo',
-    'communion',
-    'bulwarkEcho',
-    'madness',
-    'deadlyTempo',
-    'opportunist',
-    'envenom',
-    'bloodUnction',
-    'stargazer',
-    'astromancer',
-]);
+const PROBE_VALUE = FIXTURE.probeValue;
+const MEMBER_IDS = Object.freeze(FIXTURE.memberIds);
 const loaded = LoadFeatureCatalog(SOURCE_DIR);
 const catalog = loaded.catalog;
 
@@ -74,11 +50,11 @@ function composedRow(statusId)
 
 function catalogInputs()
 {
-    return {
-        parent: readSource(join(FEATURES_DIR, 'features.json')),
-        templates: readSource(join(FEATURES_DIR, 'templates.json')),
-        methods: readSource(join(FEATURES_DIR, 'methods.json')),
-    };
+    const entries = Object.entries(FIXTURE.featureFiles).map(([key, file]) => [
+        key,
+        readSource(join(FEATURES_DIR, file)),
+    ]);
+    return Object.fromEntries(entries);
 }
 
 // Every shipped feature file, with `change` applied to the file of feature `featureId`.
