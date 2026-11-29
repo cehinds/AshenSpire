@@ -915,13 +915,7 @@
           "staminaCost",
           "manaCost",
           "effects"
-        ],
-        "off": {
-          "core.ironbreaker › base › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
-          "core.ironbreaker › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
-          "core.rallyingRoar › base › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
-          "core.rallyingRoar › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2."
-        }
+        ]
       }
     },
     "startingDecksMatchJson": {
