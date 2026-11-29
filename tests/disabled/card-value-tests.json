@@ -167,20 +167,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/score-studio-focused-controller.test.mjs": [
-      {
-        "name": "controller previews and rerolls without draft writes; Apply commits exact scope after one undo",
-        "kind": "cardValue"
-      },
-      {
-        "name": "invalid numeric input is distinct from Automatic or Keep current and cannot apply an older preview",
-        "kind": "cardValue"
-      },
-      {
-        "name": "newly inserted existing-status preferences invalidate staged previews through delegated events",
-        "kind": "cardValue"
-      }
-    ],
     "tests/score-studio-focused-rebalance.test.mjs": [
       {
         "name": "all twelve subclass signatures keep conditions/charges and rebase authored upgrades",
