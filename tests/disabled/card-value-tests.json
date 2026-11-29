@@ -149,28 +149,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/score-studio-focused-rebalance.test.mjs": [
-      {
-        "name": "all twelve subclass signatures keep conditions/charges and rebase authored upgrades",
-        "kind": "cardValue"
-      },
-      {
-        "name": "existing status preferences materialize exact Bleed/Venom riders and reject unknown or locked statuses",
-        "kind": "cardValue"
-      },
-      {
-        "name": "fixed costs, rarity and target rank are honored with actual shared CP and no new drawbacks",
-        "kind": "cardValue"
-      },
-      {
-        "name": "seeded rerolls vary numbers while preserving the authored mechanic shape",
-        "kind": "cardValue"
-      },
-      {
-        "name": "stances compose existing statuses, while unavailable slots preserve primary effects",
-        "kind": "cardValue"
-      }
-    ],
     "tests/spell-defense.test.mjs": [
       {
         "name": "upcast protection keeps its stack total and the faces read Gain N Poise",
