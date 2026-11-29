@@ -52,6 +52,14 @@ export class ContentApi
         return body.files;
     }
 
+    // Every saved entry that names `id`, as { kind, name, file, key, fields }; any section may ask.
+    // `self` ({ file, key }) leaves out the entry itself.
+    async WhereUsed(id, self = {})
+    {
+        const body = await this.Request(`${this.routes.usage}?id=${encodeURIComponent(id)}`);
+        return body.uses.filter((use) => use.file !== self.file || use.key !== self.key);
+    }
+
     /** The hash the server compares against, of the text a file was opened from. */
     Hash(text)
     {
