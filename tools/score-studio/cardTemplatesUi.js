@@ -1,5 +1,5 @@
-// Card templates in the Studio (SS-004): storage, Save as template, the Add card picker and
-// Tools > Card templates. The data rules live in cardTemplates.js.
+// Card templates in the Studio: storage, Save as template, the Add card picker and the manager.
+// The data rules live in cardTemplates.js.
 import {
     CARD_TEMPLATES_PATH,
     CARD_TEMPLATES_SAVE_NAME,
@@ -606,8 +606,6 @@ function onSubmit(form, handler)
     });
 }
 
-// The templates themselves: Undo, the snapshot and the local draft cover `state.templates`;
-// `state.savedTemplates` is the last stored copy.
 function heldFileMessage(problem)
 {
     return StudioText('cardTemplates.toasts.heldFile', {
@@ -616,6 +614,8 @@ function heldFileMessage(problem)
     });
 }
 
+// The templates themselves: Undo, the snapshot and the local draft cover `state.templates`.
+// `state.savedTemplates` is the last stored copy.
 class TemplateStore
 {
     constructor(ctx)
@@ -1196,8 +1196,8 @@ class TemplateManager
     }
 }
 
-/** ctx: { state, checkCard(card), pushHistory, saveDraft, toast, artLayerIdsFor(card), artLayers(),
- *  createBlankCard(), createCardFromTemplate(template), downloadJsonFile(name, data) }. */
+// ctx gives state, checkCard, pushHistory, saveDraft, toast, artLayerIdsFor and artLayers.
+// It also gives createBlankCard, createCardFromTemplate and downloadJsonFile.
 export function InitCardTemplatesUi(ctx)
 {
     const store = new TemplateStore(ctx);

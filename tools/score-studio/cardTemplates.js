@@ -1,4 +1,4 @@
-// Card templates (SS-004): a card's mechanics saved under a name, and new cards started from them.
+// Card templates: a card's mechanics saved under a name, and new cards started from them.
 // Pure data helpers with no DOM or Studio state; every result is a deep copy, never a shared array.
 
 import {
@@ -32,8 +32,7 @@ const TEMPLATE_ID_PATTERN = /^template\.[a-z0-9][a-z0-9-]*$/;
 const STRING_TYPE = 'string';
 const OBJECT_TYPE = 'object';
 
-// The card fields a template keeps: type, targets, school, costs, effects, tags, keywords and
-// rarity. Everything else is dropped.
+// The card fields a template keeps; everything else is dropped.
 export const TEMPLATE_CARD_FIELDS = Object.freeze([
     'type',
     'rarity',
@@ -332,7 +331,7 @@ function freeName(name, usedKeys)
     }
 }
 
-/** The template's copy of a card: only the kept fields, deep-cloned. */
+// The template's copy of a card: only the kept fields, deep-cloned.
 export function TemplateCardFields(card)
 {
     const kept = {};
@@ -346,7 +345,7 @@ export function TemplateCardFields(card)
     return kept;
 }
 
-/** Why a template name cannot be used, or '' when it can. */
+// Why a template name cannot be used, or '' when it can.
 export function TemplateNameProblem(name)
 {
     const trimmed = String(name ?? '').trim();
@@ -361,7 +360,7 @@ export function TemplateNameProblem(name)
     return '';
 }
 
-/** The template with this name, ignoring case and outer spaces; null when the name is free. */
+// The template with this name, ignoring case and outer spaces; null when the name is free.
 export function FindTemplateByName(templates, name, { exceptId = null } = {})
 {
     const key = nameKey(name);
@@ -372,7 +371,7 @@ export function FindTemplateByName(templates, name, { exceptId = null } = {})
     return match || null;
 }
 
-/** A `template.<slug>` id no template in `templates` (or `takenIds`) has. */
+// A `template.<slug>` id that no template in `templates` or `takenIds` has.
 export function TemplateIdFor(name, templates = [], takenIds = [])
 {
     const templateIds = (templates || []).map(template => template.id);
@@ -389,8 +388,8 @@ export function TemplateIdFor(name, templates = [], takenIds = [])
     return id;
 }
 
-/** Saves `card` as a template: `{ problem }`, `{ taken }` (name used, no `replace`), or
- *  `{ templates, template, replaced }`. A replaced one keeps its id; the input never changes. */
+// Saves `card` as a template; a replaced one keeps its id, and the input never changes.
+// Returns `{ problem }`, `{ taken }` when the name is used, or `{ templates, template, replaced }`.
 export function SaveCardAsTemplate(templates, card, {
     name,
     artLayerIds = [],
@@ -421,7 +420,7 @@ export function SaveCardAsTemplate(templates, card, {
     };
 }
 
-/** Renames a template; its id and content stay. Returns `{ problem }` or `{ templates }`. */
+// Renames a template; its id and content stay. Returns `{ problem }` or `{ templates }`.
 export function RenameTemplate(templates, id, name)
 {
     const problem = TemplateNameProblem(name);
@@ -451,14 +450,14 @@ export function RenameTemplate(templates, id, name)
     return { templates: renamed };
 }
 
-/** The list without the template `id`. */
+// The list without the template `id`.
 export function DeleteTemplate(templates, id)
 {
     return (templates || []).filter(template => template.id !== id).map(clone);
 }
 
-/** A new card from a template: fresh id, Auto-name on, New card's defaults and a deep copy of the
- *  mechanics, with no link back. `normalize` and `textFor` come from the Studio. */
+// A new card from a template: fresh id, Auto-name on, New card's defaults and copied mechanics.
+// It keeps no link back; `normalize` and `textFor` come from the Studio.
 export function CardFromTemplate(template, { id, normalize = card => card, textFor = null } = {})
 {
     if (!id)
@@ -484,7 +483,7 @@ export function CardFromTemplate(template, { id, normalize = card => card, textF
     return normalized;
 }
 
-/** New card's id loop: `custom.card_<time>`, lengthened until no card in `cards` has it. */
+// New card's id loop: `custom.card_<time>`, lengthened until no card in `cards` has it.
 export function FreshCardId(cards, now = Date.now())
 {
     const taken = new Set((cards || []).map(card => card.id));
@@ -496,14 +495,14 @@ export function FreshCardId(cards, now = Date.now())
     return id;
 }
 
-/** The layer ids a template recorded that no longer exist among `layers`. */
+// The layer ids a template recorded that no longer exist among `layers`.
 export function MissingArtLayerIds(template, layers)
 {
     const present = new Set((layers || []).map(layer => layer.id));
     return (template?.artLayerIds || []).filter(id => !present.has(id));
 }
 
-/** Templates grouped by card type, known types first in TEMPLATE_TYPE_ORDER, then by name. */
+// Templates grouped by card type, known types first in TEMPLATE_TYPE_ORDER, then by name.
 export function GroupTemplatesByType(templates)
 {
     const groups = new Map();
@@ -527,7 +526,7 @@ export function GroupTemplatesByType(templates)
         });
 }
 
-/** The file written to templates.json and used by Export and Import. */
+// The file written to templates.json and used by Export and Import.
 export function TemplateFile(templates)
 {
     return {
@@ -537,8 +536,8 @@ export function TemplateFile(templates)
     };
 }
 
-/** Reads a templates file (text or parsed JSON), checked whole first: `{ problem }` for the first
- *  problem, or `{ templates }` with only kept card fields. `checkCard(card)` returns a problem. */
+// Reads a templates file (text or parsed JSON) and checks it whole before keeping anything.
+// Returns `{ problem }` for the first problem, or `{ templates }`; `checkCard(card)` names one.
 export function ParseTemplateFile(raw, { checkCard = null } = {})
 {
     const parsed = parsedFileData(raw);
@@ -555,8 +554,8 @@ export function ParseTemplateFile(raw, { checkCard = null } = {})
     return { templates: data.templates.map(keptTemplate) };
 }
 
-/** Adds imported templates to `existing`: each gets a fresh id, and a used name gets a number
- *  cut to the name limit ("Heavy blow 2"). Returns `{ templates, added }`. */
+// Adds imported templates to `existing`, each with a fresh id; returns `{ templates, added }`.
+// A used name gets a number, cut to the name limit ("Heavy blow 2").
 export function MergeImportedTemplates(existing, imported)
 {
     const next = (existing || []).map(clone);
