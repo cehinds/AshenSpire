@@ -5,7 +5,6 @@ import { el as buildElement, button } from '../kit/index.js';
 import { t as translate } from '../strings.js';
 
 const INLINE_STYLE = 'inline';
-const BACK_LABEL_KEY = 'common.back';
 const PRIMARY_WEIGHT = 'primary';
 const EXIT_ROLE = 'exit';
 const PANEL_CLASS = 'reward-inline-confirm';
@@ -71,8 +70,9 @@ export function BuildInlineConfirmActions(answers, hide)
     {
         buttons.push(alternateButton(answers.alternate, hide));
     }
+    // A literal key, so the text-key check can read it.
     buttons.push(answerButton(
-        translate(BACK_LABEL_KEY),
+        translate('common.back'),
         { role: EXIT_ROLE },
         hide,
     ));
