@@ -119,21 +119,36 @@ test('live: a two-hit Smash breaks Block on its first hit only', () => {
   assert.equal(500 - target.hp, 4);
 });
 
-test('Smash cards read "Break N Block. Deal N damage." on the face and in their text', async () => {
+const profileRegistries = gameProfile => bindGameProfileRegistries(
+  createRegistries(applyGameProfileToContent(contentBundle, gameProfile)),
+  gameProfile,
+);
+
+async function smashFace(registries)
+{
   const { cardFaceLines } = await import('../src/model/cardFaceText.js');
   const { cardPlainText } = await import('../src/ui/components/card.js');
-  const core = resolveGameProfile('core');
-  const shipped = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, core)), core);
-  const def = shipped.cards.get('core.smash');
-  // Owner ruling 2026-11-28: the stored damage is the 1:1 number the card plays.
-  const stored = {
-    op: 'damage',
-    target: 'enemy',
-    amount: 1,
-    breakBlock: 8,
+  const def = registries.cards.get('core.smash');
+  const face = cardFaceLines(def, null, registries, null).map(line => line.html.replace(/<[^>]+>/g, ''));
+  return {
+    def,
+    face: face.slice(0, 2).join('. '),
+    text: cardPlainText(registries, { cardId: 'core.smash' }),
   };
-  assert.deepEqual(def.effects.find(e => e.op === 'damage'), stored);
-  const face = cardFaceLines(def, null, shipped, null).map(line => line.html.replace(/<[^>]+>/g, ''));
-  assert.match(face.slice(0, 2).join('. '), /^Break 8 Block\. Deal \d+ damage$/);
-  assert.match(cardPlainText(shipped, { cardId: 'core.smash' }), /^Break 8 Block\. Deal \d+ damage\./);
+}
+
+test('with Poise off a Smash face drops its Break sentence, as the hit breaks nothing', async () => {
+  const { def, face, text } = await smashFace(profileRegistries(resolveGameProfile('core')));
+  // Owner ruling 2026-11-28: the stored damage is the 1:1 number the card plays.
+  assert.deepEqual(def.effects.find(e => e.op === 'damage'), { op: 'damage', target: 'enemy', amount: 1 });
+  assert.match(face, /^(?:Deal )?\d+ damage/);
+  assert.doesNotMatch(face, /Break/);
+  assert.match(text, /^Deal \d+ damage\./);
+});
+
+test('with Poise on Smash cards read "Break N Block. Deal N damage." on the face and in their text', async () => {
+  // The worked-example profile above keeps Poise on.
+  const { face, text } = await smashFace(reg);
+  assert.match(face, /^Break \d+ Block\. Deal \d+ damage$/);
+  assert.match(text, /^Break \d+ Block\. Deal \d+ damage\./);
 });

@@ -1,4 +1,6 @@
 import { ProjectRetreatRuleFace } from './retreatRuleFaces.js';
+import { GateBlockBreakFace } from './blockBreakFace.js';
+import { SubjectProfile, RawGameModule } from './profileSubject.js';
 // Immutable per-run configuration snapshots. No mutable active-profile singleton.
 import { gameProfileCatalog, gameProfileAuthors } from '../content/generated/gameProfiles.js';
 import { resolveGameAuthor, freezeGameData, dataClone, GameConfigError } from '../../engine/kernel/gameConfig.js';
@@ -34,7 +36,7 @@ export function resolveGameProfile(idOrAuthor = 'default') {
   return resolveGameAuthor(idOrAuthor,gameProfileCatalog);
 }
 export function validateGameProfileSnapshot(profile) { return validateVerifiedProfile(profile,coreEvasionCompatibleRuntime(profile,gameProfileCatalog.runtimeHash)); }
-function subjectProfile(subject) { return subject?.gameProfile || (subject?.formatVersion === 1 && subject?.modules ? subject : null); }
+const subjectProfile = SubjectProfile;
 const EFFECTS_MODULE = 'effects';
 const DISABLED_EFFECT_SCALES = Object.freeze([...effectScales.disabled]);
 const neutralEffectsByRule = new WeakMap();
@@ -62,7 +64,7 @@ function NeutralEffects(rule)
 }
 export function gameModule(subject,id)
 {
-  const rule = subjectProfile(subject)?.modules?.[id] || null;
+  const rule = RawGameModule(subject,id);
   return id === EFFECTS_MODULE
     ? NeutralEffects(rule)
     : rule;
@@ -116,6 +118,8 @@ function projectGameCardCore(subject,idOrInstance,{rampless=false,probe=false}={
   if (chosen.ramp && !rampless) chosen = applyRamp(chosen, chosen.ramp.scope === 'run' ? playsEverOf(idOrInstance) : 0, (chosen.tags || []).filter(tag => !tag.startsWith('classification.')));
   chosen.kindIds = ['classification.' + chosen.type];
   chosen.resourceCosts = {sp:chosen.staminaCost || 0,mp:chosen.manaCost || 0};
+  const faceContext = subject?.gameProfile ? subject : { gameProfile: subjectProfile(subject) };
+  chosen = GateBlockBreakFace(chosen, faceContext);
   return probe ? chosen : freezeGameData(chosen);
 }
 function cloneLegacy(value,seen = new Map()) {

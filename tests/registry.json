@@ -8013,6 +8013,7 @@
         "the later intent accounts for control, Freeze, Shock and owner-start hooks without drawing RNG": true,
         "a lethal enemy multi-hit stops at the exact forecast prefix while a survivor takes the full intent": true,
         "a target with Block, a target with Poise, and both": true,
+        "with Poise off a Smash into Block shows no break and breaks none: the face is the HP lost": true,
         "a target in a defensive stance": true,
         "a target in a Counter stance": true,
         "an undiscovered weakness counts in the number shown and in the hit dealt": true,
@@ -18024,7 +18025,8 @@
         "the receipt lists a Poise break once, beside the hit's own Poise damage": true,
         "a multi-hit Smash breaks once: the preview and the live play agree": true,
         "live: a two-hit Smash breaks Block on its first hit only": true,
-        "Smash cards read \"Break N Block. Deal N damage.\" on the face and in their text": true
+        "with Poise off a Smash face drops its Break sentence, as the hit breaks nothing": true,
+        "with Poise on Smash cards read \"Break N Block. Deal N damage.\" on the face and in their text": true
       }
     },
     "tests/smash-hammer-icon.test.mjs": {

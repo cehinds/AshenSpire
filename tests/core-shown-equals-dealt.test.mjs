@@ -38,6 +38,7 @@ const reg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent
 const META = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
 const CLASSES = ['reaver', 'rogue', 'starseer', 'herald'];
 const FIGHTS = 208;
+const SMASH_TARGET_BLOCK = 10;
 // The intents below read the stored move numbers, so the shown and dealt hit share one figure.
 const SLASH_DAMAGE = reg.enemies.get('wanderingSoldier').moves.slash.damage;
 const SCYTHE_PAIR = reg.enemies.get('cinderMantis').moves.scythePair;
@@ -450,6 +451,25 @@ test('a target with Block, a target with Poise, and both', () => {
     assert.ok(shown[0] < undefended, `${label}: the face already is the HP after defences (${shown} against ${undefended})`);
     assert.ok(check(combat, card, 'e1', label).hits >= 1);
   }
+});
+
+test('with Poise off a Smash into Block shows no break and breaks none: the face is the HP lost', () => {
+  const shipped = resolveGameProfile('core');
+  const shippedReg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, shipped)), shipped);
+  const run = createRunState({ registries: shippedReg, classId: 'reaver', seed: 7, profileMeta: META });
+  const rng = createRng(7);
+  const combat = withoutWeaknesses(createRunCombat({ registries: shippedReg, run, rng, enemyIds: ['wanderingSoldier'] }));
+  const [target] = combat.enemies;
+  Object.assign(target, { hp: 400, maxHp: 400, block: SMASH_TARGET_BLOCK, statuses: {} });
+  Object.assign(combat.player, { energy: 9, stamina: 9, mana: 9, hp: 100, maxHp: 100 });
+  const card = combat.piles.hand[0];
+  card.cardId = 'core.smash'; card.upgraded = false;
+  const shownDef = faceOf(combat, card.instanceId, target.id).preview.resolvedDefinition;
+  assert.ok(shownDef.effects.every(effect => effect.breakBlock == null), 'the face carries no Block break');
+  const start = combat.eventLog.length;
+  assert.ok(check(combat, card, target.id, 'Poise-off Smash').hits >= 1);
+  const broken = combat.eventLog.slice(start).filter(event => event.type === 'damageDealt' && event.blockBroken > 0);
+  assert.deepEqual(broken, [], 'no hit breaks Block while Poise is off');
 });
 
 test('a target in a defensive stance', () => {

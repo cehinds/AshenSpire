@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveCard } from '../src/model/registries.js';
+import { gameContent } from '../src/model/gameProfile.js';
+import { PoiseEnabled } from '../src/model/simpleCombatFlags.js';
 import { core2Registries } from './helpers/core2.mjs';
 import { createRunState } from '../src/model/state.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
@@ -225,8 +227,13 @@ test('core Smash costs 1 SP more than Strike and breaks Block; Sundering Art is 
     assert.deepEqual([strike.effects[0].amount, strike.staminaCost, strike.manaCost], [1, 1, 0]);
     const smashHit = smash.effects[0];
     const artHit = art.effects[0];
-    assert.deepEqual([smashHit.amount, smashHit.breakBlock, smash.staminaCost, smash.manaCost], [1, 8, 2, 0]);
-    assert.deepEqual([artHit.amount, artHit.breakBlock, art.staminaCost, art.manaCost], [5, 24, 2, 1]);
+    const authoredBreak = id => gameContent(registries, 'cards').find(card => card.id === id).effects[0].breakBlock;
+    assert.deepEqual([smashHit.amount, authoredBreak('core.smash'), smash.staminaCost, smash.manaCost], [1, 8, 2, 0]);
+    assert.deepEqual([artHit.amount, authoredBreak('core.reaverSpecial'), art.staminaCost, art.manaCost], [5, 24, 2, 1]);
+    // Owner ruling 2026-11-29: with Poise off the break does not apply, so the projected card carries none.
+    assert.equal(PoiseEnabled(registries), false);
+    assert.equal(smashHit.breakBlock, undefined);
+    assert.equal(artHit.breakBlock, undefined);
     assert.ok(smash.tags.includes('maneuver:smash') && art.tags.includes('maneuver:smash'));
 });
 

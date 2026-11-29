@@ -1,6 +1,7 @@
 import { ApplyGearCardRules, GearAlwaysOn } from './gearEffects.js';
 import { t } from './strings.js';
 import { projectGameCard } from './gameProfile.js';
+import { GateBlockBreakFace } from './blockBreakFace.js';
 import { configuredModule } from './profileModule.js';
 import { CardSpellTraditions, SpellCategory, SpellTraditionLabel } from './spellTraditions.js';
 import { FaceCostProfile } from './faceCosts.js';
@@ -700,10 +701,16 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
 
 /** Resolve the rules shared by non-combat faces; live previews remain authoritative. */
 export function playingCardDefinition(registries, ref, { preview = null, definition = null, rules = null } = {}) {
-  if (preview?.resolvedDefinition) return preview.resolvedDefinition;
-  if (definition) return definition;
-  const configured = projectGameCard(rules?.gameProfile ? rules : registries, ref);
+  const faceContext = rules?.gameProfile ? rules : registries;
+  const resolved = preview?.resolvedDefinition;
+  if (resolved) return GateBlockBreakFace(resolved, faceContext);
+  if (definition) return GateBlockBreakFace(definition, faceContext);
+  const configured = projectGameCard(faceContext, ref);
   if (configured) return configured;
+  return GateBlockBreakFace(legacyPlayingCardDefinition(registries, ref, rules), faceContext);
+}
+
+function legacyPlayingCardDefinition(registries, ref, rules) {
   const def = rules?.breakMeterVersion == null
     ? RegistryModel.resolveCard(registries, ref, undefined, rules || registries) : RegistryModel.resolveCard(registries, ref, rules.breakMeterVersion, rules || registries);
   if (rules?.combatExpansionVersion !== 2) return def;
