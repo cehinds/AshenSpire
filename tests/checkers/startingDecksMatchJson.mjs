@@ -1,4 +1,4 @@
-// tests/checkers/startingDecksMatchJson.mjs — each class starts a run with the deck its JSON lists.
+// tests/checkers/startingDecksMatchJson.mjs — each class starts a run with its JSON deck.
 // The run is made by the engine's createRunState; the recipe comes from starterDeck.json and gear.
 
 import { isDeepStrictEqual } from 'node:util';

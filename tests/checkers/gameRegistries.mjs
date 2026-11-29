@@ -1,4 +1,4 @@
-// tests/checkers/gameRegistries.mjs — the profile and registries the game builds for a profile config.
+// tests/checkers/gameRegistries.mjs — the profile and registries the game builds.
 // Checkers compare these engine-built objects with the JSON the game reads; one build per profile.
 
 import { contentBundle } from '../../src/content/index.js';
