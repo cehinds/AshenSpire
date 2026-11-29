@@ -290,12 +290,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/score-studio-face-amount.test.mjs": [
-      {
-        "name": "a Necrotic card box shows its own amount, without the element stage",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/score-studio-focused-controller.test.mjs": [
       {
         "name": "controller previews and rerolls without draft writes; Apply commits exact scope after one undo",

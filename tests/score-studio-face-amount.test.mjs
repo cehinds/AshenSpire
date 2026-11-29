@@ -7,6 +7,8 @@ import { createRegistries } from '../src/model/registries.js';
 import * as Profile from '../src/model/gameProfile.js';
 import { createRunState } from '../src/model/state.js';
 import { staticCardTokens } from '../src/model/playingCard.js';
+import { fixCoreRules } from '../src/model/fixCoreRulesCache.js';
+import { WithFixCoreFactors } from './helpers/mech-c.mjs';
 import {
     StudioOwnTokens,
     FaceAmountFor,
@@ -17,6 +19,7 @@ const PROFILE_ID = 'default';
 const CLASS_ID = 'starseer';
 const SEED = 31;
 const NECROTIC_CARD_ID = 'blightTouch';
+const NECROTIC_FACTOR_GROUP = 'necrotic';
 const DAMAGE_OP = 'damage';
 const TYPED_AMOUNTS = [
     1,
@@ -52,10 +55,13 @@ function OwnFaceRules()
             },
         },
     });
+    // Shipped Necrotic reads x1; the face takes the fixture's stage so the box can differ from it.
+    const elementRules = WithFixCoreFactors(fixCoreRules(run), NECROTIC_FACTOR_GROUP);
     return {
         ...run,
         faceAttributes: {},
         gearRules: [],
+        fixCoreRules: elementRules,
     };
 }
 
