@@ -10,6 +10,7 @@ import { scoring as shippedScoring } from '../src/content/generated/scoring.js';
 import { ValidateScoringConfig, GetActiveScoring, SetCustomScoring, ClearCustomScoring, HasCustomScoring } from '../src/model/activeScoring.js';
 import { ScoreCard, BaseFace } from '../src/model/combatPower.js';
 import { readStudioConfig, saveStudioScoring, saveStudioArtLayers } from '../tools/score-studio-save.mjs';
+import { StudioText } from '../tools/score-studio/studioText.js';
 
 test('activeScoring: validates config, activates override for ScoreCard, and cleanly reverts', () => {
   ClearCustomScoring();
@@ -494,7 +495,8 @@ test('score-studio loading state: initial HTML shows card loading UI and loading
   assert.equal(done.percent, 100);
 
   const html = readFileSync(new URL('../tools/score-studio/index.html', import.meta.url), 'utf8');
-  assert.match(html, /<span id="draft-status" class="studio-pill is-loading">Loading…<\/span>/, 'top bar starts in loading state before JS executes');
+  assert.match(html, /<span id="draft-status" class="studio-pill is-loading" data-text="menus\.topbar\.draftLoading"><\/span>/, 'top bar starts in loading state');
+  assert.equal(StudioText('menus.topbar.draftLoading'), 'Loading…', 'the loading pill reads Loading… from Studio text');
   assert.match(html, /<div id="cards-loading" class="studio-loading-state" role="status" aria-live="polite" aria-busy="true">/, 'cards loading placeholder renders on first paint');
   assert.match(html, /<div id="cards-grid" class="cards-grid" hidden><\/div>/, 'cards grid stays hidden until populated');
   assert.match(html, /<div id="cards-art-loading" class="studio-loading-bar" role="status" aria-live="polite" hidden>/, 'art loading bar starts hidden until cards render');
