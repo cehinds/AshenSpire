@@ -1,0 +1,30 @@
+{
+  "$note": "Cases for the Studio words section: the area file it draws, the word it edits and the note it shows.",
+  "sectionId": "studioWords",
+  "areaFile": "content-editor-studio-words-area.json",
+  "skippedKey": "$note",
+  "topWord": {
+    "path": [
+      "export",
+      "heading"
+    ],
+    "text": "Confirm the export"
+  },
+  "nestedGroup": {
+    "path": [
+      "rebalance",
+      "effectChoices"
+    ],
+    "note": "The effect choices."
+  },
+  "nestedWord": {
+    "path": [
+      "rebalance",
+      "effectChoices",
+      "damage"
+    ],
+    "before": "\"damage\": \"Damage\"",
+    "after": "\"damage\": \"Hit\"",
+    "text": "Hit"
+  }
+}
