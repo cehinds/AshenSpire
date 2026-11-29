@@ -6972,7 +6972,7 @@
         "a folder section source lists the ids of its open files in path order": true,
         "the feature-id source lists the features of every family folder": true,
         "a feature may need one from another family; its own unsaved edit counts once": true,
-        "a quantity setting picks from the methods.json quantities": true,
+        "a quantity setting picks from the methods.json quantities, never its note": true,
         "every Mechanics family section is the template plus its own id, label and folder": true,
         "a rule number takes a {derived.x} token of the entry as well as {values.x}": true,
         "New refuses an id that another family already uses": true,

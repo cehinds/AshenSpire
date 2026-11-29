@@ -489,7 +489,7 @@ test('a feature may need one from another family; its own unsaved edit counts on
     assert.notDeepEqual(FeatureFieldProblems(edited, alone), []);
 });
 
-test('a quantity setting picks from the methods.json quantities', () =>
+test('a quantity setting picks from the methods.json quantities, never its note', () =>
 {
     const source = RULES_FIELD.paramInputs.quantity.from;
     const store = storeWith({ [source.file]: METHODS });
@@ -498,7 +498,8 @@ test('a quantity setting picks from the methods.json quantities', () =>
         sections: [],
         entryValue: {},
     });
-    assert.deepEqual(options, Object.keys(METHODS.quantities));
+    const quantityIds = Object.keys(METHODS.quantities).filter((key) => key !== NOTE_KEY);
+    assert.deepEqual(options, quantityIds);
     assert.ok(options.every((option) => METHODS.quantities[option]));
 });
 
