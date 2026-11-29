@@ -1,0 +1,118 @@
+// The Weights tab: every weight group's rows, the Naming group, the description gaps line and the
+// toolbar count. Edits are staged until Apply.
+import { state, StudioUi } from './studioState.js';
+import { EscapeHtml } from './studioCore.js';
+import { DescribeFeature, WireInfoButtons } from './featureText.js';
+import { ComputeShiftCount } from './cardGallery.js';
+import { BuildWeightGroups } from './weightRows.js';
+import {
+    StagedScoring,
+    UpdateWeightsToolbar,
+    WithScoring,
+} from './weightStaging.js';
+import { BuildWeightRow } from './weightRow.js';
+import { RenderNamingLimitGroup } from './namingLimitGroup.js';
+import { RememberSection } from '../studio.js';
+
+const SEARCH_ID = 'weights-search';
+const GROUP_FILTER_ID = 'weights-group-filter';
+const CONTAINER_ID = 'weights-container';
+const DESCRIPTION_GAPS_ID = 'weights-desc-gaps';
+const ALL_GROUPS = 'all';
+const NAMING_GROUP = 'naming';
+const WEIGHTS_VIEW = 'weights';
+const ROW_SELECTOR = '.weight-row';
+const SCORING_NOTE_PREFIX = '$';
+
+// The groups as the applied config has them (to mark pending rows) and as Apply would make them
+// (what rows show).
+export function WeightGroupsShown()
+{
+    const appliedGroups = BuildWeightGroups();
+    const staged = StagedScoring();
+    const groups = staged
+        ? WithScoring(staged, BuildWeightGroups)
+        : appliedGroups;
+    return {
+        appliedGroups,
+        groups,
+    };
+}
+
+// How many scoring tags have no description from the game or the scoring table.
+function renderDescriptionGaps()
+{
+    const gaps = document.getElementById(DESCRIPTION_GAPS_ID);
+    if (!gaps)
+    {
+        return;
+    }
+    const missing = Object.keys(state.scoring.tags || {})
+        .filter((key) => key[0] !== SCORING_NOTE_PREFIX && DescribeFeature('tag', key).missing)
+        .length;
+    const tagsHave = missing === 1
+        ? ' has'
+        : 's have';
+    gaps.textContent = missing
+        ? `${missing} tag${tagsHave} no description`
+        : 'Every tag has a description';
+}
+
+function renderWeightGroupCard(group, rows, appliedGroups)
+{
+    const card = document.createElement('details');
+    card.className = 'weight-group-card studio-section';
+    card.dataset.section = `weights-${group.key}`;
+    card.open = true;
+    card.innerHTML = `<summary class="section-head"><h3>${EscapeHtml(group.title)}</h3></summary>`;
+    RememberSection(card);
+    WireInfoButtons(card, ROW_SELECTOR);
+    for (const row of rows)
+    {
+        card.appendChild(BuildWeightRow(group, row, appliedGroups));
+    }
+    return card;
+}
+
+function matchesQuery(group, entry, query)
+{
+    return !query || `${group.title} ${entry.id} ${entry.label}`.toLowerCase().includes(query);
+}
+
+// Rows show the pending copy when weight edits are staged; a row whose value differs from the
+// applied config is marked pending. `shifts: false` skips rescoring every card for the summary.
+export function RenderWeights({ shifts = true } = {})
+{
+    const query = document.getElementById(SEARCH_ID).value.trim().toLowerCase();
+    const groupFilter = document.getElementById(GROUP_FILTER_ID).value;
+    const container = document.getElementById(CONTAINER_ID);
+    container.innerHTML = '';
+    const { appliedGroups, groups } = WeightGroupsShown();
+    for (const group of groups)
+    {
+        if (groupFilter !== ALL_GROUPS && group.key !== groupFilter)
+        {
+            continue;
+        }
+        const rows = group.entries.filter((entry) => matchesQuery(group, entry, query));
+        if (rows.length)
+        {
+            container.appendChild(renderWeightGroupCard(group, rows, appliedGroups));
+        }
+    }
+    if (groupFilter === ALL_GROUPS || groupFilter === NAMING_GROUP)
+    {
+        RenderNamingLimitGroup(container, query);
+    }
+    renderDescriptionGaps();
+    UpdateWeightsToolbar();
+    if (shifts)
+    {
+        ComputeShiftCount();
+    }
+    // The rows beside the card show the same staged values as this list.
+    if (StudioUi.cardEditorDockUi?.getView?.() === WEIGHTS_VIEW)
+    {
+        StudioUi.cardEditorDockUi.refreshContextFields?.();
+    }
+}

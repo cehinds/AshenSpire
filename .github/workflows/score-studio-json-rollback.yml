@@ -5,6 +5,8 @@ on:
     branches: [dev, 'alternative/**/dev']
     paths:
       - 'tools/score-studio/studio.js'
+      - 'tools/score-studio/studio/**'
+      - 'tests/helpers/score-studio-route-patch.mjs'
       - 'tests/score-studio-json-rollback.browser.mjs'
       - '.github/workflows/score-studio-json-rollback.yml'
   workflow_dispatch:
