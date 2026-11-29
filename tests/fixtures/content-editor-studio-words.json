@@ -1,5 +1,5 @@
 {
-  "$note": "Cases for the Studio words section: the area file it draws, the word it edits and the note it shows.",
+  "$note": "Studio words cases: the area it draws, the word it edits, the note it shows.",
   "sectionId": "studioWords",
   "areaFile": "content-editor-studio-words-area.json",
   "skippedKey": "$note",
