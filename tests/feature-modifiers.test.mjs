@@ -32,6 +32,12 @@ const SHARED_DECAY_AMOUNT = 2;
 const CUSTOM_MULTIPLIER = 0.6;
 const EXTRA_STACKS = 2;
 const FIRST_TURN = 1;
+const DECAY_FADING_STATUSES = [
+    'weak',
+    'vulnerable',
+    'frail',
+    'fireVulnerable',
+];
 const loaded = LoadFeatureCatalog(SOURCE_DIR);
 const catalog = loaded.catalog;
 
@@ -181,11 +187,11 @@ test('Core wording in a fight follows the coreStatus parts', () =>
 });
 
 // A Core fight holding one entity, enough for the owner's turn-start loss.
-function turnStartFight(statuses)
+function turnStartFight(statuses, rules = structuredClone(fixCoreMechanics))
 {
     const ctx = {
         combatExpansionVersion: CORE_EXPANSION_VERSION,
-        fixCoreRules: structuredClone(fixCoreMechanics),
+        fixCoreRules: rules,
         registries: createRegistries(contentBundle),
         turn: FIRST_TURN,
         emit()
@@ -215,6 +221,32 @@ test('Precision loses the stacks its own feature value names, and play takes tha
             stacks: loss + EXTRA_STACKS,
         },
     });
+    assert.equal(statuses.precision.stacks, EXTRA_STACKS);
+});
+
+// A run's own decayAmount sets the fade of these four; Precision keeps its own loss.
+test('the fading modifiers lose the run decay amount, and Precision its own loss', () =>
+{
+    const rules = structuredClone(fixCoreMechanics);
+    rules.statuses.decayAmount = SHARED_DECAY_AMOUNT;
+    const precisionLoss = TurnStartStackLosses(catalog).get('precision');
+    const held = {
+        precision: {
+            stacks: precisionLoss + EXTRA_STACKS,
+        },
+    };
+    for (const id of DECAY_FADING_STATUSES)
+    {
+        assert.equal(TurnStartStackLosses(catalog).has(id), false, id);
+        held[id] = {
+            stacks: SHARED_DECAY_AMOUNT + EXTRA_STACKS,
+        };
+    }
+    const statuses = turnStartFight(held, rules);
+    for (const id of DECAY_FADING_STATUSES)
+    {
+        assert.equal(statuses[id].stacks, EXTRA_STACKS, id);
+    }
     assert.equal(statuses.precision.stacks, EXTRA_STACKS);
 });
 
