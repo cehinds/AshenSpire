@@ -69,18 +69,12 @@ function isFormulaPriced(definition)
     return !isCostOptOut(definition) && definition.staminaCost === undefined;
 }
 
-function withPinnedMana(card, pinnedMana)
+function pinCosts(definition, costs)
 {
-    if (pinnedMana === undefined)
-    {
-        return card;
-    }
-    return {
-        ...card,
-        resourceCosts: {
-            mp: pinnedMana,
-        },
-    };
+    definition.costRule = pricingConfig.pin.costRule;
+    definition.staminaCost = costs.stamina;
+    definition.cost = costs.stamina;
+    definition.manaCost = costs.mana;
 }
 
 /** The fight Studio prices cards in and opens its sandbox with. */
@@ -96,10 +90,7 @@ export function IsXCostCard(definition)
     return definition?.cost === pricingConfig.xCost;
 }
 
-/**
- * The live copy Studio prices for an edited card.
- * A formula-priced card drops the projection's stamped costs and keeps only a pinned MP.
- */
+/** The live copy Studio prices: a formula-priced card drops the projection's stamped costs. */
 export function StudioLiveCard(projected, definition)
 {
     if (!isFormulaPriced(definition))
@@ -107,24 +98,47 @@ export function StudioLiveCard(projected, definition)
         return projected;
     }
     const { resourceCosts, ...formulaPricedCard } = projected;
-    return withPinnedMana(formulaPricedCard, definition.resourceCosts?.mp);
+    return formulaPricedCard;
 }
 
-/** An SP edit: the engine charges an authored staminaCost over the cost formula. */
-export function PinStudioStamina(definition, amount)
+/** The Studio text key naming how the card is priced: by the formula, or at a set price. */
+export function CostRuleTextKey(definition)
 {
+    return isFormulaPriced(definition)
+        ? pricingConfig.costRuleText.formula
+        : pricingConfig.costRuleText.set;
+}
+
+/**
+ * An SP edit: a formula-priced card is pinned at the typed SP and its shown MP.
+ * The pin stops the cost formula repricing the card.
+ */
+export function PinStudioStamina(definition, amount, shown)
+{
+    if (isFormulaPriced(definition))
+    {
+        pinCosts(definition, {
+            stamina: amount,
+            mana: shown.mana,
+        });
+        return;
+    }
     definition.staminaCost = amount;
     definition.cost = amount;
 }
 
-/** An MP edit: the formula rewrites manaCost, so it also sets the Mana price the engine reads. */
-export function PinStudioMana(definition, amount)
+/** An MP edit. A formula-priced card is pinned at its shown SP and the typed MP. */
+export function PinStudioMana(definition, amount, shown)
 {
+    if (isFormulaPriced(definition))
+    {
+        pinCosts(definition, {
+            stamina: shown.stamina,
+            mana: amount,
+        });
+        return;
+    }
     definition.manaCost = amount;
-    definition.resourceCosts = {
-        ...definition.resourceCosts,
-        mp: amount,
-    };
 }
 
 /**

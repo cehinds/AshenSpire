@@ -77,16 +77,25 @@ function setHpCost(def, amount)
     }
 }
 
-const CostSetters = Object.freeze({
-    [FieldId.stamina]: PinStudioStamina,
-    [FieldId.mana]: PinStudioMana,
-    [FieldId.hpCost]: setHpCost,
-});
-
 function nonNegative(input)
 {
     return Math.max(0, Number(input.value) || 0);
 }
+
+// The SP and MP fields show the charged price, so the side not being edited keeps what it shows.
+function shownCosts()
+{
+    return {
+        stamina: nonNegative(element(FieldId.stamina)),
+        mana: nonNegative(element(FieldId.mana)),
+    };
+}
+
+const CostSetters = Object.freeze({
+    [FieldId.stamina]: (def, amount) => PinStudioStamina(def, amount, shownCosts()),
+    [FieldId.mana]: (def, amount) => PinStudioMana(def, amount, shownCosts()),
+    [FieldId.hpCost]: setHpCost,
+});
 
 function isZeroHpCost(effect)
 {
