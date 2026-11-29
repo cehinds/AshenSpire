@@ -20,7 +20,13 @@ const BLANK_CHOICE = 'blank';
 const DEFAULT_COST = 0;
 const DEFAULT_RARITY = 'common';
 const LINE_SEPARATOR = '\n';
+const CLASS_SEPARATOR = ' ';
+const NO_SEPARATOR = '';
 const SINGLE_COUNT = 1;
+const FIRST_INDEX = 0;
+const LAST_INDEX = -1;
+const MISSING_INDEX = -1;
+const REST_OF_WORD_START = 1;
 
 const EVENT_CLICK = 'click';
 const EVENT_SUBMIT = 'submit';
@@ -36,15 +42,16 @@ const ACTION_RENAME = 'rename';
 const ACTION_DELETE = 'delete';
 const ACTION_CANCEL = 'cancel';
 
-const LIST_KEYS = Object.freeze([
-    'ArrowDown',
-    'ArrowUp',
-    'Home',
-    'End',
-]);
+const KEY_DOWN = 'ArrowDown';
 const KEY_UP = 'ArrowUp';
 const KEY_HOME = 'Home';
 const KEY_END = 'End';
+const LIST_KEYS = Object.freeze([
+    KEY_DOWN,
+    KEY_UP,
+    KEY_HOME,
+    KEY_END,
+]);
 const STEP_BACK = -1;
 const STEP_FORWARD = 1;
 
@@ -89,6 +96,11 @@ const CLASS_PRIMARY = 's-btn-primary';
 const CLASS_DANGER = 'is-danger';
 const CLASS_MUTED = 'studio-muted';
 const CLASS_ERROR = 'card-json-error';
+const CLASS_PRIMARY_BUTTON = classList(CLASS_BUTTON, CLASS_PRIMARY);
+const CLASS_EMPTY_LIST = classList(CLASS_MUTED, CLASS_EMPTY);
+const CLASS_BLANK_CHOICE_BUTTON = classList(CLASS_CHOICE, CLASS_BLANK_CHOICE);
+const CLASS_ROW_SAVE = classList(CLASS_ROW_ACTION, CLASS_PRIMARY);
+const CLASS_ROW_DELETE = classList(CLASS_ROW_ACTION, CLASS_DANGER);
 
 const ID_SAVE_TITLE = 'card-template-save-title';
 const ID_REPLACE_TITLE = 'card-template-replace-title';
@@ -96,6 +108,7 @@ const ID_PICKER_TITLE = 'card-template-picker-title';
 const ID_MANAGER_TITLE = 'card-template-manager-title';
 
 const ATTR_LABELLED_BY = 'aria-labelledby';
+const ATTR_ARIA_LABEL = 'aria-label';
 const DATA_CANCEL = 'data-template-cancel';
 const DATA_ERROR = 'data-template-error';
 const DATA_SOURCE = 'data-template-source';
@@ -137,6 +150,7 @@ const SELECTOR_EXPORT = attributeSelector(DATA_EXPORT);
 const SELECTOR_CLOSE = attributeSelector(DATA_CLOSE);
 const SELECTOR_FIRST_ROW_ACTION = `${SELECTOR_LIST} ${SELECTOR_ROW_ACTION}`;
 
+const HTML_SPECIAL_CHARACTERS = /[&<>"']/g;
 const HTML_ESCAPES = Object.freeze({
     '&': '&amp;',
     '<': '&lt;',
@@ -146,10 +160,15 @@ const HTML_ESCAPES = Object.freeze({
 });
 
 const clone = value => structuredClone(value);
-const escapeHtml = text => String(text ?? '').replace(/[&<>"']/g, character =>
+const escapeHtml = text => String(text ?? '').replace(HTML_SPECIAL_CHARACTERS, character =>
 {
     return HTML_ESCAPES[character];
 });
+
+function classList(...classNames)
+{
+    return classNames.join(CLASS_SEPARATOR);
+}
 
 function rowActionSelector(id, action)
 {
@@ -159,7 +178,7 @@ function rowActionSelector(id, action)
 function typeLabel(type)
 {
     return type
-        ? type[0].toUpperCase() + type.slice(1)
+        ? type[FIRST_INDEX].toUpperCase() + type.slice(REST_OF_WORD_START)
         : StudioText('cardTemplates.details.otherType');
 }
 
@@ -202,7 +221,7 @@ function attributesHtml(attributes)
                 ? ` ${name}`
                 : ` ${name}="${escapeHtml(value)}"`;
         })
-        .join('');
+        .join(NO_SEPARATOR);
 }
 
 // `content` is markup: escape any player text before passing it in.
@@ -236,13 +255,13 @@ function submitButtonHtml(label)
 {
     return buttonHtml({
         type: SUBMIT_TYPE,
-        class: `${CLASS_BUTTON} ${CLASS_PRIMARY}`,
+        class: CLASS_PRIMARY_BUTTON,
     }, label);
 }
 
 function actionsHtml(...buttons)
 {
-    return elementHtml(TAG_DIV, { class: CLASS_ACTIONS }, buttons.join(''));
+    return elementHtml(TAG_DIV, { class: CLASS_ACTIONS }, buttons.join(NO_SEPARATOR));
 }
 
 function errorHtml()
@@ -286,7 +305,7 @@ function nameFormHtml()
                 cancelButtonHtml(),
                 submitButtonHtml(StudioText('cardTemplates.actions.save')),
             ),
-        ].join(''),
+        ].join(NO_SEPARATOR),
     );
 }
 
@@ -309,7 +328,7 @@ function replaceFormHtml()
                 cancelButtonHtml(),
                 submitButtonHtml(StudioText('cardTemplates.actions.replace')),
             ),
-        ].join(''),
+        ].join(NO_SEPARATOR),
     );
 }
 
@@ -327,7 +346,7 @@ function pickerDialogHtml()
             [DATA_CHOICES]: true,
         }),
         actionsHtml(cancelButtonHtml()),
-    ].join('');
+    ].join(NO_SEPARATOR);
 }
 
 function managerActionsHtml()
@@ -348,7 +367,7 @@ function managerActionsHtml()
             [DATA_EXPORT]: true,
         }, StudioText('cardTemplates.actions.exportJson')),
         buttonHtml({
-            class: `${CLASS_BUTTON} ${CLASS_PRIMARY}`,
+            class: CLASS_PRIMARY_BUTTON,
             [DATA_CLOSE]: true,
         }, StudioText('cardTemplates.actions.close')),
     );
@@ -364,7 +383,7 @@ function managerDialogHtml()
         }),
         errorHtml(),
         managerActionsHtml(),
-    ].join('');
+    ].join(NO_SEPARATOR);
 }
 
 function groupLabelHtml(type)
@@ -385,13 +404,13 @@ function layersGoneHtml(missing)
 
 function emptyListHtml(text)
 {
-    return elementHtml(TAG_P, { class: `${CLASS_MUTED} ${CLASS_EMPTY}` }, text);
+    return elementHtml(TAG_P, { class: CLASS_EMPTY_LIST }, text);
 }
 
 function blankChoiceHtml()
 {
     return buttonHtml({
-        class: `${CLASS_CHOICE} ${CLASS_BLANK_CHOICE}`,
+        class: CLASS_BLANK_CHOICE_BUTTON,
         [DATA_CHOICE]: BLANK_CHOICE,
         title: StudioText('cardTemplates.picker.blankTip'),
     }, StudioText('cardTemplates.picker.blank'));
@@ -424,7 +443,7 @@ function pickerChoicesHtml(templates, layers)
     {
         rows.push(emptyListHtml(StudioText('cardTemplates.picker.empty')));
     }
-    return rows.join('');
+    return rows.join(NO_SEPARATOR);
 }
 
 function rowCancelHtml()
@@ -442,13 +461,15 @@ function renameRowHtml(template)
         [DATA_RENAME_INPUT]: true,
         maxlength: TEMPLATE_NAME_LIMIT,
         value: template.name,
-        'aria-label': StudioText('cardTemplates.manager.renameInputLabel', { name: template.name }),
+        [ATTR_ARIA_LABEL]: StudioText('cardTemplates.manager.renameInputLabel', {
+            name: template.name,
+        }),
         autocomplete: AUTOCOMPLETE_OFF,
         spellcheck: SPELLCHECK_OFF,
     });
     const save = buttonHtml({
         type: SUBMIT_TYPE,
-        class: `${CLASS_ROW_ACTION} ${CLASS_PRIMARY}`,
+        class: CLASS_ROW_SAVE,
     }, StudioText('cardTemplates.actions.save'));
     return elementHtml(TAG_FORM, {
         class: CLASS_ROW,
@@ -463,7 +484,7 @@ function deleteRowHtml(template)
         name: escapeHtml(template.name),
     });
     const remove = buttonHtml({
-        class: `${CLASS_ROW_ACTION} ${CLASS_DANGER}`,
+        class: CLASS_ROW_DELETE,
         [DATA_ROW_ACTION]: ACTION_DELETE,
     }, StudioText('cardTemplates.actions.delete'));
     return elementHtml(TAG_DIV, {
@@ -477,7 +498,7 @@ function rowActionHtml(action, label, ariaLabel)
     return buttonHtml({
         class: CLASS_ROW_ACTION,
         [DATA_ROW_ACTION]: action,
-        'aria-label': ariaLabel,
+        [ATTR_ARIA_LABEL]: ariaLabel,
     }, label);
 }
 
@@ -507,7 +528,7 @@ function listRowHtml(template, layers)
                 StudioText('cardTemplates.actions.delete'),
                 StudioText('cardTemplates.manager.deleteTip', { name: template.name }),
             ),
-        ].join(''),
+        ].join(NO_SEPARATOR),
     );
 }
 
@@ -540,13 +561,13 @@ function managerListHtml(templates, layers, rowMode)
     {
         rows.push(emptyListHtml(StudioText('cardTemplates.manager.empty')));
     }
-    return rows.join('');
+    return rows.join(NO_SEPARATOR);
 }
 
 function makeDialog(className, titleId, html)
 {
     const dialog = document.createElement(TAG_DIALOG);
-    dialog.className = `${CLASS_DIALOG} ${className}`;
+    dialog.className = classList(CLASS_DIALOG, className);
     dialog.setAttribute(ATTR_LABELLED_BY, titleId);
     dialog.innerHTML = html;
     document.body.append(dialog);
@@ -568,11 +589,11 @@ function arrowTarget(nodes, index, key)
         : STEP_FORWARD;
     if (key === KEY_HOME)
     {
-        return nodes[0];
+        return nodes[FIRST_INDEX];
     }
     if (key === KEY_END)
     {
-        return nodes.at(-1);
+        return nodes.at(LAST_INDEX);
     }
     return nodes[(index + step + nodes.length) % nodes.length];
 }
@@ -588,7 +609,7 @@ function wireArrowKeys(container, selector)
         }
         const nodes = focusableButtons(container, selector);
         const index = nodes.indexOf(document.activeElement);
-        if (index < 0)
+        if (index === MISSING_INDEX)
         {
             return;
         }
@@ -1021,7 +1042,7 @@ class TemplateManager
         });
         importInput.addEventListener(EVENT_CHANGE, async () =>
         {
-            const file = importInput.files?.[0];
+            const file = importInput.files?.[FIRST_INDEX];
             importInput.value = '';
             if (file)
             {

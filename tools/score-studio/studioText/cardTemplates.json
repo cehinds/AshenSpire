@@ -85,5 +85,9 @@
     "noTemplatesInFile": "The file has no templates",
     "importedOne": "Imported {count} template",
     "importedMany": "Imported {count} templates"
+  },
+  "errors": {
+    "$note": "Coding mistakes the template helpers throw; players never see them.",
+    "needsFreshId": "A card from a template needs a fresh id."
   }
 }

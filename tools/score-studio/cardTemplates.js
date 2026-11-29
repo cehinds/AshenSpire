@@ -28,6 +28,14 @@ const FALLBACK_SLUG = 'template';
 const SLUG_LIMIT = 40;
 const ID_BASE = 36;
 const FIRST_DUPLICATE_NUMBER = 2;
+const LABEL_NUMBER_OFFSET = 1;
+const MISSING_INDEX = -1;
+const ID_NUMBER_SEPARATOR = '-';
+const NAME_NUMBER_SEPARATOR = ' ';
+const SLUG_SEPARATOR = '-';
+const SLUG_UNSAFE_RUNS = /[^a-z0-9]+/g;
+const SLUG_EDGE_SEPARATORS = /^-+|-+$/g;
+const SLUG_TRAILING_SEPARATORS = /-+$/;
 const TEMPLATE_ID_PATTERN = /^template\.[a-z0-9][a-z0-9-]*$/;
 const STRING_TYPE = 'string';
 const OBJECT_TYPE = 'object';
@@ -82,10 +90,10 @@ function slugOf(name)
 {
     const slug = String(name ?? '')
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
+        .replace(SLUG_UNSAFE_RUNS, SLUG_SEPARATOR)
+        .replace(SLUG_EDGE_SEPARATORS, '')
         .slice(0, SLUG_LIMIT)
-        .replace(/-+$/, '');
+        .replace(SLUG_TRAILING_SEPARATORS, '');
     return slug || FALLBACK_SLUG;
 }
 
@@ -129,7 +137,7 @@ function listWithTemplate(templates, template, existing)
 function typeRank(type)
 {
     const index = TEMPLATE_TYPE_ORDER.indexOf(type);
-    return index < 0
+    return index === MISSING_INDEX
         ? TEMPLATE_TYPE_ORDER.length
         : index;
 }
@@ -188,7 +196,7 @@ function templateFieldProblem(entry, checkCard)
 
 function entryLabel(index)
 {
-    return StudioText('cardTemplates.file.entryLabel', { number: index + 1 });
+    return StudioText('cardTemplates.file.entryLabel', { number: index + LABEL_NUMBER_OFFSET });
 }
 
 function templateProblem(entry, index, checkCard)
@@ -321,7 +329,7 @@ function freeName(name, usedKeys)
     }
     for (let number = FIRST_DUPLICATE_NUMBER;; number++)
     {
-        const suffix = ` ${number}`;
+        const suffix = `${NAME_NUMBER_SEPARATOR}${number}`;
         const base = name.slice(0, TEMPLATE_NAME_LIMIT - suffix.length).trimEnd();
         const candidate = `${base}${suffix}`;
         if (!usedKeys.has(nameKey(candidate)))
@@ -383,7 +391,7 @@ export function TemplateIdFor(name, templates = [], takenIds = [])
     let id = base;
     for (let suffix = FIRST_DUPLICATE_NUMBER; taken.has(id); suffix++)
     {
-        id = `${base}-${suffix}`;
+        id = `${base}${ID_NUMBER_SEPARATOR}${suffix}`;
     }
     return id;
 }
@@ -462,7 +470,7 @@ export function CardFromTemplate(template, { id, normalize = card => card, textF
 {
     if (!id)
     {
-        throw new Error('A card from a template needs a fresh id.');
+        throw new Error(StudioText('cardTemplates.errors.needsFreshId'));
     }
     const card = {
         ...clone(NEW_CARD_DEFAULTS),
