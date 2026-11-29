@@ -125,8 +125,7 @@ test('check fails on a history that lacks the current host or a feature model', 
         currentRuntime: NEW_RUNTIME,
         featureCatalog: catalog,
     });
-    assert.equal(staleHost.length, 1);
-    assert.match(staleHost[0], /current runtime as a host/);
+    assert.ok(staleHost.some(line => /current runtime as a host/.test(line)));
     delete history.featureModels[FEATURE_ID];
     const staleModel = RuntimeHistoryProblems({
         history,
@@ -135,6 +134,33 @@ test('check fails on a history that lacks the current host or a feature model', 
     });
     assert.deepEqual(staleModel.length, 1);
     assert.match(staleModel[0], new RegExp(`saved model of ${FEATURE_ID}`));
+});
+
+test('check fails when a hosted runtime is not kept in previousRuntimes', () =>
+{
+    const catalog = featureCatalog();
+    const history = recordedHistory(catalog, OLD_RUNTIME);
+    history.hostRuntimes.push({
+        hash: NEW_RUNTIME,
+        note: 'current',
+    });
+    const problems = RuntimeHistoryProblems({
+        history,
+        currentRuntime: NEW_RUNTIME,
+        featureCatalog: catalog,
+    });
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], new RegExp(`hosted ${OLD_RUNTIME}`));
+});
+
+test('missing saved-shape keys fail loudly instead of hashing field names only', () =>
+{
+    const catalog = featureCatalog();
+    delete catalog.parent.runtimeHistory.savedShapeKeys;
+    assert.throws(() =>
+    {
+        return FeatureModelRecords(catalog);
+    }, /savedShapeKeys is missing or empty/);
 });
 
 test('a saved-model change without a modelVersion raise fails with the features.json words', () =>

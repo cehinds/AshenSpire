@@ -112,6 +112,8 @@
     "modelVersionLowered": "{feature}'s modelVersion went down from {recorded} to {current}; it only goes up.",
     "staleHostRuntime": "runtime-history.json does not list the current runtime as a host ({runtime}); run node tools/game-config.mjs build.",
     "staleFeatureModel": "runtime-history.json does not hold the current saved model of {featureId}; run node tools/game-config.mjs build.",
+    "unkeptHostRuntime": "runtime-history.json hosted {runtime} but does not keep its saves in previousRuntimes; run node tools/game-config.mjs build.",
+    "missingShapeKeys": "features.json runtimeHistory.savedShapeKeys is missing or empty, so saved-model changes cannot be checked.",
     "unreadableBuildFile": "{file} is not valid JSON ({reason}). If a merge left conflict markers in it, resolve the merge conflict first, then run node tools/game-config.mjs build."
   }
 }
