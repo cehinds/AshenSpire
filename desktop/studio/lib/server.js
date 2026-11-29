@@ -4,7 +4,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const ART_CACHE_FOLDER = '.art-cache';
 const RUN_AS_NODE_ENV = 'ELECTRON_RUN_AS_NODE';
 const STDIO = ['ignore', 'pipe', 'pipe'];
 
@@ -139,26 +138,9 @@ function StopServer()
   return activeServer ? StopState(activeServer) : Promise.resolve();
 }
 
-function HasArtPacks(root, config)
-{
-  const cacheDir = path.join(root, ART_CACHE_FOLDER);
-  if (!fs.existsSync(cacheDir))
-  {
-    return false;
-  }
-  const tags = fs.readdirSync(cacheDir);
-  return config.artPacks.every((pack) =>
-  {
-    return tags.some((tag) => fs.existsSync(path.join(cacheDir, tag, pack)));
-  });
-}
-
+// fetch-art.mjs verifies the cache for the current pin and does nothing when it is good.
 function FetchArtInBackground(root, config)
 {
-  if (HasArtPacks(root, config))
-  {
-    return;
-  }
   const child = spawn(process.execPath, [
     path.join(root, config.desktop.artFetchScript),
     '--pack',
@@ -180,4 +162,4 @@ function FetchArtInBackground(root, config)
   });
 }
 
-module.exports = { FetchArtInBackground, HasArtPacks, StartServer, StopServer };
+module.exports = { FetchArtInBackground, StartServer, StopServer };
