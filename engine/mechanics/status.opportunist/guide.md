@@ -1,6 +1,5 @@
 # Opportunist (`status.opportunist`)
-When an enemy is Broken, become Prepared and draw 1 card per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Opportunist makes its holder Prepared and draws cards each time an enemy is Broken.
+- Rules: When an enemy is Broken: it gains 1 Prepared, then it draws cards equal to its Opportunist stacks.
+- Values: Prepared gained 1
+- Edit `content/source/features/classBuffs/opportunist.json` (or Score Studio, Game content, Mechanics). This folder is generated.

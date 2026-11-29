@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Stargazer",
-  "description": "At the start of your turn, gain Starstone Charge.",
+  "description": "Stargazer gives its holder Starstone Charge at the start of each turn.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "feature": "stargazer",
+  "source": "content/source/features/classBuffs/stargazer.json"
 }

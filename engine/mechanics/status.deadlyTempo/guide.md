@@ -1,6 +1,5 @@
 # Deadly Tempo (`status.deadlyTempo`)
-At turn start, become Prepared and draw 1 card per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Deadly Tempo makes its holder Prepared and draws cards at the start of each turn.
+- Rules: At the start of its turn: it gains 1 Prepared, then it draws cards equal to its Deadly Tempo stacks.
+- Values: Prepared gained 1
+- Edit `content/source/features/classBuffs/deadlyTempo.json` (or Score Studio, Game content, Mechanics). This folder is generated.
