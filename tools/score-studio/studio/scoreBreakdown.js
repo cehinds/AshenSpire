@@ -1,35 +1,67 @@
 // The inspector's Score Breakdown: what each card property does to the score, the score parts,
 // the CP formula and the Math table, and the weight chips beside the Card Basics fields.
-import {
-    CardCategories,
-    ScoreCard,
-    RankName,
-    RankOf,
-} from '../../../src/model/combatPower.js';
+import { CardCategories, ScoreCard, RankName, RankOf } from '../../../src/model/combatPower.js';
 import { state } from './studioState.js';
-import {
-    Capitalise,
-    EscapeHtml,
-    SafeNum,
-} from './studioCore.js';
+import { Capitalise, EscapeHtml, SafeNum } from './studioCore.js';
 import { DescribePartKey, FeatureTitleText } from './featureText.js';
-import {
-    SCHOOL_CATEGORIES,
-    GetCardTarget,
-    ActForRank,
-} from './cardModel.js';
+import { SCHOOL_CATEGORIES, GetCardTarget, ActForRank } from './cardModel.js';
 import { FormatScore, RoundedScore } from './inspectorScore.js';
 import { COUNT_RULE_FALLBACKS } from './weightRows.js';
+import { StudioText } from '../studioText.js';
 
+// Each target's label text key; a target not listed shows its own name, capitalised.
 const TARGET_LABELS = Object.freeze({
-    enemy: 'Single enemy',
-    allEnemies: 'All enemies',
-    randomEnemy: 'Random enemy',
-    self: 'Self',
-    ally: 'Ally',
-    allAllies: 'All allies',
+    enemy: 'weightsTab.breakdownTargets.enemy',
+    allEnemies: 'weightsTab.breakdownTargets.allEnemies',
+    randomEnemy: 'weightsTab.breakdownTargets.randomEnemy',
+    self: 'cardsTab.targets.self',
+    ally: 'weightsTab.breakdownTargets.ally',
+    allAllies: 'weightsTab.breakdownTargets.allAllies',
 });
-const NO_SCORE_EFFECT_TITLE = "Doesn't change the score; used for naming and rewards";
+const BreakdownText = Object.freeze({
+    noScoreEffect: 'weightsTab.breakdown.noScoreEffect',
+    rarityTitle: 'weightsTab.breakdown.rarityTitle',
+    targetChanged: 'weightsTab.breakdown.targetChanged',
+    targetSame: 'weightsTab.breakdown.targetSame',
+    neutralChanged: 'weightsTab.breakdown.neutralChanged',
+    campSeparator: 'weightsTab.breakdown.campSeparator',
+    pill: 'weightsTab.breakdown.pill',
+    pillCounted: 'weightsTab.breakdown.pillCounted',
+    override: 'weightsTab.breakdown.override',
+    overrideTitle: 'weightsTab.breakdown.overrideTitle',
+    chipTitle: 'weightsTab.breakdown.chipTitle',
+    wasRank: 'weightsTab.breakdown.wasRank',
+    rankPill: 'weightsTab.breakdown.rankPill',
+    partPill: 'weightsTab.breakdown.partPill',
+    formula: 'weightsTab.breakdown.formula',
+    formulaOverridden: 'weightsTab.breakdown.formulaOverridden',
+    cardRow: 'weightsTab.breakdown.cardRow',
+    partsRow: 'weightsTab.breakdown.partsRow',
+    none: 'weightsTab.breakdown.none',
+    math: 'weightsTab.breakdown.math',
+});
+const MathText = Object.freeze({
+    cost: 'weightsTab.breakdownMath.cost',
+    costPositive: 'weightsTab.breakdownMath.costPositive',
+    area: 'weightsTab.breakdownMath.area',
+    categoryMultiplier: 'weightsTab.breakdownMath.categoryMultiplier',
+    categoryFlat: 'weightsTab.breakdownMath.categoryFlat',
+    keywordFlat: 'weightsTab.breakdownMath.keywordFlat',
+    keywordMultiplier: 'weightsTab.breakdownMath.keywordMultiplier',
+    status: 'weightsTab.breakdownMath.status',
+    weight: 'weightsTab.breakdownMath.weight',
+    authored: 'weightsTab.breakdownMath.authored',
+    poise: 'weightsTab.breakdownMath.poise',
+    effectCount: 'weightsTab.breakdownMath.effectCount',
+    drawbackCount: 'weightsTab.breakdownMath.drawbackCount',
+    rawScore: 'weightsTab.breakdownMath.rawScore',
+    roundedSum: 'weightsTab.breakdownMath.roundedSum',
+    rarityDiscount: 'weightsTab.breakdownMath.rarityDiscount',
+    rarityCell: 'weightsTab.breakdownMath.rarityCell',
+    cp: 'weightsTab.breakdownMath.cp',
+    cpCell: 'weightsTab.breakdownMath.cpCell',
+    override: 'weightsTab.breakdownMath.override',
+});
 const DEFAULT_AREA_TAG = 'targeting:area';
 const SINGLE_TARGET_TAG = 'targeting:single';
 const TARGETING_TAG_PREFIXES = Object.freeze([
@@ -50,6 +82,14 @@ const SCHOOL_CAMPS = Object.freeze([
     'martial',
     'magic',
 ]);
+// The Card Basics fields that carry a weight chip, by the chip id's suffix.
+const PropertyField = Object.freeze({
+    rarity: 'rarity',
+    target: 'target',
+    cardClass: 'class',
+    type: 'type',
+    camp: 'camp',
+});
 const PillTone = Object.freeze({
     positive: 'pos',
     negative: 'neg',
@@ -60,19 +100,39 @@ const ChipTone = Object.freeze({
     negative: 'is-neg',
     zero: 'is-zero',
 });
+const BreakdownKind = Object.freeze({
+    card: 'card',
+    parts: 'parts',
+});
+const PartKey = Object.freeze({
+    sp: 'SP',
+    mp: 'MP',
+    damage: 'damage',
+    block: 'block',
+    effectCount: 'effect count',
+    drawbackCount: 'drawback count',
+});
+const AMOUNT_PARTS = new Set([
+    PartKey.damage,
+    PartKey.block,
+    'poise',
+]);
 const FIELD_SCORE_PREFIX = 'field-score-';
 const SCORE_PARTS_LIST_ID = 'score-parts-list';
 const CATEGORY_PART_PREFIX = 'category:';
 const ENEMY_TARGET = 'enemy';
 const ZERO_DELTA = '±0';
-const AMOUNT_PARTS = new Set([
-    'damage',
-    'block',
-    'poise',
-]);
+const MINUS_SIGN = '−';
+const PLUS_SIGN = '+';
+const ZERO_TEXT = '0';
 const MATH_ROW_BREAK = '\n    ';
 const TOTAL_ROW_CLASS = ' class="total"';
-const NO_PARTS_HTML = '<span class="studio-muted">None</span>';
+const MUTED_CLASS = 'studio-muted';
+const PART_PILL_CLASS = 'part-pill';
+const RANK_PILL_CLASS = 'part-pill rank-pill';
+const FEATURE_SCORE_CLASS = 'feature-score';
+const FEATURE_COUNT_CLASS = 'feature-count';
+const FEATURE_TOTAL_CLASS = 'feature-total';
 
 function rarityDiscount(rarity, scoringRef = state.scoring)
 {
@@ -116,9 +176,8 @@ function pillTone(value)
 function breakdownPill(text, value, title)
 {
     const titleText = EscapeHtml(title || '');
-    return `<span class="part-pill ${pillTone(value)}" title="${titleText}">${
-        EscapeHtml(text)
-    }</span>`;
+    const toneClass = `${PART_PILL_CLASS} ${pillTone(value)}`;
+    return `<span class="${toneClass}" title="${titleText}">${EscapeHtml(text)}</span>`;
 }
 
 function signedDelta(value)
@@ -133,18 +192,25 @@ function areaTagOf(scoring)
     return scoring.cardModel?.areaTag || DEFAULT_AREA_TAG;
 }
 
-function rarityScoreRow(sc)
+function rarityScoreRow(scored)
 {
-    const discount = rarityDiscount(sc.rarity);
+    const discount = rarityDiscount(scored.rarity);
     return {
-        field: 'rarity',
-        label: Capitalise(sc.rarity),
+        field: PropertyField.rarity,
+        label: Capitalise(scored.rarity),
         value: discount
             ? -discount
             : 0,
-        text: `−${discount}`,
-        title: `Rarity discount: CP = raw − ${discount}`,
+        text: `${MINUS_SIGN}${discount}`,
+        title: StudioText(BreakdownText.rarityTitle, { discount }),
     };
+}
+
+function targetLabel(target)
+{
+    return Object.hasOwn(TARGET_LABELS, target)
+        ? StudioText(TARGET_LABELS[target])
+        : Capitalise(target);
 }
 
 function targetScoreRow(def, face)
@@ -159,17 +225,51 @@ function targetScoreRow(def, face)
         );
         neutral.tags.push(SINGLE_TARGET_TAG);
     });
+    const titleKey = targetDelta
+        ? BreakdownText.targetChanged
+        : BreakdownText.targetSame;
     return {
-        field: 'target',
-        label: TARGET_LABELS[target] || Capitalise(target),
+        field: PropertyField.target,
+        label: targetLabel(target),
         count: isArea
             ? scoring.model?.ENEMIES ?? DEFAULT_AREA_ENEMIES
             : null,
         value: targetDelta,
         text: signedDelta(targetDelta),
-        title: targetDelta
-            ? 'Change against the same card hitting a single enemy'
-            : 'Scores the same as hitting a single enemy',
+        title: StudioText(titleKey),
+    };
+}
+
+function neutralizeClass(neutral)
+{
+    neutral.cls = NeutralChoice.cardClass;
+}
+
+function typeNeutralizer(categories)
+{
+    return neutral =>
+    {
+        neutral.type = NeutralChoice.type;
+        neutral.categories = [
+            ...categories.slice(0, -1),
+            NeutralChoice.type,
+        ];
+    };
+}
+
+function campNeutralizer(categories)
+{
+    return neutral =>
+    {
+        neutral.camp = NeutralChoice.camp;
+        neutral.magicShare = 0;
+        const otherCategories = categories.filter(category =>
+            !SCHOOL_CATEGORIES.includes(category)
+        );
+        neutral.categories = [
+            NeutralChoice.school,
+            ...otherCategories,
+        ];
     };
 }
 
@@ -180,50 +280,48 @@ function neutralProperties(face)
     const campLabel = categories
         .filter(category => SCHOOL_CAMPS.includes(category))
         .map(Capitalise)
-        .join(' + ');
+        .join(StudioText(BreakdownText.campSeparator));
     return [
-        ['class', Capitalise(face.cls), neutral =>
-        {
-            neutral.cls = NeutralChoice.cardClass;
-        }],
-        ['type', Capitalise(categories.at(-1)), neutral =>
-        {
-            neutral.type = NeutralChoice.type;
-            neutral.categories = [...categories.slice(0, -1), NeutralChoice.type];
-        }],
-        ['camp', campLabel, neutral =>
-        {
-            neutral.camp = NeutralChoice.camp;
-            neutral.magicShare = 0;
-            const otherCategories = categories.filter(category =>
-                !SCHOOL_CATEGORIES.includes(category)
-            );
-            neutral.categories = [NeutralChoice.school, ...otherCategories];
-        }],
+        [
+            PropertyField.cardClass,
+            Capitalise(face.cls),
+            neutralizeClass,
+        ],
+        [
+            PropertyField.type,
+            Capitalise(categories.at(-1)),
+            typeNeutralizer(categories),
+        ],
+        [
+            PropertyField.camp,
+            campLabel,
+            campNeutralizer(categories),
+        ],
     ];
 }
 
 function neutralPropertyRow(face, [field, label, neutralize])
 {
     const delta = rawScoreDelta(face, neutralize);
+    const titleKey = delta
+        ? BreakdownText.neutralChanged
+        : BreakdownText.noScoreEffect;
     return {
         field,
         label,
         value: delta,
         text: signedDelta(delta),
-        title: delta
-            ? 'Change against the neutral choice'
-            : NO_SCORE_EFFECT_TITLE,
+        title: StudioText(titleKey),
     };
 }
 
 // What each card property does to the score: one source for the Score Breakdown "Card" row and
 // the weight chips beside the Card Basics fields. count is the "×N" targets of an area card.
-function cardPropertyScores(def, sc)
+function cardPropertyScores(def, scored)
 {
-    const face = sc.face;
+    const face = scored.face;
     const rows = [
-        rarityScoreRow(sc),
+        rarityScoreRow(scored),
         targetScoreRow(def, face),
     ];
     for (const property of neutralProperties(face))
@@ -233,19 +331,38 @@ function cardPropertyScores(def, sc)
     return rows;
 }
 
-function cardBreakdownPills(def, sc, propertyScores = cardPropertyScores(def, sc))
+function propertyPillText(row)
+{
+    if (!row.count)
+    {
+        return StudioText(BreakdownText.pill, {
+            label: row.label,
+            score: row.text,
+        });
+    }
+    return StudioText(BreakdownText.pillCounted, {
+        label: row.label,
+        count: row.count,
+        score: row.text,
+    });
+}
+
+function cardBreakdownPills(def, scored, propertyScores = cardPropertyScores(def, scored))
 {
     const pills = propertyScores.map(row =>
+        breakdownPill(
+            propertyPillText(row),
+            row.value,
+            row.title,
+        )
+    );
+    if (scored.overridden)
     {
-        const countText = row.count
-            ? ` ×${row.count}`
-            : '';
-        return breakdownPill(`${row.label}${countText} ${row.text}`, row.value, row.title);
-    });
-    if (sc.overridden)
-    {
-        const text = `Override → ${RankName(sc.rank)} / CP ${sc.cp}`;
-        pills.push(breakdownPill(text, null, "A scoring override sets this card's rank or CP"));
+        const text = StudioText(BreakdownText.override, {
+            rank: RankName(scored.rank),
+            cp: scored.cp,
+        });
+        pills.push(breakdownPill(text, null, StudioText(BreakdownText.overrideTitle)));
     }
     return pills.join('');
 }
@@ -261,8 +378,15 @@ function chipTone(value)
         : ChipTone.zero;
 }
 
+function fieldChipCountHtml(row)
+{
+    return row.count
+        ? `<span class="${FEATURE_COUNT_CLASS}">×${EscapeHtml(row.count)}</span>`
+        : '';
+}
+
 // Weight chips beside Rarity, Target, Camp, Card Type and Class, in the cost chips' style.
-function renderFieldChips(def, sc, propertyScores = cardPropertyScores(def, sc))
+function renderFieldChips(def, scored, propertyScores = cardPropertyScores(def, scored))
 {
     for (const row of propertyScores)
     {
@@ -271,88 +395,119 @@ function renderFieldChips(def, sc, propertyScores = cardPropertyScores(def, sc))
         {
             continue;
         }
-        const countHtml = row.count
-            ? `<span class="feature-count">×${EscapeHtml(row.count)}</span>`
-            : '';
-        chipElement.className = `feature-score ${chipTone(row.value)}`;
-        chipElement.title = `${row.label}: ${row.text}. ${row.title}`;
-        chipElement.innerHTML = `${countHtml}<span class="feature-total">${
-            EscapeHtml(row.text)
-        }</span>`;
+        chipElement.className = `${FEATURE_SCORE_CLASS} ${chipTone(row.value)}`;
+        chipElement.title = StudioText(BreakdownText.chipTitle, {
+            label: row.label,
+            score: row.text,
+            title: row.title,
+        });
+        const totalHtml = `<span class="${FEATURE_TOTAL_CLASS}">${EscapeHtml(row.text)}</span>`;
+        chipElement.innerHTML = `${fieldChipCountHtml(row)}${totalHtml}`;
     }
 }
 
-function rankPillHtml(def, sc)
+function wasRankText(def, scored)
 {
     const baseRank = state.baselineRanks[def.id];
-    const shifted = baseRank !== undefined && baseRank !== sc.rank;
-    const wasTitle = shifted
-        ? ` (was ${RankName(baseRank)})`
+    const shifted = baseRank !== undefined && baseRank !== scored.rank;
+    return shifted
+        ? StudioText(BreakdownText.wasRank, { rank: RankName(baseRank) })
         : '';
-    const wasText = shifted
-        ? ` (was ${EscapeHtml(RankName(baseRank))})`
-        : '';
-    const rankTitle = EscapeHtml(`${ActForRank(sc.rank)}${wasTitle}`);
-    const rank = `Rank: ${EscapeHtml(RankName(sc.rank))} (CP ${EscapeHtml(sc.cp)})`;
-    return `<span class="part-pill rank-pill" title="${rankTitle}">${rank}${wasText}</span>`;
 }
 
-function partPillsHtml(sc)
+function rankPillHtml(def, scored)
 {
-    return Object.entries(sc.parts || {})
+    const wasText = wasRankText(def, scored);
+    const rankTitle = EscapeHtml(`${ActForRank(scored.rank)}${wasText}`);
+    const rank = StudioText(BreakdownText.rankPill, {
+        rank: RankName(scored.rank),
+        cp: scored.cp,
+    });
+    const pillText = EscapeHtml(`${rank}${wasText}`);
+    return `<span class="${RANK_PILL_CLASS}" title="${rankTitle}">${pillText}</span>`;
+}
+
+function partPillsHtml(scored)
+{
+    return Object.entries(scored.parts || {})
         .map(([key, value]) =>
         {
             const title = FeatureTitleText(DescribePartKey(key));
-            return breakdownPill(`${key}: ${FormatScore(value)}`, RoundedScore(value), title);
+            const text = StudioText(BreakdownText.partPill, {
+                part: key,
+                score: FormatScore(value),
+            });
+            return breakdownPill(text, RoundedScore(value), title);
         })
         .join('');
 }
 
-function cpFormulaText(sc)
+function cpFormulaText(scored)
 {
-    const discount = rarityDiscount(sc.rarity);
-    const raw = ScoreCard(sc.face, state.scoring).raw;
+    const discount = rarityDiscount(scored.rarity);
+    const raw = ScoreCard(scored.face, state.scoring).raw;
     const baseCp = raw - discount;
-    const baseRank = RankName(RankOf(baseCp, state.scoring));
-    const overrideText = sc.overridden
-        ? `; override → CP ${sc.cp}, ${RankName(sc.rank)}`
-        : '';
-    return `Raw ${raw} − rarity ${discount} = CP ${baseCp} → ${baseRank}${overrideText}`;
+    const tokens = {
+        raw,
+        discount,
+        cp: baseCp,
+        rank: RankName(RankOf(baseCp, state.scoring)),
+        overrideCp: scored.cp,
+        overrideRank: RankName(scored.rank),
+    };
+    const key = scored.overridden
+        ? BreakdownText.formulaOverridden
+        : BreakdownText.formula;
+    return StudioText(key, tokens);
 }
 
-function breakdownRowHtml(kind, label, pillsHtml)
+function breakdownRowHtml(kind, labelKey, pillsHtml)
 {
+    const label = EscapeHtml(StudioText(labelKey));
     const labelHtml = `<span class="breakdown-label">${label}</span>`;
     return `<div class="breakdown-row" data-breakdown="${kind}">${labelHtml}${pillsHtml}</div>`;
 }
 
-export function RenderScoreParts(def, sc)
+function noPartsHtml()
+{
+    return `<span class="${MUTED_CLASS}">${EscapeHtml(StudioText(BreakdownText.none))}</span>`;
+}
+
+export function RenderScoreParts(def, scored)
 {
     const partsElement = document.getElementById(SCORE_PARTS_LIST_ID);
-    const propertyScores = cardPropertyScores(def, sc);
-    renderFieldChips(def, sc, propertyScores);
-    const cardPills = cardBreakdownPills(def, sc, propertyScores);
-    const partPills = partPillsHtml(sc) || NO_PARTS_HTML;
+    const propertyScores = cardPropertyScores(def, scored);
+    renderFieldChips(def, scored, propertyScores);
+    const cardPills = cardBreakdownPills(def, scored, propertyScores);
+    const partPills = partPillsHtml(scored) || noPartsHtml();
+    const mathLabel = EscapeHtml(StudioText(BreakdownText.math));
+    const formula = EscapeHtml(cpFormulaText(scored));
     partsElement.innerHTML = `
-    ${rankPillHtml(def, sc)}
-    ${breakdownRowHtml('card', 'Card', cardPills)}
-    ${breakdownRowHtml('parts', 'Parts', partPills)}
-    <div class="breakdown-formula" id="breakdown-formula">${EscapeHtml(cpFormulaText(sc))}</div>
-    <details class="breakdown-math"><summary>Math</summary>${scoreMathTableHtml(sc)}</details>`;
+    ${rankPillHtml(def, scored)}
+    ${breakdownRowHtml(BreakdownKind.card, BreakdownText.cardRow, cardPills)}
+    ${breakdownRowHtml(BreakdownKind.parts, BreakdownText.partsRow, partPills)}
+    <div class="breakdown-formula" id="breakdown-formula">${formula}</div>
+    <details class="breakdown-math"><summary>${mathLabel}</summary>${
+        scoreMathTableHtml(scored)
+    }</details>`;
 }
 
 function costFormula(face, cost, unit)
 {
-    const positiveNote = cost.multiplier === true
-        ? ' × positive score'
-        : '';
-    return `${face[unit.toLowerCase()]} ${unit} × ${cost.weight}${positiveNote}`;
+    const key = cost.multiplier === true
+        ? MathText.costPositive
+        : MathText.cost;
+    return StudioText(key, {
+        amount: face[unit.toLowerCase()],
+        unit,
+        weight: cost.weight,
+    });
 }
 
 function areaNote(area)
 {
     return area > 1
-        ? ` × ${area} AoE`
+        ? StudioText(MathText.area, { count: area })
         : '';
 }
 
@@ -360,9 +515,20 @@ function categoryFormula(scoring, key)
 {
     const category = key.slice(CATEGORY_PART_PREFIX.length);
     const weight = scoring.categories?.[category];
-    return weight?.multiplier
-        ? `×${weight.weight} of positive score`
-        : `${Capitalise(category)} flat`;
+    if (weight?.multiplier)
+    {
+        return StudioText(MathText.categoryMultiplier, { weight: weight.weight });
+    }
+    return StudioText(MathText.categoryFlat, { category: Capitalise(category) });
+}
+
+function keywordFormula(keyword)
+{
+    if (keyword.flat !== undefined)
+    {
+        return StudioText(MathText.keywordFlat, { value: keyword.flat });
+    }
+    return StudioText(MathText.keywordMultiplier, { value: keyword.multiplier });
 }
 
 function featureFormula(scoring, key, area)
@@ -370,145 +536,181 @@ function featureFormula(scoring, key, area)
     const keyword = scoring.keywords?.[key];
     if (keyword)
     {
-        return keyword.flat !== undefined
-            ? `flat ${keyword.flat}`
-            : `×${keyword.multiplier}`;
+        return keywordFormula(keyword);
     }
     const status = scoring.statuses?.[key];
-    if (status)
+    if (!status)
     {
-        const statusArea = status.target === ENEMY_TARGET
-            ? areaNote(area)
-            : '';
-        return `status over ${scoring.model?.R || DEFAULT_STATUS_ROUNDS}R${statusArea}`;
+        return StudioText(MathText.weight);
     }
-    return 'weight';
+    const statusArea = status.target === ENEMY_TARGET
+        ? areaNote(area)
+        : '';
+    return StudioText(MathText.status, {
+        rounds: scoring.model?.R || DEFAULT_STATUS_ROUNDS,
+        area: statusArea,
+    });
+}
+
+// Damage and Block print the final amount, the authored one and the weight per unit.
+function authoredFormula(finalAmount, authored, effectWeight, area)
+{
+    return StudioText(MathText.authored, {
+        final: finalAmount,
+        authored,
+        weight: effectWeight.weight,
+        per: effectWeight.per,
+        area,
+    });
 }
 
 function amountFormula(face, scoring, key, area)
 {
     const effects = scoring.effects;
-    if (key === 'damage')
+    if (key === PartKey.damage)
     {
         const authored = face._meta?.authoredDmg ?? face.dmg;
-        const weight = `${effects.damage.weight}/${effects.damage.per}`;
-        return `${face.dmg} final (authored ${authored}) × ${weight}${areaNote(area)}`;
+        return authoredFormula(face.dmg, authored, effects.damage, areaNote(area));
     }
-    if (key === 'block')
+    if (key === PartKey.block)
     {
         const authored = face._meta?.authoredBlk ?? face.blk;
-        const weight = `${effects.block.weight}/${effects.block.per}`;
-        return `${face.blk} final (authored ${authored}) × ${weight}`;
+        return authoredFormula(face.blk, authored, effects.block, '');
     }
-    const weight = `${effects.poiseDamage.weight}/${effects.poiseDamage.per}`;
-    return `${face.poise} Poise × ${weight}${areaNote(area)}`;
+    return StudioText(MathText.poise, {
+        amount: face.poise,
+        weight: effects.poiseDamage.weight,
+        per: effects.poiseDamage.per,
+        area: areaNote(area),
+    });
+}
+
+function countRuleFormula(scoring, key)
+{
+    if (key === PartKey.effectCount)
+    {
+        const weight = scoring.effectCount?.weight ?? COUNT_RULE_FALLBACKS.effectCount;
+        return StudioText(MathText.effectCount, { weight });
+    }
+    const weight = scoring.drawbackCount?.weight ?? COUNT_RULE_FALLBACKS.drawbackCount;
+    return StudioText(MathText.drawbackCount, { weight });
 }
 
 // The formula behind one score part, as the Math table prints it.
-function partFormula(sc, key, area)
+function partFormula(scored, key, area)
 {
     const scoring = state.scoring;
-    if (key === 'SP')
+    if (key === PartKey.sp)
     {
-        return costFormula(sc.face, scoring.costs.sp, 'SP');
+        return costFormula(scored.face, scoring.costs.sp, PartKey.sp);
     }
-    if (key === 'MP')
+    if (key === PartKey.mp)
     {
-        return costFormula(sc.face, scoring.costs.mp, 'MP');
+        return costFormula(scored.face, scoring.costs.mp, PartKey.mp);
     }
     if (AMOUNT_PARTS.has(key))
     {
-        return amountFormula(sc.face, scoring, key, area);
+        return amountFormula(scored.face, scoring, key, area);
     }
     if (key.startsWith(CATEGORY_PART_PREFIX))
     {
         return categoryFormula(scoring, key);
     }
-    if (key === 'effect count')
+    if (key === PartKey.effectCount || key === PartKey.drawbackCount)
     {
-        const weight = scoring.effectCount?.weight ?? COUNT_RULE_FALLBACKS.effectCount;
-        return `multi-effect bonus (+${weight}/extra)`;
-    }
-    if (key === 'drawback count')
-    {
-        const weight = scoring.drawbackCount?.weight ?? COUNT_RULE_FALLBACKS.drawbackCount;
-        return `drawback cost (${weight}/drawback)`;
+        return countRuleFormula(scoring, key);
     }
     return featureFormula(scoring, key, area);
 }
 
-function mathRowHtml(sc, key, value, area)
+function mathRowHtml(scored, key, value, area)
 {
     const rounded = RoundedScore(SafeNum(value, 0));
     const tone = rounded >= 0
         ? PillTone.positive
         : PillTone.negative;
     const sign = rounded > 0
-        ? '+'
+        ? PLUS_SIGN
         : '';
-    const formula = EscapeHtml(partFormula(sc, key, area));
+    const formula = EscapeHtml(partFormula(scored, key, area));
     return `<tr><td>${EscapeHtml(key)}</td><td class="formula">${formula}</td>`
         + `<td class="num ${tone}">${sign}${EscapeHtml(rounded)}</td></tr>`;
 }
 
-function mathAreaCount(sc)
+function mathAreaCount(scored)
 {
     const scoring = state.scoring;
-    const isArea = (sc.face.tags || []).includes(areaTagOf(scoring));
+    const isArea = (scored.face.tags || []).includes(areaTagOf(scoring));
     return isArea
         ? (scoring.model?.ENEMIES || DEFAULT_AREA_ENEMIES)
         : 1;
 }
 
 // valueCell is the value cell's class attribute value, quotes included, then the value.
-function mathTotalRowHtml(rowClass, label, formula, valueCell)
+function mathTotalRowHtml(rowClass, labelKey, formula, valueCell)
 {
-    const cells = `<td>${label}</td><td class="formula">${formula}</td><td class=${valueCell}</td>`;
+    const label = EscapeHtml(StudioText(labelKey));
+    const formulaHtml = EscapeHtml(formula);
+    const cells = `<td>${label}</td><td class="formula">${formulaHtml}</td>`
+        + `<td class=${valueCell}</td>`;
     return `<tr${rowClass}>${cells}</tr>`;
 }
 
-function mathTotalsHtml(sc, discount)
+function cpCellText(scored)
+{
+    const override = scored.overridden
+        ? StudioText(MathText.override)
+        : '';
+    return StudioText(MathText.cpCell, {
+        rank: RankName(scored.rank),
+        act: ActForRank(scored.rank),
+        override,
+    });
+}
+
+function mathTotalsHtml(scored, discount)
 {
     const discountText = discount
-        ? `−${EscapeHtml(discount)}`
-        : '0';
-    const overrideNote = sc.overridden
-        ? ' (override)'
-        : '';
-    const rank = EscapeHtml(RankName(sc.rank));
-    const act = EscapeHtml(ActForRank(sc.rank));
-    const rarityText = `${EscapeHtml(sc.rarity)} (−${EscapeHtml(discount)})`;
+        ? `${MINUS_SIGN}${EscapeHtml(discount)}`
+        : ZERO_TEXT;
+    const rarityText = StudioText(MathText.rarityCell, {
+        rarity: scored.rarity,
+        discount,
+    });
     return [
         mathTotalRowHtml(
             TOTAL_ROW_CLASS,
-            'Raw score',
-            'rounded sum',
-            `"num">${EscapeHtml(sc.raw)}`,
+            MathText.rawScore,
+            StudioText(MathText.roundedSum),
+            `"num">${EscapeHtml(scored.raw)}`,
         ),
-        mathTotalRowHtml('', 'Rarity discount', rarityText, `"num neg">${discountText}`),
+        mathTotalRowHtml(
+            '',
+            MathText.rarityDiscount,
+            rarityText,
+            `"num neg">${discountText}`,
+        ),
         mathTotalRowHtml(
             TOTAL_ROW_CLASS,
-            'Combat Power (CP)',
-            `${rank} · ${act}${overrideNote}`,
-            `"num">${EscapeHtml(sc.cp)}`,
+            MathText.cp,
+            cpCellText(scored),
+            `"num">${EscapeHtml(scored.cp)}`,
         ),
     ].join(MATH_ROW_BREAK);
 }
 
 // Every scoring term with the formula behind it, then raw score, rarity discount and CP.
-function scoreMathTableHtml(sc)
+function scoreMathTableHtml(scored)
 {
     const scoring = state.scoring;
-    const area = mathAreaCount(sc);
-    const discount = SafeNum(
-        scoring.rarity?.discount?.[sc.rarity] ?? scoring.items?.rarityDiscount?.[sc.rarity],
-        0,
-    );
-    const rowsHtml = Object.entries(sc.parts || {})
-        .map(([key, value]) => mathRowHtml(sc, key, value, area))
+    const area = mathAreaCount(scored);
+    const ownDiscount = scoring.rarity?.discount?.[scored.rarity];
+    const discount = SafeNum(ownDiscount ?? scoring.items?.rarityDiscount?.[scored.rarity], 0);
+    const rowsHtml = Object.entries(scored.parts || {})
+        .map(([key, value]) => mathRowHtml(scored, key, value, area))
         .join('');
     return `<table class="score-math-table"><tbody>
     ${rowsHtml}
-    ${mathTotalsHtml(sc, discount)}
+    ${mathTotalsHtml(scored, discount)}
   </tbody></table>`;
 }
