@@ -8354,6 +8354,8 @@
       "tests": {
         "Core Invulnerability blocks damage: ${plantCase.id}": true,
         "Core previews quote 0 HP against an Invulnerability holder, as the engine resolves": true,
+        "Core previews spend one prevention stack per action across hit-by-hit calls": true,
+        "Core intent forecast shows 0 HP lost against an invulnerable player": true,
         "Core prevention per action: ${plantCase.id}": true,
         "Core Counter and prevention: ${counterCase.id}": true
       }
@@ -11096,8 +11098,11 @@
         "a portable feature keeps its JSON runtime rules": true,
         "modifier rules read as plain sentences with quantity words": true,
         "Core wording comes from a coreStatus part, and only a feature with one is reworded": true,
-        "a turn-start loss in the wording is the loss the rule takes": true,
-        "Core wording in a fight follows the coreStatus parts": true
+        "Core wording fills its multiplier and loss from the run rules": true,
+        "Core wording in a fight follows the coreStatus parts": true,
+        "Precision loses the stacks its own feature value names, and play takes that many": true,
+        "Persistent stacks stay through the turn-start loss of any status": true,
+        "the lifecycle wording names the run decay amount for a shared-clock status": true
       }
     },
     "tests/feature-modules.test.mjs": {
@@ -15311,7 +15316,7 @@
       "$note": "Core 2 Precision stacks (owner decision, 2026-10-31): Precision = 1 + statMix + stacks; Evasion = 8 + DEX + 2 per Evade stack;",
       "on": true,
       "tests": {
-        "constants live in the editable accuracy block of mechanics.json": true,
+        "accuracy constants live in mechanics.json; the loss lives in precision.json": true,
         "Precision = 1 + statMix + stacks and Evasion = 8 + DEX + 2 per Evade stack": true,
         "an offensive stance entry grants exactly one stack; preview equals live": true,
         "Precision loses 3 per owner turn start (5 -> 2 -> 0, 2 -> 0), floored at 0, once per turn, not at turn end": true,
@@ -17557,8 +17562,7 @@
         "studio save: a draft whose templates differ from the saved file asks before it applies": true,
         "studio save: a failed save gives a plain message, and the full detail": true,
         "studio save: an edit made while a save is in flight stays Draft and is sent next time": true,
-        "studio save: deleting a saved card back to the game baseline still counts as unsaved": true,
-        "studio save: Revert to in-game is stored as a draft, so a reload keeps it": true
+        "studio save: deleting a saved card back to the game baseline still counts as unsaved": true
       }
     },
     "tests/score-studio-selection.test.mjs": {
@@ -17600,8 +17604,17 @@
         "a gallery re-render keeps focus on the tile with the same id": true,
         "focus inside a tile returns to the same part; a removed tile moves focus to a named control": true,
         "every writer of the active card and item goes through the two setters": true,
-        "no silent first-card fallback in the inspectors, the preview, undo or revert": true,
-        "edit bursts end on entity change and view state stays out of snapshots, the draft and bundles": true
+        "view state stays out of the tools modal bundles": true
+      }
+    },
+    "tests/score-studio-source-contracts.test.mjs": {
+      "category": "tooling",
+      "$note": "Score Studio source-text pins, read from tests/fixtures/score-studio-source-contracts.json.",
+      "on": true,
+      "tests": {
+        "the Score Studio module manifest names distinct files that exist": true,
+        "every source contract has an id, a pattern, a reason and one bound": true,
+        "score studio source contract: ${contract.id}": true
       }
     },
     "tests/score-studio-studio-save.test.mjs": {
