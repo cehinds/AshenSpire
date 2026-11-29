@@ -1,5 +1,6 @@
 import * as ProfileCombat from './gameProfileCombat.js';
 import * as Damage from './combatDamagePreview.js';
+import { PreviewHitBlocked } from './previewPrevention.js';
 import * as Actions from './actions.js';
 import * as Matchups from './combatMatchups.js';
 import * as Tactics from './combatCardTactics.js';
@@ -97,6 +98,7 @@ function advanceThroughEarlierEnemies(ctx, source, prepared, ownMoves = []) {
       // from a carrier of its own: the stance and its entry grants (Precision, Evade) are in place before the hit, and the hit's own carrier then finds
       // the enemy already in that stance, so it carries the matching-stance bonus. A head was presented earlier (its stance is already on the enemy).
       if (followUp) ProfileCombat.setProfileStance(ctx, other, Tactics.enemyMoveCarrier(other, move, moveId, ctx));
+      prepared.prevention = null; // each move is its own action: it meets prevention afresh
       prepared.attackerSource = null; // each move meets a fresh copy of its enemy, with the stance and buffs the moves before it left
       if (damage != null) Damage.previewDamageHits(ctx, other, prepared.defender, damage, carrier.tags, carrier, Math.max(0, Math.floor(hits ?? 1)), prepared);
       ProfileCombat.setProfileStance(ctx, other, carrier);
@@ -178,6 +180,30 @@ function PoiseLabelled(poise) {
   return { ...poise, label };
 }
 
+// The forecast row after a hit Invulnerability or Decoy blocks (no HP lost, none landed), or null.
+// Each row keeps its own verdict, so a per-action block covers that row's later hits only.
+function blockedHitRow(ctx, source, state, carrier, amount, targetKey)
+{
+  const target = structuredClone(state.target);
+  const memo = { prevention: state.prevention };
+  const blocked = PreviewHitBlocked(memo, target, ctx, {
+    source,
+    attacker: state.attacker || source,
+    carrier,
+    amount,
+  });
+  if (!blocked)
+  {
+    return null;
+  }
+  return {
+    ...state,
+    target,
+    key: targetKey(target),
+    prevention: memo.prevention,
+  };
+}
+
 function damageBounds(combat, enemy, move, base, hits, neutral, action = null, own = null) {
   const { ctx, player, source } = detached(combat, enemy, neutral);
   const effect = move.effects?.find(row => row.op === 'damage');
@@ -226,6 +252,12 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
         const hitCarrier = hit > 0
           ? ProfileCombat.StripFlatBreakCarrier(carrier)
           : carrier;
+        const blocked = blockedHitRow(ctx, source, state, hitCarrier, base, targetKey);
+        if (blocked)
+        {
+          add(blocked);
+          continue;
+        }
         const receipt = ProfileCombat.profileDamageReceipt(
           ctx,
           state.attacker || source,
@@ -238,7 +270,17 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
         Damage.applyReceiptToPreviewTarget(ctx, landed, receipt, state.attacker || source);
         const attacker = Damage.cloneDetachedAttacker(state.attacker);
         Damage.PreviewHitReturns(ctx, attacker, landed, receipt, carrier);
-        add({ attacker, target: landed, key: targetKey(landed) + `|${attacker?.hp}|${attacker?.combatStance}|${attacker?.persistentPoise?.value}|${JSON.stringify(attacker?.statuses)}`, loss: state.loss + receipt.hpLoss, landed: state.landed + 1, probability: state.probability * receipt.hitChance });
+        const attackerKey = `|${attacker?.hp}|${attacker?.combatStance}`
+          + `|${attacker?.persistentPoise?.value}|${JSON.stringify(attacker?.statuses)}`;
+        add({
+          attacker,
+          target: landed,
+          key: targetKey(landed) + attackerKey,
+          loss: state.loss + receipt.hpLoss,
+          landed: state.landed + 1,
+          probability: state.probability * receipt.hitChance,
+          prevention: state.prevention,
+        });
         // A hit Evade cancels spends one stack, so the next hit of the same move meets one stack fewer, as live does.
         const missed = receipt.evaded ? structuredClone(state.target) : state.target;
         if (receipt.evaded) Damage.SpendPreviewEvade(missed);
