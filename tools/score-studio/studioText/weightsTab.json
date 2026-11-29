@@ -150,5 +150,11 @@
     "ranged": "Bow / Crossbow = {points}",
     "conditionFactor": "Trait worth {worth} pts with @stance = {points}",
     "attributeBudget": "+1 flat attribute on armour trims {cost} pts from its Poise / ratings pool"
+  },
+  "descriptionGaps": {
+    "$note": "The line under the weight list counting scoring tags with no description.",
+    "one": "{count} tag has no description",
+    "many": "{count} tags have no description",
+    "none": "Every tag has a description"
   }
 }

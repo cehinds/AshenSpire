@@ -5,14 +5,11 @@ import { EscapeHtml } from './studioCore.js';
 import { DescribeFeature, WireInfoButtons } from './featureText.js';
 import { ComputeShiftCount } from './cardGallery.js';
 import { BuildWeightGroups } from './weightRows.js';
-import {
-    StagedScoring,
-    UpdateWeightsToolbar,
-    WithScoring,
-} from './weightStaging.js';
+import { StagedScoring, UpdateWeightsToolbar, WithScoring } from './weightStaging.js';
 import { BuildWeightRow } from './weightRow.js';
 import { RenderNamingLimitGroup } from './namingLimitGroup.js';
 import { RememberSection } from './sections.js';
+import { StudioText } from '../studioText.js';
 
 const SEARCH_ID = 'weights-search';
 const GROUP_FILTER_ID = 'weights-group-filter';
@@ -25,6 +22,11 @@ const ROW_SELECTOR = '.weight-row';
 const SCORING_NOTE_PREFIX = '$';
 const INPUT_EVENT = 'input';
 const CHANGE_EVENT = 'change';
+const GapsText = Object.freeze({
+    one: 'weightsTab.descriptionGaps.one',
+    many: 'weightsTab.descriptionGaps.many',
+    none: 'weightsTab.descriptionGaps.none',
+});
 
 // The groups as the applied config has them (to mark pending rows) and as Apply would make them
 // (what rows show).
@@ -52,12 +54,15 @@ function renderDescriptionGaps()
     const missing = Object.keys(state.scoring.tags || {})
         .filter((key) => key[0] !== SCORING_NOTE_PREFIX && DescribeFeature('tag', key).missing)
         .length;
-    const tagsHave = missing === 1
-        ? ' has'
-        : 's have';
-    gaps.textContent = missing
-        ? `${missing} tag${tagsHave} no description`
-        : 'Every tag has a description';
+    if (!missing)
+    {
+        gaps.textContent = StudioText(GapsText.none);
+        return;
+    }
+    const key = missing === 1
+        ? GapsText.one
+        : GapsText.many;
+    gaps.textContent = StudioText(key, { count: missing });
 }
 
 function renderWeightGroupCard(group, rows, appliedGroups)
@@ -119,7 +124,7 @@ export function RenderWeights({ shifts = true } = {})
     }
 }
 
-/** The Weights search box and group filter re-render the rows. */
+// The Weights search box and group filter re-render the rows.
 export function Wire()
 {
     document.getElementById(SEARCH_ID).addEventListener(INPUT_EVENT, RenderWeights);
