@@ -6,10 +6,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { FillTemplate, LoadTestFixture } from './helpers/testFixture.mjs';
 
 const FIXTURE = LoadTestFixture('ci-stage-placement.json');
-const WORKFLOW_FOLDER = new URL(FIXTURE.workflowFolder, import.meta.url);
+const WORKFLOW_FOLDER = fileURLToPath(new URL(FIXTURE.workflowFolder, import.meta.url));
 const JOB_HEADER = new RegExp(FIXTURE.jobHeader, 'gm');
 const WINDOWS_LINE_END = /\r\n/g;
 const LINE_END = '\n';
@@ -18,7 +20,7 @@ const NEEDS_SEPARATOR = ',';
 
 function readWorkflow(fileName)
 {
-    const text = readFileSync(new URL(fileName, WORKFLOW_FOLDER), 'utf8');
+    const text = readFileSync(join(WORKFLOW_FOLDER, fileName), 'utf8');
     return text.replace(WINDOWS_LINE_END, LINE_END);
 }
 
