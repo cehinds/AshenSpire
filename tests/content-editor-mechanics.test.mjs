@@ -482,3 +482,16 @@ test('a feature may need one from another family; its own unsaved edit counts on
     const alone = catalogInputs(ownFeatures);
     assert.notDeepEqual(FeatureFieldProblems(edited, alone), []);
 });
+
+test('a quantity setting picks from the methods.json quantities', () =>
+{
+    const source = RULES_FIELD.paramInputs.quantity.from;
+    const store = storeWith({ [source.file]: METHODS });
+    const options = SourceOptions(source, {
+        store,
+        sections: [],
+        entryValue: {},
+    });
+    assert.deepEqual(options, Object.keys(METHODS.quantities));
+    assert.ok(options.every((option) => METHODS.quantities[option]));
+});

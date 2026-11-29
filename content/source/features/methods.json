@@ -192,7 +192,6 @@
     }
   },
   "quantities": {
-    "$note": "The numbers a modifier method can change, with the words its rule sentence uses.",
     "damageDealt": "attack damage dealt",
     "damageTaken": "attack damage taken",
     "attackRating": "attack rating",

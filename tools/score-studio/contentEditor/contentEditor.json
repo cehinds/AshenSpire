@@ -133,6 +133,13 @@
                 "path": "entities"
               }
             },
+            "quantity": {
+              "type": "select",
+              "from": {
+                "file": "content/source/features/methods.json",
+                "path": "quantities"
+              }
+            },
             "modelField": {
               "type": "select",
               "from": {
