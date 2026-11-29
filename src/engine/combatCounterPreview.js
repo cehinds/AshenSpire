@@ -21,6 +21,7 @@ import {
 import { counterStackCount } from './guardStacks.js';
 import { FixCoreCounterStacks } from '../model/fixCoreMechanics.js';
 import { EnemyMoveOf } from '../model/enemyMoveSet.js';
+import { enemyMoveDamage } from '../model/state.js';
 
 /** Forecasts a Counter from a revealed attack, using its committed move on detached combatants. */
 export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected = null, baseHp = 0)
@@ -61,6 +62,8 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
         ctx,
     );
     const carrier = enemyMoveCarrier(enemy, move, intent.moveId, ctx);
+    // Live plays the move's current damage (enemyMoveActions), so the return is priced from it too.
+    const moveDamage = enemyMoveDamage(enemy, move);
     // Price against the defender after the card's immediate defense and stance entry.
     const base = projected || ctx.player;
     const spell = card && isSpellCounter(card);
@@ -105,7 +108,7 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
             view.previewCtx,
             view.attacker,
             state.defender,
-            enemy.intent.damage,
+            moveDamage,
             carrier,
         ).damageReceipt?.hits?.[0]?.incoming ?? 0;
         // Card-stack rule (same predicate as counterReturnForReceipt): a hit answers only while stacks are held and it has incoming damage; each answered hit spends consumePerHit.
@@ -126,7 +129,7 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
             ctx,
             enemy,
             defender,
-            enemy.intent.damage,
+            moveDamage,
             carrier.tags || [],
             carrier,
             1,

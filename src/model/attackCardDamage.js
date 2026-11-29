@@ -198,22 +198,17 @@ function projectFaces(card, configs, tags, school) {
  * makes Strike magical). Magic-ness is all the projection reads, so one
  * representative school per side is enough.
  */
-function profileSchools(bundle) {
-  const schools = new Map();
-  // Malformed tables are validate.js's to name; this reads only what is well formed.
-  const list = (value) => (Array.isArray(value) ? value : []);
-  const profiles = list(bundle.equipment?.basicCardProfiles);
-  const add = (cardId, profile) => {
-    if (!cardId || typeof profile?.damageSchool !== 'string') return;
-    if (!schools.has(cardId)) schools.set(cardId, []);
-    schools.get(cardId).push(profile.damageSchool);
-  };
+// Malformed tables are validate.js's to name; this reads only what is well formed.
+const listOf = (value) => (Array.isArray(value) ? value : []);
+
+function addEquipmentSchools(equipment, add) {
+  const profiles = listOf(equipment?.basicCardProfiles);
   for (const profile of profiles) add(profile.baseCardId, profile);
   // A weapon package deals its priority cards under a profile too — the ref's
   // own, else the package's filler (model/loadout.js WeaponCardPackageModel) —
   // so a staff listing a card there makes that card magical as well.
   const byId = new Map(profiles.map((profile) => [profile?.id, profile]));
-  for (const piece of list(bundle.equipment?.armaments)) {
+  for (const piece of listOf(equipment?.armaments)) {
     const pack = piece?.weaponCardPackage;
     if (!pack || typeof pack !== 'object' || !Array.isArray(pack.priorityAttackRefs)) continue;
     const filler = pack.fillerAttackProfileId;
@@ -222,6 +217,21 @@ function profileSchools(bundle) {
       add(ref?.cardId, byId.get(ref?.profileId || filler));
     }
   }
+}
+
+function profileSchools(bundle) {
+  const schools = new Map();
+  const add = (cardId, profile) => {
+    if (!cardId || typeof profile?.damageSchool !== 'string') return;
+    if (!schools.has(cardId)) schools.set(cardId, []);
+    schools.get(cardId).push(profile.damageSchool);
+  };
+  // A card table built for another game's equipment (the legacy cards) is also dealt by it.
+  const tables = [
+    bundle.equipment,
+    ...listOf(bundle.dealingEquipment),
+  ];
+  for (const equipment of tables) addEquipmentSchools(equipment, add);
   return schools;
 }
 

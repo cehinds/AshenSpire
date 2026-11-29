@@ -17,6 +17,9 @@ import { profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
 import { previewDamageHits } from '../src/engine/combatDamagePreview.js';
 import { applyAttackDamage } from '../src/engine/actions.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
+import { FixCoreFactorRules } from './helpers/mech-a.mjs';
+// Owner 2026-11-28 ships the same-stance factor neutral; the 18-incoming fights set it.
+const SAME_STANCE_FACTORS = ['sameStance'];
 
 const unlocks = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
 const settle = combat => { while (combat.pendingReaction) dispatch(combat, { type: 'chooseReaction', offerId: combat.pendingReaction.id, optionId: null }); };
@@ -49,14 +52,18 @@ const pierceRegistries = (damage, hits) => Object.freeze({ ...baseRegistries, en
   } } });
 
 // Owner ruling 2026-11-28: damage is 1:1, so the move is authored at the hit's own `damage`.
-function enemyPierce({ damage, hits, block, poise, legacyPoise = false }) { return enemyHit(pierceRegistries(damage, hits), { hits, block, poise, legacyPoise }); }
-function enemyHit(regs, { hits, block, poise, legacyPoise = false }) {
+function enemyPierce({ damage, hits, block, poise, legacyPoise = false, factors = [] })
+{
+  return enemyHit(pierceRegistries(damage, hits), { hits, block, poise, legacyPoise, factors });
+}
+function enemyHit(regs, { hits, block, poise, legacyPoise = false, factors = [] }) {
   const run = createRunState({ registries: regs, classId: 'reaver', seed: 511, profileMeta: unlocks });
   const combat = createRunCombat({ registries: regs, run, rng: createRng(511), enemyIds: ['wanderingSoldier'] });
   if (legacyPoise) {
     combat.fixCoreRules.poise = { drain: 'prevented', breakRule: 'broken', brokenDamageMultiplier: 1.5 };
     combat.fixCoreRules.ward = { enabled: false, poisePerStack: 5, routing: 'blockFirst', decayPerTurn: 1, breaksAtZeroPoise: true };
   }
+  combat.fixCoreRules = FixCoreFactorRules(combat.fixCoreRules, ...factors);
   const enemy = combat.enemies[0];
   Object.assign(combat.player, { hp: 100, maxHp: 100, block, barrier: 0, statuses: {}, ratings: { ...plain, poise: 10 }, ratingSources: [{ name: 'Fixture', kind: 'attribute', ...plain, poise: 10 }],
     persistentPoise: { value: poise, max: Math.max(poise, 10) } });
@@ -85,7 +92,14 @@ test('dispatch: an enemy 5x3 piercing action on Block 40 loses 3 x 1 = 3 HP, and
 
 // Owner, 2026-11-18: stack Pierce leaves all post-Block damage on the ordinary Poise split, with no separate 1:1 absorption.
 test('an 18 pierce hit, fully Blocked otherwise, vs Poise 8 -> pierce 1, Poise 7, HP loss 0', () => {
-  const { combat, forecast, hits } = enemyPierce({ damage: 14, hits: 1, block: 40, poise: 8, legacyPoise: true });
+  const { combat, forecast, hits } = enemyPierce({
+    damage: 14,
+    hits: 1,
+    block: 40,
+    poise: 8,
+    legacyPoise: true,
+    factors: SAME_STANCE_FACTORS
+  });
   assert.equal(hits[0].damageReceipt.hits[0].incoming, 18, 'fixture: the hit arrives as 18 (14 + Attack + stance), one Pierce stack ignores 1 Block');
   assert.equal(hits[0].pierced, 1); assert.equal(hits[0].piercePoise, 0);
   assert.equal(hits[0].damageReceipt.hits[0].poiseReduced, 1, 'ordinary Poise absorbs the one remaining point after rounding');
@@ -124,7 +138,14 @@ test('only what Block would have soaked is pierced: with Block 0 a pierce hit is
 
 test('the pierced part is not double-counted by Poise: everything Block leaves takes the ordinary rule', () => {
   // 18 incoming, Block 15: one Pierce stack leaves only 14 absorbed. All 4 remaining damage uses the ordinary split: 1 Poise and 3 HP.
-  const { combat, forecast, hits } = enemyPierce({ damage: 14, hits: 1, block: 15, poise: 8, legacyPoise: true });
+  const { combat, forecast, hits } = enemyPierce({
+    damage: 14,
+    hits: 1,
+    block: 15,
+    poise: 8,
+    legacyPoise: true,
+    factors: SAME_STANCE_FACTORS
+  });
   assert.equal(hits[0].pierced, 1); assert.equal(hits[0].piercePoise, 0);
   assert.equal(hits[0].blocked, 14);
   assert.equal(hits[0].damageReceipt.hits[0].poiseReduced, 1);

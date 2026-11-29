@@ -22,6 +22,15 @@ import { combatLogEntries } from '../src/model/combatLog.js';
 import { damageReceiptLines } from '../src/ui/components/damageReceipt.js';
 import { projectCombatIntent } from '../src/ui/models/CombatIntentProjectionModel.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
+import { WithMechAFactors } from './helpers/mech-a.mjs';
+// Owner 2026-11-28 ships the Smash and stance multipliers neutral; this fixture sets the ones these rules need.
+const FIGHT_FACTORS = {
+  fixCore: ['smashVsDefensive'],
+  stances: [
+    'stanceAdvantage',
+    'defenseMitigation'
+  ]
+};
 // Pins this file's SPEC worked examples (a Counter, Poise or Smash rule, not damage scale): the Core 0.5 base-damage scale is off here.
 const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { effects: { baseDamageMultiplier: 1, physicalDamageMultiplier: 1, playerDamageMultiplier: 1, enemyDamageMultiplier: 1, blockGainMultiplier: 1 } } });
 const reg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
@@ -32,6 +41,7 @@ function live({ stance = 'defend', block = 10, poise = 20, vulnerable = 0 } = {}
   const combat = createRunCombat({ registries: reg, run, rng: createRng(511), enemyIds: ['wanderingSoldier'] });
   // These tests cover the Staggered rule a fight saved before Wave 3 keeps (no `poise.breakRule`); tests/poise-broken.test.mjs covers the shipped Broken rule.
   combat.fixCoreRules = { ...(combat.fixCoreRules || combat.gameProfile.fixCoreRules), poise: { drain: 'prevented' } };
+  WithMechAFactors(combat, FIGHT_FACTORS);
   const target = combat.enemies[0];
   Object.assign(target, { hp: 500, maxHp: 500, block, barrier: 0, statuses: vulnerable ? { vulnerable: { stacks: vulnerable } } : {}, persistentPoise: { value: poise, max: 20 }, attributes: { dexterity: 0 }, ratings: { ar: 0, dr: 0, pr: 0, ward: 0, poise: 20 } });
   delete target.combatCounter;
@@ -41,7 +51,12 @@ function live({ stance = 'defend', block = 10, poise = 20, vulnerable = 0 } = {}
 const hit = (combat, target, amount, carrier = smash) => { primeAccuracyRolls(combat); applyAttackDamage(combat, combat.player, target, amount, [], carrier); return combat.eventLog.filter(row => row.type === 'damageDealt').at(-1); };
 
 test('shipped Defend override is separate from the historical shared Smash default', () => {
-  assert.deepEqual(shipped.smashVsDefensive, { damageMultiplier: 1.25, defendDamageMultiplier: 1.5, poiseFraction: 0.5 });
+  const shippedKeys = [
+    'damageMultiplier',
+    'defendDamageMultiplier',
+    'poiseFraction'
+  ];
+  assert.deepEqual(Object.keys(shipped.smashVsDefensive), shippedKeys, 'shipped rules carry the Defend override');
   assert.deepEqual(fixCoreSmashVsDefensiveRules({}), { damageMultiplier: 1.25, poiseFraction: 0.5 }, 'old saves keep the historical shared default');
   assert.doesNotThrow(() => validateFixCoreRules({ ...shipped, smashVsDefensive: { ...shipped.smashVsDefensive, blockFraction: 0.25 } }), 'a saved blockFraction still loads');
   assert.throws(() => validateFixCoreRules({ ...shipped, smashVsDefensive: { ...shipped.smashVsDefensive, damageMultiplier: 0.5 } }), /smashVsDefensive/);
@@ -176,7 +191,7 @@ test('a saved Defend override wins over shared custom tuning without changing Pr
   for (const shared of [1.6, 2]) {
     for (const stance of ['defend', 'prepared']) {
       const { combat, target } = live({ stance });
-      combat.fixCoreRules = { ...combat.fixCoreRules, smashVsDefensive: { ...shipped.smashVsDefensive, damageMultiplier: shared } };
+      combat.fixCoreRules = { ...combat.fixCoreRules, smashVsDefensive: { ...combat.fixCoreRules.smashVsDefensive, damageMultiplier: shared } };
       const multiplier = stance === 'defend' ? 1.5 : shared;
       const quote = profileDamageReceipt(combat, combat.player, target, 12, smash);
       assert.equal(quote.rawHit, Math.floor(12 * multiplier), `${shared}/${stance}: raw hit`);

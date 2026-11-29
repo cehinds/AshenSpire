@@ -16,9 +16,14 @@ import { fixCoreMechanics as shipped } from '../src/content/generated/fixCoreMec
 import { coreSmashClause, coreSmashHelp, withCoreSmashBlurb } from '../src/model/smashClause.js';
 import { configuredStance } from '../src/model/profileStance.js';
 import { uiStrings } from '../src/content/generated/uiStrings.js';
+import { FixCoreFactorRules } from './helpers/mech-a.mjs';
 
 const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
-const core = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
+const profiled = createRegistries(applyGameProfileToContent(contentBundle, profile));
+const bound = bindGameProfileRegistries(profiled, profile);
+// Owner 2026-11-28 ships the Smash multipliers neutral; this fixture sets them for the sentence.
+const factored = FixCoreFactorRules(shipped, 'smashVsDefensive');
+const core = { ...bound, fixCoreRules: factored };
 const current = createRegistries(contentBundle);
 const plain = lines => lines.map(line => line.html.replace(/<[^>]+>/g, '')).join(' | ');
 const RULE = /Against Defend: 1\.5× damage\. Against Prepared: 1\.25× damage\. It breaks Poise for half of the total/;
@@ -135,14 +140,18 @@ test('Reframe turning a non-damaging card (core.defend) into Smash gets no Smash
 const commonTail = 'It breaks Poise for half of the total.';
 const contexts = () => {
   const saved = (smashVsDefensive) => {
-    const fixCoreRules = structuredClone(shipped);
+    const fixCoreRules = structuredClone(factored);
     if (smashVsDefensive === null) delete fixCoreRules.smashVsDefensive;
     else fixCoreRules.smashVsDefensive = smashVsDefensive;
     return { combatExpansionVersion: 2, gameProfile: profile, fixCoreRules };
   };
   const old = multiplier => ({ damageMultiplier: multiplier, blockFraction: 0.25, poiseFraction: 0.5 });
   return [
-    ['current', saved({ ...shipped.smashVsDefensive }), `Against Defend: 1.5× damage. Against Prepared: 1.25× damage. ${commonTail}`],
+    [
+      'current',
+      saved({ ...factored.smashVsDefensive }),
+      `Against Defend: 1.5× damage. Against Prepared: 1.25× damage. ${commonTail}`
+    ],
     ['missing block', saved(null), `Against Defend or Prepared: 1.25× damage. ${commonTail}`],
     ['old custom 1.6', saved(old(1.6)), `Against Defend or Prepared: 1.6× damage. ${commonTail}`],
     ['old custom 2', saved(old(2)), `Against Defend or Prepared: double damage. ${commonTail}`],
@@ -209,7 +218,13 @@ test('per-target clauses respect reordered, custom, equal and empty active match
     combatExpansionVersion: 2,
     gameProfile: { ...profile, modules: { ...profile.modules, stances: { ...profile.modules.stances,
       matchups: { ...profile.modules.stances.matchups, smash: matchups } } } },
-    fixCoreRules: { ...shipped, smashVsDefensive: { ...shipped.smashVsDefensive, defendDamageMultiplier: override } },
+    fixCoreRules: {
+      ...factored,
+      smashVsDefensive: {
+        ...factored.smashVsDefensive,
+        defendDamageMultiplier: override
+      }
+    },
   });
   assert.equal(coreSmashClause(def, core, customize(['prepared', 'defend'])), `Against Prepared: 1.25× damage. Against Defend: 1.5× damage. ${commonTail}`);
   assert.equal(coreSmashClause(def, core, customize(['counter', 'prepared', 'defend'])), `Against Counter or Prepared: 1.25× damage. Against Defend: 1.5× damage. ${commonTail}`);
