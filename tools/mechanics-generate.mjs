@@ -18,7 +18,15 @@
 // A feature folder (content/source/features/) is rewritten whole every run, cases and service
 // included, and deleted when its feature is removed.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs';
+import {
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  statSync,
+  rmSync,
+} from 'node:fs';
 import { LoadFeatureCatalog } from './lib/featureSources.mjs';
 import { PlanFeatureFolders, IsFeatureManifest } from './lib/featureMechanicFolders.mjs';
 import { normalizeLfText, sameLfCanonicalText } from './working-tree-text.mjs';
@@ -176,7 +184,10 @@ const featureFolders = PlanFeatureFolders(LoadFeatureCatalog(join(ROOT, 'content
 const featureSlugs = new Set(featureFolders.map(folder => folder.slug));
 for (const folder of featureFolders) {
   seen.set(folder.slug, `feature:${folder.featureId}`);
-  for (const [name, content] of Object.entries(folder.files)) writes.set(join(OUT, folder.slug, name), content);
+  for (const [name, content] of Object.entries(folder.files))
+  {
+    writes.set(join(OUT, folder.slug, name), content);
+  }
 }
 function featureFolderGone(name)
 {
@@ -241,7 +252,8 @@ const check = process.argv.includes('--check');
 const changed = [...writes].filter(([path, content]) => !existsSync(path) || !sameLfCanonicalText(readFileSync(path, 'utf8'), content));
 if (check) {
   if (changed.length || removals.length) {
-    const summary = `${changed.length} file(s) would change, ${removals.length} folder(s) would be deleted`;
+    const changes = `${changed.length} file(s) would change`;
+    const summary = `${changes}, ${removals.length} folder(s) would be deleted`;
     console.error(`mechanics-generate --check: ${summary}`);
     for (const [path] of changed.slice(0, 20)) console.error(`  ${relative(ROOT, path)}`);
     for (const name of removals) console.error(`  engine/mechanics/${name}/ (its feature is gone)`);
