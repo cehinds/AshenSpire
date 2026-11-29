@@ -2,6 +2,88 @@
 import { createCustomDeck } from './customDecks.js';
 import { StudioText } from './studioText.js';
 
+// Page ids the selection toolbar creates or finds.
+const SelectionId = Object.freeze(
+    {
+        Grid: 'cards-grid',
+        Toolbar: 'card-selection-toolbar',
+        Search: 'card-search',
+    },
+);
+// Class names the toolbar, tiles and dialogs carry.
+const SelectionClass = Object.freeze(
+    {
+        Toolbar: 'card-selection-toolbar',
+        CountSlot: 'card-selection-count-slot',
+        SelectionMode: 'is-card-selection-mode',
+        Control: 'card-select-control',
+        Checked: 'is-checked',
+        BulkSelected: 'is-bulk-selected',
+        Dialog: 'studio-modal card-selection-dialog',
+        CardTile: 'studio-card-tile',
+    },
+);
+// Selectors for the toolbar, tile boxes and dialog parts.
+const SelectionSelector = Object.freeze(
+    {
+        Mode: '#card-selection-mode',
+        Count: '#card-selection-count',
+        Scope: '#card-selection-scope',
+        Deck: '#card-selection-deck',
+        FilterRow: '.filter-row',
+        ModeOnly: '[data-selection-mode-only]',
+        Options: '[data-selection-options]',
+        NeedsSelection: '[data-needs-selection]',
+        Action: '[data-selection-action]',
+        DeleteAction: '[data-selection-action="delete"]',
+        RemoveDeckAction: '[data-selection-action="remove-deck"]',
+        CardBox: 'input[data-card-selection]',
+        CardSelection: '[data-card-selection]',
+        Control: '.card-select-control',
+        CardTile: '.studio-card-tile',
+        CardStage: '.studio-card-stage',
+        DialogScope: '[data-dialog-scope]',
+        DialogBody: '[data-dialog-body]',
+        DialogApply: '[data-dialog-apply]',
+        DialogCancel: '[data-dialog-cancel]',
+        GeneratedNames: '[data-generated-names]',
+        RemoveSummary: '[data-remove-summary]',
+        DeckName: '[name="deck-name"]',
+    },
+);
+// Id prefixes that mark subclass templates and added cards.
+const CardIdPrefix = Object.freeze(
+    {
+        SubclassList: 'subclass-list.',
+        Core: 'core.',
+        Custom: 'custom.',
+        Subclass: 'subclass.',
+    },
+);
+// Each toolbar button's data-selection-action.
+const SelectionAction = Object.freeze(
+    {
+        Visible: 'visible',
+        Clear: 'clear',
+        NewDeck: 'new-deck',
+        Rename: 'rename',
+        Balance: 'balance',
+        Delete: 'delete',
+        Add: 'add',
+        RemoveDeck: 'remove-deck',
+    },
+);
+const DIALOG_TITLE_ID_PREFIX = 'card-selection-dialog-title-';
+// The rename dialog's fields, read into renameSelectedCards options.
+const RENAME_FIELDS = Object.freeze(
+    [
+        'prefix',
+        'suffix',
+        'pattern',
+        'start',
+    ],
+);
+
 const unique = ids => [...new Set(ids || [])];
 /** Selection mode never leaves an invisible actionable selection behind. */
 export function createCardSelectionMode()
@@ -52,7 +134,7 @@ export function addSelectedCardsToDeck(decks, deckId, ids)
     {
         throw new Error(StudioText('gallery.decks.chooseFirst'));
     }
-    if (deckId.startsWith('subclass-list.'))
+    if (deckId.startsWith(CardIdPrefix.SubclassList))
     {
         throw new Error(StudioText('gallery.selection.templateDeck'));
     }
@@ -67,7 +149,7 @@ export function removeSelectedCardsFromDeck(decks, deckId, ids)
     {
         throw new Error(StudioText('gallery.decks.chooseFirst'));
     }
-    if (deckId.startsWith('subclass-list.'))
+    if (deckId.startsWith(CardIdPrefix.SubclassList))
     {
         throw new Error(StudioText('gallery.decks.chooseCustom'));
     }
@@ -117,9 +199,9 @@ export function renameSelectedCards(
 export function isAddedCard(card)
 {
     // The shipped Core fixtures stay protected even if an earlier operation marked one generated.
-    return !!card && !card.id?.startsWith('core.')
-        && !!(card._custom || card._generated || card.id?.startsWith('custom.')
-            || card.id?.startsWith('subclass.'));
+    return !!card && !card.id?.startsWith(CardIdPrefix.Core)
+        && !!(card._custom || card._generated || card.id?.startsWith(CardIdPrefix.Custom)
+            || card.id?.startsWith(CardIdPrefix.Subclass));
 }
 
 /** Exact, already-authorized removal plan, including every deck/catalog reference.
@@ -140,7 +222,7 @@ export function removeCardsAndReferences(state, ids)
         ...(Array.isArray(deck.subclassMetadata)
             ? { subclassMetadata: cleanMetadata(deck.subclassMetadata) }
             : {}),
-    })).filter(deck => !deck.id?.startsWith('subclass-list.') || deck.cardIds.length);
+    })).filter(deck => !deck.id?.startsWith(CardIdPrefix.SubclassList) || deck.cardIds.length);
     const deckIds = new Set(customDecks.map(deck => deck.id));
     const removedDeckIds = new Set(
         (state.customDecks || []).filter(deck => !deckIds.has(deck.id)).map(deck => deck.id),
@@ -208,14 +290,14 @@ export function initCardSelectionUi(ctx)
     const { state, pushHistory, saveDraft, syncAllViews, toast, getFilteredCards } = ctx;
     const document = ctx.document || globalThis.document;
     const mode = createCardSelectionMode(), selected = mode.selected;
-    const grid = document.getElementById('cards-grid');
+    const grid = document.getElementById(SelectionId.Grid);
     if (!grid)
     {
         throw new Error('Card selection requires #cards-grid.');
     }
     const toolbar = document.createElement('section');
-    toolbar.id = 'card-selection-toolbar';
-    toolbar.className = 'card-selection-toolbar';
+    toolbar.id = SelectionId.Toolbar;
+    toolbar.className = SelectionClass.Toolbar;
     toolbar.setAttribute('aria-label', StudioText('gallery.selection.toolbarLabel'));
     toolbar.innerHTML =
         `<div class="filter-row"><label class="card-selection-mode-control"><input type="checkbox" id="card-selection-mode" aria-label="${
@@ -256,18 +338,20 @@ export function initCardSelectionUi(ctx)
     }</button></div>`;
     grid.before(toolbar);
     const el = selector => toolbar.querySelector(selector);
-    const modeInput = el('#card-selection-mode');
-    const countOutput = el('#card-selection-count');
+    const modeInput = el(SelectionSelector.Mode);
+    const countOutput = el(SelectionSelector.Count);
     const countSlot = document.createElement('span');
-    countSlot.className = 'card-selection-count-slot';
+    countSlot.className = SelectionClass.CountSlot;
     countSlot.append(countOutput);
     modeInput.closest('label').append(countSlot);
-    const searchRow = document.getElementById('card-search')?.closest('.filter-row');
+    const searchRow = document.getElementById(SelectionId.Search)?.closest(
+        SelectionSelector.FilterRow,
+    );
     if (searchRow)
     {
         searchRow.prepend(modeInput.closest('label'));
     }
-    const deckSelect = el('#card-selection-deck');
+    const deckSelect = el(SelectionSelector.Deck);
     let dialogNumber = 0;
     const selectedIds = () => selectedCards(state.cards, selected).map(card => card.id);
     const scopeText = ids =>
@@ -309,8 +393,8 @@ export function initCardSelectionUi(ctx)
         const ids = selectedIds();
         modeInput.checked = mode.enabled;
         toolbar.hidden = true;
-        grid.classList.toggle('is-card-selection-mode', mode.enabled);
-        for (const control of toolbar.querySelectorAll('[data-selection-mode-only]'))
+        grid.classList.toggle(SelectionClass.SelectionMode, mode.enabled);
+        for (const control of toolbar.querySelectorAll(SelectionSelector.ModeOnly))
         {
             control.hidden = !mode.enabled;
         }
@@ -321,19 +405,19 @@ export function initCardSelectionUi(ctx)
         );
         countOutput.title = scopeText(ids);
         countOutput.hidden = !ids.length;
-        el('#card-selection-scope').hidden = !ids.length;
-        for (const row of toolbar.querySelectorAll('[data-selection-options]'))
+        el(SelectionSelector.Scope).hidden = !ids.length;
+        for (const row of toolbar.querySelectorAll(SelectionSelector.Options))
         {
             row.hidden = !ids.length;
         }
-        el('#card-selection-scope').textContent = ids.length
+        el(SelectionSelector.Scope).textContent = ids.length
             ? StudioText('gallery.scope.actions', { scope: scopeText(ids) })
             : StudioText('gallery.selection.hint');
-        for (const button of toolbar.querySelectorAll('[data-needs-selection]'))
+        for (const button of toolbar.querySelectorAll(SelectionSelector.NeedsSelection))
         {
             button.disabled = !ids.length;
         }
-        const removeButton = el('[data-selection-action="delete"]');
+        const removeButton = el(SelectionSelector.DeleteAction);
         const removable = selectedCards(state.cards, ids).filter(isAddedCard).length;
         removeButton.disabled = !removable;
         removeButton.title = ids.length && !removable
@@ -343,7 +427,7 @@ export function initCardSelectionUi(ctx)
         deckSelect.replaceChildren();
         for (
             const deck of (state.customDecks || []).filter(row =>
-                !row.id?.startsWith('subclass-list.')
+                !row.id?.startsWith(CardIdPrefix.SubclassList)
             )
         )
         {
@@ -363,32 +447,34 @@ export function initCardSelectionUi(ctx)
         {
             deckSelect.value = previousDeck;
         }
-        el('[data-selection-action="remove-deck"]').disabled = !ids.length || !deckSelect.value;
-        for (const box of grid.querySelectorAll('input[data-card-selection]'))
+        el(SelectionSelector.RemoveDeckAction).disabled = !ids.length || !deckSelect.value;
+        for (const box of grid.querySelectorAll(SelectionSelector.CardBox))
         {
             box.checked = mode.enabled && selected.has(box.dataset.cardSelection);
-            const control = box.closest('.card-select-control');
+            const control = box.closest(SelectionSelector.Control);
             control.hidden = !mode.enabled;
-            control.classList.toggle('is-checked', box.checked);
-            const tile = box.closest('.studio-card-tile');
-            tile?.classList.toggle('is-bulk-selected', box.checked);
+            control.classList.toggle(SelectionClass.Checked, box.checked);
+            const tile = box.closest(SelectionSelector.CardTile);
+            tile?.classList.toggle(SelectionClass.BulkSelected, box.checked);
         }
     }
     function makeDialog(title, body, buttonText, apply, ids = [])
     {
         const dialog = document.createElement('dialog');
-        dialog.className = 'studio-modal card-selection-dialog';
-        const titleId = `card-selection-dialog-title-${++dialogNumber}`;
+        dialog.className = SelectionClass.Dialog;
+        const titleId = `${DIALOG_TITLE_ID_PREFIX}${++dialogNumber}`;
         dialog.setAttribute('aria-labelledby', titleId);
         dialog.innerHTML =
             `<form><h3 id="${titleId}"></h3><p class="studio-muted" data-dialog-scope></p><div data-dialog-body></div><div class="filter-row"><button type="button" class="s-btn" data-dialog-cancel>${
                 StudioText('gallery.dialog.cancel')
             }</button><button type="submit" class="s-btn s-btn-primary" data-dialog-apply></button></div></form>`;
         dialog.querySelector('h3').textContent = title;
-        dialog.querySelector('[data-dialog-scope]').textContent = ids.length ? scopeText(ids) : '';
-        dialog.querySelector('[data-dialog-body]').innerHTML = body;
-        dialog.querySelector('[data-dialog-apply]').textContent = buttonText;
-        dialog.querySelector('[data-dialog-cancel]').addEventListener(
+        dialog.querySelector(SelectionSelector.DialogScope).textContent = ids.length
+            ? scopeText(ids)
+            : '';
+        dialog.querySelector(SelectionSelector.DialogBody).innerHTML = body;
+        dialog.querySelector(SelectionSelector.DialogApply).textContent = buttonText;
+        dialog.querySelector(SelectionSelector.DialogCancel).addEventListener(
             'click',
             () => dialog.close(),
         );
@@ -424,7 +510,7 @@ export function initCardSelectionUi(ctx)
                 : StudioText('gallery.dialog.create'),
             dialog =>
             {
-                const name = dialog.querySelector('[name="deck-name"]').value.trim();
+                const name = dialog.querySelector(SelectionSelector.DeckName).value.trim();
                 if (!name)
                 {
                     throw new Error(StudioText('gallery.dialog.enterName'));
@@ -469,7 +555,7 @@ export function initCardSelectionUi(ctx)
             modal =>
             {
                 const options = Object.fromEntries(
-                    ['prefix', 'suffix', 'pattern', 'start'].map(
+                    RENAME_FIELDS.map(
                         key => [key, modal.querySelector(`[name="${key}"]`).value],
                     ),
                 );
@@ -489,7 +575,7 @@ export function initCardSelectionUi(ctx)
             },
             ids,
         );
-        const auto = dialog.querySelector('[data-generated-names]');
+        const auto = dialog.querySelector(SelectionSelector.GeneratedNames);
         auto.disabled = !ctx.applyAutoNames;
         auto.addEventListener('click', () =>
         {
@@ -539,7 +625,7 @@ export function initCardSelectionUi(ctx)
             count: plan.removedIds.length,
             protected: plan.protectedIds.length,
         };
-        dialog.querySelector('[data-remove-summary]').textContent = plan.protectedIds.length
+        dialog.querySelector(SelectionSelector.RemoveSummary).textContent = plan.protectedIds.length
             ? StudioText('gallery.dialog.removeSummaryKeep', summaryTokens)
             : StudioText('gallery.dialog.removeSummary', summaryTokens);
     }
@@ -567,7 +653,7 @@ export function initCardSelectionUi(ctx)
     }
     toolbar.addEventListener('click', event =>
     {
-        const action = event.target.closest('[data-selection-action]')?.dataset.selectionAction;
+        const action = event.target.closest(SelectionSelector.Action)?.dataset.selectionAction;
         if (!action)
         {
             return;
@@ -575,32 +661,32 @@ export function initCardSelectionUi(ctx)
         const ids = selectedIds();
         try
         {
-            if (action === 'visible')
+            if (action === SelectionAction.Visible)
             {
                 selectVisible();
             }
-            else if (action === 'clear')
+            else if (action === SelectionAction.Clear)
             {
                 selected.clear();
                 selectionChanged();
             }
-            else if (action === 'new-deck')
+            else if (action === SelectionAction.NewDeck)
             {
                 newDeck(ids);
             }
-            else if (action === 'rename')
+            else if (action === SelectionAction.Rename)
             {
                 rename(ids);
             }
-            else if (action === 'balance')
+            else if (action === SelectionAction.Balance)
             {
                 ctx.openBalanceSelection?.([...ids]);
             }
-            else if (action === 'delete')
+            else if (action === SelectionAction.Delete)
             {
                 removeAdded(ids);
             }
-            else if (action === 'add' || action === 'remove-deck')
+            else if (action === SelectionAction.Add || action === SelectionAction.RemoveDeck)
             {
                 if (!ids.length)
                 {
@@ -611,14 +697,14 @@ export function initCardSelectionUi(ctx)
                     return newDeck(ids);
                 }
                 const deck = state.customDecks.find(row => row.id === deckSelect.value);
-                const decks = action === 'add'
+                const decks = action === SelectionAction.Add
                     ? addSelectedCardsToDeck(state.customDecks, deckSelect.value, ids)
                     : removeSelectedCardsFromDeck(state.customDecks, deckSelect.value, ids);
                 pushHistory();
                 state.customDecks = decks;
                 changed();
                 toast?.(
-                    action === 'add'
+                    action === SelectionAction.Add
                         ? StudioText('gallery.selection.addedToDeck', { deck: deck.name })
                         : StudioText('gallery.selection.removedFromDeck', { deck: deck.name }),
                 );
@@ -637,23 +723,23 @@ export function initCardSelectionUi(ctx)
     function decorateTile(tile, def)
     {
         if (
-            !def?.id || !tile.classList.contains('studio-card-tile')
+            !def?.id || !tile.classList.contains(SelectionClass.CardTile)
             || !state.cards.some(card => card.id === def.id)
         )
         {
             return;
         }
-        if (tile.querySelector('[data-card-selection]'))
+        if (tile.querySelector(SelectionSelector.CardSelection))
         {
             return;
         }
-        const stage = tile.querySelector('.studio-card-stage');
+        const stage = tile.querySelector(SelectionSelector.CardStage);
         if (!stage)
         {
             return;
         }
         const label = document.createElement('label');
-        label.className = 'card-select-control';
+        label.className = SelectionClass.Control;
         label.hidden = !mode.enabled;
         label.title = StudioText('gallery.selection.selectCard', { name: def.name });
         const box = document.createElement('input');
@@ -675,8 +761,8 @@ export function initCardSelectionUi(ctx)
             selectionChanged();
         });
         tile.append(label);
-        label.classList.toggle('is-checked', box.checked);
-        tile.classList.toggle('is-bulk-selected', box.checked);
+        label.classList.toggle(SelectionClass.Checked, box.checked);
+        tile.classList.toggle(SelectionClass.BulkSelected, box.checked);
     }
     refresh();
     return {
