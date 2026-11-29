@@ -1,0 +1,28 @@
+{
+  "components": {
+    "$note": "The pile viewer and View Deck door: classes, ids, the close role, the select event and text keys piles.js reads.",
+    "classes": {
+      "$note": "CSS classes on the pile door; each names a rule in the stylesheets.",
+      "done": "pile-done",
+      "status": "modal-head-status",
+      "grid": "grid",
+      "empty": "pile-empty",
+      "collection": "pile-collection",
+      "detail": "pile-detail",
+      "pane": "pile-pane",
+      "selected": "on"
+    },
+    "ids": {
+      "$note": "Element ids on the spent pile door; a tab id is the prefix plus the pile name.",
+      "spentTabPrefix": "spent-tab-",
+      "spentPanel": "spent-pile-panel"
+    },
+    "closeRole": "exit",
+    "selectEvent": "cardinspectionselect",
+    "textKeys": {
+      "$note": "uiStrings.csv ids for the card count in the door head.",
+      "countOne": "piles.count.one",
+      "countMany": "piles.count.many"
+    }
+  }
+}

@@ -37,24 +37,16 @@ import { MarkSelected } from '../selection.js';
 import { ResolveModalConfig } from '../models/ModalModel.js';
 import { WithOwnStanceBonus } from '../../model/faceOwnStance.js';
 import { balance } from '../../content/balance.js';
+import { uiConfig } from '../../config/generated/ui.js';
 
 export const PILE_MODAL_KIND = 'pileViewer';
 export const DECK_VIEW_MODAL_KIND = 'deckView';
 export const DRAW_PILE_MODAL_KIND = 'drawPile';
 export const SPENT_PILE_MODAL_KIND = 'spentPile';
 
-const DONE_BUTTON_CLASS = 'pile-done';
-const STATUS_CLASS = 'modal-head-status';
-const GRID_CLASS = 'grid';
-const EMPTY_CLASS = 'pile-empty';
-const EXIT_ROLE = 'exit';
-const SPENT_TAB_PREFIX = 'spent-tab-';
-const SPENT_PANEL_ID = 'spent-pile-panel';
-const COLLECTION_CLASS = 'pile-collection';
-const DETAIL_CLASS = 'pile-detail';
-const PANE_CLASS = 'pile-pane';
-const SELECTED_CLASS = 'on';
-const SELECT_EVENT = 'cardinspectionselect';
+const PILE_VIEWER = uiConfig.components.pileViewer.components;
+const PILE_CLASSES = PILE_VIEWER.classes;
+const PILE_IDS = PILE_VIEWER.ids;
 
 function shuffleCards(cards)
 {
@@ -83,9 +75,11 @@ function buildCloseButton(config)
 {
     return button({
         label: translate(config.closeLabelKey),
-        role: EXIT_ROLE,
-        className: DONE_BUTTON_CLASS,
-        attrs: { 'data-focusable': 'true' },
+        role: PILE_VIEWER.closeRole,
+        className: PILE_CLASSES.done,
+        attrs: {
+            'data-focusable': 'true',
+        },
     });
 }
 
@@ -110,14 +104,14 @@ function buildPileCardGrid(
         );
         if (onSelect)
         {
-            face.addEventListener(SELECT_EVENT, () => onSelect(cardInstance));
+            face.addEventListener(PILE_VIEWER.selectEvent, () => onSelect(cardInstance));
         }
         return face;
     });
-    const grid = cardGrid(faces, { class: GRID_CLASS });
+    const grid = cardGrid(faces, { class: PILE_CLASSES.grid });
     if (!list.length)
     {
-        grid.appendChild(flavour(translate(config.emptyTextKey), { class: EMPTY_CLASS }));
+        grid.appendChild(flavour(translate(config.emptyTextKey), { class: PILE_CLASSES.empty }));
     }
     return grid;
 }
@@ -141,10 +135,15 @@ export function openPileModal(
     const done = showFooterClose
         ? buildCloseButton(config)
         : null;
-    const cardWord = list.length === 1
-        ? 'card'
-        : 'cards';
-    const status = statusText(`${list.length} ${cardWord}`, { class: STATUS_CLASS });
+    const countKey = list.length === 1
+        ? PILE_VIEWER.textKeys.countOne
+        : PILE_VIEWER.textKeys.countMany;
+    const countText = translate(countKey, {
+        count: list.length,
+    });
+    const status = statusText(countText, {
+        class: PILE_CLASSES.status,
+    });
     const eyebrow = config.eyebrowKey
         ? translate(config.eyebrowKey)
         : '';
@@ -181,11 +180,13 @@ function buildSpentRailItems()
     {
         return railItem({
             label: pileId,
-            id: `${SPENT_TAB_PREFIX}${pileId}`,
+            id: `${PILE_IDS.spentTabPrefix}${pileId}`,
             member: pileId,
             attrs: {
-                dataset: { modalTab: pileId },
-                'aria-controls': SPENT_PANEL_ID,
+                dataset: {
+                    modalTab: pileId,
+                },
+                'aria-controls': PILE_IDS.spentPanel,
             },
         });
     });
@@ -206,16 +207,16 @@ export function openSpentPileModal(
     let selectedInstanceId = null;
 
     const railItems = buildSpentRailItems();
-    const collection = createElement('div', { class: COLLECTION_CLASS });
+    const collection = createElement('div', { class: PILE_CLASSES.collection });
     const detail = createElement('div', {
-        class: DETAIL_CLASS,
+        class: PILE_CLASSES.detail,
         'aria-live': 'polite',
     });
     const pane = createElement(
         'div',
         {
-            class: PANE_CLASS,
-            id: SPENT_PANEL_ID,
+            class: PILE_CLASSES.pane,
+            id: PILE_IDS.spentPanel,
             role: 'tabpanel',
         },
         [
@@ -254,13 +255,13 @@ export function openSpentPileModal(
                 item,
                 tab.selected,
                 {
-                    className: SELECTED_CLASS,
+                    className: PILE_CLASSES.selected,
                     ariaAttribute: 'aria-selected',
                     ariaCurrent: 'true',
                 },
             );
         });
-        pane.setAttribute('aria-labelledby', `${SPENT_TAB_PREFIX}${activePile}`);
+        pane.setAttribute('aria-labelledby', `${PILE_IDS.spentTabPrefix}${activePile}`);
         const grid = buildPileCardGrid(
             registries,
             view.cards,
