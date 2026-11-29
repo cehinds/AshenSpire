@@ -13,21 +13,40 @@ function isContainer(value)
 
 function canonicalText(value, indent)
 {
-    return `${JSON.stringify(value, null, indent)}${NEWLINE}`;
+    return `${
+        JSON.stringify(
+            value,
+            null,
+            indent,
+        )
+    }${NEWLINE}`;
 }
 
 function indentedJson(value, indent)
 {
     const itemIndent = SPACE.repeat(indent);
-    return JSON.stringify(value, null, indent).replace(NESTED_LINE, `${NEWLINE}${itemIndent}`);
+    return JSON.stringify(
+        value,
+        null,
+        indent,
+    ).replace(NESTED_LINE, `${NEWLINE}${itemIndent}`);
 }
 
-function reusedText(rawByCanonical, key, value, indent)
+function reusedText(
+    rawByCanonical,
+    key,
+    value,
+    indent,
+)
 {
     return rawByCanonical.get(JSON.stringify([key, value])) ?? indentedJson(value, indent);
 }
 
-function joinItems(parts, isArray, indent)
+function joinItems(
+    parts,
+    isArray,
+    indent,
+)
 {
     const [open, close] = isArray
         ? ['[', ']']
@@ -41,7 +60,11 @@ function joinItems(parts, isArray, indent)
     return `${open}${NEWLINE}${itemIndent}${body}${NEWLINE}${close}${NEWLINE}`;
 }
 
-function spliceTopLevel(original, value, indent)
+function spliceTopLevel(
+    original,
+    value,
+    indent,
+)
 {
     const { isArray, items } = TopLevelItems(original);
     const rawByCanonical = new Map();
@@ -51,16 +74,38 @@ function spliceTopLevel(original, value, indent)
         rawByCanonical.set(canonicalKey, item.raw);
     }
     const parts = isArray
-        ? value.map((item) => reusedText(rawByCanonical, null, item, indent))
+        ? value.map((item) =>
+            reusedText(
+                rawByCanonical,
+                null,
+                item,
+                indent,
+            )
+        )
         : Object.entries(value).map(([key, member]) =>
         {
-            return `${JSON.stringify(key)}: ${reusedText(rawByCanonical, key, member, indent)}`;
+            return `${JSON.stringify(key)}: ${
+                reusedText(
+                    rawByCanonical,
+                    key,
+                    member,
+                    indent,
+                )
+            }`;
         });
-    return joinItems(parts, isArray, indent);
+    return joinItems(
+        parts,
+        isArray,
+        indent,
+    );
 }
 
 /** `value` as file text in the layout of `originalText`, indented by `indent` spaces. */
-export function FormatJsonLike(originalText, value, indent)
+export function FormatJsonLike(
+    originalText,
+    value,
+    indent,
+)
 {
     const fresh = canonicalText(value, indent);
     const original = String(originalText ?? '').replace(LINE_BREAKS, NEWLINE);
@@ -79,5 +124,9 @@ export function FormatJsonLike(originalText, value, indent)
     {
         return fresh;
     }
-    return spliceTopLevel(original, value, indent);
+    return spliceTopLevel(
+        original,
+        value,
+        indent,
+    );
 }
