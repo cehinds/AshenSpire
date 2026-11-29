@@ -1,5 +1,4 @@
-// The Art & Layers tab: the layer list for cards or items, the PNG asset gallery, the Design picker
-// and its live preview.
+// The Art & Layers tab: layer lists, the PNG asset gallery, the Design picker and its preview.
 import { reviewedCardArtCatalog } from '../../../src/content/reviewedCardArt.generated.js';
 import { ITEM_MOTIF_OPTIONS } from '../itemStudio.js';
 import {
@@ -30,6 +29,23 @@ import {
 
 export const ART_PREVIEW_SELECT_ID = 'art-preview-card-select';
 const ART_LIVE_PREVIEW_ID = 'art-live-preview';
+const ArtId = Object.freeze({
+    assetSearch: 'asset-search',
+    assetGallery: 'asset-gallery',
+    assetCount: 'asset-count',
+    targetCards: 'btn-art-target-cards',
+    targetItems: 'btn-art-target-items',
+    description: 'art-layers-desc',
+    layersList: 'art-layers-list',
+});
+const ArtClass = Object.freeze({
+    layerCard: 'layer-card',
+    selected: ' is-selected',
+    assetThumb: 'asset-thumb',
+    active: 'is-active',
+});
+const DIV_TAG = 'div';
+const CLICK_EVENT = 'click';
 // The picker's placeholder value when no card or item is active.
 const NO_ENTITY_OPTION_VALUE = '';
 const NoActiveEntityOption = Object.freeze({
@@ -401,8 +417,8 @@ function layerGridLines(layer, idx, isItems)
 
 function layerCard(layer, idx, { count, selectedIdx, isItems })
 {
-    const card = document.createElement('div');
-    card.className = 'layer-card' + attributeIf(idx === selectedIdx, ' is-selected');
+    const card = document.createElement(DIV_TAG);
+    card.className = ArtClass.layerCard + attributeIf(idx === selectedIdx, ArtClass.selected);
     card.dataset.layerCardIdx = String(idx);
     card.innerHTML = [
         ...layerHeadLines(layer, idx, count),
@@ -440,8 +456,8 @@ function assignAsset(asset, layers, isItems)
 
 function assetThumb(asset, selectedIdx, layers, isItems)
 {
-    const thumb = document.createElement('div');
-    thumb.className = 'asset-thumb';
+    const thumb = document.createElement(DIV_TAG);
+    thumb.className = ArtClass.assetThumb;
     const layerNumber = selectedIdx + 1;
     thumb.title = StudioText('artTab.assets.thumbTip', {
         id: asset.id,
@@ -451,15 +467,15 @@ function assetThumb(asset, selectedIdx, layers, isItems)
     const id = EscapeHtml(asset.id);
     thumb.innerHTML = `<img src="${EscapeHtml(asset.path)}" loading="lazy" alt="" />`
         + `<div title="${id}">${id}</div>`;
-    thumb.addEventListener('click', () => assignAsset(asset, layers, isItems));
+    thumb.addEventListener(CLICK_EVENT, () => assignAsset(asset, layers, isItems));
     return thumb;
 }
 
 // Asset gallery.
 function renderAssetGallery(assets, selectedIdx, layers, isItems)
 {
-    const query = document.getElementById('asset-search').value.trim().toLowerCase();
-    const gallery = document.getElementById('asset-gallery');
+    const query = document.getElementById(ArtId.assetSearch).value.trim().toLowerCase();
+    const gallery = document.getElementById(ArtId.assetGallery);
     gallery.innerHTML = '';
     const shown = assets
         .filter((asset) => !query || `${asset.id} ${asset.name}`.toLowerCase().includes(query))
@@ -472,9 +488,9 @@ function renderAssetGallery(assets, selectedIdx, layers, isItems)
 
 function renderArtTargetChrome(isItems)
 {
-    document.getElementById('btn-art-target-cards')?.classList.toggle('is-active', !isItems);
-    document.getElementById('btn-art-target-items')?.classList.toggle('is-active', isItems);
-    const description = document.getElementById('art-layers-desc');
+    document.getElementById(ArtId.targetCards)?.classList.toggle(ArtClass.active, !isItems);
+    document.getElementById(ArtId.targetItems)?.classList.toggle(ArtClass.active, isItems);
+    const description = document.getElementById(ArtId.description);
     if (description)
     {
         description.textContent = isItems
@@ -485,9 +501,9 @@ function renderArtTargetChrome(isItems)
 
 export function RenderArtTab()
 {
-    const list = document.getElementById('art-layers-list');
+    const list = document.getElementById(ArtId.layersList);
     const assets = Object.values(reviewedCardArtCatalog.assets || {});
-    document.getElementById('asset-count').textContent = String(assets.length);
+    document.getElementById(ArtId.assetCount).textContent = String(assets.length);
     const isItems = state.artTarget === ITEMS_TARGET;
     renderArtTargetChrome(isItems);
     renderArtPicker();
