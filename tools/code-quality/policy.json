@@ -61,7 +61,9 @@
     "tests/checkers/templates/runEndsWithin.mjs",
     "tests/checkers/templates/templateKit.mjs",
     "tests/checkers/templates/valuesMatch.mjs",
-    "tests/checker-templates.test.mjs"
+    "tests/checker-templates.test.mjs",
+    "tests/checkers/suiteRules.mjs",
+    "tests/checkers/suites.mjs"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
