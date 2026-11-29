@@ -9,6 +9,7 @@ import { parseRunNodeOptions, discoveryShardFiles, discoverySpeedFiles, SLOW_DIS
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const RUNNER = readSourceTextSync(join(ROOT, 'tests/run-node.mjs'));
+const REGISTRY = JSON.parse(readSourceTextSync(join(ROOT, 'tests/registry.json')));
 
 test('default and old lane flags retain their complete original work', () => {
   assert.deepEqual(parseRunNodeOptions([]), { core: true, selftests: true, discovered: true, shard: null, selftestGroup: null, slow: 'include' });
@@ -143,6 +144,9 @@ function fixture(run) {
   mkdirSync(join(dir, 'tests/helpers'));
   copyFileSync(join(ROOT, 'tests/helpers/run-node-fixtures.mjs'), join(dir, 'tests/helpers/run-node-fixtures.mjs'));
   copyFileSync(join(ROOT, 'tests/helpers/test-registry.mjs'), join(dir, 'tests/helpers/test-registry.mjs'));
+  copyFileSync(join(ROOT, 'tests/helpers/test-registry-file.mjs'), join(dir, 'tests/helpers/test-registry-file.mjs'));
+  // The runner reads its lanes and limits from the registry and refuses to run without one.
+  copyFileSync(join(ROOT, 'tests/registry.json'), join(dir, 'tests/registry.json'));
   writeFileSync(join(dir, 'tests/engine.test.js'), 'export function runTests(){throw new Error("ENGINE_LANE_MUST_NOT_RUN")}');
   for (const file of ['confirmation-modal', 'card-removal-flick']) {
     writeFileSync(join(dir, `tests/${file}.test.mjs`), 'throw new Error("EXCLUDED_TEST_MUST_NOT_RUN");');
@@ -210,7 +214,7 @@ test('registry switches skip a whole file and one named test, and say so', () =>
     'tests/part.test.mjs': { category: 'general', on: true, tests: { PART_OFF: false, PART_ON: true }, reasons: { PART_OFF: 'TEST_REASON' } },
     'tests/other.test.mjs': { category: 'general', on: true, tests: { PART_OFF: true } },
   };
-  writeFileSync(join(dir, 'tests/registry.json'), JSON.stringify({ categories: [], files }));
+  writeFileSync(join(dir, 'tests/registry.json'), JSON.stringify({ categories: [], runner: REGISTRY.runner, files }));
   writeFileSync(join(dir, 'visited.txt'), '');
   const result = invoke(dir, ['--discovered-only']);
   assert.equal(result.status, 0, result.output);
