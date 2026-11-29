@@ -104,6 +104,7 @@ function advanceThroughEarlierEnemies(ctx, source, prepared, ownMoves = []) {
       // from a carrier of its own: the stance and its entry grants (Precision, Evade) are in place before the hit, and the hit's own carrier then finds
       // the enemy already in that stance, so it carries the matching-stance bonus. A head was presented earlier (its stance is already on the enemy).
       if (followUp) ProfileCombat.setProfileStance(ctx, other, Tactics.enemyMoveCarrier(other, move, moveId, ctx));
+      prepared.prevention = null; // each move is its own action: it meets prevention afresh
       prepared.attackerSource = null; // each move meets a fresh copy of its enemy, with the stance and buffs the moves before it left
       if (damage != null) Damage.previewDamageHits(ctx, other, prepared.defender, damage, carrier.tags, carrier, Math.max(0, Math.floor(hits ?? 1)), prepared);
       ProfileCombat.setProfileStance(ctx, other, carrier);
@@ -214,6 +215,8 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
       advance = advanceThroughEarlierEnemies(ctx, source, state, own?.moves);
     });
     if (advance === 'precedingActionUncertain' || (advance === 'stop' && own)) return null;
+    // This move is its own action, so an earlier move's verdict does not carry into it.
+    prepared.prevention = null;
     if (Damage.PreviewActionPrevention(prepared, ctx, source, carrier, base * hits))
     {
       return { ...PREVENTED_BOUNDS };
