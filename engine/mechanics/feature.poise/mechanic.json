@@ -1,0 +1,28 @@
+{
+  "id": "feature.poise",
+  "tag": "feature.poise",
+  "version": "1.0.0",
+  "family": "defense",
+  "label": "Poise",
+  "description": "Poise is a bar that soaks part of each hit. Hits drain it; at 0 it breaks and the holder is Staggered or Broken.",
+  "attaches": [
+    "entity"
+  ],
+  "files": {
+    "model": "model.schema.json",
+    "interface": "interface.json",
+    "service": "service.json",
+    "cases": "cases.json",
+    "guide": "guide.md"
+  },
+  "presentation": {
+    "icon": "feature.poise"
+  },
+  "portability": "legacy",
+  "legacy": {
+    "file": "src/engine/gameProfileCombat.js",
+    "symbol": "PROTECTION_STAGE_HANDLERS"
+  },
+  "feature": "poise",
+  "source": "content/source/features/defense/poise.json"
+}
