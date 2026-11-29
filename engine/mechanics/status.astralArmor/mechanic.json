@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Astral Armour",
-  "description": "At the end of your turn, gain 4 Block per stack.",
+  "description": "Astral Armour gives its holder Block at the end of each turn.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "feature": "astralArmor",
+  "source": "content/source/features/classBuffs/astralArmor.json"
 }

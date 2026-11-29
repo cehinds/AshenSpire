@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Zealotry",
-  "description": "Whenever you lose HP, deal 3 damage to a random enemy per stack.",
+  "description": "Zealotry hits a random enemy each time its holder loses HP.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "feature": "zealotry",
+  "source": "content/source/features/classBuffs/zealotry.json"
 }
