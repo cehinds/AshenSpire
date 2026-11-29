@@ -15792,7 +15792,8 @@
         "consoleErrors ignores listed noise": true,
         "a missing element is a broken check in either group": true,
         "count rejects non-numeric bounds": true,
-        "sceneUrl: query targets index.html, a path is served as is": true
+        "sceneUrl: query targets index.html, a path is served as is": true,
+        "a spec includes shared JSON files and joins a sentence-list request": true
       }
     },
     "tests/quest-dialogue.test.mjs": {

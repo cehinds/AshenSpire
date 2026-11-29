@@ -1,0 +1,7 @@
+[
+  {
+    "kind": "visible",
+    "label": "A field shows a problem on a clean feature",
+    "selector": ".ce-problem:not([hidden])"
+  }
+]

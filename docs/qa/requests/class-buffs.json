@@ -1,0 +1,7 @@
+[
+  "Port the class-buff statuses onto the JSON feature engine.",
+  "Each gets one JSON file with named values, editable in Studio.",
+  "Open Game content, pick Mechanics: Class buffs and select Iron Vow.",
+  "Change Block per stack 3 -> 5 and see Try it and the plain-words rule say 5.",
+  "Modifiers still shows Vulnerable with no mistakes."
+]

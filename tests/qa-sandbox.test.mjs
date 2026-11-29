@@ -125,3 +125,16 @@ test('sceneUrl: query targets index.html, a path is served as is', () => {
   assert.equal(sceneUrl('http://127.0.0.1:9', '?shot=combat'), 'http://127.0.0.1:9/index.html?shot=combat');
   assert.equal(sceneUrl('http://127.0.0.1:9', '/tools/hud-component-studio/index.html'), 'http://127.0.0.1:9/tools/hud-component-studio/index.html');
 });
+
+test('a spec includes shared JSON files and joins a sentence-list request', async () =>
+{
+  const { LoadAcceptanceSpec } = await import('../tools/lib/acceptanceSpecIncludes.mjs');
+  const { fileURLToPath } = await import('node:url');
+  const specUrl = new URL('../docs/qa/acceptance.class-buffs.json', import.meta.url);
+  const loaded = LoadAcceptanceSpec(fileURLToPath(specUrl));
+  const firstScene = loaded.scenes[0];
+  assert.deepEqual(validateSpec(loaded), []);
+  assert.equal(typeof loaded.request, 'string');
+  assert.equal(firstScene.actions[0].click, '#menu-view');
+  assert.ok(firstScene.success.some((check) => check.kind === 'consoleErrors'));
+});

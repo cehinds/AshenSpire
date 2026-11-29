@@ -14,11 +14,12 @@
 // Exit 1 when any check fails. See docs/qa/SANDBOX-QA.md.
 
 import { createRequire } from 'node:module';
-import { mkdirSync, writeFileSync, existsSync, rmSync, mkdtempSync, readFileSync, symlinkSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, rmSync, mkdtempSync, symlinkSync } from 'node:fs';
 import { resolve, join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
+import { LoadAcceptanceSpec } from './lib/acceptanceSpecIncludes.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -331,7 +332,7 @@ const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 
 export async function main(argv) {
   const opts = parseArgs(argv);
-  const spec = JSON.parse(readFileSync(resolve(opts.spec), 'utf8'));
+  const spec = LoadAcceptanceSpec(opts.spec);
   const problems = validateSpec(spec);
   if (problems.length) { console.error('qa-sandbox: invalid acceptance spec:\n  ' + problems.join('\n  ')); return 2; }
 
