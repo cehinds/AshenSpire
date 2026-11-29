@@ -14,6 +14,7 @@ import { applyAbilityGrade } from './abilityGrades.js';
 // Headless: no document/window/localStorage/timers.
 
 import { applyActionCosts } from './actionCosts.js';
+import { CardChargeRules } from './chargedCost.js';
 import { REGISTRY_TYPES, PASSIVE_KEYS } from './schemas.js';
 import { tagIndex } from './tags.js';
 import { tagService } from './tagService.js';
@@ -689,7 +690,7 @@ function resolveCardAuthored(registries, instanceOrRef, breakMeterVersion = inst
   const school = typeof instanceOrRef.damageSchool === 'string' ? instanceOrRef.damageSchool : profile?.damageSchool;
   let result = usesAbilityGrade ? base : cardForSchool(base, school);
   if (result !== base) result = deepFreeze(result);
-  if (upgradeCount(instanceOrRef) && !usesAbilityGrade) result = mergeUpgrade(result, upgradeStepsOf(instanceOrRef));
+  if (upgradeCount(instanceOrRef) && !usesAbilityGrade) result = mergeUpgrade(result, upgradeStepsOf(instanceOrRef), CardChargeRules(registries));
   // A ranked ability card's grade owns its numbers; only a drawback-removal step applies to it (review of #2819).
   else if (upgradeCount(instanceOrRef)) result = deepFreeze(ApplyDrawbackSteps(result, upgradeStepsOf(instanceOrRef)));
   result = derivedActionCost(result, definition, costRankOf(usesAbilityGrade, base, rank));
@@ -760,6 +761,9 @@ export function applyCardRank(card, rank, skillBonus = 0) {
 }
 
 /** The upgrade half of resolveCard, split out so mods can layer on top. */
-export function mergeUpgrade(base, steps) {
-  return deepFreeze(applyUpgradeSteps(base, Array.isArray(steps) && steps.length ? steps : [{ k: 'authored' }]));
+export function mergeUpgrade(base, steps, chargeRules = undefined) {
+  const upgradeSteps = Array.isArray(steps) && steps.length
+    ? steps
+    : [{ k: 'authored' }];
+  return deepFreeze(applyUpgradeSteps(base, upgradeSteps, chargeRules));
 }

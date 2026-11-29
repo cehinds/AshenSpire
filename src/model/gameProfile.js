@@ -68,7 +68,7 @@ function projectGameCardCore(subject,idOrInstance,{rampless=false,probe=false}={
   const upgradedCopy = typeof idOrInstance === 'object' && upgradeCount(idOrInstance);
   if (upgradedCopy && !Array.isArray(chosen.gradeProfiles))
   {
-    chosen = FastDataClone(applyUpgradeSteps(chosen, upgradeStepsOf(idOrInstance)));
+    chosen = FastDataClone(applyUpgradeSteps(chosen, upgradeStepsOf(idOrInstance), chargeRules));
   }
   else if (upgradedCopy)
   {
