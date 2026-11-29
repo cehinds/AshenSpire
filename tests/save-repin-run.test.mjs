@@ -1,5 +1,5 @@
-// An old run moves onto today's game profile when it loads (owner, 2026-11-28: "use new values"),
-// unless it holds a saved fight, was made on an imported or retired profile, or is from a newer build.
+// An old run moves onto today's game profile when it loads, unless it holds a saved fight,
+// was made on an imported or retired profile, or comes from a newer build.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gameDigest } from '../engine/kernel/gameConfig.js';
