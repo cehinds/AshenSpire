@@ -57,7 +57,6 @@
     "tests/save-feature-migrations.test.mjs",
     "src/model/features/featureMigrationCodes.js",
     "src/model/features/featureMigrationOps.js",
-    "src/ui/screens/characterSheet.js",
     "src/ui/screens/draft.js",
     "src/ui/screens/event.js",
     "src/ui/screens/gameover.js",
