@@ -4,6 +4,10 @@
   "extends": "statusBase",
   "$note": "Staggered follows a Poise break: the holder loses Stamina next turn and gains Vulnerable.",
   "family": "defense",
+  "legacyCode": {
+    "file": "src/engine/actions.js",
+    "symbol": "staggerEnemy"
+  },
   "statusId": "staggered",
   "requires": [
     "poise"
