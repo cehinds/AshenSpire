@@ -1,0 +1,57 @@
+{
+  "$note": "Words of Score Studio's Items tab (weapons, armours, relics): the gallery toolbar, loading state and item inspector. Words it shares with the Cards tab live in cardsTab.json.",
+  "gallery": {
+    "$note": "The Items gallery's search, deck list, Tools menu and their tooltips.",
+    "searchPlaceholder": "Search weapons, armours, relics, traits...",
+    "deckList": "Item deck list",
+    "rebalanceTip": "Deterministically rebalance weapons, armours, and relics to hit rank and rarity quotas",
+    "batchGenerateTip": "Batch procedurally generate weapons, armours, and relics with optional criteria",
+    "customDecks": "Decks & Lists…",
+    "customDecksTip": "Manage custom decks, classes, and export/load JSON bundles",
+    "renameAllTip": "Apply convention names to every weapon, armour, and relic in the studio",
+    "restoreNames": "Restore names",
+    "restoreNamesTip": "Restore the shipped authored item names"
+  },
+  "loading": {
+    "$note": "What the Items gallery shows while it loads.",
+    "title": "Loading items…",
+    "detail": "Preparing weapons, armours, and relics…"
+  },
+  "inspector": {
+    "$note": "The item inspector pane's label.",
+    "label": "Item inspector"
+  },
+  "score": {
+    "$note": "The score bar above the item inspector; the rank word shows until a score arrives.",
+    "raw": "Raw Power",
+    "discount": "Rarity Disc.",
+    "cp": "Final CP",
+    "rank": "Rank",
+    "unranked": "Unranked"
+  },
+  "basics": {
+    "$note": "The Item Basics section: name, type, range and poise fields.",
+    "heading": "Item Basics",
+    "autoName": "Generate name",
+    "autoNameTip": "Set this item's name to its convention name",
+    "name": "Name ",
+    "typeLabel": "Weapon Type",
+    "poiseDamage": "Inherent Poise Dmg ",
+    "range": "Range ",
+    "poise": "Armour Poise "
+  },
+  "ranges": {
+    "$note": "The Range choices for weapons.",
+    "melee": "Melee",
+    "reach": "Reach",
+    "ranged": "Ranged"
+  },
+  "traits": {
+    "$note": "The Type Base and Item Traits section: the trait picker and its Add button.",
+    "heading": "Type Base & Item Traits",
+    "selector": "Trait trigger/selector",
+    "field": "Trait field",
+    "value": "Trait value",
+    "add": "Add"
+  }
+}
