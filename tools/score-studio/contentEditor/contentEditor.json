@@ -360,6 +360,270 @@
           }
         ]
       }
+    ],
+    "suite.default": [
+      {
+        "path": "criteria",
+        "label": "Criteria",
+        "type": "json",
+        "hint": "This checker has no field set yet; edit its criteria as JSON."
+      }
+    ],
+    "suite.cardLimitsRespected": [],
+    "suite.toolsIndexed": [],
+    "suite.contentFilesValid": [
+      {
+        "path": "criteria.parseConfigs",
+        "label": "Must parse",
+        "type": "list",
+        "itemType": "text",
+        "suggest": {
+          "entry": "configs"
+        },
+        "hint": "Configs whose files must parse as JSON."
+      },
+      {
+        "path": "criteria.noteConfigs",
+        "label": "Need notes",
+        "type": "list",
+        "itemType": "text",
+        "suggest": {
+          "entry": "configs"
+        },
+        "hint": "Configs whose top-level numbers each need a note."
+      },
+      {
+        "path": "criteria.noteKey",
+        "label": "Note key",
+        "type": "text"
+      }
+    ],
+    "suite.enemiesMatchJson": [
+      {
+        "path": "criteria.classId",
+        "label": "Class",
+        "type": "text"
+      },
+      {
+        "path": "criteria.seed",
+        "label": "Seed",
+        "type": "number"
+      },
+      {
+        "path": "criteria.fields",
+        "label": "Compared",
+        "type": "list",
+        "itemType": "text",
+        "hint": "Enemy fields compared with the sheet."
+      }
+    ],
+    "suite.statusesMatchJson": [
+      {
+        "path": "criteria.classId",
+        "label": "Class",
+        "type": "text"
+      },
+      {
+        "path": "criteria.seed",
+        "label": "Seed",
+        "type": "number"
+      },
+      {
+        "path": "criteria.stackLimit",
+        "label": "Stack limit",
+        "type": "number",
+        "hint": "Most stacks applied before a status must burst."
+      },
+      {
+        "path": "criteria.featureSourceDir",
+        "label": "Feature folder",
+        "type": "text"
+      },
+      {
+        "path": "criteria.holders",
+        "label": "Holders",
+        "type": "objects",
+        "fields": [
+          {
+            "path": "enemyId",
+            "label": "Enemy",
+            "type": "text"
+          },
+          {
+            "path": "act",
+            "label": "Act",
+            "type": "number"
+          },
+          {
+            "path": "floor",
+            "label": "Floor",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "suite.settingsDefaultsMatchJson": [
+      {
+        "path": "criteria.settings",
+        "label": "Settings",
+        "type": "map",
+        "valueType": "json",
+        "hint": "Setting key to the config, path and asText of its default."
+      }
+    ],
+    "suite.textKeysResolve": [
+      {
+        "path": "criteria.folders",
+        "label": "Folders",
+        "type": "list",
+        "itemType": "text"
+      },
+      {
+        "path": "criteria.extensions",
+        "label": "File kinds",
+        "type": "list",
+        "itemType": "text"
+      },
+      {
+        "path": "criteria.lookups",
+        "label": "Lookups",
+        "type": "list",
+        "itemType": "text",
+        "hint": "Function names that look up a text key."
+      }
+    ],
+    "suite.cardsMatchJson": [
+      {
+        "path": "criteria.fields",
+        "label": "Compared",
+        "type": "list",
+        "itemType": "text",
+        "hint": "Card fields compared with cards.json."
+      }
+    ],
+    "suite.startingDecksMatchJson": [
+      {
+        "path": "criteria.seed",
+        "label": "Seed",
+        "type": "number"
+      }
+    ],
+    "suite.rewardsRespectPools": [
+      {
+        "path": "criteria.profile",
+        "label": "Profile",
+        "type": "text"
+      },
+      {
+        "path": "criteria.seeds",
+        "label": "Seeds",
+        "type": "number",
+        "hint": "How many seeds each class rolls."
+      },
+      {
+        "path": "criteria.pools",
+        "label": "Fight pools",
+        "type": "list",
+        "itemType": "text"
+      },
+      {
+        "path": "criteria.shopId",
+        "label": "Shop",
+        "type": "text"
+      },
+      {
+        "path": "criteria.classes",
+        "label": "Classes",
+        "type": "list",
+        "itemType": "text",
+        "hint": "Leave empty for every class.",
+        "omitEmpty": true
+      }
+    ],
+    "suite.mapsRespectRoutes": [
+      {
+        "path": "criteria.profile",
+        "label": "Profile",
+        "type": "text"
+      },
+      {
+        "path": "criteria.tiers",
+        "label": "Tiers",
+        "type": "list",
+        "itemType": "number"
+      },
+      {
+        "path": "criteria.seeds",
+        "label": "Seeds",
+        "type": "number",
+        "hint": "Maps drawn per tier."
+      },
+      {
+        "path": "criteria.tolerance",
+        "label": "Tolerance",
+        "type": "number",
+        "hint": "How far room odds may drift from typeWeights."
+      }
+    ],
+    "suite.generatedFilesCurrent": [
+      {
+        "path": "criteria.detailLines",
+        "label": "Detail lines",
+        "type": "number",
+        "hint": "Output lines shown for a failing generator."
+      },
+      {
+        "path": "criteria.commands",
+        "label": "Generators",
+        "type": "objects",
+        "fields": [
+          {
+            "path": "name",
+            "label": "Name",
+            "type": "text"
+          },
+          {
+            "path": "argv",
+            "label": "Command",
+            "type": "list",
+            "itemType": "text"
+          }
+        ]
+      }
+    ],
+    "suite.fightsFinish": [
+      {
+        "path": "criteria.seeds",
+        "label": "Seeds",
+        "type": "list",
+        "itemType": "number"
+      },
+      {
+        "path": "criteria.turnLimit",
+        "label": "Turn limit",
+        "type": "number"
+      },
+      {
+        "path": "criteria.actionLimit",
+        "label": "Action limit",
+        "type": "number"
+      },
+      {
+        "path": "criteria.classes",
+        "label": "Classes",
+        "type": "list",
+        "itemType": "text",
+        "hint": "Leave empty for every class.",
+        "omitEmpty": true
+      },
+      {
+        "path": "criteria.enemies",
+        "label": "Enemies",
+        "type": "list",
+        "itemType": "text",
+        "hint": "Leave empty for every enemy.",
+        "omitEmpty": true
+      }
     ]
   },
   "sections": [
@@ -507,6 +771,105 @@
         }
       ],
       "keyField": "id"
+    },
+    {
+      "id": "enemyLevels",
+      "label": "Enemy levels",
+      "file": "engine/modules/characters/defaults.json",
+      "entries": [
+        {
+          "path": "enemyLevelScaling",
+          "label": "Enemy levels"
+        }
+      ],
+      "listValue": "{levelRange}",
+      "fields": [
+        {
+          "path": "levelRange",
+          "label": "Enemy range",
+          "type": "select",
+          "options": [
+            "clamp",
+            "actTable"
+          ],
+          "hint": "clamp: the table's level stays inside each enemy's Level min-max. actTable: the table alone."
+        },
+        {
+          "path": "floorsPerStep",
+          "label": "Floors per step",
+          "type": "number",
+          "hint": "Floors 1 to this are step 0, the next as many step 1, and so on."
+        },
+        {
+          "path": "bossSteps",
+          "label": "Boss step",
+          "type": "number",
+          "hint": "The floor step a boss fights at (its gear upgrade)."
+        },
+        {
+          "path": "hpPerStep",
+          "label": "HP per step",
+          "type": "number",
+          "hint": "Extra HP share each floor step gives an enemy on its rolled HP (0.08 is +8%)."
+        },
+        {
+          "path": "levels.act1.minion",
+          "label": "Act 1 minion levels",
+          "type": "list",
+          "itemType": "number",
+          "hint": "One level per floor step: step 0, step 1, step 2."
+        },
+        {
+          "path": "levels.act1.elite",
+          "label": "Act 1 elite levels",
+          "type": "list",
+          "itemType": "number",
+          "hint": "One level per floor step: step 0, step 1, step 2."
+        },
+        {
+          "path": "levels.act1.boss",
+          "label": "Act 1 boss level",
+          "type": "number"
+        },
+        {
+          "path": "levels.act2.minion",
+          "label": "Act 2 minion levels",
+          "type": "list",
+          "itemType": "number",
+          "hint": "One level per floor step: step 0, step 1, step 2."
+        },
+        {
+          "path": "levels.act2.elite",
+          "label": "Act 2 elite levels",
+          "type": "list",
+          "itemType": "number",
+          "hint": "One level per floor step: step 0, step 1, step 2."
+        },
+        {
+          "path": "levels.act2.boss",
+          "label": "Act 2 boss level",
+          "type": "number"
+        },
+        {
+          "path": "levels.act3.minion",
+          "label": "Act 3 minion levels",
+          "type": "list",
+          "itemType": "number",
+          "hint": "One level per floor step: step 0, step 1, step 2."
+        },
+        {
+          "path": "levels.act3.elite",
+          "label": "Act 3 elite levels",
+          "type": "list",
+          "itemType": "number",
+          "hint": "One level per floor step: step 0, step 1, step 2."
+        },
+        {
+          "path": "levels.act3.boss",
+          "label": "Act 3 boss level",
+          "type": "number"
+        }
+      ]
     },
     {
       "id": "enemyCards",
@@ -785,6 +1148,68 @@
       ]
     },
     {
+      "id": "preventionRules",
+      "label": "Invulnerability and Evade",
+      "file": "content/source/combatExpansionMatchups.json",
+      "entries": [
+        {
+          "path": "prevention",
+          "label": "Invulnerability and Evade"
+        }
+      ],
+      "fields": [
+        {
+          "path": "order",
+          "label": "Spend order",
+          "type": "select",
+          "from": {
+            "file": "content/source/combatExpansionMatchups.json",
+            "path": "prevention.choices.order"
+          },
+          "hint": "evadeFirst: Evade tries each hit first and Invulnerability is kept. preventionFirst: Invulnerability or Decoy is spent first and Evade is kept."
+        },
+        {
+          "path": "spend.invulnerability",
+          "label": "Invulnerability spend",
+          "type": "select",
+          "from": {
+            "file": "content/source/combatExpansionMatchups.json",
+            "path": "prevention.choices.spend"
+          },
+          "hint": "perHit: one stack for each hit it blocks. perAction: one stack blocks every hit of a card or move."
+        },
+        {
+          "path": "spend.decoy",
+          "label": "Decoy spend",
+          "type": "select",
+          "from": {
+            "file": "content/source/combatExpansionMatchups.json",
+            "path": "prevention.choices.spend"
+          },
+          "hint": "perHit: one stack for each Near or Far hit it blocks. perAction: one stack blocks the whole action."
+        }
+      ]
+    },
+    {
+      "id": "counterEvadedHits",
+      "label": "Counter and Evade",
+      "file": "content/source/combatExpansionMatchups.json",
+      "entries": [
+        {
+          "path": "counter",
+          "label": "Counter and Evade"
+        }
+      ],
+      "fields": [
+        {
+          "path": "answerEvadedHits",
+          "label": "Answer evaded hits",
+          "type": "boolean",
+          "hint": "In a Core attack that still lands, on: a Counter answers the hits Evade took too. Off: only the hits that landed. A hit Invulnerability or Decoy took never answers."
+        }
+      ]
+    },
+    {
       "id": "mechanicsDefense",
       "extends": "mechanicsFolder",
       "label": "Mechanics: Defense",
@@ -913,6 +1338,92 @@
             "file": "tests/registry.json",
             "path": "files"
           }
+        }
+      ]
+    },
+    {
+      "id": "testSuites",
+      "label": "Test checkers",
+      "file": "tests/registry.json",
+      "entries": [
+        {
+          "each": "suites",
+          "skipKeys": [
+            "$note"
+          ],
+          "fieldSetBy": {
+            "key": "check",
+            "prefix": "suite.",
+            "fallback": "suite.default"
+          }
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "check",
+        "$note"
+      ],
+      "listWords": {
+        "on": {
+          "false": "off",
+          "default": "on"
+        }
+      },
+      "listValue": "{category} · {lane} · {on}",
+      "fieldChecks": [
+        "suiteRules"
+      ],
+      "fields": [
+        {
+          "path": "on",
+          "label": "Suite on",
+          "type": "boolean",
+          "default": true,
+          "hint": "Off skips the whole suite; say why below."
+        },
+        {
+          "path": "reason",
+          "label": "Why off",
+          "type": "text",
+          "omitEmpty": true
+        },
+        {
+          "path": "lane",
+          "label": "Lane",
+          "type": "select",
+          "from": {
+            "options": [
+              "core",
+              "discovered",
+              "slow"
+            ]
+          },
+          "hint": "core runs in every check, discovered with the discovered tests, slow at the functional stage."
+        },
+        {
+          "path": "category",
+          "label": "Category",
+          "type": "text",
+          "suggest": {
+            "file": "tests/registry.json",
+            "path": "categories",
+            "key": "id"
+          },
+          "hint": "A label for the suite; test file categories are suggested."
+        },
+        {
+          "path": "configs",
+          "label": "Reads",
+          "type": "map",
+          "valueType": "text",
+          "hint": "Name to the repo file or glob the checker reads."
+        },
+        {
+          "path": "criteria.off",
+          "label": "Items off",
+          "type": "map",
+          "valueType": "text",
+          "hint": "Checked item name to the reason it is off."
         }
       ]
     }
