@@ -98,7 +98,7 @@
       ]
     },
     {
-      "on": "ownerTurnEnd",
+      "on": "ownerTurnStart",
       "do": [
         {
           "method": "loseStacks",

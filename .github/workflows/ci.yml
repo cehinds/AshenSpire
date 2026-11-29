@@ -450,6 +450,37 @@ jobs:
       - name: Release series gate rejects older and malformed versions
         run: node tools/release-series.mjs --selftest
 
+  # The shard lists live in tests/registry.json (runner.shards, runner.lanes.slow).
+  plan:
+    name: discovered shard plan
+    needs: stage
+    if: ${{ needs.stage.outputs.functional == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      discovered: ${{ steps.discovered.outputs.discovered }}
+      slow: ${{ steps.slow.outputs.slow }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/
+            /tests/registry.json
+            /tests/helpers/test-registry.mjs
+            /tests/helpers/test-registry-file.mjs
+            /tests/helpers/test-shards.mjs
+            /tools/test-matrix.mjs
+
+      - uses: ./.github/actions/setup-node
+      - name: Discovered shards from the test registry
+        id: discovered
+        run: node tools/test-matrix.mjs ci-test-discovered --github-output discovered
+      - name: Slow discovered files from the test registry
+        id: slow
+        run: node tools/test-matrix.mjs --lane slow --github-output slow
+
   # ---------------------------------------------------------------------------
   # The discovered suite took about 17 minutes on Windows at test6a903,
   # leaving no time for the original post-suite tools. Exhaustive shards
@@ -458,42 +489,13 @@ jobs:
   # ---------------------------------------------------------------------------
   test-discovered:
     name: discovered tests (${{ matrix.os }}, ${{ matrix.shard }})
-    needs: stage
+    needs: [stage, plan]
     if: ${{ needs.stage.outputs.functional == 'true' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix:
-        # Linux 2/4 and macOS 0/4 and 3/4 hit the 15-minute subprocess limit
-        # in run 45559566448. Each four-way group splits into i/8 and (i+4)/8.
-        include:
-          - { os: ubuntu-latest, shard: '0/8' }
-          - { os: ubuntu-latest, shard: '1/8' }
-          - { os: ubuntu-latest, shard: '2/8' }
-          - { os: ubuntu-latest, shard: '3/8' }
-          - { os: ubuntu-latest, shard: '4/8' }
-          - { os: ubuntu-latest, shard: '5/8' }
-          - { os: ubuntu-latest, shard: '6/8' }
-          - { os: ubuntu-latest, shard: '7/8' }
-          - { os: macos-latest, shard: '0/8' }
-          - { os: macos-latest, shard: '1/8' }
-          - { os: macos-latest, shard: '2/8' }
-          - { os: macos-latest, shard: '3/8' }
-          - { os: macos-latest, shard: '4/8' }
-          - { os: macos-latest, shard: '5/8' }
-          - { os: macos-latest, shard: '6/8' }
-          - { os: macos-latest, shard: '7/8' }
-          - { os: windows-latest, shard: '0/8' }
-          - { os: windows-latest, shard: '1/8' }
-          - { os: windows-latest, shard: '2/8' }
-          - { os: windows-latest, shard: '3/8' }
-          - { os: windows-latest, shard: '4/8' }
-          - { os: windows-latest, shard: '5/8' }
-          # Windows 6/8 twice hit the subprocess limit. Split only that group.
-          - { os: windows-latest, shard: '6/16' }
-          - { os: windows-latest, shard: '14/16' }
-          - { os: windows-latest, shard: '7/8' }
+      matrix: ${{ fromJSON(needs.plan.outputs.discovered) }}
     steps:
       # Before checkout, deliberately: with autocrlf on (the Windows default) the
       # working tree gets CRLF bytes that were stored as LF, and the bundler reads
@@ -561,18 +563,13 @@ jobs:
   # minute Actions job limit; these headless files need no art packs or Pillow.
   test-discovered-slow-windows:
     name: slow discovered test (windows-latest, ${{ matrix.file }})
-    needs: stage
+    needs: [stage, plan]
     if: ${{ needs.stage.outputs.functional == 'true' }}
     runs-on: windows-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix:
-        file:
-          - 'tests/balance-doc.test.mjs'
-          - 'tests/runsim-report-flags.test.mjs'
-          - 'tests/simbot-decisions.test.mjs'
-          - 'tests/simrun-loop.test.mjs'
+      matrix: ${{ fromJSON(needs.plan.outputs.slow) }}
     steps:
       - name: Keep checked-out bytes identical to stored bytes
         run: git config --global core.autocrlf false
@@ -1537,7 +1534,7 @@ jobs:
   boundary:
     name: what this green does NOT cover
     runs-on: ubuntu-latest
-    needs: [stage, test, test-discovered, test-discovered-slow-windows, test-selftests, parse-gate, reproducible, reproducible-agree, browser-guard, browser-slot-load-plants, browser-full-run, browser-guard-stamp, browser-guard-changelog, browser-flask-menu, browser-flask-menu-plants, browser-layout-guard, browser-layout-plants, browser-layout-all, browser-layout-hintstrip, browser-hintstrip-plants, browser-startup-plants, browser-motion, display-first, browser-release-contrast]
+    needs: [stage, plan, test, test-discovered, test-discovered-slow-windows, test-selftests, parse-gate, reproducible, reproducible-agree, browser-guard, browser-slot-load-plants, browser-full-run, browser-guard-stamp, browser-guard-changelog, browser-flask-menu, browser-flask-menu-plants, browser-layout-guard, browser-layout-plants, browser-layout-all, browser-layout-hintstrip, browser-hintstrip-plants, browser-startup-plants, browser-motion, display-first, browser-release-contrast]
     if: always()
     steps:
       - name: Stage summary, which jobs ran here and which did not
@@ -1557,7 +1554,7 @@ jobs:
           if [ "$EVENT_NAME" = "push" ] && [ "$REF_NAME" = "release" ] && [ "$ran_test" = 1 ]; then
             echo "release tree differs from test: functional suites ran"
           fi
-          TEST_JOBS="test test-discovered test-discovered-slow-windows test-selftests parse-gate browser-guard browser-slot-load-plants browser-full-run browser-flask-menu browser-flask-menu-plants browser-guard-changelog browser-startup-plants"
+          TEST_JOBS="plan test test-discovered test-discovered-slow-windows test-selftests parse-gate browser-guard browser-slot-load-plants browser-full-run browser-flask-menu browser-flask-menu-plants browser-guard-changelog browser-startup-plants"
           RELEASE_JOBS="reproducible reproducible-agree display-first browser-guard-stamp browser-layout-guard browser-layout-plants browser-layout-all browser-layout-hintstrip browser-hintstrip-plants browser-motion browser-release-contrast"
           {
             echo "RAN_TEST=$ran_test"

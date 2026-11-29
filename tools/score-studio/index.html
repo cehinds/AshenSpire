@@ -32,58 +32,58 @@
 <body class="studio-body">
   <header class="studio-topbar">
     <div class="studio-brand">
-      <span id="draft-status" class="studio-pill is-loading">Loading…</span>
-      <span class="studio-title">Score Studio</span>
+      <span id="draft-status" class="studio-pill is-loading" data-text="menus.topbar.draftLoading"></span>
+      <span class="studio-title" data-text="menus.topbar.title"></span>
     </div>
-    <nav id="studio-menubar" class="studio-menubar" role="menubar" aria-label="Studio commands">
-      <div class="studio-menu"><button id="menu-file" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-file-menu">File</button><div id="studio-file-menu" class="studio-menu-panel" role="menu" aria-label="File" hidden></div></div>
-      <div class="studio-menu"><button id="menu-edit" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-edit-menu">Edit</button><div id="studio-edit-menu" class="studio-menu-panel" role="menu" aria-label="Edit" hidden></div></div>
-      <div class="studio-menu"><button id="menu-view" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-view-menu">View</button><div id="studio-view-menu" class="studio-menu-panel" role="menu" aria-label="View" hidden></div></div>
-      <div class="studio-menu"><button id="menu-tools" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-tools-menu">Tools</button><div id="studio-tools-menu" class="studio-menu-panel" role="menu" aria-label="Tools" hidden></div></div>
-      <div class="studio-menu"><button id="menu-git" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-git-menu">Git</button><div id="studio-git-menu" class="studio-menu-panel" role="menu" aria-label="Git" hidden></div></div>
-      <div class="studio-menu"><button id="menu-test" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-test-menu">Test</button><div id="studio-test-menu" class="studio-menu-panel" role="menu" aria-label="Test" hidden></div></div>
+    <nav id="studio-menubar" class="studio-menubar" role="menubar" data-text-aria-label="menus.menubar.label">
+      <div class="studio-menu"><button id="menu-file" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-file-menu" data-text="menus.menubar.file"></button><div id="studio-file-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.file" hidden></div></div>
+      <div class="studio-menu"><button id="menu-edit" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-edit-menu" data-text="menus.menubar.edit"></button><div id="studio-edit-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.edit" hidden></div></div>
+      <div class="studio-menu"><button id="menu-view" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-view-menu" data-text="menus.menubar.view"></button><div id="studio-view-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.view" hidden></div></div>
+      <div class="studio-menu"><button id="menu-tools" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-tools-menu" data-text="menus.menubar.tools"></button><div id="studio-tools-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.tools" hidden></div></div>
+      <div class="studio-menu"><button id="menu-git" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-git-menu" data-text="menus.menubar.git"></button><div id="studio-git-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.git" hidden></div></div>
+      <div class="studio-menu"><button id="menu-test" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-test-menu" data-text="menus.menubar.test"></button><div id="studio-test-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.test" hidden></div></div>
     </nav>
-    <nav class="studio-tabs" role="tablist" aria-label="Score Studio workspaces" hidden>
-      <button class="studio-tab is-active" data-tab="cards" role="tab" aria-selected="true"><span class="tab-long">Cards</span><span class="tab-short">Cards</span></button>
-      <button class="studio-tab" data-tab="items" role="tab" aria-selected="false"><span class="tab-long">Items</span><span class="tab-short">Items</span></button>
-      <button class="studio-tab" data-tab="weights" role="tab" aria-selected="false" hidden>Weights <span id="shift-count-badge" class="badge hidden">0</span></button>
-      <button class="studio-tab" data-tab="art" role="tab" aria-selected="false" hidden><span class="tab-long">Art &amp; Layers</span><span class="tab-short">Art</span></button>
-      <button id="effects-tab-button" class="studio-tab" data-tab="effects" role="tab" aria-selected="false" aria-controls="tab-effects"><span class="tab-long">Effects Timing</span><span class="tab-short">Effects</span></button>
-      <button class="studio-tab" data-tab="sandbox" role="tab" aria-selected="false"><span class="tab-long">Combat Sandbox</span><span class="tab-short">Sandbox</span></button>
-      <button class="studio-tab" data-tab="content" role="tab" aria-selected="false">Game content</button>
+    <nav class="studio-tabs" role="tablist" data-text-aria-label="menus.tabs.label" hidden>
+      <button class="studio-tab is-active" data-tab="cards" role="tab" aria-selected="true"><span class="tab-long" data-text="menus.tabs.cardsLong"></span><span class="tab-short" data-text="menus.tabs.cardsShort"></span></button>
+      <button class="studio-tab" data-tab="items" role="tab" aria-selected="false"><span class="tab-long" data-text="menus.tabs.itemsLong"></span><span class="tab-short" data-text="menus.tabs.itemsShort"></span></button>
+      <button class="studio-tab" data-tab="weights" role="tab" aria-selected="false" hidden data-text="menus.tabs.weights"><span id="shift-count-badge" class="badge hidden">0</span></button>
+      <button class="studio-tab" data-tab="art" role="tab" aria-selected="false" hidden><span class="tab-long" data-text="menus.tabs.artLong"></span><span class="tab-short" data-text="menus.tabs.artShort"></span></button>
+      <button id="effects-tab-button" class="studio-tab" data-tab="effects" role="tab" aria-selected="false" aria-controls="tab-effects"><span class="tab-long" data-text="menus.tabs.effectsLong"></span><span class="tab-short" data-text="menus.tabs.effectsShort"></span></button>
+      <button class="studio-tab" data-tab="sandbox" role="tab" aria-selected="false"><span class="tab-long" data-text="menus.tabs.sandboxLong"></span><span class="tab-short" data-text="menus.tabs.sandboxShort"></span></button>
+      <button class="studio-tab" data-tab="content" role="tab" aria-selected="false" data-text="menus.tabs.content"></button>
     </nav>
     <div class="studio-actions" hidden>
-      <button id="btn-undo" class="s-btn s-btn-icon" title="Undo (Ctrl+Z)" aria-label="Undo (Ctrl+Z)" disabled>↶</button>
-      <button id="btn-redo" class="s-btn s-btn-icon" title="Redo (Ctrl+Y)" aria-label="Redo (Ctrl+Y)" disabled>↷</button>
-      <button id="btn-export-repo" class="s-btn s-btn-primary">Export…</button>
+      <button id="btn-undo" class="s-btn s-btn-icon" data-text-title="menus.actions.undo" data-text-aria-label="menus.actions.undo" data-text="menus.actions.undoIcon" disabled></button>
+      <button id="btn-redo" class="s-btn s-btn-icon" data-text-title="menus.actions.redo" data-text-aria-label="menus.actions.redo" data-text="menus.actions.redoIcon" disabled></button>
+      <button id="btn-export-repo" class="s-btn s-btn-primary" data-text="menus.actions.export"></button>
       <div class="studio-menu">
-        <button id="btn-more" class="s-btn s-btn-icon" title="More" aria-label="More" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu">⋯</button>
+        <button id="btn-more" class="s-btn s-btn-icon" data-text-title="menus.actions.more" data-text-aria-label="menus.actions.more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu" data-text="menus.actions.moreIcon"></button>
         <div id="more-menu" class="studio-menu-panel is-right" hidden>
-          <button id="btn-revert" class="menu-item">Revert to in-game…</button>
+          <button id="btn-revert" class="menu-item" data-text="menus.moreMenu.revert"></button>
           <hr />
-          <button id="btn-collapse-all" class="menu-item">Collapse all sections</button>
-          <button id="btn-expand-all" class="menu-item">Expand all sections</button>
+          <button id="btn-collapse-all" class="menu-item" data-text="menus.moreMenu.collapseAll"></button>
+          <button id="btn-expand-all" class="menu-item" data-text="menus.moreMenu.expandAll"></button>
           <hr />
-          <button id="btn-download-json" class="menu-item">Download JSON</button>
-          <label class="menu-item s-file-btn">Upload JSON…<input id="input-upload-json" type="file" accept=".json" hidden /></label>
+          <button id="btn-download-json" class="menu-item" data-text="menus.moreMenu.downloadJson"></button>
+          <label class="menu-item s-file-btn" data-text="menus.moreMenu.uploadJson"><input id="input-upload-json" type="file" accept=".json" hidden /></label>
           <hr />
           <div class="menu-section">
-            <label class="menu-label" for="repo-path-input">Repo file</label>
+            <label class="menu-label" for="repo-path-input" data-text="menus.moreMenu.repoFile"></label>
             <div class="menu-path-row">
-              <input id="repo-path-input" type="text" value="content/source/scoring.json" spellcheck="false" />
-              <button id="btn-load-path" class="s-btn">Load</button>
+              <input id="repo-path-input" type="text" data-text-value="menus.moreMenu.repoPathDefault" spellcheck="false" />
+              <button id="btn-load-path" class="s-btn" data-text="menus.moreMenu.load"></button>
             </div>
-            <span id="path-status" class="studio-muted">Default: content/source/scoring.json</span>
+            <span id="path-status" class="studio-muted" data-text="menus.moreMenu.pathStatusDefault"></span>
           </div>
-          <label class="studio-toggle menu-item"><input id="toggle-autosave" type="checkbox" checked /> Auto-save draft</label>
+          <label class="studio-toggle menu-item" data-text-end="menus.moreMenu.autoSave"><input id="toggle-autosave" type="checkbox" checked /></label>
         </div>
       </div>
     </div>
   </header>
 
   <div id="art-missing-banner" class="studio-banner" role="status" hidden>
-    <span>Card art is missing. Run <code>node tools/fetch-art.mjs --pack light,common</code>, then reload.</span>
-    <button id="btn-dismiss-art-banner" class="s-btn s-btn-icon" title="Dismiss" aria-label="Dismiss">×</button>
+    <span data-text="menus.artBanner.before" data-text-end="menus.artBanner.after"><code data-text="menus.artBanner.command"></code></span>
+    <button id="btn-dismiss-art-banner" class="s-btn s-btn-icon" data-text-title="menus.artBanner.dismiss" data-text-aria-label="menus.artBanner.dismiss" data-text="menus.artBanner.dismissIcon"></button>
   </div>
 
   <main class="studio-main">
@@ -1120,6 +1120,7 @@
 
   <div id="studio-toast" class="studio-toast hidden" role="status" aria-live="polite"></div>
 
+  <script type="module" src="tools/score-studio/studioTextApply.js"></script>
   <script type="module" src="tools/score-studio/studio.js"></script>
 </body>
 </html>
