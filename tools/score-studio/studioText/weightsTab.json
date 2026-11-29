@@ -178,5 +178,32 @@
     "rangedBonus": "Ranged Weapon Bonus",
     "conditionFactor": "Conditional Trait Factor",
     "attributeBudgetCost": "Gear Attribute Budget Cost"
+  },
+  "rowControls": {
+    "$note": "Each weight row's switches, number boxes and reset button: words, tooltips and screen-reader names.",
+    "multTitle": "Off: add the number as flat points. On: use it as a multiplier of the card's positive score.",
+    "multLabel": "multiply instead",
+    "multAria": "{label} is a multiplier",
+    "surchargeTitle": "On: apply this CP surcharge. Off: disable it (0 CP).",
+    "surchargeLabel": "surcharge",
+    "surchargeAria": "{label} surcharge enabled",
+    "perAria": "{label} per",
+    "pointsAria": "{label} points",
+    "reset": "Reset to {value}",
+    "resetPer": "Reset to {value} per {per}",
+    "resetAria": "{label}: {title}",
+    "pendingTitle": "Staged: Apply to rescore the cards",
+    "compactTitle": "{label}: {before} {value} {mid} {after}"
+  },
+  "contextHead": {
+    "$note": "The small header over the toggle columns of the weight rows beside the card.",
+    "feature": "Tag / feature",
+    "featureTip": "The weight, its tag or feature",
+    "points": "Pts",
+    "pointsTip": "Points per unit: per SP, per stack, per damage",
+    "scalar": "Scalar",
+    "scalarTip": "Scalar: use the value as a multiplier of the card's positive score",
+    "surcharge": "Surch.",
+    "surchargeTip": "Surcharge: apply this CP surcharge"
   }
 }

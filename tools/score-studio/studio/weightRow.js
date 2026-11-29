@@ -7,18 +7,10 @@ import { Clone, SafeNum } from './studioCore.js';
 import { DescribeFeature, InfoLineHtml } from './featureText.js';
 import { CardDefToFace } from './cardModel.js';
 import { SelectedCardDef } from './cardEdit.js';
-import {
-    BuildWeightGroups,
-    COUNT_RULE_FALLBACKS,
-    WeightEntryIn,
-} from './weightRows.js';
-import {
-    ApplyWeightEdit,
-    ShownScoring,
-    StagedScoring,
-    WithScoring,
-} from './weightStaging.js';
+import { BuildWeightGroups, COUNT_RULE_FALLBACKS, WeightEntryIn } from './weightRows.js';
+import { ApplyWeightEdit, ShownScoring, StagedScoring, WithScoring } from './weightStaging.js';
 import { RowClassName, WeightRowHtml } from './weightRowHtml.js';
+import { StudioText } from '../studioText.js';
 
 // Which feature kind each weight group's rows are, for their descriptions.
 const WEIGHT_GROUP_KINDS = Object.freeze({
@@ -34,7 +26,8 @@ const WEIGHT_FORM_GROUPS = new Set([
     'effects',
     'statuses',
 ]);
-const PENDING_TITLE = 'Staged: Apply to rescore the cards';
+const PENDING_TITLE_TEXT = 'weightsTab.rowControls.pendingTitle';
+const COMPACT_TITLE_TEXT = 'weightsTab.rowControls.compactTitle';
 
 // One row's elements and what it was drawn from, shared by its marking and edit helpers.
 function createWeightRowView(group, entry, appliedGroups, compact)
@@ -150,7 +143,13 @@ function compactRowTitle(view, now, exampleText)
 {
     const { entry, row } = view;
     const shownValue = row.querySelector('.weight-input')?.value ?? '';
-    const sentence = `${entry.label}: ${now.before} ${shownValue} ${now.mid} ${now.after}`
+    const sentence = StudioText(COMPACT_TITLE_TEXT, {
+        label: entry.label,
+        before: now.before,
+        value: shownValue,
+        mid: now.mid,
+        after: now.after,
+    })
         .replace(/\s+/g, ' ')
         .trim();
     return [
@@ -225,7 +224,7 @@ function markRow(view)
     row.classList.toggle('is-pending', pending);
     row.classList.toggle('is-surcharge-off', Boolean(surchargeInput && !surchargeInput.checked));
     row.title = pending
-        ? PENDING_TITLE
+        ? StudioText(PENDING_TITLE_TEXT)
         : '';
     resetBtn.classList.toggle('is-clean', !modified);
 }

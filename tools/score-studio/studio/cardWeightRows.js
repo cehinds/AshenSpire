@@ -6,6 +6,8 @@ import { CardKindOf, ScoreCardEntry } from './cardModel.js';
 import { CATEGORY_KEYS, WeightEntryIn } from './weightRows.js';
 import { BuildWeightRow } from './weightRow.js';
 import { WeightGroupsShown } from './weightsPanel.js';
+import { EscapeHtml } from './studioCore.js';
+import { StudioText } from '../studioText.js';
 
 // The weight row a ScoreCard part is scored by, where the part is not named after it.
 const SCORE_PART_EFFECT_WEIGHTS = Object.freeze({
@@ -17,12 +19,17 @@ const CATEGORY_PART_PREFIX = 'category:';
 // The weights most edited for one card (owner, 2026-11-26): its costs, its card type, then up to
 // this many feature rows.
 const CONTEXT_FEATURE_ROWS = 4;
-const CONTEXT_HEAD_HTML = '<span title="The weight, its tag or feature">Tag / feature</span>'
-    + '<span class="weight-sentence">'
-    + '<span title="Points per unit: per SP, per stack, per damage">Pts</span>'
-    + '<span title="Scalar: use the value as a multiplier of the card\'s positive score">'
-    + 'Scalar</span>'
-    + '<span title="Surcharge: apply this CP surcharge">Surch.</span><span></span></span>';
+const HeadText = Object.freeze({
+    feature: 'weightsTab.contextHead.feature',
+    featureTip: 'weightsTab.contextHead.featureTip',
+    points: 'weightsTab.contextHead.points',
+    pointsTip: 'weightsTab.contextHead.pointsTip',
+    scalar: 'weightsTab.contextHead.scalar',
+    scalarTip: 'weightsTab.contextHead.scalarTip',
+    surcharge: 'weightsTab.contextHead.surcharge',
+    surchargeTip: 'weightsTab.contextHead.surchargeTip',
+});
+const SENTENCE_CLASS = 'weight-sentence';
 
 // The weight row each effect op is scored by: its EFFECT_SCORE_KEYS weight, else an effects entry
 // of its own name.
@@ -162,12 +169,30 @@ export function CardWeightKeys(def)
     ];
 }
 
+function headCellHtml(textKey, tipKey)
+{
+    const tip = EscapeHtml(StudioText(tipKey));
+    return `<span title="${tip}">${EscapeHtml(StudioText(textKey))}</span>`;
+}
+
+// The column header: the feature cell, then the points, scalar and surcharge cells.
+function contextHeadHtml()
+{
+    const columns = [
+        headCellHtml(HeadText.points, HeadText.pointsTip),
+        headCellHtml(HeadText.scalar, HeadText.scalarTip),
+        headCellHtml(HeadText.surcharge, HeadText.surchargeTip),
+    ].join('');
+    return headCellHtml(HeadText.feature, HeadText.featureTip)
+        + `<span class="${SENTENCE_CLASS}">${columns}<span></span></span>`;
+}
+
 function weightContextHead()
 {
     const head = document.createElement('div');
     head.className = 'weight-context-head';
     head.setAttribute('aria-hidden', 'true');
-    head.innerHTML = CONTEXT_HEAD_HTML;
+    head.innerHTML = contextHeadHtml();
     return head;
 }
 
