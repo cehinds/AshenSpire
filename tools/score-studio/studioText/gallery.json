@@ -1,0 +1,7 @@
+{
+  "$note": "Words of the card and item galleries: the zoom readout, bulk card selection and its dialogs, and the Deck lists panel.",
+  "zoom": {
+    "$note": "The zoom readout beside each gallery's size slider.",
+    "percent": "{percent}%"
+  }
+}
