@@ -495,6 +495,23 @@
           "core.rallyingRoar › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2."
         }
       }
+    },
+    "startingDecksMatchJson": {
+      "$note": "Each class classUnlocks names starts a new run with the deck starterDeck.json lists plus the weapon arts its default gear lends, an empty sideboard, and its starter cards in the collection.",
+      "check": "startingDecksMatchJson",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
+        "characters": "games/ashenspire/packs/core/characters.json",
+        "weaponPackages": "content/source/weaponCardPackages.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "seed": 511
+      }
     }
   },
   "files": {
@@ -8092,7 +8109,7 @@
       "$note": "Owner ruling 2026-10-19 (Core): exact opening decks per character.",
       "on": true,
       "tests": {
-        "Core ${classId} starts with its exact ${total}-card deck": true,
+        "Core ${classId} starts with its exact ${total}-card deck": false,
         "Core ${classId} preserves the authored starter weapon art rank through a save round trip": true,
         "Core ${classId} starter definitions and copy counts match the authored recipe": true,
         "Core ${classId} starter display quotes equal engine payments when the play is funded": true,
@@ -8115,7 +8132,8 @@
         "Core ${classId} can play every starter card at combat start with its weapon and real SP and MP": true
       },
       "reasons": {
-        "Core ${classId} starting deck passes the authored starter budget and rank recipe": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
+        "Core ${classId} starting deck passes the authored starter budget and rank recipe": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
+        "Core ${classId} starts with its exact ${total}-card deck": "Replaced by suite startingDecksMatchJson"
       }
     },
     "tests/core-tiny-target.test.mjs": {

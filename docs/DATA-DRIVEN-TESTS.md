@@ -18,7 +18,7 @@ Status: approved list (owner). A checker marked (built) runs from its `suites` e
 | # | Checker | What it proves | Reads | Criteria |
 | --- | --- | --- | --- | --- |
 | 1 | `cardsMatchJson` (built) | Each card built in a fight has the cost, damage, block and effects its JSON says, before and after upgrade. | `core/cards.json` | card files, classes |
-| 2 | `startingDecksMatchJson` | Each class starts with the deck `starterDeck.json` lists. | `core/starterDeck.json` | classes |
+| 2 | `startingDecksMatchJson` (built) | Each class starts with the deck `starterDeck.json` lists. | `core/starterDeck.json` | classes |
 | 3 | `enemiesMatchJson` | Each enemy in a fight has the HP, attributes and cards its JSON and level profile give. | `core/enemies/*.json` | enemies, levels |
 | 4 | `statusesMatchJson` | Each status (Ward, Bleed, Frost and others) triggers at the threshold and amount its JSON says. | status JSON | statuses |
 | 5 | `rewardsRespectPools` | Rewards and shops offer only cards their pools allow for the class and rank. | `core/cardPools.json`, `balanceRewards.json` | seeds, classes |
