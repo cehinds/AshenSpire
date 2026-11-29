@@ -70,6 +70,25 @@ function sharedReader(registries)
     return readersByRegistries.get(registries);
 }
 
+function isFormulaPriced(definition)
+{
+    return !isCostOptOut(definition) && definition.staminaCost === undefined;
+}
+
+/**
+ * The live copy Studio prices for an edited card. The Core projection stamps authored resource
+ * costs on every card, so a formula-priced card drops them to keep the formula's price.
+ */
+export function StudioLiveCard(projected, definition)
+{
+    if (!isFormulaPriced(definition))
+    {
+        return projected;
+    }
+    const { resourceCosts, ...formulaPricedCard } = projected;
+    return formulaPricedCard;
+}
+
 /** True for an X card: it spends the whole pool, so it has no fixed price to show. */
 export function IsXCostCard(definition)
 {
@@ -83,8 +102,7 @@ export function IsXCostCard(definition)
 export function NormalizeStudioCosts(definition)
 {
     definition.manaCost = wholeCost(definition.manaCost);
-    const formulaPriced = !isCostOptOut(definition) && definition.staminaCost === undefined;
-    if (formulaPriced || IsXCostCard(definition))
+    if (isFormulaPriced(definition) || IsXCostCard(definition))
     {
         return;
     }

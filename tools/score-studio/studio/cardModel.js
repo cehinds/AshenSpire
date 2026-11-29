@@ -22,7 +22,7 @@ import {
 } from './studioCore.js';
 import { NamingScoring } from './naming.js';
 import { ProjectEditedCard } from './cardText.js';
-import { NormalizeStudioCosts } from './chargedCosts.js';
+import { NormalizeStudioCosts, StudioLiveCard } from './chargedCosts.js';
 
 export const REF_CLASSES = Object.freeze([
     'reaver',
@@ -439,7 +439,7 @@ export function LiveCardIdFor(def)
     // The live copy is projected the way the game projects the shipped card, so previewCard
     // prices it with the same rules instead of charging spell costs twice.
     const liveDef = {
-        ...structuredClone(ProjectEditedCard(def)),
+        ...structuredClone(StudioLiveCard(ProjectEditedCard(def), def)),
         id: liveId,
     };
     studioCardOverrides.set(def.id, def);
