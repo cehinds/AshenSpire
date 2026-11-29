@@ -2863,7 +2863,7 @@
     },
     "tests/card-face-ink-contrast.test.mjs": {
       "category": "cards",
-      "$note": "Card body ink reads on the panel fill in every colour theme.",
+      "$note": "",
       "on": true,
       "tests": {
         "card body ink is readable on the card panel fill in every palette": true,
@@ -6805,6 +6805,8 @@
         "every section has a unique id, a label, and one file or folder the owner may edit": true,
         "every entry group of a file section points at data that is in the file": true,
         "every named field set exists and every field type has a renderer": true,
+        "every list value provider and option source a section names resolves": true,
+        "a section with list value providers fills every token of its list value": true,
         "the toolbar buttons, their classes and the check lock name only known things": true,
         "every API route sits under the API prefix": true
       }
