@@ -17,7 +17,7 @@ import { reactionRulesSnapshot, reactionRulesProblems } from '../content/combatC
 import { snapshotRangePolicy, rangePolicyProblems, RANGE_POLICY_DEFAULTS } from './combatEngagement.js';
 import { fixCoreMechanics } from '../content/generated/fixCoreMechanics.js';
 import { featureCatalog } from '../content/generated/featureCatalog.js';
-import { StampFeatureModelVersions } from './features/featureMigrations.js';
+import { MigrateRunFeatures, StampFeatureModelVersions } from './features/featureMigrations.js';
 
 // Only the separate canonical brand plus deep freeze authorizes this copy.
 // Normalization already established finite, acyclic plain data; preserve -0,
@@ -2011,12 +2011,15 @@ export function initializeRunFlaskCharges(run, registries) {
   return run.flaskCharges;
 }
 
+// The feature upgrades a load applied, carried to the load door's ledger and deleted there.
+export const FEATURE_UPGRADES_KEY = 'featureModelUpgrades';
+
 /**
- * deserializeRun(json) → run object. Throws on parse failure, unknown
+ * deserializeRun(json, lookup, { featureCatalog }) → run object. Throws on parse failure, unknown
  * schemaVersion, or a run that doesn't match RUN_SHAPE (save.js turns any
  * throw here into an archive-and-refuse, so a bad save is never silently lost).
  */
-export function migrateRunSchema(run) {
+export function migrateRunSchema(run, { featureCatalog: catalog = featureCatalog } = {}) {
   if (!run || typeof run !== 'object') throw new Error('Corrupt run save');
   const v = run.schemaVersion;
   if (!Number.isInteger(v) || v < RUN_SCHEMA_FIRST || v > RUN_SCHEMA_VERSION) {
@@ -2093,6 +2096,10 @@ export function migrateRunSchema(run) {
   if (preShopKinds) bringShopStockForward(run);
   // Status rows added to the shipped rule table after a v2 run began join its frozen copy.
   if (run.combatExpansionVersion === 2) for (const holder of [run, run.combatPendingOutcome?.snapshot, run.combatEntered?.snapshot]) backfillCombatStatusRuleRows(holder);
+  // Feature steps run before the shape check, so a later tightened check never refuses a save
+  // that a step was written to fix.
+  const featureUpgrades = MigrateRunFeatures(run, catalog);
+  StampFeatureModelVersions(run, catalog);
   const problems = validateRunShape(run, { legacy, preLedger, preHpLedger, preEquipmentPools, preSeats, preZones, preSkills, preCoreTags, preXpLevels, preSideboard, preRefinedStones, preShopKinds, preSigils, preConsumables, preTrainingPool, preAttunedSigils });
   if (preTrainingPool && (run.trainingPool === undefined || run.trainingPool === null)) run.trainingPool = 0;
   if (preAttunedSigils && (run.attunedSigils === undefined || run.attunedSigils === null)) run.attunedSigils = [];
@@ -2108,6 +2115,11 @@ export function migrateRunSchema(run) {
     run.level = { xp: 0, level: 1 + (Number.isInteger(run.levelUps) && run.levelUps > 0 ? run.levelUps : 0), unspentPoints: 0 };
   }
   if (problems.length) throw new Error(`Malformed run save: ${problems.join('; ')}`);
+  delete run[FEATURE_UPGRADES_KEY];
+  if (featureUpgrades.length > 0)
+  {
+    run[FEATURE_UPGRADES_KEY] = featureUpgrades;
+  }
   // The projection is re-derived at every load. A schema-7 save that carried
   // zones disagreeing with its legacy fields (an edit by hand; serializeRun
   // cannot write one) is brought back to what the authoritative fields say,
@@ -2123,8 +2135,8 @@ export function migrateRunSchema(run) {
   return run;
 }
 
-export function deserializeRun(json, lookup = null) {
-  return migrateRunSchema(expandStoredRun(JSON.parse(json), lookup));
+export function deserializeRun(json, lookup = null, options = {}) {
+  return migrateRunSchema(expandStoredRun(JSON.parse(json), lookup), options);
 }
 
 // ---------------------------------------------------------------------------
