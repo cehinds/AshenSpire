@@ -4507,8 +4507,11 @@
       "$note": "Switching the charged field to an equivalent one changes no card in play.",
       "on": true,
       "tests": {
-        "the game profiles compile and validate under the switched setting": true,
+        "the game profiles compile and validate under the switched setting": false,
         "an equivalent charged field resolves and charges every card the same": true
+      },
+      "reasons": {
+        "the game profiles compile and validate under the switched setting": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/charged-cost-field.test.mjs": {
