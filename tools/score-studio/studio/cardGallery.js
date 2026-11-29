@@ -42,7 +42,7 @@ import {
     UpdateFilterCount,
     UpdateItemFilterCount,
 } from './filterPanel.js';
-import { DomEvent } from './kit/dom.js';
+import { DomEvent, KeyName } from './kit/dom.js';
 
 export const GallerySearchId = Object.freeze({
     [GalleryKind.Cards]: 'card-search',
@@ -82,8 +82,8 @@ const VIEW_MODE_BUTTON_IDS = Object.freeze({
     single: 'view-single',
 });
 const SELECT_KEYS = new Set([
-    'Enter',
-    ' ',
+    KeyName.Enter,
+    KeyName.Space,
 ]);
 
 // Each gallery's ids in displayed order, as of its last render.

@@ -27,6 +27,7 @@ import { WireStudioModule } from './studioModuleLoader.js';
 import {
     ById,
     DomEvent,
+    KeyName,
     MaybeById,
 } from './kit/dom.js';
 
@@ -39,7 +40,6 @@ const OBJECT_URL_REVOKE_DELAY_MS = 1000;
 const SAVE_CHOICE = 'save';
 const SKIP_CHOICE = 'skip';
 const NAME_SET_INPUT_NAME = 'name-set';
-const ENTER_KEY = 'Enter';
 const DELETE_SET_SELECTOR = '[data-name-set-delete]';
 const ElementId = Object.freeze({
     restoreList: 'restore-names-list',
@@ -283,7 +283,7 @@ function closeOnEnter(inputId, dialogId)
 {
     ById(inputId).addEventListener(DomEvent.KeyDown, event =>
     {
-        if (event.key !== ENTER_KEY)
+        if (event.key !== KeyName.Enter)
         {
             return;
         }

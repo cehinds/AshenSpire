@@ -15,7 +15,7 @@ import { StudioSaveResult } from '../studioSave.js';
 import { isLocalServer } from './studioEnv.js';
 import { SetCustomizationView } from './views.js';
 import { SetFiltersOpen } from './filterPanel.js';
-import { DomEvent } from './kit/dom.js';
+import { DomEvent, KeyName } from './kit/dom.js';
 
 const GROUP_LABEL_CLASS = 'studio-menu-group-label';
 const MOVED_BUTTON_CLASSES = Object.freeze([
@@ -33,8 +33,8 @@ const ElementTag = Object.freeze({
     link: 'a',
 });
 const ACTIVATE_KEYS = Object.freeze([
-    'Enter',
-    ' ',
+    KeyName.Enter,
+    KeyName.Space,
 ]);
 const TEMPLATES_SAVED_RESULTS = Object.freeze([
     StudioSaveResult.Saved,

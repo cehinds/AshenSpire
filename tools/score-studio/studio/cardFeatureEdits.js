@@ -22,7 +22,11 @@ import {
 } from './featureText.js';
 import { RenderAddFeatureOptions } from './addFeatureList.js';
 import { StartSandboxCombat } from './sandbox.js';
-import { ById, DomEvent } from './kit/dom.js';
+import {
+    ById,
+    DomEvent,
+    KeyName,
+} from './kit/dom.js';
 
 const FieldId = Object.freeze({
     addButton: 'btn-add-feature',
@@ -47,11 +51,6 @@ const FeatureKind = Object.freeze({
 });
 const APPLY_STATUS_OP = 'applyStatus';
 const SELF_TARGET = 'self';
-const Key = Object.freeze({
-    enter: 'Enter',
-    down: 'ArrowDown',
-    escape: 'Escape',
-});
 const newFeature = editTable.newFeature;
 
 function newEffect(def, op)
@@ -131,16 +130,16 @@ function addPickedFeature(event, addSelect)
 
 function onSearchKey(event, { addSearch, addSelect })
 {
-    if (event.key === Key.enter)
+    if (event.key === KeyName.Enter)
     {
         addPickedFeature(event, addSelect);
     }
-    else if (event.key === Key.down)
+    else if (event.key === KeyName.ArrowDown)
     {
         event.preventDefault();
         addSelect.focus();
     }
-    else if (event.key === Key.escape && addSearch.value)
+    else if (event.key === KeyName.Escape && addSearch.value)
     {
         event.preventDefault();
         addSearch.value = '';
@@ -159,7 +158,7 @@ function wireAddFeature()
     addSelect.addEventListener(DomEvent.Input, RenderAddFeatureDescription);
     addSelect.addEventListener(DomEvent.KeyDown, event =>
     {
-        if (event.key === Key.enter)
+        if (event.key === KeyName.Enter)
         {
             addPickedFeature(event, addSelect);
         }
