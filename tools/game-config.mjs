@@ -139,6 +139,24 @@ function sharedCardVariant(card, sp, mp) {
   };
 }
 
+// Every cost field a pack card must carry, filled with the card's resolved price.
+// A variable (X) cost stays as authored.
+function priceFields(def)
+{
+  const price = StaminaCostOf(def);
+  return Object.fromEntries(StaminaCostFields().map((field) =>
+  {
+    const authored = def[field];
+    const keep = authored !== undefined && typeof authored !== 'number';
+    return [
+      field,
+      keep
+        ? authored
+        : price,
+    ];
+  }));
+}
+
 // Core pins only explicitly admitted shared definitions, with tags and damage exposure from the normal content build.
 function appendSharedCards(pack, content, packPath) {
   if (pack.sharedCardIds === undefined) return;
@@ -157,7 +175,7 @@ function appendSharedCards(pack, content, packPath) {
       ...def,
       tags,
       costRule: 'fixed',
-      [chargedField]: StaminaCostOf(def),
+      ...priceFields(def),
       manaCost: def.manaCost ?? 0,
     };
     const upgradeCost = StaminaCostOf(def.upgrade);
