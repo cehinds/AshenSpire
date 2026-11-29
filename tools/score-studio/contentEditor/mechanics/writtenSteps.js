@@ -1,5 +1,5 @@
-// The save steps Write step wrote in this edit session, each as generated, so the
-// panel can tell an untouched step from one the owner edited. Kept in memory, never in the JSON.
+// The save steps Write step wrote in this edit session, each as generated.
+// The panel tells an untouched step from an edited one; this stays in memory, never in JSON.
 import {
     DropStep,
     FeatureSteps,
@@ -44,8 +44,8 @@ export class WrittenSteps
             .find((found) => SameEnds(found, step));
     }
 
-    // Forgets a written step that is gone from the file (Revert, a reload, or a hand delete), so
-    // the same edit offers Write step again.
+    // Forgets a written step that is gone from the file, so the same edit offers Write step again.
+    // Revert, a reload or a hand delete removes it.
     Prune(context)
     {
         if (this.Has(context) && !this.CurrentStep(context))
@@ -54,8 +54,7 @@ export class WrittenSteps
         }
     }
 
-    // True while the written step is exactly as Write step generated it: from, to, scope, ops
-    // and any other key.
+    // True while the written step is exactly as Write step generated it, every key included.
     Untouched(context)
     {
         const current = this.CurrentStep(context);
@@ -76,8 +75,8 @@ export class WrittenSteps
             && !sameJson(context.change.ops, this.generated.get(this.Key(context)).ops);
     }
 
-    // Writes the current edit's step, whole. It replaces only a step this session wrote, never
-    // one already in the file, whether saved or typed by hand.
+    // Writes the current edit's step, whole.
+    // It replaces only a step this session wrote, never one already in the file.
     Write(context)
     {
         const { feature, change, templates, scope } = context;

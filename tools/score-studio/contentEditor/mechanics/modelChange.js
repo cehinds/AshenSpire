@@ -1,5 +1,5 @@
-// What an edit to a feature's saved model means for old saves, without the DOM: the model before
-// and after, the ops a save step needs, and that step written into the feature.
+// What an edit to a feature's saved model means for old saves, without the DOM.
+// It diffs the model before and after, proposes the step's ops, and writes that step.
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 
 const EXTENDS_KEY = 'extends';
@@ -124,8 +124,8 @@ function handWork(field, reason)
     };
 }
 
-// Where `field` is saved on the `side` feature. The loader fills an op's tokens from the edited
-// feature, so a path keeps its tokens only when both features fill them alike.
+// Where `field` is saved on the `side` feature.
+// The loader fills tokens from the edited feature, so tokens stay only when both fill alike.
 function savedPlace(field, features, side)
 {
     const raw = field[SAVED_AT_KEY];
@@ -145,8 +145,8 @@ function parentPath(path)
     return path.split(PATH_SEPARATOR).slice(0, -1).join(PATH_SEPARATOR);
 }
 
-// A rename whose target no other waiting rename still has to move out of; paths compared filled,
-// as the loader runs them.
+// A rename whose target no other waiting rename still has to move out of.
+// Paths are compared filled, as the loader runs them.
 function nextRename(waiting)
 {
     return waiting.find((entry) =>
@@ -266,8 +266,8 @@ class ChangeBuilder
         });
     }
 
-    // Removals free their paths first; a rename runs after any rename out of its target; adds
-    // come last. Renames that wait on each other in a ring become hand work.
+    // Removals run first, then renames after any rename out of their target, then adds.
+    // Renames that wait on each other in a ring become hand work.
     Ops()
     {
         const waiting = [...this.renames];
@@ -391,8 +391,8 @@ function noChange(version)
     };
 }
 
-// The save step an edit needs: { changed, fromVersion, ops, handWork, pairs }. `choices` maps a
-// PairKey to a PAIR_CHOICES word; a pair renames unless told otherwise.
+// The save step an edit needs: { changed, fromVersion, ops, handWork, pairs }.
+// `choices` maps a PairKey to a PAIR_CHOICES word; a pair renames unless told otherwise.
 export function ModelChange({ saved, edited, templates, shapeKeys, choices = {} })
 {
     const before = ResolvedModel(saved, templates);
@@ -478,34 +478,32 @@ export function NeedsStep(change, edited, { templates, scope })
     return !(written && version === step.to);
 }
 
-// Writes `step` into the feature in place of a step with the same from and to, else last, and
-// raises modelVersion to the step's end. Returns the feature.
+// Writes `step` in place of a step with the same from and to, else last.
+// It raises modelVersion to the step's end and returns the feature.
 export function WriteStep(feature, step, templates)
 {
     const steps = FeatureSteps(feature, templates);
     const written = structuredClone(step);
-    const replaces = (found) => SameEnds(found, step);
-    feature[MIGRATIONS_KEY] = steps.some(replaces)
-        ? steps.map((found) => (replaces(found)
-            ? written
-            : found))
-        : [
+    const index = steps.findIndex((found) => SameEnds(found, step));
+    feature[MIGRATIONS_KEY] = index < 0
+        ? [
             ...steps,
             written,
-        ];
+        ]
+        : steps.with(index, written);
     feature[MODEL_VERSION_KEY] = step.to;
     return feature;
 }
 
-// True when `found` is a step object with the same from and to; anything else in the list is not.
+// True when `found` is a step object with the same from and to as `step`.
 export function SameEnds(found, step)
 {
     const isStep = found !== null && typeof found === 'object' && !Array.isArray(found);
     return isStep && found.from === step.from && found.to === step.to;
 }
 
-// Takes `step` back out of the feature and puts back the saved file's own modelVersion and
-// migrations keys, as they were before Write step. Returns the feature.
+// Takes `step` back out and restores the saved file's own modelVersion and migrations keys.
+// It returns the feature.
 export function DropStep(feature, step, saved, templates)
 {
     const steps = FeatureSteps(feature, templates).filter((found) => !SameEnds(found, step));

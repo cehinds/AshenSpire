@@ -1,5 +1,5 @@
-// The panels under a Mechanics form: the rules in plain words, the mistakes, the filled engine
-// parts (Try it), the save steps, and the New and Remove actions.
+// The panels under a Mechanics form: rules in plain words, mistakes, Try it and Saves.
+// The New and Remove actions sit below them.
 import { RuleSentences } from '../../../../src/model/features/ruleText.js';
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import { Button, El, Option, TextInput } from '../dom.js';
@@ -191,9 +191,12 @@ export class FeaturePanels
                 ? this.Line(text, this.classes.warning, this.Words('warningTitle'))
                 : this.Line(text, this.classes.mistake);
         });
-        return this.Panel('mistakesTitle', shown.length > 0
-            ? shown
-            : [this.Line(this.Words('noMistakes'))]);
+        return this.Panel(
+            'mistakesTitle',
+            shown.length > 0
+                ? shown
+                : [this.Line(this.Words('noMistakes'))],
+        );
     }
 
     TryPanel(built, feature)
@@ -202,9 +205,13 @@ export class FeaturePanels
         const lines = FilledPartLines(parts)
             .filter((line) => line.path)
             .map((line) => this.ValueLine(line.path, line.value));
-        return this.Panel('tryTitle', lines.length > 0
-            ? lines
-            : [this.Line(this.Words('noParts'))], this.Words('tryTitleHint'));
+        return this.Panel(
+            'tryTitle',
+            lines.length > 0
+                ? lines
+                : [this.Line(this.Words('noParts'))],
+            this.Words('tryTitleHint'),
+        );
     }
 
     Actions(entry, feature)

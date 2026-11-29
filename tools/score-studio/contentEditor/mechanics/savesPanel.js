@@ -1,5 +1,5 @@
-// The Saves panel under a Mechanics form: the model version, the steps old saves take, and a
-// notice when an unsaved edit changed the saved model without a step.
+// The Saves panel under a Mechanics form: the model version and the steps old saves take.
+// It says when an unsaved edit changed the saved model without a step.
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import { Button, El, Option } from '../dom.js';
 import {
@@ -193,8 +193,8 @@ export class SavesPanel
         };
     }
 
-    // Write step for an edit with no step yet. A step Write step wrote and nobody touched offers
-    // Rewrite step when the edit moved on, or Remove step when it was undone; all on click only.
+    // Write step for an edit with no step; an untouched written step offers Rewrite or Remove.
+    // Each runs on click only.
     NoticeFor(entry, feature, change)
     {
         const context = this.WrittenContext(entry, feature, change);

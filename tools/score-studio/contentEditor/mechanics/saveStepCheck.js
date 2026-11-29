@@ -1,5 +1,5 @@
-// The `featureSaveStep` field check: a step Write step wrote that no longer matches the edit
-// is a problem on `migrations`, so Save waits until the owner rewrites or removes it.
+// The `featureSaveStep` field check: a written step the edit no longer matches is a problem.
+// Save waits until the owner rewrites or removes it.
 import { RegisterFieldCheck } from '../formKit/fieldChecks.js';
 
 export const SAVE_STEP_CHECK = 'featureSaveStep';

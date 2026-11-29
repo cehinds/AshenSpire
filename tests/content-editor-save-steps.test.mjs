@@ -1,5 +1,5 @@
-// Score Studio's save steps: an edit to a feature's saved model, the step old saves need, and
-// that step written into the feature. Features and templates come from the repo's JSON.
+// Score Studio's save steps: a saved-model edit, the step old saves need, and Write step.
+// Features and templates come from the repo's JSON.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -759,8 +759,8 @@ test('after Revert drops a written step, the same edit offers Write step again',
     }
 });
 
-// Ward with its JSON view open: each form draw copies the entry, as FormFields does, and a JSON
-// edit applies the copy through ContentSection.ApplyJson.
+// Ward with its JSON view open: each form draw copies the entry, as FormFields does.
+// A JSON edit applies that copy through ContentSection.ApplyJson.
 function wardJsonView()
 {
     const drawn = wardPanels();
@@ -864,7 +864,6 @@ test('the Saves panel shows one line on an error and the other panels still draw
         restore();
     }
 });
-
 
 test('a JSON edit never redraws the form; only a button click does', () =>
 {
