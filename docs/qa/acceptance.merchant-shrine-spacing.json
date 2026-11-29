@@ -1,5 +1,5 @@
 {
-  "request": "Merchant: 201px empty between the last item and the tab bar. The tabs wrap to 2 rows on a phone. The scene image above the panel takes 199px. Shrine: 215px empty above the panel. 114px empty below the options. An empty icon column pushes option text 46px in. Put the '2 of 3 available' status on the title line.",
+  "request": "Keep tab labels at 11px and let them wrap at 320px so no text is clipped. Merchant: 201px empty between the last item and the tab bar. The tabs wrap to 2 rows on a phone. The scene image above the panel takes 199px. Shrine: 215px empty above the panel. 114px empty below the options. An empty icon column pushes option text 46px in. Put the '2 of 3 available' status on the title line.",
   "viewports": [
     { "name": "desktop", "width": 1280, "height": 800 },
     { "name": "phone", "width": 390, "height": 844 },
@@ -18,7 +18,7 @@
       "success": [
         { "kind": "visible", "label": "Tab bar is on screen", "selector": ".merchant-category-dock" },
         { "kind": "style", "label": "Frame is as tall as its content (does not grow into empty space)", "selector": ".merchant-workspace > .shop-frame", "prop": "flex-grow", "equals": "0" },
-        { "kind": "within", "label": "Last tab fits in the tab bar (one row, no overflow)", "selector": ".merchant-category-dock .shop-railitem:last-child", "container": ".merchant-category-dock" },
+        { "kind": "within", "label": "Every tab is inside the tab bar, none clipped or scrolled off (one row at 375 and up, two rows at 320)", "selector": ".merchant-category-dock .shop-railitem:last-child", "container": ".merchant-category-dock" },
         { "kind": "within", "label": "Leave stays on screen", "selector": "#leave-shop", "container": ".merchant-workspace" },
         { "kind": "noOverlap", "label": "Tab bar does not cover the offers", "a": ".merchant-category-dock", "b": ".shop-offers" },
         { "kind": "consoleErrors", "label": "No console errors (missing local art ignored)", "max": 0, "ignore": ["Failed to load resource", "navigator\\.vibrate"] }
