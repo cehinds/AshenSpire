@@ -67,6 +67,12 @@ export class OpenFileStore
         this.onChange();
     }
 
+    // A fresh copy of the value as last read or saved, before any unsaved edit.
+    SavedValue()
+    {
+        return JSON.parse(this.savedShape);
+    }
+
     SetValue(value)
     {
         this.value = value;

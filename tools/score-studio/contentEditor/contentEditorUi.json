@@ -78,6 +78,31 @@
     "jsonIndent": 2,
     "maxTextRows": 24
   },
+  "formKit": {
+    "$note": "Words and class names of the shared form kit (formKit/): dropdowns, tokens and field problems.",
+    "text": {
+      "emptyChoice": "(none)",
+      "notInList": "{value} is not in the list.",
+      "notNumberOrToken": "Type a number or pick a value from the list.",
+      "unknownToken": "{value} is not one of the values you can use here.",
+      "unknownCheck": "There is no check called {name}.",
+      "insertToken": "+ Value",
+      "insertTokenTitle": "Put a value in the text where the cursor is",
+      "previewLabel": "Shows as: ",
+      "saveHeld": "Not saved. Fix the red fields first ({count} left).",
+      "messageJoiner": " ",
+      "listJoiner": ", "
+    },
+    "classes": {
+      "problem": "ce-problem",
+      "hasProblem": "has-problem",
+      "wording": "ce-wording",
+      "tokenPicker": "ce-token-picker",
+      "preview": "ce-preview",
+      "previewLabel": "ce-preview-label",
+      "previewText": "ce-preview-text"
+    }
+  },
   "classes": {
     "root": "content-editor",
     "toolbar": "ce-toolbar",

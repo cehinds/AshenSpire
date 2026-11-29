@@ -6704,6 +6704,19 @@
         "sfx: the recipe, family and tier tables deep-equal their authored JSON; aliases share one frozen row": true
       }
     },
+    "tests/content-editor-balance-impact.test.mjs": {
+      "category": "content",
+      "$note": "The Balance impact panel scores content with the same steps as the combat-power report.",
+      "on": true,
+      "tests": {
+        "every subject names a known kind, real files and configured metrics": true,
+        "saved content scores the same CP and rank as the generated combat-power table": true,
+        "unchanged content shows no change": true,
+        "raising a card effect raises its CP and lists the rank crossing": true,
+        "an enemy card edit moves the deck CP of every enemy that plays it": true,
+        "pre-scored groups compare the same way, for changes scored outside the editor": true
+      }
+    },
     "tests/content-editor-card-limits.test.mjs": {
       "category": "content",
       "$note": "The Game content card counter: plain counts without a cap, red with the reason past one.",

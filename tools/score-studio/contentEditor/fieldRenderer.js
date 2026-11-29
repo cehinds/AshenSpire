@@ -1,4 +1,5 @@
-// Base field renderer: Control(field, value, context) with context { onChange, refresh, listId }.
+// Base field renderer: Control(field, value, context); ContentSection.FieldContext builds context
+// (onChange, refresh, listId, options, path, problems, slots, kit, entryValue).
 import { Button, El } from './dom.js';
 
 export const NUMBER_TYPE = 'number';
