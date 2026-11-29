@@ -258,7 +258,8 @@
         "noDefault": "{field} has no default. Give it one.",
         "saveKey": "{field}: its save key changed. Status ids are save keys; old saves keep the old id. Change it back or migrate by hand.",
         "renameCycle": "{field}: fields swap saved places. Write its step by hand.",
-        "badPath": "{field}: savedAt is not a path. Give it one."
+        "badPath": "{field}: savedAt is not a path. Give it one.",
+        "valueReset": "{field}: moved to another object. Old values reset to the default unless you add a step by hand."
       }
     }
   }

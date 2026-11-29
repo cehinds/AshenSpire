@@ -33,6 +33,7 @@ export const HAND_WORK = Object.freeze({
     noPath: 'noPath',
     noDefault: 'noDefault',
     badPath: 'badPath',
+    valueReset: 'valueReset',
     saveKey: 'saveKey',
     renameCycle: 'renameCycle',
 });
@@ -242,6 +243,7 @@ class ChangeBuilder
         // The loader renames only inside one object, as FeatureMigrationProblems requires.
         if (parentPath(source.filled) !== parentPath(target.filled))
         {
+            this.handWork.push(handWork(fieldName, HAND_WORK.valueReset));
             this.Remove(fieldName, fromField);
             this.Add(fieldName, toField);
             return;
