@@ -1,0 +1,245 @@
+{
+  "$note": "Score Studio modules split out of studio.js, one concern each, in boot wiring order. Boot imports every enabled module (path is relative to this file); studio.js calls WireStudioModule(id) where that concern's listeners belong, and a module's Wire() export, if it has one, runs there. enabled: false skips its Wire() (callers still import its functions statically). Every module under studio/ except this loader is listed, wired or not, so the source-contract test reads it.",
+  "modules": [
+    {
+      "id": "state",
+      "path": "./studioState.js",
+      "enabled": true,
+      "$note": "Shared state: the edited content (state) and the reassignable page handles (StudioUi). No listeners."
+    },
+    {
+      "id": "core",
+      "path": "./studioCore.js",
+      "enabled": true,
+      "$note": "The game registries the studio scores against, its card overrides, and the shared helpers (Clone, EscapeHtml, SafeNum, Capitalise). No listeners."
+    },
+    {
+      "id": "toast",
+      "path": "./toast.js",
+      "enabled": true,
+      "$note": "The status toast (Toast). No listeners."
+    },
+    {
+      "id": "nameSetsUi",
+      "path": "./nameSetsUi.js",
+      "enabled": true,
+      "$note": "Rename all, Save, Save as and Load names, and Restore names. Wire() adds their listeners and wires Generate cards in its place."
+    },
+    {
+      "id": "poolGenerator",
+      "path": "./poolGenerator.js",
+      "enabled": true,
+      "$note": "The Generate cards dialog: pool priorities, preview, and cards fitted to exact CP. Wire() adds its listeners; nameSetsUi wires it where Generate cards was wired."
+    },
+    {
+      "id": "draft",
+      "path": "./draft.js",
+      "enabled": true,
+      "$note": "The debounced local draft. Wire() flushes a pending draft when the tab is hidden or closed."
+    },
+    {
+      "id": "history",
+      "path": "./history.js",
+      "enabled": true,
+      "$note": "Undo and redo snapshots and the dirty status. Wire() adds the Undo and Redo button listeners."
+    },
+    {
+      "id": "loadingUi",
+      "path": "./loadingUi.js",
+      "enabled": true,
+      "$note": "The gallery loading states and the card-art loading bar. No listeners beyond the art images it tracks."
+    },
+    {
+      "id": "cardModel",
+      "path": "./cardModel.js",
+      "enabled": true,
+      "$note": "Studio card definitions: reference contexts, faces, play style, schools, targets and scores. No listeners."
+    },
+    {
+      "id": "featureText",
+      "path": "./featureText.js",
+      "enabled": true,
+      "$note": "What a status, keyword, tag, effect or cost does in play and how it scores, the info buttons, the Add feature description and EFFECT_SCORE_KEYS. No listeners of its own; studio.js wires the info buttons."
+    },
+    {
+      "id": "naming",
+      "path": "./naming.js",
+      "enabled": true,
+      "$note": "Auto-name: each card's convention name, the name hint, and Auto-name for the selected cards. No listeners."
+    },
+    {
+      "id": "cardText",
+      "path": "./cardText.js",
+      "enabled": true,
+      "$note": "Card text and face numbers: the edited card as the game projects it, stale {tokens}, Add feature clauses and the amount box's printed number. No listeners."
+    },
+    {
+      "id": "cardFace",
+      "path": "./cardFace.js",
+      "enabled": true,
+      "$note": "A card face as the studio draws it: the game face under its live id, the custom art layers and the rank badge. No listeners."
+    },
+    {
+      "id": "cardGallery",
+      "path": "./cardGallery.js",
+      "enabled": true,
+      "$note": "The card gallery: card faces with art layers and rank badge, tiles, card filters, and the setters that make a card or item active. No listeners beyond each tile's own."
+    },
+    {
+      "id": "galleryView",
+      "path": "./galleryView.js",
+      "enabled": true,
+      "$note": "Gallery chrome: rank, type, class and rarity choices, the gallery tabs, each gallery's remembered scroll and the art redraw. No listeners."
+    },
+    {
+      "id": "views",
+      "path": "./views.js",
+      "enabled": true,
+      "$note": "SyncAllViews: rebuilds every view after the content changes as a whole. No listeners."
+    },
+    {
+      "id": "inspector",
+      "path": "./inspector.js",
+      "enabled": true,
+      "$note": "The card inspector: Add Feature list and search, Card Basics, the scoring override and the Active Features rows. No listeners; studio.js wires the inspector controls."
+    },
+    {
+      "id": "inspectorScore",
+      "path": "./inspectorScore.js",
+      "enabled": true,
+      "$note": "Inspector score chips: each feature row's and cost's share of the raw score, the banner's rank, rarity and CP against the in-game card, and the live rescore. No listeners."
+    },
+    {
+      "id": "scoreBreakdown",
+      "path": "./scoreBreakdown.js",
+      "enabled": true,
+      "$note": "The Score Breakdown: card property scores, score parts, the CP formula, the Math table and the Card Basics weight chips. No listeners."
+    },
+    {
+      "id": "effectText",
+      "path": "./effectText.js",
+      "enabled": true,
+      "$note": "Card text written from the card's effects, for Write from effects and Auto text. No listeners."
+    },
+    {
+      "id": "cardJsonDialog",
+      "path": "./cardJsonDialog.js",
+      "enabled": true,
+      "$note": "The card options menu and the View or edit JSON dialog: shape checks, a scoring dry run, and an apply that is one Undo step and rolls back on failure. No listeners beyond the dialog's own."
+    },
+    {
+      "id": "cardEdit",
+      "path": "./cardEdit.js",
+      "enabled": true,
+      "$note": "Edits to the selected card: one Undo step per typing burst, live number edits rescored in place, Auto text and MutateSelectedCard. No listeners; studio.js wires the inspector controls."
+    },
+    {
+      "id": "upgradeRows",
+      "path": "./upgradeRows.js",
+      "enabled": true,
+      "$note": "One inspector row per numeric upgrade value. Wire() lets each row edit the upgraded card's own number."
+    },
+    {
+      "id": "packCardSave",
+      "path": "./packCardSave.js",
+      "enabled": true,
+      "$note": "What File > Save writes into the game's card file: each pack card's changed keys against the last saved cards. No listeners."
+    },
+    {
+      "id": "weightRowKit",
+      "path": "./weightRowKit.js",
+      "enabled": true,
+      "$note": "Shared parts of the Weights row data: the steps, the surcharge switch and the scoring-note check. No listeners."
+    },
+    {
+      "id": "tagWeightRows",
+      "path": "./tagWeightRows.js",
+      "enabled": true,
+      "$note": "The Weights rows for weighted tags, upgrade tags, equipment and gear traits. No listeners."
+    },
+    {
+      "id": "weightRows",
+      "path": "./weightRows.js",
+      "enabled": true,
+      "$note": "The Weights rows as data: every scoring weight grouped, with its repo value, step and setters, and COUNT_RULE_FALLBACKS. No listeners."
+    },
+    {
+      "id": "weightStaging",
+      "path": "./weightStaging.js",
+      "enabled": true,
+      "$note": "Staged weight edits: the pending copy, Apply, Discard, staging a whole config and the Weights toolbar. No listeners; studio.js wires the toolbar."
+    },
+    {
+      "id": "weightRowHtml",
+      "path": "./weightRowHtml.js",
+      "enabled": true,
+      "$note": "One weight row's markup: label, sentence, number box and the per, multiply, surcharge and reset controls. No listeners."
+    },
+    {
+      "id": "weightRow",
+      "path": "./weightRow.js",
+      "enabled": true,
+      "$note": "One weight row's behaviour: the worked example, the staged and modified marks, staged edits and twin rows kept in sync. No listeners beyond each row's own."
+    },
+    {
+      "id": "namingLimitGroup",
+      "path": "./namingLimitGroup.js",
+      "enabled": true,
+      "$note": "The Weights tab's Naming group: the card name length limit and keep order, staged like other weight edits. No listeners beyond the group's own."
+    },
+    {
+      "id": "weightsPanel",
+      "path": "./weightsPanel.js",
+      "enabled": true,
+      "$note": "The Weights tab: every weight group's rows, the Naming group, the description gaps line and the toolbar count. No listeners; studio.js wires search and filter."
+    },
+    {
+      "id": "cardWeightRows",
+      "path": "./cardWeightRows.js",
+      "enabled": true,
+      "$note": "The weight rows a card is most edited by, shown beside the card in the Weights view. No listeners beyond each row's own."
+    },
+    {
+      "id": "rebalancePreview",
+      "path": "./rebalancePreview.js",
+      "enabled": true,
+      "$note": "The rebalance preview: before and after faces for a staged candidate scored apart from the live cards, the commit hook that drops stale rank pins, and the status-effect choices. No listeners."
+    },
+    {
+      "id": "itemsGallery",
+      "path": "./itemsGallery.js",
+      "enabled": true,
+      "$note": "The Items gallery: weapon, armour and relic tiles with filters and sort, the item card face, and the item inspector. No listeners beyond each tile's own; studio.js wires the item controls."
+    },
+    {
+      "id": "artLayers",
+      "path": "./artLayers.js",
+      "enabled": true,
+      "$note": "Card and item art layers: the card layers that apply to a card, the active layer list, one edit from a layer control, and the Design view's layer rows beside the card. No listeners beyond those rows' own."
+    },
+    {
+      "id": "artTab",
+      "path": "./artTab.js",
+      "enabled": true,
+      "$note": "The Art & Layers tab: the layer list for cards or items, the PNG asset gallery, the Design picker and its live preview. No listeners beyond each asset thumb's own; studio.js wires the layer controls."
+    },
+    {
+      "id": "sandbox",
+      "path": "./sandbox.js",
+      "enabled": true,
+      "$note": "The live combat sandbox: a real combat with the edited card in the opening hand, the player and enemy panels, the playable hand and the log. No listeners beyond each hand card's own; studio.js wires the sandbox controls."
+    },
+    {
+      "id": "scoringRanks",
+      "path": "./scoringRanks.js",
+      "enabled": true,
+      "$note": "Ranks against the repo baseline: the rank-shift lists, stale rank pins and Accept new ranks. No listeners; studio.js wires the ranks dialog."
+    },
+    {
+      "id": "scoringPersistence",
+      "path": "./scoringPersistence.js",
+      "enabled": true,
+      "$note": "Scoring persistence: loading the repo config, the weight diff, export to the game or a download, import, the saved config and Revert. No listeners; studio.js wires the toolbar and dialogs."
+    }
+  ]
+}

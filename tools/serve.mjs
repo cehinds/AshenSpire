@@ -338,6 +338,7 @@ function startWatch(root, emit) {
     if (/(^|\/)generated\//.test(rel) || /\.generated\.(js|css)$/.test(rel)) return;
     if (rel.startsWith('src/framework/data/')) return; // framework-data-build / content-build output
     if (rel.endsWith('/game.lock.json')) return; // game-config build rewrites it, under the watched games/
+    if (rel.endsWith('/runtime-history.json')) return; // game-config build keeps it beside the lock
     if (rel.endsWith('/enemyLevelCards.json')) return; // enemy-level-cards --write rewrites it
     pending.add(rel);
     clearTimeout(timer);
