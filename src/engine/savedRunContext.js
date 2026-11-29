@@ -9,7 +9,11 @@ import {
 import { createRegistries } from '../model/registries.js';
 import { retiredProfileReason } from '../model/retiredProfile.js';
 import { validateContent } from '../model/validate.js';
-import { REPIN_REFUSED_STATE } from './save.js';
+import {
+    REPIN_REFUSED_STATE,
+    createMemoryStorage,
+    createSaveManager,
+} from './save.js';
 
 const ACCEPTED_PREVIOUS_RUNTIMES = new Set(previousRuntimes);
 
@@ -172,6 +176,21 @@ function loadOnProfile(manager, slot, { gameProfile, loadOptions, validate })
 }
 
 /**
+ * Why a re-pinned run would not load again after a save, or null when it does; memory only.
+ * @param {SaveContextRegistries} registries
+ * @param {object} run
+ * @returns {string | null}
+ */
+function reloadProblem(registries, run)
+{
+    const probe = createSaveManager(createMemoryStorage());
+    probe.saveRun(structuredClone(run));
+    return probe.loadRun(registries)
+        ? null
+        : String(probe.runStatus().reason);
+}
+
+/**
  * Try today's profile; a re-pin that fails loads the run on its own pin, as before re-pinning.
  * @template {SavedRunHeader} Run
  * @param {SaveContextManager<Run>} manager
@@ -191,11 +210,17 @@ function loadRepinnedOrOwn(manager, slot, repinProfile, savedProfile, validate)
             loadOptions: { repinFrom: savedProfile.hash },
             validate,
         });
-        if (repinned.run || manager.runStatus().state !== REPIN_REFUSED_STATE)
+        if (!repinned.run && manager.runStatus().state !== REPIN_REFUSED_STATE)
         {
             return repinned;
         }
-        refusal = repinned.reason;
+        refusal = repinned.run && 'registries' in repinned
+            ? reloadProblem(repinned.registries, repinned.run)
+            : repinned.reason;
+        if (refusal === null)
+        {
+            return repinned;
+        }
     }
     catch (error)
     {
