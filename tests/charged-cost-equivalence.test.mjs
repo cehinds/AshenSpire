@@ -99,20 +99,22 @@ function playedFaces(registries)
 {
     const rules = registries.balance.cardCharge;
     const combat = fightFor(registries);
-    return Object.fromEntries(instancesOf(registries).map((instance) =>
-    {
-        const face = attempt(() => resolveCard(registries, instance));
-        combat.piles.hand.push(instance);
-        const paid = attempt(() => cardPlayCosts(combat, instance.instanceId));
-        combat.piles.hand.pop();
-        const resolved = {
-            sp: NumericStaminaCost(face, null, rules),
-            mp: face?.manaCost,
-            effects: face?.effects,
-            paid,
-        };
-        return [instance.instanceId, resolved];
-    }));
+    return Object.fromEntries(
+        instancesOf(registries).map((instance) =>
+        {
+            const face = attempt(() => resolveCard(registries, instance));
+            combat.piles.hand.push(instance);
+            const paid = attempt(() => cardPlayCosts(combat, instance.instanceId));
+            combat.piles.hand.pop();
+            const resolved = {
+                sp: NumericStaminaCost(face, null, rules),
+                mp: face?.manaCost,
+                effects: face?.effects,
+                paid,
+            };
+            return [instance.instanceId, resolved];
+        }),
+    );
 }
 
 test('an equivalent charged field resolves and charges every card the same', () =>

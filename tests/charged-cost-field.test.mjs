@@ -19,11 +19,7 @@ import {
 import { ApplyGearCardRules } from '../src/model/gearEffects.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
-import {
-    NumericStaminaCost,
-    StaminaCostOf,
-    WriteStaminaCost,
-} from '../src/model/chargedCost.js';
+import { NumericStaminaCost, StaminaCostOf, WriteStaminaCost } from '../src/model/chargedCost.js';
 import {
     applyGameProfileToContent,
     bindGameProfileRegistries,
@@ -153,9 +149,11 @@ function applyFormValue(field, card, value)
             Read: () => card,
         },
         store: {
-            MarkChanged: () => {},
+            MarkChanged: () =>
+            {},
         },
-        AfterChange: () => {},
+        AfterChange: () =>
+        {},
     };
     ContentSection.prototype.ApplyField.call(section, field, value);
 }

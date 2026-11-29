@@ -96,9 +96,11 @@ export class SelectRenderer extends FieldRenderer
             context,
         });
         const omit = isBlank && mayBeBlank(field);
-        context.onChange(omit
-            ? undefined
-            : chosen);
+        context.onChange(
+            omit
+                ? undefined
+                : chosen,
+        );
     }
 
     ReportUnlisted({ field, current, known, context })
