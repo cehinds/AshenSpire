@@ -14,19 +14,6 @@ import {
 import { RegisterSaveStepChecker } from './saveStepCheck.js';
 import { WrittenSteps } from './writtenSteps.js';
 
-const OP_KEY = 'op';
-const WRITE_ACTION = 'write';
-const REWRITE_ACTION = 'rewrite';
-const REMOVE_ACTION = 'removeStep';
-const NEEDS_STEP_KEY = 'needsStep';
-const STEP_UNDONE_KEY = 'stepUndone';
-const WRITTEN_KEY = 'written';
-const REWRITTEN_KEY = 'rewritten';
-const REMOVED_KEY = 'removed';
-const STALE_STEP_KEY = 'staleStep';
-const MIGRATIONS_PATH = 'migrations';
-const FAILED_KEY = 'failed';
-
 // A list entry the panel can draw as a step; the Mistakes panel names any other.
 function isPlainStep(step)
 {
@@ -104,7 +91,8 @@ export class SavesPanel
         {
             return this.Words('noOps');
         }
-        const lines = ops.map((op) => FillTemplate(this.words.ops[op[OP_KEY]] ?? op[OP_KEY], op));
+        const opKey = this.words.opKey;
+        const lines = ops.map((op) => FillTemplate(this.words.ops[op[opKey]] ?? op[opKey], op));
         return lines.join(this.words.text.opJoiner);
     }
 
@@ -150,20 +138,20 @@ export class SavesPanel
         return El('div', { className: this.panels.classes.panelLine }, children);
     }
 
-    // The notice with its button (Write step or Rewrite step), label left and button right.
+    // The notice with its action button, label left and button right.
     NoticeRow(step, action)
     {
         const children = [
             El('span', {
                 className: this.panels.classes.warning,
-                text: this.Words(action.messageKey),
+                text: this.Words(action.message),
                 title: this.OpsText(step.ops),
             }),
             Button(
-                this.Words(`${action.name}Button`),
+                this.Words(action.button),
                 this.panels.ui.classes.button,
                 action.run,
-                this.Words(`${action.name}ButtonTitle`),
+                this.Words(action.title),
             ),
         ];
         const classNames = [
@@ -217,7 +205,7 @@ export class SavesPanel
                 return [this.panels.Line(this.Words('handEdited'))];
             }
             return this.NeedsStep(change, feature)
-                ? this.NoticeLines(feature, change, this.Action(WRITE_ACTION, entry))
+                ? this.NoticeLines(feature, change, this.Action(this.words.notices.needed, entry))
                 : [];
         }
         if (!this.writtenSteps.Untouched(context))
@@ -227,10 +215,10 @@ export class SavesPanel
         if (!change.changed)
         {
             const step = StepForChange(change, this.Scope());
-            return [this.NoticeRow(step, this.Action(REMOVE_ACTION, entry))];
+            return [this.NoticeRow(step, this.Action(this.words.notices.undone, entry))];
         }
         return this.writtenSteps.Stale(context)
-            ? this.NoticeLines(feature, change, this.Action(REWRITE_ACTION, entry))
+            ? this.NoticeLines(feature, change, this.Action(this.words.notices.stale, entry))
             : [];
     }
 
@@ -250,8 +238,8 @@ export class SavesPanel
         return stale
             ? [
                 {
-                    path: MIGRATIONS_PATH,
-                    message: this.Words(STALE_STEP_KEY),
+                    path: this.words.problemPath,
+                    message: this.Words('staleStep'),
                 },
             ]
             : [];
@@ -267,26 +255,20 @@ export class SavesPanel
         catch (error)
         {
             const problem = {
-                path: MIGRATIONS_PATH,
-                message: this.Words(FAILED_KEY, { message: error.message }),
+                path: this.words.problemPath,
+                message: this.Words('failed', { message: error.message }),
             };
             return [problem];
         }
     }
 
+    // An action from mechanics.saves.actions: its words, and the WrittenSteps method it runs.
     Action(name, entry)
     {
-        const runs = {
-            [WRITE_ACTION]: () => this.Write(entry),
-            [REWRITE_ACTION]: () => this.Rewrite(entry),
-            [REMOVE_ACTION]: () => this.RemoveStep(entry),
-        };
+        const action = this.words.actions[name];
         return {
-            name,
-            run: runs[name],
-            messageKey: name === REMOVE_ACTION
-                ? STEP_UNDONE_KEY
-                : NEEDS_STEP_KEY,
+            ...action,
+            run: () => this.Apply(entry, action),
         };
     }
 
@@ -309,34 +291,34 @@ export class SavesPanel
     }
 
     // Runs one button's change on the entry's current edit, as an unsaved edit Save writes later.
-    Apply(entry, apply, messageKey)
+    Apply(entry, action)
     {
         const feature = entry.Read();
         const change = this.Change(entry, feature);
-        const step = apply(this.WrittenContext(entry, feature, change));
+        const step = this.writtenSteps[action.step](this.WrittenContext(entry, feature, change));
         if (!step)
         {
             return;
         }
         this.store.MarkChanged(entry.file);
-        this.panels.message = this.Words(messageKey, step);
+        this.panels.message = this.Words(action.done, step);
         // Only a click redraws the form, so an open JSON view holds the step before its next edit.
         this.panels.section.RenderForm();
     }
 
     Write(entry)
     {
-        this.Apply(entry, (context) => this.writtenSteps.Write(context), WRITTEN_KEY);
+        this.Action(this.words.notices.needed, entry).run();
     }
 
     Rewrite(entry)
     {
-        this.Apply(entry, (context) => this.writtenSteps.Write(context), REWRITTEN_KEY);
+        this.Action(this.words.notices.stale, entry).run();
     }
 
     RemoveStep(entry)
     {
-        this.Apply(entry, (context) => this.writtenSteps.Remove(context), REMOVED_KEY);
+        this.Action(this.words.notices.undone, entry).run();
     }
 
     // A broken feature file shows one line here and never takes the other panels down with it.
@@ -348,7 +330,7 @@ export class SavesPanel
         }
         catch (error)
         {
-            const line = this.Words(FAILED_KEY, { message: error.message });
+            const line = this.Words('failed', { message: error.message });
             return [this.panels.Line(line, this.panels.classes.mistake)];
         }
     }

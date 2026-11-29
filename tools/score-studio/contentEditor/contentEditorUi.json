@@ -221,6 +221,36 @@
     },
     "saves": {
       "$note": "Words of the Saves panel under a Mechanics form: the model version, the steps old saves take, and the notice when an edit needs a new step.",
+      "opKey": "op",
+      "problemPath": "migrations",
+      "notices": {
+        "needed": "write",
+        "stale": "rewrite",
+        "undone": "removeStep"
+      },
+      "actions": {
+        "write": {
+          "step": "Write",
+          "message": "needsStep",
+          "button": "writeButton",
+          "title": "writeButtonTitle",
+          "done": "written"
+        },
+        "rewrite": {
+          "step": "Write",
+          "message": "needsStep",
+          "button": "rewriteButton",
+          "title": "rewriteButtonTitle",
+          "done": "rewritten"
+        },
+        "removeStep": {
+          "step": "Remove",
+          "message": "stepUndone",
+          "button": "removeStepButton",
+          "title": "removeStepButtonTitle",
+          "done": "removed"
+        }
+      },
       "text": {
         "title": "Saves",
         "titleHint": "How old saves reach this feature's saved model. Changing a saved field needs a step.",
