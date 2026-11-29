@@ -9,57 +9,19 @@
 //   - every tracked top-level tools/<dir>/ has a `<dir>/` row (tools/attic/ has its section);
 //   - every backticked name in a first column exists, tracked, where its section says.
 // A row may name several tools: "| `a.mjs`, `b.mjs` | ... |".
+// The logic lives in tests/checkers/toolsIndexed.mjs; suite toolsIndexed replaces these tests.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import {
+  CheckReadme as checkReadme,
+  ParseReadme as parseReadme,
+} from './checkers/toolsIndexed.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-
-export const TOOL_EXT = /\.(mjs|cjs|py|sh|ps1|bat)$/;
-
-// Parse a tools/README.md into the names its table first columns hold.
-// Rows under a heading containing "Attic" go to `attic`; all other rows to `main`.
-export function parseReadme(text) {
-  const main = new Set();
-  const attic = new Set();
-  let inAttic = false;
-  for (const line of text.split(/\r?\n/)) {
-    if (/^#{1,6}\s/.test(line)) { inAttic = /attic/i.test(line); continue; }
-    if (!line.startsWith('|')) continue;
-    const cell = line.split('|')[1] ?? '';
-    for (const m of cell.matchAll(/`([^`]+)`/g)) (inAttic ? attic : main).add(m[1]);
-  }
-  return { main, attic };
-}
-
-// Compare the parsed README with tracked paths; returns a list of problem strings.
-export function checkReadme(readmeText, files) {
-  const { main, attic } = parseReadme(readmeText);
-  const tracked = new Set(files);
-  const problems = [];
-  const top = new Set(); // tracked top-level tool files
-  const dirs = new Set(); // tracked top-level subfolders other than attic
-  const atticTools = new Set();
-  for (const f of files) {
-    if (!f.startsWith('tools/')) continue;
-    const parts = f.slice('tools/'.length).split('/');
-    if (parts.length === 1) { if (TOOL_EXT.test(parts[0])) top.add(parts[0]); }
-    else if (parts[0] === 'attic') { if (parts.length === 2 && TOOL_EXT.test(parts[1])) atticTools.add(parts[1]); }
-    else dirs.add(parts[0] + '/');
-  }
-  for (const n of [...top].sort()) if (!main.has(n)) problems.push(`tools/${n} is tracked but has no row in tools/README.md`);
-  for (const d of [...dirs].sort()) if (!main.has(d)) problems.push(`tools/${d} is a tracked folder but has no row in tools/README.md`);
-  for (const n of [...atticTools].sort()) if (!attic.has(n)) problems.push(`tools/attic/${n} is tracked but not in the README Attic section`);
-  for (const n of [...main].sort()) {
-    const found = n.endsWith('/') ? files.some((f) => f.startsWith(`tools/${n}`)) : tracked.has(`tools/${n}`);
-    if (!found) problems.push(`README row names \`${n}\`, which is not tracked under tools/`);
-  }
-  for (const n of [...attic].sort()) if (!tracked.has(`tools/attic/${n}`)) problems.push(`README Attic row names \`${n}\`, which is not tracked under tools/attic/`);
-  return problems;
-}
 
 function trackedFiles() {
   try {

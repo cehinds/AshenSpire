@@ -419,7 +419,7 @@ function compileDir(srcDir, outDir, { write } = {}) {
       // combatPower.js belongs to tools/combat-power-report.mjs (npm run combat-power:check), levelLists.js to tools/level-lists.mjs (npm run level-lists:check). gameProfiles.js etc. belong to tools/game-config.mjs; its separate check
       // validates source JSON, runtime pins and freshness before the HTML bundler.
       // Do not exempt the filename in arbitrary output trees or other JS files.
-      && !(resolve(outDir) === OUT && ['gameProfiles.js', 'baseCards.js', 'fixCoreProtection.js', 'combatPower.js', 'levelLists.js'].includes(f)))
+      && !(resolve(outDir) === OUT && ['gameProfiles.js', 'runtimeHistory.js', 'baseCards.js', 'fixCoreProtection.js', 'combatPower.js', 'levelLists.js'].includes(f)))
     : [];
   if (existsSync(cardsOut)) {
     for (const f of readdirSortedSync(cardsOut)) {
