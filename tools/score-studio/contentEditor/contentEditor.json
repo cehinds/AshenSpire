@@ -510,6 +510,105 @@
       "keyField": "id"
     },
     {
+      "id": "enemyLevels",
+      "label": "Enemy levels",
+      "file": "engine/modules/characters/defaults.json",
+      "entries": [
+        {
+          "path": "enemyLevelScaling",
+          "label": "Enemy levels"
+        }
+      ],
+      "listValue": "{levelRange}",
+      "fields": [
+        {
+          "path": "levelRange",
+          "label": "Enemy range",
+          "type": "select",
+          "options": [
+            "clamp",
+            "actTable"
+          ],
+          "hint": "clamp: the table's level stays inside each enemy's Level min-max. actTable: the table alone."
+        },
+        {
+          "path": "floorsPerStep",
+          "label": "Floors per step",
+          "type": "number",
+          "hint": "Floors 1 to this are step 0, the next as many step 1, and so on."
+        },
+        {
+          "path": "bossSteps",
+          "label": "Boss step",
+          "type": "number",
+          "hint": "The floor step a boss fights at (its gear upgrade)."
+        },
+        {
+          "path": "hpPerStep",
+          "label": "HP per step",
+          "type": "number",
+          "hint": "Extra HP share each floor step gives an enemy on its rolled HP (0.08 is +8%)."
+        },
+        {
+          "path": "levels.act1.minion",
+          "label": "Act 1 minion levels",
+          "type": "list",
+          "itemType": "number",
+          "hint": "One level per floor step: step 0, step 1, step 2."
+        },
+        {
+          "path": "levels.act1.elite",
+          "label": "Act 1 elite levels",
+          "type": "list",
+          "itemType": "number",
+          "hint": "One level per floor step: step 0, step 1, step 2."
+        },
+        {
+          "path": "levels.act1.boss",
+          "label": "Act 1 boss level",
+          "type": "number"
+        },
+        {
+          "path": "levels.act2.minion",
+          "label": "Act 2 minion levels",
+          "type": "list",
+          "itemType": "number",
+          "hint": "One level per floor step: step 0, step 1, step 2."
+        },
+        {
+          "path": "levels.act2.elite",
+          "label": "Act 2 elite levels",
+          "type": "list",
+          "itemType": "number",
+          "hint": "One level per floor step: step 0, step 1, step 2."
+        },
+        {
+          "path": "levels.act2.boss",
+          "label": "Act 2 boss level",
+          "type": "number"
+        },
+        {
+          "path": "levels.act3.minion",
+          "label": "Act 3 minion levels",
+          "type": "list",
+          "itemType": "number",
+          "hint": "One level per floor step: step 0, step 1, step 2."
+        },
+        {
+          "path": "levels.act3.elite",
+          "label": "Act 3 elite levels",
+          "type": "list",
+          "itemType": "number",
+          "hint": "One level per floor step: step 0, step 1, step 2."
+        },
+        {
+          "path": "levels.act3.boss",
+          "label": "Act 3 boss level",
+          "type": "number"
+        }
+      ]
+    },
+    {
       "id": "enemyCards",
       "extends": "cardFile",
       "label": "Enemy cards",
