@@ -60,6 +60,13 @@ import { unknownSigilId, sigilRarityProblems } from '../model/sigils.js';
 import { pruneUnknownAdditionOffers } from '../model/marketStock.js';
 import { unknownConsumableId, unknownCompanionId } from '../model/consumables.js';
 import { emptyEnemyKnowledge, enemyKnowledgeProblems, mergeEnemyKnowledge } from '../model/enemyKnowledgeProfile.js';
+import { featureCatalog as shippedFeatureCatalog } from '../content/generated/featureCatalog.js';
+import {
+  MigrateRunFeatures,
+  NewerFeatureModelVersion,
+  NewerFeatureModelVersionText,
+  StampFeatureModelVersions,
+} from '../model/features/featureMigrations.js';
 
 // RUN_KEY, RUN_ARCHIVE_KEY, SLOTS and runKey live in saveArchive.js (re-exported below).
 const HISTORY_LIMIT = 20;
@@ -347,6 +354,24 @@ function migrateCombatSnapshotWeaponCards(registries, run) {
   run.loadout = structuredClone(snapshot.loadout);
 }
 
+const FEATURE_UPGRADE_SITE = 'featureMigrations.js:MigrateRunFeatures';
+const FEATURE_UPGRADE_FIELD = 'featureModelVersions';
+const FEATURE_UPGRADE_WHY = 'an older build saved this feature; its saved fields were stepped up';
+function noteFeatureUpgrades(run, upgrades)
+{
+  for (const upgrade of upgrades)
+  {
+    note(run, {
+      kind: 'write',
+      site: FEATURE_UPGRADE_SITE,
+      field: `${FEATURE_UPGRADE_FIELD}.${upgrade.featureId}`,
+      was: upgrade.from,
+      now: upgrade.to,
+      why: FEATURE_UPGRADE_WHY,
+    });
+  }
+}
+
 // newerRunSchemaVersion(json) → the save's schemaVersion when a NEWER build
 // wrote it, else null. Corrupt JSON is null here: it is refused and archived by
 // the ordinary door, which names why.
@@ -371,7 +396,13 @@ export function isStorageFullError(error) {
  * createSaveManager(storage) → { saveRun, loadRun, clearRun, hasRun, slotSummary,
  *                                listSlots, loadMeta, saveMeta, recordResult }
  */
-export function createSaveManager(storage, { readOnlyProfile = false } = {}) {
+export function createSaveManager(
+  storage,
+  {
+    readOnlyProfile = false,
+    featureCatalog = shippedFeatureCatalog,
+  } = {},
+) {
   if (!storage || typeof storage.getItem !== 'function') {
     throw new Error('createSaveManager requires a storage with getItem/setItem/removeItem');
   }
@@ -526,8 +557,23 @@ export function createSaveManager(storage, { readOnlyProfile = false } = {}) {
         runStatusRecord = { state: 'newer', reason: `run schemaVersion ${newerVersion} is newer than this build (${RUN_SCHEMA_VERSION})`, ledger: null, archiveId: null };
         return null;
       }
+      // A feature saved at a model version this build lacks: refused and kept the same way.
+      const newerFeature = parsedForProfile
+        ? NewerFeatureModelVersion(parsedForProfile, featureCatalog)
+        : null;
+      if (newerFeature !== null)
+      {
+        runStatusRecord = {
+          state: 'newer',
+          reason: NewerFeatureModelVersionText(featureCatalog, newerFeature),
+          ledger: null,
+          archiveId: null,
+        };
+        return null;
+      }
       let run;
       let trimmedLoadout = [];
+      let featureUpgrades = [];
       try {
         run = deserializeRun(json, readSharedProfile);
         // A run saved while LAN co-op existed may carry its host-held card
@@ -552,6 +598,8 @@ export function createSaveManager(storage, { readOnlyProfile = false } = {}) {
         // every fight an older build saved with its three cells. The ledger is
         // not open yet, so the note is written below, once it is.
         dropRetiredStatuses(run);
+        featureUpgrades = MigrateRunFeatures(run, featureCatalog);
+        StampFeatureModelVersions(run, featureCatalog);
         DropRetiredFeatOptions(run);
         trimmedLoadout = [
           ...trimExtraSets(registries, run.loadout),
@@ -588,6 +636,7 @@ export function createSaveManager(storage, { readOnlyProfile = false } = {}) {
             why: 'an older build wrote this save; the schema stamp was brought forward',
           });
         }
+        noteFeatureUpgrades(run, featureUpgrades);
         if (trimmedLoadout.length) {
           note(run, {
             kind: 'overwrite',

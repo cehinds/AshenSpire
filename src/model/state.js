@@ -16,6 +16,8 @@ import { advancedConfigSnapshot, coreAdvancedConfigSnapshot } from './advancedCo
 import { reactionRulesSnapshot, reactionRulesProblems } from '../content/combatCardTraits.js';
 import { snapshotRangePolicy, rangePolicyProblems, RANGE_POLICY_DEFAULTS } from './combatEngagement.js';
 import { fixCoreMechanics } from '../content/generated/fixCoreMechanics.js';
+import { featureCatalog } from '../content/generated/featureCatalog.js';
+import { StampFeatureModelVersions } from './features/featureMigrations.js';
 
 // Only the separate canonical brand plus deep freeze authorizes this copy.
 // Normalization already established finite, acyclic plain data; preserve -0,
@@ -482,6 +484,7 @@ export function createRunState({
   // The projection, LAST: stampDeck and orderStartingDeck have just composed
   // the opening deck, and the collection is a copy of that deck.
   syncZones(run);
+  StampFeatureModelVersions(run, featureCatalog);
   closeLedger(run);
   return run;
 }
@@ -834,6 +837,8 @@ export function initializeRunDerivedStats(run, registries, {
  * are allowed through untouched — this is a floor, not a whitelist.
  */
 export const RUN_SHAPE = [
+  // Feature model versions above 1 (model/features/featureMigrations.js); absent means 1.
+  { key: 'featureModelVersions', type: 'object', optional: true },
   { key: 'collectedCardIds', type: 'array', optional: true },
   { key: 'starterCardIds', type: 'array', optional: true },
   { key: 'deckEditorOrder', type: 'object', optional: true },

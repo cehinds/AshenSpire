@@ -161,19 +161,42 @@ class FeatureMigrationError extends Error
     }
 }
 
-// The error for `code`, worded from the `problems` text in features.json.
-function migrationError(
+// The words for `code`, from the `problems` text in features.json.
+function problemText(
     catalog,
     code,
     tokens,
 )
 {
     const template = catalog.parent?.problems?.[code] ?? code;
-    return new FeatureMigrationError(
-        FillTemplate(template, tokens),
+    return FillTemplate(template, tokens);
+}
+
+function migrationError(
+    catalog,
+    code,
+    tokens,
+)
+{
+    const message = problemText(
+        catalog,
         code,
         tokens,
     );
+    return new FeatureMigrationError(
+        message,
+        code,
+        tokens,
+    );
+}
+
+function newerTokens(newer)
+{
+    return {
+        feature: newer.featureId,
+        saved: newer.saved,
+        current: newer.current,
+    };
 }
 
 function savedFighters(run)
@@ -415,6 +438,20 @@ function checkSavedFields(context)
     }
 }
 
+function assertNotNewer(run, catalog)
+{
+    const newer = NewerFeatureModelVersion(run, catalog);
+    if (!newer)
+    {
+        return;
+    }
+    throw migrationError(
+        catalog,
+        MigrationProblemCodes.savedVersionNewer,
+        newerTokens(newer),
+    );
+}
+
 // { featureId: modelVersion } for every feature in the catalog.
 export function FeatureModelVersions(catalog)
 {
@@ -467,22 +504,13 @@ export function NewerFeatureModelVersion(run, catalog)
     return null;
 }
 
-function assertNotNewer(run, catalog)
+// The words that say which feature a newer build saved, for a refused load.
+export function NewerFeatureModelVersionText(catalog, newer)
 {
-    const newer = NewerFeatureModelVersion(run, catalog);
-    if (!newer)
-    {
-        return;
-    }
-    const tokens = {
-        feature: newer.featureId,
-        saved: newer.saved,
-        current: newer.current,
-    };
-    throw migrationError(
+    return problemText(
         catalog,
         MigrationProblemCodes.savedVersionNewer,
-        tokens,
+        newerTokens(newer),
     );
 }
 
