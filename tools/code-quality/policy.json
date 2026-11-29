@@ -50,7 +50,14 @@
     "src/model/features/featureMigrations.js",
     "tests/save-feature-migrations.test.mjs",
     "src/model/features/featureMigrationCodes.js",
-    "src/model/features/featureMigrationOps.js"
+    "src/model/features/featureMigrationOps.js",
+    "src/ui/screens/characterSheet.js",
+    "src/ui/screens/draft.js",
+    "src/ui/screens/event.js",
+    "src/ui/screens/gameover.js",
+    "src/ui/screens/history.js",
+    "src/ui/screens/profileNotice.js",
+    "src/ui/screens/smithServices.js"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
