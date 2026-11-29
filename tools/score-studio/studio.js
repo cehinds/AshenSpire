@@ -48,7 +48,7 @@ import { filterMembership, deckCatalogOptions, resolveStudioDeck } from './deckC
 import { initGalleryZoom } from './galleryZoom.js';
 import { focusedEffectOptions } from './focusedRebalance.js';
 import { createAddCardTile, CaptureCardTilePositions, animateCardInsertion } from './addCardTile.js';
-import { initCardTemplatesUi } from './cardTemplatesUi.js';
+import { InitCardTemplatesUi } from './cardTemplatesUi.js';
 import { CardFromTemplate, FreshCardId } from './cardTemplates.js';
 import {
   RegisterStudioSaveFile,
@@ -5998,7 +5998,7 @@ async function boot() {
   }
 
   // Templates register with File > Save before the saved files load, so the draft is restored over them.
-  cardTemplatesUi = initCardTemplatesUi({
+  cardTemplatesUi = InitCardTemplatesUi({
     state,
     checkCard: templateCardProblem,
     pushHistory,
