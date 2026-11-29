@@ -20,7 +20,7 @@ import {
     RenderAddFeatureDescription,
     WireInfoButtons,
 } from './featureText.js';
-import { RenderAddFeatureOptions } from './inspector.js';
+import { RenderAddFeatureOptions } from './addFeatureList.js';
 import { StartSandboxCombat } from './sandbox.js';
 
 const FieldId = Object.freeze({

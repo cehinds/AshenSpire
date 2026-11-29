@@ -122,3 +122,11 @@ export function BuildCardList()
         .map((card) => Clone(card))
         .sort((first, second) => first.name.localeCompare(second.name));
 }
+
+/** labels[key] when labels holds key itself, else fallback. */
+export function OwnLabel(labels, key, fallback)
+{
+    return Object.hasOwn(labels, key)
+        ? labels[key]
+        : fallback;
+}
