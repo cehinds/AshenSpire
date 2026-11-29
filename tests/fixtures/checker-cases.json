@@ -79,6 +79,88 @@
       "failing": [
         "reaver"
       ]
+    },
+    {
+      "name": "fightsFinish passes fights that end inside the turn limit",
+      "check": "fightsFinish",
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "turnLimit": 150,
+        "actionLimit": 9000,
+        "enemies": [
+          "huskBrute"
+        ]
+      },
+      "failing": []
+    },
+    {
+      "name": "fightsFinish reports a fight under a planted turn limit of 0",
+      "check": "fightsFinish",
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "turnLimit": 0,
+        "actionLimit": 9000,
+        "classes": [
+          "reaver"
+        ],
+        "enemies": [
+          "huskBrute"
+        ]
+      },
+      "failing": [
+        "reaver › huskBrute"
+      ]
+    },
+    {
+      "name": "fightsFinish reports fights where neither side can be damaged",
+      "$note": "Invulnerability spends one stack per prevented hit, so 9999 stacks outlast the 20-turn limit.",
+      "check": "fightsFinish",
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "turnLimit": 20,
+        "actionLimit": 9000,
+        "classes": [
+          "reaver",
+          "herald"
+        ],
+        "enemies": [
+          "huskBrute"
+        ],
+        "enemyStatuses": [
+          {
+            "status": "invulnerability",
+            "stacks": 9999
+          }
+        ],
+        "playerStatuses": [
+          {
+            "status": "invulnerability",
+            "stacks": 9999
+          }
+        ]
+      },
+      "failing": [
+        "herald › huskBrute",
+        "reaver › huskBrute"
+      ]
     }
   ],
   "runner": {

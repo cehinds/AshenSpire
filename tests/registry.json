@@ -486,6 +486,25 @@
         "timeoutSeconds": 600,
         "bands": {}
       }
+    },
+    "fightsFinish": {
+      "$note": "Each class in classUnlocks.json fights each enemy alone, one headless fight per seed with the simulators' bot (tools/simbot.mjs). Each must end, player or enemy defeated, without a throw, within `turnLimit` turns (tools/runsim.mjs concedes at 150) and `actionLimit` bot actions (its soft-lock guard). Optional `classes` and `enemies` narrow the lists. Slow lane: about 50 s for two seeds.",
+      "check": "fightsFinish",
+      "category": "simulation",
+      "lane": "slow",
+      "on": true,
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1,
+          2
+        ],
+        "turnLimit": 150,
+        "actionLimit": 9000
+      }
     }
   },
   "files": {
