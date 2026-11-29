@@ -30,8 +30,8 @@ const STUDIO_TEXT = Object.freeze(
     },
 );
 
-// Each data attribute (dataset name) a page element carries, and what it fills. data-text is
-// the element's text, or its leading text when it has child elements; data-text-end trails them.
+// Each data attribute (dataset name) a page element carries, and what it fills.
+// data-text is the text, or the leading text before child elements; data-text-end trails them.
 const TEXT_KEY_DATASET = 'text';
 const TEXT_END_DATASET = 'textEnd';
 const ATTRIBUTE_DATASETS = Object.freeze(
@@ -43,10 +43,16 @@ const ATTRIBUTE_DATASETS = Object.freeze(
     },
 );
 const DATASET_ATTRIBUTE_PREFIX = 'data-';
+const DATASET_WORD_START = /[A-Z]/g;
+const ATTRIBUTE_WORD_SEPARATOR = '-';
+const STRING_TYPE = 'string';
 
 function datasetSelector(datasetName)
 {
-    const kebab = datasetName.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+    const kebab = datasetName.replace(DATASET_WORD_START, (letter) =>
+    {
+        return `${ATTRIBUTE_WORD_SEPARATOR}${letter.toLowerCase()}`;
+    });
     return `[${DATASET_ATTRIBUTE_PREFIX}${kebab}]`;
 }
 
@@ -71,7 +77,8 @@ function fillElementAttributes(root, datasetName)
     const attributeName = ATTRIBUTE_DATASETS[datasetName];
     for (const element of root.querySelectorAll(datasetSelector(datasetName)))
     {
-        element.setAttribute(attributeName, StudioText(element.dataset[datasetName]));
+        const text = StudioText(element.dataset[datasetName]);
+        element.setAttribute(attributeName, text);
     }
 }
 
@@ -79,7 +86,7 @@ function fillElementAttributes(root, datasetName)
 export function StudioText(key, tokens = {})
 {
     const { found, value } = LookUpPath(STUDIO_TEXT, key);
-    const template = found && typeof value === 'string'
+    const template = found && typeof value === STRING_TYPE
         ? value
         : key;
     return FillTemplate(template, tokens);
