@@ -42,15 +42,10 @@
       "asset-data",
       "assets-display",
       "music",
-      "balanceJson"
+      "balanceJson",
+      "tests"
     ],
-    "rootFiles": [
-      "index.html",
-      "package.json",
-      "buildordinal.json",
-      "art-release.json",
-      "art-manifest.json"
-    ],
+    "allTopLevelFiles": true,
     "importScanExtensions": [
       ".js",
       ".mjs"

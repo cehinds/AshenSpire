@@ -27,7 +27,7 @@ function IsExcluded(filePath, excludePrefixes)
 
 export function SelectSnapshotFiles(paths, snapshotConfig)
 {
-    const { roots, rootFiles, exclude } = snapshotConfig;
+    const { roots, allTopLevelFiles, exclude } = snapshotConfig;
     return paths.filter((filePath) =>
     {
         if (IsExcluded(filePath, exclude))
@@ -35,7 +35,8 @@ export function SelectSnapshotFiles(paths, snapshotConfig)
             return false;
         }
         const inRoot = roots.some((root) => IsUnderRoot(filePath, root));
-        return inRoot || rootFiles.includes(filePath);
+        const topLevel = allTopLevelFiles && !filePath.includes(PATH_SEPARATOR);
+        return inRoot || topLevel;
     });
 }
 

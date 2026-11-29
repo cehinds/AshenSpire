@@ -183,22 +183,52 @@ function OpenExternalIfAllowed(url)
     }
 }
 
+function IsOurs(url)
+{
+    try
+    {
+        return new URL(url).origin === session.origin;
+    }
+    catch
+    {
+        return false;
+    }
+}
+
+// Studio pages such as the effects preview open in a plain window: no bridge, sandboxed.
+function OpenStudioPage(url)
+{
+    const pageWindow = new BrowserWindow({
+        width: config.desktop.window.width,
+        height: config.desktop.window.height,
+        webPreferences: {
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: true,
+            partition: PartitionFor(session.activeRoot),
+        },
+    });
+    GuardNavigation(pageWindow);
+    pageWindow.loadURL(url);
+}
+
 function GuardNavigation(window)
 {
-    const isOurs = (url) => new URL(url).origin === session.origin;
     window.webContents.on('will-navigate', (event, url) =>
     {
-        if (!isOurs(url))
+        if (!IsOurs(url))
         {
             event.preventDefault();
         }
     });
     window.webContents.setWindowOpenHandler(({ url }) =>
     {
-        if (!isOurs(url))
+        if (IsOurs(url))
         {
-            OpenExternalIfAllowed(url);
+            OpenStudioPage(url);
+            return { action: 'deny' };
         }
+        OpenExternalIfAllowed(url);
         return { action: 'deny' };
     });
 }

@@ -17,7 +17,7 @@ import {
 
 const CONFIG = {
     roots: ['src', 'tools'],
-    rootFiles: ['package.json', 'index.html'],
+    allTopLevelFiles: true,
     exclude: ['tools/owner/'],
 };
 
@@ -28,9 +28,9 @@ const SELECTION_CASES = [
         expected: ['src/a.js', 'tools/x/y.mjs'],
     },
     {
-        name: 'keeps listed root files',
-        paths: ['package.json', 'index.html'],
-        expected: ['package.json', 'index.html'],
+        name: 'keeps every top-level file',
+        paths: ['package.json', 'README.md'],
+        expected: ['package.json', 'README.md'],
     },
     {
         name: 'drops excluded prefixes',
@@ -44,12 +44,7 @@ const SELECTION_CASES = [
     },
     {
         name: 'does not match a root as a bare prefix',
-        paths: ['srcfoo/x', 'src'],
-        expected: [],
-    },
-    {
-        name: 'drops unlisted root files',
-        paths: ['README.md'],
+        paths: ['srcfoo/x'],
         expected: [],
     },
 ];
@@ -70,7 +65,7 @@ const HASH_CASES = [
     { path: 'sub/a.txt', text: 'one' },
 ];
 
-test('SelectSnapshotFiles applies roots, rootFiles and excludes', () =>
+test('SelectSnapshotFiles applies roots, top-level files and excludes', () =>
 {
     for (const sample of SELECTION_CASES)
     {
@@ -135,7 +130,13 @@ test('the snapshot holds every module its own files import', () =>
         tracked,
         studioConfig.snapshot.importScanExtensions,
     );
-    for (const studioImport of ['tests/helpers/test-registry.mjs', 'tests/checkers/suiteRules.mjs'])
+    const needed = [
+        'tests/helpers/test-registry.mjs',
+        'tests/checkers/suiteRules.mjs',
+        'tests/registry.json',
+        'README.md',
+    ];
+    for (const studioImport of needed)
     {
         assert.ok(files.includes(studioImport), `snapshot misses ${studioImport}`);
     }
