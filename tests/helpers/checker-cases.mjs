@@ -1,4 +1,4 @@
-// tests/helpers/checker-cases.mjs — reads tests/fixtures/checker-cases.json and plants its patches.
+// tests/helpers/checker-cases.mjs — reads tests/fixtures/checker-cases.json and its patches.
 // A patch deep-merges into a temp copy of a config, so the real game file is never edited.
 
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
