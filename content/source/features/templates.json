@@ -1,0 +1,61 @@
+{
+  "$note": "Starting points for features. Studio's New copies one; a feature lists only what differs from its template.",
+  "featureBase": {
+    "$note": "Every feature starts here.",
+    "enabled": true,
+    "requires": [],
+    "model": {},
+    "values": {},
+    "derived": {},
+    "whenOff": {},
+    "parts": {},
+    "fields": {},
+    "rules": [],
+    "text": {}
+  },
+  "statusBase": {
+    "$note": "A status counted in stacks on a fighter. Its id is a save key and never changes.",
+    "extends": "featureBase",
+    "kind": "status",
+    "model": {
+      "stacks": {
+        "type": "integer",
+        "default": 0,
+        "minimum": 0,
+        "label": "stack"
+      }
+    }
+  },
+  "meterBase": {
+    "$note": "A bar that fills or drains between 0 and a maximum.",
+    "extends": "featureBase",
+    "kind": "meter",
+    "model": {
+      "current": {
+        "type": "number",
+        "default": 0,
+        "minimum": 0,
+        "label": "point"
+      },
+      "max": {
+        "type": "number",
+        "default": 0,
+        "minimum": 0,
+        "label": "maximum"
+      }
+    }
+  },
+  "poolBase": {
+    "$note": "A number on a fighter that soaks damage and resets on a clock.",
+    "extends": "featureBase",
+    "kind": "pool",
+    "model": {
+      "amount": {
+        "type": "integer",
+        "default": 0,
+        "minimum": 0,
+        "label": "point"
+      }
+    }
+  }
+}
