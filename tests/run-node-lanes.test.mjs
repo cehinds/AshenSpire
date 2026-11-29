@@ -5,11 +5,15 @@ import { join, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { readSourceTextSync } from './helpers/read-source.mjs';
+import { IsTestFile, RunnerSettings, WalksDirectory } from './helpers/test-registry.mjs';
 import { parseRunNodeOptions, discoveryShardFiles, discoverySpeedFiles, SLOW_DISCOVERED, ISOLATED_TIMING_DISCOVERED, discoveryExecutionBatches, reporterSummaryCounts, runDiscoveryBatches, selftestInGroup, shardSummaryCounts } from './run-node-lanes.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const RUNNER = readSourceTextSync(join(ROOT, 'tests/run-node.mjs'));
 const REGISTRY = JSON.parse(readSourceTextSync(join(ROOT, 'tests/registry.json')));
+const RUNNER_SETTINGS = RunnerSettings(REGISTRY);
+const ELSEWHERE = RUNNER_SETTINGS.lanes.elsewhere;
+const EXPECTED_ELSEWHERE_COUNT = 3;
 
 test('default and old lane flags retain their complete original work', () => {
   assert.deepEqual(parseRunNodeOptions([]), { core: true, selftests: true, discovered: true, shard: null, selftestGroup: null, slow: 'include' });
@@ -148,14 +152,17 @@ function fixture(run) {
   // The runner reads its lanes and limits from the registry and refuses to run without one.
   copyFileSync(join(ROOT, 'tests/registry.json'), join(dir, 'tests/registry.json'));
   writeFileSync(join(dir, 'tests/engine.test.js'), 'export function runTests(){throw new Error("ENGINE_LANE_MUST_NOT_RUN")}');
-  for (const file of ['confirmation-modal', 'card-removal-flick']) {
-    writeFileSync(join(dir, `tests/${file}.test.mjs`), 'throw new Error("EXCLUDED_TEST_MUST_NOT_RUN");');
+  for (const file of ELSEWHERE.keys())
+  {
+    writeFileSync(join(dir, file), 'throw new Error("EXCLUDED_TEST_MUST_NOT_RUN");');
   }
-  writeFileSync(join(dir, 'tools/bundle.test.mjs'), 'throw new Error("EXCLUDED_TEST_MUST_NOT_RUN");');
   for (const file of ISOLATED_TIMING_DISCOVERED.keys()) writeFileSync(join(dir, file), "import test from 'node:test'; test('isolated timing fixture',()=>{});");
   const tools = new Set([...RUNNER.matchAll(/['"]tools\/([^'"]+\.mjs)['"]/g)].map(match => match[1]));
   for (const name of tools) {
-    if (name !== 'bundle.test.mjs') writeFileSync(join(dir, 'tools', name), 'throw new Error("TOOL_LANE_MUST_NOT_RUN");');
+    if (!ELSEWHERE.has(`tools/${name}`))
+    {
+      writeFileSync(join(dir, 'tools', name), 'throw new Error("TOOL_LANE_MUST_NOT_RUN");');
+    }
   }
   try { run(dir); }
   finally {
@@ -230,7 +237,11 @@ test('a stale timing-isolation entry fails discovery rather than silently changi
   rmSync(join(dir, [...ISOLATED_TIMING_DISCOVERED.keys()][0]));
   const result = invoke(dir, ['--discovered-only']);
   assert.equal(result.status, 1, result.output);
-  assert.match(result.output, /ISOLATED_TIMING_DISCOVERED names tests\/seed-driven-schedule-and-perf\.test\.mjs/);
+  assert.match(
+    result.output,
+    new RegExp('runner\\.lanes\\.isolatedTiming in tests/registry\\.json names '
+      + 'tests/seed-driven-schedule-and-perf\\.test\\.mjs'),
+  );
 }));
 
 test('discovery-only keeps failed assertions, syntax errors and stale exclusions red', () => fixture(dir => {
@@ -247,7 +258,10 @@ test('discovery-only keeps failed assertions, syntax errors and stale exclusions
   rmSync(join(dir, 'tests/card-removal-flick.test.mjs'));
   result = invoke(dir, ['--discovered-only']);
   assert.equal(result.status, 1, result.output);
-  assert.match(result.output, /NOT_SPAWNED names tests\/card-removal-flick\.test\.mjs/);
+  assert.match(
+    result.output,
+    /runner\.lanes\.elsewhere in tests\/registry\.json names tests\/card-removal-flick\.test\.mjs/,
+  );
 }));
 
 test('actual link group runs only the original link verdict, and unknown remains red', () => fixture(dir => {
@@ -322,22 +336,41 @@ test('both workflow matrices execute all discovery shards and both selftest grou
 });
 
 
-function discoveredCorpus() {
-  const skipped = new Set(['node_modules', 'dist', 'build', 'scratch']);
-  const elsewhere = new Set([...RUNNER.slice(RUNNER.indexOf('const NOT_SPAWNED ='), RUNNER.indexOf('const found =')).matchAll(/\['([^']+\.test\.mjs)'/g)].map(match => match[1]));
-  assert.equal(elsewhere.size, 3, 'the census retains every runner exclusion');
+// The census reads the registry lane the runner excludes, and pins that the runner reads it.
+function discoveredCorpus()
+{
+  const { discovery } = RUNNER_SETTINGS;
+  assert.match(RUNNER, /const NOT_SPAWNED = runnerSettings\.lanes\.elsewhere;/);
+  assert.equal(
+    ELSEWHERE.size,
+    EXPECTED_ELSEWHERE_COUNT,
+    'the census retains every runner exclusion',
+  );
+  for (const file of ELSEWHERE.keys())
+  {
+    assert.ok(IsTestFile(discovery, file), `${file} is a discoverable test file`);
+  }
   const files = [];
-  const walk = dir => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (entry.isDirectory()) {
-        if (!skipped.has(entry.name) && (!entry.name.startsWith('.') || entry.name === '.github')) walk(join(dir, entry.name));
-      } else if (entry.name.endsWith('.test.mjs')) {
+  const walk = dir =>
+  {
+    for (const entry of readdirSync(dir, { withFileTypes: true }))
+    {
+      if (entry.isDirectory() && WalksDirectory(discovery, entry.name))
+      {
+        walk(join(dir, entry.name));
+      }
+      else if (entry.isFile() && IsTestFile(discovery, entry.name))
+      {
         const file = relative(ROOT, join(dir, entry.name)).split(sep).join('/');
-        if (!elsewhere.has(file)) files.push(file);
+        if (!ELSEWHERE.has(file))
+        {
+          files.push(file);
+        }
       }
     }
   };
-  walk(ROOT); files.sort();
+  walk(ROOT);
+  files.sort();
   return files;
 }
 
@@ -489,7 +522,7 @@ test('one fifteen-minute deadline bounds all batches and timeout prevents furthe
 });
 
 test('the discovered summary line uses the shard counts helper, so a time stop never prints NaN', () => {
-  assert.match(RUNNER, /shardSummaryCounts\(\{ out, timedOut: result\.timedOut/);
+  assert.match(RUNNER, /shardSummaryCounts\(\{\s*out,\s*timedOut: result\.timedOut,/);
   assert.match(RUNNER, /expectedSummaries: batches\.length/);
   assert.match(RUNNER, /timeout: remaining/);
   assert.match(RUNNER, /\$\{counts\}/);
