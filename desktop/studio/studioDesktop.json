@@ -107,6 +107,7 @@
     "mergeBackupPrefix": "workspace-backup-",
     "tarCommand": "tar",
     "artFetchScript": "tools/fetch-art.mjs",
+    "artFetchDownloadedText": "files verified into",
     "serverUrlPattern": "http://localhost:(\\d+)/",
     "readyPollMs": 250,
     "externalLinkSchemes": [

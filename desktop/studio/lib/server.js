@@ -138,7 +138,35 @@ function StopServer()
 }
 
 // fetch-art.mjs verifies the cache for the current pin and does nothing when it is good.
+// Resolves { downloaded } once the fetch ends, so the Studio can reload onto new art.
 function FetchArtInBackground(root, config)
+{
+    return new Promise((resolve) =>
+    {
+        const child = SpawnArtFetch(root, config);
+        let output = '';
+        child.stdout.on('data', (chunk) =>
+        {
+            output += String(chunk);
+        });
+        child.on('error', (error) =>
+        {
+            console.error(`[art fetch] ${error.message}`);
+            resolve({ downloaded: false });
+        });
+        child.on('exit', (code) =>
+        {
+            if (code !== 0)
+            {
+                console.error(`[art fetch] exited with code ${code}`);
+            }
+            const downloaded = code === 0 && output.includes(config.desktop.artFetchDownloadedText);
+            resolve({ downloaded });
+        });
+    });
+}
+
+function SpawnArtFetch(root, config)
 {
     const child = spawn(process.execPath, [
         path.join(root, config.desktop.artFetchScript),
@@ -151,14 +179,7 @@ function FetchArtInBackground(root, config)
         windowsHide: true,
     });
     child.stderr.on('data', (chunk) => console.error(`[art fetch] ${String(chunk).trim()}`));
-    child.on('error', (error) => console.error(`[art fetch] ${error.message}`));
-    child.on('exit', (code) =>
-    {
-        if (code !== 0)
-        {
-            console.error(`[art fetch] exited with code ${code}`);
-        }
-    });
+    return child;
 }
 
 module.exports = { FetchArtInBackground, StartServer, StopServer };

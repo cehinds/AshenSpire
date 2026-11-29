@@ -129,12 +129,25 @@ function ActiveRoot()
     return repoOk ? repoFolder : session.paths.workspace;
 }
 
+// First-run art arrives after the Studio has drawn; drafts survive the reload.
+function ReloadOntoNewArt(root, downloaded)
+{
+    if (!downloaded || !mainWindow || session.activeRoot !== root)
+    {
+        return;
+    }
+    mainWindow.webContents.reload();
+}
+
 async function StartStudio()
 {
     const root = ActiveRoot();
     if (root === session.paths.workspace)
     {
-        Server.FetchArtInBackground(root, config);
+        Server.FetchArtInBackground(root, config).then(({ downloaded }) =>
+        {
+            ReloadOntoNewArt(root, downloaded);
+        });
     }
     const started = await Server.StartServer(root, config);
     session.origin = new URL(started.url).origin;
