@@ -9,6 +9,7 @@ import { ChoiceModeCard } from '../src/engine/cardBehavior.js';
 import { cardPlayCosts, previewCard } from '../src/engine/combat.js';
 import { HeadlessCardFace } from '../src/model/autoBalance.js';
 import { rollUpgradeStep, upgradeStepRng } from '../src/model/cardUpgradeSteps.js';
+import { ApplyGearCardRules } from '../src/model/gearEffects.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import {
@@ -243,6 +244,33 @@ for (const charge of FIXTURE.charges)
         };
         const projected = ProjectGameCardProbe(subject, FIXTURE.card.id);
         assert.equal(projected.resourceCosts.sp, FIXTURE.card[charge.chargedField]);
+    });
+
+    test(`${charge.name}: a profile card without the charged field falls back`, () =>
+    {
+        const rules = engineRulesFor(charge);
+        const fallbackOnly = { ...FIXTURE.card };
+        delete fallbackOnly[rules.chargedCostField.sp];
+        const subject = {
+            gameProfile: {
+                ...FIXTURE.profileCard,
+                content: {
+                    cards: [fallbackOnly],
+                },
+            },
+            balance: {
+                cardCharge: rules,
+            },
+        };
+        const projected = ProjectGameCardProbe(subject, FIXTURE.card.id);
+        assert.equal(projected.resourceCosts.sp, FIXTURE.card[rules.fallbackCostField]);
+    });
+
+    test(`${charge.name}: a gear rule keeps the charged price`, () =>
+    {
+        const rules = engineRulesFor(charge);
+        const geared = ApplyGearCardRules([FIXTURE.gearRule], FIXTURE.card, {}, rules);
+        assert.equal(StaminaCostOf(geared, rules), FIXTURE.card[charge.chargedField]);
     });
 
     test(`${charge.name}: an X cost is never charged as a number`, () =>
