@@ -471,6 +471,17 @@
       },
       "criteria": {}
     },
+    "toolsIndexed": {
+      "$note": "tools/README.md names every tracked tool and folder, and every name it lists is tracked.",
+      "check": "toolsIndexed",
+      "category": "tooling",
+      "lane": "discovered",
+      "on": true,
+      "configs": {
+        "readme": "tools/README.md"
+      },
+      "criteria": {}
+    },
     "contentFilesValid": {
       "$note": "Every content/source JSON file (nested folders included) and Core pack JSON file parses, and every top-level number in a content/source/balance*.json file has its own $note entry. Numbers without one yet are listed in criteria.off.",
       "check": "contentFilesValid",
@@ -19230,7 +19241,10 @@
       "tests": {
         "parseReadme: multi-name rows, attic section, first column only": true,
         "checkReadme: reports missing, stale and attic entries": true,
-        "tools/README.md lists every tracked tool and no stale name": true
+        "tools/README.md lists every tracked tool and no stale name": false
+      },
+      "reasons": {
+        "tools/README.md lists every tracked tool and no stale name": "Replaced by suite toolsIndexed"
       }
     },
     "tests/tooltip-added-node-scan.test.mjs": {

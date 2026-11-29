@@ -11,7 +11,7 @@ prefix; its callers are the union.
 
 `tools/attic/`: tools nothing references, kept runnable; see the Attic section.
 
-This index is enforced by `tests/tools-readme.test.mjs`: every tracked top-level `tools/*.mjs`, `*.cjs`, `*.py`, `*.sh`, `*.ps1` and `*.bat`, every top-level subfolder, and every `tools/attic/` tool must be a backticked name in the first column of a table row (below, or in the Attic section for attic tools), and every such name must still be tracked. Add the row in the same change that adds, moves or deletes a tool.
+This index is enforced by the `toolsIndexed` suite in `tests/registry.json` (run by `tests/data-driven.test.mjs`): every tracked top-level `tools/*.mjs`, `*.cjs`, `*.py`, `*.sh`, `*.ps1` and `*.bat`, every top-level subfolder, and every `tools/attic/` tool must be a backticked name in the first column of a table row (below, or in the Attic section for attic tools), and every such name must still be tracked. Add the row in the same change that adds, moves or deletes a tool.
 
 ## Tools something references (249 tool files, plus the 13 subfolders)
 
@@ -106,6 +106,12 @@ This index is enforced by `tests/tools-readme.test.mjs`: every tracked top-level
 | `concept-cutout.mjs` | concept-cutout — turn the four class concept paintings into the | tools component-refs, painted-poses, pose-cutout +2; docs CREDITS.md, asset-data/classes/SUCCESSOR-CONTRACT.md, docs/ART-REPO-PLAN.md +4; other asset-data/classes/rejected-inputs.json, asset-data/sprites/class-sprites.manifest.json +2 |
 | `config-build.mjs` | config-build — compile content/config/**.json into | wf sync-dev-to-alternative-dev; tests build-lock, deck-editor-costs, engine-export +3; tools content-build, engine-export, launch +1; docs DEVELOPER.md, content/config/README.md, docs/COMPONENT-MODEL-ARCHITECTURE.md +8; other package.json, src/config/generated/ui.js +14 |
 | `content-editor-check.mjs`, `content-editor-config.mjs`, `content-editor-error.mjs`, `content-editor-files.mjs`, `content-editor-gate.mjs`, `content-editor-hash.mjs`, `content-editor-path-lock.mjs`, `content-editor-request.mjs`, `content-editor-save.mjs` | Score Studio Game content tab server side: /__content/ read, write and check routes (localhost, --editor-write only), configured by score-studio/contentEditor/contentApi.json. | tools serve; tests content-editor-save, content-editor-fields, content-editor-config |
+| `content-editor-changes.mjs` | Score Studio change list: each content file changed since dev, one row per changed field. | tools content-editor-save; tests content-editor-ship |
+| `content-editor-ship.mjs` | Ship from Score Studio: checks the game data, then runs the owner ship script and keeps its output. | tools content-editor-save; tests content-editor-ship |
+| `content-editor-source-scan.mjs` | Reads just enough JavaScript to name the keys of an object passed to a string lookup. | tools content-editor-string-usage |
+| `content-editor-string-usage.mjs` | Finds the uiStrings ids code asks for and the {tokens} each call passes, for the Wording section. | tools content-editor-save; tests content-editor-string-usage |
+| `content-editor-usage-scan.mjs` | Splits one game file into named entries and lists every id each entry names. | tools content-editor-usage |
+| `content-editor-usage.mjs` | Where used: every saved game entry that names an id, for Score Studio. | tools content-editor-save; tests content-editor-usage |
 | `confirmation-modal.mjs` | Focused acceptance for QA remediation #4: Load and Quit Without Saving use | tools escape-back, plantsites-baseline.json; docs DEVELOPER.md, docs/COMPONENT-CATALOG.md |
 | `conhp.mjs` | conhp — D22 Constitution/HP authority contract. | tests fixtures/run-save-vigour-window.json; tools onevocab, runcreation, saveroundtrip; other docs/architecture-handoff/pre-existing-changes.txt |
 | `content-build.mjs` | content-build — compile authored JSON/CSV content into ES modules, | tests build-lock, engine-export, engine.test.js +1; tools config-build, dirorder, doorplant +8; docs DEVELOPER.md, SPEC.md, content/config/README.md +12; other docs/architecture-handoff/source-map.json, docs/design/class-armor-rear-2026-10-06/sources/outfits.js +59 |
@@ -143,6 +149,7 @@ This index is enforced by `tests/tools-readme.test.mjs`: every tracked top-level
 | `export-reviewed-card-art.mjs` | Compile the approved review snapshot. PNGs remain separately addressable. | tests reviewed-card-art; docs docs/card-art-composition.md; other src/content/reviewedCardArt.generated.js |
 | `external-play-art-state.mjs` | (no header comment) | tests external-play-network; tools external-play |
 | `external-play.mjs` | external-play — load the DE-INLINED build in a real browser and | wf dev-preview; tests external-play-network; tools verify-external, verify-shipped; docs DEVELOPER.md, dist/README.md, docs/EXTERNAL-ASSETS-PLAN.md |
+| `feature-parity.mjs` | Writes what a player reads about statuses and cards in the Core game, to compare before and after a refactor. | run by hand |
 | `feature-preview.mjs` | Keep feature-only README evidence removable without touching release content. | tests feature-preview; docs CONTRIBUTING.md, docs/handoffs/full-combat-audit.md, docs/preview/full-combat-audit/VIEWPORT-CAPTURES.md |
 | `fetch-art.mjs` | fetch-art — fetch the pinned art release, one pack at a time, and check it. | wf action, ci, dev-preview +2; tests art-source, build-identity, fetch-art; tools art-authoring, art-manifest, art-source +8; docs DEVELOPER.md, dist/README.md, docs/ARCHITECTURE-MAP.md +11; other .gitignore, desktop/windows/fetch-hd-art.ps1 +8 |
 | `flask-action-contract.mjs` | Placement-agnostic flask interaction contract. Selection opens a menu; it | tests run-node; tools flask-menu-probe, plantsites-baseline.json; docs DEVELOPER.md, docs/FINISH.md, docs/RELEASE-CHECKLIST.md |
@@ -248,6 +255,7 @@ This index is enforced by `tests/tools-readme.test.mjs`: every tracked top-level
 | `saveroundtrip.mjs` | saveroundtrip — IS A SAVE A FIXED POINT OF THE SAVE DOOR? | tests fixtures/run-save-vigour-window.json; tools buildversion, plantsites-baseline.json; other src/model/healLedger.js |
 | `score-studio-pack-cards.mjs` | The card half of a Studio Save: merges card changes by id into `games/ashenspire/packs/core/cards.json` and rebuilds, rolling back on a failure. | tools score-studio-save |
 | `score-studio-save.mjs` | Local repo read/write helpers for Score Studio (`scoring.json` and `cardArtLayers.json`), localhost-only. | tests score-studio; tools serve |
+| `score-studio-text-dump.mjs` | Writes every word Score Studio shows to a file, so a text move can be proved unchanged with a diff. | run by hand |
 | `screen-census.mjs` | screen-census — every player-facing screen in the tree, and what | tests run-node; tools refusal-audit |
 | `screenreach.mjs` | (no header comment) | wf ci; tests combat-frame-reach, combat-target-layers, screenreach-overlap-fixture +1; tools actionreach, flaskbox, mapreach +4; docs CHANGELOG.md, DEVELOPER.md, SPEC.md +2; other docs/design/battlefield-options-2026-10-16/visual-preview.html, src/content/changelog.generated.js +2 |
 | `screenshot.mjs` | screenshot — capture real screenshots of the game into docs/preview/. | wf ci; tests shot-match, shot-ready, write-atomic; tools armoury-picked-up, browser, lib/shot-match +4; docs DEVELOPER.md, SPEC.md, docs/ART-REPO-PLAN.md +4; other src/main.js, workbench/core/jobs.mjs +5 |
