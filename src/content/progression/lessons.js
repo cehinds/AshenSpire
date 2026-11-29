@@ -26,7 +26,7 @@ const withDrawbacks = (text, id) => [text, ...drawbackWords(id).filter(word => D
 const budget = progressionGradeRules.gradeBudget;
 const GRADE_BLOCK = progressionGradeRules.lessonGradeBlock;
 const GRADE_BLOCK_BUDGET = progressionGradeRules.lessonGradeBlockBudget;
-const GRADE_BLOCK_RANK = 4;
+const GRADE_BLOCK_RANK = progressionGradeRules.lessonGradeBlockRank;
 
 function lessonGrade(recipe, rank) {
   const { id, abilityKind, actionCost, primaryIndex, values, ...options } = recipe;
