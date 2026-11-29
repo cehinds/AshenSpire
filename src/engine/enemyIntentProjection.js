@@ -54,6 +54,13 @@ function decayAtTurnStart(ctx, enemy) {
 // moveEngagement changes where the enemy stands, which this forecast does not model (it never did).
 const NEUTRAL_EFFECT_OPS = new Set(['addCard', 'moveEngagement']);
 const PLAYER_POOL_OPS = new Set(['poiseDamage', 'wardDamage']);
+// A move Invulnerability or Decoy prevents costs no HP and lands no hit.
+const PREVENTED_BOUNDS = Object.freeze({
+  min: 0,
+  max: 0,
+  hitChance: 0,
+  expected: 0,
+});
 const APPLIED_EFFECT_OPS = new Set(['applyStatus', 'buildup', 'removeStatus', 'block', 'gainBlock', 'gainBarrier', 'heal', 'applyReflect', 'gainCounterStacks']);
 
 // Restores an entity object in place (the previewed state is shared by reference with its callers).
@@ -207,6 +214,10 @@ function damageBounds(combat, enemy, move, base, hits, neutral, action = null, o
       advance = advanceThroughEarlierEnemies(ctx, source, state, own?.moves);
     });
     if (advance === 'precedingActionUncertain' || (advance === 'stop' && own)) return null;
+    if (Damage.PreviewActionPrevention(prepared, ctx, source, carrier, base * hits))
+    {
+      return { ...PREVENTED_BOUNDS };
+    }
     // Owner, 2026-11-14: the shown number is the HP the player loses if the move resolved now (receipt.hpLoss): after the player's Block, Poise, stance,
     // Reflect and Evade, carried hit to hit. Supersedes the 2026-11-03 raw hit. `landed` counts the hits that connected so the displayed range ignores misses.
     const poiseStart = prepared.defender?.persistentPoise?.value ?? null;
