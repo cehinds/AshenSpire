@@ -2,12 +2,29 @@
 import { state, StudioUi } from './studioState.js';
 import { activeEntities, RenderCardsGrid } from './cardGallery.js';
 import { PopulateCardOptions, PopulateRankFilter } from './galleryView.js';
-import { PopulateAddFeatureDropdown, RenderInspector } from './inspector.js';
+import { RenderInspector } from './inspector.js';
+import { PopulateAddFeatureDropdown } from './addFeatureList.js';
 import { RenderArtTab } from './artTab.js';
 import { RenderSandbox } from './sandbox.js';
-import { RenderItemInspector, RenderItemsGrid } from './itemsGallery.js';
+import { RenderItemsGrid } from './itemsGallery.js';
+import { RenderItemInspector } from './itemInspector.js';
 import { RenderWeights } from './weightsPanel.js';
 import { PopulateRebalanceStatusOptions } from './rebalancePreview.js';
+
+const EDITOR_PANEL = 'editor';
+
+/** Shows a customization pane view beside the active gallery, opening the pane when undocked. */
+export function SetCustomizationView(view)
+{
+    document.querySelector(`.studio-tab[data-tab="${StudioUi.activeGallery}"]`).click();
+    StudioUi.cardEditorDockUi?.setView(view);
+    // On narrow screens the pane is a panel of its own: show it, or the chosen view stays hidden.
+    StudioUi.cardEditorDockUi?.setPanel?.(EDITOR_PANEL);
+    if (StudioUi.cardEditorDockUi && !StudioUi.cardEditorDockUi.isDocked())
+    {
+        StudioUi.cardEditorDockUi.open?.();
+    }
+}
 
 export function SyncAllViews()
 {

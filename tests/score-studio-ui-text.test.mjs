@@ -11,6 +11,9 @@ import { LookUpPath } from '../src/model/valuePath.js';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const STUDIO_DIR = join(ROOT, 'tools/score-studio');
 const STUDIO_PAGE = join(STUDIO_DIR, 'index.html');
+const UI_TABLE_DIR = join(STUDIO_DIR, 'studio');
+const UI_TABLE_EXTENSION = '.json';
+const TEXT_KEY_FIELD = /Key$/;
 const SKIPPED_DIRECTORIES = Object.freeze(
     [
         'contentEditor',
@@ -21,6 +24,7 @@ const PAGE_KEY_PATTERN = /\bdata-text(?:-end|-title|-aria-label|-placeholder|-va
 const CODE_KEY_PATTERN = /\bStudioText\(\s*'([^']+)'/g;
 const NOTE_KEY = '$note';
 const SCRIPT_EXTENSION = '.js';
+const EMPTY_TABLE_KEYS = Object.freeze([]);
 const FillCase = Object.freeze(
     {
         key: 'menus.topbar.title',
@@ -50,6 +54,32 @@ function keysIn(text, pattern)
     return [...text.matchAll(pattern)].map((match) => match[1]);
 }
 
+// Every string a UI table holds under a field named ...Key, at any depth.
+function tableTextKeys(value)
+{
+    if (Array.isArray(value))
+    {
+        return value.flatMap(tableTextKeys);
+    }
+    if (!value || typeof value !== 'object')
+    {
+        return EMPTY_TABLE_KEYS;
+    }
+    return Object.entries(value).flatMap(([field, fieldValue]) =>
+    {
+        return TEXT_KEY_FIELD.test(field) && typeof fieldValue === 'string'
+            ? [fieldValue]
+            : tableTextKeys(fieldValue);
+    });
+}
+
+function uiTablePaths()
+{
+    return readdirSync(UI_TABLE_DIR)
+        .filter((name) => name.endsWith(UI_TABLE_EXTENSION))
+        .map((name) => join(UI_TABLE_DIR, name));
+}
+
 function assertKeyResolves(key, where)
 {
     const { found, value } = LookUpPath(StudioTextAreas(), key);
@@ -58,7 +88,11 @@ function assertKeyResolves(key, where)
 
 function assertGroupsNoted(group, path)
 {
-    assert.equal(typeof group[NOTE_KEY], 'string', `${path} has a $note`);
+    assert.equal(
+        typeof group[NOTE_KEY],
+        'string',
+        `${path} has a $note`,
+    );
     for (const [name, value] of Object.entries(group))
     {
         if (value && typeof value === 'object')
@@ -113,6 +147,18 @@ test('every StudioText key in the Studio code resolves to a string', () =>
     for (const path of studioScripts(STUDIO_DIR))
     {
         for (const key of keysIn(readFileSync(path, 'utf8'), CODE_KEY_PATTERN))
+        {
+            assertKeyResolves(key, path);
+        }
+    }
+});
+
+test('every text key in the Studio UI tables resolves to a string', () =>
+{
+    for (const path of uiTablePaths())
+    {
+        const table = JSON.parse(readFileSync(path, 'utf8'));
+        for (const key of tableTextKeys(table))
         {
             assertKeyResolves(key, path);
         }
