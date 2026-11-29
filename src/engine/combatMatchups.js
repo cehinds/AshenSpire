@@ -676,6 +676,26 @@ export function previewTacticalAction(ctx, source, target, carrier, contacts = [
     avoided: false, connected: false, completed: false };
 }
 
+// Profile combat never reaches resolveAvoidance, so a connected action spends Invulnerability
+// or Decoy here, before any Counter is consumed.
+function applyProfilePrevention(ctx, source, target, receipt)
+{
+  const prevented = Avoidance.ResolvePrevention(
+    ctx,
+    source,
+    target,
+    receipt.profile,
+    receipt.amount,
+  );
+  if (!prevented)
+  {
+    return;
+  }
+  receipt.avoidance = prevented;
+  receipt.avoided = true;
+  receipt.connected = false;
+}
+
 /** Consume preparation once, before a seeded action-wide avoidance decision. */
 export function beginTacticalAction(ctx, source, target, carrier, contacts = [], options = {}) {
   if (options.receipt?.begun) return options.receipt;
@@ -713,6 +733,10 @@ export function beginTacticalAction(ctx, source, target, carrier, contacts = [],
         }
       }
       receipt.connected = !receipt.avoided;
+    }
+    if (!receipt.avoided)
+    {
+      applyProfilePrevention(ctx, source, target, receipt);
     }
     if (receipt.counterEligible && !receipt.avoided && !CounterStackRule(ctx, target)) {
       target.combatCounter.charges = 0;

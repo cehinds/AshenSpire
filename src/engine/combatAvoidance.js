@@ -87,17 +87,64 @@ export function previewAvoidance(ctx, entity, profile, incomingDamage, options =
   return { distance, evade, prevention, chance: prevention ? 100 : distance.chance + (1 - distance.chance / 100) * evade.chance };
 }
 
+function consumePrevention(ctx, target, prevention, outcome)
+{
+  Statuses.removeStatus(ctx, target, prevention, { amount: 1, reason: 'consumed' });
+  outcome.avoided = true;
+  outcome.prevention = prevention;
+}
+
+function emitAvoidance(ctx, source, target, outcome)
+{
+  const sourceAction = source?.knowledgeAction;
+  const actionSerial = sourceAction
+    ? { enemyActionSerial: sourceAction.serial }
+    : {};
+  const seatIds = ctx.playerIdForEntity
+    ? {
+      sourcePlayerId: ctx.playerIdForEntity(source),
+      targetPlayerId: ctx.playerIdForEntity(target),
+    }
+    : {};
+  ctx.emit?.('combatAvoidanceResolved', {
+    sourceId: source?.id,
+    targetId: target?.id,
+    ...actionSerial,
+    ...seatIds,
+    ...outcome,
+  });
+}
+
+/**
+ * Spends one preventing status stack (Invulnerability, Decoy) on an action that connected.
+ * Profile combat rolls its own hit, so it asks only this part of resolveAvoidance.
+ */
+export function ResolvePrevention(ctx, source, target, profile, incomingDamage)
+{
+  const { prevention } = previewAvoidance(ctx, target, profile, incomingDamage);
+  if (!prevention)
+  {
+    return null;
+  }
+  const outcome = {
+    resolved: true,
+    avoided: false,
+    distance: null,
+    evade: null,
+    chance: 100,
+  };
+  consumePrevention(ctx, target, prevention, outcome);
+  emitAvoidance(ctx, source, target, outcome);
+  return outcome;
+}
+
 /** Mutates only a prepared charge and receipt after the action is accepted. */
 export function resolveAvoidance(ctx, source, target, profile, incomingDamage, options = {}, saved = null) {
   if (saved?.resolved) return saved;
   const preview = previewAvoidance(ctx, target, profile, incomingDamage, options);
   const outcome = { resolved: true, avoided: false, distance: null, evade: null, chance: preview.chance,
     ...(options.hitCheck ? { hitCheck: true } : {}) };
-  if (preview.prevention) {
-    Statuses.removeStatus(ctx, target, preview.prevention, { amount: 1, reason: 'consumed' });
-    outcome.avoided = true;
-    outcome.prevention = preview.prevention;
-  }
+  if (preview.prevention) consumePrevention(ctx, target, preview.prevention, outcome);
   if (incomingDamage > 0 && !outcome.avoided && preview.distance.eligible) {
     // Rolled as a d20 (owner, 2026-11-01): avoided on d20 >= 21 - round(chance% / 5); advantage keeps the higher die.
     const roll = rollD20Check(ctx.rng, 'combatAvoidance', preview.distance.baseChance, preview.distance.flags);
@@ -112,11 +159,9 @@ export function resolveAvoidance(ctx, source, target, profile, incomingDamage, o
       difficulty: preview.evade.difficulty, success: roll.roll + preview.evade.bonus > preview.evade.difficulty };
     outcome.avoided = outcome.evade.success;
   }
-  if (outcome.prevention || outcome.distance || outcome.evade) ctx.emit?.('combatAvoidanceResolved', {
-    sourceId: source?.id, targetId: target?.id,
-    ...(source?.knowledgeAction ? { enemyActionSerial: source.knowledgeAction.serial } : {}),
-    ...(ctx.playerIdForEntity ? { sourcePlayerId: ctx.playerIdForEntity(source), targetPlayerId: ctx.playerIdForEntity(target) } : {}),
-    ...outcome,
-  });
+  if (outcome.prevention || outcome.distance || outcome.evade)
+  {
+    emitAvoidance(ctx, source, target, outcome);
+  }
   return outcome;
 }
