@@ -1,7 +1,7 @@
 // Score Studio's Mechanics sections: the feature field builders, the panels' pure helpers and the
 // option source of a folder section. No browser; words and files come from the repo's JSON.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
@@ -16,8 +16,22 @@ import {
     StepFor,
     ValueLines,
 } from '../tools/score-studio/contentEditor/mechanics/featureForm.js';
+import {
+    FeatureFieldProblems,
+} from '../tools/score-studio/contentEditor/mechanics/featureCatalogCheck.js';
+import {
+    BuildSectionCatalog,
+    FeatureMistakes,
+    FilledPartLines,
+    NEW_ID_PROBLEMS,
+    NeededBy,
+    NewFeatureFile,
+    NewIdProblem,
+    StatusUses,
+} from '../tools/score-studio/contentEditor/mechanics/featurePanelData.js';
+import { FillTemplate } from '../src/model/textTemplate.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
-import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
+import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 
 const FOLDER = 'content/source/features/defense';
 const FEATURES_FOLDER = 'content/source/features';
@@ -34,6 +48,13 @@ function readRepoJson(path)
 const WARD = readRepoJson(`${FOLDER}/ward.json`);
 const PARENT = readRepoJson(`${FEATURES_FOLDER}/features.json`);
 const METHODS = readRepoJson(`${FEATURES_FOLDER}/methods.json`);
+const TEMPLATES = readRepoJson(`${FEATURES_FOLDER}/templates.json`);
+const FEATURE_FILES = readdirSync(join(REPO_ROOT, FOLDER)).filter((name) => name.endsWith('.json'));
+const POISE_ID = 'poise';
+const NOTE_KEY = '$note';
+const TOOLTIP_PATH = 'status.tooltip';
+const COMBAT_HP_PATH = 'combat.hpPerStack';
+const HP_TOKEN = '{values.hpPerStack}';
 const MECHANICS_SECTION = ResolveSections(EDITOR_CONFIG).find((section) => section.featureFiles);
 const RULES_FIELD = MECHANICS_SECTION.fields.find((field) => field.type === RULES_TYPE);
 const FOLDER_SECTION = {
@@ -128,6 +149,151 @@ test('a new method keeps only the settings it still has', () =>
         method: methodId,
         [paramName]: 3,
     });
+});
+
+function defenseFeatures(change = (feature) => feature)
+{
+    return FEATURE_FILES.map((name) => change(structuredClone(readRepoJson(`${FOLDER}/${name}`))));
+}
+
+function catalogInputs(features)
+{
+    return {
+        parent: PARENT,
+        templates: TEMPLATES,
+        methods: METHODS,
+        features,
+        warningCodes: MECHANICS_SECTION.warningCodes,
+    };
+}
+
+function withWard(change)
+{
+    return defenseFeatures((feature) =>
+    {
+        if (feature.id === WARD.id)
+        {
+            change(feature);
+        }
+        return feature;
+    });
+}
+
+test('the shipped defense features build with no blocking mistakes', () =>
+{
+    const inputs = catalogInputs(defenseFeatures());
+    for (const feature of inputs.features)
+    {
+        assert.deepEqual(FeatureFieldProblems(feature, inputs), [], feature.id);
+    }
+});
+
+test('Try it shows a changed value filled into the engine parts', () =>
+{
+    const changedValue = WARD.values.hpPerStack + 1;
+    const features = withWard((ward) =>
+    {
+        ward.values.hpPerStack = changedValue;
+    });
+    const built = BuildSectionCatalog(catalogInputs(features));
+    const lines = FilledPartLines(built.catalog.features[WARD.id].parts);
+    const tooltip = lines.find((line) => line.path === TOOLTIP_PATH);
+    const compiled = built.catalog.features[WARD.id];
+    const scope = {
+        values: compiled.values,
+        derived: compiled.derived,
+    };
+    assert.equal(compiled.values.hpPerStack, changedValue);
+    assert.equal(tooltip.value, FillTemplate(GetFieldValue(WARD.parts, TOOLTIP_PATH), scope));
+    assert.ok(GetFieldValue(WARD.parts, TOOLTIP_PATH).includes(HP_TOKEN));
+    const combat = lines.find((line) => line.path === COMBAT_HP_PATH);
+    assert.equal(combat.value, changedValue);
+});
+
+test('a bad token is a blocking mistake on the rules; a switched-off need only warns', () =>
+{
+    const badToken = '{values.noSuchValue}';
+    const features = withWard((ward) =>
+    {
+        ward.rules[1].do[0].amount = badToken;
+    });
+    const inputs = catalogInputs(features);
+    const ward = features.find((feature) => feature.id === WARD.id);
+    const problems = FeatureFieldProblems(ward, inputs);
+    assert.equal(problems.length, 1);
+    assert.ok(problems[0].message.includes(badToken.slice(1, -1)), problems[0].message);
+    const offPoise = defenseFeatures((feature) =>
+    {
+        feature.enabled = feature.id !== POISE_ID;
+        return feature;
+    });
+    const offInputs = catalogInputs(offPoise);
+    const needsPoise = offPoise.filter((feature) => (feature.requires || []).includes(POISE_ID));
+    assert.ok(needsPoise.length > 0);
+    for (const feature of needsPoise)
+    {
+        assert.deepEqual(FeatureFieldProblems(feature, offInputs), [], feature.id);
+        const built = BuildSectionCatalog(offInputs);
+        const mistakes = FeatureMistakes(built, feature.id, offInputs.warningCodes);
+        assert.ok(mistakes.length > 0 && mistakes.every((mistake) => mistake.warning));
+    }
+});
+
+test('where used counts card effects of the status, in effects and upgrades', () =>
+{
+    const usage = MECHANICS_SECTION.usage;
+    const status = WARD.statusId;
+    const roots = [
+        {
+            file: 'cards.json',
+            root: [
+                { name: 'Plain', effects: [{ status }] },
+                { name: 'Upgraded', upgrade: { effects: [{ status }] } },
+                { name: 'Other', effects: [{ status: 'other' }] },
+            ],
+        },
+    ];
+    assert.deepEqual(StatusUses(roots, usage, status).map((use) => use.name), [
+        'Plain',
+        'Upgraded',
+    ]);
+    assert.deepEqual(StatusUses(roots, usage, undefined), []);
+});
+
+test('New refuses a bad or taken id and makes a file from a template', () =>
+{
+    const pattern = MECHANICS_SECTION.newIdPattern;
+    const existing = defenseFeatures().map((feature) => feature.id);
+    assert.equal(NewIdProblem('Bad id', pattern, existing), NEW_ID_PROBLEMS.badId);
+    assert.equal(NewIdProblem(WARD.id, pattern, existing), NEW_ID_PROBLEMS.exists);
+    assert.equal(NewIdProblem('shield', pattern, existing), null);
+    const [templateName] = Object.keys(TEMPLATES).filter((key) => key !== NOTE_KEY);
+    const made = NewFeatureFile({
+        folder: MECHANICS_SECTION.folder,
+        extension: MECHANICS_SECTION.fileExtension,
+        featureId: 'shield',
+        templateName,
+    });
+    assert.equal(made.file, `${MECHANICS_SECTION.folder}/shield${MECHANICS_SECTION.fileExtension}`);
+    assert.deepEqual(made.value, {
+        id: 'shield',
+        name: 'shield',
+        extends: templateName,
+    });
+    for (const code of Object.values(NEW_ID_PROBLEMS))
+    {
+        assert.ok(UI_CONFIG.mechanics.text[code], code);
+    }
+});
+
+test('Remove names the features that need this one', () =>
+{
+    const needed = NeededBy(defenseFeatures(), POISE_ID);
+    const expected = defenseFeatures()
+        .filter((feature) => (feature.requires || []).includes(POISE_ID))
+        .map((feature) => feature.name);
+    assert.deepEqual(needed, expected);
+    assert.deepEqual(NeededBy(defenseFeatures(), WARD.id), []);
 });
 
 test('a folder section source lists the ids of its open files in path order', () =>

@@ -30,6 +30,10 @@
           "default": "on"
         }
       },
+      "featurePanels": true,
+      "fieldChecks": [
+        "featureCatalog"
+      ],
       "featureFiles": {
         "parent": "content/source/features/features.json",
         "templates": "content/source/features/templates.json",
@@ -46,7 +50,10 @@
           "games/ashenspire/packs/core/cards.json",
           "games/ashenspire/packs/core/enemyCards.json"
         ],
-        "listPath": "effects",
+        "listPaths": [
+          "effects",
+          "upgrade.effects"
+        ],
         "statusKey": "status",
         "nameKey": "name"
       }

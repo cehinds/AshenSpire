@@ -83,3 +83,11 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
   `paramInputs[<param type>]` (else `defaultParamInput`).
 - `listWords` on a section shows a stored value as a word in the entry list (`default` for
   missing); a `boolean` field's `default` is what a missing value shows.
+- `featurePanels: true` draws the panels under the form (`mechanics/featurePanels.js`):
+  - Rules in plain words: `RuleSentences` on the compiled feature.
+  - Mistakes: `BuildFeatureCatalog` over `featureFiles` and every entry of the section; the
+    `featureCatalog` field check puts each one on its field and holds Save. `warningCodes` only warn.
+  - Try it: the compiled `parts`, every token filled, so a changed value shows at once.
+  - Where used: cards in `usage.files` whose `usage.listPaths` effects name the `statusKey` status.
+  - New makes `<folder>/<id><fileExtension>` from a template (a save based on empty text creates
+    the file); Remove refuses while a feature needs it or a card uses its status.

@@ -8,6 +8,7 @@ import { RenderField } from './fieldRenderers.js';
 import { RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
+import { FeaturePanels } from './mechanics/featurePanels.js';
 import { SuggestionLists } from './suggestionLists.js';
 
 const CHECKBOX_TYPE = 'checkbox';
@@ -46,6 +47,9 @@ export class ContentSection
             ui,
             onSelect: (entry) => this.Select(entry),
         });
+        this.panels = config.featurePanels
+            ? new FeaturePanels(this)
+            : null;
     }
 
     get filterText()
@@ -63,6 +67,7 @@ export class ContentSection
     {
         const entries = await LoadEntries(this.config, this.fieldSets, this.store);
         await this.suggestions.LoadFor(entries.flatMap((entry) => entry.fields));
+        await this.panels?.Load();
         return entries;
     }
 
@@ -180,6 +185,7 @@ export class ContentSection
         {
             RenderCardLimits(this.limitsHost, this.selected.Read(), this.ui);
         }
+        this.panels?.Update();
     }
 
     JsonToggle()
@@ -247,7 +253,12 @@ export class ContentSection
         this.formScope.ResetFields();
         this.slots = new ProblemSlots(this.kit);
         const body = El('div', { className: this.classes.formBody }, this.FormFields(entry));
-        this.panes.form.replaceChildren(this.FormHead(entry), body);
+        const parts = [
+            this.FormHead(entry),
+            body,
+            this.panels?.Render(),
+        ];
+        this.panes.form.replaceChildren(...parts.filter(Boolean));
         this.panes.scroller.scrollTop = scrollTop;
         this.AfterChange();
     }
