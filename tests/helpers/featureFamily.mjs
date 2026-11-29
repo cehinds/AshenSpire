@@ -3,30 +3,38 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-    LoadFeatureCatalog,
-    ReadComposedSource,
-} from '../../tools/lib/featureSources.mjs';
+import { LoadFeatureCatalog, ReadComposedSource } from '../../tools/lib/featureSources.mjs';
 import { ProjectFeatureParts } from '../../src/model/features/featureCatalog.js';
 import { RuleSentences } from '../../src/model/features/ruleText.js';
 import { ResolveSections } from '../../tools/score-studio/contentEditor/contentConfig.js';
 import { EDITOR_CONFIG } from './content-editor-config.mjs';
 
-export const SOURCE_DIR = fileURLToPath(new URL('../../content/source/', import.meta.url));
-export const STATUSES_FILE = 'statuses.json';
-export const CORE_FILE = 'fixCoreMechanics.json';
-
-const STATUS_PART = 'status';
-const PLACEHOLDER_KEY = '$feature';
-const UNFILLED_TOKEN = /\{(?:values|derived|feature)\./;
-const ANY_TOKEN = /\{[\w.]+\}/;
-const FEATURES_FOLDER = 'content/source/features';
 const TEXT_ENCODING = 'utf8';
+const FIXTURES_URL = new URL('../fixtures/', import.meta.url);
+const FAMILIES_FIXTURE = 'feature-families.json';
+const checks = readFixtureFile(FAMILIES_FIXTURE);
+const UNFILLED_TOKEN = new RegExp(checks.unfilledToken);
+const ANY_TOKEN = new RegExp(checks.anyToken);
+
+export const SOURCE_DIR = fileURLToPath(new URL('../../content/source/', import.meta.url));
+export const CORE_FILE = checks.coreFile;
 
 const loaded = LoadFeatureCatalog(SOURCE_DIR);
 
 export const catalog = loaded.catalog;
 export const statusNames = loaded.statusNames;
+export const STATUSES_FILE = catalog.parent.statusNames.file;
+
+function readFixtureFile(name)
+{
+    return JSON.parse(readFileSync(new URL(name, FIXTURES_URL), TEXT_ENCODING));
+}
+
+// A JSON file under tests/fixtures/, parsed.
+export function ReadFixture(name)
+{
+    return readFixtureFile(name);
+}
 
 export function ReadSource(name)
 {
@@ -55,7 +63,7 @@ function placeholdersOf(value, memberIds, found = [])
     {
         return found;
     }
-    if (memberIds.includes(value[PLACEHOLDER_KEY]))
+    if (memberIds.includes(value[checks.placeholderKey]))
     {
         found.push(value);
         return found;
@@ -79,7 +87,7 @@ export function AssertRowsFilled(family)
         assert.doesNotMatch(JSON.stringify(row), UNFILLED_TOKEN, feature.id);
         assert.deepEqual(row, {
             id: feature.statusId,
-            ...feature.parts[STATUS_PART],
+            ...feature.parts[checks.statusPart],
         });
     }
 }
@@ -96,7 +104,11 @@ export function AssertPlaceholdersResolve(memberIds, expectedCount)
     for (const placeholder of placeholders)
     {
         const projected = ProjectFeatureParts(placeholder, catalog);
-        assert.equal(placeholdersOf(projected, memberIds).length, 0, placeholder[PLACEHOLDER_KEY]);
+        assert.equal(
+            placeholdersOf(projected, memberIds).length,
+            0,
+            placeholder[checks.placeholderKey],
+        );
         assert.doesNotMatch(JSON.stringify(projected), UNFILLED_TOKEN);
     }
 }
@@ -125,6 +137,6 @@ export function RuleLines(featureId)
 export function AssertStudioSection(family)
 {
     const sections = ResolveSections(EDITOR_CONFIG).filter(section => section.featureFiles);
-    const section = sections.find(entry => entry.folder === `${FEATURES_FOLDER}/${family}`);
+    const section = sections.find(entry => entry.folder === `${checks.featuresFolder}/${family}`);
     assert.ok(section, family);
 }

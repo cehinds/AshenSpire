@@ -162,17 +162,20 @@ export class FeaturePanels
     RulesPanel(built, feature)
     {
         const compiled = built.catalog?.features[feature.id] ?? feature;
-        const statusRows = this.store.Root(this.config.featureFiles.statusRows);
-        const statusNames = StatusNames(Array.isArray(statusRows)
-            ? statusRows
-            : []);
         const sentences = built.catalog
-            ? RuleSentences(built.catalog, compiled, statusNames)
+            ? RuleSentences(built.catalog, compiled, this.RowStatusNames(built.catalog))
             : [];
         const lines = sentences.length > 0
             ? sentences.map((sentence) => this.Line(sentence))
             : [this.Line(this.Words('noRules'))];
         return this.Panel('rulesTitle', lines);
+    }
+
+    // Names for statuses that have a row but no feature file, keyed as features.json says.
+    RowStatusNames(catalog)
+    {
+        const statusRows = this.store.Root(this.config.featureFiles.statusRows);
+        return StatusNames(statusRows, catalog.parent.statusNames);
     }
 
     MistakesPanel(built, feature)
@@ -187,9 +190,12 @@ export class FeaturePanels
                 ? this.Line(text, this.classes.warning, this.Words('warningTitle'))
                 : this.Line(text, this.classes.mistake);
         });
-        return this.Panel('mistakesTitle', shown.length > 0
-            ? shown
-            : [this.Line(this.Words('noMistakes'))]);
+        return this.Panel(
+            'mistakesTitle',
+            shown.length > 0
+                ? shown
+                : [this.Line(this.Words('noMistakes'))],
+        );
     }
 
     TryPanel(built, feature)
@@ -198,9 +204,13 @@ export class FeaturePanels
         const lines = FilledPartLines(parts)
             .filter((line) => line.path)
             .map((line) => this.ValueLine(line.path, line.value));
-        return this.Panel('tryTitle', lines.length > 0
-            ? lines
-            : [this.Line(this.Words('noParts'))], this.Words('tryTitleHint'));
+        return this.Panel(
+            'tryTitle',
+            lines.length > 0
+                ? lines
+                : [this.Line(this.Words('noParts'))],
+            this.Words('tryTitleHint'),
+        );
     }
 
     Actions(entry, feature)

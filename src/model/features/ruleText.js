@@ -32,15 +32,26 @@ function paramWord(catalog, type, value, statusNames)
     return value;
 }
 
-// Status id to the name its row shows, for a status that has a row but no feature file.
-export function StatusNames(rows = [])
+function isNamedRow(row, rowKeys)
 {
-    const named = rows.filter(row => typeof row?.id === 'string' && typeof row.name === 'string');
+    const id = row?.[rowKeys.idKey];
+    const name = row?.[rowKeys.nameKey];
+    return typeof id === 'string' && typeof name === 'string';
+}
+
+// Status id to the name its row shows, for a status that has a row but no feature file.
+export function StatusNames(rows, rowKeys)
+{
+    if (!Array.isArray(rows) || !rowKeys)
+    {
+        return NO_STATUS_NAMES;
+    }
+    const named = rows.filter(row => isNamedRow(row, rowKeys));
     return new Map(named.map(row =>
     {
         return [
-            row.id,
-            row.name,
+            row[rowKeys.idKey],
+            row[rowKeys.nameKey],
         ];
     }));
 }

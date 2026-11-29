@@ -1,9 +1,10 @@
-// Build-up statuses and the resistance their bursts leave live in content/source/features/buildup/.
-// Their status rows are placeholders the content build fills from the files.
+// Build-up statuses and the resistances their bursts leave live in features/buildup/.
+// The content build fills their status rows from those files.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
+import { FillTemplate } from '../src/model/textTemplate.js';
 import {
     AssertExactMembers,
     AssertPlaceholdersResolve,
@@ -12,42 +13,20 @@ import {
     AssertStudioSection,
     catalog,
     ComposedRow,
+    ReadFixture,
     RuleLines,
 } from './helpers/featureFamily.mjs';
 
-const FAMILY = 'buildup';
-const BURST_IDS = Object.freeze([
-    'bleed',
-    'frost',
-    'insanity',
-]);
-const RESIST_IDS = Object.freeze([
-    'bleedResist',
-    'frostResist',
-    'insanityResist',
-]);
+const BUILDUP_FIXTURE = 'feature-buildup.json';
+const fixture = ReadFixture(BUILDUP_FIXTURE);
+const FAMILY = fixture.family;
+const IDS = fixture.ids;
+const WORDS = fixture.words;
+const BURST_IDS = Object.freeze(fixture.burstIds);
+const RESIST_IDS = Object.freeze(fixture.resistIds);
 const MEMBER_IDS = Object.freeze([
     ...BURST_IDS,
     ...RESIST_IDS,
-]);
-const BURST_VALUE_KEYS = Object.freeze([
-    'threshold',
-    'burstPercent',
-    'burstMin',
-    'burstMax',
-]);
-const BUILDUP_FIELD = 'buildup';
-const BUILDUP_SAVED_AT = 'statuses.{statusId}.meter.value';
-const LINE_JOIN = ' ';
-const EXPOSED_STATUSES = Object.freeze([
-    [
-        'frost',
-        'frostExposed',
-    ],
-    [
-        'insanity',
-        'insanityExposed',
-    ],
 ]);
 const registries = createRegistries(contentBundle);
 
@@ -81,20 +60,20 @@ test('burst values reach the status rows the engine reads', () =>
     for (const id of BURST_IDS)
     {
         const proc = engineRow(id).proc;
-        for (const key of BURST_VALUE_KEYS)
+        for (const key of fixture.burstValueKeys)
         {
             assert.equal(proc[key], valuesOf(id)[key], `${id}.${key}`);
         }
     }
-    assert.equal(engineRow('bleed').proc.poiseDamage, valuesOf('bleed').poiseDamage);
-    assert.equal(engineRow('insanity').proc.poiseDamage, valuesOf('insanity').poiseDamage);
-    const frostStacks = engineRow('frost').proc.effects.map(effect => effect.stacks);
+    assert.equal(engineRow(IDS.bleed).proc.poiseDamage, valuesOf(IDS.bleed).poiseDamage);
+    assert.equal(engineRow(IDS.insanity).proc.poiseDamage, valuesOf(IDS.insanity).poiseDamage);
+    const frostStacks = engineRow(IDS.frost).proc.effects.map(effect => effect.stacks);
     assert.deepEqual(frostStacks, [
-        valuesOf('frost').weakStacks,
-        valuesOf('frost').exposedStacks,
+        valuesOf(IDS.frost).weakStacks,
+        valuesOf(IDS.frost).exposedStacks,
     ]);
-    const insanityStacks = engineRow('insanity').proc.effects.map(effect => effect.stacks);
-    assert.deepEqual(insanityStacks, [valuesOf('insanity').exposedStacks]);
+    const insanityStacks = engineRow(IDS.insanity).proc.effects.map(effect => effect.stacks);
+    assert.deepEqual(insanityStacks, [valuesOf(IDS.insanity).exposedStacks]);
 });
 
 test('resistance values reach the status rows the engine reads', () =>
@@ -121,26 +100,31 @@ test('build-up statuses save their meter, not stacks', () =>
 {
     for (const id of BURST_IDS)
     {
-        assert.equal(catalog.features[id].model[BUILDUP_FIELD].savedAt, BUILDUP_SAVED_AT);
+        assert.equal(
+            catalog.features[id].model[fixture.buildupField].savedAt,
+            fixture.buildupSavedAt,
+        );
     }
 });
 
 test('member rules read as plain sentences with no token or problem left', () =>
 {
     AssertRulesRead(FAMILY, MEMBER_IDS);
-    const [bleedFill] = RuleLines('bleed');
-    assert.ok(bleedFill.includes(`at ${valuesOf('bleed').threshold} it bursts`), bleedFill);
-    const [frostResist] = RuleLines('frostResist');
-    const blocked = `${valuesOf('frostResist').resistPercent}% of each Frost it gains`;
+    const [bleedFill] = RuleLines(IDS.bleed);
+    const burstsAt = FillTemplate(WORDS.bleedBurst, valuesOf(IDS.bleed));
+    assert.ok(bleedFill.includes(burstsAt), bleedFill);
+    const [frostResist] = RuleLines(IDS.frostResist);
+    const percent = valuesOf(IDS.frostResist).resistPercent;
+    const blocked = FillTemplate(WORDS.frostResist, { percent });
     assert.ok(frostResist.includes(blocked), frostResist);
 });
 
 // Frost-Exposed and Unraveled have no feature file, so the rules word them by their row names.
 test('a status with no feature file is worded by its status row name', () =>
 {
-    for (const [featureId, statusId] of EXPOSED_STATUSES)
+    for (const { featureId, statusId } of fixture.exposedStatuses)
     {
-        const burst = RuleLines(featureId).join(LINE_JOIN);
+        const burst = RuleLines(featureId).join(fixture.lineJoin);
         assert.ok(burst.includes(ComposedRow(statusId).name), featureId);
         assert.ok(!burst.includes(statusId), featureId);
     }

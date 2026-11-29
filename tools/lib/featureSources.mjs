@@ -14,7 +14,6 @@ const FEATURES_FOLDER = 'features';
 const PARENT_FILE = 'features.json';
 const TEMPLATES_FILE = 'templates.json';
 const METHODS_FILE = 'methods.json';
-const STATUSES_FILE = 'statuses.json';
 const CATALOG_FILES = Object.freeze([
     PARENT_FILE,
     TEMPLATES_FILE,
@@ -82,16 +81,20 @@ export function AllFeatureSourcePaths(sourceDir)
 }
 
 // The names status rows show, so rules can word a status that has no feature file.
-function statusNamesIn(sourceDir)
+function statusNamesIn(sourceDir, parent)
 {
-    const path = join(sourceDir, STATUSES_FILE);
-    return existsSync(path)
-        ? StatusNames(readJson(path))
-        : StatusNames();
+    const rowKeys = parent.statusNames;
+    const path = rowKeys
+        ? join(sourceDir, rowKeys.file)
+        : null;
+    if (!path || !existsSync(path))
+    {
+        return StatusNames();
+    }
+    return StatusNames(readJson(path), rowKeys);
 }
 
-// { catalog, problems, files, sources, statusNames } for content/source, or null with no
-// features folder.
+// { catalog, problems, files, sources, statusNames } for content/source, or null without features.
 export function LoadFeatureCatalog(sourceDir)
 {
     const folder = join(sourceDir, FEATURES_FOLDER);
@@ -99,10 +102,11 @@ export function LoadFeatureCatalog(sourceDir)
     {
         return null;
     }
+    const parent = readJson(join(folder, PARENT_FILE));
     const files = FeatureFilePaths(sourceDir);
     const rawFeatures = files.map(path => readJson(join(sourceDir, path)));
     const built = BuildFeatureCatalog({
-        parent: readJson(join(folder, PARENT_FILE)),
+        parent,
         templates: readJson(join(folder, TEMPLATES_FILE)),
         methods: readJson(join(folder, METHODS_FILE)),
         features: rawFeatures,
@@ -118,7 +122,7 @@ export function LoadFeatureCatalog(sourceDir)
         ...built,
         files,
         sources,
-        statusNames: statusNamesIn(sourceDir),
+        statusNames: statusNamesIn(sourceDir, parent),
     };
 }
 

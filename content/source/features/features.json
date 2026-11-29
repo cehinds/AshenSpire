@@ -56,6 +56,12 @@
     "valuesLine": "- Values: {values}",
     "sourceLine": "- Edit `{file}` (or Score Studio, Game content, Mechanics). This folder is generated."
   },
+  "statusNames": {
+    "$note": "Where rules find the name of a status that has no feature file: the status rows file under content/source and the keys of a row's id and name.",
+    "file": "statuses.json",
+    "idKey": "id",
+    "nameKey": "name"
+  },
   "switches": {
     "$note": "A feature with the profile part carries its switch into the game profile, so each fight's profile decides; the others are switched at build time.",
     "profilePart": "profileSwitch"
