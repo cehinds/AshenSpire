@@ -1911,7 +1911,7 @@ body:has(.reward-veil) .hand-overlay { visibility: hidden; }
   box-sizing: border-box;
 }
 .reward-pick-confirm-unused { margin: .25rem 0 .5rem; opacity: .85; }
-/* The rewardConfirmStyle "inline" design choice: the answers sit in the reward panel and list the chosen names. */
+/* The rewardConfirmStyle "inline" design choice: the answers sit in the reward panel. */
 .reward-pick-confirm-list { margin: 0 0 .5rem; padding-left: 1.2rem; }
 .reward-inline-confirm {
   display: grid;

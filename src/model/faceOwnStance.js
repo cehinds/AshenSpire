@@ -1,5 +1,5 @@
-// The stance bonus a card gives itself when played (Attack, Prepared damage; Defend, Counter Block),
-// read for a face outside combat. A face takes it only when its rules carry the opt-in key.
+// The stance bonus a card gives itself when played, read for a face outside combat.
+// A face takes it only when its rules carry the opt-in key.
 import {
     AttackDamageMultiplier,
     BlockGainMultiplier,
@@ -47,8 +47,8 @@ export function WantsOwnStanceBonus(rules)
 }
 
 /**
- * What the card's own stance gives it as the hand plays it: `damage` and `block` multipliers and the
- * stance's `rating` adds per channel. No change without stance rules.
+ * What the card's own stance gives it as the hand plays it: `damage` and `block`
+ * multipliers and the stance's `rating` adds per channel. No change without stance rules.
  */
 export function FaceOwnStanceFactors(ctx, carrier)
 {

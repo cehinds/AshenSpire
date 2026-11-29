@@ -115,7 +115,8 @@ test('on, each View Deck face equals its hand number and differs from the plain 
             const run = runFor(row.classId);
             const plain = deckViewValue(run, row, FIXTURE.otherKind);
             const deckView = deckViewValue(run, row, FIXTURE.deckKind);
-            assert.equal(deckView, handValue(runFor(row.classId), row), `${row.cardId} matches the hand`);
+            const hand = handValue(runFor(row.classId), row);
+            assert.equal(deckView, hand, `${row.cardId} matches the hand`);
             assert.notEqual(deckView, plain, `${row.cardId} adds its own stance bonus`);
         }
     });
@@ -134,7 +135,8 @@ test('on, a split physical and magic packet face equals its hand face', () =>
             const hand = handPreview(runFor(row.classId), packetRef(row)).tokens;
             for (const token of row.tokens)
             {
-                assert.equal(deckView[token], hand[token], `${row.cardId} {${token}} matches the hand`);
+                const message = `${row.cardId} {${token}} matches the hand`;
+                assert.equal(deckView[token], hand[token], message);
             }
         }
     });

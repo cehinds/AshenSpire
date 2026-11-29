@@ -645,7 +645,10 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
   // Block: (authored + DEX) x blockGainMultiplier, floored, as the configured Block gain computes it. A face with no run keeps the authored number.
   const blockScale = (value, isBlock) => {
     if (!isBlock || value < 0 || !faceEffects || !attributes) return value;
-    const authoredScale = Number.isFinite(blockMultiplier) && blockMultiplier >= 0 ? blockMultiplier : 1;
+    const isAuthoredScale = Number.isFinite(blockMultiplier) && blockMultiplier >= 0;
+    const authoredScale = isAuthoredScale
+      ? blockMultiplier
+      : 1;
     const scale = authoredScale * ownStance.block;
     return scale === 1 && !blockBonus ? value : Math.max(0, Math.floor((value + blockBonus) * scale));
   };

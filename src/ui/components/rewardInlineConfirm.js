@@ -62,7 +62,9 @@ export function BuildPickNameList(names)
     );
 }
 
-/** Alternate, Back and confirm buttons for the modal's answers; each answer hides the panel first. */
+/**
+ * Alternate, Back and confirm buttons for the modal's answers; each answer hides the panel first.
+ */
 export function BuildInlineConfirmActions(answers, hide)
 {
     const buttons = [];

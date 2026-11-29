@@ -55,7 +55,7 @@ export function AttackDamageMultiplier(ctx, source, carrier) {
   return count(rules[damageStance(ctx, source, carrier)]?.damageMultiplier) || 1;
 }
 
-/** Counter +25%, Defend +50%: the multiplier on the Block a card or turn-start protection grants. */
+/** The stance multiplier on the Block a card or turn-start protection grants. */
 export function BlockGainMultiplier(ctx, entity, card = null)
 {
   const rules = StanceBonusRules(ctx);
