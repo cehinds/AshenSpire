@@ -385,6 +385,7 @@
     ],
     "suite.cardLimitsRespected": [],
     "suite.toolsIndexed": [],
+    "suite.studioCostsMatchFight": [],
     "suite.contentFilesValid": [
       {
         "path": "criteria.parseConfigs",
