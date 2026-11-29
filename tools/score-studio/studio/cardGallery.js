@@ -43,6 +43,7 @@ import {
     UpdateItemFilterCount,
 } from './filterPanel.js';
 import { DomEvent, KeyName } from './kit/dom.js';
+import { DomIds } from './kit/studioConfig.js';
 
 export const GallerySearchId = Object.freeze({
     [GalleryKind.Cards]: 'card-search',
@@ -61,7 +62,7 @@ const HIDDEN_CLASS = 'hidden';
 const REVEAL_SCROLL_OPTIONS = Object.freeze({ block: 'nearest' });
 const CARD_STAGE_SELECTOR = '.studio-card-stage';
 const CARD_META_SELECTOR = '.studio-card-meta';
-const CARDS_GRID_ID = 'cards-grid';
+const CARDS_GRID_ID = DomIds.cardsGrid;
 const NEW_CARD_BUTTON_ID = 'btn-new-card';
 const SHIFT_COUNT_BADGE_ID = 'shift-count-badge';
 const WEIGHTS_IMPACT_SUMMARY_ID = 'weights-impact-summary';

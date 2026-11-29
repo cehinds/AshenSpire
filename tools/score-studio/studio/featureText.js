@@ -7,6 +7,7 @@ import {
     registries,
 } from './studioCore.js';
 import { DomEvent } from './kit/dom.js';
+import { DomIds } from './kit/studioConfig.js';
 
 // ScoreCard part key (src/model/combatPower.js) and scoring.effects weight entry
 // for each effect op.
@@ -120,7 +121,7 @@ const SCORES_LABEL = 'Scores:';
 const INFO_BUTTON_SELECTOR = '.info-btn';
 const FEATURE_DESCRIPTION_SELECTOR = '.feature-desc';
 const ADD_FEATURE_DESCRIPTION_ID = 'add-feature-desc';
-const ADD_FEATURE_SELECT_ID = 'add-feature-select';
+const ADD_FEATURE_SELECT_ID = DomIds.addFeatureSelect;
 const ARIA_EXPANDED = 'aria-expanded';
 const INFO_BUTTON_HTML = '<button type="button" class="info-btn" aria-expanded="false" '
     + 'aria-label="What this does">ⓘ</button>';

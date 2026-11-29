@@ -27,10 +27,15 @@ import {
     DomEvent,
     KeyName,
 } from './kit/dom.js';
+import {
+    DomIds,
+    DomSelectors,
+    FillConfigTemplate,
+} from './kit/studioConfig.js';
 
 const FieldId = Object.freeze({
     addButton: 'btn-add-feature',
-    addSelect: 'add-feature-select',
+    addSelect: DomIds.addFeatureSelect,
     addSearch: 'add-feature-search',
     quickChips: 'quick-add-chips',
     featureList: 'active-features-list',
@@ -41,7 +46,8 @@ const FieldId = Object.freeze({
 });
 const QUICK_ADD_SELECTOR = '[data-quick-add]';
 const FEATURE_ROW_SELECTOR = '.feature-row';
-const SANDBOX_TAB_SELECTOR = '.studio-tab[data-tab="sandbox"]';
+const SANDBOX_TAB = 'sandbox';
+const SANDBOX_TAB_SELECTOR = FillConfigTemplate(DomSelectors.workspaceTab, { tab: SANDBOX_TAB });
 const FEATURE_KIND_SEPARATOR = ':';
 const FeatureKind = Object.freeze({
     effect: 'effect',

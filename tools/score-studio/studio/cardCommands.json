@@ -7,8 +7,7 @@
     "reset": "btn-reset-card",
     "delete": "btn-delete-card"
   },
-  "gridId": "cards-grid",
-  "cardsTabSelector": ".studio-tab[data-tab=\"cards\"]",
+  "cardsTab": "cards",
   "newCardView": "properties",
   "copyIdPrefix": "custom.copy_",
   "blankCard": {

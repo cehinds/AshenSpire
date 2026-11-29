@@ -8,8 +8,8 @@ const ConfigFiles = Object.freeze({
     dom: domConfig,
 });
 const DOM_FILE = 'dom';
-const IDS_PATH = 'ids.';
-const SELECTORS_PATH = 'selectors.';
+const IDS_PATH = 'ids';
+const SELECTORS_PATH = 'selectors';
 const UNKNOWN_FILE_PREFIX = 'Score Studio config file is unknown: ';
 const MISSING_VALUE_PREFIX = 'Score Studio config has no value at ';
 const UNFILLED_TOKEN_PREFIX = 'Score Studio template has an unfilled token: ';
@@ -49,14 +49,24 @@ export function FillConfigTemplate(template, tokens)
     return filled;
 }
 
-/** A shared element id from config/dom.json by its name. */
-export function DomId(name)
+/** A config object whose unknown keys throw instead of reading as undefined. */
+export function ConfigSection(fileName, path)
 {
-    return ConfigValue(DOM_FILE, IDS_PATH + name);
+    const section = ConfigValue(fileName, path);
+    return new Proxy(section, {
+        get(target, key)
+        {
+            if (typeof key !== 'string' || key in target)
+            {
+                return target[key];
+            }
+            throw new Error(`${MISSING_VALUE_PREFIX}${fileName}:${path}.${key}`);
+        },
+    });
 }
 
-/** A shared selector from config/dom.json, its {tokens} filled. */
-export function DomSelector(name, tokens = {})
-{
-    return FillConfigTemplate(ConfigValue(DOM_FILE, SELECTORS_PATH + name), tokens);
-}
+/** Element ids in index.html that two or more modules share, from config/dom.json. */
+export const DomIds = ConfigSection(DOM_FILE, IDS_PATH);
+
+/** Shared selector templates from config/dom.json; fill them with FillConfigTemplate. */
+export const DomSelectors = ConfigSection(DOM_FILE, SELECTORS_PATH);

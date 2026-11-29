@@ -15,6 +15,7 @@ import {
     Galleries,
 } from '../workingContext.js';
 import { DomEvent } from './kit/dom.js';
+import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 
 const TAB_SELECTOR = '.studio-tab';
 const ACTIVE_TAB_SELECTOR = '.studio-tab.is-active';
@@ -42,7 +43,7 @@ const PaneView = Object.freeze({
 
 function tabButton(tab)
 {
-    return document.querySelector(`${TAB_SELECTOR}[data-tab="${tab}"]`);
+    return document.querySelector(FillConfigTemplate(DomSelectors.workspaceTab, { tab }));
 }
 
 function effectsFrame()

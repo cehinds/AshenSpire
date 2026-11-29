@@ -44,6 +44,11 @@ import {
 } from '../workingContext.js';
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
+import {
+    DomIds,
+    DomSelectors,
+    FillConfigTemplate,
+} from './kit/studioConfig.js';
 
 const ID_RADIX = 36;
 const buttonIds = commandTable.buttonIds;
@@ -61,14 +66,15 @@ const CommandText = Object.freeze({
 // One Undo step. `build(id)` makes the card from a fresh id (New's id loop over every card).
 function insertNewCard(build, { autoName = false, message })
 {
-    const grid = document.getElementById(commandTable.gridId);
+    const grid = document.getElementById(DomIds.cardsGrid);
     const before = CaptureCardTilePositions(grid);
     PushHistory();
     const id = FreshCardId(state.cards);
     const card = build(id);
     state.cards.unshift(card);
     ResetGalleryFilters(GalleryKind.Cards);
-    document.querySelector(commandTable.cardsTabSelector).click();
+    const cardsTab = FillConfigTemplate(DomSelectors.workspaceTab, { tab: commandTable.cardsTab });
+    document.querySelector(cardsTab).click();
     StudioUi.cardEditorDockUi?.setView(commandTable.newCardView);
     RenderCardsGrid();
     SelectStudioCard(id, SelectionOptions.Reveal);

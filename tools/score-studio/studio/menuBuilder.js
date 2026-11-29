@@ -16,14 +16,13 @@ import { isLocalServer } from './studioEnv.js';
 import { SetCustomizationView } from './views.js';
 import { SetFiltersOpen } from './filterPanel.js';
 import { DomEvent, KeyName } from './kit/dom.js';
+import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 
 const GROUP_LABEL_CLASS = 'studio-menu-group-label';
 const MOVED_BUTTON_CLASSES = Object.freeze([
     's-btn-primary',
     's-btn-icon',
 ]);
-const TAB_SELECTOR_TEMPLATE = '.studio-tab[data-tab="{tab}"]';
-const TAB_TOKEN = '{tab}';
 const LINK_TARGET = '_blank';
 const LINK_REL = 'noopener noreferrer';
 const ARIA_KEY_SHORTCUTS = 'aria-keyshortcuts';
@@ -43,7 +42,7 @@ const TEMPLATES_SAVED_RESULTS = Object.freeze([
 
 function tabButton(tab)
 {
-    return document.querySelector(TAB_SELECTOR_TEMPLATE.replace(TAB_TOKEN, tab));
+    return document.querySelector(FillConfigTemplate(DomSelectors.workspaceTab, { tab }));
 }
 
 function clickById(id)
