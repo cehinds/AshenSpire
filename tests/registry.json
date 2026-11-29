@@ -473,25 +473,16 @@
       },
       "criteria": {}
     },
-    "fightsFinish": {
-      "$note": "Each class in classUnlocks.json fights each enemy alone, one headless fight per seed with the simulators' bot (tools/simbot.mjs). Each must end, player or enemy defeated, without a throw, within `turnLimit` turns (tools/runsim.mjs concedes at 150) and `actionLimit` bot actions (its soft-lock guard). Fights use the registries the game builds for the `profile` config (Core), so runs carry that gameProfile. Optional `classes` and `enemies` narrow the lists. Slow lane: about 50 s for two seeds.",
-      "check": "fightsFinish",
-      "category": "simulation",
-      "lane": "slow",
+    "toolsIndexed": {
+      "$note": "tools/README.md names every tracked tool and folder, and every name it lists is tracked.",
+      "check": "toolsIndexed",
+      "category": "tooling",
+      "lane": "discovered",
       "on": true,
       "configs": {
-        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
-        "profile": "games/ashenspire/presets/core.json",
-        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+        "readme": "tools/README.md"
       },
-      "criteria": {
-        "seeds": [
-          1,
-          2
-        ],
-        "turnLimit": 150,
-        "actionLimit": 9000
-      }
+      "criteria": {}
     },
     "contentFilesValid": {
       "$note": "Every content/source JSON file (nested folders included) and Core pack JSON file parses, and every top-level number in a content/source/balance*.json file has its own $note entry. Numbers without one yet are listed in criteria.off.",
@@ -529,6 +520,468 @@
           "note › content/source/balanceUi.json › backdropActs": "No $note yet; add one to switch this check on.",
           "note › content/source/balanceUi.json › parchmentActs": "No $note yet; add one to switch this check on."
         }
+      }
+    },
+    "enemiesMatchJson": {
+      "$note": "Each Core enemy, fought alone at every act and floor step of characters.enemyLevelScaling, has the level, HP, attributes and cards that gameProfileEnemyRatings gives from its sheet.",
+      "check": "enemiesMatchJson",
+      "category": "enemies",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "fields": [
+          "level",
+          "hp",
+          "attributes",
+          "cards"
+        ]
+      }
+    },
+    "statusesMatchJson": {
+      "$note": "Each status with a proc, applied one stack at a time in a real fight, bursts at the threshold and for the amount its statuses.json row and fixCoreMechanics.json override give. The holders cover the burst floor and the percent share.",
+      "check": "statusesMatchJson",
+      "category": "statuses",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "statuses": "content/source/statuses.json",
+        "fixCore": "content/source/fixCoreMechanics.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "classId": "reaver",
+        "seed": 7,
+        "stackLimit": 100,
+        "featureSourceDir": "content/source",
+        "holders": [
+          {
+            "enemyId": "ashRevenant",
+            "act": 1,
+            "floor": 1
+          },
+          {
+            "enemyId": "ashheartDragon",
+            "act": 3,
+            "floor": 1
+          }
+        ]
+      }
+    },
+    "settingsDefaultsMatchJson": {
+      "$note": "Each player setting starts, on a fresh profile, at the default its JSON config gives. `settings` maps a setting key to the config and dotted path of its default; `asText` marks a number the game stores as text.",
+      "check": "settingsDefaultsMatchJson",
+      "category": "settings",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "balanceUi": "content/source/balanceUi.json",
+        "actionPacing": "content/config/ui/presentation/actionPacing.json",
+        "startupGate": "content/config/ui/presentation/startupGate.json",
+        "cardComponent": "content/config/ui/components/card.json",
+        "tooltipHelp": "content/config/ui/presentation/tooltipHelp.json",
+        "fixCoreMechanics": "content/source/fixCoreMechanics.json",
+        "characterCreation": "content/source/characterCreation.json"
+      },
+      "criteria": {
+        "settings": {
+          "touchFlickPlay": {
+            "config": "balanceUi",
+            "path": "touchFlick.enabled"
+          },
+          "touchFlickDistance": {
+            "config": "balanceUi",
+            "path": "touchFlick.distance.def"
+          },
+          "tapFloor": {
+            "config": "balanceUi",
+            "path": "tapSize.def",
+            "asText": true
+          },
+          "holdConfirm": {
+            "config": "balanceUi",
+            "path": "holdConfirm.def"
+          },
+          "rewardCollect": {
+            "config": "balanceUi",
+            "path": "rewardCollect.def"
+          },
+          "armamentsPresentation": {
+            "config": "balanceUi",
+            "path": "armaments.armamentsPresentation.def"
+          },
+          "armamentsPhonePlacement": {
+            "config": "balanceUi",
+            "path": "armaments.armamentsPhonePlacement.def"
+          },
+          "cardMotif": {
+            "config": "balanceUi",
+            "path": "cardMotif"
+          },
+          "musicEnabled": {
+            "config": "balanceUi",
+            "path": "audio.musicEnabled"
+          },
+          "musicVolume": {
+            "config": "balanceUi",
+            "path": "audio.musicVolume"
+          },
+          "sfxVolume": {
+            "config": "balanceUi",
+            "path": "audio.sfxVolume"
+          },
+          "autoCombat": {
+            "config": "actionPacing",
+            "path": "behavior.autoCombat"
+          },
+          "combatSpeed": {
+            "config": "actionPacing",
+            "path": "behavior.combatSpeed"
+          },
+          "combatPreference": {
+            "config": "actionPacing",
+            "path": "behavior.combatPreference"
+          },
+          "autoCombatSpeed": {
+            "config": "actionPacing",
+            "path": "behavior.autoCombatSpeed"
+          },
+          "combatStepPause": {
+            "config": "actionPacing",
+            "path": "motion.stageGapMs"
+          },
+          "animationStepDuration": {
+            "config": "actionPacing",
+            "path": "motion.animationStepDefaultMs"
+          },
+          "enemyAttackMs": {
+            "config": "actionPacing",
+            "path": "motion.enemyAttackDefaultMs"
+          },
+          "enemyFloaterIntervalMs": {
+            "config": "actionPacing",
+            "path": "motion.enemyFloaterIntervalDefaultMs"
+          },
+          "titleCityHold": {
+            "config": "startupGate",
+            "path": "motion.entrance.holdDefault"
+          },
+          "cardWidth_glance": {
+            "config": "cardComponent",
+            "path": "sizing.levels.glance.widthPx"
+          },
+          "cardWidth_glance_mobile": {
+            "config": "cardComponent",
+            "path": "sizing.levels.glance.variants.mobile"
+          },
+          "cardWidth_focus": {
+            "config": "cardComponent",
+            "path": "sizing.levels.focus.widthPx"
+          },
+          "cardWidth_inspect": {
+            "config": "cardComponent",
+            "path": "sizing.levels.inspect.widthPx"
+          },
+          "hoverTooltips": {
+            "config": "tooltipHelp",
+            "path": "behavior.help.settings.0.def"
+          },
+          "tooltipDelay": {
+            "config": "tooltipHelp",
+            "path": "behavior.help.settings.1.def"
+          },
+          "tooltipCloseDelay": {
+            "config": "tooltipHelp",
+            "path": "behavior.help.settings.2.def"
+          },
+          "rangeMechanics": {
+            "config": "fixCoreMechanics",
+            "path": "range.enabled"
+          },
+          "rangeAdvanceSpPerBand": {
+            "config": "fixCoreMechanics",
+            "path": "range.advanceSpPerBand"
+          },
+          "rangeReachPrecisionBonus": {
+            "config": "fixCoreMechanics",
+            "path": "range.reachPrecisionBonus"
+          },
+          "rangeThrowPrecisionPenalty": {
+            "config": "fixCoreMechanics",
+            "path": "range.throwPrecisionPenalty"
+          },
+          "creationAutoAdvance": {
+            "config": "characterCreation",
+            "path": "layout.equipmentAutoAdvance"
+          }
+        },
+        "off": {
+          "useSprites": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "combatLogConsole": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "combatLogPlayerColor": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "combatLogEnemyColor": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "fullscreen": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "combatPacingPreset": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "animSpeed": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "effects": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "fxGlow": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "fxSparks": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "fxFlash": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "screenShake": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "fxHitStop": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "ambient": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "motionAttack": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "motionHit": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "motionIdle": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "motionDefeat": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "fxBlur": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "fxShadows": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "mapZoom": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "mapMode": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "shrinePathGlow": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "useRestorativeFlasksOutsideCombat": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "walkedFade": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "accent": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "artQuality": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "cardArtStyle": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "viewPreset": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "uiScale": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "cardMotifStrength": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "loreFace": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "loreSize": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "loreLeading": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "loreTracking": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "loreSlant": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "loreIdentitySlant": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "controlHints": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "mapFreePan": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "mapHeaderDensity": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "mapHeaderRelics": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "mapHeaderSeed": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "uprightGate": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "quickNav": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "showPlayedCard": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "manaRing": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "hudShowVitality": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "hudShowRelics": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "hudShowCurrency": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "hudShowPosition": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "hudShowPotions": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "muteAudio": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "haptics": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "musicFolder": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "oneTapPlay": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "reducedMotion": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "highContrast": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "textSize": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "colorblindSafe": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "reduceFlashes": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "readableHeadings": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "debugMode": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "playInDeckOrder": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "promptSettingsExport": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "wireframeModalWidth": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "wireframeModalFooter": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "wireframeMenuNav": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "wireframeMenuFrame": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "wireframeSceneSkyline": "default typed in code, not in JSON config; move it to JSON to check it here",
+          "wireframeSceneFloor": "default typed in code, not in JSON config; move it to JSON to check it here"
+        }
+      }
+    },
+    "textKeysResolve": {
+      "$note": "Every text key the game looks up has a row in uiStrings.csv. `folders` and `extensions` name the code scanned, `lookups` the lookup function names (a file's `import { t as name }` aliases are scanned too); a lookup whose key is built at run time is one item per file, switched off in `off` because it cannot be read statically.",
+      "check": "textKeysResolve",
+      "category": "ui",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "uiStrings": "content/source/uiStrings.csv"
+      },
+      "criteria": {
+        "folders": [
+          "src"
+        ],
+        "extensions": [
+          ".js",
+          ".mjs"
+        ],
+        "lookups": [
+          "t",
+          "UiShortText",
+          "UiFullText",
+          "UiTooltipTitle",
+          "tFull"
+        ],
+        "off": {
+          "src/main.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/model/attributePointPreview.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/model/combatLog.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/model/combatTacticsDisplay.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/model/rollReceipts.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/model/spellTraditions.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/artTier.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/buffFeedback.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/catalog/creationSpecimens.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/armouryEquipModals.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/armouryPicker.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/bookLearning.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/card.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/cardChoiceModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/cardOptionGrid.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/cardTagSymbols.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/cardUpgradeModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/choiceModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/combatActionRow.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/combatLogModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/combatTools.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/combatantInspector.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/creationCards.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/creationPageParts.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/deckCardAnimationPreview.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/enemyKnowledge.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/equipCompareModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/gameProfileOffers.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/gameProfileRest.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/iconTray.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/itemProperties.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/knowledgeDoor.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/merchantOffer.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/mountServiceModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/piles.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/reactionChoiceModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/runPotions.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/saveSlotSelector.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/smithUpgradeModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/statAllocationCard.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/tutorial.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/weaknessChips.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/whatChangedModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/fx.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/ArmouryInventoryModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/CardOptionSummaryModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/CardUpgradeModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/CombatActionIdentityModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/CombatIntentModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/CombatRangeActionModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/CombatantInspectorModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/ConfirmationReviewModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/DeckEditorModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/GameProfileRestModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/MountServiceModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/PossessionVariantModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/RangeSettingsModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/SettingsRowsModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/models/StanceBenefitModel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/offlineZipFlow.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/rankLabel.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/rewardDoorTitle.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/screens/blacksmith.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/screens/characterSheet.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/screens/combat.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/screens/customize.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/screens/deckEditor.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/screens/equipment.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/screens/profileArchive.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/screens/prologueSceneEditor.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/screens/rest.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/screens/reward.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/screens/settings.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/screens/shop.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/statusLifecycle.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/tools/cardArtProceduralBuilder.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/tools/cardArtReview.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically"
+        }
+      }
+    },
+    "cardsMatchJson": {
+      "$note": "Each card the game resolves, base and upgraded, has the cost, Stamina, Mana and effects its cards.json entry gives; a ramped amount compares its base and growth.",
+      "check": "cardsMatchJson",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "cards": "games/ashenspire/packs/core/cards.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "fields": [
+          "cost",
+          "staminaCost",
+          "manaCost",
+          "effects"
+        ],
+        "off": {
+          "core.ironbreaker › base › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
+          "core.ironbreaker › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
+          "core.rallyingRoar › base › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
+          "core.rallyingRoar › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2."
+        }
+      }
+    },
+    "startingDecksMatchJson": {
+      "$note": "Each class classUnlocks names starts a new run with the deck starterDeck.json lists plus the weapon arts its default gear lends, an empty sideboard, and its starter cards in the collection.",
+      "check": "startingDecksMatchJson",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
+        "characters": "games/ashenspire/packs/core/characters.json",
+        "weaponPackages": "content/source/weaponCardPackages.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "seed": 511
+      }
+    },
+    "rewardsRespectPools": {
+      "$note": "Combat rewards and shops offer only cards the class pools allow: classPools.cardLists, never an excluded or already owned card, with at least takeCount plain (non-bonus) options per combat reward and the smallest itemsPerCategory card shelf per shop. The game rolls real offers for each class classUnlocks names (criteria.classes narrows it), seed and fight pool.",
+      "check": "rewardsRespectPools",
+      "category": "rewards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "criteria": {
+        "profile": "core",
+        "seeds": 5,
+        "pools": [
+          "normal",
+          "elite",
+          "boss"
+        ],
+        "shopId": "1:shop1"
+      }
+    },
+    "mapsRespectRoutes": {
+      "$note": "Generated act maps keep routes.json: rest depths within restFloorSpread of restFloors and restGap apart, the pre-boss rest, the firstFloor room, shopsPerBranch shops, no elite before minimumThreatFloor, and weighed room draws, shops included, within tolerance of typeWeights; the depths a guaranteed shop may take are skipped. The real map generator draws each tier's map for each seed.",
+      "check": "mapsRespectRoutes",
+      "category": "map",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "routes": "games/ashenspire/packs/core/routes.json",
+        "seats": "content/source/seats.json"
+      },
+      "criteria": {
+        "profile": "core",
+        "tiers": [
+          1,
+          2,
+          3
+        ],
+        "seeds": 100,
+        "tolerance": 0.03
       }
     },
     "generatedFilesCurrent": {
@@ -621,100 +1074,24 @@
         ]
       }
     },
-    "toolsIndexed": {
-      "$note": "tools/README.md names every tracked tool and folder, and every name it lists is tracked.",
-      "check": "toolsIndexed",
-      "category": "tooling",
-      "lane": "discovered",
+    "fightsFinish": {
+      "$note": "Each class in classUnlocks.json fights each enemy alone, one headless fight per seed with the simulators' bot (tools/simbot.mjs). Each must end, player or enemy defeated, without a throw, within `turnLimit` turns (tools/runsim.mjs concedes at 150) and `actionLimit` bot actions (its soft-lock guard). Fights use the registries the game builds for the `profile` config (Core), so runs carry that gameProfile. Optional `classes` and `enemies` narrow the lists. Slow lane: about 50 s for two seeds.",
+      "check": "fightsFinish",
+      "category": "simulation",
+      "lane": "slow",
       "on": true,
       "configs": {
-        "readme": "tools/README.md"
-      },
-      "criteria": {}
-    },
-    "cardsMatchJson": {
-      "$note": "Each card the game resolves, base and upgraded, has the cost, Stamina, Mana and effects its cards.json entry gives; a ramped amount compares its base and growth.",
-      "check": "cardsMatchJson",
-      "category": "cards",
-      "lane": "core",
-      "on": true,
-      "configs": {
-        "cards": "games/ashenspire/packs/core/cards.json",
-        "game": "games/ashenspire/game.json"
-      },
-      "criteria": {
-        "fields": [
-          "cost",
-          "staminaCost",
-          "manaCost",
-          "effects"
-        ],
-        "off": {
-          "core.ironbreaker › base › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
-          "core.ironbreaker › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
-          "core.rallyingRoar › base › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
-          "core.rallyingRoar › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2."
-        }
-      }
-    },
-    "startingDecksMatchJson": {
-      "$note": "Each class classUnlocks names starts a new run with the deck starterDeck.json lists plus the weapon arts its default gear lends, an empty sideboard, and its starter cards in the collection.",
-      "check": "startingDecksMatchJson",
-      "category": "cards",
-      "lane": "core",
-      "on": true,
-      "configs": {
-        "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
-        "characters": "games/ashenspire/packs/core/characters.json",
-        "weaponPackages": "content/source/weaponCardPackages.json",
         "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
-        "game": "games/ashenspire/game.json"
+        "profile": "games/ashenspire/presets/core.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
       },
       "criteria": {
-        "seed": 511
-      }
-    },
-    "rewardsRespectPools": {
-      "$note": "Combat rewards and shops offer only cards the class pools allow: classPools.cardLists, never an excluded or already owned card, with at least takeCount plain (non-bonus) options per combat reward and the smallest itemsPerCategory card shelf per shop. The game rolls real offers for each class classUnlocks names (criteria.classes narrows it), seed and fight pool.",
-      "check": "rewardsRespectPools",
-      "category": "rewards",
-      "lane": "core",
-      "on": true,
-      "configs": {
-        "rewards": "games/ashenspire/packs/core/rewards.json",
-        "shops": "games/ashenspire/packs/core/shops.json",
-        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
-      },
-      "criteria": {
-        "profile": "core",
-        "seeds": 5,
-        "pools": [
-          "normal",
-          "elite",
-          "boss"
-        ],
-        "shopId": "1:shop1"
-      }
-    },
-    "mapsRespectRoutes": {
-      "$note": "Generated act maps keep routes.json: rest depths within restFloorSpread of restFloors and restGap apart, the pre-boss rest, the firstFloor room, shopsPerBranch shops, no elite before minimumThreatFloor, and weighed room draws, shops included, within tolerance of typeWeights; the depths a guaranteed shop may take are skipped. The real map generator draws each tier's map for each seed.",
-      "check": "mapsRespectRoutes",
-      "category": "map",
-      "lane": "core",
-      "on": true,
-      "configs": {
-        "routes": "games/ashenspire/packs/core/routes.json",
-        "seats": "content/source/seats.json"
-      },
-      "criteria": {
-        "profile": "core",
-        "tiers": [
+        "seeds": [
           1,
-          2,
-          3
+          2
         ],
-        "seeds": 100,
-        "tolerance": 0.03
+        "turnLimit": 150,
+        "actionLimit": 9000
       }
     }
   },
