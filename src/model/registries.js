@@ -438,7 +438,18 @@ export function createRegistries(contentBundle) {
   // resolution authority moved to the framework (src/framework/termOverlay.js).
   registries.frameworkTerms = createEntityTermOverlay(bundle);
 
-  if (contentBundle.legacyProgression) registries.legacyProgressionSource = createRegistries({...contentBundle,...contentBundle.legacyProgression,legacyProgression:undefined,balance:{...contentBundle.balance,...contentBundle.legacyProgression.balance,progression:undefined}});
+  if (contentBundle.legacyProgression) registries.legacyProgressionSource = createRegistries({
+    ...contentBundle,
+    ...contentBundle.legacyProgression,
+    legacyProgression: undefined,
+    balance: {
+      ...contentBundle.balance,
+      ...contentBundle.legacyProgression.balance,
+      progression: undefined
+    },
+    // The run's own equipment deals legacy cards too, so a staff package can make one magical.
+    dealingEquipment: [contentBundle.equipment]
+  });
   return Object.freeze(registries);
 }
 
