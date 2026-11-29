@@ -23,7 +23,7 @@ import {
     LiveCardIdFor,
     ScoreCardEntry,
 } from './cardModel.js';
-import { ChargedCardCosts } from './chargedCosts.js';
+import { ChargedCardCosts, IsXCostCard } from './chargedCosts.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import {
     ChipHtml,
@@ -153,18 +153,40 @@ function renderNameFields(def, sc)
     RenderTextWarnings(def);
 }
 
-// The SP and MP a fight charges for the card; the authored costs when the engine cannot price it.
-function shownCosts(def)
+function authoredCosts(def)
 {
-    const charged = ChargedCardCosts(LiveCardIdFor(def));
-    if (charged)
-    {
-        return charged;
-    }
     return {
         stamina: def.staminaCost ?? def.cost ?? 0,
         mana: def.manaCost ?? 0,
     };
+}
+
+// The SP and MP a fight charges for the card. An X card spends the whole pool, so it shows its
+// authored costs, as does a card the engine cannot price.
+function shownCosts(def)
+{
+    if (IsXCostCard(def))
+    {
+        return authoredCosts(def);
+    }
+    return ChargedCardCosts(LiveCardIdFor(def)) ?? authoredCosts(def);
+}
+
+// A field being typed in keeps its text; the charged price shows once it loses focus.
+function showUnlessFocused(input, value)
+{
+    if (input !== document.activeElement)
+    {
+        input.value = value;
+    }
+}
+
+/** Shows the card's charged SP and MP; live edits call it so a changed effect reprices at once. */
+export function RenderShownCosts(def)
+{
+    const costs = shownCosts(def);
+    showUnlessFocused(byId(InspectorId.staminaCost), costs.stamina);
+    showUnlessFocused(byId(InspectorId.manaCost), costs.mana);
 }
 
 function renderBasicsFields(def)

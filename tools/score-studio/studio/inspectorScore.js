@@ -11,7 +11,7 @@ import { EFFECT_SCORE_KEYS } from './featureText.js';
 import { FaceAmountFor } from './cardText.js';
 import { ScoreCardEntry } from './cardModel.js';
 import { SetRankBadge } from './cardFace.js';
-import { ShownTagsOf } from './inspector.js';
+import { RenderShownCosts, ShownTagsOf } from './inspector.js';
 import { RenderScoreParts } from './scoreBreakdown.js';
 
 // Effects the scorer counts once per effect, whatever the amount (see cardDefToFace).
@@ -528,6 +528,7 @@ export function RefreshInspectorScoreInPlace(def)
     RenderScoreSummary(def, sc);
     RenderScoreParts(def, sc);
     RenderCostChips(def, sc);
+    RenderShownCosts(def);
     const chips = FeatureScoreChips(FeatureScoreRows(def, sc.face), sc.parts || {});
     const rowElements = [...document.querySelectorAll(FEATURE_ROW_SELECTOR)];
     rowElements.forEach((rowElement, index) =>
