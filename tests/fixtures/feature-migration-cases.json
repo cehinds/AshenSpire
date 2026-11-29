@@ -38,6 +38,7 @@
   "savedStacks": 3,
   "badStacks": -1,
   "newerVersion": 3,
+  "removedFeatureId": "retiredFeature",
   "allOps": {
     "modelVersion": 2,
     "migrations": [

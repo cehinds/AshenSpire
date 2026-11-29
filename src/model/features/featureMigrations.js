@@ -491,7 +491,12 @@ export function NewerFeatureModelVersion(run, catalog)
     const versions = FeatureModelVersions(catalog);
     for (const [featureId, version] of Object.entries(saved))
     {
-        const current = versions[featureId] ?? BASE_MODEL_VERSION;
+        // A feature this build removed has no state left to step, so its stamp is ignored.
+        if (!Object.hasOwn(versions, featureId))
+        {
+            continue;
+        }
+        const current = versions[featureId];
         if (Number.isInteger(version) && version > current)
         {
             return {

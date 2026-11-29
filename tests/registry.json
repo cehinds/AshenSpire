@@ -16542,7 +16542,8 @@
         "the stamp names only raised versions and stepping again is a no-op": true,
         "a fight saved before Ward version 2 loads, steps up, plays a turn and re-saves stamped": true,
         "a save from a build with a newer Ward is refused and its bytes stay in the slot": true,
-        "with the shipped catalog a saved run round-trips with no version key": true
+        "with the shipped catalog a saved run round-trips with no version key": true,
+        "a stamp for a feature this build no longer has is ignored": true
       }
     },
     "tests/save-migration.test.mjs": {

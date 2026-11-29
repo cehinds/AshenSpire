@@ -10,6 +10,7 @@ import { BuildFeatureCatalog } from '../src/model/features/featureCatalog.js';
 import {
     FeatureModelVersions,
     MigrateRunFeatures,
+    NewerFeatureModelVersion,
     MigrationProblemCodes,
     StampFeatureModelVersions,
 } from '../src/model/features/featureMigrations.js';
@@ -337,4 +338,18 @@ test('with the shipped catalog a saved run round-trips with no version key', () 
     const second = JSON.parse(savedBytes(storage));
     assert.equal(Object.hasOwn(second, VERSIONS_KEY), false);
     assert.deepEqual(second.combatEntered, first.combatEntered);
+});
+
+test('a stamp for a feature this build no longer has is ignored', () =>
+{
+    const { catalog } = buildCatalog(CASES.wardVersionTwo);
+    const run = runWithFight(wardHolder(CASES.savedStacks), {});
+    run[VERSIONS_KEY] = {
+        [FEATURE_ID]: CASES.wardVersionTwo.modelVersion,
+        [CASES.removedFeatureId]: CASES.newerVersion,
+    };
+    assert.equal(NewerFeatureModelVersion(run, catalog), null);
+    assert.deepEqual(MigrateRunFeatures(run, catalog), []);
+    StampFeatureModelVersions(run, catalog);
+    assert.equal(Object.hasOwn(run[VERSIONS_KEY], CASES.removedFeatureId), false);
 });
