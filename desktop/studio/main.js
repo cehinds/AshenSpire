@@ -16,8 +16,10 @@ const Workspace = require('./lib/workspace');
 
 const MODE_REPO = 'repo';
 const LOADING_TITLE = config.appName;
+const BLANK_PAGE = 'about:blank';
 
 let mainWindow = null;
+const pageWindows = new Set();
 let session = null;
 
 function ReadBundledManifest(snapshotDir)
@@ -148,9 +150,25 @@ function PartitionFor(root)
     return `${partitionPrefix}${digest.slice(0, partitionHashLength)}`;
 }
 
+// Pages of the old root must not keep saving once the server serves another root.
+function ClosePagesOfOldRoot()
+{
+    pageWindows.forEach((pageWindow) => pageWindow.destroy());
+    pageWindows.clear();
+    if (mainWindow)
+    {
+        mainWindow.webContents.stop();
+        mainWindow.loadURL(BLANK_PAGE);
+    }
+}
+
 async function RestartAndReload()
 {
     const previousRoot = session.activeRoot;
+    if (ActiveRoot() !== previousRoot)
+    {
+        ClosePagesOfOldRoot();
+    }
     const url = await StartStudio();
     if (!mainWindow)
     {
@@ -209,6 +227,8 @@ function OpenStudioPage(url)
         },
     });
     GuardNavigation(pageWindow);
+    pageWindows.add(pageWindow);
+    pageWindow.on('closed', () => pageWindows.delete(pageWindow));
     pageWindow.loadURL(url);
 }
 
