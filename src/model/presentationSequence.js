@@ -3,30 +3,448 @@ import { thaw } from '../config/authored.js';
 
 // Cues, anchors and the starter project live in
 // content/config/ui/presentation/presentationSequence.json.
-const SEQ = uiConfig.presentation.presentationSequence;
-const LIM = { ...SEQ.behavior.limits, ...SEQ.positioning },
-    MSG = SEQ.components.messages,
-    FR = SEQ.motion.frames;
-const fill = (t, v) =>
-    Object.entries(v).reduce((s, [k, x]) => s.split(`{${k}}`).join(String(x)), t);
-export const VERSION = SEQ.behavior.schemaVersion;
-export const CUES = thaw(SEQ.motion.cues);
-export const ANCHORS = thaw(SEQ.positioning.anchors);
-export const clone = value => JSON.parse(JSON.stringify(value));
-export const title = id =>
-    id.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ').replace(
-        /^./,
-        c => c.toUpperCase(),
-    );
-export function starter()
+const SEQUENCE = uiConfig.presentation.presentationSequence;
+const LIMITS = {
+    ...SEQUENCE.behavior.limits,
+    ...SEQUENCE.positioning,
+};
+const MESSAGES = SEQUENCE.components.messages;
+const FRAMES = SEQUENCE.motion.frames;
+const SAFE_IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/;
+const EMBEDDED_IMAGE = /^data:image\/(png|webp);base64,[A-Za-z0-9+/=]+$/;
+const EFFECT_PREFIX = /^fx:/;
+const LEFT_DIRECTION = 'left';
+const ANY_KIND = 'any';
+const POSE_ASSET_PREFIX = 'pose:';
+const CLIP_LAYERS = [
+    'front',
+    'behind',
+    'aura',
+];
+const TAG_LISTS = [
+    'all',
+    'any',
+    'none',
+];
+const BINDING_TEXT_FIELDS = [
+    'provider',
+    'kind',
+    'objectId',
+    'event',
+    'name',
+];
+const PAYMENT_RESOURCES = [
+    'any',
+    'mana',
+    'stamina',
+    'resource',
+    'mundane',
+    'highAction',
+];
+
+function fillTemplate(template, values)
 {
-    return thaw(SEQ.components.starter);
+    return Object.entries(values).reduce(
+        (text, [key, value]) => text.split(`{${key}}`).join(String(value)),
+        template,
+    );
 }
-export function startTime(clip, project)
+
+function clipProgress(
+    clip,
+    project,
+    clampedTime,
+)
+{
+    return (clampedTime - StartTime(clip, project)) / clip.duration;
+}
+
+function clipIsPlaying(
+    clip,
+    project,
+    clampedTime,
+)
+{
+    const start = StartTime(clip, project);
+    return !clip.muted && clampedTime >= start && clampedTime < start + clip.duration;
+}
+
+function sampledEffect(
+    clip,
+    project,
+    clampedTime,
+    { reducedMotion, direction },
+)
+{
+    const progress = clipProgress(
+        clip,
+        project,
+        clampedTime,
+    );
+    const anchor = project.anchors[clip.anchor] || ANCHORS.torso;
+    let horizontal = anchor[0] + clip.x / LIMITS.referenceWidth;
+    let vertical = anchor[1] + clip.y / LIMITS.referenceHeight;
+    if (clip.travel)
+    {
+        const target = project.anchors.target;
+        horizontal += (target[0] - horizontal) * progress;
+        vertical += (target[1] - vertical) * progress;
+    }
+    if (direction === LEFT_DIRECTION)
+    {
+        horizontal = 1 - horizontal;
+    }
+    const frame = reducedMotion
+        ? FRAMES.reducedMotionIndex
+        : Math.min(FRAMES.lastIndex, Math.floor(progress * FRAMES.count));
+    return {
+        ...clip,
+        x: horizontal,
+        y: vertical,
+        frame,
+        progress,
+    };
+}
+
+function paymentConditionMet(resource, context)
+{
+    const mana = Number(context.manaSpent) || 0;
+    const stamina = Number(context.staminaSpent) || 0;
+    const actions = Number(context.energySpent) || 0;
+    const unmet = {
+        mana: mana <= 0,
+        stamina: stamina <= 0,
+        resource: mana + stamina <= 0,
+        mundane: mana > 0,
+        highAction: mana > 0 || actions < SEQUENCE.behavior.highActionMinimum,
+    };
+    return !unmet[resource];
+}
+
+function bindingReasons(
+    binding,
+    context,
+    tags,
+)
+{
+    const reasons = MESSAGES.bindingReasons;
+    const checks = [
+        [!binding.enabled, reasons.disabled],
+        [binding.provider !== context.provider, reasons.provider],
+        [binding.kind !== ANY_KIND && binding.kind !== context.kind, reasons.kind],
+        [binding.objectId && binding.objectId !== context.objectId, reasons.objectId],
+        [binding.event !== context.event, reasons.event],
+        [!binding.all.every(tag => tags.has(tag)), reasons.requiredTags],
+        [binding.any.length && !binding.any.some(tag => tags.has(tag)), reasons.optionalTags],
+        [binding.none.some(tag => tags.has(tag)), reasons.excludedTag],
+        [!paymentConditionMet(binding.resource, context), reasons.payment],
+    ];
+    return checks.filter(([failed]) => failed).map(([, reason]) => reason);
+}
+
+function bindingRow(
+    binding,
+    context,
+    tags,
+)
+{
+    const reasons = bindingReasons(
+        binding,
+        context,
+        tags,
+    );
+    const objectBonus = binding.objectId
+        ? SEQUENCE.behavior.bindingScore.objectMatch
+        : 0;
+    return {
+        id: binding.id,
+        name: binding.name,
+        match: !reasons.length,
+        reasons,
+        score: binding.priority + objectBonus,
+    };
+}
+
+function finite(
+    value,
+    min,
+    max,
+)
+{
+    return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
+}
+
+function withinRange(value, range)
+{
+    return finite(
+        value,
+        range.min,
+        range.max,
+    );
+}
+
+function boundedString(value, max = SEQUENCE.behavior.limits.defaultStringLength)
+{
+    return typeof value === 'string' && value.length <= max;
+}
+
+function identifier(value)
+{
+    return boundedString(value) && SAFE_IDENTIFIER.test(value);
+}
+
+function anchorsValid(anchors)
+{
+    if (!anchors)
+    {
+        return false;
+    }
+    return Object.keys(ANCHORS).every(key =>
+        Array.isArray(anchors[key])
+        && anchors[key].length === LIMITS.anchorPair
+        && anchors[key].every(position =>
+            finite(
+                position,
+                0,
+                1,
+            )
+        )
+    );
+}
+
+function posesValid(poses)
+{
+    return Array.isArray(poses)
+        && poses.length >= LIMITS.poses.min
+        && poses.length <= LIMITS.poses.max
+        && poses.every(pose => boundedString(pose));
+}
+
+function projectHeaderErrors(project, catalog)
+{
+    const errors = [];
+    if (!identifier(project.id) || !boundedString(project.name) || !project.name)
+    {
+        errors.push(MESSAGES.projectIdentity);
+    }
+    if (!withinRange(project.duration, LIMITS.durationMs))
+    {
+        errors.push(fillTemplate(MESSAGES.duration, LIMITS.durationMs));
+    }
+    if (!posesValid(project.poses))
+    {
+        errors.push(fillTemplate(MESSAGES.poses, LIMITS.poses));
+    }
+    if (!boundedString(project.actor) || catalog && !catalog.actors.includes(project.actor))
+    {
+        errors.push(MESSAGES.unknownActor);
+    }
+    if (!anchorsValid(project.anchors))
+    {
+        errors.push(MESSAGES.anchors);
+    }
+    return errors;
+}
+
+function clipDimensionsValid(clip)
+{
+    const clipLimits = LIMITS.clip;
+    return withinRange(clip.offset, clipLimits.offsetMs)
+        && withinRange(clip.duration, clipLimits.durationMs)
+        && withinRange(clip.x, clipLimits.x)
+        && withinRange(clip.y, clipLimits.y)
+        && withinRange(clip.size, clipLimits.size)
+        && finite(
+            clip.opacity,
+            0,
+            1,
+        )
+        && withinRange(clip.rotation, clipLimits.rotationDeg);
+}
+
+function clipErrors(clip, catalog)
+{
+    const errors = [];
+    if (!boundedString(clip.effect) || catalog && !catalog.effects.includes(clip.effect))
+    {
+        errors.push(fillTemplate(MESSAGES.missingEffect, { effect: clip.effect }));
+    }
+    if (!Object.hasOwn(CUES, clip.cue) || !Object.hasOwn(ANCHORS, clip.anchor))
+    {
+        errors.push(fillTemplate(MESSAGES.unknownCue, { id: clip.id }));
+    }
+    if (!clipDimensionsValid(clip))
+    {
+        errors.push(fillTemplate(MESSAGES.clipDimensions, { id: clip.id }));
+    }
+    const optionsValid = CLIP_LAYERS.includes(clip.layer)
+        && typeof clip.muted === 'boolean'
+        && typeof clip.travel === 'boolean';
+    if (!optionsValid)
+    {
+        errors.push(fillTemplate(MESSAGES.clipOptions, { id: clip.id }));
+    }
+    return errors;
+}
+
+function bindingTagsValid(binding)
+{
+    const bindingLimits = LIMITS.binding;
+    return TAG_LISTS.every(list =>
+        Array.isArray(binding[list])
+        && binding[list].length <= bindingLimits.maxTags
+        && binding[list].every(tag => boundedString(tag, bindingLimits.maxTagLength))
+    );
+}
+
+function bindingFieldsValid(binding)
+{
+    return BINDING_TEXT_FIELDS.every(field => boundedString(binding[field]))
+        && binding.provider
+        && binding.kind
+        && binding.event
+        && typeof binding.enabled === 'boolean'
+        && withinRange(binding.priority, LIMITS.binding.priority);
+}
+
+function bindingErrors(binding)
+{
+    const errors = [];
+    if (!bindingTagsValid(binding))
+    {
+        errors.push(fillTemplate(MESSAGES.bindingTags, { id: binding.id }));
+    }
+    if (!bindingFieldsValid(binding))
+    {
+        errors.push(fillTemplate(MESSAGES.binding, { id: binding.id }));
+    }
+    if (!PAYMENT_RESOURCES.includes(binding.resource))
+    {
+        errors.push(fillTemplate(MESSAGES.bindingPayment, { id: binding.id }));
+    }
+    return errors;
+}
+
+// Each entry needs a safe unique id before its own fields are checked.
+function uniqueEntryErrors(
+    entries,
+    duplicateMessage,
+    entryErrors,
+)
+{
+    const errors = [];
+    const seen = new Set();
+    for (const entry of entries)
+    {
+        if (!entry || !identifier(entry.id) || seen.has(entry.id))
+        {
+            errors.push(duplicateMessage);
+            continue;
+        }
+        seen.add(entry.id);
+        errors.push(...entryErrors(entry));
+    }
+    return errors;
+}
+
+function assetErrors(assets)
+{
+    if (!assets || typeof assets !== 'object' || Array.isArray(assets))
+    {
+        return [MESSAGES.assets];
+    }
+    const assetLimits = LIMITS.asset;
+    return Object.entries(assets)
+        .filter(([key, source]) =>
+            !boundedString(key, assetLimits.maxKeyLength)
+            || typeof source !== 'string'
+            || !EMBEDDED_IMAGE.test(source)
+            || source.length > assetLimits.maxDataUrlLength
+        )
+        .map(([key]) => fillTemplate(MESSAGES.embeddedImage, { key }));
+}
+
+function packageErrors(project, catalog)
+{
+    const errors = assetErrors(project.assets);
+    const dependenciesValid = Array.isArray(project.dependencies)
+        && project.dependencies.every(dependency => boundedString(dependency));
+    if (!dependenciesValid)
+    {
+        errors.push(MESSAGES.dependencies);
+    }
+    if (!catalog || !Array.isArray(project.poses))
+    {
+        return errors;
+    }
+    const assets = project.assets || {};
+    const poseMissing = project.poses.some(pose =>
+        !catalog.poses(project.actor).includes(pose)
+        && !Object.hasOwn(assets, POSE_ASSET_PREFIX + pose)
+    );
+    if (poseMissing)
+    {
+        errors.push(MESSAGES.missingPose);
+    }
+    return errors;
+}
+
+export const VERSION = SEQUENCE.behavior.schemaVersion;
+export const CUES = thaw(SEQUENCE.motion.cues);
+export const ANCHORS = thaw(SEQUENCE.positioning.anchors);
+
+export function Clone(value)
+{
+    return JSON.parse(JSON.stringify(value));
+}
+export const clone = Clone;
+
+export function Title(id)
+{
+    return id
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .replace(/[-_]/g, ' ')
+        .replace(/^./, first => first.toUpperCase());
+}
+export const title = Title;
+
+export function Starter()
+{
+    return thaw(SEQUENCE.components.starter);
+}
+export const starter = Starter;
+
+export function StartTime(clip, project)
 {
     return (CUES[clip.cue] ?? 0) * project.duration + clip.offset;
 }
-export function sample(
+export const startTime = StartTime;
+
+function sampledEffects(
+    project,
+    clampedTime,
+    options,
+)
+{
+    return project.clips
+        .filter(clip =>
+            clipIsPlaying(
+                clip,
+                project,
+                clampedTime,
+            )
+        )
+        .map(clip =>
+            sampledEffect(
+                clip,
+                project,
+                clampedTime,
+                options,
+            )
+        );
+}
+
+export function Sample(
     project,
     time,
     {
@@ -36,108 +454,41 @@ export function sample(
     } = {},
 )
 {
-    const t = Math.max(0, Math.min(project.duration, time)),
-        poseIndex = Math.min(
-            project.poses.length - 1,
-            Math.floor(t / project.duration * project.poses.length),
-        );
+    const clampedTime = Math.max(0, Math.min(project.duration, time));
+    const poseCount = project.poses.length;
+    const poseIndex = Math.min(
+        poseCount - 1,
+        Math.floor(clampedTime / project.duration * poseCount),
+    );
     const effects = reduceFlashes
         ? []
-        : project.clips.filter(c =>
-            !c.muted && t >= startTime(c, project) && t < startTime(c, project) + c.duration
-        ).map(c =>
-        {
-            const progress = (t - startTime(c, project)) / c.duration,
-                anchor = project.anchors[c.anchor] || ANCHORS.torso;
-            let x = anchor[0] + c.x / LIM.referenceWidth, y = anchor[1] + c.y / LIM.referenceHeight;
-            if (c.travel)
-            {
-                const target = project.anchors.target;
-                x += (target[0] - x) * progress;
-                y += (target[1] - y) * progress;
-            }
-            if (direction === 'left')
-            {
-                x = 1 - x;
-            }
-            return {
-                ...c,
-                x,
-                y,
-                frame: reducedMotion
-                    ? FR.reducedMotionIndex
-                    : Math.min(FR.lastIndex, Math.floor(progress * FR.count)),
-                progress,
-            };
-        });
+        : sampledEffects(
+            project,
+            clampedTime,
+            { reducedMotion, direction },
+        );
     return {
         pose: project.poses[poseIndex],
         poseIndex,
         effects,
     };
 }
-export function resolveBindings(project, context)
+export const sample = Sample;
+
+export function ResolveBindings(project, context)
 {
-    const tags = new Set((context.tags || []).map(t => String(t).replace(/^fx:/, '')));
-    const rows = project.bindings.map(b =>
-    {
-        const reasons = [];
-        if (!b.enabled)
-        {
-            reasons.push('disabled');
-        }
-        if (b.provider !== context.provider)
-        {
-            reasons.push('provider differs');
-        }
-        if (b.kind !== 'any' && b.kind !== context.kind)
-        {
-            reasons.push('object kind differs');
-        }
-        if (b.objectId && b.objectId !== context.objectId)
-        {
-            reasons.push('object ID differs');
-        }
-        if (b.event !== context.event)
-        {
-            reasons.push('event differs');
-        }
-        if (!b.all.every(t => tags.has(t)))
-        {
-            reasons.push('required tags missing');
-        }
-        if (b.any.length && !b.any.some(t => tags.has(t)))
-        {
-            reasons.push('no optional tag matched');
-        }
-        if (b.none.some(t => tags.has(t)))
-        {
-            reasons.push('excluded tag present');
-        }
-        const mana = Number(context.manaSpent) || 0,
-            stamina = Number(context.staminaSpent) || 0,
-            actions = Number(context.energySpent) || 0;
-        if (
-            b.resource === 'mana' && mana <= 0 || b.resource === 'stamina' && stamina <= 0
-            || b.resource === 'resource' && mana + stamina <= 0
-            || b.resource === 'mundane' && mana > 0
-            || b.resource === 'highAction' && (mana > 0 || actions < SEQ.behavior.highActionMinimum)
+    const tags = new Set((context.tags || []).map(tag => String(tag).replace(EFFECT_PREFIX, '')));
+    const rows = project.bindings.map(binding =>
+        bindingRow(
+            binding,
+            context,
+            tags,
         )
-        {
-            reasons.push('payment condition not met');
-        }
-        return {
-            id: b.id,
-            name: b.name,
-            match: !reasons.length,
-            reasons,
-            score: b.priority + (b.objectId
-                ? SEQ.behavior.bindingScore.objectMatch
-                : 0),
-        };
-    });
-    const matches = rows.filter(r => r.match).sort((a, b) => b.score - a.score),
-        conflict = matches.length > 1 && matches[0].score === matches[1].score;
+    );
+    const matches = rows
+        .filter(row => row.match)
+        .sort((first, second) => second.score - first.score);
+    const conflict = matches.length > 1 && matches[0].score === matches[1].score;
     return {
         rows,
         conflict,
@@ -146,264 +497,108 @@ export function resolveBindings(project, context)
             : matches[0] || null,
     };
 }
-const finite = (
-    v,
-    min,
-    max,
-) => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
-const string = (v, max = SEQ.behavior.limits.defaultStringLength) =>
-    typeof v === 'string' && v.length <= max;
-const identifier = v => string(v) && /^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(v);
-export function validate(project, catalog = null)
+export const resolveBindings = ResolveBindings;
+
+export function Validate(project, catalog = null)
 {
-    const errors = [];
     if (!project || project.schemaVersion !== VERSION)
     {
-        return ['Unsupported project version'];
+        return [MESSAGES.unsupportedVersion];
     }
-    if (!identifier(project.id) || !string(project.name) || !project.name)
+    const errors = projectHeaderErrors(project, catalog);
+    if (!Array.isArray(project.clips) || project.clips.length > LIMITS.maxClips)
     {
-        errors.push('Project needs a safe ID and name');
+        return [
+            ...errors,
+            fillTemplate(MESSAGES.tooManyClips, { max: LIMITS.maxClips }),
+        ];
     }
-    if (
-        !finite(
-            project.duration,
-            LIM.durationMs.min,
-            LIM.durationMs.max,
-        )
-    )
+    errors.push(...uniqueEntryErrors(
+        project.clips,
+        MESSAGES.clipIds,
+        clip => clipErrors(clip, catalog),
+    ));
+    if (!Array.isArray(project.bindings) || project.bindings.length > LIMITS.maxBindings)
     {
-        errors.push(fill(MSG.duration, LIM.durationMs));
+        return [
+            ...errors,
+            MESSAGES.bindings,
+        ];
     }
-    if (
-        !Array.isArray(project.poses) || project.poses.length < LIM.poses.min
-        || project.poses.length > LIM.poses.max || project.poses.some(p => !string(p))
-    )
-    {
-        errors.push(fill(MSG.poses, LIM.poses));
-    }
-    if (!string(project.actor) || catalog && !catalog.actors.includes(project.actor))
-    {
-        errors.push('Unknown character');
-    }
-    if (
-        !project.anchors
-        || Object.keys(ANCHORS).some(key =>
-            !Array.isArray(project.anchors[key]) || project.anchors[key].length !== LIM.anchorPair
-            || project.anchors[key].some(n =>
-                !finite(
-                    n,
-                    0,
-                    1,
-                )
-            )
-        )
-    )
-    {
-        errors.push('Anchors must be normalized stage positions');
-    }
-    if (!Array.isArray(project.clips) || project.clips.length > LIM.maxClips)
-    {
-        return [...errors, fill(MSG.tooManyClips, { max: LIM.maxClips })];
-    }
-    const ids = new Set();
-    for (const c of project.clips)
-    {
-        if (!c || !identifier(c.id) || ids.has(c.id))
-        {
-            errors.push('Effect IDs must be safe and unique');
-            continue;
-        }
-        ids.add(c.id);
-        if (!string(c.effect) || catalog && !catalog.effects.includes(c.effect))
-        {
-            errors.push(`Missing effect: ${c.effect}`);
-        }
-        if (!Object.hasOwn(CUES, c.cue) || !Object.hasOwn(ANCHORS, c.anchor))
-        {
-            errors.push(`Unknown cue or anchor: ${c.id}`);
-        }
-        if (
-            !finite(
-                c.offset,
-                LIM.clip.offsetMs.min,
-                LIM.clip.offsetMs.max,
-            )
-            || !finite(
-                c.duration,
-                LIM.clip.durationMs.min,
-                LIM.clip.durationMs.max,
-            )
-            || !finite(
-                c.x,
-                LIM.clip.x.min,
-                LIM.clip.x.max,
-            )
-            || !finite(
-                c.y,
-                LIM.clip.y.min,
-                LIM.clip.y.max,
-            )
-            || !finite(
-                c.size,
-                LIM.clip.size.min,
-                LIM.clip.size.max,
-            ) || !finite(
-                c.opacity,
-                0,
-                1,
-            )
-            || !finite(
-                c.rotation,
-                LIM.clip.rotationDeg.min,
-                LIM.clip.rotationDeg.max,
-            )
-        )
-        {
-            errors.push(`Invalid effect dimensions/timing: ${c.id}`);
-        }
-        if (
-            ![
-                'front',
-                'behind',
-                'aura',
-            ].includes(c.layer) || typeof c.muted !== 'boolean'
-            || typeof c.travel !== 'boolean'
-        )
-        {
-            errors.push(`Invalid effect layer/options: ${c.id}`);
-        }
-    }
-    if (!Array.isArray(project.bindings) || project.bindings.length > LIM.maxBindings)
-    {
-        return [...errors, 'Invalid bindings'];
-    }
-    ids.clear();
-    for (const b of project.bindings)
-    {
-        if (!b || !identifier(b.id) || ids.has(b.id))
-        {
-            errors.push('Binding IDs must be safe and unique');
-            continue;
-        }
-        ids.add(b.id);
-        if (
-            ![
-                'all',
-                'any',
-                'none',
-            ].every(k =>
-                Array.isArray(b[k]) && b[k].length <= LIM.binding.maxTags
-                && b[k].every(t => string(t, LIM.binding.maxTagLength))
-            )
-        )
-        {
-            errors.push(`Invalid tags: ${b.id}`);
-        }
-        if (
-            ![
-                'provider',
-                'kind',
-                'objectId',
-                'event',
-                'name',
-            ].every(k => string(b[k]))
-            || !b.provider || !b.kind || !b.event || typeof b.enabled !== 'boolean'
-            || !finite(
-                b.priority,
-                LIM.binding.priority.min,
-                LIM.binding.priority.max,
-            )
-        )
-        {
-            errors.push(`Invalid binding: ${b.id}`);
-        }
-        if (
-            ![
-                'any',
-                'mana',
-                'stamina',
-                'resource',
-                'mundane',
-                'highAction',
-            ].includes(b.resource)
-        )
-        {
-            errors.push(`Invalid payment: ${b.id}`);
-        }
-    }
-    if (!project.assets || typeof project.assets !== 'object' || Array.isArray(project.assets))
-    {
-        errors.push('Invalid package assets');
-    }
-    else
-    {
-        for (const [key, src] of Object.entries(project.assets))
-        {
-            if (
-                !string(key, LIM.asset.maxKeyLength) || typeof src !== 'string'
-                || !/^data:image\/(png|webp);base64,[A-Za-z0-9+/=]+$/.test(src)
-                || src.length > LIM.asset.maxDataUrlLength
-            )
-            {
-                errors.push(`Invalid embedded image: ${key}`);
-            }
-        }
-    }
-    if (!Array.isArray(project.dependencies) || project.dependencies.some(d => !string(d)))
-    {
-        errors.push('Invalid package dependencies');
-    }
-    if (
-        catalog && Array.isArray(project.poses)
-        && project.poses.some(p =>
-            !catalog.poses(project.actor).includes(p)
-            && !Object.hasOwn(project.assets || {}, 'pose:' + p)
-        )
-    )
-    {
-        errors.push('Missing character pose');
-    }
+    errors.push(...uniqueEntryErrors(
+        project.bindings,
+        MESSAGES.bindingIds,
+        bindingErrors,
+    ));
+    errors.push(...packageErrors(project, catalog));
     return errors;
 }
-export function history(initial)
+export const validate = Validate;
+
+// Moves the newest entry of one stack onto the other, making it current.
+function historyStep(
+    state,
+    fromStack,
+    toStack,
+)
 {
-    let current = clone(initial), past = [], future = [];
+    if (state[fromStack].length)
+    {
+        state[toStack].push(state.current);
+        state.current = state[fromStack].pop();
+    }
+}
+
+function historyCommands(state)
+{
     return {
-        get value()
-        {
-            return clone(current);
-        },
-        get canUndo()
-        {
-            return !!past.length;
-        },
-        get canRedo()
-        {
-            return !!future.length;
-        },
         set(next)
         {
-            past.push(clone(current));
-            past = past.slice(-SEQ.behavior.historyDepth);
-            current = clone(next);
-            future = [];
+            state.past.push(Clone(state.current));
+            state.past = state.past.slice(-SEQUENCE.behavior.historyDepth);
+            state.current = Clone(next);
+            state.future = [];
         },
         undo()
         {
-            if (past.length)
-            {
-                future.push(current);
-                current = past.pop();
-            }
+            historyStep(
+                state,
+                'past',
+                'future',
+            );
         },
         redo()
         {
-            if (future.length)
-            {
-                past.push(current);
-                current = future.pop();
-            }
+            historyStep(
+                state,
+                'future',
+                'past',
+            );
         },
     };
 }
+
+export function History(initial)
+{
+    const state = {
+        current: Clone(initial),
+        past: [],
+        future: [],
+    };
+    return {
+        get value()
+        {
+            return Clone(state.current);
+        },
+        get canUndo()
+        {
+            return !!state.past.length;
+        },
+        get canRedo()
+        {
+            return !!state.future.length;
+        },
+        ...historyCommands(state),
+    };
+}
+export const history = History;
