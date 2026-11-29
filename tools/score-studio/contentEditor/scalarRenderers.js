@@ -4,6 +4,7 @@ import { FormatFieldInput, ParseFieldInput } from './fieldPaths.js';
 import { FieldRenderer, NUMBER_TYPE, TEXT_TYPE } from './fieldRenderer.js';
 
 const CHECKBOX_TYPE = 'checkbox';
+const BLANK_KEY = 'blankIs';
 
 export class ScalarRenderer extends FieldRenderer
 {
@@ -33,6 +34,13 @@ export class ScalarRenderer extends FieldRenderer
     {
         const parsed = ParseFieldInput(this.valueType, text);
         const isBlank = String(text).trim() === '';
+        // A field with `blankIs` saves that value when emptied, such as null for "no limit".
+        if (isBlank && Object.hasOwn(field, BLANK_KEY))
+        {
+            input.classList.remove(this.classes.invalid);
+            context.onChange(field[BLANK_KEY]);
+            return;
+        }
         const isBadNumber = this.valueType === NUMBER_TYPE
             && parsed === undefined
             && !(isBlank && field.omitEmpty);
