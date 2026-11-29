@@ -99,6 +99,107 @@
       },
       "linePrefix": "PASS"
     },
+    "failing": [
+      {
+        "name": "an unknown lane",
+        "suite": {
+          "check": "cardLimitsRespected",
+          "lane": "noSuchLane",
+          "on": true,
+          "configs": {
+            "actionCosts": "content/source/actionCosts.json"
+          }
+        }
+      },
+      {
+        "name": "a missing lane, even on an off suite",
+        "suite": {
+          "check": "cardLimitsRespected",
+          "on": false,
+          "reason": "switched off by the runner fixture",
+          "configs": {
+            "actionCosts": "content/source/actionCosts.json"
+          }
+        }
+      },
+      {
+        "name": "a suite that checks nothing",
+        "suite": {
+          "check": "cardLimitsRespected",
+          "lane": "core",
+          "on": true,
+          "configs": {
+            "actionCosts": "content/source/actionCosts.json"
+          }
+        },
+        "patches": {
+          "actionCosts": {
+            "CARD_LIMITS": {
+              "cardFiles": []
+            }
+          }
+        }
+      },
+      {
+        "name": "a suite whose every item is off",
+        "suite": {
+          "check": "cardLimitsRespected",
+          "lane": "core",
+          "on": true,
+          "configs": {
+            "actionCosts": "content/source/actionCosts.json"
+          }
+        },
+        "patches": {
+          "actionCosts": {
+            "CARD_LIMITS": {
+              "cardFiles": [
+                "tests/fixtures/checkers/cards.json"
+              ]
+            }
+          }
+        },
+        "off": {
+          "tests/fixtures/checkers/cards.json › fixture.oneEffect": "off by the runner fixture",
+          "tests/fixtures/checkers/cards.json › fixture.twoEffects": "off by the runner fixture"
+        }
+      },
+      {
+        "name": "an off item that matches nothing",
+        "suite": {
+          "check": "cardLimitsRespected",
+          "lane": "core",
+          "on": true,
+          "configs": {
+            "actionCosts": "content/source/actionCosts.json"
+          }
+        },
+        "patches": {
+          "actionCosts": {
+            "CARD_LIMITS": {
+              "cardFiles": [
+                "tests/fixtures/checkers/cards.json"
+              ]
+            }
+          }
+        },
+        "off": {
+          "tests/fixtures/checkers/cards.json › fixture.noSuchCard": "off by the runner fixture"
+        }
+      },
+      {
+        "name": "a one-file config whose glob matches several files",
+        "suite": {
+          "check": "cardLimitsRespected",
+          "lane": "core",
+          "on": true,
+          "configs": {
+            "actionCosts": "content/source/balance*.json"
+          }
+        }
+      }
+    ],
+    "failLinePrefix": "FAIL",
     "failNamesShown": 1
   }
 }
