@@ -348,7 +348,8 @@
           "t",
           "UiShortText",
           "UiFullText",
-          "UiTooltipTitle"
+          "UiTooltipTitle",
+          "tFull"
         ]
       },
       "failing": []
@@ -370,10 +371,12 @@
           "t",
           "UiShortText",
           "UiFullText",
-          "UiTooltipTitle"
+          "UiTooltipTitle",
+          "tFull"
         ]
       },
       "failing": [
+        "fixture.noSuchAliasedKey",
         "fixture.noSuchTextKey"
       ]
     }

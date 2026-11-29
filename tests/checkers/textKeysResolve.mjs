@@ -25,6 +25,10 @@ const CALL_CLOSE = ')';
 const LINE_BREAK = '\n';
 const SAMPLE_LENGTH = 40;
 const SAMPLES_SHOWN = 3;
+const IMPORT_LIST = /import\s*\{([^}]*)\}\s*from/g;
+const IMPORT_SEPARATOR = ',';
+const ALIAS_KEYWORD = /\s+as\s+/;
+const ALIAS_PARTS = 2;
 
 function lookupPattern(lookups)
 {
@@ -61,6 +65,25 @@ function lookupCall(text, start)
   return { dynamic: sample };
 }
 
+// Local names a file gives a lookup with `import { t as name }`, so aliased calls are scanned too.
+function importAliases(text, lookups)
+{
+  return [...text.matchAll(IMPORT_LIST)]
+    .flatMap(match => match[1].split(IMPORT_SEPARATOR))
+    .map(entry => entry.trim().split(ALIAS_KEYWORD))
+    .filter(parts => parts.length === ALIAS_PARTS && lookups.includes(parts[0]))
+    .map(parts => parts[1]);
+}
+
+function filePattern(text, lookups)
+{
+  const names = new Set([
+    ...lookups,
+    ...importAliases(text, lookups),
+  ]);
+  return lookupPattern([...names]);
+}
+
 // A call with no argument (a comment naming the lookup) is not a lookup.
 function lookupCalls(text, pattern)
 {
@@ -85,12 +108,12 @@ function sourceFiles(root, folders, extensions)
 
 function collectUses(root, criteria)
 {
-  const pattern = lookupPattern(criteria.lookups);
   const keys = new Map();
   const dynamic = new Map();
   for (const file of sourceFiles(root, criteria.folders, criteria.extensions))
   {
-    for (const call of lookupCalls(readFileSync(resolve(root, file), TEXT_ENCODING), pattern))
+    const text = readFileSync(resolve(root, file), TEXT_ENCODING);
+    for (const call of lookupCalls(text, filePattern(text, criteria.lookups)))
     {
       addUse(call, file, keys, dynamic);
     }
