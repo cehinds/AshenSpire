@@ -19579,6 +19579,17 @@
         "the registry is in the canonical layout Save keeps": true
       }
     },
+    "tests/studio-cost-pins.test.mjs": {
+      "category": "general",
+      "$note": "An SP or MP typed into Studio's card editor is the price Studio shows and the game charges,",
+      "on": true,
+      "tests": {
+        "the test card is priced by the cost formula": true,
+        "an MP edit on a formula-priced card is charged, and its SP stays the formula price": true,
+        "an SP edit on a formula-priced card is charged": true,
+        "the live copy keeps a pinned MP and drops the projection's stamped SP": true
+      }
+    },
     "tests/studio-x-cost-save.test.mjs": {
       "category": "general",
       "$note": "Studio's cost normalizer keeps an X card's X, so a Studio Save writes X back, not 0.",

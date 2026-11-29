@@ -16,6 +16,7 @@ import {
     SetCardTarget,
 } from './cardModel.js';
 import { TextFromEffects } from './effectText.js';
+import { PinStudioMana, PinStudioStamina } from './chargedCosts.js';
 import { StudioText } from '../studioText.js';
 import { fitCardFace } from '../../../src/ui/components/card.js';
 import {
@@ -80,15 +81,8 @@ function setHpCost(def, amount)
 }
 
 const CostSetters = Object.freeze({
-    [FieldId.stamina]: (def, amount) =>
-    {
-        def.staminaCost = amount;
-        def.cost = amount;
-    },
-    [FieldId.mana]: (def, amount) =>
-    {
-        def.manaCost = amount;
-    },
+    [FieldId.stamina]: PinStudioStamina,
+    [FieldId.mana]: PinStudioMana,
     [FieldId.hpCost]: setHpCost,
 });
 

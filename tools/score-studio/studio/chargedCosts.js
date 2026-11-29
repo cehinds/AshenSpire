@@ -77,7 +77,7 @@ function isFormulaPriced(definition)
 
 /**
  * The live copy Studio prices for an edited card. The Core projection stamps authored resource
- * costs on every card, so a formula-priced card drops them to keep the formula's price.
+ * costs on every card, so a formula-priced card keeps only the Mana its editor pinned.
  */
 export function StudioLiveCard(projected, definition)
 {
@@ -86,7 +86,32 @@ export function StudioLiveCard(projected, definition)
         return projected;
     }
     const { resourceCosts, ...formulaPricedCard } = projected;
-    return formulaPricedCard;
+    const pinnedMana = definition.resourceCosts?.mp;
+    if (pinnedMana === undefined)
+    {
+        return formulaPricedCard;
+    }
+    return {
+        ...formulaPricedCard,
+        resourceCosts: { mp: pinnedMana },
+    };
+}
+
+/** An SP edit: the engine charges an authored staminaCost over the cost formula. */
+export function PinStudioStamina(definition, amount)
+{
+    definition.staminaCost = amount;
+    definition.cost = amount;
+}
+
+/** An MP edit: the formula rewrites manaCost, so the engine is given the resource price it honours. */
+export function PinStudioMana(definition, amount)
+{
+    definition.manaCost = amount;
+    definition.resourceCosts = {
+        ...definition.resourceCosts,
+        mp: amount,
+    };
 }
 
 /** True for an X card: it spends the whole pool, so it has no fixed price to show. */
