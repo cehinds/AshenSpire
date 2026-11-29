@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Enemies, statuses, settings and text checked against JSON** ([#3134](https://github.com/cehinds/AshenSpire/pull/3134), `0.7.5.293`). Data-driven tests compare enemy stats, status bursts, setting defaults and text keys with their JSON.
+- **Enemies, statuses, settings and text checked against JSON** ([#3134](https://github.com/cehinds/AshenSpire/pull/3134), `0.7.5.295`). Data-driven tests compare enemy stats, status bursts, setting defaults and text keys with their JSON.
+- **Feature edits keep old saves loading** ([#3127](https://github.com/cehinds/AshenSpire/pull/3127), `0.7.5.295`). Editing a feature in Score Studio no longer refuses saves made before. The build stops only a change to a feature's saved data that has no migration step. Nothing changes in play.
 - **Every tool is listed** ([#3122](https://github.com/cehinds/AshenSpire/pull/3122), `0.7.5.293`). A data-driven test checks tools/README.md names every tool, and the missing rows are added.
 - **Content files are checked** ([#3121](https://github.com/cehinds/AshenSpire/pull/3121), `0.7.5.291`). A data-driven test checks every content file parses and every balance number explains itself.
 - **Score Studio editor and gallery words in JSON** ([#3116](https://github.com/cehinds/AshenSpire/pull/3116), `0.7.5.289`). The card editor, card selection, zoom and deck list words in Score Studio come from JSON files, so they can be reworded without code. Nothing looks different.
