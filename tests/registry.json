@@ -362,6 +362,50 @@
       ]
     }
   ],
+  "runner": {
+    "$note": {
+      "discovery": "How tests/run-node.mjs and tools/test-registry.mjs find test files: the file suffix, folders never walked, and the dot-folders walked anyway. Hand-edited; a refresh keeps the whole runner block.",
+      "shardLimitMinutes": "Minutes one discovered shard may run before it is stopped and its output printed, so a hung test is named before the CI job timeout cuts it silently.",
+      "windowsTestConcurrency": "Test files node --test runs at once on Windows, so simulation files that spawn CPU-heavy processes stay inside their own deadlines.",
+      "lanes": "Closed file lists, each file with its reason. A listed file that is gone fails tests/run-node-lanes.test.mjs."
+    },
+    "discovery": {
+      "suffix": ".test.mjs",
+      "skipDirs": [
+        "node_modules",
+        "dist",
+        "build",
+        "scratch"
+      ],
+      "keptDotDirs": [
+        ".github"
+      ]
+    },
+    "shardLimitMinutes": 15,
+    "windowsTestConcurrency": 4,
+    "lanes": {
+      "$note": {
+        "slow": "Too slow for the dev pull-request gate; ci.yml runs them at the functional stage (--slow-only, or one Windows job each).",
+        "isolatedTiming": "Assert wall-clock limits, so each runs alone before its shard's parallel batch.",
+        "elsewhere": "Never spawned by the discovered lane: run-node.mjs calls them itself, or ci.yml runs them as their own job."
+      },
+      "slow": {
+        "tests/balance-doc.test.mjs": "regenerates the full 300-seed tools/balance.mjs report",
+        "tests/runsim-report-flags.test.mjs": "spawns tools/runsim.mjs fleets for each report flag",
+        "tests/simbot-decisions.test.mjs": "runs tools/measure-classes.mjs --check against runsim",
+        "tests/simrun-loop.test.mjs": "runs tools/measure-classes.mjs --check against runsim"
+      },
+      "isolatedTiming": {
+        "tests/seed-driven-schedule-and-perf.test.mjs": "measures the cold 60-card Blacksmith picker against its 250ms limit",
+        "tests/upgrade-tags-and-perf.test.mjs": "measures the 60-card Blacksmith picker against its 500ms limit"
+      },
+      "elsewhere": {
+        "tests/confirmation-modal.test.mjs": "exports runConfirmationModalContract(); check 76 in tests/run-node.mjs calls it",
+        "tests/card-removal-flick.test.mjs": "exports runCardRemovalFlickTests(); tests/run-node.mjs calls it in the core lane",
+        "tools/bundle.test.mjs": "runs the real bundler against temporary checkouts for several minutes; ci.yml runs it as its own job, `parse-gate`"
+      }
+    }
+  },
   "files": {
     "docs/tag-model/tools/bands.test.mjs": {
       "category": "rewards",
@@ -6767,6 +6811,23 @@
         "the JSON view hides locked keys and an edit puts them back in place": true
       }
     },
+    "tests/content-editor-form-kit.test.mjs": {
+      "category": "content",
+      "$note": "The Game content form kit: option sources, field problems, sourced dropdowns, number or token",
+      "on": true,
+      "tests": {
+        "option sources read fixed lists, file ids, a section and keys inside the entry": true,
+        "problems sit at a path, show under their parent, and a field fix clears them": true,
+        "leaving a form drops refused typing but keeps a wrong stored value": true,
+        "slots mark the control red and list messages on the line under the field": true,
+        "a sourced dropdown lists the file, flags an unlisted value and omits a blank choice": true,
+        "a fixed dropdown keeps its old shape: no blank choice and no problems": true,
+        "number or token takes a number or a listed token and refuses anything else": true,
+        "wording inserts a picked token at the cursor and previews it filled": true,
+        "a checkbox writes true or false": true,
+        "the Cards status dropdown reads statuses.json and lists every status cards use": true
+      }
+    },
     "tests/content-editor-gate.test.mjs": {
       "category": "content",
       "$note": "The server gate: a check waits for saves in flight, and saves wait for a running check.",
@@ -6816,6 +6877,22 @@
         "two saves from the same opened text: the first writes, the second is stale": true
       }
     },
+    "tests/content-editor-ship.test.mjs": {
+      "category": "content",
+      "$note": "Studio change list and Ship: one row per changed field since dev, and a ship that refuses on a",
+      "on": true,
+      "tests": {
+        "the change list names each changed field with its old and new value": true,
+        "a file that no longer parses is listed with its error, not dropped": true,
+        "ship refuses when the check fails and never runs the ship script": true,
+        "ship refuses while a save is in flight or another ship runs": true,
+        "the ship route streams the script lines and finds the pull request link": true,
+        "a failed ship script ends the job with its exit code": true,
+        "RunShipScript runs the configured script with the title and reads both streams": true,
+        "a title written like a flag reaches ship as a plain title": true,
+        "the dry-run variable makes the ship script only list its edits": true
+      }
+    },
     "tests/content-editor-store.test.mjs": {
       "category": "content",
       "$note": "The Game content store: saves run one at a time and never lose an edit made while one is pending.",
@@ -6830,12 +6907,46 @@
         "a file that fails to parse stays unloaded, so the next Load reads it again": true
       }
     },
+    "tests/content-editor-string-usage.test.mjs": {
+      "category": "content",
+      "$note": "The scan behind the Wording section's token flags: which uiStrings ids code names and the",
+      "on": true,
+      "tests": {
+        "calls are read with their tokens; spreads and variables mark the call open": true,
+        "the real source tree yields usage for ids in uiStrings.csv": true
+      }
+    },
     "tests/content-editor-unused-key.test.mjs": {
       "category": "content",
       "$note": "Adding map rows twice before renaming them gives each a fresh key, keeping entered values.",
       "on": true,
       "tests": {
         "each added row gets a key no other row uses, and entered values are kept": true
+      }
+    },
+    "tests/content-editor-usage.test.mjs": {
+      "category": "content",
+      "$note": "Where used: which saved entries name an id, the per-file cache, and the /__content/ route.",
+      "on": true,
+      "tests": {
+        "lists every entry that names an id, by value, prefix or key, never itself": true,
+        "keeps a file cached until it changes or is forgotten": true,
+        "the usage route answers, refuses a missing id and sees a save at once": true
+      }
+    },
+    "tests/content-editor-wording.test.mjs": {
+      "category": "content",
+      "$note": "The Wording section's pure parts: CSV saves that change only edited cells, the copy lint,",
+      "on": true,
+      "tests": {
+        "the real uiStrings.csv round-trips byte for byte and has every configured column": true,
+        "an edit re-encodes only that cell and keeps comments and line endings": true,
+        "a line break is written as \\n inside quotes and reads back the same": true,
+        "the save check keeps a CSV as sent and refuses a row of the wrong width": true,
+        "the copy rules from wording.json catch dashes, long labels and wordy sentences": true,
+        "the token preview fills sampled tokens and leaves the rest marked": true,
+        "a blank cell inherits from the row it extends": true,
+        "flags name a token code does not pass and one no form uses; open calls are skipped": true
       }
     },
     "tests/content-expansion-equipment.test.mjs": {
@@ -13927,6 +14038,15 @@
         "size-budget: formatRow prints the SIZE line shape": true
       }
     },
+    "tests/phone-map-bar.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "no map.css rule hides the map bottom bar row": true,
+        "the map Enter button grows and wraps a long node name": true
+      }
+    },
     "tests/physical-damage-scale-2026-11-18.test.mjs": {
       "category": "general",
       "$note": "Owner, 2026-11-18: physical damage drops another x0.7 for both sides (`effects.physicalDamageMultiplier`), on top of the side scale,",
@@ -14601,6 +14721,8 @@
         "a missing selector is rejected": true,
         "count needs a bound; text needs includes or matches": true,
         "a scene with no success check, or a bad action, is rejected": true,
+        "editorWrite must be a boolean": true,
+        "fill needs a selector and text; select needs a selector and a value": true,
         "visible / hidden": true,
         "count bounds": true,
         "text includes and matches": true,
@@ -18464,7 +18586,11 @@
         "file, test and category switches give the selection the runner uses": true,
         "skip patterns never share a run with a file whose enabled test they would hide": true,
         "the run plan lists switched-off files and gives partial batches their own skips": true,
-        "the committed registry lists the engine suite and every file has a switch": true
+        "the committed registry lists the engine suite and every file has a switch": true,
+        "runner settings read discovery, limits and lanes from the registry block": true,
+        "discovery walks and matches files the way the runner settings say": true,
+        "a missing or malformed runner block fails loudly instead of running defaults": true,
+        "the committed registry carries a readable runner block": true
       }
     },
     "tests/tier-unlocks-and-upgrade-tags.test.mjs": {

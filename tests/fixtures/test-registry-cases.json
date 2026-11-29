@@ -130,5 +130,42 @@
       "switchedOff": ["off1"],
       "skipArgCounts": { "iso": 2, "part1": 2 }
     }
+  },
+  "runner": {
+    "registry": {
+      "runner": {
+        "discovery": { "suffix": ".t.mjs", "skipDirs": ["vendor"], "keptDotDirs": [".ci"] },
+        "shardLimitMinutes": 7,
+        "windowsTestConcurrency": 2,
+        "lanes": {
+          "$note": { "slow": "a lane note is not a file" },
+          "slow": { "tests/slow.t.mjs": "slow reason" },
+          "isolatedTiming": {},
+          "elsewhere": { "tools/other.t.mjs": "elsewhere reason" }
+        }
+      }
+    },
+    "expected": {
+      "suffix": ".t.mjs",
+      "skipDirs": ["vendor"],
+      "keptDotDirs": [".ci"],
+      "shardLimitMinutes": 7,
+      "windowsTestConcurrency": 2,
+      "lanes": {
+        "slow": [["tests/slow.t.mjs", "slow reason"]],
+        "isolatedTiming": [],
+        "elsewhere": [["tools/other.t.mjs", "elsewhere reason"]]
+      }
+    },
+    "walks": { "src": true, "vendor": false, ".git": false, ".ci": true },
+    "testFiles": { "a.t.mjs": true, "a.test.mjs": false },
+    "broken": [
+      { "change": null, "error": "is missing" },
+      { "change": { "shardLimitMinutes": 0 }, "error": "shardLimitMinutes must be" },
+      { "change": { "windowsTestConcurrency": "4" }, "error": "windowsTestConcurrency must be" },
+      { "change": { "discovery": { "skipDirs": [], "keptDotDirs": [] } }, "error": "discovery.suffix" },
+      { "change": { "discovery": { "suffix": ".t.mjs", "keptDotDirs": [] } }, "error": "discovery.skipDirs" },
+      { "change": { "lanes": { "slow": {}, "isolatedTiming": {} } }, "error": "lanes.elsewhere" }
+    ]
   }
 }
