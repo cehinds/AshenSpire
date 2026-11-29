@@ -19,6 +19,10 @@ function acceptedChoices()
   return combatExpansionMatchups.prevention.choices;
 }
 
+const ANSWER_EVADED_KEY = 'answerEvadedHits';
+// Before the setting existed a Counter answered every covered contact, evaded ones included.
+const SAVED_BEFORE_SETTING_ANSWERS_EVADED = true;
+
 function isRecord(value)
 {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -38,12 +42,18 @@ export function PreventionRules(ctx)
 }
 
 // In an action that still lands, whether a Counter answers the hits Evade took
-// (counter.answerEvadedHits); a run saved without the key reads the shipped value.
+// (counter.answerEvadedHits). A run saved before the key keeps the old answer mid-fight;
+// only a fight without a carried snapshot reads the shipped value.
 export function CounterAnswersEvadedHits(ctx)
 {
-  const carried = carriedMatchups(ctx);
-  const shipped = combatExpansionMatchups.counter.answerEvadedHits;
-  return (carried?.counter?.answerEvadedHits ?? shipped) === true;
+  const carriedCounter = carriedMatchups(ctx)?.counter;
+  if (!carriedCounter)
+  {
+    return combatExpansionMatchups.counter.answerEvadedHits === true;
+  }
+  return Object.hasOwn(carriedCounter, ANSWER_EVADED_KEY)
+    ? carriedCounter.answerEvadedHits === true
+    : SAVED_BEFORE_SETTING_ANSWERS_EVADED;
 }
 
 export function PreventionFirst(ctx)

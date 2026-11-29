@@ -168,7 +168,9 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
         {
             return { uncovered: true, attackerDies: true };
         }
-        returnsPriced += answered
+        // As live, the base is paid on the first answered hit that returns or carries damage.
+        const paidBase = answered && (row.hp > 0 || seen > 0);
+        returnsPriced += paidBase
             ? 1
             : 0;
         incoming += answersHit
