@@ -3,7 +3,6 @@
   "escape": {
     "$note": "Escape: an open menu closes first; the inspector sheet closes only when no dialog is open.",
     "key": "Escape",
-    "inspectorOpenClass": "inspector-open",
     "openDialogSelector": "dialog[open]"
   },
   "chords": [

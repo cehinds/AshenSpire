@@ -1,0 +1,8 @@
+{
+  "$note": "The banner shown when card art is missing, read by studio/artBanner.js. After boot it waits for the gallery images up to timeoutMs, and shows the banner when more than missingShare of them failed to load.",
+  "bannerId": "art-missing-banner",
+  "dismissId": "btn-dismiss-art-banner",
+  "imageSelector": "#cards-grid img",
+  "timeoutMs": 2000,
+  "missingShare": 0.5
+}

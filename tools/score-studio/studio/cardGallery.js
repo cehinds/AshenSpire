@@ -29,10 +29,8 @@ import {
     RenderItemsGrid,
 } from './itemsGallery.js';
 import { RenderArtTab } from './artTab.js';
-import {
-    IsNarrowLayout,
-    OpenInspectorSheet,
-} from '../studio.js';
+import { IsNarrowLayout } from '../studio.js';
+import { OpenInspectorSheet } from './inspectorSheet.js';
 import {
     ResetGalleryFilters,
     UpdateFilterCount,

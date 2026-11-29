@@ -74,6 +74,24 @@
       "$note": "Collapsible sections from sections.json: each remembers whether it is open (RememberSection), and Collapse or Expand sections folds or opens them all. Wire() remembers every section on the page and adds those two buttons."
     },
     {
+      "id": "inspectorSheet",
+      "path": "./inspectorSheet.js",
+      "enabled": true,
+      "$note": "The narrow-screen inspector sheet: open over the gallery, and Back to the card it came from. Wire() adds Back's listener."
+    },
+    {
+      "id": "artBanner",
+      "path": "./artBanner.js",
+      "enabled": true,
+      "$note": "The card art missing banner from artBanner.json: CheckCardArt after boot, and Wire() adds its Dismiss button."
+    },
+    {
+      "id": "workspaceTabs",
+      "path": "./workspaceTabs.js",
+      "enabled": true,
+      "$note": "The workspace tabs, the gallery content-type selectors and the embedded Effects timing editor. Wire() pauses Effects when the page hides and adds every tab and selector listener."
+    },
+    {
       "id": "history",
       "path": "./history.js",
       "enabled": true,

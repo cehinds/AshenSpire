@@ -7,7 +7,10 @@ import {
 } from './menus.js';
 import { SaveStudioFiles } from './menuBuilder.js';
 import { SaveShownContentEditor } from '../contentEditor/contentEditor.js';
-import { CloseInspectorSheet } from '../studio.js';
+import {
+    CloseInspectorSheet,
+    IsInspectorSheetOpen,
+} from './inspectorSheet.js';
 
 const KEYDOWN_EVENT = 'keydown';
 const escapeShortcut = shortcutTable.escape;
@@ -32,8 +35,7 @@ function onEscape()
         CloseMenus();
         return;
     }
-    const sheetOpen = document.body.classList.contains(escapeShortcut.inspectorOpenClass);
-    if (sheetOpen && !document.querySelector(escapeShortcut.openDialogSelector))
+    if (IsInspectorSheetOpen() && !document.querySelector(escapeShortcut.openDialogSelector))
     {
         CloseInspectorSheet();
     }

@@ -32,11 +32,9 @@ import { CaptureCardTilePositions, animateCardInsertion } from './addCardTile.js
 import { InitCardTemplatesUi } from './cardTemplatesUi.js';
 import { CardFromTemplate, FreshCardId } from './cardTemplates.js';
 import { RegisterStudioSaveFile } from './studioSave.js';
-import { OpenContentEditor } from './contentEditor/contentEditor.js';
 import { InitStudioSaveUi } from './studioSaveUi.js';
 import {
   GalleryKind,
-  Galleries,
   ToGalleryKind,
   NextInDisplayedOrder,
   ReadWorkingContext,
@@ -118,8 +116,6 @@ import {
 } from './studio/cardGallery.js';
 import { SetRankBadge } from './studio/cardFace.js';
 import {
-  RememberGalleryScroll,
-  RestoreGalleryScroll,
   ShowGallery,
 } from './studio/galleryView.js';
 import { SyncAllViews } from './studio/views.js';
@@ -194,19 +190,18 @@ import {
 import { RefreshCommandStates } from './studio/menus.js';
 import { BuildStudioMenubar } from './studio/menuBuilder.js';
 import { IsTextEntry } from './studio/shortcuts.js';
+import { CheckCardArt } from './studio/artBanner.js';
 import {
   ResetGalleryFilters,
   UpdateFilterCount,
   UpdateItemFilterCount,
 } from './studio/filterPanel.js';
 
-const contentPanelId = 'tab-content';
 const restoredDraftText = 'Restored local draft temp copy';
 const AB_STORAGE_KEY = 'ashenspire:scoreStudioAB:v1';
 const INSPECTOR_WIDTH_KEY = 'ashenspire:studioInspectorW';
 const INSPECTOR_WIDTH_MIN = 340;
 const INSPECTOR_WIDTH_MAX = 780;
-const ACTIVE_STUDIO_TAB_SELECTOR = '.studio-tab.is-active';
 const CHANGE_EVENT = 'change';
 const DeletedCardToast = Object.freeze({
   withNext: (removedName, nextName) => `Deleted "${removedName}". Now editing "${nextName}".`,
@@ -379,24 +374,6 @@ export function SetCustomizationView(view) {
   if (StudioUi.cardEditorDockUi && !StudioUi.cardEditorDockUi.isDocked()) StudioUi.cardEditorDockUi.open?.();
 }
 
-export function OpenInspectorSheet() {
-  StudioUi.sheetReturnCardId = state.selectedCardId;
-  const def = SelectedCardDef();
-  document.getElementById('inspector-sheet-title').textContent = def?.name || '';
-  document.body.classList.add('inspector-open');
-  document.getElementById('card-inspector').scrollTop = 0;
-  document.getElementById('btn-inspector-back').focus();
-}
-
-export function CloseInspectorSheet() {
-  document.body.classList.remove('inspector-open');
-  const tile = StudioUi.sheetReturnCardId && document.querySelector(`.studio-card-tile[data-card-id="${CSS.escape(StudioUi.sheetReturnCardId)}"]`);
-  if (tile) {
-    tile.scrollIntoView({ block: 'center' });
-    tile.focus({ preventScroll: true });
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Wire Events & Boot
 // ---------------------------------------------------------------------------
@@ -407,70 +384,9 @@ function wireEvents() {
   WireStudioModule('shortcuts');
   WireStudioModule('filterPanel');
   WireStudioModule('sections');
-  document.getElementById('btn-inspector-back').addEventListener('click', CloseInspectorSheet);
-  document.getElementById('btn-dismiss-art-banner').addEventListener('click', () => {
-    document.getElementById('art-missing-banner').hidden = true;
-  });
-
-  // Keep one embedded editor so unsaved values survive changing workspaces.
-  const effectsFrame = document.getElementById('effects-timing-frame');
-  const pauseEffects = () => effectsFrame.contentWindow?.recipientRuntimePreview?.pause();
-  window.addEventListener('pagehide', pauseEffects);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') pauseEffects();
-  });
-
-  // Tabs
-  document.querySelectorAll('.studio-tab').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tab = btn.dataset.tab;
-      if (tab === 'weights' || tab === 'art') {
-        document.querySelector(`.studio-tab[data-tab="${StudioUi.activeGallery}"]`).click();
-        StudioUi.cardEditorDockUi?.setView?.(tab === 'art' ? 'design' : 'weights');
-        // Import and saved-settings flows land here; on narrow screens the pane must be shown too.
-        StudioUi.cardEditorDockUi?.setPanel?.('editor');
-        if (tab === 'art') RenderArtTab(); else RenderWeights();
-        return;
-      }
-      const previousTabButton = document.querySelector(ACTIVE_STUDIO_TAB_SELECTOR);
-      const previousTab = previousTabButton?.dataset.tab;
-      if (Galleries.includes(previousTab) && previousTab !== tab)
-      {
-        RememberGalleryScroll(previousTab);
-      }
-      document.querySelectorAll('.studio-tab').forEach((b) => { b.classList.toggle('is-active', b === btn); b.setAttribute('aria-selected', String(b === btn)); });
-      document.querySelectorAll('.studio-main > .studio-panel').forEach((p) => p.classList.toggle('is-active', p.id === `tab-${tab}`));
-      if (tab === 'cards' || tab === 'items') {
-        StudioUi.activeGallery = tab;
-        for (const selector of document.querySelectorAll('.gallery-content-type')) selector.value = tab;
-        state.artTarget = tab;
-        StudioUi.cardEditorDockUi?.setContext?.(tab);
-        RenderArtTab();
-        StudioUi.deckListPanelUi?.refresh();
-        if (previousTab !== tab)
-        {
-          RestoreGalleryScroll(tab);
-        }
-        SaveWorkingContext();
-      }
-      if (tab === 'sandbox' && !state.sandbox.combat) StartSandboxCombat();
-      if (tab === 'content') OpenContentEditor(document.getElementById(contentPanelId));
-      if (tab === 'art') RenderArtTab();
-      if (tab === 'effects') {
-        if (!effectsFrame.hasAttribute('src')) effectsFrame.src = effectsFrame.dataset.src;
-      } else {
-        pauseEffects();
-      }
-    });
-  });
-
-  document.querySelectorAll('.gallery-content-type').forEach((selector) => {
-    selector.addEventListener('change', () => {
-      const context = selector.value;
-      document.querySelector(`.studio-tab[data-tab="${context}"]`)?.click();
-      document.getElementById(`gallery-type-${context}`)?.focus({ preventScroll: true });
-    });
-  });
+  WireStudioModule('inspectorSheet');
+  WireStudioModule('artBanner');
+  WireStudioModule('workspaceTabs');
 
   // Filters & view toggle: the search box filters as you type, selects on change (one render each).
   document.getElementById('card-search').addEventListener('input', RenderCardsGrid);
@@ -1144,25 +1060,6 @@ function wireEvents() {
 // ---------------------------------------------------------------------------
 // Init
 // ---------------------------------------------------------------------------
-const ART_CHECK_TIMEOUT_MS = 2000;
-
-// Without the art cache every card shows broken images; say why and how to fix it.
-async function checkCardArt() {
-  const images = [...document.querySelectorAll('#cards-grid img')];
-  if (!images.length) return;
-  const settled = (img) => new Promise((resolve) => {
-    if (img.complete) return resolve();
-    img.addEventListener('load', resolve, { once: true });
-    img.addEventListener('error', resolve, { once: true });
-  });
-  await Promise.race([
-    Promise.all(images.map(settled)),
-    new Promise((resolve) => setTimeout(resolve, ART_CHECK_TIMEOUT_MS)),
-  ]);
-  const failed = images.filter((img) => img.complete && img.naturalWidth === 0).length;
-  if (failed > images.length / 2) document.getElementById('art-missing-banner').hidden = false;
-}
-
 // The studio works on the core card pool only (owner, 2026-11-22).
 export function BuildCardList() {
   return registries.cards.all()
@@ -1470,7 +1367,7 @@ function mergeStudioCards(cards, removedCardIds)
 }
 
 boot()
-  .then(() => { if (LOADING_SHOT_MODE !== 'loading') return checkCardArt(); })
+  .then(() => { if (LOADING_SHOT_MODE !== 'loading') return CheckCardArt(); })
   .catch((err) => {
     const msg = err?.message || 'Unexpected error while starting Score Studio.';
     SetCardsLoading(true, 'Failed to load cards', msg, { error: true });
