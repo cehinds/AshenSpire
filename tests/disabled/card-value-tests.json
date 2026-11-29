@@ -2,12 +2,6 @@
   "$note": "owner 2026-11-28: card values are owned in Score Studio; parity test replaces these. tests/run-node.mjs skips each listed test by its exact name and reports it as skipped. Each entry's kind is one of tests/fixtures/disabled-entry-kinds.json. Remove an entry to turn its test back on.",
   "reason": "card values are owned in Score Studio (owner 2026-11-28)",
   "tests": {
-    "tests/action-costs-cards.test.mjs": [
-      {
-        "name": "card text shows the scaled number, because the text reads the same resolved effects",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/attack-card-damage.test.mjs": [
       {
         "name": "advanced settings deterministically change costs and per-status reductions",
