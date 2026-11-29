@@ -8508,6 +8508,8 @@
         "Core Counter answers landed contacts only: ${counterCase.id}": true,
         "Core Counter forecast follows answerEvadedHits: ${forecastCase.id}": true,
         "${status} tooltip follows the shipped spend setting": true,
+        "a new fight reads the shipped answerEvadedHits value": true,
+        "a fight saved before answerEvadedHits keeps answering evaded hits": true,
         "Core prevention live: ${plantCase.id}": true,
         "Core prevention preview (${name}): ${plantCase.id}": true
       }
