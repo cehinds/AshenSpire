@@ -484,8 +484,8 @@ function deepFreeze(value)
     return value;
 }
 
-// A real Core fight saved before Ward version 2 (so with no version stamp), whose Ward rules are
-// `ward`, or have no ward key when it is null.
+// A real Core fight saved before Ward version 2, so with no version stamp.
+// Its Ward rules are `ward`, or it has no ward key when `ward` is null.
 function savedRunWithWard(ward)
 {
     const run = JSON.parse(savedBytes(savedWardFight()));

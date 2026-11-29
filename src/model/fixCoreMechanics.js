@@ -19,8 +19,23 @@ import {
 const STAGGERED_FEATURE_ID = 'staggered';
 const STAGGERED_COMBAT_PART = 'parts.combat';
 export const WARD_STATUS_ID = 'ward';
-const WARD_ROUTING_HP_BUFFER = 'hpBuffer';
 const CORE_STATUS_PARTS = FeatureCoreStatusParts();
+// Saved fights may still carry the retired Poise keys, so they are allowed but read by nothing.
+const WARD_RULE_KEYS = new Set([
+  'enabled',
+  'poisePerStack',
+  'hpPerStack',
+  'routing',
+  'decayPerTurn',
+  'breaksAtZeroPoise',
+]);
+const WARD_WHOLE_NUMBER_KEYS = [
+  'poisePerStack',
+  'hpPerStack',
+  'decayPerTurn',
+];
+const WARD_RULES_ERROR_HEAD = 'FixCore ward requires {enabled:boolean, hpPerStack?:whole number, ';
+const WARD_RULES_ERROR_TAIL = ', decayPerTurn?:whole number, breaksAtZeroPoise?:boolean}';
 
 const mechanics = new Map(fixCoreProtection);
 const behaviorTags = new Set(fixCoreProtection.map(([, row]) => row.manifest.tag));
@@ -178,6 +193,20 @@ export function FixCoreStackPoolPoints(ctx, entity, statusId, catalog = featureC
   const perStack = FixCoreStackPoolPerStack(ctx, statusId, catalog);
   return StackPoolPoints(entity, statusId, pool, perStack);
 }
+// Whole stacks of `statusId` that hold `points` of its pool in this fight, else 0.
+export function FixCoreStackPoolStacks(
+  ctx,
+  statusId,
+  points,
+)
+{
+  const perStack = FixCoreStackPoolPerStack(ctx, statusId);
+  if (!(perStack > 0))
+  {
+    return 0;
+  }
+  return Math.ceil(points / perStack);
+}
 // Owner, 2026-11-14 (W25): PR (spell damage) is priced from max(INT, WIS). `ratings.prAttributes` lists the attributes PR reads the highest
 // of; rules without the key (a run or fight made before this ruling) keep PR on Intelligence alone.
 export const FIXCORE_PR_ATTRIBUTE_IDS = Object.freeze(['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence']);
@@ -268,23 +297,18 @@ export function RetreatRulesActive(ctx) {
   return ctx?.fixCoreRules ? ctx.fixCoreRules.retreatRulesVersion === 1
     : ctx?.gameProfile?.modules?.effects?.retreatRulesVersion === 1;
 }
-// Saved fights may still carry the retired Poise keys, so they are allowed but read by nothing.
-const WARD_RULE_KEYS = new Set([
-  'enabled',
-  'poisePerStack',
-  'hpPerStack',
-  'routing',
-  'decayPerTurn',
-  'breaksAtZeroPoise',
-]);
-const WARD_WHOLE_NUMBER_KEYS = [
-  'poisePerStack',
-  'hpPerStack',
-  'decayPerTurn',
-];
-const WARD_RULES_ERROR = 'FixCore ward requires {enabled:boolean, hpPerStack?:whole number, '
-  + 'poisePerStack?:whole number, routing?:"hpBuffer", decayPerTurn?:whole number, '
-  + 'breaksAtZeroPoise?:boolean}';
+// The one Ward routing a fight may carry: the one that switches on Ward's HP pool (ward.json).
+function wardPoolRouting()
+{
+  const pool = StackPoolPart(WARD_STATUS_ID);
+  return pool?.rulesSwitch?.equals;
+}
+
+function wardRulesError()
+{
+  const routingText = `poisePerStack?:whole number, routing?:"${wardPoolRouting()}"`;
+  return WARD_RULES_ERROR_HEAD + routingText + WARD_RULES_ERROR_TAIL;
+}
 
 function isOptionalWholeNumber(value)
 {
@@ -303,7 +327,7 @@ function wardRulesValid(ward)
   const breakFlagValid = ward.breaksAtZeroPoise === undefined
     || typeof ward.breaksAtZeroPoise === 'boolean';
   const routingValid = ward.routing === undefined
-    || ward.routing === WARD_ROUTING_HP_BUFFER;
+    || ward.routing === wardPoolRouting();
   return !unknownKey && wholeNumbers && breakFlagValid && routingValid;
 }
 
@@ -315,7 +339,7 @@ function validateWardRules(ward)
   }
   if (!wardRulesValid(ward))
   {
-    throw new Error(WARD_RULES_ERROR);
+    throw new Error(wardRulesError());
   }
 }
 function validateElementFlux(row) {

@@ -3,20 +3,10 @@
 import { createRunState } from '../../../src/model/state.js';
 import { createRng } from '../../../src/engine/rng.js';
 import { createRunCombat } from '../../../src/engine/runCombat.js';
-import {
-    cardPlayCosts,
-    dispatch,
-    previewCard,
-} from '../../../src/engine/combat.js';
+import { cardPlayCosts, dispatch, previewCard } from '../../../src/engine/combat.js';
 import { FixCoreStackPoolPoints, WARD_STATUS_ID } from '../../../src/model/fixCoreMechanics.js';
 import { state } from './studioState.js';
-import {
-    Clone,
-    EscapeHtml,
-    registries,
-    studioRegistries,
-    UNLOCK_META,
-} from './studioCore.js';
+import { Clone, EscapeHtml, registries, studioRegistries, UNLOCK_META } from './studioCore.js';
 import { GetCardTarget, LiveCardIdFor } from './cardModel.js';
 import { RenderCardWithLayers } from './cardFace.js';
 
@@ -203,7 +193,11 @@ function poiseBonusHtml(bonus)
 
 function playerPanelHtml(combat, player)
 {
-    const wardHp = FixCoreStackPoolPoints(combat, player, WARD_STATUS_ID);
+    const wardHp = FixCoreStackPoolPoints(
+        combat,
+        player,
+        WARD_STATUS_ID,
+    );
     const poise = player.persistentPoise;
     const bonus = poise?.barrierBonus || 0;
     const poiseText = `${poise?.value ?? 0}/${poise?.max ?? 0}`;
@@ -233,7 +227,11 @@ function enemyPanelHtml(combat, enemy)
     {
         return '<div class="studio-muted">No enemies remaining.</div>';
     }
-    const wardHp = FixCoreStackPoolPoints(combat, enemy, WARD_STATUS_ID);
+    const wardHp = FixCoreStackPoolPoints(
+        combat,
+        enemy,
+        WARD_STATUS_ID,
+    );
     const bonus = enemy.persistentPoise?.barrierBonus || 0;
     const defeated = enemy.hp <= 0
         ? '(DEFEATED)'
