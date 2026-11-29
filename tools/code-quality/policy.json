@@ -50,7 +50,18 @@
     "src/model/features/featureMigrations.js",
     "tests/save-feature-migrations.test.mjs",
     "src/model/features/featureMigrationCodes.js",
-    "src/model/features/featureMigrationOps.js"
+    "src/model/features/featureMigrationOps.js",
+    "tests/checkers/probes/index.mjs",
+    "tests/checkers/probes/json.mjs",
+    "tests/checkers/probes/probeIds.mjs",
+    "tests/checkers/templates/commandSucceeds.mjs",
+    "tests/checkers/templates/everyHas.mjs",
+    "tests/checkers/templates/index.mjs",
+    "tests/checkers/templates/itemsObeyRule.mjs",
+    "tests/checkers/templates/runEndsWithin.mjs",
+    "tests/checkers/templates/templateKit.mjs",
+    "tests/checkers/templates/valuesMatch.mjs",
+    "tests/checker-templates.test.mjs"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
