@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Score Studio menus and controls read from JSON** ([#3158](https://github.com/cehinds/AshenSpire/pull/3158), `0.7.5.319`). Score Studio's menus, shortcuts, filters, sections and edit controls are set out in JSON tables, and each part of the tool sets itself up. Nothing looks or works differently.
 - **Invulnerability works in Core fights** ([#3142](https://github.com/cehinds/AshenSpire/pull/3142), `0.7.5.319`). Invulnerability and Decoy now block a hit and spend a stack under the Core rules.
 - **Modifiers fade by the run's decay** ([#3156](https://github.com/cehinds/AshenSpire/pull/3156), `0.7.5.319`). Weak, Vulnerable, Frail and Fire Vulnerable lose a run's own Core decay amount each turn again. Default play is unchanged.
 - **Test checkers in Score Studio** ([#3151](https://github.com/cehinds/AshenSpire/pull/3151), `0.7.5.319`). Score Studio lists every data-driven test checker; switch it on or off with a reason, change its lane and edit its settings.
