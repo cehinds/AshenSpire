@@ -240,6 +240,7 @@
     "unsampled": "is-unsampled",
     "lint": "ce-wording-lint",
     "problem": "ce-wording-problem",
-    "note": "ce-wording-note"
+    "note": "ce-wording-note",
+    "editor": "ce-wording-editor"
   }
 }
