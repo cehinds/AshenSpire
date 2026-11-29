@@ -10363,7 +10363,9 @@
         "every ART_REPO_TOKEN in a workflow_run workflow also requires a same-repository head": true,
         "every ci.yml checkout fetches art before tools or matches the reviewed headless declaration": true,
         "known-bad: the art-fetch ordering guard sees inline and block-scalar tool steps before the fetch": true,
-        "the art-free simulation declaration rejects any unreviewed job or executable change": true
+        "the art-free simulation declaration rejects any unreviewed job or executable change": true,
+        "the art-free simulation matrix is the reviewed slow lane in tests/registry.json": true,
+        "the art-free shard plan declaration rejects any unreviewed executable change": true
       }
     },
     "tests/finesse-face-weight-2026-11-18.test.mjs": {
@@ -16226,6 +16228,8 @@
         "actual link group runs only the original link verdict, and unknown remains red": true,
         "both workflow matrices execute all discovery shards and both selftest groups under unchanged bounds": true,
         "the configured discovery shards and isolated jobs cover the real corpus once per platform": true,
+        "a registry shard list that drops a CI shard, or a slow file, fails the coverage check": true,
+        "a registry shard list that drops or repeats a Dev shard fails the coverage check": true,
         "the split Dev shard covers every index of its parent exactly once": true,
         "the split Windows shard covers every index of its parent exactly once": true,
         "browser layout and startup matrices retain every shard with an independent twenty-minute bound": true,
