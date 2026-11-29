@@ -57,7 +57,7 @@ export function VersionLabel(info)
         'desktopPanel.panel.versionValue',
         {
             version: info.version,
-            channel: info.channel,
+            channel: info.installedChannel || info.channel,
         },
     );
 }

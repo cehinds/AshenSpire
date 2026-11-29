@@ -77,6 +77,7 @@ function GetInfo(session)
   return {
     ...CurrentOf(session),
     channel: session.settings.channel,
+    installedChannel: session.settings.installed.channel,
     channels: session.config.channels.map(({ id, label }) => ({ id, label })),
     mode: session.settings.mode,
     repoFolder: session.settings.repoFolder,
