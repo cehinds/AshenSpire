@@ -100,9 +100,6 @@
       "permanent grades retain Quickstep Evade, bonus draws and once-per-turn support",
       "zero-HP Counter grades move earned primary damage to Poise and preserve conditional reply bonuses"
     ],
-    "tests/combat-mechanics-protection.test.mjs": [
-      "editing protection.weaponPoise order in combatMechanics config changes mitigation without JS edits"
-    ],
     "tests/config-lifetimes.test.mjs": [
       "framework tuning stays live across portable restore while each run keeps its profile and fight rules"
     ],
