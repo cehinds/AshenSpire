@@ -17,6 +17,13 @@
       "nameField": "name"
     },
     {
+      "label": "Card",
+      "folder": "content/source/cards",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
       "label": "Card pool",
       "file": "games/ashenspire/packs/core/cardPools.json",
       "each": ""

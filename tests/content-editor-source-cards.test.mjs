@@ -14,8 +14,10 @@ import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { ReadContentFile, SaveContentFile } from '../tools/content-editor-files.mjs';
 import { TextHash } from '../tools/content-editor-hash.mjs';
+import { UsageIndex } from '../tools/content-editor-usage.mjs';
 import { IsEditableContentPath, REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { buildToolFor } from '../tools/serve.mjs';
+import { ContentApi } from '../tools/score-studio/contentEditor/contentApi.js';
 import { ContentSection } from '../tools/score-studio/contentEditor/contentSection.js';
 import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.js';
 import {
@@ -34,6 +36,12 @@ const INDENT = UI_CONFIG.sizes.jsonIndent;
 const FOLDER_SEPARATOR = '/';
 const NEWLINE = '\n';
 const TRAILING_COMMA = /,$/;
+const QUERY_START = '?';
+const ID_PARAMETER = 'id';
+const WHERE_USED = JSON.parse(readFileSync(
+    new URL('../tools/score-studio/contentEditor/whereUsed.json', import.meta.url),
+    TEXT_ENCODING,
+));
 
 const tempRoot = mkdtempSync(join(tmpdir(), 'content-editor-source-cards-'));
 
@@ -135,4 +143,60 @@ test('a card pool section saves the edited card and leaves the rest unchanged', 
         roundTrip.value;
     assert.deepEqual(JSON.parse(savedText), expected);
     assert.deepEqual(changedLines(originalText, savedText), [roundTrip.value]);
+});
+
+// ContentApi.WhereUsed answered by the server's usage index over the repo, as the route answers.
+function repoUsageApi()
+{
+    const index = new UsageIndex(REPO_ROOT);
+    const answer = {
+        routes: {
+            usage: '',
+        },
+        Request: async (url) =>
+        {
+            const query = new URLSearchParams(url.slice(url.indexOf(QUERY_START)));
+            return { uses: await index.Find(query.get(ID_PARAMETER)) };
+        },
+    };
+    return {
+        WhereUsed: (id, self) => ContentApi.prototype.WhereUsed.call(answer, id, self),
+    };
+}
+
+// A section stand-in holding one entry, so DeleteUnused runs as the Delete button runs it.
+function deletingSection(statuses)
+{
+    return {
+        whereUsed: WHERE_USED.panel,
+        store: {
+            api: repoUsageApi(),
+        },
+        setStatus: (text, isError) => statuses.push({ text, isError }),
+    };
+}
+
+test('a source card another card names is not deleted, and the refusal names the user', async () =>
+{
+    const { usedCard } = FIXTURE;
+    const section = SECTIONS.find((candidate) => candidate.id === usedCard.section);
+    const cards = JSON.parse(readFileSync(join(REPO_ROOT, section.file), TEXT_ENCODING));
+    const referrer = cards.find((card) => card[section.keyField] === usedCard.referrer);
+    const statuses = [];
+    let removed = false;
+    const entry = {
+        file: section.file,
+        key: usedCard.cardId,
+        UsageId: () => usedCard.cardId,
+        Label: () => usedCard.cardId,
+        Remove: () =>
+        {
+            removed = true;
+        },
+    };
+    await ContentSection.prototype.DeleteUnused.call(deletingSection(statuses), entry);
+    assert.equal(removed, false);
+    assert.equal(statuses.length, 1);
+    assert.equal(statuses[0].isError, true);
+    assert.ok(statuses[0].text.includes(referrer.name), statuses[0].text);
 });
