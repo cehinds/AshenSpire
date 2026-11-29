@@ -14,14 +14,16 @@ Engine code only implements generic methods, templates and hooks (CODE-STYLE.md,
   - `vocab`: a closed list the schemas read from JSON (id sets, dropdown options).
   - `new method`: needs one generic method in the shared runner (tell feature-method-runner).
 - Line numbers point at the table's first line; they drift, so search by name.
-- Out of scope: closed engine vocabularies, schema keys, selectors and save versions (about 1,000 swept constants). Status ids and save fields are save keys and never change.
+- Out of scope: closed engine vocabularies, schema keys, selectors and save versions (about 1,000 swept constants).
+- Status ids and save fields are save keys and never change.
 
 ## Owners (never touch another session's family)
 
 - Shared rule runner, defense, damage over time, modifiers JS id branches: feature-method-runner.
 - Control and build-up feature files: feature-engine-defense (PR #3152).
 - Modifiers and class buffs: feature-engine-modifiers.
-- Save steps: save-migrations. Code style: codebase-style-and-data.
+- Save steps: save-migrations.
+- Code style: codebase-style-and-data.
 - Everything else: this checklist's session (JSON everywhere).
 
 ## Done families
@@ -30,7 +32,7 @@ Engine code only implements generic methods, templates and hooks (CODE-STYLE.md,
 - [x] Modifiers: 11 files (`features/modifiers/`, #3109 #3124 #3139)
 - [x] Damage over time: burn, venom, crimsonBlight, necroticBlight, regen (`features/damageOverTime/`)
 - [x] Enemy levels: Studio section `enemyLevels` (`engine/modules/characters/defaults.json`)
-- [x] Card SP and MP charged: #3150 / #3160 (in review)
+- [~] Card SP and MP charged (#3150, #3160, in review)
 - [~] Control and build-up: shock, chill, freeze, silenced, knockback, bleed, frost, insanity and resists (#3152, feature-engine-defense) → `feature:controlBase`, `feature:buildupBase`
 - [x] Class buffs: own feature files (#3159)
 - [~] JS id branches for defense, damage over time, modifiers (~200 sites, feature-method-runner)
@@ -148,7 +150,7 @@ Engine code only implements generic methods, templates and hooks (CODE-STYLE.md,
 - [ ] src/model/actSeedSchedule.js:186, gameProfileRewards.js:278 rare-rank boost 0.1 (written twice) → `table`
 - [ ] src/model/actSeedSchedule.js:132 NODE_TYPE_TO_VENDOR, REWARD_NODE_META → `table`
 - [ ] src/model/shopKinds.js:139 SHOP_MINIMUM_FLOOR → `table` (`balanceShop.json` home)
-- [ ] src/model/tierUnlocks.js:10 DEFAULT_RARITY_BONUS → `table`
+- [ ] src/model/tierUnlocks.js:10 DEFAULT_RARITY_BONUS duplicates scoring.json tierUnlocks.rarityBonus → delete the fallback
 - [ ] src/model/itemGenerator.js:20 weapon and armour trait pools → `table`
 - [ ] src/model/itemGenerator.js:62 relic passive and trigger templates with English → `table` + `text`
 - [ ] src/model/autoBalance.js:16 balance presets → `table`
@@ -228,4 +230,7 @@ These already live in JSON but Studio cannot edit them, so they still fail the S
 
 ## Count
 
-- Items to do: 129 from the 2026-11-29 sweep, 8 in flight here, plus 36 JSON files without a Studio section. Update this line as each family PR lands.
+- Open items: 119.
+- In flight: 8.
+- JSON files without a Studio section: 36.
+- Update these lines as each family PR lands.
