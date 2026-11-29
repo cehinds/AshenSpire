@@ -393,6 +393,8 @@
       },
       "slow": {
         "tests/balance-doc.test.mjs": "regenerates the full 300-seed tools/balance.mjs report",
+        "tests/checker-cases-slow.test.mjs": "runs the fightsFinish checker cases, which play headless fights",
+        "tests/data-driven-slow.test.mjs": "runs the slow data-driven suites, whose headless fights take about a minute",
         "tests/runsim-report-flags.test.mjs": "spawns tools/runsim.mjs fleets for each report flag",
         "tests/simbot-decisions.test.mjs": "runs tools/measure-classes.mjs --check against runsim",
         "tests/simrun-loop.test.mjs": "runs tools/measure-classes.mjs --check against runsim"
@@ -459,7 +461,7 @@
     }
   },
   "suites": {
-    "$note": "Data-driven tests. Each entry names a checker in tests/checkers/index.mjs, the files it reads (`configs`, repo paths or globs) and its success rule (`criteria`). `lane` core runs in tests/run-node.mjs, discovered in tests/data-driven.test.mjs. Set `on: false` and a `reason` to switch one off; `criteria.off` maps one checked item to the reason it is off. Hand-edited; a refresh keeps the block.",
+    "$note": "Data-driven tests. Each entry names a checker in tests/checkers/index.mjs, the files it reads (`configs`, repo paths or globs) and its success rule (`criteria`). `lane` core runs in tests/run-node.mjs, discovered in tests/data-driven.test.mjs, slow in tests/data-driven-slow.test.mjs (a runner.lanes.slow file). Set `on: false` and a `reason` to switch one off; `criteria.off` maps one checked item to the reason it is off. Hand-edited; a refresh keeps the block.",
     "cardLimitsRespected": {
       "$note": "No card has more effects or drawbacks than CARD_LIMITS allows, in every card file CARD_LIMITS names.",
       "check": "cardLimitsRespected",
@@ -471,89 +473,24 @@
       },
       "criteria": {}
     },
-    "cardsMatchJson": {
-      "$note": "Each card the game resolves, base and upgraded, has the cost, Stamina, Mana and effects its cards.json entry gives; a ramped amount compares its base and growth.",
-      "check": "cardsMatchJson",
-      "category": "cards",
-      "lane": "core",
+    "fightsFinish": {
+      "$note": "Each class in classUnlocks.json fights each enemy alone, one headless fight per seed with the simulators' bot (tools/simbot.mjs). Each must end, player or enemy defeated, without a throw, within `turnLimit` turns (tools/runsim.mjs concedes at 150) and `actionLimit` bot actions (its soft-lock guard). Fights use the registries the game builds for the `profile` config (Core), so runs carry that gameProfile. Optional `classes` and `enemies` narrow the lists. Slow lane: about 50 s for two seeds.",
+      "check": "fightsFinish",
+      "category": "simulation",
+      "lane": "slow",
       "on": true,
       "configs": {
-        "cards": "games/ashenspire/packs/core/cards.json",
-        "game": "games/ashenspire/game.json"
-      },
-      "criteria": {
-        "fields": [
-          "cost",
-          "staminaCost",
-          "manaCost",
-          "effects"
-        ],
-        "off": {
-          "core.ironbreaker › base › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
-          "core.ironbreaker › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
-          "core.rallyingRoar › base › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
-          "core.rallyingRoar › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2."
-        }
-      }
-    },
-    "startingDecksMatchJson": {
-      "$note": "Each class classUnlocks names starts a new run with the deck starterDeck.json lists plus the weapon arts its default gear lends, an empty sideboard, and its starter cards in the collection.",
-      "check": "startingDecksMatchJson",
-      "category": "cards",
-      "lane": "core",
-      "on": true,
-      "configs": {
-        "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
-        "characters": "games/ashenspire/packs/core/characters.json",
-        "weaponPackages": "content/source/weaponCardPackages.json",
         "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
-        "game": "games/ashenspire/game.json"
+        "profile": "games/ashenspire/presets/core.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
       },
       "criteria": {
-        "seed": 511
-      }
-    },
-    "rewardsRespectPools": {
-      "$note": "Combat rewards and shops offer only cards the class pools allow: classPools.cardLists, never an excluded or already owned card, with at least takeCount plain (non-bonus) options per combat reward and the smallest itemsPerCategory card shelf per shop. The game rolls real offers for each class classUnlocks names (criteria.classes narrows it), seed and fight pool.",
-      "check": "rewardsRespectPools",
-      "category": "rewards",
-      "lane": "core",
-      "on": true,
-      "configs": {
-        "rewards": "games/ashenspire/packs/core/rewards.json",
-        "shops": "games/ashenspire/packs/core/shops.json",
-        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
-      },
-      "criteria": {
-        "profile": "core",
-        "seeds": 5,
-        "pools": [
-          "normal",
-          "elite",
-          "boss"
-        ],
-        "shopId": "1:shop1"
-      }
-    },
-    "mapsRespectRoutes": {
-      "$note": "Generated act maps keep routes.json: rest depths within restFloorSpread of restFloors and restGap apart, the pre-boss rest, the firstFloor room, shopsPerBranch shops, no elite before minimumThreatFloor, and weighed room draws, shops included, within tolerance of typeWeights; the depths a guaranteed shop may take are skipped. The real map generator draws each tier's map for each seed.",
-      "check": "mapsRespectRoutes",
-      "category": "map",
-      "lane": "core",
-      "on": true,
-      "configs": {
-        "routes": "games/ashenspire/packs/core/routes.json",
-        "seats": "content/source/seats.json"
-      },
-      "criteria": {
-        "profile": "core",
-        "tiers": [
+        "seeds": [
           1,
-          2,
-          3
+          2
         ],
-        "seeds": 100,
-        "tolerance": 0.03
+        "turnLimit": 150,
+        "actionLimit": 9000
       }
     },
     "contentFilesValid": {
@@ -694,6 +631,91 @@
         "readme": "tools/README.md"
       },
       "criteria": {}
+    },
+    "cardsMatchJson": {
+      "$note": "Each card the game resolves, base and upgraded, has the cost, Stamina, Mana and effects its cards.json entry gives; a ramped amount compares its base and growth.",
+      "check": "cardsMatchJson",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "cards": "games/ashenspire/packs/core/cards.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "fields": [
+          "cost",
+          "staminaCost",
+          "manaCost",
+          "effects"
+        ],
+        "off": {
+          "core.ironbreaker › base › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
+          "core.ironbreaker › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
+          "core.rallyingRoar › base › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2.",
+          "core.rallyingRoar › upgraded › cost": "Parity mismatch: JSON cost is 1 but its staminaCost is 2, and the action-cost rule prices the card at 2."
+        }
+      }
+    },
+    "startingDecksMatchJson": {
+      "$note": "Each class classUnlocks names starts a new run with the deck starterDeck.json lists plus the weapon arts its default gear lends, an empty sideboard, and its starter cards in the collection.",
+      "check": "startingDecksMatchJson",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
+        "characters": "games/ashenspire/packs/core/characters.json",
+        "weaponPackages": "content/source/weaponCardPackages.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "game": "games/ashenspire/game.json"
+      },
+      "criteria": {
+        "seed": 511
+      }
+    },
+    "rewardsRespectPools": {
+      "$note": "Combat rewards and shops offer only cards the class pools allow: classPools.cardLists, never an excluded or already owned card, with at least takeCount plain (non-bonus) options per combat reward and the smallest itemsPerCategory card shelf per shop. The game rolls real offers for each class classUnlocks names (criteria.classes narrows it), seed and fight pool.",
+      "check": "rewardsRespectPools",
+      "category": "rewards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "rewards": "games/ashenspire/packs/core/rewards.json",
+        "shops": "games/ashenspire/packs/core/shops.json",
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json"
+      },
+      "criteria": {
+        "profile": "core",
+        "seeds": 5,
+        "pools": [
+          "normal",
+          "elite",
+          "boss"
+        ],
+        "shopId": "1:shop1"
+      }
+    },
+    "mapsRespectRoutes": {
+      "$note": "Generated act maps keep routes.json: rest depths within restFloorSpread of restFloors and restGap apart, the pre-boss rest, the firstFloor room, shopsPerBranch shops, no elite before minimumThreatFloor, and weighed room draws, shops included, within tolerance of typeWeights; the depths a guaranteed shop may take are skipped. The real map generator draws each tier's map for each seed.",
+      "check": "mapsRespectRoutes",
+      "category": "map",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "routes": "games/ashenspire/packs/core/routes.json",
+        "seats": "content/source/seats.json"
+      },
+      "criteria": {
+        "profile": "core",
+        "tiers": [
+          1,
+          2,
+          3
+        ],
+        "seeds": 100,
+        "tolerance": 0.03
+      }
     }
   },
   "files": {
@@ -4167,6 +4189,12 @@
         "a bad --pending value is a usage error, exit 2, not a finding": true,
         "tests.yml passes --pending auto only on pull_request and dev pushes, and reads the base SHA from env": true
       }
+    },
+    "tests/checker-cases-slow.test.mjs": {
+      "category": "tooling",
+      "$note": "the checker cases whose lane is slow (sim fleets, fights).",
+      "on": true,
+      "tests": {}
     },
     "tests/checker-cases.test.mjs": {
       "category": "tooling",
@@ -8816,14 +8844,17 @@
         "an Entombed enemy skips its turn and the status then decays; Confused and Slowed tick without throwing": true
       }
     },
+    "tests/data-driven-slow.test.mjs": {
+      "category": "general",
+      "$note": "runs the tests/registry.json suites whose lane is slow.",
+      "on": true,
+      "tests": {}
+    },
     "tests/data-driven.test.mjs": {
       "category": "general",
       "$note": "runs the tests/registry.json suites whose lane is discovered.",
       "on": true,
-      "tests": {
-        "${outcome.id}: ${outcome.reason}": true,
-        "${name}: ${result.detail}": true
-      }
+      "tests": {}
     },
     "tests/debug-banner.test.mjs": {
       "category": "ui",
@@ -16874,7 +16905,10 @@
         "a version stamp that is not a whole number of at least 1 is a malformed save": true,
         "the load door archives a run whose version stamp is malformed": true,
         "a step never reads or writes through Object.prototype at load": true,
-        "a rename never overwrites a value already at its target": true
+        "a rename never overwrites a value already at its target": true,
+        "a fight-scope step runs its ops in order and every migrated fight resumes with Ward HP": true,
+        "a step with fighter scope never reaches the saved fight root": true,
+        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true
       }
     },
     "tests/save-migration.test.mjs": {

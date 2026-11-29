@@ -44,7 +44,7 @@ import { createRegistries } from '../src/model/registries.js';
 import { dispatch, cardChoicePlan, cardPlayCosts } from '../src/engine/combat.js';
 import { createRunCombat, runCombatEnd } from '../src/engine/runCombat.js';
 import { stampCombatPlaysEver, foldCombatPlaysEver } from '../src/model/playsEver.js';
-import { botCardTargetId, affordableCards, refusalsFor, outOfPlaysAction, botControlAction, createDecisionDigest, fightFingerprint, digestLine } from './simbot.mjs';
+import { botCardTargetId, affordableCards, refusalsFor, outOfPlaysAction, botControlAction, createDecisionDigest, fightFingerprint, digestLine, IsEngineRefusal } from './simbot.mjs';
 import { createRunLoop, payFightXp, SoftLock, fleetSeed } from './simrun.mjs';
 import { chargeFlaskId } from '../src/model/gracerefill.js';
 import { skillTracks } from '../src/model/skills.js';
@@ -210,30 +210,13 @@ const STEP_BUDGET_ARG = (argv.find((a) => a.startsWith('--step-budget=')) || '')
 const STEP_BUDGET = STEP_BUDGET_ARG ? Number(STEP_BUDGET_ARG) : null;
 if (STEP_BUDGET_ARG && !(Number.isInteger(STEP_BUDGET) && STEP_BUDGET > 0)) throw new Error(`--step-budget expects a positive integer — got '${STEP_BUDGET_ARG}'`);
 const ACTION_GUARD = 9000; // bot actions one fight may take before it is a soft-lock
-// THE ENGINE'S DOOR REFUSALS (src/engine/combat.js doPlayCard / doUseFlask and
-// the card-play rules): the checks that turn an intent away
-// before anything resolves. The bot may set a card or flask aside for one of
-// these and play on. ANY OTHER error out of a dispatch is an engine bug in the
-// middle of resolution and escapes as a CRASH — a catch-all here once let a
-// throw in card resolution pass the rung green (#1437 review).
-const ENGINE_REFUSALS = [
-  /^Cards can only be played on the player turn$/,
-  /^Flasks can only be used on the player turn$/,
-  /^Card '.*' is not in hand$/,
-  /^'.*' is unplayable$/,
-  /^Not enough (energy|mana|stamina) \(need -?\d+, have -?\d+\)$/,
-  /^Invalid target '.*'$/,
-  /^No living enemy to target$/,
-  /^Evade is already active$/,
-  /^Dodge Roll already used this turn$/,
-  /^That stance is already active$/,
-  /^No \w+ flask charges$/,
-  /^No flask in slot .*$/,
-];
-// A structured door refusal (combatRules.js playRefusal: a playIf gate, a range route, a cost) is set aside too,
-// as tools/coresim.mjs already does; it is thrown before anything resolves.
+// THE ENGINE'S DOOR REFUSALS (tools/simbot.mjs IsEngineRefusal): the checks that
+// turn an intent away before anything resolves. The bot may set a card or flask
+// aside for one of these and play on. ANY OTHER error out of a dispatch is an
+// engine bug in the middle of resolution and escapes as a CRASH — a catch-all
+// here once let a throw in card resolution pass the rung green (#1437 review).
 function setAsideOrCrash(e) {
-  if (!(e && e.playRefusal) && !ENGINE_REFUSALS.some((re) => re.test(String(e && e.message)))) throw e;
+  if (!IsEngineRefusal(e)) throw e;
 }
 
 // ---- the deep tally (read-only over a finished fight's eventLog) ------------
@@ -391,7 +374,7 @@ function botFight(run, rng, encounterId, cm = {}, deepStats = null) {
       }
     }
     // Leftmost card affordable in every pool (tools/simbot.mjs); a card the
-    // engine still refuses at its door (ENGINE_REFUSALS) is set aside for the
+    // engine still refuses at its door (IsEngineRefusal) is set aside for the
     // turn, and the bot plays on. Any other throw is a CRASH.
     const refused = refusalsFor(combat);
     if (!MANA_ON) waiveMana(combat, refused);
