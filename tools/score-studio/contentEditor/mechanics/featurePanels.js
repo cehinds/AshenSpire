@@ -7,6 +7,8 @@ import { ContentStore } from '../contentStore.js';
 import { RegisterFeatureInputs } from './featureCatalogCheck.js';
 import {
     BuildSectionCatalog,
+    CatalogFeatures,
+    FamilyFolders,
     FeatureMistakes,
     FilledPartLines,
     NeededBy,
@@ -17,6 +19,7 @@ import {
 const EMPTY_TEXT = '';
 const NEWLINE = '\n';
 const CREATE_FILE = true;
+const FOLDER_SEPARATOR = '/';
 
 function asText(value)
 {
@@ -46,16 +49,41 @@ export class FeaturePanels
         return FillTemplate(this.text[key], words);
     }
 
-    // Loads the feature JSON before the section's checks first run.
-    Load()
+    // Loads the feature JSON and every family's files before the section's checks first run.
+    async Load()
     {
         const files = Object.values(this.config.featureFiles);
-        return Promise.all(files.map((file) => this.store.Load(file)));
+        await Promise.all(files.map((file) => this.store.Load(file)));
+        await Promise.all(this.FamilyFolders().map((folder) => this.LoadFolder(folder)));
+    }
+
+    FamilyFolders()
+    {
+        const parent = this.store.Root(this.config.featureFiles.parent);
+        return FamilyFolders(parent, this.config.featuresFolder);
+    }
+
+    async LoadFolder(folder)
+    {
+        const names = await this.store.api.ListFolder(folder);
+        const files = names.map((name) => `${folder}${FOLDER_SEPARATOR}${name}`);
+        await Promise.all(files.map((file) => this.store.Load(file)));
     }
 
     Features()
     {
         return this.section.entries.map((entry) => entry.Read());
+    }
+
+    // Every family's features, this section's own entries first; ids are unique across them.
+    AllFeatures()
+    {
+        return CatalogFeatures({
+            ownFeatures: this.Features(),
+            ownFolder: this.config.folder,
+            familyFolders: this.FamilyFolders(),
+            store: this.store,
+        });
     }
 
     Inputs()
@@ -65,7 +93,7 @@ export class FeaturePanels
             parent: this.store.Root(files.parent),
             templates: this.store.Root(files.templates),
             methods: this.store.Root(files.methods),
-            features: this.Features(),
+            features: this.AllFeatures(),
             warningCodes: this.config.warningCodes,
         };
     }
@@ -219,7 +247,7 @@ export class FeaturePanels
 
     async New(featureId, templateName)
     {
-        const existing = this.Features().map((feature) => feature?.id);
+        const existing = this.AllFeatures().map((feature) => feature?.id);
         const problem = NewIdProblem(featureId, this.config.newIdPattern, existing);
         if (problem)
         {
@@ -260,7 +288,7 @@ export class FeaturePanels
     async Remove(entry, feature)
     {
         const joiner = this.text.listJoiner;
-        const others = this.Features().filter((other) => other !== feature);
+        const others = this.AllFeatures().filter((other) => other !== feature);
         const neededBy = NeededBy(others, feature.id);
         if (neededBy.length > 0)
         {

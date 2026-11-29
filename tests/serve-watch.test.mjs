@@ -432,13 +432,14 @@ test('--watch: a games/ change runs `game-config build`, reloads once, ignores g
     "import { appendFileSync, writeFileSync } from 'node:fs';\n" +
     `appendFileSync(${JSON.stringify(log)}, process.argv.slice(2).join(' ') + '\\n');\n` +
     "writeFileSync('games/ashenspire/game.lock.json', '{}\\n');\n" +
+    "writeFileSync('games/ashenspire/runtime-history.json', '{}\\n');\n" +
     "writeFileSync('src/content/generated/gameProfiles.js', 'export const g = 1;\\n');\n");
   const { port, child } = await start(root, ['--watch']);
   const stream = await events(port);
   const reload = stream.next('reload', 3000);
   writeFileSync(join(root, 'games', 'ashenspire', 'presets', 'core.json'), '{}\n');
   assert.equal(await reload, 'games/ashenspire/presets/core.json');
-  await new Promise((r) => setTimeout(r, 600)); // the lock-file write must not start another round
+  await new Promise((r) => setTimeout(r, 600)); // the lock and history writes must not start another round
   assert.equal(readFileSync(log, 'utf8'), 'build\n', 'ran once, with the build subcommand');
   assert.equal(stream.seen.filter((e) => e.name === 'reload').length, 1);
   // engine/modules/ maps to the same builder.
