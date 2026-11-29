@@ -2,7 +2,9 @@
   "$note": "Sections of the Score Studio Game content tab. Add a section or field here; no code change needed.",
   "configFiles": {
     "ui": "contentEditorUi.json",
-    "api": "contentApi.json"
+    "api": "contentApi.json",
+    "whereUsed": "whereUsed.json",
+    "impact": "balanceImpact.json"
   },
   "sectionTemplates": {
     "arrayFile": {
@@ -363,7 +365,8 @@
             "prefix": "card:"
           }
         }
-      ]
+      ],
+      "keyField": "id"
     },
     {
       "id": "enemyCards",
