@@ -3596,11 +3596,6 @@
     "rankAnchor",
     "resetCardLayout"
   ],
-  "src/ui/components/cardOptionGrid.js": [
-    "cardOptionGrid",
-    "effectLine",
-    "markCardOptions"
-  ],
   "src/ui/components/cardSelection.js": [
     "beatsSpent",
     "clearSelection",

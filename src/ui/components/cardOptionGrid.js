@@ -17,149 +17,222 @@ const ARROWS = {
     ArrowLeft: -1,
     ArrowUp: -1,
 };
+const CLASSES = {
+    effect: 'co-effect',
+    effectHtml: 'co-effect co-effect-html',
+    effectText: 'co-effect co-effect-text',
+    separator: 'co-sep',
+    part: 'co-part',
+    value: 'val',
+    arrow: 'co-arrow',
+    screenReader: 'co-sr',
+    costs: 'co-costs',
+    chip: 'co-chip',
+    tile: 'card-option',
+    name: 'co-name',
+    grid: 'card-option-grid',
+    order: 'co-order',
+};
+const TILE_SELECTOR = `.${CLASSES.tile}`;
+const ORDER_SELECTOR = `.${CLASSES.order}`;
+const DEFAULT_ID_ATTRIBUTE = 'data-card-option';
+const DIRECTION_ATTRIBUTE = 'data-dir';
+const NO_DIRECTION = 'none';
+const DIRECTION_UP = 'up';
+const ARROW_UP_TEXT = '\u25b2';
+const ARROW_DOWN_TEXT = '\u25bc';
+const PART_SEPARATOR_TEXT = ' · ';
+const DIRECTION_TEXT_PREFIX = 'cardOption.dir.';
+const GRID_ROLE = 'group';
+const TRUE_TEXT = 'true';
 
-export function effectLine(summary)
+function valueClass(direction)
+{
+    return direction
+        ? `${CLASSES.value} ${direction}`
+        : CLASSES.value;
+}
+
+// Direction is not colour alone: a visible arrow, and the words for a screen reader.
+function directionNodes(direction)
+{
+    const arrowText = direction === DIRECTION_UP
+        ? ARROW_UP_TEXT
+        : ARROW_DOWN_TEXT;
+    const arrow = el(
+        'span',
+        {
+            class: CLASSES.arrow,
+            'aria-hidden': TRUE_TEXT,
+            text: arrowText,
+        },
+    );
+    const spoken = ` ${t(`${DIRECTION_TEXT_PREFIX}${direction}`)}`;
+    return [
+        arrow,
+        el('span', { class: CLASSES.screenReader, text: spoken }),
+    ];
+}
+
+function effectPart(part)
+{
+    const partNode = el('span', {
+        class: CLASSES.part,
+        [DIRECTION_ATTRIBUTE]: part.dir || NO_DIRECTION,
+    });
+    if (part.before)
+    {
+        partNode.append(el('span', { text: part.before }));
+    }
+    partNode.append(el('span', { class: valueClass(part.dir), text: String(part.value) }));
+    if (part.dir)
+    {
+        for (const directionNode of directionNodes(part.dir))
+        {
+            partNode.append(directionNode);
+        }
+    }
+    if (part.after)
+    {
+        partNode.append(el('span', { text: part.after }));
+    }
+    return partNode;
+}
+
+function costChips(summary)
+{
+    if (!(summary.costs || []).length)
+    {
+        return null;
+    }
+    return el(
+        'span',
+        { class: CLASSES.costs },
+        summary.costs.map((cost) => el('span', { class: CLASSES.chip, text: String(cost) })),
+    );
+}
+
+function tileClass(summary)
+{
+    return summary.className
+        ? `${CLASSES.tile} ${summary.className}`
+        : CLASSES.tile;
+}
+
+function buildTile(summary, {
+    onSelect,
+    selectedId,
+    idAttr,
+    disabledIds,
+})
+{
+    const isDisabled = Boolean(disabledIds?.has?.(summary.id) || summary.disabled);
+    const costs = costChips(summary);
+    const tile = el(
+        'button',
+        {
+            type: 'button',
+            class: tileClass(summary),
+            [idAttr]: summary.id,
+            'data-focusable': TRUE_TEXT,
+            'aria-pressed': String(summary.id === selectedId),
+            ...(summary.attrs || {}),
+        },
+        [
+            el('span', { class: CLASSES.name, text: summary.name }),
+            EffectLine(summary),
+            costs,
+        ],
+    );
+    if (isDisabled)
+    {
+        tile.disabled = true;
+        tile.setAttribute('aria-disabled', TRUE_TEXT);
+    }
+    tile.addEventListener('click', () =>
+    {
+        if (!tile.disabled)
+        {
+            onSelect?.(summary.id, tile);
+        }
+    });
+    return tile;
+}
+
+function moveFocus(tiles, event)
+{
+    const step = ARROWS[event.key];
+    if (!step)
+    {
+        return;
+    }
+    const liveTiles = tiles.filter((tile) => !tile.disabled);
+    const focusedTile = event.target?.closest?.(TILE_SELECTOR) ?? event.target;
+    const focusedIndex = liveTiles.indexOf(focusedTile);
+    if (focusedIndex < 0)
+    {
+        return;
+    }
+    event.preventDefault?.();
+    const nextIndex = (focusedIndex + step + liveTiles.length) % liveTiles.length;
+    liveTiles[nextIndex].focus?.({ preventScroll: true });
+}
+
+export function EffectLine(summary)
 {
     if (summary.html)
     {
-        return el('span', { class: 'co-effect co-effect-html', html: summary.html });
+        return el('span', { class: CLASSES.effectHtml, html: summary.html });
     }
     const line = summary.line || [];
     if (!line.length)
     {
-        return el('span', { class: 'co-effect co-effect-text', text: summary.text || '' });
+        return el('span', { class: CLASSES.effectText, text: summary.text || '' });
     }
-    const node = el('span', { class: 'co-effect' });
+    const effectNode = el('span', { class: CLASSES.effect });
     line.forEach((part, index) =>
     {
         if (index)
         {
-            node.append(el('span', { class: 'co-sep', text: ' · ' }));
+            effectNode.append(el('span', { class: CLASSES.separator, text: PART_SEPARATOR_TEXT }));
         }
-        const item = el('span', { class: 'co-part', 'data-dir': part.dir || 'none' });
-        if (part.before)
-        {
-            item.append(el('span', { text: part.before }));
-        }
-        item.append(
-            el('span', {
-                class: `val${
-                    part.dir
-                        ? ` ${part.dir}`
-                        : ''
-                }`,
-                text: String(part.value),
-            }),
-        );
-        // Direction is not colour alone: a visible arrow, and the words for a screen reader.
-        if (part.dir)
-        {
-            item.append(
-                el('span', {
-                    class: 'co-arrow',
-                    'aria-hidden': 'true',
-                    text: part.dir === 'up'
-                        ? '\u25b2'
-                        : '\u25bc',
-                }),
-            );
-            item.append(
-                el('span', { class: 'co-sr', text: ` ${t(`cardOption.dir.${part.dir}`)}` }),
-            );
-        }
-        if (part.after)
-        {
-            item.append(el('span', { text: part.after }));
-        }
-        node.append(item);
+        effectNode.append(effectPart(part));
     });
-    return node;
+    return effectNode;
 }
 
 /**
- * cardOptionGrid(summaries, { onSelect, selectedId, idAttr, disabledIds }) -> the grid element.
+ * CardOptionGrid(summaries, { onSelect, selectedId, idAttr, disabledIds }) -> the grid element.
  * `summaries` are summarizeCardOption results: { id, name, line, costs, text? }. `idAttr` is the
- * data attribute that carries each tile's id (the caller's existing hook, e.g. data-reaction-option).
+ * data attribute that carries each tile's id (the caller's hook, e.g. data-reaction-option).
  */
-export function cardOptionGrid(
+export function CardOptionGrid(
     summaries,
     {
         onSelect = null,
         selectedId = null,
-        idAttr = 'data-card-option',
+        idAttr = DEFAULT_ID_ATTRIBUTE,
         disabledIds = null,
     } = {},
 )
 {
-    const tiles = summaries.map(summary =>
-    {
-        const disabled = Boolean(disabledIds?.has?.(summary.id) || summary.disabled);
-        const costs = (summary.costs || []).length
-            ? el(
-                'span',
-                { class: 'co-costs' },
-                summary.costs.map(cost => el('span', { class: 'co-chip', text: String(cost) })),
-            )
-            : null;
-        const tile = el(
-            'button',
-            {
-                type: 'button',
-                class: `card-option${
-                    summary.className
-                        ? ` ${summary.className}`
-                        : ''
-                }`,
-                [idAttr]: summary.id,
-                'data-focusable': 'true',
-                'aria-pressed': String(summary.id === selectedId),
-                ...(summary.attrs || {}),
-            },
-            [
-                el('span', { class: 'co-name', text: summary.name }),
-                effectLine(summary),
-                costs,
-            ],
-        );
-        if (disabled)
-        {
-            tile.disabled = true;
-            tile.setAttribute('aria-disabled', 'true');
-        }
-        tile.addEventListener('click', () =>
-        {
-            if (!tile.disabled)
-            {
-                onSelect?.(summary.id, tile);
-            }
-        });
-        return tile;
-    });
-    const grid = optionGrid(tiles, { class: 'card-option-grid', role: 'group' });
-    grid.addEventListener('keydown', event =>
-    {
-        const step = ARROWS[event.key];
-        if (!step)
-        {
-            return;
-        }
-        const live = tiles.filter(tile => !tile.disabled);
-        const at = live.indexOf(event.target?.closest?.('.card-option') ?? event.target);
-        if (at < 0)
-        {
-            return;
-        }
-        event.preventDefault?.();
-        live[(at + step + live.length) % live.length].focus?.({ preventScroll: true });
-    });
+    const tileOptions = {
+        onSelect,
+        selectedId,
+        idAttr,
+        disabledIds,
+    };
+    const tiles = summaries.map((summary) => buildTile(summary, tileOptions));
+    const grid = optionGrid(tiles, { class: CLASSES.grid, role: GRID_ROLE });
+    grid.addEventListener('keydown', (event) => moveFocus(tiles, event));
     return grid;
 }
 
 /**
- * markCardOptions(grid, idAttr, ids, { ordered }) -> sets aria-pressed for every tile whose id is
+ * MarkCardOptions(grid, idAttr, ids, { ordered }) -> sets aria-pressed for every tile whose id is
  * in `ids` (an array, in pick order). Ordered choices also show the pick position on the tile.
  */
-export function markCardOptions(
+export function MarkCardOptions(
     grid,
     idAttr,
     ids,
@@ -169,14 +242,13 @@ export function markCardOptions(
     for (const tile of grid.querySelectorAll(`[${idAttr}]`))
     {
         const position = ids.indexOf(tile.getAttribute(idAttr));
-        tile.setAttribute('aria-pressed', String(position >= 0));
-        tile.querySelector?.('.co-order')?.remove?.();
-        if (ordered && position >= 0)
+        const isPicked = position >= 0;
+        tile.setAttribute('aria-pressed', String(isPicked));
+        tile.querySelector?.(ORDER_SELECTOR)?.remove?.();
+        if (ordered && isPicked)
         {
-            tile.insertBefore?.(
-                el('span', { class: 'co-order', text: String(position + 1) }),
-                tile.firstChild,
-            );
+            const orderBadge = el('span', { class: CLASSES.order, text: String(position + 1) });
+            tile.insertBefore?.(orderBadge, tile.firstChild);
         }
     }
 }
