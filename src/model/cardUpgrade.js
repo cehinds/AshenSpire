@@ -1,7 +1,7 @@
 import { RANGES } from './combatRanges.js';
 import { SplitAfter } from './splitAfter.js';
 import { MULTI_HIT_SP_FLOOR } from '../content/actionCosts.js';
-import { ChargedStaminaField, SetStaminaCostWith, StaminaCostOf } from './chargedCost.js';
+import { SetStaminaCostWith, StaminaCostOf } from './chargedCost.js';
 import { GetActiveScoring } from './activeScoring.js';
 
 // A card definition with its authored upgrade merged over the base. A leaf
@@ -578,7 +578,7 @@ export function applyUpgradeSteps(base, steps, chargeRules = undefined) {
     // Zeroing Mana also drops the Mana offset of the Core 2 multi-hit Stamina floor, so the engine could charge more
     // than the face prints: print the floor instead, so face, preview and combat agree.
     const floor = hitFloor({ ...card, manaCost: 0 }, currentHits(card.effects || []));
-    const printed = card[ChargedStaminaField(chargeRules)];
+    const printed = StaminaCostOf(card, chargeRules);
     if (Number.isInteger(printed) && floor > printed)
     {
       SetStaminaCostWith(

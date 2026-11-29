@@ -69,40 +69,40 @@ export function NumericStaminaCost(
   return charged ?? fallback ?? missing;
 }
 
-/** The charged field when it holds a whole number, else 0. */
+/** The effective price (charged field, else fallback) when it is a whole number, else 0. */
 export function WholeChargedStaminaCost(definition, rules = balance.cardCharge)
 {
-  const charged = definition?.[ChargedStaminaField(rules)];
-  return Number.isInteger(charged)
-    ? charged
+  const price = StaminaCostOf(definition, rules);
+  return Number.isInteger(price)
+    ? price
     : 0;
 }
 
-/** True when the charged field is a number and no cost field holds a variable (X) cost. */
+/** True when the effective price is a number and no cost field holds a variable (X) cost. */
 export function HasNumericStaminaCost(definition, rules = balance.cardCharge)
 {
-  const [charged, ...others] = StaminaCostFields(rules);
-  if (typeof definition?.[charged] !== NUMBER_TYPE)
+  if (typeof StaminaCostOf(definition, rules) !== NUMBER_TYPE)
   {
     return false;
   }
-  return others.every((field) =>
+  return StaminaCostFields(rules).every((field) =>
   {
     const value = definition[field];
     return value === undefined || typeof value === NUMBER_TYPE;
   });
 }
 
-/** True when the charged field is a whole number and every other cost field holds the same. */
+/** True when the effective price is a whole number and every cost field that is set holds it. */
 export function StaminaCostFieldsAgree(definition, rules = balance.cardCharge)
 {
-  const [charged, ...others] = StaminaCostFields(rules);
-  const amount = definition?.[charged];
+  const amount = StaminaCostOf(definition, rules);
   if (!Number.isInteger(amount))
   {
     return false;
   }
-  return others.every((field) => definition[field] === amount);
+  return StaminaCostFields(rules)
+    .filter((field) => definition[field] !== undefined)
+    .every((field) => definition[field] === amount);
 }
 
 /** Writes one Stamina cost to every cost field, so the fields never disagree. */

@@ -6,8 +6,8 @@
 import { mulberry32 } from './rng.js';
 import {
   CardChargeRules,
-  ChargedStaminaField,
   HasNumericStaminaCost,
+  StaminaCostOf,
   StaminaCostFieldsAgree,
   WholeChargedStaminaCost,
 } from './chargedCost.js';
@@ -713,9 +713,9 @@ function addTagOptions(base, current, applied, found, dmgIndex, limits = {}, cou
   }
   // a card that pays no Stamina (the 0 SP / 0 MP zero-cost cards) would become a 0-cost cantrip, which Core forbids (SPEC, zero-cost cards)
   // ...and only a card that pays Mana: on a 0-Mana card the step would change a tag and nothing else.
-  if (!basicDef(base) && !tags.includes(RANK_DOWN_TAG) && current[ChargedStaminaField(chargeRules)] !== 0 && current.manaCost > 0
+  if (!basicDef(base) && !tags.includes(RANK_DOWN_TAG) && StaminaCostOf(current, chargeRules) !== 0 && current.manaCost > 0
     // zeroing Mana drops the multi-hit Stamina offset: never offer it when the floor would then exceed the printed SP
-    && hitFloor({ ...current, manaCost: 0 }, currentHits(current.effects || [])) <= (current[ChargedStaminaField(chargeRules)] || 0) && !tagged((s) => s.tag === RANK_DOWN_TAG)) found.rankDown = { tag: RANK_DOWN_TAG };
+    && hitFloor({ ...current, manaCost: 0 }, currentHits(current.effects || [])) <= (StaminaCostOf(current, chargeRules) || 0) && !tagged((s) => s.tag === RANK_DOWN_TAG)) found.rankDown = { tag: RANK_DOWN_TAG };
 }
 
 /**
