@@ -1,0 +1,65 @@
+{
+  "id": "fireVulnerable",
+  "name": "Fire Vulnerable",
+  "extends": "statusBase",
+  "$note": "Fire Vulnerable raises Fire damage taken per stack and fades one stack a turn.",
+  "family": "modifiers",
+  "legacyCode": {
+    "file": "src/model/elementReceiptStages.js",
+    "symbol": "ElementReceiptStages"
+  },
+  "statusId": "fireVulnerable",
+  "values": {
+    "damagePerStack": 0.05
+  },
+  "derived": {
+    "percentPerStack": {
+      "f": "mul",
+      "args": [
+        "{values.damagePerStack}",
+        100
+      ]
+    }
+  },
+  "fields": {
+    "values.damagePerStack": {
+      "label": "Fire damage per stack",
+      "hint": "Extra Fire damage taken per stack, as a fraction: 0.05 is 5%."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Fire Vulnerable",
+      "icon": "vulnerable",
+      "tint": "var(--ember)",
+      "stackMode": "add",
+      "decay": "perTurnEnd",
+      "tooltip": "Each stack: +{derived.percentPerStack}% Fire damage taken. 1 stack expires each turn.",
+      "elementVulnerability": {
+        "element": "fire",
+        "perStack": "{values.damagePerStack}"
+      }
+    }
+  },
+  "rules": [
+    {
+      "on": "attacked",
+      "do": [
+        {
+          "method": "addPercentPerStack",
+          "quantity": "fireDamageTaken",
+          "percent": "{derived.percentPerStack}"
+        }
+      ]
+    },
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "loseStacks",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}
