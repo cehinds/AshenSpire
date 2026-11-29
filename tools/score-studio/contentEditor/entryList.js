@@ -1,6 +1,7 @@
 // The searchable entry list: dense one-line rows, value right-aligned, details on hover.
 import { El } from './dom.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
+import { ListTemplateValues } from './listValues.js';
 
 const OPTION_ROLE = 'option';
 const BLANK_MISSING = {
@@ -35,7 +36,7 @@ export class EntryList
         }
         return FillTemplate(
             template,
-            entry.Read(),
+            ListTemplateValues(this.section.listValues, entry),
             BLANK_MISSING,
         ).trim();
     }

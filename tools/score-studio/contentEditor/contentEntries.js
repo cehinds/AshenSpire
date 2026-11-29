@@ -34,6 +34,7 @@ function makeEntry({
         fields,
         lockedKeys: lockedKeys || [],
         Read: () => GetFieldValue(store.Root(file), path),
+        FileRoot: () => store.Root(file),
         Label: () => labelOf(entry.Read()),
         Write: (value) =>
         {
