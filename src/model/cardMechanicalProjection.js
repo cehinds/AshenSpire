@@ -15,6 +15,8 @@ const probeScopes = new WeakMap();
 const referencesByRegistry = new WeakMap();
 const contextCaches = new WeakMap();
 const projectedDefinitions = new WeakMap();
+// Card power is tuned on the pre-element figure; only faces add the element stages.
+const PRE_ELEMENT = Object.freeze({ elementStages: false });
 let defaultRegistries;
 let defaultProfile;
 const transient = new Set([
@@ -368,11 +370,11 @@ export function ProjectCardMechanicalValues(def, { registries, rules, projection
     }
     if (probe && !scoped.tokenReader)
     {
-      scoped.tokenReader = PrepareStaticCardTokenReader(registries, tokenRules);
+      scoped.tokenReader = PrepareStaticCardTokenReader(registries, tokenRules, PRE_ELEMENT);
     }
     const tokens = probe
       ? scoped.tokenReader(card)
-      : staticCardTokens(card, registries, tokenRules);
+      : staticCardTokens(card, registries, tokenRules, PRE_ELEMENT);
     const bindings = computeTokenBindings(card.effects || []);
     const values = MechanicalFieldValues(card, tokens, bindings, registries);
     for (const [index, fields] of values.entries())

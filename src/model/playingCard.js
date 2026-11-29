@@ -4,7 +4,7 @@ import { projectGameCard } from './gameProfile.js';
 import { configuredModule } from './profileModule.js';
 import { CardSpellTraditions, SpellCategory, SpellTraditionLabel } from './spellTraditions.js';
 import { FaceCostProfile } from './faceCosts.js';
-import { evadeStackGainPhrase } from './fixCoreMechanics.js';
+import { evadeStackGainPhrase, fixCoreEnabled } from './fixCoreMechanics.js';
 import { core2MultiHitRulesEnabled } from './core2ActionPolicy.js';
 import { SpellScalingValue, SpellTraditionsActive } from './spellTraditions.js';
 import { PoiseEnabled } from './simpleCombatFlags.js';
@@ -71,6 +71,8 @@ import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
 import { cardIsMagical } from './attackCardDamage.js';
 import { ChannelWeight } from './damageChannels.js';
 import { ResolveCarrierDamageType } from './carrierDamageType.js';
+import { ElementReceiptStages } from './elementReceiptStages.js';
+import { fixCoreRules } from './fixCoreRulesCache.js';
 
 const freeze = (value) => Object.freeze(value);
 const HOSTILE_HP_LOSS = Object.freeze({
@@ -432,10 +434,19 @@ function faceDamageProfile(def, registries, rules, canonicalProfile = combatProf
     sourceHand: def.sourceHand, combatProfile: profile };
   try { return ResolveCarrierDamageType(carrier, registries, loadout, classId).combatProfile; } catch { return profile; }
 }
-export function staticCardTokens(def, registries = null, rules = null) { return readStaticTokens(def, registries, rules, null); }
+// `elementStages: false` reads the pre-element figure card power and upgrade sizing are tuned on.
+export function staticCardTokens(
+  def,
+  registries = null,
+  rules = null,
+  { elementStages = true } = {},
+)
+{
+  return readStaticTokens(def, registries, rules, null, elementStages);
+}
 // A plan supplies a read-only run context. Card identity, hand selection, gear
 // application and every rounding stage remain in the ordinary shared body.
-export function PrepareStaticCardTokenReader(registries, rules) {
+export function PrepareStaticCardTokenReader(registries, rules, { elementStages = true } = {}) {
   const holder = rules?.gameProfile ? rules : rules?.faceAttributes && registries?.gameProfile ? { ...rules, gameProfile: registries.gameProfile } : null;
   const faceEffects = holder ? configuredModule(holder, 'effects') : null;
   const baseDamageMultiplier = faceEffects?.baseDamageMultiplier;
@@ -447,9 +458,53 @@ export function PrepareStaticCardTokenReader(registries, rules) {
       combatExpansionVersion: holder?.combatExpansionVersion ?? 2, core2ActionRulesVersion: actionVersion }),
     traditions: SpellTraditionsActive(holder),
   };
-  return def => readStaticTokens(def, registries, rules, prepared);
+  return def => readStaticTokens(def, registries, rules, prepared, elementStages);
 }
-function readStaticTokens(def, registries, rules, prepared) {
+const FACE_SOURCE = Object.freeze({ kind: 'player' });
+// A face has no target, opponent or status: only the stages every play of the card takes.
+const FACE_ELEMENT_READERS = Object.freeze({
+  stacksOf: () => 0,
+  hasTag: () => false,
+  opponents: () => [],
+  bandsActive: () => false,
+});
+
+function FaceElementContext(holder)
+{
+  if (holder.fixCoreRules)
+  {
+    return holder;
+  }
+  // A holder that combat leaves non-Core (a fixture, a legacy run) has no element stages.
+  if (!fixCoreEnabled(holder))
+  {
+    return null;
+  }
+  try
+  {
+    return {
+      ...holder,
+      fixCoreRules: fixCoreRules(holder),
+    };
+  }
+  catch
+  {
+    return null;
+  }
+}
+
+function FaceElementFactor(holder, carrier)
+{
+  const ctx = FaceElementContext(holder);
+  if (!ctx)
+  {
+    return 1;
+  }
+  const element = ElementReceiptStages(ctx, FACE_SOURCE, null, carrier, 0, FACE_ELEMENT_READERS);
+  const stages = element?.stages || [];
+  return stages.reduce((factor, stage) => factor * stage.multiplier, 1);
+}
+function readStaticTokens(def, registries, rules, prepared, elementStages = true) {
   const tokens = {};
   // A live definition already contains combat Gear and charged effects. Compare it with
   // the same selected card before that projection, retaining its rank and upgrades.
@@ -493,6 +548,11 @@ function readStaticTokens(def, registries, rules, prepared) {
   const damageBonus = damageStat * ChannelWeight(faceEffects, magicHit ? 'pr' : 'ar');
   const blockBonus = attributes ? (attributes.dexterity || 0) * ChannelWeight(faceEffects, 'dr') : 0;
   const blockMultiplier = faceEffects?.blockGainMultiplier;
+  // Always-on element stages (Necrotic's cut) come from the receipt's own reader, as in combat.
+  const withElements = holder && elementStages;
+  const elementFactor = withElements
+    ? FaceElementFactor(holder, { ...def, combatProfile: faceProfile })
+    : 1;
   const sideScale = (value, scaled) => {
     if (!scaled || counterCard || !(value > 0)) return value;
     const hasSide = Number.isFinite(playerMultiplier) && playerMultiplier !== 1;
@@ -500,11 +560,11 @@ function readStaticTokens(def, registries, rules, prepared) {
       const raw = value + damageBonus;
       const split = splitContactParts({ amount: raw, base: value, ratingBonus: damageBonus, share: faceShare, ratingPart: magicHit ? 'magic' : 'physical', primary: faceShare >= 1 ? 'magic' : 'physical' });
       const fraction = split.physical + split.magic > 0 ? split.physical / (split.physical + split.magic) : 0;
-      let boosted = ScalePhysicalDamage(raw, fraction, physicalMultiplier);
+      let boosted = ScalePhysicalDamage(raw * elementFactor, fraction, physicalMultiplier);
       if (hasSide) boosted = Math.max(boosted >= 1 && playerMultiplier > 0 ? 1 : 0, boosted * playerMultiplier);
       return Math.max(0, Math.floor(boosted));
     }
-    let chain = ScalePhysicalDamage(value, physicalFraction, physicalMultiplier);
+    let chain = ScalePhysicalDamage(value * elementFactor, physicalFraction, physicalMultiplier);
     if (hasSide) chain = Math.max(chain >= 1 && playerMultiplier > 0 ? 1 : 0, chain * playerMultiplier);
     return chain === value ? value : Math.max(0, Math.floor(chain));
   };
