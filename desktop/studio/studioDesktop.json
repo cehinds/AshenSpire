@@ -1,0 +1,84 @@
+{
+  "$note": "Score Studio desktop app: channels, release assets, snapshot contents and workspace rules (desktop/studio/README.md).",
+  "appName": "Score Studio",
+  "appId": "ScoreStudio",
+  "repository": "cehinds/AshenSpire",
+  "shellVersion": 1,
+  "studioPath": "/tools/score-studio/",
+  "channels": [
+    {
+      "id": "dev",
+      "label": "Dev",
+      "branch": "dev"
+    },
+    {
+      "id": "test",
+      "label": "Test",
+      "branch": "test"
+    },
+    {
+      "id": "release",
+      "label": "Release",
+      "branch": "release"
+    }
+  ],
+  "defaultChannel": "release",
+  "releaseTagPrefix": "studio-",
+  "assets": {
+    "manifest": "studio-manifest.json",
+    "snapshot": "ScoreStudio-snapshot.tar.gz",
+    "installer": "ScoreStudio-Setup.exe"
+  },
+  "snapshot": {
+    "folder": "snapshot",
+    "fileList": "snapshot-files.json",
+    "roots": [
+      "src",
+      "content",
+      "tools",
+      "games",
+      "engine",
+      "styles",
+      "asset-data",
+      "assets-display",
+      "music",
+      "balanceJson"
+    ],
+    "rootFiles": [
+      "index.html",
+      "package.json",
+      "buildordinal.json",
+      "art-release.json",
+      "art-manifest.json"
+    ],
+    "exclude": [
+      "tools/code-quality/",
+      "tools/owner/"
+    ]
+  },
+  "workspace": {
+    "ignore": [
+      ".art-cache/",
+      ".studio-temp/",
+      "build/",
+      "node_modules/"
+    ]
+  },
+  "repoMarkers": [
+    "tools/score-studio/index.html",
+    "content/source",
+    "tools/serve.mjs"
+  ],
+  "artPacks": [
+    "light",
+    "common"
+  ],
+  "server": {
+    "script": "tools/serve.mjs",
+    "port": 4183,
+    "readyTimeoutMs": 20000
+  },
+  "updateCheck": {
+    "timeoutMs": 15000
+  }
+}
