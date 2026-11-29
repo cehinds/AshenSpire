@@ -53,7 +53,7 @@ const CommandText = Object.freeze({
     copyName: 'cardsTab.cardCommands.copyName',
     duplicated: 'cardsTab.cardCommands.duplicated',
     reverted: 'cardsTab.cardCommands.reverted',
-    protected: 'gallery.dialog.protected',
+    protected: 'cardsTab.cardCommands.protected',
     deletedWithNext: 'cardsTab.cardCommands.deletedWithNext',
     deletedWithoutNext: 'cardsTab.cardCommands.deletedWithoutNext',
 });

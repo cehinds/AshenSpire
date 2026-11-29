@@ -163,7 +163,8 @@
     "duplicated": "Duplicated \"{name}\"",
     "reverted": "Reverted \"{name}\" to repo baseline",
     "deletedWithNext": "Deleted \"{removed}\". Now editing \"{next}\".",
-    "deletedWithoutNext": "Deleted \"{removed}\". No card selected."
+    "deletedWithoutNext": "Deleted \"{removed}\". No card selected.",
+    "protected": "Original cards are protected."
   },
   "inspectorEdits": {
     "$note": "The toast when typing a name turns Auto-name off.",
