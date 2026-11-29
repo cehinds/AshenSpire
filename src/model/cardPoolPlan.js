@@ -20,6 +20,7 @@
 //     Area odds apply to attacks that are not sweeps (a sweep is always area). Keyword, drawback and area odds are a share of the cards.
 //   - Every random choice comes from the seed, so one seed always plans the same pool.
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
+import { StaminaCostOf } from './chargedCost.js';
 import { GenerateCardWithTarget, SeededRandom, SCHOOLS, CAMPS, CARD_TYPES, RANGES, KEYWORDS, RIDER_EFFECTS } from './cardGenerator.js';
 
 export const RARITIES = Object.freeze(['common', 'uncommon', 'rare']);
@@ -198,7 +199,7 @@ export function MeasurePoolShape(cards, { rankOf, scoring = shippedScoring } = {
     perCamp: count(campOf, CAMPS),
     rarity: percentOf(count((c) => c.rarity, RARITIES), RARITIES),
     rank: percentOf(count((c) => String(rankOf ? rankOf(c) : 0), rankKeys), rankKeys),
-    sp: percentOf(count((c) => String(Math.min(3, Math.max(0, Number(c.staminaCost ?? c.cost) || 0))), COSTS), COSTS),
+    sp: percentOf(count((c) => String(Math.min(3, Math.max(0, Number(StaminaCostOf(c)) || 0))), COSTS), COSTS),
     mp: percentOf(count((c) => String(Math.min(3, Math.max(0, Number(c.manaCost) || 0))), COSTS, cards.filter((c) => campOf(c) !== 'martial')), COSTS), // magic and hybrid cards
     type: percentOf(count(typeOf, CARD_TYPES), CARD_TYPES),
     range: percentOf(Object.fromEntries(RANGES.map((r) => [r, attacks.filter((c) => !tags(c).includes('targeting:area') && rangeOf(c) === r).length])), RANGES),
