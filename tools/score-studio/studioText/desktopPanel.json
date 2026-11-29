@@ -1,0 +1,66 @@
+{
+  "$note": "Words of the Desktop panel, shown only inside the Score Studio desktop app: the menu entry, the dense rows, the update states and the confirmation questions. {tokens} are filled by the panel.",
+  "menu": {
+    "$note": "The Tools menu entry that opens the panel.",
+    "group": "Desktop",
+    "open": "Desktop…"
+  },
+  "panel": {
+    "$note": "The panel heading, its close button and the row names.",
+    "heading": "Desktop",
+    "close": "Close",
+    "versionRow": "Version",
+    "channelRow": "Channel",
+    "updateRow": "Update",
+    "modeRow": "Mode",
+    "repoRow": "Repo folder",
+    "editsRow": "My edits",
+    "versionValue": "{version} · {channel}",
+    "versionHover": "Commit {commit}",
+    "unavailable": "The desktop app did not answer."
+  },
+  "update": {
+    "$note": "The Update row: the status text beside its one button.",
+    "button": "Update",
+    "installerButton": "Get installer",
+    "idle": "Not checked",
+    "checking": "Checking…",
+    "applying": "Updating…",
+    "current": "Up to date",
+    "available": "{channel} {version} available",
+    "shellRequired": "New installer needed",
+    "failed": "Update failed"
+  },
+  "mode": {
+    "$note": "The two modes in the Mode menu.",
+    "workspace": "Workspace",
+    "repo": "Repo"
+  },
+  "repo": {
+    "$note": "The repo folder row and its link button.",
+    "none": "Not linked",
+    "link": "Link"
+  },
+  "copy": {
+    "$note": "The Copy edits to repo button, its hover reason and the result line.",
+    "button": "Copy edits to repo",
+    "noRepo": "Link a repo folder first.",
+    "result": "Copied {copied}, conflicts {conflicts}",
+    "failed": "Copy failed"
+  },
+  "kept": {
+    "$note": "Shown after an update that left edited files alone.",
+    "one": "Kept your 1 edited file",
+    "many": "Kept your {count} edited files"
+  },
+  "confirm": {
+    "$note": "Questions asked in a modal before an action that changes files or reloads the Studio.",
+    "update": "Update to {channel} {version}?",
+    "updateYes": "Update",
+    "mode": "Switch to {mode} mode? The Studio reloads.",
+    "modeYes": "Switch",
+    "copy": "Copy your edits to the repo? Repo files that changed since are skipped.",
+    "copyYes": "Copy",
+    "cancel": "Cancel"
+  }
+}

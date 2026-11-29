@@ -17293,7 +17293,10 @@
         "a rename never overwrites a value already at its target": true,
         "a fight-scope step runs its ops in order and every migrated fight resumes with Ward HP": true,
         "a step with fighter scope never reaches the saved fight root": true,
-        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true
+        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true,
+        "a step that makes a malformed saved fighter valid runs before the shape check": true,
+        "a planted upgrade list in a save is dropped and never reaches the ledger": true,
+        "a reader other than the load door never carries the upgrade list": true
       }
     },
     "tests/save-migration.test.mjs": {
@@ -17437,6 +17440,19 @@
         "copying a virtual class deck makes an editable Custom deck while the class aggregate stays unchanged": true,
         "missing IDs are reported without losing references; invalid/deleted filters match nothing": true,
         "a deck row selects its card and then asks for the properties it promises": true
+      }
+    },
+    "tests/score-studio-desktop-panel.test.mjs": {
+      "category": "tooling",
+      "$note": "The Score Studio Desktop panel's logic: what each bridge answer shows, and the bridge adapter.",
+      "on": true,
+      "tests": {
+        "update row: status text, button and next step for each check result": true,
+        "copy summary: counts on the line, conflicted paths on hover": true,
+        "kept summary: nothing kept shows nothing, else count and paths on hover": true,
+        "version, channel, repo folder and copy button come from getInfo": true,
+        "update confirm names the channel and the new version": true,
+        "bridge adapter: absent in the browser, promise-returning over a fake bridge": true
       }
     },
     "tests/score-studio-editor-dock.test.mjs": {
