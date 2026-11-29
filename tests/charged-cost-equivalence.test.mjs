@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { balance } from '../src/content/balance.js';
 import { contentBundle } from '../src/content/index.js';
 import { cardPlayCosts } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
@@ -15,6 +16,7 @@ import {
 } from '../src/model/gameProfile.js';
 import { createRegistries, resolveCard } from '../src/model/registries.js';
 import { createRunState } from '../src/model/state.js';
+import { compileGameProfiles } from '../tools/game-config.mjs';
 
 const FIXTURE = JSON.parse(readFileSync(
     new URL('./fixtures/charged-cost-equivalence.json', import.meta.url),
@@ -116,6 +118,20 @@ function playedFaces(registries)
         }),
     );
 }
+
+test('the game profiles compile and validate under the switched setting', () =>
+{
+    const shipped = { ...balance.cardCharge };
+    Object.assign(balance.cardCharge, FIXTURE.switched);
+    try
+    {
+        assert.ok(compileGameProfiles());
+    }
+    finally
+    {
+        Object.assign(balance.cardCharge, shipped);
+    }
+});
 
 test('an equivalent charged field resolves and charges every card the same', () =>
 {

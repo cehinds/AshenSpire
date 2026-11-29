@@ -4507,6 +4507,7 @@
       "$note": "Switching the charged field to an equivalent one changes no card in play.",
       "on": true,
       "tests": {
+        "the game profiles compile and validate under the switched setting": true,
         "an equivalent charged field resolves and charges every card the same": true
       }
     },
