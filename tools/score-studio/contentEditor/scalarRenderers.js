@@ -90,7 +90,8 @@ export class BooleanRenderer extends FieldRenderer
             },
         });
         // `default` is what a missing key means, as a category without `on` is on.
-        box.checked = (value ?? field.default) === true;
+        const shown = value ?? field.default;
+        box.checked = shown === true;
         return box;
     }
 }

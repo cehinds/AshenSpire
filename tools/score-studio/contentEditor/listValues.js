@@ -12,10 +12,10 @@ export function IsListValueProvider(name)
     return Object.hasOwn(PROVIDERS, name);
 }
 
-// The values list templates fill from: the entry's own, plus each named provider's.
+// The values list templates fill from: the entry as shown, plus each named provider's.
 export function ListTemplateValues(names, entry)
 {
-    const own = entry.Read();
+    const own = entry.View();
     if (!names?.length)
     {
         return own;

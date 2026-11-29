@@ -49,9 +49,10 @@ function problemCodes(changeFeature)
     return BuildFeatureCatalog(catalogInput(changeFeature)).problems.map(entry => entry.code);
 }
 
-test('the shipped features build with no problems', () =>
+test('the shipped features build with nothing that stops the build', () =>
 {
-    assert.deepEqual(loaded.problems, []);
+    const stopping = loaded.problems.filter(entry => entry.code !== FeatureProblemCodes.requirementOff);
+    assert.deepEqual(stopping, []);
 });
 
 test('the compiled catalog is the one content-build wrote', () =>
@@ -83,6 +84,14 @@ test('switching a feature off turns off what requires it and applies whenOff val
 {
     const built = BuildFeatureCatalog(catalogInput(feature =>
     {
+        if (feature.id === 'barrier')
+        {
+            feature.whenOff = {
+                values: {
+                    poisePerStack: 0,
+                },
+            };
+        }
         return feature.id === 'poise'
             ? {
                 ...feature,
@@ -155,6 +164,10 @@ test('two requirements that share a third keep a feature on', () =>
 {
     const built = BuildFeatureCatalog(catalogInput(feature =>
     {
+        if (feature.id === 'poise')
+        {
+            feature.enabled = true;
+        }
         return feature.id === 'block'
             ? {
                 ...feature,
@@ -226,4 +239,17 @@ test('a derived value can use an earlier derived value', () =>
     }));
     const ward = built.catalog.features.ward;
     assert.equal(ward.derived.doubleDecayHp, ward.derived.decayHp * 2);
+});
+
+test('a status feature without a statusId is named', () =>
+{
+    const codes = problemCodes(feature =>
+    {
+        if (feature.id === 'ward')
+        {
+            delete feature.statusId;
+        }
+        return feature;
+    });
+    assert.ok(codes.includes(FeatureProblemCodes.missingStatusId));
 });

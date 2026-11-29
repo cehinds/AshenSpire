@@ -8,6 +8,10 @@ const BLANK_MISSING = {
     missing: '',
 };
 const FOCUSABLE = '0';
+const WORD_DEFAULT_KEY = 'default';
+const REVEAL_NEAREST = {
+    block: 'nearest',
+};
 
 export class EntryList
 {
@@ -36,9 +40,28 @@ export class EntryList
         }
         return FillTemplate(
             template,
-            ListTemplateValues(this.section.listValues, entry),
+            this.Worded(ListTemplateValues(this.section.listValues, entry)),
             BLANK_MISSING,
         ).trim();
+    }
+
+    // `listWords` shows a key's stored value as a word, such as true as "on"; `default` covers
+    // a missing value or one without its own word.
+    Worded(value)
+    {
+        const words = this.section.listWords;
+        if (!words)
+        {
+            return value;
+        }
+        const worded = {
+            ...value,
+        };
+        for (const [key, byValue] of Object.entries(words))
+        {
+            worded[key] = byValue[String(value?.[key])] ?? byValue[WORD_DEFAULT_KEY];
+        }
+        return worded;
     }
 
     Value(entry)
@@ -108,6 +131,12 @@ export class EntryList
         {
             row.classList.toggle(this.classes.selected, entry === selected);
         }
+    }
+
+    // Scrolls the list just enough to show `entry`, such as one just added at the end.
+    Reveal(entry)
+    {
+        this.rows.get(entry)?.scrollIntoView(REVEAL_NEAREST);
     }
 
     /** Redraws one row's name and value after an edit. */

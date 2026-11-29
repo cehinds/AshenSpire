@@ -131,6 +131,7 @@ class ContentEditor
         ];
         this.panes = {
             list: El('div', { className: classes.list, attributes: { role: LISTBOX_ROLE } }),
+            newBar: El('div', { className: classes.newBar }),
             form,
             scroller: El('div', { className: classes.formPane }, scrollerChildren),
             suggestions: El('div', { attributes: { hidden: '' } }),
@@ -143,6 +144,7 @@ class ContentEditor
     {
         const listPane = El('div', { className: this.classes.listPane }, [
             this.search,
+            this.panes.newBar,
             this.panes.list,
         ]);
         const body = El('div', { className: this.classes.body }, [
@@ -199,6 +201,15 @@ class ContentEditor
         }
     }
 
+    // Where New finds its templates, and the file name ending a new folder entry gets.
+    TemplateSource()
+    {
+        return {
+            ...this.config.templates,
+            extension: this.config.api.listExtension,
+        };
+    }
+
     SectionConfig(sectionId)
     {
         return this.config.sections.find((candidate) => candidate.id === sectionId);
@@ -217,6 +228,7 @@ class ContentEditor
                 panes: this.panes,
                 ui: this.ui,
                 renderers: this.renderers,
+                templateSource: this.TemplateSource(),
                 whereUsed: this.config.whereUsed.panel,
                 setStatus: (text, isError) => this.SetStatus(text, isError),
                 problems: this.problems,
@@ -248,6 +260,8 @@ class ContentEditor
     {
         this.current?.Leave();
         this.current = this.SectionFor(sectionId);
+        // The last section's New row would add to that section, so it goes until this one loads.
+        this.panes.newBar.replaceChildren();
         this.toolbar.ShowSection(sectionId);
         this.search.value = this.current.filterText;
         return this.Run(async () =>

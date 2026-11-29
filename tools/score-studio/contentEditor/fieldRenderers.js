@@ -6,6 +6,8 @@ import { NumberOrTokenRenderer, WordingRenderer } from './formKit/tokenInputs.js
 import { JsonRenderer } from './jsonRenderer.js';
 import { ListRenderer, ObjectsRenderer } from './listRenderers.js';
 import { MapRenderer } from './mapRenderer.js';
+import { FeaturePartsRenderer, FeatureValuesRenderer } from './mechanics/featureLineRenderers.js';
+import { FeatureRulesRenderer } from './mechanics/featureRulesRenderer.js';
 import {
     BooleanRenderer,
     ScalarRenderer,
@@ -22,7 +24,11 @@ const RENDERER_TYPES = {
     objects: ObjectsRenderer,
     map: MapRenderer,
     json: JsonRenderer,
+    featureValues: FeatureValuesRenderer,
+    featureParts: FeaturePartsRenderer,
+    featureRules: FeatureRulesRenderer,
 };
+const keepControl = (control) => control;
 
 // The line under a field that lists its problems; hidden while there are none.
 function problemLine(kit)
@@ -47,8 +53,16 @@ export function CreateFieldRenderers(ui)
     return registry;
 }
 
-/** One labelled form line for a configured field, with its problems listed under it. */
-export function RenderField(registry, ui, field, value, context)
+// One labelled form line for a configured field, with its problems listed under it.
+// `wrapControl` may add to the control's cell, as inherited template fields do.
+export function RenderField(
+    registry,
+    ui,
+    field,
+    value,
+    context,
+    wrapControl = keepControl,
+)
 {
     const control = registry[field.type].Control(field, value, context);
     control.setAttribute(ARIA_LABEL, field.label);
@@ -66,7 +80,7 @@ export function RenderField(registry, ui, field, value, context)
     const className = `${ui.classes.field} ${ui.classes.fieldTypePrefix}${field.type}`;
     return El('div', { className }, [
         label,
-        control,
+        wrapControl(control),
         line,
     ]);
 }

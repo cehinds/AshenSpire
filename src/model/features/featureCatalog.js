@@ -16,9 +16,12 @@ const TOKEN_SCOPES = Object.freeze([
     'values',
     'derived',
 ]);
-const WHOLE_TOKEN = /^\{((?:values|derived)\.[\w.]+)\}$/;
-const ANY_TOKEN = /\{((?:values|derived)\.[\w.]+)\}/g;
+const SWITCH_SCOPE = 'feature';
+const WHOLE_TOKEN = /^\{((?:values|derived|feature)\.[\w.]+)\}$/;
+const ANY_TOKEN = /\{((?:values|derived|feature)\.[\w.]+)\}/g;
 const METHOD_KEY = 'method';
+const STATUS_KIND = 'status';
+const STATUS_ID_KEY = 'statusId';
 const MAX_TEMPLATE_DEPTH = 16;
 
 export const FeatureProblemCodes = Object.freeze({
@@ -38,6 +41,7 @@ export const FeatureProblemCodes = Object.freeze({
     requirementCycle: 'requirementCycle',
     badFormula: 'badFormula',
     placeholderClash: 'placeholderClash',
+    missingStatusId: 'missingStatusId',
 });
 
 function isPlainObject(value)
@@ -108,9 +112,15 @@ function resolveEntry(rawFeature, templates, problems)
     };
 }
 
+// {feature.on} is the feature's own switch, so a part can carry it into an old home.
 function tokenScope(feature)
 {
-    return Object.fromEntries(TOKEN_SCOPES.map(scope => [scope, feature[scope] ?? {}]));
+    return {
+        ...Object.fromEntries(TOKEN_SCOPES.map(scope => [scope, feature[scope] ?? {}])),
+        [SWITCH_SCOPE]: {
+            on: feature.on === true,
+        },
+    };
 }
 
 function fillString(text, scope, onMissing)
@@ -357,6 +367,14 @@ function checkRules(feature, catalog, problems)
     }
 }
 
+function checkStatusId(feature, problems)
+{
+    if (feature.kind === STATUS_KIND && !feature[STATUS_ID_KEY])
+    {
+        problems.push(problem(feature.id, STATUS_ID_KEY, FeatureProblemCodes.missingStatusId));
+    }
+}
+
 function checkFields(feature, problems)
 {
     for (const path of Object.keys(feature.fields ?? {}))
@@ -411,6 +429,7 @@ export function BuildFeatureCatalog({ parent, templates, methods, features: rawF
         const filled = fillFeature({ ...feature, on }, problems);
         checkRules(filled, catalog, problems);
         checkFields(filled, problems);
+        checkStatusId(filled, problems);
         catalog.features[featureId] = filled;
     }
     return {
