@@ -8,6 +8,7 @@ import {
   TemplateNameProblem,
   TemplateIdFor,
   SaveCardAsTemplate,
+  TEMPLATE_NAME_LIMIT,
   RenameTemplate,
   DeleteTemplate,
   CardFromTemplate,
@@ -514,4 +515,13 @@ test('a stored file that fails the checks is held whole: none load, Save writes 
   assert.equal(toasts.length, 2, 'Save as template is refused while the file is held');
   assert.equal(ui.restoreDraft([keptTemplate]), false);
   assert.deepEqual(ui.saveFile.read().templates, stored);
+});
+
+test('a numbered import name stays within the name limit', () =>
+{
+  const longName = 'L'.repeat(TEMPLATE_NAME_LIMIT);
+  const existing = SaveCardAsTemplate([], sourceCard(), { name: longName }).templates;
+  const { added } = MergeImportedTemplates(existing, existing);
+  assert.equal(added[0].name.length, TEMPLATE_NAME_LIMIT);
+  assert.match(added[0].name, / 2$/);
 });

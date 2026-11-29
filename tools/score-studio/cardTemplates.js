@@ -299,7 +299,9 @@ function freeName(name, usedKeys)
   }
   for (let number = FIRST_DUPLICATE_NUMBER; ; number++)
   {
-    const candidate = `${name} ${number}`;
+    const suffix = ` ${number}`;
+    const base = name.slice(0, TEMPLATE_NAME_LIMIT - suffix.length).trimEnd();
+    const candidate = `${base}${suffix}`;
     if (!usedKeys.has(nameKey(candidate)))
     {
       return candidate;
@@ -531,7 +533,7 @@ export function ParseTemplateFile(raw, { checkCard = null } = {})
 }
 
 /** Adds imported templates to `existing`: each gets a fresh id, and a used name gets a number
- *  ("Heavy blow 2"). Returns `{ templates, added }`; the inputs are not changed. */
+ *  ("Heavy blow 2") cut to the name limit. Returns `{ templates, added }`; inputs stay as they are. */
 export function MergeImportedTemplates(existing, imported)
 {
   const next = (existing || []).map(clone);
