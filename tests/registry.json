@@ -8506,7 +8506,8 @@
         "Core prevention intent forecast: ${forecast.id}": true,
         "Core prevention Counter forecast: ${forecast.id}": true,
         "Core Counter answers landed contacts only: ${counterCase.id}": true,
-        "Invulnerability tooltip follows the shipped spend setting": true,
+        "Core Counter forecast follows answerEvadedHits: ${forecastCase.id}": true,
+        "${status} tooltip follows the shipped spend setting": true,
         "Core prevention live: ${plantCase.id}": true,
         "Core prevention preview (${name}): ${plantCase.id}": true
       }
@@ -17320,7 +17321,10 @@
         "a rename never overwrites a value already at its target": true,
         "a fight-scope step runs its ops in order and every migrated fight resumes with Ward HP": true,
         "a step with fighter scope never reaches the saved fight root": true,
-        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true
+        "a saved fight with old Ward routing steps up, plays a turn and re-saves stamped": true,
+        "a step that makes a malformed saved fighter valid runs before the shape check": true,
+        "a planted upgrade list in a save is dropped and never reaches the ledger": true,
+        "a reader other than the load door never carries the upgrade list": true
       }
     },
     "tests/save-migration.test.mjs": {
