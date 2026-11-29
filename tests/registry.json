@@ -11060,6 +11060,7 @@
         "a burst names the resistance status it leaves, and that status resists it": true,
         "build-up statuses save their meter, not stacks": true,
         "member rules read as plain sentences with no token or problem left": true,
+        "a status with no feature file is worded by its status row name": true,
         "Score Studio has a Mechanics section for the family folder": true
       }
     },

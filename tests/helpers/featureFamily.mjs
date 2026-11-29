@@ -26,6 +26,7 @@ const TEXT_ENCODING = 'utf8';
 const loaded = LoadFeatureCatalog(SOURCE_DIR);
 
 export const catalog = loaded.catalog;
+export const statusNames = loaded.statusNames;
 
 export function ReadSource(name)
 {
@@ -104,7 +105,7 @@ export function AssertRulesRead(family, memberIds)
 {
     for (const feature of FamilyFeatures(family))
     {
-        const sentences = RuleSentences(catalog, feature);
+        const sentences = RuleSentences(catalog, feature, statusNames);
         assert.ok(sentences.length > 0, feature.id);
         for (const sentence of sentences)
         {
@@ -115,10 +116,10 @@ export function AssertRulesRead(family, memberIds)
     assert.deepEqual(problems, []);
 }
 
-export function FirstRuleSentence(featureId)
+// The rule lines of feature `featureId`, worded as the guides and Studio word them.
+export function RuleLines(featureId)
 {
-    const [sentence] = RuleSentences(catalog, catalog.features[featureId]);
-    return sentence;
+    return RuleSentences(catalog, catalog.features[featureId], statusNames);
 }
 
 export function AssertStudioSection(family)

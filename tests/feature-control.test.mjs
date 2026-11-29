@@ -1,5 +1,6 @@
 // Control statuses live in content/source/features/control/.
-// Their status rows and Core element numbers are placeholders the content build fills from the files.
+// Their status rows and Core element numbers are placeholders the content build fills from
+// the files.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ReadComposedSource } from '../tools/lib/featureSources.mjs';
@@ -16,7 +17,7 @@ import {
     catalog,
     ComposedRow,
     CORE_FILE,
-    FirstRuleSentence,
+    RuleLines,
     SOURCE_DIR,
 } from './helpers/featureFamily.mjs';
 
@@ -45,6 +46,8 @@ const LIGHTNING_HIT = Object.freeze({
 const CHILL_STAGE = 'element-chill';
 const SHOCK_STAGE = 'element-shock';
 const ELEMENT_STREAM = 'elements';
+const SHOCK_FADE_WORDS = 'then lose Shock by the shared decay amount';
+const FREEZE_TURN_WORDS = "lose all Freeze, then an enemy loses this turn's action";
 const stageReaders = {
     stacksOf: (entity, id) => entity?.statuses?.[id]?.stacks ?? 0,
     hasTag: () => false,
@@ -164,11 +167,15 @@ test('Chill and Shock values reach the turn start', () =>
 test('member rules read as plain sentences with no token or problem left', () =>
 {
     AssertRulesRead(FAMILY, MEMBER_IDS);
-    assert.match(FirstRuleSentence('shock'), /one roll at 5% per stack: .* then lose Shock by the/);
-    assert.match(FirstRuleSentence('freeze'), /lose all Freeze, then an enemy loses this turn's action/);
+    const [shockTurn] = RuleLines('shock');
+    const chance = values('shock').actionLossChancePerStack;
+    assert.ok(shockTurn.includes(`one roll at ${chance}% per stack`), shockTurn);
+    assert.ok(shockTurn.includes(SHOCK_FADE_WORDS), shockTurn);
+    const [freezeTurn] = RuleLines('freeze');
+    assert.ok(freezeTurn.includes(FREEZE_TURN_WORDS), freezeTurn);
 });
 
-// A run's custom Core decay amount must still reach Shock and Chill, so no member pins its own loss.
+// A run's custom Core decay must still reach Shock and Chill, so no member pins its own loss.
 test('members fade by the shared decay amount, not a pinned loss', () =>
 {
     const losses = TurnStartStackLosses(catalog);
@@ -178,7 +185,8 @@ test('members fade by the shared decay amount, not a pinned loss', () =>
     }
     for (const id of FADING_IDS)
     {
-        const methods = catalog.features[id].rules.flatMap(rule => rule.do).map(step => step.method);
+        const steps = catalog.features[id].rules.flatMap(rule => rule.do);
+        const methods = steps.map(step => step.method);
         assert.ok(methods.includes(FADE_METHOD), id);
     }
 });

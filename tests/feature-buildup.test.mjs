@@ -11,7 +11,8 @@ import {
     AssertRulesRead,
     AssertStudioSection,
     catalog,
-    FirstRuleSentence,
+    ComposedRow,
+    RuleLines,
 } from './helpers/featureFamily.mjs';
 
 const FAMILY = 'buildup';
@@ -37,6 +38,17 @@ const BURST_VALUE_KEYS = Object.freeze([
 ]);
 const BUILDUP_FIELD = 'buildup';
 const BUILDUP_SAVED_AT = 'statuses.{statusId}.meter.value';
+const LINE_JOIN = ' ';
+const EXPOSED_STATUSES = Object.freeze([
+    [
+        'frost',
+        'frostExposed',
+    ],
+    [
+        'insanity',
+        'insanityExposed',
+    ],
+]);
 const registries = createRegistries(contentBundle);
 
 function engineRow(statusId)
@@ -116,8 +128,22 @@ test('build-up statuses save their meter, not stacks', () =>
 test('member rules read as plain sentences with no token or problem left', () =>
 {
     AssertRulesRead(FAMILY, MEMBER_IDS);
-    assert.match(FirstRuleSentence('bleed'), /at 7 it bursts and drops back to zero/);
-    assert.match(FirstRuleSentence('frostResist'), /50% of each Frost it gains is blocked/);
+    const [bleedFill] = RuleLines('bleed');
+    assert.ok(bleedFill.includes(`at ${valuesOf('bleed').threshold} it bursts`), bleedFill);
+    const [frostResist] = RuleLines('frostResist');
+    const blocked = `${valuesOf('frostResist').resistPercent}% of each Frost it gains`;
+    assert.ok(frostResist.includes(blocked), frostResist);
+});
+
+// Frost-Exposed and Unraveled have no feature file, so the rules word them by their row names.
+test('a status with no feature file is worded by its status row name', () =>
+{
+    for (const [featureId, statusId] of EXPOSED_STATUSES)
+    {
+        const burst = RuleLines(featureId).join(LINE_JOIN);
+        assert.ok(burst.includes(ComposedRow(statusId).name), featureId);
+        assert.ok(!burst.includes(statusId), featureId);
+    }
 });
 
 test('Score Studio has a Mechanics section for the family folder', () =>
