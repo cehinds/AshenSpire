@@ -15,17 +15,22 @@
       "rarity": "The rarity of that override."
     }
   },
-  "targetRank": 3,
-  "desktopMinWidth": 650,
-  "desktopMaxDialogHeight": 640,
-  "geometryTolerance": 1,
-  "studioReadyTimeoutMs": 120000,
-  "$note": {
-    "targetRank": "The rank the rebalance asks for; the target CP is the first CP of that rank band.",
-    "desktopMinWidth": "Viewports wider than this are desktop and get the dialog height check.",
-    "desktopMaxDialogHeight": "The tallest the rebalance dialog may be on desktop, so no blank filler sits below the cards.",
-    "geometryTolerance": "Pixels of rounding allowed where the dialog's header, body and footer meet.",
-    "studioReadyTimeoutMs": "How long the first card tile may take to appear after the Studio page opens."
+  "run": {
+    "targetRank": 3,
+    "desktopMinWidth": 650,
+    "desktopMaxDialogHeight": 640,
+    "geometryTolerance": 1,
+    "studioReadyTimeoutMs": 120000,
+    "zeroCost": "0",
+    "itemsContentType": "items",
+    "currentScope": "current",
+    "$note": {
+      "targetRank": "The rank the rebalance asks for; the target CP is the first CP of that rank band.",
+      "desktopMinWidth": "Viewports wider than this are desktop and get the dialog height check.",
+      "desktopMaxDialogHeight": "The tallest the rebalance dialog may be on desktop, so no blank filler sits below the cards.",
+      "geometryTolerance": "Pixels of rounding allowed where the dialog's header, body and footer meet.",
+      "studioReadyTimeoutMs": "How long the first card tile may take to appear after the Studio page opens."
+    }
   },
   "viewports": [
     {
@@ -59,7 +64,7 @@
     "componentCatalog": "docs/component-catalog.html"
   },
   "cards": {
-    "$note": "Two custom attack cards seeded into the draft; the second differs only in id and name.",
+    "$note": "Two custom attack cards seeded into the draft; the second differs only in id and name. The base card costs nothing in energy, stamina or mana.",
     "ids": [
       "subclass.qa.compact-a",
       "subclass.qa.compact-b"
@@ -100,12 +105,7 @@
         }
       ],
       "_custom": true,
-      "_autoName": false,
-      "$note": {
-        "cost": "No energy cost.",
-        "staminaCost": "No stamina cost.",
-        "manaCost": "No mana cost."
-      }
+      "_autoName": false
     }
   },
   "catalog": {
@@ -121,9 +121,6 @@
       "cardCount": "How many cards the generated catalog holds; a delete leaves one fewer."
     }
   },
-  "zeroCost": "0",
-  "itemsContentType": "items",
-  "currentScope": "current",
   "selectors": {
     "$note": "Page selectors; {id} is replaced by a card id.",
     "cardTile": "[data-card-id=\"{id}\"]",

@@ -62,7 +62,7 @@ function cpPattern(cp)
 }
 
 // Browser plugin not available; use private Playwright contexts with shipped weights.
-const targetRank = fixture.targetRank;
+const targetRank = fixture.run.targetRank;
 const targetCp = (targetRank - 1) * scoring.rank.width + 1;
 const evidence = await mkdtemp(join(tmpdir(), fixture.browser.evidencePrefix));
 const server = await serve(
@@ -116,7 +116,7 @@ async function openSeededStudio(viewport, errors)
     await seedDraft(page);
     await page.goto(`${server.url}${fixture.pages.studio}`, { waitUntil: 'domcontentloaded' });
     await page.locator(cardSelector('cardTile', cards[0].id))
-        .waitFor({ timeout: fixture.studioReadyTimeoutMs });
+        .waitFor({ timeout: fixture.run.studioReadyTimeoutMs });
     return page;
 }
 
@@ -156,8 +156,8 @@ async function setTargetAndPreview(page)
     await page.locator(selectors.targetRank).selectOption(String(targetRank));
     await page.locator(selectors.targetCp).fill(String(targetCp));
     await page.locator(selectors.costsSummary).click();
-    await page.locator(selectors.staminaCost).fill(fixture.zeroCost);
-    await page.locator(selectors.manaCost).fill(fixture.zeroCost);
+    await page.locator(selectors.staminaCost).fill(fixture.run.zeroCost);
+    await page.locator(selectors.manaCost).fill(fixture.run.zeroCost);
     await page.locator(selectors.costsSummary).click();
     await page.locator(selectors.generateNames).check();
     await page.locator(selectors.preview).click();
@@ -238,7 +238,7 @@ function measureDialog(names)
 
 function checkDialogFits(geometry, viewport)
 {
-    const tolerance = fixture.geometryTolerance;
+    const tolerance = fixture.run.geometryTolerance;
     assert.equal(geometry.overflow, false);
     assert.ok(
         geometry.header.bottom <= geometry.body.y + tolerance
@@ -249,10 +249,10 @@ function checkDialogFits(geometry, viewport)
         geometry.summary.y >= geometry.body.y && geometry.summary.y < geometry.footer.y,
         'actual changes visible in first modal viewport',
     );
-    if (viewport.width > fixture.desktopMinWidth)
+    if (viewport.width > fixture.run.desktopMinWidth)
     {
         assert.ok(
-            geometry.dialog.height <= fixture.desktopMaxDialogHeight,
+            geometry.dialog.height <= fixture.run.desktopMaxDialogHeight,
             'desktop avoids blank filler below full cards',
         );
     }
@@ -324,10 +324,10 @@ async function checkTwoCardNavigation(page)
 
 async function checkItemRebalance(page)
 {
-    await page.locator(selectors.galleryContentType).selectOption(fixture.itemsContentType);
+    await page.locator(selectors.galleryContentType).selectOption(fixture.run.itemsContentType);
     await page.locator(selectors.quickBalanceItems).click();
     await page.locator(selectors.rebalanceModal).waitFor();
-    await page.locator(selectors.scope).selectOption(fixture.currentScope);
+    await page.locator(selectors.scope).selectOption(fixture.run.currentScope);
     const nextCard = page.locator(selectors.nextCard);
     assert.equal(await nextCard.getAttribute('aria-label'), 'Next item');
     assert.equal(await nextCard.getAttribute('title'), 'Next item');
@@ -365,7 +365,7 @@ async function loadGeneratedCatalog(page, catalog)
     await page.goto(`${server.url}${fixture.pages.studio}`);
     await page.locator(selectors.anyCardTile)
         .first()
-        .waitFor({ timeout: fixture.studioReadyTimeoutMs });
+        .waitFor({ timeout: fixture.run.studioReadyTimeoutMs });
     await page.locator(selectors.subclassCatalogInput).setInputFiles(
         {
             name: fileName,
