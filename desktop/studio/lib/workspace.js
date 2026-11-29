@@ -1,0 +1,175 @@
+'use strict';
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const HASH_ALGORITHM = 'sha256';
+const PARENT_SEGMENT = '..';
+
+function FilesOf(fileList)
+{
+  return fileList && fileList.files ? fileList.files : fileList || {};
+}
+
+function HashFile(filePath)
+{
+  try
+  {
+    const content = fs.readFileSync(filePath);
+    return crypto.createHash(HASH_ALGORITHM).update(content).digest('hex');
+  }
+  catch
+  {
+    return '';
+  }
+}
+
+function IsIgnored(relativePath, ignore)
+{
+  return (ignore || []).some((prefix) => relativePath.startsWith(prefix));
+}
+
+function IsSafePath(relativePath)
+{
+  const segments = relativePath.split('/');
+  return !path.isAbsolute(relativePath) && !segments.includes(PARENT_SEGMENT);
+}
+
+function IsManaged(relativePath, ignore)
+{
+  return IsSafePath(relativePath) && !IsIgnored(relativePath, ignore);
+}
+
+function CopyInto(sourceFile, targetFile)
+{
+  fs.mkdirSync(path.dirname(targetFile), { recursive: true });
+  fs.copyFileSync(sourceFile, targetFile);
+}
+
+function SeedWorkspace(snapshotDir, fileList, workspaceDir)
+{
+  const copied = [];
+  Object.keys(FilesOf(fileList)).filter(IsSafePath).forEach((relativePath) =>
+  {
+    CopyInto(path.join(snapshotDir, relativePath), path.join(workspaceDir, relativePath));
+    copied.push(relativePath);
+  });
+  return copied;
+}
+
+function MergeRemoved(context, relativePath)
+{
+  const workspaceFile = path.join(context.workspaceDir, relativePath);
+  const workspaceHash = HashFile(workspaceFile);
+  if (!workspaceHash)
+  {
+    return;
+  }
+  if (workspaceHash === context.oldFiles[relativePath])
+  {
+    fs.rmSync(workspaceFile, { force: true });
+    context.result.deleted.push(relativePath);
+    return;
+  }
+  context.result.kept.push(relativePath);
+}
+
+function MergePresent(context, relativePath)
+{
+  const workspaceFile = path.join(context.workspaceDir, relativePath);
+  const sourceFile = path.join(context.newSnapshotDir, relativePath);
+  const workspaceHash = HashFile(workspaceFile);
+  if (!workspaceHash)
+  {
+    CopyInto(sourceFile, workspaceFile);
+    context.result.added.push(relativePath);
+    return;
+  }
+  if (workspaceHash === context.newFiles[relativePath])
+  {
+    return;
+  }
+  if (workspaceHash === context.oldFiles[relativePath])
+  {
+    CopyInto(sourceFile, workspaceFile);
+    context.result.replaced.push(relativePath);
+    return;
+  }
+  context.result.kept.push(relativePath);
+}
+
+function MergeSnapshot(options)
+{
+  const oldFiles = FilesOf(options.oldFiles);
+  const newFiles = FilesOf(options.newFiles);
+  const result =
+  {
+    replaced: [],
+    added: [],
+    kept: [],
+    deleted: [],
+  };
+  const context = { ...options, oldFiles, newFiles, result };
+  const paths = new Set([...Object.keys(oldFiles), ...Object.keys(newFiles)]);
+  paths.forEach((relativePath) =>
+  {
+    if (!IsManaged(relativePath, options.ignore))
+    {
+      return;
+    }
+    const merge = relativePath in newFiles ? MergePresent : MergeRemoved;
+    merge(context, relativePath);
+  });
+  return result;
+}
+
+function ChangedFiles(workspaceDir, baseFiles, ignore)
+{
+  const files = FilesOf(baseFiles);
+  return Object.keys(files).filter((relativePath) =>
+  {
+    if (!IsManaged(relativePath, ignore))
+    {
+      return false;
+    }
+    const workspaceHash = HashFile(path.join(workspaceDir, relativePath));
+    return workspaceHash !== '' && workspaceHash !== files[relativePath];
+  });
+}
+
+function CopyEditsToRepo(options)
+{
+  const { workspaceDir, repoDir, baseFiles, ignore } = options;
+  const files = FilesOf(baseFiles);
+  const result = { copied: [], conflicts: [] };
+  ChangedFiles(workspaceDir, files, ignore).forEach((relativePath) =>
+  {
+    const workspaceFile = path.join(workspaceDir, relativePath);
+    const repoFile = path.join(repoDir, relativePath);
+    const repoHash = HashFile(repoFile);
+    const repoChanged = repoHash !== '' && repoHash !== files[relativePath];
+    if (repoChanged && repoHash !== HashFile(workspaceFile))
+    {
+      result.conflicts.push(relativePath);
+      return;
+    }
+    CopyInto(workspaceFile, repoFile);
+    result.copied.push(relativePath);
+  });
+  return result;
+}
+
+function IsRepoFolder(dir, markers)
+{
+  return (markers || []).every((marker) => fs.existsSync(path.join(dir, marker)));
+}
+
+module.exports = {
+  ChangedFiles,
+  CopyEditsToRepo,
+  HashFile,
+  IsRepoFolder,
+  MergeSnapshot,
+  SeedWorkspace,
+};
