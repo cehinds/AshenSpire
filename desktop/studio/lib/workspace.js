@@ -6,6 +6,10 @@ const path = require('node:path');
 
 const HASH_ALGORITHM = 'sha256';
 const PARENT_SEGMENT = '..';
+const EMPTY_SEGMENT = '';
+const BACKSLASH = '\\';
+const PATH_SEPARATOR = '/';
+const DRIVE_PATTERN = /^[A-Za-z]:/;
 
 function FilesOf(fileList)
 {
@@ -30,10 +34,19 @@ function IsIgnored(relativePath, ignore)
   return (ignore || []).some((prefix) => relativePath.startsWith(prefix));
 }
 
+// A snapshot path is relative, uses only `/`, and has no empty or `..` segment.
 function IsSafePath(relativePath)
 {
-  const segments = relativePath.split('/');
-  return !path.isAbsolute(relativePath) && !segments.includes(PARENT_SEGMENT);
+  if (typeof relativePath !== 'string' || relativePath.includes(BACKSLASH))
+  {
+    return false;
+  }
+  if (path.isAbsolute(relativePath) || DRIVE_PATTERN.test(relativePath))
+  {
+    return false;
+  }
+  const segments = relativePath.split(PATH_SEPARATOR);
+  return !segments.includes(PARENT_SEGMENT) && !segments.includes(EMPTY_SEGMENT);
 }
 
 function IsManaged(relativePath, ignore)
@@ -200,6 +213,7 @@ module.exports = {
   CopyEditsToRepo,
   HashFile,
   IsRepoFolder,
+  IsSafePath,
   ListSnapshotFiles,
   MergeSnapshot,
   SeedWorkspace,

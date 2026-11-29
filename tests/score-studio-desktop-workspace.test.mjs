@@ -129,6 +129,24 @@ test('MergeSnapshot skips paths that climb out of the workspace', () =>
   assert.equal(existsSync(join(workspaceDir, '..', 'escape.txt')), false);
 });
 
+const UNSAFE_PATHS = [
+  '..\\escape.txt',
+  'a\\b.txt',
+  '/abs/file.txt',
+  'C:/Windows/file.txt',
+  'C:file.txt',
+  'a//b.txt',
+  'a/../b.txt',
+  'a/b/',
+  '',
+];
+
+test('IsSafePath rejects backslashes, absolute paths, empty segments and ..', () =>
+{
+  UNSAFE_PATHS.forEach((unsafe) => assert.equal(Workspace.IsSafePath(unsafe), false, unsafe));
+  assert.equal(Workspace.IsSafePath('content/source/a.json'), true);
+});
+
 test('SeedWorkspace copies every listed file', () =>
 {
   const workspaceDir = NewDir('ws');
