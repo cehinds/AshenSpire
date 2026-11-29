@@ -40,6 +40,45 @@
       "failing": [
         "tests/fixtures/checkers/cards.json › fixture.twoEffects"
       ]
+    },
+    {
+      "name": "balanceBands passes every class, report only or inside a fixture band",
+      "check": "balanceBands",
+      "configs": {
+        "classes": "content/source/classes.json"
+      },
+      "criteria": {
+        "seeds": 1,
+        "timeoutSeconds": 300,
+        "bands": {
+          "reaver": [
+            0,
+            100
+          ]
+        }
+      },
+      "failing": []
+    },
+    {
+      "name": "balanceBands reports a class outside a planted fixture band",
+      "$note": "One run per class gives a rate of 0% or 100%, so the planted 1-99% band can never hold it.",
+      "check": "balanceBands",
+      "configs": {
+        "classes": "content/source/classes.json"
+      },
+      "criteria": {
+        "seeds": 1,
+        "timeoutSeconds": 300,
+        "bands": {
+          "reaver": [
+            1,
+            99
+          ]
+        }
+      },
+      "failing": [
+        "reaver"
+      ]
     }
   ],
   "runner": {
