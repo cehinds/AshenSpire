@@ -622,5 +622,3 @@ build/score-studio-desktop/
 # Score Studio temp drafts (SS-003); never committed.
 .studio-temp/
 
-# Score Studio desktop builds (desktop/studio/README.md)
-build/score-studio-desktop/
