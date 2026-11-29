@@ -1,6 +1,4 @@
-// The feature runner (src/model/features/featureRunner.js): a family on the runner rebuilds its
-// statuses from its rules alone, seeded fights play the same, and a JSON-only rule edit changes
-// play.
+// The feature runner: rules alone rebuild a family, play matches, JSON-only rule edits matter.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -286,7 +284,7 @@ for (const edit of CASES.ruleEdits)
     });
 }
 
-test('every compiling method writes a hook or a named field', () =>
+test('every compiling method writes one hook, condition or named field', () =>
 {
     for (const [name, method] of Object.entries(featureCatalog.methods.methods))
     {
@@ -295,10 +293,29 @@ test('every compiling method writes a hook or a named field', () =>
         {
             continue;
         }
-        const writesHook = typeof compiles.hook?.op === 'string';
-        const writesField = typeof compiles.field === 'string' && Object.hasOwn(compiles, 'value');
-        assert.ok(writesHook !== writesField, `${name} compiles to exactly one hook or field`);
+        const writes = [
+            typeof compiles.hook?.op === 'string',
+            typeof compiles.if?.p === 'string',
+            typeof compiles.field === 'string' && Object.hasOwn(compiles, 'value'),
+        ];
+        assert.equal(
+            writes.filter(Boolean).length,
+            1,
+            `${name} compiles to exactly one thing`,
+        );
     }
+});
+
+test('condition steps make their rule hook conditional, joined under conditionAll', () =>
+{
+    const condition = CASES.conditionCase;
+    const catalog = structuredClone(featureCatalog);
+    Object.assign(catalog.methods.methods, condition.methods);
+    const feature = {
+        ...catalog.features[condition.feature],
+        rules: [condition.rule],
+    };
+    assert.deepEqual(CompileRuleFields(feature, catalog).hooks, [condition.expectedHook]);
 });
 
 test('a family switched on with a hand-written runner field is a blocking mistake', () =>

@@ -98,5 +98,65 @@
     "feature": "regen",
     "field": "decay",
     "value": "perTurnEnd"
+  },
+  "conditionCase": {
+    "feature": "burn",
+    "methods": {
+      "whileHeldTest": {
+        "compiles": {
+          "if": {
+            "p": "hasStatus",
+            "status": "{statusId}"
+          }
+        }
+      },
+      "whenTargetTest": {
+        "compiles": {
+          "if": {
+            "p": "eventTargetIsOwner"
+          }
+        }
+      }
+    },
+    "rule": {
+      "on": "cardPlayed",
+      "do": [
+        {
+          "method": "whileHeldTest"
+        },
+        {
+          "method": "loseHpPerStack"
+        },
+        {
+          "method": "whenTargetTest"
+        }
+      ]
+    },
+    "expectedHook": {
+      "on": "cardPlayed",
+      "do": [
+        {
+          "op": "loseHp",
+          "target": "owner",
+          "amount": {
+            "f": "stacks",
+            "status": "burn",
+            "of": "owner"
+          }
+        }
+      ],
+      "if": {
+        "p": "all",
+        "preds": [
+          {
+            "p": "hasStatus",
+            "status": "burn"
+          },
+          {
+            "p": "eventTargetIsOwner"
+          }
+        ]
+      }
+    }
   }
 }
