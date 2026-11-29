@@ -205,5 +205,28 @@
     "scalarTip": "Scalar: use the value as a multiplier of the card's positive score",
     "surcharge": "Surch.",
     "surchargeTip": "Surcharge: apply this CP surcharge"
+  },
+  "staging": {
+    "$note": "The Apply count, the toasts after Apply, Discard and staging a whole file, and the blocked Accept tooltip.",
+    "applyCount": "Apply ({count})",
+    "cannotApply": "Cannot apply: {error}",
+    "applied": "Applied {count} weight change(s). {shifted} card(s) now differ in rank from the game.",
+    "discarded": "Discarded staged weight edits",
+    "staged": "Staged {source}: {count} change(s). Review, then Apply.",
+    "applyFirst": "Apply or discard the staged edits first"
+  },
+  "ranks": {
+    "$note": "The rank-shift lists, the Accept new ranks pin line and its validation and done toasts.",
+    "changesOne": "1 card changes rank",
+    "changesMany": "{count} cards change rank",
+    "more": "+{count} more",
+    "shift": "{before} → {now}",
+    "itemName": "[{kind}] {name}",
+    "noPins": "No card has a pinned rank to clear.",
+    "pins": "Clears the pinned rank on {count} card(s): {names}",
+    "pinsMore": "Clears the pinned rank on {count} card(s): {names}, ...",
+    "nameSeparator": ", ",
+    "validationFailed": "Validation failed: {error}",
+    "accepted": "{count} card(s) took their new rank in the game"
   }
 }

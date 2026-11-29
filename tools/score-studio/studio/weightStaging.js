@@ -1,11 +1,7 @@
 // Staged weight edits (owner, 2026-11-23): they change only the pending copy, so nothing rescores
 // or redraws until Apply. Apply is one undo step; Discard drops the pending copy.
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
-import {
-    MergePendingScoring,
-    RefreshRestoredNaming,
-    ScoringDiffPaths,
-} from '../weightsStaging.js';
+import { MergePendingScoring, RefreshRestoredNaming, ScoringDiffPaths } from '../weightsStaging.js';
 import { MergeNameSets, SplitSavedConfig } from '../nameSets.js';
 import { state } from './studioState.js';
 import { Clone } from './studioCore.js';
@@ -16,13 +12,22 @@ import { RenderNameSetsList, StoreNameSets } from './nameSetsUi.js';
 import { ComputeShiftCount } from './cardGallery.js';
 import { SyncAllViews } from './views.js';
 import { RenderWeights } from './weightsPanel.js';
+import { StudioText } from '../studioText.js';
 
 const APPLY_BUTTON_ID = 'btn-weights-apply';
 const DISCARD_BUTTON_ID = 'btn-weights-discard';
 const ACCEPT_RANKS_BUTTON_ID = 'btn-weights-accept-ranks';
 const WEIGHTS_TAB_SELECTOR = '.studio-tab[data-tab="weights"]';
-const ACCEPT_BLOCKED_TITLE = 'Apply or discard the staged edits first';
-const ACCEPT_READY_TITLE = 'Write the applied weights to the game so every card takes its new rank';
+const StagingText = Object.freeze({
+    apply: 'weightsTab.actions.apply',
+    applyCount: 'weightsTab.staging.applyCount',
+    cannotApply: 'weightsTab.staging.cannotApply',
+    applied: 'weightsTab.staging.applied',
+    discarded: 'weightsTab.staging.discarded',
+    staged: 'weightsTab.staging.staged',
+    acceptBlocked: 'weightsTab.staging.applyFirst',
+    acceptReady: 'weightsTab.actions.acceptRanksTip',
+});
 
 // Runs fn with state.scoring swapped for another config, so the Weights rows' setters write
 // into it.
@@ -91,7 +96,7 @@ export function ApplyPendingWeights()
     const errors = ValidateScoringConfig(staged);
     if (errors.length)
     {
-        Toast(`Cannot apply: ${errors[0]}`);
+        Toast(StudioText(StagingText.cannotApply, { error: errors[0] }));
         return;
     }
     PushHistory();
@@ -100,9 +105,10 @@ export function ApplyPendingWeights()
     SyncAllViews();
     SaveDraft();
     const shifted = ComputeShiftCount();
-    Toast(
-        `Applied ${count} weight change(s). ${shifted} card(s) now differ in rank from the game.`,
-    );
+    Toast(StudioText(StagingText.applied, {
+        count,
+        shifted,
+    }));
 }
 
 export function DiscardPendingWeights()
@@ -114,7 +120,7 @@ export function DiscardPendingWeights()
     ClearPendingWeights();
     RenderWeights({ shifts: false });
     SaveDraft({ autoName: false });
-    Toast('Discarded staged weight edits');
+    Toast(StudioText(StagingText.discarded));
 }
 
 // Stages a whole scoring config (an imported file or the saved config) for review; Apply makes it
@@ -142,7 +148,10 @@ export function StageWholeScoring(incoming, sourceName)
     document.querySelector(WEIGHTS_TAB_SELECTOR)?.click();
     RenderWeights({ shifts: false });
     SaveDraft({ autoName: false });
-    Toast(`Staged ${sourceName}: ${PendingWeightCount()} change(s). Review, then Apply.`);
+    Toast(StudioText(StagingText.staged, {
+        source: sourceName,
+        count: PendingWeightCount(),
+    }));
 }
 
 export function UpdateWeightsToolbar()
@@ -154,14 +163,14 @@ export function UpdateWeightsToolbar()
     }
     const count = PendingWeightCount();
     apply.textContent = count
-        ? `Apply (${count})`
-        : 'Apply';
+        ? StudioText(StagingText.applyCount, { count })
+        : StudioText(StagingText.apply);
     apply.disabled = count === 0;
     document.getElementById(DISCARD_BUTTON_ID).disabled = !state.pendingScoring;
     const accept = document.getElementById(ACCEPT_RANKS_BUTTON_ID);
     accept.disabled = count > 0;
     accept.title = count > 0
-        ? ACCEPT_BLOCKED_TITLE
-        : ACCEPT_READY_TITLE;
+        ? StudioText(StagingText.acceptBlocked)
+        : StudioText(StagingText.acceptReady);
     RefreshDirtyStatus();
 }

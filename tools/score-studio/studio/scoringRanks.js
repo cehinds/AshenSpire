@@ -1,11 +1,6 @@
 // Card and item ranks against the repo baseline: the rank-shift lists, stale rank pins, and
 // Accept new ranks, which clears those pins and writes the applied weights to the game.
-import {
-    CombatPower,
-    RankName,
-    RankOf,
-    ScoreCard,
-} from '../../../src/model/combatPower.js';
+import { CombatPower, RankName, RankOf, ScoreCard } from '../../../src/model/combatPower.js';
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import { HasRankPin, WithoutRankPin } from '../weightsStaging.js';
 import { scoreItemEntry } from '../itemStudio.js';
@@ -18,11 +13,32 @@ import { CardDefToFace, ScoreCardEntry } from './cardModel.js';
 import { SyncAllViews } from './views.js';
 import { PendingWeightCount } from './weightStaging.js';
 import { GAME_SCORING_PATH, WriteScoringToGame } from './scoringPersistence.js';
+import { StudioText } from '../studioText.js';
 
 const RANK_SHIFT_LIST_LIMIT = 40;
 const PINNED_NAME_LIMIT = 8;
 const EXPORT_SHIFT_COUNT_ID = 'export-modal-shift-count';
 const EXPORT_SHIFTS_ID = 'export-modal-shifts';
+const SHIFT_UP_CLASS = 'shift-up';
+const SHIFT_DOWN_CLASS = 'shift-down';
+const RANKS_MODAL_ID = 'ranks-modal';
+const RANKS_PINS_ID = 'ranks-modal-pins';
+const RANKS_SHIFT_COUNT_ID = 'ranks-modal-shift-count';
+const RANKS_SHIFTS_ID = 'ranks-modal-shifts';
+const RanksText = Object.freeze({
+    changesOne: 'weightsTab.ranks.changesOne',
+    changesMany: 'weightsTab.ranks.changesMany',
+    more: 'weightsTab.ranks.more',
+    shift: 'weightsTab.ranks.shift',
+    itemName: 'weightsTab.ranks.itemName',
+    noPins: 'weightsTab.ranks.noPins',
+    pins: 'weightsTab.ranks.pins',
+    pinsMore: 'weightsTab.ranks.pinsMore',
+    nameSeparator: 'weightsTab.ranks.nameSeparator',
+    validationFailed: 'weightsTab.ranks.validationFailed',
+    accepted: 'weightsTab.ranks.accepted',
+    applyFirst: 'weightsTab.staging.applyFirst',
+});
 
 function isShift(shift)
 {
@@ -41,7 +57,12 @@ function rankShifts()
         .filter(isShift);
     const itemShifts = state.items
         .map((item) => ({
-            card: { name: `[${item.kind}] ${item.name}` },
+            card: {
+                name: StudioText(RanksText.itemName, {
+                    kind: item.kind,
+                    name: item.name,
+                }),
+            },
             now: scoreItemEntry(item, state.scoring, state.itemRules).rank,
             before: state.baselineItemRanks[item.key],
         }))
@@ -55,9 +76,12 @@ function rankShifts()
 function rankShiftHtml(shift)
 {
     const direction = shift.now > shift.before
-        ? 'shift-up'
-        : 'shift-down';
-    const ranks = `${EscapeHtml(RankName(shift.before))} → ${EscapeHtml(RankName(shift.now))}`;
+        ? SHIFT_UP_CLASS
+        : SHIFT_DOWN_CLASS;
+    const ranks = EscapeHtml(StudioText(RanksText.shift, {
+        before: RankName(shift.before),
+        now: RankName(shift.now),
+    }));
     return `<li><span>${EscapeHtml(shift.card.name)}</span>`
         + `<span class="${direction}">${ranks}</span></li>`;
 }
@@ -69,14 +93,15 @@ export function RenderRankShiftList(
 )
 {
     document.getElementById(countId).textContent = shifts.length === 1
-        ? '1 card changes rank'
-        : `${shifts.length} cards change rank`;
+        ? StudioText(RanksText.changesOne)
+        : StudioText(RanksText.changesMany, { count: shifts.length });
     const list = document.getElementById(listId);
     const shown = shifts.slice(0, RANK_SHIFT_LIST_LIMIT).map(rankShiftHtml);
     const hidden = shifts.length - RANK_SHIFT_LIST_LIMIT;
     if (hidden > 0)
     {
-        shown.push(`<li class="studio-muted">+${hidden} more</li>`);
+        const more = EscapeHtml(StudioText(RanksText.more, { count: hidden }));
+        shown.push(`<li class="studio-muted">${more}</li>`);
     }
     list.innerHTML = shown.join('');
 }
@@ -115,13 +140,19 @@ function pinsText(pinned)
 {
     if (!pinned.length)
     {
-        return 'No card has a pinned rank to clear.';
+        return StudioText(RanksText.noPins);
     }
-    const names = pinned.slice(0, PINNED_NAME_LIMIT).map((def) => def.name).join(', ');
-    const more = pinned.length > PINNED_NAME_LIMIT
-        ? ', ...'
-        : '';
-    return `Clears the pinned rank on ${pinned.length} card(s): ${names}${more}`;
+    const names = pinned
+        .slice(0, PINNED_NAME_LIMIT)
+        .map((def) => def.name)
+        .join(StudioText(RanksText.nameSeparator));
+    const key = pinned.length > PINNED_NAME_LIMIT
+        ? RanksText.pinsMore
+        : RanksText.pins;
+    return StudioText(key, {
+        count: pinned.length,
+        names,
+    });
 }
 
 // The game derives every card's rank (and so its Act) from scoring.json when the tables rebuild,
@@ -130,13 +161,13 @@ export function OpenAcceptRanksDialog()
 {
     if (PendingWeightCount() > 0)
     {
-        Toast('Apply or discard the staged edits first');
+        Toast(StudioText(RanksText.applyFirst));
         return;
     }
     const errors = ValidateScoringConfig(state.scoring);
     if (errors.length)
     {
-        Toast(`Validation failed: ${errors[0]}`);
+        Toast(StudioText(RanksText.validationFailed, { error: errors[0] }));
         return;
     }
     const pinned = stalePinnedCards();
@@ -150,9 +181,9 @@ export function OpenAcceptRanksDialog()
             before: state.baselineRanks[card.id],
         }))
         .filter(isShift);
-    document.getElementById('ranks-modal-pins').textContent = pinsText(pinned);
-    RenderRankShiftList(shifts, 'ranks-modal-shift-count', 'ranks-modal-shifts');
-    document.getElementById('ranks-modal').showModal();
+    document.getElementById(RANKS_PINS_ID).textContent = pinsText(pinned);
+    RenderRankShiftList(shifts, RANKS_SHIFT_COUNT_ID, RANKS_SHIFTS_ID);
+    document.getElementById(RANKS_MODAL_ID).showModal();
 }
 
 function clearRankPin(def)
@@ -197,7 +228,7 @@ export async function AcceptNewRanks()
         }
     }
     const moved = rankShifts().length;
-    const note = `${moved} card(s) took their new rank in the game`;
+    const note = StudioText(RanksText.accepted, { count: moved });
     const written = await WriteScoringToGame(GAME_SCORING_PATH, note);
     if (!written && pinned.length)
     {
