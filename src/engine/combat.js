@@ -112,6 +112,45 @@ import { chargeFlaskId } from '../model/gracerefill.js';
 import { syncConfiguredEnemyProperties, syncLoadoutProperties, syncRelicProperties, syncClassProperties, syncCompanionProperties, syncSigilProperties, propertyMountsOf } from './properties.js';
 
 const QUEUE_GUARD = 10000;
+const ETHEREAL_KEYWORD = 'ethereal';
+
+// What a Retain property weighs a card by: its Stamina and Mana price; Ethereal cards are never kept.
+function retainWorth(combat, card)
+{
+  const def = resolveCombatCard(combat, card);
+  if ((def.keywords || []).includes(ETHEREAL_KEYWORD))
+  {
+    return null;
+  }
+  const stamina = Number(StaminaCostOf(def, CardChargeRules(combat.registries))) || 0;
+  return stamina + (Number(def.manaCost) || 0);
+}
+
+// The face definition of the chosen mode, from the ungeared variant the play would pay for.
+function faceModeDefinition({
+  combat,
+  inst,
+  upcastRanks,
+  paidCosts,
+  targetId,
+  choice,
+  selectedChoice,
+})
+{
+  const ungeared = resolveCombatCard(
+    combat,
+    inst,
+    {
+      upcastRanks,
+      applyGear: false,
+    },
+  );
+  const target = targetId
+    ? findEntity(combat, targetId)
+    : null;
+  const variant = selectCardVariant(combat, ungeared, paidCosts, target);
+  return CardModeEffects(ChoiceModeCard(variant, choice, combat), selectedChoice);
+}
 
 // ---------------------------------------------------------------------------
 // createCombat
@@ -681,7 +720,7 @@ function endPlayerTurn(combat, discardIds = []) {
   // fate of each card is the framework's call (src/framework/lifecycle.js);
   // this engine only moves the card and emits the receipt.
   // W25 step 6: a Retain property keeps its dearest cards (never Ethereal ones) through the discard.
-  const kept = ItemRetainIds(combat, p, (card) => { const def = resolveCombatCard(combat, card); return (def.keywords || []).includes('ethereal') ? null : (Number(StaminaCostOf(def, CardChargeRules(combat.registries))) || 0) + (Number(def.manaCost) || 0); });
+  const kept = ItemRetainIds(combat, p, (card) => retainWorth(combat, card));
   if (kept.length) p.combatRetainedCards = [...(p.combatRetainedCards || []), ...kept];
   applyDiscardChoice(combat, discardIds);
   if (Reactions.usesReactions(combat)) {
@@ -2263,7 +2302,16 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
   // Resolve the same upgraded/ranked variant before combat Gear projection. Face comparisons
   // apply its always-on Gear once, independently of live triggered bonuses and charged effects.
   const faceDefinition = configuredCombat(combat) && combat.gameProfile
-    ? CardModeEffects(ChoiceModeCard(selectCardVariant(combat, resolveCombatCard(combat, inst, { upcastRanks, applyGear: false }), paidCosts, targetId ? findEntity(combat, targetId) : null), choice, combat), def.selectedChoice) : null;
+    ? faceModeDefinition({
+      combat,
+      inst,
+      upcastRanks,
+      paidCosts,
+      targetId,
+      choice,
+      selectedChoice: def.selectedChoice,
+    })
+    : null;
   const displayCosts = priceReceipt.display;
   const shownCost = configuredCombat(combat) || combat.combatExpansionVersion === 2 ? paidCosts.energy : isX ? p.energy : effectiveCost(combat, def);
   const target = targetId != null ? findEntity(combat, targetId) : null;
@@ -2660,7 +2708,9 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
   // A Counter with no authored damage effect (a support-only Counter) still returns half the incoming hit under Core 2:
   // the conditional return is read from the revealed attack, independent of any damage opcode.
   const authoredCosts = def.resourceCosts || def.costs || {};
-  const authoredSp = authoredCosts.sp ?? NumericStaminaCost(def, undefined, CardChargeRules(combat.registries)); // profileCardCosts' chain
+  // profileCardCosts' chain
+  const chargeRules = CardChargeRules(combat.registries);
+  const authoredSp = authoredCosts.sp ?? NumericStaminaCost(def, undefined, chargeRules);
   // The one computed return (SPEC §17) for any Core Counter, with or without an authored damage opcode: the card face
   // reads it for the HP, Poise and conditional Block rows its effects do not already carry.
   const counterStackGrant = coreCounterCard ? A.CounterStacksGranted(combat, action.card, p, preparedEffects, effect => Math.floor(evalPreview(combat, action, effect.amount, p))) : 0;

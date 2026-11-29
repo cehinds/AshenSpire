@@ -39,6 +39,9 @@ import { FightMagicShare } from '../model/elementIdentityRules.js';
 import { SwitchedOffDamageStages } from '../model/features/featureValues.js';
 import { ElementReceiptStages, ElementProtectionView, ElementReceiptFinish, ForcePoiseShare } from './elementIdentity.js';
 
+const VARIABLE_COST = 'X';
+const STAMINA_POOL = 'sp';
+
 // A pierce hit: the card tag `pierce` or `damage:piercing`, or a piercing damage type (content/source/tagging.csv, combatRules.js).
 // It lets floor(blockBypassFraction x that hit's damage) past Block (fixCoreMechanics.json pierce; owner, 2026-10-26: "pierce should be
 // about floor(.2 * damage)"), per hit, after stance and Smash bonuses and before Block; Block soaks the rest. Precision is a hit-roll status in Core, so it is not a pierce tag here.
@@ -1041,7 +1044,12 @@ export function profileCardCosts(ctx, def) {
   const resources = configuredModule(ctx, 'resources');
   const include = resources?.include || [];
   const authored = def.resourceCosts || def.costs || {};
-  const baseSp = def.cost==='X' && include.includes('sp') ? Math.max(0,ctx.player?.stamina ?? ctx.player?.energy ?? 0) : authored.sp ?? NumericStaminaCost(def, 0, CardChargeRules(ctx.registries));
+  const spendsAllStamina = def.cost === VARIABLE_COST && include.includes(STAMINA_POOL);
+  const heldStamina = ctx.player?.stamina ?? ctx.player?.energy ?? 0;
+  const pricedSp = authored.sp ?? NumericStaminaCost(def, 0, CardChargeRules(ctx.registries));
+  const baseSp = spendsAllStamina
+    ? Math.max(0, heldStamina)
+    : pricedSp;
   const baseMp = authored.mp ?? def.manaCost ?? 0;
   // A per-fight rising cost (core.retreat, owner 2026-11-19) is added after the stance discount, so the Nth use costs N-1 whatever stance the player is in.
   const grown = (def.costGrowth?.perCard ? (def.costGrowthApplied?.stamina || 0) : 0) + (def.modeCostGrowthApplied?.stamina || 0);
