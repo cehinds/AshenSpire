@@ -35,6 +35,9 @@ A receipt here names the pull request that landed a change; inventing one to fit
 ## 2026-11-29
 
 - **Card reward Skip, treasure title and deck close, merge train** ([#3083](https://github.com/cehinds/AshenSpire/pull/3083), `0.7.5.233`). Lands #3070, #3079 and #3074 together.
+- **Deck view and map tooltip checks** ([#3074](https://github.com/cehinds/AshenSpire/pull/3074), `0.7.5.233`). A browser test now checks that closing the map's deck view returns to the map. It also checks that the Armoury opens with no map tooltip on top.
+- **Treasure chest has its own title** ([#3079](https://github.com/cehinds/AshenSpire/pull/3079), `0.7.5.233`). A treasure chest now says Treasure at the top instead of Victory rewards.
+- **Skip leaves the card reward in one click** ([#3070](https://github.com/cehinds/AshenSpire/pull/3070), `0.7.5.233`). Skip on a card reward now leaves at once, with no "Leave without taking a reward?" check.
 - **Card text, Settings rows and window frames, merge train** ([#3085](https://github.com/cehinds/AshenSpire/pull/3085), `0.7.5.233`). Lands #3071, #3072 and #3081 together.
 - **Slimmer window headers and footers** ([#3081](https://github.com/cehinds/AshenSpire/pull/3081), `0.7.5.231`). Every window's title bar and button bar now sits close to its buttons, giving the content about 10 to 18px more room.
 - **Settings rows on one line** ([#3072](https://github.com/cehinds/AshenSpire/pull/3072), `0.7.5.231`). On a phone each setting keeps its name on the left and its control on the right. Long notes such as Art quality's moved into the row's hover text.
