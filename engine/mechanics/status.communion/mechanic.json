@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Communion",
-  "description": "At the start of your turn, heal 3 HP per stack.",
+  "description": "Communion heals its holder at the start of each turn.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "feature": "communion",
+  "source": "content/source/features/classBuffs/communion.json"
 }
