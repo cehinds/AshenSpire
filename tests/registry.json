@@ -367,7 +367,8 @@
       "discovery": "How tests/run-node.mjs and tools/test-registry.mjs find test files: the file suffix, folders never walked, and the dot-folders walked anyway. Hand-edited; a refresh keeps the whole runner block.",
       "shardLimitMinutes": "Minutes one discovered shard may run before it is stopped and its output printed, so a hung test is named before the CI job timeout cuts it silently.",
       "windowsTestConcurrency": "Test files node --test runs at once on Windows, so simulation files that spawn CPU-heavy processes stay inside their own deadlines.",
-      "lanes": "Closed file lists, each file with its reason. A listed file that is gone fails tests/run-node-lanes.test.mjs."
+      "lanes": "Closed file lists, each file with its reason. A listed file that is gone fails tests/run-node-lanes.test.mjs.",
+      "shards": "Discovered-test shards per workflow job, each \"index/count\". tools/test-matrix.mjs turns them into the job matrix; tests/run-node-lanes.test.mjs checks they cover the corpus once per platform."
     },
     "discovery": {
       "suffix": ".test.mjs",
@@ -403,6 +404,55 @@
         "tests/confirmation-modal.test.mjs": "exports runConfirmationModalContract(); check 76 in tests/run-node.mjs calls it",
         "tests/card-removal-flick.test.mjs": "exports runCardRemovalFlickTests(); tests/run-node.mjs calls it in the core lane",
         "tools/bundle.test.mjs": "runs the real bundler against temporary checkouts for several minutes; ci.yml runs it as its own job, `parse-gate`"
+      }
+    },
+    "shards": {
+      "$note": {
+        "tests-discovered": "tests.yml discovered (ubuntu-latest, slow files excluded). The old 4/6 group and its 10/12 subgroup hit the subprocess limit, so they split.",
+        "ci-test-discovered": "ci.yml test-discovered, per runner. Windows excludes the slow files, which run one per job from lanes.slow; its 6/8 group split after twice hitting the subprocess limit."
+      },
+      "tests-discovered": [
+        "0/6",
+        "1/6",
+        "2/6",
+        "3/6",
+        "4/12",
+        "10/24",
+        "22/24",
+        "5/6"
+      ],
+      "ci-test-discovered": {
+        "ubuntu-latest": [
+          "0/8",
+          "1/8",
+          "2/8",
+          "3/8",
+          "4/8",
+          "5/8",
+          "6/8",
+          "7/8"
+        ],
+        "macos-latest": [
+          "0/8",
+          "1/8",
+          "2/8",
+          "3/8",
+          "4/8",
+          "5/8",
+          "6/8",
+          "7/8"
+        ],
+        "windows-latest": [
+          "0/8",
+          "1/8",
+          "2/8",
+          "3/8",
+          "4/8",
+          "5/8",
+          "6/16",
+          "14/16",
+          "7/8"
+        ]
       }
     }
   },
