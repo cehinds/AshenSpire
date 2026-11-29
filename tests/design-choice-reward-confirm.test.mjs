@@ -10,6 +10,8 @@ import * as Profile from '../src/model/gameProfile.js';
 import { MountGameProfileOffers } from '../src/ui/components/gameProfileOffers.js';
 import { t as translate } from '../src/ui/strings.js';
 import { withKitDom } from './helpers/dom.mjs';
+import { uiConfig } from '../src/config/generated/ui.js';
+import { uiStrings } from '../src/content/generated/uiStrings.js';
 
 const FIXTURE = JSON.parse(readFileSync(
     new URL('./fixtures/design-choices.json', import.meta.url),
@@ -181,4 +183,17 @@ test(FIXTURE.backTest.name, () =>
         assert.deepEqual(claims, []);
         app.remove();
     });
+});
+
+test(FIXTURE.textKeyTest.name, () =>
+{
+    const rowIds = new Set(uiStrings.map((row) => row.id));
+    for (const componentName of FIXTURE.textKeyTest.components)
+    {
+        const textKeys = uiConfig.components[componentName].components.textKeys;
+        for (const [keyName, textKey] of Object.entries(textKeys))
+        {
+            assert.ok(rowIds.has(textKey), `${componentName}.${keyName}: ${textKey}`);
+        }
+    }
 });

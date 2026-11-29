@@ -856,6 +856,7 @@
           "src/ui/components/mountServiceModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/piles.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/reactionChoiceModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/rewardInlineConfirm.js › dynamic": "keys read from content/config/ui/components/rewardOffers.json; design-choice-reward-confirm checks they have rows",
           "src/ui/components/runPotions.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/saveSlotSelector.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/smithUpgradeModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
@@ -9550,7 +9551,8 @@
       "on": true,
       "tests": {
         "each confirmation style shows its own confirmation and not the other": true,
-        "inline Back hides the panel and leaves nothing claimed": true
+        "inline Back hides the panel and leaves nothing claimed": true,
+        "every text key the reward and pile config names has a uiStrings row": true
       }
     },
     "tests/desktop-combat-footer.test.mjs": {

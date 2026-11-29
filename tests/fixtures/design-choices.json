@@ -206,6 +206,13 @@
         "picksMessage": "picks message"
       }
     },
+    "textKeyTest": {
+      "name": "every text key the reward and pile config names has a uiStrings row",
+      "components": [
+        "rewardOffers",
+        "pileViewer"
+      ]
+    },
     "backTest": {
       "name": "inline Back hides the panel and leaves nothing claimed",
       "style": "inline"
