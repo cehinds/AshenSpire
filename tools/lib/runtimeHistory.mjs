@@ -2,6 +2,7 @@
 // game-config build keeps games/ashenspire/runtime-history.json; nothing edits it by hand.
 import { gameDigest } from '../../engine/kernel/gameConfig.js';
 import { FeatureProblemText } from '../../src/model/features/featureCatalog.js';
+import { FillTemplate } from '../../src/model/textTemplate.js';
 
 export const RUNTIME_HISTORY_PATH = 'games/ashenspire/runtime-history.json';
 export const RUNTIME_HISTORY_MODULE = 'src/content/generated/runtimeHistory.js';
@@ -20,6 +21,7 @@ const LIST_KEYS = Object.freeze([
     'hostRuntimes',
 ]);
 const JSON_INDENT = '  ';
+const SAVED_AT_KEY = 'savedAt';
 
 function historyWords(featureCatalog)
 {
@@ -179,15 +181,31 @@ export function ParseRuntimeHistory(text, featureCatalog)
     };
 }
 
-// The part of a model a save depends on: field names and the shape keys features.json lists.
-function savedShape(model, shapeKeys)
+// A shape value as saved: savedAt filled from the feature, as the load check fills it.
+function shapeValue(feature, key, value)
 {
+    return key === SAVED_AT_KEY && typeof value === 'string'
+        ? FillTemplate(value, feature)
+        : value;
+}
+
+// The part of a model a save depends on: field names and the shape keys features.json lists.
+function savedShape(feature, shapeKeys)
+{
+    const model = feature.model ?? {};
     return Object.fromEntries(Object.entries(model).map(([fieldName, field]) =>
     {
         const kept = shapeKeys.filter(key => field?.[key] !== undefined);
+        const entries = kept.map(key =>
+        {
+            return [
+                key,
+                shapeValue(feature, key, field[key]),
+            ];
+        });
         return [
             fieldName,
-            Object.fromEntries(kept.map(key => [key, field[key]])),
+            Object.fromEntries(entries),
         ];
     }));
 }
@@ -203,7 +221,7 @@ export function FeatureModelRecords(featureCatalog)
             featureId,
             {
                 modelVersion: feature.modelVersion,
-                modelHash: gameDigest(savedShape(feature.model ?? {}, shapeKeys)),
+                modelHash: gameDigest(savedShape(feature, shapeKeys)),
             },
         ];
     }));

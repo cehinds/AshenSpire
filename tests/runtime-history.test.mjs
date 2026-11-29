@@ -25,6 +25,7 @@ const MERGED_AWAY_RUNTIME = `sha256:${'c'.repeat(64)}`;
 const FEATURE_ID = 'ward';
 const CHANGED_MINIMUM = 1;
 const REWORDED_LABEL = 'layer';
+const MOVED_STATUS_ID = 'wardLayer';
 
 function featureCatalog()
 {
@@ -178,6 +179,24 @@ test('a reworded label leaves the saved shape and passes without a raise', () =>
         lockRuntimes: [OLD_RUNTIME],
     });
     assert.deepEqual(advanced.featureModels, history.featureModels);
+});
+
+test('a statusId change moves the saved path and fails without a modelVersion raise', () =>
+{
+    const catalog = featureCatalog();
+    const history = recordedHistory(catalog, OLD_RUNTIME);
+    const moved = structuredClone(catalog);
+    moved.features[FEATURE_ID].statusId = MOVED_STATUS_ID;
+    const build = () =>
+    {
+        return AdvanceRuntimeHistory({
+            history,
+            lockRuntimes: [OLD_RUNTIME],
+            currentRuntime: OLD_RUNTIME,
+            featureCatalog: moved,
+        });
+    };
+    assert.throws(build, error => error.message.startsWith(`${FEATURE_ID}: `));
 });
 
 test('a raised modelVersion records the new saved-model hash', () =>
