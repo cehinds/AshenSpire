@@ -1,14 +1,17 @@
 // src/engine/saveReclaim.js — lossless space reclamation, split out of save.js
-// (the fourth of the four factories createSaveManager composes). A pure move:
-// behaviour is what it was when these were inner functions of createSaveManager.
+// (the fourth of the four factories createSaveManager composes).
 import { compactRun, expandStoredRun, withLeanCheckpoints } from '../model/runStorage.js';
-import { RUN_SCHEMA_VERSION } from '../model/state.js';
+import { RUN_SCHEMA_PROFILE_REF } from '../model/state.js';
 import { RUN_ARCHIVE_KEY, SLOTS, runKey } from './saveArchive.js';
 
-// Schemas a stored run may be repacked from: each reads with no migration step
-// beyond the stamp, so moving the stamp loses nothing. A future schema joins
-// ONLY after its migration from these is proven a no-op and a test says so.
-const REPACKABLE_SCHEMAS = new Set([25, 26]);
+// Schemas a stored run may be repacked from. A repack raises the stamp only to the first
+// schema that allows gameProfileRef, so every later version-gated heal still runs on load.
+export const REPACKABLE_SCHEMAS = new Set(
+  [
+    25,
+    26,
+  ],
+);
 
 /**
  * createSpaceReclaimer(storage, { readSharedProfile, ensureSharedProfile, collectProfileCopies }) →
@@ -30,18 +33,29 @@ export function createSpaceReclaimer(storage, { readSharedProfile, ensureSharedP
   function recompactedRunJson(json, { writeCopy = true } = {}) {
     let parsed;
     try { parsed = JSON.parse(json); } catch { return null; }
-    // Only a save this build reads without migrating: the stamp moves to the
-    // current schema, and nothing older has its migrations skipped by it.
     if (!parsed || typeof parsed !== 'object' || !REPACKABLE_SCHEMAS.has(parsed.schemaVersion)) return null;
     const packed = compactRun(parsed);
     if (packed === parsed) return null;
-    const next = JSON.stringify({ ...packed, schemaVersion: RUN_SCHEMA_VERSION });
+    // An older build must refuse and keep a save carrying gameProfileRef, so the stamp is
+    // raised to that schema and no further.
+    const packedSchemaVersion = Math.max(parsed.schemaVersion, RUN_SCHEMA_PROFILE_REF);
+    const next = JSON.stringify(
+      {
+        ...packed,
+        schemaVersion: packedSchemaVersion,
+      },
+    );
     if (next.length >= json.length) return null;
     try {
       // The reference may point only at a copy that is written and verified.
       // compactRun also strips the legacy ability context from checkpoint logs, so the original is compared in that lean form.
       if (writeCopy) ensureSharedProfile(parsed.gameProfile);
-      if (canonical({ ...expandStoredRun(JSON.parse(next), readSharedProfile), schemaVersion: parsed.schemaVersion }) !== canonical(withLeanCheckpoints(parsed))) return null;
+      const expanded = expandStoredRun(JSON.parse(next), readSharedProfile);
+      const restamped = {
+        ...expanded,
+        schemaVersion: parsed.schemaVersion,
+      };
+      if (canonical(restamped) !== canonical(withLeanCheckpoints(parsed))) return null;
     } catch { return null; }
     return next;
   }
