@@ -228,7 +228,10 @@ export function Check({ configs, criteria })
   };
   const unlocks = SingleData(configs, UNLOCKS_CONFIG);
   const game = loadGame(criteria.profile, unlocks);
-  const classes = criteria.classes ?? UnlockClassIds(unlocks);
+  const narrowed = criteria.classes?.length > 0;
+  const classes = narrowed
+    ? criteria.classes
+    : UnlockClassIds(unlocks);
   const results = [];
   for (const classId of classes)
   {
