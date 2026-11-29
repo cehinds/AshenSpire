@@ -5,8 +5,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ResolveIncludes } from '../../tools/score-studio/contentEditor/jsonIncludes.js';
 
-const CASES_PATH = fileURLToPath(new URL('../fixtures/checker-cases.json', import.meta.url));
+const FIXTURES_FOLDER = fileURLToPath(new URL('../fixtures/', import.meta.url));
+const CASES_FILE = 'checker-cases.json';
 const TEMP_PREFIX = 'checker-case-';
 const TEXT_ENCODING = 'utf8';
 const JSON_INDENT = 2;
@@ -41,9 +43,15 @@ function patchedCopy(directory, name, path, patch)
   return target;
 }
 
+function readFixture(path)
+{
+  return JSON.parse(readFileSync(join(FIXTURES_FOLDER, path), TEXT_ENCODING));
+}
+
+// Each `$include` in the cases file names a fixture file holding one checker's cases.
 export function LoadCheckerCases()
 {
-  return JSON.parse(readFileSync(CASES_PATH, TEXT_ENCODING));
+  return ResolveIncludes(readFixture(CASES_FILE), readFixture);
 }
 
 // Runs `body(configs)` with each patched config swapped for its temp copy, then removes the copies.

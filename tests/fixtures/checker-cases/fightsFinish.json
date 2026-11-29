@@ -1,0 +1,176 @@
+[
+  {
+    "name": "fightsFinish reports a fight where both sides are planted invulnerable",
+    "$note": "9999 Invulnerability on both sides blocks every damaging action, so no one can fall.",
+    "check": "fightsFinish",
+    "lane": "slow",
+    "configs": {
+      "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+      "profile": "games/ashenspire/presets/core.json",
+      "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+    },
+    "criteria": {
+      "seeds": [
+        1
+      ],
+      "turnLimit": 5,
+      "actionLimit": 9000,
+      "classes": [
+        "reaver"
+      ],
+      "enemies": [
+        "huskBrute"
+      ],
+      "enemyStatuses": [
+        {
+          "status": "invulnerability",
+          "stacks": 9999
+        }
+      ],
+      "playerStatuses": [
+        {
+          "status": "invulnerability",
+          "stacks": 9999
+        }
+      ]
+    },
+    "failing": [
+      "reaver › huskBrute"
+    ]
+  },
+  {
+    "name": "fightsFinish passes a fight with a planted status that prevents no damage",
+    "$note": "9999 Slowed only trims damage and Block, so the fight still ends.",
+    "check": "fightsFinish",
+    "lane": "slow",
+    "configs": {
+      "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+      "profile": "games/ashenspire/presets/core.json",
+      "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+    },
+    "criteria": {
+      "seeds": [
+        1
+      ],
+      "turnLimit": 150,
+      "actionLimit": 9000,
+      "classes": [
+        "reaver"
+      ],
+      "enemies": [
+        "huskBrute"
+      ],
+      "enemyStatuses": [
+        {
+          "status": "slowed",
+          "stacks": 9999
+        }
+      ],
+      "playerStatuses": [
+        {
+          "status": "slowed",
+          "stacks": 9999
+        }
+      ]
+    },
+    "failing": []
+  },
+  {
+    "name": "fightsFinish passes fights that end inside the turn limit",
+    "check": "fightsFinish",
+    "lane": "slow",
+    "configs": {
+      "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+      "profile": "games/ashenspire/presets/core.json",
+      "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+    },
+    "criteria": {
+      "seeds": [
+        1
+      ],
+      "turnLimit": 150,
+      "actionLimit": 9000,
+      "enemies": [
+        "huskBrute"
+      ]
+    },
+    "failing": []
+  },
+  {
+    "name": "fightsFinish treats an empty class list as every class",
+    "check": "fightsFinish",
+    "lane": "slow",
+    "configs": {
+      "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+      "profile": "games/ashenspire/presets/core.json",
+      "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+    },
+    "criteria": {
+      "seeds": [
+        1
+      ],
+      "turnLimit": 150,
+      "actionLimit": 9000,
+      "enemies": [
+        "huskBrute"
+      ],
+      "classes": []
+    },
+    "failing": []
+  },
+  {
+    "name": "fightsFinish reports a fight under a planted turn limit of 0",
+    "check": "fightsFinish",
+    "lane": "slow",
+    "configs": {
+      "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+      "profile": "games/ashenspire/presets/core.json",
+      "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+    },
+    "criteria": {
+      "seeds": [
+        1
+      ],
+      "turnLimit": 0,
+      "actionLimit": 9000,
+      "classes": [
+        "reaver"
+      ],
+      "enemies": [
+        "huskBrute"
+      ]
+    },
+    "failing": [
+      "reaver › huskBrute"
+    ]
+  },
+  {
+    "name": "fightsFinish reports fights stopped by a planted action limit of 1",
+    "$note": "One bot action cannot end a fight, so the soft-lock guard reports each one as still open.",
+    "check": "fightsFinish",
+    "lane": "slow",
+    "configs": {
+      "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+      "profile": "games/ashenspire/presets/core.json",
+      "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+    },
+    "criteria": {
+      "seeds": [
+        1
+      ],
+      "turnLimit": 150,
+      "actionLimit": 1,
+      "classes": [
+        "reaver",
+        "herald"
+      ],
+      "enemies": [
+        "huskBrute"
+      ]
+    },
+    "failing": [
+      "herald › huskBrute",
+      "reaver › huskBrute"
+    ]
+  }
+]
