@@ -1,0 +1,104 @@
+{
+  "$note": "Known-good and planted-bad cases for each data-driven checker, and runner cases. `patches` deep-merges into a temp copy of the named config; `failing` lists the item names that must fail, and nothing else may.",
+  "checkers": [
+    {
+      "name": "cardLimitsRespected passes cards inside the limit",
+      "check": "cardLimitsRespected",
+      "configs": {
+        "actionCosts": "content/source/actionCosts.json"
+      },
+      "patches": {
+        "actionCosts": {
+          "CARD_LIMITS": {
+            "maxEffects": 2,
+            "cardFiles": [
+              "tests/fixtures/checkers/cards.json"
+            ]
+          }
+        }
+      },
+      "criteria": {},
+      "failing": []
+    },
+    {
+      "name": "cardLimitsRespected reports a card over a planted effect limit",
+      "check": "cardLimitsRespected",
+      "configs": {
+        "actionCosts": "content/source/actionCosts.json"
+      },
+      "patches": {
+        "actionCosts": {
+          "CARD_LIMITS": {
+            "maxEffects": 1,
+            "cardFiles": [
+              "tests/fixtures/checkers/cards.json"
+            ]
+          }
+        }
+      },
+      "criteria": {},
+      "failing": [
+        "tests/fixtures/checkers/cards.json › fixture.twoEffects"
+      ]
+    }
+  ],
+  "runner": {
+    "offSuite": {
+      "suite": {
+        "check": "cardLimitsRespected",
+        "lane": "core",
+        "on": false,
+        "reason": "switched off by the runner fixture",
+        "configs": {
+          "actionCosts": "content/source/actionCosts.json"
+        }
+      },
+      "linePrefix": "SKIP"
+    },
+    "unknownChecker": {
+      "suite": {
+        "check": "noSuchChecker",
+        "lane": "core",
+        "on": true,
+        "configs": {}
+      },
+      "linePrefix": "FAIL"
+    },
+    "badConfigPath": {
+      "suite": {
+        "check": "cardLimitsRespected",
+        "lane": "core",
+        "on": true,
+        "configs": {
+          "actionCosts": "tests/fixtures/checkers/missing.json"
+        }
+      },
+      "linePrefix": "FAIL"
+    },
+    "offItem": {
+      "suite": {
+        "check": "cardLimitsRespected",
+        "lane": "core",
+        "on": true,
+        "configs": {
+          "actionCosts": "content/source/actionCosts.json"
+        }
+      },
+      "patches": {
+        "actionCosts": {
+          "CARD_LIMITS": {
+            "maxEffects": 1,
+            "cardFiles": [
+              "tests/fixtures/checkers/cards.json"
+            ]
+          }
+        }
+      },
+      "off": {
+        "tests/fixtures/checkers/cards.json › fixture.twoEffects": "item switched off by the runner fixture"
+      },
+      "linePrefix": "PASS"
+    },
+    "failNamesShown": 1
+  }
+}
