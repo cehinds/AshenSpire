@@ -1,5 +1,5 @@
 # Shieldwall Echo (`status.bulwarkEcho`)
-At the start of your next turn: gain 4 Block per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/model/cardFaceText.js` (`fail`).
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Shieldwall Echo gives its holder Block at the start of its next turn, then clears.
+- Rules: At the start of its turn: it gains 4 Block for each stack, then lose all Shieldwall Echo.
+- Values: Block per stack 4
+- Edit `content/source/features/classBuffs/bulwarkEcho.json` (or Score Studio, Game content, Mechanics). This folder is generated.

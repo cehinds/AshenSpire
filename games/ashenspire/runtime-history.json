@@ -136,7 +136,8 @@
     { "hash": "sha256:c3ec64de3334f9cbc64f989f6905bbcede9be299f2c168a071c80bb9bef63bd2", "note": "Added by the game-config build when the runtime hash moved." },
     { "hash": "sha256:3e09bdea4390b320e6e668f67fc608f3777cba79033ec27bf1cb0b342976cc26", "note": "Added by the game-config build when the runtime hash moved." },
     { "hash": "sha256:1f787a9e8620ac76374141b8c2c8808897510ed09c3e6befca88106927346b20", "note": "Added by the game-config build when the runtime hash moved." },
-    { "hash": "sha256:ece15b6cc423d18a5caf8567b1ee8f4c554678897bb56b2cf4c549c8f6a34f0a", "note": "Added by the game-config build when the runtime hash moved." }
+    { "hash": "sha256:ece15b6cc423d18a5caf8567b1ee8f4c554678897bb56b2cf4c549c8f6a34f0a", "note": "Added by the game-config build when the runtime hash moved." },
+    { "hash": "sha256:3fdd3583470312acbd286e828b27919253555ac09c50b78e85d685b313d783d6", "note": "Added by the game-config build when the runtime hash moved." }
   ],
   "hostRuntimes": [
     { "hash": "sha256:5311c2f843c0f42ef94e4b8ab0f4050400fdbc383c4c2395ef14bb563453801d", "note": "The canonical Wisdom, Intelligence and Recurring registry additions." },
@@ -177,7 +178,8 @@
     { "hash": "sha256:3e09bdea4390b320e6e668f67fc608f3777cba79033ec27bf1cb0b342976cc26", "note": "Added by the game-config build when the runtime hash moved." },
     { "hash": "sha256:1f787a9e8620ac76374141b8c2c8808897510ed09c3e6befca88106927346b20", "note": "Added by the game-config build when the runtime hash moved." },
     { "hash": "sha256:ece15b6cc423d18a5caf8567b1ee8f4c554678897bb56b2cf4c549c8f6a34f0a", "note": "Added by the game-config build when the runtime hash moved." },
-    { "hash": "sha256:3fdd3583470312acbd286e828b27919253555ac09c50b78e85d685b313d783d6", "note": "Added by the game-config build when the runtime hash moved." }
+    { "hash": "sha256:3fdd3583470312acbd286e828b27919253555ac09c50b78e85d685b313d783d6", "note": "Added by the game-config build when the runtime hash moved." },
+    { "hash": "sha256:2b72f15d947343f3775613fc5ef3d7a9f63210deffbb629485fcef99adced806", "note": "Added by the game-config build when the runtime hash moved." }
   ],
   "featureModels": {
     "afterimage": { "modelVersion": 1, "modelHash": "sha256:3618da77a07b95d852e4adcb4ff614390df34ec6ab60d36cb0890ee6c836f643" },
@@ -185,20 +187,26 @@
     "azureCoil": { "modelVersion": 1, "modelHash": "sha256:4f98619df4a2c7b31469cf8cec9d0e8ea803cd8c2d4a3541358195579eaa088a" },
     "barrier": { "modelVersion": 1, "modelHash": "sha256:0579ddd361aacfa9af83de115b4164880111652b70888a7f3ca071401d409b00" },
     "block": { "modelVersion": 1, "modelHash": "sha256:930ac4f182f56319366540fbc1ad8567d4084654ac1e275acdd9d3be9367c52b" },
+    "bulwarkEcho": { "modelVersion": 1, "modelHash": "sha256:cfe8e24ba4c40a39102bd0691ee46233231e8e4588ade8c1ead94f90cca9b140" },
     "burn": { "modelVersion": 1, "modelHash": "sha256:a92856e65d3bf4ceae9e97b3aa814d0c6f1c8dcbb1977530c44f46dd5189a451" },
+    "communion": { "modelVersion": 1, "modelHash": "sha256:543b4da2acfccae1dd3167845aaf6bab348ca1f75f52bf48a03420f7e7fc96ef" },
     "constellation": { "modelVersion": 1, "modelHash": "sha256:5e05a22441192e6a63bafafdb7462eff0d7cd3ddd7a9f958fca31c3282609c6f" },
     "crimsonBlight": { "modelVersion": 1, "modelHash": "sha256:73909772321382e1ae6c9562059db82f57dea16dcc61ccb278dcd3b8c4c06f6f" },
+    "deadlyTempo": { "modelVersion": 1, "modelHash": "sha256:365a2e785e4d82b2e0d7f45df09c40b1ca4c41c92544ce0ac909a97e4b51a320" },
     "dexterity": { "modelVersion": 1, "modelHash": "sha256:765c06521764d3f1ac00b6a714d6c9b9e6f1becc232bc81a7a6f2bf7cad7be9f" },
     "emberTide": { "modelVersion": 1, "modelHash": "sha256:e44b4b8c2414cd823a24cd4aba9d8166b61d2ac02f8b0daf3d90e8f35d64281a" },
+    "envenom": { "modelVersion": 1, "modelHash": "sha256:372da5c792badad66ad681175e1943e27beab4dc76dcdde6dce680a9f2447c4c" },
     "fireVulnerable": { "modelVersion": 1, "modelHash": "sha256:943a291188374e3c1b3bd807c5da57ef12c877c8d9702025a2b9e8f928f6afee" },
     "frail": { "modelVersion": 1, "modelHash": "sha256:1755bae95246996814ff1cb77cf26f3353107148c32e00408ccc37f3bea0fd97" },
     "harbingerOfBlight": { "modelVersion": 1, "modelHash": "sha256:cca567822bd0fe35bf17ec2c0881c60d6a9c9d7a215cf15fbc13307329de3b3a" },
     "ironVow": { "modelVersion": 1, "modelHash": "sha256:08aa15c8ca02c83c078e34f026550ff669e2d6294685bdba7201fb4fc85395b1" },
     "lifeTithe": { "modelVersion": 1, "modelHash": "sha256:95b0ae333d956d99277022d15ade052c3b88ccd548ded3882d14c4faa656b11d" },
+    "madness": { "modelVersion": 1, "modelHash": "sha256:1fe968b9d2abac9acdc65f0cdfb66cb9812eeb768e62acfe4b22411d52b6cb94" },
     "magicVulnerable": { "modelVersion": 1, "modelHash": "sha256:076924882ad247572fecba78c297aedd9fe77203d366c54bb460e256c03c8b5b" },
     "moonlitShield": { "modelVersion": 1, "modelHash": "sha256:3aeec795e09e6c1d00ba8565b8a2ac9df4a0e8e274548748cbff62df30409e11" },
     "multiHit": { "modelVersion": 1, "modelHash": "sha256:86b0ecf6f85a861664baf58147884d88c4109576c86fbb0fdda84c7e82b33a69" },
     "necroticBlight": { "modelVersion": 1, "modelHash": "sha256:f470dcd85bea3c2a79d95481c1bf38ecc082cbd8e568e5a0a60dbecdf1206412" },
+    "opportunist": { "modelVersion": 1, "modelHash": "sha256:25aa74108414fb4ecb4c7b461e87c37c2623d2284a1aafb13eb2deec12e77dd4" },
     "poise": { "modelVersion": 1, "modelHash": "sha256:b0f0d908ec93feeabf3f2f6a616aebed44988b5bb2f7e436bea334d17b511f79" },
     "precision": { "modelVersion": 1, "modelHash": "sha256:35b62da192f4f6d3980ba870a8e89cba4680602389c811dd0cb490dc6f4a6bf4" },
     "prepared": { "modelVersion": 1, "modelHash": "sha256:583fa2bf608a1a7d8c78591dfd66ed58778f9e311b962c24bebc226e778053a3" },

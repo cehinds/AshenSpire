@@ -224,49 +224,7 @@
   { "id": "necroticBlight", "$feature": "necroticBlight", "part": "status" },
   { "id": "burn", "$feature": "burn", "part": "status" },
   { "id": "regen", "$feature": "regen", "part": "status" },
-  {
-    "id": "madness",
-    "name": "Madness",
-    "icon": "madness",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "ownerTurnStart",
-        "do": [
-          {
-            "op": "loseHp",
-            "target": "owner",
-            "amount": {
-              "f": "mul",
-              "args": [
-                2,
-                {
-                  "f": "stacks",
-                  "status": "madness",
-                  "of": "owner"
-                }
-              ]
-            }
-          },
-          {
-            "op": "gainEnergy",
-            "amount": {
-              "f": "stacks",
-              "status": "madness",
-              "of": "owner"
-            }
-          },
-          {
-            "op": "removeStatus",
-            "target": "owner",
-            "status": "madness"
-          }
-        ]
-      }
-    ],
-    "tooltip": "At the start of your turn: lose 2 HP per stack, gain 1 Energy per stack, then Madness clears."
-  },
+  { "id": "madness", "$feature": "madness", "part": "status" },
   { "id": "staggered", "$feature": "staggered", "part": "status" },
   { "id": "rallyingStandard", "$feature": "rallyingStandard", "part": "status" },
   { "id": "rallyingStandardUp", "$feature": "rallyingStandardUp", "part": "status" },
@@ -367,36 +325,7 @@
     "tooltip": "At the start of your turn, gain Starstone Charge and draw a card."
   },
   { "id": "thornHalo", "$feature": "thornHalo", "part": "status" },
-  {
-    "id": "communion",
-    "name": "Communion",
-    "icon": "rest",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "ownerTurnStart",
-        "do": [
-          {
-            "op": "heal",
-            "target": "owner",
-            "amount": {
-              "f": "mul",
-              "args": [
-                3,
-                {
-                  "f": "stacks",
-                  "status": "communion",
-                  "of": "owner"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "At the start of your turn, heal 3 HP per stack."
-  },
+  { "id": "communion", "$feature": "communion", "part": "status" },
   { "id": "lifeTithe", "$feature": "lifeTithe", "part": "status" },
   { "id": "stigmata", "$feature": "stigmata", "part": "status" },
   { "id": "zealotry", "$feature": "zealotry", "part": "status" },
@@ -434,147 +363,13 @@
     "tooltip": "Your attacks apply 2 extra Bleed per hit this turn."
   },
   { "id": "ironVow", "$feature": "ironVow", "part": "status" },
-  {
-    "id": "bulwarkEcho",
-    "name": "Shieldwall Echo",
-    "icon": "shield",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "ownerTurnStart",
-        "do": [
-          {
-            "op": "block",
-            "target": "owner",
-            "amount": {
-              "f": "mul",
-              "args": [
-                4,
-                {
-                  "f": "stacks",
-                  "status": "bulwarkEcho",
-                  "of": "owner"
-                }
-              ]
-            }
-          },
-          {
-            "op": "removeStatus",
-            "target": "owner",
-            "status": "bulwarkEcho"
-          }
-        ]
-      }
-    ],
-    "tooltip": "At the start of your next turn: gain 4 Block per stack."
-  },
+  { "id": "bulwarkEcho", "$feature": "bulwarkEcho", "part": "status" },
   { "id": "prepared", "$feature": "prepared", "part": "status" },
   { "id": "venom", "$feature": "venom", "part": "status" },
   { "id": "afterimage", "$feature": "afterimage", "part": "status" },
-  {
-    "id": "deadlyTempo",
-    "name": "Deadly Tempo",
-    "icon": "audio",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "ownerTurnStart",
-        "do": [
-          {
-            "op": "applyStatus",
-            "target": "owner",
-            "status": "prepared",
-            "stacks": {
-              "f": "add",
-              "args": [
-                1
-              ]
-            }
-          },
-          {
-            "op": "draw",
-            "amount": {
-              "f": "stacks",
-              "status": "deadlyTempo",
-              "of": "owner"
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "At turn start, become Prepared and draw 1 card per stack."
-  },
-  {
-    "id": "opportunist",
-    "name": "Opportunist",
-    "icon": "stamina",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "enemyStaggered",
-        "do": [
-          {
-            "op": "applyStatus",
-            "target": "owner",
-            "status": "prepared",
-            "stacks": {
-              "f": "add",
-              "args": [
-                1
-              ]
-            }
-          },
-          {
-            "op": "draw",
-            "amount": {
-              "f": "stacks",
-              "status": "opportunist",
-              "of": "owner"
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "When an enemy is Broken, become Prepared and draw 1 card per stack."
-  },
-  {
-    "id": "envenom",
-    "name": "Envenom",
-    "icon": "reward",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "damageDealt",
-        "if": {
-          "p": "all",
-          "preds": [
-            {
-              "p": "eventSourceIsOwner"
-            },
-            {
-              "p": "eventIsAttack"
-            }
-          ]
-        },
-        "do": [
-          {
-            "op": "applyStatus",
-            "status": "venom",
-            "stacks": {
-              "f": "stacks",
-              "status": "envenom",
-              "of": "owner"
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "Your attacks apply 1 Venom per stack."
-  },
+  { "id": "deadlyTempo", "$feature": "deadlyTempo", "part": "status" },
+  { "id": "opportunist", "$feature": "opportunist", "part": "status" },
+  { "id": "envenom", "$feature": "envenom", "part": "status" },
   { "id": "magicVulnerable", "$feature": "magicVulnerable", "part": "status" },
   {
     "id": "stanceShifted",
