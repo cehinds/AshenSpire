@@ -3523,7 +3523,7 @@ The attacker rolls d20 + Precision; the defender does not roll. Hit when the tot
 | Evasion | 8 + DEX + 2 × Evade stacks, plus equipped Evasion bonuses once; eligible prepared-Evade bonuses stay additive |
 | Need | Evasion − Precision |
 
-- Constants `evasionBase` 8, `evadePerStack` 2, `precisionStackValue` 1, `precisionDecayPerTurn` 3 are the `accuracy` block of `content/framework/mechanics.json` (not locked FixCore rules); weights and stack gain are configurable in `accuracy` in `content/source/fixCoreMechanics.json`.
+- Constants `evasionBase` 8, `evadePerStack` 2, `precisionStackValue` 1 are the `accuracy` block of `content/framework/mechanics.json` (not locked FixCore rules); Precision's turn-start loss 3 is `values.turnStartLoss` in `content/source/features/modifiers/precision.json`; weights and stack gain are configurable in `accuracy` in `content/source/fixCoreMechanics.json`.
 - **Precision stacks:** an offensive stance entry grants exactly 1 (buff cards 1 to 3). They lose 3 at their owner's turn start (floored at 0; players and enemies; shown on the badge); Persistent stacks are exempt.
   - Older line, kept (conflicts with "exactly 1" and the formula above): a stance change grants 1 + floor(0.5·DEX + 0.1·STR + 0.2·(WIS + INT) + level) stacks and the same mix is the Precision multiplier base (DEX 2, level 1: 3 stacks give Precision 1 + 2 × 4 = 9).
 - **Evade stacks:** one decays at the owner's turn start; a miss still consumes one. No stance multiplier. Disabling Evade suppresses stack and prepared bonuses, not DEX or equipped Evasion.
