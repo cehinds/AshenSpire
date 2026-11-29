@@ -393,4 +393,6 @@ body.studio-body .ce-impact-more { color: var(--st-muted); }
   }
   body.studio-body .ce-form-pane { padding: var(--studio-gap-2); }
   body.studio-body .ce-form-body { grid-template-columns: 90px minmax(0, 1fr); }
+  body.studio-body .ce-row:has(> .ce-wording) > .ce-fixed-key { flex-basis: 96px; }
+  body.studio-body .ce-map-group { padding-left: var(--studio-gap-1); }
 }
