@@ -5282,9 +5282,6 @@
   "src/ui/screens/dialogue.js": [
     "mountDialogue"
   ],
-  "src/ui/screens/draft.js": [
-    "mountDraft"
-  ],
   "src/ui/screens/equipment.js": [
     "armouryDestinationPlan",
     "authoredSubject",
