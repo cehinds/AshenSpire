@@ -58,7 +58,7 @@
       }
     },
     "coreStatus": {
-      "tooltip": "Damage taken ×{values.damageTakenMult} while active. Applications add stacks. Lose {values.turnStartLoss} stack at the start of the owner's turn each round."
+      "tooltip": "Damage taken ×{rules.statuses.vulnerabilityMultiplier} while active. Applications add stacks. Lose {rules.statuses.decayAmount} stack at the start of the owner's turn each round."
     }
   },
   "rules": [

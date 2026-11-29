@@ -53,11 +53,9 @@ function coreDecayText(def, core, value) {
   });
   if (core.clock === 'stackOwnerTurnStart')
   {
-    // Each feature status words the loss its own loseStacks rule takes.
-    const amount = core.turnStartLoss ?? core.decayAmount;
     return UiFullText('status.lifecycle.coreDecay', {
       value,
-      amount,
+      amount: core.decayAmount,
       clock: t('status.lifecycle.turnStart'),
     });
   }

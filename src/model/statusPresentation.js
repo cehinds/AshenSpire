@@ -56,7 +56,7 @@ function present(ctx, id, definition, holder) {
     else if (id === 'evade') {
       // Owner, 2026-11-14: with no hit roll a stack of Evade cancels the next attack, whatever the Evasion numbers say.
       const fixed = FixCoreHitRollOff(fixCoreRules(ctx, holder)) ? 'The next attack against you misses.' : `Each stack adds ${mechanics.accuracy.evadePerStack} Evasion. Only attacks roll.`;
-      const loss = turnStartLosses(ctx).get(id) ?? fixCoreRules(ctx, holder).statuses.decayAmount;
+      const loss = fixCoreRules(ctx, holder).statuses.decayAmount;
       const lossText = `Lose ${loss} stack at the start of the owner's turn each round.`;
       const text = `${fixed} Applications add stacks. ${lossText}`;
       resolved = { ...resolved, tooltip: text, description: text };
