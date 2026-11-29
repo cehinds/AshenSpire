@@ -5,6 +5,10 @@
     "defense": {
       "label": "Defense",
       "hint": "What stands between a hit and HP: Block, Ward, Bonus Poise, Poise and Staggered."
+    },
+    "modifiers": {
+      "label": "Modifiers",
+      "hint": "What changes a number while it is held: Strength, Dexterity, Weak, Vulnerable, Frail and the rest."
     }
   },
   "events": {
@@ -12,7 +16,11 @@
     "ownerTurnStart": "At the start of its turn",
     "ownerTurnEnd": "At the end of its turn",
     "gained": "When it gains this",
-    "poiseBroken": "When its Poise breaks"
+    "poiseBroken": "When its Poise breaks",
+    "attacks": "When it attacks",
+    "attacked": "When an attack hits it",
+    "gainsBlock": "When it gains Block from a card",
+    "rollsPrecision": "When it rolls Precision"
   },
   "entityWords": {
     "self": "it",

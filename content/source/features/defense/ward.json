@@ -59,7 +59,8 @@
       "hpPerStack": "{values.hpPerStack}",
       "routing": "hpBuffer",
       "decayPerTurn": "{values.decayPerTurn}"
-    }
+    },
+    "coreStatus": {}
   },
   "rules": [
     {

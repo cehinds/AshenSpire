@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Weak",
-  "description": "Deals 25% less attack damage. 1 stack expires each turn.",
+  "description": "Weak lowers the holder's attack rating while it lasts and fades one stack a turn.",
   "attaches": [
     "status"
   ],
@@ -20,8 +20,9 @@
   },
   "portability": "portable",
   "legacy": {
-    "file": "src/engine/combatCardTactics.js",
-    "symbol": "enqueueCounterWard"
+    "file": "src/model/combatRatings.js",
+    "symbol": "ratingValue"
   },
-  "authored": true
+  "feature": "weak",
+  "source": "content/source/features/modifiers/weak.json"
 }

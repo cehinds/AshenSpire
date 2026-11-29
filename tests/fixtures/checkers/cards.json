@@ -1,0 +1,29 @@
+[
+  {
+    "id": "fixture.oneEffect",
+    "name": "One Effect",
+    "effects": [
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "fixture.twoEffects",
+    "name": "Two Effects",
+    "effects": [
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 1
+      },
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 1
+      }
+    ]
+  }
+]

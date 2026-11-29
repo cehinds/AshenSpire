@@ -1,12 +1,5 @@
 [
-  {
-    "id": "precision",
-    "name": "Precision",
-    "icon": "target",
-    "stackMode": "add",
-    "decay": "none",
-    "tooltip": "Each stack adds 1 Accuracy."
-  },
+  { "id": "precision", "$feature": "precision", "part": "status" },
   {
     "id": "retreat",
     "name": "Retreat",
@@ -23,29 +16,8 @@
     "decay": "none",
     "tooltip": "Each stack adds 3 Evasion. Lose 1 stack at the start of each round."
   },
-  {
-    "id": "strength",
-    "tint": "var(--gold)",
-    "name": "Strength",
-    "icon": "strength",
-    "stackMode": "add",
-    "decay": "none",
-    "modifiers": {
-      "attackDamageAdd": 1
-    },
-    "tooltip": "Attacks deal +1 damage per stack."
-  },
-  {
-    "id": "dexterity",
-    "name": "Dexterity",
-    "icon": "dexterity",
-    "stackMode": "add",
-    "decay": "none",
-    "modifiers": {
-      "blockAdd": 1
-    },
-    "tooltip": "Cards grant +1 Block per stack."
-  },
+  { "id": "strength", "$feature": "strength", "part": "status" },
+  { "id": "dexterity", "$feature": "dexterity", "part": "status" },
   {
     "id": "wisdom",
     "tint": "#f0d99a",
@@ -72,42 +44,9 @@
     },
     "tooltip": "Magic-tagged attacks deal +1 damage per stack (+2 for Arcane)."
   },
-  {
-    "id": "weak",
-    "tint": "var(--muted)",
-    "name": "Weak",
-    "icon": "weak",
-    "stackMode": "add",
-    "decay": "perTurnEnd",
-    "modifiers": {
-      "damageDealtMult": 0.75
-    },
-    "tooltip": "Deals 25% less attack damage. 1 stack expires each turn."
-  },
-  {
-    "id": "vulnerable",
-    "tint": "var(--grace)",
-    "name": "Vulnerable",
-    "icon": "vulnerable",
-    "stackMode": "add",
-    "decay": "perTurnEnd",
-    "modifiers": {
-      "damageTakenMult": 1.25
-    },
-    "tooltip": "Takes 25% more attack damage. 1 stack expires each turn."
-  },
-  {
-    "id": "frail",
-    "tint": "var(--muted)",
-    "name": "Frail",
-    "icon": "frail",
-    "stackMode": "add",
-    "decay": "perTurnEnd",
-    "modifiers": {
-      "blockGainedMult": 0.75
-    },
-    "tooltip": "Gains 25% less Block from cards. 1 stack expires each turn."
-  },
+  { "id": "weak", "$feature": "weak", "part": "status" },
+  { "id": "vulnerable", "$feature": "vulnerable", "part": "status" },
+  { "id": "frail", "$feature": "frail", "part": "status" },
   {
     "id": "bleed",
     "tint": "var(--ember)",
@@ -1115,14 +1054,7 @@
     ],
     "tooltip": "At the start of your next turn: gain 4 Block per stack."
   },
-  {
-    "id": "prepared",
-    "name": "Prepared",
-    "icon": "skill",
-    "stackMode": "unique",
-    "decay": "perTurnEnd",
-    "tooltip": "Your next setup payoff is empowered. Expires at turn end."
-  },
+  { "id": "prepared", "$feature": "prepared", "part": "status" },
   {
     "id": "venom",
     "name": "Venom",
@@ -1284,24 +1216,7 @@
     ],
     "tooltip": "Your attacks apply 1 Venom per stack."
   },
-  {
-    "id": "magicVulnerable",
-    "name": "Magic Vulnerable",
-    "icon": "vulnerable",
-    "tint": "#8b7cd6",
-    "stackMode": "refresh",
-    "decay": {
-      "duration": 2
-    },
-    "instancePresentation": {
-      "valueToken": "percent",
-      "durationToken": "turns"
-    },
-    "schoolDamageVulnerability": {
-      "school": "magic"
-    },
-    "tooltip": "Magic-school HP damage is increased while this lasts."
-  },
+  { "id": "magicVulnerable", "$feature": "magicVulnerable", "part": "status" },
   {
     "id": "stanceShifted",
     "name": "Stance Shifted",
@@ -1456,33 +1371,7 @@
     },
     "tooltip": "When the holder's Block stops an attack, the attacker takes Fire damage equal to its Fire Thorns stacks."
   },
-  {
-    "id": "multiHit",
-    "name": "Multi-hit",
-    "icon": "attack",
-    "stackMode": "add",
-    "decay": "perTurnEnd",
-    "tooltip": "Each stack repeats the holder's attack once more: 1 stack makes 1 attack into 2. 1 stack expires each turn."
-  },
-  {
-    "id": "reach",
-    "name": "Reach",
-    "icon": "target",
-    "stackMode": "add",
-    "decay": "perTurnEnd",
-    "tooltip": "The holder's physical attacks have Reach: they hit a back-row or Retreat-stacked enemy without removing its Retreat stacks. 1 stack expires at the end of its owner's turn."
-  },
-  {
-    "id": "fireVulnerable",
-    "name": "Fire Vulnerable",
-    "icon": "vulnerable",
-    "tint": "var(--ember)",
-    "stackMode": "add",
-    "decay": "perTurnEnd",
-    "tooltip": "Each stack: +5% Fire damage taken. 1 stack expires each turn.",
-    "elementVulnerability": {
-      "element": "fire",
-      "perStack": 0.05
-    }
-  }
+  { "id": "multiHit", "$feature": "multiHit", "part": "status" },
+  { "id": "reach", "$feature": "reach", "part": "status" },
+  { "id": "fireVulnerable", "$feature": "fireVulnerable", "part": "status" }
 ]
