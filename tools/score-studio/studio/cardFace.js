@@ -126,9 +126,8 @@ function cardFaceErrorHtml(def, error)
 }
 
 // The card under its live id (so edits reach the face), projected the way the game projects it.
-function renderCardFace(def, container)
+function renderCardFace(def, liveId, container)
 {
-    const liveId = LiveCardIdFor(def);
     const { run } = RefContextFor(def);
     const liveDef = studioCardOverrides.get(liveId) || def;
     const definition = liveId === def.id
@@ -214,9 +213,11 @@ function appendLayerOverlay(def, container)
 export function RenderCardWithLayers(def, container, sc = null)
 {
     container.innerHTML = '';
+    // Resolved outside the try so a bad card throws to the caller, as before the split.
+    const liveId = LiveCardIdFor(def);
     try
     {
-        renderCardFace(def, container);
+        renderCardFace(def, liveId, container);
     }
     catch (error)
     {
