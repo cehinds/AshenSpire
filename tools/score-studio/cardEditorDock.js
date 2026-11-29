@@ -1,45 +1,80 @@
+import { StudioText } from './studioText.js';
+
 // One customization pane and one copy of every form. Switching galleries or
 // docking reparents live DOM nodes, preserving inputs, listeners and selection.
 export const CARD_EDITOR_DOCK_KEY = 'ashenspire:scoreStudioEditorDocked:v1';
 const VIEW_KEY = 'ashenspire:scoreStudioCustomizationView:v1';
 const PREVIEW_KEY = 'ashenspire:scoreStudioEntityPreview:v1';
 const VIEWS = ['properties', 'design', 'weights', 'decks'];
-// What an edit in each view reaches: the selected card only, shared art rules,
-// global scoring or one deck's membership.
-// What the column beside the card holds outside Properties.
 // Below this the fields are too short to size the card by.
 const MIN_FIT_HEIGHT = 120;
-const CONTEXT_LABELS = {
-    design: 'Art layers on this card',
-    weights: 'Weights for this card',
-    decks: 'Decks with this card',
-};
+const VIEW_NAMES = Object.freeze(
+    {
+        properties: StudioText('editorDock.views.properties'),
+        design: StudioText('editorDock.views.design'),
+        weights: StudioText('editorDock.views.weights'),
+        decks: StudioText('editorDock.views.decks'),
+    },
+);
+// What the column beside the card holds outside Properties.
+const CONTEXT_LABELS = Object.freeze(
+    {
+        design: StudioText('editorDock.contextFields.design'),
+        weights: StudioText('editorDock.contextFields.weights'),
+        decks: StudioText('editorDock.contextFields.decks'),
+    },
+);
 const VIEW_SCOPES = { properties: 'card', design: 'shared', weights: 'global', decks: 'deck' };
-const SCOPE_TEXT = {
-    properties: (noun, name) => `Selected ${noun} · edits change only ${name}`,
-    design: () => 'Shared art layers · rules apply to every matching card',
-    weights: () => 'Global scoring · changes rescore every card',
-    decks: () => 'Deck membership · changes only the chosen deck',
-};
+// What an edit in each view reaches: the selected card only, shared art rules,
+// global scoring or one deck's membership.
+const SCOPE_TEXT = Object.freeze(
+    {
+        properties: tokens => StudioText('editorDock.scope.properties', tokens),
+        design: () => StudioText('editorDock.scope.design'),
+        weights: () => StudioText('editorDock.scope.weights'),
+        decks: () => StudioText('editorDock.scope.decks'),
+    },
+);
 // The filter notice and its Clear button use the same name for id and class.
 export const FilterNoteId = Object.freeze({
     Note: 'customization-filter-note',
     Clear: 'customization-filter-clear',
 });
 const FilterNoteCopy = Object.freeze({
-    Text: 'Hidden by current filters',
-    Separator: ' · ',
-    ClearLabel: 'Clear',
-    ClearAriaLabel: 'Clear filters',
-    NoteTitle: noun =>
-        `The current filters hide this ${noun} in the library. It stays active and editable.`,
-    ClearTitle: noun => `Clear the ${noun} filters and show this ${noun} in the library`,
+    Text: StudioText('editorDock.filterNote.text'),
+    Separator: StudioText('editorDock.filterNote.separator'),
+    ClearLabel: StudioText('editorDock.filterNote.clear'),
+    ClearAriaLabel: StudioText('editorDock.filterNote.clearLabel'),
+    NoteTitle: noun => StudioText('editorDock.filterNote.noteTitle', { noun }),
+    ClearTitle: noun => StudioText('editorDock.filterNote.clearTitle', { noun }),
 });
 const FilterNoteAria = Object.freeze({
     HiddenAttribute: 'aria-hidden',
     HiddenValue: 'true',
     LabelAttribute: 'aria-label',
 });
+
+// The word for what the pane edits, filled into the {noun} of its lines.
+function nounFor(kind)
+{
+    return kind === 'items'
+        ? StudioText('editorDock.nouns.item')
+        : StudioText('editorDock.nouns.card');
+}
+
+// The pane's own toggle says Undock or Dock; the gallery's toggles name the editor.
+function toggleText(isPaneToggle, docked)
+{
+    if (isPaneToggle)
+    {
+        return docked
+            ? StudioText('editorDock.pane.undock')
+            : StudioText('editorDock.pane.dock');
+    }
+    return docked
+        ? StudioText('editorDock.pane.undockEditor')
+        : StudioText('editorDock.pane.dockEditor');
+}
 
 function renderFilterNotePart(doc, text)
 {
@@ -176,23 +211,16 @@ export function initCardEditorDock(ctx)
     const pane = doc.createElement('aside');
     pane.id = 'studio-customization-pane';
     pane.className = 'studio-customization-pane';
-    pane.setAttribute('aria-label', 'Customization');
+    pane.setAttribute('aria-label', StudioText('editorDock.pane.label'));
     const toolbar = doc.createElement('div');
     toolbar.className = 'customization-toolbar';
     const label = doc.createElement('label');
     label.setAttribute('for', 'customization-view');
-    label.textContent = 'Customize';
+    label.textContent = StudioText('editorDock.pane.customize');
     const select = doc.createElement('select');
     select.id = 'customization-view';
-    select.setAttribute('aria-label', 'Customization view');
-    for (
-        const [value, text] of [
-            ['properties', 'Properties'],
-            ['design', 'Design'],
-            ['weights', 'Weights'],
-            ['decks', 'Deck lists'],
-        ]
-    )
+    select.setAttribute('aria-label', StudioText('editorDock.pane.viewLabel'));
+    for (const [value, text] of Object.entries(VIEW_NAMES))
     {
         const option = doc.createElement('option');
         option.value = value;
@@ -206,7 +234,7 @@ export function initCardEditorDock(ctx)
     entity.id = 'customization-entity';
     entity.className = 'customization-entity';
     entity.setAttribute('role', 'region');
-    entity.setAttribute('aria-label', 'Active card');
+    entity.setAttribute('aria-label', StudioText('editorDock.entity.activeCard'));
     // The name bar is the preview's disclosure button: click the card name to collapse or expand it.
     const entityHeading = doc.createElement('h2');
     entityHeading.className = 'customization-entity-heading';
@@ -313,7 +341,7 @@ export function initCardEditorDock(ctx)
     quick.className = 'form-grid customization-quick-fields';
     quick.hidden = true;
     quick.setAttribute('role', 'group');
-    quick.setAttribute('aria-label', 'Card basics');
+    quick.setAttribute('aria-label', StudioText('editorDock.entity.basics'));
     const contextFields = doc.createElement('div');
     contextFields.className = 'customization-context-fields';
     contextFields.hidden = true;
@@ -330,12 +358,12 @@ export function initCardEditorDock(ctx)
     const cardMenuWrap = doc.createElement('div');
     cardMenuWrap.className = 'studio-menu customization-card-menu-wrap';
     const cardMenuButton = button(
-        '\u22EE',
+        StudioText('editorDock.entity.menuIcon'),
         () => (cardMenu.hidden ? openCardMenu() : closeCardMenu(true)),
         's-btn s-btn-icon customization-card-menu-button',
     );
     cardMenuButton.id = 'customization-card-menu-button';
-    cardMenuButton.setAttribute('aria-label', 'Card options');
+    cardMenuButton.setAttribute('aria-label', StudioText('editorDock.entity.menuLabel'));
     cardMenuButton.setAttribute('aria-haspopup', 'menu');
     cardMenuButton.setAttribute('aria-expanded', 'false');
     cardMenuButton.setAttribute('aria-controls', 'customization-card-menu');
@@ -343,7 +371,7 @@ export function initCardEditorDock(ctx)
     cardMenu.id = 'customization-card-menu';
     cardMenu.className = 'studio-menu-panel is-right customization-card-menu';
     cardMenu.setAttribute('role', 'menu');
-    cardMenu.setAttribute('aria-label', 'Card options');
+    cardMenu.setAttribute('aria-label', StudioText('editorDock.entity.menuLabel'));
     cardMenu.hidden = true;
     cardMenuWrap.append(cardMenuButton, cardMenu);
     quick.append(cardMenuWrap);
@@ -459,7 +487,10 @@ export function initCardEditorDock(ctx)
             contextFields.replaceChildren();
         }
         contextFields.dataset.contextView = view;
-        contextFields.setAttribute('aria-label', CONTEXT_LABELS[view] || 'Fields for this card');
+        contextFields.setAttribute(
+            'aria-label',
+            CONTEXT_LABELS[view] || StudioText('editorDock.contextFields.fallback'),
+        );
         contextFields
             .hidden = !(eligible
                 && ctx.renderContextFields?.(view, contextFields, selectedId('cards')) === true);
@@ -542,7 +573,7 @@ export function initCardEditorDock(ctx)
             openModal();
         }
     };
-    const paneToggle = button('Undock', toggle);
+    const paneToggle = button(StudioText('editorDock.pane.undock'), toggle);
     paneToggle.id = 'customization-dock-toggle';
     toggles.push(paneToggle);
     toolbar.append(label, select, paneToggle);
@@ -553,7 +584,7 @@ export function initCardEditorDock(ctx)
             || layout?.querySelector('.cards-gallery-pane .filter-row');
         if (row)
         {
-            const node = button('Undock editor', () =>
+            const node = button(StudioText('editorDock.pane.undockEditor'), () =>
             {
                 setContext(key);
                 toggle();
@@ -580,9 +611,14 @@ export function initCardEditorDock(ctx)
         const nav = doc.createElement('nav');
         nav.id = key === 'cards' ? 'customization-narrow-nav' : 'customization-narrow-nav-items';
         nav.className = 'customization-narrow-nav';
-        nav.setAttribute('aria-label', key === 'cards' ? 'Card workspace' : 'Item workspace');
+        nav.setAttribute(
+            'aria-label',
+            key === 'cards'
+                ? StudioText('editorDock.narrow.cardWorkspace')
+                : StudioText('editorDock.narrow.itemWorkspace'),
+        );
         const library = button(
-            'Library',
+            StudioText('editorDock.narrow.library'),
             () => showLibrary(key),
             's-btn customization-nav-library',
         );
@@ -612,13 +648,19 @@ export function initCardEditorDock(ctx)
             (context === 'items' ? itemAction : cardAction)?.(selectedId(context));
         }
     };
-    const rename = button('Rename', actOnSelection(ctx.renameCard, ctx.renameItem));
+    const rename = button(
+        StudioText('editorDock.modal.rename'),
+        actOnSelection(ctx.renameCard, ctx.renameItem),
+    );
     rename.id = 'card-editor-rename';
-    const balance = button('Rebalance power', actOnSelection(ctx.balanceCard, ctx.balanceItem));
+    const balance = button(
+        StudioText('editorDock.modal.balance'),
+        actOnSelection(ctx.balanceCard, ctx.balanceItem),
+    );
     balance.id = 'card-editor-balance';
-    const modalDock = button('Dock', () => setDocked(true));
+    const modalDock = button(StudioText('editorDock.modal.dock'), () => setDocked(true));
     modalDock.id = 'card-editor-modal-dock';
-    const closeButton = button('Close', close);
+    const closeButton = button(StudioText('editorDock.modal.close'), close);
     closeButton.id = 'card-editor-modal-close';
     actions.append(rename, balance, modalDock, closeButton);
     head.append(title, actions);
@@ -908,7 +950,10 @@ export function initCardEditorDock(ctx)
             event.stopPropagation();
             edit(id, kind);
         }, 's-btn card-editor-edit-button');
-        node.setAttribute('aria-label', `Edit ${def.name || (kind === 'items' ? 'item' : 'card')}`);
+        node.setAttribute(
+            'aria-label',
+            StudioText('editorDock.editButton.label', { name: def.name || nounFor(kind) }),
+        );
         const pill = doc.createElement('span');
         pill.className = 'card-editor-edit-pill';
         const pencil = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -923,7 +968,7 @@ export function initCardEditorDock(ctx)
         path.setAttribute('stroke-linejoin', 'round');
         pencil.append(path);
         const text = doc.createElement('span');
-        text.textContent = 'Edit';
+        text.textContent = StudioText('editorDock.editButton.text');
         pill.append(pencil, text);
         node.append(pill);
         node.addEventListener('keydown', event => event.stopPropagation());
@@ -931,24 +976,33 @@ export function initCardEditorDock(ctx)
     }
     function renderEntity()
     {
-        const noun = context === 'items' ? 'item' : 'card',
-            valid = isValid(context),
-            name = valid ? selectedName() || selectedId(context) : 'none';
-        entity.setAttribute('aria-label', context === 'items' ? 'Active item' : 'Active card');
-        entityNameText.textContent = valid ? name : `No ${noun} selected`;
+        const noun = nounFor(context);
+        const valid = isValid(context);
+        const name = valid
+            ? selectedName() || selectedId(context)
+            : StudioText('editorDock.entity.noneName');
+        entity.setAttribute(
+            'aria-label',
+            context === 'items'
+                ? StudioText('editorDock.entity.activeItem')
+                : StudioText('editorDock.entity.activeCard'),
+        );
+        entityNameText.textContent = valid
+            ? name
+            : StudioText('editorDock.entity.noneSelected', { noun });
         if (scoreSummary)
         {
             scoreSummary.hidden = context !== 'cards' || !valid;
         }
-        scope.textContent = SCOPE_TEXT[view](noun, name);
+        scope.textContent = SCOPE_TEXT[view]({ noun, name });
         if (!valid && view === 'properties')
         {
-            scope.textContent = `Choose a ${noun} in the library to edit it.`;
+            scope.textContent = StudioText('editorDock.scope.choose', { noun });
         }
         pane.setAttribute('data-scope', VIEW_SCOPES[view]);
         pane.setAttribute('data-empty', String(!valid));
         // The empty state replaces stale content rather than leaving the last card on show.
-        empty.textContent = `No ${noun} selected. Choose a ${noun} in the library.`;
+        empty.textContent = StudioText('editorDock.entity.empty', { noun });
         empty.hidden = valid;
         for (const [key, node] of Object.entries(properties))
         {
@@ -973,8 +1027,12 @@ export function initCardEditorDock(ctx)
         placeQuickFields();
         for (const nav of navs)
         {
-            const navName = isValid(nav.key) ? nameOf(nav.key) || selectedId(nav.key) : 'none';
-            nav.editor.textContent = `${nav.key === 'items' ? 'Item' : 'Card'}: ${navName}`;
+            const navName = isValid(nav.key)
+                ? nameOf(nav.key) || selectedId(nav.key)
+                : StudioText('editorDock.entity.noneName');
+            nav.editor.textContent = nav.key === 'items'
+                ? StudioText('editorDock.narrow.itemEditor', { name: navName })
+                : StudioText('editorDock.narrow.cardEditor', { name: navName });
         }
         // A selection change seen only here (an inspector render) still moves Edit.
         if (selectionKey() !== decoratedKey)
@@ -1016,15 +1074,14 @@ export function initCardEditorDock(ctx)
         decorateAll();
         renderEntity();
         applyPanel();
+        const viewName = select.querySelector(`option[value="${view}"]`)?.textContent || view;
         title.textContent = view === 'properties'
-            ? `Edit ${selectedName() || (context === 'cards' ? 'card' : 'item')}`
-            : `Customize ${select.querySelector(`option[value="${view}"]`)?.textContent || view}`;
+            ? StudioText('editorDock.modal.editTitle', { name: selectedName() || nounFor(context) })
+            : StudioText('editorDock.modal.customizeTitle', { view: viewName });
         rename.hidden = balance.hidden = view !== 'properties';
         for (const node of toggles)
         {
-            node.textContent = docked
-                ? (node === paneToggle ? 'Undock' : 'Undock editor')
-                : (node === paneToggle ? 'Dock' : 'Dock editor');
+            node.textContent = toggleText(node === paneToggle, docked);
             node.setAttribute('aria-pressed', String(docked));
         }
     }
@@ -1078,7 +1135,10 @@ export function initCardEditorDock(ctx)
             layout?.style.setProperty('--inspector-width', `${width}px`);
             const resizer = layout?.querySelector('.inspector-resizer');
             resizer?.setAttribute('aria-valuenow', String(width));
-            resizer?.setAttribute('aria-valuetext', `${width} pixels, minimum ${MIN_WIDTH}`);
+            resizer?.setAttribute(
+                'aria-valuetext',
+                StudioText('editorDock.resizer.valueText', { width, min: MIN_WIDTH }),
+            );
         }
         try
         {
@@ -1099,13 +1159,12 @@ export function initCardEditorDock(ctx)
         }
         let dragging = false;
         resizer.tabIndex = 0;
-        resizer.setAttribute('aria-label', 'Resize customization pane');
+        resizer.setAttribute('aria-label', StudioText('editorDock.resizer.label'));
         resizer.setAttribute('role', 'separator');
         resizer.setAttribute('aria-orientation', 'vertical');
         resizer.setAttribute('aria-valuemin', String(MIN_WIDTH));
         resizer.setAttribute('aria-valuemax', String(MAX_WIDTH));
-        resizer.title =
-            `Drag or use arrow keys to resize. Home is the minimum (${MIN_WIDTH} pixels), End the maximum (${MAX_WIDTH}).`;
+        resizer.title = StudioText('editorDock.resizer.title', { min: MIN_WIDTH, max: MAX_WIDTH });
         resizer.setAttribute('aria-controls', 'studio-customization-pane');
         resizer.addEventListener('pointerdown', event =>
         {

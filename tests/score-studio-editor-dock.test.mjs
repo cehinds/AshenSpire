@@ -21,7 +21,7 @@ const FilterNoteFixture = Object.freeze({
   EntityNameId: 'customization-entity-name',
   EntityNameTextSelector: '.customization-entity-name-text',
   AriaLabelAttribute: 'aria-label',
-  ClearAriaLabel: 'Clear filters',
+  ClearAriaLabel: StudioText('editorDock.filterNote.clearLabel'),
 });
 
 function fixture(dom, stored = new Map(), extra = {}, { scoreSummary = false } = {}) {
@@ -231,7 +231,7 @@ test('one native preview moves into the active entity header and stays there in 
   api.setContext('items');
   assert.equal(itemHost.closest('#customization-entity'), entity);
   assert.equal(itemHost.hidden, false); assert.equal(wrap.hidden, true);
-  assert.equal(entity.getAttribute('aria-label'), 'Active item');
+  assert.equal(entity.getAttribute('aria-label'), StudioText('editorDock.entity.activeItem'));
   assert.equal(doc.querySelector('.customization-entity-name-text').textContent, 'First weapon');
 }));
 
@@ -239,10 +239,10 @@ test('the scope line names what each view changes and labels the pane scope', ()
   const { api, doc } = fixture(dom);
   const pane = doc.getElementById('studio-customization-pane'), scope = doc.getElementById('customization-scope');
   const expected = {
-    properties: ['card', 'Selected card · edits change only Alpha'],
-    design: ['shared', 'Shared art layers · rules apply to every matching card'],
-    weights: ['global', 'Global scoring · changes rescore every card'],
-    decks: ['deck', 'Deck membership · changes only the chosen deck'],
+    properties: ['card', StudioText('editorDock.scope.properties', { noun: StudioText('editorDock.nouns.card'), name: 'Alpha' })],
+    design: ['shared', StudioText('editorDock.scope.design')],
+    weights: ['global', StudioText('editorDock.scope.weights')],
+    decks: ['deck', StudioText('editorDock.scope.decks')],
   };
   for (const [view, [kind, text]] of Object.entries(expected)) {
     api.setView(view);
@@ -251,7 +251,7 @@ test('the scope line names what each view changes and labels the pane scope', ()
     assert.equal(doc.querySelector('.customization-entity-name-text').textContent, 'Alpha', view);
   }
   api.setView('properties'); api.setContext('items');
-  assert.equal(scope.textContent, 'Selected item · edits change only First weapon');
+  assert.equal(scope.textContent, StudioText('editorDock.scope.properties', { noun: StudioText('editorDock.nouns.item'), name: 'First weapon' }));
 }));
 
 test('docked Edit selects and shows Properties in place without opening the dialog', () => withKitDom(dom => {
@@ -280,10 +280,10 @@ test('an invalid or missing selection shows the empty state and disables card ac
     assert.doesNotThrow(() => api.refresh());
     assert.equal(pane.getAttribute('data-empty'), 'true', String(selected));
     assert.equal(empty.hidden, false);
-    assert.equal(empty.textContent, 'No card selected. Choose a card in the library.');
+    assert.equal(empty.textContent, StudioText('editorDock.entity.empty', { noun: StudioText('editorDock.nouns.card') }));
     assert.equal(doc.getElementById('card-inspector').hidden, true, 'stale inspector is hidden');
     assert.equal(doc.querySelector('.inspector-preview-wrap').hidden, true, 'stale preview is hidden');
-    assert.equal(doc.querySelector('.customization-entity-name-text').textContent, 'No card selected');
+    assert.equal(doc.querySelector('.customization-entity-name-text').textContent, StudioText('editorDock.entity.noneSelected', { noun: StudioText('editorDock.nouns.card') }));
     assert.equal(doc.getElementById('card-editor-rename').disabled, true);
     assert.equal(doc.getElementById('card-editor-balance').disabled, true);
     assert.equal(doc.querySelectorAll('#cards-grid .card-editor-edit-button').length, 0, 'no Edit on any tile');
@@ -305,13 +305,13 @@ test('narrow screens switch between the library and the editor without losing th
   const [library, editor] = nav.querySelectorAll('button');
   assert.ok(body.classList.contains('customize-narrow'));
   assert.ok(!body.classList.contains('customize-panel-editor'), 'the library is the default panel');
-  assert.equal(library.textContent, 'Library'); assert.equal(editor.textContent, 'Card: Alpha');
+  assert.equal(library.textContent, StudioText('editorDock.narrow.library')); assert.equal(editor.textContent, StudioText('editorDock.narrow.cardEditor', { name: 'Alpha' }));
   assert.equal(library.getAttribute('aria-pressed'), 'true'); assert.equal(editor.getAttribute('aria-pressed'), 'false');
   assert.ok(doc.getElementById('customization-narrow-nav-items'), 'items get their own nav');
   // Selecting a tile only selects; it does not jump to the editor.
   state.selectedCardId = 'b'; api.refresh();
   assert.ok(!body.classList.contains('customize-panel-editor'));
-  assert.equal(editor.textContent, 'Card: Beta');
+  assert.equal(editor.textContent, StudioText('editorDock.narrow.cardEditor', { name: 'Beta' }));
   editor.click();
   assert.ok(body.classList.contains('customize-panel-editor'));
   assert.equal(editor.getAttribute('aria-pressed'), 'true');
@@ -329,7 +329,7 @@ test('the resizer is a named separator with Home and End limits and an understan
   const { doc, stored } = fixture(dom);
   const resize = doc.getElementById('inspector-resizer');
   assert.equal(resize.getAttribute('role'), 'separator');
-  assert.equal(resize.getAttribute('aria-label'), 'Resize customization pane');
+  assert.equal(resize.getAttribute('aria-label'), StudioText('editorDock.resizer.label'));
   assert.equal(resize.tabIndex, 0);
   const press = key => { const event = new dom.Event('keydown', { key, cancelable: true }); resize.dispatchEvent(event); return event; };
   assert.equal(press('Home').defaultPrevented, true);
@@ -396,7 +396,7 @@ test('outside Properties the column beside the card holds the view fields only w
   assert.ok(!requests.some(([view]) => view === 'properties'), 'Properties never asks for context fields');
   api.setView('weights');
   assert.equal(context.hidden, false);
-  assert.equal(context.getAttribute('aria-label'), 'Weights for this card');
+  assert.equal(context.getAttribute('aria-label'), StudioText('editorDock.contextFields.weights'));
   assert.equal(doc.querySelector('.customization-quick-fields').hidden, true);
   for (let run = 0; run < 4; run++) { api.refresh(); api.refreshEntity(); api.refreshContextFields(); }
   assert.equal(doc.querySelectorAll('.customization-context-fields').length, 1, 'one container');
@@ -412,7 +412,7 @@ test('outside Properties the column beside the card holds the view fields only w
   assert.equal(context.hidden, true, 'hidden when the view has nothing to show');
   assert.equal(context.children.length, 0);
   draws = true; api.setView('decks');
-  assert.equal(context.getAttribute('aria-label'), 'Decks with this card');
+  assert.equal(context.getAttribute('aria-label'), StudioText('editorDock.contextFields.decks'));
   api.setContext('items');
   assert.equal(context.hidden, true, 'cards only');
   api.setContext('cards'); state.selectedCardId = 'gone'; api.refresh();
@@ -468,7 +468,7 @@ function assertNoticeKeepsActiveCard({ doc, state }, note)
     'the banner says the active card is hidden',
   );
   const noticeText = note.querySelector(FilterNoteFixture.TextSelector).textContent;
-  assert.match(noticeText, /Hidden by current filters/);
+  assert.ok(noticeText.includes(StudioText('editorDock.filterNote.text')));
   assert.equal(
     state.selectedCardId,
     FilterNoteFixture.ActiveCardId,
