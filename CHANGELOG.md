@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Score Studio code split into modules** ([#3131](https://github.com/cehinds/AshenSpire/pull/3131), `0.7.5.297`). Score Studio's code now lives in one file per job, such as the card gallery, inspector, Weights, Items, Art and sandbox, so each part is easier to change. Nothing looks or works differently.
-- **Cards, decks, rewards and maps checked against JSON** ([#3130](https://github.com/cehinds/AshenSpire/pull/3130), `0.7.5.297`). Data-driven tests compare cards, starting decks, reward offers and generated maps with their JSON.
+- **Score Studio code split into modules** ([#3131](https://github.com/cehinds/AshenSpire/pull/3131), `0.7.5.299`). Score Studio's code now lives in one file per job, such as the card gallery, inspector, Weights, Items, Art and sandbox, so each part is easier to change. Nothing looks or works differently.
+- **Cards, decks, rewards and maps checked against JSON** ([#3130](https://github.com/cehinds/AshenSpire/pull/3130), `0.7.5.299`). Data-driven tests compare cards, starting decks, reward offers and generated maps with their JSON.
 - **Generated files stay current** ([#3120](https://github.com/cehinds/AshenSpire/pull/3120), `0.7.5.297`). A data-driven test runs every generator check, and enemy level cards are rebuilt from their generator.
 - **Feature edits keep old saves loading** ([#3127](https://github.com/cehinds/AshenSpire/pull/3127), `0.7.5.295`). Editing a feature in Score Studio no longer refuses saves made before. The build stops only a change to a feature's saved data that has no migration step. Nothing changes in play.
 - **Every tool is listed** ([#3122](https://github.com/cehinds/AshenSpire/pull/3122), `0.7.5.293`). A data-driven test checks tools/README.md names every tool, and the missing rows are added.
