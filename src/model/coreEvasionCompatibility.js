@@ -41,8 +41,6 @@
 // Prepared-only Focus wording and the shared Evade grant source reference move only the runtime artifact identity.
 // The 2026-11-19 deferred Axe Strength grant repoints its generated mechanic reader to finishAbilityPlay; the preceding runtime keeps its own snapshotted rules.
 const PREVIOUS_RUNTIMES = new Set([
-  // Dev before the Studio Modifiers section (the modifier features runtime).
-  'sha256:4381fe1d27b6d5cec0ba842fad9c8291a23d32964e65e06fab8081eadd1f32f3',
   // Dev before the modifier features (the Bonus Poise face runtime).
   'sha256:1091fb4d789d3137cdc502e920ac8c42a4e189c5f1bba5071c736af5d9c9364e',
   // Dev before: Bonus Poise reads as Poise from barrier.json parts.face.
@@ -251,8 +249,6 @@ const COMPATIBLE_HOST_RUNTIMES = new Set([
   'sha256:1091fb4d789d3137cdc502e920ac8c42a4e189c5f1bba5071c736af5d9c9364e',
   // Modifier features (Strength, Weak, Vulnerable and the rest) get feature files; no rule changed.
   'sha256:4381fe1d27b6d5cec0ba842fad9c8291a23d32964e65e06fab8081eadd1f32f3',
-  // Modifier quantities lose their note key for the Studio dropdown; no rule changed.
-  'sha256:2487fe1149487a2ebc2c2daf7f47ca27293170d8e9131cd9cdbc9aa76c11ff0f',
 ]);
 export function coreEvasionCompatibleRuntime(profile, currentRuntime) {
   return COMPATIBLE_HOST_RUNTIMES.has(currentRuntime)
