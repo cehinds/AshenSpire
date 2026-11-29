@@ -1,6 +1,7 @@
 // Option lists named in config: fixed options, ids or keys from a file, another section's ids,
 // keys inside the entry being edited, or `any` of these. Dropdowns and token lists read these.
 import { GetFieldValue } from '../fieldPaths.js';
+import { IsModuleSource, ModuleSourceValue } from './moduleSource.js';
 
 const DEFAULT_KEY = 'id';
 // Keys such as $note describe a file; they are never options.
@@ -120,6 +121,18 @@ export function SourceFiles(source, sections)
         : [];
 }
 
+// The `{ module, export }` sources whose modules must be imported before their options are read.
+export function SourceModules(source)
+{
+    if (isUnion(source))
+    {
+        return source[ANY_KEY].flatMap(SourceModules);
+    }
+    return IsModuleSource(source)
+        ? [source]
+        : [];
+}
+
 // True when the options depend on the entry being edited, so they cannot be cached.
 export function IsEntrySource(source)
 {
@@ -155,6 +168,11 @@ export function SourceOptions(source, context)
     if (resolved.folder)
     {
         return folderOptions(resolved, store);
+    }
+    if (IsModuleSource(resolved))
+    {
+        const values = ModuleSourceValue(resolved) || [];
+        return withAffixes(listOptions(values, resolved.key || DEFAULT_KEY), resolved);
     }
     return withAffixes(resolved.options || [], resolved);
 }

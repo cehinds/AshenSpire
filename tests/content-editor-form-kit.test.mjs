@@ -3,9 +3,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { CreateFieldRenderers } from '../tools/score-studio/contentEditor/fieldRenderers.js';
 import { KitText } from '../tools/score-studio/contentEditor/formKit/fieldChecks.js';
+import { LoadModuleSource } from '../tools/score-studio/contentEditor/formKit/moduleSource.js';
 import {
     FieldProblems,
     ProblemSlots,
@@ -16,7 +16,11 @@ import {
     SourceOptions,
 } from '../tools/score-studio/contentEditor/formKit/optionSource.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
-import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
+import {
+    EDITOR_CONFIG,
+    ExpandedSections,
+    UI_CONFIG,
+} from './helpers/content-editor-config.mjs';
 import { installDom } from './helpers/dom.mjs';
 
 const FIXTURE = JSON.parse(readFileSync(
@@ -28,11 +32,7 @@ const SCOPE_KEY = 'test';
 const CHANGE_EVENT = 'change';
 const INPUT_EVENT = 'input';
 const STATUS_FIELD_PATH = 'status';
-// Pack card files only: content/source/cards also uses statuses that code adds to statuses.json.
-const CARD_SECTIONS = ResolveSections(EDITOR_CONFIG).filter((section) =>
-{
-    return section.cardLimits && section.file;
-});
+const CARD_SECTIONS = (await ExpandedSections()).filter((section) => section.cardLimits);
 
 const STORE = {
     Root: (file) =>
@@ -350,13 +350,13 @@ test('a checkbox writes true or false', () =>
     });
 });
 
-test('the Cards status dropdown reads statuses.json and lists every status cards use', () =>
+test('the Cards status dropdown lists every status any card file uses', async () =>
 {
     const effectFields = EDITOR_CONFIG.fieldSets.card.find((field) => field.fields).fields;
     const statusField = effectFields.find((field) => field.path === STATUS_FIELD_PATH);
     assert.equal(statusField.type, 'select');
-    const statuses = JSON.parse(readFileSync(statusField.from.file, 'utf8'));
-    const known = new Set(statuses.map((status) => status.id));
+    await LoadModuleSource(statusField.from);
+    const known = new Set(readOptions(statusField.from));
     for (const section of CARD_SECTIONS)
     {
         const cards = JSON.parse(readFileSync(section.file, 'utf8'));

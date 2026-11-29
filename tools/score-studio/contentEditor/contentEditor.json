@@ -363,7 +363,8 @@
             "label": "Status",
             "type": "select",
             "from": {
-              "file": "content/source/statuses.json"
+              "module": "src/content/statuses.js",
+              "export": "statuses"
             }
           },
           {

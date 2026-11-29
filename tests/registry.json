@@ -7577,7 +7577,7 @@
         "number or token takes a number or a listed token and refuses anything else": true,
         "wording inserts a picked token at the cursor and previews it filled": true,
         "a checkbox writes true or false": true,
-        "the Cards status dropdown reads statuses.json and lists every status cards use": true
+        "the Cards status dropdown lists every status any card file uses": true
       }
     },
     "tests/content-editor-gate.test.mjs": {
@@ -7710,6 +7710,14 @@
         "RunShipScript runs the configured script with the title and reads both streams": true,
         "a title written like a flag reaches ship as a plain title": true,
         "the dry-run variable makes the ship script only list its edits": true
+      }
+    },
+    "tests/content-editor-source-card-fields.test.mjs": {
+      "category": "content",
+      "$note": "Every shipped source card opens in its Content tab section with no stored-field problem.",
+      "on": true,
+      "tests": {
+        "every shipped source card opens with no stored-field problem": true
       }
     },
     "tests/content-editor-source-cards.test.mjs": {
