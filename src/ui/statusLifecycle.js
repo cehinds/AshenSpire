@@ -1,7 +1,6 @@
 import { t, UiFullText } from './strings.js';
 import { combatStatusRules as defaultStatusRules } from '../content/combatStatusRules.js';
 import { resolveStatusPresentationDefinition, coreStatusLifecycle, statusPresentationContext } from '../model/statusPresentation.js';
-import { mechanics } from '../framework/data/mechanics.js';
 import { ElementStatusUncapped } from '../model/elementIdentityRules.js';
 
 /** Explain the registered rules without inferring a buff's lifetime from its name. */
@@ -50,11 +49,16 @@ export function statusLifecycleText(def, context = {}) {
 
 function coreDecayText(def, core, value) {
   if (core.clock === 'precisionOwnerTurnStart') return UiFullText('status.lifecycle.corePrecision', {
-    decay: mechanics.accuracy.precisionDecayPerTurn,
+    decay: core.turnStartLoss,
   });
-  if (core.clock === 'stackOwnerTurnStart') return UiFullText('status.lifecycle.coreDecay', {
-    value, amount: core.decayAmount, clock: t('status.lifecycle.turnStart'),
-  });
+  if (core.clock === 'stackOwnerTurnStart')
+  {
+    return UiFullText('status.lifecycle.coreDecay', {
+      value,
+      amount: core.decayAmount,
+      clock: t('status.lifecycle.turnStart'),
+    });
+  }
   if (core.clock === 'timerOwnerTurnStart') return UiFullText('status.lifecycle.coreTimer', {
     duration: def.decay.duration, clock: t('status.lifecycle.turnStart'),
   });

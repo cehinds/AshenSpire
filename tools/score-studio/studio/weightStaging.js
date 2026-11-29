@@ -1,0 +1,167 @@
+// Staged weight edits (owner, 2026-11-23): they change only the pending copy, so nothing rescores
+// or redraws until Apply. Apply is one undo step; Discard drops the pending copy.
+import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
+import {
+    MergePendingScoring,
+    RefreshRestoredNaming,
+    ScoringDiffPaths,
+} from '../weightsStaging.js';
+import { MergeNameSets, SplitSavedConfig } from '../nameSets.js';
+import { state } from './studioState.js';
+import { Clone } from './studioCore.js';
+import { Toast } from './toast.js';
+import { PushHistory, RefreshDirtyStatus } from './history.js';
+import { SaveDraft } from './draft.js';
+import { RenderNameSetsList, StoreNameSets } from './nameSetsUi.js';
+import { ComputeShiftCount } from './cardGallery.js';
+import { SyncAllViews } from './views.js';
+import { RenderWeights } from './weightsPanel.js';
+
+const APPLY_BUTTON_ID = 'btn-weights-apply';
+const DISCARD_BUTTON_ID = 'btn-weights-discard';
+const ACCEPT_RANKS_BUTTON_ID = 'btn-weights-accept-ranks';
+const WEIGHTS_TAB_SELECTOR = '.studio-tab[data-tab="weights"]';
+const ACCEPT_BLOCKED_TITLE = 'Apply or discard the staged edits first';
+const ACCEPT_READY_TITLE = 'Write the applied weights to the game so every card takes its new rank';
+
+// Runs fn with state.scoring swapped for another config, so the Weights rows' setters write
+// into it.
+export function WithScoring(scoring, fn)
+{
+    const applied = state.scoring;
+    state.scoring = scoring;
+    try
+    {
+        return fn();
+    }
+    finally
+    {
+        state.scoring = applied;
+    }
+}
+
+// The config Apply would produce: the applied config with the staged differences replayed on it,
+// or null.
+export function StagedScoring()
+{
+    return state.pendingScoring && state.pendingBase
+        ? MergePendingScoring(state.scoring, state.pendingBase, state.pendingScoring)
+        : null;
+}
+
+// The config the Weights rows show: the staged one, else the applied one.
+export function ShownScoring()
+{
+    return StagedScoring() || state.scoring;
+}
+
+export function PendingWeightCount()
+{
+    const staged = StagedScoring();
+    return staged
+        ? ScoringDiffPaths(state.scoring, staged).length
+        : 0;
+}
+
+export function ClearPendingWeights()
+{
+    state.pendingScoring = null;
+    state.pendingBase = null;
+}
+
+export function ApplyWeightEdit(apply)
+{
+    // Rebase on the applied config as it is now (an undo or A/B load may have changed it),
+    // then edit.
+    state.pendingScoring = StagedScoring() || Clone(state.scoring);
+    state.pendingBase = Clone(state.scoring);
+    WithScoring(state.pendingScoring, apply);
+    UpdateWeightsToolbar();
+    SaveDraft({ autoName: false });
+}
+
+export function ApplyPendingWeights()
+{
+    const staged = StagedScoring();
+    if (!staged)
+    {
+        return;
+    }
+    const count = ScoringDiffPaths(state.scoring, staged).length;
+    const errors = ValidateScoringConfig(staged);
+    if (errors.length)
+    {
+        Toast(`Cannot apply: ${errors[0]}`);
+        return;
+    }
+    PushHistory();
+    state.scoring = staged;
+    ClearPendingWeights();
+    SyncAllViews();
+    SaveDraft();
+    const shifted = ComputeShiftCount();
+    Toast(
+        `Applied ${count} weight change(s). ${shifted} card(s) now differ in rank from the game.`,
+    );
+}
+
+export function DiscardPendingWeights()
+{
+    if (!state.pendingScoring)
+    {
+        return;
+    }
+    ClearPendingWeights();
+    RenderWeights({ shifts: false });
+    SaveDraft({ autoName: false });
+    Toast('Discarded staged weight edits');
+}
+
+// Stages a whole scoring config (an imported file or the saved config) for review; Apply makes it
+// live.
+export function StageWholeScoring(incoming, sourceName)
+{
+    // A studio config (Save, or an imported copy of it) carries name sets beside the weights: they
+    // join the list and never reach the weights, so Apply and Export cannot write them to the game.
+    const { scoring, nameSets } = SplitSavedConfig(incoming);
+    if (nameSets.length)
+    {
+        state.nameSets = MergeNameSets(state.nameSets, nameSets);
+        StoreNameSets();
+        RenderNameSetsList();
+    }
+    const errors = ValidateScoringConfig(scoring);
+    if (errors.length)
+    {
+        throw new Error(errors.join(' '));
+    }
+    // A config saved before convention names gets the repo's naming tables and loses the retired
+    // word tables.
+    state.pendingScoring = RefreshRestoredNaming(Clone(scoring), state.repoScoring);
+    state.pendingBase = Clone(state.scoring);
+    document.querySelector(WEIGHTS_TAB_SELECTOR)?.click();
+    RenderWeights({ shifts: false });
+    SaveDraft({ autoName: false });
+    Toast(`Staged ${sourceName}: ${PendingWeightCount()} change(s). Review, then Apply.`);
+}
+
+export function UpdateWeightsToolbar()
+{
+    const apply = document.getElementById(APPLY_BUTTON_ID);
+    if (!apply)
+    {
+        return;
+    }
+    const count = PendingWeightCount();
+    apply.textContent = count
+        ? `Apply (${count})`
+        : 'Apply';
+    apply.disabled = count === 0;
+    document.getElementById(DISCARD_BUTTON_ID).disabled = !state.pendingScoring;
+    const accept = document.getElementById(ACCEPT_RANKS_BUTTON_ID);
+    accept.disabled = count > 0;
+    accept.title = count > 0
+        ? ACCEPT_BLOCKED_TITLE
+        : ACCEPT_READY_TITLE;
+    RefreshDirtyStatus();
+}
