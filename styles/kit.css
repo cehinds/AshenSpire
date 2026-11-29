@@ -28,8 +28,6 @@
   --ink-dim: #b9ac91;
   --rule: #2a2419;
   --r-pill: 999px;
-  /* Modal head and foot hug their 44 px controls: a hairline of air, not a band. */
-  --modal-bar-pad-block: 0.2rem;
 }
 
 /* ═══ BUTTON STATE LAYER — hover, press, disabled and focus, named once ═════ */
@@ -501,7 +499,8 @@ button.modal-close { position: relative; padding: 0; background: transparent; bo
    follow their body — a question and a detail card have floors, not a share. */
 
 /* ModalHead = (Eyebrow + Title·S | Tab×n) + IconButton×n. Identity left,
-   actions right, hairline under; the actions row sits at the TOP. */
+   actions right, hairline under; the actions row sits at the TOP. Head and foot
+   hug their controls: tap-floor tall on touch, 40px with a mouse. */
 .modal-head, .as-head {
   display: flex; align-items: center; justify-content: space-between; gap: var(--modal-head-gap, 1.2rem);
   flex: 0 0 auto;

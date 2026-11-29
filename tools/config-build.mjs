@@ -341,7 +341,7 @@ const isNameKey = (k) => /^[a-z][A-Za-z0-9]*$/.test(k);
  *   type.minimum        { bodyPx, captionPx, textPx }
  *   layer.<name>        integer z-index, strictly increasing in the order written
  *   motion.<name>       non-negative integer milliseconds
- *   touch.<name>        { px?, css?, home? }   (px may be left out only when homed)
+ *   touch.<name>        { px?, css?, home?, $note? }   (px may be left out only when homed)
  *
  *   color.palette       { <camelName>: colour }   hex, rgb(), rgba(), hsl(), hsla() or var(--other)
  *   color.notes         { <paletteName>: text }   a note per palette colour (a CSS comment)
@@ -352,6 +352,8 @@ const isNameKey = (k) => /^[a-z][A-Za-z0-9]*$/.test(k);
  * is already declared in that stylesheet (one home per fact), so the generated
  * stylesheet does not declare it again.
  */
+const NOTE_KEY = '$note';
+
 export function tokenGroupProblems(rel, data) {
   const out = [];
   const at = (path) => `${CONFIG_DIR}/${rel}: ${path}`;
@@ -425,7 +427,11 @@ export function tokenGroupProblems(rel, data) {
     });
   }
   if ('touch' in data) {
-    named(data.touch, 'touch', (k, v, path) => { entry(v, path, [], { pxOptionalWhenHomed: true }); });
+    named(data.touch, 'touch', (k, v, path) =>
+    {
+      if (!entry(v, path, [NOTE_KEY], { pxOptionalWhenHomed: true })) return;
+      if (NOTE_KEY in v && typeof v[NOTE_KEY] !== 'string') out.push(at(`${path}.${NOTE_KEY} must be text`));
+    });
   }
   if ('color' in data) colorProblems(data.color, at, only, out);
   return out;

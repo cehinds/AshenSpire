@@ -18,7 +18,13 @@ test('shared modal head/foot and modal screens tighten spacing', () =>
     const footPattern = new RegExp(String.raw`\.modal-foot,\s*\.as-foot[\s\S]{0,200}` + barPad);
     assert.match(kitCss, headPattern);
     assert.match(kitCss, footPattern);
-    assert.match(kitCss, /--modal-bar-pad-block:\s*0\.2rem/);
+    const tokens = JSON.parse(readText('../content/config/ui/tokens.json'));
+    const barToken = tokens.touch.modalBarPadBlockPx;
+    const tokensCss = readText('../styles/tokens.generated.css');
+    assert.equal(barToken.css, '--modal-bar-pad-block');
+    assert.ok(barToken.$note);
+    assert.ok(tokensCss.includes(`${barToken.css}: ${barToken.px}px;`));
+    assert.doesNotMatch(kitCss, /--modal-bar-pad-block\s*:/);
     assert.match(kitCss, /\.armoury-position-card \.r-trail[\s\S]{0,80}flex-direction:\s*row/);
     assert.match(kitCss, /\.deck-view-modal \.modal-foot[\s\S]{0,40}display:\s*none/);
     assert.match(kitCss, /\.deck-view-modal \.pile-body \.as-cardgrid[\s\S]{0,80}row-gap:\s*8px/);

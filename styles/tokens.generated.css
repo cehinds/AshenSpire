@@ -27,6 +27,7 @@
   /* touch sizes (px: a finger does not grow with Text size) */
   --touch-comfortable: 48px;
   --touch-primary-row: 56px;
+  --modal-bar-pad-block: 2px; /* Space above and below the controls in every modal head and foot. */
   --touch-min-gap: 8px;
   /* already declared where they live, not repeated: --tap-floor (styles/base.css), --iconbtn-size (styles/base.css) */
   /* colours */
