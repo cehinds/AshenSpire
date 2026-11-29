@@ -176,27 +176,37 @@ function deletingSection(statuses)
     };
 }
 
-test('a source card another card names is not deleted, and the refusal names the user', async () =>
+// Deletes `cardId` as the Delete button does; returns whether it was removed and the status lines.
+async function tryDelete(sectionId, cardId)
 {
-    const { usedCard } = FIXTURE;
-    const section = SECTIONS.find((candidate) => candidate.id === usedCard.section);
-    const cards = JSON.parse(readFileSync(join(REPO_ROOT, section.file), TEXT_ENCODING));
-    const referrer = cards.find((card) => card[section.keyField] === usedCard.referrer);
+    const section = SECTIONS.find((candidate) => candidate.id === sectionId);
     const statuses = [];
     let removed = false;
     const entry = {
         file: section.file,
-        key: usedCard.cardId,
-        UsageId: () => usedCard.cardId,
-        Label: () => usedCard.cardId,
+        key: cardId,
+        UsageId: () => cardId,
+        Label: () => cardId,
         Remove: () =>
         {
             removed = true;
         },
     };
     await ContentSection.prototype.DeleteUnused.call(deletingSection(statuses), entry);
-    assert.equal(removed, false);
-    assert.equal(statuses.length, 1);
-    assert.equal(statuses[0].isError, true);
-    assert.ok(statuses[0].text.includes(referrer.name), statuses[0].text);
+    return {
+        removed,
+        statuses,
+    };
+}
+
+test('a source card other content names is not deleted, and the refusal names its users', async () =>
+{
+    for (const used of FIXTURE.usedCards)
+    {
+        const { removed, statuses } = await tryDelete(used.section, used.cardId);
+        assert.equal(removed, false, used.cardId);
+        assert.equal(statuses.length, 1, used.cardId);
+        assert.equal(statuses[0].isError, true, used.cardId);
+        assert.ok(statuses[0].text.includes(used.userName), statuses[0].text);
+    }
 });

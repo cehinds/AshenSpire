@@ -3,11 +3,18 @@
   "cardFolder": "content/source/cards",
   "fileExtension": ".json",
   "rebuildTool": "content-build.mjs",
-  "usedCard": {
-    "section": "sourceCards.armament",
-    "cardId": "guardianBulwark",
-    "referrer": "shieldGuardian"
-  },
+  "usedCards": [
+    {
+      "section": "sourceCards.armament",
+      "cardId": "guardianBulwark",
+      "userName": "Guardian"
+    },
+    {
+      "section": "sourceCards.colorless",
+      "cardId": "twinFang",
+      "userName": "dagger"
+    }
+  ],
   "roundTrip": {
     "section": "sourceCards.colorless",
     "cardId": "twinFang",
