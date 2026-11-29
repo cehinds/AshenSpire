@@ -12,8 +12,7 @@
   "runtime": "portable",
   "values": {
     "attackRatingMult": 0.75,
-    "damageDealtMult": 0.75,
-    "turnStartLoss": 1
+    "damageDealtMult": 0.75
   },
   "derived": {
     "damageLessPercent": {
@@ -38,10 +37,6 @@
     "values.damageDealtMult": {
       "label": "Damage dealt multiplier",
       "hint": "Older rules only: attack damage dealt while Weak. Core lowers attack rating instead."
-    },
-    "values.turnStartLoss": {
-      "label": "Stacks lost each turn",
-      "hint": "Stacks it loses at the start of its holder's turn."
     }
   },
   "parts": {
@@ -79,8 +74,7 @@
       "on": "ownerTurnStart",
       "do": [
         {
-          "method": "loseStacks",
-          "amount": "{values.turnStartLoss}"
+          "method": "fadeByDecay"
         }
       ]
     }

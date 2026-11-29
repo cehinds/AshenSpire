@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Old Ward routing removed** ([#3140](https://github.com/cehinds/AshenSpire/pull/3140), `0.7.5.319`). Ward works only as a health buffer. Older saved fights that used the old Ward order are moved over when they load. New fights play the same.
+- **Old Ward routing removed** ([#3140](https://github.com/cehinds/AshenSpire/pull/3140), `0.7.5.320`). Ward works only as a health buffer. Older saved fights that used the old Ward order are moved over when they load. New fights play the same.
+- **Modifiers fade by the run's decay** ([#3156](https://github.com/cehinds/AshenSpire/pull/3156), `0.7.5.319`). Weak, Vulnerable, Frail and Fire Vulnerable lose a run's own Core decay amount each turn again. Default play is unchanged.
 - **Test checkers in Score Studio** ([#3151](https://github.com/cehinds/AshenSpire/pull/3151), `0.7.5.319`). Score Studio lists every data-driven test checker; switch it on or off with a reason, change its lane and edit its settings.
 - **Enemy levels follow Score Studio** ([#3149](https://github.com/cehinds/AshenSpire/pull/3149), `0.7.5.319`). Fights keep each enemy inside its own level range, and Score Studio can edit the act level table and that rule.
 - **Score Studio weights, item and loading words in JSON** ([#3135](https://github.com/cehinds/AshenSpire/pull/3135), `0.7.5.317`). Score Studio's Weights rows and examples, item trait labels, card art loading label and name set labels come from JSON files, so they can be reworded without code. Nothing looks different.
