@@ -106,12 +106,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/card-zones.test.mjs": [
-      {
-        "name": "configured X spends remaining SP and scales actual damage and target count with the paid amount",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/codex-equipment-mana-compat.test.mjs": [
       {
         "name": "all 395 legacy cards keep their resolved Mana categories and base and upgrade prices",
