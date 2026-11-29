@@ -1,7 +1,11 @@
 // The Saves panel under a Mechanics form: the model version and the steps old saves take.
 // It says when an unsaved edit changed the saved model without a step.
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
-import { Button, El, Option } from '../dom.js';
+import {
+    Button,
+    El,
+    Option,
+} from '../dom.js';
 import {
     FeatureSteps,
     ModelChange,
@@ -79,10 +83,14 @@ export class SavesPanel
 
     NeedsStep(change, feature)
     {
-        return NeedsStep(change, feature, {
-            templates: this.Templates(),
-            scope: this.Scope(),
-        });
+        return NeedsStep(
+            change,
+            feature,
+            {
+                templates: this.Templates(),
+                scope: this.Scope(),
+            },
+        );
     }
 
     OpsText(ops)
@@ -116,10 +124,14 @@ export class SavesPanel
         {
             return Option(this.words.choices[choice], choice);
         });
-        const select = El('select', {
-            className: this.panels.ui.classes.control,
-            title: this.Words('pairTitle'),
-        }, options);
+        const select = El(
+            'select',
+            {
+                className: this.panels.ui.classes.control,
+                title: this.Words('pairTitle'),
+            },
+            options,
+        );
         select.value = pair.choice;
         select.addEventListener('change', () =>
         {
@@ -135,7 +147,11 @@ export class SavesPanel
             El('span', { text: this.Words('pairLabel', pair) }),
             this.PairSelect(feature, pair),
         ];
-        return El('div', { className: this.panels.classes.panelLine }, children);
+        return El(
+            'div',
+            { className: this.panels.classes.panelLine },
+            children,
+        );
     }
 
     // The notice with its action button, label left and button right.
@@ -158,10 +174,18 @@ export class SavesPanel
             this.panels.classes.panelLine,
             this.panels.classes.savesRow,
         ];
-        return El('div', { className: classNames.join(' ') }, children);
+        return El(
+            'div',
+            { className: classNames.join(' ') },
+            children,
+        );
     }
 
-    NoticeLines(feature, change, action)
+    NoticeLines(
+        feature,
+        change,
+        action,
+    )
     {
         return [
             this.NoticeRow(StepForChange(change, this.Scope()), action),
@@ -181,7 +205,11 @@ export class SavesPanel
         });
     }
 
-    WrittenContext(entry, feature, change)
+    WrittenContext(
+        entry,
+        feature,
+        change,
+    )
     {
         return {
             file: entry.file,
@@ -195,31 +223,52 @@ export class SavesPanel
 
     // Write step for an edit with no step; an untouched written step offers Rewrite or Remove.
     // Each runs on click only.
-    NoticeFor(entry, feature, change)
+    NoticeFor(
+        entry,
+        feature,
+        change,
+    )
     {
-        const context = this.WrittenContext(entry, feature, change);
-        if (!this.writtenSteps.Has(context))
-        {
-            if (this.writtenSteps.CurrentStep(context))
-            {
-                return [this.panels.Line(this.Words('handEdited'))];
-            }
-            return this.NeedsStep(change, feature)
-                ? this.NoticeLines(feature, change, this.Action(this.words.notices.needed, entry))
-                : [];
-        }
-        if (!this.writtenSteps.Untouched(context))
+        const context = this.WrittenContext(
+            entry,
+            feature,
+            change,
+        );
+        const handEdited = this.writtenSteps.Has(context)
+            ? !this.writtenSteps.Untouched(context)
+            : Boolean(this.writtenSteps.CurrentStep(context));
+        if (handEdited)
         {
             return [this.panels.Line(this.Words('handEdited'))];
         }
+        const notice = this.NoticeName(context, feature);
+        return notice
+            ? this.NoticeLines(
+                feature,
+                change,
+                this.Action(notice, entry),
+            )
+            : [];
+    }
+
+    // Which mechanics.saves.notices action the edit offers, or null for none.
+    NoticeName(context, feature)
+    {
+        const notices = this.words.notices;
+        const change = context.change;
+        if (!this.writtenSteps.Has(context))
+        {
+            return this.NeedsStep(change, feature)
+                ? notices.needed
+                : null;
+        }
         if (!change.changed)
         {
-            const step = StepForChange(change, this.Scope());
-            return [this.NoticeRow(step, this.Action(this.words.notices.undone, entry))];
+            return notices.undone;
         }
         return this.writtenSteps.Stale(context)
-            ? this.NoticeLines(feature, change, this.Action(this.words.notices.stale, entry))
-            : [];
+            ? notices.stale
+            : null;
     }
 
     // A written, untouched step the edit has moved past or undone; Save holds until it is fixed.
@@ -232,7 +281,11 @@ export class SavesPanel
         }
         const feature = entry.Read();
         const change = this.Change(entry, feature);
-        const context = this.WrittenContext(entry, feature, change);
+        const context = this.WrittenContext(
+            entry,
+            feature,
+            change,
+        );
         const stale = this.writtenSteps.Untouched(context)
             && (!change.changed || this.writtenSteps.Stale(context));
         return stale
@@ -275,7 +328,11 @@ export class SavesPanel
     Lines(entry, feature)
     {
         const change = this.Change(entry, feature);
-        this.writtenSteps.Prune(this.WrittenContext(entry, feature, change));
+        this.writtenSteps.Prune(this.WrittenContext(
+            entry,
+            feature,
+            change,
+        ));
         const templates = this.Templates();
         const version = ResolvedModel(feature, templates).version;
         const steps = FeatureSteps(feature, templates);
@@ -285,7 +342,11 @@ export class SavesPanel
         return [
             this.panels.ValueLine(this.Words('version'), version),
             ...stepLines,
-            ...this.NoticeFor(entry, feature, change),
+            ...this.NoticeFor(
+                entry,
+                feature,
+                change,
+            ),
             ...this.HandWorkLines(change),
         ];
     }
@@ -295,7 +356,11 @@ export class SavesPanel
     {
         const feature = entry.Read();
         const change = this.Change(entry, feature);
-        const step = this.writtenSteps[action.step](this.WrittenContext(entry, feature, change));
+        const step = this.writtenSteps[action.step](this.WrittenContext(
+            entry,
+            feature,
+            change,
+        ));
         if (!step)
         {
             return;

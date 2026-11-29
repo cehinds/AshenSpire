@@ -37,7 +37,12 @@ export class WrittenSteps
         this.generated.set(this.Key(context), structuredClone(step));
     }
 
-    CurrentStep({ feature, change, templates, scope })
+    CurrentStep({
+        feature,
+        change,
+        templates,
+        scope,
+    })
     {
         const step = StepForChange(change, scope);
         return FeatureSteps(feature, templates)
@@ -79,13 +84,22 @@ export class WrittenSteps
     // It replaces only a step this session wrote, never one already in the file.
     Write(context)
     {
-        const { feature, change, templates, scope } = context;
+        const {
+            feature,
+            change,
+            templates,
+            scope,
+        } = context;
         const step = StepForChange(change, scope);
         if (!this.Has(context) && this.CurrentStep(context))
         {
             return null;
         }
-        WriteStep(feature, step, templates);
+        WriteStep(
+            feature,
+            step,
+            templates,
+        );
         this.Record(context, step);
         return step;
     }
@@ -93,9 +107,20 @@ export class WrittenSteps
     // Takes an untouched written step back out and puts the saved modelVersion back.
     Remove(context)
     {
-        const { feature, change, saved, templates, scope } = context;
+        const {
+            feature,
+            change,
+            saved,
+            templates,
+            scope,
+        } = context;
         const step = StepForChange(change, scope);
-        DropStep(feature, step, saved, templates);
+        DropStep(
+            feature,
+            step,
+            saved,
+            templates,
+        );
         this.generated.delete(this.Key(context));
         return step;
     }

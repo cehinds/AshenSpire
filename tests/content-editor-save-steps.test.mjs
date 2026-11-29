@@ -81,7 +81,11 @@ function renamed(feature)
     return edited;
 }
 
-function change(saved, edited, choices = {})
+function change(
+    saved,
+    edited,
+    choices = {},
+)
 {
     return ModelChange({
         saved,
@@ -98,6 +102,48 @@ const RENAME_OP = {
     to: NEW_SAVED_AT,
 };
 
+const STEP_OPTIONS = {
+    templates: TEMPLATES,
+    scope: SCOPE,
+};
+
+function needsStep(found, edited)
+{
+    return NeedsStep(
+        found,
+        edited,
+        STEP_OPTIONS,
+    );
+}
+
+function writeFound(edited, found)
+{
+    WriteStep(
+        edited,
+        StepForChange(found, SCOPE),
+        TEMPLATES,
+    );
+}
+
+// One saved fighter holding `status` as Ward, loaded through the catalog's steps.
+function loadedStatus(catalog, status)
+{
+    const run = {
+        combatEntered: {
+            snapshot: {
+                player: {
+                    statuses: {
+                        [WARD.statusId]: structuredClone(status),
+                    },
+                },
+                enemies: [],
+            },
+        },
+    };
+    MigrateRunFeatures(run, catalog);
+    return run.combatEntered.snapshot.player.statuses[WARD.statusId];
+}
+
 test('a field renamed with the same type proposes renameField from old to new savedAt', () =>
 {
     const saved = ownModelWard();
@@ -113,7 +159,11 @@ test('a renamed pair the owner marks remove and add drops the old field and adds
     const choices = {
         [PairKey(STACKS_NAME, NEW_NAME)]: PAIR_CHOICES.replace,
     };
-    const found = change(saved, renamed(saved), choices);
+    const found = change(
+        saved,
+        renamed(saved),
+        choices,
+    );
     assert.deepEqual(found.ops, [
         {
             op: MODEL_OPS.remove,
@@ -182,7 +232,14 @@ test('a label, hint or default change needs no step', () =>
     };
     const found = change(WARD, edited);
     assert.equal(found.changed, false);
-    assert.equal(NeedsStep(found, edited, { templates: TEMPLATES, scope: SCOPE }), false);
+    assert.equal(
+        NeedsStep(
+            found,
+            edited,
+            { templates: TEMPLATES, scope: SCOPE },
+        ),
+        false,
+    );
 });
 
 test('a type change asks for a step with no ops, as a value map cannot be guessed', () =>
@@ -208,13 +265,9 @@ test('writing the step raises modelVersion, and writing again updates the same s
 {
     const saved = ownModelWard();
     const edited = renamed(saved);
-    const options = {
-        templates: TEMPLATES,
-        scope: SCOPE,
-    };
     const first = change(saved, edited);
-    assert.equal(NeedsStep(first, edited, options), true);
-    WriteStep(edited, StepForChange(first, SCOPE), TEMPLATES);
+    assert.equal(needsStep(first, edited), true);
+    writeFound(edited, first);
     assert.equal(edited.modelVersion, first.fromVersion + 1);
     assert.deepEqual(FeatureSteps(edited, TEMPLATES), [
         {
@@ -224,11 +277,11 @@ test('writing the step raises modelVersion, and writing again updates the same s
             ops: [RENAME_OP],
         },
     ]);
-    assert.equal(NeedsStep(change(saved, edited), edited, options), false);
+    assert.equal(needsStep(change(saved, edited), edited), false);
     edited.model[NEW_NAME].type = OTHER_TYPE;
     const second = change(saved, edited);
-    assert.equal(NeedsStep(second, edited, options), true);
-    WriteStep(edited, StepForChange(second, SCOPE), TEMPLATES);
+    assert.equal(needsStep(second, edited), true);
+    writeFound(edited, second);
     assert.equal(FeatureSteps(edited, TEMPLATES).length, 1);
     assert.equal(edited.modelVersion, first.fromVersion + 1);
 });
@@ -247,8 +300,12 @@ function wardPanels()
 {
     const ownFolder = WARD_FILE.slice(0, WARD_FILE.lastIndexOf('/'));
     const config = ResolveSections(EDITOR_CONFIG).find((section) => section.folder === ownFolder);
-    const store = new ContentStore(null, JSON_INDENT, () =>
-    {});
+    const store = new ContentStore(
+        null,
+        JSON_INDENT,
+        () =>
+        {},
+    );
     for (const file of [...Object.values(config.featureFiles), WARD_FILE])
     {
         store.File(file).Reset(JSON.stringify(readRepoJson(file)));
@@ -291,7 +348,11 @@ test('the Saves panel asks for a step, and Write step adds it and raises modelVe
     const restore = installDom();
     try
     {
-        const { panels, entry, store } = wardPanels();
+        const {
+            panels,
+            entry,
+            store,
+        } = wardPanels();
         panels.Update();
         assert.ok(!textsOf(panels.host).includes(SAVES_TEXT.needsStep));
         moveStacks(entry.Read(), NEW_SAVED_AT);
@@ -359,7 +420,11 @@ const OTHER_PARENT_SAVED_AT = `${NEW_NAME}.${STACKS_NAME}`;
 function writtenStepProblems(saved, edited)
 {
     const found = change(saved, edited);
-    WriteStep(edited, StepForChange(found, SCOPE), TEMPLATES);
+    WriteStep(
+        edited,
+        StepForChange(found, SCOPE),
+        TEMPLATES,
+    );
     const { catalog } = BuildFeatureCatalog({
         parent: PARENT,
         templates: TEMPLATES,
@@ -451,8 +516,16 @@ test('every op Write step writes passes the content build checks', () =>
     };
     assert.deepEqual(writtenStepProblems(saved, added), []);
     const replaced = renamed(saved);
-    const found = change(saved, replaced, replaceChoice);
-    WriteStep(replaced, StepForChange(found, SCOPE), TEMPLATES);
+    const found = change(
+        saved,
+        replaced,
+        replaceChoice,
+    );
+    WriteStep(
+        replaced,
+        StepForChange(found, SCOPE),
+        TEMPLATES,
+    );
     const { catalog } = BuildFeatureCatalog({
         parent: PARENT,
         templates: TEMPLATES,
@@ -540,31 +613,14 @@ test('a field removed from a path runs before the rename that moves into it', ()
         MODEL_OPS.remove,
         MODEL_OPS.rename,
     ]);
-    WriteStep(edited, StepForChange(found, SCOPE), TEMPLATES);
+    writeFound(edited, found);
     const catalog = stepCatalog(edited);
     assert.deepEqual(FeatureMigrationProblems(catalog.features[edited.id], PARENT), []);
-    const statusAt = (stacks, extra) =>
-    {
-        return {
-            statuses: {
-                [WARD.statusId]: {
-                    [STACKS_NAME]: stacks,
-                    [NEW_NAME]: extra,
-                },
-            },
-        };
+    const status = {
+        [STACKS_NAME]: SAVED_STACKS,
+        [NEW_NAME]: SAVED_EXTRA,
     };
-    const fighter = statusAt(SAVED_STACKS, SAVED_EXTRA);
-    const run = {
-        combatEntered: {
-            snapshot: {
-                player: fighter,
-                enemies: [],
-            },
-        },
-    };
-    MigrateRunFeatures(run, catalog);
-    assert.deepEqual(run.combatEntered.snapshot.player.statuses[WARD.statusId], {
+    assert.deepEqual(loadedStatus(catalog, status), {
         [NEW_NAME]: SAVED_STACKS,
     });
 });
@@ -590,7 +646,11 @@ test('undoing the edit offers Remove step, which puts the saved file back', () =
     const restore = installDom();
     try
     {
-        const { panels, entry, store } = wardPanels();
+        const {
+            panels,
+            entry,
+            store,
+        } = wardPanels();
         moveStacks(entry.Read(), NEW_SAVED_AT);
         panels.saves.Write(entry);
         delete entry.Read().model;
@@ -645,23 +705,10 @@ test('renames chain on filled paths, and a fighter holding both loads with both 
         `${concreteStatusPath}.c`,
         `${concreteStatusPath}.b`,
     ]);
-    WriteStep(edited, StepForChange(found, SCOPE), TEMPLATES);
+    writeFound(edited, found);
     const catalog = stepCatalog(edited);
     assert.deepEqual(FeatureMigrationProblems(catalog.features[edited.id], PARENT), []);
-    const run = {
-        combatEntered: {
-            snapshot: {
-                player: {
-                    statuses: {
-                        [WARD.statusId]: structuredClone(fighterStatus),
-                    },
-                },
-                enemies: [],
-            },
-        },
-    };
-    MigrateRunFeatures(run, catalog);
-    assert.deepEqual(run.combatEntered.snapshot.player.statuses[WARD.statusId], {
+    assert.deepEqual(loadedStatus(catalog, fighterStatus), {
         b: fighterStatus.a,
         c: fighterStatus.b,
     });
@@ -742,7 +789,11 @@ test('after Revert drops a written step, the same edit offers Write step again',
     const restore = installDom();
     try
     {
-        const { panels, entry, store } = wardPanels();
+        const {
+            panels,
+            entry,
+            store,
+        } = wardPanels();
         moveStacks(entry.Read(), NEW_SAVED_AT);
         panels.saves.Write(entry);
         store.File(WARD_FILE).SetValue(store.File(WARD_FILE).SavedValue());
@@ -764,7 +815,11 @@ test('after Revert drops a written step, the same edit offers Write step again',
 function wardJsonView()
 {
     const drawn = wardPanels();
-    const { panels, entry, store } = drawn;
+    const {
+        panels,
+        entry,
+        store,
+    } = drawn;
     const section = panels.section;
     entry.Write = (value) => store.SetRoot(WARD_FILE, value);
     entry.lockedKeys = [];
@@ -828,7 +883,11 @@ test('a savedAt that is not a path is hand work and never throws', () =>
     {
         const edited = withStacksAt(WARD, savedAt);
         const found = change(WARD, edited);
-        assert.deepEqual(found.ops, [], String(savedAt));
+        assert.deepEqual(
+            found.ops,
+            [],
+            String(savedAt),
+        );
         assert.deepEqual(found.handWork, [
             {
                 field: STACKS_NAME,
@@ -966,7 +1025,11 @@ test('Write step never replaces a step already in the saved file', () =>
     const restore = installDom();
     try
     {
-        const { panels, entry, store } = wardPanels();
+        const {
+            panels,
+            entry,
+            store,
+        } = wardPanels();
         const handStep = {
             from: FIRST_VERSION,
             to: FIRST_VERSION + 1,
@@ -1006,10 +1069,18 @@ test('a step list holding a non-object never throws from the panel or the Save c
             entry.Read().migrations = [brokenStep];
             moveStacks(entry.Read(), NEW_SAVED_AT);
             panels.Update();
-            assert.equal(heldProblems(panels, entry), 0, String(brokenStep));
+            assert.equal(
+                heldProblems(panels, entry),
+                0,
+                String(brokenStep),
+            );
             panels.saves.Write(entry);
             assert.equal(entry.Read().migrations[0], brokenStep);
-            assert.equal(heldProblems(panels, entry), 0, String(brokenStep));
+            assert.equal(
+                heldProblems(panels, entry),
+                0,
+                String(brokenStep),
+            );
         }
     }
     finally

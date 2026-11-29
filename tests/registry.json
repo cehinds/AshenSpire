@@ -7671,7 +7671,7 @@
     },
     "tests/content-editor-save-steps.test.mjs": {
       "category": "content",
-      "$note": "Score Studio's save steps: an edit to a feature's saved model, the step old saves need, and",
+      "$note": "Score Studio's save steps: a saved-model edit, the step old saves need, and Write step.",
       "on": true,
       "tests": {
         "a field renamed with the same type proposes renameField from old to new savedAt": false,

@@ -94,7 +94,11 @@ function filledAt(field, feature)
 }
 
 // The shape keys whose saved value moved, savedAt compared filled as the build compares it.
-function movedKeys(fields, features, shapeKeys)
+function movedKeys(
+    fields,
+    features,
+    shapeKeys,
+)
 {
     return shapeKeys.filter((key) =>
     {
@@ -126,7 +130,11 @@ function handWork(field, reason)
 
 // Where `field` is saved on the `side` feature.
 // The loader fills tokens from the edited feature, so tokens stay only when both fill alike.
-function savedPlace(field, features, side)
+function savedPlace(
+    field,
+    features,
+    side,
+)
 {
     const raw = field[SAVED_AT_KEY];
     const filled = FillTemplate(raw, features[side]);
@@ -200,7 +208,11 @@ class ChangeBuilder
         }
         this.removes.push({
             op: MODEL_OPS.remove,
-            path: savedPlace(field, this.features, SAVED_SIDE).path,
+            path: savedPlace(
+                field,
+                this.features,
+                SAVED_SIDE,
+            ).path,
         });
     }
 
@@ -217,38 +229,89 @@ class ChangeBuilder
         }
         this.adds.push({
             op: MODEL_OPS.add,
-            path: savedPlace(field, this.features, EDITED_SIDE).path,
+            path: savedPlace(
+                field,
+                this.features,
+                EDITED_SIDE,
+            ).path,
             default: structuredClone(field[DEFAULT_KEY]),
         });
     }
 
-    Rename(fieldName, fromField, toField)
+    Rename(
+        fieldName,
+        fromField,
+        toField,
+    )
     {
-        if (this.PathRefused(fieldName, fromField) || this.PathRefused(fieldName, toField))
-        {
-            return;
-        }
-        const source = savedPlace(fromField, this.features, SAVED_SIDE);
-        const target = savedPlace(toField, this.features, EDITED_SIDE);
-        // A changed token in savedAt is a changed save key, such as a status id: never stepped.
-        if (!source.alike || !target.alike)
-        {
-            this.handWork.push(handWork(fieldName, HAND_WORK.saveKey));
-            return;
-        }
-        if (source.filled === target.filled)
+        const places = this.RenamePlaces(
+            fieldName,
+            fromField,
+            toField,
+        );
+        if (!places || places.source.filled === places.target.filled)
         {
             return;
         }
         // The loader renames only inside one object, as FeatureMigrationProblems requires.
-        if (parentPath(source.filled) !== parentPath(target.filled))
+        if (parentPath(places.source.filled) !== parentPath(places.target.filled))
         {
             this.handWork.push(handWork(fieldName, HAND_WORK.valueReset));
             this.Remove(fieldName, fromField);
             this.Add(fieldName, toField);
             return;
         }
-        // The build compares rename parents as written, so mixed token and plain paths go filled.
+        this.PushRename(
+            fieldName,
+            places.source,
+            places.target,
+        );
+    }
+
+    // Where a rename starts and ends, or null when hand work replaces it.
+    RenamePlaces(
+        fieldName,
+        fromField,
+        toField,
+    )
+    {
+        const refused = [
+            fromField,
+            toField,
+        ].some((field) => this.PathRefused(fieldName, field));
+        if (refused)
+        {
+            return null;
+        }
+        const source = savedPlace(
+            fromField,
+            this.features,
+            SAVED_SIDE,
+        );
+        const target = savedPlace(
+            toField,
+            this.features,
+            EDITED_SIDE,
+        );
+        // A changed token in savedAt is a changed save key, such as a status id: never stepped.
+        if (!source.alike || !target.alike)
+        {
+            this.handWork.push(handWork(fieldName, HAND_WORK.saveKey));
+            return null;
+        }
+        return {
+            source,
+            target,
+        };
+    }
+
+    // The build compares rename parents as written, so mixed token and plain paths go filled.
+    PushRename(
+        fieldName,
+        source,
+        target,
+    )
+    {
         const asWritten = parentPath(source.path) === parentPath(target.path);
         this.renames.push({
             field: fieldName,
@@ -291,7 +354,12 @@ class ChangeBuilder
     }
 }
 
-function compareKept(builder, names, models, context)
+function compareKept(
+    builder,
+    names,
+    models,
+    context,
+)
 {
     for (const fieldName of names)
     {
@@ -299,17 +367,33 @@ function compareKept(builder, names, models, context)
             saved: models.saved[fieldName],
             edited: models.edited[fieldName],
         };
-        const moved = movedKeys(fields, context.features, context.shapeKeys);
+        const moved = movedKeys(
+            fields,
+            context.features,
+            context.shapeKeys,
+        );
         if (moved.includes(SAVED_AT_KEY))
         {
-            builder.Rename(fieldName, fields.saved, fields.edited);
+            builder.Rename(
+                fieldName,
+                fields.saved,
+                fields.edited,
+            );
         }
-        checkValueShape(builder, fieldName, moved);
+        checkValueShape(
+            builder,
+            fieldName,
+            moved,
+        );
     }
 }
 
 // A moved type or minimum may leave old values invalid; no op can guess their map.
-function checkValueShape(builder, fieldName, moved)
+function checkValueShape(
+    builder,
+    fieldName,
+    moved,
+)
 {
     if (moved.some((key) => key !== SAVED_AT_KEY))
     {
@@ -318,7 +402,11 @@ function checkValueShape(builder, fieldName, moved)
 }
 
 // A removed field pairs with the first unpaired added field of the same type.
-function pairUp(removed, added, models)
+function pairUp(
+    removed,
+    added,
+    models,
+)
 {
     const free = [...added];
     const pairs = [];
@@ -338,7 +426,40 @@ function pairUp(removed, added, models)
     return pairs;
 }
 
-function comparePaired(builder, pairs, models, context)
+function renamePair(
+    builder,
+    pair,
+    models,
+    context,
+)
+{
+    const fields = {
+        saved: models.saved[pair.from],
+        edited: models.edited[pair.to],
+    };
+    builder.Rename(
+        pair.to,
+        fields.saved,
+        fields.edited,
+    );
+    const moved = movedKeys(
+        fields,
+        context.features,
+        context.shapeKeys,
+    );
+    checkValueShape(
+        builder,
+        pair.to,
+        moved,
+    );
+}
+
+function comparePaired(
+    builder,
+    pairs,
+    models,
+    context,
+)
 {
     const choices = context.choices;
     for (const pair of pairs)
@@ -350,13 +471,12 @@ function comparePaired(builder, pairs, models, context)
         });
         if (choice === PAIR_CHOICES.rename)
         {
-            const fields = {
-                saved: models.saved[pair.from],
-                edited: models.edited[pair.to],
-            };
-            builder.Rename(pair.to, fields.saved, fields.edited);
-            const moved = movedKeys(fields, context.features, context.shapeKeys);
-            checkValueShape(builder, pair.to, moved);
+            renamePair(
+                builder,
+                pair,
+                models,
+                context,
+            );
             continue;
         }
         builder.Remove(pair.from, models.saved[pair.from]);
@@ -375,7 +495,11 @@ function fieldGroups(models)
     };
 }
 
-function unpaired(names, pairs, side)
+function unpaired(
+    names,
+    pairs,
+    side,
+)
 {
     return names.filter((name) => !pairs.some((pair) => pair[side] === name));
 }
@@ -391,9 +515,73 @@ function noChange(version)
     };
 }
 
+// Walks kept, paired, removed and added fields into the builder; returns the field groups.
+function compareFields(
+    builder,
+    models,
+    context,
+)
+{
+    const groups = fieldGroups(models);
+    const pairs = pairUp(
+        groups.removed,
+        groups.added,
+        models,
+    );
+    compareKept(
+        builder,
+        groups.kept,
+        models,
+        context,
+    );
+    comparePaired(
+        builder,
+        pairs,
+        models,
+        context,
+    );
+    const removedOnly = unpaired(
+        groups.removed,
+        pairs,
+        PAIR_SIDES.from,
+    );
+    const addedOnly = unpaired(
+        groups.added,
+        pairs,
+        PAIR_SIDES.to,
+    );
+    removedOnly.forEach((fieldName) => builder.Remove(fieldName, models.saved[fieldName]));
+    addedOnly.forEach((fieldName) => builder.Add(fieldName, models.edited[fieldName]));
+    return groups;
+}
+
+function changeResult(
+    builder,
+    groups,
+    version,
+)
+{
+    // The runtime history hashes field names, so a renamed field needs a step even with no ops.
+    const namesMoved = groups.removed.length > 0 || groups.added.length > 0;
+    const ops = builder.Ops();
+    return {
+        changed: ops.length > 0 || builder.handWork.length > 0 || namesMoved,
+        fromVersion: version,
+        ops,
+        handWork: builder.handWork,
+        pairs: builder.pairs,
+    };
+}
+
 // The save step an edit needs: { changed, fromVersion, ops, handWork, pairs }.
 // `choices` maps a PairKey to a PAIR_CHOICES word; a pair renames unless told otherwise.
-export function ModelChange({ saved, edited, templates, shapeKeys, choices = {} })
+export function ModelChange({
+    saved,
+    edited,
+    templates,
+    shapeKeys,
+    choices = {},
+})
 {
     const before = ResolvedModel(saved, templates);
     if (!saved || !edited)
@@ -410,33 +598,19 @@ export function ModelChange({ saved, edited, templates, shapeKeys, choices = {} 
             edited,
         },
         shapeKeys,
+        choices,
     };
     const builder = new ChangeBuilder(context.features);
-    const groups = fieldGroups(models);
-    const pairs = pairUp(groups.removed, groups.added, models);
-    compareKept(builder, groups.kept, models, context);
-    comparePaired(builder, pairs, models, {
-        ...context,
-        choices,
-    });
-    for (const fieldName of unpaired(groups.removed, pairs, PAIR_SIDES.from))
-    {
-        builder.Remove(fieldName, models.saved[fieldName]);
-    }
-    for (const fieldName of unpaired(groups.added, pairs, PAIR_SIDES.to))
-    {
-        builder.Add(fieldName, models.edited[fieldName]);
-    }
-    // The runtime history hashes field names, so a renamed field needs a step even with no ops.
-    const namesMoved = groups.removed.length > 0 || groups.added.length > 0;
-    const ops = builder.Ops();
-    return {
-        changed: ops.length > 0 || builder.handWork.length > 0 || namesMoved,
-        fromVersion: before.version,
-        ops,
-        handWork: builder.handWork,
-        pairs: builder.pairs,
-    };
+    const groups = compareFields(
+        builder,
+        models,
+        context,
+    );
+    return changeResult(
+        builder,
+        groups,
+        before.version,
+    );
 }
 
 // The step old saves at `change.fromVersion` take to the edited model.
@@ -466,7 +640,11 @@ export function FeatureSteps(feature, templates)
 }
 
 // True when the edit changed the saved model and the feature does not yet carry its step.
-export function NeedsStep(change, edited, { templates, scope })
+export function NeedsStep(
+    change,
+    edited,
+    { templates, scope },
+)
 {
     if (!change.changed)
     {
@@ -480,7 +658,11 @@ export function NeedsStep(change, edited, { templates, scope })
 
 // Writes `step` in place of a step with the same from and to, else last.
 // It raises modelVersion to the step's end and returns the feature.
-export function WriteStep(feature, step, templates)
+export function WriteStep(
+    feature,
+    step,
+    templates,
+)
 {
     const steps = FeatureSteps(feature, templates);
     const written = structuredClone(step);
@@ -504,7 +686,12 @@ export function SameEnds(found, step)
 
 // Takes `step` back out and restores the saved file's own modelVersion and migrations keys.
 // It returns the feature.
-export function DropStep(feature, step, saved, templates)
+export function DropStep(
+    feature,
+    step,
+    saved,
+    templates,
+)
 {
     const steps = FeatureSteps(feature, templates).filter((found) => !SameEnds(found, step));
     const keptKeys = [
