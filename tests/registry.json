@@ -7669,6 +7669,17 @@
         "a failed task passes its error on and still lets the next task run": true
       }
     },
+    "tests/content-editor-save-policy.test.mjs": {
+      "category": "content",
+      "$note": "Score Studio's Saves section: one dense line per old-run rule group, its words and choices read",
+      "on": true,
+      "tests": {
+        "the Saves section edits the policy file the game reads, and the owner may write it": true,
+        "one line per rule group, named and explained by the policy file": true,
+        "each line offers the choice words and writes the picked choice to its group": true,
+        "a stored choice the file does not list is shown and flagged": true
+      }
+    },
     "tests/content-editor-save.test.mjs": {
       "category": "content",
       "$note": "The Game content API: path guard, JSON check, LF writes, stale saves and the check gate.",
