@@ -70,7 +70,7 @@ import { constantFormulaValue, describeFormula } from './formulas.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
 import { cardIsMagical } from './attackCardDamage.js';
 import { ChannelWeight } from './damageChannels.js';
-import { ResolveCarrierDamageType } from './carrierDamageType.js';
+import { ResolveCarrierDamageType, PrepareWieldedPieceReader } from './carrierDamageType.js';
 import { ElementReceiptStages } from './elementReceiptStages.js';
 import { fixCoreRules } from './fixCoreRulesCache.js';
 
@@ -425,14 +425,65 @@ function faceAttributes(registries, rules) {
   try { return gameProfileEffectiveAttributes(registries, rules); } catch { return null; }
 }
 /** The card's combat profile with an untyped damage type resolved from the face holder's wielded armament (run or combat loadout). */
-function faceDamageProfile(def, registries, rules, canonicalProfile = combatProfileFor(def)) {
+function faceDamageProfile(
+  def,
+  registries,
+  rules,
+  canonicalProfile = combatProfileFor(def),
+  findPiece = undefined,
+)
+{
   const profile = { ...(canonicalProfile || {}), ...(def?.combatProfile || {}) };
   const loadout = rules?.loadout;
   if (!loadout || !registries) return profile;
   const classId = rules.classId ?? (Array.isArray(rules.deck) ? rules.class : rules.player?.classId);
   const carrier = { tags: def.cardTags ?? def.tags, attack: def.attack, damageSchool: def.damageSchool, sourceArmamentId: def.sourceArmamentId,
     sourceHand: def.sourceHand, combatProfile: profile };
-  try { return ResolveCarrierDamageType(carrier, registries, loadout, classId).combatProfile; } catch { return profile; }
+  try
+  {
+    return ResolveCarrierDamageType(carrier, registries, loadout, classId, findPiece).combatProfile;
+  }
+  catch
+  {
+    return profile;
+  }
+}
+// The always-on gear a static face carries: the rules' own gear, else the loadout's.
+function StaticFaceGear(registries, rules)
+{
+  if (rules?.gearRules)
+  {
+    return { rules: rules.gearRules, state: rules.gearState || {} };
+  }
+  return rules?.loadout
+    ? GearAlwaysOn(registries, rules)
+    : null;
+}
+
+function EvadePhraseContext(registries, rules)
+{
+  return {
+    combatExpansionVersion: 2,
+    fixCoreRules: rules?.fixCoreRules,
+    gameProfile: rules?.gameProfile ?? registries?.gameProfile,
+  };
+}
+
+// The phrase reads a card only through its own mechanic tags, so a card without them
+// shares one phrase per multiplier within a prepared reader.
+function EvadePhrase(prepared, registries, rules, def, per)
+{
+  const ownMechanics = def.mechanicTags || def.mechanicBindings;
+  if (!prepared || ownMechanics)
+  {
+    return evadeStackGainPhrase(EvadePhraseContext(registries, rules), def, per);
+  }
+  const phrases = prepared.evadePhrases;
+  if (!phrases.has(per))
+  {
+    phrases.set(per, evadeStackGainPhrase(EvadePhraseContext(registries, rules), def, per));
+  }
+  return phrases.get(per);
 }
 // `elementStages: false` reads the pre-element figure card power and upgrade sizing are tuned on.
 export function staticCardTokens(
@@ -457,6 +508,9 @@ export function PrepareStaticCardTokenReader(registries, rules, { elementStages 
     finesseRules: core2MultiHitRulesEnabled({ gameProfile: holder?.gameProfile, fixCoreRules: holder?.fixCoreRules,
       combatExpansionVersion: holder?.combatExpansionVersion ?? 2, core2ActionRulesVersion: actionVersion }),
     traditions: SpellTraditionsActive(holder),
+    findPiece: PrepareWieldedPieceReader(),
+    gear: StaticFaceGear(registries, rules),
+    evadePhrases: new Map(),
   };
   return def => readStaticTokens(def, registries, rules, prepared, elementStages);
 }
@@ -510,7 +564,9 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
   // the same selected card before that projection, retaining its rank and upgrades.
   if (rules?.faceDefinition && rules.faceDefinition.id === def.id) def = rules.faceDefinition;
   // Owner, 2026-11-18: always-on gear (a Sword's +1, a Heavy set's Block) is in the baseline face; triggered gear is not (it colours in the fight).
-  const gear = rules?.gearRules ? { rules: rules.gearRules, state: rules.gearState || {} } : rules?.loadout ? GearAlwaysOn(registries, rules) : null;
+  const gear = prepared
+    ? prepared.gear
+    : StaticFaceGear(registries, rules);
   if (gear?.rules.length) def = ApplyGearCardRules(gear.rules, def, gear.state);
   // Keep any saved combat policy with the always-on attributes; an explicit profile pin wins over the registries' own.
   const holder = prepared ? prepared.holder : rules?.gameProfile ? rules : rules?.faceAttributes && registries?.gameProfile ? { ...rules, gameProfile: registries.gameProfile } : null;
@@ -526,7 +582,9 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
   const physicalMultiplier = faceEffects?.physicalDamageMultiplier;
   // Codex review on PR #2835: an untyped card takes its wielded armament's type before the split, as tacticalCarrier resolves it in combat
   // (a Herald's Arcane Spark is Arcane, half magic), so the face and the receipt cut the same physical share.
-  const faceProfile = holder ? faceDamageProfile(def, registries, rules, canonicalProfile) : (canonicalProfile || {});
+  const faceProfile = holder
+    ? faceDamageProfile(def, registries, rules, canonicalProfile, prepared?.findPiece)
+    : (canonicalProfile || {});
   const physicalFraction = 1 - Math.min(1, Math.max(0, magicShareOf(faceProfile) || 0));
   // Owner, 2026-11-18: a face outside combat carries the run character's always-on attribute bonus, as a normal neutral-stance hit does:
   // physical damage adds STR, a finesse hit DEX, and magic its saved tradition's attribute (legacy: max(INT, WIS)), each at its effects weight; Block adds DEX. No stance, status or enemy defence.
@@ -597,7 +655,7 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
       // A combat's snapshotted fixCoreRules win over the profile's, so a resumed fight's face matches what the card grants.
       const configured = raw?.f === 'metric' && raw.metric === 'evadeStackGain' && raw.of === 'self' && (raw.per === undefined || (Number.isInteger(raw.per) && raw.per > 0))
         && Object.keys(raw).every(key => ['f', 'metric', 'of', 'per'].includes(key))
-        ? evadeStackGainPhrase({ combatExpansionVersion: 2, fixCoreRules: rules?.fixCoreRules, gameProfile: rules?.gameProfile ?? registries?.gameProfile }, def, raw.per ?? 1) : undefined;
+        ? EvadePhrase(prepared, registries, rules, def, raw.per ?? 1) : undefined;
       const authored = configured ?? constantFormulaValue(raw) ?? describeFormula(raw);
       if (authored !== undefined) tokens[binding.token] = typeof authored === 'number' ? blockScale(sideScale(ScaleCardBaseDamage(authored, damageScale), effect.op === 'damage' && binding.field === 'amount'), effect.op === 'block' && binding.field === 'amount') : authored;
       // Weapon-scaled attacks have a static authored multiplier even though
