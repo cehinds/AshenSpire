@@ -104,16 +104,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/combat-audit-relic-enemy.test.mjs": [
-      {
-        "name": "relic, status, enemy and encounter audit has explicit coverage under bundled loading",
-        "kind": "cardValue"
-      },
-      {
-        "name": "relic, status, enemy and encounter audit has explicit coverage under native loading",
-        "kind": "cardValue"
-      }
-    ],
     "tests/core-card-upgrade-invariants.test.mjs": [
       {
         "name": "real Core cards at ranks 1, 3 and 10: caps, the +100% guard, loseHp, cost rules and \"every step changes something\" hold for 10 seeds x 10 upgrades",

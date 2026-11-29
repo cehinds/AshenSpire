@@ -885,26 +885,59 @@ export function auditEnemyMoves() {
     missing: moveRows.filter(row => row.result !== 'covered'), rows: moveRows };
 }
 
+// A reaction that fires must land past the player's Block, whatever the shipped move authors.
+const REACTION_FIXTURE_DAMAGE = 20;
+
+// The content bundle with one enemy move's damage raised to the fixture floor.
+function withReactionFixtureDamage(bundle, enemyId, moveId)
+{
+  const raise = move => ({
+    ...move,
+    damage: Math.max(move.damage || 0, REACTION_FIXTURE_DAMAGE),
+  });
+  const enemies = bundle.enemies.map(enemy => enemy.id === enemyId && enemy.moves?.[moveId]
+    ? { ...enemy, moves: { ...enemy.moves, [moveId]: raise(enemy.moves[moveId]) } }
+    : enemy);
+  const enemyMoves = bundle.enemyMoves.map(row => row.enemyId === enemyId && row.id === moveId
+    ? raise(row)
+    : row);
+  return { ...bundle, enemies, enemyMoves };
+}
 function auditEnemyReactionMoves(base) {
   const results = [];
-  // Exercise the real playerAction window on canonical dispatch: a 9-damage
-  // Smash qualifies, while a 6-damage Attack fails minIncoming=8.
-  for (const [caseId, cardId, expected] of [['qualifying', 'stomp', true], ['below-threshold', 'strike', false]]) {
-    const { combat } = makeAuditCombat(api, { classId: 'reaver', enemyIds: ['gildedKnight'], seed: 7412 });
-    api.dispatch(combat, { type: 'endTurn' }); settleAuditChoices(api, combat);
-    const instanceId = `reaction:${caseId}`;
-    setAuditHand(combat, [{ cardId, instanceId }]);
-    api.dispatch(combat, { type: 'playCard', cardInstanceId: instanceId, targetId: combat.enemies[0].id });
-    settleAuditChoices(api, combat);
-    const receipts = combat.eventLog.filter(event => event.type === 'enemyMoveStarted' && event.reaction && event.moveId === 'gildedGuard');
-    const reactionDamage = combat.eventLog.filter(event => event.type === 'damageDealt' && event.moveId === 'gildedGuard' && event.targetId === combat.player.id);
-    const reactionBlock = combat.eventLog.filter(event => event.type === 'blockGained' && event.moveId === 'gildedGuard' && event.targetId === combat.enemies[0].id);
-    const outcome = expected ? reactionDamage.some(event => event.amount > 0) && reactionBlock.some(event => event.amount > 0)
-      : reactionDamage.length === 0 && reactionBlock.length === 0;
-    const matched = receipts.length === (expected ? 1 : 0) && outcome && !combat.pendingReaction && !combat.queue.length;
-    results.push({ enemyId: 'gildedKnight', moveId: 'gildedGuard', caseId, expected, observed: receipts.length > 0,
-      reactionDamage: reactionDamage.map(event => event.amount), reactionBlock: reactionBlock.map(event => event.amount), outcome,
-      settled: !combat.pendingReaction && !combat.queue.length, result: matched ? 'covered' : 'missing' });
+  // Exercise the real playerAction window on canonical dispatch: a Smash given Strength up to
+  // the move's minIncoming qualifies, while a plain Attack stays below it.
+  const guardThreshold = base.enemies.get('gildedKnight').moves.gildedGuard.reaction.minIncoming;
+  const shippedRegistries = api.registries;
+  const guardBundle = withReactionFixtureDamage(api.contentBundle, 'gildedKnight', 'gildedGuard');
+  api.registries = api.createRegistries(guardBundle);
+  try
+  {
+    for (const [caseId, cardId, expected] of [['qualifying', 'stomp', true], ['below-threshold', 'strike', false]]) {
+      const { combat } = makeAuditCombat(api, { classId: 'reaver', enemyIds: ['gildedKnight'], seed: 7412 });
+      api.dispatch(combat, { type: 'endTurn' }); settleAuditChoices(api, combat);
+      if (expected)
+      {
+        combat.player.statuses.strength = { stacks: guardThreshold };
+      }
+      const instanceId = `reaction:${caseId}`;
+      setAuditHand(combat, [{ cardId, instanceId }]);
+      api.dispatch(combat, { type: 'playCard', cardInstanceId: instanceId, targetId: combat.enemies[0].id });
+      settleAuditChoices(api, combat);
+      const receipts = combat.eventLog.filter(event => event.type === 'enemyMoveStarted' && event.reaction && event.moveId === 'gildedGuard');
+      const reactionDamage = combat.eventLog.filter(event => event.type === 'damageDealt' && event.moveId === 'gildedGuard' && event.targetId === combat.player.id);
+      const reactionBlock = combat.eventLog.filter(event => event.type === 'blockGained' && event.moveId === 'gildedGuard' && event.targetId === combat.enemies[0].id);
+      const outcome = expected ? reactionDamage.some(event => event.amount > 0) && reactionBlock.some(event => event.amount > 0)
+        : reactionDamage.length === 0 && reactionBlock.length === 0;
+      const matched = receipts.length === (expected ? 1 : 0) && outcome && !combat.pendingReaction && !combat.queue.length;
+      results.push({ enemyId: 'gildedKnight', moveId: 'gildedGuard', caseId, expected, observed: receipts.length > 0,
+        reactionDamage: reactionDamage.map(event => event.amount), reactionBlock: reactionBlock.map(event => event.amount), outcome,
+        settled: !combat.pendingReaction && !combat.queue.length, result: matched ? 'covered' : 'missing' });
+    }
+  }
+  finally
+  {
+    api.registries = shippedRegistries;
   }
   // Binding Riposte is a 50% response during the actual playerReaction window.
   // Search deterministic seeds so both outcomes are observed and answer every
@@ -914,7 +947,15 @@ function auditEnemyReactionMoves(base) {
   const enemies = base.enemies.all().map(enemy => enemy.id === 'courtDuelist' ? { ...enemy, firstMove: 'lunge',
     moves: { lunge: duelist.moves.lunge, bindingRiposte: duelist.moves.bindingRiposte } } : enemy);
   const enemyMoves = api.contentBundle.enemyMoves.filter(row => row.enemyId !== 'courtDuelist')
-    .concat({ ...duelist.moves.lunge, id: 'lunge', enemyId: 'courtDuelist' }, { ...duelist.moves.bindingRiposte, id: 'bindingRiposte', enemyId: 'courtDuelist' });
+    .concat(
+      { ...duelist.moves.lunge, id: 'lunge', enemyId: 'courtDuelist' },
+      {
+        ...duelist.moves.bindingRiposte,
+        id: 'bindingRiposte',
+        enemyId: 'courtDuelist',
+        damage: Math.max(duelist.moves.bindingRiposte.damage, REACTION_FIXTURE_DAMAGE),
+      },
+    );
   api.registries = api.createRegistries({ ...api.contentBundle, enemies, enemyMoves });
   const seen = new Map();
   try {
