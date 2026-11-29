@@ -50,7 +50,7 @@ test('the magic part meets Barrier then Ward and the physical part meets Block t
   const combat = live();
   // c98aa545183: this saved split uses independent magical and physical protection.
   combat.fixCoreRules.poise = { drain: 'prevented', breakRule: 'broken', brokenDamageMultiplier: 1, breakStatusStacks: 2 };
-  combat.fixCoreRules.ward = { enabled: false, poisePerStack: 5, routing: 'blockFirst', decayPerTurn: 1, breaksAtZeroPoise: true };
+  combat.fixCoreRules.ward = { enabled: false, hpPerStack: 5, routing: 'hpBuffer', decayPerTurn: 1 };
   const { card, carrier } = carrierFor(combat, [FIRE]);
   const base = card.effects.find((e) => e.op === 'damage').amount;
   Object.assign(combat.player.ratings, { ar: 0, pr: 0 });

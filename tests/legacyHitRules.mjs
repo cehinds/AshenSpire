@@ -54,8 +54,8 @@ function stripSection20() {
   const poise = fixCoreMechanics.poise, poiseRows = Object.entries(poise);
   for (const key of Object.keys(ward)) delete ward[key];
   ward.enabled = false;
-  ward.poisePerStack = 5;
-  ward.routing = 'blockFirst';
+  ward.hpPerStack = 5;
+  ward.routing = 'hpBuffer';
   for (const key of Object.keys(poise)) delete poise[key];
   poise.drain = 'prevented';
   poise.breakRule = 'broken';

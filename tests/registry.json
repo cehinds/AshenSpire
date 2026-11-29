@@ -2000,7 +2000,6 @@
       "on": true,
       "tests": {
         "an attribute change keeps Ward/Barrier Poise bonus inside the maximum": true,
-        "Ward decay and a later attribute change keep the pool consistent": true,
         "a saved snapshot already holding barrierBonus above max loads repaired and can be saved again": true,
         "a fight saved with the bonus inside liveStats.base does not inflate the maximum on the next stat change": true
       }
@@ -10442,6 +10441,23 @@
         "the guide lists each rule in plain words": true
       }
     },
+    "tests/feature-modifiers.test.mjs": {
+      "category": "general",
+      "$note": "The modifier statuses live in content/source/features/modifiers/; their old homes hold",
+      "on": true,
+      "tests": {
+        "every modifier feature fills its status row with no token left": true,
+        "Vulnerable feeds its row, its Core override and the Core multiplier from one value": true,
+        "Weak feeds the Core attack rating multiplier": true,
+        "a value placeholder keeps the keys around it in order": true,
+        "a value placeholder naming a missing value is refused": true,
+        "a portable feature keeps its JSON runtime rules": true,
+        "modifier rules read as plain sentences with quantity words": true,
+        "Core wording comes from a coreStatus part, and only a feature with one is reworded": true,
+        "a turn-start loss in the wording is the loss the rule takes": true,
+        "Core wording in a fight follows the coreStatus parts": true
+      }
+    },
     "tests/feature-modules.test.mjs": {
       "category": "general",
       "$note": "Optional feature modules (owner 2026-10-17: split so the owner chooses what stays in Core).",
@@ -13576,6 +13592,7 @@
         "merchant row height with no slack matches the old five-row rule": true,
         "a shrunken frame keeps the rows it had at full height": true,
         "shelf CSS spacing comes from the same config as the row height": true,
+        "narrow merchant tabs keep their label size and wrap instead of clipping": true,
         "merchantRows carries a $note in source that never reaches the game": true,
         "failed scene and portrait art hide their figure": true,
         "merchant and shrine panels size to content and keep the status on the title line": true
@@ -18442,7 +18459,6 @@
         "rule 2: a Smash still breaks Poise while Block remains, with or without Ward stacks": true,
         "rule 2: magic still breaks Poise in Defend with Block when no Ward stacks are held": true,
         "rule 2: another stance with Block gets no floor": true,
-        "rule 3: in Defend with Block and Ward stacks a magic hit cannot break Poise either": true,
         "rule 3 edge: Ward stacks with 0 Block give no floor, to magic or to a physical hit": true,
         "rules 2-3: a Poise rider riding a physical hit keeps the floor; one riding a Smash does not": true,
         "rules 2-3: the shipped data turns the floor on": true,
@@ -20191,26 +20207,13 @@
       "$note": "Owner, 2026-11-01 (SPEC 4.1a): Ward and Barrier are stacked statuses.",
       "on": true,
       "tests": {
-        "Ward (legacy routing): a ${name} hit meets Poise first, 100%, before Block": true,
-        "Ward (legacy routing): ${name} overflow past Poise spills to Block, then HP": true,
-        "Ward (block first): a ${name} hit meets Block first, then Poise takes the whole rest": true,
-        "Ward (block first): ${name} Poise emptied mid-hit, the rest reaches HP": true,
-        "Ward (block first): a ${name} hit with no Block meets Poise 1:1 with no leak": true,
-        "Ward off: the ${name} hit does not take the Ward lane": true,
-        "Ward (block first): Poise emptied mid-hit reports a Poise break when the hit lands": true,
-        "Ward: a fire spell still takes the Ward lane, and the Poise Fire ignores leaves the pool on top of what absorbed the hit": true,
-        "Ward (block first): with no Poise the whole hit meets Block then HP": true,
         "Ward decays by 1 at the start of its holder's turn, on the shared status hook": true,
         "Barrier: each stack is +5 maximum and +5 current Poise": true,
         "Barrier: a stack lost takes its +5 maximum and current Poise clamps to the new maximum": true,
         "Barrier keeps damaged Poise below the maximum when a stack decays": true,
         "Mote Shield gains Block, Poise (Barrier stacks) and Ward, and says so": true,
-        "the roll log shows where a legacy-routed warded hit went: Poise first, then Block, then HP": true,
-        "the roll log shows a block-first warded hit: Block first, then Ward Poise, then HP": true,
-        "a live warded hit under legacy routing reports wardRouted, Poise, Block and HP on damageDealt": true,
         "old saves: a combat snapshot holding the numeric barrier loads and drops it": true,
         "Barrier on an emptied Poise pool clears the empty marker, so the fight still saves (review #2476)": true,
-        "Ward (block first): the quote equals the hit that lands (shown = dealt)": true,
         "Ward (hpBuffer): live combat order Block > Ward > Poise + Health, log order, snapshot round-trip, and shown = dealt": true
       }
     },

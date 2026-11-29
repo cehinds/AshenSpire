@@ -23,7 +23,7 @@ function fight(moves, { poise = 12, block = 0, stance = null, ward = 0, hp = 500
   if (legacyPoise) {
     // Preserve the original intent examples under their saved Poise routing policy.
     combat.fixCoreRules.poise = { drain: 'prevented', breakRule: 'broken', brokenDamageMultiplier: 1.5 };
-    combat.fixCoreRules.ward = { enabled: false, poisePerStack: 5, routing: 'blockFirst' };
+    combat.fixCoreRules.ward = { enabled: false, hpPerStack: 5, routing: 'hpBuffer', decayPerTurn: 1 };
   }
   dispatch(combat, { type: 'setReactions', enabled: false });
   const player = combat.player;

@@ -13,7 +13,7 @@ const hit = (combat, target, carrier, base = 20) => profileDamageReceipt(combat,
 function historicalFight(options) {
   const world = fight(options);
   world.combat.fixCoreRules.poise = { drain: 'prevented', breakRule: 'broken', brokenDamageMultiplier: 1.5 };
-  world.combat.fixCoreRules.ward = { enabled: false, poisePerStack: 5, routing: 'blockFirst' };
+  world.combat.fixCoreRules.ward = { enabled: false, hpPerStack: 5, routing: 'hpBuffer', decayPerTurn: 1 };
   return world;
 }
 

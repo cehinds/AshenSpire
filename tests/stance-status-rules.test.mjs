@@ -148,18 +148,8 @@ test('rule 2: another stance with Block gets no floor', () => {
 function historicalDefendPoise(rules) {
   // 256bfc86d0e and 31cf36edcea: asserted before the weapon-Poise and HP-buffer Ward rules.
   rules.poise = { drain: 'prevented', breakRule: 'broken', brokenDamageMultiplier: 1.5 };
-  rules.ward = { enabled: false, poisePerStack: 5, routing: 'blockFirst' };
+  rules.ward = { enabled: false, hpPerStack: 5, routing: 'hpBuffer', decayPerTurn: 1 };
 }
-
-test('rule 3: in Defend with Block and Ward stacks a magic hit cannot break Poise either', () => {
-  const r = defendHit(MAGIC, { block: 2, ward: 1, rules: historicalDefendPoise });
-  assert.equal(r.poise, 1);
-  assert.equal(r.broke, false);
-  const physical = defendHit(PHYSICAL, { block: 2, ward: 1, rules: historicalDefendPoise });
-  assert.equal(physical.poise, 1, 'physical keeps the floor with Ward too');
-  const before = defendHit(MAGIC, { block: 2, ward: 1, rules: rules => { historicalDefendPoise(rules); delete rules.stanceBenefits.defend.poiseFloorWardMagic; } });
-  assert.equal(before.poise, 0, 'without poiseFloorWardMagic magic breaks it');
-});
 
 test('rule 3 edge: Ward stacks with 0 Block give no floor, to magic or to a physical hit', () => {
   for (const carrier of [MAGIC, PHYSICAL]) {

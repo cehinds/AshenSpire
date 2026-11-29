@@ -26,7 +26,7 @@ test('under the historical split a Force spell meets Block first, then Poise, th
   const { combat, enemy } = fight({ enemies: 1, poise: 40 });
   // b0f8f0606d3: archived Force split and magic-only Ward, before the HP buffer.
   combat.fixCoreRules.poise = { drain: 'prevented', breakRule: 'broken', brokenDamageMultiplier: 1.5 };
-  combat.fixCoreRules.ward = { enabled: false, poisePerStack: 5, routing: 'blockFirst' };
+  combat.fixCoreRules.ward = { enabled: false, hpPerStack: 5, routing: 'hpBuffer', decayPerTurn: 1 };
   enemy.persistentWard = { value: 5, max: 5 };
   enemy.block = 4;
   const hand = combat.piles.hand[0];

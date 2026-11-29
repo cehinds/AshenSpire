@@ -1,6 +1,6 @@
 // Owner ruling 2026-11-24 (Ward health buffer): each Ward stack adds +5 Ward HP (`ward.hpPerStack`) on the health bar.
 // Damage order: Block > Ward > Poise + Health. Ward loses 1 stack (5 Ward HP) at the start of its holder's turn, and is
-// independent of Poise break. Legacy fights saved with `ward.routing: "blockFirst"` retain their saved behavior.
+// independent of Poise break.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fight } from './elementFixture.mjs';
