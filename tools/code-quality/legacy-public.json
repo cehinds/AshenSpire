@@ -5312,9 +5312,6 @@
     "openProfileArchive",
     "renderProfileSection"
   ],
-  "src/ui/screens/profileNotice.js": [
-    "mountProfileNotice"
-  ],
   "src/ui/screens/prologue.js": [
     "mountPrologue",
     "previewPrologue"

@@ -22,6 +22,7 @@
     "src/ui/screens/draft.js",
     "src/ui/screens/gameover.js",
     "src/ui/screens/history.js",
+    "src/ui/screens/profileNotice.js",
     "src/ui/screens/smithServices.js",
     "src/ui/selection.js",
     "src/ui/viewModels/RunHudViewModel.js"
@@ -135,6 +136,13 @@
       "path": "src/ui/screens/history.js",
       "name": "mountHistory",
       "target": "MountHistory",
+      "kind": "binding",
+      "reason": "Existing consumers can retain the old import during migration."
+    },
+    {
+      "path": "src/ui/screens/profileNotice.js",
+      "name": "mountProfileNotice",
+      "target": "MountProfileNotice",
       "kind": "binding",
       "reason": "Existing consumers can retain the old import during migration."
     },
