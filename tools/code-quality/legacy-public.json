@@ -5303,10 +5303,6 @@
   "src/ui/screens/event.js": [
     "mountEvent"
   ],
-  "src/ui/screens/gameover.js": [
-    "mountGameOver",
-    "slainByLine"
-  ],
   "src/ui/screens/map.js": [
     "flushPendingSave",
     "mountMap",
