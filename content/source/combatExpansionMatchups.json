@@ -150,11 +150,29 @@
     }
   },
   "prevention": {
-    "$note": "How Invulnerability and Decoy meet a hit. order: evadeFirst lets Evade try each hit first; preventionFirst spends the status first. spend, per status: perHit spends one stack per hit it blocks; perAction spends one stack to block the whole action.",
+    "$note": "How Invulnerability and Decoy meet a hit in Core combat; the legacy rules keep their own handling. order: evadeFirst lets Evade try each hit first; preventionFirst spends the status first. spend, per status: perHit spends one stack per hit it blocks; perAction spends one stack to block the whole action.",
     "order": "evadeFirst",
     "spend": {
       "invulnerability": "perHit",
       "decoy": "perAction"
+    },
+    "choices": {
+      "$note": "The values the rules accept and Score Studio offers.",
+      "order": [
+        "evadeFirst",
+        "preventionFirst"
+      ],
+      "spend": [
+        "perHit",
+        "perAction"
+      ]
+    },
+    "tooltips": {
+      "$note": "Invulnerability's tooltip for each spend value; the shipped spend picks one.",
+      "invulnerability": {
+        "perHit": "Consume one stack to block one direct hit. Status buildup still applies; no Counter return. Damage over time does not consume it.",
+        "perAction": "Consume one stack to avoid the next direct damaging action, including all its hits. Status buildup still applies; no Counter return. Damage over time does not consume it."
+      }
     }
   },
   "distance": {

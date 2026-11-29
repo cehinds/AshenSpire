@@ -1,5 +1,5 @@
-// How Invulnerability and Decoy meet a hit, authored in combatExpansionMatchups.json (prevention):
-// the spend order against Evade, and whether each status spends a stack per hit or per action.
+// How Invulnerability and Decoy meet a Core hit, authored in combatExpansionMatchups.json
+// (prevention): the spend order against Evade, and per-hit or per-action spending per status.
 import { combatExpansionMatchups } from '../content/combatMatchups.js';
 
 export const PreventionOrder = Object.freeze({
@@ -12,8 +12,12 @@ export const PreventionSpend = Object.freeze({
   perAction: 'perAction',
 });
 
-const ORDER_VALUES = Object.values(PreventionOrder);
-const SPEND_VALUES = Object.values(PreventionSpend);
+// The accepted values are authored beside the settings, where Score Studio reads them too.
+// Read when asked, so the content build can load this module before it regenerates the JSON.
+function acceptedChoices()
+{
+  return combatExpansionMatchups.prevention.choices;
+}
 
 function isRecord(value)
 {
@@ -32,7 +36,7 @@ export function PreventionFirst(ctx)
   return PreventionRules(ctx).order === PreventionOrder.preventionFirst;
 }
 
-// A status the rules do not list keeps the one-stack-per-action rule of its tooltip.
+// A status the rules do not list spends one stack per action.
 export function SpendsPerHit(ctx, status)
 {
   const spend = PreventionRules(ctx).spend ?? {};
@@ -50,10 +54,11 @@ export function PreventionRulesProblems(rules, path)
   {
     return [`${path} must be an object`];
   }
+  const { order: orders, spend: spends } = acceptedChoices();
   const problems = [];
-  if (!ORDER_VALUES.includes(rules.order))
+  if (!orders.includes(rules.order))
   {
-    problems.push(`${path}.order must be one of ${ORDER_VALUES.join(', ')}`);
+    problems.push(`${path}.order must be one of ${orders.join(', ')}`);
   }
   if (!isRecord(rules.spend))
   {
@@ -64,9 +69,9 @@ export function PreventionRulesProblems(rules, path)
   }
   for (const [status, spend] of Object.entries(rules.spend))
   {
-    if (!SPEND_VALUES.includes(spend))
+    if (!spends.includes(spend))
     {
-      problems.push(`${path}.spend.${status} must be one of ${SPEND_VALUES.join(', ')}`);
+      problems.push(`${path}.spend.${status} must be one of ${spends.join(', ')}`);
     }
   }
   return problems;
