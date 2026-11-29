@@ -48,6 +48,10 @@
     "floor": 1
   },
   "enemyLevelScaling": {
+    "$note": {
+      "levelRange": "How the act table and an enemy's levelProfile min-max combine. clamp: the table's level held inside the enemy's range. actTable: the table's level alone."
+    },
+    "levelRange": "clamp",
     "floorsPerStep": 3,
     "levels": {
       "act1": {
