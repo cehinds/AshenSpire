@@ -3894,6 +3894,23 @@
         "tests.yml passes --pending auto only on pull_request and dev pushes, and reads the base SHA from env": true
       }
     },
+    "tests/checker-cases.test.mjs": {
+      "category": "tooling",
+      "$note": "each data-driven checker passes its good case and reports its",
+      "on": true,
+      "tests": {}
+    },
+    "tests/checker-runner.test.mjs": {
+      "category": "tooling",
+      "$note": "the data-driven suite runner skips off suites and items with",
+      "on": true,
+      "tests": {
+        "an off suite is reported as skipped with its reason": true,
+        "an unknown checker or missing config fails naming the suite": true,
+        "an item listed in criteria.off is skipped with its reason, not failed": true,
+        "every committed suite names a known checker and a lane, with a fail-line cap": true
+      }
+    },
     "tests/choice-modal.test.mjs": {
       "category": "ui",
       "$note": "",
@@ -8490,6 +8507,15 @@
         "the four illusion cards now deal psychic, not arcane": true,
         "Confused, Slowed and Entombed carry their modifiers and Earth is a known school": true,
         "an Entombed enemy skips its turn and the status then decays; Confused and Slowed tick without throwing": true
+      }
+    },
+    "tests/data-driven.test.mjs": {
+      "category": "general",
+      "$note": "runs the tests/registry.json suites whose lane is discovered.",
+      "on": true,
+      "tests": {
+        "${outcome.id}: ${outcome.reason}": true,
+        "${name}: ${result.detail}": true
       }
     },
     "tests/debug-banner.test.mjs": {
