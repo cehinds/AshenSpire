@@ -1,6 +1,4 @@
 # Rallying Standard+ (`status.rallyingStandardUp`)
-At the start of your turn: gain 1 Strength (per stack).
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+The upgraded Rallying Standard: Strength at the start of each turn, by its stacks, with no HP cost.
+- Rules: At the start of its turn: it gains Strength equal to its Rallying Standard+ stacks.
+- Edit `content/source/features/classBuffs/rallyingStandardUp.json` (or Score Studio, Game content, Mechanics). This folder is generated.

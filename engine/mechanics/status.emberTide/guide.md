@@ -1,6 +1,4 @@
 # Ember Tide (`status.emberTide`)
-Whenever you heal, gain 1 Strength per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Ember Tide gives its holder Strength each time it heals, by its stacks.
+- Rules: When anyone heals: only if this happens to it, then it gains Strength equal to its Ember Tide stacks.
+- Edit `content/source/features/classBuffs/emberTide.json` (or Score Studio, Game content, Mechanics). This folder is generated.

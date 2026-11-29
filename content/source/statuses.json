@@ -269,31 +269,7 @@
   },
   { "id": "staggered", "$feature": "staggered", "part": "status" },
   { "id": "rallyingStandard", "$feature": "rallyingStandard", "part": "status" },
-  {
-    "id": "rallyingStandardUp",
-    "name": "Rallying Standard+",
-    "icon": "combat",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "ownerTurnStart",
-        "do": [
-          {
-            "op": "applyStatus",
-            "target": "owner",
-            "status": "strength",
-            "stacks": {
-              "f": "stacks",
-              "status": "rallyingStandardUp",
-              "of": "owner"
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "At the start of your turn: gain 1 Strength (per stack)."
-  },
+  { "id": "rallyingStandardUp", "$feature": "rallyingStandardUp", "part": "status" },
   {
     "id": "unbreakable",
     "name": "Unbreakable",
@@ -329,41 +305,7 @@
     },
     "tooltip": "Poise thresholds no longer increase after filling."
   },
-  {
-    "id": "sanguinePact",
-    "name": "Sanguine Pact",
-    "icon": "bleed",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "meterFilled",
-        "if": {
-          "p": "eventStatusIs",
-          "status": "bleed"
-        },
-        "do": [
-          {
-            "op": "applyStatus",
-            "target": "owner",
-            "status": "strength",
-            "stacks": {
-              "f": "mul",
-              "args": [
-                2,
-                {
-                  "f": "stacks",
-                  "status": "sanguinePact",
-                  "of": "owner"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "Whenever Bleed bursts on an enemy, gain 2 Strength per stack."
-  },
+  { "id": "sanguinePact", "$feature": "sanguinePact", "part": "status" },
   {
     "id": "starstoneCharge",
     "name": "Starstone Charge",
@@ -423,48 +365,7 @@
     ],
     "tooltip": "At the end of your turn, gain 4 Block per stack."
   },
-  {
-    "id": "constellation",
-    "name": "Constellation",
-    "icon": "progression",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "statusApplied",
-        "if": {
-          "p": "all",
-          "preds": [
-            {
-              "p": "eventStatusIs",
-              "status": "starstoneCharge"
-            },
-            {
-              "p": "eventTargetIsOwner"
-            }
-          ]
-        },
-        "do": [
-          {
-            "op": "damage",
-            "target": "randomEnemy",
-            "amount": {
-              "f": "mul",
-              "args": [
-                4,
-                {
-                  "f": "stacks",
-                  "status": "constellation",
-                  "of": "owner"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "Whenever you gain Starstone Charge, deal 4 damage per stack to a random enemy."
-  },
+  { "id": "constellation", "$feature": "constellation", "part": "status" },
   {
     "id": "azureCoil",
     "name": "Azure Coil",
@@ -653,111 +554,11 @@
     ],
     "tooltip": "At the start of your turn, heal 3 HP per stack."
   },
-  {
-    "id": "lifeTithe",
-    "name": "Life Tithe",
-    "icon": "history",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "enemyDied",
-        "do": [
-          {
-            "op": "heal",
-            "target": "owner",
-            "amount": {
-              "f": "mul",
-              "args": [
-                8,
-                {
-                  "f": "stacks",
-                  "status": "lifeTithe",
-                  "of": "owner"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "Whenever an enemy dies, heal 8 HP per stack."
-  },
+  { "id": "lifeTithe", "$feature": "lifeTithe", "part": "status" },
   { "id": "stigmata", "$feature": "stigmata", "part": "status" },
   { "id": "zealotry", "$feature": "zealotry", "part": "status" },
-  {
-    "id": "emberTide",
-    "name": "Ember Tide",
-    "icon": "mana",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "healed",
-        "if": {
-          "p": "eventTargetIsOwner"
-        },
-        "do": [
-          {
-            "op": "applyStatus",
-            "target": "owner",
-            "status": "strength",
-            "stacks": {
-              "f": "stacks",
-              "status": "emberTide",
-              "of": "owner"
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "Whenever you heal, gain 1 Strength per stack."
-  },
-  {
-    "id": "harbingerOfBlight",
-    "name": "Harbinger of Blight",
-    "icon": "blight",
-    "stackMode": "add",
-    "decay": "none",
-    "hooks": [
-      {
-        "on": "statusApplied",
-        "if": {
-          "p": "all",
-          "preds": [
-            {
-              "p": "any",
-              "preds": [
-                {
-                  "p": "eventStatusIs",
-                  "status": "crimsonBlight"
-                },
-                {
-                  "p": "eventStatusIs",
-                  "status": "necroticBlight"
-                }
-              ]
-            },
-            {
-              "p": "eventSourceIsOwner"
-            }
-          ]
-        },
-        "do": [
-          {
-            "op": "heal",
-            "target": "owner",
-            "amount": {
-              "f": "stacks",
-              "status": "harbingerOfBlight",
-              "of": "owner"
-            }
-          }
-        ]
-      }
-    ],
-    "tooltip": "Whenever you apply Blight (Crimson or Necrotic) to an enemy, heal 1 HP per stack."
-  },
+  { "id": "emberTide", "$feature": "emberTide", "part": "status" },
+  { "id": "harbingerOfBlight", "$feature": "harbingerOfBlight", "part": "status" },
   {
     "id": "bloodUnction",
     "name": "Blood Unction",
