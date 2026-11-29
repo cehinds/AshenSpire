@@ -196,6 +196,9 @@
       "failure to write recovery prevents any live writes",
       "native: inspect, import and Continue use each slot's own Core 2 context"
     ],
+    "tests/score-studio-face-amount.test.mjs": [
+      "a Necrotic card box shows its own amount, without the element stage"
+    ],
     "tests/score-studio-focused-controller.test.mjs": [
       "controller previews and rerolls without draft writes; Apply commits exact scope after one undo",
       "invalid numeric input is distinct from Automatic or Keep current and cannot apply an older preview",
