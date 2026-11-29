@@ -58,10 +58,6 @@ combat.stanceRow.staggeredStamina,,,Loses {stamina} Stamina next turn.,
 combat.stanceRow.staggeredVulnerable,,,Gains {stacks} Vulnerable (repeat breaks only lengthen it).,
 combat.stanceRow.staggeredHolds,,,Holds until its next turn begins.,
 combat.stanceRow.active,,{label} stance,Holds until a new action sets another stance.,
-status.ward.tooltipHpBuffer,,,"Ward adds a health buffer on your HP bar: each stack adds {hp} Ward HP. Hits meet Block first, then Ward absorbs the rest 1:1 before Poise and HP. Lose {decay} stack ({decayHp} Ward HP) at the start of your turn.",
-status.ward.tooltipBlockFirst,,,"Ward gives Poise: each stack adds {poise} maximum and current Poise. While Ward is above 0, a hit meets Block first, then Poise absorbs the whole rest with no leak, then HP. Lose {decay} Ward at the start of your turn, and its +{poise} maximum Poise with it.",
-status.ward.tooltipPoiseFirst,,,"Ward gives Poise: each stack adds {poise} maximum and current Poise. While Ward is above 0, all damage goes to Poise first, then Block, then HP. Lose {decay} Ward at the start of your turn, and its +{poise} maximum Poise with it.",
-status.ward.breaks,,,"When your Poise reaches 0, all Ward is lost.",
 combat.protection.hpWardAria,,"HP {hp} of {maxHp}, plus {ward} Ward","{ward} Ward health buffer on your HP bar. Absorbed after Block and before Poise and HP.",HP {hp}/{maxHp} +{ward}
 combat.protection.barrier,,Bonus Poise,"Bonus Poise is Poise above the maximum, shown in purple. Cards that Gain Poise add it. It can exceed the maximum and fades 5 per turn.",Bonus Poise
 combat.protection.poiseGuard,,Poise guard,Absorbs physical impact before the Poise bar fills. Expires at the start of your next turn.,Poise guard
