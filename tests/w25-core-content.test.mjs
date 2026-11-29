@@ -12,9 +12,10 @@ import { dispatch } from '../src/engine/combat.js';
 import { applyStatus } from '../src/engine/statuses.js';
 import { w25Fight } from './helpers/w25-rules-contract.mjs';
 import { ReadComposedSource } from '../tools/lib/featureSources.mjs';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
-const cards = read('games/ashenspire/packs/core/cards.json');
+const cards = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
 const variants = read('games/ashenspire/packs/core/resourceVariants.json');
 const author = read('games/ashenspire/game.json');
 
