@@ -66,6 +66,12 @@
       "path": "./naming.js",
       "enabled": true,
       "$note": "Auto-name: each card's convention name, the name hint, and Auto-name for the selected cards. No listeners."
+    },
+    {
+      "id": "cardText",
+      "path": "./cardText.js",
+      "enabled": true,
+      "$note": "Card text and face numbers: the edited card as the game projects it, stale {tokens}, Add feature clauses and the amount box's printed number. No listeners."
     }
   ]
 }

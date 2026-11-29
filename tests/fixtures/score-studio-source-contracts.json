@@ -180,7 +180,7 @@
     },
     {
       "id": "gain-barrier-edits-stacks",
-      "pattern": "eff\\.op === 'gainBarrier'\\s*\\?\\s*wanted\\s*:\\s*authoredAmountForFace",
+      "pattern": "eff\\.op === 'gainBarrier'\\s*\\?\\s*wanted\\s*:\\s*AuthoredAmountForFace",
       "min": 1,
       "why": "gainBarrier edits stacks directly without x5 Poise scaling."
     },

@@ -2,7 +2,6 @@
 // Uses the real in-game scoring engine, procedural card renderer, reviewed cutout assets, and combat engine.
 
 import { contentBundle } from '../../src/content/index.js';
-import * as Profile from '../../src/model/gameProfile.js';
 import { createRunState } from '../../src/model/state.js';
 import { createRng } from '../../src/engine/rng.js';
 import { createRunCombat } from '../../src/engine/runCombat.js';
@@ -26,8 +25,6 @@ import {
 } from '../../src/model/combatPower.js';
 import { ValidateScoringConfig, NAME_LIMIT_PARTS } from '../../src/model/activeScoring.js';
 import { EffectiveWardHp } from '../../src/model/fixCoreMechanics.js';
-import { staticCardTokens } from '../../src/model/playingCard.js';
-import { tokenRe, computeTokenBindings } from '../../src/model/validate.js';
 import { ScoringDiffPaths, MergePendingScoring, HasRankPin, WithoutRankPin, STUDIO_SAVE_PATH, RefreshRestoredNaming } from './weightsStaging.js';
 import {
   DefaultNameSet,
@@ -127,6 +124,17 @@ import {
   RomanFor,
   SyncAutoNames,
 } from './studio/naming.js';
+import {
+  AppendClauseForFeature,
+  AuthoredAmountForFace,
+  DropStaleTextClauses,
+  FaceAmountFor,
+  HasStaleText,
+  ProjectEditedCard,
+  RenderTextWarnings,
+  STALE_TEXT_CHIP,
+  TokenLabel,
+} from './studio/cardText.js';
 import {
   LoadStoredNameSets,
   RenderNameSetsList,
@@ -296,152 +304,6 @@ function matchingCustomLayers(def, { includeDisabled = false } = {}) {
     .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
 }
 
-const STUDIO_ONLY_FIELDS = ['_edited', '_custom', '_generated', '_cpMiss', 'scoringOverride', '_autoName', '_autoNameCore', '_autoNameBudget'];
-
-// The game draws core cards from the profile's own card list (projectGameCard in src/model/gameProfile.js),
-// not from the registry, so an edited card would show its shipped face. Project the edited copy the same
-// way, from a profile whose card list holds it, and hand the result to renderCard as its definition.
-export function ProjectEditedCard(def) {
-  const profile = RefContextFor(def).run.gameProfile;
-  const content = profile?.content;
-  if (!content) return def;
-  const authored = Object.fromEntries(Object.entries(def).filter(([key]) => !STUDIO_ONLY_FIELDS.includes(key)));
-  // A resource variant for this card would overwrite the edited costs, so leave it out.
-  const { [def.id]: _shippedVariants, ...otherVariants } = content.resourceVariants || {};
-  const subject = { gameProfile: { ...profile, content: { ...content, cards: [authored], resourceVariants: otherVariants } } };
-  try {
-    return Profile.projectGameCard(subject, def.id) || def;
-  } catch {
-    return def;
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Card text: tokens in textTemplate that no longer resolve
-// ---------------------------------------------------------------------------
-// The game fills {tokens} in a card's text from its effects (staticCardTokens). A token whose effect was
-// removed has nothing to fill it, so the face would print the raw {token}. The same function decides here.
-function staleTextTokens(def) {
-  const template = def.textTemplate || '';
-  if (!template.includes('{')) return [];
-  let tokens;
-  try {
-    tokens = staticCardTokens(ProjectEditedCard(def), studioRegistries, RefContextFor(def).run);
-  } catch {
-    return [];
-  }
-  const mentioned = [...new Set([...template.matchAll(tokenRe())].map((match) => match[1]))];
-  return mentioned.filter((token) => tokens[token] === undefined || tokens[token] === null);
-}
-
-// ---------------------------------------------------------------------------
-// Face numbers: the amount box holds the card's own number
-// ---------------------------------------------------------------------------
-// The profile's balance settings (effects.baseDamageMultiplier, physical and player scales, Block gain)
-// turn an authored amount into a smaller printed one: Core prints 12 authored damage as 5. The studio
-// edits that printed number and stores the authored amount that prints it.
-// Owner 2026-11-24: the box is the card's own number, before the hero's bonus. The reference hero's
-// attributes and always-on gear (a Starseer's INT and focus) made Arcane Spark print 3 at any amount up
-// to 1, so 0, 1 and 2 could not be typed. The card face still shows the hero's total.
-const FACE_AMOUNT_SEARCH_MAX = 999;
-
-// The reference run with no hero bonus: no attributes, no always-on gear.
-function cardOwnFaceRules(def) {
-  return { ...RefContextFor(def).run, faceAttributes: {}, gearRules: [] };
-}
-
-function faceAmountFor(def, effectIndex) {
-  const binding = computeTokenBindings(def.effects || []).find((b) => b.index === effectIndex && b.field === 'amount');
-  if (!binding) return null;
-  try {
-    const value = staticCardTokens(ProjectEditedCard(def), studioRegistries, cardOwnFaceRules(def))[binding.token];
-    return Number.isFinite(value) ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-function faceAmountAt(def, effectIndex, amount) {
-  const trial = Clone(def);
-  trial.effects[effectIndex].amount = amount;
-  return faceAmountFor(trial, effectIndex);
-}
-
-// The smallest authored amount whose printed number reaches the typed one (the print only rises with the
-// amount). When rounding skips the typed number, the nearer of the two neighbours wins.
-function authoredAmountForFace(def, effectIndex, wanted) {
-  if (faceAmountAt(def, effectIndex, wanted) === null) return wanted;
-  let low = 0;
-  let high = FACE_AMOUNT_SEARCH_MAX;
-  if (faceAmountAt(def, effectIndex, high) < wanted) return high;
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2);
-    if (faceAmountAt(def, effectIndex, middle) >= wanted) high = middle;
-    else low = middle + 1;
-  }
-  if (low === 0) return low;
-  const above = faceAmountAt(def, effectIndex, low);
-  const below = faceAmountAt(def, effectIndex, low - 1);
-  return wanted - below < above - wanted ? low - 1 : low;
-}
-
-function tokenLabel(token) {
-  const root = token.split('.')[0];
-  const status = registries.statuses?.has?.(root) ? registries.statuses.get(root) : null;
-  return status?.name || Capitalise(root);
-}
-
-// Only edited cards can have gone stale; shipped cards are checked by the content build.
-function hasStaleText(def) {
-  return Boolean(def._edited || def._custom) && staleTextTokens(def).length > 0;
-}
-
-const STALE_TEXT_CHIP = '<span class="text-warn-chip" title="Card text has a {token} with no matching effect">⚠ text</span>';
-
-function renderTextWarnings(def) {
-  const warnings = staleTextTokens(def).map((token) => `Card text mentions {${token}}, but the card has no ${tokenLabel(token)} effect.`);
-  document.getElementById('text-warnings').innerHTML = warnings.map((line) => `<div>${EscapeHtml(line)}</div>`).join('');
-}
-
-// Plain clauses + Add Feature appends when the card text does not mention the new token yet.
-function clauseForNewFeature(kind, key) {
-  if (kind === 'status') {
-    if (key === 'barrier') return { token: 'barrier', clause: 'Gain {barrier} Poise.' };
-    if (key === 'ward') return { token: 'ward', clause: 'Gain {ward} Ward.' };
-    const self = state.scoring.statuses?.[key]?.target === 'self';
-    return { token: key, clause: `${self ? 'Gain' : 'Apply'} {${key}} ${tokenLabel(key)}.` };
-  }
-  if (kind === 'effect' && key === 'damage') return { token: 'damage', clause: 'Deal {damage} damage.' };
-  if (kind === 'effect' && key === 'block') return { token: 'block', clause: 'Gain {block} Block.' };
-  if (kind === 'effect' && key === 'gainBarrier') return { token: 'gainBarrier', clause: 'Gain {gainBarrier} Poise.' };
-  if (kind === 'effect' && key === 'restorePoise') return { token: 'restorePoise', clause: 'Restore {restorePoise} Poise.' };
-  if (kind === 'effect' && key === 'poiseDamage') return { token: 'poiseDamage', clause: 'Deal {poiseDamage} Poise damage.' };
-  if (kind === 'effect' && key === 'draw') return { token: 'draw', clause: 'Draw {draw}.' };
-  return null;
-}
-
-function appendClauseForFeature(def, kind, key) {
-  const addition = clauseForNewFeature(kind, key);
-  if (!addition) return;
-  const template = def.textTemplate || '';
-  if (template.includes(`{${addition.token}}`)) return;
-  def.textTemplate = `${template.trim()} ${addition.clause}`.trim();
-}
-
-// The other half of appendClauseForFeature: removing an effect drops each sentence of the card text whose
-// {tokens} the card no longer has any of, so a removed Frail stops showing on the face. A sentence that
-// still names a live token stays, and its stale token is flagged under the text box instead.
-function dropStaleTextClauses(def) {
-  const stale = new Set(staleTextTokens(def));
-  if (!stale.size) return;
-  const sentences = (def.textTemplate || '').split(/(?<=[.!?])\s+/);
-  const kept = sentences.filter((sentence) => {
-    const tokens = [...sentence.matchAll(tokenRe())].map((match) => match[1]);
-    return !tokens.length || tokens.some((token) => !stale.has(token));
-  });
-  def.textTemplate = kept.join(' ').trim();
-}
-
 // One card face path for the gallery, inspector, Art preview and sandbox hand: the card under its live id
 // (so edits reach the face and the engine), projected the way the game projects profile cards, drawn under
 // its class's reference run, then fitted.
@@ -567,7 +429,7 @@ function tileMetaHtml(def, sc, shiftHtml) {
       <span class="cp-chip">CP ${EscapeHtml(sc.cp)}${sc.overridden ? '*' : ''}</span>
       <span class="rank-chip">${EscapeHtml(RankName(sc.rank))} · ${EscapeHtml(ActForRank(sc.rank))}</span>
       ${shiftHtml}
-      ${hasStaleText(def) ? STALE_TEXT_CHIP : ''}
+      ${HasStaleText(def) ? STALE_TEXT_CHIP : ''}
     </div>`;
 }
 
@@ -962,7 +824,7 @@ export function RenderInspector() {
   document.getElementById('btn-reset-card').classList.toggle('hidden', !def._edited || Boolean(def._custom));
   const textInput = document.getElementById('edit-text');
   if (textInput.value !== (def.textTemplate || '')) textInput.value = def.textTemplate || '';
-  renderTextWarnings(def);
+  RenderTextWarnings(def);
   document.getElementById('edit-type').value = CardKindOf(def);
   document.getElementById('edit-class').value = def.class || 'colorless';
   document.getElementById('edit-rarity').value = def.rarity || 'common';
@@ -1021,7 +883,7 @@ export function RenderInspector() {
     } else {
       const amtIsNum = eff.amount == null || (typeof eff.amount === 'number' && Number.isFinite(eff.amount));
       const isDirectStacks = eff.op === 'gainBarrier';
-      const displayedAmt = isDirectStacks ? SafeNum(eff.amount, 1) : (faceAmountFor(def, idx) ?? SafeNum(eff.amount, 1));
+      const displayedAmt = isDirectStacks ? SafeNum(eff.amount, 1) : (FaceAmountFor(def, idx) ?? SafeNum(eff.amount, 1));
       const amtTitle = isDirectStacks ? 'Bonus Poise stacks (+5 Poise per stack)' : "The card's own number, before the hero's bonus";
       const amtCtrl = amtIsNum
         ? `<input type="number" min="0" max="99" value="${EscapeHtml(displayedAmt)}" data-eff-amt="${idx}" title="${EscapeHtml(amtTitle)}" />`
@@ -1129,7 +991,7 @@ function featureScoreRows(def, face = null) {
     }
     const keys = EFFECT_SCORE_KEYS[eff.op];
     const effectWeight = keys ? state.scoring.effects?.[keys.weight] : null;
-    const amount = faceAmountFor(def, def.effects.indexOf(eff)) ?? eff.amount ?? 1;
+    const amount = FaceAmountFor(def, def.effects.indexOf(eff)) ?? eff.amount ?? 1;
     const counted = eff.op === 'removeStatus' && eff.target !== 'self' ? 0 : COUNTED_ONCE_OPS.has(eff.op) ? 1 : amount * (eff.op === 'damage' ? (eff.hits || 1) : 1);
     rows.push({
       part: keys?.part ?? null,
@@ -1673,7 +1535,7 @@ function textFromEffects(def) {
     else if (e.op === 'applyStatus') {
       if (e.status === 'barrier') parts.push('Gain {barrier} Poise.');
       else if (e.status === 'ward') parts.push('Gain {ward} Ward.');
-      else parts.push(`${e.target === 'self' ? 'Gain' : 'Apply'} {${e.status}} ${tokenLabel(e.status)}${e.target !== 'self' ? area : ''}.`);
+      else parts.push(`${e.target === 'self' ? 'Gain' : 'Apply'} {${e.status}} ${TokenLabel(e.status)}${e.target !== 'self' ? area : ''}.`);
     }
     else if (e.op === 'draw') parts.push('Draw {draw}.');
     else if (e.op === 'discard') parts.push(`Discard ${amt} card${amt === 1 ? '' : 's'}.`);
@@ -4290,7 +4152,7 @@ function wireEvents() {
       } else if (kind === 'status') d.effects.push({ op: 'applyStatus', status: key, stacks: (key === 'ward' || key === 'barrier') ? 1 : 2, target: state.scoring.statuses?.[key]?.target || 'enemy' });
       else if (kind === 'kw' && !d.keywords.includes(key)) d.keywords.push(key);
       else if (kind === 'tag' && !d.tags.includes(key)) d.tags.push(key);
-      appendClauseForFeature(d, kind, key);
+      AppendClauseForFeature(d, kind, key);
     });
     document.getElementById('add-feature-select').value = '';
   };
@@ -4318,7 +4180,7 @@ function wireEvents() {
     const rmEff = e.target.dataset.rmEff;
     const rmKw = e.target.dataset.rmKw;
     const rmTag = e.target.dataset.rmTag;
-    if (rmEff !== undefined) mutateSelectedCard((d) => { d.effects.splice(Number(rmEff), 1); dropStaleTextClauses(d); });
+    if (rmEff !== undefined) mutateSelectedCard((d) => { d.effects.splice(Number(rmEff), 1); DropStaleTextClauses(d); });
     else if (rmKw !== undefined) mutateSelectedCard((d) => { d.keywords.splice(Number(rmKw), 1); });
     else if (rmTag !== undefined) mutateSelectedCard((d) => { d.tags = d.tags.filter((t) => t !== rmTag); });
   });
@@ -4337,7 +4199,7 @@ function wireEvents() {
       const wanted = Number(target.value) || 0;
       applyLiveCardEdit(featureBurst, (d) => {
         const eff = d.effects[effectIndex];
-        eff.amount = eff.op === 'gainBarrier' ? wanted : authoredAmountForFace(d, effectIndex, wanted);
+        eff.amount = eff.op === 'gainBarrier' ? wanted : AuthoredAmountForFace(d, effectIndex, wanted);
       });
       return true;
     }
