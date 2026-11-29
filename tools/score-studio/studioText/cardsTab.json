@@ -164,5 +164,9 @@
     "reverted": "Reverted \"{name}\" to repo baseline",
     "deletedWithNext": "Deleted \"{removed}\". Now editing \"{next}\".",
     "deletedWithoutNext": "Deleted \"{removed}\". No card selected."
+  },
+  "inspectorEdits": {
+    "$note": "The toast when typing a name turns Auto-name off.",
+    "autoNameOff": "Auto-name off: you named this card"
   }
 }

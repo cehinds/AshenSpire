@@ -60,19 +60,8 @@ import {
   studioCardOverrides,
 } from './studio/studioCore.js';
 import {
-  FeatureTitleText,
-  FeatureValueInfo,
-  RenderAddFeatureDescription,
-  WireInfoButtons,
-} from './studio/featureText.js';
-import {
   AutoNameSelectedCards,
 } from './studio/naming.js';
-import {
-  AppendClauseForFeature,
-  AuthoredAmountForFace,
-  DropStaleTextClauses,
-} from './studio/cardText.js';
 import {
   LoadStoredNameSets,
 } from './studio/nameSetsUi.js';
@@ -98,10 +87,6 @@ import {
   LIVE_ID_PREFIX,
   NormalizeStudioCard,
   CardDefToFace,
-  SetCardKind,
-  SetCardSchools,
-  GetCardTarget,
-  SetCardTarget,
 } from './studio/cardModel.js';
 import {
   ClearGalleryFilters,
@@ -119,20 +104,14 @@ import {
 } from './studio/galleryView.js';
 import { SyncAllViews } from './studio/views.js';
 import {
-  RenderAddFeatureOptions,
   RenderInspector,
   ShownTagsOf,
 } from './studio/inspector.js';
-import { TextFromEffects } from './studio/effectText.js';
 import { CardMenuActions, TemplateCardProblem } from './studio/cardJsonDialog.js';
+// AUTO_TEXT_KEY stays for the JSON rollback test hook appended to this entry module.
 import {
   AUTO_TEXT_KEY,
-  ApplyLiveCardEdit,
-  CommitLiveCardEdit,
-  CreateEditBurst,
-  MutateSelectedCard,
   PrepareCardEdit,
-  SelectedCardDef,
 } from './studio/cardEdit.js';
 import { RenderWeights } from './studio/weightsPanel.js';
 import { RenderCardWeightFields } from './studio/cardWeightRows.js';
@@ -201,9 +180,6 @@ import {
 
 const restoredDraftText = 'Restored local draft temp copy';
 const AB_STORAGE_KEY = 'ashenspire:scoreStudioAB:v1';
-const INSPECTOR_WIDTH_KEY = 'ashenspire:studioInspectorW';
-const INSPECTOR_WIDTH_MIN = 340;
-const INSPECTOR_WIDTH_MAX = 780;
 const CHANGE_EVENT = 'change';
 // On GitHub Pages there is no local server: the studio runs on shipped scoring and exports by Download JSON.
 export const isLocalServer = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -310,213 +286,8 @@ function wireEvents() {
   WireStudioModule('cardGallery');
   WireStudioModule('cardCommands');
 
-  // Card inspector edits
-  // Typing and spinner holds record one undo step per editing burst, not one per keystroke or tick.
-  const nameBurst = CreateEditBurst();
-  const nameInput = document.getElementById('edit-name');
-  nameInput.addEventListener('focus', () => nameBurst.end());
-  nameInput.addEventListener('input', (e) => {
-    // Snapshot first, so undo brings Auto-name back on along with the old name.
-    nameBurst.begin();
-    const def = SelectedCardDef();
-    if (def?._autoName) {
-      def._autoName = false;
-      Toast('Auto-name off: you named this card');
-    }
-    MutateSelectedCard((d) => { d.name = e.target.value; }, { recordHistory: false, autoName: false });
-  });
-  // Auto-name is per card. Turning it on renames the card to its convention name at once; the toggle and
-  // the rename are one undo step.
-  document.getElementById('toggle-auto-name').addEventListener('change', (e) => {
-    const on = e.target.checked;
-    MutateSelectedCard((d) => { d._autoName = on; });
-  });
-  const textBurst = CreateEditBurst();
-  const textInput = document.getElementById('edit-text');
-  textInput.addEventListener('focus', () => textBurst.end());
-  textInput.addEventListener('input', (e) => {
-    const autoTextToggle = document.getElementById('toggle-auto-text');
-    if (autoTextToggle?.checked) {
-      autoTextToggle.checked = false;
-      WriteStoredJson(AUTO_TEXT_KEY, false);
-    }
-    textBurst.begin();
-    MutateSelectedCard((d) => { d.textTemplate = e.target.value; }, { recordHistory: false, autoName: false, autoText: false });
-  });
-  document.getElementById('btn-text-from-effects').addEventListener('click', () => {
-    MutateSelectedCard((d) => { d.textTemplate = TextFromEffects(d); }, { autoName: false, autoText: false });
-  });
-  const autoTextToggle = document.getElementById('toggle-auto-text');
-  autoTextToggle.checked = ReadStoredJson(AUTO_TEXT_KEY, false) === true;
-  autoTextToggle.addEventListener('change', () => {
-    WriteStoredJson(AUTO_TEXT_KEY, autoTextToggle.checked);
-    // Turning Auto on writes the text straight away; turning it off keeps the text as it is.
-    if (autoTextToggle.checked) MutateSelectedCard(def => { def._autoText = true; }, { autoName: false });
-  });
-
-  // Gallery card size and inspector preview size (Filters panel), and the inspector resizer (desktop only)
-  const cardsLayout = document.querySelector('.cards-layout');
-  const savedInspectorWidth = Number(ReadStoredJson(INSPECTOR_WIDTH_KEY, 0));
-  if (savedInspectorWidth >= INSPECTOR_WIDTH_MIN && savedInspectorWidth <= INSPECTOR_WIDTH_MAX) {
-    cardsLayout.style.setProperty('--inspector-width', `${savedInspectorWidth}px`);
-  }
-  document.getElementById('inspector-scale-slider').addEventListener('input', (e) => {
-    document.getElementById('inspector-card-preview').style.setProperty('--inspector-card-width', `${e.target.value}px`);
-    const cardEl = document.querySelector('#inspector-card-preview .card');
-    if (cardEl) requestAnimationFrame(() => fitCardFace(cardEl));
-  });
-  // The shared customization pane owns both card and item resize handles.
-  document.getElementById('edit-type').addEventListener('change', (e) => MutateSelectedCard((d) => SetCardKind(d, e.target.value)));
-  document.getElementById('edit-class').addEventListener('change', (e) => MutateSelectedCard((d) => { d.class = e.target.value; }));
-  document.getElementById('edit-rarity').addEventListener('change', (e) => MutateSelectedCard((d) => { d.rarity = e.target.value; }));
-  // Martial and Magic: at least one stays ticked; both is a hybrid hit.
-  const schoolBoxes = ['edit-martial', 'edit-magic'].map((id) => document.getElementById(id));
-  for (const box of schoolBoxes) {
-    box.addEventListener('change', () => {
-      if (!schoolBoxes.some((b) => b.checked)) box.checked = true;
-      MutateSelectedCard((d) => SetCardSchools(d, { martial: schoolBoxes[0].checked, magic: schoolBoxes[1].checked }));
-    });
-  }
-  document.getElementById('edit-target').addEventListener('change', (e) => MutateSelectedCard((d) => SetCardTarget(d, e.target.value)));
-  // Cost inputs rescore live on every keystroke or spinner tick; the tile and preview refresh on change.
-  const costBurst = CreateEditBurst();
-  const nonNegative = (input) => Math.max(0, Number(input.value) || 0);
-  const costSetters = {
-    'edit-sp': (d, n) => { d.staminaCost = n; d.cost = n; },
-    'edit-mp': (d, n) => { d.manaCost = n; },
-    // Edits the HP cost effect in place so the feature rows' effect indexes stay valid while typing.
-    'edit-loseHp': (d, n) => {
-      d.effects ||= [];
-      const hpEffect = d.effects.find((x) => x.op === 'loseHp');
-      if (hpEffect) hpEffect.amount = n;
-      else if (n > 0) d.effects.push({ op: 'loseHp', target: 'self', amount: n });
-    },
-  };
-  for (const [inputId, setCost] of Object.entries(costSetters)) {
-    const input = document.getElementById(inputId);
-    input.addEventListener('focus', () => costBurst.end());
-    input.addEventListener('input', () => ApplyLiveCardEdit(costBurst, (d) => setCost(d, nonNegative(input))));
-    input.addEventListener('change', () => {
-      ApplyLiveCardEdit(costBurst, (d) => setCost(d, nonNegative(input)));
-      CommitLiveCardEdit();
-    });
-  }
-  // A zero HP cost removes the effect; that reorders effects, so rebuild the inspector once editing ends.
-  document.getElementById('edit-loseHp').addEventListener('blur', () => {
-    const def = SelectedCardDef();
-    if (def?.effects?.some((x) => x.op === 'loseHp' && !x.amount)) {
-      MutateSelectedCard((d) => { d.effects = d.effects.filter((x) => !(x.op === 'loseHp' && !x.amount)); }, { recordHistory: false });
-    }
-  });
-
-  // Add features: picking from the list adds at once, as do the quick-add chips; Add repeats the pick.
-  const addFeatureValue = (val) => {
-    if (!val) return;
-    const [kind, key] = [val.slice(0, val.indexOf(':')), val.slice(val.indexOf(':') + 1)];
-    MutateSelectedCard((d) => {
-      d.effects ||= [];
-      d.keywords ||= [];
-      d.tags ||= [];
-      if (kind === 'effect') {
-        const selfOps = ['block', 'draw', 'heal', 'restoreStamina', 'restoreMana', 'applyReflect', 'gainBarrier', 'restorePoise', 'removeStatus'];
-        const amt = key === 'damage' ? 6 : key === 'block' ? 5 : key === 'gainBarrier' ? 1 : key === 'restorePoise' ? 5 : 2;
-        d.effects.push({ op: key, target: selfOps.includes(key) ? 'self' : GetCardTarget(d), amount: amt, ...(key === 'removeStatus' ? { status: 'weak' } : {}) });
-      } else if (kind === 'status') d.effects.push({ op: 'applyStatus', status: key, stacks: (key === 'ward' || key === 'barrier') ? 1 : 2, target: state.scoring.statuses?.[key]?.target || 'enemy' });
-      else if (kind === 'kw' && !d.keywords.includes(key)) d.keywords.push(key);
-      else if (kind === 'tag' && !d.tags.includes(key)) d.tags.push(key);
-      AppendClauseForFeature(d, kind, key);
-    });
-    document.getElementById('add-feature-select').value = '';
-  };
-  document.getElementById('btn-add-feature').addEventListener('click', () => addFeatureValue(document.getElementById('add-feature-select').value));
-  // Picking from the list describes the feature first; Add (or Enter) adds it. Quick-add chips add at once.
-  const addSelect = document.getElementById('add-feature-select');
-  addSelect.addEventListener('change', RenderAddFeatureDescription);
-  addSelect.addEventListener('input', RenderAddFeatureDescription);
-  addSelect.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addFeatureValue(addSelect.value); RenderAddFeatureDescription(); } });
-  // Typing in the search narrows the list; Enter adds the picked match, Down moves into the list, Escape clears.
-  const addSearch = document.getElementById('add-feature-search');
-  addSearch.addEventListener('input', () => { RenderAddFeatureOptions({ pickBest: true }); RenderAddFeatureDescription(); });
-  addSearch.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); addFeatureValue(addSelect.value); RenderAddFeatureDescription(); }
-    else if (e.key === 'ArrowDown') { e.preventDefault(); addSelect.focus(); }
-    else if (e.key === 'Escape' && addSearch.value) { e.preventDefault(); addSearch.value = ''; RenderAddFeatureOptions(); RenderAddFeatureDescription(); }
-  });
-  document.getElementById('btn-add-feature').addEventListener('click', RenderAddFeatureDescription);
-  const quickChips = document.getElementById('quick-add-chips');
-  for (const chip of quickChips.querySelectorAll('[data-quick-add]')) chip.title = FeatureTitleText(FeatureValueInfo(chip.dataset.quickAdd));
-  quickChips.addEventListener('click', (e) => addFeatureValue(e.target.dataset?.quickAdd));
-  WireInfoButtons(document.getElementById('active-features-list'), '.feature-row');
-
-  document.getElementById('active-features-list').addEventListener('click', (e) => {
-    const rmEff = e.target.dataset.rmEff;
-    const rmKw = e.target.dataset.rmKw;
-    const rmTag = e.target.dataset.rmTag;
-    if (rmEff !== undefined) MutateSelectedCard((d) => { d.effects.splice(Number(rmEff), 1); DropStaleTextClauses(d); });
-    else if (rmKw !== undefined) MutateSelectedCard((d) => { d.keywords.splice(Number(rmKw), 1); });
-    else if (rmTag !== undefined) MutateSelectedCard((d) => { d.tags = d.tags.filter((t) => t !== rmTag); });
-  });
-  // Amount and stack inputs rescore live without rebuilding the list, so focus and spinner holds survive.
-  const featureBurst = CreateEditBurst();
-  const featureList = document.getElementById('active-features-list');
-  const applyFeatureNumber = (target) => {
-    if (target.dataset.effCharge !== undefined) {
-      const field = target.dataset.chargeField;
-      if (!['damage', 'block', 'heal', 'break', 'manaDiscount', 'buildup'].includes(field)) return false;
-      ApplyLiveCardEdit(featureBurst, d => { d.effects[Number(target.dataset.effCharge)][field] = Math.max(0, Number(target.value) || 0); });
-      return true;
-    }
-    if (target.dataset.effAmt !== undefined) {
-      const effectIndex = Number(target.dataset.effAmt);
-      const wanted = Number(target.value) || 0;
-      ApplyLiveCardEdit(featureBurst, (d) => {
-        const eff = d.effects[effectIndex];
-        eff.amount = eff.op === 'gainBarrier' ? wanted : AuthoredAmountForFace(d, effectIndex, wanted);
-      });
-      return true;
-    }
-    if (target.dataset.effStacks !== undefined) {
-      ApplyLiveCardEdit(featureBurst, (d) => { d.effects[Number(target.dataset.effStacks)].stacks = Number(target.value) || 1; });
-      return true;
-    }
-    return false;
-  };
-  featureList.addEventListener('focusin', () => featureBurst.end());
-  featureList.addEventListener('input', (e) => applyFeatureNumber(e.target));
-  featureList.addEventListener('change', (e) => {
-    if (applyFeatureNumber(e.target)) {
-      CommitLiveCardEdit();
-      return;
-    }
-    if (e.target.dataset.effTarget !== undefined) MutateSelectedCard((d) => { d.effects[Number(e.target.dataset.effTarget)].target = e.target.value; });
-  });
-
-  // Scoring override toggle
-  const applyOv = () => MutateSelectedCard((d) => {
-    const on = document.getElementById('edit-override-enabled').checked;
-    if (!on) {
-      delete d.scoringOverride;
-      if (state.scoring.overrides) delete state.scoring.overrides[d.id];
-      return;
-    }
-    const rVal = document.getElementById('edit-override-rank').value;
-    const cVal = document.getElementById('edit-override-cp').value;
-    const ov = {};
-    if (rVal !== '') ov.rank = Math.round(Number(rVal));
-    if (cVal !== '') ov.cp = Number(cVal);
-    d.scoringOverride = ov;
-    state.scoring.overrides ||= {};
-    state.scoring.overrides[d.id] = ov;
-  });
-  document.getElementById('edit-override-enabled').addEventListener('change', applyOv);
-  document.getElementById('edit-override-rank').addEventListener('change', applyOv);
-  document.getElementById('edit-override-cp').addEventListener('change', applyOv);
-
-  // Send to sandbox
-  document.getElementById('btn-send-sandbox').addEventListener('click', () => {
-    document.querySelector('.studio-tab[data-tab="sandbox"]').click();
-    StartSandboxCombat();
-  });
+  WireStudioModule('cardInspectorEdits');
+  WireStudioModule('cardFeatureEdits');
 
   // Weights search
   document.getElementById('weights-search').addEventListener('input', RenderWeights);

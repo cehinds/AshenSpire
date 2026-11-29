@@ -140,6 +140,18 @@
       "$note": "New, Duplicate, Reset and Delete card from cardCommands.json, and the Blank and template cards the New picker makes. Wire() adds the four buttons' listeners."
     },
     {
+      "id": "cardInspectorEdits",
+      "path": "./cardInspectorEdits.js",
+      "enabled": true,
+      "$note": "The card inspector's name, text, preview and inspector sizes, basics, schools, target and costs; the stored inspector width range from cardInspectorEdits.json. Wire() adds their listeners."
+    },
+    {
+      "id": "cardFeatureEdits",
+      "path": "./cardFeatureEdits.js",
+      "enabled": true,
+      "$note": "The card inspector's Add feature list, search and quick-add chips, the active feature rows, the scoring override and Test selected card in simulator; new feature defaults from cardInspectorEdits.json. Wire() adds their listeners."
+    },
+    {
       "id": "galleryView",
       "path": "./galleryView.js",
       "enabled": true,
