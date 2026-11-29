@@ -2548,7 +2548,10 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
         entry.value = entry.defenseSplit ? entry.defenseSplit.block + entry.defenseSplit.ward
           : A.computeBlockGain(combat, p, base, action.card);
         const ownBlock = !eff.target || eff.target === 'self';
-        if (ownBlock) selfBlockGained += entry.defenseSplit ? entry.defenseSplit.block : entry.value;
+        const ownGain = entry.defenseSplit
+          ? entry.defenseSplit.block
+          : entry.value;
+        if (ownBlock) selfBlockGained += ownGain;
         break;
       }
       case 'gainBarrier': {
