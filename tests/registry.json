@@ -7653,6 +7653,16 @@
         "revert drops a new file without reading it from disk": true
       }
     },
+    "tests/content-editor-one-cost.test.mjs": {
+      "category": "content",
+      "$note": "The Content tab card form edits one cost, and saving it writes every paired cost key equal.",
+      "on": true,
+      "tests": {
+        "the card form shows one cost field for the paired cost keys": true,
+        "saving a new SP cost writes staminaCost and cost equal": true,
+        "clearing the SP cost removes both keys rather than leaving them apart": true
+      }
+    },
     "tests/content-editor-path-lock.test.mjs": {
       "category": "content",
       "$note": "The per-file lock behind content saves: one task per path at a time; a failure frees the path.",
