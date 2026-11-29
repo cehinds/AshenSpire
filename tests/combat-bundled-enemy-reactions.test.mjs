@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { productionBundle } from './helpers/production-bundle.mjs';
 import { TagReactionCarriers } from './helpers/reaction-carriers.mjs';
+import { WithWorkedCounterHit } from './helpers/mech-b.mjs';
 
 // Use main's real compiled import order: native ESM bindings hide this cycle.
 const require = productionBundle();
@@ -35,6 +36,8 @@ function coreCounterFixture({ cardStacks = false } = {}) {
   { const { stanceBenefits, ...rest } = combat.fixCoreRules; combat.fixCoreRules = rest; } // pins the pre-Wave-2.5 arithmetic (tests/legacyStanceRules.mjs)
   // ...and the Block-as-stacks Counter rule of a fight created before Wave 2 batch 5 (the card-stack rule has its own test below).
   if (!cardStacks) { const counter = { ...combat.fixCoreRules.counter }; for (const key of ['stackSource', 'returnPerStack', 'consumePerHit', 'decayPerTurn', 'decayClock', 'advantageShare', 'stacksPerCard', 'stacksUpgradeBonus', 'stacksMax', 'stacksByCard']) delete counter[key]; combat.fixCoreRules = { ...combat.fixCoreRules, counter }; }
+  // The stored 2 Slash is 2 + STR 1, x1.25 for the held stance, less the Counter's 25%: 2.
+  WithWorkedCounterHit(combat);
   combat.piles.hand.push({ instanceId: 'bundled-core-counter', cardId: 'core.counter' });
   const enemy = combat.enemies[0];
   Object.assign(enemy, { hp: 500, maxHp: 500, statuses: {}, ratings: {}, ratingSources: [],
