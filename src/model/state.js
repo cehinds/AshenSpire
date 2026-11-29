@@ -2015,11 +2015,18 @@ export function initializeRunFlaskCharges(run, registries) {
 export const FEATURE_UPGRADES_KEY = 'featureModelUpgrades';
 
 /**
- * deserializeRun(json, lookup, { featureCatalog }) → run object. Throws on parse failure, unknown
+ * deserializeRun(json, lookup, { featureCatalog, keepFeatureUpgrades }) → run object. Throws on parse failure, unknown
  * schemaVersion, or a run that doesn't match RUN_SHAPE (save.js turns any
  * throw here into an archive-and-refuse, so a bad save is never silently lost).
  */
-export function migrateRunSchema(run, { featureCatalog: catalog = featureCatalog } = {}) {
+export function migrateRunSchema(
+  run,
+  {
+    featureCatalog: catalog = featureCatalog,
+    keepFeatureUpgrades = false,
+  } = {},
+)
+{
   if (!run || typeof run !== 'object') throw new Error('Corrupt run save');
   const v = run.schemaVersion;
   if (!Number.isInteger(v) || v < RUN_SCHEMA_FIRST || v > RUN_SCHEMA_VERSION) {
@@ -2116,7 +2123,8 @@ export function migrateRunSchema(run, { featureCatalog: catalog = featureCatalog
   }
   if (problems.length) throw new Error(`Malformed run save: ${problems.join('; ')}`);
   delete run[FEATURE_UPGRADES_KEY];
-  if (featureUpgrades.length > 0)
+  // Only the load door reads the upgrades; other readers must not write them back into bytes.
+  if (keepFeatureUpgrades && featureUpgrades.length > 0)
   {
     run[FEATURE_UPGRADES_KEY] = featureUpgrades;
   }

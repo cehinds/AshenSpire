@@ -22,7 +22,7 @@ import {
     bindGameProfileRegistries,
     resolveGameProfile,
 } from '../src/model/gameProfile.js';
-import { createRunState, FEATURE_UPGRADES_KEY } from '../src/model/state.js';
+import { createRunState, deserializeRun, FEATURE_UPGRADES_KEY } from '../src/model/state.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { commitCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
 import { dispatch } from '../src/engine/combat.js';
@@ -575,4 +575,40 @@ test('a step that makes a malformed saved fighter valid runs before the shape ch
     const { phaseBefore, eventTypes } = playOneTurn(loaded);
     assert.equal(phaseBefore, PLAYER_PHASE);
     assert.ok(eventTypes.includes(TURN_END_EVENT));
+});
+
+test('a planted upgrade list in a save is dropped and never reaches the ledger', () =>
+{
+    const storage = savedWardFight();
+    const stored = JSON.parse(savedBytes(storage));
+    stored[FEATURE_UPGRADES_KEY] = [
+        {
+            featureId: FEATURE_ID,
+            from: 1,
+            to: 2,
+        },
+    ];
+    storage.setItem(RUN_SLOT_KEY, JSON.stringify(stored));
+    const manager = createSaveManager(storage);
+    const loaded = manager.loadRun(coreRegistries);
+    assert.ok(loaded, manager.runStatus().reason);
+    assert.equal(Object.hasOwn(loaded, FEATURE_UPGRADES_KEY), false);
+    assert.equal(upgradeNotes(manager).length, 0);
+});
+
+test('a reader other than the load door never carries the upgrade list', () =>
+{
+    const storage = savedWardFight();
+    const stored = JSON.parse(savedBytes(storage));
+    stored.combatEntered.snapshot.player[CASES.shapeFixField] = CASES.shapeFixOldValue;
+    const { catalog } = buildCatalog(CASES.shapeFixStep);
+    const run = deserializeRun(
+        JSON.stringify(stored),
+        null,
+        {
+            featureCatalog: catalog,
+        },
+    );
+    assert.equal(run.combatEntered.snapshot.player[CASES.shapeFixField], true);
+    assert.equal(Object.hasOwn(run, FEATURE_UPGRADES_KEY), false);
 });

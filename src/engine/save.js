@@ -39,7 +39,16 @@ import { migrateAbilityGrades } from '../model/abilityGrades.js';
 
 import { retiredProfileReason } from '../model/retiredProfile.js';
 import { storedGameProfile, expandStoredRun } from '../model/runStorage.js';
-import { serializeRun, deserializeRun, initializeRunDerivedStats, initializeRunFlaskCharges, syncZones, RUN_SCHEMA_VERSION, RUN_SCHEMA_ACQUIRED_ARMOUR, FEATURE_UPGRADES_KEY } from '../model/state.js';
+import {
+  serializeRun,
+  deserializeRun,
+  initializeRunDerivedStats,
+  initializeRunFlaskCharges,
+  syncZones,
+  RUN_SCHEMA_VERSION,
+  RUN_SCHEMA_ACQUIRED_ARMOUR,
+  FEATURE_UPGRADES_KEY,
+} from '../model/state.js';
 import { createEquipmentProfileRuleSnapshot, createLoadout, normalizeArmamentLocations } from '../model/loadout.js';
 // Every composition step — plan, apply, restamp — through the ONE framework
 // door (owner ruling), so the save/load path cannot split across the boundary.
@@ -585,6 +594,7 @@ export function createSaveManager(
           readSharedProfile,
           {
             featureCatalog,
+            keepFeatureUpgrades: true,
           },
         );
         featureUpgrades = run[FEATURE_UPGRADES_KEY] ?? [];
