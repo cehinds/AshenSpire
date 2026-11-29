@@ -600,7 +600,7 @@ function renderPreviewTable(styles, view)
 function renderStyleOptions(styles)
 {
     const allOption = `<option value="${ALL_VALUE}">${
-        StudioText('toolsDialogs.subclassCatalog.allSubclasses')
+        StudioText('dialogs.subclassCatalog.allSubclasses')
     }</option>`;
     return allOption
         + styles.map(style => `<option value="${esc(style.id)}">${esc(style.name)}</option>`)

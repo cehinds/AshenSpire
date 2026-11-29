@@ -220,7 +220,6 @@
     "missingCard": "Missing: {id}",
     "notGenerated": "Not generated",
     "viewCards": "View cards",
-    "allSubclasses": "All subclasses",
     "added": "Added {cards} cards in {lists} subclass lists. Review or edit them in the gallery before exporting.",
     "addedToast": "Added {lists} subclass lists",
     "working": "Working…",
