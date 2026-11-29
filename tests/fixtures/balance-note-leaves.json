@@ -1,0 +1,8 @@
+{
+  "$note": "Value types the balance note test treats as a leaf a note can describe.",
+  "leafTypes": [
+    "number",
+    "boolean",
+    "string"
+  ]
+}
