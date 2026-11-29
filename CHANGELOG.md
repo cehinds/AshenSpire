@@ -35,6 +35,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 ## 2026-11-29
 
 - **Score Studio rebalance words in JSON** ([#3137](https://github.com/cehinds/AshenSpire/pull/3137), `0.7.5.315`). Score Studio's Rebalance power words and messages come from JSON files, and each tool dialog label has one JSON source, so editing it changes what shows. Nothing looks different.
+- **Score Studio weights, item and loading words in JSON** ([#3135](https://github.com/cehinds/AshenSpire/pull/3135), `0.7.5.315`). Score Studio's Weights rows and examples, item trait labels, card art loading label and name set labels come from JSON files, so they can be reworded without code. Nothing looks different.
 - **Fixed saves are not refused first** ([#3146](https://github.com/cehinds/AshenSpire/pull/3146), `0.7.5.315`). A feature's save steps now run before an old save is checked, so a save a step is meant to fix loads instead of being refused. Nothing changes in play.
 - **One cost field in Score Studio** ([#3145](https://github.com/cehinds/AshenSpire/pull/3145), `0.7.5.313`). The Content tab card form edits one SP Cost, which sets both the card's stamina cost and its cost.
 - **Damage over time statuses get feature files** ([#3138](https://github.com/cehinds/AshenSpire/pull/3138), `0.7.5.311`). Burn, Venom, both Blights and Regen each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
