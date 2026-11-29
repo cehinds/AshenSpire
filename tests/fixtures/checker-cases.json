@@ -62,7 +62,7 @@
       "name": "contentFilesValid reports a planted parse error and a number without a note",
       "check": "contentFilesValid",
       "configs": {
-        "files": "tests/fixtures/checkers/content/*.json"
+        "files": "tests/fixtures/checkers/content/**/*.json"
       },
       "criteria": {
         "parseConfigs": [
@@ -75,6 +75,7 @@
       },
       "failing": [
         "parses › tests/fixtures/checkers/content/broken.json",
+        "parses › tests/fixtures/checkers/content/nested/brokenNested.json",
         "note › tests/fixtures/checkers/content/unnoted.json › uncounted"
       ]
     }
