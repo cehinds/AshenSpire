@@ -457,6 +457,37 @@ function wardOf(snapshot)
     return snapshot.fixCoreRules.ward;
 }
 
+// The migrated snapshot holds the case's ward, restores, gives its Ward HP and plays a turn.
+function assertResumes(
+    run,
+    snapshot,
+    entry,
+)
+{
+    assert.deepEqual(
+        wardOf(snapshot),
+        entry.after,
+        entry.name,
+    );
+    const expectedHp = expectedWardHp(snapshot);
+    const {
+        phaseBefore,
+        wardHpBefore,
+        eventTypes,
+    } = playOneTurn(run, snapshot);
+    assert.equal(
+        wardHpBefore,
+        expectedHp,
+        entry.name,
+    );
+    assert.equal(
+        phaseBefore,
+        PLAYER_PHASE,
+        entry.name,
+    );
+    assert.ok(eventTypes.includes(TURN_END_EVENT), entry.name);
+}
+
 test('a fight-scope step runs its ops in order and every migrated fight resumes with Ward HP', () =>
 {
     const { catalog, problems } = buildCatalog(CASES.wardRoutingStep);
@@ -473,28 +504,11 @@ test('a fight-scope step runs its ops in order and every migrated fight resumes 
         const pending = run.combatPendingOutcome.snapshot;
         for (const snapshot of [entered, pending])
         {
-            assert.deepEqual(
-                wardOf(snapshot),
-                entry.after,
-                entry.name,
+            assertResumes(
+                run,
+                snapshot,
+                entry,
             );
-            const expectedHp = expectedWardHp(snapshot);
-            const {
-                phaseBefore,
-                wardHpBefore,
-                eventTypes,
-            } = playOneTurn(run, snapshot);
-            assert.equal(
-                wardHpBefore,
-                expectedHp,
-                entry.name,
-            );
-            assert.equal(
-                phaseBefore,
-                PLAYER_PHASE,
-                entry.name,
-            );
-            assert.ok(eventTypes.includes(TURN_END_EVENT), entry.name);
         }
         assert.notEqual(
             wardOf(entered),
