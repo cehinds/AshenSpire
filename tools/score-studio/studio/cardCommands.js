@@ -43,7 +43,7 @@ import {
     SelectionOptions,
 } from '../workingContext.js';
 import { StudioText } from '../studioText.js';
-import { DomEvent } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 import {
     DomIds,
     DomSelectors,
@@ -222,11 +222,14 @@ export function CreateCardFromTemplate(template)
 /** New card opens the picker; Duplicate, Reset and Delete act on the selected card. */
 export function Wire()
 {
-    document.getElementById(buttonIds.new).addEventListener(DomEvent.Click, () =>
-    {
-        StudioUi.cardTemplatesUi.openPicker();
-    });
-    document.getElementById(buttonIds.duplicate).addEventListener(DomEvent.Click, duplicateCard);
-    document.getElementById(buttonIds.reset).addEventListener(DomEvent.Click, resetCard);
-    document.getElementById(buttonIds.delete).addEventListener(DomEvent.Click, deleteCard);
+    const actions = {
+        openPicker: () =>
+        {
+            StudioUi.cardTemplatesUi.openPicker();
+        },
+        duplicate: duplicateCard,
+        reset: resetCard,
+        delete: deleteCard,
+    };
+    BindControls(commandTable.bindings, actions, { ids: buttonIds });
 }

@@ -7,6 +7,28 @@
     "reset": "btn-reset-card",
     "delete": "btn-delete-card"
   },
+  "bindings": [
+    {
+      "idKey": "new",
+      "event": "click",
+      "action": "openPicker"
+    },
+    {
+      "idKey": "duplicate",
+      "event": "click",
+      "action": "duplicate"
+    },
+    {
+      "idKey": "reset",
+      "event": "click",
+      "action": "reset"
+    },
+    {
+      "idKey": "delete",
+      "event": "click",
+      "action": "delete"
+    }
+  ],
   "cardsTab": "cards",
   "newCardView": "properties",
   "copyIdPrefix": "custom.copy_",
