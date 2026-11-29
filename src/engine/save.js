@@ -544,7 +544,7 @@ export function createSaveManager(
       return Boolean(json) && HoldsSavedFight(JSON.parse(json));
     },
 
-    loadRun(registries, slot = 1, { repinFrom = null } = {}) {
+    loadRun(registries, slot = 1, { repinFrom = /** @type {string | null} */ (null) } = {}) {
       const json = storage.getItem(runKey(slot));
       if (!json) {
         runStatusRecord = { state: 'none', reason: `slot ${slot} is empty`, ledger: null };

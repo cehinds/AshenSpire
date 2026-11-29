@@ -76,6 +76,10 @@ function runtimeAccepted(savedProfile, current)
 {
     const savedRuntime = savedProfile.lock?.runtimeHash;
     const currentRuntime = current.lock?.runtimeHash;
+    if (typeof savedRuntime !== 'string')
+    {
+        return false;
+    }
     return savedRuntime === currentRuntime || ACCEPTED_PREVIOUS_RUNTIMES.has(savedRuntime);
 }
 
