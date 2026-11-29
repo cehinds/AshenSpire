@@ -151,10 +151,6 @@
     "tests/gear-pass-save-compatibility.test.mjs": [
       "pre-type profiles use eligible boss and Blacksmith ranks without additional theme rolls"
     ],
-    "tests/intent-followup-unknown.test.mjs": [
-      "a reload during a reaction window: the follow-up stays \"?\" until its own enemyMoveStarted",
-      "the row stays complete while a reaction window is open, with \"?\" for moves not read yet"
-    ],
     "tests/reaction-stance-block.test.mjs": [
       "the reaction prompt shows the Block the card gains with its stance bonus, and that is the Block it gains"
     ],
