@@ -1,4 +1,4 @@
-// tests/checkers/statusesMatchJson.mjs — each proc status in a real fight bursts as its JSON says.
+// tests/checkers/statusesMatchJson.mjs — each proc status in a real fight bursts per its JSON.
 // Expected: the statuses.json row with its fixCoreMechanics.json override merged over it.
 
 import { join } from 'node:path';

@@ -13,7 +13,6 @@ import { EnemySheetRow } from './enemySheetRow.mjs';
 const ENEMIES_CONFIG = 'enemies';
 const GAME_CONFIG = 'game';
 const NAME_SEPARATOR = ' › ';
-const ACT_PREFIX = 'act';
 const STEP_PREFIX = 'step';
 const FIRST_FLOOR = 1;
 const BOSS_STEP_INDEX = 0;
