@@ -80,5 +80,35 @@
   },
   "updateCheck": {
     "timeoutMs": 15000
+  },
+  "desktop": {
+    "settingsFile": "settings.json",
+    "workspaceFolder": "workspace",
+    "snapshotsFolder": "snapshots",
+    "bundledSnapshotFolder": "snapshot",
+    "snapshotDirEnv": "SCORE_STUDIO_SNAPSHOT_DIR",
+    "tempPrefix": ".incoming-",
+    "tarCommand": "tar",
+    "artFetchScript": "tools/fetch-art.mjs",
+    "serverUrlPattern": "http://localhost:(\\d+)/",
+    "readyPollMs": 250,
+    "modes": [
+      "workspace",
+      "repo"
+    ],
+    "window": {
+      "width": 1440,
+      "height": 900
+    },
+    "ipc": {
+      "getInfo": "studio:getInfo",
+      "checkForUpdate": "studio:checkForUpdate",
+      "applyUpdate": "studio:applyUpdate",
+      "setChannel": "studio:setChannel",
+      "chooseRepoFolder": "studio:chooseRepoFolder",
+      "setMode": "studio:setMode",
+      "copyEditsToRepo": "studio:copyEditsToRepo",
+      "openFolder": "studio:openFolder"
+    }
   }
 }

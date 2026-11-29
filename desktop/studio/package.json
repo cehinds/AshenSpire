@@ -1,0 +1,14 @@
+{
+  "name": "score-studio-desktop",
+  "productName": "ScoreStudio",
+  "version": "0.1.0",
+  "description": "Score Studio desktop app (Electron)",
+  "author": "cehinds",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^43.2.0"
+  }
+}
