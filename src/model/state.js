@@ -1,9 +1,8 @@
 import { ValidLevelRewardRules } from './classLevelBonus.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
-import { validateVerifiedProfile as validateResolvedGameProfile, IsCanonicalVerifiedProfile } from './verifiedProfiles.js';
+import { validateVerifiedProfile as validateResolvedGameProfile } from './verifiedProfiles.js';
 import * as GameConfig from '../../engine/kernel/gameConfig.js';
 import { gameModule, gameContent } from './gameProfile.js';
-import { configuredModule } from './profileModule.js';
 import { upgradeStepsProblems } from './cardUpgrade.js';
 import { compactRun, expandStoredRun } from './runStorage.js';
 import { recordCollectedCards, collectedCardProblems } from './collectedCards.js';
@@ -13,22 +12,22 @@ import {abilityDraftClaimProblems} from './abilityDraftReceipts.js';
 import { classMilestoneProblems } from './classMilestones.js';
 import { retiredAttackSlots } from './cardRemoval.js';
 import { advancedConfigSnapshot, coreAdvancedConfigSnapshot } from './advancedConfig.js';
-import { reactionRulesSnapshot, reactionRulesProblems } from '../content/combatCardTraits.js';
-import { snapshotRangePolicy, rangePolicyProblems, RANGE_POLICY_DEFAULTS } from './combatEngagement.js';
-import { fixCoreMechanics } from '../content/generated/fixCoreMechanics.js';
+import { reactionRulesProblems } from '../content/combatCardTraits.js';
+import { rangePolicyProblems, RANGE_POLICY_DEFAULTS } from './combatEngagement.js';
 import { featureCatalog } from '../content/generated/featureCatalog.js';
 import { StampFeatureModelVersions } from './features/featureMigrations.js';
+import {
+  ConfiguredReactionRulesVersion,
+  HasReactionRulesVersion,
+  PROGRESSION_RULES_VERSION,
+  RunCombatExpansionRules,
+  RunGameProfile,
+  RunLevelRewardRules,
+  RunProgressionRules,
+  RunRangePolicy,
+  RunReactionRules,
+} from './runRuleCopies.js';
 
-// Only the separate canonical brand plus deep freeze authorizes this copy.
-// Normalization already established finite, acyclic plain data; preserve -0,
-// array holes and every value while creating a fresh graph for the run.
-function copyCanonical(value) {
-  if (!value || typeof value !== 'object') return value;
-  if (Array.isArray(value)) return value.map(copyCanonical);
-  const copy = {};
-  for (const key of Object.keys(value)) copy[key] = copyCanonical(value[key]);
-  return copy;
-}
 // src/model/state.js — run/combat state factories + (de)serialization (SPEC §3.3, §3.12)
 //
 // State stores INSTANCE data referencing definitions by id only:
@@ -71,7 +70,7 @@ import { classLibraryProblems } from './classLibraryState.js';
 import { combatSnapshotProblems, bringStancesForward } from './combatSnapshot.js';
 import { createAshenBlightState, ashenBlightProblems, effectiveAshenBlightAttributes, ashenBlightBonuses } from './ashenBlight.js';
 import { ensureExpandedStarterCoverage } from './combatExpansionStarter.js';
-import { createCombatExpansionRuleSnapshot, bringCombatExpansionRulesForward, combatExpansionRulesProblems, backfillCombatStatusRuleRows } from './combatExpansionRules.js';
+import { bringCombatExpansionRulesForward, combatExpansionRulesProblems, backfillCombatStatusRuleRows } from './combatExpansionRules.js';
 import { bringRangesForward } from './combatRanges.js';
 import { defaultSeatOrder, seatOrderProblems } from './seats.js';
 import { bringShopStockForward, shopStockProblems } from './shopKinds.js';
@@ -202,18 +201,6 @@ export function createDeck(cardIds, idGen = createIdGen('d')) {
 // Run state (SPEC §3.12 save shape)
 // ---------------------------------------------------------------------------
 
-// Only factory-made canonical profiles skip native cloning; raw snapshots may carry metadata.
-function RunGameProfile(gameProfile, shareFrozenProfile)
-{
-  if (!IsCanonicalVerifiedProfile(gameProfile) || !Object.isFrozen(gameProfile))
-  {
-    return structuredClone(gameProfile);
-  }
-  return shareFrozenProfile
-    ? gameProfile
-    : copyCanonical(gameProfile);
-}
-
 /**
  * createRunState({ seed, classId, registries }) → new run at floor 0, act 1.
  * Starting deck/relic/HP come from the class def; cinders from
@@ -246,18 +233,16 @@ export function createRunState({
   if (![null, 1, 2].includes(reactionRulesVersion) || (reactionRulesVersion >= 1 && combatExpansionVersion !== 2)) throw new Error('Reaction rules require an expanded run');
   const profileSubject = { gameProfile };
   const configured = isConfiguredRun(profileSubject);
-  const newLevelRewards = configured && gameModule(profileSubject, 'progression')?.characterLevels
-    ? registries.balance.levelUp?.characterLevelRewards : null;
-  if (newLevelRewards && !ValidLevelRewardRules(newLevelRewards)) throw new Error('Invalid character level-reward rules');
+  const levelRewardRules = RunLevelRewardRules(registries, gameProfile);
   // A configured profile (Core 2) fights expanded combat with the profile's own
   // reaction rules whatever the caller asked — engine/combat.js createCombat
   // forces the same — so the run and every checkpoint its fights write agree.
   // A run born v1 against a v2 fight failed validation at the load door and
   // was archived (tools/slot-load-door.mjs, 2026-11-07).
-  if (configured) {
+  if (configured)
+  {
     combatExpansionVersion = 2;
-    const reactions = configuredModule(profileSubject, 'reactions');
-    reactionRulesVersion = reactions && reactions.chainLimit > 0 ? 2 : null;
+    reactionRulesVersion = ConfiguredReactionRulesVersion(gameProfile);
   }
   if (configured) enemyKnowledgeVersion = null;
   if (!gameProfileClassAvailable(profileSubject, profileMeta, classId)) throw new Error(`Class '${classId}' is locked in this profile`);
@@ -305,15 +290,31 @@ export function createRunState({
   const startingRunMods = Loadout.runMods(registries, loadout, classId);
   const equipmentPoolBonuses = Object.fromEntries(Loadout.EQUIPMENT_POOL_FIELDS.map((field) => [field, startingRunMods[field]]));
   const oldMaxHp = classDef.maxHp + equipmentPoolBonuses.maxHp;
+  const rangePolicy = RunRangePolicy(gameProfile, combatExpansionVersion, profileMeta.settings || {});
+  const reactionRules = RunReactionRules(reactionRulesVersion);
+  const progressionRules = RunProgressionRules(registries);
   const run = {
     ...(gameProfile
       ? { gameProfile: RunGameProfile(gameProfile, shareFrozenProfile), runId: runId || globalThis.crypto.randomUUID() }
       : {}),
     combatExpansionVersion,
-    ...(combatExpansionVersion === 2 && gameModule(profileSubject, 'effects')?.fixCoreVersion === 1
-      ? { rangePolicy: snapshotRangePolicy(gameProfile.fixCoreRules?.range ?? fixCoreMechanics.range, profileMeta.settings || {}) } : {}),
-    ...([1, 2].includes(reactionRulesVersion) ? { reactionRulesVersion, ...(reactionRulesVersion === 2 ? { reactionRules: reactionRulesSnapshot() } : {}) } : {}),
-    ...(combatExpansionVersion === 2 ? { ashenBlight: createAshenBlightState(), combatExpansionRules: createCombatExpansionRuleSnapshot() } : {}),
+    ...(rangePolicy
+      ? { rangePolicy }
+      : {}),
+    ...(HasReactionRulesVersion(reactionRulesVersion)
+      ? {
+        reactionRulesVersion,
+        ...(reactionRules
+          ? { reactionRules }
+          : {}),
+      }
+      : {}),
+    ...(combatExpansionVersion === 2
+      ? {
+        ashenBlight: createAshenBlightState(),
+        combatExpansionRules: RunCombatExpansionRules(combatExpansionVersion),
+      }
+      : {}),
     advancedConfigSnapshot: { ...(configured ? coreAdvancedConfigSnapshot : advancedConfigSnapshot)(profileMeta.settings || {}), breakMeterVersion: combatExpansionVersion === 2 ? 2 : 1 },
     schemaVersion: RUN_SCHEMA_VERSION,
     contentVersion: registries.contentVersion,
@@ -336,11 +337,19 @@ export function createRunState({
     // and the attribute points waiting to be assigned at a shrine. Written
     // only by model/levelup.js. A fresh run is level 1 with nothing waiting.
     level: { xp: 0, level: 1, unspentPoints: 0 },
-    ...(newLevelRewards ? { levelRewardRuleSnapshot: structuredClone(newLevelRewards) } : {}),
+    ...(levelRewardRules
+      ? { levelRewardRuleSnapshot: levelRewardRules }
+      : {}),
     // THE SKILL LEDGER (plan phase 4a): { [trackId]: { xp, level, pendingDrafts } },
     // written only by model/skills.js awardSkillXp. Empty until a hit lands.
     skills: {},
-    ...(registries.balance.progression ? { progressionRulesVersion: 1, progressionRuleSnapshot: structuredClone(registries.balance.progression), classMilestones: {} } : {}),
+    ...(progressionRules
+      ? {
+        progressionRulesVersion: PROGRESSION_RULES_VERSION,
+        progressionRuleSnapshot: progressionRules,
+        classMilestones: {},
+      }
+      : {}),
     // Last claimed class level whose separate feat/technique offer was issued.
     classRewardLevels: {},
     // The class tree's picks (plan phase 5b): the core zone's own tagging rows.
