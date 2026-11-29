@@ -21,10 +21,8 @@ const FIXTURE = JSON.parse(readFileSync(
     'utf8',
 ));
 const PROFILE = resolveGameProfile(FIXTURE.profile);
-const UPGRADE_STATES = [
-    false,
-    true,
-];
+// The plain copy takes the resolver's fast path; an upgrade or a skill bonus takes the full path.
+const INSTANCE_VARIANTS = FIXTURE.instanceVariants;
 
 function registriesWith(cardCharge)
 {
@@ -72,7 +70,17 @@ function attempt(read)
     }
 }
 
-// Every instance the game can hold: each card, upgraded or not, at each ability grade it has.
+function instanceOf(card, abilityRank, variant)
+{
+    return {
+        instanceId: `${card.id}|${abilityRank}|${variant.name}`,
+        cardId: card.id,
+        ...variant.fields,
+        ...(abilityRank === undefined ? {} : { abilityRank }),
+    };
+}
+
+// Every instance the game can hold: each card, in each variant, at each ability grade it has.
 function instancesOf(registries)
 {
     return registries.cards.all().flatMap((card) =>
@@ -80,12 +88,10 @@ function instancesOf(registries)
         const ranks = Array.isArray(card.gradeProfiles)
             ? card.gradeProfiles.map((row) => row.rank)
             : [undefined];
-        return ranks.flatMap((abilityRank) => UPGRADE_STATES.map((upgraded) => ({
-            instanceId: `${card.id}|${abilityRank}|${upgraded}`,
-            cardId: card.id,
-            ...(upgraded ? { upgraded } : {}),
-            ...(abilityRank === undefined ? {} : { abilityRank }),
-        })));
+        return ranks.flatMap((abilityRank) =>
+        {
+            return INSTANCE_VARIANTS.map((variant) => instanceOf(card, abilityRank, variant));
+        });
     });
 }
 

@@ -7,6 +7,24 @@
     },
     "fallbackCostField": "staminaCost"
   },
+  "instanceVariants": [
+    {
+      "name": "plain",
+      "fields": {}
+    },
+    {
+      "name": "upgraded",
+      "fields": {
+        "upgraded": true
+      }
+    },
+    {
+      "name": "skillBonus",
+      "fields": {
+        "skillBonus": 1
+      }
+    }
+  ],
   "run": {
     "classId": "reaver",
     "seed": 5,
