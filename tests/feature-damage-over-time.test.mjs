@@ -1,5 +1,5 @@
-// The damage-over-time statuses live in content/source/features/damageOverTime/; their old homes
-// hold placeholders that the content build fills from the feature files.
+// Damage-over-time statuses live in content/source/features/damageOverTime/.
+// Their old homes hold placeholders that the content build fills from the feature files.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,10 @@ import {
     LoadFeatureCatalog,
     ReadComposedSource,
 } from '../tools/lib/featureSources.mjs';
-import { ProjectFeatureParts } from '../src/model/features/featureCatalog.js';
+import {
+    BuildFeatureCatalog,
+    ProjectFeatureParts,
+} from '../src/model/features/featureCatalog.js';
 import { RuleSentences } from '../src/model/features/ruleText.js';
 import { TurnStartStackLosses } from '../src/model/features/featureValues.js';
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
@@ -36,6 +39,10 @@ const FADING_IDS = Object.freeze([
     'venom',
 ]);
 const FADE_METHOD = 'fadeByDecay';
+const BURN_TURN_WORDS = /lose Burn by the shared decay amount, then .*lose HP equal to its Burn/;
+const CAP_PATH = 'parts.coreElement.cap';
+const FEATURES_DIR = 'features';
+const BAD_FIELD_VALUE = 'badFieldValue';
 const loaded = LoadFeatureCatalog(SOURCE_DIR);
 const catalog = loaded.catalog;
 
@@ -134,7 +141,7 @@ test('member rules read as plain sentences with no token or problem left', () =>
         }
     }
     const [burnTurn] = RuleSentences(catalog, catalog.features.burn);
-    assert.match(burnTurn, /lose Burn by the shared decay amount, then .*lose HP equal to its Burn/);
+    assert.match(burnTurn, BURN_TURN_WORDS);
     const [regenTurn] = RuleSentences(catalog, catalog.features.regen);
     assert.match(regenTurn, /heal HP equal to its Regen stacks/);
     const problems = loaded.problems.filter(entry => MEMBER_IDS.includes(entry.feature));
@@ -151,7 +158,8 @@ test('members fade by the shared decay amount, not a pinned loss', () =>
     }
     for (const id of FADING_IDS)
     {
-        const methods = catalog.features[id].rules.flatMap(rule => rule.do.map(step => step.method));
+        const steps = catalog.features[id].rules.flatMap(rule => rule.do);
+        const methods = steps.map(step => step.method);
         assert.ok(methods.includes(FADE_METHOD), id);
     }
 });
@@ -161,4 +169,29 @@ test('Score Studio has a Mechanics section for the family folder', () =>
     const sections = ResolveSections(EDITOR_CONFIG).filter(section => section.featureFiles);
     const section = sections.find(entry => entry.folder === FAMILY_FOLDER);
     assert.ok(section);
+});
+
+// Burn's cap field is a number that may be left blank (null, no limit); a typed string is refused.
+test('a number field holding text is a mistake, and its blankIs value is not', () =>
+{
+    const burn = readSource(join(FEATURES_DIR, FAMILY, 'burn.json'));
+    const inputs = {
+        parent: readSource(join(FEATURES_DIR, 'features.json')),
+        templates: readSource(join(FEATURES_DIR, 'templates.json')),
+        methods: readSource(join(FEATURES_DIR, 'methods.json')),
+    };
+    const codesFor = cap =>
+    {
+        const edited = structuredClone(burn);
+        edited.parts.coreElement.cap = cap;
+        const { problems } = BuildFeatureCatalog({
+            ...inputs,
+            features: [edited],
+        });
+        return problems.filter(entry => entry.path === CAP_PATH).map(entry => entry.code);
+    };
+    assert.deepEqual(codesFor(null), []);
+    assert.deepEqual(codesFor(3), []);
+    assert.deepEqual(codesFor('3'), [BAD_FIELD_VALUE]);
+    assert.ok(inputs.parent.problems[BAD_FIELD_VALUE]);
 });

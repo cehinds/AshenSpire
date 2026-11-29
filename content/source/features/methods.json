@@ -248,7 +248,7 @@
     "explodeChance": {
       "kind": "op",
       "label": "Chance to explode",
-      "sentence": "{percent}% chance for each stack to explode, hurting its allies for its stacks and clearing {feature}",
+      "sentence": "{percent}% chance per stack that it explodes, hurting its allies for its stacks and clearing {feature}",
       "params": {
         "percent": "number"
       },
