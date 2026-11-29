@@ -1,4 +1,4 @@
-import { WriteStaminaCost } from './chargedCost.js';
+import { CardChargeRules } from './chargedCost.js';
 
 export const SPELLCRAFT_SKILL = 'item:magic-focus';
 export const MANEUVERS_SKILL = 'combatManeuvers';
@@ -13,9 +13,11 @@ export function applyAbilityGrade(card, rank, chargeRules = undefined) {
   const chosen = rank ?? card.abilityRank ?? 0;
   const profile = card.gradeProfiles.find(row => row.rank === chosen);
   if (!profile) throw new Error(`${card.id}: missing authored ability grade ${chosen}`);
-  const graded = { ...card, manaCost: profile.manaCost,
+  // The grade price is the action price: it goes to the fallback field, which the derived action cost
+  // (actionCosts.js) also updates, so no charged field is pre-filled ahead of that derivation.
+  const actionField = (chargeRules ?? CardChargeRules()).fallbackCostField;
+  return { ...card, [actionField]: profile.actionCost, manaCost: profile.manaCost,
     effects: profile.effects, ...(profile.textTemplate ? { textTemplate: profile.textTemplate } : {}), ...(profile.faceTemplate ? { faceTemplate: profile.faceTemplate } : {}), ...(profile.traits || {}), abilityRank: chosen };
-  return WriteStaminaCost(graded, profile.actionCost, chargeRules);
 }
 // Migration is authored, never a guessed 1..10 -> 0..5 conversion. An absent
 // mapping keeps the old instance and resolves its old printed face.

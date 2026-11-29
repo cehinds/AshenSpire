@@ -600,14 +600,16 @@ export const resolveCacheSize = (registries) => resolveCache.get(registries)?.si
 // upgrade and before the equipment and status mods, so a mod's flat bonus lands on the derived number (not scaled).
 // Cached per input object, so every surface reads the same derived card.
 // Keyed by the input object and the rank, since one base face is priced at every rank it is played at.
-const actionCostCards = new WeakMap();
-function derivedActionCost(def, authored, rank = 0) {
+const actionCostCardsByRules = new WeakMap();
+function derivedActionCost(def, authored, rank = 0, chargeRules = CardChargeRules()) {
   if (!def || typeof def !== 'object') return def;
+  let actionCostCards = actionCostCardsByRules.get(chargeRules);
+  if (!actionCostCards) actionCostCardsByRules.set(chargeRules, (actionCostCards = new WeakMap()));
   let byRank = actionCostCards.get(def);
   if (!byRank) actionCostCards.set(def, (byRank = new Map()));
   const hit = byRank.get(rank);
   if (hit) return hit;
-  const derived = applyActionCosts(def, authored, { rank });
+  const derived = applyActionCosts(def, authored, { rank, chargeRules });
   byRank.set(rank, derived);
   return derived;
 }
@@ -695,7 +697,7 @@ function resolveCardAuthored(registries, instanceOrRef, breakMeterVersion = inst
   if (upgradeCount(instanceOrRef) && !usesAbilityGrade) result = mergeUpgrade(result, upgradeStepsOf(instanceOrRef), CardChargeRules(registries));
   // A ranked ability card's grade owns its numbers; only a drawback-removal step applies to it (review of #2819).
   else if (upgradeCount(instanceOrRef)) result = deepFreeze(ApplyDrawbackSteps(result, upgradeStepsOf(instanceOrRef)));
-  result = derivedActionCost(result, definition, costRankOf(usesAbilityGrade, base, rank));
+  result = derivedActionCost(result, definition, costRankOf(usesAbilityGrade, base, rank), CardChargeRules(registries));
   if (profileId) result = applyBasicCardProfile(result, profile, fixCoreRegistries(registries));
   result = applyBaseManaPolicy(registries, result);
   if (mods && mods.length) {
