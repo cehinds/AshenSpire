@@ -204,8 +204,18 @@ function reloadProblem(registries, run)
  * @param {NonNullable<SavedRunOptions['validate']>} validate
  * @returns {SavedRunContext<Run>}
  */
-function loadRepinnedOrOwn(manager, slot, { repinProfile, savedProfile, saveUpgrades }, validate)
+function loadRepinnedOrOwn(
+    manager,
+    slot,
+    profiles,
+    validate,
+)
 {
+    const {
+        repinProfile,
+        savedProfile,
+        saveUpgrades,
+    } = profiles;
     let refusal;
     try
     {
@@ -282,7 +292,12 @@ export function LoadSavedRunContext(manager, slot, {
             savedProfile,
             saveUpgrades,
         };
-        return loadRepinnedOrOwn(manager, slot, profiles, validate);
+        return loadRepinnedOrOwn(
+            manager,
+            slot,
+            profiles,
+            validate,
+        );
     }
     return loadOnProfile(manager, slot, {
         gameProfile: savedProfile || resolveGameProfile('default'),

@@ -47,7 +47,11 @@ function ownKeys(value)
         : [];
 }
 
-function problem(path, code, words = {})
+function problem(
+    path,
+    code,
+    words = {},
+)
 {
     return {
         path,
@@ -56,13 +60,26 @@ function problem(path, code, words = {})
     };
 }
 
-function keySetProblems(path, keys, expected, codes)
+function keySetProblems({
+    path,
+    keys,
+    expected,
+    codes,
+})
 {
     const missing = expected.filter((key) => !keys.includes(key));
     const unknown = keys.filter((key) => !expected.includes(key));
+    const named = (code) => (key) =>
+    {
+        return problem(
+            `${path}.${key}`,
+            code,
+            { name: key },
+        );
+    };
     return [
-        ...missing.map((key) => problem(`${path}.${key}`, codes.missing, { name: key })),
-        ...unknown.map((key) => problem(`${path}.${key}`, codes.unknown, { name: key })),
+        ...missing.map(named(codes.missing)),
+        ...unknown.map(named(codes.unknown)),
     ];
 }
 
@@ -79,7 +96,11 @@ function onLoadProblems(policy)
                 choices: REPIN_CHOICES.join(LIST_SEPARATOR),
             };
             const path = `${GROUPS_PATH}.${groupId}.${ON_LOAD_KEY}`;
-            return problem(path, SAVE_UPGRADE_PROBLEMS.onLoadUnknown, words);
+            return problem(
+                path,
+                SAVE_UPGRADE_PROBLEMS.onLoadUnknown,
+                words,
+            );
         });
 }
 
@@ -100,11 +121,23 @@ export function SaveUpgradeProblems(policy)
         missing: SAVE_UPGRADE_PROBLEMS.choiceMissing,
         unknown: SAVE_UPGRADE_PROBLEMS.choiceUnknown,
     };
+    const groupProblems = keySetProblems({
+        path: GROUPS_PATH,
+        keys: ownKeys(source.ruleGroups),
+        expected: REPIN_RULE_GROUP_IDS,
+        codes: groupCodes,
+    });
+    const choiceProblems = keySetProblems({
+        path: CHOICES_PATH,
+        keys: ownKeys(source.choices),
+        expected: REPIN_CHOICES,
+        codes: choiceCodes,
+    });
     return [
         ...switchProblems,
-        ...keySetProblems(GROUPS_PATH, ownKeys(source.ruleGroups), REPIN_RULE_GROUP_IDS, groupCodes),
+        ...groupProblems,
         ...onLoadProblems(source),
-        ...keySetProblems(CHOICES_PATH, ownKeys(source.choices), REPIN_CHOICES, choiceCodes),
+        ...choiceProblems,
     ];
 }
 

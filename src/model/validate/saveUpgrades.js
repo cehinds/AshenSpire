@@ -1,4 +1,4 @@
-// src/model/validate/saveUpgrades.js — the old-run policy (balance.saveUpgrades) has a sound shape.
+// src/model/validate/saveUpgrades.js: the old-run policy (balance.saveUpgrades) has a sound shape.
 // The words come from the policy file's problemWords.
 
 import { SaveUpgradeProblemText, SaveUpgradeProblems } from '../saveUpgradeRules.js';

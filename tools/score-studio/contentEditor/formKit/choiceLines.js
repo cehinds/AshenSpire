@@ -1,5 +1,5 @@
-// `choiceLines`: one dense select line per item of an object field. Each item names its own
-// label, hint and stored choice; the choices and their words come from the entry, never code.
+// `choiceLines` draws one dense select line per item of an object field.
+// Each item names its own label, hint and choice; the choice words come from the entry.
 import { GetFieldValue } from '../fieldPaths.js';
 import { FeatureLinesRenderer } from '../mechanics/featureLineRenderers.js';
 

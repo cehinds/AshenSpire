@@ -1,5 +1,5 @@
-// Score Studio's Saves section: one dense line per old-run rule group, its words and choices read
-// from content/source/balanceSaveUpgrades.json. No browser; the DOM is the test helper's.
+// Score Studio's Saves section draws one line per old-run rule group from the policy file.
+// No browser is used; the DOM is the test helper's.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -73,7 +73,11 @@ function withControl(entryValue, run)
         const renderers = CreateFieldRenderers(UI_CONFIG);
         const rendered = renderContext(entryValue);
         const value = entryValue[LINES_FIELD.path];
-        const control = renderers[LINES_TYPE].Control(LINES_FIELD, value, rendered.context);
+        const control = renderers[LINES_TYPE].Control(
+            LINES_FIELD,
+            value,
+            rendered.context,
+        );
         run(control, rendered);
     }
     finally
