@@ -1,0 +1,55 @@
+{
+  "id": "emberTide",
+  "name": "Ember Tide",
+  "extends": "classBuffBase",
+  "$note": "Ember Tide gives its holder Strength each time it heals, by its stacks.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "statusId": "emberTide",
+  "parts": {
+    "status": {
+      "name": "Ember Tide",
+      "icon": "mana",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "healed",
+          "if": {
+            "p": "eventTargetIsOwner"
+          },
+          "do": [
+            {
+              "op": "applyStatus",
+              "target": "owner",
+              "status": "strength",
+              "stacks": {
+                "f": "stacks",
+                "status": "emberTide",
+                "of": "owner"
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "Whenever you heal, gain 1 Strength per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "healed",
+      "do": [
+        {
+          "method": "ifItIsTarget"
+        },
+        {
+          "method": "gainStatusByStacks",
+          "entity": "self",
+          "status": "strength"
+        }
+      ]
+    }
+  ]
+}

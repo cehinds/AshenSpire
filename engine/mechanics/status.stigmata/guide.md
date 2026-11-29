@@ -1,6 +1,5 @@
 # Stigmata (`status.stigmata`)
-Whenever you lose HP, heal 2 HP per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Stigmata heals its holder each time it loses HP.
+- Rules: When anyone loses HP: only if this happens to it, then it heals 2 HP for each stack.
+- Values: Heal per stack 2
+- Edit `content/source/features/classBuffs/stigmata.json` (or Score Studio, Game content, Mechanics). This folder is generated.
