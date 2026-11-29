@@ -43,7 +43,7 @@ function setRankBadgesShown(shown)
 {
     document.body.classList.toggle(rankBadges.hiddenBodyClass, !shown);
     document.getElementById(rankBadges.toggleId).checked = shown;
-    WriteStoredJson(rankBadges.storageKey, shown);
+    WriteStoredJson(rankBadges.storage, shown);
 }
 
 function resetCardFilters()
@@ -100,7 +100,7 @@ export function SetFiltersOpen(open)
 /** The rank badge toggle, then the Cards filters dialog, its button and Reset. */
 export function Wire()
 {
-    setRankBadgesShown(ReadStoredJson(rankBadges.storageKey, true) !== false);
+    setRankBadgesShown(ReadStoredJson(rankBadges.storage, true) !== false);
     const rankBadgeToggle = document.getElementById(rankBadges.toggleId);
     rankBadgeToggle.addEventListener(CHANGE_EVENT, event =>
     {

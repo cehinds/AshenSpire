@@ -51,7 +51,7 @@
     "$note": "The Show rank badges toggle; shown unless the stored choice is false.",
     "toggleId": "toggle-rank-badges",
     "hiddenBodyClass": "hide-rank-badges",
-    "storageKey": "ashenspire:scoreStudioRankBadges:v1"
+    "storage": "ashenspire:scoreStudioRankBadges:v1"
   },
   "hiddenClass": "hidden"
 }
