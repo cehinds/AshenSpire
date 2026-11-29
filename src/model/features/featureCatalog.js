@@ -25,6 +25,8 @@ const METHOD_KEY = 'method';
 const STATUS_KIND = 'status';
 const STATUS_ID_KEY = 'statusId';
 const MAX_TEMPLATE_DEPTH = 16;
+const NUMBER_FIELD_TYPE = 'number';
+const BLANK_KEY = 'blankIs';
 
 export const FeatureProblemCodes = Object.freeze({
     unknownTemplate: 'unknownTemplate',
@@ -45,6 +47,7 @@ export const FeatureProblemCodes = Object.freeze({
     badFormula: 'badFormula',
     placeholderClash: 'placeholderClash',
     missingStatusId: 'missingStatusId',
+    badFieldValue: 'badFieldValue',
     ...MigrationProblemCodes,
 });
 
@@ -379,16 +382,36 @@ function checkStatusId(feature, problems)
     }
 }
 
+// A field that names its type holds that type; a blank one holds its `blankIs` value.
+function fieldValueFits(spec, value)
+{
+    if (spec?.type !== NUMBER_FIELD_TYPE || Number.isFinite(value))
+    {
+        return true;
+    }
+    return Object.hasOwn(spec, BLANK_KEY) && value === spec[BLANK_KEY];
+}
+
 function checkFields(feature, problems)
 {
-    for (const path of Object.keys(feature.fields ?? {}))
+    for (const [path, spec] of Object.entries(feature.fields ?? {}))
     {
-        if (!LookUpPath(feature, path).found)
+        const lookup = LookUpPath(feature, path);
+        if (!lookup.found)
         {
             problems.push(problem(
                 feature.id,
                 `fields.${path}`,
                 FeatureProblemCodes.unknownField,
+                { path },
+            ));
+        }
+        else if (!fieldValueFits(spec, lookup.value))
+        {
+            problems.push(problem(
+                feature.id,
+                path,
+                FeatureProblemCodes.badFieldValue,
                 { path },
             ));
         }

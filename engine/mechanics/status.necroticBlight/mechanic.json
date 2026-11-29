@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Necrotic Blight",
-  "description": "At the start of its turn, loses HP equal to Necrotic Blight stacks (ignores Block). Applied by Necrotic damage. Stacks do not tick down and it lasts the whole fight; only a cleanse removes it.",
+  "description": "Necrotic Blight takes HP from its holder at the start of each turn, past Block, for the whole fight.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/engine/combatMatchups.js",
-    "symbol": "matchupRiderEffects"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "feature": "necroticBlight",
+  "source": "content/source/features/damageOverTime/necroticBlight.json"
 }
