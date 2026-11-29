@@ -22,6 +22,6 @@
   "portability": "legacy",
   "legacy": {
     "file": "src/engine/counterReturn.js",
-    "symbol": "PIECE_KIND"
+    "symbol": "CounterBaseEvasion"
   }
 }

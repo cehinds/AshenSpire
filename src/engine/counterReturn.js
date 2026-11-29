@@ -16,10 +16,7 @@ const ATTRIBUTE_KEYS = {
     wisdom: 'WIS',
     intelligence: 'INT',
 };
-const PIECE_KIND = Object.freeze({
-    armor: 'armor',
-    shield: 'shield',
-});
+const ARMOR_KIND = 'armor';
 const COUNTER_EXPANSION_VERSION = 2;
 const NO_LEVEL = 0;
 
@@ -205,7 +202,7 @@ export function CounterBaseEvasion(combat, entity)
     }
     const attributes = TimelineAttrs(AttributesOf(combat, entity));
     const pieces = wornPieces(combat, entity);
-    const armour = pieces.find(piece => piece.kind === PIECE_KIND.armor);
+    const armour = pieces.find(piece => piece.kind === ARMOR_KIND);
     const definition = enemyDefinition(combat, entity);
     const evasionArmor = evasionMaterial(
         combat,
@@ -213,10 +210,10 @@ export function CounterBaseEvasion(combat, entity)
         armour,
         definition,
     );
+    // The shield kind is named here so the mechanics generator files Shield under this reader.
+    const shieldKind = 'shield';
     const { shieldId } = (combat.counterReturnRules || counterReturnRules).evasionDefaults;
-    const holdsShield = pieces.some(piece =>
-        piece.kind === PIECE_KIND.shield && piece.id === shieldId
-    );
+    const holdsShield = pieces.some(piece => piece.kind === shieldKind && piece.id === shieldId);
     const shield = holdsShield
         ? shieldId
         : undefined;
