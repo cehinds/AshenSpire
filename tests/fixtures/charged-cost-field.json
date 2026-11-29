@@ -1,5 +1,5 @@
 {
-  "$note": "balance.cardCharge names the card field the game charges; each charge switches the engine and the Studio cost field together.",
+  "$note": "Each charge switches the engine and the Studio cost field together.",
   "chargeRulesFile": "content/source/balanceCardCharge.json",
   "fieldSet": "card",
   "profile": {

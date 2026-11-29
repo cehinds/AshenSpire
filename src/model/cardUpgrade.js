@@ -257,7 +257,8 @@ function floorAtZero(value)
     : Math.max(0, value);
 }
 
-function applyStep(card, step, chargeRules = undefined) {
+function applyStep(card, step, chargeRules = undefined)
+{
   const effects = (card.effects || []).map((effect) => ({ ...effect }));
   let out = { ...card, effects };
   switch (step.k) {
@@ -423,7 +424,10 @@ function applyStep(card, step, chargeRules = undefined) {
       }
       break;
     case 'combo':
-      for (const inner of step.steps) out = applyStep(out, inner, chargeRules);
+      for (const inner of step.steps)
+      {
+        out = applyStep(out, inner, chargeRules);
+      }
       break;
     default:
       throw new Error(`Unknown card upgrade step '${step.k}'`);
@@ -562,7 +566,8 @@ export function ApplyDrawbackSteps(card, steps) {
   }, card);
 }
 
-export function applyUpgradeSteps(base, steps, chargeRules = undefined) {
+export function applyUpgradeSteps(base, steps, chargeRules = undefined)
+{
   if (!Array.isArray(steps) || !steps.length) return base;
   let card = steps[0].k === 'authored'
     ? upgradedDefinition(base)

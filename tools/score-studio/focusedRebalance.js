@@ -252,7 +252,18 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
   if (metrics.rank !== context.rank) errors.push(`Measured Rank ${metrics.rank}; requested Rank ${context.rank}.`);
   if (number(settings.targetCp) && metrics.cp !== settings.targetCp) errors.push(`Measured CP ${metrics.cp}; requested CP ${settings.targetCp}.`);
   if (settings.effectCount != null && card.effects?.length !== settings.effectCount) errors.push(`Measured ${card.effects?.length || 0} effects; requested ${settings.effectCount}.`);
-  for (const [setting, costOf] of [['sp', StaminaCostOf], ['mp', (def) => def.manaCost ?? 0]]) if (settings[setting] != null && Number(costOf(card)) !== settings[setting]) errors.push(`${setting.toUpperCase()} differs from the fixed requested cost.`);
+  const requestedCosts = [
+    ['sp', StaminaCostOf],
+    ['mp', (def) => def.manaCost ?? 0],
+  ];
+  for (const [setting, costOf] of requestedCosts)
+  {
+    const requested = settings[setting];
+    if (requested != null && Number(costOf(card)) !== requested)
+    {
+      errors.push(`${setting.toUpperCase()} differs from the fixed requested cost.`);
+    }
+  }
   if (metrics.cp !== context.targetCp && !number(settings.targetCp)) warnings.push(`Closest measured CP is ${metrics.cp}; search target was ${context.targetCp}.`);
   if (errors.length) errors.push(...requestedMechanicGates(card, context.rank, scoring));
   return { card, metrics, changes: focusedChanges(original, card), warnings, feasible: !errors.length, constraintErrors: unique(errors) };

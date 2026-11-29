@@ -26,6 +26,14 @@ import { GenerateCardWithTarget, SeededRandom, SCHOOLS, CAMPS, CARD_TYPES, RANGE
 export const RARITIES = Object.freeze(['common', 'uncommon', 'rare']);
 export const EFFECT_COUNTS = Object.freeze(['1', '2', '3']);
 export const COSTS = Object.freeze(['0', '1', '2', '3']);
+const HIGHEST_COST_BUCKET = Number(COSTS.at(-1));
+
+// The SP cost bucket a card counts in, capped at the highest bucket.
+function costBucketOf(card)
+{
+  const price = Number(StaminaCostOf(card)) || 0;
+  return String(Math.min(HIGHEST_COST_BUCKET, Math.max(0, price)));
+}
 const ATTACK_TYPES = new Set(['attack', 'smash', 'sweep', 'counter']);
 const REAL_SCHOOLS = SCHOOLS.filter((s) => s !== 'none');
 
@@ -199,7 +207,7 @@ export function MeasurePoolShape(cards, { rankOf, scoring = shippedScoring } = {
     perCamp: count(campOf, CAMPS),
     rarity: percentOf(count((c) => c.rarity, RARITIES), RARITIES),
     rank: percentOf(count((c) => String(rankOf ? rankOf(c) : 0), rankKeys), rankKeys),
-    sp: percentOf(count((c) => String(Math.min(3, Math.max(0, Number(StaminaCostOf(c)) || 0))), COSTS), COSTS),
+    sp: percentOf(count((card) => costBucketOf(card), COSTS), COSTS),
     mp: percentOf(count((c) => String(Math.min(3, Math.max(0, Number(c.manaCost) || 0))), COSTS, cards.filter((c) => campOf(c) !== 'martial')), COSTS), // magic and hybrid cards
     type: percentOf(count(typeOf, CARD_TYPES), CARD_TYPES),
     range: percentOf(Object.fromEntries(RANGES.map((r) => [r, attacks.filter((c) => !tags(c).includes('targeting:area') && rangeOf(c) === r).length])), RANGES),

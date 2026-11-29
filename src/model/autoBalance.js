@@ -193,7 +193,10 @@ function* tuneCardSearch(cardDef, { targetRarity, targetRank, aimMaxCp = true, a
 
   const base = clone(original);
   base.rarity = rarity;
-  if (Number.isInteger(fixedSp)) WriteStaminaCost(base, fixedSp);
+  if (Number.isInteger(fixedSp))
+  {
+    WriteStaminaCost(base, fixedSp);
+  }
   if (Number.isInteger(fixedMp)) base.manaCost = fixedMp;
   const origSp = Number(StaminaCostOf(base) ?? 0) || 0;
   const origMp = Number(base.manaCost ?? 0) || 0;
@@ -255,7 +258,12 @@ function* tuneCardSearch(cardDef, { targetRarity, targetRank, aimMaxCp = true, a
         // Visit every allowed cost pair before refining promising magnitudes.
         // A bounded sequential dense search otherwise spends its entire budget
         // on early MP/SP pairs and can falsely miss a simple later-cost fit.
-        const seen = new Map([...candidates, ...rejected].map(row => [`${StaminaCostOf(row.card)}:${row.card.manaCost ?? 0}:${magnitude(row.card.effects[primIdx])}`, row]));
+        const seenKey = (row) =>
+        {
+          const value = magnitude(row.card.effects[primIdx]);
+          return `${StaminaCostOf(row.card)}:${row.card.manaCost ?? 0}:${value}`;
+        };
+        const seen = new Map([...candidates, ...rejected].map((row) => [seenKey(row), row]));
         function* sample(sp, mp, value) {
           const key = `${sp}:${mp}:${value}`;
           if (seen.has(key)) return seen.get(key);
@@ -281,7 +289,13 @@ function* tuneCardSearch(cardDef, { targetRarity, targetRank, aimMaxCp = true, a
         }
         for (const row of [...pairs.values()].sort((a, b) => a.penalty - b.penalty).slice(0, 12)) {
           const center = magnitude(row.card.effects[primIdx]);
-          for (let value = Math.max(1, center - 4); value <= Math.min(cap, center + 4); value++) yield* sample(StaminaCostOf(row.card), row.card.manaCost ?? 0, value);
+          const rowSp = StaminaCostOf(row.card);
+          const rowMp = row.card.manaCost ?? 0;
+          const highest = Math.min(cap, center + 4);
+          for (let value = Math.max(1, center - 4); value <= highest; value++)
+          {
+            yield* sample(rowSp, rowMp, value);
+          }
         }
       } else {
         for (const sp of spRange) {

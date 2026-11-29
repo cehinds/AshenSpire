@@ -141,7 +141,9 @@ export function stampDeck(registries, run, cards, {
       // ability grade. Later stamps preserve the carrier already on the host
       // instance instead of adopting live content changes.
       const authored = registries.cards.get(inst.cardId);
-      carrier = schoolAbsent ? applyAbilityGrade(authored, inst.abilityRank, CardChargeRules(registries)) : inst;
+      carrier = schoolAbsent
+        ? applyAbilityGrade(authored, inst.abilityRank, CardChargeRules(registries))
+        : inst;
       // A non-attack card may name a school for its status or presentation
       // without dealing per-hit exposure. Persist its school with an explicit
       // zero carrier so new instances satisfy the same saved-pair contract.

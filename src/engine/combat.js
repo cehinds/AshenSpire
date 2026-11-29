@@ -114,7 +114,8 @@ import { syncConfiguredEnemyProperties, syncLoadoutProperties, syncRelicProperti
 const QUEUE_GUARD = 10000;
 const ETHEREAL_KEYWORD = 'ethereal';
 
-// What a Retain property weighs a card by: its Stamina and Mana price; Ethereal cards are never kept.
+// A Retain property weighs a card by its Stamina and Mana price.
+// Ethereal cards are never kept.
 function retainWorth(combat, card)
 {
   const def = resolveCombatCard(combat, card);

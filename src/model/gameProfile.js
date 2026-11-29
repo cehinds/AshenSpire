@@ -14,6 +14,8 @@ import { ProjectEnemyContent } from './enemyProjection.js';
 import { ApplyEnemyHpOverrides } from './enemyHpOverride.js';
 import { CardTraditionTags, SpellTraditionsActive } from './spellTraditions.js';
 export { GameConfigError };
+const STAMINA_POOL = 'sp';
+const MANA_POOL = 'mp';
 // Catalog profiles are deterministic, so each id is resolved and digested once per process; later
 // resolves return a fresh deep-frozen copy (callers rely on distinct snapshots) instead of re-hashing.
 const resolvedById = new Map();
@@ -56,7 +58,11 @@ function projectGameCardCore(subject,idOrInstance,{rampless=false,probe=false}={
   const variantKey = ['sp','mp'].filter(pool => enabled.includes(pool)).join(',') || 'none';
   const alternate = variants?.[variantKey];
   const chargeRules = CardChargeRules(subject?.registries ?? subject);
-  if ((!enabled.includes('sp') && NumericStaminaCost(def, 0, chargeRules) > 0) || (!enabled.includes('mp') && def.manaCost > 0)) {
+  const staminaPrice = NumericStaminaCost(def, 0, chargeRules);
+  const paysDisabledSp = !enabled.includes(STAMINA_POOL) && staminaPrice > 0;
+  const paysDisabledMp = !enabled.includes(MANA_POOL) && def.manaCost > 0;
+  if (paysDisabledSp || paysDisabledMp)
+  {
     if (!alternate) throw new GameConfigError(`$/content/cards/${id}`,'missing authored disabled-resource variant');
   }
   let chosen = alternate ? {...FastDataClone(def),...FastDataClone(alternate)} : FastDataClone(def);

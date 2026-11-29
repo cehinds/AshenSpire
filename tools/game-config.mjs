@@ -128,7 +128,13 @@ function sharedCardVariant(card, sp, mp) {
   return {
     ...(!sp && StaminaCostOf(card) > 0 && freeStamina),
     ...(!mp && card.manaCost > 0 && { manaCost: 0 }),
-    ...((upgradeSp || upgradeMp) && { upgrade: { ...upgrade, ...(upgradeSp && freeStamina), ...(upgradeMp && { manaCost: 0 }) } }),
+    ...((upgradeSp || upgradeMp) && {
+      upgrade: {
+        ...upgrade,
+        ...(upgradeSp && freeStamina),
+        ...(upgradeMp && { manaCost: 0 }),
+      },
+    }),
     ...((growthSp || growthMp) && { costGrowth: { ...costGrowth, ...(growthSp && { stamina: 0 }), ...(growthMp && { mana: 0 }) } }),
   };
 }
@@ -147,9 +153,21 @@ function appendSharedCards(pack, content, packPath) {
     const def = source.get(id);
     if (def?.minCombatExpansionVersion !== 2) throw new Error(`${packPath}: unknown expanded shared card '${id}'`);
     const tags = coreContentBundle.tagging.filter(row => row.family === 'card' && row.objectId === id).map(row => row.tagId);
-    const card = { ...def, tags, costRule: 'fixed', [chargedField]: StaminaCostOf(def), manaCost: def.manaCost ?? 0 };
+    const card = {
+      ...def,
+      tags,
+      costRule: 'fixed',
+      [chargedField]: StaminaCostOf(def),
+      manaCost: def.manaCost ?? 0,
+    };
     const upgradeCost = StaminaCostOf(def.upgrade);
-    if (upgradeCost !== undefined) card.upgrade = { ...def.upgrade, [chargedField]: upgradeCost };
+    if (upgradeCost !== undefined)
+    {
+      card.upgrade = {
+        ...def.upgrade,
+        [chargedField]: upgradeCost,
+      };
+    }
     content.cards.push(card);
     const variants = {
       none: sharedCardVariant(card, false, false),

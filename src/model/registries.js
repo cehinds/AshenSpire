@@ -695,7 +695,8 @@ function resolveCardAuthored(registries, instanceOrRef, breakMeterVersion = inst
   const hasRamp = mayRamp(definition);
   const playsEver = rampsByRun(definition) ? playsEverOf(instanceOrRef) : 0;
   const costRank = costRankOf(usesAbilityGrade, base, rank);
-  const plainInstance = !hasRamp && !upgradeCount(instanceOrRef) && !(mods && mods.length) && !profileId;
+  const hasMods = Boolean(mods && mods.length);
+  const plainInstance = !hasRamp && !upgradeCount(instanceOrRef) && !hasMods && !profileId;
   const unmodified = !hasCarrier && smithingLevel === 0 && rank === 1 && skillBonus === 0;
   if (plainInstance && unmodified)
   {
@@ -800,7 +801,8 @@ export function applyCardRank(card, rank, skillBonus = 0) {
 }
 
 /** The upgrade half of resolveCard, split out so mods can layer on top. */
-export function mergeUpgrade(base, steps, chargeRules = undefined) {
+export function mergeUpgrade(base, steps, chargeRules = undefined)
+{
   const upgradeSteps = Array.isArray(steps) && steps.length
     ? steps
     : [{ k: 'authored' }];

@@ -291,7 +291,8 @@ function withSmashPoise(effects, tags, config) {
   return [...effects, Object.freeze({ op: 'poiseDamage', target: hit?.target ?? 'enemy', amount: base })];
 }
 
-// How much an authored upgrade lowered the action price; an ability grade's price is not an upgrade.
+// How much an authored upgrade lowered the action price.
+// An ability grade's own price is not an upgrade.
 function authoredCostCut(def, authored, actionField)
 {
   const authoredPrice = authored?.[actionField];
