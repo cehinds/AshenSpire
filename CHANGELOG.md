@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Every tool is listed** ([#3122](https://github.com/cehinds/AshenSpire/pull/3122), `0.7.5.273`). A data-driven test checks tools/README.md names every tool, and the missing rows are added.
-- **Score Studio tab words in JSON** ([#3115](https://github.com/cehinds/AshenSpire/pull/3115), `0.7.5.273`). The words on Score Studio's Cards, Items, Weights, Art and Sandbox tabs come from JSON files, so they can be reworded without code. Nothing looks different.
+- **Every tool is listed** ([#3122](https://github.com/cehinds/AshenSpire/pull/3122), `0.7.5.275`). A data-driven test checks tools/README.md names every tool, and the missing rows are added.
+- **Score Studio tab words in JSON** ([#3115](https://github.com/cehinds/AshenSpire/pull/3115), `0.7.5.275`). The words on Score Studio's Cards, Items, Weights, Art and Sandbox tabs come from JSON files, so they can be reworded without code. Nothing looks different.
 - **Merchant tabs stay readable** ([#3092](https://github.com/cehinds/AshenSpire/pull/3092), `0.7.5.273`). Merchant tab labels keep their size on the smallest phones and wrap to a second row instead of being cut off.
 - **Modifiers get their own files** ([#3109](https://github.com/cehinds/AshenSpire/pull/3109), `0.7.5.271`). Strength, Weak, Vulnerable, Frail and the other modifiers each have one JSON file with their numbers and wording. Play is unchanged.
 - **Data-driven tests start** ([#3112](https://github.com/cehinds/AshenSpire/pull/3112), `0.7.5.269`). Tests can now be added as entries in `tests/registry.json`; the first checks every card against the card limits.
