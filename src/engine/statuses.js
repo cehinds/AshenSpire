@@ -1,5 +1,6 @@
 import { fixCoreEnabled, fixCoreStatusDefinition, FixCoreWardDecay, FixCoreWardHpBuffer, FixCoreWardHpPerStack, EffectiveWardHp } from '../model/fixCoreMechanics.js';
 import { ItemStatusStacks } from './itemPropertyHooks.js';
+import { SwitchedOffStatusIds } from '../model/features/featureValues.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
 import { mechanics } from '../framework/data/mechanics.js';
 import { GearTypeEffectsEnabled } from '../model/gearEffects.js';
@@ -49,6 +50,8 @@ function syncPoolsAfterStatus(ctx, target) {
   syncPoiseMaximum(ctx, target);
 }
 
+const SWITCHED_OFF_STATUSES = SwitchedOffStatusIds();
+
 const seatOf = (ctx, entity) => ctx?.playerIdForEntity && entity?.kind === 'player' ? { targetPlayerId: ctx.playerIdForEntity(entity) } : {};
 
 /**
@@ -57,6 +60,11 @@ const seatOf = (ctx, entity) => ctx?.playerIdForEntity && entity?.kind === 'play
  * meter onFill (SPEC §3.7). Emits statusApplied (and meterFilled on fill).
  */
 export function applyStatus(ctx, target, statusId, stacks = 1, source = null, options = {}) {
+  // A status whose feature file is switched off (content/source/features/) is never applied.
+  if (SWITCHED_OFF_STATUSES.has(statusId))
+  {
+    return;
+  }
   // An item property can make a status smaller on the player (W25 step 6); one shortened to nothing is not applied.
   const shortened = ItemStatusStacks(target, statusId, stacks);
   if (shortened !== stacks) { if (shortened <= 0) return; stacks = shortened; }
