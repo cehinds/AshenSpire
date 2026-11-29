@@ -1,6 +1,19 @@
 {
   "$note": "Cases for tests/save-feature-migrations.test.mjs: a Ward version 2 with one step, the ops on saved fighters, and broken step lists with the problems they raise.",
   "featureId": "ward",
+  "fight": {
+    "profileId": "core",
+    "classId": "reaver",
+    "seed": 511,
+    "enemyIds": [
+      "wanderingSoldier"
+    ],
+    "nodeId": "n1_4",
+    "encounterId": "patrol"
+  },
+  "addedField": "layers",
+  "addedDefault": 0,
+  "plantedField": "junk",
   "wardVersionTwo": {
     "modelVersion": 2,
     "migrations": [
