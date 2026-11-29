@@ -198,6 +198,18 @@
       "path": "./itemsGallery.js",
       "enabled": true,
       "$note": "The Items gallery: weapon, armour and relic tiles with filters and sort, the item card face, and the item inspector. No listeners beyond each tile's own; studio.js wires the item controls."
+    },
+    {
+      "id": "artLayers",
+      "path": "./artLayers.js",
+      "enabled": true,
+      "$note": "Card and item art layers: the card layers that apply to a card, the active layer list, one edit from a layer control, and the Design view's layer rows beside the card. No listeners beyond those rows' own."
+    },
+    {
+      "id": "artTab",
+      "path": "./artTab.js",
+      "enabled": true,
+      "$note": "The Art & Layers tab: the layer list for cards or items, the PNG asset gallery, the Design picker and its live preview. No listeners beyond each asset thumb's own; studio.js wires the layer controls."
     }
   ]
 }

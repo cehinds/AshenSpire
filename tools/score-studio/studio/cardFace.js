@@ -9,7 +9,7 @@ import { EscapeHtml, SafeNum, studioCardOverrides, studioRegistries } from './st
 import { RomanFor } from './naming.js';
 import { ProjectEditedCard } from './cardText.js';
 import { LIVE_ID_PREFIX, LiveCardIdFor, RefContextFor, ScoreCardEntry } from './cardModel.js';
-import { MatchingCustomLayers } from '../studio.js';
+import { MatchingCustomLayers } from './artLayers.js';
 
 const CARD_FACE_LEVEL = 'inspect';
 const CARD_SHAPE_PROPS = cardShapeCssProperties();

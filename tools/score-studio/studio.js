@@ -8,7 +8,6 @@ import { createRunCombat } from '../../src/engine/runCombat.js';
 import { dispatch, previewCard, cardPlayCosts } from '../../src/engine/combat.js';
 import { fitCardFace } from '../../src/ui/components/card.js';
 import { GEAR_TYPES } from '../../src/content/gearTypes.js';
-import { reviewedCardArtCatalog } from '../../src/content/reviewedCardArt.generated.js';
 import { scoring as shippedScoring } from '../../src/content/generated/scoring.js';
 import {
   ScoreCard,
@@ -27,7 +26,7 @@ import {
   SplitSavedConfig,
 } from './nameSets.js';
 import { MeasurePoolShape } from '../../src/model/cardPoolPlan.js';
-import { buildItemRoster, scoreItemEntry, formatModString, ITEM_MOTIF_OPTIONS } from './itemStudio.js';
+import { buildItemRoster, scoreItemEntry, formatModString } from './itemStudio.js';
 import { initStudioToolsModals, downloadJsonFile } from './studioToolsModal.js';
 import {
   LOADING_SHOT_MODE,
@@ -56,9 +55,7 @@ import { InitStudioSaveUi, StudioSaveMenuLabel } from './studioSaveUi.js';
 import {
   GalleryKind,
   Galleries,
-  GalleryEntity,
   ToGalleryKind,
-  FindGalleryEntity,
   NextInDisplayedOrder,
   ReadWorkingContext,
   ResolveWorkingContext,
@@ -136,7 +133,6 @@ import {
   ScoreCardEntry,
 } from './studio/cardModel.js';
 import {
-  activeEntities,
   ClearGalleryFilters,
   displayedIds,
   GallerySearchId,
@@ -152,7 +148,6 @@ import {
 import { RenderCardWithLayers, SetRankBadge } from './studio/cardFace.js';
 import {
   FILTER_ALL,
-  RefreshGalleryArtSoon,
   RememberGalleryScroll,
   RestoreGalleryScroll,
   ShowGallery,
@@ -195,6 +190,18 @@ import {
   RenderItemInspector,
   RenderItemsGrid,
 } from './studio/itemsGallery.js';
+import {
+  ART_PREVIEW_SELECT_ID,
+  RenderArtTab,
+} from './studio/artTab.js';
+import {
+  ActiveArtLayerIdx,
+  ActiveArtLayersObj,
+  ApplyArtLayerInput,
+  MatchingCustomLayers,
+  RenderCardArtFields,
+  SetActiveArtLayerIdx,
+} from './studio/artLayers.js';
 
 const saveShortcutKey = 's';
 const contentPanelId = 'tab-content';
@@ -224,15 +231,7 @@ const GalleryFilterSelectIds = Object.freeze({
   ]),
 });
 const ACTIVE_STUDIO_TAB_SELECTOR = '.studio-tab.is-active';
-const ART_PREVIEW_SELECT_ID = 'art-preview-card-select';
-const ART_LIVE_PREVIEW_ID = 'art-live-preview';
-// The picker's placeholder value when no card or item is active.
-const NO_ENTITY_OPTION_VALUE = '';
 const CHANGE_EVENT = 'change';
-const NoActiveEntityOption = Object.freeze({
-  [GalleryKind.Cards]: 'No card selected',
-  [GalleryKind.Items]: 'No item selected',
-});
 const DeletedCardToast = Object.freeze({
   withNext: (removedName, nextName) => `Deleted "${removedName}". Now editing "${nextName}".`,
   withoutNext: (removedName) => `Deleted "${removedName}". No card selected.`,
@@ -240,26 +239,6 @@ const DeletedCardToast = Object.freeze({
 // On GitHub Pages there is no local server: the studio runs on shipped scoring and exports by Download JSON.
 const isLocalServer = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
-
-// ---------------------------------------------------------------------------
-// Procedural Art Layer Overlay
-// ---------------------------------------------------------------------------
-// The card art layers that apply to a card, in z-order. `includeDisabled` keeps the ones switched off, so they
-// can be switched back on from beside the card.
-export function MatchingCustomLayers(def, { includeDisabled = false } = {}) {
-  const tags = def.tags || [];
-  const statuses = (def.effects || []).filter((e) => e.op === 'applyStatus').map((e) => e.status);
-  return (state.artLayers.layers || [])
-    .filter((l) => (includeDisabled || l.enabled !== false) && l.assetId)
-    .filter((l) => {
-      if (l.matchKind === 'default') return true;
-      if (l.matchKind === 'type') return def.type === l.matchValue;
-      if (l.matchKind === 'tag') return tags.includes(l.matchValue);
-      if (l.matchKind === 'status') return statuses.includes(l.matchValue);
-      return false;
-    })
-    .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
-}
 
 const CARDS_GRID_ID = 'cards-grid';
 const TEMPLATES_SAVED_RESULTS = Object.freeze([
@@ -416,298 +395,9 @@ function renderContextFields(view, container, cardId) {
   if (!def) return false;
   container.dataset.contextView = view;
   if (view === 'weights') return RenderCardWeightFields(container, def);
-  if (view === 'design') return renderCardArtFields(container, def);
+  if (view === 'design') return RenderCardArtFields(container, def);
   if (view === 'decks') return renderCardDeckFields(container, def);
   return false;
-}
-
-// ---------------------------------------------------------------------------
-// Art & Layers Tab (Combat Cards + Weapons/Armours/Relics)
-// ---------------------------------------------------------------------------
-function activeArtLayersObj() {
-  return state.artTarget === 'items' ? state.itemArtLayers : state.artLayers;
-}
-function activeArtLayerIdx() {
-  return state.artTarget === 'items' ? state.selectedItemLayerIdx : state.selectedLayerIdx;
-}
-function setActiveArtLayerIdx(idx) {
-  if (state.artTarget === 'items') state.selectedItemLayerIdx = idx;
-  else state.selectedLayerIdx = idx;
-}
-
-// One edit from a layer control (the Art layers list, or the rows beside the card): the control's value goes
-// into the layer, then the previews and the visible gallery update without rebuilding the layer controls.
-function applyArtLayerInput(control, layer, isItems) {
-  if (control.dataset.lEnabled !== undefined) layer.enabled = control.checked;
-  else if (control.dataset.lKind) {
-    const k = control.dataset.lKind;
-    const set = new Set(layer.entityKinds || ['weapon', 'armour', 'relic']);
-    if (control.checked) set.add(k); else set.delete(k);
-    layer.entityKinds = [...set];
-  }
-  else if (control.dataset.lField) layer[control.dataset.lField] = control.value;
-  else if (control.dataset.lNum) {
-    layer[control.dataset.lNum] = SafeNum(control.value, 0);
-    if (control.dataset.lNum === 'opacity') {
-      const span = control.closest('label')?.querySelector('.opacity-val');
-      if (span) span.textContent = `${layer.opacity}%`;
-    }
-  }
-  SaveDraft();
-  renderArtPreviewOnly();
-  RefreshGalleryArtSoon();
-  if (isItems) RenderItemInspector();
-  else RenderInspector();
-}
-
-// The Design view's rows beside the card: each card art layer that applies to it, with Show and Opacity bound to
-// the layer (the same edit path as the Art layers list) and Edit to find it in that list.
-function renderCardArtFields(container, def) {
-  // While a row's control is in use (focused, or a pointer is down on it) the rows are kept, so an edit's
-  // queued gallery refresh never rebuilds the slider under the pointer or takes keyboard focus away.
-  const inUse = container.contains(document.activeElement) && document.activeElement.matches('input');
-  const allLayers = state.artLayers.layers || [];
-  // Undo or a reload replaces the layer list: then the rows are rebuilt even while in use, never left on stale layers.
-  if (container.firstChild && container.dataset.cardId === def.id && container.artLayersRef === allLayers && (StudioUi.artContextHold || inUse)) return true;
-  container.dataset.cardId = def.id; container.artLayersRef = allLayers;
-  const layers = MatchingCustomLayers(def, { includeDisabled: true });
-  const list = document.createElement('div');
-  list.className = 'art-context-list';
-  if (!layers.length) {
-    list.innerHTML = '<p class="studio-muted art-context-empty">No art layers match this card.</p>';
-    container.replaceChildren(list);
-    return true;
-  }
-  list.innerHTML = layers.map((layer) => {
-    const idx = allLayers.indexOf(layer);
-    const name = layer.name || layer.id;
-    const opacity = SafeNum(layer.opacity, 100);
-    return `<div class="art-context-row${layer.enabled === false ? ' is-off' : ''}" data-layer-idx="${idx}">
-      <span class="art-context-name" title="${EscapeHtml(name)}">${EscapeHtml(name)}</span>
-      <label class="art-context-show"><input type="checkbox" data-l-enabled="${idx}" ${layer.enabled !== false ? 'checked' : ''} aria-label="${EscapeHtml(`Show ${name}`)}" /> Show</label>
-      <button type="button" class="s-btn s-btn-sm art-context-edit" data-layer-edit="${idx}" aria-label="${EscapeHtml(`Edit ${name} in the layer list`)}">Edit</button>
-      <label class="art-context-opacity"><input type="range" data-l-num="opacity" data-l-idx="${idx}" min="0" max="100" value="${EscapeHtml(opacity)}" aria-label="${EscapeHtml(`${name} opacity`)}" /><span class="opacity-val">${EscapeHtml(opacity)}%</span></label>
-    </div>`;
-  }).join('');
-  // Listeners live on this list, which every render replaces, so they never pile up on the column.
-  let historyPushed = false;
-  list.addEventListener('focusin', () => { historyPushed = false; });
-  list.addEventListener('input', (e) => {
-    const idx = Number(e.target.dataset.lIdx ?? e.target.dataset.lEnabled);
-    // Read the layer from the current state at edit time, not from the list these rows were built from.
-    const layer = (state.artLayers.layers || [])[idx];
-    if (!layer) return;
-    if (!historyPushed) { PushHistory(); historyPushed = true; }
-    applyArtLayerInput(e.target, layer, false);
-    e.target.closest('.art-context-row')?.classList.toggle('is-off', layer.enabled === false);
-    mirrorArtListControls(idx, layer);
-  });
-  list.addEventListener('pointerdown', () => {
-    StudioUi.artContextHold = true;
-    window.addEventListener('pointerup', () => { StudioUi.artContextHold = false; }, { once: true });
-  });
-  list.addEventListener('change', () => { historyPushed = false; RenderCardsGrid(); });
-  list.addEventListener('click', (e) => {
-    const edit = e.target.closest('[data-layer-edit]');
-    if (edit) showArtLayerInList(Number(edit.dataset.layerEdit));
-  });
-  container.replaceChildren(list);
-  return true;
-}
-
-// The Art layers list shows an edit made beside the card without being rebuilt.
-function mirrorArtListControls(idx, layer) {
-  if (state.artTarget === 'items') return;
-  const cardEl = document.querySelector(`#art-layers-list .layer-card[data-layer-card-idx="${idx}"]`);
-  if (!cardEl) return;
-  const show = cardEl.querySelector(`[data-l-enabled="${idx}"]`);
-  if (show) show.checked = layer.enabled !== false;
-  const opacity = cardEl.querySelector('[data-l-num="opacity"]');
-  if (opacity) {
-    opacity.value = String(SafeNum(layer.opacity, 100));
-    const span = opacity.closest('label')?.querySelector('.opacity-val');
-    if (span) span.textContent = `${SafeNum(layer.opacity, 100)}%`;
-  }
-}
-
-// Edit beside the card: select that card layer in the Art layers list, open its section and bring it into view.
-function showArtLayerInList(idx) {
-  ShowGallery(GalleryKind.Cards);
-  setActiveArtLayerIdx(idx);
-  RenderArtTab();
-  const cardEl = document.querySelector(`#art-layers-list .layer-card[data-layer-card-idx="${idx}"]`);
-  if (!cardEl) return;
-  const section = cardEl.closest('details');
-  if (section && !section.open) section.open = true;
-  cardEl.scrollIntoView({ block: 'center' });
-  cardEl.querySelector('[data-l-field="name"]')?.focus({ preventScroll: true });
-}
-
-function renderArtPreviewOnly()
-{
-  const pickerSelect = document.getElementById(ART_PREVIEW_SELECT_ID);
-  const host = document.getElementById(ART_LIVE_PREVIEW_ID);
-  const kind = ToGalleryKind(state.artTarget);
-  const entity = FindGalleryEntity(
-    state,
-    kind,
-    pickerSelect.value,
-  );
-  if (!entity)
-  {
-    host.replaceChildren();
-    return;
-  }
-  GalleryView[kind].renderPreview(entity, host);
-}
-
-// The Design picker follows the gallery's active card or item.
-function renderArtPicker()
-{
-  const pickerSelect = document.getElementById(ART_PREVIEW_SELECT_ID);
-  pickerSelect.innerHTML = '';
-  const pickerKind = ToGalleryKind(state.artTarget);
-  const pickerEntities = GalleryEntity[pickerKind];
-  const options = pickerEntities.list(state).map((entity) => [
-    pickerEntities.idOf(entity),
-    GalleryView[pickerKind].optionLabel(entity),
-  ]);
-  const activeId = activeEntities.get(pickerKind);
-  if (!activeId)
-  {
-    const placeholder = NoActiveEntityOption[pickerKind];
-    pickerSelect.appendChild(new Option(placeholder, NO_ENTITY_OPTION_VALUE));
-  }
-  for (const [value, text] of options)
-  {
-    pickerSelect.appendChild(new Option(text, value));
-  }
-  pickerSelect.value = activeId || NO_ENTITY_OPTION_VALUE;
-}
-
-export function RenderArtTab() {
-  const list = document.getElementById('art-layers-list');
-  const assets = Object.values(reviewedCardArtCatalog.assets || {});
-  document.getElementById('asset-count').textContent = String(assets.length);
-  const isItems = state.artTarget === 'items';
-
-  document.getElementById('btn-art-target-cards')?.classList.toggle('is-active', !isItems);
-  document.getElementById('btn-art-target-items')?.classList.toggle('is-active', isItems);
-  const desc = document.getElementById('art-layers-desc');
-  if (desc) {
-    desc.textContent = isItems
-      ? 'Configure layered art for weapons, armours, and relics (content/source/itemArtLayers.json). Match by trait, element, poise, weapon type, armour group, rarity, or default, and combine approved cutout PNGs with SVG motifs.'
-      : 'Assign PNG assets to card components, set priority match rules (tag, school, status, type, or default), reorder Z-index layers, and adjust position, scale, opacity, and blend mode. Changes reflect live on the selected card and gallery.';
-  }
-
-  renderArtPicker();
-  renderArtPreviewOnly();
-
-  const layersObj = activeArtLayersObj();
-  const layers = layersObj.layers || [];
-  if (activeArtLayerIdx() >= layers.length) setActiveArtLayerIdx(Math.max(0, layers.length - 1));
-  const selIdx = activeArtLayerIdx();
-
-  list.innerHTML = '';
-  layers.forEach((layer, idx) => {
-    const el = document.createElement('div');
-    el.className = 'layer-card' + (idx === selIdx ? ' is-selected' : '');
-    el.dataset.layerCardIdx = String(idx);
-    const matchOptions = isItems
-      ? [
-        ['trait', 'Trait / Mod'],
-        ['element', 'Element'],
-        ['poise', 'Poise Rule'],
-        ['gearType', 'Weapon Type'],
-        ['armourGroup', 'Armour Group'],
-        ['rarity', 'Rarity'],
-        ['tag', 'Tag'],
-        ['default', 'Always (Default)'],
-      ]
-      : [
-        ['tag', 'Tag'],
-        ['status', 'Status'],
-        ['type', 'Card Type'],
-        ['default', 'Always (Default)'],
-      ];
-    const modeOptions = isItems
-      ? [['under', 'Behind item (aura)'], ['stack', 'On top (sigil)']]
-      : [['stack', 'Stack on top'], ['replace', 'Replace slot']];
-    const kindsHtml = isItems
-      ? `<div class="layer-kind-checks" style="grid-column: span 2;"><span>Applies to:</span>${['weapon', 'armour', 'relic'].map((k) => `<label class="studio-check"><input type="checkbox" data-l-kind="${k}" data-l-idx="${idx}" ${(layer.entityKinds || ['weapon', 'armour', 'relic']).includes(k) ? 'checked' : ''} /> ${k}</label>`).join('')}</div>`
-      : '';
-    const extraItemFields = isItems
-      ? `
-        <label>SVG Motif
-          <select data-l-field="motif" data-l-idx="${idx}">
-            ${ITEM_MOTIF_OPTIONS.map((m) => `<option value="${EscapeHtml(m)}" ${(layer.motif || '') === m ? 'selected' : ''}>${m || '(none)'}</option>`).join('')}
-          </select>
-        </label>
-        <label>Tint Color <input type="text" data-l-field="color" data-l-idx="${idx}" value="${EscapeHtml(layer.color || '#c9a227')}" placeholder="#c9a227" /></label>
-        <label>Glow Color <input type="text" data-l-field="glow" data-l-idx="${idx}" value="${EscapeHtml(layer.glow || '')}" placeholder="optional #hex" /></label>`
-      : '';
-    el.innerHTML = `
-      <div class="layer-card-head">
-        <strong>#${idx + 1} · ${EscapeHtml(layer.name || layer.id)}</strong>
-        <div>
-          <label class="studio-toggle"><input type="checkbox" data-l-enabled="${idx}" ${layer.enabled !== false ? 'checked' : ''} /> On</label>
-          <button class="s-btn s-btn-sm" data-l-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-          <button class="s-btn s-btn-sm" data-l-down="${idx}" ${idx === layers.length - 1 ? 'disabled' : ''}>↓</button>
-          <button class="s-btn s-btn-sm s-btn-warn" data-l-del="${idx}">×</button>
-        </div>
-      </div>
-      <div class="layer-grid">
-        ${kindsHtml}
-        <label>Name <input type="text" data-l-field="name" data-l-idx="${idx}" value="${EscapeHtml(layer.name)}" /></label>
-        <label>Match Rule
-          <select data-l-field="matchKind" data-l-idx="${idx}">
-            ${matchOptions.map(([val, lbl]) => `<option value="${val}" ${layer.matchKind === val ? 'selected' : ''}>${lbl}</option>`).join('')}
-          </select>
-        </label>
-        <label>Match Value <input type="text" data-l-field="matchValue" data-l-idx="${idx}" value="${EscapeHtml(layer.matchValue)}" placeholder="${isItems ? 'e.g. hitBurn,statPoise or weaponPoise>=3' : 'e.g. school:fire'}" /></label>
-        <label>PNG Asset ID <input type="text" data-l-field="assetId" data-l-idx="${idx}" value="${EscapeHtml(layer.assetId)}" placeholder="click thumbnail →" /></label>
-        <label>Mode
-          <select data-l-field="mode" data-l-idx="${idx}">
-            ${modeOptions.map(([val, lbl]) => `<option value="${val}" ${layer.mode === val ? 'selected' : ''}>${lbl}</option>`).join('')}
-          </select>
-        </label>
-        <label>Blend Mode
-          <select data-l-field="blendMode" data-l-idx="${idx}">
-            ${['normal', 'screen', 'multiply', 'overlay', 'color'].map((m) => `<option value="${m}" ${layer.blendMode === m ? 'selected' : ''}>${m}</option>`).join('')}
-          </select>
-        </label>
-        ${extraItemFields}
-        <label>X % <input type="number" data-l-num="x" data-l-idx="${idx}" min="0" max="100" value="${EscapeHtml(SafeNum(layer.x, 50))}" /></label>
-        <label>Y % <input type="number" data-l-num="y" data-l-idx="${idx}" min="0" max="100" value="${EscapeHtml(SafeNum(layer.y, 50))}" /></label>
-        <label>Scale % <input type="number" data-l-num="scale" data-l-idx="${idx}" min="10" max="150" value="${EscapeHtml(SafeNum(layer.scale, 80))}" /></label>
-        <label>Z-Index <input type="number" data-l-num="zIndex" data-l-idx="${idx}" value="${EscapeHtml(SafeNum(layer.zIndex, 1))}" /></label>
-        <label style="grid-column: span 2;"><span style="white-space:nowrap;">Opacity (<span class="opacity-val">${EscapeHtml(SafeNum(layer.opacity, 100))}%</span>)</span><input type="range" data-l-num="opacity" data-l-idx="${idx}" min="0" max="100" value="${EscapeHtml(SafeNum(layer.opacity, 100))}" /></label>
-      </div>`;
-    list.appendChild(el);
-  });
-
-  // Asset gallery
-  const aq = document.getElementById('asset-search').value.trim().toLowerCase();
-  const gal = document.getElementById('asset-gallery');
-  gal.innerHTML = '';
-  for (const a of assets.filter((x) => !aq || `${x.id} ${x.name}`.toLowerCase().includes(aq)).slice(0, 60)) {
-    const t = document.createElement('div');
-    t.className = 'asset-thumb';
-    t.title = `${a.id} — ${a.name} (click to assign to selected layer #${selIdx + 1})`;
-    t.innerHTML = `<img src="${EscapeHtml(a.path)}" loading="lazy" alt="" /><div title="${EscapeHtml(a.id)}">${EscapeHtml(a.id)}</div>`;
-    t.addEventListener('click', () => {
-      const targetLayer = layers[activeArtLayerIdx()] || layers[0];
-      if (!targetLayer) return;
-      PushHistory();
-      targetLayer.assetId = a.id;
-      SaveDraft();
-      RenderArtTab();
-      if (isItems) { RenderItemsGrid(); RenderItemInspector(); }
-      else { RenderCardsGrid(); RenderInspector(); }
-      Toast(`Assigned ${a.id} to layer #${activeArtLayerIdx() + 1}`);
-    });
-    gal.appendChild(t);
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -2114,13 +1804,13 @@ function wireEvents() {
   });
   document.getElementById('btn-add-layer').addEventListener('click', () => {
     PushHistory();
-    const layers = activeArtLayersObj().layers;
+    const layers = ActiveArtLayersObj().layers;
     if (state.artTarget === 'items') {
       layers.push({ id: `item-layer-${Date.now().toString(36)}`, name: 'New Item Layer', enabled: true, entityKinds: ['weapon', 'armour', 'relic'], matchKind: 'trait', matchValue: 'statPoise', assetId: 'cue.unbreakable.glow', motif: '', color: '#c9a227', glow: '#c9a227', mode: 'under', blendMode: 'screen', x: 50, y: 50, scale: 100, opacity: 60, zIndex: layers.length + 1 });
     } else {
       layers.push({ id: `layer-${Date.now().toString(36)}`, name: 'New Layer', matchKind: 'default', matchValue: '', mode: 'stack', assetId: 'Z.effect.5', zIndex: layers.length + 1, x: 50, y: 50, scale: 80, opacity: 60, blendMode: 'screen', enabled: true });
     }
-    setActiveArtLayerIdx(layers.length - 1);
+    SetActiveArtLayerIdx(layers.length - 1);
     RenderArtTab();
     if (state.artTarget === 'items') { RenderItemsGrid(); RenderItemInspector(); }
     SaveDraft();
@@ -2145,18 +1835,18 @@ function wireEvents() {
     const cardEl = e.target.closest('.layer-card');
     if (cardEl && e.target.dataset.lUp === undefined && e.target.dataset.lDown === undefined && e.target.dataset.lDel === undefined) {
       const selIdx = Number(cardEl.dataset.layerCardIdx);
-      if (!Number.isNaN(selIdx) && selIdx !== activeArtLayerIdx()) {
-        setActiveArtLayerIdx(selIdx);
+      if (!Number.isNaN(selIdx) && selIdx !== ActiveArtLayerIdx()) {
+        SetActiveArtLayerIdx(selIdx);
         document.querySelectorAll('#art-layers-list .layer-card').forEach((n, i) => n.classList.toggle('is-selected', i === selIdx));
       }
       return;
     }
     const idx = Number(e.target.dataset.lUp ?? e.target.dataset.lDown ?? e.target.dataset.lDel);
     if (Number.isNaN(idx)) return;
-    const layers = activeArtLayersObj().layers;
+    const layers = ActiveArtLayersObj().layers;
     PushHistory();
-    if (e.target.dataset.lUp !== undefined && idx > 0) { [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]]; setActiveArtLayerIdx(idx - 1); }
-    if (e.target.dataset.lDown !== undefined && idx < layers.length - 1) { [layers[idx + 1], layers[idx]] = [layers[idx], layers[idx + 1]]; setActiveArtLayerIdx(idx + 1); }
+    if (e.target.dataset.lUp !== undefined && idx > 0) { [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]]; SetActiveArtLayerIdx(idx - 1); }
+    if (e.target.dataset.lDown !== undefined && idx < layers.length - 1) { [layers[idx + 1], layers[idx]] = [layers[idx], layers[idx + 1]]; SetActiveArtLayerIdx(idx + 1); }
     if (e.target.dataset.lDel !== undefined) layers.splice(idx, 1);
     RenderArtTab();
     if (state.artTarget === 'items') { RenderItemsGrid(); RenderItemInspector(); }
@@ -2169,10 +1859,10 @@ function wireEvents() {
   document.getElementById('art-layers-list').addEventListener('input', (e) => {
     const idx = Number(e.target.dataset.lIdx ?? e.target.dataset.lEnabled);
     if (Number.isNaN(idx)) return;
-    const layer = activeArtLayersObj().layers[idx];
+    const layer = ActiveArtLayersObj().layers[idx];
     if (!layer) return;
     if (!layerEditHistoryPushed) { PushHistory(); layerEditHistoryPushed = true; }
-    applyArtLayerInput(e.target, layer, state.artTarget === 'items');
+    ApplyArtLayerInput(e.target, layer, state.artTarget === 'items');
   });
   document.getElementById('art-layers-list').addEventListener('change', () => {
     layerEditHistoryPushed = false;

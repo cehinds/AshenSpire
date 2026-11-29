@@ -28,10 +28,10 @@ import {
     RenderItemInspector,
     RenderItemsGrid,
 } from './itemsGallery.js';
+import { RenderArtTab } from './artTab.js';
 import {
     IsNarrowLayout,
     OpenInspectorSheet,
-    RenderArtTab,
     ResetGalleryFilters,
     UpdateFilterCount,
     UpdateItemFilterCount,

@@ -106,10 +106,10 @@
     },
     {
       "id": "art-preview-no-first-card-fallback",
-      "inFunction": "renderArtPreviewOnly",
+      "inFunction": "RenderArtPreviewOnly",
       "pattern": "state\\.(cards|items)\\[0\\]",
       "count": 0,
-      "why": "renderArtPreviewOnly never falls back to the first entity."
+      "why": "RenderArtPreviewOnly never falls back to the first entity."
     },
     {
       "id": "undo-no-first-card-fallback",
