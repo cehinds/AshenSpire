@@ -393,8 +393,8 @@
       },
       "slow": {
         "tests/balance-doc.test.mjs": "regenerates the full 300-seed tools/balance.mjs report",
-        "tests/checker-cases-slow.test.mjs": "runs the fightsFinish checker cases, which run headless fights fleets and fights",
-        "tests/data-driven-slow.test.mjs": "runs the slow data-driven suites, whose tools/runsim.mjs fleets take minutes",
+        "tests/checker-cases-slow.test.mjs": "runs the fightsFinish checker cases, which play headless fights",
+        "tests/data-driven-slow.test.mjs": "runs the slow data-driven suites, whose headless fights take about a minute",
         "tests/runsim-report-flags.test.mjs": "spawns tools/runsim.mjs fleets for each report flag",
         "tests/simbot-decisions.test.mjs": "runs tools/measure-classes.mjs --check against runsim",
         "tests/simrun-loop.test.mjs": "runs tools/measure-classes.mjs --check against runsim"
