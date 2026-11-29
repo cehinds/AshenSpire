@@ -70,7 +70,7 @@ import { constantFormulaValue, describeFormula } from './formulas.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
 import { cardIsMagical } from './attackCardDamage.js';
 import { ChannelWeight } from './damageChannels.js';
-import { ResolveCarrierDamageType } from './carrierDamageType.js';
+import { ResolveCarrierDamageType, PrepareWieldedPieceReader } from './carrierDamageType.js';
 
 const freeze = (value) => Object.freeze(value);
 const HOSTILE_HP_LOSS = Object.freeze({
@@ -423,14 +423,14 @@ function faceAttributes(registries, rules) {
   try { return gameProfileEffectiveAttributes(registries, rules); } catch { return null; }
 }
 /** The card's combat profile with an untyped damage type resolved from the face holder's wielded armament (run or combat loadout). */
-function faceDamageProfile(def, registries, rules, canonicalProfile = combatProfileFor(def)) {
+function faceDamageProfile(def, registries, rules, canonicalProfile = combatProfileFor(def), findPiece = undefined) {
   const profile = { ...(canonicalProfile || {}), ...(def?.combatProfile || {}) };
   const loadout = rules?.loadout;
   if (!loadout || !registries) return profile;
   const classId = rules.classId ?? (Array.isArray(rules.deck) ? rules.class : rules.player?.classId);
   const carrier = { tags: def.cardTags ?? def.tags, attack: def.attack, damageSchool: def.damageSchool, sourceArmamentId: def.sourceArmamentId,
     sourceHand: def.sourceHand, combatProfile: profile };
-  try { return ResolveCarrierDamageType(carrier, registries, loadout, classId).combatProfile; } catch { return profile; }
+  try { return ResolveCarrierDamageType(carrier, registries, loadout, classId, findPiece).combatProfile; } catch { return profile; }
 }
 export function staticCardTokens(def, registries = null, rules = null) { return readStaticTokens(def, registries, rules, null); }
 // A plan supplies a read-only run context. Card identity, hand selection, gear
@@ -446,6 +446,7 @@ export function PrepareStaticCardTokenReader(registries, rules) {
     finesseRules: core2MultiHitRulesEnabled({ gameProfile: holder?.gameProfile, fixCoreRules: holder?.fixCoreRules,
       combatExpansionVersion: holder?.combatExpansionVersion ?? 2, core2ActionRulesVersion: actionVersion }),
     traditions: SpellTraditionsActive(holder),
+    findPiece: PrepareWieldedPieceReader(),
   };
   return def => readStaticTokens(def, registries, rules, prepared);
 }
@@ -471,7 +472,7 @@ function readStaticTokens(def, registries, rules, prepared) {
   const physicalMultiplier = faceEffects?.physicalDamageMultiplier;
   // Codex review on PR #2835: an untyped card takes its wielded armament's type before the split, as tacticalCarrier resolves it in combat
   // (a Herald's Arcane Spark is Arcane, half magic), so the face and the receipt cut the same physical share.
-  const faceProfile = holder ? faceDamageProfile(def, registries, rules, canonicalProfile) : (canonicalProfile || {});
+  const faceProfile = holder ? faceDamageProfile(def, registries, rules, canonicalProfile, prepared?.findPiece) : (canonicalProfile || {});
   const physicalFraction = 1 - Math.min(1, Math.max(0, magicShareOf(faceProfile) || 0));
   // Owner, 2026-11-18: a face outside combat carries the run character's always-on attribute bonus, as a normal neutral-stance hit does:
   // physical damage adds STR, a finesse hit DEX, and magic its saved tradition's attribute (legacy: max(INT, WIS)), each at its effects weight; Block adds DEX. No stance, status or enemy defence.
