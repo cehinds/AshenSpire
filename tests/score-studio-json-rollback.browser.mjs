@@ -6,6 +6,7 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { serve } from '../tools/serve.mjs';
+import { RouteStudioPatches } from './helpers/score-studio-route-patch.mjs';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const evidence = await mkdtemp(join(tmpdir(), 'score-studio-json-rollback-'));
 const server = await serve({ root: process.cwd(), port: 0, open: false, quiet: true });
@@ -14,19 +15,16 @@ const failures = [];
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   // Test-only access to actual module bindings, using the existing browser QA pattern.
-  await page.route('**/tools/score-studio/studio.js', async route => {
-    const response = await route.fetch();
-    const hook = `
+  const hook = `
       (() => {
-        const inspector = renderInspector, sync = syncAllViews, history = pushHistory;
-        let pushes = 0, fixtureIds = null;
-        pushHistory = () => { pushes++; return history(); };
+        const inspector = RenderInspector, sync = SyncAllViews;
+        let fixtureIds = null;
         globalThis.__jsonRollbackQa = {
-          capture() { return { snapshot: snapshotState(), undo: [...state.undoStack], redo: [...state.redoStack],
+          capture() { return { snapshot: SnapshotState(), undo: [...state.undoStack], redo: [...state.redoStack],
             autoText: document.getElementById('toggle-auto-text').checked, storedAutoText: localStorage.getItem(AUTO_TEXT_KEY),
             undoDisabled: document.getElementById('btn-undo').disabled, redoDisabled: document.getElementById('btn-redo').disabled }; },
           seed(undoCount, redoCount) {
-            renderInspector = inspector; syncAllViews = sync;
+            __rollbackSetRenderInspector(inspector); __rollbackSetSyncAllViews(sync);
             const ids = fixtureIds ||= [...registries.cards.ids()].filter(id => state.cards.some(card => card.id === id)).slice(0, 2);
             state.cards = ids.map((id, index) => ({ id, name: index ? 'Other manual name' : 'Before', class: 'reaver',
               type: 'skill', rarity: 'common', cost: 1, staminaCost: 1, manaCost: 0, costRule: 'fixed', icon: 'skill',
@@ -37,56 +35,70 @@ try {
             state.customClasses = []; state.customDecks = []; state.subclassCatalog = null;
             state.baselineRanks = {}; state.artLayers = { version: 1, layers: [] };
             state.itemArtLayers = { version: 1, layers: [] };
-            document.getElementById('toggle-auto-text').checked = true; writeStoredJson(AUTO_TEXT_KEY, true);
-            syncAllViews();
-            const snapshot = JSON.parse(snapshotState());
+            document.getElementById('toggle-auto-text').checked = true; WriteStoredJson(AUTO_TEXT_KEY, true);
+            SyncAllViews();
+            const snapshot = JSON.parse(SnapshotState());
             const point = name => { const copy = structuredClone(snapshot); copy.cards[0].name = name; return JSON.stringify(copy); };
             state.undoStack = Array.from({ length: undoCount }, (_, i) => point('Undo ' + i));
             state.redoStack = Array.from({ length: redoCount }, (_, i) => point('Redo ' + i));
-            updateUndoButtons(); clearTimeout(draftTimer); draftPending = false; pushes = 0;
+            UpdateUndoButtons(); clearTimeout(StudioUi.draftTimer); StudioUi.draftPending = false; globalThis.__studioHistoryPushes = 0;
             return this.capture();
           },
           apply(changes, failure = '') {
-            openCardJson(state.selectedCardId);
-            const next = JSON.parse(cardJsonDialog.querySelector('#card-json-text').value);
+            __rollbackCardJson.open(state.selectedCardId);
+            const next = JSON.parse(StudioUi.cardJsonDialog.querySelector('#card-json-text').value);
             Object.assign(next, changes);
-            cardJsonDialog.querySelector('#card-json-text').value = JSON.stringify(next);
+            StudioUi.cardJsonDialog.querySelector('#card-json-text').value = JSON.stringify(next);
             let renderFailed = false;
-            if (failure) renderInspector = () => { if (!renderFailed) { renderFailed = true; throw new Error('controlled late render failure'); } return inspector(); };
-            if (failure === 'both') syncAllViews = () => { throw new Error('controlled rollback render failure'); };
+            if (failure) __rollbackSetRenderInspector(() => { if (!renderFailed) { renderFailed = true; throw new Error('controlled late render failure'); } return inspector(); });
+            if (failure === 'both') __rollbackSetSyncAllViews(() => { throw new Error('controlled rollback render failure'); });
             let escaped = null;
-            try { applyCardJson(); } catch (error) { escaped = error.message; }
-            finally { renderInspector = inspector; syncAllViews = sync; }
-            const result = { ...this.capture(), pushes, escaped, error: cardJsonDialog.querySelector('#card-json-error').textContent,
-              dialogOpen: cardJsonDialog.open, card: structuredClone(state.cards[0]) };
-            if (cardJsonDialog.open) cardJsonDialog.close();
+            try { __rollbackCardJson.apply(); } catch (error) { escaped = error.message; }
+            finally { __rollbackSetRenderInspector(inspector); __rollbackSetSyncAllViews(sync); }
+            const result = { ...this.capture(), pushes: globalThis.__studioHistoryPushes, escaped, error: StudioUi.cardJsonDialog.querySelector('#card-json-error').textContent,
+              dialogOpen: StudioUi.cardJsonDialog.open, card: structuredClone(state.cards[0]) };
+            if (StudioUi.cardJsonDialog.open) StudioUi.cardJsonDialog.close();
             return result;
           },
           showInvalid() {
-            openCardJson(state.selectedCardId);
-            const next = JSON.parse(cardJsonDialog.querySelector('#card-json-text').value);
+            __rollbackCardJson.open(state.selectedCardId);
+            const next = JSON.parse(StudioUi.cardJsonDialog.querySelector('#card-json-text').value);
             next.textTemplate = {};
-            cardJsonDialog.querySelector('#card-json-text').value = JSON.stringify(next, null, 2);
-            applyCardJson();
-            return { ...this.capture(), error: cardJsonDialog.querySelector('#card-json-error').textContent };
+            StudioUi.cardJsonDialog.querySelector('#card-json-text').value = JSON.stringify(next, null, 2);
+            __rollbackCardJson.apply();
+            return { ...this.capture(), error: StudioUi.cardJsonDialog.querySelector('#card-json-error').textContent };
           },
           custom() {
             const def = { ...state.cards[0], id: 'custom.json-rollback', _custom: true };
             state.cards = [def]; state.selectedCardId = def.id;
-            const score = inGameScore(def), menu = cardMenuActions();
-            renderInspector();
+            const score = __rollbackInGameScore(def), menu = CardMenuActions();
+            RenderInspector();
             return { score, reset: menu.find(row => row.label === 'Reset to default').enabled,
               summary: document.getElementById('inspector-score-summary').textContent };
           },
           existing() {
-            const def = state.cards[0], score = inGameScore(def), menu = cardMenuActions();
+            const def = state.cards[0], score = __rollbackInGameScore(def), menu = CardMenuActions();
             return { score, reset: menu.find(row => row.label === 'Reset to default').enabled };
           },
         };
       })();
     `;
-    await route.fulfill({ response, body: (await response.text()) + hook });
-  });
+  // Outside their own modules these renderers are imports, so the hook swaps them where they live.
+  const inspectorSetter = 'globalThis.__rollbackSetRenderInspector = replacement => { RenderInspector = replacement; };';
+  const inGameScore = 'globalThis.__rollbackInGameScore = InGameScore;';
+  const syncSetter = 'globalThis.__rollbackSetSyncAllViews = replacement => { SyncAllViews = replacement; };';
+  const cardJson = 'globalThis.__rollbackCardJson = { open: OpenCardJson, apply: ApplyCardJson };';
+  // Counts every undo point, wherever PushHistory is called from.
+  const countPushes = 'globalThis.__studioHistoryPushes = (globalThis.__studioHistoryPushes || 0) + 1;';
+  const pushHistoryStart = 'export function PushHistory()\n{\n';
+  await RouteStudioPatches(page, [
+    { find: '\nboot()\n', append: hook },
+    { find: 'export function RenderInspector()', append: inspectorSetter },
+    { find: 'export function SyncAllViews()', append: syncSetter },
+    { find: 'export function InGameScore(def)', append: inGameScore },
+    { find: 'export function ApplyCardJson()', append: cardJson },
+    { find: pushHistoryStart, replace: pushHistoryStart + countPushes + '\n' },
+  ]);
   await page.goto(server.url + 'tools/score-studio/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => globalThis.__jsonRollbackQa && document.querySelectorAll('.studio-card-tile').length > 0, null, { timeout: 120000 });
   const run = async (name, fn) => {

@@ -17,12 +17,21 @@ import {
     FeatureCoreStatusParts,
     TurnStartStackLosses,
 } from '../src/model/features/featureValues.js';
+import { contentBundle } from '../src/content/index.js';
+import { createRegistries } from '../src/model/registries.js';
+import { decayAtTurnStart } from '../src/engine/statuses.js';
+import { statusLifecycleText } from '../src/ui/statusLifecycle.js';
+import { FillTemplate } from '../src/model/textTemplate.js';
 
 const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
 const MECHANICS_DIR = fileURLToPath(new URL('../engine/mechanics/', import.meta.url));
 const MODIFIER_FAMILY = 'modifiers';
 const PORTABLE = 'portable';
 const CORE_EXPANSION_VERSION = 2;
+const SHARED_DECAY_AMOUNT = 2;
+const CUSTOM_MULTIPLIER = 0.6;
+const EXTRA_STACKS = 2;
+const FIRST_TURN = 1;
 const loaded = LoadFeatureCatalog(SOURCE_DIR);
 const catalog = loaded.catalog;
 
@@ -124,22 +133,32 @@ test('modifier rules read as plain sentences with quantity words', () =>
 test('Core wording comes from a coreStatus part, and only a feature with one is reworded', () =>
 {
     const parts = FeatureCoreStatusParts(catalog);
-    const weak = catalog.features.weak;
-    assert.match(parts.get('weak').tooltip, new RegExp(`×${weak.values.attackRatingMult} `));
+    assert.match(parts.get('weak').tooltip, /×\{rules\.statuses\.weakARMultiplier\} /);
     assert.ok(!parts.has('strength'));
 });
 
-test('a turn-start loss in the wording is the loss the rule takes', () =>
+// The Core wording names the run's own rules, so a custom fight says what it plays.
+test('Core wording fills its multiplier and loss from the run rules', () =>
 {
+    const rules = structuredClone(fixCoreMechanics);
+    rules.statuses.decayAmount = SHARED_DECAY_AMOUNT;
+    rules.statuses.weakARMultiplier = CUSTOM_MULTIPLIER;
+    rules.statuses.vulnerabilityMultiplier = CUSTOM_MULTIPLIER;
+    const ctx = {
+        combatExpansionVersion: CORE_EXPANSION_VERSION,
+        fixCoreRules: rules,
+    };
+    const rows = ReadComposedSource(SOURCE_DIR, 'statuses.json');
     for (const id of [
         'weak',
         'vulnerable',
     ])
     {
-        const feature = catalog.features[id];
-        const loss = TurnStartStackLosses(catalog).get(id);
-        assert.equal(loss, feature.values.turnStartLoss);
-        assert.match(feature.parts.coreStatus.tooltip, new RegExp(`Lose ${loss} stack`));
+        const row = rows.find(entry => entry.id === id);
+        const tooltip = fixCoreStatusDefinition(ctx, id, row).tooltip;
+        assert.match(tooltip, new RegExp(`×${CUSTOM_MULTIPLIER} while active`), id);
+        assert.match(tooltip, new RegExp(`Lose ${SHARED_DECAY_AMOUNT} stack`), id);
+        assert.doesNotMatch(tooltip, /\{/, id);
     }
 });
 
@@ -154,8 +173,76 @@ test('Core wording in a fight follows the coreStatus parts', () =>
     const rowOf = id => rows.find(row => row.id === id);
     const weak = fixCoreStatusDefinition(ctx, 'weak', rowOf('weak'));
     const strength = fixCoreStatusDefinition(ctx, 'strength', rowOf('strength'));
-    assert.equal(weak.tooltip, catalog.features.weak.parts.coreStatus.tooltip);
+    const template = catalog.features.weak.parts.coreStatus.tooltip;
+    assert.equal(weak.tooltip, FillTemplate(template, { rules: fixCoreMechanics }));
     assert.equal(weak.description, weak.tooltip);
     assert.equal(strength.tooltip, rowOf('strength').tooltip);
     assert.equal(strength.description, undefined);
+});
+
+// A Core fight holding one entity, enough for the owner's turn-start loss.
+function turnStartFight(statuses)
+{
+    const ctx = {
+        combatExpansionVersion: CORE_EXPANSION_VERSION,
+        fixCoreRules: structuredClone(fixCoreMechanics),
+        registries: createRegistries(contentBundle),
+        turn: FIRST_TURN,
+        emit()
+        {
+        },
+        enqueue()
+        {
+        },
+    };
+    const entity = {
+        id: 'owner',
+        kind: 'player',
+        alive: true,
+        statuses,
+    };
+    decayAtTurnStart(ctx, entity);
+    return entity.statuses;
+}
+
+test('Precision loses the stacks its own feature value names, and play takes that many', () =>
+{
+    const loss = TurnStartStackLosses(catalog).get('precision');
+    assert.equal(loss, catalog.features.precision.values.turnStartLoss);
+    assert.equal(TurnStartStackLosses().get('precision'), loss);
+    const statuses = turnStartFight({
+        precision: {
+            stacks: loss + EXTRA_STACKS,
+        },
+    });
+    assert.equal(statuses.precision.stacks, EXTRA_STACKS);
+});
+
+test('Persistent stacks stay through the turn-start loss of any status', () =>
+{
+    const statuses = turnStartFight({
+        precision: {
+            stacks: EXTRA_STACKS + 1,
+            persistentStacks: EXTRA_STACKS,
+        },
+        weak: {
+            stacks: EXTRA_STACKS,
+            persistentStacks: EXTRA_STACKS,
+        },
+    });
+    assert.equal(statuses.precision.stacks, EXTRA_STACKS);
+    assert.equal(statuses.weak.stacks, EXTRA_STACKS);
+});
+
+test('the lifecycle wording names the run decay amount for a shared-clock status', () =>
+{
+    const rules = structuredClone(fixCoreMechanics);
+    rules.statuses.decayAmount = SHARED_DECAY_AMOUNT;
+    const context = {
+        combatExpansionVersion: CORE_EXPANSION_VERSION,
+        fixCoreRules: rules,
+    };
+    const weak = createRegistries(contentBundle).statuses.get('weak');
+    const text = statusLifecycleText(weak, context);
+    assert.match(text, new RegExp(`decreases by ${SHARED_DECAY_AMOUNT} at the start`));
 });
