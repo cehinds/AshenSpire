@@ -1,0 +1,47 @@
+{
+  "$note": "Score Studio's keyboard shortcuts, read by studio/shortcuts.js. Escape closes an open menu, else the narrow-screen inspector sheet. Each chord needs Ctrl (or Cmd) and matches key (lower case), plus shift or alt when given; the first chord that matches runs. A chord without inTextEntry leaves text fields to the browser, so typing there undoes natively.",
+  "escape": {
+    "$note": "Escape: an open menu closes first; the inspector sheet closes only when no dialog is open.",
+    "key": "Escape",
+    "openDialogSelector": "dialog[open]"
+  },
+  "chords": [
+    {
+      "$note": "Ctrl+S saves from anywhere, a text field included, and never opens the browser's Save page dialog. A shown content editor saves itself instead.",
+      "key": "s",
+      "alt": false,
+      "inTextEntry": true,
+      "action": "save",
+      "contentPanelId": "tab-content"
+    },
+    {
+      "$note": "Ctrl+Z: Undo.",
+      "key": "z",
+      "shift": false,
+      "action": "click",
+      "clickId": "btn-undo"
+    },
+    {
+      "$note": "Ctrl+Y: Redo.",
+      "key": "y",
+      "action": "click",
+      "clickId": "btn-redo"
+    },
+    {
+      "$note": "Ctrl+Shift+Z: Redo.",
+      "key": "z",
+      "shift": true,
+      "action": "click",
+      "clickId": "btn-redo"
+    }
+  ],
+  "textEntryInputTypes": [
+    "text",
+    "search",
+    "number",
+    "email",
+    "url",
+    "tel",
+    "password"
+  ]
+}

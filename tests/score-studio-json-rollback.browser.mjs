@@ -92,7 +92,7 @@ try {
   const countPushes = 'globalThis.__studioHistoryPushes = (globalThis.__studioHistoryPushes || 0) + 1;';
   const pushHistoryStart = 'export function PushHistory()\n{\n';
   await RouteStudioPatches(page, [
-    { find: '\nboot()\n', append: hook },
+    { find: '\nBootStudio();\n', append: hook },
     { find: 'export function RenderInspector()', append: inspectorSetter },
     { find: 'export function SyncAllViews()', append: syncSetter },
     { find: 'export function InGameScore(def)', append: inGameScore },

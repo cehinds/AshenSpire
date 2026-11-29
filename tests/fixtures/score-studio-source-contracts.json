@@ -103,7 +103,8 @@
       "count": 0,
       "why": "The item inspector never falls back to the first entity.",
       "inModules": [
-        "itemsGallery.js"
+        "itemsGallery.js",
+        "itemInspector.js"
       ]
     },
     {
