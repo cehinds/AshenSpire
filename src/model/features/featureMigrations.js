@@ -1,5 +1,5 @@
-// Upgrades the fighters of a saved fight when a feature's saved model changed: each feature
-// lists steps from one modelVersion to the next, and a step is a list of ops on fighter paths.
+// Upgrades a saved fight when a feature's saved model changed: each feature lists steps from
+// one modelVersion to the next, and a step is a list of ops on its scope's paths.
 import { FillTemplate } from '../textTemplate.js';
 import { MigrationProblemCodes } from './featureMigrationCodes.js';
 import { MigrationOpHandler, MigrationOpParamProblems, OwnLookUp } from './featureMigrationOps.js';
@@ -7,6 +7,7 @@ import { MigrationOpHandler, MigrationOpParamProblems, OwnLookUp } from './featu
 const BASE_MODEL_VERSION = 1;
 const VERSIONS_KEY = 'featureModelVersions';
 const OP_KEY = 'op';
+const SCOPE_KEY = 'scope';
 const MODEL_VERSION_KEY = 'modelVersion';
 const SNAPSHOT_HOLDERS = Object.freeze([
     'combatEntered',
@@ -18,6 +19,12 @@ const PATH_PARAMS = Object.freeze([
     'from',
     'to',
 ]);
+
+// What each scope's paths start at; features.json names the scopes a step may use.
+const SCOPE_TARGETS = Object.freeze({
+    fighter: savedFighters,
+    fight: savedSnapshots,
+});
 
 const VALUE_CHECKS = Object.freeze({
     integer: value => Number.isInteger(value),
@@ -116,22 +123,70 @@ function newerTokens(newer)
     };
 }
 
+function savedSnapshots(run)
+{
+    return SNAPSHOT_HOLDERS
+        .map(key => run[key]?.snapshot)
+        .filter(isPlainObject);
+}
+
 function savedFighters(run)
 {
     const fighters = [];
-    for (const key of SNAPSHOT_HOLDERS)
+    for (const snapshot of savedSnapshots(run))
     {
-        const snapshot = run[key]?.snapshot;
-        if (!snapshot)
-        {
-            continue;
-        }
         const enemies = Array.isArray(snapshot.enemies)
             ? snapshot.enemies
             : [];
         fighters.push(snapshot.player, ...enemies);
     }
     return fighters.filter(isPlainObject);
+}
+
+function defaultScope(parent)
+{
+    return parent?.migrations?.defaultScope;
+}
+
+// A step's scope, or features.json's default when it names none.
+function stepScope(step, parent)
+{
+    return Object.hasOwn(step, SCOPE_KEY)
+        ? step[SCOPE_KEY]
+        : defaultScope(parent);
+}
+
+function isKnownScope(scope, parent)
+{
+    const scopes = parent?.migrations?.scopes;
+    return Array.isArray(scopes)
+        && scopes.includes(scope)
+        && Object.hasOwn(SCOPE_TARGETS, scope);
+}
+
+function scopeProblems(
+    feature,
+    step,
+    index,
+    parent,
+)
+{
+    const scope = stepScope(step, parent);
+    if (isKnownScope(scope, parent))
+    {
+        return [];
+    }
+    const tokens = {
+        scope,
+    };
+    return [
+        problem(
+            feature.id,
+            `migrations.${index}.${SCOPE_KEY}`,
+            MigrationProblemCodes.unknownMigrationScope,
+            tokens,
+        ),
+    ];
 }
 
 function versionProblems(
@@ -182,11 +237,19 @@ function stepProblems(
     parent,
 )
 {
-    const problems = versionProblems(
-        feature,
-        step,
-        index,
-    );
+    const problems = [
+        ...versionProblems(
+            feature,
+            step,
+            index,
+        ),
+        ...scopeProblems(
+            feature,
+            step,
+            index,
+            parent,
+        ),
+    ];
     for (const [opIndex, op] of (step.ops ?? []).entries())
     {
         const opPath = `migrations.${index}.ops.${opIndex}`;
@@ -295,13 +358,29 @@ function throwRefusal(context, refusal)
     );
 }
 
+// The objects a step's paths start at, or a refusal for a scope this build does not have.
+function stepTargets(context, step)
+{
+    const { catalog, run } = context;
+    const scope = stepScope(step, catalog.parent);
+    if (!isKnownScope(scope, catalog.parent))
+    {
+        const tokens = {
+            scope,
+        };
+        throw migrationError(
+            catalog,
+            MigrationProblemCodes.unknownMigrationScope,
+            tokens,
+        );
+    }
+    return SCOPE_TARGETS[scope](run);
+}
+
 function applyStep(context, step)
 {
-    const {
-        catalog,
-        feature,
-        fighters,
-    } = context;
+    const { catalog, feature } = context;
+    const targets = stepTargets(context, step);
     for (const op of step.ops ?? [])
     {
         const handler = MigrationOpHandler(op);
@@ -317,9 +396,9 @@ function applyStep(context, step)
             );
         }
         const filled = filledOp(feature, op);
-        for (const fighter of fighters)
+        for (const target of targets)
         {
-            throwRefusal(context, handler(fighter, filled));
+            throwRefusal(context, handler(target, filled));
         }
     }
 }
@@ -519,7 +598,7 @@ export function NewerFeatureModelVersionText(catalog, newer)
     );
 }
 
-// Steps every saved fight fighter up to the catalog's model versions; the list of upgrades applied.
+// Steps every saved fight up to the catalog's model versions; the list of upgrades applied.
 export function MigrateRunFeatures(run, catalog)
 {
     const saved = savedVersions(run, catalog);
@@ -539,6 +618,7 @@ export function MigrateRunFeatures(run, catalog)
         const context = {
             catalog,
             feature,
+            run,
             fighters,
         };
         stepFeature(context, from);
