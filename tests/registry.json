@@ -1090,6 +1090,14 @@
       }
     }
   },
+  "shadowSuites": {
+    "$note": "Template versions of legacy suites (docs/DATA-DRIVEN-TEMPLATES.md). No lane runs them; tests/checker-parity.test.mjs runs each beside its shadowOf suite. A shadow takes lane, on and configs from that suite, and its criteria when it gives none.",
+    "generatedFilesCurrentTemplate": {
+      "$note": "generatedFilesCurrent as a commandSucceeds template, reading the same command list.",
+      "shadowOf": "generatedFilesCurrent",
+      "template": "commandSucceeds"
+    }
+  },
   "files": {
     "docs/tag-model/tools/bands.test.mjs": {
       "category": "rewards",
@@ -4573,6 +4581,16 @@
       "$note": "each data-driven checker passes its good case and reports its",
       "on": true,
       "tests": {}
+    },
+    "tests/checker-parity.test.mjs": {
+      "category": "tooling",
+      "$note": "each shadow template suite gives what its legacy checker gives.",
+      "on": true,
+      "tests": {
+        "${id} gives the same items as ${shadow.shadowOf}": true,
+        "${id} has checker cases to compare": true,
+        "${id} fails the same items for case: ${checkerCase.name}": true
+      }
     },
     "tests/checker-runner.test.mjs": {
       "category": "tooling",

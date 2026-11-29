@@ -64,7 +64,9 @@
     "tests/checker-templates.test.mjs",
     "tests/checkers/suiteRules.mjs",
     "tests/checkers/suites.mjs",
-    "tests/checkers/templateRules.mjs"
+    "tests/checkers/templateRules.mjs",
+    "tests/checkers/shadows.mjs",
+    "tests/checker-parity.test.mjs"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
