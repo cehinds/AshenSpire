@@ -75,6 +75,8 @@ const FOLDER_SECTION = {
 };
 const JSON_INDENT = 2;
 const MECHANICS_TEMPLATE = 'mechanicsFolder';
+const RULES_PATH = 'rules';
+const INPUT_EVENT = 'input';
 
 function storeWith(files)
 {
@@ -514,4 +516,37 @@ test('every Mechanics family section is the template plus its own id, label and 
         const extraKeys = Object.keys(section).filter((key) => !(key in template));
         assert.deepEqual(extraKeys.sort(), [...ownKeys].sort(), section.id);
     }
+});
+
+test('a rule number takes a {derived.x} token of the entry as well as {values.x}', () =>
+{
+    const fireVulnerable = readRepoJson(`${FEATURES_FOLDER}/modifiers/fireVulnerable.json`);
+    const numberField = RULES_FIELD.paramInputs.number;
+    const [derivedKey] = Object.keys(fireVulnerable.derived);
+    const [valueKey] = Object.keys(fireVulnerable.values);
+    const derivedToken = `{derived.${derivedKey}}`;
+    const valueToken = `{values.${valueKey}}`;
+    const unknownToken = `{derived.${derivedKey}${derivedKey}}`;
+    withRenderers((renderers) =>
+    {
+        const { changes, context } = renderContext(fireVulnerable, RULES_PATH);
+        context.options = (source) => SourceOptions(source, {
+            store: null,
+            sections: [],
+            entryValue: fireVulnerable,
+        });
+        const input = renderers[numberField.type].Control(numberField, derivedToken, context);
+        assert.deepEqual(context.problems.At(RULES_PATH), []);
+        input.value = valueToken;
+        input.dispatchEvent(new Event(INPUT_EVENT));
+        input.value = derivedToken;
+        input.dispatchEvent(new Event(INPUT_EVENT));
+        input.value = unknownToken;
+        input.dispatchEvent(new Event(INPUT_EVENT));
+        assert.deepEqual(changes, [
+            valueToken,
+            derivedToken,
+        ]);
+        assert.equal(context.problems.At(RULES_PATH).length, 1);
+    });
 });

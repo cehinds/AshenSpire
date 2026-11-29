@@ -24,6 +24,8 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `{ "entry": "values" }`: keys or ids inside the entry being edited, read fresh each draw.
 - `prefix` and `suffix` wrap every option.
   - `{ "entry": "values", "prefix": "{values.", "suffix": "}" }` gives `{values.damage}`.
+- `{ "any": [source, source] }`: every member's options in order, once each (rule numbers list
+  `{values.x}` and `{derived.x}`).
 - Code: `SourceOptions(source, { store, sections, entryValue })` in `optionSource.js`.
 
 ### Field types

@@ -115,9 +115,18 @@
             "number": {
               "type": "numberOrToken",
               "tokens": {
-                "entry": "values",
-                "prefix": "{values.",
-                "suffix": "}"
+                "any": [
+                  {
+                    "entry": "values",
+                    "prefix": "{values.",
+                    "suffix": "}"
+                  },
+                  {
+                    "entry": "derived",
+                    "prefix": "{derived.",
+                    "suffix": "}"
+                  }
+                ]
               }
             },
             "featureId": {
