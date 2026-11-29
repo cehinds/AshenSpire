@@ -13283,6 +13283,19 @@
         "late errors from a replaced thumbnail cannot consume the next live artwork fallback": true
       }
     },
+    "tests/merchant-shrine-spacing.test.mjs": {
+      "category": "rewards",
+      "$note": "Merchant and Shrine spacing (playtest 2026-11-28): panels are as tall as their content, the",
+      "on": true,
+      "tests": {
+        "merchant row height with no slack matches the old five-row rule": true,
+        "a shrunken frame keeps the rows it had at full height": true,
+        "shelf CSS spacing comes from the same config as the row height": true,
+        "merchantRows carries a $note in source that never reaches the game": true,
+        "failed scene and portrait art hide their figure": true,
+        "merchant and shrine panels size to content and keep the status on the title line": true
+      }
+    },
     "tests/midcombat-reload.test.mjs": {
       "category": "combat",
       "$note": "SPEC §9 M2 — \"reload restores exactly\" and \"abandoning mid-combat restarts",

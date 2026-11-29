@@ -17,6 +17,7 @@ import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch, previewCard } from '../src/engine/combat.js';
 import { ChangeAttribute } from '../src/engine/liveStats.js';
+import { fixCoreRules } from '../src/model/fixCoreRulesCache.js';
 import { applyStatus } from '../src/engine/statuses.js';
 import { cardFaceLines } from '../src/model/cardFaceText.js';
 import { cardPlainText } from '../src/ui/components/card.js';
@@ -69,6 +70,9 @@ function isolateAttributeColours(world) {
   delete world.combat.fixCoreRules.stanceBenefits;
   delete world.combat.fixCoreRules.elements;
   world.combat.stanceRules = { ...world.combat.stanceRules, offensiveRating: 0 };
+  // The run face reads the same element stages as the hit, so the run drops them too.
+  const { elements, ...runRules } = fixCoreRules(world.run);
+  world.run.fixCoreRules = runRules;
 }
 const unitDamageProfile = (modules = {}) => Profile.resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {
   ...modules,
