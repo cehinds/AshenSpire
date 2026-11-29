@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Feature edits keep old saves loading** ([#3127](https://github.com/cehinds/AshenSpire/pull/3127), `0.7.5.283`). Editing a feature in Score Studio no longer refuses saves made before. The build stops only a change to a feature's saved data that has no migration step. Nothing changes in play.
-- **Score Studio dialog words in JSON** ([#3126](https://github.com/cehinds/AshenSpire/pull/3126), `0.7.5.283`). The words in Score Studio's dialogs come from a JSON file, so they can be reworded without code. Nothing looks different.
+- **Feature edits keep old saves loading** ([#3127](https://github.com/cehinds/AshenSpire/pull/3127), `0.7.5.285`). Editing a feature in Score Studio no longer refuses saves made before. The build stops only a change to a feature's saved data that has no migration step. Nothing changes in play.
+- **Score Studio dialog words in JSON** ([#3126](https://github.com/cehinds/AshenSpire/pull/3126), `0.7.5.285`). The words in Score Studio's dialogs come from a JSON file, so they can be reworded without code. Nothing looks different.
 - **Ward HP through a shared stack pool** ([#3125](https://github.com/cehinds/AshenSpire/pull/3125), `0.7.5.283`). Ward's HP buffer now runs through a general stack pool that reads its field, event and per-stack value from `ward.json`, so another status can use it by naming a pool. Play is unchanged.
 - **Score Studio edits modifiers** ([#3124](https://github.com/cehinds/AshenSpire/pull/3124), `0.7.5.281`). Game content has a Mechanics: Modifiers section with dropdowns for every rule. Play is unchanged.
 - **Old saves upgrade when a feature changes** ([#3111](https://github.com/cehinds/AshenSpire/pull/3111), `0.7.5.279`). When a feature's saved data changes shape, old saves step up through its JSON steps instead of being refused. Nothing changes in play.
