@@ -36,6 +36,7 @@
     "notRepoPath": "Not a repo path: {path}",
     "notEditable": "This file cannot be edited here: {path}",
     "notListable": "This folder cannot be listed here: {path}",
+    "notFolder": "A new file cannot make this folder: {path}",
     "notJson": "Not valid JSON, nothing saved: {error}",
     "noServer": "Game content needs `npm run play`. Start it and open Score Studio from it.",
     "staleFile": "{path} changed on disk since you opened it, so it was not saved. It is reloaded now; make your change again.",

@@ -1,6 +1,6 @@
 // Reads, lists and writes the owner's game JSON and CSV for the Score Studio "Game content" tab.
-import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { ApiMessage, CONTENT_API } from './content-editor-config.mjs';
 import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
 import { TextHash } from './content-editor-hash.mjs';
@@ -120,6 +120,17 @@ async function readOrEmpty(absolutePath)
     }
 }
 
+// A new file's folder is made only under an editable root; anything else is refused in words.
+async function makeEditableFolder(root, path)
+{
+    const folder = dirname(slashPath(path));
+    if (!isEditableFolder(folder))
+    {
+        throw new ContentError(CONTENT_STATUS.forbidden, ApiMessage('notFolder', { path: folder }));
+    }
+    await mkdir(resolve(root, folder), { recursive: true });
+}
+
 /** Writes `text` only when the file still hashes to `baseHash`, the text it was opened from. */
 export async function SaveContentFile(root, path, text, baseHash)
 {
@@ -132,6 +143,10 @@ export async function SaveContentFile(root, path, text, baseHash)
         {
             const message = ApiMessage('staleFile', { path: slashPath(path) });
             throw new ContentError(CONTENT_STATUS.conflict, message, true);
+        }
+        if (onDisk === NEW_FILE_TEXT)
+        {
+            await makeEditableFolder(root, path);
         }
         await writeFile(absolutePath, prepared, TEXT_ENCODING);
         return { path: slashPath(path) };

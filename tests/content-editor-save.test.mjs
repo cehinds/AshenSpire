@@ -147,6 +147,16 @@ test('a save based on empty text creates a missing file, and only then', async (
     rmSync(join(root, newPath));
 });
 
+test('a new file in a missing editable folder makes the folder', async () =>
+{
+    const folder = `${ENEMY_FOLDER}/newFolder`;
+    const newPath = `${folder}/newSheet${CONTENT_API.listExtension}`;
+    const newText = '{"id": "newSheet"}';
+    await SaveContentFile(root, newPath, newText, TextHash(''));
+    assert.equal(readFileSync(join(root, newPath), 'utf8'), `${newText}\n`);
+    rmSync(join(root, folder), { recursive: true });
+});
+
 test('a folder list shows only editable JSON and skips generated files', async () =>
 {
     assert.deepEqual(await ListContentFolder(root, ENEMY_FOLDER), [SHEET_NAME]);
