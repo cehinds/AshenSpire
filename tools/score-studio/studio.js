@@ -31,15 +31,12 @@ import { initGalleryZoom } from './galleryZoom.js';
 import { CaptureCardTilePositions, animateCardInsertion } from './addCardTile.js';
 import { InitCardTemplatesUi } from './cardTemplatesUi.js';
 import { CardFromTemplate, FreshCardId } from './cardTemplates.js';
-import {
-  RegisterStudioSaveFile,
-  StudioSaveResult,
-} from './studioSave.js';
+import { RegisterStudioSaveFile } from './studioSave.js';
 import {
   OpenContentEditor,
   SaveShownContentEditor,
 } from './contentEditor/contentEditor.js';
-import { InitStudioSaveUi, StudioSaveMenuLabel } from './studioSaveUi.js';
+import { InitStudioSaveUi } from './studioSaveUi.js';
 import {
   GalleryKind,
   Galleries,
@@ -200,14 +197,18 @@ import {
   AcceptNewRanks,
   OpenAcceptRanksDialog,
 } from './studio/scoringRanks.js';
+import {
+  AnyMenuOpen,
+  CloseMenus,
+  RefreshCommandStates,
+} from './studio/menus.js';
+import {
+  BuildStudioMenubar,
+  SaveStudioFiles,
+} from './studio/menuBuilder.js';
 
 const saveShortcutKey = 's';
 const contentPanelId = 'tab-content';
-const fileMenu = 'file';
-const fileMenuHeadingId = 'menu-file';
-const studioSaveMenuId = 'menu-studio-save';
-const studioSaveShortcutAria = 'Control+S';
-const ariaKeyShortcutsAttribute = 'aria-keyshortcuts';
 const restoredDraftText = 'Restored local draft temp copy';
 const AB_STORAGE_KEY = 'ashenspire:scoreStudioAB:v1';
 const INSPECTOR_WIDTH_KEY = 'ashenspire:studioInspectorW';
@@ -239,11 +240,6 @@ export const isLocalServer = /^(localhost|127\.0\.0\.1)$/.test(location.hostname
 
 
 const CARDS_GRID_ID = 'cards-grid';
-const TEMPLATES_SAVED_RESULTS = Object.freeze([
-  StudioSaveResult.Saved,
-  StudioSaveResult.Unchanged,
-]);
-const CARD_TEMPLATES_MENU_ID = 'menu-card-templates';
 const CARDS_TAB_SELECTOR = '.studio-tab[data-tab="cards"]';
 const PROPERTIES_VIEW = 'properties';
 const BLANK_CARD_NAME = 'New card';
@@ -267,23 +263,6 @@ function insertNewCard(build, { autoName = false, message })
   animateCardInsertion(grid, id, { before });
   SaveDraft({ autoName });
   Toast(message);
-}
-
-// File > Save and Ctrl+S. When the Save lands, the templates it sent become the saved copy.
-function saveStudioFiles()
-{
-  const sentTemplates = StudioUi.cardTemplatesUi?.workingCopy();
-  return StudioUi.studioSaveUi?.save().then(outcome => markTemplatesSaved(outcome, sentTemplates));
-}
-
-function markTemplatesSaved(outcome, sentTemplates)
-{
-  if (!TEMPLATES_SAVED_RESULTS.includes(outcome?.result))
-  {
-    return;
-  }
-  StudioUi.cardTemplatesUi?.markSaved(sentTemplates);
-  RefreshDirtyStatus();
 }
 
 // Blank: the card New has always made.
@@ -416,72 +395,6 @@ export function IsNarrowLayout()
   return window.matchMedia(NARROW_LAYOUT_QUERY).matches;
 }
 
-function menuParts(menu) {
-  const button = menu.querySelector(':scope > button[aria-controls]');
-  return { button, panel: document.getElementById(button.getAttribute('aria-controls')) };
-}
-
-export function CloseMenus(except = null) {
-  document.querySelectorAll('.studio-menu').forEach((menu) => {
-    if (menu === except || (except && menu.contains(except))) return;
-    const { button, panel } = menuParts(menu);
-    panel.hidden = true;
-    button.setAttribute('aria-expanded', 'false');
-  });
-}
-
-function anyMenuOpen() {
-  return [...document.querySelectorAll('.studio-menu-panel')].some((panel) => !panel.hidden);
-}
-
-function setupMenus() {
-  document.querySelectorAll('.studio-menu').forEach((menu) => {
-    const { button, panel } = menuParts(menu);
-    const focusable = () => [...panel.querySelectorAll('button:not(:disabled), a[href], label[tabindex], input:not([type="hidden"]), select')].filter(node => node.getClientRects().length);
-    const open = () => {
-      const opening = panel.hidden;
-      CloseMenus(menu);
-      panel.hidden = !opening;
-      button.setAttribute('aria-expanded', String(opening));
-      if (opening) { refreshCommandStates(); focusable()[0]?.focus(); }
-    };
-    button.addEventListener('click', open);
-    button.addEventListener('keydown', e => {
-      if (['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); if (panel.hidden) open(); const nodes = focusable(); (e.key === 'ArrowUp' ? nodes.at(-1) : nodes[0])?.focus(); }
-      if (['ArrowLeft', 'ArrowRight'].includes(e.key) && menu.parentElement?.id === 'studio-menubar') {
-        e.preventDefault();
-        const headings = [...document.querySelectorAll('#studio-menubar > .studio-menu > button')];
-        const i = headings.indexOf(button), next = headings[(i + (e.key === 'ArrowRight' ? 1 : headings.length - 1)) % headings.length];
-        CloseMenus(); next?.focus();
-      }
-    });
-    // Picking an action closes the menu; the path field, Load and the auto-save toggle keep it open.
-    panel.addEventListener('click', (e) => {
-      if (e.target.closest('button.menu-item, a.menu-item') && !e.target.closest('button[aria-haspopup]')) CloseMenus();
-    });
-    panel.addEventListener('keydown', e => {
-      if (e.target.closest('.studio-menu-panel') !== panel) return;
-      const nodes = focusable(), index = nodes.indexOf(document.activeElement);
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); panel.hidden = true; button.setAttribute('aria-expanded', 'false'); button.focus(); }
-      else if (isTextEntry(e.target)) return;
-      else if (e.key === 'ArrowLeft' && menu.parentElement?.id !== 'studio-menubar') { e.preventDefault(); e.stopPropagation(); panel.hidden = true; button.setAttribute('aria-expanded', 'false'); button.focus(); }
-      else if (['ArrowLeft', 'ArrowRight'].includes(e.key) && menu.parentElement?.id === 'studio-menubar') {
-        e.preventDefault(); e.stopPropagation();
-        const headings = [...document.querySelectorAll('#studio-menubar > .studio-menu > button')], i = headings.indexOf(button);
-        headings[(i + (e.key === 'ArrowRight' ? 1 : headings.length - 1)) % headings.length]?.click();
-      }
-      else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
-        e.preventDefault(); const step = e.key === 'ArrowUp' ? -1 : 1;
-        const next = e.key === 'Home' ? nodes[0] : e.key === 'End' ? nodes.at(-1) : nodes[(index + step + nodes.length) % nodes.length]; next?.focus();
-      }
-    });
-  });
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.studio-menu')) CloseMenus();
-  });
-  document.addEventListener('focusin', e => { if (!e.target.closest('.studio-menu')) CloseMenus(); });
-}
-
 export function SetCustomizationView(view) {
   document.querySelector(`.studio-tab[data-tab="${StudioUi.activeGallery}"]`).click();
   StudioUi.cardEditorDockUi?.setView(view);
@@ -490,164 +403,10 @@ export function SetCustomizationView(view) {
   if (StudioUi.cardEditorDockUi && !StudioUi.cardEditorDockUi.isDocked()) StudioUi.cardEditorDockUi.open?.();
 }
 
-function refreshCommandStates() {
-  const hasSelection = StudioUi.activeGallery === 'cards' && Boolean(StudioUi.cardSelectionUi?.selectedIds().length);
-  for (const id of ['menu-new-deck-selection', 'menu-clear-selection', 'menu-rename-selected', 'menu-remove-added', 'menu-balance-selected', 'menu-add-selected-deck', 'menu-remove-selected-deck']) {
-    const button = document.getElementById(id); if (button) button.disabled = !hasSelection;
-  }
-  const selectVisible = document.getElementById('menu-select-visible');
-  if (selectVisible) selectVisible.disabled = StudioUi.activeGallery !== 'cards' || !GetFilteredCards().length;
-  const quickBalance = document.getElementById('btn-quick-balance-cards');
-  if (quickBalance) quickBalance.title = hasSelection ? 'Rebalance power for selected cards' : 'Rebalance power for cards';
-  const quickRename = document.getElementById('btn-quick-rename-cards');
-  if (quickRename) quickRename.textContent = hasSelection ? `Generate names for ${StudioUi.cardSelectionUi.selectedIds().length} selected cards` : 'Generate names for all cards…';
-  const remove = document.getElementById('menu-remove-added');
-  if (remove && StudioUi.cardSelectionUi?.toolbar.querySelector('[data-selection-action="delete"]')?.disabled) remove.disabled = true;
-  const rename = document.getElementById('menu-rename-current');
-  if (rename) rename.textContent = StudioUi.activeGallery === 'items' ? 'Rename item…' : 'Rename card…';
-}
-
-function setupStudioMenubar() {
-  PopulateRebalanceStatusOptions();
-  const panel = name => document.getElementById(`studio-${name}-menu`);
-  const move = (name, id, label) => {
-    const node = document.getElementById(id); if (!node) return;
-    node.classList.add('menu-item'); node.classList.remove('s-btn-primary', 's-btn-icon');
-    node.setAttribute('role', 'menuitem');
-    if (label) node.textContent = label;
-    panel(name).append(node);
-  };
-  const moveLabel = (name, id) => {
-    const input = document.getElementById(id), label = input?.closest('label'); if (!label) return;
-    label.classList.add('menu-item'); label.tabIndex = 0; label.setAttribute('role', 'menuitem'); panel(name).append(label);
-    label.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); input.click(); CloseMenus(); } });
-  };
-  const group = (name, text) => { const heading = document.createElement('div'); heading.className = 'studio-menu-group-label'; heading.textContent = text; panel(name).append(heading); };
-  const command = (name, id, text, action) => { const button = document.createElement('button'); button.id = id; button.type = 'button'; button.className = 'menu-item'; button.setAttribute('role', 'menuitem'); button.textContent = text; button.addEventListener('click', action); panel(name).append(button); };
-  const click = id => () => document.getElementById(id)?.click();
-  const studioSaveLabel = isLocalServer
-    ? StudioSaveMenuLabel.Local
-    : StudioSaveMenuLabel.Web;
-  command(
-    fileMenu,
-    studioSaveMenuId,
-    studioSaveLabel,
-    () =>
-    {
-      // Focus goes back to the File heading, as Escape and the other menu commands do.
-      CloseMenus();
-      document.getElementById(fileMenuHeadingId).focus();
-      saveStudioFiles();
-    },
-  );
-  const studioSaveMenuItem = document.getElementById(studioSaveMenuId);
-  studioSaveMenuItem.setAttribute(ariaKeyShortcutsAttribute, studioSaveShortcutAria);
-  move('file', 'btn-new-card', 'New card');
-  command('file', 'menu-new-deck-selection', 'New deck from selected cards…', () => StudioUi.cardSelectionUi?.createDeckFromSelection());
-  group('file', 'Subclass catalogs');
-  command('file', 'menu-import-catalog', 'Import subclass catalog…', () => { document.getElementById('btn-subclass-lists').click(); document.getElementById('input-subclass-catalog').click(); });
-  command('file', 'menu-export-catalog', 'Export subclass catalogs…', () => { document.getElementById('btn-subclass-lists').click(); document.getElementById('btn-subclass-download').focus(); });
-  group('file', 'Studio bundles');
-  move('file', 'btn-decks-export-json', 'Download Studio bundle');
-  moveLabel('file', 'input-decks-load-json');
-  move('file', 'btn-decks-save-repo', 'Save Studio bundle to repository');
-  group('file', 'Names');
-  move('file', 'btn-save-names', 'Save names'); move('file', 'btn-save-names-as', 'Save names as…'); moveLabel('file', 'input-load-names');
-  group('file', 'Scoring settings');
-  move('file', 'btn-export-repo', 'Export scoring settings…'); move('file', 'btn-download-json', 'Download scoring JSON'); moveLabel('file', 'input-upload-json');
-  move('file', 'btn-revert', 'Revert to in-game…');
-  const advanced = document.getElementById('btn-more')?.closest('.studio-menu');
-  if (advanced) { panel('file').append(advanced); document.getElementById('btn-more').textContent = 'Advanced settings…'; document.getElementById('btn-more').classList.add('menu-item'); document.getElementById('btn-more').classList.remove('s-btn-icon'); }
-  move('edit', 'btn-undo', 'Undo'); move('edit', 'btn-redo', 'Redo');
-  command('edit', 'menu-rename-current', 'Rename card…', () => {
-    // The docked pane lives in the gallery panel; show it first when Sandbox or Effects is active.
-    document.querySelector(`.studio-tab[data-tab="${StudioUi.activeGallery}"]`)?.click();
-    if (StudioUi.activeGallery === 'items') StudioUi.cardEditorDockUi.editItem(state.selectedItemKey); else StudioUi.cardEditorDockUi.edit(state.selectedCardId);
-    const input = document.getElementById(StudioUi.activeGallery === 'items' ? 'item-edit-name' : 'edit-name'); input.focus(); input.select();
-  });
-  group('edit', 'Card selection');
-  command('edit', 'menu-select-visible', 'Select visible cards', () => StudioUi.cardSelectionUi?.selectVisible());
-  command('edit', 'menu-clear-selection', 'Clear card selection', () => StudioUi.cardSelectionUi?.clear());
-  command('edit', 'menu-rename-selected', 'Rename selected cards…', () => StudioUi.cardSelectionUi?.renameSelected());
-  command('edit', 'menu-remove-added', 'Remove selected added cards…', () => StudioUi.cardSelectionUi?.removeAdded());
-  move('edit', 'btn-rename-all', 'Generate names for all cards…'); move('edit', 'btn-rename-all-items', 'Generate names for all items'); move('edit', 'btn-restore-item-names', 'Restore item names');
-  const restore = document.getElementById('btn-restore-names')?.closest('.studio-menu'); if (restore) { panel('edit').append(restore); document.getElementById('btn-restore-names').classList.add('menu-item'); }
-  command('view', 'menu-view-cards', 'Cards', () => document.querySelector('.studio-tab[data-tab="cards"]').click());
-  command('view', 'menu-view-items', 'Items', () => document.querySelector('.studio-tab[data-tab="items"]').click());
-  const contentTab = '.studio-tab[data-tab="content"]';
-  command('view', 'menu-view-content', 'Game content', () => document.querySelector(contentTab).click());
-  group('view', 'Customization pane');
-  for (const [view, text] of [['properties', 'Properties'], ['design', 'Design and art layers'], ['weights', 'Weights'], ['decks', 'Deck lists']]) command('view', `menu-view-${view}`, text, () => SetCustomizationView(view));
-  command('view', 'menu-view-dock', 'Dock customization pane', () => StudioUi.cardEditorDockUi?.setDocked(true));
-  command('view', 'menu-view-undock', 'Undock customization pane', () => { StudioUi.cardEditorDockUi?.setDocked(false); StudioUi.cardEditorDockUi?.open?.(); });
-  group('view', 'Gallery'); command('view', 'menu-view-filters', 'Show or hide card filters', click('btn-filters'));
-  command('view', 'menu-view-scale', 'Card size…', () => { setFiltersOpen(true); document.getElementById('card-scale-slider').focus(); });
-  move('view', 'btn-collapse-all', 'Collapse sections'); move('view', 'btn-expand-all', 'Expand sections');
-  group('tools', 'Cards');
-  command('tools', 'menu-balance-selected', 'Rebalance power for selected cards…', () => StudioUi.cardSelectionUi?.balanceSelected());
-  move('tools', 'btn-generate-cards', 'Generate card pool…'); move('tools', 'btn-subclass-lists', 'Generate subclass lists…');
-  move('tools', 'btn-batch-generate-cards', 'Batch generate cards…'); move('tools', 'btn-auto-balance-cards', 'Rebalance power for cards…');
-  command(
-    'tools',
-    CARD_TEMPLATES_MENU_ID,
-    'Card templates…',
-    () => StudioUi.cardTemplatesUi?.openManager(),
-  );
-  group('tools', 'Items'); move('tools', 'btn-batch-generate-items', 'Batch generate items…'); move('tools', 'btn-auto-balance-items', 'Rebalance power for items…');
-  group('tools', 'Lists'); move('tools', 'btn-open-decks', 'Deck lists…'); move('tools', 'btn-custom-decks', 'Manage decks and classes…');
-  for (const [id, text] of [['menu-add-selected-deck', 'Add selected cards to a deck…'], ['menu-remove-selected-deck', 'Remove selected cards from a deck…']]) command('tools', id, text, () => {
-    SetCustomizationView('decks');
-    StudioUi.deckListPanelUi?.element.querySelector('[data-deck-select]')?.focus();
-  });
-  // These links use this checkout's verified origin; the menu performs no Git writes.
-  for (const [id, label, href] of [['menu-git-repository', 'Open GitHub repository', 'https://github.com/cehinds/AshenSpire'], ['menu-git-pulls', 'Pull requests', 'https://github.com/cehinds/AshenSpire/pulls'], ['menu-git-history', 'Dev commit history', 'https://github.com/cehinds/AshenSpire/commits/dev/']]) {
-    const link = document.createElement('a'); link.id = id; link.className = 'menu-item'; link.setAttribute('role', 'menuitem'); link.textContent = label; link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer'; panel('git').append(link);
-  }
-  const sandbox = document.querySelector('.studio-tab[data-tab="sandbox"]'); if (sandbox) move('test', sandbox.id ||= 'sandbox-tab-button', 'Open combat simulator');
-  move('test', 'btn-send-sandbox', 'Test selected card in simulator');
-  move('test', 'btn-apply-sandbox', 'Apply current scoring to simulator');
-  group('test', 'Simulation controls');
-  move('test', 'btn-sandbox-reset', 'Reset simulation'); move('test', 'btn-sandbox-refill', 'Refill Stamina and Mana'); move('test', 'btn-sandbox-endturn', 'End turn');
-  group('test', 'Effects'); move('test', 'effects-tab-button', 'Effects timing');
-  for (const context of ['cards', 'items']) {
-    const row = document.querySelector(`#tab-${context} .filter-bar > .filter-row`);
-    row.classList.add('compact-gallery-controls');
-    const deckLabel = document.createElement('label'); deckLabel.className = 'filter-list-field'; deckLabel.textContent = 'Deck / class list';
-    deckLabel.append(document.getElementById(context === 'cards' ? 'filter-deck' : 'filter-item-deck'));
-    document.querySelector(context === 'cards' ? '#filter-panel' : '#item-filters-modal .item-filter-fields').prepend(deckLabel);
-    for (const [id, label, action] of [[`btn-quick-balance-${context}`, 'Rebalance', () => {
-      if (context === 'cards' && StudioUi.cardSelectionUi?.selectedIds().length) StudioUi.cardSelectionUi.balanceSelected();
-      else click(`btn-auto-balance-${context}`)();
-    }]]) {
-      const button = document.createElement('button'); button.id = id; button.type = 'button'; button.className = 's-btn gallery-quick-action'; button.textContent = label;
-      button.title = label === 'Decks' ? 'Show deck lists' : `Rebalance power for ${context}`; button.addEventListener('click', action); row.append(button);
-      if (label === 'Rebalance') {
-        const split = document.createElement('div'); split.className = 'gallery-balance-split'; button.replaceWith(split); split.append(button);
-        const menu = document.createElement('div'); menu.className = 'studio-menu';
-        const caret = document.createElement('button'); caret.id = `btn-quick-balance-menu-${context}`; caret.type = 'button'; caret.className = 's-btn gallery-balance-caret'; caret.textContent = '▾';
-        caret.setAttribute('aria-label', `Rebalance and generate names for ${context}`); caret.setAttribute('aria-haspopup', 'menu'); caret.setAttribute('aria-expanded', 'false'); caret.setAttribute('aria-controls', `quick-balance-menu-${context}`);
-        const options = document.createElement('div'); options.id = `quick-balance-menu-${context}`; options.className = 'studio-menu-panel is-right'; options.setAttribute('role', 'menu'); options.hidden = true;
-        const rename = document.createElement('button'); rename.id = `btn-quick-rename-${context}`; rename.type = 'button'; rename.className = 'menu-item'; rename.setAttribute('role', 'menuitem'); rename.textContent = `Generate names for all ${context}${context === 'cards' ? '…' : ''}`;
-        rename.addEventListener('click', () => {
-          const ids = context === 'cards' ? StudioUi.cardSelectionUi?.selectedIds() || [] : [];
-          if (ids.length) AutoNameSelectedCards([...ids]);
-          else click(context === 'cards' ? 'btn-rename-all' : 'btn-rename-all-items')();
-          if (!document.querySelector('dialog[open]')) caret.focus();
-        });
-        const rebalance = document.createElement('button'); rebalance.type = 'button'; rebalance.className = 'menu-item'; rebalance.setAttribute('role', 'menuitem'); rebalance.textContent = 'Rebalance power…'; rebalance.addEventListener('click', action);
-        options.append(rebalance, rename); menu.append(caret, options); split.append(menu);
-      }
-    }
-    row.append(document.getElementById(context === 'cards' ? 'btn-filters' : 'btn-item-filters'));
-  }
-  for (const row of document.querySelectorAll('.cards-gallery-pane .names-row')) row.classList.add('studio-toolbar-parking');
-  document.querySelector('.studio-actions').hidden = true;
-}
-
 const TEXT_ENTRY_INPUT_TYPES = new Set(['text', 'search', 'number', 'email', 'url', 'tel', 'password']);
 
 // Fields where the browser's own undo applies to what was typed; checkboxes and selects are not among them.
-function isTextEntry(target) {
+export function IsTextEntry(target) {
   if (target instanceof HTMLTextAreaElement) return true;
   if (target instanceof HTMLInputElement) return TEXT_ENTRY_INPUT_TYPES.has(target.type);
   return Boolean(target?.isContentEditable);
@@ -656,7 +415,7 @@ function isTextEntry(target) {
 function setupShortcuts() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (anyMenuOpen()) {
+      if (AnyMenuOpen()) {
         CloseMenus();
         return;
       }
@@ -677,11 +436,11 @@ function setupShortcuts() {
       {
         return;
       }
-      saveStudioFiles();
+      SaveStudioFiles();
       return;
     }
     // Inside a text field, leave undo to the browser so typing can be undone natively.
-    if (isTextEntry(e.target)) return;
+    if (IsTextEntry(e.target)) return;
     if (key === 'z' && !e.shiftKey) {
       e.preventDefault();
       document.getElementById('btn-undo').click();
@@ -722,7 +481,7 @@ export function UpdateItemFilterCount() {
   badge.textContent = String(count); badge.classList.toggle('hidden', count === 0);
 }
 
-function setFiltersOpen(open) {
+export function SetFiltersOpen(open) {
   const dialog = document.getElementById('card-filters-modal');
   if (open && !dialog.open) dialog.showModal();
   else if (!open && dialog.open) dialog.close();
@@ -740,10 +499,10 @@ function setRankBadgesShown(shown) {
 function setupFilterPanel() {
   setRankBadgesShown(readStoredJson(RANK_BADGES_KEY, true) !== false);
   document.getElementById('toggle-rank-badges').addEventListener('change', (e) => setRankBadgesShown(e.target.checked));
-  setFiltersOpen(false);
+  SetFiltersOpen(false);
   document.getElementById('card-filters-modal').addEventListener('close', () => document.getElementById('btn-filters').setAttribute('aria-expanded', 'false'));
   document.getElementById('btn-filters').addEventListener('click', () => {
-    setFiltersOpen(true);
+    SetFiltersOpen(true);
   });
   document.getElementById('btn-card-filters-reset').addEventListener('click', () => {
     for (const id of ['filter-type', 'filter-class', 'filter-rank', 'filter-shift', 'filter-deck']) document.getElementById(id).value = 'all';
@@ -803,7 +562,7 @@ function closeInspectorSheet() {
 // Wire Events & Boot
 // ---------------------------------------------------------------------------
 function wireEvents() {
-  setupMenus();
+  WireStudioModule('menus');
   WireStudioModule('nameSetsUi');
   WireStudioModule('draft');
   setupShortcuts();
@@ -1610,7 +1369,7 @@ async function boot() {
     removedCoreIds: RemovedCoreIds,
     mergeStudioCards,
     isLocalServer,
-    isTextEntry,
+    isTextEntry: IsTextEntry,
     flushDraft: FlushDraft,
     writeDraftNow: WriteDraftNow,
     storeDraft: StoreDraft,
@@ -1620,7 +1379,8 @@ async function boot() {
     clone: Clone,
   });
   InitSandboxEnemies();
-  setupStudioMenubar();
+  PopulateRebalanceStatusOptions();
+  BuildStudioMenubar();
   wireEvents();
   initGalleryZoom({ onCardsResize: () => requestAnimationFrame(() => document.querySelectorAll('#cards-grid .card').forEach(el => fitCardFace(el))) });
   StudioUi.studioToolsUi = initStudioToolsModals({
@@ -1687,7 +1447,7 @@ async function boot() {
     onSelectionChange: () =>
     {
       StudioUi.deckListPanelUi?.refresh();
-      refreshCommandStates();
+      RefreshCommandStates();
     },
   });
   StudioUi.deckListPanelUi = initDeckListPanel({ state, pushHistory: PushHistory, saveDraft: SaveDraft, syncAllViews: SyncAllViews, toast: Toast,

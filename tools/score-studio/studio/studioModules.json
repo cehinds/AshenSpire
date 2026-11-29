@@ -20,6 +20,24 @@
       "$note": "The status toast (Toast). No listeners."
     },
     {
+      "id": "menus",
+      "path": "./menus.js",
+      "enabled": true,
+      "$note": "The menus' behaviour: open, close, keyboard walking and the selection command states. Wire() adds every menu's listeners and the outside click and focus that close them."
+    },
+    {
+      "id": "galleryControls",
+      "path": "./galleryControls.js",
+      "enabled": true,
+      "$note": "The Cards and Items gallery Rebalance split button and deck list field, from galleryControls.json. No Wire(); its buttons carry their own listeners and menuBuilder builds it."
+    },
+    {
+      "id": "menuBuilder",
+      "path": "./menuBuilder.js",
+      "enabled": true,
+      "$note": "Fills the menu bar from menuCommands.json and runs each command's action, File > Save among them. No Wire(); boot builds the menus before any module is wired."
+    },
+    {
       "id": "nameSetsUi",
       "path": "./nameSetsUi.js",
       "enabled": true,
