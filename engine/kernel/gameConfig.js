@@ -500,9 +500,45 @@ export function enemyLevel(row, settings) {
   const profile = row.levelProfile || {};
   return Math.max(1, settings.levelFrom === 'levelProfile.max' ? profile.max ?? 1 : profile.min ?? 1);
 }
+// The names enemyLevelScaling.levelRange takes: how the act table and an enemy's levelProfile combine.
+export const EnemyLevelRange = Object.freeze({
+  clamp: 'clamp',
+  actTable: 'actTable',
+});
+// A snapshot saved before levelRange existed keeps the act table's level.
+const ENEMY_LEVEL_RANGE_ABSENT = EnemyLevelRange.actTable;
+const MINIMUM_ENEMY_LEVEL = 1;
+
+function rangeBound(value, fallback)
+{
+  return Number.isSafeInteger(value)
+    ? value
+    : fallback;
+}
+
+// Under levelRange clamp the table's level is held inside the row's levelProfile min-max.
+function enemyRangeLevel(row, scaling, tableLevel)
+{
+  const mode = scaling.levelRange ?? ENEMY_LEVEL_RANGE_ABSENT;
+  const profile = row.levelProfile;
+  if (mode !== EnemyLevelRange.clamp || !profile)
+  {
+    return tableLevel;
+  }
+  const low = rangeBound(profile.min, tableLevel);
+  const high = Math.max(low, rangeBound(profile.max, tableLevel));
+  return Math.min(high, Math.max(low, tableLevel));
+}
+
+function enemyTableLevel(row, scaling, tableLevel)
+{
+  return Math.max(MINIMUM_ENEMY_LEVEL, enemyRangeLevel(row, scaling, tableLevel));
+}
+
 // Owner, 2026-11-20 (characters `enemyLevelScaling`, SPEC §17): an enemy's level for one fight from its act, tier and floor step.
 // Step = floor((floor - 1) / floorsPerStep) on floors 1+, at most the tier's last table entry; a boss sits at `bossSteps`.
 // Past the last act the last act's row holds. No table, or no row for the tier: enemyLevel() at step 0.
+// levelRange then combines the table's level with the enemy's own levelProfile range.
 export function enemyFightLevel(row, settings, { act = 1, floor = 0 } = {}) {
   const scaling = settings?.enemyLevelScaling;
   const tier = enemyTierId(row);
@@ -510,10 +546,19 @@ export function enemyFightLevel(row, settings, { act = 1, floor = 0 } = {}) {
   const actIndex = Math.min(acts, Math.max(1, Number.isSafeInteger(act) ? act : 1));
   const levels = scaling?.levels?.[`act${actIndex}`]?.[tier];
   if (levels === undefined) return { level: enemyLevel(row, settings), step: 0 };
-  if (!Array.isArray(levels)) return { level: Math.max(1, levels), step: scaling.bossSteps || 0 };
+  if (!Array.isArray(levels))
+  {
+    return {
+      level: enemyTableLevel(row, scaling, levels),
+      step: scaling.bossSteps || 0,
+    };
+  }
   const climbed = Number.isSafeInteger(floor) && floor >= 1 ? Math.floor((floor - 1) / scaling.floorsPerStep) : 0;
   const step = Math.min(levels.length - 1, climbed);
-  return { level: Math.max(1, levels[step]), step };
+  return {
+    level: enemyTableLevel(row, scaling, levels[step]),
+    step,
+  };
 }
 // The HP factor a floor step gives an enemy on its rolled HP: 1 + hpPerStep × step for a tier with a stepped row; 1 for a boss
 // (one level per act, no HP step: its level-row HP and seat tier already scale it) or without the table.
