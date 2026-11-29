@@ -1,6 +1,6 @@
 import { dataClone, GameConfigError } from '../../engine/kernel/gameConfig.js';
 import { deriveEnemyMoves, resolveEnemyMoveSources } from './enemyMoveSources.js';
-import { CardChargeRules, ChargedStaminaField } from './chargedCost.js';
+import { CardChargeRules, ChargedStaminaField, StaminaCostOf } from './chargedCost.js';
 
 const cardOverlayFields = ['coreOffense', 'coreSp', 'coreBlock'];
 const hasCardOverlay = hint => cardOverlayFields.some(field => hint[field] === 'card');
@@ -69,7 +69,7 @@ export function EnemyCardHintProblems(hints, { path = '$/cardHints', moveIds } =
     return problems;
 }
 
-function rangeMove(row, owned, cards, field, bands, chargedField)
+function rangeMove(row, owned, cards, field, bands, chargeRules)
 {
     const moveId = row[field];
     const entry = Object.entries(row.cardHints || {}).find(([id, hint]) =>
@@ -78,7 +78,7 @@ function rangeMove(row, owned, cards, field, bands, chargedField)
     const card = entry && cards.get(entry[0]);
     const effect = card?.effects?.[0];
     const retreat = bands === 1;
-    const cardSp = card?.[chargedField];
+    const cardSp = StaminaCostOf(card, chargeRules);
     if (
         !card || !Number.isSafeInteger(cardSp) || cardSp < 0
         || card.manaCost !== 0
@@ -117,7 +117,7 @@ function rangeMove(row, owned, cards, field, bands, chargedField)
     };
 }
 
-function applyCardOverlay(moves, hint, source, owned, path, chargedField)
+function applyCardOverlay(moves, hint, source, owned, path, chargeRules)
 {
     const moveId = hint.legacyMove;
     if (hint.coreOffense === 'card')
@@ -158,7 +158,7 @@ function applyCardOverlay(moves, hint, source, owned, path, chargedField)
     }
     if (hint.coreSp === 'card')
     {
-        const sourceSp = source?.[chargedField];
+        const sourceSp = StaminaCostOf(source, chargeRules);
         if (
             !owned || !source || !Number.isSafeInteger(sourceSp)
             || sourceSp < 0
@@ -166,7 +166,7 @@ function applyCardOverlay(moves, hint, source, owned, path, chargedField)
         {
             throw new GameConfigError(
                 `${path}/coreSp`,
-                `requires an owned card with a whole-number ${chargedField}`,
+                `requires an owned card with a whole-number ${ChargedStaminaField(chargeRules)}`,
             );
         }
         moves[moveId] = { ...moves[moveId], sp: sourceSp };
@@ -182,7 +182,7 @@ export function ProjectEnemyContent(bundle, content, sharedBundle, cloneMove)
     }
     const authored = new Map((content.enemies || []).map(row => [row.id, row]));
     const cards = new Map((content.enemyCards || []).map(row => [row.id, row]));
-    const chargedField = ChargedStaminaField(CardChargeRules(bundle));
+    const chargeRules = CardChargeRules(bundle);
     const sources = resolveEnemyMoveSources(sharedBundle);
     const flat = new Map((sources.enemyMoves || []).map(
         ({ id, enemyId, ...move }) => [moveKey(enemyId, id), move],
@@ -242,7 +242,7 @@ export function ProjectEnemyContent(bundle, content, sharedBundle, cloneMove)
                 {
                     continue;
                 }
-                const { move, tags } = rangeMove(row, owned, cards, field, bands, chargedField);
+                const { move, tags } = rangeMove(row, owned, cards, field, bands, chargeRules);
                 moves[moveId] = move;
                 movementKeys.add(moveKey(row.id, moveId));
                 additions.push(...tags);
@@ -260,7 +260,7 @@ export function ProjectEnemyContent(bundle, content, sharedBundle, cloneMove)
                     source,
                     ownsCard,
                     `${path}/${pointerPart(id)}`,
-                    chargedField,
+                    chargeRules,
                 );
                 if (!hasRange)
                 {
