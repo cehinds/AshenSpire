@@ -938,6 +938,109 @@
       ]
     },
     {
+      "id": "statuses",
+      "extends": "arrayFile",
+      "label": "Statuses",
+      "file": "content/source/statuses.json",
+      "listValue": "{part}",
+      "listDetail": "{tooltip}",
+      "fields": [
+        {
+          "path": "name",
+          "label": "Name",
+          "type": "text",
+          "omitEmpty": true,
+          "hint": "Blank on a row linked to a feature: the build fills it from the feature."
+        },
+        {
+          "path": "tooltip",
+          "label": "Tooltip",
+          "type": "text",
+          "multiline": true,
+          "omitEmpty": true,
+          "hint": "Blank on a row linked to a feature: the build fills it from the feature."
+        },
+        {
+          "path": "$feature",
+          "label": "Feature",
+          "type": "select",
+          "omitEmpty": true,
+          "from": {
+            "any": [
+              {
+                "section": "mechanicsDefense"
+              },
+              {
+                "section": "mechanicsModifiers"
+              },
+              {
+                "section": "mechanicsDamageOverTime"
+              },
+              {
+                "section": "mechanicsClassBuffs"
+              }
+            ]
+          },
+          "hint": "The mechanics feature this status comes from."
+        },
+        {
+          "path": "part",
+          "label": "Feature part",
+          "type": "text",
+          "omitEmpty": true,
+          "suggest": {
+            "options": [
+              "status"
+            ]
+          },
+          "hint": "Which part of the feature this row is."
+        }
+      ]
+    },
+    {
+      "id": "keywords",
+      "extends": "arrayFile",
+      "label": "Keywords",
+      "file": "content/source/keywords.json",
+      "listDetail": "{tooltip}",
+      "fields": [
+        {
+          "path": "name",
+          "label": "Name",
+          "type": "text"
+        },
+        {
+          "path": "tooltip",
+          "label": "Tooltip",
+          "type": "text",
+          "multiline": true
+        },
+        {
+          "path": "$feature",
+          "label": "Feature",
+          "type": "select",
+          "omitEmpty": true,
+          "from": {
+            "any": [
+              {
+                "section": "mechanicsDefense"
+              },
+              {
+                "section": "mechanicsModifiers"
+              },
+              {
+                "section": "mechanicsDamageOverTime"
+              },
+              {
+                "section": "mechanicsClassBuffs"
+              }
+            ]
+          },
+          "hint": "The mechanics feature this keyword comes from, if any."
+        }
+      ]
+    },
+    {
       "id": "mapRules",
       "label": "Map rules",
       "file": "games/ashenspire/packs/core/routes.json",

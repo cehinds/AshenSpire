@@ -1,0 +1,58 @@
+{
+  "$note": "Cases for tests/content-editor-sections.browser.mjs: each opens one Game content section, edits one value and saves it into a temp copy of the files.",
+  "studioPath": "tools/score-studio/",
+  "tempPrefix": "content-editor-sections-",
+  "copyPaths": [
+    "content/source",
+    "games/ashenspire",
+    "engine/modules/characters/defaults.json",
+    "tests/registry.json"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "timeoutMs": 120000,
+  "selectors": {
+    "contentTab": ".studio-tab[data-tab=\"content\"]",
+    "editor": ".content-editor",
+    "search": ".ce-search",
+    "entry": ".ce-entry",
+    "entryName": ".ce-entry-name",
+    "form": ".ce-form",
+    "field": ".ce-field",
+    "label": ".ce-label",
+    "control": ".ce-control",
+    "save": ".ce-toolbar button",
+    "hasProblem": ".has-problem"
+  },
+  "cases": [
+    {
+      "section": "statuses",
+      "search": "Retreat",
+      "entry": "Retreat",
+      "field": "Name",
+      "value": "Held Back",
+      "file": "content/source/statuses.json",
+      "written": "\"name\": \"Held Back\""
+    },
+    {
+      "section": "keywords",
+      "search": "Innate",
+      "entry": "Innate",
+      "field": "Tooltip",
+      "value": "Starts each fight in your hand.",
+      "file": "content/source/keywords.json",
+      "written": "\"tooltip\": \"Starts each fight in your hand.\""
+    }
+  ],
+  "selects": [
+    {
+      "section": "statuses",
+      "search": "precision",
+      "entry": "precision",
+      "field": "Feature",
+      "shown": "precision"
+    }
+  ]
+}
