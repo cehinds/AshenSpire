@@ -8,16 +8,39 @@ export const abilityRules = registries => registries.balance.progression.ability
 export function abilityRankAt(registries, level) {
   return Math.max(0, abilityRules(registries).ranksAt.filter(at => level >= at).length - 1);
 }
-export function applyAbilityGrade(card, rank, chargeRules = undefined) {
-  if (!Array.isArray(card.gradeProfiles)) return card;
+// Optional face texts a grade row may carry over the card's own.
+function gradeTexts(profile)
+{
+  return {
+    ...(profile.textTemplate ? { textTemplate: profile.textTemplate } : {}),
+    ...(profile.faceTemplate ? { faceTemplate: profile.faceTemplate } : {}),
+  };
+}
+
+export function applyAbilityGrade(card, rank, chargeRules = undefined)
+{
+  if (!Array.isArray(card.gradeProfiles))
+  {
+    return card;
+  }
   const chosen = rank ?? card.abilityRank ?? 0;
   const profile = card.gradeProfiles.find(row => row.rank === chosen);
-  if (!profile) throw new Error(`${card.id}: missing authored ability grade ${chosen}`);
-  // The grade price is the action price: it goes to the fallback field, which the derived action cost
-  // (actionCosts.js) also updates, so no charged field is pre-filled ahead of that derivation.
-  const actionField = (chargeRules ?? CardChargeRules()).fallbackCostField;
-  return { ...card, [actionField]: profile.actionCost, manaCost: profile.manaCost,
-    effects: profile.effects, ...(profile.textTemplate ? { textTemplate: profile.textTemplate } : {}), ...(profile.faceTemplate ? { faceTemplate: profile.faceTemplate } : {}), ...(profile.traits || {}), abilityRank: chosen };
+  if (!profile)
+  {
+    throw new Error(`${card.id}: missing authored ability grade ${chosen}`);
+  }
+  // The grade price is the action price, so it goes to the field the action-cost step updates.
+  // Pre-filling the charged field here would hide that derived price.
+  const actionField = (chargeRules ?? CardChargeRules()).actionCostField;
+  return {
+    ...card,
+    [actionField]: profile.actionCost,
+    manaCost: profile.manaCost,
+    effects: profile.effects,
+    ...gradeTexts(profile),
+    ...(profile.traits || {}),
+    abilityRank: chosen,
+  };
 }
 // Migration is authored, never a guessed 1..10 -> 0..5 conversion. An absent
 // mapping keeps the old instance and resolves its old printed face.
