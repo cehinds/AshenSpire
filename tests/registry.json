@@ -11150,6 +11150,7 @@
         "Core wording fills its multiplier and loss from the run rules": true,
         "Core wording in a fight follows the coreStatus parts": true,
         "Precision loses the stacks its own feature value names, and play takes that many": true,
+        "the fading modifiers lose the run decay amount, and Precision its own loss": true,
         "Persistent stacks stay through the turn-start loss of any status": true,
         "the lifecycle wording names the run decay amount for a shared-clock status": true
       }
