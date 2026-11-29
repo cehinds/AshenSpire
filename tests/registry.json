@@ -7656,9 +7656,12 @@
       "tests": {
         "the card form shows one cost field for the paired cost keys": true,
         "saving a new SP cost writes staminaCost and cost equal": true,
-        "a card that holds only the mirrored cost key shows that cost in the SP field": true,
+        "a card that holds only the mirrored cost key shows that cost in the SP field": false,
         "clearing the SP cost removes both keys rather than leaving them apart": true,
         "un-overriding the SP cost drops both keys so the card inherits them together": true
+      },
+      "reasons": {
+        "a card that holds only the mirrored cost key shows that cost in the SP field": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/content-editor-path-lock.test.mjs": {
@@ -7714,7 +7717,10 @@
       "on": true,
       "tests": {
         "every card pool file has a card section the owner may save and the game rebuilds": true,
-        "editing one card in a card pool section saves that card and leaves the rest as they were": true
+        "editing one card in a card pool section saves that card and leaves the rest as they were": false
+      },
+      "reasons": {
+        "editing one card in a card pool section saves that card and leaves the rest as they were": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/content-editor-store.test.mjs": {

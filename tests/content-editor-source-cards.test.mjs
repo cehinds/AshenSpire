@@ -1,14 +1,7 @@
 // Every content/source/cards file has a Content tab section, and a card edit saves only that card.
 // Paths and the edited card come from tests/fixtures/content-editor-source-cards.json.
 import assert from 'node:assert/strict';
-import {
-    copyFileSync,
-    mkdirSync,
-    mkdtempSync,
-    readdirSync,
-    readFileSync,
-    rmSync,
-} from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
@@ -51,12 +44,13 @@ function fileApi(root)
 {
     return {
         ReadFile: (path) => ReadContentFile(root, path),
-        SaveFile: (path, text, baseText) => SaveContentFile(
-            root,
-            path,
-            text,
-            TextHash(baseText),
-        ),
+        SaveFile: (path, text, baseText) =>
+            SaveContentFile(
+                root,
+                path,
+                text,
+                TextHash(baseText),
+            ),
     };
 }
 
@@ -88,7 +82,8 @@ function applyField(store, file, card, field, value)
             Read: () => card,
         },
         store,
-        AfterChange: () => {},
+        AfterChange: () =>
+        {},
     };
     ContentSection.prototype.ApplyField.call(section, field, value);
 }
@@ -117,7 +112,8 @@ test('editing one card in a card pool section saves that card and leaves the res
     });
     copyIntoTempRoot(section.file);
     const originalText = readFileSync(join(tempRoot, section.file), TEXT_ENCODING);
-    const store = new ContentStore(fileApi(tempRoot), INDENT, () => {});
+    const store = new ContentStore(fileApi(tempRoot), INDENT, () =>
+    {});
     const cards = await store.Load(section.file);
     const card = cards.find((candidate) => candidate[section.keyField] === roundTrip.cardId);
     applyField(store, section.file, card, field, roundTrip.value);
