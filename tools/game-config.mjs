@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Compile source JSON to importable JS for the repository's import-only bundler.
-import { readFileSync, writeFileSync, mkdirSync, renameSync, unlinkSync, existsSync, realpathSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, realpathSync, readdirSync } from 'node:fs';
 import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holdForCli } from './lib/build-lock.mjs';
@@ -15,6 +15,17 @@ import { compileBaseCards, BASE_CARD_OUTPUT } from './base-cards.mjs';
 import { resolveGameAuthor, canonicalGameJSON, gameDigest, dataClone } from '../engine/kernel/gameConfig.js';
 import { coreContentBundle } from '../src/content/index.js';
 import { ResolveContentEntries } from './lib/content-templates.mjs';
+import {
+  AdvanceRuntimeHistory,
+  ParseBuildJSON,
+  ParseRuntimeHistory,
+  RUNTIME_HISTORY_MODULE,
+  RUNTIME_HISTORY_PATH,
+  RuntimeHistoryJSON,
+  RuntimeHistoryModule,
+  RuntimeHistoryProblems,
+} from './lib/runtimeHistory.mjs';
+import { WriteIfChanged } from './lib/writeIfChanged.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GENERATED = 'src/content/generated/gameProfiles.js';
 const LOCK = 'games/ashenspire/game.lock.json';
@@ -204,10 +215,59 @@ export function compileGameProfiles() {
   return {catalog,authors,profiles,outputs:{[GENERATED]:generated,[LOCK]:lock}};
 }
 function atomicWrite(path, text) {
-  const full=resolve(ROOT,path);
-  if(existsSync(full)&&readFileSync(full,'utf8')===text)return;
-  mkdirSync(dirname(full),{recursive:true});const temporary=`${full}.${process.pid}.tmp`;
-  try {writeFileSync(temporary,text,{flag:'wx'});renameSync(temporary,full);} finally {if(existsSync(temporary))unlinkSync(temporary);}
+  return WriteIfChanged(resolve(ROOT, path), text);
+}
+function readRepositoryText(path)
+{
+  const full = resolve(ROOT, path);
+  return existsSync(full)
+    ? readFileSync(full, 'utf8')
+    : null;
+}
+// The runtime hashes the lock pins now, read before the build overwrites it.
+function lockRuntimes()
+{
+  const text = readRepositoryText(LOCK);
+  if (text === null)
+  {
+    return [];
+  }
+  const lock = ParseBuildJSON(text, LOCK, featureCatalog()?.catalog);
+  const profiles = Object.values(lock.profiles ?? {});
+  return [...new Set(profiles.map(profile => profile.runtimeHash).filter(Boolean))];
+}
+function runtimeHistoryInputs(compiled)
+{
+  const catalog = featureCatalog()?.catalog;
+  return {
+    history: ParseRuntimeHistory(readRepositoryText(RUNTIME_HISTORY_PATH), catalog),
+    currentRuntime: compiled.catalog.runtimeHash,
+    featureCatalog: catalog,
+  };
+}
+// Build: old saves keep loading; the build stops before writing when a saved model moved alone.
+function builtHistoryOutputs(compiled)
+{
+  const history = AdvanceRuntimeHistory({
+    ...runtimeHistoryInputs(compiled),
+    lockRuntimes: lockRuntimes(),
+  });
+  return {
+    [RUNTIME_HISTORY_PATH]: RuntimeHistoryJSON(history),
+    [RUNTIME_HISTORY_MODULE]: RuntimeHistoryModule(history),
+  };
+}
+function checkedHistoryOutputs(compiled)
+{
+  const inputs = runtimeHistoryInputs(compiled);
+  const problems = RuntimeHistoryProblems(inputs);
+  if (problems.length)
+  {
+    throw new Error(problems.join('\n'));
+  }
+  return {
+    [RUNTIME_HISTORY_MODULE]: RuntimeHistoryModule(inputs.history),
+  };
 }
 async function main(args) {
   const command=args.shift()||'validate',options={};
@@ -224,7 +284,14 @@ async function main(args) {
   if(options.portable&&!profile.portability.portable)throw new Error(`Unsupported required capability: ${profile.portability.requiredCapabilities.join(', ')}`);
   if(command==='build'||command==='check') {
     const compiled=compileGameProfiles();
-    for(const [path,value]of Object.entries(compiled.outputs)) {
+    const historyOutputs = command === 'build'
+      ? builtHistoryOutputs(compiled)
+      : checkedHistoryOutputs(compiled);
+    const outputs = {
+      ...compiled.outputs,
+      ...historyOutputs,
+    };
+    for(const [path,value]of Object.entries(outputs)) {
       if(command==='build')atomicWrite(path,value);
       else if(!existsSync(resolve(ROOT,path))||readFileSync(resolve(ROOT,path),'utf8')!==value)throw new Error(`Stale generated game configuration: ${path}; run node tools/game-config.mjs build`);
     }
