@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const FACTORS_FILE = new URL('../fixtures/mech-c-factors.json', import.meta.url);
+const FACTORS_FILE = fileURLToPath(new URL('../fixtures/mech-c-factors.json', import.meta.url));
 const NOTE_KEY = '$note';
 const TEXT_ENCODING = 'utf8';
 
