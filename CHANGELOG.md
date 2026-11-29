@@ -34,11 +34,12 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Tighter Armoury and Character tabs** ([#3076](https://github.com/cehinds/AshenSpire/pull/3076), `0.7.5.229`). Replace and Unequip now sit on the same line as the item name. A missing portrait no longer leaves an empty box, and both tabs shrink to fit.
+- **Tighter Merchant and Shrine** ([#3073](https://github.com/cehinds/AshenSpire/pull/3073), `0.7.5.229`). The Merchant tabs sit right under the offers and fit one row on a phone. The Shrine panel is only as tall as its options, with the status beside the title.
+- **Necrotic card faces match the hit** ([#3084](https://github.com/cehinds/AshenSpire/pull/3084), `0.7.5.229`). View Deck and card faces now apply the Necrotic damage cut, so Blight Touch reads what it deals. In a fight, your stance and an enemy weakness can still raise the hand number.
 - **Defenses live in one file each** ([#3061](https://github.com/cehinds/AshenSpire/pull/3061), `0.7.5.229`). Ward, Block, Bonus Poise, Poise and Staggered each keep their numbers, switches and wording in one JSON file. Play is unchanged.
 - **Card templates in Score Studio** ([#3078](https://github.com/cehinds/AshenSpire/pull/3078), `0.7.5.227`). Save a card's mechanics as a named template, then start new cards from it with Add card. Tools > Card templates renames, deletes, imports and exports them, and File > Save keeps them.
 - **Phone map bar stays guarded** ([#3075](https://github.com/cehinds/AshenSpire/pull/3075), `0.7.5.225`). New checks keep the map's bottom bar and full Enter label on 375px and 390px phones. Nothing changes in play.
-- **Tighter Armoury and Character tabs** ([#3076](https://github.com/cehinds/AshenSpire/pull/3076), `0.7.5.223`). Replace and Unequip now sit on the same line as the item name. A missing portrait no longer leaves an empty box, and both tabs shrink to fit.
-- **Tighter Merchant and Shrine** ([#3073](https://github.com/cehinds/AshenSpire/pull/3073), `0.7.5.223`). The Merchant tabs sit right under the offers and fit one row on a phone. The Shrine panel is only as tall as its options, with the status beside the title.
 - **Where used in Score Studio** ([#3065](https://github.com/cehinds/AshenSpire/pull/3065), `0.7.5.223`). Each entry in Game content shows which other entries name it. Delete is refused while anything still uses it.
 - **Balance impact in Score Studio** ([#3063](https://github.com/cehinds/AshenSpire/pull/3063), `0.7.5.221`). While you edit a card, enemy or relic in Game content, a panel shows how Combat Power and enemy difficulty move, and which cards change rank, before you save.
 
@@ -47,7 +48,6 @@ A receipt here names the pull request that landed a change; inventing one to fit
 - **Studio form kit** ([#3064](https://github.com/cehinds/AshenSpire/pull/3064), `0.7.5.219`). In Score Studio's Game content tab, a card effect's Status is now a dropdown of every status. A wrong value shows in red, and Save waits until you fix it.
 - **Tests can be switched on and off** ([#3060](https://github.com/cehinds/AshenSpire/pull/3060), `0.7.5.217`). `tests/registry.json` lists every test with a switch, and old tests that pinned retuned numbers are off, each with its reason.
 - **Code style checked by tools** ([#3062](https://github.com/cehinds/AshenSpire/pull/3062), `0.7.5.215`). `npm run format` fixes the code layout and `npm run lint:code` lists the rest. Nothing changes in the game.
-- **Necrotic card faces match the hit** ([#3084](https://github.com/cehinds/AshenSpire/pull/3084), `0.7.5.213`). View Deck and card faces now apply the Necrotic damage cut, so Blight Touch reads what it deals. In a fight, your stance and an enemy weakness can still raise the hand number.
 - **Deck editing off, card removal back** ([#3058](https://github.com/cehinds/AshenSpire/pull/3058), `0.7.5.213`). You can no longer edit your deck at rests or shops. Merchants sell card removal again: pay to take one card out of your deck.
 - **Music check fixed** ([#3056](https://github.com/cehinds/AshenSpire/pull/3056), `0.7.5.211`). A build check that loads music now turns music on first, because music starts off by default.
 - **Reward confirmation is a modal again** ([#3055](https://github.com/cehinds/AshenSpire/pull/3055), `0.7.5.209`). Taking reward cards opens a centred window again that shows the chosen cards and asks Add to deck or Send to library.
