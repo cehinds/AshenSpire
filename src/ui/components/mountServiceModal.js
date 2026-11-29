@@ -258,7 +258,9 @@ export function mountMountServiceModal(
     });
 
     const costPairHtml = (selected) => `<span class="smith-cost-pair">
-      <em>${t('smith.cost.required')}</em><i aria-hidden="true">/</i><em>${t('smith.cost.available')}</em>
+      <em>${t('smith.cost.required')}</em><i aria-hidden="true">/</i><em>${
+          t('smith.cost.available')
+      }</em>
       <strong class="smith-cost-required">${selected.cost}</strong><i aria-hidden="true">/</i><strong class="smith-cost-available">${selected.stones}</strong>
     </span>`;
     const economyHtml = (selected) =>
