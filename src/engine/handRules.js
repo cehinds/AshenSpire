@@ -10,21 +10,21 @@ import { resolveCard } from '../model/registries.js';
 import { orderedReturn } from '../model/deckRules.js';
 
 /** Return only ordinary unplayed cards; played/forced discards stay discarded. */
-export function returnUnplayedCards(ctx, cards)
+export function returnUnplayedCards(combat, cards)
 {
-    if (configuredCombat(ctx) && refreshProfileRound(ctx, cards))
+    if (configuredCombat(combat) && refreshProfileRound(combat, cards))
     {
         return;
     }
-    if (ctx.handRules?.shuffleHand)
+    if (combat.handRules?.shuffleHand)
     {
-        refreshHandIntoDraw(ctx, cards);
+        refreshHandIntoDraw(combat, cards);
         return;
     }
     for (const card of cards)
     {
-        ctx.piles.discard.push(card);
-        ctx.emit('cardDiscarded', {
+        combat.piles.discard.push(card);
+        combat.emit('cardDiscarded', {
             cardInstanceId: card.instanceId,
             cardId: card.cardId,
             reason: 'turnEnd',
@@ -37,57 +37,57 @@ export function returnUnplayedCards(ctx, cards)
 // a held hand cannot starve the discard of its reshuffle. The cards already in
 // the draw pile stay on top, unshuffled, so the next turn draws them first and
 // only then the reshuffled rest (owner, 2026-10-31).
-function refreshHandIntoDraw(ctx, cards)
+function refreshHandIntoDraw(combat, cards)
 {
     const next = handDrawCount(
-        ctx.handRules,
-        ctx.attributes,
+        combat.handRules,
+        combat.attributes,
         {
-            handSize: ctx.piles.hand.length,
-            replacements: ctx.pendingDiscardDraw || 0,
-            level: ctx.characterLevel,
+            handSize: combat.piles.hand.length,
+            replacements: combat.pendingDiscardDraw || 0,
+            level: combat.characterLevel,
         },
     ).value;
-    const joins = ctx.handRules.reshuffle !== false && ctx.piles.discard.length > 0
-        && ctx.piles.draw.length < next;
+    const joins = combat.handRules.reshuffle !== false && combat.piles.discard.length > 0
+        && combat.piles.draw.length < next;
     if (!cards.length && !joins)
     {
         return;
     }
     const moved = joins
-        ? [...cards, ...ctx.piles.discard]
+        ? [...cards, ...combat.piles.discard]
         : cards;
     if (joins)
     {
-        ctx.piles.discard.length = 0;
+        combat.piles.discard.length = 0;
     }
     // The explicit Play in deck order mode keeps its no-randomness contract.
-    const incoming = ctx.orderedDraw
-        ? orderedReturn(moved, ctx.orderedDraw.order)
+    const incoming = combat.orderedDraw
+        ? orderedReturn(moved, combat.orderedDraw.order)
         : moved;
     if (joins)
     {
-        const onTop = ctx.piles.draw;
-        ctx.piles.draw = [
+        const onTop = combat.piles.draw;
+        combat.piles.draw = [
             ...onTop,
-            ...(ctx.orderedDraw
+            ...(combat.orderedDraw
                 ? incoming
-                : ctx.rng.shuffle('shuffle', incoming)),
+                : combat.rng.shuffle('shuffle', incoming)),
         ];
     }
     else
     {
-        ctx.piles.draw.push(...incoming);
-        if (!ctx.orderedDraw)
+        combat.piles.draw.push(...incoming);
+        if (!combat.orderedDraw)
         {
-            ctx.piles.draw = ctx.rng.shuffle('shuffle', ctx.piles.draw);
+            combat.piles.draw = combat.rng.shuffle('shuffle', combat.piles.draw);
         }
     }
-    ctx.emit('deckShuffled', {
-        size: ctx.piles.draw.length,
+    combat.emit('deckShuffled', {
+        size: combat.piles.draw.length,
         reason: 'handRefresh',
         cardInstanceIds: moved.map(card => card.instanceId),
-        ...(ctx.orderedDraw
+        ...(combat.orderedDraw
             ? { ordered: true }
             : {}),
         ...(joins
@@ -96,47 +96,47 @@ function refreshHandIntoDraw(ctx, cards)
     });
 }
 
-export function turnDrawCount(ctx, opening = ctx.turn === 1)
+export function turnDrawCount(combat, opening = combat.turn === 1)
 {
-    if (configuredCombat(ctx))
+    if (configuredCombat(combat))
     {
-        ctx.handMax = profileHandSize(ctx);
-        return ctx.handMax;
+        combat.handMax = profileHandSize(combat);
+        return combat.handMax;
     }
-    const rules = ctx.handRules;
+    const rules = combat.handRules;
     if (!rules)
     {
-        return ctx.drawPerTurn ?? ctx.player.drawPerTurn;
+        return combat.drawPerTurn ?? combat.player.drawPerTurn;
     }
     const draw = handDrawCount(
         rules,
-        ctx.attributes,
+        combat.attributes,
         {
-            handSize: ctx.piles.hand.length,
+            handSize: combat.piles.hand.length,
             opening,
-            replacements: ctx.pendingDiscardDraw || 0,
-            level: ctx.characterLevel,
+            replacements: combat.pendingDiscardDraw || 0,
+            level: combat.characterLevel,
         },
     );
-    ctx.handMax = draw.capacity;
-    ctx.pendingDiscardDraw = 0;
+    combat.handMax = draw.capacity;
+    combat.pendingDiscardDraw = 0;
     return draw.value;
 }
 
-export function endTurnCardFate(ctx, card)
+export function endTurnCardFate(combat, card)
 {
     if (
         card.proposalChanges?.retain
-            && (card.proposalChanges.retainUntilTurn ?? ctx.turn) >= ctx.turn
-        || ctx.player.combatRetainedCards?.includes(card.instanceId)
+            && (card.proposalChanges.retainUntilTurn ?? combat.turn) >= combat.turn
+        || combat.player.combatRetainedCards?.includes(card.instanceId)
     )
     {
         return 'keep';
     }
-    if (configuredCombat(ctx))
+    if (configuredCombat(combat))
     {
-        const def = projectGameCard(ctx, card) || resolveCard(ctx.registries, card);
-        const keywords = def.keywords || [];
+        const definition = projectGameCard(combat, card) || resolveCard(combat.registries, card);
+        const keywords = definition.keywords || [];
         if (keywords.includes('ethereal'))
         {
             return 'exhaust';
@@ -147,22 +147,22 @@ export function endTurnCardFate(ctx, card)
             : 'discard';
     }
     if (
-        ctx.combatExpansionVersion === 2
-        && ctx.player.combatRetainedCards?.includes(card.instanceId)
+        combat.combatExpansionVersion === 2
+        && combat.player.combatRetainedCards?.includes(card.instanceId)
     )
     {
         return 'keep';
     }
-    const def = resolveCard(ctx.registries, card);
-    const fate = ctx.registries.framework.endTurnFate(def);
-    return fate === 'discard' && ctx.handRules?.retain
+    const definition = resolveCard(combat.registries, card);
+    const fate = combat.registries.framework.endTurnFate(definition);
+    return fate === 'discard' && combat.handRules?.retain
         ? 'keep'
         : fate;
 }
 
-export function discardChoicePlan(ctx)
+export function discardChoicePlan(combat)
 {
-    if (configuredCombat(ctx))
+    if (configuredCombat(combat))
     {
         return {
             cards: [],
@@ -171,7 +171,7 @@ export function discardChoicePlan(ctx)
             prompt: false,
         };
     }
-    if (!ctx.handRules)
+    if (!combat.handRules)
     {
         return {
             cards: [],
@@ -180,16 +180,16 @@ export function discardChoicePlan(ctx)
             prompt: false,
         };
     }
-    const cards = ctx.piles.hand.filter(card => endTurnCardFate(ctx, card) === 'keep');
+    const cards = combat.piles.hand.filter(card => endTurnCardFate(combat, card) === 'keep');
     const capacity = scaledCards(
-        handRow(ctx.handRules, 'handSize'),
-        ctx.attributes,
-        ctx.characterLevel,
+        handRow(combat.handRules, 'handSize'),
+        combat.attributes,
+        combat.characterLevel,
     );
-    const minimum = ctx.handRules.overflow === 'discard'
+    const minimum = combat.handRules.overflow === 'discard'
         ? Math.max(0, cards.length - capacity)
         : 0;
-    const optional = ctx.handRules.retain && ctx.handRules.promptDiscard;
+    const optional = combat.handRules.retain && combat.handRules.promptDiscard;
     // A kept hand that already fills capacity draws nothing next turn, so the
     // prompt offers a free discard of any number; the next draw refills the room.
     const full = cards.length > 0 && cards.length >= capacity;
@@ -200,7 +200,7 @@ export function discardChoicePlan(ctx)
             Math.max(
                 minimum,
                 optional
-                    ? ctx.handRules.discardLimit
+                    ? combat.handRules.discardLimit
                     : 0,
             ),
         );
@@ -212,12 +212,13 @@ export function discardChoicePlan(ctx)
     };
 }
 
-export function validateDiscardChoice(ctx, ids = [])
+export function validateDiscardChoice(combat, ids = [])
 {
-    const plan = discardChoicePlan(ctx);
+    const plan = discardChoicePlan(combat);
     if (
         !Array.isArray(ids) || new Set(ids).size !== ids.length
-        || ids.some(id => !plan.cards.some(c => c.instanceId === id)) || ids.length > plan.maximum
+        || ids.some(id => !plan.cards.some(handCard => handCard.instanceId === id))
+        || ids.length > plan.maximum
         || ids.length < plan.minimum
     )
     {
@@ -226,32 +227,32 @@ export function validateDiscardChoice(ctx, ids = [])
     return ids;
 }
 
-export function applyDiscardChoice(ctx, ids)
+export function applyDiscardChoice(combat, ids)
 {
     let discarded = 0;
     for (const id of ids)
     {
-        const index = ctx.piles.hand.findIndex(c => c.instanceId === id);
+        const index = combat.piles.hand.findIndex(handCard => handCard.instanceId === id);
         if (index < 0)
         {
             continue;
         }
-        const card = ctx.piles.hand[index];
+        const card = combat.piles.hand[index];
         // Turn-end hooks and Ethereal remain authoritative.
-        if (endTurnCardFate(ctx, card) !== 'keep')
+        if (endTurnCardFate(combat, card) !== 'keep')
         {
             continue;
         }
-        ctx.piles.hand.splice(index, 1);
-        ctx.piles.discard.push(card);
-        ctx.emit('cardDiscarded', {
+        combat.piles.hand.splice(index, 1);
+        combat.piles.discard.push(card);
+        combat.emit('cardDiscarded', {
             cardInstanceId: card.instanceId,
             cardId: card.cardId,
             reason: 'choice',
         });
         discarded++;
     }
-    ctx.pendingDiscardDraw = ctx.handRules?.replaceDiscards
+    combat.pendingDiscardDraw = combat.handRules?.replaceDiscards
         ? discarded
         : 0;
 }
