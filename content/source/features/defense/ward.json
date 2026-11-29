@@ -4,6 +4,10 @@
   "extends": "statusBase",
   "$note": "Ward is a health buffer over HP. Hits meet Block first, then Ward soaks the rest 1:1 before Poise and HP.",
   "family": "defense",
+  "legacyCode": {
+    "file": "src/engine/actions.js",
+    "symbol": "gainMeterGuard"
+  },
   "statusId": "ward",
   "values": {
     "hpPerStack": 5,

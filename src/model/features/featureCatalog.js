@@ -182,10 +182,14 @@ function evaluateDerived(featureId, name, filled, problems)
 
 function computeDerived(feature, report, problems)
 {
+    // A derived value may name an earlier one, so each formula reads the results so far.
     const derived = {};
     for (const [name, formula] of Object.entries(feature.derived ?? {}))
     {
-        const scope = tokenScope(feature);
+        const scope = tokenScope({
+            ...feature,
+            derived,
+        });
         const filled = FillFeatureTokens(formula, scope, report(`derived.${name}`));
         derived[name] = evaluateDerived(feature.id, name, filled, problems);
     }

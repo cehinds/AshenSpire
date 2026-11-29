@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Studio damage box ignores Necrotic** ([#3093](https://github.com/cehinds/AshenSpire/pull/3093), `0.7.5.241`). A Necrotic card's amount box in Score Studio shows its own number again. Typing a number now keeps it.
+- **Studio damage box ignores Necrotic** ([#3093](https://github.com/cehinds/AshenSpire/pull/3093), `0.7.5.243`). A Necrotic card's amount box in Score Studio shows its own number again. Typing a number now keeps it.
+- **Mechanic guides made from the feature files** ([#3090](https://github.com/cehinds/AshenSpire/pull/3090), `0.7.5.243`). Each defense feature's guide and folder in engine/mechanics are written from its JSON file and removed with it. Play is unchanged.
 - **Insert values in Wording** ([#3091](https://github.com/cehinds/AshenSpire/pull/3091), `0.7.5.241`). Each line in Score Studio's Wording section has a + Value list that puts a value into the text where the cursor is.
 - **Notes stay out of the UI config** ([#3088](https://github.com/cehinds/AshenSpire/pull/3088), `0.7.5.239`). An author's note on a UI token no longer reaches the compiled game config. Nothing changes in play.
 - **Starseer balance measured** ([#3077](https://github.com/cehinds/AshenSpire/pull/3077), `0.7.5.237`). A report measures the Starseer playtest claims and gives options for each. No game values changed.

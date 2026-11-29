@@ -4,6 +4,10 @@
   "extends": "statusBase",
   "$note": "Bonus Poise: Poise above the maximum. Each stack adds maximum and current Poise and fades one stack a turn.",
   "family": "defense",
+  "legacyCode": {
+    "file": "src/engine/actions.js",
+    "symbol": "gainBarrierAmount"
+  },
   "statusId": "barrier",
   "requires": [
     "poise"

@@ -135,6 +135,14 @@
         "combat",
         "run"
       ]
+    },
+    "feature": {
+      "type": "string",
+      "description": "The feature id whose file in content/source/features/ generates this folder; tools/mechanics-generate.mjs rewrites it and deletes it when the feature is removed."
+    },
+    "source": {
+      "type": "string",
+      "description": "The feature file this folder is generated from."
     }
   },
   "required": [
