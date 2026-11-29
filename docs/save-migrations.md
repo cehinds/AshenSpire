@@ -8,8 +8,10 @@ A feature file (`content/source/features/<family>/<id>.json`) carries `modelVers
 3. Ops (`features.json` → `migrations.ops` lists each one's settings): `addField {path, default}`,
    `renameField {from, to}`, `removeField {path}`, `mapValue {path, map}`. Paths are on a saved
    fighter, with the feature's own fields filled, such as `statuses.{statusId}.stacks`.
+   A step's `scope` (`migrations.scopes`) is `fighter` by default, each saved fighter, or `fight`,
+   the saved fight snapshot root once per snapshot, such as `fixCoreRules.ward.routing`.
 4. The content build refuses a gap in the steps, a step past `modelVersion`, an unknown op, a
-   missing or wrong-kind setting, and a rename to the same path or into another object.
+   missing or wrong-kind setting, an unknown scope, and a rename to the same path or into another object.
 5. When the first feature reaches `modelVersion` 2, raise `RUN_SCHEMA_VERSION` in the same change,
    so a build from before migrations refuses those saves as newer instead of rewriting them.
 
