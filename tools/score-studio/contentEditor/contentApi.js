@@ -60,13 +60,21 @@ export class ContentApi
     }
 
     /** Writes one repo file; refused with `stale` when the file changed since `baseText`. */
-    async SaveFile(path, text, baseText)
+    async SaveFile(
+        path,
+        text,
+        baseText,
+    )
     {
         const baseHash = await this.Hash(baseText);
         return this.Request(this.routes.file, {
             method: METHOD_PUT,
             headers: JSON_HEADERS,
-            body: JSON.stringify({ path, text, baseHash }),
+            body: JSON.stringify({
+                path,
+                text,
+                baseHash,
+            }),
         });
     }
 

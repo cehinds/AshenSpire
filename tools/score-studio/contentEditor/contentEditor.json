@@ -3,6 +3,7 @@
   "configFiles": {
     "ui": "contentEditorUi.json",
     "api": "contentApi.json",
+    "impact": "balanceImpact.json",
     "ship": "changeListUi.json"
   },
   "sectionTemplates": {
@@ -204,29 +205,9 @@
           {
             "path": "status",
             "label": "Status",
-            "type": "text",
-            "suggest": {
-              "options": [
-                "bleed",
-                "burn",
-                "chill",
-                "frail",
-                "frost",
-                "shock",
-                "venom",
-                "vulnerable",
-                "weak",
-                "strength",
-                "dexterity",
-                "ward",
-                "barrier",
-                "evade",
-                "regen",
-                "prepared",
-                "stoneskin",
-                "insanity",
-                "crimsonBlight"
-              ]
+            "type": "select",
+            "from": {
+              "file": "content/source/statuses.json"
             }
           },
           {

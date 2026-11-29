@@ -1,0 +1,167 @@
+{
+  "$note": {
+    "file": "The Balance impact panel of the Game content tab: what it scores, which numbers it shows, and its words.",
+    "debounceMs": "How long typing must pause, in milliseconds, before the panel scores the unsaved values again.",
+    "maxRows": "The most changed rows listed per group; the rest are counted on a +N more line.",
+    "maxCrossings": "The most tier crossings listed; the rest are counted on a +N more line.",
+    "decimals": "How many decimal places a number in the panel shows at most.",
+    "enemies.difficulty.weights.deckCp": "Difficulty points per point of Combat Power summed over the enemy's deck.",
+    "enemies.difficulty.weights.level": "Difficulty points per enemy level, taken at the middle of its level range.",
+    "enemies.difficulty.weights.poise": "Difficulty points per point of the enemy's Poise max.",
+    "enemies.difficulty.bands[].below": "An enemy whose difficulty is below this number gets the band's label; the last band has no limit."
+  },
+  "worker": "impactWorker.js",
+  "debounceMs": 300,
+  "maxRows": 8,
+  "maxCrossings": 10,
+  "decimals": 1,
+  "subjects": [
+    {
+      "id": "cards",
+      "kind": "cards",
+      "label": "Cards",
+      "file": "games/ashenspire/packs/core/cards.json",
+      "metrics": [
+        "cp",
+        "rank"
+      ],
+      "boundary": "rank"
+    },
+    {
+      "id": "enemyCards",
+      "kind": "cards",
+      "label": "Enemy cards",
+      "file": "games/ashenspire/packs/core/enemyCards.json",
+      "metrics": [
+        "cp",
+        "rank"
+      ],
+      "boundary": "rank"
+    },
+    {
+      "id": "enemies",
+      "kind": "enemies",
+      "label": "Enemies",
+      "folder": "games/ashenspire/packs/core/enemies",
+      "cardsFrom": "enemyCards",
+      "metrics": [
+        "deckCp",
+        "difficulty",
+        "band"
+      ],
+      "boundary": "band"
+    },
+    {
+      "id": "relics",
+      "kind": "relics",
+      "label": "Relics",
+      "file": "content/source/relics.json",
+      "metrics": [
+        "cp",
+        "rank"
+      ],
+      "boundary": "rank"
+    }
+  ],
+  "metrics": {
+    "cp": {
+      "label": "CP",
+      "format": "number"
+    },
+    "rank": {
+      "label": "Rank",
+      "format": "rank"
+    },
+    "deckCp": {
+      "label": "Deck CP",
+      "format": "number"
+    },
+    "difficulty": {
+      "label": "Difficulty",
+      "format": "number"
+    },
+    "band": {
+      "label": "Band",
+      "format": "text"
+    }
+  },
+  "rankText": {
+    "unranked": "Unranked",
+    "ranked": "Rank {rank}"
+  },
+  "entries": {
+    "keyField": "id",
+    "nameField": "name"
+  },
+  "enemies": {
+    "deckField": "deck",
+    "deckRefPrefix": "card:",
+    "levelMinField": "stats.levelProfile.min",
+    "levelMaxField": "stats.levelProfile.max",
+    "poiseField": "stats.poiseMax",
+    "difficulty": {
+      "weights": {
+        "deckCp": 1,
+        "level": 10,
+        "poise": 2
+      },
+      "bands": [
+        {
+          "below": 40,
+          "label": "Easy"
+        },
+        {
+          "below": 80,
+          "label": "Fair"
+        },
+        {
+          "below": 130,
+          "label": "Hard"
+        },
+        {
+          "label": "Deadly"
+        }
+      ]
+    }
+  },
+  "relics": {
+    "tagFamily": "relic"
+  },
+  "text": {
+    "title": "Balance impact",
+    "heading": "{title}: {detail}",
+    "hint": "How your unsaved changes move Combat Power and difficulty. Saved files are the old values.",
+    "working": "Scoring...",
+    "noChange": "No CP or difficulty change yet.",
+    "summary": "{changed} changed, {crossed} cross a tier",
+    "crossingsTitle": "Crosses a tier",
+    "crossing": "{group} {name}: {from} to {to}",
+    "change": "{before} → {after}",
+    "same": "{value}",
+    "delta": "{sign}{delta}",
+    "plus": "+",
+    "none": "-",
+    "more": "+{count} more",
+    "failed": "Balance impact stopped: {error}",
+    "nameColumn": "Name"
+  },
+  "classes": {
+    "root": "ce-impact",
+    "summary": "ce-impact-summary",
+    "hint": "ce-impact-hint",
+    "body": "ce-impact-body",
+    "crossings": "ce-impact-crossings",
+    "crossing": "ce-impact-crossing",
+    "group": "ce-impact-group",
+    "groupTitle": "ce-impact-group-title",
+    "table": "ce-impact-table",
+    "name": "ce-impact-name",
+    "value": "ce-impact-value",
+    "delta": "ce-impact-delta",
+    "up": "is-up",
+    "down": "is-down",
+    "more": "ce-impact-more",
+    "error": "is-error",
+    "working": "is-working"
+  }
+}
