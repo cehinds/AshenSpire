@@ -820,3 +820,52 @@ test('with the JSON view open, a step Write step adds survives the next JSON edi
         restore();
     }
 });
+
+const BAD_SAVED_ATS = [
+    null,
+    SAVED_EXTRA,
+];
+const BROKEN_WORDS = 'broken on purpose';
+
+test('a savedAt that is not a path is hand work and never throws', () =>
+{
+    for (const savedAt of BAD_SAVED_ATS)
+    {
+        const edited = withStacksAt(WARD, savedAt);
+        const found = change(WARD, edited);
+        assert.deepEqual(found.ops, [], String(savedAt));
+        assert.deepEqual(found.handWork, [
+            {
+                field: STACKS_NAME,
+                reason: HAND_WORK.badPath,
+            },
+        ]);
+    }
+});
+
+test('the Saves panel shows one line on an error and the other panels still draw', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const { panels, entry } = wardPanels();
+        moveStacks(entry.Read(), null);
+        panels.Update();
+        const badPath = FillTemplate(UI_CONFIG.mechanics.saves.handWork.badPath, {
+            field: STACKS_NAME,
+        });
+        assert.ok(textsOf(panels.host).includes(badPath));
+        panels.saves.Lines = () =>
+        {
+            throw new Error(BROKEN_WORDS);
+        };
+        panels.Update();
+        const texts = textsOf(panels.host);
+        assert.ok(texts.includes(FillTemplate(SAVES_TEXT.failed, { message: BROKEN_WORDS })));
+        assert.ok(texts.includes(UI_CONFIG.mechanics.text.rulesTitle));
+    }
+    finally
+    {
+        restore();
+    }
+});

@@ -32,6 +32,7 @@ export const HAND_WORK = Object.freeze({
     valueMap: 'valueMap',
     noPath: 'noPath',
     noDefault: 'noDefault',
+    badPath: 'badPath',
     saveKey: 'saveKey',
     renameCycle: 'renameCycle',
 });
@@ -153,6 +154,19 @@ function nextRename(waiting)
     });
 }
 
+// The hand-work reason a field's savedAt gives, or null when it is a usable path.
+function pathProblem(field)
+{
+    const savedAt = field[SAVED_AT_KEY];
+    if (savedAt === undefined)
+    {
+        return HAND_WORK.noPath;
+    }
+    return typeof savedAt === 'string' && savedAt !== ''
+        ? null
+        : HAND_WORK.badPath;
+}
+
 // Collects ops and the hand work a step cannot guess while the diff walks the fields.
 class ChangeBuilder
 {
@@ -166,11 +180,21 @@ class ChangeBuilder
         this.pairs = [];
     }
 
+    // Notes hand work and returns true when the field has no usable savedAt.
+    PathRefused(fieldName, field)
+    {
+        const problem = pathProblem(field);
+        if (problem)
+        {
+            this.handWork.push(handWork(fieldName, problem));
+        }
+        return Boolean(problem);
+    }
+
     Remove(fieldName, field)
     {
-        if (field[SAVED_AT_KEY] === undefined)
+        if (this.PathRefused(fieldName, field))
         {
-            this.handWork.push(handWork(fieldName, HAND_WORK.noPath));
             return;
         }
         this.removes.push({
@@ -181,9 +205,8 @@ class ChangeBuilder
 
     Add(fieldName, field)
     {
-        if (field[SAVED_AT_KEY] === undefined)
+        if (this.PathRefused(fieldName, field))
         {
-            this.handWork.push(handWork(fieldName, HAND_WORK.noPath));
             return;
         }
         if (field[DEFAULT_KEY] === undefined)
@@ -200,9 +223,8 @@ class ChangeBuilder
 
     Rename(fieldName, fromField, toField)
     {
-        if (fromField[SAVED_AT_KEY] === undefined || toField[SAVED_AT_KEY] === undefined)
+        if (this.PathRefused(fieldName, fromField) || this.PathRefused(fieldName, toField))
         {
-            this.handWork.push(handWork(fieldName, HAND_WORK.noPath));
             return;
         }
         const source = savedPlace(fromField, this.features, SAVED_SIDE);

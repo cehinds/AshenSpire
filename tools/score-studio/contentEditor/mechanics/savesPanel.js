@@ -290,11 +290,25 @@ export class SavesPanel
         return Boolean(redraw);
     }
 
+    // A broken feature file shows one line here and never takes the other panels down with it.
+    SafeLines(entry, feature)
+    {
+        try
+        {
+            return this.Lines(entry, feature);
+        }
+        catch (error)
+        {
+            const line = this.Words('failed', { message: error.message });
+            return [this.panels.Line(line, this.panels.classes.mistake)];
+        }
+    }
+
     Render(entry, feature)
     {
         return this.panels.PanelWith(
             this.Words('title'),
-            this.Lines(entry, feature),
+            this.SafeLines(entry, feature),
             this.Words('titleHint'),
         );
     }
