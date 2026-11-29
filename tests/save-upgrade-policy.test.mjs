@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gameDigest } from '../engine/kernel/gameConfig.js';
 import { contentBundle } from '../src/content/index.js';
 import {
@@ -45,7 +47,7 @@ const UNKNOWN_GROUP = 'unknownGroup';
 const FIRST_LEVEL = 1;
 const EARNED_CADENCE = /earned cadence/;
 const TEXT_ENCODING = 'utf8';
-const FIXTURES = new URL('./fixtures/', import.meta.url);
+const FIXTURES = fileURLToPath(new URL('./fixtures/', import.meta.url));
 const DEFAULT_POLICY = readFixture('save-upgrades-default.json');
 const CASES = readFixture('save-upgrade-policy-cases.json');
 const shippedPolicy = contentBundle.balance.saveUpgrades;
@@ -54,7 +56,7 @@ const current = resolveGameProfile('default');
 
 function readFixture(name)
 {
-    return JSON.parse(readFileSync(new URL(name, FIXTURES), TEXT_ENCODING));
+    return JSON.parse(readFileSync(join(FIXTURES, name), TEXT_ENCODING));
 }
 
 function registriesFor(profile)
