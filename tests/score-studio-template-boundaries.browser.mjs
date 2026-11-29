@@ -11,9 +11,9 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/focusedRebalanceUi.js', async route => {
     const response = await route.fetch(), source = await response.text();
-    const entry = 'export function initFocusedRebalanceUi(ctx) {';
-    assert.ok(source.includes(entry));
-    await route.fulfill({ response, body: source.replace(entry, `${entry} globalThis.__boundaryContext = ctx;`) });
+    const entry = /export function initFocusedRebalanceUi\(ctx\)\s*\{/;
+    assert.match(source, entry);
+    await route.fulfill({ response, body: source.replace(entry, opening => `${opening} globalThis.__boundaryContext = ctx;`) });
   });
   await page.goto(`${server.url}tools/score-studio/`); await page.waitForSelector('.studio-card-tile');
   await page.evaluate(() => {
