@@ -14,6 +14,7 @@ import { equipmentCardModel } from '../src/model/equipmentCard.js';
 import { entryDetail } from '../src/ui/models/CompendiumModel.js';
 import { resolveGameAuthor } from '../engine/kernel/gameConfig.js';
 import { loadGameProfileCatalog } from '../tools/game-config.mjs';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const json = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
 const dir = 'games/ashenspire/packs/core/';
@@ -65,7 +66,7 @@ test('metadata projection preserves stats, prices, upgrades and equipment grants
 });
 
 test('Core movement cards have explicit paid movement and preserve existing Evade strength and starting decks', () => {
-  const cards = json(dir + 'cards.json'), evade = cards.find(row => row.id === 'core.evade');
+  const cards = ReadResolvedContent(dir + 'cards.json'), evade = cards.find(row => row.id === 'core.evade');
   const advance = cards.find(row => row.id === 'core.advance');
   assert.equal(advance.staminaCost, 1); assert.equal(advance.rarity, 'common');
   assert.deepEqual(advance.effects, [{ op: 'moveEngagement', target: 'enemy', bands: -1 }]);

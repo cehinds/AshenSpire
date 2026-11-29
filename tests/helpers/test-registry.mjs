@@ -1,6 +1,8 @@
 // tests/helpers/test-registry.mjs — reads and rebuilds tests/registry.json, the test list.
 // Pure functions only, so the runner, the registry tool and Score Studio share one reading.
 
+import { ShardPlans } from './test-shards.mjs';
+
 const TEST_CALL = new RegExp(
   [
     '(?<![\\w$.])(?:test|it|describe|suite)',
@@ -193,9 +195,11 @@ export function FileSelection(registry, path)
   {
     return emptySelection();
   }
-  const category = categoryRecord(registry, entry.category);
+  // Category rules decide, so a rule edit applies before the next registry refresh.
+  const categoryId = CategoryFor(registry.categories, path);
+  const category = categoryRecord(registry, categoryId);
   const fileReason = category?.on === false
-    ? category.reason ?? `category ${entry.category} is off`
+    ? category.reason ?? `category ${categoryId} is off`
     : entry.reason ?? '';
   const names = Object.keys(entry.tests ?? {});
   const fileOff = entry.on === false || category?.on === false;
@@ -407,6 +411,7 @@ export function RunnerSettings(registry)
     discovery: discoverySettings(runner.discovery),
     ...counts,
     lanes,
+    shards: ShardPlans(runner.shards),
   };
 }
 

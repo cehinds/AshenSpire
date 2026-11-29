@@ -13,6 +13,7 @@ import { claimGameProfileReward } from '../src/model/gameProfileRewards.js';
 import { RUN_OPCODE_HANDLERS } from '../src/engine/actions.js';
 import { ItemStatBonus } from '../src/model/itemPicks.js';
 import { gameProfileShopSalePlan, commitGameProfileShopSale } from '../src/model/gameProfileShopSales.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const shipped = Profile.resolveGameProfile('default');
 const RELIC = 'fixture-mana-grant', DELTA = 3;
@@ -32,7 +33,7 @@ test('current relic Mana properties follow the authored relic and property table
   const read = name => JSON.parse(readFileSync(new URL('../content/source/' + name + '.json', import.meta.url), 'utf8'));
   const properties = read('itemProperties').properties;
   const run = fresh();
-  for (const row of read('relics')) {
+  for (const row of ReadResolvedContent('content/source/relics.json')) {
     const expected = (row.properties || []).reduce((sum, id) => sum + (properties.find(property => property.id === id)?.stats?.mp || 0), 0);
     assert.equal(ItemStatBonus(run, 'relic/' + row.id).mp || 0, expected, row.id);
   }

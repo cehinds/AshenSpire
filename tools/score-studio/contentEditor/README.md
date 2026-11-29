@@ -40,6 +40,17 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `previewFrom`: dot path in the entry the preview fills tokens from (default: the entry).
   - `preview: false` hides the preview; `strictTokens: true` marks unlisted `{tokens}` red.
 - `boolean`: a checkbox (`scalarRenderers.js`).
+  - `default`: what a missing key means (`true` shows it ticked).
+- `map`: name to value pairs; `valueType` renders each value.
+  - `fixedKeys: true`: names show as text, with no add, rename or remove.
+  - `keySuggest`: a source the name box suggests from.
+
+### Section options
+
+- `each` may name a list or an object; an object's keys become the entries.
+- `listValues`: providers in `listValues.js` whose values `listValue` may name.
+  - `testSwitches` gives `{testsOn}` and `{testsTotal}` for a `tests/registry.json` file.
+- `fixedEntries: true`: entries are not game ids, so no Where used and no Delete.
 
 ### Problems on the field
 
