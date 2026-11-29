@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import * as Profile from '../src/model/gameProfile.js';
@@ -16,9 +17,9 @@ import {
 } from '../tools/score-studio/studio/chargedCosts.js';
 import { registries, studioCardOverrides } from '../tools/score-studio/studio/studioCore.js';
 
-const FIXTURE_URL = new URL('./fixtures/studio-cost-pins.json', import.meta.url);
+const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/studio-cost-pins.json', import.meta.url));
 const TEXT_ENCODING = 'utf8';
-const Case = JSON.parse(readFileSync(FIXTURE_URL, TEXT_ENCODING));
+const Case = JSON.parse(readFileSync(FIXTURE_PATH, TEXT_ENCODING));
 
 function leaveUnedited()
 {

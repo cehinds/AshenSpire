@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { IsXCostCard, NormalizeStudioCosts } from '../tools/score-studio/studio/chargedCosts.js';
 import { registries } from '../tools/score-studio/studio/studioCore.js';
 import {
@@ -10,9 +11,9 @@ import {
     StudioSaveFileNames,
 } from '../tools/score-studio/studioSaveFiles.js';
 
-const FIXTURE_URL = new URL('./fixtures/studio-x-cost-save.json', import.meta.url);
+const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/studio-x-cost-save.json', import.meta.url));
 const TEXT_ENCODING = 'utf8';
-const Case = JSON.parse(readFileSync(FIXTURE_URL, TEXT_ENCODING));
+const Case = JSON.parse(readFileSync(FIXTURE_PATH, TEXT_ENCODING));
 
 function xCards()
 {
