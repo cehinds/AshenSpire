@@ -1,4 +1,4 @@
-// tests/checkers/generatedFilesCurrent.mjs — each generated file matches what its generator builds.
+// tests/checkers/generatedFilesCurrent.mjs — each generated file matches its generator now.
 // criteria.commands lists { name, argv }: node runs argv, and a non-zero exit means stale.
 
 import { spawnSync } from 'node:child_process';
