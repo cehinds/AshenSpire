@@ -18,6 +18,9 @@ const renderedDamage = (def,context) =>
   staticCardTokens(def,context.registries,context.rules).damage;
 const nativeDamage = (def,options) => ProjectCardMechanicalValues(def,options).tokens.damage;
 const nativeFaceDamage = (def,options) => CardDefinitionToScoreFace(def,options).dmg;
+const CUSTOM_PROFILE_STRENGTH = 10;
+const MUTATED_PROFILE_STRENGTH = 20;
+const faceAttributes = strength => ({strength,dexterity:0,intelligence:0,wisdom:0});
 const cp = def => CombatPower(ScoreCard(CardDefinitionToScoreFace(def),scoring).raw,def.rarity,scoring);
 
 test('authored damage plateaus share exactly the displayed mechanic and CP',()=>{
@@ -59,10 +62,12 @@ test('bound registries reuse their own neutral class reference and canonical con
 test('custom bound profiles retain their own renderer values and raw registries keep the original partial-context fallback',async()=>{
   const {registries:customRegistries}=await import('./helpers/fixcore-combat-rules.mjs');
   const supplied={...customRegistries},definition=card(16),reference=CardScoreReferenceContext(definition,{registries:supplied});
+  // The custom profile carries its own face attributes, so its render differs from the shipped one.
+  reference.rules.faceAttributes=faceAttributes(CUSTOM_PROFILE_STRENGTH);
   const before=ProjectCardMechanicalValues(definition,{registries:supplied});
   assert.deepEqual(before.tokens,staticCardTokens(definition,supplied,reference.rules));
   assert.notEqual(before.tokens.damage,ProjectCardMechanicalValues(definition).tokens.damage);
-  reference.rules.faceAttributes={strength:20,dexterity:0,intelligence:0,wisdom:0};
+  reference.rules.faceAttributes=faceAttributes(MUTATED_PROFILE_STRENGTH);
   const mutated=ProjectCardMechanicalValues(definition,{registries:supplied});
   assert.notEqual(mutated,before);assert.deepEqual(mutated.tokens,staticCardTokens(definition,supplied,reference.rules));
   const canonical=CardScoreReferenceContext(definition);supplied.gameProfile=canonical.registries.gameProfile;

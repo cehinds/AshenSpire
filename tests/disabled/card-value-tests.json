@@ -46,10 +46,6 @@
         "kind": "cardValue"
       },
       {
-        "name": "custom bound profiles retain their own renderer values and raw registries keep the original partial-context fallback",
-        "kind": "cardValue"
-      },
-      {
         "name": "rebalancing fixed costs/rarity changes actual displayed damage when CP changes",
         "kind": "cardValue"
       }
