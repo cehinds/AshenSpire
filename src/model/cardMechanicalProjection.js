@@ -15,6 +15,7 @@ const probeScopes = new WeakMap();
 const referencesByRegistry = new WeakMap();
 const contextCaches = new WeakMap();
 const projectedDefinitions = new WeakMap();
+const frozenPlainSubtrees = new WeakMap();
 let defaultRegistries;
 let defaultProfile;
 const transient = new Set([
@@ -63,6 +64,41 @@ export function CreateCardUpgradeProjectionScope()
   return scope;
 }
 
+// A deeply frozen plain subtree cannot change, so its objects are listed once and
+// replayed into `seen`; shared references are still caught.
+function replayFrozenSubtree(nodes, seen)
+{
+  for (const node of nodes)
+  {
+    if (seen.has(node))
+    {
+      return true;
+    }
+    seen.add(node);
+  }
+  return false;
+}
+
+// The subtree's objects when it and every object below it is frozen; null otherwise.
+function frozenSubtreeNodes(value, objectChildren)
+{
+  if (!Object.isFrozen(value))
+  {
+    return null;
+  }
+  const nodes = [value];
+  for (const child of objectChildren)
+  {
+    const childNodes = frozenPlainSubtrees.get(child);
+    if (!childNodes)
+    {
+      return null;
+    }
+    nodes.push(...childNodes);
+  }
+  return nodes;
+}
+
 // True when only native cloning can copy the value: functions, accessors, $comment,
 // shared or cyclic references, or non-plain prototypes.
 function needsNativeNormalization(value, seen = new Set())
@@ -75,6 +111,11 @@ function needsNativeNormalization(value, seen = new Set())
   {
     return false;
   }
+  const knownNodes = frozenPlainSubtrees.get(value);
+  if (knownNodes)
+  {
+    return replayFrozenSubtree(knownNodes, seen);
+  }
   if (seen.has(value))
   {
     return true;
@@ -85,6 +126,7 @@ function needsNativeNormalization(value, seen = new Set())
   {
     return true;
   }
+  const objectChildren = [];
   for (const key of Object.keys(value))
   {
     const descriptor = Object.getOwnPropertyDescriptor(value, key);
@@ -92,6 +134,15 @@ function needsNativeNormalization(value, seen = new Set())
     {
       return true;
     }
+    if (descriptor.value && typeof descriptor.value === 'object')
+    {
+      objectChildren.push(descriptor.value);
+    }
+  }
+  const nodes = frozenSubtreeNodes(value, objectChildren);
+  if (nodes)
+  {
+    frozenPlainSubtrees.set(value, nodes);
   }
   return false;
 }
