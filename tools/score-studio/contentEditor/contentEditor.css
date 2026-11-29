@@ -216,11 +216,17 @@ body.studio-body .ce-feature-panel {
 body.studio-body .ce-feature-panel-title { font-weight: 700; margin-bottom: var(--studio-gap-1); }
 body.studio-body .ce-feature-panel-line {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--studio-gap-2);
+  column-gap: var(--studio-gap-2);
   overflow-wrap: anywhere;
 }
-body.studio-body .ce-feature-line-value { text-align: right; }
+body.studio-body .ce-feature-panel-line > span { flex: none; }
+body.studio-body .ce-feature-panel-line > .ce-feature-line-value {
+  flex: 1 1 120px;
+  min-width: 0;
+  text-align: right;
+}
 body.studio-body .ce-feature-mistake { color: var(--st-bad); }
 body.studio-body .ce-feature-warning { color: var(--st-warn, #e0b050); }
 body.studio-body .ce-feature-actions {

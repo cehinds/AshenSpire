@@ -144,6 +144,10 @@ export class WordingRenderer extends TextRenderer
     Picker(parts)
     {
         const { field, editor, tokens, context } = parts;
+        if (!field.tokens)
+        {
+            return null;
+        }
         const kit = context.kit;
         const title = KitText(kit, 'insertTokenTitle');
         const options = [

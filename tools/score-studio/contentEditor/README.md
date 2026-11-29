@@ -36,7 +36,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - Anything else turns red and is not written.
   - A stored token missing from the list turns red.
 - `wording`: text (`multiline` for a box) plus a token picker and a live preview.
-  - `tokens`: the source the picker lists; picking one inserts it at the cursor.
+  - `tokens`: the source the picker lists; picking one inserts it at the cursor. No `tokens`, no picker.
   - `previewFrom`: dot path in the entry the preview fills tokens from (default: the entry).
   - `preview: false` hides the preview; `strictTokens: true` marks unlisted `{tokens}` red.
 - `boolean`: a checkbox (`scalarRenderers.js`).
