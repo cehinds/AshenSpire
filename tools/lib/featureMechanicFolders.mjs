@@ -9,6 +9,7 @@ const MANIFEST_VERSION = '1.0.0';
 const ENTITY_ATTACH = 'entity';
 const STATUS_ATTACH = 'status';
 const LEGACY_PORTABILITY = 'legacy';
+const PORTABLE_RUNTIME = 'portable';
 const FILE_NAMES = Object.freeze({
     model: 'model.schema.json',
     interface: 'interface.json',
@@ -16,6 +17,13 @@ const FILE_NAMES = Object.freeze({
     cases: 'cases.json',
     guide: 'guide.md',
 });
+// A portable feature's runtime files are JSON rules engine/runtime runs; they stay as written.
+const PORTABLE_KEPT_FILES = Object.freeze([
+    FILE_NAMES.model,
+    FILE_NAMES.interface,
+    FILE_NAMES.service,
+    FILE_NAMES.cases,
+]);
 const MANIFEST_FILE = 'mechanic.json';
 const UNFILLED_TOKEN = /\{[\w.]+\}/;
 const LINE_BREAK = '\n';
@@ -36,6 +44,11 @@ function slugOf(feature, words)
         throw new Error(`features/${feature.id}: folder name ${slug} has a value missing`);
     }
     return slug;
+}
+
+function isPortable(feature)
+{
+    return feature.runtime === PORTABLE_RUNTIME;
 }
 
 function manifestOf(feature, slug, sourceFile)
@@ -59,7 +72,9 @@ function manifestOf(feature, slug, sourceFile)
         presentation: {
             icon: slug,
         },
-        portability: LEGACY_PORTABILITY,
+        portability: isPortable(feature)
+            ? PORTABLE_RUNTIME
+            : LEGACY_PORTABILITY,
         legacy: feature.legacyCode,
         feature: feature.id,
         source: sourceFile,
@@ -120,6 +135,17 @@ function guideOf(catalog, feature, slug, sourceFile)
 }
 
 function filesOf(catalog, feature, slug, sourceFile)
+{
+    const files = allFilesOf(catalog, feature, slug, sourceFile);
+    if (!isPortable(feature))
+    {
+        return files;
+    }
+    const entries = Object.entries(files).filter(([name]) => !PORTABLE_KEPT_FILES.includes(name));
+    return Object.fromEntries(entries);
+}
+
+function allFilesOf(catalog, feature, slug, sourceFile)
 {
     return {
         [MANIFEST_FILE]: json(manifestOf(feature, slug, sourceFile)),
