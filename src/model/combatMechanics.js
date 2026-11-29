@@ -3,6 +3,7 @@
 // Score Studio and tests may pass an in-memory authored map to ResolveMechanicsTable to preview edits live.
 
 import { combatMechanics as GENERATED_MECHANICS } from '../content/generated/combatMechanics.js';
+import { PoiseEnabled } from './simpleCombatFlags.js';
 
 function assertMechanicKeys(value, path, seen = new WeakSet()) {
   if (!value || typeof value !== 'object' || seen.has(value)) return;
@@ -158,6 +159,12 @@ export function EffectiveSmashGuardRules(fixCoreRulesObj = null, ctx = null) {
   };
 }
 
+// Owner, 2026-11-29: with Poise off, a Block-break bonus does not apply when the rule says it needs Poise.
+function BlockBreakNeedsPoise(rule, ctx)
+{
+  return rule?.requiresPoise === true && !PoiseEnabled(ctx);
+}
+
 /**
  * Flat Block removed before normal Block absorption (when `blockBreak` is enabled).
  * Reads explicit `carrier.breakBlock` / `carrier.blockBreak` (if > 0) or derives from `smashRule.mode` (`"flatBreak"` | `"both"`).
@@ -165,6 +172,7 @@ export function EffectiveSmashGuardRules(fixCoreRulesObj = null, ctx = null) {
 export function EffectiveBlockBreakAmount(carrier, rawAmount = 0, smashRule = null, ctx = null) {
   const rule = MechanicRule('blockBreak', ctx);
   if (rule && rule.enabled === false) return 0;
+  if (BlockBreakNeedsPoise(rule, ctx)) return 0;
   const explicit = Number(carrier?.breakBlock ?? carrier?.blockBreak);
   if (Number.isFinite(explicit) && explicit > 0) return Math.floor(explicit);
   if (smashRule && (smashRule.mode === 'flatBreak' || smashRule.mode === 'both') && smashRule.flatBreak) {
