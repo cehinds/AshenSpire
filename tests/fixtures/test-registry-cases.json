@@ -1,0 +1,171 @@
+{
+  "$note": "Cases for tests/test-registry.test.mjs: how tests/registry.json is read and rebuilt.",
+  "extraction": [
+    {
+      "source": "test('alpha', () => {}); it(\"beta\", fn); describe.skip('gamma', fn);",
+      "names": ["alpha", "beta", "gamma"]
+    },
+    {
+      "source": "/x/.test('not a test'); t.test('sub', fn); test('it\\'s', fn);",
+      "names": ["it's"]
+    },
+    {
+      "source": "test(`fight ${seed}/reaver`, fn); test('a ' + name, fn);",
+      "names": ["fight ${seed}/reaver", "a  + …"]
+    },
+    {
+      "source": "test('a\\tb', fn); test(`c\\`d`, fn);",
+      "names": ["a\tb", "c`d"]
+    },
+    {
+      "source": "test('same', first); test('same', second);",
+      "names": ["same"]
+    }
+  ],
+  "patterns": [
+    {
+      "key": "fight ${seed}/reaver (x)",
+      "matches": ["fight 4242/reaver (x)"],
+      "misses": ["fight 4242/reaver (x) extra", "xfight 1/reaver (x)"]
+    },
+    {
+      "key": "a  + …",
+      "matches": ["a b", "a "],
+      "misses": ["b a"]
+    },
+    {
+      "key": "1. damage (x)",
+      "matches": ["1. damage (x)"],
+      "misses": ["1x damage (x)"]
+    }
+  ],
+  "categories": {
+    "rules": [
+      { "id": "legacy", "prefixes": ["w25-"] },
+      { "id": "combat", "prefixes": ["combat"] },
+      { "id": "tooling", "folders": ["tools/"], "files": ["tests/odd.test.mjs"] }
+    ],
+    "expected": {
+      "tests/w25-a.test.mjs": "legacy",
+      "tests/combat-b.test.mjs": "combat",
+      "tools/x.test.mjs": "tooling",
+      "tools/combat-audit/combat-x.test.mjs": "combat",
+      "tests/odd.test.mjs": "tooling",
+      "tests/other.test.mjs": "general"
+    }
+  },
+  "rebuild": {
+    "previous": {
+      "categories": [{ "id": "combat", "prefixes": ["combat"] }],
+      "files": {
+        "tests/combat-a.test.mjs": {
+          "category": "combat",
+          "$note": "old",
+          "on": true,
+          "tests": { "kept": false, "gone": false },
+          "reasons": { "kept": "why", "gone": "old" }
+        },
+        "tests/removed.test.mjs": { "category": "general", "$note": "", "on": true, "tests": {} }
+      }
+    },
+    "sources": {
+      "tests/combat-a.test.mjs": "// tests/combat-a.test.mjs — combat note\ntest('kept', f); test('new', f);",
+      "tests/fresh.test.mjs": "test('one', f);"
+    },
+    "expected": {
+      "tests/combat-a.test.mjs": {
+        "category": "combat",
+        "$note": "combat note",
+        "on": true,
+        "tests": { "kept": false, "new": true },
+        "reasons": { "kept": "why" }
+      },
+      "tests/fresh.test.mjs": { "category": "general", "$note": "", "on": true, "tests": { "one": true } }
+    }
+  },
+  "selection": {
+    "registry": {
+      "categories": [{ "id": "off", "on": false, "reason": "category off" }],
+      "files": {
+        "a": { "category": "general", "on": true, "tests": { "x": true, "y": false }, "reasons": { "y": "bad" } },
+        "b": { "category": "general", "on": false, "reason": "file off", "tests": { "x": true } },
+        "c": { "category": "off", "on": true, "tests": { "x": true } },
+        "d": { "category": "general", "on": true, "tests": { "x": false } },
+        "e": { "category": "general", "on": true, "tests": {} }
+      }
+    },
+    "expected": {
+      "a": { "run": true, "off": ["y"] },
+      "b": { "run": false, "off": ["x"] },
+      "c": { "run": false, "off": ["x"] },
+      "d": { "run": false, "off": ["x"] },
+      "e": { "run": true, "off": [] },
+      "unlisted": { "run": true, "off": [] }
+    }
+  },
+  "batches": {
+    "registry": {
+      "files": {
+        "p": { "category": "general", "on": true, "tests": { "shared": false, "p only": true } },
+        "q": { "category": "general", "on": true, "tests": { "shared": true } },
+        "r": { "category": "general", "on": true, "tests": { "r off": false, "r on": true } }
+      }
+    },
+    "files": ["p", "q", "r"],
+    "expected": [["p", "r"], ["q"]]
+  },
+  "plan": {
+    "registry": {
+      "files": {
+        "plain1": { "category": "general", "on": true, "tests": { "a": true } },
+        "off1": { "category": "general", "on": false, "tests": { "a": true } },
+        "part1": { "category": "general", "on": true, "tests": { "a": false, "b": true } },
+        "iso": { "category": "general", "on": true, "tests": { "c": false, "d": true } }
+      }
+    },
+    "files": ["plain1", "off1", "part1", "iso"],
+    "isolated": ["iso"],
+    "expected": {
+      "batches": [["plain1"], ["iso"], ["part1"]],
+      "switchedOff": ["off1"],
+      "skipArgCounts": { "iso": 2, "part1": 2 }
+    }
+  },
+  "runner": {
+    "registry": {
+      "runner": {
+        "discovery": { "suffix": ".t.mjs", "skipDirs": ["vendor"], "keptDotDirs": [".ci"] },
+        "shardLimitMinutes": 7,
+        "windowsTestConcurrency": 2,
+        "lanes": {
+          "$note": { "slow": "a lane note is not a file" },
+          "slow": { "tests/slow.t.mjs": "slow reason" },
+          "isolatedTiming": {},
+          "elsewhere": { "tools/other.t.mjs": "elsewhere reason" }
+        }
+      }
+    },
+    "expected": {
+      "suffix": ".t.mjs",
+      "skipDirs": ["vendor"],
+      "keptDotDirs": [".ci"],
+      "shardLimitMinutes": 7,
+      "windowsTestConcurrency": 2,
+      "lanes": {
+        "slow": [["tests/slow.t.mjs", "slow reason"]],
+        "isolatedTiming": [],
+        "elsewhere": [["tools/other.t.mjs", "elsewhere reason"]]
+      }
+    },
+    "walks": { "src": true, "vendor": false, ".git": false, ".ci": true },
+    "testFiles": { "a.t.mjs": true, "a.test.mjs": false },
+    "broken": [
+      { "change": null, "error": "is missing" },
+      { "change": { "shardLimitMinutes": 0 }, "error": "shardLimitMinutes must be" },
+      { "change": { "windowsTestConcurrency": "4" }, "error": "windowsTestConcurrency must be" },
+      { "change": { "discovery": { "skipDirs": [], "keptDotDirs": [] } }, "error": "discovery.suffix" },
+      { "change": { "discovery": { "suffix": ".t.mjs", "keptDotDirs": [] } }, "error": "discovery.skipDirs" },
+      { "change": { "lanes": { "slow": {}, "isolatedTiming": {} } }, "error": "lanes.elsewhere" }
+    ]
+  }
+}
