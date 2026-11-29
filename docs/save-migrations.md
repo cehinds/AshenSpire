@@ -17,7 +17,9 @@ A feature file (`content/source/features/<family>/<id>.json`) carries `modelVers
 
 On load (`src/model/features/featureMigrations.js`), every saved fight runs the steps it is
 behind on, each on its scope's fighters or snapshots; the stepped fields are checked against the
-model, and the heal ledger notes each upgrade. A save from a newer build is refused and kept in
+model, and the heal ledger notes each upgrade. The steps run inside `migrateRunSchema`, after its
+schema bring-forwards and before the run shape check, so a check tightened later never refuses a
+save that a step was written to fix. A save from a newer build is refused and kept in
 its slot. A run stores `featureModelVersions` only for features above version 1.
 
 ## The runtime history

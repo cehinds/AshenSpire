@@ -42,7 +42,16 @@ import { storedGameProfile, expandStoredRun, HoldsSavedFight } from '../model/ru
 import { RepinRunRules } from '../model/runRuleCopies.js';
 import { RepinReferenceProblems } from '../model/repinReferences.js';
 import { gameProfileStatOptions } from '../model/gameProfileRun.js';
-import { serializeRun, deserializeRun, initializeRunDerivedStats, initializeRunFlaskCharges, syncZones, RUN_SCHEMA_VERSION, RUN_SCHEMA_ACQUIRED_ARMOUR } from '../model/state.js';
+import {
+  serializeRun,
+  deserializeRun,
+  initializeRunDerivedStats,
+  initializeRunFlaskCharges,
+  syncZones,
+  RUN_SCHEMA_VERSION,
+  RUN_SCHEMA_ACQUIRED_ARMOUR,
+  FEATURE_UPGRADES_KEY,
+} from '../model/state.js';
 import { createEquipmentProfileRuleSnapshot, createLoadout, normalizeArmamentLocations } from '../model/loadout.js';
 // Every composition step — plan, apply, restamp — through the ONE framework
 // door (owner ruling), so the save/load path cannot split across the boundary.
@@ -65,10 +74,8 @@ import { unknownConsumableId, unknownCompanionId } from '../model/consumables.js
 import { emptyEnemyKnowledge, enemyKnowledgeProblems, mergeEnemyKnowledge } from '../model/enemyKnowledgeProfile.js';
 import { featureCatalog as shippedFeatureCatalog } from '../content/generated/featureCatalog.js';
 import {
-  MigrateRunFeatures,
   NewerFeatureModelVersion,
   NewerFeatureModelVersionText,
-  StampFeatureModelVersions,
 } from '../model/features/featureMigrations.js';
 
 // RUN_KEY, RUN_ARCHIVE_KEY, SLOTS and runKey live in saveArchive.js (re-exported below).
@@ -680,7 +687,16 @@ export function createSaveManager(
       let trimmedLoadout = [];
       let featureUpgrades = [];
       try {
-        run = deserializeRun(json, readSharedProfile);
+        run = deserializeRun(
+          json,
+          readSharedProfile,
+          {
+            featureCatalog,
+            keepFeatureUpgrades: true,
+          },
+        );
+        featureUpgrades = run[FEATURE_UPGRADES_KEY] ?? [];
+        delete run[FEATURE_UPGRADES_KEY];
         if (repinning)
         {
           RepinRunRules(run, registries.gameProfile, this.loadMeta().settings || {});
@@ -707,8 +723,6 @@ export function createSaveManager(
         // every fight an older build saved with its three cells. The ledger is
         // not open yet, so the note is written below, once it is.
         dropRetiredStatuses(run);
-        featureUpgrades = MigrateRunFeatures(run, featureCatalog);
-        StampFeatureModelVersions(run, featureCatalog);
         DropRetiredFeatOptions(run);
         trimmedLoadout = [
           ...trimExtraSets(registries, run.loadout),
