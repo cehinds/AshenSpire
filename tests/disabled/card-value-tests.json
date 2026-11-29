@@ -290,12 +290,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/gear-pass-save-compatibility.test.mjs": [
-      {
-        "name": "pre-type profiles use eligible boss and Blacksmith ranks without additional theme rolls",
-        "kind": "mechanicNeedsFixture"
-      }
-    ],
     "tests/score-studio-face-amount.test.mjs": [
       {
         "name": "a Necrotic card box shows its own amount, without the element stage",
