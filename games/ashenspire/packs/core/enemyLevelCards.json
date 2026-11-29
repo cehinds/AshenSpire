@@ -190,14 +190,13 @@
       }
     },
     {
-      "id": "blightHound.level.counter",
-      "name": "Counter",
+      "id": "blightHound.level.defend",
+      "name": "Defend",
       "source": "shared",
-      "from": "core.counter",
+      "from": "core.defend",
       "move": {
-        "intent": "attack",
-        "block": 5,
-        "damage": 4,
+        "intent": "block",
+        "block": 10,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -3972,14 +3971,13 @@
       }
     },
     {
-      "id": "reedpipePoacher.level.counter",
-      "name": "Counter",
+      "id": "reedpipePoacher.level.defend",
+      "name": "Defend",
       "source": "shared",
-      "from": "core.counter",
+      "from": "core.defend",
       "move": {
-        "intent": "attack",
-        "block": 5,
-        "damage": 4,
+        "intent": "block",
+        "block": 10,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -4412,14 +4410,13 @@
       }
     },
     {
-      "id": "blackrushStork.level.counter",
-      "name": "Counter",
+      "id": "blackrushStork.level.defend",
+      "name": "Defend",
       "source": "shared",
-      "from": "core.counter",
+      "from": "core.defend",
       "move": {
-        "intent": "attack",
-        "block": 5,
-        "damage": 4,
+        "intent": "block",
+        "block": 10,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -5774,14 +5771,13 @@
       }
     },
     {
-      "id": "mirrorFanAbbess.level.counter",
-      "name": "Counter",
+      "id": "mirrorFanAbbess.level.defend",
+      "name": "Defend",
       "source": "shared",
-      "from": "core.counter",
+      "from": "core.defend",
       "move": {
-        "intent": "attack",
-        "block": 5,
-        "damage": 4,
+        "intent": "block",
+        "block": 10,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -5996,14 +5992,13 @@
       }
     },
     {
-      "id": "rimewheelPenitent.level.counter",
-      "name": "Counter",
+      "id": "rimewheelPenitent.level.defend",
+      "name": "Defend",
       "source": "shared",
-      "from": "core.counter",
+      "from": "core.defend",
       "move": {
-        "intent": "attack",
-        "block": 5,
-        "damage": 4,
+        "intent": "block",
+        "block": 10,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -6551,14 +6546,13 @@
       }
     },
     {
-      "id": "sootwingBat.level.counter",
-      "name": "Counter",
+      "id": "sootwingBat.level.defend",
+      "name": "Defend",
       "source": "shared",
-      "from": "core.counter",
+      "from": "core.defend",
       "move": {
-        "intent": "attack",
-        "block": 5,
-        "damage": 4,
+        "intent": "block",
+        "block": 10,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -6875,14 +6869,13 @@
       }
     },
     {
-      "id": "slagwingHeron.level.counter",
-      "name": "Counter",
+      "id": "slagwingHeron.level.defend",
+      "name": "Defend",
       "source": "shared",
-      "from": "core.counter",
+      "from": "core.defend",
       "move": {
-        "intent": "attack",
-        "block": 5,
-        "damage": 4,
+        "intent": "block",
+        "block": 10,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -6993,14 +6986,13 @@
       }
     },
     {
-      "id": "ashSilkWeaver.level.counter",
-      "name": "Counter",
+      "id": "ashSilkWeaver.level.defend",
+      "name": "Defend",
       "source": "shared",
-      "from": "core.counter",
+      "from": "core.defend",
       "move": {
-        "intent": "attack",
-        "block": 5,
-        "damage": 4,
+        "intent": "block",
+        "block": 10,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
