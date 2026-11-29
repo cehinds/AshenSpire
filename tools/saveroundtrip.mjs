@@ -775,10 +775,8 @@ async function selftest() {
         // A legacy wound healed on the way forward — the friendliest loss there is.
         name: 'a legacy HP deficit is healed to full at the load door',
         file: 'src/engine/save.js',
-        find: '          preserveDeficits: true,
-        });',
-        replace: '          preserveDeficits: false,
-        });',
+        find: '          preserveDeficits: true,\n        });',
+        replace: '          preserveDeficits: false,\n        });',
         expectRed: /HP deficit changed|player-owned value\(s\) moved/,
       },
       {
