@@ -14,6 +14,7 @@ import {
 import { RefreshRestoredNaming } from '../weightsStaging.js';
 import { StudioText } from '../studioText.js';
 import { dispatch } from '../../../src/engine/combat.js';
+import { ById } from './kit/dom.js';
 
 const FieldId = Object.freeze({
     activeLabel: 'ab-active-label',
@@ -40,11 +41,6 @@ const END_TURN_ACTION = 'endTurn';
 const CHOOSE_REACTION_ACTION = 'chooseReaction';
 const CLICK_EVENT = 'click';
 const CHANGE_EVENT = 'change';
-
-function element(id)
-{
-    return document.getElementById(id);
-}
 
 function logLine(textKey, tokens)
 {
@@ -73,7 +69,7 @@ function loadSlot(slot)
     state.scoring = RefreshRestoredNaming(Clone(state.abSlots[slot]), state.repoScoring);
     const label = StudioText(SandboxText.slotLabel, { slot });
     state.abSlots.activeLabel = label;
-    element(FieldId.activeLabel).textContent = label;
+    ById(FieldId.activeLabel).textContent = label;
     SyncAllViews();
     SaveDraft();
     Toast(StudioText(SandboxText.slotLoaded, { slot }));
@@ -180,20 +176,20 @@ export function Wire()
 {
     for (const { slot, saveId } of controlTable.slots)
     {
-        element(saveId).addEventListener(CLICK_EVENT, () => saveSlot(slot));
+        ById(saveId).addEventListener(CLICK_EVENT, () => saveSlot(slot));
     }
     for (const { slot, loadId } of controlTable.slots)
     {
-        element(loadId).addEventListener(CLICK_EVENT, () => loadSlot(slot));
+        ById(loadId).addEventListener(CLICK_EVENT, () => loadSlot(slot));
     }
-    element(FieldId.apply).addEventListener(CLICK_EVENT, () =>
+    ById(FieldId.apply).addEventListener(CLICK_EVENT, () =>
     {
         StartSandboxCombat();
         Toast(StudioText(SandboxText.applied));
     });
-    element(FieldId.refill).addEventListener(CLICK_EVENT, refillPlayer);
-    element(FieldId.reset).addEventListener(CLICK_EVENT, StartSandboxCombat);
-    element(FieldId.classPicker).addEventListener(CHANGE_EVENT, StartSandboxCombat);
-    element(FieldId.enemyPicker).addEventListener(CHANGE_EVENT, StartSandboxCombat);
-    element(FieldId.endTurn).addEventListener(CLICK_EVENT, endTurn);
+    ById(FieldId.refill).addEventListener(CLICK_EVENT, refillPlayer);
+    ById(FieldId.reset).addEventListener(CLICK_EVENT, StartSandboxCombat);
+    ById(FieldId.classPicker).addEventListener(CHANGE_EVENT, StartSandboxCombat);
+    ById(FieldId.enemyPicker).addEventListener(CHANGE_EVENT, StartSandboxCombat);
+    ById(FieldId.endTurn).addEventListener(CLICK_EVENT, endTurn);
 }

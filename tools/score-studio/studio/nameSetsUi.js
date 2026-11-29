@@ -24,6 +24,7 @@ import { CloseMenus } from './menus.js';
 import { RenderInspector } from './inspector.js';
 import { RenderCardsGrid } from './cardGallery.js';
 import { WireStudioModule } from './studioModuleLoader.js';
+import { ById, MaybeById } from './kit/dom.js';
 
 // Saved name sets, kept apart from the draft so they survive a clean or exported draft.
 const NAME_SETS_STORAGE_KEY = 'ashenspire:scoreStudioNameSets:v1';
@@ -64,11 +65,6 @@ const NameSetToast = Object.freeze({
         `Loaded ${label}: ${count} card(s) renamed${more}. Undo puts the names back.`,
     moreSets: count => ` (${count} more set(s) added to Restore names)`,
 });
-
-function element(id)
-{
-    return document.getElementById(id);
-}
 
 function nameSetById(id)
 {
@@ -126,8 +122,8 @@ function renameAll()
 
 function openNamedDialog(dialogId, labelId, label)
 {
-    const dialog = element(dialogId);
-    element(labelId).value = label;
+    const dialog = ById(dialogId);
+    ById(labelId).value = label;
     dialog.returnValue = '';
     dialog.showModal();
 }
@@ -139,14 +135,14 @@ function openRenameAllDialog()
 
 function finishRenameAllDialog()
 {
-    const choice = element(ElementId.renameAllModal).returnValue;
+    const choice = ById(ElementId.renameAllModal).returnValue;
     if (choice !== SAVE_CHOICE && choice !== SKIP_CHOICE)
     {
         return;
     }
     if (choice === SAVE_CHOICE)
     {
-        const set = CaptureNameSet(state.cards, element(ElementId.renameAllSetName).value);
+        const set = CaptureNameSet(state.cards, ById(ElementId.renameAllSetName).value);
         state.nameSets = SortedNameSets([
             set,
             ...state.nameSets,
@@ -285,22 +281,22 @@ async function loadNamesFile(event)
 // Enter in a dialog's name field saves (the form's first button is Cancel).
 function closeOnEnter(inputId, dialogId)
 {
-    element(inputId).addEventListener(KEYDOWN_EVENT, event =>
+    ById(inputId).addEventListener(KEYDOWN_EVENT, event =>
     {
         if (event.key !== ENTER_KEY)
         {
             return;
         }
         event.preventDefault();
-        element(dialogId).close(SAVE_CHOICE);
+        ById(dialogId).close(SAVE_CHOICE);
     });
 }
 
 function finishSaveNamesDialog()
 {
-    if (element(ElementId.saveNamesModal).returnValue === SAVE_CHOICE)
+    if (ById(ElementId.saveNamesModal).returnValue === SAVE_CHOICE)
     {
-        saveNamesAs(element(ElementId.saveNamesLabel).value);
+        saveNamesAs(ById(ElementId.saveNamesLabel).value);
     }
 }
 
@@ -353,7 +349,7 @@ export function StoreNameSets()
 /** Draws the Restore names list: Default names, then the saved sets. */
 export function RenderNameSetsList()
 {
-    const list = element(ElementId.restoreList);
+    const list = MaybeById(ElementId.restoreList);
     if (!list)
     {
         return;
@@ -372,18 +368,18 @@ export function RenderNameSetsList()
 /** Wires Save names, Load names, Rename all, Generate cards and Restore names. */
 export function Wire()
 {
-    element(ElementId.saveNamesButton).addEventListener(CLICK_EVENT, saveNames);
-    element(ElementId.saveNamesAsButton).addEventListener(CLICK_EVENT, openSaveNamesAsDialog);
-    element(ElementId.saveNamesModal).addEventListener(CLOSE_EVENT, finishSaveNamesDialog);
+    ById(ElementId.saveNamesButton).addEventListener(CLICK_EVENT, saveNames);
+    ById(ElementId.saveNamesAsButton).addEventListener(CLICK_EVENT, openSaveNamesAsDialog);
+    ById(ElementId.saveNamesModal).addEventListener(CLOSE_EVENT, finishSaveNamesDialog);
     closeOnEnter(ElementId.saveNamesLabel, ElementId.saveNamesModal);
-    element(ElementId.loadNamesInput).addEventListener(CHANGE_EVENT, loadNamesFile);
-    element(ElementId.renameAllButton).addEventListener(CLICK_EVENT, openRenameAllDialog);
+    ById(ElementId.loadNamesInput).addEventListener(CHANGE_EVENT, loadNamesFile);
+    ById(ElementId.renameAllButton).addEventListener(CLICK_EVENT, openRenameAllDialog);
     WireStudioModule('poolGenerator');
-    element(ElementId.renameAllModal).addEventListener(CLOSE_EVENT, finishRenameAllDialog);
+    ById(ElementId.renameAllModal).addEventListener(CLOSE_EVENT, finishRenameAllDialog);
     closeOnEnter(ElementId.renameAllSetName, ElementId.renameAllModal);
-    const list = element(ElementId.restoreList);
+    const list = ById(ElementId.restoreList);
     list.addEventListener(CHANGE_EVENT, selectNameSet);
     list.addEventListener(CLICK_EVENT, deleteClickedNameSet);
-    element(ElementId.restoreApplyButton).addEventListener(CLICK_EVENT, restoreSelectedNameSet);
+    ById(ElementId.restoreApplyButton).addEventListener(CLICK_EVENT, restoreSelectedNameSet);
     RenderNameSetsList();
 }

@@ -29,6 +29,7 @@ import {
 import { BuildCardList } from './studioCore.js';
 import { SelectStudioCard } from './cardGallery.js';
 import { SyncAllViews } from './views.js';
+import { ById } from './kit/dom.js';
 
 const GENERATOR_CLASSES = Object.freeze([
     'colorless',
@@ -81,11 +82,6 @@ const GeneratorToast = Object.freeze({
         `Generated ${count} card(s), ${exact} at their exact CP. Undo puts the list back.`,
 });
 
-function element(id)
-{
-    return document.getElementById(id);
-}
-
 function generatorMaxRank()
 {
     return state.scoring.rank.maxRank;
@@ -93,7 +89,7 @@ function generatorMaxRank()
 
 function generatorForm()
 {
-    return element(ElementId.body);
+    return ById(ElementId.body);
 }
 
 function generationContext()
@@ -124,7 +120,7 @@ function renderGeneratorForm(settings)
         classes: GENERATOR_CLASSES,
     });
     UpdatePoolSums(body, generatorMaxRank());
-    element(ElementId.preview).hidden = true;
+    ById(ElementId.preview).hidden = true;
 }
 
 function openGenerateDialog()
@@ -133,7 +129,7 @@ function openGenerateDialog()
         ...generatorDefaults(),
         ...(state.generatorSettings || {}),
     });
-    element(ElementId.modal).showModal();
+    ById(ElementId.modal).showModal();
 }
 
 // With normalise, each percent group is scaled to 100 and written back, so the owner sees what ran.
@@ -261,7 +257,7 @@ function previewHtml(plan)
 function previewGeneratedPool()
 {
     const settings = NormaliseSettings(readGeneratorSettings(), generatorMaxRank());
-    const preview = element(ElementId.preview);
+    const preview = ById(ElementId.preview);
     let plan;
     try
     {
@@ -497,8 +493,8 @@ function rollSeed(event)
     {
         return;
     }
-    element(ElementId.seed).value = Math.floor(Math.random() * SEED_RANGE).toString(SEED_RADIX);
-    element(ElementId.preview).hidden = true;
+    ById(ElementId.seed).value = Math.floor(Math.random() * SEED_RANGE).toString(SEED_RADIX);
+    ById(ElementId.preview).hidden = true;
 }
 
 function resetGeneratorForm()
@@ -525,7 +521,7 @@ function generateAfterPaint(event)
         {
             if (applyGeneratedPool())
             {
-                element(ElementId.modal).close(GENERATE_CLOSE_VALUE);
+                ById(ElementId.modal).close(GENERATE_CLOSE_VALUE);
             }
         }
         finally
@@ -539,13 +535,13 @@ function generateAfterPaint(event)
 /** Wires the Generate cards dialog: open, live sums, dice, defaults, preview and Generate. */
 export function Wire()
 {
-    element(ElementId.openButton).addEventListener(CLICK_EVENT, openGenerateDialog);
+    ById(ElementId.openButton).addEventListener(CLICK_EVENT, openGenerateDialog);
     const body = generatorForm();
     const updateSums = () => UpdatePoolSums(body, generatorMaxRank());
     body.addEventListener(INPUT_EVENT, updateSums);
     body.addEventListener(CHANGE_EVENT, updateSums);
     body.addEventListener(CLICK_EVENT, rollSeed);
-    element(ElementId.defaultsButton).addEventListener(CLICK_EVENT, resetGeneratorForm);
-    element(ElementId.previewButton).addEventListener(CLICK_EVENT, previewGeneratedPool);
-    element(ElementId.applyButton).addEventListener(CLICK_EVENT, generateAfterPaint);
+    ById(ElementId.defaultsButton).addEventListener(CLICK_EVENT, resetGeneratorForm);
+    ById(ElementId.previewButton).addEventListener(CLICK_EVENT, previewGeneratedPool);
+    ById(ElementId.applyButton).addEventListener(CLICK_EVENT, generateAfterPaint);
 }

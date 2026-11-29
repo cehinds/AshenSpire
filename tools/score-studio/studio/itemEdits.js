@@ -23,6 +23,7 @@ import {
 import { GalleryKind } from '../workingContext.js';
 import { StudioText } from '../studioText.js';
 import { GEAR_TYPES } from '../../../src/content/gearTypes.js';
+import { ById, MaybeById } from './kit/dom.js';
 
 const FieldId = Object.freeze({
     renameAll: 'btn-rename-all-items',
@@ -64,11 +65,6 @@ const INPUT_EVENT = 'input';
 const fallbacks = itemTable.fallbacks;
 const itemFilters = GalleryFilters[GalleryKind.Items];
 
-function element(id)
-{
-    return document.getElementById(id);
-}
-
 function selectedItem()
 {
     return state.items.find(item => item.key === state.selectedItemKey) || null;
@@ -101,7 +97,7 @@ function onItemChange({
     apply,
 })
 {
-    element(id)?.addEventListener(CHANGE_EVENT, event =>
+    MaybeById(id)?.addEventListener(CHANGE_EVENT, event =>
     {
         editSelectedItem(canEdit, item => apply(item, event.target.value));
     });
@@ -121,20 +117,20 @@ function resetItemFilters()
 {
     for (const id of itemFilters.selectIds)
     {
-        element(id).value = FILTER_ALL;
+        ById(id).value = FILTER_ALL;
     }
-    element(itemFilters.sortId).value = itemFilters.defaultSort;
+    ById(itemFilters.sortId).value = itemFilters.defaultSort;
     UpdateItemFilterCount();
     RenderItemsGrid();
 }
 
 function wireFilters()
 {
-    element(itemFilters.buttonId).addEventListener(CLICK_EVENT, () =>
+    ById(itemFilters.buttonId).addEventListener(CLICK_EVENT, () =>
     {
-        element(itemFilters.dialogId).showModal();
+        ById(itemFilters.dialogId).showModal();
     });
-    element(itemFilters.resetId).addEventListener(CLICK_EVENT, resetItemFilters);
+    ById(itemFilters.resetId).addEventListener(CLICK_EVENT, resetItemFilters);
     const searchId = GallerySearchId[GalleryKind.Items];
     const listeners = [
         [
@@ -148,7 +144,7 @@ function wireFilters()
     ];
     for (const [id, eventName] of listeners)
     {
-        element(id)?.addEventListener(eventName, () =>
+        MaybeById(id)?.addEventListener(eventName, () =>
         {
             UpdateItemFilterCount();
             RenderItemsGrid();
@@ -203,24 +199,24 @@ function restoreShippedName(item)
 
 function wireNames()
 {
-    element(FieldId.renameAll)?.addEventListener(CLICK_EVENT, () =>
+    MaybeById(FieldId.renameAll)?.addEventListener(CLICK_EVENT, () =>
     {
         renameEveryItem(applyConventionName, () => StudioText(ItemText.namesApplied, {
             count: state.items.length,
         }));
     });
-    element(FieldId.restoreNames)?.addEventListener(CLICK_EVENT, () =>
+    MaybeById(FieldId.restoreNames)?.addEventListener(CLICK_EVENT, () =>
     {
         renameEveryItem(restoreShippedName, () => StudioText(ItemText.namesRestored));
     });
-    element(FieldId.autoName)?.addEventListener(CLICK_EVENT, () =>
+    MaybeById(FieldId.autoName)?.addEventListener(CLICK_EVENT, () =>
     {
         editSelectedItem(anyItem, item =>
         {
             item.name = conventionName(item);
         });
     });
-    element(FieldId.name)?.addEventListener(INPUT_EVENT, event =>
+    MaybeById(FieldId.name)?.addEventListener(INPUT_EVENT, event =>
     {
         const item = selectedItem();
         if (!item)
@@ -232,7 +228,7 @@ function wireNames()
         RenderItemsGrid();
         RenderItemCardPreview(
             item,
-            element(FieldId.previewHost),
+            MaybeById(FieldId.previewHost),
             PREVIEW_LEVEL,
         );
         SaveDraft({ autoName: false });
@@ -314,9 +310,9 @@ function addTrait()
     {
         return;
     }
-    const selector = element(FieldId.traitSelector).value || itemTable.defaultTraitSelector;
-    const field = element(FieldId.traitField).value;
-    const amount = SafeNum(element(FieldId.traitAmount).value, fallbacks.traitAmount);
+    const selector = ById(FieldId.traitSelector).value || itemTable.defaultTraitSelector;
+    const field = ById(FieldId.traitField).value;
+    const amount = SafeNum(ById(FieldId.traitAmount).value, fallbacks.traitAmount);
     if (!field)
     {
         return;
@@ -347,8 +343,8 @@ function changeTraitAmount(event)
 
 function wireTraits()
 {
-    element(FieldId.addTrait)?.addEventListener(CLICK_EVENT, addTrait);
-    element(FieldId.quickTraits)?.addEventListener(CLICK_EVENT, event =>
+    MaybeById(FieldId.addTrait)?.addEventListener(CLICK_EVENT, addTrait);
+    MaybeById(FieldId.quickTraits)?.addEventListener(CLICK_EVENT, event =>
     {
         const mod = event.target.closest(QUICK_TRAIT_SELECTOR)?.dataset.itemQuickTrait;
         editSelectedItem(item => mod && item.kind !== ItemKind.relic, item =>
@@ -356,7 +352,7 @@ function wireTraits()
             (item.mods ||= []).push(mod);
         });
     });
-    const activeTraits = element(FieldId.activeTraits);
+    const activeTraits = MaybeById(FieldId.activeTraits);
     activeTraits?.addEventListener(CLICK_EVENT, event =>
     {
         const removeIndex = event.target.dataset.itemModDel;
@@ -371,8 +367,8 @@ function wireTraits()
 function readItemOverride()
 {
     const override = {};
-    const rank = element(FieldId.overrideRank).value;
-    const cp = element(FieldId.overrideCp).value;
+    const rank = ById(FieldId.overrideRank).value;
+    const cp = ById(FieldId.overrideCp).value;
     if (rank !== '')
     {
         override.rank = Math.max(0, Math.round(Number(rank)));
@@ -392,7 +388,7 @@ function updateItemOverride()
         return;
     }
     PushHistory();
-    const enabled = element(FieldId.overrideEnabled).checked;
+    const enabled = ById(FieldId.overrideEnabled).checked;
     state.scoring.overrides ||= {};
     if (!enabled)
     {
@@ -416,7 +412,7 @@ function wireOverride()
         FieldId.overrideCp,
     ])
     {
-        element(id)?.addEventListener(CHANGE_EVENT, updateItemOverride);
+        MaybeById(id)?.addEventListener(CHANGE_EVENT, updateItemOverride);
     }
 }
 

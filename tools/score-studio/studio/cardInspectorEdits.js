@@ -22,6 +22,7 @@ import {
     ReadStoredJson,
     WriteStoredJson,
 } from './studioEnv.js';
+import { ById, MaybeById } from './kit/dom.js';
 
 const FieldId = Object.freeze({
     name: 'edit-name',
@@ -54,11 +55,6 @@ const INPUT_EVENT = 'input';
 const CHANGE_EVENT = 'change';
 const CLICK_EVENT = 'click';
 const BLUR_EVENT = 'blur';
-
-function element(id)
-{
-    return document.getElementById(id);
-}
 
 // Edits the HP cost effect in place so the feature rows' effect indexes stay valid while typing.
 function setHpCost(def, amount)
@@ -106,7 +102,7 @@ function isZeroHpCost(effect)
 function wireName()
 {
     const nameBurst = CreateEditBurst();
-    const nameInput = element(FieldId.name);
+    const nameInput = ById(FieldId.name);
     nameInput.addEventListener(FOCUS_EVENT, () => nameBurst.end());
     nameInput.addEventListener(INPUT_EVENT, event =>
     {
@@ -127,7 +123,7 @@ function wireName()
         });
     });
     // Turning Auto-name on renames the card at once; the toggle and the rename are one undo step.
-    element(FieldId.autoName).addEventListener(CHANGE_EVENT, event =>
+    ById(FieldId.autoName).addEventListener(CHANGE_EVENT, event =>
     {
         const on = event.target.checked;
         MutateSelectedCard(edited =>
@@ -140,11 +136,11 @@ function wireName()
 function wireTextInput()
 {
     const textBurst = CreateEditBurst();
-    const textInput = element(FieldId.text);
+    const textInput = ById(FieldId.text);
     textInput.addEventListener(FOCUS_EVENT, () => textBurst.end());
     textInput.addEventListener(INPUT_EVENT, event =>
     {
-        const autoTextToggle = element(FieldId.autoText);
+        const autoTextToggle = MaybeById(FieldId.autoText);
         if (autoTextToggle?.checked)
         {
             autoTextToggle.checked = false;
@@ -165,7 +161,7 @@ function wireTextInput()
 function wireText()
 {
     wireTextInput();
-    element(FieldId.textFromEffects).addEventListener(CLICK_EVENT, () =>
+    ById(FieldId.textFromEffects).addEventListener(CLICK_EVENT, () =>
     {
         MutateSelectedCard(edited =>
         {
@@ -175,7 +171,7 @@ function wireText()
             autoText: false,
         });
     });
-    const autoTextToggle = element(FieldId.autoText);
+    const autoTextToggle = ById(FieldId.autoText);
     autoTextToggle.checked = ReadStoredJson(AUTO_TEXT_KEY, false) === true;
     autoTextToggle.addEventListener(CHANGE_EVENT, () =>
     {
@@ -201,9 +197,9 @@ function wireSizes()
         const cardsLayout = document.querySelector(CARDS_LAYOUT_SELECTOR);
         cardsLayout.style.setProperty(INSPECTOR_WIDTH_PROPERTY, `${savedWidth}${PIXEL_UNIT}`);
     }
-    element(FieldId.scaleSlider).addEventListener(INPUT_EVENT, event =>
+    ById(FieldId.scaleSlider).addEventListener(INPUT_EVENT, event =>
     {
-        const preview = element(FieldId.preview);
+        const preview = ById(FieldId.preview);
         preview.style.setProperty(PREVIEW_WIDTH_PROPERTY, `${event.target.value}${PIXEL_UNIT}`);
         const cardElement = document.querySelector(PREVIEW_CARD_SELECTOR);
         if (cardElement)
@@ -215,7 +211,7 @@ function wireSizes()
 
 function onSelectChange(id, apply)
 {
-    element(id).addEventListener(CHANGE_EVENT, event =>
+    ById(id).addEventListener(CHANGE_EVENT, event =>
     {
         MutateSelectedCard(def => apply(def, event.target.value));
     });
@@ -224,8 +220,8 @@ function onSelectChange(id, apply)
 // Martial and Magic: at least one stays ticked; both is a hybrid hit.
 function wireSchools()
 {
-    const martial = element(FieldId.martial);
-    const magic = element(FieldId.magic);
+    const martial = ById(FieldId.martial);
+    const magic = ById(FieldId.magic);
     const schoolBoxes = [
         martial,
         magic,
@@ -267,7 +263,7 @@ function wireCosts()
     const costBurst = CreateEditBurst();
     for (const [inputId, setCost] of Object.entries(CostSetters))
     {
-        const input = element(inputId);
+        const input = ById(inputId);
         const applyCost = () =>
         {
             ApplyLiveCardEdit(costBurst, def => setCost(def, nonNegative(input)));
@@ -281,7 +277,7 @@ function wireCosts()
         });
     }
     // A zero HP cost removes the effect; that reorders effects, so rebuild once editing ends.
-    element(FieldId.hpCost).addEventListener(BLUR_EVENT, () =>
+    ById(FieldId.hpCost).addEventListener(BLUR_EVENT, () =>
     {
         const def = SelectedCardDef();
         if (!def?.effects?.some(isZeroHpCost))
