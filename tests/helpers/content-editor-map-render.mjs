@@ -8,6 +8,8 @@ import { UI_CONFIG } from './content-editor-config.mjs';
 import { installDom } from './dom.mjs';
 
 const SCOPE_KEY = 'map';
+const ROOT_PATH = '';
+const NO_LIST = '';
 const DRAWN_ATTRIBUTES = [
     'class',
     'title',
@@ -25,7 +27,7 @@ function drawnAttributes(element)
     return Object.fromEntries(pairs);
 }
 
-/** The drawn tree as plain data: tag, shown attributes, text, input value and children. */
+// The drawn tree as plain data: tag, shown attributes, text, input value and children.
 export function DrawnTree(element)
 {
     const node = {
@@ -53,11 +55,11 @@ function mapContext(entryValue, changes)
 {
     const problems = new FieldProblems();
     return {
-        path: '',
+        path: ROOT_PATH,
         onChange: (value) => changes.push(value),
         refresh: () =>
         {},
-        listId: () => '',
+        listId: () => NO_LIST,
         options: () => [],
         entryValue: () => entryValue,
         root: () => undefined,
@@ -67,7 +69,7 @@ function mapContext(entryValue, changes)
     };
 }
 
-/** Draws `field` for `value`; `run(control, changes)` acts on it inside the fake DOM. */
+// Draws `field` for `value`; `run(control, changes)` acts on it inside the fake DOM.
 export function WithMapControl(
     field,
     value,

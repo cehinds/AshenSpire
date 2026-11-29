@@ -6,6 +6,8 @@ import { FormatJsonLike } from '../tools/score-studio/contentEditor/jsonText.js'
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 import { WithMapControl } from './helpers/content-editor-map-render.mjs';
 
+const TEXT_ENCODING = 'utf8';
+const OBJECT_TYPE = 'object';
 const FIXTURE = readFixture('content-editor-studio-words.json');
 const AREA_TEXT = readFixtureText(FIXTURE.areaFile);
 const SECTION = EDITOR_CONFIG.sections.find((section) => section.id === FIXTURE.sectionId);
@@ -17,7 +19,7 @@ const CONTROL_INDEX = 1;
 
 function readFixtureText(fileName)
 {
-    return readFileSync(new URL(`./fixtures/${fileName}`, import.meta.url), 'utf8');
+    return readFileSync(new URL(`./fixtures/${fileName}`, import.meta.url), TEXT_ENCODING);
 }
 
 function readFixture(fileName)
@@ -58,7 +60,11 @@ function wordInput(control, path)
     return wording.children[NAME_INDEX];
 }
 
-function typeWord(control, path, text)
+function typeWord(
+    control,
+    path,
+    text,
+)
 {
     const input = wordInput(control, path);
     input.value = text;
@@ -79,7 +85,7 @@ function allNames(rows)
 
 function notesOf(value)
 {
-    if (!value || typeof value !== 'object')
+    if (!value || typeof value !== OBJECT_TYPE)
     {
         return [];
     }
@@ -95,43 +101,63 @@ test('skipKeys leaves $note out of the drawn words and keeps it when a word is s
 {
     const area = JSON.parse(AREA_TEXT);
     const notesBefore = notesOf(area);
-    WithMapControl(WORDS_FIELD, area, (control, changes) =>
-    {
-        assert.ok(!allNames(control).includes(FIXTURE.skippedKey));
-        typeWord(control, FIXTURE.topWord.path, FIXTURE.topWord.text);
-        const saved = changes.at(-1);
-        assert.equal(saved.export.heading, FIXTURE.topWord.text);
-        assert.deepEqual(notesOf(saved), notesBefore);
-    });
+    WithMapControl(
+        WORDS_FIELD,
+        area,
+        (control, changes) =>
+        {
+            assert.ok(!allNames(control).includes(FIXTURE.skippedKey));
+            typeWord(
+                control,
+                FIXTURE.topWord.path,
+                FIXTURE.topWord.text,
+            );
+            const saved = changes.at(-1);
+            assert.equal(saved.export.heading, FIXTURE.topWord.text);
+            assert.deepEqual(notesOf(saved), notesBefore);
+        },
+    );
 });
 
 test('a nested group draws as a sub-map with its own note as the hint', () =>
 {
     const area = JSON.parse(AREA_TEXT);
-    WithMapControl(WORDS_FIELD, area, (control) =>
-    {
-        const group = lineAt(control, FIXTURE.nestedGroup.path);
-        assert.ok(hasClass(group, CLASSES.mapGroup));
-        assert.equal(group.title, FIXTURE.nestedGroup.note);
-        const subMap = group.children[CONTROL_INDEX];
-        const [note] = subMap.children;
-        assert.ok(hasClass(note, CLASSES.mapNote));
-        assert.equal(note.textContent, FIXTURE.nestedGroup.note);
-    });
+    WithMapControl(
+        WORDS_FIELD,
+        area,
+        (control) =>
+        {
+            const group = lineAt(control, FIXTURE.nestedGroup.path);
+            assert.ok(hasClass(group, CLASSES.mapGroup));
+            assert.equal(group.title, FIXTURE.nestedGroup.note);
+            const subMap = group.children[CONTROL_INDEX];
+            const [note] = subMap.children;
+            assert.ok(hasClass(note, CLASSES.mapNote));
+            assert.equal(note.textContent, FIXTURE.nestedGroup.note);
+        },
+    );
 });
 
 test('editing one word saves the area byte for byte apart from that value', () =>
 {
     const area = JSON.parse(AREA_TEXT);
     const { path, text, before, after } = FIXTURE.nestedWord;
-    WithMapControl(WORDS_FIELD, area, (control, changes) =>
-    {
-        typeWord(control, path, text);
-        const saved = FormatJsonLike(
-            AREA_TEXT,
-            changes.at(-1),
-            UI_CONFIG.sizes.jsonIndent,
-        );
-        assert.equal(saved, AREA_TEXT.replace(before, after));
-    });
+    WithMapControl(
+        WORDS_FIELD,
+        area,
+        (control, changes) =>
+        {
+            typeWord(
+                control,
+                path,
+                text,
+            );
+            const saved = FormatJsonLike(
+                AREA_TEXT,
+                changes.at(-1),
+                UI_CONFIG.sizes.jsonIndent,
+            );
+            assert.equal(saved, AREA_TEXT.replace(before, after));
+        },
+    );
 });

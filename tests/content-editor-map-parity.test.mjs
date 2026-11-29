@@ -6,9 +6,10 @@ import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
 import { MapFieldsOf } from './helpers/content-editor-map-fields.mjs';
 import { DrawnTree, WithMapControl } from './helpers/content-editor-map-render.mjs';
 
+const TEXT_ENCODING = 'utf8';
 const FIXTURE = JSON.parse(readFileSync(
     new URL('./fixtures/content-editor-map-parity.json', import.meta.url),
-    'utf8',
+    TEXT_ENCODING,
 ));
 const NEWER_OPTIONS = [
     'skipKeys',
@@ -30,10 +31,19 @@ test('the baseline covers every map field that uses none of the newer options', 
 
 test('each plain map field draws the same tree as before the newer options', () =>
 {
-    for (const { where, field } of MapFieldsOf(EDITOR_CONFIG, (item) => !usesNewerOptions(item)))
+    const plainFields = MapFieldsOf(EDITOR_CONFIG, (item) => !usesNewerOptions(item));
+    for (const { where, field } of plainFields)
     {
         const value = structuredClone(FIXTURE.valuesByType[field.valueType]);
-        const drawn = WithMapControl(field, value, (control) => DrawnTree(control));
-        assert.deepEqual(drawn, FIXTURE.drawn[where], where);
+        const drawn = WithMapControl(
+            field,
+            value,
+            (control) => DrawnTree(control),
+        );
+        assert.deepEqual(
+            drawn,
+            FIXTURE.drawn[where],
+            where,
+        );
     }
 });
