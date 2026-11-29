@@ -22,12 +22,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/card-appearance.test.mjs": [
-      {
-        "name": "generated card components match the authoritative visual definitions",
-        "kind": "cardValue"
-      }
-    ],
     "tests/card-face-projection.test.mjs": [
       {
         "name": "Shared Sacrifice shows what allies pay before its Block payoff",
