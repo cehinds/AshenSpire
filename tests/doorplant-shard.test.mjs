@@ -13,8 +13,13 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { parseShard, resolveShard, selectShard } from '../tools/doorplant.mjs';
+import { LoadRunnerSettings } from './helpers/test-registry-file.mjs';
+import { JobMatrix } from './helpers/test-shards.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const PLAN_JOB = 'plan';
+const PLANNED_MATRIX = /matrix: \$\{\{ fromJSON\(needs\.plan\.outputs\.([\w-]+)\) \}\}/;
+const ANY_PLATFORM = '*';
 
 test('the union of the shards is the whole corpus, and no plant runs twice', () => {
   for (let size = 0; size <= 40; size++) {
@@ -85,6 +90,28 @@ function shardLegs(job) {
   return legs;
 }
 
+// A matrix read from the plan job's output is the registry shard list that output prints.
+function plannedLegs(all, job)
+{
+  const planned = PLANNED_MATRIX.exec(job);
+  if (!planned)
+  {
+    return null;
+  }
+  const output = planned[1];
+  const printer = new RegExp(`node tools/test-matrix\\.mjs ([\\w-]+) --github-output ${output}\\n`);
+  const step = printer.exec(all.get(PLAN_JOB) ?? '');
+  assert.ok(step, `the ${PLAN_JOB} job prints the ${output} matrix from runner.shards`);
+  const plan = LoadRunnerSettings().shards.get(step[1]);
+  assert.ok(plan, `runner.shards has ${step[1]}`);
+  const matrix = JobMatrix(plan);
+  const rows = matrix.include ?? matrix.shard.map(shard => ({ shard }));
+  return rows.map(row => ({
+    os: row.os ?? ANY_PLATFORM,
+    shard: row.shard,
+  }));
+}
+
 function assertExactShardPeriod(legs, label) {
   const period = Math.max(...legs.map(({ count }) => count));
   assert.ok(legs.every(({ count }) => period % count === 0), `${label} has a shard count that does not divide the period ${period}`);
@@ -104,11 +131,13 @@ test('mixed shard coverage rejects both missing and repeated indices', () => {
 
 test('every sharded job in ci.yml covers its corpus once per platform', () => {
   const text = readFileSync(`${ROOT}.github/workflows/ci.yml`, 'utf8').replace(/\r\n/g, '\n');
-  const sharded = [...jobs(text)].filter(([, job]) => /--shard \$\{\{ matrix\.shard \}\}/.test(job));
+  const all = jobs(text);
+  const sharded = [...all].filter(([, job]) => /--shard \$\{\{ matrix\.shard \}\}/.test(job));
   assert.ok(sharded.length >= 4, `expected the startup-gate, hintstrip, about-changelog and buildversion shards; found ${sharded.map(([n]) => n).join(', ')}`);
   for (const [name, job] of sharded) {
     const byOs = new Map();
-    for (const { os, shard } of shardLegs(job)) {
+    const legs = plannedLegs(all, job) ?? shardLegs(job);
+    for (const { os, shard } of legs) {
       if (shard === 'all') continue;
       const parsed = parseShard(shard);
       if (!byOs.has(os)) byOs.set(os, []);
