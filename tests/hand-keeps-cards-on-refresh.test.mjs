@@ -164,7 +164,7 @@ test('a mounted live hand refreshes saved Smash rules with an unchanged preview 
   combat.uiTestCycle = combat;
   const cases = [
     ['old', { damageMultiplier: 1.25, blockFraction: 0.25, poiseFraction: 0.5 }, 'Against Defend or Prepared: 1.25× damage. It breaks Poise for half of the total.'],
-    // Shipped Smash factors read 1 (owner ruling 2026-11-28); a split Defend factor has its sentence.
+    // Shipped Smash factors read 1 (owner ruling 2026-11-28); a split Defend factor reads apart.
     [
       'split',
       {
