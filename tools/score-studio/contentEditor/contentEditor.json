@@ -783,6 +783,43 @@
       ]
     },
     {
+      "id": "cardCharge",
+      "label": "Card costs",
+      "file": "content/source/balanceCardCharge.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Card costs"
+        }
+      ],
+      "fields": [
+        {
+          "path": "chargedCostField.sp",
+          "label": "Game charges",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
+          "path": "fallbackCostField",
+          "label": "If missing, charges",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
+          "path": "costFields",
+          "label": "Cost fields",
+          "type": "map",
+          "valueType": "text"
+        }
+      ]
+    },
+    {
       "id": "mechanicsDefense",
       "extends": "mechanicsFolder",
       "label": "Mechanics: Defense",
