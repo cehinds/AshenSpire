@@ -56,6 +56,16 @@
         "numbers": 7,
         "total": 8
       }
+    },
+    {
+      "$note": "A postfix ++ or -- ends a value, so the `/` after it divides instead of opening a regular expression.",
+      "source": "x = i++ / 2 + 'abc'\ny = j-- / 3 + 'def'\n",
+      "expected": {
+        "strings": 2,
+        "templateParts": 0,
+        "numbers": 2,
+        "total": 4
+      }
     }
   ],
   "files": {

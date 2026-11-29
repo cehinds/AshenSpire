@@ -51,8 +51,13 @@ const VALUE_TOKENS = Object.freeze(
         template: '<template>',
         regex: '<regex>',
         number: '<number>',
+        postfix: '<postfix>',
     },
 );
+const STEP_OPERATORS = [
+    '++',
+    '--',
+];
 // After these words a `/` opens a regular expression and a `-` is a sign.
 const OPERATOR_WORDS = new Set(
     [
@@ -330,6 +335,22 @@ function scanWord(scan)
     pushToken(scan, word);
 }
 
+// A `++` or `--` after a value is postfix and ends that value, so a following `/` divides.
+function scanStep(scan)
+{
+    const step = STEP_OPERATORS.find(operator => scan.source.startsWith(operator, scan.index));
+    if (step === undefined)
+    {
+        return false;
+    }
+    scan.index += step.length;
+    const token = endsValue(lastToken(scan))
+        ? VALUE_TOKENS.postfix
+        : step;
+    pushToken(scan, token);
+    return true;
+}
+
 // Returns at the brace that closes a template interpolation when `inInterpolation` is set.
 function scanCode(scan, inInterpolation)
 {
@@ -349,6 +370,10 @@ function scanCode(scan, inInterpolation)
         if (IDENTIFIER_START.test(character))
         {
             scanWord(scan);
+            continue;
+        }
+        if (scanStep(scan))
+        {
             continue;
         }
         scan.index += 1;
