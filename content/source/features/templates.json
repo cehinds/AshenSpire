@@ -11,7 +11,9 @@
     "parts": {},
     "fields": {},
     "rules": [],
-    "text": {}
+    "text": {},
+    "modelVersion": 1,
+    "migrations": []
   },
   "statusBase": {
     "$note": "A status counted in stacks on a fighter. Its id is a save key and never changes.",
@@ -26,7 +28,8 @@
         "type": "integer",
         "default": 0,
         "minimum": 0,
-        "label": "stack"
+        "label": "stack",
+        "savedAt": "statuses.{statusId}.stacks"
       }
     }
   },

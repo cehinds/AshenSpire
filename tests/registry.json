@@ -16582,6 +16582,27 @@
         "a stamp that does not read back clears nothing": true
       }
     },
+    "tests/save-feature-migrations.test.mjs": {
+      "category": "run",
+      "$note": "Feature save migrations: a feature's steps upgrade the fighters of a saved fight, the catalog",
+      "on": true,
+      "tests": {
+        "each op runs on the fighters that hold the field and leaves the others alone": true,
+        "the catalog names each broken step list": true,
+        "a saved version newer than this build is refused by name": true,
+        "a version with no step is refused by name": true,
+        "a stepped field that does not fit the current model is refused by name": true,
+        "the stamp names only raised versions and stepping again is a no-op": true,
+        "a fight saved before Ward version 2 loads, steps up, plays a turn and re-saves stamped": true,
+        "a save from a build with a newer Ward is refused and its bytes stay in the slot": true,
+        "with the shipped catalog a saved run round-trips with no version key": true,
+        "a stamp for a feature this build no longer has is ignored": true,
+        "a version stamp that is not a whole number of at least 1 is a malformed save": true,
+        "the load door archives a run whose version stamp is malformed": true,
+        "a step never reads or writes through Object.prototype at load": true,
+        "a rename never overwrites a value already at its target": true
+      }
+    },
     "tests/save-migration.test.mjs": {
       "category": "run",
       "$note": "every run schema a build ever wrote comes",
