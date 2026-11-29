@@ -45,7 +45,19 @@ function readJson(path)
     return JSON.parse(readFileSync(new URL(path, import.meta.url), TEXT_ENCODING));
 }
 
-const FIXTURE = readJson('./fixtures/charged-cost-field.json');
+// The fixture names its cards and gear rule by file, each kept in its own JSON file.
+function readFixture(path)
+{
+    const fixture = readJson(path);
+    const fromFile = (file) => readJson(`./fixtures/${file}`);
+    fixture.card = fromFile(fixture.card);
+    fixture.gearRule = fromFile(fixture.gearRule);
+    fixture.multiHitOffer.card = fromFile(fixture.multiHitOffer.card);
+    fixture.costGrowth.card = fromFile(fixture.costGrowth.card);
+    return fixture;
+}
+
+const FIXTURE = readFixture('./fixtures/charged-cost-field.json');
 const AUTHORED_RULES = readJson(`../${FIXTURE.chargeRulesFile}`);
 
 function rulesFor(charge)
