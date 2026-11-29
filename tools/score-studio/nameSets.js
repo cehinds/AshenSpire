@@ -3,9 +3,10 @@
 // A name set is {id, label, savedAt, names: {cardId: {name, autoName}}}. "Default names" is built from the repo's
 // authored card names and is never stored or overwritten; saved sets live with the studio (local draft and the saved
 // JSON config), never in the game's scoring.json. No DOM here, so tests/score-studio.test.mjs runs it in Node.
+import { StudioText } from './studioText.js';
 
 export const DEFAULT_NAME_SET_ID = 'default';
-export const DEFAULT_NAME_SET_LABEL = 'Default names';
+export const DEFAULT_NAME_SET_LABEL = StudioText('cardsTab.nameSets.defaultLabel');
 // The key a saved studio config carries its name sets under; Open saved strips it before staging the weights.
 export const SAVED_CONFIG_NAME_SETS_KEY = '$nameSets';
 
@@ -13,12 +14,17 @@ const isPlainObject = (value) =>
     Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const pad = (n) => String(n).padStart(2, '0');
 
-/** The name field's default: "Names 2026-11-24 14:05". */
+// The name field's default: "Names 2026-11-24 14:05".
 export function DefaultNameSetLabel(date = new Date())
 {
-    return `Names ${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${
-        pad(date.getHours())
-    }:${pad(date.getMinutes())}`;
+    const dateParts = {
+        year: date.getFullYear(),
+        month: pad(date.getMonth() + 1),
+        day: pad(date.getDate()),
+        hours: pad(date.getHours()),
+        minutes: pad(date.getMinutes()),
+    };
+    return StudioText('cardsTab.nameSets.datedLabel', dateParts);
 }
 
 function namesOf(cards, autoNameOf)
@@ -201,7 +207,7 @@ export function ParseNameSetFile(data, date = new Date())
     const valid = ValidNameSets(sets);
     if (!valid.length)
     {
-        throw new Error('no card names in this file');
+        throw new Error(StudioText('cardsTab.nameSets.noNamesInFile'));
     }
     return valid;
 }
