@@ -9571,13 +9571,10 @@
         "every Core enemy has 4 to 6 level cards, at least two unique and two shared": true,
         "every level-card move costs 2 SP and carries a known intent and a positive weight": true,
         "level-card ids are unique and names are short and plain": true,
-        "the committed list is what the generator builds": false,
+        "the committed list is what the generator builds": true,
         "no level card hits harder than 1.6x the enemy's strongest move in the shipped game": true,
         "picks are deterministic, never repeat, and a larger pick keeps the smaller one": true,
         "level-card moves are fresh copies under level. ids": true
-      },
-      "reasons": {
-        "the committed list is what the generator builds": "enemyLevelCards.json no longer matches its generator. Owner call: run node tools/enemy-level-cards.mjs --write."
       }
     },
     "tests/enemy-level-scaling.test.mjs": {
