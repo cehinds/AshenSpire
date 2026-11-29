@@ -1,0 +1,18 @@
+{
+  "$note": "An equivalent switched setting: the game charges cost and falls back to staminaCost.",
+  "profile": "default",
+  "switched": {
+    "chargedCostField": {
+      "sp": "cost"
+    },
+    "fallbackCostField": "staminaCost"
+  },
+  "run": {
+    "classId": "reaver",
+    "seed": 5,
+    "enemyIds": [
+      "wanderingSoldier"
+    ],
+    "pool": 20
+  }
+}

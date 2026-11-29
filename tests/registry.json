@@ -4502,6 +4502,14 @@
         "expanded ability ladders use free activation, authored ranks and linear steps without proficiency overlays": true
       }
     },
+    "tests/charged-cost-equivalence.test.mjs": {
+      "category": "combat",
+      "$note": "Switching the charged field to an equivalent one changes no card in play.",
+      "on": true,
+      "tests": {
+        "an equivalent charged field resolves and charges every card the same": true
+      }
+    },
     "tests/charged-cost-field.test.mjs": {
       "category": "combat",
       "$note": "balance.cardCharge names the card field the game charges for Stamina.",
