@@ -15,8 +15,20 @@
 // Rules: a folder whose mechanic.json says "authored": true is never touched;
 // service.json and cases.json are never overwritten once present; everything
 // else is regenerated from the sources, so a re-run changes nothing.
+// A feature folder (content/source/features/) is rewritten whole every run, cases and service
+// included, and deleted when its feature is removed.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
+import {
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  statSync,
+  rmSync,
+} from 'node:fs';
+import { LoadFeatureCatalog } from './lib/featureSources.mjs';
+import { PlanFeatureFolders, IsFeatureManifest } from './lib/featureMechanicFolders.mjs';
 import { normalizeLfText, sameLfCanonicalText } from './working-tree-text.mjs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -166,8 +178,32 @@ function describe(entry) {
 // ---- plan the writes ---------------------------------------------------------
 const writes = new Map(); // absolute path -> content
 const seen = new Map();
+// A feature file (content/source/features/) owns its folder outright: every file is regenerated
+// from it, and a folder whose feature is gone is deleted.
+const featureFolders = PlanFeatureFolders(LoadFeatureCatalog(join(ROOT, 'content/source')));
+const featureSlugs = new Set(featureFolders.map(folder => folder.slug));
+for (const folder of featureFolders) {
+  seen.set(folder.slug, `feature:${folder.featureId}`);
+  for (const [name, content] of Object.entries(folder.files))
+  {
+    writes.set(join(OUT, folder.slug, name), content);
+  }
+}
+function featureFolderGone(name)
+{
+  const manifestPath = join(OUT, name, 'mechanic.json');
+  if (featureSlugs.has(name) || !existsSync(manifestPath))
+  {
+    return false;
+  }
+  return IsFeatureManifest(JSON.parse(readFileSync(manifestPath, 'utf8')));
+}
+const removalCandidates = existsSync(OUT)
+  ? readdirSync(OUT).filter(featureFolderGone)
+  : [];
 for (const entry of planned) {
   const slug = slugOf(entry.tag);
+  if (featureSlugs.has(slug)) continue;
   if (seen.has(slug)) throw new Error(`slug collision: ${entry.tag} and ${seen.get(slug)}`);
   seen.set(slug, entry.tag);
   const dir = join(OUT, slug);
@@ -180,13 +216,26 @@ for (const entry of planned) {
   for (const [name, content] of Object.entries(once)) if (!existsSync(join(dir, name))) writes.set(join(dir, name), content);
 }
 
+// A folder planned again this run (a status row of the same id) is kept, not deleted.
+const removals = removalCandidates.filter(name => !seen.has(name));
+
 // ---- index: every folder, including hand-authored ones -------------------------
 function manifestOf(slug) {
   const planPath = join(OUT, slug, 'mechanic.json');
   return writes.has(planPath) ? JSON.parse(writes.get(planPath)) : JSON.parse(readFileSync(planPath, 'utf8'));
 }
 const folders = new Set([...seen.keys()]);
-if (existsSync(OUT)) for (const name of readdirSync(OUT)) if (existsSync(join(OUT, name, 'mechanic.json'))) folders.add(name);
+if (existsSync(OUT))
+{
+  for (const name of readdirSync(OUT))
+  {
+    const kept = existsSync(join(OUT, name, 'mechanic.json')) && !removals.includes(name);
+    if (kept)
+    {
+      folders.add(name);
+    }
+  }
+}
 const statusIds = new Set(statuses.map(s => s.id));
 const index = {
   format: 'ashen.mechanics-index@1',
@@ -202,13 +251,17 @@ writes.set(join(OUT, 'index.json'), json(index));
 const check = process.argv.includes('--check');
 const changed = [...writes].filter(([path, content]) => !existsSync(path) || !sameLfCanonicalText(readFileSync(path, 'utf8'), content));
 if (check) {
-  if (changed.length) {
-    console.error(`mechanics-generate --check: ${changed.length} file(s) would change`);
+  if (changed.length || removals.length) {
+    const changes = `${changed.length} file(s) would change`;
+    const summary = `${changes}, ${removals.length} folder(s) would be deleted`;
+    console.error(`mechanics-generate --check: ${summary}`);
     for (const [path] of changed.slice(0, 20)) console.error(`  ${relative(ROOT, path)}`);
+    for (const name of removals) console.error(`  engine/mechanics/${name}/ (its feature is gone)`);
     process.exit(1);
   }
 } else {
   for (const [path, content] of changed) { mkdirSync(join(path, '..'), { recursive: true }); writeFileSync(path, content); }
+  for (const name of removals) rmSync(join(OUT, name), { recursive: true, force: true });
 }
 const counts = {};
 for (const m of index.mechanics) counts[m.portability] = (counts[m.portability] || 0) + 1;
