@@ -318,7 +318,7 @@
     "gainStatusByStacks": {
       "kind": "op",
       "label": "Gain a status by stacks",
-      "sentence": "{entity} gains {status} equal to its {feature} stacks",
+      "sentence": "{entity} gains {status} equal to the holder's {feature} stacks",
       "params": {
         "entity": "entity",
         "status": "featureId"
