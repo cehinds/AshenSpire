@@ -23,11 +23,11 @@ only after studio-extend has been tried.
 | Change | Studio place |
 | --- | --- |
 | Card name, cost, type, effects, tags, upgrade values | Cards tab: search, select the card, edit its rows |
-| Card scoring weights, rank bands, tag weights | Weights tab |
+| Card scoring weights, rank bands, tag weights | Cards tab, editor pane, Weights view |
+| Card and item art layers | Cards tab, editor pane, Design view |
 | Weapons, armour, relics | Items tab |
-| Statuses, effects text | Effects tab |
-| Any other JSON config (stances, combat rules, shops, decks, pools, wording) | Game content tab: pick the section, edit the entry |
-| Card and item art layers | Art tab |
+| Statuses and any other JSON config (stances, combat rules, shops, decks, pools, wording) | Game content tab: pick the section, edit the entry |
+| Effect timing preview (read-only) | Effects tab |
 
 - Search by name, tag (`trait:reaction`) or effect. The field shows the played number.
 - If the value has no control anywhere, stop and run **studio-extend**.
@@ -35,8 +35,8 @@ only after studio-extend has been tried.
 ## 3. Edit and save
 
 - Change the value in its row. Check the live preview (card face, CP, rank) shows what you expect.
-- Save: File > Save (Ctrl+S) for cards and art; the Game content tab's own Save for config
-  files. Card saves write `games/ashenspire/packs/core/cards.json` and rebuild the game.
+- Save with File > Save (Ctrl+S); it saves the Cards tab, or the Game content tab while that tab
+  is shown. Card saves write `games/ashenspire/packs/core/cards.json` and rebuild the game.
 - Wait for the "Saved" state. A refused save names the problem: fix it in Studio, not in the file.
 
 ## 4. Prove it
