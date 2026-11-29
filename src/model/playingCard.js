@@ -901,7 +901,7 @@ export function combatCardSummary(
                 text = `Remove ${
                     effect.amount === undefined
                         ? 'all'
-                        : n
+                        : amount
                 } ${title(effect.status)}${
                     effect.target === 'enemy'
                         ? ' from target'
