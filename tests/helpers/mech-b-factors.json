@@ -3,5 +3,9 @@
   "idleDamageTakenMultiplier": 1.25,
   "stanceAdvantageMultiplier": 1.25,
   "sameStanceEffectivenessMultiplier": 1.25,
-  "defenseMitigation": 0.25
+  "defenseMitigation": 0.25,
+  "smashVsDefensive": {
+    "damageMultiplier": 1.25,
+    "defendDamageMultiplier": 1.5
+  }
 }
