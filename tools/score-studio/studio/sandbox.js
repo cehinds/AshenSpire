@@ -32,6 +32,7 @@ const SELF_TARGETS = new Set([
     'allAllies',
 ]);
 const STATUS_NAMES_TEXT = 'sandboxTab.panels.statusNames';
+const NOTE_KEY = '$note';
 const SandboxId = Object.freeze({
     classPicker: 'sandbox-class',
     enemyPicker: 'sandbox-enemy',
@@ -194,9 +195,14 @@ function statusStacks(value)
 
 function statusName(key)
 {
-    const { found, value } = LookUpPath(StudioTextAreas(), `${STATUS_NAMES_TEXT}.${key}`);
-    return found
-        ? value
+    const names = LookUpPath(StudioTextAreas(), STATUS_NAMES_TEXT).value;
+    // Only the group's own names count, never its note or anything inherited.
+    if (key === NOTE_KEY || !names || !Object.hasOwn(names, key))
+    {
+        return key;
+    }
+    return typeof names[key] === 'string'
+        ? names[key]
         : key;
 }
 
