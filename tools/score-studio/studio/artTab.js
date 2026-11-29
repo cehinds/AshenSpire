@@ -21,6 +21,7 @@ import {
 import { RenderInspector } from './inspector.js';
 import { RenderItemsGrid } from './itemsGallery.js';
 import { RenderItemInspector } from './itemInspector.js';
+import { StudioText } from '../studioText.js';
 import {
     ActiveArtLayerIdx,
     ActiveArtLayersObj,
@@ -32,8 +33,8 @@ const ART_LIVE_PREVIEW_ID = 'art-live-preview';
 // The picker's placeholder value when no card or item is active.
 const NO_ENTITY_OPTION_VALUE = '';
 const NoActiveEntityOption = Object.freeze({
-    [GalleryKind.Cards]: 'No card selected',
-    [GalleryKind.Items]: 'No item selected',
+    [GalleryKind.Cards]: StudioText('artTab.preview.noCard'),
+    [GalleryKind.Items]: StudioText('artTab.preview.noItem'),
 });
 const ITEMS_TARGET = 'items';
 const ASSET_GALLERY_LIMIT = 60;
@@ -76,12 +77,8 @@ const CARD_MODE_OPTIONS = Object.freeze([
 const ITEM_MATCH_PLACEHOLDER = 'e.g. hitBurn,statPoise or weaponPoise>=3';
 const CARD_MATCH_PLACEHOLDER = 'e.g. school:fire';
 const DEFAULT_TINT = '#c9a227';
-const ITEMS_DESCRIPTION = 'Configure layered art for weapons, armours, and relics '
-    + '(content/source/itemArtLayers.json). Match by trait, element, poise, weapon type, armour '
-    + 'group, rarity, or default, and combine approved cutout PNGs with SVG motifs.';
-const CARDS_DESCRIPTION = 'Assign PNG assets to card components, set priority match rules (tag, '
-    + 'school, status, type, or default), reorder Z-index layers, and adjust position, scale, '
-    + 'opacity, and blend mode. Changes reflect live on the selected card and gallery.';
+const ITEMS_DESCRIPTION = StudioText('artTab.layers.itemsDescription');
+const CARDS_DESCRIPTION = StudioText('artTab.layers.description');
 
 function attributeIf(on, attribute)
 {
@@ -352,7 +349,10 @@ function assignAsset(asset, layers, isItems)
         RenderCardsGrid();
         RenderInspector();
     }
-    Toast(`Assigned ${asset.id} to layer #${ActiveArtLayerIdx() + 1}`);
+    Toast(StudioText('artTab.assets.assigned', {
+        id: asset.id,
+        number: ActiveArtLayerIdx() + 1,
+    }));
 }
 
 function assetThumb(asset, selectedIdx, layers, isItems)
@@ -360,7 +360,11 @@ function assetThumb(asset, selectedIdx, layers, isItems)
     const thumb = document.createElement('div');
     thumb.className = 'asset-thumb';
     const layerNumber = selectedIdx + 1;
-    thumb.title = `${asset.id} — ${asset.name} (click to assign to selected layer #${layerNumber})`;
+    thumb.title = StudioText('artTab.assets.thumbTip', {
+        id: asset.id,
+        name: asset.name,
+        number: layerNumber,
+    });
     const id = EscapeHtml(asset.id);
     thumb.innerHTML = `<img src="${EscapeHtml(asset.path)}" loading="lazy" alt="" />`
         + `<div title="${id}">${id}</div>`;

@@ -9,18 +9,23 @@
     "add": "+ Add Layer",
     "save": "Save Layers to Repo",
     "download": "Download JSON",
-    "description": "Assign PNG assets to card components, set priority match rules (tag, school, status, type, or default), reorder Z-index layers, and adjust position, scale, opacity, and blend mode. Changes reflect live on the selected card and gallery."
+    "description": "Assign PNG assets to card components, set priority match rules (tag, school, status, type, or default), reorder Z-index layers, and adjust position, scale, opacity, and blend mode. Changes reflect live on the selected card and gallery.",
+    "itemsDescription": "Configure layered art for weapons, armours, and relics (content/source/itemArtLayers.json). Match by trait, element, poise, weapon type, armour group, rarity, or default, and combine approved cutout PNGs with SVG motifs."
   },
   "preview": {
-    "$note": "The live preview section and its card picker.",
+    "$note": "The live preview section and its card picker; the picker's first option when no card or item is active.",
     "heading": "Live Layered Preview",
-    "card": "Preview card"
+    "card": "Preview card",
+    "noCard": "No card selected",
+    "noItem": "No item selected"
   },
   "assets": {
-    "$note": "The cutout asset section; the asset count sits between the heading and its closing bracket.",
+    "$note": "The cutout asset section; the asset count sits between the heading and its closing bracket. A thumbnail's tooltip and the toast after it is assigned.",
     "heading": "Available Cutout Assets (",
     "headingEnd": ")",
-    "searchPlaceholder": "Filter PNG assets (e.g. burn, venom, shield, background)..."
+    "searchPlaceholder": "Filter PNG assets (e.g. burn, venom, shield, background)...",
+    "thumbTip": "{id} — {name} (click to assign to selected layer #{number})",
+    "assigned": "Assigned {id} to layer #{number}"
   },
   "layerEdits": {
     "$note": "Toasts after Save Layers to Repo: saved card or item layers, or why the save failed.",
