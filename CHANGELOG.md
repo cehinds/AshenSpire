@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Old Ward routing removed** ([#3140](https://github.com/cehinds/AshenSpire/pull/3140), `0.7.5.330`). Ward works only as a health buffer. Older saved fights that used the old Ward order are moved over when they load. New fights play the same.
+- **Old Ward routing removed** ([#3140](https://github.com/cehinds/AshenSpire/pull/3140), `0.7.5.329`). Ward works only as a health buffer. Older saved fights that used the old Ward order are moved over when they load. New fights play the same.
+- **Bad-token Studio test fixed** ([#3163](https://github.com/cehinds/AshenSpire/pull/3163), `0.7.5.329`). The Studio check that a bad token blocks Save edits the first Ward step with an amount, so it works with Ward's current rules. Test only.
 - **Class buffs get their own files** ([#3159](https://github.com/cehinds/AshenSpire/pull/3159), `0.7.5.329`). Iron Vow, Rallying Standard, Afterimage and the other class buffs each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
 - **Score Studio menus and controls read from JSON** ([#3158](https://github.com/cehinds/AshenSpire/pull/3158), `0.7.5.327`). Score Studio's menus, shortcuts, filters, sections and edit controls are set out in JSON tables, and each part of the tool sets itself up. Nothing looks or works differently.
 - **Full storage no longer loses old armour** ([#3155](https://github.com/cehinds/AshenSpire/pull/3155), `0.7.5.325`). A save packed smaller to free space keeps its own version, so an older run still gets its load-time fixes, such as keeping its unworn class armour.
