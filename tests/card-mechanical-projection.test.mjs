@@ -14,7 +14,8 @@ const BASE_AMOUNT = 8;
 const PLATEAU_AMOUNT = 7;
 const RAISED_AMOUNT = 16;
 // Expected numbers come from the token renderer, so the cache checks follow the 1:1 values.
-const renderedDamage = (def,context) => staticCardTokens(def,context.registries,context.rules).damage;
+const renderedDamage = (def,context) =>
+  staticCardTokens(def,context.registries,context.rules).damage;
 const nativeDamage = (def,options) => ProjectCardMechanicalValues(def,options).tokens.damage;
 const nativeFaceDamage = (def,options) => CardDefinitionToScoreFace(def,options).dmg;
 const cp = def => CombatPower(ScoreCard(CardDefinitionToScoreFace(def),scoring).raw,def.rarity,scoring);
@@ -86,7 +87,9 @@ test('edited costs remain authoritative with disabled resources and a conflictin
 });
 
 test('identical full inputs reuse the frozen final projection while source and context changes invalidate it',()=>{
-  const context=CardScoreReferenceContext(base),source=card(BASE_AMOUNT),snapshot=structuredClone(source);
+  const context=CardScoreReferenceContext(base);
+  const source=card(BASE_AMOUNT);
+  const snapshot=structuredClone(source);
   const original=ProjectCardMechanicalValues(source,context);
   assert.equal(ProjectCardMechanicalValues(structuredClone(source),context),original);
   assert.equal(ProjectCardMechanicalValues({...structuredClone(source),_edited:true},context),original);
@@ -101,7 +104,8 @@ test('identical full inputs reuse the frozen final projection while source and c
   assert.notEqual(changed,original);
   assert.equal(changed.tokens.damage,raisedDamage);
   assert.equal(original.tokens.damage,baseDamage);
-  assert.deepEqual(original.card.effects[1],snapshot.effects[1]);assert.equal(snapshot.effects[0].amount,BASE_AMOUNT);
+  assert.deepEqual(original.card.effects[1],snapshot.effects[1]);
+  assert.equal(snapshot.effects[0].amount,BASE_AMOUNT);
   const rules={...context.rules,faceAttributes:{strength:0,dexterity:0,intelligence:0,wisdom:0},gearRules:[]};
   const alternate=ProjectCardMechanicalValues(original.card,{registries:context.registries,rules});
   assert.notEqual(alternate,original);assert.deepEqual(alternate.tokens,staticCardTokens(snapshot,context.registries,rules));
