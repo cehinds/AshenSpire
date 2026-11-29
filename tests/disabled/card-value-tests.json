@@ -232,15 +232,7 @@
     ],
     "tests/combat-expansion-martial.test.mjs": [
       {
-        "name": "Shield Bash is Counter with authored Block and Poise instead of immediate Smash damage",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
         "name": "permanent grades retain Quickstep Evade, bonus draws and once-per-turn support",
-        "kind": "mechanicNeedsFixture"
-      },
-      {
-        "name": "zero-HP Counter grades move earned primary damage to Poise and preserve conditional reply bonuses",
         "kind": "mechanicNeedsFixture"
       }
     ],
