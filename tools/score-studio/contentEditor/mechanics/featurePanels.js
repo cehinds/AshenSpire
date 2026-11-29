@@ -1,5 +1,5 @@
 // The panels under a Mechanics form: the rules in plain words, the mistakes, the filled engine
-// parts (Try it), and the New and Remove actions.
+// parts (Try it), the save steps, and the New and Remove actions.
 import { RuleSentences } from '../../../../src/model/features/ruleText.js';
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import { Button, El, Option, TextInput } from '../dom.js';
@@ -15,6 +15,7 @@ import {
     NewFeatureFile,
     NewIdProblem,
 } from './featurePanelData.js';
+import { SavesPanel } from './savesPanel.js';
 
 const EMPTY_TEXT = '';
 const NEWLINE = '\n';
@@ -41,6 +42,7 @@ export class FeaturePanels
         this.classes = section.ui.mechanics.classes;
         this.message = EMPTY_TEXT;
         this.host = null;
+        this.saves = new SavesPanel(this);
         RegisterFeatureInputs(this.config.id, () => this.Inputs());
     }
 
@@ -118,15 +120,21 @@ export class FeaturePanels
             this.RulesPanel(built, feature),
             this.MistakesPanel(built, feature),
             this.TryPanel(built, feature),
+            this.saves.Render(entry, feature),
             this.Actions(entry, feature),
         );
     }
 
     Panel(titleKey, lines, hint = EMPTY_TEXT)
     {
+        return this.PanelWith(this.Words(titleKey), lines, hint);
+    }
+
+    PanelWith(titleText, lines, hint = EMPTY_TEXT)
+    {
         const title = El('div', {
             className: this.classes.panelTitle,
-            text: this.Words(titleKey),
+            text: titleText,
             title: hint,
         });
         return El('div', { className: this.classes.panel }, [
@@ -148,15 +156,15 @@ export class FeaturePanels
         });
     }
 
-    // A label-left, value-right line, with the full value on hover.
-    ValueLine(label, value)
+    // A label-left, value-right line, with the full value (or `hover`) on hover.
+    ValueLine(label, value, hover = asText(value))
     {
         const valueText = asText(value);
         const children = [
             El('span', { text: label }),
             El('span', { className: this.classes.lineValue, text: valueText }),
         ];
-        return El('div', { className: this.classes.panelLine, title: valueText }, children);
+        return El('div', { className: this.classes.panelLine, title: hover }, children);
     }
 
     RulesPanel(built, feature)

@@ -212,7 +212,39 @@
       "mistake": "ce-feature-mistake",
       "warning": "ce-feature-warning",
       "actions": "ce-feature-actions",
-      "message": "ce-feature-message"
+      "message": "ce-feature-message",
+      "savesRow": "ce-feature-saves-row"
+    },
+    "saves": {
+      "$note": "Words of the Saves panel under a Mechanics form: the model version, the steps old saves take, and the notice when an edit needs a new step.",
+      "text": {
+        "title": "Saves",
+        "titleHint": "How old saves reach this feature's saved model. Changing a saved field needs a step.",
+        "version": "Model version",
+        "stepLabel": "Step {from} to {to}",
+        "stepValue": "{scope}, ops: {count}",
+        "noSteps": "No steps yet.",
+        "noOps": "No ops.",
+        "opJoiner": "; ",
+        "needsStep": "Old saves need a step for this change.",
+        "pairLabel": "{from} to {to}",
+        "pairTitle": "One field went and one of the same type came: rename it, or drop the old and add the new."
+      },
+      "choices": {
+        "rename": "Rename",
+        "replace": "Remove and add"
+      },
+      "ops": {
+        "addField": "Add {path} as {default}",
+        "renameField": "Move {from} to {to}",
+        "removeField": "Drop {path}",
+        "mapValue": "Map {path}"
+      },
+      "handWork": {
+        "valueMap": "{field}: type or minimum changed. Old values may need a value map.",
+        "noPath": "{field} has no savedAt. Write its step by hand.",
+        "noDefault": "{field} has no default. Give it one."
+      }
     }
   }
 }
