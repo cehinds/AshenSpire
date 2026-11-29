@@ -10,6 +10,7 @@ import { createRunState } from '../src/model/state.js';
 import { deckRules } from '../src/content/deckRules.js';
 import { deckEditBounds, DeckMinDelta, LevelMinDeckDelta } from '../src/model/deckRules.js';
 import { deckEditorModel } from '../src/ui/models/DeckEditorModel.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const core = resolveGameProfile('core');
 const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, core)), core);
@@ -63,7 +64,7 @@ test('an unlimited-kind item property lifts the Core copy limit, so a minted Bas
 
 test('a relic row may author item properties; they must name real rows', async () => {
   const { AuthoredPropertyIds } = await import('../src/model/itemPicks.js');
-  const relics = JSON.parse(readFileSync(new URL('../content/source/relics.json', import.meta.url)));
+  const relics = ReadResolvedContent('content/source/relics.json');
   for (const row of relics) assert.deepEqual(AuthoredPropertyIds(`relic/${row.id}`), row.properties || [], row.id);
   assert.deepEqual(AuthoredPropertyIds('armament/greatsword'), []);
   const { validateContent } = await import('../src/model/validate.js');
@@ -74,7 +75,7 @@ test('a relic row may author item properties; they must name real rows', async (
 
 test('authored relic deck-size properties reach the runtime and stack with level reductions', async () => {
   const { ItemMinDeckDelta } = await import('../src/model/itemProperties.js');
-  const relics = JSON.parse(readFileSync(new URL('../content/source/relics.json', import.meta.url)));
+  const relics = ReadResolvedContent('content/source/relics.json');
   const properties = JSON.parse(readFileSync(new URL('../content/source/itemProperties.json', import.meta.url))).properties;
   const contribution = row => (row.properties || []).reduce((sum, id) => sum + (properties.find(prop => prop.id === id)?.fx?.minDeckDelta || 0), 0);
   const lowering = relics.filter(row => contribution(row) > 0);
