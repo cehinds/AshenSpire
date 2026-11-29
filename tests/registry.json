@@ -523,7 +523,7 @@
       }
     },
     "enemiesMatchJson": {
-      "$note": "Each Core enemy, fought alone at every act and floor step of characters.enemyLevelScaling, has the level, HP, attributes and cards that gameProfileEnemyRatings gives from its sheet.",
+      "$note": "Each Core enemy, fought alone at every act and floor step of characters.enemyLevelScaling, has the level, HP, attributes and cards that gameProfileEnemyRatings gives from its sheet; under levelRange clamp its level lies in its sheet's levelProfile range.",
       "check": "enemiesMatchJson",
       "category": "enemies",
       "lane": "core",
@@ -537,6 +537,7 @@
         "seed": 7,
         "fields": [
           "level",
+          "levelInRange",
           "hp",
           "attributes",
           "cards"
@@ -10318,6 +10319,16 @@
         "no level card hits harder than 1.6x the enemy's strongest move in the shipped game": true,
         "picks are deterministic, never repeat, and a larger pick keeps the smaller one": true,
         "level-card moves are fresh copies under level. ids": true
+      }
+    },
+    "tests/enemy-level-range.test.mjs": {
+      "category": "combat",
+      "$note": "SPEC §17, Enemy levels and stat budget: characters.enemyLevelScaling.levelRange combines the act",
+      "on": true,
+      "tests": {
+        "Core ships levelRange at its JSON default": true,
+        "levelRange ${name} at act ${entry.act} floor ${entry.floor}": true,
+        "${fight.enemyId} ${where} fights at its ${levelRange} level": true
       }
     },
     "tests/enemy-level-scaling.test.mjs": {

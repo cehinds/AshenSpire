@@ -79,7 +79,7 @@ function pointResults(game, criteria, row, point)
   const prefix = `${row.id}${NAME_SEPARATOR}${point.label}${NAME_SEPARATOR}`;
   const combat = fightAt(game, criteria, row.id, point);
   const [enemy] = combat.enemies;
-  const actual = EnemyFightFields(combat, enemy);
+  const actual = EnemyFightFields(combat, enemy, row);
   const expected = ExpectedEnemy(combat, enemy, row, point);
   return fieldResults(prefix, criteria.fields, actual, expected);
 }

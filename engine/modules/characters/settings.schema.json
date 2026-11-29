@@ -141,6 +141,15 @@
       "type": "object",
       "description": "Optional (owner, 2026-11-20). An enemy's fight level from act, tier and floor step: step = floor((floor - 1) / floorsPerStep), at most the last table entry; a boss uses bossSteps. Each step adds hpPerStep HP (not bosses) and gearPerStep AR/DR; spCap caps a tier's SP after gear and relics; attributeCaps caps a tier's own attributes. Absent: the level stays levelFrom's bound.",
       "properties": {
+        "$note": {
+          "type": "object",
+          "description": "One short note per key.",
+          "additionalProperties": { "type": "string" }
+        },
+        "levelRange": {
+          "enum": ["clamp", "actTable"],
+          "description": "clamp: the act table's level is held inside the enemy's levelProfile min-max. actTable: the table's level alone. Absent (older snapshots): actTable."
+        },
         "floorsPerStep": { "type": "integer", "minimum": 1, "maximum": 99 },
         "levels": {
           "type": "object",
