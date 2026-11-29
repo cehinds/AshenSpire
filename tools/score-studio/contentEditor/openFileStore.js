@@ -55,6 +55,17 @@ export class OpenFileStore
         this.Refresh();
     }
 
+    // A file not on disk yet: its first Save creates it, and then it is a normal file.
+    StartNew(value)
+    {
+        this.loaded = true;
+        this.isNew = true;
+        this.text = null;
+        this.value = value;
+        this.savedShape = null;
+        this.MarkChanged();
+    }
+
     Refresh()
     {
         this.dirty = JSON.stringify(this.value) !== this.savedShape;
@@ -128,6 +139,29 @@ export class OpenFileStore
         return run;
     }
 
+    // A stale save rereads the file; a refused create keeps the new file unsaved, with nothing
+    // of ours on disk to reread.
+    async Refused(
+        error,
+        creating,
+        revision,
+    )
+    {
+        if (!error.stale)
+        {
+            throw error;
+        }
+        if (!creating)
+        {
+            this.ApplyRead(
+                await this.api.ReadFile(this.path),
+                revision,
+                false,
+            );
+        }
+        return { saved: false, refused: error.message };
+    }
+
     /** { saved, refused }: refused holds the server's words when the file changed on disk. */
     async SaveNow()
     {
@@ -142,27 +176,25 @@ export class OpenFileStore
             this.value,
             this.indent,
         );
+        const creating = Boolean(this.isNew);
         try
         {
             await this.api.SaveFile(
                 this.path,
                 text,
                 this.text,
+                creating,
             );
         }
         catch (error)
         {
-            if (!error.stale)
-            {
-                throw error;
-            }
-            this.ApplyRead(
-                await this.api.ReadFile(this.path),
+            return this.Refused(
+                error,
+                creating,
                 revision,
-                false,
             );
-            return { saved: false, refused: error.message };
         }
+        this.isNew = false;
         this.text = text;
         this.savedShape = shape;
         this.Refresh();

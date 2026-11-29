@@ -15,11 +15,6 @@
   "values": {
     "poisePerStack": 5
   },
-  "whenOff": {
-    "values": {
-      "poisePerStack": 0
-    }
-  },
   "fields": {
     "values.poisePerStack": {
       "label": "Poise per stack",

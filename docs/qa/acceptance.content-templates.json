@@ -1,0 +1,457 @@
+{
+  "request": "Add templates and \"New from template\" to Score Studio's Game content editor for cards, enemies and relics. A New button lists the templates (from JSON), asks for an id, writes { id, extends }, and the form shows inherited values greyed with an override toggle per field. Unknown template, cycles, and id clashes are reported as plain messages from JSON.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 2000,
+      "name": "card-from-template",
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "cards"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-new"
+        },
+        {
+          "select": {
+            "selector": ".ce-template-select",
+            "value": "attack"
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-new-id",
+            "text": "qa.newAttack"
+          }
+        },
+        {
+          "click": ".ce-new-row .s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "form head names the template",
+          "selector": ".ce-template-note",
+          "includes": "From template attack"
+        },
+        {
+          "kind": "text",
+          "label": "new entry is selected and shows the inherited name",
+          "selector": ".ce-entry.is-selected",
+          "includes": "New Card"
+        },
+        {
+          "kind": "count",
+          "label": "inherited fields are greyed",
+          "selector": ".ce-field.is-inherited > .ce-label",
+          "min": 5
+        },
+        {
+          "kind": "count",
+          "label": "each inherited field has an Override box",
+          "selector": ".ce-override input",
+          "min": 5
+        },
+        {
+          "kind": "visible",
+          "label": "Not saved pill shows",
+          "selector": ".ce-dirty"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "no console errors other than missing art files",
+          "max": 0,
+          "ignore": [
+            "404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "no template problem shown",
+          "selector": ".ce-template-problem"
+        }
+      ]
+    },
+    {
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 2000,
+      "name": "override-name",
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "cards"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-new"
+        },
+        {
+          "select": {
+            "selector": ".ce-template-select",
+            "value": "attack"
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-new-id",
+            "text": "qa.newAttack"
+          }
+        },
+        {
+          "click": ".ce-new-row .s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "click": ".ce-override input"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-form-body input.ce-control",
+            "text": "Quick Cut"
+          }
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "list row shows the overridden name",
+          "selector": ".ce-entry.is-selected",
+          "includes": "Quick Cut"
+        },
+        {
+          "kind": "count",
+          "label": "one field fewer is inherited",
+          "selector": ".ce-field.is-inherited > .ce-label",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "no console errors other than missing art files",
+          "max": 0,
+          "ignore": [
+            "404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "no template problem shown",
+          "selector": ".ce-template-problem"
+        }
+      ]
+    },
+    {
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 2000,
+      "name": "enemy-from-template",
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "enemies"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-new"
+        },
+        {
+          "select": {
+            "selector": ".ce-template-select",
+            "value": "elite"
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-new-id",
+            "text": "qa.newElite"
+          }
+        },
+        {
+          "click": ".ce-new-row .s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "form head names the template",
+          "selector": ".ce-template-note",
+          "includes": "From template elite"
+        },
+        {
+          "kind": "text",
+          "label": "new enemy shows inherited name and elite levels",
+          "selector": ".ce-entry.is-selected",
+          "includes": "Lv 6-8"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "no console errors other than missing art files",
+          "max": 0,
+          "ignore": [
+            "404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "no template problem shown",
+          "selector": ".ce-template-problem"
+        }
+      ]
+    },
+    {
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 2000,
+      "name": "relic-id-clash",
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "relics"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-new"
+        },
+        {
+          "select": {
+            "selector": ".ce-template-select",
+            "value": "boss"
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-new-id",
+            "text": "goldenSprout"
+          }
+        },
+        {
+          "click": ".ce-new-row .s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "a used id is refused with the JSON message",
+          "selector": ".ce-status.is-error",
+          "includes": "already used"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "no console errors other than missing art files",
+          "max": 0,
+          "ignore": [
+            "404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "no entry was added from the clash",
+          "selector": ".ce-template-note"
+        }
+      ]
+    },
+    {
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 2000,
+      "name": "empty-id",
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "relics"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-new"
+        },
+        {
+          "select": {
+            "selector": ".ce-template-select",
+            "value": "maxHp"
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-new-id",
+            "text": ""
+          }
+        },
+        {
+          "click": ".ce-new-row .s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "an empty id is refused with the JSON message",
+          "selector": ".ce-status.is-error",
+          "includes": "Type an id"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "no console errors other than missing art files",
+          "max": 0,
+          "ignore": [
+            "404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "no entry was added",
+          "selector": ".ce-template-note"
+        }
+      ]
+    }
+  ]
+}
