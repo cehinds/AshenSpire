@@ -9,6 +9,17 @@ import { reactionRulesSnapshot } from '../content/combatCardTraits.js';
 import { snapshotRangePolicy } from './combatEngagement.js';
 import { fixCoreMechanics } from '../content/generated/fixCoreMechanics.js';
 import { createCombatExpansionRuleSnapshot } from './combatExpansionRules.js';
+import { LevelRewardChanges } from './levelRewardsEarned.js';
+import {
+    REPIN_CHOICES,
+    REPIN_RULE_GROUP_IDS,
+    REPIN_TODAY,
+} from './saveUpgradeRules.js';
+
+export {
+    REPIN_RULE_GROUP_IDS,
+    REPIN_TODAY,
+};
 
 const EXPANDED_COMBAT_VERSION = 2;
 const FIX_CORE_VERSION = 1;
@@ -18,8 +29,6 @@ const REACTION_RULES_VERSIONS = [
     1,
     2,
 ];
-// The onLoad word in balance.saveUpgrades that moves a group onto today's copy.
-export const REPIN_TODAY = 'today';
 
 // Normalization already established finite, acyclic plain data; preserve -0,
 // array holes and every value while creating a fresh graph for the run.
@@ -127,8 +136,24 @@ export function RunProgressionRules(registries)
         : null;
 }
 
+// Today's level-reward rules, refused (throwing) when they would change what the run has earned.
+function todaysLevelRewards(subject, saved)
+{
+    const rules = RunLevelRewardRules(subject.registries, subject.gameProfile);
+    if (!rules)
+    {
+        throw new Error("Level rewards: today's profile has no level-reward rules");
+    }
+    const changed = LevelRewardChanges(subject.run, saved, rules);
+    if (changed.length > 0)
+    {
+        throw new Error(`Level rewards: today's rules change what the run earned (${changed})`);
+    }
+    return rules;
+}
+
 // Each re-pin rule group (balance.saveUpgrades.ruleGroups) and the run copies it rebuilds.
-// A group whose copy returns undefined drops the field; a derived snapshot is rebuilt on load.
+// An undefined copy drops the field; a dropped derived snapshot is rebuilt on load.
 const REPIN_RULE_GROUPS = {
     rangePolicy: (subject) =>
     {
@@ -171,17 +196,20 @@ const REPIN_RULE_GROUPS = {
     },
     levelRewards: (subject) =>
     {
-        if (!subject.run.levelRewardRuleSnapshot)
+        const saved = subject.run.levelRewardRuleSnapshot;
+        if (!saved)
         {
             return {};
         }
-        const rules = RunLevelRewardRules(subject.registries, subject.gameProfile);
-        return { levelRewardRuleSnapshot: rules };
+        return { levelRewardRuleSnapshot: todaysLevelRewards(subject, saved) };
     },
 };
 
-/** The rule group ids balance.saveUpgrades.ruleGroups must name. */
-export const REPIN_RULE_GROUP_IDS = Object.freeze(Object.keys(REPIN_RULE_GROUPS));
+// The rebuild table and the policy's group list are one list; a mismatch is a build mistake.
+if (Object.keys(REPIN_RULE_GROUPS).join() !== REPIN_RULE_GROUP_IDS.join())
+{
+    throw new Error('runRuleCopies: REPIN_RULE_GROUPS must match REPIN_RULE_GROUP_IDS');
+}
 
 /** Whether old runs move onto today's profile at all (balance.saveUpgrades.repinOldRuns). */
 export function RepinsOldRuns(saveUpgrades)
@@ -189,14 +217,19 @@ export function RepinsOldRuns(saveUpgrades)
     return saveUpgrades?.repinOldRuns === true;
 }
 
+// An onLoad the policy check would flag refuses the re-pin rather than quietly keeping.
 function takesToday(saveUpgrades, groupId)
 {
-    const group = saveUpgrades?.ruleGroups?.[groupId];
-    return group?.onLoad === REPIN_TODAY;
+    const onLoad = saveUpgrades?.ruleGroups?.[groupId]?.onLoad;
+    if (!REPIN_CHOICES.includes(onLoad))
+    {
+        throw new Error(`Old-run policy: rule group ${groupId} has no valid onLoad choice`);
+    }
+    return onLoad === REPIN_TODAY;
 }
 
-// Moves a loaded run onto this build's profile, keeping the player's state; each rule group
-// takes today's copy or keeps the run's own, as balance.saveUpgrades.ruleGroups chooses.
+// Moves a loaded run onto this build's profile and keeps the player's state.
+// Each rule group takes today's copy or keeps the run's own, as balance.saveUpgrades chooses.
 export function RepinRunRules(run, registries, settings, saveUpgrades)
 {
     const gameProfile = registries.gameProfile;
