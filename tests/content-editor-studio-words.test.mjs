@@ -27,6 +27,11 @@ function readFixture(fileName)
     return JSON.parse(readFixtureText(fileName));
 }
 
+function valueAt(value, path)
+{
+    return path.reduce((node, key) => node[key], value);
+}
+
 function hasClass(element, className)
 {
     return element.className.split(' ').includes(className);
@@ -113,7 +118,7 @@ test('skipKeys leaves $note out of the drawn words and keeps it when a word is s
                 FIXTURE.topWord.text,
             );
             const saved = changes.at(-1);
-            assert.equal(saved.export.heading, FIXTURE.topWord.text);
+            assert.equal(valueAt(saved, FIXTURE.topWord.path), FIXTURE.topWord.text);
             assert.deepEqual(notesOf(saved), notesBefore);
         },
     );
