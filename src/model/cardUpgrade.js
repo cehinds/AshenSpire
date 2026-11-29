@@ -86,18 +86,42 @@ export function UpgradeTagFor(family, stacks) {
 }
 
 /** Read current stack count (0..MAX_UPGRADE_TAG_STACKS) of an upgrade tag family on a card definition. */
-export function UpgradeTagStacks(card, family) {
-  const list = [...(card?.cardTags || []), ...(card?.tags || [])];
-  const prefix = `upgrade:${family}`;
-  let best = 0;
-  for (const tag of list) {
-    if (tag === prefix) best = Math.max(best, 1);
-    else if (tag === `${prefix}+`) best = Math.max(best, 2);
-    else if (tag.startsWith(`${prefix}+`)) {
-      const extra = Number(tag.slice(prefix.length + 1));
-      if (Number.isInteger(extra) && extra >= 1) best = Math.max(best, 1 + extra);
-    }
+// The stack one upgrade tag spells: 1 for `upgrade:x`, 2 for `upgrade:x+`, 1 + n for `upgrade:x+n`.
+function TagStackOf(tag, prefix, stepped)
+{
+  if (tag === prefix)
+  {
+    return 1;
   }
+  if (tag === stepped)
+  {
+    return 2;
+  }
+  if (!tag.startsWith(stepped))
+  {
+    return 0;
+  }
+  const extra = Number(tag.slice(stepped.length));
+  return Number.isInteger(extra) && extra >= 1
+    ? 1 + extra
+    : 0;
+}
+
+function MostTagStacks(list, prefix, stepped, best)
+{
+  let most = best;
+  for (let tagIndex = 0; tagIndex < list.length; tagIndex += 1)
+  {
+    most = Math.max(most, TagStackOf(list[tagIndex], prefix, stepped));
+  }
+  return most;
+}
+
+export function UpgradeTagStacks(card, family) {
+  const prefix = `upgrade:${family}`;
+  const stepped = `${prefix}+`;
+  let best = MostTagStacks(card?.cardTags || [], prefix, stepped, 0);
+  best = MostTagStacks(card?.tags || [], prefix, stepped, best);
   return best;
 }
 
