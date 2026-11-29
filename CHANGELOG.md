@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-28
 
+- **Settings rows on one line** ([#PR](https://github.com/cehinds/AshenSpire/pull/PR), `0.7.5.213`). On a phone each setting keeps its name on the left and its control on the right. Long notes such as Art quality's moved into the row's hover text.
 - **Deck editing off, card removal back** ([#3058](https://github.com/cehinds/AshenSpire/pull/3058), `0.7.5.213`). You can no longer edit your deck at rests or shops. Merchants sell card removal again: pay to take one card out of your deck.
 - **Music check fixed** ([#3056](https://github.com/cehinds/AshenSpire/pull/3056), `0.7.5.211`). A build check that loads music now turns music on first, because music starts off by default.
 - **Reward confirmation is a modal again** ([#3055](https://github.com/cehinds/AshenSpire/pull/3055), `0.7.5.209`). Taking reward cards opens a centred window again that shows the chosen cards and asks Add to deck or Send to library.
