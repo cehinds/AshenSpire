@@ -42,6 +42,7 @@ import { balanceCardUpgrades } from './generated/balanceCardUpgrades.js';
 import { balanceRest } from './generated/balanceRest.js';
 import { balanceCombatRules } from './generated/balanceCombatRules.js';
 import { balanceRecovery } from './generated/balanceRecovery.js';
+import { balanceHudBars } from './generated/balanceHudBars.js';
 import { balanceShop } from './generated/balanceShop.js';
 import { balanceRewards } from './generated/balanceRewards.js';
 import { balanceTagMechanics } from './generated/balanceTagMechanics.js';
@@ -264,6 +265,7 @@ export const balance = {
   rest: balanceRest,
   combatRules: balanceCombatRules,
   recovery: balanceRecovery,
+  hudBars: balanceHudBars,
   smithing: balanceSmithing,
   cardUpgrades: balanceCardUpgrades,
   levels: balanceLevels,

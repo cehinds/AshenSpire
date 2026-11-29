@@ -1764,7 +1764,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     const blightHtml = ashenBlightBarHtml({ ...p, ...pv }, { compact: true });
     write(blightHud, 'blight', blightHtml, () => { blightHud.innerHTML = blightHtml; });
     // THE MAIN HUD BAR STACK — HP, MP, SP, vertically. Which rows appear is
-    // content/resources.js's business, not this screen's. Player Poise belongs
+    // content/source/balanceHudBars.json's business, not this screen's. Player Poise belongs
     // only on the combat character card's model surface; it is deliberately
     // absent from this shared map/combat top HUD.
     const host = $('.topbar .resbars-host');

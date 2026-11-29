@@ -1027,6 +1027,7 @@ const STUDIO_ONLY_BALANCE_PREFIXES = Object.freeze([
   'ui.',
   'combatRules.',
   'recovery.',
+  'hudBars.',
 ]);
 
 const generatedBalanceRow = (row) =>
