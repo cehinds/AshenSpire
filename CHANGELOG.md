@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Card reward Skip, treasure title and deck close, merge train** ([#3083](https://github.com/cehinds/AshenSpire/pull/3083), `0.7.5.229`). Lands #3070, #3079 and #3074 together.
 - **Deck view and map tooltip checks** ([#3074](https://github.com/cehinds/AshenSpire/pull/3074), `0.7.5.229`). A browser test now checks that closing the map's deck view returns to the map. It also checks that the Armoury opens with no map tooltip on top.
 - **Treasure chest has its own title** ([#3079](https://github.com/cehinds/AshenSpire/pull/3079), `0.7.5.229`). A treasure chest now says Treasure at the top instead of Victory rewards.
 - **Skip leaves the card reward in one click** ([#3070](https://github.com/cehinds/AshenSpire/pull/3070), `0.7.5.229`). Skip on a card reward now leaves at once, with no "Leave without taking a reward?" check.
