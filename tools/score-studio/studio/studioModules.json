@@ -96,6 +96,12 @@
       "path": "./views.js",
       "enabled": true,
       "$note": "SyncAllViews: rebuilds every view after the content changes as a whole. No listeners."
+    },
+    {
+      "id": "inspector",
+      "path": "./inspector.js",
+      "enabled": true,
+      "$note": "The card inspector: Add Feature list and search, Card Basics, the scoring override and the Active Features rows. No listeners; studio.js wires the inspector controls."
     }
   ]
 }

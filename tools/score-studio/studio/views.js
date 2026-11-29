@@ -2,11 +2,10 @@
 import { state, StudioUi } from './studioState.js';
 import { activeEntities, RenderCardsGrid } from './cardGallery.js';
 import { PopulateCardOptions, PopulateRankFilter } from './galleryView.js';
+import { PopulateAddFeatureDropdown, RenderInspector } from './inspector.js';
 import {
-    PopulateAddFeatureDropdown,
     PopulateRebalanceStatusOptions,
     RenderArtTab,
-    RenderInspector,
     RenderItemInspector,
     RenderItemsGrid,
     RenderSandbox,

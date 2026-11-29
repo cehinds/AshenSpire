@@ -24,7 +24,7 @@ try {
             autoText: document.getElementById('toggle-auto-text').checked, storedAutoText: localStorage.getItem(AUTO_TEXT_KEY),
             undoDisabled: document.getElementById('btn-undo').disabled, redoDisabled: document.getElementById('btn-redo').disabled }; },
           seed(undoCount, redoCount) {
-            RenderInspector = inspector; __rollbackSetSyncAllViews(sync);
+            __rollbackSetRenderInspector(inspector); __rollbackSetSyncAllViews(sync);
             const ids = fixtureIds ||= [...registries.cards.ids()].filter(id => state.cards.some(card => card.id === id)).slice(0, 2);
             state.cards = ids.map((id, index) => ({ id, name: index ? 'Other manual name' : 'Before', class: 'reaver',
               type: 'skill', rarity: 'common', cost: 1, staminaCost: 1, manaCost: 0, costRule: 'fixed', icon: 'skill',
@@ -50,11 +50,11 @@ try {
             Object.assign(next, changes);
             StudioUi.cardJsonDialog.querySelector('#card-json-text').value = JSON.stringify(next);
             let renderFailed = false;
-            if (failure) RenderInspector = () => { if (!renderFailed) { renderFailed = true; throw new Error('controlled late render failure'); } return inspector(); };
+            if (failure) __rollbackSetRenderInspector(() => { if (!renderFailed) { renderFailed = true; throw new Error('controlled late render failure'); } return inspector(); });
             if (failure === 'both') __rollbackSetSyncAllViews(() => { throw new Error('controlled rollback render failure'); });
             let escaped = null;
             try { applyCardJson(); } catch (error) { escaped = error.message; }
-            finally { RenderInspector = inspector; __rollbackSetSyncAllViews(sync); }
+            finally { __rollbackSetRenderInspector(inspector); __rollbackSetSyncAllViews(sync); }
             const result = { ...this.capture(), pushes: globalThis.__studioHistoryPushes, escaped, error: StudioUi.cardJsonDialog.querySelector('#card-json-error').textContent,
               dialogOpen: StudioUi.cardJsonDialog.open, card: structuredClone(state.cards[0]) };
             if (StudioUi.cardJsonDialog.open) StudioUi.cardJsonDialog.close();
@@ -83,13 +83,15 @@ try {
         };
       })();
     `;
-  // SyncAllViews is an import outside views.js, so the hook swaps it through its own module.
+  // Outside their own modules these renderers are imports, so the hook swaps them where they live.
+  const inspectorSetter = 'globalThis.__rollbackSetRenderInspector = replacement => { RenderInspector = replacement; };';
   const syncSetter = 'globalThis.__rollbackSetSyncAllViews = replacement => { SyncAllViews = replacement; };';
   // Counts every undo point, wherever PushHistory is called from.
   const countPushes = 'globalThis.__studioHistoryPushes = (globalThis.__studioHistoryPushes || 0) + 1;';
   const pushHistoryStart = 'export function PushHistory()\n{\n';
   await RouteStudioPatches(page, [
     { find: '\nboot()\n', append: hook },
+    { find: 'export function RenderInspector()', append: inspectorSetter },
     { find: 'export function SyncAllViews()', append: syncSetter },
     { find: pushHistoryStart, replace: pushHistoryStart + countPushes + '\n' },
   ]);

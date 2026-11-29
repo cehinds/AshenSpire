@@ -20,7 +20,8 @@ import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAutoNames } from './naming.js';
-import { CloseMenus, RenderInspector } from '../studio.js';
+import { CloseMenus } from '../studio.js';
+import { RenderInspector } from './inspector.js';
 import { RenderCardsGrid } from './cardGallery.js';
 import { WireStudioModule } from './studioModuleLoader.js';
 

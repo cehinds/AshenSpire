@@ -42,7 +42,7 @@ import {
   SetCardsLoading,
   SetItemsLoading,
 } from './studio/loadingUi.js';
-import { initSubclassCatalogUi, upgradeNames } from './subclassCatalog.js';
+import { initSubclassCatalogUi } from './subclassCatalog.js';
 import { ProjectCardMechanicalValues } from '../../src/model/cardMechanicalProjection.js';
 import { RefreshSubclassCard, SubclassCardText } from '../../src/model/subclassCardGenerator.js';
 import { initCardSelectionUi, isAddedCard, removeAddedCardsFromState, addSelectedCardsToDeck, removeSelectedCardsFromDeck } from './cardSelection.js';
@@ -110,7 +110,6 @@ import {
 import {
   AutoNameFor,
   AutoNameSelectedCards,
-  RenderNameHint,
   SyncAutoNames,
 } from './studio/naming.js';
 import {
@@ -118,7 +117,6 @@ import {
   AuthoredAmountForFace,
   DropStaleTextClauses,
   FaceAmountFor,
-  RenderTextWarnings,
   TokenLabel,
 } from './studio/cardText.js';
 import {
@@ -157,7 +155,6 @@ import {
   CardDefToFace,
   CardKindOf,
   SetCardKind,
-  CardSchoolsOf,
   SetCardSchools,
   GetCardTarget,
   SetCardTarget,
@@ -191,6 +188,11 @@ import {
   ShowGallery,
 } from './studio/galleryView.js';
 import { SyncAllViews } from './studio/views.js';
+import {
+  RenderAddFeatureOptions,
+  RenderInspector,
+  ShownTagsOf,
+} from './studio/inspector.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
 const COUNT_RULE_FALLBACKS = Object.freeze({
@@ -297,225 +299,6 @@ export function MatchingCustomLayers(def, { includeDisabled = false } = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// Single Card Inspector (Grouped + Add Feature)
-// ---------------------------------------------------------------------------
-export function PopulateAddFeatureDropdown() {
-  const sel = document.getElementById('add-feature-select');
-  const groups = {
-    'Effects': [
-      ['effect:damage', 'Damage'],
-      ['effect:block', 'Block'],
-      ['effect:gainBarrier', 'Gain Bonus Poise (+5 Poise/stack)'],
-      ['effect:restorePoise', 'Restore Poise'],
-      ['effect:poiseDamage', 'Poise Damage'],
-      ['effect:draw', 'Draw Cards'],
-      ['effect:heal', 'Heal HP'],
-      ['effect:restoreStamina', 'Restore SP'],
-      ['effect:restoreMana', 'Restore MP'],
-      ['effect:applyReflect', 'Reflect'],
-      ['effect:removeStatus', 'Cleanse Debuff'],
-      ['effect:moveEngagement', 'Move Engagement'],
-      ['effect:pullEnemy', 'Pull Enemy'],
-    ],
-    'Statuses': Object.keys(state.scoring.statuses || {}).sort().map((id) => {
-      if (id === 'barrier') return [`status:${id}`, 'Status: Bonus Poise (barrier)'];
-      if (id === 'ward') return [`status:${id}`, 'Status: Ward — Temp HP (ward)'];
-      return [`status:${id}`, `Status: ${id}`];
-    }),
-    'Keywords': Object.keys(state.scoring.keywords || {}).sort().map((id) => [`kw:${id}`, `Keyword: ${id}`]),
-    'Weighted Tags': Object.entries(state.scoring.tags || {})
-      .filter(([k, v]) => k[0] !== '$' && v && (v.weight || v.multiplier || v.pMultiplier || k === 'bonusPoise' || k.startsWith('school:') || k.startsWith('maneuver:')))
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([k, v]) => [`tag:${k}`, `${v.label || k} (${k})`]),
-  };
-  StudioUi.addFeatureGroups = groups;
-  renderAddFeatureOptions();
-}
-
-// The full Add Feature list, kept so the search box can rebuild the select with only the matches.
-
-// Every word a search can match: the label, the id, and the feature's description and score text.
-function addFeatureSearchText(value, label) {
-  return `${label} ${value} ${FeatureTitleText(FeatureValueInfo(value))}`.toLowerCase();
-}
-
-// Rebuild the select from the search box: each search word must appear in the option's text. A search with
-// matches picks the first, so its description shows and Add (or Enter) adds it.
-function renderAddFeatureOptions({ pickBest = false } = {}) {
-  const sel = document.getElementById('add-feature-select');
-  const search = document.getElementById('add-feature-search');
-  const words = (search?.value || '').toLowerCase().split(/\s+/).filter(Boolean);
-  const previous = sel.value;
-  let total = 0;
-  let matched = 0;
-  sel.innerHTML = '';
-  const placeholder = document.createElement('option');
-  placeholder.value = '';
-  sel.appendChild(placeholder);
-  for (const [label, opts] of Object.entries(StudioUi.addFeatureGroups)) {
-    total += opts.length;
-    // Name or id matches list first, then matches found only in the description.
-    const named = ([val, text]) => words.every((word) => `${text} ${val}`.toLowerCase().includes(word));
-    const hits = words.length ? opts.filter(([val, text]) => {
-      const haystack = addFeatureSearchText(val, text);
-      return words.every((word) => haystack.includes(word));
-    }).sort((a, b) => Number(named(b)) - Number(named(a))) : opts;
-    if (!hits.length) continue;
-    matched += hits.length;
-    const og = document.createElement('optgroup');
-    og.label = label;
-    for (const [val, text] of hits) {
-      const o = document.createElement('option');
-      o.value = val;
-      o.textContent = text;
-      og.appendChild(o);
-    }
-    sel.appendChild(og);
-  }
-  placeholder.textContent = !words.length ? '+ Add Feature...' : matched ? `${matched} match${matched === 1 ? '' : 'es'}` : 'No match';
-  if (search) search.placeholder = `Search ${total} features`;
-  const options = [...sel.querySelectorAll('optgroup option')];
-  // A rebuild that is not a new search (a rescore, undo, import) keeps the owner's pick while it is still listed.
-  if (!pickBest || !words.length) {
-    sel.value = options.some((o) => o.value === previous) ? previous : '';
-    return;
-  }
-  // A new search picks its best match: the first name match in any group, else the first description match.
-  const best = options.find((o) => words.every((word) => `${o.textContent} ${o.value}`.toLowerCase().includes(word))) || options[0];
-  sel.value = best ? best.value : '';
-}
-
-export function RenderInspector() {
-  const def = SelectedCardDef();
-  if (!def)
-  {
-    // No active card: clear the stale preview; never fall back to the first card.
-    document.getElementById('inspector-card-preview').replaceChildren();
-    document.getElementById('inspector-sheet-title').textContent = '';
-    StudioUi.cardEditorDockUi?.refresh();
-    return;
-  }
-  StudioUi.cardEditorDockUi?.refreshEntity?.();
-
-  RenderCardWithLayers(def, document.getElementById('inspector-card-preview'));
-  document.getElementById('inspector-sheet-title').textContent = def.name || '';
-  const sc = ScoreCardEntry(def);
-  renderScoreSummary(def, sc);
-  const upgradeSummary = document.getElementById('inspector-upgrade-summary');
-  upgradeSummary.textContent = def.upgradeMenu?.length ? `${def.id.startsWith('subclass.') ? 'CP projects conditional and next-card effects. ' : ''}Upgrade choices (unlocked by tier): ${upgradeNames(def).join(', ')}` : '';
-  upgradeSummary.hidden = !def.upgradeMenu?.length;
-
-  document.getElementById('edit-name').value = def.name || '';
-  document.getElementById('toggle-auto-name').checked = Boolean(def._autoName);
-  RenderNameHint(def, sc);
-  document.getElementById('btn-delete-card').classList.toggle('hidden', !isAddedCard(def));
-  document.getElementById('btn-reset-card').classList.toggle('hidden', !def._edited || Boolean(def._custom));
-  const textInput = document.getElementById('edit-text');
-  if (textInput.value !== (def.textTemplate || '')) textInput.value = def.textTemplate || '';
-  RenderTextWarnings(def);
-  document.getElementById('edit-type').value = CardKindOf(def);
-  document.getElementById('edit-class').value = def.class || 'colorless';
-  document.getElementById('edit-rarity').value = def.rarity || 'common';
-  const schools = CardSchoolsOf(def);
-  document.getElementById('edit-martial').checked = schools.martial;
-  document.getElementById('edit-magic').checked = schools.magic;
-  document.getElementById('edit-target').value = GetCardTarget(def);
-  document.getElementById('edit-sp').value = def.staminaCost ?? def.cost ?? 0;
-  document.getElementById('edit-mp').value = def.manaCost ?? 0;
-  const hpEff = (def.effects || []).find((e) => e.op === 'loseHp');
-  document.getElementById('edit-loseHp').value = hpEff ? (hpEff.amount || 0) : 0;
-
-  // Override fields
-  const ov = def.scoringOverride || state.scoring.overrides?.[def.id] || null;
-  const ovToggle = document.getElementById('edit-override-enabled');
-  ovToggle.checked = Boolean(ov);
-  document.getElementById('override-fields').classList.toggle('hidden', !ov);
-  document.getElementById('edit-override-rank').value = Number.isInteger(ov?.rank) ? ov.rank : '';
-  document.getElementById('edit-override-cp').value = Number.isFinite(ov?.cp) ? ov.cp : '';
-
-  // Active features list (only what is on this card). Each row carries a score chip.
-  const list = document.getElementById('active-features-list');
-  list.innerHTML = '';
-  const chips = featureScoreChips(featureScoreRows(def, sc.face), sc.parts || {});
-  let rowIndex = 0;
-  const chipFor = () => chipHtml(chips[rowIndex++]);
-
-  (def.effects || []).forEach((eff, idx) => {
-    if (eff.op === 'loseHp') return;
-    const row = document.createElement('div');
-    row.className = 'feature-row';
-    if (eff.op === 'applyStatus') {
-      // A formula-driven count has no number to edit.
-      const stacksIsNum = eff.stacks == null || (typeof eff.stacks === 'number' && Number.isFinite(eff.stacks));
-      const stacksCtrl = stacksIsNum
-        ? `<input type="number" min="1" max="30" value="${EscapeHtml(SafeNum(eff.stacks, 1))}" data-eff-stacks="${idx}" />`
-        : '<span class="studio-muted" title="Formula-computed stack count">formula</span>';
-      const statusDisplay = eff.status === 'barrier' ? 'Bonus Poise (barrier)' : eff.status === 'ward' ? 'Ward (ward)' : eff.status;
-      row.innerHTML = `
-        <span class="feature-label" title="${EscapeHtml(FeatureTitleText(DescribeFeature('status', eff.status)))}">Status: <strong>${EscapeHtml(statusDisplay)}</strong> ${InfoButtonHtml()}</span>
-        <div class="feature-controls">
-          ${chipFor()}
-          ${stacksCtrl}
-          <select data-eff-target="${idx}">
-            <option value="enemy" ${eff.target !== 'self' ? 'selected' : ''}>Enemy</option>
-            <option value="self" ${eff.target === 'self' ? 'selected' : ''}>Self</option>
-          </select>
-          <button class="s-btn s-btn-sm" data-rm-eff="${idx}">×</button>
-        </div>
-        ${InfoLineHtml(DescribeFeature('status', eff.status))}`;
-    } else if (eff.op === 'grantCardCharge') {
-      const labels = { damage: 'Damage', block: 'Block', heal: 'Healing', break: 'Poise damage', manaDiscount: 'Mana discount', buildup: `${eff.buildupStatus || 'Status'} buildup` };
-      const fields = Object.keys(labels).filter(field => Number.isFinite(eff[field]));
-      row.innerHTML = `<span class="feature-label">Next ${eff.abilityKind === 'spell' ? 'spell' : 'attack'} charge</span>
-        <div class="feature-controls">${chipFor()}${fields.map(field => `<label>${EscapeHtml(labels[field])}<input type="number" min="0" max="99" value="${EscapeHtml(eff[field])}" data-eff-charge="${idx}" data-charge-field="${field}" /></label>`).join('')}<button class="s-btn s-btn-sm" data-rm-eff="${idx}">×</button></div>`;
-    } else {
-      const amtIsNum = eff.amount == null || (typeof eff.amount === 'number' && Number.isFinite(eff.amount));
-      const isDirectStacks = eff.op === 'gainBarrier';
-      const displayedAmt = isDirectStacks ? SafeNum(eff.amount, 1) : (FaceAmountFor(def, idx) ?? SafeNum(eff.amount, 1));
-      const amtTitle = isDirectStacks ? 'Bonus Poise stacks (+5 Poise per stack)' : "The card's own number, before the hero's bonus";
-      const amtCtrl = amtIsNum
-        ? `<input type="number" min="0" max="99" value="${EscapeHtml(displayedAmt)}" data-eff-amt="${idx}" title="${EscapeHtml(amtTitle)}" />`
-        : '<span class="studio-muted" title="Formula-computed value">formula</span>';
-      const opDisplay = eff.op === 'gainBarrier' ? 'Gain Bonus Poise (gainBarrier)' : eff.op;
-      row.innerHTML = `
-        <span class="feature-label" title="${EscapeHtml(FeatureTitleText(DescribeFeature('effect', eff.op)))}">Effect: <strong>${EscapeHtml(opDisplay)}</strong> ${InfoButtonHtml()}</span>
-        <div class="feature-controls">
-          ${chipFor()}
-          ${amtCtrl}
-          <button class="s-btn s-btn-sm" data-rm-eff="${idx}">×</button>
-        </div>
-        ${InfoLineHtml(DescribeFeature('effect', eff.op))}`;
-    }
-    list.appendChild(row);
-  });
-
-  (def.keywords || []).forEach((kw, idx) => {
-    const row = document.createElement('div');
-    row.className = 'feature-row';
-    const w = state.scoring.keywords?.[kw];
-    const note = w ? (w.flat !== undefined ? `${w.flat}` : `×${w.multiplier}`) : '';
-    const info = DescribeFeature('keyword', kw);
-    row.innerHTML = `<span class="feature-label" title="${EscapeHtml(FeatureTitleText(info))}">Keyword: <strong>${EscapeHtml(kw)}</strong> <span class="studio-muted">${EscapeHtml(note)}</span> ${InfoButtonHtml()}</span><div class="feature-controls">${chipFor()}<button class="s-btn s-btn-sm" data-rm-kw="${idx}">×</button></div>${InfoLineHtml(info)}`;
-    list.appendChild(row);
-  });
-
-  shownTagsOf(def).forEach((tag) => {
-    const row = document.createElement('div');
-    row.className = 'feature-row';
-    const info = DescribeFeature('tag', tag);
-    row.innerHTML = `<span class="feature-label" title="${EscapeHtml(FeatureTitleText(info))}">Tag: <strong>${EscapeHtml(tag)}</strong> ${InfoButtonHtml()}</span><div class="feature-controls">${chipFor()}<button class="s-btn s-btn-sm" data-rm-tag="${EscapeHtml(tag)}">×</button></div>${InfoLineHtml(info)}`;
-    list.appendChild(row);
-  });
-
-  if (!list.children.length) {
-    list.innerHTML = '<div class="studio-muted">No active features. Use "+ Add Feature" above.</div>';
-  }
-
-  renderCostChips(def, sc);
-  renderScoreParts(def, sc);
-}
-
-// ---------------------------------------------------------------------------
 // Score chips: how much each feature row adds to the card's raw score
 // ---------------------------------------------------------------------------
 // Effects the scorer counts once per effect, whatever the amount (see cardDefToFace).
@@ -524,10 +307,6 @@ const COUNTED_ONCE_OPS = new Set(['removeStatus', 'pullEnemy', 'swapRows', 'move
 const EXACT_SCORED_STATUSES = new Set(['burn', 'venom', 'shock', 'chill']);
 const SCORE_CHIP_TITLE = 'raw score points (before the rarity discount)';
 const SCORE_MATCH_TOLERANCE = 0.05;
-
-function shownTagsOf(def) {
-  return (def.tags || []).filter((t) => !t.startsWith('camp:') && !t.startsWith('classification.') && !t.startsWith('targeting'));
-}
 
 function formatScore(value) {
   const rounded = Math.round(value * 10) / 10;
@@ -545,7 +324,7 @@ const HERO_SCORED_COUNTS = Object.freeze({ damage: 'dmg', block: 'blk' });
 
 // One entry per Active Features row, in render order: which part it feeds and how to explain it.
 // `face` (the scored face) lets the damage and Block chips explain the hero's total behind their score.
-function featureScoreRows(def, face = null) {
+export function FeatureScoreRows(def, face = null) {
   const rows = [];
   for (const eff of def.effects || []) {
     if (eff.op === 'loseHp') continue;
@@ -590,7 +369,7 @@ function featureScoreRows(def, face = null) {
     });
   }
   for (const kw of def.keywords || []) rows.push({ part: kw, count: null });
-  for (const tag of shownTagsOf(def)) rows.push({ part: tag, count: null });
+  for (const tag of ShownTagsOf(def)) rows.push({ part: tag, count: null });
   // The count is the card's own number; the score reads the fight's number, hero's bonus included.
   if (face) {
     for (const [part, scored] of Object.entries(HERO_SCORED_COUNTS)) {
@@ -603,7 +382,7 @@ function featureScoreRows(def, face = null) {
 
 // Turns rows into chips. The total always comes from ScoreCard's parts, so a chip matches the real score.
 // Rows sharing a part key (two damage effects) show the total on the first row only.
-function featureScoreChips(rows, parts) {
+export function FeatureScoreChips(rows, parts) {
   const firstRowForPart = new Map();
   return rows.map((row, index) => {
     if (!row.part) return null;
@@ -631,7 +410,7 @@ function scoreChipTitle(row, rows, total) {
   return `${row.unitWeight} per ${row.per} × ${count} = ${totalText}${note}${heroNote}`;
 }
 
-function chipHtml(chip) {
+export function ChipHtml(chip) {
   if (!chip) return '';
   const countHtml = chip.count === null || chip.count === undefined ? '' : `<span class="feature-count">×${chip.count}</span>`;
   if (chip.shared) return `<span class="feature-score is-zero" title="Counted in the row above">${countHtml}<span class="feature-total">in ↑</span></span>`;
@@ -639,7 +418,7 @@ function chipHtml(chip) {
 }
 
 // Score chips beside the SP, MP and HP cost inputs in Card Basics.
-function renderCostChips(def, sc) {
+export function RenderCostChips(def, sc) {
   const parts = sc.parts || {};
   const hpEffect = (def.effects || []).find((e) => e.op === 'loseHp');
   const loseHpWeight = state.scoring.effects?.loseHp;
@@ -652,11 +431,11 @@ function renderCostChips(def, sc) {
     const el = document.getElementById(row.id);
     if (!el) continue;
     const total = parts[row.part] || 0;
-    el.outerHTML = chipHtml({ count: row.count, total, title: scoreChipTitle(row, [row], total) }).replace('<span class="feature-score', `<span id="${row.id}" class="feature-score`);
+    el.outerHTML = ChipHtml({ count: row.count, total, title: scoreChipTitle(row, [row], total) }).replace('<span class="feature-score', `<span id="${row.id}" class="feature-score`);
   }
 }
 
-function renderScoreSummary(def, sc) {
+export function RenderScoreSummary(def, sc) {
   const baseRank = state.baselineRanks[def.id];
   const shiftTxt = (baseRank !== undefined && baseRank !== sc.rank) ? ` (was ${RankName(baseRank)})` : '';
   // Shown in the card banner, right of the name: rank, rarity, then CP. Spans only: it sits inside a button.
@@ -1053,7 +832,7 @@ function renderFieldChips(def, sc, propertyScores = cardPropertyScores(def, sc))
   }
 }
 
-function renderScoreParts(def, sc) {
+export function RenderScoreParts(def, sc) {
   const partsEl = document.getElementById('score-parts-list');
   const propertyScores = cardPropertyScores(def, sc);
   renderFieldChips(def, sc, propertyScores);
@@ -1147,14 +926,14 @@ function textFromEffects(def) {
 function refreshInspectorScoreInPlace(def) {
   const sc = ScoreCardEntry(def);
   SetRankBadge(document.getElementById('inspector-card-preview'), def, sc);
-  renderScoreSummary(def, sc);
-  renderScoreParts(def, sc);
-  renderCostChips(def, sc);
-  const chips = featureScoreChips(featureScoreRows(def, sc.face), sc.parts || {});
+  RenderScoreSummary(def, sc);
+  RenderScoreParts(def, sc);
+  RenderCostChips(def, sc);
+  const chips = FeatureScoreChips(FeatureScoreRows(def, sc.face), sc.parts || {});
   const rowsEls = [...document.querySelectorAll('#active-features-list .feature-row')];
   rowsEls.forEach((rowEl, index) => {
     const oldChip = rowEl.querySelector('.feature-score');
-    const html = chipHtml(chips[index]);
+    const html = ChipHtml(chips[index]);
     if (oldChip && html) oldChip.outerHTML = html;
   });
 }
@@ -3636,11 +3415,11 @@ function wireEvents() {
   addSelect.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addFeatureValue(addSelect.value); RenderAddFeatureDescription(); } });
   // Typing in the search narrows the list; Enter adds the picked match, Down moves into the list, Escape clears.
   const addSearch = document.getElementById('add-feature-search');
-  addSearch.addEventListener('input', () => { renderAddFeatureOptions({ pickBest: true }); RenderAddFeatureDescription(); });
+  addSearch.addEventListener('input', () => { RenderAddFeatureOptions({ pickBest: true }); RenderAddFeatureDescription(); });
   addSearch.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); addFeatureValue(addSelect.value); RenderAddFeatureDescription(); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); addSelect.focus(); }
-    else if (e.key === 'Escape' && addSearch.value) { e.preventDefault(); addSearch.value = ''; renderAddFeatureOptions(); RenderAddFeatureDescription(); }
+    else if (e.key === 'Escape' && addSearch.value) { e.preventDefault(); addSearch.value = ''; RenderAddFeatureOptions(); RenderAddFeatureDescription(); }
   });
   document.getElementById('btn-add-feature').addEventListener('click', RenderAddFeatureDescription);
   const quickChips = document.getElementById('quick-add-chips');

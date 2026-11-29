@@ -21,12 +21,12 @@ import { HasStaleText, STALE_TEXT_CHIP } from './cardText.js';
 import { ScoreCardEntry, ActForRank } from './cardModel.js';
 import { RankShift, RankShiftOf, RenderCardWithLayers } from './cardFace.js';
 import { FILTER_ALL, GalleryGrid } from './galleryView.js';
+import { RenderInspector } from './inspector.js';
 import {
     editBursts,
     IsNarrowLayout,
     OpenInspectorSheet,
     RenderArtTab,
-    RenderInspector,
     RenderItemCardPreview,
     RenderItemInspector,
     RenderItemsGrid,
