@@ -103,6 +103,15 @@ test('every registry suite has its own criteria field set', () =>
     }
 });
 
+test('every suite in the registry opens with no problem', async () =>
+{
+    const entries = await LoadEntries(SECTION, EDITOR_CONFIG.fieldSets, memoryStore());
+    for (const entry of entries)
+    {
+        assert.deepEqual(problemPaths(entry), [], entry.key);
+    }
+});
+
 test('the lane field offers exactly the lanes the runner knows', () =>
 {
     const laneField = SECTION.fields.find((field) => field.path === LANE_FIELD);
