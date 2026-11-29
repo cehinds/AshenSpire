@@ -76,12 +76,6 @@
         "kind": "cardValue"
       }
     ],
-    "tests/card-upgrade-rarity-options.test.mjs": [
-      {
-        "name": "a Sweep rolls dmg and hits: the gate is allEnemies, not only a single enemy",
-        "kind": "cardValue"
-      }
-    ],
     "tests/codex-equipment-mana-compat.test.mjs": [
       {
         "name": "all 395 legacy cards keep their resolved Mana categories and base and upgrade prices",
