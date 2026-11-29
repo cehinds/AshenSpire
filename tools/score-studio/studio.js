@@ -4,7 +4,6 @@
 import { contentBundle } from '../../src/content/index.js';
 import { dispatch } from '../../src/engine/combat.js';
 import { fitCardFace } from '../../src/ui/components/card.js';
-import { GEAR_TYPES } from '../../src/content/gearTypes.js';
 import {
   ScoreCard,
   CombatPower,
@@ -15,7 +14,7 @@ import { ValidateScoringConfig } from '../../src/model/activeScoring.js';
 import { RefreshRestoredNaming } from './weightsStaging.js';
 import { DefaultNameSet } from './nameSets.js';
 import { MeasurePoolShape } from '../../src/model/cardPoolPlan.js';
-import { buildItemRoster, scoreItemEntry, formatModString } from './itemStudio.js';
+import { buildItemRoster } from './itemStudio.js';
 import { initStudioToolsModals, downloadJsonFile } from './studioToolsModal.js';
 import {
   LOADING_SHOT_MODE,
@@ -56,7 +55,6 @@ import {
   configuredCustomCardIds,
   EscapeHtml,
   registries,
-  SafeNum,
   studioCardOverrides,
 } from './studio/studioCore.js';
 import {
@@ -127,7 +125,6 @@ import {
 } from './studio/rebalancePreview.js';
 import {
   GetFilteredItems,
-  RenderItemCardPreview,
   RenderItemInspector,
   RenderItemsGrid,
 } from './studio/itemsGallery.js';
@@ -289,195 +286,8 @@ function wireEvents() {
   WireStudioModule('cardInspectorEdits');
   WireStudioModule('cardFeatureEdits');
 
-  // Weights search
-  document.getElementById('weights-search').addEventListener('input', RenderWeights);
-  document.getElementById('weights-group-filter').addEventListener('change', RenderWeights);
-
-  // Items & Relics tab events
-  document.getElementById('btn-item-filters').addEventListener('click', () => document.getElementById('item-filters-modal').showModal());
-  document.getElementById('btn-item-filters-reset').addEventListener('click', () => {
-    for (const id of ['item-filter-kind', 'item-filter-rarity', 'item-filter-rank']) document.getElementById(id).value = 'all';
-    document.getElementById('filter-item-deck').value = 'all';
-    document.getElementById('item-filter-sort').value = 'rank-desc';
-    UpdateItemFilterCount(); RenderItemsGrid();
-  });
-  const selectedItem = () => state.items.find((x) => x.key === state.selectedItemKey) || null;
-  for (const id of ['item-filter-search', 'item-filter-kind', 'item-filter-rarity', 'item-filter-rank', 'item-filter-sort']) {
-    document.getElementById(id)?.addEventListener(id === 'item-filter-search' ? 'input' : 'change', () => { UpdateItemFilterCount(); RenderItemsGrid(); });
-  }
-  document.getElementById('btn-rename-all-items')?.addEventListener('click', () => {
-    PushHistory();
-    for (const it of state.items) {
-      const next = scoreItemEntry(it, state.scoring, state.itemRules).convention.name;
-      if (it.name !== next) { it.name = next; it._edited = true; }
-    }
-    RenderItemsGrid();
-    RenderItemInspector();
-    RenderArtTab();
-    SaveDraft({ autoName: false });
-    Toast(`Applied convention names to ${state.items.length} items`);
-  });
-  document.getElementById('btn-restore-item-names')?.addEventListener('click', () => {
-    PushHistory();
-    for (const it of state.items) {
-      const orig = state.defaultItemNames[it.key];
-      if (orig) { it.name = orig; it._edited = false; }
-    }
-    RenderItemsGrid();
-    RenderItemInspector();
-    RenderArtTab();
-    SaveDraft({ autoName: false });
-    Toast('Restored shipped item names');
-  });
-  document.getElementById('btn-item-autoname')?.addEventListener('click', () => {
-    const it = selectedItem();
-    if (!it) return;
-    PushHistory();
-    it.name = scoreItemEntry(it, state.scoring, state.itemRules).convention.name;
-    it._edited = true;
-    RenderItemsGrid();
-    RenderItemInspector();
-    SaveDraft({ autoName: false });
-  });
-  document.getElementById('item-edit-name')?.addEventListener('input', (e) => {
-    const it = selectedItem();
-    if (!it) return;
-    it.name = e.target.value;
-    it._edited = true;
-    RenderItemsGrid();
-    RenderItemCardPreview(it, document.getElementById('item-preview-host'), 'inspect');
-    SaveDraft({ autoName: false });
-  });
-  document.getElementById('item-edit-rarity')?.addEventListener('change', (e) => {
-    const it = selectedItem();
-    if (!it) return;
-    PushHistory();
-    it.rarity = e.target.value;
-    it._edited = true;
-    RenderItemsGrid();
-    RenderItemInspector();
-    SaveDraft({ autoName: false });
-  });
-  document.getElementById('item-edit-type')?.addEventListener('change', (e) => {
-    const it = selectedItem();
-    if (!it) return;
-    PushHistory();
-    if (it.kind === 'weapon') {
-      it.gearType = e.target.value;
-      const row = GEAR_TYPES.weaponTypes?.[it.gearType];
-      if (Number.isFinite(row?.poiseDamage)) it.poiseDamage = row.poiseDamage;
-    } else if (it.kind === 'armour') {
-      it.gearGroup = e.target.value;
-    }
-    it._edited = true;
-    RenderItemsGrid();
-    RenderItemInspector();
-    SaveDraft({ autoName: false });
-  });
-  document.getElementById('item-edit-poise-dmg')?.addEventListener('change', (e) => {
-    const it = selectedItem();
-    if (!it || it.kind !== 'weapon') return;
-    PushHistory();
-    it.poiseDamage = Math.max(0, Math.round(SafeNum(e.target.value, 1)));
-    it._edited = true;
-    RenderItemsGrid();
-    RenderItemInspector();
-    SaveDraft({ autoName: false });
-  });
-  document.getElementById('item-edit-range')?.addEventListener('change', (e) => {
-    const it = selectedItem();
-    if (!it || it.kind !== 'weapon') return;
-    PushHistory();
-    it.range = e.target.value;
-    it._edited = true;
-    RenderItemsGrid();
-    RenderItemInspector();
-    SaveDraft({ autoName: false });
-  });
-  document.getElementById('item-edit-poise')?.addEventListener('change', (e) => {
-    const it = selectedItem();
-    if (!it || it.kind !== 'armour') return;
-    PushHistory();
-    it.poise = Math.max(0, Math.round(SafeNum(e.target.value, 0)));
-    it._edited = true;
-    RenderItemsGrid();
-    RenderItemInspector();
-    SaveDraft({ autoName: false });
-  });
-  document.getElementById('btn-item-add-trait')?.addEventListener('click', () => {
-    const it = selectedItem();
-    if (!it || it.kind === 'relic') return;
-    const sel = document.getElementById('item-trait-selector').value || 'self';
-    const field = document.getElementById('item-trait-field').value;
-    const amt = SafeNum(document.getElementById('item-trait-amount').value, 1);
-    if (!field) return;
-    PushHistory();
-    (it.mods ||= []).push(formatModString(`${sel}.${field}`, amt));
-    it._edited = true;
-    RenderItemsGrid();
-    RenderItemInspector();
-    SaveDraft({ autoName: false });
-  });
-  document.getElementById('item-quick-traits')?.addEventListener('click', (e) => {
-    const mod = e.target.closest('[data-item-quick-trait]')?.dataset.itemQuickTrait;
-    const it = selectedItem();
-    if (!mod || !it || it.kind === 'relic') return;
-    PushHistory();
-    (it.mods ||= []).push(mod);
-    it._edited = true;
-    RenderItemsGrid();
-    RenderItemInspector();
-    SaveDraft({ autoName: false });
-  });
-  document.getElementById('item-active-traits')?.addEventListener('click', (e) => {
-    const del = e.target.dataset.itemModDel;
-    const it = selectedItem();
-    if (del === undefined || !it) return;
-    PushHistory();
-    it.mods.splice(Number(del), 1);
-    it._edited = true;
-    RenderItemsGrid();
-    RenderItemInspector();
-    SaveDraft({ autoName: false });
-  });
-  document.getElementById('item-active-traits')?.addEventListener('change', (e) => {
-    const idx = e.target.dataset.itemModIdx;
-    const it = selectedItem();
-    if (idx === undefined || !it) return;
-    const i = Number(idx);
-    const [key] = String(it.mods[i] || '').split('=');
-    if (!key) return;
-    PushHistory();
-    it.mods[i] = formatModString(key, SafeNum(e.target.value, 1));
-    it._edited = true;
-    RenderItemsGrid();
-    RenderItemInspector();
-    SaveDraft({ autoName: false });
-  });
-  const updateItemOverride = () => {
-    const it = selectedItem();
-    if (!it) return;
-    PushHistory();
-    const enabled = document.getElementById('item-override-enabled').checked;
-    state.scoring.overrides ||= {};
-    if (!enabled) {
-      delete state.scoring.overrides[it.key];
-    } else {
-      const ov = {};
-      const rk = document.getElementById('item-override-rank').value;
-      const cp = document.getElementById('item-override-cp').value;
-      if (rk !== '') ov.rank = Math.max(0, Math.round(Number(rk)));
-      if (cp !== '') ov.cp = Math.round(Number(cp));
-      state.scoring.overrides[it.key] = ov;
-    }
-    RenderItemsGrid();
-    RenderItemInspector();
-    RenderWeights();
-    SaveDraft({ autoName: false });
-  };
-  document.getElementById('item-override-enabled')?.addEventListener('change', updateItemOverride);
-  document.getElementById('item-override-rank')?.addEventListener('change', updateItemOverride);
-  document.getElementById('item-override-cp')?.addEventListener('change', updateItemOverride);
+  WireStudioModule('weightsPanel');
+  WireStudioModule('itemEdits');
 
   // Art & Layers events (supports both Combat Cards and Equipment & Relics)
   // The Design target is the gallery context, so it switches the gallery too.

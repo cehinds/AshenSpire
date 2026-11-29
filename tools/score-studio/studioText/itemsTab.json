@@ -53,5 +53,10 @@
     "field": "Trait field",
     "value": "Trait value",
     "add": "Add"
+  },
+  "itemEdits": {
+    "$note": "Toasts after Generate names for all items and Restore item names.",
+    "namesApplied": "Applied convention names to {count} items",
+    "namesRestored": "Restored shipped item names"
   }
 }
