@@ -8802,6 +8802,15 @@
         "a run on the saved profile keeps the old rule: the Dexterity status adds no Block": true
       }
     },
+    "tests/disabled-lists.test.mjs": {
+      "category": "general",
+      "$note": "Every tests/disabled entry names a real file and test and states its kind, so no",
+      "on": true,
+      "tests": {
+        "the runner reads every disabled list in tests/disabled": true,
+        "${path} names existing tests, each with an allowed kind": true
+      }
+    },
     "tests/disabled-reason.test.mjs": {
       "category": "general",
       "$note": "\"A disabled Next button shows its reason as",
