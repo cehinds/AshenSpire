@@ -75,6 +75,19 @@
     ],
     "cut": 1
   },
+  "newChargedField": {
+    "overrides": {
+      "chargedCostField": {
+        "sp": "spPrice"
+      },
+      "fallbackCostField": "staminaCost",
+      "costFields": {
+        "spPrice": "SP Price",
+        "staminaCost": "SP Cost",
+        "cost": "Cost"
+      }
+    }
+  },
   "multiHitOffer": {
     "card": {
       "id": "test.chargedHits",

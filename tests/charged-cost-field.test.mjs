@@ -10,7 +10,11 @@ import { cardPlayCosts, previewCard } from '../src/engine/combat.js';
 import { HeadlessCardFace } from '../src/model/autoBalance.js';
 import { applyUpgradeSteps } from '../src/model/cardUpgrade.js';
 import { CardDefinitionToScoreFace } from '../src/model/cardUpgradeCp.js';
-import { rollUpgradeOptions, rollUpgradeStep, upgradeStepRng } from '../src/model/cardUpgradeSteps.js';
+import {
+    rollUpgradeOptions,
+    rollUpgradeStep,
+    upgradeStepRng,
+} from '../src/model/cardUpgradeSteps.js';
 import { ApplyGearCardRules } from '../src/model/gearEffects.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
@@ -106,7 +110,8 @@ function chargedFormField(charge)
         EDITOR_CONFIG.fieldSets[FIXTURE.fieldSet],
         rulesFor(charge),
     );
-    const index = EDITOR_CONFIG.fieldSets[FIXTURE.fieldSet].findIndex((field) => field[CHARGED_KEY]);
+    const authoredFields = EDITOR_CONFIG.fieldSets[FIXTURE.fieldSet];
+    const index = authoredFields.findIndex((field) => field[CHARGED_KEY]);
     return fields[index];
 }
 
@@ -351,11 +356,21 @@ for (const charge of FIXTURE.charges)
             {
                 const card = contentBundle.cards.find((candidate) => candidate.id === id);
                 assert.ok(card, id);
-                assert.deepEqual(rolledKinds(card, swap).filter((kind) => kind === swap.stepKind), []);
+                const swaps = rolledKinds(card, swap).filter((kind) => kind === swap.stepKind);
+                assert.deepEqual(swaps, []);
             });
         });
     });
 }
+
+test('a Core game starts when a new charged field falls back to staminaCost', () =>
+{
+    const charge = FIXTURE.newChargedField;
+    const combat = combatFor(charge);
+    const expected = FIXTURE.card[charge.overrides.fallbackCostField];
+    assert.ok(combat.enemies.length > 0);
+    assert.equal(cardPlayCosts(combat, FIXTURE.card.id).stamina, expected);
+});
 
 test('the form reads the charge rules from the file its field names', async () =>
 {

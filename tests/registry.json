@@ -4522,6 +4522,7 @@
         "${charge.name}: an X cost is never charged as a number": true,
         "${charge.name}: the auto-balancer reads the charged field": true,
         "${charge.name}: an X-cost card is never offered a cost swap": true,
+        "a Core game starts when a new charged field falls back to staminaCost": true,
         "the form reads the charge rules from the file its field names": true
       }
     },
