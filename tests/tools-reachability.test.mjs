@@ -1,14 +1,9 @@
 // tests/tools-reachability.test.mjs — every top-level tools/*.mjs is reachable.
 //
-// Code review 2026-11-06, finding H5: 115 top-level tools were referenced by no
-// root, which contradicts tools/attic/README.md (retired tools live in the
-// attic). This gate fails on a tracked top-level `tools/<name>.mjs` that no
-// root reaches, directly or through other reached tools.
+// This gate fails on a tracked top-level `tools/<name>.mjs` that no root reaches, directly or
+// through other reached tools; retired tools live in tools/attic/ (tools/attic/README.md).
 //
-// Roots: package.json, every tracked file under .github/ (workflows and
-// composite actions), run.sh, run.bat, and every tracked text file under tests/
-// (tests/run-node.mjs runs them). NOT roots: docs/, src/, tools/README.md,
-// tools/attic/.
+// Roots, scanned folders and the test cases live in tests/fixtures/tools-reachability.json.
 // Edge: a reached file mentions tool `x.mjs` as a whole name, i.e. its text
 // matches (^|[^A-Za-z0-9_.-])x\.mjs, so `card.mjs` does not match `foo-card.mjs`.
 // Reachability is transitive; the text of tracked files in tools/ subfolders
@@ -18,7 +13,6 @@
 //
 // KNOWN_ORPHANS is a ratchet: today's orphans, which may only shrink. A new
 // orphan fails; so does a stale entry (reachable now, or no longer tracked).
-// The "Attic or delete the orphan tools" task empties it.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,181 +20,137 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LoadTestFixture } from './helpers/testFixture.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const FIXTURE = LoadTestFixture('tools-reachability.json');
+const RULES = FIXTURE.rules;
+const CASES = FIXTURE.cases;
+const TOP_LEVEL_TOOL = new RegExp(RULES.topLevelTool);
+const TOOL_SUBFILE = new RegExp(RULES.toolSubfile);
+const TEXT_EXT = new RegExp(RULES.textExtension, 'i');
+const ROOT_FILES = new Set(RULES.rootFiles);
+const NOT_ROOTS = new Set(RULES.notRoots);
+const SKIPPED_FOLDERS = new Set(RULES.skippedFolders);
+const NAME_TOKEN = /[A-Za-z0-9_.-]+/g;
+const TRAILING_DOTS = /\.+$/;
+const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
+const PATH_SEPARATOR = '/';
+const SAME_FOLDER = './';
+const GIT_LIST_ARGS = [
+    'ls-files',
+    '-z',
+];
+const GIT_MAX_BUFFER = 1 << 28;
+const NUL = '\0';
 
 // Ceiling on KNOWN_ORPHANS: lower it whenever the list shrinks, never raise it.
 export const ORPHAN_CEILING = 0;
 
 export const KNOWN_ORPHANS = new Set([]);
 
-const TEXT_EXT = /\.(mjs|js|cjs|json|ya?ml|md|txt|sh|bat|html|css)$/i;
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const nameRe = (rel) => new RegExp(`(^|[^A-Za-z0-9_.-])${escapeRe(rel)}`);
+const escapeRe = (text) => text.replace(REGEX_SPECIAL, '\\$&');
+const nameRe = (relativePath) => new RegExp(`(^|[^A-Za-z0-9_.-])${escapeRe(relativePath)}`);
 
-export function isTool(path)
+export function IsTool(path)
 {
-    return /^tools\/[^/]+\.mjs$/.test(path);
+    return TOP_LEVEL_TOOL.test(path);
 }
+
 function isToolSub(path)
 {
-    return /^tools\/[^/]+\/.+/.test(path) && !path.startsWith('tools/attic/')
-        && TEXT_EXT.test(path);
+    return TOOL_SUBFILE.test(path) && !path.startsWith(RULES.atticFolder) && TEXT_EXT.test(path);
 }
-// tests/run-node.mjs discovers and runs every *.test.mjs in the repository,
-// skipping node_modules, dist, build, scratch and dot-directories other than
-// .github, so such a file is a root wherever it lives (tools/ included).
-export function isDiscoveredTest(path)
+
+function isSkippedFolder(folder)
 {
-    if (!path.endsWith('.test.mjs'))
+    const hiddenFolder = folder.startsWith(RULES.dotFolder) && folder !== RULES.scannedDotFolder;
+    return SKIPPED_FOLDERS.has(folder) || hiddenFolder;
+}
+
+// tests/run-node.mjs discovers and runs every *.test.mjs in the repository, skipping the
+// skipped folders and dot-folders other than .github, so such a file is a root wherever it lives.
+export function IsDiscoveredTest(path)
+{
+    if (!path.endsWith(RULES.discoveredTestSuffix))
     {
         return false;
     }
-    const dirs = path.split('/').slice(0, -1);
-    return !dirs.some((d) =>
-        [
-            'node_modules',
-            'dist',
-            'build',
-            'scratch',
-        ].includes(d)
-        || (d.startsWith('.') && d !== '.github')
-    );
+    const folders = path.split(PATH_SEPARATOR).slice(0, -1);
+    return !folders.some(isSkippedFolder);
 }
 
-// This file names every orphan in KNOWN_ORPHANS, so it must not count as a root.
-const SELF = 'tests/tools-reachability.test.mjs';
-
-export function isRoot(path)
+// This file and its fixture name fake and known-orphan tools, so neither counts as a root.
+export function IsRoot(path)
 {
-    if (path === SELF)
+    if (NOT_ROOTS.has(path))
     {
         return false;
     }
-    if (path === 'package.json' || path === 'run.sh' || path === 'run.bat')
+    if (ROOT_FILES.has(path) || IsDiscoveredTest(path))
     {
         return true;
     }
-    if (isDiscoveredTest(path))
+    const inRootFolder = RULES.rootFolders.some((folder) => path.startsWith(folder));
+    return inRootFolder && TEXT_EXT.test(path);
+}
+
+function subfilesByBaseName(subfiles)
+{
+    const byBase = new Map();
+    for (const subfile of subfiles)
+    {
+        const base = subfile.slice(subfile.lastIndexOf(PATH_SEPARATOR) + 1);
+        if (!byBase.has(base))
+        {
+            byBase.set(base, []);
+        }
+        byBase.get(base).push(subfile);
+    }
+    return byBase;
+}
+
+// Whole-name tokens: maximal runs of [A-Za-z0-9_.-], so `foo-card.mjs` is one token.
+function nameTokens(text)
+{
+    const tokens = new Set();
+    for (const match of text.matchAll(NAME_TOKEN))
+    {
+        tokens.add(match[0]);
+        tokens.add(match[0].replace(TRAILING_DOTS, ''));
+    }
+    return tokens;
+}
+
+function mentionsSubfile(
+    text,
+    path,
+    subfile,
+)
+{
+    const relativePath = subfile.slice(RULES.toolsFolder.length);
+    if (nameRe(relativePath).test(text))
     {
         return true;
     }
-    return (path.startsWith('.github/') || path.startsWith('tests/')) && TEXT_EXT.test(path);
+    const folder = path.startsWith(RULES.toolsFolder)
+        ? path.slice(0, path.lastIndexOf(PATH_SEPARATOR))
+        : null;
+    if (!folder || !subfile.startsWith(folder + PATH_SEPARATOR))
+    {
+        return false;
+    }
+    return nameRe(SAME_FOLDER + subfile.slice(folder.length + 1)).test(text);
 }
 
-// Returns the Set of tracked top-level tools reachable from the roots.
-export function reachableTools(files, readText)
-{
-    const tools = files.filter(isTool);
-    const subs = files.filter(isToolSub);
-    const reached = new Set();
-    const seen = new Set();
-    const queue = [];
-    const visit = (p) =>
-    {
-        if (!seen.has(p))
-        {
-            seen.add(p);
-            queue.push(p);
-        }
-    };
-    for (const r of files.filter(isRoot))
-    {
-        visit(r);
-        if (isTool(r))
-        {
-            reached.add(r);
-        }
-    }
-    const toolByName = new Map(tools.map((t) => [t.slice('tools/'.length), t]));
-    const subsByBase = new Map();
-    for (const s of subs)
-    {
-        const base = s.slice(s.lastIndexOf('/') + 1);
-        if (!subsByBase.has(base))
-        {
-            subsByBase.set(base, []);
-        }
-        subsByBase.get(base).push(s);
-    }
-    while (queue.length)
-    {
-        const path = queue.pop();
-        let text;
-        try
-        {
-            text = readText(path);
-        }
-        catch
-        {
-            continue;
-        }
-        if (typeof text !== 'string')
-        {
-            continue;
-        }
-        // Whole-name tokens: maximal runs of [A-Za-z0-9_.-], so `foo-card.mjs` is one token and never `card.mjs`.
-        const tokens = new Set();
-        for (const m of text.matchAll(/[A-Za-z0-9_.-]+/g))
-        {
-            tokens.add(m[0]);
-            tokens.add(m[0].replace(/\.+$/, ''));
-        }
-        for (const tok of tokens)
-        {
-            const t = toolByName.get(tok);
-            if (t && !seen.has(t))
-            {
-                reached.add(t);
-                visit(t);
-            }
-        }
-        const dir = path.startsWith('tools/')
-            ? path.slice(0, path.lastIndexOf('/'))
-            : null;
-        for (const tok of tokens)
-        {
-            for (const s of subsByBase.get(tok) || [])
-            {
-                if (seen.has(s))
-                {
-                    continue;
-                }
-                const rel = s.slice('tools/'.length);
-                let hit = nameRe(rel).test(text);
-                if (!hit && dir && s.startsWith(dir + '/'))
-                {
-                    hit = nameRe('./' + s.slice(dir.length + 1)).test(text);
-                }
-                if (hit)
-                {
-                    visit(s);
-                }
-            }
-        }
-    }
-    return reached;
-}
-
-export function orphanTools(files, readText)
-{
-    const reached = reachableTools(files, readText);
-    return files.filter(isTool).filter((t) => !reached.has(t)).sort();
-}
-
-function trackedFiles()
+function readable(readText, path)
 {
     try
     {
-        return execFileSync(
-            'git',
-            ['ls-files', '-z'],
-            {
-                cwd: root,
-                encoding: 'utf8',
-                maxBuffer: 1 << 28,
-            },
-        ).split('\0').filter(Boolean);
+        const text = readText(path);
+        return typeof text === 'string'
+            ? text
+            : null;
     }
     catch
     {
@@ -208,136 +158,198 @@ function trackedFiles()
     }
 }
 
-function fixture(map)
+function createWalk(files)
 {
-    return { files: Object.keys(map), read: (p) => map[p] };
+    const tools = files.filter(IsTool);
+    const walk = {
+        reached: new Set(),
+        seen: new Set(),
+        queue: [],
+        toolByName: new Map(tools.map((tool) => [tool.slice(RULES.toolsFolder.length), tool])),
+        subsByBase: subfilesByBaseName(files.filter(isToolSub)),
+    };
+    walk.visit = (path) =>
+    {
+        if (walk.seen.has(path))
+        {
+            return;
+        }
+        walk.seen.add(path);
+        walk.queue.push(path);
+    };
+    return walk;
+}
+
+function visitMentions(
+    walk,
+    path,
+    text,
+)
+{
+    const tokens = nameTokens(text);
+    for (const token of tokens)
+    {
+        const tool = walk.toolByName.get(token);
+        if (tool && !walk.seen.has(tool))
+        {
+            walk.reached.add(tool);
+            walk.visit(tool);
+        }
+    }
+    for (const token of tokens)
+    {
+        const subfiles = walk.subsByBase.get(token) || [];
+        const fresh = subfiles.filter((subfile) => !walk.seen.has(subfile));
+        fresh.filter((subfile) =>
+            mentionsSubfile(
+                text,
+                path,
+                subfile,
+            )
+        ).forEach(walk.visit);
+    }
+}
+
+// Returns the Set of tracked top-level tools reachable from the roots.
+export function ReachableTools(files, readText)
+{
+    const walk = createWalk(files);
+    for (const rootPath of files.filter(IsRoot))
+    {
+        walk.visit(rootPath);
+        if (IsTool(rootPath))
+        {
+            walk.reached.add(rootPath);
+        }
+    }
+    while (walk.queue.length)
+    {
+        const path = walk.queue.pop();
+        const text = readable(readText, path);
+        if (text !== null)
+        {
+            visitMentions(
+                walk,
+                path,
+                text,
+            );
+        }
+    }
+    return walk.reached;
+}
+
+export function OrphanTools(files, readText)
+{
+    const reached = ReachableTools(files, readText);
+    return files.filter(IsTool).filter((tool) => !reached.has(tool)).sort();
+}
+
+function trackedFiles()
+{
+    try
+    {
+        const listing = execFileSync(
+            'git',
+            GIT_LIST_ARGS,
+            {
+                cwd: root,
+                encoding: 'utf8',
+                maxBuffer: GIT_MAX_BUFFER,
+            },
+        );
+        return listing.split(NUL).filter(Boolean);
+    }
+    catch
+    {
+        return null;
+    }
+}
+
+function assertCase(caseEntry)
+{
+    const files = Object.keys(caseEntry.files);
+    const read = (path) => caseEntry.files[path];
+    if (caseEntry.reachable)
+    {
+        assert.deepEqual([...ReachableTools(files, read)].sort(), caseEntry.reachable);
+    }
+    assert.deepEqual(OrphanTools(files, read), caseEntry.orphans);
 }
 
 test('a transitive chain from a root is reachable', () =>
 {
-    const { files, read } = fixture({
-        'package.json': '{"scripts":{"a":"node tools/a.mjs"}}',
-        'tools/a.mjs': "import './b.mjs'",
-        'tools/b.mjs': "import './lib/helper.mjs'",
-        'tools/lib/helper.mjs': "import '../c.mjs'",
-        'tools/c.mjs': '',
-        'tools/lib/unused.mjs': '',
-    });
-    assert.deepEqual([...reachableTools(files, read)].sort(), [
-        'tools/a.mjs',
-        'tools/b.mjs',
-        'tools/c.mjs',
-    ]);
-    assert.deepEqual(orphanTools(files, read), []);
+    assertCase(CASES.transitiveChain);
 });
 
 test('tool names match whole, so card.mjs is not reached by foo-card.mjs', () =>
 {
-    const { files, read } = fixture({
-        'run.sh': 'node tools/foo-card.mjs',
-        'tools/foo-card.mjs': '',
-        'tools/card.mjs': '',
-        'tools/ard.mjs': '',
-    });
-    assert.deepEqual(orphanTools(files, read), ['tools/ard.mjs', 'tools/card.mjs']);
+    assertCase(CASES.wholeNames);
 });
 
 test('two tools that only reference each other stay orphaned', () =>
 {
-    const { files, read } = fixture({
-        'tests/x.test.mjs': 'nothing here',
-        'tools/p.mjs': 'see q.mjs',
-        'tools/q.mjs': 'see p.mjs',
-    });
-    assert.deepEqual(orphanTools(files, read), ['tools/p.mjs', 'tools/q.mjs']);
+    assertCase(CASES.mutualOnly);
 });
 
 test('tools/attic, docs, src and tools/README.md are not roots and not subjects', () =>
 {
-    const { files, read } = fixture({
-        'tools/attic/old.mjs': 'node tools/a.mjs',
-        'docs/guide.md': 'tools/b.mjs',
-        'src/x.js': 'tools/c.mjs',
-        'tools/README.md': 'tools/d.mjs',
-        'tools/a.mjs': '',
-        'tools/b.mjs': '',
-        'tools/c.mjs': '',
-        'tools/d.mjs': '',
-    });
-    assert.deepEqual(orphanTools(files, read), [
-        'tools/a.mjs',
-        'tools/b.mjs',
-        'tools/c.mjs',
-        'tools/d.mjs',
-    ]);
+    assertCase(CASES.notRootsOrSubjects);
 });
 
 test('this test file is not a root, so KNOWN_ORPHANS cannot reach its own entries', () =>
 {
-    const { files, read } = fixture({
-        'tests/tools-reachability.test.mjs': "'tools/o.mjs',",
-        'tools/o.mjs': '',
-    });
-    assert.deepEqual(orphanTools(files, read), ['tools/o.mjs']);
+    assertCase(CASES.selfNotRoot);
 });
 
 test('a *.test.mjs the runner discovers is a root, even under tools/', () =>
 {
-    const { files, read } = fixture({
-        'tools/x.test.mjs': "import './y.mjs'",
-        'tools/y.mjs': '',
-        'scratch/z.test.mjs': 'tools/z.mjs',
-        'tools/z.mjs': '',
-    });
-    assert.deepEqual(orphanTools(files, read), ['tools/z.mjs']);
+    assertCase(CASES.discoveredTests);
 });
 
 test('workflows and composite actions are roots', () =>
 {
-    const { files, read } = fixture({
-        '.github/workflows/ci.yml': 'run: node tools/w.mjs',
-        '.github/actions/x/action.yml': 'run: node tools/v.mjs',
-        'tools/w.mjs': '',
-        'tools/v.mjs': '',
-    });
-    assert.deepEqual(orphanTools(files, read), []);
+    assertCase(CASES.workflowRoots);
 });
 
-test('every top-level tool is reachable from a root, or listed in KNOWN_ORPHANS', (t) =>
+function readTracked(path)
+{
+    try
+    {
+        return readFileSync(join(root, path), 'utf8');
+    }
+    catch
+    {
+        return '';
+    }
+}
+
+test('every top-level tool is reachable from a root, or listed in KNOWN_ORPHANS', (context) =>
 {
     const files = trackedFiles();
     if (!files)
     {
-        return t.skip('git is unavailable; cannot list tracked files');
+        return context.skip('git is unavailable; cannot list tracked files');
     }
     const tracked = new Set(files);
-    const orphans = orphanTools(files, (p) =>
-    {
-        try
-        {
-            return readFileSync(join(root, p), 'utf8');
-        }
-        catch
-        {
-            return '';
-        }
-    });
-    const fresh = orphans.filter((o) => !KNOWN_ORPHANS.has(o));
+    const orphans = OrphanTools(files, readTracked);
+    const fresh = orphans.filter((orphan) => !KNOWN_ORPHANS.has(orphan));
     assert.deepEqual(
         fresh,
         [],
-        'these tools/*.mjs are reachable from no root (package.json, .github/, run.sh, run.bat, tests/) or other tool: '
-            + 'add a caller, or move each to tools/attic/ (see tools/attic/README.md); do not add to KNOWN_ORPHANS',
+        'these tools/*.mjs are reachable from no root (package.json, .github/, run.sh, run.bat, '
+            + 'tests/) or other tool: add a caller, or move each to tools/attic/ (see '
+            + 'tools/attic/README.md); do not add to KNOWN_ORPHANS',
     );
-    assert.ok(
-        KNOWN_ORPHANS.size <= ORPHAN_CEILING,
-        `KNOWN_ORPHANS grew to ${KNOWN_ORPHANS.size} (ceiling ${ORPHAN_CEILING}); it may only shrink`,
-    );
+    const size = KNOWN_ORPHANS.size;
+    const growth = `KNOWN_ORPHANS grew to ${size} (ceiling ${ORPHAN_CEILING}); it may only shrink`;
+    assert.ok(size <= ORPHAN_CEILING, growth);
     const orphanSet = new Set(orphans);
-    const stale = [...KNOWN_ORPHANS].filter((k) => !tracked.has(k) || !orphanSet.has(k));
+    const stale = [...KNOWN_ORPHANS].filter((known) =>
+        !tracked.has(known) || !orphanSet.has(known)
+    );
     assert.deepEqual(
         stale,
         [],
-        'KNOWN_ORPHANS lists tools that are now reachable or no longer tracked; remove them from the list',
+        'KNOWN_ORPHANS lists tools that are now reachable or no longer tracked; remove them',
     );
 });
