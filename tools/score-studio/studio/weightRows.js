@@ -48,7 +48,11 @@ export const CATEGORY_KEYS = Object.freeze([
 ]);
 
 // One Weights row for a count rule (effectCount, drawbackCount): weight, multiplier and on/off.
-function countRuleRow(repo, id, label)
+function countRuleRow(
+    repo,
+    id,
+    label,
+)
 {
     // An old draft without this block shows and edits the shipped rule, not an implicit "on".
     const rule = () => (state.scoring[id] ||= structuredClone(repo[id] || {}));
@@ -70,16 +74,28 @@ function countRuleRow(repo, id, label)
             base: repo[id]?.multiplier === true,
             set: (on) =>
             {
-                SetWeightForm(rule(), repo[id], on);
+                SetWeightForm(
+                    rule(),
+                    repo[id],
+                    on,
+                );
             },
         },
-        surcharge: SurchargeSwitch(current(), repo[id], rule),
+        surcharge: SurchargeSwitch(
+            current(),
+            repo[id],
+            rule,
+        ),
     };
 }
 
 // Costs, effects and statuses switch between flat (weight per unit) and multiplier form.
 // Switching resets to the no-change value: weight 0 when on, the repo's flat weight when off.
-function weightFormSwitch(section, key, entry)
+function weightFormSwitch(
+    section,
+    key,
+    entry,
+)
 {
     const repo = state.repoScoring?.[section]?.[key];
     return {
@@ -89,13 +105,22 @@ function weightFormSwitch(section, key, entry)
             : undefined,
         set: (on) =>
         {
-            SetWeightForm(state.scoring[section][key], repo, on);
+            SetWeightForm(
+                state.scoring[section][key],
+                repo,
+                on,
+            );
         },
     };
 }
 
 // A cost, effect or status row: its weight, in flat or multiplier form.
-function formRow(section, key, entry, label)
+function formRow(
+    section,
+    key,
+    entry,
+    label,
+)
 {
     return {
         id: key,
@@ -113,15 +138,29 @@ function formRow(section, key, entry, label)
 function costRows()
 {
     return Object.entries(state.scoring.costs || {}).map(([key, entry]) => ({
-        ...formRow('costs', key, entry, key.toUpperCase()),
-        mult: weightFormSwitch('costs', key, entry),
+        ...formRow(
+            'costs',
+            key,
+            entry,
+            key.toUpperCase(),
+        ),
+        mult: weightFormSwitch(
+            'costs',
+            key,
+            entry,
+        ),
     }));
 }
 
 function effectRows(repo)
 {
     return Object.entries(state.scoring.effects || {}).map(([key, entry]) => ({
-        ...formRow('effects', key, entry, key),
+        ...formRow(
+            'effects',
+            key,
+            entry,
+            key,
+        ),
         per: {
             value: entry.per,
             base: repo.effects?.[key]?.per,
@@ -130,7 +169,11 @@ function effectRows(repo)
                 state.scoring.effects[key].per = value;
             },
         },
-        mult: weightFormSwitch('effects', key, entry),
+        mult: weightFormSwitch(
+            'effects',
+            key,
+            entry,
+        ),
     }));
 }
 
@@ -148,12 +191,25 @@ function statusLabel(key, entry)
 function statusRows()
 {
     return Object.entries(state.scoring.statuses || {}).map(([key, entry]) => ({
-        ...formRow('statuses', key, entry, statusLabel(key, entry)),
-        mult: weightFormSwitch('statuses', key, entry),
+        ...formRow(
+            'statuses',
+            key,
+            entry,
+            statusLabel(key, entry),
+        ),
+        mult: weightFormSwitch(
+            'statuses',
+            key,
+            entry,
+        ),
     }));
 }
 
-function keywordRow(repo, key, entry)
+function keywordRow(
+    repo,
+    key,
+    entry,
+)
 {
     const repoEntry = repo.keywords?.[key];
     return {
@@ -187,14 +243,24 @@ function keywordRow(repo, key, entry)
                 SetKeywordForm(state.scoring.keywords[key], on);
             },
         },
-        surcharge: SurchargeSwitch(entry, repoEntry, () => state.scoring.keywords[key]),
+        surcharge: SurchargeSwitch(
+            entry,
+            repoEntry,
+            () => state.scoring.keywords[key],
+        ),
     };
 }
 
 function keywordRows(repo)
 {
     return Object.entries(state.scoring.keywords || {})
-        .map(([key, entry]) => keywordRow(repo, key, entry));
+        .map(([key, entry]) =>
+            keywordRow(
+                repo,
+                key,
+                entry,
+            )
+        );
 }
 
 function rarityRows(repo)
@@ -244,8 +310,16 @@ function rankRows(repo)
                 state.scoring.rank.maxRank = Math.max(1, Math.round(value));
             },
         },
-        countRuleRow(repo, 'effectCount', StudioText(RowLabelText.effectCount)),
-        countRuleRow(repo, 'drawbackCount', StudioText(RowLabelText.drawbackCount)),
+        countRuleRow(
+            repo,
+            'effectCount',
+            StudioText(RowLabelText.effectCount),
+        ),
+        countRuleRow(
+            repo,
+            'drawbackCount',
+            StudioText(RowLabelText.drawbackCount),
+        ),
     ];
 }
 
@@ -295,7 +369,11 @@ function categoryRow(repo, key)
                 });
             },
         },
-        surcharge: SurchargeSwitch(entry, repoEntry, liveCategory),
+        surcharge: SurchargeSwitch(
+            entry,
+            repoEntry,
+            liveCategory,
+        ),
     };
 }
 
@@ -333,7 +411,11 @@ export function BuildWeightGroups()
     ];
 }
 
-export function WeightEntryIn(groupList, groupKey, id)
+export function WeightEntryIn(
+    groupList,
+    groupKey,
+    id,
+)
 {
     const group = groupList.find((entryGroup) => entryGroup.key === groupKey);
     return group?.entries.find((entry) => entry.id === id);

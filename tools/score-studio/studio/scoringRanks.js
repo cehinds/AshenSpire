@@ -63,7 +63,11 @@ function rankShifts()
                     name: item.name,
                 }),
             },
-            now: scoreItemEntry(item, state.scoring, state.itemRules).rank,
+            now: scoreItemEntry(
+                item,
+                state.scoring,
+                state.itemRules,
+            ).rank,
             before: state.baselineItemRanks[item.key],
         }))
         .filter(isShift);
@@ -111,7 +115,14 @@ function unpinnedRank(def)
 {
     const face = CardDefToFace(def, state.scoring);
     const raw = ScoreCard(face, state.scoring).raw;
-    return RankOf(CombatPower(raw, face.rarity, state.scoring), state.scoring);
+    return RankOf(
+        CombatPower(
+            raw,
+            face.rarity,
+            state.scoring,
+        ),
+        state.scoring,
+    );
 }
 
 function cardOverride(def)
@@ -182,7 +193,11 @@ export function OpenAcceptRanksDialog()
         }))
         .filter(isShift);
     document.getElementById(RANKS_PINS_ID).textContent = pinsText(pinned);
-    RenderRankShiftList(shifts, RANKS_SHIFT_COUNT_ID, RANKS_SHIFTS_ID);
+    RenderRankShiftList(
+        shifts,
+        RANKS_SHIFT_COUNT_ID,
+        RANKS_SHIFTS_ID,
+    );
     document.getElementById(RANKS_MODAL_ID).showModal();
 }
 
@@ -249,7 +264,11 @@ export function RecomputeBaselineRanks()
     state.baselineItemRanks = {};
     for (const item of state.items)
     {
-        const score = scoreItemEntry(item, state.repoScoring, state.itemRules);
+        const score = scoreItemEntry(
+            item,
+            state.repoScoring,
+            state.itemRules,
+        );
         state.baselineItemRanks[item.key] = score.rank;
     }
 }

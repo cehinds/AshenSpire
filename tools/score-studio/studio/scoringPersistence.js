@@ -78,7 +78,12 @@ const PersistText = Object.freeze({
     revertedOffline: 'weightsTab.persistence.revertedOffline',
 });
 
-function diffWalk(lines, before, after, prefix)
+function diffWalk(
+    lines,
+    before,
+    after,
+    prefix,
+)
 {
     const keys = new Set([
         ...Object.keys(before || {}),
@@ -94,7 +99,12 @@ function diffWalk(lines, before, after, prefix)
         const bothObjects = left && right && typeof left === 'object' && typeof right === 'object';
         if (bothObjects && !Array.isArray(left))
         {
-            diffWalk(lines, left, right, path);
+            diffWalk(
+                lines,
+                left,
+                right,
+                path,
+            );
         }
         else if (JSON.stringify(left) !== JSON.stringify(right))
         {
@@ -110,7 +120,12 @@ function diffWalk(lines, before, after, prefix)
 export function BuildScoringDiff()
 {
     const lines = [];
-    diffWalk(lines, state.repoScoring, state.scoring, '');
+    diffWalk(
+        lines,
+        state.repoScoring,
+        state.scoring,
+        '',
+    );
     return lines;
 }
 
@@ -189,7 +204,11 @@ export async function LoadFromRepo(customPath = state.repoPath)
     const loadingDetail = isLocalServer
         ? StudioText(PersistText.readingRepo)
         : StudioText(PersistText.preparingCards);
-    SetCardsLoading(true, StudioText(PersistText.loadingCards), loadingDetail);
+    SetCardsLoading(
+        true,
+        StudioText(PersistText.loadingCards),
+        loadingDetail,
+    );
     if (!isLocalServer)
     {
         await NextPaint();
@@ -252,7 +271,9 @@ function postScoring(body)
 {
     return fetch(SCORING_ENDPOINT, {
         method: 'POST',
-        headers: { ...JSON_HEADERS },
+        headers: {
+            ...JSON_HEADERS,
+        },
         body: JSON.stringify(body),
     });
 }
@@ -293,7 +314,11 @@ export async function WriteScoringToGame(path, doneNote = StudioText(PersistText
 
 export function DownloadScoringJson()
 {
-    const text = JSON.stringify(SplitSavedConfig(state.scoring).scoring, null, 2) + '\n';
+    const text = JSON.stringify(
+        SplitSavedConfig(state.scoring).scoring,
+        null,
+        2,
+    ) + '\n';
     const blob = new Blob([text], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = Object.assign(document.createElement('a'), {

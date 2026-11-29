@@ -30,13 +30,22 @@ const PENDING_TITLE_TEXT = 'weightsTab.rowControls.pendingTitle';
 const COMPACT_TITLE_TEXT = 'weightsTab.rowControls.compactTitle';
 
 // One row's elements and what it was drawn from, shared by its marking and edit helpers.
-function createWeightRowView(group, entry, appliedGroups, compact)
+function createWeightRowView(
+    group,
+    entry,
+    appliedGroups,
+    compact,
+)
 {
     const numVal = SafeNum(entry.val, 0);
     const baseNum = entry.base !== undefined
         ? SafeNum(entry.base, 0)
         : undefined;
-    const applied = WeightEntryIn(appliedGroups, group.key, entry.id);
+    const applied = WeightEntryIn(
+        appliedGroups,
+        group.key,
+        entry.id,
+    );
     const row = document.createElement('div');
     row.className = RowClassName(entry, compact);
     // Rows for the same weight (the main list and the one beside the card) share this key.
@@ -46,13 +55,17 @@ function createWeightRowView(group, entry, appliedGroups, compact)
     const info = kind && !compact
         ? DescribeFeature(kind, entry.id)
         : null;
-    row.innerHTML = WeightRowHtml(group, entry, {
-        info,
-        baseNum,
-        numVal,
-        compact,
-        scoring: ShownScoring(),
-    });
+    row.innerHTML = WeightRowHtml(
+        group,
+        entry,
+        {
+            info,
+            baseNum,
+            numVal,
+            compact,
+            scoring: ShownScoring(),
+        },
+    );
     return {
         group,
         entry,
@@ -74,7 +87,12 @@ function createWeightRowView(group, entry, appliedGroups, compact)
 // values set.
 function typedScoring(view)
 {
-    const { entry, input, perInput, surchargeInput } = view;
+    const {
+        entry,
+        input,
+        perInput,
+        surchargeInput,
+    } = view;
     const typed = Clone(ShownScoring());
     WithScoring(typed, () =>
     {
@@ -101,7 +119,11 @@ function typedScoring(view)
 
 // Only a multiplier-form cost, effect, status, multi-effect bonus or tag reads the selected card's
 // positive score.
-function isMultiplierForm(groupKey, id, scoring)
+function isMultiplierForm(
+    groupKey,
+    id,
+    scoring,
+)
 {
     if (WEIGHT_FORM_GROUPS.has(groupKey))
     {
@@ -139,7 +161,11 @@ function exampleCard(scoringRef)
 
 // Compact rows beside the card keep only the value on the line; the sentence and example are on
 // hover.
-function compactRowTitle(view, now, exampleText)
+function compactRowTitle(
+    view,
+    now,
+    exampleText,
+)
 {
     const { entry, row } = view;
     const shownValue = row.querySelector('.weight-input')?.value ?? '';
@@ -160,23 +186,47 @@ function compactRowTitle(view, now, exampleText)
 
 function showExample(view, scoring = ShownScoring())
 {
-    const { group, entry, row, exampleEl } = view;
-    const now = weightSentence(group.key, entry.id, scoring, entry.label);
+    const {
+        group,
+        entry,
+        row,
+        exampleEl,
+    } = view;
+    const now = weightSentence(
+        group.key,
+        entry.id,
+        scoring,
+        entry.label,
+    );
     for (const part of row.querySelectorAll('.weight-sentence > .weight-words'))
     {
         part.textContent = now[part.dataset.part];
     }
-    const card = isMultiplierForm(group.key, entry.id, scoring)
+    const card = isMultiplierForm(
+            group.key,
+            entry.id,
+            scoring,
+        )
         ? exampleCard(scoring)
         : null;
-    const exampleText = weightExample(group.key, entry.id, scoring, entry.label, card);
+    const exampleText = weightExample(
+        group.key,
+        entry.id,
+        scoring,
+        entry.label,
+        card,
+    );
     if (exampleEl)
     {
         exampleEl.textContent = exampleText;
     }
     if (view.compact)
     {
-        row.firstElementChild.title = compactRowTitle(view, now, exampleText);
+        row.firstElementChild.title = compactRowTitle(
+            view,
+            now,
+            exampleText,
+        );
     }
 }
 
@@ -204,7 +254,12 @@ function surchargeDiffers(view, other)
 }
 
 // Whether the row's controls differ from one copy of its entry (the repo's or the applied one).
-function controlsDiffer(view, per, mult, surcharge)
+function controlsDiffer(
+    view,
+    per,
+    mult,
+    surcharge,
+)
 {
     return perDiffers(view, per) || multDiffers(view, mult) || surchargeDiffers(view, surcharge);
 }
@@ -213,13 +268,31 @@ function controlsDiffer(view, per, mult, surcharge)
 // them.
 function markRow(view)
 {
-    const { entry, applied, baseNum, row, input, surchargeInput, resetBtn } = view;
+    const {
+        entry,
+        applied,
+        baseNum,
+        row,
+        input,
+        surchargeInput,
+        resetBtn,
+    } = view;
     const value = Number(input.value);
     const modified = (baseNum !== undefined && value !== baseNum)
-        || controlsDiffer(view, entry.per?.base, entry.mult?.base, entry.surcharge?.base);
+        || controlsDiffer(
+            view,
+            entry.per?.base,
+            entry.mult?.base,
+            entry.surcharge?.base,
+        );
     const pending = !applied
         || value !== SafeNum(applied.val, 0)
-        || controlsDiffer(view, applied.per?.value, applied.mult?.value, applied.surcharge?.value);
+        || controlsDiffer(
+            view,
+            applied.per?.value,
+            applied.mult?.value,
+            applied.surcharge?.value,
+        );
     row.classList.toggle('is-modified', modified);
     row.classList.toggle('is-pending', pending);
     row.classList.toggle('is-surcharge-off', Boolean(surchargeInput && !surchargeInput.checked));
@@ -232,9 +305,20 @@ function markRow(view)
 // After an edit the row shows what its setter stored (Band Width 0 is stored as 1), then re-marks.
 function showStored(view)
 {
-    const { group, entry, input, perInput, multInput, surchargeInput } = view;
+    const {
+        group,
+        entry,
+        input,
+        perInput,
+        multInput,
+        surchargeInput,
+    } = view;
     const shownGroups = WithScoring(StagedScoring() || state.scoring, BuildWeightGroups);
-    const stored = WeightEntryIn(shownGroups, group.key, entry.id);
+    const stored = WeightEntryIn(
+        shownGroups,
+        group.key,
+        entry.id,
+    );
     if (stored)
     {
         input.value = String(SafeNum(stored.val, 0));
@@ -282,7 +366,13 @@ function stageRowEdit(view, apply)
 
 function wireValueEdits(view)
 {
-    const { entry, input, perInput, multInput, surchargeInput } = view;
+    const {
+        entry,
+        input,
+        perInput,
+        multInput,
+        surchargeInput,
+    } = view;
     input.addEventListener('change', () =>
     {
         const value = Number(input.value);
@@ -353,10 +443,26 @@ function resetRow(view)
 
 // One weight row: label, the number box and its per / multiply / surcharge controls, reset and a
 // worked example. The main list and the rows beside the card share this code.
-export function BuildWeightRow(group, entry, appliedGroups, { compact = false } = {})
+export function BuildWeightRow(
+    group,
+    entry,
+    appliedGroups,
+    { compact = false } = {},
+)
 {
-    const view = createWeightRowView(group, entry, appliedGroups, compact);
-    const { row, input, perInput, resetBtn, info } = view;
+    const view = createWeightRowView(
+        group,
+        entry,
+        appliedGroups,
+        compact,
+    );
+    const {
+        row,
+        input,
+        perInput,
+        resetBtn,
+        info,
+    } = view;
     showExample(view);
     input.addEventListener('input', () => showExample(view, typedScoring(view)));
     if (perInput && !entry.per.options)

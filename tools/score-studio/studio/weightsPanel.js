@@ -65,7 +65,11 @@ function renderDescriptionGaps()
     gaps.textContent = StudioText(key, { count: missing });
 }
 
-function renderWeightGroupCard(group, rows, appliedGroups)
+function renderWeightGroupCard(
+    group,
+    rows,
+    appliedGroups,
+)
 {
     const card = document.createElement('details');
     card.className = 'weight-group-card studio-section';
@@ -76,12 +80,20 @@ function renderWeightGroupCard(group, rows, appliedGroups)
     WireInfoButtons(card, ROW_SELECTOR);
     for (const row of rows)
     {
-        card.appendChild(BuildWeightRow(group, row, appliedGroups));
+        card.appendChild(BuildWeightRow(
+            group,
+            row,
+            appliedGroups,
+        ));
     }
     return card;
 }
 
-function matchesQuery(group, entry, query)
+function matchesQuery(
+    group,
+    entry,
+    query,
+)
 {
     return !query || `${group.title} ${entry.id} ${entry.label}`.toLowerCase().includes(query);
 }
@@ -101,10 +113,20 @@ export function RenderWeights({ shifts = true } = {})
         {
             continue;
         }
-        const rows = group.entries.filter((entry) => matchesQuery(group, entry, query));
+        const rows = group.entries.filter((entry) =>
+            matchesQuery(
+                group,
+                entry,
+                query,
+            )
+        );
         if (rows.length)
         {
-            container.appendChild(renderWeightGroupCard(group, rows, appliedGroups));
+            container.appendChild(renderWeightGroupCard(
+                group,
+                rows,
+                appliedGroups,
+            ));
         }
     }
     if (groupFilter === ALL_GROUPS || groupFilter === NAMING_GROUP)

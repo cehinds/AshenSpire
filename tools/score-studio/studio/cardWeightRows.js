@@ -113,7 +113,11 @@ function effectRowKey(effect)
 
 // Fewer than CONTEXT_FEATURE_ROWS feature rows are topped up with the card's largest other score
 // parts.
-function topUpFromScoreParts(def, head, features)
+function topUpFromScoreParts(
+    def,
+    head,
+    features,
+)
 {
     const parts = Object.entries(ScoreCardEntry(def).parts || {})
         .filter(([, value]) => value)
@@ -161,7 +165,11 @@ export function CardWeightKeys(def)
     }
     if (features.length < CONTEXT_FEATURE_ROWS)
     {
-        topUpFromScoreParts(def, head, features);
+        topUpFromScoreParts(
+            def,
+            head,
+            features,
+        );
     }
     return [
         ...head,
@@ -206,7 +214,11 @@ export function RenderCardWeightFields(container, def)
     {
         const split = key.indexOf(':');
         const group = groups.find((candidate) => candidate.key === key.slice(0, split));
-        const entry = group && WeightEntryIn(groups, group.key, key.slice(split + 1));
+        const entry = group && WeightEntryIn(
+            groups,
+            group.key,
+            key.slice(split + 1),
+        );
         if (!entry)
         {
             continue;
@@ -216,7 +228,12 @@ export function RenderCardWeightFields(container, def)
         {
             container.append(weightContextHead());
         }
-        container.append(BuildWeightRow(group, entry, appliedGroups, { compact: true }));
+        container.append(BuildWeightRow(
+            group,
+            entry,
+            appliedGroups,
+            { compact: true },
+        ));
     }
     return container.children.length > 0;
 }

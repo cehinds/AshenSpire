@@ -173,7 +173,11 @@ function pillTone(value)
         : PillTone.zero;
 }
 
-function breakdownPill(text, value, title)
+function breakdownPill(
+    text,
+    value,
+    title,
+)
 {
     const titleText = EscapeHtml(title || '');
     const toneClass = `${PART_PILL_CLASS} ${pillTone(value)}`;
@@ -300,7 +304,11 @@ function neutralProperties(face)
     ];
 }
 
-function neutralPropertyRow(face, [field, label, neutralize])
+function neutralPropertyRow(face, [
+    field,
+    label,
+    neutralize,
+])
 {
     const delta = rawScoreDelta(face, neutralize);
     const titleKey = delta
@@ -347,7 +355,11 @@ function propertyPillText(row)
     });
 }
 
-function cardBreakdownPills(def, scored, propertyScores = cardPropertyScores(def, scored))
+function cardBreakdownPills(
+    def,
+    scored,
+    propertyScores = cardPropertyScores(def, scored),
+)
 {
     const pills = propertyScores.map(row =>
         breakdownPill(
@@ -362,7 +374,11 @@ function cardBreakdownPills(def, scored, propertyScores = cardPropertyScores(def
             rank: RankName(scored.rank),
             cp: scored.cp,
         });
-        pills.push(breakdownPill(text, null, StudioText(BreakdownText.overrideTitle)));
+        pills.push(breakdownPill(
+            text,
+            null,
+            StudioText(BreakdownText.overrideTitle),
+        ));
     }
     return pills.join('');
 }
@@ -386,7 +402,11 @@ function fieldChipCountHtml(row)
 }
 
 // Weight chips beside Rarity, Target, Camp, Card Type and Class, in the cost chips' style.
-function renderFieldChips(def, scored, propertyScores = cardPropertyScores(def, scored))
+function renderFieldChips(
+    def,
+    scored,
+    propertyScores = cardPropertyScores(def, scored),
+)
 {
     for (const row of propertyScores)
     {
@@ -437,7 +457,11 @@ function partPillsHtml(scored)
                 part: key,
                 score: FormatScore(value),
             });
-            return breakdownPill(text, RoundedScore(value), title);
+            return breakdownPill(
+                text,
+                RoundedScore(value),
+                title,
+            );
         })
         .join('');
 }
@@ -461,7 +485,11 @@ function cpFormulaText(scored)
     return StudioText(key, tokens);
 }
 
-function breakdownRowHtml(kind, labelKey, pillsHtml)
+function breakdownRowHtml(
+    kind,
+    labelKey,
+    pillsHtml,
+)
 {
     const label = EscapeHtml(StudioText(labelKey));
     const labelHtml = `<span class="breakdown-label">${label}</span>`;
@@ -477,22 +505,46 @@ export function RenderScoreParts(def, scored)
 {
     const partsElement = document.getElementById(SCORE_PARTS_LIST_ID);
     const propertyScores = cardPropertyScores(def, scored);
-    renderFieldChips(def, scored, propertyScores);
-    const cardPills = cardBreakdownPills(def, scored, propertyScores);
+    renderFieldChips(
+        def,
+        scored,
+        propertyScores,
+    );
+    const cardPills = cardBreakdownPills(
+        def,
+        scored,
+        propertyScores,
+    );
     const partPills = partPillsHtml(scored) || noPartsHtml();
     const mathLabel = EscapeHtml(StudioText(BreakdownText.math));
     const formula = EscapeHtml(cpFormulaText(scored));
     partsElement.innerHTML = `
     ${rankPillHtml(def, scored)}
-    ${breakdownRowHtml(BreakdownKind.card, BreakdownText.cardRow, cardPills)}
-    ${breakdownRowHtml(BreakdownKind.parts, BreakdownText.partsRow, partPills)}
+    ${
+        breakdownRowHtml(
+            BreakdownKind.card,
+            BreakdownText.cardRow,
+            cardPills,
+        )
+    }
+    ${
+        breakdownRowHtml(
+            BreakdownKind.parts,
+            BreakdownText.partsRow,
+            partPills,
+        )
+    }
     <div class="breakdown-formula" id="breakdown-formula">${formula}</div>
     <details class="breakdown-math"><summary>${mathLabel}</summary>${
         scoreMathTableHtml(scored)
     }</details>`;
 }
 
-function costFormula(face, cost, unit)
+function costFormula(
+    face,
+    cost,
+    unit,
+)
 {
     const key = cost.multiplier === true
         ? MathText.costPositive
@@ -531,7 +583,11 @@ function keywordFormula(keyword)
     return StudioText(MathText.keywordMultiplier, { value: keyword.multiplier });
 }
 
-function featureFormula(scoring, key, area)
+function featureFormula(
+    scoring,
+    key,
+    area,
+)
 {
     const keyword = scoring.keywords?.[key];
     if (keyword)
@@ -553,7 +609,12 @@ function featureFormula(scoring, key, area)
 }
 
 // Damage and Block print the final amount, the authored one and the weight per unit.
-function authoredFormula(finalAmount, authored, effectWeight, area)
+function authoredFormula(
+    finalAmount,
+    authored,
+    effectWeight,
+    area,
+)
 {
     return StudioText(MathText.authored, {
         final: finalAmount,
@@ -564,18 +625,33 @@ function authoredFormula(finalAmount, authored, effectWeight, area)
     });
 }
 
-function amountFormula(face, scoring, key, area)
+function amountFormula(
+    face,
+    scoring,
+    key,
+    area,
+)
 {
     const effects = scoring.effects;
     if (key === PartKey.damage)
     {
         const authored = face._meta?.authoredDmg ?? face.dmg;
-        return authoredFormula(face.dmg, authored, effects.damage, areaNote(area));
+        return authoredFormula(
+            face.dmg,
+            authored,
+            effects.damage,
+            areaNote(area),
+        );
     }
     if (key === PartKey.block)
     {
         const authored = face._meta?.authoredBlk ?? face.blk;
-        return authoredFormula(face.blk, authored, effects.block, '');
+        return authoredFormula(
+            face.blk,
+            authored,
+            effects.block,
+            '',
+        );
     }
     return StudioText(MathText.poise, {
         amount: face.poise,
@@ -597,20 +673,37 @@ function countRuleFormula(scoring, key)
 }
 
 // The formula behind one score part, as the Math table prints it.
-function partFormula(scored, key, area)
+function partFormula(
+    scored,
+    key,
+    area,
+)
 {
     const scoring = state.scoring;
     if (key === PartKey.sp)
     {
-        return costFormula(scored.face, scoring.costs.sp, PartKey.sp);
+        return costFormula(
+            scored.face,
+            scoring.costs.sp,
+            PartKey.sp,
+        );
     }
     if (key === PartKey.mp)
     {
-        return costFormula(scored.face, scoring.costs.mp, PartKey.mp);
+        return costFormula(
+            scored.face,
+            scoring.costs.mp,
+            PartKey.mp,
+        );
     }
     if (AMOUNT_PARTS.has(key))
     {
-        return amountFormula(scored.face, scoring, key, area);
+        return amountFormula(
+            scored.face,
+            scoring,
+            key,
+            area,
+        );
     }
     if (key.startsWith(CATEGORY_PART_PREFIX))
     {
@@ -620,10 +713,19 @@ function partFormula(scored, key, area)
     {
         return countRuleFormula(scoring, key);
     }
-    return featureFormula(scoring, key, area);
+    return featureFormula(
+        scoring,
+        key,
+        area,
+    );
 }
 
-function mathRowHtml(scored, key, value, area)
+function mathRowHtml(
+    scored,
+    key,
+    value,
+    area,
+)
 {
     const rounded = RoundedScore(SafeNum(value, 0));
     const tone = rounded >= 0
@@ -632,7 +734,11 @@ function mathRowHtml(scored, key, value, area)
     const sign = rounded > 0
         ? PLUS_SIGN
         : '';
-    const formula = EscapeHtml(partFormula(scored, key, area));
+    const formula = EscapeHtml(partFormula(
+        scored,
+        key,
+        area,
+    ));
     return `<tr><td>${EscapeHtml(key)}</td><td class="formula">${formula}</td>`
         + `<td class="num ${tone}">${sign}${EscapeHtml(rounded)}</td></tr>`;
 }
@@ -647,7 +753,12 @@ function mathAreaCount(scored)
 }
 
 // valueCell is the value cell's class attribute value, quotes included, then the value.
-function mathTotalRowHtml(rowClass, labelKey, formula, valueCell)
+function mathTotalRowHtml(
+    rowClass,
+    labelKey,
+    formula,
+    valueCell,
+)
 {
     const label = EscapeHtml(StudioText(labelKey));
     const formulaHtml = EscapeHtml(formula);
@@ -707,7 +818,14 @@ function scoreMathTableHtml(scored)
     const ownDiscount = scoring.rarity?.discount?.[scored.rarity];
     const discount = SafeNum(ownDiscount ?? scoring.items?.rarityDiscount?.[scored.rarity], 0);
     const rowsHtml = Object.entries(scored.parts || {})
-        .map(([key, value]) => mathRowHtml(scored, key, value, area))
+        .map(([key, value]) =>
+            mathRowHtml(
+                scored,
+                key,
+                value,
+                area,
+            )
+        )
         .join('');
     return `<table class="score-math-table"><tbody>
     ${rowsHtml}

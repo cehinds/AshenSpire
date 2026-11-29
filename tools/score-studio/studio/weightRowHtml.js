@@ -114,7 +114,11 @@ function wordsHtml(part, text)
     return `<span class="weight-words" data-part="${part}">${EscapeHtml(text)}</span>`;
 }
 
-function resetTitleFor(entry, baseNum, numVal)
+function resetTitleFor(
+    entry,
+    baseNum,
+    numVal,
+)
 {
     const value = baseNum ?? numVal;
     if (!entry.per)
@@ -128,14 +132,33 @@ function resetTitleFor(entry, baseNum, numVal)
 }
 
 // The row reads as a sentence: "[1] pts per [3] damage", with a worked example under it.
-export function WeightRowHtml(group, entry, { info, baseNum, numVal, compact, scoring })
+export function WeightRowHtml(
+    group,
+    entry,
+    {
+        info,
+        baseNum,
+        numVal,
+        compact,
+        scoring,
+    },
+)
 {
-    const resetTitle = resetTitleFor(entry, baseNum, numVal);
+    const resetTitle = resetTitleFor(
+        entry,
+        baseNum,
+        numVal,
+    );
     const resetAria = controlHtml(ControlText.resetAria, {
         label: entry.label,
         title: resetTitle,
     });
-    const words = weightSentence(group.key, entry.id, scoring, entry.label);
+    const words = weightSentence(
+        group.key,
+        entry.id,
+        scoring,
+        entry.label,
+    );
     const weightBox = `<input type="number" class="weight-input" `
         + `step="${EscapeHtml(SafeNum(entry.step, 1))}" value="${EscapeHtml(numVal)}" `
         + `aria-label="${controlHtml(ControlText.pointsAria, { label: entry.label })}" />`;

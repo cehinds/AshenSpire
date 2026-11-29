@@ -50,7 +50,11 @@ export function WithScoring(scoring, fn)
 export function StagedScoring()
 {
     return state.pendingScoring && state.pendingBase
-        ? MergePendingScoring(state.scoring, state.pendingBase, state.pendingScoring)
+        ? MergePendingScoring(
+            state.scoring,
+            state.pendingBase,
+            state.pendingScoring,
+        )
         : null;
 }
 

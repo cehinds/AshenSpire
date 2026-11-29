@@ -281,12 +281,20 @@ export function FeatureScoreChips(rows, parts)
         return {
             count: row.count,
             total,
-            title: scoreChipTitle(row, rows, total),
+            title: scoreChipTitle(
+                row,
+                rows,
+                total,
+            ),
         };
     });
 }
 
-function expectedScore(row, sameRows, count)
+function expectedScore(
+    row,
+    sameRows,
+    count,
+)
 {
     if (row.scoredCount !== undefined)
     {
@@ -298,7 +306,12 @@ function expectedScore(row, sameRows, count)
     );
 }
 
-function scoreNote(row, count, expected, total)
+function scoreNote(
+    row,
+    count,
+    expected,
+    total,
+)
 {
     if (row.capAt && count > row.capAt)
     {
@@ -309,7 +322,11 @@ function scoreNote(row, count, expected, total)
         : '';
 }
 
-function scoreChipTitle(row, rows, total)
+function scoreChipTitle(
+    row,
+    rows,
+    total,
+)
 {
     const totalText = StudioText(ScoreText.chipTotal, { score: FormatScore(total) });
     if (row.count === null || row.unitWeight === undefined)
@@ -326,7 +343,16 @@ function scoreChipTitle(row, rows, total)
     const sameRows = rows.filter(sameRow => sameRow.part === row.part);
     const ownCount = sameRows.reduce((sum, sameRow) => sum + sameRow.count, 0);
     const count = row.scoredCount ?? ownCount;
-    const note = scoreNote(row, count, expectedScore(row, sameRows, count), total);
+    const note = scoreNote(
+        row,
+        count,
+        expectedScore(
+            row,
+            sameRows,
+            count,
+        ),
+        total,
+    );
     const heroNote = count !== ownCount
         ? StudioText(ScoreText.heroBonus, {
             own: ownCount,
@@ -426,7 +452,11 @@ export function RenderCostChips(def, sc)
         const chip = {
             count: row.count,
             total,
-            title: scoreChipTitle(row, [row], total),
+            title: scoreChipTitle(
+                row,
+                [row],
+                total,
+            ),
         };
         const withId = `<span id="${row.id}" class="${FEATURE_SCORE_CLASS}`;
         chipElement.outerHTML = ChipHtml(chip).replace(FEATURE_SCORE_OPEN, withId);
@@ -465,7 +495,11 @@ function trendClass(now, then)
         : TREND_DOWN_CLASS;
 }
 
-function trendTitle(thenLabel, now, then)
+function trendTitle(
+    thenLabel,
+    now,
+    then,
+)
 {
     if (!hasTrend(now, then))
     {
@@ -507,12 +541,20 @@ function rarityIndex(rarity)
 }
 
 // The rank's title: its move against the in-game card, else its shift against the repo baseline.
-function rankTitleAttribute(def, sc, before)
+function rankTitleAttribute(
+    def,
+    sc,
+    before,
+)
 {
     const thenLabel = before
         ? RankName(before.rank)
         : '';
-    const trend = trendTitle(thenLabel, sc.rank, before?.rank);
+    const trend = trendTitle(
+        thenLabel,
+        sc.rank,
+        before?.rank,
+    );
     if (trend)
     {
         return trend;
@@ -526,10 +568,18 @@ function rankTitleAttribute(def, sc, before)
     return ` title="${EscapeHtml(was)}"`;
 }
 
-function rankSummaryHtml(def, sc, before)
+function rankSummaryHtml(
+    def,
+    sc,
+    before,
+)
 {
     const trend = trendClass(sc.rank, before?.rank);
-    const title = rankTitleAttribute(def, sc, before);
+    const title = rankTitleAttribute(
+        def,
+        sc,
+        before,
+    );
     return `<span class="inspector-score-rank${trend}"${title}>${
         EscapeHtml(RankName(sc.rank))
     }</span>`;
@@ -547,7 +597,11 @@ function raritySummaryHtml(sc, before)
         ? trendClass(rarityNow, rarityThen)
         : '';
     const title = comparable
-        ? trendTitle(before.rarity, rarityNow, rarityThen)
+        ? trendTitle(
+            before.rarity,
+            rarityNow,
+            rarityThen,
+        )
         : '';
     const overridden = sc.overridden
         ? StudioText(ScoreText.overridden)
@@ -562,7 +616,11 @@ function raritySummaryHtml(sc, before)
 export function RenderScoreSummary(def, sc)
 {
     const before = InGameScore(def);
-    document.getElementById(SCORE_SUMMARY_ID).innerHTML = rankSummaryHtml(def, sc, before)
+    document.getElementById(SCORE_SUMMARY_ID).innerHTML = rankSummaryHtml(
+        def,
+        sc,
+        before,
+    )
         + raritySummaryHtml(sc, before)
         + `<span class="inspector-score-big">${EscapeHtml(StudioText(ScoreText.cp, { cp: sc.cp }))}`
         + `</span>${cpTrendHtml(sc, before)}`;
@@ -573,7 +631,11 @@ export function RenderScoreSummary(def, sc)
 export function RefreshInspectorScoreInPlace(def)
 {
     const sc = ScoreCardEntry(def);
-    SetRankBadge(document.getElementById(INSPECTOR_PREVIEW_ID), def, sc);
+    SetRankBadge(
+        document.getElementById(INSPECTOR_PREVIEW_ID),
+        def,
+        sc,
+    );
     RenderScoreSummary(def, sc);
     RenderScoreParts(def, sc);
     RenderCostChips(def, sc);

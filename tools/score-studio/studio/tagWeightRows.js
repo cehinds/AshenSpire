@@ -142,7 +142,11 @@ function isWeightedTag(tag)
     return tag.weight !== 0 || hasTagMultiplier(tag);
 }
 
-function isShownTag(repo, key, entry)
+function isShownTag(
+    repo,
+    key,
+    entry,
+)
 {
     if (IsScoringNote(key) || !entry)
     {
@@ -159,7 +163,11 @@ function tagValue(tag)
 }
 
 // Damage-type tags score once per action or once per hit (ScoreCard reads per === 'hit').
-function tagPerControl(key, entry, repoEntry)
+function tagPerControl(
+    key,
+    entry,
+    repoEntry,
+)
 {
     if (entry.per === undefined)
     {
@@ -193,7 +201,11 @@ function setTagValue(key, value)
     }
 }
 
-function tagRow(repo, key, entry)
+function tagRow(
+    repo,
+    key,
+    entry,
+)
 {
     const repoEntry = repo.tags?.[key];
     const isMult = hasTagMultiplier(entry);
@@ -209,7 +221,12 @@ function tagRow(repo, key, entry)
                 : undefined,
             set: (on) =>
             {
-                SetTagForm(state.scoring.tags[key], multKey, on, repo.tags?.[key]);
+                SetTagForm(
+                    state.scoring.tags[key],
+                    multKey,
+                    on,
+                    repo.tags?.[key],
+                );
             },
         }
         : null;
@@ -222,17 +239,37 @@ function tagRow(repo, key, entry)
             : undefined,
         step: StepFor(isMult),
         set: (value) => setTagValue(key, value),
-        per: tagPerControl(key, entry, repoEntry),
+        per: tagPerControl(
+            key,
+            entry,
+            repoEntry,
+        ),
         mult,
-        surcharge: SurchargeSwitch(entry, repoEntry, () => state.scoring.tags[key]),
+        surcharge: SurchargeSwitch(
+            entry,
+            repoEntry,
+            () => state.scoring.tags[key],
+        ),
     };
 }
 
 export function TagRows(repo)
 {
     return Object.entries(state.scoring.tags || {})
-        .filter(([key, entry]) => isShownTag(repo, key, entry))
-        .map(([key, entry]) => tagRow(repo, key, entry));
+        .filter(([key, entry]) =>
+            isShownTag(
+                repo,
+                key,
+                entry,
+            )
+        )
+        .map(([key, entry]) =>
+            tagRow(
+                repo,
+                key,
+                entry,
+            )
+        );
 }
 
 function isMultiplicative(rule)
@@ -254,7 +291,11 @@ function upgradeValue(rule)
         : (rule.base ?? firstStack(rule));
 }
 
-function stackValue(rule, value, index)
+function stackValue(
+    rule,
+    value,
+    index,
+)
 {
     return rule.escalate === LINEAR_ESCALATION
         ? value * (index + 1)
@@ -273,7 +314,12 @@ function setUpgradeValue(key, value)
     const maxStacks = Math.max(1, Number(rule.maxStacks) || DEFAULT_MAX_STACKS);
     rule.stacks = Array.from(
         { length: maxStacks },
-        (_slot, index) => stackValue(rule, value, index),
+        (_slot, index) =>
+            stackValue(
+                rule,
+                value,
+                index,
+            ),
     );
 }
 
@@ -294,7 +340,11 @@ function setUpgradeForm(key, on)
     }
 }
 
-function upgradeTagRow(repo, key, entry)
+function upgradeTagRow(
+    repo,
+    key,
+    entry,
+)
 {
     const repoEntry = repo.upgradeTags?.[key];
     const isMult = isMultiplicative(entry);
@@ -314,7 +364,11 @@ function upgradeTagRow(repo, key, entry)
                 : false,
             set: (on) => setUpgradeForm(key, on),
         },
-        surcharge: SurchargeSwitch(entry, repoEntry, () => state.scoring.upgradeTags[key]),
+        surcharge: SurchargeSwitch(
+            entry,
+            repoEntry,
+            () => state.scoring.upgradeTags[key],
+        ),
     };
 }
 
@@ -338,14 +392,27 @@ export function UpgradeTagRows(repo)
 {
     const rules = Object.entries(state.scoring.upgradeTags || {})
         .filter(([key, entry]) => !IsScoringNote(key) && entry && typeof entry === 'object')
-        .map(([key, entry]) => upgradeTagRow(repo, key, entry));
+        .map(([key, entry]) =>
+            upgradeTagRow(
+                repo,
+                key,
+                entry,
+            )
+        );
     return [
         ...rules,
         improvedMultRow(repo),
     ];
 }
 
-function itemBlockRow(repo, { block, field, labelKey, fallback, step, defaults })
+function itemBlockRow(repo, {
+    block,
+    field,
+    labelKey,
+    fallback,
+    step,
+    defaults,
+})
 {
     return {
         id: `${block}.${field}`,
