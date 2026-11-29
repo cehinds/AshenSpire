@@ -131,9 +131,6 @@
     "tests/enemy-planned-same-stance-numbers.test.mjs": [
       "every same-stance attack in the plan shows the HP the player loses from it, in order"
     ],
-    "tests/enemy-turn-order.test.mjs": [
-      "an SP loss during the enemy turn trims the plan from the right-most move, with an enemyPlanTrimmed receipt"
-    ],
     "tests/enemyMoveCards.test.mjs": [
       "tests\\enemyMoveCards.test.mjs"
     ],
