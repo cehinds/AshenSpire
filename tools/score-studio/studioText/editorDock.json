@@ -1,0 +1,93 @@
+{
+  "$note": "Words of the customization pane (the docked or floating card and item editor) and the gallery's Add card cell. {noun} is the card or item word below.",
+  "nouns": {
+    "$note": "The word for what the pane edits, filled into the {noun} of the lines below.",
+    "card": "card",
+    "item": "item"
+  },
+  "addCard": {
+    "$note": "The Add card cell at the end of the card gallery.",
+    "plus": "+",
+    "label": "Add card"
+  },
+  "pane": {
+    "$note": "The pane, its view picker and the dock toggle beside it.",
+    "label": "Customization",
+    "customize": "Customize",
+    "viewLabel": "Customization view",
+    "undock": "Undock",
+    "dock": "Dock",
+    "undockEditor": "Undock editor",
+    "dockEditor": "Dock editor"
+  },
+  "views": {
+    "$note": "The four views the pane can show.",
+    "properties": "Properties",
+    "design": "Design",
+    "weights": "Weights",
+    "decks": "Deck lists"
+  },
+  "scope": {
+    "$note": "The line under the name saying what an edit in each view reaches.",
+    "properties": "Selected {noun} · edits change only {name}",
+    "design": "Shared art layers · rules apply to every matching card",
+    "weights": "Global scoring · changes rescore every card",
+    "decks": "Deck membership · changes only the chosen deck",
+    "choose": "Choose a {noun} in the library to edit it."
+  },
+  "contextFields": {
+    "$note": "Labels of the column beside the card outside Properties.",
+    "design": "Art layers on this card",
+    "weights": "Weights for this card",
+    "decks": "Decks with this card",
+    "fallback": "Fields for this card"
+  },
+  "entity": {
+    "$note": "The active card or item: its region label, name bar and empty state.",
+    "activeCard": "Active card",
+    "activeItem": "Active item",
+    "noneName": "none",
+    "noneSelected": "No {noun} selected",
+    "empty": "No {noun} selected. Choose a {noun} in the library.",
+    "basics": "Card basics",
+    "menuIcon": "⋮",
+    "menuLabel": "Card options"
+  },
+  "filterNote": {
+    "$note": "The notice shown when the gallery filters hide the active card or item.",
+    "text": "Hidden by current filters",
+    "separator": " · ",
+    "clear": "Clear",
+    "clearLabel": "Clear filters",
+    "noteTitle": "The current filters hide this {noun} in the library. It stays active and editable.",
+    "clearTitle": "Clear the {noun} filters and show this {noun} in the library"
+  },
+  "narrow": {
+    "$note": "The Library and editor switch shown on narrow screens.",
+    "cardWorkspace": "Card workspace",
+    "itemWorkspace": "Item workspace",
+    "library": "Library",
+    "cardEditor": "Card: {name}",
+    "itemEditor": "Item: {name}"
+  },
+  "modal": {
+    "$note": "The floating editor's title and buttons.",
+    "editTitle": "Edit {name}",
+    "customizeTitle": "Customize {view}",
+    "rename": "Rename",
+    "balance": "Rebalance power",
+    "dock": "Dock",
+    "close": "Close"
+  },
+  "editButton": {
+    "$note": "The Edit pill on the selected gallery tile.",
+    "text": "Edit",
+    "label": "Edit {name}"
+  },
+  "resizer": {
+    "$note": "The handle between the gallery and the pane.",
+    "label": "Resize customization pane",
+    "title": "Drag or use arrow keys to resize. Home is the minimum ({min} pixels), End the maximum ({max}).",
+    "valueText": "{width} pixels, minimum {min}"
+  }
+}

@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { withKitDom } from './helpers/dom.mjs';
 import { initGalleryZoom, GALLERY_ZOOM_KEYS } from '../tools/score-studio/galleryZoom.js';
+import { StudioText } from '../tools/score-studio/studioText.js';
+
+const zoomText = percent => StudioText('gallery.zoom.percent', { percent });
 
 function fixture(dom, saved = new Map(), storageOverride) {
   const { document: doc } = dom;
@@ -20,10 +23,10 @@ function fixture(dom, saved = new Map(), storageOverride) {
 test('gallery zoom defaults, limits and reset update only the addressed gallery', () => withKitDom(dom => {
   const { api, doc, widths, calls } = fixture(dom);
   assert.equal(api.getSize('cards'), 185); assert.equal(api.getSize('items'), 185);
-  assert.equal(doc.getElementById('card-zoom-value').textContent, '100%');
+  assert.equal(doc.getElementById('card-zoom-value').textContent, zoomText(100));
   assert.equal(api.setSize('cards', 900), 360); assert.equal(api.getSize('items'), 185);
   assert.equal(widths.cards.get('--card-tile-width'), '360px'); assert.equal(widths.items.get('--item-tile-width'), '185px');
-  assert.equal(doc.getElementById('card-zoom-value').textContent, '195%');
+  assert.equal(doc.getElementById('card-zoom-value').textContent, zoomText(195));
   assert.equal(api.setSize('cards', 1), 110); assert.equal(api.setSize('cards', NaN), 185);
   assert.equal(api.setSize('items', 244.7), 245);
   doc.getElementById('item-zoom-reset').click(); assert.equal(api.getSize('items'), 185);
@@ -39,7 +42,7 @@ test('Cards and Items persist independent sizes and invalid or unavailable stora
   assert.equal(saved.get(GALLERY_ZOOM_KEYS.cards), '300'); assert.equal(saved.get(GALLERY_ZOOM_KEYS.items), '150');
   const slider = doc.getElementById('item-scale-slider'); slider.value = '220'; slider.dispatchEvent(new dom.Event('input'));
   assert.equal(api.getSize('items'), 220); assert.equal(slider.min, '110'); assert.equal(slider.max, '360');
-  assert.equal(slider.getAttribute('aria-valuetext'), '119%');
+  assert.equal(slider.getAttribute('aria-valuetext'), zoomText(119));
   const broken = fixture(dom, new Map(), { getItem() { throw Error('disabled'); }, setItem() { throw Error('disabled'); } });
   assert.equal(broken.api.getSize('cards'), 185); assert.equal(broken.api.setSize('cards', 230), 230);
 }));
