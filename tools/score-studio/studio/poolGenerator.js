@@ -1,5 +1,6 @@
 // Generate cards: a modal of pool priorities (src/model/cardPoolPlan.js) makes cards at exact CP.
 // Generated cards carry _generated, so Replace generated finds only them; one undo step, no Export.
+import { StaminaCostOf } from '../../../src/model/chargedCost.js';
 import { contentBundle } from '../../../src/content/index.js';
 import { RankName } from '../../../src/model/combatPower.js';
 import { MeasurePoolShape, PlanCardPool } from '../../../src/model/cardPoolPlan.js';
@@ -152,7 +153,7 @@ function costRaisedCount(plan)
     return plan.cards.filter((card, index) =>
     {
         const input = plan.inputs[index] || {};
-        const staminaCost = card.staminaCost ?? card.cost ?? 0;
+        const staminaCost = StaminaCostOf(card) ?? 0;
         const staminaRaised = Number.isFinite(input.sp) && staminaCost > input.sp;
         const manaRaised = Number.isFinite(input.mp) && (card.manaCost || 0) > input.mp;
         return staminaRaised || manaRaised;

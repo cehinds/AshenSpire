@@ -1,4 +1,5 @@
 // Studio card definitions: reference contexts, card faces, play style, schools, targets and scores.
+import { StaminaCostOf, WriteStaminaCost } from '../../../src/model/chargedCost.js';
 import { createRunState } from '../../../src/model/state.js';
 import { createRng } from '../../../src/engine/rng.js';
 import { createRunCombat } from '../../../src/engine/runCombat.js';
@@ -230,8 +231,7 @@ function createReferenceContext(referenceClass)
 
 function normalizeCosts(def)
 {
-    def.staminaCost = Math.max(0, Number(def.staminaCost ?? def.cost ?? 0) || 0);
-    def.cost = def.staminaCost;
+    WriteStaminaCost(def, Math.max(0, Number(StaminaCostOf(def) ?? 0) || 0));
     def.manaCost = Math.max(0, Number(def.manaCost ?? 0) || 0);
 }
 

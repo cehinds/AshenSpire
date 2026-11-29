@@ -1,5 +1,6 @@
 // Inspector score chips: what each Active Features row and cost adds to the raw score, the banner's
 // rank, rarity and CP against the in-game card, and the live rescore while a number is typed.
+import { StaminaCostOf } from '../../../src/model/chargedCost.js';
 import { RankName } from '../../../src/model/combatPower.js';
 import { state } from './studioState.js';
 import { Clone, EscapeHtml, registries } from './studioCore.js';
@@ -340,7 +341,7 @@ function costScoreRows(def)
         {
             id: CostChipId.sp,
             part: CostPart.sp,
-            count: def.staminaCost ?? def.cost ?? 0,
+            count: StaminaCostOf(def) ?? 0,
             unitWeight: costs?.sp?.weight,
             per: 1,
             sign: 1,
