@@ -693,6 +693,36 @@
       "failing": []
     },
     {
+      "name": "studioCostsMatchFight passes every shipped card's SP and MP",
+      "check": "studioCostsMatchFight",
+      "configs": {
+        "game": "games/ashenspire/game.json",
+        "studioEdits": "tests/fixtures/checkers/studioCardEdits.json"
+      },
+      "criteria": {},
+      "failing": []
+    },
+    {
+      "name": "studioCostsMatchFight reports a Studio card that shows an SP the fight does not charge",
+      "check": "studioCostsMatchFight",
+      "configs": {
+        "game": "games/ashenspire/game.json",
+        "studioEdits": "tests/fixtures/checkers/studioCardEdits.json"
+      },
+      "patches": {
+        "studioEdits": [
+          {
+            "id": "twinFang",
+            "staminaCost": 1
+          }
+        ]
+      },
+      "criteria": {},
+      "failing": [
+        "twinFang › stamina"
+      ]
+    },
+    {
       "name": "cardsMatchJson reports a card whose JSON cost and effects differ from the game",
       "check": "cardsMatchJson",
       "configs": {
