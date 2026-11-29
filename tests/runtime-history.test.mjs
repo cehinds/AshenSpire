@@ -1,0 +1,162 @@
+// The game-config build keeps runtime-history.json: moved hashes are appended, and a feature's
+// saved model may change only with a raised modelVersion. All cases run on in-memory copies.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { LoadFeatureCatalog } from '../tools/lib/featureSources.mjs';
+import {
+    AdvanceRuntimeHistory,
+    FeatureModelRecords,
+    ParseRuntimeHistory,
+    RUNTIME_HISTORY_PATH,
+    RuntimeHistoryJSON,
+    RuntimeHistoryModule,
+    RuntimeHistoryProblems,
+} from '../tools/lib/runtimeHistory.mjs';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const SOURCE_DIR = `${ROOT}content/source`;
+const OLD_RUNTIME = `sha256:${'a'.repeat(64)}`;
+const NEW_RUNTIME = `sha256:${'b'.repeat(64)}`;
+const FEATURE_ID = 'ward';
+const CHANGED_DEFAULT = 7;
+
+function featureCatalog()
+{
+    return structuredClone(LoadFeatureCatalog(SOURCE_DIR).catalog);
+}
+
+function recordedHistory(catalog, hostRuntime)
+{
+    return {
+        ...ParseRuntimeHistory(null),
+        hostRuntimes: [
+            {
+                hash: hostRuntime,
+                note: 'test host',
+            },
+        ],
+        featureModels: FeatureModelRecords(catalog),
+    };
+}
+
+function changeWardModel(catalog)
+{
+    catalog.features[FEATURE_ID].model.stacks.default = CHANGED_DEFAULT;
+    return catalog;
+}
+
+function hashes(list)
+{
+    return list.map(entry => entry.hash);
+}
+
+test('the build appends a moved runtime hash once and stays idempotent', () =>
+{
+    const catalog = featureCatalog();
+    const inputs = {
+        history: recordedHistory(catalog, OLD_RUNTIME),
+        lockRuntimes: [OLD_RUNTIME],
+        currentRuntime: NEW_RUNTIME,
+        featureCatalog: catalog,
+    };
+    const advanced = AdvanceRuntimeHistory(inputs);
+    assert.deepEqual(hashes(advanced.previousRuntimes), [OLD_RUNTIME]);
+    assert.deepEqual(hashes(advanced.hostRuntimes), [OLD_RUNTIME, NEW_RUNTIME]);
+    const again = AdvanceRuntimeHistory({
+        ...inputs,
+        history: advanced,
+        lockRuntimes: [NEW_RUNTIME],
+    });
+    assert.equal(RuntimeHistoryJSON(again), RuntimeHistoryJSON(advanced));
+    assert.deepEqual(RuntimeHistoryProblems({ ...inputs, history: again }), []);
+});
+
+test('check fails on a history that lacks the current host or a feature model', () =>
+{
+    const catalog = featureCatalog();
+    const history = recordedHistory(catalog, OLD_RUNTIME);
+    const staleHost = RuntimeHistoryProblems({
+        history,
+        currentRuntime: NEW_RUNTIME,
+        featureCatalog: catalog,
+    });
+    assert.equal(staleHost.length, 1);
+    assert.match(staleHost[0], /current runtime as a host/);
+    delete history.featureModels[FEATURE_ID];
+    const staleModel = RuntimeHistoryProblems({
+        history,
+        currentRuntime: OLD_RUNTIME,
+        featureCatalog: catalog,
+    });
+    assert.deepEqual(staleModel.length, 1);
+    assert.match(staleModel[0], new RegExp(`saved model of ${FEATURE_ID}`));
+});
+
+test('a saved-model change without a modelVersion raise fails with the features.json words', () =>
+{
+    const catalog = featureCatalog();
+    const history = recordedHistory(catalog, OLD_RUNTIME);
+    const changed = changeWardModel(catalog);
+    const expected = changed.parent.problems.modelChangedWithoutVersion
+        .replace('{feature}', changed.features[FEATURE_ID].name);
+    const build = () =>
+    {
+        return AdvanceRuntimeHistory({
+            history,
+            lockRuntimes: [OLD_RUNTIME],
+            currentRuntime: NEW_RUNTIME,
+            featureCatalog: changed,
+        });
+    };
+    assert.throws(build, error => error.message === `${FEATURE_ID}: ${expected}`);
+    const checked = RuntimeHistoryProblems({
+        history,
+        currentRuntime: OLD_RUNTIME,
+        featureCatalog: changed,
+    });
+    assert.deepEqual(checked, [`${FEATURE_ID}: ${expected}`]);
+});
+
+test('a raised modelVersion records the new saved-model hash', () =>
+{
+    const catalog = featureCatalog();
+    const history = recordedHistory(catalog, OLD_RUNTIME);
+    const changed = changeWardModel(catalog);
+    const recordedVersion = history.featureModels[FEATURE_ID].modelVersion;
+    changed.features[FEATURE_ID].modelVersion = recordedVersion + 1;
+    const advanced = AdvanceRuntimeHistory({
+        history,
+        lockRuntimes: [OLD_RUNTIME],
+        currentRuntime: OLD_RUNTIME,
+        featureCatalog: changed,
+    });
+    const record = advanced.featureModels[FEATURE_ID];
+    assert.equal(record.modelVersion, recordedVersion + 1);
+    assert.equal(record.modelHash, FeatureModelRecords(changed)[FEATURE_ID].modelHash);
+    assert.notEqual(record.modelHash, history.featureModels[FEATURE_ID].modelHash);
+    const lowered = structuredClone(changed);
+    lowered.features[FEATURE_ID].modelVersion = recordedVersion;
+    assert.throws(() =>
+    {
+        return AdvanceRuntimeHistory({
+            history: advanced,
+            lockRuntimes: [OLD_RUNTIME],
+            currentRuntime: OLD_RUNTIME,
+            featureCatalog: lowered,
+        });
+    }, /only goes up/);
+});
+
+test('the stored history is in its one-entry-per-line form and the module mirrors it', () =>
+{
+    const text = readFileSync(`${ROOT}${RUNTIME_HISTORY_PATH}`, 'utf8');
+    const history = ParseRuntimeHistory(text);
+    assert.equal(RuntimeHistoryJSON(history), text);
+    const module = RuntimeHistoryModule(history);
+    for (const entry of [...history.previousRuntimes, ...history.hostRuntimes])
+    {
+        assert.ok(module.includes(entry.hash), entry.hash);
+    }
+});
