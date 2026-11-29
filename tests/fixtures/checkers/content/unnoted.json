@@ -1,0 +1,7 @@
+{
+  "counted": 1,
+  "uncounted": 2,
+  "$note": {
+    "counted": "A fixture number with its own note; uncounted is planted without one."
+  }
+}
