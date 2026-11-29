@@ -1026,6 +1026,7 @@ function withGates(rows, bundle) {
 const STUDIO_ONLY_BALANCE_PREFIXES = Object.freeze([
   'ui.',
   'combatRules.',
+  'recovery.',
 ]);
 
 const generatedBalanceRow = (row) =>
