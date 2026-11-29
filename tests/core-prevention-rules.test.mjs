@@ -7,6 +7,7 @@ import { beginTacticalAction } from '../src/engine/combatMatchups.js';
 import { damagePreviewState, previewDamageHits } from '../src/engine/combatDamagePreview.js';
 import { combatExpansionMatchups } from '../src/content/combatMatchups.js';
 import { expansionStatuses } from '../src/content/combatStatusRules.js';
+import { preventionTooltips } from '../src/content/generated/preventionTooltips.js';
 import { previewIntent } from '../src/engine/combat.js';
 import { CounterPreviewAgainst } from '../src/engine/combatCounterPreview.js';
 import { counterReturnForReceipt } from '../src/engine/counterRule.js';
@@ -204,12 +205,12 @@ const PREVIEWS = Object.freeze({
   hitByHit: hitByHitPreview,
 });
 
-for (const status of Object.keys(combatExpansionMatchups.prevention.tooltips))
+for (const status of Object.keys(preventionTooltips))
 {
   test(`${status} tooltip follows the shipped spend setting`, () =>
   {
     const { prevention } = combatExpansionMatchups;
-    const tooltips = prevention.tooltips[status];
+    const tooltips = preventionTooltips[status];
     const shown = expansionStatuses.find(row => row.id === status).tooltip;
     assert.equal(shown, tooltips[prevention.spend[status]]);
     for (const spend of prevention.choices.spend)
