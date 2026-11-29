@@ -1,0 +1,23 @@
+{
+  "$note": "One cost field on the Content tab card form: editing it writes every paired cost key.",
+  "fieldSet": "card",
+  "editedPath": "staminaCost",
+  "pairedPaths": [
+    "staminaCost",
+    "cost"
+  ],
+  "card": {
+    "id": "test.oneCost",
+    "name": "One Cost",
+    "type": "attack",
+    "cost": 1,
+    "staminaCost": 2,
+    "manaCost": 0
+  },
+  "newValue": 3,
+  "clearedText": "",
+  "inherited": {
+    "cost": 1,
+    "staminaCost": 1
+  }
+}
