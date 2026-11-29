@@ -31,14 +31,20 @@ function jsonFace(card, upgraded)
   };
 }
 
-// A ramped effect's amount is the engine's growth formula; its base and growth are compared.
+// A ramp matches when the engine's growth per use and scope are the ones the JSON sets.
+function rampMatches(parts, ramp)
+{
+  return parts.perUse === ramp.per && parts.scope === ramp.scope;
+}
+
+// A ramped effect's amount is the engine's growth formula; its base, growth and scope are compared.
 function rampedEffects(gameCard, face)
 {
   const ramp = face.ramp;
   const parts = ramp
     ? rampParts(gameCard, ramp.stat)
     : null;
-  if (!parts || parts.perUse !== ramp.per)
+  if (!parts || !rampMatches(parts, ramp))
   {
     return gameCard.effects;
   }
