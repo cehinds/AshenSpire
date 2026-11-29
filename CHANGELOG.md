@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
-- **Test runner settings are in JSON** ([#3069](https://github.com/cehinds/AshenSpire/pull/3069), `0.7.5.223`). Slow, timed and run-elsewhere test lists, folders, time limit and worker count now live in `tests/registry.json`.
+- **Test runner settings are in JSON** ([#3069](https://github.com/cehinds/AshenSpire/pull/3069), `0.7.5.225`). Slow, timed and run-elsewhere test lists, folders, time limit and worker count now live in `tests/registry.json`.
+- **Phone map bar stays guarded** ([#3075](https://github.com/cehinds/AshenSpire/pull/3075), `0.7.5.225`). New checks keep the map's bottom bar and full Enter label on 375px and 390px phones. Nothing changes in play.
 - **Where used in Score Studio** ([#3065](https://github.com/cehinds/AshenSpire/pull/3065), `0.7.5.223`). Each entry in Game content shows which other entries name it. Delete is refused while anything still uses it.
 - **Balance impact in Score Studio** ([#3063](https://github.com/cehinds/AshenSpire/pull/3063), `0.7.5.221`). While you edit a card, enemy or relic in Game content, a panel shows how Combat Power and enemy difficulty move, and which cards change rank, before you save.
 
