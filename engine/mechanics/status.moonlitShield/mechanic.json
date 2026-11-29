@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Moonlit Shield",
-  "description": "Whenever you gain Starstone Charge, gain 3 Block per stack.",
+  "description": "Moonlit Shield gives its holder Block each time it gains Starstone Charge.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "feature": "moonlitShield",
+  "source": "content/source/features/classBuffs/moonlitShield.json"
 }

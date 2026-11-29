@@ -1,6 +1,4 @@
 # Thorn Halo (`status.thornHalo`)
-At the start of your turn, apply 1 Crimson Blight per stack to ALL enemies.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Thorn Halo puts Crimson Blight on every enemy at the start of each of its holder's turns, by its stacks.
+- Rules: At the start of its turn: every enemy gains Crimson Blight equal to the holder's Thorn Halo stacks.
+- Edit `content/source/features/classBuffs/thornHalo.json` (or Score Studio, Game content, Mechanics). This folder is generated.

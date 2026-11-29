@@ -11109,6 +11109,19 @@
         "a status feature without a statusId is named": true
       }
     },
+    "tests/feature-class-buffs.test.mjs": {
+      "category": "general",
+      "$note": "Class-buff statuses live in content/source/features/classBuffs/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the class-buff members": true,
+        "every member fills its status row with no token left": true,
+        "one value feeds both its hook and its tooltip": true,
+        "member rules read as plain sentences with no token or problem left": true,
+        "switching a member off removes its status, and the shipped members are on": true,
+        "Score Studio has a Mechanics section for the family folder": true
+      }
+    },
     "tests/feature-damage-over-time.test.mjs": {
       "category": "general",
       "$note": "Damage-over-time statuses live in content/source/features/damageOverTime/.",

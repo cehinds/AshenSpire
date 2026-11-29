@@ -1,6 +1,5 @@
 # Azure Coil (`status.azureCoil`)
-Whenever you play a Skill, gain 2 Block per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Azure Coil gives its holder Block each time a Skill is played.
+- Rules: When a card is played: only for a skill card, then it gains 2 Block for each stack.
+- Values: Block per stack 2
+- Edit `content/source/features/classBuffs/azureCoil.json` (or Score Studio, Game content, Mechanics). This folder is generated.

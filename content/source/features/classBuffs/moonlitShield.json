@@ -1,0 +1,81 @@
+{
+  "id": "moonlitShield",
+  "name": "Moonlit Shield",
+  "extends": "classBuffBase",
+  "$note": "Moonlit Shield gives its holder Block each time it gains Starstone Charge.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "statusId": "moonlitShield",
+  "values": {
+    "blockPerStack": 3
+  },
+  "fields": {
+    "values.blockPerStack": {
+      "label": "Block per stack",
+      "hint": "Block its holder gains per stack each time it gains Starstone Charge."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Moonlit Shield",
+      "icon": "skill",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "statusApplied",
+          "if": {
+            "p": "all",
+            "preds": [
+              {
+                "p": "eventStatusIs",
+                "status": "starstoneCharge"
+              },
+              {
+                "p": "eventTargetIsOwner"
+              }
+            ]
+          },
+          "do": [
+            {
+              "op": "block",
+              "target": "owner",
+              "amount": {
+                "f": "mul",
+                "args": [
+                  "{values.blockPerStack}",
+                  {
+                    "f": "stacks",
+                    "status": "moonlitShield",
+                    "of": "owner"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "Whenever you gain Starstone Charge, gain {values.blockPerStack} Block per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "statusApplied",
+      "do": [
+        {
+          "method": "ifStatusIs",
+          "status": "starstoneCharge"
+        },
+        {
+          "method": "ifItIsTarget"
+        },
+        {
+          "method": "gainBlockPerStack",
+          "amount": "{values.blockPerStack}"
+        }
+      ]
+    }
+  ]
+}
