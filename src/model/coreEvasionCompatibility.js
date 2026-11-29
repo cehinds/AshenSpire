@@ -42,7 +42,7 @@
 // The 2026-11-19 deferred Axe Strength grant repoints its generated mechanic reader to finishAbilityPlay; the preceding runtime keeps its own snapshotted rules.
 const PREVIOUS_RUNTIMES = new Set([
   // Dev before the feature switches (the generated feature folders runtime).
-  'sha256:962c85bc18c47afbccfb64caecab744be6b09f920b156e4e48da1c889876f28e',
+  'sha256:96d9b1ea59976e3731d1b70455ca6a96479331c2b903b8a466ce9f3c82eba312',
   // Dev before the generated feature folders (the feature catalog runtime).
   'sha256:03f00b34700d93bf9f42fd5558aa141515fa94f45657c5c045ad9a24cb1c60c7',
   // Dev before the feature files joined the runtime inputs (the stances triangle runtime).
@@ -234,9 +234,9 @@ const COMPATIBLE_HOST_RUNTIMES = new Set([
   // The feature files (content/source/features/) join the runtime inputs; no rule changed.
   'sha256:03f00b34700d93bf9f42fd5558aa141515fa94f45657c5c045ad9a24cb1c60c7',
   // Each feature's engine/mechanics folder is generated from its feature file; no rule changed.
-  'sha256:962c85bc18c47afbccfb64caecab744be6b09f920b156e4e48da1c889876f28e',
+  'sha256:96d9b1ea59976e3731d1b70455ca6a96479331c2b903b8a466ce9f3c82eba312',
   // Feature switches: Poise's switch moves into its feature file; no rule changed in Core.
-  'sha256:d69beaa2075f55f394230b1b521a3baf98e78454a60ced8de6ffca89939846ee',
+  'sha256:647e0e81b08b5be38105f7ef5589a4cefb53ed373ec3a72762708700e912cbc8',
 ]);
 export function coreEvasionCompatibleRuntime(profile, currentRuntime) {
   return COMPATIBLE_HOST_RUNTIMES.has(currentRuntime)

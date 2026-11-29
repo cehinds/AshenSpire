@@ -1,0 +1,463 @@
+{
+  "request": "Add a Wording section to Score Studio's Game content editor for editing every player-facing sentence in content/source/uiStrings.csv: search by key or text, group by key prefix (status., combat., card. and so on), edit text with a live {token} preview filled from sample values, flag rows whose tokens no longer match what the code passes, and keep the CSV's comments, order and format byte-for-byte except the edited cells. Saving goes through the existing editor save path and check. Lint new text against the owner's copy rules (short, plain, no em dashes) with the rule list in JSON. All Studio labels and messages from JSON. Use the shared form kit token picker.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "wording-section-opens-grouped",
+      "url": "/tools/score-studio/?contentSection=wording",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "style",
+          "label": "wording.css is loaded (group headers are bold)",
+          "selector": ".ce-wording-group",
+          "prop": "font-weight",
+          "equals": "600"
+        },
+        {
+          "kind": "count",
+          "label": "Rows are grouped by key prefix (30 or more groups)",
+          "selector": ".ce-wording-group",
+          "min": 30
+        },
+        {
+          "kind": "text",
+          "label": "The combat group is there",
+          "selector": ".ce-wording-list",
+          "includes": "combat"
+        },
+        {
+          "kind": "count",
+          "label": "One text box per form: short, full, tip",
+          "selector": "textarea.ce-wording-text",
+          "eq": 3
+        },
+        {
+          "kind": "text",
+          "label": "The form says how often code asks for the row",
+          "selector": ".ce-wording-form",
+          "includes": "Calls in code"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs 404 and are ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        },
+        {
+          "kind": "noOverlap",
+          "label": "The list and the form do not overlap",
+          "a": ".ce-list-pane",
+          "b": ".ce-form-pane"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The content editor failed to open",
+          "selector": ".ce-open-error"
+        },
+        {
+          "kind": "text",
+          "label": "The status line shows a server or save error",
+          "selector": ".ce-status",
+          "matches": "Not valid JSON|cannot be edited|npm run play|Could not"
+        }
+      ]
+    },
+    {
+      "name": "edit-shows-preview-lint-and-token-flag",
+      "url": "/tools/score-studio/?contentSection=wording",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "click": ".ce-wording-row[title=\"combat.card.splitDamage\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": "textarea.ce-wording-text"
+        },
+        {
+          "key": "End"
+        },
+        {
+          "key": "Space"
+        },
+        {
+          "key": "r"
+        },
+        {
+          "key": "e"
+        },
+        {
+          "key": "a"
+        },
+        {
+          "key": "l"
+        },
+        {
+          "key": "m"
+        },
+        {
+          "key": "Space"
+        },
+        {
+          "key": "{"
+        },
+        {
+          "key": "x"
+        },
+        {
+          "key": "}"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Preview fills {amount} from the samples",
+          "selector": ".ce-wording-preview",
+          "includes": "12 damage"
+        },
+        {
+          "kind": "visible",
+          "label": "A token with no sample is marked",
+          "selector": ".ce-wording-token.is-unsampled"
+        },
+        {
+          "kind": "text",
+          "label": "An AI-sounding word breaks a copy rule",
+          "selector": ".ce-wording-lint",
+          "includes": "Sounds written by AI"
+        },
+        {
+          "kind": "text",
+          "label": "A token code does not pass is flagged",
+          "selector": ".ce-wording-problem",
+          "includes": "does not pass {x}"
+        },
+        {
+          "kind": "visible",
+          "label": "The Not saved pill shows",
+          "selector": ".ce-dirty"
+        },
+        {
+          "kind": "visible",
+          "label": "The edited row is marked in the list",
+          "selector": ".ce-wording-row.is-edited"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs 404 and are ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        },
+        {
+          "kind": "noOverlap",
+          "label": "The list and the form do not overlap",
+          "a": ".ce-list-pane",
+          "b": ".ce-form-pane"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The content editor failed to open",
+          "selector": ".ce-open-error"
+        },
+        {
+          "kind": "text",
+          "label": "The status line shows a server or save error",
+          "selector": ".ce-status",
+          "matches": "Not valid JSON|cannot be edited|npm run play|Could not"
+        }
+      ]
+    },
+    {
+      "name": "search-by-text",
+      "url": "/tools/score-studio/?contentSection=wording",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "click": ".ce-search"
+        },
+        {
+          "key": "C"
+        },
+        {
+          "key": "i"
+        },
+        {
+          "key": "n"
+        },
+        {
+          "key": "d"
+        },
+        {
+          "key": "e"
+        },
+        {
+          "key": "r"
+        },
+        {
+          "key": "s"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Search finds rows whose text says Cinders",
+          "selector": ".ce-wording-row",
+          "min": 5
+        },
+        {
+          "kind": "count",
+          "label": "Search opens only the groups with matches",
+          "selector": ".ce-wording-group.is-open",
+          "min": 2
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs 404 and are ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The content editor failed to open",
+          "selector": ".ce-open-error"
+        },
+        {
+          "kind": "text",
+          "label": "The status line shows a server or save error",
+          "selector": ".ce-status",
+          "matches": "Not valid JSON|cannot be edited|npm run play|Could not"
+        }
+      ]
+    },
+    {
+      "name": "switch-sections-and-back",
+      "url": "/tools/score-studio/?contentSection=wording",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "cards"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "wording"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Leaving Wording for Cards and coming back shows the groups again",
+          "selector": ".ce-wording-group",
+          "min": 30
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs 404 and are ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The content editor failed to open",
+          "selector": ".ce-open-error"
+        },
+        {
+          "kind": "text",
+          "label": "The status line shows a server or save error",
+          "selector": ".ce-status",
+          "matches": "Not valid JSON|cannot be edited|npm run play|Could not"
+        }
+      ]
+    },
+    {
+      "name": "token-picker-inserts",
+      "url": "/tools/score-studio/?contentSection=wording",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "click": ".ce-wording-row[title=\"combat.card.splitDamage\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-wording-editor .ce-token-picker",
+            "value": "{magic}"
+          }
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Each form with tokens has an Insert value picker",
+          "selector": ".ce-wording-editor .ce-token-picker"
+        },
+        {
+          "kind": "text",
+          "label": "The picked token lands in the text and the preview",
+          "selector": ".ce-wording-preview",
+          "includes": "3"
+        },
+        {
+          "kind": "visible",
+          "label": "The insert counts as an edit",
+          "selector": ".ce-wording-row.is-edited"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "The picker does not cover the text box",
+          "a": ".ce-wording-editor .ce-token-picker",
+          "b": "textarea.ce-wording-text"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs 404 and are ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The content editor failed to open",
+          "selector": ".ce-open-error"
+        },
+        {
+          "kind": "text",
+          "label": "The status line shows a server or save error",
+          "selector": ".ce-status",
+          "matches": "Not valid JSON|cannot be edited|npm run play|Could not"
+        }
+      ]
+    }
+  ]
+}

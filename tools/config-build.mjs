@@ -53,6 +53,7 @@ export const TOKEN_GROUPS = ['type', 'layer', 'motion', 'touch', 'color'];
 export const FOOTER_ACTIONS = ['back', 'skipSpeech', 'continue'];
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const REF = /^\$([A-Za-z_][A-Za-z0-9_]*)$/;
+const NOTE_KEY = '$note';
 const maxTimerDelayMs = 2_147_483_647;
 const interactionConfigContracts = new Map([
   ['ui/presentation/armamentRadial.json', {
@@ -247,6 +248,12 @@ export function compileEntries(entries, { requireInteractionConfigs = false } = 
       }
       const out = {};
       for (const k of keys) {
+        // `$note` is the author's note on its object (CODE-STYLE.md); it never reaches the game.
+        if (k === NOTE_KEY)
+        {
+          if (typeof value[k] !== 'string') misuse(file, `${path}.${k}`, `"${NOTE_KEY}" must be a string`);
+          continue;
+        }
         if (k.includes('$')) misuse(file, `${path}.${k}`, `key "${k}" misuses "$" — "$" marks a variable reference in a string value, never a key`);
         out[k] = resolveValue(value[k], scope, file, `${path}.${k}`, trail, count);
       }
@@ -309,7 +316,10 @@ export function compileEntries(entries, { requireInteractionConfigs = false } = 
   // The token groups are plain data: copied through as written.
   if (tokenFiles[0]) {
     for (const group of TOKEN_GROUPS) {
-      if (group in tokenFiles[0].data) config.tokens[group] = JSON.parse(JSON.stringify(tokenFiles[0].data[group]));
+      if (group in tokenFiles[0].data)
+      {
+        config.tokens[group] = withoutNotes(tokenFiles[0].data[group]);
+      }
     }
   }
   // Audit pass: every declared variable resolves (unknowns and cycles inside
@@ -341,7 +351,7 @@ const isNameKey = (k) => /^[a-z][A-Za-z0-9]*$/.test(k);
  *   type.minimum        { bodyPx, captionPx, textPx }
  *   layer.<name>        integer z-index, strictly increasing in the order written
  *   motion.<name>       non-negative integer milliseconds
- *   touch.<name>        { px?, css?, home? }   (px may be left out only when homed)
+ *   touch.<name>        { px?, css?, home?, $note? }   (px may be left out only when homed)
  *
  *   color.palette       { <camelName>: colour }   hex, rgb(), rgba(), hsl(), hsla() or var(--other)
  *   color.notes         { <paletteName>: text }   a note per palette colour (a CSS comment)
@@ -352,6 +362,14 @@ const isNameKey = (k) => /^[a-z][A-Za-z0-9]*$/.test(k);
  * is already declared in that stylesheet (one home per fact), so the generated
  * stylesheet does not declare it again.
  */
+
+/** A deep copy of a token group without the authors' `$note` keys, which never ship. */
+function withoutNotes(value)
+{
+  const text = JSON.stringify(value, (key, child) => (key === NOTE_KEY ? undefined : child));
+  return JSON.parse(text);
+}
+
 export function tokenGroupProblems(rel, data) {
   const out = [];
   const at = (path) => `${CONFIG_DIR}/${rel}: ${path}`;
@@ -425,7 +443,11 @@ export function tokenGroupProblems(rel, data) {
     });
   }
   if ('touch' in data) {
-    named(data.touch, 'touch', (k, v, path) => { entry(v, path, [], { pxOptionalWhenHomed: true }); });
+    named(data.touch, 'touch', (k, v, path) =>
+    {
+      if (!entry(v, path, [NOTE_KEY], { pxOptionalWhenHomed: true })) return;
+      if (NOTE_KEY in v && typeof v[NOTE_KEY] !== 'string') out.push(at(`${path}.${NOTE_KEY} must be text`));
+    });
   }
   if ('color' in data) colorProblems(data.color, at, only, out);
   return out;

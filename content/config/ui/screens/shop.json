@@ -6,7 +6,14 @@
     "offersFraction": 0.5,
     "detailMinRem": 22,
     "wideMinRem": 60,
-    "detailMaxFraction": 0.5
+    "detailMaxFraction": 0.5,
+    "merchantRows": {
+      "$note": "Merchant offer rows: each row is sized so this many fill the tallest frame the screen allows; fewer offers shrink the frame instead of leaving a gap. Gap and padding match the shelf CSS; minHeightPx is the floor before UI zoom.",
+      "visibleRows": 5,
+      "gapPx": 6,
+      "shelfPaddingPx": 4,
+      "minHeightPx": 72
+    }
   },
   "positioning": { "gapRem": 1 },
   "components": { "bookOffers": {

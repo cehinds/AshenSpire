@@ -6,7 +6,6 @@ const METHOD_KEY = 'method';
 const FEATURE_PARAM_TYPE = 'featureId';
 const ENTITY_PARAM_TYPE = 'entity';
 const OWN_FEATURE_TOKEN = 'feature';
-const DEFAULT_SENTENCE_JOIN = ', then ';
 
 function featureName(catalog, featureId)
 {
@@ -48,7 +47,7 @@ export function StepSentence(catalog, feature, step)
 export function RuleSentences(catalog, feature)
 {
     const words = catalog.parent.mechanicFolders ?? {};
-    const join = words.sentenceJoin ?? DEFAULT_SENTENCE_JOIN;
+    const join = words.sentenceJoin;
     return (feature.rules ?? []).map(rule =>
     {
         const sentences = (rule.do ?? []).map(step => StepSentence(catalog, feature, step));

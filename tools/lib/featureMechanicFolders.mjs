@@ -18,7 +18,6 @@ const FILE_NAMES = Object.freeze({
 });
 const MANIFEST_FILE = 'mechanic.json';
 const LINE_BREAK = '\n';
-const SECTION_BREAK = '\n\n';
 
 function json(value)
 {
@@ -89,28 +88,29 @@ function fieldLabel(feature, path)
 
 function guideOf(catalog, feature, slug, sourceFile)
 {
+    // Six lines at most: heading, purpose, rules, values and where to edit it.
     const words = catalog.parent.mechanicFolders;
-    const rules = RuleSentences(catalog, feature).map(line => `- ${line}`);
+    const rules = RuleSentences(catalog, feature).join(words.ruleJoin);
     const values = Object.entries(feature.values ?? {}).map(([name, value]) =>
     {
-        return FillTemplate(words.valueLine, {
+        return FillTemplate(words.valueItem, {
             label: fieldLabel(feature, `values.${name}`),
             value,
         });
     });
-    const sections = [
+    const lines = [
         FillTemplate(words.guideHeading, {
             name: feature.name,
             slug,
         }),
         feature[NOTE_KEY],
-        [words.rulesHeading, ...rules].join(LINE_BREAK),
+        FillTemplate(words.rulesLine, { rules }),
         ...(values.length
-            ? [[words.valuesHeading, ...values].join(LINE_BREAK)]
+            ? [FillTemplate(words.valuesLine, { values: values.join(words.listJoin) })]
             : []),
         FillTemplate(words.sourceLine, { file: sourceFile }),
     ];
-    return `${sections.join(SECTION_BREAK)}\n`;
+    return `${lines.join(LINE_BREAK)}\n`;
 }
 
 function filesOf(catalog, feature, slug, sourceFile)

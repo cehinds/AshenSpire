@@ -30,6 +30,8 @@ import { mountDeckEditor } from './../ui/screens/deckEditor.js';
 import { OpenSiteRecord, markRestLeft } from './../model/restRevisit.js';
 import { FillRankUpCandidateSlots } from './rankUpShotPose.js';
 
+const TREASURE_REWARD_SOURCE = 'treasure';
+
 export function createShotStates(ctx) {
   const {
     saves, shotParams, bootStorage, app,
@@ -481,6 +483,15 @@ export function createShotStates(ctx) {
         const offerId = StartCardCopyOffer(ctx.getRegistries(), run);
         run.gameProfilePendingReward = { offerId, source: 'copy', after: 'map', levelOffers: 0, rankUpsOffered: true };
         persist(); return showGameProfileReward();
+      }
+      // `?shotSource=treasure` opens the treasure node's own reward door, as main.js enterNode does.
+      if (shotParams.get('shotSource') === TREASURE_REWARD_SOURCE)
+      {
+        return beginGameProfileReward(
+          {
+            source: TREASURE_REWARD_SOURCE,
+            after: 'map',
+          });
       }
       const shotTake = Math.floor(Number(shotParams.get('shotTake')));
       const victory = shotParams.get('shotVictory') === 'points';

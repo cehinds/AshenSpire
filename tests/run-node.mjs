@@ -5,7 +5,7 @@
 //   --no-selftests --no-discovered   engine and tool verdicts
 //   --discovered-only --shard i/n   deterministic shards of discovered tests
 //   --no-slow | --slow-only          with --discovered-only: leave out, or run
-//                                    only, SLOW_DISCOVERED (run-node-lanes.mjs)
+//                                    only, runner.lanes.slow (tests/registry.json)
 //   --selftests-only --selftest-group link|other   exhaustive corpus groups
 // Selftests that write mutants must run in a separate checkout from tree gates.
 // tools/gatelist.mjs and tools/testnumbers.mjs still read this invocation list.
@@ -14,7 +14,15 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { runTests } from './engine.test.js';
 import { loadRunNodeFixtures } from './helpers/run-node-fixtures.mjs';
-import { DisabledNames, RegistryPlan, SwitchedOffCount } from './helpers/test-registry.mjs';
+import {
+  DisabledNames,
+  IsTestFile,
+  RegistryPlan,
+  RunnerSettings,
+  SwitchedOffCount,
+  WalksDirectory,
+} from './helpers/test-registry.mjs';
+import { LoadRegistry } from './helpers/test-registry-file.mjs';
 import { parseRunNodeOptions, discoveryShardFiles, discoverySpeedFiles, SLOW_DISCOVERED, ISOLATED_TIMING_DISCOVERED, discoveryExecutionBatches, runDiscoveryBatches, selftestInGroup, shardSummaryCounts } from './run-node-lanes.mjs';
 
 let options;
@@ -32,16 +40,12 @@ const DISCOVER = options.discovered;
 // run-save files) are loaded here, not inside engine.test.js, so the browser
 // harness stays fs-free; tests/helpers/run-node-fixtures.mjs says why.
 const fixtures = await loadRunNodeFixtures();
-// tests/registry.json switches tests on and off; without it (a bare checkout) every test runs.
+// tests/registry.json switches tests on and off and holds the runner settings; it must exist.
 const ENGINE_SUITE = 'tests/engine.test.js';
-const registry = await (async () =>
-{
-  const { readFileSync, existsSync } = await import('node:fs');
-  const registryPath = fileURLToPath(new URL('./registry.json', import.meta.url));
-  return existsSync(registryPath)
-    ? JSON.parse(readFileSync(registryPath, 'utf8'))
-    : null;
-})();
+const WINDOWS_PLATFORM = 'win32';
+const MS_PER_MINUTE = 60 * 1000;
+const registry = LoadRegistry();
+const runnerSettings = RunnerSettings(registry);
 const { artManifest } = fixtures;
 if (!artManifest) console.warn('  (no art manifest — test 33 will skip; run tools/equipment-blender.py)');
 
@@ -70,29 +74,33 @@ let zoomPassed = 0; // counted, because "35 passed" over 37 printed lines is the
 // a hand-typed array, and eighteen files under tests/ alone had been written,
 // committed and never once run by it or by any workflow; four of them had gone
 // red unseen. A new test file is now in the run the moment it exists. A file
-// that must not be spawned here is named in NOT_SPAWNED with its reason, and an
-// entry whose file has gone is itself a failure, so the list cannot rot quietly.
+// that must not be spawned here is in tests/registry.json runner.lanes.elsewhere with its
+// reason, and an entry whose file has gone is itself a failure, so the list cannot rot quietly.
 if (DISCOVER) {
   const { spawnSync } = await import('node:child_process');
   const { readdirSync, existsSync } = await import('node:fs');
   const { join, relative, sep } = await import('node:path');
   const { fileURLToPath } = await import('node:url');
   const root = fileURLToPath(new URL('..', import.meta.url));
-  // Generated output and third-party trees hold no tests of ours. Dot-directories
-  // are skipped except .github, so a workflow helper's own test is found too.
-  const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', 'scratch']);
-  const NOT_SPAWNED = new Map([
-    ['tests/confirmation-modal.test.mjs', 'exports runConfirmationModalContract(); check 76 below calls it'],
-    ['tests/card-removal-flick.test.mjs', 'exports runCardRemovalFlickTests(); called below'],
-    ['tools/bundle.test.mjs', 'runs the real bundler against temporary checkouts for several minutes; ci.yml runs it as its own job, `parse-gate`'],
-  ]);
+  // Generated output, third-party trees and dot-directories hold no tests of ours, except the
+  // kept dot-directories (.github), so a workflow helper's own test is found too.
+  const { discovery } = runnerSettings;
+  const NOT_SPAWNED = runnerSettings.lanes.elsewhere;
   const found = [];
-  const walk = (dir) => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (entry.isDirectory()) {
-        if (SKIP_DIRS.has(entry.name) || (entry.name.startsWith('.') && entry.name !== '.github')) continue;
+  const walk = (dir) =>
+  {
+    for (const entry of readdirSync(dir, { withFileTypes: true }))
+    {
+      if (entry.isDirectory())
+      {
+        if (!WalksDirectory(discovery, entry.name))
+        {
+          continue;
+        }
         walk(join(dir, entry.name));
-      } else if (entry.name.endsWith('.test.mjs')) {
+      }
+      else if (IsTestFile(discovery, entry.name))
+      {
         found.push(relative(root, join(dir, entry.name)).split(sep).join('/'));
       }
     }
@@ -116,10 +124,13 @@ if (DISCOVER) {
   // Simulation files spawn their own CPU-heavy processes. Bound Windows file
   // workers so concurrent local builds do not starve those existing deadlines;
   // discovery, assertions and subprocess timeouts remain unchanged.
-  const workerArgs = process.platform === 'win32' ? ['--test-concurrency=4'] : [];
+  const workerArgs = process.platform === WINDOWS_PLATFORM
+    ? [`--test-concurrency=${runnerSettings.windowsTestConcurrency}`]
+    : [];
   // A shard that hangs would otherwise be cut by the CI job's timeout with no output at all
   // (spawnSync buffers it). Stop it first and print what it wrote, so the hung test is named.
-  const SHARD_LIMIT_MS = 15 * 60 * 1000;
+  const limitMinutes = runnerSettings.shardLimitMinutes;
+  const SHARD_LIMIT_MS = limitMinutes * MS_PER_MINUTE;
   const plan = RegistryPlan(files, registry, discoveryExecutionBatches, ISOLATED_TIMING_DISCOVERED);
   for (const off of plan.switchedOff) console.log(`SKIP  ${off.file} — switched off in tests/registry.json${off.reason ? `: ${off.reason}` : ''}`);
   const partlyOff = SwitchedOffCount(registry, plan.partial);
@@ -130,19 +141,38 @@ if (DISCOVER) {
     const skipArgs = plan.skipArgs.get(batch) ?? [];
     return spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...workerArgs, ...skipArgs, ...batch], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, timeout: remaining });
   } }) : { results: [], out: '', timedOut: false, ok: true };
-  if (result.timedOut) console.log(`run-node: the test run passed ${SHARD_LIMIT_MS / 60000} minutes and was stopped; its output so far follows, and the last test named is where it hung.`);
+  if (result.timedOut)
+  {
+    console.log(`run-node: the test run passed ${limitMinutes} minutes and was stopped; `
+      + 'its output so far follows, and the last test named is where it hung.');
+  }
   const out = result.out;
   const ok = result.ok && !stale.length && !staleIsolated.length;
   if (!ok) {
     console.log(out || result.results.map(batch => String(batch.error || '')).join('\n'));
-    for (const file of stale) console.log(`  NOT_SPAWNED names ${file}, which no longer exists — remove the entry`);
-    for (const file of staleIsolated) console.log(`  ISOLATED_TIMING_DISCOVERED names ${file}, which is no longer discovered — remove the entry`);
+    for (const file of stale)
+    {
+      console.log(`  runner.lanes.elsewhere in tests/registry.json names ${file}, `
+        + 'which no longer exists — remove the entry');
+    }
+    for (const file of staleIsolated)
+    {
+      console.log(`  runner.lanes.isolatedTiming in tests/registry.json names ${file}, `
+        + 'which is no longer discovered — remove the entry');
+    }
   }
   const counts = batches.length
-    ? shardSummaryCounts({ out, timedOut: result.timedOut, limitMinutes: SHARD_LIMIT_MS / 60000, files: files.length - plan.switchedOff.length, expectedSummaries: batches.length })
+    ? shardSummaryCounts({
+      out,
+      timedOut: result.timedOut,
+      limitMinutes,
+      files: files.length - plan.switchedOff.length,
+      expectedSummaries: batches.length,
+    })
     : '0 files run';
   console.log(`${ok ? 'PASS' : 'FAIL'}  every discovered test file passes — ${counts}` +
-    ` (${NOT_SPAWNED.size} run elsewhere, each with its reason in NOT_SPAWNED)` +
+    ` (${NOT_SPAWNED.size} run elsewhere, each with its reason in tests/registry.json`
+      + ' runner.lanes.elsewhere)' +
     (plan.switchedOff.length ? ` (${plan.switchedOff.length} files switched off in tests/registry.json)` : '') +
     (options.slow === 'exclude' ? ` (${SLOW_DISCOVERED.size} slow files left to --slow-only)` : options.slow === 'only' ? ' [slow files only]' : '') +
     (options.shard ? ` [shard ${options.shard.index}/${options.shard.count}]` : ''));

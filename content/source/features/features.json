@@ -25,11 +25,13 @@
     "featureSlug": "feature.{id}",
     "ruleLine": "{event}: {sentences}.",
     "sentenceJoin": ", then ",
-    "valueLine": "- {label}: {value}",
+    "valueItem": "{label} {value}",
+    "listJoin": "; ",
+    "ruleJoin": " ",
     "guideHeading": "# {name} (`{slug}`)",
-    "rulesHeading": "## Rules",
-    "valuesHeading": "## Values",
-    "sourceLine": "Edit `{file}` (or Score Studio, Game content, Mechanics). This folder is generated."
+    "rulesLine": "- Rules: {rules}",
+    "valuesLine": "- Values: {values}",
+    "sourceLine": "- Edit `{file}` (or Score Studio, Game content, Mechanics). This folder is generated."
   },
   "switches": {
     "$note": "A feature with the profile part carries its switch into the game profile, so each fight's profile decides; the others are switched at build time.",

@@ -1,0 +1,153 @@
+{
+  "request": "Add a Balance impact panel to Score Studio's Game content editor: when a card, enemy or relic value changes (before saving), show how Combat Power and difficulty move, old vs new CP per affected card and per enemy, plus a short list of cards that cross a tier boundary. Run it in a worker so typing stays smooth.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "no edit yet",
+      "url": "/tools/score-studio/index.html",
+      "ready": "#menu-view",
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Panel says nothing changed yet",
+          "selector": ".ce-impact-summary",
+          "includes": "No CP or difficulty change yet."
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A changed-row table shows before any edit",
+          "selector": ".ce-impact-group"
+        }
+      ]
+    },
+    {
+      "name": "enemy card damage raised",
+      "url": "/tools/score-studio/index.html",
+      "ready": "#menu-view",
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "enemyCards"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-row input[aria-label=\"Amount\"]",
+            "text": "60"
+          }
+        },
+        {
+          "wait": {
+            "ms": 6000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Summary counts changed rows and tier crossings",
+          "selector": ".ce-impact-summary",
+          "matches": "Balance impact: [0-9]+ changed, [0-9]+ cross a tier"
+        },
+        {
+          "kind": "text",
+          "label": "An Enemies table lists enemies that play the card",
+          "selector": ".ce-impact-group-title",
+          "includes": "Enemies"
+        },
+        {
+          "kind": "text",
+          "label": "The edited enemy card crossing is listed",
+          "selector": ".ce-impact-crossings",
+          "includes": "Enemy cards"
+        },
+        {
+          "kind": "count",
+          "label": "At least two values show a rise",
+          "selector": ".ce-impact-delta.is-up",
+          "min": 2
+        },
+        {
+          "kind": "within",
+          "label": "Summary sits inside the form pane",
+          "selector": ".ce-impact-summary",
+          "container": ".ce-form-pane"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Scoring failed",
+          "selector": ".ce-impact-summary",
+          "includes": "stopped"
+        },
+        {
+          "kind": "text",
+          "label": "Panel still says nothing changed",
+          "selector": ".ce-impact-summary",
+          "includes": "No CP or difficulty change yet."
+        }
+      ]
+    }
+  ]
+}

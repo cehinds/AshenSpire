@@ -220,3 +220,23 @@ test('a placeholder key that the part also sets is refused', () =>
     };
     assert.throws(() => ProjectFeatureParts(placeholder, loaded.catalog), /placeholderClash/);
 });
+
+test('a derived value can use an earlier derived value', () =>
+{
+    const built = BuildFeatureCatalog(catalogInput(feature =>
+    {
+        if (feature.id === 'ward')
+        {
+            feature.derived.doubleDecayHp = {
+                f: 'mul',
+                args: [
+                    '{derived.decayHp}',
+                    2,
+                ],
+            };
+        }
+        return feature;
+    }));
+    const ward = built.catalog.features.ward;
+    assert.equal(ward.derived.doubleDecayHp, ward.derived.decayHp * 2);
+});
