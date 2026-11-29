@@ -204,8 +204,16 @@ export function rebalanceMechanicalChanges(before = [], after = [])
 {
     const labels = effectLabels();
     const none = StudioText('rebalance.diff.none');
-    const display = value =>
-        value === undefined ? none : typeof value === 'object' ? JSON.stringify(value) : value;
+    const display = (value) =>
+    {
+        if (value === undefined)
+        {
+            return none;
+        }
+        return typeof value === 'object'
+            ? JSON.stringify(value)
+            : value;
+    };
     const lines = [];
     for (let i = 0; i < Math.max(before.length, after.length); i++)
     {

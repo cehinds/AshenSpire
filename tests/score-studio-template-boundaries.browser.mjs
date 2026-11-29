@@ -13,7 +13,8 @@ try {
     const response = await route.fetch(), source = await response.text();
     const entry = /export function initFocusedRebalanceUi\(ctx\)\s*\{/;
     assert.match(source, entry);
-    await route.fulfill({ response, body: source.replace(entry, opening => `${opening} globalThis.__boundaryContext = ctx;`) });
+    const withContext = (opening) => `${opening} globalThis.__boundaryContext = ctx;`;
+    await route.fulfill({ response, body: source.replace(entry, withContext) });
   });
   await page.goto(`${server.url}tools/score-studio/`); await page.waitForSelector('.studio-card-tile');
   await page.evaluate(() => {
