@@ -40,11 +40,12 @@ export class WordingTable
     {
         this.table = table;
         this.config = config;
-        const column = (name) => columnIndex(
-            table.columns,
-            name,
-            config.text.noColumn,
-        );
+        const column = (name) =>
+            columnIndex(
+                table.columns,
+                name,
+                config.text.noColumn,
+            );
         this.idColumn = column(config.columns.id);
         this.extendsColumn = column(config.columns.extends);
         const formEntries = config.forms.map((form) => [form.column, column(form.column)]);
@@ -137,19 +138,23 @@ export class WordingTable
                 continue;
             }
             const missing = tokensOf(form).filter((token) => !calls.always.includes(token));
-            flags.push(...missing.map((token) => flag(
-                MISSING_FLAG,
-                form,
-                token,
-            )));
+            flags.push(...missing.map((token) =>
+                flag(
+                    MISSING_FLAG,
+                    form,
+                    token,
+                )
+            ));
             const notUsed = calls.tokens.filter((token) => !usedAnywhere.includes(token));
             notUsed.forEach((token) => unused.add(token));
         }
-        flags.push(...[...unused].map((token) => flag(
-            UNUSED_FLAG,
-            '',
-            token,
-        )));
+        flags.push(...[...unused].map((token) =>
+            flag(
+                UNUSED_FLAG,
+                '',
+                token,
+            )
+        ));
         return flags;
     }
 }

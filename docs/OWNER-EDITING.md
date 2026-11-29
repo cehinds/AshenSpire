@@ -97,6 +97,25 @@ FAIL games/ashenspire/packs/core/cards.json: core.backstep (Backstep) has 2 draw
 - `weight`: Combat Power per drawback (negative lowers it), for example `-5`.
 - `multiplier`: `true` to make each drawback scale the card's positive score instead, for example `-0.1` is 10% less per drawback.
 
+## Switch tests on or off
+
+`tests/registry.json` lists every test file and every test inside it.
+
+- Switch one test off: set it to `false` under its file's `tests`, and add a line to `reasons`:
+
+  ```json
+  "tests": { "Defend authors 0 Block": false },
+  "reasons": { "Defend authors 0 Block": "Old number; Defend changed." }
+  ```
+
+- Switch a whole file off: set its `"on"` to `false` and add `"reason"`.
+- Switch a whole category off: in `categories`, add `"on": false` and `"reason"` to it.
+- Move a file to another category: add its path to that category's `files`.
+- A file whose tests are all off does not run. Every skipped test prints as `SKIP` with its reason.
+- Added, renamed or removed a test? Run `npm run tests:registry`. Your switches are kept.
+  - Until you do, new tests still run (on). `npm run check -- --full` fails only if a switched-off test was renamed or removed.
+- The planned data-driven tests are listed in `docs/DATA-DRIVEN-TESTS.md`.
+
 ## When something goes wrong
 
 | You see | Do this |

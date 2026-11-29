@@ -5,7 +5,12 @@ import { CodecFor } from './fileCodecs.js';
 export class OpenFileStore
 {
     /** `api` is a ContentApi; `indent` is the JSON indent; `onChange` runs after any change. */
-    constructor(path, api, indent, onChange)
+    constructor(
+        path,
+        api,
+        indent,
+        onChange,
+    )
     {
         this.path = path;
         this.api = api;
@@ -70,7 +75,11 @@ export class OpenFileStore
     }
 
     /** Applies `text` read from disk only if nothing was edited since `revision` was taken. */
-    ApplyRead(text, revision, onlyWhenChanged = true)
+    ApplyRead(
+        text,
+        revision,
+        onlyWhenChanged = true,
+    )
     {
         const unchanged = onlyWhenChanged && text === this.text;
         if (this.editRevision !== revision || unchanged)
@@ -97,14 +106,19 @@ export class OpenFileStore
     async Revert()
     {
         const revision = this.editRevision;
-        return this.ApplyRead(await this.api.ReadFile(this.path), revision, false);
+        return this.ApplyRead(
+            await this.api.ReadFile(this.path),
+            revision,
+            false,
+        );
     }
 
     /** Queues a save; each runs after the previous one and sends the newest value and base text. */
     Save()
     {
         const run = this.saving.then(() => this.SaveNow());
-        this.saving = run.catch(() => {});
+        this.saving = run.catch(() =>
+        {});
         return run;
     }
 
@@ -124,7 +138,11 @@ export class OpenFileStore
         );
         try
         {
-            await this.api.SaveFile(this.path, text, this.text);
+            await this.api.SaveFile(
+                this.path,
+                text,
+                this.text,
+            );
         }
         catch (error)
         {
@@ -132,7 +150,11 @@ export class OpenFileStore
             {
                 throw error;
             }
-            this.ApplyRead(await this.api.ReadFile(this.path), revision, false);
+            this.ApplyRead(
+                await this.api.ReadFile(this.path),
+                revision,
+                false,
+            );
             return { saved: false, refused: error.message };
         }
         this.text = text;

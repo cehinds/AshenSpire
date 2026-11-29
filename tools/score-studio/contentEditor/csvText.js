@@ -59,6 +59,29 @@ function closeCell(
     state.start = end + 1;
 }
 
+function readPlain(
+    state,
+    text,
+    character,
+)
+{
+    if (character === QUOTE)
+    {
+        state.quoted = true;
+        return;
+    }
+    if (character === SEPARATOR)
+    {
+        closeCell(
+            state,
+            text,
+            state.index,
+        );
+        return;
+    }
+    state.value += character;
+}
+
 // Each cell keeps its raw text, so an unedited cell is written back exactly as it was read.
 function splitCells(text)
 {
@@ -81,21 +104,11 @@ function splitCells(text)
             );
             continue;
         }
-        if (character === QUOTE)
-        {
-            state.quoted = true;
-            continue;
-        }
-        if (character === SEPARATOR)
-        {
-            closeCell(
-                state,
-                text,
-                state.index,
-            );
-            continue;
-        }
-        state.value += character;
+        readPlain(
+            state,
+            text,
+            character,
+        );
     }
     closeCell(
         state,

@@ -37,13 +37,31 @@ export class WordingForm
     // The head and body to put in the form pane.
     Elements()
     {
+        const fields = this.blocks.map((block) => block.field);
+        const body = El(
+            'div',
+            { className: `${this.ui.classes.formBody} ${this.classes.form}` },
+            [
+                ...fields,
+                this.CodeField(),
+            ],
+        );
+        this.Refresh();
+        return [
+            this.Head(),
+            body,
+        ];
+    }
+
+    Head()
+    {
         const { classes } = this.ui;
         const { table, id } = this.view;
         const parent = table.Parent(id);
         const extendsNote = parent
             ? FillTemplate(this.text.extends, { parent })
             : '';
-        const head = El(
+        return El(
             'div',
             { className: classes.formHead },
             [
@@ -57,9 +75,13 @@ export class WordingForm
                 }),
             ],
         );
-        const codeField = El(
+    }
+
+    CodeField()
+    {
+        return El(
             'div',
-            { className: classes.field },
+            { className: this.ui.classes.field },
             [
                 El('span', {
                     className: this.classes.formLabel,
@@ -68,23 +90,9 @@ export class WordingForm
                 this.code,
             ],
         );
-        const fields = this.blocks.map((block) => block.field);
-        const body = El(
-            'div',
-            { className: `${classes.formBody} ${this.classes.form}` },
-            [
-                ...fields,
-                codeField,
-            ],
-        );
-        this.Refresh();
-        return [
-            head,
-            body,
-        ];
     }
 
-    Block(form)
+    TextBox(form)
     {
         const { table, id } = this.view;
         const box = El('textarea', {
@@ -99,6 +107,12 @@ export class WordingForm
             },
         });
         box.value = table.Cell(id, form.column);
+        return box;
+    }
+
+    Block(form)
+    {
+        const box = this.TextBox(form);
         const notes = El('div');
         const line = El(
             'div',
@@ -160,26 +174,36 @@ export class WordingForm
         }
         if (own !== base.Cell(id, form.column))
         {
-            const broken = LintCopy(
-                own,
-                form.column,
-                this.config.lint,
-            );
-            notes.push(...broken.map((message) => note(this.classes.lint, message)));
+            notes.push(...this.LintNotes(form, own));
         }
+        notes.push(...this.MissingNotes(form, flags));
+        return notes.filter(Boolean);
+    }
+
+    LintNotes(form, own)
+    {
+        const broken = LintCopy(
+            own,
+            form.column,
+            this.config.lint,
+        );
+        return broken.map((message) => note(this.classes.lint, message));
+    }
+
+    MissingNotes(form, flags)
+    {
         const missing = flags.filter((flag) =>
         {
             return flag.kind === WORDING_FLAGS.missing && flag.form === form.column;
         });
-        const problem = this.classes.problem;
-        const missingText = this.text.missingToken;
-        notes.push(...missing.map((flag) => this.FlagNote(
-            missingText,
-            problem,
-            flag,
-            form,
-        )));
-        return notes.filter(Boolean);
+        return missing.map((flag) =>
+            this.FlagNote(
+                this.text.missingToken,
+                this.classes.problem,
+                flag,
+                form,
+            )
+        );
     }
 
     // Where a blank cell's words come from, or that the form does not exist.
@@ -257,11 +281,13 @@ export class WordingForm
         }
         const unused = flags.filter((flag) => flag.kind === WORDING_FLAGS.unused);
         const unusedText = this.text.unusedToken;
-        notes.push(...unused.map((flag) => this.FlagNote(
-            unusedText,
-            this.classes.lint,
-            flag,
-        )));
+        notes.push(...unused.map((flag) =>
+            this.FlagNote(
+                unusedText,
+                this.classes.lint,
+                flag,
+            )
+        ));
         return notes;
     }
 

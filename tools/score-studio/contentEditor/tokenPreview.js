@@ -61,7 +61,11 @@ export function RenderTokenPreview(text, options)
         classes,
         noSampleText,
     } = options;
-    const children = PreviewParts(text, samples, pattern).map((part) =>
+    const children = PreviewParts(
+        text,
+        samples,
+        pattern,
+    ).map((part) =>
     {
         if (!part.token)
         {

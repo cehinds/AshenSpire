@@ -96,7 +96,13 @@ export function ScanStringCalls(text, calls)
     const sites = [];
     for (const match of text.matchAll(pattern))
     {
-        const [whole, callName, , id, ending] = match;
+        const [
+            whole,
+            callName,
+            ,
+            id,
+            ending,
+        ] = match;
         const afterId = match.index + whole.length;
         const passed = passedTokens(
             text,

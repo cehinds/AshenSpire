@@ -17,7 +17,12 @@ async function fetchConfig(fileName)
 function loadStylesheet(fileName)
 {
     const href = new URL(`./${fileName}`, import.meta.url).href;
-    document.head.append(El('link', { attributes: { rel: STYLESHEET_REL, href } }));
+    document.head.append(El('link', {
+        attributes: {
+            rel: STYLESHEET_REL,
+            href,
+        },
+    }));
 }
 
 export class WordingSection
@@ -132,10 +137,12 @@ export class WordingSection
     {
         const base = this.BaseTable();
         const forms = this.wording.forms.map((form) => form.column);
-        return new Set(this.table.Ids().filter((id) =>
-        {
-            return forms.some((form) => this.table.Cell(id, form) !== base.Cell(id, form));
-        }));
+        return new Set(
+            this.table.Ids().filter((id) =>
+            {
+                return forms.some((form) => this.table.Cell(id, form) !== base.Cell(id, form));
+            }),
+        );
     }
 
     RenderList()
@@ -185,7 +192,11 @@ export class WordingSection
 
     Edit(form, text)
     {
-        this.table.SetCell(this.selectedId, form, text);
+        this.table.SetCell(
+            this.selectedId,
+            form,
+            text,
+        );
         this.store.MarkChanged(this.section.file);
         this.flagged = this.FlaggedIds();
         this.form.Refresh();
