@@ -17,12 +17,19 @@ import {
     FeatureCoreStatusParts,
     TurnStartStackLosses,
 } from '../src/model/features/featureValues.js';
+import { contentBundle } from '../src/content/index.js';
+import { createRegistries } from '../src/model/registries.js';
+import { decayAtTurnStart } from '../src/engine/statuses.js';
+import { statusLifecycleText } from '../src/ui/statusLifecycle.js';
 
 const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
 const MECHANICS_DIR = fileURLToPath(new URL('../engine/mechanics/', import.meta.url));
 const MODIFIER_FAMILY = 'modifiers';
 const PORTABLE = 'portable';
 const CORE_EXPANSION_VERSION = 2;
+const SHARED_DECAY_AMOUNT = 2;
+const EXTRA_STACKS = 2;
+const FIRST_TURN = 1;
 const loaded = LoadFeatureCatalog(SOURCE_DIR);
 const catalog = loaded.catalog;
 
@@ -158,4 +165,73 @@ test('Core wording in a fight follows the coreStatus parts', () =>
     assert.equal(weak.description, weak.tooltip);
     assert.equal(strength.tooltip, rowOf('strength').tooltip);
     assert.equal(strength.description, undefined);
+});
+
+// A Core fight holding one entity, enough for the owner's turn-start loss.
+function turnStartFight(statuses)
+{
+    const ctx = {
+        combatExpansionVersion: CORE_EXPANSION_VERSION,
+        fixCoreRules: structuredClone(fixCoreMechanics),
+        registries: createRegistries(contentBundle),
+        turn: FIRST_TURN,
+        emit()
+        {
+        },
+        enqueue()
+        {
+        },
+    };
+    const entity = {
+        id: 'owner',
+        kind: 'player',
+        alive: true,
+        statuses,
+    };
+    decayAtTurnStart(ctx, entity);
+    return entity.statuses;
+}
+
+test('Precision loses the stacks its own feature value names, and play takes that many', () =>
+{
+    const loss = TurnStartStackLosses(catalog).get('precision');
+    assert.equal(loss, catalog.features.precision.values.turnStartLoss);
+    assert.equal(TurnStartStackLosses().get('precision'), loss);
+    const statuses = turnStartFight({
+        precision: {
+            stacks: loss + EXTRA_STACKS,
+        },
+    });
+    assert.equal(statuses.precision.stacks, EXTRA_STACKS);
+});
+
+test('Persistent stacks stay through the turn-start loss of any status', () =>
+{
+    const statuses = turnStartFight({
+        precision: {
+            stacks: EXTRA_STACKS + 1,
+            persistentStacks: EXTRA_STACKS,
+        },
+        weak: {
+            stacks: EXTRA_STACKS,
+            persistentStacks: EXTRA_STACKS,
+        },
+    });
+    assert.equal(statuses.precision.stacks, EXTRA_STACKS);
+    assert.equal(statuses.weak.stacks, EXTRA_STACKS);
+});
+
+test('the lifecycle wording names each status loss, not the shared decay amount', () =>
+{
+    const rules = structuredClone(fixCoreMechanics);
+    rules.statuses.decayAmount = SHARED_DECAY_AMOUNT;
+    const context = {
+        combatExpansionVersion: CORE_EXPANSION_VERSION,
+        fixCoreRules: rules,
+    };
+    const weak = createRegistries(contentBundle).statuses.get('weak');
+    const text = statusLifecycleText(weak, context);
+    const loss = TurnStartStackLosses(catalog).get('weak');
+    assert.match(text, new RegExp(`decreases by ${loss} at the start`));
+    assert.doesNotMatch(text, new RegExp(`decreases by ${SHARED_DECAY_AMOUNT} at the start`));
 });
