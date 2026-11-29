@@ -9,11 +9,7 @@ import {
 import { createRegistries } from '../model/registries.js';
 import { retiredProfileReason } from '../model/retiredProfile.js';
 import { validateContent } from '../model/validate.js';
-import {
-    REPIN_REFUSED_STATE,
-    createMemoryStorage,
-    createSaveManager,
-} from './save.js';
+import { REPIN_REFUSED_STATE, createMemoryStorage, createSaveManager } from './save.js';
 
 const ACCEPTED_PREVIOUS_RUNTIMES = new Set(previousRuntimes);
 
