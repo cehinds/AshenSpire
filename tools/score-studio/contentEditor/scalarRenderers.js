@@ -1,7 +1,9 @@
-// Renderers for one value: a number, or a line or block of text (dropdowns: formKit/).
+// Renderers for one value: a number, a line or block of text, or a checkbox (dropdowns: formKit/).
 import { El, TextInput } from './dom.js';
 import { FormatFieldInput, ParseFieldInput } from './fieldPaths.js';
 import { FieldRenderer, NUMBER_TYPE, TEXT_TYPE } from './fieldRenderer.js';
+
+const CHECKBOX_TYPE = 'checkbox';
 
 export class ScalarRenderer extends FieldRenderer
 {
@@ -71,5 +73,23 @@ export class TextRenderer extends ScalarRenderer
         });
         area.value = text;
         return area;
+    }
+}
+
+export class BooleanRenderer extends FieldRenderer
+{
+    Control(field, value, context)
+    {
+        const box = El('input', {
+            className: this.classes.control,
+            attributes: {
+                type: CHECKBOX_TYPE,
+            },
+            on: {
+                change: () => context.onChange(box.checked),
+            },
+        });
+        box.checked = value === true;
+        return box;
     }
 }

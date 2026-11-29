@@ -3,7 +3,11 @@ import { CardLimitsSummary } from './cardLimitsSummary.js';
 import { El } from './dom.js';
 
 /** Fills `host` with the counter and any limit sentences for `card`; words come from `ui`. */
-export function RenderCardLimits(host, card, ui)
+export function RenderCardLimits(
+    host,
+    card,
+    ui,
+)
 {
     const summary = CardLimitsSummary(card, ui);
     const counter = El('span', {

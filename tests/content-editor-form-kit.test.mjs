@@ -285,7 +285,7 @@ test('wording inserts a picked token at the cursor and previews it filled', () =
     });
 });
 
-test('a checkbox writes true or false, and an optional one drops the key when unticked', () =>
+test('a checkbox writes true or false', () =>
 {
     withDom((renderers) =>
     {
@@ -293,7 +293,6 @@ test('a checkbox writes true or false, and an optional one drops the key when un
             path: STATUS_FIELD_PATH,
             label: STATUS_FIELD_PATH,
             type: 'boolean',
-            omitEmpty: true,
         };
         const { changes, context } = kitContext(STATUS_FIELD_PATH);
         const checkbox = renderers.boolean.Control(field, true, context);
@@ -302,7 +301,7 @@ test('a checkbox writes true or false, and an optional one drops the key when un
         checkbox.checked = true;
         fire(checkbox, CHANGE_EVENT);
         assert.deepEqual(changes, [
-            undefined,
+            false,
             true,
         ]);
     });

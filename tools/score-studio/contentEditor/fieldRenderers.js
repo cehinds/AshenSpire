@@ -1,13 +1,16 @@
 // The field renderer registry and one labelled form line built from a configured field.
 import { El } from './dom.js';
 import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
-import { BooleanRenderer } from './formKit/checkboxInput.js';
 import { SelectRenderer } from './formKit/sourceSelect.js';
 import { NumberOrTokenRenderer, WordingRenderer } from './formKit/tokenInputs.js';
 import { JsonRenderer } from './jsonRenderer.js';
 import { ListRenderer, ObjectsRenderer } from './listRenderers.js';
 import { MapRenderer } from './mapRenderer.js';
-import { ScalarRenderer, TextRenderer } from './scalarRenderers.js';
+import {
+    BooleanRenderer,
+    ScalarRenderer,
+    TextRenderer,
+} from './scalarRenderers.js';
 
 const RENDERER_TYPES = {
     text: TextRenderer,

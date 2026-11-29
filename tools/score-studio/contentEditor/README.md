@@ -38,7 +38,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `tokens`: the source the picker lists; picking one inserts it at the cursor.
   - `previewFrom`: dot path in the entry the preview fills tokens from (default: the entry).
   - `preview: false` hides the preview; `strictTokens: true` marks unlisted `{tokens}` red.
-- `boolean`: a checkbox; with `omitEmpty`, unticking removes the key.
+- `boolean`: a checkbox (`scalarRenderers.js`).
 
 ### Problems on the field
 

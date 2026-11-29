@@ -169,4 +169,3 @@ body.studio-body .ce-wording { display: flex; flex-direction: column; gap: var(-
 body.studio-body .ce-token-picker { align-self: flex-start; width: auto; }
 body.studio-body .ce-preview { color: var(--st-muted); }
 body.studio-body .ce-preview-text { color: var(--st-text); }
-body.studio-body .ce-checkbox { justify-self: start; }

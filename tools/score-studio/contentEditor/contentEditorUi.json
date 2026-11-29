@@ -138,7 +138,6 @@
     "fieldTypePrefix": "ce-field-",
     "label": "ce-label",
     "control": "ce-control",
-    "checkbox": "ce-checkbox",
     "json": "ce-json",
     "key": "ce-key",
     "rows": "ce-rows",
