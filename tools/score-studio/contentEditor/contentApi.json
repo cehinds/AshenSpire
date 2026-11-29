@@ -17,7 +17,9 @@
     "games/ashenspire/packs/core/enemies",
     "content/source/features/defense",
     "content/source/features/modifiers",
-    "content/source/features/damageOverTime"
+    "content/source/features/damageOverTime",
+    "content/source/features/control",
+    "content/source/features/buildup"
   ],
   "hash": {
     "node": "sha256",
