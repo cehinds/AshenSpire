@@ -797,6 +797,12 @@
       "folder": "content/source/features/modifiers"
     },
     {
+      "id": "mechanicsDamageOverTime",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Damage over time",
+      "folder": "content/source/features/damageOverTime"
+    },
+    {
       "id": "wording",
       "kind": "wording",
       "label": "Wording",

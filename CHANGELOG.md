@@ -35,6 +35,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 ## 2026-11-29
 
 - **One cost field in Score Studio** ([#3145](https://github.com/cehinds/AshenSpire/pull/3145), `0.7.5.309`). The Content tab card form edits one SP Cost, which sets both the card's stamina cost and its cost.
+- **Damage over time statuses get feature files** ([#3138](https://github.com/cehinds/AshenSpire/pull/3138), `0.7.5.310`). Burn, Venom, both Blights and Regen each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
 - **Card costs follow Score Studio** ([#3143](https://github.com/cehinds/AshenSpire/pull/3143), `0.7.5.309`). Ironbreaker and Rallying Roar list cost 2 in their card data, matching the SP Score Studio shows and the game charges.
 - **Score Studio code split into modules** ([#3131](https://github.com/cehinds/AshenSpire/pull/3131), `0.7.5.307`). Score Studio's code now lives in one file per job, such as the card gallery, inspector, Weights, Items, Art and sandbox, so each part is easier to change. Nothing looks or works differently.
 - **Precision's fade lives in its file** ([#3139](https://github.com/cehinds/AshenSpire/pull/3139), `0.7.5.305`). Precision's 3 stacks lost each turn is now set in its own file, and Weak and Vulnerable tooltips follow a run's own Core rules again. Play is unchanged.
