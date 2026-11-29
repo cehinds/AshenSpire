@@ -78,6 +78,13 @@
       "params": {},
       "runs": "src/engine/statuses.js removeStatus"
     },
+    "stackPool": {
+      "kind": "lifecycle",
+      "label": "Stacks fill a pool",
+      "sentence": "each new stack adds points to the {feature} pool",
+      "params": {},
+      "runs": "src/engine/stackPool.js GainStackPool"
+    },
     "applyStatus": {
       "kind": "op",
       "label": "Gain a status",
