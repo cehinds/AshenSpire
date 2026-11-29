@@ -470,6 +470,53 @@
         "actionCosts": "content/source/actionCosts.json"
       },
       "criteria": {}
+    },
+    "fightsFinish": {
+      "$note": "A fresh run of each class in classes.json fights each listed enemy on each seed with the runsim bot; it must end, without a crash, within turnLimit turns and actionLimit bot actions (runsim's own patience). `refusals` are the engine's door refusals the bot sets a card aside for; any other throw is a crash. `pool` adds every encounter of that pool.",
+      "check": "fightsFinish",
+      "category": "combat",
+      "lane": "discovered",
+      "on": true,
+      "configs": {
+        "classes": "content/source/classes.json"
+      },
+      "criteria": {
+        "seeds": [
+          1,
+          2
+        ],
+        "enemies": [
+          "wanderingSoldier",
+          "blightHound",
+          "huskBrute",
+          "graveWisp",
+          "bellKeeper",
+          "gildedKnight",
+          "courtDuelist",
+          "livingArmor",
+          "stitchedKing",
+          "ashRevenant",
+          "cinderMantis",
+          "valkyrieShade",
+          "wyrmLord"
+        ],
+        "turnLimit": 150,
+        "actionLimit": 9000,
+        "refusals": [
+          "^Cards can only be played on the player turn$",
+          "^Flasks can only be used on the player turn$",
+          "^Card '.*' is not in hand$",
+          "^'.*' is unplayable$",
+          "^Not enough (energy|mana|stamina) \\(need -?\\d+, have -?\\d+\\)$",
+          "^Invalid target '.*'$",
+          "^No living enemy to target$",
+          "^Evade is already active$",
+          "^Dodge Roll already used this turn$",
+          "^That stance is already active$",
+          "^No \\w+ flask charges$",
+          "^No flask in slot .*$"
+        ]
+      }
     }
   },
   "files": {
