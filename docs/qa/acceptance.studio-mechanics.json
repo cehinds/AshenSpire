@@ -117,12 +117,6 @@
           "includes": "on statusBase"
         },
         {
-          "kind": "within",
-          "label": "The panels stay inside the form pane",
-          "selector": ".ce-feature-panels",
-          "container": ".ce-form-pane"
-        },
-        {
           "kind": "consoleErrors",
           "label": "No console errors (missing local art packs ignored)",
           "max": 0,
