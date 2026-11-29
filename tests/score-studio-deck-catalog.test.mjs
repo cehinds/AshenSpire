@@ -75,7 +75,7 @@ test('copying a virtual class deck makes an editable Custom deck while the class
   assert.equal(resolveStudioDeck(next, created.deck.id).cardIds.length, original.cardIds.length - 1); assert.equal(resolveStudioDeck(next, created.deck.id).itemKeys.length, 0);
   assert.deepEqual(resolveStudioDeck(next, 'class:reaver'), original);
   assert.equal(deckCatalogOptions(next).find(row => row.id === created.deck.id).group, 'Custom decks');
-  assert.throws(() => removeSelectedCardsFromDeck(state.customDecks, 'class:reaver', [oneCard]), /Choose a deck/);
+  assert.throws(() => removeSelectedCardsFromDeck(state.customDecks, 'class:reaver', [oneCard]), { message: StudioText('gallery.decks.chooseFirst') });
 });
 
 test('missing IDs are reported without losing references; invalid/deleted filters match nothing', () => {
