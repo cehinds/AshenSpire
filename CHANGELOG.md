@@ -34,11 +34,12 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Card numbers match Score Studio** ([#3114](https://github.com/cehinds/AshenSpire/pull/3114), `0.7.5.291`). A card now plays the number Score Studio shows, and Studio saves straight into the game. Defend gives 5 Block and is no longer a Reaction card.
+- **Content files are checked** ([#3121](https://github.com/cehinds/AshenSpire/pull/3121), `0.7.5.291`). A data-driven test checks every content file parses and every balance number explains itself.
 - **Score Studio editor and gallery words in JSON** ([#3116](https://github.com/cehinds/AshenSpire/pull/3116), `0.7.5.289`). The card editor, card selection, zoom and deck list words in Score Studio come from JSON files, so they can be reworded without code. Nothing looks different.
 - **Score Studio dialog words in JSON** ([#3119](https://github.com/cehinds/AshenSpire/pull/3119), `0.7.5.287`). The words in Score Studio's decks, subclass lists, save and generator dialogs come from a JSON file, so they can be reworded without code. Nothing looks different.
 - **Score Studio dialog words in JSON** ([#3126](https://github.com/cehinds/AshenSpire/pull/3126), `0.7.5.285`). The words in Score Studio's dialogs come from a JSON file, so they can be reworded without code. Nothing looks different.
 - **Ward HP through a shared stack pool** ([#3125](https://github.com/cehinds/AshenSpire/pull/3125), `0.7.5.283`). Ward's HP buffer now runs through a general stack pool that reads its field, event and per-stack value from `ward.json`, so another status can use it by naming a pool. Play is unchanged.
-- **Card numbers match Score Studio** ([#3114](https://github.com/cehinds/AshenSpire/pull/3114), `0.7.5.281`). A card now plays the number Score Studio shows, and Studio saves straight into the game. Defend gives 5 Block and is no longer a Reaction card.
 - **Score Studio edits modifiers** ([#3124](https://github.com/cehinds/AshenSpire/pull/3124), `0.7.5.281`). Game content has a Mechanics: Modifiers section with dropdowns for every rule. Play is unchanged.
 - **Old saves upgrade when a feature changes** ([#3111](https://github.com/cehinds/AshenSpire/pull/3111), `0.7.5.279`). When a feature's saved data changes shape, old saves step up through its JSON steps instead of being refused. Nothing changes in play.
 - **Bonus Poise words from its file** ([#3117](https://github.com/cehinds/AshenSpire/pull/3117), `0.7.5.277`). Cards, the combat log and tooltips print a Bonus Poise grant with the word and amount its JSON file names. Play is unchanged.
