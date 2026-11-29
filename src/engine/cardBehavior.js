@@ -1,6 +1,6 @@
 import { equippedIn } from '../model/loadout.js';
 import { gameContent } from '../model/gameProfile.js';
-import { CardChargeRules, StaminaCostOf } from '../model/chargedCost.js';
+import { CardChargeRules, SetStaminaCostWith, StaminaCostOf, WriteStaminaCost } from '../model/chargedCost.js';
 // Runtime projections of authored behavior. The same definition is used for
 // presentation, affordability and actual effect execution.
 import * as Triggers from './triggers.js';
@@ -39,10 +39,12 @@ export function projectCardBehavior(ctx, instance, def, { applyGear = true } = {
     const riders=ctx.player.abilityRiders;
     const plays=((instance.instanceId && !growth.perCard) ? riders?.instanceUsesCombat?.[instance.instanceId] : riders?.cardUsesCombat?.[instance.cardId]) || 0;
     const steps=growthSteps(growth,plays);
-    const baseStamina=result.resourceCosts?.sp ?? StaminaCostOf(result,CardChargeRules(ctx.registries));
+    const chargeRules=CardChargeRules(ctx.registries);
+    const baseStamina=result.resourceCosts?.sp ?? StaminaCostOf(result,chargeRules);
     const stamina=typeof baseStamina==='number' ? Math.max(0,baseStamina+steps*(growth.stamina || 0)) : baseStamina;
     const mana=Math.max(0,(result.manaCost || 0)+steps*(growth.mana || 0));
-    result={...result,costGrowthApplied:{stamina:steps*(growth.stamina || 0)},cost:stamina,staminaCost:stamina,manaCost:mana,...(result.resourceCosts ? {resourceCosts:{...result.resourceCosts,sp:stamina,mp:mana}} : {})};
+    const grown={...result,costGrowthApplied:{stamina:steps*(growth.stamina || 0)},manaCost:mana,...(result.resourceCosts ? {resourceCosts:{...result.resourceCosts,sp:stamina,mp:mana}} : {})};
+    result=WriteStaminaCost(grown,stamina,chargeRules);
   }
   if (RetreatRulesActive(ctx) && result.choiceModes?.some(mode => mode.costGrowth)) {
     const riders = ctx.player.abilityRiders;
@@ -59,6 +61,13 @@ export function projectCardBehavior(ctx, instance, def, { applyGear = true } = {
   return result;
 }
 
+function keepVariableCost(value, amount)
+{
+  return value === undefined || typeof value === 'number'
+    ? amount
+    : value;
+}
+
 /** Price the selected mode's projected growth. Re-reading a projected definition never adds it twice. */
 export function ChoiceModeCard(def, choice = null, ctx = null) {
   if (!def.choiceModes?.length) return def;
@@ -67,12 +76,20 @@ export function ChoiceModeCard(def, choice = null, ctx = null) {
   if (!mode) throw new Error(`Unknown card mode '${selected}'`);
   const growth = mode.costGrowthApplied || { stamina: 0, mana: 0 };
   const prior = def.modeCostGrowthApplied || { stamina: 0, mana: 0 };
-  const base = def.resourceCosts?.sp ?? StaminaCostOf(def, CardChargeRules(ctx?.registries));
+  const chargeRules = CardChargeRules(ctx?.registries);
+  const base = def.resourceCosts?.sp ?? StaminaCostOf(def, chargeRules);
   const stamina = typeof base === 'number' ? Math.max(0, base - prior.stamina + growth.stamina) : base;
   const mana = Math.max(0, (def.resourceCosts?.mp ?? def.manaCost ?? 0) - prior.mana + growth.mana);
-  return { ...def, selectedChoice: selected, choiceModeGrowth: !!mode.costGrowthApplied, modeCostGrowthApplied: growth,
-    cost: def.cost === 'X' ? 'X' : stamina, staminaCost: stamina, manaCost: mana,
+  const priced = { ...def, selectedChoice: selected, choiceModeGrowth: !!mode.costGrowthApplied, modeCostGrowthApplied: growth,
+    manaCost: mana,
     ...(def.resourceCosts ? { resourceCosts: { ...def.resourceCosts, sp: stamina, mp: mana } } : {}) };
+  // An X cost stays X in whichever field holds it; every other cost field takes the price.
+  return SetStaminaCostWith(
+    priced,
+    stamina,
+    (field) => keepVariableCost(def[field], stamina),
+    chargeRules,
+  );
 }
 /** Whether a card's `playIf` holds with `target` aimed. A card without one is always allowed. */
 export function PlayConditionMet(ctx, def, target=null, source=ctx.player) {
