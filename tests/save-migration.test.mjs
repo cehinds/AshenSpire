@@ -9,7 +9,6 @@
 // own saveRun (provenance in the file). The saves enter as BYTES under the real
 // slot key and go through createSaveManager().loadRun — the door the game uses.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
@@ -20,9 +19,14 @@ import { defaultSeatOrder } from '../src/model/seats.js';
 import { projectZones } from '../src/model/zones.js';
 import { slotFacts, slotFactsSpoken } from '../src/ui/components/saveSlotSelector.js';
 import { t } from '../src/ui/strings.js';
+import {
+  SAVE_FIXTURE_KINDS,
+  SaveFixtureBytes,
+  SaveFixtureEntries,
+  SaveFixtureVersions,
+} from './helpers/saveFixtures.mjs';
 
 const REG = createRegistries(contentBundle);
-const CORPUS = JSON.parse(readFileSync(new URL('./fixtures/run-save-schema-versions.json', import.meta.url), 'utf8'));
 
 function managerHolding(bytes) {
   const storage = createMemoryStorage();
@@ -32,11 +36,11 @@ function managerHolding(bytes) {
 
 test('the corpus holds one real save for every run schema from v1 to the current one', () => {
   const want = Array.from({ length: RUN_SCHEMA_VERSION }, (_, i) => String(i + 1));
-  assert.deepEqual(Object.keys(CORPUS.versions), want,
+  assert.deepEqual(SaveFixtureVersions(), want,
     `RUN_SCHEMA_VERSION is ${RUN_SCHEMA_VERSION}: capture the last build of each version into the corpus (see its _provenance)`);
-  for (const [v, entry] of Object.entries(CORPUS.versions)) {
-    assert.equal(JSON.parse(entry.bytes).schemaVersion, Number(v), `entry ${v} carries the stamp its build wrote`);
-    assert.match(entry.ref, /^[0-9a-f]{7,40}$/, `entry ${v} names the ref that wrote it`);
+  for (const { version: v, ref, bytes } of SaveFixtureEntries()) {
+    assert.equal(JSON.parse(bytes).schemaVersion, Number(v), `entry ${v} carries the stamp its build wrote`);
+    assert.match(ref, /^[0-9a-f]{7,40}$/, `entry ${v} names the ref that wrote it`);
   }
 });
 
@@ -44,14 +48,18 @@ test('the corpus holds one real save for every run schema from v1 to the current
 // floor, a map graph, levels bought) that make the migration arms fill in
 // something other than their defaults.
 const CAPTURES = [
-  ...Object.entries(CORPUS.versions).map(([v, entry]) => ({ v, entry, label: `a schema-${v} save` })),
-  ...Object.entries(CORPUS.midRun || {}).map(([v, entry]) => ({ v, entry, label: `a mid-run schema-${v} save` })),
+  ...SaveFixtureEntries().map((entry) => ({ v: entry.version, entry, label: `a schema-${entry.version} save` })),
+  ...SaveFixtureEntries(SAVE_FIXTURE_KINDS.midRun).map((entry) => ({
+    v: entry.version,
+    entry,
+    label: `a mid-run schema-${entry.version} save`,
+  })),
 ];
 
 test('the mid-run captures are mid-run: a later floor, a map graph, levels bought', () => {
-  assert.ok(Object.keys(CORPUS.midRun || {}).length >= 1, 'at least one mid-run capture');
-  for (const [v, entry] of Object.entries(CORPUS.midRun)) {
-    const saved = JSON.parse(entry.bytes);
+  assert.ok(SaveFixtureVersions(SAVE_FIXTURE_KINDS.midRun).length >= 1, 'at least one mid-run capture');
+  for (const { version: v, bytes } of SaveFixtureEntries(SAVE_FIXTURE_KINDS.midRun)) {
+    const saved = JSON.parse(bytes);
     assert.equal(saved.schemaVersion, Number(v), `mid-run entry ${v} carries the stamp its build wrote`);
     assert.ok(saved.floor > 0, `mid-run ${v} stands past floor 0`);
     assert.ok(saved.mapGraph && Object.keys(saved.mapGraph.nodes || {}).length, `mid-run ${v} carries a map graph`);
@@ -120,7 +128,7 @@ for (const { v, entry, label } of CAPTURES) {
 }
 
 test('a save from a newer schema is refused, and the stored save is left untouched', () => {
-  const current = JSON.parse(CORPUS.versions[String(RUN_SCHEMA_VERSION)].bytes);
+  const current = JSON.parse(SaveFixtureBytes(RUN_SCHEMA_VERSION));
   for (const newer of [RUN_SCHEMA_VERSION + 1, RUN_SCHEMA_VERSION + 99]) {
     const bytes = JSON.stringify({ ...current, schemaVersion: newer, fieldOnlyTheNewerBuildKnows: { kept: true } });
     const { storage, saves } = managerHolding(bytes);
@@ -135,7 +143,7 @@ test('a save from a newer schema is refused, and the stored save is left untouch
 });
 
 test('the slot picker flags a newer-build save, and its facts say why it will not open', () => {
-  const current = JSON.parse(CORPUS.versions[String(RUN_SCHEMA_VERSION)].bytes);
+  const current = JSON.parse(SaveFixtureBytes(RUN_SCHEMA_VERSION));
   const bytes = JSON.stringify({ ...current, schemaVersion: RUN_SCHEMA_VERSION + 1 });
   const { storage, saves } = managerHolding(bytes);
   const summary = saves.slotSummary(1);
@@ -145,7 +153,7 @@ test('the slot picker flags a newer-build save, and its facts say why it will no
   assert.equal(t('title.slots.newer'), 'Saved by a newer build. Update to continue.');
   assert.equal(storage.getItem(RUN_KEY), bytes, 'reading the summary leaves the bytes alone');
   // A current save and every migratable one is not flagged.
-  for (const entry of Object.values(CORPUS.versions)) {
+  for (const entry of SaveFixtureEntries()) {
     const held = managerHolding(entry.bytes).saves.slotSummary(1);
     assert.equal(held.newer, false, `schema ${JSON.parse(entry.bytes).schemaVersion} is not newer`);
     assert.notEqual(slotFacts(held), t('title.slots.newer'));
