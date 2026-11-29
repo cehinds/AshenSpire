@@ -7058,6 +7058,15 @@
       "on": true,
       "tests": {}
     },
+    "tests/content-template-readers.test.mjs": {
+      "category": "content",
+      "$note": "Every tool and test that reads a templated content file sees what the game sees, extends filled in.",
+      "on": true,
+      "tests": {
+        "no tool or test reads a templated content file raw unless it is listed": true,
+        "every listed raw reader still exists and still reads raw": true
+      }
+    },
     "tests/content-templates.test.mjs": {
       "category": "content",
       "$note": "content entries that extend a template build as full entries.",
@@ -7067,6 +7076,7 @@
         "${found.name} fails with the message from templates.json": true,
         "every template in templates.json resolves with no problem": true,
         "templated card and relic entries resolve through the content files": true,
+        "ReadResolvedContent reads a templated file the way the build sees it": true,
         "files no kind names and entries without extends pass through untouched": true,
         "a templated enemy sheet builds a row and keeps its short form on write": true
       }
