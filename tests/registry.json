@@ -15680,6 +15680,16 @@
         "first doors vary across 50 seeds: no card in more than 35% of doors, 45+ distinct cards": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
+    "tests/reward-door-title.test.mjs": {
+      "category": "rewards",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a treasure chest door has its own title, not the victory one": true,
+        "a combat door without a receipt keeps the default title": true,
+        "a won fight receipt still heads the door": true
+      }
+    },
     "tests/reward-header-cinders.test.mjs": {
       "category": "rewards",
       "$note": "A won fight's cinders reach the header as the reward door opens (the header and the spoils strip agree).",
