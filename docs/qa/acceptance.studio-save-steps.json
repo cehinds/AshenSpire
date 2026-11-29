@@ -1,0 +1,256 @@
+{
+  "request": "The owner edits features alone in Score Studio; when an edit to a feature's saved model would need a save migration, the Mechanics section says so in plain words and offers to write the step. Open Game content, Mechanics: Defense, Ward, move the stacks field's savedAt in the JSON, see the notice, click Write step, see the step line and model version 2, with nothing saved to disk.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "ward-save-notice",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "mechanicsDefense"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Ward"
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "click": ".ce-json-toggle input"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "fill": {
+            "selector": "textarea.ce-json",
+            "text": "{\n  \"id\": \"ward\",\n  \"name\": \"Ward\",\n  \"extends\": \"statusBase\",\n  \"$note\": \"Ward is a health buffer over HP. Hits meet Block first, then Ward soaks the rest 1:1 before Poise and HP.\",\n  \"family\": \"defense\",\n  \"legacyCode\": {\n    \"file\": \"src/engine/actions.js\",\n    \"symbol\": \"gainMeterGuard\"\n  },\n  \"statusId\": \"ward\",\n  \"values\": {\n    \"hpPerStack\": 5,\n    \"decayPerTurn\": 1\n  },\n  \"derived\": {\n    \"decayHp\": {\n      \"f\": \"mul\",\n      \"args\": [\n        \"{values.decayPerTurn}\",\n        \"{values.hpPerStack}\"\n      ]\n    }\n  },\n  \"fields\": {\n    \"values.hpPerStack\": {\n      \"label\": \"Ward HP per stack\",\n      \"hint\": \"Health each Ward stack adds on top of the HP bar.\"\n    },\n    \"values.decayPerTurn\": {\n      \"label\": \"Stacks lost each turn\",\n      \"hint\": \"Ward stacks lost at the start of the holder's turn.\"\n    },\n    \"parts.combat.routing\": {\n      \"label\": \"How Ward soaks\",\n      \"hint\": \"hpBuffer: Ward is extra HP after Block. blockFirst: Ward gives Poise that soaks after Block.\",\n      \"options\": [\n        \"hpBuffer\",\n        \"blockFirst\"\n      ]\n    },\n    \"parts.combat.enabled\": {\n      \"label\": \"Old Ward meter\",\n      \"hint\": \"The older Ward rating and meter from attributes. Off in Core; the Ward status works either way.\"\n    },\n    \"parts.pool.field\": {\n      \"label\": \"Ward HP saved as\",\n      \"hint\": \"The fighter field that holds Ward HP. A save key: never change it.\"\n    },\n    \"parts.pool.changedEvent\": {\n      \"label\": \"Ward HP event\",\n      \"hint\": \"The event a change in Ward HP sends. The log and HP bar listen for it.\"\n    },\n    \"parts.pool.rulesSwitch.equals\": {\n      \"label\": \"Ward HP on when Ward soaks as\",\n      \"hint\": \"Ward stacks fill Ward HP only when the fight rules route Ward this way.\",\n      \"options\": [\n        \"hpBuffer\",\n        \"blockFirst\"\n      ]\n    },\n    \"parts.pool.rulesPerStack\": {\n      \"label\": \"Ward HP per stack from\",\n      \"hint\": \"The fight rule that sets Ward HP per stack. 0 or missing: no Ward HP.\"\n    }\n  },\n  \"parts\": {\n    \"status\": {\n      \"name\": \"Ward\",\n      \"icon\": \"skill\",\n      \"tint\": \"#6fa8ff\",\n      \"stackMode\": \"add\",\n      \"decay\": \"perTurnEnd\",\n      \"tooltip\": \"Ward adds a health buffer on your HP bar: each stack adds {values.hpPerStack} Ward HP. Hits meet Block first, then Ward absorbs the rest 1:1 before Poise and HP. Lose {values.decayPerTurn} stack ({derived.decayHp} Ward HP) at the start of your turn.\",\n      \"sharedWord\": true\n    },\n    \"combat\": {\n      \"enabled\": false,\n      \"hpPerStack\": \"{values.hpPerStack}\",\n      \"routing\": \"hpBuffer\",\n      \"decayPerTurn\": \"{values.decayPerTurn}\"\n    },\n    \"pool\": {\n      \"field\": \"wardHp\",\n      \"changedEvent\": \"wardHpChanged\",\n      \"rulesSwitch\": {\n        \"path\": \"ward.routing\",\n        \"equals\": \"hpBuffer\"\n      },\n      \"rulesPerStack\": \"ward.hpPerStack\"\n    },\n    \"coreStatus\": {}\n  },\n  \"rules\": [\n    {\n      \"on\": \"gained\",\n      \"do\": [\n        {\n          \"method\": \"stackPool\"\n        }\n      ]\n    },\n    {\n      \"on\": \"damageTaken\",\n      \"do\": [\n        {\n          \"method\": \"wardHp\"\n        }\n      ]\n    },\n    {\n      \"on\": \"ownerTurnStart\",\n      \"do\": [\n        {\n          \"method\": \"loseStacks\",\n          \"amount\": \"{values.decayPerTurn}\"\n        }\n      ]\n    }\n  ],\n  \"text\": {\n    \"help\": \"combat.protection.ward\"\n  },\n  \"cases\": [\n    {\n      \"name\": \"One stack adds its Ward HP\",\n      \"values\": {\n        \"hpPerStack\": 5\n      },\n      \"expect\": {\n        \"derived.decayHp\": 5\n      }\n    }\n  ],\n  \"model\": {\n    \"stacks\": {\n      \"savedAt\": \"statuses.{statusId}.count\"\n    }\n  }\n}"
+          }
+        },
+        {
+          "click": ".ce-json-toggle input"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "scrollTo": {
+            "selector": ".ce-form-pane",
+            "top": 99999
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The Saves panel shows the model version",
+          "selector": ".ce-feature-panels",
+          "includes": "Model version"
+        },
+        {
+          "kind": "text",
+          "label": "No steps yet before writing one",
+          "selector": ".ce-feature-panels",
+          "includes": "No steps yet."
+        },
+        {
+          "kind": "text",
+          "label": "The notice says old saves need a step",
+          "selector": ".ce-feature-saves-row",
+          "includes": "Old saves need a step for this change."
+        },
+        {
+          "kind": "visible",
+          "label": "Write step button shows",
+          "selector": ".ce-feature-saves-row button"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Something was saved to disk",
+          "selector": ".ce-status",
+          "includes": "Saved"
+        }
+      ]
+    },
+    {
+      "name": "ward-write-step",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "mechanicsDefense"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "Ward"
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "click": ".ce-json-toggle input"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "fill": {
+            "selector": "textarea.ce-json",
+            "text": "{\n  \"id\": \"ward\",\n  \"name\": \"Ward\",\n  \"extends\": \"statusBase\",\n  \"$note\": \"Ward is a health buffer over HP. Hits meet Block first, then Ward soaks the rest 1:1 before Poise and HP.\",\n  \"family\": \"defense\",\n  \"legacyCode\": {\n    \"file\": \"src/engine/actions.js\",\n    \"symbol\": \"gainMeterGuard\"\n  },\n  \"statusId\": \"ward\",\n  \"values\": {\n    \"hpPerStack\": 5,\n    \"decayPerTurn\": 1\n  },\n  \"derived\": {\n    \"decayHp\": {\n      \"f\": \"mul\",\n      \"args\": [\n        \"{values.decayPerTurn}\",\n        \"{values.hpPerStack}\"\n      ]\n    }\n  },\n  \"fields\": {\n    \"values.hpPerStack\": {\n      \"label\": \"Ward HP per stack\",\n      \"hint\": \"Health each Ward stack adds on top of the HP bar.\"\n    },\n    \"values.decayPerTurn\": {\n      \"label\": \"Stacks lost each turn\",\n      \"hint\": \"Ward stacks lost at the start of the holder's turn.\"\n    },\n    \"parts.combat.routing\": {\n      \"label\": \"How Ward soaks\",\n      \"hint\": \"hpBuffer: Ward is extra HP after Block. blockFirst: Ward gives Poise that soaks after Block.\",\n      \"options\": [\n        \"hpBuffer\",\n        \"blockFirst\"\n      ]\n    },\n    \"parts.combat.enabled\": {\n      \"label\": \"Old Ward meter\",\n      \"hint\": \"The older Ward rating and meter from attributes. Off in Core; the Ward status works either way.\"\n    },\n    \"parts.pool.field\": {\n      \"label\": \"Ward HP saved as\",\n      \"hint\": \"The fighter field that holds Ward HP. A save key: never change it.\"\n    },\n    \"parts.pool.changedEvent\": {\n      \"label\": \"Ward HP event\",\n      \"hint\": \"The event a change in Ward HP sends. The log and HP bar listen for it.\"\n    },\n    \"parts.pool.rulesSwitch.equals\": {\n      \"label\": \"Ward HP on when Ward soaks as\",\n      \"hint\": \"Ward stacks fill Ward HP only when the fight rules route Ward this way.\",\n      \"options\": [\n        \"hpBuffer\",\n        \"blockFirst\"\n      ]\n    },\n    \"parts.pool.rulesPerStack\": {\n      \"label\": \"Ward HP per stack from\",\n      \"hint\": \"The fight rule that sets Ward HP per stack. 0 or missing: no Ward HP.\"\n    }\n  },\n  \"parts\": {\n    \"status\": {\n      \"name\": \"Ward\",\n      \"icon\": \"skill\",\n      \"tint\": \"#6fa8ff\",\n      \"stackMode\": \"add\",\n      \"decay\": \"perTurnEnd\",\n      \"tooltip\": \"Ward adds a health buffer on your HP bar: each stack adds {values.hpPerStack} Ward HP. Hits meet Block first, then Ward absorbs the rest 1:1 before Poise and HP. Lose {values.decayPerTurn} stack ({derived.decayHp} Ward HP) at the start of your turn.\",\n      \"sharedWord\": true\n    },\n    \"combat\": {\n      \"enabled\": false,\n      \"hpPerStack\": \"{values.hpPerStack}\",\n      \"routing\": \"hpBuffer\",\n      \"decayPerTurn\": \"{values.decayPerTurn}\"\n    },\n    \"pool\": {\n      \"field\": \"wardHp\",\n      \"changedEvent\": \"wardHpChanged\",\n      \"rulesSwitch\": {\n        \"path\": \"ward.routing\",\n        \"equals\": \"hpBuffer\"\n      },\n      \"rulesPerStack\": \"ward.hpPerStack\"\n    },\n    \"coreStatus\": {}\n  },\n  \"rules\": [\n    {\n      \"on\": \"gained\",\n      \"do\": [\n        {\n          \"method\": \"stackPool\"\n        }\n      ]\n    },\n    {\n      \"on\": \"damageTaken\",\n      \"do\": [\n        {\n          \"method\": \"wardHp\"\n        }\n      ]\n    },\n    {\n      \"on\": \"ownerTurnStart\",\n      \"do\": [\n        {\n          \"method\": \"loseStacks\",\n          \"amount\": \"{values.decayPerTurn}\"\n        }\n      ]\n    }\n  ],\n  \"text\": {\n    \"help\": \"combat.protection.ward\"\n  },\n  \"cases\": [\n    {\n      \"name\": \"One stack adds its Ward HP\",\n      \"values\": {\n        \"hpPerStack\": 5\n      },\n      \"expect\": {\n        \"derived.decayHp\": 5\n      }\n    }\n  ],\n  \"model\": {\n    \"stacks\": {\n      \"savedAt\": \"statuses.{statusId}.count\"\n    }\n  }\n}"
+          }
+        },
+        {
+          "click": ".ce-json-toggle input"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".ce-feature-saves-row button"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "scrollTo": {
+            "selector": ".ce-form-pane",
+            "top": 99999
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The new step line shows",
+          "selector": ".ce-feature-panels",
+          "includes": "Step 1 to 2"
+        },
+        {
+          "kind": "visible",
+          "label": "Model version reads 2",
+          "selector": ".ce-feature-panel-line[title=\"2\"]"
+        },
+        {
+          "kind": "text",
+          "label": "The message says to Save to keep it",
+          "selector": ".ce-feature-message",
+          "includes": "Wrote step 1 to 2. Save to keep it."
+        },
+        {
+          "kind": "visible",
+          "label": "The file is marked not saved",
+          "selector": ".ce-dirty"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The notice still shows after writing the step",
+          "selector": ".ce-feature-saves-row"
+        },
+        {
+          "kind": "text",
+          "label": "Something was saved to disk",
+          "selector": ".ce-status",
+          "includes": "Saved"
+        }
+      ]
+    }
+  ]
+}
