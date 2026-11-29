@@ -161,6 +161,10 @@
           }
         }
       ]
+    },
+    "sourceCardFile": {
+      "extends": "cardFile",
+      "listDetail": "{textTemplate}"
     }
   },
   "fieldSets": {
@@ -877,6 +881,54 @@
       "label": "Enemy cards",
       "file": "games/ashenspire/packs/core/enemyCards.json",
       "listDetail": "{id}: {textTemplate}"
+    },
+    {
+      "id": "sourceCardsArmament",
+      "extends": "sourceCardFile",
+      "label": "Cards: Armament",
+      "file": "content/source/cards/armamentCards.json"
+    },
+    {
+      "id": "sourceCardsColorless",
+      "extends": "sourceCardFile",
+      "label": "Cards: Colorless",
+      "file": "content/source/cards/colorlessCards.json"
+    },
+    {
+      "id": "sourceCardsCombatExpansionNew",
+      "extends": "sourceCardFile",
+      "label": "Cards: Combat expansion",
+      "file": "content/source/cards/combatExpansionNewCards.json"
+    },
+    {
+      "id": "sourceCardsCorrupted",
+      "extends": "sourceCardFile",
+      "label": "Cards: Corrupted",
+      "file": "content/source/cards/corruptedCards.json"
+    },
+    {
+      "id": "sourceCardsHerald",
+      "extends": "sourceCardFile",
+      "label": "Cards: Herald",
+      "file": "content/source/cards/heraldCards.json"
+    },
+    {
+      "id": "sourceCardsReaver",
+      "extends": "sourceCardFile",
+      "label": "Cards: Reaver",
+      "file": "content/source/cards/reaverCards.json"
+    },
+    {
+      "id": "sourceCardsRogue",
+      "extends": "sourceCardFile",
+      "label": "Cards: Rogue",
+      "file": "content/source/cards/rogueCards.json"
+    },
+    {
+      "id": "sourceCardsStarseer",
+      "extends": "sourceCardFile",
+      "label": "Cards: Starseer",
+      "file": "content/source/cards/starseerCards.json"
     },
     {
       "id": "relics",
