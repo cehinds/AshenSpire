@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Full storage no longer loses old armour** ([#3155](https://github.com/cehinds/AshenSpire/pull/3155), `0.7.5.317`). A save packed smaller to free space keeps its own version, so an older run still gets its load-time fixes, such as keeping its unworn class armour.
 - **Enemy levels follow Score Studio** ([#3149](https://github.com/cehinds/AshenSpire/pull/3149), `0.7.5.317`). Fights keep each enemy inside its own level range, and Score Studio can edit the act level table and that rule.
 - **Score Studio weights, item and loading words in JSON** ([#3135](https://github.com/cehinds/AshenSpire/pull/3135), `0.7.5.317`). Score Studio's Weights rows and examples, item trait labels, card art loading label and name set labels come from JSON files, so they can be reworded without code. Nothing looks different.
 - **Fixed saves are not refused first** ([#3146](https://github.com/cehinds/AshenSpire/pull/3146), `0.7.5.315`). A feature's save steps now run before an old save is checked, so a save a step is meant to fix loads instead of being refused. Nothing changes in play.
