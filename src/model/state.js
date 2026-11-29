@@ -70,7 +70,11 @@ import { classLibraryProblems } from './classLibraryState.js';
 import { combatSnapshotProblems, bringStancesForward } from './combatSnapshot.js';
 import { createAshenBlightState, ashenBlightProblems, effectiveAshenBlightAttributes, ashenBlightBonuses } from './ashenBlight.js';
 import { ensureExpandedStarterCoverage } from './combatExpansionStarter.js';
-import { bringCombatExpansionRulesForward, combatExpansionRulesProblems, backfillCombatStatusRuleRows } from './combatExpansionRules.js';
+import {
+  bringCombatExpansionRulesForward,
+  combatExpansionRulesProblems,
+  backfillCombatStatusRuleRows,
+} from './combatExpansionRules.js';
 import { bringRangesForward } from './combatRanges.js';
 import { defaultSeatOrder, seatOrderProblems } from './seats.js';
 import { bringShopStockForward, shopStockProblems } from './shopKinds.js';
@@ -290,7 +294,11 @@ export function createRunState({
   const startingRunMods = Loadout.runMods(registries, loadout, classId);
   const equipmentPoolBonuses = Object.fromEntries(Loadout.EQUIPMENT_POOL_FIELDS.map((field) => [field, startingRunMods[field]]));
   const oldMaxHp = classDef.maxHp + equipmentPoolBonuses.maxHp;
-  const rangePolicy = RunRangePolicy(gameProfile, combatExpansionVersion, profileMeta.settings || {});
+  const rangePolicy = RunRangePolicy(
+    gameProfile,
+    combatExpansionVersion,
+    profileMeta.settings || {},
+  );
   const reactionRules = RunReactionRules(reactionRulesVersion);
   const progressionRules = RunProgressionRules(registries);
   const run = {

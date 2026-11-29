@@ -95,6 +95,45 @@ export function inlineRunJson(json, storage) {
 
 const COMBAT_SNAPSHOT_PILE_ORDER = Object.freeze(['draw', 'hand', 'discard', 'exhaust']);
 
+const HAND_SLOTS = ['rightHand', 'leftHand'];
+
+// A configured birth kit is pinned by the class pack, not the legacy baseline kit sharing its UI
+// identity. Current equipment may differ.
+function checkConfiguredStartingKit(run, registries)
+{
+  const birth = run.startingKitSnapshot;
+  const classRow = gameContent(run, 'classes')?.find((row) => row.id === birth?.classId);
+  const fixed = classRow?.loadout;
+  const handMoved = (hand) => (birth[hand] || null) !== (fixed[hand] || null);
+  const kitDisagrees = !fixed
+    || birth.id !== run.startingKitId
+    || birth.classId !== run.class
+    || HAND_SLOTS.some(handMoved);
+  if (kitDisagrees)
+  {
+    throw new Error('Configured starting kit disagrees with the pinned class loadout');
+  }
+  const armaments = registries.equipment.armaments || [];
+  for (const id of Object.values(fixed).filter(Boolean))
+  {
+    if (!armaments.some((row) => row.id === id))
+    {
+      throw new Error(`Configured starting kit has unknown armament '${id}'`);
+    }
+  }
+}
+
+function checkStartingKit(run, registries, loadMeta)
+{
+  if (gameModule(run, 'class-selection')?.mode === 'configured')
+  {
+    checkConfiguredStartingKit(run, registries);
+    return;
+  }
+  const legacy = run.migratedFromRunSchemaVersion === 1;
+  validateRunStartingKit(run, registries, loadMeta(), { legacy });
+}
+
 // A load moves the run onto the load registry's profile only when the caller named the saved hash.
 function isRepin(pinned, registries, repinFrom)
 {
@@ -546,7 +585,8 @@ export function createSaveManager(
       return Boolean(json) && HoldsSavedFight(JSON.parse(json));
     },
 
-    loadRun(registries, slot = 1, { repinFrom = /** @type {string | null} */ (null) } = {}) {
+    loadRun(registries, slot = 1, { repinFrom = /** @type {string | null} */ (null) } = {})
+    {
       const json = storage.getItem(runKey(slot));
       if (!json) {
         runStatusRecord = { state: 'none', reason: `slot ${slot} is empty`, ledger: null };
@@ -594,7 +634,10 @@ export function createSaveManager(
           {
             throw new Error('A run with a saved fight keeps its own game profile');
           }
-          if (registries.gameProfile?.hash !== pinned.hash && !repinning) throw new Error('Pinned game profile does not match the load registry');
+          if (registries.gameProfile?.hash !== pinned.hash && !repinning)
+          {
+            throw new Error('Pinned game profile does not match the load registry');
+          }
         } else if (parsedForProfile && registries.gameProfile) {
           // A run with no pinned profile predates game profiles (legacy). Under the Core 2
           // registries the game always loads with, it is refused and kept, never migrated,
@@ -834,24 +877,14 @@ export function createSaveManager(
         // A re-pinned run keeps the kit it was born with, even if the class loadout moved since.
         if (!repinning && !run.startingKitProfileHash)
         {
-          if (gameModule(run, 'class-selection')?.mode === 'configured') {
-            // A configured birth kit is pinned by the class pack, not the legacy
-            // baseline kit sharing its UI identity. Current equipment may differ.
-            const birth = run.startingKitSnapshot;
-            const fixed = gameContent(run, 'classes')?.find(row => row.id === birth?.classId)?.loadout;
-            if (!fixed || birth.id !== run.startingKitId || birth.classId !== run.class
-              || ['rightHand', 'leftHand'].some(hand => (birth[hand] || null) !== (fixed[hand] || null))) {
-              throw new Error('Configured starting kit disagrees with the pinned class loadout');
-            }
-            for (const id of Object.values(fixed).filter(Boolean)) if (!(registries.equipment.armaments || []).some(row => row.id === id)) throw new Error(`Configured starting kit has unknown armament '${id}'`);
-          } else validateRunStartingKit(run, registries, this.loadMeta(), { legacy: run.migratedFromRunSchemaVersion === 1 });
+          checkStartingKit(run, registries, () => this.loadMeta());
         }
       } catch (e) {
         const reason = e && e.message ? e.message : 'corrupt save';
         return refuseLoad(reason, run);
       }
       const contentChanged = run.contentVersion !== registries.contentVersion;
-      // A re-pin checks every held id against the new profile even when the content stamp is unchanged.
+      // A re-pin checks every held id on the new profile, even when contentVersion is unchanged.
       if (contentChanged || repinning) {
         const dangling =
           [...(run.deck || []), ...(run.sideboard || [])].find((c) => !registries.cards.has(c.cardId)) ||
@@ -870,7 +903,8 @@ export function createSaveManager(
             field: 'contentVersion',
             was: run.contentVersion,
             now: registries.contentVersion,
-            why: 'the content changed under this run and every id it holds still resolves, so it was re-stamped rather than archived',
+            why: 'the content changed under this run and every id it holds still resolves, '
+              + 'so it was re-stamped rather than archived',
           });
           run.contentVersion = registries.contentVersion;
         }

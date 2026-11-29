@@ -42,8 +42,27 @@ const ACCEPTED_PREVIOUS_RUNTIMES = new Set(previousRuntimes);
 
 /**
  * @template {SavedRunHeader} Run
- * @typedef {{ run: Run | null, reason: string | null, retiredReason?: string, repinRefused?: string } |
- * { run: Run, registries: SaveContextRegistries, gameProfile: SavedProfile, configuration: SavedConfiguration, reason?: never, repinRefused?: string }} SavedRunContext
+ * @typedef {object} RefusedRunContext
+ * @property {Run | null} run
+ * @property {string | null} reason
+ * @property {string} [retiredReason]
+ * @property {string} [repinRefused]
+ */
+
+/**
+ * @template {SavedRunHeader} Run
+ * @typedef {object} LoadedRunContext
+ * @property {Run} run
+ * @property {SaveContextRegistries} registries
+ * @property {SavedProfile} gameProfile
+ * @property {SavedConfiguration} configuration
+ * @property {never} [reason]
+ * @property {string} [repinRefused]
+ */
+
+/**
+ * @template {SavedRunHeader} Run
+ * @typedef {RefusedRunContext<Run> | LoadedRunContext<Run>} SavedRunContext
  */
 
 /**
@@ -67,7 +86,7 @@ function todaysProfileFor(savedProfile)
     }
     try
     {
-        // An author object resolves through resolveGameAuthor, whatever the id-typed signature says.
+        // An author object resolves through resolveGameAuthor despite the id-typed signature.
         const author = /** @type {any} */ (savedProfile.author);
         return resolveGameProfile(author);
     }
