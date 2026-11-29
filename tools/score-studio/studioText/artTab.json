@@ -21,5 +21,11 @@
     "heading": "Available Cutout Assets (",
     "headingEnd": ")",
     "searchPlaceholder": "Filter PNG assets (e.g. burn, venom, shield, background)..."
+  },
+  "layerEdits": {
+    "$note": "Toasts after Save Layers to Repo: saved card or item layers, or why the save failed.",
+    "savedCards": "Saved {count} art layer(s) to {path}",
+    "savedItems": "Saved {count} item art layer(s) to {path}",
+    "saveFailed": "Save failed: {message}"
   }
 }

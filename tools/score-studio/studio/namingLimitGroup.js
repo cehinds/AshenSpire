@@ -5,7 +5,7 @@ import { NAME_LIMIT_PARTS } from '../../../src/model/activeScoring.js';
 import { state } from './studioState.js';
 import { Clone, EscapeHtml } from './studioCore.js';
 import { ApplyWeightEdit, ShownScoring } from './weightStaging.js';
-import { RememberSection } from '../studio.js';
+import { RememberSection } from './sections.js';
 
 const NAMING_SEARCH_TEXT = 'naming name length limit characters keep order';
 // Line breaks the Naming group's markup has always carried between its parts.

@@ -1,0 +1,10 @@
+{
+  "$note": "Item inspector edits, read by studio/itemEdits.js: the selector a new trait takes when none is picked, and the numbers an unreadable entry falls back to.",
+  "defaultTraitSelector": "self",
+  "fallbacks": {
+    "$note": "Used when a typed number cannot be read: weapon Poise damage, armour Poise and a trait amount.",
+    "poiseDamage": 1,
+    "poise": 0,
+    "traitAmount": 1
+  }
+}
