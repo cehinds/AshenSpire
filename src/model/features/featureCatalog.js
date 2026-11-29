@@ -3,6 +3,7 @@
 import { FillTemplate } from '../textTemplate.js';
 import { LookUpPath } from '../valuePath.js';
 import { evaluateRaw } from '../formulas.js';
+import { FeatureMigrationProblems, MigrationProblemCodes } from './featureMigrations.js';
 
 const EXTENDS_KEY = 'extends';
 const NOTE_KEY = '$note';
@@ -44,6 +45,7 @@ export const FeatureProblemCodes = Object.freeze({
     badFormula: 'badFormula',
     placeholderClash: 'placeholderClash',
     missingStatusId: 'missingStatusId',
+    ...MigrationProblemCodes,
 });
 
 function isPlainObject(value)
@@ -432,6 +434,7 @@ export function BuildFeatureCatalog({ parent, templates, methods, features: rawF
         checkRules(filled, catalog, problems);
         checkFields(filled, problems);
         checkStatusId(filled, problems);
+        problems.push(...FeatureMigrationProblems(filled, parent));
         catalog.features[featureId] = filled;
     }
     return {

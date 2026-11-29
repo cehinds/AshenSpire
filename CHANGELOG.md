@@ -35,6 +35,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 ## 2026-11-29
 
 - **Ward HP through a shared stack pool** ([#3125](https://github.com/cehinds/AshenSpire/pull/3125), `0.7.5.278`). Ward's HP buffer now runs through a general stack pool that reads its field, event and per-stack value from `ward.json`, so another status can use it by naming a pool. Play is unchanged.
+- **Old saves upgrade when a feature changes** ([#3111](https://github.com/cehinds/AshenSpire/pull/3111), `0.7.5.277`). When a feature's saved data changes shape, old saves step up through its JSON steps instead of being refused. Nothing changes in play.
 - **Bonus Poise words from its file** ([#3117](https://github.com/cehinds/AshenSpire/pull/3117), `0.7.5.277`). Cards, the combat log and tooltips print a Bonus Poise grant with the word and amount its JSON file names. Play is unchanged.
 - **Score Studio tab words in JSON** ([#3115](https://github.com/cehinds/AshenSpire/pull/3115), `0.7.5.275`). The words on Score Studio's Cards, Items, Weights, Art and Sandbox tabs come from JSON files, so they can be reworded without code. Nothing looks different.
 - **Merchant tabs stay readable** ([#3092](https://github.com/cehinds/AshenSpire/pull/3092), `0.7.5.273`). Merchant tab labels keep their size on the smallest phones and wrap to a second row instead of being cut off.
