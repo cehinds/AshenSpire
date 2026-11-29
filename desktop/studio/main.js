@@ -138,6 +138,23 @@ async function RestartAndReload()
   }
 }
 
+function OpenExternalIfAllowed(url)
+{
+  let scheme = '';
+  try
+  {
+    scheme = new URL(url).protocol;
+  }
+  catch
+  {
+    return;
+  }
+  if (config.desktop.externalLinkSchemes.includes(scheme))
+  {
+    shell.openExternal(url);
+  }
+}
+
 function GuardNavigation(window)
 {
   const isOurs = (url) => new URL(url).origin === session.origin;
@@ -152,7 +169,7 @@ function GuardNavigation(window)
   {
     if (!isOurs(url))
     {
-      shell.openExternal(url);
+      OpenExternalIfAllowed(url);
     }
     return { action: 'deny' };
   });

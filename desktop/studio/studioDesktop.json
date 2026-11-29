@@ -110,6 +110,9 @@
     "artFetchScript": "tools/fetch-art.mjs",
     "serverUrlPattern": "http://localhost:(\\d+)/",
     "readyPollMs": 250,
+    "externalLinkSchemes": [
+      "https:"
+    ],
     "modes": [
       "workspace",
       "repo"
