@@ -248,7 +248,7 @@ const COMPATIBLE_HOST_RUNTIMES = new Set([
   // Bonus Poise reads as Poise from barrier.json parts.face; no rule changed.
   'sha256:1091fb4d789d3137cdc502e920ac8c42a4e189c5f1bba5071c736af5d9c9364e',
   // Feature model versions and migration steps join the feature files; no rule changed.
-  'sha256:e59bb222d6603786361b2b29ffc9c158750496a3e74f01f3058ca49d123b52cb',
+  'sha256:1cf6ab05da2ab2df8bc1dede6cfad987d6c87469c49252318290857bf53f4b87',
 ]);
 export function coreEvasionCompatibleRuntime(profile, currentRuntime) {
   return COMPATIBLE_HOST_RUNTIMES.has(currentRuntime)

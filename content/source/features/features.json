@@ -82,6 +82,12 @@
     "missingMigrationParam": "This save step needs a value for {name}.",
     "savedVersionNewer": "This save holds {feature} version {saved}, newer than this build's {current}.",
     "missingMigrationStep": "No step takes {feature} from version {from} to {to}.",
-    "badSavedValue": "The saved {path} of {feature} does not fit its model."
+    "badSavedValue": "The saved {path} of {feature} does not fit its model.",
+    "badMigrationParam": "{name} has the wrong kind of value for this save step.",
+    "unsafeMigrationPath": "{name} uses a name a save path may not use.",
+    "renameSamePath": "A rename must move the value to a different path.",
+    "renameParentsDiffer": "A rename must stay in one place: {from} and {to} sit in different objects.",
+    "renameTargetTaken": "The saved {to} of {feature} already holds a value, so {from} cannot move there.",
+    "badSavedVersion": "The save's version for {feature} is not a whole number of at least 1."
   }
 }
