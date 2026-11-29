@@ -17395,6 +17395,9 @@
         "size budget: a mid-run save with a 45-card deck stays far below a localStorage quota": true,
         "size budget: a 60-fight Core run stays under 1 MB at rest and mid-fight, and does not grow fight over fight": true,
         "a full store is packed smaller, losslessly, and the save then lands": true,
+        "a repacked save of each repackable schema loads as it did unrepacked": true,
+        "a captured corpus save of each repackable schema is left as it is and loads the same": true,
+        "a schema-26 save keeps its unworn class armour after a repack and a load": true,
         "packing never touches an older schema, an unknown profile, or a corrupt slot, and a still-full store says so": true,
         "a near-full store of older inline saves: the first save lands via a bootstrap, nothing lost": true,
         "if the shared copy cannot be written, a converted entry is rolled back byte for byte and the slot is saved inline": true,
@@ -17728,6 +17731,7 @@
       "tests": {
         "every Studio text key in index.html resolves to a string": true,
         "every StudioText key in the Studio code resolves to a string": true,
+        "every text key in the Studio UI tables resolves to a string": true,
         "every Studio text area and group carries a $note": true,
         "StudioText fills tokens and returns a missing key as written": true,
         "ApplyStudioText fills text, leading text, trailing text and attributes": true

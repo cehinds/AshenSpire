@@ -1,10 +1,23 @@
 // The inspector's Score Breakdown: what each card property does to the score, the score parts,
 // the CP formula and the Math table, and the weight chips beside the Card Basics fields.
-import { CardCategories, ScoreCard, RankName, RankOf } from '../../../src/model/combatPower.js';
+import {
+    CardCategories,
+    ScoreCard,
+    RankName,
+    RankOf,
+} from '../../../src/model/combatPower.js';
 import { state } from './studioState.js';
-import { Capitalise, EscapeHtml, SafeNum } from './studioCore.js';
+import {
+    Capitalise,
+    EscapeHtml,
+    SafeNum,
+} from './studioCore.js';
 import { DescribePartKey, FeatureTitleText } from './featureText.js';
-import { SCHOOL_CATEGORIES, GetCardTarget, ActForRank } from './cardModel.js';
+import {
+    SCHOOL_CATEGORIES,
+    GetCardTarget,
+    ActForRank,
+} from './cardModel.js';
 import { FormatScore, RoundedScore } from './inspectorScore.js';
 import { COUNT_RULE_FALLBACKS } from './weightRows.js';
 

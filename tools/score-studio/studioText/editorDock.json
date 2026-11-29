@@ -89,5 +89,18 @@
     "label": "Resize customization pane",
     "title": "Drag or use arrow keys to resize. Home is the minimum ({min} pixels), End the maximum ({max}).",
     "valueText": "{width} pixels, minimum {min}"
+  },
+  "deckFields": {
+    "$note": "The Deck lists view beside the card: each deck holding it, its remove button, and the Add to deck select.",
+    "template": "template",
+    "templateTip": "Read-only template",
+    "remove": "✕",
+    "removeLabel": "Remove {card} from {deck}",
+    "empty": "Not in any deck yet.",
+    "addLabel": "Add {card} to a deck",
+    "addPrompt": "Add to deck…",
+    "noOtherDeck": "No other deck to add to",
+    "removed": "Removed {card} from {deck}.",
+    "added": "Added {card} to {deck}."
   }
 }

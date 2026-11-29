@@ -1,0 +1,57 @@
+{
+  "$note": "Score Studio's gallery filters, read by studio/filterPanel.js: each gallery's filter selects, the badge counting the ones not at All, the Cards filters dialog and the rank badge toggle.",
+  "galleries": {
+    "cards": {
+      "$note": "Cards: every filter select (reset and counted), the ones that re-render on change (the deck list has its own handler) and the count badge.",
+      "selectIds": [
+        "filter-type",
+        "filter-class",
+        "filter-rank",
+        "filter-shift",
+        "filter-deck"
+      ],
+      "changeIds": [
+        "filter-type",
+        "filter-class",
+        "filter-rank",
+        "filter-shift"
+      ],
+      "countBadgeId": "filter-count"
+    },
+    "items": {
+      "$note": "Items: every filter select, the search box and selects that re-render, and the sort, which counts as a filter when it is not the default.",
+      "selectIds": [
+        "item-filter-kind",
+        "item-filter-rarity",
+        "item-filter-rank",
+        "filter-item-deck"
+      ],
+      "searchId": "item-filter-search",
+      "changeIds": [
+        "item-filter-kind",
+        "item-filter-rarity",
+        "item-filter-rank",
+        "item-filter-sort"
+      ],
+      "sortId": "item-filter-sort",
+      "defaultSort": "rank-desc",
+      "countBadgeId": "item-filter-count",
+      "dialogId": "item-filters-modal",
+      "buttonId": "btn-item-filters",
+      "resetId": "btn-item-filters-reset"
+    }
+  },
+  "cardFilters": {
+    "$note": "The Cards filters dialog, the button that opens it and its Reset.",
+    "dialogId": "card-filters-modal",
+    "buttonId": "btn-filters",
+    "resetId": "btn-card-filters-reset"
+  },
+  "rankBadges": {
+    "$note": "The Show rank badges toggle; shown unless the stored choice is false.",
+    "toggleId": "toggle-rank-badges",
+    "hiddenBodyClass": "hide-rank-badges",
+    "storage": "ashenspire:scoreStudioRankBadges:v1"
+  },
+  "hiddenClass": "hidden"
+}
