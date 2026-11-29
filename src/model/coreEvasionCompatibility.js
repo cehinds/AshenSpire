@@ -41,7 +41,10 @@
 // Prepared-only Focus wording and the shared Evade grant source reference move only the runtime artifact identity.
 // The 2026-11-19 deferred Axe Strength grant repoints its generated mechanic reader to finishAbilityPlay; the preceding runtime keeps its own snapshotted rules.
 const PREVIOUS_RUNTIMES = new Set([
-  'sha256:50bca3f5a136f219a886509967f324fd7ababd118a8f9695dcd739d9c5037fb7', // Before modelVersion.
+  // Dev before the feature model versions (modelVersion, migrations).
+  'sha256:1091fb4d789d3137cdc502e920ac8c42a4e189c5f1bba5071c736af5d9c9364e',
+  // Dev before: Bonus Poise reads as Poise from barrier.json parts.face.
+  'sha256:50bca3f5a136f219a886509967f324fd7ababd118a8f9695dcd739d9c5037fb7',
   // Dev before the status-id template field (the feature switches runtime).
   'sha256:647e0e81b08b5be38105f7ef5589a4cefb53ed373ec3a72762708700e912cbc8',
   // Dev before the feature switches (the generated feature folders runtime).
@@ -242,7 +245,10 @@ const COMPATIBLE_HOST_RUNTIMES = new Set([
   'sha256:647e0e81b08b5be38105f7ef5589a4cefb53ed373ec3a72762708700e912cbc8',
   // A status feature names its statusId (templates.json newFields); no rule changed.
   'sha256:50bca3f5a136f219a886509967f324fd7ababd118a8f9695dcd739d9c5037fb7',
-  'sha256:4c576f6978dfa0b6c564c9afaa4cd17f630706c80e95d1165ef335e34da084c8', // modelVersion added.
+  // Bonus Poise reads as Poise from barrier.json parts.face; no rule changed.
+  'sha256:1091fb4d789d3137cdc502e920ac8c42a4e189c5f1bba5071c736af5d9c9364e',
+  // Feature model versions and migration steps join the feature files; no rule changed.
+  'sha256:e59bb222d6603786361b2b29ffc9c158750496a3e74f01f3058ca49d123b52cb',
 ]);
 export function coreEvasionCompatibleRuntime(profile, currentRuntime) {
   return COMPATIBLE_HOST_RUNTIMES.has(currentRuntime)

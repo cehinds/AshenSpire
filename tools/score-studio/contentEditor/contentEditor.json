@@ -781,6 +781,107 @@
       "label": "Wording",
       "file": "content/source/uiStrings.csv",
       "config": "wording.json"
+    },
+    {
+      "id": "tests",
+      "label": "Tests",
+      "file": "tests/registry.json",
+      "entries": [
+        {
+          "each": "files"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "category",
+        "$note"
+      ],
+      "listValues": [
+        "testSwitches"
+      ],
+      "listValue": "{category} · {testsOn}/{testsTotal} on",
+      "fields": [
+        {
+          "path": "on",
+          "label": "File on",
+          "type": "boolean",
+          "default": true,
+          "hint": "Off skips every test in this file."
+        },
+        {
+          "path": "reason",
+          "label": "Why off",
+          "type": "text",
+          "omitEmpty": true
+        },
+        {
+          "path": "tests",
+          "label": "Tests",
+          "type": "map",
+          "valueType": "boolean",
+          "fixedKeys": true,
+          "hint": "Untick a test to switch it off; give the reason below."
+        },
+        {
+          "path": "reasons",
+          "label": "Why each test is off",
+          "type": "map",
+          "valueType": "text",
+          "keySuggest": {
+            "entry": "tests"
+          }
+        }
+      ]
+    },
+    {
+      "id": "testCategories",
+      "label": "Test categories",
+      "file": "tests/registry.json",
+      "entries": [
+        {
+          "each": "categories"
+        }
+      ],
+      "keyField": "id",
+      "labelField": "id",
+      "fixedEntries": true,
+      "fields": [
+        {
+          "path": "on",
+          "label": "Category on",
+          "type": "boolean",
+          "default": true,
+          "hint": "Off skips every test file in this category."
+        },
+        {
+          "path": "reason",
+          "label": "Why off",
+          "type": "text",
+          "omitEmpty": true
+        },
+        {
+          "path": "prefixes",
+          "label": "File name starts",
+          "type": "list",
+          "itemType": "text"
+        },
+        {
+          "path": "folders",
+          "label": "Folders",
+          "type": "list",
+          "itemType": "text"
+        },
+        {
+          "path": "files",
+          "label": "Files",
+          "type": "list",
+          "itemType": "text",
+          "suggest": {
+            "file": "tests/registry.json",
+            "path": "files"
+          }
+        }
+      ]
     }
   ]
 }

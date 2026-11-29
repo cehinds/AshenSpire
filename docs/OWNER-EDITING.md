@@ -143,6 +143,7 @@ Each one is a single file in `content/source/features/defense/` (`ward.json`, `b
 
 - Switch a whole file off: set its `"on"` to `false` and add `"reason"`.
 - Switch a whole category off: in `categories`, add `"on": false` and `"reason"` to it.
+- Or in Score Studio: Game content > Tests.
 - Move a file to another category: add its path to that category's `files`.
 - A file whose tests are all off does not run. Every skipped test prints as `SKIP` with its reason.
 - Added, renamed or removed a test? Run `npm run tests:registry`. Your switches are kept.
@@ -168,7 +169,7 @@ The four commands read three JSON files in `tools/owner/`. No code edit is neede
 | --- | --- |
 | Which build, check and test steps run, and in what order | `ownerTools.json` (`buildSteps`, `checkSteps`, `testSteps`) |
 | Branch prefix, base branch, flags, limits, backup folder | `ownerTools.json` (`git`, `flags`, `limits`, `files`) |
-| Which folders count as game content | `ownerTools.json` (`editableRoots`, `editableExtensions`) |
+| Which folders count as game content | `ownerTools.json` (`editableRoots`, `editableFiles`, `editableExtensions`) |
 | Any message the commands print, the pull request text, the changelog line | `ownerText.json` |
 | How a commit names a change ("Raise X 5→6") | `ownerDiff.json` (`phrases`) |
 
