@@ -1,0 +1,12 @@
+{
+  "$note": "Every card pool file in cardFolder has a Content tab section, and one card edit saves round trip.",
+  "cardFolder": "content/source/cards",
+  "fileExtension": ".json",
+  "rebuildTool": "content-build.mjs",
+  "roundTrip": {
+    "section": "sourceCardsColorless",
+    "cardId": "twinFang",
+    "field": "name",
+    "value": "Twin Fang Edited"
+  }
+}
