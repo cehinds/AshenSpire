@@ -574,7 +574,7 @@ export function initStudioToolsModals(ctx)
     // -------------------------------------------------------------------------
     // Save / Export / Load JSON Bundle helpers
     // -------------------------------------------------------------------------
-    function currentBundle(name = StudioText('toolsDialogs.toolsModal.bundleName'))
+    function currentBundle(name = StudioText('toolsDialogs.customDecks.bundleName'))
     {
         return buildStudioBundle({
             name,

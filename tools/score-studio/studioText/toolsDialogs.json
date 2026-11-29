@@ -248,7 +248,6 @@
     "allCards": "All cards",
     "actionsGroup": "Actions",
     "manageDecks": "Manage decks…",
-    "bundleName": "Score Studio Bundle",
     "saveNeedsLocal": "Save to Repo requires running locally via npm run studio.",
     "savedToRepo": "Saved to {path} ({cards} cards, {items} items, {decks} decks)",
     "httpError": "HTTP {status}",
