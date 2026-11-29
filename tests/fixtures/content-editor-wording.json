@@ -89,7 +89,8 @@
       "const e = t('alpha.four', { ...base, extra });",
       "const f = obj.t('alpha.five', { skip });",
       "const g = t('alpha.two', { count });",
-      "const h = translateTip('alpha.six', { level });"
+      "const h = translateTip('alpha.six', { level });",
+      "const i = tFull('alpha.seven', null);"
     ],
     "expected": {
       "alpha.one": {
@@ -159,6 +160,14 @@
           "always": [
             "level"
           ]
+        }
+      },
+      "alpha.seven": {
+        "full": {
+          "sites": 1,
+          "open": false,
+          "tokens": [],
+          "always": []
         }
       }
     }

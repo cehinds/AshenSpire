@@ -13,6 +13,8 @@ const NAME_ESCAPE = /[$]/g;
 const ESCAPED_NAME = '\\$&';
 const GLOBAL_FLAG = 'g';
 const IMPORT_ALIAS = /\b([\w$]+)\s+as\s+([\w$]+)\b/g;
+// A second argument that passes nothing, as a missing one does.
+const NO_TOKENS_ARGUMENT = /(?:null|undefined)\s*[,)]/y;
 
 function callPattern(callNames)
 {
@@ -51,7 +53,8 @@ function passedTokens(
         return none;
     }
     const start = NextCode(text, afterId);
-    if (text[start] === CALL_END)
+    NO_TOKENS_ARGUMENT.lastIndex = start;
+    if (text[start] === CALL_END || NO_TOKENS_ARGUMENT.test(text))
     {
         return none;
     }
