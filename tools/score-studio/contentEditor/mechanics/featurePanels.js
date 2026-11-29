@@ -1,6 +1,6 @@
 // The panels under a Mechanics form: the rules in plain words, the mistakes, the filled engine
 // parts (Try it), and the New and Remove actions.
-import { RuleSentences } from '../../../../src/model/features/ruleText.js';
+import { RuleSentences, StatusNames } from '../../../../src/model/features/ruleText.js';
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import { Button, El, Option, TextInput } from '../dom.js';
 import { ContentStore } from '../contentStore.js';
@@ -162,8 +162,12 @@ export class FeaturePanels
     RulesPanel(built, feature)
     {
         const compiled = built.catalog?.features[feature.id] ?? feature;
+        const statusRows = this.store.Root(this.config.featureFiles.statusRows);
+        const statusNames = StatusNames(Array.isArray(statusRows)
+            ? statusRows
+            : []);
         const sentences = built.catalog
-            ? RuleSentences(built.catalog, compiled)
+            ? RuleSentences(built.catalog, compiled, statusNames)
             : [];
         const lines = sentences.length > 0
             ? sentences.map((sentence) => this.Line(sentence))

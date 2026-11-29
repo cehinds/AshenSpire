@@ -7,12 +7,14 @@ import {
     FeatureProblemText,
     ProjectFeatureParts,
 } from '../../src/model/features/featureCatalog.js';
+import { StatusNames } from '../../src/model/features/ruleText.js';
 import { readdirSortedSync } from '../dirorder.mjs';
 
 const FEATURES_FOLDER = 'features';
 const PARENT_FILE = 'features.json';
 const TEMPLATES_FILE = 'templates.json';
 const METHODS_FILE = 'methods.json';
+const STATUSES_FILE = 'statuses.json';
 const CATALOG_FILES = Object.freeze([
     PARENT_FILE,
     TEMPLATES_FILE,
@@ -79,7 +81,17 @@ export function AllFeatureSourcePaths(sourceDir)
     return featureFilesIn(folder).map(path => relative(sourceDir, path).split(sep).join('/'));
 }
 
-// { catalog, problems, files, sources } for content/source, or null with no features folder.
+// The names status rows show, so rules can word a status that has no feature file.
+function statusNamesIn(sourceDir)
+{
+    const path = join(sourceDir, STATUSES_FILE);
+    return existsSync(path)
+        ? StatusNames(readJson(path))
+        : StatusNames();
+}
+
+// { catalog, problems, files, sources, statusNames } for content/source, or null with no
+// features folder.
 export function LoadFeatureCatalog(sourceDir)
 {
     const folder = join(sourceDir, FEATURES_FOLDER);
@@ -106,6 +118,7 @@ export function LoadFeatureCatalog(sourceDir)
         ...built,
         files,
         sources,
+        statusNames: statusNamesIn(sourceDir),
     };
 }
 

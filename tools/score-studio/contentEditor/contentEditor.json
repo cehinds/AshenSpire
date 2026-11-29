@@ -44,7 +44,8 @@
       "featureFiles": {
         "parent": "content/source/features/features.json",
         "templates": "content/source/features/templates.json",
-        "methods": "content/source/features/methods.json"
+        "methods": "content/source/features/methods.json",
+        "statusRows": "content/source/statuses.json"
       },
       "featuresFolder": "content/source/features",
       "warningCodes": [
