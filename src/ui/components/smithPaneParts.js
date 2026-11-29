@@ -36,8 +36,8 @@ const CHANGE_LABELS = {
     'cost:stamina': 'STAMINA',
 };
 const CHANGE_FALLBACK_OP = 'change';
-const COST_REQUIRED_LABEL = 'REQ';
-const COST_AVAILABLE_LABEL = 'AVAIL';
+const COST_REQUIRED_LABEL_ID = 'smith.cost.required';
+const COST_AVAILABLE_LABEL_ID = 'smith.cost.available';
 const COST_LABEL_ID = 'smith.cost.label';
 
 function deltaDirection(from, to)
@@ -172,9 +172,9 @@ export function CostPairNode(selected)
         'span',
         { class: PAIR_KEY_CLASS },
         [
-            el('em', { text: COST_REQUIRED_LABEL }),
+            el('em', { text: t(COST_REQUIRED_LABEL_ID) }),
             hiddenSlash(),
-            el('em', { text: COST_AVAILABLE_LABEL }),
+            el('em', { text: t(COST_AVAILABLE_LABEL_ID) }),
         ],
     );
     const valueNode = el(

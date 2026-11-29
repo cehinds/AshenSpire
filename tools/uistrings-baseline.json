@@ -6,8 +6,8 @@
     "src/ui/screens/shop.js",
     "src/ui/screens/compendium.js"
   ],
-  "sites": 196,
-  "distinct": 172,
+  "sites": 194,
+  "distinct": 170,
   "files": {
     "src/ui/screens/customize.js": 39,
     "src/ui/components/offlinePlay.js": 20,
@@ -32,7 +32,6 @@
     "src/ui/screens/history.js": 3,
     "src/ui/components/armouryStatsPanel.js": 2,
     "src/ui/components/holdconfirm.js": 2,
-    "src/ui/components/smithPaneParts.js": 2,
     "src/ui/components/smithUpgradeModal.js": 2,
     "src/ui/models/ArmouryModels.js": 2,
     "src/ui/previews/tooltipReviewScene.js": 2,
