@@ -68,6 +68,13 @@ const ACCEPTED_PREVIOUS_RUNTIMES = new Set(previousRuntimes);
  */
 
 /**
+ * @typedef {object} RepinProfiles
+ * @property {SavedProfile} repinProfile
+ * @property {SavedProfile} savedProfile
+ * @property {object} saveUpgrades
+ */
+
+/**
  * @typedef {object} ProfileLoad
  * @property {SavedProfile} gameProfile
  * @property {LoadRunOptions} loadOptions
@@ -193,7 +200,7 @@ function reloadProblem(registries, run)
  * @template {SavedRunHeader} Run
  * @param {SaveContextManager<Run>} manager
  * @param {number} slot
- * @param {{ repinProfile: SavedProfile, savedProfile: SavedProfile, saveUpgrades: object }} profiles
+ * @param {RepinProfiles} profiles
  * @param {NonNullable<SavedRunOptions['validate']>} validate
  * @returns {SavedRunContext<Run>}
  */

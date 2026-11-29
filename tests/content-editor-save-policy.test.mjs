@@ -98,10 +98,11 @@ test('one line per rule group, named and explained by the policy file', () =>
 {
     const policy = readRepoJson(POLICY_FILE);
     const lines = ChoiceLines(policy, LINES_FIELD);
-    assert.deepEqual(lines.map((line) => line.relativePath.split('.')[0]), [...REPIN_RULE_GROUP_IDS]);
-    for (const line of lines)
+    const groupIds = lines.map((line) => line.relativePath.split('.')[0]);
+    assert.deepEqual(groupIds, [...REPIN_RULE_GROUP_IDS]);
+    for (const [index, line] of lines.entries())
     {
-        const group = policy.ruleGroups[line.relativePath.split('.')[0]];
+        const group = policy.ruleGroups[groupIds[index]];
         assert.equal(line.label, group.label);
         assert.equal(line.hint, group.hint);
         assert.equal(line.value, group.onLoad);
@@ -120,7 +121,8 @@ test('each line offers the choice words and writes the picked choice to its grou
         const first = lines[0];
         assert.equal(first.title, policy.ruleGroups[RANGE_GROUP].hint);
         const select = first.querySelector(SELECT_SELECTOR);
-        const words = [...select.querySelectorAll(OPTION_SELECTOR)].map((option) => option.textContent);
+        const options = [...select.querySelectorAll(OPTION_SELECTOR)];
+        const words = options.map((option) => option.textContent);
         assert.deepEqual(words, Object.values(policy.choices));
         select.value = KEEP;
         select.dispatchEvent(new globalThis.Event(CHANGE_EVENT));

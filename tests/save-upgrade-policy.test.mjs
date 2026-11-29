@@ -121,7 +121,8 @@ function withOldCadenceMilestone(run)
         level: OLD_FEAT_LEVEL,
         pendingDrafts: 0,
     };
-    run.classMilestones[`${CLASS_TRACK}:${OLD_FEAT_LEVEL}`] = structuredClone(OLD_CADENCE_MILESTONE);
+    const milestoneId = `${CLASS_TRACK}:${OLD_FEAT_LEVEL}`;
+    run.classMilestones[milestoneId] = structuredClone(OLD_CADENCE_MILESTONE);
 }
 
 test('the shipped policy names every rule group and matches the re-pin it replaced', () =>
