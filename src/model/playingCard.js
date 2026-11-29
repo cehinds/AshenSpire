@@ -63,7 +63,7 @@ import { combatProfileFor, isSpellCard, ScaleCardBaseDamage, ScalePhysicalDamage
 import { spellDefenseSplit } from './spellDefense.js';
 import { uiStrings } from '../content/generated/uiStrings.js';
 import { effectiveD20Percent } from './d20Chance.js';
-import { canonicalDamageType, isMagicDamageType, isPhysicalDamageType, magicDamageTypeOf, magicShareOf, PacketSplit, PacketWeights, splitContactParts, splitDamageTypesOf, BarrierPoisePerStack, BarrierPoiseFactor, IsFinesseHit } from './combatRatings.js';
+import { canonicalDamageType, isMagicDamageType, isPhysicalDamageType, magicDamageTypeOf, magicShareOf, PacketSplit, PacketWeights, splitContactParts, splitDamageTypesOf, BarrierPoiseFactor, IsFinesseHit } from './combatRatings.js';
 import { cardSigilIdentity } from '../content/combatSigils.js';
 import { resolve as resolveTags } from '../content/tags.js';
 import { constantFormulaValue, describeFormula } from './formulas.js';
@@ -73,6 +73,7 @@ import { ChannelWeight } from './damageChannels.js';
 import { ResolveCarrierDamageType, PrepareWieldedPieceReader } from './carrierDamageType.js';
 import { ElementReceiptStages } from './elementReceiptStages.js';
 import { fixCoreRules } from './fixCoreRulesCache.js';
+import { EffectFaceScale } from './features/statusFace.js';
 
 const freeze = (value) => Object.freeze(value);
 const HOSTILE_HP_LOSS = Object.freeze({
@@ -649,7 +650,7 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
     const raw = effect[binding.field];
     const value = constant(raw);
     // Owner, 2026-11-15: Barrier stacks are printed as the Poise they give.
-    const barrierScale = effect.op === 'gainBarrier' || (effect.op === 'applyStatus' && effect.status === 'barrier') ? BarrierPoisePerStack(registries) : 1;
+    const barrierScale = EffectFaceScale(effect, registries);
     const damageScale = effect.op === 'damage' && binding.field === 'amount' ? baseDamageMultiplier : undefined;
     if (typeof value === 'number') tokens[binding.token] = blockScale(sideScale(ScaleCardBaseDamage(value * barrierScale, damageScale), effect.op === 'damage' && binding.field === 'amount'), effect.op === 'block' && binding.field === 'amount');
     else {
