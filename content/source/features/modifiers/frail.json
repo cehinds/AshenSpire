@@ -62,8 +62,7 @@
       "on": "ownerTurnStart",
       "do": [
         {
-          "method": "loseStacks",
-          "amount": 1
+          "method": "fadeByDecay"
         }
       ]
     }
