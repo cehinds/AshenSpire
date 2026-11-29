@@ -747,7 +747,7 @@
         "a maneuver tag names the stance before the timeline kind does": true,
         "a spell or a casting maneuver is a cast, whatever its kind": true,
         "an unclassified move has no stance, and an evade has one that the table does not price": true,
-        "the provisional 1.8 multiplier, the stat-driven enemy pool (1 with no stats) and the scaled effect ops are the shipped defaults": true
+        "the budget two-cost multiplier, the stat-driven enemy pool (1 with no stats) and the scaled effect ops are the shipped defaults": true
       }
     },
     "tests/action-costs-weights-doc.test.mjs": {
@@ -1750,7 +1750,7 @@
         "current authored JSON independently compiles to the shipped profile": true,
         "current run HP agrees with its snapshotted source rules and effective attributes": true,
         "controlled HP rows add constitution, level growth and a flat relic modifier independently": true,
-        "a controlled half-base-damage rule rounds upward before attribute and side scales": true,
+        "a profile authoring a half-base-damage rule plays the stored amount (no base-damage stage)": true,
         "item 1: static rank-up faces show base damage for the supplied run profile": true,
         "item 1: player and enemy Counters scale their authored base once before the return": true,
         "item 5 (owner, 2026-11-24): SP = 3 + DEX and MP = 1 + WIS in Core": true,
@@ -1761,7 +1761,6 @@
         "Smith and card upgrade prices follow the current authored table, upgrade count and rank": true,
         "item 7: resuming a run without stat-point gear preserves its Blacksmith item prices and stat options": true,
         "review of #2820: a Blacksmith card upgrade is priced by upgradeCount (an authored-only upgrade counts as one)": true,
-        "review of #2820: a return computed from damage already dealt is not halved again": true,
         "numerical fixtures and operations leave the shipped profile immutable": true
       }
     },
@@ -2120,18 +2119,13 @@
     },
     "tests/block-per-card-retune.test.mjs": {
       "category": "combat",
-      "$note": "Block per card (owner, 2026-11-20; SPEC \"Defense, Smash and stance bonuses\"): an average Block card gives about 8-10 Block with",
+      "$note": "Block per card (owner, 2026-11-20; SPEC \"Defense, Smash and stance bonuses\"): a single card rarely reaches 20 Block and no",
       "on": true,
       "tests": {
-        "Defend authors 0 Block (final Block 4, owner 2026-11-21; was 8) and every retuned enemy guard carries its new number": false,
+        "Defend authors its pack Block and every retuned enemy guard carries its new number": true,
         "no Core enemy move authors more than 12 Block": true,
-        "the current starter Defend shows 0 neutral static Block and is Unranked": false,
-        "the dev profile saved before the retune keeps Defend 10 and its heavy enemy guards": false
-      },
-      "reasons": {
-        "Defend authors 0 Block (final Block 4, owner 2026-11-21; was 8) and every retuned enemy guard carries its new number": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "the current starter Defend shows 0 neutral static Block and is Unranked": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "the dev profile saved before the retune keeps Defend 10 and its heavy enemy guards": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
+        "the current starter Defend prices its neutral static Block face": true,
+        "the dev profile saved before the retune keeps Defend 10 and authors its heavy enemy guards": true
       }
     },
     "tests/block-presentation.test.mjs": {
@@ -3246,6 +3240,15 @@
         "the level is derived, promoted rather than replaced, and a view only selects one": true
       }
     },
+    "tests/card-projection-speed-parity.test.mjs": {
+      "category": "cards",
+      "$note": "The cold-picker speed-ups must answer exactly as the paths they replace.",
+      "on": true,
+      "tests": {
+        "FastDataClone answers exactly as dataClone, errors and paths included": true,
+        "a probe cache hit returns what a fresh projection of the same card returns": true
+      }
+    },
     "tests/card-rank-up.test.mjs": {
       "category": "cards",
       "$note": "SPEC §13.4o B2b: each level of a card-school",
@@ -3445,6 +3448,14 @@
         "unstamped definitions name both rule sets; a v2 definition supplies known context": true,
         "status names and explanations are escaped visible text": true,
         "the complete authored effect remains beside the visible status explanations": true
+      }
+    },
+    "tests/card-studio-parity.test.mjs": {
+      "category": "cards",
+      "$note": "Owner ruling 2026-11-28: the number Score Studio saves for a Core card is the number the game",
+      "on": true,
+      "tests": {
+        "every Core card plays its Studio numbers and cost, base and upgraded": true
       }
     },
     "tests/card-surface-consistency.test.mjs": {
@@ -3650,7 +3661,7 @@
         "scope-owned source markers prevent double attributes across different neutral contexts": true,
         "every new scope observes changed attributes, policy, definitions and nested fields": true,
         "prepared readers preserve duplicate play/hook bindings and the first packet damage index": true,
-        "Counter side scaling reads authored maneuver separately from the merged face profile": true,
+        "a saved player side scale leaves Counter and attack faces at the stored damage": true,
         "private probes retain native VM normalization and strict canonical invalid-data refusal": true,
         "native accessor fallback preserves the cache-key and transport reads and keeps sources mutable": true,
         "private cache hits never admit invalid values hidden by JSON key collisions": true,
@@ -3662,8 +3673,8 @@
       "$note": "A card upgrade that adds or changes a ramp (SPEC §4.3) compares its retained base and growth, never the",
       "on": true,
       "tests": {
-        "Flick -> Momentum keeps its 3 damage and adds the growth, with no \"→ 0\" row": true,
-        "Brace -> Momentum keeps its 2 guard and adds the growth, with no \"→ 0\" row": true,
+        "Flick -> Momentum keeps its 1 damage and adds the growth, with no \"→ 0\" row": true,
+        "Brace -> Momentum keeps its 1 guard and adds the growth, with no \"→ 0\" row": true,
         "a run-scoped ramp upgrade shows the base without the plays-ever growth": true,
         "a numeric upgrade on an already ramped (Honed) card shows the base change": true
       }
@@ -3727,6 +3738,7 @@
         "enemy generated burden overlay skips once, exhausts, reveals and survives save without minting a player card": true,
         "configured X spends remaining SP and scales actual damage and target count with the paid amount": true,
         "Many Forms uses one best defensive receipt for each attack and expires back to the primary stance": true,
+        "at shipped factors a Sweep meets the stance it does not beat (Defend, not Counter)": true,
         "combat growth survives a turn and reload while one-use linked scrolls stay spent after recovery": true,
         "Conceal snapshots both selected count and hidden duration from its authored stack formula": true,
         "stance variant validation accepts combat maneuvers while refusing invented identities": true,
@@ -4298,11 +4310,11 @@
     },
     "tests/combat-bundled-enemy-reactions.test.mjs": {
       "category": "combat",
-      "$note": "Use main's real compiled import order: native ESM bindings hide this cycle.",
+      "$note": "",
       "on": true,
       "tests": {
         "bundled Core Counter previews a revealed attack without mutating live state": true,
-        "bundled Core Counter under the card-stack rule previews 2 + floor(0.1 x 4 x 1 stack) and mutates nothing": true,
+        "bundled Core Counter under the card-stack rule previews 1 + floor(0.1 x 2 x 1 stack) and mutates nothing": true,
         "bundled Core Counter remains previewable in a real EndTurn reaction offer": true,
         "bundled Core Counter keeps hidden and uncovered reads distinct": true
       }
@@ -7151,7 +7163,7 @@
       "tests": {
         "Strike: the face is the same against 0 and 20 Block, with and without Poise": true,
         "a defensive stance on the target does not change the face; the quote still does": true,
-        "the quote is still the HP lost: Strike against a Poise enemy faces 5 and quotes 3": true,
+        "the quote is still the HP lost: Strike against a Poise enemy faces its full number and quotes less": true,
         "Block and Poise reach the quote, not the face": true,
         "the face rises with your attack rating (Strength) and ignores the enemy defences": true,
         "two enemies with different defences: the face is one number whichever is aimed; each quote is its own": true,
@@ -7512,7 +7524,7 @@
       "on": true,
       "tests": {
         "core Reaver Mana grows by one with each earned Wisdom, independent of Intelligence": true,
-        "core Smash deals 2/3 of 2x Strike and breaks that Block; Sundering Art is a 2 SP + 1 MP Smash": true,
+        "core Smash costs 1 SP more than Strike and breaks Block; Sundering Art is a 2 SP + 1 MP Smash": true,
         "Sundering Art preview, affordability and actual combat payment use the same 2 SP and 1 MP": true,
         "Star Spark pays the Mana the spell cost rules give and applies no Vulnerable": true,
         "robes, Focus and Prepared: spell quote, payment and restored snapshot agree": true
@@ -8054,7 +8066,7 @@
       "on": true,
       "tests": {
         "a Counter card grants its own stacks (core.counter 1, upgraded 2), never the Block held, and stacks held have no cap": true,
-        "the reported 100+ case: four Counter plays then one 10-damage hit return 4 + floor(10 x 0.1 x 4) = 8, not 134": true,
+        "the reported 100+ case: four Counter plays then one 8-damage hit return 1 + floor(8 x 0.1 x 4) = 4": true,
         "a multi-hit attack against 3 stacks returns 3 times with falling stack counts, then the stacks are gone": true,
         "with fewer stacks than hits, the later hits land unanswered": true,
         "one stack fades at the owner turn start (5 -> 4 -> 3 -> 2 -> 1 -> 0)": true,
@@ -8110,7 +8122,7 @@
         "no cap: 15 Block played twice makes 30 stacks": true,
         "decay: stacks fade 2 per owner turn start, 9 -> 7 -> 5 -> 3 -> 1 -> 0, and log a fade line": true,
         "stacks persist across the owner turn start (less the fade) and a stance change (only the single-use charge clears)": true,
-        "the return is the card's base damage + floor(stacks x 0.1 x incoming) (+ the advantage share): 4 + floor(7 x 0.1 x 8) + 2 = 11": true,
+        "the return is the card's base damage + floor(stacks x 0.1 x incoming) (+ the advantage share): 1 + floor(7 x 0.1 x 8) + 2 = 8": true,
         "counterReturn units: base once, stacks floor per hit, no return from a zero hit": true,
         "auto-Counter: offered in Counter stance for 1 SP; answering it returns stacks x 10% of the hit (base 0), costs the SP": true,
         "auto-Counter: not offered outside Counter stance, and not with no SP": true,
@@ -8932,7 +8944,7 @@
         "a single-target fire card hits every enemy at x0.6, and not when only one enemy stands or the card already hits all": true,
         "live: Cinder Dart reaches both enemies, each loses exactly what the quote said, and an old fight hits only its target": true,
         "current Fire identifies max(INT, WIS) while an idle target uses weapon Poise, with either casting attribute higher": true,
-        "archived 6727 fire retains WIS + INT ignored Poise with its original damage and spell Poise scales": true,
+        "archived 6727 fire retains WIS + INT ignored Poise and its spell Poise scales": true,
         "current fire break Burn uses max(INT, WIS), with either higher, and a minimum of 1 at zero/zero": true,
         "archived 6727 fire break Burn retains INT and its minimum of 1": true,
         "Burn: +5% damage taken per stack, and a fire hit on a burning unit quotes it": true,
@@ -8990,8 +9002,8 @@
       "$note": "Owner 2026-10-31 (SPEC 4.7 \"Lightning, Shocked, Damp and Bedrock\"): Spark, the lightning tag's +1 Precision against metal,",
       "on": true,
       "tests": {
-        "Spark is a Core cantrip: 3 Lightning magic damage (4 upgraded; cantrip damage halved back, owner 2026-11-15), 1 SP, no Mana, lightning tag": true,
-        "Spark deals 3 base damage (a cantrip: not doubled; plus the caster's attributes, like every Core spell) and its face reads the same as Frost Nip": true,
+        "Spark is a Core cantrip: 1 Lightning magic damage at both grades, 1 SP, no Mana, lightning tag": true,
+        "Spark deals 1 base damage (a cantrip: not doubled; plus the caster's attributes, like every Core spell) and its face reads the same as Frost Nip": true,
         "metal material: weapons, shields and plate or mail carry it; wood, cloth and leather do not": true,
         "lightning tag: +1 Precision against a target using metal, none against one that is not": true,
         "wearsMetal reads the worn equipment: the Reaver in plate wears metal, the Starseer in robes does not": true,
@@ -9059,9 +9071,9 @@
         "live preview: the same tokens, and the same split the hit then deals": true,
         "face and preview read exactly the split the live receipt deals (Vulnerable, Burn and flux included)": true,
         "a non-packet fire hit still takes flux on the whole hit": true,
-        "with the Core physical-damage scale (x0.7) the cut lands on the physical part alone, and face = receipt": true,
+        "Core reads the physical-damage scale as 1; a scale below 1 cuts the physical part alone": true,
         "under the real Core profile the static face tokens equal the receipt for a small packet (no double flooring)": true,
-        "the magic part is at least 1: Strike + common packet 2 shows and deals 1 Fire under Core, total unchanged": true
+        "the magic part is at least 1; under Core a Strike + common packet 2 shows and deals its 2 Fire": true
       }
     },
     "tests/element-save-compat.test.mjs": {
@@ -10149,7 +10161,7 @@
         "untagged Strike deals the same to Frost-Exposed, Unraveled and clean targets": true,
         "each exposure answers only its own tags": true,
         "exposure bonus rounds up: base-${authoredBase} ${cardId} (${tag}) gains damage vs ${status}, preview == hit": true,
-        "regular Vulnerable still floors: base-3 starbladePhalanx vs Vulnerable deals 3 (3 × 1.25 = 3.75)": true,
+        "regular Vulnerable still floors: base-1 starbladePhalanx vs Vulnerable deals 1 (1 × 1.25 = 1.25)": true,
         "the tagged bonus rounds up once per hit and never falls below the old all-floor result": true
       }
     },
@@ -10422,30 +10434,30 @@
       "tests": {
         "worked example: Attack 8 into Counter (4 damage, 0 stacks) gives return 6, Poise 3, Block +2; 9 stacks add floor(0.9 x 8) = 7": true,
         "without advantage (Sweep) the same 8 damage returns the base 4, Poise 0, adds no Block": true,
-        "live: the Counter adds 2 Block before the hit, then returns 13 damage and 6 Poise damage (9 stacks)": true,
+        "live: the Counter adds 2 Block, then returns 8 damage and 4 Poise damage (7 stacks)": true,
         "the Counter card preview names the same return the live exchange deals (no attack-rating mismatch)": true,
         "preview equals live against an enemy whose attack carries rating bonuses": true,
         "hand reactions use authored SP outside an enemy-turn matching stance": true,
         "the real Counter pays authored SP on its own turn and arms after paying": true,
         "own-turn reaction and ordinary card previews preserve authored SP without a discount mark": true,
-        "Core: the Counter returns even when damage gets through (no Poise: 8 into 7 Block leaves 1, return still 13)": true,
+        "Core: the Counter returns when damage gets through (no Poise: 8 into 7 Block, return still 8)": true,
         "a Core Counter return skips matching-stance and defensive-stance stages (Sweep target keeps 4)": true,
-        "Counter played while already in Counter stance returns 14 in the worked example (10 stacks)": true,
+        "Counter played while already in Counter stance returns 9 in the worked example (8 stacks)": true,
         "multi-hit preview sums the hits one by one (sequential receipts) and equals the live return": true,
         "a covered hit that breaks Poise still gets its return once; the break then clears the Counter": true,
         "a Core Counter return ignores the target's Vulnerable: 8 incoming (base 4, no stacks) returns exactly 6 before protection": true,
         "a per-hit Counter preview covers the current contact, while saved whole-root policy covers both": true,
-        "the Counter preview carries the return's Poise damage and the Block it adds (8-damage attack, 9 stacks: Poise 6, Block +2)": true,
+        "the Counter preview carries the return's Poise damage and the Block it adds (8-damage attack, 7 stacks: Poise 4, Block +2)": true,
         "the Counter help is profile-aware: Core 2 says what a stack returns, a fight before batch 5 keeps the Block-as-stacks wording, legacy keeps Block or Ward absorption": true,
         "Core card and health Counter copy share the configured percentage without float artifacts": true,
-        "the Counter face token reads the return (13), not the post-protection HP loss": true,
-        "the Counter preview answers a covered Attack (13) but not an uncovered area Sweep (wyrmLord tailSweep)": true,
+        "the Counter face token reads the return (8), not the post-protection HP loss": true,
+        "the Counter preview answers a covered Attack (8) but not an uncovered area Sweep (wyrmLord tailSweep)": true,
         "multi-hit preview starts from the player after the Counter's own Block, so Poise breaks when live play breaks it": true,
         "a spell Counter (frostCounter) previews its computed return with authored own-turn SP": true,
         "live: a spell Counter keeps the prepared stance, arms, is consumed, and its magical return equals the preview": true,
         "a spell Counter plays into the prepared stance (not Counter stance), as before": true,
         "a spell Counter returns once per owner cycle (counterReturnSpent) and not against an uncovered attack": true,
-        "Core 2 fixed return is not rewritten by the legacy Impact edge (lowGuardRiposte poise stays 5, not doubled)": true,
+        "Core 2 fixed return is not rewritten by the legacy Impact edge (lowGuardRiposte poise stays 4, not doubled)": true,
         "a zero-HP Counter grade (Crimson Reprisal rank 3) shows the computed Poise return, not its authored Poise rows": true,
         "the Counter's pre-hit Block honors the Unbreakable cap (29 Block, cap 30, +2 stops at 30)": true,
         "Counter preview grants capped Block like live: Unbreakable at 29/30 previews +1, not +2": true,
@@ -10482,15 +10494,12 @@
     },
     "tests/fixcore-defend-counter-block.test.mjs": {
       "category": "legacy",
-      "$note": "Owner ruling 2026-10-19: Defend gives 10 Block; Counter's Block is floor(Defend Block x 0.5) = 5 before bonuses.",
+      "$note": "Owner ruling 2026-11-28: a card's stored Block and damage are what it gives in play (no hidden multiplier).",
       "on": true,
       "tests": {
-        "core.defend authors 0 Block (Defend template: final Block 4, owner 2026-11-21; was 8, before that 10)": false,
-        "core.counter gives 5 Block": true,
-        "core.counter return damage is unchanged (4)": true
-      },
-      "reasons": {
-        "core.defend authors 0 Block (Defend template: final Block 4, owner 2026-11-21; was 8, before that 10)": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
+        "core.defend stores 5 Block for 1 SP": true,
+        "core.counter stores the Block and damage it gave in play": true,
+        "neither Defend nor Counter is a Reaction card": true
       }
     },
     "tests/fixcore-evasion-save-compatibility.test.mjs": {
@@ -10683,7 +10692,7 @@
       "$note": "",
       "on": true,
       "tests": {
-        "enemy 5 × 3 deals three hits of 3 (5 halved by the Core base-damage scale, rounded up), with 9 total HP loss": true,
+        "enemy 5 × 3 deals three hits of 5 (every damage scale is 1), with 15 total HP loss": true,
         "matching stance cannot reduce a multi-hit hound lunge below two SP": true,
         "Martial Adept discounts matching nonspell SP on both turns, with a zero floor only for reactions": true,
         "real Counter preview, affordability and own-turn payment use authored SP": true,
@@ -11319,6 +11328,15 @@
       "on": true,
       "tests": {
         "full-run-probe --selftest: every planted console error is red, the optional SFX 404 is set aside": true
+      }
+    },
+    "tests/funded-restore-validation.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a fixed-price grade may state the funded part of its own restore": true,
+        "a funded part must be a whole number no larger than its restore": true
       }
     },
     "tests/fx-lifecycle.test.mjs": {
@@ -14121,18 +14139,18 @@
     },
     "tests/physical-damage-scale-2026-11-18.test.mjs": {
       "category": "general",
-      "$note": "Owner, 2026-11-18: physical damage drops another x0.7 for both sides (`effects.physicalDamageMultiplier`), on top of the side scale,",
+      "$note": "ScalePhysicalDamage cuts only the physical share of a hit. Owner ruling 2026-11-28: the physical",
       "on": true,
       "tests": {
-        "Core sets physicalDamageMultiplier 0.7 and blockGainMultiplier 0.49; the module default is 1": true,
+        "Core sets physicalDamageMultiplier and blockGainMultiplier to 1; the module default is 1": true,
         "ScalePhysicalDamage cuts only the physical fraction and never rounds a positive physical part to 0": true,
-        "a player physical hit takes the physical stage, and the preview, the receipt and the HP loss agree": true,
-        "only the physical share is cut: Arcane Spark is half physical in Core, a fire spell is pure magic": true,
-        "an enemy physical hit takes the physical stage too": true,
+        "a player physical hit under a saved physical cut takes no physical stage; preview, receipt and HP loss agree": true,
+        "a saved physical cut leaves a mixed Arcane spell and a pure fire spell at their 1:1 damage": true,
+        "an enemy physical hit under a saved physical cut takes no physical stage either": true,
         "a Counter return is final damage: no physical stage": true,
-        "Block gain takes the 0.49 Core factor in the preview and in the play": true,
+        "Block gain is 1:1 under a saved Block factor, in the preview and in the play": true,
         "the in-combat hand face shows the number the card deals and gains": true,
-        "a static card face applies the physical cut to a physical damage figure, and not to a spell": true
+        "a static card face shows the 1:1 figure under a saved physical cut, for a physical card and a spell": true
       }
     },
     "tests/pierce-block-ignored.test.mjs": {
@@ -14312,7 +14330,7 @@
         "a 3-SP boss loses the head of its plan, whatever the SP cost, and the cancelled move leaves movesHistory": true,
         "a charging move is cancelled and its charge lost": true,
         "a hit on a Broken enemy takes only the break's Vulnerable x1.25 (no x1.5), and only while Broken": true,
-        "with the shipped Attack stance benefit a hit on a Broken enemy is 10 x 1.25 (the break's own Vulnerable) x 1.2": true,
+        "with the shipped Attack stance benefit (x1) a hit on a Broken enemy is 10 x 1.25 (the break's own Vulnerable)": true,
         "Vulnerable multiplies a Broken target once (x1.25), however many stacks": true,
         "a Broken enemy cannot be broken again and its Poise cannot be refilled until Broken ends": true,
         "Barrier gained while Broken raises the maximum without refilling Poise; Ward grants HP buffer independently": true,
@@ -16571,6 +16589,32 @@
         "anchoring a short gallery never requests computed styles for Document": true
       }
     },
+    "tests/score-studio-pack-card-changes.test.mjs": {
+      "category": "tooling",
+      "$note": "A Studio Save sends only the authored keys an edit changed, so untouched keys keep their form,",
+      "on": true,
+      "tests": {
+        "pack card change: only the changed authored keys are set; Studio fields are dropped": true,
+        "pack card change: a removed key is unset and a nested change sets the whole value": true,
+        "pack card change: a new card sets every authored key but its id": true,
+        "pack card changes: a card equal to its baseline is left out": true,
+        "pack card baseline: edit, save, revert, save leaves the game card as it was": true,
+        "pack card baseline: undoing a saved removal puts the card back in the game": true
+      }
+    },
+    "tests/score-studio-pack-cards.test.mjs": {
+      "category": "tooling",
+      "$note": "The card half of a Studio Save: merge by id into the game's card file, refuse ids outside",
+      "on": true,
+      "tests": {
+        "pack cards: a merge changes the edited card only; every other card keeps its bytes": true,
+        "pack cards: no change gives back the same bytes": true,
+        "pack cards: ids outside core. and custom., private keys and bad shapes are refused": true,
+        "pack cards: a new card without a name is refused": true,
+        "pack cards: the build runs every step in order and a failed step restores the outputs": true,
+        "pack cards: set values are type-checked against the card schema": true
+      }
+    },
     "tests/score-studio-rebalance-session.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -16610,7 +16654,8 @@
         "studio save: a failed save gives a plain message, and the full detail": true,
         "studio save: an edit made while a save is in flight stays Draft and is sent next time": true,
         "studio save: deleting a saved card back to the game baseline still counts as unsaved": true,
-        "studio save: Revert to in-game is stored as a draft, so a reload keeps it": true
+        "studio save: Revert to in-game is stored as a draft, so a reload keeps it": true,
+        "studio save: acceptCurrent takes a file read against what was saved as Saved again": true
       }
     },
     "tests/score-studio-selection.test.mjs": {
@@ -16661,18 +16706,20 @@
       "$note": "The Studio's own Save: fixed files, schema, revision and all-or-nothing writes.",
       "on": true,
       "tests": {
-        "studio save: the fixed paths sit in content/source/studio/ and nothing else": true,
-        "studio save: a first save writes both files with kind, formatVersion  + …": true,
+        "studio save: cards go to the game card file; the rest sit in content/source/studio/": true,
+        "studio save: a first save merges the card into the game card file, rebuilds,  + …": true,
         "studio save: a save with no data change keeps every byte, savedAt included": true,
         "studio save: a stale revision is refused with 409 and the files keep their bytes": true,
         "studio save: a path, an unknown file, extra keys and bad shapes  + …": true,
+        "studio save: a failed rebuild puts the card file and the art file back": true,
         "studio save: a failed second write puts the first file back  + …": true,
         "studio save: a failed write of a new file removes the half of the pair it wrote": true,
         "studio save: a symbolic link on the save path is refused": true,
         "studio save endpoint: GET reads, POST saves the two fixed files and nothing else": true,
         "studio save endpoint: paths, .. segments, extra keys, oversize bodies and foreign requests  + …": true,
         "studio save endpoint: without --editor-write the save is refused  + …": true,
-        "studio save: templates.json is saved in its own shape, kind and no savedAt": true
+        "studio save: templates.json is saved in its own shape, kind and no savedAt": true,
+        "studio save: a held build lock refuses a card save before any write": true
       }
     },
     "tests/score-studio.test.mjs": {
@@ -17346,17 +17393,17 @@
     },
     "tests/side-damage-scale-2026-11-18.test.mjs": {
       "category": "ui",
-      "$note": "Owner, 2026-11-18: Core damage, Block and enemy HP are cut 30%, and a player's spells take twice the Poise.",
+      "$note": "Owner, 2026-11-18: enemy HP is cut 30% and a player's spells take twice the Poise.",
       "on": true,
       "tests": {
-        "the shipped Core sets the four new effects settings and the module default is 1": true,
+        "the shipped Core sets the damage and Block scales to 1, spell Poise to 2, and the module default is 1": true,
         "enemy HP per tier is 70% of the earlier scale": true,
-        "a player hit takes the player side scale as one receipt stage": true,
-        "an enemy hit takes the enemy side scale and a Counter return is not scaled again": true,
-        "Block gain takes blockGainMultiplier, floored, in computeBlockGain": true,
+        "a player hit under a profile saved with the side cuts takes no side stage and deals 1:1": true,
+        "an enemy hit under a profile saved with the side cut takes no side stage, nor does a Counter return": true,
+        "Block gain is 1:1 in computeBlockGain, whatever blockGainMultiplier a profile was saved with": true,
         "a player spell takes spellPoiseDamageMultiplier times the Poise, HP unchanged": true,
-        "a static card face shows the player side scale": true,
-        "a spell's Block and Ward split takes blockGainMultiplier too, and the preview quotes the played total": true,
+        "a static card face shows the stored damage plus effective STR, 1:1": true,
+        "a spell's Block and Ward split is 1:1 under a saved Block scale, and the preview quotes the played total": true,
         "an explicit spell poiseDamage effect: the preview quote equals the Poise the play removes, at the x2 factor": true,
         "spell Poise x2 doubles the completed net loss: a fire spell's ignored Poise and a Defend target's spared share": true,
         "a Defend target holding Block and Ward keeps its Poise floor against the spell Poise extra, whether or not the base hit reached it": true,
@@ -17996,7 +18043,7 @@
       "$note": "",
       "on": true,
       "tests": {
-        "editable JSON default resolves to 25%; zero disables and invalid fractions reject": true,
+        "editable JSON default is 0 (off); fractions validate and invalid ones reject": true,
         "Core winning defense mitigates exactly once before configured Block/Poise, matching actual damage": true,
         "${mode}${legacy ? ' (fight before stance benefits)' : ''} actual grouped damage matches green HP projection without double mitigation": true,
         "missing resolved setting preserves old saves and concurrent stance chooses real mitigation": true
@@ -18165,10 +18212,11 @@
         "rule 4: the enemy Counter badge tooltip states what the badge does, not the player stack return": true,
         "rule 5: a Prepared target takes x1.25 from a melee hit, and nothing extra from a ranged, reach or magic hit": true,
         "decision 1: an advantage over Prepared and its melee weakness never stack; the hit takes the larger": true,
+        "an advantage over a smaller weakness floors to its exact product, without float drift": true,
         "rule 5: an Idle target (no stance) takes x1.25 from every hit, melee, ranged and magic": true,
         "rule 5 edge: another stance takes no stance weakness": true,
         "rule 5 edge: a Counter return hit never takes the weakness": true,
-        "rule 5: the shipped data turns the weaknesses on": true,
+        "rule 5: the shipped data leaves the Prepared and Idle weaknesses neutral": true,
         "rule 5 edge: an un-aimed hit (no target, a card face out of a fight) takes no stance weakness": true,
         "rule 5: the real core.strike and core.smash (no authored range: melee) meet the Prepared weakness, and it never stacks with their advantage": true,
         "rules 2-3: the preview keeps the Defend Poise floor the live rider keeps (Cleaving Blow, 100 Block, 3 Poise)": true,
@@ -18414,10 +18462,10 @@
     },
     "tests/static-face-damage-scale.test.mjs": {
       "category": "cards",
-      "$note": "Review of #2820 (2026-11-17): a card face read outside combat states the base the card deals under the active profile, so a halved",
+      "$note": "A card face read outside combat with the run's rules states the base the card deals, for every maneuver.",
       "on": true,
       "tests": {
-        "Strike, Smash, Sweep and Counter faces outside combat state the scaled base combat's first hit starts from": true
+        "Strike, Smash, Sweep and Counter faces outside combat state the base combat's first hit starts from": true
       }
     },
     "tests/status-caps-none.test.mjs": {
@@ -19778,13 +19826,13 @@
     },
     "tests/w25-reaction-upgrade.test.mjs": {
       "category": "legacy",
-      "$note": "Owner, 2026-11-14: Reaction is an upgrade option on a card of any stance, except one that already reacts (Defense, Counter, `trait:reaction`),",
+      "$note": "Owner, 2026-11-14: Reaction is an upgrade option on a card of any stance, except a Defense or Counter card, one with `trait:reaction`,",
       "on": true,
       "tests": {
         "Reaction is offered on attack, Smash, Sweep, spell and skill cards": true,
         "Reaction is never offered on a Defense card, a Counter card or a card that already has it": true,
         "no Core Power or X-cost card is offered Reaction": true,
-        "an unupgraded Defend and Counter are offered in the reaction prompt with no upgrade": true,
+        "an unupgraded Defend and Counter carrying trait:reaction are offered in the reaction prompt; the shipped ones are not": true,
         "an unupgraded Smash is not offered; upgraded with Reaction, a Smash and a spell are, and resolve before the hit": true
       }
     },
@@ -19853,7 +19901,7 @@
       "$note": "W25 step 1: no upgrade is offered that changes a shown number and nothing the engine does.",
       "on": true,
       "tests": {
-        "damage proposals skip a rounded-away +1 but keep an effective neighboring rank and other riders": true,
+        "damage proposals offer an effective +1 at every rank and keep other riders": true,
         "every rolled upgrade option changes what the card does when played": true,
         "every deferred option (Retain, Innate, hold one, Reaction, drop Ethereal, steady cost, Recurring) changes what the engine does or reads": true,
         "Recurring registers the buff and reapplies it on the next player turn without another card play": true,
@@ -19960,7 +20008,7 @@
         "saved Force routing still splits Ward overflow 50/50": true,
         "emptying Poise does NOT strip Ward (Ward is independent of Poise break)": true,
         "the Ward tooltip reads its numbers from config and describes the health buffer": true,
-        "Ward cards retain their authored Reaction policy, including Mote Shield and the non-Reaction starter Ward": true
+        "no Ward card is a Reaction, Mote Shield included": true
       }
     },
     "tests/warriors-vow.test.mjs": {
