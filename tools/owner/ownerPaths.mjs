@@ -27,7 +27,8 @@ export function IsEditableContentPath(relativePath, settings = OWNER_TOOLS)
     const hasExtension = settings.editableExtensions.some((extension) => path.endsWith(extension));
     const inGeneratedFolder = settings.generatedFolders.some((folder) => path.startsWith(folder));
     const isGenerated = inGeneratedFolder || settings.generatedNames.includes(fileName);
-    return inRoot && hasExtension && !isGenerated;
+    const isListedFile = (settings.editableFiles || []).includes(path);
+    return isListedFile || (inRoot && hasExtension && !isGenerated);
 }
 
 /** True when a path must never be committed by the owner tools (built HTML, the build box). */

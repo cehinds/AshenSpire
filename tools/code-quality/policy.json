@@ -46,7 +46,11 @@
     "tools/score-studio/contentEditor/wordingForm.js",
     "tools/score-studio/contentEditor/wordingList.js",
     "tools/score-studio/contentEditor/wordingModel.js",
-    "tools/score-studio/contentEditor/wordingSection.js"
+    "tools/score-studio/contentEditor/wordingSection.js",
+    "src/model/features/featureMigrations.js",
+    "tests/save-feature-migrations.test.mjs",
+    "src/model/features/featureMigrationCodes.js",
+    "src/model/features/featureMigrationOps.js"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",

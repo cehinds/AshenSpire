@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Magic Vulnerable",
-  "description": "Magic-school HP damage is increased while this lasts.",
+  "description": "Magic Vulnerable raises magic-school HP damage taken by the amount its effect gave, for a few turns.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/actions.js",
+    "symbol": "computeAttackDamage"
+  },
+  "feature": "magicVulnerable",
+  "source": "content/source/features/modifiers/magicVulnerable.json"
 }

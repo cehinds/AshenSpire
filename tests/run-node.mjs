@@ -713,6 +713,37 @@ if (CORE) try {
   console.log('FAIL  bundle cycle check: ' + error.message);
   zoomExtra++;
 }
+// Data-driven suites with lane core (tests/registry.json `suites`); off suites print SKIP.
+if (CORE)
+{
+  const suites = await import('./checkers/suites.mjs');
+  try
+  {
+    const shown = suites.FailNamesShown(registry);
+    for (const { id, suite } of suites.SuitesInLane(registry, suites.SuiteLanes.core))
+    {
+      const outcome = suites.RunSuite(id, suite, ROOT_DIR);
+      console.log(suites.SuiteLine(outcome, shown));
+      if (outcome.skipped)
+      {
+        continue;
+      }
+      if (suites.SuitePassed(outcome))
+      {
+        zoomPassed++;
+      }
+      else
+      {
+        zoomExtra++;
+      }
+    }
+  }
+  catch (error)
+  {
+    console.log(`FAIL  data-driven suites: ${error.message}`);
+    zoomExtra++;
+  }
+}
 console.log(`\n${passed + zoomPassed} passed, ${failed + zoomExtra} failed`);
 console.log('BOUNDARY: 1–35 are engine and content invariants. 36–37 are a CONSISTENCY');
 console.log('          check over coordinate spaces — they prove a transform has two');

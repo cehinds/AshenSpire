@@ -63,7 +63,7 @@ import { combatProfileFor, isSpellCard, ScaleCardBaseDamage, ScalePhysicalDamage
 import { spellDefenseSplit } from './spellDefense.js';
 import { uiStrings } from '../content/generated/uiStrings.js';
 import { effectiveD20Percent } from './d20Chance.js';
-import { canonicalDamageType, isMagicDamageType, isPhysicalDamageType, magicDamageTypeOf, magicShareOf, PacketSplit, PacketWeights, splitContactParts, splitDamageTypesOf, BarrierPoisePerStack, BarrierPoiseFactor, IsFinesseHit } from './combatRatings.js';
+import { canonicalDamageType, isMagicDamageType, isPhysicalDamageType, magicDamageTypeOf, magicShareOf, PacketSplit, PacketWeights, splitContactParts, splitDamageTypesOf, IsFinesseHit } from './combatRatings.js';
 import { cardSigilIdentity } from '../content/combatSigils.js';
 import { resolve as resolveTags } from '../content/tags.js';
 import { constantFormulaValue, describeFormula } from './formulas.js';
@@ -73,6 +73,7 @@ import { ChannelWeight } from './damageChannels.js';
 import { ResolveCarrierDamageType, PrepareWieldedPieceReader } from './carrierDamageType.js';
 import { ElementReceiptStages } from './elementReceiptStages.js';
 import { fixCoreRules } from './fixCoreRulesCache.js';
+import { EffectFaceScale, StatusFaceWord, StatusHasFace } from './features/statusFace.js';
 
 const freeze = (value) => Object.freeze(value);
 const HOSTILE_HP_LOSS = Object.freeze({
@@ -211,7 +212,7 @@ export function cardSummaryContext(def, preview = null, registries = null, rules
     const token = bindings.find(row => row.index === index && row.field === field)?.token;
     const live = preview?.values?.[index];
     // Barrier stacks read as the Poise they give (owner, 2026-11-15): tokens are already scaled, live values and literals are not.
-    const factor = BarrierPoiseFactor(effect, registries), scale = amount => typeof amount === 'number' ? amount * factor : amount;
+    const factor = EffectFaceScale(effect, registries), scale = amount => typeof amount === 'number' ? amount * factor : amount;
     return preview?.tokens?.[token] ?? scale(live?.op === effect.op ? live.value : undefined)
       ?? tokens[token] ?? scale(typeof effect[field] === 'number' ? effect[field] : '?');
   };
@@ -327,7 +328,7 @@ export function combatCardSummary(def, preview = null, registries = null, rules 
       case 'applyStatus': {
         if (['invulnerability', 'decoy', 'grounded', 'sleep'].includes(effect.status)) return null;
         if (effect.duration !== undefined && typeof effect.duration !== 'number') return null;
-        if (effect.status === 'barrier' && effect.target === 'self') { const stacks = value(effect, index, 'stacks'); text = `Gain ${stacks} Poise`; break; }
+        if (StatusHasFace(effect.status) && effect.target === 'self') { const stacks = value(effect, index, 'stacks'); text = `Gain ${stacks} ${StatusFaceWord(effect.status)}`; break; }
         text = `${effect.target === 'self' ? 'Gain' : 'Apply'} ${value(effect, index, 'stacks')} ${title(effect.status)}${effect.target === 'enemy' ? ' to target' : effect.target === 'ally' ? ' to an ally' : area}${effect.duration !== undefined ? ` for ${effect.duration} turns` : ''}`;
         if (effect.status === 'concealed') {
           const explanation = registries?.statuses?.has(effect.status) && registries.statuses.get(effect.status).tooltip;
@@ -649,7 +650,7 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
     const raw = effect[binding.field];
     const value = constant(raw);
     // Owner, 2026-11-15: Barrier stacks are printed as the Poise they give.
-    const barrierScale = effect.op === 'gainBarrier' || (effect.op === 'applyStatus' && effect.status === 'barrier') ? BarrierPoisePerStack(registries) : 1;
+    const barrierScale = EffectFaceScale(effect, registries);
     const damageScale = effect.op === 'damage' && binding.field === 'amount' ? baseDamageMultiplier : undefined;
     if (typeof value === 'number') tokens[binding.token] = blockScale(sideScale(ScaleCardBaseDamage(value * barrierScale, damageScale), effect.op === 'damage' && binding.field === 'amount'), effect.op === 'block' && binding.field === 'amount');
     else {

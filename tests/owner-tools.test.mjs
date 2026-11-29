@@ -200,6 +200,7 @@ test('path rules follow ownerTools.json', () =>
         assert.ok(!IsEditableContentPath(`${OWNER_TOOLS.editableRoots[2]}${name}`));
     });
     assert.ok(!IsEditableContentPath(`${generatedFolder}characters.json`));
+    OWNER_TOOLS.editableFiles.forEach((path) => assert.ok(IsEditableContentPath(path)));
     assert.ok(IsDerivedPath(`${generatedFolder}characters.json`));
     OWNER_TOOLS.neverCommit.forEach((rule) => assert.ok(IsNeverCommitPath(`dist/x${rule}`)));
     OWNER_TOOLS.generatedLocations.forEach((location) => assert.ok(IsDerivedPath(location)));

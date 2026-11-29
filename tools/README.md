@@ -272,6 +272,7 @@ This index is enforced by `tests/tools-readme.test.mjs`: every tracked top-level
 | `surfaces.mjs` | surfaces — is every navigable surface DECLARED IN DATA also HANDLED? | tests config-migration, run-node; tools gatelist, screen-census; other src/config/authored.js, src/main.js +1 |
 | `sync-alternatives.mjs` | Merge a promoted test snapshot into existing alternative pairs. No force | wf sync-test-to-alternatives; tests alternative-branches |
 | `tapsize.mjs` | tapsize — does Minimum tap size actually move the floor, on glass? | tests engine.test.js; tools flaskbox, hud-quick-compact, mapreach +4; other docs/design/battlefield-options-2026-10-16/visual-preview.html, src/ui/screens/settings.js +1 |
+| `test-matrix.mjs` | Prints one workflow job's matrix JSON from tests/registry.json. | wf ci, tests; tests run-node-lanes |
 | `test-registry.mjs` | test-registry: keeps tests/registry.json listing every test, with its on/off switch. | tests run-node; package.json tests:registry |
 | `testnumbers.mjs` | testnumbers — NO TWO TESTS WEAR THE SAME NUMBER. | tests run-node; tools plantsites-baseline.json |
 | `tokens-css.mjs` | tools/tokens-css.mjs — publish the design tokens in content/config/ui/tokens.json as CSS custom properties. | tests run-node, serve-watch, tokens-css; tools launch, serve; docs DEVELOPER.md; other index.html, styles/tokens.generated.css |

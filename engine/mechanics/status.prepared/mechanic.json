@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Prepared",
-  "description": "Your next setup payoff is empowered. Expires at turn end.",
+  "description": "Prepared empowers the holder's next setup payoff and is gone at turn end.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/engine/actions.js",
-    "symbol": "OPCODE_HANDLERS"
-  }
+    "file": "src/content/combatDefenseEffects.js",
+    "symbol": "prepared"
+  },
+  "feature": "prepared",
+  "source": "content/source/features/modifiers/prepared.json"
 }

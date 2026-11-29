@@ -24,8 +24,8 @@ import { GearSelectorMatches } from '../src/model/gearEffects.js';
 const preRegistryRuntime = 'sha256:777939d6ee4065a02491fcd7ff21fc2d9f44271a0d7f10ec3b2435d1786a72cd';
 const registryRuntime = 'sha256:c77d4f30494cb821fc66b9b9ef19b91fbb2c699633fe0137b72ab89d261ec831';
 const preScalingRuntime = 'sha256:eff6f5c38dcdba3c78d012bf55c8baf6fe703f664bc3f3416244b15d1fa07216';
-// Re-pinned at the second dev merge onto the 1:1 values; 729fb8... and 50bca3... are in PREVIOUS_RUNTIMES.
-const catalogRuntime = 'sha256:852bda0b7692ea07e02b4c155df7f08d34b201b1fcfaea4a39ab96272de5353b';
+// Re-pinned at the third dev merge onto the 1:1 values; 852bda... and 2f90ac... are in PREVIOUS_RUNTIMES.
+const catalogRuntime = 'sha256:97e5b8eddedd750a2b5d49976208dbdc4a74e07e06e23e364b8400b6b0de7b9f';
 const preRegistrySave = () => gunzipSync(readFileSync(new URL('./fixtures/pre-registry-dev-7dff4b03-save.json.gz', import.meta.url))).toString('utf8');
 
 test('the real Dev 7dff4b03 save resumes its active fight without changing the old profile or policy', () => {

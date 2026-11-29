@@ -1,0 +1,45 @@
+{
+  "id": "precision",
+  "name": "Precision",
+  "extends": "statusBase",
+  "$note": "Precision adds the holder's Precision score to its Precision roll again, per stack, and fades one stack a turn.",
+  "family": "modifiers",
+  "legacyCode": {
+    "file": "src/engine/statuses.js",
+    "symbol": "decayAtTurnStart"
+  },
+  "statusId": "precision",
+  "parts": {
+    "status": {
+      "name": "Precision",
+      "icon": "target",
+      "stackMode": "add",
+      "decay": "none",
+      "tooltip": "Each stack adds 1 Accuracy."
+    },
+    "coreStatus": {
+      "tooltip": "Each stack adds another multiple of your Precision score (attributes and level) to your Precision roll. Applications add stacks. Expires at the end of the owner's turn unless the granting effect is Persistent. Does not increase damage."
+    }
+  },
+  "rules": [
+    {
+      "on": "rollsPrecision",
+      "do": [
+        {
+          "method": "addPerStack",
+          "quantity": "precisionScore",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "loseStacks",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

@@ -76,7 +76,8 @@ import { handRow, scaledCards } from '../model/handRules.js';
 import { FALLBACK_HAND_MAX } from '../model/statRows.js';
 import { cardRatingBonus, clearMeterGuards } from './combatRatings.js';
 import { ChangeAttribute, ClearTurnAttributeBoosts, LiveEquipmentPoolMaximum, RecomputeLiveStats, RestoreLiveStats, ShiftLiveEquipmentPools } from './liveStats.js';
-import { persistentWardMaximum, persistentPoiseMaximum, BarrierPoisePerStack } from '../model/combatRatings.js';
+import { persistentWardMaximum, persistentPoiseMaximum } from '../model/combatRatings.js';
+import { EffectFaceScale } from '../model/features/statusFace.js';
 import * as F from './combatRules.js';
 import * as Reactions from './combatReactions.js';
 import * as Rounds from './combatRoundsAdapter.js';
@@ -2638,7 +2639,9 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
         entry.token = token;
         // Barrier stacks are printed as the Poise they give (owner, 2026-11-15).
         { const shown = entry.faceValue ?? entry.value;
-          tokens[token] = typeof shown === 'number' && (eff.op === 'gainBarrier' || (eff.op === 'applyStatus' && eff.status === 'barrier')) ? shown * BarrierPoisePerStack(combat) : shown; }
+          tokens[token] = typeof shown === 'number'
+            ? shown * EffectFaceScale(eff, combat)
+            : shown; }
         if (eff.op === 'damage' && entry.packetBase !== undefined) {
           const parts = PacketFaceSplit(combat, p, action.card, entry.packetBase, entry.faceValue ?? entry.value);
           if (parts) { tokens[token] = parts.physical; tokens.packet = parts.magic; entry.packet = parts.magic; }

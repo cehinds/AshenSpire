@@ -867,21 +867,6 @@ export function barrierPoiseBonus(ctx, entity)
   return Math.max(0, Math.floor((entity?.statuses?.barrier?.stacks || 0) * (Number.isFinite(per) ? per : DEFAULT_BARRIER_POISE_PER_STACK))) + wardPoiseBonus(ctx, entity);
 }
 
-/**
- * BarrierPoisePerStack(source) -> the Poise one Barrier stack gives (`barrier.poisePerStack`, 5 by default). `source` is a fight (ratingsRules),
- * a registries object (balance.combatRatings) or null. Owner, 2026-11-15: the word Barrier leaves player text; a card that adds N Barrier
- * stacks reads "Gain N x per Poise".
- */
-export function BarrierPoisePerStack(source) {
-  const per = source?.ratingsRules?.barrier?.poisePerStack ?? source?.balance?.combatRatings?.barrier?.poisePerStack ?? source?.registries?.balance?.combatRatings?.barrier?.poisePerStack;
-  return Number.isFinite(per) && per > 0 ? per : DEFAULT_BARRIER_POISE_PER_STACK;
-}
-
-/** BarrierPoiseFactor(effect, source) -> the Poise per stack for an effect that adds Barrier stacks (gainBarrier, applyStatus barrier), else 1. */
-export function BarrierPoiseFactor(effect, source) {
-  return effect?.op === 'gainBarrier' || (effect?.op === 'applyStatus' && effect.status === 'barrier') ? BarrierPoisePerStack(source) : 1;
-}
-
 /** wardPoiseBonus(ctx, entity) → the +Poise the entity's Ward stacks give (owner, 2026-11-14): `ward.poisePerStack` per stack in the
  * fight's FixCore rules, the same Poise effect Barrier is (no separate Ward pool). A fight whose rules carry no `poisePerStack`
  * (saved before this ruling) gives none. It rides on the Poise `barrierBonus` field with Barrier's, so it is clamped the same way. */
