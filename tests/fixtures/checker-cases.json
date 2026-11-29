@@ -161,6 +161,44 @@
         "herald › huskBrute",
         "reaver › huskBrute"
       ]
+    },
+    {
+      "name": "contentFilesValid passes a parsed file whose numbers all have notes",
+      "check": "contentFilesValid",
+      "configs": {
+        "files": "tests/fixtures/checkers/content/noted.json"
+      },
+      "criteria": {
+        "parseConfigs": [
+          "files"
+        ],
+        "noteConfigs": [
+          "files"
+        ],
+        "noteKey": "$note"
+      },
+      "failing": []
+    },
+    {
+      "name": "contentFilesValid reports a planted parse error and a number without a note",
+      "check": "contentFilesValid",
+      "configs": {
+        "files": "tests/fixtures/checkers/content/**/*.json"
+      },
+      "criteria": {
+        "parseConfigs": [
+          "files"
+        ],
+        "noteConfigs": [
+          "files"
+        ],
+        "noteKey": "$note"
+      },
+      "failing": [
+        "parses › tests/fixtures/checkers/content/broken.json",
+        "parses › tests/fixtures/checkers/content/nested/brokenNested.json",
+        "note › tests/fixtures/checkers/content/unnoted.json › uncounted"
+      ]
     }
   ],
   "runner": {

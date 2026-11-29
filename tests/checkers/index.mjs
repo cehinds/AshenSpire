@@ -3,10 +3,12 @@
 
 import { Check as balanceBands } from './balanceBands.mjs';
 import { Check as cardLimitsRespected } from './cardLimitsRespected.mjs';
+import { Check as contentFilesValid } from './contentFilesValid.mjs';
 import { Check as fightsFinish } from './fightsFinish.mjs';
 
 export const Checkers = Object.freeze({
   balanceBands,
   cardLimitsRespected,
+  contentFilesValid,
   fightsFinish,
 });
