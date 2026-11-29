@@ -2,13 +2,16 @@
 // (the fourth of the four factories createSaveManager composes). A pure move:
 // behaviour is what it was when these were inner functions of createSaveManager.
 import { compactRun, expandStoredRun, withLeanCheckpoints } from '../model/runStorage.js';
-import { RUN_SCHEMA_VERSION } from '../model/state.js';
 import { RUN_ARCHIVE_KEY, SLOTS, runKey } from './saveArchive.js';
 
-// Schemas a stored run may be repacked from: each reads with no migration step
-// beyond the stamp, so moving the stamp loses nothing. A future schema joins
-// ONLY after its migration from these is proven a no-op and a test says so.
-const REPACKABLE_SCHEMAS = new Set([25, 26]);
+// Schemas a stored run may be repacked from. A repack keeps the save's own
+// schemaVersion, so every version-gated heal still runs on the next load.
+const REPACKABLE_SCHEMAS = new Set(
+  [
+    25,
+    26,
+  ],
+);
 
 /**
  * createSpaceReclaimer(storage, { readSharedProfile, ensureSharedProfile, collectProfileCopies }) →
@@ -30,18 +33,18 @@ export function createSpaceReclaimer(storage, { readSharedProfile, ensureSharedP
   function recompactedRunJson(json, { writeCopy = true } = {}) {
     let parsed;
     try { parsed = JSON.parse(json); } catch { return null; }
-    // Only a save this build reads without migrating: the stamp moves to the
-    // current schema, and nothing older has its migrations skipped by it.
     if (!parsed || typeof parsed !== 'object' || !REPACKABLE_SCHEMAS.has(parsed.schemaVersion)) return null;
     const packed = compactRun(parsed);
     if (packed === parsed) return null;
-    const next = JSON.stringify({ ...packed, schemaVersion: RUN_SCHEMA_VERSION });
+    // Packing is a storage concern: the stamp stays what the writing build said.
+    const next = JSON.stringify(packed);
     if (next.length >= json.length) return null;
     try {
       // The reference may point only at a copy that is written and verified.
       // compactRun also strips the legacy ability context from checkpoint logs, so the original is compared in that lean form.
       if (writeCopy) ensureSharedProfile(parsed.gameProfile);
-      if (canonical({ ...expandStoredRun(JSON.parse(next), readSharedProfile), schemaVersion: parsed.schemaVersion }) !== canonical(withLeanCheckpoints(parsed))) return null;
+      const expanded = expandStoredRun(JSON.parse(next), readSharedProfile);
+      if (canonical(expanded) !== canonical(withLeanCheckpoints(parsed))) return null;
     } catch { return null; }
     return next;
   }
