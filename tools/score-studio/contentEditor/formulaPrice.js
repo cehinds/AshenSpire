@@ -6,6 +6,7 @@ import { FieldShownValue, SetFieldValue } from './fieldPaths.js';
 
 const FORMULA_KEY = 'formulaPrice';
 const PRICED_FLAG = 'formulaPriced';
+const PRICE_INPUT = 'input';
 // The card fields the game joins on from tagging.csv; the formula reads its tags from them.
 const DERIVED_TAG_KEYS = [
     'cardTags',
@@ -79,6 +80,31 @@ export function ApplyPriceRules(field, card, value)
 {
     applyRules(field, card, value);
     return Boolean(field[PRICED_FLAG] || field.redrawsForm);
+}
+
+/** The input a formula field's line draws, to refresh after other edits; null for any other. */
+export function FormulaPriceControl(field, line)
+{
+    return field[PRICED_FLAG]
+        ? line.querySelector(PRICE_INPUT)
+        : null;
+}
+
+/** Shows the card's current formula price in each control, except one being typed in. */
+export function RefreshFormulaPrices(controls, card)
+{
+    if (controls.length === 0)
+    {
+        return;
+    }
+    const price = String(FormulaPrice(card));
+    const typing = globalThis.document?.activeElement;
+    controls
+        .filter((control) => control !== typing)
+        .forEach((control) =>
+        {
+            control.value = price;
+        });
 }
 
 /** True when an emptied formula field should leave the card as it is. */

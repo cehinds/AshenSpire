@@ -9,6 +9,10 @@
     "cardId": "urgentHeal"
   },
   "typedSp": 3,
+  "zeroedEffectKeys": [
+    "amount",
+    "stacks"
+  ],
   "spField": "staminaCost",
   "priceField": "costRule"
 }

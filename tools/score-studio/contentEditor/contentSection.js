@@ -9,7 +9,9 @@ import { RenderField } from './fieldRenderers.js';
 import {
     ApplyPriceRules,
     FieldForCard,
+    FormulaPriceControl,
     IgnoresEmpty,
+    RefreshFormulaPrices,
     ShownValueForCard,
 } from './formulaPrice.js';
 import { RunFieldChecks } from './formKit/fieldChecks.js';
@@ -313,6 +315,7 @@ export class ContentSection
 
     AfterChange()
     {
+        RefreshFormulaPrices(this.priceControls || [], this.selected.Read());
         this.RunChecks(this.selected);
         this.ShowProblems();
         this.list.Update(this.selected);
@@ -367,14 +370,27 @@ export class ContentSection
             const context = this.FieldContext((edited) => this.ApplyJson(edited), jsonPath);
             return [RenderField(this.renderers, this.ui, this.ui.jsonField, visible, context)];
         }
+        this.priceControls = [];
         return entry.fields.map((configured) =>
         {
             const field = FieldForCard(configured, entry.Read());
             const context = this.FieldContext((value) => this.ApplyField(field, value), field.path);
             const value = ShownValueForCard(field, entry.Read());
-            return this.templates.FieldLine(entry, field, context)
+            const line = this.templates.FieldLine(entry, field, context)
                 ?? RenderField(this.renderers, this.ui, field, value, context);
+            this.KeepPriceControl(field, line);
+            return line;
         });
+    }
+
+    // A formula price follows every other edit to the card, so its control is refreshed later.
+    KeepPriceControl(field, line)
+    {
+        const control = FormulaPriceControl(field, line);
+        if (control)
+        {
+            this.priceControls.push(control);
+        }
     }
 
     RenderForm()

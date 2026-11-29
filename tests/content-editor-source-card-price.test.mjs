@@ -145,3 +145,39 @@ test('typing an SP on a fixed source card writes both cost keys and keeps it fix
     assert.equal(card.cost, FIXTURE.typedSp);
     assert.equal(card[FIXTURE.priceField], rule);
 });
+
+// Runs the section's after-edit step with one formula price control and stub panes.
+function afterChange(card, controls)
+{
+    const section = {
+        priceControls: controls,
+        selected: {
+            Read: () => card,
+        },
+        RunChecks: () => {},
+        ShowProblems: () => {},
+        list: {
+            Update: () => {},
+        },
+    };
+    ContentSection.prototype.AfterChange.call(section);
+}
+
+test('editing the effects of a formula-priced card refreshes the formula SP it shows', () =>
+{
+    const { card } = sourceCard(FIXTURE.formulaCard);
+    const control = {
+        value: String(FormulaPrice(card)),
+    };
+    const before = control.value;
+    for (const effect of card.effects)
+    {
+        FIXTURE.zeroedEffectKeys.filter((key) => key in effect).forEach((key) =>
+        {
+            effect[key] = 0;
+        });
+    }
+    afterChange(card, [control]);
+    assert.equal(control.value, String(FormulaPrice(card)));
+    assert.notEqual(control.value, before);
+});

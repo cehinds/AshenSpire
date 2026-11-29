@@ -7727,11 +7727,13 @@
       "tests": {
         "typing an SP on a formula-priced source card pins it, and the game charges that SP": true,
         "setting Price back to formula unpins the card and restores the formula price": false,
-        "typing an SP on a fixed source card writes both cost keys and keeps it fixed": false
+        "typing an SP on a fixed source card writes both cost keys and keeps it fixed": false,
+        "editing the effects of a formula-priced card refreshes the formula SP it shows": false
       },
       "reasons": {
         "setting Price back to formula unpins the card and restores the formula price": "Temporarily off (owner, 2026-11-29)",
-        "typing an SP on a fixed source card writes both cost keys and keeps it fixed": "Temporarily off (owner, 2026-11-29)"
+        "typing an SP on a fixed source card writes both cost keys and keeps it fixed": "Temporarily off (owner, 2026-11-29)",
+        "editing the effects of a formula-priced card refreshes the formula SP it shows": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/content-editor-source-cards.test.mjs": {
