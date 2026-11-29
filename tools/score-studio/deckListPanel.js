@@ -292,7 +292,11 @@ function groupHeading(group, shown, isItem)
                 type: label(group.type),
             },
         );
-    const tokens = { name, count: shown, total: group.total };
+    const tokens = {
+        name,
+        count: shown,
+        total: group.total,
+    };
     return shown !== group.total
         ? StudioText('gallery.deckList.groupPartial', tokens)
         : StudioText('gallery.deckList.group', tokens);
@@ -350,9 +354,9 @@ export function initDeckListPanel(ctx)
     }" /></label>
     <output class="deck-list-count" data-deck-count aria-live="polite"></output><div class="deck-list-groups" data-deck-groups></div>`;
     const el = selector => element.querySelector(selector);
-    const select = el(DeckListSelector.Select),
-        search = el(DeckListSelector.Search),
-        groups = el(DeckListSelector.Groups);
+    const select = el(DeckListSelector.Select);
+    const search = el(DeckListSelector.Search);
+    const groups = el(DeckListSelector.Groups);
     let activeDeckId = null, previousContext = null;
     const context = () => ctx.getContext?.() === 'items' ? 'items' : 'cards';
     const selectionIds = () =>
@@ -515,7 +519,9 @@ export function initDeckListPanel(ctx)
                 'gallery.deckList.option',
                 {
                     label: row.label,
-                    count: isItem ? row.itemCount : row.cardCount,
+                    count: isItem
+                        ? row.itemCount
+                        : row.cardCount,
                     noun,
                 },
             );

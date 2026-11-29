@@ -735,7 +735,9 @@ export function initCardEditorDock(ctx)
             continue;
         }
         const nav = doc.createElement('nav');
-        nav.id = key === 'cards' ? DockId.CardNarrowNav : DockId.ItemNarrowNav;
+        nav.id = key === 'cards'
+            ? DockId.CardNarrowNav
+            : DockId.ItemNarrowNav;
         nav.className = DockClass.NarrowNav;
         nav.setAttribute(
             'aria-label',
@@ -837,7 +839,10 @@ export function initCardEditorDock(ctx)
 
     function tileTarget(kind, id)
     {
-        const grid = doc.getElementById(kind === 'items' ? DockId.ItemsGrid : DockId.CardsGrid);
+        const gridId = kind === 'items'
+            ? DockId.ItemsGrid
+            : DockId.CardsGrid;
+        const grid = doc.getElementById(gridId);
         const tile = [
             ...(grid?.querySelectorAll(
                 kind === 'items' ? DockSelector.ItemTile : DockSelector.CardTile,
@@ -846,7 +851,11 @@ export function initCardEditorDock(ctx)
         ].find(node => (node.dataset.itemKey || node.dataset.cardId) === id);
         // Item tiles are plain divs. Their Edit action is a real focusable button,
         // unlike the tile itself (whose focus() is ignored by native browsers).
-        return kind === 'items' ? tile?.querySelector(DockSelector.EditButton) || tile : tile;
+        if (kind !== 'items')
+        {
+            return tile;
+        }
+        return tile?.querySelector(DockSelector.EditButton) || tile;
     }
     function focusReturn()
     {
