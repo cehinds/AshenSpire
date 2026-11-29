@@ -3957,8 +3957,10 @@
       "tests": {
         "an off suite is reported as skipped with its reason": true,
         "an unknown checker or missing config fails naming the suite": true,
-        "an item listed in criteria.off is skipped with its reason, not failed": true,
-        "every committed suite names a known checker and a lane, with a fail-line cap": true
+        "${runnerCase.name} fails naming the suite": true,
+        "a suite with an unknown or missing lane runs in the core lane only, where it fails": true,
+        "an item listed in criteria.off is skipped with its reason and not counted": true,
+        "every committed suite names a known checker, a known lane and a category": true
       }
     },
     "tests/choice-modal.test.mjs": {
