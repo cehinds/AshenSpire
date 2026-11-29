@@ -18495,7 +18495,11 @@
         "file, test and category switches give the selection the runner uses": true,
         "skip patterns never share a run with a file whose enabled test they would hide": true,
         "the run plan lists switched-off files and gives partial batches their own skips": true,
-        "the committed registry lists the engine suite and every file has a switch": true
+        "the committed registry lists the engine suite and every file has a switch": true,
+        "runner settings read discovery, limits and lanes from the registry block": true,
+        "discovery walks and matches files the way the runner settings say": true,
+        "a missing or malformed runner block fails loudly instead of running defaults": true,
+        "the committed registry carries a readable runner block": true
       }
     },
     "tests/tier-unlocks-and-upgrade-tags.test.mjs": {
