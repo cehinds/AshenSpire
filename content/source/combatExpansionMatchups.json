@@ -149,6 +149,14 @@
       "ranged": 4
     }
   },
+  "prevention": {
+    "$note": "How Invulnerability and Decoy meet a hit. order: evadeFirst lets Evade try each hit first; preventionFirst spends the status first. spend, per status: perHit spends one stack per hit it blocks; perAction spends one stack to block the whole action.",
+    "order": "evadeFirst",
+    "spend": {
+      "invulnerability": "perHit",
+      "decoy": "perAction"
+    }
+  },
   "distance": {
     "reachChance": 20,
     "rangedChance": 35,
