@@ -72,6 +72,30 @@
       "path": "./cardText.js",
       "enabled": true,
       "$note": "Card text and face numbers: the edited card as the game projects it, stale {tokens}, Add feature clauses and the amount box's printed number. No listeners."
+    },
+    {
+      "id": "cardFace",
+      "path": "./cardFace.js",
+      "enabled": true,
+      "$note": "A card face as the studio draws it: the game face under its live id, the custom art layers and the rank badge. No listeners."
+    },
+    {
+      "id": "cardGallery",
+      "path": "./cardGallery.js",
+      "enabled": true,
+      "$note": "The card gallery: card faces with art layers and rank badge, tiles, card filters, and the setters that make a card or item active. No listeners beyond each tile's own."
+    },
+    {
+      "id": "galleryView",
+      "path": "./galleryView.js",
+      "enabled": true,
+      "$note": "Gallery chrome: rank, type, class and rarity choices, the gallery tabs, each gallery's remembered scroll and the art redraw. No listeners."
+    },
+    {
+      "id": "views",
+      "path": "./views.js",
+      "enabled": true,
+      "$note": "SyncAllViews: rebuilds every view after the content changes as a whole. No listeners."
     }
   ]
 }

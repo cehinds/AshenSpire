@@ -29,7 +29,7 @@
     },
     {
       "id": "select-item-uses-gallery-setter",
-      "inFunction": "selectStudioItem",
+      "inFunction": "SelectStudioItem",
       "pattern": "selectGalleryEntity\\(\\s*GalleryKind\\.Items,",
       "min": 1,
       "why": "Selecting an item goes through the shared gallery setter."
@@ -51,11 +51,11 @@
     },
     {
       "id": "select-item-no-full-sync",
-      "inFunction": "selectStudioItem",
+      "inFunction": "SelectStudioItem",
       "pattern": "SyncAllViews",
       "flags": "i",
       "count": 0,
-      "why": "selectStudioItem never rebuilds every view."
+      "why": "SelectStudioItem never rebuilds every view."
     },
     {
       "id": "gallery-setter-no-full-sync",
@@ -80,13 +80,13 @@
     },
     {
       "id": "art-picker-selects-through-setter",
-      "pattern": "getElementById\\(ART_PREVIEW_SELECT_ID\\)\\.addEventListener\\(CHANGE_EVENT[\\s\\S]{0,200}selectStudio(Item|Card)\\(event\\.target\\.value",
+      "pattern": "getElementById\\(ART_PREVIEW_SELECT_ID\\)\\.addEventListener\\(CHANGE_EVENT[\\s\\S]{0,200}SelectStudio(Item|Card)\\(event\\.target\\.value",
       "min": 1,
       "why": "The Design picker selects through the setter."
     },
     {
       "id": "art-target-shows-gallery",
-      "pattern": "data-art-target[\\s\\S]{0,300}showGallery\\(kind\\)",
+      "pattern": "data-art-target[\\s\\S]{0,300}ShowGallery\\(kind\\)",
       "min": 1,
       "why": "The Design target routes through the gallery tabs."
     },
@@ -99,10 +99,10 @@
     },
     {
       "id": "item-inspector-no-first-item-fallback",
-      "inFunction": "renderItemInspector",
+      "inFunction": "RenderItemInspector",
       "pattern": "state\\.(cards|items)\\[0\\]",
       "count": 0,
-      "why": "renderItemInspector never falls back to the first entity."
+      "why": "RenderItemInspector never falls back to the first entity."
     },
     {
       "id": "art-preview-no-first-card-fallback",
@@ -127,7 +127,7 @@
     },
     {
       "id": "art-tab-follows-active-entity",
-      "inFunction": "renderArtTab",
+      "inFunction": "RenderArtTab",
       "pattern": "state\\.(cards|items)\\[0\\]",
       "count": 0,
       "why": "renderArtTab: the picker follows the active entity."

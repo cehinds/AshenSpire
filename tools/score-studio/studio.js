@@ -6,11 +6,10 @@ import { createRunState } from '../../src/model/state.js';
 import { createRng } from '../../src/engine/rng.js';
 import { createRunCombat } from '../../src/engine/runCombat.js';
 import { dispatch, previewCard, cardPlayCosts } from '../../src/engine/combat.js';
-import { renderCard, fitCardFace } from '../../src/ui/components/card.js';
+import { fitCardFace } from '../../src/ui/components/card.js';
 import { renderEquipmentCard } from '../../src/ui/components/equipmentCard.js';
 import { renderCollectibleCard } from '../../src/ui/components/collectibleCard.js';
 import { GEAR_TYPES } from '../../src/content/gearTypes.js';
-import { cardShapeCssProperties } from '../../src/ui/models/CardSizeModel.js';
 import { reviewedCardArtCatalog } from '../../src/content/reviewedCardArt.generated.js';
 import { scoring as shippedScoring } from '../../src/content/generated/scoring.js';
 import {
@@ -42,7 +41,6 @@ import {
   NextPaint,
   SetCardsLoading,
   SetItemsLoading,
-  TrackCardsArtLoading,
 } from './studio/loadingUi.js';
 import { initSubclassCatalogUi, upgradeNames } from './subclassCatalog.js';
 import { ProjectCardMechanicalValues } from '../../src/model/cardMechanicalProjection.js';
@@ -53,7 +51,7 @@ import { initDeckListPanel } from './deckListPanel.js';
 import { filterMembership, deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
 import { initGalleryZoom } from './galleryZoom.js';
 import { focusedEffectOptions } from './focusedRebalance.js';
-import { createAddCardTile, CaptureCardTilePositions, animateCardInsertion } from './addCardTile.js';
+import { CaptureCardTilePositions, animateCardInsertion } from './addCardTile.js';
 import { InitCardTemplatesUi } from './cardTemplatesUi.js';
 import { CardFromTemplate, FreshCardId } from './cardTemplates.js';
 import {
@@ -68,21 +66,13 @@ import { InitStudioSaveUi, StudioSaveMenuLabel } from './studioSaveUi.js';
 import {
   GalleryKind,
   Galleries,
-  TileIdAttribute,
-  TileIdDatasetKey,
   GalleryEntity,
-  PerGallery,
   ToGalleryKind,
   FindGalleryEntity,
-  DataAttributePrefix,
-  CreateActiveEntities,
   CreateEditBursts,
   NextInDisplayedOrder,
   ReadWorkingContext,
-  WriteWorkingContext,
   ResolveWorkingContext,
-  CaptureTileFocus,
-  RestoreTileFocus,
   SelectionOptions,
 } from './workingContext.js';
 import {
@@ -121,7 +111,6 @@ import {
   AutoNameFor,
   AutoNameSelectedCards,
   RenderNameHint,
-  RomanFor,
   SyncAutoNames,
 } from './studio/naming.js';
 import {
@@ -129,10 +118,7 @@ import {
   AuthoredAmountForFace,
   DropStaleTextClauses,
   FaceAmountFor,
-  HasStaleText,
-  ProjectEditedCard,
   RenderTextWarnings,
-  STALE_TEXT_CHIP,
   TokenLabel,
 } from './studio/cardText.js';
 import {
@@ -178,6 +164,33 @@ import {
   ScoreCardEntry,
   ActForRank,
 } from './studio/cardModel.js';
+import {
+  activeEntities,
+  BeginGalleryRender,
+  ClearGalleryFilters,
+  ComputeShiftCount,
+  displayedIds,
+  FinishGalleryRender,
+  GallerySearchId,
+  GalleryView,
+  GetFilteredCards,
+  IsHiddenByFilters,
+  RenderCardsGrid,
+  RevealActiveTile,
+  SaveWorkingContext,
+  SelectStudioCard,
+  SelectStudioItem,
+  UpdateCardTileInPlace,
+} from './studio/cardGallery.js';
+import { RenderCardWithLayers, SetRankBadge } from './studio/cardFace.js';
+import {
+  FILTER_ALL,
+  RefreshGalleryArtSoon,
+  RememberGalleryScroll,
+  RestoreGalleryScroll,
+  ShowGallery,
+} from './studio/galleryView.js';
+import { SyncAllViews } from './studio/views.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
 const COUNT_RULE_FALLBACKS = Object.freeze({
@@ -230,18 +243,6 @@ const TEXT_EDIT_BURST_MS = 1000;
 const INSPECTOR_WIDTH_KEY = 'ashenspire:studioInspectorW';
 const INSPECTOR_WIDTH_MIN = 340;
 const INSPECTOR_WIDTH_MAX = 780;
-const GalleryGridId = Object.freeze({
-  [GalleryKind.Cards]: 'cards-grid',
-  [GalleryKind.Items]: 'items-grid',
-});
-const GallerySearchId = Object.freeze({
-  [GalleryKind.Cards]: 'card-search',
-  [GalleryKind.Items]: 'item-filter-search',
-});
-const GalleryTileClass = Object.freeze({
-  [GalleryKind.Cards]: 'studio-card-tile',
-  [GalleryKind.Items]: 'item-grid-tile',
-});
 const GalleryFilterSelectIds = Object.freeze({
   [GalleryKind.Cards]: Object.freeze([
     'filter-type',
@@ -257,18 +258,12 @@ const GalleryFilterSelectIds = Object.freeze({
     'filter-item-deck',
   ]),
 });
-const ITEM_INSPECT_LEVEL = 'inspect';
-const FILTER_ALL = 'all';
-const SELECTED_TILE_CLASS = 'is-selected';
-const STUDIO_TAB_SELECTOR = '.studio-tab';
 const ACTIVE_STUDIO_TAB_SELECTOR = '.studio-tab.is-active';
-const STUDIO_TAB_DATA_ATTRIBUTE = 'data-tab';
 const ART_PREVIEW_SELECT_ID = 'art-preview-card-select';
 const ART_LIVE_PREVIEW_ID = 'art-live-preview';
 // The picker's placeholder value when no card or item is active.
 const NO_ENTITY_OPTION_VALUE = '';
 const CHANGE_EVENT = 'change';
-const REVEAL_SCROLL_OPTIONS = Object.freeze({ block: 'nearest' });
 const NoActiveEntityOption = Object.freeze({
   [GalleryKind.Cards]: 'No card selected',
   [GalleryKind.Items]: 'No item selected',
@@ -280,16 +275,13 @@ const DeletedCardToast = Object.freeze({
 // On GitHub Pages there is no local server: the studio runs on shipped scoring and exports by Download JSON.
 const isLocalServer = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
-const CARD_SHAPE_PROPS = cardShapeCssProperties();
-
-const ALLOWED_BLEND_MODES = new Set(['normal', 'screen', 'multiply', 'overlay', 'color']);
 
 // ---------------------------------------------------------------------------
 // Procedural Art Layer Overlay
 // ---------------------------------------------------------------------------
 // The card art layers that apply to a card, in z-order. `includeDisabled` keeps the ones switched off, so they
 // can be switched back on from beside the card.
-function matchingCustomLayers(def, { includeDisabled = false } = {}) {
+export function MatchingCustomLayers(def, { includeDisabled = false } = {}) {
   const tags = def.tags || [];
   const statuses = (def.effects || []).filter((e) => e.op === 'applyStatus').map((e) => e.status);
   return (state.artLayers.layers || [])
@@ -304,414 +296,10 @@ function matchingCustomLayers(def, { includeDisabled = false } = {}) {
     .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
 }
 
-// One card face path for the gallery, inspector, Art preview and sandbox hand: the card under its live id
-// (so edits reach the face and the engine), projected the way the game projects profile cards, drawn under
-// its class's reference run, then fitted.
-// The card's combat-power rank as a small badge on the art (the game's face has no rank). Studio only.
-// Colour shows the move against the repo baseline: up green, down red, unchanged neutral.
-function studioCardFor(def) {
-  const id = String(def.id || '').startsWith(LIVE_ID_PREFIX) ? def.id.slice(LIVE_ID_PREFIX.length) : def.id;
-  return state.cards.find((c) => c.id === id) || def;
-}
-
-function rankBadgeParts(def, sc) {
-  const card = studioCardFor(def);
-  const score = sc || ScoreCardEntry(card);
-  const base = state.baselineRanks[card.id];
-  const shift = base === undefined || base === score.rank ? 'same' : score.rank > base ? 'up' : 'down';
-  return {
-    // naming.roman stops at X; a rank past it (Max Rank raised in Weights) shows as its number.
-    text: RomanFor(score.rank) || (score.rank ? String(score.rank) : 'U'),
-    title: `${RankName(score.rank)} · CP ${score.cp}${shift === 'same' ? '' : ` (was ${RankName(base)})`}`,
-    shift,
-  };
-}
-
-function setRankBadge(container, def, sc = null) {
-  let badge = container.querySelector(':scope > .studio-rank-badge');
-  if (!badge) {
-    badge = document.createElement('span');
-    badge.className = 'studio-rank-badge';
-    container.appendChild(badge);
-  }
-  try {
-    const parts = rankBadgeParts(def, sc);
-    badge.textContent = parts.text;
-    badge.title = parts.title;
-    badge.dataset.shift = parts.shift;
-  } catch {
-    badge.remove();
-  }
-}
-
-export function RenderCardWithLayers(def, container, sc = null) {
-  container.innerHTML = '';
-  const liveId = LiveCardIdFor(def);
-  try {
-    const { run } = RefContextFor(def);
-    const liveDef = studioCardOverrides.get(liveId) || def;
-    const definition = liveId === def.id ? liveDef : ProjectEditedCard(liveDef);
-    const el = renderCard(studioRegistries, { cardId: liveId }, { inspection: false, level: 'inspect', definition, rules: run, showArt: true });
-    if (el) {
-      for (const [k, v] of Object.entries(CARD_SHAPE_PROPS)) el.style.setProperty(k, v);
-      container.appendChild(el);
-      requestAnimationFrame(() => { if (el.isConnected) fitCardFace(el); });
-    }
-  } catch (err) {
-    container.innerHTML = `<div style="padding:10px;text-align:center;"><strong>${EscapeHtml(def.name)}</strong><div class="studio-muted">${EscapeHtml(def.type)} (${EscapeHtml(err.message)})</div></div>`;
-  }
-  const layers = matchingCustomLayers(def);
-  if (layers.length) {
-    const overlay = document.createElement('div');
-    overlay.className = 'studio-custom-layer-overlay';
-    for (const l of layers) {
-      const asset = reviewedCardArtCatalog.assets[l.assetId];
-      if (!asset) continue;
-      const img = document.createElement('img');
-      img.src = asset.path;
-      img.alt = '';
-      img.style.position = 'absolute';
-      img.style.left = `${SafeNum(l.x, 50)}%`;
-      img.style.top = `${SafeNum(l.y, 50)}%`;
-      img.style.width = `${SafeNum(l.scale, 80)}%`;
-      img.style.height = `${SafeNum(l.scale, 80)}%`;
-      img.style.objectFit = 'contain';
-      img.style.transform = 'translate(-50%,-50%)';
-      img.style.opacity = String(Math.max(0, Math.min(100, SafeNum(l.opacity, 100))) / 100);
-      img.style.mixBlendMode = ALLOWED_BLEND_MODES.has(l.blendMode) ? l.blendMode : 'normal';
-      img.style.zIndex = String(Math.round(SafeNum(l.zIndex, 1)));
-      img.style.pointerEvents = 'none';
-      overlay.appendChild(img);
-    }
-    container.appendChild(overlay);
-  }
-  setRankBadge(container, def, sc);
-}
-
-// ---------------------------------------------------------------------------
-// Gallery & Targeted Async Card Updates
-// ---------------------------------------------------------------------------
-function computeShiftCount() {
-  let shifted = 0;
-  for (const c of state.cards) {
-    const now = ScoreCardEntry(c).rank;
-    const base = state.baselineRanks[c.id];
-    if (base !== undefined && now !== base) shifted++;
-  }
-  const badge = document.getElementById('shift-count-badge');
-  badge.textContent = String(shifted);
-  badge.classList.toggle('hidden', shifted === 0);
-  const summary = document.getElementById('weights-impact-summary');
-  if (summary) summary.textContent = shifted ? `${shifted} card(s) shifted rank vs. repo baseline` : 'No rank shifts vs. repo baseline';
-  return shifted;
-}
-
-export function UpdateCardTileInPlace(cardId) {
-  const tile = document.querySelector(`.studio-card-tile[data-card-id="${CSS.escape(cardId)}"]`);
-  const def = state.cards.find((c) => c.id === cardId);
-  if (!tile || !def) return;
-  const sc = ScoreCardEntry(def);
-  const baseRank = state.baselineRanks[def.id];
-  const shiftHtml = (baseRank !== undefined && baseRank !== sc.rank)
-    ? `<span class="${sc.rank > baseRank ? 'shift-up' : 'shift-down'}">${sc.rank > baseRank ? '↑' : '↓'} R${baseRank}→R${sc.rank}</span>`
-    : '';
-  RenderCardWithLayers(def, tile.querySelector('.studio-card-stage'), sc);
-  tile.querySelector('.studio-card-meta').innerHTML = tileMetaHtml(def, sc, shiftHtml);
-  tile.classList.toggle('is-new-draft', Boolean(def._newDraft));
-  StudioUi.cardSelectionUi?.decorateTile(tile, def);
-  StudioUi.cardEditorDockUi?.decorateTile(tile, def);
-}
-
-// Tile caption: the name on its own line, then CP, rank and act, the rank shift, and the stale-text marker.
-function tileMetaHtml(def, sc, shiftHtml) {
-  return `<div class="studio-card-meta-title" title="${EscapeHtml(def.name)}">${EscapeHtml(def.name)}</div>
-    <div class="studio-card-meta-row">
-      <span class="cp-chip">CP ${EscapeHtml(sc.cp)}${sc.overridden ? '*' : ''}</span>
-      <span class="rank-chip">${EscapeHtml(RankName(sc.rank))} · ${EscapeHtml(ActForRank(sc.rank))}</span>
-      ${shiftHtml}
-      ${HasStaleText(def) ? STALE_TEXT_CHIP : ''}
-    </div>`;
-}
-
-function getFilteredCards() {
-  const q = document.getElementById('card-search').value.trim().toLowerCase();
-  const typeF = document.getElementById('filter-type').value;
-  const clsF = document.getElementById('filter-class').value;
-  const rankF = document.getElementById('filter-rank').value;
-  const shiftF = document.getElementById('filter-shift').value;
-  const deckF = document.getElementById('filter-deck')?.value || 'all';
-  const deckSet = filterMembership(state, deckF, 'cards');
-
-  return state.cards.filter((c) => {
-    const sc = ScoreCardEntry(c);
-    if (deckSet && !deckSet.has(c.id)) return false;
-    if (typeF !== 'all' && c.type !== typeF) return false;
-    if (clsF !== 'all' && (c.class || 'colorless') !== clsF) return false;
-    if (rankF !== 'all' && String(sc.rank) !== rankF) return false;
-    if (shiftF === 'shifted' && sc.rank === state.baselineRanks[c.id]) return false;
-    if (q) {
-      const hay = `${c.name} ${c.id} ${c.type} ${(c.tags || []).join(' ')} ${(c.keywords || []).join(' ')}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-}
-
-export function RenderCardsGrid() {
-  const grid = document.getElementById('cards-grid');
-  grid.classList.toggle('is-single', state.viewMode === 'single');
-  const filtered = getFilteredCards();
-  const galleryView = beginGalleryRender(
-    GalleryKind.Cards,
-    grid,
-    filtered.map((def) => def.id),
-  );
-
-  grid.innerHTML = '';
-  grid.appendChild(createAddCardTile({ onAdd: () => document.getElementById('btn-new-card').click() }));
-  for (const def of filtered) {
-    const sc = ScoreCardEntry(def);
-    const baseRank = state.baselineRanks[def.id];
-    const shiftHtml = (baseRank !== undefined && baseRank !== sc.rank)
-      ? `<span class="${sc.rank > baseRank ? 'shift-up' : 'shift-down'}">${sc.rank > baseRank ? '↑' : '↓'} R${baseRank}→R${sc.rank}</span>`
-      : '';
-    const tile = document.createElement('div');
-    tile.className = 'studio-card-tile' + (def.id === state.selectedCardId ? ' is-selected' : '') + (def._newDraft ? ' is-new-draft' : '');
-    tile.dataset.cardId = def.id;
-    tile.innerHTML = `<div class="studio-card-stage"></div><div class="studio-card-meta">${tileMetaHtml(def, sc, shiftHtml)}</div>`;
-    RenderCardWithLayers(def, tile.querySelector('.studio-card-stage'), sc);
-    tile.tabIndex = 0;
-    const selectTile = () => {
-      SelectStudioCard(def.id);
-    };
-    tile.addEventListener('click', selectTile);
-    tile.addEventListener('keydown', (e) => { if (e.target === tile && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectTile(); } });
-    StudioUi.cardSelectionUi?.decorateTile(tile, def);
-    StudioUi.cardEditorDockUi?.decorateTile(tile, def);
-    grid.appendChild(tile);
-  }
-  StudioUi.cardSelectionUi?.refresh();
-  StudioUi.cardEditorDockUi?.refresh();
-  if (LOADING_SHOT_MODE !== 'loading') {
-    SetCardsLoading(false);
-    TrackCardsArtLoading(grid);
-  }
-  computeShiftCount();
-  finishGalleryRender(
-    GalleryKind.Cards,
-    grid,
-    galleryView,
-  );
-}
-
-// SelectStudioCard and selectStudioItem are the only writers of the active card and item.
-// A missing id gives the empty state, never the first card.
-const activeEntities = CreateActiveEntities({
-  state,
-  onChange: () =>
-  {
-    editBursts.endAll();
-    saveWorkingContext();
-  },
-});
-
-// View state for reload, under its own key. Writes start once boot has restored it.
-
-function saveWorkingContext()
-{
-  if (!StudioUi.workingContextReady)
-  {
-    return;
-  }
-  WriteWorkingContext(localStorage, {
-    gallery: StudioUi.activeGallery,
-    cardId: state.selectedCardId,
-    itemKey: state.selectedItemKey,
-  });
-}
-
-// Each gallery's ids in displayed order, as of its last render.
-const displayedIds = PerGallery(null);
-
-function isHiddenByFilters(kind, id)
-{
-  const displayed = displayedIds[kind];
-  if (!id || !Array.isArray(displayed))
-  {
-    return false;
-  }
-  return !displayed.includes(id);
-}
-
-// An item's picker label: its kind in brackets, then its name.
-function itemOptionLabel(item)
-{
-  const kindLabel = item.kind[0].toUpperCase() + item.kind.slice(1);
-  return `[${kindLabel}] ${item.name || item.id}`;
-}
-
-// Each gallery's own renderers. Function declarations are hoisted, so they can be named here.
-const GalleryView = Object.freeze({
-  [GalleryKind.Cards]: Object.freeze({
-    renderGrid: RenderCardsGrid,
-    renderInspector: RenderInspector,
-    renderPreview: (card, host) => RenderCardWithLayers(card, host),
-    optionLabel: card => card.name || card.id,
-    updateFilterCount: updateFilterCount,
-  }),
-  [GalleryKind.Items]: Object.freeze({
-    renderGrid: renderItemsGrid,
-    renderInspector: renderItemInspector,
-    renderPreview: (item, host) => renderItemCardPreview(
-      item,
-      host,
-      ITEM_INSPECT_LEVEL,
-    ),
-    optionLabel: itemOptionLabel,
-    updateFilterCount: updateItemFilterCount,
-  }),
-});
-
-function clearGalleryFilters(kind)
-{
-  resetGalleryFilters(kind);
-  GalleryView[kind].renderGrid();
-}
-
-const pendingReveal = new Set();
-
-// The rebuild destroys the tiles, so keep focus and scroll.
-function beginGalleryRender(
-  kind,
-  grid,
-  ids,
-)
-{
-  displayedIds[kind] = ids;
-  return {
-    focused: CaptureTileFocus(grid, TileIdAttribute[kind]),
-    scrollTop: grid.scrollTop,
-  };
-}
-
-function finishGalleryRender(
-  kind,
-  grid,
-  { focused, scrollTop },
-)
-{
-  if (grid.scrollTop !== scrollTop)
-  {
-    grid.scrollTop = scrollTop;
-  }
-  RestoreTileFocus(
-    grid,
-    TileIdAttribute[kind],
-    focused,
-    document.getElementById(GallerySearchId[kind]),
-  );
-  consumeReveal(kind);
-}
-
-function galleryTileSelector(kind, id)
-{
-  const tileClass = GalleryTileClass[kind];
-  const idAttribute = `${DataAttributePrefix}${TileIdAttribute[kind]}`;
-  return `.${tileClass}[${idAttribute}="${CSS.escape(id)}"]`;
-}
-
-function activeTile(kind)
-{
-  const id = activeEntities.get(kind);
-  if (!id)
-  {
-    return null;
-  }
-  const grid = galleryGrid(kind);
-  return grid?.querySelector(galleryTileSelector(kind, id)) || null;
-}
-
-function revealActiveTile(kind)
-{
-  const tile = activeTile(kind);
-  tile?.scrollIntoView?.(REVEAL_SCROLL_OPTIONS);
-}
-
-// A setter called before a render shows its tile once that render lands.
-function consumeReveal(kind)
-{
-  if (!pendingReveal.delete(kind))
-  {
-    return;
-  }
-  revealActiveTile(kind);
-}
-
-function markActiveTile(kind, activeId)
-{
-  const datasetKey = TileIdDatasetKey[kind];
-  for (const tile of document.querySelectorAll(`.${GalleryTileClass[kind]}`))
-  {
-    tile.classList.toggle(SELECTED_TILE_CLASS, tile.dataset[datasetKey] === activeId);
-  }
-}
-
-// Without render, a reveal waits for the next gallery render.
-function selectGalleryEntity(
-  kind,
-  id,
-  { render = true, reveal = false } = {},
-)
-{
-  const { id: activeId } = activeEntities.set(kind, id);
-  if (!render)
-  {
-    if (reveal)
-    {
-      pendingReveal.add(kind);
-    }
-    return activeId;
-  }
-  markActiveTile(kind, activeId);
-  GalleryView[kind].renderInspector();
-  renderArtTab();
-  StudioUi.deckListPanelUi?.refresh();
-  StudioUi.cardEditorDockUi?.refresh();
-  if (reveal)
-  {
-    revealActiveTile(kind);
-  }
-  return activeId;
-}
-
-export function SelectStudioCard(id, options = {})
-{
-  const activeId = selectGalleryEntity(
-    GalleryKind.Cards,
-    id,
-    options,
-  );
-  const rendered = options.render !== false;
-  if (rendered && activeId && isNarrowLayout() && !StudioUi.cardEditorDockUi)
-  {
-    openInspectorSheet();
-  }
-  return activeId;
-}
-
-function selectStudioItem(key, options = {})
-{
-  return selectGalleryEntity(
-    GalleryKind.Items,
-    key,
-    options,
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Single Card Inspector (Grouped + Add Feature)
 // ---------------------------------------------------------------------------
-function populateAddFeatureDropdown() {
+export function PopulateAddFeatureDropdown() {
   const sel = document.getElementById('add-feature-select');
   const groups = {
     'Effects': [
@@ -1106,7 +694,7 @@ function insertNewCard(build, { autoName = false, message })
   const id = FreshCardId(state.cards);
   const card = build(id);
   state.cards.unshift(card);
-  resetGalleryFilters(GalleryKind.Cards);
+  ResetGalleryFilters(GalleryKind.Cards);
   document.querySelector(CARDS_TAB_SELECTOR).click();
   StudioUi.cardEditorDockUi?.setView(PROPERTIES_VIEW);
   RenderCardsGrid();
@@ -1558,7 +1146,7 @@ function textFromEffects(def) {
 // never rebuilding the feature list, so focus and a held spinner survive.
 function refreshInspectorScoreInPlace(def) {
   const sc = ScoreCardEntry(def);
-  setRankBadge(document.getElementById('inspector-card-preview'), def, sc);
+  SetRankBadge(document.getElementById('inspector-card-preview'), def, sc);
   renderScoreSummary(def, sc);
   renderScoreParts(def, sc);
   renderCostChips(def, sc);
@@ -1576,7 +1164,7 @@ export function SelectedCardDef() {
 }
 
 // One undo step per typing burst. A change of active entity ends every open burst.
-const editBursts = CreateEditBursts({
+export const editBursts = CreateEditBursts({
   pushHistory: () => PushHistory(),
   delayMs: TEXT_EDIT_BURST_MS,
 });
@@ -1639,7 +1227,7 @@ function commitLiveCardEdit() {
   if (!def) return;
   RenderCardWithLayers(def, document.getElementById('inspector-card-preview'));
   UpdateCardTileInPlace(def.id);
-  computeShiftCount();
+  ComputeShiftCount();
 }
 
 function mutateSelectedCard(fn, { recordHistory = true, autoName = true, autoText = true } = {}) {
@@ -1656,7 +1244,7 @@ function mutateSelectedCard(fn, { recordHistory = true, autoName = true, autoTex
   // Targeted update: refresh only the inspector and this one card tile.
   RenderInspector();
   UpdateCardTileInPlace(def.id);
-  computeShiftCount();
+  ComputeShiftCount();
   SaveDraft({ autoName });
 }
 
@@ -1823,7 +1411,7 @@ function weightGroupsShown() {
   return { appliedGroups, groups: staged ? withScoring(staged, buildWeightGroups) : appliedGroups };
 }
 
-function renderWeights({ shifts = true } = {}) {
+export function RenderWeights({ shifts = true } = {}) {
   const q = document.getElementById('weights-search').value.trim().toLowerCase();
   const groupF = document.getElementById('weights-group-filter').value;
   const container = document.getElementById('weights-container');
@@ -1847,7 +1435,7 @@ function renderWeights({ shifts = true } = {}) {
   if (groupF === 'all' || groupF === 'naming') renderNamingLimitGroup(container, q);
   renderDescriptionGaps();
   updateWeightsToolbar();
-  if (shifts) computeShiftCount();
+  if (shifts) ComputeShiftCount();
   // The rows beside the card show the same staged values as this list.
   if (StudioUi.cardEditorDockUi?.getView?.() === 'weights') StudioUi.cardEditorDockUi.refreshContextFields?.();
 }
@@ -2206,13 +1794,13 @@ function applyPendingWeights() {
   clearPendingWeights();
   SyncAllViews();
   SaveDraft();
-  Toast(`Applied ${count} weight change(s). ${computeShiftCount()} card(s) now differ in rank from the game.`);
+  Toast(`Applied ${count} weight change(s). ${ComputeShiftCount()} card(s) now differ in rank from the game.`);
 }
 
 function discardPendingWeights() {
   if (!state.pendingScoring) return;
   clearPendingWeights();
-  renderWeights({ shifts: false });
+  RenderWeights({ shifts: false });
   SaveDraft({ autoName: false });
   Toast('Discarded staged weight edits');
 }
@@ -2229,7 +1817,7 @@ function stageWholeScoring(incoming, sourceName) {
   state.pendingScoring = RefreshRestoredNaming(Clone(scoring), state.repoScoring);
   state.pendingBase = Clone(state.scoring);
   document.querySelector('.studio-tab[data-tab="weights"]')?.click();
-  renderWeights({ shifts: false });
+  RenderWeights({ shifts: false });
   SaveDraft({ autoName: false });
   Toast(`Staged ${sourceName}: ${PendingWeightCount()} change(s). Review, then Apply.`);
 }
@@ -2324,7 +1912,7 @@ function renderNamingLimitGroup(container, query) {
 // ---------------------------------------------------------------------------
 // Items & Relics Tab (Weapons, Armours, Relics)
 // ---------------------------------------------------------------------------
-function renderItemCardPreview(entry, container, level = 'inspect', { preferEntry = false } = {}) {
+export function RenderItemCardPreview(entry, container, level = 'inspect', { preferEntry = false } = {}) {
   if (!entry || !container) return;
   container.innerHTML = '';
   let piece;
@@ -2365,8 +1953,8 @@ function renderRebalancePreview({ target, original, candidate, beforeElement, af
   return withRebalancePreviewRegistry(() => {
     const before = Clone(original), after = Clone(candidate || original);
     if (target === 'items') {
-      renderItemCardPreview(before, beforeElement, 'inspect', { preferEntry: true });
-      renderItemCardPreview(after, afterElement, 'inspect', { preferEntry: true });
+      RenderItemCardPreview(before, beforeElement, 'inspect', { preferEntry: true });
+      RenderItemCardPreview(after, afterElement, 'inspect', { preferEntry: true });
       return { before: ScoreGeneratedItem(before, state.scoring, state.itemRules), after: ScoreGeneratedItem(after, state.scoring, state.itemRules) };
     }
     const score = definition => {
@@ -2399,7 +1987,7 @@ function prepareRebalanceCommit(entry, target = 'cards') {
   if (target === 'cards') prepareCardEdit(entry);
 }
 
-function populateRebalanceStatusOptions() {
+export function PopulateRebalanceStatusOptions() {
   const effects = document.getElementById('rebal-effect-options');
   if (!effects) return;
   let statuses = document.getElementById('rebal-status-effect-options');
@@ -2476,7 +2064,7 @@ function getFilteredItems() {
   });
 }
 
-function renderItemsGrid() {
+export function RenderItemsGrid() {
   const grid = document.getElementById('items-grid');
   if (!grid) return;
   const sortF = document.getElementById('item-filter-sort')?.value || 'rank-desc';
@@ -2492,7 +2080,7 @@ function renderItemsGrid() {
 
   const countEl = document.getElementById('items-count');
   if (countEl) countEl.textContent = `${filtered.length} / ${state.items.length} items`;
-  const galleryView = beginGalleryRender(
+  const galleryView = BeginGalleryRender(
     GalleryKind.Items,
     grid,
     filtered.map(({ entry }) => entry.key),
@@ -2507,7 +2095,7 @@ function renderItemsGrid() {
     cardHost.style.width = '100%';
     cardHost.style.display = 'flex';
     cardHost.style.justifyContent = 'center';
-    renderItemCardPreview(entry, cardHost, 'glance');
+    RenderItemCardPreview(entry, cardHost, 'glance');
     tile.appendChild(cardHost);
 
     const meta = document.createElement('div');
@@ -2520,20 +2108,20 @@ function renderItemsGrid() {
     meta.innerHTML = `<span class="item-kind-pill">${EscapeHtml(sub)}</span><span>CP <strong>${EscapeHtml(sc.cp)}</strong> · ${EscapeHtml(RankName(sc.rank))}</span>`;
     tile.appendChild(meta);
 
-    tile.addEventListener('click', () => selectStudioItem(entry.key));
+    tile.addEventListener('click', () => SelectStudioItem(entry.key));
     StudioUi.cardEditorDockUi?.decorateItemTile?.(tile, entry);
     grid.appendChild(tile);
   }
   StudioUi.cardEditorDockUi?.refresh();
   SetItemsLoading(false);
-  finishGalleryRender(
+  FinishGalleryRender(
     GalleryKind.Items,
     grid,
     galleryView,
   );
 }
 
-function renderItemInspector() {
+export function RenderItemInspector() {
   const entry = FindGalleryEntity(
     state,
     GalleryKind.Items,
@@ -2550,7 +2138,7 @@ function renderItemInspector() {
   populateItemTraitControls();
   const sc = scoreItemEntry(entry, state.scoring, state.itemRules);
 
-  renderItemCardPreview(entry, document.getElementById('item-preview-host'), 'inspect');
+  RenderItemCardPreview(entry, document.getElementById('item-preview-host'), 'inspect');
 
   document.getElementById('item-score-raw').textContent = String(sc.raw);
   document.getElementById('item-score-disc').textContent = sc.disc ? `-${sc.disc}` : '0';
@@ -2683,8 +2271,8 @@ function applyArtLayerInput(control, layer, isItems) {
   }
   SaveDraft();
   renderArtPreviewOnly();
-  refreshGalleryArtSoon();
-  if (isItems) renderItemInspector();
+  RefreshGalleryArtSoon();
+  if (isItems) RenderItemInspector();
   else RenderInspector();
 }
 
@@ -2698,7 +2286,7 @@ function renderCardArtFields(container, def) {
   // Undo or a reload replaces the layer list: then the rows are rebuilt even while in use, never left on stale layers.
   if (container.firstChild && container.dataset.cardId === def.id && container.artLayersRef === allLayers && (StudioUi.artContextHold || inUse)) return true;
   container.dataset.cardId = def.id; container.artLayersRef = allLayers;
-  const layers = matchingCustomLayers(def, { includeDisabled: true });
+  const layers = MatchingCustomLayers(def, { includeDisabled: true });
   const list = document.createElement('div');
   list.className = 'art-context-list';
   if (!layers.length) {
@@ -2760,9 +2348,9 @@ function mirrorArtListControls(idx, layer) {
 
 // Edit beside the card: select that card layer in the Art layers list, open its section and bring it into view.
 function showArtLayerInList(idx) {
-  showGallery(GalleryKind.Cards);
+  ShowGallery(GalleryKind.Cards);
   setActiveArtLayerIdx(idx);
-  renderArtTab();
+  RenderArtTab();
   const cardEl = document.querySelector(`#art-layers-list .layer-card[data-layer-card-idx="${idx}"]`);
   if (!cardEl) return;
   const section = cardEl.closest('details');
@@ -2813,7 +2401,7 @@ function renderArtPicker()
   pickerSelect.value = activeId || NO_ENTITY_OPTION_VALUE;
 }
 
-function renderArtTab() {
+export function RenderArtTab() {
   const list = document.getElementById('art-layers-list');
   const assets = Object.values(reviewedCardArtCatalog.assets || {});
   document.getElementById('asset-count').textContent = String(assets.length);
@@ -2929,8 +2517,8 @@ function renderArtTab() {
       PushHistory();
       targetLayer.assetId = a.id;
       SaveDraft();
-      renderArtTab();
-      if (isItems) { renderItemsGrid(); renderItemInspector(); }
+      RenderArtTab();
+      if (isItems) { RenderItemsGrid(); RenderItemInspector(); }
       else { RenderCardsGrid(); RenderInspector(); }
       Toast(`Assigned ${a.id} to layer #${activeArtLayerIdx() + 1}`);
     });
@@ -2989,10 +2577,10 @@ function startSandboxCombat() {
     customCardId: liveId,
     log: [`Combat started: ${classId} vs ${registries.enemies.get(enemyId)?.name || enemyId}. Injected "${activeCard?.name || 'none'}" into opening hand.`],
   };
-  renderSandbox();
+  RenderSandbox();
 }
 
-function renderSandbox() {
+export function RenderSandbox() {
   const { combat, log, customCardId } = state.sandbox;
   if (!combat) return;
   const p = combat.player;
@@ -3076,7 +2664,7 @@ function renderSandbox() {
       } catch (err) {
         state.sandbox.log.unshift(`Play error: ${err.message}`);
       }
-      renderSandbox();
+      RenderSandbox();
     });
     handEl.appendChild(wrap);
   }
@@ -3376,125 +2964,6 @@ function recomputeBaselineRanks() {
   for (const it of state.items) state.baselineItemRanks[it.key] = scoreItemEntry(it, state.repoScoring, state.itemRules).rank;
 }
 
-function populateRankFilter() {
-  const sel = document.getElementById('filter-rank');
-  const prev = sel.value;
-  sel.innerHTML = '<option value="all">All Ranks</option>';
-  for (let r = 0; r <= (state.scoring.rank?.maxRank ?? 10); r++) {
-    const o = document.createElement('option');
-    o.value = String(r);
-    o.textContent = RankName(r);
-    sel.appendChild(o);
-  }
-  sel.value = prev || 'all';
-}
-
-
-// Fills a select with the values that actually occur, keeping the current choice when it still exists.
-function fillSelect(select, values, allLabel = null) {
-  const previous = select.value;
-  select.innerHTML = '';
-  if (allLabel) select.append(new Option(allLabel, 'all'));
-  for (const value of values) select.append(new Option(Capitalise(value), value));
-  const keep = previous === 'all' ? Boolean(allLabel) : values.includes(previous);
-  select.value = keep ? previous : (allLabel ? 'all' : values[0] ?? '');
-}
-
-
-function showGallery(kind)
-{
-  if (kind === StudioUi.activeGallery)
-  {
-    return;
-  }
-  const tabSelector = `${STUDIO_TAB_SELECTOR}[${STUDIO_TAB_DATA_ATTRIBUTE}="${kind}"]`;
-  document.querySelector(tabSelector)?.click();
-}
-
-// Each gallery keeps its own place: the grid scrolls on desktop, the page on narrow screens.
-const galleryScroll = PerGallery(null);
-
-function galleryGrid(kind)
-{
-  return document.getElementById(GalleryGridId[kind]);
-}
-
-function rememberGalleryScroll(kind)
-{
-  const gridScrollTop = galleryGrid(kind)?.scrollTop || 0;
-  galleryScroll[kind] = {
-    grid: gridScrollTop,
-    page: window.scrollY,
-  };
-}
-
-function restoreSavedGalleryScroll(kind)
-{
-  const saved = galleryScroll[kind];
-  const grid = galleryGrid(kind);
-  if (!saved || !grid)
-  {
-    return;
-  }
-  grid.scrollTop = saved.grid;
-  if (isNarrowLayout())
-  {
-    window.scrollTo(0, saved.page);
-  }
-}
-
-function restoreGalleryScroll(kind)
-{
-  restoreSavedGalleryScroll(kind);
-  revealActiveTile(kind);
-}
-
-function refreshGalleryArtSoon() {
-  if (StudioUi.artGalleryFrame !== null) return;
-  StudioUi.artGalleryFrame = requestAnimationFrame(() => {
-    StudioUi.artGalleryFrame = null;
-    if (state.artTarget === 'items') renderItemsGrid(); else RenderCardsGrid();
-  });
-}
-
-// Type, class and rarity choices come from the loaded cards (+ custom classes), so no option matches nothing.
-function populateCardOptions() {
-  const distinct = (field, fallback) => [...new Set(state.cards.map((c) => c[field] || fallback))].sort();
-  const types = distinct('type', 'attack');
-  const classes = [...new Set([...distinct('class', 'colorless'), ...(state.customClasses || []).map((c) => c.id)])].sort();
-  const rarities = distinct('rarity', 'common');
-  fillSelect(document.getElementById('filter-type'), types, 'All Types');
-  fillSelect(document.getElementById('filter-class'), classes, 'All Classes');
-  fillSelect(document.getElementById('edit-class'), classes);
-  fillSelect(document.getElementById('edit-rarity'), rarities);
-  StudioUi.studioToolsUi?.populateDeckAndClassDropdowns();
-  const activeDeck = (state.customDecks || []).find((d) => d.isActiveDeckList);
-  const poolText = activeDeck
-    ? `Active deck: ${activeDeck.name} (${activeDeck.cardIds.length}) · ${state.cards.length} total`
-    : `Core pool · ${state.cards.length} cards`;
-  document.querySelectorAll('.pool-label').forEach((el) => { el.textContent = poolText; });
-}
-
-export function SyncAllViews() {
-  // Content changed: keep a still-valid active entity, clear a removed one.
-  activeEntities.reconcile();
-  populateRebalanceStatusOptions();
-  populateRankFilter();
-  populateCardOptions();
-  populateAddFeatureDropdown();
-  RenderCardsGrid();
-  RenderInspector();
-  renderItemsGrid();
-  renderItemInspector();
-  renderWeights();
-  renderArtTab();
-  StudioUi.subclassCatalogUi?.refresh();
-  StudioUi.deckListPanelUi?.refresh();
-  StudioUi.cardTemplatesUi?.refresh();
-  // The sandbox hand's rank badges follow undo, redo, slot loads, imports and Revert too.
-  if (state.sandbox.combat) renderSandbox();
-}
-
 // ---------------------------------------------------------------------------
 // Chrome: menus, shortcuts, filter panel, collapsible sections, inspector sheet
 // ---------------------------------------------------------------------------
@@ -3508,7 +2977,10 @@ function writeStoredJson(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage unavailable */ }
 }
 
-const isNarrowLayout = () => window.matchMedia(NARROW_LAYOUT_QUERY).matches;
+export function IsNarrowLayout()
+{
+  return window.matchMedia(NARROW_LAYOUT_QUERY).matches;
+}
 
 function menuParts(menu) {
   const button = menu.querySelector(':scope > button[aria-controls]');
@@ -3590,7 +3062,7 @@ function refreshCommandStates() {
     const button = document.getElementById(id); if (button) button.disabled = !hasSelection;
   }
   const selectVisible = document.getElementById('menu-select-visible');
-  if (selectVisible) selectVisible.disabled = StudioUi.activeGallery !== 'cards' || !getFilteredCards().length;
+  if (selectVisible) selectVisible.disabled = StudioUi.activeGallery !== 'cards' || !GetFilteredCards().length;
   const quickBalance = document.getElementById('btn-quick-balance-cards');
   if (quickBalance) quickBalance.title = hasSelection ? 'Rebalance power for selected cards' : 'Rebalance power for cards';
   const quickRename = document.getElementById('btn-quick-rename-cards');
@@ -3602,7 +3074,7 @@ function refreshCommandStates() {
 }
 
 function setupStudioMenubar() {
-  populateRebalanceStatusOptions();
+  PopulateRebalanceStatusOptions();
   const panel = name => document.getElementById(`studio-${name}-menu`);
   const move = (name, id, label) => {
     const node = document.getElementById(id); if (!node) return;
@@ -3791,7 +3263,7 @@ function activeFilterCount() {
     .filter((id) => document.getElementById(id).value !== 'all').length;
 }
 
-function updateFilterCount() {
+export function UpdateFilterCount() {
   const badge = document.getElementById('filter-count');
   const count = activeFilterCount();
   badge.textContent = String(count);
@@ -3799,7 +3271,7 @@ function updateFilterCount() {
 }
 
 // The caller re-renders the gallery.
-function resetGalleryFilters(kind)
+export function ResetGalleryFilters(kind)
 {
   document.getElementById(GallerySearchId[kind]).value = '';
   for (const filterId of GalleryFilterSelectIds[kind])
@@ -3809,7 +3281,7 @@ function resetGalleryFilters(kind)
   GalleryView[kind].updateFilterCount();
 }
 
-function updateItemFilterCount() {
+export function UpdateItemFilterCount() {
   const count = ['item-filter-kind', 'item-filter-rarity', 'item-filter-rank', 'filter-item-deck'].filter(id => document.getElementById(id).value !== 'all').length
     + Number(document.getElementById('item-filter-sort').value !== 'rank-desc');
   const badge = document.getElementById('item-filter-count');
@@ -3841,7 +3313,7 @@ function setupFilterPanel() {
   });
   document.getElementById('btn-card-filters-reset').addEventListener('click', () => {
     for (const id of ['filter-type', 'filter-class', 'filter-rank', 'filter-shift', 'filter-deck']) document.getElementById(id).value = 'all';
-    updateFilterCount(); RenderCardsGrid();
+    UpdateFilterCount(); RenderCardsGrid();
   });
 }
 
@@ -3875,7 +3347,7 @@ function setAllSectionsOpen(open) {
   Toast(open ? 'Expanded all sections' : 'Collapsed all sections');
 }
 
-function openInspectorSheet() {
+export function OpenInspectorSheet() {
   StudioUi.sheetReturnCardId = state.selectedCardId;
   const def = SelectedCardDef();
   document.getElementById('inspector-sheet-title').textContent = def?.name || '';
@@ -3925,14 +3397,14 @@ function wireEvents() {
         StudioUi.cardEditorDockUi?.setView?.(tab === 'art' ? 'design' : 'weights');
         // Import and saved-settings flows land here; on narrow screens the pane must be shown too.
         StudioUi.cardEditorDockUi?.setPanel?.('editor');
-        if (tab === 'art') renderArtTab(); else renderWeights();
+        if (tab === 'art') RenderArtTab(); else RenderWeights();
         return;
       }
       const previousTabButton = document.querySelector(ACTIVE_STUDIO_TAB_SELECTOR);
       const previousTab = previousTabButton?.dataset.tab;
       if (Galleries.includes(previousTab) && previousTab !== tab)
       {
-        rememberGalleryScroll(previousTab);
+        RememberGalleryScroll(previousTab);
       }
       document.querySelectorAll('.studio-tab').forEach((b) => { b.classList.toggle('is-active', b === btn); b.setAttribute('aria-selected', String(b === btn)); });
       document.querySelectorAll('.studio-main > .studio-panel').forEach((p) => p.classList.toggle('is-active', p.id === `tab-${tab}`));
@@ -3941,17 +3413,17 @@ function wireEvents() {
         for (const selector of document.querySelectorAll('.gallery-content-type')) selector.value = tab;
         state.artTarget = tab;
         StudioUi.cardEditorDockUi?.setContext?.(tab);
-        renderArtTab();
+        RenderArtTab();
         StudioUi.deckListPanelUi?.refresh();
         if (previousTab !== tab)
         {
-          restoreGalleryScroll(tab);
+          RestoreGalleryScroll(tab);
         }
-        saveWorkingContext();
+        SaveWorkingContext();
       }
       if (tab === 'sandbox' && !state.sandbox.combat) startSandboxCombat();
       if (tab === 'content') OpenContentEditor(document.getElementById(contentPanelId));
-      if (tab === 'art') renderArtTab();
+      if (tab === 'art') RenderArtTab();
       if (tab === 'effects') {
         if (!effectsFrame.hasAttribute('src')) effectsFrame.src = effectsFrame.dataset.src;
       } else {
@@ -3972,7 +3444,7 @@ function wireEvents() {
   document.getElementById('card-search').addEventListener('input', RenderCardsGrid);
   ['filter-type', 'filter-class', 'filter-rank', 'filter-shift'].forEach((id) => {
     document.getElementById(id).addEventListener('change', () => {
-      updateFilterCount();
+      UpdateFilterCount();
       RenderCardsGrid();
     });
   });
@@ -4247,8 +3719,8 @@ function wireEvents() {
   });
 
   // Weights search
-  document.getElementById('weights-search').addEventListener('input', renderWeights);
-  document.getElementById('weights-group-filter').addEventListener('change', renderWeights);
+  document.getElementById('weights-search').addEventListener('input', RenderWeights);
+  document.getElementById('weights-group-filter').addEventListener('change', RenderWeights);
 
   // Items & Relics tab events
   document.getElementById('btn-item-filters').addEventListener('click', () => document.getElementById('item-filters-modal').showModal());
@@ -4256,11 +3728,11 @@ function wireEvents() {
     for (const id of ['item-filter-kind', 'item-filter-rarity', 'item-filter-rank']) document.getElementById(id).value = 'all';
     document.getElementById('filter-item-deck').value = 'all';
     document.getElementById('item-filter-sort').value = 'rank-desc';
-    updateItemFilterCount(); renderItemsGrid();
+    UpdateItemFilterCount(); RenderItemsGrid();
   });
   const selectedItem = () => state.items.find((x) => x.key === state.selectedItemKey) || null;
   for (const id of ['item-filter-search', 'item-filter-kind', 'item-filter-rarity', 'item-filter-rank', 'item-filter-sort']) {
-    document.getElementById(id)?.addEventListener(id === 'item-filter-search' ? 'input' : 'change', () => { updateItemFilterCount(); renderItemsGrid(); });
+    document.getElementById(id)?.addEventListener(id === 'item-filter-search' ? 'input' : 'change', () => { UpdateItemFilterCount(); RenderItemsGrid(); });
   }
   document.getElementById('btn-rename-all-items')?.addEventListener('click', () => {
     PushHistory();
@@ -4268,9 +3740,9 @@ function wireEvents() {
       const next = scoreItemEntry(it, state.scoring, state.itemRules).convention.name;
       if (it.name !== next) { it.name = next; it._edited = true; }
     }
-    renderItemsGrid();
-    renderItemInspector();
-    renderArtTab();
+    RenderItemsGrid();
+    RenderItemInspector();
+    RenderArtTab();
     SaveDraft({ autoName: false });
     Toast(`Applied convention names to ${state.items.length} items`);
   });
@@ -4280,9 +3752,9 @@ function wireEvents() {
       const orig = state.defaultItemNames[it.key];
       if (orig) { it.name = orig; it._edited = false; }
     }
-    renderItemsGrid();
-    renderItemInspector();
-    renderArtTab();
+    RenderItemsGrid();
+    RenderItemInspector();
+    RenderArtTab();
     SaveDraft({ autoName: false });
     Toast('Restored shipped item names');
   });
@@ -4292,8 +3764,8 @@ function wireEvents() {
     PushHistory();
     it.name = scoreItemEntry(it, state.scoring, state.itemRules).convention.name;
     it._edited = true;
-    renderItemsGrid();
-    renderItemInspector();
+    RenderItemsGrid();
+    RenderItemInspector();
     SaveDraft({ autoName: false });
   });
   document.getElementById('item-edit-name')?.addEventListener('input', (e) => {
@@ -4301,8 +3773,8 @@ function wireEvents() {
     if (!it) return;
     it.name = e.target.value;
     it._edited = true;
-    renderItemsGrid();
-    renderItemCardPreview(it, document.getElementById('item-preview-host'), 'inspect');
+    RenderItemsGrid();
+    RenderItemCardPreview(it, document.getElementById('item-preview-host'), 'inspect');
     SaveDraft({ autoName: false });
   });
   document.getElementById('item-edit-rarity')?.addEventListener('change', (e) => {
@@ -4311,8 +3783,8 @@ function wireEvents() {
     PushHistory();
     it.rarity = e.target.value;
     it._edited = true;
-    renderItemsGrid();
-    renderItemInspector();
+    RenderItemsGrid();
+    RenderItemInspector();
     SaveDraft({ autoName: false });
   });
   document.getElementById('item-edit-type')?.addEventListener('change', (e) => {
@@ -4327,8 +3799,8 @@ function wireEvents() {
       it.gearGroup = e.target.value;
     }
     it._edited = true;
-    renderItemsGrid();
-    renderItemInspector();
+    RenderItemsGrid();
+    RenderItemInspector();
     SaveDraft({ autoName: false });
   });
   document.getElementById('item-edit-poise-dmg')?.addEventListener('change', (e) => {
@@ -4337,8 +3809,8 @@ function wireEvents() {
     PushHistory();
     it.poiseDamage = Math.max(0, Math.round(SafeNum(e.target.value, 1)));
     it._edited = true;
-    renderItemsGrid();
-    renderItemInspector();
+    RenderItemsGrid();
+    RenderItemInspector();
     SaveDraft({ autoName: false });
   });
   document.getElementById('item-edit-range')?.addEventListener('change', (e) => {
@@ -4347,8 +3819,8 @@ function wireEvents() {
     PushHistory();
     it.range = e.target.value;
     it._edited = true;
-    renderItemsGrid();
-    renderItemInspector();
+    RenderItemsGrid();
+    RenderItemInspector();
     SaveDraft({ autoName: false });
   });
   document.getElementById('item-edit-poise')?.addEventListener('change', (e) => {
@@ -4357,8 +3829,8 @@ function wireEvents() {
     PushHistory();
     it.poise = Math.max(0, Math.round(SafeNum(e.target.value, 0)));
     it._edited = true;
-    renderItemsGrid();
-    renderItemInspector();
+    RenderItemsGrid();
+    RenderItemInspector();
     SaveDraft({ autoName: false });
   });
   document.getElementById('btn-item-add-trait')?.addEventListener('click', () => {
@@ -4371,8 +3843,8 @@ function wireEvents() {
     PushHistory();
     (it.mods ||= []).push(formatModString(`${sel}.${field}`, amt));
     it._edited = true;
-    renderItemsGrid();
-    renderItemInspector();
+    RenderItemsGrid();
+    RenderItemInspector();
     SaveDraft({ autoName: false });
   });
   document.getElementById('item-quick-traits')?.addEventListener('click', (e) => {
@@ -4382,8 +3854,8 @@ function wireEvents() {
     PushHistory();
     (it.mods ||= []).push(mod);
     it._edited = true;
-    renderItemsGrid();
-    renderItemInspector();
+    RenderItemsGrid();
+    RenderItemInspector();
     SaveDraft({ autoName: false });
   });
   document.getElementById('item-active-traits')?.addEventListener('click', (e) => {
@@ -4393,8 +3865,8 @@ function wireEvents() {
     PushHistory();
     it.mods.splice(Number(del), 1);
     it._edited = true;
-    renderItemsGrid();
-    renderItemInspector();
+    RenderItemsGrid();
+    RenderItemInspector();
     SaveDraft({ autoName: false });
   });
   document.getElementById('item-active-traits')?.addEventListener('change', (e) => {
@@ -4407,8 +3879,8 @@ function wireEvents() {
     PushHistory();
     it.mods[i] = formatModString(key, SafeNum(e.target.value, 1));
     it._edited = true;
-    renderItemsGrid();
-    renderItemInspector();
+    RenderItemsGrid();
+    RenderItemInspector();
     SaveDraft({ autoName: false });
   });
   const updateItemOverride = () => {
@@ -4427,9 +3899,9 @@ function wireEvents() {
       if (cp !== '') ov.cp = Math.round(Number(cp));
       state.scoring.overrides[it.key] = ov;
     }
-    renderItemsGrid();
-    renderItemInspector();
-    renderWeights();
+    RenderItemsGrid();
+    RenderItemInspector();
+    RenderWeights();
     SaveDraft({ autoName: false });
   };
   document.getElementById('item-override-enabled')?.addEventListener('change', updateItemOverride);
@@ -4443,11 +3915,11 @@ function wireEvents() {
       const kind = ToGalleryKind(btn.dataset.artTarget);
       if (kind !== StudioUi.activeGallery)
       {
-        showGallery(kind);
+        ShowGallery(kind);
       }
       else
       {
-        renderArtTab();
+        RenderArtTab();
       }
       // The pane moved with the gallery; keep focus on the button, not the page body.
       if (document.activeElement !== btn)
@@ -4465,8 +3937,8 @@ function wireEvents() {
       layers.push({ id: `layer-${Date.now().toString(36)}`, name: 'New Layer', matchKind: 'default', matchValue: '', mode: 'stack', assetId: 'Z.effect.5', zIndex: layers.length + 1, x: 50, y: 50, scale: 80, opacity: 60, blendMode: 'screen', enabled: true });
     }
     setActiveArtLayerIdx(layers.length - 1);
-    renderArtTab();
-    if (state.artTarget === 'items') { renderItemsGrid(); renderItemInspector(); }
+    RenderArtTab();
+    if (state.artTarget === 'items') { RenderItemsGrid(); RenderItemInspector(); }
     SaveDraft();
   });
   document.getElementById(ART_PREVIEW_SELECT_ID).addEventListener(CHANGE_EVENT, (event) => {
@@ -4476,14 +3948,14 @@ function wireEvents() {
     }
     if (state.artTarget === GalleryKind.Items)
     {
-      selectStudioItem(event.target.value, SelectionOptions.Reveal);
+      SelectStudioItem(event.target.value, SelectionOptions.Reveal);
     }
     else
     {
       SelectStudioCard(event.target.value, SelectionOptions.Reveal);
     }
   });
-  document.getElementById('asset-search').addEventListener('input', renderArtTab);
+  document.getElementById('asset-search').addEventListener('input', RenderArtTab);
   document.getElementById('art-layers-list').addEventListener('click', (e) => {
     // A click elsewhere on a layer card selects it; asset thumbnails then assign to that layer.
     const cardEl = e.target.closest('.layer-card');
@@ -4502,8 +3974,8 @@ function wireEvents() {
     if (e.target.dataset.lUp !== undefined && idx > 0) { [layers[idx - 1], layers[idx]] = [layers[idx], layers[idx - 1]]; setActiveArtLayerIdx(idx - 1); }
     if (e.target.dataset.lDown !== undefined && idx < layers.length - 1) { [layers[idx + 1], layers[idx]] = [layers[idx], layers[idx + 1]]; setActiveArtLayerIdx(idx + 1); }
     if (e.target.dataset.lDel !== undefined) layers.splice(idx, 1);
-    renderArtTab();
-    if (state.artTarget === 'items') { renderItemsGrid(); renderItemInspector(); }
+    RenderArtTab();
+    if (state.artTarget === 'items') { RenderItemsGrid(); RenderItemInspector(); }
     else { RenderCardsGrid(); RenderInspector(); }
     SaveDraft();
   });
@@ -4520,7 +3992,7 @@ function wireEvents() {
   });
   document.getElementById('art-layers-list').addEventListener('change', () => {
     layerEditHistoryPushed = false;
-    if (state.artTarget === 'items') renderItemsGrid();
+    if (state.artTarget === 'items') RenderItemsGrid();
     else RenderCardsGrid();
   });
   document.getElementById('btn-save-art').addEventListener('click', async () => {
@@ -4582,7 +4054,7 @@ function wireEvents() {
     state.sandbox.combat.player.stamina = sp;
     state.sandbox.combat.player.mana = mp;
     state.sandbox.log.unshift(`Refilled player to ${sp} SP & ${mp} MP.`);
-    renderSandbox();
+    RenderSandbox();
   });
   document.getElementById('btn-sandbox-reset').addEventListener('click', startSandboxCombat);
   document.getElementById('sandbox-class').addEventListener('change', startSandboxCombat);
@@ -4590,7 +4062,7 @@ function wireEvents() {
   document.getElementById('btn-sandbox-endturn').addEventListener('click', () => {
     const combat = state.sandbox.combat;
     if (!combat) return;
-    if (combat.result) { state.sandbox.log.unshift(`Combat already ended (${combat.result}). Click Reset to start again.`); renderSandbox(); return; }
+    if (combat.result) { state.sandbox.log.unshift(`Combat already ended (${combat.result}). Click Reset to start again.`); RenderSandbox(); return; }
     try {
       dispatch(combat, { type: 'endTurn' });
       // Reactions are off in the sandbox; decline any the enemy turn still offers so the turn can finish.
@@ -4602,7 +4074,7 @@ function wireEvents() {
     } catch (err) {
       state.sandbox.log.unshift(`End turn error: ${err.message}`);
     }
-    renderSandbox();
+    RenderSandbox();
   });
 
   // Topbar Undo / Redo / Revert / Export / Download / Upload / Path
@@ -4685,7 +4157,7 @@ async function boot() {
   state.itemRules = roster.rules;
   state.defaultItemNames = Object.fromEntries(state.items.map((it) => [it.key, it.name]));
   // The first card and item until restoreWorkingContext runs after the draft.
-  selectStudioItem(state.items[0]?.key, SelectionOptions.Deferred);
+  SelectStudioItem(state.items[0]?.key, SelectionOptions.Deferred);
   // Default names are the repo's authored names, taken before any draft is restored.
   state.defaultNameSet = DefaultNameSet(state.cards);
   LoadStoredNameSets();
@@ -4724,9 +4196,9 @@ async function boot() {
     saveDraft: SaveDraft,
     syncAllViews: SyncAllViews,
     renderCardsGrid: RenderCardsGrid,
-    renderItemsGrid,
+    renderItemsGrid: RenderItemsGrid,
     onDeckFilterChange: ({ id, manage }) => {
-      updateFilterCount(); updateItemFilterCount();
+      UpdateFilterCount(); UpdateItemFilterCount();
       if (manage || id !== 'all') {
         const filterDialogs = [...document.querySelectorAll('#card-filters-modal[open], #item-filters-modal[open]')];
         if (manage) for (const dialog of filterDialogs) dialog.close();
@@ -4741,12 +4213,12 @@ async function boot() {
     deriveFaceFromDef: def => withRebalancePreviewRegistry(() => CardDefToFace(Clone(def), state.scoring)),
     renderRebalancePreview,
     prepareRebalanceCommit,
-    getFilteredCards,
+    getFilteredCards: GetFilteredCards,
     getFilteredItems,
     studioCardOverrides,
     prepareSubclassEdit: prepareCardEdit,
     selectCard: SelectStudioCard,
-    selectItem: selectStudioItem,
+    selectItem: SelectStudioItem,
   });
   StudioUi.subclassCatalogUi = initSubclassCatalogUi({
     state,
@@ -4765,7 +4237,7 @@ async function boot() {
     saveDraft: SaveDraft,
     syncAllViews: SyncAllViews,
     toast: Toast,
-    getFilteredCards,
+    getFilteredCards: GetFilteredCards,
     normalizeStudioCard: NormalizeStudioCard,
     prepareSubclassEdit: prepareCardEdit,
     applyAutoNames: AutoNameSelectedCards,
@@ -4790,7 +4262,7 @@ async function boot() {
     selectionIds: () => StudioUi.cardSelectionUi.selectedIds(),
     selectCards: (ids, options) => StudioUi.cardSelectionUi.select(ids, options),
     selectCard: id => { document.querySelector('.studio-tab[data-tab="cards"]').click(); SelectStudioCard(id); },
-    selectItem: key => { document.querySelector('.studio-tab[data-tab="items"]').click(); selectStudioItem(key); },
+    selectItem: key => { document.querySelector('.studio-tab[data-tab="items"]').click(); SelectStudioItem(key); },
     openDeckManager: () => StudioUi.studioToolsUi.openDecksModal(),
     onOpen: () => { StudioUi.cardEditorDockUi?.setView('decks'); StudioUi.cardEditorDockUi?.setPanel?.('editor'); },
     onRowSelect: () => StudioUi.cardEditorDockUi?.showProperties(),
@@ -4798,17 +4270,17 @@ async function boot() {
   StudioUi.cardEditorDockUi = initCardEditorDock({ state, selectCard: SelectStudioCard, getCardActions: cardMenuActions, narrowQuery: NARROW_LAYOUT_QUERY,
     renameCard: () => { const input = document.getElementById('edit-name'); input.focus(); input.select(); },
     balanceCard: id => StudioUi.studioToolsUi.openBalanceSelection([id]),
-    selectItem: selectStudioItem, getSelectedItemId: () => state.selectedItemKey,
+    selectItem: SelectStudioItem, getSelectedItemId: () => state.selectedItemKey,
     getSelectedItemName: key => state.items.find(item => item.key === key)?.name,
     renameItem: () => { const input = document.getElementById('item-edit-name'); input?.focus(); input?.select(); },
     balanceItem: key => StudioUi.studioToolsUi.openBalanceItems([key]),
     views: { design: document.getElementById('tab-art'), weights: document.getElementById('tab-weights'), decks: () => StudioUi.deckListPanelUi?.element },
     renderContextFields,
-    isHiddenByFilters,
-    clearFilters: clearGalleryFilters,
+    isHiddenByFilters: IsHiddenByFilters,
+    clearFilters: ClearGalleryFilters,
     // A context change from inside the dock moves the gallery with it.
-    onContextChange: kind => showGallery(kind),
-    onViewChange: view => { if (view === 'design') renderArtTab(); else if (view === 'weights') renderWeights(); else if (view === 'decks') StudioUi.deckListPanelUi?.refresh(); },
+    onContextChange: kind => ShowGallery(kind),
+    onViewChange: view => { if (view === 'design') RenderArtTab(); else if (view === 'weights') RenderWeights(); else if (view === 'decks') StudioUi.deckListPanelUi?.refresh(); },
   });
   document.getElementById('btn-open-decks').addEventListener('click', () => { setCustomizationView('decks'); StudioUi.deckListPanelUi?.refresh(); });
   document.getElementById('btn-custom-decks-items')?.addEventListener('click', () => StudioUi.studioToolsUi.openDecksModal());
@@ -4828,7 +4300,7 @@ async function boot() {
     pushHistory: PushHistory,
     saveDraft: SaveDraft,
     toast: Toast,
-    artLayerIdsFor: def => matchingCustomLayers(def).map(layer => layer.id),
+    artLayerIdsFor: def => MatchingCustomLayers(def).map(layer => layer.id),
     artLayers: () => state.artLayers.layers || [],
     createBlankCard,
     createCardFromTemplate,
@@ -4925,18 +4397,18 @@ function restoreWorkingContext()
     state,
     defaults,
   );
-  selectStudioItem(itemKey);
+  SelectStudioItem(itemKey);
   SelectStudioCard(cardId);
   if (gallery !== StudioUi.activeGallery)
   {
-    showGallery(gallery);
+    ShowGallery(gallery);
   }
   else
   {
-    revealActiveTile(gallery);
+    RevealActiveTile(gallery);
   }
   StudioUi.workingContextReady = true;
-  saveWorkingContext();
+  SaveWorkingContext();
 }
 
 // Puts saved or drafted cards over the loaded list:

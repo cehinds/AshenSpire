@@ -19,7 +19,8 @@ import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAutoNames } from './naming.js';
-import { CloseMenus, RenderCardsGrid, RenderInspector } from '../studio.js';
+import { CloseMenus, RenderInspector } from '../studio.js';
+import { RenderCardsGrid } from './cardGallery.js';
 import { WireStudioModule } from './studioModuleLoader.js';
 
 // Saved name sets, kept apart from the draft so they survive a clean or exported draft.

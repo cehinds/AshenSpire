@@ -10,11 +10,11 @@ import { ScoreCardEntry } from './cardModel.js';
 import {
     ClearNewDraft,
     RefreshSubclassEdit,
-    RenderCardWithLayers,
     SelectedCardDef,
-    SyncAllViews,
-    UpdateCardTileInPlace,
 } from '../studio.js';
+import { UpdateCardTileInPlace } from './cardGallery.js';
+import { RenderCardWithLayers } from './cardFace.js';
+import { SyncAllViews } from './views.js';
 
 const NAME_INPUT_ID = 'edit-name';
 const SHEET_TITLE_ID = 'inspector-sheet-title';

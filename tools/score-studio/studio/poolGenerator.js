@@ -17,7 +17,9 @@ import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { LIVE_ID_PREFIX, NormalizeStudioCard, REF_CLASSES, ScoreCardEntry } from './cardModel.js';
-import { BuildCardList, SelectStudioCard, SyncAllViews } from '../studio.js';
+import { BuildCardList } from '../studio.js';
+import { SelectStudioCard } from './cardGallery.js';
+import { SyncAllViews } from './views.js';
 
 const GENERATOR_CLASSES = Object.freeze([
     'colorless',

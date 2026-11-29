@@ -3,8 +3,8 @@ import { state, StudioUi } from './studioState.js';
 import {
     BuildScoringDiff,
     PendingWeightCount,
-    SyncAllViews,
 } from '../studio.js';
+import { SyncAllViews } from './views.js';
 import { studioCardOverrides } from './studioCore.js';
 import { SaveDraft } from './draft.js';
 
