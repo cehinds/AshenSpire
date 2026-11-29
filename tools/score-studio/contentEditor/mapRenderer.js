@@ -39,10 +39,7 @@ function noteOf(field, current)
         : EMPTY_TEXT;
 }
 
-// `fixedKeys` shows the names as text with no add, rename or remove: a tool keeps that list.
-// `keySuggest` is an option source the name box suggests from.
-// `groupType` renders an object value, and `noteKey` names the key shown as the hint above rows.
-// An object of name to value pairs, such as room odds; renaming keeps the line in place.
+// Renaming a pair rebuilds the object so the renamed line keeps its place.
 export class MapRenderer extends FieldRenderer
 {
     Control(
