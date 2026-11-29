@@ -10305,7 +10305,8 @@
         "a requirement loop is named and stops the build": true,
         "a broken derived formula is named, not thrown": true,
         "a placeholder key that the part also sets is refused": true,
-        "a derived value can use an earlier derived value": true
+        "a derived value can use an earlier derived value": true,
+        "a status feature without a statusId is named": true
       }
     },
     "tests/feature-mechanic-folders.test.mjs": {
