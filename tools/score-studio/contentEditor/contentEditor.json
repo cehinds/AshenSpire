@@ -1223,7 +1223,7 @@
       "fields": [
         {
           "path": "repinOldRuns",
-          "label": "Move old runs to today's rules",
+          "label": "Update old runs",
           "type": "boolean",
           "default": true,
           "hint": "On: a saved run with no fight in progress moves onto today's game when it loads. Off: every run keeps the rules it was saved with."
