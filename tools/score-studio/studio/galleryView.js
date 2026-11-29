@@ -1,5 +1,5 @@
-// Gallery view chrome: the rank, type, class and rarity choices, the gallery tabs, each gallery's
-// remembered scroll, and the art redraw that follows an art layer edit.
+// Gallery view chrome: the rank, type, class and rarity choices, and the gallery tabs.
+// It also keeps each gallery's scroll and redraws art after an art layer edit.
 import { RankName } from '../../../src/model/combatPower.js';
 import { GalleryKind, PerGallery } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
@@ -30,8 +30,7 @@ const PoolLabelKey = Object.freeze({
 const DEFAULT_MAX_RANK = 10;
 const ART_TARGET_ITEMS = 'items';
 const POOL_LABEL_SELECTOR = '.pool-label';
-// The card field each select offers choices from,
-// and the value a card without that field counts as.
+// The card field each select offers choices from, and the value a card without it counts as.
 const CardOptionField = Object.freeze({
     type: {
         field: 'type',
@@ -91,8 +90,7 @@ function fallbackChoice(allLabel, values)
         : values[0] ?? '';
 }
 
-// Fills a select with the values that actually occur,
-// keeping the current choice when it still exists.
+// Fills a select with the values that occur, keeping the current choice when it still exists.
 function fillSelect(
     select,
     values,
@@ -211,8 +209,8 @@ function selectById(id)
     return document.getElementById(id);
 }
 
-// Type, class and rarity choices come from the loaded cards (+ custom classes),
-// so no option matches nothing.
+// Type, class and rarity choices come from the loaded cards and custom classes.
+// So no option matches nothing.
 export function PopulateCardOptions()
 {
     const types = distinctCardValues(CardOptionField.type);
