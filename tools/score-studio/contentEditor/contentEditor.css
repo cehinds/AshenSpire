@@ -160,6 +160,52 @@ body.studio-body .ce-check {
 body.studio-body .ce-check .is-pass { color: var(--st-muted); }
 body.studio-body .ce-check .is-fail { color: var(--st-bad); font-weight: 700; }
 body.studio-body .ce-open-error { padding: var(--studio-gap-4); color: var(--st-bad); }
+/* Where used: a narrow column beside the form, stacked under it on small screens. */
+body.studio-body .ce-form-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--studio-gap-4);
+}
+body.studio-body .ce-form-row > .ce-form { flex: 1; min-width: 0; }
+body.studio-body .ce-used {
+  position: sticky;
+  top: 0;
+  width: 260px;
+  flex: none;
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+  background: var(--st-surface);
+}
+body.studio-body .ce-used-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--studio-gap-1) var(--studio-gap-2);
+  border-bottom: 1px solid var(--st-border);
+  font-weight: 700;
+}
+body.studio-body .ce-used-rows { max-height: 60vh; overflow: auto; }
+body.studio-body .ce-used-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--studio-gap-2);
+  padding: 2px var(--studio-gap-2);
+  line-height: 18px;
+  white-space: nowrap;
+}
+body.studio-body .ce-used-row.is-link { cursor: pointer; }
+body.studio-body .ce-used-row.is-link:hover { background: var(--st-surface-2); }
+body.studio-body .ce-used-kind { flex: none; color: var(--st-muted); }
+body.studio-body .ce-used-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+body.studio-body .ce-used-empty { padding: var(--studio-gap-1) var(--studio-gap-2); color: var(--st-muted); }
+@media (max-width: 900px) {
+  body.studio-body .ce-form-row { flex-direction: column; align-items: stretch; }
+  body.studio-body .ce-used { position: static; width: auto; }
+}
 
 /* Shared form kit: problems on the field, token picker and filled preview. */
 body.studio-body .ce-control.has-problem,

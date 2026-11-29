@@ -42,13 +42,14 @@ export function ResolveSections(editorConfig)
     });
 }
 
-// { sections, fieldSets, ui, api, impact, folderUrl } from the config files beside this module.
+// { sections, fieldSets, ui, api, whereUsed, impact, folderUrl } from the config files here.
 export async function LoadContentConfig()
 {
     const editorConfig = await fetchJson(EDITOR_CONFIG_FILE);
-    const [ui, api, impact] = await Promise.all([
+    const [ui, api, whereUsed, impact] = await Promise.all([
         fetchJson(editorConfig.configFiles.ui),
         fetchJson(editorConfig.configFiles.api),
+        fetchJson(editorConfig.configFiles.whereUsed),
         fetchJson(editorConfig.configFiles.impact),
     ]);
     return {
@@ -56,6 +57,7 @@ export async function LoadContentConfig()
         fieldSets: editorConfig.fieldSets,
         ui,
         api,
+        whereUsed,
         impact,
         folderUrl: new URL('./', import.meta.url),
     };

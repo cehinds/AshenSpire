@@ -3,6 +3,7 @@
   "configFiles": {
     "ui": "contentEditorUi.json",
     "api": "contentApi.json",
+    "whereUsed": "whereUsed.json",
     "impact": "balanceImpact.json"
   },
   "sectionTemplates": {
@@ -364,7 +365,8 @@
             "prefix": "card:"
           }
         }
-      ]
+      ],
+      "keyField": "id"
     },
     {
       "id": "enemyCards",

@@ -176,8 +176,20 @@ export class WordingSection
         this.RenderForm();
     }
 
+    // Opens one row by id, as the editor does for a where-used link; an unknown id changes nothing.
+    SelectKey(id)
+    {
+        if (this.table?.Ids().includes(id))
+        {
+            this.list.Reveal(this.table, id);
+            this.Select(id);
+        }
+    }
+
     RenderForm()
     {
+        // Rows have no where-used index, so the panel another section filled is hidden here.
+        this.panes.whereUsed?.Show(null);
         if (!this.selectedId)
         {
             this.panes.form.replaceChildren();
