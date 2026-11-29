@@ -523,7 +523,7 @@
       }
     },
     "enemiesMatchJson": {
-      "$note": "Each Core enemy, fought alone at every act and floor step of characters.enemyLevelScaling, has the level, HP, attributes and cards that gameProfileEnemyRatings gives from its sheet.",
+      "$note": "Each Core enemy, fought alone at every act and floor step of characters.enemyLevelScaling, has the level, HP, attributes and cards that gameProfileEnemyRatings gives from its sheet; under levelRange clamp its level lies in its sheet's levelProfile range.",
       "check": "enemiesMatchJson",
       "category": "enemies",
       "lane": "core",
@@ -537,6 +537,7 @@
         "seed": 7,
         "fields": [
           "level",
+          "levelInRange",
           "hp",
           "attributes",
           "cards"
