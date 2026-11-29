@@ -36,8 +36,13 @@ and the `legacyCode` pointer.
   hand-written fields removed equals the legacy projection (deep equal).
 - Seeded fights (3 seeds x 3 rule variants, 4 turns, every family status on both sides) give the
   same event log and fighters with the runner on and off.
-- Today: `damageOverTime` is exact. `modifiers` and `defense` differ only in `decay`, because
-  their `loseStacks` / `perTurnEnd` steps do not compile yet (see below).
+- `damageOverTime` runs on the runner: its parts hold no `hooks`, `decay`, `fluxPerTurn` or
+  `legacyCode`. Its generated status rows are deep equal to the hand-written ones, and
+  `coresim --class all --runs 6 --records` prints byte-identical JSON before and after.
+- `modifiers` and `defense` differ only in `decay`, because their `loseStacks` / `perTurnEnd`
+  steps do not compile yet (see below).
+- Guard: a family switched on whose part still hand-writes a runner field is a blocking
+  catalog mistake (`runnerHandWritten`), shown in Score Studio.
 
 ## Method map
 
@@ -72,8 +77,8 @@ and the `legacyCode` pointer.
 
 ## Order of families
 
-1. damageOverTime: every rule step that changes play compiles; legacy is the hand-written
-   `hooks`, `decay` and `fluxPerTurn` in its parts. `explodeChance` and `addPercentPerStack`
+1. damageOverTime (done): every rule step that changes play compiles; the hand-written
+   `hooks`, `decay` and `fluxPerTurn` are gone from its parts. `explodeChance` and `addPercentPerStack`
    still read the Burn `coreElement` part.
 2. modifiers: needs `loseStacks` to compile to decay (including turn-end rules) and a modifier
    channel for `addPerStack` / `multiplyWhileHeld`.

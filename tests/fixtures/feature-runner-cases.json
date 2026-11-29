@@ -1,6 +1,7 @@
 {
-  "$note": "Cases for tests/feature-runner.test.mjs: families whose rules alone must rebuild their statuses, the seeded fights that must play the same, and JSON-only rule edits that must change the game.",
-  "parityFamilies": [
+  "$note": "Cases for tests/feature-runner.test.mjs: families still on legacy code whose rules alone must rebuild their statuses and play the same (parityFamilies), families already on the runner (runnerFamilies), and JSON-only rule edits that must change the game.",
+  "parityFamilies": [],
+  "runnerFamilies": [
     "damageOverTime"
   ],
   "fight": {

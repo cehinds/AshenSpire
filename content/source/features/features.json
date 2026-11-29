@@ -69,7 +69,7 @@
     "families": {
       "defense": false,
       "modifiers": false,
-      "damageOverTime": false,
+      "damageOverTime": true,
       "classBuffs": false
     },
     "fieldDefaults": {

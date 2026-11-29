@@ -19,10 +19,6 @@
     "icon": "status.venom"
   },
   "portability": "legacy",
-  "legacy": {
-    "file": "src/engine/triggers.js",
-    "symbol": "fireOwnerHooks"
-  },
   "feature": "venom",
   "source": "content/source/features/damageOverTime/venom.json"
 }

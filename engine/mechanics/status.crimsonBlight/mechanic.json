@@ -19,10 +19,6 @@
     "icon": "status.crimsonBlight"
   },
   "portability": "legacy",
-  "legacy": {
-    "file": "src/engine/triggers.js",
-    "symbol": "fireOwnerHooks"
-  },
   "feature": "crimsonBlight",
   "source": "content/source/features/damageOverTime/crimsonBlight.json"
 }

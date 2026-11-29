@@ -19,10 +19,6 @@
     "icon": "status.burn"
   },
   "portability": "legacy",
-  "legacy": {
-    "file": "src/engine/triggers.js",
-    "symbol": "fireOwnerHooks"
-  },
   "feature": "burn",
   "source": "content/source/features/damageOverTime/burn.json"
 }

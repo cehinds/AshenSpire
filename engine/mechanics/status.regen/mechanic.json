@@ -19,10 +19,6 @@
     "icon": "status.regen"
   },
   "portability": "legacy",
-  "legacy": {
-    "file": "src/engine/triggers.js",
-    "symbol": "fireOwnerHooks"
-  },
   "feature": "regen",
   "source": "content/source/features/damageOverTime/regen.json"
 }

@@ -266,6 +266,39 @@ for (const family of CASES.parityFamilies)
     });
 }
 
+for (const family of CASES.runnerFamilies)
+{
+    test(`${family}: runs on its rules, and every status row is what its rules compile to`, () =>
+    {
+        assert.equal(
+            featureCatalog.parent.runner.families[family],
+            true,
+            'switched on',
+        );
+        const features = familyFeatures(featureCatalog, family);
+        assert.ok(features.length > 0, 'the family has features');
+        for (const feature of features)
+        {
+            const row = contentBundle.statuses.find(status => status.id === feature.statusId);
+            assert.equal(
+                feature.legacyCode,
+                undefined,
+                `${feature.id} names no legacy code`,
+            );
+            assert.deepEqual(
+                row,
+                RunnerPart(
+                    feature,
+                    RUNNER_PART,
+                    row,
+                    featureCatalog,
+                ),
+                feature.id,
+            );
+        }
+    });
+}
+
 for (const edit of CASES.ruleEdits)
 {
     test(`rule edit in JSON only: ${edit.name}`, () =>
