@@ -61,15 +61,22 @@ const OLD_RULE_VALUES = [
         value: 0.6,
     },
 ];
+const CUSTOM_DAMAGE_MULTIPLIER = 1.5;
 const CUSTOM_AUTHOR = {
     formatVersion: 1,
     core: 'ashen.core@2.0.0',
     modules: {
         effects: {
-            physicalDamageMultiplier: 1,
-            playerDamageMultiplier: 1,
-            enemyDamageMultiplier: 1,
-            blockGainMultiplier: 1,
+            physicalDamageMultiplier: CUSTOM_DAMAGE_MULTIPLIER,
+        },
+    },
+};
+const GONE_MODULE_AUTHOR = {
+    formatVersion: 1,
+    core: 'ashen.core@2.0.0',
+    modules: {
+        goneModule: {
+            mode: 'configured',
         },
     },
 };
@@ -93,10 +100,10 @@ function strikeDamage(subject)
     return projectGameCard(subject, STRIKE_ID).effects[0].amount;
 }
 
-// The catalog profile an older build shipped: today's, with a harder Strike and any other edit.
-function oldCatalogProfile(edit = () => {})
+// The profile an older build resolved: today's, with a harder Strike and any other edit.
+function oldCatalogProfile(edit = () => {}, base = current)
 {
-    const profile = structuredClone(current);
+    const profile = structuredClone(base);
     const strike = profile.content.cards.find((card) => card.id === STRIKE_ID);
     strike.effects[0].amount += OLD_STRIKE_STEP;
     edit(profile);
@@ -171,15 +178,15 @@ function nextFight(context)
     });
 }
 
-function assertRepinned(context, manager, oldProfile)
+function assertRepinned(context, manager, oldProfile, today = current)
 {
     assert.ok(context.run, context.reason);
-    assert.equal(context.gameProfile.hash, current.hash);
-    assert.equal(context.run.gameProfile.hash, current.hash);
+    assert.equal(context.gameProfile.hash, today.hash);
+    assert.equal(context.run.gameProfile.hash, today.hash);
     const entries = manager.runStatus().ledger?.entries ?? [];
     const repin = entries.find((entry) => entry.field === 'gameProfile');
     assert.equal(repin?.was, oldProfile.hash);
-    assert.equal(repin?.now, current.hash);
+    assert.equal(repin?.now, today.hash);
 }
 
 function assertKeptOwnPin(storage, manager, profile)
@@ -243,13 +250,27 @@ test('a run with a saved fight finishes it on its own rules and re-pins on the n
     assert.equal(strikeDamage(nextFight(afterFight)), strikeDamage(current));
 });
 
-test('an imported or custom profile keeps its own pin', () =>
+test("a custom-author run re-pins to today's values and keeps its own override", () =>
 {
-    const custom = resolveGameProfile(CUSTOM_AUTHOR);
-    assert.equal(custom.id, current.id);
-    assert.notEqual(custom.hash, current.hash);
-    const { storage, manager } = savedSlot(custom);
-    assertKeptOwnPin(storage, manager, custom);
+    const today = resolveGameProfile(CUSTOM_AUTHOR);
+    const oldProfile = oldCatalogProfile(() => {}, today);
+    const { manager } = savedSlot(oldProfile);
+    const context = LoadSavedRunContext(manager, SLOT);
+    assertRepinned(context, manager, oldProfile, today);
+    const effects = context.run.gameProfile.modules.effects;
+    assert.equal(effects.physicalDamageMultiplier, CUSTOM_DAMAGE_MULTIPLIER);
+    assert.equal(strikeDamage(nextFight(context)), strikeDamage(current));
+});
+
+test('a run whose author no longer resolves keeps its own pin', () =>
+{
+    const stranded = oldCatalogProfile((profile) =>
+    {
+        profile.author = structuredClone(GONE_MODULE_AUTHOR);
+    });
+    assert.throws(() => resolveGameProfile(GONE_MODULE_AUTHOR), /unknown module/);
+    const { storage, manager } = savedSlot(stranded);
+    assertKeptOwnPin(storage, manager, stranded);
 });
 
 test('a retired profile is still refused with its bytes kept', () =>

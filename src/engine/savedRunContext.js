@@ -1,5 +1,4 @@
 // @ts-check
-import { canonicalGameJSON } from '../../engine/kernel/gameConfig.js';
 import { contentBundle } from '../content/index.js';
 import { previousRuntimes } from '../content/generated/runtimeHistory.js';
 import {
@@ -47,25 +46,25 @@ const ACCEPTED_PREVIOUS_RUNTIMES = new Set(previousRuntimes);
  */
 
 /**
- * This build's catalog profile for a saved pin from the same author, or null (imported or custom).
+ * The saved author resolved against this build's catalog (its own overrides kept), or null when
+ * the author no longer resolves.
  * @param {SavedProfile & { author?: unknown }} savedProfile
- * @returns {(SavedProfile & { author?: unknown, lock?: { runtimeHash?: string } }) | null}
+ * @returns {(SavedProfile & { lock?: { runtimeHash?: string } }) | null}
  */
-function catalogProfileFor(savedProfile)
+function todaysProfileFor(savedProfile)
 {
-    let current;
+    if (!savedProfile.author || typeof savedProfile.author !== 'object')
+    {
+        return null;
+    }
     try
     {
-        current = resolveGameProfile(savedProfile.id);
+        return resolveGameProfile(savedProfile.author);
     }
     catch
     {
         return null;
     }
-    const sameAuthor = canonicalGameJSON(current.author) === canonicalGameJSON(savedProfile.author);
-    return sameAuthor
-        ? current
-        : null;
 }
 
 /**
@@ -84,7 +83,7 @@ function runtimeAccepted(savedProfile, current)
 }
 
 /**
- * The current profile an old fight-free catalog run moves onto, or null to keep its own pin.
+ * Today's profile an old fight-free run moves onto, or null to keep its own pin.
  * @template {SavedRunHeader} Run
  * @param {SaveContextManager<Run>} manager
  * @param {number} slot
@@ -93,11 +92,11 @@ function runtimeAccepted(savedProfile, current)
  */
 function repinTarget(manager, slot, savedProfile)
 {
-    if (!savedProfile || typeof savedProfile.id !== 'string')
+    if (!savedProfile)
     {
         return null;
     }
-    const current = catalogProfileFor(savedProfile);
+    const current = todaysProfileFor(savedProfile);
     if (!current || current.hash === savedProfile.hash || !runtimeAccepted(savedProfile, current))
     {
         return null;
