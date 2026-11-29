@@ -20,18 +20,18 @@ import { BandsEnemyHeldBack } from './bandRows.js';
 import { EnemyDefinitionOf, EnemyMoveOf } from '../model/enemyMoveSet.js';
 
 // Version 2 with the flag. Absent (or a version-1 snapshot) means no enemy reactions.
-export const enemyReactionsActive = ctx =>
-    ctx.reactionRulesVersion === 2 && ctx.reactionRules?.enemyReactions === true;
+export const enemyReactionsActive = combat =>
+    combat.reactionRulesVersion === 2 && combat.reactionRules?.enemyReactions === true;
 
 // The enemy's reaction moves that list `window`, in authored order.
 export function reactionMovesOf(
-    ctx,
+    combat,
     enemy,
     reactionWindow,
 )
 {
-    const def = EnemyDefinitionOf(ctx.registries, enemy);
-    return Object.entries(def?.moves || {}).filter(([id, move]) =>
+    const definition = EnemyDefinitionOf(combat.registries, enemy);
+    return Object.entries(definition?.moves || {}).filter(([id, move]) =>
         move.reaction?.on?.includes(reactionWindow)
         && (!move.locked || (enemy.unlockedMoves || []).includes(id))
     );
@@ -72,10 +72,10 @@ export const ReactionDealsDamage = move =>
 // and at least minIncoming (default 1). minIncoming 0 needs no incoming damage: it qualifies
 // on any push in its window, a pure Block included. chance 1 is taken and 0 is not, without a draw;
 // otherwise one draw on the enemyReaction stream decides it, memoised per window in
-// ctx.enemyReactionRolls. A candidate state (ctx._reactionPlaying) reads the memo only:
+// combat.enemyReactionRolls. A candidate state (combat._reactionPlaying) reads the memo only:
 // an unmemoised roll there is "does not react" and never draws.
 export function decideEnemyReaction(
-    ctx,
+    combat,
     enemy,
     reactionWindow,
     {
@@ -86,32 +86,32 @@ export function decideEnemyReaction(
     },
 )
 {
-    if (!enemyReactionsActive(ctx) || !enemy?.alive || enemy.skipNextTurn || enemy.broken)
+    if (!enemyReactionsActive(combat) || !enemy?.alive || enemy.skipNextTurn || enemy.broken)
     {
         return null; // a Broken enemy has lost its action: it does not react (Wave 3)
     }
-    if (enemy.combatReactionTurn === ctx.turn)
+    if (enemy.combatReactionTurn === combat.turn)
     {
         return null;
     }
-    if (controlRestrictions(ctx, enemy).locked)
+    if (controlRestrictions(combat, enemy).locked)
     {
         return null;
     }
     for (
         const [moveId, move] of reactionMovesOf(
-            ctx,
+            combat,
             enemy,
             reactionWindow,
         )
     )
     {
         if (
-            core2ActionPolicyEnabled(ctx)
+            core2ActionPolicyEnabled(combat)
             && Rounds.enemyMoveQuote(move, {
                 enemy,
                 moveId,
-                combat: ctx,
+                combat,
             }).totalSp
                 > Rounds.enemyAvailableSp(enemy)
         )
@@ -123,7 +123,7 @@ export function decideEnemyReaction(
         // incoming profile (no incomingProfile passed) leaves the old behaviour.
         if (
             incomingProfile !== undefined && ReactionDealsDamage(move)
-            && !MeleeCounterCovers(ctx, incomingProfile)
+            && !MeleeCounterCovers(combat, incomingProfile)
         )
         {
             continue;
@@ -141,16 +141,16 @@ export function decideEnemyReaction(
             continue;
         }
         const key = `${groupKey}:${windowIndex}:${enemy.id}:${moveId}`;
-        ctx.enemyReactionRolls ||= {};
-        if (!(key in ctx.enemyReactionRolls))
+        combat.enemyReactionRolls ||= {};
+        if (!(key in combat.enemyReactionRolls))
         {
-            if (ctx._reactionPlaying)
+            if (combat._reactionPlaying)
             {
                 continue;
             }
-            ctx.enemyReactionRolls[key] = ctx.rng.float('enemyReaction') < chance;
+            combat.enemyReactionRolls[key] = combat.rng.float('enemyReaction') < chance;
         }
-        if (ctx.enemyReactionRolls[key])
+        if (combat.enemyReactionRolls[key])
         {
             return moveId;
         }
@@ -159,27 +159,27 @@ export function decideEnemyReaction(
 }
 
 // Cleared at each player-turn start (the memo is per window of one turn's roots).
-export function clearEnemyReactionRolls(ctx)
+export function clearEnemyReactionRolls(combat)
 {
-    delete ctx.enemyReactionRolls;
+    delete combat.enemyReactionRolls;
 }
 
 // Any enemy of this fight holds a reaction move (for `window`, or for either window).
 // Without one the window machinery stays out of the state entirely, so such a fight
 // is identical to a flag-off run.
-export function fightReacts(ctx, reactionWindow = null)
+export function fightReacts(combat, reactionWindow = null)
 {
-    if (!enemyReactionsActive(ctx))
+    if (!enemyReactionsActive(combat))
     {
         return false;
     }
     const windows = reactionWindow
         ? [reactionWindow]
         : ['playerAction', 'playerReaction'];
-    return (ctx.enemies || []).some(enemy =>
+    return (combat.enemies || []).some(enemy =>
         windows.some(name =>
             reactionMovesOf(
-                ctx,
+                combat,
                 enemy,
                 name,
             ).length
@@ -187,20 +187,20 @@ export function fightReacts(ctx, reactionWindow = null)
     );
 }
 
-const refOf = (ctx, entity) =>
+const refOf = (combat, entity) =>
 {
     if (!entity)
     {
         return null;
     }
-    const playerId = ctx.players
-        ? ctx.playerIdForEntity?.(entity)
+    const playerId = combat.players
+        ? combat.playerIdForEntity?.(entity)
         : null;
     return playerId
         ? { id: entity.id, playerId }
         : { id: entity.id };
 };
-function entityOf(ctx, ref)
+function entityOf(combat, ref)
 {
     if (!ref)
     {
@@ -208,13 +208,13 @@ function entityOf(ctx, ref)
     }
     if (ref.playerId)
     {
-        return ctx.players?.get(ref.playerId)?.entity || null;
+        return combat.players?.get(ref.playerId)?.entity || null;
     }
-    if (!ctx.players && ctx.player && ref.id === ctx.player.id)
+    if (!combat.players && combat.player && ref.id === combat.player.id)
     {
-        return ctx.player;
+        return combat.player;
     }
-    return (ctx.enemies || []).find(enemy => enemy.id === ref.id) || null;
+    return (combat.enemies || []).find(enemy => enemy.id === ref.id) || null;
 }
 
 /**
@@ -224,7 +224,7 @@ function entityOf(ctx, ref)
  * reconnects them to the live (or candidate) entities when it runs.
  */
 export function pushEnemyReaction(
-    ctx,
+    combat,
     group,
     enemy,
     moveId,
@@ -233,29 +233,29 @@ export function pushEnemyReaction(
 )
 {
     let spPayment;
-    if (core2ActionPolicyEnabled(ctx))
+    if (core2ActionPolicyEnabled(combat))
     {
         const move = EnemyMoveOf(
-            ctx.registries,
+            combat.registries,
             enemy,
             moveId,
         );
         const quote = Rounds.enemyMoveQuote(move, {
             enemy,
             moveId,
-            combat: ctx,
+            combat,
         });
         if (quote.totalSp > Rounds.enemyAvailableSp(enemy))
         {
             return null;
         }
-        if (quote.advanceSp > 0 && BandsEnemyHeldBack(ctx, enemy))
+        if (quote.advanceSp > 0 && BandsEnemyHeldBack(combat, enemy))
         {
             return null; // a held back-row enemy's melee reaction cannot reach (its Advance would only spend a stack)
         }
         if (
             !Rounds.commitEnemySp(
-                ctx,
+                combat,
                 enemy,
                 moveId,
                 quote.sp,
@@ -267,7 +267,7 @@ export function pushEnemyReaction(
         // SPEC §4.6b (owner, 2026-11-02): SP spent reacting in the player's turn comes out of the enemy's next turn. It is
         // owed once through pendingStaminaLoss (refill = max - loss at enemyOwnerTurnStart); the stamina spent now only
         // gates further reactions this turn, since that refill replaces it.
-        if (ctx.phase === 'player' && quote.sp > 0)
+        if (combat.phase === 'player' && quote.sp > 0)
         {
             enemy.pendingStaminaLoss = (enemy.pendingStaminaLoss || 0) + quote.sp;
         }
@@ -277,19 +277,19 @@ export function pushEnemyReaction(
             totalSp: quote.totalSp,
         };
     }
-    const stack = ctx.reactionStack ||= {
+    const stack = combat.reactionStack ||= {
         groupKey: group.key,
         entries: [],
         resolving: false,
     };
-    const previous = ctx.playerKey;
+    const previous = combat.playerKey;
     const sink = [];
-    const enqueue = ctx.enqueue, pendingCount = ctx.pendingExpansionActions;
+    const enqueue = combat.enqueue, pendingCount = combat.pendingExpansionActions;
     let planned;
     try
     {
         const built = hooks.planEnemyReaction(
-            ctx,
+            combat,
             enemy,
             moveId,
             targetPlayerId,
@@ -303,9 +303,9 @@ export function pushEnemyReaction(
         {
             action.card = carrier;
         }
-        ctx.enqueue = action => sink.push(action);
+        combat.enqueue = action => sink.push(action);
         planned = enqueueExpandedAction(
-            ctx,
+            combat,
             built.actions,
             {
                 source: enemy,
@@ -321,28 +321,28 @@ export function pushEnemyReaction(
     }
     finally
     {
-        ctx.enqueue = enqueue;
-        ctx.pendingExpansionActions = pendingCount;
-        if (ctx.players)
+        combat.enqueue = enqueue;
+        combat.pendingExpansionActions = pendingCount;
+        if (combat.players)
         {
-            hooks.setOwner?.(ctx, previous);
+            hooks.setOwner?.(combat, previous);
         }
     }
     const actions = sink.map(({
         source,
         owner,
         target,
-        meta,
+        meta: actionMeta,
         ...action
     }) =>
     {
-        const { expansionGroup, ...rest } = meta || {};
+        const { expansionGroup, ...keptMeta } = actionMeta || {};
         return {
             ...action,
-            meta: rest,
-            sourceRef: refOf(ctx, source),
-            ownerRef: refOf(ctx, owner),
-            targetRef: refOf(ctx, target),
+            meta: keptMeta,
+            sourceRef: refOf(combat, source),
+            ownerRef: refOf(combat, owner),
+            targetRef: refOf(combat, target),
         };
     });
     const entry = {
@@ -360,8 +360,8 @@ export function pushEnemyReaction(
             : {}),
     };
     stack.entries.push(entry);
-    enemy.combatReactionTurn = ctx.turn;
-    ctx.emit('combatEnemyReactionStacked', {
+    enemy.combatReactionTurn = combat.turn;
+    combat.emit('combatEnemyReactionStacked', {
         sourceId: enemy.id,
         enemyId: enemy.enemyId,
         moveId,
@@ -372,22 +372,22 @@ export function pushEnemyReaction(
     return entry;
 }
 
-// The committed plan's actions bound to the entities of `ctx`, all sharing one group.
-export function relinkEnemyPlan(ctx, plan)
+// The committed plan's actions bound to the entities of `combat`, all sharing one group.
+export function relinkEnemyPlan(combat, plan)
 {
     return plan.actions.map(({
         sourceRef,
         ownerRef,
         targetRef,
-        meta,
+        meta: actionMeta,
         ...action
     }) => ({
         ...action,
-        source: entityOf(ctx, sourceRef),
-        owner: entityOf(ctx, ownerRef),
-        target: entityOf(ctx, targetRef),
+        source: entityOf(combat, sourceRef),
+        owner: entityOf(combat, ownerRef),
+        target: entityOf(combat, targetRef),
         meta: {
-            ...meta,
+            ...actionMeta,
             expansionGroup: plan.group,
         },
     }));
@@ -395,75 +395,75 @@ export function relinkEnemyPlan(ctx, plan)
 
 // A seat that can no longer act: dead (or at 0 HP before the end check marks it), or
 // a co-op seat that disconnected.
-export function seatGone(ctx, playerId)
+export function seatGone(combat, playerId)
 {
-    const seat = ctx.players?.get(playerId);
-    const body = ctx.players
+    const seat = combat.players?.get(playerId);
+    const body = combat.players
         ? seat?.entity
-        : ctx.player;
-    return !body?.alive || body.hp <= 0 || (!!ctx.players && seat?.connected !== true);
+        : combat.player;
+    return !body?.alive || body.hp <= 0 || (!!combat.players && seat?.connected !== true);
 }
 
 // Why an enemy entry fizzles when reached: its enemy is dead, staggered or locked
 // (enemyHalted), or its target seat is dead or gone (targetGone). Null when it plays.
-export function enemyEntryHalt(ctx, entry)
+export function enemyEntryHalt(combat, entry)
 {
-    const enemy = (ctx.enemies || []).find(row => row.id === entry.ownerId);
+    const enemy = (combat.enemies || []).find(row => row.id === entry.ownerId);
     if (
         !enemy?.alive || enemy.hp <= 0 || enemy.skipNextTurn
-        || controlRestrictions(ctx, enemy).locked
+        || controlRestrictions(combat, enemy).locked
     )
     {
         return 'enemyHalted';
     }
-    return seatGone(ctx, entry.targetPlayerId)
+    return seatGone(combat, entry.targetPlayerId)
         ? 'targetGone'
         : null;
 }
 
-// Runs one enemy entry's committed plan in `ctx` (live resolution or an offer check's
+// Runs one enemy entry's committed plan in `combat` (live resolution or an offer check's
 // candidate) on its own queue, as a reaction, so no window, rider roll or automatic
 // Counter return chains from it. Returns the halt reason when it fizzled instead.
 export function runEnemyPlan(
-    ctx,
+    combat,
     entry,
     hooks,
 )
 {
-    const halted = enemyEntryHalt(ctx, entry);
+    const halted = enemyEntryHalt(combat, entry);
     if (halted)
     {
         return halted;
     }
-    const saved = ctx.queue;
-    ctx.queue = [];
-    hooks.setOwner?.(ctx, entry.targetPlayerId);
-    const wasPlaying = ctx._reactionPlaying;
-    ctx._reactionPlaying = true;
+    const saved = combat.queue;
+    combat.queue = [];
+    hooks.setOwner?.(combat, entry.targetPlayerId);
+    const wasPlaying = combat._reactionPlaying;
+    combat._reactionPlaying = true;
     try
     {
-        const enemy = (ctx.enemies || []).find(row => row.id === entry.ownerId);
+        const enemy = (combat.enemies || []).find(row => row.id === entry.ownerId);
         if (enemy)
         {
             (enemy.performedMoves ||= []).push(entry.moveId);
         }
-        ctx.emit('enemyMoveStarted', {
+        combat.emit('enemyMoveStarted', {
             sourceId: entry.ownerId,
             enemyId: entry.enemyId,
             moveId: entry.moveId,
             kind: entry.plan.group.kind ?? null,
             reaction: true,
         });
-        ctx.pendingExpansionActions = (ctx.pendingExpansionActions || 0) + 1;
-        for (const action of relinkEnemyPlan(ctx, entry.plan))
+        combat.pendingExpansionActions = (combat.pendingExpansionActions || 0) + 1;
+        for (const action of relinkEnemyPlan(combat, entry.plan))
         {
-            ctx.queue.push(action);
+            combat.queue.push(action);
         }
-        hooks.drain(ctx);
+        hooks.drain(combat);
         // A drain that paused for a reaction has not resolved the move yet.
-        if (!reactionPaused(ctx))
+        if (!reactionPaused(combat))
         {
-            ctx.emit('enemyMoveEnded', {
+            combat.emit('enemyMoveEnded', {
                 sourceId: entry.ownerId,
                 moveId: entry.moveId,
                 reaction: true,
@@ -474,15 +474,15 @@ export function runEnemyPlan(
     {
         if (wasPlaying)
         {
-            ctx._reactionPlaying = wasPlaying;
+            combat._reactionPlaying = wasPlaying;
         }
         else
         {
-            delete ctx._reactionPlaying;
+            delete combat._reactionPlaying;
         }
-        const left = ctx.queue;
-        ctx.queue = saved;
-        if (ctx.result)
+        const left = combat.queue;
+        combat.queue = saved;
+        if (combat.result)
         {
             saved.length = 0;
         }
@@ -495,16 +495,16 @@ export function runEnemyPlan(
 }
 
 // The acting seat of a player-card root ('player' in solo), else null.
-export function playerRootSeat(ctx, group)
+export function playerRootSeat(combat, group)
 {
     if (
         !group?.carrier?.instanceId
-        || (ctx.enemies || []).some(enemy => enemy.id === group.sourceId)
+        || (combat.enemies || []).some(enemy => enemy.id === group.sourceId)
     )
     {
         return null;
     }
-    return ctx.players
+    return combat.players
         ? group.sourcePlayerId || null
         : 'player';
 }
@@ -517,7 +517,7 @@ export function playerRootSeat(ctx, group)
  * in total. Returns the entries pushed.
  */
 export function openEnemyWindow(
-    ctx,
+    combat,
     group,
     reactionWindow,
     pushed,
@@ -525,7 +525,7 @@ export function openEnemyWindow(
 )
 {
     if (
-        !fightReacts(ctx, reactionWindow) || group.counterReturn || group.carrier?.combatReaction
+        !fightReacts(combat, reactionWindow) || group.counterReturn || group.carrier?.combatReaction
         || group.carrier?.reactionDepth
     )
     {
@@ -534,18 +534,19 @@ export function openEnemyWindow(
     const index = group.enemyWindows || 0;
     group.enemyWindows = index + 1;
     const targetPlayerId = reactionWindow === 'playerAction'
-        ? playerRootSeat(ctx, group)
+        ? playerRootSeat(combat, group)
         : pushed.ownerId;
     if (!targetPlayerId)
     {
         return [];
     }
-    const cap = configuredModule(ctx, 'reactions')?.chainLimit ?? ctx.reactionRules.stack.maxDepth;
+    const cap = configuredModule(combat, 'reactions')?.chainLimit
+        ?? combat.reactionRules.stack.maxDepth;
     const pushedEntries = [];
-    for (const enemy of ctx.enemies)
+    for (const enemy of combat.enemies)
     {
-        const stacked = ctx.reactionStack?.groupKey === group.key
-            ? ctx.reactionStack.entries
+        const stacked = combat.reactionStack?.groupKey === group.key
+            ? combat.reactionStack.entries
             : [];
         if (stacked.filter(entry => entry.side === 'enemy').length >= cap)
         {
@@ -569,7 +570,7 @@ export function openEnemyWindow(
             ? combatProfileOf(group.carrier) || undefined
             : undefined;
         const moveId = decideEnemyReaction(
-            ctx,
+            combat,
             enemy,
             reactionWindow,
             {
@@ -582,7 +583,7 @@ export function openEnemyWindow(
         if (moveId)
         {
             const entry = pushEnemyReaction(
-                ctx,
+                combat,
                 group,
                 enemy,
                 moveId,
