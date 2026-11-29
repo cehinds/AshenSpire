@@ -3,8 +3,10 @@
 
 import { Check as cardLimitsRespected } from './cardLimitsRespected.mjs';
 import { Check as contentFilesValid } from './contentFilesValid.mjs';
+import { Check as toolsIndexed } from './toolsIndexed.mjs';
 
 export const Checkers = Object.freeze({
   cardLimitsRespected,
   contentFilesValid,
+  toolsIndexed,
 });
