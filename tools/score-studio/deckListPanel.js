@@ -8,13 +8,57 @@ import {
 import { deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
 import { StudioText } from './studioText.js';
 
+// Class names the panel, its groups and rows carry.
+const DeckListClass = Object.freeze(
+    {
+        Panel: 'deck-list-panel',
+        Row: 'deck-list-row',
+        CardMain: 'deck-list-card-main',
+        CardName: 'deck-list-card-name',
+        CardDetails: 'deck-list-card-details',
+        Current: 'is-current',
+        Remove: 's-btn s-btn-sm deck-list-remove',
+        Group: 'deck-list-group',
+        Muted: 'studio-muted',
+    },
+);
+// Selectors for the panel's own controls.
+const DeckListSelector = Object.freeze(
+    {
+        Select: '[data-deck-select]',
+        Search: '[data-deck-search]',
+        Groups: '[data-deck-groups]',
+        Name: '[data-deck-name]',
+        Count: '[data-deck-count]',
+        Note: '[data-deck-note]',
+        Add: '[data-deck-add]',
+        RemoveSelected: '[data-deck-remove-selected]',
+        Copy: '[data-deck-copy]',
+        SelectShown: '[data-deck-select-shown]',
+        Create: '[data-deck-create]',
+        Manage: '[data-deck-manage]',
+    },
+);
+// Data ids used when a card, item or catalog row leaves one out.
+const DeckDefault = Object.freeze(
+    {
+        ClassId: 'colorless',
+        CardType: 'card',
+        ItemKind: 'item',
+        Rarity: 'common',
+        DeckId: 'class:colorless',
+        CustomKind: 'custom',
+    },
+);
+const SUBCLASS_LIST_PREFIX = 'subclass-list.';
+
 const label = text =>
     String(text || StudioText('gallery.deckList.otherGroup')).replace(/[_-]/g, ' ').replace(
         /\b\w/g,
         ch => ch.toUpperCase(),
     );
 const unique = ids => [...new Set(ids || [])];
-export const isSubclassTemplate = deck => !!deck?.id?.startsWith('subclass-list.');
+export const isSubclassTemplate = deck => !!deck?.id?.startsWith(SUBCLASS_LIST_PREFIX);
 
 /** Membership and search are independent of the gallery's current filter. */
 export function groupedDeckCards(state, deckId, query = '')
@@ -35,8 +79,8 @@ export function groupedDeckCards(state, deckId, query = '')
             missingIds.push(id);
             continue;
         }
-        const classId = card.class || 'colorless',
-            type = card.type || 'card',
+        const classId = card.class || DeckDefault.ClassId,
+            type = card.type || DeckDefault.CardType,
             key = `${classId}:${type}`;
         if (!groups.has(key))
         {
@@ -98,7 +142,7 @@ export function groupedDeckItems(state, deckId, query = '')
             missingKeys.push(key);
             continue;
         }
-        const kind = item.kind || 'item';
+        const kind = item.kind || DeckDefault.ItemKind;
         if (!groups.has(kind))
         {
             groups.set(kind, { key: kind, kind, items: [], total: 0 });
@@ -137,7 +181,7 @@ export function addSelectedItemsToDeck(decks, deckId, keys)
     {
         throw new Error(StudioText('gallery.decks.chooseFirst'));
     }
-    if (deckId.startsWith('subclass-list.'))
+    if (deckId.startsWith(SUBCLASS_LIST_PREFIX))
     {
         throw new Error(StudioText('gallery.deckList.templateItems'));
     }
@@ -154,7 +198,7 @@ export function removeSelectedItemsFromDeck(decks, deckId, keys)
     {
         throw new Error(StudioText('gallery.decks.chooseFirst'));
     }
-    if (deckId.startsWith('subclass-list.'))
+    if (deckId.startsWith(SUBCLASS_LIST_PREFIX))
     {
         throw new Error(StudioText('gallery.decks.chooseCustom'));
     }
@@ -270,7 +314,7 @@ export function initDeckListPanel(ctx)
     const { state } = ctx;
     const document = ctx.document || globalThis.document;
     const element = document.createElement('section');
-    element.className = 'deck-list-panel';
+    element.className = DeckListClass.Panel;
     element.setAttribute('aria-label', StudioText('gallery.deckList.label'));
     element.innerHTML = `<div class="deck-list-heading"><h3>${
         StudioText('gallery.deckList.heading')
@@ -306,9 +350,9 @@ export function initDeckListPanel(ctx)
     }" /></label>
     <output class="deck-list-count" data-deck-count aria-live="polite"></output><div class="deck-list-groups" data-deck-groups></div>`;
     const el = selector => element.querySelector(selector);
-    const select = el('[data-deck-select]'),
-        search = el('[data-deck-search]'),
-        groups = el('[data-deck-groups]');
+    const select = el(DeckListSelector.Select),
+        search = el(DeckListSelector.Search),
+        groups = el(DeckListSelector.Groups);
     let activeDeckId = null, previousContext = null;
     const context = () => ctx.getContext?.() === 'items' ? 'items' : 'cards';
     const selectionIds = () =>
@@ -334,7 +378,7 @@ export function initDeckListPanel(ctx)
         ctx.pushHistory();
         state.customDecks = result.customDecks;
         activeDeckId = result.deck.id;
-        el('[data-deck-name]').value = '';
+        el(DeckListSelector.Name).value = '';
         changed();
         ctx.toast?.(StudioText(
             'gallery.deckList.created',
@@ -357,7 +401,7 @@ export function initDeckListPanel(ctx)
     {
         const isItem = mode === 'items', id = isItem ? card.key : card.id;
         const row = document.createElement('div');
-        row.className = 'deck-list-row';
+        row.className = DeckListClass.Row;
         if (isItem)
         {
             row.dataset.deckItemKey = id;
@@ -368,13 +412,13 @@ export function initDeckListPanel(ctx)
         }
         const main = document.createElement('button');
         main.type = 'button';
-        main.className = 'deck-list-card-main';
+        main.className = DeckListClass.CardMain;
         const name = document.createElement('span');
-        name.className = 'deck-list-card-name';
+        name.className = DeckListClass.CardName;
         name.textContent = card.name;
         const details = document.createElement('span');
-        details.className = 'deck-list-card-details';
-        const rarity = label(card.rarity || 'common');
+        details.className = DeckListClass.CardDetails;
+        const rarity = label(card.rarity || DeckDefault.Rarity);
         details.textContent = isItem
             ? StudioText('gallery.deckList.itemDetails', { kind: label(card.kind), rarity })
             : StudioText(
@@ -389,7 +433,7 @@ export function initDeckListPanel(ctx)
         main.title = StudioText('gallery.deckList.inspect', { name: card.name });
         if (id === (isItem ? state.selectedItemKey : state.selectedCardId))
         {
-            row.classList.add('is-current');
+            row.classList.add(DeckListClass.Current);
             main.setAttribute('aria-current', 'true');
         }
         // A row opens the properties it promises, not just a selection.
@@ -411,7 +455,7 @@ export function initDeckListPanel(ctx)
         {
             const remove = document.createElement('button');
             remove.type = 'button';
-            remove.className = 's-btn s-btn-sm deck-list-remove';
+            remove.className = DeckListClass.Remove;
             remove.textContent = StudioText('gallery.deckList.remove');
             remove.setAttribute(
                 'aria-label',
@@ -458,7 +502,8 @@ export function initDeckListPanel(ctx)
         const options = deckCatalogOptions(state);
         if (!resolveStudioDeck(state, activeDeckId))
         {
-            activeDeckId = options.find(row => row.kind === 'custom')?.value || 'class:colorless';
+            activeDeckId = options.find(row => row.kind === DeckDefault.CustomKind)?.value
+                || DeckDefault.DeckId;
         }
         select.replaceChildren();
         const optgroups = new Map();
@@ -497,36 +542,36 @@ export function initDeckListPanel(ctx)
             readonly = !!view.deck?.readOnly,
             selected = selectionIds();
         const missing = isItem ? view.missingKeys : view.missingIds;
-        el('[data-deck-count]').textContent = view.deck
+        el(DeckListSelector.Count).textContent = view.deck
             ? deckCountText(view, noun, search.value, missing)
             : StudioText('gallery.deckList.noDeck');
-        el('[data-deck-note]').textContent = readonly
+        el(DeckListSelector.Note).textContent = readonly
             ? StudioText('gallery.deckList.readOnlyNote')
             : StudioText('gallery.deckList.rowsNote', { noun });
         search.placeholder = isItem
             ? StudioText('gallery.deckList.searchItems')
             : StudioText('gallery.deckList.searchCards');
-        const add = el('[data-deck-add]');
+        const add = el(DeckListSelector.Add);
         add.disabled = !view.deck || readonly || !selected.length;
         add.hidden = !selected.length;
         add.textContent = selected.length
             ? StudioText('gallery.deckList.addCount', { count: selected.length, noun })
             : StudioText('gallery.deckList.addAll', { noun });
-        const removeSelected = el('[data-deck-remove-selected]');
+        const removeSelected = el(DeckListSelector.RemoveSelected);
         removeSelected.disabled = !view.deck || readonly || !selected.length;
         removeSelected.hidden = !selected.length;
         removeSelected.textContent = StudioText('gallery.deckList.removeAll', { noun });
-        el('[data-deck-copy]').hidden = !readonly;
-        el('[data-deck-copy]').textContent = StudioText('gallery.deckList.copy');
-        el('[data-deck-select-shown]').disabled = !view.shown
+        el(DeckListSelector.Copy).hidden = !readonly;
+        el(DeckListSelector.Copy).textContent = StudioText('gallery.deckList.copy');
+        el(DeckListSelector.SelectShown).disabled = !view.shown
             || !(ctx.selectCards || ctx.setSelectedCardIds);
-        el('[data-deck-select-shown]').hidden = isItem;
-        el('[data-deck-create]').textContent = createText(selected.length, isItem);
+        el(DeckListSelector.SelectShown).hidden = isItem;
+        el(DeckListSelector.Create).textContent = createText(selected.length, isItem);
         groups.replaceChildren();
         for (const group of view.groups)
         {
             const section = document.createElement('section');
-            section.className = 'deck-list-group';
+            section.className = DeckListClass.Group;
             const members = isItem ? group.items : group.cards;
             const heading = document.createElement('h4');
             heading.textContent = groupHeading(group, members.length, isItem);
@@ -540,14 +585,14 @@ export function initDeckListPanel(ctx)
         if (!view.groups.length)
         {
             const empty = document.createElement('p');
-            empty.className = 'studio-muted';
+            empty.className = DeckListClass.Muted;
             empty.textContent = emptyText(view, noun);
             groups.append(empty);
         }
         if (missing.length)
         {
             const note = document.createElement('p');
-            note.className = 'studio-muted';
+            note.className = DeckListClass.Muted;
             const list = missing.join(StudioText('gallery.deckList.listSeparator'));
             note.textContent = isItem
                 ? StudioText('gallery.deckList.missingItems', { list })
@@ -562,29 +607,29 @@ export function initDeckListPanel(ctx)
         refresh();
     });
     search.addEventListener('input', refresh);
-    el('[data-deck-create]').addEventListener('click', () =>
+    el(DeckListSelector.Create).addEventListener('click', () =>
     {
         try
         {
-            create(el('[data-deck-name]').value, selectionIds());
+            create(el(DeckListSelector.Name).value, selectionIds());
         }
         catch (error)
         {
             ctx.toast?.(error.message);
         }
     });
-    el('[data-deck-copy]').addEventListener('click', () =>
+    el(DeckListSelector.Copy).addEventListener('click', () =>
     {
         try
         {
-            commitCreated(copyDeckList(state, activeDeckId, el('[data-deck-name]').value));
+            commitCreated(copyDeckList(state, activeDeckId, el(DeckListSelector.Name).value));
         }
         catch (error)
         {
             ctx.toast?.(error.message);
         }
     });
-    el('[data-deck-add]').addEventListener('click', () =>
+    el(DeckListSelector.Add).addEventListener('click', () =>
     {
         try
         {
@@ -610,7 +655,7 @@ export function initDeckListPanel(ctx)
             ctx.toast?.(error.message);
         }
     });
-    el('[data-deck-remove-selected]').addEventListener('click', () =>
+    el(DeckListSelector.RemoveSelected).addEventListener('click', () =>
     {
         try
         {
@@ -633,7 +678,7 @@ export function initDeckListPanel(ctx)
             ctx.toast?.(error.message);
         }
     });
-    el('[data-deck-select-shown]').addEventListener('click', () =>
+    el(DeckListSelector.SelectShown).addEventListener('click', () =>
     {
         const ids = groupedDeckCards(state, activeDeckId, search.value).groups.flatMap(group =>
             group.cards.map(card => card.id)
@@ -641,7 +686,7 @@ export function initDeckListPanel(ctx)
         (ctx.selectCards || ctx.setSelectedCardIds)?.(ids, { replace: true });
         refresh();
     });
-    el('[data-deck-manage]').addEventListener(
+    el(DeckListSelector.Manage).addEventListener(
         'click',
         () => (ctx.openDeckManager || ctx.openDecksModal)?.(),
     );
