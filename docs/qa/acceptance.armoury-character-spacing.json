@@ -12,7 +12,7 @@
       "ready": "[data-action=\"relics\"]",
       "settleMs": 1500,
       "actions": [
-        { "tap": "[data-action=\"relics\"]" },
+        { "click": "[data-action=\"relics\"]" },
         { "wait": { "ms": 600 } }
       ],
       "success": [
@@ -33,9 +33,9 @@
       "ready": "[data-action=\"relics\"]",
       "settleMs": 1500,
       "actions": [
-        { "tap": "[data-action=\"relics\"]" },
+        { "click": "[data-action=\"relics\"]" },
         { "wait": { "ms": 600 } },
-        { "tap": ".armoury-head [data-modal-tab=\"character\"]" },
+        { "click": ".armoury-head [data-modal-tab=\"character\"]" },
         { "wait": { "ms": 800 } }
       ],
       "success": [
