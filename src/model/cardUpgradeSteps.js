@@ -351,6 +351,46 @@ function mechanicalImprovement(current, op, desired, baseNumbers, currentNumbers
   return best?.total > before ? { ...desired, n: best.n } : null;
 }
 
+// SP to MP needs agreeing whole-number cost fields of 2 or more, no rank-down, and a hit floor that
+// still fits 2 SP lower once the card pays 1 more Mana.
+function spToMpFits(current, chargeRules)
+{
+  const swapSp = WholeChargedStaminaCost(current, chargeRules);
+  if (!StaminaCostFieldsAgree(current, chargeRules) || swapSp < 2)
+  {
+    return false;
+  }
+  if (tagsOf(current).includes(RANK_DOWN_TAG))
+  {
+    return false;
+  }
+  const withMana = {
+    ...current,
+    manaCost: (current.manaCost || 0) + 1,
+  };
+  return hitFloor(withMana, currentHits(current.effects || [])) <= swapSp - 2;
+}
+
+// Whether k more stacks of a status raise its final stacks over the current card.
+function stacksGrow({
+  base,
+  applied,
+  current,
+  status,
+  k,
+  chargeRules,
+  finalStacks,
+})
+{
+  const stackStep = {
+    k: 'stk',
+    status,
+    n: k,
+  };
+  const stepped = applyUpgradeSteps(base, [...applied, stackStep], chargeRules);
+  return finalStacks(stepped, status) > finalStacks(current, status);
+}
+
 function options(base, current, applied, limits, rarity = 0, scoring = GetActiveScoring(), readNumbers = mechanicalNumbers, improve = mechanicalImprovement) {
   const type = base.type;
   const chargeRules = CardChargeRules(limits.registries);
@@ -376,12 +416,12 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
     const pools = [];
     const by = {};
     const printedSp = WholeChargedStaminaCost(current, chargeRules);
-    if (StaminaCostFieldsAgree(current, chargeRules)) {
-      const floor = Math.max(minCostFloor, hitFloor(current, currentHits(current.effects || [])));
-      if (printedSp - 1 >= floor) {
-        by.sp = 1;
-        pools.push('sp');
-      }
+    const hitsFloor = hitFloor(current, currentHits(current.effects || []));
+    const cutFits = printedSp - 1 >= Math.max(minCostFloor, hitsFloor);
+    if (StaminaCostFieldsAgree(current, chargeRules) && cutFits)
+    {
+      by.sp = 1;
+      pools.push('sp');
     }
     if (Number.isInteger(current.manaCost) && current.manaCost - 1 >= minCostFloor) {
       by.mp = 1;
@@ -397,11 +437,13 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
   if (!applied.some((s) => s.k === 'costSwap')) {
     const dirs = [];
     const numericSp = HasNumericStaminaCost(current, chargeRules);
-    if (Number.isInteger(current.manaCost) && current.manaCost >= 1 && numericSp) dirs.push('mpToSp');
-    const swapSp = WholeChargedStaminaCost(current, chargeRules);
-    if (StaminaCostFieldsAgree(current, chargeRules) && swapSp >= 2
-      && !tagsOf(current).includes(RANK_DOWN_TAG)
-      && hitFloor({ ...current, manaCost: (current.manaCost || 0) + 1 }, currentHits(current.effects || [])) <= swapSp - 2) {
+    const paysMana = Number.isInteger(current.manaCost) && current.manaCost >= 1;
+    if (paysMana && numericSp)
+    {
+      dirs.push('mpToSp');
+    }
+    if (spToMpFits(current, chargeRules))
+    {
       dirs.push('spToMp');
     }
     if (dirs.length) found.costSwap = { dirs };
@@ -501,13 +543,26 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
     }
     const cap = effectiveStatusCap(e.status);
     if (cap === undefined || e.stacks + 1 > cap) return false;
-    const stepped = applyUpgradeSteps(base, [...applied, { k: 'stk', status: e.status, n: 1 }], chargeRules);
+    const stackStep = {
+      k: 'stk',
+      status: e.status,
+      n: 1,
+    };
+    const stepped = applyUpgradeSteps(base, [...applied, stackStep], chargeRules);
     return finalStacks(stepped, e.status) > finalStacks(current, e.status);
   });
   if (stackable) {
     const cap = effectiveStatusCap(stackable.status);
     const n = biggest(1, sized('stk'), (k) => stackable.stacks + k <= cap
-      && finalStacks(applyUpgradeSteps(base, [...applied, { k: 'stk', status: stackable.status, n: k }], chargeRules), stackable.status) > finalStacks(current, stackable.status));
+      && stacksGrow({
+        base,
+        applied,
+        current,
+        status: stackable.status,
+        k,
+        chargeRules,
+        finalStacks,
+      }));
     if (n) found.stk = { status: stackable.status, n };
   }
 
@@ -551,7 +606,17 @@ const FX_OF = (id) => `fx:${id}`;
  * what the card does. A kind is left out when the card already has what it would add (no second Draw effect past 3, no
  * Retain on a Retain card, no Exhaust-removal on a card without Exhaust, no hit-all-style duplicate).
  */
-function addMenuOptions(base, current, found, dmgIndex, counterReturn, rarity = 0, scale = 1, chargeRules = undefined) {
+function addMenuOptions(
+  base,
+  current,
+  found,
+  dmgIndex,
+  counterReturn,
+  rarity = 0,
+  scale = 1,
+  chargeRules = undefined,
+)
+{
   const effects = current.effects || [];
   const tags = tagsOf(current);
   const keywords = current.keywords || [];
@@ -713,9 +778,19 @@ function addTagOptions(base, current, applied, found, dmgIndex, limits = {}, cou
   }
   // a card that pays no Stamina (the 0 SP / 0 MP zero-cost cards) would become a 0-cost cantrip, which Core forbids (SPEC, zero-cost cards)
   // ...and only a card that pays Mana: on a 0-Mana card the step would change a tag and nothing else.
-  if (!basicDef(base) && !tags.includes(RANK_DOWN_TAG) && StaminaCostOf(current, chargeRules) !== 0 && current.manaCost > 0
-    // zeroing Mana drops the multi-hit Stamina offset: never offer it when the floor would then exceed the printed SP
-    && hitFloor({ ...current, manaCost: 0 }, currentHits(current.effects || [])) <= (StaminaCostOf(current, chargeRules) || 0) && !tagged((s) => s.tag === RANK_DOWN_TAG)) found.rankDown = { tag: RANK_DOWN_TAG };
+  const price = StaminaCostOf(current, chargeRules);
+  const rankDownTagged = tags.includes(RANK_DOWN_TAG);
+  const rankDownOpen = !basicDef(base) && !rankDownTagged && price !== 0 && current.manaCost > 0;
+  // Zeroing Mana drops the multi-hit offset, so the floor must still fit the printed SP.
+  const manaFree = {
+    ...current,
+    manaCost: 0,
+  };
+  const floorFits = hitFloor(manaFree, currentHits(current.effects || [])) <= (price || 0);
+  if (rankDownOpen && floorFits && !tagged((s) => s.tag === RANK_DOWN_TAG))
+  {
+    found.rankDown = { tag: RANK_DOWN_TAG };
+  }
 }
 
 /**
@@ -801,7 +876,9 @@ function optionsByRarity(base, current, applied, limits, scoring = GetActiveScor
       if (!option) continue;
       baseNumbers ||= readNumbers(base); currentNumbers ||= readNumbers(current);
       const fits = value => {
-        const after = readNumbers(applyUpgradeSteps(current, [stepOf(kind, value, 0, r)], CardChargeRules(limits.registries)));
+        const chargeRules = CardChargeRules(limits.registries);
+        const stepped = applyUpgradeSteps(current, [stepOf(kind, value, 0, r)], chargeRules);
+        const after = readNumbers(stepped);
         if (['hits', 'targeting'].includes(kind) && totalOf(after.projected.effects || [], 'damage') <= totalOf(currentNumbers.projected.effects || [], 'damage')) return false;
         return numericUpgradeFits(baseNumbers, after, tier, scoring);
       };
