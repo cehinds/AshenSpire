@@ -22,7 +22,6 @@ const PROFILE_RULE_FIELDS = [
     'rangePolicy',
     'reactionRulesVersion',
     'reactionRules',
-    'levelRewardRuleSnapshot',
 ];
 const DERIVED_RULE_FIELDS = [
     'derivedStatRuleSnapshot',
@@ -135,16 +134,15 @@ export function RunProgressionRules(registries)
         : null;
 }
 
-// Moves a loaded run onto this build's profile: the profile and every rule copy it owns are
-// replaced; the player's own state stays. Derived-stat rules are dropped for the load to rebuild.
-export function RepinRunRules(run, registries, gameProfile, settings)
+// Moves a loaded run onto this build's profile, keeping the player's state; level-reward and
+// progression snapshots stay as saved because they validate what the run already earned.
+export function RepinRunRules(run, gameProfile, settings)
 {
     const reactionRulesVersion = ConfiguredReactionRulesVersion(gameProfile);
     const copies = {
         rangePolicy: RunRangePolicy(gameProfile, run.combatExpansionVersion, settings),
         reactionRulesVersion,
         reactionRules: RunReactionRules(reactionRulesVersion),
-        levelRewardRuleSnapshot: RunLevelRewardRules(registries, gameProfile),
     };
     run.startingKitProfileHash = run.startingKitProfileHash || run.gameProfile?.hash;
     run.gameProfile = RunGameProfile(gameProfile, false);
@@ -156,13 +154,6 @@ export function RepinRunRules(run, registries, gameProfile, settings)
     if (combatExpansionRules)
     {
         run.combatExpansionRules = combatExpansionRules;
-    }
-    const progressionRules = RunProgressionRules(registries);
-    if (progressionRules)
-    {
-        run.progressionRulesVersion = PROGRESSION_RULES_VERSION;
-        run.progressionRuleSnapshot = progressionRules;
-        run.classMilestones = run.classMilestones || {};
     }
     for (const field of DERIVED_RULE_FIELDS)
     {

@@ -681,7 +681,7 @@ export function createSaveManager(
         run = deserializeRun(json, readSharedProfile);
         if (repinning)
         {
-          RepinRunRules(run, registries, registries.gameProfile, this.loadMeta().settings || {});
+          RepinRunRules(run, registries.gameProfile, this.loadMeta().settings || {});
         }
         // A run saved while LAN co-op existed may carry its host-held card
         // receipts. Co-op is gone (owner, 2026-10-31); the run is a solo run, so

@@ -37,6 +37,25 @@ const REST_NODE_TYPE = 'shrine';
 const SHOP_NODE_TYPE = 'merchant';
 const FIGHT_NODE_TYPE = 'monster';
 const COMBAT_OFFER_ID = 'combat:repin';
+const CLASS_TRACK = `class:${CLASS_ID}`;
+const OLD_FEAT_LEVEL = 2;
+// A class milestone earned under an older cadence that also granted a feat at level 2.
+const OLD_CADENCE_MILESTONE = {
+    classId: CLASS_ID,
+    level: OLD_FEAT_LEVEL,
+    veteran: true,
+    skillXpPaid: false,
+    grants: {
+        cards: {
+            id: `${CLASS_TRACK}:${OLD_FEAT_LEVEL}:cards`,
+            state: 'pending',
+        },
+        feat: {
+            id: `${CLASS_TRACK}:${OLD_FEAT_LEVEL}:feat`,
+            state: 'pending',
+        },
+    },
+};
 const RELOADS = [
     'second load',
     'third load',
@@ -50,9 +69,6 @@ const RUN_RULE_FIELDS = [
     'reactionRulesVersion',
     'reactionRules',
     'combatExpansionRules',
-    'levelRewardRuleSnapshot',
-    'progressionRulesVersion',
-    'progressionRuleSnapshot',
     'derivedStatRuleSnapshot',
     'equipmentProfileRuleSnapshot',
 ];
@@ -65,10 +81,6 @@ const OLD_RULE_VALUES = [
     {
         path: ['reactionRules', 'counterstrike', 'pct'],
         value: 0.4,
-    },
-    {
-        path: ['levelRewardRuleSnapshot', 'classPrimary', 'amount'],
-        value: 2,
     },
     {
         path: ['combatExpansionRules', 'matchups', 'counter', 'incomingMultiplier'],
@@ -437,4 +449,34 @@ test('a re-pinned run part-way up the map saves, reloads and plays its next node
     const afterTravel = LoadSavedRunContext(manager, SLOT);
     assert.ok(afterTravel.run, afterTravel.reason);
     assert.equal(afterTravel.run.mapNodeId, fight.id);
+});
+
+function withOldCadenceMilestone(run)
+{
+    const cadence = run.progressionRuleSnapshot.cadence;
+    cadence.feat = [...new Set([...cadence.feat, OLD_FEAT_LEVEL])].sort((left, right) => left - right);
+    run.skills[CLASS_TRACK] = {
+        xp: 0,
+        level: OLD_FEAT_LEVEL,
+        pendingDrafts: 0,
+    };
+    run.classMilestones[`${CLASS_TRACK}:${OLD_FEAT_LEVEL}`] = structuredClone(OLD_CADENCE_MILESTONE);
+}
+
+test('a re-pinned run keeps the milestones it earned under an older cadence across reloads', () =>
+{
+    const oldProfile = oldCatalogProfile();
+    const { manager } = savedSlot(oldProfile, { editRun: withOldCadenceMilestone });
+    let context = LoadSavedRunContext(manager, SLOT);
+    assertRepinned(context, manager, oldProfile);
+    assert.equal(context.repinRefused, undefined);
+    for (const load of RELOADS)
+    {
+        manager.saveRun(context.run, createRng(SEED), SLOT);
+        context = LoadSavedRunContext(manager, SLOT);
+        assert.ok(context.run, `${load}: ${context.reason}`);
+        assert.equal(context.run.gameProfile.hash, current.hash, load);
+        assert.ok(context.run.classMilestones[`${CLASS_TRACK}:${OLD_FEAT_LEVEL}`], load);
+    }
+    assert.equal(nextFight(context).gameProfile.hash, current.hash);
 });
