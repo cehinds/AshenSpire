@@ -168,3 +168,15 @@ test('flags name a token code does not pass and one no form uses; open calls are
     assert.deepEqual(table.Flags(titled, FIXTURE.usage), FIXTURE.expectedFlags);
     assert.deepEqual(table.Flags(child, FIXTURE.usage), []);
 });
+
+test('the token picker offers what code passes first, then tokens other forms use', () =>
+{
+    const table = fixtureTable();
+    const titled = table.Ids()[2];
+    const passed = FIXTURE.usage.ids[titled][SHORT_FORM].tokens;
+    const choices = table.TokenChoices(titled, SHORT_FORM, FIXTURE.usage);
+    assert.deepEqual(choices.slice(0, passed.length), passed);
+    assert.equal(new Set(choices).size, choices.length);
+    const [fullToken] = TemplateTokens(table.Cell(titled, FULL_FORM), WORDING.tokenPattern);
+    assert.ok(choices.includes(fullToken));
+});
