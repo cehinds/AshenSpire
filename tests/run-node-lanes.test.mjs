@@ -371,10 +371,24 @@ function assertDevShardsCover(shards)
   assertShardsCover(shards, fast, 'Dev');
 }
 
+// The ci.yml selftest matrix names the supported platforms, so a dropped one cannot stay green.
+function selftestPlatforms()
+{
+  const workflow = readSourceTextSync(join(ROOT, '.github/workflows/ci.yml'));
+  const osList = /^\s+os: \[([^\]]+)\]/m.exec(job(workflow, 'test-selftests'));
+  assert.ok(osList, 'ci.yml test-selftests names its platforms');
+  return osList[1].split(',').map(name => name.trim()).sort();
+}
+
 // Linux and macOS shard the whole corpus; Windows shards the fast files, each slow one alone.
 function assertPlatformsCover(platforms, slowFiles)
 {
   assert.ok(platforms.has(SLOW_PLATFORM), `runner.shards.${CI_SHARD_JOB} names ${SLOW_PLATFORM}`);
+  assert.deepEqual(
+    [...platforms.keys()].sort(),
+    selftestPlatforms(),
+    `runner.shards.${CI_SHARD_JOB} shards every platform the selftests run on`,
+  );
   const eligible = discoveredCorpus();
   const fast = discoverySpeedFiles(eligible, 'exclude');
   for (const [platform, shards] of platforms)
