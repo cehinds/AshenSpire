@@ -204,7 +204,7 @@ function checkDamageUpgrade(run, registries, rank, ranked, projectionScope)
   return (current, step, nextRank) =>
   {
     before ??= tokens(current, rank);
-    const afterDef = applyUpgradeSteps(current, [step]);
+    const afterDef = applyUpgradeSteps(current, [step], CardChargeRules(registries));
     const afterRank = ranked
       ? Math.max(rank, nextRank || 0)
       : rank;
@@ -385,7 +385,12 @@ export function nextUpgradeOptions(run, instance, base, registries, count = 1, {
   // Two options that resolve to the same card would be no choice: every pick after the first must differ in what
   // it does (face, tags, profile fields; the name aside) from the picks before it. Candidates come from the same
   // seeded stream in the same order, so the list stays deterministic; a card with no distinct candidate left shows fewer.
-  const outcome = (step) => { const { name, ...face } = applyUpgradeSteps(base, [...applied, step]); return JSON.stringify(face); };
+  const chargeRules = CardChargeRules(registries);
+  const outcome = (step) =>
+  {
+    const { name, ...face } = applyUpgradeSteps(base, [...applied, step], chargeRules);
+    return JSON.stringify(face);
+  };
   const target = authored ? 2 : count;
   const pickDistinct = (pool) => {
     const picked = authored ? [{ k: 'authored' }] : [];
@@ -434,7 +439,7 @@ function withSecondEffects(run, instance, applied, chosen, candidates, outcome, 
  * more Block, more status, more draw-like effects, new keywords. A text-only authored upgrade claims none.
  */
 export function AuthoredFamilies(base, registries = null) {
-  const after = applyUpgradeSteps(base, [{ k: 'authored' }]);
+  const after = applyUpgradeSteps(base, [{ k: 'authored' }], CardChargeRules(registries));
   const families = new Set();
   const differs = (pick) => JSON.stringify(pick(base)) !== JSON.stringify(pick(after));
   // Effects by op, whole (a formula amount, a ramp's `add`, hits and targets all count), judged per family.
