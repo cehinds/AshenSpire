@@ -213,6 +213,22 @@ function priorRuntimeEnvelope() {
   return digest(profile);
 }
 
+const FEATURE_VERSIONS_KEY = 'featureModelVersions';
+const HP_BUFFER_ROUTING = 'hpBuffer';
+const END_TURN_EVENT = 'playerTurnEnd';
+
+// The saved policy after the Ward version 2 step: only the old Ward routing becomes the HP buffer.
+function wardStepped(rules)
+{
+  return {
+    ...rules,
+    ward: {
+      ...rules.ward,
+      routing: HP_BUFFER_ROUTING,
+    },
+  };
+}
+
 const restoreStripped = (...args) => withoutWeaknesses(restoreCombatSnapshot(...args)); // a restore refills enemy weaknesses; the fixture drops them again
 // Genuine resolved profiles from the two exact merge parents, rather than current profiles with edited runtime hashes.
 for (const [name, file, runtime, rulesFile] of [
@@ -236,21 +252,38 @@ for (const [name, file, runtime, rulesFile] of [
   // These exact parent JSON bytes pin the original combat policy, independently of today's new-fight defaults.
   if (rulesFile) snapshot.fixCoreRules = JSON.parse(readFileSync(new URL(`./fixtures/${rulesFile}`, import.meta.url)));
   const rulesBefore = structuredClone(snapshot.fixCoreRules);
+  let resumedSnapshot = snapshot;
+  let resumedRules = rulesBefore;
   if (rulesFile) {
     assert.equal(snapshot.fixCoreRules.spellTraditionsVersion, profile.modules.effects.spellTraditionsVersion);
     assert.equal(snapshot.fixCoreRules.smashVsDefensive.defendDamageMultiplier, name.startsWith('Smash') || name.startsWith('Dev 213') ? 1.5 : undefined);
     const entries = new Map();
     const save = createSaveManager({ getItem: key => entries.get(key) ?? null, setItem: (key, value) => entries.set(key, value), removeItem: key => entries.delete(key) });
     restoredRun.combatEntered = { nodeId: 'n1_4', encounterId: 'patrol', snapshot };
+    // These parents saved before Ward version 2, so their saves carry no feature version stamp.
+    delete restoredRun[FEATURE_VERSIONS_KEY];
     save.saveRun(restoredRun, combat.rng);
     const loaded = save.loadRun(registries);
-    assert.ok(loaded, 'the genuine parent loads through the real save path');
+    assert.ok(loaded, save.runStatus().reason);
     assert.deepEqual(loaded.gameProfile, before);
-    assert.deepEqual(loaded.combatEntered.snapshot.fixCoreRules, rulesBefore, 'the complete original policy survives save/load');
+    resumedSnapshot = loaded.combatEntered.snapshot;
+    resumedRules = wardStepped(rulesBefore);
+    assert.deepEqual(
+      resumedSnapshot.fixCoreRules,
+      resumedRules,
+      'the original policy survives save/load, but for the Ward step',
+    );
   }
-  const restored = restoreStripped({ registries, rng: createRng(512), snapshot, expectedGameProfile: restoredRun.gameProfile });
+  const restored = restoreStripped({
+    registries,
+    rng: createRng(512),
+    snapshot: resumedSnapshot,
+    expectedGameProfile: restoredRun.gameProfile,
+  });
   assert.deepEqual(restored.gameProfile, before);
-  assert.deepEqual(restored.fixCoreRules, rulesBefore, 'the complete saved rules survive restoration');
+  assert.deepEqual(restored.fixCoreRules, resumedRules, 'the complete saved rules survive restoration');
+  const { events } = dispatch(restored, { type: 'endTurn' });
+  assert.ok(events.some(event => event.type === END_TURN_EVENT), 'the resumed fight plays a turn');
   assert.deepEqual(profile, before, 'loading must not rewrite either parent profile');
 });
 test('a compatible prior-runtime Core profile resumes without changing its integrity hash', () => {
