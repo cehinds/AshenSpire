@@ -118,6 +118,82 @@
       ]
     },
     {
+      "name": "fightsFinish reports a fight where both sides are planted invulnerable",
+      "$note": "9999 Invulnerability on both sides blocks every damaging action, so no one can fall.",
+      "check": "fightsFinish",
+      "lane": "slow",
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "profile": "games/ashenspire/presets/core.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "turnLimit": 5,
+        "actionLimit": 9000,
+        "classes": [
+          "reaver"
+        ],
+        "enemies": [
+          "huskBrute"
+        ],
+        "enemyStatuses": [
+          {
+            "status": "invulnerability",
+            "stacks": 9999
+          }
+        ],
+        "playerStatuses": [
+          {
+            "status": "invulnerability",
+            "stacks": 9999
+          }
+        ]
+      },
+      "failing": [
+        "reaver › huskBrute"
+      ]
+    },
+    {
+      "name": "fightsFinish passes a fight with a planted status that prevents no damage",
+      "$note": "9999 Slowed only trims damage and Block, so the fight still ends.",
+      "check": "fightsFinish",
+      "lane": "slow",
+      "configs": {
+        "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
+        "profile": "games/ashenspire/presets/core.json",
+        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+      },
+      "criteria": {
+        "seeds": [
+          1
+        ],
+        "turnLimit": 150,
+        "actionLimit": 9000,
+        "classes": [
+          "reaver"
+        ],
+        "enemies": [
+          "huskBrute"
+        ],
+        "enemyStatuses": [
+          {
+            "status": "slowed",
+            "stacks": 9999
+          }
+        ],
+        "playerStatuses": [
+          {
+            "status": "slowed",
+            "stacks": 9999
+          }
+        ]
+      },
+      "failing": []
+    },
+    {
       "name": "contentFilesValid passes a parsed file whose numbers all have notes",
       "check": "contentFilesValid",
       "configs": {
