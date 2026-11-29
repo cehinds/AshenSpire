@@ -256,7 +256,7 @@ function artContextRowHtml(layer, idx)
     const editLabel = EscapeHtml(StudioText('artTab.context.editLabel', { name }));
     const opacity = EscapeHtml(SafeNum(layer.opacity, FULL_OPACITY));
     const off = layer.enabled === false
-        ? ' is-off'
+        ? ` ${OFF_CLASS}`
         : '';
     const checked = layer.enabled !== false
         ? 'checked'
