@@ -1,4 +1,4 @@
-// tests/checkers/toolsIndexed.mjs — tools/README.md names every tracked tool, and only tracked ones.
+// tests/checkers/toolsIndexed.mjs — tools/README.md names every tracked tool, and only those.
 // The index is hand-written, so both directions are checked against `git ls-files`.
 
 import { execFileSync } from 'node:child_process';
