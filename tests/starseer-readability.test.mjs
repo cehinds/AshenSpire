@@ -10,11 +10,11 @@ import { alternativeBackdropHtml } from '../src/ui/alternativeArt.js';
 
 const registries = createRegistries(contentBundle);
 
-test('card body rules text uses the dark ink from card-layout.json', () =>
+test('card body rules text uses the dark card ink token from card-layout.json', () =>
 {
     const model = playingCardModel(registries, { cardId: 'strike' });
     const html = illustratedCardHtml(model, { rules: 'Deal 6 damage.' });
-    assert.match(html, /data-card-binding="rules"[^>]*color:#291f16/i);
+    assert.match(html, /data-card-binding="rules"[^>]*color:var\(--card-ink\)/);
     assert.doesNotMatch(html, /data-card-binding="rules"[^>]*color:var\(--parchment\)/);
 });
 

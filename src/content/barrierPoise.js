@@ -1,3 +1,11 @@
-// The Poise one Barrier stack is worth when no rules say otherwise (SPEC 4.1a: `barrier.poisePerStack`, 5 by default). Content text that names a
-// Barrier grant in Poise reads this; the combat model reads it as the fallback of BarrierPoisePerStack (src/model/combatRatings.js).
-export const DEFAULT_BARRIER_POISE_PER_STACK = 5;
+// The Poise one Barrier stack is worth when no rules say otherwise (SPEC 4.1a). Card text that
+// names a Barrier grant in Poise reads it; BarrierPoisePerStack falls back to it.
+import { FeatureValue } from '../model/features/featureValues.js';
+
+const BARRIER_FEATURE_ID = 'barrier';
+const POISE_PER_STACK_PATH = 'values.poisePerStack';
+
+export const DEFAULT_BARRIER_POISE_PER_STACK = FeatureValue(
+    BARRIER_FEATURE_ID,
+    POISE_PER_STACK_PATH,
+);

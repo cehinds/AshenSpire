@@ -2,6 +2,7 @@ import { InstallLegacyBrowserSafely } from './ui/legacyBrowser.js';
 import { persistRewardChange as transactReward } from './model/rewardTransaction.js';
 import { CharacterDisplayName } from './model/characterName.js';
 import { t } from './ui/strings.js';
+import { RewardDoorTitle } from './ui/rewardDoorTitle.js';
 import { gameProfileRewardOffers, GameProfileEliteRelicOffer, ArmamentRewardStep, ArmamentRewardRule, claimGameProfileReward, claimGameProfileRewardToDeck, rewardDeckAddRefusal, rewardInstanceId, gameProfileShopStock, gameProfileShopPurchasePlan, purchaseGameProfileShopOffer, addPurchasedCardToDeck, shopCardDeckRefusal } from './model/gameProfileRewards.js';
 import { MountGameProfileOffers } from './ui/components/gameProfileOffers.js';
 import { DECK_VIEW_MODAL_KIND, openPileModal } from './ui/components/piles.js';
@@ -2749,7 +2750,7 @@ function mountGameProfileOfferDoor(pending, { combined }) {
     onAllocateStat: attributeId => allocateAttributePoint(registries, run, attributeId),
   }) : null;
   MountGameProfileOffers(app, { registries, run, settings, offer, spoils,
-    title: receipt ? (receipt.title || t('reward.title.victory')) : pending.source === 'level' ? 'Level reward' : pending.source === 'elite' ? 'Elite spoils' : pending.source === 'armament' ? 'Armament reward' : pending.source === CARD_COPY_SOURCE ? t('cardCopy.door.title') : 'Victory rewards',
+    title: RewardDoorTitle(pending.source, receipt),
     // W25-R: a "Rank up a card" option asks which card first (option rows); the claim carries the pick, Cancel leaves the offer open.
     onTake: index => (offer.options[index]?.kind === 'rankUps'
       ? chooseRankUpCard().then(instanceId => persistRewardChange(() => claimGameProfileReward(registries, run, pending.offerId, index, { instanceId })))

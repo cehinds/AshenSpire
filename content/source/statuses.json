@@ -428,18 +428,7 @@
     ],
     "tooltip": "At the start of your turn: lose 2 HP per stack, gain 1 Energy per stack, then Madness clears."
   },
-  {
-    "id": "staggered",
-    "tint": "var(--gold)",
-    "name": "Staggered",
-    "icon": "staggered",
-    "stackMode": "refresh",
-    "decay": "perTurnEnd",
-    "modifiers": {
-      "damageTakenMult": 1.5
-    },
-    "tooltip": "Poise broken: skips its next turn and takes 50% more attack damage until the end of your next turn."
-  },
+  { "id": "staggered", "$feature": "staggered", "part": "status" },
   {
     "id": "rallyingStandard",
     "name": "Rallying Standard",
@@ -1349,26 +1338,8 @@
     },
     "tooltip": "Your Block is not removed at the start of your next turn."
   },
-  {
-    "id": "ward",
-    "name": "Ward",
-    "icon": "skill",
-    "tint": "#6fa8ff",
-    "stackMode": "add",
-    "decay": "perTurnEnd",
-    "tooltip": "Ward adds a health buffer on your HP bar: each stack adds 5 Ward HP. Hits meet Block first, then Ward absorbs the rest 1:1 before Poise and HP. Lose 1 stack (5 Ward HP) at the start of your turn.",
-    "sharedWord": true
-  },
-  {
-    "id": "barrier",
-    "name": "Bonus Poise",
-    "icon": "skill",
-    "tint": "#a066e0",
-    "stackMode": "add",
-    "decay": "perTurnEnd",
-    "tooltip": "Poise gained above your maximum. Each stack is +5 maximum and current Poise. Lose 1 stack each turn, and its +5 maximum Poise with it.",
-    "sharedWord": true
-  },
+  { "id": "ward", "$feature": "ward", "part": "status" },
+  { "id": "barrier", "$feature": "barrier", "part": "status" },
   {
     "id": "shocked",
     "name": "Shocked",

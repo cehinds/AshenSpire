@@ -1,6 +1,6 @@
 // One open game file owns all its state: the base text from disk, the live value, what was saved,
 // one shared read, an edit revision so late reads never replace newer edits, and a queue of saves.
-import { FormatJsonLike } from './jsonText.js';
+import { CodecFor } from './fileCodecs.js';
 
 export class OpenFileStore
 {
@@ -16,6 +16,7 @@ export class OpenFileStore
         this.api = api;
         this.indent = indent;
         this.onChange = onChange;
+        this.codec = CodecFor(path);
         this.loaded = false;
         this.read = null;
         this.editRevision = 0;
@@ -46,7 +47,7 @@ export class OpenFileStore
     /** Parses before committing, so a malformed file stays unloaded and the next Load retries. */
     Reset(text)
     {
-        const value = JSON.parse(text);
+        const value = this.codec.Parse(text);
         this.loaded = true;
         this.text = text;
         this.value = value;
@@ -147,7 +148,7 @@ export class OpenFileStore
         }
         const shape = JSON.stringify(this.value);
         const revision = this.editRevision;
-        const text = FormatJsonLike(
+        const text = this.codec.Format(
             this.text,
             this.value,
             this.indent,

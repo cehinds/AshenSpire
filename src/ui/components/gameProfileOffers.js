@@ -1485,22 +1485,10 @@ function mountCardPickDoor(appRoot, doorArgs)
         {
             return;
         }
-        if (
-            offer.taken.length
-            || picksAllowed < 1
-        )
-        {
-            afterCards();
-            return;
-        }
-        OpenConfirmationModal({
-            title: translate('reward.leave.question'),
-            message: translate('reward.leave.message'),
-            confirmLabel: translate('reward.leave.confirm'),
-            cancelLabel: translate('reward.leave.take'),
-            returnFocusElement: skipButton,
-            onConfirm: afterCards,
-        });
+        // Skip leaves the cards at once; the danger colour is the warning, not a second modal.
+        selected.clear();
+        refresh();
+        afterCards();
     }
 
     // The step after the cards: the rank-up card picker when a rank-up is still owed, else the door's own exit.

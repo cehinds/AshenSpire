@@ -1,0 +1,133 @@
+{
+  "$note": "The general methods a feature rule can use. Studio builds its method dropdown and rule sentences from this list; the engine code named under 'runs' does the work for every feature alike.",
+  "paramTypes": {
+    "$note": "What each parameter type accepts. Studio shows a number box, a feature dropdown, a model-field dropdown or a fixed list.",
+    "number": "A number, or a {values.name} token from the feature.",
+    "featureId": "Another feature's id.",
+    "modelField": "A field of this feature's model.",
+    "entity": "Who it happens to."
+  },
+  "entities": [
+    "self",
+    "target",
+    "source"
+  ],
+  "methods": {
+    "block": {
+      "kind": "damageStage",
+      "label": "Block soaks damage",
+      "sentence": "Block soaks damage, then Pierce lets part of it through",
+      "params": {},
+      "runs": "src/engine/gameProfileCombat.js PROTECTION_STAGE_HANDLERS.block"
+    },
+    "wardHp": {
+      "kind": "damageStage",
+      "label": "Ward health soaks damage",
+      "sentence": "Ward health soaks the rest 1:1",
+      "params": {},
+      "runs": "src/engine/gameProfileCombat.js PROTECTION_STAGE_HANDLERS.wardHp"
+    },
+    "wardPoise": {
+      "kind": "damageStage",
+      "label": "Poise soaks the whole hit while Ward holds",
+      "sentence": "Poise soaks the whole rest while Ward holds",
+      "params": {},
+      "runs": "src/engine/gameProfileCombat.js PROTECTION_STAGE_HANDLERS.wardPoise"
+    },
+    "stancePoise": {
+      "kind": "damageStage",
+      "label": "Poise softens hits in some stances",
+      "sentence": "Poise softens the hit in a guarding stance",
+      "params": {},
+      "runs": "src/engine/gameProfileCombat.js PROTECTION_STAGE_HANDLERS.stancePoise"
+    },
+    "weaponPoiseDrain": {
+      "kind": "damageStage",
+      "label": "Weapon drains Poise",
+      "sentence": "the weapon's Poise damage drains Poise",
+      "params": {},
+      "runs": "src/engine/gameProfileCombat.js PROTECTION_STAGE_HANDLERS.weaponPoiseDrain"
+    },
+    "standardPoiseAfterWard": {
+      "kind": "damageStage",
+      "label": "Poise soaks what Ward left",
+      "sentence": "Poise soaks part of what Ward left",
+      "params": {},
+      "runs": "src/engine/gameProfileCombat.js PROTECTION_STAGE_HANDLERS.standardPoiseAfterWard"
+    },
+    "standardSplit": {
+      "kind": "damageStage",
+      "label": "Block and Poise split the hit",
+      "sentence": "Block and Poise split the hit by damage type",
+      "params": {},
+      "runs": "src/engine/gameProfileCombat.js PROTECTION_STAGE_HANDLERS.standardSplit"
+    },
+    "loseStacks": {
+      "kind": "lifecycle",
+      "label": "Lose stacks",
+      "sentence": "lose {amount} {feature}",
+      "params": {
+        "amount": "number"
+      },
+      "runs": "src/engine/statuses.js removeStatus"
+    },
+    "loseAllStacks": {
+      "kind": "lifecycle",
+      "label": "Lose every stack",
+      "sentence": "lose all {feature}",
+      "params": {},
+      "runs": "src/engine/statuses.js removeStatus"
+    },
+    "applyStatus": {
+      "kind": "op",
+      "label": "Gain a status",
+      "sentence": "{entity} gains {stacks} {status}",
+      "params": {
+        "entity": "entity",
+        "status": "featureId",
+        "stacks": "number"
+      },
+      "runs": "engine/runtime/ops.json applyStatus"
+    },
+    "loseStamina": {
+      "kind": "op",
+      "label": "Lose Stamina",
+      "sentence": "{entity} loses {amount} Stamina next turn",
+      "params": {
+        "entity": "entity",
+        "amount": "number"
+      },
+      "runs": "src/engine/actions.js staggerEnemy"
+    },
+    "skipTurn": {
+      "kind": "op",
+      "label": "Skip next turn",
+      "sentence": "{entity} skips its next turn",
+      "params": {
+        "entity": "entity"
+      },
+      "runs": "src/engine/actions.js staggerEnemy"
+    },
+    "raiseMaximum": {
+      "kind": "op",
+      "label": "Raise a maximum",
+      "sentence": "{entity} gains {amount} maximum and current {meter} per stack",
+      "params": {
+        "entity": "entity",
+        "meter": "featureId",
+        "amount": "number"
+      },
+      "runs": "src/engine/actions.js gainBarrierAmount"
+    },
+    "takeMoreDamage": {
+      "kind": "modifier",
+      "label": "Take more damage",
+      "sentence": "{entity} takes {percent}% more damage",
+      "params": {
+        "entity": "entity",
+        "percent": "number"
+      },
+      "runs": "src/engine/statuses.js damageTakenMult"
+    }
+  }
+}

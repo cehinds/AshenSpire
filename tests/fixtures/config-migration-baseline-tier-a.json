@@ -4824,10 +4824,10 @@
                 "frozen": true,
                 "values": {
                   "thumbnailWidthPx": {
-                    "__number": "82"
+                    "__number": "52"
                   },
                   "phoneThumbnailWidthPx": {
-                    "__number": "68"
+                    "__number": "44"
                   },
                   "inspectionWidthPx": {
                     "__number": "264"
@@ -5354,10 +5354,10 @@
                 "frozen": true,
                 "values": {
                   "thumbnailWidthPx": {
-                    "__number": "82"
+                    "__number": "52"
                   },
                   "phoneThumbnailWidthPx": {
-                    "__number": "68"
+                    "__number": "44"
                   },
                   "inspectionWidthPx": {
                     "__number": "264"

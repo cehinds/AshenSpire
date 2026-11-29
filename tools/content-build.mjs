@@ -57,6 +57,8 @@ import {
   rmSync, readdirSync, renameSync,
 } from 'node:fs';
 import { readdirSortedSync } from './dirorder.mjs';
+import { AssertFeatureCatalog, LoadFeatureCatalog } from './lib/featureSources.mjs';
+import { ProjectFeatureParts } from '../src/model/features/featureCatalog.js';
 import { catalogJSONExpression } from './catalog-json.mjs';
 import { dirname, resolve, join, basename, extname, relative, sep } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -72,6 +74,7 @@ import { StudioSaveDir, StudioSaveFiles } from './score-studio/studioSaveFiles.j
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'content', 'source');
+const FEATURE_CATALOG_NAME = 'featureCatalog';
 const OUT = join(ROOT, 'src', 'content', 'generated');
 // The tree's variable bindings name balance rows; the framework derivation
 // resolves them at build (deriveFrameworkFromTree says why), so the one
@@ -239,6 +242,24 @@ function checkSpellTraditions(data, file) {
   for (const [id, role] of Object.entries(data.roles || {})) if (!['offense', 'support'].includes(role)) bthrow(`${file}: invalid card role '${id}'`);
 }
 
+// The feature catalog for srcDir, or null without one; any mistake fails the build by name.
+function loadFeatures(srcDir)
+{
+  try
+  {
+    const loaded = LoadFeatureCatalog(srcDir);
+    if (loaded)
+    {
+      AssertFeatureCatalog(loaded);
+    }
+    return loaded;
+  }
+  catch (error)
+  {
+    bthrow(error.message);
+  }
+}
+
 /**
  * compileDir(srcDir, outDir, { write }) → { results, stale, orphans }
  *
@@ -255,6 +276,15 @@ function compileDir(srcDir, outDir, { write } = {}) {
   const produced = new Set();
   const parsed = new Map();
   let stale = 0;
+  // content/source/features/ holds one file per feature; {"$feature": id, "part": name} in any
+  // source file is replaced by that feature's part, so the engine keeps reading the old shapes.
+  const features = loadFeatures(srcDir);
+  const project = (data, file) =>
+  {
+    return features
+      ? ProjectFeatureParts(data, features.catalog, file)
+      : data;
+  };
   for (const file of readdirSortedSync(srcDir)) {
     const ext = extname(file).toLowerCase();
     if (ext !== '.csv' && ext !== '.json') continue;
@@ -263,7 +293,7 @@ function compileDir(srcDir, outDir, { write } = {}) {
     let data;
     if (ext === '.csv') data = parseCsv(text, file);
     else {
-      try { data = JSON.parse(text); } catch (e) { bthrow(`${file}: ${e.message}`); }
+      try { data = project(JSON.parse(text), file); } catch (e) { bthrow(`${file}: ${e.message}`); }
     }
     // Entries that extend a content template build as full entries.
     if (ext === '.json')
@@ -305,7 +335,7 @@ function compileDir(srcDir, outDir, { write } = {}) {
     const mechFiles = readdirSortedSync(mechanicsSrc).filter((f) => extname(f).toLowerCase() === '.json');
     for (const file of mechFiles) {
       let data;
-      try { data = JSON.parse(readFileSync(join(mechanicsSrc, file), 'utf8')); } catch (e) { bthrow(`mechanics/${file}: ${e.message}`); }
+      try { data = project(JSON.parse(readFileSync(join(mechanicsSrc, file), 'utf8')), `mechanics/${file}`); } catch (e) { bthrow(`mechanics/${file}: ${e.message}`); }
       if (!data || typeof data !== 'object' || Array.isArray(data)) bthrow(`mechanics/${file}: a mechanics file must be a JSON object of mechanic entries`);
       assertMechanicKeys(data, 'mechanics/' + file);
       for (const [id, entry] of Object.entries(data)) {
@@ -355,6 +385,17 @@ function compileDir(srcDir, outDir, { write } = {}) {
     const compiled = { resolved, authored: rawEntries, inheritedFrom, parents };
     stale += place(outDir, 'combatMechanics', emit('combatMechanics', compiled, 'mechanics/*.json'), write, produced);
     results.push({ file: 'mechanics/*.json', name: 'combatMechanics', rows: Object.keys(resolved).length });
+  }
+  if (features)
+  {
+    const featureSource = 'features/**/*.json';
+    const featureCode = emit(FEATURE_CATALOG_NAME, features.catalog, featureSource);
+    stale += place(outDir, FEATURE_CATALOG_NAME, featureCode, write, produced);
+    results.push({
+      file: featureSource,
+      name: FEATURE_CATALOG_NAME,
+      rows: Object.keys(features.catalog.features).length,
+    });
   }
   // THE TREE'S DERIVATIONS. Seven modules used to have sources of their own
   // (tags/tagDomains/tagFamilyDomains/propertyRules/propertyRuleEffects under
@@ -661,6 +702,7 @@ function sweepStraySources(contentRoot) {
   // docs/hud-layout-tokens.md). That compiler reads exactly one file per form
   // factor, so any other JSON there is stray, by name.
   const hudLayoutDir = join(contentRoot, 'hud-layout');
+  const featuresDir = join(contentRoot, 'source', 'features');
   (function walk(dir) {
     if (!existsSync(dir)) return;
     for (const ent of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
@@ -669,6 +711,10 @@ function sweepStraySources(contentRoot) {
       else if (/\.json$/i.test(ent.name) && abs.startsWith(configDir + sep)) continue;
       else if (/\.json$/i.test(ent.name) && dir === join(contentRoot, 'source', 'cards')) continue;
       else if (/\.json$/i.test(ent.name) && dir === join(contentRoot, 'source', 'mechanics')) continue;
+      else if (/\.json$/i.test(ent.name) && abs.startsWith(featuresDir + sep))
+      {
+        continue;
+      }
       else if (dir === studioSaveDirIn(contentRoot) && studioSaveFileNames.includes(ent.name))
       {
         continue;
