@@ -101,6 +101,9 @@ export function StudioLiveCard(projected, definition)
     return formulaPricedCard;
 }
 
+/** The id of the card editor element that names how the card is priced. */
+export const CostRuleOutputId = pricingConfig.costRuleText.outputId;
+
 /** The Studio text key naming how the card is priced: by the formula, or at a set price. */
 export function CostRuleTextKey(definition)
 {

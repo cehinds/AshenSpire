@@ -23,7 +23,12 @@ import {
     LiveCardIdFor,
     ScoreCardEntry,
 } from './cardModel.js';
-import { ChargedCardCosts, CostRuleTextKey, IsXCostCard } from './chargedCosts.js';
+import {
+    ChargedCardCosts,
+    CostRuleOutputId,
+    CostRuleTextKey,
+    IsXCostCard,
+} from './chargedCosts.js';
 import { StudioText } from '../studioText.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import {
@@ -59,7 +64,7 @@ const InspectorId = Object.freeze({
     target: 'edit-target',
     staminaCost: 'edit-sp',
     manaCost: 'edit-mp',
-    costRule: 'edit-cost-rule',
+    costRule: CostRuleOutputId,
     loseHp: 'edit-loseHp',
     overrideEnabled: 'edit-override-enabled',
     overrideFields: 'override-fields',

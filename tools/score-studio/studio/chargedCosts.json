@@ -20,7 +20,8 @@
     ]
   },
   "costRuleText": {
-    "$note": "The Studio text key the card editor shows for a card priced by the cost formula, and for one with a set price.",
+    "$note": "The Studio text key the card editor shows for a card priced by the cost formula, and for one with a set price, in the element outputId names.",
+    "outputId": "edit-cost-rule",
     "formula": "cardsTab.basics.costRuleFormula",
     "set": "cardsTab.basics.costRuleSet"
   }
