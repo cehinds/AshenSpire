@@ -13,7 +13,7 @@ const num = (v, fallback = 0) => (typeof v === 'number' && Number.isFinite(v) ? 
 const NO_FACE_ATTRIBUTES = Object.freeze({});
 const ownValueRulesByRules = new WeakMap();
 
-// Rank and combat power price the card's own numbers: no hero attributes, no always-on gear (owner, 2026-11-28).
+// Rank and combat power price the card's own numbers: no hero attributes, no always-on gear.
 function OwnValueRules(rules)
 {
     const cached = ownValueRulesByRules.get(rules);
@@ -21,9 +21,14 @@ function OwnValueRules(rules)
     {
         return cached;
     }
-    const own = { ...rules, faceAttributes: NO_FACE_ATTRIBUTES, gearRules: [], gearState: {} };
-    ownValueRulesByRules.set(rules, own);
-    return own;
+    const ownValueRules = {
+        ...rules,
+        faceAttributes: NO_FACE_ATTRIBUTES,
+        gearRules: [],
+        gearState: {},
+    };
+    ownValueRulesByRules.set(rules, ownValueRules);
+    return ownValueRules;
 }
 
 /**

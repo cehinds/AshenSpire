@@ -5,6 +5,8 @@
 import { combatMechanics as GENERATED_MECHANICS } from '../content/generated/combatMechanics.js';
 import { PoiseEnabled } from './simpleCombatFlags.js';
 
+const BLOCK_BREAK_MECHANIC = 'blockBreak';
+
 function assertMechanicKeys(value, path, seen = new WeakSet())
 {
     if (!value || typeof value !== 'object' || seen.has(value))
@@ -230,16 +232,16 @@ export function EffectiveSmashGuardRules(fixCoreRulesObj = null, ctx = null)
     };
 }
 
-// Owner, 2026-11-29: with Poise off, a Block-break bonus does not apply when the rule says it needs Poise.
-/** True when a hit's Block-break bonus applies under the rules and profile of `ctx`. */
-export function BlockBreakBonusActive(ctx = null)
+// With Poise off, a Block-break bonus does not apply when the rule says it needs Poise.
+/** True when a hit's Block-break bonus applies under the rules and profile of `context`. */
+export function BlockBreakBonusActive(context = null)
 {
-    const rule = MechanicRule('blockBreak', ctx);
+    const rule = MechanicRule(BLOCK_BREAK_MECHANIC, context);
     if (rule && rule.enabled === false)
     {
         return false;
     }
-    return rule?.requiresPoise !== true || PoiseEnabled(ctx);
+    return rule?.requiresPoise !== true || PoiseEnabled(context);
 }
 
 /**
