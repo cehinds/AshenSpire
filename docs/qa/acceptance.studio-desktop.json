@@ -124,11 +124,6 @@
           "includes": "Project:"
         },
         {
-          "kind": "visible",
-          "label": "Help menu heading shows",
-          "selector": "#menu-help"
-        },
-        {
           "kind": "within",
           "label": "Project name stays inside the header",
           "selector": "#studio-project-name",
@@ -141,6 +136,60 @@
           "ignore": [
             "Failed to load resource"
           ]
+        },
+        {
+          "kind": "count",
+          "label": "Eight menus in the header",
+          "selector": "#studio-menubar > .studio-menu",
+          "eq": 8
+        },
+        {
+          "kind": "text",
+          "label": "Menu 1 is File",
+          "selector": "#studio-menubar > .studio-menu:nth-child(1) > button",
+          "includes": "File"
+        },
+        {
+          "kind": "text",
+          "label": "Menu 2 is Edit",
+          "selector": "#studio-menubar > .studio-menu:nth-child(2) > button",
+          "includes": "Edit"
+        },
+        {
+          "kind": "text",
+          "label": "Menu 3 is View",
+          "selector": "#studio-menubar > .studio-menu:nth-child(3) > button",
+          "includes": "View"
+        },
+        {
+          "kind": "text",
+          "label": "Menu 4 is Deck",
+          "selector": "#studio-menubar > .studio-menu:nth-child(4) > button",
+          "includes": "Deck"
+        },
+        {
+          "kind": "text",
+          "label": "Menu 5 is Cards",
+          "selector": "#studio-menubar > .studio-menu:nth-child(5) > button",
+          "includes": "Cards"
+        },
+        {
+          "kind": "text",
+          "label": "Menu 6 is Tools",
+          "selector": "#studio-menubar > .studio-menu:nth-child(6) > button",
+          "includes": "Tools"
+        },
+        {
+          "kind": "text",
+          "label": "Menu 7 is Window",
+          "selector": "#studio-menubar > .studio-menu:nth-child(7) > button",
+          "includes": "Window"
+        },
+        {
+          "kind": "text",
+          "label": "Menu 8 is Help",
+          "selector": "#studio-menubar > .studio-menu:nth-child(8) > button",
+          "includes": "Help"
         }
       ],
       "failure": [
@@ -148,17 +197,22 @@
           "kind": "visible",
           "label": "Project name still in the right-hand brand block",
           "selector": ".studio-brand #studio-project-name"
+        },
+        {
+          "kind": "visible",
+          "label": "Git is still a top-level menu",
+          "selector": "#menu-git"
         }
       ]
     },
     {
-      "name": "browser-help-check-updates",
+      "name": "browser-file-check-updates",
       "url": "/tools/score-studio/",
-      "ready": "#menu-help",
+      "ready": "#menu-file",
       "settleMs": 2500,
       "actions": [
         {
-          "click": "#menu-help"
+          "click": "#menu-file"
         },
         {
           "click": "#desktop-check-update"
@@ -197,6 +251,91 @@
           "selector": "#desktop-update-update"
         }
       ]
+    },
+    {
+      "name": "browser-window-menu",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-window",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#menu-window"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Window menu opens",
+          "selector": "#studio-window-menu"
+        },
+        {
+          "kind": "visible",
+          "label": "It lists the Sandbox tab",
+          "selector": "#menu-window-sandbox"
+        },
+        {
+          "kind": "visible",
+          "label": "It lists Import / export",
+          "selector": "#menu-window-import-export"
+        },
+        {
+          "kind": "visible",
+          "label": "It lists Advanced settings",
+          "selector": "#menu-window-advanced"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The app-only window controls show in the browser",
+          "selector": "#studio-window-menu [role=minimize]"
+        }
+      ]
+    },
+    {
+      "name": "browser-tools-submenus",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-tools",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#menu-tools"
+        },
+        {
+          "click": "#menu-tools-git"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Git submenu opens under Tools",
+          "selector": "#studio-git-menu"
+        },
+        {
+          "kind": "visible",
+          "label": "It holds the repository link",
+          "selector": "#menu-git-repository"
+        }
+      ],
+      "failure": []
     }
   ]
 }
