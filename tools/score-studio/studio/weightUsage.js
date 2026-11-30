@@ -70,9 +70,52 @@ function terms(group, id, settings)
     return list;
 }
 
-/** { used, names } for one weight: the entities that hold its key. */
-export function WeightUses(index, group, id, settings = usageConfig)
+/** True when the scorer or generator reads this key by name, so it can never be removed. */
+export function IsEngineRead(
+    group,
+    id,
+    scoring = null,
+    settings = usageConfig,
+)
 {
+    const named = Boolean(settings.engineReads[group]?.includes(id));
+    const cardModel = scoring?.cardModel || {};
+    const tagRead = group === settings.tagGroup
+        && settings.engineTagFields.some(field => cardModel[field] === id);
+    return settings.engineGroups.includes(group) || named || tagRead;
+}
+
+/** True when a weight may be removed: nothing reads it and no card or item holds it. */
+export function CanRemoveWeight(
+    index,
+    group,
+    id,
+    scoring = null,
+    settings = usageConfig,
+)
+{
+    return IsRemovableGroup(group, settings)
+        && !IsEngineRead(group, id, scoring, settings)
+        && !WeightUses(index, group, id, scoring, settings).used;
+}
+
+/** { used, names, engine } for one weight: the entities that hold its key. */
+export function WeightUses(
+    index,
+    group,
+    id,
+    scoring = null,
+    settings = usageConfig,
+)
+{
+    if (IsEngineRead(group, id, scoring, settings))
+    {
+        return {
+            used: true,
+            names: [],
+            engine: true,
+        };
+    }
     const owners = new Set();
     for (const term of terms(group, id, settings))
     {
@@ -84,6 +127,7 @@ export function WeightUses(index, group, id, settings = usageConfig)
     return {
         used: owners.size > 0,
         names: [...owners],
+        engine: false,
     };
 }
 

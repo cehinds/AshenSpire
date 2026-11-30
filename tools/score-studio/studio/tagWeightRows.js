@@ -149,6 +149,14 @@ function isWeightedTag(tag)
     return tag.weight !== 0 || hasTagMultiplier(tag);
 }
 
+// Tags added from the Add weight row stay listed at 0 until the page reloads.
+const justAddedTags = new Set();
+
+export function KeepTagShown(key)
+{
+    justAddedTags.add(key);
+}
+
 function isShownTag(
     repo,
     key,
@@ -158,6 +166,10 @@ function isShownTag(
     if (IsScoringNote(key) || !entry)
     {
         return false;
+    }
+    if (justAddedTags.has(key))
+    {
+        return true;
     }
     const repoEntry = repo.tags?.[key];
     return key === ALWAYS_SHOWN_TAG || isWeightedTag(entry)

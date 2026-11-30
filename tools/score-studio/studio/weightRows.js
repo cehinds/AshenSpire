@@ -440,6 +440,7 @@ function withUsage(groups)
                 index,
                 group.key,
                 entry.id,
+                state.scoring,
             );
         }
     }

@@ -9,13 +9,20 @@ import {
     ShownScoring,
 } from './weightStaging.js';
 import { RenderWeights } from './weightsPanel.js';
-import { UnweightedCandidates } from './weightUsage.js';
+import { KeepTagShown } from './tagWeightRows.js';
+import { WeightGroup } from './weightRows.js';
+import {
+    IsEngineRead,
+    UnweightedCandidates,
+} from './weightUsage.js';
 import { ConfirmDeckChange } from '../deckConfirm.js';
 import { StudioText } from '../studioText.js';
 
 const ui = usageConfig.ui;
 const Text = Object.freeze({
     usedBy: 'weightsTab.usage.usedBy',
+    usedByScorer: 'weightsTab.usage.usedByScorer',
+    refused: 'weightsTab.usage.refused',
     andMore: 'weightsTab.usage.andMore',
     remove: 'weightsTab.usage.remove',
     removeTip: 'weightsTab.usage.removeTip',
@@ -53,6 +60,10 @@ const TITLE_SEPARATOR = '\n';
 
 function usedByLine(usage)
 {
+    if (usage.engine)
+    {
+        return StudioText(Text.usedByScorer);
+    }
     const shown = usage.names.slice(0, usageConfig.maxNames).join(NAME_SEPARATOR);
     const hidden = usage.names.length - usageConfig.maxNames;
     const names = hidden > 0
@@ -74,6 +85,11 @@ function element(tag, className = '')
 /** Removes a weight from the staged scoring, as one staged edit. */
 export function RemoveWeight(group, id)
 {
+    if (IsEngineRead(group, id, state.scoring))
+    {
+        Toast(StudioText(Text.refused, { key: id }));
+        return;
+    }
     ApplyWeightEdit(() =>
     {
         delete state.scoring[group][id];
@@ -101,6 +117,10 @@ export function AddWeight(group, id)
         state.scoring[group] ||= {};
         state.scoring[group][key] = Clone(usageConfig.newEntries[group]);
     });
+    if (group === WeightGroup.tags)
+    {
+        KeepTagShown(key);
+    }
     RenderWeights();
     Toast(StudioText(Text.added, { key }));
     return true;
