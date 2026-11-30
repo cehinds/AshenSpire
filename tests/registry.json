@@ -6483,7 +6483,9 @@
       "on": true,
       "tests": {
         "a play pays its cost and re-prices the held hand before the timeline starts": true,
-        "the timeline does not charge the commit-time payment a second time": true
+        "the timeline does not charge the commit-time payment a second time": true,
+        "the decorated timeline does not charge the commit-time payment a second time": true,
+        "the engine pays a card cost before any of its effects": true
       }
     },
     "tests/combat-playback-owner.test.mjs": {
@@ -7609,6 +7611,18 @@
         "a single load is shown": true
       }
     },
+    "tests/content-editor-map-parity.test.mjs": {
+      "category": "content",
+      "$note": "Every map field in contentEditor.json without the newer map options draws as it did before them.",
+      "on": true,
+      "tests": {
+        "the baseline covers every map field that uses none of the newer options": false,
+        "each plain map field draws the same tree as before the newer options": true
+      },
+      "reasons": {
+        "the baseline covers every map field that uses none of the newer options": "Off by owner rule: one smoke test per new file stays on."
+      }
+    },
     "tests/content-editor-mechanics.test.mjs": {
       "category": "content",
       "$note": "Score Studio's Mechanics sections: the feature field builders, the panels' pure helpers and the",
@@ -7629,7 +7643,8 @@
         "a list part draws one row per item and is never overwritten by a non-list": true,
         "drawing a rule with no steps leaves the rule unchanged": true,
         "a folder section source lists the ids of its open files in path order": true,
-        "the feature-id source lists the features of every family folder": true,
+        "the feature-id source lists every status, then the features of every family folder": true,
+        "the card-type source lists the card types the game defines": true,
         "a feature may need one from another family; its own unsaved edit counts once": true,
         "a quantity setting picks from the methods.json quantities, never its note": true,
         "every Mechanics family section is the template plus its own id, label and folder": true,
@@ -7667,6 +7682,90 @@
       "tests": {
         "a second task on the same path waits until the first has finished": true,
         "a failed task passes its error on and still lets the next task run": true
+      }
+    },
+    "tests/content-editor-save-policy.test.mjs": {
+      "category": "content",
+      "$note": "Score Studio's Saves section draws one line per old-run rule group from the policy file.",
+      "on": true,
+      "tests": {
+        "the Saves section edits the policy file the game reads, and the owner may write it": true,
+        "one line per rule group, named and explained by the policy file": true,
+        "each line offers the choice words and writes the picked choice to its group": true,
+        "a stored choice the file does not list is shown and flagged": true,
+        "the Saves check puts a policy mistake on its field in the file's own words": true
+      }
+    },
+    "tests/content-editor-save-steps.test.mjs": {
+      "category": "content",
+      "$note": "Score Studio's save steps: a saved-model edit, the step old saves need, and Write step.",
+      "on": true,
+      "tests": {
+        "a field renamed with the same type proposes renameField from old to new savedAt": false,
+        "a renamed pair the owner marks remove and add drops the old field and adds the new": false,
+        "an added field proposes addField at its savedAt with its default": false,
+        "a removed field proposes removeField at its savedAt": false,
+        "a moved savedAt on an inherited field proposes renameField": false,
+        "a label, hint or default change needs no step": false,
+        "a type change asks for a step with no ops, as a value map cannot be guessed": false,
+        "writing the step raises modelVersion, and writing again updates the same step": false,
+        "the Saves panel asks for a step, and Write step adds it and raises modelVersion": false,
+        "a written step changes only when Rewrite step is clicked, and is replaced whole": false,
+        "a changed status id is hand work, never a step op": false,
+        "a move into another object drops the old field and adds the new, never a rename": false,
+        "a field key renamed with the same savedAt needs a step with no ops": false,
+        "every op Write step writes passes the content build checks": true,
+        "an added default is a copy, never the model object itself": false,
+        "hand work stays in the Saves panel after Write step": false,
+        "a field removed from a path runs before the rename that moves into it": false,
+        "two fields that swap saved places are hand work, not a rename ring": false,
+        "undoing the edit offers Remove step, which puts the saved file back": false,
+        "renames chain on filled paths, and a fighter holding both loads with both moved": false,
+        "a step edited by hand is left alone by an unrelated edit and says so": false,
+        "a hand-edited step offers no Rewrite or Remove, only the edited-by-hand line": false,
+        "after Revert drops a written step, the same edit offers Write step again": false,
+        "with the JSON view open, a step Write step adds survives the next JSON edit": false,
+        "a savedAt that is not a path is hand work and never throws": false,
+        "the Saves panel shows one line on an error and the other panels still draw": false,
+        "a JSON edit never redraws the form; only a button click does": false,
+        "a written step whose scope was changed by hand counts as edited by hand": false,
+        "a step the edit moved past or undid holds Save until it is rewritten or removed": false,
+        "Write step never replaces a step already in the saved file": false,
+        "a step list holding a non-object never throws from the panel or the Save check": false,
+        "a pair choice reruns the section checks with the panels, not the panels alone": false
+      },
+      "reasons": {
+        "a field renamed with the same type proposes renameField from old to new savedAt": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a renamed pair the owner marks remove and add drops the old field and adds the new": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "an added field proposes addField at its savedAt with its default": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a removed field proposes removeField at its savedAt": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a moved savedAt on an inherited field proposes renameField": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a label, hint or default change needs no step": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a type change asks for a step with no ops, as a value map cannot be guessed": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "writing the step raises modelVersion, and writing again updates the same step": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "the Saves panel asks for a step, and Write step adds it and raises modelVersion": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a written step changes only when Rewrite step is clicked, and is replaced whole": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a changed status id is hand work, never a step op": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a move into another object drops the old field and adds the new, never a rename": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a field key renamed with the same savedAt needs a step with no ops": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "an added default is a copy, never the model object itself": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "hand work stays in the Saves panel after Write step": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a field removed from a path runs before the rename that moves into it": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "two fields that swap saved places are hand work, not a rename ring": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "undoing the edit offers Remove step, which puts the saved file back": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "renames chain on filled paths, and a fighter holding both loads with both moved": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a step edited by hand is left alone by an unrelated edit and says so": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a hand-edited step offers no Rewrite or Remove, only the edited-by-hand line": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "after Revert drops a written step, the same edit offers Write step again": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "with the JSON view open, a step Write step adds survives the next JSON edit": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a savedAt that is not a path is hand work and never throws": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "the Saves panel shows one line on an error and the other panels still draw": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a JSON edit never redraws the form; only a button click does": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a written step whose scope was changed by hand counts as edited by hand": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a step the edit moved past or undid holds Save until it is rewritten or removed": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "Write step never replaces a step already in the saved file": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a step list holding a non-object never throws from the panel or the Save check": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a pair choice reruns the section checks with the panels, not the panels alone": "Off for now at the owner's request; the catalog smoke test stays on."
       }
     },
     "tests/content-editor-save.test.mjs": {
@@ -7728,6 +7827,22 @@
       "tests": {
         "calls are read with their tokens; spreads and variables mark the call open": true,
         "the real source tree yields usage for ids in uiStrings.csv": true
+      }
+    },
+    "tests/content-editor-studio-words.test.mjs": {
+      "category": "content",
+      "$note": "The Studio words section: map fields that skip `$note`, draw nested groups and save one word.",
+      "on": true,
+      "tests": {
+        "skipKeys leaves $note out of the drawn words and keeps it when a word is saved": false,
+        "a nested group draws as a sub-map with its own note as the hint": false,
+        "editing one word saves the area byte for byte apart from that value": true,
+        "a fixed folder section offers neither Where used nor Delete for an area file": false
+      },
+      "reasons": {
+        "skipKeys leaves $note out of the drawn words and keeps it when a word is saved": "Off by owner rule: one smoke test per new file stays on.",
+        "a nested group draws as a sub-map with its own note as the hint": "Off by owner rule: one smoke test per new file stays on.",
+        "a fixed folder section offers neither Where used nor Delete for an area file": "Off by owner rule: one smoke test per new file stays on."
       }
     },
     "tests/content-editor-templates.test.mjs": {
@@ -11088,6 +11203,34 @@
         "deck and pile Mana faces share gear pricing with quotes, payments and resumes": true
       }
     },
+    "tests/feature-buildup.test.mjs": {
+      "category": "general",
+      "$note": "Build-up statuses and the resistances their bursts leave live in features/buildup/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the build-up members": true,
+        "every member fills its status row with no token left": false,
+        "each placeholder in the old homes resolves to a filled part": false,
+        "burst values reach the status rows the engine reads": false,
+        "resistance values reach the status rows the engine reads": false,
+        "a burst names the resistance status it leaves, and that status resists it": false,
+        "build-up statuses save their meter, not stacks": false,
+        "member rules read as plain sentences with no token or problem left": false,
+        "a status with no feature file is worded by its status row name": false,
+        "Score Studio has a Mechanics section for the family folder": false
+      },
+      "reasons": {
+        "every member fills its status row with no token left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "each placeholder in the old homes resolves to a filled part": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "burst values reach the status rows the engine reads": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "resistance values reach the status rows the engine reads": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "a burst names the resistance status it leaves, and that status resists it": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "build-up statuses save their meter, not stacks": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "member rules read as plain sentences with no token or problem left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "a status with no feature file is worded by its status row name": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Score Studio has a Mechanics section for the family folder": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on."
+      }
+    },
     "tests/feature-catalog.test.mjs": {
       "category": "general",
       "$note": "The feature catalog (content/source/features/) builds clean, fills its tokens, works out",
@@ -11120,6 +11263,32 @@
         "member rules read as plain sentences with no token or problem left": true,
         "switching a member off removes its status, and the shipped members are on": true,
         "Score Studio has a Mechanics section for the family folder": true
+      }
+    },
+    "tests/feature-control.test.mjs": {
+      "category": "general",
+      "$note": "Control statuses live in content/source/features/control/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the control members": true,
+        "every member fills its status row with no token left": false,
+        "each placeholder in the old homes resolves to a filled part": false,
+        "Core element numbers come from the control feature values": false,
+        "Chill and Shock values reach the damage stages": false,
+        "Chill and Shock values reach the turn start": false,
+        "member rules read as plain sentences with no token or problem left": false,
+        "members fade by the shared decay amount, not a pinned loss": false,
+        "Score Studio has a Mechanics section for the family folder": false
+      },
+      "reasons": {
+        "every member fills its status row with no token left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "each placeholder in the old homes resolves to a filled part": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Core element numbers come from the control feature values": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Chill and Shock values reach the damage stages": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Chill and Shock values reach the turn start": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "member rules read as plain sentences with no token or problem left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "members fade by the shared decay amount, not a pinned loss": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Score Studio has a Mechanics section for the family folder": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on."
       }
     },
     "tests/feature-damage-over-time.test.mjs": {
@@ -12466,7 +12635,7 @@
         "core class/hand/deck facts are source-owned and immutable per profile": true,
         "run pin includes the engine and canonical mechanic runtime while excluding unrelated source and docs": true,
         "actual Continue lands a failed saved-context load before presenting its error": true,
-        "saved Core2 context matches the previous two-pass load for current and historical pins": true
+        "saved Core2 context matches the two-pass load for a current pin and re-pins a historical one": true
       }
     },
     "tests/gameover-cause.test.mjs": {
@@ -15770,7 +15939,8 @@
         "consoleErrors ignores listed noise": true,
         "a missing element is a broken check in either group": true,
         "count rejects non-numeric bounds": true,
-        "sceneUrl: query targets index.html, a path is served as is": true
+        "sceneUrl: query targets index.html, a path is served as is": true,
+        "a fill reads its text from a textFile next to the spec": true
       }
     },
     "tests/quest-dialogue.test.mjs": {
@@ -17354,6 +17524,15 @@
         "a reader other than the load door never carries the upgrade list": true
       }
     },
+    "tests/save-fixtures.test.mjs": {
+      "category": "run",
+      "$note": "each formatted save fixture rebuilds its build's exact bytes.",
+      "on": true,
+      "tests": {
+        "every captured save rebuilds the exact bytes its build wrote": true,
+        "every captured save is its own formatted JSON file": true
+      }
+    },
     "tests/save-migration.test.mjs": {
       "category": "run",
       "$note": "every run schema a build ever wrote comes",
@@ -17414,6 +17593,27 @@
         "the archive index is re-read, not overwritten with a stale copy": true
       }
     },
+    "tests/save-repin-run.test.mjs": {
+      "category": "run",
+      "$note": "An old run moves onto today's game profile when it loads, unless it holds a saved fight,",
+      "on": false,
+      "tests": {
+        "a fight-free run on an older catalog profile loads on today's rules": true,
+        "a run with a saved fight finishes it on its own rules and re-pins on the next load": true,
+        "a custom-author run re-pins to today's values and keeps its own override": true,
+        "a run whose author no longer resolves keeps its own pin": true,
+        "a retired profile is still refused with its bytes kept": true,
+        "a newer-schema save on an old catalog profile is refused and kept, not re-pinned": true,
+        "a saved profile whose digest no longer matches is refused as before": true,
+        "a re-pinned run keeps the kit it was born with when the class loadout moved": true,
+        "a re-pin that cannot load keeps the run on its own pin, nothing archived": true,
+        "a save import with a run the re-pin cannot load is accepted on its own pin": true,
+        "a re-pinned run part-way up the map saves, reloads and plays its next node": true,
+        "a re-pinned run keeps the milestones it earned under an older cadence across reloads": true,
+        "a re-pin is refused when an unclaimed offer names a card today's profile dropped": true
+      },
+      "reason": "Off between updates at the owner's request."
+    },
     "tests/save-transfer-context.test.mjs": {
       "category": "run",
       "$note": "",
@@ -17436,6 +17636,32 @@
         "an export from an older epoch, or with no epoch, is refused with a stable code and the live saves stay untouched": true,
         "an export from the current epoch still imports": true,
         "the refusal has a player-facing string": true
+      }
+    },
+    "tests/save-upgrade-policy.test.mjs": {
+      "category": "run",
+      "$note": "The old-run policy (balance.saveUpgrades) picks which rule groups a moved run takes from today.",
+      "on": true,
+      "tests": {
+        "the shipped policy file has a sound shape and words for every line": true,
+        "a broken policy names each mistake by path": false,
+        "the default policy moves range onto today and keeps the run's progression": false,
+        "a group set to keep leaves the run its own copy while the run re-pins": false,
+        "today's progression that would break earned milestones keeps the run's own": false,
+        "today's level rewards that would change an earned character keep the run's own": true,
+        "today's level rewards move a run that has earned nothing they would change": false,
+        "a re-pin with no level-reward rules today keeps the run's snapshot and says so": false,
+        "an onLoad outside the choices refuses the re-pin instead of keeping quietly": false,
+        "with the master switch off no old run re-pins": true
+      },
+      "reasons": {
+        "a broken policy names each mistake by path": "Owner: only the core save re-pin tests run between updates.",
+        "the default policy moves range onto today and keeps the run's progression": "Owner: only the core save re-pin tests run between updates.",
+        "a group set to keep leaves the run its own copy while the run re-pins": "Owner: only the core save re-pin tests run between updates.",
+        "today's progression that would break earned milestones keeps the run's own": "Owner: only the core save re-pin tests run between updates.",
+        "today's level rewards move a run that has earned nothing they would change": "Owner: only the core save re-pin tests run between updates.",
+        "a re-pin with no level-reward rules today keeps the run's snapshot and says so": "Owner: only the core save re-pin tests run between updates.",
+        "an onLoad outside the choices refuses the re-pin instead of keeping quietly": "Owner: only the core save re-pin tests run between updates."
       }
     },
     "tests/save-wipe.test.mjs": {
@@ -17607,6 +17833,18 @@
         "anchoring a short gallery never requests computed styles for Document": true
       }
     },
+    "tests/score-studio-no-literals.test.mjs": {
+      "category": "tooling",
+      "$note": "Literal ratchet: no Score Studio file may hold more literals than its allowlist max.",
+      "on": true,
+      "tests": {
+        "the scanner counts what its cases expect": true,
+        "every scanned file has an allowlist entry": true,
+        "no file holds more literals than its max": true,
+        "no max sits above its file count": true,
+        "every allowlist entry names a scanned file": true
+      }
+    },
     "tests/score-studio-rebalance-session.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -17726,6 +17964,7 @@
       "tests": {
         "every Studio text key in index.html resolves to a string": true,
         "every StudioText key in the Studio code resolves to a string": true,
+        "every text key in the Studio UI tables resolves to a string": true,
         "every Studio text area and group carries a $note": true,
         "StudioText fills tokens and returns a missing key as written": true,
         "ApplyStudioText fills text, leading text, trailing text and attributes": true

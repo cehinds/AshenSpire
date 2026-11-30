@@ -3,6 +3,8 @@ import { GetFieldValue, SetFieldValue } from './fieldPaths.js';
 
 const FOLDER_SEPARATOR = '/';
 const NO_PREFIX = '';
+const WHOLE_FILE = '';
+const NO_GROUP = {};
 
 function fieldsFor(section, group, fieldSets)
 {
@@ -215,36 +217,66 @@ async function fileEntries(section, fieldSets, store)
     return entries;
 }
 
-async function folderEntries(section, fieldSets, store)
+async function folderNames(section, store)
 {
     const listed = await store.api.ListFolder(section.folder);
-    const names = [...new Set([
+    const names = new Set([
         ...listed,
         ...store.NewNamesIn(section.folder),
-    ])].sort();
+    ]);
+    return [...names].sort();
+}
+
+function folderEntry(
+    section,
+    fieldSets,
+    store,
+    { file, fallback },
+)
+{
+    const entry = makeEntry({
+        key: fallback,
+        file,
+        store,
+        access: pathAccess(
+            store,
+            file,
+            WHOLE_FILE,
+        ),
+        fields: fieldsFor(
+            section,
+            NO_GROUP,
+            fieldSets,
+        ),
+        lockedKeys: section.lockedKeys,
+        labelOf: (value) => value?.[section.labelField] ?? fallback,
+        idOf: (value) => value?.[section.keyField] ?? fallback,
+    });
+    return section.fixedEntries
+        ? fixedEntry(entry)
+        : entry;
+}
+
+// A folder section with `fixedEntries`, such as Studio words, lists files that are not game ids.
+async function folderEntries(section, fieldSets, store)
+{
+    const names = await folderNames(section, store);
     const files = names.map((name) => `${section.folder}${FOLDER_SEPARATOR}${name}`);
     await Promise.all(files.map((file) => store.Load(file)));
     return files.map((file, index) =>
-    {
-        const fallback = names[index];
-        return makeEntry({
-            key: fallback,
-            file,
+        folderEntry(
+            section,
+            fieldSets,
             store,
-            access: pathAccess(
-                store,
+            {
                 file,
-                '',
-            ),
-            fields: fieldsFor(section, {}, fieldSets),
-            lockedKeys: section.lockedKeys,
-            labelOf: (value) => value?.[section.labelField] ?? fallback,
-            idOf: (value) => value?.[section.keyField] ?? fallback,
-        });
-    });
+                fallback: names[index],
+            },
+        )
+    );
 }
 
-/** Every entry of a section, in file or folder order. */
+// Every entry of a section, in file or folder order.
 export async function LoadEntries(section, fieldSets, store)
 {
     return section.folder
