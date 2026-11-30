@@ -252,7 +252,7 @@ function railStyle(config)
 {
   const { placement, dense } = config;
   return [
-    `color:${config.baseColor}`,
+    `--rail-base-color:${config.baseColor}`,
     `--combat-symbol-outline:${config.outlineColor}`,
     `--combat-symbol-outline-width:${config.outlineWidthPx}${PIXELS}`,
     `--rail-size:${config.sizeCqw}${CQW}`,

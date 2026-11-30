@@ -102,6 +102,8 @@
    decoration, takes no pointer, and a tap on it is a tap on the card. */
 :root :is(.card-inspection-modal, .card-inspection-layout) .card-tag-symbol {pointer-events:auto;cursor:pointer;}
 :root .card-tag-rail .card-tag-symbol {position:relative;z-index:21;}
+/* The layout's tag components paint each symbol inline; the rail config's base color wins over them. */
+:root .card-tag-rail .card-tag-symbol {color:var(--rail-base-color,#e8bd78) !important;}
 :root .card-tag-count {position:absolute;right:-1.6cqw;bottom:-1.6cqw;min-width:max(6cqw,14px);height:max(6cqw,14px);box-sizing:border-box;padding:0 .9cqw;border-radius:3cqw;border:.35cqw solid #e8bd78;background:#16110e;color:#fff0cc;font:700 max(5.2cqw,11px)/max(5.3cqw,12px) Georgia,serif;text-align:center;text-shadow:0 1px 1px #000;}
 :root .illustrated-card-face[data-rules-dense='true'] .card-tag-rail {top:var(--rail-dense-offset-y,13.9%);gap:var(--rail-dense-gap,.5cqw);}
 :root .illustrated-card-face[data-rules-dense='true'] .card-tag-symbol {width:var(--rail-dense-size,7cqw);height:var(--rail-dense-size,7cqw);}
