@@ -3,6 +3,12 @@
 import { TriangleRules } from './simpleCombatFlags.js';
 
 const BY_EFFECT = 'byEffect';
+const ICONS_KEY = 'icons';
+const LABELS_KEY = 'labels';
+const TAG_ICONS_KEY = 'tagIcons';
+const TAG_LABELS_KEY = 'tagLabels';
+// The old Counter maneuver: the engine's id for the Counter mechanic, which a tag may carry.
+export const COUNTER_MANEUVER = 'counter';
 // An outcomes key names the winner, then the loser: "attack>smash".
 const PAIR_SEPARATOR = '>';
 const EFFECT_MULTIPLIER = 'multiplier';
@@ -169,7 +175,7 @@ function lookOf(rules, id, iconKey, labelKey)
  */
 export function TriangleDisplay(subject, stance)
 {
-  return lookOf(TriangleRules(subject), stance, 'icons', 'labels');
+  return lookOf(TriangleRules(subject), stance, ICONS_KEY, LABELS_KEY);
 }
 
 /** How a stance tag shows beside the stance (triangle.tagIcons, triangle.tagLabels), else null. */
@@ -179,7 +185,7 @@ export function TriangleTagDisplay(subject, tag)
   {
     return null;
   }
-  return lookOf(TriangleRules(subject), tag, 'tagIcons', 'tagLabels');
+  return lookOf(TriangleRules(subject), tag, TAG_ICONS_KEY, TAG_LABELS_KEY);
 }
 
 function pairKey(winner, loser)

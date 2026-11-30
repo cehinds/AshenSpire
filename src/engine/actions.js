@@ -29,7 +29,7 @@ import { BreakCombatant } from './brokenRule.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
 import { weaponDamageBasis } from './cardBehavior.js';
 import { MANEUVERS, trimCombatStances } from './concurrentStances.js';
-import { HoldsManeuver } from '../model/stanceTriangle.js';
+import { HoldsManeuver, COUNTER_MANEUVER } from '../model/stanceTriangle.js';
 import { proposalHitPlan, proposalAfterHit, proposalTargetPlan, applyProposalPlan, proposalThreshold, proposalHealingPlan } from './proposalStatusRuntime.js';
 import { addEnemyBurden } from './enemyBurdens.js';
 import { moveCards, hasCardChoice } from './cardZones.js';
@@ -1925,7 +1925,7 @@ function spellAuthoredStatusBonus(ctx, action, authored) {
   if (ctx.combatExpansionVersion !== 2 || !action.card || (!action.meta?.expansionGroup && !action.meta?.expansionAuthoredAction) || action.meta?.stanceEntry || !(authored > 0)) return 0;
   const stance = action.source?.combatStance;
   const eligible = ['casting', 'spell'].includes(stance?.maneuver)
-    || HoldsManeuver(ctx, stance, 'counter') && stance?.camp === 'spell';
+    || HoldsManeuver(ctx, stance, COUNTER_MANEUVER) && stance?.camp === 'spell';
   return eligible ? stanceRulesFor(ctx).spellStatusStacks : 0;
 }
 
