@@ -13,6 +13,7 @@ import {
   ShiftDeck,
   ToggleActiveDeck,
 } from '../tools/score-studio/deckActions.js';
+import { CreateDeckReorder } from '../tools/score-studio/deckTileReorder.js';
 import { DeckMenuEntries } from '../tools/score-studio/deckTileMenuEntries.js';
 import { resolveStudioDeck } from '../tools/score-studio/deckCatalog.js';
 
@@ -112,4 +113,65 @@ test('a built-in list gets only the menu items that do not edit it', () =>
   const handlers = new Proxy({}, { get: () => () => {} });
   assert.equal(DeckMenuEntries(state, resolveStudioDeck(state, customId), handlers).length, custom);
   assert.equal(DeckMenuEntries(state, resolveStudioDeck(state, builtInId), handlers).length, builtIn);
+});
+
+function fakeRow()
+{
+  const listeners = new Map();
+  return {
+    classList: { add() {}, remove() {} },
+    getBoundingClientRect: () => fixture.reorder.rect,
+    addEventListener: (name, handler) => listeners.set(name, handler),
+    fire: (name, event) => listeners.get(name)(event),
+  };
+}
+
+function fakeEvent(extra = {})
+{
+  return {
+    preventDefault() {},
+    stopPropagation() {},
+    dataTransfer: { setData() {} },
+    ...extra,
+  };
+}
+
+function reorderFixture()
+{
+  const calls = [];
+  const document = { querySelectorAll: () => [] };
+  const reorder = CreateDeckReorder({
+    document,
+    nextDeckId: () => fixture.reorder.nextId,
+    move: (deckId, beforeId) => calls.push(['move', deckId, beforeId]),
+    shift: (deckId, step) => calls.push(['shift', deckId, step]),
+  });
+  return { reorder, calls };
+}
+
+test('dropping a dragged tile on the upper half goes before it and on the lower half after it', () =>
+{
+  const { draggedId, targetId, nextId, upperY, lowerY } = fixture.reorder;
+  const { reorder, calls } = reorderFixture();
+  const source = fakeRow();
+  const target = fakeRow();
+  reorder.wire(source, draggedId);
+  reorder.wire(target, targetId);
+  source.fire('dragstart', fakeEvent());
+  target.fire('drop', fakeEvent({ clientY: upperY }));
+  source.fire('dragstart', fakeEvent());
+  target.fire('drop', fakeEvent({ clientY: lowerY }));
+  assert.deepEqual(calls, [['move', draggedId, targetId], ['move', draggedId, nextId]]);
+});
+
+test('Alt with an arrow key shifts a tile and any other key does nothing', () =>
+{
+  const { reorder, calls } = reorderFixture();
+  const row = fakeRow();
+  reorder.wire(row, fixture.reorder.targetId);
+  const { key, step } = fixture.reorder.keyShift;
+  row.fire('keydown', fakeEvent({ key, altKey: true }));
+  row.fire('keydown', fakeEvent({ key, altKey: false }));
+  row.fire('keydown', fakeEvent({ key: fixture.reorder.ignoredKey, altKey: true }));
+  assert.deepEqual(calls, [['shift', fixture.reorder.targetId, step]]);
 });

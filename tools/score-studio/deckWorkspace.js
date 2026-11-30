@@ -25,8 +25,11 @@ import {
     DownloadDeckBundle,
     DuplicateDeck,
     MergeDeckInto,
+    MoveDeckBefore,
+    ShiftDeck,
     ToggleActiveDeck,
 } from './deckActions.js';
+import { CreateDeckReorder } from './deckTileReorder.js';
 import { OpenDeckTileMenu } from './deckTileMenu.js';
 import { DeckMenuEntries } from './deckTileMenuEntries.js';
 import { StudioText } from './studioText.js';
@@ -77,6 +80,7 @@ const MenuText = Object.freeze({
     exported: 'gallery.deckMenu.exported',
 });
 const ClassDeckPrefix = 'class:';
+const DECK_ID_ATTRIBUTE = 'deck-id';
 const ElementTag = Object.freeze({
     button: 'button',
     div: 'div',
@@ -270,6 +274,7 @@ class DeckWorkspace
     // Built-in list id to the copy made from it, so later edits keep landing in that copy.
     #copies = new Map();
     #dragBound = new WeakSet();
+    #reorder;
 
     constructor(ctx)
     {
@@ -277,6 +282,12 @@ class DeckWorkspace
         this.#state = ctx.state;
         this.#document = ctx.document || globalThis.document;
         this.#pane = this.#document.querySelector(workspaceTable.paneSelector);
+        this.#reorder = CreateDeckReorder({
+            document: this.#document,
+            nextDeckId: deckId => this.#nextCustomDeckId(deckId),
+            move: (deckId, beforeId) => this.#reorderDeck(MoveDeckBefore, deckId, beforeId),
+            shift: (deckId, step) => this.#reorderDeck(ShiftDeck, deckId, step),
+        });
         this.#list = this.#renderListShell();
         this.#nameInput = this.#renderNameInput();
         this.#host = renderElement(
@@ -406,6 +417,10 @@ class DeckWorkspace
         );
         row.append(main);
         row.append(this.#renderMenuButton(deck));
+        if (!deck.readOnly)
+        {
+            this.#reorder.wire(row, deck.id);
+        }
         row.addEventListener(DomEventName.click, () => this.open(option.id));
         this.#wireDropTarget(row, () => option.id, true);
         return row;
@@ -425,6 +440,26 @@ class DeckWorkspace
         });
         button.addEventListener(DomEventName.keydown, event => event.stopPropagation());
         return button;
+    }
+
+    #nextCustomDeckId(deckId)
+    {
+        const decks = this.#state.customDecks || [];
+        return decks[decks.findIndex(deck => deck.id === deckId) + 1]?.id ?? null;
+    }
+
+    // Reorders through the deck list and keeps the keyboard focus on the moved tile.
+    #reorderDeck(reorder, deckId, argument)
+    {
+        const decks = this.#state.customDecks || [];
+        const next = reorder(decks, deckId, argument);
+        if (next === decks)
+        {
+            return;
+        }
+        this.#commit(next);
+        const selector = `[data-${DECK_ID_ATTRIBUTE}="${CSS.escape(deckId)}"] .${tileTable.classes.main}`;
+        this.#list.querySelector(selector)?.focus();
     }
 
     #menuHandlers(deck)

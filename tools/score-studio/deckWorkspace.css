@@ -38,3 +38,5 @@ body.studio-body .deck-tile-popup-item.is-danger { color: var(--st-bad); }
 body.studio-body .deck-tile-popup-item.is-checked { font-weight: 700; }
 body.studio-body .deck-tile-popup-sub { display: grid; margin-left: 10px; border-left: 2px solid var(--st-border); }
 body.studio-body .deck-tile-popup-sub[hidden] { display: none; }
+body.studio-body .deck-workspace-row.is-drop-before { box-shadow: inset 0 3px var(--st-accent); }
+body.studio-body .deck-workspace-row.is-drop-after { box-shadow: inset 0 -3px var(--st-accent); }

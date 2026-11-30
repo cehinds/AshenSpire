@@ -174,5 +174,22 @@
       "builtInId": "class:reaver",
       "customId": "deck_one"
     }
+  },
+  "reorder": {
+    "$note": "A fake tile at top 100, 40 high: a drop at y 110 lands before it, at y 130 after it.",
+    "rect": {
+      "top": 100,
+      "height": 40
+    },
+    "upperY": 110,
+    "lowerY": 130,
+    "nextId": "deck_three",
+    "draggedId": "deck_one",
+    "targetId": "deck_two",
+    "keyShift": {
+      "key": "ArrowDown",
+      "step": 1
+    },
+    "ignoredKey": "toString"
   }
 }
