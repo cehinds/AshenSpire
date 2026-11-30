@@ -80,6 +80,8 @@ export function CreateUpdateModal({ adapter, toast })
     let state = InitialUpdateState();
     let info = null;
     let unsubscribe = () => undefined;
+    // Each opening is a session; a check that resolves after its dialog closed is dropped.
+    let session = 0;
     const dialog = CreateElement('dialog', `${DialogClass.modal} ${CssClass.panel}`);
     dialog.id = config.dialogId;
     // A running update cannot be dismissed with Escape.
@@ -216,17 +218,24 @@ export function CreateUpdateModal({ adapter, toast })
         {
             return;
         }
+        session += 1;
+        const openedSession = session;
         info = await adapter.getInfo();
         state = ReduceUpdate(InitialUpdateState(), { type: EventType.check });
         render();
         document.body.append(dialog);
         dialog.showModal();
         const result = await checkChannel();
+        if (openedSession !== session || !dialog.open)
+        {
+            return;
+        }
         dispatch({ type: EventType.checked, result });
     }
 
     dialog.addEventListener('close', () =>
     {
+        session += 1;
         unsubscribe();
         dialog.remove();
     });
