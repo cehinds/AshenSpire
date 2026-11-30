@@ -117,10 +117,12 @@ export function BreakStanceOnHit(ctx, source, target, carrier, { blockBefore = 0
   // A tagged triangle row breaks as the old maneuver its tag came from.
   const held = RowLegacyManeuver(ctx, stance);
   if (profile.maneuver === 'sweep' && held === 'counter') from = 'counter';
-  else if (profile.maneuver === 'smash' && held === 'defend' && blockBefore > 0 && incoming > blockBefore) from = 'defend';
+  else if (profile.maneuver === 'smash' && held === 'defend' && blockBefore > 0
+    && incoming > blockBefore) from = 'defend';
   if (!from) return null;
   if (from === 'counter') clearCombatCounter(target, silent ? null : ctx);
-  const rest = (target.concurrentStances || []).filter(row => row && RowLegacyManeuver(ctx, row) !== from);
+  const rest = (target.concurrentStances || [])
+    .filter(row => row && RowLegacyManeuver(ctx, row) !== from);
   if (rest.length) target.concurrentStances = rest; else delete target.concurrentStances;
   delete target.combatStance;
   if (silent) return { from, by: profile.maneuver };
@@ -450,13 +452,21 @@ export function ArmTagCounter(ctx, entity, carrier, mode)
   });
 }
 export const autoCounterCost = () => Math.max(0, Math.floor(mechanics.counter.autoCounterStamina));
-/** True when `entity` may answer a hit with an auto-Counter right now: Core, Counter stance, nothing armed or spent, SP in hand. */
+/** True when `entity` may answer a hit with an auto-Counter right now: Core, Counter stance,
+ * nothing armed or spent, SP in hand. */
 export function autoCounterAvailable(ctx, entity, unpaid = 0, stackedCards = []) {
   if (!counterRuleActive(ctx) || !combatExpansionEnabled(ctx) || entity?.kind !== 'player' || !entity.alive) return false;
-  if (!HoldsManeuver(ctx, entity.combatStance, COUNTER_MANEUVER) || entity.combatCounter?.charges > 0) return false;
+  if (!HoldsManeuver(ctx, entity.combatStance, COUNTER_MANEUVER)
+    || entity.combatCounter?.charges > 0) return false;
   if (counterReturnSpent(entity) || restrictions(ctx, entity).counterDisabled) return false;
-  // A stacked card that changes stance resolves before the hit lands and would drop the Counter stance, so the arm would be wasted.
-  if (stackedCards.some(card => { const next = stanceOf(card, entity, ctx); return next && !HoldsManeuver(ctx, { ...next, tag: StanceTag(card, ctx) }, COUNTER_MANEUVER); })) return false;
+  // A stacked card that changes stance resolves first and would drop the Counter stance,
+  // so the arm would be wasted.
+  const dropsCounter = card =>
+  {
+    const next = stanceOf(card, entity, ctx);
+    return next && !HoldsManeuver(ctx, { ...next, tag: StanceTag(card, ctx) }, COUNTER_MANEUVER);
+  };
+  if (stackedCards.some(dropsCounter)) return false;
   // SP already promised to cards stacked this root (they pay when the stack resolves) is not free to spend again.
   return (entity.energy ?? 0) - Math.max(0, unpaid) >= autoCounterCost();
 }
@@ -477,7 +487,10 @@ export function armAutoCounter(ctx, entity) {
 
 /** Called only for an accepted play/telegraph; support preserves posture. */
 export function setCombatStance(ctx, entity, carrier) {
-  if (fixCoreEnabled(ctx) && carrier && carrier.fixCoreSameStance === undefined) carrier.fixCoreSameStance = sameStance(entity, carrier, ctx);
+  if (fixCoreEnabled(ctx) && carrier && carrier.fixCoreSameStance === undefined)
+  {
+    carrier.fixCoreSameStance = sameStance(entity, carrier, ctx);
+  }
   if (configuredCombat(ctx)) { setProfileStance(ctx, entity, carrier); return entity?.combatStance; }
   if (!combatExpansionEnabled(ctx) || !entity) return null;
   const profile = normalizedProfile(carrier);
@@ -666,7 +679,11 @@ function preparedCounter(ctx, target, carrier, options) {
   {
     return unexpiredCounter(target, counter);
   }
-  const stance = activeCombatStances(ctx,target).some(row=>HoldsManeuver(ctx,row,COUNTER_MANEUVER)) ? COUNTER_MANEUVER : target.combatStance?.maneuver;
+  const holdsCounter = activeCombatStances(ctx, target)
+    .some(row => HoldsManeuver(ctx, row, COUNTER_MANEUVER));
+  const stance = holdsCounter
+    ? COUNTER_MANEUVER
+    : target.combatStance?.maneuver;
   // Core: a spell Counter (owner 2026-10-19) arms while its owner still stands in the stance the card entered (prepared).
   const coreSpell = fixCoreEnabled(ctx) && isSpellCounter(counter.carrier) && armsAsCoreCounter(ctx, counter.carrier);
   // Any card accepted after a spell Counter was armed (Spell, Skill, Strike, Evade) disarms it, whatever stance that card leaves.

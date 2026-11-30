@@ -134,7 +134,7 @@ export const RESTING_PLAYER_ACTION = Object.freeze({ maneuver: 'ready' });
 const PLAYER_ACTION_ICONS = Object.freeze({ defend: 'defend', counter: 'counter', smash: 'smash', attack: 'attack', sweep: 'sweep', ranged: 'attack', casting: 'prepare', ready: 'prepare' });
 const PLAYER_ACTION_GLYPHS = Object.freeze(['attack', 'defend', 'counter', 'smash', 'sweep', 'prepare']);
 export const playerActionIcon = profile => PLAYER_ACTION_ICONS[profile?.maneuver] || 'prepare';
-// `stance` ({ card, held, subject }) lets the glyph show the triangle stance; without a subject nothing changes.
+// `stance` ({ card, held, subject }) shows the triangle stance; without a subject nothing changes.
 const playerTriangleLook = stance => stance?.subject?.gameProfile
   ? PlayerActionLook(stance)
   : null;

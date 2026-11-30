@@ -40,5 +40,7 @@ export function combatActionIdentity(beat, registries, enemyFor = () => null) {
   const grantId = grant?.startsWith('armament/') ? grant.slice('armament/'.length) : null;
   const weaponId = committed ? instance.usedArmamentId : instance?.sourceArmamentId || instance?.weaponId || grantId;
   const weapon = (registries.equipment?.armaments || []).find(row => row.id === weaponId);
-  return [...new Set([...types, name, committed && weaponId === null ? 'Unarmed' : weapon?.name].filter(Boolean))].join(' · ') || null;
+  const weaponName = committed && weaponId === null ? 'Unarmed' : weapon?.name;
+  const parts = [...new Set([...types, name, weaponName].filter(Boolean))];
+  return parts.join(' · ') || null;
 }

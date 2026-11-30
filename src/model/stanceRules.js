@@ -104,7 +104,8 @@ export function stanceOf(carrier, entity = null, subject = null)
 }
 /** Whether `carrier` plays the stance `entity` holds; `subject` (the fight) reads the triangle. */
 export function sameStance(entity, carrier, subject = null) {
-  const active = stanceOf(entity?.combatStance, null, subject), next = stanceOf(carrier, entity, subject);
+  const active = stanceOf(entity?.combatStance, null, subject);
+  const next = stanceOf(carrier, entity, subject);
   return !!next && [...(entity?.concurrentStances || []),active].some(row=>row && row.maneuver===next.maneuver && row.camp===next.camp);
 }
 // Owner 2026-11-01 ("Any defensive card"; narrowed: "To be clear just for defense stance"): for the Core 2 Adept
@@ -129,7 +130,8 @@ function adeptMinimum(ctx, carrier, ownTurnMinimum) {
     ? 0 : ownTurnMinimum;
 }
 function isCounterReaction(ctx, entity, carrier) {
-  if (ctx.phase !== 'enemy' || entity?.kind === 'enemy' || !HoldsManeuver(ctx, entity?.combatStance, COUNTER_MANEUVER)) return false;
+  if (ctx.phase !== 'enemy' || entity?.kind === 'enemy') return false;
+  if (!HoldsManeuver(ctx, entity?.combatStance, COUNTER_MANEUVER)) return false;
   const tags = (carrier?.cardTags || carrier?.tags || []).map(tag => typeof tag === 'string' ? tag : tag?.id);
   return tags.includes('trait:reaction') && (tags.includes('maneuver:counter') || carrier?.combatProfile?.maneuver === 'counter');
 }
@@ -144,7 +146,9 @@ export function stanceStaminaCost(base, entity, carrier, ctx = null, mpBase = 0)
   }
   const same = sameStance(entity, carrier, ctx);
   // The defensive family reaches only the Core 2 Adept cut below; every other path still needs an exact match.
-  if (!same && !(fixCoreEnabled(ctx) && core2ActionPolicyEnabled(ctx) && entity?.kind !== 'enemy' && defensiveFamily(entity, carrier, ctx))) return base;
+  const adeptReach = fixCoreEnabled(ctx) && core2ActionPolicyEnabled(ctx)
+    && entity?.kind !== 'enemy' && defensiveFamily(entity, carrier, ctx);
+  if (!same && !adeptReach) return base;
   if (fixCoreEnabled(ctx)) {
     // Authored enemy plans budget moves through their existing one-lane rule.
     // The player's hand-card reaction restriction must not reprice that plan.
@@ -233,7 +237,8 @@ export function stanceEntryBonuses(carrier, ctx = null) {
 export function spellChain(entity, carrier, subject = null) {
   const next = stanceOf(carrier, entity, subject);
   return !!next && next.camp === 'spell'
-    && [...(entity?.concurrentStances || []), stanceOf(entity?.combatStance, null, subject)].some(row => row && row.camp === 'spell' && (row.mirrored || next.mirrored));
+    && [...(entity?.concurrentStances || []), stanceOf(entity?.combatStance, null, subject)]
+      .some(row => row && row.camp === 'spell' && (row.mirrored || next.mirrored));
 }
 export function stanceManaCost(base, entity, carrier, ctx) {
   if (!fixCoreEnabled(ctx) || !(base > 0)) return base;
@@ -243,7 +248,8 @@ export function stanceManaCost(base, entity, carrier, ctx) {
   }
   if (core2ActionPolicyEnabled(ctx) && entity?.kind !== 'enemy') {
     const graduate = isSpellCard(carrier) && hasAdept(ctx, entity, 'training.graduate');
-    const adept = graduate && (sameStance(entity, carrier, ctx) || defensiveFamily(entity, carrier, ctx));
+    const adept = graduate
+      && (sameStance(entity, carrier, ctx) || defensiveFamily(entity, carrier, ctx));
     if (!adept && !spellChain(entity, carrier, ctx)) return base;
     const cfg = fixCoreRules(ctx, entity, carrier).stance;
     // Owner rulings 2026-11-22: no card has a minimum, so every player-turn stance cut (Adept, successive Spell) may reach 0 (stance.playerMinimumCost);
@@ -259,5 +265,8 @@ export function stanceEffectiveness(ctx, source, carrier) {
   {
     return 1;
   }
-  return fixCoreEnabled(ctx) && (carrier?.fixCoreSameStance ?? sameStance(source, carrier, ctx)) ? fixCoreRules(ctx, source, carrier).stance.effectivenessMultiplier : 1;
+  const same = carrier?.fixCoreSameStance ?? sameStance(source, carrier, ctx);
+  return fixCoreEnabled(ctx) && same
+    ? fixCoreRules(ctx, source, carrier).stance.effectivenessMultiplier
+    : 1;
 }

@@ -1237,7 +1237,7 @@ function profileDamageReceiptCore(
             ? smashRule.defendDamageMultiplier ?? smashRule.damageMultiplier
             : smashRule.damageMultiplier)
         : 1;
-    // Under the triangle the pair's outcome (bonus to the winner, penalty to the loser) shapes the hit.
+    // Under the triangle the pair's outcome (winner bonus, loser penalty) shapes the hit.
     const hitEffect = triangle && !flatReturn
         ? TriangleActionEffect(triangle, attacking, defending)
         : null;

@@ -16,7 +16,7 @@ export function StanceBenefitTip(maneuver, triangle = null) {
   return { title: t('stance.tip.rest'), body: `${t('stance.benefit.prepared')} ${t('stance.benefit.neutral')}` };
 }
 
-// Under the stance triangle the title is the stance's word (and its tag's), the body the bonus row it reads.
+// Under the stance triangle the title is the stance's word (and its tag's), the body its bonus row.
 function TriangleBenefitTip({ words, benefit })
 {
   const body = STANCES.has(benefit)

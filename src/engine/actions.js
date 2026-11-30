@@ -36,7 +36,11 @@ import { moveCards, hasCardChoice } from './cardZones.js';
 import { SpellPoiseMultiplier, configuredCombat, configuredModule, profileDamageReceipt } from './gameProfileCombat.js';
 import { BlockGainMultiplier, CounterReturnAmount, SweepSplashTargets, SplashCarrier, DefendPoiseFloor, HeldStance } from './stanceBenefits.js';
 import { FluxMultiplier, FluxScale } from './elementFlux.js';
-import { TriangleBlockMultiplier, TriangleBlockFlat, TriangleBlockEffect } from './triangleBlock.js';
+import {
+  TriangleBlockMultiplier,
+  TriangleBlockFlat,
+  TriangleBlockEffect,
+} from './triangleBlock.js';
 import { ApplyMatchupStacks } from './matchupStacks.js';
 import { ApplyElementReceipt, OnPoiseBreak, ElementTargets, ElementChain } from './elementIdentity.js';
 import { gainCounterStacks, CounterStackGrant, gainReflectStacks, spendReflectStacks, reflectReturned } from './guardStacks.js';

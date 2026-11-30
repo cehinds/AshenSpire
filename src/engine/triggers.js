@@ -545,7 +545,10 @@ function entityInStance(ctx, entity, stance) {
   const combatStances = activeCombatStances(ctx, entity).filter(row => row?.maneuver && row.maneuver !== 'neutral');
   if (stance === 'idle') return combatStances.length === 0;
   const wanted = COMBAT_STANCE_ALIASES[stance] || stance;
-  return entity.stanceId === stance || combatStances.some(row => HoldsManeuver(ctx, row, wanted) || HoldsManeuver(ctx, row, stance) || row.maneuver === 'prepared' && wanted === 'casting');
+  const rowMatches = row => HoldsManeuver(ctx, row, wanted)
+    || HoldsManeuver(ctx, row, stance)
+    || row.maneuver === 'prepared' && wanted === 'casting';
+  return entity.stanceId === stance || combatStances.some(rowMatches);
 }
 
 /**

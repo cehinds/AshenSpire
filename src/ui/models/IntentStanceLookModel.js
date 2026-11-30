@@ -1,5 +1,5 @@
-// A known enemy intent under the stance triangle: its word is the triangle stance's, a head that
-// names no stance (cast, buff, prepare) wears the stance's mark, and a tag with a look adds its mark.
+// A known enemy intent under the stance triangle: its word is the triangle stance's, a head
+// naming no stance (cast, buff, prepare) wears its mark, and a tag with a look adds its own.
 import { StanceLook } from '../../model/stanceLook.js';
 
 // The intent marks that name no stance, so the triangle stance's mark replaces them.

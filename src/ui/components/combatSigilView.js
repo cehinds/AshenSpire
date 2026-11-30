@@ -11,9 +11,10 @@ export function sigilHtml(id, kind = 'action', { tooltip = true } = {}) {
 
 // Under spell traditions only an Arcane or Divine Spell wears its category mark; Shared and schoolless Spells wear the Spell mark alone.
 const categoryMark = identity => ['arcane', 'divine'].includes(identity.category) ? identity.category : null;
-const iconHtml = (inner, className = '', attributes = '') => `<span class="card-action-icon${className}"${attributes} data-card-layer="7">${inner}</span>`;
+const iconHtml = (inner, className = '', attributes = '') =>
+  `<span class="card-action-icon${className}"${attributes} data-card-layer="7">${inner}</span>`;
 
-// Under the stance triangle a tag with a look (Counter, Sweep) wears its own mark after the stance's.
+// Under the stance triangle a tag with a look (Counter, Sweep) wears its own mark.
 function stanceTagIconHtml(identity)
 {
   if (!identity.tagIcon)
@@ -21,7 +22,8 @@ function stanceTagIconHtml(identity)
     return '';
   }
   const mark = sigilHtml(identity.tagIcon, 'action', { tooltip: false });
-  const attributes = ` data-stance-tag="${esc(identity.stanceTag)}" title="${esc(identity.tagLabel)}"`;
+  const attributes = ` data-stance-tag="${esc(identity.stanceTag)}"`
+    + ` title="${esc(identity.tagLabel)}"`;
   return iconHtml(mark, ' card-tag-icon', attributes);
 }
 
@@ -47,8 +49,10 @@ export function cardSigilsHtml(identity) {
     + (identity.stanceTag ? ` data-stance-tag="${esc(identity.stanceTag)}"` : '');
   const tagIcon = stanceTagIconHtml(identity);
   const label = esc(bandLabel(identity, mark));
-  return `<div class="card-sigil-band" data-card-binding="tags" data-primary-sigil="${esc(identity.action)}"${attributes}>`
-    + `${action}${categoryIcon}${mirror}${tagIcon}<span class="card-type-name" data-card-layer="8">${label}</span></div>`;
+  return `<div class="card-sigil-band" data-card-binding="tags"`
+    + ` data-primary-sigil="${esc(identity.action)}"${attributes}>`
+    + `${action}${categoryIcon}${mirror}${tagIcon}`
+    + `<span class="card-type-name" data-card-layer="8">${label}</span></div>`;
 }
 
 // The word an inspection row names its mark by: the triangle's own word for the stance and its tag.
@@ -76,7 +80,10 @@ export function sigilExplanationHtml(identity) {
     const label = mark
       ? inspectionLabel(identity, kind, mark)
       : '';
-    return mark ? `<div class="inspection-sigil-row">${sigilHtml(id, sigilKind)}<span><b>${esc(label)}</b>: ${esc(mark.help)}</span></div>` : '';
+    return mark
+      ? `<div class="inspection-sigil-row">${sigilHtml(id, sigilKind)}`
+        + `<span><b>${esc(label)}</b>: ${esc(mark.help)}</span></div>`
+      : '';
   }).join('')}</div>`;
 }
 

@@ -26,7 +26,7 @@ function matchupOf(rules, acting, opposing, effect)
     : DISADVANTAGE;
 }
 
-/** `{ matchup, effect, acting, opposing }` for `card` aimed at `target`, or null off the triangle. */
+/** `{ matchup, effect, acting, opposing }` for `card` aimed at `target`; null off the triangle. */
 export function TriangleHudMatchup(combat, card, target)
 {
   const rules = TriangleRules(combat);

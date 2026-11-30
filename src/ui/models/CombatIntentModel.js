@@ -72,7 +72,14 @@ export function combatIntentPresentation(intent = {}, subject = null) {
   // A movement move (an Advance or a Retreat) reads as what it does, not as a generic buff.
   const movement = family === 'buffing' ? (intent.actionEffects || []).find(effect => effect?.op === 'moveEngagement') : null;
   const title = movement ? t(movement.bands > 0 ? 'combat.intent.retreating' : 'combat.intent.advancing') : capitalize(family);
-  const known = { visibility: 'known', title, stance: family, parts, damageClass: damageClassOf(intent, family), ...(projectedDamage ? { projectedDamage } : {}) };
+  const known = {
+    visibility: 'known',
+    title,
+    stance: family,
+    parts,
+    damageClass: damageClassOf(intent, family),
+    ...(projectedDamage ? { projectedDamage } : {}),
+  };
   return IntentStanceLook(known, intent, subject, { keepTitle: !!movement });
 }
 

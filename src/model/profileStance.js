@@ -53,7 +53,7 @@ export function StanceTag(carrier, subject = null)
   }
   return TriangleTag(rules, legacyStance(carrier));
 }
-/** The stance whose bonus row a carrier reads: its triangle tag when it has one, else its stance. */
+/** The stance whose bonus row a carrier reads: its triangle tag if any, else its stance. */
 export function BenefitStance(carrier, subject = null)
 {
   return StanceTag(carrier, subject) ?? configuredStance(carrier, subject);
