@@ -1,12 +1,18 @@
 // One configured section: its entry list on the left and the selected entry's form on the right.
 import { RenderCardLimits } from './cardLimitsBadge.js';
+import { ChargeEntryFields } from './chargedCostField.js';
 import { LoadEntries } from './contentEntries.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { Button, El } from './dom.js';
 import { EntryList } from './entryList.js';
-import { CloneJson, GetFieldValue, SetFieldWithMirrors } from './fieldPaths.js';
+import {
+    CloneJson,
+    FieldShown,
+    GetFieldValue,
+    SetFieldWithMirrors,
+} from './fieldPaths.js';
 import { RenderField } from './fieldRenderers.js';
-import { RunFieldChecks } from './formKit/fieldChecks.js';
+import { LoadFieldChecks, RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
 import { FeaturePanels } from './mechanics/featurePanels.js';
@@ -16,6 +22,25 @@ import { UsersSummary } from './whereUsedPanel.js';
 
 const CHECKBOX_TYPE = 'checkbox';
 const SCOPE_JOIN = '|';
+const OBJECT_TYPE = 'object';
+
+// A field without its own hint shows the entry's note for its path, so the words live once.
+function withNoteHint(field, entryValue, noteKey)
+{
+    const notes = entryValue?.[noteKey];
+    const hasNotes = notes !== null && typeof notes === OBJECT_TYPE;
+    const note = hasNotes
+        ? notes[field.path]
+        : undefined;
+    if (field.hint || !note)
+    {
+        return field;
+    }
+    return {
+        ...field,
+        hint: note,
+    };
+}
 
 export class ContentSection
 {
@@ -45,6 +70,7 @@ export class ContentSection
         this.classes = ui.classes;
         this.renderers = renderers;
         this.problems = problems;
+        this.sections = sections;
         this.kit = ui.formKit;
         this.slots = new ProblemSlots(this.kit);
         this.formScope = null;
@@ -96,10 +122,12 @@ export class ContentSection
 
     async Load()
     {
-        const entries = await LoadEntries(this.config, this.fieldSets, this.store);
+        const loaded = await LoadEntries(this.config, this.fieldSets, this.store);
+        const entries = await ChargeEntryFields(loaded, this.store);
         await this.templates.Load(entries);
         await this.suggestions.LoadFor(entries.flatMap((entry) => entry.fields));
         await this.panels?.Load();
+        await LoadFieldChecks(this.config.fieldChecks, this.CheckContext());
         return entries;
     }
 
@@ -216,12 +244,23 @@ export class ContentSection
         return this.problems.Scope(scopeKey);
     }
 
+    // What every field check of this section sees, besides the entry it checks.
+    CheckContext()
+    {
+        return {
+            kit: this.kit,
+            sectionId: this.config.id,
+            section: this.config,
+            sections: this.sections,
+            store: this.store,
+        };
+    }
+
     RunChecks(entry)
     {
         const context = {
-            kit: this.kit,
+            ...this.CheckContext(),
             entryKey: entry.key,
-            sectionId: this.config.id,
         };
         RunFieldChecks({
             names: this.config.fieldChecks,
@@ -341,8 +380,10 @@ export class ContentSection
             const context = this.FieldContext((edited) => this.ApplyJson(edited), jsonPath);
             return [RenderField(this.renderers, this.ui, this.ui.jsonField, visible, context)];
         }
-        return entry.fields.map((field) =>
+        const shown = entry.fields.filter((field) => FieldShown(field, entry.Read()));
+        return shown.map((configured) =>
         {
+            const field = withNoteHint(configured, entry.Read(), this.ui.noteKey);
             const context = this.FieldContext((value) => this.ApplyField(field, value), field.path);
             const value = GetFieldValue(entry.Read(), field.path);
             return this.templates.FieldLine(entry, field, context)

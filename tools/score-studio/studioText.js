@@ -1,5 +1,6 @@
-// Score Studio's own words, read from studioText/*.json so the tool can be reworded without code.
-// Keys are dot paths, area first; {tokens} fill through the game's one template filler.
+// Score Studio's own words, read from studioText/*.json or uiStrings.csv as studioSettings.json
+// says. Keys are dot paths, area first; {tokens} fill through the game's one template filler.
+import { UiFormTemplate } from '../../src/model/strings.js';
 import { FillTemplate } from '../../src/model/textTemplate.js';
 import { LookUpPath } from '../../src/model/valuePath.js';
 import editorDockText from './studioText/editorDock.json' with { type: 'json' };
@@ -12,6 +13,9 @@ import weightsTabText from './studioText/weightsTab.json' with { type: 'json' };
 import artTabText from './studioText/artTab.json' with { type: 'json' };
 import sandboxTabText from './studioText/sandboxTab.json' with { type: 'json' };
 import dialogsText from './studioText/dialogs.json' with { type: 'json' };
+import cardTemplatesText from './studioText/cardTemplates.json' with { type: 'json' };
+import rebalanceText from './studioText/rebalance.json' with { type: 'json' };
+import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
     {
@@ -25,6 +29,35 @@ const STUDIO_TEXT = Object.freeze(
         artTab: artTabText,
         sandboxTab: sandboxTabText,
         dialogs: dialogsText,
+        cardTemplates: cardTemplatesText,
+        rebalance: rebalanceText,
+    },
+);
+
+const STRING_TYPE = 'string';
+
+// A template from studioText/*.json, or null when the key names no text.
+function studioTextTemplate(key)
+{
+    const { found, value } = LookUpPath(STUDIO_TEXT, key);
+    return found && typeof value === STRING_TYPE
+        ? value
+        : null;
+}
+
+// The uiStrings row named by the prefix and key; a key with no row keeps its studioText word,
+// so switching the source never leaves a label showing its raw key.
+function uiStringsTemplate(key, settings)
+{
+    const id = `${settings.uiStringsPrefix}${key}`;
+    return UiFormTemplate(id, settings.uiStringsForm) || studioTextTemplate(key);
+}
+
+// The text sources studioSettings.json may name in text.source.
+const TEMPLATE_READERS = Object.freeze(
+    {
+        studioText: studioTextTemplate,
+        uiStrings: uiStringsTemplate,
     },
 );
 
@@ -41,10 +74,15 @@ const ATTRIBUTE_DATASETS = Object.freeze(
     },
 );
 const DATASET_ATTRIBUTE_PREFIX = 'data-';
+const DATASET_WORD_START = /[A-Z]/g;
+const ATTRIBUTE_WORD_SEPARATOR = '-';
 
 function datasetSelector(datasetName)
 {
-    const kebab = datasetName.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+    const kebab = datasetName.replace(DATASET_WORD_START, (letter) =>
+    {
+        return `${ATTRIBUTE_WORD_SEPARATOR}${letter.toLowerCase()}`;
+    });
     return `[${DATASET_ATTRIBUTE_PREFIX}${kebab}]`;
 }
 
@@ -69,17 +107,22 @@ function fillElementAttributes(root, datasetName)
     const attributeName = ATTRIBUTE_DATASETS[datasetName];
     for (const element of root.querySelectorAll(datasetSelector(datasetName)))
     {
-        element.setAttribute(attributeName, StudioText(element.dataset[datasetName]));
+        const text = StudioText(element.dataset[datasetName]);
+        element.setAttribute(attributeName, text);
     }
 }
 
 // The text at `key` with its {tokens} filled; a missing key comes back as the key itself.
-export function StudioText(key, tokens = {})
+// `settings` is studioSettings.json's text group; its source picks where the words come from.
+export function StudioText(
+    key,
+    tokens = {},
+    settings = studioSettings.text,
+)
 {
-    const { found, value } = LookUpPath(STUDIO_TEXT, key);
-    const template = found && typeof value === 'string'
-        ? value
-        : key;
+    // An unknown source reads like the default one rather than breaking every label.
+    const readTemplate = TEMPLATE_READERS[settings.source] ?? studioTextTemplate;
+    const template = readTemplate(key, settings) ?? key;
     return FillTemplate(template, tokens);
 }
 

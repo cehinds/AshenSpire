@@ -13,6 +13,7 @@
 // so a preview equals the play. A rule with a target condition (Retreat-stacked, back row, front row) reads the target, so it rides the hit
 // (engine/gearHooks.js), through the same receipt the quote uses.
 import { RANGES } from './combatRanges.js';
+import { StaminaCostOf, WriteStaminaCost } from './chargedCost.js';
 import * as CombatProfiles from './combatCardProfile.js';
 import { GEAR_TYPES } from '../content/gearTypes.js';
 import { parseMod } from './loadout/modStrings.js';
@@ -187,16 +188,31 @@ export function GearItemProps(summary) {
 // ---- selectors and conditions -------------------------------------------------------------------------------------------------------------------
 
 const tagsOfDef = def => (def?.cardTags ?? def?.tags ?? []).map(tag => (typeof tag === 'string' ? tag : tag?.id)).filter(Boolean);
-const totalCostOf = def => (Number(def?.resourceCosts?.sp ?? def?.staminaCost ?? def?.cost) || 0) + (Number(def?.resourceCosts?.mp ?? def?.manaCost) || 0);
+function totalCostOf(def, chargeRules)
+{
+  const stamina = Number(def?.resourceCosts?.sp ?? StaminaCostOf(def, chargeRules)) || 0;
+  const mana = Number(def?.resourceCosts?.mp ?? def?.manaCost) || 0;
+  return stamina + mana;
+}
 
 /** Whether a selector (equipmentTypes.json `selectors`) names this card. `def` is a card definition or a hit carrier (tags only). */
-export function GearSelectorMatches(selector, arg, def) {
+export function GearSelectorMatches(
+  selector,
+  arg,
+  def,
+  chargeRules = undefined,
+)
+{
   const row = GEAR_TYPES.selectors[selector];
   if (!row) return false;
   const tags = tagsOfDef(def);
   if (row.allTags && !row.allTags.every(tag => tags.includes(tag))) return false;
   if (row.argTag && arg && !tags.includes(row.argTag.replace('{arg}', arg))) return false;
-  if (row.totalCost !== undefined && Array.isArray(def?.effects) && totalCostOf(def) !== row.totalCost) return false;
+  const pricedCard = row.totalCost !== undefined && Array.isArray(def?.effects);
+  if (pricedCard && totalCostOf(def, chargeRules) !== row.totalCost)
+  {
+    return false;
+  }
   if (row.hasEffect && !(def?.effects || []).some(effect => effect?.op === row.hasEffect)) return false;
   // An Arcane or Divine selector also names a Shared Spell (docs/plans/spell-categories.md, section 5).
   if (row.spellCategory && ![row.spellCategory, 'shared'].includes(SpellCategory(def))) return false;
@@ -281,8 +297,13 @@ const adjustAmount = (current, rule) => rule.mode === 'set' ? Math.max(0, rule.a
   : isFormula(current) ? { f: 'add', args: [current, rule.amount], min: 0 } : Math.max(0, adjust(current, rule));
 
 // Match selectors against the original branch, then project only its effects. Shared prices and flags belong to the card-level pass.
-function projectGearEffects(rules, def) {
-  const live = rules.filter(rule => EFFECT_STATS.has(rule.stat) && GearSelectorMatches(rule.selector, rule.arg, def));
+function projectGearEffects(rules, def, chargeRules = undefined)
+{
+  const live = rules.filter((rule) =>
+  {
+    const matched = GearSelectorMatches(rule.selector, rule.arg, def, chargeRules);
+    return EFFECT_STATS.has(rule.stat) && matched;
+  });
   const effects = (def.effects || []).map(effect => ({ ...effect })), applied = new Set();
   for (const rule of live) {
     const n = rule.amount;
@@ -305,19 +326,39 @@ function projectGearEffects(rules, def) {
 }
 
 /**
- * ApplyGearCardRules(rules, def, state) -> a new card definition, or `def` unchanged. Only rules without a target condition apply here.
+ * ApplyGearCardRules(rules, def, state, chargeRules) -> a new card definition, or `def` unchanged.
+ * Only rules without a target condition apply here.
  * Applied rules are recorded on `def.gearApplied` (stat, amount, triggered) so a face can colour a triggered number; the flags Pierce, Ignore
  * Block, DEX and a second STR travel on `def.gear` to the hit carrier.
  */
-export function ApplyGearCardRules(rules, def, state = {}) {
+export function ApplyGearCardRules(
+  rules,
+  def,
+  state = {},
+  chargeRules = undefined,
+)
+{
   const conditioned = (rules || []).filter(rule => !GearRuleNeedsTarget(rule) && rule.conds.every(cond => GearCondMet(cond, state)));
   if (!conditioned.length || !def) return def;
-  const eligible = GearCategoryOverlap(conditioned.filter(rule => !categoryOf(rule) || GearSelectorMatches(rule.selector, rule.arg, def)), def);
-  const live = eligible.filter(rule => GearSelectorMatches(rule.selector, rule.arg, def));
-  if (!live.length && !(def.effectVariants || []).some(variant => eligible.some(rule => EFFECT_STATS.has(rule.stat) && GearSelectorMatches(rule.selector, rule.arg, { ...def, effects: variant.effects })))) return def;
-  const base = projectGearEffects(eligible, def), common = new Set();
+  const matches = (rule, card) => GearSelectorMatches(rule.selector, rule.arg, card, chargeRules);
+  const categoryFits = conditioned.filter((rule) => !categoryOf(rule) || matches(rule, def));
+  const eligible = GearCategoryOverlap(categoryFits, def);
+  const live = eligible.filter((rule) => matches(rule, def));
+  const variantGains = (def.effectVariants || []).some((variant) =>
+  {
+    const variantCard = {
+      ...def,
+      effects: variant.effects,
+    };
+    return eligible.some((rule) => EFFECT_STATS.has(rule.stat) && matches(rule, variantCard));
+  });
+  if (!live.length && !variantGains)
+  {
+    return def;
+  }
+  const base = projectGearEffects(eligible, def, chargeRules), common = new Set();
   const gear = { ...(def.gear || {}) };
-  let stamina = Number(def.resourceCosts?.sp ?? def.staminaCost ?? def.cost);
+  let stamina = Number(def.resourceCosts?.sp ?? StaminaCostOf(def, chargeRules));
   const manaRules = [...(def.gearManaRules || [])];
   let keywords = def.keywords, costGrowth = def.costGrowth;
   let range = [def.range, def.combatProfile?.range, ...tagsOfDef(def).filter(tag => tag.startsWith('range:')).map(tag => tag.slice(6))].filter(id => RANGES.includes(id)).sort((a, b) => RANGES.indexOf(a) - RANGES.indexOf(b)).at(-1);
@@ -344,10 +385,16 @@ export function ApplyGearCardRules(rules, def, state = {}) {
     .filter(rule => projection.applied.has(rule) || common.has(rule))
     .map(rule => ({ stat: rule.stat, amount: rule.amount, triggered: GearRuleTriggered(rule), source: rule.source }))];
   const variants = def.effectVariants?.map(variant => {
-    const projection = projectGearEffects(eligible, { ...def, effects: variant.effects });
+    const variantCard = {
+      ...def,
+      effects: variant.effects,
+    };
+    const projection = projectGearEffects(eligible, variantCard, chargeRules);
     return { ...variant, effects: projection.effects, gearApplied: notes(projection, variant) };
   });
-  const costs = hasCost ? { cost: stamina, staminaCost: stamina } : {};
+  const costs = hasCost
+    ? WriteStaminaCost({}, stamina, chargeRules)
+    : {};
   const next = { ...def, effects: base.effects, ...(variants ? { effectVariants: variants } : {}), ...costs, ...(manaRules.length ? { gearManaRules: manaRules } : {}), keywords, gear, gearApplied: notes(base),
     ...(costGrowth ? { costGrowth } : {}), ...(range && range !== def.range ? { range, combatProfile: { ...CombatProfiles.combatProfileFor(def), ...(def.combatProfile || {}), range } } : {}) };
   if (def.resourceCosts && hasCost) next.resourceCosts = { ...def.resourceCosts, sp: stamina };

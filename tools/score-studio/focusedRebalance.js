@@ -1,276 +1,2208 @@
-// Pure focused editing: reuse the quota tuner's search, but opt out of its
-// automatic drawbacks and shape changes. Reports always measure the result.
+// Pure focused editing: reuse the quota tuner's search without its drawbacks or shape changes.
+// Reports always measure the result.
+import { StaminaCostOf } from '../../src/model/chargedCost.js';
 import { scoring as defaultScoring } from '../../src/content/generated/scoring.js';
-import { TuneCardToTarget, TuneCardToTargetAsync, TuneItemToTarget } from '../../src/model/autoBalance.js';
-import { GenerateCard, RankBand, RIDER_EFFECTS, GENERATOR_STANCES, SeededRandom } from '../../src/model/cardGenerator.js';
+import {
+    TuneCardToTarget,
+    TuneCardToTargetAsync,
+    TuneItemToTarget,
+} from '../../src/model/autoBalance.js';
+import {
+    GenerateCard,
+    RankBand,
+    RIDER_EFFECTS,
+    GENERATOR_STANCES,
+    SeededRandom,
+} from '../../src/model/cardGenerator.js';
 import { ScoreGeneratedItem } from '../../src/model/itemGenerator.js';
 import { CardDefinitionToScoreFace } from '../../src/model/cardUpgradeCp.js';
 import { ScoreCard, CombatPower, RankOf, CardName } from '../../src/model/combatPower.js';
-import { EffectiveTier, ZeroCostUnlocked, NumericCeilingAtTier, StatusUnlocked, StatusMinTier, StatusStackCapAtTier, ElementUnlocked, ElementMinTier, HybridUnlocked, UpgradeKindUnlocked } from '../../src/model/tierUnlocks.js';
+import {
+    EffectiveTier,
+    ZeroCostUnlocked,
+    NumericCeilingAtTier,
+    StatusUnlocked,
+    StatusMinTier,
+    StatusStackCapAtTier,
+    ElementUnlocked,
+    ElementMinTier,
+    HybridUnlocked,
+    UpgradeKindUnlocked,
+} from '../../src/model/tierUnlocks.js';
 import { RefreshSubclassCard, SubclassCardText } from '../../src/model/subclassCardGenerator.js';
 import { constantFormulaValue } from '../../src/model/formulas.js';
 import { ProjectCardMechanicalValues } from '../../src/model/cardMechanicalProjection.js';
+import { StudioText } from './studioText.js';
 
 export const FOCUSED_EFFECTS = RIDER_EFFECTS;
 export const FOCUSED_STANCES = GENERATOR_STANCES;
-const clone = value => structuredClone(value);
-const number = value => typeof value === 'number' && Number.isFinite(value);
-const unique = values => [...new Set(Array.isArray(values) ? values : [])];
-const OPS = { damage: 'damage', block: 'block', poise: 'poiseDamage', draw: 'draw', heal: 'heal', cleanse: 'removeStatus', restoreSp: 'restoreStamina', restoreMp: 'restoreMana', move: 'moveEngagement' };
-const safeText = card => SubclassCardText(card.effects || [], card.keywords || []).replace(/Remove \{undefined\} ([\w-]+)/g, 'Remove $1');
-const spell = card => card.camp === 'spell' || card.tags?.some(t => ['camp:spell', 'source:spell', 'maneuver:casting'].includes(t)) || card.damageSchool && card.damageSchool !== 'physical';
-const title = word => word[0].toUpperCase() + word.slice(1);
-const statusOf = id => typeof id === 'string' && id.startsWith('status:') ? id.slice(7) : null;
-const matchesPreference = (effect, id) => statusOf(id) ? effect.op === 'applyStatus' && effect.status === statusOf(id) : effect.op === OPS[id];
 
-/** Dynamic UI choices come only from the existing scored status catalog. */
-export function focusedEffectOptions(scoring = defaultScoring) {
-  const labels = { poise: 'Poise damage', restoreSp: 'Restore stamina', restoreMp: 'Restore mana' };
-  return [...RIDER_EFFECTS.map(id => ({ id, label: labels[id] || title(id), kind: 'effect' })),
-    ...Object.keys(scoring.statuses || {}).sort().map(id => ({ id: `status:${id}`, label: scoring.statuses[id].label || title(id.replace(/([a-z])([A-Z])/g, '$1 $2')), kind: 'status' }))];
+const Op = Object.freeze(
+    {
+        damage: 'damage',
+        block: 'block',
+        poiseDamage: 'poiseDamage',
+        draw: 'draw',
+        heal: 'heal',
+        removeStatus: 'removeStatus',
+        restoreStamina: 'restoreStamina',
+        restoreMana: 'restoreMana',
+        moveEngagement: 'moveEngagement',
+        applyStatus: 'applyStatus',
+        grantCardCharge: 'grantCardCharge',
+    },
+);
+// The effect op each preferred rider id stands for.
+const RIDER_OPS = Object.freeze(
+    {
+        damage: Op.damage,
+        block: Op.block,
+        poise: Op.poiseDamage,
+        draw: Op.draw,
+        heal: Op.heal,
+        cleanse: Op.removeStatus,
+        restoreSp: Op.restoreStamina,
+        restoreMp: Op.restoreMana,
+        move: Op.moveEngagement,
+    },
+);
+const TagPrefix = Object.freeze(
+    {
+        status: 'status:',
+        school: 'school:',
+        maneuver: 'maneuver:',
+        upgradeKind: 'fx:',
+    },
+);
+const SPELL_TAGS = Object.freeze(
+    [
+        'camp:spell',
+        'source:spell',
+        'maneuver:casting',
+    ],
+);
+const Camp = Object.freeze(
+    {
+        spell: 'spell',
+        physical: 'physical',
+    },
+);
+const PHYSICAL_SCHOOL = 'physical';
+const CardType = Object.freeze(
+    {
+        attack: 'attack',
+        skill: 'skill',
+    },
+);
+const OptionKind = Object.freeze(
+    {
+        effect: 'effect',
+        status: 'status',
+    },
+);
+const SELF_TARGET = 'self';
+const DEFAULT_RARITY = 'common';
+const KEEP_SETTING = 'keep';
+const DEFAULT_SEED = 1;
+const DEFAULT_REROLL = 0;
+const SEED_SEPARATOR = '|';
+const RIDER_SEED_SEPARATOR = ':';
+const COST_MIN = 0;
+const COST_MAX = 3;
+const NO_COST = 0;
+const EFFECT_COUNT_MIN = 1;
+const EFFECT_COUNT_MAX = 4;
+const MIN_MULTIPLIER = 1;
+const DEFAULT_STACKS = 1;
+const DEFAULT_REPEAT = 1;
+const NO_SLOT = -1;
+const PRIMARY_SLOT = 0;
+const BASE_UPGRADE_COUNT = 0;
+const COST_SETTINGS = Object.freeze(
+    [
+        'sp',
+        'mp',
+    ],
+);
+const FIXED_COSTS = Object.freeze(
+    [
+        Object.freeze(
+            {
+                setting: 'sp',
+                costOf: StaminaCostOf,
+            },
+        ),
+        Object.freeze(
+            {
+                setting: 'mp',
+                costOf: card => card.manaCost ?? NO_COST,
+            },
+        ),
+    ],
+);
+const CEILING_OPS = Object.freeze(
+    [
+        Op.damage,
+        Op.block,
+    ],
+);
+const GATED_KEYWORDS = Object.freeze(
+    [
+        'retain',
+        'innate',
+    ],
+);
+// Stances that are a self status; the others only change the card's maneuver tag.
+const STATUS_STANCES = Object.freeze(
+    [
+        'counter',
+        'evade',
+        'prepared',
+    ],
+);
+const NON_MANEUVER_STANCES = Object.freeze(
+    [
+        'evade',
+        'prepared',
+    ],
+);
+const EVADE_STANCE = 'evade';
+const PROTECTED_OPS = Object.freeze(
+    [
+        Op.grantCardCharge,
+        Op.removeStatus,
+    ],
+);
+const SCALE_OPS = Object.freeze(
+    [
+        Op.damage,
+        Op.block,
+        Op.poiseDamage,
+        Op.heal,
+        Op.grantCardCharge,
+        Op.applyStatus,
+        Op.draw,
+        Op.restoreMana,
+        Op.restoreStamina,
+    ],
+);
+const CHARGE_SCALE_FIELDS = Object.freeze(
+    [
+        'damage',
+        'block',
+        'heal',
+        'break',
+        'buildup',
+        'manaDiscount',
+    ],
+);
+const FORMULA_FIELDS = Object.freeze(
+    [
+        'amount',
+        'stacks',
+        'damage',
+        'block',
+        'buildup',
+        'heal',
+        'break',
+    ],
+);
+const ScaleField = Object.freeze(
+    {
+        stacks: 'stacks',
+        amount: 'amount',
+    },
+);
+// A high rank and full costs stop the materializer dropping the requested rider.
+const RiderGeneration = Object.freeze(
+    {
+        rank: 5,
+        rarity: 'rare',
+        fallbackClass: 'colorless',
+        staminaCost: 3,
+        spellManaCost: 3,
+        martialManaCost: 0,
+    },
+);
+const TuneLimits = Object.freeze(
+    {
+        magnitudeMax: 240,
+        searchBudget: 320,
+        maxManaCost: 3,
+        candidateBiasScale: 3,
+    },
+);
+const PRIVATE_FIELD_PREFIX = '_';
+const SUBCLASS_ID_PREFIX = 'subclass.';
+const UPGRADE_NAME_SUFFIX = '+';
+const AUTO_NAME_FLAG = '_autoName';
+const ABORT_ERROR_NAME = 'AbortError';
+const UNDEFINED_REMOVE_PATTERN = /Remove \{undefined\} ([\w-]+)/g;
+const UNDEFINED_REMOVE_REPLACEMENT = 'Remove $1';
+const CAMEL_BOUNDARY = /([a-z])([A-Z])/g;
+const CAMEL_BOUNDARY_REPLACEMENT = '$1 $2';
+
+function cloneValue(value)
+{
+    return structuredClone(value);
 }
 
-function requestedMechanicGates(card, rank, scoring) {
-  const tier = EffectiveTier(rank, card.rarity, scoring), reasons = [];
-  for (const tag of card.tags || []) if (tag.startsWith('school:')) {
-    const school = tag.slice(7), minimum = ElementMinTier(school, scoring);
-    if (tier < minimum) reasons.push(`${title(school)} school requires effective tier ${minimum}; requested rank and rarity give tier ${tier}. Raise rank or rarity, or change the school.`);
-  }
-  for (const effect of [...(card.effects || []), ...(card.onTurnEndInHand || []), ...(card.effectVariants || []).flatMap(v => v.effects)]) {
-    const status = effect.op === 'applyStatus' ? effect.status : effect.op === 'grantCardCharge' ? effect.buildupStatus : null;
-    if (status && tier < StatusMinTier(status, scoring)) reasons.push(`${title(status)} requires effective tier ${StatusMinTier(status, scoring)}; requested rank and rarity give tier ${tier}.`);
-  }
-  if (card.magicShare > 0 && !HybridUnlocked(tier, scoring)) reasons.push(`Hybrid damage is unavailable at requested effective tier ${tier}.`);
-  return unique(reasons);
+function isFiniteNumber(value)
+{
+    return typeof value === 'number' && Number.isFinite(value);
 }
 
-export function focusedCardMetrics(card, { scoring = defaultScoring, faceOf } = {}) {
-  const face = faceOf ? faceOf(card) : CardDefinitionToScoreFace(card, { scoring });
-  const raw = ScoreCard(face, scoring).raw;
-  const cp = CombatPower(raw, card.rarity || 'common', scoring);
-  return { cp, rank: RankOf(cp, scoring), rarity: card.rarity || 'common', raw };
+function uniqueValues(values)
+{
+    const list = Array.isArray(values)
+        ? values
+        : [];
+    return [...new Set(list)];
 }
 
-export function focusedChanges(before, after) {
-  return [...new Set([...Object.keys(before), ...Object.keys(after)])]
-    .filter(key => !key.startsWith('_') && JSON.stringify(before[key]) !== JSON.stringify(after[key]))
-    .map(field => ({ field, before: clone(before[field]), after: clone(after[field]) }));
+// Seed parts read exactly as they would inside a template literal.
+function seedText(parts, separator)
+{
+    return parts.map(String).join(separator);
 }
 
-function settingsFor(entry, settings, metrics, scoring) {
-  const rank = Number.isInteger(settings.targetRank) ? settings.targetRank : metrics.rank;
-  const rarity = settings.targetRarity && settings.targetRarity !== 'keep' ? settings.targetRarity : entry.rarity || 'common';
-  const errors = [];
-  if (rank < 0 || rank > scoring.rank.maxRank) errors.push(`Rank ${rank} is outside 0..${scoring.rank.maxRank}.`);
-  if (!(rarity in scoring.rarity.discount)) errors.push(`Unknown rarity '${rarity}'.`);
-  for (const key of ['sp', 'mp']) if (settings[key] != null && (!Number.isInteger(settings[key]) || settings[key] < 0 || settings[key] > 3)) errors.push(`${key.toUpperCase()} must be an integer from 0 to 3.`);
-  if (settings.effectCount != null && (!Number.isInteger(settings.effectCount) || settings.effectCount < 1 || settings.effectCount > 4)) errors.push('Effect count must be from 1 to 4.');
-  if (settings.targetCp != null && !number(settings.targetCp)) errors.push('Combat Power must be a finite number.');
-  const band = errors.length ? { min: metrics.cp, max: metrics.cp } : RankBand(rank, scoring);
-  const rand = SeededRandom(`${settings.seed ?? 1}|${entry.id || entry.key}|${settings.reroll ?? 0}`);
-  // Rerolls explore a rank's real CP band; an explicit CP remains fixed.
-  const targetCp = number(settings.targetCp) ? settings.targetCp
-    : settings.reroll > 0 ? band.min + Math.floor(rand() * (band.max - band.min + 1))
-    : Number.isInteger(settings.targetRank) ? band.max : metrics.cp;
-  return { rank, rarity, band, targetCp, errors, rand };
+function titleCase(word)
+{
+    return word[0].toUpperCase() + word.slice(1);
 }
 
-/** Return actionable gate failures using the candidate's measured rank. */
-export function focusedCardConstraints(card, metrics, scoring = defaultScoring) {
-  card = ProjectCardMechanicalValues(card).card;
-  const tier = EffectiveTier(metrics.rank, card.rarity, scoring), errors = [];
-  const sp = Number(card.staminaCost ?? card.cost ?? 0), mp = Number(card.manaCost ?? 0);
-  if (!Number.isInteger(sp) || sp < 0 || sp > 3 || !Number.isInteger(mp) || mp < 0 || mp > 3) errors.push('Costs must be integers from 0 to 3.');
-  if (sp === 0 && mp === 0 && !ZeroCostUnlocked(tier, scoring)) errors.push(`Zero total cost is locked at tier ${tier}.`);
-  if (!spell(card) && mp > 0) errors.push('A martial card cannot gain a Mana cost.');
-  const upper = value => {
-    if (value === undefined) return 0;
-    const constant = constantFormulaValue(value);
-    if (number(constant)) return Math.max(0, constant);
-    // An authored explicit max is a proven bound. Unbounded actor-dependent
-    // formulas cannot be certified against a finite static tier ceiling.
-    return number(value?.max) ? Math.max(0, value.max) : Infinity;
-  };
-  const payloads = [[...(card.effects || []), ...(card.onTurnEndInHand || [])], ...(card.effectVariants || []).map(variant => [...variant.effects, ...(card.onTurnEndInHand || [])])];
-  for (const effects of payloads) {
-    const totals = { damage: 0, block: 0 };
-    for (const effect of effects) {
-      if (effect.op in totals) totals[effect.op] += upper(effect.amount) * (effect.op === 'damage' ? Math.max(1, effect.hits || 1) : 1) * Math.max(1, upper(effect.repeat ?? 1));
-      if (effect.op === 'grantCardCharge') for (const op of ['damage', 'block']) totals[op] += upper(effect[op]);
-      if (effect.op === 'applyStatus' && (!StatusUnlocked(effect.status, tier, scoring) || upper(effect.stacks ?? 1) > StatusStackCapAtTier(effect.status, tier, scoring))) errors.push(`${effect.status} or its stack count is locked at tier ${tier}.`);
-      if (effect.op === 'grantCardCharge' && effect.buildupStatus && upper(effect.buildup) > StatusStackCapAtTier(effect.buildupStatus, tier, scoring)) errors.push(`${effect.buildupStatus} charge exceeds its tier cap.`);
+function safeText(card)
+{
+    const text = SubclassCardText(card.effects || [], card.keywords || []);
+    return text.replace(UNDEFINED_REMOVE_PATTERN, UNDEFINED_REMOVE_REPLACEMENT);
+}
+
+function isSpellCard(card)
+{
+    if (card.camp === Camp.spell)
+    {
+        return true;
     }
-    for (const op of ['damage', 'block']) if (totals[op] > NumericCeilingAtTier(op, tier, scoring)) errors.push(`${op} exceeds the tier ${tier} ceiling${Number.isFinite(totals[op]) ? '' : ' (dynamic formula has no finite authored maximum)'}.`);
-  }
-  for (const tag of card.tags || []) if (tag.startsWith('school:') && !ElementUnlocked(tag.slice(7), tier, scoring)) errors.push(`${tag} is locked at tier ${tier}.`);
-  if (card.magicShare > 0 && !HybridUnlocked(tier, scoring)) errors.push(`Hybrid damage is locked at tier ${tier}.`);
-  for (const keyword of card.keywords || []) if (['retain', 'innate'].includes(keyword) && !UpgradeKindUnlocked(`fx:${keyword}`, tier, scoring)) errors.push(`${keyword} is locked at tier ${tier}.`);
-  return unique(errors);
+    if (card.tags?.some(tag => SPELL_TAGS.includes(tag)))
+    {
+        return true;
+    }
+    return card.damageSchool && card.damageSchool !== PHYSICAL_SCHOOL;
 }
 
-function rider(card, id, seed, scoring) {
-  // Generate the existing portable rider, then compose it with this card's
-  // authored primary. High rank prevents the materializer dropping a rider.
-  const generated = GenerateCard({ rank: Math.min(5, scoring.rank.maxRank), rarity: 'rare', cls: card.class || 'colorless', camp: spell(card) ? 'spell' : 'physical', type: card.type === 'attack' ? 'attack' : 'skill', seed, riders: [id], sp: 3, mp: spell(card) ? 3 : 0 }, { scoring, applyNaming: false });
-  return generated.effects.find((effect, index) => index > 0 && matchesPreference(effect, id));
+function statusOf(id)
+{
+    const isStatusId = typeof id === 'string' && id.startsWith(TagPrefix.status);
+    return isStatusId
+        ? id.slice(TagPrefix.status.length)
+        : null;
 }
 
-function preferredShape(card, settings, context, scoring, errors, warnings) {
-  const effects = unique(settings.preferredEffects), stances = unique(settings.preferredStances);
-  const requestedTier = EffectiveTier(context.rank, context.rarity, scoring);
-  const eligible = [];
-  for (const id of effects) {
+function matchesPreference(effect, id)
+{
     const status = statusOf(id);
-    if (!RIDER_EFFECTS.includes(id) && !(status && Object.hasOwn(scoring.statuses || {}, status))) errors.push(`Unsupported preferred effect '${id}'.`);
-    else if (status && !StatusUnlocked(status, requestedTier, scoring)) warnings.push(`${title(status)} requires effective tier ${StatusMinTier(status, scoring)}; requested rank and rarity give tier ${requestedTier}. Excluded from this reroll's palette.`);
-    else eligible.push(id);
-  }
-  if (effects.length && !eligible.length && !errors.length) errors.push('No preferred effect is unlocked at the requested tier.');
-  for (const id of stances) if (!GENERATOR_STANCES.includes(id)) errors.push(`Unsupported preferred stance '${id}'.`);
-  if (errors.length) return false;
-  const originalCount = card.effects.length, targetCount = settings.effectCount ?? originalCount;
-  const countChanged = targetCount !== originalCount;
-  let changed = false;
-  if (targetCount < card.effects.length) { card.effects = card.effects.slice(0, targetCount); changed = true; }
-  const reserved = (effect, index) => index === 0 || !countChanged && (effect.if || ['grantCardCharge', 'removeStatus'].includes(effect.op));
-  const stancePool = stances.filter(stance => !['counter', 'evade', 'prepared'].includes(stance)
-    || StatusUnlocked(stance, requestedTier, scoring) && (card.effects.some(e => e.op === 'applyStatus' && e.status === stance && e.target === 'self')
-      || card.effects.length < targetCount || card.effects.some((effect, index) => !reserved(effect, index))));
-  const selectedStances = stancePool.length ? [stancePool[Math.floor(context.rand() * stancePool.length)]] : [];
-  if (stances.length && !stancePool.length) warnings.push('No preferred stance fits the current tier and protected effect slots; the current form is preserved.');
-  else if (stances.length > 1) warnings.push(`This reroll selected ${selectedStances[0]} from ${stances.length} preferred stance options.`);
-  const used = new Set();
-  const nextSlot = () => {
-    const index = card.effects.findIndex((effect, i) => !reserved(effect, i) && !used.has(i) && !selectedStances.includes(effect.status));
-    return index >= 0 ? index : card.effects.length < targetCount ? card.effects.length : -1;
-  };
-  function place(effect, index) {
-    if (!effect) { errors.push('The requested rider could not be materialized with existing mechanics.'); return; }
-    card.effects[index] = clone(effect); used.add(index); changed = true;
-  }
-  for (const stance of selectedStances) if (['counter', 'evade', 'prepared'].includes(stance) && !card.effects.some(e => e.op === 'applyStatus' && e.status === stance && e.target === 'self')) {
-    const index = nextSlot();
-    if (index < 0) errors.push('Effect count leaves no secondary slot for the requested stance.');
-    else place({ op: 'applyStatus', target: 'self', status: stance, stacks: 1 }, index);
-  }
-  const palette = eligible.filter(id => !card.effects.some((effect, i) => reserved(effect, i) && matchesPreference(effect, id)));
-  let selected = 0;
-  while (palette.length) {
-    const index = nextSlot(); if (index < 0) break;
-    const id = palette.splice(Math.floor(context.rand() * palette.length), 1)[0];
-    const effect = rider(card, id, `${settings.seed ?? 1}:${settings.reroll ?? 0}:${id}`, scoring);
-    if (effect?.op === 'applyStatus') effect.stacks = Math.min(effect.stacks, StatusStackCapAtTier(effect.status, requestedTier, scoring));
-    place(effect, index); selected++;
-  }
-  if (eligible.length && selected < eligible.length) warnings.push(`Used ${selected} of ${eligible.length} preferred effect options; the remaining options stay in the reroll palette. Primary and unchanged signature slots are preserved.`);
-  if (selectedStances.length) {
-    const maneuver = selectedStances.find(s => !['evade', 'prepared'].includes(s));
-    if (maneuver) { card.tags = [...(card.tags || []).filter(t => !t.startsWith('maneuver:')), `maneuver:${maneuver}`]; changed = true; }
-    if (selectedStances.includes('evade')) { card.stanceTrigger = { stance: 'evade' }; changed = true; }
-    else if (card.stanceTrigger?.stance === 'evade') { delete card.stanceTrigger; changed = true; }
-  }
-  const pool = RIDER_EFFECTS.filter(id => !card.effects.some(e => e.op === OPS[id]));
-  while (card.effects.length < targetCount && pool.length) {
-    const id = pool.splice(Math.floor(context.rand() * pool.length), 1)[0];
-    place(rider(card, id, `${settings.seed ?? 1}:${settings.reroll ?? 0}:${id}`, scoring), card.effects.length);
-  }
-  return changed;
+    return status
+        ? effect.op === Op.applyStatus && effect.status === status
+        : effect.op === RIDER_OPS[id];
 }
 
-function scaleChoice(card) {
-  // Keep the entire payload/condition; tune one existing numeric field.
-  for (const op of ['damage', 'block', 'poiseDamage', 'heal', 'grantCardCharge', 'applyStatus', 'draw', 'restoreMana', 'restoreStamina']) {
-    const index = card.effects.findIndex(e => e.op === op && (number(e.amount) || number(e.stacks) || op === 'grantCardCharge'));
-    if (index < 0) continue;
-    const effect = card.effects[index];
-    const field = op === 'grantCardCharge' ? ['damage', 'block', 'heal', 'break', 'buildup', 'manaDiscount'].find(k => number(effect[k])) : op === 'applyStatus' ? 'stacks' : 'amount';
-    if (field) return { index, field };
-  }
-  return null;
+function schoolOf(tag)
+{
+    return tag.slice(TagPrefix.school.length);
 }
 
-/** Both entry points share preparation, candidate order, and final reports. */
-export function rebalanceCard(original, settings = {}, options = {}) {
-  const flow = rebalanceCardFlow(original, settings, options);
-  let step = flow.next();
-  while (!step.done) step = flow.next(TuneCardToTarget(step.value.card, step.value.options));
-  return step.value;
+function isRequestedRarity(rarity)
+{
+    return rarity && rarity !== KEEP_SETTING;
 }
 
-export async function rebalanceCardAsync(original, settings = {}, options = {}) {
-  if (options.signal?.aborted || options.shouldCancel?.()) { const error = new Error('Rebalance cancelled'); error.name = 'AbortError'; throw error; }
-  const flow = rebalanceCardFlow(original, settings, options);
-  let step = flow.next();
-  while (!step.done) step = flow.next(await TuneCardToTargetAsync(step.value.card, step.value.options, options));
-  return step.value;
+function scoreFace(
+    card,
+    scoring,
+    faceOf,
+)
+{
+    return faceOf
+        ? faceOf(card)
+        : CardDefinitionToScoreFace(card, { scoring });
 }
 
-function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring, faceOf } = {}) {
-  const before = focusedCardMetrics(original, { scoring, faceOf }), context = settingsFor(original, settings, before, scoring);
-  const errors = context.errors, warnings = [], base = clone(original);
-  const requested = Number.isInteger(settings.targetRank) || settings.targetRarity && settings.targetRarity !== 'keep' || settings.targetCp != null || settings.effectCount != null || settings.sp != null || settings.mp != null || settings.preferredEffects?.length || settings.preferredStances?.length || settings.reroll > 0;
-  let card = base;
-  if (!errors.length && requested) {
-    base.rarity = context.rarity;
-    const shapeChanged = preferredShape(base, settings, context, scoring, errors, warnings);
-    // Structural school/status gates cannot be solved by changing numbers or
-    // costs. Stop before hundreds of combat previews for an impossible tier.
-    errors.push(...requestedMechanicGates(base, context.rank, scoring));
-    if (!errors.length) {
-      const scaleField = scaleChoice(base);
-      const tuned = yield { card: base, options: { targetRank: context.rank, targetRarity: context.rarity, targetCp: context.targetCp, fixedSp: settings.sp, fixedMp: settings.mp,
-        scoring, faceOf: c => faceOf ? faceOf(c) : CardDefinitionToScoreFace(c, { scoring }), scaleField, magnitudeMax: 240, searchBudget: 320, maxManaCost: 3, coarseCostSearch: true,
-        candidateBias: settings.reroll > 0 ? c => SeededRandom(`${settings.seed ?? 1}|${settings.reroll}|${JSON.stringify(c.effects)}|${c.staminaCost}|${c.manaCost}`)() * 3 : null,
-        allowExtraEffects: false, allowHpDrawback: false,
-        searchAllowed: c => !focusedCardConstraints(c, { rank: context.rank }, scoring).length,
-        candidateAllowed: (c, score) => !focusedCardConstraints(c, { rank: score.rank }, scoring).length } };
-      card = tuned.card;
-      if (!tuned.legalCandidate) errors.push('No legal candidate satisfies the fixed shape and cost constraints.');
-      if (shapeChanged) {
-        try { card.textTemplate = safeText(card); delete card.faceTemplate; }
-        catch { errors.push('This card has an authored effect whose text cannot be safely regenerated.'); }
-      }
-      if (original.id?.startsWith('subclass.')) card = RefreshSubclassCard(card, { scoring, rebuildText: true });
-      else if (original.upgrade?.effects && !shapeChanged) {
-        // Keep authored upgrade deltas aligned when only a base number changes.
-        card.upgrade = clone(original.upgrade);
-        for (let i = 0; i < (original.effects || []).length; i++) {
-          if (card.upgrade.effects[i]?.op !== original.effects[i].op) continue;
-          for (const [key, value] of Object.entries(card.effects[i] || {})) if (number(value) && number(original.effects[i][key]) && number(card.upgrade.effects[i][key])) card.upgrade.effects[i][key] += value - original.effects[i][key];
-        }
-      } else if (original.upgrade?.effects && shapeChanged) warnings.push('Authored upgrade effects were preserved; review them after changing the effect layout.');
+function outsideCostRange(value)
+{
+    return !Number.isInteger(value) || value < COST_MIN || value > COST_MAX;
+}
+
+function outsideEffectCountRange(value)
+{
+    return !Number.isInteger(value) || value < EFFECT_COUNT_MIN || value > EFFECT_COUNT_MAX;
+}
+
+function hasSelfStatus(card, status)
+{
+    return card.effects.some(effect =>
+        effect.op === Op.applyStatus && effect.status === status && effect.target === SELF_TARGET
+    );
+}
+
+function measuredRankText(metrics, context)
+{
+    return StudioText(
+        'rebalance.report.measuredRank',
+        {
+            measured: metrics.rank,
+            requested: context.rank,
+        },
+    );
+}
+
+function measuredCpText(metrics, settings)
+{
+    return StudioText(
+        'rebalance.report.measuredCp',
+        {
+            measured: metrics.cp,
+            requested: settings.targetCp,
+        },
+    );
+}
+
+function effectOption(id, labels)
+{
+    return {
+        id,
+        label: labels[id] || titleCase(id),
+        kind: OptionKind.effect,
+    };
+}
+
+function statusOption(id, scoring)
+{
+    const spacedId = id.replace(CAMEL_BOUNDARY, CAMEL_BOUNDARY_REPLACEMENT);
+    return {
+        id: `${TagPrefix.status}${id}`,
+        label: scoring.statuses[id].label || titleCase(spacedId),
+        kind: OptionKind.status,
+    };
+}
+
+// The status a gate checks for this effect, or null when it applies none.
+function gatedStatusOf(effect)
+{
+    if (effect.op === Op.applyStatus)
+    {
+        return effect.status;
     }
-  }
-  if ((card.effects || []).some(effect => ['amount', 'stacks', 'damage', 'block', 'buildup', 'heal', 'break'].some(field => effect[field] && typeof effect[field] === 'object'))) warnings.push('CP uses the authoring projection; state-dependent formula values still depend on combat context.');
-  if (settings.generateNames && !errors.length) {
-    card.name = CardName(faceOf ? faceOf(card) : CardDefinitionToScoreFace(card, { scoring }), 0, scoring); card._autoName = true;
-    if (card.upgrade?.name) card.upgrade.name = `${card.name}+`;
-  } else card.name = original.name;
-  const metrics = focusedCardMetrics(card, { scoring, faceOf });
-  errors.push(...focusedCardConstraints(card, metrics, scoring));
-  if (metrics.rank !== context.rank) errors.push(`Measured Rank ${metrics.rank}; requested Rank ${context.rank}.`);
-  if (number(settings.targetCp) && metrics.cp !== settings.targetCp) errors.push(`Measured CP ${metrics.cp}; requested CP ${settings.targetCp}.`);
-  if (settings.effectCount != null && card.effects?.length !== settings.effectCount) errors.push(`Measured ${card.effects?.length || 0} effects; requested ${settings.effectCount}.`);
-  for (const [setting, field] of [['sp', 'staminaCost'], ['mp', 'manaCost']]) if (settings[setting] != null && Number(card[field] ?? (setting === 'sp' ? card.cost : 0)) !== settings[setting]) errors.push(`${setting.toUpperCase()} differs from the fixed requested cost.`);
-  if (metrics.cp !== context.targetCp && !number(settings.targetCp)) warnings.push(`Closest measured CP is ${metrics.cp}; search target was ${context.targetCp}.`);
-  if (errors.length) errors.push(...requestedMechanicGates(card, context.rank, scoring));
-  return { card, metrics, changes: focusedChanges(original, card), warnings, feasible: !errors.length, constraintErrors: unique(errors) };
+    if (effect.op === Op.grantCardCharge)
+    {
+        return effect.buildupStatus;
+    }
+    return null;
 }
 
-export function rebalanceItem(original, settings = {}, { scoring = defaultScoring, rules = {} } = {}) {
-  const before = ScoreGeneratedItem(original, scoring, rules);
-  const context = settingsFor(original, settings, { cp: before.cp, rank: before.rank }, scoring), errors = context.errors, warnings = [];
-  let item = clone(original);
-  if (!errors.length && (settings.targetRank !== 'keep' && Number.isInteger(settings.targetRank) || settings.targetRarity && settings.targetRarity !== 'keep' || number(settings.targetCp) || settings.reroll > 0)) {
-    item = TuneItemToTarget(original, { targetRank: context.rank, targetRarity: context.rarity, targetCp: context.targetCp, applyNaming: !!settings.generateNames, scoring, rules }).entry;
-  }
-  if (!settings.generateNames) {
+function gatedEffects(card)
+{
+    const variantEffects = (card.effectVariants || []).flatMap(variant => variant.effects);
+    return [
+        ...(card.effects || []),
+        ...(card.onTurnEndInHand || []),
+        ...variantEffects,
+    ];
+}
+
+function schoolGates(
+    card,
+    tier,
+    scoring,
+)
+{
+    const reasons = [];
+    const schools = (card.tags || []).filter(tag => tag.startsWith(TagPrefix.school)).map(schoolOf);
+    for (const school of schools)
+    {
+        const minimum = ElementMinTier(school, scoring);
+        const locked = tier < minimum;
+        if (!locked)
+        {
+            continue;
+        }
+        reasons.push(StudioText(
+            'rebalance.gates.school',
+            {
+                school: titleCase(school),
+                minimum,
+                tier,
+            },
+        ));
+    }
+    return reasons;
+}
+
+function statusGates(
+    card,
+    tier,
+    scoring,
+)
+{
+    const reasons = [];
+    for (const effect of gatedEffects(card))
+    {
+        const status = gatedStatusOf(effect);
+        const locked = status && tier < StatusMinTier(status, scoring);
+        if (!locked)
+        {
+            continue;
+        }
+        reasons.push(StudioText(
+            'rebalance.gates.status',
+            {
+                status: titleCase(status),
+                minimum: StatusMinTier(status, scoring),
+                tier,
+            },
+        ));
+    }
+    return reasons;
+}
+
+function requestedMechanicGates(
+    card,
+    rank,
+    scoring,
+)
+{
+    const tier = EffectiveTier(
+        rank,
+        card.rarity,
+        scoring,
+    );
+    const reasons = [
+        ...schoolGates(
+            card,
+            tier,
+            scoring,
+        ),
+        ...statusGates(
+            card,
+            tier,
+            scoring,
+        ),
+    ];
+    if (card.magicShare > 0 && !HybridUnlocked(tier, scoring))
+    {
+        reasons.push(StudioText('rebalance.gates.hybrid', { tier }));
+    }
+    return uniqueValues(reasons);
+}
+
+function settingErrors(
+    settings,
+    rank,
+    rarity,
+    scoring,
+)
+{
+    const errors = [];
+    if (rank < 0 || rank > scoring.rank.maxRank)
+    {
+        errors.push(StudioText(
+            'rebalance.settings.rankRange',
+            {
+                rank,
+                maxRank: scoring.rank.maxRank,
+            },
+        ));
+    }
+    if (!(rarity in scoring.rarity.discount))
+    {
+        errors.push(StudioText('rebalance.settings.unknownRarity', { rarity }));
+    }
+    for (const key of COST_SETTINGS)
+    {
+        if (settings[key] != null && outsideCostRange(settings[key]))
+        {
+            errors.push(StudioText('rebalance.settings.costRange', { cost: key.toUpperCase() }));
+        }
+    }
+    if (settings.effectCount != null && outsideEffectCountRange(settings.effectCount))
+    {
+        errors.push(StudioText('rebalance.settings.effectCountRange'));
+    }
+    if (settings.targetCp != null && !isFiniteNumber(settings.targetCp))
+    {
+        errors.push(StudioText('rebalance.settings.cpNotFinite'));
+    }
+    return errors;
+}
+
+// Rerolls explore a rank's real CP band; an explicit CP remains fixed.
+function targetCpFor(
+    settings,
+    band,
+    random,
+    metrics,
+)
+{
+    if (isFiniteNumber(settings.targetCp))
+    {
+        return settings.targetCp;
+    }
+    if (settings.reroll > 0)
+    {
+        return band.min + Math.floor(random() * (band.max - band.min + 1));
+    }
+    if (Number.isInteger(settings.targetRank))
+    {
+        return band.max;
+    }
+    return metrics.cp;
+}
+
+function entryRandom(entry, settings)
+{
+    const seedParts = [
+        settings.seed ?? DEFAULT_SEED,
+        entry.id || entry.key,
+        settings.reroll ?? DEFAULT_REROLL,
+    ];
+    return SeededRandom(seedText(seedParts, SEED_SEPARATOR));
+}
+
+function settingsFor(
+    entry,
+    settings,
+    metrics,
+    scoring,
+)
+{
+    const rank = Number.isInteger(settings.targetRank)
+        ? settings.targetRank
+        : metrics.rank;
+    const rarity = isRequestedRarity(settings.targetRarity)
+        ? settings.targetRarity
+        : entry.rarity || DEFAULT_RARITY;
+    const errors = settingErrors(
+        settings,
+        rank,
+        rarity,
+        scoring,
+    );
+    const band = errors.length
+        ? { min: metrics.cp, max: metrics.cp }
+        : RankBand(rank, scoring);
+    const random = entryRandom(entry, settings);
+    const targetCp = targetCpFor(
+        settings,
+        band,
+        random,
+        metrics,
+    );
+    return {
+        rank,
+        rarity,
+        band,
+        targetCp,
+        errors,
+        rand: random,
+    };
+}
+
+function costErrors(
+    card,
+    tier,
+    scoring,
+)
+{
+    const errors = [];
+    const staminaCost = Number(StaminaCostOf(card) ?? NO_COST);
+    const manaCost = Number(card.manaCost ?? NO_COST);
+    if (outsideCostRange(staminaCost) || outsideCostRange(manaCost))
+    {
+        errors.push(StudioText('rebalance.constraints.costs'));
+    }
+    const zeroCost = staminaCost === NO_COST && manaCost === NO_COST;
+    if (zeroCost && !ZeroCostUnlocked(tier, scoring))
+    {
+        errors.push(StudioText('rebalance.constraints.zeroCost', { tier }));
+    }
+    if (!isSpellCard(card) && manaCost > NO_COST)
+    {
+        errors.push(StudioText('rebalance.constraints.martialMana'));
+    }
+    return errors;
+}
+
+// A proven upper bound for an authored value: a constant, an explicit max, or Infinity.
+// Actor-dependent formulas cannot be certified against a static tier ceiling.
+function upperBound(value)
+{
+    if (value === undefined)
+    {
+        return 0;
+    }
+    const constant = constantFormulaValue(value);
+    if (isFiniteNumber(constant))
+    {
+        return Math.max(0, constant);
+    }
+    return isFiniteNumber(value?.max)
+        ? Math.max(0, value.max)
+        : Infinity;
+}
+
+function payloadsOf(card)
+{
+    const endOfTurn = card.onTurnEndInHand || [];
+    const variantPayloads = (card.effectVariants || []).map(variant => [
+        ...variant.effects,
+        ...endOfTurn,
+    ]);
+    return [
+        [
+            ...(card.effects || []),
+            ...endOfTurn,
+        ],
+        ...variantPayloads,
+    ];
+}
+
+function hitsOf(effect)
+{
+    return effect.op === Op.damage
+        ? Math.max(MIN_MULTIPLIER, effect.hits || MIN_MULTIPLIER)
+        : MIN_MULTIPLIER;
+}
+
+function addEffectTotals(totals, effect)
+{
+    if (effect.op in totals)
+    {
+        const repeat = Math.max(MIN_MULTIPLIER, upperBound(effect.repeat ?? DEFAULT_REPEAT));
+        totals[effect.op] += upperBound(effect.amount) * hitsOf(effect) * repeat;
+    }
+    if (effect.op !== Op.grantCardCharge)
+    {
+        return;
+    }
+    for (const op of CEILING_OPS)
+    {
+        totals[op] += upperBound(effect[op]);
+    }
+}
+
+function statusLocked(
+    effect,
+    tier,
+    scoring,
+)
+{
+    if (effect.op !== Op.applyStatus)
+    {
+        return false;
+    }
+    if (
+        !StatusUnlocked(
+            effect.status,
+            tier,
+            scoring,
+        )
+    )
+    {
+        return true;
+    }
+    const stackCap = StatusStackCapAtTier(
+        effect.status,
+        tier,
+        scoring,
+    );
+    return upperBound(effect.stacks ?? DEFAULT_STACKS) > stackCap;
+}
+
+function chargeOverCap(
+    effect,
+    tier,
+    scoring,
+)
+{
+    if (effect.op !== Op.grantCardCharge || !effect.buildupStatus)
+    {
+        return false;
+    }
+    const stackCap = StatusStackCapAtTier(
+        effect.buildupStatus,
+        tier,
+        scoring,
+    );
+    return upperBound(effect.buildup) > stackCap;
+}
+
+function effectGateErrors(
+    effect,
+    tier,
+    scoring,
+)
+{
+    const errors = [];
+    if (
+        statusLocked(
+            effect,
+            tier,
+            scoring,
+        )
+    )
+    {
+        errors.push(StudioText(
+            'rebalance.constraints.statusLocked',
+            {
+                status: effect.status,
+                tier,
+            },
+        ));
+    }
+    if (
+        chargeOverCap(
+            effect,
+            tier,
+            scoring,
+        )
+    )
+    {
+        errors.push(StudioText(
+            'rebalance.constraints.chargeCap',
+            { status: effect.buildupStatus },
+        ));
+    }
+    return errors;
+}
+
+function ceilingErrors(
+    totals,
+    tier,
+    scoring,
+)
+{
+    const errors = [];
+    for (const op of CEILING_OPS)
+    {
+        const ceiling = NumericCeilingAtTier(
+            op,
+            tier,
+            scoring,
+        );
+        const overCeiling = totals[op] > ceiling;
+        if (!overCeiling)
+        {
+            continue;
+        }
+        const dynamic = Number.isFinite(totals[op])
+            ? ''
+            : StudioText('rebalance.constraints.ceilingDynamic');
+        errors.push(StudioText(
+            'rebalance.constraints.ceiling',
+            {
+                op,
+                tier,
+                dynamic,
+            },
+        ));
+    }
+    return errors;
+}
+
+function payloadErrors(
+    effects,
+    tier,
+    scoring,
+)
+{
+    const errors = [];
+    const totals = {
+        damage: 0,
+        block: 0,
+    };
+    for (const effect of effects)
+    {
+        addEffectTotals(totals, effect);
+        errors.push(...effectGateErrors(
+            effect,
+            tier,
+            scoring,
+        ));
+    }
+    errors.push(...ceilingErrors(
+        totals,
+        tier,
+        scoring,
+    ));
+    return errors;
+}
+
+function allPayloadErrors(
+    card,
+    tier,
+    scoring,
+)
+{
+    return payloadsOf(card).flatMap(effects =>
+        payloadErrors(
+            effects,
+            tier,
+            scoring,
+        )
+    );
+}
+
+function lockedText(name, tier)
+{
+    return StudioText(
+        'rebalance.constraints.locked',
+        {
+            name,
+            tier,
+        },
+    );
+}
+
+function schoolTagErrors(
+    card,
+    tier,
+    scoring,
+)
+{
+    return (card.tags || [])
+        .filter(tag =>
+            tag.startsWith(TagPrefix.school) && !ElementUnlocked(
+                schoolOf(tag),
+                tier,
+                scoring,
+            )
+        )
+        .map(tag => lockedText(tag, tier));
+}
+
+function hybridErrors(
+    card,
+    tier,
+    scoring,
+)
+{
+    return card.magicShare > 0 && !HybridUnlocked(tier, scoring)
+        ? [StudioText('rebalance.constraints.hybridLocked', { tier })]
+        : [];
+}
+
+function keywordErrors(
+    card,
+    tier,
+    scoring,
+)
+{
+    return (card.keywords || [])
+        .filter(keyword =>
+            GATED_KEYWORDS.includes(keyword) && !UpgradeKindUnlocked(
+                `${TagPrefix.upgradeKind}${keyword}`,
+                tier,
+                scoring,
+            )
+        )
+        .map(keyword => lockedText(keyword, tier));
+}
+
+function preferredRider(
+    card,
+    id,
+    seed,
+    scoring,
+)
+{
+    // Generate the portable rider, then compose it with this card's authored primary.
+    const spellCard = isSpellCard(card);
+    const request = {
+        rank: Math.min(RiderGeneration.rank, scoring.rank.maxRank),
+        rarity: RiderGeneration.rarity,
+        cls: card.class || RiderGeneration.fallbackClass,
+        camp: spellCard
+            ? Camp.spell
+            : Camp.physical,
+        type: card.type === CardType.attack
+            ? CardType.attack
+            : CardType.skill,
+        seed,
+        riders: [id],
+        sp: RiderGeneration.staminaCost,
+        mp: spellCard
+            ? RiderGeneration.spellManaCost
+            : RiderGeneration.martialManaCost,
+    };
+    const generated = GenerateCard(request, { scoring, applyNaming: false });
+    return generated.effects.find((effect, index) =>
+        index > PRIMARY_SLOT && matchesPreference(effect, id)
+    );
+}
+
+function riderSeed(settings, id)
+{
+    const parts = [
+        settings.seed ?? DEFAULT_SEED,
+        settings.reroll ?? DEFAULT_REROLL,
+        id,
+    ];
+    return seedText(parts, RIDER_SEED_SEPARATOR);
+}
+
+function preferredEffectProblem(
+    id,
+    requestedTier,
+    scoring,
+)
+{
+    const status = statusOf(id);
+    const knownStatus = status && Object.hasOwn(scoring.statuses || {}, status);
+    if (!RIDER_EFFECTS.includes(id) && !knownStatus)
+    {
+        return { error: StudioText('rebalance.shape.unsupportedEffect', { id }) };
+    }
+    if (
+        status && !StatusUnlocked(
+            status,
+            requestedTier,
+            scoring,
+        )
+    )
+    {
+        const tokens = {
+            status: titleCase(status),
+            minimum: StatusMinTier(status, scoring),
+            tier: requestedTier,
+        };
+        return { warning: StudioText('rebalance.shape.excludedStatus', tokens) };
+    }
+    return null;
+}
+
+function eligibleEffects(effects, shape)
+{
+    const eligible = [];
+    for (const id of effects)
+    {
+        const problem = preferredEffectProblem(
+            id,
+            shape.requestedTier,
+            shape.scoring,
+        );
+        if (problem?.error)
+        {
+            shape.errors.push(problem.error);
+            continue;
+        }
+        if (problem?.warning)
+        {
+            shape.warnings.push(problem.warning);
+            continue;
+        }
+        eligible.push(id);
+    }
+    if (effects.length && !eligible.length && !shape.errors.length)
+    {
+        shape.errors.push(StudioText('rebalance.shape.noUnlockedEffect'));
+    }
+    return eligible;
+}
+
+function checkStances(stances, errors)
+{
+    for (const id of stances)
+    {
+        if (!GENERATOR_STANCES.includes(id))
+        {
+            errors.push(StudioText('rebalance.shape.unsupportedStance', { id }));
+        }
+    }
+}
+
+// The primary slot, and unchanged conditional or protected slots, keep their effect.
+function isReserved(
+    shape,
+    effect,
+    index,
+)
+{
+    if (index === PRIMARY_SLOT)
+    {
+        return true;
+    }
+    return !shape.countChanged && (effect.if || PROTECTED_OPS.includes(effect.op));
+}
+
+function hasFreeSlot(shape)
+{
+    const card = shape.card;
+    if (card.effects.length < shape.targetCount)
+    {
+        return true;
+    }
+    return card.effects.some((effect, index) =>
+        !isReserved(
+            shape,
+            effect,
+            index,
+        )
+    );
+}
+
+function stanceFits(shape, stance)
+{
+    if (!STATUS_STANCES.includes(stance))
+    {
+        return true;
+    }
+    const unlocked = StatusUnlocked(
+        stance,
+        shape.requestedTier,
+        shape.scoring,
+    );
+    return unlocked && (hasSelfStatus(shape.card, stance) || hasFreeSlot(shape));
+}
+
+function pickRandom(list, random)
+{
+    return list[Math.floor(random() * list.length)];
+}
+
+function takeRandom(list, random)
+{
+    return list.splice(Math.floor(random() * list.length), 1)[0];
+}
+
+function selectStances(
+    stances,
+    shape,
+    random,
+)
+{
+    const stancePool = stances.filter(stance => stanceFits(shape, stance));
+    const selected = stancePool.length
+        ? [pickRandom(stancePool, random)]
+        : [];
+    if (stances.length && !stancePool.length)
+    {
+        shape.warnings.push(StudioText('rebalance.shape.noStanceFits'));
+    }
+    else if (stances.length > 1)
+    {
+        shape.warnings.push(StudioText(
+            'rebalance.shape.stanceSelected',
+            {
+                stance: selected[0],
+                count: stances.length,
+            },
+        ));
+    }
+    return selected;
+}
+
+function nextSlot(shape)
+{
+    const card = shape.card;
+    const index = card.effects.findIndex((effect, slot) =>
+        !isReserved(
+            shape,
+            effect,
+            slot,
+        )
+        && !shape.used.has(slot)
+        && !shape.selectedStances.includes(effect.status)
+    );
+    if (index >= 0)
+    {
+        return index;
+    }
+    return card.effects.length < shape.targetCount
+        ? card.effects.length
+        : NO_SLOT;
+}
+
+function placeEffect(
+    shape,
+    effect,
+    index,
+)
+{
+    if (!effect)
+    {
+        shape.errors.push(StudioText('rebalance.shape.riderFailed'));
+        return;
+    }
+    shape.card.effects[index] = cloneValue(effect);
+    shape.used.add(index);
+    shape.changed = true;
+}
+
+function stanceEffect(stance)
+{
+    return {
+        op: Op.applyStatus,
+        target: SELF_TARGET,
+        status: stance,
+        stacks: DEFAULT_STACKS,
+    };
+}
+
+function placeStances(shape)
+{
+    for (const stance of shape.selectedStances)
+    {
+        if (!STATUS_STANCES.includes(stance) || hasSelfStatus(shape.card, stance))
+        {
+            continue;
+        }
+        const index = nextSlot(shape);
+        if (index < 0)
+        {
+            shape.errors.push(StudioText('rebalance.shape.noStanceSlot'));
+            continue;
+        }
+        placeEffect(
+            shape,
+            stanceEffect(stance),
+            index,
+        );
+    }
+}
+
+function cappedRider(shape, id)
+{
+    const effect = preferredRider(
+        shape.card,
+        id,
+        riderSeed(shape.settings, id),
+        shape.scoring,
+    );
+    if (effect?.op !== Op.applyStatus)
+    {
+        return effect;
+    }
+    const stackCap = StatusStackCapAtTier(
+        effect.status,
+        shape.requestedTier,
+        shape.scoring,
+    );
+    effect.stacks = Math.min(effect.stacks, stackCap);
+    return effect;
+}
+
+function placePreferredEffects(shape, eligible)
+{
+    const palette = eligible.filter(id =>
+        !shape.card.effects.some((effect, index) =>
+            isReserved(
+                shape,
+                effect,
+                index,
+            ) && matchesPreference(effect, id)
+        )
+    );
+    let selected = 0;
+    while (palette.length)
+    {
+        const index = nextSlot(shape);
+        if (index < 0)
+        {
+            break;
+        }
+        const id = takeRandom(palette, shape.random);
+        placeEffect(
+            shape,
+            cappedRider(shape, id),
+            index,
+        );
+        selected++;
+    }
+    if (!eligible.length || selected >= eligible.length)
+    {
+        return;
+    }
+    shape.warnings.push(StudioText(
+        'rebalance.shape.effectsUsed',
+        {
+            selected,
+            count: eligible.length,
+        },
+    ));
+}
+
+function applyStanceTags(shape)
+{
+    const card = shape.card;
+    const maneuver = shape.selectedStances.find(stance => !NON_MANEUVER_STANCES.includes(stance));
+    if (maneuver)
+    {
+        const otherTags = (card.tags || []).filter(tag => !tag.startsWith(TagPrefix.maneuver));
+        card.tags = [
+            ...otherTags,
+            `${TagPrefix.maneuver}${maneuver}`,
+        ];
+        shape.changed = true;
+    }
+    if (shape.selectedStances.includes(EVADE_STANCE))
+    {
+        card.stanceTrigger = { stance: EVADE_STANCE };
+        shape.changed = true;
+    }
+    else if (card.stanceTrigger?.stance === EVADE_STANCE)
+    {
+        delete card.stanceTrigger;
+        shape.changed = true;
+    }
+}
+
+function fillEffectCount(shape)
+{
+    const card = shape.card;
+    const pool = RIDER_EFFECTS.filter(id =>
+        !card.effects.some(effect => effect.op === RIDER_OPS[id])
+    );
+    while (card.effects.length < shape.targetCount && pool.length)
+    {
+        const id = takeRandom(pool, shape.random);
+        const rider = preferredRider(
+            card,
+            id,
+            riderSeed(shape.settings, id),
+            shape.scoring,
+        );
+        placeEffect(
+            shape,
+            rider,
+            card.effects.length,
+        );
+    }
+}
+
+function trimEffects(shape)
+{
+    const card = shape.card;
+    if (shape.targetCount < card.effects.length)
+    {
+        card.effects = card.effects.slice(0, shape.targetCount);
+        shape.changed = true;
+    }
+}
+
+function createShape(
+    card,
+    settings,
+    context,
+    run,
+)
+{
+    const originalCount = card.effects.length;
+    const targetCount = settings.effectCount ?? originalCount;
+    return {
+        card,
+        settings,
+        scoring: run.scoring,
+        errors: run.errors,
+        warnings: run.warnings,
+        random: context.rand,
+        requestedTier: EffectiveTier(
+            context.rank,
+            context.rarity,
+            run.scoring,
+        ),
+        targetCount,
+        countChanged: targetCount !== originalCount,
+        changed: false,
+        used: new Set(),
+        selectedStances: [],
+    };
+}
+
+// Applies the preferred effects, stances and effect count; returns whether the shape changed.
+function preferredShape(
+    card,
+    settings,
+    context,
+    run,
+)
+{
+    const effects = uniqueValues(settings.preferredEffects);
+    const stances = uniqueValues(settings.preferredStances);
+    const shape = createShape(
+        card,
+        settings,
+        context,
+        run,
+    );
+    const eligible = eligibleEffects(effects, shape);
+    checkStances(stances, shape.errors);
+    if (shape.errors.length)
+    {
+        return false;
+    }
+    trimEffects(shape);
+    shape.selectedStances = selectStances(
+        stances,
+        shape,
+        shape.random,
+    );
+    placeStances(shape);
+    placePreferredEffects(shape, eligible);
+    if (shape.selectedStances.length)
+    {
+        applyStanceTags(shape);
+    }
+    fillEffectCount(shape);
+    return shape.changed;
+}
+
+function scaleFieldOf(effect)
+{
+    if (effect.op === Op.grantCardCharge)
+    {
+        return CHARGE_SCALE_FIELDS.find(field => isFiniteNumber(effect[field]));
+    }
+    return effect.op === Op.applyStatus
+        ? ScaleField.stacks
+        : ScaleField.amount;
+}
+
+function isScalable(effect, op)
+{
+    if (effect.op !== op)
+    {
+        return false;
+    }
+    const numeric = isFiniteNumber(effect.amount) || isFiniteNumber(effect.stacks);
+    return numeric || op === Op.grantCardCharge;
+}
+
+// Keep the entire payload and condition; tune one existing numeric field.
+function scaleChoice(card)
+{
+    for (const op of SCALE_OPS)
+    {
+        const index = card.effects.findIndex(effect => isScalable(effect, op));
+        if (index < 0)
+        {
+            continue;
+        }
+        const field = scaleFieldOf(card.effects[index]);
+        if (field)
+        {
+            return { index, field };
+        }
+    }
+    return null;
+}
+
+function hasRequestedChange(settings)
+{
+    const requests = [
+        Number.isInteger(settings.targetRank),
+        isRequestedRarity(settings.targetRarity),
+        settings.targetCp != null,
+        settings.effectCount != null,
+        settings.sp != null,
+        settings.mp != null,
+        settings.preferredEffects?.length,
+        settings.preferredStances?.length,
+        settings.reroll > 0,
+    ];
+    return requests.some(Boolean);
+}
+
+function candidateBiasFor(settings)
+{
+    if (!(settings.reroll > 0))
+    {
+        return null;
+    }
+    return candidate =>
+    {
+        const parts = [
+            settings.seed ?? DEFAULT_SEED,
+            settings.reroll,
+            JSON.stringify(candidate.effects),
+            candidate.staminaCost,
+            candidate.manaCost,
+        ];
+        return SeededRandom(seedText(parts, SEED_SEPARATOR))() * TuneLimits.candidateBiasScale;
+    };
+}
+
+function constraintsPass(
+    candidate,
+    rank,
+    scoring,
+)
+{
+    return !FocusedCardConstraints(
+        candidate,
+        { rank },
+        scoring,
+    ).length;
+}
+
+function searchRules(context, scoring)
+{
+    return {
+        searchAllowed: candidate =>
+            constraintsPass(
+                candidate,
+                context.rank,
+                scoring,
+            ),
+        candidateAllowed: (candidate, score) =>
+            constraintsPass(
+                candidate,
+                score.rank,
+                scoring,
+            ),
+    };
+}
+
+function tuneOptionsFor(
+    card,
+    settings,
+    context,
+    run,
+)
+{
+    const scoring = run.scoring;
+    return {
+        targetRank: context.rank,
+        targetRarity: context.rarity,
+        targetCp: context.targetCp,
+        fixedSp: settings.sp,
+        fixedMp: settings.mp,
+        scoring,
+        faceOf: candidate =>
+            scoreFace(
+                candidate,
+                scoring,
+                run.faceOf,
+            ),
+        scaleField: scaleChoice(card),
+        magnitudeMax: TuneLimits.magnitudeMax,
+        searchBudget: TuneLimits.searchBudget,
+        maxManaCost: TuneLimits.maxManaCost,
+        coarseCostSearch: true,
+        candidateBias: candidateBiasFor(settings),
+        allowExtraEffects: false,
+        allowHpDrawback: false,
+        ...searchRules(context, scoring),
+    };
+}
+
+function regenerateText(card, errors)
+{
+    try
+    {
+        card.textTemplate = safeText(card);
+        delete card.faceTemplate;
+    }
+    catch
+    {
+        errors.push(StudioText('rebalance.report.textUnsafe'));
+    }
+}
+
+function alignUpgradeEffect(
+    upgradeEffect,
+    cardEffect,
+    originalEffect,
+)
+{
+    for (const [key, value] of Object.entries(cardEffect || {}))
+    {
+        const numeric = isFiniteNumber(value) && isFiniteNumber(originalEffect[key]);
+        if (numeric && isFiniteNumber(upgradeEffect[key]))
+        {
+            upgradeEffect[key] += value - originalEffect[key];
+        }
+    }
+}
+
+// Keep authored upgrade deltas aligned when only a base number changes.
+function alignUpgrade(original, card)
+{
+    card.upgrade = cloneValue(original.upgrade);
+    const originalEffects = original.effects || [];
+    for (let index = 0; index < originalEffects.length; index++)
+    {
+        const upgradeEffect = card.upgrade.effects[index];
+        if (upgradeEffect?.op !== originalEffects[index].op)
+        {
+            continue;
+        }
+        alignUpgradeEffect(
+            upgradeEffect,
+            card.effects[index],
+            originalEffects[index],
+        );
+    }
+}
+
+function finishTunedCard(
+    original,
+    tuned,
+    shapeChanged,
+    run,
+)
+{
+    const card = tuned.card;
+    if (!tuned.legalCandidate)
+    {
+        run.errors.push(StudioText('rebalance.report.noLegalCandidate'));
+    }
+    if (shapeChanged)
+    {
+        regenerateText(card, run.errors);
+    }
+    if (original.id?.startsWith(SUBCLASS_ID_PREFIX))
+    {
+        return RefreshSubclassCard(card, { scoring: run.scoring, rebuildText: true });
+    }
+    if (original.upgrade?.effects && !shapeChanged)
+    {
+        alignUpgrade(original, card);
+    }
+    else if (original.upgrade?.effects && shapeChanged)
+    {
+        run.warnings.push(StudioText('rebalance.report.upgradePreserved'));
+    }
+    return card;
+}
+
+// Sets the requested rarity and shape, then adds the gates that numbers cannot solve.
+function shapeBase(
+    base,
+    settings,
+    context,
+    run,
+)
+{
+    base.rarity = context.rarity;
+    const shapeChanged = preferredShape(
+        base,
+        settings,
+        context,
+        run,
+    );
+    // School and status gates cannot be solved by changing numbers or costs.
+    // Stop before running hundreds of combat previews for an impossible tier.
+    run.errors.push(...requestedMechanicGates(
+        base,
+        context.rank,
+        run.scoring,
+    ));
+    return shapeChanged;
+}
+
+function* tunedCard(
+    original,
+    base,
+    settings,
+    context,
+    run,
+)
+{
+    const shapeChanged = shapeBase(
+        base,
+        settings,
+        context,
+        run,
+    );
+    if (run.errors.length)
+    {
+        return base;
+    }
+    const tuned = yield {
+        card: base,
+        options: tuneOptionsFor(
+            base,
+            settings,
+            context,
+            run,
+        ),
+    };
+    return finishTunedCard(
+        original,
+        tuned,
+        shapeChanged,
+        run,
+    );
+}
+
+function hasFormulaValue(card)
+{
+    return (card.effects || []).some(effect =>
+        FORMULA_FIELDS.some(field => effect[field] && typeof effect[field] === 'object')
+    );
+}
+
+function finishCard(
+    card,
+    original,
+    settings,
+    run,
+)
+{
+    if (hasFormulaValue(card))
+    {
+        run.warnings.push(StudioText('rebalance.report.formulaProjection'));
+    }
+    if (!settings.generateNames || run.errors.length)
+    {
+        card.name = original.name;
+        return;
+    }
+    card.name = CardName(
+        scoreFace(
+            card,
+            run.scoring,
+            run.faceOf,
+        ),
+        BASE_UPGRADE_COUNT,
+        run.scoring,
+    );
+    card[AUTO_NAME_FLAG] = true;
+    if (card.upgrade?.name)
+    {
+        card.upgrade.name = `${card.name}${UPGRADE_NAME_SUFFIX}`;
+    }
+}
+
+function fixedCostErrors(card, settings)
+{
+    const errors = [];
+    for (
+        const {
+            setting,
+            costOf,
+        } of FIXED_COSTS
+    )
+    {
+        const measured = Number(costOf(card));
+        if (settings[setting] != null && measured !== settings[setting])
+        {
+            errors.push(StudioText('rebalance.report.fixedCost', { cost: setting.toUpperCase() }));
+        }
+    }
+    return errors;
+}
+
+function measuredErrors(
+    card,
+    metrics,
+    settings,
+    context,
+)
+{
+    const errors = [];
+    if (metrics.rank !== context.rank)
+    {
+        errors.push(measuredRankText(metrics, context));
+    }
+    if (isFiniteNumber(settings.targetCp) && metrics.cp !== settings.targetCp)
+    {
+        errors.push(measuredCpText(metrics, settings));
+    }
+    const effectCount = card.effects?.length;
+    if (settings.effectCount != null && effectCount !== settings.effectCount)
+    {
+        const tokens = {
+            measured: effectCount || 0,
+            requested: settings.effectCount,
+        };
+        errors.push(StudioText('rebalance.report.measuredEffects', tokens));
+    }
+    return [
+        ...errors,
+        ...fixedCostErrors(card, settings),
+    ];
+}
+
+function warnClosestCp(
+    metrics,
+    settings,
+    context,
+    warnings,
+)
+{
+    if (metrics.cp === context.targetCp || isFiniteNumber(settings.targetCp))
+    {
+        return;
+    }
+    const tokens = {
+        cp: metrics.cp,
+        target: context.targetCp,
+    };
+    warnings.push(StudioText('rebalance.report.closestCp', tokens));
+}
+
+// Measures the finished card and records every error and warning the measure finds.
+function checkCard(
+    card,
+    settings,
+    context,
+    run,
+)
+{
+    const errors = run.errors;
+    const metrics = FocusedCardMetrics(card, { scoring: run.scoring, faceOf: run.faceOf });
+    errors.push(...FocusedCardConstraints(
+        card,
+        metrics,
+        run.scoring,
+    ));
+    errors.push(...measuredErrors(
+        card,
+        metrics,
+        settings,
+        context,
+    ));
+    warnClosestCp(
+        metrics,
+        settings,
+        context,
+        run.warnings,
+    );
+    return metrics;
+}
+
+function cardReport(
+    original,
+    card,
+    settings,
+    context,
+    run,
+)
+{
+    const errors = run.errors;
+    const metrics = checkCard(
+        card,
+        settings,
+        context,
+        run,
+    );
+    if (errors.length)
+    {
+        errors.push(...requestedMechanicGates(
+            card,
+            context.rank,
+            run.scoring,
+        ));
+    }
+    return {
+        card,
+        metrics,
+        changes: FocusedChanges(original, card),
+        warnings: run.warnings,
+        feasible: !errors.length,
+        constraintErrors: uniqueValues(errors),
+    };
+}
+
+// Measures the original and reads its settings; the run collects errors and warnings.
+function startCardRun(
+    original,
+    settings,
+    scoring,
+    faceOf,
+)
+{
+    const before = FocusedCardMetrics(original, { scoring, faceOf });
+    const context = settingsFor(
+        original,
+        settings,
+        before,
+        scoring,
+    );
+    const run = {
+        scoring,
+        faceOf,
+        errors: context.errors,
+        warnings: [],
+    };
+    return { context, run };
+}
+
+// Both entry points share preparation, candidate order and final reports.
+function* rebalanceCardFlow(
+    original,
+    settings = {},
+    { scoring = defaultScoring, faceOf } = {},
+)
+{
+    const { context, run } = startCardRun(
+        original,
+        settings,
+        scoring,
+        faceOf,
+    );
+    let card = cloneValue(original);
+    if (!run.errors.length && hasRequestedChange(settings))
+    {
+        card = yield* tunedCard(
+            original,
+            card,
+            settings,
+            context,
+            run,
+        );
+    }
+    finishCard(
+        card,
+        original,
+        settings,
+        run,
+    );
+    return cardReport(
+        original,
+        card,
+        settings,
+        context,
+        run,
+    );
+}
+
+function cancelledError()
+{
+    const error = new Error(StudioText('rebalance.session.cancelled'));
+    error.name = ABORT_ERROR_NAME;
+    return error;
+}
+
+function hasItemRequest(settings)
+{
+    const rankRequested = settings.targetRank !== KEEP_SETTING
+        && Number.isInteger(settings.targetRank);
+    const requests = [
+        rankRequested,
+        isRequestedRarity(settings.targetRarity),
+        isFiniteNumber(settings.targetCp),
+        settings.reroll > 0,
+    ];
+    return requests.some(Boolean);
+}
+
+function keepItemName(item, original)
+{
     item.name = original.name;
-    if (item.raw && original.raw) { if (Object.hasOwn(original.raw, 'name')) item.raw.name = original.raw.name; else delete item.raw.name; }
-  }
-  const measured = ScoreGeneratedItem(item, scoring, rules), metrics = { cp: measured.cp, rank: measured.rank, rarity: item.rarity || 'common', raw: measured.raw };
-  if (settings.generateNames && !errors.length) { item.name = measured.convention.name; if (item.raw) item.raw.name = item.name; }
-  if (metrics.rank !== context.rank) errors.push(`Measured Rank ${metrics.rank}; requested Rank ${context.rank}.`);
-  if (number(settings.targetCp) && metrics.cp !== settings.targetCp) errors.push(`Measured CP ${metrics.cp}; requested CP ${settings.targetCp}.`);
-  return { item, metrics, changes: focusedChanges(original, item), warnings, feasible: !errors.length, constraintErrors: unique(errors) };
+    if (!item.raw || !original.raw)
+    {
+        return;
+    }
+    if (Object.hasOwn(original.raw, 'name'))
+    {
+        item.raw.name = original.raw.name;
+    }
+    else
+    {
+        delete item.raw.name;
+    }
+}
+
+function itemMetrics(item, measured)
+{
+    return {
+        cp: measured.cp,
+        rank: measured.rank,
+        rarity: item.rarity || DEFAULT_RARITY,
+        raw: measured.raw,
+    };
+}
+
+function tunedItem(
+    original,
+    settings,
+    context,
+    tuning,
+)
+{
+    const request = {
+        targetRank: context.rank,
+        targetRarity: context.rarity,
+        targetCp: context.targetCp,
+        applyNaming: !!settings.generateNames,
+        scoring: tuning.scoring,
+        rules: tuning.rules,
+    };
+    return TuneItemToTarget(original, request).entry;
+}
+
+function itemReport(
+    original,
+    item,
+    metrics,
+    settings,
+    context,
+)
+{
+    const errors = context.errors;
+    if (metrics.rank !== context.rank)
+    {
+        errors.push(measuredRankText(metrics, context));
+    }
+    if (isFiniteNumber(settings.targetCp) && metrics.cp !== settings.targetCp)
+    {
+        errors.push(measuredCpText(metrics, settings));
+    }
+    return {
+        item,
+        metrics,
+        changes: FocusedChanges(original, item),
+        warnings: [],
+        feasible: !errors.length,
+        constraintErrors: uniqueValues(errors),
+    };
+}
+
+function itemContext(
+    original,
+    settings,
+    tuning,
+)
+{
+    const before = ScoreGeneratedItem(
+        original,
+        tuning.scoring,
+        tuning.rules,
+    );
+    return settingsFor(
+        original,
+        settings,
+        { cp: before.cp, rank: before.rank },
+        tuning.scoring,
+    );
+}
+
+function candidateItem(
+    original,
+    settings,
+    context,
+    tuning,
+)
+{
+    let item = cloneValue(original);
+    if (!context.errors.length && hasItemRequest(settings))
+    {
+        item = tunedItem(
+            original,
+            settings,
+            context,
+            tuning,
+        );
+    }
+    if (!settings.generateNames)
+    {
+        keepItemName(item, original);
+    }
+    return item;
+}
+
+// Measures the item, then gives it its generated name when names are requested.
+function measureItem(
+    item,
+    settings,
+    context,
+    tuning,
+)
+{
+    const measured = ScoreGeneratedItem(
+        item,
+        tuning.scoring,
+        tuning.rules,
+    );
+    const metrics = itemMetrics(item, measured);
+    if (!settings.generateNames || context.errors.length)
+    {
+        return metrics;
+    }
+    item.name = measured.convention.name;
+    if (item.raw)
+    {
+        item.raw.name = item.name;
+    }
+    return metrics;
+}
+
+// Dynamic UI choices come only from the existing scored status catalog.
+export function FocusedEffectOptions(scoring = defaultScoring)
+{
+    const labels = {
+        poise: StudioText('rebalance.effectOptions.poise'),
+        restoreSp: StudioText('rebalance.effectOptions.restoreSp'),
+        restoreMp: StudioText('rebalance.effectOptions.restoreMp'),
+    };
+    const statusIds = Object.keys(scoring.statuses || {}).sort();
+    return [
+        ...RIDER_EFFECTS.map(id => effectOption(id, labels)),
+        ...statusIds.map(id => statusOption(id, scoring)),
+    ];
+}
+
+export function FocusedCardMetrics(card, { scoring = defaultScoring, faceOf } = {})
+{
+    const face = scoreFace(
+        card,
+        scoring,
+        faceOf,
+    );
+    const raw = ScoreCard(face, scoring).raw;
+    const rarity = card.rarity || DEFAULT_RARITY;
+    const cp = CombatPower(
+        raw,
+        rarity,
+        scoring,
+    );
+    return {
+        cp,
+        rank: RankOf(cp, scoring),
+        rarity,
+        raw,
+    };
+}
+
+export function FocusedChanges(before, after)
+{
+    const fields = new Set([
+        ...Object.keys(before),
+        ...Object.keys(after),
+    ]);
+    return [...fields]
+        .filter(field =>
+            !field.startsWith(PRIVATE_FIELD_PREFIX)
+            && JSON.stringify(before[field]) !== JSON.stringify(after[field])
+        )
+        .map(field => ({
+            field,
+            before: cloneValue(before[field]),
+            after: cloneValue(after[field]),
+        }));
+}
+
+// Returns actionable gate failures, using the candidate's measured rank.
+export function FocusedCardConstraints(
+    card,
+    metrics,
+    scoring = defaultScoring,
+)
+{
+    const projected = ProjectCardMechanicalValues(card).card;
+    const tier = EffectiveTier(
+        metrics.rank,
+        projected.rarity,
+        scoring,
+    );
+    const errors = costErrors(
+        projected,
+        tier,
+        scoring,
+    );
+    errors.push(...allPayloadErrors(
+        projected,
+        tier,
+        scoring,
+    ));
+    errors.push(...schoolTagErrors(
+        projected,
+        tier,
+        scoring,
+    ));
+    errors.push(...hybridErrors(
+        projected,
+        tier,
+        scoring,
+    ));
+    errors.push(...keywordErrors(
+        projected,
+        tier,
+        scoring,
+    ));
+    return uniqueValues(errors);
+}
+
+export function RebalanceCard(
+    original,
+    settings = {},
+    options = {},
+)
+{
+    const flow = rebalanceCardFlow(
+        original,
+        settings,
+        options,
+    );
+    let step = flow.next();
+    while (!step.done)
+    {
+        step = flow.next(TuneCardToTarget(step.value.card, step.value.options));
+    }
+    return step.value;
+}
+
+export async function RebalanceCardAsync(
+    original,
+    settings = {},
+    options = {},
+)
+{
+    if (options.signal?.aborted || options.shouldCancel?.())
+    {
+        throw cancelledError();
+    }
+    const flow = rebalanceCardFlow(
+        original,
+        settings,
+        options,
+    );
+    let step = flow.next();
+    while (!step.done)
+    {
+        const tuned = await TuneCardToTargetAsync(
+            step.value.card,
+            step.value.options,
+            options,
+        );
+        step = flow.next(tuned);
+    }
+    return step.value;
+}
+
+export function RebalanceItem(
+    original,
+    settings = {},
+    { scoring = defaultScoring, rules = {} } = {},
+)
+{
+    const tuning = {
+        scoring,
+        rules,
+    };
+    const context = itemContext(
+        original,
+        settings,
+        tuning,
+    );
+    const item = candidateItem(
+        original,
+        settings,
+        context,
+        tuning,
+    );
+    const metrics = measureItem(
+        item,
+        settings,
+        context,
+        tuning,
+    );
+    return itemReport(
+        original,
+        item,
+        metrics,
+        settings,
+        context,
+    );
 }

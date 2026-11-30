@@ -5,6 +5,11 @@ import { createRng } from '../../../src/engine/rng.js';
 import { createRunCombat } from '../../../src/engine/runCombat.js';
 import { cardPlayCosts } from '../../../src/engine/combat.js';
 import { isCostOptOut } from '../../../src/model/actionCosts.js';
+import {
+    ChargedStaminaField,
+    StaminaCostOf,
+    WriteStaminaCost,
+} from '../../../src/model/chargedCost.js';
 import { studioRegistries, UNLOCK_META } from './studioCore.js';
 import pricingConfig from './chargedCosts.json' with { type: 'json' };
 
@@ -66,14 +71,13 @@ function sharedReader(registries)
 // A card with no authored SP and no cost opt-out is priced by the cost formula.
 function isFormulaPriced(definition)
 {
-    return !isCostOptOut(definition) && definition.staminaCost === undefined;
+    return !isCostOptOut(definition) && definition[ChargedStaminaField()] === undefined;
 }
 
 function pinCosts(definition, costs)
 {
     Object.assign(definition, pricingConfig.pin.fields);
-    definition.staminaCost = costs.stamina;
-    definition.cost = costs.stamina;
+    WriteStaminaCost(definition, costs.stamina);
     definition.manaCost = costs.mana;
 }
 
@@ -120,8 +124,7 @@ export function PinStudioStamina(definition, amount, shown)
 {
     if (IsXCostCard(definition))
     {
-        definition.staminaCost = amount;
-        definition.cost = amount;
+        WriteStaminaCost(definition, amount);
         return;
     }
     pinCosts(definition, {
@@ -174,8 +177,7 @@ export function NormalizeStudioCosts(definition)
     {
         return;
     }
-    definition.staminaCost = wholeCost(definition.staminaCost ?? definition.cost);
-    definition.cost = definition.staminaCost;
+    WriteStaminaCost(definition, wholeCost(StaminaCostOf(definition)));
 }
 
 /** The class whose fight prices the card: its own class when the game has it, else the default. */

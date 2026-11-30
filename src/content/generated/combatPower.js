@@ -3,7 +3,7 @@
 // raw = effect power over 3 rounds, cp = raw - rarity discount, rank 0 = Unranked, 1..10 (src/model/combatPower.js).
 
 export const cardCombatPower = {
- "blightTouch": {"raw":17,"cp":1,"rank":1,"rarity":"rare","overridden":true},
+ "blightTouch": {"raw":12,"cp":1,"rank":1,"rarity":"rare","overridden":true},
  "core.acidSplash": {"raw":15,"cp":15,"rank":1,"rarity":"common"},
  "core.advance": {"raw":-2,"cp":-2,"rank":0,"rarity":"common"},
  "core.arcaneSiphon": {"raw":0,"cp":0,"rank":0,"rarity":"common"},
@@ -113,7 +113,7 @@ export const cardCombatPower = {
  "custom.card_mwx2mb6p": {"raw":0,"cp":0,"rank":0,"rarity":"common"},
  "custom.copy_mwx6hh79": {"raw":0,"cp":0,"rank":0,"rarity":"common"},
  "custom.copy_mwx6xoww": {"raw":0,"cp":0,"rank":0,"rarity":"common"},
- "greatswordSunderingHew": {"raw":7,"cp":1,"rank":1,"rarity":"rare","overridden":true},
+ "greatswordSunderingHew": {"raw":-3,"cp":1,"rank":1,"rarity":"rare","overridden":true},
  "twinFang": {"raw":20,"cp":1,"rank":1,"rarity":"rare","overridden":true}
 };
 
