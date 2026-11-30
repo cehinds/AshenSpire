@@ -14,7 +14,7 @@ import { refuses } from './refusal.js';
 import { assetUrl } from '../assetmap.js';
 import { mountDisclosure } from './disclosure.js';
 import { consumableText } from '../../model/consumables.js';
-import { openBookLearning } from './bookLearning.js';
+import { OpenBookLearning } from './bookLearning.js';
 import { renderBookArt } from './bookArt.js';
 import { equipClassCard } from '../../model/classLibrary.js';
 import { renderEquipmentCard, renderEquipmentInspection } from './equipmentCard.js';
@@ -464,7 +464,7 @@ export function armouryInventoryBlock(ctx) {
       // awardSkillXp on its track (model/consumables.js), then one fewer.
       const label = t('armoury.consumable.read');
       const act = () => {
-        openBookLearning({ registries, run, id: row.id, inCombat, settings: meta.settings, onLearn: () => commit() });
+        OpenBookLearning({ registries, run, id: row.id, inCombat, settings: meta.settings, onLearn: () => commit() });
       };
       actionButton = button({ label, weight: 'primary', className: 'ep-equip armoury-read-book' });
       actionButton.dataset.act = 'read';
