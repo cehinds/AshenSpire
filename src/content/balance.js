@@ -30,6 +30,7 @@ import { balanceSigils } from './generated/balanceSigils.js';
 import { balancePowers } from './generated/balancePowers.js';
 import { balanceClassTree } from './generated/balanceClassTree.js';
 import { balanceCosts } from './generated/balanceCosts.js';
+import { balanceCardCharge } from './generated/balanceCardCharge.js';
 import { balanceBossTiers } from './generated/balanceBossTiers.js';
 import { balanceSeatTiers } from './generated/balanceSeatTiers.js';
 import { balanceEndless } from './generated/balanceEndless.js';
@@ -297,6 +298,7 @@ export const balance = {
   },
 
   costs: balanceCosts,
+  cardCharge: balanceCardCharge,
   classTree: balanceClassTree,
   powers: balancePowers,
   sigils: balanceSigils,

@@ -4,6 +4,13 @@
 // Upgrade candidates share the neutral mechanical projection and CP scorer; stored steps remain authored deltas.
 // Retain is offered as an `fx` step (W25): Core keeps a Retain card in hand at the end of a turn.
 import { mulberry32 } from './rng.js';
+import {
+  CardChargeRules,
+  HasNumericStaminaCost,
+  StaminaCostOf,
+  StaminaCostFieldsAgree,
+  WholeChargedStaminaCost,
+} from './chargedCost.js';
 import { applyUpgradeSteps, MAX_CARD_UPGRADES, MAX_UPGRADE_TAG_STACKS, UPGRADE_RARITIES, FlatSteps, firstPlainIndex, isPlainEffect, isPlainStatus, TAG_FAMILIES, TARGETING, UPGRADE_ELEMENTS, ELEMENT_IDENTITY, RANK_DOWN_TAG, PHYSICAL_DAMAGE_TYPES, HoldsPacket, RUN_ATTRIBUTE_STATS, hitFloor, currentHits, DrawbackSteps, UpgradeTagStacks, ImprovedScaledAmount } from './cardUpgrade.js';
 import { RANGES, normalizeRange } from './combatRanges.js';
 import { STACK_CAPS, rankedEffectsCapped, VisibleCardRank } from './cardRank.js';
@@ -344,8 +351,49 @@ function mechanicalImprovement(current, op, desired, baseNumbers, currentNumbers
   return best?.total > before ? { ...desired, n: best.n } : null;
 }
 
+// SP to MP needs agreeing whole-number cost fields of 2 or more, no rank-down, and a hit floor that
+// still fits 2 SP lower once the card pays 1 more Mana.
+function spToMpFits(current, chargeRules)
+{
+  const swapSp = WholeChargedStaminaCost(current, chargeRules);
+  if (!StaminaCostFieldsAgree(current, chargeRules) || swapSp < 2)
+  {
+    return false;
+  }
+  if (tagsOf(current).includes(RANK_DOWN_TAG))
+  {
+    return false;
+  }
+  const withMana = {
+    ...current,
+    manaCost: (current.manaCost || 0) + 1,
+  };
+  return hitFloor(withMana, currentHits(current.effects || [])) <= swapSp - 2;
+}
+
+// Whether k more stacks of a status raise its final stacks over the current card.
+function stacksGrow({
+  base,
+  applied,
+  current,
+  status,
+  k,
+  chargeRules,
+  finalStacks,
+})
+{
+  const stackStep = {
+    k: 'stk',
+    status,
+    n: k,
+  };
+  const stepped = applyUpgradeSteps(base, [...applied, stackStep], chargeRules);
+  return finalStacks(stepped, status) > finalStacks(current, status);
+}
+
 function options(base, current, applied, limits, rarity = 0, scoring = GetActiveScoring(), readNumbers = mechanicalNumbers, improve = mechanicalImprovement) {
   const type = base.type;
+  const chargeRules = CardChargeRules(limits.registries);
   const scale = Number.isFinite(limits.scale) ? limits.scale : 1;
   const sized = (kind) => scale * SIZE_MULT[kind][rarity];
   const restricted = RESTRICTED_TYPES.has(type);
@@ -367,12 +415,13 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
   if (efficientStacks < maxEffStacks && (!tierGated || UpgradeTagStackUnlocked('efficient', efficientStacks + 1, tier, scoring))) {
     const pools = [];
     const by = {};
-    if (Number.isInteger(current.staminaCost) && current.cost === current.staminaCost) {
-      const floor = Math.max(minCostFloor, hitFloor(current, currentHits(current.effects || [])));
-      if (current.staminaCost - 1 >= floor && current.cost - 1 >= minCostFloor) {
-        by.sp = 1;
-        pools.push('sp');
-      }
+    const printedSp = WholeChargedStaminaCost(current, chargeRules);
+    const hitsFloor = hitFloor(current, currentHits(current.effects || []));
+    const cutFits = printedSp - 1 >= Math.max(minCostFloor, hitsFloor);
+    if (StaminaCostFieldsAgree(current, chargeRules) && cutFits)
+    {
+      by.sp = 1;
+      pools.push('sp');
     }
     if (Number.isInteger(current.manaCost) && current.manaCost - 1 >= minCostFloor) {
       by.mp = 1;
@@ -387,10 +436,14 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
   }
   if (!applied.some((s) => s.k === 'costSwap')) {
     const dirs = [];
-    if (Number.isInteger(current.manaCost) && current.manaCost >= 1 && typeof current.cost === 'number') dirs.push('mpToSp');
-    if (Number.isInteger(current.staminaCost) && current.cost === current.staminaCost && current.staminaCost >= 2
-      && !tagsOf(current).includes(RANK_DOWN_TAG)
-      && hitFloor({ ...current, manaCost: (current.manaCost || 0) + 1 }, currentHits(current.effects || [])) <= current.staminaCost - 2) {
+    const numericSp = HasNumericStaminaCost(current, chargeRules);
+    const paysMana = Number.isInteger(current.manaCost) && current.manaCost >= 1;
+    if (paysMana && numericSp)
+    {
+      dirs.push('mpToSp');
+    }
+    if (spToMpFits(current, chargeRules))
+    {
       dirs.push('spToMp');
     }
     if (dirs.length) found.costSwap = { dirs };
@@ -490,13 +543,26 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
     }
     const cap = effectiveStatusCap(e.status);
     if (cap === undefined || e.stacks + 1 > cap) return false;
-    const stepped = applyUpgradeSteps(base, [...applied, { k: 'stk', status: e.status, n: 1 }]);
+    const stackStep = {
+      k: 'stk',
+      status: e.status,
+      n: 1,
+    };
+    const stepped = applyUpgradeSteps(base, [...applied, stackStep], chargeRules);
     return finalStacks(stepped, e.status) > finalStacks(current, e.status);
   });
   if (stackable) {
     const cap = effectiveStatusCap(stackable.status);
     const n = biggest(1, sized('stk'), (k) => stackable.stacks + k <= cap
-      && finalStacks(applyUpgradeSteps(base, [...applied, { k: 'stk', status: stackable.status, n: k }]), stackable.status) > finalStacks(current, stackable.status));
+      && stacksGrow({
+        base,
+        applied,
+        current,
+        status: stackable.status,
+        k,
+        chargeRules,
+        finalStacks,
+      }));
     if (n) found.stk = { status: stackable.status, n };
   }
 
@@ -520,12 +586,12 @@ function options(base, current, applied, limits, rarity = 0, scoring = GetActive
     const amount = effects[dmgIndex].amount;
     const per = Math.ceil(amount * 0.6);
     // The step must not raise what the card costs to play: its hit floor has to fit the SP it already pays.
-    const sp = Number.isInteger(current.staminaCost) ? current.staminaCost : 0;
+    const sp = WholeChargedStaminaCost(current, chargeRules);
     const counts = [rarity === 2 ? 3 : 2].filter((hits) => rarity !== 1 && hits <= 3 && per * hits - baseTotal <= baseTotal && per * hits > amount && hitFloor(current, hits) <= sp);
     if (counts.length) found.hits = { per, counts };
   }
   addTagOptions(base, current, applied, found, dmgIndex, limits, counterReturn, rarity, tier, scoring);
-  addMenuOptions(base, current, found, dmgIndex, counterReturn, rarity, scale);
+  addMenuOptions(base, current, found, dmgIndex, counterReturn, rarity, scale, chargeRules);
   addDrawbackEase(base, current, found, limits.mechanicsContext);
   if (!counterReturn && isSpellCard(current) && !applied.some((s) => s.k === 'attr')) found.attr = { stats: RUN_ATTRIBUTE_STATS };
   return found;
@@ -540,14 +606,24 @@ const FX_OF = (id) => `fx:${id}`;
  * what the card does. A kind is left out when the card already has what it would add (no second Draw effect past 3, no
  * Retain on a Retain card, no Exhaust-removal on a card without Exhaust, no hit-all-style duplicate).
  */
-function addMenuOptions(base, current, found, dmgIndex, counterReturn, rarity = 0, scale = 1) {
+function addMenuOptions(
+  base,
+  current,
+  found,
+  dmgIndex,
+  counterReturn,
+  rarity = 0,
+  scale = 1,
+  chargeRules = undefined,
+)
+{
   const effects = current.effects || [];
   const tags = tagsOf(current);
   const keywords = current.keywords || [];
   const maneuver = familyValue(tags, 'maneuver:');
   const hasBlock = hasOp(effects, 'block');
   const attack = tags.includes('classification.attack') || base.type === 'attack';
-  const sp = Number.isInteger(current.staminaCost) ? current.staminaCost : 0;
+  const sp = WholeChargedStaminaCost(current, chargeRules);
   const spell = familyValue(tags, 'camp:') === 'spell' || tags.includes('source:spell');
   const set = (id, option = {}) => { found[FX_OF(id)] = { fx: id, ...option }; };
   // Wave 2 batch 5: +1 Counter on a card that already grants Counter stacks, while the whole grant (its own, +1 once upgraded, plus every earlier +1) stays within stacksMax.
@@ -623,6 +699,7 @@ const basicDef = (def) => {
 
 /** The identity-change options (poise, range, targeting, stance, school, element, rank-down) for a non-restricted card. */
 function addTagOptions(base, current, applied, found, dmgIndex, limits = {}, counterReturn = false, rarity = 0, tier = Infinity, scoring = GetActiveScoring()) {
+  const chargeRules = CardChargeRules(limits.registries);
   const effects = current.effects || [];
   const tags = tagsOf(current);
   const camp = familyValue(tags, 'camp:');
@@ -666,7 +743,7 @@ function addTagOptions(base, current, applied, found, dmgIndex, limits = {}, cou
     if (area && grown - baseTotal <= baseTotal) found.targeting = { tag: `targeting:${SINGLE}`, retarget: SINGLE };
   }
   if (hitsEnemy && !spell && ATTACK_MANEUVERS.includes(maneuver) && !tagged((t) => t.tag?.startsWith('maneuver:'))) {
-    const sp = Number.isInteger(current.staminaCost) ? current.staminaCost : 0;
+    const sp = WholeChargedStaminaCost(current, chargeRules);
     const tags2 = ATTACK_MANEUVERS.filter((m) => m !== maneuver && (m !== 'smash' || sp >= 2));
     if (tags2.length) found.maneuver = { tags: tags2.map((m) => `maneuver:${m}`) };
   }
@@ -701,9 +778,19 @@ function addTagOptions(base, current, applied, found, dmgIndex, limits = {}, cou
   }
   // a card that pays no Stamina (the 0 SP / 0 MP zero-cost cards) would become a 0-cost cantrip, which Core forbids (SPEC, zero-cost cards)
   // ...and only a card that pays Mana: on a 0-Mana card the step would change a tag and nothing else.
-  if (!basicDef(base) && !tags.includes(RANK_DOWN_TAG) && current.staminaCost !== 0 && current.manaCost > 0
-    // zeroing Mana drops the multi-hit Stamina offset: never offer it when the floor would then exceed the printed SP
-    && hitFloor({ ...current, manaCost: 0 }, currentHits(current.effects || [])) <= (current.staminaCost || 0) && !tagged((s) => s.tag === RANK_DOWN_TAG)) found.rankDown = { tag: RANK_DOWN_TAG };
+  const price = StaminaCostOf(current, chargeRules);
+  const rankDownTagged = tags.includes(RANK_DOWN_TAG);
+  const rankDownOpen = !basicDef(base) && !rankDownTagged && price !== 0 && current.manaCost > 0;
+  // Zeroing Mana drops the multi-hit offset, so the floor must still fit the printed SP.
+  const manaFree = {
+    ...current,
+    manaCost: 0,
+  };
+  const floorFits = hitFloor(manaFree, currentHits(current.effects || [])) <= (price || 0);
+  if (rankDownOpen && floorFits && !tagged((s) => s.tag === RANK_DOWN_TAG))
+  {
+    found.rankDown = { tag: RANK_DOWN_TAG };
+  }
 }
 
 /**
@@ -789,7 +876,9 @@ function optionsByRarity(base, current, applied, limits, scoring = GetActiveScor
       if (!option) continue;
       baseNumbers ||= readNumbers(base); currentNumbers ||= readNumbers(current);
       const fits = value => {
-        const after = readNumbers(applyUpgradeSteps(current, [stepOf(kind, value, 0, r)]));
+        const chargeRules = CardChargeRules(limits.registries);
+        const stepped = applyUpgradeSteps(current, [stepOf(kind, value, 0, r)], chargeRules);
+        const after = readNumbers(stepped);
         if (['hits', 'targeting'].includes(kind) && totalOf(after.projected.effects || [], 'damage') <= totalOf(currentNumbers.projected.effects || [], 'damage')) return false;
         return numericUpgradeFits(baseNumbers, after, tier, scoring);
       };
@@ -884,7 +973,9 @@ const stepOf = (kind, option, choice, rarity = 0) => {
 export function rollUpgradeOptions(baseDef, appliedSteps, stepIndex, rng, limits = {}, count = 1) {
   // A combo is two effects in one slot: the checks below (once per card, already tagged) look through it.
   const applied = FlatSteps(appliedSteps);
-  const current = applied.length ? applyUpgradeSteps(baseDef, applied) : baseDef;
+  const current = applied.length
+    ? applyUpgradeSteps(baseDef, applied, CardChargeRules(limits.registries))
+    : baseDef;
   const activeScoring = limits.scoring || GetActiveScoring();
   // A service plan asks generic eligibility before selecting vendor offers,
   // and may retry a short offer with a larger count. Only their pure menu and

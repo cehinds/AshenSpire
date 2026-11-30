@@ -8,6 +8,7 @@
 import { COMBAT_POSE_STATES } from '../content/combatPoseStates.js';
 import { uiConfig } from '../config/generated/ui.js';
 import { shallowFrozen } from '../config/authored.js';
+import { StaminaCostOf } from '../model/chargedCost.js';
 
 const { components, behavior, sizing } = uiConfig.presentation.combatAura;
 
@@ -16,7 +17,11 @@ const colors = components.colors;
 
 export function resourceAura(card = {}, receipt) {
   const result = [];
-  if ((receipt?.staminaSpent ?? card.staminaCost ?? 0) > 0) result.push('stamina');
+  const stamina = receipt?.staminaSpent ?? StaminaCostOf(card) ?? 0;
+  if (stamina > 0)
+  {
+    result.push('stamina');
+  }
   if ((receipt?.manaSpent ?? card.manaCost ?? 0) > 0) result.push('mana');
   // Only immediate self-payment; delayed status damage and enemy damage do not
   // turn the casting outline red. Receipts suppress payment prevented in play.

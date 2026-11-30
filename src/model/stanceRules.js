@@ -6,10 +6,13 @@ import { combatProfileFor, isSpellCard } from './combatCardProfile.js';
 import { core2ActionPolicyEnabled } from './core2ActionPolicy.js';
 import { gameContent } from './gameProfile.js';
 import { characterTags } from '../../engine/kernel/gameConfig.js';
+import { CardChargeRules, IsVariableCost } from './chargedCost.js';
 import { ChannelRowValue } from './channelRowValue.js';
 import { mirroredManeuver, MIRRORED_TYPES, configuredStance } from './profileStance.js';
 import { TriangleRules } from './stanceTriangle.js';
 import { SameStanceDiscountEnabled } from './simpleCombatFlags.js';
+
+const BASIC_TRAINING = 'training.basic';
 export { mirroredManeuver };
 
 export function stanceRulesFor(ctx) { return { ...stanceRules, ...(ctx?.stanceRules || ctx?.registries?.balance?.stanceRules || {}) }; }
@@ -31,6 +34,12 @@ export function enemyCounterPoiseDamage(move, profile, ctx) {
 }
 /** The maneuver a carrier is priced and recorded as: the mirrored basic's when it mirrors one, else its combat profile's. One source for stance, hit preview, live hit and mitigation. */
 export function effectiveManeuver(carrier) { return mirroredManeuver(carrier) ?? carrier?.combatProfile?.maneuver; }
+// A variable (X) price, read through the fight's charge rules.
+function variablePrice(ctx, carrier)
+{
+  return IsVariableCost(carrier, CardChargeRules(ctx?.registries));
+}
+
 // The combat profile a carrier is read through (its own, or the one its tags and effects derive).
 function profileOf(carrier) {
   const tags = carrier.cardTags ?? carrier.tags;
@@ -131,10 +140,16 @@ export function stanceStaminaCost(base, entity, carrier, ctx = null, mpBase = 0)
     if (core2ActionPolicyEnabled(ctx)) {
       // Owner 2026-10-31 (SPEC §17): a Counter reaction played from Counter stance on the enemy's turn costs one less SP
       // (never below 0) whether or not the class is an Adept; every other card keeps the Adept gate below.
-      if (same && isCounterReaction(ctx, entity, carrier) && base > 0 && carrier?.cost !== 'X') {
+      const fixedPrice = !variablePrice(ctx, carrier);
+      if (same && isCounterReaction(ctx, entity, carrier) && base > 0 && fixedPrice)
+      {
         return Math.max(0, base - fixCoreReactionRules(fixCoreRules(ctx, entity, carrier)).handCostDiscount);
       }
-      if (!(base > 0) || carrier?.cost === 'X' || isSpellCard(carrier) || !hasAdept(ctx, entity, 'training.basic')) return base;
+      const adeptPrices = fixedPrice && !isSpellCard(carrier) && hasAdept(ctx, entity, BASIC_TRAINING);
+      if (!(base > 0) || !adeptPrices)
+      {
+        return base;
+      }
       const cfg = fixCoreRules(ctx, entity, carrier).stance;
       // Owner 2026-11-23: the Martial Adept SP cut is max(SP - 1, 1) on the player's turn and max(SP - 1, 0) only for a
       // reaction played on the enemy's turn. stance.playerMinimumCost (0) is the Mana lane's floor, not this one.
@@ -142,7 +157,7 @@ export function stanceStaminaCost(base, entity, carrier, ctx = null, mpBase = 0)
     }
     if (!same) return base;
     const tags = carrier?.cardTags || carrier?.tags || [];
-    if (!(base > 0) || carrier?.cost === 'X' || ctx.phase !== 'enemy'
+    if (!(base > 0) || variablePrice(ctx, carrier) || ctx.phase !== 'enemy'
       || !tags.some(tag => (typeof tag === 'string' ? tag : tag?.id) === 'trait:reaction')) return base;
     return Math.max(0, base - fixCoreReactionRules(fixCoreRules(ctx, entity, carrier)).handCostDiscount);
   }
