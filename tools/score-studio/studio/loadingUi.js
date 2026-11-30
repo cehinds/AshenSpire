@@ -6,8 +6,9 @@ import {
     formatArtLoadingStatus,
     summarizeTileArtLoad,
 } from '../loadingState.js';
+import { StudioText } from '../studioText.js';
 
-/** The ?shot= screenshot mode: 'loading', 'art-loading' or null. */
+// The ?shot= screenshot mode: 'loading', 'art-loading' or null.
 export const LOADING_SHOT_MODE = parseLoadingShotMode(location.search);
 const ART_LOADING_SHOT = 'art-loading';
 // The art-loading screenshot shows this share of tiles settled and a few still loading.
@@ -15,13 +16,22 @@ const SHOT_SETTLED_SHARE = 0.4;
 const SHOT_LOADING_TILES = 4;
 const CARDS_GALLERY = 'cards';
 const ITEMS_GALLERY = 'items';
-const DEFAULT_CARDS_TITLE = 'Loading cards…';
-const DEFAULT_ITEMS_TITLE = 'Loading items…';
+const DEFAULT_CARDS_TITLE = StudioText('cardsTab.loading.title');
+const DEFAULT_ITEMS_TITLE = StudioText('itemsTab.loading.title');
 const CARD_TILE_SELECTOR = '.studio-card-tile';
 const IMAGE_SELECTOR = 'img';
 const ART_LOADING_CLASS = 'is-art-loading';
 const ERROR_CLASS = 'is-error';
 const ARIA_BUSY = 'aria-busy';
+const ARIA_TRUE = 'true';
+const ARIA_FALSE = 'false';
+// Each gallery's loading panel, its title and detail, and its grid: the gallery name plus these.
+const GalleryIdSuffix = Object.freeze({
+    panel: '-loading',
+    title: '-loading-title',
+    detail: '-loading-detail',
+    grid: '-grid',
+});
 const ArtLoadingBarId = Object.freeze({
     bar: 'cards-art-loading',
     text: 'cards-art-loading-text',
@@ -50,9 +60,15 @@ function setTextIfPresent(elementId, text)
     }
 }
 
-function showLoadingPanel(gallery, visible, title, detail, error)
+function showLoadingPanel(
+    gallery,
+    visible,
+    title,
+    detail,
+    error,
+)
 {
-    const panel = document.getElementById(`${gallery}-loading`);
+    const panel = document.getElementById(`${gallery}${GalleryIdSuffix.panel}`);
     if (!panel)
     {
         return;
@@ -62,25 +78,37 @@ function showLoadingPanel(gallery, visible, title, detail, error)
     panel.setAttribute(
         ARIA_BUSY,
         busy
-            ? 'true'
-            : 'false',
+            ? ARIA_TRUE
+            : ARIA_FALSE,
     );
     panel.classList.toggle(ERROR_CLASS, Boolean(error));
     if (title)
     {
-        setTextIfPresent(`${gallery}-loading-title`, title);
+        setTextIfPresent(`${gallery}${GalleryIdSuffix.title}`, title);
     }
     if (detail !== undefined)
     {
-        setTextIfPresent(`${gallery}-loading-detail`, detail);
+        setTextIfPresent(`${gallery}${GalleryIdSuffix.detail}`, detail);
     }
 }
 
 // The loading panel replaces the gallery's grid while it is shown.
-function setGalleryLoading(gallery, visible, title, detail, error)
+function setGalleryLoading(
+    gallery,
+    visible,
+    title,
+    detail,
+    error,
+)
 {
-    showLoadingPanel(gallery, visible, title, detail, error);
-    const grid = document.getElementById(`${gallery}-grid`);
+    showLoadingPanel(
+        gallery,
+        visible,
+        title,
+        detail,
+        error,
+    );
+    const grid = document.getElementById(`${gallery}${GalleryIdSuffix.grid}`);
     if (grid)
     {
         grid.hidden = visible;
@@ -105,7 +133,11 @@ function showArtLoadingShot(tiles)
     {
         tile.classList.add(ART_LOADING_CLASS);
     }
-    SetCardsArtLoadingBar(true, settled, total);
+    SetCardsArtLoadingBar(
+        true,
+        settled,
+        total,
+    );
 }
 
 function tilesWithImages(tiles)
@@ -144,7 +176,11 @@ function artProgressUpdater(token, tileEntries)
             SetCardsArtLoadingBar(false);
             return;
         }
-        SetCardsArtLoadingBar(true, summary.settled, summary.total);
+        SetCardsArtLoadingBar(
+            true,
+            summary.settled,
+            summary.total,
+        );
     };
 }
 
@@ -157,7 +193,11 @@ function listenForPendingImages(tileEntries, update)
         {
             for (const eventName of IMAGE_SETTLED_EVENTS)
             {
-                img.addEventListener(eventName, update, { once: true });
+                img.addEventListener(
+                    eventName,
+                    update,
+                    { once: true },
+                );
             }
         }
     }
@@ -181,7 +221,13 @@ export function SetCardsLoading(
         stopArtSafetyTimer();
         SetCardsArtLoadingBar(false);
     }
-    setGalleryLoading(CARDS_GALLERY, visible, title, detail, error);
+    setGalleryLoading(
+        CARDS_GALLERY,
+        visible,
+        title,
+        detail,
+        error,
+    );
 }
 
 export function SetItemsLoading(
@@ -191,10 +237,20 @@ export function SetItemsLoading(
     { error = false } = {},
 )
 {
-    setGalleryLoading(ITEMS_GALLERY, visible, title, detail, error);
+    setGalleryLoading(
+        ITEMS_GALLERY,
+        visible,
+        title,
+        detail,
+        error,
+    );
 }
 
-export function SetCardsArtLoadingBar(visible, settled = 0, total = 0)
+export function SetCardsArtLoadingBar(
+    visible,
+    settled = 0,
+    total = 0,
+)
 {
     const bar = document.getElementById(ArtLoadingBarId.bar);
     if (!bar)
@@ -214,7 +270,7 @@ export function SetCardsArtLoadingBar(visible, settled = 0, total = 0)
     }
 }
 
-/** Tracks the card tiles' art as it loads, with a safety timeout so the bar never sticks. */
+// Tracks the card tiles' art as it loads, with a safety timeout so the bar never sticks.
 export function TrackCardsArtLoading(grid)
 {
     const token = ++artLoadGeneration;
