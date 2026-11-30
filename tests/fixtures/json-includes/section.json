@@ -1,0 +1,9 @@
+{
+  "id": "shared",
+  "label": "Included label",
+  "fields": [
+    {
+      "$include": "fields.json"
+    }
+  ]
+}

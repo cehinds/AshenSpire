@@ -11,7 +11,11 @@ prefix; its callers are the union.
 
 `tools/attic/`: tools nothing references, kept runnable; see the Attic section.
 
-This index is enforced by the `toolsIndexed` suite in `tests/registry.json` (run by `tests/data-driven.test.mjs`): every tracked top-level `tools/*.mjs`, `*.cjs`, `*.py`, `*.sh`, `*.ps1` and `*.bat`, every top-level subfolder, and every `tools/attic/` tool must be a backticked name in the first column of a table row (below, or in the Attic section for attic tools), and every such name must still be tracked. Add the row in the same change that adds, moves or deletes a tool.
+The `toolsIndexed` suite in `tests/registry.json` enforces this index (`tests/data-driven.test.mjs` runs it).
+Every tracked top-level `tools/*.mjs`, `*.cjs`, `*.py`, `*.sh`, `*.ps1` and `*.bat` needs a table row.
+So does every top-level subfolder, and every `tools/attic/` tool (in the Attic section).
+A row names its tool backticked in the first column, and every such name must still be tracked.
+Add the row in the same change that adds, moves or deletes a tool.
 
 ## Tools something references (249 tool files, plus the 13 subfolders)
 
