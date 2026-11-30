@@ -153,7 +153,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `export-reviewed-card-art.mjs` | Compile the approved review snapshot. PNGs remain separately addressable. | tests reviewed-card-art; docs docs/card-art-composition.md; other src/content/reviewedCardArt.generated.js |
 | `external-play-art-state.mjs` | (no header comment) | tests external-play-network; tools external-play |
 | `external-play.mjs` | external-play — load the DE-INLINED build in a real browser and | wf dev-preview; tests external-play-network; tools verify-external, verify-shipped; docs DEVELOPER.md, dist/README.md, docs/EXTERNAL-ASSETS-PLAN.md |
-| `feature-parity.mjs` | Writes what a player reads about statuses and cards in the Core game, to compare before and after a refactor. | run by hand |
+| `feature-parity.mjs` | Writes what a player reads about statuses and cards in the Core game, to compare before and after a refactor. | npm run parity:features |
 | `feature-preview.mjs` | Keep feature-only README evidence removable without touching release content. | tests feature-preview; docs CONTRIBUTING.md, docs/handoffs/full-combat-audit.md, docs/preview/full-combat-audit/VIEWPORT-CAPTURES.md |
 | `fetch-art.mjs` | fetch-art — fetch the pinned art release, one pack at a time, and check it. | wf action, ci, dev-preview +2; tests art-source, build-identity, fetch-art; tools art-authoring, art-manifest, art-source +8; docs DEVELOPER.md, dist/README.md, docs/ARCHITECTURE-MAP.md +11; other .gitignore, desktop/windows/fetch-hd-art.ps1 +8 |
 | `flask-action-contract.mjs` | Placement-agnostic flask interaction contract. Selection opens a menu; it | tests run-node; tools flask-menu-probe, plantsites-baseline.json; docs DEVELOPER.md, docs/FINISH.md, docs/RELEASE-CHECKLIST.md |
@@ -262,7 +262,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `score-studio-pack-cards.mjs` | The card half of a Studio Save: merges card changes by id into `games/ashenspire/packs/core/cards.json` and rebuilds, rolling back on a failure. | tools score-studio-save |
 | `score-studio-projects.mjs` | Reads and writes the Studio's project files (one JSON workspace each); a write needs `--editor-write`. | tests score-studio-projects; tools serve |
 | `score-studio-save.mjs` | Local repo read/write helpers for Score Studio (`scoring.json` and `cardArtLayers.json`), localhost-only. | tests score-studio; tools serve |
-| `score-studio-text-dump.mjs` | Writes every word Score Studio shows to a file, so a text move can be proved unchanged with a diff. | run by hand |
+| `score-studio-text-dump.mjs` | Writes every word Score Studio shows to a file, so a text move can be proved unchanged with a diff. | npm run studio:text-dump |
 | `screen-census.mjs` | screen-census — every player-facing screen in the tree, and what | tests run-node; tools refusal-audit |
 | `screenreach.mjs` | (no header comment) | wf ci; tests combat-frame-reach, combat-target-layers, screenreach-overlap-fixture +1; tools actionreach, flaskbox, mapreach +4; docs CHANGELOG.md, DEVELOPER.md, SPEC.md +2; other docs/design/battlefield-options-2026-10-16/visual-preview.html, src/content/changelog.generated.js +2 |
 | `screenshot.mjs` | screenshot — capture real screenshots of the game into docs/preview/. | wf ci; tests shot-match, shot-ready, write-atomic; tools armoury-picked-up, browser, lib/shot-match +4; docs DEVELOPER.md, SPEC.md, docs/ART-REPO-PLAN.md +4; other src/main.js, workbench/core/jobs.mjs +5 |
