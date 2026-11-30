@@ -6,7 +6,8 @@
     "content/source",
     "games/ashenspire",
     "engine/modules/characters/defaults.json",
-    "tests/registry.json"
+    "tests/registry.json",
+    "tools/score-studio/studio/config"
   ],
   "viewport": {
     "width": 1280,
@@ -44,6 +45,25 @@
       "value": "Starts each fight in your hand.",
       "file": "content/source/keywords.json",
       "written": "\"tooltip\": \"Starts each fight in your hand.\""
+    },
+    {
+      "section": "studioSettings",
+      "search": "Timing",
+      "entry": "Timing",
+      "field": "Toast time (ms)",
+      "value": 2900,
+      "file": "tools/score-studio/studio/config/studioSettings.json",
+      "written": "\"toastVisibleMs\": 2900",
+      "hint": "How long a toast stays up, in milliseconds (studio/toast.js)."
+    },
+    {
+      "section": "studioSettings",
+      "search": "Item override",
+      "entry": "Item override",
+      "field": "Lowest rank",
+      "value": 1,
+      "file": "tools/score-studio/studio/config/studioSettings.json",
+      "written": "\"min\": 1"
     }
   ],
   "selects": [

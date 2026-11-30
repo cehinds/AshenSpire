@@ -1,0 +1,92 @@
+{
+  "$note": "Score Studio's own tool settings, edited in the Game content tab's Studio settings section. Each value is copied from the Studio constant it will replace; only text is read yet.",
+  "text": {
+    "$note": {
+      "source": "Where Studio words come from: studioText reads tools/score-studio/studioText/*.json, uiStrings reads content/source/uiStrings.csv.",
+      "uiStringsPrefix": "With uiStrings, the id of a Studio word is this prefix plus its studioText key, such as studio.menus.tabs.content."
+    },
+    "source": "studioText",
+    "uiStringsPrefix": "studio."
+  },
+  "timing": {
+    "$note": {
+      "toastVisibleMs": "How long a toast stays up, in milliseconds (studio/toast.js).",
+      "draftSaveDelayMs": "How long after an edit the local draft is written, in milliseconds (studio/draft.js).",
+      "textEditBurstMs": "Typing pauses shorter than this, in milliseconds, join one undo step (studio/cardEdit.js).",
+      "generatePaintDelayMs": "How long the pool generator waits, in milliseconds, so its busy state paints first (studio/poolGenerator.js)."
+    },
+    "toastVisibleMs": 2800,
+    "draftSaveDelayMs": 300,
+    "textEditBurstMs": 1000,
+    "generatePaintDelayMs": 30
+  },
+  "history": {
+    "$note": {
+      "undoDepth": "The most undo steps kept; older ones are dropped (studio/history.js)."
+    },
+    "undoDepth": 40
+  },
+  "limits": {
+    "$note": {
+      "sandboxLogLines": "The most combat log lines the sandbox shows (studio/sandbox.js).",
+      "assetGalleryItems": "The most cutout assets the Art tab lists at once (studio/artTab.js).",
+      "rankShiftRows": "The most rank shifts listed before a +N more line (studio/scoringRanks.js).",
+      "pinnedNames": "The most pinned card names listed before a +N more line (studio/scoringRanks.js).",
+      "diffPreviewLines": "The most changed lines a scoring diff preview shows (studio/scoringPersistence.js).",
+      "generatorSampleNames": "How many generated card names the pool generator previews (studio/poolGenerator.js)."
+    },
+    "sandboxLogLines": 20,
+    "assetGalleryItems": 60,
+    "rankShiftRows": 40,
+    "pinnedNames": 8,
+    "diffPreviewLines": 80,
+    "generatorSampleNames": 8
+  },
+  "sandbox": {
+    "$note": {
+      "seed": "The fixed seed of the sandbox fight, so a test card plays the same way each time (studio/sandbox.js)."
+    },
+    "seed": 42
+  },
+  "generator": {
+    "$note": {
+      "fitStepLimit": "Single steps the CP fit may take after its jump before it keeps the nearest CP (studio/poolGenerator.js).",
+      "fitProbeStep": "How far the CP fit moves the amount to measure its slope (studio/poolGenerator.js).",
+      "minPrimaryAmount": "The smallest main amount a generated card may get (studio/poolGenerator.js)."
+    },
+    "fitStepLimit": 60,
+    "fitProbeStep": 2,
+    "minPrimaryAmount": 1
+  },
+  "overrides": {
+    "$note": "How a typed scoring override is read: per field, whether it is rounded to a whole number and the lowest value kept (null is no floor).",
+    "card": {
+      "$note": {
+        "rank.min": "Lowest card override rank kept; null keeps any value (studio/cardFeatureEdits.js).",
+        "cp.min": "Lowest card override CP kept; null keeps any value (studio/cardFeatureEdits.js)."
+      },
+      "rank": {
+        "round": true,
+        "min": null
+      },
+      "cp": {
+        "round": false,
+        "min": null
+      }
+    },
+    "item": {
+      "$note": {
+        "rank.min": "Lowest item override rank kept (studio/itemEdits.js).",
+        "cp.min": "Lowest item override CP kept; null keeps any value (studio/itemEdits.js)."
+      },
+      "rank": {
+        "round": true,
+        "min": 0
+      },
+      "cp": {
+        "round": true,
+        "min": null
+      }
+    }
+  }
+}

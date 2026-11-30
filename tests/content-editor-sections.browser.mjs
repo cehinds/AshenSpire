@@ -18,6 +18,7 @@ const SAVE_TEXT = UI_CONFIG.buttons.find((button) => button.action === SAVE_ACTI
 const POLL_MS = 100;
 const NO_SANDBOX = '--no-sandbox';
 const TEXT_ENCODING = 'utf8';
+const TITLE_ATTRIBUTE = 'title';
 const requireModule = createRequire(import.meta.url);
 const { chromium } = requireModule(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
@@ -57,10 +58,26 @@ async function pickEntry(page, testCase)
     await page.locator(`${SELECTORS.entry}:has(${name})`).first().click();
 }
 
+function fieldLabel(label)
+{
+    return exactText(SELECTORS.label, label);
+}
+
 function fieldControl(page, label)
 {
-    const labelled = `${SELECTORS.field}:has(> ${exactText(SELECTORS.label, label)})`;
+    const labelled = `${SELECTORS.field}:has(> ${fieldLabel(label)})`;
     return page.locator(`${SELECTORS.form} ${labelled} ${SELECTORS.control}`).first();
+}
+
+// A case with a `hint` checks the words the field's label shows on hover.
+async function checkHint(page, testCase)
+{
+    if (!testCase.hint)
+    {
+        return;
+    }
+    const label = page.locator(`${SELECTORS.form} ${fieldLabel(testCase.field)}`).first();
+    assert.equal(await label.getAttribute(TITLE_ATTRIBUTE), testCase.hint, testCase.field);
 }
 
 async function waitForText(path, written)
@@ -81,6 +98,7 @@ async function runEditCase(page, server, testCase)
 {
     await openSection(page, server.url, testCase.section);
     await pickEntry(page, testCase);
+    await checkHint(page, testCase);
     await fieldControl(page, testCase.field).fill(String(testCase.value));
     await page.locator(exactText(SELECTORS.save, SAVE_TEXT)).click();
     const savedPath = join(server.contentRoot, testCase.file);
