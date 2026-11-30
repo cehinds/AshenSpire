@@ -34,9 +34,9 @@ import {
     protectionReceipt,
     damageReceipt,
     fixCoreWardDisabled,
-    FixCoreWardBlockFirst,
-    FixCoreWardHpBuffer,
-    EffectiveWardHp,
+    FixCoreStackPoolOn,
+    FixCoreStackPoolPoints,
+    WARD_STATUS_ID,
     FixCoreWeaponPoiseRules,
     ReceiptPoiseLoss,
 } from '../model/fixCoreMechanics.js';
@@ -84,6 +84,9 @@ import {
     ForcePoiseShare,
 } from './elementIdentity.js';
 
+const BLOCK_STAGE_ID = 'block';
+const BLOCK_STAGE_LABEL = 'Block';
+const MITIGATION_STAGE_KIND = 'mitigation';
 const STAMINA_POOL = 'sp';
 
 // A pierce hit: the card tag `pierce` or `damage:piercing`, or a piercing damage type (content/source/tagging.csv, combatRules.js).
@@ -383,7 +386,13 @@ export function profileDamageReceipt(ctx, source, target, base, carrier = {}, op
     }
     // An active HP buffer stops the whole hit's Poise damage when there is no overflow,
     // including Fire's additional drain at this later receipt stage.
-    const wardProtected = FixCoreWardHpBuffer(ctx) && EffectiveWardHp(ctx, target) > 0
+    const wardHpPoints = FixCoreStackPoolPoints(
+        ctx,
+        target,
+        WARD_STATUS_ID,
+    );
+    const wardHpHeld = FixCoreStackPoolOn(ctx, WARD_STATUS_ID) && wardHpPoints > 0;
+    const wardProtected = wardHpHeld
         && receipt.damageReceipt.hits[0].incoming
             <= receipt.blocked + (receipt.wardHpAbsorbed ?? 0);
     const finished = ElementReceiptFinish(ctx, carrier, receipt, wardProtected ? null : view, {
@@ -709,16 +718,6 @@ function buildDamageReceiptHitEntry(fields)
 
 function selectProtectionPipelineId(flags)
 {
-    if (flags.wardBlockFirst)
-    {
-        return 'protection.wardBlockFirst';
-    }
-
-    if (flags.wardRouted)
-    {
-        return 'protection.wardPoiseFirst';
-    }
-
     if (flags.weaponPoiseRules)
     {
         return 'protection.weaponPoise';
@@ -762,39 +761,13 @@ const PROTECTION_STAGE_HANDLERS = Object.freeze({
         state.blocked = blockSoak - state.pierceBypassed;
         state.amount = before - state.blocked;
 
-        const label = state.wardPoiseRan
-            ? 'Block (after Poise)'
-            : 'Block';
-        state.transition('block', label, before, state.amount, 'mitigation');
-    },
-
-    wardPoise(state, pipeline)
-    {
-        const before = state.amount;
-        const poisePool = Math.max(0, state.target?.persistentPoise?.value || 0);
-        const skipAbsorption = Boolean(
-            state.smashRule && pipeline.smashSkipsPoiseAbsorption !== false,
+        state.transition(
+            BLOCK_STAGE_ID,
+            BLOCK_STAGE_LABEL,
+            before,
+            state.amount,
+            MITIGATION_STAGE_KIND,
         );
-        const toPoise = skipAbsorption
-            ? 0
-            : Math.min(before, poisePool);
-
-        if (state.smashRule && !state.evaded)
-        {
-            state.poiseDrain = Math.min(
-                poisePool,
-                Math.floor(state.smashRule.poiseFraction * state.incoming),
-            );
-        }
-
-        state.poiseMitigated = toPoise;
-        state.amount = before - toPoise;
-        state.wardPoiseRan = true;
-
-        const label = state.blockSpent !== null
-            ? 'Poise (Ward: absorbs the whole rest)'
-            : 'Poise (Ward: all damage meets Poise first)';
-        state.transition('ward-poise', label, before, state.amount, 'mitigation');
     },
 
     wardHp(state)
@@ -1389,20 +1362,20 @@ function profileDamageReceiptCore(
         blockSpent = null,
         wardHpAbsorbed = 0;
     // Mitigation pipeline configured by content/source/mechanics/protection.json.
-    const wardHpMode = modern && FixCoreWardHpBuffer(ctx);
+    const wardHpMode = modern && FixCoreStackPoolOn(ctx, WARD_STATUS_ID);
     const wardHpPool = wardHpMode
-        ? EffectiveWardHp(ctx, target)
+        ? FixCoreStackPoolPoints(
+            ctx,
+            target,
+            WARD_STATUS_ID,
+        )
         : 0;
     const weaponPoiseRules = modern
         ? FixCoreWeaponPoiseRules(ctx)
         : null;
-    const wardRouted = modern && !wardHpMode && (target?.statuses?.ward?.stacks || 0) > 0;
-    const wardBlockFirst = wardRouted && FixCoreWardBlockFirst(ctx);
 
     const pipelineId = selectProtectionPipelineId({
         isModern: modern,
-        wardBlockFirst,
-        wardRouted,
         weaponPoiseRules,
         wardHpMode,
         wardHpPool,
@@ -1446,7 +1419,6 @@ function profileDamageReceiptCore(
             poiseDrain,
             poiseMitigationCost,
             weaponPoiseDamage,
-            wardPoiseRan: false,
             amountAfterWard: null,
         };
 
@@ -1580,8 +1552,6 @@ function profileDamageReceiptCore(
         [Boolean(reflect), 'reflect', reflect],
         [wardHpMode && wardHpAbsorbed > 0, 'wardHpBuffer', true],
         [wardHpMode && wardHpAbsorbed > 0, 'wardHpAbsorbed', wardHpAbsorbed],
-        [wardRouted, 'wardRouted', true],
-        [wardBlockFirst, 'wardBlockFirst', true],
         [poiseMitigationCost !== undefined, 'poiseMitigationCost', poiseMitigationCost],
         [weaponPoiseDamage > 0, 'weaponPoiseDamage', weaponPoiseDamage],
         [Boolean(poiseSpared), 'poiseSpared', poiseSpared],

@@ -50,7 +50,6 @@ function begin(world, { classId = 'reaver', enemyId = 'wanderingSoldier', seed =
   if (legacySpellPoise) {
     // The saved x2 spell policy predates inherent weapon Poise.
     combat.fixCoreRules.poise = { drain: 'prevented', breakRule: 'broken', brokenDamageMultiplier: 1.5 };
-    combat.fixCoreRules.ward = { enabled: false, poisePerStack: 5, routing: 'blockFirst' };
   }
   primeAccuracyRolls(combat, { count: 2 });
   dispatch(combat, { type: 'setReactions', enabled: false });

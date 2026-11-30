@@ -15,7 +15,6 @@ const hit = (combat, target, carrier, base = HIT_DAMAGE) => profileDamageReceipt
 function historicalFight(options) {
   const world = fight(options);
   world.combat.fixCoreRules.poise = { drain: 'prevented', breakRule: 'broken', brokenDamageMultiplier: 1.5 };
-  world.combat.fixCoreRules.ward = { enabled: false, poisePerStack: 5, routing: 'blockFirst' };
   return world;
 }
 

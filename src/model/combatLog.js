@@ -32,9 +32,17 @@ const SOURCE_WORDS = { poise: 'Poise overflow', defendStance: 'Defend stance', s
 const IMPACT_WORDS = { hit: 'the hit', poiseDamage: 'Poise damage', 'trait:impact': 'Impact', 'trait:guard': 'a Defend guard',
   'charge:break': 'a charged break' };
 const PREVENTION_WORDS = { invulnerability: 'Invulnerability', decoy: 'Decoy' };
+const POISE_ABSORBED_KEY = 'combat.receipt.poiseAbsorbed';
 
 // A registry row by id, or null: a log must never throw on an id it does not know.
 const row = (registry, id) => (id != null && registry?.has?.(id) ? registry.get(id) : null);
+
+// The Poise a hit took 1:1 from the pool, with the pool before and after.
+function poiseAbsorbedText(poise, poiseLeft)
+{
+  const absorbed = t(POISE_ABSORBED_KEY, { n: poise });
+  return `${absorbed} (${poiseLeft + poise} → ${poiseLeft})`;
+}
 
 // Why an in-hand Counter or defensive Sweep was not offered (SPEC §4.10).
 function rangeReturnUnavailableText(event) {
@@ -265,8 +273,6 @@ export function combatLogEntries(events, { registries, players = [], enemies = [
           ...(event.weaknesses || []).filter(row => row.effect === 'damage').map(row => `Weak to ${word(row.to)} +${row.amount}%`),
           ...(typed > 0 ? [`${kind}resisted ${typed} (${incoming} → ${layered})`] : []),
           ...(typed < 0 ? [`${kind}weakness +${-typed} (${incoming} → ${layered})`] : []),
-          // Ward (SPEC 4.1a): all damage meets Poise first, then Block, then HP, so Poise is read before Block.
-          ...(event.wardRouted && !event.wardBlockFirst && poise ? [`Ward: Poise absorbed ${poise} (${(event.poiseRemaining || 0) + poise} → ${event.poiseRemaining || 0})`] : []),
           ...(barrier ? [`Bonus Poise absorbed ${barrier} (${(event.barrierRemaining || 0) + barrier} → ${event.barrierRemaining || 0})`] : []),
           ...(ward && !event.wardHpBuffer ? [`Ward absorbed ${ward} (${(event.wardRemaining || 0) + ward} → ${event.wardRemaining || 0})`] : []),
           // A piercing hit: the part that went past Block, and how much of it Poise took 1:1 first.
@@ -275,9 +281,9 @@ export function combatLogEntries(events, { registries, players = [], enemies = [
           ...(ward && event.wardHpBuffer ? [`Ward absorbed ${ward} (${(event.wardHpRemaining || 0) + ward} → ${event.wardHpRemaining || 0})`] : []),
           // Magic hits Poise first, 1:1 (owner, 2026-10-31), before the Block it leaves.
           ...(magicPoise ? [t('combat.receipt.magicPoise', { n: magicPoise }) + ` (${(event.poiseRemaining || 0) + magicPoise + poise} → ${(event.poiseRemaining || 0) + poise})`] : []),
-          // Ward with Block-first routing (owner, 2026-11-15): Block took its share, then Poise absorbed the whole rest.
-          ...(event.wardBlockFirst && poise ? [`Ward: Poise absorbed ${poise} (${(event.poiseRemaining || 0) + poise} → ${event.poiseRemaining || 0})`] : []),
-          ...(poise && !event.wardRouted ? [`Poise absorbed ${poise} (${(event.poiseRemaining || 0) + poise} → ${event.poiseRemaining || 0})`] : []),
+          ...(poise
+            ? [poiseAbsorbedText(poise, event.poiseRemaining || 0)]
+            : []),
           // Smash vs a defensive stance: the Poise pool loses a share of the hit; none of the hit is absorbed by it.
           ...(poiseDamage ? [`Poise damage ${poiseDamage} (${(event.poiseRemaining || 0) + poiseDamage} → ${event.poiseRemaining || 0})`] : []),
           // Silenced: the hit's Force part was negated, the rest went on.

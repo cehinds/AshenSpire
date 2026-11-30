@@ -66,7 +66,6 @@ test('archived 6727 fire retains WIS + INT ignored Poise and its spell Poise sca
   const { combat, enemies } = fight({ profile: archivedProfile, enemies: 1, poise: 20, attributes: { wisdom: 2, intelligence: 4 } });
   // The standalone profile does not carry encounter rules; a fight saved on 6727a255 did.
   combat.fixCoreRules.poise = { drain: 'prevented', breakRule: 'broken', brokenDamageMultiplier: 1, breakStatusStacks: 2 };
-  combat.fixCoreRules.ward = { enabled: false, poisePerStack: 5, routing: 'blockFirst', decayPerTurn: 1, breaksAtZeroPoise: true };
   assert.equal(combat.fixCoreRules.elements.version, 1, 'elements remain enabled');
   // Owner ruling 2026-11-28: the archive's damage scales read as 1 too, so base 10 is the incoming hit.
   const target = enemies[0], plain = hit(combat, target, { ...FIRE, combatProfile: { ...FIRE.combatProfile, school: 'poison', damageType: 'poison' }, tags: [] });

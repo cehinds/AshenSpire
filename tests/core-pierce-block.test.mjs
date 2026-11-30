@@ -61,7 +61,6 @@ function enemyHit(regs, { hits, block, poise, legacyPoise = false, factors = [] 
   const combat = createRunCombat({ registries: regs, run, rng: createRng(511), enemyIds: ['wanderingSoldier'] });
   if (legacyPoise) {
     combat.fixCoreRules.poise = { drain: 'prevented', breakRule: 'broken', brokenDamageMultiplier: 1.5 };
-    combat.fixCoreRules.ward = { enabled: false, poisePerStack: 5, routing: 'blockFirst', decayPerTurn: 1, breaksAtZeroPoise: true };
   }
   combat.fixCoreRules = FixCoreFactorRules(combat.fixCoreRules, ...factors);
   const enemy = combat.enemies[0];
