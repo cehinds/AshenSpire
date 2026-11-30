@@ -5282,9 +5282,6 @@
   "src/ui/screens/dialogue.js": [
     "mountDialogue"
   ],
-  "src/ui/screens/draft.js": [
-    "mountDraft"
-  ],
   "src/ui/screens/equipment.js": [
     "armouryDestinationPlan",
     "authoredSubject",
@@ -5303,16 +5300,6 @@
     "viewIds",
     "viewLayout"
   ],
-  "src/ui/screens/event.js": [
-    "mountEvent"
-  ],
-  "src/ui/screens/gameover.js": [
-    "mountGameOver",
-    "slainByLine"
-  ],
-  "src/ui/screens/history.js": [
-    "mountHistory"
-  ],
   "src/ui/screens/map.js": [
     "flushPendingSave",
     "mountMap",
@@ -5321,9 +5308,6 @@
   "src/ui/screens/profileArchive.js": [
     "openProfileArchive",
     "renderProfileSection"
-  ],
-  "src/ui/screens/profileNotice.js": [
-    "mountProfileNotice"
   ],
   "src/ui/screens/prologue.js": [
     "mountPrologue",
@@ -5396,11 +5380,6 @@
   "src/ui/screens/shop.js": [
     "mountConfiguredShop",
     "wireShopLayout"
-  ],
-  "src/ui/screens/smithServices.js": [
-    "mountReceiptLine",
-    "mountServiceOffer",
-    "openMountService"
   ],
   "src/ui/screens/title.js": [
     "focusTitleDefault",
