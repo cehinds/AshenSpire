@@ -48,7 +48,8 @@
           "classId": "reaver",
           "enemyId": "wanderingSoldier",
           "seed": 42,
-          "instanceId": "content-price"
+          "instanceId": "content-price",
+          "upgraded": false
         }
       }
     },
@@ -574,8 +575,8 @@
           "cost"
         ],
         "formulaPrice": {
-          "$note": "A card the cost formula prices shows the SP the game charges; typing an SP pins it.",
-          "label": "SP (formula price)",
+          "$note": "A formula-priced card shows the SP charged outside Prepared; typing an SP pins it.",
+          "label": "SP (formula, outside Prepared)",
           "charge": "stamina"
         }
       },
@@ -603,8 +604,8 @@
         "label": "Mana",
         "type": "number",
         "formulaPrice": {
-          "$note": "A card the cost formula prices shows the Mana the game charges; typing one pins it.",
-          "label": "Mana (formula price)",
+          "$note": "A formula-priced card shows the Mana charged outside Prepared; typing one pins it.",
+          "label": "Mana (formula, outside Prepared)",
           "charge": "mana"
         }
       },

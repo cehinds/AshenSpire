@@ -126,7 +126,7 @@ export function ChargedCosts(card, fight)
     combat.piles.hand.unshift({
         instanceId: fight.instanceId,
         cardId: card.id,
-        upgraded: false,
+        upgraded: fight.upgraded,
     });
     const costs = cardPlayCosts(combat, fight.instanceId);
     lastCharged.set(card.id, costs);
