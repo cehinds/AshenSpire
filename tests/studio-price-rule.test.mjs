@@ -21,6 +21,13 @@ import { studioCardOverrides } from '../tools/score-studio/studio/studioCore.js'
 const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/studio-cost-pins.json', import.meta.url));
 const Case = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
 
+function isFormulaWithMana(card)
+{
+    const copy = structuredClone(card);
+    NormalizeStudioCosts(copy);
+    return CostRuleOf(copy) === CostRule.formula && card.manaCost !== undefined;
+}
+
 function shownPrice(card)
 {
     studioCardOverrides.set(card.id, card);
@@ -58,7 +65,7 @@ test('Formula hands the card to the cost formula, Set pins the price it shows', 
 
 test('Set then Formula on a shipped formula-priced card gives the shipped card back', () =>
 {
-    const shipped = contentBundle.cards.find(card => card.id === Case.shippedManaCardId);
+    const shipped = contentBundle.cards.find(isFormulaWithMana);
     assert.notEqual(shipped.manaCost, undefined, 'the card authors a manaCost');
     const card = structuredClone(shipped);
     const shown = shownPrice(structuredClone(card));

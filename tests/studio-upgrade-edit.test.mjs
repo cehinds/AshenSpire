@@ -21,9 +21,12 @@ const Case = JSON.parse(readFileSync(FIXTURE_PATH, TEXT_ENCODING));
 const packCards = JSON.parse(readFileSync(ROOT_PATH + Case.cardsFile, TEXT_ENCODING));
 const registries = createRegistries(contentBundle);
 
+const isSweep = card => card.effects?.some(effect =>
+    effect.op === Case.damageOp && effect.target === Case.areaTarget);
+
 function sweepCard()
 {
-    return structuredClone(packCards.find(card => card.id === Case.editCardId));
+    return structuredClone(packCards.find(card => isSweep(card) && !card.upgrade));
 }
 
 function afterJson(card)

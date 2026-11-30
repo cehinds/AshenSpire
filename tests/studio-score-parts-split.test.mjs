@@ -22,6 +22,9 @@ const TEXT_ENCODING = 'utf8';
 const Case = JSON.parse(readFileSync(FIXTURE_PATH, TEXT_ENCODING));
 const packCards = JSON.parse(readFileSync(ROOT_PATH + Case.cardsFile, TEXT_ENCODING));
 
+const isSweep = card => card.effects?.some(effect =>
+    effect.op === Case.damageOp && effect.target === Case.areaTarget);
+
 function sumOf(parts)
 {
     return Object.values(parts).reduce((total, value) => total + value, 0);
@@ -59,7 +62,7 @@ test('every core card: the shown parts add up to the scorer raw, and CP is the s
 
 test('an all-enemies card keeps no enemy count inside its damage part', () =>
 {
-    const scored = scoredCard(packCards.find(card => card.id === Case.sweepCardId));
+    const scored = scoredCard(packCards.find(isSweep));
     const shown = PartsWithAreaSplit(scored, scoring);
     assert.ok(shown[AreaPartKey] > 0, 'the multiplier is a part of its own');
     assert.ok(shown.damage < scored.parts.damage, 'damage is scored against one enemy');

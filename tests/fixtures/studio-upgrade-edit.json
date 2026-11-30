@@ -1,8 +1,8 @@
 {
-  "$note": "Cases for tests/studio-upgrade-edit.test.mjs: edits to a card's upgrade block and the game's upgraded card.",
+  "$note": "Cases for tests/studio-upgrade-edit.test.mjs: edits to a card's upgrade block and the game's upgraded card. The edited card is the first core card with no upgrade whose damage hits all enemies.",
   "cardsFile": "games/ashenspire/packs/core/cards.json",
-  "profileId": "core",
-  "editCardId": "core.sweep",
+  "areaTarget": "allEnemies",
+  "damageOp": "damage",
   "addedOp": "block",
   "addedKeyword": "retain",
   "spCost": 1,

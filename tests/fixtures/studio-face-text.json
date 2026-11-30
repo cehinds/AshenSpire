@@ -1,7 +1,8 @@
 {
-  "$note": "Cases for tests/studio-face-text.test.mjs: Studio's Card text shows the words the card face prints.",
+  "$note": "Cases for tests/studio-face-text.test.mjs: Studio's Card text shows the words the card face prints. The sweep card is the first core card whose damage hits all enemies.",
   "cardsFile": "games/ashenspire/packs/core/cards.json",
-  "sweepCardId": "core.sweep",
+  "areaTarget": "allEnemies",
+  "damageOp": "damage",
   "sweepFaceWording": "to all",
   "templateWording": "ALL enemies",
   "tokenPattern": "[{}]"

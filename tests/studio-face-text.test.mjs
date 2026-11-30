@@ -25,6 +25,8 @@ const ROOT_PATH = fileURLToPath(new URL('../', import.meta.url));
 const TEXT_ENCODING = 'utf8';
 const Case = JSON.parse(readFileSync(FIXTURE_PATH, TEXT_ENCODING));
 const packCards = JSON.parse(readFileSync(ROOT_PATH + Case.cardsFile, TEXT_ENCODING));
+const isSweep = card => card.effects?.some(effect =>
+    effect.op === Case.damageOp && effect.target === Case.areaTarget);
 const TOKEN = new RegExp(Case.tokenPattern);
 
 function withFaces(run)
@@ -34,7 +36,7 @@ function withFaces(run)
 
 test('Studio shows the sweep face text with its numbers filled', () => withFaces(() =>
 {
-    const card = packCards.find(entry => entry.id === Case.sweepCardId);
+    const card = packCards.find(isSweep);
     const shown = FaceTextFor(card);
     assert.ok(shown.length > 0, 'the face prints text');
     assert.ok(!TOKEN.test(shown), `no {token} left in "${shown}"`);
