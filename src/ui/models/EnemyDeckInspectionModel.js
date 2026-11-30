@@ -2,6 +2,7 @@ import { t } from '../strings.js';
 // Read-only identity bridge: authored cards are joined to the runtime moves by
 // their explicit legacyMove hint, never by guessing names or inventing a deck.
 import { gameContent } from '../../model/gameProfile.js';
+import { CardChargeRules, StaminaCostOf } from '../../model/chargedCost.js';
 import { enemyActionEffectText } from '../../model/enemyMoveCards.js';
 import { enemyMoveSp } from '../../engine/combatRoundsAdapter.js';
 import { EnemyDefinitionOf } from '../../model/enemyMoveSet.js';
@@ -26,8 +27,9 @@ export function enemyDeckInspection(combat, enemy, moves, preview) {
     const active = !preview?.hidden && preview?.moveId === moveId;
     const last = moveId === lastMoveId;
     const state = [active && 'Current action', last && 'Last played', move.locked && 'Locked'].filter(Boolean).join(' · ');
+    const baseSp = StaminaCostOf(card, CardChargeRules(combat.registries)) || 0;
     return { ...move, id: cardId, cardId, copies: count, name: card.name, active, last,
-      meta: [state || t('settings.group.Deck'), count > 1 ? `${count} copies` : '', `Action cost: ${cost} Stamina`, `Card base: ${card.staminaCost || 0} Stamina + ${card.manaCost || 0} Mana`, move.meta].filter(Boolean).join(' · '),
+      meta: [state || t('settings.group.Deck'), count > 1 ? `${count} copies` : '', `Action cost: ${cost} Stamina`, `Card base: ${baseSp} Stamina + ${card.manaCost || 0} Mana`, move.meta].filter(Boolean).join(' · '),
       // Execution uses the shared runtime move projection, whose formulas and
       // tier scaling may differ from the printed base card definition.
       detail: move.detail };

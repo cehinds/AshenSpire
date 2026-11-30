@@ -10,6 +10,7 @@ import { cardRank, OwnCardRank, VisibleCardRank } from '../../model/cardRank.js'
 import { combatCardRange, combatProfileFor } from '../../model/combatCardProfile.js';
 import { upgradeChoiceCount, RestUpgradeRule } from '../../model/cardUpgradeLimits.js';
 import { rampParts, playsEverOf } from '../../model/cardRamp.js';
+import { CardChargeRules, StaminaCostOf } from '../../model/chargedCost.js';
 import { staticTokens } from '../components/card.js';
 import { playingCardArtwork } from '../cardArtwork.js';
 import { t, has as hasString } from '../strings.js';
@@ -191,7 +192,10 @@ function changesFromFaces(registries, before, after, playsEver, maxRange, read) 
   stat('damage', 'damage', 'DAMAGE');
   stat('block', 'block', 'BLOCK');
   push('HITS', hitsOf(before), hitsOf(after));
-  push('STAMINA', num(before.staminaCost), num(after.staminaCost));
+  const chargeRules = CardChargeRules(registries);
+  const staminaBefore = num(StaminaCostOf(before, chargeRules));
+  const staminaAfter = num(StaminaCostOf(after, chargeRules));
+  push('STAMINA', staminaBefore, staminaAfter);
   push('MANA', num(before.manaCost), num(after.manaCost));
   const poise = (def) => (def?.effects || []).filter((e) => e.op === 'poiseDamage' && Number.isFinite(e.amount)).reduce((sum, e) => sum + e.amount, 0);
   push(t('cardUpgrade.change.poise'), poise(before), poise(after));
