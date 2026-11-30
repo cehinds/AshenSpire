@@ -17,7 +17,18 @@ import { DeckHeader } from './deckHeader.js';
 import {
     DeckCostCurve,
     RenderDeckTileParts,
+    RenderTileMenuButton,
 } from './deckTiles.js';
+import {
+    AssignDeckClass,
+    DeckExportBundle,
+    DownloadDeckBundle,
+    DuplicateDeck,
+    MergeDeckInto,
+    ToggleActiveDeck,
+} from './deckActions.js';
+import { OpenDeckTileMenu } from './deckTileMenu.js';
+import { DeckMenuEntries } from './deckTileMenuEntries.js';
 import { StudioText } from './studioText.js';
 
 const {
@@ -50,13 +61,20 @@ const TextKey = Object.freeze({
     copied: 'gallery.deckWorkspace.copied',
     dropped: 'gallery.deckWorkspace.dropped',
     dropNone: 'gallery.deckWorkspace.dropNone',
-    removeMark: 'gallery.deckWorkspace.removeMark',
-    removeDeckTip: 'gallery.deckWorkspace.removeDeckTip',
     confirmHeading: 'gallery.deckWorkspace.confirmHeading',
     confirmNote: 'gallery.deckWorkspace.confirmNote',
     confirmYes: 'gallery.deckWorkspace.confirmYes',
     confirmNo: 'gallery.deckWorkspace.confirmNo',
     deckRemoved: 'gallery.deckWorkspace.deckRemoved',
+});
+const MenuText = Object.freeze({
+    duplicated: 'gallery.deckMenu.duplicated',
+    classAssigned: 'gallery.deckMenu.classAssigned',
+    classCleared: 'gallery.deckMenu.classCleared',
+    listMerged: 'gallery.deckMenu.listMerged',
+    activeSet: 'gallery.deckMenu.activeSet',
+    activeCleared: 'gallery.deckMenu.activeCleared',
+    exported: 'gallery.deckMenu.exported',
 });
 const ClassDeckPrefix = 'class:';
 const ElementTag = Object.freeze({
@@ -387,36 +405,114 @@ class DeckWorkspace
             },
         );
         row.append(main);
-        if (!deck.readOnly)
-        {
-            row.append(this.#renderRemoveButton(deck));
-        }
+        row.append(this.#renderMenuButton(deck));
         row.addEventListener(DomEventName.click, () => this.open(option.id));
         this.#wireDropTarget(row, () => option.id, true);
         return row;
     }
 
-    #renderRemoveButton(deck)
+    #renderMenuButton(deck)
     {
-        const remove = renderElement(
-            this.#document,
-            ElementTag.button,
-            classes.rowRemove,
-            StudioText(TextKey.removeMark),
-        );
-        remove.type = ElementTag.button;
-        const tip = StudioText(
-            TextKey.removeDeckTip,
-            { name: deck.name },
-        );
-        remove.title = tip;
-        remove.setAttribute('aria-label', tip);
-        remove.addEventListener(DomEventName.click, (event) =>
+        const button = RenderTileMenuButton(this.#document, deck.name);
+        button.addEventListener(DomEventName.click, (event) =>
         {
             event.stopPropagation();
-            this.#confirmRemoveDeck(deck);
+            OpenDeckTileMenu(
+                this.#document,
+                button,
+                DeckMenuEntries(this.#state, deck, this.#menuHandlers(deck)),
+            );
         });
-        return remove;
+        button.addEventListener(DomEventName.keydown, event => event.stopPropagation());
+        return button;
+    }
+
+    #menuHandlers(deck)
+    {
+        return {
+            open: () => this.open(deck.id),
+            rename: () => this.#startRename(deck),
+            duplicate: () => this.#duplicate(deck),
+            assignClass: classId => this.#assignClass(deck, classId),
+            assignList: targetId => this.#mergeInto(deck, targetId),
+            setActive: () => this.#toggleActive(deck),
+            test: () => this.#ctx.testDeck(deck.id),
+            export: () => this.#exportDeck(deck),
+            delete: () => this.#confirmRemoveDeck(deck),
+        };
+    }
+
+    #startRename(deck)
+    {
+        this.open(deck.id);
+        this.#nameInput.focus();
+        this.#nameInput.select();
+    }
+
+    #duplicate(deck)
+    {
+        const name = UniqueDeckName(
+            this.#state.customDecks || [],
+            StudioText(TextKey.copiedName, { name: deck.name }),
+        );
+        const copy = DuplicateDeck(this.#state, deck.id, name);
+        this.#commit(copy.customDecks);
+        this.open(copy.deck.id);
+        this.#ctx.toast?.(StudioText(
+            MenuText.duplicated,
+            {
+                name: deck.name,
+                copy: copy.deck.name,
+            },
+        ));
+    }
+
+    #assignClass(deck, classId)
+    {
+        this.mutateDeck(deck.id, decks => AssignDeckClass(decks, deck.id, classId));
+        const className = resolveStudioDeck(this.#state, `${ClassDeckPrefix}${classId}`)?.name;
+        this.#ctx.toast?.(StudioText(
+            classId
+                ? MenuText.classAssigned
+                : MenuText.classCleared,
+            {
+                deck: deck.name,
+                class: className,
+            },
+        ));
+    }
+
+    #mergeInto(deck, targetId)
+    {
+        this.#commit(MergeDeckInto(this.#state.customDecks, deck.id, targetId));
+        this.#ctx.toast?.(StudioText(
+            MenuText.listMerged,
+            {
+                deck: deck.name,
+                target: resolveStudioDeck(this.#state, targetId)?.name,
+            },
+        ));
+    }
+
+    #toggleActive(deck)
+    {
+        const becomesActive = !deck.isActiveDeckList;
+        this.mutateDeck(deck.id, decks => ToggleActiveDeck(decks, deck.id));
+        this.#ctx.toast?.(StudioText(
+            becomesActive
+                ? MenuText.activeSet
+                : MenuText.activeCleared,
+            { deck: deck.name },
+        ));
+    }
+
+    #exportDeck(deck)
+    {
+        DownloadDeckBundle(this.#document, deck, DeckExportBundle(this.#state, deck));
+        this.#ctx.toast?.(StudioText(
+            MenuText.exported,
+            { name: deck.name },
+        ));
     }
 
     async #confirmRemoveDeck(deck)

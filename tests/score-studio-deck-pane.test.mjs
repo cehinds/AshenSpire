@@ -3,6 +3,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DeckCostCurve } from '../tools/score-studio/deckTiles.js';
+import {
+  AssignDeckClass,
+  DeckExportBundle,
+  DeckExportFileName,
+  DuplicateDeck,
+  MergeDeckInto,
+  MoveDeckBefore,
+  ShiftDeck,
+  ToggleActiveDeck,
+} from '../tools/score-studio/deckActions.js';
+import { DeckMenuEntries } from '../tools/score-studio/deckTileMenuEntries.js';
+import { resolveStudioDeck } from '../tools/score-studio/deckCatalog.js';
 
 const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/score-studio-deck-pane.json', import.meta.url), 'utf8'),
@@ -23,4 +35,81 @@ test('the cost curve counts the deck cards by SP and folds the high costs into t
   const state = freshState();
   const deck = deckOf(state, fixture.curve.deckId);
   assert.deepEqual(DeckCostCurve(state.cards, deck, fixture.curve.buckets), fixture.curve.expected);
+});
+
+const idsOf = decks => decks.map(deck => deck.id);
+
+test('duplicating a custom deck puts the copy right after it, unactive, with a free id', () =>
+{
+  const { deckId, name, expectedId, expectedOrder } = fixture.menu.duplicate;
+  const state = freshState();
+  state.customDecks[0].isActiveDeckList = true;
+  const copy = DuplicateDeck(state, deckId, name);
+  assert.equal(copy.deck.id, expectedId);
+  assert.equal(copy.deck.isActiveDeckList, false);
+  assert.deepEqual(copy.deck.cardIds, deckOf(state, deckId).cardIds);
+  assert.deepEqual(idsOf(copy.customDecks), expectedOrder);
+  assert.equal(state.customDecks.length, 3, 'the state is not changed');
+});
+
+test('duplicating a built-in list makes an editable custom deck holding its cards', () =>
+{
+  const { deckId, name, expectedCardIds } = fixture.menu.builtInDuplicate;
+  const state = freshState();
+  const copy = DuplicateDeck(state, deckId, name);
+  assert.deepEqual(copy.deck.cardIds, expectedCardIds);
+  assert.equal(copy.customDecks.at(-1), copy.deck);
+  assert.equal(resolveStudioDeck({ ...state, customDecks: copy.customDecks }, copy.deck.id).readOnly, false);
+});
+
+test('assigning a class and toggling the active list change only the named deck', () =>
+{
+  const { deckId, classId } = fixture.menu.assign;
+  const state = freshState();
+  const assigned = AssignDeckClass(state.customDecks, deckId, classId);
+  assert.equal(deckOf({ customDecks: assigned }, deckId).assignedClassId, classId);
+  assert.equal(AssignDeckClass(assigned, deckId, '').find(deck => deck.id === deckId).assignedClassId, null);
+  const active = ToggleActiveDeck(state.customDecks, fixture.menu.toggleActive.deckId);
+  assert.deepEqual(active.filter(deck => deck.isActiveDeckList).map(deck => deck.id), fixture.menu.toggleActive.activeAfter);
+  const cleared = ToggleActiveDeck(state.customDecks, fixture.menu.toggleActive.clearsWhenActive);
+  assert.equal(cleared.some(deck => deck.isActiveDeckList), false);
+});
+
+test('merging adds the source cards to the target once and keeps the source', () =>
+{
+  const { fromId, toId, expectedCardIds } = fixture.menu.merge;
+  const state = freshState();
+  const merged = MergeDeckInto(state.customDecks, fromId, toId);
+  assert.deepEqual(deckOf({ customDecks: merged }, toId).cardIds, expectedCardIds);
+  assert.deepEqual(deckOf({ customDecks: merged }, fromId).cardIds, deckOf(state, fromId).cardIds);
+  assert.equal(MergeDeckInto(state.customDecks, fromId, fromId), state.customDecks);
+});
+
+test('decks reorder before another deck, to the end and one step at a time', () =>
+{
+  const state = freshState();
+  const { moveBefore, moveLast, shift } = fixture.menu;
+  assert.deepEqual(idsOf(MoveDeckBefore(state.customDecks, moveBefore.deckId, moveBefore.beforeId)), moveBefore.expectedOrder);
+  assert.deepEqual(idsOf(MoveDeckBefore(state.customDecks, moveLast.deckId, null)), moveLast.expectedOrder);
+  assert.deepEqual(idsOf(ShiftDeck(state.customDecks, shift.deckId, shift.step)), shift.expectedOrder);
+  assert.equal(ShiftDeck(state.customDecks, shift.edgeDeckId, shift.edgeStep), state.customDecks);
+});
+
+test('a deck exports as a bundle with its cards and a file name from its name', () =>
+{
+  const state = freshState();
+  const deck = resolveStudioDeck(state, fixture.menu.exportFile.deckId);
+  const bundle = DeckExportBundle(state, deck);
+  assert.equal(bundle.cards.length, fixture.menu.exportFile.cardCount);
+  assert.equal(bundle.customDecks[0].id, deck.id);
+  assert.equal(DeckExportFileName(deck), fixture.menu.exportFile.fileName);
+});
+
+test('a built-in list gets only the menu items that do not edit it', () =>
+{
+  const { custom, builtIn, builtInId, customId } = fixture.menu.entries;
+  const state = freshState();
+  const handlers = new Proxy({}, { get: () => () => {} });
+  assert.equal(DeckMenuEntries(state, resolveStudioDeck(state, customId), handlers).length, custom);
+  assert.equal(DeckMenuEntries(state, resolveStudioDeck(state, builtInId), handlers).length, builtIn);
 });

@@ -2,23 +2,177 @@
   "$note": "Fake cards and decks for the Decks pane tests. Ids are made up, never real card ids.",
   "state": {
     "cards": [
-      { "id": "fx.a", "name": "Alpha", "class": "reaver", "rarity": "common", "type": "attack", "cost": 0, "staminaCost": 0 },
-      { "id": "fx.b", "name": "Bravo", "class": "reaver", "rarity": "common", "type": "attack", "cost": 1, "staminaCost": 1 },
-      { "id": "fx.c", "name": "Charlie", "class": "reaver", "rarity": "rare", "type": "skill", "cost": 1, "staminaCost": 1 },
-      { "id": "fx.d", "name": "Delta", "class": "rogue", "rarity": "rare", "type": "skill", "cost": 9, "staminaCost": 9 }
+      {
+        "id": "fx.a",
+        "name": "Alpha",
+        "class": "reaver",
+        "rarity": "common",
+        "type": "attack",
+        "cost": 0,
+        "staminaCost": 0
+      },
+      {
+        "id": "fx.b",
+        "name": "Bravo",
+        "class": "reaver",
+        "rarity": "common",
+        "type": "attack",
+        "cost": 1,
+        "staminaCost": 1
+      },
+      {
+        "id": "fx.c",
+        "name": "Charlie",
+        "class": "reaver",
+        "rarity": "rare",
+        "type": "skill",
+        "cost": 1,
+        "staminaCost": 1
+      },
+      {
+        "id": "fx.d",
+        "name": "Delta",
+        "class": "rogue",
+        "rarity": "rare",
+        "type": "skill",
+        "cost": 9,
+        "staminaCost": 9
+      }
     ],
     "items": [],
     "customClasses": [],
     "customDecks": [
-      { "id": "deck_one", "name": "One", "assignedClassId": "reaver", "isActiveDeckList": false, "cardIds": ["fx.a", "fx.b", "fx.c", "fx.d"], "itemKeys": [], "notes": "" },
-      { "id": "deck_two", "name": "Two", "assignedClassId": null, "isActiveDeckList": false, "cardIds": ["fx.b"], "itemKeys": [], "notes": "" },
-      { "id": "deck_three", "name": "Three", "assignedClassId": null, "isActiveDeckList": true, "cardIds": [], "itemKeys": [], "notes": "" }
+      {
+        "id": "deck_one",
+        "name": "One",
+        "assignedClassId": "reaver",
+        "isActiveDeckList": false,
+        "cardIds": [
+          "fx.a",
+          "fx.b",
+          "fx.c",
+          "fx.d"
+        ],
+        "itemKeys": [],
+        "notes": ""
+      },
+      {
+        "id": "deck_two",
+        "name": "Two",
+        "assignedClassId": null,
+        "isActiveDeckList": false,
+        "cardIds": [
+          "fx.b"
+        ],
+        "itemKeys": [],
+        "notes": ""
+      },
+      {
+        "id": "deck_three",
+        "name": "Three",
+        "assignedClassId": null,
+        "isActiveDeckList": true,
+        "cardIds": [],
+        "itemKeys": [],
+        "notes": ""
+      }
     ]
   },
   "curve": {
     "$note": "The cost curve of deck_one with 6 buckets: one at 0, two at 1, one at 9 lands in the last bucket.",
     "deckId": "deck_one",
     "buckets": 6,
-    "expected": [1, 2, 0, 0, 0, 1]
+    "expected": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "menu": {
+    "$note": "Expected results of the tile menu edits on the three fixture decks.",
+    "duplicate": {
+      "deckId": "deck_one",
+      "name": "One (copy)",
+      "expectedId": "deck_one_2",
+      "expectedOrder": [
+        "deck_one",
+        "deck_one_2",
+        "deck_two",
+        "deck_three"
+      ]
+    },
+    "builtInDuplicate": {
+      "deckId": "class:reaver",
+      "name": "Reaver (copy)",
+      "expectedCardIds": [
+        "fx.a",
+        "fx.b",
+        "fx.c"
+      ]
+    },
+    "assign": {
+      "deckId": "deck_two",
+      "classId": "rogue"
+    },
+    "merge": {
+      "fromId": "deck_one",
+      "toId": "deck_two",
+      "expectedCardIds": [
+        "fx.b",
+        "fx.a",
+        "fx.c",
+        "fx.d"
+      ]
+    },
+    "moveBefore": {
+      "deckId": "deck_three",
+      "beforeId": "deck_one",
+      "expectedOrder": [
+        "deck_three",
+        "deck_one",
+        "deck_two"
+      ]
+    },
+    "moveLast": {
+      "deckId": "deck_one",
+      "expectedOrder": [
+        "deck_two",
+        "deck_three",
+        "deck_one"
+      ]
+    },
+    "shift": {
+      "deckId": "deck_two",
+      "step": -1,
+      "expectedOrder": [
+        "deck_two",
+        "deck_one",
+        "deck_three"
+      ],
+      "edgeStep": 1,
+      "edgeDeckId": "deck_three"
+    },
+    "toggleActive": {
+      "deckId": "deck_one",
+      "activeAfter": [
+        "deck_one"
+      ],
+      "clearsWhenActive": "deck_three"
+    },
+    "exportFile": {
+      "deckId": "deck_one",
+      "fileName": "One.deck.json",
+      "cardCount": 4
+    },
+    "entries": {
+      "$note": "Menu item counts: a custom deck gets all nine, a built-in list only the four that do not edit it.",
+      "custom": 9,
+      "builtIn": 4,
+      "builtInId": "class:reaver",
+      "customId": "deck_one"
+    }
   }
 }

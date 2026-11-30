@@ -18,7 +18,6 @@
     "list": "deck-workspace-list",
     "row": "deck-workspace-row",
     "newRow": "deck-workspace-new",
-    "rowRemove": "deck-workspace-remove",
     "readOnly": "is-read-only",
     "current": "is-current",
     "nameInput": "deck-edit-name",
