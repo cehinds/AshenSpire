@@ -15,7 +15,15 @@ import { combatProfileFor } from '../src/model/combatCardProfile.js';
 import { combatIntentStance } from '../src/model/combatIntentVisibility.js';
 import { combatIntentPresentation } from '../src/ui/models/CombatIntentModel.js';
 import { cardSigilsHtml } from '../src/ui/components/combatSigilView.js';
-import { SimpleCombatRegistries } from './helpers/simple-combat.mjs';
+import { playingCardModel } from '../src/model/playingCard.js';
+import { TriangleHudMatchup } from '../src/ui/models/TriangleMatchupModel.js';
+import {
+  PlayerActionLook,
+  PlayerActionShownIcons,
+  PlayerActionWords,
+} from '../src/ui/models/PlayerActionLookModel.js';
+import { StanceBenefitTip } from '../src/ui/models/StanceBenefitModel.js';
+import { SimpleCombatRegistries, SimpleCombatFight } from './helpers/simple-combat.mjs';
 import { CORE_MANEUVERS_ON_AUTHOR } from './helpers/maneuvers-on.mjs';
 
 const CASES = JSON.parse(
@@ -77,6 +85,7 @@ for (const [cardId, expected] of rows(CASES.triangleSigils))
     const html = cardSigilsHtml(sigils);
     assert.equal(html.includes(TAG_ICON_CLASS), expected.tag != null);
     assert.match(html, new RegExp(`>${expected.label}</span></div>$`));
+    assert.equal(playingCardModel(TRIANGLE, { cardId }).type.subtype, expected.subtype);
   });
 }
 
@@ -90,6 +99,44 @@ for (const [cardId, action] of rows(CASES.maneuverSigils))
     assert.ok(!cardSigilsHtml(sigils).includes(TAG_ATTRIBUTE));
   });
 }
+
+for (const [cardId, subtype] of rows(CASES.maneuverSubtypes))
+{
+  test(`maneuvers: ${cardId} keeps its ${subtype} type line`, () =>
+  {
+    assert.equal(playingCardModel(MANEUVERS, { cardId }).type.subtype, subtype);
+  });
+}
+
+for (const [cardId, expected] of rows(CASES.matchups))
+{
+  test(`triangle: ${cardId} aimed at the enemy reads ${expected.matchup}`, () =>
+  {
+    const fight = SimpleCombatFight(TRIANGLE);
+    const shown = TriangleHudMatchup(fight, TRIANGLE.cards.get(cardId), fight.enemies[0]);
+    assert.equal(shown.matchup, expected.matchup);
+    assert.equal(shown.effect.multiplier, expected.multiplier);
+  });
+}
+
+test('maneuvers: the aura keeps the old matchup table', () =>
+{
+  const fight = SimpleCombatFight(MANEUVERS);
+  const card = MANEUVERS.cards.get(rows(CASES.matchups)[0][0]);
+  assert.equal(TriangleHudMatchup(fight, card, fight.enemies[0]), null);
+});
+
+test('triangle: the player glyph shows the held stance and tag', () =>
+{
+  const { row, icons, words, benefit } = CASES.playerGlyph;
+  const look = PlayerActionLook({ held: row, subject: TRIANGLE });
+  assert.deepEqual(PlayerActionShownIcons(look), icons);
+  assert.equal(PlayerActionWords(look), words);
+  const tip = StanceBenefitTip(look.stance, { words, benefit });
+  assert.equal(tip.title, words);
+  assert.equal(tip.body, StanceBenefitTip(benefit).body);
+  assert.equal(PlayerActionLook({ held: row, subject: MANEUVERS }), null);
+});
 
 test('triangle: a spell attack intent reads as its triangle stance', () =>
 {

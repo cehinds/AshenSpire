@@ -4,22 +4,26 @@
     "core.counter": {
       "action": "defense",
       "label": "Defend",
-      "tag": "counter"
+      "tag": "counter",
+      "subtype": "Defend · Counter"
     },
     "core.sweep": {
       "action": "attack",
       "label": "Attack",
-      "tag": "sweep"
+      "tag": "sweep",
+      "subtype": "Attack · Sweep"
     },
     "warcry": {
       "action": "skill",
       "label": "Skill",
-      "tag": null
+      "tag": null,
+      "subtype": "Skill"
     },
     "base.draw": {
       "action": "skill",
       "label": "Skill",
-      "tag": null
+      "tag": null,
+      "subtype": "Skill"
     }
   },
   "maneuverSigils": {
@@ -35,5 +39,37 @@
     "triangleIcon": "attack",
     "maneuversTitle": "Casting",
     "maneuversIcon": "cast"
+  },
+  "maneuverSubtypes": {
+    "core.counter": "Counter",
+    "core.sweep": "Sweep"
+  },
+  "matchups": {
+    "$note": "A card aimed at the fixture fight's first enemy, which holds the stance its intent telegraphs (attack).",
+    "core.defend": {
+      "matchup": "advantage",
+      "multiplier": 1.25
+    },
+    "core.strike": {
+      "matchup": "neutral",
+      "multiplier": 1
+    },
+    "base.draw": {
+      "matchup": "neutral",
+      "multiplier": 1
+    }
+  },
+  "playerGlyph": {
+    "$note": "The held row the player's glyph and its tip read under the triangle.",
+    "row": {
+      "maneuver": "defend",
+      "tag": "counter"
+    },
+    "icons": [
+      "defense",
+      "counter"
+    ],
+    "words": "Defend · Counter",
+    "benefit": "counter"
   }
 }
