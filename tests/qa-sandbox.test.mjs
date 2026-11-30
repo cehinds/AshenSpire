@@ -2,7 +2,10 @@
 // validation, check evaluation). No browser. Run: node --test tests/qa-sandbox.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateSpec, validateCheck, validateAction, evaluateCheck, verdict, renderReport, sceneUrl } from '../tools/qa-sandbox.mjs';
+import { validateSpec, validateCheck, validateAction, evaluateCheck, verdict, renderReport, sceneUrl, ResolveTextFiles } from '../tools/qa-sandbox.mjs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 
 const scene = (extra = {}) => ({ name: 's', url: '?shot=combat', success: [{ kind: 'visible', label: 'v', selector: '.x' }], ...extra });
 const spec = (extra = {}) => ({ request: 'make it so', viewports: [{ name: 'desktop', width: 1280, height: 800 }], scenes: [scene()], ...extra });
@@ -124,4 +127,21 @@ test('count rejects non-numeric bounds', () => {
 test('sceneUrl: query targets index.html, a path is served as is', () => {
   assert.equal(sceneUrl('http://127.0.0.1:9', '?shot=combat'), 'http://127.0.0.1:9/index.html?shot=combat');
   assert.equal(sceneUrl('http://127.0.0.1:9', '/tools/hud-component-studio/index.html'), 'http://127.0.0.1:9/tools/hud-component-studio/index.html');
+});
+
+test('a fill reads its text from a textFile next to the spec', () =>
+{
+  const folder = mkdtempSync(join(tmpdir(), 'qa-fill-'));
+  const fileName = 'entry.json';
+  const fileText = `${JSON.stringify({ id: 'ward' }, null, 2)}
+`;
+  writeFileSync(join(folder, fileName), fileText);
+  const fill = {
+    selector: 'textarea',
+    textFile: fileName,
+  };
+  const filled = spec({ scenes: [scene({ actions: [{ fill }] })] });
+  assert.deepEqual(validateSpec(filled), []);
+  ResolveTextFiles(filled, folder);
+  assert.equal(filled.scenes[0].actions[0].fill.text, fileText);
 });
