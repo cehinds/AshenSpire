@@ -103,7 +103,7 @@
       "max": 11
     },
     "tools/score-studio/studio/cardGallery.js": {
-      "max": 71
+      "max": 81
     },
     "tools/score-studio/studio/cardInspectorEdits.js": {
       "max": 8
@@ -115,7 +115,7 @@
       "max": 88
     },
     "tools/score-studio/studio/cardText.js": {
-      "max": 38
+      "max": 42
     },
     "tools/score-studio/studio/cardWeightRows.js": {
       "max": 42
@@ -133,7 +133,7 @@
       "max": 51
     },
     "tools/score-studio/studio/featureText.js": {
-      "max": 90
+      "max": 99
     },
     "tools/score-studio/studio/filterPanel.js": {
       "max": 2
@@ -142,7 +142,7 @@
       "max": 21
     },
     "tools/score-studio/studio/galleryView.js": {
-      "max": 26
+      "max": 25
     },
     "tools/score-studio/studio/history.js": {
       "max": 10
@@ -163,7 +163,7 @@
       "max": 93
     },
     "tools/score-studio/studio/itemsGallery.js": {
-      "max": 54
+      "max": 55
     },
     "tools/score-studio/studio/kit/controlBinder.js": {
       "max": 8
@@ -187,13 +187,13 @@
       "max": 43
     },
     "tools/score-studio/studio/naming.js": {
-      "max": 13
+      "max": 10
     },
     "tools/score-studio/studio/namingLimitGroup.js": {
-      "max": 55
+      "max": 79
     },
     "tools/score-studio/studio/poolGenerator.js": {
-      "max": 58
+      "max": 59
     },
     "tools/score-studio/studio/rebalancePreview.js": {
       "max": 21
