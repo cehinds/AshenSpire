@@ -1,0 +1,6 @@
+{
+  "$note": "Cases for tests/studio-score-parts-split.test.mjs.",
+  "cardsFile": "games/ashenspire/packs/core/cards.json",
+  "sweepCardId": "core.sweep",
+  "tolerance": 1e-9
+}

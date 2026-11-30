@@ -226,7 +226,10 @@
       "max": 14
     },
     "tools/score-studio/studio/scoreBreakdown.js": {
-      "max": 147
+      "max": 151
+    },
+    "tools/score-studio/studio/scorePartsSplit.js": {
+      "max": 0
     },
     "tools/score-studio/studio/scoringControls.js": {
       "max": 0

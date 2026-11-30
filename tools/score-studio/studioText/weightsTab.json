@@ -293,7 +293,10 @@
     "cardRow": "Card",
     "partsRow": "Parts",
     "none": "None",
-    "math": "Math"
+    "math": "Math",
+    "multiplierPart": "{part} ×{weight}",
+    "areaPart": "All enemies ×{count}",
+    "areaPartTitle": "What hitting all {count} enemies adds: each part above is scored against one enemy, and this part is the rest (the same points as the All enemies chip)."
   },
   "breakdownMath": {
     "$note": "The Score Breakdown's Math table: each part's formula and the raw score, rarity and CP rows.",
@@ -316,7 +319,8 @@
     "rarityCell": "{rarity} (−{discount})",
     "cp": "Combat Power (CP)",
     "cpCell": "{rank} · {act}{override}",
-    "override": " (override)"
+    "override": " (override)",
+    "areaPart": "the points {count} enemies add to the parts above"
   },
   "inspectorScore": {
     "$note": "The inspector's score chip tooltips and the banner's rank, rarity and CP words.",

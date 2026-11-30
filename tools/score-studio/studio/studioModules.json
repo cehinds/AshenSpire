@@ -249,6 +249,12 @@
       "$note": "The Score Breakdown: card property scores, score parts, the CP formula, the Math table and the Card Basics weight chips. No listeners."
     },
     {
+      "id": "scorePartsSplit",
+      "path": "./scorePartsSplit.js",
+      "enabled": true,
+      "$note": "Lifts an all-enemies card's multiplier out of its score parts into a part of its own, from scorePartsSplit.json. No listeners."
+    },
+    {
       "id": "effectText",
       "path": "./effectText.js",
       "enabled": true,
