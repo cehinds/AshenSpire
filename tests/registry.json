@@ -6561,7 +6561,9 @@
       "on": true,
       "tests": {
         "a play pays its cost and re-prices the held hand before the timeline starts": true,
-        "the timeline does not charge the commit-time payment a second time": true
+        "the timeline does not charge the commit-time payment a second time": true,
+        "the decorated timeline does not charge the commit-time payment a second time": true,
+        "the engine pays a card cost before any of its effects": true
       }
     },
     "tests/combat-playback-owner.test.mjs": {
