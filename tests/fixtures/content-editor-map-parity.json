@@ -654,6 +654,238 @@
           "children": []
         }
       ]
+    },
+    ".fieldSets.combatSettings.impact.family": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "combat",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "4",
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "rest",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "0.5",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    ".fieldSets.combatSettings.impact.grip": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "combat",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "4",
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "rest",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "0.5",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    ".fieldSets.combatSettings.impact.delivery": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "combat",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "4",
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "rest",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "0.5",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    ".fieldSets.combatSettings.dodge.stamina": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "combat",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "4",
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "rest",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "0.5",
+              "children": []
+            }
+          ]
+        }
+      ]
     }
   }
 }

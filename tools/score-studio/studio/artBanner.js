@@ -1,8 +1,8 @@
 // The card art missing banner from artBanner.json: without the art cache every card shows broken
 // images, so the banner says why and how to fix it. Wire() adds its Dismiss button.
 import bannerTable from './artBanner.json' with { type: 'json' };
+import { DomEvent } from './kit/dom.js';
 
-const CLICK_EVENT = 'click';
 const SETTLE_EVENTS = Object.freeze([
     'load',
     'error',
@@ -55,7 +55,7 @@ export async function CheckCardArt()
 /** Dismiss hides the banner. */
 export function Wire()
 {
-    document.getElementById(bannerTable.dismissId).addEventListener(CLICK_EVENT, () =>
+    document.getElementById(bannerTable.dismissId).addEventListener(DomEvent.Click, () =>
     {
         document.getElementById(bannerTable.bannerId).hidden = true;
     });
