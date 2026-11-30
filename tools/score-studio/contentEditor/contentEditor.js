@@ -2,6 +2,7 @@
 // Every word, class name, route and size comes from the JSON files contentConfig.js loads.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { CheckOutput } from './checkOutput.js';
+import { AdoptDrafts } from './adoptDrafts.js';
 import { OpenContentApi } from './offlineContentApi.js';
 import { LoadContentConfig } from './contentConfig.js';
 import { ContentSection } from './contentSection.js';
@@ -118,11 +119,14 @@ class ContentEditor
         {
             return;
         }
-        for (const path of drafts.Paths())
-        {
-            await this.store.Load(path);
-            this.store.MarkChanged(path);
-        }
+        await AdoptDrafts({
+            store: this.store,
+            paths: drafts.Paths(),
+            onSkipped: path => this.SetStatus(
+                FillTemplate(this.text.draftMissing, { path }),
+                true,
+            ),
+        });
     }
 
     BuildPanes()

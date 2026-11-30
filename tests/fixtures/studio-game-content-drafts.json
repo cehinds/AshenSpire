@@ -3,5 +3,6 @@
   "path": "games/ashenspire/bundles/core/bundle.json",
   "draftText": "{\"drafted\":true}",
   "diskText": "{\"drafted\":false}",
-  "summaryIncludes": "Game rules file(s) edited"
+  "summaryIncludes": "Game rules file(s) edited",
+  "missingPath": "content/source/removedFile.json"
 }
