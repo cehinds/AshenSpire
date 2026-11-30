@@ -31,7 +31,11 @@
     "url": "https://github.com/cehinds/AshenSpire/releases/download/studio-{channel}/ScoreStudio-Setup.exe"
   },
   "$note_installer": "Windows installer download beside a channel's Studio link. score-studio-desktop.yml publishes the studio-<channel> prerelease; add a channel here once its prerelease exists.",
+  "topChannel": "dev",
+  "$note_topChannel": "Channel whose online Studio and installer are linked at the top of the builds page.",
   "text": {
+    "topHeading": "Score Studio",
+    "topLead": "the card and balance editor. Use it in the browser, or download the Windows app.",
     "link": "Score Studio online ({channel})",
     "installer": "Score Studio installer ({channel}, Windows)",
     "missing": "No Score Studio on {channel} yet: it arrives with the next promotion.",

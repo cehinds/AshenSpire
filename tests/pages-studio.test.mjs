@@ -83,3 +83,14 @@ test('a channel with an installer links it beside its online Studio', () =>
   const without = StudioPages.channels.find((channel) => !installerChannels.includes(channel));
   assert.equal(StudioInstallerHref(without), null);
 });
+
+test('the builds page links the top channel Studio and its installer above the channel cards', () =>
+{
+  const channel = StudioPages.topChannel;
+  const html = rootIndex([emptyChannel(channel)], GENERATED_AT, [], null, [channel]);
+  const topAt = html.indexOf('id="score-studio"');
+  const firstCardAt = html.indexOf('class="card"');
+  assert.ok(topAt > 0 && topAt < firstCardAt);
+  const installer = StudioInstallerHref(channel);
+  assert.ok(installer === null || html.slice(topAt, firstCardAt).includes(installer));
+});

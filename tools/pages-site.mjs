@@ -1287,6 +1287,7 @@ export function rootIndex(branchData, generatedAt, otherPages, previews = null, 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AshenSpire — builds</title><style>${CSS}</style></head><body><main>
 <h1>AshenSpire — every build, by branch</h1>
 <p class="lead">Each build is the game that commit shipped — the committed file byte for byte, or, for a commit that no longer commits its build, rebuilt here from that commit's source and checked against the source digest its <code>buildordinal.json</code> names — served at <code>/&lt;branch&gt;/&lt;build&gt;/</code>. A newer build is the <strong>web edition</strong>: the page loads its art from this site's shared store, and its <em>Download</em> is the light-art single file at <code>/&lt;branch&gt;/&lt;build&gt;/download/</code>. An older full-art build also has its mobile edition <code>AshenSpire-mobile.html</code> at <code>/&lt;branch&gt;/&lt;build&gt;/mobile/</code>. The stamp here is the one the game shows on its title screen.</p>
+${studioTopNote(studios)}
 <div class="grid">${cards(branchData.filter((d) => !d.branch.startsWith('alternative/')))}</div>
 <h2 id="alternative-previews">Alternative branch previews</h2>
 <p>Shared updates with each alternative's own changes preserved. Versions and commits identify the published builds.</p>
@@ -1301,6 +1302,24 @@ ${otherPages.length ? `<ul>${otherPages.map((pg) => `<li><a href="${esc(pg.href)
 <p><a href="${REPO_URL}">repository</a></p>
 <footer>Generated ${esc(generatedAt)} by <code>tools/pages-site.mjs</code> from git history and from the published tree — nothing on this page is typed by hand, this list included. Listing the newest builds per branch (${KEEP_NOTE}).</footer>
 </main></body></html>`;
+}
+
+/** Score Studio's online and installer links near the top of the builds page. */
+function studioTopNote(studios)
+{
+  const channel = StudioPages.topChannel;
+  if (!studios.includes(channel))
+  {
+    return '';
+  }
+  const { topHeading, topLead } = StudioPages.text;
+  const online = `<a class="play" href="${StudioHref('', channel)}">${esc(StudioLinkText(channel))}</a>`;
+  const installerHref = StudioInstallerHref(channel);
+  const installer = installerHref
+    ? ` <a class="play" href="${esc(installerHref)}">${esc(StudioInstallerText(channel))}</a>`
+    : '';
+  const lead = `<strong>${esc(topHeading)}</strong>: ${esc(topLead)}`;
+  return `<div class="note" id="score-studio">${lead}<p>${online}${installer}</p></div>`;
 }
 
 /** The channel's Windows installer link, or nothing when it has no installer. */
