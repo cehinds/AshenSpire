@@ -1304,6 +1304,13 @@ ${otherPages.length ? `<ul>${otherPages.map((pg) => `<li><a href="${esc(pg.href)
 </main></body></html>`;
 }
 
+/** The button that opens `channel`'s online Studio from a page `prefix` deep. */
+function studioOnlineLink(prefix, channel)
+{
+  const href = StudioHref(prefix, channel);
+  return `<a class="play" href="${href}">${esc(StudioLinkText(channel))}</a>`;
+}
+
 /** Score Studio's online and installer links near the top of the builds page. */
 function studioTopNote(studios)
 {
@@ -1313,7 +1320,7 @@ function studioTopNote(studios)
     return '';
   }
   const { topHeading, topLead } = StudioPages.text;
-  const online = `<a class="play" href="${StudioHref('', channel)}">${esc(StudioLinkText(channel))}</a>`;
+  const online = studioOnlineLink('', channel);
   const installerHref = StudioInstallerHref(channel);
   const installer = installerHref
     ? ` <a class="play" href="${esc(installerHref)}">${esc(StudioInstallerText(channel))}</a>`
@@ -1341,8 +1348,7 @@ function studioLine(prefix, branch, studios)
   {
     return `<p class="meta">${esc(StudioMissingText(branch))}</p>`;
   }
-  const href = StudioHref(prefix, branch);
-  const online = `<a class="play" href="${href}">${esc(StudioLinkText(branch))}</a>`;
+  const online = studioOnlineLink(prefix, branch);
   return `<p>${online}${studioInstallerLink(branch)}</p>`;
 }
 
