@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Enemy intents use the stance triangle** ([#3218](https://github.com/cehinds/AshenSpire/pull/3218), `0.7.5.411`). Follow-ups, promoted moves and charging intents show the triangle stance and its Counter or Sweep mark, and hidden reads and predictions can show triangle words set in Score Studio.
-- **Studio projects keep the newest save and track deck changes per project** ([#3213](https://github.com/cehinds/AshenSpire/pull/3213), `0.7.5.411`). A reload after Save always opens the saved work, and Save deck follows the open project's own saved decks.
+- **Enemy intents use the stance triangle** ([#3218](https://github.com/cehinds/AshenSpire/pull/3218), `0.7.5.413`). Follow-ups, promoted moves and charging intents show the triangle stance and its Counter or Sweep mark, and hidden reads and predictions can show triangle words set in Score Studio.
+- **Studio projects keep the newest save and track deck changes per project** ([#3213](https://github.com/cehinds/AshenSpire/pull/3213), `0.7.5.413`). A reload after Save always opens the saved work, and Save deck follows the open project's own saved decks.
 - **Tests that blocked the move to test pass again** ([#3215](https://github.com/cehinds/AshenSpire/pull/3215), `0.7.5.411`). Nine failing checks were fixed at their cause, and a test now uses its own reaction card instead of a Core card.
 - **Score Studio name words: word pools for card names** ([#3216](https://github.com/cehinds/AshenSpire/pull/3216), `0.7.5.409`). Weights > Naming lists each tag's words as chips you add, double-click to edit, or remove. A card picks one word per pool and keeps it; Auto-name again rerolls.
 - **Windows Score Studio saves again** ([#3212](https://github.com/cehinds/AshenSpire/pull/3212), `0.7.5.407`). Save and New project no longer fail with "Save must come from the local Score Studio" in the installed app.
