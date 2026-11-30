@@ -21,8 +21,9 @@ import {
 } from './cardModel.js';
 import {
     ChargedCardCosts,
+    CostRuleOf,
     CostRuleOutputId,
-    CostRuleTextKey,
+    CostRuleTipKey,
     IsXCostCard,
 } from './chargedCosts.js';
 import { RenderCardWithLayers } from './cardFace.js';
@@ -229,7 +230,10 @@ function showUnlessFocused(input, value)
 
 function renderCostRule(def)
 {
-    byId(InspectorId.costRule).textContent = StudioText(CostRuleTextKey(def));
+    const rule = byId(InspectorId.costRule);
+    rule.value = CostRuleOf(def);
+    rule.disabled = IsXCostCard(def);
+    rule.title = StudioText(CostRuleTipKey(def), shownCosts(def));
 }
 
 /** Shows the card's charged SP and MP; live edits call it so a changed effect reprices at once. */

@@ -952,6 +952,8 @@ body.studio-body .form-wide textarea {
   font-family: inherit;
 }
 body.studio-body .text-hint { font-size: 11px; }
+body.studio-body .cost-rule-select { text-align: right; text-align-last: right; }
+body.studio-body textarea.text-generated { font-style: italic; opacity: 0.85; }
 body.studio-body .text-warnings { display: flex; flex-direction: column; gap: 2px; color: var(--st-warn); font-size: 11px; }
 body.studio-body .text-warnings:empty { display: none; }
 body.studio-body .text-warn-chip { color: var(--st-warn); border: 1px solid var(--st-warn); border-radius: 4px; padding: 0 4px; font-size: 10px; white-space: nowrap; }

@@ -105,15 +105,62 @@ export function StudioLiveCard(projected, definition)
     return formulaPricedCard;
 }
 
-/** The id of the card editor element that names how the card is priced. */
+/** The id of the card editor element that sets how the card is priced. */
 export const CostRuleOutputId = pricingConfig.costRuleText.outputId;
 
-/** The Studio text key naming how the card is priced: by the formula, or at a set price. */
-export function CostRuleTextKey(definition)
+/** The two ways a card is priced: by the cost formula, or at the SP and MP it sets. */
+export const CostRule = Object.freeze({ ...pricingConfig.costRuleText.values });
+
+/** How the card is priced now: CostRule.formula or CostRule.set. */
+export function CostRuleOf(definition)
 {
     return isFormulaPriced(definition)
-        ? pricingConfig.costRuleText.formula
-        : pricingConfig.costRuleText.set;
+        ? CostRule.formula
+        : CostRule.set;
+}
+
+/** The Studio text key of the Price hover: how the card's price was worked out. */
+export function CostRuleTipKey(definition)
+{
+    if (IsXCostCard(definition))
+    {
+        return pricingConfig.costRuleText.tips.x;
+    }
+    return pricingConfig.costRuleText.tips[CostRuleOf(definition)];
+}
+
+function releaseCosts(definition)
+{
+    const releasedFields = [
+        ...Object.keys(pricingConfig.pin.fields),
+        ...pricingConfig.pin.priceFields,
+    ].filter(field => !pricingConfig.pin.releaseKeeps.includes(field));
+    for (const field of releasedFields)
+    {
+        delete definition[field];
+    }
+}
+
+/**
+ * Switches how the card is priced. Set pins the card at the SP and MP it shows;
+ * Formula drops the set price so the cost formula prices it. An X card keeps its X.
+ */
+export function ApplyCostRule(
+    definition,
+    rule,
+    shown,
+)
+{
+    if (IsXCostCard(definition) || rule === CostRuleOf(definition))
+    {
+        return;
+    }
+    if (rule === CostRule.set)
+    {
+        pinCosts(definition, shown);
+        return;
+    }
+    releaseCosts(definition);
 }
 
 /**
