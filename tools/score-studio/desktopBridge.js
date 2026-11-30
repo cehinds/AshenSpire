@@ -30,6 +30,12 @@ export function FindDesktopBridge(scope = globalThis)
     return scope[BRIDGE_GLOBAL] ?? null;
 }
 
+/** True when this app shell sends native menu commands (older shells do not). */
+export function SupportsNativeMenu(bridge)
+{
+    return typeof bridge?.onMenuCommand === 'function';
+}
+
 function createCall(bridge, name)
 {
     const call = async (...args) => bridge[name](...args);

@@ -18,7 +18,11 @@ import { SetFiltersOpen } from './filterPanel.js';
 import { DomEvent, KeyName } from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 import { Toast } from './toast.js';
-import { CreateDesktopAdapter, FindDesktopBridge } from '../desktopBridge.js';
+import {
+    CreateDesktopAdapter,
+    FindDesktopBridge,
+    SupportsNativeMenu,
+} from '../desktopBridge.js';
 import { CreateDesktopActions } from '../desktopCommands.js';
 import { ConnectNativeMenu } from '../nativeMenuLink.js';
 
@@ -358,7 +362,9 @@ export function BuildStudioMenubar()
     }
     ConnectNativeMenu(
         {
-            adapter,
+            adapter: SupportsNativeMenu(bridge)
+                ? adapter
+                : null,
             run: RunMenuCommand,
             isKnown: IsMenuCommand,
             menubar: document.getElementById(menuTable.menubarId),

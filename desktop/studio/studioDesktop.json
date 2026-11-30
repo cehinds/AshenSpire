@@ -3,7 +3,8 @@
   "appName": "Score Studio",
   "appId": "ScoreStudio",
   "repository": "cehinds/AshenSpire",
-  "shellVersion": 1,
+  "shellVersion": 2,
+  "$note_shellVersion": "Raised when the app shell needs a newer installer than older shells have; 2 added the native menu and update progress events.",
   "studioPath": "/tools/score-studio/",
   "channels": [
     {

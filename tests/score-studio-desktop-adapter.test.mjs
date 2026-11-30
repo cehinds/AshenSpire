@@ -63,3 +63,11 @@ test('every update and installer call the page makes exists on the adapter', () 
     ];
     calls.forEach((name) => assert.equal(typeof adapter[name], 'function', name));
 });
+
+test('an app shell without menu events is not treated as having a native menu', async () =>
+{
+    const { SupportsNativeMenu } = await import('../tools/score-studio/desktopBridge.js');
+    assert.equal(SupportsNativeMenu({ getInfo: () => ({}) }), false);
+    assert.equal(SupportsNativeMenu({ onMenuCommand: () => undefined }), true);
+    assert.equal(SupportsNativeMenu(null), false);
+});
