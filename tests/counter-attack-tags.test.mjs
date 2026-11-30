@@ -13,6 +13,8 @@ import { createRunState } from '../src/model/state.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch } from '../src/engine/combat.js';
+import { validateFixCoreRules } from '../src/model/fixCoreMechanics.js';
+import { fixCoreMechanics as shipped } from '../src/content/generated/fixCoreMechanics.js';
 
 const SEED = 511;
 const ENEMY_ID = 'wanderingSoldier';
@@ -24,10 +26,25 @@ const profile = resolveGameProfile({
   core: 'ashen.core@2.0.0',
   modules: {},
 });
+const TAGGED_CARD_ID = 'core.strike';
+const MELEE_COUNTER_TAG = 'counter:melee';
 const registries = bindGameProfileRegistries(
   createRegistries(applyGameProfileToContent(contentBundle, profile)),
   profile,
 );
+
+// The fight's game cards with one non-Counter attack card carrying a counter:melee tag.
+function tagCardForCounter(combat)
+{
+  const content = combat.gameProfile.content;
+  const cards = content.cards.map(card => card.id === TAGGED_CARD_ID
+    ? { ...card, tags: [...card.tags, MELEE_COUNTER_TAG] }
+    : card);
+  combat.gameProfile = {
+    ...combat.gameProfile,
+    content: { ...content, cards },
+  };
+}
 
 function liveFight(counterRules = {})
 {
@@ -132,5 +149,87 @@ for (const rules of [{ answerInAnyStance: false }, {}])
     const { stacksBefore, events } = riposteThenStrike(rules);
     assert.ok(stacksBefore > 0);
     assert.ok(!triggered(events), 'no Counter outside the Counter stance');
+  });
+}
+
+function taggedStrike(counterRules)
+{
+  const combat = liveFight(counterRules);
+  tagCardForCounter(combat);
+  const played = playCard(combat, 't', TAGGED_CARD_ID);
+  const stacks = combat.player.counterStacks || 0;
+  return {
+    combat,
+    played,
+    stacks,
+    events: endTurnEvents(combat),
+  };
+}
+
+test('armFromTag: a counter:melee tagged attack grants stacks and its Counter answers the slash', () =>
+{
+  const { combat, played, stacks, events } = taggedStrike({
+    armFromTag: true,
+    answerInAnyStance: true,
+  });
+  assert.ok(stacks > 0, 'the tag grants Counter stacks');
+  assert.ok(played.some(event => event.type === 'damageDealt' && event.targetId !== 'player'), 'the strike still hits');
+  assert.notEqual(combat.player.combatStance?.maneuver, 'counter', 'arming keeps the card stance');
+  assert.ok(triggered(events), 'the tag-armed Counter answers');
+});
+
+test('without armFromTag a counter:melee tagged attack arms nothing', () =>
+{
+  const { stacks, events } = taggedStrike({ answerInAnyStance: true });
+  assert.equal(stacks, 0);
+  assert.ok(!triggered(events));
+});
+
+const attackTagCases = [
+  { rule: { all: true, except: ['maneuver:attack'], only: [] }, answers: false },
+  { rule: { all: false, except: [], only: ['maneuver:attack'] }, answers: true },
+  { rule: { all: false, except: [], only: ['camp:spell'] }, answers: false },
+  { rule: { all: true, except: [], only: [] }, answers: true },
+];
+
+for (const { rule, answers } of attackTagCases)
+{
+  test(`answerAttackTags ${JSON.stringify(rule)} ${answers ? 'answers' : 'ignores'} the slash`, () =>
+  {
+    const combat = liveFight({ answerAttackTags: rule });
+    playCard(combat, 'r', 'riposte');
+    assert.equal(triggered(endTurnEvents(combat)), answers);
+  });
+}
+
+const invalidCounterKeys = [
+  { answerInAnyStance: 'yes' },
+  { armFromTag: 1 },
+  { answerAttackTags: { all: 'true', except: [], only: [] } },
+  { answerAttackTags: { all: true, except: [1], only: [] } },
+  { answerAttackTags: { all: true, except: [] } },
+  { tagCounterCamps: { melee: 2 } },
+];
+
+test('the shipped counter keys validate and keep the current rule', () =>
+{
+  assert.doesNotThrow(() => validateFixCoreRules(shipped));
+  assert.equal(shipped.counter.answerInAnyStance, false);
+  assert.equal(shipped.counter.armFromTag, false);
+  assert.deepEqual(shipped.counter.answerAttackTags, { all: true, except: [], only: [] });
+});
+
+for (const bad of invalidCounterKeys)
+{
+  test(`counter key ${JSON.stringify(bad)} is refused`, () =>
+  {
+    const rules = {
+      ...shipped,
+      counter: {
+        ...shipped.counter,
+        ...bad,
+      },
+    };
+    assert.throws(() => validateFixCoreRules(rules), /counter stacks/);
   });
 }
