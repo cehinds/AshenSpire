@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
+- **Studio design choices, Windows app and Pages channels, merge train** ([#3199](https://github.com/cehinds/AshenSpire/pull/3199), `0.7.5.375`). Lands #3154, #3157 and #3195 together.
 - **Score Studio for every channel on the builds page** ([#3195](https://github.com/cehinds/AshenSpire/pull/3195), `0.7.5.375`). The builds page now has a Score Studio button for dev, test, release and main, each opening that channel's own Studio. A channel without one yet says so.
 - **Score Studio for Windows** ([#3157](https://github.com/cehinds/AshenSpire/pull/3157), `0.7.5.375`). Score Studio installs as a Windows app and updates itself from the dev, test or release channel, keeping your edits.
 - **Design choices in Score Studio** ([#3154](https://github.com/cehinds/AshenSpire/pull/3154), `0.7.5.375`). The Game content tab has a Design choices section: View Deck can show a card's own stance bonus, and reward picks can confirm in a window or inline. Defaults are unchanged.
