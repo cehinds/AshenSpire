@@ -18,7 +18,9 @@ import { SetFiltersOpen } from './filterPanel.js';
 import { DomEvent, KeyName } from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 import { Toast } from './toast.js';
-import { InitDesktopPanel } from '../desktopPanel.js';
+import { CreateDesktopAdapter, FindDesktopBridge } from '../desktopBridge.js';
+import { CreateDesktopActions } from '../desktopCommands.js';
+import { ConnectNativeMenu } from '../nativeMenuLink.js';
 
 const GROUP_LABEL_CLASS = 'studio-menu-group-label';
 const MOVED_BUTTON_CLASSES = Object.freeze([
@@ -133,6 +135,15 @@ const MenuActions = Object.freeze({
     },
 });
 
+// The desktop app's actions (and Advanced settings) join the menu actions in BuildStudioMenubar.
+let desktopActions = {};
+const nativeCommands = menuTable.nativeCommands;
+
+function actionFor(entry)
+{
+    return MenuActions[entry.action] ?? desktopActions[entry.action];
+}
+
 function commandLabel(entry)
 {
     const key = entry.webLabelKey && !isLocalServer
@@ -144,7 +155,7 @@ function commandLabel(entry)
 function addCommand(panel, entry)
 {
     const button = MenuItemButton(entry.id, commandLabel(entry));
-    button.addEventListener(DomEvent.Click, () => MenuActions[entry.action](entry));
+    button.addEventListener(DomEvent.Click, () => actionFor(entry)(entry));
     panel.append(button);
     if (entry.ariaKeyShortcuts)
     {
@@ -251,18 +262,6 @@ const EntryBuilders = Object.freeze({
     link: addLink,
 });
 
-// Only the desktop app calls this: InitDesktopPanel adds nothing without its bridge.
-function addDesktopEntry({ group: groupText, id, text, run })
-{
-    const panel = document.getElementById(menuTable.desktopPanel.panelId);
-    const heading = document.createElement(ElementTag.div);
-    heading.className = GROUP_LABEL_CLASS;
-    heading.textContent = groupText;
-    const button = MenuItemButton(id, text);
-    button.addEventListener(DomEvent.Click, run);
-    panel.append(heading, button);
-}
-
 // desktopOnly menus and entries belong to the desktop app's native menu.
 function isInPageEntry(entry)
 {
@@ -276,6 +275,52 @@ function buildMenu(menu)
     {
         EntryBuilders[entry.kind](panel, entry);
     }
+}
+
+const EntryRunners = Object.freeze({
+    command: (entry, value) => actionFor(entry)(entry, value),
+    choices: (entry, value) => actionFor(entry)(entry, value),
+    move: entry => movedNode(entry)?.click(),
+    moveLabel: entry => document.getElementById(entry.inputId)?.click(),
+    submenu: entry => document.getElementById(entry.buttonId)?.click(),
+});
+
+function entryId(entry)
+{
+    return entry.id ?? entry.fallbackId ?? entry.inputId ?? entry.buttonId;
+}
+
+function runnableEntries()
+{
+    return menuTable.menus
+        .flatMap(menu => menu.entries)
+        .filter(entry => EntryRunners[entry.kind] && entryId(entry));
+}
+
+function findRunnableEntry(commandId)
+{
+    const [id] = commandId.split(nativeCommands.choiceSeparator);
+    return runnableEntries().find(entry => entryId(entry) === id);
+}
+
+/** True when the table has a runnable entry for a native command id (a choice adds ":value"). */
+export function IsMenuCommand(commandId)
+{
+    const entry = findRunnableEntry(String(commandId));
+    if (!entry)
+    {
+        return false;
+    }
+    const needsAction = nativeCommands.actionKinds.includes(entry.kind);
+    return !needsAction || actionFor(entry) !== undefined;
+}
+
+/** Runs the table entry a native menu item names, as its in-page item would. */
+export function RunMenuCommand(commandId)
+{
+    const [, value] = String(commandId).split(nativeCommands.choiceSeparator);
+    const entry = findRunnableEntry(String(commandId));
+    EntryRunners[entry.kind](entry, value);
 }
 
 /** Writes the game's Studio files. When the Save lands, the templates it sent become saved. */
@@ -302,14 +347,21 @@ export function SaveStudioFiles()
 /** Fills the menu bar, then the gallery controls, then hides the old toolbar the menus replace. */
 export function BuildStudioMenubar()
 {
+    const bridge = FindDesktopBridge();
+    const adapter = bridge
+        ? CreateDesktopAdapter(bridge)
+        : null;
+    desktopActions = CreateDesktopActions({ adapter, toast: Toast });
     for (const menu of menuTable.menus.filter(isInPageEntry))
     {
         buildMenu(menu);
     }
-    InitDesktopPanel(
+    ConnectNativeMenu(
         {
-            toast: Toast,
-            addMenuEntry: addDesktopEntry,
+            adapter,
+            run: RunMenuCommand,
+            isKnown: IsMenuCommand,
+            menubar: document.getElementById(menuTable.menubarId),
         },
     );
     BuildGalleryControls();

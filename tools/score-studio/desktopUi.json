@@ -45,7 +45,8 @@
         "setting": "channel",
         "options": "channels",
         "labelKey": "advancedSettings.rows.channel.label",
-        "hintKey": "advancedSettings.rows.channel.hint"
+        "hintKey": "advancedSettings.rows.channel.hint",
+        "call": "setChannel"
       },
       {
         "id": "mode",
@@ -53,9 +54,12 @@
         "type": "choice",
         "setting": "mode",
         "options": "modes",
-        "confirm": true,
         "labelKey": "advancedSettings.rows.mode.label",
-        "hintKey": "advancedSettings.rows.mode.hint"
+        "hintKey": "advancedSettings.rows.mode.hint",
+        "call": "setMode",
+        "confirmKey": "advancedSettings.confirm.mode",
+        "confirmYesKey": "advancedSettings.confirm.modeYes",
+        "optionLabelKeyPrefix": "advancedSettings.modes."
       },
       {
         "id": "repoFolder",

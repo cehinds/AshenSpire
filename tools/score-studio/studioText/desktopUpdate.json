@@ -25,10 +25,12 @@
     "keptOne": "Kept your 1 edited file."
   },
   "installerReady": {
+    "$note": "Shown when the installer finished downloading.",
     "heading": "Installer ready",
     "text": "The installer is downloaded. Run it now? Score Studio closes first."
   },
   "failed": {
+    "$note": "The heading of a failed check or install; the message is the line under it.",
     "heading": "Update failed"
   },
   "actions": {

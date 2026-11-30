@@ -14,5 +14,14 @@
   "openRepo": "Open repo folder",
   "checkUpdate": "Check for updates…",
   "version": "Score Studio v{version} ({channel})",
-  "versionUnknown": "Score Studio"
+  "versionUnknown": "Score Studio",
+  "confirm": {
+    "$note": "Asked in a modal before Copy edits to repo.",
+    "copy": "Copy your edits to the repo? Repo files that changed since are skipped.",
+    "copyYes": "Copy",
+    "cancel": "Cancel"
+  },
+  "copyResult": "Copied {copied}, conflicts {conflicts}",
+  "copyFailed": "Copy failed",
+  "openFailed": "That folder is not set or does not exist."
 }

@@ -91,6 +91,7 @@ function GetInfo(session)
         installedChannel: session.settings.installed.channel,
         channels: session.config.channels.map(({ id, label }) => ({ id, label })),
         mode: session.settings.mode,
+        modes: session.config.desktop.modes,
         repoFolder: session.settings.repoFolder,
         workspaceFolder: session.paths.workspace,
         shellVersion: session.config.shellVersion,
