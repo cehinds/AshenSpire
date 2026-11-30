@@ -1,0 +1,8 @@
+{
+  "$note": "The game modules an option source may read a list from, by repo path. Add a path to allow it.",
+  "refused": "The option source names {module}, which is not an allowed module.",
+  "parentSegment": "..",
+  "allowed": [
+    "src/content/statuses.js"
+  ]
+}

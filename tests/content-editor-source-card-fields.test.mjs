@@ -16,6 +16,10 @@ import { EDITOR_CONFIG, ExpandedSections } from './helpers/content-editor-config
 const TEXT_ENCODING = 'utf8';
 const FILES_IN = 'content/source/cards/';
 const OBJECTS_TYPE = 'objects';
+const FIXTURE = JSON.parse(readFileSync(
+    new URL('./fixtures/content-editor-source-card-fields.json', import.meta.url),
+    TEXT_ENCODING,
+));
 const SECTIONS = await ExpandedSections();
 const SOURCE_CARD_SECTIONS = SECTIONS.filter((section) => section.file?.startsWith(FILES_IN));
 
@@ -89,5 +93,16 @@ test('every shipped source card opens with no stored-field problem', async () =>
             const where = `${section.id} ${card[section.keyField]} `;
             assert.deepEqual(unlistedValues(fields, card, where), []);
         }
+    }
+});
+
+test('a module option source loads only an allowed module, never one that climbs out', async () =>
+{
+    const exportName = EDITOR_CONFIG.fieldSets.card
+        .flatMap((field) => field.fields || [])
+        .find((field) => field.from?.module).from.export;
+    for (const module of FIXTURE.refusedModules)
+    {
+        await assert.rejects(LoadModuleSource({ module, export: exportName }), module);
     }
 });

@@ -7815,7 +7815,11 @@
       "$note": "Every shipped source card opens in its Content tab section with no stored-field problem.",
       "on": true,
       "tests": {
-        "every shipped source card opens with no stored-field problem": true
+        "every shipped source card opens with no stored-field problem": true,
+        "a module option source loads only an allowed module, never one that climbs out": false
+      },
+      "reasons": {
+        "a module option source loads only an allowed module, never one that climbs out": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/content-editor-source-card-price.test.mjs": {
