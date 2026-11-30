@@ -1,10 +1,8 @@
 // Mechanic tests set the multipliers shipped config makes neutral in their own fixture rules,
 // read from tests/fixtures/mechanics/mech-factors.json.
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { ReadTestFixture } from './test-fixture.mjs';
 
-const FACTORS_URL = new URL('../fixtures/mechanics/mech-factors.json', import.meta.url);
-const TEXT_ENCODING = 'utf8';
+const FACTORS_FIXTURE = 'mechanics/mech-factors.json';
 const NOTE_KEY = '$note';
 const PATH_SEPARATOR = '.';
 
@@ -12,9 +10,7 @@ export const FIX_CORE_SECTION = 'fixCoreRules';
 export const STANCES_SECTION = 'stances';
 export const ACTION_COSTS_SECTION = 'actionCosts';
 
-export const MechFactors = Object.freeze(
-    JSON.parse(readFileSync(fileURLToPath(FACTORS_URL), TEXT_ENCODING)),
-);
+export const MechFactors = Object.freeze(ReadTestFixture(FACTORS_FIXTURE));
 
 function isPlainObject(value)
 {
