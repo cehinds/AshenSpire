@@ -1,7 +1,5 @@
 // The one `extends` merge for JSON entries: content templates, Studio forms and feature templates.
 // An entry names a template and holds only what differs; objects merge deep, lists replace.
-import { FillTemplate } from '../model/textTemplate.js';
-
 export const EXTENDS_KEY = 'extends';
 export const EXTENDS_PROBLEMS = Object.freeze({
     unknownTemplate: 'unknownTemplate',
@@ -11,7 +9,6 @@ export const EXTENDS_PROBLEMS = Object.freeze({
 });
 
 const NOTE_PREFIX = '$';
-const CHAIN_SEPARATOR = ' > ';
 const DEFAULT_KEY_FIELD = 'id';
 
 function isPlainObject(value)
@@ -236,15 +233,4 @@ export class ExtendsResolver
             problems,
         };
     }
-}
-
-// One problem as the plain message its JSON `messages` table gives for its code.
-export function ExtendsMessage(found, messages)
-{
-    const template = messages[found.code] ?? found.code;
-    return FillTemplate(template, {
-        id: found.id,
-        template: found.template,
-        chain: found.chain.join(CHAIN_SEPARATOR),
-    });
 }
