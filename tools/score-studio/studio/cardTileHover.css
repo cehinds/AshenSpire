@@ -55,3 +55,7 @@ body.studio-body .studio-tile-actions .studio-tile-action[disabled]
         transition: none;
     }
 }
+body.studio-body #cards-grid .card-editor-edit-button
+{
+    display: none;
+}
