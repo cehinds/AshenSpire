@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Shock",
-  "description": "Each stack: +5% lightning damage taken, and a 5% chance to lose an action at its next turn (a chance, never previewed). One stack wears off each turn. At most 10.",
+  "description": "Shock may take its holder's action at the start of each turn, raises the lightning damage it takes, and fades by the shared decay.",
   "attaches": [
     "status"
   ],
@@ -21,6 +21,8 @@
   "portability": "legacy",
   "legacy": {
     "file": "src/engine/elementIdentity.js",
-    "symbol": "ElementReceiptStages"
-  }
+    "symbol": "ElementTurnStart"
+  },
+  "feature": "shock",
+  "source": "content/source/features/control/shock.json"
 }

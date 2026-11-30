@@ -1,6 +1,6 @@
 // The panels under a Mechanics form: rules in plain words, mistakes, Try it and Saves.
 // The New and Remove actions sit below them.
-import { RuleSentences } from '../../../../src/model/features/ruleText.js';
+import { RuleSentences, StatusNames } from '../../../../src/model/features/ruleText.js';
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import {
     Button,
@@ -204,12 +204,19 @@ export class FeaturePanels
     {
         const compiled = built.catalog?.features[feature.id] ?? feature;
         const sentences = built.catalog
-            ? RuleSentences(built.catalog, compiled)
+            ? RuleSentences(built.catalog, compiled, this.RowStatusNames(built.catalog))
             : [];
         const lines = sentences.length > 0
             ? sentences.map((sentence) => this.Line(sentence))
             : [this.Line(this.Words('noRules'))];
         return this.Panel('rulesTitle', lines);
+    }
+
+    // Names for statuses that have a row but no feature file, keyed as features.json says.
+    RowStatusNames(catalog)
+    {
+        const statusRows = this.store.Root(this.config.featureFiles.statusRows);
+        return StatusNames(statusRows, catalog.parent.statusNames);
     }
 
     MistakesPanel(built, feature)

@@ -250,6 +250,113 @@
       },
       "runs": "src/engine/elementIdentity.js ElementTurnStart"
     },
+    "fillBuildup": {
+      "kind": "lifecycle",
+      "label": "Fill a build-up meter",
+      "sentence": "its build-up rises by what it gains and never fades; at {threshold} it bursts and drops back to zero, losing any overflow",
+      "params": {
+        "threshold": "number"
+      },
+      "runs": "src/engine/statuses.js checkProcFill"
+    },
+    "burstHp": {
+      "kind": "op",
+      "label": "Burst for a share of maximum HP",
+      "sentence": "it loses {percent}% of its maximum HP, rounded down, at least {min} and at most {max}, past Block",
+      "params": {
+        "percent": "number",
+        "min": "number",
+        "max": "number"
+      },
+      "runs": "src/engine/statuses.js checkProcFill"
+    },
+    "enemyPoiseDamage": {
+      "kind": "op",
+      "label": "Poise damage to an enemy",
+      "sentence": "if it is an enemy, it takes {amount} Poise damage",
+      "params": {
+        "amount": "number"
+      },
+      "runs": "src/engine/statuses.js checkProcFill"
+    },
+    "enemyStagger": {
+      "kind": "op",
+      "label": "Stagger an enemy",
+      "sentence": "if it is an enemy, it is Staggered",
+      "params": {},
+      "runs": "src/engine/statuses.js checkProcFill"
+    },
+    "resistAfterBurst": {
+      "kind": "op",
+      "label": "Resist after a burst",
+      "sentence": "if it is an enemy of a kind that resists, it gains {status}",
+      "params": {
+        "status": "featureId"
+      },
+      "runs": "src/engine/statuses.js checkProcFill"
+    },
+    "resistGain": {
+      "kind": "modifier",
+      "label": "Block part of a status",
+      "sentence": "{percent}% of each {status} it gains is blocked, rounded up",
+      "params": {
+        "status": "featureId",
+        "percent": "number"
+      },
+      "runs": "src/engine/statuses.js applyStatusRaw"
+    },
+    "loseActionChance": {
+      "kind": "op",
+      "label": "Chance to lose the action",
+      "sentence": "one roll at {percent}% per stack: on a hit an enemy loses this turn's action and a player starts this turn with {stamina} less Stamina",
+      "params": {
+        "percent": "number",
+        "stamina": "number"
+      },
+      "runs": "src/engine/elementIdentity.js ElementTurnStart"
+    },
+    "loseAction": {
+      "kind": "op",
+      "label": "Lose the action",
+      "sentence": "an enemy loses this turn's action and a player starts this turn with {stamina} less Stamina",
+      "params": {
+        "stamina": "number"
+      },
+      "runs": "src/engine/elementIdentity.js ElementTurnStart"
+    },
+    "loseStaminaPerStacks": {
+      "kind": "op",
+      "label": "Lose Stamina for every few stacks",
+      "sentence": "it starts this turn with 1 less Stamina for every {stacks} {feature}",
+      "params": {
+        "stacks": "number"
+      },
+      "runs": "src/engine/elementIdentity.js ElementTurnStart"
+    },
+    "lowerPercentPerStack": {
+      "kind": "modifier",
+      "label": "Lower a percent per stack",
+      "sentence": "{quantity} -{percent}% for each stack, never below 0",
+      "params": {
+        "quantity": "quantity",
+        "percent": "number"
+      },
+      "runs": "src/model/elementReceiptStages.js ElementReceiptStages"
+    },
+    "raiseSpellCost": {
+      "kind": "modifier",
+      "label": "Spells cost more",
+      "sentence": "in expanded combat its spells cost 1 more Stamina for each stack",
+      "params": {},
+      "runs": "src/model/combatCardProfile.js spellCostSurcharge"
+    },
+    "stopForce": {
+      "kind": "modifier",
+      "label": "Stop Force",
+      "sentence": "in expanded combat a Force hit on it is stopped while stacks last, and each Force hit or effect on it spends 1 {feature}",
+      "params": {},
+      "runs": "src/engine/actions.js silencedForceContacts"
+    },
     "ifItIsTarget": {
       "kind": "condition",
       "label": "Only when it happens to it",
@@ -398,6 +505,8 @@
     "blockGained": "Block gained from cards",
     "precisionScore": "Precision score in the roll",
     "fireDamageTaken": "Fire damage taken",
-    "magicDamageTaken": "magic-school HP damage taken"
+    "magicDamageTaken": "magic-school HP damage taken",
+    "lightningDamageTaken": "lightning damage taken",
+    "spellDamageDealt": "spell damage dealt in older combat"
   }
 }

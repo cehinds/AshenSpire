@@ -1,0 +1,93 @@
+{
+  "id": "shock",
+  "name": "Shock",
+  "extends": "controlBase",
+  "$note": "Shock may take its holder's action at the start of each turn, raises the lightning damage it takes, and fades by the shared decay.",
+  "legacyCode": {
+    "file": "src/engine/elementIdentity.js",
+    "symbol": "ElementTurnStart"
+  },
+  "statusId": "shock",
+  "values": {
+    "actionLossChancePerStack": 5,
+    "lightningTakenPerStack": 0.05,
+    "cap": 10,
+    "playerStaminaLoss": 1
+  },
+  "derived": {
+    "lightningTakenPercent": {
+      "f": "mul",
+      "args": [
+        "{values.lightningTakenPerStack}",
+        100
+      ]
+    }
+  },
+  "fields": {
+    "values.actionLossChancePerStack": {
+      "label": "Action loss chance per stack",
+      "hint": "Element rules only: percent chance per stack, each turn start, that the holder loses its action.",
+      "type": "number"
+    },
+    "values.lightningTakenPerStack": {
+      "label": "Lightning taken per stack",
+      "hint": "Element rules only: extra lightning damage the holder takes per stack, as a fraction: 0.05 is 5%.",
+      "type": "number"
+    },
+    "values.cap": {
+      "label": "Most stacks from a break",
+      "hint": "Element rules only: a Lightning Poise break adds Shock up to this many. No limit when status caps are off.",
+      "type": "number"
+    },
+    "values.playerStaminaLoss": {
+      "label": "Player Stamina lost",
+      "hint": "Element rules only: Stamina a player starts the turn without when Shock takes its action.",
+      "type": "number"
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Shock",
+      "icon": "motion",
+      "tint": "#e8d46a",
+      "stackMode": "add",
+      "decay": "perTurnEnd",
+      "tooltip": "Each stack: +{derived.lightningTakenPercent}% lightning damage taken, and a {values.actionLossChancePerStack}% chance to lose an action at its next turn (a chance, never previewed). One stack wears off each turn. At most {values.cap}."
+    },
+    "coreElement": {
+      "actionLossChancePerStack": "{values.actionLossChancePerStack}",
+      "lightningTakenPerStack": "{values.lightningTakenPerStack}",
+      "decayPerTurn": 1,
+      "cap": "{values.cap}",
+      "playerStaminaLoss": "{values.playerStaminaLoss}"
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "loseActionChance",
+          "percent": "{values.actionLossChancePerStack}",
+          "stamina": "{values.playerStaminaLoss}"
+        },
+        {
+          "method": "fadeByDecay"
+        }
+      ]
+    },
+    {
+      "on": "attacked",
+      "do": [
+        {
+          "method": "addPercentPerStack",
+          "quantity": "lightningDamageTaken",
+          "percent": "{derived.lightningTakenPercent}"
+        }
+      ]
+    }
+  ],
+  "text": {
+    "applied": "combat.status.applied.shock"
+  }
+}
