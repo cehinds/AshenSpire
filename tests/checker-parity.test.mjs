@@ -21,6 +21,13 @@ function resultRows(outcome)
     ]);
 }
 
+// The same checked items, in the same order, each with the same pass and skip.
+function assertSameRows(shadowed, legacy)
+{
+    assert.equal(shadowed.results.length, legacy.results.length);
+    assert.deepEqual(resultRows(shadowed), resultRows(legacy));
+}
+
 function failingNames(outcome)
 {
     return FailingResults(outcome)
@@ -99,8 +106,7 @@ function registerSuiteParity(id, shadow)
         assert.equal(legacy.error, '');
         assert.equal(shadowed.error, '');
         assert.equal(shadowed.skipped, legacy.skipped);
-        assert.equal(shadowed.results.length, legacy.results.length);
-        assert.deepEqual(resultRows(shadowed), resultRows(legacy));
+        assertSameRows(shadowed, legacy);
     });
 }
 
@@ -114,10 +120,11 @@ function registerCaseParity(id, shadow)
     });
     for (const checkerCase of cases)
     {
-        test(`${id} fails the same items for case: ${checkerCase.name}`, () =>
+        test(`${id} gives the same items for case: ${checkerCase.name}`, () =>
         {
             const outcomes = caseOutcomes(checkerCase, shadow);
             assert.equal(outcomes.shadow.error, outcomes.legacy.error);
+            assertSameRows(outcomes.shadow, outcomes.legacy);
             assert.deepEqual(failingNames(outcomes.shadow), failingNames(outcomes.legacy));
         });
     }

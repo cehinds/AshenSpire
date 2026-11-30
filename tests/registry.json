@@ -4589,7 +4589,7 @@
       "tests": {
         "${id} gives the same items as ${shadow.shadowOf}": true,
         "${id} has checker cases to compare": true,
-        "${id} fails the same items for case: ${checkerCase.name}": true
+        "${id} gives the same items for case: ${checkerCase.name}": true
       }
     },
     "tests/checker-runner.test.mjs": {
