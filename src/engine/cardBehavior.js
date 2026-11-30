@@ -2,6 +2,7 @@ import { equippedIn } from '../model/loadout.js';
 import { gameContent } from '../model/gameProfile.js';
 import {
   CardChargeRules,
+  ChargedStaminaField,
   SetStaminaCostWith,
   StaminaCostOf,
   WriteStaminaCost,
@@ -134,10 +135,11 @@ export function ChoiceModeCard(def, choice = null, ctx = null)
     manaCost: mana,
     ...repricedResourceCosts(def, stamina, mana),
   };
-  // An X cost stays X in whichever field holds it; every other cost field takes the price.
+  // An X cost stays X in every field that holds one; the other fields take the price.
+  const chargedPrice = keepVariableCost(def[ChargedStaminaField(chargeRules)], stamina);
   return SetStaminaCostWith(
     priced,
-    stamina,
+    chargedPrice,
     (field) => keepVariableCost(def[field], stamina),
     chargeRules,
   );
