@@ -15204,6 +15204,16 @@
         "newestStampOf picks the newest first-parent [build-stamp] commit, past a later merge": true
       }
     },
+    "tests/pages-studio.test.mjs": {
+      "category": "ui",
+      "$note": "Score Studio links on the Pages site, one for each channel in tools/pages-studio.json.",
+      "on": true,
+      "tests": {
+        "the root index links each published channel Studio and names the missing ones": true,
+        "a channel page links its own Studio from one folder down": true,
+        "the Studio redirect page opens its target": true
+      }
+    },
     "tests/pages-sw.test.mjs": {
       "category": "ui",
       "$note": "The Pages service worker and store (docs/EXTERNAL-ASSETS-PLAN.md §4, §5 A;",
