@@ -1,0 +1,83 @@
+[
+  {
+    "name": "settingsDefaultsMatchJson passes settings that start at their JSON default",
+    "check": "settingsDefaultsMatchJson",
+    "configs": {
+      "balanceUi": "content/source/balanceUi.json",
+      "actionPacing": "content/config/ui/presentation/actionPacing.json"
+    },
+    "criteria": {
+      "mappedOnly": true,
+      "settings": {
+        "musicVolume": {
+          "config": "balanceUi",
+          "path": "audio.musicVolume"
+        },
+        "tapFloor": {
+          "config": "balanceUi",
+          "path": "tapSize.def",
+          "asText": true
+        },
+        "combatSpeed": {
+          "config": "actionPacing",
+          "path": "behavior.combatSpeed"
+        }
+      }
+    },
+    "failing": []
+  },
+  {
+    "name": "settingsDefaultsMatchJson reports a setting whose planted JSON default differs",
+    "check": "settingsDefaultsMatchJson",
+    "configs": {
+      "balanceUi": "content/source/balanceUi.json",
+      "actionPacing": "content/config/ui/presentation/actionPacing.json"
+    },
+    "patches": {
+      "balanceUi": {
+        "audio": {
+          "musicVolume": 51
+        }
+      }
+    },
+    "criteria": {
+      "mappedOnly": true,
+      "settings": {
+        "musicVolume": {
+          "config": "balanceUi",
+          "path": "audio.musicVolume"
+        },
+        "combatSpeed": {
+          "config": "actionPacing",
+          "path": "behavior.combatSpeed"
+        }
+      }
+    },
+    "failing": [
+      "musicVolume"
+    ]
+  },
+  {
+    "name": "settingsDefaultsMatchJson reports a mapped key with no settings row",
+    "check": "settingsDefaultsMatchJson",
+    "configs": {
+      "balanceUi": "content/source/balanceUi.json"
+    },
+    "criteria": {
+      "mappedOnly": true,
+      "settings": {
+        "musicVolume": {
+          "config": "balanceUi",
+          "path": "audio.musicVolume"
+        },
+        "fixture.noSuchSetting": {
+          "config": "balanceUi",
+          "path": "audio.musicVolume"
+        }
+      }
+    },
+    "failing": [
+      "fixture.noSuchSetting"
+    ]
+  }
+]
