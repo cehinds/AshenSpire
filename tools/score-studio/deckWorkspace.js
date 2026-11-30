@@ -1,6 +1,7 @@
 // The Decks view: a deck list and name box in the right pane, and a toggle on each card tile
 // that adds or removes that card in the open deck, so the gallery never has to change.
 import workspaceTable from './deckWorkspace.json' with { type: 'json' };
+import tileTable from './deckTiles.json' with { type: 'json' };
 import { createCustomDeck } from './customDecks.js';
 import {
     addSelectedCardsToDeck,
@@ -13,6 +14,10 @@ import {
 import { copyDeckList } from './deckListPanel.js';
 import { ConfirmDeckChange } from './deckConfirm.js';
 import { DeckHeader } from './deckHeader.js';
+import {
+    DeckCostCurve,
+    RenderDeckTileParts,
+} from './deckTiles.js';
 import { StudioText } from './studioText.js';
 
 const {
@@ -365,31 +370,22 @@ class DeckWorkspace
         const row = renderElement(
             this.#document,
             ElementTag.div,
-            classes.row,
+            `${classes.row} ${tileTable.classes.tile}`,
         );
         row.dataset[data.deckId] = option.id;
         row.classList.toggle(classes.readOnly, Boolean(deck.readOnly));
         row.classList.toggle(classes.current, option.id === this.#ctx.activeDeckId());
         row.title = this.#rowTip(deck);
-        const name = renderElement(
+        const main = RenderDeckTileParts(
             this.#document,
-            ElementTag.span,
-            classes.rowName,
-            deck.name,
+            {
+                name: deck.name,
+                info: infoText(this.#state, deck),
+                curve: DeckCostCurve(this.#state.cards, deck),
+                isActive: Boolean(deck.isActiveDeckList),
+                warnings: 0,
+            },
         );
-        const info = renderElement(
-            this.#document,
-            ElementTag.span,
-            classes.rowInfo,
-            infoText(this.#state, deck),
-        );
-        const main = renderElement(
-            this.#document,
-            ElementTag.button,
-            classes.rowMain,
-        );
-        main.type = ElementTag.button;
-        main.append(name, info);
         row.append(main);
         if (!deck.readOnly)
         {

@@ -111,6 +111,13 @@
     "confirmNo": "Cancel",
     "deckRemoved": "Removed {name}."
   },
+  "deckTile": {
+    "$note": "The deck tiles in the Decks pane.",
+    "activeBadge": "Active",
+    "curveTip": "SP cost curve, 0 up to {last} and over",
+    "menuLabel": "Deck actions for {name}",
+    "warnTip": "{count} deck rule warning(s)"
+  },
   "deckHeader": {
     "$note": "The open deck's header: Save, Test deck, class and active list.",
     "save": "Save",

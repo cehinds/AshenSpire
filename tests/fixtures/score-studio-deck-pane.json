@@ -1,0 +1,24 @@
+{
+  "$note": "Fake cards and decks for the Decks pane tests. Ids are made up, never real card ids.",
+  "state": {
+    "cards": [
+      { "id": "fx.a", "name": "Alpha", "class": "reaver", "rarity": "common", "type": "attack", "cost": 0, "staminaCost": 0 },
+      { "id": "fx.b", "name": "Bravo", "class": "reaver", "rarity": "common", "type": "attack", "cost": 1, "staminaCost": 1 },
+      { "id": "fx.c", "name": "Charlie", "class": "reaver", "rarity": "rare", "type": "skill", "cost": 1, "staminaCost": 1 },
+      { "id": "fx.d", "name": "Delta", "class": "rogue", "rarity": "rare", "type": "skill", "cost": 9, "staminaCost": 9 }
+    ],
+    "items": [],
+    "customClasses": [],
+    "customDecks": [
+      { "id": "deck_one", "name": "One", "assignedClassId": "reaver", "isActiveDeckList": false, "cardIds": ["fx.a", "fx.b", "fx.c", "fx.d"], "itemKeys": [], "notes": "" },
+      { "id": "deck_two", "name": "Two", "assignedClassId": null, "isActiveDeckList": false, "cardIds": ["fx.b"], "itemKeys": [], "notes": "" },
+      { "id": "deck_three", "name": "Three", "assignedClassId": null, "isActiveDeckList": true, "cardIds": [], "itemKeys": [], "notes": "" }
+    ]
+  },
+  "curve": {
+    "$note": "The cost curve of deck_one with 6 buckets: one at 0, two at 1, one at 9 lands in the last bucket.",
+    "deckId": "deck_one",
+    "buckets": 6,
+    "expected": [1, 2, 0, 0, 0, 1]
+  }
+}
