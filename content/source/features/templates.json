@@ -70,6 +70,25 @@
     "extends": "statusBase",
     "family": "damageOverTime"
   },
+  "buildupBase": {
+    "$note": "A status that fills a build-up meter, bursts at a threshold and starts again from zero.",
+    "extends": "statusBase",
+    "family": "buildup",
+    "model": {
+      "buildup": {
+        "type": "integer",
+        "default": 0,
+        "minimum": 0,
+        "label": "build-up point",
+        "savedAt": "statuses.{statusId}.meter.value"
+      }
+    }
+  },
+  "controlBase": {
+    "$note": "A status that limits what its holder can do, or moves it.",
+    "extends": "statusBase",
+    "family": "control"
+  },
   "classBuffBase": {
     "$note": "A status a class power leaves on its holder; its hooks act when an event happens, by its stacks.",
     "extends": "statusBase",
