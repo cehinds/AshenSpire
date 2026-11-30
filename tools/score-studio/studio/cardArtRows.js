@@ -193,7 +193,8 @@ function currentOrder()
 
 function focusGrip(layerId)
 {
-    const row = MaybeById(Id.list)?.querySelector(Text.layerAttribute + layerId + Text.attributeEnd);
+    const rowSelector = Text.layerAttribute + layerId + Text.attributeEnd;
+    const row = MaybeById(Id.list)?.querySelector(rowSelector);
     row?.querySelector(Sel.grip)?.focus();
 }
 
