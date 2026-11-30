@@ -99,6 +99,7 @@ function createSession(backend)
         discardPendingDraft: freezeStorage,
         revision: () => StudioUi.studioSaveUi?.revision() ?? null,
         emptySnapshot,
+        isAutosaveOn: () => state.autosave,
         confirmSwitch: (name) => StudioUi.projectUi.ConfirmSwitch(name),
         toast: Toast,
         notify: (message) => StudioUi.projectUi.Notify(message),

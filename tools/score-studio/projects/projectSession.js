@@ -45,7 +45,8 @@ export class ProjectSession
 
     // deps: store, storage, keys { draft, workingContext, scope }, snapshot(), workingContext(),
     // isStudioDirty(), saveGame(), discardPendingDraft(), revision(), emptySnapshot(),
-    // confirmSwitch(name), toast(text), notify(text), reload(), download(name, value), now().
+    // isAutosaveOn(), confirmSwitch(name), toast(text), notify(text), reload(),
+    // download(name, value), now().
     constructor(deps)
     {
         this.#deps = deps;
@@ -120,14 +121,14 @@ export class ProjectSession
         return SnapshotSignature(this.#deps.snapshot()) !== this.#baseline;
     }
 
+    // The game's files hold the cards, art and decks; the project record keeps the rest.
     /** Saves the project; the default project also writes the game's files first. */
     async Save()
     {
         if (this.IsDefault())
         {
             const outcome = await this.#deps.saveGame();
-            const keepsNoRecord = this.StoreKind === ProjectBackendKind.Files;
-            if (failedResults.includes(outcome?.result) || keepsNoRecord)
+            if (failedResults.includes(outcome?.result))
             {
                 return outcome;
             }
@@ -253,6 +254,20 @@ export class ProjectSession
         const stored = await this.#deps.store.Save(this.#liveRecord());
         this.#record = stored;
         this.#baseline = stored.signature;
+        this.#writeReloadHandoff(stored.snapshot);
+    }
+
+    // With autosave off nothing else writes the draft a reload restores from.
+    #writeReloadHandoff(snapshot)
+    {
+        if (this.#deps.isAutosaveOn())
+        {
+            return;
+        }
+        this.#deps.storage.setItem(this.#deps.keys.draft, JSON.stringify({
+            ...snapshot,
+            studioSaveRevision: this.#deps.revision(),
+        }));
     }
 
     // A project just opened reads as saved: the restore may normalise its snapshot.

@@ -15,6 +15,7 @@ import { DefaultProjectId } from '../tools/score-studio/projects/projectFormat.j
 const fixture = JSON.parse(
     readFileSync(new URL('./fixtures/score-studio-projects.json', import.meta.url), 'utf8'),
 );
+const filesKind = 'files';
 const draftKey = 'draft';
 const contextKey = 'context';
 
@@ -50,6 +51,7 @@ function makeSession(overrides = {})
         snapshot: () => page.snapshot,
         workingContext: () => null,
         isStudioDirty: () => false,
+        isAutosaveOn: () => true,
         saveGame: async () =>
         {
             calls.savedGame += 1;
@@ -199,4 +201,41 @@ test('a project past the size cap is refused before anything is written', async 
     }), false);
     assert.equal(storage.getItem(draftKey), 'old draft');
     assert.equal(calls.frozen, 0);
+});
+
+test('Save and switch from the default project keeps its whole workspace', async () =>
+{
+    const backend = {
+        ...CreateMemoryBackend(),
+        kind: filesKind,
+    };
+    const { session, storage } = makeSession({
+        store: new ProjectStore({ backend }),
+        isStudioDirty: () => true,
+        confirmSwitch: async () => SwitchChoice.Save,
+    });
+    await session.Init();
+    await session.CreateProject({ name: 'Other' });
+    const stored = await session.store.Read(DefaultProjectId);
+    assert.deepEqual(stored.snapshot.scoring, fixture.snapshot.scoring);
+    await session.OpenProject(DefaultProjectId);
+    const draft = JSON.parse(storage.getItem(draftKey));
+    assert.deepEqual(draft.scoring, fixture.snapshot.scoring);
+});
+
+test('with autosave off an explicit Save still writes the draft a reload restores', async () =>
+{
+    const first = makeSession();
+    await first.session.Init();
+    await first.session.CreateProject({ name: 'Delta' });
+    const { storage } = first;
+    const { session } = makeSession({
+        store: first.session.store,
+        storage,
+        isAutosaveOn: () => false,
+    });
+    await session.Init();
+    storage.removeItem(draftKey);
+    await session.Save();
+    assert.deepEqual(JSON.parse(storage.getItem(draftKey)).scoring, fixture.snapshot.scoring);
 });
