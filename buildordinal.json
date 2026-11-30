@@ -1,7 +1,7 @@
 {
   "_": "DERIVED — written by tools/bundle.mjs, never by a hand. tools/buildversion.mjs owns the rule.",
   "release": "0.7.5",
-  "ordinal": 369,
-  "digest": "951fa10335",
+  "ordinal": 371,
+  "digest": "83eea9d812",
   "built": "2026-11-30"
 }

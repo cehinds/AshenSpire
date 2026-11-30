@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Game changes go through Score Studio** ([#3141](https://github.com/cehinds/AshenSpire/pull/3141), `0.7.5.369`). New team skills make every card and rule change in Score Studio, and extend Studio when it cannot.
-- **Card numbers match Score Studio** ([#3114](https://github.com/cehinds/AshenSpire/pull/3114), `0.7.5.359`). A card now plays the number Score Studio shows, and Studio saves straight into the game. Defend gives 5 Block and is no longer a Reaction card.
+- **Game changes go through Score Studio** ([#3141](https://github.com/cehinds/AshenSpire/pull/3141), `0.7.5.371`). New team skills make every card and rule change in Score Studio, and extend Studio when it cannot.
+- **Card numbers match Score Studio** ([#3114](https://github.com/cehinds/AshenSpire/pull/3114), `0.7.5.371`). A card now plays the number Score Studio shows, and Studio saves straight into the game. Defend gives 5 Block and is no longer a Reaction card.
 - **Old Ward routing removed** ([#3140](https://github.com/cehinds/AshenSpire/pull/3140), `0.7.5.369`). Ward works only as a health buffer. Older saved fights that used the old Ward order are moved over when they load. New fights play the same.
 - **Review checklist applied** ([#3179](https://github.com/cehinds/AshenSpire/pull/3179), `0.7.5.367`). Long test cases, Studio sections and prevention tooltips move to their own JSON files, and most fine-grained and save-repin tests are off for now.
 - **Defense fades by its rules** ([#3186](https://github.com/cehinds/AshenSpire/pull/3186), `0.7.5.365`). How Ward, Barrier and Staggered fade now comes from their rules in Score Studio. Play is unchanged.
