@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Score Studio links at the top of the builds page** ([#3202](https://github.com/cehinds/AshenSpire/pull/3202), `0.7.5.387`). The builds page opens with links to use Score Studio online and to download its Windows installer.
+- **Score Studio links at the top of the builds page** ([#3202](https://github.com/cehinds/AshenSpire/pull/3202), `0.7.5.389`). The builds page opens with links to use Score Studio online and to download its Windows installer.
 - **Score Studio online loads reliably, and its installer is linked** ([#3201](https://github.com/cehinds/AshenSpire/pull/3201), `0.7.5.387`). The online Studio reloads itself when GitHub Pages drops one of its files, and the builds page and README link the Windows installer.
 - **Pages deploy publishes each channel's Studio again** ([#3200](https://github.com/cehinds/AshenSpire/pull/3200), `0.7.5.385`). A channel whose tree lacks a Studio path no longer stops the whole site build.
 - **Studio design choices, Windows app and Pages channels, merge train** ([#3199](https://github.com/cehinds/AshenSpire/pull/3199), `0.7.5.383`). Lands #3154, #3157 and #3195 together.
