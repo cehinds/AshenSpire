@@ -218,10 +218,6 @@ function tagMultSwitch(
 {
     const repoEntry = repo.tags?.[key];
     const multKey = TagMultiplierKey(entry, repoEntry) || DEFAULT_TAG_MULTIPLIER_KEY;
-    if (!multKey)
-    {
-        return null;
-    }
     return {
         value: hasTagMultiplier(entry),
         base: repoEntry
