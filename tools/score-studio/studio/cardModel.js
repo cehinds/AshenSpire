@@ -1,5 +1,4 @@
 // Studio card definitions: reference contexts, card faces, play style, schools, targets and scores.
-import { StaminaCostOf, WriteStaminaCost } from '../../../src/model/chargedCost.js';
 import { createRunState } from '../../../src/model/state.js';
 import { createRng } from '../../../src/engine/rng.js';
 import { createRunCombat } from '../../../src/engine/runCombat.js';
@@ -23,6 +22,7 @@ import {
 } from './studioCore.js';
 import { NamingScoring } from './naming.js';
 import { ProjectEditedCard } from './cardText.js';
+import { NormalizeStudioCosts, StudioLiveCard } from './chargedCosts.js';
 
 export const REF_CLASSES = Object.freeze([
     'reaver',
@@ -229,12 +229,6 @@ function createReferenceContext(referenceClass)
     };
 }
 
-function normalizeCosts(def)
-{
-    WriteStaminaCost(def, Math.max(0, Number(StaminaCostOf(def) ?? 0) || 0));
-    def.manaCost = Math.max(0, Number(def.manaCost ?? 0) || 0);
-}
-
 function normalizeSchool(def)
 {
     const isSpell = def.tags.includes(SPELL_CAMP_TAG);
@@ -422,7 +416,7 @@ export function NormalizeStudioCard(def)
         : SKILL_ICON;
     def.icon = def.icon || defaultIcon;
     normalizeSchool(def);
-    normalizeCosts(def);
+    NormalizeStudioCosts(def);
     def.effects = Array.isArray(def.effects)
         ? def.effects
         : [];
@@ -445,7 +439,7 @@ export function LiveCardIdFor(def)
     // The live copy is projected the way the game projects the shipped card, so previewCard
     // prices it with the same rules instead of charging spell costs twice.
     const liveDef = {
-        ...structuredClone(ProjectEditedCard(def)),
+        ...structuredClone(StudioLiveCard(ProjectEditedCard(def), def)),
         id: liveId,
     };
     studioCardOverrides.set(def.id, def);

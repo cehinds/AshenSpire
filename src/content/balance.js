@@ -45,6 +45,9 @@ import { balanceRest } from './generated/balanceRest.js';
 import { balanceCombatRules } from './generated/balanceCombatRules.js';
 import { balanceRecovery } from './generated/balanceRecovery.js';
 import { balanceHudBars } from './generated/balanceHudBars.js';
+import { balanceHandRules } from './generated/balanceHandRules.js';
+import { balanceClassLevelBonus } from './generated/balanceClassLevelBonus.js';
+import { balanceStaminaOrb } from './generated/balanceStaminaOrb.js';
 import { balanceShop } from './generated/balanceShop.js';
 import { balanceRewards } from './generated/balanceRewards.js';
 import { balanceTagMechanics } from './generated/balanceTagMechanics.js';
@@ -268,6 +271,9 @@ export const balance = {
   combatRules: balanceCombatRules,
   recovery: balanceRecovery,
   hudBars: balanceHudBars,
+  handRules: balanceHandRules,
+  classLevelBonus: balanceClassLevelBonus,
+  staminaOrb: balanceStaminaOrb,
   smithing: balanceSmithing,
   cardUpgrades: balanceCardUpgrades,
   levels: balanceLevels,

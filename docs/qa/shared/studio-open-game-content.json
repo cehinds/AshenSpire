@@ -1,0 +1,13 @@
+[
+  {
+    "click": "#menu-view"
+  },
+  {
+    "click": "#menu-view-content"
+  },
+  {
+    "wait": {
+      "ms": 1500
+    }
+  }
+]

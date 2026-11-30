@@ -5,7 +5,7 @@
 > and [`COMPONENT-MODEL-ARCHITECTURE.md`](./COMPONENT-MODEL-ARCHITECTURE.md).
 
 - Source branch: `dev`
-- Source commit: `7e208401f2289f2fb4e42e7ff0bcf03f61289a8f`
+- Source commit: `74eea0f108cbba5c6c7ec036019d948d4968e536`
 - Boundary status: **PASS**
 
 ## Core architecture that this refresh must preserve
@@ -29,10 +29,10 @@
 | Component models and behavior records | `src/ui/models/` | 135 |
 | DOM components and observer adapters | `src/ui/components/` | 173 |
 | Code-side content adapters | `src/content/` | 291 |
-| Authoritative JSON/CSV content | `content/source/` | 211 |
+| Authoritative JSON/CSV content | `content/source/` | 214 |
 | Transport | `src/net/` | 0 |
-| Tests | `tests/` | 1786 |
-| Architecture/tooling | `tools/` | 1149 |
+| Tests | `tests/` | 1798 |
+| Architecture/tooling | `tools/` | 1152 |
 
 ## Current implementation signals
 
@@ -40,7 +40,7 @@
 - Shared presentation projection: `src/ui/viewModels/RunHudViewModel.js`.
 - Immutable presentation records: `src/ui/models/ComponentModel.js` and `BehaviorModel.js`.
 - Headless simulation boundary: `src/engine/` imports model/content, not UI/screens.
-- Authoritative content inputs: 184 JSON file(s) and 25 CSV file(s) under `content/source/`.
+- Authoritative content inputs: 187 JSON file(s) and 25 CSV file(s) under `content/source/`.
 
 ## Automated boundary checks
 
@@ -52,8 +52,8 @@
 
 ## File-shape summary
 
-Tracked files: **7338**.
-Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 51, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 24, `.js` 1481, `.json` 2665, `.md` 632, `.mjs` 2154, `.mmd` 1, `.nojekyll` 1, `.nsi` 1, `.png` 154, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 28, `(none)` 1.
+Tracked files: **7362**.
+Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 51, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 24, `.js` 1482, `.json` 2684, `.md` 632, `.mjs` 2158, `.mmd` 1, `.nojekyll` 1, `.nsi` 1, `.png` 154, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 28, `(none)` 1.
 
 This file is an inventory, not architecture authority. A refresh may update
 the counts, source commit, and observed signals, but it must not rewrite the

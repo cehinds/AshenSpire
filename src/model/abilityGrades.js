@@ -29,13 +29,17 @@ export function applyAbilityGrade(card, rank, chargeRules = undefined)
   {
     throw new Error(`${card.id}: missing authored ability grade ${chosen}`);
   }
+  // manaAsWritten keeps the card's own manaCost over its grade's (a Studio price pin).
+  const manaCost = card.manaAsWritten === true
+    ? card.manaCost
+    : profile.manaCost;
   // The grade price is the action price, so it goes to the field the action-cost step updates.
   // Pre-filling the charged field here would hide that derived price.
   const actionField = (chargeRules ?? CardChargeRules()).actionCostField;
   return {
     ...card,
     [actionField]: profile.actionCost,
-    manaCost: profile.manaCost,
+    manaCost,
     effects: profile.effects,
     ...gradeTexts(profile),
     ...(profile.traits || {}),
