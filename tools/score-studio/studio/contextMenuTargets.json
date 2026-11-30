@@ -1,5 +1,5 @@
 {
-  "$note": "The right-click menus: targets say which element opens which menu, menus list the rows. A target's selector matches with closest(); the first target in order wins. facts names the provider in contextMenuHandlers.js that gathers the rules' inputs, idAttribute the data attribute holding the target's id. A menu row has labelKey and action; enabledFact and visibleFact name a fact; hintKey explains a disabled row; submenu is a list or a menu id; source expands to one row per fact row. Actions in paneActions run through the pane strip's own command functions.",
+  "$note": "The right-click menus: targets say which element opens which menu, menus list the rows. A target's selector matches with closest(); the first target in order wins. facts names the provider in contextMenuHandlers.js that gathers the rules' inputs; a card field's weight says how its Weights row key is found, list names an option list and reset a field reset, both in fieldMenuData.json, idAttribute the data attribute holding the target's id. A menu row has labelKey and action; enabledFact and visibleFact name a fact; hintKey explains a disabled row; submenu is a list or a menu id; source expands to one row per fact row. Actions in paneActions run through the pane strip's own command functions.",
   "paneActions": [
     "duplicate",
     "delete",
@@ -14,6 +14,112 @@
     "testInFight": "btn-send-sandbox"
   },
   "targets": [
+    {
+      "id": "name",
+      "selector": ".name-input-row, label[for=\"edit-name\"], #name-hint",
+      "menu": "cardField",
+      "facts": "cardField",
+      "generate": true,
+      "reset": "name"
+    },
+    {
+      "id": "cardType",
+      "selector": "label:has(> #edit-type)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "weight": {
+        "kind": "cardKind"
+      },
+      "list": "cardTypes",
+      "reset": "type"
+    },
+    {
+      "id": "rarity",
+      "selector": "label:has(> #edit-rarity)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "weight": {
+        "kind": "rarity"
+      },
+      "list": "rarities",
+      "reset": "rarity"
+    },
+    {
+      "id": "cardClass",
+      "selector": "label:has(> #edit-class)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "list": "classes",
+      "reset": "class"
+    },
+    {
+      "id": "school",
+      "selector": ".studio-field:has(#edit-martial)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "weight": {
+        "kind": "school"
+      },
+      "list": "schools",
+      "reset": "school"
+    },
+    {
+      "id": "target",
+      "selector": "label:has(> #edit-target)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "list": "targets",
+      "reset": "target"
+    },
+    {
+      "id": "spCost",
+      "selector": "label:has(> #edit-sp)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "weight": {
+        "kind": "static",
+        "key": "costs:sp"
+      },
+      "reset": "sp"
+    },
+    {
+      "id": "mpCost",
+      "selector": "label:has(> #edit-mp)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "weight": {
+        "kind": "static",
+        "key": "costs:mp"
+      },
+      "reset": "mp"
+    },
+    {
+      "id": "hpCost",
+      "selector": "label:has(> #edit-loseHp)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "weight": {
+        "kind": "static",
+        "key": "effects:loseHp"
+      }
+    },
+    {
+      "id": "cardText",
+      "selector": ".form-wide:has(> #edit-text)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "reset": "text"
+    },
+    {
+      "id": "feature",
+      "selector": "#active-features-list .feature-row[data-weight-key]",
+      "menu": "cardField",
+      "facts": "cardField",
+      "weight": {
+        "kind": "attribute",
+        "name": "data-weight-key"
+      }
+    },
     {
       "id": "cardTile",
       "selector": ".studio-card-tile[data-card-id]",
@@ -110,6 +216,50 @@
         "id": "copyId",
         "labelKey": "contextMenu.tile.copyId",
         "action": "copyId"
+      }
+    ],
+    "cardField": [
+      {
+        "id": "editWeight",
+        "labelKey": "contextMenu.field.editWeight",
+        "action": "editWeight",
+        "enabledFact": "hasWeight",
+        "hintKey": "contextMenu.field.noWeight"
+      },
+      {
+        "id": "editList",
+        "labelKey": "contextMenu.field.editList",
+        "action": "editList",
+        "visibleFact": "hasList"
+      },
+      {
+        "id": "generateSettings",
+        "labelKey": "contextMenu.field.generateSettings",
+        "action": "generateSettings",
+        "visibleFact": "canGenerate"
+      },
+      {
+        "id": "resetDefault",
+        "labelKey": "contextMenu.field.resetDefault",
+        "action": "resetField",
+        "enabledFact": "canReset",
+        "hintKey": "contextMenu.field.noReset"
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "openWeights",
+        "labelKey": "contextMenu.field.openWeights",
+        "action": "openWeights",
+        "enabledFact": "hasWeight",
+        "hintKey": "contextMenu.field.noWeight"
+      },
+      {
+        "id": "openGameRules",
+        "labelKey": "contextMenu.field.openGameRules",
+        "action": "openGameRules",
+        "visibleFact": "hasList"
       }
     ]
   }

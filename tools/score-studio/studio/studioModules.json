@@ -318,6 +318,42 @@
       "$note": "The Weights row key a card's effect, status, keyword or tag is scored by. Pure, no listeners."
     },
     {
+      "id": "fieldWeightEdit",
+      "path": "./fieldWeightEdit.js",
+      "enabled": true,
+      "$note": "Reads and stages one weight by its Weights row key through the same staged edit the Weights rows make. No listeners."
+    },
+    {
+      "id": "fieldWeightPopover",
+      "path": "./fieldWeightPopover.js",
+      "enabled": true,
+      "$note": "The small weight editor a field's right-click menu opens: the number, the multiply switch and Apply. Listeners live only while it is open."
+    },
+    {
+      "id": "fieldReset",
+      "path": "./fieldReset.js",
+      "enabled": true,
+      "$note": "Reset to default for one card field: copies the field's keys and tags back from the game's card. Pure, no listeners."
+    },
+    {
+      "id": "cardFieldFacts",
+      "path": "./cardFieldFacts.js",
+      "enabled": true,
+      "$note": "What a card field's right-click menu reads when it opens: weight key, option list and whether a reset would change anything. No listeners."
+    },
+    {
+      "id": "fieldMenuNavigation",
+      "path": "./fieldMenuNavigation.js",
+      "enabled": true,
+      "$note": "Where a field menu's Open in rows go: the pane's Weights view, the naming group in Weights and the Game rules view. No listeners."
+    },
+    {
+      "id": "fieldListDialog",
+      "path": "./fieldListDialog.js",
+      "enabled": true,
+      "$note": "The Edit list modal: a field's options read from its control, with a button that opens the Game rules view. No listeners until opened."
+    },
+    {
       "id": "weightUsage",
       "path": "./weightUsage.js",
       "enabled": true,

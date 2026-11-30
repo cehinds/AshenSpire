@@ -458,6 +458,18 @@ export async function OpenContentEditor(panel)
     }
 }
 
+/** Shows one section of the open Game content editor; false when the editor or section is absent. */
+export async function ShowContentSection(sectionId)
+{
+    const known = openEditor?.config.sections.some(section => section.id === sectionId);
+    if (!known)
+    {
+        return false;
+    }
+    await openEditor.ShowSection(sectionId);
+    return true;
+}
+
 /** Saves the Game content editor when its panel is showing; false leaves the key to the caller. */
 export function SaveShownContentEditor(panel)
 {

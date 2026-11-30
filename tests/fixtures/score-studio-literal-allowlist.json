@@ -102,6 +102,9 @@
     "tools/score-studio/studio/cardFeatureEdits.js": {
       "max": 11
     },
+    "tools/score-studio/studio/cardFieldFacts.js": {
+      "max": 5
+    },
     "tools/score-studio/studio/cardGallery.js": {
       "max": 81
     },
@@ -152,6 +155,21 @@
     },
     "tools/score-studio/studio/featureWeightKeys.js": {
       "max": 3
+    },
+    "tools/score-studio/studio/fieldListDialog.js": {
+      "max": 13
+    },
+    "tools/score-studio/studio/fieldMenuNavigation.js": {
+      "max": 8
+    },
+    "tools/score-studio/studio/fieldReset.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/fieldWeightEdit.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/fieldWeightPopover.js": {
+      "max": 23
     },
     "tools/score-studio/studio/filterPanel.js": {
       "max": 2
