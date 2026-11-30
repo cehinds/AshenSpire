@@ -36,7 +36,12 @@ import { projectCombatIntent as projectIntentUncached } from '../models/CombatIn
 import { flushDeferredIntentClears } from '../models/CombatIntentProjectionModel.js';
 import { ProjectPlannedFollowUpDamage } from '../models/CombatIntentProjectionModel.js';
 import { combatIntentPresentation, SameStanceNumbers } from '../models/CombatIntentModel.js';
-import { createFollowMemo, CreateFollowUpReduction, PromoteFollowUpRow } from '../models/IntentFollowUpModel.js';
+import {
+  createFollowMemo,
+  CreateFollowUpReduction,
+  PlannedFollowUpLooks,
+  PromoteFollowUpRow,
+} from '../models/IntentFollowUpModel.js';
 import { SnapshotIntentShift, AnimateIntentShift } from '../components/intentShift.js';
 import { stackedEnemyReactionIntent } from '../models/ReactionIncomingModel.js';
 import { formationOccupancy } from '../../model/formationOccupancy.js';
@@ -2510,7 +2515,14 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     if (!multiActionOn(combat)) return null;
     const intent = previewMemo.memo(`intent:${enemy.id}`, () => previewIntent(combat, enemy.id));
     const actions = previewMemo.memo(`plan:${enemy.id}`, () => enemyPlanActions(combat, enemy));
-    const symbols = followUpSymbols(actions, perceptionLevel(combat), readStage(intent));
+    const symbols = PlannedFollowUpLooks(
+      followUpSymbols(actions, perceptionLevel(combat), readStage(intent)),
+      {
+        combat,
+        enemy,
+        actions,
+      },
+    );
     if (!symbols.some(symbol => symbol.kind === 'action')) return symbols;
     // Owner, 2026-11-14: follow-ups of the head's own stance show their own number too (the HP each costs after the ones before it).
     const head = combatIntentPresentation(projectCombatIntent(combat, enemy.id)).parts[0];
