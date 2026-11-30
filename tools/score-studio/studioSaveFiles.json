@@ -1,0 +1,22 @@
+{
+  "$note": "The game card file a Studio Save merges card edits into, read by studioSaveFiles.js for the browser Studio and tools/score-studio-save.mjs.",
+  "packCards": {
+    "$note": "Only ids starting with one of idPrefixes live in the card file at path. extraFieldTypes are card fields the game reads that the card schema does not list, by JSON type. changeKeys are the keys of one card change, idKey the key that names a card.",
+    "path": "games/ashenspire/packs/core/cards.json",
+    "idKey": "id",
+    "idPrefixes": [
+      "core.",
+      "custom."
+    ],
+    "extraFieldTypes": {
+      "tags": "array",
+      "magicShare": "number"
+    },
+    "changeKeys": [
+      "id",
+      "set",
+      "unset"
+    ]
+  },
+  "retiredCardsFileName": "cards.json"
+}
