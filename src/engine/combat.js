@@ -70,7 +70,7 @@ import { reconcileWardBlock } from '../model/blockPresentation.js';
 
 import * as A from './actions.js';
 import { spellCardCostSurcharge } from '../model/combatCardProfile.js';
-import { CardChargeRules, NumericStaminaCost, StaminaCostOf } from '../model/chargedCost.js';
+import { CardChargeRules, IsVariableCost, NumericStaminaCost, StaminaCostOf } from '../model/chargedCost.js';
 import * as R from './abilityRiders.js';
 import { turnDrawCount, endTurnCardFate, validateDiscardChoice, applyDiscardChoice, returnUnplayedCards } from './handRules.js';
 import { handRow, scaledCards } from '../model/handRules.js';
@@ -113,6 +113,12 @@ import { syncConfiguredEnemyProperties, syncLoadoutProperties, syncRelicProperti
 
 const QUEUE_GUARD = 10000;
 const ETHEREAL_KEYWORD = 'ethereal';
+
+// A variable (X) price, read through the fight's charge rules.
+function isVariableCard(combat, def)
+{
+  return IsVariableCost(def, CardChargeRules(combat.registries));
+}
 
 // A Retain property weighs a card by its Stamina and Mana price.
 // Ethereal cards are never kept.
@@ -1688,7 +1694,7 @@ function needsEnemyTarget(def) {
 // Effective numeric cost after relic passives (powerCostReduction, min 0).
 // X-cost is unaffected (it always consumes all energy).
 function effectiveCost(combat, def) {
-  if (def.cost === 'X') return 'X';
+  if (isVariableCard(combat, def)) return 'X';
   // The cost profile is the framework's call; this engine supplies the live
   // relic reduction and the framework applies it only where the card's
   // classification permits (Powers).
@@ -1719,8 +1725,8 @@ function resolvedCardPriceReceipt(combat,def,choice=null) {
  // Without them (older fights) a held Focus takes Mana off a magic card in Prepared.
  if(SpellCostRules(combat)) {
   const paid=SpellCostAdjust(combat,def,{stamina:result.paid.stamina,mana:result.paid.mana}),shown=SpellCostAdjust(combat,def,{stamina:result.display.stamina,mana:result.display.mana});
-  result.paid={...result.paid,mana:paid.mana,stamina:paid.stamina,...(def.cost==='X' ? {} : {energy:paid.stamina})};
-  result.display={...result.display,mana:shown.mana,stamina:shown.stamina,...(def.cost==='X' ? {} : {action:shown.stamina})};
+  result.paid={...result.paid,mana:paid.mana,stamina:paid.stamina,...(isVariableCard(combat,def) ? {} : {energy:paid.stamina})};
+  result.display={...result.display,mana:shown.mana,stamina:shown.stamina,...(isVariableCard(combat,def) ? {} : {action:shown.stamina})};
   return result;
  }
  const focus=GearTypeEffectsEnabled(combat) ? 0 : focusManaDiscount(combat.registries,combat.loadout,combat.player?.classId,def,combat.player);
@@ -1745,14 +1751,14 @@ function baseCardPriceReceipt(combat, def) {
   // A break-even restore pays its own part of the price (owner, 2026-10-13; model/actionCosts.js ownRestoreFunds).
   const funds = ownRestoreFunds(def);
   // Silenced (v2): each stack adds 1 SP to a spell-camp card. An X card already spends every point.
-  const silenced = combat.combatExpansionVersion === 2 && def.cost !== 'X' ? spellCardCostSurcharge(combat.player, def) : 0;
+  const silenced = combat.combatExpansionVersion === 2 && !isVariableCard(combat, def) ? spellCardCostSurcharge(combat.player, def) : 0;
   const cardMana = Math.max(0, pools.mana + (def.upcastSurcharge || 0));
   const grown = def.modeCostGrowthApplied?.stamina || 0;
-  const fullStamina = def.cost === 'X' ? combat.player.stamina + (def.upcastSurcharge || 0)
+  const fullStamina = isVariableCard(combat, def) ? combat.player.stamina + (def.upcastSurcharge || 0)
     : Math.max(0, stanceStaminaCost(effectiveCost(combat, def) - grown, combat.player, def, combat, cardMana) + grown + (def.upcastSurcharge || 0) + silenced);
   const fullMana = stanceManaCost(Math.max(0, pools.mana + (def.upcastSurcharge || 0)
     - R.matchingAbilityCharges(combat.player, { ...def, type: cardKind(def), authoredTags: def.cardTags || def.tags }).manaDiscount), combat.player, def, combat);
-  const stamina = def.cost === 'X' ? fullStamina : Math.max(0, fullStamina - funds.stamina);
+  const stamina = isVariableCard(combat, def) ? fullStamina : Math.max(0, fullStamina - funds.stamina);
   return {
     paid: { energy: stamina, mana: Math.max(0, fullMana - funds.mana), stamina },
     display: { action: fullStamina, mana: fullMana, stamina: fullStamina },
@@ -1921,7 +1927,7 @@ function doPlayCard(combat, { cardInstanceId, targetId, choice, upcastTier, upca
 
   if (combat.registries.framework.isUnplayable(def)) throw F.playRefusal(`'${def.name}' is unplayable`, 'unplayable');
 
-  const isX = def.cost === 'X';
+  const isX = isVariableCard(combat, def);
   let { energy: cost, mana: manaCost, stamina: staminaCost } = playCosts(combat, def);
   def=selectCardVariant(combat,def,{energy:cost,mana:manaCost,stamina:staminaCost},targetId ? findEntity(combat,targetId) : null);
   def = CardModeEffects(def, chosen);
@@ -2295,7 +2301,7 @@ export function previewCard(combat, cardInstanceId, targetId, upcastRanks, { ran
     return previewCard(clone, cardInstanceId, targetId, upcastRanks, { rangeRoute, rawFace, choice });
   }
   const p = combat.player;
-  const isX = def.cost === 'X';
+  const isX = isVariableCard(combat, def);
   const priceReceipt = resolvedCardPriceReceipt(combat, def);
   const paidCosts = priceReceipt.paid;
   def=selectCardVariant(combat,def,paidCosts,targetId ? findEntity(combat,targetId) : null);
