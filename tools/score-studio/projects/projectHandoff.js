@@ -84,8 +84,8 @@ export function ClearDraftAsClean(storage, keys)
 
 /**
  * At boot, before the draft restores: when the marker names the open project, or a saved
- * project has no draft it did not clear on purpose, its stored snapshot is the draft, applied in memory.
- * Storage is not written, so a snapshot too big for it still restores; the marker stays
+ * project has no draft it did not clear on purpose, its stored snapshot is the draft,
+ * applied in memory. Storage is not written, so a snapshot too big for it still restores; the marker stays
  * until a draft write succeeds. Null when there is nothing to apply.
  */
 function handoffTarget(storage, keys, activeId, defaultId)
