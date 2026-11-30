@@ -10,6 +10,8 @@ export const REPACKABLE_SCHEMAS = new Set(
   [
     25,
     26,
+    27,
+    28,
   ],
 );
 
