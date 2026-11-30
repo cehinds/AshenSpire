@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Score Studio online loads reliably, and its installer is linked** ([#3201](https://github.com/cehinds/AshenSpire/pull/3201), `0.7.5.385`). The online Studio reloads itself when GitHub Pages drops one of its files, and the builds page and README link the Windows installer.
+- **Score Studio online loads reliably, and its installer is linked** ([#3201](https://github.com/cehinds/AshenSpire/pull/3201), `0.7.5.387`). The online Studio reloads itself when GitHub Pages drops one of its files, and the builds page and README link the Windows installer.
 - **Pages deploy publishes each channel's Studio again** ([#3200](https://github.com/cehinds/AshenSpire/pull/3200), `0.7.5.385`). A channel whose tree lacks a Studio path no longer stops the whole site build.
 - **Studio design choices, Windows app and Pages channels, merge train** ([#3199](https://github.com/cehinds/AshenSpire/pull/3199), `0.7.5.383`). Lands #3154, #3157 and #3195 together.
 - **Control and build-up fade by their rules** ([#3187](https://github.com/cehinds/AshenSpire/pull/3187), `0.7.5.381`). How Chill, Shock, Silenced, Bleed and the other control and build-up statuses fade now comes from their rules in Score Studio. Play is unchanged.
