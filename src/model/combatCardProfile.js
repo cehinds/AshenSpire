@@ -292,19 +292,26 @@ export function traitLine(traitValues = null) {
 }
 
 /** Registry labels and blurbs stay shared across card chips and enemy intents. */
+/** The tag ids a resolved combat profile carries, in the order combatProfileTags lists them. */
+export function CombatProfileTagIds(profile)
+{
+  const traits = profile?.traits || [];
+  return [
+    profile?.camp && `${CampPrefix}${profile.camp}`,
+    profile?.maneuver && `${ManeuverPrefix}${profile.maneuver}`,
+    profile?.school && `${SchoolPrefix}${profile.school}`,
+    profile?.damageType && `${DamagePrefix}${profile.damageType}`,
+    profile?.counterMode && `${CounterPrefix}${profile.counterMode}`,
+    profile?.range && `${RangePrefix}${profile.range}`,
+    profile?.targeting && `${TargetingPrefix}${profile.targeting}`,
+    ...traits.map(trait => `${TraitPrefix}${trait}`),
+  ].filter(Boolean);
+}
+
 export function combatProfileTags(carrier = {}, registries = null) {
   carrier ??= {};
   const profile = carrier.camp ? carrier : combatProfileFor(carrier);
-  const ids = [
-    profile.camp && `camp:${profile.camp}`,
-    profile.maneuver && `maneuver:${profile.maneuver}`,
-    profile.school && `school:${profile.school}`,
-    profile.damageType && `damage:${profile.damageType}`,
-    profile.counterMode && `counter:${profile.counterMode}`,
-    profile.range && `range:${profile.range}`,
-    profile.targeting && `targeting:${profile.targeting}`,
-    ...(profile.traits || []).map(trait => `trait:${trait}`),
-  ].filter(Boolean);
+  const ids = CombatProfileTagIds(profile);
   // Runtime surfaces must describe the active bundle, including intentionally
   // absent metadata. Static authoring callers can still use shipped labels.
   const rows = registries ? tagService(registries).resolve(ids) : resolve(ids);

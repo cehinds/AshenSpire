@@ -1,6 +1,21 @@
 import * as Engagement from './combatEngagement.js';
-import { fixCoreEnabled, CounterArmedWhileStacks, EnemyCounterBadgeStacks, CounterDecayClock } from '../model/fixCoreMechanics.js';
-import { CounterStackRule, counterRuleActive, counterReturnForReceipt, counterReturnSpent, paidCounterContact } from './counterRule.js';
+import {
+  fixCoreEnabled,
+  CounterArmedWhileStacks,
+  EnemyCounterBadgeStacks,
+  CounterDecayClock,
+  CounterTagCamp,
+} from '../model/fixCoreMechanics.js';
+import {
+  CounterStackRule,
+  counterRuleActive,
+  counterReturnForReceipt,
+  counterReturnSpent,
+  paidCounterContact,
+  CounterAnswersAttack,
+  CounterStacksAnswerAnyStance,
+  COUNTER_MANEUVER,
+} from './counterRule.js';
 import { mechanics } from '../framework/data/mechanics.js';
 import { decayCounterStacks, SpendCounterStacks, counterStackCount, gainCounterStacks } from './guardStacks.js';
 import { stanceMitigation } from './stanceMitigation.js';
@@ -203,9 +218,12 @@ export function liveCounterCovers(ctx, target, profile) {
   if (!profile) return false;
   if (combatExpansionEnabled(ctx)) {
     const counter = preparedCounter(ctx, target, null, {});
-    return Boolean(counter) && counterCoverageMatches(counter.coverage, profile, 'damage');
+    return Boolean(counter)
+      && counterCoverageMatches(counter.coverage, profile, 'damage')
+      && CounterAnswersAttack(ctx, target, profile);
   }
-  return counterEligible(ctx, target, null, profile);
+  return counterEligible(ctx, target, null, profile)
+    && CounterAnswersAttack(ctx, target, profile);
 }
 
 export function matchupPoiseMultiplier(ctx, source, target, carrier) {
@@ -355,10 +373,73 @@ function restrictions(ctx, entity, options = {}) {
 // Auto-Counter (owner 2026-10-31, SPEC §17): standing in Counter stance, an enemy hit the stance covers may be answered with no
 // card at all for `mechanics.counter.autoCounterStamina` SP. It arms a Counter with base damage 0, so its return is the stacks' share only.
 const autoCounterTags = () => mechanics.counter.autoCounterTags;
+// A Counter armed with no card of its own returns only its stacks' share.
+const emptyCounterPayload = () => ({ hp: 0, poise: 0, ward: 0 });
+
+// A synthetic Counter's carrier: `identity` names it in logs, `profile` is its combat identity.
+function counterCarrier(identity, profile)
+{
+  return {
+    ...identity,
+    skipRatingBonus: true,
+    combatRiderTargets: [],
+    combatProfile: {
+      ...profile,
+      maneuver: COUNTER_MANEUVER,
+    },
+  };
+}
+
 /** The card-less carrier an auto-Counter arms with (the melee default coverage, no authored payload). */
-export const autoCounterCarrier = () => ({ instanceId: 'autoCounter', cardId: 'autoCounter', name: 'Counter', type: 'skill',
-  tags: [...autoCounterTags()], cardTags: [...autoCounterTags()], autoCounter: true, skipRatingBonus: true, combatRiderTargets: [],
-  combatProfile: { camp: 'physical', maneuver: 'counter', school: null, damageType: 'blunt', counterMode: 'melee', range: 'melee', targeting: 'single', traits: [] } });
+export const autoCounterCarrier = () => counterCarrier(
+  {
+    instanceId: 'autoCounter',
+    cardId: 'autoCounter',
+    name: 'Counter',
+    type: 'skill',
+    tags: [...autoCounterTags()],
+    cardTags: [...autoCounterTags()],
+    autoCounter: true,
+  },
+  {
+    camp: 'physical',
+    maneuver: COUNTER_MANEUVER,
+    school: null,
+    damageType: 'blunt',
+    counterMode: 'melee',
+    range: 'melee',
+    targeting: 'single',
+    traits: [],
+  },
+);
+
+// Keeps the played card's identity so the Counter its tag arms is logged under its name.
+function tagCounterCarrier(ctx, carrier, mode)
+{
+  const profile = carrier.combatProfile;
+  const identity = {
+    instanceId: carrier.instanceId,
+    cardId: carrier.cardId,
+    name: carrier.name,
+    type: carrier.type,
+    tags: carrier.tags,
+    cardTags: carrier.cardTags,
+  };
+  return counterCarrier(identity, {
+    ...profile,
+    camp: CounterTagCamp(ctx, mode) ?? profile.camp,
+    counterMode: mode,
+  });
+}
+
+/** Arms the Counter a card's counter:<mode> tag grants; it returns the stacks' share only. */
+export function ArmTagCounter(ctx, entity, carrier, mode)
+{
+  return armCombatCounter(ctx, entity, tagCounterCarrier(ctx, carrier, mode), {
+    payload: emptyCounterPayload(),
+    mode,
+  });
+}
 export const autoCounterCost = () => Math.max(0, Math.floor(mechanics.counter.autoCounterStamina));
 /** True when `entity` may answer a hit with an auto-Counter right now: Core, Counter stance, nothing armed or spent, SP in hand. */
 export function autoCounterAvailable(ctx, entity, unpaid = 0, stackedCards = []) {
@@ -379,7 +460,10 @@ export function armAutoCounter(ctx, entity) {
     ctx.emit?.('energySpent', { amount: cost });
     ctx.emit?.('staminaSpent', { amount: cost });
   }
-  return armCombatCounter(ctx, entity, autoCounterCarrier(), { payload: { hp: 0, poise: 0, ward: 0 }, mode: 'melee' });
+  return armCombatCounter(ctx, entity, autoCounterCarrier(), {
+    payload: emptyCounterPayload(),
+    mode: 'melee',
+  });
 }
 
 /** Called only for an accepted play/telegraph; support preserves posture. */
@@ -569,6 +653,10 @@ export function counterCoverageMatches(coverage, profile, effect = 'damage') {
 function preparedCounter(ctx, target, carrier, options) {
   const counter = target?.combatCounter;
   if (!counter?.charges || (carrier?.combatReaction && carrier.manualCounterSerial !== counter.serial) || restrictions(ctx, target, options).counterDisabled) return null;
+  if (CounterStacksAnswerAnyStance(ctx, target))
+  {
+    return unexpiredCounter(target, counter);
+  }
   const stance = activeCombatStances(ctx,target).some(row=>row.maneuver==='counter') ? 'counter' : target.combatStance?.maneuver;
   // Core: a spell Counter (owner 2026-10-19) arms while its owner still stands in the stance the card entered (prepared).
   const coreSpell = fixCoreEnabled(ctx) && isSpellCounter(counter.carrier) && armsAsCoreCounter(ctx, counter.carrier);
@@ -576,8 +664,15 @@ function preparedCounter(ctx, target, carrier, options) {
   if (coreSpell && (counter.armedAtCardCount ?? 0) !== (target.counters?.cardsPlayedThisCombat ?? 0)) return null;
   const spellCounter = coreSpell && stance === configuredStance(counter.carrier);
   if (!(configuredCombat(ctx) && !configuredModule(ctx, 'stances')) && stance !== 'counter' && !spellCounter) return null;
-  if ((target.combatOwnerCycle || 0) >= counter.expiresOnOwnerCycle) return null;
-  return counter;
+  return unexpiredCounter(target, counter);
+}
+
+function unexpiredCounter(target, counter)
+{
+  const expired = (target.combatOwnerCycle || 0) >= counter.expiresOnOwnerCycle;
+  return expired
+    ? null
+    : counter;
 }
 
 /** One matchup matrix for HP, Poise and Ward; callers apply it only to landed contacts. */
@@ -625,6 +720,7 @@ export function previewTacticalAction(ctx, source, target, carrier, contacts = [
   const counter = preparedCounter(ctx, target, carrier, options);
   const profiles = contacts.map(contact => normalizedProfile(carrier, contact));
   const covered = profiles.map((profile, index) => counterCoverageMatches(counter?.coverage, profile, profile.effect || 'damage')
+    && CounterAnswersAttack(ctx, target, profile)
     && (profile.effect === 'status' ? number(contacts[index].pressure ?? contacts[index].amount) > 0 : number(contacts[index].amount) > 0));
   const eligible = !!counter && covered.some(Boolean);
   // Configured profiles retain preparation/coverage and action grouping, while
