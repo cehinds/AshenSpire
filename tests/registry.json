@@ -18776,6 +18776,16 @@
         "score studio table contract: ${contract.id}": true
       }
     },
+    "tests/score-studio-stances-section.test.mjs": {
+      "category": "tooling",
+      "$note": "Score Studio's Stances section edits the Core bundle's stance settings; a save changes only the",
+      "on": true,
+      "tests": {
+        "the Stances section edits the Core bundle stance settings": true,
+        "a save changes only the edited lines": true,
+        "a missing setting shows the value the game plays": true
+      }
+    },
     "tests/score-studio-studio-save.test.mjs": {
       "category": "tooling",
       "$note": "The Studio's own Save: fixed files, schema, revision and all-or-nothing writes.",
