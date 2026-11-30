@@ -79,6 +79,7 @@ test('a channel with an installer links it beside its online Studio', () =>
   const html = rootIndex([emptyChannel(withInstaller)], GENERATED_AT, [], null, [withInstaller]);
   assert.ok(html.includes(`href="${StudioInstallerHref(withInstaller)}"`));
   assert.ok(html.includes(StudioInstallerText(withInstaller)));
-  const without = StudioPages.channels.find((channel) => !StudioPages.installer.channels.includes(channel));
+  const installerChannels = StudioPages.installer.channels;
+  const without = StudioPages.channels.find((channel) => !installerChannels.includes(channel));
   assert.equal(StudioInstallerHref(without), null);
 });

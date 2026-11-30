@@ -1303,13 +1303,18 @@ ${otherPages.length ? `<ul>${otherPages.map((pg) => `<li><a href="${esc(pg.href)
 </main></body></html>`;
 }
 
-/** The Studio line on a channel's card or page: its link, or why there is none. */
+/** The channel's Windows installer link, or nothing when it has no installer. */
 function studioInstallerLink(branch)
 {
   const href = StudioInstallerHref(branch);
-  if (!href) return '';
+  if (!href)
+  {
+    return '';
+  }
   return ` <a href="${esc(href)}">${esc(StudioInstallerText(branch))}</a>`;
 }
+
+/** The Studio line on a channel's card or page: its link, or why there is none. */
 function studioLine(prefix, branch, studios)
 {
   if (!StudioPages.channels.includes(branch)) return '';

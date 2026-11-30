@@ -41,7 +41,14 @@ export function ReloadAfterLoadFailure()
     {
         return false;
     }
-    sessionStorage.setItem(reloadConfig.storageKey, String(reloadCount + 1));
+    try
+    {
+        sessionStorage.setItem(reloadConfig.storageKey, String(reloadCount + 1));
+    }
+    catch
+    {
+        return false;
+    }
     location.reload();
     return true;
 }
