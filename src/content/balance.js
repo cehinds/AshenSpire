@@ -66,6 +66,7 @@ import { balanceStanceDefense } from './generated/balanceStanceDefense.js';
 import { balanceDesignChoices } from './generated/balanceDesignChoices.js';
 import { balanceStanceReading } from './generated/balanceStanceReading.js';
 import { balanceCounterReturn } from './generated/balanceCounterReturn.js';
+import { balanceCardIconRail } from './generated/balanceCardIconRail.js';
 
 // The symbol key a sentence about a number sits under: `Object.keys`, JSON and structuredClone skip it,
 // so the engine still reads plain numbers. `Symbol.for`, so a second copy of this module shares it.
@@ -314,4 +315,5 @@ export const balance = {
   designChoices: balanceDesignChoices,
   stanceReading: balanceStanceReading,
   counterReturn: balanceCounterReturn,
+  cardIconRail: balanceCardIconRail,
 };
