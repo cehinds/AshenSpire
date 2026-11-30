@@ -161,3 +161,25 @@ test('the Upgraded preview prices the face at the upgraded SP, not the base stam
     assert.notEqual(base.stamina, Case.upgradeSp, 'the base face keeps its own price');
     assert.equal(upgraded.stamina, Case.upgradeSp, 'the upgraded face shows the upgraded SP');
 });
+
+test('clearing a cost or the text on a card with no upgrade leaves it unmarked', () =>
+{
+    const definition = {
+        effects: [],
+    };
+    Edit.SetUpgradeCost(definition, 'sp', '');
+    Edit.SetUpgradeText(definition, '');
+    assert.equal(definition._upgradeEdited, undefined);
+    assert.equal(definition.upgrade, undefined);
+});
+
+test('clearing a cost on a card with an upgrade marks it designer-edited', () =>
+{
+    const definition = {
+        effects: [],
+        upgrade: { staminaCost: 3 },
+    };
+    Edit.SetUpgradeCost(definition, 'sp', '');
+    assert.equal(definition._upgradeEdited, true);
+    assert.equal(definition.upgrade.staminaCost, undefined);
+});

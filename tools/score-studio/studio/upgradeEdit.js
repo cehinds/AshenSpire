@@ -5,6 +5,7 @@ import editConfig from './upgradeEdit.json' with { type: 'json' };
 import { NewEffect } from './featureDefaults.js';
 import { UpgradeOf } from './upgradeBlock.js';
 
+const TEXT_FIELD = 'textTemplate';
 const CostPool = Object.freeze({
     sp: 'sp',
     mp: 'mp',
@@ -51,6 +52,17 @@ export function UpgradeCostOf(definition, pool)
         : null;
 }
 
+// Clearing marks the upgrade as designer-edited only when there is an upgrade to edit.
+function clearUpgradeFields(definition, fields)
+{
+    if (!definition.upgrade)
+    {
+        return;
+    }
+    definition._upgradeEdited = true;
+    fields.forEach(field => delete definition.upgrade[field]);
+}
+
 /** Sets the upgraded card's cost in the pool; null or '' puts it back to the card's own. */
 export function SetUpgradeCost(
     definition,
@@ -61,8 +73,7 @@ export function SetUpgradeCost(
     const fields = editConfig.costFields[pool];
     if (value === null || value === '' || value === undefined)
     {
-        definition._upgradeEdited = true;
-        fields.forEach(field => delete definition.upgrade?.[field]);
+        clearUpgradeFields(definition, fields);
         return;
     }
     const amount = Math.min(
@@ -109,8 +120,7 @@ export function SetUpgradeText(definition, text)
 {
     if (!text)
     {
-        definition._upgradeEdited = true;
-        delete definition.upgrade?.textTemplate;
+        clearUpgradeFields(definition, [TEXT_FIELD]);
         return;
     }
     UpgradeOf(definition).textTemplate = text;
