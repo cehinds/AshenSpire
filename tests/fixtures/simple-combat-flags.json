@@ -59,6 +59,11 @@
           }
         }
       }
+    },
+    "maneuversOn": {
+      "stances": {
+        "ruleset": "maneuvers"
+      }
     }
   },
   "stanceProbe": {
