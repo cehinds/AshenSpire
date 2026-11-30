@@ -22,6 +22,11 @@
     "gearFields": "Gear Traits",
     "naming": "Naming"
   },
+  "categories": {
+    "$note": "The Weights tab's own categories: the one rows fall back to, and the hover line naming a row's category.",
+    "unsorted": "Unsorted",
+    "rowTitle": "Category: {category}"
+  },
   "actions": {
     "$note": "The buttons that stage, apply, save, import and export weight changes, and their tooltips.",
     "label": "Weight changes",

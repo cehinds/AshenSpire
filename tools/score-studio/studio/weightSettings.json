@@ -1,0 +1,11 @@
+{
+  "$note": "The Weights tab's own categories, read by studio/weightSettings.js. They sort weight rows for the owner only and never reach the game. A row with no category of its own sits in its weight group's category, else in fallbackCategory, which cannot be deleted. A new category's id is its label in lower case, each run of other characters turned into idSeparator, with idSeparator and a count added when the id is taken.",
+  "fallbackCategory": {
+    "id": "unsorted",
+    "labelKey": "weightsTab.categories.unsorted"
+  },
+  "groupLabelPrefix": "weightsTab.groups",
+  "idSeparator": "-",
+  "emptyIdBase": "category",
+  "firstDuplicateCount": 2
+}

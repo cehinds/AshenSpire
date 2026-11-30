@@ -273,6 +273,9 @@
     "tools/score-studio/studio/weightRows.js": {
       "max": 31
     },
+    "tools/score-studio/studio/weightSettings.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/weightStaging.js": {
       "max": 13
     },

@@ -310,6 +310,12 @@
       "$note": "The Weights tab's Naming group: the card name length limit and keep order, staged like other weight edits. No listeners beyond the group's own."
     },
     {
+      "id": "weightSettings",
+      "path": "./weightSettings.js",
+      "enabled": true,
+      "$note": "The Weights tab categories and saved defaults as plain data: create, rename, delete, move rows, a row's category and default. No listeners."
+    },
+    {
       "id": "weightsPanel",
       "path": "./weightsPanel.js",
       "enabled": true,
