@@ -7,7 +7,7 @@
     "dockGlyph": "⇲"
   },
   "strip": {
-    "$note": "Markup names of the strip. menuCaret follows a menu control's glyph.",
+    "$note": "Markup names of the strip. menuCaret follows the glyph of a control with caret true.",
     "id": "customization-pane-actions",
     "idPrefix": "pane-action-",
     "class": "customization-pane-actions",
@@ -53,6 +53,7 @@
       "glyph": "＋",
       "kind": "menu",
       "menu": "addToDeck",
+      "caret": true,
       "titleKey": "editorDock.paneActions.addToDeck",
       "offTitleKey": "editorDock.paneActions.addToDeckOff",
       "enabledFact": "canAddToDeck"
@@ -62,6 +63,7 @@
       "glyph": "－",
       "kind": "menu",
       "menu": "removeFromDeck",
+      "caret": true,
       "titleKey": "editorDock.paneActions.removeFromDeck",
       "offTitleKey": "editorDock.paneActions.removeFromDeckOff",
       "enabledFact": "inDecks"
@@ -78,6 +80,7 @@
       "glyph": "▤",
       "kind": "menu",
       "menu": "loadTemplate",
+      "caret": true,
       "titleKey": "editorDock.paneActions.loadTemplate"
     },
     {

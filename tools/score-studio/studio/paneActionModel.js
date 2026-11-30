@@ -30,6 +30,7 @@ export function PaneStripRows(table, facts)
             glyph: entry.glyph,
             kind: entry.kind,
             menu: entry.menu,
+            caret: Boolean(entry.caret),
             action: entry.action,
             enabled,
             lit: enabled && Boolean(entry.litFact && facts[entry.litFact]),

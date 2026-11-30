@@ -258,12 +258,14 @@
     "builtInTag": "{name} (built-in, copied on add)",
     "heldTip": "{name} already holds this card",
     "confirmDelete": {
+      "$note": "The Delete confirm modal; {name} is the card.",
       "heading": "Delete {name}?",
       "note": "The card is removed from the gallery and every deck. Undo brings it back.",
       "confirm": "Delete",
       "cancel": "Cancel"
     },
     "confirmApply": {
+      "$note": "The Apply template confirm modal; {name} is the card, {template} the template.",
       "heading": "Apply {template} to {name}?",
       "note": "The template replaces this card's type, rarity, costs, effects, tags and keywords. Undo restores them.",
       "confirm": "Apply",
