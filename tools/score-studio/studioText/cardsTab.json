@@ -53,10 +53,22 @@
     "detail": "Loading studio modules and card pool…"
   },
   "nameSets": {
-    "$note": "Card name set words: the authored set's name, a new set's dated name and the Load names error.",
+    "$note": "Card name set words: set names, the Load names error, the Restore names delete button and the name set toasts.",
     "defaultLabel": "Default names",
     "datedLabel": "Names {year}-{month}-{day} {hours}:{minutes}",
-    "noNamesInFile": "no card names in this file"
+    "noNamesInFile": "no card names in this file",
+    "deleteIcon": "×",
+    "deleteTip": "Delete this saved set",
+    "deleteLabel": "Delete {label}",
+    "storageFull": "Could not keep the name sets: browser storage is full",
+    "allAutoNamed": "Every card already uses Auto-name",
+    "autoNameOn": "Auto-name is on for {count} more card(s). Undo puts the names back.",
+    "restored": "Restored {label} on {count} card(s); Auto-name is off for them",
+    "alreadyRestored": "Every card already has {label}",
+    "saved": "Saved {label} to {fileName}",
+    "loadFailed": "Could not load names: {message}",
+    "loaded": "Loaded {label}: {count} card(s) renamed{more}. Undo puts the names back.",
+    "moreSets": " ({count} more set(s) added to Restore names)"
   },
   "inspector": {
     "$note": "The card inspector pane's label and its back button on narrow screens.",
@@ -186,5 +198,88 @@
     "listLabel": "Upgrade values",
     "label": "Upgrade: ",
     "valueTip": "The upgraded card's own number"
+  },
+  "textWarnings": {
+    "$note": "Stale card text: the gallery tile chip and each line under the text box ({token} in chipTip is literal).",
+    "chip": "⚠ text",
+    "chipTip": "Card text has a {token} with no matching effect",
+    "missingEffect": "Card text mentions {{token}}, but the card has no {label} effect."
+  },
+  "featureInfo": {
+    "$note": "Feature descriptions: the Does and Scores lines, the ⓘ button and the scoring weight words.",
+    "does": "Does:",
+    "scores": "Scores:",
+    "noDescription": "No description yet",
+    "infoIcon": "ⓘ",
+    "infoLabel": "What this does",
+    "addTitle": "{title}.",
+    "bonusPoise": "Gain Bonus Poise",
+    "costTitle": "{cost} cost",
+    "perStack": " per stack",
+    "perStackTarget": " per stack ({target})",
+    "perStackSelf": " per stack (self)",
+    "perPoint": " per point",
+    "perUnit": " per {per}",
+    "flat": "flat {flat}",
+    "multiplier": "×{multiplier}",
+    "positiveShare": "×{multiplier} of the card's positive score",
+    "perN": "{perN} each",
+    "conditional": "conditional",
+    "noWeight": "no weight",
+    "bitSeparator": ", ",
+    "scoresSeparator": " · ",
+    "projection": " ({projection})"
+  },
+  "naming": {
+    "$note": "The muted line under Name that says what the name is built from, and the Auto-name toast.",
+    "hint": "Convention: {name}{trimmed} · from {source} · {rank}",
+    "trimmed": " · Trimmed: {parts}",
+    "partSeparator": ", ",
+    "noSecondEffect": "no second effect",
+    "autoNamed": "Auto-named {count} selected cards"
+  },
+  "namingLimit": {
+    "$note": "The Weights tab's Naming group: the name length box, its example, the keep-order buttons and its search words.",
+    "searchTerms": "naming name length limit characters keep order",
+    "heading": "Naming",
+    "nameLength": "Name length",
+    "maxCharsPlaceholder": "none",
+    "maxCharsLabel": "Most characters in a card name",
+    "charactersMax": "characters max",
+    "example": "Too long: drop parts from the bottom of this list until the name fits. Base, rank and upgrade always stay. Empty: no limit.",
+    "moveUp": "Move {part} up",
+    "moveDown": "Move {part} down",
+    "upIcon": "↑",
+    "downIcon": "↓"
+  },
+  "poolGenerator": {
+    "$note": "The Generate cards dialog's busy button, its preview counts and notes, and its toasts.",
+    "generating": "Generating…",
+    "cannotPlan": "Cannot plan these cards: {message}",
+    "cannotGenerate": "Cannot generate: {message}",
+    "generated": "Generated {count} card(s), {exact} at their exact CP. Undo puts the list back.",
+    "cardCount": "{count} cards",
+    "rarity": "Rarity:",
+    "rank": "Rank:",
+    "school": "School:",
+    "noSchool": "no school",
+    "countEntry": "{key} {count}",
+    "countSeparator": ", ",
+    "sampleNames": "Sample names",
+    "martialToMagicOne": "{count} martial card became magic to fit the school counts.",
+    "martialToMagicMany": "{count} martial cards became magic to fit the school counts.",
+    "costRaisedOne": "{count} card costs more than planned, to stay at their CP without an HP cost.",
+    "costRaisedMany": "{count} cards cost more than planned, to stay at their CP without an HP cost.",
+    "missesOne": "{count} card is too strong for its CP and keeps the nearest.",
+    "missesMany": "{count} cards are too strong for their CP and keep the nearest."
+  },
+  "nameParts": {
+    "$note": "What each part of a convention name is, in the Naming group's keep-order list.",
+    "base": "Base word (Strike)",
+    "rank": "Rank numeral (II)",
+    "upgrade": "Upgrade mark (+)",
+    "element": "Element word (Frost)",
+    "effect": "Second-effect word (Searing)",
+    "rarity": "Rarity word (Greater)"
   }
 }

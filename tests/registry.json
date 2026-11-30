@@ -18404,15 +18404,22 @@
     },
     "tests/score-studio-ui-text.test.mjs": {
       "category": "tooling",
-      "$note": "Score Studio's own words live in tools/score-studio/studioText/*.json: every key the page or",
+      "$note": "Score Studio's own words live in tools/score-studio/studioText/*.json.",
       "on": true,
       "tests": {
-        "every Studio text key in index.html resolves to a string": true,
+        "every Studio text key in index.html resolves to a string": false,
         "every StudioText key in the Studio code resolves to a string": true,
-        "every text key in the Studio UI tables resolves to a string": true,
-        "every Studio text area and group carries a $note": true,
-        "StudioText fills tokens and returns a missing key as written": true,
-        "ApplyStudioText fills text, leading text, trailing text and attributes": true
+        "every text key in the Studio UI tables resolves to a string": false,
+        "every Studio text area and group carries a $note": false,
+        "StudioText fills tokens and returns a missing key as written": false,
+        "ApplyStudioText fills text, leading text, trailing text and attributes": false
+      },
+      "reasons": {
+        "every Studio text key in index.html resolves to a string": "Owner 2026-11-29: most fine-grained tests off for now; the code-key check stays on as the smoke test.",
+        "every text key in the Studio UI tables resolves to a string": "Owner 2026-11-29: most fine-grained tests off for now; the code-key check stays on as the smoke test.",
+        "every Studio text area and group carries a $note": "Owner 2026-11-29: most fine-grained tests off for now; the code-key check stays on as the smoke test.",
+        "StudioText fills tokens and returns a missing key as written": "Owner 2026-11-29: most fine-grained tests off for now; the code-key check stays on as the smoke test.",
+        "ApplyStudioText fills text, leading text, trailing text and attributes": "Owner 2026-11-29: most fine-grained tests off for now; the code-key check stays on as the smoke test."
       }
     },
     "tests/score-studio.test.mjs": {

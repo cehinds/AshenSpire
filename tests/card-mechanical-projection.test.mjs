@@ -5,7 +5,7 @@ import { CardDefinitionToScoreFace } from '../src/model/cardUpgradeCp.js';
 import { ScoreCard, CombatPower } from '../src/model/combatPower.js';
 import { scoring } from '../src/content/generated/scoring.js';
 import { staticCardTokens } from '../src/model/playingCard.js';
-import { rebalanceCardAsync, focusedCardMetrics } from '../tools/score-studio/focusedRebalance.js';
+import { RebalanceCardAsync as rebalanceCardAsync, FocusedCardMetrics as focusedCardMetrics } from '../tools/score-studio/focusedRebalance.js';
 import { productionBundle } from './helpers/production-bundle.mjs';
 
 const base = { id:'subclass.projection.serrated-cut',name:'Serrated Cut',class:'reaver',type:'attack',rarity:'common',cost:0,staminaCost:0,manaCost:0,costRule:'fixed',icon:'attack',tags:['camp:physical','source:weapon','maneuver:attack','blood','theme:blood','classification.attack'],keywords:[],damageSchool:'physical',effects:[{op:'damage',target:'enemy',amount:8},{op:'applyStatus',target:'enemy',status:'bleed',stacks:1}],textTemplate:'Deal {damage} damage. Apply {bleed} bleed.' };

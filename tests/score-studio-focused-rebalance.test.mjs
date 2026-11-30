@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rebalanceCard as rebalanceCardImpl, rebalanceCardAsync as rebalanceCardAsyncImpl, rebalanceItem as rebalanceItemImpl, focusedCardMetrics as focusedCardMetricsImpl, focusedCardConstraints as focusedCardConstraintsImpl, focusedChanges, focusedEffectOptions } from '../tools/score-studio/focusedRebalance.js';
+import { RebalanceCard as rebalanceCardImpl, RebalanceCardAsync as rebalanceCardAsyncImpl, RebalanceItem as rebalanceItemImpl, FocusedCardMetrics as focusedCardMetricsImpl, FocusedCardConstraints as focusedCardConstraintsImpl, FocusedChanges as focusedChanges, FocusedEffectOptions as focusedEffectOptions } from '../tools/score-studio/focusedRebalance.js';
 import { TuneCardToTarget } from '../src/model/autoBalance.js';
 import { readFileSync } from 'node:fs';
 import { scoring as shippedScoring } from '../src/content/generated/scoring.js';

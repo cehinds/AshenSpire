@@ -13,6 +13,8 @@ import weightsTabText from './studioText/weightsTab.json' with { type: 'json' };
 import artTabText from './studioText/artTab.json' with { type: 'json' };
 import sandboxTabText from './studioText/sandboxTab.json' with { type: 'json' };
 import dialogsText from './studioText/dialogs.json' with { type: 'json' };
+import cardTemplatesText from './studioText/cardTemplates.json' with { type: 'json' };
+import rebalanceText from './studioText/rebalance.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
@@ -27,6 +29,8 @@ const STUDIO_TEXT = Object.freeze(
         artTab: artTabText,
         sandboxTab: sandboxTabText,
         dialogs: dialogsText,
+        cardTemplates: cardTemplatesText,
+        rebalance: rebalanceText,
     },
 );
 
@@ -70,10 +74,15 @@ const ATTRIBUTE_DATASETS = Object.freeze(
     },
 );
 const DATASET_ATTRIBUTE_PREFIX = 'data-';
+const DATASET_WORD_START = /[A-Z]/g;
+const ATTRIBUTE_WORD_SEPARATOR = '-';
 
 function datasetSelector(datasetName)
 {
-    const kebab = datasetName.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+    const kebab = datasetName.replace(DATASET_WORD_START, (letter) =>
+    {
+        return `${ATTRIBUTE_WORD_SEPARATOR}${letter.toLowerCase()}`;
+    });
     return `[${DATASET_ATTRIBUTE_PREFIX}${kebab}]`;
 }
 
@@ -98,7 +107,8 @@ function fillElementAttributes(root, datasetName)
     const attributeName = ATTRIBUTE_DATASETS[datasetName];
     for (const element of root.querySelectorAll(datasetSelector(datasetName)))
     {
-        element.setAttribute(attributeName, StudioText(element.dataset[datasetName]));
+        const text = StudioText(element.dataset[datasetName]);
+        element.setAttribute(attributeName, text);
     }
 }
 

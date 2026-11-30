@@ -22,7 +22,11 @@ import {
 } from './studioCore.js';
 import { NamingScoring } from './naming.js';
 import { ProjectEditedCard } from './cardText.js';
-import { NormalizeStudioCosts, StudioLiveCard } from './chargedCosts.js';
+import { StudioText } from '../studioText.js';
+import {
+    NormalizeStudioCosts,
+    StudioLiveCard,
+} from './chargedCosts.js';
 
 export const REF_CLASSES = Object.freeze([
     'reaver',
@@ -75,9 +79,8 @@ const ATTACK_ICON_TYPES = Object.freeze([
     'strike',
 ]);
 export const LIVE_ID_PREFIX = '__studio_live_';
-
-// The studio's Card Type is the card's play style: its authored type plus the maneuver tag the
-// game reads (combatProfileFor). Martial is the physical camp, Magic the spell camp.
+// The studio's Card Type is the play style: the type plus the maneuver tag combatProfileFor reads.
+// Martial is the physical camp, Magic the spell camp.
 export const CARD_KINDS = Object.freeze([
     'attack',
     'skill',
@@ -112,6 +115,7 @@ const SKILL_TYPE_KINDS = Object.freeze([
 const ATTACK_TYPE = 'attack';
 const SKILL_TYPE = 'skill';
 const SPELL_KIND = 'spell';
+const SPELL_CAMP = 'spell';
 // Both schools is a physical hit with a magic share (the game's packet hit).
 const HYBRID_MAGIC_SHARE = 0.5;
 export const SCHOOL_CATEGORIES = Object.freeze([
@@ -152,9 +156,10 @@ const TARGETED_EFFECT_OPS = Object.freeze([
 const APPLY_STATUS_OP = 'applyStatus';
 const SELF_TARGET = 'self';
 const ACT_TIER_PREFIX = 'act';
-const ACT_LABEL_PREFIX = 'Act ';
-const BEYOND_ACTS_LABEL = 'Beyond';
-
+const ActText = Object.freeze({
+    prefix: 'editorDock.acts.actPrefix',
+    beyond: 'editorDock.acts.beyond',
+});
 const refContexts = new Map();
 
 function tagsOf(def)
@@ -301,7 +306,11 @@ function syncSchoolsToKind(def, kind)
     }
 }
 
-function applySchoolDamage(def, spellOnly, magic)
+function applySchoolDamage(
+    def,
+    spellOnly,
+    magic,
+)
 {
     if (spellOnly)
     {
@@ -317,7 +326,11 @@ function applySchoolDamage(def, spellOnly, magic)
     }
 }
 
-function applyMagicShare(def, martial, magic)
+function applyMagicShare(
+    def,
+    martial,
+    magic,
+)
 {
     if (!(magic && martial))
     {
@@ -382,7 +395,7 @@ function mergedOverride(def, scoringRef)
     };
 }
 
-/** One reference run and combat per class; scoring measures each card's in-play values here. */
+// One reference run and combat per class; scoring measures each card's in-play values here.
 export function RefContextFor(def)
 {
     // Card faces are drawn under the same run, so a card reads as its class would see it.
@@ -396,7 +409,11 @@ export function RefContextFor(def)
 
 export function SafeCardName(face, scoringRef)
 {
-    return CardName(face, 0, NamingScoring(scoringRef));
+    return CardName(
+        face,
+        0,
+        NamingScoring(scoringRef),
+    );
 }
 
 export function NormalizeStudioCard(def)
@@ -426,7 +443,7 @@ export function NormalizeStudioCard(def)
     return def;
 }
 
-/** The id previewCard, dispatch and renderCard read: edited and custom cards get a live copy. */
+// The id previewCard, dispatch and renderCard read: edited and custom cards get a live copy.
 export function LiveCardIdFor(def)
 {
     NormalizeStudioCard(def);
@@ -436,8 +453,8 @@ export function LiveCardIdFor(def)
         return def.id;
     }
     const liveId = `${LIVE_ID_PREFIX}${def.id}`;
-    // The live copy is projected the way the game projects the shipped card, so previewCard
-    // prices it with the same rules instead of charging spell costs twice.
+    // The live copy is projected the way the game projects the shipped card.
+    // So previewCard prices it with the same rules instead of charging spell costs twice.
     const liveDef = {
         ...structuredClone(StudioLiveCard(ProjectEditedCard(def), def)),
         id: liveId,
@@ -456,7 +473,7 @@ export function CardDefToFace(def, scoringRef)
     });
 }
 
-/** The same play style ScoreCard scores (CardKind), so the studio and the shipped table agree. */
+// The same play style ScoreCard scores (CardKind), so the studio and the shipped table agree.
 export function CardKindOf(def)
 {
     return CardKind(def);
@@ -502,17 +519,25 @@ export function SetCardSchools(def, { martial, magic })
     {
         tags.push(SPELL_SOURCE_TAG);
     }
-    applySchoolDamage(def, spellOnly, magic);
-    applyMagicShare(def, martial, magic);
+    applySchoolDamage(
+        def,
+        spellOnly,
+        magic,
+    );
+    applyMagicShare(
+        def,
+        martial,
+        magic,
+    );
     def.tags = tags;
     syncCastingToSchools(def, spellOnly);
 }
 
-/** The scoring categories the studio card belongs to (ScoreCard's scoring.categories). */
+// The scoring categories the studio card belongs to (ScoreCard's scoring.categories).
 export function CardCategoriesOf(def)
 {
     const camp = tagsOf(def).includes(SPELL_CAMP_TAG)
-        ? 'spell'
+        ? SPELL_CAMP
         : PHYSICAL_SCHOOL;
     return CardCategories({
         type: def.type,
@@ -553,14 +578,22 @@ export function ScoreCardEntry(def, scoringRef = state.scoring)
 {
     const face = CardDefToFace(def, scoringRef);
     const result = ScoreCard(face, scoringRef);
-    const cp = CombatPower(result.raw, face.rarity, scoringRef);
+    const cp = CombatPower(
+        result.raw,
+        face.rarity,
+        scoringRef,
+    );
     const baseRow = {
         raw: result.raw,
         cp,
         rank: RankOf(cp, scoringRef),
         rarity: face.rarity,
     };
-    const finalRow = ApplyScoringOverride(baseRow, mergedOverride(def, scoringRef), scoringRef);
+    const finalRow = ApplyScoringOverride(
+        baseRow,
+        mergedOverride(def, scoringRef),
+        scoringRef,
+    );
     return {
         ...finalRow,
         parts: result.parts,
@@ -571,10 +604,11 @@ export function ScoreCardEntry(def, scoringRef = state.scoring)
 export function ActForRank(rank, scoringRef = state.scoring)
 {
     const tiers = scoringRef.levelLists?.tiers || [];
+    const actPrefix = StudioText(ActText.prefix);
     const hits = tiers
         .filter(tier => rank >= tier.minRank && rank <= tier.maxRank)
-        .map(tier => tier.id.replace(ACT_TIER_PREFIX, ACT_LABEL_PREFIX));
+        .map(tier => tier.id.replace(ACT_TIER_PREFIX, () => actPrefix));
     return hits.length
         ? hits[0]
-        : BEYOND_ACTS_LABEL;
+        : StudioText(ActText.beyond);
 }
