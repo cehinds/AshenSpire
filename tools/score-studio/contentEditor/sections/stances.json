@@ -1,0 +1,154 @@
+{
+  "id": "stances",
+  "label": "Stances",
+  "file": "games/ashenspire/bundles/core/bundle.json",
+  "fixedEntries": true,
+  "entries": [
+    {
+      "path": "modules.stances.settings",
+      "label": "Stances"
+    }
+  ],
+  "fields": [
+    {
+      "path": "ruleset",
+      "label": "Stance rules",
+      "type": "select",
+      "options": [
+        "maneuvers",
+        "triangle"
+      ],
+      "optionWords": {
+        "maneuvers": "6 maneuvers (old)",
+        "triangle": "Triangle: attack, defend, smash, skill"
+      },
+      "defaultFrom": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "ruleset"
+      },
+      "hint": "Which stance rules the game plays. Triangle: attack beats smash, smash beats defend, defend beats attack."
+    },
+    {
+      "path": "builtInBenefits",
+      "label": "Stance bonuses",
+      "type": "boolean",
+      "default": true,
+      "hint": "Each stance gives its own built-in bonus."
+    },
+    {
+      "path": "sameStanceDiscount",
+      "label": "Same stance discount",
+      "type": "boolean",
+      "default": true,
+      "hint": "A card in the stance you are already in costs less."
+    },
+    {
+      "path": "triangle.winnerMultiplier",
+      "label": "Winner multiplier",
+      "type": "number",
+      "defaultFrom": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle.winnerMultiplier"
+      },
+      "hint": "Triangle only. The winner's damage or Block is multiplied by this; the loser is unchanged."
+    },
+    {
+      "path": "triangle.map",
+      "label": "Old maneuver to stance",
+      "type": "map",
+      "valueType": "select",
+      "from": {
+        "any": [
+          {
+            "file": "engine/modules/stances/defaults.json",
+            "path": "triangle.include"
+          },
+          {
+            "options": [
+              "byEffect"
+            ]
+          }
+        ]
+      },
+      "keySuggest": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle.map"
+      },
+      "defaultFrom": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle.map"
+      },
+      "hint": "Triangle only. The stance each old maneuver plays. byEffect reads the card's effects. A removed row falls back to the default, so pick another stance instead."
+    },
+    {
+      "path": "triangle.overrides",
+      "label": "Card stance fixes",
+      "type": "map",
+      "valueType": "select",
+      "from": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle.include"
+      },
+      "keySuggest": {
+        "section": "cards"
+      },
+      "defaultFrom": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle.overrides"
+      },
+      "hint": "Triangle only. The stance one card plays, whatever its maneuver or effects."
+    },
+    {
+      "path": "triangle.noManeuver",
+      "label": "No maneuver",
+      "type": "select",
+      "from": {
+        "any": [
+          {
+            "file": "engine/modules/stances/defaults.json",
+            "path": "triangle.include"
+          },
+          {
+            "options": [
+              "byEffect"
+            ]
+          }
+        ]
+      },
+      "defaultFrom": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle.noManeuver"
+      },
+      "hint": "Triangle only. The stance a card with no maneuver plays. byEffect reads its effects."
+    },
+    {
+      "path": "triangle.byEffect.fallback",
+      "label": "By effect fallback",
+      "type": "select",
+      "from": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle.include"
+      },
+      "defaultFrom": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle.byEffect.fallback"
+      },
+      "hint": "Triangle only. The stance a byEffect card plays when it deals no damage and gives no Block."
+    },
+    {
+      "path": "triangle.tags",
+      "label": "Maneuver tags",
+      "type": "map",
+      "valueType": "text",
+      "keySuggest": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle.map"
+      },
+      "defaultFrom": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle.tags"
+      },
+      "hint": "Triangle only. The tag each old maneuver gives its card. Needs triangle.tags in the stances module first."
+    }
+  ]
+}
