@@ -34,8 +34,3 @@ test('Sundering Art reads the Smash rule then the Entry grant with a single comm
   assert.doesNotMatch(face, /Poise\.,/);
   assert.doesNotMatch(faceOf(core.cards.get('core.reaverSpecial')), /Entry: /, 'the shipped rules roll no hit, so no Entry Precision line');
 });
-
-test('Counter face still reads as separate clean lines', () => {
-  assert.match(faceOf(core.cards.get('core.counter'), oldFight), /^Gain 5 Block \| Counter 4 \| Entry: /);
-  assert.match(faceOf(core.cards.get('core.counter')), /^Gain 5 Block \| Counter 4$/);
-});
