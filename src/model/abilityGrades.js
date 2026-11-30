@@ -12,7 +12,9 @@ export function applyAbilityGrade(card, rank) {
   const profile = card.gradeProfiles.find(row => row.rank === chosen);
   if (!profile) throw new Error(`${card.id}: missing authored ability grade ${chosen}`);
   // manaAsWritten keeps the card's own manaCost over its grade's (a Studio price pin).
-  const manaCost = card.manaAsWritten === true ? card.manaCost : profile.manaCost;
+  const manaCost = card.manaAsWritten === true
+    ? card.manaCost
+    : profile.manaCost;
   return { ...card, cost: profile.actionCost, manaCost,
     effects: profile.effects, ...(profile.textTemplate ? { textTemplate: profile.textTemplate } : {}), ...(profile.faceTemplate ? { faceTemplate: profile.faceTemplate } : {}), ...(profile.traits || {}), abilityRank: chosen };
 }
