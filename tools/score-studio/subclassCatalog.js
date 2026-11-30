@@ -34,6 +34,7 @@ const CATALOG_SCORING_NOTE = 'Uses the card renderer static mechanical baseline.
     + 'Conditional and next-card effects use estimated reliability.';
 const CARDS_PER_LIST = 15;
 const ALL_VALUE = 'all';
+const EMPTY_JOIN = '';
 const PAINT_DELAY_MS = 30;
 const URL_REVOKE_DELAY_MS = 1000;
 const ERROR_CLASS = 'is-error';
@@ -597,14 +598,17 @@ function renderPreviewTable(styles, view)
     return `<table><caption>${caption}</caption>${renderTableHead()}<tbody>${rows}</tbody></table>`;
 }
 
+// Both arguments are already safe HTML; callers escape authored text.
+function optionHtml(value, label)
+{
+    return `<option value="${value}">${label}</option>`;
+}
+
 function renderStyleOptions(styles)
 {
-    const allOption = `<option value="${ALL_VALUE}">${
-        StudioText('toolsDialogs.subclassCatalog.allSubclasses')
-    }</option>`;
-    return allOption
-        + styles.map(style => `<option value="${esc(style.id)}">${esc(style.name)}</option>`)
-            .join('');
+    const allOption = optionHtml(ALL_VALUE, StudioText('dialogs.subclassCatalog.allSubclasses'));
+    const styleOptions = styles.map(style => optionHtml(esc(style.id), esc(style.name)));
+    return allOption + styleOptions.join(EMPTY_JOIN);
 }
 
 function openingStatus(isLocalServer)

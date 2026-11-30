@@ -4,17 +4,26 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { serve } from '../tools/serve.mjs';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const REBALANCE_UI_ROUTE = '**/focusedRebalanceUi.js';
+const REBALANCE_UI_ENTRY = /export function InitFocusedRebalanceUi\(context\)\s*\{/;
+const EXPOSE_CONTEXT = 'globalThis.__boundaryContext = context;';
+
+// Serves the workspace module with its init context exposed for read-only assertions.
+async function exposeRebalanceContext(route)
+{
+  const response = await route.fetch();
+  const source = await response.text();
+  assert.match(source, REBALANCE_UI_ENTRY);
+  const withContext = opening => `${opening} ${EXPOSE_CONTEXT}`;
+  await route.fulfill({ response, body: source.replace(REBALANCE_UI_ENTRY, withContext) });
+}
+
 const server = await serve({ root: process.cwd(), port: 0, open: false, quiet: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.route('**/focusedRebalanceUi.js', async route => {
-    const response = await route.fetch(), source = await response.text();
-    const entry = 'export function initFocusedRebalanceUi(ctx) {';
-    assert.ok(source.includes(entry));
-    await route.fulfill({ response, body: source.replace(entry, `${entry} globalThis.__boundaryContext = ctx;`) });
-  });
+  await page.route(REBALANCE_UI_ROUTE, exposeRebalanceContext);
   await page.goto(`${server.url}tools/score-studio/`); await page.waitForSelector('.studio-card-tile');
   await page.evaluate(() => {
     document.getElementById('btn-subclass-lists').click();

@@ -21,7 +21,7 @@ import {
     assignDeckToClass,
 } from './customDecks.js';
 import { deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
-import { initFocusedRebalanceUi } from './focusedRebalanceUi.js';
+import { InitFocusedRebalanceUi } from './focusedRebalanceUi.js';
 import { removeCardsAndReferences } from './cardSelection.js';
 import { SelectionOptions } from './workingContext.js';
 import { StudioText } from './studioText.js';
@@ -145,6 +145,9 @@ const ALL_VALUE = 'all';
 const MANAGE_DECKS_VALUE = '__manage__';
 const AUTO_VALUE = 'auto';
 const EMPTY_CLASS_OPTION = 'empty';
+const EMPTY_OPTION_VALUE = '';
+const OPTION_GROUP_TAG = 'optgroup';
+const SUMMARY_LINE_BREAK = '\n';
 const DEFAULT_REBALANCE_SEED = '42';
 const CUSTOM_DECKS_ENDPOINT = '/__studio/custom-decks';
 const JSON_CONTENT_TYPE = 'application/json';
@@ -371,6 +374,332 @@ function addedSelectedText(addedCard, addedItem, deckName)
         : StudioText('toolsDialogs.toolsModal.alreadyInDeck', tokens);
 }
 
+function hasOption(select, value)
+{
+    return [...select.options].some(option => option.value === value);
+}
+
+function restoreSelection(select, previous)
+{
+    if (hasOption(select, previous))
+    {
+        select.value = previous;
+    }
+}
+
+function classOptionLabel(classOption)
+{
+    if (!classOption.custom)
+    {
+        return classOption.name;
+    }
+    return StudioText(
+        'toolsDialogs.toolsModal.customClassOption',
+        { name: classOption.name },
+    );
+}
+
+// A truthy includeAuto adds a leading option; EMPTY_CLASS_OPTION gives it an empty value.
+function fillClassSelect(
+    id,
+    classes,
+    includeAuto,
+    autoLabel,
+)
+{
+    const select = document.getElementById(id);
+    if (!select)
+    {
+        return;
+    }
+    const previous = select.value;
+    select.innerHTML = EMPTY_OPTION_VALUE;
+    if (includeAuto)
+    {
+        const autoValue = includeAuto === EMPTY_CLASS_OPTION
+            ? EMPTY_OPTION_VALUE
+            : AUTO_VALUE;
+        select.append(new Option(autoLabel, autoValue));
+    }
+    for (const classOption of classes)
+    {
+        select.append(new Option(classOptionLabel(classOption), classOption.id));
+    }
+    restoreSelection(select, previous);
+}
+
+function fillDeckSelect(
+    id,
+    noneLabel,
+    state,
+)
+{
+    const select = document.getElementById(id);
+    if (!select)
+    {
+        return;
+    }
+    const previous = select.value;
+    select.innerHTML = EMPTY_OPTION_VALUE;
+    const noneValue = id === ElementId.filterDeck
+        ? ALL_VALUE
+        : EMPTY_OPTION_VALUE;
+    select.append(new Option(noneLabel, noneValue));
+    for (const deck of state.customDecks || [])
+    {
+        if (resolveStudioDeck(state, deck.id)?.readOnly)
+        {
+            continue;
+        }
+        select.append(new Option(deckOptionLabel(deck), deck.id));
+    }
+    restoreSelection(select, previous);
+}
+
+function optionGroupFor(
+    select,
+    groups,
+    name,
+)
+{
+    if (!groups.has(name))
+    {
+        const group = document.createElement(OPTION_GROUP_TAG);
+        group.label = name;
+        groups.set(name, group);
+        select.append(group);
+    }
+    return groups.get(name);
+}
+
+function appendDeckCatalog(
+    select,
+    id,
+    state,
+)
+{
+    const groups = new Map();
+    for (const row of deckCatalogOptions(state))
+    {
+        const label = row.value === ALL_VALUE
+            ? allDecksLabel(id)
+            : row.label;
+        const option = new Option(label, row.value);
+        if (!row.group)
+        {
+            select.append(option);
+            continue;
+        }
+        optionGroupFor(
+            select,
+            groups,
+            row.group,
+        ).append(option);
+    }
+}
+
+function manageDecksGroup()
+{
+    const actions = document.createElement(OPTION_GROUP_TAG);
+    actions.label = StudioText('toolsDialogs.toolsModal.actionsGroup');
+    const manageLabel = StudioText('toolsDialogs.toolsModal.manageDecks');
+    actions.append(new Option(manageLabel, MANAGE_DECKS_VALUE));
+    return actions;
+}
+
+// The deck filter keeps its choice when it still exists and never rests on Manage decks.
+function fillDeckFilter(id, state)
+{
+    const select = document.getElementById(id);
+    if (!select)
+    {
+        return;
+    }
+    const previous = select.value;
+    select.replaceChildren();
+    appendDeckCatalog(
+        select,
+        id,
+        state,
+    );
+    select.append(manageDecksGroup());
+    select.value = hasOption(select, previous)
+        ? previous
+        : ALL_VALUE;
+    if (select.value === MANAGE_DECKS_VALUE)
+    {
+        select.value = ALL_VALUE;
+    }
+    select.dataset.previousDeckValue = select.value;
+}
+
+function sumValues(counts)
+{
+    return Object.values(counts).reduce((total, value) => total + value, 0);
+}
+
+function renderQuotaTotals(config, plan)
+{
+    const unit = config.mode === BalanceMode.flat
+        ? StudioText('dialogs.rebalance.unitFlat')
+        : StudioText('dialogs.rebalance.unit');
+    document.getElementById(ElementId.rebalRankUnit).textContent = unit;
+    document.getElementById(ElementId.rebalRarityUnit).textContent = unit;
+    const rankTotal = quotaSumText(config.mode, plan.rankSum);
+    const rarityTotal = quotaSumText(config.mode, plan.raritySum);
+    document.getElementById(ElementId.rebalRankTotal).textContent = rankTotal;
+    document.getElementById(ElementId.rebalRarityTotal).textContent = rarityTotal;
+}
+
+// The rank and rarity slots the quotas ask for, and how far the scope falls short or over.
+function quotaPlan(config, scopedCount)
+{
+    const rankSum = sumValues(config.rankQuotas);
+    const raritySum = sumValues(config.rarityQuotas);
+    const effectiveCount = config.mode === BalanceMode.flat
+        ? Math.max(
+            rankSum,
+            raritySum,
+            config.targetCount,
+        )
+        : config.targetCount;
+    const rankCounts = ResolveQuotaCounts(
+        config.rankQuotas,
+        effectiveCount,
+        config.mode,
+    );
+    const rarityCounts = ResolveQuotaCounts(
+        config.rarityQuotas,
+        effectiveCount,
+        config.mode,
+    );
+    const slots = BuildTargetSlots(rankCounts, rarityCounts);
+    return {
+        rankSum,
+        raritySum,
+        rankCounts,
+        rarityCounts,
+        slots,
+        shortage: Math.max(0, slots.length - scopedCount),
+        surplus: Math.max(0, scopedCount - slots.length),
+    };
+}
+
+function shortageNote(
+    config,
+    shortage,
+    target,
+)
+{
+    if (!config.generateShortage)
+    {
+        return StudioText('toolsDialogs.toolsModal.shortage', { count: shortage });
+    }
+    return StudioText(
+        'toolsDialogs.toolsModal.willGenerate',
+        {
+            count: shortage,
+            target,
+        },
+    );
+}
+
+function surplusNote(
+    config,
+    surplus,
+    target,
+)
+{
+    const tokens = {
+        count: surplus,
+        target,
+    };
+    return config.trimSurplus
+        ? StudioText('toolsDialogs.toolsModal.willTrim', tokens)
+        : StudioText('toolsDialogs.toolsModal.surplusKept', tokens);
+}
+
+function quotaNotes(
+    config,
+    plan,
+    target,
+)
+{
+    const notes = [];
+    if (plan.shortage > 0)
+    {
+        notes.push(shortageNote(
+            config,
+            plan.shortage,
+            target,
+        ));
+    }
+    if (plan.surplus > 0)
+    {
+        notes.push(surplusNote(
+            config,
+            plan.surplus,
+            target,
+        ));
+    }
+    return notes;
+}
+
+function quotaLines(plan)
+{
+    const rankLine = countLine(
+        plan.rankCounts,
+        ([rank, count]) => StudioText('toolsDialogs.toolsModal.rankCount', { rank, count }),
+    );
+    const rarityLine = countLine(
+        plan.rarityCounts,
+        ([rarity, count]) => StudioText('toolsDialogs.toolsModal.rarityCount', { rarity, count }),
+    );
+    return [
+        StudioText('toolsDialogs.toolsModal.summaryRanks', { line: rankLine }),
+        StudioText('toolsDialogs.toolsModal.summaryRarity', { line: rarityLine }),
+    ];
+}
+
+function rebalanceSummary(
+    config,
+    plan,
+    scopedCount,
+    target,
+)
+{
+    const scopeTokens = {
+        count: scopedCount,
+        target,
+        slots: plan.slots.length,
+    };
+    return [
+        StudioText('toolsDialogs.toolsModal.summaryScope', scopeTokens),
+        ...quotaLines(plan),
+        ...quotaNotes(
+            config,
+            plan,
+            target,
+        ),
+    ].join(SUMMARY_LINE_BREAK);
+}
+
+function toggleElementClass(
+    id,
+    className,
+    enabled,
+)
+{
+    document.getElementById(id).classList.toggle(className, enabled);
+}
+
+function knownTarget(target)
+{
+    return target === Target.items
+        ? Target.items
+        : Target.cards;
+}
+
 export function downloadJsonFile(filename, data)
 {
     const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: JSON_CONTENT_TYPE });
@@ -455,119 +784,26 @@ export function initStudioToolsModals(ctx)
     function populateDeckAndClassDropdowns()
     {
         const classes = allClassOptions();
-        const fillClass = (
-            id,
-            includeAuto,
-            autoLabel = StudioText('toolsDialogs.toolsModal.classAuto'),
-        ) =>
-        {
-            const sel = document.getElementById(id);
-            if (!sel)
-            {
-                return;
-            }
-            const prev = sel.value;
-            sel.innerHTML = '';
-            if (includeAuto)
-            {
-                sel.append(
-                    new Option(autoLabel, includeAuto === EMPTY_CLASS_OPTION ? '' : AUTO_VALUE),
-                );
-            }
-            for (const c of classes)
-            {
-                const label = c.custom
-                    ? StudioText(
-                        'toolsDialogs.toolsModal.customClassOption',
-                        { name: c.name },
-                    )
-                    : c.name;
-                sel.append(new Option(label, c.id));
-            }
-            if ([...sel.options].some((o) => o.value === prev))
-            {
-                sel.value = prev;
-            }
-        };
-        fillClass(ElementId.genCardClass, true, StudioText('toolsDialogs.toolsModal.classAuto'));
-        fillClass(
-            ElementId.newDeckClass,
-            EMPTY_CLASS_OPTION,
-            StudioText('toolsDialogs.toolsModal.classUnassigned'),
+        fillClassSelect(
+            ElementId.genCardClass,
+            classes,
+            true,
+            StudioText('dialogs.batchGenerate.auto'),
         );
-
-        const fillDecks = (id, noneLabel) =>
-        {
-            const sel = document.getElementById(id);
-            if (!sel)
-            {
-                return;
-            }
-            const prev = sel.value;
-            sel.innerHTML = '';
-            sel.append(new Option(noneLabel, id === ElementId.filterDeck ? ALL_VALUE : ''));
-            for (const d of state.customDecks || [])
-            {
-                if (resolveStudioDeck(state, d.id)?.readOnly)
-                {
-                    continue;
-                }
-                sel.append(new Option(deckOptionLabel(d), d.id));
-            }
-            if ([...sel.options].some((o) => o.value === prev))
-            {
-                sel.value = prev;
-            }
-        };
-        fillDecks(ElementId.genDeck, StudioText('toolsDialogs.toolsModal.deckNone'));
+        fillClassSelect(
+            ElementId.newDeckClass,
+            classes,
+            EMPTY_CLASS_OPTION,
+            StudioText('dialogs.decks.unassigned'),
+        );
+        fillDeckSelect(
+            ElementId.genDeck,
+            StudioText('dialogs.batchGenerate.noDeck'),
+            state,
+        );
         for (const id of [ElementId.filterDeck, ElementId.filterItemDeck])
         {
-            const select = document.getElementById(id);
-            if (!select)
-            {
-                continue;
-            }
-            const previous = select.value;
-            select.replaceChildren();
-            const groups = new Map();
-            for (const row of deckCatalogOptions(state))
-            {
-                const option = new Option(
-                    row.value === ALL_VALUE
-                        ? allDecksLabel(id)
-                        : row.label,
-                    row.value,
-                );
-                if (!row.group)
-                {
-                    select.append(option);
-                }
-                else
-                {
-                    if (!groups.has(row.group))
-                    {
-                        const group = document.createElement('optgroup');
-                        group.label = row.group;
-                        groups.set(row.group, group);
-                        select.append(group);
-                    }
-                    groups.get(row.group).append(option);
-                }
-            }
-            const actions = document.createElement('optgroup');
-            actions.label = StudioText('toolsDialogs.toolsModal.actionsGroup');
-            actions.append(
-                new Option(StudioText('toolsDialogs.toolsModal.manageDecks'), MANAGE_DECKS_VALUE),
-            );
-            select.append(actions);
-            select.value = [...select.options].some(option => option.value === previous)
-                ? previous
-                : ALL_VALUE;
-            if (select.value === MANAGE_DECKS_VALUE)
-            {
-                select.value = ALL_VALUE;
-            }
-            select.dataset.previousDeckValue = select.value;
+            fillDeckFilter(id, state);
         }
     }
 
@@ -1103,148 +1339,69 @@ export function initStudioToolsModals(ctx)
         };
     }
 
-    function updateRebalancePreview()
+    // Selected and current scopes always match their entry count, so the pool controls lock.
+    function syncSelectedScopeControls()
     {
-        const selectedScope = [ScopeValue.selected, ScopeValue.current].includes(
-            document.getElementById(ElementId.rebalScope).value,
-        );
+        const scope = document.getElementById(ElementId.rebalScope).value;
+        const selectedScope = [ScopeValue.selected, ScopeValue.current].includes(scope);
         document.getElementById(ElementId.rebalCount).disabled = selectedScope;
         document.getElementById(ElementId.rebalGenShortage).disabled = selectedScope;
         document.getElementById(ElementId.rebalTrimSurplus).disabled = selectedScope;
-        if (selectedScope)
+        if (!selectedScope)
         {
-            document.getElementById(ElementId.rebalCount).value = String(
-                scopedEntriesForRebalance().length,
-            );
-            document.getElementById(ElementId.rebalGenShortage).checked = false;
-            document.getElementById(ElementId.rebalTrimSurplus).checked = false;
+            return false;
         }
-        const cfg = readRebalanceForm();
+        const count = String(scopedEntriesForRebalance().length);
+        document.getElementById(ElementId.rebalCount).value = count;
+        document.getElementById(ElementId.rebalGenShortage).checked = false;
+        document.getElementById(ElementId.rebalTrimSurplus).checked = false;
+        return true;
+    }
+
+    function updateRebalancePreview()
+    {
+        const selectedScope = syncSelectedScopeControls();
+        const config = readRebalanceForm();
         const scoped = scopedEntriesForRebalance();
         if (selectedScope)
         {
-            Object.assign(cfg, {
+            Object.assign(config, {
                 targetCount: scoped.length,
                 generateShortage: false,
                 trimSurplus: false,
             });
         }
-        const unit = cfg.mode === BalanceMode.flat
-            ? StudioText('toolsDialogs.toolsModal.unitFlat')
-            : StudioText('toolsDialogs.toolsModal.unitPercent');
-        document.getElementById(ElementId.rebalRankUnit).textContent = unit;
-        document.getElementById(ElementId.rebalRarityUnit).textContent = unit;
-        const rankSum = Object.values(cfg.rankQuotas).reduce((a, b) => a + b, 0);
-        const rarSum = Object.values(cfg.rarityQuotas).reduce((a, b) => a + b, 0);
-        document.getElementById(ElementId.rebalRankTotal).textContent = quotaSumText(
-            cfg.mode,
-            rankSum,
-        );
-        document.getElementById(ElementId.rebalRarityTotal).textContent = quotaSumText(
-            cfg.mode,
-            rarSum,
-        );
-
-        const effectiveCount = cfg.mode === BalanceMode.flat
-            ? Math.max(rankSum, rarSum, cfg.targetCount)
-            : cfg.targetCount;
-        const rankCounts = ResolveQuotaCounts(cfg.rankQuotas, effectiveCount, cfg.mode);
-        const rarCounts = ResolveQuotaCounts(cfg.rarityQuotas, effectiveCount, cfg.mode);
-        const slots = BuildTargetSlots(rankCounts, rarCounts);
-        const shortage = Math.max(0, slots.length - scoped.length);
-        const surplus = Math.max(0, scoped.length - slots.length);
-        const rankLine = countLine(
-            rankCounts,
-            ([rank, count]) =>
-                StudioText(
-                    'toolsDialogs.toolsModal.rankCount',
-                    { rank, count },
-                ),
-        );
-        const rarLine = countLine(
-            rarCounts,
-            ([rarity, count]) =>
-                StudioText(
-                    'toolsDialogs.toolsModal.rarityCount',
-                    { rarity, count },
-                ),
-        );
+        const plan = quotaPlan(config, scoped.length);
+        renderQuotaTotals(config, plan);
         const target = targetNoun(rebalTarget);
-        const notes = [];
-        if (shortage > 0)
-        {
-            notes.push(
-                cfg.generateShortage
-                    ? StudioText(
-                        'toolsDialogs.toolsModal.willGenerate',
-                        {
-                            count: shortage,
-                            target,
-                        },
-                    )
-                    : StudioText(
-                        'toolsDialogs.toolsModal.shortage',
-                        { count: shortage },
-                    ),
-            );
-        }
-        if (surplus > 0)
-        {
-            notes.push(
-                cfg.trimSurplus
-                    ? StudioText(
-                        'toolsDialogs.toolsModal.willTrim',
-                        {
-                            count: surplus,
-                            target,
-                        },
-                    )
-                    : StudioText(
-                        'toolsDialogs.toolsModal.surplusKept',
-                        {
-                            count: surplus,
-                            target,
-                        },
-                    ),
-            );
-        }
-        document.getElementById(ElementId.rebalPreviewSummary).textContent = [
-            StudioText(
-                'toolsDialogs.toolsModal.summaryScope',
-                {
-                    count: scoped.length,
-                    target,
-                    slots: slots.length,
-                },
-            ),
-            StudioText(
-                'toolsDialogs.toolsModal.summaryRanks',
-                { line: rankLine },
-            ),
-            StudioText(
-                'toolsDialogs.toolsModal.summaryRarity',
-                { line: rarLine },
-            ),
-            ...notes,
-        ].join('\n');
+        const summary = rebalanceSummary(
+            config,
+            plan,
+            scoped.length,
+            target,
+        );
+        document.getElementById(ElementId.rebalPreviewSummary).textContent = summary;
     }
 
     function setRebalanceTarget(target)
     {
-        rebalTarget = target === Target.items ? Target.items : Target.cards;
-        document.getElementById(ElementId.rebalanceModalTitle).textContent =
-            rebalTarget === Target.cards
-                ? StudioText('toolsDialogs.toolsModal.rebalanceCardsTitle')
-                : StudioText('toolsDialogs.toolsModal.rebalanceItemsTitle');
-        document.getElementById(ElementId.rebalTargetCards).classList.toggle(
+        rebalTarget = knownTarget(target);
+        const title = rebalTarget === Target.cards
+            ? StudioText('dialogs.rebalance.heading')
+            : StudioText('dialogs.rebalance.headingItems');
+        document.getElementById(ElementId.rebalanceModalTitle).textContent = title;
+        toggleElementClass(
+            ElementId.rebalTargetCards,
             CssClass.active,
             rebalTarget === Target.cards,
         );
-        document.getElementById(ElementId.rebalTargetItems).classList.toggle(
+        toggleElementClass(
+            ElementId.rebalTargetItems,
             CssClass.active,
             rebalTarget === Target.items,
         );
-        document.getElementById(ElementId.rebalRarBossWrap).classList.toggle(
+        toggleElementClass(
+            ElementId.rebalRarBossWrap,
             CssClass.hidden,
             rebalTarget !== Target.items,
         );
@@ -1436,24 +1593,28 @@ export function initStudioToolsModals(ctx)
     // -------------------------------------------------------------------------
     function setGeneratorTarget(target)
     {
-        genTarget = target === Target.items ? Target.items : Target.cards;
-        document.getElementById(ElementId.generateModalTitle).textContent =
-            genTarget === Target.cards
-                ? StudioText('toolsDialogs.toolsModal.generateCardsTitle')
-                : StudioText('toolsDialogs.toolsModal.generateItemsTitle');
-        document.getElementById(ElementId.genTargetCards).classList.toggle(
+        genTarget = knownTarget(target);
+        const title = genTarget === Target.cards
+            ? StudioText('dialogs.batchGenerate.heading')
+            : StudioText('dialogs.batchGenerate.headingItems');
+        document.getElementById(ElementId.generateModalTitle).textContent = title;
+        toggleElementClass(
+            ElementId.genTargetCards,
             CssClass.active,
             genTarget === Target.cards,
         );
-        document.getElementById(ElementId.genTargetItems).classList.toggle(
+        toggleElementClass(
+            ElementId.genTargetItems,
             CssClass.active,
             genTarget === Target.items,
         );
-        document.getElementById(ElementId.genCardFields).classList.toggle(
+        toggleElementClass(
+            ElementId.genCardFields,
             CssClass.hidden,
             genTarget !== Target.cards,
         );
-        document.getElementById(ElementId.genItemFields).classList.toggle(
+        toggleElementClass(
+            ElementId.genItemFields,
             CssClass.hidden,
             genTarget !== Target.items,
         );
@@ -1724,7 +1885,7 @@ export function initStudioToolsModals(ctx)
     // -------------------------------------------------------------------------
     // Wire Events
     // -------------------------------------------------------------------------
-    focusedRebalanceUi = initFocusedRebalanceUi({
+    focusedRebalanceUi = InitFocusedRebalanceUi({
         ...ctx,
         getTarget: () => rebalTarget,
         scopedEntries: scopedEntriesForRebalance,

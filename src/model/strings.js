@@ -136,5 +136,15 @@ export function has(id, form = SHORT_FORM) {
   return !!resolve(id)[form];
 }
 
+/** One form's text with its {tokens} left in, for a caller with its own filler; '' if absent. */
+export function UiFormTemplate(id, form = SHORT_FORM)
+{
+  if (!rows.has(id))
+  {
+    return '';
+  }
+  return resolve(id)[form] ?? '';
+}
+
 /** Every authored id, for instruments that sweep the table. */
 export function stringIds() { return [...rows.keys()]; }
