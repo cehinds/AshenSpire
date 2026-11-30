@@ -1,5 +1,4 @@
-// Auto-name: a card's convention name (CardName, trimmed to naming.card.limit),
-// e.g. "Flame Bolt VII".
+// Auto-name gives a card its convention name, e.g. "Flame Bolt VII", trimmed to naming.card.limit.
 // Auto-named cards are renamed after every mutation, inside the same undo step.
 import { scoring as shippedScoring } from '../../../src/content/generated/scoring.js';
 import { CardNameParts, RankName } from '../../../src/model/combatPower.js';
@@ -8,22 +7,23 @@ import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { ScoreCardEntry } from './cardModel.js';
-import {
-    ClearNewDraft,
-    RefreshSubclassEdit,
-    SelectedCardDef,
-} from './cardEdit.js';
+import { ClearNewDraft, RefreshSubclassEdit, SelectedCardDef } from './cardEdit.js';
 import { UpdateCardTileInPlace } from './cardGallery.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import { SyncAllViews } from './views.js';
+import { StudioText } from '../studioText.js';
 
 const NAME_INPUT_ID = 'edit-name';
 const SHEET_TITLE_ID = 'inspector-sheet-title';
 const CARD_PREVIEW_ID = 'inspector-card-preview';
 const NAME_HINT_ID = 'name-hint';
-const NO_SECOND_EFFECT = 'no second effect';
-const HINT_SEPARATOR = ' · ';
-const DROPPED_SEPARATOR = ', ';
+const NamingText = Object.freeze({
+    hint: 'cardsTab.naming.hint',
+    trimmed: 'cardsTab.naming.trimmed',
+    partSeparator: 'cardsTab.naming.partSeparator',
+    noSecondEffect: 'cardsTab.naming.noSecondEffect',
+    autoNamed: 'cardsTab.naming.autoNamed',
+});
 const FACE_UPGRADE_LEVEL = 0;
 
 function isWordTable(words)
@@ -66,7 +66,11 @@ function nameParts(def, scoreEntry = ScoreCardEntry(def))
 {
     try
     {
-        return CardNameParts(scoreEntry.face, FACE_UPGRADE_LEVEL, NamingScoring(state.scoring));
+        return CardNameParts(
+            scoreEntry.face,
+            FACE_UPGRADE_LEVEL,
+            NamingScoring(state.scoring),
+        );
     }
     catch
     {
@@ -108,17 +112,14 @@ function refreshSelectedName(selected)
     StudioUi.cardEditorDockUi?.refreshEntity?.();
 }
 
-/** The rank's roman numeral from the naming config, or empty text. */
+// The rank's roman numeral from the naming config, or empty text.
 export function RomanFor(rank)
 {
     const roman = state.scoring.naming?.roman || shippedScoring.naming?.roman || [];
     return roman[rank] || '';
 }
 
-/**
- * A config's naming with the shipped word tables under it,
- * so an older config still names cards.
- */
+// A config's naming over the shipped word tables, so an older config still names cards.
 export function NamingScoring(scoringRef)
 {
     const own = scoringRef?.naming;
@@ -141,13 +142,13 @@ export function NamingScoring(scoringRef)
     };
 }
 
-/** The name Auto-name gives a card now: its convention name. */
+// The name Auto-name gives a card now: its convention name.
 export function AutoNameFor(def, scoreEntry = ScoreCardEntry(def))
 {
     return nameParts(def, scoreEntry).name;
 }
 
-/** Renames every auto-named card whose name has moved; returns the renamed cards. */
+// Renames every auto-named card whose name has moved; returns the renamed cards.
 export function SyncAutoNames({ render = true } = {})
 {
     const renamed = renamedAutoNamedCards();
@@ -167,7 +168,7 @@ export function SyncAutoNames({ render = true } = {})
     return renamed;
 }
 
-/** Turns Auto-name on for the given cards and renames them, as one undo step. */
+// Turns Auto-name on for the given cards and renames them, as one undo step.
 export function AutoNameSelectedCards(ids)
 {
     const selected = new Set(ids);
@@ -189,10 +190,10 @@ export function AutoNameSelectedCards(ids)
     SaveDraft({
         autoName: false,
     });
-    Toast(`Auto-named ${cards.length} selected cards`);
+    Toast(StudioText(NamingText.autoNamed, { count: cards.length }));
 }
 
-/** The muted line under Name: what the name is built from. */
+// The muted line under Name: what the name is built from.
 export function RenderNameHint(def, scoreEntry = ScoreCardEntry(def))
 {
     const hint = document.getElementById(NAME_HINT_ID);
@@ -201,11 +202,15 @@ export function RenderNameHint(def, scoreEntry = ScoreCardEntry(def))
         return;
     }
     const parts = nameParts(def, scoreEntry);
-    const source = parts.source || NO_SECOND_EFFECT;
+    const source = parts.source || StudioText(NamingText.noSecondEffect);
+    const dropped = parts.dropped?.join(StudioText(NamingText.partSeparator));
     const trimmed = parts.dropped?.length
-        ? `${HINT_SEPARATOR}Trimmed: ${parts.dropped.join(DROPPED_SEPARATOR)}`
+        ? StudioText(NamingText.trimmed, { parts: dropped })
         : '';
-    const rankName = RankName(scoreEntry.rank);
-    hint.textContent = `Convention: ${parts.name}${trimmed}${HINT_SEPARATOR}from ${source}`
-        + `${HINT_SEPARATOR}${rankName}`;
+    hint.textContent = StudioText(NamingText.hint, {
+        name: parts.name,
+        trimmed,
+        source,
+        rank: RankName(scoreEntry.rank),
+    });
 }
