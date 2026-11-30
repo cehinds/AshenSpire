@@ -1,0 +1,93 @@
+// The Studio decks file: a Save writes only decks.json and a reload reads the same decks back.
+// Every case runs in a throwaway folder, never the checkout.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+  ReadStudioSave,
+  SaveStudioSave,
+} from '../tools/score-studio-save.mjs';
+import {
+  StudioSaveDir,
+  StudioSaveDocument,
+  StudioSaveFiles,
+  StudioSaveFileNames,
+  StudioSaveData,
+} from '../tools/score-studio/studioSaveFiles.js';
+
+const tempPrefix = 'ashen-studio-decks-';
+const textEncoding = 'utf8';
+const pathSeparator = '/';
+const fixedTime = '2026-11-30T10:00:00.000Z';
+const fixture = JSON.parse(
+  readFileSync(new URL('./fixtures/score-studio-decks-save.json', import.meta.url), textEncoding),
+);
+const decksName = StudioSaveFileNames.Decks;
+const clock = Object.freeze({
+  now: () => fixedTime,
+  runBuildStep: () => undefined,
+});
+
+function withTempRepo(run)
+{
+  const root = mkdtempSync(join(tmpdir(), tempPrefix));
+  try
+  {
+    return run(root);
+  }
+  finally
+  {
+    rmSync(root, {
+      recursive: true,
+      force: true,
+    });
+  }
+}
+
+function decksBody(revision, decks)
+{
+  return {
+    revision,
+    files: { [decksName]: StudioSaveDocument(decksName, { decks }, fixedTime) },
+  };
+}
+
+test('decks save: writes only decks.json and a reload reads the same decks', () =>
+{
+  withTempRepo((root) =>
+  {
+    const { revision } = ReadStudioSave(root);
+    SaveStudioSave(root, decksBody(revision, fixture.decks), clock);
+    const studioDir = join(root, ...StudioSaveDir.split(pathSeparator));
+    assert.deepEqual(readdirSync(studioDir), ['decks.json']);
+    const reloaded = ReadStudioSave(root);
+    const document = reloaded.files[decksName];
+    assert.deepEqual(StudioSaveData(decksName, document).decks, fixture.decks);
+    assert.equal(document.savedAt, fixedTime);
+    assert.equal(StudioSaveFiles[decksName].path.endsWith('/decks.json'), true);
+  });
+});
+
+for (const refused of fixture.refusedDecks)
+{
+  test(`decks save refuses ${refused.label}`, () =>
+  {
+    withTempRepo((root) =>
+    {
+      const { revision } = ReadStudioSave(root);
+      assert.throws(
+        () => SaveStudioSave(root, decksBody(revision, refused.decks), clock),
+        new RegExp(refused.message),
+      );
+      assert.throws(() => readdirSync(join(root, ...StudioSaveDir.split(pathSeparator))));
+    });
+  });
+}

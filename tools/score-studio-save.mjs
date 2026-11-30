@@ -67,6 +67,7 @@ const studioSaveDataChecks = Object.freeze({
     [StudioSaveFileNames.Cards]: checkCardsData,
     [StudioSaveFileNames.ArtLayers]: checkArtLayersData,
     [StudioSaveFileNames.Templates]: checkTemplatesData,
+    [StudioSaveFileNames.Decks]: checkDecksData,
 });
 
 export const StudioSaveStaleMessage = 'The Studio save files changed since this Studio loaded them'
@@ -753,6 +754,15 @@ function checkTemplatesData(data)
         data.templates,
         isPlainObject,
         'templates must be an array of objects.',
+    );
+}
+
+function checkDecksData(data)
+{
+    requireArrayOf(
+        data.decks,
+        isPlainObject,
+        'decks must be an array of objects.',
     );
 }
 

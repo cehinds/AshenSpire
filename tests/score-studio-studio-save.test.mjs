@@ -321,6 +321,7 @@ test('studio save: cards go to the game card file; the rest sit in content/sourc
     'games/ashenspire/packs/core/cards.json',
     'content/source/studio/artLayers.json',
     'content/source/studio/templates.json',
+    'content/source/studio/decks.json',
   ]);
 });
 
@@ -331,6 +332,7 @@ test('studio save: a first save merges the card into the game card file, rebuild
   {
     const empty = ReadStudioSave(root);
     assert.deepEqual(Object.values(empty.files), [
+      null,
       null,
       null,
       null,
