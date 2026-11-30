@@ -1,0 +1,33 @@
+{
+  "$note": "How the card upgrade section edits a card's own upgrade block, read by studio/upgradeEdit.js and studio/upgradeSection.js. The block holds only what the upgraded card changes; the game merges it over the card.",
+  "costFields": {
+    "$note": "The upgrade fields each price writes, in the card's own order: a card's SP is its staminaCost and its action cost, its MP is its manaCost.",
+    "sp": [
+      "staminaCost",
+      "cost"
+    ],
+    "mp": [
+      "manaCost"
+    ]
+  },
+  "keywords": [
+    "exhaust",
+    "retain",
+    "ethereal",
+    "innate",
+    "unplayable"
+  ],
+  "addableEffects": [
+    "damage",
+    "block",
+    "draw",
+    "heal",
+    "gainBarrier",
+    "restorePoise",
+    "poiseDamage",
+    "restoreStamina",
+    "restoreMana"
+  ],
+  "costMin": 0,
+  "costMax": 10
+}

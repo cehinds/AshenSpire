@@ -273,11 +273,36 @@
       "$note": "Edits to the selected card: one Undo step per typing burst, live number edits rescored in place, Auto text and MutateSelectedCard. No listeners; cardInspectorEdits and cardFeatureEdits wire the inspector controls."
     },
     {
+      "id": "featureDefaults",
+      "path": "./featureDefaults.js",
+      "enabled": true,
+      "$note": "What a new effect starts with, from cardInspectorEdits.json. No listeners."
+    },
+    {
+      "id": "upgradeEdit",
+      "path": "./upgradeEdit.js",
+      "enabled": true,
+      "$note": "Edits to a card's own upgrade block, written as the game merges it. No listeners."
+    },
+    {
+      "id": "upgradePreview",
+      "path": "./upgradePreview.js",
+      "enabled": true,
+      "$note": "Whether the inspector card preview shows the card upgraded. No listeners."
+    },
+    {
       "id": "upgradeRows",
       "path": "./upgradeRows.js",
       "enabled": true,
       "wiredByBoot": true,
       "$note": "One inspector row per numeric upgrade value, from upgradeRows.json. Wire() lets each row edit the upgraded card's own number."
+    },
+    {
+      "id": "upgradeSection",
+      "path": "./upgradeSection.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Card upgrade section: the upgrade block's costs, keywords, added effects, text and preview. Wire() adds its listeners."
     },
     {
       "id": "cardSaveButton",

@@ -1,0 +1,84 @@
+// A card's upgrade block edits round-trip, and the upgraded card Studio shows is the one the game
+// plays: the card's own block wins, merged over the card (upgradedDefinition).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { contentBundle } from '../src/content/index.js';
+import { createRegistries, resolveCard } from '../src/model/registries.js';
+import { upgradedDefinition } from '../src/model/cardUpgrade.js';
+import { MemoryStorage } from './helpers/studioStorage.mjs';
+
+globalThis.localStorage ??= MemoryStorage();
+globalThis.location ??= { search: '' };
+await import('../tools/score-studio/studio/scoringControls.js');
+const Edit = await import('../tools/score-studio/studio/upgradeEdit.js');
+
+const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/studio-upgrade-edit.json', import.meta.url));
+const ROOT_PATH = fileURLToPath(new URL('../', import.meta.url));
+const TEXT_ENCODING = 'utf8';
+const Case = JSON.parse(readFileSync(FIXTURE_PATH, TEXT_ENCODING));
+const packCards = JSON.parse(readFileSync(ROOT_PATH + Case.cardsFile, TEXT_ENCODING));
+const registries = createRegistries(contentBundle);
+
+function sweepCard()
+{
+    return structuredClone(packCards.find(card => card.id === Case.editCardId));
+}
+
+function afterJson(card)
+{
+    return JSON.parse(JSON.stringify(card));
+}
+
+test('upgrade edits write the block the game reads, and survive a save', () =>
+{
+    const card = sweepCard();
+    assert.equal(card.upgrade, undefined, 'the card starts with no upgrade');
+    Edit.AddUpgradeEffect(card, Case.addedOp);
+    Edit.ToggleUpgradeKeyword(card, Case.addedKeyword);
+    Edit.SetUpgradeCost(card, Edit.UpgradeCostPools.sp, Case.spCost);
+    Edit.SetUpgradeText(card, Case.upgradedText);
+    const saved = afterJson(card);
+    const view = Edit.UpgradedView(saved);
+    assert.equal(view.effects.length, card.effects.length + 1);
+    assert.ok(view.keywords.includes(Case.addedKeyword));
+    assert.equal(Edit.UpgradeCostOf(saved, Edit.UpgradeCostPools.sp), Case.spCost);
+    assert.equal(view.textTemplate, Case.upgradedText);
+    const game = upgradedDefinition(saved);
+    assert.deepEqual(game.effects, view.effects, 'the game plays the same effects');
+    assert.deepEqual(game.keywords, view.keywords, 'the game plays the same keywords');
+    assert.equal(game.staminaCost, Case.spCost);
+});
+
+test('clearing every change leaves no upgrade block', () =>
+{
+    const card = sweepCard();
+    Edit.AddUpgradeEffect(card, Case.addedOp);
+    Edit.RemoveUpgradeEffect(card, card.upgrade.effects.length - 1);
+    Edit.SetUpgradeCost(card, Edit.UpgradeCostPools.sp, Case.spCost);
+    Edit.SetUpgradeCost(card, Edit.UpgradeCostPools.sp, null);
+    delete card.upgrade.effects;
+    Edit.PruneEmptyUpgrade(card);
+    assert.equal(card.upgrade, undefined);
+});
+
+test('every core card: the upgraded view is the card the game resolves upgraded', () =>
+{
+    for (const card of packCards)
+    {
+        const view = Edit.UpgradedView(card);
+        const game = upgradedDefinition(card);
+        assert.deepEqual(view.effects, game.effects, `${card.id} effects`);
+        assert.deepEqual(view.keywords, game.keywords, `${card.id} keywords`);
+        assert.equal(view.textTemplate, game.textTemplate, `${card.id} text`);
+        if (registries.cards.has(card.id))
+        {
+            const resolved = resolveCard(registries, {
+                cardId: card.id,
+                upgraded: true,
+            });
+            assert.deepEqual(resolved.effects, game.effects, `${card.id} resolved effects`);
+        }
+    }
+});

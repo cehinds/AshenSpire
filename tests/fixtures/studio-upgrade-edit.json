@@ -1,0 +1,10 @@
+{
+  "$note": "Cases for tests/studio-upgrade-edit.test.mjs: edits to a card's upgrade block and the game's upgraded card.",
+  "cardsFile": "games/ashenspire/packs/core/cards.json",
+  "profileId": "core",
+  "editCardId": "core.sweep",
+  "addedOp": "block",
+  "addedKeyword": "retain",
+  "spCost": 1,
+  "upgradedText": "Deal {damage} damage to ALL enemies. Gain {block} Block."
+}

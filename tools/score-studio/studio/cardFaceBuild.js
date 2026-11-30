@@ -4,13 +4,18 @@ import { renderCard } from '../../../src/ui/components/card.js';
 import { studioCardOverrides, studioRegistries } from './studioCore.js';
 import { CardOwnRulesFor, ProjectEditedCard } from './cardText.js';
 import { LiveCardIdFor } from './cardModel.js';
+import { upgradedDefinition } from '../../../src/model/cardUpgrade.js';
 import { FaceRulesText } from './faceRulesText.js';
 
 const CARD_FACE_LEVEL = 'inspect';
 
 // The card under its live id (so edits reach the face), projected the way the game projects it.
 // It reads the card's own numbers, the same ones the amount box shows.
-export function BuildCardFace(def, liveId)
+export function BuildCardFace(
+    def,
+    liveId,
+    upgraded = false,
+)
 {
     const liveDef = studioCardOverrides.get(liveId) || def;
     const definition = liveId === def.id
@@ -19,7 +24,9 @@ export function BuildCardFace(def, liveId)
     const faceOptions = {
         inspection: false,
         level: CARD_FACE_LEVEL,
-        definition,
+        definition: upgraded
+            ? upgradedDefinition(definition)
+            : definition,
         rules: CardOwnRulesFor(def),
         showArt: true,
     };
@@ -33,11 +40,15 @@ export function BuildCardFace(def, liveId)
 }
 
 /** The words the card's face prints for it, numbers filled, or '' when the face cannot draw. */
-export function FaceTextFor(def)
+export function FaceTextFor(def, upgraded = false)
 {
     try
     {
-        const face = BuildCardFace(def, LiveCardIdFor(def));
+        const face = BuildCardFace(
+            def,
+            LiveCardIdFor(def),
+            upgraded,
+        );
         return face
             ? FaceRulesText(face.innerHTML)
             : '';

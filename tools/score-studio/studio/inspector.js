@@ -38,7 +38,9 @@ import { RenderScoreParts } from './scoreBreakdown.js';
 import { SelectedCardDef } from './cardEdit.js';
 import { StudioText } from '../studioText.js';
 import { RenderUpgradeRows } from './upgradeRows.js';
+import { RenderUpgradeSection } from './upgradeSection.js';
 import { RenderCardTextView } from './cardTextView.js';
+import { UpgradePreview } from './upgradePreview.js';
 
 // Tags kept off the Active Features list: bookkeeping the inspector edits elsewhere.
 const HIDDEN_TAG_PREFIXES = Object.freeze([
@@ -597,7 +599,12 @@ export function RenderInspector()
         return;
     }
     StudioUi.cardEditorDockUi?.refreshEntity?.();
-    RenderCardWithLayers(def, byId(InspectorId.preview));
+    RenderCardWithLayers(
+        def,
+        byId(InspectorId.preview),
+        null,
+        UpgradePreview.upgraded,
+    );
     byId(InspectorId.sheetTitle).textContent = def.name || '';
     const sc = ScoreCardEntry(def);
     RenderScoreSummary(def, sc);
@@ -607,6 +614,7 @@ export function RenderInspector()
     renderOverrideFields(def);
     renderFeatureList(def, sc);
     RenderUpgradeRows(def);
+    RenderUpgradeSection(def);
     RenderCostChips(def, sc);
     RenderScoreParts(def, sc);
 }

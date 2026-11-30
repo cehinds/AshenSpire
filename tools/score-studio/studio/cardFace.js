@@ -139,9 +139,14 @@ function renderCardFace(
     def,
     liveId,
     container,
+    upgraded,
 )
 {
-    const face = BuildCardFace(def, liveId);
+    const face = BuildCardFace(
+        def,
+        liveId,
+        upgraded,
+    );
     if (!face)
     {
         return;
@@ -252,6 +257,7 @@ export function RenderCardWithLayers(
     def,
     container,
     sc = null,
+    upgraded = false,
 )
 {
     container.innerHTML = '';
@@ -263,6 +269,7 @@ export function RenderCardWithLayers(
             def,
             liveId,
             container,
+            upgraded,
         );
     }
     catch (error)

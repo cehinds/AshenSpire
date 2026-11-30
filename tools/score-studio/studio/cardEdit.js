@@ -12,6 +12,7 @@ import { RenderCardWithLayers } from './cardFace.js';
 import { RenderInspector } from './inspector.js';
 import { RefreshInspectorScoreInPlace } from './inspectorScore.js';
 import { TextFromEffects } from './effectText.js';
+import { UpgradePreview } from './upgradePreview.js';
 
 // Card text Auto: while on, every feature edit rewrites the card text from its effects.
 // Typing in the text box turns it off, so the designer's own words are never overwritten.
@@ -120,7 +121,12 @@ export function CommitLiveCardEdit()
     {
         return;
     }
-    RenderCardWithLayers(def, document.getElementById(INSPECTOR_PREVIEW_ID));
+    RenderCardWithLayers(
+        def,
+        document.getElementById(INSPECTOR_PREVIEW_ID),
+        null,
+        UpgradePreview.upgraded,
+    );
     UpdateCardTileInPlace(def.id);
     ComputeShiftCount();
 }

@@ -1,0 +1,31 @@
+{
+  "$note": "The Card upgrade section of the inspector, read by studio/upgradeSection.js. The ids are the elements in index.html; the rows, chips and words are built from these.",
+  "ids": {
+    "section": "upgrade-section",
+    "previewToggle": "toggle-upgraded-preview",
+    "spInput": "upgrade-sp",
+    "mpInput": "upgrade-mp",
+    "addSelect": "upgrade-add-select",
+    "addButton": "upgrade-add-button",
+    "keywordChips": "upgrade-keyword-chips",
+    "autoToggle": "toggle-auto-upgrade-text",
+    "text": "upgrade-text",
+    "derived": "upgrade-derived",
+    "list": "upgrade-features-list"
+  },
+  "classes": {
+    "chip": "q-chip",
+    "chipOn": "is-on"
+  },
+  "keywordAttribute": "data-upgrade-keyword",
+  "keywordDataset": "upgradeKeyword",
+  "text": {
+    "keywordOn": "cardsTab.upgradeSection.keywordOn",
+    "keywordOff": "cardsTab.upgradeSection.keywordOff",
+    "derivedLabel": "cardsTab.upgradeSection.derivedLabel",
+    "derivedTip": "cardsTab.upgradeSection.derivedTip",
+    "derivedEntry": "cardsTab.upgradeSection.derivedEntry",
+    "derivedSeparator": "cardsTab.upgradeSection.derivedSeparator"
+  },
+  "addEffectPrefix": "effect:"
+}

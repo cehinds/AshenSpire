@@ -198,6 +198,25 @@
     "$note": "The toast when typing a name turns Auto-name off.",
     "autoNameOff": "Auto-name off: you named this card"
   },
+  "upgradeSection": {
+    "$note": "The Card upgrade section: what the upgraded card changes. {kind} and {weight} are a rolled upgrade step and its weight.",
+    "heading": "Card upgrade",
+    "preview": " Upgraded",
+    "previewTip": "Show the card face upgraded",
+    "spCost": "SP Cost ",
+    "mpCost": "MP Cost ",
+    "addLabel": "Add a change to the upgraded card",
+    "addPrompt": "+ Add upgrade change...",
+    "add": "Add",
+    "text": "Upgraded card text",
+    "autoTextTip": "Write the upgraded card text from its upgraded effects",
+    "keywordOn": "{keyword} on",
+    "keywordOff": "+ {keyword}",
+    "derivedLabel": "Then {count} kinds of rolled upgrade (read-only)",
+    "derivedTip": "The game adds more upgrades by rolling these steps, with these weights: {list}. Change them in Game content, Card upgrades, not on the card.",
+    "derivedEntry": "{kind} {weight}",
+    "derivedSeparator": ", "
+  },
   "upgradeRows": {
     "$note": "The inspector's upgrade value rows: one numeric value of the upgraded card each.",
     "listLabel": "Upgrade values",
