@@ -1,7 +1,7 @@
 import { wireframeUi } from '../../content/wireframeUi.js';
 import { relicPropertyRules } from '../../model/registries.js';
 import { balance } from '../../content/balance.js';
-import { HudBarRows } from '../../model/hudBarRows.js';
+import { HudBarRows } from '../../content/hudBarRows.js';
 import { statuses as statusTable } from '../../content/statuses.js';
 import { t, UiFullText, has } from '../strings.js';
 

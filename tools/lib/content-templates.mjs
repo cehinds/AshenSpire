@@ -5,9 +5,9 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
     EXTENDS_KEY,
-    ExtendsMessage,
     ExtendsResolver,
 } from '../../src/config/extendsMerge.js';
+import { ExtendsMessage } from '../../src/model/extendsMessage.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TEXT_ENCODING = 'utf8';

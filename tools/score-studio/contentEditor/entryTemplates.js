@@ -3,9 +3,9 @@
 import {
     EXTENDS_KEY,
     EXTENDS_PROBLEMS,
-    ExtendsMessage,
     ExtendsResolver,
 } from '../../../src/config/extendsMerge.js';
+import { ExtendsMessage } from '../../../src/model/extendsMessage.js';
 
 const NOTE_KEY = '$note';
 const EMPTY_ID_CODE = 'emptyId';
