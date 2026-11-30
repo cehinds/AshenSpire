@@ -10,8 +10,11 @@ import {
 import { SyncAutoNames } from './naming.js';
 import draftConfig from './draft.json' with { type: 'json' };
 import { DomEvent } from './kit/dom.js';
+import { DraftScope } from './draftScope.js';
 
-export const DRAFT_STORAGE_KEY = draftConfig.storageName;
+const pagePath = globalThis.location?.pathname ?? '';
+const draftScope = DraftScope(pagePath, draftConfig.entryPath);
+export const DRAFT_STORAGE_KEY = `${draftConfig.storageName}${draftScope}`;
 const DRAFT_SAVE_DELAY_MS = 300;
 const HIDDEN_VISIBILITY = 'hidden';
 

@@ -45,6 +45,15 @@ import { folderZipBytes, zipFolderName } from '../src/model/offlineDownload.js';
 import { ASSET_BASE_FILE, packPinOf, packPages, publishPack, serviceWorkerFindings, storeFindings, writeServiceWorker } from './pages-store.mjs';
 import { SW_FILE, SW_KILL, SW_VERSION, serviceWorkerSource } from './pages-sw.mjs';
 import { objectPath } from './asset-pack.mjs';
+import {
+  StudioChannelsIn,
+  StudioFolder,
+  StudioHref,
+  StudioLinkText,
+  StudioMissingText,
+  StudioPages,
+  StudioRedirectPage,
+} from './pages-studio.mjs';
 import { fetchPlanFor } from './art-source.mjs';
 import { alternativePairs, channelRole, downloadChannel, siteRoot } from './alternative-branches.mjs';
 import { execFileSync } from 'node:child_process';
@@ -1263,14 +1272,14 @@ export function branchPreviewSection(previews) {
   return `${head}\n<p>Current feature, fix and chore branch builds appear here, played in a sandbox that does not keep progress. Only builds matching current code are published.</p>\n<div class="grid">${cards}</div>`;
 }
 
-export function rootIndex(branchData, generatedAt, otherPages, previews = null) {
+export function rootIndex(branchData, generatedAt, otherPages, previews = null, studios = []) {
   const cards = (data) => data.map((d) => {
     const { branch, builds } = d;
     const b = builds[0];
-    if (!b) return `<section class="card"><h3>${esc(branch)}</h3><p class="role">${esc(branchRole(branch))}</p><p class="meta">no build found on this branch</p>${uncommittedNote(branch, isCurrent(d), d.headTracksBuild)}</section>`;
+    if (!b) return `<section class="card"><h3>${esc(branch)}</h3><p class="role">${esc(branchRole(branch))}</p><p class="meta">no build found on this branch</p>${uncommittedNote(branch, isCurrent(d), d.headTracksBuild)}${studioLine('', branch, studios)}</section>`;
     return `<section class="card"><h3>${esc(branch)}</h3><p class="role">${esc(branchRole(branch))}</p>${uncommittedNote(branch, isCurrent(d), d.headTracksBuild)}
 <p class="stamp">${esc(stampOf(b))}</p><p class="meta">built ${esc(b.built)} · commit <a href="${commitUrl(b)}">${b.sha.slice(0, 10)}</a> · <a href="${changelogUrl(b)}">changelog</a></p>${changesListHtml(b.changes)}
-<a class="play" href="${branch}/${b.ordinal}/">Play ${esc(branch)} ${b.ordinal}</a>${b.mobileBytes ? ` <a class="play" href="${branch}/${b.ordinal}/mobile/">Play mobile</a>` : ''} ${downloadButtons('', b, '')} <a href="${branch}/">all ${esc(branch)} builds (${builds.length})</a></section>`;
+<a class="play" href="${branch}/${b.ordinal}/">Play ${esc(branch)} ${b.ordinal}</a>${b.mobileBytes ? ` <a class="play" href="${branch}/${b.ordinal}/mobile/">Play mobile</a>` : ''} ${downloadButtons('', b, '')} <a href="${branch}/">all ${esc(branch)} builds (${builds.length})</a>${studioLine('', branch, studios)}</section>`;
   }).join('\n');
   const all = branchData.flatMap((d) => d.builds).sort((a, b) => b.ordinal - a.ordinal);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AshenSpire — builds</title><style>${CSS}</style></head><body><main>
@@ -1292,7 +1301,27 @@ ${otherPages.length ? `<ul>${otherPages.map((pg) => `<li><a href="${esc(pg.href)
 </main></body></html>`;
 }
 
-export function branchIndex(branch, builds, head, generatedAt, current = true, headTracksBuild = false) {
+/** The Studio line on a channel's card or page: its link, or why there is none. */
+function studioLine(prefix, branch, studios)
+{
+  if (!StudioPages.channels.includes(branch)) return '';
+  if (!studios.includes(branch))
+  {
+    return `<p class="meta">${esc(StudioMissingText(branch))}</p>`;
+  }
+  const href = StudioHref(prefix, branch);
+  return `<p><a class="play" href="${href}">${esc(StudioLinkText(branch))}</a></p>`;
+}
+
+export function branchIndex(
+  branch,
+  builds,
+  head,
+  generatedAt,
+  current = true,
+  headTracksBuild = false,
+  studios = [],
+) {
   // NO HEAD MEANS THE BRANCH IS GONE, and the page says exactly that rather
   // than linking a commit that does not exist. `head` is null only on that
   // path — buildsOf returns it for a branch with no ref.
@@ -1302,6 +1331,7 @@ export function branchIndex(branch, builds, head, generatedAt, current = true, h
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AshenSpire — ${esc(branch)} builds</title><style>${CSS}</style></head><body><main>
 <p><a href="${siteRoot(branch)}">← all branches</a></p><h1>${esc(branch)} builds</h1><p class="lead">${esc(branchRole(branch))} · ${headLine}</p>
 ${uncommittedNote(branch, current, headTracksBuild)}
+${studioLine(siteRoot(branch), branch, studios)}
 ${skippedNote(branch)}
 ${builds.length && !current ? `<p><a class="play" href="${builds[0].ordinal}/">Play newest listed (${builds[0].ordinal})</a>${builds[0].mobileBytes ? ` <a class="play" href="${builds[0].ordinal}/mobile/">Play newest listed mobile</a>` : ''}</p>` : ''}
 ${builds.length && current ? `<p><a class="play" href="${builds[0].ordinal}/">Play latest (${builds[0].ordinal})</a>${builds[0].mobileBytes ? ` <a class="play" href="${builds[0].ordinal}/mobile/">Play latest mobile</a>` : ''} ${downloadButtons(siteRoot(branch), builds[0], ` latest (${builds[0].ordinal})`)} <span class="meta">On a phone, use Play — this file is large.</span> <a class="play" href="latest/">/latest/ alias</a>${builds[0].mobileBytes ? ` <a class="play" href="latest/mobile/">/latest/mobile/ alias</a>` : ''}</p>
@@ -1370,14 +1400,14 @@ function sourceAssetPlan(outDir, mainRef) {
   }
   return plan;
 }
-/** Publish Score Studio from dev's tip at /score-studio/ so it can be used directly on GitHub Pages (Download JSON mode). */
+/** Score Studio's module trees, published per channel by publishScoreStudio (Download JSON mode). */
 const SCORE_STUDIO_TREES = [
   'engine',
   'src',
   'styles',
   'tools/score-studio',
   'tests/helpers/test-registry.mjs',
-  'tests/checkers/suiteRules.mjs',
+  'tests/checkers',
   'tests/helpers/test-shards.mjs',
   'tests/checkers/templateRules.mjs',
   'tests/checkers/probes/probeIds.mjs',
@@ -1406,33 +1436,76 @@ const SCORE_STUDIO_ASSET_PREFIXES = [
   'assets/ui/',
   'assets/fonts/',
 ];
-function publishScoreStudio(outDir) {
-  const devRef = refFor('dev');
-  if (!devRef || !inTree(devRef, 'tools/score-studio/index.html')) return false;
-  const studioDir = join(outDir, 'score-studio');
-  mkdirSync(studioDir, { recursive: true });
-  const hasTiming = SCORE_STUDIO_TIMING_FILES.every(file => inTree(devRef, file));
-  const studioFiles = hasTiming ? [...SCORE_STUDIO_TREES, ...SCORE_STUDIO_TIMING_FILES] : SCORE_STUDIO_TREES;
-  extractTree(devRef, studioFiles, studioDir);
+function hydrateStudioArt(outDir, ref, studioDir, hasTiming)
+{
+  let manifest;
+  try
+  {
+    const raw = git(['show', `${ref}:art-manifest.json`], { stdio: ['ignore', 'pipe', 'ignore'] });
+    manifest = JSON.parse(raw).assets || {};
+  }
+  catch
+  {
+    return 0;
+  }
   let hydrated = 0;
-  try {
-    const manifest = JSON.parse(git(['show', `${devRef}:art-manifest.json`], { stdio: ['ignore', 'pipe', 'ignore'] })).assets || {};
-    for (const [id, row] of Object.entries(manifest)) {
-      const timingAsset = hasTiming && (SCORE_STUDIO_TIMING_ASSETS.has(id) || id.startsWith('assets/recipient-effects/'));
-      if (!timingAsset && !SCORE_STUDIO_ASSET_PREFIXES.some((p) => id.startsWith(p))) continue;
-      const rec = row.light || row.common;
-      if (!rec || !/^[0-9a-f]{64}$/.test(rec.sha256 || '')) continue;
-      const from = join(outDir, objectPath(rec.sha256, id));
-      if (!existsSync(from)) continue;
-      mkdirSync(dirname(join(studioDir, id)), { recursive: true });
-      cpSync(from, join(studioDir, id));
-      hydrated++;
-    }
-  } catch { /* best-effort art hydration when object store is present */ }
-  console.log(`  /score-studio/: ${hydrated} assets hydrated`);
-  writeFileSync(join(studioDir, 'index.html'),
-    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=tools/score-studio/"><title>AshenSpire — Score Studio</title></head><body><p>Opening <a href="tools/score-studio/">Score Studio</a>…</p><script>location.replace("tools/score-studio/");</script></body></html>\n');
+  for (const [id, row] of Object.entries(manifest))
+  {
+    const isTimingAsset = SCORE_STUDIO_TIMING_ASSETS.has(id)
+      || id.startsWith('assets/recipient-effects/');
+    const wanted = (hasTiming && isTimingAsset)
+      || SCORE_STUDIO_ASSET_PREFIXES.some((prefix) => id.startsWith(prefix));
+    if (!wanted) continue;
+    const from = StudioPages.artTiers
+      .map((tier) => row[tier])
+      .filter((rec) => rec && /^[0-9a-f]{64}$/.test(rec.sha256 || ''))
+      .map((rec) => join(outDir, objectPath(rec.sha256, id)))
+      .find((path) => existsSync(path));
+    if (!from) continue;
+    mkdirSync(dirname(join(studioDir, id)), { recursive: true });
+    cpSync(from, join(studioDir, id));
+    hydrated++;
+  }
+  return hydrated;
+}
+/** Whether `channel`'s tip carries a Studio to publish. */
+function hasStudio(channel)
+{
+  const ref = refFor(channel);
+  return Boolean(ref) && inTree(ref, StudioPages.sourceFile);
+}
+/** Publish `channel`'s Studio from its tip at /<channel>/score-studio/. */
+function publishScoreStudio(outDir, channel)
+{
+  if (!hasStudio(channel)) return false;
+  const ref = refFor(channel);
+  const studioDir = join(outDir, StudioFolder(channel));
+  mkdirSync(studioDir, { recursive: true });
+  const hasTiming = SCORE_STUDIO_TIMING_FILES.every((file) => inTree(ref, file));
+  const studioFiles = hasTiming
+    ? [...SCORE_STUDIO_TREES, ...SCORE_STUDIO_TIMING_FILES]
+    : SCORE_STUDIO_TREES;
+  extractTree(ref, studioFiles, studioDir);
+  const hydrated = hydrateStudioArt(outDir, ref, studioDir, hasTiming);
+  console.log(`  /${StudioFolder(channel)}/: ${hydrated} assets hydrated`);
+  const entryPage = StudioRedirectPage(channel, StudioPages.entry, esc);
+  writeFileSync(join(studioDir, 'index.html'), entryPage);
   return true;
+}
+/** The older /score-studio/ address and its deep link open the alias channel's Studio. */
+function writeStudioAlias(outDir, studios)
+{
+  const { channel, folder } = StudioPages.rootAlias;
+  if (!studios.includes(channel)) return;
+  const aliasDir = join(outDir, folder);
+  const deepDir = join(aliasDir, StudioPages.entry);
+  mkdirSync(deepDir, { recursive: true });
+  const aliasPage = StudioRedirectPage(channel, StudioHref('../', channel), esc);
+  writeFileSync(join(aliasDir, 'index.html'), aliasPage);
+  const entryDepth = StudioPages.entry.split('/').filter(Boolean).length;
+  const deepPrefix = '../'.repeat(entryDepth + 1);
+  const deepPage = StudioRedirectPage(channel, StudioHref(deepPrefix, channel), esc);
+  writeFileSync(join(deepDir, 'index.html'), deepPage);
 }
 
 function writeSourceAssets(outDir, mainRef) {
@@ -1707,6 +1780,8 @@ function assemble(outDir, keepOverride) {
   });
   singleNeeded = singleNeededKeys([...listings].map(([branch, l]) => ({ branch, builds: l.builds })), (branch, sha) => (fullArtFor(branch, sha) ? 'full' : 'light'));
   console.log(`rebuild plan: ${rebuildPlan.length} builds (cap ${MAX_REBUILDS} on non-newest)${rebuildPlan.length ? ' — ' + rebuildPlan.map((x) => `${x.branch}/${x.ordinal} ${x.sha.slice(0, 7)} ${x.tier}`).join(', ') : ''}`);
+  // Known before the loop so each channel page can link its Studio; published after it.
+  const studios = StudioChannelsIn(BRANCHES).filter(hasStudio);
   for (const branch of BRANCHES) {
     const { head, builds: allListed, headTracksBuild, headOrdinal } = listings.get(branch);
     const listed = [];
@@ -1774,7 +1849,15 @@ function assemble(outDir, keepOverride) {
       if (existsSync(mobile)) cpSync(mobile, join(latest, 'mobile'), { recursive: true });
     }
     mkdirSync(join(outDir, branch), { recursive: true });
-    const idx = branchIndex(branch, builds, head, generatedAt, current, headTracksBuild);
+    const idx = branchIndex(
+      branch,
+      builds,
+      head,
+      generatedAt,
+      current,
+      headTracksBuild,
+      studios,
+    );
     writeFileSync(join(outDir, branch, 'index.html'), idx);
     for (const b of builds) if (!idx.includes(`href="${siteRoot(branch)}${branch}/${b.ordinal}/"`)) throw new Error(`${branch} index does not link build ${b.ordinal}`);
     checks++;
@@ -1786,11 +1869,24 @@ function assemble(outDir, keepOverride) {
   // discovery below, so they are named by this tool and not listed as other pages.
   const previews = previewsDir ? publishBranchPreviews(outDir, readBranchPreviews(previewsDir, previewSkips)) : [];
   for (const s of previewSkips) console.log(`  SKIPPED preview ${s.branch}: ${s.reason}`);
-  publishScoreStudio(outDir);
+  for (const channel of studios) publishScoreStudio(outDir, channel);
+  writeStudioAlias(outDir, studios);
   const generatedNames = new Set([...BRANCHES.map((branch) => branch.split('/')[0]), 'index.html', 'builds.json', 'objects', 'packs', 'branches', SW_FILE]);
   const otherPages = discoverPages(outDir, generatedNames);
-  const root = rootIndex(branchData, generatedAt, otherPages, previews);
+  const root = rootIndex(branchData, generatedAt, otherPages, previews, studios);
   writeFileSync(join(outDir, 'index.html'), root);
+  for (const channel of studios)
+  {
+    const studioHref = StudioHref('', channel);
+    if (!root.includes(`href="${studioHref}"`))
+    {
+      throw new Error(`root index does not link ${studioHref}`);
+    }
+    if (!existsSync(join(outDir, studioHref, 'index.html')))
+    {
+      throw new Error(`${studioHref} is not published`);
+    }
+  }
   for (const d of branchData) for (const b of d.builds) if (!root.includes(`href="${d.branch}/${b.ordinal}/"`)) throw new Error(`root index does not link ${d.branch}/${b.ordinal}`);
   checks++;
   // THE DOWNLOAD LINK IS PROVEN LIKE THE PLAY LINK IS. A download offered by
