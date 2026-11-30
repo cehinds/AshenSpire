@@ -160,6 +160,7 @@ function decorateCardTile(tile, def)
 {
     StudioUi.cardSelectionUi?.decorateTile(tile, def);
     StudioUi.cardEditorDockUi?.decorateTile(tile, def);
+    StudioUi.deckWorkspaceUi?.decorateTile(tile, def);
 }
 
 export function UpdateCardTileInPlace(cardId)

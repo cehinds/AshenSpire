@@ -16,3 +16,7 @@ body.studio-body .deck-edit-back { min-height: 28px; padding: 0 10px; color: var
 body.studio-body .deck-edit-back:hover, body.studio-body .deck-edit-back:focus-visible { border-color: var(--st-accent); }
 body.studio-body .deck-edit-name { flex: 1 1 auto; min-width: 0; padding: 4px 8px; color: var(--st-text); background: transparent; border: 1px solid transparent; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 600; }
 body.studio-body .deck-edit-name:hover, body.studio-body .deck-edit-name:focus { background: var(--st-surface); border-color: var(--st-border); }
+body.studio-body .studio-card-tile > .deck-edit-toggle { position: absolute; top: 6px; left: 6px; z-index: 30; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; color: var(--st-text); background: rgba(24, 28, 36, .9); border: 1px solid var(--st-border); border-radius: 50%; font: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
+body.studio-body .studio-card-tile > .deck-edit-toggle[hidden] { display: none; }
+body.studio-body .studio-card-tile > .deck-edit-toggle:hover, body.studio-body .studio-card-tile > .deck-edit-toggle:focus-visible { border-color: var(--st-accent); }
+body.studio-body .studio-card-tile > .deck-edit-toggle.is-in-deck { color: #0b1f14; background: var(--st-good); border-color: var(--st-good); }

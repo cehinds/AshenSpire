@@ -94,6 +94,12 @@
     "back": "‹ Decks",
     "backTip": "Back to the deck list",
     "nameLabel": "Deck name",
+    "addMark": "+",
+    "inDeckMark": "✓",
+    "addTip": "Add to {deck}",
+    "removeTip": "Remove from {deck}",
+    "added": "Added {card} to {deck}.",
+    "removed": "Removed {card} from {deck}.",
     "created": "Created {name}."
   },
   "deckList": {

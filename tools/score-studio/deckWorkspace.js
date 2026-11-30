@@ -1,7 +1,11 @@
 // The Decks view's left side: a list of decks, then the card gallery in deck-edit mode.
-// Rename and create decks here; opening one shows the card gallery beside the deck pane.
+// Each tile gets one toggle that adds or removes that card in the open deck.
 import workspaceTable from './deckWorkspace.json' with { type: 'json' };
 import { createCustomDeck } from './customDecks.js';
+import {
+    addSelectedCardsToDeck,
+    removeSelectedCardsFromDeck,
+} from './cardSelection.js';
 import {
     deckCatalogOptions,
     resolveStudioDeck,
@@ -12,6 +16,7 @@ const {
     classes,
     ids,
     data,
+    selectors,
 } = workspaceTable;
 const TextKey = Object.freeze({
     defaultName: 'gallery.decks.defaultName',
@@ -28,6 +33,12 @@ const TextKey = Object.freeze({
     back: 'gallery.deckWorkspace.back',
     backTip: 'gallery.deckWorkspace.backTip',
     nameLabel: 'gallery.deckWorkspace.nameLabel',
+    addMark: 'gallery.deckWorkspace.addMark',
+    inDeckMark: 'gallery.deckWorkspace.inDeckMark',
+    addTip: 'gallery.deckWorkspace.addTip',
+    removeTip: 'gallery.deckWorkspace.removeTip',
+    added: 'gallery.deckWorkspace.added',
+    removed: 'gallery.deckWorkspace.removed',
     created: 'gallery.deckWorkspace.created',
 });
 const ClassDeckPrefix = 'class:';
@@ -39,6 +50,7 @@ const ElementTag = Object.freeze({
 });
 const DomEventName = Object.freeze({
     click: 'click',
+    keydown: 'keydown',
     change: 'change',
 });
 
@@ -80,6 +92,24 @@ export function CreateEmptyDeck(state)
             ...decks,
             deck,
         ],
+    };
+}
+
+/** The deck list with the card added or, when the deck already holds it, removed. */
+export function ToggleCardInDeck(state, deckId, cardId)
+{
+    const deck = resolveStudioDeck(state, deckId);
+    const holdsCard = Boolean(deck?.cardIds.includes(cardId));
+    const change = holdsCard
+        ? removeSelectedCardsFromDeck
+        : addSelectedCardsToDeck;
+    return {
+        customDecks: change(
+            state.customDecks,
+            deckId,
+            [cardId],
+        ),
+        added: !holdsCard,
     };
 }
 
@@ -247,6 +277,7 @@ class DeckWorkspace
             this.#renderList();
         }
         this.#paintBar(deck);
+        this.#paintToggles(deck);
     }
 
     #renderList()
@@ -318,7 +349,7 @@ class DeckWorkspace
         this.#ctx.openDeck(deckId);
     }
 
-    /** The left becomes the card gallery for the deck the right pane has open. */
+    /** The left becomes the card gallery with toggles for the deck the right pane has open. */
     startEditing()
     {
         this.#editing = true;
@@ -384,7 +415,89 @@ class DeckWorkspace
         }
         this.#commit(RenameDeck(this.#state.customDecks, deck.id, name));
         this.#ctx.onViewStateChange?.();
-    }}
+    }
+
+    /** Adds the one-click toggle to a card tile; the deck's membership paints it. */
+    decorateTile(tile, card)
+    {
+        tile.querySelector(selectors.toggle)?.remove();
+        const toggle = renderElement(
+            this.#document,
+            ElementTag.button,
+            classes.toggle,
+        );
+        toggle.type = ElementTag.button;
+        toggle.dataset[data.toggleCard] = card.id;
+        toggle.addEventListener(DomEventName.click, (event) =>
+        {
+            event.stopPropagation();
+            this.#toggleCard(card);
+        });
+        toggle.addEventListener(DomEventName.keydown, event => event.stopPropagation());
+        tile.append(toggle);
+        this.#paintToggle(toggle, this.#openDeck());
+    }
+
+    #paintToggles(deck)
+    {
+        for (const toggle of this.#pane.querySelectorAll(selectors.toggle))
+        {
+            this.#paintToggle(toggle, deck);
+        }
+    }
+
+    #paintToggle(toggle, deck)
+    {
+        const visible = Boolean(deck) && !deck.readOnly;
+        toggle.hidden = !visible;
+        if (!visible)
+        {
+            return;
+        }
+        const holdsCard = deck.cardIds.includes(toggle.dataset[data.toggleCard]);
+        toggle.classList.toggle(classes.inDeck, holdsCard);
+        toggle.textContent = StudioText(
+            holdsCard
+                ? TextKey.inDeckMark
+                : TextKey.addMark,
+        );
+        const title = StudioText(
+            holdsCard
+                ? TextKey.removeTip
+                : TextKey.addTip,
+            { deck: deck.name },
+        );
+        toggle.title = title;
+        toggle.setAttribute('aria-label', title);
+    }
+
+    #toggleCard(card)
+    {
+        const deck = this.#openDeck();
+        if (!deck || deck.readOnly)
+        {
+            return;
+        }
+        try
+        {
+            const result = ToggleCardInDeck(this.#state, deck.id, card.id);
+            this.#commit(result.customDecks);
+            this.#ctx.toast?.(StudioText(
+                result.added
+                    ? TextKey.added
+                    : TextKey.removed,
+                {
+                    card: card.name,
+                    deck: deck.name,
+                },
+            ));
+        }
+        catch (error)
+        {
+            this.#ctx.toast?.(error.message);
+        }
+    }
+}
 
 // ctx: state, pushHistory, saveDraft, syncAllViews, toast, and the page hooks getView,
 // getGallery, activeDeckId, openDeck and onViewStateChange that studio/studioUis.js passes.
