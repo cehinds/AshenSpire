@@ -34,7 +34,9 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Game changes go through Score Studio** ([#3141](https://github.com/cehinds/AshenSpire/pull/3141), `0.7.5.343`). New team skills make every card and rule change in Score Studio, and extend Studio when it cannot.
+- **Game changes go through Score Studio** ([#3141](https://github.com/cehinds/AshenSpire/pull/3141), `0.7.5.345`). New team skills make every card and rule change in Score Studio, and extend Studio when it cannot.
+- **Damage over time follows its rules** ([#3169](https://github.com/cehinds/AshenSpire/pull/3169), `0.7.5.345`). Burn, Venom, Crimson Blight, Necrotic Blight and Regen now do what their rules in Score Studio say. Play is unchanged.
+- **Feature rules can run the game** ([#3165](https://github.com/cehinds/AshenSpire/pull/3165), `0.7.5.345`). A feature's rule steps can now set what its status does in a fight, family by family. Every family is still off, so nothing plays differently.
 - **Old save samples in their own files** ([#3176](https://github.com/cehinds/AshenSpire/pull/3176), `0.7.5.343`). The test saves for each save version now sit in their own readable files, read through one helper, with a check that every byte is unchanged. Nothing changes in play.
 - **Choose what old runs take on load** ([#3162](https://github.com/cehinds/AshenSpire/pull/3162), `0.7.5.343`). Score Studio's new Saves section sets which rules an old run switches to today's values when it loads, with an on/off switch. Play is unchanged with the default settings.
 - **Card cost is paid first again** ([#3184](https://github.com/cehinds/AshenSpire/pull/3184), `0.7.5.341`). Playing a card takes its SP and MP before anything else happens; the Stamina orb no longer drops a second time after the hit.
