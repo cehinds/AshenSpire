@@ -144,6 +144,7 @@ const Actions = Object.freeze({
     reset: () => clickCommand(ButtonId.reset),
     delete: card => deleteCard(card),
     viewJson: card => OpenCardJson(card.id),
+    rebalance: card => StudioUi.studioToolsUi.openBalanceSelection([card.id]),
     saveTemplate: card => StudioUi.cardTemplatesUi?.openSaveAsTemplate(card.id),
     newFromTemplate: () => StudioUi.cardTemplatesUi?.openPicker(),
     applyTemplate: (card, args) => applyTemplate(card, args.id),

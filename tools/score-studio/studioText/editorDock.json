@@ -271,6 +271,7 @@
       "confirm": "Apply",
       "cancel": "Cancel"
     },
-    "applied": "Applied {template} to {name}."
+    "applied": "Applied {template} to {name}.",
+    "rebalance": "Rebalance power"
   }
 }

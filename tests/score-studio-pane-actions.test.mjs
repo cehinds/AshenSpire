@@ -189,3 +189,11 @@ test('Save refuses a second run and the strip is told while one is under way', (
   );
   assert.match(source, /async run\(\)\s*\{\s*if \(this\.#saving\)\s*\{\s*return;/);
 });
+
+test('Rebalance power is in the more menu beside Reset', () =>
+{
+  const items = PaneMenuItems(table, 'more', factsFor(cases.cases[0]));
+  const rebalance = items.find(item => item.id === 'rebalance');
+  assert.equal(rebalance.action, 'rebalance');
+  assert.equal(rebalance.enabled, true);
+});

@@ -6,6 +6,13 @@
     "undockGlyph": "⇱",
     "dockGlyph": "⇲"
   },
+  "modalHead": {
+    "$note": "The undocked editor's header: the pencil after the name renames, then Dock and Close icons on the right. Sizes are the --card-editor-icon-* CSS tokens.",
+    "titleBarClass": "card-editor-modal-titlebar",
+    "iconClass": "s-btn s-btn-sm card-editor-icon-button",
+    "renameGlyph": "✎",
+    "closeGlyph": "×"
+  },
   "viewToolbar": {
     "$note": "The slot under the header row that holds the Weights toolbar while the Weights view is shown.",
     "id": "customization-view-toolbar",
@@ -136,6 +143,11 @@
         "hintKey": "editorDock.paneActions.resetOff",
         "action": "reset",
         "enabledFact": "canReset"
+      },
+      {
+        "id": "rebalance",
+        "labelKey": "editorDock.paneActions.rebalance",
+        "action": "rebalance"
       },
       {
         "id": "viewJson",

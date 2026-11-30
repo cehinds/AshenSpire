@@ -690,6 +690,104 @@
         }
       ],
       "failure": []
+    },
+    {
+      "name": "undocked header is one line with icons",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#customization-dock-toggle"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": "#card-editor-rename"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "fill": {
+            "selector": "#card-editor-modal #edit-name",
+            "text": "Pencil QA"
+          }
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "key": "Tab"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The pencil sits in the header",
+          "selector": "dialog.card-editor-modal[open] .card-editor-modal-titlebar #card-editor-rename"
+        },
+        {
+          "kind": "visible",
+          "label": "The Dock icon is there",
+          "selector": "#card-editor-modal-dock"
+        },
+        {
+          "kind": "visible",
+          "label": "The Close icon is there",
+          "selector": "#card-editor-modal-close"
+        },
+        {
+          "kind": "style",
+          "label": "The header buttons do not wrap",
+          "selector": ".card-editor-modal-actions",
+          "prop": "flex-wrap",
+          "equals": "nowrap"
+        },
+        {
+          "kind": "text",
+          "label": "The pencil renamed the card",
+          "selector": "#card-editor-modal .customization-entity-name-text",
+          "includes": "Pencil QA"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
     }
   ]
 }

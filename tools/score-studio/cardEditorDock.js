@@ -869,6 +869,8 @@ export function initCardEditorDock(ctx)
     head.className = DockClass.ModalHead;
     const title = doc.createElement('h2');
     title.id = DockId.ModalTitle;
+    const titleBar = doc.createElement('div');
+    titleBar.className = paneTable.modalHead.titleBarClass;
     const actions = doc.createElement('div');
     actions.className = DockClass.ModalActions;
     const actOnSelection = (cardAction, itemAction) => () =>
@@ -878,9 +880,18 @@ export function initCardEditorDock(ctx)
             (context === 'items' ? itemAction : cardAction)?.(selectedId(context));
         }
     };
-    const rename = button(
+    const iconButton = (glyph, word, action, className) =>
+    {
+        const node = button(glyph, action, className);
+        node.title = word;
+        node.setAttribute('aria-label', word);
+        return node;
+    };
+    const rename = iconButton(
+        paneTable.modalHead.renameGlyph,
         StudioText('editorDock.modal.rename'),
         actOnSelection(ctx.renameCard, ctx.renameItem),
+        paneTable.modalHead.iconClass,
     );
     rename.id = DockId.Rename;
     const balance = button(
@@ -888,12 +899,24 @@ export function initCardEditorDock(ctx)
         actOnSelection(ctx.balanceCard, ctx.balanceItem),
     );
     balance.id = DockId.Balance;
-    const modalDock = button(StudioText('editorDock.modal.dock'), () => setDocked(true));
+    const modalDock = iconButton(
+        paneTable.dockToggle.dockGlyph,
+        StudioText('editorDock.modal.dock'),
+        () => setDocked(true),
+        paneTable.modalHead.iconClass,
+    );
     modalDock.id = DockId.ModalDock;
-    const closeButton = button(StudioText('editorDock.modal.close'), close);
+    const closeButton = iconButton(
+        paneTable.modalHead.closeGlyph,
+        StudioText('editorDock.modal.close'),
+        close,
+        paneTable.modalHead.iconClass,
+    );
     closeButton.id = DockId.ModalClose;
-    actions.append(rename, balance, modalDock, closeButton);
-    head.append(title, actions);
+    // Rebalance power for a card lives in the strip's more menu; items keep it here.
+    actions.append(balance, modalDock, closeButton);
+    titleBar.append(title, rename);
+    head.append(titleBar, actions);
     // The floating editor moves by its title bar.
     let dialogDrag = null;
     head.addEventListener('pointerdown', event =>
@@ -1325,7 +1348,8 @@ export function initCardEditorDock(ctx)
         title.textContent = view === 'properties'
             ? StudioText('editorDock.modal.editTitle', { name: selectedName() || nounFor(context) })
             : StudioText('editorDock.modal.customizeTitle', { view: viewName });
-        rename.hidden = balance.hidden = view !== 'properties';
+        rename.hidden = view !== 'properties';
+        balance.hidden = view !== 'properties' || context === 'cards';
         for (const node of toggles)
         {
             node.textContent = toggleText(node === paneToggle, docked);

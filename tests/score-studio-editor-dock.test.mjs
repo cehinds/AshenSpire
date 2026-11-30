@@ -137,9 +137,9 @@ test('undocked Edit opens the one pane in a modal, native cancel returns focus, 
 test('card and item modal actions address only the selected object, including item focus return', () => withKitDom(dom => {
   const { api, doc, calls, state } = fixture(dom);
   api.setDocked(false);
-  api.edit('b'); doc.getElementById('card-editor-rename').click(); doc.getElementById('card-editor-balance').click();
+  api.edit('b'); doc.getElementById('card-editor-rename').click();
   assert.ok(calls.some(row => row[0] === 'renameCard' && row[1] === 'b'));
-  assert.ok(calls.some(row => row[0] === 'balanceCard' && row[1] === 'b'));
+  assert.equal(doc.getElementById('card-editor-balance').hidden, true, 'a card rebalances from the strip menu');
   api.editItem('weapon:two');
   assert.equal(state.selectedItemKey, 'weapon:two');
   assert.ok(doc.getElementById('card-editor-modal').querySelector('#item-edit-name'));
@@ -563,4 +563,21 @@ test('the Weights toolbar sits under the header row in Weights and returns home 
   api.setView('properties');
   assert.equal(slot.hidden, true);
   assert.equal(toolbar.closest('#tab-weights'), tab);
+}));
+
+test('the undocked header is one line: name with a pencil, then Dock and Close icons with titles', () => withKitDom(dom => {
+  const { api, doc } = fixture(dom);
+  api.setDocked(false);
+  api.edit('b');
+  const head = doc.querySelector('.card-editor-modal-head');
+  const [titleBar, actions] = [...head.children];
+  assert.equal(titleBar.querySelector('h2').id, 'card-editor-modal-title');
+  assert.ok(titleBar.querySelector('#card-editor-rename'));
+  const dock = actions.querySelector('#card-editor-modal-dock');
+  const close = actions.querySelector('#card-editor-modal-close');
+  assert.equal(dock.title, StudioText('editorDock.modal.dock'));
+  assert.equal(close.title, StudioText('editorDock.modal.close'));
+  assert.equal(close.getAttribute('aria-label'), StudioText('editorDock.modal.close'));
+  assert.notEqual(dock.textContent, StudioText('editorDock.modal.dock'));
+  assert.equal(titleBar.querySelector('#card-editor-rename').title, StudioText('editorDock.modal.rename'));
 }));

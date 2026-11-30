@@ -171,11 +171,32 @@ body.studio-body .card-editor-modal {
 body.studio-body .card-editor-modal[open] { display: flex; flex-direction: column; }
 body.studio-body .card-editor-modal::backdrop { background: rgb(0 0 0 / .65); }
 body.studio-body .card-editor-modal-head {
-  display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between;
   gap: 8px 16px; padding: 12px 16px; border-bottom: 1px solid var(--st-border);
 }
 body.studio-body .card-editor-modal-head h2 { margin: 0; min-width: 0; font-size: 18px; overflow-wrap: anywhere; }
-body.studio-body .card-editor-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+body.studio-body .card-editor-modal-actions { display: flex; flex-wrap: nowrap; gap: 8px; }
+body.studio-body .card-editor-modal-titlebar
+{
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    gap: 6px;
+    min-width: 0;
+}
+body.studio-body .card-editor-modal
+{
+    --card-editor-icon-size: 28px;
+    --card-editor-icon-font: 16px;
+}
+body.studio-body .card-editor-icon-button
+{
+    min-width: var(--card-editor-icon-size);
+    height: var(--card-editor-icon-size);
+    padding: 0 6px;
+    font-size: var(--card-editor-icon-font);
+    line-height: 1;
+}
 body.studio-body .card-editor-modal-body { flex: 1 1 auto; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; }
 body.studio-body .card-editor-modal-body > .studio-customization-pane { height: 100%; }
 body.studio-body #card-editor-modal #customization-dock-toggle { display: none; }
@@ -194,8 +215,7 @@ body.studio-body #card-editor-modal textarea { max-width: 100%; box-sizing: bord
   body.studio-body .cards-layout > .studio-customization-pane { max-height: 75dvh; height: 650px; border-top: 1px solid var(--st-border); }
   body.studio-body .card-editor-modal { width: calc(100vw - 12px); max-width: calc(100vw - 12px); height: calc(100dvh - 12px); max-height: calc(100dvh - 12px); border-radius: 8px; }
   body.studio-body .card-editor-modal-head { padding: 10px; }
-  body.studio-body .card-editor-modal-actions { width: 100%; }
-  body.studio-body .card-editor-modal-actions .s-btn { flex: 1 1 auto; min-height: 40px; }
+  body.studio-body .card-editor-modal-actions .s-btn { min-height: 40px; }
   body.studio-body #card-editor-modal .inspector-preview-wrap { flex-wrap: wrap; min-width: 0; }
   body.studio-body #card-editor-modal .form-grid { grid-template-columns: minmax(0, 1fr); }
 }
