@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Afterimage",
-  "description": "Every third card played each combat grants 3 Block per stack.",
+  "description": "Afterimage gives its holder Block on every few cards played in a fight.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "feature": "afterimage",
+  "source": "content/source/features/classBuffs/afterimage.json"
 }
