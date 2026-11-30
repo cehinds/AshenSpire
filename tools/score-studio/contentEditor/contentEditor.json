@@ -1365,8 +1365,9 @@
             "sectionsWith": "featurePanels",
             "whereSet": "parts.{part}"
           },
-          "hint": "The mechanics feature this status comes from; its name and tooltip come from the feature.",
-          "shownWhen": "$feature"
+          "hint": "The mechanics feature this status comes from. The link is engine content, so it is shown but not edited here.",
+          "shownWhen": "$feature",
+          "readOnly": true
         },
         {
           "path": "part",
@@ -1376,10 +1377,15 @@
           "options": [
             "status"
           ],
-          "shownWhen": "$feature"
+          "shownWhen": "$feature",
+          "readOnly": true
         }
       ],
-      "fixedEntries": true
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$feature",
+        "part"
+      ]
     },
     {
       "id": "keywords",
