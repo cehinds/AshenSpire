@@ -2914,7 +2914,9 @@ The deck editor lets the player move cards between the deck and a sideboard unde
 3. Reuse what exists: `buildShopStock` and `ShopWorkspaceModel`, `smithingPlan`/`commitItemUpgrade`, `cardExtraction`, `cardMounts`, the location visit (§13.4j), `run.skills` (§13.4d), the plan/commit transactions of `armamentTrading.js`, the save migration door. A second copy of any is a defect.
 4. New run state is additive. A PR that adds a persisted field:
    - bumps `RUN_SCHEMA_VERSION` once, adds a `RUN_SHAPE` row and the default at `migrateRunSchema`;
-   - appends one captured save of the new version to `tests/fixtures/run-save-schema-versions.json`, never editing an existing entry;
+   - adds one captured save of the new version as `tests/fixtures/saves/vN.json`;
+   - adds its index entry (`file`, `ref`, `lastRefBecause`, `sha256`) to `tests/fixtures/run-save-schema-versions.json`;
+   - never edits an existing save or entry;
    - never archives a save for a missing field.
 
 | Field | Default for an older save |

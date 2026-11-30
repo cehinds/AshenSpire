@@ -1,0 +1,189 @@
+{
+  "requestFile": "acceptance.studio-save-policy.request.json",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "saves-section",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "saves"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The form shows the old-run entry",
+          "selector": ".ce-form-title",
+          "includes": "Old runs on load"
+        },
+        {
+          "kind": "visible",
+          "label": "The master switch is on the form",
+          "selector": "input[aria-label=\"Update old runs\"]"
+        },
+        {
+          "kind": "count",
+          "label": "One dense line per rule group",
+          "selector": ".ce-feature-line select",
+          "eq": 7
+        },
+        {
+          "kind": "visible",
+          "label": "Range and movement is a select line",
+          "selector": ".ce-feature-line select[aria-label=\"Range and movement\"]"
+        },
+        {
+          "kind": "text",
+          "label": "The select shows the choice words",
+          "selector": ".ce-feature-line select[aria-label=\"Class progression\"]",
+          "includes": "Run's own rules"
+        },
+        {
+          "kind": "hidden",
+          "label": "Nothing is unsaved yet",
+          "selector": ".ce-dirty"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A field shows a problem on the shipped file",
+          "selector": ".ce-problem:not([hidden])"
+        }
+      ]
+    },
+    {
+      "name": "saves-change-keep",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "saves"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-feature-line select[aria-label=\"Range and movement\"]",
+            "value": "keep"
+          }
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Not saved shows after the change",
+          "selector": ".ce-dirty"
+        },
+        {
+          "kind": "text",
+          "label": "The pill says Not saved",
+          "selector": ".ce-dirty",
+          "includes": "Not saved"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The change was written without Save",
+          "selector": ".ce-status",
+          "includes": "Saved"
+        },
+        {
+          "kind": "visible",
+          "label": "The change raised a problem",
+          "selector": ".ce-problem:not([hidden])"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+{
+  "request": "Make which rule groups an old run switches to today's values on load configurable in Score Studio: a Saves section in the Game content tab that edits content/source/balanceSaveUpgrades.json, one dense line per rule group (label left, today/keep select right, hint on hover) plus the master switch. Open Game content, pick Saves, change Range and movement to keep, see Not saved, nothing written until Save."
+}
