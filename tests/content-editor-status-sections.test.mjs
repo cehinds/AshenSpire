@@ -1,7 +1,7 @@
 // The Statuses and Keywords forms only write what the content build can project: a status linked
 // to a feature shows no Name or Tooltip, and a keyword has no Feature link to leave half made.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { ProjectFeatureParts } from '../src/model/features/featureCatalog.js';
@@ -11,6 +11,7 @@ import {
     GetFieldValue,
     SetFieldWithMirrors,
 } from '../tools/score-studio/contentEditor/fieldPaths.js';
+import { SourceOptions } from '../tools/score-studio/contentEditor/formKit/optionSource.js';
 import { LoadFeatureCatalog } from '../tools/lib/featureSources.mjs';
 import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
 
@@ -28,6 +29,15 @@ function sectionOf(file)
 {
     return SECTIONS.find((section) => section.file === file);
 }
+
+// A store over the repo's own folders, as the editor has them open after the section loads.
+const FOLDER_STORE = {
+    FolderValues: (folder) =>
+    {
+        const names = readdirSync(new URL(`../${folder}`, import.meta.url));
+        return names.map((name) => readJson(`${folder}/${name}`));
+    },
+};
 
 function rowOf(rows, id)
 {
@@ -70,4 +80,27 @@ test('a keyword edit saves without a feature link and projects cleanly', () =>
     const paths = editShownFields(section, rowOf(keywords, FIXTURE.keyword));
     assert.ok(Object.keys(FIXTURE.edits).every((key) => paths.includes(key)));
     assert.doesNotThrow(() => ProjectFeatureParts(keywords, catalog, FIXTURE.keywordsFile));
+});
+
+test('a linked status is offered only features with its part, and each one projects', () =>
+{
+    const section = sectionOf(FIXTURE.statusesFile);
+    const featureField = section.fields.find((field) => field.path === FIXTURE.featureKey);
+    const statuses = readJson(FIXTURE.statusesFile);
+    const linked = rowOf(statuses, FIXTURE.linkedStatus);
+    const offered = SourceOptions(featureField.from, {
+        store: FOLDER_STORE,
+        sections: SECTIONS,
+        entryValue: linked,
+    });
+    assert.ok(offered.includes(FIXTURE.linkedStatus));
+    for (const partless of FIXTURE.featuresWithoutPart)
+    {
+        assert.ok(!offered.includes(partless), partless);
+    }
+    for (const featureId of offered)
+    {
+        SetFieldWithMirrors(linked, featureField, featureId);
+        assert.doesNotThrow(() => ProjectFeatureParts(statuses, catalog, featureId), featureId);
+    }
 });

@@ -1362,7 +1362,8 @@
           "label": "Feature",
           "type": "select",
           "from": {
-            "sectionsWith": "featurePanels"
+            "sectionsWith": "featurePanels",
+            "whereSet": "parts.{part}"
           },
           "hint": "The mechanics feature this status comes from; its name and tooltip come from the feature.",
           "shownWhen": "$feature"
