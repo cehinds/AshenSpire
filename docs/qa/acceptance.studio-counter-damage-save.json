@@ -1,4 +1,5 @@
 {
+  "$note": "Desktop run; the phone run is acceptance.studio-counter-damage-save.phone.json.",
   "request": "I can't choose counter stacks for different card types and damage in tool doesn't match damage on card in tool, and no save button on a card I just edited. it jus auto saves",
   "editorWrite": true,
   "viewports": [
@@ -6,11 +7,6 @@
       "name": "desktop",
       "width": 1280,
       "height": 800
-    },
-    {
-      "name": "phone",
-      "width": 390,
-      "height": 844
     }
   ],
   "scenes": [
