@@ -21,6 +21,9 @@ const schemaTable = packCardsTable.schema;
 const messages = packCardsTable.messages;
 const cardFields = SCHEMAS.card.fields;
 
+/** The words score-studio-save.mjs uses for a card write's lock and failures. */
+export const PackCardsSaveText = Object.freeze({ ...packCardsTable.saveText });
+
 export const PackCardsBuildSteps = Object.freeze(
     packCardsTable.buildSteps.steps.map((step) => Object.freeze([...step])),
 );

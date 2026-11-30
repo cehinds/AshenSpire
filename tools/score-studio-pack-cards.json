@@ -84,5 +84,11 @@
     "newCardNeedsName": "new card \"{id}\" needs a name and no unset keys.",
     "notCardArray": "the game card file is not a JSON array of cards.",
     "stepFailed": "{step} failed: {output}"
+  },
+  "saveText": {
+    "$note": "How tools/score-studio-save.mjs names a card write's build lock and reports its failures.",
+    "buildLockLabel": "Studio save card rebuild",
+    "missingGameFile": "the game card file {path} is missing.",
+    "rebuildRolledBack": "{label} rebuild failed and was rolled back: {message}"
   }
 }
