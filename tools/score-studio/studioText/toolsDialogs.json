@@ -53,7 +53,8 @@
     "unchanged": "No Studio changes since the last Save",
     "downloaded": "Downloaded {name}",
     "loadFailed": "Could not read the Studio save files: {message}",
-    "heldBack": "{count} card change(s) outside core. and custom. stay in the draft."
+    "heldBack": "{count} card change(s) outside core. and custom. stay in the draft.",
+    "withHeldBack": "{text} {heldBack}"
   },
   "cardPoolForm": {
     "$note": "cardPoolForm.js: the Generate card pool form's legends, labels, tooltips and live totals.",
