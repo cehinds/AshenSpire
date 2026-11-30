@@ -1,5 +1,5 @@
-// SPEC §17, Enemy levels and stat budget: characters.enemyLevelScaling.levelRange combines the act
-// table with each enemy's levelProfile. Cases live in fixtures/enemy-level-range-cases.json.
+// SPEC §17: enemyLevelScaling.levelRange combines the act table with each enemy's levelProfile.
+// Cases live in fixtures/enemy-level-range-cases.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -99,8 +99,8 @@ export const counterStacksAfterCard = (
 /** Card-stack rule: a covered hit answers only while stacks are held and it carries incoming damage. The live return and its forecast share this. */
 export const CounterHitAnswers = (held, incoming) => held > 0 && incoming > 0;
 
-// A covered contact a prevention stack took never answers; one Evade took answers only when
-// counter.answerEvadedHits allows it.
+// A covered contact a prevention stack took never answers.
+// A contact Evade took answers only when counter.answerEvadedHits allows it.
 function answersContact(
     ctx,
     receipt,

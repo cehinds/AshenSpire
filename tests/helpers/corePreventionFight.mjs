@@ -1,5 +1,5 @@
-// Core-profile fights with planted start statuses and, optionally, planted prevention rules,
-// for the Invulnerability and Decoy tests.
+// Core-profile fights with planted start statuses and optional planted prevention rules.
+// The Invulnerability and Decoy tests open their fights here.
 import { contentBundle } from '../../src/content/index.js';
 import { createRegistries } from '../../src/model/registries.js';
 import {
@@ -31,8 +31,8 @@ export function Planted(status, stacks)
         : [];
 }
 
-// The run carries its frozen fight rules; a planted prevention block or Counter setting
-// replaces only that part.
+// The run carries its frozen fight rules.
+// A planted prevention block or Counter setting replaces only that part.
 function withMatchupOverrides(run, { prevention, counter })
 {
     if (!prevention && !counter)

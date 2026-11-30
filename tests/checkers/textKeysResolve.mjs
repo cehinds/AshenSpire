@@ -1,5 +1,5 @@
-// tests/checkers/textKeysResolve.mjs — every text key the game looks up has a row in the strings
-// table. The folders, file kinds and lookup names come from criteria; a built key is dynamic.
+// tests/checkers/textKeysResolve.mjs — every text key the game looks up has a strings row.
+// The folders, file kinds and lookup names come from criteria; a built key is dynamic.
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { extname, resolve } from 'node:path';

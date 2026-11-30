@@ -1,5 +1,5 @@
-// tests/checkers/contentFilesValid.mjs — every content JSON parses, and every top-level number in
-// a notes config has its own `$note` entry. criteria names which configs get which check.
+// tests/checkers/contentFilesValid.mjs — every content JSON parses, and notes configs note numbers.
+// criteria names which configs get the parse check and which get the `$note` check.
 
 const NAME_SEPARATOR = ' › ';
 const PARSES_CHECK = 'parses';

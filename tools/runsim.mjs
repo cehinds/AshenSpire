@@ -326,11 +326,8 @@ if (STEP_BUDGET_ARG && !(Number.isInteger(STEP_BUDGET) && STEP_BUDGET > 0))
     throw new Error(`--step-budget expects a positive integer — got '${STEP_BUDGET_ARG}'`);
 }
 const ACTION_GUARD = 9000; // bot actions one fight may take before it is a soft-lock
-// THE ENGINE'S DOOR REFUSALS (tools/simbot.mjs IsEngineRefusal): the checks that
-// turn an intent away before anything resolves. The bot may set a card or flask
-// aside for one of these and play on. ANY OTHER error out of a dispatch is an
-// engine bug in the middle of resolution and escapes as a CRASH — a catch-all
-// here once let a throw in card resolution pass the rung green (#1437 review).
+// A door refusal (tools/simbot.mjs IsEngineRefusal) is set aside and the bot plays on.
+// Any other dispatch error is an engine bug mid-resolution and escapes as a CRASH.
 function setAsideOrCrash(e)
 {
     if (!IsEngineRefusal(e))
@@ -707,9 +704,8 @@ function botFight(
                 }
             }
         }
-        // Leftmost card affordable in every pool (tools/simbot.mjs); a card the
-        // engine still refuses at its door (IsEngineRefusal) is set aside for the
-        // turn, and the bot plays on. Any other throw is a CRASH.
+        // Play the leftmost card affordable in every pool; a door refusal sets it aside for the turn.
+        // Any other throw is a CRASH.
         const refused = refusalsFor(combat);
         if (!MANA_ON)
         {

@@ -908,10 +908,8 @@ test('both workflow matrices execute all discovery shards and both selftest grou
         const discovery = job(workflow, discovered);
         assert.match(discovery, /timeout-minutes: 20/);
         assert.match(discovery, /fail-fast: false/);
-        // CI keeps the complete corpus: Windows moves the slow files to
-        // dedicated runners; Linux/macOS retain full shards. Dev excludes slow files;
-        // its discovered-slow, selftests and parse-gate jobs moved to ci.yml's test
-        // stage, so they must not come back here.
+        // CI keeps the whole corpus: Windows runs slow files alone, Linux and macOS keep full shards.
+        // Dev excludes slow files; its slow, selftest and parse-gate jobs live in ci.yml's test stage.
         if (file === 'ci.yml')
         {
             assert.match(discovery, /--discovered-only --shard \$\{\{ matrix\.shard \}\}/);

@@ -211,8 +211,8 @@ function unscaledHp(
     );
 }
 
-// The level and HP the JSON gives a row at one act and floor; `fight` lends only its seed, the
-// authored HP range and the attribute totals (checked as their own field).
+// The level and HP the JSON gives a row at one act and floor.
+// `fight` lends only its seed, the authored HP range and the attribute totals.
 export function EnemyJsonNumbers({
     row,
     settings,

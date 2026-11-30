@@ -64,8 +64,8 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `fixedEntries: true`: entries are not game ids, so no Where used and no Delete.
 - An `entries` group with `each` may also name:
   - `skipKeys`: keys of the object that are not entries (a block's own `$note`).
-  - `fieldSetBy: { key, prefix, fallback }`: each item adds `fieldSets[prefix + item[key]]`
-    after the section's fields, else `fieldSets[fallback]` (a suite's checker criteria).
+  - `fieldSetBy: { key, prefix, fallback }`: each item adds `fieldSets[prefix + item[key]]`.
+  - The added set follows the section's fields; `fieldSets[fallback]` stands in when it is missing.
 
 ### Problems on the field
 

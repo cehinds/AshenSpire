@@ -1956,7 +1956,7 @@ export function PreventionFor(
     ).prevention;
 }
 
-// The preview's avoidance names a prevention but never marks the receipt avoided, because
+// The preview's avoidance names a prevention but never marks the receipt avoided.
 // beginTacticalAction builds on this receipt and must still spend the stack itself.
 function profileAvoidancePreview(
     ctx,

@@ -23,8 +23,8 @@ import { controlGate, recoveryControls } from '../src/engine/combatStatusControl
 import { NonlethalHpRefusal } from '../src/model/cardHpCost.js';
 import { PlayConditionMet, PlayConditionReachable } from '../src/engine/cardBehavior.js';
 
-// The engine's door refusals (src/engine/combat.js doPlayCard / doUseFlask): thrown before
-// anything resolves, so a bot may set the card or flask aside and play on.
+// The engine's door refusals in src/engine/combat.js doPlayCard and doUseFlask.
+// They are thrown before anything resolves, so a bot may set the card or flask aside and play on.
 const EngineRefusalMessages = Object.freeze([
     /^Cards can only be played on the player turn$/,
     /^Flasks can only be used on the player turn$/,

@@ -1,5 +1,4 @@
-// Detached previews of Invulnerability and Decoy, hit by hit, following the same prevention
-// rules as live play (preventionRules.js): Evade first or prevention first, per hit or per action.
+// Detached previews of Invulnerability and Decoy, hit by hit, by the live rules in preventionRules.js.
 // Read cyclic engine exports when invoked, never during initialization.
 import * as Matchups from './combatMatchups.js';
 import * as ProfileCombat from './gameProfileCombat.js';
@@ -33,8 +32,8 @@ function paidForAction(
         : null;
 }
 
-// Under the Evade-first rule a hit Evade takes never reaches prevention. Only a certain Evade
-// (0% hit chance) counts; a chance-based one is assumed to miss and the hit meets prevention.
+// Under the Evade-first rule a hit Evade takes never reaches prevention.
+// Only a certain Evade (0% hit chance) counts; a chance-based one lets the hit meet prevention.
 function evadedFirst(
     ctx,
     hit,
@@ -59,8 +58,8 @@ function evadedFirst(
 
 /**
  * The status that blocks one detached hit, or null, spending stacks as live play does.
- * `memo` keeps the action's verdict (a preview state or a forecast row); `defender` is the copy
- * whose stacks it spends; `hit` is { source, attacker, carrier, amount }.
+ * `memo` keeps the action's verdict (a preview state or a forecast row).
+ * `defender` is the copy whose stacks it spends; `hit` is { source, attacker, carrier, amount }.
  */
 export function PreviewHitBlocked(
     memo,
