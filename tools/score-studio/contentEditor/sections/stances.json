@@ -141,14 +141,51 @@
       "type": "map",
       "valueType": "text",
       "keySuggest": {
-        "file": "engine/modules/stances/defaults.json",
-        "path": "triangle.map"
+        "options": [
+          "counter",
+          "sweep",
+          "prepared",
+          "casting",
+          "evade"
+        ]
       },
-      "defaultFrom": {
-        "file": "engine/modules/stances/defaults.json",
-        "path": "triangle.tags"
+      "hint": "Triangle only. The tag each old maneuver gives its card. A new row adds the key to the bundle."
+    },
+    {
+      "path": "triangle.defensiveFamily.members",
+      "label": "Defensive family",
+      "type": "list",
+      "itemType": "text",
+      "omitEmpty": true,
+      "suggest": {
+        "any": [
+          {
+            "file": "engine/modules/stances/defaults.json",
+            "path": "triangle.map"
+          },
+          {
+            "options": [
+              "counter",
+              "sweep",
+              "prepared",
+              "casting",
+              "evade"
+            ]
+          }
+        ]
       },
-      "hint": "Triangle only. The tag each old maneuver gives its card. Needs triangle.tags in the stances module first."
+      "hint": "Triangle only. The old maneuvers that count as one defensive family."
+    },
+    {
+      "path": "triangle.defensiveFamily.held",
+      "label": "Family stance",
+      "type": "select",
+      "from": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle.include"
+      },
+      "allowEmpty": true,
+      "hint": "Triangle only. The stance a defensive family card plays. Blank removes the key."
     }
   ]
 }

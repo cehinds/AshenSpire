@@ -37,6 +37,46 @@
         "          \"winnerMultiplier\": 1.5",
         "        }"
       ]
+    },
+    {
+      "name": "tags and the defensive family are added to the bundle",
+      "edits": [
+        {
+          "path": "triangle.tags",
+          "value": {
+            "counter": "counter"
+          }
+        },
+        {
+          "path": "triangle.defensiveFamily.members",
+          "value": [
+            "defend",
+            "counter"
+          ]
+        },
+        {
+          "path": "triangle.defensiveFamily.held",
+          "value": "defend"
+        }
+      ],
+      "removed": [
+        "        \"ruleset\": \"maneuvers\""
+      ],
+      "added": [
+        "        \"ruleset\": \"maneuvers\",",
+        "        \"triangle\": {",
+        "          \"tags\": {",
+        "            \"counter\": \"counter\"",
+        "          },",
+        "          \"defensiveFamily\": {",
+        "            \"members\": [",
+        "              \"defend\",",
+        "              \"counter\"",
+        "            ],",
+        "            \"held\": \"defend\"",
+        "          }",
+        "        }"
+      ]
     }
   ]
 }
