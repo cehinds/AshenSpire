@@ -6,7 +6,11 @@
 
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
 import { METADATA_KEY_PREFIX } from '../content/noteKeys.js';
-import { SCORING_LAYERS_KEY, WithScoringLayers } from './scoringLayers.js';
+import {
+  SCORING_LAYERS_KEY,
+  ScoringLayersSignature,
+  WithScoringLayers,
+} from './scoringLayers.js';
 
 export const CUSTOM_SCORING_STORAGE_KEY = 'ashenspire:customScoring';
 
@@ -16,6 +20,9 @@ const REQUIRED_SECTIONS = ['model', 'cardModel', 'costs', 'effects', 'statuses',
 export const NAME_LIMIT_PARTS = ['base', 'rank', 'upgrade', 'element', 'effect', 'rarity'];
 
 let activeOverride = null;
+// The game's tables are never edited in place.
+// So the layered copy is kept until the source table or its layer signature changes.
+let activeLayered = null;
 
 function IsPlainObject(value)
 {
@@ -212,7 +219,18 @@ export function ValidateScoringConfig(obj) {
 /** Return the active scoring table (custom override if active, else shipped), with its off layers applied. */
 export function GetActiveScoring()
 {
-  return WithScoringLayers(activeOverride || shippedScoring);
+  const source = activeOverride || shippedScoring;
+  const signature = ScoringLayersSignature(source);
+  if (activeLayered?.source === source && activeLayered.signature === signature)
+  {
+    return activeLayered.table;
+  }
+  activeLayered = {
+    source,
+    signature,
+    table: WithScoringLayers(source),
+  };
+  return activeLayered.table;
 }
 
 /** Whether a custom scoring configuration is currently active. */

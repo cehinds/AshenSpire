@@ -11,9 +11,6 @@ export const SCORING_LAYER_WILDCARD = '*';
 const LAYERED_MARKER = Symbol('ashenspire.scoringLayersApplied');
 const SIGNATURE_SEPARATOR = '|';
 
-// The last layered copy of each table, with the layer signature it was built for.
-const layeredCopies = new WeakMap();
-
 function IsContainer(value)
 {
   return value !== null && typeof value === 'object';
@@ -81,7 +78,8 @@ function OwnedCopy(value, owned)
   return copy;
 }
 
-// Sets every field the path reaches in `node` (a copy this call owns), copying each object on the way.
+// Sets every field the path reaches in `node`, a copy this call owns.
+// Each object on the way is copied once.
 function PatchPath(node, steps, value, owned)
 {
   const [step, ...rest] = steps;
@@ -137,6 +135,13 @@ function BuildLayeredCopy(scoring, offLayers)
   return patched;
 }
 
+/** Which layers are off and what they set, as text; empty when every layer is on. */
+export function ScoringLayersSignature(scoring)
+{
+  const offLayers = LayerEntries(scoring).filter(([, layer]) => !IsLayerEntryOn(layer));
+  return OffLayersSignature(offLayers);
+}
+
 /** The ids of the scoring layers a table defines, in file order. */
 export function ScoringLayerIds(scoring)
 {
@@ -155,7 +160,8 @@ export function IsScoringLayerOn(scoring, id)
 
 /**
  * The scoring table with every off layer applied. Returns `scoring` itself when every layer is on;
- * otherwise a copy that shares every object no whenOff path touches. Calling it on its own result is a no-op.
+ * otherwise a copy that shares every object no whenOff path touches.
+ * Calling it on its own result is a no-op. Uncached, so in-place edits are always seen.
  */
 export function WithScoringLayers(scoring)
 {
@@ -168,16 +174,5 @@ export function WithScoringLayers(scoring)
   {
     return scoring;
   }
-  const signature = OffLayersSignature(offLayers);
-  const cached = layeredCopies.get(scoring);
-  if (cached?.signature === signature)
-  {
-    return cached.patched;
-  }
-  const patched = BuildLayeredCopy(scoring, offLayers);
-  layeredCopies.set(scoring, {
-    signature,
-    patched,
-  });
-  return patched;
+  return BuildLayeredCopy(scoring, offLayers);
 }
