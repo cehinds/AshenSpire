@@ -6,16 +6,6 @@
     "smashSkipsPoiseAbsorption": true,
     "applyLegacyPoiseAdjust": true
   },
-  "protection.wardBlockFirst": {
-    "extends": "protection",
-    "order": ["block", "wardPoise"],
-    "poiseDrainBasis": "incoming"
-  },
-  "protection.wardPoiseFirst": {
-    "extends": "protection",
-    "order": ["wardPoise", "block"],
-    "poiseDrainBasis": "incoming"
-  },
   "protection.weaponPoise": {
     "extends": "protection",
     "order": ["block", "wardHp", "stancePoise", "weaponPoiseDrain"],
