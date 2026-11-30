@@ -106,6 +106,7 @@ const DockSelector = Object.freeze(
         CardsGridTiles: '#cards-grid .studio-card-tile',
         ItemsGridTiles: '#items-grid .item-grid-tile',
         Resizer: '.inspector-resizer',
+        WeightsToolbar: '.weights-toolbar',
     },
 );
 // Data attributes the pane writes.
@@ -754,7 +755,30 @@ export function initCardEditorDock(ctx)
             ctx.renderPaneActions(actionStrip);
         }
     }
-    pane.append(toolbar, entity, content);
+    // The Weights toolbar sits here, directly under the header row, while that view is shown.
+    const viewToolbar = doc.createElement('div');
+    viewToolbar.id = paneTable.viewToolbar.id;
+    viewToolbar.className = paneTable.viewToolbar.class;
+    viewToolbar.hidden = true;
+    pane.append(toolbar, viewToolbar, entity, content);
+    function placeViewToolbar()
+    {
+        const node = slots.weights?.querySelector(DockSelector.WeightsToolbar)
+            || viewToolbar.querySelector(DockSelector.WeightsToolbar);
+        if (!node)
+        {
+            return;
+        }
+        rememberHome(node);
+        const inPane = view === 'weights';
+        viewToolbar.hidden = !inPane;
+        if (inPane)
+        {
+            viewToolbar.append(node);
+            return;
+        }
+        homes.get(node).after(node);
+    }
     rememberHome(entity);
     // Moves the active card's main component into a Decks view row, or back to its header.
     function setEntityHost(node)
@@ -1292,6 +1316,7 @@ export function initCardEditorDock(ctx)
         {
             slot.hidden = key !== view;
         }
+        placeViewToolbar();
         decorateAll();
         renderEntity();
         refreshActions();

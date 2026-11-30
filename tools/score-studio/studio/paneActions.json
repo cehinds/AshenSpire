@@ -6,6 +6,11 @@
     "undockGlyph": "⇱",
     "dockGlyph": "⇲"
   },
+  "viewToolbar": {
+    "$note": "The slot under the header row that holds the Weights toolbar while the Weights view is shown.",
+    "id": "customization-view-toolbar",
+    "class": "customization-view-toolbar"
+  },
   "strip": {
     "$note": "Markup names of the strip. menuCaret follows the glyph of a control with caret true.",
     "id": "customization-pane-actions",

@@ -547,3 +547,20 @@ test('the pane toggle is an icon whose title and label say Undock or Dock and st
   assert.equal(toggle.title, StudioText('editorDock.pane.dock'));
   assert.equal(toggle.getAttribute('aria-label'), StudioText('editorDock.pane.dock'));
 }));
+
+test('the Weights toolbar sits under the header row in Weights and returns home elsewhere', () => withKitDom(dom => {
+  const { api, doc } = fixture(dom);
+  const tab = doc.getElementById('tab-weights');
+  const toolbar = doc.createElement('div');
+  toolbar.className = 'weights-toolbar';
+  tab.prepend(toolbar);
+  api.setView('weights');
+  const slot = doc.getElementById('customization-view-toolbar');
+  assert.equal(toolbar.parentNode, slot);
+  assert.equal(slot.hidden, false);
+  const siblings = [...slot.parentNode.children];
+  assert.equal(siblings[siblings.indexOf(slot) - 1].className, 'customization-toolbar');
+  api.setView('properties');
+  assert.equal(slot.hidden, true);
+  assert.equal(toolbar.closest('#tab-weights'), tab);
+}));

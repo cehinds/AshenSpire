@@ -123,10 +123,35 @@ body.studio-body #studio-customization-pane .customization-mounted-view { displa
 body.studio-body #studio-customization-pane .card-inspector { display: flex; position: static; inset: auto; width: auto; min-width: 0; height: auto; max-height: none; overflow: visible; padding: 12px; box-sizing: border-box; }
 body.studio-body #studio-customization-pane .inspector-sheet-head { display: none; }
 body.studio-body #studio-customization-pane .weights-container { display: grid; grid-template-columns: minmax(0, 1fr); padding: 10px; overflow: visible; }
-body.studio-body #studio-customization-pane .weights-toolbar { align-items: stretch; padding: 10px; }
-body.studio-body #studio-customization-pane .weights-toolbar > input,
-body.studio-body #studio-customization-pane .weights-toolbar > select { flex: 1 1 100%; max-width: 100%; }
-body.studio-body #studio-customization-pane .weights-actions { flex-wrap: wrap; }
+body.studio-body #studio-customization-pane .customization-view-toolbar
+{
+    --weights-search-width: 60%;
+    --weights-group-width: 30%;
+    flex: 0 0 auto;
+}
+body.studio-body #studio-customization-pane .customization-view-toolbar[hidden] { display: none; }
+body.studio-body #studio-customization-pane .weights-toolbar
+{
+    align-items: center;
+    gap: 4px 6px;
+    padding: 6px 10px;
+}
+body.studio-body #studio-customization-pane .weights-toolbar > input
+{
+    flex: 0 0 var(--weights-search-width);
+    max-width: var(--weights-search-width);
+}
+body.studio-body #studio-customization-pane .weights-toolbar > select
+{
+    flex: 0 0 var(--weights-group-width);
+    max-width: var(--weights-group-width);
+}
+body.studio-body #studio-customization-pane .weights-actions { flex: 1 1 100%; flex-wrap: wrap; }
+body.studio-body #studio-customization-pane .weights-toolbar > .studio-muted
+{
+    flex: 1 1 100%;
+    font-size: 11px;
+}
 body.studio-body #studio-customization-pane .art-layout { display: flex; flex-direction: column; height: auto; overflow: visible; }
 body.studio-body #studio-customization-pane .art-controls-pane,
 body.studio-body #studio-customization-pane .art-preview-pane { width: auto; min-width: 0; padding: 10px; overflow: visible; }
