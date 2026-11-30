@@ -1,6 +1,6 @@
 import { BaseFace, ScoreCard, CombatPower, RankOf } from './combatPower.js';
 import { CountCardParts } from './cardLimits.js';
-import { CardChargeRules, StaminaCostOf } from './chargedCost.js';
+import { CardChargeRules, IsVariableCost, StaminaCostOf } from './chargedCost.js';
 import { GetActiveScoring } from './activeScoring.js';
 import { VisibleCardRank } from './cardRank.js';
 import { applyUpgradeSteps, upgradeStepsOf } from './cardUpgrade.js';
@@ -23,7 +23,11 @@ export function CardDefinitionToScoreFace(def, { scoring = GetActiveScoring(), r
   face.rarity = RARITY_LADDER.includes(def.rarity) ? def.rarity : 'common';
   face.camp = camp;
   face.type = def.type || 'attack';
-  face.sp = num(StaminaCostOf(def, CardChargeRules(registries)), def.cost === 'X' ? 1 : 0);
+  const chargeRules = CardChargeRules(registries);
+  const variableSp = IsVariableCost(def, chargeRules)
+    ? 1
+    : 0;
+  face.sp = num(StaminaCostOf(def, chargeRules), variableSp);
   face.mp = num(def.manaCost, 0);
   face.kw = [...(def.keywords || [])];
   face.drawbacks = CountCardParts(def).drawbacks;
