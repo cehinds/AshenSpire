@@ -23,6 +23,7 @@ import { StudioText, StudioTextAreas } from '../studioText.js';
 import { ReferenceFight } from './chargedCosts.js';
 import logKeys from './sandboxLog.json' with { type: 'json' };
 import { resolveStudioDeck } from '../deckCatalog.js';
+import { Toast } from './toast.js';
 
 const DEFAULT_CLASS_ID = ReferenceFight.defaultClassId;
 const DEFAULT_ENEMY_ID = ReferenceFight.enemyId;
@@ -79,6 +80,14 @@ export function InitSandboxEnemies()
 // The deck a Test deck run keeps for Reset and Apply, until another is chosen.
 let pinnedDeckId = null;
 
+// The deck's cards the Studio holds; unknown ids drop out.
+function deckCardsOf(deck)
+{
+    return (deck?.cardIds || [])
+        .map((id) => state.cards.find((card) => card.id === id))
+        .filter(Boolean);
+}
+
 // The run's deck: the chosen deck, else the active deck list, else the class's deck,
 // when it holds known cards. Unsaved edits count: the decks are read from the Studio state.
 function applySandboxDeck(run, classId)
@@ -90,13 +99,7 @@ function applySandboxDeck(run, classId)
     const activeDeck = pinned
         || decks.find((deck) => deck.isActiveDeckList)
         || decks.find((deck) => deck.assignedClassId === classId);
-    if (!activeDeck || !activeDeck.cardIds.length)
-    {
-        return;
-    }
-    const deckCards = activeDeck.cardIds
-        .map((id) => state.cards.find((card) => card.id === id))
-        .filter(Boolean);
+    const deckCards = deckCardsOf(activeDeck);
     if (deckCards.length)
     {
         run.deck = deckCards.map((card, idx) => ({
@@ -105,6 +108,18 @@ function applySandboxDeck(run, classId)
             upgraded: false,
         }));
     }
+}
+
+// A Test deck run needs playable cards; an empty deck would quietly test the starter deck.
+function refuseEmptyPinnedDeck(deckId)
+{
+    const deck = resolveStudioDeck(state, deckId);
+    if (deckCardsOf(deck).length)
+    {
+        return false;
+    }
+    Toast(StudioText(logKeys.emptyDeck, { deck: deck?.name || deckId }));
+    return true;
 }
 
 // The player can play the edited card on Turn 1, at its real resolved play costs.
@@ -184,6 +199,10 @@ export function ClearSandboxDeck()
  */
 export function StartSandboxCombat(options = {})
 {
+    if (options.deckId && refuseEmptyPinnedDeck(options.deckId))
+    {
+        return;
+    }
     if (options.deckId)
     {
         pinnedDeckId = options.deckId;

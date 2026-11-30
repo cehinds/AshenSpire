@@ -80,6 +80,7 @@
     "startedDeck": "Combat started: {classId} vs {enemy}. Playing the deck {deck}.",
     "started": "Combat started: {classId} vs {enemy}. Injected \"{card}\" into opening hand.",
     "noCard": "none",
+    "emptyDeck": "{deck} has no cards to play. Add cards, then Test deck again.",
     "played": "Played {card}",
     "playedAt": "Played {card} → {target}",
     "playerTarget": "Player",
