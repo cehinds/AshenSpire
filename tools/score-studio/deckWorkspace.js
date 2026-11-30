@@ -244,6 +244,9 @@ class DeckWorkspace
     #nameInput;
     #dragIds = [];
     #header;
+    // Built-in list id to the copy made from it, so later edits keep landing in that copy.
+    #copies = new Map();
+    #dragBound = new WeakSet();
 
     constructor(ctx)
     {
@@ -491,7 +494,14 @@ class DeckWorkspace
      */
     mutateDeck(deckId, change)
     {
-        const target = EnsureEditableDeck(this.#state, deckId);
+        const known = this.#copies.get(deckId);
+        const redirected = Boolean(known) && Boolean(resolveStudioDeck(this.#state, known));
+        const target = EnsureEditableDeck(
+            this.#state,
+            redirected
+                ? known
+                : deckId,
+        );
         if (!target)
         {
             return null;
@@ -499,7 +509,11 @@ class DeckWorkspace
         this.#commit(change(target.customDecks, target.deckId));
         if (target.copied)
         {
+            this.#copies.set(deckId, target.deckId);
             this.#announceCopy(deckId, target.deckId);
+        }
+        if (target.copied || redirected)
+        {
             this.open(target.deckId);
         }
         return target.deckId;
@@ -566,6 +580,12 @@ class DeckWorkspace
         this.#paintToggle(toggle, this.#toggleDeck());
     }
 
+    /** Repaints the header's Save button after a Save or any dirty-state change. */
+    refreshSave()
+    {
+        this.#header.refreshSave();
+    }
+
     #paintToggles(deck)
     {
         for (const toggle of this.#pane.querySelectorAll(selectors.toggle))
@@ -602,6 +622,11 @@ class DeckWorkspace
     #wireDragSource(tile, card)
     {
         tile.draggable = true;
+        if (this.#dragBound.has(tile))
+        {
+            return;
+        }
+        this.#dragBound.add(tile);
         tile.addEventListener(DomEventName.dragstart, (event) =>
         {
             const selected = [...this.#ctx.selectedCardIds()];
@@ -702,7 +727,7 @@ class DeckWorkspace
         {
             const holdsCard = deck.cardIds.includes(card.id);
             const result = { added: !holdsCard };
-            this.mutateDeck(deck.id, (decks, targetId) =>
+            const editedId = this.mutateDeck(deck.id, (decks, targetId) =>
             {
                 const toggled = ToggleCardInDeck(
                     {
@@ -720,7 +745,7 @@ class DeckWorkspace
                     : TextKey.removed,
                 {
                     card: card.name,
-                    deck: deck.name,
+                    deck: resolveStudioDeck(this.#state, editedId)?.name,
                 },
             ));
         }
@@ -732,8 +757,8 @@ class DeckWorkspace
 }
 
 // ctx: state, pushHistory, saveDraft, syncAllViews, toast, and the page hooks getView,
-// getGallery, getPanelElement, selectedCardIds, isDecksUnsaved, save, testDeck, activeDeckId and openDeck that
-// studio/studioUis.js passes.
+// getGallery, getPanelElement, selectedCardIds, isDecksUnsaved, save, testDeck, activeDeckId
+// and openDeck that studio/studioUis.js passes.
 export function initDeckWorkspace(ctx)
 {
     return new DeckWorkspace(ctx);

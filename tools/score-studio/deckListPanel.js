@@ -313,7 +313,8 @@ export function initDeckListPanel(ctx)
     }</h3><button type="button" class="s-btn s-btn-sm" data-deck-manage>${
         StudioText('gallery.deckList.manage')
     }</button></div>
-    <div class="deck-list-actions"><button type="button" class="s-btn s-btn-sm" data-deck-select-shown>${
+    <div class="deck-list-actions">
+    <button type="button" class="s-btn s-btn-sm" data-deck-select-shown>${
         StudioText('gallery.deckList.selectShown')
     }</button></div>
     <p class="studio-muted deck-list-note" data-deck-note></p>
@@ -322,7 +323,8 @@ export function initDeckListPanel(ctx)
     }<input type="search" data-deck-search placeholder="${
         StudioText('gallery.deckList.searchCards')
     }" /></label>
-    <output class="deck-list-count" data-deck-count aria-live="polite"></output><div class="deck-list-groups" data-deck-groups></div>`;
+    <output class="deck-list-count" data-deck-count aria-live="polite"></output>
+    <div class="deck-list-groups" data-deck-groups></div>`;
     const el = selector => element.querySelector(selector);
     const search = el(DeckListSelector.Search);
     const groups = el(DeckListSelector.Groups);
@@ -440,12 +442,13 @@ export function initDeckListPanel(ctx)
         );
         remove.addEventListener('click', () =>
         {
-            ctx.mutateDeck?.(
+            const editedId = ctx.mutateDeck?.(
                 deck.id,
                 (decks, id) => removeSelectedCardsFromDeck(decks, id, [card.id]),
             );
+            const editedName = resolveStudioDeck(state, editedId)?.name ?? deck.name;
             ctx.toast?.(
-                StudioText('gallery.deckList.removed', { card: card.name, deck: deck.name }),
+                StudioText('gallery.deckList.removed', { card: card.name, deck: editedName }),
             );
         });
         return remove;

@@ -236,8 +236,9 @@ function scorePrepared(c, scoring, S, context) {
       if (surcharge) add(UpgradeTagLabel(t), surcharge);
     }
   }
-  // Owner 2026-11-21 (scoring.effectCount): + weight per distinct real effect type scoring > 0, beyond the first (skipFirst).
-  // Not effects: costs, tag bonuses, multipliers, keywords unless countKeywords (only `fx` parts count); a rider (Poise) counts only on a card with no damage.
+  // Owner 2026-11-21 (scoring.effectCount): + weight per distinct real effect type scoring > 0,
+  // beyond the first (skipFirst). Not effects: costs, tag bonuses, multipliers, keywords unless
+  // countKeywords (only `fx` parts count); a rider (Poise) counts only on a card with no damage.
   const EC = scoring.effectCount;
   if (EC && EC.surchargeEnabled !== false && EC.weight) {
     const notEffect = new Set(['SP', 'MP', 'HP cost', 'discard']);

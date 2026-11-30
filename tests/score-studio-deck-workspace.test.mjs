@@ -2,10 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { withKitDom } from './helpers/dom.mjs';
 import {
   AddCardsToDeck,
   CreateEmptyDeck,
   EnsureEditableDeck,
+  initDeckWorkspace,
   RenameDeck,
   ToggleCardInDeck,
   UniqueDeckName,
@@ -102,3 +104,45 @@ test('the All list cannot be edited', () =>
 {
   assert.equal(EnsureEditableDeck(freshState(), fixture.editable.allDeckId), null);
 });
+
+function workspaceFixture(dom)
+{
+  const { document: doc } = dom;
+  doc.body.innerHTML = '<div id="tab-cards"><div class="cards-gallery-pane"></div></div>'
+    + '<section id="panel"><div class="deck-list-heading"></div></section>';
+  const state = freshState();
+  const toasts = [];
+  const opened = [];
+  const workspace = initDeckWorkspace({
+    document: doc,
+    state,
+    pushHistory() {},
+    saveDraft() {},
+    syncAllViews() {},
+    toast: text => toasts.push(text),
+    getView: () => 'decks',
+    getGallery: () => 'cards',
+    getPanelElement: () => doc.getElementById('panel'),
+    selectedCardIds: () => [],
+    isDecksUnsaved: () => false,
+    save() {},
+    testDeck() {},
+    activeDeckId: () => opened.at(-1) ?? 'custom.deck',
+    openDeck: id => opened.push(id),
+  });
+  return { state, workspace, toasts, opened };
+}
+
+test('a second edit of a built-in list lands in the copy already made', () => withKitDom(dom =>
+{
+  const { state, workspace } = workspaceFixture(dom);
+  const addCard = cardId => (decks, id) => AddCardsToDeck(decks, id, [cardId]).customDecks;
+  const first = workspace.mutateDeck(fixture.editable.builtInDeckId, addCard('core.b'));
+  const second = workspace.mutateDeck(fixture.editable.builtInDeckId, addCard('core.a'));
+  assert.equal(second, first, 'the same copy takes both edits');
+  assert.equal(state.customDecks.filter(deck => deck.name.includes('(copy)')).length, 1);
+  assert.deepEqual(
+    state.customDecks.find(deck => deck.id === first).cardIds,
+    ['core.a', 'core.b'],
+  );
+}));

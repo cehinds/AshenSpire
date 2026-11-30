@@ -140,6 +140,12 @@ export class DeckHeader
         this.#paintSave();
     }
 
+    /** Repaints the Save button alone. */
+    refreshSave()
+    {
+        this.#paintSave();
+    }
+
     #paintSave()
     {
         if (this.#saving)
