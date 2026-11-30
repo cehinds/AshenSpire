@@ -1,0 +1,497 @@
+{
+  "$note": "Phone run: acceptance.studio-context-menus.phone.json.",
+  "request": "right-click and long-press menus: card editor fields (weight, list, generate, reset) and gallery tiles (Edit, Duplicate, Delete icons on hover, full menu on right-click)",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "SP Cost weight edited from its field menu shows in Weights",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "rightClick": "label:has(> #edit-sp)"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".studio-context-menu [data-item-id=\"editWeight\"]"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "fill": {
+            "selector": ".studio-weight-popover input[type=\"number\"]",
+            "text": "-9"
+          }
+        },
+        {
+          "click": ".studio-weight-popover .studio-weight-popover-heading"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "weights"
+          }
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The SP weight row is in the Weights view",
+          "selector": ".weight-row[data-weight-key=\"costs:sp\"]"
+        },
+        {
+          "kind": "count",
+          "label": "The SP weight row is marked as staged",
+          "selector": ".weight-row[data-weight-key=\"costs:sp\"].is-pending",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No weight row is marked staged (the edit did not reach Weights)",
+          "selector": ".weight-row[data-weight-key=\"costs:sp\"]:not(.is-pending)",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "name": "Applying the SP weight updates the card's score",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "rightClick": "label:has(> #edit-sp)"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".studio-context-menu [data-item-id=\"editWeight\"]"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "fill": {
+            "selector": ".studio-weight-popover input[type=\"number\"]",
+            "text": "-9"
+          }
+        },
+        {
+          "click": ".studio-weight-popover .studio-weight-popover-actions .s-btn:first-child"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The SP badge shows the new weight",
+          "selector": "#cost-score-sp .feature-total",
+          "matches": "^-9$"
+        },
+        {
+          "kind": "text",
+          "label": "CP changed with the weight",
+          "selector": ".inspector-score-big",
+          "matches": "CP: 11"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Card Type's Edit list opens its option list",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "rightClick": "label:has(> #edit-type)"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".studio-context-menu [data-item-id=\"editList\"]"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The option list modal is open",
+          "selector": "dialog[open] .studio-list-options"
+        },
+        {
+          "kind": "count",
+          "label": "The modal lists the card types",
+          "selector": "dialog[open] .studio-list-option",
+          "min": 5
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Hovering a tile shows an Edit, Duplicate and Delete column of equal widths",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "hold": {
+            "selector": ".studio-card-tile[data-card-id]",
+            "ms": 200
+          }
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The Edit button is shown",
+          "selector": ".studio-card-tile:hover [data-tile-action=\"edit\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "The Duplicate button is shown",
+          "selector": ".studio-card-tile:hover [data-tile-action=\"duplicate\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "The Delete button is shown",
+          "selector": ".studio-card-tile:hover [data-tile-action=\"delete\"]"
+        },
+        {
+          "kind": "style",
+          "label": "Edit is 32px wide",
+          "selector": ".studio-card-tile:hover [data-tile-action=\"edit\"]",
+          "prop": "width",
+          "equals": "32px"
+        },
+        {
+          "kind": "style",
+          "label": "Duplicate is 32px wide",
+          "selector": ".studio-card-tile:hover [data-tile-action=\"duplicate\"]",
+          "prop": "width",
+          "equals": "32px"
+        },
+        {
+          "kind": "style",
+          "label": "Delete is 32px wide",
+          "selector": ".studio-card-tile:hover [data-tile-action=\"delete\"]",
+          "prop": "width",
+          "equals": "32px"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Right-clicking a tile lists the card actions",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "rightClick": ".studio-card-tile[data-card-id]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The tile menu lists the nine actions",
+          "selector": ".studio-context-menu > .studio-context-item",
+          "min": 9
+        },
+        {
+          "kind": "visible",
+          "label": "The Load from template row is there",
+          "selector": ".studio-context-menu [data-item-id=\"loadTemplate\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Duplicate from the tile menu makes a copy",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "rightClick": ".studio-card-tile[data-card-id]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".studio-context-menu [data-item-id=\"duplicate\"]"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The menu closed after the choice",
+          "selector": ".studio-context-menu",
+          "max": 0
+        },
+        {
+          "kind": "count",
+          "label": "Duplicate made a copy, so Delete is on",
+          "selector": "#pane-action-delete:not([disabled])",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Delete from a tile asks in a modal first",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "#pane-action-duplicate"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "rightClick": ".studio-card-tile.is-selected"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".studio-context-menu [data-item-id=\"delete\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "A confirm modal opens",
+          "selector": "dialog.studio-modal[open] button[value=\"confirm\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "The modal can be cancelled",
+          "selector": "dialog.studio-modal[open] button[value=\"cancel\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Escape closes the menu but not the undocked editor",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "#customization-dock-toggle"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "rightClick": "label:has(> #edit-sp)"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "key": "Escape"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The menu is closed",
+          "selector": ".studio-context-menu",
+          "max": 0
+        },
+        {
+          "kind": "visible",
+          "label": "The undocked editor dialog is still open",
+          "selector": "dialog[open]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ]
+}
