@@ -11,10 +11,12 @@ import { applyStatus, decayAtTurnStart, decayAtTurnEnd, statusDefinition } from 
 import { cardDetailHtml } from '../src/ui/components/card.js';
 import { statusTooltipText, statusInstancePresentation } from '../src/ui/uiContent.js';
 
-import { combatRules } from '../src/content/combatRules.js';
+import { balance } from '../src/content/balance.js';
 import { combatStatusPresentationRegistries } from '../src/ui/models/CombatStatusPresentationModel.js';
 import { activeCombatAbilities } from '../src/ui/components/combatAbilities.js';
 import { coreStatusPresentation, statusPresentationDefinition } from '../src/model/statusPresentation.js';
+
+const combatRules = balance.combatRules;
 
 const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
 const core = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
