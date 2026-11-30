@@ -34,11 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Studio design choices, Windows app and Pages channels, merge train** ([#3199](https://github.com/cehinds/AshenSpire/pull/3199), `0.7.5.379`). Lands #3154, #3157 and #3195 together.
-- **Score Studio for every channel on the builds page** ([#3195](https://github.com/cehinds/AshenSpire/pull/3195), `0.7.5.379`). The builds page now has a Score Studio button for dev, test, release and main, each opening that channel's own Studio. A channel without one yet says so.
-- **Score Studio for Windows** ([#3157](https://github.com/cehinds/AshenSpire/pull/3157), `0.7.5.379`). Score Studio installs as a Windows app and updates itself from the dev, test or release channel, keeping your edits.
-- **Design choices in Score Studio** ([#3154](https://github.com/cehinds/AshenSpire/pull/3154), `0.7.5.379`). The Game content tab has a Design choices section: View Deck can show a card's own stance bonus, and reward picks can confirm in a window or inline. Defaults are unchanged.
-- **Control and build-up fade by their rules** ([#3187](https://github.com/cehinds/AshenSpire/pull/3187), `0.7.5.379`). How Chill, Shock, Silenced, Bleed and the other control and build-up statuses fade now comes from their rules in Score Studio. Play is unchanged.
+- **Studio design choices, Windows app and Pages channels, merge train** ([#3199](https://github.com/cehinds/AshenSpire/pull/3199), `0.7.5.381`). Lands #3154, #3157 and #3195 together.
+- **Control and build-up fade by their rules** ([#3187](https://github.com/cehinds/AshenSpire/pull/3187), `0.7.5.381`). How Chill, Shock, Silenced, Bleed and the other control and build-up statuses fade now comes from their rules in Score Studio. Play is unchanged.
 - **Tidier engine and screen code, merge train** ([#3198](https://github.com/cehinds/AshenSpire/pull/3198), `0.7.5.379`). Lands #3178 and #3182 together.
 - **Three test and style changes land together** ([#3197](https://github.com/cehinds/AshenSpire/pull/3197), `0.7.5.377`). Tests read more of their cases from JSON, and mechanic rule tests stay off for now.
 - **Sturdier screen tests** ([#3180](https://github.com/cehinds/AshenSpire/pull/3180), `0.7.5.375`). Three screen tests now read their checks from JSON tables. Nothing in the game changes.
