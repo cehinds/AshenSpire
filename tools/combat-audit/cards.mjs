@@ -10,12 +10,11 @@ import {
 } from './fixtures.mjs';
 import { CARD_TRAIT_RULES } from '../../src/content/combatCardTraits.js';
 import { counterstrikeAmount } from '../../src/engine/combatCardTraitMath.js';
+import fixtureValues from './fixture-values.json' with { type: 'json' };
 
 // Independent authored-op contracts. Conditional/triggered operations are reported
 // uncovered until a fixture establishes their predicates; preview is not the oracle.
-const COUNTER_VERSUS_ATTACK_MULTIPLIER = 1.5;
-// The unblocked scenario needs a hit that leaks past the turn's Block, whatever the enemy authors.
-const LEAKING_HIT_STRENGTH = 50;
+const counterFixtures = fixtureValues.counterLifecycle;
 const immediateEvents = { damage: 'damageDealt', block: 'blockGained', heal: 'healed' };
 function assertConfiguredScope(
     audit,
@@ -666,7 +665,7 @@ export async function auditCounterLifecycle(
         }
         if (scenario === 'eligible-unblocked')
         {
-            enemy.statuses.strength = { stacks: LEAKING_HIT_STRENGTH };
+            enemy.statuses.strength = { stacks: counterFixtures.leakingHitStrength };
         }
         if (scenario !== 'declined')
         {
@@ -703,7 +702,8 @@ export async function auditCounterLifecycle(
             // SPEC trait contract: stance advantage adds max(floor(payload × advantagedPct), 1).
             const strikeRules = (c.reactionRules || CARD_TRAIT_RULES).counterstrike;
             const advantagedBase = counterstrikeAmount(replyHp, strikeRules.advantagedPct);
-            const stanceReturn = Math.ceil(advantagedBase * COUNTER_VERSUS_ATTACK_MULTIPLIER);
+            const stanceMultiplier = counterFixtures.counterVersusAttackMultiplier;
+            const stanceReturn = Math.ceil(advantagedBase * stanceMultiplier);
             assert.equal(returns.length, 1);
             assert.equal(returns[0].base, advantagedBase);
             assert.equal(
