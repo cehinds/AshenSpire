@@ -54,7 +54,7 @@ const NOTICE_CLASSES = Object.freeze({
     keep: 'keep',
     notNow: 'notnow',
     restore: 'restore',
-    export: 'export',
+    'export': 'export',
     fresh: 'fresh',
     result: 'result',
     lead: 'lead',
