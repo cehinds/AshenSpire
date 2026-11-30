@@ -1,6 +1,13 @@
 import * as Engagement from './combatEngagement.js';
 import { fixCoreEnabled, CounterArmedWhileStacks, EnemyCounterBadgeStacks, CounterDecayClock } from '../model/fixCoreMechanics.js';
-import { CounterStackRule, counterRuleActive, counterReturnForReceipt, counterReturnSpent, paidCounterContact } from './counterRule.js';
+import {
+  CounterStackRule,
+  counterRuleActive,
+  counterReturnForReceipt,
+  counterReturnSpent,
+  paidCounterContact,
+  CounterAnswersAttack,
+} from './counterRule.js';
 import { mechanics } from '../framework/data/mechanics.js';
 import { decayCounterStacks, SpendCounterStacks, counterStackCount, gainCounterStacks } from './guardStacks.js';
 import { stanceMitigation } from './stanceMitigation.js';
@@ -203,9 +210,12 @@ export function liveCounterCovers(ctx, target, profile) {
   if (!profile) return false;
   if (combatExpansionEnabled(ctx)) {
     const counter = preparedCounter(ctx, target, null, {});
-    return Boolean(counter) && counterCoverageMatches(counter.coverage, profile, 'damage');
+    return Boolean(counter)
+      && counterCoverageMatches(counter.coverage, profile, 'damage')
+      && CounterAnswersAttack(ctx, target, profile);
   }
-  return counterEligible(ctx, target, null, profile);
+  return counterEligible(ctx, target, null, profile)
+    && CounterAnswersAttack(ctx, target, profile);
 }
 
 export function matchupPoiseMultiplier(ctx, source, target, carrier) {
@@ -625,6 +635,7 @@ export function previewTacticalAction(ctx, source, target, carrier, contacts = [
   const counter = preparedCounter(ctx, target, carrier, options);
   const profiles = contacts.map(contact => normalizedProfile(carrier, contact));
   const covered = profiles.map((profile, index) => counterCoverageMatches(counter?.coverage, profile, profile.effect || 'damage')
+    && CounterAnswersAttack(ctx, target, profile)
     && (profile.effect === 'status' ? number(contacts[index].pressure ?? contacts[index].amount) > 0 : number(contacts[index].amount) > 0));
   const eligible = !!counter && covered.some(Boolean);
   // Configured profiles retain preparation/coverage and action grouping, while

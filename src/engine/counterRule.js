@@ -1,4 +1,10 @@
-import { fixCoreEnabled, fixCoreCounterRules, FixCoreCounterStacks } from '../model/fixCoreMechanics.js';
+import {
+  fixCoreEnabled,
+  fixCoreCounterRules,
+  FixCoreCounterStacks,
+  CounterAnswerAttackTags,
+} from '../model/fixCoreMechanics.js';
+import { CombatProfileTagIds } from '../model/combatCardProfile.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
 import { configuredModule } from '../model/profileModule.js';
 import { counterStackReturn, counterStackCount, STACK_CEILING, CounterStackGrant } from './guardStacks.js';
@@ -9,6 +15,27 @@ export const counterRuleActive = ctx => fixCoreEnabled(ctx);
 
 /** The card-stack Counter rule (owner 2026-11-15) belongs to the player alone; an enemy Counter keeps the previous path (no stacks, charge-based). */
 export const CounterStackRule = (ctx, owner) => owner?.kind === 'enemy' ? null : FixCoreCounterStacks(ctx);
+
+function carriesAnyTag(tagIds, listed)
+{
+  return (listed || []).some(tag => tagIds.includes(tag));
+}
+
+/** True when the holder's Counter answers an incoming attack with this profile, by its tags (counter.answerAttackTags). */
+export function CounterAnswersAttack(ctx, owner, profile)
+{
+  const rule = CounterStackRule(ctx, owner)
+    ? CounterAnswerAttackTags(ctx)
+    : null;
+  if (!rule)
+  {
+    return true;
+  }
+  const tagIds = CombatProfileTagIds(profile);
+  return rule.all
+    ? !carriesAnyTag(tagIds, rule.except)
+    : carriesAnyTag(tagIds, rule.only);
+}
 
 /** True when a Counter stance beats the incoming maneuver in the stances module's matchup table. */
 export function counterBeats(ctx, incomingManeuver) {
