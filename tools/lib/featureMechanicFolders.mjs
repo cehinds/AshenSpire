@@ -118,11 +118,12 @@ function fieldLabel(feature, path)
     return feature.fields?.[path]?.label ?? path;
 }
 
-function guideOf(catalog, feature, slug, sourceFile)
+function guideOf(loaded, feature, slug)
 {
     // Six lines at most: heading, purpose, rules, values and where to edit it.
+    const { catalog, statusNames } = loaded;
     const words = catalog.parent.mechanicFolders;
-    const rules = RuleSentences(catalog, feature).join(words.ruleJoin);
+    const rules = RuleSentences(catalog, feature, statusNames).join(words.ruleJoin);
     const values = Object.entries(feature.values ?? {}).map(([name, value]) =>
     {
         return FillTemplate(words.valueItem, {
@@ -140,14 +141,14 @@ function guideOf(catalog, feature, slug, sourceFile)
         ...(values.length
             ? [FillTemplate(words.valuesLine, { values: values.join(words.listJoin) })]
             : []),
-        FillTemplate(words.sourceLine, { file: sourceFile }),
+        FillTemplate(words.sourceLine, { file: loaded.sources[feature.id] }),
     ];
     return `${lines.join(LINE_BREAK)}\n`;
 }
 
-function filesOf(catalog, feature, slug, sourceFile)
+function filesOf(loaded, feature, slug)
 {
-    const files = allFilesOf(catalog, feature, slug, sourceFile);
+    const files = allFilesOf(loaded, feature, slug);
     if (!isPortable(feature))
     {
         return files;
@@ -156,10 +157,10 @@ function filesOf(catalog, feature, slug, sourceFile)
     return Object.fromEntries(entries);
 }
 
-function allFilesOf(catalog, feature, slug, sourceFile)
+function allFilesOf(loaded, feature, slug)
 {
     return {
-        [MANIFEST_FILE]: json(manifestOf(catalog, feature, slug, sourceFile)),
+        [MANIFEST_FILE]: json(manifestOf(loaded.catalog, feature, slug, loaded.sources[feature.id])),
         [FILE_NAMES.model]: json(modelSchemaOf(feature)),
         [FILE_NAMES.interface]: json({
             mechanic: slug,
@@ -174,22 +175,21 @@ function allFilesOf(catalog, feature, slug, sourceFile)
             handlers: [],
         }),
         [FILE_NAMES.cases]: json([]),
-        [FILE_NAMES.guide]: guideOf(catalog, feature, slug, sourceFile),
+        [FILE_NAMES.guide]: guideOf(loaded, feature, slug),
     };
 }
 
 // [{ slug, featureId, files: { name: text } }] for every feature in the loaded catalog.
 export function PlanFeatureFolders(loaded)
 {
-    const { catalog, sources } = loaded;
-    const words = catalog.parent.mechanicFolders;
-    return Object.values(catalog.features).map(feature =>
+    const words = loaded.catalog.parent.mechanicFolders;
+    return Object.values(loaded.catalog.features).map(feature =>
     {
         const slug = slugOf(feature, words);
         return {
             slug,
             featureId: feature.id,
-            files: filesOf(catalog, feature, slug, sources[feature.id]),
+            files: filesOf(loaded, feature, slug),
         };
     });
 }

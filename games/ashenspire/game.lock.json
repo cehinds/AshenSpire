@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:8582b1fe2e9645aabfeb5a903e64ce4a6513067bb04cf5c7a0906b08462e0459",
+      "hash": "sha256:924446d5d35d5ffbc3ae4faac0c6aa933504884cd01c2e88919e750493349d3a",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -34,7 +34,7 @@
           "id": "ashen.mechanics-runtime",
           "version": "1.0.0",
           "path": "engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js + content/source/features/**/*.json",
-          "hash": "sha256:03417f7015af4cbcd74a3be71d99b1009c0b974d23f96b6d7c6a36e79c5c923d"
+          "hash": "sha256:07aea004db2c710511507dcbd4b1a5ee7b42b90d94d5730d3c00d3a8caaa3154"
         },
         {
           "path": "engine/modules/animation/defaults.json",
@@ -729,10 +729,10 @@
       ],
       "runtimeABI": "ashen.runtime@1",
       "numericPolicy": "ashen.adapter-numbers@1",
-      "runtimeHash": "sha256:61e63471718101b46ce53d4e974afe867ddfe3fcf3403665a24741074de6dfe0"
+      "runtimeHash": "sha256:341e806d47afdbdd088fed2e7ec9b4f1fa87128ddeb5ea300147312ca2a9b4c9"
     },
     "core": {
-      "hash": "sha256:8582b1fe2e9645aabfeb5a903e64ce4a6513067bb04cf5c7a0906b08462e0459",
+      "hash": "sha256:924446d5d35d5ffbc3ae4faac0c6aa933504884cd01c2e88919e750493349d3a",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -764,7 +764,7 @@
           "id": "ashen.mechanics-runtime",
           "version": "1.0.0",
           "path": "engine/mechanics/index.json + registered mechanic manifest/model/interface/service JSON + content/source/fixCoreMechanics.json + engine/runtime/bindings.mjs + src/model/{formulas,fixCoreMechanics,retreatRuleFaces}.js + content/source/features/**/*.json",
-          "hash": "sha256:03417f7015af4cbcd74a3be71d99b1009c0b974d23f96b6d7c6a36e79c5c923d"
+          "hash": "sha256:07aea004db2c710511507dcbd4b1a5ee7b42b90d94d5730d3c00d3a8caaa3154"
         },
         {
           "path": "engine/modules/animation/defaults.json",
@@ -1459,7 +1459,7 @@
       ],
       "runtimeABI": "ashen.runtime@1",
       "numericPolicy": "ashen.adapter-numbers@1",
-      "runtimeHash": "sha256:61e63471718101b46ce53d4e974afe867ddfe3fcf3403665a24741074de6dfe0"
+      "runtimeHash": "sha256:341e806d47afdbdd088fed2e7ec9b4f1fa87128ddeb5ea300147312ca2a9b4c9"
     }
   }
 }

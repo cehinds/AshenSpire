@@ -14,6 +14,14 @@
       "label": "Damage over time",
       "hint": "What hurts or heals at the start of each turn: Burn, Venom, Crimson Blight, Necrotic Blight and Regen."
     },
+    "control": {
+      "label": "Control",
+      "hint": "What stops or slows a fighter: Shock, Chill, Freeze, Silenced and Knockback."
+    },
+    "buildup": {
+      "label": "Build-up",
+      "hint": "What fills a meter and bursts at a threshold: Bleed, Frost and Insanity, and the short resistance each burst leaves."
+    },
     "classBuffs": {
       "label": "Class buffs",
       "hint": "What a class power leaves on its holder: Iron Vow, Madness, Stargazer and the rest, each acting when something happens."
@@ -29,6 +37,9 @@
     "attacked": "When an attack hits it",
     "gainsBlock": "When it gains Block from a card",
     "rollsPrecision": "When it rolls Precision",
+    "bursts": "When its build-up bursts",
+    "gainsStatus": "When it gains another status",
+    "castsSpell": "When it casts a spell",
     "hpLost": "When anyone loses HP",
     "healed": "When anyone heals",
     "damageDealt": "When damage is dealt",
@@ -59,6 +70,12 @@
     "valuesLine": "- Values: {values}",
     "sourceLine": "- Edit `{file}` (or Score Studio, Game content, Mechanics). This folder is generated."
   },
+  "statusNames": {
+    "$note": "Where rules find the name of a status that has no feature file: the status rows file under content/source and the keys of a row's id and name.",
+    "file": "statuses.json",
+    "idKey": "id",
+    "nameKey": "name"
+  },
   "switches": {
     "$note": "A feature with the profile part carries its switch into the game profile, so each fight's profile decides; the others are switched at build time.",
     "profilePart": "profileSwitch"
@@ -74,7 +91,9 @@
       "defense": false,
       "modifiers": false,
       "damageOverTime": true,
-      "classBuffs": false
+      "classBuffs": false,
+      "control": false,
+      "buildup": false
     },
     "fieldDefaults": {
       "decay": "none"
