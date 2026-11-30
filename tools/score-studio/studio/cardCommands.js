@@ -43,8 +43,13 @@ import {
     SelectionOptions,
 } from '../workingContext.js';
 import { StudioText } from '../studioText.js';
+import { BindControls } from './kit/controlBinder.js';
+import {
+    DomIds,
+    DomSelectors,
+    FillConfigTemplate,
+} from './kit/studioConfig.js';
 
-const CLICK_EVENT = 'click';
 const ID_RADIX = 36;
 const buttonIds = commandTable.buttonIds;
 const CommandText = Object.freeze({
@@ -61,14 +66,15 @@ const CommandText = Object.freeze({
 // One Undo step. `build(id)` makes the card from a fresh id (New's id loop over every card).
 function insertNewCard(build, { autoName = false, message })
 {
-    const grid = document.getElementById(commandTable.gridId);
+    const grid = document.getElementById(DomIds.cardsGrid);
     const before = CaptureCardTilePositions(grid);
     PushHistory();
     const id = FreshCardId(state.cards);
     const card = build(id);
     state.cards.unshift(card);
     ResetGalleryFilters(GalleryKind.Cards);
-    document.querySelector(commandTable.cardsTabSelector).click();
+    const cardsTab = FillConfigTemplate(DomSelectors.workspaceTab, { tab: commandTable.cardsTab });
+    document.querySelector(cardsTab).click();
     StudioUi.cardEditorDockUi?.setView(commandTable.newCardView);
     RenderCardsGrid();
     SelectStudioCard(id, SelectionOptions.Reveal);
@@ -216,11 +222,18 @@ export function CreateCardFromTemplate(template)
 /** New card opens the picker; Duplicate, Reset and Delete act on the selected card. */
 export function Wire()
 {
-    document.getElementById(buttonIds.new).addEventListener(CLICK_EVENT, () =>
-    {
-        StudioUi.cardTemplatesUi.openPicker();
-    });
-    document.getElementById(buttonIds.duplicate).addEventListener(CLICK_EVENT, duplicateCard);
-    document.getElementById(buttonIds.reset).addEventListener(CLICK_EVENT, resetCard);
-    document.getElementById(buttonIds.delete).addEventListener(CLICK_EVENT, deleteCard);
+    const actions = {
+        openPicker: () =>
+        {
+            StudioUi.cardTemplatesUi.openPicker();
+        },
+        duplicate: duplicateCard,
+        reset: resetCard,
+        delete: deleteCard,
+    };
+    BindControls(
+        commandTable.bindings,
+        actions,
+        { ids: buttonIds },
+    );
 }

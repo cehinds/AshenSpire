@@ -1,0 +1,12 @@
+{
+  "$note": "Page wiring that two or more Studio modules share, read through studio/kit/studioConfig.js. It changes together with index.html, so edit both at once.",
+  "ids": {
+    "$note": "Element ids in index.html that more than one module looks up.",
+    "addFeatureSelect": "add-feature-select",
+    "cardsGrid": "cards-grid"
+  },
+  "selectors": {
+    "$note": "CSS selector templates; {tab} is a workspace tab's data-tab value, such as cards or sandbox.",
+    "workspaceTab": ".studio-tab[data-tab=\"{tab}\"]"
+  }
+}

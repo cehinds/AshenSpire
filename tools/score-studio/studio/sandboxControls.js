@@ -14,15 +14,11 @@ import {
 import { RefreshRestoredNaming } from '../weightsStaging.js';
 import { StudioText } from '../studioText.js';
 import { dispatch } from '../../../src/engine/combat.js';
+import { ById } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 
 const FieldId = Object.freeze({
     activeLabel: 'ab-active-label',
-    apply: 'btn-apply-sandbox',
-    refill: 'btn-sandbox-refill',
-    reset: 'btn-sandbox-reset',
-    classPicker: 'sandbox-class',
-    enemyPicker: 'sandbox-enemy',
-    endTurn: 'btn-sandbox-endturn',
 });
 const SandboxText = Object.freeze({
     slotSaved: 'sandboxTab.controls.slotSaved',
@@ -38,13 +34,18 @@ const SandboxText = Object.freeze({
 });
 const END_TURN_ACTION = 'endTurn';
 const CHOOSE_REACTION_ACTION = 'chooseReaction';
-const CLICK_EVENT = 'click';
-const CHANGE_EVENT = 'change';
-
-function element(id)
-{
-    return document.getElementById(id);
-}
+const SandboxActions = Object.freeze({
+    saveSlot: (event, slot) => saveSlot(slot),
+    loadSlot: (event, slot) => loadSlot(slot),
+    apply: () =>
+    {
+        StartSandboxCombat();
+        Toast(StudioText(SandboxText.applied));
+    },
+    refill: refillPlayer,
+    restart: StartSandboxCombat,
+    endTurn,
+});
 
 function logLine(textKey, tokens)
 {
@@ -73,7 +74,7 @@ function loadSlot(slot)
     state.scoring = RefreshRestoredNaming(Clone(state.abSlots[slot]), state.repoScoring);
     const label = StudioText(SandboxText.slotLabel, { slot });
     state.abSlots.activeLabel = label;
-    element(FieldId.activeLabel).textContent = label;
+    ById(FieldId.activeLabel).textContent = label;
     SyncAllViews();
     SaveDraft();
     Toast(StudioText(SandboxText.slotLoaded, { slot }));
@@ -175,25 +176,8 @@ export function LoadAbSlots()
     }
 }
 
-/** Every slot Save, then every Load, then Apply, Refill, Reset, the pickers and End turn. */
+/** Binds sandboxControls.json's bindings in order. */
 export function Wire()
 {
-    for (const { slot, saveId } of controlTable.slots)
-    {
-        element(saveId).addEventListener(CLICK_EVENT, () => saveSlot(slot));
-    }
-    for (const { slot, loadId } of controlTable.slots)
-    {
-        element(loadId).addEventListener(CLICK_EVENT, () => loadSlot(slot));
-    }
-    element(FieldId.apply).addEventListener(CLICK_EVENT, () =>
-    {
-        StartSandboxCombat();
-        Toast(StudioText(SandboxText.applied));
-    });
-    element(FieldId.refill).addEventListener(CLICK_EVENT, refillPlayer);
-    element(FieldId.reset).addEventListener(CLICK_EVENT, StartSandboxCombat);
-    element(FieldId.classPicker).addEventListener(CHANGE_EVENT, StartSandboxCombat);
-    element(FieldId.enemyPicker).addEventListener(CHANGE_EVENT, StartSandboxCombat);
-    element(FieldId.endTurn).addEventListener(CLICK_EVENT, endTurn);
+    BindControls(controlTable.bindings, SandboxActions);
 }
