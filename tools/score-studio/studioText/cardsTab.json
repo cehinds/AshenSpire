@@ -198,6 +198,12 @@
     "$note": "The toast when typing a name turns Auto-name off.",
     "autoNameOff": "Auto-name off: you named this card"
   },
+  "sectionOrder": {
+    "$note": "Dragging the Properties sections into a new order: the grip's label, the toast after a keyboard move and the Reset section order item.",
+    "gripLabel": "Move section (drag, or Alt+Up and Alt+Down)",
+    "moved": "Moved {name}",
+    "reset": "Section order reset"
+  },
   "upgradeSection": {
     "$note": "The Card upgrade section: what the upgraded card changes. {kind} and {weight} are a rolled upgrade step and its weight.",
     "heading": "Card upgrade",

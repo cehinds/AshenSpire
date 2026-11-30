@@ -13,6 +13,7 @@ import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import { RefreshRestoredNaming } from '../weightsStaging.js';
 import { StudioText } from '../studioText.js';
 import { RestoreWeightSettings } from './weightSettingsState.js';
+import { RestoreSectionOrder } from './sectionOrder.js';
 
 const RULE_CATEGORY = 'rule';
 const NOTE_PREFIX = '$';
@@ -128,6 +129,7 @@ async function applyDraft(draft)
     hydrateScoring(draft);
     // A draft made before weight settings takes the saved file's, when there is one.
     RestoreWeightSettings(draft.weightSettings ?? StudioUi.studioSaveUi.savedWeightSettings());
+    RestoreSectionOrder(draft.sectionOrder);
     restoreLists(draft, draftArtLayers);
     StudioUi.cardTemplatesUi.restoreDraft(draft.templates);
     restoreItems(draft);

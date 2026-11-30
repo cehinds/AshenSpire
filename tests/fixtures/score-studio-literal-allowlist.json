@@ -112,7 +112,7 @@
       "max": 8
     },
     "tools/score-studio/studio/cardJsonDialog.js": {
-      "max": 92
+      "max": 93
     },
     "tools/score-studio/studio/cardModel.js": {
       "max": 88
@@ -242,6 +242,9 @@
     },
     "tools/score-studio/studio/scoringRanks.js": {
       "max": 31
+    },
+    "tools/score-studio/studio/sectionOrder.js": {
+      "max": 14
     },
     "tools/score-studio/studio/sections.js": {
       "max": 0

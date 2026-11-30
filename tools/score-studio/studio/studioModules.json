@@ -104,6 +104,13 @@
       "$note": "Collapsible sections from sections.json: each remembers whether it is open (RememberSection), and Collapse or Expand sections folds or opens them all. Wire() remembers every section on the page and adds those two buttons."
     },
     {
+      "id": "sectionOrder",
+      "path": "./sectionOrder.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Drag the inspector's Properties sections into any order, from sectionOrder.json. Wire() adds the grips, drop handling and the stored order."
+    },
+    {
       "id": "inspectorSheet",
       "path": "./inspectorSheet.js",
       "enabled": true,

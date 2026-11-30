@@ -529,6 +529,11 @@ body.studio-body .section-head {
   min-width: 0;
 }
 body.studio-body .section-head h3 { margin: 0; }
+body.studio-body .section-grip { cursor: grab; color: var(--st-muted); padding: 0 6px 0 0; user-select: none; flex: none; }
+body.studio-body .section-grip:hover, body.studio-body .section-grip:focus-visible { color: var(--st-text, inherit); }
+body.studio-body .inspector-section.is-dragging-section { opacity: 0.5; }
+body.studio-body .inspector-section.drop-before { box-shadow: 0 -2px 0 0 var(--st-accent, #5b9dff); }
+body.studio-body .inspector-section.drop-after { box-shadow: 0 2px 0 0 var(--st-accent, #5b9dff); }
 body.studio-body .inspector-section .section-head h3 {
   white-space: nowrap;
   flex-shrink: 0;

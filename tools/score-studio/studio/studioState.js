@@ -76,6 +76,8 @@ export const state = {
     subclassCatalog: null,
     // The Weights tab's categories, row moves and defaults (weightSettings.js); set on first use.
     weightSettings: null,
+    // The order of each inspector's Properties sections (sectionOrder.js), by container id.
+    sectionOrder: {},
     selectedLayerIdx: 0,
     // 'cards' or 'items'.
     artTarget: 'cards',
