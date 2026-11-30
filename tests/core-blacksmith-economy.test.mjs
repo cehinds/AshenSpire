@@ -45,6 +45,7 @@ import {
     rankUpCards,
     serviceCandidates,
 } from '../src/model/blacksmith.js';
+import { SaveFixtureBytes } from './helpers/saveFixtures.mjs';
 import '../src/engine/runCombat.js';
 
 const profile = resolveGameProfile(
@@ -600,10 +601,7 @@ test('a full deck refuses Add to deck for a bought weapon art and leaves the run
 
 test('a schema-16 save from the migration corpus loads through the save manager', () =>
 {
-    const corpus = JSON.parse(
-        readFileSync(new URL('./fixtures/run-save-schema-versions.json', import.meta.url), 'utf8'),
-    );
-    const v16 = JSON.parse(corpus.versions['16'].bytes);
+    const v16 = JSON.parse(SaveFixtureBytes('16'));
     assert.equal(v16.schemaVersion, 16, 'the schema-16 entry is untouched');
     const storage = createMemoryStorage();
     storage.setItem(RUN_KEY, JSON.stringify(v16));
