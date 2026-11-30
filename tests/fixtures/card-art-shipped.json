@@ -1,0 +1,7 @@
+{
+  "$note": "Cases for tests/card-art-shipped-unchanged.test.mjs: the card file, the plain art tags and the shipped assets.",
+  "cardsFile": "games/ashenspire/packs/core/cards.json",
+  "plainArtTags": ["smash", "sweep"],
+  "smashAsset": "O.object.1",
+  "sweepAsset": "L.object.4"
+}

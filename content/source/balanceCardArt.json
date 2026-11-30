@@ -29,7 +29,10 @@
   "tagArt": {
     "background": {},
     "backEffect": {},
-    "object": {},
+    "object": {
+      "smash": "O.object.1",
+      "sweep": "L.object.4"
+    },
     "secondaryObject": {},
     "foreground": {}
   }
