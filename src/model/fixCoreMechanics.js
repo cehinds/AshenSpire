@@ -203,7 +203,7 @@ export function FixCoreStackPoolStacks(
   const perStack = FixCoreStackPoolPerStack(ctx, statusId);
   if (!(perStack > 0))
   {
-    return 0;
+  return 0;
   }
   return Math.ceil(points / perStack);
 }
@@ -313,21 +313,21 @@ function wardRulesError()
 function isOptionalWholeNumber(value)
 {
   return value === undefined
-    || (Number.isInteger(value) && value >= 0);
+  || (Number.isInteger(value) && value >= 0);
 }
 
 function wardRulesValid(ward)
 {
   if (typeof ward !== 'object' || ward === null || typeof ward.enabled !== 'boolean')
   {
-    return false;
+  return false;
   }
   const unknownKey = Object.keys(ward).some(key => !WARD_RULE_KEYS.has(key));
   const wholeNumbers = WARD_WHOLE_NUMBER_KEYS.every(key => isOptionalWholeNumber(ward[key]));
   const breakFlagValid = ward.breaksAtZeroPoise === undefined
-    || typeof ward.breaksAtZeroPoise === 'boolean';
+  || typeof ward.breaksAtZeroPoise === 'boolean';
   const routingValid = ward.routing === undefined
-    || ward.routing === wardPoolRouting();
+  || ward.routing === wardPoolRouting();
   return !unknownKey && wholeNumbers && breakFlagValid && routingValid;
 }
 
@@ -335,11 +335,11 @@ function validateWardRules(ward)
 {
   if (ward === undefined)
   {
-    return;
+  return;
   }
   if (!wardRulesValid(ward))
   {
-    throw new Error(wardRulesError());
+  throw new Error(wardRulesError());
   }
 }
 function validateElementFlux(row) {
