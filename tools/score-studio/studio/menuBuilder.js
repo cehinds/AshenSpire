@@ -111,7 +111,7 @@ function hostInDialog(entry)
         }));
     CloseMenus();
     homes.forEach(home => slot.append(home.node));
-    dialog.addEventListener('close', () =>
+    dialog.addEventListener(DomEvent.Close, () =>
     {
         homes.forEach(home => home.parent.insertBefore(home.node, home.next));
     }, { once: true });
