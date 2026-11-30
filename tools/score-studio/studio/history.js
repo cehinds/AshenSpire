@@ -168,7 +168,8 @@ export function HasUnshippedEdits()
 
 export function IsDirty()
 {
-    return HasUnshippedEdits() || hasCustomEntries(state.customDecks);
+    const editedGameContent = Object.keys(state.gameContent || {}).length > 0;
+    return HasUnshippedEdits() || hasCustomEntries(state.customDecks) || editedGameContent;
 }
 
 export function RefreshDirtyStatus()

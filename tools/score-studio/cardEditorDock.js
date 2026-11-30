@@ -5,7 +5,7 @@ import { StudioText } from './studioText.js';
 export const CARD_EDITOR_DOCK_KEY = 'ashenspire:scoreStudioEditorDocked:v1';
 const VIEW_KEY = 'ashenspire:scoreStudioCustomizationView:v1';
 const PREVIEW_KEY = 'ashenspire:scoreStudioEntityPreview:v1';
-const VIEWS = ['properties', 'design', 'weights', 'decks'];
+const VIEWS = ['properties', 'design', 'weights', 'decks', 'rules'];
 // Page ids the pane creates or finds.
 const DockId = Object.freeze(
     {
@@ -141,6 +141,7 @@ const VIEW_NAMES = Object.freeze(
         design: StudioText('editorDock.views.design'),
         weights: StudioText('editorDock.views.weights'),
         decks: StudioText('editorDock.views.decks'),
+        rules: StudioText('editorDock.views.rules'),
     },
 );
 // What the column beside the card holds outside Properties.
@@ -151,7 +152,13 @@ const CONTEXT_LABELS = Object.freeze(
         decks: StudioText('editorDock.contextFields.decks'),
     },
 );
-const VIEW_SCOPES = { properties: 'card', design: 'shared', weights: 'global', decks: 'deck' };
+const VIEW_SCOPES = {
+    properties: 'card',
+    design: 'shared',
+    weights: 'global',
+    decks: 'deck',
+    rules: 'game',
+};
 // What an edit in each view reaches: the selected card only, shared art rules,
 // global scoring or one deck's membership.
 const SCOPE_TEXT = Object.freeze(
@@ -160,6 +167,7 @@ const SCOPE_TEXT = Object.freeze(
         design: () => StudioText('editorDock.scope.design'),
         weights: () => StudioText('editorDock.scope.weights'),
         decks: () => StudioText('editorDock.scope.decks'),
+        rules: () => StudioText('editorDock.scope.rules'),
     },
 );
 // The filter notice and its Clear button use the same name for id and class.
@@ -690,6 +698,7 @@ export function initCardEditorDock(ctx)
             design: ctx.views?.design || doc.getElementById(DockId.ArtTab),
             weights: ctx.views?.weights || doc.getElementById(DockId.WeightsTab),
             decks: ctx.views?.decks,
+            rules: ctx.views?.rules,
         };
         for (const [id, candidate] of Object.entries(nodes))
         {

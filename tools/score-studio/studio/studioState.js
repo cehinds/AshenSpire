@@ -76,6 +76,8 @@ export const state = {
     subclassCatalog: null,
     // The Weights tab's categories, row moves and defaults (weightSettings.js); set on first use.
     weightSettings: null,
+    // Game rules files edited without the editor server, by repo path to file text.
+    gameContent: {},
     selectedLayerIdx: 0,
     // 'cards' or 'items'.
     artTarget: 'cards',

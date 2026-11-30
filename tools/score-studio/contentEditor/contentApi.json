@@ -10,6 +10,15 @@
     "strings": "/__content/strings",
     "usage": "/__content/usage"
   },
+  "offline": {
+    "$note": "The web Studio has no editor server: probeFolder is listed once to tell, and the messages are what its plain-fetch files say.",
+    "probeFolder": "content/source",
+    "messages": {
+      "notPublished": "{path} is not on this site ({status}).",
+      "notJson": "Not valid JSON, nothing saved: {error}",
+      "needsServer": "Needs the local editor server (npm run play)."
+    }
+  },
   "maxBodyBytes": 8388608,
   "listExtension": ".json",
   "hiddenPrefix": "_",

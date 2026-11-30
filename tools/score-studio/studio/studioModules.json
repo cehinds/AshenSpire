@@ -231,6 +231,12 @@
       "$note": "The stances a card can take as tags and the Card Types the picker shows, read from the approved stance list. No listeners."
     },
     {
+      "id": "gameRulesHost",
+      "path": "./gameRulesHost.js",
+      "enabled": true,
+      "$note": "Opens the Game rules view over the workspace: without the editor server the files it edits live in the workspace draft and the open project. No listeners."
+    },
+    {
       "id": "inspectorScore",
       "path": "./inspectorScore.js",
       "enabled": true,

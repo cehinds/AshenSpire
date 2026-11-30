@@ -9,7 +9,7 @@ import {
 import { RenderArtTab } from './artTab.js';
 import { RenderWeights } from './weightsPanel.js';
 import { StartSandboxCombat } from './sandbox.js';
-import { OpenContentEditor } from '../contentEditor/contentEditor.js';
+import { OpenGameRules } from './gameRulesHost.js';
 import {
     GalleryKind,
     Galleries,
@@ -39,6 +39,14 @@ const Tab = Object.freeze({
 const PaneView = Object.freeze({
     design: 'design',
     weights: 'weights',
+    rules: 'rules',
+});
+
+// Weights, Art and Game content each open as a view of the customization pane.
+const PANE_VIEW_OF_TAB = Object.freeze({
+    [Tab.art]: PaneView.design,
+    [Tab.weights]: PaneView.weights,
+    [Tab.content]: PaneView.rules,
 });
 
 function tabButton(tab)
@@ -61,14 +69,16 @@ function pauseEffects()
 function showPaneView(tab)
 {
     tabButton(StudioUi.activeGallery).click();
-    StudioUi.cardEditorDockUi?.setView?.(tab === Tab.art
-        ? PaneView.design
-        : PaneView.weights);
+    StudioUi.cardEditorDockUi?.setView?.(PANE_VIEW_OF_TAB[tab]);
     // Import and saved-settings flows land here; on narrow screens the pane must be shown too.
     StudioUi.cardEditorDockUi?.setPanel?.(EDITOR_PANEL);
     if (tab === Tab.art)
     {
         RenderArtTab();
+    }
+    else if (tab === Tab.content)
+    {
+        OpenGameRules();
     }
     else
     {
@@ -126,7 +136,7 @@ function showEffectsOrPause(tab)
 function openTab(button)
 {
     const tab = button.dataset.tab;
-    if (tab === Tab.weights || tab === Tab.art)
+    if (PANE_VIEW_OF_TAB[tab])
     {
         showPaneView(tab);
         return;
@@ -144,14 +154,6 @@ function openTab(button)
     if (tab === Tab.sandbox && !state.sandbox.combat)
     {
         StartSandboxCombat();
-    }
-    if (tab === Tab.content)
-    {
-        OpenContentEditor(document.getElementById(`${PANEL_ID_PREFIX}${Tab.content}`));
-    }
-    if (tab === Tab.art)
-    {
-        RenderArtTab();
     }
     showEffectsOrPause(tab);
 }

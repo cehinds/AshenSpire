@@ -43,6 +43,7 @@ import {
 } from './cardJsonDialog.js';
 import { PrepareCardEdit } from './cardEdit.js';
 import { RenderWeights } from './weightsPanel.js';
+import { OpenGameRules } from './gameRulesHost.js';
 import {
     PrepareRebalanceCommit,
     RenderRebalancePreview,
@@ -113,12 +114,14 @@ const PaneView = Object.freeze({
     design: 'design',
     weights: 'weights',
     decks: 'decks',
+    rules: 'rules',
 });
 const FieldId = Object.freeze({
     cardName: 'edit-name',
     itemName: 'item-edit-name',
     artTab: 'tab-art',
     weightsTab: 'tab-weights',
+    contentTab: 'tab-content',
     openDecks: 'btn-open-decks',
     itemDecks: 'btn-custom-decks-items',
 });
@@ -380,6 +383,10 @@ function renderPaneView(view)
     {
         RenderWeights();
     }
+    else if (view === PaneView.rules)
+    {
+        OpenGameRules();
+    }
     else if (view === PaneView.decks)
     {
         StudioUi.deckListPanelUi?.refresh();
@@ -410,6 +417,7 @@ function initEditorDock()
             design: document.getElementById(FieldId.artTab),
             weights: document.getElementById(FieldId.weightsTab),
             decks: () => StudioUi.deckListPanelUi?.element,
+            rules: document.getElementById(FieldId.contentTab),
         },
         renderContextFields: RenderContextFields,
         isHiddenByFilters: IsHiddenByFilters,

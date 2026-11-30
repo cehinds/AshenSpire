@@ -156,6 +156,9 @@
     "tools/score-studio/studio/galleryView.js": {
       "max": 25
     },
+    "tools/score-studio/studio/gameRulesHost.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/history.js": {
       "max": 10
     },
@@ -253,7 +256,7 @@
       "max": 19
     },
     "tools/score-studio/studio/studioUis.js": {
-      "max": 17
+      "max": 19
     },
     "tools/score-studio/studio/tagWeightRows.js": {
       "max": 53
@@ -307,7 +310,7 @@
       "max": 10
     },
     "tools/score-studio/studio/workspaceTabs.js": {
-      "max": 19
+      "max": 20
     }
   }
 }

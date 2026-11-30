@@ -128,6 +128,9 @@ async function applyDraft(draft)
     hydrateScoring(draft);
     // A draft made before weight settings takes the saved file's, when there is one.
     RestoreWeightSettings(draft.weightSettings ?? StudioUi.studioSaveUi.savedWeightSettings());
+    state.gameContent = draft.gameContent && typeof draft.gameContent === OBJECT_TYPE
+        ? draft.gameContent
+        : {};
     restoreLists(draft, draftArtLayers);
     StudioUi.cardTemplatesUi.restoreDraft(draft.templates);
     restoreItems(draft);

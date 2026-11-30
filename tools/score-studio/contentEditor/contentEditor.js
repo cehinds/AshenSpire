@@ -2,7 +2,7 @@
 // Every word, class name, route and size comes from the JSON files contentConfig.js loads.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { CheckOutput } from './checkOutput.js';
-import { ContentApi } from './contentApi.js';
+import { OpenContentApi } from './offlineContentApi.js';
 import { LoadContentConfig } from './contentConfig.js';
 import { ContentSection } from './contentSection.js';
 import { ContentStore } from './contentStore.js';
@@ -72,7 +72,7 @@ class ContentEditor
         this.sections = new Map();
         this.renderers = CreateFieldRenderers(this.ui);
         this.problems = new FieldProblems(() => this.current?.ShowProblems());
-        const api = new ContentApi(config.api);
+        const api = config.contentApi;
         this.store = new ContentStore(
             api,
             this.ui.sizes.jsonIndent,
@@ -428,7 +428,7 @@ class ContentEditor
 }
 
 /** Builds the Game content tab the first time it is shown; a failed open retries next time. */
-export async function OpenContentEditor(panel)
+export async function OpenContentEditor(panel, drafts = null)
 {
     if (panel.dataset[OPENED_FLAG])
     {
@@ -438,7 +438,8 @@ export async function OpenContentEditor(panel)
     try
     {
         const config = await LoadContentConfig();
-        const listing = new ContentApi(config.api);
+        const listing = await OpenContentApi(config.api, drafts);
+        config.contentApi = listing;
         config.sections = await ExpandFileSections(
             config.sections,
             (folder) => listing.ListFolder(folder),

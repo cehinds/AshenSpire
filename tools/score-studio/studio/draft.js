@@ -37,6 +37,7 @@ function draftRecord()
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
         weightSettings: state.weightSettings,
+        gameContent: state.gameContent,
         studioSaveRevision: studioSaveUi?.revision() ?? null,
     };
 }
