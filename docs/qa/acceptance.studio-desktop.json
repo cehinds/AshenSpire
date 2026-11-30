@@ -1,7 +1,7 @@
 {
   "request": "i'd like it if the score tool had a windows installer and update button for changes split between dev test and release",
-  "success": "The browser Studio's Tools menu opens with no Desktop entry and no console errors.",
-  "failure": "A Desktop entry shows in the browser Studio, or the Tools menu throws.",
+  "success": "The browser Studio's Tools menu opens with no Desktop entry and no console errors, and File > Advanced settings opens a modal listing the scoring file and auto-save rows.",
+  "failure": "A Desktop entry shows in the browser Studio, the Tools menu throws, or Advanced settings opens an empty flyout or no modal.",
   "viewports": [
     {
       "name": "desktop",
@@ -50,6 +50,53 @@
           "kind": "visible",
           "label": "Desktop entry shows in the browser Studio",
           "selector": "#menu-desktop"
+        }
+      ]
+    },
+    {
+      "name": "browser-advanced-settings",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-file",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-file"
+        },
+        {
+          "click": "#menu-advanced-settings"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Advanced settings modal opens",
+          "selector": "#advanced-settings-modal"
+        },
+        {
+          "kind": "count",
+          "label": "The two Studio rows show",
+          "selector": "#advanced-settings-body .desktop-row",
+          "eq": 2
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A desktop-only row shows in the browser",
+          "selector": "#advanced-channel"
         }
       ]
     }
