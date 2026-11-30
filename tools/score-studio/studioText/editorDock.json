@@ -158,6 +158,7 @@
     "matchOne": "{count} match",
     "matchMany": "{count} matches",
     "searchPlaceholder": "Search {total} features",
+    "stanceTag": "{name} stance ({id})",
     "statusOption": "Status: {id}",
     "keywordOption": "Keyword: {id}",
     "effects": {

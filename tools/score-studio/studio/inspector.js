@@ -36,6 +36,7 @@ import {
 } from './inspectorScore.js';
 import { RenderScoreParts } from './scoreBreakdown.js';
 import { SelectedCardDef } from './cardEdit.js';
+import { ApplyCardKindOptions } from './stanceTags.js';
 import { StudioText } from '../studioText.js';
 import { RenderUpgradeRows } from './upgradeRows.js';
 
@@ -245,7 +246,12 @@ export function RenderShownCosts(def)
 
 function renderBasicsFields(def)
 {
-    byId(InspectorId.type).value = CardKindOf(def);
+    const kind = CardKindOf(def);
+    ApplyCardKindOptions(
+        byId(InspectorId.type),
+        kind,
+    );
+    byId(InspectorId.type).value = kind;
     byId(InspectorId.cardClass).value = def.class || DEFAULT_CLASS;
     byId(InspectorId.rarity).value = def.rarity || DEFAULT_RARITY;
     const schools = CardSchoolsOf(def);

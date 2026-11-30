@@ -9,6 +9,7 @@ import {
 } from './addFeatureSearch.js';
 import { StudioText } from '../studioText.js';
 import { DomIds } from './kit/studioConfig.js';
+import { StanceTagEntries } from './stanceTags.js';
 
 const ADD_FEATURE_SELECT_ID = DomIds.addFeatureSelect;
 const ADD_FEATURE_SEARCH_ID = 'add-feature-search';
@@ -117,6 +118,21 @@ function registeredTagLabels(scoringTags)
         ]);
 }
 
+// A stance tag shows the stance list's words; a stance the list turns off is not offered.
+function stanceTagOptions(options)
+{
+    const stances = new Map(StanceTagEntries().map(row => [
+        row.tag,
+        row,
+    ]));
+    return options
+        .filter(([value]) => stances.get(value.slice(TAG_VALUE_PREFIX.length))?.enabled !== false)
+        .map(([value, text]) => [
+            value,
+            stances.get(value.slice(TAG_VALUE_PREFIX.length))?.label ?? text,
+        ]);
+}
+
 // The tag options never depend on the card's type: every card may carry any listed tag.
 export function TagOptions()
 {
@@ -127,7 +143,7 @@ export function TagOptions()
             key,
             weight.label || key,
         ]);
-    return [
+    const options = [
         ...weighted,
         ...registeredTagLabels(scoringTags),
     ]
@@ -136,6 +152,7 @@ export function TagOptions()
             `${TAG_VALUE_PREFIX}${key}`,
             `${label} (${key})`,
         ]);
+    return stanceTagOptions(options);
 }
 
 function optionGroup(label, options)

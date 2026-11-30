@@ -237,6 +237,9 @@
     "tools/score-studio/studio/shortcuts.js": {
       "max": 0
     },
+    "tools/score-studio/studio/stanceTags.js": {
+      "max": 4
+    },
     "tools/score-studio/studio/studioCore.js": {
       "max": 19
     },

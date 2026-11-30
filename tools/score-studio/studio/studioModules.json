@@ -225,6 +225,12 @@
       "$note": "Ranks the Add Feature options for a search by name and id (rules in addFeatureSearch.json). No listeners."
     },
     {
+      "id": "stanceTags",
+      "path": "./stanceTags.js",
+      "enabled": true,
+      "$note": "The stances a card can take as tags and the Card Types the picker shows, read from the approved stance list. No listeners."
+    },
+    {
       "id": "inspectorScore",
       "path": "./inspectorScore.js",
       "enabled": true,
