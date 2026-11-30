@@ -236,13 +236,13 @@ test('a row the JSON view replaces is priced against the shown row, not reverted
     assert.equal(after, FIXTURE.zeroedFormulaSp);
 });
 
-test('a card its ability grades price shows the charged costs and refuses a typed cost', () =>
+test('a card its ability grades price shows the charged costs and refuses any price edit', () =>
 {
     const edit = sourceCard(FIXTURE.gradedCard);
     const { card, fields, pricing } = edit;
     const before = structuredClone(card);
     const costs = charged(card, pricing);
-    for (const path of [FIXTURE.spField, FIXTURE.manaField])
+    for (const path of [FIXTURE.spField, FIXTURE.manaField, FIXTURE.priceField])
     {
         const drawn = FieldForCard(fieldAt(fields, path), card, pricing);
         assert.equal(RefusesEdit(drawn), true, path);
@@ -250,8 +250,12 @@ test('a card its ability grades price shows the charged costs and refuses a type
     }
     const manaDrawn = FieldForCard(fieldAt(fields, FIXTURE.manaField), card, pricing);
     assert.equal(ShownValueForCard(manaDrawn, card, pricing), costs.mana);
+    const priceDrawn = FieldForCard(fieldAt(fields, FIXTURE.priceField), card, pricing);
+    const composedRule = registries.cards.get(card.id)[FIXTURE.priceField];
+    assert.equal(ShownValueForCard(priceDrawn, card, pricing), composedRule);
     applyField(edit, FIXTURE.manaField, FIXTURE.typedMana);
     applyField(edit, FIXTURE.spField, FIXTURE.typedSp);
+    applyField(edit, FIXTURE.priceField, pricing.pin.value);
     assert.deepEqual(card, before);
     assert.deepEqual(charged(card, pricing), costs);
 });

@@ -5,6 +5,7 @@ import { El } from './dom.js';
 import { FieldShownValue, FieldWritePaths, SetFieldValue } from './fieldPaths.js';
 import {
     ChargedCosts,
+    ComposedValue,
     IsFormulaPriced,
     IsGradePriced,
     LastChargedCosts,
@@ -15,6 +16,8 @@ const FORMULA_KEY = 'formulaPrice';
 const PRICED_FLAG = 'formulaPriced';
 const GRADED_FLAG = 'gradePriced';
 const PRICE_INPUT = 'input';
+const PRICE_CONTROLS = 'input, select';
+const SELECT_TAG = 'SELECT';
 
 export { IsFormulaPriced };
 
@@ -36,19 +39,29 @@ function gradedField(field, pricing)
     };
 }
 
+// True when the field writes a key the pricing rules name: the pin's key or a kept cost key.
+function namedByPricing(field, pricing)
+{
+    const priceKeys = [
+        pricing.pin.path,
+        ...Object.keys(pricing.keeps),
+    ];
+    return FieldWritePaths(field).some((path) => priceKeys.includes(path));
+}
+
 /** The field as the card's form draws it: a graded or formula-priced card gets its variant. */
 export function FieldForCard(field, card, pricing)
 {
-    const variant = field[FORMULA_KEY];
-    if (!variant || !pricing)
+    if (!pricing)
     {
         return field;
     }
-    if (IsGradePriced(card, pricing.gradedBy.key))
+    if (namedByPricing(field, pricing) && IsGradePriced(card, pricing.gradedBy.key))
     {
         return gradedField(field, pricing);
     }
-    if (!IsFormulaPriced(card))
+    const variant = field[FORMULA_KEY];
+    if (!variant || !IsFormulaPriced(card))
     {
         return field;
     }
@@ -59,12 +72,15 @@ export function FieldForCard(field, card, pricing)
     };
 }
 
-/** The value a field shows for the card: the charged cost on a graded or formula variant. */
+/** The value a field shows: the charged cost, or what play reads on a graded card's field. */
 export function ShownValueForCard(field, card, pricing)
 {
-    const charged = field[PRICED_FLAG] || field[GRADED_FLAG];
-    return charged
-        ? FormulaPrice(card, field, pricing)
+    if (field[PRICED_FLAG] || (field[GRADED_FLAG] && field[FORMULA_KEY]))
+    {
+        return FormulaPrice(card, field, pricing);
+    }
+    return field[GRADED_FLAG]
+        ? ComposedValue(card, field.path)
         : FieldShownValue(card, field);
 }
 
@@ -74,19 +90,20 @@ export function RefusesEdit(field)
     return Boolean(field[GRADED_FLAG]);
 }
 
-/** Makes a graded cost field read-only and shows under it which file sets the price. */
+/** Makes a graded price field read-only and shows under it which file sets the price. */
 export function MarkGradedLine(field, line, pricing)
 {
     if (!field[GRADED_FLAG])
     {
         return;
     }
-    // The note shares the input's cell, so the form's label and control columns stay aligned.
-    const input = line.querySelector(PRICE_INPUT);
+    // The note shares the control's cell, so the form's label and control columns stay aligned.
+    const control = line.querySelector(PRICE_CONTROLS);
     const cell = El('div');
-    input.readOnly = true;
-    input.replaceWith(cell);
-    cell.append(input, El('div', { className: pricing.gradedBy.noteClass, text: field.hint }));
+    control.readOnly = true;
+    control.disabled = control.tagName === SELECT_TAG;
+    control.replaceWith(cell);
+    cell.append(control, El('div', { className: pricing.gradedBy.noteClass, text: field.hint }));
 }
 
 // The kept cost keys the typed field does not write get what the game charged before the edit.

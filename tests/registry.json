@@ -7835,7 +7835,7 @@
         "a card a lesson recipe reprices shows the SP the game charges, not a raw formula": false,
         "pricing a card leaves its rows editable, so a second keyword edit still works": false,
         "a row the JSON view replaces is priced against the shown row, not reverted": false,
-        "a card its ability grades price shows the charged costs and refuses a typed cost": false
+        "a card its ability grades price shows the charged costs and refuses any price edit": false
       },
       "reasons": {
         "typing an SP on a fixed source card writes both cost keys and keeps it fixed": "Temporarily off (owner, 2026-11-29)",
@@ -7845,7 +7845,7 @@
         "a row the JSON view replaces is priced against the shown row, not reverted": "Temporarily off (owner, 2026-11-29)",
         "typing an SP on a formula-priced source card pins it, and the game charges that SP": "Temporarily off (owner, 2026-11-29)",
         "the Mana field of a formula-priced card shows the Mana the game charges": "Temporarily off (owner, 2026-11-29)",
-        "a card its ability grades price shows the charged costs and refuses a typed cost": "Temporarily off (owner, 2026-11-29)"
+        "a card its ability grades price shows the charged costs and refuses any price edit": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/content-editor-source-cards.test.mjs": {

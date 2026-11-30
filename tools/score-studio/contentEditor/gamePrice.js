@@ -74,6 +74,15 @@ export function ShownValue(card, path)
     return CloneJson(GetFieldValue(shownRow(card), path));
 }
 
+/** The value at `path` on the card the game composed for this id, as play reads it. */
+export function ComposedValue(card, path)
+{
+    const composed = registries.cards.has(card.id)
+        ? registries.cards.get(card.id)
+        : card;
+    return GetFieldValue(composed, path);
+}
+
 /** True when the composed card holds `key` (its ability grades), which set its price in play. */
 export function IsGradePriced(card, key)
 {
