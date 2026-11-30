@@ -5,7 +5,7 @@
     "materialTagPrefix": "material:",
     "$note": {
       "material": "Armour material counter return assumes when the defender wears none.",
-      "shieldId": "Shield counter return assumes when the defender holds none.",
+      "shieldId": "The one shield id whose Evasion bonus counter return counts.",
       "materialTagPrefix": "Tag prefix that names an armour piece material."
     }
   }

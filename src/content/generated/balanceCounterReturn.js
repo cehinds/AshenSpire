@@ -2,4 +2,4 @@
 // Do not edit by hand — edit the source file and re-run the build.
 
 import { withNotes } from '../noteKeys.js';
-export const balanceCounterReturn = withNotes({"evasionDefaults":{"material":"Cloth","shieldId":"buckler","materialTagPrefix":"material:","$note":{"material":"Armour material counter return assumes when the defender wears none.","shieldId":"Shield counter return assumes when the defender holds none.","materialTagPrefix":"Tag prefix that names an armour piece material."}}});
+export const balanceCounterReturn = withNotes({"evasionDefaults":{"material":"Cloth","shieldId":"buckler","materialTagPrefix":"material:","$note":{"material":"Armour material counter return assumes when the defender wears none.","shieldId":"The one shield id whose Evasion bonus counter return counts.","materialTagPrefix":"Tag prefix that names an armour piece material."}}});
