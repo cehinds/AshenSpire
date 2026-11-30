@@ -110,24 +110,19 @@ export function EnemyFightFields(
     };
 }
 
-export function ExpectedEnemy(
+// The ratings and level moves the JSON gives the enemy at its table level and step.
+function jsonRatings(
     combat,
     enemy,
     row,
-    point,
+    fightLevel,
 )
 {
-    const settings = characterSettings(combat.gameProfile.modules);
-    const { level, step } = enemyFightLevel(
-        row,
-        settings,
-        point,
-    );
     const context = jsonContext(combat, row);
     const holder = {
         id: enemy.id,
         enemyId: row.id,
-        level,
+        level: fightLevel.level,
         ratings: {},
     };
     const ratings = gameProfileEnemyRatings(
@@ -135,16 +130,29 @@ export function ExpectedEnemy(
         holder,
         {
             actLevelled: true,
-            levelStep: step,
+            levelStep: fightLevel.step,
         },
     );
     const levelMoves = GameProfileEnemyLevelMoves(context, {
         ...holder,
         levelStep: ratings.levelStep,
     });
-    const numbers = EnemyJsonNumbers({
+    return {
+        ratings,
+        levelMoves,
+    };
+}
+
+function jsonNumbers(
+    combat,
+    enemy,
+    row,
+    point,
+)
+{
+    return EnemyJsonNumbers({
         row,
-        settings,
+        settings: characterSettings(combat.gameProfile.modules),
         content: combat.gameProfile.content,
         point,
         fight: {
@@ -153,6 +161,33 @@ export function ExpectedEnemy(
             attributes: enemy.attributes,
         },
     });
+}
+
+export function ExpectedEnemy(
+    combat,
+    enemy,
+    row,
+    point,
+)
+{
+    const settings = characterSettings(combat.gameProfile.modules);
+    const fightLevel = enemyFightLevel(
+        row,
+        settings,
+        point,
+    );
+    const { ratings, levelMoves } = jsonRatings(
+        combat,
+        enemy,
+        row,
+        fightLevel,
+    );
+    const numbers = jsonNumbers(
+        combat,
+        enemy,
+        row,
+        point,
+    );
     const levelInRange = clampsToRange(combat)
         ? true
         : null;

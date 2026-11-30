@@ -101,9 +101,10 @@ function seedProblem(fight, seed)
             ...fight,
             seed,
         });
+        const spent = `after ${outcome.actions} bot actions`;
         return outcome.result
             ? ''
-            : `seed ${seed} still open on turn ${outcome.turn} after ${outcome.actions} bot actions`;
+            : `seed ${seed} still open on turn ${outcome.turn} ${spent}`;
     }
     catch (error)
     {

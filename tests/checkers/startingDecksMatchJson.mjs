@@ -97,7 +97,7 @@ function startedRun(
     criteria,
 )
 {
-    const unlockRuns = game.classUnlocks.sequence.map((_, index) => `${UNLOCK_RUN_PREFIX}${index}`);
+    const unlockRuns = game.classUnlocks.sequence.map((unused, index) => `${UNLOCK_RUN_PREFIX}${index}`);
     return createRunState({
         registries: game.registries,
         classId,

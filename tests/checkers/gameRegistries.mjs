@@ -10,6 +10,8 @@ import {
 } from '../../src/model/gameProfile.js';
 import { SingleData } from './load.mjs';
 
+const FIRST_SEED = 1;
+
 const builtByProfile = new Map();
 
 function builtGame(profileSource)
@@ -57,4 +59,10 @@ export function UnlockClassIds(classUnlocks)
         ...classUnlocks.initial,
         ...classUnlocks.sequence,
     ];
+}
+
+// The seeds a checker draws with: 1 up to `count`.
+export function SeedList(count)
+{
+    return Array.from({ length: count }, (unused, index) => FIRST_SEED + index);
 }

@@ -1,5 +1,5 @@
-// Both values of each prevention setting, live and in previews: Evade first or prevention first,
-// and Invulnerability spending a stack per hit or per action (combatExpansionMatchups.json).
+// Both values of each prevention setting in combatExpansionMatchups.json, live and in previews.
+// The settings are Evade or prevention first, and a stack spent per hit or per action.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -73,7 +73,7 @@ function assertSpent(
 
 function liveLanded(receipt, hits)
 {
-    return Array.from({ length: hits }, (_, index) =>
+    return Array.from({ length: hits }, (unused, index) =>
         !receipt.avoided
         && receipt.contactHits?.[index] !== false);
 }

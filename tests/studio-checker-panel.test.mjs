@@ -152,6 +152,21 @@ test('the registry is in the canonical layout Save keeps', () =>
     assert.equal(REGISTRY_TEXT, canonicalText(JSON.parse(REGISTRY_TEXT)));
 });
 
+// The registry text with only the case's edits applied, as Save should write it.
+function expectedText(testCase)
+{
+    const expected = JSON.parse(REGISTRY_TEXT);
+    for (const edit of testCase.edits)
+    {
+        SetFieldValue(
+            expected.suites[testCase.suite],
+            edit.path,
+            structuredClone(edit.value),
+        );
+    }
+    return canonicalText(expected);
+}
+
 for (const testCase of CASES.cases)
 {
     test(testCase.name, async () =>
@@ -173,18 +188,9 @@ for (const testCase of CASES.cases)
             store.root,
             INDENT,
         );
-        const expected = JSON.parse(REGISTRY_TEXT);
-        for (const edit of testCase.edits)
-        {
-            SetFieldValue(
-                expected.suites[testCase.suite],
-                edit.path,
-                structuredClone(edit.value),
-            );
-        }
         assert.equal(
             saved,
-            canonicalText(expected),
+            expectedText(testCase),
             'only the edit changes the file',
         );
         for (const [path, value] of Object.entries(testCase.writes))

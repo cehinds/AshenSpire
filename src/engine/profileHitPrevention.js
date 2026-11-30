@@ -1,5 +1,5 @@
-// A profile-combat (Core) action's hits against Evade and the preventing statuses, in the
-// order and spend that preventionRules.js reads from combatExpansionMatchups.json.
+// A profile-combat (Core) action's hits against Evade and the preventing statuses.
+// The order and spend come from preventionRules.js, which reads combatExpansionMatchups.json.
 import * as Hit from './stanceHit.js';
 import * as Avoidance from './combatAvoidance.js';
 import { fixCoreEnabled } from '../model/fixCoreMechanics.js';
@@ -16,8 +16,8 @@ function damagingIndexes(contacts)
         .filter(index => index !== null);
 }
 
-// Spends prevention over the contacts that carry damage, in order, until no stack is left;
-// a 0-damage contact meets no prevention. Returns the contacts it blocked.
+// Spends prevention over the contacts that carry damage, in order, until no stack is left.
+// A 0-damage contact meets no prevention; returns the contacts it blocked.
 function spendPrevention(
     ctx,
     source,
@@ -93,14 +93,17 @@ function rollHits(
 
 // Contacts left to roll: none when prevention took them all, and no roll at all without FixCore.
 function rollOpen(
-    ctx,
-    source,
-    target,
+    turn,
     carrier,
-    receipt,
     { damaging, open },
 )
 {
+    const {
+        ctx,
+        source,
+        target,
+        receipt,
+    } = turn;
     const everyOpen = {
         connected: true,
         perContact: false,
@@ -146,6 +149,63 @@ function settle(
     receipt.connected = !receipt.avoided;
 }
 
+// Prevention spends on one side of the roll only: before it or after it, as the order sets.
+function spendInTurn(
+    spends,
+    turn,
+    indexes,
+)
+{
+    if (!spends)
+    {
+        return [];
+    }
+    return spendPrevention(
+        turn.ctx,
+        turn.source,
+        turn.target,
+        turn.receipt,
+        indexes,
+    );
+}
+
+// Rolls the open contacts, spending prevention before or after the roll as the order sets.
+function rollAndPrevent(
+    turn,
+    carrier,
+    damaging,
+)
+{
+    const preventionFirst = PreventionFirst(turn.ctx);
+    const blockedFirst = spendInTurn(
+        preventionFirst,
+        turn,
+        damaging,
+    );
+    const open = damaging.filter(index => !blockedFirst.includes(index));
+    const rolled = rollOpen(
+        turn,
+        carrier,
+        {
+            damaging,
+            open,
+        },
+    );
+    const connected = open.filter(index => rolled.byIndex.get(index));
+    const blockedAfter = spendInTurn(
+        !preventionFirst,
+        turn,
+        connected,
+    );
+    return {
+        rolled,
+        prevented: [
+            ...blockedFirst,
+            ...blockedAfter,
+        ],
+    };
+}
+
 /** Rolls the hits and spends prevention on the receipt, Evade first or prevention first. */
 export function ResolveProfileContacts(
     ctx,
@@ -157,45 +217,21 @@ export function ResolveProfileContacts(
 )
 {
     const damaging = damagingIndexes(contacts);
-    const preventionFirst = PreventionFirst(ctx);
-    const blockedFirst = preventionFirst
-        ? spendPrevention(
-            ctx,
-            source,
-            target,
-            receipt,
-            damaging,
-        )
-        : [];
-    const open = damaging.filter(index => !blockedFirst.includes(index));
-    const rolled = rollOpen(
+    const turn = {
         ctx,
         source,
         target,
-        carrier,
         receipt,
-        {
-            damaging,
-            open,
-        },
+    };
+    const { rolled, prevented } = rollAndPrevent(
+        turn,
+        carrier,
+        damaging,
     );
-    const connected = open.filter(index => rolled.byIndex.get(index));
-    const blockedAfter = preventionFirst
-        ? []
-        : spendPrevention(
-            ctx,
-            source,
-            target,
-            receipt,
-            connected,
-        );
     settle(
         receipt,
         damaging,
         rolled,
-        [
-            ...blockedFirst,
-            ...blockedAfter,
-        ],
+        prevented,
     );
 }

@@ -1,10 +1,10 @@
-// tests/checkers/mapsRespectRoutes.mjs — generated act maps keep the rest floors, shops and room
-// odds routes.json sets. The real map generator draws each map; the rules come from the JSON.
+// tests/checkers/mapsRespectRoutes.mjs — act maps keep the rests, shops and room odds of routes.json.
+// The real map generator draws each map; the rules come from the JSON.
 
 import { buildGameProfileActMap } from '../../src/engine/actmap.js';
 import { createRng } from '../../src/model/rng.js';
 import { RouteShapeOf } from '../../src/model/routeShape.js';
-import { ProfileGame } from './gameRegistries.mjs';
+import { ProfileGame, SeedList } from './gameRegistries.mjs';
 import { SingleData } from './load.mjs';
 
 const ROUTES_CONFIG = 'routes';
@@ -14,17 +14,11 @@ const BOSS_TYPE = 'boss';
 const ELITE_TYPE = 'elite';
 const SHOP_TYPE = 'shop';
 const FIRST_DEPTH = 1;
-const FIRST_SEED = 1;
 const LANE_SEPARATOR = '_';
 const NODE_PREFIX = 'n';
 const NAME_SEPARATOR = ' › ';
 const DETAIL_JOINER = '; ';
 const SHARE_DIGITS = 3;
-
-function seedList(count)
-{
-    return Array.from({ length: count }, (_, index) => FIRST_SEED + index);
-}
 
 function sum(values)
 {
@@ -149,7 +143,7 @@ function shopProblems(
 )
 {
     const needed = routes.shopsPerBranch ?? 0;
-    return graph.bossIds.flatMap((_, branch) =>
+    return graph.bossIds.flatMap((unused, branch) =>
     {
         const shops = nodes.filter(node => node.branch === branch && node.actualType === SHOP_TYPE);
         return shops.length < needed
@@ -225,7 +219,7 @@ function shopWindowDepths(routes, shape)
     }
     const window = shape.guaranteedShopDepths;
     const length = window.last - window.first + 1;
-    return Array.from({ length }, (_, index) => window.first + index);
+    return Array.from({ length }, (unused, index) => window.first + index);
 }
 
 function skippedDepths(routes, shape)
@@ -327,7 +321,7 @@ export function Check({ configs, criteria })
     for (const tier of criteria.tiers)
     {
         const seat = seatOfTier(seats, tier);
-        const maps = seedList(criteria.seeds).map(seed => ({
+        const maps = SeedList(criteria.seeds).map(seed => ({
             tier,
             seed,
             graph: buildGameProfileActMap(

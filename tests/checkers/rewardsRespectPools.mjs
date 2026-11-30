@@ -8,7 +8,11 @@ import {
     IsBonusOption,
 } from '../../src/model/gameProfileRewards.js';
 import { createRng } from '../../src/model/rng.js';
-import { ProfileGame, UnlockClassIds } from './gameRegistries.mjs';
+import {
+    ProfileGame,
+    SeedList,
+    UnlockClassIds,
+} from './gameRegistries.mjs';
 import { SingleData } from './load.mjs';
 
 const REWARDS_CONFIG = 'rewards';
@@ -21,14 +25,8 @@ const SHOP_SOURCE = 'shop';
 const CLASS_LIST_MODE = 'classDeckList';
 const COLORLESS_CLASS = 'colorless';
 const OFFER_PREFIX = 'checker';
-const FIRST_SEED = 1;
 const NAME_SEPARATOR = ' › ';
 const DETAIL_JOINER = '; ';
-
-function seedList(count)
-{
-    return Array.from({ length: count }, (_, index) => FIRST_SEED + index);
-}
 
 function shopFilterOn(shops)
 {
@@ -187,7 +185,7 @@ function offerResult(
 // Meta with enough finished runs to unlock every class in classUnlocks.sequence.
 function unlockedMeta(profileId, unlocks)
 {
-    const completedRunIds = unlocks.sequence.map((_, index) => `${RUN_ID_PREFIX}${index}`);
+    const completedRunIds = unlocks.sequence.map((unused, index) => `${RUN_ID_PREFIX}${index}`);
     return {
         gameProfileUnlocks: {
             [profileId]: {
@@ -220,6 +218,30 @@ function ownedIds(run, criteria)
     return new Set([...runIds, ...(criteria.plantedOwnedCardIds ?? [])]);
 }
 
+function combatOffer(
+    game,
+    run,
+    seed,
+    pool,
+)
+{
+    const offerId = [
+        OFFER_PREFIX,
+        COMBAT_SOURCE,
+        pool,
+    ].join(NAME_SEPARATOR);
+    return gameProfileRewardOffers(
+        game.registries,
+        run,
+        createRng(seed),
+        {
+            offerId,
+            source: COMBAT_SOURCE,
+            pool,
+        },
+    );
+}
+
 function combatResults(
     game,
     rules,
@@ -235,19 +257,11 @@ function combatResults(
             classId,
             seed,
         );
-        const offer = gameProfileRewardOffers(
-            game.registries,
+        const offer = combatOffer(
+            game,
             run,
-            createRng(seed),
-            {
-                offerId: [
-                    OFFER_PREFIX,
-                    COMBAT_SOURCE,
-                    pool,
-                ].join(NAME_SEPARATOR),
-                source: COMBAT_SOURCE,
-                pool,
-            },
+            seed,
+            pool,
         );
         const context = {
             registries: game.registries,
@@ -324,7 +338,7 @@ export function Check({ configs, criteria })
     const results = [];
     for (const classId of classes)
     {
-        for (const seed of seedList(criteria.seeds))
+        for (const seed of SeedList(criteria.seeds))
         {
             results.push(...combatResults(
                 game,

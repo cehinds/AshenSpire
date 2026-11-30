@@ -76,6 +76,24 @@ function dispatchOrRefused(combat, action)
     }
 }
 
+function playOrRefuse(
+    registries,
+    combat,
+    card,
+    refused,
+)
+{
+    const action = playCardAction(
+        registries,
+        combat,
+        card,
+    );
+    if (!dispatchOrRefused(combat, action))
+    {
+        refused.add(card.instanceId);
+    }
+}
+
 function botStep(registries, combat)
 {
     const control = botControlAction(combat);
@@ -92,19 +110,12 @@ function botStep(registries, combat)
     );
     if (card)
     {
-        if (
-            !dispatchOrRefused(
-                combat,
-                playCardAction(
-                    registries,
-                    combat,
-                    card,
-                ),
-            )
-        )
-        {
-            refused.add(card.instanceId);
-        }
+        playOrRefuse(
+            registries,
+            combat,
+            card,
+            refused,
+        );
         return;
     }
     const drink = outOfPlaysAction(

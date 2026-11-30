@@ -22,6 +22,43 @@ function listContext(field, context)
     };
 }
 
+function listItems(value)
+{
+    return Array.isArray(value)
+        ? value
+        : [];
+}
+
+function removeAction(
+    renderer,
+    context,
+    items,
+    index,
+)
+{
+    return () =>
+        renderer.Change(
+            context,
+            items,
+            () => items.splice(index, 1),
+        );
+}
+
+function addAction(
+    renderer,
+    context,
+    items,
+    makeBlank,
+)
+{
+    return () =>
+        renderer.Change(
+            context,
+            items,
+            () => items.push(makeBlank()),
+        );
+}
+
 /** A list of plain values (strings or numbers), one input per line. */
 export class ListRenderer extends FieldRenderer
 {
@@ -32,46 +69,62 @@ export class ListRenderer extends FieldRenderer
     )
     {
         const context = listContext(field, fieldContext);
-        const items = Array.isArray(value)
-            ? value
-            : [];
-        const itemField = {
-            ...field,
-            type: field.itemType,
-        };
+        const items = listItems(value);
         const rows = items.map((item, index) =>
         {
-            const itemContext = {
-                ...context,
-                path: ChildPath(context.path, index),
-                onChange: (itemValue) =>
-                {
-                    items[index] = itemValue;
-                    context.onChange(items);
-                },
-            };
-            const input = this.registry[field.itemType].Control(
-                itemField,
-                item,
-                itemContext,
+            const input = this.ItemControl(
+                field,
+                items,
+                index,
+                context,
             );
-            const remove = () =>
-                this.Change(
-                    context,
-                    items,
-                    () => items.splice(index, 1),
-                );
+            const remove = removeAction(
+                this,
+                context,
+                items,
+                index,
+            );
             return this.Row([input], remove);
         });
         const blank = field.itemType === NUMBER_TYPE
             ? 0
             : '';
-        return this.RowList(rows, () =>
-            this.Change(
+        return this.RowList(
+            rows,
+            addAction(
+                this,
                 context,
                 items,
-                () => items.push(blank),
-            ));
+                () => blank,
+            ),
+        );
+    }
+
+    ItemControl(
+        field,
+        items,
+        index,
+        context,
+    )
+    {
+        const itemField = {
+            ...field,
+            type: field.itemType,
+        };
+        const itemContext = {
+            ...context,
+            path: ChildPath(context.path, index),
+            onChange: (itemValue) =>
+            {
+                items[index] = itemValue;
+                context.onChange(items);
+            },
+        };
+        return this.registry[field.itemType].Control(
+            itemField,
+            items[index],
+            itemContext,
+        );
     }
 }
 
@@ -85,42 +138,58 @@ export class ObjectsRenderer extends FieldRenderer
     )
     {
         const context = listContext(field, fieldContext);
-        const items = Array.isArray(value)
-            ? value
-            : [];
+        const items = listItems(value);
         const rows = items.map((item, index) =>
         {
-            const itemContext = {
-                ...context,
-                path: ChildPath(context.path, index),
-            };
-            const inputs = field.fields.map((subField) =>
-            {
-                return this.SubControl(
-                    subField,
-                    item,
-                    items,
-                    itemContext,
-                );
-            });
-            const remove = () =>
-                this.Change(
-                    context,
-                    items,
-                    () => items.splice(index, 1),
-                );
+            const inputs = this.ItemInputs(
+                field,
+                items,
+                index,
+                context,
+            );
+            const remove = removeAction(
+                this,
+                context,
+                items,
+                index,
+            );
             return this.Row(
                 inputs,
                 remove,
                 JSON.stringify(item),
             );
         });
-        return this.RowList(rows, () =>
-            this.Change(
+        return this.RowList(
+            rows,
+            addAction(
+                this,
                 context,
                 items,
-                () => items.push({}),
-            ));
+                () => ({}),
+            ),
+        );
+    }
+
+    ItemInputs(
+        field,
+        items,
+        index,
+        context,
+    )
+    {
+        const itemContext = {
+            ...context,
+            path: ChildPath(context.path, index),
+        };
+        return field.fields.map((subField) =>
+        {
+            return this.SubControl(
+                subField,
+                items[index],
+                items,
+                itemContext,
+            );
+        });
     }
 
     SubControl(

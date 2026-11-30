@@ -56,7 +56,7 @@ export function ResolveSections(editorConfig)
     });
 }
 
-// { sections, fieldSets, templates, folderUrl } plus one key per `configFiles` entry (ui, api, ship).
+// { sections, fieldSets, templates, folderUrl } plus one key per `configFiles` entry.
 export async function LoadContentConfig()
 {
     const authoredConfig = await fetchJson(EDITOR_CONFIG_FILE);

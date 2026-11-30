@@ -133,8 +133,8 @@ function landedStacks(
         .map(event => event.stacks);
 }
 
-// Applies one stack at a time until the meter bursts; returns the burst event and the stacks
-// landed before it, or null.
+// Applies one stack at a time until the meter bursts.
+// Returns the burst event and the stacks landed before it, or null.
 function firstBurst(
     combat,
     holder,
@@ -201,6 +201,15 @@ function result(
     };
 }
 
+function noBurstResults(prefix)
+{
+    return Object.values(Fields).map(field => ({
+        name: `${prefix}${field}`,
+        ok: false,
+        detail: NO_BURST_DETAIL,
+    }));
+}
+
 function holderResults(
     registries,
     criteria,
@@ -223,11 +232,7 @@ function holderResults(
     );
     if (!fill)
     {
-        return Object.values(Fields).map(field => ({
-            name: `${prefix}${field}`,
-            ok: false,
-            detail: NO_BURST_DETAIL,
-        }));
+        return noBurstResults(prefix);
     }
     return [
         result(
