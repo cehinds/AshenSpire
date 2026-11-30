@@ -173,6 +173,13 @@
       "capturedAt": "2026-11-20",
       "provenance": "Captured by the working tree that introduces schema 27 (on top of ref), its own createRunState and saveRun, default legacy profile, seed 0x10a5. Current-schema capture; replace only by a later real schema27 capture before the next schema bump.",
       "sha256": "c3e619b95c6c5c06f0156ecff82889be203670eb3c6a47f1b0a923050af5d554"
+    },
+    "28": {
+      "file": "saves/v28.json",
+      "ref": "1e9581ed6794c547ee52cbaa58d63aec2cab2764",
+      "capturedAt": "2026-11-29",
+      "provenance": "Captured by the working tree that introduces schema 28 (on top of ref), its own createRunState and saveRun, default legacy profile, seed 0x10a5. Current-schema capture; replace only by a later real schema28 capture before the next schema bump.",
+      "sha256": "6135509ccb6f470e8d973a3e46b8ce5e54abe69d9a19bbd64f55ce76f07ea890"
     }
   },
   "midRun": {

@@ -7,7 +7,7 @@ import {
     dispatch,
     previewCard,
 } from '../../../src/engine/combat.js';
-import { EffectiveWardHp } from '../../../src/model/fixCoreMechanics.js';
+import { FixCoreStackPoolPoints, WARD_STATUS_ID } from '../../../src/model/fixCoreMechanics.js';
 import { LookUpPath } from '../../../src/model/valuePath.js';
 import { state } from './studioState.js';
 import {
@@ -254,7 +254,11 @@ function statusesHtml(actor)
 
 function playerPanelHtml(combat, player)
 {
-    const wardHp = EffectiveWardHp(combat, player);
+    const wardHp = FixCoreStackPoolPoints(
+        combat,
+        player,
+        WARD_STATUS_ID,
+    );
     const poise = player.persistentPoise;
     const bonus = poise?.barrierBonus || 0;
     const poiseText = `${poise?.value ?? 0}/${poise?.max ?? 0}`;
@@ -300,7 +304,11 @@ function enemyPanelHtml(combat, enemy)
     {
         return `<div class="studio-muted">${StudioText('sandboxTab.panels.noEnemies')}</div>`;
     }
-    const wardHp = EffectiveWardHp(combat, enemy);
+    const wardHp = FixCoreStackPoolPoints(
+        combat,
+        enemy,
+        WARD_STATUS_ID,
+    );
     const bonus = enemy.persistentPoise?.barrierBonus || 0;
     const defeated = enemy.hp <= 0
         ? StudioText('sandboxTab.panels.defeated')
