@@ -63,11 +63,16 @@ const hashEncoding = 'hex';
 const textEncoding = 'utf8';
 const httpBadRequest = 400;
 const httpConflict = 409;
+const weightsObjectKeys = Object.freeze([
+    'assignments',
+    'defaults',
+]);
 const studioSaveDataChecks = Object.freeze({
     [StudioSaveFileNames.Cards]: checkCardsData,
     [StudioSaveFileNames.ArtLayers]: checkArtLayersData,
     [StudioSaveFileNames.Templates]: checkTemplatesData,
     [StudioSaveFileNames.Decks]: checkDecksData,
+    [StudioSaveFileNames.Weights]: checkWeightsData,
 });
 
 export const StudioSaveStaleMessage = 'The Studio save files changed since this Studio loaded them'
@@ -763,6 +768,38 @@ function checkDecksData(data)
         data.decks,
         isPlainObject,
         'decks must be an array of objects.',
+    );
+}
+
+function requireObjects(data, keys)
+{
+    for (const key of keys)
+    {
+        if (!isPlainObject(data[key]))
+        {
+            refuse(`${key} must be a JSON object.`);
+        }
+    }
+}
+
+function isScoringChange(change)
+{
+    const hasPath = isPlainObject(change) && Array.isArray(change.path) && change.path.length > 0;
+    return hasPath && change.path.every((key) => typeof key === 'string');
+}
+
+function checkWeightsData(data)
+{
+    requireObjects(data, weightsObjectKeys);
+    requireArrayOf(
+        data.scoringChanges,
+        isScoringChange,
+        'scoringChanges must be an array of { path, value } with a non-empty key list.',
+    );
+    requireArrayOf(
+        data.categories,
+        isPlainObject,
+        'categories must be an array of objects.',
     );
 }
 

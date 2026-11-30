@@ -30,6 +30,7 @@
 //   effectCount 1..4, stances / stance, keywords (array), aimMaxCp (for batch generation & auto-balancing);
 //   keyword    exhaust | ethereal | retain | innate;  drawback  true = an HP cost.
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
+import { WithScoringLayers } from './scoringLayers.js';
 import { BaseFace, ScoreCard, CombatPower, RankOf, CardName } from './combatPower.js';
 import {
   EffectiveTier,
@@ -252,7 +253,8 @@ export function GenerateFace(input, { scoring = shippedScoring, enforceTierUnloc
   else if (Number.isInteger(input.rank)) cp = TargetCp(input.rank, rand, scoring, { aimMaxCp: !!input.aimMaxCp });
   else throw new Error('cardGenerator: give a rank or a combatPower');
   if (cp > MaxCpOf(scoring)) throw new Error(`cardGenerator: combat power ${cp} is over the ceiling ${MaxCpOf(scoring)} (scoring.rank.maxCp)`);
-  const raw = cp + scoring.rarity.discount[rarity];
+  // The scorer applies off layers, so the raw target uses the same rarity discount.
+  const raw = cp + WithScoringLayers(scoring).rarity.discount[rarity];
 
   const cardRankForTier = Number.isInteger(input.rank) ? input.rank : RankOf(cp, scoring);
   const effectiveTier = tierEnforced ? EffectiveTier(cardRankForTier, rarity, scoring) : Infinity;
