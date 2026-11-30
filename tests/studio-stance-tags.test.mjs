@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/studio-stance-tags.json', import.meta.url));
 const fixture = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
+const cardKinds = fixture.cardKindsText.split(' ');
 
 // Studio state reads browser storage at import; an in-memory store stands in for it.
 const store = new Map();
@@ -47,13 +48,13 @@ test('every stance tag is offered with the stance list words', () =>
 
 test('with every stance on, every Card Type stays', () =>
 {
-  assert.deepEqual(AvailableCardKinds(fixture.cardKinds), fixture.cardKinds);
+  assert.deepEqual(AvailableCardKinds(cardKinds), cardKinds);
 });
 
 test('turning a stance off hides its Card Type and its tag', () =>
 {
   const off = SetStancesEnabled(ApprovedStanceList(), fixture.turnedOff.ids, false);
-  const kinds = AvailableCardKinds(fixture.cardKinds, off);
+  const kinds = AvailableCardKinds(cardKinds, off);
   for (const kind of fixture.turnedOff.hiddenKinds)
   {
     assert.ok(!kinds.includes(kind), kind);

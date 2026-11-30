@@ -8,11 +8,6 @@ const KIND_TAG = 'tag';
 const COPY_SUFFIX = '2';
 const NEWLY_ADDED_NAME = '';
 
-export const STANCE_KINDS = Object.freeze({
-  stance: KIND_STANCE,
-  tag: KIND_TAG,
-});
-
 // A stance entry keeps its own words and rules; an entry never reads another's.
 function isEnabled(entry)
 {
