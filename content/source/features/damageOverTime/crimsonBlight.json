@@ -3,10 +3,6 @@
   "name": "Crimson Blight",
   "extends": "overTimeBase",
   "$note": "Crimson Blight takes HP from its holder at the start of each turn, past Block, and ends whole after a few turns.",
-  "legacyCode": {
-    "file": "src/engine/triggers.js",
-    "symbol": "fireOwnerHooks"
-  },
   "statusId": "crimsonBlight",
   "values": {
     "turns": 3,
@@ -24,30 +20,10 @@
   },
   "parts": {
     "status": {
-      "fluxPerTurn": "{values.wardDamagePerTurn}",
       "tint": "var(--rot)",
       "name": "Crimson Blight",
       "icon": "blight",
       "stackMode": "add",
-      "decay": {
-        "duration": "{values.turns}"
-      },
-      "hooks": [
-        {
-          "on": "ownerTurnStart",
-          "do": [
-            {
-              "op": "loseHp",
-              "target": "owner",
-              "amount": {
-                "f": "stacks",
-                "status": "crimsonBlight",
-                "of": "owner"
-              }
-            }
-          ]
-        }
-      ],
       "tooltip": "At the start of its turn, loses HP equal to Blight stacks (ignores Block). Stacks do not tick down; the Blight expires entirely after {values.turns} turns. Re-applying adds stacks and refreshes the duration."
     }
   },
