@@ -1,0 +1,198 @@
+{
+  "request": "why can't I add counter stacks to a card? stances should be tags from an editable approved list (customize > game rules > stance rules, with select, delete, duplicate, copy weights). Searching counter should show only counter entries.",
+  "viewports": [
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "counter-search-and-stacks",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "fill": {
+            "selector": "#add-feature-search",
+            "text": "counter"
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Search offers the Counter stacks feature",
+          "selector": "#add-feature-select",
+          "includes": "Counter stacks"
+        },
+        {
+          "kind": "text",
+          "label": "Search offers the counter stance tag",
+          "selector": "#add-feature-select",
+          "includes": "Counter stance (maneuver:counter)"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "No unrelated Dazed status",
+          "selector": "#add-feature-select",
+          "includes": "dazed"
+        },
+        {
+          "kind": "text",
+          "label": "No unrelated force school tag",
+          "selector": "#add-feature-select",
+          "includes": "school:force"
+        }
+      ]
+    },
+    {
+      "name": "game-rules-stance-rules",
+      "url": "/tools/score-studio/",
+      "ready": "#customization-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "rules"
+          }
+        },
+        {
+          "wait": {
+            "ms": 3500
+          }
+        },
+        {
+          "click": ".sr-toolbar button:first-child"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The approved stances are listed",
+          "selector": ".sr-row",
+          "min": 4
+        },
+        {
+          "kind": "visible",
+          "label": "Selecting rows shows the contextual bar",
+          "selector": ".sr-bar-selected"
+        },
+        {
+          "kind": "text",
+          "label": "The bar offers Copy weights",
+          "selector": ".sr-bar-selected",
+          "includes": "Copy weights"
+        },
+        {
+          "kind": "text",
+          "label": "Smash is an approved stance",
+          "selector": ".sr-list",
+          "includes": "Smash"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "No server dead end",
+          "selector": "#tab-content",
+          "includes": "npm run play"
+        }
+      ]
+    },
+    {
+      "name": "game-rules-stance-modal",
+      "url": "/tools/score-studio/",
+      "ready": "#customization-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "rules"
+          }
+        },
+        {
+          "wait": {
+            "ms": 3500
+          }
+        },
+        {
+          "click": ".sr-row:nth-child(2) .sr-name"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The stance modal opens",
+          "selector": "dialog.sr-dialog"
+        },
+        {
+          "kind": "text",
+          "label": "The modal shows bonus numbers",
+          "selector": "dialog.sr-dialog",
+          "includes": "Bonus numbers"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ]
+}
