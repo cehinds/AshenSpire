@@ -7,13 +7,15 @@ import { createRegistries } from '../src/model/registries.js';
 import { createCombat, dispatch, previewCard } from '../src/engine/combat.js';
 import { tacticalCarrier } from '../src/engine/combatCardTactics.js';
 import { effectCarrier } from '../src/engine/combatExpansionActions.js';
-import { combatRules } from '../src/content/combatRules.js';
+import { balance } from '../src/content/balance.js';
 import { createRng } from '../src/engine/rng.js';
 import { applyCombatExpansionMartial } from '../src/content/combatExpansionMartial.js';
 import { combatProfileFor } from '../src/model/combatCardProfile.js';
 import { hitRiders } from '../src/engine/combatMatchups.js';
 import { validateAttack } from '../src/model/combatRules.js';
 import { weaponDamageComponents } from '../src/model/attackTags.js';
+
+const combatRules = balance.combatRules;
 
 const regs = createRegistries(contentBundle);
 // blade (slashing), blade (piercing), blunt, bow, bare hands.
