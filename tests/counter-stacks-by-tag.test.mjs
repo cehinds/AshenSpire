@@ -2,11 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { CounterStacksForCard, validateFixCoreRules } from '../src/model/fixCoreMechanics.js';
 import { fixCoreMechanics as shipped } from '../src/content/generated/fixCoreMechanics.js';
 
-const FIXTURE_URL = new URL('./fixtures/counter-stacks-by-tag.json', import.meta.url);
-const fixture = JSON.parse(readFileSync(FIXTURE_URL, 'utf8'));
+const FIXTURE_PATH = fileURLToPath(
+    new URL('./fixtures/counter-stacks-by-tag.json', import.meta.url),
+);
+const fixture = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
 
 test('a card gets its own stacks, else its counter tag stacks, else stacksPerCard', () =>
 {

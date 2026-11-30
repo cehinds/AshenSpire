@@ -30,7 +30,7 @@ function live() {
   return { combat, enemy };
 }
 
-test('the shipped Counter rule gives Quickstep one stack (two upgraded)', () => {
+test('the shipped Counter rule lists Quickstep with one stack (two upgraded)', () => {
   assert.equal(CounterStacksForCard(shipped.counter, 'quickstep'), 1);
   assert.equal(CounterStacksForCard(shipped.counter, 'quickstep', true), 2);
 });

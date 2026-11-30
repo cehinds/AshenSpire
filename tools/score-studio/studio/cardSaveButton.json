@@ -1,6 +1,6 @@
 {
-  "$note": "The card editor's Save button: where it sits and the classes that show its state.",
-  "anchorId": "customization-card-menu-button",
+  "$note": "The card editor's Save button: it sits after the card name bar, and these classes show its state.",
+  "anchorId": "customization-entity-name",
   "buttonId": "customization-card-save",
   "buttonClass": "s-btn s-btn-sm customization-card-save",
   "buttonTag": "button",
@@ -11,6 +11,7 @@
     "saved": "editorDock.cardSave.saved",
     "saving": "editorDock.cardSave.saving",
     "saveTip": "editorDock.cardSave.saveTip",
-    "savedTip": "editorDock.cardSave.savedTip"
+    "savedTip": "editorDock.cardSave.savedTip",
+    "failed": "editorDock.cardSave.failed"
   }
 }

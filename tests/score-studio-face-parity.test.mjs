@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import * as Profile from '../src/model/gameProfile.js';
@@ -15,15 +17,15 @@ import {
     StudioOwnTokens,
 } from '../tools/score-studio/faceAmount.js';
 
-const FIXTURE_URL = new URL('./fixtures/studio-face-parity.json', import.meta.url);
-const ROOT_URL = new URL('../', import.meta.url);
+const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/studio-face-parity.json', import.meta.url));
+const ROOT_PATH = fileURLToPath(new URL('../', import.meta.url));
 const AMOUNT_FIELD = 'amount';
 
-const fixture = JSON.parse(readFileSync(FIXTURE_URL, 'utf8'));
+const fixture = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
 const profile = Profile.resolveGameProfile(fixture.profileId);
 const content = Profile.applyGameProfileToContent(contentBundle, profile);
 const registries = Profile.bindGameProfileRegistries(createRegistries(content), profile);
-const packCards = JSON.parse(readFileSync(new URL(fixture.cardsFile, ROOT_URL), 'utf8'));
+const packCards = JSON.parse(readFileSync(join(ROOT_PATH, fixture.cardsFile), 'utf8'));
 
 function OwnRulesFor(classId)
 {
