@@ -12,7 +12,8 @@ import { configuredModule } from '../model/profileModule.js';
 import { counterStackReturn, counterStackCount, STACK_CEILING, CounterStackGrant } from './guardStacks.js';
 import { CounterAnswersEvadedHits } from '../model/preventionRules.js';
 
-const COUNTER_MANEUVER = 'counter';
+/** The maneuver id a Counter carrier holds. */
+export const COUNTER_MANEUVER = 'counter';
 
 /** True when the Core 2 Counter rule governs this fight. Legacy and co-op profiles keep their own return. */
 export const counterRuleActive = ctx => fixCoreEnabled(ctx);
@@ -25,7 +26,7 @@ function carriesAnyTag(tagIds, listed)
   return (listed || []).some(tag => tagIds.includes(tag));
 }
 
-/** True when the holder's Counter answers an incoming attack with this profile, by its tags (counter.answerAttackTags). */
+/** True when the holder's Counter answers an attack with this profile, by its tags. */
 export function CounterAnswersAttack(ctx, owner, profile)
 {
   const rule = CounterStackRule(ctx, owner)
@@ -41,7 +42,7 @@ export function CounterAnswersAttack(ctx, owner, profile)
     : carriesAnyTag(tagIds, rule.only);
 }
 
-/** True when the owner's held Counter stacks answer whatever stance it stands in (counter.answerInAnyStance). */
+/** True when the owner's held Counter stacks answer in whatever stance it stands in. */
 export function CounterStacksAnswerAnyStance(ctx, owner)
 {
   return Boolean(CounterStackRule(ctx, owner))
@@ -49,7 +50,7 @@ export function CounterStacksAnswerAnyStance(ctx, owner)
     && counterStackCount(owner) > 0;
 }
 
-/** The Counter mode a played non-Counter card arms from its counter:<mode> tag (counter.armFromTag), or null. */
+/** The Counter mode a played non-Counter card arms from its counter:<mode> tag, or null. */
 export function CounterTagArms(ctx, owner, card)
 {
   const profile = card?.combatProfile;

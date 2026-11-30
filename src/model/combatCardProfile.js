@@ -283,7 +283,7 @@ export function traitLine(traitValues = null) {
 }
 
 /** Registry labels and blurbs stay shared across card chips and enemy intents. */
-/** The tag ids a resolved combat profile carries (camp, maneuver, school, damage, counter, range, targeting, traits). */
+/** The tag ids a resolved combat profile carries, in the order combatProfileTags lists them. */
 export function CombatProfileTagIds(profile)
 {
   const traits = profile?.traits || [];

@@ -129,13 +129,15 @@ export const CounterDecayClock = ctx => FixCoreCounterStacks(ctx)?.decayClock ??
 export const CounterArmedWhileStacks = ctx => FixCoreCounterStacks(ctx)?.armedWhileStacks === true;
 /** The Counter badge stacks an enemy Counter move grants (theme B, 2026-11-17); 0 for a fight saved without the key. */
 export const EnemyCounterBadgeStacks = ctx => Math.max(0, FixCoreCounterStacks(ctx)?.enemyBadgeStacks | 0);
-// Counter stacks act like a tag the holder carries, so they answer in any stance and any tagged card can arm them.
+// Counter stacks act like a tag the holder carries: any stance answers, any tagged card arms.
 // A fight saved without these keys keeps the Counter-stance rule and answers every covered attack.
-export const CounterAnswersInAnyStance = ctx => FixCoreCounterStacks(ctx)?.answerInAnyStance === true;
+export const CounterAnswersInAnyStance = ctx =>
+  FixCoreCounterStacks(ctx)?.answerInAnyStance === true;
 export const CounterArmsFromTag = ctx => FixCoreCounterStacks(ctx)?.armFromTag === true;
 export const CounterAnswerAttackTags = ctx => FixCoreCounterStacks(ctx)?.answerAttackTags ?? null;
-/** The camp of the Counter a counter:<mode> tag arms (counter.tagCounterCamps), or null when unset. */
-export const CounterTagCamp = (ctx, mode) => FixCoreCounterStacks(ctx)?.tagCounterCamps?.[mode] ?? null;
+/** The camp of the Counter a counter:<mode> tag arms, or null when unset. */
+export const CounterTagCamp = (ctx, mode) =>
+  FixCoreCounterStacks(ctx)?.tagCounterCamps?.[mode] ?? null;
 function wholeStackEntry(table, key)
 {
   const value = table?.[key];
@@ -498,7 +500,11 @@ export function validateFixCoreRules(rules) {
   }
   if (stag !== undefined && (typeof stag !== 'object' || stag === null || typeof stag.stance !== 'boolean' || typeof stag.extendOnly !== 'boolean' || !Number.isInteger(stag.staminaLoss) || stag.staminaLoss < 0 || !Number.isInteger(stag.vulnerableStacks) || stag.vulnerableStacks < 0 || Object.keys(stag).some(key => !['stance','staminaLoss','vulnerableStacks','extendOnly'].includes(key)))) throw new Error('FixCore staggered requires {stance:boolean, staminaLoss:int, vulnerableStacks:int, extendOnly:boolean}');
   const fractions = (name, row, keys) => { if (row !== undefined && (typeof row !== 'object' || row === null || Object.keys(row).some(key => !keys.includes(key) || !Number.isFinite(row[key]) || row[key] < 0))) throw new Error(`FixCore ${name} requires non-negative numbers for ${keys.join(', ')}`); };
-  fractions('counter', rules.counter && Object.fromEntries(Object.entries(rules.counter).filter(([key]) => !COUNTER_STACK_KEYS.includes(key) && !isNoteKey(key))), Object.keys(FIXCORE_COUNTER_DEFAULTS));
+  const counterFractions = rules.counter && Object.fromEntries(
+    Object.entries(rules.counter)
+      .filter(([key]) => !COUNTER_STACK_KEYS.includes(key) && !isNoteKey(key)),
+  );
+  fractions('counter', counterFractions, Object.keys(FIXCORE_COUNTER_DEFAULTS));
   validateCounterStacks(rules.counter);
   if (rules.reaction !== undefined && (typeof rules.reaction !== 'object' || rules.reaction === null || Object.keys(rules.reaction).some(key => key !== 'handCostDiscount') || !Number.isInteger(rules.reaction.handCostDiscount) || rules.reaction.handCostDiscount < 0)) throw new Error('FixCore reaction requires {handCostDiscount:int >= 0}');
   const pr = rules.ratings;

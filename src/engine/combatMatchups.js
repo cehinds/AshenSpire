@@ -14,6 +14,7 @@ import {
   paidCounterContact,
   CounterAnswersAttack,
   CounterStacksAnswerAnyStance,
+  COUNTER_MANEUVER,
 } from './counterRule.js';
 import { mechanics } from '../framework/data/mechanics.js';
 import { decayCounterStacks, SpendCounterStacks, counterStackCount, gainCounterStacks } from './guardStacks.js';
@@ -372,11 +373,10 @@ function restrictions(ctx, entity, options = {}) {
 // Auto-Counter (owner 2026-10-31, SPEC §17): standing in Counter stance, an enemy hit the stance covers may be answered with no
 // card at all for `mechanics.counter.autoCounterStamina` SP. It arms a Counter with base damage 0, so its return is the stacks' share only.
 const autoCounterTags = () => mechanics.counter.autoCounterTags;
-const COUNTER_MANEUVER = 'counter';
 // A Counter armed with no card of its own returns only its stacks' share.
 const emptyCounterPayload = () => ({ hp: 0, poise: 0, ward: 0 });
 
-// The carrier a synthetic Counter arms with: `identity` names it in logs, `profile` is its combat identity.
+// A synthetic Counter's carrier: `identity` names it in logs, `profile` is its combat identity.
 function counterCarrier(identity, profile)
 {
   return {
@@ -392,11 +392,28 @@ function counterCarrier(identity, profile)
 
 /** The card-less carrier an auto-Counter arms with (the melee default coverage, no authored payload). */
 export const autoCounterCarrier = () => counterCarrier(
-  { instanceId: 'autoCounter', cardId: 'autoCounter', name: 'Counter', type: 'skill',
-    tags: [...autoCounterTags()], cardTags: [...autoCounterTags()], autoCounter: true },
-  { camp: 'physical', maneuver: COUNTER_MANEUVER, school: null, damageType: 'blunt', counterMode: 'melee', range: 'melee', targeting: 'single', traits: [] });
+  {
+    instanceId: 'autoCounter',
+    cardId: 'autoCounter',
+    name: 'Counter',
+    type: 'skill',
+    tags: [...autoCounterTags()],
+    cardTags: [...autoCounterTags()],
+    autoCounter: true,
+  },
+  {
+    camp: 'physical',
+    maneuver: COUNTER_MANEUVER,
+    school: null,
+    damageType: 'blunt',
+    counterMode: 'melee',
+    range: 'melee',
+    targeting: 'single',
+    traits: [],
+  },
+);
 
-// The played card's own identity, so the Counter its counter:<mode> tag arms is logged under its name.
+// Keeps the played card's identity so the Counter its tag arms is logged under its name.
 function tagCounterCarrier(ctx, carrier, mode)
 {
   const profile = carrier.combatProfile;
@@ -415,7 +432,7 @@ function tagCounterCarrier(ctx, carrier, mode)
   });
 }
 
-/** Arms the Counter a played card's counter:<mode> tag grants (counter.armFromTag); its return is the stacks' share only. */
+/** Arms the Counter a card's counter:<mode> tag grants; it returns the stacks' share only. */
 export function ArmTagCounter(ctx, entity, carrier, mode)
 {
   return armCombatCounter(ctx, entity, tagCounterCarrier(ctx, carrier, mode), {
@@ -443,7 +460,10 @@ export function armAutoCounter(ctx, entity) {
     ctx.emit?.('energySpent', { amount: cost });
     ctx.emit?.('staminaSpent', { amount: cost });
   }
-  return armCombatCounter(ctx, entity, autoCounterCarrier(), { payload: emptyCounterPayload(), mode: 'melee' });
+  return armCombatCounter(ctx, entity, autoCounterCarrier(), {
+    payload: emptyCounterPayload(),
+    mode: 'melee',
+  });
 }
 
 /** Called only for an accepted play/telegraph; support preserves posture. */
