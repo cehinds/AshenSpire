@@ -13,10 +13,13 @@ function watchStates({ settings, refresh, collect, report })
 {
     let lastReported = null;
     let timer = null;
+    let observer = null;
     const send = () =>
     {
         timer = null;
         refresh();
+        // The refresh's own writes are not changes to report; dropping them ends the loop.
+        observer?.takeRecords();
         const states = collect();
         if (!sameStates(states, lastReported))
         {
@@ -32,7 +35,8 @@ function watchStates({ settings, refresh, collect, report })
     settings.stateReportEvents.forEach(
         (eventName) => document.addEventListener(eventName, schedule, true),
     );
-    new MutationObserver(schedule).observe(
+    observer = new MutationObserver(schedule);
+    observer.observe(
         document.body,
         {
             subtree: true,
