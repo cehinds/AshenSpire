@@ -12,10 +12,15 @@ Never fall back to hand-editing the JSON.
 
 Prefer config over code, in this order:
 
-1. **Game content tab, config only.** Add a section or field in `tools/score-studio/contentEditor/contentEditor.json` (words and classes in `contentEditorUi.json`). Field types, option sources and section options are listed in `tools/score-studio/contentEditor/README.md`. Adding a section or field needs no code.
+1. **Game content tab, config only.**
+   - Add a section or field in `tools/score-studio/contentEditor/contentEditor.json` (words and classes in `contentEditorUi.json`).
+   - Field types, option sources and section options are listed in `tools/score-studio/contentEditor/README.md`.
+   - Adding a section or field needs no code.
 2. **A new field type or form-kit part** in `tools/score-studio/contentEditor/formKit/` when no existing type fits, then use it from config.
-3. **A tab-level control** (Cards, Weights, Items, Effects, Art) in its module under `tools/score-studio/`, only when the value belongs to that tab's model (for example card upgrade rows in `cardEditorDock.js`).
-4. **A server endpoint** in `tools/serve.mjs` only when Save must write a new file. Keep the `--editor-write` gate, the build lock and the rollback the card save uses (`tools/score-studio-pack-cards.mjs`).
+3. **A tab-level control** (Cards, Weights, Items, Effects, Art) in its module under `tools/score-studio/`.
+   - Use this only when the value belongs to that tab's model (for example card upgrade rows in `cardEditorDock.js`).
+4. **A server endpoint** in `tools/serve.mjs` only when Save must write a new file.
+   - Keep the `--editor-write` gate, the build lock and the rollback the card save uses (`tools/score-studio-pack-cards.mjs`).
 
 ## 2. Build it the owner's way
 
