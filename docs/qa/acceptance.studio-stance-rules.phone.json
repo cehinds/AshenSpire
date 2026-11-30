@@ -23,6 +23,14 @@
           }
         },
         {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
           "fill": {
             "selector": "#add-feature-search",
             "text": "counter"
@@ -79,6 +87,14 @@
       "ready": "#customization-view",
       "settleMs": 1500,
       "actions": [
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
         {
           "select": {
             "selector": "#customization-view",
@@ -149,6 +165,14 @@
       "ready": "#customization-view",
       "settleMs": 1500,
       "actions": [
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
         {
           "select": {
             "selector": "#customization-view",
