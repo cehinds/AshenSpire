@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ValueAtPath } from '../src/model/valuePath.js';
 import {
@@ -15,7 +16,7 @@ import {
 const CONTRACTS_FILE = fileURLToPath(
     new URL('./fixtures/score-studio-source-contracts.json', import.meta.url),
 );
-const STUDIO_ROOT = new URL('../tools/score-studio/', import.meta.url);
+const STUDIO_ROOT = fileURLToPath(new URL('../tools/score-studio/', import.meta.url));
 const GLOBAL_FLAG = 'g';
 const MODULE_DIR = 'studio';
 const {
@@ -26,7 +27,7 @@ const {
 // The rows of a Studio JSON table that match every field in contract.where.
 function matchingRows(contract)
 {
-    const tablePath = fileURLToPath(new URL(contract.file, STUDIO_ROOT));
+    const tablePath = join(STUDIO_ROOT, contract.file);
     const table = JSON.parse(readFileSync(tablePath, 'utf8'));
     const rows = ValueAtPath(table, contract.rows);
     assert.ok(Array.isArray(rows), `${contract.id}: ${contract.rows} is a list`);
