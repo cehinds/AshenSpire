@@ -23,6 +23,9 @@
     "src/ui/viewModels/RunHudViewModel.js"
   ],
   "styleEnrolled": [
+    "src/ui/components/smithPaneParts.js",
+    "src/ui/components/victorySpoils.js",
+    "src/ui/components/cardOptionGrid.js",
     "tools/code-quality/style.mjs",
     "tools/code-quality/style-fix.mjs",
     "tools/score-studio/contentEditor/cardLimitsBadge.js",
