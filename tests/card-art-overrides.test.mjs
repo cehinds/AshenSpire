@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { simpleCardArt } from '../src/ui/cardArtComposition.js';
+import { simpleCardArt, proceduralDefinitionArt } from '../src/ui/cardArtComposition.js';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/card-art-overrides.json', import.meta.url), 'utf8'));
 
 function registriesWith(tagArt)
 {
-  return { balance: { cardArt: { layers: { background: { canHide: false } }, tagArt: { object: tagArt } } } };
+  return { balance: { cardArt: { layers: fixture.layers, tagArt: { object: tagArt } } } };
 }
 
 const spriteOf = (art, id) => art.componentArt.sprites.find((sprite) => sprite.id === id);
@@ -53,4 +53,23 @@ test('no tag art and no card art leaves the default untouched', () =>
   const art = simpleCardArt(fixture.card);
   const defaults = simpleCardArt({ ...fixture.card, art: {} });
   assert.deepEqual(art.componentArt, defaults.componentArt);
+});
+
+test('the procedural face the game draws takes tag art and the card choice', () =>
+{
+  const registries = registriesWith(fixture.tagArt);
+  const tagged = proceduralDefinitionArt(fixture.card, { registries });
+  assert.equal(spriteOf(tagged, 'object').assetId, fixture.tagObject);
+  const card = { ...fixture.card, art: { layers: { assets: { object: fixture.cardObject } } } };
+  const own = proceduralDefinitionArt(card, { registries });
+  assert.equal(spriteOf(own, 'object').assetId, fixture.cardObject);
+  assert.equal(proceduralDefinitionArt(fixture.card).componentArt.sprites.length > 0, true);
+});
+
+test('tag art never changes the card text or its tags', () =>
+{
+  const registries = registriesWith(fixture.tagArt);
+  const before = JSON.stringify(fixture.card);
+  proceduralDefinitionArt(fixture.card, { registries });
+  assert.equal(JSON.stringify(fixture.card), before);
 });

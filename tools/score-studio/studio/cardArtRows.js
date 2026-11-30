@@ -4,7 +4,7 @@ import rowConfig from './cardArtRows.json' with { type: 'json' };
 import { balance } from '../../../src/content/balance.js';
 import { layeredCardArtCatalog } from '../../../src/content/layeredCardArt.generated.js';
 import { CardArtAssetsOfKind } from '../../../src/content/cardArtAssets.js';
-import { simpleCardArt } from '../../../src/ui/cardArtComposition.js';
+import { proceduralDefinitionArt } from '../../../src/ui/cardArtComposition.js';
 import { LayerStackOrder } from '../../../src/ui/cardArtOverrides.js';
 import { cardCutoutUrl } from '../../../src/ui/layeredCardArt.js';
 import { studioRegistries } from './studioCore.js';
@@ -49,7 +49,7 @@ let draggedLayer = null;
 
 function defaultSprites(def)
 {
-    const art = simpleCardArt(
+    const art = proceduralDefinitionArt(
         {
             ...def,
             art: undefined,
@@ -57,6 +57,11 @@ function defaultSprites(def)
         { registries: studioRegistries },
     );
     return art?.componentArt?.sprites || null;
+}
+
+function layerIds()
+{
+    return Object.keys(balance.cardArt.layers);
 }
 
 function ownLayers(def)
@@ -67,7 +72,11 @@ function ownLayers(def)
 // Top of the stack first, as the rows read; the background is fixed at the bottom.
 function rowLayerIds(def, sprites)
 {
-    const stack = LayerStackOrder(sprites, ownLayers(def).order);
+    const stack = LayerStackOrder(
+        sprites,
+        ownLayers(def).order,
+        layerIds(),
+    );
     const ids = [...stack].reverse();
     return sprites.some((sprite) => sprite.id === BACKGROUND_LAYER)
         ? [
@@ -174,7 +183,11 @@ function currentOrder()
     const def = SelectedCardDef();
     const sprites = def && defaultSprites(def);
     return sprites
-        ? LayerStackOrder(sprites, ownLayers(def).order)
+        ? LayerStackOrder(
+            sprites,
+            ownLayers(def).order,
+            layerIds(),
+        )
         : null;
 }
 

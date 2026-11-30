@@ -1,5 +1,5 @@
 import { approvedCardArt } from './layeredCardArt.js';
-import { applyCardArtOverrides } from './cardArtOverrides.js';
+import { applyCardArtOverrides, applyCompositionOverrides } from './cardArtOverrides.js';
 import { objectTagIds } from '../content/tags.js';
 import { tagService } from '../model/tagService.js';
 import { proceduralCardArt } from './proceduralCardArt.js';
@@ -99,7 +99,8 @@ export function proceduralDefinitionArt(def, { ref, registries } = {}) {
   const rank = validRank(def.rank) ? def.rank : validAbility(def.abilityRank) ? def.abilityRank + 1
     : validRank(ref?.rank) ? ref.rank : validAbility(ref?.abilityRank) ? ref.abilityRank + 1 : 1;
   const facts = CardEffectArtFacts(def, registries, explicit ? tags : tagIds(def.tags));
-  return proceduralCardArt({ type: def.type, tags: [...tags, ...(explicit ? facts.modifiers : facts.tags)], secondaryTags: facts.secondary, rank }, { registries });
+  const art = proceduralCardArt({ type: def.type, tags: [...tags, ...(explicit ? facts.modifiers : facts.tags)], secondaryTags: facts.secondary, rank }, { registries });
+  return applyCompositionOverrides(art, def, tags, registries);
 }
 
 /** Every active status can contribute a small motif; registry labels are data, not markup. */

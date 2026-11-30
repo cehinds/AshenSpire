@@ -19,6 +19,14 @@ function tagAssetFor(tagArt, layerId, tags)
         : byTag[matching];
 }
 
+function hasTagArt(config)
+{
+    return Object.values(config?.tagArt || {}).some((byTag) =>
+    {
+        return Object.keys(byTag).length > 0;
+    });
+}
+
 function assetFor(
     layerId,
     cardLayers,
@@ -49,9 +57,16 @@ function withAsset(sprite, assetId)
 }
 
 /** Ids of the stackable layers, bottom to top: the card's order first, the rest by z-index. */
-export function LayerStackOrder(sprites, order = [])
+export function LayerStackOrder(
+    sprites,
+    order,
+    layerIds,
+)
 {
-    const stacked = sprites.filter((sprite) => sprite.id !== BACKGROUND_LAYER);
+    const stacked = sprites.filter((sprite) =>
+    {
+        return sprite.id !== BACKGROUND_LAYER && layerIds.includes(sprite.id);
+    });
     const byZIndex = [...stacked].sort((first, second) =>
     {
         return Number(first.css.zIndex) - Number(second.css.zIndex);
@@ -64,11 +79,19 @@ export function LayerStackOrder(sprites, order = [])
 }
 
 // The sorted z-index slots are dealt out again in the card's order, so only the order changes.
-function restacked(sprites, order)
+function restacked(
+    sprites,
+    order,
+    layerIds,
+)
 {
-    const ids = LayerStackOrder(sprites, order);
+    const ids = LayerStackOrder(
+        sprites,
+        order,
+        layerIds,
+    );
     const slots = sprites
-        .filter((sprite) => sprite.id !== BACKGROUND_LAYER)
+        .filter((sprite) => ids.includes(sprite.id))
         .map((sprite) => Number(sprite.css.zIndex))
         .sort((first, second) => first - second);
     return sprites.map((sprite) =>
@@ -116,7 +139,11 @@ export function applyCardArtOverrides(
     });
     if (cardLayers?.order?.length)
     {
-        sprites = restacked(sprites, cardLayers.order);
+        sprites = restacked(
+            sprites,
+            cardLayers.order,
+            Object.keys(config?.layers || {}),
+        );
     }
     const background = sprites.find((sprite) => sprite.id === BACKGROUND_LAYER);
     const visible = sprites.filter((sprite) =>
@@ -128,5 +155,32 @@ export function applyCardArtOverrides(
         ...componentArt,
         sprites: visible,
         path: background?.path ?? componentArt.path,
+    };
+}
+
+/** A composition (simple or procedural) with its component art overridden. */
+export function applyCompositionOverrides(
+    composition,
+    def,
+    tags,
+    registries = null,
+)
+{
+    const cardLayers = def?.art?.layers;
+    const untouched = !cardLayers && !hasTagArt(layerConfig(registries));
+    if (!composition?.componentArt || untouched)
+    {
+        return composition;
+    }
+    const componentArt = applyCardArtOverrides(
+        composition.componentArt,
+        def,
+        tags,
+        registries,
+    );
+    return {
+        ...composition,
+        path: componentArt.path,
+        componentArt,
     };
 }
