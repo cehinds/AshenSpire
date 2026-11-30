@@ -130,7 +130,8 @@ test('sceneUrl: query targets index.html, a path is served as is', () => {
 test('a spec includes shared JSON files and joins a sentence-list request', async () =>
 {
   const { LoadAcceptanceSpec } = await import('../tools/lib/acceptanceSpecIncludes.mjs');
-  const specPath = fileURLToPath(new URL('../docs/qa/acceptance.class-buffs.json', import.meta.url));
+  const specUrl = new URL('../docs/qa/acceptance.class-buffs.json', import.meta.url);
+  const specPath = fileURLToPath(specUrl);
   const loaded = LoadAcceptanceSpec(specPath);
   const firstScene = loaded.scenes[0];
   assert.deepEqual(validateSpec(loaded), []);
