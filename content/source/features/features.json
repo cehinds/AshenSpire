@@ -88,7 +88,7 @@
       "symbol": "RunnerPart"
     },
     "families": {
-      "defense": false,
+      "defense": true,
       "modifiers": false,
       "damageOverTime": true,
       "classBuffs": false,
