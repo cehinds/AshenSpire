@@ -160,5 +160,12 @@
       "unknownPredictionTag",
       "unknownPredictionStance"
     ]
+  },
+  "duplicateTag": {
+    "id": "counter",
+    "newId": "counter2",
+    "tags": {
+      "counter": "counter"
+    }
   }
 }

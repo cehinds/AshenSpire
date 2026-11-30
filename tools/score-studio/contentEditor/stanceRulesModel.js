@@ -1,5 +1,5 @@
-// The stance list of the Core bundle and the bonus rows behind it, read from and written to the
-// open files of the store. Saving rewrites the engine keys the list derives (src/model/stanceList.js).
+// The stance list of the Core bundle and its bonus rows, read from the store's open files.
+// A change also rewrites the engine keys the list derives.
 import {
     CopyBonusRow,
     DuplicateStance,
@@ -80,7 +80,7 @@ export class StanceRulesModel
         this.store.MarkChanged(this.bundleFile);
     }
 
-    // The list as shown plus the bundle's other triangle keys, so reads and predictions are checked.
+    // The list as shown plus the other triangle keys, so reads and predictions are checked.
     Problems(list)
     {
         return StanceRulesProblems({
@@ -91,7 +91,8 @@ export class StanceRulesModel
 
     BonusRows()
     {
-        return readPath(this.store.Root(this.config.files.bonuses), this.config.paths.bonuses) || {};
+        const root = this.store.Root(this.config.files.bonuses);
+        return readPath(root, this.config.paths.bonuses) || {};
     }
 
     SetBonusRows(rows)
