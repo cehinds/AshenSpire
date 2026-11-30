@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
+- **Merged work can move on to review again** ([#3210](https://github.com/cehinds/AshenSpire/pull/3210), `0.7.5.399`). The architecture check no longer mistakes a reaction-window name in the enemy reaction code for the browser.
 - **Card edits in Score Studio no longer break tests** ([#3209](https://github.com/cehinds/AshenSpire/pull/3209), `0.7.5.399`). Tests read card values from config or test fixture cards, and a guard stops new tests from naming real cards.
 - **Counters fire after a stance change, a counter tag works on any card, and Studio picks which attacks a Counter answers** ([#3207](https://github.com/cehinds/AshenSpire/pull/3207), `0.7.5.397`). Held Counter stacks now answer whatever stance you are in. Score Studio sets which attack tags a Counter answers, and any tag can go on any card type without an error.
 - **Score Studio weights: bulk actions, scoring layers, categories** ([#3206](https://github.com/cehinds/AshenSpire/pull/3206), `0.7.5.395`). The Weights tab has one menu to reset, set as default, zero, export or import the shown weights. It also switches scoring layers such as rarity and rank on or off, and sorts weights into your own categories.
