@@ -24,6 +24,7 @@ import { RefreshDirtyStatus } from './history.js';
 import { LoadStoredNameSets } from './nameSetsUi.js';
 import {
     RevealActiveTile,
+    RestoreCardViewState,
     SaveWorkingContext,
     SelectStudioCard,
     SelectStudioItem,
@@ -167,6 +168,10 @@ function restoreWorkingContext()
         gallery,
         cardId,
         itemKey,
+        deckId,
+        deckSearch,
+        cardSearch,
+        cardFilters,
     } = ResolveWorkingContext(
         saved,
         state,
@@ -174,6 +179,14 @@ function restoreWorkingContext()
     );
     SelectStudioItem(itemKey);
     SelectStudioCard(cardId);
+    RestoreCardViewState({
+        cardSearch,
+        cardFilters,
+    });
+    StudioUi.deckListPanelUi?.restore({
+        deckId,
+        search: deckSearch,
+    });
     if (gallery !== StudioUi.activeGallery)
     {
         ShowGallery(gallery);

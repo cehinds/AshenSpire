@@ -384,6 +384,10 @@ export function WriteWorkingContext(
         gallery,
         cardId,
         itemKey,
+        deckId,
+        deckSearch,
+        cardSearch,
+        cardFilters,
     },
 )
 {
@@ -391,6 +395,10 @@ export function WriteWorkingContext(
         gallery,
         cardId: cardId ?? null,
         itemKey: itemKey ?? null,
+        deckId: deckId ?? null,
+        deckSearch: deckSearch ?? '',
+        cardSearch: cardSearch ?? '',
+        cardFilters: cardFilters ?? {},
     };
     try
     {
@@ -402,7 +410,27 @@ export function WriteWorkingContext(
     }
 }
 
-/** Reload restore: a stored id that is gone falls back to the existing default. */
+function stringOr(value, fallback)
+{
+    return typeof value === 'string'
+        ? value
+        : fallback;
+}
+
+// Only string values of a stored filter record come back; anything else is dropped.
+function stringRecord(value)
+{
+    const isRecord = value && typeof value === 'object' && !Array.isArray(value);
+    if (!isRecord)
+    {
+        return {};
+    }
+    const entries = Object.entries(value).filter(([, entry]) => typeof entry === 'string');
+    return Object.fromEntries(entries);
+}
+
+/** Reload restore: a stored id that is gone falls back to the existing default.
+ * The deck and the card view fields pass through; their owners check them against their lists. */
 export function ResolveWorkingContext(
     saved,
     state,
@@ -425,6 +453,10 @@ export function ResolveWorkingContext(
         gallery: resolveGallery(saved, defaults),
         cardId,
         itemKey,
+        deckId: stringOr(saved?.deckId, null),
+        deckSearch: stringOr(saved?.deckSearch, ''),
+        cardSearch: stringOr(saved?.cardSearch, ''),
+        cardFilters: stringRecord(saved?.cardFilters),
     };
 }
 

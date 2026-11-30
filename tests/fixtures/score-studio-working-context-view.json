@@ -1,0 +1,35 @@
+{
+  "$note": "The deck and card view fields the Studio working context stores beside the open card, and what a stored record resolves to.",
+  "stored": {
+    "deckId": "deck.qa.one",
+    "deckSearch": "strike",
+    "cardSearch": "bash",
+    "cardFilters": {
+      "filter-type": "attack",
+      "filter-class": "warrior"
+    }
+  },
+  "emptyView": {
+    "deckId": null,
+    "deckSearch": "",
+    "cardSearch": "",
+    "cardFilters": {}
+  },
+  "badStored": {
+    "deckId": 7,
+    "deckSearch": null,
+    "cardSearch": ["x"],
+    "cardFilters": {
+      "filter-type": "attack",
+      "filter-rank": 3
+    }
+  },
+  "badStoredResolved": {
+    "deckId": null,
+    "deckSearch": "",
+    "cardSearch": "",
+    "cardFilters": {
+      "filter-type": "attack"
+    }
+  }
+}

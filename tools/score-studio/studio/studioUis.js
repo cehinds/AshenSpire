@@ -26,6 +26,7 @@ import {
     GetFilteredCards,
     IsHiddenByFilters,
     RenderCardsGrid,
+    SaveWorkingContext,
     SelectStudioCard,
     SelectStudioItem,
 } from './cardGallery.js';
@@ -251,6 +252,7 @@ function initDeckLists()
             SelectStudioItem(key);
         },
         openDeckManager: () => StudioUi.studioToolsUi.openDecksModal(),
+        onViewStateChange: SaveWorkingContext,
         onOpen: () =>
         {
             StudioUi.cardEditorDockUi?.setView(DECKS_VIEW);

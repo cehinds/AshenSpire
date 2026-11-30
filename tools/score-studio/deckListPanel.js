@@ -377,6 +377,7 @@ export function initDeckListPanel(ctx)
         ctx.saveDraft?.({ autoName: false });
         ctx.syncAllViews?.();
         refresh();
+        ctx.onViewStateChange?.();
     }
     function commitCreated(result)
     {
@@ -612,8 +613,13 @@ export function initDeckListPanel(ctx)
         activeDeckId = select.value;
         search.value = '';
         refresh();
+        ctx.onViewStateChange?.();
     });
-    search.addEventListener('input', refresh);
+    search.addEventListener('input', () =>
+    {
+        refresh();
+        ctx.onViewStateChange?.();
+    });
     el(DeckListSelector.Create).addEventListener('click', () =>
     {
         try
@@ -701,6 +707,20 @@ export function initDeckListPanel(ctx)
     return {
         element,
         refresh,
+        viewState: () => ({
+            deckId: activeDeckId,
+            search: search.value,
+        }),
+        // An unknown stored deck keeps the default one; refresh() settles that.
+        restore: ({ deckId, search: storedSearch }) =>
+        {
+            if (deckId && resolveStudioDeck(state, deckId))
+            {
+                activeDeckId = deckId;
+            }
+            search.value = storedSearch || '';
+            refresh();
+        },
         open: deckId =>
         {
             if (deckId)
@@ -709,6 +729,7 @@ export function initDeckListPanel(ctx)
             }
             refresh();
             ctx.onOpen?.();
+            ctx.onViewStateChange?.();
             return element;
         },
     };
