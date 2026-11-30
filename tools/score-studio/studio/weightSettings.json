@@ -4,7 +4,7 @@
     "id": "unsorted",
     "labelKey": "weightsTab.categories.unsorted"
   },
-  "groupLabelPrefix": "weightsTab.groups",
+  "groupLabelPrefix": "weightsTab.groups.",
   "idSeparator": "-",
   "emptyIdBase": "category",
   "firstDuplicateCount": 2

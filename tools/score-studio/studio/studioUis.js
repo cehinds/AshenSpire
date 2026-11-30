@@ -86,6 +86,7 @@ import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from '../studioSave.js';
 import { InitStudioSaveUi } from '../studioSaveUi.js';
 import { InitCardSaveButton } from './cardSaveButton.js';
+import { ApplyWeightsFile, ReadWeightsFile } from './weightSettingsState.js';
 import { SaveStudioFiles } from './menuBuilder.js';
 import {
     HeldBackCardCount,
@@ -442,6 +443,10 @@ export function InitSaveUi()
         toast: Toast,
         download: downloadJsonFile,
         clone: Clone,
+        weights: {
+            read: ReadWeightsFile,
+            apply: ApplyWeightsFile,
+        },
     });
 }
 

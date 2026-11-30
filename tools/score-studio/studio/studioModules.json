@@ -322,6 +322,12 @@
       "$note": "The Weights menu bulk actions on a list of rows: reset to default, set to 0, shown values, the Export file and Import. No listeners."
     },
     {
+      "id": "weightSettingsState",
+      "path": "./weightSettingsState.js",
+      "enabled": true,
+      "$note": "The Weights tab settings in the page: the starting categories, storing and restoring them, and the weights save file's read and apply. No listeners."
+    },
+    {
       "id": "weightsPanel",
       "path": "./weightsPanel.js",
       "enabled": true,
