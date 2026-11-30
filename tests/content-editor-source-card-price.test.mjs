@@ -126,8 +126,10 @@ test('setting Price back to formula unpins the card and restores the formula pri
 {
     const { card, fields } = sourceCard(FIXTURE.formulaCard);
     const formulaPrice = FormulaPrice(card);
+    const authoredCost = card[FIXTURE.authoredCostField];
     applyField(card, fields, FIXTURE.spField, FIXTURE.typedSp);
     applyField(card, fields, FIXTURE.priceField, undefined);
+    assert.equal(card[FIXTURE.authoredCostField], authoredCost);
     assert.equal(FIXTURE.priceField in card, false);
     assert.equal(FIXTURE.spField in card, false);
     assert.equal(IsFormulaPriced(card), true);

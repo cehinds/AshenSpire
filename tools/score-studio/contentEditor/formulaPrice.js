@@ -1,7 +1,7 @@
 // A formula-priced card's SP field shows the formula price under its own label.
 // Typing an SP pins the card with the field's `pin` rule, so a fixed price is a visible choice.
 import { FieldShownValue, SetFieldValue } from './fieldPaths.js';
-import { GamePrice, IsFormulaPriced } from './gamePrice.js';
+import { GamePrice, IsFormulaPriced, ShownValue } from './gamePrice.js';
 
 const FORMULA_KEY = 'formulaPrice';
 const PRICED_FLAG = 'formulaPriced';
@@ -38,7 +38,7 @@ export function ShownValueForCard(field, card)
         : FieldShownValue(card, field);
 }
 
-// A typed SP pins the card; an emptied field clears the keys it names (a pin's SP, say).
+// A typed SP pins the card; an emptied field clears some keys and puts others back as first shown.
 function applyRules(field, card, value)
 {
     if (field[PRICED_FLAG])
@@ -49,6 +49,10 @@ function applyRules(field, card, value)
     if (value === undefined)
     {
         (field.clearsWhenEmpty || []).forEach((path) => SetFieldValue(card, path, undefined));
+        (field.restoresWhenEmpty || []).forEach((path) =>
+        {
+            SetFieldValue(card, path, ShownValue(card, path));
+        });
     }
 }
 

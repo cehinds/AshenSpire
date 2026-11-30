@@ -3,7 +3,7 @@
 import { isCostOptOut } from '../../../src/model/actionCosts.js';
 import { resolveCard } from '../../../src/model/registries.js';
 import { registries } from '../studio/studioCore.js';
-import { CloneJson } from './fieldPaths.js';
+import { CloneJson, GetFieldValue } from './fieldPaths.js';
 
 // Each card id's row as first shown, so only keys edited since then replace the composed card's.
 // Keyed by id, so a row the JSON view replaces keeps the same baseline.
@@ -62,6 +62,12 @@ function registriesWith(definition)
                     : registries.cards.get(id),
         },
     };
+}
+
+/** A copy of the value at `path` in the card's row as first shown; undefined when it had none. */
+export function ShownValue(card, path)
+{
+    return CloneJson(GetFieldValue(shownRow(card), path));
 }
 
 /** True when the game prices the card by the cost formula, once lessons and edits apply. */

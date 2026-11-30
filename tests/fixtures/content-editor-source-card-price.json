@@ -27,5 +27,6 @@
     "stacks"
   ],
   "spField": "staminaCost",
+  "authoredCostField": "cost",
   "priceField": "costRule"
 }

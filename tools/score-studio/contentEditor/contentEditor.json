@@ -309,8 +309,11 @@
         "clearsWhenEmpty": [
           "staminaCost"
         ],
+        "restoresWhenEmpty": [
+          "cost"
+        ],
         "redrawsForm": true,
-        "hint": "Fixed keeps the SP you typed. Formula lets the cost formula price the card again."
+        "hint": "Fixed keeps the SP you typed. Formula puts back the card's own cost and prices it again."
       },
       {
         "path": "manaCost",
