@@ -15,27 +15,25 @@ import { StudioSaveResult } from '../studioSave.js';
 import { isLocalServer } from './studioEnv.js';
 import { SetCustomizationView } from './views.js';
 import { SetFiltersOpen } from './filterPanel.js';
+import { DomEvent, KeyName } from './kit/dom.js';
+import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 
 const GROUP_LABEL_CLASS = 'studio-menu-group-label';
 const MOVED_BUTTON_CLASSES = Object.freeze([
     's-btn-primary',
     's-btn-icon',
 ]);
-const TAB_SELECTOR_TEMPLATE = '.studio-tab[data-tab="{tab}"]';
-const TAB_TOKEN = '{tab}';
 const LINK_TARGET = '_blank';
 const LINK_REL = 'noopener noreferrer';
 const ARIA_KEY_SHORTCUTS = 'aria-keyshortcuts';
-const CLICK_EVENT = 'click';
-const KEYDOWN_EVENT = 'keydown';
 const ElementTag = Object.freeze({
     div: 'div',
     label: 'label',
     link: 'a',
 });
 const ACTIVATE_KEYS = Object.freeze([
-    'Enter',
-    ' ',
+    KeyName.Enter,
+    KeyName.Space,
 ]);
 const TEMPLATES_SAVED_RESULTS = Object.freeze([
     StudioSaveResult.Saved,
@@ -44,7 +42,7 @@ const TEMPLATES_SAVED_RESULTS = Object.freeze([
 
 function tabButton(tab)
 {
-    return document.querySelector(TAB_SELECTOR_TEMPLATE.replace(TAB_TOKEN, tab));
+    return document.querySelector(FillConfigTemplate(DomSelectors.workspaceTab, { tab }));
 }
 
 function clickById(id)
@@ -143,7 +141,7 @@ function commandLabel(entry)
 function addCommand(panel, entry)
 {
     const button = MenuItemButton(entry.id, commandLabel(entry));
-    button.addEventListener(CLICK_EVENT, () => MenuActions[entry.action](entry));
+    button.addEventListener(DomEvent.Click, () => MenuActions[entry.action](entry));
     panel.append(button);
     if (entry.ariaKeyShortcuts)
     {
@@ -191,7 +189,7 @@ function moveLabelIntoMenu(panel, entry)
     label.tabIndex = 0;
     label.setAttribute(MenuMarkup.roleAttribute, MenuMarkup.itemRole);
     panel.append(label);
-    label.addEventListener(KEYDOWN_EVENT, event =>
+    label.addEventListener(DomEvent.KeyDown, event =>
     {
         if (!ACTIVATE_KEYS.includes(event.key))
         {
