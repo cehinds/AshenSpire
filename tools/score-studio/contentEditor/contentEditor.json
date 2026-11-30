@@ -1412,29 +1412,6 @@
           "label": "Tooltip",
           "type": "text",
           "multiline": true
-        },
-        {
-          "path": "$feature",
-          "label": "Feature",
-          "type": "select",
-          "omitEmpty": true,
-          "from": {
-            "any": [
-              {
-                "section": "mechanicsDefense"
-              },
-              {
-                "section": "mechanicsModifiers"
-              },
-              {
-                "section": "mechanicsDamageOverTime"
-              },
-              {
-                "section": "mechanicsClassBuffs"
-              }
-            ]
-          },
-          "hint": "The mechanics feature this keyword comes from, if any."
         }
       ],
       "fixedEntries": true
