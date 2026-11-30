@@ -961,6 +961,64 @@
         "hint": "Leave empty for every enemy.",
         "omitEmpty": true
       }
+    ],
+    "staminaOrbRing": [
+      {
+        "path": "radius",
+        "label": "Radius",
+        "type": "number",
+        "hint": "Radius of the mana gem ring, in percent of the orb."
+      },
+      {
+        "path": "gemSize",
+        "label": "Gem size",
+        "type": "number",
+        "hint": "Largest mana gem. Gems shrink when many must fit."
+      },
+      {
+        "path": "rotation",
+        "label": "Rotation",
+        "type": "number",
+        "hint": "Degrees the first gem turns clockwise from the top."
+      }
+    ],
+    "staminaOrbLayer": [
+      {
+        "path": "visible",
+        "label": "Visible",
+        "type": "boolean",
+        "hint": "Off hides this layer."
+      },
+      {
+        "path": "size",
+        "label": "Size",
+        "type": "number",
+        "hint": "Size in percent of the layer's base size."
+      },
+      {
+        "path": "x",
+        "label": "X",
+        "type": "number",
+        "hint": "Sideways offset in percent of the orb. Positive is right."
+      },
+      {
+        "path": "y",
+        "label": "Y",
+        "type": "number",
+        "hint": "Up-down offset in percent of the orb. Positive is down."
+      },
+      {
+        "path": "opacity",
+        "label": "Opacity",
+        "type": "number",
+        "hint": "Opacity, 0 to 100."
+      },
+      {
+        "path": "hue",
+        "label": "Hue",
+        "type": "number",
+        "hint": "Hue turn in degrees."
+      }
     ]
   },
   "sections": [
@@ -1685,6 +1743,141 @@
       ],
       "fixedEntries": true,
       "listValue": "{order}"
+    },
+    {
+      "id": "handRules",
+      "label": "Hand rules",
+      "file": "content/source/balanceHandRules.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Hand rules"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "drawMode",
+          "label": "Draw mode",
+          "type": "select",
+          "options": [
+            "fill",
+            "fixed"
+          ],
+          "hint": "fill: draw up to the hand size. fixed: draw the Draw / turn row."
+        },
+        {
+          "path": "reshuffle",
+          "label": "Reshuffle when empty",
+          "type": "boolean",
+          "hint": "Shuffle the discard pile into the draw pile when it runs out."
+        },
+        {
+          "path": "overflow",
+          "label": "Over hand size",
+          "type": "select",
+          "options": [
+            "keep",
+            "discard"
+          ],
+          "hint": "keep: cards stay and block draws. discard: extra cards go at turn end."
+        },
+        {
+          "path": "retain",
+          "label": "Keep unplayed cards",
+          "type": "boolean",
+          "hint": "On: every unplayed card stays. Off: only Retain cards stay."
+        },
+        {
+          "path": "shuffleHand",
+          "label": "Shuffle hand back",
+          "type": "boolean",
+          "hint": "At turn end, unplayed cards go back into the draw pile. Off: they are discarded."
+        },
+        {
+          "path": "promptDiscard",
+          "label": "Offer discards",
+          "type": "boolean",
+          "hint": "While cards are kept, pause at turn end to discard some."
+        },
+        {
+          "path": "discardLimit",
+          "label": "Discard limit",
+          "type": "number",
+          "hint": "Most cards the player may discard by choice at turn end."
+        },
+        {
+          "path": "replaceDiscards",
+          "label": "Replace discards",
+          "type": "boolean",
+          "hint": "Chosen discards add to the next fixed draw."
+        }
+      ]
+    },
+    {
+      "id": "classLevelBonus",
+      "label": "Class level bonus",
+      "file": "content/source/balanceClassLevelBonus.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Class level bonus"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "fromLevel",
+          "label": "First level",
+          "type": "number",
+          "hint": "First level with a class bonus. Every odd level after it has one too."
+        },
+        {
+          "path": "amount",
+          "label": "Points",
+          "type": "number",
+          "hint": "Points the class attribute gains at each bonus level."
+        },
+        {
+          "path": "attributeByClass",
+          "label": "Attribute by class",
+          "type": "map",
+          "valueType": "select",
+          "fixedKeys": true,
+          "from": {
+            "file": "content/source/attributes.json",
+            "path": ""
+          },
+          "hint": "The attribute each class raises."
+        }
+      ]
+    },
+    {
+      "id": "staminaOrb",
+      "label": "Stamina orb",
+      "file": "content/source/balanceStaminaOrb.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Orb",
+          "fieldSet": "staminaOrbRing"
+        },
+        {
+          "each": "layers",
+          "keyPrefix": "layer: ",
+          "fieldSet": "staminaOrbLayer"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ]
     },
     {
       "id": "mechanicsDefense",
