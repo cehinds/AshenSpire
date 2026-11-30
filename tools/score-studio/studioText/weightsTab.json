@@ -435,5 +435,13 @@
     "added": "Added the {key} weight; set its number, then Apply.",
     "exists": "The {key} weight already exists.",
     "noKey": "Type or pick a key first."
+  },
+  "columns": {
+    "$note": "Column titles shown once on a weight group's heading line while it is open, over the fixed value, per, unit and multiply columns of every row.",
+    "points": "Points",
+    "per": "Per",
+    "multiply": "Multiply",
+    "surcharge": "",
+    "unit": ""
   }
 }
