@@ -106,11 +106,17 @@ function withoutOwnId(value, keyField)
     return rest;
 }
 
+// A key or name field may be a dot path, such as a base card's `definition.name`.
+function fieldOf(value, field)
+{
+    return isObject(value) && field
+        ? valueAt(value, field)
+        : undefined;
+}
+
 function entryName(value, nameField)
 {
-    return isObject(value)
-        ? value[nameField]
-        : undefined;
+    return fieldOf(value, nameField);
 }
 
 function eachEntries(source, root)
@@ -118,9 +124,7 @@ function eachEntries(source, root)
     const container = valueAt(root, source.each) || {};
     return Object.entries(container).map(([position, value]) =>
     {
-        const ownId = isObject(value)
-            ? value[source.keyField]
-            : undefined;
+        const ownId = fieldOf(value, source.keyField);
         const key = Array.isArray(container)
             ? String(ownId ?? position)
             : position;

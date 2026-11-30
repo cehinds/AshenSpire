@@ -24,6 +24,34 @@
       "nameField": "name"
     },
     {
+      "label": "Base card",
+      "file": "games/ashenspire/packs/base-cards/cards.json",
+      "each": "cards",
+      "keyField": "definition.id",
+      "nameField": "definition.name"
+    },
+    {
+      "label": "Studio card",
+      "file": "content/source/studioDecks.json",
+      "each": "cards",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Studio item",
+      "file": "content/source/studioDecks.json",
+      "each": "items",
+      "keyField": "key",
+      "nameField": "name"
+    },
+    {
+      "label": "Studio deck",
+      "file": "content/source/studioDecks.json",
+      "each": "customDecks",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
       "label": "Weapon package",
       "file": "content/source/weaponCardPackages.json",
       "each": "",

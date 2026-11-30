@@ -13,6 +13,16 @@
       "section": "sourceCards.colorless",
       "cardId": "twinFang",
       "userName": "dagger"
+    },
+    {
+      "section": "sourceCards.colorless",
+      "cardId": "ironSkin",
+      "userName": "Ward Armour"
+    },
+    {
+      "section": "sourceCards.colorless",
+      "cardId": "hamstring",
+      "userName": "Leather Whip"
     }
   ],
   "roundTrip": {
