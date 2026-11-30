@@ -1,0 +1,42 @@
+{
+  "$note": "Words of the Advanced settings modal (File > Advanced settings…). Each row has a label and a hint shown on hover; desktop rows appear only in the desktop app.",
+  "heading": "Advanced settings",
+  "close": "Close",
+  "unavailable": "The desktop app did not answer.",
+  "notLinked": "Not linked",
+  "confirm": {
+    "$note": "Asked in a modal before a setting that reloads the Studio.",
+    "mode": "Switch to {mode} mode? The Studio reloads.",
+    "modeYes": "Switch",
+    "cancel": "Cancel"
+  },
+  "rows": {
+    "channel": {
+      "label": "Update channel",
+      "hint": "The build line the app updates from."
+    },
+    "mode": {
+      "label": "Mode",
+      "hint": "Workspace keeps edits in the app's own folder; Repo edits the linked checkout."
+    },
+    "repoFolder": {
+      "label": "Repo folder",
+      "button": "Link…",
+      "hint": "The AshenSpire checkout that Repo mode edits and Copy edits writes to."
+    },
+    "workspaceFolder": {
+      "label": "Workspace folder",
+      "button": "Open",
+      "hint": "Where the app keeps your Studio edits."
+    },
+    "scoringPath": {
+      "label": "Scoring file",
+      "button": "Load",
+      "hint": "The repo file the Studio loads its scoring settings from."
+    },
+    "autoSave": {
+      "label": "Auto-save draft",
+      "hint": "Keep an unsaved draft in this browser as you edit."
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "$note": "Numbers, ids and rows of the desktop app's own dialogs (desktopUpdateModal.js, advancedSettings.js). Words are in studioText/desktopUpdate.json and advancedSettings.json.",
+  "update": {
+    "$note": "The update modal: how bytes are shown and the stages (with their share of the bar, summing to maxPercent) each kind of update walks through.",
+    "bytesPerMegabyte": 1000000,
+    "megabyteDecimals": 1,
+    "maxPercent": 100,
+    "flows": {
+      "snapshot": [
+        {
+          "id": "downloading",
+          "weight": 85
+        },
+        {
+          "id": "verifying",
+          "weight": 5
+        },
+        {
+          "id": "installing",
+          "weight": 10
+        }
+      ],
+      "installer": [
+        {
+          "id": "downloading",
+          "weight": 100
+        }
+      ]
+    },
+    "dialogId": "desktop-update-modal",
+    "barId": "desktop-update-bar",
+    "stagesId": "desktop-update-stages",
+    "statusId": "desktop-update-status",
+    "actionIdPrefix": "desktop-update-"
+  },
+  "advanced": {
+    "$note": "The Advanced settings modal. A row's scope is desktop (needs the desktop app, reads getInfo) or studio (a Studio control that exists on the page). type: choice, path, toggle or text.",
+    "dialogId": "advanced-settings-modal",
+    "bodyId": "advanced-settings-body",
+    "rows": [
+      {
+        "id": "channel",
+        "scope": "desktop",
+        "type": "choice",
+        "setting": "channel",
+        "options": "channels",
+        "labelKey": "advancedSettings.rows.channel.label",
+        "hintKey": "advancedSettings.rows.channel.hint"
+      },
+      {
+        "id": "mode",
+        "scope": "desktop",
+        "type": "choice",
+        "setting": "mode",
+        "options": "modes",
+        "confirm": true,
+        "labelKey": "advancedSettings.rows.mode.label",
+        "hintKey": "advancedSettings.rows.mode.hint"
+      },
+      {
+        "id": "repoFolder",
+        "scope": "desktop",
+        "type": "path",
+        "setting": "repoFolder",
+        "call": "chooseRepoFolder",
+        "buttonKey": "advancedSettings.rows.repoFolder.button",
+        "labelKey": "advancedSettings.rows.repoFolder.label",
+        "hintKey": "advancedSettings.rows.repoFolder.hint"
+      },
+      {
+        "id": "workspaceFolder",
+        "scope": "desktop",
+        "type": "path",
+        "setting": "workspaceFolder",
+        "call": "openFolder",
+        "callArgument": "workspace",
+        "buttonKey": "advancedSettings.rows.workspaceFolder.button",
+        "labelKey": "advancedSettings.rows.workspaceFolder.label",
+        "hintKey": "advancedSettings.rows.workspaceFolder.hint"
+      },
+      {
+        "id": "scoringPath",
+        "scope": "studio",
+        "type": "text",
+        "elementId": "repo-path-input",
+        "actionButtonId": "btn-load-path",
+        "buttonKey": "advancedSettings.rows.scoringPath.button",
+        "labelKey": "advancedSettings.rows.scoringPath.label",
+        "hintKey": "advancedSettings.rows.scoringPath.hint"
+      },
+      {
+        "id": "autoSave",
+        "scope": "studio",
+        "type": "toggle",
+        "elementId": "toggle-autosave",
+        "labelKey": "advancedSettings.rows.autoSave.label",
+        "hintKey": "advancedSettings.rows.autoSave.hint"
+      }
+    ]
+  }
+}
