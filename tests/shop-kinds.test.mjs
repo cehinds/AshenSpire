@@ -19,6 +19,7 @@ import { createSaveManager, createMemoryStorage, RUN_KEY } from '../src/engine/s
 import { SHOP_KINDS, SHOP_KIND_SCREENS, LEGACY_MARKET_OFFERINGS, shopConfigRows, shopSettingsProblems, shopStockKind, shopStockOfferings } from '../src/model/shopKinds.js';
 import { t } from '../src/ui/strings.js';
 import { shopStockProblems } from '../src/model/shopKinds.js';
+import { SaveFixtureBytes } from './helpers/saveFixtures.mjs';
 
 const REG = createRegistries(contentBundle);
 const PREFIX = 'gameConfig.shops.';
@@ -132,11 +133,10 @@ test('FINISH: a numeric offering leaf without a [NOTE] is refused by name', () =
 });
 
 test('FINISH: a pre-§14 run.shopStock loads as market unchanged', () => {
-  const corpus = JSON.parse(readFileSync(new URL('./fixtures/run-save-schema-versions.json', import.meta.url), 'utf8'));
   const shelves = JSON.parse(readFileSync(new URL('./fixtures/shop-shelves-pre-kinds.json', import.meta.url), 'utf8'));
   const oldStock = shelves.shelves['1'].stock;
   assert.equal('kind' in oldStock, false, 'the captured stock predates the kind');
-  const v13 = JSON.parse(corpus.versions['13'].bytes);
+  const v13 = JSON.parse(SaveFixtureBytes('13'));
   assert.equal(v13.schemaVersion, 13);
   const storage = createMemoryStorage();
   storage.setItem(RUN_KEY, JSON.stringify({ ...v13, shopStock: oldStock }));
@@ -221,8 +221,7 @@ test('Settings files every Shops row under its kind, with its label from uiStrin
 test('stock.kind rides schema 14: the bump, the RUN_SHAPE row and the captured corpus entry', () => {
   // 14 added the kind; later bumps (15, the sigil inventory) keep it.
   assert.ok(RUN_SCHEMA_VERSION >= 14);
-  const corpus = JSON.parse(readFileSync(new URL('./fixtures/run-save-schema-versions.json', import.meta.url), 'utf8'));
-  assert.equal(JSON.parse(corpus.versions['14'].bytes).schemaVersion, 14);
+  assert.equal(JSON.parse(SaveFixtureBytes('14')).schemaVersion, 14);
   const run = createRunState({ seed: 9, classId: 'reaver', registries: REG });
   run.shopStock = marketStockFixture(run);
   assert.deepEqual(validateRunShape(run), []);

@@ -1,0 +1,42 @@
+{
+  "$note": "Control family checks: the members, the shared fade, and the fighters and hit used to reach the engine stages.",
+  "family": "control",
+  "ids": {
+    "shock": "shock",
+    "chill": "chill",
+    "freeze": "freeze",
+    "silenced": "silenced"
+  },
+  "memberIds": [
+    "shock",
+    "chill",
+    "freeze",
+    "silenced",
+    "knockback"
+  ],
+  "fadingIds": [
+    "shock",
+    "chill"
+  ],
+  "corePlaceholders": 4,
+  "fadeMethod": "fadeByDecay",
+  "expandedCombat": 2,
+  "chillStacks": 7,
+  "shockStacks": 3,
+  "rawDamage": 10,
+  "lightningHit": {
+    "element": "lightning"
+  },
+  "kinds": {
+    "player": "player",
+    "enemy": "enemy"
+  },
+  "chillStage": "element-chill",
+  "shockStage": "element-shock",
+  "elementStream": "elements",
+  "words": {
+    "shockChance": "one roll at {chance}% per stack",
+    "shockFade": "then lose Shock by the shared decay amount",
+    "freezeTurn": "lose all Freeze, then an enemy loses this turn's action"
+  }
+}
