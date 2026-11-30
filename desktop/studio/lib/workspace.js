@@ -125,7 +125,29 @@ function PlanMerge(context)
             plan.push(step);
         }
     });
-    return plan;
+    return AddCaseRenames(context, plan);
+}
+
+// On a case-insensitive disk, removing `Helper.js` also removes `helper.js`, so the new spelling
+// must be copied back even when its bytes already match.
+function AddCaseRenames(context, plan)
+{
+    const removed = new Set(
+        plan
+            .filter((step) => step.action === ACTION.remove)
+            .map((step) => step.relativePath.toLowerCase()),
+    );
+    const planned = new Set(plan.map((step) => step.relativePath));
+    const renamed = Object.keys(context.newFiles).filter((relativePath) =>
+    {
+        return removed.has(relativePath.toLowerCase()) && !planned.has(relativePath)
+            && IsManaged(relativePath, context.ignore);
+    });
+    const copies = renamed.map((relativePath) =>
+    {
+        return { relativePath, action: ACTION.copy, bucket: BUCKET.replaced };
+    });
+    return [...plan, ...copies];
 }
 
 function IsFile(file)

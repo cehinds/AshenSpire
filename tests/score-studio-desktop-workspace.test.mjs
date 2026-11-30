@@ -373,6 +373,19 @@ test('MergeSnapshot: a failed nested folder-to-file update restores the old tree
     assert.deepEqual(TreeOf(workspaceDir), before);
 });
 
+test('MergeSnapshot: a case-only rename keeps the file under its new name', () =>
+{
+    const { workspaceDir, options } = ReshapeFixture(
+        { 'tools/Helper.js': 'same' },
+        { 'tools/helper.js': 'same' },
+    );
+    const result = Workspace.MergeSnapshot(options);
+    assert.equal(Read(workspaceDir, 'tools/helper.js'), 'same');
+    assert.ok(readdirSync(join(workspaceDir, 'tools')).includes('helper.js'));
+    // Case-insensitive disks report a replacement, case-sensitive ones an addition.
+    assert.deepEqual([...result.replaced, ...result.added], ['tools/helper.js']);
+});
+
 test('MergeSnapshot: an edited file the update turns into a folder still aborts', () =>
 {
     const { workspaceDir, options } = ReshapeFixture(
