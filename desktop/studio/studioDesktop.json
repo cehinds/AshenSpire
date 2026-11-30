@@ -123,6 +123,10 @@
       "width": 1440,
       "height": 900
     },
+    "nativeMenu": {
+      "$note": "showDefault false removes Electron's default File/Edit/View/Window bar; Studio's own menu bar is the only one.",
+      "showDefault": false
+    },
     "ipc": {
       "getInfo": "studio:getInfo",
       "checkForUpdate": "studio:checkForUpdate",
