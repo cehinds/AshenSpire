@@ -1,0 +1,39 @@
+{
+  "$note": "Card faces and intents under Core's stance triangle, and the same cards with the old maneuvers back on.",
+  "triangleSigils": {
+    "core.counter": {
+      "action": "defense",
+      "label": "Defend",
+      "tag": "counter"
+    },
+    "core.sweep": {
+      "action": "attack",
+      "label": "Attack",
+      "tag": "sweep"
+    },
+    "warcry": {
+      "action": "skill",
+      "label": "Skill",
+      "tag": null
+    },
+    "base.draw": {
+      "action": "skill",
+      "label": "Skill",
+      "tag": null
+    }
+  },
+  "maneuverSigils": {
+    "core.counter": "counter",
+    "core.sweep": "sweep",
+    "core.strike": "attack",
+    "core.defend": "defense"
+  },
+  "spellIntent": {
+    "enemyId": "graveWisp",
+    "moveId": "drain",
+    "triangleTitle": "Attack",
+    "triangleIcon": "attack",
+    "maneuversTitle": "Casting",
+    "maneuversIcon": "cast"
+  }
+}
