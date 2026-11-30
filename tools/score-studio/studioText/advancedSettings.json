@@ -1,0 +1,73 @@
+{
+  "$note": "Words of the Advanced settings modal (File > Advanced settings…). Each row has a label and a hint shown on hover; desktop rows appear only in the desktop app.",
+  "heading": "Advanced settings",
+  "close": "Close",
+  "unavailable": "The desktop app did not answer.",
+  "notLinked": "Not linked",
+  "modes": {
+    "$note": "The two modes in the Mode row.",
+    "workspace": "Workspace",
+    "repo": "Repo"
+  },
+  "confirm": {
+    "$note": "Asked in a modal before a setting that reloads the Studio.",
+    "mode": "Switch to {mode} mode? The Studio reloads.",
+    "modeYes": "Switch",
+    "cancel": "Cancel",
+    "copy": "Copy your edits to the repo? Repo files that changed since are skipped.",
+    "copyYes": "Copy"
+  },
+  "rows": {
+    "$note": "One group per row: its label, its hover hint and its button word.",
+    "channel": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Update channel",
+      "hint": "The build line the app updates from."
+    },
+    "mode": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Mode",
+      "hint": "Workspace keeps edits in the app's own folder; Repo edits the linked checkout."
+    },
+    "repoFolder": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Repo folder",
+      "button": "Link…",
+      "hint": "The AshenSpire checkout that Repo mode edits and Copy edits writes to."
+    },
+    "workspaceFolder": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Workspace folder",
+      "button": "Open",
+      "hint": "Where the app keeps your Studio edits."
+    },
+    "scoringPath": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Scoring file",
+      "button": "Load",
+      "hint": "The repo file the Studio loads its scoring settings from."
+    },
+    "autoSave": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Auto-save draft",
+      "hint": "Keep an unsaved draft in this browser as you edit."
+    },
+    "draftStatus": {
+      "$note": "The row's label and hover hint.",
+      "label": "Draft status",
+      "hint": "The save status the header pill shows in the browser."
+    },
+    "openRepoFolder": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Repo checkout",
+      "button": "Open",
+      "hint": "Open the linked checkout in the file manager."
+    },
+    "copyEdits": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "My edits",
+      "button": "Copy to repo…",
+      "hint": "Copy every changed workspace file into the linked checkout; files changed there since are skipped."
+    }
+  }
+}

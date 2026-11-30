@@ -21,10 +21,10 @@
       "name": "card-from-template",
       "actions": [
         {
-          "click": "#menu-view"
+          "click": "#menu-window"
         },
         {
-          "click": "#menu-view-content"
+          "click": "#menu-window-content"
         },
         {
           "wait": {
@@ -121,10 +121,10 @@
       "name": "override-name",
       "actions": [
         {
-          "click": "#menu-view"
+          "click": "#menu-window"
         },
         {
-          "click": "#menu-view-content"
+          "click": "#menu-window-content"
         },
         {
           "wait": {
@@ -223,10 +223,10 @@
       "name": "enemy-from-template",
       "actions": [
         {
-          "click": "#menu-view"
+          "click": "#menu-window"
         },
         {
-          "click": "#menu-view-content"
+          "click": "#menu-window-content"
         },
         {
           "wait": {
@@ -306,10 +306,10 @@
       "name": "relic-id-clash",
       "actions": [
         {
-          "click": "#menu-view"
+          "click": "#menu-window"
         },
         {
-          "click": "#menu-view-content"
+          "click": "#menu-window-content"
         },
         {
           "wait": {
@@ -383,10 +383,10 @@
       "name": "empty-id",
       "actions": [
         {
-          "click": "#menu-view"
+          "click": "#menu-window"
         },
         {
-          "click": "#menu-view-content"
+          "click": "#menu-window-content"
         },
         {
           "wait": {

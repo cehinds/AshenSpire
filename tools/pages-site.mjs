@@ -1445,6 +1445,7 @@ const SCORE_STUDIO_TREES = [
   'src',
   'styles',
   'tools/score-studio',
+  'buildordinal.json',
   'tests/helpers/test-registry.mjs',
   'tests/checkers',
   'tests/helpers/test-shards.mjs',
