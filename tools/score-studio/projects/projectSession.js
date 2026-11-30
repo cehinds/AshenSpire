@@ -12,6 +12,8 @@ import {
     SnapshotSignature,
 } from './projectFormat.js';
 import { ProjectBackendKind } from './projectBackends.js';
+import { WriteReloadHandoff } from './projectHandoff.js';
+import { StableJson } from '../studioSaveFiles.js';
 import { StudioSaveResult } from '../studioSave.js';
 import { StudioText } from '../studioText.js';
 
@@ -284,19 +286,41 @@ export class ProjectSession
         this.#record = stored;
         this.#baseline = stored.signature;
         this.#writeReloadHandoff(stored.snapshot);
+        this.#deps.onSaved?.();
     }
 
-    // With autosave off nothing else writes the draft a reload restores from.
+    // The draft a reload restores from must hold what was just saved, even with autosave on.
+    // The game project on autosave keeps its game-file flow.
     #writeReloadHandoff(snapshot)
     {
-        if (this.#deps.isAutosaveOn())
+        if (this.IsDefault() && this.#deps.isAutosaveOn())
         {
             return;
         }
-        this.#deps.storage.setItem(this.#deps.keys.draft, JSON.stringify({
-            ...snapshot,
-            studioSaveRevision: this.#deps.revision(),
-        }));
+        WriteReloadHandoff({
+            storage: this.#deps.storage,
+            keys: this.#deps.keys,
+            draft: {
+                ...snapshot,
+                studioSaveRevision: this.#deps.revision(),
+            },
+            projectId: this.Id,
+        });
+    }
+
+    /**
+     * True when the decks differ from where Save deck compares them: the game's saved decks file
+     * for the game project (and a project never saved), else this project's saved decks.
+     */
+    HasUnsavedDecks()
+    {
+        const saved = this.#record.snapshot;
+        if (this.IsDefault() || !saved)
+        {
+            return this.#deps.decksDifferFromFile();
+        }
+        const savedDecks = saved.customDecks ?? [];
+        return StableJson(savedDecks) !== StableJson(this.#deps.currentDecks());
     }
 
     // A project just opened reads as saved: the restore may normalise its snapshot.

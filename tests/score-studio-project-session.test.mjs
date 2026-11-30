@@ -11,6 +11,10 @@ import {
     ProjectSession,
     SwitchChoice,
 } from '../tools/score-studio/projects/projectSession.js';
+import {
+    HandoffMarkerKey,
+    ReconcileHandoff,
+} from '../tools/score-studio/projects/projectHandoff.js';
 import { DefaultProjectId } from '../tools/score-studio/projects/projectFormat.js';
 
 const fixture = JSON.parse(
@@ -41,7 +45,10 @@ function makeSession(overrides = {})
         frozen: 0,
         events: [],
     };
-    const page = { snapshot: fixture.snapshot };
+    const page = {
+        snapshot: fixture.snapshot,
+        decks: fixture.snapshot.customDecks,
+    };
     const storage = fakeStorage();
     const deps = {
         store: new ProjectStore({
@@ -64,6 +71,9 @@ function makeSession(overrides = {})
         workingContext: () => null,
         isStudioDirty: () => false,
         isAutosaveOn: () => true,
+        currentDecks: () => page.decks,
+        decksDifferFromFile: () => false,
+        onSaved: () => calls.events.push('saved'),
         draftRestored: () => true,
         commitFocusedField: () => calls.events.push('commit'),
         saveGame: async () =>
@@ -378,3 +388,120 @@ test('Save as from the default project makes a normal project and never writes t
     assert.equal(copy.id === DefaultProjectId, false);
     assert.ok(copy.snapshot);
 });
+
+async function openedProject(overrides = {})
+{
+    const first = makeSession();
+    await first.session.Init();
+    await first.session.CreateProject({
+        name: 'Decky',
+        template: 'empty',
+    });
+    const reopened = makeSession({
+        store: first.session.store,
+        storage: first.storage,
+        ...overrides,
+    });
+    await reopened.session.Init();
+    return {
+        ...reopened,
+        storage: first.storage,
+    };
+}
+
+test('Save deck reads the open project saved decks, and a project save clears it', async () =>
+{
+    const { session, page, calls } = await openedProject();
+    assert.equal(session.IsDefault(), false);
+    page.snapshot = {
+        ...fixture.snapshot,
+        customDecks: [],
+    };
+    page.decks = [];
+    assert.equal(session.HasUnsavedDecks(), true);
+    calls.events.length = 0;
+    await session.Save();
+    assert.equal(session.HasUnsavedDecks(), false);
+    assert.ok(calls.events.includes('saved'), 'the page repaints after a project save');
+});
+
+test('the default project compares decks with the game file, not a project snapshot', async () =>
+{
+    let differs = false;
+    const { session } = makeSession({ decksDifferFromFile: () => differs });
+    await session.Init();
+    assert.equal(session.HasUnsavedDecks(), false);
+    differs = true;
+    assert.equal(session.HasUnsavedDecks(), true);
+});
+
+function failingStorage(storage)
+{
+    const failing = {
+        getItem: (key) => storage.getItem(key),
+        setItem: (key, value) =>
+        {
+            if (key === draftKey && failing.full)
+            {
+                throw new Error('quota');
+            }
+            storage.setItem(key, value);
+        },
+        removeItem: (key) => storage.removeItem(key),
+        full: false,
+    };
+    return failing;
+}
+
+test('a Save that cannot write the reload draft marks the handoff, and boot restores the project', async () =>
+{
+    const first = makeSession();
+    await first.session.Init();
+    await first.session.CreateProject({ name: 'Marked' });
+    const storage = failingStorage(first.storage);
+    const { session, page } = makeSession({
+        store: first.session.store,
+        storage,
+    });
+    await session.Init();
+    storage.setItem(draftKey, 'stale draft');
+    storage.full = true;
+    page.snapshot = {
+        ...fixture.snapshot,
+        removedCardIds: ['core.saved'],
+    };
+    await session.Save();
+    assert.equal(first.storage.getItem(draftKey), null, 'the stale draft is dropped');
+    assert.equal(first.storage.getItem(markerKeyOf('')), 'marked');
+    storage.full = false;
+    const restored = await ReconcileHandoff({
+        storage,
+        keys: {
+            draft: draftKey,
+            scope: '',
+        },
+        activeId: 'marked',
+        readRecord: (id) => session.store.Read(id),
+        revision: () => 'rev',
+    });
+    assert.equal(restored, true);
+    assert.deepEqual(JSON.parse(first.storage.getItem(draftKey)).removedCardIds, ['core.saved']);
+    assert.equal(first.storage.getItem(markerKeyOf('')), null);
+});
+
+test('a Save that writes the reload draft with autosave on leaves no marker', async () =>
+{
+    const { session, page, storage } = await openedProject();
+    page.snapshot = {
+        ...fixture.snapshot,
+        removedCardIds: ['core.fresh'],
+    };
+    await session.Save();
+    assert.deepEqual(JSON.parse(storage.getItem(draftKey)).removedCardIds, ['core.fresh']);
+    assert.equal(storage.getItem(markerKeyOf('')), null);
+});
+
+function markerKeyOf(scope)
+{
+    return HandoffMarkerKey(scope);
+}
