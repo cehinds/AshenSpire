@@ -166,7 +166,7 @@ export function PlayCostEvents(events)
     return paid;
 }
 
-/** Marks the decorated copy of each receipt already paid at commit; decorators map receipts one to one, in order. */
+/** Marks the decorated copy of each receipt paid at commit; decorators map receipts one to one. */
 export function CarryPaidReceipts(paid, rawEvents, decoratedEvents)
 {
     if (rawEvents === decoratedEvents || rawEvents.length !== decoratedEvents.length)

@@ -8,7 +8,13 @@ import { acFor } from '../models/acBadge.js';
 import { PoiseBarRemaining, PoiseNearBreak, PoiseLeft, PoiseBonusView, HealthWardView } from '../models/CombatHealthModel.js';
 import { fixCoreEnabled, fixCoreProtectionDescription, FixCoreHitRollOff, FixCoreCounterStacks, EffectiveWardHp } from '../../model/fixCoreMechanics.js';
 import { poiseHelpText } from '../poiseHelp.js';
-import { ApplyCombatBeat, CaptureCombatDisplay, CarryPaidReceipts, PlayCostEvents, RequoteHeldHand } from '../models/CombatPlaybackModel.js';
+import {
+  ApplyCombatBeat,
+  CaptureCombatDisplay,
+  CarryPaidReceipts,
+  PlayCostEvents,
+  RequoteHeldHand,
+} from '../models/CombatPlaybackModel.js';
 import { PendingCombatTargetPlan, ResolveTargetHudAction } from '../models/CombatTargetingModel.js';
 import { combatActionIdentity } from '../models/CombatActionIdentityModel.js';
 import { combatStatusPresentationRegistries } from '../models/CombatStatusPresentationModel.js';
@@ -3738,17 +3744,17 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     {
       events = decorateCombatEffects(events, registries, barrierVisuals);
     }
-    catch (e)
+    catch (error)
     {
-      console.warn('[combat] effect decoration failed:', e && e.message);
+      console.warn('[combat] effect decoration failed:', error && error.message);
     }
     try
     {
       events = decorateRecipients(events);
     }
-    catch (e)
+    catch (error)
     {
-      console.warn('[combat] recipient effect decoration failed:', e && e.message);
+      console.warn('[combat] recipient effect decoration failed:', error && error.message);
     }
     CarryPaidReceipts(paidAtCommit, rawEvents, events);
     return events;
@@ -3768,7 +3774,8 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
           : [combat.player.id],
       resolveCard: event =>
       {
-        const instance = event.cardInstance || disp?.hand.find(card => card.instanceId === event.cardInstanceId)
+        const held = disp?.hand.find(card => card.instanceId === event.cardInstanceId);
+        const instance = event.cardInstance || held
           || findInst(event.cardInstanceId) || { cardId: event.cardId };
         return resolvePlayedCombatCard(combat, event, instance);
       },
