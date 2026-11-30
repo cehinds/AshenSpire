@@ -24,8 +24,8 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `{ "entry": "values" }`: keys or ids inside the entry being edited, read fresh each draw.
 - `prefix` and `suffix` wrap every option.
   - `{ "entry": "values", "prefix": "{values.", "suffix": "}" }` gives `{values.damage}`.
-- `{ "any": [source, source] }`: every member's options in order, once each (rule numbers list
-  `{values.x}` and `{derived.x}`).
+- `{ "any": [source, source] }`: every member's options in order, once each.
+  - Rule numbers use one to list both `{values.x}` and `{derived.x}`.
 - Code: `SourceOptions(source, { store, sections, entryValue })` in `optionSource.js`.
 
 ### Field types
@@ -34,6 +34,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `options`: a fixed list (unchanged behaviour), or `from`: a source.
   - With `from`, a stored value missing from the list still shows, marked red.
   - With `from` and `omitEmpty` or `allowEmpty`, a blank choice removes the key.
+  - `optionLabels`: a dot path in the entry to a `{ value: name }` map; each option shows its name.
 - `numberOrToken`: a number, or a token picked from `tokens`.
   - Anything else turns red and is not written.
   - A stored token missing from the list turns red.
@@ -47,11 +48,18 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `map`: name to value pairs; `valueType` renders each value.
   - `fixedKeys: true`: names show as text, with no add, rename or remove.
   - `keySuggest`: a source the name box suggests from.
+  - `skipKeys`: keys not drawn; Save keeps them as they are.
+  - `noteKey`: the key whose text shows as a hint above the rows.
+  - `groupType`: the renderer for an object value; `map` gives a sub-map with the same options.
+  - Studio words uses all three over `tools/score-studio/studioText`, one entry per area file.
 
 ### Field options
 
 - `alsoWrites`: dot paths that get the same value whenever this top-level field is edited.
-  - The card `staminaCost` field lists `cost`, so the form edits one cost and both keys match.
+- `chargedCost: { file }`: the field edits the card field the game charges, named in that rules file.
+  - Its path, label and `alsoWrites` come from the rules (`chargedCostField.js`).
+  - Every other cost field gets the same value, so the fields never disagree.
+  - The Card costs section edits those rules (`content/source/balanceCardCharge.json`).
 
 ### Section options
 
@@ -59,8 +67,10 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `listValues`: providers in `listValues.js` whose values `listValue` may name.
   - `testSwitches` gives `{testsOn}` and `{testsTotal}` for a `tests/registry.json` file.
 - `fixedEntries: true`: entries are not game ids, so no Where used and no Delete.
+  - A folder section honours it too: each file is an entry with neither.
 - An `entries` group with `each` may also name:
   - `skipKeys`: keys of the object that are not entries (a block's own `$note`).
+  - `keyPrefix`: text put before each item's key, so two groups with the same keys stay apart.
   - `fieldSetBy: { key, prefix, fallback }`: each item adds `fieldSets[prefix + item[key]]`
     after the section's fields, else `fieldSets[fallback]` (a suite's checker criteria).
 
@@ -103,9 +113,11 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
   `options`, else a checkbox, number or text by the stored value.
 - `featureRules` (path `rules`): an event select (`events` source) and steps; each step has a
   method select (`methods` source, shown by `labelKey`) and one input per setting, typed by
-  `paramInputs[<param type>]` (else `defaultParamInput`); a `quantity` picks a `quantities` key.
-- Feature ids (`requires`, `featureId`) read the source `{"folder": "content/source/features"}`,
-  so every family lists; Mistakes also see the other families' files. `$` keys are never options.
+  `paramInputs[<param type>]` (else `defaultParamInput`).
+  - A `quantity` setting picks a `quantities` key.
+- Feature ids (`requires`, `featureId`) read the source `{"folder": "content/source/features"}`.
+  - Every family lists, and Mistakes also see the other families' files.
+  - Keys starting with `$` are never options.
 - `listWords` on a section shows a stored value as a word in the entry list (`default` for
   missing); a `boolean` field's `default` is what a missing value shows.
 - `featurePanels: true` draws the panels under the form (`mechanics/featurePanels.js`):
@@ -113,6 +125,17 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
   - Mistakes: `BuildFeatureCatalog` over `featureFiles` and every entry of the section; the
     `featureCatalog` field check puts each one on its field and holds Save. `warningCodes` only warn.
   - Try it: the compiled `parts`, every token filled, so a changed value shows at once.
+  - Saves (`savesPanel.js`): `modelVersion` and the steps in `migrations`.
+    - An edit to the saved model shows Write step; one click adds the step and raises the version.
+    - An untouched step offers Rewrite step after a later edit, or Remove step after an undo.
+    - A step edited by hand gets no button; edit it in JSON.
+    - A stale step holds Save until it is rewritten or removed.
+    - Words and actions are under `mechanics.saves`.
   - New makes `<folder>/<id><fileExtension>` from a template (through the create-only file
     save; the folder is listed in `createFolders`).
   - Remove refuses while a feature needs it or `ContentApi.WhereUsed` finds its `statusKey` status.
+
+  - `optionWords`: an object of stored value to the word the dropdown shows for it.
+- `choiceLines` (`formKit/choiceLines.js`): one dense select line per item of an object field.
+  - `valueKey`: the item key the select writes; `labelKey`, `hintKey`: the item's label and hover.
+  - `from`: the choices (a source); `optionWords`: dot path in the entry to their words.

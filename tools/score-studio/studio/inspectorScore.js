@@ -1,5 +1,6 @@
 // Inspector score chips: what each Active Features row and cost adds to the raw score, the banner's
 // rank, rarity and CP against the in-game card, and the live rescore while a number is typed.
+import { StaminaCostOf } from '../../../src/model/chargedCost.js';
 import { RankName } from '../../../src/model/combatPower.js';
 import { state } from './studioState.js';
 import {
@@ -11,7 +12,7 @@ import { EFFECT_SCORE_KEYS } from './featureText.js';
 import { FaceAmountFor } from './cardText.js';
 import { ScoreCardEntry } from './cardModel.js';
 import { SetRankBadge } from './cardFace.js';
-import { ShownTagsOf } from './inspector.js';
+import { RenderShownCosts, ShownTagsOf } from './inspector.js';
 import { RenderScoreParts } from './scoreBreakdown.js';
 
 // Effects the scorer counts once per effect, whatever the amount (see cardDefToFace).
@@ -344,7 +345,7 @@ function costScoreRows(def)
         {
             id: CostChipId.sp,
             part: CostPart.sp,
-            count: def.staminaCost ?? def.cost ?? 0,
+            count: StaminaCostOf(def) ?? 0,
             unitWeight: costs?.sp?.weight,
             per: 1,
             sign: 1,
@@ -528,6 +529,7 @@ export function RefreshInspectorScoreInPlace(def)
     RenderScoreSummary(def, sc);
     RenderScoreParts(def, sc);
     RenderCostChips(def, sc);
+    RenderShownCosts(def);
     const chips = FeatureScoreChips(FeatureScoreRows(def, sc.face), sc.parts || {});
     const rowElements = [...document.querySelectorAll(FEATURE_ROW_SELECTOR)];
     rowElements.forEach((rowElement, index) =>

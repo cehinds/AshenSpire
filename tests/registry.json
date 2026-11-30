@@ -394,6 +394,7 @@
       "slow": {
         "tests/balance-doc.test.mjs": "regenerates the full 300-seed tools/balance.mjs report",
         "tests/checker-cases-slow.test.mjs": "runs the fightsFinish checker cases, which play headless fights",
+        "tests/checker-parity.test.mjs": "runs each shadowed suite beside its legacy suite, so the 11 generator checks run twice",
         "tests/data-driven-slow.test.mjs": "runs the slow data-driven suites, whose headless fights take about a minute",
         "tests/runsim-report-flags.test.mjs": "spawns tools/runsim.mjs fleets for each report flag",
         "tests/simbot-decisions.test.mjs": "runs tools/measure-classes.mjs --check against runsim",
@@ -919,6 +920,19 @@
         ]
       }
     },
+    "studioCostsMatchFight": {
+      "$note": "The SP and MP Score Studio's card editor shows for each shipped card, X cards aside, are what a Core fight of that card's class charges for it.",
+      "check": "studioCostsMatchFight",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "game": "games/ashenspire/game.json",
+        "studioEdits": "tests/fixtures/checkers/studioCardEdits.json",
+        "pricing": "tools/score-studio/studio/chargedCosts.json"
+      },
+      "criteria": {}
+    },
     "startingDecksMatchJson": {
       "$note": "Each class classUnlocks names starts a new run with the deck starterDeck.json lists plus the weapon arts its default gear lends, an empty sideboard, and its starter cards in the collection.",
       "check": "startingDecksMatchJson",
@@ -1088,6 +1102,14 @@
         "turnLimit": 150,
         "actionLimit": 9000
       }
+    }
+  },
+  "shadowSuites": {
+    "$note": "Template versions of legacy suites (docs/DATA-DRIVEN-TEMPLATES.md). No lane runs them; tests/checker-parity.test.mjs runs each beside its shadowOf suite. A shadow takes lane, on and configs from that suite, and its criteria when it gives none.",
+    "generatedFilesCurrentTemplate": {
+      "$note": "generatedFilesCurrent as a commandSucceeds template, reading the same command list.",
+      "shadowOf": "generatedFilesCurrent",
+      "template": "commandSucceeds"
     }
   },
   "files": {
@@ -4502,6 +4524,74 @@
         "expanded ability ladders use free activation, authored ranks and linear steps without proficiency overlays": true
       }
     },
+    "tests/charged-cost-equivalence.test.mjs": {
+      "category": "combat",
+      "$note": "Switching the charged field to an equivalent one changes no card in play.",
+      "on": true,
+      "tests": {
+        "the game profiles compile and validate under the switched setting": false,
+        "an equivalent charged field shows, resolves and charges every card the same": true
+      },
+      "reasons": {
+        "the game profiles compile and validate under the switched setting": "Temporarily off (owner, 2026-11-29)"
+      }
+    },
+    "tests/charged-cost-field.test.mjs": {
+      "category": "combat",
+      "$note": "balance.cardCharge names the card field the game charges for Stamina.",
+      "on": true,
+      "tests": {
+        "${charge.name}: a fight charges the ${charge.chargedField} field": true,
+        "${charge.name}: the authored cost reads the charged field, else the fallback": false,
+        "${charge.name}: the Studio card form edits ${charge.chargedField}": false,
+        "${charge.name}: the Studio card editor writes every cost field": false,
+        "${charge.name}: a cost upgrade lowers what the fight charges": false,
+        "${charge.name}: a cost cut starts from the charged price, fallback included": false,
+        "${charge.name}: a multi-hit upgrade is offered only within the charged SP": false,
+        "${charge.name}: the mechanical projection prices with the registries' rules": false,
+        "${charge.name}: the upgrade scorer reads the registries' charged field": false,
+        "${charge.name}: a choice mode prices the fight's charged field": false,
+        "${charge.name}: a profile-owned card projects the charged field": false,
+        "${charge.name}: a profile card without the charged field is charged its fallback": false,
+        "${charge.name}: a gear rule keeps the charged price": false,
+        "${charge.name}: an X cost is never charged as a number": false,
+        "${charge.name}: the auto-balancer reads the charged field": false,
+        "${charge.name}: an X-cost card is never offered a cost swap": false,
+        "a Core game starts when a new charged field falls back to staminaCost": false,
+        "an out-of-combat face shows the price of a new charged field": false,
+        "an out-of-combat face shows an X charged field as variable": true,
+        "an X in a new charged field spends all held Stamina in a fight": true,
+        "a choice mode keeps an X in a new charged field": true,
+        "a graded ability is charged its derived action price": true,
+        "a rising cost grows a new charged field": false,
+        "a choice mode grows a new charged field": false,
+        "a new charged field with a fallback offers the shipped upgrades": false,
+        "the form reads the charge rules from the file its field names": false
+      },
+      "reasons": {
+        "${charge.name}: the authored cost reads the charged field, else the fallback": "Temporarily off (owner, 2026-11-29)",
+        "${charge.name}: the Studio card form edits ${charge.chargedField}": "Temporarily off (owner, 2026-11-29)",
+        "${charge.name}: the Studio card editor writes every cost field": "Temporarily off (owner, 2026-11-29)",
+        "${charge.name}: a cost upgrade lowers what the fight charges": "Temporarily off (owner, 2026-11-29)",
+        "${charge.name}: a cost cut starts from the charged price, fallback included": "Temporarily off (owner, 2026-11-29)",
+        "${charge.name}: a multi-hit upgrade is offered only within the charged SP": "Temporarily off (owner, 2026-11-29)",
+        "${charge.name}: the mechanical projection prices with the registries' rules": "Temporarily off (owner, 2026-11-29)",
+        "${charge.name}: the upgrade scorer reads the registries' charged field": "Temporarily off (owner, 2026-11-29)",
+        "${charge.name}: a choice mode prices the fight's charged field": "Temporarily off (owner, 2026-11-29)",
+        "${charge.name}: a profile-owned card projects the charged field": "Temporarily off (owner, 2026-11-29)",
+        "${charge.name}: a profile card without the charged field is charged its fallback": "Temporarily off (owner, 2026-11-29)",
+        "${charge.name}: a gear rule keeps the charged price": "Temporarily off (owner, 2026-11-29)",
+        "${charge.name}: an X cost is never charged as a number": "Temporarily off (owner, 2026-11-29)",
+        "${charge.name}: the auto-balancer reads the charged field": "Temporarily off (owner, 2026-11-29)",
+        "${charge.name}: an X-cost card is never offered a cost swap": "Temporarily off (owner, 2026-11-29)",
+        "a Core game starts when a new charged field falls back to staminaCost": "Temporarily off (owner, 2026-11-29)",
+        "a rising cost grows a new charged field": "Temporarily off (owner, 2026-11-29)",
+        "a choice mode grows a new charged field": "Temporarily off (owner, 2026-11-29)",
+        "a new charged field with a fallback offers the shipped upgrades": "Temporarily off (owner, 2026-11-29)",
+        "the form reads the charge rules from the file its field names": "Temporarily off (owner, 2026-11-29)",
+        "an out-of-combat face shows the price of a new charged field": "Temporarily off (owner, 2026-11-29)"
+      }
+    },
     "tests/charged-targeting.test.mjs": {
       "category": "combat",
       "$note": "",
@@ -4574,6 +4664,16 @@
       "on": true,
       "tests": {}
     },
+    "tests/checker-parity.test.mjs": {
+      "category": "tooling",
+      "$note": "each shadow template suite gives what its legacy checker gives.",
+      "on": true,
+      "tests": {
+        "${id} gives the same items as ${shadow.shadowOf}": true,
+        "${id} has checker cases to compare": true,
+        "${id} gives the same items for case: ${checkerCase.name}": true
+      }
+    },
     "tests/checker-runner.test.mjs": {
       "category": "tooling",
       "$note": "the data-driven suite runner skips off suites and items with",
@@ -4584,7 +4684,34 @@
         "${runnerCase.name} fails naming the suite": true,
         "a suite with an unknown or missing lane runs in the core lane only, where it fails": true,
         "an item listed in criteria.off is skipped with its reason and not counted": true,
+        "a template suite runs its parts after its own template, in order, under one id": false,
+        "a studio oracle with a reason keeps the suite rules": false,
+        "a derive probe may give a valuesMatch expected value": false,
         "every committed suite names a known checker, a known lane and a category": true
+      },
+      "reasons": {
+        "a template suite runs its parts after its own template, in order, under one id": "Temporarily off (owner, 2026-11-29)",
+        "a studio oracle with a reason keeps the suite rules": "Temporarily off (owner, 2026-11-29)",
+        "a derive probe may give a valuesMatch expected value": "Temporarily off (owner, 2026-11-29)"
+      }
+    },
+    "tests/checker-templates.test.mjs": {
+      "category": "tooling",
+      "$note": "each checker template returns the results its cases expect.",
+      "on": true,
+      "tests": {
+        "${errorCase.name} throws": true,
+        "every template has at least one case": true,
+        "a probe runs once per id and args in one suite run": false,
+        "valuesMatch takes an expected value derived from declared JSON only": false,
+        "the derive probes import nothing from the game or engine": false,
+        "a probe id registered twice fails, and the registry is frozen": false
+      },
+      "reasons": {
+        "a probe runs once per id and args in one suite run": "Temporarily off (owner, 2026-11-29)",
+        "a probe id registered twice fails, and the registry is frozen": "Temporarily off (owner, 2026-11-29)",
+        "valuesMatch takes an expected value derived from declared JSON only": "Temporarily off (owner, 2026-11-29)",
+        "the derive probes import nothing from the game or engine": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/choice-modal.test.mjs": {
@@ -6483,7 +6610,9 @@
       "on": true,
       "tests": {
         "a play pays its cost and re-prices the held hand before the timeline starts": true,
-        "the timeline does not charge the commit-time payment a second time": true
+        "the timeline does not charge the commit-time payment a second time": true,
+        "the decorated timeline does not charge the commit-time payment a second time": true,
+        "the engine pays a card cost before any of its effects": true
       }
     },
     "tests/combat-playback-owner.test.mjs": {
@@ -7569,6 +7698,7 @@
         "option sources read fixed lists, file ids, a section and keys inside the entry": true,
         "an object source lists its keys but never a $ metadata key": true,
         "an any source joins the options of its members in order, once each": true,
+        "a section source on a folder section names that folder, so its files load first": true,
         "problems sit at a path, show under their parent, and a field fix clears them": true,
         "leaving a form drops refused typing but keeps a wrong stored value": true,
         "slots mark the control red and list messages on the line under the field": true,
@@ -7577,7 +7707,8 @@
         "number or token takes a number or a listed token and refuses anything else": true,
         "wording inserts a picked token at the cursor and previews it filled": true,
         "a checkbox writes true or false": true,
-        "the Cards status dropdown reads statuses.json and lists every status cards use": true
+        "the Cards status dropdown reads statuses.json and lists every status cards use": true,
+        "a sectionsWith source names every flagged section, so a new mechanics family counts": true
       }
     },
     "tests/content-editor-gate.test.mjs": {
@@ -7609,6 +7740,18 @@
         "a single load is shown": true
       }
     },
+    "tests/content-editor-map-parity.test.mjs": {
+      "category": "content",
+      "$note": "Every map field in contentEditor.json without the newer map options draws as it did before them.",
+      "on": true,
+      "tests": {
+        "the baseline covers every map field that uses none of the newer options": false,
+        "each plain map field draws the same tree as before the newer options": true
+      },
+      "reasons": {
+        "the baseline covers every map field that uses none of the newer options": "Off by owner rule: one smoke test per new file stays on."
+      }
+    },
     "tests/content-editor-mechanics.test.mjs": {
       "category": "content",
       "$note": "Score Studio's Mechanics sections: the feature field builders, the panels' pure helpers and the",
@@ -7629,7 +7772,8 @@
         "a list part draws one row per item and is never overwritten by a non-list": true,
         "drawing a rule with no steps leaves the rule unchanged": true,
         "a folder section source lists the ids of its open files in path order": true,
-        "the feature-id source lists the features of every family folder": true,
+        "the feature-id source lists every status, then the features of every family folder": true,
+        "the card-type source lists the card types the game defines": true,
         "a feature may need one from another family; its own unsaved edit counts once": true,
         "a quantity setting picks from the methods.json quantities, never its note": true,
         "every Mechanics family section is the template plus its own id, label and folder": true,
@@ -7667,6 +7811,90 @@
       "tests": {
         "a second task on the same path waits until the first has finished": true,
         "a failed task passes its error on and still lets the next task run": true
+      }
+    },
+    "tests/content-editor-save-policy.test.mjs": {
+      "category": "content",
+      "$note": "Score Studio's Saves section draws one line per old-run rule group from the policy file.",
+      "on": true,
+      "tests": {
+        "the Saves section edits the policy file the game reads, and the owner may write it": true,
+        "one line per rule group, named and explained by the policy file": true,
+        "each line offers the choice words and writes the picked choice to its group": true,
+        "a stored choice the file does not list is shown and flagged": true,
+        "the Saves check puts a policy mistake on its field in the file's own words": true
+      }
+    },
+    "tests/content-editor-save-steps.test.mjs": {
+      "category": "content",
+      "$note": "Score Studio's save steps: a saved-model edit, the step old saves need, and Write step.",
+      "on": true,
+      "tests": {
+        "a field renamed with the same type proposes renameField from old to new savedAt": false,
+        "a renamed pair the owner marks remove and add drops the old field and adds the new": false,
+        "an added field proposes addField at its savedAt with its default": false,
+        "a removed field proposes removeField at its savedAt": false,
+        "a moved savedAt on an inherited field proposes renameField": false,
+        "a label, hint or default change needs no step": false,
+        "a type change asks for a step with no ops, as a value map cannot be guessed": false,
+        "writing the step raises modelVersion, and writing again updates the same step": false,
+        "the Saves panel asks for a step, and Write step adds it and raises modelVersion": false,
+        "a written step changes only when Rewrite step is clicked, and is replaced whole": false,
+        "a changed status id is hand work, never a step op": false,
+        "a move into another object drops the old field and adds the new, never a rename": false,
+        "a field key renamed with the same savedAt needs a step with no ops": false,
+        "every op Write step writes passes the content build checks": true,
+        "an added default is a copy, never the model object itself": false,
+        "hand work stays in the Saves panel after Write step": false,
+        "a field removed from a path runs before the rename that moves into it": false,
+        "two fields that swap saved places are hand work, not a rename ring": false,
+        "undoing the edit offers Remove step, which puts the saved file back": false,
+        "renames chain on filled paths, and a fighter holding both loads with both moved": false,
+        "a step edited by hand is left alone by an unrelated edit and says so": false,
+        "a hand-edited step offers no Rewrite or Remove, only the edited-by-hand line": false,
+        "after Revert drops a written step, the same edit offers Write step again": false,
+        "with the JSON view open, a step Write step adds survives the next JSON edit": false,
+        "a savedAt that is not a path is hand work and never throws": false,
+        "the Saves panel shows one line on an error and the other panels still draw": false,
+        "a JSON edit never redraws the form; only a button click does": false,
+        "a written step whose scope was changed by hand counts as edited by hand": false,
+        "a step the edit moved past or undid holds Save until it is rewritten or removed": false,
+        "Write step never replaces a step already in the saved file": false,
+        "a step list holding a non-object never throws from the panel or the Save check": false,
+        "a pair choice reruns the section checks with the panels, not the panels alone": false
+      },
+      "reasons": {
+        "a field renamed with the same type proposes renameField from old to new savedAt": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a renamed pair the owner marks remove and add drops the old field and adds the new": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "an added field proposes addField at its savedAt with its default": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a removed field proposes removeField at its savedAt": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a moved savedAt on an inherited field proposes renameField": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a label, hint or default change needs no step": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a type change asks for a step with no ops, as a value map cannot be guessed": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "writing the step raises modelVersion, and writing again updates the same step": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "the Saves panel asks for a step, and Write step adds it and raises modelVersion": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a written step changes only when Rewrite step is clicked, and is replaced whole": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a changed status id is hand work, never a step op": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a move into another object drops the old field and adds the new, never a rename": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a field key renamed with the same savedAt needs a step with no ops": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "an added default is a copy, never the model object itself": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "hand work stays in the Saves panel after Write step": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a field removed from a path runs before the rename that moves into it": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "two fields that swap saved places are hand work, not a rename ring": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "undoing the edit offers Remove step, which puts the saved file back": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "renames chain on filled paths, and a fighter holding both loads with both moved": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a step edited by hand is left alone by an unrelated edit and says so": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a hand-edited step offers no Rewrite or Remove, only the edited-by-hand line": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "after Revert drops a written step, the same edit offers Write step again": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "with the JSON view open, a step Write step adds survives the next JSON edit": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a savedAt that is not a path is hand work and never throws": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "the Saves panel shows one line on an error and the other panels still draw": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a JSON edit never redraws the form; only a button click does": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a written step whose scope was changed by hand counts as edited by hand": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a step the edit moved past or undid holds Save until it is rewritten or removed": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "Write step never replaces a step already in the saved file": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a step list holding a non-object never throws from the panel or the Save check": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a pair choice reruns the section checks with the panels, not the panels alone": "Off for now at the owner's request; the catalog smoke test stays on."
       }
     },
     "tests/content-editor-save.test.mjs": {
@@ -7707,6 +7935,18 @@
         "the dry-run variable makes the ship script only list its edits": true
       }
     },
+    "tests/content-editor-status-sections.test.mjs": {
+      "category": "content",
+      "$note": "The Statuses and Keywords forms only write what the content build can project: a feature link",
+      "on": true,
+      "tests": {
+        "an edited unlinked status saves and projects with its new name and tooltip": true,
+        "an edited keyword saves and projects with its new tooltip, with no feature link": true,
+        "a status feature link is read-only, locked from JSON edits, and shows no Name": true,
+        "the link check passes every shipped status and flags a relink or a clashing prop": true,
+        "a linked status is offered only features with its part once templates merge": true
+      }
+    },
     "tests/content-editor-store.test.mjs": {
       "category": "content",
       "$note": "The Game content store: saves run one at a time and never lose an edit made while one is pending.",
@@ -7718,7 +7958,8 @@
         "overlapping loads of one file share one read, and an edit after it is kept": true,
         "a reload that finishes after an edit does not replace the edit": true,
         "Revert drops unsaved edits, but keeps one typed while the file was being read": true,
-        "a file that fails to parse stays unloaded, so the next Load reads it again": true
+        "a file that fails to parse stays unloaded, so the next Load reads it again": true,
+        "a folder lists its files on disk and its new ones once, as sorted paths": true
       }
     },
     "tests/content-editor-string-usage.test.mjs": {
@@ -7728,6 +7969,22 @@
       "tests": {
         "calls are read with their tokens; spreads and variables mark the call open": true,
         "the real source tree yields usage for ids in uiStrings.csv": true
+      }
+    },
+    "tests/content-editor-studio-words.test.mjs": {
+      "category": "content",
+      "$note": "The Studio words section: map fields that skip `$note`, draw nested groups and save one word.",
+      "on": true,
+      "tests": {
+        "skipKeys leaves $note out of the drawn words and keeps it when a word is saved": false,
+        "a nested group draws as a sub-map with its own note as the hint": false,
+        "editing one word saves the area byte for byte apart from that value": true,
+        "a fixed folder section offers neither Where used nor Delete for an area file": false
+      },
+      "reasons": {
+        "skipKeys leaves $note out of the drawn words and keeps it when a word is saved": "Off by owner rule: one smoke test per new file stays on.",
+        "a nested group draws as a sub-map with its own note as the hint": "Off by owner rule: one smoke test per new file stays on.",
+        "a fixed folder section offers neither Where used nor Delete for an area file": "Off by owner rule: one smoke test per new file stays on."
       }
     },
     "tests/content-editor-templates.test.mjs": {
@@ -11088,6 +11345,34 @@
         "deck and pile Mana faces share gear pricing with quotes, payments and resumes": true
       }
     },
+    "tests/feature-buildup.test.mjs": {
+      "category": "general",
+      "$note": "Build-up statuses and the resistances their bursts leave live in features/buildup/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the build-up members": true,
+        "every member fills its status row with no token left": false,
+        "each placeholder in the old homes resolves to a filled part": false,
+        "burst values reach the status rows the engine reads": false,
+        "resistance values reach the status rows the engine reads": false,
+        "a burst names the resistance status it leaves, and that status resists it": false,
+        "build-up statuses save their meter, not stacks": false,
+        "member rules read as plain sentences with no token or problem left": false,
+        "a status with no feature file is worded by its status row name": false,
+        "Score Studio has a Mechanics section for the family folder": false
+      },
+      "reasons": {
+        "every member fills its status row with no token left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "each placeholder in the old homes resolves to a filled part": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "burst values reach the status rows the engine reads": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "resistance values reach the status rows the engine reads": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "a burst names the resistance status it leaves, and that status resists it": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "build-up statuses save their meter, not stacks": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "member rules read as plain sentences with no token or problem left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "a status with no feature file is worded by its status row name": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Score Studio has a Mechanics section for the family folder": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on."
+      }
+    },
     "tests/feature-catalog.test.mjs": {
       "category": "general",
       "$note": "The feature catalog (content/source/features/) builds clean, fills its tokens, works out",
@@ -11114,12 +11399,45 @@
       "$note": "Class-buff statuses live in content/source/features/classBuffs/.",
       "on": true,
       "tests": {
-        "the family holds exactly the class-buff members": true,
+        "the family holds exactly the class-buff members": false,
         "every member fills its status row with no token left": true,
-        "one value feeds both its hook and its tooltip": true,
-        "member rules read as plain sentences with no token or problem left": true,
-        "switching a member off removes its status, and the shipped members are on": true,
-        "Score Studio has a Mechanics section for the family folder": true
+        "one value feeds both its hook and its tooltip": false,
+        "member rules read as plain sentences with no token or problem left": false,
+        "switching a member off removes its status, and the shipped members are on": false,
+        "Score Studio has a Mechanics section for the family folder": false
+      },
+      "reasons": {
+        "the family holds exactly the class-buff members": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "one value feeds both its hook and its tooltip": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "member rules read as plain sentences with no token or problem left": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "switching a member off removes its status, and the shipped members are on": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "Score Studio has a Mechanics section for the family folder": "owner 2026-11-29: fine-grained tests off for now; smoke kept"
+      }
+    },
+    "tests/feature-control.test.mjs": {
+      "category": "general",
+      "$note": "Control statuses live in content/source/features/control/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the control members": true,
+        "every member fills its status row with no token left": false,
+        "each placeholder in the old homes resolves to a filled part": false,
+        "Core element numbers come from the control feature values": false,
+        "Chill and Shock values reach the damage stages": false,
+        "Chill and Shock values reach the turn start": false,
+        "member rules read as plain sentences with no token or problem left": false,
+        "members fade by the shared decay amount, not a pinned loss": false,
+        "Score Studio has a Mechanics section for the family folder": false
+      },
+      "reasons": {
+        "every member fills its status row with no token left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "each placeholder in the old homes resolves to a filled part": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Core element numbers come from the control feature values": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Chill and Shock values reach the damage stages": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Chill and Shock values reach the turn start": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "member rules read as plain sentences with no token or problem left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "members fade by the shared decay amount, not a pinned loss": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Score Studio has a Mechanics section for the family folder": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on."
       }
     },
     "tests/feature-damage-over-time.test.mjs": {
@@ -11149,23 +11467,38 @@
     },
     "tests/feature-modifiers.test.mjs": {
       "category": "general",
-      "$note": "The modifier statuses live in content/source/features/modifiers/; their old homes hold",
+      "$note": "The modifier statuses live in content/source/features/modifiers/.",
       "on": true,
       "tests": {
         "every modifier feature fills its status row with no token left": true,
-        "Vulnerable feeds its row, its Core override and the Core multiplier from one value": true,
-        "Weak feeds the Core attack rating multiplier": true,
-        "a value placeholder keeps the keys around it in order": true,
-        "a value placeholder naming a missing value is refused": true,
-        "a portable feature keeps its JSON runtime rules": true,
-        "modifier rules read as plain sentences with quantity words": true,
-        "Core wording comes from a coreStatus part, and only a feature with one is reworded": true,
-        "Core wording fills its multiplier and loss from the run rules": true,
-        "Core wording in a fight follows the coreStatus parts": true,
-        "Precision loses the stacks its own feature value names, and play takes that many": true,
-        "the fading modifiers lose the run decay amount, and Precision its own loss": true,
-        "Persistent stacks stay through the turn-start loss of any status": true,
-        "the lifecycle wording names the run decay amount for a shared-clock status": true
+        "Vulnerable feeds its row, its Core override and the Core multiplier from one value": false,
+        "Weak feeds the Core attack rating multiplier": false,
+        "a value placeholder keeps the keys around it in order": false,
+        "a value placeholder naming a missing value is refused": false,
+        "a portable feature keeps its JSON runtime rules": false,
+        "modifier rules read as plain sentences with quantity words": false,
+        "Core wording comes from a coreStatus part, and only a feature with one is reworded": false,
+        "Core wording fills its multiplier and loss from the run rules": false,
+        "Core wording in a fight follows the coreStatus parts": false,
+        "Precision loses the stacks its own feature value names, and play takes that many": false,
+        "the fading modifiers lose the run decay amount, and Precision its own loss": false,
+        "Persistent stacks stay through the turn-start loss of any status": false,
+        "the lifecycle wording names the run decay amount for a shared-clock status": false
+      },
+      "reasons": {
+        "Vulnerable feeds its row, its Core override and the Core multiplier from one value": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "Weak feeds the Core attack rating multiplier": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "a value placeholder keeps the keys around it in order": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "a value placeholder naming a missing value is refused": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "a portable feature keeps its JSON runtime rules": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "modifier rules read as plain sentences with quantity words": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "Core wording comes from a coreStatus part, and only a feature with one is reworded": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "Core wording fills its multiplier and loss from the run rules": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "Core wording in a fight follows the coreStatus parts": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "Precision loses the stacks its own feature value names, and play takes that many": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "the fading modifiers lose the run decay amount, and Precision its own loss": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "Persistent stacks stay through the turn-start loss of any status": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "the lifecycle wording names the run decay amount for a shared-clock status": "owner 2026-11-29: fine-grained tests off for now; smoke kept"
       }
     },
     "tests/feature-modules.test.mjs": {
@@ -11188,6 +11521,20 @@
         "removal preserves release gallery, disclosure and readme-sync bytes exactly": true,
         "malformed markers are rejected before removal": true,
         "check requires a block directly after the title": true
+      }
+    },
+    "tests/feature-runner.test.mjs": {
+      "category": "general",
+      "$note": "The feature runner: rules alone rebuild a family, play matches, JSON-only rule edits matter.",
+      "on": true,
+      "tests": {
+        "${family}: its rules alone rebuild every status it defines": true,
+        "${family}: seeded fights play the same with the runner on and off": true,
+        "${family}: runs on its rules, and each status gets the fields its rules set": true,
+        "rule edit in JSON only: ${edit.name}": true,
+        "every compiling method writes one hook, condition or named field": false,
+        "condition steps make their rule hook conditional, joined under conditionAll": false,
+        "a family switched on with a hand-written runner field is a blocking mistake": false
       }
     },
     "tests/feature-switches.test.mjs": {
@@ -12466,7 +12813,7 @@
         "core class/hand/deck facts are source-owned and immutable per profile": true,
         "run pin includes the engine and canonical mechanic runtime while excluding unrelated source and docs": true,
         "actual Continue lands a failed saved-context load before presenting its error": true,
-        "saved Core2 context matches the previous two-pass load for current and historical pins": true
+        "saved Core2 context matches the two-pass load for a current pin and re-pins a historical one": true
       }
     },
     "tests/gameover-cause.test.mjs": {
@@ -15770,7 +16117,11 @@
         "consoleErrors ignores listed noise": true,
         "a missing element is a broken check in either group": true,
         "count rejects non-numeric bounds": true,
-        "sceneUrl: query targets index.html, a path is served as is": true
+        "sceneUrl: query targets index.html, a path is served as is": true,
+        "a spec includes shared JSON files": true,
+        "a spec include cycle is refused and names the cycle": true,
+        "a spec include outside the repository is refused": true,
+        "a fill reads its text from a textFile next to the spec": true
       }
     },
     "tests/quest-dialogue.test.mjs": {
@@ -17354,6 +17705,15 @@
         "a reader other than the load door never carries the upgrade list": true
       }
     },
+    "tests/save-fixtures.test.mjs": {
+      "category": "run",
+      "$note": "each formatted save fixture rebuilds its build's exact bytes.",
+      "on": true,
+      "tests": {
+        "every captured save rebuilds the exact bytes its build wrote": true,
+        "every captured save is its own formatted JSON file": true
+      }
+    },
     "tests/save-migration.test.mjs": {
       "category": "run",
       "$note": "every run schema a build ever wrote comes",
@@ -17414,6 +17774,27 @@
         "the archive index is re-read, not overwritten with a stale copy": true
       }
     },
+    "tests/save-repin-run.test.mjs": {
+      "category": "run",
+      "$note": "An old run moves onto today's game profile when it loads, unless it holds a saved fight,",
+      "on": false,
+      "tests": {
+        "a fight-free run on an older catalog profile loads on today's rules": true,
+        "a run with a saved fight finishes it on its own rules and re-pins on the next load": true,
+        "a custom-author run re-pins to today's values and keeps its own override": true,
+        "a run whose author no longer resolves keeps its own pin": true,
+        "a retired profile is still refused with its bytes kept": true,
+        "a newer-schema save on an old catalog profile is refused and kept, not re-pinned": true,
+        "a saved profile whose digest no longer matches is refused as before": true,
+        "a re-pinned run keeps the kit it was born with when the class loadout moved": true,
+        "a re-pin that cannot load keeps the run on its own pin, nothing archived": true,
+        "a save import with a run the re-pin cannot load is accepted on its own pin": true,
+        "a re-pinned run part-way up the map saves, reloads and plays its next node": true,
+        "a re-pinned run keeps the milestones it earned under an older cadence across reloads": true,
+        "a re-pin is refused when an unclaimed offer names a card today's profile dropped": true
+      },
+      "reason": "Off between updates at the owner's request."
+    },
     "tests/save-transfer-context.test.mjs": {
       "category": "run",
       "$note": "",
@@ -17436,6 +17817,32 @@
         "an export from an older epoch, or with no epoch, is refused with a stable code and the live saves stay untouched": true,
         "an export from the current epoch still imports": true,
         "the refusal has a player-facing string": true
+      }
+    },
+    "tests/save-upgrade-policy.test.mjs": {
+      "category": "run",
+      "$note": "The old-run policy (balance.saveUpgrades) picks which rule groups a moved run takes from today.",
+      "on": true,
+      "tests": {
+        "the shipped policy file has a sound shape and words for every line": true,
+        "a broken policy names each mistake by path": false,
+        "the default policy moves range onto today and keeps the run's progression": false,
+        "a group set to keep leaves the run its own copy while the run re-pins": false,
+        "today's progression that would break earned milestones keeps the run's own": false,
+        "today's level rewards that would change an earned character keep the run's own": true,
+        "today's level rewards move a run that has earned nothing they would change": false,
+        "a re-pin with no level-reward rules today keeps the run's snapshot and says so": false,
+        "an onLoad outside the choices refuses the re-pin instead of keeping quietly": false,
+        "with the master switch off no old run re-pins": true
+      },
+      "reasons": {
+        "a broken policy names each mistake by path": "Owner: only the core save re-pin tests run between updates.",
+        "the default policy moves range onto today and keeps the run's progression": "Owner: only the core save re-pin tests run between updates.",
+        "a group set to keep leaves the run its own copy while the run re-pins": "Owner: only the core save re-pin tests run between updates.",
+        "today's progression that would break earned milestones keeps the run's own": "Owner: only the core save re-pin tests run between updates.",
+        "today's level rewards move a run that has earned nothing they would change": "Owner: only the core save re-pin tests run between updates.",
+        "a re-pin with no level-reward rules today keeps the run's snapshot and says so": "Owner: only the core save re-pin tests run between updates.",
+        "an onLoad outside the choices refuses the re-pin instead of keeping quietly": "Owner: only the core save re-pin tests run between updates."
       }
     },
     "tests/save-wipe.test.mjs": {
@@ -17485,6 +17892,21 @@
         "import keeps only template card fields": true,
         "a stored file that fails the checks is held whole: none load, Save writes it back": true,
         "a numbered import name stays within the name limit": true
+      }
+    },
+    "tests/score-studio-control-binder.test.mjs": {
+      "category": "tooling",
+      "$note": "BindControls wires binding rows in order, with args, delegates, unbind and clear errors.",
+      "on": true,
+      "tests": {
+        "BindControls binds rows in order, passes args, and unbinds": true,
+        "BindControls delegates to the matching child inside its root": true,
+        "BindControls throws on an unknown action or a missing element": true,
+        "BindControls resolves an idPath through the module id table": true,
+        "BindControls reads a dotted idPath inside the id table": true,
+        "BindControls binds an idListPath row once per listed id, in order": true,
+        "BindControls binds a selectorAll row to every match, and throws when none match": true,
+        "BindControls checks an optional row that matches nothing for its action and event": true
       }
     },
     "tests/score-studio-deck-catalog.test.mjs": {
@@ -17593,6 +18015,18 @@
         "anchoring a short gallery never requests computed styles for Document": true
       }
     },
+    "tests/score-studio-no-literals.test.mjs": {
+      "category": "tooling",
+      "$note": "Literal ratchet: no Score Studio file may hold more literals than its allowlist max.",
+      "on": true,
+      "tests": {
+        "the scanner counts what its cases expect": true,
+        "every scanned file has an allowlist entry": true,
+        "no file holds more literals than its max": true,
+        "no max sits above its file count": true,
+        "every allowlist entry names a scanned file": true
+      }
+    },
     "tests/score-studio-rebalance-session.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -17683,7 +18117,9 @@
       "tests": {
         "the Score Studio module manifest names distinct files that exist": true,
         "every source contract has an id, a pattern, a reason and one bound": true,
-        "score studio source contract: ${contract.id}": true
+        "score studio source contract: ${contract.id}": true,
+        "every table contract names a file, its rows, a match, a field, a value and a reason": true,
+        "score studio table contract: ${contract.id}": true
       }
     },
     "tests/score-studio-studio-save.test.mjs": {
@@ -17705,6 +18141,16 @@
         "studio save: templates.json is saved in its own shape, kind and no savedAt": true
       }
     },
+    "tests/score-studio-text-source.test.mjs": {
+      "category": "tooling",
+      "$note": "StudioText reads Score Studio's words from the source studioSettings.json names: studioText",
+      "on": true,
+      "tests": {
+        "the shipped setting reads studioText, and the words match the studioText files": true,
+        "the uiStrings source reads the prefixed row, fills tokens and falls back to the key": true,
+        "a key with no uiStrings row keeps its studioText word, and so does an unknown source": true
+      }
+    },
     "tests/score-studio-ui-text.test.mjs": {
       "category": "tooling",
       "$note": "Score Studio's own words live in tools/score-studio/studioText/*.json: every key the page or",
@@ -17712,6 +18158,7 @@
       "tests": {
         "every Studio text key in index.html resolves to a string": true,
         "every StudioText key in the Studio code resolves to a string": true,
+        "every text key in the Studio UI tables resolves to a string": true,
         "every Studio text area and group carries a $note": true,
         "StudioText fills tokens and returns a missing key as written": true,
         "ApplyStudioText fills text, leading text, trailing text and attributes": true
@@ -18517,7 +18964,11 @@
       "on": true,
       "tests": {
         "stances.sameStanceDiscount on: Prepared cuts a spell's SP": true,
-        "stances.sameStanceDiscount off: Prepared spell pays full SP": true
+        "stances.sameStanceDiscount off: Prepared spell pays full SP": true,
+        "a manaAsWritten spell in Prepared still gets the SP cut and keeps its written MP": false
+      },
+      "reasons": {
+        "a manaAsWritten spell in Prepared still gets the SP cut and keeps its written MP": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/simple-combat-stance-flags.test.mjs": {
@@ -19556,6 +20007,34 @@
         "every suite in the registry opens with no problem": true,
         "the lane field offers exactly the lanes the runner knows": true,
         "the registry is in the canonical layout Save keeps": true
+      }
+    },
+    "tests/studio-cost-pins.test.mjs": {
+      "category": "general",
+      "$note": "An SP or MP typed into Studio's card editor is the price Studio shows and the game charges.",
+      "on": true,
+      "tests": {
+        "a saved MP edit on a formula-priced card validates and is charged as typed": true,
+        "a saved SP edit on a formula-priced card validates and is charged as typed": false,
+        "the live copy of a formula-priced card drops the projection's stamped costs": false,
+        "an SP edit on a graded card keeps the MP it showed, not its grade row MP": false,
+        "an MP 0 edit on a fixed spell is charged 0, not the spell Mana minimum": false,
+        "un-pinning a card puts back the shipped card's cost fields": false
+      },
+      "reasons": {
+        "an MP 0 edit on a fixed spell is charged 0, not the spell Mana minimum": "Temporarily off (owner, 2026-11-29)",
+        "un-pinning a card puts back the shipped card's cost fields": "Temporarily off (owner, 2026-11-29)",
+        "an SP edit on a graded card keeps the MP it showed, not its grade row MP": "Temporarily off (owner, 2026-11-29)",
+        "a saved SP edit on a formula-priced card validates and is charged as typed": "Temporarily off (owner, 2026-11-29)",
+        "the live copy of a formula-priced card drops the projection's stamped costs": "Temporarily off (owner, 2026-11-29)"
+      }
+    },
+    "tests/studio-x-cost-save.test.mjs": {
+      "category": "general",
+      "$note": "Studio's cost normalizer keeps an X card's X, so a Studio Save writes X back, not 0.",
+      "on": true,
+      "tests": {
+        "normalizing and saving each shipped X card keeps its cost X": true
       }
     },
     "tests/style-lint.test.mjs": {
@@ -21789,23 +22268,6 @@
         "assets follow scene directory and embedded exports remain portable": true,
         "snapping uses grid, canvas and sibling anchors within tolerance": true
       }
-    }
-  },
-  "tests/feature-modifiers.test.mjs": {
-    "category": "general",
-    "$note": "The modifier statuses live in content/source/features/modifiers/; their old homes hold",
-    "on": true,
-    "tests": {
-      "every modifier feature fills its status row with no token left": true,
-      "Vulnerable feeds its row, its Core override and the Core multiplier from one value": true,
-      "Weak feeds the Core attack rating multiplier": true,
-      "a value placeholder keeps the keys around it in order": true,
-      "a value placeholder naming a missing value is refused": true,
-      "a portable feature keeps its JSON runtime rules": true,
-      "modifier rules read as plain sentences with quantity words": true,
-      "Core wording comes from a coreStatus part, and only a feature with one is reworded": true,
-      "a turn-start loss in the wording is the loss the rule takes": true,
-      "Core wording in a fight follows the coreStatus parts": true
     }
   }
 }

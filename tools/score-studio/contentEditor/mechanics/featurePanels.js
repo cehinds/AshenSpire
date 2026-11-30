@@ -1,8 +1,14 @@
-// The panels under a Mechanics form: the rules in plain words, the mistakes, the filled engine
-// parts (Try it), and the New and Remove actions.
-import { RuleSentences } from '../../../../src/model/features/ruleText.js';
+// The panels under a Mechanics form: rules in plain words, mistakes, Try it and Saves.
+// The New and Remove actions sit below them.
+import { RuleSentences, StatusNames } from '../../../../src/model/features/ruleText.js';
+import { RunnerParts } from '../../../../src/model/features/featureRunner.js';
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
-import { Button, El, Option, TextInput } from '../dom.js';
+import {
+    Button,
+    El,
+    Option,
+    TextInput,
+} from '../dom.js';
 import { ContentStore } from '../contentStore.js';
 import { RegisterFeatureInputs } from './featureCatalogCheck.js';
 import {
@@ -11,15 +17,16 @@ import {
     FamilyFolders,
     FeatureMistakes,
     FilledPartLines,
+    FolderFile,
     NeededBy,
     NewFeatureFile,
     NewIdProblem,
 } from './featurePanelData.js';
+import { SavesPanel } from './savesPanel.js';
 
 const EMPTY_TEXT = '';
 const NEWLINE = '\n';
 const CREATE_FILE = true;
-const FOLDER_SEPARATOR = '/';
 
 function asText(value)
 {
@@ -41,6 +48,7 @@ export class FeaturePanels
         this.classes = section.ui.mechanics.classes;
         this.message = EMPTY_TEXT;
         this.host = null;
+        this.saves = new SavesPanel(this);
         RegisterFeatureInputs(this.config.id, () => this.Inputs());
     }
 
@@ -66,7 +74,7 @@ export class FeaturePanels
     async LoadFolder(folder)
     {
         const names = await this.store.api.ListFolder(folder);
-        const files = names.map((name) => `${folder}${FOLDER_SEPARATOR}${name}`);
+        const files = names.map((name) => FolderFile(folder, name));
         await Promise.all(files.map((file) => this.store.Load(file)));
     }
 
@@ -118,24 +126,50 @@ export class FeaturePanels
             this.RulesPanel(built, feature),
             this.MistakesPanel(built, feature),
             this.TryPanel(built, feature),
+            this.saves.Render(entry, feature),
             this.Actions(entry, feature),
         );
     }
 
-    Panel(titleKey, lines, hint = EMPTY_TEXT)
+    Panel(
+        titleKey,
+        lines,
+        hint = EMPTY_TEXT,
+    )
+    {
+        return this.PanelWith(
+            this.Words(titleKey),
+            lines,
+            hint,
+        );
+    }
+
+    PanelWith(
+        titleText,
+        lines,
+        hint = EMPTY_TEXT,
+    )
     {
         const title = El('div', {
             className: this.classes.panelTitle,
-            text: this.Words(titleKey),
+            text: titleText,
             title: hint,
         });
-        return El('div', { className: this.classes.panel }, [
-            title,
-            ...lines,
-        ]);
+        return El(
+            'div',
+            { className: this.classes.panel },
+            [
+                title,
+                ...lines,
+            ],
+        );
     }
 
-    Line(text, className = EMPTY_TEXT, title = EMPTY_TEXT)
+    Line(
+        text,
+        className = EMPTY_TEXT,
+        title = EMPTY_TEXT,
+    )
     {
         const classNames = [
             this.classes.panelLine,
@@ -148,22 +182,30 @@ export class FeaturePanels
         });
     }
 
-    // A label-left, value-right line, with the full value on hover.
-    ValueLine(label, value)
+    // A label-left, value-right line, with the full value (or `hover`) on hover.
+    ValueLine(
+        label,
+        value,
+        hover = asText(value),
+    )
     {
         const valueText = asText(value);
         const children = [
             El('span', { text: label }),
             El('span', { className: this.classes.lineValue, text: valueText }),
         ];
-        return El('div', { className: this.classes.panelLine, title: valueText }, children);
+        return El(
+            'div',
+            { className: this.classes.panelLine, title: hover },
+            children,
+        );
     }
 
     RulesPanel(built, feature)
     {
         const compiled = built.catalog?.features[feature.id] ?? feature;
         const sentences = built.catalog
-            ? RuleSentences(built.catalog, compiled)
+            ? RuleSentences(built.catalog, compiled, this.RowStatusNames(built.catalog))
             : [];
         const lines = sentences.length > 0
             ? sentences.map((sentence) => this.Line(sentence))
@@ -171,38 +213,67 @@ export class FeaturePanels
         return this.Panel('rulesTitle', lines);
     }
 
+    // Names for statuses that have a row but no feature file, keyed as features.json says.
+    RowStatusNames(catalog)
+    {
+        const statusRows = this.store.Root(this.config.featureFiles.statusRows);
+        return StatusNames(statusRows, catalog.parent.statusNames);
+    }
+
     MistakesPanel(built, feature)
     {
-        const mistakes = FeatureMistakes(built, feature, this.config.warningCodes);
+        const mistakes = FeatureMistakes(
+            built,
+            feature,
+            this.config.warningCodes,
+        );
         const shown = mistakes.map((mistake) =>
         {
             const text = mistake.path
                 ? this.Words('mistakeLine', mistake)
                 : mistake.text;
             return mistake.warning
-                ? this.Line(text, this.classes.warning, this.Words('warningTitle'))
+                ? this.Line(
+                    text,
+                    this.classes.warning,
+                    this.Words('warningTitle'),
+                )
                 : this.Line(text, this.classes.mistake);
         });
-        return this.Panel('mistakesTitle', shown.length > 0
-            ? shown
-            : [this.Line(this.Words('noMistakes'))]);
+        return this.Panel(
+            'mistakesTitle',
+            shown.length > 0
+                ? shown
+                : [this.Line(this.Words('noMistakes'))],
+        );
     }
 
     TryPanel(built, feature)
     {
-        const parts = built.catalog?.features[feature.id]?.parts ?? {};
+        const builtFeature = built.catalog?.features[feature.id];
+        const parts = builtFeature
+            ? RunnerParts(builtFeature, built.catalog)
+            : {};
         const lines = FilledPartLines(parts)
             .filter((line) => line.path)
             .map((line) => this.ValueLine(line.path, line.value));
-        return this.Panel('tryTitle', lines.length > 0
-            ? lines
-            : [this.Line(this.Words('noParts'))], this.Words('tryTitleHint'));
+        return this.Panel(
+            'tryTitle',
+            lines.length > 0
+                ? lines
+                : [this.Line(this.Words('noParts'))],
+            this.Words('tryTitleHint'),
+        );
     }
 
     Actions(entry, feature)
     {
-        const idInput = TextInput(EMPTY_TEXT, () =>
-        {}, { className: this.ui.classes.control });
+        const idInput = TextInput(
+            EMPTY_TEXT,
+            () =>
+            {},
+            { className: this.ui.classes.control },
+        );
         idInput.placeholder = this.Words('newId');
         idInput.title = this.Words('newIdTitle');
         const templateSelect = this.TemplateSelect();
@@ -224,7 +295,11 @@ export class FeaturePanels
             ),
             El('span', { className: this.classes.message, text: this.message }),
         ];
-        return El('div', { className: this.classes.actions }, children);
+        return El(
+            'div',
+            { className: this.classes.actions },
+            children,
+        );
     }
 
     TemplateSelect()
@@ -232,10 +307,14 @@ export class FeaturePanels
         const templates = this.store.Root(this.config.featureFiles.templates) || {};
         const names = Object.keys(templates).filter((name) => typeof templates[name] === 'object');
         const options = names.map((name) => Option(name, name));
-        const select = El('select', {
-            className: this.ui.classes.control,
-            title: this.Words('templateTitle'),
-        }, options);
+        const select = El(
+            'select',
+            {
+                className: this.ui.classes.control,
+                title: this.Words('templateTitle'),
+            },
+            options,
+        );
         return select;
     }
 
@@ -245,10 +324,39 @@ export class FeaturePanels
         this.Update();
     }
 
+    // Writes a new feature file through the create-only save; false when it was refused.
+    async CreateFile(file, value)
+    {
+        const json = JSON.stringify(
+            value,
+            null,
+            this.ui.sizes.jsonIndent,
+        );
+        try
+        {
+            await this.store.api.SaveFile(
+                file,
+                `${json}${NEWLINE}`,
+                EMPTY_TEXT,
+                CREATE_FILE,
+            );
+            return true;
+        }
+        catch (error)
+        {
+            this.Say(error.message);
+            return false;
+        }
+    }
+
     async New(featureId, templateName)
     {
         const existing = this.AllFeatures().map((feature) => feature?.id);
-        const problem = NewIdProblem(featureId, this.config.newIdPattern, existing);
+        const problem = NewIdProblem(
+            featureId,
+            this.config.newIdPattern,
+            existing,
+        );
         if (problem)
         {
             this.Say(this.Words(problem, { id: featureId }));
@@ -261,19 +369,8 @@ export class FeaturePanels
             templateName,
             templates: this.store.Root(this.config.featureFiles.templates) || {},
         });
-        const text = `${JSON.stringify(value, null, this.ui.sizes.jsonIndent)}${NEWLINE}`;
-        try
+        if (!await this.CreateFile(file, value))
         {
-            await this.store.api.SaveFile(
-                file,
-                text,
-                EMPTY_TEXT,
-                CREATE_FILE,
-            );
-        }
-        catch (error)
-        {
-            this.Say(error.message);
             return;
         }
         await this.section.Open();

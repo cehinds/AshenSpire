@@ -1,16 +1,38 @@
-// Option lists named in config: fixed options, ids or keys from a file, another section's ids,
-// keys inside the entry being edited, or `any` of these. Dropdowns and token lists read these.
-import { GetFieldValue } from '../fieldPaths.js';
+// Option lists named in config: fixed options, a file's ids or keys, or a section's ids.
+// A source may also read keys of the entry being edited, name every section with a flag,
+// or join several with `any`.
+import { FillTemplate } from '../../../../src/model/textTemplate.js';
+import { GetFieldValue, IsPathSet } from '../fieldPaths.js';
+import { LinkedCatalog } from './featureLinkCheck.js';
 
 const DEFAULT_KEY = 'id';
 // Keys such as $note describe a file; they are never options.
 const METADATA_PREFIX = '$';
 const ANY_KEY = 'any';
+const SECTIONS_WITH_KEY = 'sectionsWith';
 
 // An `any` source joins its member sources' options, in order.
 function isUnion(source)
 {
     return Array.isArray(source?.[ANY_KEY]);
+}
+
+// {"sectionsWith": key} stands for every section whose config sets `key`, so a new one counts.
+function expandSections(source, sections)
+{
+    const flag = source?.[SECTIONS_WITH_KEY];
+    if (!flag)
+    {
+        return source;
+    }
+    const flagged = (sections || []).filter((section) => section[flag]);
+    const { [SECTIONS_WITH_KEY]: unusedFlag, ...shared } = source;
+    return {
+        [ANY_KEY]: flagged.map((section) => ({
+            ...shared,
+            section: section.id,
+        })),
+    };
 }
 
 function namedSection(source, sections)
@@ -28,6 +50,8 @@ function sectionFileSource(source, sections)
             key: section.keyField || DEFAULT_KEY,
             prefix: source.prefix,
             suffix: source.suffix,
+            whereSet: source.whereSet,
+            filledFrom: source.filledFrom,
         };
     }
     if (!section?.file)
@@ -41,7 +65,37 @@ function sectionFileSource(source, sections)
         key: section.keyField || DEFAULT_KEY,
         prefix: source.prefix,
         suffix: source.suffix,
+        whereSet: source.whereSet,
+        filledFrom: source.filledFrom,
     };
+}
+
+// With {"filledFrom": flag} an item is read as the feature catalog fills it, templates merged.
+function filledItem(item, source, context)
+{
+    if (!source.filledFrom)
+    {
+        return item;
+    }
+    const catalog = LinkedCatalog({
+        store: context.store,
+        sections: context.sections,
+        section: { featureLinks: source.filledFrom },
+    });
+    const key = item?.[source.key || DEFAULT_KEY];
+    return catalog?.features[key] ?? item;
+}
+
+// {"whereSet": "parts.{part}"} keeps only items with that path set; {tokens} come from the
+// entry being edited, so a status row is offered only features that define its own part.
+function keptItems(container, source, context)
+{
+    if (!source.whereSet || !Array.isArray(container))
+    {
+        return container;
+    }
+    const path = FillTemplate(source.whereSet, context.entryValue || {});
+    return container.filter((item) => IsPathSet(filledItem(item, source, context), path));
 }
 
 function listOptions(container, key)
@@ -72,17 +126,18 @@ function withAffixes(options, source)
         .map((option) => `${start}${option}${end}`);
 }
 
-function fileOptions(source, store)
+function fileOptions(source, context)
 {
-    const root = store.Root(source.file);
-    const container = GetFieldValue(root, source.path || '');
+    const root = context.store.Root(source.file);
+    const container = keptItems(GetFieldValue(root, source.path || ''), source, context);
     return withAffixes(listOptions(container, source.key || DEFAULT_KEY), source);
 }
 
 // A folder section's ids come from its files the store already has open.
-function folderOptions(source, store)
+function folderOptions(source, context)
 {
-    const values = store.FolderValues?.(source.folder) || [];
+    const opened = context.store.FolderValues?.(source.folder) || [];
+    const values = keptItems(opened, source, context);
     return withAffixes(listOptions(values, source.key || DEFAULT_KEY), source);
 }
 
@@ -93,8 +148,9 @@ function entryOptions(source, entryValue)
 }
 
 // A `section` source reads that section's file the way its entry list does.
-export function ResolveSource(source, sections)
+export function ResolveSource(named, sections)
 {
+    const source = expandSections(named, sections);
     if (isUnion(source))
     {
         const members = source[ANY_KEY].map((member) => ResolveSource(member, sections));
@@ -108,8 +164,9 @@ export function ResolveSource(source, sections)
 }
 
 // The files a source needs loaded before its options can be read.
-export function SourceFiles(source, sections)
+export function SourceFiles(named, sections)
 {
+    const source = expandSections(named, sections);
     if (isUnion(source))
     {
         return source[ANY_KEY].flatMap((member) => SourceFiles(member, sections));
@@ -120,41 +177,61 @@ export function SourceFiles(source, sections)
         : [];
 }
 
-// True when the options depend on the entry being edited, so they cannot be cached.
+// The folders a source reads, such as a folder section's; their files load before use.
+export function SourceFolders(named, sections)
+{
+    const source = expandSections(named, sections);
+    if (isUnion(source))
+    {
+        return source[ANY_KEY].flatMap((member) => SourceFolders(member, sections));
+    }
+    const resolved = ResolveSource(source, sections);
+    return resolved?.folder
+        ? [resolved.folder]
+        : [];
+}
+
+// True when the options depend on the entry being edited, so they cannot be cached:
+// an entry source, or a source filtered by a path the entry fills.
 export function IsEntrySource(source)
 {
     if (isUnion(source))
     {
         return source[ANY_KEY].some(IsEntrySource);
     }
-    return source?.entry !== undefined;
+    return source?.entry !== undefined || Boolean(source?.whereSet);
 }
 
 // The option strings for a source; `entryValue` is the entry being edited.
-export function SourceOptions(source, context)
+export function SourceOptions(named, context)
 {
+    const source = expandSections(named, context.sections);
     if (isUnion(source))
     {
         const options = source[ANY_KEY].flatMap((member) => SourceOptions(member, context));
         return [...new Set(options)];
     }
-    const { store, sections, entryValue } = context;
+    const {
+        sections,
+        entryValue,
+    } = context;
     const resolved = ResolveSource(source, sections);
     if (!resolved)
     {
         return [];
     }
-    if (IsEntrySource(resolved))
+    // A whereSet source also depends on the entry, but it still reads its file or folder.
+    if (resolved.entry !== undefined)
     {
         return entryOptions(resolved, entryValue);
     }
     if (resolved.file)
     {
-        return fileOptions(resolved, store);
+        return fileOptions(resolved, context);
     }
     if (resolved.folder)
     {
-        return folderOptions(resolved, store);
+        return folderOptions(resolved, context);
     }
     return withAffixes(resolved.options || [], resolved);
 }

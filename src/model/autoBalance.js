@@ -6,6 +6,7 @@
 // convention naming, shortage generation, and optional surplus trimming.
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
 import { CountCardParts } from './cardLimits.js';
+import { StaminaCostOf, WriteStaminaCost } from './chargedCost.js';
 import { BaseFace, ScoreCard, CombatPower, RankOf, CardName } from './combatPower.js';
 import { GenerateCard, RankBand, RankMaxCp } from './cardGenerator.js';
 import { GenerateItem, ScoreGeneratedItem } from './itemGenerator.js';
@@ -99,7 +100,7 @@ export function HeadlessCardFace(def, scoring = shippedScoring) {
     rarity: def.rarity || 'common',
     camp,
     type: def.type || 'attack',
-    sp: Number(def.staminaCost ?? def.cost ?? 0) || 0,
+    sp: Number(StaminaCostOf(def) ?? 0) || 0,
     mp: Number(def.manaCost ?? 0) || 0,
     kw: [...(def.keywords || [])],
     tags,
@@ -192,9 +193,12 @@ function* tuneCardSearch(cardDef, { targetRarity, targetRank, aimMaxCp = true, a
 
   const base = clone(original);
   base.rarity = rarity;
-  if (Number.isInteger(fixedSp)) base.cost = base.staminaCost = fixedSp;
+  if (Number.isInteger(fixedSp))
+  {
+    WriteStaminaCost(base, fixedSp);
+  }
   if (Number.isInteger(fixedMp)) base.manaCost = fixedMp;
-  const origSp = Number(base.staminaCost ?? base.cost ?? 0) || 0;
+  const origSp = Number(StaminaCostOf(base) ?? 0) || 0;
   const origMp = Number(base.manaCost ?? 0) || 0;
   const isSpell = (base.damageSchool && base.damageSchool !== 'physical')
     || (base.tags || []).includes('camp:spell')
@@ -254,12 +258,17 @@ function* tuneCardSearch(cardDef, { targetRarity, targetRank, aimMaxCp = true, a
         // Visit every allowed cost pair before refining promising magnitudes.
         // A bounded sequential dense search otherwise spends its entire budget
         // on early MP/SP pairs and can falsely miss a simple later-cost fit.
-        const seen = new Map([...candidates, ...rejected].map(row => [`${row.card.staminaCost ?? row.card.cost}:${row.card.manaCost ?? 0}:${magnitude(row.card.effects[primIdx])}`, row]));
+        const seenKey = (row) =>
+        {
+          const value = magnitude(row.card.effects[primIdx]);
+          return `${StaminaCostOf(row.card)}:${row.card.manaCost ?? 0}:${value}`;
+        };
+        const seen = new Map([...candidates, ...rejected].map((row) => [seenKey(row), row]));
         function* sample(sp, mp, value) {
           const key = `${sp}:${mp}:${value}`;
           if (seen.has(key)) return seen.get(key);
           if (searched >= searchBudget) return;
-          const c = clone(base); c.cost = c.staminaCost = sp; c.manaCost = mp;
+          const c = WriteStaminaCost(clone(base), sp); c.manaCost = mp;
           setMagnitude(c.effects[primIdx], value);
           const row = yield* consider(c, Math.abs(sp - origSp) * 4 + Math.abs(mp - origMp) * 5 + Math.abs(value - origPrim) * .25);
           seen.set(key, row); return row;
@@ -275,12 +284,18 @@ function* tuneCardSearch(cardDef, { targetRarity, targetRank, aimMaxCp = true, a
         }
         const pairs = new Map();
         for (const row of candidates) {
-          const key = `${row.card.staminaCost ?? row.card.cost}:${row.card.manaCost ?? 0}`;
+          const key = `${StaminaCostOf(row.card)}:${row.card.manaCost ?? 0}`;
           if (!pairs.has(key) || row.penalty < pairs.get(key).penalty) pairs.set(key, row);
         }
         for (const row of [...pairs.values()].sort((a, b) => a.penalty - b.penalty).slice(0, 12)) {
           const center = magnitude(row.card.effects[primIdx]);
-          for (let value = Math.max(1, center - 4); value <= Math.min(cap, center + 4); value++) yield* sample(row.card.staminaCost ?? row.card.cost, row.card.manaCost ?? 0, value);
+          const rowSp = StaminaCostOf(row.card);
+          const rowMp = row.card.manaCost ?? 0;
+          const highest = Math.min(cap, center + 4);
+          for (let value = Math.max(1, center - 4); value <= highest; value++)
+          {
+            yield* sample(rowSp, rowMp, value);
+          }
         }
       } else {
         for (const sp of spRange) {
@@ -289,8 +304,7 @@ function* tuneCardSearch(cardDef, { targetRarity, targetRank, aimMaxCp = true, a
             const costDelta = Math.abs(sp - origSp) * 4 + Math.abs(mp - origMp) * 5;
             for (let v = 1; v <= cap; v += step) {
               const c = clone(base);
-              c.cost = sp;
-              c.staminaCost = sp;
+              WriteStaminaCost(c, sp);
               c.manaCost = mp;
               setMagnitude(c.effects[primIdx], v);
               yield* consider(c, costDelta + Math.abs(v - origPrim) * 0.25);
@@ -304,8 +318,7 @@ function* tuneCardSearch(cardDef, { targetRarity, targetRank, aimMaxCp = true, a
     for (const sp of spRange) {
       for (const mp of mpRange) {
         const c = clone(base);
-        c.cost = sp;
-        c.staminaCost = sp;
+        WriteStaminaCost(c, sp);
         c.manaCost = mp;
         yield* consider(c, Math.abs(sp - origSp) * 4 + Math.abs(mp - origMp) * 5);
       }

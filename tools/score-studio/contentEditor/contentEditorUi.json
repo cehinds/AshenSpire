@@ -88,6 +88,7 @@
   "newMapKey": "new",
   "suggestListPrefix": "ce-suggest-",
   "sectionParam": "contentSection",
+  "noteKey": "$note",
   "sizes": {
     "jsonIndent": 2,
     "maxTextRows": 24
@@ -100,14 +101,22 @@
       "notNumberOrToken": "Type a number or pick a value from the list.",
       "unknownToken": "{value} is not one of the values you can use here.",
       "unknownCheck": "There is no check called {name}.",
-    "suiteLaneUnknown": "Pick a lane: {lanes}.",
-    "suiteOffNeedsReason": "Say why this suite is off.",
-    "suiteOffItemNeedsReason": "Say why {name} is off.",
-    "suiteConfigNeedsPath": "Give the file or glob {name} reads.",
+      "suiteLaneUnknown": "Pick a lane: {lanes}.",
+      "suiteOffNeedsReason": "Say why this suite is off.",
+      "suiteOffItemNeedsReason": "Say why {name} is off.",
+      "suiteConfigNeedsPath": "Give the file or glob {name} reads.",
+      "suiteNeedsTemplateOrCheck": "Pick a template or a checker, not both.",
+      "suitePartNeedsTemplate": "Pick the template this part runs.",
+      "suiteTemplateUnknown": "There is no template called {name}.",
+      "suiteProbeUnknown": "There is no probe called {name}.",
+      "suiteExpectedNotJson": "Take the expected value from a json or derive probe, not {name}.",
+      "suiteOracleNeedsReason": "Say why Studio gives this expected value.",
       "insertToken": "+ Value",
       "insertTokenTitle": "Put a value in the text where the cursor is",
       "previewLabel": "Shows as: ",
       "saveHeld": "Not saved. Fix the red fields first ({count} left).",
+      "linkBroken": "The content build would stop on this link: {error}",
+      "linkWrongStatus": "{id} links {feature}, but that feature makes the status {statusId}.",
       "messageJoiner": " ",
       "listJoiner": ", "
     },
@@ -161,6 +170,8 @@
     "fixedKey": "ce-fixed-key",
     "rows": "ce-rows",
     "row": "ce-row",
+    "mapGroup": "ce-map-group",
+    "mapNote": "ce-map-note",
     "add": "s-btn s-btn-sm ce-add",
     "remove": "s-btn s-btn-sm ce-remove",
     "invalid": "is-invalid",
@@ -216,7 +227,86 @@
       "mistake": "ce-feature-mistake",
       "warning": "ce-feature-warning",
       "actions": "ce-feature-actions",
-      "message": "ce-feature-message"
+      "message": "ce-feature-message",
+      "savesRow": "ce-feature-saves-row"
+    },
+    "saves": {
+      "$note": "Words of the Saves panel under a Mechanics form: the model version, the steps old saves take, and the notice when an edit needs a new step.",
+      "opKey": "op",
+      "problemPath": "migrations",
+      "notices": {
+        "needed": "write",
+        "stale": "rewrite",
+        "undone": "removeStep"
+      },
+      "actions": {
+        "write": {
+          "step": "Write",
+          "message": "needsStep",
+          "button": "writeButton",
+          "title": "writeButtonTitle",
+          "done": "written"
+        },
+        "rewrite": {
+          "step": "Write",
+          "message": "needsStep",
+          "button": "rewriteButton",
+          "title": "rewriteButtonTitle",
+          "done": "rewritten"
+        },
+        "removeStep": {
+          "step": "Remove",
+          "message": "stepUndone",
+          "button": "removeStepButton",
+          "title": "removeStepButtonTitle",
+          "done": "removed"
+        }
+      },
+      "text": {
+        "title": "Saves",
+        "titleHint": "How old saves reach this feature's saved model. Changing a saved field needs a step.",
+        "version": "Model version",
+        "stepLabel": "Step {from} to {to}",
+        "stepValue": "{scope}, ops: {count}",
+        "noSteps": "No steps yet.",
+        "noOps": "No ops.",
+        "opJoiner": "; ",
+        "needsStep": "Old saves need a step for this change.",
+        "pairLabel": "{from} to {to}",
+        "pairTitle": "One field went and one of the same type came: rename it, or drop the old and add the new.",
+        "writeButton": "Write step",
+        "writeButtonTitle": "Add the step old saves take to this model and raise the model version. Save writes it.",
+        "written": "Wrote step {from} to {to}. Save to keep it.",
+        "handEdited": "This step was edited by hand. Edit it in JSON, or delete it to write a new one.",
+        "rewriteButton": "Rewrite step",
+        "rewriteButtonTitle": "Replace this step with the one this edit needs.",
+        "rewritten": "Rewrote step {from} to {to}. Save to keep it.",
+        "failed": "Saves could not be read: {message}",
+        "stepUndone": "The edit was undone. This step is no longer needed.",
+        "removeStepButton": "Remove step",
+        "removeStepButtonTitle": "Take the step out and put the model version back. Save writes it.",
+        "removed": "Removed step {from} to {to}.",
+        "staleStep": "The save step no longer matches this edit. Rewrite or remove it before saving."
+      },
+      "choices": {
+        "rename": "Rename",
+        "replace": "Remove and add"
+      },
+      "ops": {
+        "addField": "Add {path} as {default}",
+        "renameField": "Move {from} to {to}",
+        "removeField": "Drop {path}",
+        "mapValue": "Map {path}"
+      },
+      "handWork": {
+        "valueMap": "{field}: type or minimum changed. Old values may need a value map.",
+        "noPath": "{field} has no savedAt. Write its step by hand.",
+        "noDefault": "{field} has no default. Give it one.",
+        "saveKey": "{field}: its save key changed. Status ids are save keys; old saves keep the old id. Change it back or migrate by hand.",
+        "renameCycle": "{field}: fields swap saved places. Write its step by hand.",
+        "badPath": "{field}: savedAt is not a path. Give it one.",
+        "valueReset": "{field}: moved to another object. Old values reset to the default unless you add a step by hand."
+      }
     }
   }
 }

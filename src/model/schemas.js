@@ -544,7 +544,7 @@ export const REGISTRY_TYPES = Object.freeze([
   'attributes',
   'creationModes',
   'cards',
-  // HUD resource bars as data (content/resources.js). A registry, not a balance
+  // HUD resource bars as data (content/source/balanceHudBars.json). A registry, not a balance
   // sub-object, because a bar is an entry with an id — and because that is what
   // makes "add a row, a bar appears" the same act as adding any other content.
   'resources',
@@ -907,6 +907,8 @@ export const SCHEMAS = Object.freeze({
     rarity: en(...CARD_RARITIES),
     cost: costNode,
     manaCost: opt(int),
+    // true: the engine charges manaCost as written (no base Mana minimum, no spell cost rules).
+    manaAsWritten: opt(bool),
     staminaCost: opt(int),
     // The Weight Class's dodge cost prices this card, not its authored cost
     // (mechanics.json dodgeStaminaCost; framework importer.js isPureDodge).

@@ -39,12 +39,14 @@
       },
       "featurePanels": true,
       "fieldChecks": [
-        "featureCatalog"
+        "featureCatalog",
+        "featureSaveStep"
       ],
       "featureFiles": {
         "parent": "content/source/features/features.json",
         "templates": "content/source/features/templates.json",
-        "methods": "content/source/features/methods.json"
+        "methods": "content/source/features/methods.json",
+        "statusRows": "content/source/statuses.json"
       },
       "featuresFolder": "content/source/features",
       "warningCodes": [
@@ -276,12 +278,10 @@
         ]
       },
       {
-        "path": "staminaCost",
-        "label": "SP Cost",
-        "type": "number",
-        "alsoWrites": [
-          "cost"
-        ]
+        "chargedCost": {
+          "file": "content/source/balanceCardCharge.json"
+        },
+        "type": "number"
       },
       {
         "path": "manaCost",
@@ -638,6 +638,461 @@
         "hint": "Leave empty for every enemy.",
         "omitEmpty": true
       }
+    ],
+    "combatDamageType": [
+      {
+        "path": "magicShare",
+        "label": "Magic share",
+        "type": "number",
+        "hint": "Share of a hit that is magic. 0 is all physical, 1 all magic."
+      },
+      {
+        "path": "physical",
+        "label": "Physical",
+        "type": "boolean",
+        "hint": "Armour cuts this damage type."
+      },
+      {
+        "path": "tag",
+        "label": "Tag",
+        "type": "text",
+        "hint": "The damage tag cards and weapons carry."
+      }
+    ],
+    "combatSchool": [
+      {
+        "path": "magicShare",
+        "label": "Magic share",
+        "type": "number",
+        "hint": "Share of the school's damage that is magic. 0 makes it physical."
+      },
+      {
+        "path": "magicType",
+        "label": "Magic type",
+        "type": "select",
+        "from": {
+          "file": "content/source/balanceCombatRules.json",
+          "path": "damageTypes"
+        },
+        "hint": "The damage type the magic part deals."
+      },
+      {
+        "path": "physicalType",
+        "label": "Physical type",
+        "type": "select",
+        "from": {
+          "file": "content/source/balanceCombatRules.json",
+          "path": "damageTypes"
+        },
+        "omitEmpty": true,
+        "hint": "The damage type the physical part deals. Blank: the card's own."
+      }
+    ],
+    "combatSettings": [
+      {
+        "path": "magicSplit.meleeSpell",
+        "label": "Melee spell magic share",
+        "type": "number",
+        "hint": "Magic share of a melee spell's own damage. The rest is physical."
+      },
+      {
+        "path": "magicSplit.technique",
+        "label": "Technique magic share",
+        "type": "number",
+        "hint": "Magic share of a martial technique's own damage. The rest is physical."
+      },
+      {
+        "path": "armor.scale",
+        "label": "Armour scale",
+        "type": "number",
+        "hint": "Armour is read against this many points."
+      },
+      {
+        "path": "armor.cap",
+        "label": "Armour cap",
+        "type": "number",
+        "hint": "Most of a hit armour can cut, as a share of 1."
+      },
+      {
+        "path": "resistanceCap",
+        "label": "Resistance cap",
+        "type": "number",
+        "hint": "Most of a hit a resistance can cut, as a share of 1."
+      },
+      {
+        "path": "vulnerabilityCap",
+        "label": "Vulnerability cap",
+        "type": "number",
+        "hint": "Largest damage multiplier a vulnerability can reach."
+      },
+      {
+        "path": "impact.family",
+        "label": "Impact by family",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "hint": "Impact a weapon of each family deals per point of weight."
+      },
+      {
+        "path": "impact.grip",
+        "label": "Impact by grip",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "hint": "Impact multiplier for each grip."
+      },
+      {
+        "path": "impact.delivery",
+        "label": "Impact by delivery",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "hint": "Impact multiplier for a physical or magical hit."
+      },
+      {
+        "path": "impact.minimum",
+        "label": "Least impact",
+        "type": "number",
+        "hint": "Least impact a hit that lands deals."
+      },
+      {
+        "path": "impact.protectionTurns",
+        "label": "Impact protection turns",
+        "type": "number",
+        "hint": "Turns of impact protection."
+      },
+      {
+        "path": "dodge.stamina",
+        "label": "Dodge stamina",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "hint": "Stamina a dodge costs in each armour weight class."
+      },
+      {
+        "path": "dodge.actions",
+        "label": "Dodge actions",
+        "type": "number",
+        "hint": "Actions a dodge costs."
+      },
+      {
+        "path": "dodge.charges",
+        "label": "Dodge charges",
+        "type": "number",
+        "hint": "Dodge charges a fighter holds."
+      },
+      {
+        "path": "dodge.usesPerTurn",
+        "label": "Dodges per turn",
+        "type": "number",
+        "hint": "Most dodges a fighter can use in one turn."
+      },
+      {
+        "path": "recovery.staminaPerTurn",
+        "label": "Stamina per turn",
+        "type": "number",
+        "hint": "Stamina recovered at the start of each turn."
+      },
+      {
+        "path": "recovery.manaPerTurn",
+        "label": "Mana per turn",
+        "type": "number",
+        "hint": "Mana recovered at the start of each turn."
+      },
+      {
+        "path": "triggers.maxEvents",
+        "label": "Trigger events",
+        "type": "number",
+        "hint": "Most trigger events one action may queue."
+      },
+      {
+        "path": "triggers.maxDepth",
+        "label": "Trigger depth",
+        "type": "number",
+        "hint": "Deepest a trigger may nest inside another."
+      },
+      {
+        "path": "triggers.limitPerAction",
+        "label": "Trigger limit per action",
+        "type": "number",
+        "hint": "Most times one trigger may fire in one action."
+      },
+      {
+        "path": "triggers.chance",
+        "label": "Trigger chance",
+        "type": "number",
+        "hint": "Default chance a trigger fires, as a share of 1."
+      },
+      {
+        "path": "stacking.cap",
+        "label": "Stack cap",
+        "type": "number",
+        "hint": "Most stacks one status can hold."
+      }
+    ],
+    "hudReferenceMax": [
+      {
+        "path": "hp",
+        "label": "HP",
+        "type": "number",
+        "hint": "HP that fills the whole bar."
+      },
+      {
+        "path": "mana",
+        "label": "Mana",
+        "type": "number",
+        "hint": "Mana that fills the whole bar."
+      },
+      {
+        "path": "stamina",
+        "label": "Stamina",
+        "type": "number",
+        "hint": "Stamina that fills the whole bar."
+      }
+    ],
+    "hudBarRow": [
+      {
+        "path": "name",
+        "label": "Name",
+        "type": "text",
+        "hint": "The label the player reads."
+      },
+      {
+        "path": "glyph",
+        "label": "Glyph",
+        "type": "text",
+        "hint": "The mark shown when the bar is too short for words."
+      },
+      {
+        "path": "tint",
+        "label": "Tint",
+        "type": "text",
+        "hint": "The fill colour, a hex or a var()."
+      },
+      {
+        "path": "weight",
+        "label": "Weight",
+        "type": "select",
+        "options": [
+          "normal",
+          "skinny"
+        ],
+        "hint": "skinny draws a thin bar."
+      },
+      {
+        "path": "order",
+        "label": "Order",
+        "type": "number",
+        "hint": "Top-to-bottom place on its surface. Lower is higher."
+      },
+      {
+        "path": "surfaces",
+        "label": "Surfaces",
+        "type": "list",
+        "itemType": "select",
+        "from": {
+          "options": [
+            "main",
+            "model"
+          ]
+        },
+        "hint": "main: the top HUD. model: under the character models."
+      }
+    ],
+    "suite.studioCostsMatchFight": [],
+    "studioSettings.text": [
+      {
+        "path": "source",
+        "label": "Words from",
+        "type": "select",
+        "options": [
+          "studioText",
+          "uiStrings"
+        ]
+      },
+      {
+        "path": "uiStringsPrefix",
+        "label": "uiStrings id prefix",
+        "type": "text"
+      },
+      {
+        "path": "uiStringsForm",
+        "label": "uiStrings form",
+        "type": "select",
+        "options": [
+          "short",
+          "full",
+          "tip"
+        ]
+      }
+    ],
+    "studioSettings.timing": [
+      {
+        "path": "toastVisibleMs",
+        "label": "Toast time (ms)",
+        "type": "number"
+      },
+      {
+        "path": "draftSaveDelayMs",
+        "label": "Draft delay (ms)",
+        "type": "number"
+      },
+      {
+        "path": "textEditBurstMs",
+        "label": "Edit burst (ms)",
+        "type": "number"
+      },
+      {
+        "path": "generatePaintDelayMs",
+        "label": "Generator paint delay (ms)",
+        "type": "number"
+      }
+    ],
+    "studioSettings.history": [
+      {
+        "path": "undoDepth",
+        "label": "Undo depth",
+        "type": "number"
+      }
+    ],
+    "studioSettings.limits": [
+      {
+        "path": "sandboxLogLines",
+        "label": "Sandbox log lines",
+        "type": "number"
+      },
+      {
+        "path": "assetGalleryItems",
+        "label": "Art assets listed",
+        "type": "number"
+      },
+      {
+        "path": "rankShiftRows",
+        "label": "Rank shifts listed",
+        "type": "number"
+      },
+      {
+        "path": "pinnedNames",
+        "label": "Pinned names listed",
+        "type": "number"
+      },
+      {
+        "path": "diffPreviewLines",
+        "label": "Diff preview lines",
+        "type": "number"
+      },
+      {
+        "path": "generatorSampleNames",
+        "label": "Generator sample names",
+        "type": "number"
+      }
+    ],
+    "studioSettings.sandbox": [
+      {
+        "path": "seed",
+        "label": "Sandbox seed",
+        "type": "number"
+      }
+    ],
+    "studioSettings.generator": [
+      {
+        "path": "fitStepLimit",
+        "label": "Fit step limit",
+        "type": "number"
+      },
+      {
+        "path": "fitProbeStep",
+        "label": "Fit probe step",
+        "type": "number"
+      },
+      {
+        "path": "minPrimaryAmount",
+        "label": "Smallest main amount",
+        "type": "number"
+      }
+    ],
+    "studioSettings.override": [
+      {
+        "path": "rank.round",
+        "label": "Round rank",
+        "type": "boolean"
+      },
+      {
+        "path": "rank.min",
+        "label": "Lowest rank",
+        "type": "number",
+        "blankIs": null
+      },
+      {
+        "path": "cp.round",
+        "label": "Round CP",
+        "type": "boolean"
+      },
+      {
+        "path": "cp.min",
+        "label": "Lowest CP",
+        "type": "number",
+        "blankIs": null
+      }
+    ],
+
+    "staminaOrbRing": [
+      {
+        "path": "radius",
+        "label": "Radius",
+        "type": "number",
+        "hint": "Radius of the mana gem ring, in percent of the orb."
+      },
+      {
+        "path": "gemSize",
+        "label": "Gem size",
+        "type": "number",
+        "hint": "Largest mana gem. Gems shrink when many must fit."
+      },
+      {
+        "path": "rotation",
+        "label": "Rotation",
+        "type": "number",
+        "hint": "Degrees the first gem turns clockwise from the top."
+      }
+    ],
+    "staminaOrbLayer": [
+      {
+        "path": "visible",
+        "label": "Visible",
+        "type": "boolean",
+        "hint": "Off hides this layer."
+      },
+      {
+        "path": "size",
+        "label": "Size",
+        "type": "number",
+        "hint": "Size in percent of the layer's base size."
+      },
+      {
+        "path": "x",
+        "label": "X",
+        "type": "number",
+        "hint": "Sideways offset in percent of the orb. Positive is right."
+      },
+      {
+        "path": "y",
+        "label": "Y",
+        "type": "number",
+        "hint": "Up-down offset in percent of the orb. Positive is down."
+      },
+      {
+        "path": "opacity",
+        "label": "Opacity",
+        "type": "number",
+        "hint": "Opacity, 0 to 100."
+      },
+      {
+        "path": "hue",
+        "label": "Hue",
+        "type": "number",
+        "hint": "Hue turn in degrees."
+      }
     ]
   },
   "sections": [
@@ -938,6 +1393,85 @@
       ]
     },
     {
+      "id": "statuses",
+      "extends": "arrayFile",
+      "label": "Statuses",
+      "file": "content/source/statuses.json",
+      "listValue": "{part}",
+      "listDetail": "{tooltip}",
+      "fields": [
+        {
+          "path": "name",
+          "label": "Name",
+          "type": "text",
+          "omitEmpty": true,
+          "hiddenWhen": "$feature"
+        },
+        {
+          "path": "tooltip",
+          "label": "Tooltip",
+          "type": "text",
+          "multiline": true,
+          "omitEmpty": true,
+          "hiddenWhen": "$feature"
+        },
+        {
+          "path": "$feature",
+          "label": "Feature",
+          "type": "select",
+          "from": {
+            "sectionsWith": "featurePanels",
+            "whereSet": "parts.{part}",
+            "filledFrom": "featurePanels"
+          },
+          "hint": "The mechanics feature this status comes from. The link is engine content, so it is shown but not edited here.",
+          "shownWhen": "$feature",
+          "readOnly": true
+        },
+        {
+          "path": "part",
+          "label": "Feature part",
+          "type": "select",
+          "hint": "Which part of the feature this row is.",
+          "options": [
+            "status"
+          ],
+          "shownWhen": "$feature",
+          "readOnly": true
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$feature",
+        "part"
+      ],
+      "fieldChecks": [
+        "featureLinks"
+      ],
+      "featureLinks": "featurePanels"
+    },
+    {
+      "id": "keywords",
+      "extends": "arrayFile",
+      "label": "Keywords",
+      "file": "content/source/keywords.json",
+      "listDetail": "{tooltip}",
+      "fields": [
+        {
+          "path": "name",
+          "label": "Name",
+          "type": "text"
+        },
+        {
+          "path": "tooltip",
+          "label": "Tooltip",
+          "type": "text",
+          "multiline": true
+        }
+      ],
+      "fixedEntries": true
+    },
+    {
       "id": "mapRules",
       "label": "Map rules",
       "file": "games/ashenspire/packs/core/routes.json",
@@ -1224,6 +1758,52 @@
       ]
     },
     {
+      "id": "cardCharge",
+      "label": "Card costs",
+      "file": "content/source/balanceCardCharge.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Card costs"
+        }
+      ],
+      "fields": [
+        {
+          "path": "chargedCostField.sp",
+          "label": "Game charges",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
+          "path": "fallbackCostField",
+          "label": "If missing, charges",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
+          "path": "actionCostField",
+          "label": "Action price field",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
+          "path": "costFields",
+          "label": "Cost fields",
+          "type": "map",
+          "valueType": "text"
+        }
+      ]
+    },
+    {
       "id": "mechanicsDefense",
       "extends": "mechanicsFolder",
       "label": "Mechanics: Defense",
@@ -1242,6 +1822,18 @@
       "folder": "content/source/features/damageOverTime"
     },
     {
+      "id": "mechanicsControl",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Control",
+      "folder": "content/source/features/control"
+    },
+    {
+      "id": "mechanicsBuildup",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Build-up",
+      "folder": "content/source/features/buildup"
+    },
+    {
       "id": "mechanicsClassBuffs",
       "extends": "mechanicsFolder",
       "label": "Mechanics: Class buffs",
@@ -1253,6 +1845,53 @@
       "label": "Wording",
       "file": "content/source/uiStrings.csv",
       "config": "wording.json"
+    },
+    {
+      "id": "studioSettings",
+      "label": "Studio settings",
+      "file": "tools/score-studio/studio/config/studioSettings.json",
+      "entries": [
+        {
+          "path": "text",
+          "label": "Text source",
+          "fieldSet": "studioSettings.text"
+        },
+        {
+          "path": "timing",
+          "label": "Timing",
+          "fieldSet": "studioSettings.timing"
+        },
+        {
+          "path": "history",
+          "label": "Undo",
+          "fieldSet": "studioSettings.history"
+        },
+        {
+          "path": "limits",
+          "label": "List limits",
+          "fieldSet": "studioSettings.limits"
+        },
+        {
+          "path": "sandbox",
+          "label": "Sandbox",
+          "fieldSet": "studioSettings.sandbox"
+        },
+        {
+          "path": "generator",
+          "label": "Pool generator",
+          "fieldSet": "studioSettings.generator"
+        },
+        {
+          "path": "overrides.card",
+          "label": "Card override",
+          "fieldSet": "studioSettings.override"
+        },
+        {
+          "path": "overrides.item",
+          "label": "Item override",
+          "fieldSet": "studioSettings.override"
+        }
+      ]
     },
     {
       "id": "tests",
@@ -1439,6 +2078,299 @@
           "valueType": "text",
           "hint": "Checked item name to the reason it is off."
         }
+      ]
+    },
+    {
+      "id": "studioWords",
+      "label": "Studio words",
+      "folder": "tools/score-studio/studioText",
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "",
+          "label": "Words",
+          "type": "map",
+          "valueType": "wording",
+          "groupType": "map",
+          "fixedKeys": true,
+          "skipKeys": [
+            "$note"
+          ],
+          "noteKey": "$note",
+          "preview": false,
+          "hint": "Score Studio's own words. Keep each {token} as it is."
+        }
+      ]
+    },
+    {
+      "id": "saves",
+      "label": "Saves",
+      "file": "content/source/balanceSaveUpgrades.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Old runs on load"
+        }
+      ],
+      "fixedEntries": true,
+      "fieldChecks": [
+        "saveUpgrades"
+      ],
+      "fields": [
+        {
+          "path": "repinOldRuns",
+          "label": "Update old runs",
+          "type": "boolean",
+          "default": true,
+          "hint": "On: a saved run with no fight in progress moves onto today's game when it loads. Off: every run keeps the rules it was saved with."
+        },
+        {
+          "path": "ruleGroups",
+          "label": "Rule groups",
+          "type": "choiceLines",
+          "from": {
+            "entry": "choices"
+          },
+          "optionWords": "choices",
+          "valueKey": "onLoad",
+          "labelKey": "label",
+          "hintKey": "hint",
+          "hint": "For each group, whether a moved run takes today's rules or keeps its own. Hover a line for what it covers."
+        }
+      ]
+    },
+    {
+      "id": "combatRules",
+      "label": "Combat rules",
+      "file": "content/source/balanceCombatRules.json",
+      "entries": [
+        {
+          "each": "damageTypes",
+          "fieldSet": "combatDamageType"
+        },
+        {
+          "each": "schools",
+          "keyPrefix": "school: ",
+          "fieldSet": "combatSchool"
+        },
+        {
+          "path": "",
+          "label": "Settings",
+          "fieldSet": "combatSettings"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "listValue": "{magicShare}"
+    },
+    {
+      "id": "recoveryRules",
+      "label": "Recovery",
+      "file": "content/source/balanceRecovery.json",
+      "entries": [
+        {
+          "path": "defaults",
+          "label": "Recovery"
+        }
+      ],
+      "fixedEntries": true,
+      "fields": [
+        {
+          "path": "hp.afterCombat",
+          "label": "HP after combat",
+          "type": "number",
+          "hint": "Percent of max HP restored when a fight is won."
+        },
+        {
+          "path": "hp.atRest",
+          "label": "HP at rest",
+          "type": "number",
+          "hint": "Percent of max HP restored at every Rest, on top of the place."
+        },
+        {
+          "path": "stamina.afterCombat",
+          "label": "Stamina after combat",
+          "type": "number",
+          "hint": "Percent of max Stamina restored when a fight is won."
+        },
+        {
+          "path": "stamina.atRest",
+          "label": "Stamina at rest",
+          "type": "number",
+          "hint": "Percent of max Stamina restored at every Rest, on top of the place."
+        },
+        {
+          "path": "mana.afterCombat",
+          "label": "Mana after combat",
+          "type": "number",
+          "hint": "Percent of max Mana restored when a fight is won."
+        },
+        {
+          "path": "mana.atRest",
+          "label": "Mana at rest",
+          "type": "number",
+          "hint": "Percent of max Mana restored at every Rest, on top of the place."
+        }
+      ]
+    },
+    {
+      "id": "hudBars",
+      "label": "HUD bars",
+      "file": "content/source/balanceHudBars.json",
+      "keyField": "id",
+      "labelField": "name",
+      "entries": [
+        {
+          "path": "referenceMax",
+          "label": "Reference max",
+          "fieldSet": "hudReferenceMax"
+        },
+        {
+          "each": "rows",
+          "fieldSet": "hudBarRow"
+        }
+      ],
+      "fixedEntries": true,
+      "listValue": "{order}"
+    },
+    {
+      "id": "handRules",
+      "label": "Hand rules",
+      "file": "content/source/balanceHandRules.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Hand rules"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "drawMode",
+          "label": "Draw mode",
+          "type": "select",
+          "options": [
+            "fill",
+            "fixed"
+          ],
+          "hint": "fill: draw up to the hand size. fixed: draw the Draw / turn row."
+        },
+        {
+          "path": "reshuffle",
+          "label": "Reshuffle when empty",
+          "type": "boolean",
+          "hint": "Shuffle the discard pile into the draw pile when it runs out."
+        },
+        {
+          "path": "overflow",
+          "label": "Over hand size",
+          "type": "select",
+          "options": [
+            "keep",
+            "discard"
+          ],
+          "hint": "keep: cards stay and block draws. discard: extra cards go at turn end."
+        },
+        {
+          "path": "retain",
+          "label": "Keep unplayed cards",
+          "type": "boolean",
+          "hint": "On: every unplayed card stays. Off: only Retain cards stay."
+        },
+        {
+          "path": "shuffleHand",
+          "label": "Shuffle hand back",
+          "type": "boolean",
+          "hint": "At turn end, unplayed cards go back into the draw pile. Off: they are discarded."
+        },
+        {
+          "path": "promptDiscard",
+          "label": "Offer discards",
+          "type": "boolean",
+          "hint": "While cards are kept, pause at turn end to discard some."
+        },
+        {
+          "path": "discardLimit",
+          "label": "Discard limit",
+          "type": "number",
+          "hint": "Most cards the player may discard by choice at turn end."
+        },
+        {
+          "path": "replaceDiscards",
+          "label": "Replace discards",
+          "type": "boolean",
+          "hint": "Chosen discards add to the next fixed draw."
+        }
+      ]
+    },
+    {
+      "id": "classLevelBonus",
+      "label": "Class level bonus",
+      "file": "content/source/balanceClassLevelBonus.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Class level bonus"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "fromLevel",
+          "label": "First level",
+          "type": "number",
+          "hint": "First level with a class bonus. Every odd level after it has one too."
+        },
+        {
+          "path": "amount",
+          "label": "Points",
+          "type": "number",
+          "hint": "Points the class attribute gains at each bonus level."
+        },
+        {
+          "path": "attributeByClass",
+          "label": "Attribute by class",
+          "type": "map",
+          "valueType": "select",
+          "fixedKeys": true,
+          "from": {
+            "file": "content/source/attributes.json",
+            "path": ""
+          },
+          "hint": "The attribute each class raises."
+        }
+      ]
+    },
+    {
+      "id": "staminaOrb",
+      "label": "Stamina orb",
+      "file": "content/source/balanceStaminaOrb.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Orb",
+          "fieldSet": "staminaOrbRing"
+        },
+        {
+          "each": "layers",
+          "keyPrefix": "layer: ",
+          "fieldSet": "staminaOrbLayer"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
       ]
     }
   ]

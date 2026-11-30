@@ -221,7 +221,7 @@ const SWEEP_CONTENT = [40, 56, 72, 78, 84, 88];
 // above the domain to prove the ceiling clamps rather than overflows". They
 // were above the domain when the domain was the derived population (94ish) and
 // they are BELOW IT NOW: E9 / #254 made the hp domain a REFERENCE of 500
-// (src/content/resources.js HUD_REFERENCE_MAX), and A3's premise — "at max 160,
+// (content/source/balanceHudBars.json referenceMax), and A3's premise — "at max 160,
 // above the derived domain" — silently became false. The check went red while
 // nothing about the screen was wrong.
 //
@@ -805,7 +805,7 @@ async function judgePercentageAuthority(b, href, [w, h]) {
 // Restores both files in a finally, and prints the diff it made either way.
 async function runFalsifier(href) {
   const RES_MODEL = resolve(TREE, 'src/model/resources.js');
-  const RES_DATA = resolve(TREE, 'src/content/resources.js');
+  const RES_DATA = resolve(TREE, 'content/source/balanceHudBars.json');
   const before = { model: readFileSync(RES_MODEL, 'utf8'), data: readFileSync(RES_DATA, 'utf8') };
   const READER = `  energy: Object.freeze({
     read: (view, entity) => {
@@ -816,7 +816,7 @@ async function runFalsifier(href) {
     domain: () => 5,
   }),
 `;
-  const ROW = `  {
+  const ROW = {
     id: 'energy',
     name: 'ENERGY',
     glyph: '◆',
@@ -825,14 +825,15 @@ async function runFalsifier(href) {
     order: 50,
     surfaces: ['main'],
     source: 'energy',
-  },
-`;
+  };
   let b = null;
   try {
     writeFileSync(RES_MODEL, before.model.replace('export const RESOURCE_SOURCES = Object.freeze({\n', `export const RESOURCE_SOURCES = Object.freeze({\n${READER}`));
-    writeFileSync(RES_DATA, before.data.replace('export const resources = [\n', `export const resources = [\n${ROW}`));
+    const table = JSON.parse(before.data);
+    table.rows.unshift(ROW);
+    writeFileSync(RES_DATA, `${JSON.stringify(table, null, 2)}\n`);
     console.log('\n  FALSIFIER — added 1 reader (engine) + 1 row (data). ZERO UI files touched.');
-    console.log(`    edited: ${['src/model/resources.js', 'src/content/resources.js'].join(', ')}`);
+    console.log(`    edited: ${['src/model/resources.js', 'content/source/balanceHudBars.json'].join(', ')}`);
     const built = spawn(process.execPath, [resolve(TREE, 'tools/launch.mjs'), '--build-only'], { cwd: TREE, stdio: 'ignore' });
     await new Promise((res, rej) => { built.on('exit', (c) => (c === 0 ? res() : rej(new Error(`build failed (${c})`)))); built.on('error', rej); });
     b = await open();
@@ -1011,7 +1012,7 @@ async function runSelftest(href) {
       READ the standing run uses. NOTHING in this block is handed to judge() as a fixture.
 NOT PASSED: the plants are judged at 320x640 only, on the reaver, one seed, Text size M — an arm proven
       able to fire, not proven to fire at every shape. A4 is planted through the STYLESHEET door; a
-      long resource NAME through the content door (content/resources.js) would reach the same clause
+      long resource NAME through the content door (balanceHudBars.json) would reach the same clause
       by a second road and is not planted here.
       AND ONE ARM IS NOT PLANTED AT ALL: A7 holds DOWNSTREAM negative controls (a built object
       handed to the judging function, below the render). It runs only under --shots. It is

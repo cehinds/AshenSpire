@@ -43,6 +43,11 @@ export function cardManaCategory(registries, def, policy = cardManaPolicy) {
 }
 
 export function applyBaseManaPolicy(registries, def, policy = cardManaPolicy) {
+  // A card authored with manaAsWritten is charged its manaCost exactly (a Studio price pin).
+  if (def.manaAsWritten === true)
+  {
+    return def;
+  }
   if (policy.respectDisabledMana && registries.gameProfile?.foundation?.mode === 'configured'
     && !registries.gameProfile.modules.resources?.include?.includes('mp')) return def;
   if (!cardManaCategory(registries, def, policy) || (def.manaCost || 0) >= policy.minimumMana) return def;

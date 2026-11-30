@@ -4,7 +4,7 @@
 // health bar and the size of that bar should scale depending on the max total.
 // much like elden ring's hud".
 //
-// THE SHAPE, and it is Law 0's: a resource bar is a ROW (src/content/resources.js)
+// THE SHAPE, and it is Law 0's: a resource bar is a ROW (content/source/balanceHudBars.json)
 // plus a READER (the closed set below). The renderer (ui/components/resbars.js)
 // knows nothing about health, poise, stamina or mana — it draws whatever the
 // rows say, in the order the rows say, at the length the max says. Adding a bar
