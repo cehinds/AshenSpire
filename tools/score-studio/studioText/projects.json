@@ -54,7 +54,8 @@
     "importFailed": "Could not import the project: {message}",
     "storageFailed": "Project storage failed: {message}",
     "switchFailed": "Could not open the project: {message}",
-    "saveFailed": "Project not saved; staying in {name}."
+    "saveFailed": "Project not saved; staying in {name}.",
+    "notReady": "Projects are still loading. Try Save again in a moment."
   },
   "error": {
     "$note": "Why a project file or store call is refused.",
@@ -67,5 +68,16 @@
     "notFound": "No project named {id}.",
     "readOnly": "Projects can only be written by a local server started with --editor-write.",
     "httpStatus": "The project server answered {status}."
+  },
+  "recovered": {
+    "$note": "The project made from the workspace when the open project could not be read.",
+    "name": "Recovered project",
+    "heading": "A project could not be opened",
+    "message": "Project {id} could not be read. Your workspace was kept as {name}."
+  },
+  "noticeDialog": {
+    "$note": "The notice dialog that tells the owner about a failure.",
+    "heading": "Project",
+    "ok": "OK"
   }
 }

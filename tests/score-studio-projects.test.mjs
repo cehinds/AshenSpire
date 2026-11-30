@@ -44,6 +44,7 @@ const jsonType = 'application/json';
 const forbidden = 403;
 const fixedTime = '2026-11-30T12:00:00.000Z';
 const secondSuffix = 2;
+const lineBreakPattern = /\r?\n/;
 
 function withTempRoot(run)
 {
@@ -332,4 +333,38 @@ test('with --editor-write the file backend saves, lists and reads a project', as
         assert.equal(escaped.json.ok, false);
         assert.deepEqual(readdirSync(join(root, ProjectDirectory)), [`${created.id}.json`]);
     });
+});
+
+test('the endpoint takes a project over 1 MiB, up to the project cap', async () =>
+{
+    await withServer({ editorWrite: true }, async ({ port }) =>
+    {
+        const fetchJson = fetchJsonFor(port);
+        const record = BuildProjectRecord({
+            id: 'large',
+            name: 'Large',
+            snapshot: {
+                ...fixture.snapshot,
+                padding: 'x'.repeat(fixture.largeBytes),
+            },
+        });
+        const reply = await fetchJson(ProjectEndpoint, {
+            method: postMethod,
+            headers: { 'Content-Type': jsonType },
+            body: JSON.stringify({ project: record }),
+        });
+        assert.equal(reply.json.ok, true);
+    });
+});
+
+test('projects live outside content/source, in a git-ignored folder', () =>
+{
+    assert.equal(ProjectDirectory.startsWith('content/'), false);
+    const ignored = readFileSync(new URL('../.gitignore', import.meta.url), 'utf8');
+    const lines = ignored.split(lineBreakPattern);
+    assert.ok(lines.includes(`${ProjectDirectory}/`));
+    const desktop = JSON.parse(
+        readFileSync(new URL('../desktop/studio/studioDesktop.json', import.meta.url), 'utf8'),
+    );
+    assert.ok(desktop.workspace.ignore.includes(`${ProjectDirectory}/`));
 });

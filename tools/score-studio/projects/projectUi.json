@@ -28,7 +28,8 @@
     "create": "create",
     "cancel": "cancel",
     "save": "save",
-    "discard": "discard"
+    "discard": "discard",
+    "ok": "ok"
   },
   "dataKey": "projectId",
   "importAccept": ".json,application/json",
@@ -57,5 +58,14 @@
     "button": "button"
   },
   "nameMaxLength": 80,
-  "autocomplete": "off"
+  "autocomplete": "off",
+  "hiddenClass": "hidden",
+  "gameWriteButtonIds": [
+    "btn-export-repo",
+    "btn-save-art",
+    "btn-revert",
+    "btn-rebal-save-repo",
+    "btn-decks-save-repo"
+  ],
+  "$note_gameWriteButtonIds": "The buttons that write the game's files; hidden in any project but the default (the same ones studio/boot.json hides online)."
 }

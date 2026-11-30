@@ -35,6 +35,7 @@ function makeSession(overrides = {})
         reloads: 0,
         toasts: [],
         savedGame: 0,
+        frozen: 0,
     };
     const page = { snapshot: fixture.snapshot };
     const storage = fakeStorage();
@@ -54,7 +55,6 @@ function makeSession(overrides = {})
             calls.savedGame += 1;
             return { result: 'saved' };
         },
-        discardPendingDraft: () => {},
         revision: () => 'rev',
         emptySnapshot: () => ({
             ...fixture.snapshot,
@@ -62,7 +62,9 @@ function makeSession(overrides = {})
         }),
         confirmSwitch: async () => SwitchChoice.Cancel,
         toast: (text) => calls.toasts.push(text),
+        notify: async (text) => calls.toasts.push(text),
         reload: () => { calls.reloads += 1; },
+        discardPendingDraft: () => { calls.frozen += 1; },
         download: () => {},
         now: () => '2026-11-30T12:00:00.000Z',
         ...overrides,
@@ -141,4 +143,60 @@ test('Save in a project other than the default never writes the game files', asy
     assert.equal(reopened.calls.savedGame, 0);
     await reopened.session.ExportToGame();
     assert.equal(reopened.calls.savedGame, 1);
+});
+
+test('an active project that cannot be read is recovered, never replaced by the default', async () =>
+{
+    const { session, storage, calls } = makeSession();
+    storage.setItem('ashenspire:scoreStudioProject:v1', 'gone-project');
+    const result = await session.Init();
+    assert.equal(result.recoveredFrom, 'gone-project');
+    assert.equal(session.IsDefault(), false);
+    assert.equal(session.Name, 'Recovered project');
+    assert.equal(storage.getItem('ashenspire:scoreStudioProject:v1'), 'gone-project');
+    await session.Save();
+    assert.equal(calls.savedGame, 0);
+});
+
+test('a failed switch write restores the keys, keeps autosave and tells the owner', async () =>
+{
+    const { session, storage, calls } = makeSession();
+    await session.Init();
+    storage.setItem(draftKey, 'old draft');
+    const realSet = storage.setItem;
+    storage.setItem = (key, value) =>
+    {
+        if (key === 'ashenspire:scoreStudioProject:v1')
+        {
+            throw new Error('quota');
+        }
+        realSet(key, value);
+    };
+    const switched = await session.CreateProject({
+        name: 'Big',
+        template: 'empty',
+    });
+    assert.equal(switched, false);
+    assert.equal(calls.frozen, 0);
+    assert.equal(calls.reloads, 0);
+    assert.equal(storage.getItem(draftKey), 'old draft');
+    assert.ok(calls.toasts.some((text) => text.includes('quota')));
+});
+
+test('a project past the size cap is refused before anything is written', async () =>
+{
+    const { session, storage, calls } = makeSession({
+        emptySnapshot: () => ({
+            ...fixture.snapshot,
+            padding: 'x'.repeat(fixture.oversizeBytes),
+        }),
+    });
+    await session.Init();
+    storage.setItem(draftKey, 'old draft');
+    assert.equal(await session.CreateProject({
+        name: 'Huge',
+        template: 'empty',
+    }), false);
+    assert.equal(storage.getItem(draftKey), 'old draft');
+    assert.equal(calls.frozen, 0);
 });

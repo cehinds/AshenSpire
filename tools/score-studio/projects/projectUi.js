@@ -1,7 +1,10 @@
 // The project dialogs (New, Load, Unsaved) and the project label in the title bar.
 // Confirmations are modals; the session decides, this file only asks and shows.
 import uiTable from './projectUi.json' with { type: 'json' };
-import { ProjectTemplate } from './projectFormat.js';
+import {
+    ProjectMaxBytes,
+    ProjectTemplate,
+} from './projectFormat.js';
 import { SwitchChoice } from './projectSession.js';
 import { StudioText } from '../studioText.js';
 
@@ -284,16 +287,37 @@ function renderUnsavedDialog(name)
     ]);
 }
 
+function renderNoticeDialog(message)
+{
+    return renderDialog([
+        renderHeading(text('noticeDialog.heading')),
+        render({
+            tag: tags.p,
+            className: classes.note,
+            textContent: message,
+        }),
+        renderActions([
+            renderButton({
+                label: text('noticeDialog.ok'),
+                value: values.ok,
+                primary: true,
+            }),
+        ]),
+    ]);
+}
+
 export class ProjectUi
 {
     #session;
     #toast;
+    #isLocalServer;
     #refreshTimer = null;
 
-    constructor({ session, toast })
+    constructor({ session, toast, isLocalServer })
     {
         this.#session = session;
         this.#toast = toast;
+        this.#isLocalServer = isLocalServer;
     }
 
     /** The question before a switch drops unsaved changes: Save, Discard or Cancel. */
@@ -301,6 +325,12 @@ export class ProjectUi
     {
         const { value } = await showDialog(renderUnsavedDialog(name));
         return choiceChoices[value] ?? SwitchChoice.Cancel;
+    }
+
+    /** A modal that tells the owner something went wrong; resolves when it is closed. */
+    async Notify(message)
+    {
+        await showDialog(renderNoticeDialog(message));
     }
 
     async OpenNew()
@@ -369,10 +399,21 @@ export class ProjectUi
             : '');
         label.title = `${state} ${note}`;
         label.classList.toggle(classes.labelDirty, unsaved);
+        this.#paintGameWriteButtons();
         const exportItem = document.getElementById(ids.exportToGameItem);
         if (exportItem)
         {
             exportItem.hidden = this.#session.IsDefault();
+        }
+    }
+
+    // Buttons that write the game's files make no sense inside another project.
+    #paintGameWriteButtons()
+    {
+        const hides = !this.#session.IsDefault() || !this.#isLocalServer;
+        for (const id of uiTable.gameWriteButtonIds)
+        {
+            document.getElementById(id)?.classList.toggle(uiTable.hiddenClass, hides);
         }
     }
 
@@ -435,6 +476,11 @@ export class ProjectUi
             return;
         }
         this.#closeLoadDialog(input);
+        if (file.size > ProjectMaxBytes)
+        {
+            await this.Notify(text('toast.importFailed', { message: text('error.tooLarge') }));
+            return;
+        }
         let rawText = '';
         try
         {

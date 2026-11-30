@@ -27,6 +27,7 @@ const MOVED_BUTTON_CLASSES = Object.freeze([
 ]);
 const LINK_TARGET = '_blank';
 const LINK_REL = 'noopener noreferrer';
+const NOT_READY_TEXT = 'projects.toast.notReady';
 const ARIA_KEY_SHORTCUTS = 'aria-keyshortcuts';
 const ElementTag = Object.freeze({
     div: 'div',
@@ -284,13 +285,16 @@ export function SaveGameFiles()
     });
 }
 
-/** File > Save and Ctrl+S: the open project's Save, or the game's files before a project opens. */
+/** File > Save and Ctrl+S: the open project's Save; refused until the project has opened. */
 export function SaveStudioFiles()
 {
     const session = StudioUi.projectSession;
-    return session
-        ? session.Save()
-        : SaveGameFiles();
+    if (!session)
+    {
+        Toast(StudioText(NOT_READY_TEXT));
+        return null;
+    }
+    return session.Save();
 }
 
 /** Fills the menu bar, then the gallery controls, then hides the old toolbar the menus replace. */
