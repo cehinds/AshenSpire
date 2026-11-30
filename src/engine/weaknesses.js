@@ -1,12 +1,14 @@
 // Enemy weaknesses at run time (owner, 2026-10-31; SPEC 5.3). Headless. The authored rows live on the enemy
 // entity (`weaknesses`, model/enemyWeaknessRules.js); this module classifies a hit and answers what it triggers.
 import { canonicalDamageType, componentPartsOf, magicShareOf, schoolOf, splitDamageTypesOf } from '../model/combatRatings.js';
-import { combatRules as damageTypeRules } from '../content/combatRules.js';
+import { balance } from '../content/balance.js';
 import { weaknessAmount, WEAKNESS_ELEMENTS, WEAKNESS_PHYSICAL, WEAKNESS_STATUS_EFFECTS } from '../model/enemyWeaknessRules.js';
 import { fixCoreEnabled } from '../model/fixCoreMechanics.js';
 import { FightMagicShare } from '../model/elementIdentityRules.js';
 import { proposalContext } from './proposalStatusRuntime.js';
 import { proposalRuleEnabled } from '../model/proposalStatusRules.js';
+
+const damageTypeRules = balance.combatRules;
 
 /** Weaknesses belong to Core combat (SPEC 5.3): a legacy or expanded fight neither carries nor applies them. */
 export const weaknessesActive = ctx => fixCoreEnabled(ctx);

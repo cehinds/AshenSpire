@@ -106,7 +106,7 @@ import { stampPlayerPoiseMax } from '../src/model/state.js';
 import { attributeCardModels } from '../src/model/creationBrief.js';
 import { resourceBarPlan, resourceDomains } from '../src/model/resources.js';
 import { reallocateFlaskCharges } from '../src/model/gracerefill.js';
-import { HUD_REFERENCE_MAX } from '../src/content/resources.js';
+import { balance as contentBalance } from '../src/content/balance.js';
 import { executeRunEffects, useRunChargeFlask } from '../src/engine/actions.js';
 import {
     createLocationVisit,
@@ -333,6 +333,8 @@ import {
     actPlate,
 } from '../src/ui/uiContent.js';
 import { withWeaponRack } from './withWeaponRack.mjs';
+
+const HUD_REFERENCE_MAX = contentBalance.hudBars.referenceMax;
 
 // ---------------------------------------------------------------------------
 // Test-only content (registered alongside the real bundle; never shipped)

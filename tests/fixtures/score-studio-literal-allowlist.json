@@ -73,13 +73,13 @@
       "max": 0
     },
     "tools/score-studio/studio/addFeatureList.js": {
-      "max": 58
+      "max": 57
     },
     "tools/score-studio/studio/artBanner.js": {
-      "max": 3
+      "max": 2
     },
     "tools/score-studio/studio/artLayerEdits.js": {
-      "max": 25
+      "max": 15
     },
     "tools/score-studio/studio/artLayers.js": {
       "max": 73
@@ -91,7 +91,7 @@
       "max": 14
     },
     "tools/score-studio/studio/cardCommands.js": {
-      "max": 10
+      "max": 9
     },
     "tools/score-studio/studio/cardEdit.js": {
       "max": 6
@@ -100,13 +100,13 @@
       "max": 38
     },
     "tools/score-studio/studio/cardFeatureEdits.js": {
-      "max": 28
+      "max": 11
     },
     "tools/score-studio/studio/cardGallery.js": {
-      "max": 77
+      "max": 71
     },
     "tools/score-studio/studio/cardInspectorEdits.js": {
-      "max": 29
+      "max": 8
     },
     "tools/score-studio/studio/cardJsonDialog.js": {
       "max": 75
@@ -121,10 +121,10 @@
       "max": 42
     },
     "tools/score-studio/studio/contextFields.js": {
-      "max": 51
+      "max": 48
     },
     "tools/score-studio/studio/draft.js": {
-      "max": 4
+      "max": 2
     },
     "tools/score-studio/studio/draftRestore.js": {
       "max": 9
@@ -133,19 +133,19 @@
       "max": 51
     },
     "tools/score-studio/studio/featureText.js": {
-      "max": 92
+      "max": 90
     },
     "tools/score-studio/studio/filterPanel.js": {
-      "max": 5
+      "max": 2
     },
     "tools/score-studio/studio/galleryControls.js": {
-      "max": 22
+      "max": 21
     },
     "tools/score-studio/studio/galleryView.js": {
-      "max": 32
+      "max": 26
     },
     "tools/score-studio/studio/history.js": {
-      "max": 13
+      "max": 10
     },
     "tools/score-studio/studio/inspector.js": {
       "max": 131
@@ -154,10 +154,10 @@
       "max": 103
     },
     "tools/score-studio/studio/inspectorSheet.js": {
-      "max": 9
+      "max": 7
     },
     "tools/score-studio/studio/itemEdits.js": {
-      "max": 31
+      "max": 9
     },
     "tools/score-studio/studio/itemInspector.js": {
       "max": 93
@@ -165,17 +165,26 @@
     "tools/score-studio/studio/itemsGallery.js": {
       "max": 54
     },
+    "tools/score-studio/studio/kit/controlBinder.js": {
+      "max": 8
+    },
+    "tools/score-studio/studio/kit/dom.js": {
+      "max": 21
+    },
+    "tools/score-studio/studio/kit/studioConfig.js": {
+      "max": 10
+    },
     "tools/score-studio/studio/loadingUi.js": {
       "max": 24
     },
     "tools/score-studio/studio/menuBuilder.js": {
-      "max": 15
+      "max": 9
     },
     "tools/score-studio/studio/menus.js": {
-      "max": 29
+      "max": 19
     },
     "tools/score-studio/studio/nameSetsUi.js": {
-      "max": 58
+      "max": 43
     },
     "tools/score-studio/studio/naming.js": {
       "max": 13
@@ -187,7 +196,7 @@
       "max": 0
     },
     "tools/score-studio/studio/poolGenerator.js": {
-      "max": 61
+      "max": 58
     },
     "tools/score-studio/studio/rebalancePreview.js": {
       "max": 21
@@ -196,7 +205,7 @@
       "max": 93
     },
     "tools/score-studio/studio/sandboxControls.js": {
-      "max": 22
+      "max": 14
     },
     "tools/score-studio/studio/scoreBreakdown.js": {
       "max": 158
@@ -211,10 +220,10 @@
       "max": 30
     },
     "tools/score-studio/studio/sections.js": {
-      "max": 2
+      "max": 0
     },
     "tools/score-studio/studio/shortcuts.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/studioCore.js": {
       "max": 19
@@ -229,7 +238,7 @@
       "max": 19
     },
     "tools/score-studio/studio/studioUis.js": {
-      "max": 20
+      "max": 17
     },
     "tools/score-studio/studio/tagWeightRows.js": {
       "max": 58
@@ -241,7 +250,7 @@
       "max": 1
     },
     "tools/score-studio/studio/views.js": {
-      "max": 3
+      "max": 1
     },
     "tools/score-studio/studio/weightRow.js": {
       "max": 40
@@ -259,10 +268,10 @@
       "max": 18
     },
     "tools/score-studio/studio/weightsPanel.js": {
-      "max": 24
+      "max": 22
     },
     "tools/score-studio/studio/workspaceTabs.js": {
-      "max": 25
+      "max": 19
     }
   }
 }

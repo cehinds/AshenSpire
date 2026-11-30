@@ -6,11 +6,13 @@ import { createRegistries } from '../src/model/registries.js';
 import { createCombat, dispatch, previewIntent } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
-import { combatRules } from '../src/content/combatRules.js';
+import { balance } from '../src/content/balance.js';
 
 import { armCombatCounter, counterCoverageMatches } from '../src/engine/combatMatchups.js';
 import { botControlAction } from '../tools/simbot.mjs';
 import { payAshenBlight, chooseAshenBlightFeat } from '../src/engine/ashenBlight.js';
+
+const combatRules = balance.combatRules;
 
 function fixture({ version = 1, cardIds = ['guardCounter', 'sweepingBlow'], enemyCount = 2 } = {}) {
   const registries = createRegistries({ ...contentBundle, enemies: contentBundle.enemies.map(enemy => enemy.id === 'wanderingSoldier'
