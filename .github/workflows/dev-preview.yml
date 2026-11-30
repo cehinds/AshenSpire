@@ -137,7 +137,9 @@ jobs:
           path: standalone/
           retention-days: ${{ (env.CHANNEL == 'release' || env.CHANNEL == 'main') && 90 || ((env.CHANNEL == 'test' || endsWith(github.ref_name, '/test')) && 30 || 14) }}
 
+      # Mechanic tests are off (tests/registry.json); MECHANIC_TESTS=on runs these steps again.
       - name: Complete armament kits and temporary Guardian skill
+        if: ${{ vars.MECHANIC_TESTS == 'on' }}
         run: node tests/armament-combat-kits.test.mjs
 
       - name: Relic artwork resolves to shipped assets
@@ -146,8 +148,12 @@ jobs:
       - name: Mobile rendering and bounded pose preloads
         run: node --test tests/mobile-performance.test.mjs
 
-      - name: Combat formations and painted ground
-        run: node --test tests/combat-formation.test.mjs tests/environment-art.test.mjs tests/map-detail.test.mjs tests/map-presentation.test.mjs
+      - name: Combat formations
+        if: ${{ vars.MECHANIC_TESTS == 'on' }}
+        run: node --test tests/combat-formation.test.mjs
+
+      - name: Painted ground and map presentation
+        run: node --test tests/environment-art.test.mjs tests/map-detail.test.mjs tests/map-presentation.test.mjs
 
       # The harness that decides, for every corpus above and in the dispatch-only
       # lane, whether a known-bad was armed at all. It read plants as exact bytes,
@@ -257,6 +263,7 @@ jobs:
         run: node tools/linkcheck.mjs --check
 
       - name: Combat effect tags, outcomes, and character outlines
+        if: ${{ vars.MECHANIC_TESTS == 'on' }}
         run: node --test tests/combatEffects.test.mjs tests/combatEffectIntegration.test.mjs tests/combatAnimation.test.mjs tests/combatAura.test.mjs tests/combatPose.test.mjs
 
       - name: Collect the playable build

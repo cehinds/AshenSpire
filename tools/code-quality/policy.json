@@ -72,7 +72,10 @@
     "tests/save-fixtures.test.mjs",
     "src/model/features/featureRunner.js",
     "src/model/features/featureTokens.js",
-    "tests/feature-runner.test.mjs"
+    "tests/feature-runner.test.mjs",
+    "tests/deck-editor-in-place.test.mjs",
+    "tests/tools-reachability.test.mjs",
+    "tests/helpers/testFixture.mjs"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
