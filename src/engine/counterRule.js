@@ -12,8 +12,10 @@ import { configuredModule } from '../model/profileModule.js';
 import { counterStackReturn, counterStackCount, STACK_CEILING, CounterStackGrant } from './guardStacks.js';
 import { CounterAnswersEvadedHits } from '../model/preventionRules.js';
 
-/** The maneuver id a Counter carrier holds. */
-export const COUNTER_MANEUVER = 'counter';
+// The maneuver id a Counter carrier holds; one definition, in the stance model.
+import { COUNTER_MANEUVER } from '../model/stanceTriangle.js';
+
+export { COUNTER_MANEUVER };
 
 /** True when the Core 2 Counter rule governs this fight. Legacy and co-op profiles keep their own return. */
 export const counterRuleActive = ctx => fixCoreEnabled(ctx);

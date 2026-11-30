@@ -24,7 +24,7 @@ const variableCost = 'X';
 const conditionChecks = Object.freeze({
     [SpellCostCondition.Prepared]: context =>
         SameStanceDiscountEnabled(context)
-        && inPreparedStance(context.player),
+        && inPreparedStance(context.player, context),
     [SpellCostCondition.LegacyFocusHeld]: context =>
         !GearTypeEffectsEnabled(context)
         && FocusHeld(context.registries, context.loadout, context.player?.classId),

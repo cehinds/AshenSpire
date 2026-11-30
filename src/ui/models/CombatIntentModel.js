@@ -1,10 +1,12 @@
 import { combatIntentStance } from '../../model/combatIntentVisibility.js';
 import { intentBadge } from '../uiContent.js';
 import { t } from '../strings.js';
+import { IntentStanceLook } from './IntentStanceLookModel.js';
 
 // Presentation consumes only the observer's projected intent. Never recover a
 // hidden amount from enemy definitions, a move id, or the host's private state.
-export function combatIntentPresentation(intent = {}) {
+// `subject` (anything with a gameProfile) lets a known intent show its triangle stance.
+export function combatIntentPresentation(intent = {}, subject = null) {
   intent ||= {};
   // Knowledge reads contain only an observer's broad clue, never private stance.
   if (intent.hidden && intent.knowledgeRead) {
@@ -70,7 +72,15 @@ export function combatIntentPresentation(intent = {}) {
   // A movement move (an Advance or a Retreat) reads as what it does, not as a generic buff.
   const movement = family === 'buffing' ? (intent.actionEffects || []).find(effect => effect?.op === 'moveEngagement') : null;
   const title = movement ? t(movement.bands > 0 ? 'combat.intent.retreating' : 'combat.intent.advancing') : capitalize(family);
-  return { visibility: 'known', title, stance: family, parts, damageClass: damageClassOf(intent, family), ...(projectedDamage ? { projectedDamage } : {}) };
+  const known = {
+    visibility: 'known',
+    title,
+    stance: family,
+    parts,
+    damageClass: damageClassOf(intent, family),
+    ...(projectedDamage ? { projectedDamage } : {}),
+  };
+  return IntentStanceLook(known, intent, subject, { keepTitle: !!movement });
 }
 
 /**
