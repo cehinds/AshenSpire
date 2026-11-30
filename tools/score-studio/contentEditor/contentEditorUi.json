@@ -88,6 +88,7 @@
   "newMapKey": "new",
   "suggestListPrefix": "ce-suggest-",
   "sectionParam": "contentSection",
+  "noteKey": "$note",
   "sizes": {
     "jsonIndent": 2,
     "maxTextRows": 24

@@ -16,6 +16,25 @@ import { UsersSummary } from './whereUsedPanel.js';
 
 const CHECKBOX_TYPE = 'checkbox';
 const SCOPE_JOIN = '|';
+const OBJECT_TYPE = 'object';
+
+// A field without its own hint shows the entry's note for its path, so the words live once.
+function withNoteHint(field, entryValue, noteKey)
+{
+    const notes = entryValue?.[noteKey];
+    const hasNotes = notes !== null && typeof notes === OBJECT_TYPE;
+    const note = hasNotes
+        ? notes[field.path]
+        : undefined;
+    if (field.hint || !note)
+    {
+        return field;
+    }
+    return {
+        ...field,
+        hint: note,
+    };
+}
 
 export class ContentSection
 {
@@ -341,8 +360,9 @@ export class ContentSection
             const context = this.FieldContext((edited) => this.ApplyJson(edited), jsonPath);
             return [RenderField(this.renderers, this.ui, this.ui.jsonField, visible, context)];
         }
-        return entry.fields.map((field) =>
+        return entry.fields.map((configured) =>
         {
+            const field = withNoteHint(configured, entry.Read(), this.ui.noteKey);
             const context = this.FieldContext((value) => this.ApplyField(field, value), field.path);
             const value = GetFieldValue(entry.Read(), field.path);
             return this.templates.FieldLine(entry, field, context)
