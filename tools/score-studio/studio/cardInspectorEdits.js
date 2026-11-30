@@ -16,6 +16,7 @@ import {
     SetCardTarget,
 } from './cardModel.js';
 import { TextFromEffects } from './effectText.js';
+import { registries } from './studioCore.js';
 import { RenderCardTextView } from './cardTextView.js';
 import {
     ApplyCostRule,
@@ -233,6 +234,7 @@ function editCostRule(event)
         def,
         event.target.value,
         shown,
+        registries.cards.get(def.id) ?? null,
     ));
 }
 

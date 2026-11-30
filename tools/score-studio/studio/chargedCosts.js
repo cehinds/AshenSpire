@@ -149,26 +149,49 @@ export function CostRuleLabels(definition, costs)
     }));
 }
 
-function releaseCosts(definition)
+// Formula puts back the shipped card's own prices when it is formula-priced (as un-pinning does).
+// A card that shipped with a set price drops them, so the cost formula prices it.
+function releaseCosts(definition, shipped)
 {
-    const releasedFields = [
+    const pinned = [
         ...Object.keys(pricingConfig.pin.fields),
         ...pricingConfig.pin.priceFields,
-    ].filter(field => !pricingConfig.pin.releaseKeeps.includes(field));
-    for (const field of releasedFields)
+    ];
+    const restoresShipped = Boolean(shipped) && isFormulaPriced(shipped);
+    for (const field of pinned)
+    {
+        if (restoresShipped)
+        {
+            restoreShippedField(definition, shipped, field);
+            continue;
+        }
+        if (!pricingConfig.pin.releaseKeeps.includes(field))
+        {
+            delete definition[field];
+        }
+    }
+}
+
+function restoreShippedField(definition, shipped, field)
+{
+    if (shipped[field] === undefined)
     {
         delete definition[field];
+        return;
     }
+    definition[field] = structuredClone(shipped[field]);
 }
 
 /**
  * Switches how the card is priced. Set pins the card at the SP and MP it shows;
- * Formula drops the set price so the cost formula prices it. An X card keeps its X.
+ * Formula drops the set price so the cost formula prices it, with the shipped card's own
+ * prices back when it has them. An X card keeps its X.
  */
 export function ApplyCostRule(
     definition,
     rule,
     shown,
+    shipped = null,
 )
 {
     if (IsXCostCard(definition) || rule === CostRuleOf(definition))
@@ -180,7 +203,7 @@ export function ApplyCostRule(
         pinCosts(definition, shown);
         return;
     }
-    releaseCosts(definition);
+    releaseCosts(definition, shipped);
 }
 
 /**

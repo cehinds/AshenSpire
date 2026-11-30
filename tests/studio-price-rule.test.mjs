@@ -55,6 +55,18 @@ test('Formula hands the card to the cost formula, Set pins the price it shows', 
     assert.deepEqual(shownPrice(structuredClone(card)), byFormula, 'Formula prices it the same');
 });
 
+test('Set then Formula on a shipped formula-priced card gives the shipped card back', () =>
+{
+    const shipped = contentBundle.cards.find(card => card.id === Case.shippedManaCardId);
+    assert.notEqual(shipped.manaCost, undefined, 'the card authors a manaCost');
+    const card = structuredClone(shipped);
+    const shown = shownPrice(structuredClone(card));
+    ApplyCostRule(card, CostRule.set, shown, shipped);
+    assert.equal(CostRuleOf(card), CostRule.set);
+    ApplyCostRule(card, CostRule.formula, shown, shipped);
+    assert.deepEqual(card, shipped);
+});
+
 test('every core card: the price Studio shows is the price the game charges', () =>
 {
     const profile = Profile.resolveGameProfile(Case.studioProfileId);
