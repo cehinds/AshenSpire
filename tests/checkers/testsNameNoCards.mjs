@@ -1,6 +1,7 @@
 // tests/checkers/testsNameNoCards.mjs — no test file names a real card by its id.
 // Cards change in Score Studio; a test that names one breaks on the next save. Old files are
-// listed in the allowlist, which may only shrink: a listed id no test still names fails too.
+// listed in the allowlist, which may only shrink: a stale id fails, and so does growth past the
+// suite's ceiling.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -13,14 +14,41 @@ const GIT_LIST_BUFFER = 64 * 1024 * 1024;
 const NAME_SEPARATOR = ' › ';
 const ID_JOINER = ', ';
 const QUOTED_WORD = /(['"`])([\w.:-]+)\1/g;
-const ID_GROUP = 2;
+const QUOTED_ID_GROUP = 2;
+const OBJECT_KEY = /([A-Za-z_$][\w$]*)\s*:(?!:)/g;
+const KEY_ID_GROUP = 1;
+const NAME_PATTERNS = [
+    {
+        pattern: QUOTED_WORD,
+        group: QUOTED_ID_GROUP,
+    },
+    {
+        pattern: OBJECT_KEY,
+        group: KEY_ID_GROUP,
+    },
+];
+const SIZE_NAME = 'allowlist size';
 
+// A card file is a list, an object with `cards`, or an object of lists keyed by owner.
+function cardRows(data)
+{
+    if (Array.isArray(data))
+    {
+        return data;
+    }
+    if (Array.isArray(data?.cards))
+    {
+        return data.cards;
+    }
+    return Object.values(data ?? {})
+        .filter(Array.isArray)
+        .flat();
+}
+
+// A pack row may wrap its card in `definition`.
 function cardsOf(entry)
 {
-    const data = entry.data;
-    return Array.isArray(data)
-        ? data
-        : data?.cards ?? [];
+    return cardRows(entry.data).map(row => row.definition ?? row);
 }
 
 // Every card id the named card configs hold.
@@ -63,16 +91,19 @@ function scannedFiles(root, criteria)
     return files.filter(file => extensions.has(extname(file)) && !skipped.has(file));
 }
 
-// The card ids a file's text holds as whole quoted strings, sorted.
+// The card ids a file's text holds as whole quoted strings or object keys, sorted.
 function namedIds(text, ids)
 {
     const named = new Set();
-    for (const match of text.matchAll(QUOTED_WORD))
+    for (const { pattern, group } of NAME_PATTERNS)
     {
-        const word = match[ID_GROUP];
-        if (ids.has(word))
+        for (const match of text.matchAll(pattern))
         {
-            named.add(word);
+            const word = match[group];
+            if (ids.has(word))
+            {
+                named.add(word);
+            }
         }
     }
     return [...named].sort();
@@ -117,6 +148,20 @@ function staleResult(
     );
 }
 
+// The allowlist may not grow: its file and id counts stay at or below the ceiling the suite sets.
+function sizeResult(allowlist, ceiling)
+{
+    const lists = Object.values(allowlist);
+    const files = lists.length;
+    const ids = lists.flat().length;
+    return result(
+        SIZE_NAME,
+        files <= ceiling.files && ids <= ceiling.ids,
+        `allowlist holds ${files} files and ${ids} ids, over the ceiling of ${ceiling.files} and `
+            + `${ceiling.ids}; use a fixture card instead of listing a real one`,
+    );
+}
+
 export function Check({
     configs,
     criteria,
@@ -145,5 +190,6 @@ export function Check({
     return [
         ...fileResults,
         ...staleResults,
+        sizeResult(allowlist, criteria.allowlistCeiling),
     ];
 }

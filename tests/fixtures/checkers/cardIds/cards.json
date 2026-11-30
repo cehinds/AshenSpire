@@ -4,7 +4,7 @@
     "name": "Named Card"
   },
   {
-    "id": "fixture.otherCard",
+    "id": "otherCard",
     "name": "Other Card"
   }
 ]

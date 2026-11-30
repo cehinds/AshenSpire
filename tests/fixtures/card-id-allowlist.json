@@ -57,6 +57,7 @@
       "strike"
     ],
     "tests/advanced-config.test.mjs": [
+      "base.evade",
       "strike"
     ],
     "tests/alternative-art.test.mjs": [
@@ -86,6 +87,9 @@
     ],
     "tests/armamentTrading.test.mjs": [
       "quickstep"
+    ],
+    "tests/armoury-inventory-model.test.mjs": [
+      "technique"
     ],
     "tests/art-relocation-regressions.test.mjs": [
       "hex"
@@ -145,6 +149,9 @@
       "core.batteringGale",
       "core.galePush"
     ],
+    "tests/bands-formation.test.mjs": [
+      "unbreakable"
+    ],
     "tests/bands-intent-honest.test.mjs": [
       "core.advance",
       "core.retreat",
@@ -189,9 +196,30 @@
       "core.upsetRanks"
     ],
     "tests/base-card-pack.test.mjs": [
+      "base.blight",
+      "base.break-ward",
+      "base.divine-strike",
+      "base.draw",
+      "base.extra-weapon",
+      "base.foresight",
+      "base.greased",
+      "base.mirrors",
+      "base.one-use-scroll",
+      "base.paralysis-status-card",
+      "base.persistent-protection",
+      "base.poison",
+      "base.retain",
+      "base.retain-block",
+      "base.transmute",
       "greatswordSunderingHew"
     ],
     "tests/base-status-integration.test.mjs": [
+      "base.greased",
+      "base.paralysis-status-card",
+      "base.poison",
+      "base.restrained-status-card",
+      "base.stagger-status-card",
+      "base.weak",
       "core.strike",
       "strike"
     ],
@@ -276,6 +304,11 @@
     ],
     "tests/card-artwork.test.mjs": [
       "ambush",
+      "base.draw",
+      "base.evade",
+      "base.fire-cleanse",
+      "base.persistent-protection",
+      "base.poison",
       "bloodletting",
       "defend",
       "gorefireSlash",
@@ -326,6 +359,7 @@
       "strike"
     ],
     "tests/card-face-colours-2026-11-18.test.mjs": [
+      "base.current-stance-variant",
       "blightTouch",
       "cometFragment",
       "core.cinderDart",
@@ -336,6 +370,11 @@
     ],
     "tests/card-face-projection.test.mjs": [
       "azureCoilCard",
+      "base.damage-per-use",
+      "base.divine-cleanse",
+      "base.growth-per-type",
+      "base.one-use-scroll",
+      "base.scale-damage-taken",
       "bashingBlow",
       "blightBloom",
       "blightedTransmute",
@@ -368,6 +407,9 @@
       "serratedBlade"
     ],
     "tests/card-face-summaries.browser.mjs": [
+      "base.foresight",
+      "base.recover-exile",
+      "base.restrained-status-card",
       "ironResolve",
       "lethalDose",
       "phoenixChart"
@@ -376,6 +418,12 @@
       "acrobaticsRogue",
       "arrowVolley",
       "backstep",
+      "base.foresight",
+      "base.greased",
+      "base.hide-cards",
+      "base.modify-card-range",
+      "base.modify-card-stance",
+      "base.recover-exile",
       "blightBloom",
       "blightNova",
       "core.backstep",
@@ -404,6 +452,8 @@
       "ambush",
       "aspDart",
       "barrageCounter",
+      "base.modify-card-range",
+      "base.modify-card-stance",
       "bashingBlow",
       "blightedTransmute",
       "bloodPact",
@@ -447,6 +497,9 @@
     "tests/card-inspection-rebuild.test.mjs": [
       "strike"
     ],
+    "tests/card-layout-document.test.mjs": [
+      "cinderSigil"
+    ],
     "tests/card-mana-policy.test.mjs": [
       "defend",
       "executioner",
@@ -464,7 +517,11 @@
       "defend",
       "strike"
     ],
+    "tests/card-object-ids.test.mjs": [
+      "base.persistent-protection"
+    ],
     "tests/card-option-summary.test.mjs": [
+      "base.transmute",
       "dodgeRoll",
       "guilt",
       "ironResolve",
@@ -506,7 +563,11 @@
       "bashingBlow"
     ],
     "tests/card-stat-modifiers.test.mjs": [
+      "acrobaticsRogue",
+      "aegisOfEmbers",
+      "gildedOath",
       "goreblood",
+      "honedEdge",
       "strike"
     ],
     "tests/card-status-details.test.mjs": [
@@ -612,6 +673,11 @@
       "defend"
     ],
     "tests/combat-audit-cards.test.mjs": [
+      "base.current-stance-variant",
+      "base.fire-cleanse",
+      "base.greased",
+      "base.poison",
+      "base.scout",
       "strike"
     ],
     "tests/combat-audit-conditional-family-contracts.test.mjs": [
@@ -621,7 +687,9 @@
       "umbralWard"
     ],
     "tests/combat-audit-relic-enemy.test.mjs": [
-      "goreblood"
+      "goreblood",
+      "stoneskin",
+      "unbreakable"
     ],
     "tests/combat-audit-runtime.test.mjs": [
       "defend",
@@ -651,8 +719,16 @@
       "strike"
     ],
     "tests/combat-card-equipment-ui.test.mjs": [
+      "bindingParry",
       "defend",
-      "strike"
+      "guardCounter",
+      "nockAndWait",
+      "riposte",
+      "rondelParry",
+      "spikedReprisal",
+      "strike",
+      "umbralWard",
+      "wardingStar"
     ],
     "tests/combat-card-hit-preview.test.mjs": [
       "twinbladeFlurry"
@@ -775,6 +851,9 @@
     "tests/combat-expansion-counter-save.test.mjs": [
       "shieldBash"
     ],
+    "tests/combat-expansion-entry-reload.test.mjs": [
+      "strike"
+    ],
     "tests/combat-expansion-martial.test.mjs": [
       "guardCounter",
       "hewingArc",
@@ -863,6 +942,7 @@
       "defend"
     ],
     "tests/combat-inspection-unavailable-reason.test.mjs": [
+      "base.bind",
       "core.defend",
       "core.temperedEdge"
     ],
@@ -875,6 +955,9 @@
     "tests/combat-intent-style.test.mjs": [
       "defend",
       "prepare"
+    ],
+    "tests/combat-intent-visibility.test.mjs": [
+      "defend"
     ],
     "tests/combat-log-sources.test.mjs": [
       "blightTouch",
@@ -975,6 +1058,7 @@
       "kilnCleave"
     ],
     "tests/combat-snapshot-malformed.test.mjs": [
+      "base.scout",
       "core.strike"
     ],
     "tests/combat-tactics-display.test.mjs": [
@@ -1087,7 +1171,12 @@
       "rimeThrust",
       "vesperWard"
     ],
+    "tests/contest.test.mjs": [
+      "base.reveal-opponent-hand"
+    ],
     "tests/core-attacks-hit.test.mjs": [
+      "base.evade",
+      "base.multi-hit",
       "core.backstep",
       "core.closingDodge",
       "core.evade",
@@ -1105,6 +1194,7 @@
     ],
     "tests/core-card-face-after-poise.test.mjs": [
       "astralCleave",
+      "base.fire-cleanse",
       "defend",
       "strike",
       "supernova"
@@ -1224,6 +1314,7 @@
       "core.strike"
     ],
     "tests/core-mana-surge.test.mjs": [
+      "base.gain-resource",
       "core.manaSurge",
       "greatswordSunderingHew"
     ],
@@ -1261,6 +1352,7 @@
       "core.strike"
     ],
     "tests/core-shown-equals-dealt.test.mjs": [
+      "base.multi-hit",
       "core.counter",
       "core.reaverSpecial",
       "core.smash",
@@ -1314,6 +1406,11 @@
     "tests/core2-enemy-budget.test.mjs": [
       "core.strike"
     ],
+    "tests/counter-attack-tags.test.mjs": [
+      "core.strike",
+      "riposte",
+      "strike"
+    ],
     "tests/counter-badge-end-turn.test.mjs": [
       "core.counter"
     ],
@@ -1338,11 +1435,13 @@
       "strike"
     ],
     "tests/damage-preview-raw-hit.test.mjs": [
+      "base.guard-allies",
       "defend"
     ],
     "tests/damage-split.test.mjs": [
       "defend",
-      "strike"
+      "strike",
+      "technique"
     ],
     "tests/damage-types.test.mjs": [
       "drowsingMote",
@@ -1363,6 +1462,7 @@
       "strike"
     ],
     "tests/deck-editor-collection-rows.test.mjs": [
+      "base.draw",
       "core.evade",
       "core.strike"
     ],
@@ -1519,6 +1619,10 @@
     "tests/enemy-advance-no-attack-roll.test.mjs": [
       "core.advance"
     ],
+    "tests/enemy-burden-ui.test.mjs": [
+      "base.paralysis-status-card",
+      "base.stagger-status-card"
+    ],
     "tests/enemy-cast-effect.test.mjs": [
       "warcry"
     ],
@@ -1545,6 +1649,9 @@
       "defend",
       "evasiveGuard",
       "shieldBash"
+    ],
+    "tests/enemy-knowledge-model.test.mjs": [
+      "defend"
     ],
     "tests/enemy-level-budget.browser.mjs": [
       "core.strike"
@@ -1580,6 +1687,9 @@
       "defend"
     ],
     "tests/enemy-weaknesses.test.mjs": [
+      "base.elemental-weapon",
+      "base.greased",
+      "base.poison",
       "lastStand"
     ],
     "tests/engine-export.test.mjs": [
@@ -1624,6 +1734,7 @@
       "warriorsVow"
     ],
     "tests/enter-stance-card.test.mjs": [
+      "base.attack-then-defend",
       "brace",
       "core.defend",
       "defend",
@@ -1705,6 +1816,7 @@
       "hex"
     ],
     "tests/final-wave-ui.browser.mjs": [
+      "base.draw",
       "core.counter",
       "core.defend"
     ],
@@ -1739,7 +1851,8 @@
       "defend",
       "emberDart",
       "frostCounter",
-      "guardCounter"
+      "guardCounter",
+      "unbreakable"
     ],
     "tests/fixcore-deck-policy.test.mjs": [
       "core.strike",
@@ -1826,6 +1939,10 @@
       "core.defend",
       "defend"
     ],
+    "tests/fixcore-ward-card-text.test.mjs": [
+      "base.break-ward",
+      "base.multi-hit"
+    ],
     "tests/fixcore-ward-toggle.test.mjs": [
       "defend"
     ],
@@ -1834,6 +1951,8 @@
       "shieldBash"
     ],
     "tests/fixtures/charged-cost-field.json": [
+      "base.pay-x-effect",
+      "base.pay-x-targets",
       "rend",
       "strike"
     ],
@@ -1963,6 +2082,7 @@
       "spikedReprisal",
       "starSpark",
       "sweepingBlow",
+      "technique",
       "twinFang",
       "twinbladeFlurry",
       "urgentHeal",
@@ -1982,6 +2102,7 @@
       "warcry"
     ],
     "tests/fixtures/content-editor-source-cards.json": [
+      "base.persistent-protection",
       "guardianBulwark",
       "hamstring",
       "ironSkin",
@@ -2165,10 +2286,16 @@
     "tests/fixtures/feature-class-buffs.json": [
       "rallyingStandard"
     ],
+    "tests/fixtures/identity-conflicts-section.json": [
+      "defend"
+    ],
     "tests/fixtures/legacy-core-unlimited-rules.json": [
       "core.mendingTouch",
       "core.steadyHands",
       "defend",
+      "strike"
+    ],
+    "tests/fixtures/market-additions-v15.json": [
       "strike"
     ],
     "tests/fixtures/mechanics/blacksmith-unpayable-art.json": [
@@ -2924,7 +3051,11 @@
       "riposte",
       "technique"
     ],
+    "tests/fixtures/tags-any-card-type.json": [
+      "technique"
+    ],
     "tests/flowing-transition-stance.test.mjs": [
+      "base.immediate-stance-transition",
       "defend"
     ],
     "tests/focus-mana-discount.test.mjs": [
@@ -3019,9 +3150,14 @@
       "hex"
     ],
     "tests/gear-pass-deferred-strength.test.mjs": [
+      "base.exhaust-choose",
       "core.defend",
       "core.smash",
       "core.strike"
+    ],
+    "tests/gear-pass-effect-variants.test.mjs": [
+      "base.current-stance-variant",
+      "base.scale-damage-taken"
     ],
     "tests/gear-pass-mechanics.test.mjs": [
       "core.counter",
@@ -3039,6 +3175,9 @@
       "defend"
     ],
     "tests/gear-pass-save-compatibility.test.mjs": [
+      "base.modify-card-stance",
+      "base.restrained",
+      "base.weak",
       "core.reaverSpecial",
       "greatswordSunderingHew",
       "hex",
@@ -3075,6 +3214,7 @@
       "bashingBlow"
     ],
     "tests/hand-presentation-context.test.mjs": [
+      "base.current-stance-variant",
       "core.cinderDart",
       "core.smash"
     ],
@@ -3123,6 +3263,10 @@
       "starSpark",
       "strike",
       "twinbladeFlurry"
+    ],
+    "tests/helpers/scoring-contract.mjs": [
+      "defend",
+      "strike"
     ],
     "tests/helpers/upgrade-probe.mjs": [
       "core.strike"
@@ -3208,6 +3352,9 @@
     "tests/offline-zip.test.mjs": [
       "hex"
     ],
+    "tests/one-word-one-thing.test.mjs": [
+      "base.evade"
+    ],
     "tests/owner-tools.test.mjs": [
       "core.jab",
       "core.strike"
@@ -3247,6 +3394,7 @@
       "core.wardingGlance"
     ],
     "tests/prepare-card-identity.test.mjs": [
+      "base.draw",
       "core.counter",
       "core.defend",
       "core.strike",
@@ -3308,8 +3456,22 @@
     "tests/progression-relic-content.test.mjs": [
       "defend"
     ],
+    "tests/proposal-status-rules.test.mjs": [
+      "base.charm",
+      "base.evade",
+      "base.extra-weapon",
+      "base.foresight",
+      "base.greased",
+      "base.guard-allies",
+      "base.mirrors",
+      "base.poison",
+      "base.reflect",
+      "base.retain-block",
+      "base.weak"
+    ],
     "tests/range-action-ui.browser.mjs": [
-      "core.strike"
+      "core.strike",
+      "strike"
     ],
     "tests/range-authored-runtime.test.mjs": [
       "core.strike",
@@ -3395,6 +3557,15 @@
       "strike"
     ],
     "tests/recipient-effect-events.test.mjs": [
+      "base.auto-counter",
+      "base.bind",
+      "base.blight",
+      "base.evade",
+      "base.mirrors",
+      "base.poison",
+      "base.reflect",
+      "base.restrained",
+      "base.weak",
       "core.strike"
     ],
     "tests/recipient-effects.browser.mjs": [
@@ -3535,6 +3706,9 @@
       "core.defend",
       "core.strike",
       "core.whetstoneNick"
+    ],
+    "tests/run-start.test.mjs": [
+      "prepare"
     ],
     "tests/runtime-interpreter.test.mjs": [
       "wound"
@@ -3720,6 +3894,7 @@
       "defend"
     ],
     "tests/stance-coverage-rewards.test.mjs": [
+      "base.draw",
       "core.counter",
       "core.evade",
       "core.strike",
@@ -3758,6 +3933,8 @@
       "defend"
     ],
     "tests/stance-status-rules.test.mjs": [
+      "base.break-ward",
+      "base.multi-hit",
       "cleavingBlow",
       "core.counter",
       "core.smash",
@@ -3801,6 +3978,8 @@
       "core.strike"
     ],
     "tests/stat-buff-exhaust.test.mjs": [
+      "base.buff-ally",
+      "base.stat-buff",
       "core.stormBlessing",
       "innerOrbit",
       "ironHide",
@@ -3809,6 +3988,7 @@
       "zealousFervor"
     ],
     "tests/static-card-formulas.test.mjs": [
+      "base.divine-strike",
       "cometFragment",
       "defend",
       "strike"
@@ -3830,6 +4010,7 @@
       "starPath"
     ],
     "tests/sweep-targeting.test.mjs": [
+      "base.auto-sweep",
       "core.smash",
       "core.strike",
       "core.sweep",
@@ -3865,7 +4046,8 @@
     "tests/technique-tag-riders.test.mjs": [
       "gorefireSlash",
       "lethalDose",
-      "strike"
+      "strike",
+      "technique"
     ],
     "tests/tier-unlocks-and-upgrade-tags.test.mjs": [
       "core.defend",
@@ -4028,8 +4210,12 @@
     ],
     "tests/weapon-damage-types.test.mjs": [
       "bloodTithe",
+      "bloodhuntersStrike",
+      "cheapShot",
+      "deathblow",
       "guardCounter",
       "lethalDose",
+      "ruinousBlow",
       "strike"
     ],
     "tests/weapon-learnable-arts.test.mjs": [

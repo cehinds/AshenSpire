@@ -16,7 +16,11 @@
       "trackedFiles": [
         "tests/fixtures/checkers/cardIds/names-a-card.mjs",
         "tests/fixtures/checkers/cardIds/names-no-card.mjs"
-      ]
+      ],
+      "allowlistCeiling": {
+        "files": 2,
+        "ids": 2
+      }
     },
     "failing": []
   },
@@ -44,7 +48,11 @@
       "trackedFiles": [
         "tests/fixtures/checkers/cardIds/names-a-card.mjs",
         "tests/fixtures/checkers/cardIds/names-no-card.mjs"
-      ]
+      ],
+      "allowlistCeiling": {
+        "files": 2,
+        "ids": 2
+      }
     },
     "failing": [
       "tests/fixtures/checkers/cardIds/names-a-card.mjs"
@@ -76,10 +84,68 @@
       "trackedFiles": [
         "tests/fixtures/checkers/cardIds/names-a-card.mjs",
         "tests/fixtures/checkers/cardIds/names-no-card.mjs"
-      ]
+      ],
+      "allowlistCeiling": {
+        "files": 2,
+        "ids": 2
+      }
     },
     "failing": [
       "allowlist › tests/fixtures/checkers/cardIds/names-no-card.mjs"
+    ]
+  },
+  {
+    "name": "testsNameNoCards reports an allowlist grown past its ceiling",
+    "check": "testsNameNoCards",
+    "configs": {
+      "cards": "tests/fixtures/checkers/cardIds/cards.json",
+      "allowlist": "tests/fixtures/checkers/cardIds/allowlist.json"
+    },
+    "criteria": {
+      "cardConfigs": [
+        "cards"
+      ],
+      "extensions": [
+        ".mjs"
+      ],
+      "trackedFiles": [
+        "tests/fixtures/checkers/cardIds/names-a-card.mjs",
+        "tests/fixtures/checkers/cardIds/names-no-card.mjs"
+      ],
+      "allowlistCeiling": {
+        "files": 1,
+        "ids": 0
+      }
+    },
+    "failing": [
+      "allowlist size"
+    ]
+  },
+  {
+    "name": "testsNameNoCards reports a card named as an object key",
+    "check": "testsNameNoCards",
+    "configs": {
+      "cards": "tests/fixtures/checkers/cardIds/cards.json",
+      "allowlist": "tests/fixtures/checkers/cardIds/allowlist.json"
+    },
+    "criteria": {
+      "cardConfigs": [
+        "cards"
+      ],
+      "extensions": [
+        ".mjs"
+      ],
+      "trackedFiles": [
+        "tests/fixtures/checkers/cardIds/keys-a-card.mjs"
+      ],
+      "allowlistCeiling": {
+        "files": 2,
+        "ids": 2
+      }
+    },
+    "failing": [
+      "tests/fixtures/checkers/cardIds/keys-a-card.mjs",
+      "allowlist › tests/fixtures/checkers/cardIds/names-a-card.mjs"
     ]
   }
 ]

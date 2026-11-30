@@ -570,7 +570,7 @@
       "criteria": {}
     },
     "testsNameNoCards": {
-      "$note": "No test file names a real card by its id, so a Score Studio card edit cannot break a test. Files that still do are listed in the allowlist, which only shrinks; new tests use fixture cards from test JSON.",
+      "$note": "No test file names a real card by its id (quoted or as an object key), so a Score Studio card edit cannot break a test. Files that still do are listed in the allowlist; it may only shrink, and allowlistCeiling is its size today. Lower the ceiling when entries go; new tests use fixture cards from test JSON.",
       "check": "testsNameNoCards",
       "category": "cards",
       "lane": "core",
@@ -579,13 +579,17 @@
         "legacyCards": "content/source/cards/*.json",
         "coreCards": "games/ashenspire/packs/core/cards.json",
         "enemyCards": "games/ashenspire/packs/core/enemyCards.json",
+        "enemyLevelCards": "games/ashenspire/packs/core/enemyLevelCards.json",
+        "baseCards": "games/ashenspire/packs/base-cards/cards.json",
         "allowlist": "tests/fixtures/card-id-allowlist.json"
       },
       "criteria": {
         "cardConfigs": [
           "legacyCards",
           "coreCards",
-          "enemyCards"
+          "enemyCards",
+          "enemyLevelCards",
+          "baseCards"
         ],
         "scanFolders": [
           "tests/",
@@ -600,7 +604,11 @@
         ],
         "skipFiles": [
           "tests/fixtures/card-id-allowlist.json"
-        ]
+        ],
+        "allowlistCeiling": {
+          "files": 673,
+          "ids": 2903
+        }
       }
     },
     "toolsIndexed": {
