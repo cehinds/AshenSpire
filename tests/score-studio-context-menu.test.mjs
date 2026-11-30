@@ -174,3 +174,67 @@ test('a press that resolves to nothing leaves the browser menu alone', () => wit
   assert.equal(press.defaultPrevented, false);
   assert.equal(harness.menu.IsOpen, false);
 }));
+
+const realRegistry = JSON.parse(readFileSync(
+  new URL('../tools/score-studio/studio/contextMenuTargets.json', import.meta.url),
+  'utf8',
+));
+const handlerSource = readFileSync(
+  new URL('../tools/score-studio/studio/contextMenuHandlers.js', import.meta.url),
+  'utf8',
+);
+const paneSource = readFileSync(
+  new URL('../tools/score-studio/studio/paneActionHandlers.js', import.meta.url),
+  'utf8',
+);
+
+function actionsIn(rows)
+{
+  return rows.flatMap(row => [
+    ...(row.action ? [row.action] : []),
+    ...(Array.isArray(row.submenu) ? actionsIn(row.submenu) : []),
+  ]);
+}
+
+test('every action the real registry names has a handler and every menu a target', () =>
+{
+  const named = new Set(Object.values(realRegistry.menus).flatMap(actionsIn));
+  assert.ok(named.size > 0);
+  for (const action of named)
+  {
+    const handlerRule = new RegExp(String.raw`\b${action}:\s`);
+    const ownHandler = handlerRule.test(handlerSource);
+    const paneRun = realRegistry.paneActions.includes(action)
+      && handlerRule.test(paneSource);
+    assert.ok(ownHandler || paneRun, `no handler for ${action}`);
+  }
+  const used = new Set(realRegistry.targets.map(target => target.menu));
+  assert.deepEqual([...used].sort(), Object.keys(realRegistry.menus).sort());
+});
+
+test('the tile menu lists the owner\'s rows in order', () =>
+{
+  const facts = {
+    canDelete: true,
+    canAddToDeck: true,
+    inDecks: true,
+    decksToAdd: [{ id: 'deckOne', label: 'Deck One' }],
+    decksHolding: [{ id: 'deckOne', label: 'Deck One' }],
+    templates: [],
+  };
+  const items = MenuItems(realRegistry, 'cardTile', facts);
+  const labels = items.filter(item => item.label).map(item => item.label);
+  assert.deepEqual(labels, [
+    'Edit',
+    'Duplicate',
+    'Delete',
+    'Add to deck',
+    'Remove from deck',
+    'Save as template',
+    'Load from template',
+    'Test in fight',
+    'Copy id',
+  ]);
+  const add = items.find(item => item.id === 'addToDeck');
+  assert.deepEqual(add.items.map(item => item.args), [{ id: 'deckOne' }]);
+});

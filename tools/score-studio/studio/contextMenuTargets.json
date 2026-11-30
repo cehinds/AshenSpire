@@ -1,0 +1,116 @@
+{
+  "$note": "The right-click menus: targets say which element opens which menu, menus list the rows. A target's selector matches with closest(); the first target in order wins. facts names the provider in contextMenuHandlers.js that gathers the rules' inputs, idAttribute the data attribute holding the target's id. A menu row has labelKey and action; enabledFact and visibleFact name a fact; hintKey explains a disabled row; submenu is a list or a menu id; source expands to one row per fact row. Actions in paneActions run through the pane strip's own command functions.",
+  "paneActions": [
+    "duplicate",
+    "delete",
+    "addToDeck",
+    "removeFromDeck",
+    "saveTemplate",
+    "newFromTemplate",
+    "applyTemplate"
+  ],
+  "buttonIds": {
+    "$note": "Page buttons a menu action presses.",
+    "testInFight": "btn-send-sandbox"
+  },
+  "targets": [
+    {
+      "id": "cardTile",
+      "selector": ".studio-card-tile[data-card-id]",
+      "menu": "cardTile",
+      "facts": "cardTile",
+      "idAttribute": "data-card-id"
+    }
+  ],
+  "menus": {
+    "cardTile": [
+      {
+        "id": "edit",
+        "labelKey": "contextMenu.tile.edit",
+        "action": "edit"
+      },
+      {
+        "id": "duplicate",
+        "labelKey": "contextMenu.tile.duplicate",
+        "action": "duplicate"
+      },
+      {
+        "id": "delete",
+        "labelKey": "contextMenu.tile.delete",
+        "action": "delete",
+        "enabledFact": "canDelete",
+        "hintKey": "contextMenu.tile.deleteOff"
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "addToDeck",
+        "labelKey": "contextMenu.tile.addToDeck",
+        "enabledFact": "canAddToDeck",
+        "submenu": [
+          {
+            "source": "decksToAdd",
+            "action": "addToDeck",
+            "emptyKey": "contextMenu.tile.noDecks"
+          }
+        ]
+      },
+      {
+        "id": "removeFromDeck",
+        "labelKey": "contextMenu.tile.removeFromDeck",
+        "enabledFact": "inDecks",
+        "submenu": [
+          {
+            "source": "decksHolding",
+            "action": "removeFromDeck",
+            "emptyKey": "contextMenu.tile.noDecks"
+          }
+        ]
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "saveTemplate",
+        "labelKey": "contextMenu.tile.saveTemplate",
+        "action": "saveTemplate"
+      },
+      {
+        "id": "loadTemplate",
+        "labelKey": "contextMenu.tile.loadTemplate",
+        "submenu": [
+          {
+            "id": "newFromTemplate",
+            "labelKey": "editorDock.paneActions.newFromTemplate",
+            "action": "newFromTemplate"
+          },
+          {
+            "separator": true
+          },
+          {
+            "headingKey": "editorDock.paneActions.applyHeading"
+          },
+          {
+            "source": "templates",
+            "action": "applyTemplate",
+            "emptyKey": "editorDock.paneActions.noTemplates"
+          }
+        ]
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "testInFight",
+        "labelKey": "contextMenu.tile.testInFight",
+        "action": "testInFight"
+      },
+      {
+        "id": "copyId",
+        "labelKey": "contextMenu.tile.copyId",
+        "action": "copyId"
+      }
+    ]
+  }
+}

@@ -129,6 +129,9 @@
     "tools/score-studio/studio/contextFields.js": {
       "max": 48
     },
+    "tools/score-studio/studio/contextMenuHandlers.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/draft.js": {
       "max": 2
     },

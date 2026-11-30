@@ -298,6 +298,13 @@
       "$note": "Pane header icon strip: runs each action through the Studio's existing handlers. studioUis hands it to the dock."
     },
     {
+      "id": "contextMenuHandlers",
+      "path": "./contextMenuHandlers.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Right-click menus: finds the target under a press from contextMenuTargets.json, gathers its facts and runs the choice through the pane strip's command functions. Wire() attaches the shared menu to the page."
+    },
+    {
       "id": "weightUsage",
       "path": "./weightUsage.js",
       "enabled": true,

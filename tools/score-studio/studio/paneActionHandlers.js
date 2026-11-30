@@ -152,7 +152,8 @@ const Actions = Object.freeze({
         changeDeck(card, args.id, removeSelectedCardsFromDeck, Text.removed),
 });
 
-function runAction(action, args)
+/** Runs one strip action on the active card; the tile menu shares it. */
+export function RunPaneAction(action, args)
 {
     const card = SelectedCardDef();
     if (!card || !Actions[action])
@@ -175,7 +176,7 @@ export function CreatePaneActions()
                 strip,
                 table: paneTable,
                 getFacts: LivePaneFacts,
-                run: runAction,
+                run: RunPaneAction,
             }));
         }
         strips.get(strip).render();
