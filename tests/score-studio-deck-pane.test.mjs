@@ -13,6 +13,13 @@ import {
   ShiftDeck,
   ToggleActiveDeck,
 } from '../tools/score-studio/deckActions.js';
+import {
+  CopyToDeck,
+  DuplicateInDeck,
+  MoveToDeck,
+  RemoveFromDeck,
+} from '../tools/score-studio/deckSelectionActions.js';
+import { CopiesOf, DeckSize } from '../tools/score-studio/deckCopies.js';
 import { CreateDeckReorder } from '../tools/score-studio/deckTileReorder.js';
 import { DeckMenuEntries } from '../tools/score-studio/deckTileMenuEntries.js';
 import { resolveStudioDeck } from '../tools/score-studio/deckCatalog.js';
@@ -174,4 +181,39 @@ test('Alt with an arrow key shifts a tile and any other key does nothing', () =>
   row.fire('keydown', fakeEvent({ key, altKey: false }));
   row.fire('keydown', fakeEvent({ key: fixture.reorder.ignoredKey, altKey: true }));
   assert.deepEqual(calls, [['shift', fixture.reorder.targetId, step]]);
+});
+
+test('duplicating checked cards adds a copy each and the deck size counts them', () =>
+{
+  const { ids, deckId, copiesAfterDuplicate, sizeAfterDuplicate } = fixture.selection;
+  const state = freshState();
+  const decks = DuplicateInDeck(state.customDecks, deckId, ids);
+  const deck = deckOf({ customDecks: decks }, deckId);
+  assert.deepEqual(deck.copies, copiesAfterDuplicate);
+  assert.equal(DeckSize(deck), sizeAfterDuplicate);
+  assert.equal(CopiesOf(deck, 'fx.c'), 1);
+  assert.equal(CopiesOf(deck, 'fx.missing'), 0);
+});
+
+test('removing checked cards takes their copies with them', () =>
+{
+  const { ids, deckId } = fixture.selection;
+  const state = freshState();
+  const doubled = DuplicateInDeck(state.customDecks, deckId, ids);
+  const removed = deckOf({ customDecks: RemoveFromDeck(doubled, deckId, ids) }, deckId);
+  assert.deepEqual(removed.cardIds, fixture.selection.moveSourceCardIds);
+  assert.equal(removed.copies, undefined);
+});
+
+test('moving takes the cards from one deck, copying only adds them to the other', () =>
+{
+  const { ids, deckId, targetId, moveTargetCardIds, moveSourceCardIds, copyTargetCardIds } = fixture.selection;
+  const state = freshState();
+  const moved = MoveToDeck(state.customDecks, deckId, targetId, ids);
+  assert.deepEqual(deckOf({ customDecks: moved }, targetId).cardIds, moveTargetCardIds);
+  assert.deepEqual(deckOf({ customDecks: moved }, deckId).cardIds, moveSourceCardIds);
+  const copied = CopyToDeck(state.customDecks, targetId, ids);
+  assert.deepEqual(deckOf({ customDecks: copied }, targetId).cardIds, copyTargetCardIds);
+  assert.equal(deckOf({ customDecks: copied }, deckId).cardIds.length, 4);
+  assert.equal(MoveToDeck(state.customDecks, deckId, deckId, ids), state.customDecks);
 });

@@ -249,6 +249,12 @@
       "$note": "Edits to the selected card: one Undo step per typing burst, live number edits rescored in place, Auto text and MutateSelectedCard. No listeners; cardInspectorEdits and cardFeatureEdits wire the inspector controls."
     },
     {
+      "id": "deckCardEdits",
+      "path": "./deckCardEdits.js",
+      "enabled": true,
+      "$note": "Edits to the cards checked in the Decks pane: Cost -1 and +1 and Set rarity, one Undo step each. No listeners."
+    },
+    {
       "id": "upgradeRows",
       "path": "./upgradeRows.js",
       "enabled": true,

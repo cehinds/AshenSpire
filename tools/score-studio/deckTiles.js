@@ -1,6 +1,7 @@
 // A deck tile in the Decks pane: name, class and count, a mini SP cost curve and an Active badge.
 import tileTable from './deckTiles.json' with { type: 'json' };
 import { StaminaCostOf } from '../../src/model/chargedCost.js';
+import { CopiesOf } from './deckCopies.js';
 import { StudioText } from './studioText.js';
 
 const {
@@ -42,7 +43,7 @@ export function DeckCostCurve(cards, deck, buckets = curve.buckets)
             continue;
         }
         const cost = Math.max(0, Math.round(Number(StaminaCostOf(card)) || 0));
-        counts[Math.min(cost, buckets - 1)] += 1;
+        counts[Math.min(cost, buckets - 1)] += CopiesOf(deck, cardId);
     }
     return counts;
 }

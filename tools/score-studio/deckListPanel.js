@@ -6,6 +6,10 @@ import {
     selectedCards,
 } from './cardSelection.js';
 import { deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
+import { CreateDeckSelectionBar } from './deckSelectionBar.js';
+import barTable from './deckSelectionBar.json' with { type: 'json' };
+import { CopiesOf } from './deckCopies.js';
+import { DeckSelectionHandlers } from './deckSelectionHandlers.js';
 import { StudioText } from './studioText.js';
 
 // Class names the panel, its groups and rows carry.
@@ -28,6 +32,7 @@ const DeckListClass = Object.freeze(
         MemberCost: 'deck-member-cost',
         MemberBody: 'deck-member-body',
         Expanded: 'is-expanded',
+        Copies: 'deck-member-copies',
     },
 );
 // The first line the card face draws is its main effect.
@@ -331,6 +336,22 @@ export function initDeckListPanel(ctx)
     let activeDeckId = null, previousContext = null;
     let expandedCardId = null, lastSignature = null, expandedBody = null;
     const thumbCache = new Map();
+    const checked = new Set();
+    const bar = CreateDeckSelectionBar({
+        document,
+        run: (actionId, argument) => selectionHandlers.run(actionId, argument),
+    });
+    groups.before(bar.element);
+    const selectionHandlers = new DeckSelectionHandlers({
+        ctx,
+        state,
+        checked,
+        getDeck: () => resolveStudioDeck(state, activeDeckId),
+        shownIds: () => groupedDeckCards(state, activeDeckId, search.value).groups.flatMap(group =>
+            group.cards.map(card => card.id)
+        ),
+        refresh: () => refresh(),
+    });
     const context = () => ctx.getContext?.() === 'items' ? 'items' : 'cards';
     function changed()
     {
@@ -410,6 +431,54 @@ export function initDeckListPanel(ctx)
         refresh();
         ctx.onViewStateChange?.();
     }
+    function renderCheck(card)
+    {
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.className = barTable.classes.check;
+        box.checked = checked.has(card.id);
+        box.setAttribute('aria-label', StudioText('gallery.deckBar.checkCard', { name: card.name }));
+        box.addEventListener('change', () =>
+        {
+            if (box.checked)
+            {
+                checked.add(card.id);
+            }
+            else
+            {
+                checked.delete(card.id);
+            }
+            paintBar(resolveStudioDeck(state, activeDeckId));
+        });
+        return box;
+    }
+    function renderCopies(count)
+    {
+        const mark = document.createElement('span');
+        mark.className = DeckListClass.Copies;
+        mark.textContent = StudioText('gallery.deckBar.copiesMark', { count });
+        return mark;
+    }
+    function paintBar(deck)
+    {
+        const isItem = context() === 'items';
+        bar.element.hidden = isItem || !deck;
+        if (!deck)
+        {
+            return;
+        }
+        for (const id of [...checked].filter(id => !deck.cardIds.includes(id)))
+        {
+            checked.delete(id);
+        }
+        bar.paint({
+            count: checked.size,
+            editable: !deck.readOnly,
+            decks: (state.customDecks || [])
+                .filter(other => other.id !== deck.id && !isSubclassTemplate(other))
+                .map(other => ({ id: other.id, name: other.name })),
+        });
+    }
     function renderMember(card, deck)
     {
         const row = document.createElement('div');
@@ -417,7 +486,13 @@ export function initDeckListPanel(ctx)
         row.dataset.deckCardId = card.id;
         const isExpanded = card.id === expandedCardId;
         row.classList.toggle(DeckListClass.Expanded, isExpanded);
+        row.append(renderCheck(card));
         row.append(renderMemberHead(card));
+        const copies = CopiesOf(deck, card.id);
+        if (copies > 1)
+        {
+            row.append(renderCopies(copies));
+        }
         if (deck.kind !== DeckDefault.AllKind)
         {
             row.append(renderRemove(card, deck));
@@ -468,7 +543,15 @@ export function initDeckListPanel(ctx)
     function rowsSignature(view, mode)
     {
         const ids = view.groups.flatMap(group => group.cards?.map(card => card.id) ?? []);
-        return JSON.stringify([activeDeckId, mode, search.value, expandedCardId, ids]);
+        return JSON.stringify([
+            activeDeckId,
+            mode,
+            search.value,
+            expandedCardId,
+            ids,
+            [...checked],
+            view.deck?.copies,
+        ]);
     }
     function updateMemberHeads(view)
     {
@@ -613,6 +696,7 @@ export function initDeckListPanel(ctx)
             || !(ctx.selectCards || ctx.setSelectedCardIds);
         el(DeckListSelector.SelectShown).hidden = isItem;
         followSelection(view);
+        paintBar(view.deck);
         const signature = rowsSignature(view, mode);
         if (!isItem && signature === lastSignature)
         {

@@ -13,6 +13,7 @@ import {
 } from './deckCatalog.js';
 import { copyDeckList } from './deckListPanel.js';
 import { ConfirmDeckChange } from './deckConfirm.js';
+import { DeckSize } from './deckCopies.js';
 import { DeckHeader } from './deckHeader.js';
 import {
     DeckCostCurve,
@@ -242,7 +243,7 @@ function cardCountText(count)
 // "12 cards · Reaver", or just the count when the deck has no class.
 function infoText(state, deck)
 {
-    const count = cardCountText(deck.cardIds.length);
+    const count = cardCountText(DeckSize(deck));
     const classDeck = resolveStudioDeck(state, `${ClassDeckPrefix}${deck.assignedClassId}`);
     if (!classDeck)
     {

@@ -191,5 +191,31 @@
       "step": 1
     },
     "ignoredKey": "toString"
+  },
+  "selection": {
+    "$note": "Checked cards fx.a and fx.b in deck_one, target deck_two (holds fx.b).",
+    "ids": [
+      "fx.a",
+      "fx.b"
+    ],
+    "deckId": "deck_one",
+    "targetId": "deck_two",
+    "copiesAfterDuplicate": {
+      "fx.a": 2,
+      "fx.b": 2
+    },
+    "sizeAfterDuplicate": 6,
+    "moveTargetCardIds": [
+      "fx.b",
+      "fx.a"
+    ],
+    "moveSourceCardIds": [
+      "fx.c",
+      "fx.d"
+    ],
+    "copyTargetCardIds": [
+      "fx.b",
+      "fx.a"
+    ]
   }
 }
