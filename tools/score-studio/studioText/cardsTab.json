@@ -228,7 +228,8 @@
     "$note": "The inspector's upgrade value rows: one numeric value of the upgraded card each.",
     "listLabel": "Upgrade values",
     "label": "Upgrade: ",
-    "valueTip": "The upgraded card's own number"
+    "valueTip": "The upgraded card's own number",
+    "remove": "Remove this change from the upgraded card"
   },
   "textWarnings": {
     "$note": "Stale card text: the gallery tile chip and each line under the text box ({token} in chipTip is literal).",

@@ -27,5 +27,7 @@
     "derivedEntry": "cardsTab.upgradeSection.derivedEntry",
     "derivedSeparator": "cardsTab.upgradeSection.derivedSeparator"
   },
-  "addEffectPrefix": "effect:"
+  "addEffectPrefix": "effect:",
+  "removeAttribute": "data-upg-remove",
+  "removeDataset": "upgRemove"
 }

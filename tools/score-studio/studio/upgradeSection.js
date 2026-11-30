@@ -12,6 +12,7 @@ import {
 } from './cardEdit.js';
 import {
     AddUpgradeEffect,
+    RemoveUpgradeEffect,
     PruneEmptyUpgrade,
     SetUpgradeCost,
     SetUpgradeText,
@@ -58,8 +59,9 @@ function mutateUpgrade(changeUpgrade)
 {
     MutateSelectedCard(definition =>
     {
+        const autoBefore = isAutoText(definition);
         changeUpgrade(definition);
-        if (isAutoText(definition) && definition.upgrade)
+        if (autoBefore && definition.upgrade)
         {
             SetUpgradeText(definition, TextFromEffects(UpgradedView(definition)));
         }
@@ -185,6 +187,17 @@ function addPicked()
     mutateUpgrade(definition => AddUpgradeEffect(definition, op));
 }
 
+function removeUpgradeRow(event)
+{
+    const button = event.target.closest(`[${sectionConfig.removeAttribute}]`);
+    if (!button)
+    {
+        return;
+    }
+    const index = Number(button.dataset[sectionConfig.removeDataset]);
+    mutateUpgrade(definition => RemoveUpgradeEffect(definition, index));
+}
+
 function wireKeywords()
 {
     byId(Ids.keywordChips).addEventListener('click', event =>
@@ -239,6 +252,7 @@ export function Wire()
     }
     wireCosts();
     byId(Ids.addButton).addEventListener('click', addPicked);
+    byId(Ids.list).addEventListener('click', removeUpgradeRow);
     wireKeywords();
     byId(Ids.autoToggle).addEventListener('change', toggleUpgradeAuto);
     byId(Ids.text).addEventListener('input', typeUpgradeText);

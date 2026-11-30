@@ -426,6 +426,214 @@
           "eq": 0
         }
       ]
+    },
+    {
+      "name": "blank-card-has-upgrade-section",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.sweep\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#btn-new-card"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "[data-template-choice=\"blank\"]"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "A brand-new blank card shows the Card upgrade section",
+          "selector": "#upgrade-section"
+        },
+        {
+          "kind": "visible",
+          "label": "Its upgrade cost box is shown",
+          "selector": "#upgrade-sp"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art 404s ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No Card upgrade section on the blank card",
+          "selector": "#upgrade-section",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "upgrade-change-can-be-removed",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.sweep\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#btn-new-card"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "[data-template-choice=\"blank\"]"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "select": {
+            "selector": "#upgrade-add-select",
+            "value": "effect:damage"
+          }
+        },
+        {
+          "click": "#upgrade-add-button"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The added change has a remove button",
+          "selector": "#upgrade-features-list [data-upg-remove]",
+          "eq": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art 404s ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No remove button on the upgrade row",
+          "selector": "#upgrade-features-list [data-upg-remove]",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "removed-upgrade-change-is-gone",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.sweep\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#btn-new-card"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "[data-template-choice=\"blank\"]"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "select": {
+            "selector": "#upgrade-add-select",
+            "value": "effect:damage"
+          }
+        },
+        {
+          "click": "#upgrade-add-button"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#upgrade-features-list [data-upg-remove]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The upgrade row is removed",
+          "selector": "#upgrade-features-list .feature-row",
+          "eq": 0
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art 404s ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The upgrade row is still listed",
+          "selector": "#upgrade-features-list .feature-row",
+          "min": 1
+        }
+      ]
     }
   ]
 }
