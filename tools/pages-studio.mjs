@@ -1,10 +1,11 @@
 // Score Studio links and paths for the GitHub Pages site; every name and word is in pages-studio.json.
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const CONFIG_URL = new URL('./pages-studio.json', import.meta.url);
+const CONFIG_PATH = fileURLToPath(new URL('./pages-studio.json', import.meta.url));
 const CHANNEL_TOKEN = '{channel}';
 
-export const StudioPages = JSON.parse(readFileSync(CONFIG_URL, 'utf8'));
+export const StudioPages = JSON.parse(readFileSync(CONFIG_PATH, 'utf8'));
 
 function fillChannel(template, channel)
 {
