@@ -14,6 +14,7 @@ import {
 import { computeTokenBindings } from './validate/tokenBindings.js';
 import { EffectFaceScale } from './features/statusFace.js';
 import { ApplyGearCardRules, GearAlwaysOn } from './gearEffects.js';
+import { CardChargeRules } from './chargedCost.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
 
 const probeScopes = new WeakMap();
@@ -299,20 +300,22 @@ export function CardScoreReferenceContext(def, { registries } = {})
 }
 
 // A profile holding only this card, without resource variants, so edited costs stay authoritative.
-function SingleCardSubject(profile, card)
+// It carries the registries' balance so the card is priced with their charge rules.
+function SingleCardSubject(profile, card, registries)
 {
   return {
     gameProfile: {
       ...profile,
       content: { ...profile.content, cards: [card], resourceVariants: {} },
     },
+    balance: registries?.balance,
   };
 }
 
 // Probes reuse one subject per scope; the slot is emptied again so no candidate is kept.
-function ProjectProbeCard(scoped, profile, source)
+function ProjectProbeCard(scoped, profile, source, registries)
 {
-  const subject = scoped.probeSubject ||= SingleCardSubject(profile, null);
+  const subject = scoped.probeSubject ||= SingleCardSubject(profile, null, registries);
   const slot = subject.gameProfile.content.cards;
   slot[0] = source;
   try
@@ -326,18 +329,19 @@ function ProjectProbeCard(scoped, profile, source)
 }
 
 // The strict probe projection, or a plain copy where the profile has no content.
-function ProbeCardFor(scoped, profile, source)
+function ProbeCardFor(scoped, profile, source, registries)
 {
   const projected = profile?.content
-    ? ProjectProbeCard(scoped, profile, source)
+    ? ProjectProbeCard(scoped, profile, source, registries)
     : null;
   return projected || structuredClone(source);
 }
 
 // projectGameCard returns a frozen clone; only its effects are written below.
-function ProjectPublicCard(profile, source)
+function ProjectPublicCard(profile, source, registries)
 {
-  const projected = Profile.projectGameCard(SingleCardSubject(profile, source), source.id);
+  const subject = SingleCardSubject(profile, source, registries);
+  const projected = Profile.projectGameCard(subject, source.id);
   if (!projected)
   {
     return null;
@@ -478,7 +482,7 @@ export function ProjectCardMechanicalValues(def, { registries, rules, projection
     const keyIsExact = data && !native && !hasLossyJson(authored);
     if (!keyIsExact)
     {
-      probeCard = ProbeCardFor(scoped, profile, probeSource);
+      probeCard = ProbeCardFor(scoped, profile, probeSource, registries);
     }
   }
   if (!data)
@@ -489,13 +493,13 @@ export function ProjectCardMechanicalValues(def, { registries, rules, projection
     let card = probeCard;
     if (!probe && profile?.content)
     {
-      card = ProjectPublicCard(profile, source) || card;
+      card = ProjectPublicCard(profile, source, registries) || card;
     }
     card ||= structuredClone(source);
     // Always-on gear applies once, as staticCardTokens does, so its effects are bound too.
     if (gear?.rules?.length)
     {
-      card = ApplyGearCardRules(gear.rules, card, gear.state);
+      card = ApplyGearCardRules(gear.rules, card, gear.state, CardChargeRules(registries));
     }
     if (probe && !scoped.tokenReader)
     {
