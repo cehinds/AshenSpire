@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
+- **Score Studio edits card art layers and art by tag** ([#3222](https://github.com/cehinds/AshenSpire/pull/3222), `0.7.5.417`). Swap, hide and restack a card's layers, give a tag its own art, and the game draws the same.
 - **Score Studio has one menu bar for web and desktop** ([#3219](https://github.com/cehinds/AshenSpire/pull/3219), `0.7.5.417`). File, Edit, View, Deck, Cards, Tools, Window and Help work the same in the browser and the Windows app, with update progress and advanced settings.
 - **Score Studio checks pass again after Name words** ([#3220](https://github.com/cehinds/AshenSpire/pull/3220), `0.7.5.415`). The word-pool labels use full text keys and the new module is listed.
 - **Studio projects keep the newest save and track deck changes per project** ([#3213](https://github.com/cehinds/AshenSpire/pull/3213), `0.7.5.413`). A reload after Save always opens the saved work, and Save deck follows the open project's own saved decks.
