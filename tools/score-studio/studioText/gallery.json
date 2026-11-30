@@ -154,6 +154,8 @@
     "addedToDeck": "Added {count} selected {noun}(s) to the deck.",
     "removedFromDeck": "Removed selected {noun}s from this deck.",
     "copyName": "{name} deck",
+    "memberCost": "{sp} SP · {mp} MP",
+    "expand": "Show or hide {name}",
     "otherGroup": "other",
     "templateItems": "Subclass lists are templates. Copy the template to a custom deck first.",
     "chooseCopy": "Choose a deck to copy."

@@ -19,6 +19,7 @@ const DockId = Object.freeze(
         EntityPreview: 'customization-entity-preview',
         CardMenuButton: 'customization-card-menu-button',
         CardMenu: 'customization-card-menu',
+        BackToDeck: 'customization-back-to-deck',
         Content: 'customization-content',
         Empty: 'customization-empty',
         ArtTab: 'tab-art',
@@ -288,6 +289,8 @@ export function initCardEditorDock(ctx)
         }
     }
     let docked = true, view = 'properties', context = 'cards', returnTarget = null;
+    // A node in the Decks view that hosts the active card's main component instead of the header.
+    let entityHost = null;
     try
     {
         docked = storage?.getItem(CARD_EDITOR_DOCK_KEY) !== 'false';
@@ -505,6 +508,16 @@ export function initCardEditorDock(ctx)
     function openCardMenu()
     {
         cardMenu.replaceChildren();
+        if (entityHost && ctx.onMoreProperties)
+        {
+            const more = button(StudioText('editorDock.entity.moreProperties'), () =>
+            {
+                closeCardMenu(false);
+                ctx.onMoreProperties(selectedId('cards'));
+            }, DockClass.MenuItem);
+            more.setAttribute('role', 'menuitem');
+            cardMenu.append(more);
+        }
         for (const action of ctx.getCardActions?.() || [])
         {
             if (action.separator)
@@ -577,7 +590,8 @@ export function initCardEditorDock(ctx)
     });
     function placeQuickFields()
     {
-        const inHeader = !!scoreSummary && view === 'properties' && context === 'cards'
+        const showsBasics = view === 'properties' || entityHost !== null;
+        const inHeader = !!scoreSummary && showsBasics && context === 'cards'
             && isValid('cards') && !previewPrefs.collapsed;
         for (const node of quickFields)
         {
@@ -606,7 +620,8 @@ export function initCardEditorDock(ctx)
     // may keep them while one of its own controls is mid-edit. Nothing to show empties and hides the column.
     function placeContextFields()
     {
-        const eligible = !!scoreSummary && view !== 'properties' && context === 'cards'
+        const eligible = !!scoreSummary && view !== 'properties' && !entityHost
+            && context === 'cards'
             && isValid('cards') && !previewPrefs.collapsed;
         if (contextFields.dataset.contextView !== view)
         {
@@ -702,8 +717,37 @@ export function initCardEditorDock(ctx)
     const paneToggle = button(StudioText('editorDock.pane.undock'), toggle);
     paneToggle.id = DockId.DockToggle;
     toggles.push(paneToggle);
-    toolbar.append(label, select, paneToggle);
+    const backToDeck = button(
+        StudioText('editorDock.pane.backToDeck'),
+        () => ctx.onBackToDeck?.(),
+    );
+    backToDeck.id = DockId.BackToDeck;
+    backToDeck.hidden = true;
+    toolbar.append(label, select, backToDeck, paneToggle);
     pane.append(toolbar, entity, content);
+    rememberHome(entity);
+    // Moves the active card's main component into a Decks view row, or back to its header.
+    function setEntityHost(node)
+    {
+        entityHost = node || null;
+        if (entityHost)
+        {
+            entityHost.append(entity);
+        }
+        else
+        {
+            const home = homes.get(entity);
+            if (home && home.nextSibling !== entity)
+            {
+                home.after(entity);
+            }
+        }
+        placeQuickFields();
+    }
+    function showsBack()
+    {
+        backToDeck.hidden = !(view === 'properties' && ctx.getDeckReturn?.());
+    }
     for (const [key, layout] of Object.entries(layouts))
     {
         const row = layout?.querySelector(DockSelector.NamesRow)
@@ -1027,8 +1071,13 @@ export function initCardEditorDock(ctx)
         {
             /* Optional persistence. */
         }
+        if (view !== 'decks' && entityHost)
+        {
+            setEntityHost(null);
+        }
         refresh();
         ctx.onViewChange?.(view);
+        showsBack();
     }
     function edit(id, kind = 'cards')
     {
@@ -1379,6 +1428,8 @@ export function initCardEditorDock(ctx)
             fitCardToFields();
         },
         showProperties,
+        setEntityHost,
+        refreshBack: showsBack,
         setPanel,
         getPanel: () => panel,
         setDocked,

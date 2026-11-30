@@ -453,6 +453,7 @@ export const activeEntities = CreateActiveEntities({
     {
         editBursts.endAll();
         SaveWorkingContext();
+        StudioUi.deckListPanelUi?.refresh();
     },
 });
 

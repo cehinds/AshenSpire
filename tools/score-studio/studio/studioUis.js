@@ -20,6 +20,7 @@ import {
     CardDefToFace,
     LIVE_ID_PREFIX,
     NormalizeStudioCard,
+    ScoreCardEntry,
 } from './cardModel.js';
 import {
     ClearGalleryFilters,
@@ -77,6 +78,7 @@ import { initCardSelectionUi } from '../cardSelection.js';
 import { initCardEditorDock } from '../cardEditorDock.js';
 import { initDeckListPanel } from '../deckListPanel.js';
 import { initDeckWorkspace } from '../deckWorkspace.js';
+import { RenderCardWithLayers } from './cardFace.js';
 import { initGalleryZoom } from '../galleryZoom.js';
 import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from '../studioSave.js';
@@ -228,6 +230,31 @@ function initCardSelection()
     });
 }
 
+// Set when Properties was opened from a deck row, so Back to deck can return to it.
+let deckReturn = null;
+
+function moreProperties(cardId)
+{
+    deckReturn = {
+        deckId: StudioUi.deckListPanelUi.viewState().deckId,
+        cardId,
+    };
+    StudioUi.cardEditorDockUi.showProperties();
+}
+
+function backToDeck()
+{
+    const target = deckReturn;
+    deckReturn = null;
+    if (!target)
+    {
+        return;
+    }
+    StudioUi.cardEditorDockUi.setView(DECKS_VIEW);
+    StudioUi.deckListPanelUi.open(target.deckId);
+    StudioUi.deckListPanelUi.expand(target.cardId);
+}
+
 function refreshDeckViewState()
 {
     StudioUi.deckWorkspaceUi?.refresh();
@@ -260,6 +287,13 @@ function initDeckLists()
         saveDraft: SaveDraft,
         syncAllViews: SyncAllViews,
         toast: Toast,
+        renderCardThumb: (card, container) => RenderCardWithLayers(
+            card,
+            container,
+            ScoreCardEntry(card),
+        ),
+        mutateDeck: (deckId, change) => StudioUi.deckWorkspaceUi.mutateDeck(deckId, change),
+        hostEntity: node => StudioUi.cardEditorDockUi?.setEntityHost(node),
         getContext: () => StudioUi.activeGallery,
         selectedItemKeys: () => state.selectedItemKey
             ? [state.selectedItemKey]
@@ -295,6 +329,10 @@ function focusAndSelect(input)
 
 function renderPaneView(view)
 {
+    if (view === PaneView.design || view === PaneView.weights)
+    {
+        deckReturn = null;
+    }
     refreshDeckViewState();
     if (view === PaneView.design)
     {
@@ -340,6 +378,9 @@ function initEditorDock()
         // A context change from inside the dock moves the gallery with it.
         onContextChange: kind => ShowGallery(kind),
         onViewChange: renderPaneView,
+        onMoreProperties: moreProperties,
+        onBackToDeck: backToDeck,
+        getDeckReturn: () => deckReturn,
     });
 }
 

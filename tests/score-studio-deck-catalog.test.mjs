@@ -87,16 +87,19 @@ test('missing IDs are reported without losing references; invalid/deleted filter
   assert.deepEqual([...filterMembership(state, 'class:invented', 'items')], []);
 });
 
-test('a deck row selects its card and then asks for the properties it promises', () => withKitDom(dom => {
+test('a deck row selects its card and expands in place', () => withKitDom(dom => {
   const state = { cards: [{ id: 'a', name: 'Alpha', class: 'colorless', type: 'skill' }, { id: 'b', name: 'Beta', class: 'colorless', type: 'skill' }], items: [],
     customDecks: [{ id: 'mine', name: 'Mine', cardIds: ['a', 'b'], itemKeys: [] }], selectedCardId: 'a' };
   const calls = [];
   const panel = initDeckListPanel({ document: dom.document, state, pushHistory() {},
-    selectCard: id => { state.selectedCardId = id; calls.push(['select', id]); },
-    onRowSelect: (id, isItem) => calls.push(['row', id, isItem, state.selectedCardId]) });
+    selectCard: id => { state.selectedCardId = id; calls.push(['select', id]); } });
   assert.equal(panel.element.querySelector('[data-deck-note]').textContent, StudioText('gallery.deckList.rowsNote', { noun: StudioText('gallery.nouns.card') }));
-  const row = panel.element.querySelector('[data-deck-card-id="b"] .deck-list-card-main');
-  row.click();
-  assert.deepEqual(calls, [['select', 'b'], ['row', 'b', false, 'b']]);
-  assert.equal(panel.element.querySelector('[data-deck-card-id="b"] .deck-list-card-main').getAttribute('aria-current'), 'true');
+  const head = panel.element.querySelector('[data-deck-card-id="b"] .deck-member-head');
+  head.click();
+  assert.deepEqual(calls, [['select', 'b']]);
+  const row = panel.element.querySelector('[data-deck-card-id="b"]');
+  assert.ok(row.classList.contains('is-expanded'));
+  assert.ok(row.querySelector('.deck-member-body'));
+  row.querySelector('.deck-member-head').click();
+  assert.ok(!panel.element.querySelector('[data-deck-card-id="b"]').classList.contains('is-expanded'));
 }));

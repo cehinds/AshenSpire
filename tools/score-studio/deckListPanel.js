@@ -21,8 +21,19 @@ const DeckListClass = Object.freeze(
         Remove: 's-btn s-btn-sm deck-list-remove',
         Group: 'deck-list-group',
         Muted: 'studio-muted',
+        Member: 'deck-member',
+        MemberHead: 'deck-member-head',
+        MemberThumb: 'deck-member-thumb',
+        MemberName: 'deck-member-name',
+        MemberEffect: 'deck-member-effect',
+        MemberCost: 'deck-member-cost',
+        MemberBody: 'deck-member-body',
+        Expanded: 'is-expanded',
     },
 );
+// The first line the card face draws is its main effect.
+const FACE_LINE_SELECTOR = '.face-line';
+const THUMB_SIGNATURE_KEY = 'thumbSignature';
 // Selectors for the panel's own controls.
 const DeckListSelector = Object.freeze(
     {
@@ -49,6 +60,7 @@ const DeckDefault = Object.freeze(
         Rarity: 'common',
         DeckId: 'class:colorless',
         CustomKind: 'custom',
+        AllKind: 'all',
     },
 );
 const SUBCLASS_LIST_PREFIX = 'subclass-list.';
@@ -359,6 +371,8 @@ export function initDeckListPanel(ctx)
     const search = el(DeckListSelector.Search);
     const groups = el(DeckListSelector.Groups);
     let activeDeckId = null, previousContext = null;
+    let expandedCardId = null, lastSignature = null, expandedBody = null;
+    const thumbCache = new Map();
     const context = () => ctx.getContext?.() === 'items' ? 'items' : 'cards';
     const selectionIds = () =>
     {
@@ -403,8 +417,155 @@ export function initDeckListPanel(ctx)
                 : createDeckFromSelection(state, name, ids),
         );
     }
+    function costText(card)
+    {
+        return StudioText(
+            'gallery.deckList.memberCost',
+            {
+                sp: StaminaCostOf(card) ?? 0,
+                mp: card.manaCost ?? 0,
+            },
+        );
+    }
+    function renderThumb(card)
+    {
+        const thumb = document.createElement('span');
+        thumb.className = DeckListClass.MemberThumb;
+        const signature = JSON.stringify(card);
+        const cached = thumbCache.get(card.id);
+        if (cached?.signature === signature)
+        {
+            thumb.append(cached.node.cloneNode(true));
+            return thumb;
+        }
+        ctx.renderCardThumb?.(card, thumb);
+        thumbCache.set(card.id, { signature, node: thumb.cloneNode(true) });
+        return thumb;
+    }
+    // The thumbnail is redrawn only when the card changed; the effect line is read from it.
+    function paintMemberHead(head, card)
+    {
+        const signature = JSON.stringify(card);
+        if (head.dataset[THUMB_SIGNATURE_KEY] !== signature)
+        {
+            head.dataset[THUMB_SIGNATURE_KEY] = signature;
+            head.querySelector(`.${DeckListClass.MemberThumb}`).replaceWith(renderThumb(card));
+        }
+        const line = head.querySelector(FACE_LINE_SELECTOR)?.textContent ?? '';
+        head.querySelector(`.${DeckListClass.MemberName}`).textContent = card.name;
+        head.querySelector(`.${DeckListClass.MemberEffect}`).textContent = line.trim();
+        head.querySelector(`.${DeckListClass.MemberCost}`).textContent = costText(card);
+    }
+    function renderMemberHead(card)
+    {
+        const head = document.createElement('button');
+        head.type = 'button';
+        head.className = DeckListClass.MemberHead;
+        const name = document.createElement('span');
+        name.className = DeckListClass.MemberName;
+        const effect = document.createElement('span');
+        effect.className = DeckListClass.MemberEffect;
+        const cost = document.createElement('span');
+        cost.className = DeckListClass.MemberCost;
+        const thumb = document.createElement('span');
+        thumb.className = DeckListClass.MemberThumb;
+        head.append(thumb, name, effect, cost);
+        paintMemberHead(head, card);
+        head.title = StudioText('gallery.deckList.expand', { name: card.name });
+        head.setAttribute('aria-expanded', String(card.id === expandedCardId));
+        head.addEventListener('click', () => toggleExpanded(card.id));
+        return head;
+    }
+    function toggleExpanded(cardId)
+    {
+        expandedCardId = expandedCardId === cardId
+            ? null
+            : cardId;
+        if (expandedCardId)
+        {
+            ctx.selectCard?.(expandedCardId);
+        }
+        refresh();
+        ctx.onViewStateChange?.();
+    }
+    function renderMember(card, deck)
+    {
+        const row = document.createElement('div');
+        row.className = `${DeckListClass.Row} ${DeckListClass.Member}`;
+        row.dataset.deckCardId = card.id;
+        const isExpanded = card.id === expandedCardId;
+        row.classList.toggle(DeckListClass.Expanded, isExpanded);
+        row.append(renderMemberHead(card));
+        if (deck.kind !== DeckDefault.AllKind)
+        {
+            row.append(renderRemove(card, deck));
+        }
+        if (isExpanded)
+        {
+            expandedBody = document.createElement('div');
+            expandedBody.className = DeckListClass.MemberBody;
+            row.append(expandedBody);
+        }
+        return row;
+    }
+    function renderRemove(card, deck)
+    {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = DeckListClass.Remove;
+        remove.textContent = StudioText('gallery.deckList.remove');
+        remove.setAttribute(
+            'aria-label',
+            StudioText('gallery.deckList.removeLabel', { card: card.name, deck: deck.name }),
+        );
+        remove.addEventListener('click', () =>
+        {
+            ctx.mutateDeck?.(
+                deck.id,
+                (decks, id) => removeSelectedCardsFromDeck(decks, id, [card.id]),
+            );
+            ctx.toast?.(
+                StudioText('gallery.deckList.removed', { card: card.name, deck: deck.name }),
+            );
+        });
+        return remove;
+    }
+    // A card the left gallery selects takes the expansion if the deck holds it, else it closes.
+    function followSelection(view)
+    {
+        if (!expandedCardId || expandedCardId === state.selectedCardId)
+        {
+            return;
+        }
+        const holds = view.deck?.cardIds.includes(state.selectedCardId);
+        expandedCardId = holds
+            ? state.selectedCardId
+            : null;
+    }
+    function rowsSignature(view, mode)
+    {
+        const ids = view.groups.flatMap(group => group.cards?.map(card => card.id) ?? []);
+        return JSON.stringify([activeDeckId, mode, search.value, expandedCardId, ids]);
+    }
+    function updateMemberHeads(view)
+    {
+        for (const card of view.groups.flatMap(group => group.cards))
+        {
+            const head = groups.querySelector(
+                `[data-deck-card-id="${CSS.escape(card.id)}"] .${DeckListClass.MemberHead}`,
+            );
+            if (head)
+            {
+                paintMemberHead(head, card);
+            }
+        }
+    }
     function renderRow(card, deck, readonly, mode)
     {
+        if (mode !== 'items')
+        {
+            return renderMember(card, deck);
+        }
         const isItem = mode === 'items', id = isItem ? card.key : card.id;
         const row = document.createElement('div');
         row.className = DeckListClass.Row;
@@ -575,6 +736,18 @@ export function initDeckListPanel(ctx)
             || !(ctx.selectCards || ctx.setSelectedCardIds);
         el(DeckListSelector.SelectShown).hidden = isItem;
         el(DeckListSelector.Create).textContent = createText(selected.length, isItem);
+        followSelection(view);
+        const signature = rowsSignature(view, mode);
+        if (!isItem && signature === lastSignature)
+        {
+            updateMemberHeads(view);
+            return;
+        }
+        lastSignature = isItem
+            ? null
+            : signature;
+        ctx.hostEntity?.(null);
+        expandedBody = null;
         groups.replaceChildren();
         for (const group of view.groups)
         {
@@ -607,6 +780,7 @@ export function initDeckListPanel(ctx)
                 : StudioText('gallery.deckList.missingCards', { list });
             groups.append(note);
         }
+        ctx.hostEntity?.(expandedBody);
     }
     select.addEventListener('change', () =>
     {
@@ -710,10 +884,19 @@ export function initDeckListPanel(ctx)
         viewState: () => ({
             deckId: activeDeckId,
             search: search.value,
+            expandedCardId,
         }),
-        // An unknown stored deck keeps the default one; refresh() settles that.
-        restore: ({ deckId, search: storedSearch }) =>
+        expand: cardId =>
         {
+            expandedCardId = cardId;
+            ctx.selectCard?.(cardId);
+            refresh();
+            ctx.onViewStateChange?.();
+        },
+        // An unknown stored deck keeps the default one; refresh() settles that.
+        restore: ({ deckId, search: storedSearch, expandedCardId: storedExpanded }) =>
+        {
+            expandedCardId = storedExpanded || null;
             if (deckId && resolveStudioDeck(state, deckId))
             {
                 activeDeckId = deckId;
