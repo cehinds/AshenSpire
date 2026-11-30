@@ -1,0 +1,24 @@
+{
+  "$note": "The Combat Sandbox controls, read by studio/sandboxControls.js: the A/B weight slots (kept in localStorage under storage), Refill, and End turn.",
+  "storage": "ashenspire:scoreStudioAB:v1",
+  "slots": [
+    {
+      "$note": "Slot A's Save and Load buttons.",
+      "slot": "A",
+      "saveId": "btn-slot-a-save",
+      "loadId": "btn-slot-a-load"
+    },
+    {
+      "$note": "Slot B's Save and Load buttons.",
+      "slot": "B",
+      "saveId": "btn-slot-b-save",
+      "loadId": "btn-slot-b-load"
+    }
+  ],
+  "refill": {
+    "$note": "Refill tops Stamina and Mana up to the player's maximum (fallbackMaximum when it has none), and never below minimum.",
+    "fallbackMaximum": 3,
+    "minimum": 10
+  },
+  "endTurnReactionLimit": 8
+}
