@@ -108,8 +108,7 @@ export function IsSpellForCost(context, definition)
 export function SpellCostAdjust(context, definition, price)
 {
     const block = SpellCostRules(context);
-    // The spell cost rules skip a card authored with manaAsWritten.
-    if (!block || definition?.manaAsWritten === true || !IsSpellForCost(context, definition))
+    if (!block || !IsSpellForCost(context, definition))
     {
         return {
             ...price,
@@ -122,7 +121,10 @@ export function SpellCostAdjust(context, definition, price)
         cardExceptions(block.tags, definition),
     );
     const stamina = ApplySpellCostRules(rules, SpellCostResource.Stamina, price.stamina);
-    const mana = ApplySpellCostRules(rules, SpellCostResource.Mana, price.mana);
+    // A card authored with manaAsWritten keeps its MP; the rules still change its SP.
+    const mana = definition.manaAsWritten === true
+        ? price.mana
+        : ApplySpellCostRules(rules, SpellCostResource.Mana, price.mana);
     return {
         stamina: Math.max(0, stamina),
         mana: GearManaCost(definition, mana),

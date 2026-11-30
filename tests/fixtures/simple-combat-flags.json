@@ -116,6 +116,14 @@
       "mana": 0
     }
   },
+  "pinnedPreparedSpellProbe": {
+    "$note": "The same spell pinned by Score Studio (manaAsWritten): Prepared still cuts its SP, and its MP stays as written.",
+    "cardId": "starShower",
+    "price": {
+      "stamina": 2,
+      "mana": 2
+    }
+  },
   "triangleProbe": {
     "$note": "Stance triangle (step 2a): ruleset readings, matchups, Block bonus and card stances.",
     "rulesetCases": [

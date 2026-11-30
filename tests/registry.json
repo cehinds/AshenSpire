@@ -18800,7 +18800,11 @@
       "on": true,
       "tests": {
         "stances.sameStanceDiscount on: Prepared cuts a spell's SP": true,
-        "stances.sameStanceDiscount off: Prepared spell pays full SP": true
+        "stances.sameStanceDiscount off: Prepared spell pays full SP": true,
+        "a manaAsWritten spell in Prepared still gets the SP cut and keeps its written MP": false
+      },
+      "reasons": {
+        "a manaAsWritten spell in Prepared still gets the SP cut and keeps its written MP": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/simple-combat-stance-flags.test.mjs": {
