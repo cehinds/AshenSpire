@@ -174,25 +174,36 @@ export class DraftedContentApi extends ContentApi
         }
     }
 
-    // Keep mine overwrites on purpose; use the game's drops the draft and rereads the disk;
-    // cancel leaves the draft marked changed.
+    // Keep mine overwrites on purpose and asks again if the file changes once more; use the
+    // game's drops the draft and rereads the disk; cancel leaves the draft marked changed.
     async ResolveConflict(
         path,
         text,
         error,
     )
     {
-        const choice = await this.askConflict(path);
-        if (choice === ConflictChoice.keep)
+        let choice = await this.askConflict(path);
+        while (choice === ConflictChoice.keep)
         {
             const onDisk = await super.ReadFile(path);
-            const result = await super.SaveFile(
-                path,
-                text,
-                onDisk,
-            );
-            this.drafts.Remove(path);
-            return result;
+            try
+            {
+                const result = await super.SaveFile(
+                    path,
+                    text,
+                    onDisk,
+                );
+                this.drafts.Remove(path);
+                return result;
+            }
+            catch (retryError)
+            {
+                if (!retryError.stale)
+                {
+                    throw retryError;
+                }
+                choice = await this.askConflict(path);
+            }
         }
         if (choice === ConflictChoice.useGame)
         {

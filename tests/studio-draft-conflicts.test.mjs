@@ -140,3 +140,49 @@ test('a cancelled conflict keeps the open file changed instead of rereading it c
   assert.equal(result.refused, 'changed');
   assert.equal(file.dirty, true);
 });
+
+test('Keep mine asks again when the file changes once more, and Cancel then keeps the draft', async () =>
+{
+  const puts = [];
+  let diskText = fixture.diskNow;
+  globalThis.fetch = async (url, options = {}) =>
+  {
+    if (options.method !== 'PUT')
+    {
+      return { ok: true, json: async () => ({ text: diskText }) };
+    }
+    const body = JSON.parse(options.body);
+    puts.push(body);
+    const probe = new DraftedContentApi(apiConfig, {});
+    const current = await probe.Hash(diskText);
+    // A third disk edit lands right after the first retry reads the file.
+    if (puts.length === 2)
+    {
+      diskText = fixture.diskThird;
+    }
+    return body.baseHash === current
+      && puts.length !== 2
+      ? { ok: true, json: async () => ({ ok: true }) }
+      : { ok: false, json: async () => ({ error: 'changed', stale: true }) };
+  };
+  const answers = [ConflictChoice.keep, ConflictChoice.cancel];
+  const removed = [];
+  const drafts = {
+    Has: path => path === fixture.path,
+    Read: () => fixture.draftText,
+    Base: () => fixture.baseTextOfDraft,
+    Remove: path => removed.push(path),
+  };
+  const asked = [];
+  const api = new DraftedContentApi(apiConfig, drafts, async path =>
+  {
+    asked.push(path);
+    return answers.shift();
+  });
+  await assert.rejects(
+    api.SaveFile(fixture.path, fixture.draftText, fixture.storeBaseText),
+    error => error.keepsDraft === true && !error.stale,
+  );
+  assert.equal(asked.length, 2);
+  assert.deepEqual(removed, []);
+});
