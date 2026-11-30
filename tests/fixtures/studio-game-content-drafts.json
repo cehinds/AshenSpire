@@ -1,0 +1,7 @@
+{
+  "$note": "Game rules files drafted in the workspace: one path, its text, and what a save to the editor server must do.",
+  "path": "games/ashenspire/bundles/core/bundle.json",
+  "draftText": "{\"drafted\":true}",
+  "diskText": "{\"drafted\":false}",
+  "summaryIncludes": "Game rules file(s) edited"
+}

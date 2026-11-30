@@ -111,6 +111,45 @@ export class OfflineContentApi extends ContentApi
     }
 }
 
+// With the editor server running, files drafted offline show first and Save writes them to the
+// game, then drops the draft.
+export class DraftedContentApi extends ContentApi
+{
+    constructor(
+        apiConfig,
+        drafts,
+    )
+    {
+        super(apiConfig);
+        this.drafts = drafts;
+    }
+
+    async ReadFile(path)
+    {
+        return this.drafts.Has(path)
+            ? this.drafts.Read(path)
+            : super.ReadFile(path);
+    }
+
+    async SaveFile(
+        path,
+        text,
+        baseText,
+        create = false,
+    )
+    {
+        const onDisk = await super.ReadFile(path).catch(() => baseText);
+        const result = await super.SaveFile(
+            path,
+            text,
+            onDisk,
+            create,
+        );
+        this.drafts.Remove(path);
+        return result;
+    }
+}
+
 /** The server API when /__content/ answers, else the offline one over the workspace drafts. */
 export async function OpenContentApi(apiConfig, drafts)
 {
@@ -122,7 +161,9 @@ export async function OpenContentApi(apiConfig, drafts)
     try
     {
         await server.ListFolder(apiConfig.offline.probeFolder);
-        return server;
+        return drafts.Paths().length
+            ? new DraftedContentApi(apiConfig, drafts)
+            : server;
     }
     catch
     {

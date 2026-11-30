@@ -9,6 +9,12 @@ const KEEP_AUTO_NAMES_OFF = Object.freeze({ autoName: false });
 
 const workspaceFiles = Object.freeze({
     Has: path => Object.hasOwn(state.gameContent, path),
+    Paths: () => Object.keys(state.gameContent),
+    Remove(path)
+    {
+        delete state.gameContent[path];
+        SaveDraft(KEEP_AUTO_NAMES_OFF);
+    },
     Read: path => state.gameContent[path],
     Write(path, text)
     {
