@@ -1,5 +1,5 @@
-// How Invulnerability and Decoy meet a Core hit, authored in combatExpansionMatchups.json
-// (prevention): the spend order against Evade, and per-hit or per-action spending per status.
+// How Invulnerability and Decoy meet a Core hit, from combatExpansionMatchups.json prevention.
+// It sets the spend order against Evade, and per-hit or per-action spending per status.
 import { combatExpansionMatchups } from '../content/combatMatchups.js';
 
 export const PreventionOrder = Object.freeze({
@@ -41,9 +41,8 @@ export function PreventionRules(ctx)
   return carried?.prevention ?? combatExpansionMatchups.prevention;
 }
 
-// In an action that still lands, whether a Counter answers the hits Evade took
-// (counter.answerEvadedHits). A run saved before the key keeps the old answer mid-fight;
-// only a fight without a carried snapshot reads the shipped value.
+// Whether a Counter answers the hits Evade took in an action that lands (counter.answerEvadedHits).
+// A run saved before the key keeps the old answer; a fight with no snapshot reads the shipped one.
 export function CounterAnswersEvadedHits(ctx)
 {
   const carriedCounter = carriedMatchups(ctx)?.counter;
