@@ -67,7 +67,9 @@
     "tests/checkers/templateRules.mjs",
     "tests/checkers/shadows.mjs",
     "tests/checker-parity.test.mjs",
-    "tests/checkers/probes/derive.mjs"
+    "tests/checkers/probes/derive.mjs",
+    "tests/helpers/saveFixtures.mjs",
+    "tests/save-fixtures.test.mjs"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
