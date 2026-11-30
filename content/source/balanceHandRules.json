@@ -1,0 +1,13 @@
+{
+  "retain": false,
+  "shuffleHand": true,
+  "promptDiscard": false,
+  "discardLimit": 10,
+  "replaceDiscards": false,
+  "overflow": "discard",
+  "reshuffle": true,
+  "drawMode": "fixed",
+  "$note": {
+    "discardLimit": "Most cards the player may discard by choice at turn end. Forced discards can exceed it."
+  }
+}

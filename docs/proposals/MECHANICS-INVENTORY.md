@@ -41,11 +41,11 @@ Engine code only implements generic methods, templates and hooks (CODE-STYLE.md,
 
 ### Damage
 
-- [~] src/content/combatRules.js:9 damage types: tag, physical, magicShare (12 rows) → `table` (`balanceCombatRules.json`, chore/CombatRulesJson)
-- [~] src/content/combatRules.js:32 magic schools: magicShare, magicType, physicalType → `table`
-- [~] src/content/combatRules.js:46 magicSplit, armour scale/cap, resistance and vulnerability caps → `table`
-- [~] src/content/combatRules.js:50 impact family/grip/delivery, fallback source, equipment families → `table`
-- [~] src/content/combatRules.js:63 dodge stamina, recovery per turn, trigger limits, stacking cap → `table`
+- [x] src/content/combatRules.js:9 damage types: tag, physical, magicShare (12 rows) → `table` (#3175)
+- [x] src/content/combatRules.js:32 magic schools: magicShare, magicType, physicalType → `table` (#3175)
+- [x] src/content/combatRules.js:46 magicSplit, armour scale/cap, resistance and vulnerability caps → `table` (#3175)
+- [x] src/content/combatRules.js:50 impact family/grip/delivery, fallback source, equipment families → `table` (#3175)
+- [x] src/content/combatRules.js:63 dodge stamina, recovery per turn, trigger limits, stacking cap → `table` (#3175)
 - [ ] src/model/fixCoreMechanics.js:124 broken x1.5, smash vs defensive 1.25/0.5, pierce 0.2 (defaults over fixCoreMechanics.json; save-pinned) → `table` (fixCoreMechanics.json only)
 - [ ] src/model/cardGenerator.js:44 BLOCK_ADD, HYBRID_MAGIC_SHARE, heavy status weight, MAX_HP_COST, MAX_COST → `table`
 
@@ -136,12 +136,13 @@ Engine code only implements generic methods, templates and hooks (CODE-STYLE.md,
 
 ## Resources
 
-- [~] src/content/resources.js:59 HUD_REFERENCE_MAX 200/20/20 → `table` (`balanceHudBars.json`, chore/CombatRulesJson)
-- [~] src/content/resources.js:68 HUD bar rows → `table`
-- [~] src/content/recoveryRules.js:16 after-combat and at-rest recovery → `table` (`balanceRecovery.json`, chore/CombatRulesJson)
-- [ ] src/content/handRules.js:12 handRulesDefaults → `table`
-- [ ] src/content/classLevelBonuses.js:6 fromLevel, amount, class attribute → `table`
-- [ ] src/content/staminaOrb.js:3 orb layout → `table`
+- [x] src/content/resources.js:59 HUD_REFERENCE_MAX 200/20/20 → `table` (#3175)
+- [x] src/content/resources.js:68 HUD bar rows → `table` (#3175)
+- [x] src/content/recoveryRules.js:16 after-combat and at-rest recovery → `table` (#3175)
+- [x] src/content/handRules.js:12 handRulesDefaults → `table` (#3194)
+- [ ] src/model/handRules.js:58,81 draw and overflow choice lists written in JS and in Studio → `vocab`
+- [x] src/content/classLevelBonuses.js:6 fromLevel, amount, class attribute → `table` (#3194)
+- [x] src/content/staminaOrb.js:3 orb layout → `table` (#3194)
 - [ ] src/model/statRows.js:24 stat row caps and stock bases → `table`
 - [ ] src/model/startingStatConfig.js:8, attributePointPreview.js:26 TOTAL_MAX, POOL_SCALE → `table`
 
@@ -230,7 +231,7 @@ These already live in JSON but Studio cannot edit them, so they still fail the S
 
 ## Count
 
-- Open items: 119.
-- In flight: 8.
+- Open items: 117.
+- In flight: 0.
 - JSON files without a Studio section: 36.
 - Update these lines as each family PR lands.
