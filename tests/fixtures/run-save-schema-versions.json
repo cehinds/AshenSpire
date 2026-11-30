@@ -169,10 +169,10 @@
     },
     "27": {
       "file": "saves/v27.json",
-      "ref": "b0d636e156c432c16c4af18b25f375663f540c28",
-      "capturedAt": "2026-11-29",
-      "provenance": "Captured from dev at ref (the last tree that wrote schema 27, before the Ward routing removal raised it to 28) with that tree's own createRunState and saveRun, default legacy profile, seed 0x10a5. It carries no featureModelVersions key, so every feature reads as version 1.",
-      "sha256": "a8a7cb3e4674559570812acaa9aa48a05f0f4be8bae7b9c7e5fa7e2eda9f4398"
+      "ref": "b734e8c0741b6c2183005f665876fd9fa570a9b1",
+      "capturedAt": "2026-11-20",
+      "provenance": "Captured by the working tree that introduces schema 27 (on top of ref), its own createRunState and saveRun, default legacy profile, seed 0x10a5. Current-schema capture; replace only by a later real schema27 capture before the next schema bump.",
+      "sha256": "c3e619b95c6c5c06f0156ecff82889be203670eb3c6a47f1b0a923050af5d554"
     },
     "28": {
       "file": "saves/v28.json",

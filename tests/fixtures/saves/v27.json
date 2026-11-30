@@ -3005,8 +3005,8 @@
           "perLevel": 0.1
         },
         "draw": {
-          "base": 3,
-          "intelligence": 1,
+          "base": 5,
+          "intelligence": 0.25,
           "min": 2,
           "max": 10,
           "perLevel": 0
@@ -3018,12 +3018,12 @@
         },
         "stamina": {
           "base": 3,
-          "dexterity": 1,
+          "dexterity": 0.25,
           "perLevel": 0.1
         },
         "mana": {
           "base": 1,
-          "wisdom": 1,
+          "wisdom": 0.25,
           "perLevel": 0.2
         },
         "poise": {
@@ -3032,15 +3032,15 @@
           "perLevel": 0
         },
         "openingHand": {
-          "base": 3,
+          "base": 5,
           "min": 2,
           "max": 10,
           "perLevel": 0,
-          "intelligence": 1
+          "intelligence": 0.25
         },
         "handSize": {
-          "base": 5,
-          "intelligence": 1,
+          "base": 7,
+          "intelligence": 0.2,
           "attributeBaseline": 4,
           "min": 1,
           "max": 20,
@@ -3068,8 +3068,8 @@
           "perLevel": 0.1
         },
         "draw": {
-          "base": 3,
-          "intelligence": 1,
+          "base": 5,
+          "intelligence": 0.25,
           "min": 2,
           "max": 10,
           "perLevel": 0
@@ -3081,12 +3081,12 @@
         },
         "stamina": {
           "base": 3,
-          "dexterity": 1,
+          "dexterity": 0.25,
           "perLevel": 0.1
         },
         "mana": {
           "base": 1,
-          "wisdom": 1,
+          "wisdom": 0.25,
           "perLevel": 0.2
         },
         "poise": {
@@ -3095,15 +3095,15 @@
           "perLevel": 0
         },
         "openingHand": {
-          "base": 3,
+          "base": 5,
           "min": 2,
           "max": 10,
           "perLevel": 0,
-          "intelligence": 1
+          "intelligence": 0.25
         },
         "handSize": {
-          "base": 5,
-          "intelligence": 1,
+          "base": 7,
+          "intelligence": 0.2,
           "attributeBaseline": 4,
           "min": 1,
           "max": 20,
@@ -3136,16 +3136,16 @@
       ]
     }
   },
-  "maxMana": 2,
-  "maxStamina": 4,
-  "energyMax": 4,
-  "drawPerTurn": 4,
-  "mana": 2,
-  "stamina": 4,
+  "maxMana": 1,
+  "maxStamina": 3,
+  "energyMax": 3,
+  "drawPerTurn": 5,
+  "mana": 1,
+  "stamina": 3,
   "ashenBlightBasePools": {
     "maxHp": 63,
-    "maxMana": 2,
-    "maxStamina": 4
+    "maxMana": 1,
+    "maxStamina": 3
   },
   "starterCardIds": [
     "bashingBlow",
@@ -3426,5 +3426,5 @@
       ]
     }
   ],
-  "savedAt": "2026-11-29T20:40:19.590Z"
+  "savedAt": "2026-11-21T07:06:29.848Z"
 }
