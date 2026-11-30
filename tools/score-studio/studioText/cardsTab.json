@@ -288,6 +288,7 @@
     "heading": "Name words",
     "intro": "Each row's words are a pool: a card picks one by its id and keeps it until rerolled (Auto-name again). Double-click a word to edit it.",
     "tables": {
+      "$note": "Each naming table's row label, named by namingPools.json textKey.",
       "base": "Base word",
       "element": "Element word",
       "effect": "Second-effect word",

@@ -4,52 +4,52 @@
     {
       "$note": "Base word by maneuver tag, or attack/skill by camp and range.",
       "path": ["card", "base"],
-      "textKey": "base"
+      "textKey": "cardsTab.namingPools.tables.base"
     },
     {
       "$note": "Element word by school or damage tag (magic cards).",
       "path": ["card", "element"],
-      "textKey": "element"
+      "textKey": "cardsTab.namingPools.tables.element"
     },
     {
       "$note": "Second-effect word by the scored part or tag it names.",
       "path": ["card", "effect"],
-      "textKey": "effect"
+      "textKey": "cardsTab.namingPools.tables.effect"
     },
     {
       "$note": "Rarity word by card rarity.",
       "path": ["card", "rarity"],
-      "textKey": "rarity"
+      "textKey": "cardsTab.namingPools.tables.rarity"
     },
     {
       "$note": "Element word by tradition tag, when a magic card has no element.",
       "path": ["card", "tradition"],
-      "textKey": "tradition"
+      "textKey": "cardsTab.namingPools.tables.tradition"
     },
     {
       "$note": "Words used when no table names a part (fallback.damage: a martial hit with no element).",
       "path": ["card", "fallback"],
-      "textKey": "fallback"
+      "textKey": "cardsTab.namingPools.tables.fallback"
     },
     {
       "$note": "Item base word by gear type.",
       "path": ["item", "base"],
-      "textKey": "itemBase"
+      "textKey": "cardsTab.namingPools.tables.itemBase"
     },
     {
       "$note": "Item effect word by mod.",
       "path": ["item", "mod"],
-      "textKey": "itemMod"
+      "textKey": "cardsTab.namingPools.tables.itemMod"
     },
     {
       "$note": "Item effect word by trigger op.",
       "path": ["item", "op"],
-      "textKey": "itemOp"
+      "textKey": "cardsTab.namingPools.tables.itemOp"
     },
     {
       "$note": "Item rarity word.",
       "path": ["item", "rarity"],
-      "textKey": "itemRarity"
+      "textKey": "cardsTab.namingPools.tables.itemRarity"
     }
   ],
   "keySources": {

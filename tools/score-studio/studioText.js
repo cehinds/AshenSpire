@@ -15,7 +15,9 @@ import sandboxTabText from './studioText/sandboxTab.json' with { type: 'json' };
 import dialogsText from './studioText/dialogs.json' with { type: 'json' };
 import cardTemplatesText from './studioText/cardTemplates.json' with { type: 'json' };
 import rebalanceText from './studioText/rebalance.json' with { type: 'json' };
-import desktopPanelText from './studioText/desktopPanel.json' with { type: 'json' };
+import desktopMenuText from './studioText/desktopMenu.json' with { type: 'json' };
+import desktopUpdateText from './studioText/desktopUpdate.json' with { type: 'json' };
+import advancedSettingsText from './studioText/advancedSettings.json' with { type: 'json' };
 import fileMenuText from './studioText/fileMenu.json' with { type: 'json' };
 import projectsText from './studioText/projects.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
@@ -34,7 +36,9 @@ const STUDIO_TEXT = Object.freeze(
         dialogs: dialogsText,
         cardTemplates: cardTemplatesText,
         rebalance: rebalanceText,
-        desktopPanel: desktopPanelText,
+        desktopMenu: desktopMenuText,
+        desktopUpdate: desktopUpdateText,
+        advancedSettings: advancedSettingsText,
         projects: projectsText,
         fileMenu: fileMenuText,
     },

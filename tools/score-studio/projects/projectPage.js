@@ -5,7 +5,11 @@ import {
     DRAFT_STORAGE_KEY,
     DraftSnapshot,
 } from '../studio/draft.js';
-import { HasUnshippedEdits } from '../studio/history.js';
+import {
+    HasUnshippedEdits,
+    RefreshDirtyStatus,
+} from '../studio/history.js';
+import { StudioSaveFileNames } from '../studioSaveFiles.js';
 import { SaveGameFiles } from '../studio/menuBuilder.js';
 import {
     state,
@@ -29,7 +33,15 @@ import {
     CreateIndexedDbBackend,
     CreateMemoryBackend,
 } from './projectBackends.js';
+import {
+    DefaultProjectId,
+    ProjectStorageNames,
+} from './projectFormat.js';
 import { ProjectStore } from './projectStore.js';
+import {
+    HandoffMarkerKey,
+    LoadHandoffDraft,
+} from './projectHandoff.js';
 import { ProjectSession } from './projectSession.js';
 import { ProjectUi } from './projectUi.js';
 import { StudioText } from '../studioText.js';
@@ -103,7 +115,13 @@ function createSession(backend)
         discardPendingDraft: freezeStorage,
         revision: () => StudioUi.studioSaveUi?.revision() ?? null,
         emptySnapshot,
+        currentDecks: () => state.customDecks,
+        decksDifferFromFile: () => Boolean(
+            StudioUi.studioSaveUi?.hasUnsavedFile(StudioSaveFileNames.Decks),
+        ),
+        onSaved: () => RefreshDirtyStatus(),
         draftRestored: () => StudioUi.draftRestored,
+        handoffApplied: () => Boolean(StudioUi.handoffDraft),
         commitFocusedField: () => CommitFocusedField(IsTextEntry),
         isAutosaveOn: () => state.autosave,
         confirmSwitch: (name) => StudioUi.projectUi.ConfirmSwitch(name),
@@ -139,6 +157,38 @@ async function openSession()
             session: fallback,
             recoveredFrom,
         };
+    }
+}
+
+/** At boot, before the draft restores: a saved project wins when its draft is stale or missing. */
+export async function ReconcileProjectDraft()
+{
+    const scope = DRAFT_STORAGE_KEY.slice(draftConfig.storageName.length);
+    const hasMarker = Boolean(localStorage.getItem(HandoffMarkerKey(scope)));
+    const hasDraft = localStorage.getItem(DRAFT_STORAGE_KEY) !== null;
+    if (!hasMarker && hasDraft)
+    {
+        return;
+    }
+    try
+    {
+        const store = new ProjectStore({ backend: await chooseBackend() });
+        const draft = await LoadHandoffDraft({
+            storage: localStorage,
+            keys: {
+                scope,
+                draft: DRAFT_STORAGE_KEY,
+            },
+            activeId: localStorage.getItem(`${ProjectStorageNames.activeIdName}${scope}`),
+            defaultId: DefaultProjectId,
+            readRecord: (id) => store.Read(id),
+            revision: () => StudioUi.studioSaveUi?.revision() ?? null,
+        });
+        StudioUi.handoffDraft = draft;
+    }
+    catch
+    {
+        // A store that cannot be read leaves the draft path as it was.
     }
 }
 

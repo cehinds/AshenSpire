@@ -25,7 +25,6 @@ import {
 import poolsConfig from './namingPools.json' with { type: 'json' };
 
 const TEXT_PREFIX = 'cardsTab.namingPools.';
-const TABLE_TEXT_PREFIX = `${TEXT_PREFIX}tables.`;
 const PoolClass = Object.freeze(poolsConfig.classes);
 const POOL_TABLES = Object.freeze(poolsConfig.tables);
 const KEY_SOURCE_FIELDS = Object.freeze(poolsConfig.keySources.cardFields);
@@ -177,7 +176,7 @@ function tableHtml(spec, index, query)
     {
         return '';
     }
-    const label = StudioText(`${TABLE_TEXT_PREFIX}${spec.textKey}`);
+    const label = StudioText(spec.textKey);
     const open = query || openTables.has(index)
         ? OPEN_ATTRIBUTE
         : '';

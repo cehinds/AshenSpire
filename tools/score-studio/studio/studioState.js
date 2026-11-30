@@ -108,6 +108,7 @@ export const StudioUi = {
     lastNamesFileLabel: '',
     workingContextReady: false,
     draftRestored: false,
+    handoffDraft: null,
     addFeatureGroups: {},
     cardJsonDialog: null,
     artContextHold: false,
