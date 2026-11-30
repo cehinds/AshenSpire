@@ -36,6 +36,7 @@ export const ACTION_KINDS = [
   'drag',
   'select',
   'fill',
+  'reload',
 ];
 
 // ---------- pure: spec validation ----------
@@ -83,6 +84,7 @@ export function validateAction(action, where) {
   if (kind === 'drag' && !(v && isStr(v.from) && isStr(v.to))) return [`${where}: drag needs {from, to} selectors`];
   if (kind === 'fill' && !(v && isStr(v.selector) && (typeof v.text === 'string' || isStr(v.textFile)))) return [`${where}: fill needs {selector, text} or {selector, textFile}`];
   if (kind === 'select' && !(v && isStr(v.selector) && isStr(v.value))) return [`${where}: select needs {selector, value}`];
+  if (kind === 'reload' && !isStr(v)) return [`${where}: reload needs the selector to wait for`];
   if (kind === 'wait' && !(v && Number.isFinite(v.ms))) return [`${where}: wait needs {ms}`];
   if (kind === 'hold' && !(v && isStr(v.selector) && Number.isFinite(v.ms))) return [`${where}: hold needs {selector, ms}`];
   if (kind === 'hold' && v.position != null && !['x', 'y'].every(axis => Number.isFinite(v.position[axis]) && v.position[axis] >= 0 && v.position[axis] <= 1)) return [`${where}: hold position needs x and y fractions between 0 and 1`];
@@ -267,6 +269,7 @@ async function runActions(page, actions) {
       await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
       await page.mouse.up();
     }
+    else if (a.reload) { await page.reload(); await page.waitForSelector(a.reload, { state: 'attached', timeout: 30000 }); }
     else if (a.scrollTo) await page.evaluate(({ selector, top }) => { const e = document.querySelector(selector); if (e) e.scrollTop = top; }, a.scrollTo);
     else if (a.fill) await page.fill(a.fill.selector, a.fill.text, { timeout: 5000 });
     else if (a.select) await page.selectOption(a.select.selector, a.select.value, { timeout: 5000 });
