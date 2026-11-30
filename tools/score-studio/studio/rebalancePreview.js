@@ -8,7 +8,7 @@ import {
 import { ScoreGeneratedItem } from '../../../src/model/itemGenerator.js';
 import { ProjectCardMechanicalValues } from '../../../src/model/cardMechanicalProjection.js';
 import { WithoutRankPin } from '../weightsStaging.js';
-import { focusedEffectOptions } from '../focusedRebalance.js';
+import { FocusedEffectOptions } from '../focusedRebalance.js';
 import { state } from './studioState.js';
 import {
     Clone,
@@ -198,7 +198,7 @@ export function PopulateRebalanceStatusOptions()
     const checkedInputs = [...statuses.querySelectorAll('input:checked')];
     const checked = new Set(checkedInputs.map(input => input.value));
     statuses.replaceChildren();
-    const statusOptions = focusedEffectOptions(state.scoring).filter(row =>
+    const statusOptions = FocusedEffectOptions(state.scoring).filter(row =>
         row.kind === STATUS_KIND
     );
     for (const option of statusOptions)

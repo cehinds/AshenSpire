@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RebalanceSession, applyRebalanceSession } from '../tools/score-studio/rebalanceSession.js';
+import { RebalanceSession, ApplyRebalanceSession as applyRebalanceSession } from '../tools/score-studio/rebalanceSession.js';
 
 const card = (id, n = 3) => ({ id, name: id, rarity: 'common', effects: [{ op: 'damage', target: 'enemy', amount: n }] });
 const tune = (entry, settings) => ({ card: { ...entry, effects: [{ ...entry.effects[0], amount: entry.effects[0].amount + settings.reroll }] }, metrics: { cp: settings.reroll, rank: 1, rarity: entry.rarity }, warnings: [], feasible: true });

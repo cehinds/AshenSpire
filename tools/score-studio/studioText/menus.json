@@ -168,5 +168,12 @@
     "cardsFailed": "Failed to load cards",
     "itemsFailed": "Failed to load items",
     "loadFailed": "Load failed"
+  },
+  "draftStatus": {
+    "$note": "The draft pill once the studio has loaded: in step with the repo, unsaved, or kept in the local draft.",
+    "synced": "Synced with repo",
+    "unsaved": "Unsaved edits",
+    "storageFull": "Unsaved edits (storage full)",
+    "autoSaved": "Draft auto-saved (local temp copy)"
   }
 }

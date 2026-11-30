@@ -132,5 +132,30 @@
     "otherGroup": "other",
     "templateItems": "Subclass lists are templates. Copy the template to a custom deck first.",
     "chooseCopy": "Choose a deck to copy."
+  },
+  "pool": {
+    "$note": "The pool label over the card gallery: the active deck list, or the whole Core pool.",
+    "activeDeck": "Active deck: {name} ({count}) · {total} total",
+    "core": "Core pool · {total} cards"
+  },
+  "tiles": {
+    "$note": "Card and item tile captions: CP, rank and act, the rank shift, and the item picker label.",
+    "cp": "CP {cp}{mark}",
+    "overriddenMark": "*",
+    "rankAct": "{rank} · {act}",
+    "shiftUp": "↑ R{from}→R{to}",
+    "shiftDown": "↓ R{from}→R{to}",
+    "itemOption": "[{kind}] {name}"
+  },
+  "itemTiles": {
+    "$note": "Item tile captions and the Items gallery's shown count; {cp} arrives bold.",
+    "gearPoise": "{gear} · P{poise}",
+    "cpRank": "CP {cp} · {rank}",
+    "count": "{shown} / {total} items"
+  },
+  "shift": {
+    "$note": "The Weights tab's summary of cards whose rank moved from the repo baseline.",
+    "some": "{count} card(s) shifted rank vs. repo baseline",
+    "none": "No rank shifts vs. repo baseline"
   }
 }
