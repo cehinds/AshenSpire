@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-29
 
+- **Score Studio inspector and card menu words in JSON** ([#3177](https://github.com/cehinds/AshenSpire/pull/3177), `0.7.5.331`). Score Studio's card menu, card JSON dialog, Add Feature list, inspector rows, rank badge and act words come from JSON files, so they can be reworded without code. Nothing looks different.
 - **Score Studio writes save steps** ([#3153](https://github.com/cehinds/AshenSpire/pull/3153), `0.7.5.331`). The Mechanics section shows a Saves panel for each feature. When an edit changes what a feature saves, it says so and writes the step for old saves with one click. Nothing changes in play.
 - **Bad-token Studio test fixed** ([#3163](https://github.com/cehinds/AshenSpire/pull/3163), `0.7.5.331`). The Studio check that a bad token blocks Save edits the first Ward step with an amount, so it works with Ward's current rules. Test only.
 - **Class buffs get their own files** ([#3159](https://github.com/cehinds/AshenSpire/pull/3159), `0.7.5.329`). Iron Vow, Rallying Standard, Afterimage and the other class buffs each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
