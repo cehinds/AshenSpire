@@ -19,6 +19,7 @@ import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
 import { ShipPanel } from './shipPanel.js';
 import { WhereUsedPanel } from './whereUsedPanel.js';
+import { StanceRulesSection } from './stanceRulesSection.js';
 import { WordingSection } from './wordingSection.js';
 
 const OPENED_FLAG = 'contentEditorOpened';
@@ -30,6 +31,7 @@ const SHOWN_PANEL_CLASS = 'is-active';
 const FOLDER_SEPARATOR = '/';
 // A section's `kind` picks its class; a section without one is a JSON field form.
 const SECTION_KINDS = {
+    stanceRules: StanceRulesSection,
     wording: WordingSection,
 };
 

@@ -1,0 +1,99 @@
+{
+  "$note": "The Stance rules section of Game rules, read by stanceRulesSection.js and stanceRulesModel.js. files: the bundle that holds the stance settings, the module defaults the list falls back to, and the file that holds each stance's bonus numbers. text: every word. classes: every class name.",
+  "stylesheet": "stanceRules.css",
+  "fieldsFile": "engine/modules/stances/fields.json",
+  "files": {
+    "defaults": "engine/modules/stances/defaults.json",
+    "bonuses": "content/source/fixCoreMechanics.json"
+  },
+  "paths": {
+    "settings": [
+      "modules",
+      "stances",
+      "settings"
+    ],
+    "triangle": "triangle",
+    "list": "stances",
+    "bonuses": [
+      "stanceBenefits"
+    ]
+  },
+  "template": {
+    "storage": "ashenspire:stanceTemplates:v1",
+    "namePrefix": "Stances"
+  },
+  "newEntry": {
+    "kind": "stance",
+    "enabled": true,
+    "idPrefix": "stance",
+    "neutral": false,
+    "beats": [],
+    "relatedTags": [],
+    "effects": []
+  },
+  "text": {
+    "title": "Stance rules",
+    "selectAll": "Select all",
+    "selectNone": "Select none",
+    "selected": "{count} selected",
+    "add": "Add stance",
+    "delete": "Delete",
+    "duplicate": "Duplicate",
+    "saveTemplate": "Save to template",
+    "copyWeights": "Copy weights",
+    "template": "Add from template",
+    "templatePlaceholder": "Templates",
+    "remove": "Remove",
+    "enabledTip": "In the game. Untick to keep it listed but out of play.",
+    "selectTip": "Select",
+    "editTip": "Edit {name}",
+    "kindStance": "Stance",
+    "kindTag": "Tag",
+    "copyWord": "copy",
+    "newName": "New stance",
+    "deleteTitle": "Delete stances",
+    "deleteBody": "Delete {names}? The game stops playing them once you save.",
+    "deleteConfirm": "Delete",
+    "cancel": "Cancel",
+    "close": "Done",
+    "copyTitle": "Copy weights",
+    "copySource": "Copy from",
+    "copyTargets": "Copy to",
+    "copyApply": "Copy weights",
+    "copyNeedTwo": "Select at least two stances to copy weights between them.",
+    "templateTitle": "Save to template",
+    "templateName": "Template name",
+    "templateSave": "Save template",
+    "bonusesTitle": "Bonus numbers",
+    "bonusesNone": "No bonus row. Set a bonus row to edit its numbers.",
+    "problems": {
+      "noneEnabled": "Turn on at least one stance.",
+      "duplicateId": "Two entries share the id {id}.",
+      "missingId": "An entry has no id."
+    },
+    "summary": "{enabled} of {total} in the game",
+    "needsServerSave": "Saved to your project; File > Export to game writes the files."
+  },
+  "classes": {
+    "root": "sr-root",
+    "toolbar": "sr-toolbar",
+    "bar": "sr-bar",
+    "barSelected": "sr-bar sr-bar-selected",
+    "list": "sr-list",
+    "row": "sr-row",
+    "rowOff": "sr-row is-off",
+    "name": "sr-name",
+    "meta": "sr-meta",
+    "check": "sr-check",
+    "remove": "sr-remove",
+    "button": "ce-button",
+    "summary": "sr-summary",
+    "problem": "sr-problem",
+    "dialog": "sr-dialog",
+    "dialogRow": "sr-dialog-row",
+    "dialogActions": "sr-dialog-actions",
+    "field": "sr-field",
+    "fieldLabel": "sr-field-label",
+    "radioGroup": "sr-radio-group"
+  }
+}

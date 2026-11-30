@@ -1,7 +1,7 @@
 {
   "$include": "../../../engine/modules/stances/fields.json",
   "id": "stances",
-  "label": "Stances",
+  "label": "Stance rules",
   "file": "games/ashenspire/bundles/core/bundle.json",
   "fixedEntries": true,
   "entries": [
@@ -9,5 +9,6 @@
       "path": "modules.stances.settings",
       "label": "Stances"
     }
-  ]
+  ],
+  "kind": "stanceRules"
 }
