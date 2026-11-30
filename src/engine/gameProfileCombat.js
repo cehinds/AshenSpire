@@ -54,6 +54,7 @@ import {
     configuredStance,
     armsAsCoreCounter,
     isSpellCounter,
+    StanceTag,
 } from '../model/profileStance.js';
 import { stanceMitigation } from './stanceMitigation.js';
 import { TriangleRules } from '../model/stanceTriangle.js';
@@ -229,6 +230,14 @@ export function PierceBlockIgnored(
 export { configuredCombat, configuredModule };
 // configuredStance / mirroredStance / armsAsCoreCounter live in the model layer (profileStance.js) so the card inspector shares them.
 export { mirroredStance, configuredStance, armsAsCoreCounter, isSpellCounter };
+// Under the triangle the held row keeps the tag its old maneuver became (triangle.tags).
+function stanceTagField(carrier, ctx)
+{
+    const tag = StanceTag(carrier, ctx);
+    return tag
+        ? { tag }
+        : {};
+}
 export function setProfileStance(ctx, entity, carrier)
 {
     if (!configuredCombat(ctx))
@@ -237,7 +246,7 @@ export function setProfileStance(ctx, entity, carrier)
     }
     if (fixCoreEnabled(ctx) && carrier && carrier.fixCoreSameStance === undefined)
     {
-        carrier.fixCoreSameStance = sameStance(entity, carrier);
+        carrier.fixCoreSameStance = sameStance(entity, carrier, ctx);
     }
     if (fixCoreEnabled(ctx))
     {
@@ -246,10 +255,10 @@ export function setProfileStance(ctx, entity, carrier)
             : 0;
     }
     const previous = entity.combatStance;
-    const entering = entity?.itemProps && !sameStance(entity, carrier);
+    const entering = entity?.itemProps && !sameStance(entity, carrier, ctx);
     // A registry stance entry (enterStance) is a stance-only change: no maneuver entry grant, which the card face does not quote.
     const grants =
-        !carrier?.registryStanceEntry && fixCoreEnabled(ctx) && !sameStance(entity, carrier)
+        !carrier?.registryStanceEntry && fixCoreEnabled(ctx) && !sameStance(entity, carrier, ctx)
             ? stanceEntryBonuses(carrier, ctx)
             : null;
     // Under the triangle its own include list holds, so skill stays skill.
@@ -261,6 +270,7 @@ export function setProfileStance(ctx, entity, carrier)
             camp: carrier?.combatProfile?.camp || 'physical',
             range: carrier?.combatProfile?.range || 'melee',
             ...(mirroredStance(carrier) ? { mirrored: true, camp: 'spell' } : {}),
+            ...stanceTagField(carrier, ctx),
         }
         : { maneuver: 'neutral', camp: 'physical', range: 'melee' };
     if (grants?.precision > 0)
@@ -1137,6 +1147,7 @@ function profileDamageReceiptCore(
         defenses,
         attacking,
         defending,
+        defenseBenefit,
         advantage,
         modern,
         flatReturn,
@@ -1479,7 +1490,7 @@ function profileDamageReceiptCore(
     let poiseSpared = 0;
     if (modern && !evaded && !flatReturn && !weaponPoiseRules)
     {
-        const poise = PoiseLossAdjust(ctx, source, carrier, defending, {
+        const poise = PoiseLossAdjust(ctx, source, carrier, defenseBenefit, {
             taken: poiseMitigated + poiseDrain,
             pool: target?.persistentPoise?.value || 0,
         });
@@ -1542,7 +1553,7 @@ function profileDamageReceiptCore(
         defenseAdvantage: defense.defenseAdvantage,
         stanceMitigation: defense.mitigation,
         attackStance: attacking,
-        defenseStance: defending,
+        defenseStance: defenseBenefit,
         interrupted: isInterrupted,
     };
 

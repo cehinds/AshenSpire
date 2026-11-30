@@ -256,6 +256,37 @@
             "stances"
           ],
           "additionalProperties": false
+        },
+        "tags": {
+          "type": "object",
+          "description": "Old maneuver id to the tag a card keeps: Counter arming, Sweep splash and stance bonus rows read the tag.",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "defensiveFamily": {
+          "type": "object",
+          "description": "The Adept cut's defensive family under the triangle.",
+          "properties": {
+            "members": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "held": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "members",
+            "held"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [

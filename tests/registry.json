@@ -3933,6 +3933,14 @@
         "saving a tall fitted text box does not shrink the rank on the next render": true
       }
     },
+    "tests/card-limits-keywords.test.mjs": {
+      "category": "cards",
+      "$note": "CARD_LIMITS.countKeywordsAsEffects: each distinct keyword counts as one of the card's effects.",
+      "on": true,
+      "tests": {
+        "keywords count as effects only while countKeywordsAsEffects is on": true
+      }
+    },
     "tests/card-limits.test.mjs": {
       "category": "cards",
       "$note": "Card effect and drawback limits. Ops, statuses, keywords and every expected sentence come",
@@ -9529,6 +9537,15 @@
         "base Evasion uses the target seat equipment, explicit ratings override it, and prepared Evade adds no base rating": true
       }
     },
+    "tests/counter-stacks-by-tag.test.mjs": {
+      "category": "combat",
+      "$note": "Counter stacks per counter tag: the card's own entry wins, then its tag's, then stacksPerCard.",
+      "on": true,
+      "tests": {
+        "a card gets its own stacks, else its counter tag stacks, else stacksPerCard": true,
+        "the shipped rules validate; a stacks-by-tag value outside 1..stacksMax fails": true
+      }
+    },
     "tests/counter-stacks.test.mjs": {
       "category": "combat",
       "$note": "Counter stacks (owner 2026-10-31, SPEC §17): the Block a Counter card stands behind becomes stacks on the combat entity;",
@@ -10304,6 +10321,14 @@
         "the shipped rule is off, so no card pays for its drawbacks yet": true,
         "a flat weight is paid once per drawback": true,
         "the multiplier form scales the positive score per drawback": true
+      }
+    },
+    "tests/effect-count-keywords.test.mjs": {
+      "category": "general",
+      "$note": "countKeywords: each distinct keyword adds one effect to the effect-count score.",
+      "on": true,
+      "tests": {
+        "keywords add to the effect count only while countKeywords is on": true
       }
     },
     "tests/effect-scales-neutral.test.mjs": {
@@ -15834,7 +15859,8 @@
         "a channel page links its own Studio from one folder down": true,
         "the Studio redirect page opens its target": true,
         "each channel Studio keeps its own draft, and the root Studio keeps the bare key": true,
-        "a channel with an installer links it beside its online Studio": true
+        "a channel with an installer links it beside its online Studio": true,
+        "the builds page links the top channel Studio and its installer above the channel cards": true
       }
     },
     "tests/pages-sw.test.mjs": {
@@ -18466,7 +18492,32 @@
         "item class views obey authored class fields, default only neutral items to Shared, and filter custom item membership": true,
         "copying a virtual class deck makes an editable Custom deck while the class aggregate stays unchanged": true,
         "missing IDs are reported without losing references; invalid/deleted filters match nothing": true,
-        "a deck row selects its card and then asks for the properties it promises": true
+        "a deck row selects its card and expands in place": true
+      }
+    },
+    "tests/score-studio-deck-workspace.test.mjs": {
+      "category": "tooling",
+      "$note": "The Decks view helpers: a new deck's unique name, the one-card toggle and the rename.",
+      "on": true,
+      "tests": {
+        "a new deck name takes the lowest free number": true,
+        "creating an empty deck adds it with a name no deck has": true,
+        "the toggle adds or removes only the one card": true,
+        "a rename trims the name and a blank name changes nothing": true,
+        "dropping cards adds only the ones the deck lacks": true,
+        "a custom deck is edited in place": true,
+        "a built-in list is edited through a new editable copy": true,
+        "the All list cannot be edited": true,
+        "a second edit of a built-in list lands in the copy already made": true
+      }
+    },
+    "tests/score-studio-decks-save.test.mjs": {
+      "category": "tooling",
+      "$note": "The Studio decks file: a Save writes only decks.json and a reload reads the same decks back.",
+      "on": true,
+      "tests": {
+        "decks save: writes only decks.json and a reload reads the same decks": true,
+        "decks save refuses ${refused.label}": true
       }
     },
     "tests/score-studio-desktop-bridge.test.mjs": {
@@ -18580,6 +18631,14 @@
       "tests": {
         "a Necrotic card box shows its own amount, without the element stage": true,
         "every typed Necrotic amount round-trips through the stored authored amount": true
+      }
+    },
+    "tests/score-studio-face-parity.test.mjs": {
+      "category": "tooling",
+      "$note": "Owner rule: the number in a card's Studio amount box is the number its Studio face prints.",
+      "on": true,
+      "tests": {
+        "every core card prints its authored number in the Studio box and face": true
       }
     },
     "tests/score-studio-focused-controller.test.mjs": {
@@ -18758,6 +18817,7 @@
         "an entity change ends every open edit burst, so one Undo never spans two cards": true,
         "a burst still closes on its own after the pause": true,
         "reload restore keeps view state under its own key and falls back when a stored id is gone": true,
+        "reload restore passes the deck and card view fields through and drops bad ones": true,
         "a gallery re-render keeps focus on the tile with the same id": true,
         "focus inside a tile returns to the same part; a removed tile moves focus to a named control": true,
         "every writer of the active card and item goes through the two setters": true,
@@ -19657,6 +19717,21 @@
         "stances.builtInBenefits off: no stance bonus, the Idle weakness stays": true,
         "stances.sameStanceDiscount on: the held stance cuts SP and raises the effect": true,
         "stances.sameStanceDiscount off: full price and no effectiveness bonus": true
+      }
+    },
+    "tests/simple-combat-stance-tags.test.mjs": {
+      "category": "simulation",
+      "$note": "Simple Combat step 2b (docs/design/SIMPLE-COMBAT-PLAN.md): under stances.ruleset triangle the",
+      "on": true,
+      "tests": {
+        "2b: a played card keeps its old maneuver as a tag on the held row": true,
+        "2b: Counter, Sweep and Prepared bonus rows ride the tag": true,
+        "2b: every Core card reads the same bonus row under triangle tags as under maneuvers": true,
+        "2b: the held row holds its old maneuver through the tag": true,
+        "2b: the same-stance cut compares triangle stances": true,
+        "2b: the defensive family reads triangle.defensiveFamily": true,
+        "2b: a mirrored Spell keeps the spell chain under the triangle": true,
+        "2b: a hit on a Counter-tagged defender reports the counter row for its return": true
       }
     },
     "tests/simple-combat-stance-triangle.test.mjs": {

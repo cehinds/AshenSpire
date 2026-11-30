@@ -53,7 +53,10 @@ export function ProfileDamageOffense(ctx, source, target, base, carrier = {}, re
   const stances = configuredModule(ctx, 'stances');
   const defenses = configuredModule(ctx, 'defenses');
   const attacking = configuredStance(carrier, ctx);
-  const defending = configuredStance(defensiveCombatStance(ctx,target,carrier), ctx);
+  const defenseRow = defensiveCombatStance(ctx,target,carrier);
+  const defending = configuredStance(defenseRow, ctx);
+  // The stance row the defender's weakness, Counter return and Poise read: under the triangle its tag.
+  const defenseBenefit = defenseRow?.tag || defending;
   const advantage = StanceAdvantage(stances, TriangleRules(ctx), attacking, defending);
   const modern = fixCoreEnabled(ctx);
   const flatReturn = modern && carrier.counterReturnAttack;
@@ -131,7 +134,7 @@ export function ProfileDamageOffense(ctx, source, target, base, carrier = {}, re
   raw = transition('sweep-splash','Sweep splash',raw,raw*splashMultiplier,'offense',splashMultiplier);
   // Owner, 2026-11-17 (theme B): the target's stance weakness, Prepared x1.25 from melee and Idle x1.25 from everything.
   // An un-aimed face (no target) names no stance, so it takes no weakness.
-  const weaknessMultiplier = flatReturn || !target ? 1 : StanceWeaknessMultiplier(ctx,carrier,defending,profile,target);
+  const weaknessMultiplier = flatReturn || !target ? 1 : StanceWeaknessMultiplier(ctx,carrier,defenseBenefit,profile,target);
   raw = transition('stance-weakness','Stance weakness',raw,raw*weaknessMultiplier,'offense',weaknessMultiplier);
   // Owner, 2026-11-18: a wearer Vulnerable to melee (robes, a bow) takes the Vulnerable amount from melee physical attacks, Smashes and Sweeps.
   if (modern && !flatReturn && target?.itemProps?.vulnMelee && GearMeleeHit(profile, carrier)) raw = transition('vulnerable-melee', 'Vulnerable to melee (gear)', raw, raw * fixCoreRules(ctx, target).statuses.vulnerabilityMultiplier, 'offense', fixCoreRules(ctx, target).statuses.vulnerabilityMultiplier);
@@ -173,5 +176,5 @@ export function ProfileDamageOffense(ctx, source, target, base, carrier = {}, re
     // ChangeAttribute is already included in the effective attributes read by spell power.
     if (intMagic + intArcane) raw = transition('status:intelligence', 'Intelligence buff', raw, raw + intMagic + intArcane);
   }
-  return { base, effects, stances, defenses, attacking, defending, advantage, modern, flatReturn, authoredBase, sources, transition, profile, share, packetHit, ratingId, ratingBonus, packetPower, weaknessMultiplier, weaknesses, element, packetMagicMultiplier, physicalMultiplier, raw, rawHit: DamageIncoming(raw) };
+  return { base, effects, stances, defenses, attacking, defending, defenseBenefit, advantage, modern, flatReturn, authoredBase, sources, transition, profile, share, packetHit, ratingId, ratingBonus, packetPower, weaknessMultiplier, weaknesses, element, packetMagicMultiplier, physicalMultiplier, raw, rawHit: DamageIncoming(raw) };
 }

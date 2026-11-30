@@ -1,5 +1,6 @@
 import * as RangeLineage from './combatRangeLineage.js';
 import { activeCombatStances, statusStacksWithStance } from './concurrentStances.js';
+import { HoldsManeuver } from '../model/stanceTriangle.js';
 import { actorRangeKey, rangePairKey } from '../model/combatEngagement.js';
 import { RANGES } from '../model/combatRanges.js';
 // src/engine/triggers.js — event bus + declarative trigger wiring + predicates
@@ -544,7 +545,7 @@ function entityInStance(ctx, entity, stance) {
   const combatStances = activeCombatStances(ctx, entity).filter(row => row?.maneuver && row.maneuver !== 'neutral');
   if (stance === 'idle') return combatStances.length === 0;
   const wanted = COMBAT_STANCE_ALIASES[stance] || stance;
-  return entity.stanceId === stance || combatStances.some(row => row.maneuver === wanted || row.maneuver === 'prepared' && wanted === 'casting');
+  return entity.stanceId === stance || combatStances.some(row => HoldsManeuver(ctx, row, wanted) || HoldsManeuver(ctx, row, stance) || row.maneuver === 'prepared' && wanted === 'casting');
 }
 
 /**

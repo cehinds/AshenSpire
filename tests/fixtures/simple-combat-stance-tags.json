@@ -1,0 +1,46 @@
+{
+  "$note": "Simple Combat step 2b: under the triangle the old stances are tags read from stances.triangle.tags.",
+  "override": "triangleTags",
+  "untaggedOverride": "triangle",
+  "counterCard": "core.counter",
+  "defendCard": "defend",
+  "skillCard": "warcry",
+  "sweepCard": "core.sweep",
+  "heldRows": {
+    "$note": "Bonus row each card reads after it is played: its tag, else its triangle stance.",
+    "core.counter": "counter",
+    "core.sweep": "sweep",
+    "warcry": "prepared",
+    "defend": "defend",
+    "strike": "attack",
+    "core.smash": "smash"
+  },
+  "untaggedRows": {
+    "$note": "Without triangle.tags the same cards read their triangle stance row.",
+    "core.counter": "defend",
+    "core.sweep": "attack",
+    "warcry": "skill"
+  },
+  "familyCase": {
+    "$note": "A family that also takes skill cards, held in defend.",
+    "defensiveFamily": {
+      "members": [
+        "defend",
+        "skill"
+      ],
+      "held": "defend"
+    }
+  },
+  "mirroredCarrier": {
+    "$note": "A Spell that mirrors a basic Strike: it keeps the mirrored flag the spell chain reads.",
+    "id": "probe.mirroredStrike",
+    "combatProfile": {
+      "camp": "spell",
+      "maneuver": "attack",
+      "mirrors": "attack",
+      "mirrored": true,
+      "range": "melee"
+    }
+  },
+  "receiptBase": 20
+}

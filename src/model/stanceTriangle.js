@@ -95,3 +95,43 @@ export function TriangleBeats(rules, attacking, defending)
   }
   return !!rules.include?.includes(attacking) && !!rules.beats?.[attacking]?.includes(defending);
 }
+
+/** The tag an old maneuver keeps under the triangle (triangle.tags), else null. */
+export function TriangleTag(rules, legacyId)
+{
+  if (!rules || !legacyId)
+  {
+    return null;
+  }
+  return rules.tags?.[legacyId] ?? null;
+}
+
+/**
+ * Whether a held stance row stands in old maneuver `legacyId`: its own id, or under the
+ * triangle the tag that maneuver became. Maneuvers rows carry no tag, so nothing changes there.
+ */
+export function HoldsManeuver(subject, row, legacyId)
+{
+  if (!row)
+  {
+    return false;
+  }
+  if (row.maneuver === legacyId)
+  {
+    return true;
+  }
+  const tag = TriangleTag(TriangleRules(subject), legacyId);
+  return tag != null && row.tag === tag;
+}
+
+/** The stance a held row reads its bonus row from: its tag under the triangle, else its id. */
+export function RowBenefitStance(row)
+{
+  return row?.tag || row?.maneuver;
+}
+
+/** The defensive family under the triangle (triangle.defensiveFamily), else null. */
+export function TriangleDefensiveFamily(subject)
+{
+  return TriangleRules(subject)?.defensiveFamily || null;
+}
