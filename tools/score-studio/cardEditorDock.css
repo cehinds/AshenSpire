@@ -351,14 +351,60 @@ body.studio-body .customization-card-save.s-btn:disabled {
   opacity: 0.6;
   cursor: default;
 }
-body.studio-body .customization-toolbar .pane-icon-button { margin-left: auto; min-width: 28px; padding: 2px 6px; line-height: 1; }
-body.studio-body .customization-pane-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+body.studio-body .customization-toolbar .pane-icon-button
+{
+    margin-left: auto;
+    min-width: 28px;
+    padding: 2px 6px;
+    line-height: 1;
+}
+body.studio-body .customization-pane-actions
+{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
 body.studio-body .customization-pane-actions[hidden] { display: none; }
 body.studio-body .pane-action { min-width: 26px; padding: 2px 6px; line-height: 1.1; }
-body.studio-body .pane-action.is-dirty { border-color: var(--st-accent, currentColor); font-weight: 700; }
+body.studio-body .pane-action.is-dirty
+{
+    border-color: var(--st-accent, currentColor);
+    font-weight: 700;
+}
 body.studio-body .pane-action-wrap { position: relative; }
-body.studio-body .pane-action-menu { position: absolute; top: 100%; left: 0; z-index: 30; display: flex; flex-direction: column; min-width: 180px; max-width: 260px; padding: 4px; background: var(--st-panel, #1c1c22); border: 1px solid var(--st-border); border-radius: 6px; }
+body.studio-body .pane-action-menu
+{
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+    max-width: 260px;
+    padding: 4px;
+    background: var(--st-panel, #1c1c22);
+    border: 1px solid var(--st-border);
+    border-radius: 6px;
+}
 body.studio-body .pane-action-menu[hidden] { display: none; }
 body.studio-body .pane-action-menu .menu-item { text-align: left; white-space: normal; }
-body.studio-body .pane-action-heading { padding: 4px 8px; color: var(--st-muted); font-size: 11px; text-transform: uppercase; }
-@media (max-width: 480px) { body.studio-body .pane-action-menu { position: fixed; left: 16px; right: 16px; top: auto; max-width: none; } }
+body.studio-body .pane-action-heading
+{
+    padding: 4px 8px;
+    color: var(--st-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+}
+@media (max-width: 480px)
+{
+    body.studio-body .pane-action-menu
+    {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        top: auto;
+        max-width: none;
+    }
+}
