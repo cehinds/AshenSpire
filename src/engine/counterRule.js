@@ -3,12 +3,16 @@ import {
   fixCoreCounterRules,
   FixCoreCounterStacks,
   CounterAnswerAttackTags,
+  CounterAnswersInAnyStance,
+  CounterArmsFromTag,
 } from '../model/fixCoreMechanics.js';
 import { CombatProfileTagIds } from '../model/combatCardProfile.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
 import { configuredModule } from '../model/profileModule.js';
 import { counterStackReturn, counterStackCount, STACK_CEILING, CounterStackGrant } from './guardStacks.js';
 import { CounterAnswersEvadedHits } from '../model/preventionRules.js';
+
+const COUNTER_MANEUVER = 'counter';
 
 /** True when the Core 2 Counter rule governs this fight. Legacy and co-op profiles keep their own return. */
 export const counterRuleActive = ctx => fixCoreEnabled(ctx);
@@ -35,6 +39,26 @@ export function CounterAnswersAttack(ctx, owner, profile)
   return rule.all
     ? !carriesAnyTag(tagIds, rule.except)
     : carriesAnyTag(tagIds, rule.only);
+}
+
+/** True when the owner's held Counter stacks answer whatever stance it stands in (counter.answerInAnyStance). */
+export function CounterStacksAnswerAnyStance(ctx, owner)
+{
+  return Boolean(CounterStackRule(ctx, owner))
+    && CounterAnswersInAnyStance(ctx)
+    && counterStackCount(owner) > 0;
+}
+
+/** The Counter mode a played non-Counter card arms from its counter:<mode> tag (counter.armFromTag), or null. */
+export function CounterTagArms(ctx, owner, card)
+{
+  const profile = card?.combatProfile;
+  const armsFromTag = Boolean(CounterStackRule(ctx, owner)) && CounterArmsFromTag(ctx);
+  if (!armsFromTag || !profile?.counterMode || profile.maneuver === COUNTER_MANEUVER)
+  {
+    return null;
+  }
+  return profile.counterMode;
 }
 
 /** True when a Counter stance beats the incoming maneuver in the stances module's matchup table. */

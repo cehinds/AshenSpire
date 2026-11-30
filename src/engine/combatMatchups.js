@@ -7,6 +7,7 @@ import {
   counterReturnSpent,
   paidCounterContact,
   CounterAnswersAttack,
+  CounterStacksAnswerAnyStance,
 } from './counterRule.js';
 import { mechanics } from '../framework/data/mechanics.js';
 import { decayCounterStacks, SpendCounterStacks, counterStackCount, gainCounterStacks } from './guardStacks.js';
@@ -579,6 +580,10 @@ export function counterCoverageMatches(coverage, profile, effect = 'damage') {
 function preparedCounter(ctx, target, carrier, options) {
   const counter = target?.combatCounter;
   if (!counter?.charges || (carrier?.combatReaction && carrier.manualCounterSerial !== counter.serial) || restrictions(ctx, target, options).counterDisabled) return null;
+  if (CounterStacksAnswerAnyStance(ctx, target))
+  {
+    return unexpiredCounter(target, counter);
+  }
   const stance = activeCombatStances(ctx,target).some(row=>row.maneuver==='counter') ? 'counter' : target.combatStance?.maneuver;
   // Core: a spell Counter (owner 2026-10-19) arms while its owner still stands in the stance the card entered (prepared).
   const coreSpell = fixCoreEnabled(ctx) && isSpellCounter(counter.carrier) && armsAsCoreCounter(ctx, counter.carrier);
@@ -586,8 +591,15 @@ function preparedCounter(ctx, target, carrier, options) {
   if (coreSpell && (counter.armedAtCardCount ?? 0) !== (target.counters?.cardsPlayedThisCombat ?? 0)) return null;
   const spellCounter = coreSpell && stance === configuredStance(counter.carrier);
   if (!(configuredCombat(ctx) && !configuredModule(ctx, 'stances')) && stance !== 'counter' && !spellCounter) return null;
-  if ((target.combatOwnerCycle || 0) >= counter.expiresOnOwnerCycle) return null;
-  return counter;
+  return unexpiredCounter(target, counter);
+}
+
+function unexpiredCounter(target, counter)
+{
+  const expired = (target.combatOwnerCycle || 0) >= counter.expiresOnOwnerCycle;
+  return expired
+    ? null
+    : counter;
 }
 
 /** One matchup matrix for HP, Poise and Ward; callers apply it only to landed contacts. */
