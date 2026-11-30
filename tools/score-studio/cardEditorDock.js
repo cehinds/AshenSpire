@@ -740,7 +740,20 @@ export function initCardEditorDock(ctx)
     );
     backToDeck.id = DockId.BackToDeck;
     backToDeck.hidden = true;
-    toolbar.append(label, select, backToDeck, paneToggle);
+    const actionStrip = doc.createElement('div');
+    actionStrip.id = paneTable.strip.id;
+    actionStrip.className = paneTable.strip.class;
+    toolbar.append(label, select, actionStrip, backToDeck, paneToggle);
+    // The icon strip shows while a card is active; the composition root draws it.
+    function refreshActions()
+    {
+        const shown = !!ctx.renderPaneActions && context === 'cards' && isValid('cards');
+        actionStrip.hidden = !shown;
+        if (shown)
+        {
+            ctx.renderPaneActions(actionStrip);
+        }
+    }
     pane.append(toolbar, entity, content);
     rememberHome(entity);
     // Moves the active card's main component into a Decks view row, or back to its header.
@@ -1281,6 +1294,7 @@ export function initCardEditorDock(ctx)
         }
         decorateAll();
         renderEntity();
+        refreshActions();
         applyPanel();
         const viewName = select.querySelector(`option[value="${view}"]`)?.textContent || view;
         title.textContent = view === 'properties'
@@ -1443,6 +1457,7 @@ export function initCardEditorDock(ctx)
         decorateItemTile: (tile, def) => decorate(tile, def, 'items'),
         open: openModal,
         refresh,
+        refreshActions,
         refreshEntity: renderEntity,
         refreshContextFields: () =>
         {

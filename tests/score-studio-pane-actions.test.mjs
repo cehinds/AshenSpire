@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { withKitDom } from './helpers/dom.mjs';
+import { ApplyTemplateFields } from '../tools/score-studio/cardTemplates.js';
+import { PaneStrip } from '../tools/score-studio/studio/paneActionStrip.js';
 import { BuildPaneFacts } from '../tools/score-studio/studio/paneActionFacts.js';
 import {
   PaneMenuItems,
@@ -81,3 +84,57 @@ test('Reset lives in the more menu and follows the canReset fact', () =>
   assert.equal(resetOf(first).enabled, false);
   assert.equal(resetOf(second).enabled, true);
 });
+
+test('applying a template replaces the kept fields and leaves id, name and flags', () =>
+{
+  const card = {
+    id: 'c1',
+    name: 'Mine',
+    _edited: true,
+    cost: 3,
+    keywords: ['old'],
+    effects: [{ op: 'old' }],
+  };
+  const template = { card: { type: 'attack', cost: 1, effects: [{ op: 'damage' }] } };
+  ApplyTemplateFields(card, template);
+  assert.equal(card.id, 'c1');
+  assert.equal(card.name, 'Mine');
+  assert.equal(card._edited, true);
+  assert.equal(card.cost, 1);
+  assert.equal(card.keywords, undefined);
+  assert.deepEqual(card.effects, [{ op: 'damage' }]);
+  template.card.effects[0].op = 'changed';
+  assert.equal(card.effects[0].op, 'damage');
+});
+
+test('the strip draws one control per row, opens a menu and runs the chosen item', () => withKitDom(dom =>
+{
+  const { document: doc } = dom;
+  const strip = doc.createElement('div');
+  doc.body.append(strip);
+  const calls = [];
+  const facts = factsFor(cases.cases[0]);
+  const paneStrip = new PaneStrip({
+    doc,
+    strip,
+    table,
+    getFacts: () => facts,
+    run: (action, args) => calls.push([action, args]),
+  });
+  paneStrip.render();
+  assert.equal(strip.querySelectorAll('button.pane-action').length, table.actions.length);
+  const save = strip.querySelector('#pane-action-save');
+  assert.equal(save.disabled, false);
+  assert.ok(save.classList.contains('is-dirty'));
+  save.click();
+  const add = strip.querySelector('#pane-action-addToDeck');
+  add.click();
+  const openMenus = () => [...strip.querySelectorAll('.pane-action-menu')]
+    .filter(menu => !menu.hidden);
+  const [popup] = openMenus();
+  const items = [...popup.querySelectorAll('[role="menuitem"]')];
+  assert.deepEqual(items.map(item => item.disabled), [true, true, false]);
+  items[2].click();
+  assert.deepEqual(calls, [['save', {}], ['addToDeck', { id: 'deck.other' }]]);
+  assert.equal(openMenus().length, 0);
+}));

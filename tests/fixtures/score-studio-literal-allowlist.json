@@ -204,6 +204,18 @@
     "tools/score-studio/studio/packCardSave.js": {
       "max": 0
     },
+    "tools/score-studio/studio/paneActionFacts.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/paneActionHandlers.js": {
+      "max": 10
+    },
+    "tools/score-studio/studio/paneActionModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/paneActionStrip.js": {
+      "max": 18
+    },
     "tools/score-studio/studio/poolGenerator.js": {
       "max": 59
     },

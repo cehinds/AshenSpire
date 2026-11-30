@@ -262,6 +262,30 @@
       "$note": "The card editor's Save button beside the card options menu: lit while the selected card differs from the game's card file. studioUis wires it after the dock."
     },
     {
+      "id": "paneActionModel",
+      "path": "./paneActionModel.js",
+      "enabled": true,
+      "$note": "Pane header icon strip: the rows and menu items drawn from paneActions.json and the facts. Pure, no listeners."
+    },
+    {
+      "id": "paneActionFacts",
+      "path": "./paneActionFacts.js",
+      "enabled": true,
+      "$note": "Pane header icon strip: the facts its enabled rules read (unsaved, deck membership, templates). Pure, no listeners."
+    },
+    {
+      "id": "paneActionStrip",
+      "path": "./paneActionStrip.js",
+      "enabled": true,
+      "$note": "Pane header icon strip: draws the icon buttons and their menus. Listeners live on the strip it is given."
+    },
+    {
+      "id": "paneActionHandlers",
+      "path": "./paneActionHandlers.js",
+      "enabled": true,
+      "$note": "Pane header icon strip: runs each action through the Studio's existing handlers. studioUis hands it to the dock."
+    },
+    {
       "id": "packCardSave",
       "path": "./packCardSave.js",
       "enabled": true,

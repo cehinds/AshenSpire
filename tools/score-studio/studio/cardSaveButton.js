@@ -16,6 +16,12 @@ function isUnsaved(cardId)
     return PackCardChanges().some(change => change.id === cardId);
 }
 
+/** True while this pack card has edits the game's card file does not hold yet. */
+export function CardCanSave(cardId)
+{
+    return Boolean(cardId) && IsStudioPackCardId(cardId) && isUnsaved(cardId);
+}
+
 function paint(button, unsaved)
 {
     const textKey = unsaved
@@ -54,6 +60,7 @@ class CardSaveButton
 
     refresh()
     {
+        StudioUi.cardEditorDockUi?.refreshActions?.();
         if (this.#saving)
         {
             return;
