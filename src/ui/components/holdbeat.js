@@ -50,160 +50,190 @@
 
 import { sfx } from '../sfx.js';
 
+const HOLD_ATTRIBUTE = 'data-hold';
+const PROGRESS_ATTRIBUTE = 'data-hold-progress';
 /** The attributes `armHold` publishes. Named once — a typo here is silence. */
-const ATTRS = ['data-hold', 'data-hold-progress'];
+const ATTRS = [
+    HOLD_ATTRIBUTE,
+    PROGRESS_ATTRIBUTE,
+];
+const HOLD_STATE = {
+    idle: 'idle',
+    holding: 'holding',
+    done: 'done',
+};
+const ACTION_SEPARATOR = '_';
+const FILL_START = 0;
+const FILL_END = 1;
+
+// Copy, and drop anything the validator would have refused: a beat that THROWS mid-hold
+// takes the fill's animation frame down with it and breaks the confirm itself.
+function readMarks(at)
+{
+    const fractions = Array.isArray(at)
+        ? at
+        : [];
+    return fractions.filter((fraction) =>
+        typeof fraction === 'number' && fraction >= FILL_START && fraction < FILL_END
+    );
+}
+
+// The phase stays a literal at each call: tools/content-build.mjs reads it to prove the SFX family
+// has a composed caller.
+function idFor(holdElement, phase)
+{
+    const action = holdElement.dataset
+        ? holdElement.dataset.holdAction
+        : null;
+    return action
+        ? `${phase}${ACTION_SEPARATOR}${action}`
+        : phase;
+}
+
+// Sound every mark the fill passed since the last frame, in order: a slow frame can cross two,
+// and collapsing them would make a stutter sound like progress.
+function advance(
+    beat,
+    holdElement,
+    progress,
+)
+{
+    let sounded = beat.cursor.get(holdElement) || 0;
+    while (sounded < beat.marks.length && progress >= beat.marks[sounded])
+    {
+        beat.play(idFor(holdElement, 'holdTick'));
+        sounded++;
+    }
+    beat.cursor.set(holdElement, sounded);
+}
+
+// The press sounds at once (not on the first painted frame); the abort is silent on purpose.
+function transition(
+    beat,
+    holdElement,
+    { was, now },
+)
+{
+    const wasHolding = was === HOLD_STATE.holding;
+    if (now === HOLD_STATE.holding && !wasHolding)
+    {
+        beat.cursor.set(holdElement, FILL_START);
+        advance(
+            beat,
+            holdElement,
+            FILL_START,
+        );
+    }
+    else if (now === HOLD_STATE.done && wasHolding)
+    {
+        beat.play(idFor(holdElement, 'holdCommit'));
+        beat.cursor.set(holdElement, beat.marks.length);
+    }
+    else if (now === HOLD_STATE.idle && wasHolding)
+    {
+        beat.cursor.set(holdElement, beat.marks.length);
+    }
+}
+
+// The DOM has already moved on when the observer runs, so each element's chain of states is
+// rebuilt from the records' old values plus its current value.
+function holdChains(records)
+{
+    const chains = new Map();
+    for (const record of records)
+    {
+        if (record.attributeName !== HOLD_ATTRIBUTE)
+        {
+            continue;
+        }
+        if (!chains.has(record.target))
+        {
+            chains.set(record.target, []);
+        }
+        chains.get(record.target).push(record.oldValue);
+    }
+    return chains;
+}
+
+function replayTransitions(beat, chains)
+{
+    for (const [holdElement, oldValues] of chains)
+    {
+        if (!holdElement.dataset)
+        {
+            continue;
+        }
+        const states = oldValues.concat([holdElement.dataset.hold]);
+        for (let step = 1; step < states.length; step++)
+        {
+            const change = {
+                was: states[step - 1],
+                now: states[step],
+            };
+            transition(
+                beat,
+                holdElement,
+                change,
+            );
+        }
+    }
+}
+
+// Progress replays once per target from its CURRENT value, and only while it still holds.
+function replayProgress(beat, records)
+{
+    const moved = new Set();
+    for (const record of records)
+    {
+        if (record.attributeName === PROGRESS_ATTRIBUTE)
+        {
+            moved.add(record.target);
+        }
+    }
+    for (const holdElement of moved)
+    {
+        if (!holdElement.dataset || holdElement.dataset.hold !== HOLD_STATE.holding)
+        {
+            continue;
+        }
+        const progress = Number(holdElement.dataset.holdProgress);
+        if (Number.isFinite(progress))
+        {
+            advance(
+                beat,
+                holdElement,
+                progress,
+            );
+        }
+    }
+}
 
 /**
- * installHoldBeat({ root, at, play }) -> uninstall()
+ * InstallHoldBeat({ root, at, play }) -> uninstall()
  *
  * `at` is balance.ui.holdBeat.at — fractions of the fill, ascending, 1.0
  * excluded (the arrival is `holdCommit`, not a tick). An empty or missing list
- * means no ticks and a commit that still lands: turning the train off is a
- * tuning decision the row is allowed to express.
+ * means no ticks and a commit that still lands.
  */
-export function installHoldBeat({
+export function InstallHoldBeat({
     root = document,
     at = [],
     play = (id) => sfx.play(id),
 } = {})
 {
-    // Copy, and drop anything the validator would have refused. The validator is
-    // the loud gate (model/validate.js, balance.ui.holdBeat); this is the quiet
-    // one, and it exists because a beat that THROWS mid-hold takes the fill's
-    // animation frame down with it and breaks the confirm itself. Fail small.
-    const marks = (Array.isArray(at)
-        ? at
-        : []).filter((f) => typeof f === 'number' && f >= 0 && f < 1);
-
-    // Per-element cursor: how many marks this hold has already sounded. A
-    // WeakMap so a screen that unmounts takes its state with it.
-    const cursor = new WeakMap();
-
-    const idFor = (el, phase) =>
-    {
-        const action = el.dataset
-            ? el.dataset.holdAction
-            : null;
-        return action
-            ? `${phase}_${action}`
-            : phase;
+    // Per-element cursor: how many marks this hold has sounded (a WeakMap forgets old screens).
+    const beat = {
+        marks: readMarks(at),
+        cursor: new WeakMap(),
+        play,
     };
-
-    // Fire every mark the fill has passed since the last frame. A slow frame can
-    // cross two at once — they are sounded in order rather than collapsed,
-    // because collapsing them would make a stutter sound like progress.
-    function advance(el, p)
+    const observer = new MutationObserver((records) =>
     {
-        let n = cursor.get(el) || 0;
-        while (n < marks.length && p >= marks[n])
-        {
-            play(idFor(el, 'holdTick'));
-            n++;
-        }
-        cursor.set(el, n);
-    }
-
-    function transition(
-        el,
-        was,
-        now,
-    )
-    {
-        if (now === 'holding' && was !== 'holding')
-        {
-            // The press report does NOT wait for the first painted frame. `begin()`
-            // sets 'holding' and the first progress paint is one rAF later; on a busy
-            // frame that is the difference between "instant" and "did it take my
-            // press?", which is the whole question this file answers.
-            cursor.set(el, 0);
-            advance(el, 0);
-        }
-        else if (now === 'done' && was === 'holding')
-        {
-            play(idFor(el, 'holdCommit'));
-            cursor.set(el, marks.length);
-        }
-        else if (now === 'idle' && was === 'holding')
-        {
-            // The abort. Deliberately nothing. See the header.
-            cursor.set(el, marks.length);
-        }
-    }
-
-    // A MutationObserver record carries only `oldValue`, and by the time the
-    // callback runs the DOM HAS ALREADY MOVED ON — possibly several steps.
-    //
-    // THIS IS NOT A HYPOTHETICAL AND IT IS THE BUG THIS FUNCTION EXISTS FOR.
-    // A completed hold does three things in ONE task: armHold sets 'done', calls
-    // onConfirm, and the screen's commit disarms every bar, which sets 'idle'.
-    // Reading `el.dataset.hold` in the callback therefore returns 'idle' for the
-    // record whose oldValue is 'holding' — so the arrival was scored as an ABORT
-    // and the commit sound never played, on the one screen that actually holds
-    // today. The synthetic control in tools/holdbeat.mjs never disarms, so it
-    // sounded perfect while the real one was missing its last note.
-    //
-    // So the chain is RECONSTRUCTED: values are [r0.old, r1.old, ..., current],
-    // and every adjacent pair is a real transition that happened, in order.
-    function flush(records)
-    {
-        const chain = new Map();
-        for (const r of records)
-        {
-            if (r.attributeName !== 'data-hold')
-            {
-                continue;
-            }
-            if (!chain.has(r.target))
-            {
-                chain.set(r.target, []);
-            }
-            chain.get(r.target).push(r.oldValue);
-        }
-        for (const [el, olds] of chain)
-        {
-            if (!el.dataset)
-            {
-                continue;
-            }
-            const seq = olds.concat([el.dataset.hold]);
-            for (let i = 1; i < seq.length; i++)
-            {
-                transition(
-                    el,
-                    seq[i - 1],
-                    seq[i],
-                );
-            }
-        }
-        // Progress is replayed once per target, from the CURRENT value, and only
-        // while the element is still holding. `advance` is monotonic, so replaying
-        // every intermediate frame would sound exactly the same ticks; and a target
-        // whose hold ended in this same batch has already been resolved above.
-        const moved = new Set();
-        for (const r of records)
-        {
-            if (r.attributeName === 'data-hold-progress')
-            {
-                moved.add(r.target);
-            }
-        }
-        for (const el of moved)
-        {
-            if (!el.dataset || el.dataset.hold !== 'holding')
-            {
-                continue;
-            }
-            const p = Number(el.dataset.holdProgress);
-            if (Number.isFinite(p))
-            {
-                advance(el, p);
-            }
-        }
-    }
-
-    const obs = new MutationObserver(flush);
+        replayTransitions(beat, holdChains(records));
+        replayProgress(beat, records);
+    });
     const target = root.body || root;
-    obs.observe(target, {
+    observer.observe(target, {
         subtree: true,
         attributes: true,
         attributeOldValue: true,
@@ -211,6 +241,6 @@ export function installHoldBeat({
     });
     return function uninstall()
     {
-        obs.disconnect();
+        observer.disconnect();
     };
 }
