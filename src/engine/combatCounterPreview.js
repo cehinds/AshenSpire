@@ -28,14 +28,7 @@ import { EnemyMoveOf } from '../model/enemyMoveSet.js';
 const CERTAIN_MISS = 0;
 
 /** Forecasts a Counter from a revealed attack, using its committed move on detached combatants. */
-export function CounterPreviewAgainst(
-    ctx,
-    enemy,
-    intent,
-    card = null,
-    projected = null,
-    baseHp = 0,
-)
+export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected = null, baseHp = 0)
 {
     if (
         !counterRuleActive(ctx) || !enemy?.alive || !intent || intent.hidden
@@ -50,14 +43,7 @@ export function CounterPreviewAgainst(
         return null;
     }
     // Distinguish a revealed but uncovered attack from one the observer cannot read.
-    if (
-        card && !counterCoversAttack(
-            ctx,
-            card,
-            intent.profile,
-            'damage',
-        )
-    )
+    if (card && !counterCoversAttack(ctx, card, intent.profile, 'damage'))
     {
         return { uncovered: true };
     }
@@ -75,20 +61,11 @@ export function CounterPreviewAgainst(
     }
     const move = expandedEnemyMove(
         enemy,
-        EnemyMoveOf(
-            ctx.registries,
-            enemy,
-            intent.moveId,
-        ) || {},
+        EnemyMoveOf(ctx.registries, enemy, intent.moveId) || {},
         intent.moveId,
         ctx,
     );
-    const carrier = enemyMoveCarrier(
-        enemy,
-        move,
-        intent.moveId,
-        ctx,
-    );
+    const carrier = enemyMoveCarrier(enemy, move, intent.moveId, ctx);
     // Price against the defender after the card's immediate defense and stance entry.
     const base = projected || ctx.player;
     const spell = card && isSpellCounter(card);
@@ -100,18 +77,10 @@ export function CounterPreviewAgainst(
                 camp: 'spell',
                 range: card.combatProfile?.range || 'reach',
             }
-            : {
-                maneuver: 'counter',
-                camp: 'physical',
-                range: 'melee',
-            },
+            : { maneuver: 'counter', camp: 'physical', range: 'melee' },
     };
     // Many Forms retains the stance the defender leaves.
-    rememberCombatStance(
-        ctx,
-        defender,
-        base.combatStance,
-    );
+    rememberCombatStance(ctx, defender, base.combatStance);
     if (projected)
     {
         ctx = { ...ctx, player: projected };
@@ -124,11 +93,7 @@ export function CounterPreviewAgainst(
     let prevented = null;
     let missedHits = 0;
     let returnsPriced = 0;
-    const total = {
-        hp: 0,
-        poise: 0,
-        block: 0,
-    };
+    const total = { hp: 0, poise: 0, block: 0 };
     let incoming = 0;
     // A new Counter adds its resulting Block as stacks before contact.
     const cardStacks = FixCoreCounterStacks(ctx);
@@ -136,12 +101,7 @@ export function CounterPreviewAgainst(
     const stacks = projected && cardStacks
         ? counterStackCount(projected)
         : card
-        ? counterStacksAfterCard(
-            ctx.player,
-            base.block,
-            ctx,
-            card,
-        )
+        ? counterStacksAfterCard(ctx.player, base.block, ctx, card)
         : counterStackCount(ctx.player);
     let held = stacks;
     const perHit = [];
@@ -150,17 +110,12 @@ export function CounterPreviewAgainst(
         // Later contacts see earlier Reflect, Poise and stance changes on the detached state.
         const view = previewAttackerView(state, enemy);
         // A hit Invulnerability or Decoy blocks lands nothing: the Counter neither spends nor returns.
-        const blocked = PreviewHitBlocked(
-            state,
-            state.defender,
-            view.previewCtx,
-            {
-                source: enemy,
-                attacker: view.attacker,
-                carrier,
-                amount: enemy.intent.damage,
-            },
-        );
+        const blocked = PreviewHitBlocked(state, state.defender, view.previewCtx, {
+            source: enemy,
+            attacker: view.attacker,
+            carrier,
+            amount: enemy.intent.damage,
+        });
         if (blocked)
         {
             prevented = blocked;
@@ -184,44 +139,19 @@ export function CounterPreviewAgainst(
         const answersHit = !evaded || CounterAnswersEvadedHits(ctx);
         const answered = answersHit && (!cardStacks || CounterHitAnswers(held, seen));
         const row = !answered
-            ? {
-                hp: 0,
-                poise: 0,
-                block: 0,
-            }
+            ? { hp: 0, poise: 0, block: 0 }
             : cardStacks
-            ? counterReturn(
-                ctx,
-                seen,
-                advantaged,
-                { stacks: held, base: baseHp },
-            )
-            : counterReturn(
-                ctx,
-                seen,
-                advantaged,
-                {
-                    stacks,
-                    base: returnsPriced === 0
-                        ? baseHp
-                        : 0,
-                },
-            );
+            ? counterReturn(ctx, seen, advantaged, { stacks: held, base: baseHp })
+            : counterReturn(ctx, seen, advantaged, {
+                stacks,
+                base: returnsPriced === 0 ? baseHp : 0,
+            });
         if (answered && cardStacks)
         {
-            perHit.push({
-                incoming: seen,
-                stacksBefore: held,
-                hp: row.hp,
-                poise: row.poise,
-            });
+            perHit.push({ incoming: seen, stacksBefore: held, hp: row.hp, poise: row.poise });
             held = Math.max(0, held - cardStacks.consumePerHit);
         }
-        const granted = CounterBlockGrant(
-            state.previewCtx,
-            state.defender,
-            row.block,
-        );
+        const granted = CounterBlockGrant(state.previewCtx, state.defender, row.block);
         state.defender.block = (state.defender.block || 0) + granted;
         const landed = previewDamageHits(
             ctx,
@@ -262,8 +192,6 @@ export function CounterPreviewAgainst(
         stacks,
         base: baseHp,
         ...total,
-        ...(cardStacks
-            ? { perHit }
-            : {}),
+        ...(cardStacks ? { perHit } : {}),
     };
 }
