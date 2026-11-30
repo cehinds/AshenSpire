@@ -896,6 +896,12 @@
       "$include": "sections/stances.json"
     },
     {
+      "$include": "sections/cardTypes.json"
+    },
+    {
+      "$include": "sections/rarities.json"
+    },
+    {
       "id": "starterDecks",
       "label": "Starting decks",
       "file": "games/ashenspire/packs/core/starterDeck.json",

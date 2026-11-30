@@ -22,6 +22,7 @@
 // ---------------------------------------------------------------------------
 
 // Effect DSL opcodes (SPEC §3.4).
+import { balanceRarities } from '../content/generated/balanceRarities.js';
 import { NODE_TYPES, ANCHOR_KINDS } from './floorplan.js';
 import { ratingIds } from './ratingFormula.js';
 
@@ -476,7 +477,8 @@ export const VULN_STACKING = Object.freeze(['additive', 'multiplicative']);
 // draw from that domain and no other.
 
 export const CARD_TYPES = Object.freeze(['attack', 'skill', 'power', 'curse', 'status']);
-export const CARD_RARITIES = Object.freeze(['starter', 'common', 'uncommon', 'rare', 'special']);
+// One authority: the rarity list in content/source/balanceRarities.json.
+export const CARD_RARITIES = Object.freeze(balanceRarities.rarities.map(row => row.id));
 export const RELIC_RARITIES = Object.freeze(['starter', 'common', 'uncommon', 'rare', 'boss']);
 // Sigils have their own closed rarity vocabulary (SPEC §14.3, §15.4); relic
 // rarities are unchanged. `legendary` is §15.4's attuned sigil, which the
