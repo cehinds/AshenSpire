@@ -116,5 +116,9 @@ export function Wire()
 {
     setRankBadgesShown(ReadStoredJson(rankBadges.storage, true) !== false);
     SetFiltersOpen(false);
-    BindControls(filterTable.bindings, FilterActions, { ids: filterTable });
+    BindControls(
+        filterTable.bindings,
+        FilterActions,
+        { ids: filterTable },
+    );
 }

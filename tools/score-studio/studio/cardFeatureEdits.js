@@ -347,7 +347,15 @@ export function Wire()
         },
     };
     titleQuickChips();
-    BindControls(featureBindings.addFeature, actions, options);
+    BindControls(
+        featureBindings.addFeature,
+        actions,
+        options,
+    );
     WireInfoButtons(ById(FieldId.featureList), FEATURE_ROW_SELECTOR);
-    BindControls(featureBindings.featureRows, actions, options);
+    BindControls(
+        featureBindings.featureRows,
+        actions,
+        options,
+    );
 }

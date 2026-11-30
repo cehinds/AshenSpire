@@ -195,5 +195,9 @@ export function RestoreSnapshot(snapshotText)
 /** The Undo and Redo buttons, from history.json's bindings. */
 export function Wire()
 {
-    BindControls(historyTable.bindings, HistoryActions, { ids: buttonIds });
+    BindControls(
+        historyTable.bindings,
+        HistoryActions,
+        { ids: buttonIds },
+    );
 }

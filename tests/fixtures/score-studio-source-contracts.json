@@ -90,7 +90,7 @@
       "inModules": [
         "artLayerEdits.js"
       ],
-      "pattern": "preview:\\s*ART_PREVIEW_SELECT_ID,[\\s\\S]{0,200}BindControls\\(layerTable\\.bindings, LayerActions",
+      "pattern": "preview:\\s*ART_PREVIEW_SELECT_ID,[\\s\\S]{0,200}BindControls\\(\\s*layerTable\\.bindings,\\s*LayerActions",
       "min": 1,
       "why": "The Design picker's binding resolves the picker's own id."
     },

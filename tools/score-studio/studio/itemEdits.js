@@ -367,5 +367,9 @@ export function Wire()
         filters: itemFilters,
         gallerySearch: GallerySearchId,
     };
-    BindControls(itemTable.bindings, ItemActions, { ids });
+    BindControls(
+        itemTable.bindings,
+        ItemActions,
+        { ids },
+    );
 }

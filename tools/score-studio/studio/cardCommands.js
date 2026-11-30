@@ -231,5 +231,9 @@ export function Wire()
         reset: resetCard,
         delete: deleteCard,
     };
-    BindControls(commandTable.bindings, actions, { ids: buttonIds });
+    BindControls(
+        commandTable.bindings,
+        actions,
+        { ids: buttonIds },
+    );
 }

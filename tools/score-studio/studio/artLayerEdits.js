@@ -350,5 +350,9 @@ export function Wire()
             preview: ART_PREVIEW_SELECT_ID,
         },
     };
-    BindControls(layerTable.bindings, LayerActions, { ids });
+    BindControls(
+        layerTable.bindings,
+        LayerActions,
+        { ids },
+    );
 }

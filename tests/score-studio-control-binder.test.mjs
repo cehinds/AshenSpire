@@ -13,7 +13,11 @@ const fixture = {
 
 class FakeElement
 {
-    constructor(id, parent = null, matches = [])
+    constructor(
+        id,
+        parent = null,
+        matches = [],
+    )
     {
         this.id = id;
         this.parent = parent;
@@ -67,7 +71,11 @@ function fakePage()
 {
     const save = new FakeElement(fixture.saveId);
     const list = new FakeElement(fixture.listId);
-    const row = new FakeElement(null, list, [fixture.rowSelector]);
+    const row = new FakeElement(
+        null,
+        list,
+        [fixture.rowSelector],
+    );
     const byId = new Map([
         [save.id, save],
         [list.id, list],
@@ -93,7 +101,7 @@ test('BindControls binds rows in order, passes args, and unbinds', () =>
         first: () => calls.push('first'),
         second: (event, slot) => calls.push(`second:${slot}`),
     };
-    const unbind = BindControls([
+    const rows = [
         {
             id: fixture.saveId,
             event: fixture.click,
@@ -105,8 +113,14 @@ test('BindControls binds rows in order, passes args, and unbinds', () =>
             action: 'second',
             args: ['A'],
         },
-    ], actions);
-    assert.equal(save.listeners[0].listener, actions.first, 'a row without args binds the action');
+    ];
+    const unbind = BindControls(rows, actions);
+    const firstListener = save.listeners[0].listener;
+    assert.equal(
+        firstListener,
+        actions.first,
+        'a row without args binds the action',
+    );
     save.dispatch(fixture.click);
     assert.deepEqual(calls, ['first', 'second:A']);
     unbind();
@@ -117,13 +131,19 @@ test('BindControls delegates to the matching child inside its root', () =>
 {
     const { list, row } = fakePage();
     const matches = [];
-    BindControls([
+    const rows = [
         {
             event: fixture.click,
             delegate: fixture.rowSelector,
             action: 'pick',
         },
-    ], { pick: (event, match) => matches.push(match) }, { root: list });
+    ];
+    const actions = { pick: (event, match) => matches.push(match) };
+    BindControls(
+        rows,
+        actions,
+        { root: list },
+    );
     list.dispatch(fixture.click, row);
     list.dispatch(fixture.click, list);
     assert.deepEqual(matches, [row]);
@@ -155,7 +175,12 @@ test('BindControls resolves an idKey through the module id table', () =>
         event: fixture.click,
         action: 'save',
     };
-    BindControls([row], actions, { ids: { save: fixture.saveId } });
+    const ids = { save: fixture.saveId };
+    BindControls(
+        [row],
+        actions,
+        { ids },
+    );
     assert.equal(save.listeners[0].listener, actions.save);
     assert.throws(() => BindControls([row], actions), /unknown id key: save/);
 });
@@ -164,13 +189,23 @@ test('BindControls reads a dotted idKey inside the id table', () =>
 {
     const { save } = fakePage();
     const actions = { save: () => null };
-    BindControls([
+    const rows = [
         {
             idKey: 'toolbar.save',
             event: fixture.click,
             action: 'save',
         },
-    ], actions, { ids: { toolbar: { save: fixture.saveId } } });
+    ];
+    const ids = {
+        toolbar: {
+            save: fixture.saveId,
+        },
+    };
+    BindControls(
+        rows,
+        actions,
+        { ids },
+    );
     assert.equal(save.listeners[0].listener, actions.save);
 });
 
@@ -178,13 +213,26 @@ test('BindControls binds an idListKey row once per listed id, in order', () =>
 {
     const { save, list } = fakePage();
     const actions = { refresh: () => null };
-    BindControls([
+    const rows = [
         {
             idListKey: 'filters.changeIds',
             event: fixture.change,
             action: 'refresh',
         },
-    ], actions, { ids: { filters: { changeIds: [fixture.listId, fixture.saveId] } } });
+    ];
+    const ids = {
+        filters: {
+            changeIds: [
+                fixture.listId,
+                fixture.saveId,
+            ],
+        },
+    };
+    BindControls(
+        rows,
+        actions,
+        { ids },
+    );
     assert.equal(list.listeners[0].type, fixture.change);
     assert.equal(save.listeners[0].listener, actions.refresh);
 });

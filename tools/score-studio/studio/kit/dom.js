@@ -60,16 +60,34 @@ export function QueryAll(selector, root = document)
 }
 
 /** Adds one listener and returns the function that removes it. */
-export function On(target, eventName, handler, options)
+export function On(
+    target,
+    eventName,
+    handler,
+    options,
+)
 {
-    target.addEventListener(eventName, handler, options);
-    return () => target.removeEventListener(eventName, handler, options);
+    target.addEventListener(
+        eventName,
+        handler,
+        options,
+    );
+    return () => target.removeEventListener(
+        eventName,
+        handler,
+        options,
+    );
 }
 
 /** One listener on `root` that calls `handler(event, match)` for events inside `selector`. */
-export function Delegate(root, eventName, selector, handler)
+export function Delegate(
+    root,
+    eventName,
+    selector,
+    handler,
+)
 {
-    return On(root, eventName, event =>
+    const listener = event =>
     {
         const match = event.target.closest?.(selector);
         if (!match || !root.contains(match))
@@ -77,7 +95,12 @@ export function Delegate(root, eventName, selector, handler)
             return;
         }
         handler(event, match);
-    });
+    };
+    return On(
+        root,
+        eventName,
+        listener,
+    );
 }
 
 /** Replaces an element's markup. */

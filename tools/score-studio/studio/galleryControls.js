@@ -165,7 +165,11 @@ function buildGallery(controls)
     row.classList.add(GalleryClass.compactRow);
     addDeckField(controls);
     const targets = addBalanceSplit(row, controls);
-    BindControls(galleryTable.bindings, galleryActions(controls, targets.caret), { targets });
+    BindControls(
+        galleryTable.bindings,
+        galleryActions(controls, targets.caret),
+        { targets },
+    );
     row.append(document.getElementById(controls.filtersButtonId));
 }
 

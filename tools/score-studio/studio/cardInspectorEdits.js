@@ -263,5 +263,9 @@ export function Wire()
     const actions = inspectorActions();
     ById(FieldId.autoText).checked = ReadStoredJson(AUTO_TEXT_KEY, false) === true;
     restoreInspectorWidth();
-    BindControls(editTable.inspectorBindings, actions, { ids: FieldId });
+    BindControls(
+        editTable.inspectorBindings,
+        actions,
+        { ids: FieldId },
+    );
 }

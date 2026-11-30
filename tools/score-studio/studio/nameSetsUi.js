@@ -369,8 +369,16 @@ export function RenderNameSetsList()
 export function Wire()
 {
     const options = { ids: ElementId };
-    BindControls(nameSetBindings.beforePoolGenerator, NameSetActions, options);
+    BindControls(
+        nameSetBindings.beforePoolGenerator,
+        NameSetActions,
+        options,
+    );
     WireStudioModule('poolGenerator');
-    BindControls(nameSetBindings.afterPoolGenerator, NameSetActions, options);
+    BindControls(
+        nameSetBindings.afterPoolGenerator,
+        NameSetActions,
+        options,
+    );
     RenderNameSetsList();
 }

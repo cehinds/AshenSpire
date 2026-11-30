@@ -184,7 +184,11 @@ function wireDeckList(list, deckContext)
         removeDeck: event => removeDeck(event, deckContext),
         addDeck: event => addDeck(event, deckContext),
     };
-    BindControls(contextTable.deckListBindings, actions, { root: list });
+    BindControls(
+        contextTable.deckListBindings,
+        actions,
+        { root: list },
+    );
 }
 
 // Changes go through the deck helpers and the Deck lists panel's commit path.

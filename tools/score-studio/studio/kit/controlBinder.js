@@ -124,7 +124,45 @@ function requiredTarget(binding, options)
 }
 
 // With no args the action itself is the listener, exactly as a hand-wired addEventListener.
-function bindOne(binding, actions, options)
+function listenTo(
+    target,
+    binding,
+    action,
+)
+{
+    const args = binding.args ?? NO_ARGS;
+    if (binding.delegate)
+    {
+        const onMatch = (event, match) =>
+        {
+            action(
+                event,
+                match,
+                ...args,
+            );
+        };
+        return Delegate(
+            target,
+            binding.event,
+            binding.delegate,
+            onMatch,
+        );
+    }
+    const listener = args.length
+        ? event => action(event, ...args)
+        : action;
+    return On(
+        target,
+        binding.event,
+        listener,
+    );
+}
+
+function bindOne(
+    binding,
+    actions,
+    options,
+)
 {
     if (!binding.event)
     {
@@ -136,29 +174,30 @@ function bindOne(binding, actions, options)
     {
         return null;
     }
-    const args = binding.args ?? NO_ARGS;
-    if (binding.delegate)
-    {
-        return Delegate(target, binding.event, binding.delegate, (event, match) =>
-        {
-            action(event, match, ...args);
-        });
-    }
-    const listener = args.length
-        ? event => action(event, ...args)
-        : action;
-    return On(target, binding.event, listener);
+    return listenTo(
+        target,
+        binding,
+        action,
+    );
 }
 
 /**
  * Binds every row of `bindings` in order to `actions[row.action]`; returns a function that
  * removes them all. Throws on an unknown action or a missing element unless the row is optional.
  */
-export function BindControls(bindings, actions, options = {})
+export function BindControls(
+    bindings,
+    actions,
+    options = {},
+)
 {
     const removers = bindings
         .flatMap(binding => expandRow(binding, options))
-        .map(binding => bindOne(binding, actions, options))
+        .map(binding => bindOne(
+            binding,
+            actions,
+            options,
+        ))
         .filter(Boolean);
     return () =>
     {
