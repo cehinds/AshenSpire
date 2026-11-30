@@ -1,5 +1,5 @@
-// The Weights rows as data: every scoring weight, grouped, with its shown value, the repo value,
-// its step and the setters its controls write through. Setters write state.scoring when they run.
+// The Weights rows as data: every scoring weight, grouped, with its value, repo value and step.
+// Each row's setters write state.scoring when they run.
 import { state } from './studioState.js';
 import { Capitalise, Clone } from './studioCore.js';
 import { CARD_KINDS, SCHOOL_CATEGORIES } from './cardModel.js';
@@ -11,19 +11,54 @@ import {
     TagRows,
     UpgradeTagRows,
 } from './tagWeightRows.js';
+import { StudioText } from '../studioText.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
 export const COUNT_RULE_FALLBACKS = Object.freeze({
     effectCount: 5,
     drawbackCount: -5,
 });
-const HYBRID_CATEGORY = 'hybrid';
-const HYBRID_LABEL = 'Hybrid (Martial + Magic)';
-// The fixed status labels; other statuses read "<id> (<target>)".
-const STATUS_LABELS = Object.freeze({
-    barrier: 'Bonus Poise / barrier',
-    ward: 'Ward (Temp HP) / ward',
+// The weight group keys, which are also the scoring.json sections the rows edit.
+export const WeightGroup = Object.freeze({
+    costs: 'costs',
+    effects: 'effects',
+    statuses: 'statuses',
+    keywords: 'keywords',
+    rarity: 'rarity',
+    rank: 'rank',
+    categories: 'categories',
+    tags: 'tags',
+    upgradeTags: 'upgradeTags',
+    items: 'items',
+    gearFields: 'gearFields',
 });
+// A weight row's key is "<group>:<id>", as the rows' data-weight-key spells it.
+export const WEIGHT_KEY_SEPARATOR = ':';
+const HYBRID_CATEGORY = 'hybrid';
+const CountRule = Object.freeze({
+    effectCount: 'effectCount',
+    drawbackCount: 'drawbackCount',
+});
+const RankField = Object.freeze({
+    unrankedMax: 'unrankedMax',
+    width: 'width',
+    maxRank: 'maxRank',
+});
+const RowLabelText = Object.freeze({
+    withKey: 'weightsTab.rowLabels.withKey',
+    hybrid: 'weightsTab.rowLabels.hybrid',
+    unrankedMax: 'weightsTab.rowLabels.unrankedMax',
+    bandWidth: 'weightsTab.rowLabels.bandWidth',
+    maxRank: 'weightsTab.rowLabels.maxRank',
+    effectCount: 'weightsTab.rowLabels.effectCount',
+    drawbackCount: 'weightsTab.rowLabels.drawbackCount',
+});
+// The fixed status labels' text keys; other statuses read "<id> (<target>)".
+const STATUS_LABELS = Object.freeze({
+    barrier: 'weightsTab.rowLabels.barrier',
+    ward: 'weightsTab.rowLabels.ward',
+});
+const GROUP_TITLE_TEXT = 'weightsTab.groups';
 // Score categories (ScoreCard's scoring.categories): Martial, Magic and each Card Type.
 export const CATEGORY_KEYS = Object.freeze([
     ...SCHOOL_CATEGORIES,
@@ -31,7 +66,11 @@ export const CATEGORY_KEYS = Object.freeze([
 ]);
 
 // One Weights row for a count rule (effectCount, drawbackCount): weight, multiplier and on/off.
-function countRuleRow(repo, id, label)
+function countRuleRow(
+    repo,
+    id,
+    label,
+)
 {
     // An old draft without this block shows and edits the shipped rule, not an implicit "on".
     const rule = () => (state.scoring[id] ||= structuredClone(repo[id] || {}));
@@ -53,16 +92,28 @@ function countRuleRow(repo, id, label)
             base: repo[id]?.multiplier === true,
             set: (on) =>
             {
-                SetWeightForm(rule(), repo[id], on);
+                SetWeightForm(
+                    rule(),
+                    repo[id],
+                    on,
+                );
             },
         },
-        surcharge: SurchargeSwitch(current(), repo[id], rule),
+        surcharge: SurchargeSwitch(
+            current(),
+            repo[id],
+            rule,
+        ),
     };
 }
 
 // Costs, effects and statuses switch between flat (weight per unit) and multiplier form.
 // Switching resets to the no-change value: weight 0 when on, the repo's flat weight when off.
-function weightFormSwitch(section, key, entry)
+function weightFormSwitch(
+    section,
+    key,
+    entry,
+)
 {
     const repo = state.repoScoring?.[section]?.[key];
     return {
@@ -72,13 +123,22 @@ function weightFormSwitch(section, key, entry)
             : undefined,
         set: (on) =>
         {
-            SetWeightForm(state.scoring[section][key], repo, on);
+            SetWeightForm(
+                state.scoring[section][key],
+                repo,
+                on,
+            );
         },
     };
 }
 
 // A cost, effect or status row: its weight, in flat or multiplier form.
-function formRow(section, key, entry, label)
+function formRow(
+    section,
+    key,
+    entry,
+    label,
+)
 {
     return {
         id: key,
@@ -96,15 +156,29 @@ function formRow(section, key, entry, label)
 function costRows()
 {
     return Object.entries(state.scoring.costs || {}).map(([key, entry]) => ({
-        ...formRow('costs', key, entry, key.toUpperCase()),
-        mult: weightFormSwitch('costs', key, entry),
+        ...formRow(
+            WeightGroup.costs,
+            key,
+            entry,
+            key.toUpperCase(),
+        ),
+        mult: weightFormSwitch(
+            WeightGroup.costs,
+            key,
+            entry,
+        ),
     }));
 }
 
 function effectRows(repo)
 {
     return Object.entries(state.scoring.effects || {}).map(([key, entry]) => ({
-        ...formRow('effects', key, entry, key),
+        ...formRow(
+            WeightGroup.effects,
+            key,
+            entry,
+            key,
+        ),
         per: {
             value: entry.per,
             base: repo.effects?.[key]?.per,
@@ -113,26 +187,59 @@ function effectRows(repo)
                 state.scoring.effects[key].per = value;
             },
         },
-        mult: weightFormSwitch('effects', key, entry),
+        mult: weightFormSwitch(
+            WeightGroup.effects,
+            key,
+            entry,
+        ),
     }));
 }
 
 function statusLabel(key, entry)
 {
-    return Object.hasOwn(STATUS_LABELS, key)
-        ? `${STATUS_LABELS[key]} (${entry.target})`
-        : `${key} (${entry.target})`;
+    const name = Object.hasOwn(STATUS_LABELS, key)
+        ? StudioText(STATUS_LABELS[key])
+        : key;
+    return StudioText(RowLabelText.withKey, {
+        name,
+        key: entry.target,
+    });
 }
 
 function statusRows()
 {
     return Object.entries(state.scoring.statuses || {}).map(([key, entry]) => ({
-        ...formRow('statuses', key, entry, statusLabel(key, entry)),
-        mult: weightFormSwitch('statuses', key, entry),
+        ...formRow(
+            WeightGroup.statuses,
+            key,
+            entry,
+            statusLabel(key, entry),
+        ),
+        mult: weightFormSwitch(
+            WeightGroup.statuses,
+            key,
+            entry,
+        ),
     }));
 }
 
-function keywordRow(repo, key, entry)
+// Reads the stored form, not the drawn one, since the switch may have changed it.
+function setKeywordValue(key, value)
+{
+    const keyword = state.scoring.keywords[key];
+    if (keyword.flat !== undefined)
+    {
+        keyword.flat = value;
+        return;
+    }
+    keyword.multiplier = value;
+}
+
+function keywordRow(
+    repo,
+    key,
+    entry,
+)
 {
     const repoEntry = repo.keywords?.[key];
     return {
@@ -141,20 +248,7 @@ function keywordRow(repo, key, entry)
         val: entry.flat ?? entry.multiplier,
         base: repoEntry?.flat ?? repoEntry?.multiplier,
         step: StepFor(entry.flat === undefined),
-        // Reads the stored form, not the one this row was drawn with: the switch may have
-        // changed it.
-        set: (value) =>
-        {
-            const keyword = state.scoring.keywords[key];
-            if (keyword.flat !== undefined)
-            {
-                keyword.flat = value;
-            }
-            else
-            {
-                keyword.multiplier = value;
-            }
-        },
+        set: (value) => setKeywordValue(key, value),
         // Flat adds `flat`; multiplier adds the positive score times it. Switching resets to 0.
         mult: {
             value: entry.flat === undefined,
@@ -166,14 +260,24 @@ function keywordRow(repo, key, entry)
                 SetKeywordForm(state.scoring.keywords[key], on);
             },
         },
-        surcharge: SurchargeSwitch(entry, repoEntry, () => state.scoring.keywords[key]),
+        surcharge: SurchargeSwitch(
+            entry,
+            repoEntry,
+            () => state.scoring.keywords[key],
+        ),
     };
 }
 
 function keywordRows(repo)
 {
     return Object.entries(state.scoring.keywords || {})
-        .map(([key, entry]) => keywordRow(repo, key, entry));
+        .map(([key, entry]) =>
+            keywordRow(
+                repo,
+                key,
+                entry,
+            )
+        );
 }
 
 function rarityRows(repo)
@@ -190,41 +294,57 @@ function rarityRows(repo)
     }));
 }
 
+// One rank band row; `stored` turns a typed value into the one the band keeps.
+function rankBandRow(
+    repo,
+    field,
+    labelKey,
+    stored,
+)
+{
+    return {
+        id: field,
+        label: StudioText(labelKey),
+        val: state.scoring.rank[field],
+        base: repo.rank?.[field],
+        set: (value) =>
+        {
+            state.scoring.rank[field] = stored(value);
+        },
+    };
+}
+
 function rankRows(repo)
 {
     return [
-        {
-            id: 'unrankedMax',
-            label: 'Unranked Max CP',
-            val: state.scoring.rank.unrankedMax,
-            base: repo.rank?.unrankedMax,
-            set: (value) =>
-            {
-                state.scoring.rank.unrankedMax = value;
-            },
-        },
-        {
-            id: 'width',
-            label: 'Band Width',
-            val: state.scoring.rank.width,
-            base: repo.rank?.width,
-            set: (value) =>
-            {
-                state.scoring.rank.width = Math.max(1, value);
-            },
-        },
-        {
-            id: 'maxRank',
-            label: 'Max Rank',
-            val: state.scoring.rank.maxRank,
-            base: repo.rank?.maxRank,
-            set: (value) =>
-            {
-                state.scoring.rank.maxRank = Math.max(1, Math.round(value));
-            },
-        },
-        countRuleRow(repo, 'effectCount', 'Multi-Effect Bonus'),
-        countRuleRow(repo, 'drawbackCount', 'Drawback Cost'),
+        rankBandRow(
+            repo,
+            RankField.unrankedMax,
+            RowLabelText.unrankedMax,
+            (value) => value,
+        ),
+        rankBandRow(
+            repo,
+            RankField.width,
+            RowLabelText.bandWidth,
+            (value) => Math.max(1, value),
+        ),
+        rankBandRow(
+            repo,
+            RankField.maxRank,
+            RowLabelText.maxRank,
+            (value) => Math.max(1, Math.round(value)),
+        ),
+        countRuleRow(
+            repo,
+            CountRule.effectCount,
+            StudioText(RowLabelText.effectCount),
+        ),
+        countRuleRow(
+            repo,
+            CountRule.drawbackCount,
+            StudioText(RowLabelText.drawbackCount),
+        ),
     ];
 }
 
@@ -249,7 +369,7 @@ function categoryRow(repo, key)
     return {
         id: key,
         label: key === HYBRID_CATEGORY
-            ? HYBRID_LABEL
+            ? StudioText(RowLabelText.hybrid)
             : Capitalise(key),
         val: entry.weight,
         base: repoEntry?.weight,
@@ -274,7 +394,11 @@ function categoryRow(repo, key)
                 });
             },
         },
-        surcharge: SurchargeSwitch(entry, repoEntry, liveCategory),
+        surcharge: SurchargeSwitch(
+            entry,
+            repoEntry,
+            liveCategory,
+        ),
     };
 }
 
@@ -283,36 +407,44 @@ function categoryRows(repo)
     return CATEGORY_KEYS.map((key) => categoryRow(repo, key));
 }
 
-function weightGroup(key, title, entries)
+function weightGroup(key, entries)
 {
     return {
         key,
-        title,
+        title: StudioText(`${GROUP_TITLE_TEXT}.${key}`),
         entries,
     };
 }
 
-// Every weight row, grouped, as the scoring config in state.scoring stands now (swap it with
-// WithScoring).
+// Every weight row, grouped, as state.scoring stands now (swap it with WithScoring).
 export function BuildWeightGroups()
 {
     const repo = state.repoScoring;
     return [
-        weightGroup('costs', 'Costs (SP / MP)', costRows()),
-        weightGroup('effects', 'Effects', effectRows(repo)),
-        weightGroup('statuses', 'Statuses', statusRows()),
-        weightGroup('keywords', 'Keywords', keywordRows(repo)),
-        weightGroup('rarity', 'Rarity Discounts', rarityRows(repo)),
-        weightGroup('rank', 'Rank Bands', rankRows(repo)),
-        weightGroup('categories', 'Categories', categoryRows(repo)),
-        weightGroup('tags', 'Weighted Tags', TagRows(repo)),
-        weightGroup('upgradeTags', 'Upgrade Tags & Surcharges', UpgradeTagRows(repo)),
-        weightGroup('items', 'Equipment & Items', ItemRows(repo)),
-        weightGroup('gearFields', 'Gear Traits', GearFieldRows(repo)),
+        weightGroup(WeightGroup.costs, costRows()),
+        weightGroup(WeightGroup.effects, effectRows(repo)),
+        weightGroup(WeightGroup.statuses, statusRows()),
+        weightGroup(WeightGroup.keywords, keywordRows(repo)),
+        weightGroup(WeightGroup.rarity, rarityRows(repo)),
+        weightGroup(WeightGroup.rank, rankRows(repo)),
+        weightGroup(WeightGroup.categories, categoryRows(repo)),
+        weightGroup(WeightGroup.tags, TagRows(repo)),
+        weightGroup(WeightGroup.upgradeTags, UpgradeTagRows(repo)),
+        weightGroup(WeightGroup.items, ItemRows(repo)),
+        weightGroup(WeightGroup.gearFields, GearFieldRows(repo)),
     ];
 }
 
-export function WeightEntryIn(groupList, groupKey, id)
+export function WeightKey(group, id)
+{
+    return `${group}${WEIGHT_KEY_SEPARATOR}${id}`;
+}
+
+export function WeightEntryIn(
+    groupList,
+    groupKey,
+    id,
+)
 {
     const group = groupList.find((entryGroup) => entryGroup.key === groupKey);
     return group?.entries.find((entry) => entry.id === id);

@@ -54,6 +54,22 @@
     "value": "Trait value",
     "add": "Add"
   },
+  "inspectorRows": {
+    "$note": "Words the item inspector builds: the convention hint, type choices, base traits, trait rows and score breakdown. Weapon Type reuses basics.typeLabel.",
+    "conventionName": "Convention name: {name}{dropped}",
+    "trimmed": " (trimmed: {names})",
+    "listSeparator": ", ",
+    "armourGroup": "Armour Group",
+    "weaponTypeOption": "{label} (Poise {poise})",
+    "baseTrait": "Base: {label} ({raw}) ",
+    "property": "Property: {prop}",
+    "passiveRelic": "Passive / trigger relic",
+    "noBaseTraits": "No inherited type/group traits",
+    "traitPoints": "{points} pts",
+    "traitValueLabel": "{label} value",
+    "removeTraitTip": "Remove trait",
+    "noParts": "No scored parts (raw 0)."
+  },
   "itemEdits": {
     "$note": "Toasts after Generate names for all items and Restore item names.",
     "namesApplied": "Applied convention names to {count} items",

@@ -10,7 +10,28 @@ import {
     StepFor,
     SurchargeSwitch,
 } from './weightRowKit.js';
+import { StudioText } from '../studioText.js';
 
+const WITH_KEY_TEXT = 'weightsTab.rowLabels.withKey';
+const ItemLabelText = Object.freeze({
+    improvedMult: 'weightsTab.rowLabels.improvedMult',
+    weaponPoisePerPoint: 'weightsTab.rowLabels.weaponPoisePerPoint',
+    weaponPoiseBaseline: 'weightsTab.rowLabels.weaponPoiseBaseline',
+    armourPoisePerPoint: 'weightsTab.rowLabels.armourPoisePerPoint',
+    armourPoiseBaseline: 'weightsTab.rowLabels.armourPoiseBaseline',
+    weaponArtShare: 'weightsTab.rowLabels.weaponArtShare',
+    reachBonus: 'weightsTab.rowLabels.reachBonus',
+    rangedBonus: 'weightsTab.rowLabels.rangedBonus',
+    conditionFactor: 'weightsTab.rowLabels.conditionFactor',
+    attributeBudgetCost: 'weightsTab.rowLabels.attributeBudgetCost',
+});
+const DEFAULT_TAG_MULTIPLIER_KEY = 'pMultiplier';
+const IMPROVED_MULT_ID = 'improved.effectMultPerStack';
+const ItemField = Object.freeze({
+    conditionFactor: 'conditionFactor',
+    attributeBudgetCost: 'attributeBudgetCost',
+});
+const OBJECT_TYPE = 'object';
 const MULTIPLICATIVE_MODE = 'multiplicative';
 const FLAT_MODE = 'flat';
 const LINEAR_ESCALATION = 'linear';
@@ -52,7 +73,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'weaponPoiseDamage',
         field: 'perPoint',
-        label: 'Weapon Inherent Poise Dmg',
+        labelKey: ItemLabelText.weaponPoisePerPoint,
         fallback: 1,
         step: QUARTER_STEP,
         defaults: WEAPON_POISE_DEFAULTS,
@@ -60,7 +81,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'weaponPoiseDamage',
         field: 'baseline',
-        label: 'Weapon Poise Dmg Baseline',
+        labelKey: ItemLabelText.weaponPoiseBaseline,
         fallback: 1,
         step: FLAT_STEP,
         defaults: WEAPON_POISE_DEFAULTS,
@@ -68,7 +89,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'poiseThreshold',
         field: 'perPoint',
-        label: 'Armour Poise Weight',
+        labelKey: ItemLabelText.armourPoisePerPoint,
         fallback: 0.5,
         step: QUARTER_STEP,
         defaults: ARMOUR_POISE_DEFAULTS,
@@ -76,7 +97,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'poiseThreshold',
         field: 'baseline',
-        label: 'Armour Poise Baseline',
+        labelKey: ItemLabelText.armourPoiseBaseline,
         fallback: 0,
         step: FLAT_STEP,
         defaults: ARMOUR_POISE_DEFAULTS,
@@ -84,7 +105,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'plays',
         field: 'weaponArt',
-        label: 'Weapon Art Share',
+        labelKey: ItemLabelText.weaponArtShare,
         fallback: 0.25,
         step: MULTIPLIER_STEP,
         defaults: PLAYS_DEFAULTS,
@@ -92,7 +113,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'range',
         field: 'reach',
-        label: 'Reach Weapon Bonus',
+        labelKey: ItemLabelText.reachBonus,
         fallback: 2,
         step: HALF_STEP,
         defaults: RANGE_DEFAULTS,
@@ -100,7 +121,7 @@ const ITEM_BLOCK_ROWS = Object.freeze([
     Object.freeze({
         block: 'range',
         field: 'ranged',
-        label: 'Ranged Weapon Bonus',
+        labelKey: ItemLabelText.rangedBonus,
         fallback: 3,
         step: HALF_STEP,
         defaults: RANGE_DEFAULTS,
@@ -108,6 +129,15 @@ const ITEM_BLOCK_ROWS = Object.freeze([
 ]);
 const CONDITION_FACTOR_FALLBACK = 0.65;
 const ATTRIBUTE_BUDGET_FALLBACK = 3;
+
+// A tag, upgrade tag or gear trait row reads "<label> (<key>)".
+function withKeyLabel(entry, key)
+{
+    return StudioText(WITH_KEY_TEXT, {
+        name: entry.label || key,
+        key,
+    });
+}
 
 function hasTagMultiplier(tag)
 {
@@ -119,7 +149,11 @@ function isWeightedTag(tag)
     return tag.weight !== 0 || hasTagMultiplier(tag);
 }
 
-function isShownTag(repo, key, entry)
+function isShownTag(
+    repo,
+    key,
+    entry,
+)
 {
     if (IsScoringNote(key) || !entry)
     {
@@ -136,7 +170,11 @@ function tagValue(tag)
 }
 
 // Damage-type tags score once per action or once per hit (ScoreCard reads per === 'hit').
-function tagPerControl(key, entry, repoEntry)
+function tagPerControl(
+    key,
+    entry,
+    repoEntry,
+)
 {
     if (entry.per === undefined)
     {
@@ -170,46 +208,66 @@ function setTagValue(key, value)
     }
 }
 
-function tagRow(repo, key, entry)
+// A multiplier tag may be set flat (adds its weight); switching resets to the no-change value.
+// A tag with no multiplier of its own or in the repo multiplies through pMultiplier (P x n).
+function tagMultSwitch(
+    repo,
+    key,
+    entry,
+)
+{
+    const repoEntry = repo.tags?.[key];
+    const multKey = TagMultiplierKey(entry, repoEntry) || DEFAULT_TAG_MULTIPLIER_KEY;
+    return {
+        value: hasTagMultiplier(entry),
+        base: repoEntry
+            ? hasTagMultiplier(repoEntry)
+            : undefined,
+        set: (on) =>
+        {
+            SetTagForm(
+                state.scoring.tags[key],
+                multKey,
+                on,
+                repo.tags?.[key],
+            );
+        },
+    };
+}
+
+function tagRow(
+    repo,
+    key,
+    entry,
+)
 {
     const repoEntry = repo.tags?.[key];
     const isMult = hasTagMultiplier(entry);
-    // Every weighted tag can multiply: one with no multiplier of its own or in the repo uses
-    // pMultiplier (P x n).
-    const multKey = TagMultiplierKey(entry, repoEntry) || 'pMultiplier';
-    // A multiplier tag may be set flat (adds its weight). Switching resets to the no-change value.
-    const mult = multKey
-        ? {
-            value: isMult,
-            base: repoEntry
-                ? hasTagMultiplier(repoEntry)
-                : undefined,
-            set: (on) =>
-            {
-                SetTagForm(state.scoring.tags[key], multKey, on, repo.tags?.[key]);
-            },
-        }
-        : null;
     return {
         id: key,
-        label: `${entry.label || key} (${key})`,
+        label: withKeyLabel(entry, key),
         val: tagValue(entry),
         base: repoEntry
             ? tagValue(repoEntry)
             : undefined,
         step: StepFor(isMult),
         set: (value) => setTagValue(key, value),
-        per: tagPerControl(key, entry, repoEntry),
-        mult,
-        surcharge: SurchargeSwitch(entry, repoEntry, () => state.scoring.tags[key]),
+        per: tagPerControl(
+            key,
+            entry,
+            repoEntry,
+        ),
+        mult: tagMultSwitch(
+            repo,
+            key,
+            entry,
+        ),
+        surcharge: SurchargeSwitch(
+            entry,
+            repoEntry,
+            () => state.scoring.tags[key],
+        ),
     };
-}
-
-export function TagRows(repo)
-{
-    return Object.entries(state.scoring.tags || {})
-        .filter(([key, entry]) => isShownTag(repo, key, entry))
-        .map(([key, entry]) => tagRow(repo, key, entry));
 }
 
 function isMultiplicative(rule)
@@ -231,7 +289,11 @@ function upgradeValue(rule)
         : (rule.base ?? firstStack(rule));
 }
 
-function stackValue(rule, value, index)
+function stackValue(
+    rule,
+    value,
+    index,
+)
 {
     return rule.escalate === LINEAR_ESCALATION
         ? value * (index + 1)
@@ -250,7 +312,12 @@ function setUpgradeValue(key, value)
     const maxStacks = Math.max(1, Number(rule.maxStacks) || DEFAULT_MAX_STACKS);
     rule.stacks = Array.from(
         { length: maxStacks },
-        (_slot, index) => stackValue(rule, value, index),
+        (_slot, index) =>
+            stackValue(
+                rule,
+                value,
+                index,
+            ),
     );
 }
 
@@ -271,13 +338,17 @@ function setUpgradeForm(key, on)
     }
 }
 
-function upgradeTagRow(repo, key, entry)
+function upgradeTagRow(
+    repo,
+    key,
+    entry,
+)
 {
     const repoEntry = repo.upgradeTags?.[key];
     const isMult = isMultiplicative(entry);
     return {
         id: key,
-        label: `${entry.label || key} (${key})`,
+        label: withKeyLabel(entry, key),
         val: upgradeValue(entry),
         base: repoEntry
             ? upgradeValue(repoEntry)
@@ -291,15 +362,19 @@ function upgradeTagRow(repo, key, entry)
                 : false,
             set: (on) => setUpgradeForm(key, on),
         },
-        surcharge: SurchargeSwitch(entry, repoEntry, () => state.scoring.upgradeTags[key]),
+        surcharge: SurchargeSwitch(
+            entry,
+            repoEntry,
+            () => state.scoring.upgradeTags[key],
+        ),
     };
 }
 
 function improvedMultRow(repo)
 {
     return {
-        id: 'improved.effectMultPerStack',
-        label: 'Improved Effect Multiplier / Stack',
+        id: IMPROVED_MULT_ID,
+        label: StudioText(ItemLabelText.improvedMult),
         val: state.scoring.upgradeTags?.improved?.effectMultPerStack ?? DEFAULT_IMPROVED_MULT,
         base: repo.upgradeTags?.improved?.effectMultPerStack ?? DEFAULT_IMPROVED_MULT,
         step: MULTIPLIER_STEP,
@@ -311,22 +386,18 @@ function improvedMultRow(repo)
     };
 }
 
-export function UpgradeTagRows(repo)
-{
-    const rules = Object.entries(state.scoring.upgradeTags || {})
-        .filter(([key, entry]) => !IsScoringNote(key) && entry && typeof entry === 'object')
-        .map(([key, entry]) => upgradeTagRow(repo, key, entry));
-    return [
-        ...rules,
-        improvedMultRow(repo),
-    ];
-}
-
-function itemBlockRow(repo, { block, field, label, fallback, step, defaults })
+function itemBlockRow(repo, {
+    block,
+    field,
+    labelKey,
+    fallback,
+    step,
+    defaults,
+})
 {
     return {
         id: `${block}.${field}`,
-        label,
+        label: StudioText(labelKey),
         val: state.scoring.items?.[block]?.[field] ?? fallback,
         base: repo.items?.[block]?.[field] ?? fallback,
         step,
@@ -338,13 +409,49 @@ function itemBlockRow(repo, { block, field, label, fallback, step, defaults })
     };
 }
 
+export function TagRows(repo)
+{
+    return Object.entries(state.scoring.tags || {})
+        .filter(([key, entry]) =>
+            isShownTag(
+                repo,
+                key,
+                entry,
+            )
+        )
+        .map(([key, entry]) =>
+            tagRow(
+                repo,
+                key,
+                entry,
+            )
+        );
+}
+
+export function UpgradeTagRows(repo)
+{
+    const rules = Object.entries(state.scoring.upgradeTags || {})
+        .filter(([key, entry]) => !IsScoringNote(key) && entry && typeof entry === OBJECT_TYPE)
+        .map(([key, entry]) =>
+            upgradeTagRow(
+                repo,
+                key,
+                entry,
+            )
+        );
+    return [
+        ...rules,
+        improvedMultRow(repo),
+    ];
+}
+
 export function ItemRows(repo)
 {
     return [
         ...ITEM_BLOCK_ROWS.map((row) => itemBlockRow(repo, row)),
         {
-            id: 'conditionFactor',
-            label: 'Conditional Trait Factor',
+            id: ItemField.conditionFactor,
+            label: StudioText(ItemLabelText.conditionFactor),
             val: state.scoring.items?.conditionFactor ?? CONDITION_FACTOR_FALLBACK,
             base: repo.items?.conditionFactor ?? CONDITION_FACTOR_FALLBACK,
             step: MULTIPLIER_STEP,
@@ -354,8 +461,8 @@ export function ItemRows(repo)
             },
         },
         {
-            id: 'attributeBudgetCost',
-            label: 'Gear Attribute Budget Cost',
+            id: ItemField.attributeBudgetCost,
+            label: StudioText(ItemLabelText.attributeBudgetCost),
             val: state.scoring.items?.attributeBudgetCost ?? ATTRIBUTE_BUDGET_FALLBACK,
             base: repo.items?.attributeBudgetCost ?? ATTRIBUTE_BUDGET_FALLBACK,
             step: FLAT_STEP,
@@ -371,7 +478,7 @@ export function GearFieldRows(repo)
 {
     return Object.entries(state.scoring.items?.gearFields || {}).map(([key, entry]) => ({
         id: key,
-        label: `${entry.label || key} (${key})`,
+        label: withKeyLabel(entry, key),
         val: entry.weight ?? 0,
         base: repo.items?.gearFields?.[key]?.weight,
         step: HALF_STEP,

@@ -9,18 +9,97 @@
     "add": "+ Add Layer",
     "save": "Save Layers to Repo",
     "download": "Download JSON",
-    "description": "Assign PNG assets to card components, set priority match rules (tag, school, status, type, or default), reorder Z-index layers, and adjust position, scale, opacity, and blend mode. Changes reflect live on the selected card and gallery."
+    "description": "Assign PNG assets to card components, set priority match rules (tag, school, status, type, or default), reorder Z-index layers, and adjust position, scale, opacity, and blend mode. Changes reflect live on the selected card and gallery.",
+    "itemsDescription": "Configure layered art for weapons, armours, and relics (content/source/itemArtLayers.json). Match by trait, element, poise, weapon type, armour group, rarity, or default, and combine approved cutout PNGs with SVG motifs."
   },
   "preview": {
-    "$note": "The live preview section and its card picker.",
+    "$note": "The live preview section and its card picker; the picker's first option when no card or item is active.",
     "heading": "Live Layered Preview",
-    "card": "Preview card"
+    "card": "Preview card",
+    "noCard": "No card selected",
+    "noItem": "No item selected"
   },
   "assets": {
-    "$note": "The cutout asset section; the asset count sits between the heading and its closing bracket.",
+    "$note": "The cutout asset section; the asset count sits between the heading and its closing bracket. A thumbnail's tooltip and the toast after it is assigned.",
     "heading": "Available Cutout Assets (",
     "headingEnd": ")",
-    "searchPlaceholder": "Filter PNG assets (e.g. burn, venom, shield, background)..."
+    "searchPlaceholder": "Filter PNG assets (e.g. burn, venom, shield, background)...",
+    "thumbTip": "{id} — {name} (click to assign to selected layer #{number})",
+    "assigned": "Assigned {id} to layer #{number}"
+  },
+  "layerCard": {
+    "$note": "One layer's card in the stack: its heading, buttons, field labels and placeholders; {value} in opacity is the live percent.",
+    "heading": "#{number} · {name}",
+    "on": "On",
+    "moveUp": "↑",
+    "moveDown": "↓",
+    "remove": "×",
+    "appliesTo": "Applies to:",
+    "name": "Name",
+    "matchRule": "Match Rule",
+    "matchValue": "Match Value",
+    "itemMatchPlaceholder": "e.g. hitBurn,statPoise or weaponPoise>=3",
+    "cardMatchPlaceholder": "e.g. school:fire",
+    "assetId": "PNG Asset ID",
+    "assetIdPlaceholder": "click thumbnail →",
+    "mode": "Mode",
+    "blendMode": "Blend Mode",
+    "motif": "SVG Motif",
+    "noMotif": "(none)",
+    "tint": "Tint Color",
+    "glow": "Glow Color",
+    "glowPlaceholder": "optional #hex",
+    "x": "X %",
+    "y": "Y %",
+    "scale": "Scale %",
+    "zIndex": "Z-Index",
+    "opacity": "Opacity ({value})"
+  },
+  "context": {
+    "$note": "The Design view's art layer rows beside the card: their buttons, screen-reader labels and the line when no layer applies.",
+    "show": "Show",
+    "showLabel": "Show {name}",
+    "edit": "Edit",
+    "editLabel": "Edit {name} in the layer list",
+    "opacityLabel": "{name} opacity",
+    "noMatch": "No art layers match this card."
+  },
+  "itemKinds": {
+    "$note": "The Applies to checkboxes of an item layer, by item kind.",
+    "weapon": "weapon",
+    "armour": "armour",
+    "relic": "relic"
+  },
+  "matchRules": {
+    "$note": "Match Rule choices, by rule; items use trait to default, cards tag, status, type and default.",
+    "trait": "Trait / Mod",
+    "element": "Element",
+    "poise": "Poise Rule",
+    "gearType": "Weapon Type",
+    "armourGroup": "Armour Group",
+    "rarity": "Rarity",
+    "tag": "Tag",
+    "status": "Status",
+    "type": "Card Type",
+    "default": "Always (Default)"
+  },
+  "itemModes": {
+    "$note": "Mode choices of an item layer.",
+    "under": "Behind item (aura)",
+    "stack": "On top (sigil)"
+  },
+  "cardModes": {
+    "$note": "Mode choices of a card layer.",
+    "stack": "Stack on top",
+    "replace": "Replace slot"
+  },
+  "blendModes": {
+    "$note": "Blend Mode choices, by CSS blend mode.",
+    "normal": "normal",
+    "screen": "screen",
+    "multiply": "multiply",
+    "overlay": "overlay",
+    "color": "color"
   },
   "layerEdits": {
     "$note": "Toasts after Save Layers to Repo: saved card or item layers, or why the save failed.",
