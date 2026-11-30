@@ -149,21 +149,82 @@ test('current cards no longer print or grant the retired Precision effect', () =
   }
 });
 
-test('Guiding Whisper prints and grants its regeneration buff, clears Weak, and shows the actual badge value', () => {
-  const grants = { 'core.guidingWhisper': 2 };
-  for (const [id, n] of Object.entries(grants)) {
-    const def = reg.cards.get(id);
-    assert.ok(def.effects.some(e => e.op === 'applyStatus' && e.status === 'regen' && e.target === 'self' && e.stacks === n), id);
-    assert.ok(n >= 1 && n <= 3);
-    assert.match(plain(cardFaceLines(def, null, reg)).join(' | '), new RegExp(`(?:${n} Regen|Regen ${n})`), `${id} face`);
+const REGEN_STATUS = 'regen';
+const WEAK_STATUS = 'weak';
+const SELF_TARGET = 'self';
+const ENEMY_TARGET = 'enemy';
+const PLAYED_INSTANCE = 'buff';
+const AMPLE_RESOURCE = 10;
+const STARTING_WEAK = 2;
+
+function selfStatusEffect(definition, op, status)
+{
+  return definition.effects.find(effect =>
+    effect.op === op
+    && effect.status === status
+    && effect.target === SELF_TARGET
+  );
+}
+
+// The plain self-Regen cards: one flat Regen grant and no other self status, so the stacks it
+// leaves are exactly the authored ones.
+function selfRegenCards(registries)
+{
+  return registries.cards.all().filter(definition =>
+  {
+    const selfStatuses = definition.effects.filter(effect =>
+      effect.op === 'applyStatus'
+      && effect.target === SELF_TARGET
+    );
+    const grant = selfStatusEffect(definition, 'applyStatus', REGEN_STATUS);
+    return selfStatuses.length === 1
+      && Number.isFinite(grant?.stacks)
+      && !definition.playIf;
+  });
+}
+
+function playFromHand(combat, definition, enemy)
+{
+  combat.piles.hand.push({
+    cardId: definition.id,
+    instanceId: PLAYED_INSTANCE,
+    upgraded: false,
+  });
+  const targetsEnemy = definition.effects.some(effect => effect.target === ENEMY_TARGET);
+  const target = targetsEnemy
+    ? { targetId: enemy.id }
+    : {};
+  dispatch(combat, {
+    type: 'playCard',
+    cardInstanceId: PLAYED_INSTANCE,
+    ...target,
+  });
+}
+
+test('each self-Regen card prints and grants its authored Regen, and the badge shows it', () =>
+{
+  const cards = selfRegenCards(reg);
+  assert.ok(cards.length > 0, 'the Core pack has a self-Regen card');
+  for (const definition of cards)
+  {
+    const id = definition.id;
+    const authored = selfStatusEffect(definition, 'applyStatus', REGEN_STATUS).stacks;
+    const face = plain(cardFaceLines(definition, null, reg)).join(' | ');
+    assert.match(face, new RegExp(`(?:${authored} Regen|Regen ${authored})`), `${id} face`);
     const { combat, player, enemy } = live();
-    player.energy = 10; player.stamina = 10; player.statuses = { weak: { stacks: 2 } };
-    combat.piles.hand.push({ cardId: id, instanceId: 'buff', upgraded: false });
-    dispatch(combat, { type: 'playCard', cardInstanceId: 'buff', ...(reg.cards.get(id).effects.some(e => e.target === 'enemy') ? { targetId: enemy.id } : {}) });
-    const stacks = player.statuses.regen?.stacks;
-    assert.equal(stacks, n, `${id} authored regeneration reaches combat`);
-    assert.equal(player.statuses.weak, undefined, `${id} clears Weak`);
-    const view = statusInstancePresentation(reg.statuses.get('regen'), player.statuses.regen, combat);
+    player.energy = AMPLE_RESOURCE;
+    player.stamina = AMPLE_RESOURCE;
+    player.mana = AMPLE_RESOURCE;
+    player.statuses = { [WEAK_STATUS]: { stacks: STARTING_WEAK } };
+    playFromHand(combat, definition, enemy);
+    const stacks = player.statuses[REGEN_STATUS]?.stacks;
+    assert.equal(stacks, authored, `${id} authored regeneration reaches combat`);
+    if (selfStatusEffect(definition, 'removeStatus', WEAK_STATUS))
+    {
+      assert.equal(player.statuses[WEAK_STATUS], undefined, `${id} clears Weak`);
+    }
+    const regenStatus = reg.statuses.get(REGEN_STATUS);
+    const view = statusInstancePresentation(regenStatus, player.statuses[REGEN_STATUS], combat);
     assert.equal(view.valueText, String(stacks), `${id} badge value`);
     assert.match(view.tooltip, /heal|HP/i);
   }

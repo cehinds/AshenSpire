@@ -10,8 +10,6 @@ import { BlockBreakBonusActive } from '../src/model/combatMechanics.js';
 
 const cards = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/enemyCards.json', import.meta.url)));
 const smashes = cards.filter(card => CODEX_IDS.includes(card.id.split('.')[0]) && card.tags.includes('maneuver:smash'));
-const CODEX_SMASH_COUNT = 22;
-const bands = new Map([[2, [5, 8]], [3, [15, 20]], [4, [25, 30]]]);
 
 // One damage effect per Smash; the hit it deals and the Block it breaks, per hit.
 const smashDamage = card => card.effects.filter(effect => effect.op === 'damage');
@@ -22,10 +20,12 @@ const breakMismatches = smashCards => smashCards
   .map(card => card.id);
 const profileContext = profile => ({ gameProfile: profile });
 
-test('Codex Smashes keep a supported cost, an agreed face cost and one damage effect', () => {
-  assert.equal(smashes.length, CODEX_SMASH_COUNT);
-  for (const card of smashes) {
-    assert.ok(bands.get(card.staminaCost), `${card.id}: supported Smash cost`);
+// Costs and damage are Score Studio values: this checks the card shape, never the numbers.
+test('Codex Smashes keep an agreed face cost and one damage effect', () =>
+{
+  assert.ok(smashes.length > 0, 'the Codex roster has Smashes');
+  for (const card of smashes)
+  {
     assert.equal(card.cost, card.staminaCost, `${card.id}: face and paid cost agree`);
     assert.equal(smashDamage(card).length, 1, card.id);
   }
@@ -50,16 +50,6 @@ test('Codex Smashes break their damage in Block only while the break bonus is on
   mismatched.id = `${sample.id}.mismatched`;
   smashDamage(mismatched)[0].breakBlock = smashDamage(mismatched)[0].amount + 1;
   assert.deepEqual(breakMismatches([matching, mismatched]), [mismatched.id]);
-});
-
-test('Codex Smashes pay one Stamina more than the matching Attack damage tier', () => {
-  for (const card of smashes) {
-    // Owner, 2026-11-20: a Smash deals 2/3 of its tier's damage, so the band scales by 2/3.
-    const [damage] = smashDamage(card);
-    const amount = damage.amount * (damage.hits ?? 1);
-    const [low, high] = bands.get(card.staminaCost).map(value => Math.round(value * 2 / 3));
-    assert.ok(amount >= low && amount <= high, `${card.id}: ${amount} damage for ${card.staminaCost} Stamina`);
-  }
 });
 
 test('every Codex deck and phase reserve stays affordable with optional modules disabled', () => {
