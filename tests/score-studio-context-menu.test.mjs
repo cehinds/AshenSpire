@@ -1,0 +1,176 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { withKitDom } from './helpers/dom.mjs';
+import {
+  MatchTarget,
+  MenuItems,
+} from '../tools/score-studio/studio/kit/contextMenuRegistry.js';
+import { ContextMenu } from '../tools/score-studio/studio/kit/contextMenu.js';
+import { StudioText } from '../tools/score-studio/studioText.js';
+
+const cases = JSON.parse(readFileSync(
+  new URL('./fixtures/context-menu-cases.json', import.meta.url),
+  'utf8',
+));
+const { registry } = cases;
+
+function describeItem(item)
+{
+  if (item.separator)
+  {
+    return 'separator';
+  }
+  if (item.heading)
+  {
+    return 'heading';
+  }
+  const state = item.enabled === false ? 'off' : 'on';
+  const own = `${item.id}:${state}`;
+  return item.items
+    ? `${own}>${item.items.map(describeItem).join(',')}`
+    : own;
+}
+
+for (const entry of cases.factCases)
+{
+  test(`registry menu rules: ${entry.name}`, () =>
+  {
+    const items = MenuItems(registry, 'tileMenu', entry.facts);
+    assert.deepEqual(items.map(describeItem), entry.expect);
+  });
+}
+
+test('a menu row reads its words from studioText and its args from the registry', () =>
+{
+  const [first] = MenuItems(registry, 'tileMenu', { canFirst: false });
+  assert.equal(first.label, StudioText('contextMenu.tile.edit'));
+  assert.equal(first.hint, StudioText('contextMenu.tile.deleteOff'));
+  assert.deepEqual(first.args, {});
+});
+
+test('a target is found by its selector, nearest registry order first', () => withKitDom(dom =>
+{
+  const { document: doc } = dom;
+  const tile = doc.createElement('div');
+  tile.className = 'fixture-tile';
+  tile.setAttribute('data-fixture-id', 'one');
+  const badge = doc.createElement('span');
+  badge.className = 'fixture-badge';
+  tile.append(badge);
+  assert.equal(MatchTarget(registry, badge).target.id, 'badge');
+  assert.equal(MatchTarget(registry, tile).target.id, 'tile');
+  assert.equal(MatchTarget(registry, doc.createElement('p')), null);
+}));
+
+function menuHarness(dom, resolveSpec)
+{
+  const { document: doc } = dom;
+  const docListeners = new Map();
+  const view = {
+    innerWidth: 800,
+    innerHeight: 600,
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  const host = {
+    body: doc.body,
+    createElement: tag => doc.createElement(tag),
+    defaultView: view,
+    activeElement: doc.body,
+    addEventListener: (type, listener) => docListeners.set(type, listener),
+    removeEventListener: type => docListeners.delete(type),
+  };
+  const calls = [];
+  const menu = new ContextMenu({
+    doc: host,
+    resolve: resolveSpec,
+    run: (action, args, context) => calls.push([action, args, context]),
+  });
+  const root = doc.createElement('div');
+  doc.body.append(root);
+  menu.Attach(root);
+  return {
+    menu,
+    root,
+    calls,
+    docListeners,
+    doc,
+  };
+}
+
+test('right-click opens the menu, a choice runs once and closes, Shift keeps the browser menu', () =>
+  withKitDom(dom =>
+  {
+    const spec = {
+      items: [
+        {
+          label: 'One',
+          action: 'one',
+          args: { id: 'x' },
+        },
+        {
+          label: 'Group',
+          items: [{ label: 'Inner', action: 'inner' }],
+        },
+      ],
+      context: { which: 'ctx' },
+    };
+    const harness = menuHarness(dom, () => spec);
+    const shifted = new dom.Event('contextmenu', { cancelable: true, shiftKey: true });
+    shifted.clientX = 10;
+    shifted.clientY = 10;
+    harness.root.dispatchEvent(shifted);
+    assert.equal(shifted.defaultPrevented, false);
+    assert.equal(harness.menu.IsOpen, false);
+    const press = new dom.Event('contextmenu', { cancelable: true });
+    press.clientX = 10;
+    press.clientY = 10;
+    harness.root.dispatchEvent(press);
+    assert.equal(press.defaultPrevented, true);
+    assert.equal(harness.menu.IsOpen, true);
+    const entries = harness.doc.body.querySelectorAll('.studio-context-item');
+    assert.deepEqual(entries.map(entry => entry.textContent), ['One', 'Group']);
+    assert.ok(entries[1].querySelector('.studio-context-caret'));
+    assert.equal(entries[1].getAttribute('aria-haspopup'), 'menu');
+    entries[0].click();
+    assert.deepEqual(harness.calls, [['one', { id: 'x' }, { which: 'ctx' }]]);
+    assert.equal(harness.menu.IsOpen, false);
+  }));
+
+test('Escape closes the menu and is consumed; an outside press closes it and is not', () =>
+  withKitDom(dom =>
+  {
+    const spec = { items: [{ label: 'One', action: 'one' }] };
+    const harness = menuHarness(dom, () => spec);
+    const open = () =>
+    {
+      const press = new dom.Event('contextmenu', { cancelable: true });
+      press.clientX = 5;
+      press.clientY = 5;
+      harness.root.dispatchEvent(press);
+    };
+    open();
+    const escape = new dom.Event('keydown', { cancelable: true, key: 'Escape' });
+    harness.docListeners.get('keydown')(escape);
+    assert.equal(escape.defaultPrevented, true);
+    assert.equal(escape.propagationStopped, true);
+    assert.equal(harness.menu.IsOpen, false);
+    open();
+    const outside = new dom.Event('pointerdown', { cancelable: true });
+    outside.target = harness.root;
+    harness.docListeners.get('pointerdown')(outside);
+    assert.equal(outside.defaultPrevented, false);
+    assert.equal(harness.menu.IsOpen, false);
+  }));
+
+test('a press that resolves to nothing leaves the browser menu alone', () => withKitDom(dom =>
+{
+  const harness = menuHarness(dom, () => null);
+  const press = new dom.Event('contextmenu', { cancelable: true });
+  press.clientX = 5;
+  press.clientY = 5;
+  harness.root.dispatchEvent(press);
+  assert.equal(press.defaultPrevented, false);
+  assert.equal(harness.menu.IsOpen, false);
+}));
