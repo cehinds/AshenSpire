@@ -111,7 +111,9 @@ function findNodes(root, specs)
         const owner = spec.owner
             ? nodes[spec.owner]
             : root;
-        nodes[spec.name] = owner.querySelector(SELECTORS[spec.selector]);
+        const node = owner.querySelector(SELECTORS[spec.selector]);
+        assert.ok(node, spec.name);
+        nodes[spec.name] = node;
     }
     return nodes;
 }
