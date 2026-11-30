@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="tools/score-studio/addCardTile.css" />
   <link rel="stylesheet" href="tools/score-studio/cardTemplates.css" />
   <link rel="stylesheet" href="tools/score-studio/galleryZoom.css" />
+  <link rel="stylesheet" href="tools/score-studio/cardArtRows.css" />
   <link rel="stylesheet" href="tools/score-studio/desktopPanel.css" />
   <link rel="stylesheet" href="tools/score-studio/projects/projects.css" />
 </head>
@@ -171,6 +172,7 @@
           </div>
           <div class="inspector-preview-wrap">
             <div id="inspector-card-preview" class="inspector-card-preview"></div>
+            <button id="btn-change-art" type="button" class="s-btn s-btn-sm change-art-button" data-text="cardArt.changeArt" data-text-title="cardArt.changeArtTip"></button>
             <span id="inspector-score-summary" class="inspector-score-summary"></span>
             <p id="inspector-upgrade-summary" class="studio-muted subclass-upgrade-summary" hidden></p>
           </div>
@@ -288,6 +290,14 @@
             </div>
             <div id="active-features-list" class="active-features-list"></div>
             <div id="upgrade-features-list" class="active-features-list" data-text-aria-label="cardsTab.upgradeRows.listLabel"></div>
+          </details>
+
+          <details id="card-art-layers-section" class="inspector-section" data-section="card-art-layers">
+            <summary class="section-head">
+              <h3 data-text="cardArt.heading"></h3>
+              <button id="btn-reset-card-art" type="button" class="s-btn s-btn-sm" data-text="cardArt.reset"></button>
+            </summary>
+            <div id="card-art-layers-list" class="card-art-layers-list"></div>
           </details>
 
           <details class="inspector-section" data-section="override" open>

@@ -48,29 +48,39 @@ function withAsset(sprite, assetId)
     };
 }
 
+/** Ids of the stackable layers, bottom to top: the card's order first, the rest by z-index. */
+export function LayerStackOrder(sprites, order = [])
+{
+    const stacked = sprites.filter((sprite) => sprite.id !== BACKGROUND_LAYER);
+    const byZIndex = [...stacked].sort((first, second) =>
+    {
+        return Number(first.css.zIndex) - Number(second.css.zIndex);
+    });
+    const ranked = [
+        ...order.filter((id) => stacked.some((sprite) => sprite.id === id)),
+        ...byZIndex.map((sprite) => sprite.id).filter((id) => !order.includes(id)),
+    ];
+    return ranked;
+}
+
 // The sorted z-index slots are dealt out again in the card's order, so only the order changes.
 function restacked(sprites, order)
 {
-    const stacked = sprites.filter((sprite) => sprite.id !== BACKGROUND_LAYER);
-    const slots = stacked.map((sprite) => Number(sprite.css.zIndex)).sort((a, b) => a - b);
-    const rank = (sprite) =>
-    {
-        const index = order.indexOf(sprite.id);
-        return index < 0
-            ? order.length + slots.indexOf(Number(sprite.css.zIndex))
-            : index;
-    };
-    const ordered = [...stacked].sort((first, second) => rank(first) - rank(second));
-    const zIndexById = new Map(ordered.map((sprite, index) => [sprite.id, slots[index]]));
+    const ids = LayerStackOrder(sprites, order);
+    const slots = sprites
+        .filter((sprite) => sprite.id !== BACKGROUND_LAYER)
+        .map((sprite) => Number(sprite.css.zIndex))
+        .sort((first, second) => first - second);
     return sprites.map((sprite) =>
     {
-        if (!zIndexById.has(sprite.id))
+        const slot = ids.indexOf(sprite.id);
+        if (slot < 0)
         {
             return sprite;
         }
         const css = {
             ...sprite.css,
-            zIndex: String(zIndexById.get(sprite.id)),
+            zIndex: String(slots[slot]),
         };
         return {
             ...sprite,
