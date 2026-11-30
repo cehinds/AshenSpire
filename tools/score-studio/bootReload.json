@@ -1,0 +1,13 @@
+{
+  "$note": "Score Studio reloads itself when one of its modules fails to download (GitHub Pages sometimes answers one of about a thousand module requests with a 503). Read by tools/score-studio/bootReload.js.",
+  "maxReloads": 3,
+  "$note_maxReloads": "Reloads tried in a row before the studio shows the load failure instead.",
+  "storageKey": "ashenspire:scoreStudioBootReloads",
+  "$note_storageKey": "sessionStorage key that counts the reloads; a studio that boots clears it.",
+  "importFailureMessages": [
+    "Failed to fetch dynamically imported module",
+    "error loading dynamically imported module",
+    "Importing a module script failed"
+  ],
+  "$note_importFailureMessages": "Browser error texts (Chrome, Firefox, Safari) that mean a module did not download, not a bug in it."
+}

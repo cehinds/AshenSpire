@@ -1,6 +1,11 @@
 // Boots Score Studio: loads the manifest's modules, the card pool and items, builds the menus,
 // wires every module in manifest order, starts the tool UIs, then loads saved work and the draft.
 import bootTable from './boot.json' with { type: 'json' };
+import {
+    ClearBootReloads,
+    IsModuleDownloadFailure,
+    ReloadAfterLoadFailure,
+} from '../bootReload.js';
 import { state, StudioUi } from './studioState.js';
 import {
     BuildCardList,
@@ -240,6 +245,16 @@ function showBootFailure(error)
     }
 }
 
+// A module that did not download is retried by reloading; any other error is shown.
+function reloadOrShowFailure(error)
+{
+    if (IsModuleDownloadFailure(error) && ReloadAfterLoadFailure())
+    {
+        return;
+    }
+    showBootFailure(error);
+}
+
 /** Boots the studio, checks the card art afterwards, and shows a failure in the galleries. */
 export function BootStudio()
 {
@@ -251,5 +266,6 @@ export function BootStudio()
                 return CheckCardArt();
             }
         })
-        .catch(showBootFailure);
+        .then(ClearBootReloads)
+        .catch(reloadOrShowFailure);
 }
