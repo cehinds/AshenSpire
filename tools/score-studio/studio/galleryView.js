@@ -7,13 +7,16 @@ import { Capitalise } from './studioCore.js';
 import { RenderCardsGrid, RevealActiveTile } from './cardGallery.js';
 import { IsNarrowLayout } from './studioEnv.js';
 import { RenderItemsGrid } from './itemsGallery.js';
+import {
+    DomIds,
+    DomSelectors,
+    FillConfigTemplate,
+} from './kit/studioConfig.js';
 
 const GalleryGridId = Object.freeze({
-    [GalleryKind.Cards]: 'cards-grid',
+    [GalleryKind.Cards]: DomIds.cardsGrid,
     [GalleryKind.Items]: 'items-grid',
 });
-const STUDIO_TAB_SELECTOR = '.studio-tab';
-const STUDIO_TAB_DATA_ATTRIBUTE = 'data-tab';
 const RANK_FILTER_ID = 'filter-rank';
 const ALL_RANKS_OPTION = '<option value="all">All Ranks</option>';
 // The rank filter's last rank when scoring.json sets no maxRank.
@@ -104,7 +107,7 @@ export function ShowGallery(kind)
     {
         return;
     }
-    const tabSelector = `${STUDIO_TAB_SELECTOR}[${STUDIO_TAB_DATA_ATTRIBUTE}="${kind}"]`;
+    const tabSelector = FillConfigTemplate(DomSelectors.workspaceTab, { tab: kind });
     document.querySelector(tabSelector)?.click();
 }
 

@@ -7,9 +7,8 @@ import {
     ReadStoredJson,
     WriteStoredJson,
 } from './studioEnv.js';
+import { DomEvent } from './kit/dom.js';
 
-const CLICK_EVENT = 'click';
-const TOGGLE_EVENT = 'toggle';
 
 function storedSections()
 {
@@ -41,7 +40,7 @@ export function RememberSection(section)
     {
         section.open = stored[name] === true;
     }
-    section.addEventListener(TOGGLE_EVENT, () =>
+    section.addEventListener(DomEvent.Toggle, () =>
     {
         const current = storedSections();
         current[name] = section.open;
@@ -54,7 +53,7 @@ export function Wire()
 {
     document.querySelectorAll(sectionTable.sectionSelector).forEach(RememberSection);
     const collapse = document.getElementById(sectionTable.collapseButtonId);
-    collapse.addEventListener(CLICK_EVENT, () => setAllSectionsOpen(false));
+    collapse.addEventListener(DomEvent.Click, () => setAllSectionsOpen(false));
     const expand = document.getElementById(sectionTable.expandButtonId);
-    expand.addEventListener(CLICK_EVENT, () => setAllSectionsOpen(true));
+    expand.addEventListener(DomEvent.Click, () => setAllSectionsOpen(true));
 }
