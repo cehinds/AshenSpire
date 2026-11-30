@@ -53,7 +53,8 @@
     "src/model/features/featureMigrationOps.js",
     "tests/hit-tables.test.mjs",
     "tests/ci-stage-placement.test.mjs",
-    "tests/tools-reachability.test.mjs"
+    "tests/tools-reachability.test.mjs",
+    "tests/helpers/testFixture.mjs"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
