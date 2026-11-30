@@ -1,15 +1,16 @@
 // src/model/recoveryRules.js — after-combat and at-rest recovery, without a screen.
 //
-// Pure model. The authored defaults are content/recoveryRules.js; nothing in the
+// Pure model. The authored defaults are content/source/balanceRecovery.json; nothing in the
 // profile changes them (cleanup 3i-A, owner-approved): a stored legacy
 // `recovery.<pool>.<field>` key has no effect on Core 2 healing. The in-combat
 // recovery rules (per turn, idle turns, every N rounds) were removed with the
 // combat-rounds system.
 
-import { RECOVERY_POOLS, recoveryRules } from '../content/recoveryRules.js';
+import { balance } from '../content/balance.js';
 import { mechanics } from '../framework/data/mechanics.js';
 
-const D = recoveryRules.defaults;
+const RECOVERY_POOLS = balance.recovery.pools;
+const D = balance.recovery.defaults;
 const MAX_KEY = { hp: 'maxHp', stamina: 'maxStamina', mana: 'maxMana' };
 
 /** The points one trigger restores: flat, or a percent of the maximum rounded down. */
