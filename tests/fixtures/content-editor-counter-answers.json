@@ -146,5 +146,31 @@
         }
       }
     ]
+  },
+  "section": {
+    "$note": "The real section on a temp copy of its file: tags it must and must not list, and two saves.",
+    "sectionId": "counterStacks",
+    "file": "content/source/fixCoreMechanics.json",
+    "entryPath": "counter",
+    "fieldPath": "answerAttackTags",
+    "listsTags": [
+      "camp:spell",
+      "maneuver:attack",
+      "range:melee",
+      "damage:piercing",
+      "school:fire",
+      "targeting:area",
+      "trait:projectile",
+      "delivery:melee",
+      "source:spell"
+    ],
+    "hidesTags": [
+      "targeting.self",
+      "damage.physical",
+      "counter:melee",
+      "camp"
+    ],
+    "allOffAfterUntick": 0,
+    "allOnThenUntick": 1
   }
 }
