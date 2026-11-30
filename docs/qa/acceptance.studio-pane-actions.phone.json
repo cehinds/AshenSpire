@@ -494,6 +494,202 @@
         }
       ],
       "failure": []
+    },
+    {
+      "name": "weights toolbar sits under the header",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "weights"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The Weights toolbar is in the slot under the header row",
+          "selector": "#customization-view-toolbar .weights-toolbar"
+        },
+        {
+          "kind": "visible",
+          "label": "Search is in the toolbar",
+          "selector": "#customization-view-toolbar #weights-search"
+        },
+        {
+          "kind": "visible",
+          "label": "Groups select is in the toolbar",
+          "selector": "#customization-view-toolbar #weights-group-filter"
+        },
+        {
+          "kind": "count",
+          "label": "Unused weights show a remove button",
+          "selector": ".weight-remove-btn",
+          "min": 1
+        },
+        {
+          "kind": "visible",
+          "label": "The Add weight row is there",
+          "selector": "#weights-add-row"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "remove asks in a modal",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "weights"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        },
+        {
+          "click": ".weight-remove-btn"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "A confirm modal opens",
+          "selector": "dialog.studio-modal[open] button[value=\"confirm\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "add a weight",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "weights"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        },
+        {
+          "fill": {
+            "selector": "#weights-add-key",
+            "text": "qaTestEffect"
+          }
+        },
+        {
+          "click": "#weights-add-row button"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The new weight has a row",
+          "selector": ".weight-row[data-weight-key=\"effects:qaTestEffect\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
     }
   ]
 }
