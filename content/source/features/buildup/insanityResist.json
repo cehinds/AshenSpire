@@ -1,0 +1,77 @@
+{
+  "id": "insanityResist",
+  "name": "Resolute",
+  "extends": "statusBase",
+  "$note": "Resolute is left on a fighter by a Insanity burst and blocks part of each new Insanity build-up for a few turns.",
+  "family": "buildup",
+  "legacyCode": {
+    "file": "src/engine/statuses.js",
+    "symbol": "applyStatusRaw"
+  },
+  "statusId": "insanityResist",
+  "values": {
+    "resistPercent": 50,
+    "turns": 2
+  },
+  "fields": {
+    "values.resistPercent": {
+      "label": "Build-up blocked",
+      "hint": "Percent of each new Insanity build-up it blocks, rounded up.",
+      "type": "number"
+    },
+    "values.turns": {
+      "label": "Turns it lasts",
+      "hint": "Turns before it ends. Another burst starts the count again.",
+      "type": "number"
+    }
+  },
+  "parts": {
+    "status": {
+      "tint": "var(--muted)",
+      "name": "Resolute",
+      "icon": "shield",
+      "stackMode": "refresh",
+      "decay": {
+        "duration": "{values.turns}"
+      },
+      "resists": {
+        "status": "insanity",
+        "percent": "{values.resistPercent}"
+      },
+      "tooltip": "Just burst - hardened against Insanity: incoming build-up reduced {resists.percent}% for {decay.duration} turns."
+    }
+  },
+  "rules": [
+    {
+      "on": "gainsStatus",
+      "do": [
+        {
+          "method": "resistGain",
+          "status": "insanity",
+          "percent": "{values.resistPercent}"
+        }
+      ]
+    },
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "countDownTurns",
+          "turns": "{values.turns}"
+        }
+      ]
+    },
+    {
+      "on": "gained",
+      "do": [
+        {
+          "method": "restartTurns",
+          "turns": "{values.turns}"
+        }
+      ]
+    }
+  ],
+  "text": {
+    "applied": "combat.status.applied.insanityResist"
+  }
+}
