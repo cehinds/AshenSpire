@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
+- **Design choices in Score Studio** ([#3154](https://github.com/cehinds/AshenSpire/pull/3154), `0.7.5.375`). The Game content tab has a Design choices section: View Deck can show a card's own stance bonus, and reward picks can confirm in a window or inline. Defaults are unchanged.
 - **Tidier stylesheets** ([#3168](https://github.com/cehinds/AshenSpire/pull/3168), `0.7.5.375`). Two stylesheets now list one style rule per line. Nothing looks different.
 - **Studio edits every card file** ([#3166](https://github.com/cehinds/AshenSpire/pull/3166), `0.7.5.373`). Score Studio's Content tab edits every card pool file under content/source/cards, one section per file.
 - **Game changes go through Score Studio** ([#3141](https://github.com/cehinds/AshenSpire/pull/3141), `0.7.5.371`). New team skills make every card and rule change in Score Studio, and extend Studio when it cannot.

@@ -1910,7 +1910,34 @@ body:has(.reward-veil) .hand-overlay { visibility: hidden; }
   pointer-events: none;
   box-sizing: border-box;
 }
-.reward-pick-confirm-unused { margin: .25rem 0 .5rem; opacity: .85; }
+.reward-pick-confirm-unused {
+  margin: .25rem 0 .5rem;
+  opacity: .85;
+}
+/* The rewardConfirmStyle "inline" design choice: the answers sit in the reward panel. */
+.reward-pick-confirm-list {
+  margin: 0;
+  padding: 0;
+  padding-inline-start: calc(var(--touch-min-gap) * 2);
+}
+.reward-inline-confirm {
+  display: grid;
+  gap: var(--touch-min-gap);
+  margin: 0;
+  padding: var(--touch-min-gap);
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--panel);
+}
+.reward-inline-confirm[hidden] {
+  display: none;
+}
+.reward-inline-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--touch-min-gap);
+}
 
 /* ═══ PAGE DOOR — a door that stands on the page, edge to edge ═══════════ */
 /* A PAGE DOOR wears the door's box without the veil (as the event does), in

@@ -857,6 +857,7 @@
           "src/ui/components/mountServiceModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/piles.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/reactionChoiceModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
+          "src/ui/components/rewardInlineConfirm.js › dynamic": "keys read from content/config/ui/components/rewardOffers.json; design-choice-reward-confirm checks they have rows",
           "src/ui/components/runPotions.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/saveSlotSelector.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/smithUpgradeModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
@@ -7752,6 +7753,12 @@
         "create refuses folders that are not one-file-per-entry and hidden names": true
       }
     },
+    "tests/content-editor-design-choices.test.mjs": {
+      "category": "content",
+      "$note": "The Game content Design choices section loads its file, edits one value and saves only it.",
+      "on": true,
+      "tests": {}
+    },
     "tests/content-editor-fields.test.mjs": {
       "category": "content",
       "$note": "The content editor helpers: field paths, input parsing, templates, layout-keeping writes.",
@@ -10000,6 +10007,18 @@
         "derived tables are current (run node tools/derived-tables.mjs)": true,
         "every attribute total = own + listed bonus sources, and HP terms add up": true
       }
+    },
+    "tests/design-choice-deck-view.test.mjs": {
+      "category": "general",
+      "$note": "View Deck design choice: on, a deck view face shows its hand number; off, the plain face.",
+      "on": true,
+      "tests": {}
+    },
+    "tests/design-choice-reward-confirm.test.mjs": {
+      "category": "general",
+      "$note": "Reward confirmation design choice: \"modal\" confirms a pick in a window, \"inline\" in the panel.",
+      "on": true,
+      "tests": {}
     },
     "tests/desktop-combat-footer.test.mjs": {
       "category": "general",
@@ -15211,11 +15230,7 @@
       "category": "ui",
       "$note": "",
       "on": true,
-      "tests": {
-        "shared modal head/foot and modal screens tighten spacing": true,
-        "desktop density does not pad the shared modal head and foot back out": true,
-        "card reward confirms in a modal, not an inline section": true
-      }
+      "tests": {}
     },
     "tests/motion-probe-alternative.test.mjs": {
       "category": "art",

@@ -1,0 +1,221 @@
+{
+  "$note": "Cases for the design choices in content/source/balanceDesignChoices.json and their Studio section.",
+  "io": {
+    "encoding": "utf8",
+    "lineBreak": "\n",
+    "tempPrefix": "design-choices-"
+  },
+  "studio": {
+    "testNames": {
+      "entries": "the Design choices section lists one entry holding every choice in its file",
+      "saves": "each edit saves only its own value"
+    },
+    "sectionId": "designChoices",
+    "file": "content/source/balanceDesignChoices.json",
+    "entryCount": 1,
+    "changedLineCount": 1,
+    "messages": {
+      "sameLineCount": "no line added or removed",
+      "oneLineChanged": "one line changed",
+      "othersUnchanged": "every other value is unchanged"
+    },
+    "edits": [
+      {
+        "path": "deckViewOwnStanceBonus",
+        "value": true
+      },
+      {
+        "path": "rewardConfirmStyle",
+        "value": "inline"
+      }
+    ]
+  },
+  "deckView": {
+    "setting": "deckViewOwnStanceBonus",
+    "profile": "default",
+    "seed": 31,
+    "enemyId": "wanderingSoldier",
+    "handInstance": "design-choice-hand",
+    "poolReason": "design choice fixture",
+    "profileMeta": {
+      "completedRunIds": [
+        "first",
+        "second",
+        "third"
+      ]
+    },
+    "cases": [
+      {
+        "classId": "reaver",
+        "cardId": "core.strike",
+        "op": "damage"
+      },
+      {
+        "classId": "reaver",
+        "cardId": "core.defend",
+        "op": "block"
+      },
+      {
+        "classId": "starseer",
+        "cardId": "core.astralBolt",
+        "op": "damage"
+      },
+      {
+        "classId": "starseer",
+        "cardId": "custom.card_mwx2mb6p",
+        "op": "block"
+      },
+      {
+        "classId": "herald",
+        "cardId": "core.cantrip",
+        "op": "damage"
+      }
+    ],
+    "faceTests": [
+      {
+        "name": "on, each View Deck face equals its hand number and differs from the plain face",
+        "setting": true,
+        "kind": "deckView",
+        "checks": [
+          {
+            "against": "hand",
+            "equal": true,
+            "message": "matches the hand"
+          },
+          {
+            "against": "plain",
+            "equal": false,
+            "message": "adds its own stance bonus"
+          }
+        ]
+      },
+      {
+        "name": "off, View Deck keeps the plain face and the same rules",
+        "setting": false,
+        "kind": "deckView",
+        "checks": [
+          {
+            "against": "rules",
+            "equal": true,
+            "message": "keeps the same rules"
+          },
+          {
+            "against": "plain",
+            "equal": true,
+            "message": "keeps the plain face"
+          }
+        ]
+      },
+      {
+        "name": "on, other pile viewers keep the plain face",
+        "setting": true,
+        "kind": "drawPile",
+        "checks": [
+          {
+            "against": "rules",
+            "equal": true,
+            "message": "keeps the same rules"
+          },
+          {
+            "against": "plain",
+            "equal": true,
+            "message": "keeps the plain face"
+          }
+        ]
+      }
+    ],
+    "packetTest": {
+      "name": "on, a split physical and magic packet face equals its hand face",
+      "setting": true,
+      "kind": "deckView",
+      "message": "matches the hand"
+    },
+    "packetCases": [
+      {
+        "classId": "reaver",
+        "cardId": "core.strike",
+        "upgradeSteps": [
+          {
+            "k": "tag",
+            "tag": "school:fire",
+            "damage": "fire",
+            "damageSchool": "fire",
+            "packet": 6
+          }
+        ],
+        "tokens": [
+          "damage",
+          "packet"
+        ]
+      }
+    ]
+  },
+  "rewardConfirm": {
+    "setting": "rewardConfirmStyle",
+    "profile": "core",
+    "classId": "reaver",
+    "cardId": "core.strike",
+    "messageKey": "reward.picks.continue.message",
+    "offer": {
+      "id": "design-choice",
+      "kind": "combatCards",
+      "takeCount": 1
+    },
+    "run": {
+      "deck": [],
+      "cinders": 0
+    },
+    "appTag": "main",
+    "backRole": "exit",
+    "selectors": {
+      "pick": ".reward-pick",
+      "continue": "#reward-card-confirm",
+      "modal": ".confirmation-modal",
+      "inline": ".reward-inline-confirm",
+      "cancel": ".confirmation-cancel",
+      "message": "p",
+      "button": "button"
+    },
+    "styleTest": {
+      "name": "each confirmation style shows its own confirmation and not the other",
+      "cases": [
+        {
+          "style": "modal",
+          "inlineShown": false,
+          "modalShown": true
+        },
+        {
+          "style": "inline",
+          "inlineShown": true,
+          "modalShown": false
+        }
+      ],
+      "answers": [
+        {
+          "selector": ".confirmation-confirm",
+          "label": "Add to deck"
+        },
+        {
+          "selector": ".confirmation-alternate",
+          "label": "Send to library"
+        }
+      ],
+      "messages": {
+        "inline": "inline panel",
+        "modal": "modal",
+        "picksMessage": "picks message"
+      }
+    },
+    "textKeyTest": {
+      "name": "every text key the reward and pile config names has a uiStrings row",
+      "components": [
+        "rewardOffers",
+        "pileViewer"
+      ]
+    },
+    "backTest": {
+      "name": "inline Back hides the panel and leaves nothing claimed",
+      "style": "inline"
+    }
+  }
+}

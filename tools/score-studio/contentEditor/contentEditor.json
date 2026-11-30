@@ -1403,6 +1403,40 @@
       ]
     },
     {
+      "id": "designChoices",
+      "label": "Design choices",
+      "file": "content/source/balanceDesignChoices.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Design choices"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "listValue": "{rewardConfirmStyle}",
+      "fields": [
+        {
+          "path": "deckViewOwnStanceBonus",
+          "label": "View Deck shows own stance bonus",
+          "type": "boolean",
+          "hint": "On: View Deck adds the stance bonus a card gives itself, so it matches the hand."
+        },
+        {
+          "path": "rewardConfirmStyle",
+          "label": "Reward pick confirmation",
+          "type": "select",
+          "options": [
+            "modal",
+            "inline"
+          ],
+          "hint": "modal: a confirmation window. inline: the answers inside the reward panel."
+        }
+      ]
+    },
+    {
       "$include": "sections/preventionRules.json"
     },
     {
