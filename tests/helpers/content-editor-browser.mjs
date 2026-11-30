@@ -1,6 +1,6 @@
 // A Score Studio page whose Game content saves land in a temp copy of the edited files: the
 // /__content/ API runs on the temp tree, and every other request is passed to the repo server.
-import { cpSync, mkdtempSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -58,6 +58,7 @@ function listen(server)
 }
 
 /** Starts the repo server and a front server whose content API edits a temp tree. */
+// Close stops both servers and removes the temp tree.
 export async function StartTempContentServer({ repoRoot, copyPaths, tempPrefix })
 {
     const contentRoot = tempTree(repoRoot, copyPaths, tempPrefix);
@@ -85,6 +86,10 @@ export async function StartTempContentServer({ repoRoot, copyPaths, tempPrefix }
         {
             front.close();
             repoServer.server.close();
+            rmSync(contentRoot, {
+                recursive: true,
+                force: true,
+            });
         },
     };
 }

@@ -142,7 +142,7 @@ try
         console.log(`ok ${testCase.section}: ${testCase.field} shows ${testCase.shown}`);
     }
     assert.deepEqual(pageErrors, [], 'no uncaught page errors');
-    console.log(`content editor sections browser: ok; temp tree ${server.contentRoot}`);
+    console.log('content editor sections browser: ok');
 }
 finally
 {
