@@ -1,5 +1,5 @@
 # Freeze (`status.freeze`)
-A Poise break on a Chilled unit froze it: it loses its next action.
-- Carried by: statuses on any entity.
-- Lives in: `src/engine/elementIdentity.js` (`OnPoiseBreak`).
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Freeze takes its holder's action at the start of its next turn, then ends.
+- Rules: At the start of its turn: lose all Freeze, then an enemy loses this turn's action and a player starts this turn with 2 less Stamina.
+- Values: Player Stamina lost 2
+- Edit `content/source/features/control/freeze.json` (or Score Studio, Game content, Mechanics). This folder is generated.

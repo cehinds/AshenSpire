@@ -7614,6 +7614,18 @@
         "a single load is shown": true
       }
     },
+    "tests/content-editor-map-parity.test.mjs": {
+      "category": "content",
+      "$note": "Every map field in contentEditor.json without the newer map options draws as it did before them.",
+      "on": true,
+      "tests": {
+        "the baseline covers every map field that uses none of the newer options": false,
+        "each plain map field draws the same tree as before the newer options": true
+      },
+      "reasons": {
+        "the baseline covers every map field that uses none of the newer options": "Off by owner rule: one smoke test per new file stays on."
+      }
+    },
     "tests/content-editor-mechanics.test.mjs": {
       "category": "content",
       "$note": "Score Studio's Mechanics sections: the feature field builders, the panels' pure helpers and the",
@@ -7806,6 +7818,22 @@
       "tests": {
         "calls are read with their tokens; spreads and variables mark the call open": true,
         "the real source tree yields usage for ids in uiStrings.csv": true
+      }
+    },
+    "tests/content-editor-studio-words.test.mjs": {
+      "category": "content",
+      "$note": "The Studio words section: map fields that skip `$note`, draw nested groups and save one word.",
+      "on": true,
+      "tests": {
+        "skipKeys leaves $note out of the drawn words and keeps it when a word is saved": false,
+        "a nested group draws as a sub-map with its own note as the hint": false,
+        "editing one word saves the area byte for byte apart from that value": true,
+        "a fixed folder section offers neither Where used nor Delete for an area file": false
+      },
+      "reasons": {
+        "skipKeys leaves $note out of the drawn words and keeps it when a word is saved": "Off by owner rule: one smoke test per new file stays on.",
+        "a nested group draws as a sub-map with its own note as the hint": "Off by owner rule: one smoke test per new file stays on.",
+        "a fixed folder section offers neither Where used nor Delete for an area file": "Off by owner rule: one smoke test per new file stays on."
       }
     },
     "tests/content-editor-templates.test.mjs": {
@@ -11193,6 +11221,34 @@
         "deck and pile Mana faces share gear pricing with quotes, payments and resumes": true
       }
     },
+    "tests/feature-buildup.test.mjs": {
+      "category": "general",
+      "$note": "Build-up statuses and the resistances their bursts leave live in features/buildup/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the build-up members": true,
+        "every member fills its status row with no token left": false,
+        "each placeholder in the old homes resolves to a filled part": false,
+        "burst values reach the status rows the engine reads": false,
+        "resistance values reach the status rows the engine reads": false,
+        "a burst names the resistance status it leaves, and that status resists it": false,
+        "build-up statuses save their meter, not stacks": false,
+        "member rules read as plain sentences with no token or problem left": false,
+        "a status with no feature file is worded by its status row name": false,
+        "Score Studio has a Mechanics section for the family folder": false
+      },
+      "reasons": {
+        "every member fills its status row with no token left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "each placeholder in the old homes resolves to a filled part": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "burst values reach the status rows the engine reads": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "resistance values reach the status rows the engine reads": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "a burst names the resistance status it leaves, and that status resists it": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "build-up statuses save their meter, not stacks": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "member rules read as plain sentences with no token or problem left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "a status with no feature file is worded by its status row name": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Score Studio has a Mechanics section for the family folder": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on."
+      }
+    },
     "tests/feature-catalog.test.mjs": {
       "category": "general",
       "$note": "The feature catalog (content/source/features/) builds clean, fills its tokens, works out",
@@ -11225,6 +11281,32 @@
         "member rules read as plain sentences with no token or problem left": true,
         "switching a member off removes its status, and the shipped members are on": true,
         "Score Studio has a Mechanics section for the family folder": true
+      }
+    },
+    "tests/feature-control.test.mjs": {
+      "category": "general",
+      "$note": "Control statuses live in content/source/features/control/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the control members": true,
+        "every member fills its status row with no token left": false,
+        "each placeholder in the old homes resolves to a filled part": false,
+        "Core element numbers come from the control feature values": false,
+        "Chill and Shock values reach the damage stages": false,
+        "Chill and Shock values reach the turn start": false,
+        "member rules read as plain sentences with no token or problem left": false,
+        "members fade by the shared decay amount, not a pinned loss": false,
+        "Score Studio has a Mechanics section for the family folder": false
+      },
+      "reasons": {
+        "every member fills its status row with no token left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "each placeholder in the old homes resolves to a filled part": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Core element numbers come from the control feature values": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Chill and Shock values reach the damage stages": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Chill and Shock values reach the turn start": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "member rules read as plain sentences with no token or problem left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "members fade by the shared decay amount, not a pinned loss": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Score Studio has a Mechanics section for the family folder": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on."
       }
     },
     "tests/feature-damage-over-time.test.mjs": {
@@ -17751,6 +17833,18 @@
         "pack cards: a new card without a name is refused": true,
         "pack cards: the build runs every step in order and a failed step restores the outputs": true,
         "pack cards: set values are type-checked against the card schema": true
+      }
+    },
+    "tests/score-studio-no-literals.test.mjs": {
+      "category": "tooling",
+      "$note": "Literal ratchet: no Score Studio file may hold more literals than its allowlist max.",
+      "on": true,
+      "tests": {
+        "the scanner counts what its cases expect": true,
+        "every scanned file has an allowlist entry": true,
+        "no file holds more literals than its max": true,
+        "no max sits above its file count": true,
+        "every allowlist entry names a scanned file": true
       }
     },
     "tests/score-studio-rebalance-session.test.mjs": {

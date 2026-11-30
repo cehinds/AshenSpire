@@ -45,7 +45,8 @@
       "featureFiles": {
         "parent": "content/source/features/features.json",
         "templates": "content/source/features/templates.json",
-        "methods": "content/source/features/methods.json"
+        "methods": "content/source/features/methods.json",
+        "statusRows": "content/source/statuses.json"
       },
       "featuresFolder": "content/source/features",
       "warningCodes": [
@@ -1283,6 +1284,18 @@
       "folder": "content/source/features/damageOverTime"
     },
     {
+      "id": "mechanicsControl",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Control",
+      "folder": "content/source/features/control"
+    },
+    {
+      "id": "mechanicsBuildup",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Build-up",
+      "folder": "content/source/features/buildup"
+    },
+    {
       "id": "mechanicsClassBuffs",
       "extends": "mechanicsFolder",
       "label": "Mechanics: Class buffs",
@@ -1479,6 +1492,31 @@
           "type": "map",
           "valueType": "text",
           "hint": "Checked item name to the reason it is off."
+        }
+      ]
+    },
+    {
+      "id": "studioWords",
+      "label": "Studio words",
+      "folder": "tools/score-studio/studioText",
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "",
+          "label": "Words",
+          "type": "map",
+          "valueType": "wording",
+          "groupType": "map",
+          "fixedKeys": true,
+          "skipKeys": [
+            "$note"
+          ],
+          "noteKey": "$note",
+          "preview": false,
+          "hint": "Score Studio's own words. Keep each {token} as it is."
         }
       ]
     }
