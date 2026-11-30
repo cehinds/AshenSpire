@@ -58,6 +58,20 @@ export function StaminaCostOf(definition, rules = balance.cardCharge)
     return charged ?? fallback ?? definition?.[rules.actionCostField];
 }
 
+/** True when a cost field or the action-price field holds a variable (X) price. */
+export function IsVariableCost(definition, rules = balance.cardCharge)
+{
+    const fields = [
+        ...StaminaCostFields(rules),
+        rules.actionCostField,
+    ];
+    return fields.some((field) =>
+    {
+        const value = definition?.[field];
+        return value !== undefined && value !== null && typeof value !== NUMBER_TYPE;
+    });
+}
+
 /** The same price chain as a number; else `missing` (an X cost is none). */
 export function NumericStaminaCost(
     definition,
