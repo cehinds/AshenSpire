@@ -1,7 +1,8 @@
 {
-  "$note": "Stances section save cases: each edit set is applied to a temp copy of the Core bundle; the saved text differs only by these lines.",
+  "$note": "Stances section save cases: each edit set is applied to a temp copy of the Core bundle; the saved text differs only by these lines. The temp copy starts from bundleSource, a Core bundle still on maneuvers.",
   "sectionId": "stances",
   "bundleFile": "games/ashenspire/bundles/core/bundle.json",
+  "bundleSource": "tests/fixtures/score-studio-stances-bundle.json",
   "defaultsFile": "engine/modules/stances/defaults.json",
   "modulePath": "modules.stances.settings",
   "cases": [

@@ -26,6 +26,7 @@ import { WithIdleWeakness } from './helpers/mech-b.mjs';
 
 const TRIANGLE = 'triangle';
 const MANEUVERS = 'maneuvers';
+const MANEUVERS_ON = 'maneuversOn';
 const SKILL = 'skill';
 const PROBE = SimpleCombatFixture.triangleProbe;
 
@@ -37,9 +38,10 @@ test('stances.ruleset: missing, unknown or absent profiles play the maneuvers', 
   }
 });
 
-test('stances.ruleset: Core stays on maneuvers; the triangle override turns it on', () =>
+test('stances.ruleset: Core plays the triangle; the maneuversOn override brings the old rules back', () =>
 {
-  assert.equal(StanceRuleset(SimpleCombatFight(SimpleCombatRegistries())), MANEUVERS);
+  assert.equal(StanceRuleset(SimpleCombatFight(SimpleCombatRegistries())), TRIANGLE);
+  assert.equal(StanceRuleset(SimpleCombatFight(SimpleCombatRegistries(MANEUVERS_ON))), MANEUVERS);
   assert.equal(StanceRuleset(SimpleCombatFight(SimpleCombatRegistries(TRIANGLE))), TRIANGLE);
 });
 
@@ -119,7 +121,7 @@ test('triangle: a skill card enters skill, not neutral', () =>
 
 test('maneuvers: a fight on the default ruleset resolves every card as before', () =>
 {
-  const registries = SimpleCombatRegistries();
+  const registries = SimpleCombatRegistries(MANEUVERS_ON);
   const fight = SimpleCombatFight(registries);
   for (const card of registries.cards.all())
   {
@@ -256,7 +258,7 @@ test('triangle: an enemy defend move wins against the player\'s current attack s
 
 test('maneuvers: no triangle Block bonus', () =>
 {
-  const fight = SimpleCombatFight(SimpleCombatRegistries());
+  const fight = SimpleCombatFight(SimpleCombatRegistries(MANEUVERS_ON));
   const defendCard = { ...cardCarrier(fight.registries, BLOCK.defendCardId) };
   const facingAttack = withEnemyIntent(fight, BLOCK.bonusStance);
   assert.equal(TriangleBlockMultiplier(facingAttack, facingAttack.player, defendCard), 1);

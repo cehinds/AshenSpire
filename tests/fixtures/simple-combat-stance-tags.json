@@ -1,7 +1,11 @@
 {
   "$note": "Simple Combat step 2b: under the triangle the old stances are tags read from stances.triangle.tags.",
   "override": "triangleTags",
-  "untaggedOverride": "triangle",
+  "untagged": {
+    "$note": "No triangle.tags: cards keep no tag.",
+    "tags": {}
+  },
+  "maneuversOverride": "maneuversOn",
   "counterCard": "core.counter",
   "defendCard": "defend",
   "skillCard": "warcry",
@@ -42,5 +46,17 @@
       "range": "melee"
     }
   },
-  "receiptBase": 20
+  "receiptBase": 20,
+  "liveCounter": {
+    "$note": "Core plays the triangle: core.counter stands in defend with the counter tag, arms, and returns the enemy's attack.",
+    "player": {
+      "basePrecisionBonus": 1000,
+      "energy": 9
+    },
+    "handCard": {
+      "instanceId": "cx1",
+      "cardId": "core.counter"
+    },
+    "returnEvent": "damageDealt"
+  }
 }

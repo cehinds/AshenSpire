@@ -19741,7 +19741,8 @@
         "2b: the same-stance cut compares triangle stances": true,
         "2b: the defensive family reads triangle.defensiveFamily": true,
         "2b: a mirrored Spell keeps the spell chain under the triangle": true,
-        "2b: a hit on a Counter-tagged defender reports the counter row for its return": true
+        "2b: a hit on a Counter-tagged defender reports the counter row for its return": true,
+        "2b: on the shipped Core triangle a Counter card arms and returns a hit": true
       }
     },
     "tests/simple-combat-stance-triangle.test.mjs": {
@@ -19750,7 +19751,7 @@
       "on": true,
       "tests": {
         "stances.ruleset: missing, unknown or absent profiles play the maneuvers": true,
-        "stances.ruleset: Core stays on maneuvers; the triangle override turns it on": true,
+        "stances.ruleset: Core plays the triangle; the maneuversOn override brings the old rules back": true,
         "triangle: real Core cards resolve through the map and byEffect": true,
         "triangle: enemy moves read through the same map": true,
         "triangle: overrides fix a card by id": true,

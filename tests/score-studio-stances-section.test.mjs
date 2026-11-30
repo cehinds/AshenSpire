@@ -48,7 +48,7 @@ function scratchApi()
 {
     const copyPath = join(scratch, FIXTURE.bundleFile);
     mkdirSync(dirname(copyPath), { recursive: true });
-    copyFileSync(join(REPO_ROOT, FIXTURE.bundleFile), copyPath);
+    copyFileSync(join(REPO_ROOT, FIXTURE.bundleSource), copyPath);
     const pathOf = (path) => path === FIXTURE.bundleFile
         ? copyPath
         : join(REPO_ROOT, path);
@@ -120,7 +120,7 @@ async function savedChange(testCase)
     const result = await store.SaveAll();
     assert.deepEqual(result.saved, [SECTION.file], testCase.name);
     const saved = readFileSync(api.copyPath, TEXT_ENCODING);
-    return changedLines(repoText(SECTION.file), saved);
+    return changedLines(repoText(FIXTURE.bundleSource), saved);
 }
 
 test('a save changes only the edited lines', async () =>

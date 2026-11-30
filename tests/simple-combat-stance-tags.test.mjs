@@ -8,6 +8,7 @@ import { HeldStance } from '../src/engine/stanceBenefits.js';
 import { sameStance, defensiveFamily, spellChain, stanceOf } from '../src/model/stanceRules.js';
 import { HoldsManeuver } from '../src/model/stanceTriangle.js';
 import { configuredStance } from '../src/model/profileStance.js';
+import { dispatch } from '../src/engine/combat.js';
 import { SimpleCombatRegistries, SimpleCombatFight } from './helpers/simple-combat.mjs';
 
 const PROBE = JSON.parse(
@@ -27,6 +28,11 @@ function fightFor(overrideName)
   return SimpleCombatFight(SimpleCombatRegistries(overrideName));
 }
 
+function untaggedFight()
+{
+  return withTriangle(fightFor(PROBE.override), PROBE.untagged);
+}
+
 function card(fight, cardId)
 {
   return { ...fight.registries.cards.get(cardId) };
@@ -43,12 +49,13 @@ function unitAfter(fight, cardId)
   return unit;
 }
 
-function withFamily(fight, family)
+// Bundle settings deep-merge, so an override cannot remove a key: tests patch the fight instead.
+function withTriangle(fight, changes)
 {
   const stances = fight.gameProfile.modules.stances;
   const triangle = {
     ...stances.triangle,
-    defensiveFamily: family,
+    ...Object.fromEntries(rows(changes)),
   };
   return {
     ...fight,
@@ -71,7 +78,7 @@ test('2b: a played card keeps its old maneuver as a tag on the held row', () =>
   const held = unitAfter(fight, PROBE.counterCard).combatStance;
   assert.equal(held.maneuver, 'defend');
   assert.equal(held.tag, COUNTER);
-  const untagged = unitAfter(fightFor(PROBE.untaggedOverride), PROBE.counterCard).combatStance;
+  const untagged = unitAfter(untaggedFight(), PROBE.counterCard).combatStance;
   assert.equal(untagged.tag, undefined, 'no triangle.tags, no tag');
 });
 
@@ -83,7 +90,7 @@ test('2b: Counter, Sweep and Prepared bonus rows ride the tag', () =>
     assert.equal(HeldStance(null, card(fight, cardId), fight), expected, `${cardId} as played`);
     assert.equal(HeldStance(unitAfter(fight, cardId), null, fight), expected, `${cardId} as held`);
   }
-  const untagged = fightFor(PROBE.untaggedOverride);
+  const untagged = untaggedFight();
   for (const [cardId, expected] of rows(PROBE.untaggedRows))
   {
     assert.equal(HeldStance(null, card(untagged, cardId), untagged), expected, cardId);
@@ -93,7 +100,7 @@ test('2b: Counter, Sweep and Prepared bonus rows ride the tag', () =>
 test('2b: every Core card reads the same bonus row under triangle tags as under maneuvers', () =>
 {
   const triangle = fightFor(PROBE.override);
-  const maneuvers = fightFor();
+  const maneuvers = fightFor(PROBE.maneuversOverride);
   // A card with no maneuver plays skill under the triangle (step 2a), never neutral.
   const maneuverCards = maneuvers.registries.cards.all()
     .filter(def => configuredStance(def) !== NEUTRAL);
@@ -109,8 +116,8 @@ test('2b: the held row holds its old maneuver through the tag', () =>
   const tagged = fightFor(PROBE.override);
   const held = unitAfter(tagged, PROBE.counterCard).combatStance;
   assert.equal(HoldsManeuver(tagged, held, COUNTER), true);
-  assert.equal(HoldsManeuver(fightFor(PROBE.untaggedOverride), held, COUNTER), false);
-  assert.equal(HoldsManeuver(fightFor(), { maneuver: COUNTER }, COUNTER), true);
+  assert.equal(HoldsManeuver(untaggedFight(), held, COUNTER), false);
+  assert.equal(HoldsManeuver(fightFor(PROBE.maneuversOverride), { maneuver: COUNTER }, COUNTER), true);
 });
 
 test('2b: the same-stance cut compares triangle stances', () =>
@@ -118,7 +125,7 @@ test('2b: the same-stance cut compares triangle stances', () =>
   const fight = fightFor(PROBE.override);
   const unit = unitAfter(fight, PROBE.counterCard);
   assert.equal(sameStance(unit, card(fight, PROBE.defendCard), fight), true, 'counter then defend');
-  const maneuvers = fightFor();
+  const maneuvers = fightFor(PROBE.maneuversOverride);
   const old = unitAfter(maneuvers, PROBE.counterCard);
   assert.equal(sameStance(old, card(maneuvers, PROBE.defendCard), maneuvers), false);
 });
@@ -129,7 +136,7 @@ test('2b: the defensive family reads triangle.defensiveFamily', () =>
   const unit = unitAfter(base, PROBE.defendCard);
   const skill = card(base, PROBE.skillCard);
   assert.equal(defensiveFamily(unit, skill, base), false);
-  const wide = withFamily(base, PROBE.familyCase.defensiveFamily);
+  const wide = withTriangle(base, PROBE.familyCase);
   assert.equal(defensiveFamily(unit, skill, wide), true, PROBE.familyCase.$note);
 });
 
@@ -158,4 +165,23 @@ test('2b: a hit on a Counter-tagged defender reports the counter row for its ret
   const receipt = profileDamageReceipt(fight, fight.player, target, PROBE.receiptBase, strike);
   assert.equal(receipt.defenseStance, COUNTER);
   assert.equal(receipt.advantage, false, 'defend is not beaten by attack');
+});
+
+test('2b: on the shipped Core triangle a Counter card arms and returns a hit', () =>
+{
+  const live = PROBE.liveCounter;
+  const fight = fightFor();
+  Object.assign(fight.player, live.player);
+  fight.piles.hand.push({ ...live.handCard });
+  dispatch(fight, { type: 'playCard', cardInstanceId: live.handCard.instanceId });
+  assert.equal(fight.player.combatStance.tag, COUNTER);
+  assert.ok(fight.player.combatCounter?.charges > 0, 'armed');
+  dispatch(fight, { type: 'setReactions', enabled: false });
+  const start = fight.eventLog.length;
+  dispatch(fight, { type: 'endTurn' });
+  const returned = fight.eventLog.slice(start).filter(event =>
+  {
+    return event.type === live.returnEvent && event.cardId === live.handCard.cardId;
+  });
+  assert.ok(returned.some(event => event.hpLoss > 0), live.$note);
 });
