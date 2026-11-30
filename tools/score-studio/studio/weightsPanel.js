@@ -1,5 +1,5 @@
-// The Weights tab: every weight group's rows, the Naming group, the description gaps line and the
-// toolbar count. Edits are staged until Apply.
+// The Weights tab: every weight group's rows, the Naming group, the gaps line and toolbar count.
+// Edits are staged until Apply.
 import { state, StudioUi } from './studioState.js';
 import { EscapeHtml } from './studioCore.js';
 import { DescribeFeature, WireInfoButtons } from './featureText.js';
@@ -13,6 +13,7 @@ import {
 import { BuildWeightRow } from './weightRow.js';
 import { RenderNamingLimitGroup } from './namingLimitGroup.js';
 import { RememberSection } from './sections.js';
+import { StudioText } from '../studioText.js';
 
 const SEARCH_ID = 'weights-search';
 const GROUP_FILTER_ID = 'weights-group-filter';
@@ -25,9 +26,108 @@ const ROW_SELECTOR = '.weight-row';
 const SCORING_NOTE_PREFIX = '$';
 const INPUT_EVENT = 'input';
 const CHANGE_EVENT = 'change';
+const SECTION_PREFIX = 'weights-';
+const SECTION_HEAD_CLASS = 'section-head';
+const TAG_FEATURE = 'tag';
+const GROUP_CARD_ELEMENT = 'details';
+const GROUP_CARD_CLASS = 'weight-group-card studio-section';
+const GapsText = Object.freeze({
+    one: 'weightsTab.descriptionGaps.one',
+    many: 'weightsTab.descriptionGaps.many',
+    none: 'weightsTab.descriptionGaps.none',
+});
 
-// The groups as the applied config has them (to mark pending rows) and as Apply would make them
-// (what rows show).
+// How many scoring tags have no description from the game or the scoring table.
+function renderDescriptionGaps()
+{
+    const gaps = document.getElementById(DESCRIPTION_GAPS_ID);
+    if (!gaps)
+    {
+        return;
+    }
+    const missing = Object.keys(state.scoring.tags || {})
+        .filter((key) =>
+            key[0] !== SCORING_NOTE_PREFIX && DescribeFeature(TAG_FEATURE, key).missing
+        )
+        .length;
+    if (!missing)
+    {
+        gaps.textContent = StudioText(GapsText.none);
+        return;
+    }
+    const key = missing === 1
+        ? GapsText.one
+        : GapsText.many;
+    gaps.textContent = StudioText(key, { count: missing });
+}
+
+function renderWeightGroupCard(
+    group,
+    rows,
+    appliedGroups,
+)
+{
+    const card = document.createElement(GROUP_CARD_ELEMENT);
+    card.className = GROUP_CARD_CLASS;
+    card.dataset.section = `${SECTION_PREFIX}${group.key}`;
+    card.open = true;
+    const title = EscapeHtml(group.title);
+    card.innerHTML = `<summary class="${SECTION_HEAD_CLASS}"><h3>${title}</h3></summary>`;
+    RememberSection(card);
+    WireInfoButtons(card, ROW_SELECTOR);
+    for (const row of rows)
+    {
+        card.appendChild(BuildWeightRow(
+            group,
+            row,
+            appliedGroups,
+        ));
+    }
+    return card;
+}
+
+function matchesQuery(
+    group,
+    entry,
+    query,
+)
+{
+    return !query || `${group.title} ${entry.id} ${entry.label}`.toLowerCase().includes(query);
+}
+
+// One card per weight group the filter and search leave any rows in.
+function renderGroupCards(
+    container,
+    query,
+    groupFilter,
+)
+{
+    const { appliedGroups, groups } = WeightGroupsShown();
+    for (const group of groups)
+    {
+        if (groupFilter !== ALL_GROUPS && group.key !== groupFilter)
+        {
+            continue;
+        }
+        const rows = group.entries.filter((entry) =>
+            matchesQuery(
+                group,
+                entry,
+                query,
+            )
+        );
+        if (rows.length)
+        {
+            container.appendChild(renderWeightGroupCard(
+                group,
+                rows,
+                appliedGroups,
+            ));
+        }
+    }
+}
+
+// The groups as applied (to mark pending rows) and as Apply would make them (what rows show).
 export function WeightGroupsShown()
 {
     const appliedGroups = BuildWeightGroups();
@@ -41,67 +141,19 @@ export function WeightGroupsShown()
     };
 }
 
-// How many scoring tags have no description from the game or the scoring table.
-function renderDescriptionGaps()
-{
-    const gaps = document.getElementById(DESCRIPTION_GAPS_ID);
-    if (!gaps)
-    {
-        return;
-    }
-    const missing = Object.keys(state.scoring.tags || {})
-        .filter((key) => key[0] !== SCORING_NOTE_PREFIX && DescribeFeature('tag', key).missing)
-        .length;
-    const tagsHave = missing === 1
-        ? ' has'
-        : 's have';
-    gaps.textContent = missing
-        ? `${missing} tag${tagsHave} no description`
-        : 'Every tag has a description';
-}
-
-function renderWeightGroupCard(group, rows, appliedGroups)
-{
-    const card = document.createElement('details');
-    card.className = 'weight-group-card studio-section';
-    card.dataset.section = `weights-${group.key}`;
-    card.open = true;
-    card.innerHTML = `<summary class="section-head"><h3>${EscapeHtml(group.title)}</h3></summary>`;
-    RememberSection(card);
-    WireInfoButtons(card, ROW_SELECTOR);
-    for (const row of rows)
-    {
-        card.appendChild(BuildWeightRow(group, row, appliedGroups));
-    }
-    return card;
-}
-
-function matchesQuery(group, entry, query)
-{
-    return !query || `${group.title} ${entry.id} ${entry.label}`.toLowerCase().includes(query);
-}
-
-// Rows show the pending copy when weight edits are staged; a row whose value differs from the
-// applied config is marked pending. `shifts: false` skips rescoring every card for the summary.
+// Rows show the staged weights; a row unlike the applied config is marked pending.
+// `shifts: false` skips rescoring every card for the summary.
 export function RenderWeights({ shifts = true } = {})
 {
     const query = document.getElementById(SEARCH_ID).value.trim().toLowerCase();
     const groupFilter = document.getElementById(GROUP_FILTER_ID).value;
     const container = document.getElementById(CONTAINER_ID);
     container.innerHTML = '';
-    const { appliedGroups, groups } = WeightGroupsShown();
-    for (const group of groups)
-    {
-        if (groupFilter !== ALL_GROUPS && group.key !== groupFilter)
-        {
-            continue;
-        }
-        const rows = group.entries.filter((entry) => matchesQuery(group, entry, query));
-        if (rows.length)
-        {
-            container.appendChild(renderWeightGroupCard(group, rows, appliedGroups));
-        }
-    }
+    renderGroupCards(
+        container,
+        query,
+        groupFilter,
+    );
     if (groupFilter === ALL_GROUPS || groupFilter === NAMING_GROUP)
     {
         RenderNamingLimitGroup(container, query);
@@ -119,7 +171,7 @@ export function RenderWeights({ shifts = true } = {})
     }
 }
 
-/** The Weights search box and group filter re-render the rows. */
+// The Weights search box and group filter re-render the rows.
 export function Wire()
 {
     document.getElementById(SEARCH_ID).addEventListener(INPUT_EVENT, RenderWeights);

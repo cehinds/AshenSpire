@@ -1,5 +1,5 @@
-// Staged weight edits (owner, 2026-11-23): they change only the pending copy, so nothing rescores
-// or redraws until Apply. Apply is one undo step; Discard drops the pending copy.
+// Staged weight edits change only the pending copy, so nothing rescores or redraws until Apply.
+// Apply is one undo step; Discard drops the pending copy.
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import {
     MergePendingScoring,
@@ -16,16 +16,25 @@ import { RenderNameSetsList, StoreNameSets } from './nameSetsUi.js';
 import { ComputeShiftCount } from './cardGallery.js';
 import { SyncAllViews } from './views.js';
 import { RenderWeights } from './weightsPanel.js';
+import { StudioText } from '../studioText.js';
 
 const APPLY_BUTTON_ID = 'btn-weights-apply';
 const DISCARD_BUTTON_ID = 'btn-weights-discard';
 const ACCEPT_RANKS_BUTTON_ID = 'btn-weights-accept-ranks';
 const WEIGHTS_TAB_SELECTOR = '.studio-tab[data-tab="weights"]';
-const ACCEPT_BLOCKED_TITLE = 'Apply or discard the staged edits first';
-const ACCEPT_READY_TITLE = 'Write the applied weights to the game so every card takes its new rank';
+const ERROR_SEPARATOR = ' ';
+const StagingText = Object.freeze({
+    apply: 'weightsTab.actions.apply',
+    applyCount: 'weightsTab.staging.applyCount',
+    cannotApply: 'weightsTab.staging.cannotApply',
+    applied: 'weightsTab.staging.applied',
+    discarded: 'weightsTab.staging.discarded',
+    staged: 'weightsTab.staging.staged',
+    acceptBlocked: 'weightsTab.staging.applyFirst',
+    acceptReady: 'weightsTab.actions.acceptRanksTip',
+});
 
-// Runs fn with state.scoring swapped for another config, so the Weights rows' setters write
-// into it.
+// Runs fn with state.scoring swapped for another config, so the rows' setters write into it.
 export function WithScoring(scoring, fn)
 {
     const applied = state.scoring;
@@ -40,12 +49,15 @@ export function WithScoring(scoring, fn)
     }
 }
 
-// The config Apply would produce: the applied config with the staged differences replayed on it,
-// or null.
+// The config Apply would produce (the staged differences replayed on the applied one), or null.
 export function StagedScoring()
 {
     return state.pendingScoring && state.pendingBase
-        ? MergePendingScoring(state.scoring, state.pendingBase, state.pendingScoring)
+        ? MergePendingScoring(
+            state.scoring,
+            state.pendingBase,
+            state.pendingScoring,
+        )
         : null;
 }
 
@@ -71,8 +83,7 @@ export function ClearPendingWeights()
 
 export function ApplyWeightEdit(apply)
 {
-    // Rebase on the applied config as it is now (an undo or A/B load may have changed it),
-    // then edit.
+    // Rebase on the applied config as it is now, since an undo or A/B load may have changed it.
     state.pendingScoring = StagedScoring() || Clone(state.scoring);
     state.pendingBase = Clone(state.scoring);
     WithScoring(state.pendingScoring, apply);
@@ -91,7 +102,7 @@ export function ApplyPendingWeights()
     const errors = ValidateScoringConfig(staged);
     if (errors.length)
     {
-        Toast(`Cannot apply: ${errors[0]}`);
+        Toast(StudioText(StagingText.cannotApply, { error: errors[0] }));
         return;
     }
     PushHistory();
@@ -100,9 +111,10 @@ export function ApplyPendingWeights()
     SyncAllViews();
     SaveDraft();
     const shifted = ComputeShiftCount();
-    Toast(
-        `Applied ${count} weight change(s). ${shifted} card(s) now differ in rank from the game.`,
-    );
+    Toast(StudioText(StagingText.applied, {
+        count,
+        shifted,
+    }));
 }
 
 export function DiscardPendingWeights()
@@ -114,15 +126,15 @@ export function DiscardPendingWeights()
     ClearPendingWeights();
     RenderWeights({ shifts: false });
     SaveDraft({ autoName: false });
-    Toast('Discarded staged weight edits');
+    Toast(StudioText(StagingText.discarded));
 }
 
-// Stages a whole scoring config (an imported file or the saved config) for review; Apply makes it
-// live.
+// Stages a whole scoring config (an imported file or the saved one) for review.
+// Apply makes it live.
 export function StageWholeScoring(incoming, sourceName)
 {
-    // A studio config (Save, or an imported copy of it) carries name sets beside the weights: they
-    // join the list and never reach the weights, so Apply and Export cannot write them to the game.
+    // A studio config carries name sets beside the weights, and they join the name set list.
+    // They never reach the weights, so Apply and Export cannot write them to the game.
     const { scoring, nameSets } = SplitSavedConfig(incoming);
     if (nameSets.length)
     {
@@ -133,16 +145,18 @@ export function StageWholeScoring(incoming, sourceName)
     const errors = ValidateScoringConfig(scoring);
     if (errors.length)
     {
-        throw new Error(errors.join(' '));
+        throw new Error(errors.join(ERROR_SEPARATOR));
     }
-    // A config saved before convention names gets the repo's naming tables and loses the retired
-    // word tables.
+    // A config saved before convention names gets the repo's naming tables instead of old ones.
     state.pendingScoring = RefreshRestoredNaming(Clone(scoring), state.repoScoring);
     state.pendingBase = Clone(state.scoring);
     document.querySelector(WEIGHTS_TAB_SELECTOR)?.click();
     RenderWeights({ shifts: false });
     SaveDraft({ autoName: false });
-    Toast(`Staged ${sourceName}: ${PendingWeightCount()} change(s). Review, then Apply.`);
+    Toast(StudioText(StagingText.staged, {
+        source: sourceName,
+        count: PendingWeightCount(),
+    }));
 }
 
 export function UpdateWeightsToolbar()
@@ -154,14 +168,14 @@ export function UpdateWeightsToolbar()
     }
     const count = PendingWeightCount();
     apply.textContent = count
-        ? `Apply (${count})`
-        : 'Apply';
+        ? StudioText(StagingText.applyCount, { count })
+        : StudioText(StagingText.apply);
     apply.disabled = count === 0;
     document.getElementById(DISCARD_BUTTON_ID).disabled = !state.pendingScoring;
     const accept = document.getElementById(ACCEPT_RANKS_BUTTON_ID);
     accept.disabled = count > 0;
     accept.title = count > 0
-        ? ACCEPT_BLOCKED_TITLE
-        : ACCEPT_READY_TITLE;
+        ? StudioText(StagingText.acceptBlocked)
+        : StudioText(StagingText.acceptReady);
     RefreshDirtyStatus();
 }
