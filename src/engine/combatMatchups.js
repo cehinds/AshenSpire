@@ -432,9 +432,14 @@ function tagCounterCarrier(ctx, carrier, mode)
   });
 }
 
-/** Arms the Counter a card's counter:<mode> tag grants; it returns the stacks' share only. */
+/** Arms a card's counter:<mode> tag Counter unless one is armed; it returns the stacks' share. */
 export function ArmTagCounter(ctx, entity, carrier, mode)
 {
+  // An armed Counter keeps its own payload and coverage; the tag card only adds stacks.
+  if (entity.combatCounter?.charges > 0)
+  {
+    return entity.combatCounter;
+  }
   return armCombatCounter(ctx, entity, tagCounterCarrier(ctx, carrier, mode), {
     payload: emptyCounterPayload(),
     mode,

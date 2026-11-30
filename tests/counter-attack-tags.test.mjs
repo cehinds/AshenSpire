@@ -182,6 +182,43 @@ function taggedStrike(counterRules)
   };
 }
 
+const RIPOSTE_ID = 'riposte';
+const BOTH_FLAGS_ON = {
+  armFromTag: true,
+  answerInAnyStance: true,
+};
+
+function counterAfterRiposte(tagStrike)
+{
+  const combat = liveFight(BOTH_FLAGS_ON);
+  if (tagStrike)
+  {
+    tagCardForCounter(combat);
+  }
+  playCard(combat, 'r', RIPOSTE_ID);
+  const stacksAfterRiposte = combat.player.counterStacks || 0;
+  playCard(combat, 's', TAGGED_CARD_ID);
+  const stacks = combat.player.counterStacks || 0;
+  const hit = endTurnEvents(combat).find(event => event.type === TRIGGER_EVENT);
+  return {
+    stacksAfterRiposte,
+    stacks,
+    hit,
+  };
+}
+
+test('a counter-tagged strike after Riposte keeps Riposte’s Counter and adds its stacks', () =>
+{
+  const untagged = counterAfterRiposte(false);
+  const tagged = counterAfterRiposte(true);
+  const payloadOf = hit => hit.combatProfile.counterPayload;
+  assert.equal(untagged.hit.cardId, RIPOSTE_ID);
+  assert.ok(tagged.stacks > tagged.stacksAfterRiposte, 'the tag card adds its stacks');
+  assert.equal(tagged.hit.cardId, RIPOSTE_ID, 'the armed Riposte answers, not the tag card');
+  assert.deepEqual(payloadOf(tagged.hit), payloadOf(untagged.hit), 'Riposte’s payload survives');
+  assert.equal(tagged.hit.counterBase, untagged.hit.counterBase);
+});
+
 test('armFromTag: a counter:melee tagged attack grants stacks and its Counter answers the slash', () =>
 {
   const { combat, played, stacks, events } = taggedStrike({
