@@ -507,11 +507,19 @@ test('score-studio loading state: initial HTML shows card loading UI and loading
 
 test('score-studio app menubar preserves approved commands, context selectors and export actions', () => {
   const html = readFileSync(new URL('../tools/score-studio/index.html', import.meta.url), 'utf8');
-  for (const id of ['menu-file', 'menu-edit', 'menu-view', 'menu-tools', 'menu-git', 'menu-test']) {
-    assert.match(html, new RegExp(`id="${id}"`), `menu bar exposes #${id}`);
+  const menuTable = JSON.parse(readFileSync(new URL('../tools/score-studio/studio/menuCommands.json', import.meta.url), 'utf8'));
+  const headings = ['file', 'edit', 'view', 'deck', 'cards', 'tools', 'window', 'help'];
+  for (const name of headings) {
+    assert.match(html, new RegExp(`id="menu-${name}"`), `menu bar exposes #menu-${name}`);
+    assert.match(html, new RegExp(`id="studio-${name}-menu"`), `menu bar holds #studio-${name}-menu`);
+  }
+  assert.deepEqual(menuTable.menus.map((menu) => menu.id), headings, 'the table lists the menus in the bar order');
+  const submenus = menuTable.menus.find((menu) => menu.id === 'tools').entries.filter((entry) => entry.kind === 'menu');
+  assert.deepEqual(submenus.map((entry) => entry.panelId), ['studio-git-menu', 'studio-test-menu'], 'Git and Test are submenus built under Tools at run time');
+  for (const id of ['menu-git', 'menu-test']) {
+    assert.doesNotMatch(html, new RegExp(`id="${id}"`), `#${id} is no longer a top-level heading`);
   }
   for (const id of [
-    'studio-file-menu', 'studio-edit-menu', 'studio-view-menu', 'studio-tools-menu', 'studio-git-menu', 'studio-test-menu',
     'gallery-type-cards', 'gallery-type-items',
     'btn-auto-balance-cards', 'btn-auto-balance-items', 'btn-generate-cards',
     'btn-batch-generate-cards', 'btn-batch-generate-items', 'btn-custom-decks',
