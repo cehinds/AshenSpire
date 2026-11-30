@@ -5,7 +5,7 @@
 > and [`COMPONENT-MODEL-ARCHITECTURE.md`](./COMPONENT-MODEL-ARCHITECTURE.md).
 
 - Source branch: `dev`
-- Source commit: `44e98d211b2dd5365dc40a90bb11c994b9b4b1c1`
+- Source commit: `48faac856d65b8c05dcb78c26eb29a1693d0182e`
 - Boundary status: **PASS**
 
 ## Core architecture that this refresh must preserve

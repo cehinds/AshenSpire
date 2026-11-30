@@ -3,10 +3,6 @@
   "name": "Regen",
   "extends": "overTimeBase",
   "$note": "Regen heals its holder at the start of each turn, for the whole fight.",
-  "legacyCode": {
-    "file": "src/engine/triggers.js",
-    "symbol": "fireOwnerHooks"
-  },
   "statusId": "regen",
   "parts": {
     "status": {
@@ -14,23 +10,6 @@
       "name": "Regen",
       "icon": "regen",
       "stackMode": "add",
-      "decay": "none",
-      "hooks": [
-        {
-          "on": "ownerTurnStart",
-          "do": [
-            {
-              "op": "heal",
-              "target": "owner",
-              "amount": {
-                "f": "stacks",
-                "status": "regen",
-                "of": "owner"
-              }
-            }
-          ]
-        }
-      ],
       "tooltip": "At the start of its turn, heals HP equal to Regen stacks. Lasts the whole fight."
     }
   },
