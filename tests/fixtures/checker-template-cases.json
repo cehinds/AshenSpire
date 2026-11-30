@@ -1,5 +1,5 @@
 {
-  "$note": "Cases for each checker template in tests/checkers/templates, run by tests/checker-templates.test.mjs. `results` lists every [name, ok] the template returns, in order; an `errors` case must throw with `errorIncludes` in its message.",
+  "$note": "Cases for each checker template in tests/checkers/templates, run by tests/checker-templates.test.mjs. `results` lists every [name, ok] the template returns, in order; an `errors` case must throw with `errorIncludes` in its message. A `derive` block declares a test derive probe, the files it reads and a case that uses it.",
   "configs": {
     "sample": "tests/fixtures/checkers/templates/sample.json"
   },
@@ -457,6 +457,52 @@
     "otherArgs": {
       "config": "sample",
       "path": "decks"
+    }
+  },
+  "derive": {
+    "probe": "derive.authoredCost",
+    "reads": [
+      "tests/fixtures/checkers/templates/sample.json"
+    ],
+    "case": {
+      "name": "valuesMatch takes its expected value from a derive probe",
+      "template": "valuesMatch",
+      "criteria": {
+        "items": [
+          "ember",
+          "frost"
+        ],
+        "name": "{item} › {field}",
+        "fields": [
+          {
+            "name": "cost",
+            "compare": "deepEqual",
+            "actual": {
+              "probe": "json.value",
+              "args": {
+                "config": "sample",
+                "path": "game.{item}.cost"
+              }
+            },
+            "expected": {
+              "probe": "derive.authoredCost",
+              "args": {
+                "path": "authored.{item}.cost"
+              }
+            }
+          }
+        ]
+      },
+      "results": [
+        [
+          "ember › cost",
+          true
+        ],
+        [
+          "frost › cost",
+          false
+        ]
+      ]
     }
   }
 }

@@ -123,6 +123,11 @@ test('a studio oracle with a reason keeps the suite rules', () =>
   assert.deepEqual(SuiteProblems(RUNNER.studioOracle.suite), []);
 });
 
+test('a derive probe may give a valuesMatch expected value', () =>
+{
+  assert.deepEqual(SuiteProblems(RUNNER.deriveOracle.suite), []);
+});
+
 test('every committed suite names a known checker, a known lane and a category', () =>
 {
   const registry = LoadRegistry();

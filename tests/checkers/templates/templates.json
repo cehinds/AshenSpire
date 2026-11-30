@@ -34,9 +34,18 @@
       "git",
       "readme",
       "rule",
+      "derive",
       "game"
     ],
-    "expectedKind": "json",
+    "expectedKinds": [
+      "json",
+      "derive"
+    ],
+    "deriveForbiddenImports": [
+      "src/",
+      "engine/",
+      "games/"
+    ],
     "oracleTemplates": [
       "valuesMatch"
     ],

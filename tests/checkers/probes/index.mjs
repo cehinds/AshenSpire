@@ -1,6 +1,7 @@
 // tests/checkers/probes/index.mjs — the probe ids a template's criteria may call.
 // A probe is Probe({ configs, root, args }) and returns one value, memoised for one suite run.
 
+import { DeriveProbes } from './derive.mjs';
 import { JsonProbes } from './json.mjs';
 import { MemoKey, ProbeId, ProbeKinds } from './probeIds.mjs';
 
@@ -27,6 +28,7 @@ export function ComposeProbes(byKind)
 
 export const Probes = ComposeProbes({
     [ProbeKinds.json]: JsonProbes,
+    [ProbeKinds.derive]: DeriveProbes,
 });
 
 function calledProbe(probes, id)

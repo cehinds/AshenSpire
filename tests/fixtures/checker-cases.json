@@ -1835,6 +1835,42 @@
           ]
         }
       }
+    },
+    "deriveOracle": {
+      "suite": {
+        "template": "valuesMatch",
+        "lane": "core",
+        "on": true,
+        "configs": {
+          "sample": "tests/fixtures/checkers/templates/sample.json"
+        },
+        "criteria": {
+          "items": [
+            "ember"
+          ],
+          "name": "{item} › {field}",
+          "fields": [
+            {
+              "name": "cost",
+              "compare": "deepEqual",
+              "actual": {
+                "probe": "json.value",
+                "args": {
+                  "config": "sample",
+                  "path": "game.{item}.cost"
+                }
+              },
+              "expected": {
+                "probe": "derive.authoredCost",
+                "args": {
+                  "config": "sample",
+                  "path": "authored.{item}.cost"
+                }
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }

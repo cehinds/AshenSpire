@@ -1,7 +1,7 @@
 // tests/checkers/templateRules.mjs — the rules a suite keeps when it runs checker templates.
 // It loads no template or probe, so Score Studio can run it; it checks ids only when given them.
 
-import { ExpectedProbeKind, OracleOptOut, ProbeKind } from './probes/probeIds.mjs';
+import { ExpectedProbeKinds, OracleOptOut, ProbeKind } from './probes/probeIds.mjs';
 import TemplateConfig from './templates/templates.json' with { type: 'json' };
 
 const PATH_SEPARATOR = '.';
@@ -148,7 +148,7 @@ function probeProblems(piece, known)
 function fieldOracleProblems(field, fieldPath)
 {
     const expectedProbe = field?.expected?.[PROBE_KEY];
-    if (ProbeKind(expectedProbe) === ExpectedProbeKind)
+    if (ExpectedProbeKinds.includes(ProbeKind(expectedProbe)))
     {
         return [];
     }
@@ -170,7 +170,7 @@ function fieldOracleProblems(field, fieldPath)
         : [problem(joinPath(fieldPath, REASON_KEY), TemplateProblemCodes.oracleNeedsReason)];
 }
 
-// Expected values come from the JSON the game reads, never from the code under test.
+// Expected values come from the JSON the game reads, or a pure derive of it, never from the game.
 function oracleProblems(piece)
 {
     const fields = piece.criteria?.[FIELDS_KEY];

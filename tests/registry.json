@@ -4605,11 +4605,13 @@
         "an item listed in criteria.off is skipped with its reason and not counted": true,
         "a template suite runs its parts after its own template, in order, under one id": false,
         "a studio oracle with a reason keeps the suite rules": false,
-        "every committed suite names a known checker, a known lane and a category": true
+        "every committed suite names a known checker, a known lane and a category": true,
+        "a derive probe may give a valuesMatch expected value": false
       },
       "reasons": {
         "a template suite runs its parts after its own template, in order, under one id": "Temporarily off (owner, 2026-11-29)",
-        "a studio oracle with a reason keeps the suite rules": "Temporarily off (owner, 2026-11-29)"
+        "a studio oracle with a reason keeps the suite rules": "Temporarily off (owner, 2026-11-29)",
+        "a derive probe may give a valuesMatch expected value": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/checker-templates.test.mjs": {
@@ -4620,11 +4622,15 @@
         "${errorCase.name} throws": true,
         "every template has at least one case": true,
         "a probe runs once per id and args in one suite run": false,
-        "a probe id registered twice fails, and the registry is frozen": false
+        "a probe id registered twice fails, and the registry is frozen": false,
+        "valuesMatch takes an expected value derived from declared JSON only": false,
+        "the derive probes import nothing from the game or engine": false
       },
       "reasons": {
         "a probe runs once per id and args in one suite run": "Temporarily off (owner, 2026-11-29)",
-        "a probe id registered twice fails, and the registry is frozen": "Temporarily off (owner, 2026-11-29)"
+        "a probe id registered twice fails, and the registry is frozen": "Temporarily off (owner, 2026-11-29)",
+        "valuesMatch takes an expected value derived from declared JSON only": "Temporarily off (owner, 2026-11-29)",
+        "the derive probes import nothing from the game or engine": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/choice-modal.test.mjs": {

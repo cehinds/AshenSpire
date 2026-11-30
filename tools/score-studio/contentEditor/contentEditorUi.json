@@ -108,7 +108,7 @@
     "suitePartNeedsTemplate": "Pick the template this part runs.",
     "suiteTemplateUnknown": "There is no template called {name}.",
     "suiteProbeUnknown": "There is no probe called {name}.",
-    "suiteExpectedNotJson": "Take the expected value from a json probe, not {name}.",
+    "suiteExpectedNotJson": "Take the expected value from a json or derive probe, not {name}.",
     "suiteOracleNeedsReason": "Say why Studio gives this expected value.",
       "insertToken": "+ Value",
       "insertTokenTitle": "Put a value in the text where the cursor is",

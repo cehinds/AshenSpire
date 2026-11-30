@@ -8,7 +8,7 @@ const PROBE_CONFIG = TemplateConfig.probes;
 export const ProbeKinds = Object.freeze(Object.fromEntries(PROBE_CONFIG.kinds
     .map(kind => [kind, kind])));
 
-export const ExpectedProbeKind = PROBE_CONFIG.expectedKind;
+export const ExpectedProbeKinds = Object.freeze([...PROBE_CONFIG.expectedKinds]);
 
 export const OracleOptOut = PROBE_CONFIG.oracleOptOut;
 
