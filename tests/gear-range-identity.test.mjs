@@ -3,7 +3,14 @@ import assert from 'node:assert/strict';
 import { ApplyGearCardRules } from '../src/model/gearEffects.js';
 import { combatProfileFor } from '../src/model/combatCardProfile.js';
 import { stanceOf } from '../src/model/stanceRules.js';
-import { core2Registries } from './helpers/core2.mjs';
+import { contentBundle } from '../src/content/index.js';
+import { createRegistries } from '../src/model/registries.js';
+import {
+  resolveGameProfile,
+  applyGameProfileToContent,
+  bindGameProfileRegistries,
+} from '../src/model/gameProfile.js';
+import { CORE_MANEUVERS_ON_AUTHOR } from './helpers/maneuvers-on.mjs';
 import { createRunState } from '../src/model/state.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { createRng } from '../src/engine/rng.js';
@@ -94,7 +101,12 @@ for (
     });
 }
 
-const registries = core2Registries();
+// These cases pin the old Prepared stance identity, so they play the six maneuvers.
+const maneuversProfile = resolveGameProfile(CORE_MANEUVERS_ON_AUTHOR);
+const registries = bindGameProfileRegistries(
+  createRegistries(applyGameProfileToContent(contentBundle, maneuversProfile)),
+  maneuversProfile,
+);
 const preparedCardIds = [
     'core.meteor',
     'custom.copy_mwx6hh79',

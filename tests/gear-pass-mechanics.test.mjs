@@ -21,11 +21,20 @@ import { ThornsReturn } from '../src/engine/actions.js';
 import { ItemIncomingPercent } from '../src/engine/itemPropertyHooks.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
 import { WithStanceAdvantage } from './helpers/mech-b.mjs';
+import { MANEUVERS_ON_MODULES } from './helpers/maneuvers-on.mjs';
 import { GEAR_TYPES } from '../src/content/gearTypes.js';
 import { ParseGearMod, GearPieceMods, GearSummary, ApplyGearCardRules, GearHitRiders, GearHitAdds, GearModText, GearRuleTriggered, GearManaCost } from '../src/model/gearEffects.js';
 
 const { catalog, authors } = compileGameProfiles();
-const profile = resolveGameAuthor(authors.core, catalog);
+// These cases pin the old maneuvers' Prepared and Counter stances.
+const maneuversAuthor = {
+  ...authors.core,
+  modules: {
+    ...authors.core.modules,
+    ...MANEUVERS_ON_MODULES,
+  },
+};
+const profile = resolveGameAuthor(maneuversAuthor, catalog);
 const profileContent = applyGameProfileToContent(contentBundle, profile);
 const registries = bindGameProfileRegistries(createRegistries(profileContent), profile);
 const META = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };

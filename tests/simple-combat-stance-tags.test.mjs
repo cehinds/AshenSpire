@@ -12,6 +12,7 @@ import { dispatch } from '../src/engine/combat.js';
 import { BreakStanceOnHit } from '../src/engine/combatMatchups.js';
 import { stanceRatingBonus } from '../src/model/stanceRules.js';
 import { inPreparedStance } from '../src/model/focusMana.js';
+import { GearConditionState } from '../src/model/gearEffects.js';
 import { applyCombatDisplayReceipt } from '../src/ui/models/CombatDisplayReceiptModel.js';
 import { SimpleCombatRegistries, SimpleCombatFight } from './helpers/simple-combat.mjs';
 
@@ -267,4 +268,12 @@ test('2b: playback copies the stance tag and clears it on null', () =>
   assert.equal(entities.player.combatStance.tag, probe.tagged.tag);
   applyCombatDisplayReceipt(entities, probe.cleared);
   assert.equal(entities.player.combatStance.tag, undefined, probe.$note);
+});
+
+test('2b: gear stance conditions read the Counter tag (end@stance:counter)', () =>
+{
+  const fight = fightFor();
+  const unit = unitAfter(fight, PROBE.counterCard);
+  assert.equal(GearConditionState(unit, null, fight).stance, COUNTER);
+  assert.equal(GearConditionState(unit).stance, 'defend', 'without the fight the row reads its stance');
 });

@@ -79,7 +79,7 @@ export function FaceCostProfile(registries, def, run = faceRun ?? runSource?.() 
     const summary = GearSummary(registries, ctx.loadout, ctx.player?.classId, ctx);
     const rules = (fight?.player?.itemProps?.cardRules || summary.cardRules).filter(row => row.stat === 'cost' || row.stat === 'manaCost');
     const chargeRules = CardChargeRules(registries);
-    const gearState = GearConditionState(ctx.player, summary.mainWeaponType);
+    const gearState = GearConditionState(ctx.player, summary.mainWeaponType, ctx);
     def = ApplyGearCardRules(rules, def, gearState, chargeRules);
   }
   let profile = chargedCostProfile(registries, def);

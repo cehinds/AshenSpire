@@ -12,6 +12,7 @@
 // Pure and headless. Card rules are applied to the card DEFINITION (ApplyGearCardRules), the one definition the face, the quote and the play all read,
 // so a preview equals the play. A rule with a target condition (Retreat-stacked, back row, front row) reads the target, so it rides the hit
 // (engine/gearHooks.js), through the same receipt the quote uses.
+import { RowLegacyManeuver } from './stanceTriangle.js';
 import { RANGES } from './combatRanges.js';
 import { StaminaCostOf, WriteStaminaCost } from './chargedCost.js';
 import * as CombatProfiles from './combatCardProfile.js';
@@ -523,8 +524,9 @@ export function GearModText(registries, raw) {
 }
 
 /** The counters, held stacks and stance a pure gear condition reads. */
-export const GearConditionState = (entity, weaponType = null) => ({
-  stance: entity?.combatStance?.maneuver,
+// Gear names old maneuvers (stance:counter): under the triangle (`subject`) a tagged row reads its tag's.
+export const GearConditionState = (entity, weaponType = null, subject = null) => ({
+  stance: RowLegacyManeuver(subject, entity?.combatStance),
   attacksPlayedThisCombat: entity?.counters?.attacksPlayedThisCombat || 0,
   spellsPlayedThisTurn: entity?.counters?.spellsPlayedThisTurn || 0,
   weaponType,
