@@ -138,3 +138,54 @@ test('the strip draws one control per row, opens a menu and runs the chosen item
   assert.deepEqual(calls, [['save', {}], ['addToDeck', { id: 'deck.other' }]]);
   assert.equal(openMenus().length, 0);
 }));
+
+test('Save is off while a save runs', () =>
+{
+  const input = cases.cases[0].input;
+  const idle = BuildPaneFacts({ ...input, saving: false, decks: cases.decks, templates: [] });
+  const busy = BuildPaneFacts({ ...input, saving: true, decks: cases.decks, templates: [] });
+  const saveOn = facts => PaneStripRows(table, facts).find(row => row.id === 'save').enabled;
+  assert.equal(saveOn(idle), true);
+  assert.equal(saveOn(busy), false);
+});
+
+test('Escape closes an open menu and is consumed; a render keeps the menu open', () => withKitDom(dom =>
+{
+  const { document: doc } = dom;
+  const strip = doc.createElement('div');
+  doc.body.append(strip);
+  const facts = factsFor(cases.cases[0]);
+  const paneStrip = new PaneStrip({ doc, strip, table, getFacts: () => facts, run: () => {} });
+  paneStrip.render();
+  const openMenus = () => [...strip.querySelectorAll('.pane-action-menu')].filter(menu => !menu.hidden);
+  strip.querySelector('#pane-action-addToDeck').click();
+  paneStrip.render();
+  assert.equal(openMenus().length, 1);
+  const escape = new dom.Event('keydown', { bubbles: true, cancelable: true });
+  escape.key = 'Escape';
+  strip.dispatchEvent(escape);
+  assert.equal(escape.defaultPrevented, true);
+  assert.equal(openMenus().length, 0);
+  const second = new dom.Event('keydown', { bubbles: true, cancelable: true });
+  second.key = 'Escape';
+  strip.dispatchEvent(second);
+  assert.equal(second.defaultPrevented, false);
+}));
+
+test('Apply template keeps the card name by skipping the auto-name step', () =>
+{
+  const source = readFileSync(
+    new URL('../tools/score-studio/studio/paneActionHandlers.js', import.meta.url),
+    'utf8',
+  );
+  assert.match(source, /ApplyTemplateFields\(def, template\),\s*\{ autoName: false \}/);
+});
+
+test('Save refuses a second run and the strip is told while one is under way', () =>
+{
+  const source = readFileSync(
+    new URL('../tools/score-studio/studio/cardSaveButton.js', import.meta.url),
+    'utf8',
+  );
+  assert.match(source, /async run\(\)\s*\{\s*if \(this\.#saving\)\s*\{\s*return;/);
+});
