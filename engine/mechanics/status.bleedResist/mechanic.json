@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Clotted",
-  "description": "Just burst - hardened against Bleed: incoming build-up reduced {resists.percent}% for {decay.duration} turns.",
+  "description": "Clotted is left on a fighter by a Bleed burst and blocks part of each new Bleed build-up for a few turns.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/statuses.js",
+    "symbol": "applyStatusRaw"
+  },
+  "feature": "bleedResist",
+  "source": "content/source/features/buildup/bleedResist.json"
 }
