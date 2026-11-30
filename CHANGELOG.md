@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Studio design choices, Windows app and Pages channels, merge train** ([#3199](https://github.com/cehinds/AshenSpire/pull/3199), `0.7.5.381`). Lands #3154, #3157 and #3195 together.
+- **Studio design choices, Windows app and Pages channels, merge train** ([#3199](https://github.com/cehinds/AshenSpire/pull/3199), `0.7.5.383`). Lands #3154, #3157 and #3195 together.
 - **Control and build-up fade by their rules** ([#3187](https://github.com/cehinds/AshenSpire/pull/3187), `0.7.5.381`). How Chill, Shock, Silenced, Bleed and the other control and build-up statuses fade now comes from their rules in Score Studio. Play is unchanged.
 - **Tidier engine and screen code, merge train** ([#3198](https://github.com/cehinds/AshenSpire/pull/3198), `0.7.5.379`). Lands #3178 and #3182 together.
 - **Three test and style changes land together** ([#3197](https://github.com/cehinds/AshenSpire/pull/3197), `0.7.5.377`). Tests read more of their cases from JSON, and mechanic rule tests stay off for now.
