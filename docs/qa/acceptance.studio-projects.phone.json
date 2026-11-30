@@ -38,6 +38,16 @@
         },
         {
           "kind": "visible",
+          "label": "File > Save project",
+          "selector": "#menu-studio-save"
+        },
+        {
+          "kind": "visible",
+          "label": "File > Save project as",
+          "selector": "#menu-project-save-as"
+        },
+        {
+          "kind": "visible",
           "label": "File > Export project",
           "selector": "#menu-project-export"
         },
@@ -275,6 +285,69 @@
         {
           "kind": "count",
           "label": "Still in the empty project",
+          "selector": ".studio-card-tile[data-card-id^=\"core.\"]",
+          "max": 0
+        }
+      ]
+    },
+    {
+      "name": "save project as makes a new project",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-file"
+        },
+        {
+          "click": "#menu-project-save-as"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog.project-dialog input[name=name]",
+            "text": "QA Copy"
+          }
+        },
+        {
+          "click": "dialog.project-dialog button[value=create]"
+        },
+        {
+          "wait": {
+            "ms": 6000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The title area names the saved copy",
+          "selector": "#studio-project-name",
+          "includes": "QA Copy"
+        },
+        {
+          "kind": "count",
+          "label": "The game cards came along into the copy",
+          "selector": ".studio-card-tile[data-card-id=\"core.acidSplash\"]",
+          "eq": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The copy is empty",
           "selector": ".studio-card-tile[data-card-id^=\"core.\"]",
           "max": 0
         }

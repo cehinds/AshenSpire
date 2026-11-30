@@ -342,3 +342,39 @@ test('memory-only storage refuses every switch and keeps the workspace', async (
     session.Export();
     assert.ok(calls.toasts.some((text) => text.startsWith('Exported')));
 });
+
+test('Save as stores the workspace as a new project, switches to it and leaves the original', async () =>
+{
+    const first = makeSession();
+    await first.session.Init();
+    await first.session.CreateProject({ name: 'Origin' });
+    const reopened = makeSession({
+        store: first.session.store,
+        storage: first.storage,
+    });
+    await reopened.session.Init();
+    const originalBefore = JSON.stringify(await reopened.session.store.Read('origin'));
+    reopened.page.snapshot = {
+        ...fixture.snapshot,
+        removedCardIds: ['core.changed'],
+    };
+    assert.equal(await reopened.session.SaveAs('Origin'), true);
+    assert.equal(reopened.calls.reloads, 1);
+    assert.equal(first.storage.getItem('ashenspire:scoreStudioProject:v1'), 'origin-2');
+    const copy = await reopened.session.store.Read('origin-2');
+    assert.deepEqual(copy.snapshot.removedCardIds, ['core.changed']);
+    assert.equal(JSON.stringify(await reopened.session.store.Read('origin')), originalBefore);
+    assert.equal(reopened.calls.savedGame, 0);
+});
+
+test('Save as from the default project makes a normal project and never writes the game', async () =>
+{
+    const { session, calls } = makeSession();
+    await session.Init();
+    assert.equal(session.IsDefault(), true);
+    assert.equal(await session.SaveAs('Copy of the game'), true);
+    assert.equal(calls.savedGame, 0);
+    const copy = await session.store.Read('copy-of-the-game');
+    assert.equal(copy.id === DefaultProjectId, false);
+    assert.ok(copy.snapshot);
+});

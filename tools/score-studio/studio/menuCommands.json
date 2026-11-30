@@ -28,11 +28,17 @@
         {
           "kind": "command",
           "id": "menu-studio-save",
-          "labelKey": "toolsDialogs.studioSaveUi.menuLocal",
-          "webLabelKey": "toolsDialogs.studioSaveUi.menuWeb",
+          "labelKey": "projects.menu.saveProject",
           "ariaKeyShortcuts": "Control+S",
           "action": "studioSave",
           "focusId": "menu-file"
+        },
+        {
+          "kind": "command",
+          "id": "menu-project-save-as",
+          "labelKey": "projects.menu.saveProjectAs",
+          "action": "projectUi",
+          "method": "OpenSaveAs"
         },
         {
           "kind": "command",

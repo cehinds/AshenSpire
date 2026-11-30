@@ -167,6 +167,32 @@ export class ProjectSession
         this.#deps.toast(toastText('exported', { name: record.name }));
     }
 
+    /** Stores the workspace as a new project, opens it, and leaves this one as last saved. */
+    async SaveAs(name)
+    {
+        if (this.StoreKind === ProjectBackendKind.Memory)
+        {
+            await this.#deps.notify(StudioText('projects.error.memoryOnly'));
+            return false;
+        }
+        this.#deps.commitFocusedField();
+        try
+        {
+            const copy = await this.#deps.store.Create({
+                name,
+                snapshot: this.#deps.snapshot(),
+                workingContext: this.#deps.workingContext(),
+            });
+            this.#activate(copy);
+            return true;
+        }
+        catch (error)
+        {
+            await this.#deps.notify(toastText('switchFailed', { message: error.message }));
+            return false;
+        }
+    }
+
     OpenProject(id)
     {
         return this.#switchVia(() => this.#deps.store.Read(id));

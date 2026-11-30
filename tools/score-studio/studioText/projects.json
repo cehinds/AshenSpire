@@ -5,7 +5,9 @@
     "newProject": "New project…",
     "loadProject": "Load project…",
     "exportProject": "Export project",
-    "exportToGame": "Export project to the game files"
+    "exportToGame": "Export project to the game files",
+    "saveProject": "Save project (Ctrl+S)",
+    "saveProjectAs": "Save project as…"
   },
   "label": {
     "$note": "The project name in the title bar and its hover.",
@@ -80,5 +82,11 @@
     "$note": "The notice dialog that tells the owner about a failure.",
     "heading": "Project",
     "ok": "OK"
+  },
+  "saveAsDialog": {
+    "$note": "The Save project as dialog; the name starts as the open project's name with copyName.",
+    "heading": "Save project as",
+    "copyName": "{name} copy",
+    "save": "Save"
   }
 }

@@ -113,7 +113,7 @@ function renderDialog(children)
     }, [renderForm(children)]);
 }
 
-function renderNameField()
+function renderNameField(initialName = '')
 {
     const input = render({
         tag: tags.input,
@@ -123,6 +123,7 @@ function renderNameField()
         maxLength: uiTable.nameMaxLength,
         placeholder: text('newDialog.namePlaceholder'),
         autocomplete: uiTable.autocomplete,
+        value: initialName,
     });
     const label = render({
         tag: tags.span,
@@ -180,6 +181,26 @@ function renderTemplates()
             label: text('newDialog.templateEmpty'),
             checked: false,
         }),
+    ]);
+}
+
+function renderSaveAsDialog(initialName)
+{
+    return renderDialog([
+        renderHeading(text('saveAsDialog.heading')),
+        renderNameField(initialName),
+        renderActions([
+            renderButton({
+                label: text('newDialog.cancel'),
+                value: values.cancel,
+                validates: false,
+            }),
+            renderButton({
+                label: text('saveAsDialog.save'),
+                value: values.create,
+                primary: true,
+            }),
+        ]),
     ]);
 }
 
@@ -345,6 +366,17 @@ export class ProjectUi
             name: formData.get(fields.name),
             template: formData.get(fields.template),
         });
+    }
+
+    async OpenSaveAs()
+    {
+        const copyName = text('saveAsDialog.copyName', { name: this.#session.Name });
+        const { value, formData } = await showDialog(renderSaveAsDialog(copyName));
+        if (value !== values.create)
+        {
+            return;
+        }
+        await this.#session.SaveAs(formData.get(fields.name));
     }
 
     async OpenLoad()
