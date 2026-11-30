@@ -1850,6 +1850,94 @@
       ]
     },
     {
+      "id": "cardArtByTag",
+      "label": "Card art by tag",
+      "file": "content/source/balanceCardArt.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Card art by tag"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note",
+        "layers"
+      ],
+      "fields": [
+        {
+          "path": "tagArt.background",
+          "label": "Background",
+          "type": "map",
+          "valueType": "select",
+          "from": {
+            "module": "src/content/cardArtAssets.js",
+            "export": "cardArtBackgroundAssets"
+          },
+          "keySuggest": {
+            "file": "content/source/nodes.csv"
+          },
+          "hint": "Tag to art asset for the background layer. A card with the tag uses it unless the card sets its own art."
+        },
+        {
+          "path": "tagArt.backEffect",
+          "label": "Back effect",
+          "type": "map",
+          "valueType": "select",
+          "from": {
+            "module": "src/content/cardArtAssets.js",
+            "export": "cardArtEffectAssets"
+          },
+          "keySuggest": {
+            "file": "content/source/nodes.csv"
+          },
+          "hint": "Tag to art asset for the back effect layer. A card with the tag uses it unless the card sets its own art."
+        },
+        {
+          "path": "tagArt.object",
+          "label": "Object",
+          "type": "map",
+          "valueType": "select",
+          "from": {
+            "module": "src/content/cardArtAssets.js",
+            "export": "cardArtObjectAssets"
+          },
+          "keySuggest": {
+            "file": "content/source/nodes.csv"
+          },
+          "hint": "Tag to art asset for the object layer. A card with the tag uses it unless the card sets its own art."
+        },
+        {
+          "path": "tagArt.secondaryObject",
+          "label": "Second object",
+          "type": "map",
+          "valueType": "select",
+          "from": {
+            "module": "src/content/cardArtAssets.js",
+            "export": "cardArtObjectAssets"
+          },
+          "keySuggest": {
+            "file": "content/source/nodes.csv"
+          },
+          "hint": "Tag to art asset for the second object layer. A card with the tag uses it unless the card sets its own art."
+        },
+        {
+          "path": "tagArt.foreground",
+          "label": "Foreground effect",
+          "type": "map",
+          "valueType": "select",
+          "from": {
+            "module": "src/content/cardArtAssets.js",
+            "export": "cardArtEffectAssets"
+          },
+          "keySuggest": {
+            "file": "content/source/nodes.csv"
+          },
+          "hint": "Tag to art asset for the foreground effect layer. A card with the tag uses it unless the card sets its own art."
+        }
+      ]
+    },
+    {
       "id": "handRules",
       "label": "Hand rules",
       "file": "content/source/balanceHandRules.json",

@@ -3,6 +3,7 @@
   "refused": "The option source names {module}, which is not an allowed module.",
   "parentSegment": "..",
   "allowed": [
-    "src/content/statuses.js"
+    "src/content/statuses.js",
+    "src/content/cardArtAssets.js"
   ]
 }
