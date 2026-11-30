@@ -19,16 +19,12 @@ import { TextFromEffects } from './effectText.js';
 import { PinStudioMana, PinStudioStamina } from './chargedCosts.js';
 import { StudioText } from '../studioText.js';
 import { fitCardFace } from '../../../src/ui/components/card.js';
-<<<<<<< HEAD
-import { ReadStoredJson, WriteStoredJson } from './studioEnv.js';
-=======
 import {
     ReadStoredJson,
     WriteStoredJson,
 } from './studioEnv.js';
 import { ById, MaybeById } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
->>>>>>> origin/dev
 
 const FieldId = Object.freeze(editTable.inspectorFieldIds);
 const CARDS_LAYOUT_SELECTOR = '.cards-layout';
@@ -59,18 +55,9 @@ function setHpCost(def, amount)
     }
 }
 
-<<<<<<< HEAD
-=======
 const CostSetters = Object.freeze({
-    stamina: (def, amount) =>
-    {
-        def.staminaCost = amount;
-        def.cost = amount;
-    },
-    mana: (def, amount) =>
-    {
-        def.manaCost = amount;
-    },
+    stamina: (def, amount) => PinStudioStamina(def, amount, shownCosts()),
+    mana: (def, amount) => PinStudioMana(def, amount, shownCosts()),
     hpCost: setHpCost,
 });
 
@@ -88,7 +75,6 @@ const SelectEdits = Object.freeze({
     target: (def, value) => SetCardTarget(def, value),
 });
 
->>>>>>> origin/dev
 function nonNegative(input)
 {
     return Math.max(0, Number(input.value) || 0);
@@ -98,16 +84,10 @@ function nonNegative(input)
 function shownCosts()
 {
     return {
-        stamina: nonNegative(element(FieldId.stamina)),
-        mana: nonNegative(element(FieldId.mana)),
+        stamina: nonNegative(ById(FieldId.stamina)),
+        mana: nonNegative(ById(FieldId.mana)),
     };
 }
-
-const CostSetters = Object.freeze({
-    [FieldId.stamina]: (def, amount) => PinStudioStamina(def, amount, shownCosts()),
-    [FieldId.mana]: (def, amount) => PinStudioMana(def, amount, shownCosts()),
-    [FieldId.hpCost]: setHpCost,
-});
 
 function isZeroHpCost(effect)
 {
