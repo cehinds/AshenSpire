@@ -96,7 +96,8 @@ export function LayerStackOrder(
         ...order.filter((id) => stacked.some((sprite) => sprite.id === id)),
         ...byZIndex.map((sprite) => sprite.id).filter((id) => !order.includes(id)),
     ];
-    return ranked;
+    // A repeated id keeps its first place, so every layer gets exactly one z-index slot.
+    return [...new Set(ranked)];
 }
 
 // The sorted z-index slots are dealt out again in the card's order, so only the order changes.

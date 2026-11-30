@@ -92,3 +92,15 @@ test('tag art also matches a keyword or an applied status by its prefixed id', (
   const art = simpleCardArt(card, { registries: { balance: { cardArt: config } } });
   assert.equal(spriteOf(art, 'object').assetId, fixture.prefixedAsset);
 });
+
+test('a repeated layer id in the order never leaves a layer without a z-index', () =>
+{
+  const card = { ...fixture.card, art: { layers: { order: [fixture.order[0], fixture.order[0], fixture.order[1]] } } };
+  const art = simpleCardArt(card);
+  for (const sprite of art.componentArt.sprites)
+  {
+    assert.ok(Number.isFinite(Number(sprite.css.zIndex)), sprite.id);
+  }
+  const zIndex = (id) => Number(spriteOf(art, id).css.zIndex);
+  assert.ok(zIndex('object') < zIndex('foreground'));
+});
