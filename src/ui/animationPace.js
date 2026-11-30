@@ -1,47 +1,12 @@
 // Shared presentation pace without effect, audio or DOM initialization.
-// reactionMs: under the 'sequential' beat order, how long the defender's
-// reaction (hurt pose, flash, evade, block, stagger wobble) shows before its
-// numbers and bars update. stanceLeadMs: the wait after an attacker that is
-// out of its stance is returned to it, before its swing starts.
-export const ANIM_SPEEDS = {
-  slow: { beatMs: 420, stepMs: 105, lungeMs: 255, impactCapMs: 317, reactionMs: 315, stanceLeadMs: 175 },
-  normal: { beatMs: 240, stepMs: 68, lungeMs: 195, impactCapMs: 186, reactionMs: 180, stanceLeadMs: 100 },
-  fast: { beatMs: 108, stepMs: 34, lungeMs: 121, impactCapMs: 108, reactionMs: 81, stanceLeadMs: 45 },
-  instant: null,
-};
+// The numbers live in content/source/balanceAnimationPace.json; each one's meaning is in its $note.
+import { balance } from '../content/balance.js';
 
-// Fixed combat waits and fractions, named in one place. Values that scale with
-// the setting stay in ANIM_SPEEDS; these do not change with the setting.
-export const COMBAT_TIMING = Object.freeze({
-  instantStepMs: 80,       // stagger of animateEvents (Instant pace or reduced motion)
-  turnBannerFloorMs: 156,  // shortest hold for a turn-banner beat
-  windupFraction: 0.55,    // share of a lunge before impact when no authored clip sets it
-  castGlyphMs: 450,        // life of a non-attack actor's cast glyph
-  watchdogBaseMs: 2000,    // fixed slack added to a timeline's watchdog budget
-  fightEndDelayMs: 210,    // pause between the last hit and the spoils screen
-  // Damage / heal / guard numbers (ui/fx.js floatNum). Total life at combat speed 1: two thirds held
-  // (1100 ms, long enough to read on a phone) then the last third fades. Scales with the Combat speed
-  // multiplier only, NOT with the Fast/Slow animation pace, so a phone's Auto-Fast pace does not
-  // shrink the number below readability (owner, 2026-10-31).
-  floaterLifeMs: 2400,
-  floaterMinLifeMs: 400,   // the floor at the highest speed multiplier
-  floaterInstantMs: 480,   // the Instant pace keeps the classic short number
-  floaterFadeFraction: 1 / 3,
-  // Callout words (STAGGERED, EVADED, action words): life at combat speed 1, divided by the Combat speed
-  // only (like the numbers), never by the Fast/Slow animation pace (owner, 2026-10-31).
-  calloutLifeMs: 1400,
-  calloutMinLifeMs: 700,
-  calloutInstantMs: 500,   // the Instant pace keeps the classic short word
-  // Sprite frame rates (owner, 2026-11-02: "Sprite Animation is too fast and looks twitchy"). Base rates at
-  // Combat speed 1 and the default 550 ms Animation step (authored reference 390 ms); the hold per frame is 1000 / fps, divided by the
-  // Combat speed once and scaled by the step duration setting (against the authored 390 ms reference), then clamped below. Every action frame is held
-  // for the same time, so a swing steps evenly. Instant and Reduced motion hold nothing.
-  spriteActionFps: 9,      // attack, defend, cast, enemy actions: 111 ms a frame at x1, 89 ms at the default x1.25
-  spriteIdleFps: 7,        // a looping idle (6-8 fps). No sprite idle loop ships today; idleFrameMs() is its clock
-  frameHoldMinMs: 75,      // fastest a frame may go at any speed: 13.3 fps (was 40 ms = 25 fps at high speed)
-  frameHoldMaxMs: 160,     // slowest: 6.3 fps at the lowest Combat speed
-  reaverRunHoldShare: 0.6, // the 60-step Reaver painting changes image 18 times; each change holds this share of the floor
-});
+// Waits that scale with the Animation pace setting, keyed by setting name.
+export const ANIM_SPEEDS = balance.animationPace.speeds;
+
+// Fixed combat waits and fractions that do not change with the setting.
+export const COMBAT_TIMING = balance.animationPace.timing;
 
 // The wait a timeline holds after a turn-banner beat. The banner's own display
 // time is set from this same value (ui/fx.js), so it is gone when the next beat starts.
