@@ -23,6 +23,7 @@ import {
 } from './cardModel.js';
 import { MatchingCustomLayers } from './artLayers.js';
 import { StudioText } from '../studioText.js';
+import { BuildCardFace } from './cardFaceBuild.js';
 
 const CARD_FACE_LEVEL = 'inspect';
 const CARD_SHAPE_PROPS = cardShapeCssProperties();
@@ -134,32 +135,13 @@ function cardFaceErrorHtml(def, error)
         + `<div class="${MUTED_CLASS}">${detail}</div></div>`;
 }
 
-// The card under its live id (so edits reach the face), projected the way the game projects it.
-// It reads the card's own numbers, the same ones the amount box shows.
 function renderCardFace(
     def,
     liveId,
     container,
 )
 {
-    const liveDef = studioCardOverrides.get(liveId) || def;
-    const definition = liveId === def.id
-        ? liveDef
-        : ProjectEditedCard(liveDef);
-    const faceOptions = {
-        inspection: false,
-        level: CARD_FACE_LEVEL,
-        definition,
-        rules: CardOwnRulesFor(def),
-        showArt: true,
-    };
-    const face = renderCard(
-        studioRegistries,
-        {
-            cardId: liveId,
-        },
-        faceOptions,
-    );
+    const face = BuildCardFace(def, liveId);
     if (!face)
     {
         return;
