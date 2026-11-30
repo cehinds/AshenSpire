@@ -2,47 +2,40 @@
 // stale entry hides nothing and no mechanic test sits under another reason unstated.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DISABLED_LIST_PATHS, DisabledEntryName } from './run-node-lanes.mjs';
+import {
+    DISABLED_LIST_PATHS,
+    DisabledEntryName,
+    EscapeRegex,
+    NamesWholeFile,
+} from './run-node-lanes.mjs';
+import { ReadRepoJson, ReadTestFixture } from './helpers/test-fixture.mjs';
+
+const FIXTURE_NAME = 'disabled-lists.json';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const DISABLED_DIR = 'tests/disabled';
-const LIST_SUFFIX = '.json';
-const REGISTRY_PATH = 'tests/registry.json';
-const KINDS_PATH = 'tests/fixtures/disabled-entry-kinds.json';
-const BACKSLASH = '\\';
-const OWNER_PENDING_KIND = 'ownerPending';
-
-const readJson = path => JSON.parse(readFileSync(join(ROOT, path), 'utf8'));
-const registryFiles = readJson(REGISTRY_PATH).files;
-const allowedKinds = new Set(Object.keys(readJson(KINDS_PATH).kinds));
-const listPaths = readdirSync(join(ROOT, DISABLED_DIR))
-    .filter(name => name.endsWith(LIST_SUFFIX))
-    .map(name => `${DISABLED_DIR}/${name}`)
+const settings = ReadTestFixture(FIXTURE_NAME);
+const registryFiles = ReadRepoJson(settings.registryPath).files;
+const allowedKinds = new Set(Object.keys(ReadRepoJson(settings.kindsPath).kinds));
+const templateSlot = new RegExp(settings.templateSlot, settings.templateSlotFlags);
+const listPaths = readdirSync(join(ROOT, settings.disabledDir))
+    .filter(name => name.endsWith(settings.listSuffix))
+    .map(name => `${settings.disabledDir}/${name}`)
     .sort();
-
-const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
-const TEMPLATE_SLOT = /\\\$\\\{[^}]*\\\}/g;
-const ANY_TEXT = '.+';
 
 // A registry name keeps a template literal's ${...} slots, so each slot matches any text.
 function registryPattern(registryName)
 {
-    const escaped = registryName.replace(REGEX_SPECIAL, '\\$&');
-    return new RegExp(`^${escaped.replace(TEMPLATE_SLOT, ANY_TEXT)}$`);
+    const escaped = EscapeRegex(registryName);
+    return new RegExp(`^${escaped.replace(templateSlot, settings.anyText)}$`);
 }
 
 function isRegisteredTest(file, name)
 {
     const names = Object.keys(registryFiles[file]?.tests || {});
     return names.some(registryName => registryPattern(registryName).test(name));
-}
-
-function namesWholeFile(name, file)
-{
-    return name.split(BACKSLASH).join('/') === file;
 }
 
 function entryProblems(file, entry)
@@ -53,11 +46,11 @@ function entryProblems(file, entry)
     {
         problems.push(`${file} :: ${name} has no allowed kind`);
     }
-    if (entry.kind === OWNER_PENDING_KIND && !entry.reason)
+    if (entry.kind === settings.ownReasonKind && !entry.reason)
     {
         problems.push(`${file} :: ${name} is owner-pending without its own reason`);
     }
-    if (!namesWholeFile(name, file) && !isRegisteredTest(file, name))
+    if (!NamesWholeFile(name, file) && !isRegisteredTest(file, name))
     {
         problems.push(`${file} :: ${name} is not a test of the file`);
     }
@@ -67,7 +60,7 @@ function entryProblems(file, entry)
 function listProblems(path)
 {
     const problems = [];
-    for (const [file, entries] of Object.entries(readJson(path).tests || {}))
+    for (const [file, entries] of Object.entries(ReadRepoJson(path).tests || {}))
     {
         if (!existsSync(join(ROOT, file)))
         {

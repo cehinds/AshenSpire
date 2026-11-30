@@ -1,31 +1,27 @@
 // Fixture rules for the mech-b mechanic tests: each sets the factor it tests (shipped reads 1).
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { ApplyFactors, FIX_CORE_SECTION, STANCES_SECTION } from './mech-factors.mjs';
 
-const FACTORS_PATH = fileURLToPath(new URL('./mech-b-factors.json', import.meta.url));
 const STANCES_MODULE = 'stances';
+const IDLE_WEAKNESS = 'idleWeakness';
+const SAME_STANCE = 'sameStance';
+const STANCE_ADVANTAGE = 'stanceAdvantage';
+const DEFENSE_MITIGATION = 'defenseMitigation';
 
-export const MechBFactors = Object.freeze(JSON.parse(readFileSync(FACTORS_PATH, 'utf8')));
+function stanceGroup(name)
+{
+    return ApplyFactors({}, STANCES_SECTION, [name]);
+}
 
 /** Gives an Idle target (no stance) its x1.25 weakness to every hit. */
 export function WithIdleWeakness(rules)
 {
-    const neutral = rules.stanceBenefits.neutral;
-    rules.stanceBenefits.neutral = {
-        ...neutral,
-        damageTakenMultiplier: MechBFactors.idleDamageTakenMultiplier,
-    };
-    return rules;
+    return ApplyFactors(rules, FIX_CORE_SECTION, [IDLE_WEAKNESS]);
 }
 
 /** Gives a move played in the stance its actor already holds its x1.25 effectiveness. */
 export function WithSameStanceBonus(rules)
 {
-    rules.stance = {
-        ...rules.stance,
-        effectivenessMultiplier: MechBFactors.sameStanceEffectivenessMultiplier,
-    };
-    return rules;
+    return ApplyFactors(rules, FIX_CORE_SECTION, [SAME_STANCE]);
 }
 
 /** Copies the combat's game profile with `overrides` merged into its stances module. */
@@ -49,15 +45,13 @@ export function WithStanceModule(combat, overrides)
 /** Gives a winning offensive stance its x1.25 advantage. */
 export function WithStanceAdvantage(combat)
 {
-    return WithStanceModule(combat, {
-        advantageMultiplier: MechBFactors.stanceAdvantageMultiplier,
-    });
+    return WithStanceModule(combat, stanceGroup(STANCE_ADVANTAGE));
 }
 
 /** Lets a winning defensive stance take 25% off the hit it beats. */
 export function WithDefenseMitigation(combat)
 {
-    return WithStanceModule(combat, { defenseMitigation: MechBFactors.defenseMitigation });
+    return WithStanceModule(combat, stanceGroup(DEFENSE_MITIGATION));
 }
 
 /** The worked Counter hit: the attacker's held-stance bonus, less the Counter's 25%. */

@@ -275,10 +275,19 @@ const REASON_SEPARATOR = '; ';
 const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
 const SKIP_PATTERN_FLAG = '--test-skip-pattern=';
 const BACKSLASH = '\\';
+const PATH_SEPARATOR = '/';
+const TEXT_ENCODING = 'utf8';
 
-function escapeRegex(text)
+/** `text` with every regular-expression special character escaped. */
+export function EscapeRegex(text)
 {
     return text.replace(REGEX_SPECIAL, '\\$&');
+}
+
+/** A disabled entry names its whole file when the name is the file's own path. */
+export function NamesWholeFile(name, file)
+{
+    return name.split(BACKSLASH).join(PATH_SEPARATOR) === file;
 }
 
 /** An entry names its test as a plain string or as { name, kind }. */
@@ -305,8 +314,7 @@ function addDisabledList(list, disabled)
         {
             const name = DisabledEntryName(entry);
             addDisabledReason(entry.reason, disabled);
-            const namesFile = name.split(BACKSLASH).join('/') === file;
-            if (namesFile)
+            if (NamesWholeFile(name, file))
             {
                 disabled.files.add(file);
                 continue;
@@ -326,7 +334,7 @@ export function LoadDisabledTests(root)
         const path = join(root, listPath);
         if (existsSync(path))
         {
-            addDisabledList(JSON.parse(readFileSync(path, 'utf8')), disabled);
+            addDisabledList(JSON.parse(readFileSync(path, TEXT_ENCODING)), disabled);
         }
     }
     return {
@@ -339,5 +347,5 @@ export function LoadDisabledTests(root)
 /** node --test arguments that skip each listed test name exactly. */
 export function DisabledSkipArgs(disabled)
 {
-    return disabled.names.map((name) => `${SKIP_PATTERN_FLAG}^${escapeRegex(name)}$`);
+    return disabled.names.map((name) => `${SKIP_PATTERN_FLAG}^${EscapeRegex(name)}$`);
 }
