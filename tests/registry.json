@@ -19904,7 +19904,8 @@
         "2b: a Prepared-tagged row counts as the Prepared stance for spell costs": true,
         "2b: playback copies the stance tag and clears it on null": true,
         "2b: gear stance conditions read the Counter tag (end@stance:counter)": true,
-        "2b: the weapon-Poise preview reads the Counter tag like the receipt": true
+        "2b: the weapon-Poise preview reads the Counter tag like the receipt": true,
+        "2b: the Counter forecast stands in the row the Counter play enters": true
       }
     },
     "tests/simple-combat-stance-triangle.test.mjs": {

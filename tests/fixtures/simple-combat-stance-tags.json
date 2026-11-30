@@ -196,5 +196,13 @@
     "poise": 50,
     "base": 10,
     "instanceId": "preview-smash"
+  },
+  "counterForecastCase": {
+    "$note": "The Counter forecast stands the defender in the row the play enters: its triangle stance and its tag.",
+    "legacyRow": {
+      "maneuver": "counter",
+      "camp": "physical",
+      "range": "melee"
+    }
   }
 }

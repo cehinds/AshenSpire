@@ -10,6 +10,7 @@ import { HoldsManeuver } from '../src/model/stanceTriangle.js';
 import { configuredStance } from '../src/model/profileStance.js';
 import { dispatch, previewCard } from '../src/engine/combat.js';
 import { BreakStanceOnHit } from '../src/engine/combatMatchups.js';
+import { TriangleCounterRow } from '../src/engine/combatCounterPreview.js';
 import { stanceRatingBonus } from '../src/model/stanceRules.js';
 import { inPreparedStance } from '../src/model/focusMana.js';
 import { GearConditionState } from '../src/model/gearEffects.js';
@@ -336,4 +337,17 @@ test('2b: the weapon-Poise preview reads the Counter tag like the receipt', () =
   };
   const receipt = profileDamageReceipt(fight, fight.player, target, probe.base, smash);
   assert.equal(view.weaponPoise, receipt.weaponPoiseDamage, probe.$note);
+});
+
+test('2b: the Counter forecast stands in the row the Counter play enters', () =>
+{
+  const probe = PROBE.counterForecastCase;
+  const fight = fightFor();
+  const counter = card(fight, PROBE.counterPick);
+  const forecast = TriangleCounterRow(fight, counter, probe.legacyRow);
+  const live = unitAfter(fight, PROBE.counterPick).combatStance;
+  assert.equal(forecast.maneuver, live.maneuver, probe.$note);
+  assert.equal(forecast.tag, live.tag, probe.$note);
+  const old = fightFor(PROBE.maneuversOverride);
+  assert.deepEqual(TriangleCounterRow(old, counter, probe.legacyRow), probe.legacyRow);
 });
