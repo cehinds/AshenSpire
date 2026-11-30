@@ -48,8 +48,8 @@
         },
         {
           "kind": "visible",
-          "label": "File > Export project",
-          "selector": "#menu-project-export"
+          "label": "File > Import / export",
+          "selector": "#menu-import-export"
         },
         {
           "kind": "consoleErrors",
@@ -349,6 +349,164 @@
           "kind": "count",
           "label": "The copy is empty",
           "selector": ".studio-card-tile[data-card-id^=\"core.\"]",
+          "max": 0
+        }
+      ]
+    },
+    {
+      "name": "deck menu has the deck commands",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-deck"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Deck > New deck",
+          "selector": "#menu-deck-new"
+        },
+        {
+          "kind": "visible",
+          "label": "Deck > Open deck",
+          "selector": "#menu-deck-open"
+        },
+        {
+          "kind": "visible",
+          "label": "Deck > Save deck",
+          "selector": "#menu-deck-save"
+        },
+        {
+          "kind": "visible",
+          "label": "Deck > Save deck as",
+          "selector": "#menu-deck-save-as"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The old New deck from selected cards entry is still in File",
+          "selector": "#menu-new-deck-selection",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "name": "new deck modal offers three sources",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-deck"
+        },
+        {
+          "click": "#menu-deck-new"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Blank, from selected cards and copy are offered",
+          "selector": "dialog.project-dialog[open] input[name=source]",
+          "eq": 3
+        },
+        {
+          "kind": "count",
+          "label": "From selected cards is disabled with nothing selected",
+          "selector": "dialog.project-dialog[open] input[name=source][value=selection]:disabled",
+          "eq": 1
+        },
+        {
+          "kind": "within",
+          "label": "The Load dialog fits the screen",
+          "selector": "dialog.project-dialog[open]",
+          "container": "body"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The modal is missing its Create button",
+          "selector": "dialog.project-dialog[open] button[value=create]",
+          "max": 0
+        }
+      ]
+    },
+    {
+      "name": "import export modal lists the configs",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-file"
+        },
+        {
+          "click": "#menu-import-export"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "One row per config",
+          "selector": "dialog.project-dialog[open] .import-export-row",
+          "eq": 5
+        },
+        {
+          "kind": "within",
+          "label": "The Load dialog fits the screen",
+          "selector": "dialog.project-dialog[open]",
+          "container": "body"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The dialog is empty",
+          "selector": "dialog.project-dialog[open] .import-export-row",
           "max": 0
         }
       ]

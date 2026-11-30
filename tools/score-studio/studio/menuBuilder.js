@@ -21,6 +21,8 @@ import { Toast } from './toast.js';
 import { InitDesktopPanel } from '../desktopPanel.js';
 
 const GROUP_LABEL_CLASS = 'studio-menu-group-label';
+const SEPARATOR_CLASS = 'studio-menu-separator';
+const SEPARATOR_ROLE = 'separator';
 const MOVED_BUTTON_CLASSES = Object.freeze([
     's-btn-primary',
     's-btn-icon',
@@ -96,7 +98,7 @@ const MenuActions = Object.freeze({
         SaveStudioFiles();
     },
     selection: entry => StudioUi.cardSelectionUi?.[entry.method](),
-    projectUi: entry => StudioUi.projectUi?.[entry.method](),
+    studioUi: entry => StudioUi[entry.ui]?.[entry.method](),
     clickEach: entry =>
     {
         for (const id of entry.clickIds)
@@ -204,6 +206,14 @@ function moveLabelIntoMenu(panel, entry)
     });
 }
 
+function addSeparator(panel)
+{
+    const rule = document.createElement(ElementTag.div);
+    rule.className = SEPARATOR_CLASS;
+    rule.setAttribute(MenuMarkup.roleAttribute, SEPARATOR_ROLE);
+    panel.append(rule);
+}
+
 function addGroupLabel(panel, entry)
 {
     const heading = document.createElement(ElementTag.div);
@@ -247,6 +257,7 @@ const EntryBuilders = Object.freeze({
     move: moveIntoMenu,
     moveLabel: moveLabelIntoMenu,
     group: addGroupLabel,
+    separator: addSeparator,
     submenu: moveSubmenu,
     link: addLink,
 });

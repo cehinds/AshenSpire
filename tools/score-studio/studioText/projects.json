@@ -3,9 +3,9 @@
   "menu": {
     "$note": "File menu entries for projects.",
     "newProject": "New project…",
-    "loadProject": "Load project…",
+    "loadProject": "Open project…",
     "exportProject": "Export project",
-    "exportToGame": "Export project to the game files",
+    "exportToGame": "Export to game…",
     "saveProject": "Save project (Ctrl+S)",
     "saveProjectAs": "Save project as…"
   },
@@ -31,7 +31,7 @@
   },
   "loadDialog": {
     "$note": "The Load project dialog and its rows.",
-    "heading": "Load project",
+    "heading": "Open project",
     "importButton": "Import project file…",
     "empty": "No projects yet.",
     "current": "current",

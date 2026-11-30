@@ -8,22 +8,24 @@
   },
   "menus": [
     {
-      "$note": "File: save, new card and deck, subclass catalogs, Studio bundles, names, scoring settings and Advanced.",
+      "$note": "File: the project commands, Import / export, New card and Advanced settings. Deck commands are in the Deck menu; the config import and export controls moved into the Import / export dialog (importExportUi.json).",
       "panelId": "studio-file-menu",
       "entries": [
         {
           "kind": "command",
           "id": "menu-project-new",
           "labelKey": "projects.menu.newProject",
-          "action": "projectUi",
-          "method": "OpenNew"
+          "action": "studioUi",
+          "method": "OpenNew",
+          "ui": "projectUi"
         },
         {
           "kind": "command",
           "id": "menu-project-load",
           "labelKey": "projects.menu.loadProject",
-          "action": "projectUi",
-          "method": "OpenLoad"
+          "action": "studioUi",
+          "method": "OpenLoad",
+          "ui": "projectUi"
         },
         {
           "kind": "command",
@@ -37,22 +39,31 @@
           "kind": "command",
           "id": "menu-project-save-as",
           "labelKey": "projects.menu.saveProjectAs",
-          "action": "projectUi",
-          "method": "OpenSaveAs"
+          "action": "studioUi",
+          "method": "OpenSaveAs",
+          "ui": "projectUi"
         },
         {
-          "kind": "command",
-          "id": "menu-project-export",
-          "labelKey": "projects.menu.exportProject",
-          "action": "projectUi",
-          "method": "ExportProject"
+          "kind": "separator"
         },
         {
           "kind": "command",
           "id": "menu-project-export-game",
           "labelKey": "projects.menu.exportToGame",
-          "action": "projectUi",
-          "method": "ExportToGame"
+          "action": "studioUi",
+          "method": "ExportToGame",
+          "ui": "projectUi"
+        },
+        {
+          "kind": "command",
+          "id": "menu-import-export",
+          "labelKey": "fileMenu.menu.importExport",
+          "action": "studioUi",
+          "ui": "importExportUi",
+          "method": "Open"
+        },
+        {
+          "kind": "separator"
         },
         {
           "kind": "move",
@@ -60,92 +71,7 @@
           "labelKey": "menus.fileMenu.newCard"
         },
         {
-          "kind": "command",
-          "id": "menu-new-deck-selection",
-          "labelKey": "menus.fileMenu.newDeckFromSelection",
-          "action": "selection",
-          "method": "createDeckFromSelection"
-        },
-        {
-          "kind": "group",
-          "labelKey": "menus.fileMenu.subclassCatalogs"
-        },
-        {
-          "kind": "command",
-          "id": "menu-import-catalog",
-          "labelKey": "menus.fileMenu.importCatalog",
-          "action": "clickEach",
-          "clickIds": [
-            "btn-subclass-lists",
-            "input-subclass-catalog"
-          ]
-        },
-        {
-          "kind": "command",
-          "id": "menu-export-catalog",
-          "labelKey": "menus.fileMenu.exportCatalogs",
-          "action": "clickThenFocus",
-          "clickId": "btn-subclass-lists",
-          "focusId": "btn-subclass-download"
-        },
-        {
-          "kind": "group",
-          "labelKey": "menus.fileMenu.studioBundles"
-        },
-        {
-          "kind": "move",
-          "id": "btn-decks-export-json",
-          "labelKey": "menus.fileMenu.downloadBundle"
-        },
-        {
-          "kind": "moveLabel",
-          "inputId": "input-decks-load-json"
-        },
-        {
-          "kind": "move",
-          "id": "btn-decks-save-repo",
-          "labelKey": "menus.fileMenu.saveBundleToRepo"
-        },
-        {
-          "kind": "group",
-          "labelKey": "menus.fileMenu.names"
-        },
-        {
-          "kind": "move",
-          "id": "btn-save-names",
-          "labelKey": "cardsTab.toolbar.saveNames"
-        },
-        {
-          "kind": "move",
-          "id": "btn-save-names-as",
-          "labelKey": "menus.fileMenu.saveNamesAs"
-        },
-        {
-          "kind": "moveLabel",
-          "inputId": "input-load-names"
-        },
-        {
-          "kind": "group",
-          "labelKey": "menus.fileMenu.scoringSettings"
-        },
-        {
-          "kind": "move",
-          "id": "btn-export-repo",
-          "labelKey": "menus.fileMenu.exportScoring"
-        },
-        {
-          "kind": "move",
-          "id": "btn-download-json",
-          "labelKey": "menus.fileMenu.downloadScoring"
-        },
-        {
-          "kind": "moveLabel",
-          "inputId": "input-upload-json"
-        },
-        {
-          "kind": "move",
-          "id": "btn-revert",
-          "labelKey": "menus.moreMenu.revert"
+          "kind": "separator"
         },
         {
           "kind": "submenu",
@@ -328,6 +254,44 @@
           "kind": "move",
           "id": "btn-expand-all",
           "labelKey": "menus.viewMenu.expandSections"
+        }
+      ]
+    },
+    {
+      "$note": "Deck: New deck (blank, from selected cards or a copy), Open deck, Save deck and Save deck as.",
+      "panelId": "studio-deck-menu",
+      "entries": [
+        {
+          "kind": "command",
+          "id": "menu-deck-new",
+          "labelKey": "fileMenu.menu.newDeck",
+          "action": "studioUi",
+          "ui": "deckFileUi",
+          "method": "OpenNew"
+        },
+        {
+          "kind": "command",
+          "id": "menu-deck-open",
+          "labelKey": "fileMenu.menu.openDeck",
+          "action": "studioUi",
+          "ui": "deckFileUi",
+          "method": "OpenOpen"
+        },
+        {
+          "kind": "command",
+          "id": "menu-deck-save",
+          "labelKey": "fileMenu.menu.saveDeck",
+          "action": "studioUi",
+          "ui": "deckFileUi",
+          "method": "SaveDeck"
+        },
+        {
+          "kind": "command",
+          "id": "menu-deck-save-as",
+          "labelKey": "fileMenu.menu.saveDeckAs",
+          "action": "studioUi",
+          "ui": "deckFileUi",
+          "method": "OpenSaveAs"
         }
       ]
     },

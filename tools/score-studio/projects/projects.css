@@ -47,3 +47,7 @@ body.studio-body .project-field input[type="text"] {
   padding: 0 8px;
   font: inherit;
 }
+body.studio-body .studio-menu-separator { border-top: 1px solid var(--st-border); margin: 4px 0; }
+body.studio-body .import-export-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 8px; }
+body.studio-body .import-export-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+body.studio-body .project-select { width: 100%; height: var(--studio-control-h); background: var(--st-surface-2); color: var(--st-text); border: 1px solid var(--st-border); border-radius: var(--studio-radius); padding: 0 8px; font: inherit; }

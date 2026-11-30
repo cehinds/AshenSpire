@@ -182,6 +182,7 @@ export function RefreshDirtyStatus()
     StudioUi.cardSaveButtonUi?.refresh();
     StudioUi.deckWorkspaceUi?.refreshSave();
     StudioUi.projectUi?.refresh();
+    StudioUi.deckFileUi?.refresh();
 }
 
 export function RestoreSnapshot(snapshotText)
