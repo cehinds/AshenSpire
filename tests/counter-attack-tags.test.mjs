@@ -1,6 +1,7 @@
 // Counter stacks behave like a tag the holder carries: counter.answerInAnyStance lets them answer in any stance,
 // counter.armFromTag lets a counter:<mode> tagged card arm them, counter.answerAttackTags picks the attacks they answer.
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
@@ -142,15 +143,30 @@ test('riposte then core.strike: answerInAnyStance lets the held stacks answer th
   assert.ok(stacksSpent(events), 'the answered hit spends a stack');
 });
 
-for (const rules of [{ answerInAnyStance: false }, {}])
+test('riposte then core.strike with answerInAnyStance false keeps the Counter-stance rule', () =>
 {
-  test(`riposte then core.strike under ${JSON.stringify(rules)} keeps the Counter-stance rule`, () =>
-  {
-    const { stacksBefore, events } = riposteThenStrike(rules);
-    assert.ok(stacksBefore > 0);
-    assert.ok(!triggered(events), 'no Counter outside the Counter stance');
-  });
-}
+  const { stacksBefore, events } = riposteThenStrike({ answerInAnyStance: false });
+  assert.ok(stacksBefore > 0);
+  assert.ok(!triggered(events), 'no Counter outside the Counter stance');
+});
+
+const NO_ATTACK_ANSWER = {
+  all: true,
+  except: ['maneuver:attack'],
+  only: [],
+};
+
+test('shipped config: riposte then core.strike answers the slash', () =>
+{
+  const { events } = riposteThenStrike({});
+  assert.ok(triggered(events));
+});
+
+test('shipped config: riposte then core.strike ignores an excluded attack tag', () =>
+{
+  const { events } = riposteThenStrike({ answerAttackTags: NO_ATTACK_ANSWER });
+  assert.ok(!triggered(events));
+});
 
 function taggedStrike(counterRules)
 {
@@ -180,13 +196,16 @@ test('armFromTag: a counter:melee tagged attack grants stacks and its Counter an
 
 test('without armFromTag a counter:melee tagged attack arms nothing', () =>
 {
-  const { stacks, events } = taggedStrike({ answerInAnyStance: true });
+  const { stacks, events } = taggedStrike({
+    answerInAnyStance: true,
+    armFromTag: false,
+  });
   assert.equal(stacks, 0);
   assert.ok(!triggered(events));
 });
 
 const attackTagCases = [
-  { rule: { all: true, except: ['maneuver:attack'], only: [] }, answers: false },
+  { rule: NO_ATTACK_ANSWER, answers: false },
   { rule: { all: false, except: [], only: ['maneuver:attack'] }, answers: true },
   { rule: { all: false, except: [], only: ['camp:spell'] }, answers: false },
   { rule: { all: true, except: [], only: [] }, answers: true },
@@ -211,12 +230,24 @@ const invalidCounterKeys = [
   { tagCounterCamps: { melee: 2 } },
 ];
 
-test('the shipped counter keys validate and keep the current rule', () =>
+const COUNTER_TAG_KEYS = [
+  'answerInAnyStance',
+  'armFromTag',
+  'answerAttackTags',
+  'tagCounterCamps',
+];
+const authoredCounter = JSON.parse(readFileSync(
+  new URL('../content/source/fixCoreMechanics.json', import.meta.url),
+  'utf8',
+)).counter;
+
+test('the shipped counter keys validate and match the authored JSON', () =>
 {
   assert.doesNotThrow(() => validateFixCoreRules(shipped));
-  assert.equal(shipped.counter.answerInAnyStance, false);
-  assert.equal(shipped.counter.armFromTag, false);
-  assert.deepEqual(shipped.counter.answerAttackTags, { all: true, except: [], only: [] });
+  for (const key of COUNTER_TAG_KEYS)
+  {
+    assert.deepEqual(shipped.counter[key], authoredCounter[key], key);
+  }
 });
 
 for (const bad of invalidCounterKeys)
