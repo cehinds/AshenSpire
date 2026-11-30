@@ -22,7 +22,8 @@
       "branch": "release"
     }
   ],
-  "defaultChannel": "release",
+  "defaultChannel": "dev",
+  "$note_defaultChannel": "Channel of a fresh settings file; must be one tools/pages-studio.json installer.channels publishes.",
   "releaseTagPrefix": "studio-",
   "assets": {
     "manifest": "studio-manifest.json",
