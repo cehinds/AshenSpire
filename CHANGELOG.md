@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Game changes go through Score Studio** ([#3141](https://github.com/cehinds/AshenSpire/pull/3141), `0.7.5.333`). New team skills make every card and rule change in Score Studio, and extend Studio when it cannot.
+- **Game changes go through Score Studio** ([#3141](https://github.com/cehinds/AshenSpire/pull/3141), `0.7.5.335`). New team skills make every card and rule change in Score Studio, and extend Studio when it cannot.
+- **Control and build-up statuses get feature files** ([#3152](https://github.com/cehinds/AshenSpire/pull/3152), `0.7.5.335`). Shock, Chill, Freeze, Silenced, Knockback, Bleed, Frost, Insanity and their Resist statuses each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
 
 ## 2026-11-29
 

@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Chill",
-  "description": "Each stack: -5% damage dealt. Every 3 stacks, its next turn starts with 1 less Stamina. One stack wears off each turn.",
+  "description": "Chill lowers the damage its holder deals, takes Stamina at the start of its turn for every few stacks, and fades by the shared decay.",
   "attaches": [
     "status"
   ],
@@ -21,6 +21,8 @@
   "portability": "legacy",
   "legacy": {
     "file": "src/engine/elementIdentity.js",
-    "symbol": "ElementReceiptStages"
-  }
+    "symbol": "ElementTurnStart"
+  },
+  "feature": "chill",
+  "source": "content/source/features/control/chill.json"
 }
