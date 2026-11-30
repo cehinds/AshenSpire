@@ -23,7 +23,7 @@ import {
   WalksDirectory,
 } from './helpers/test-registry.mjs';
 import { LoadRegistry } from './helpers/test-registry-file.mjs';
-import { parseRunNodeOptions, discoveryShardFiles, discoverySpeedFiles, SLOW_DISCOVERED, ISOLATED_TIMING_DISCOVERED, discoveryExecutionBatches, runDiscoveryBatches, selftestInGroup, shardSummaryCounts } from './run-node-lanes.mjs';
+import { parseRunNodeOptions, discoveryShardFiles, discoverySpeedFiles, SLOW_DISCOVERED, ISOLATED_TIMING_DISCOVERED, discoveryExecutionBatches, runDiscoveryBatches, selftestInGroup, shardSummaryCounts, LoadDisabledTests, DisabledSkipArgs } from './run-node-lanes.mjs';
 
 let options;
 try {
@@ -108,7 +108,9 @@ if (DISCOVER) {
   walk(root);
   found.sort();
   const stale = [...NOT_SPAWNED.keys()].filter(file => !existsSync(join(root, file)));
-  const eligible = found.filter(file => !NOT_SPAWNED.has(file));
+  const disabled = LoadDisabledTests(root);
+  const eligible = found.filter(file => !NOT_SPAWNED.has(file) && !disabled.files.has(file));
+  const disabledArgs = DisabledSkipArgs(disabled);
   const staleIsolated = [...ISOLATED_TIMING_DISCOVERED.keys()].filter(file => !eligible.includes(file));
   let files;
   try {
@@ -139,7 +141,7 @@ if (DISCOVER) {
   const result = batches.length ? runDiscoveryBatches(batches, { timeoutMs: SHARD_LIMIT_MS, runBatch: (batch, remaining) => {
     if (batch.length === 1 && ISOLATED_TIMING_DISCOVERED.has(batch[0])) console.log(`run-node: isolated timing batch ${batch[0]}`);
     const skipArgs = plan.skipArgs.get(batch) ?? [];
-    return spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...workerArgs, ...skipArgs, ...batch], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, timeout: remaining });
+    return spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...workerArgs, ...skipArgs, ...disabledArgs, ...batch], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, timeout: remaining });
   } }) : { results: [], out: '', timedOut: false, ok: true };
   if (result.timedOut)
   {
@@ -171,6 +173,7 @@ if (DISCOVER) {
     })
     : '0 files run';
   console.log(`${ok ? 'PASS' : 'FAIL'}  every discovered test file passes — ${counts}` +
+    ` (skipped: ${disabled.files.size} files and ${disabled.names.length} tests, ${disabled.reason})` +
     ` (${NOT_SPAWNED.size} run elsewhere, each with its reason in tests/registry.json`
       + ' runner.lanes.elsewhere)' +
     (plan.switchedOff.length ? ` (${plan.switchedOff.length} files switched off in tests/registry.json)` : '') +

@@ -21,7 +21,10 @@ import {
     WireInfoButtons,
 } from './featureText.js';
 import { RenderAddFeatureOptions } from './addFeatureList.js';
-import { StartSandboxCombat } from './sandbox.js';
+import {
+    ClearSandboxDeck,
+    StartSandboxCombat,
+} from './sandbox.js';
 import { ById, KeyName } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
 import {
@@ -307,9 +310,17 @@ function applyOverride()
     });
 }
 
+/** Opens the Sandbox and plays the Studio deck, unsaved edits included. */
+export function TestDeckInSandbox(deckId)
+{
+    document.querySelector(SANDBOX_TAB_SELECTOR).click();
+    StartSandboxCombat({ deckId });
+}
+
 function sendToSandbox()
 {
     document.querySelector(SANDBOX_TAB_SELECTOR).click();
+    ClearSandboxDeck();
     StartSandboxCombat();
 }
 

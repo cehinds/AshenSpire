@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { LoadFeatureCatalog, ReadComposedSource } from '../../tools/lib/featureSources.mjs';
 import { ProjectFeatureParts } from '../../src/model/features/featureCatalog.js';
 import { RuleSentences } from '../../src/model/features/ruleText.js';
+import { RunnerPart } from '../../src/model/features/featureRunner.js';
 import { ResolveSections } from '../../tools/score-studio/contentEditor/contentConfig.js';
 import { EDITOR_CONFIG } from './content-editor-config.mjs';
 
@@ -85,9 +86,15 @@ export function AssertRowsFilled(family)
         const row = ComposedRow(feature.statusId);
         assert.ok(row, feature.id);
         assert.doesNotMatch(JSON.stringify(row), UNFILLED_TOKEN, feature.id);
+        const part = RunnerPart(
+            feature,
+            checks.statusPart,
+            feature.parts[checks.statusPart],
+            catalog,
+        );
         assert.deepEqual(row, {
             id: feature.statusId,
-            ...feature.parts[checks.statusPart],
+            ...part,
         });
     }
 }

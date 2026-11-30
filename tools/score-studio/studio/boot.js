@@ -1,6 +1,11 @@
 // Boots Score Studio: loads the manifest's modules, the card pool and items, builds the menus,
 // wires every module in manifest order, starts the tool UIs, then loads saved work and the draft.
 import bootTable from './boot.json' with { type: 'json' };
+import {
+    ClearBootReloads,
+    IsModuleDownloadFailure,
+    ReloadAfterLoadFailure,
+} from '../bootReload.js';
 import { state, StudioUi } from './studioState.js';
 import {
     BuildCardList,
@@ -19,6 +24,7 @@ import { RefreshDirtyStatus } from './history.js';
 import { LoadStoredNameSets } from './nameSetsUi.js';
 import {
     RevealActiveTile,
+    RestoreCardViewState,
     SaveWorkingContext,
     SelectStudioCard,
     SelectStudioItem,
@@ -29,7 +35,6 @@ import { PopulateRebalanceStatusOptions } from './rebalancePreview.js';
 import { InitSandboxEnemies } from './sandbox.js';
 import {
     LoadFromRepo,
-    WEIGHTS_REPO_BUTTON_IDS,
 } from './scoringPersistence.js';
 import { BuildStudioMenubar } from './menuBuilder.js';
 import { CheckCardArt } from './artBanner.js';
@@ -48,6 +53,7 @@ import {
 } from '../workingContext.js';
 import { buildItemRoster } from '../itemStudio.js';
 import { DefaultNameSet } from '../nameSets.js';
+import { InitProjects } from '../projects/projectPage.js';
 import { StudioText } from '../studioText.js';
 import { contentBundle } from '../../../src/content/index.js';
 import { MeasurePoolShape } from '../../../src/model/cardPoolPlan.js';
@@ -128,10 +134,7 @@ function applyWebMode()
     {
         return;
     }
-    const hiddenIds = [
-        ...bootTable.webMode.hiddenButtonIds,
-        ...WEIGHTS_REPO_BUTTON_IDS,
-    ];
+    const hiddenIds = bootTable.gameWriteButtonIds;
     for (const id of hiddenIds)
     {
         document.getElementById(id)?.classList.add(HIDDEN_CLASS);
@@ -162,6 +165,11 @@ function restoreWorkingContext()
         gallery,
         cardId,
         itemKey,
+        deckId,
+        deckSearch,
+        deckCardId,
+        cardSearch,
+        cardFilters,
     } = ResolveWorkingContext(
         saved,
         state,
@@ -169,6 +177,15 @@ function restoreWorkingContext()
     );
     SelectStudioItem(itemKey);
     SelectStudioCard(cardId);
+    RestoreCardViewState({
+        cardSearch,
+        cardFilters,
+    });
+    StudioUi.deckListPanelUi?.restore({
+        deckId,
+        search: deckSearch,
+        expandedCardId: deckCardId,
+    });
     if (gallery !== StudioUi.activeGallery)
     {
         ShowGallery(gallery);
@@ -177,6 +194,7 @@ function restoreWorkingContext()
     {
         RevealActiveTile(gallery);
     }
+    StudioUi.deckWorkspaceUi?.refresh();
     StudioUi.workingContextReady = true;
     SaveWorkingContext();
 }
@@ -188,6 +206,7 @@ async function loadSavedWork()
     measureCorePool();
     await StudioUi.studioSaveUi.loadSavedFiles();
     const restoredDraft = await RestoreDraft();
+    StudioUi.draftRestored = restoredDraft;
     if (!restoredDraft)
     {
         StudioUi.studioSaveUi.applySavedFiles({ draftApplies: false });
@@ -195,6 +214,7 @@ async function loadSavedWork()
         RefreshDirtyStatus();
     }
     restoreWorkingContext();
+    await InitProjects();
 }
 
 async function boot()
@@ -240,6 +260,16 @@ function showBootFailure(error)
     }
 }
 
+// A module that did not download is retried by reloading; any other error is shown.
+function reloadOrShowFailure(error)
+{
+    if (IsModuleDownloadFailure(error) && ReloadAfterLoadFailure())
+    {
+        return;
+    }
+    showBootFailure(error);
+}
+
 /** Boots the studio, checks the card art afterwards, and shows a failure in the galleries. */
 export function BootStudio()
 {
@@ -251,5 +281,6 @@ export function BootStudio()
                 return CheckCardArt();
             }
         })
-        .catch(showBootFailure);
+        .then(ClearBootReloads)
+        .catch(reloadOrShowFailure);
 }

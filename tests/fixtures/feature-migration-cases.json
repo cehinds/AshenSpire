@@ -1,5 +1,5 @@
 {
-  "$note": "Cases for tests/save-feature-migrations.test.mjs: a Ward version 2 with one step, the ops on saved fighters and on the saved fight, a step that makes a malformed saved fighter valid, and broken step lists with the problems they raise.",
+  "$note": "Cases for tests/save-feature-migrations.test.mjs: a Ward test step (stepped from 1, or laid on top of the shipped Ward as its next version), a Ward with nothing raised, the ops on saved fighters and on the saved fight, a step that makes a malformed saved fighter valid, and broken step lists with the problems they raise.",
   "featureId": "ward",
   "fight": {
     "profileId": "core",
@@ -33,6 +33,10 @@
         ]
       }
     ]
+  },
+  "wardVersionOne": {
+    "modelVersion": 1,
+    "migrations": []
   },
   "plantedJunk": 7,
   "savedStacks": 3,
@@ -431,43 +435,28 @@
       ]
     }
   ],
-  "wardRoutingStep": {
-    "modelVersion": 2,
-    "migrations": [
-      {
-        "from": 1,
-        "to": 2,
-        "scope": "fight",
-        "ops": [
-          {
-            "op": "addField",
-            "path": "fixCoreRules.ward",
-            "default": {
-              "enabled": true,
-              "hpPerStack": 5,
-              "routing": "hpBuffer"
-            }
-          },
-          {
-            "op": "mapValue",
-            "path": "fixCoreRules.ward.routing",
-            "map": {
-              "blockFirst": "hpBuffer"
-            }
-          },
-          {
-            "op": "addField",
-            "path": "fixCoreRules.ward.routing",
-            "default": "hpBuffer"
-          }
-        ]
-      }
-    ]
-  },
   "oldRouting": "blockFirst",
   "newRouting": "hpBuffer",
   "fighterScope": "fighter",
   "routingCases": [
+    {
+      "name": "a genuine blockFirst parent row with no hpPerStack",
+      "ward": {
+        "enabled": false,
+        "poisePerStack": 5,
+        "routing": "blockFirst",
+        "decayPerTurn": 1,
+        "breaksAtZeroPoise": true
+      },
+      "after": {
+        "enabled": false,
+        "poisePerStack": 5,
+        "routing": "hpBuffer",
+        "decayPerTurn": 1,
+        "breaksAtZeroPoise": true,
+        "hpPerStack": 5
+      }
+    },
     {
       "name": "a fight with no ward object",
       "ward": null,
@@ -523,21 +512,14 @@
     }
   ],
   "shapeFixStep": {
-    "$note": "A step that makes a saved fighter the run shape check would refuse valid again.",
-    "modelVersion": 2,
-    "migrations": [
+    "$note": "A step, laid on top of the shipped Ward as its next version, that makes a saved fighter the run shape check would refuse valid again.",
+    "ops": [
       {
-        "from": 1,
-        "to": 2,
-        "ops": [
-          {
-            "op": "mapValue",
-            "path": "reactionsEnabled",
-            "map": {
-              "on": true
-            }
-          }
-        ]
+        "op": "mapValue",
+        "path": "reactionsEnabled",
+        "map": {
+          "on": true
+        }
       }
     ]
   },

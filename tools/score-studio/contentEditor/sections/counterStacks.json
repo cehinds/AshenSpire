@@ -1,0 +1,118 @@
+{
+  "id": "counterStacks",
+  "label": "Counter stacks",
+  "file": "content/source/fixCoreMechanics.json",
+  "entries": [
+    {
+      "path": "counter",
+      "label": "Counter stacks"
+    }
+  ],
+  "fields": [
+    {
+      "path": "stacksByTag",
+      "label": "Stacks by counter type",
+      "type": "map",
+      "valueType": "number",
+      "keySuggest": {
+        "options": [
+          "counter:melee",
+          "counter:spell",
+          "counter:ranged"
+        ]
+      },
+      "hint": "Stacks one play grants for each counter type tag. A card listed under Stacks by card uses its own number."
+    },
+    {
+      "path": "stacksByCard",
+      "label": "Stacks by card",
+      "type": "map",
+      "valueType": "number",
+      "keySuggest": {
+        "section": "cards"
+      },
+      "hint": "Stacks one play of this card grants. It wins over its counter type."
+    },
+    {
+      "path": "stacksPerCard",
+      "label": "Stacks per card",
+      "type": "number",
+      "hint": "Stacks a Counter card grants when neither its card nor its counter type is listed."
+    },
+    {
+      "path": "stacksUpgradeBonus",
+      "label": "Upgrade bonus",
+      "type": "number",
+      "hint": "Extra stacks an upgraded card grants."
+    },
+    {
+      "path": "stacksMax",
+      "label": "Most stacks per play",
+      "type": "number",
+      "hint": "No single play grants more stacks than this."
+    },
+    {
+      "path": "returnPerStack",
+      "label": "Return per stack",
+      "type": "number",
+      "hint": "Share of the incoming hit each stack adds to a Counter's return."
+    },
+    {
+      "path": "consumePerHit",
+      "label": "Spent per hit",
+      "type": "number",
+      "hint": "Stacks a covered hit spends."
+    },
+    {
+      "path": "decayPerTurn",
+      "label": "Fade per turn",
+      "type": "number",
+      "hint": "Stacks lost at the start of the holder's turn."
+    },
+    {
+      "path": "answerInAnyStance",
+      "label": "Answer in any stance",
+      "type": "boolean",
+      "lineClass": "ce-label-wraps",
+      "default": false,
+      "hint": "While stacks are held, a Counter answers whatever stance you stand in."
+    },
+    {
+      "path": "armFromTag",
+      "label": "Counter tag arms any card",
+      "type": "boolean",
+      "lineClass": "ce-label-wraps",
+      "default": false,
+      "hint": "A card with a counter tag arms a Counter of that type and grants its stacks."
+    },
+    {
+      "path": "answerAttackTags",
+      "label": "Counters answer",
+      "type": "allExceptOnly",
+      "from": {
+        "file": "content/source/nodes.csv",
+        "whereIn": {
+          "parentId": [
+            "camp",
+            "maneuver",
+            "range",
+            "damageType",
+            "school",
+            "targeting",
+            "trait"
+          ],
+          "visibility": [
+            ""
+          ]
+        }
+      },
+      "groupBy": "parentId",
+      "groupSource": {
+        "file": "content/source/nodes.csv"
+      },
+      "labelKey": "label",
+      "hintKey": "blurb",
+      "hint": "Which incoming attack tags a Counter answers. All, then untick the ones it ignores; or untick All and tick only the ones it answers."
+    }
+  ]
+}

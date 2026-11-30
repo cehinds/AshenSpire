@@ -10,8 +10,11 @@ import {
 import { SyncAutoNames } from './naming.js';
 import draftConfig from './draft.json' with { type: 'json' };
 import { DomEvent } from './kit/dom.js';
+import { DraftScope } from './draftScope.js';
 
-export const DRAFT_STORAGE_KEY = draftConfig.storageName;
+const pagePath = globalThis.location?.pathname ?? '';
+const draftScope = DraftScope(pagePath, draftConfig.entryPath);
+export const DRAFT_STORAGE_KEY = `${draftConfig.storageName}${draftScope}`;
 const DRAFT_SAVE_DELAY_MS = 300;
 const HIDDEN_VISIBILITY = 'hidden';
 
@@ -33,8 +36,15 @@ function draftRecord()
         customDecks: state.customDecks,
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
+        weightSettings: state.weightSettings,
         studioSaveRevision: studioSaveUi?.revision() ?? null,
     };
+}
+
+/** The workspace as the draft stores it; a project keeps this as its snapshot. */
+export function DraftSnapshot()
+{
+    return draftRecord();
 }
 
 // A clean studio with nothing unsaved in the save files keeps no draft.

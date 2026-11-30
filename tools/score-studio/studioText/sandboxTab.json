@@ -41,5 +41,50 @@
     "ended": "Combat ended: {result}",
     "endedTurn": "Ended turn → Turn {turn}",
     "endTurnError": "End turn error: {message}"
+  },
+  "panels": {
+    "$note": "The player and enemy panels: headings, stat labels, Ward and Bonus tags and the status line.",
+    "player": "Player ({classId})",
+    "hp": "HP:",
+    "block": "Block:",
+    "poise": "Poise:",
+    "stamina": "SP:",
+    "mana": "MP:",
+    "ward": "+{ward} Ward",
+    "poiseBonus": "(+{bonus} Bonus)",
+    "statuses": "Statuses: {list}",
+    "statusEntry": "{name} {stacks}",
+    "statusSeparator": ", ",
+    "noStatuses": "None",
+    "defeated": "(DEFEATED)",
+    "noEnemies": "No enemies remaining.",
+    "statusNames": {
+      "$note": "Status names the panels show in place of their ids.",
+      "barrier": "Bonus Poise",
+      "ward": "Ward"
+    }
+  },
+  "hand": {
+    "$note": "A hand card's footer: the edited card's name and the play button with its SP and MP costs.",
+    "editedCard": "★ Edited Card",
+    "play": "Play",
+    "playCosts": "Play ({costs})",
+    "playFree": "Play (Free)",
+    "staminaCost": "{cost} SP",
+    "manaCost": "{cost} MP",
+    "costSeparator": " · "
+  },
+  "log": {
+    "$note": "The turn line and the combat log lines from starting a combat and playing cards.",
+    "turnInfo": "Turn {turn} · Phase: {phase} · Config: {config}",
+    "startedDeck": "Combat started: {classId} vs {enemy}. Playing the deck {deck}.",
+    "started": "Combat started: {classId} vs {enemy}. Injected \"{card}\" into opening hand.",
+    "noCard": "none",
+    "emptyDeck": "{deck} has no cards to play. Add cards, then Test deck again.",
+    "played": "Played {card}",
+    "playedAt": "Played {card} → {target}",
+    "playerTarget": "Player",
+    "cannotPlay": "Cannot play {card}: {error}",
+    "playError": "Play error: {message}"
   }
 }

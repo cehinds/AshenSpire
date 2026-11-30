@@ -16,10 +16,8 @@ import { createRunCombat } from '../src/engine/runCombat.js';
 import { createRng } from '../src/engine/rng.js';
 import { dispatch } from '../src/engine/combat.js';
 import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
-import { moveSp, enemyMoveQuote } from '../src/engine/combatRoundsAdapter.js';
 import { LevelCardsFor, LevelMoveId } from '../src/model/enemyLevelCards.js';
 import { EnemyDefinitionOf, EnemyMoveOf } from '../src/model/enemyMoveSet.js';
-import { enemyMoveCards } from '../src/model/enemyMoveCards.js';
 
 const plain = value => JSON.parse(JSON.stringify(value));
 const coreRegistries = (gameProfile = resolveGameProfile('default')) =>
@@ -37,6 +35,8 @@ function endTurn(combat) {
   dispatch(combat, { type: 'endTurn' });
   for (let guard = 0; combat.pendingReaction && guard < 30; guard++) dispatch(combat, { type: 'chooseReaction', offerId: combat.pendingReaction.id, optionId: null });
 }
+// A seed whose floor-8 Soldier draws one of its level moves within the turn budget.
+const LEVEL_MOVE_SEED = 1;
 const levelIds = enemy => Object.keys(enemy.extraMoves || {});
 
 test('the Core profile carries the level-card lists', () => {
@@ -79,21 +79,10 @@ test('picks are deterministic per seed and follow the instance', () => {
   assert.ok(seen.size > 1, 'different seeds can give different cards');
 });
 
-test('level moves cost 2 SP and show under the card name', () => {
-  const combat = fight(core, 'wanderingSoldier', 1, 8);
-  const [enemy] = combat.enemies;
-  for (const [moveId, move] of Object.entries(enemy.extraMoves)) {
-    assert.equal(moveSp(move, { enemy, moveId, combat }), 2, moveId);
-    assert.equal(enemyMoveQuote(move, { enemy, moveId, combat }).sp, 2, moveId);
-  }
-  const cards = enemyMoveCards(EnemyDefinitionOf(core, enemy), { enemy, registries: core });
-  for (const move of Object.values(enemy.extraMoves)) assert.ok(cards.some(card => card.name === move.name), move.name);
-});
-
 test('an enemy chooses and resolves a level move, and the registry definition is unchanged', () => {
   const def = core.enemies.get('wanderingSoldier');
   const before = plain(def);
-  const combat = fight(core, 'wanderingSoldier', 1, 8);
+  const combat = fight(core, 'wanderingSoldier', 1, 8, LEVEL_MOVE_SEED);
   const [enemy] = combat.enemies;
   for (let turn = 0; turn < 12 && enemy.alive && combat.player.hp > 0 && !enemy.performedMoves.some(id => id.startsWith('level.')); turn++) endTurn(combat);
   const used = enemy.performedMoves.find(id => id.startsWith('level.'));

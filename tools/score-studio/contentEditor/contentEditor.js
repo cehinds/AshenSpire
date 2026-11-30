@@ -9,6 +9,7 @@ import { ContentStore } from './contentStore.js';
 import { El, TextInput } from './dom.js';
 import { EditorToolbar } from './editorToolbar.js';
 import { CreateFieldRenderers } from './fieldRenderers.js';
+import { ExpandFileSections } from './fileSections.js';
 import { KitText } from './formKit/fieldChecks.js';
 import { FieldProblems } from './formKit/fieldProblems.js';
 import './formKit/featureLinkCheck.js';
@@ -72,7 +73,11 @@ class ContentEditor
         this.renderers = CreateFieldRenderers(this.ui);
         this.problems = new FieldProblems(() => this.current?.ShowProblems());
         const api = new ContentApi(config.api);
-        this.store = new ContentStore(api, this.ui.sizes.jsonIndent, () => this.ShowDirty());
+        this.store = new ContentStore(
+            api,
+            this.ui.sizes.jsonIndent,
+            () => this.ShowDirty(),
+        );
         this.toolbar = new EditorToolbar({
             ui: this.ui,
             sections: config.sections,
@@ -108,7 +113,11 @@ class ContentEditor
     {
         const classes = this.classes;
         const filter = (text) => this.current?.Filter(text);
-        this.search = TextInput('', filter, { className: classes.search });
+        this.search = TextInput(
+            '',
+            filter,
+            { className: classes.search },
+        );
         this.search.placeholder = this.text.search;
         const form = El('div', { className: classes.form });
         const whereUsed = new WhereUsedPanel({
@@ -133,11 +142,24 @@ class ContentEditor
             formRow,
         ];
         this.panes = {
-            list: El('div', { className: classes.list, attributes: { role: LISTBOX_ROLE } }),
+            list: El('div', {
+                className: classes.list,
+                attributes: {
+                    role: LISTBOX_ROLE,
+                },
+            }),
             newBar: El('div', { className: classes.newBar }),
             form,
-            scroller: El('div', { className: classes.formPane }, scrollerChildren),
-            suggestions: El('div', { attributes: { hidden: '' } }),
+            scroller: El(
+                'div',
+                { className: classes.formPane },
+                scrollerChildren,
+            ),
+            suggestions: El('div', {
+                attributes: {
+                    hidden: '',
+                },
+            }),
             latestLoad: new LatestLoad(),
             whereUsed,
         };
@@ -145,20 +167,32 @@ class ContentEditor
 
     Layout()
     {
-        const listPane = El('div', { className: this.classes.listPane }, [
-            this.search,
-            this.panes.newBar,
-            this.panes.list,
-        ]);
-        const body = El('div', { className: this.classes.body }, [
-            listPane,
-            this.panes.scroller,
-        ]);
-        return El('div', { className: this.classes.root }, [
-            this.toolbar.element,
-            body,
-            this.panes.suggestions,
-        ]);
+        const listPane = El(
+            'div',
+            { className: this.classes.listPane },
+            [
+                this.search,
+                this.panes.newBar,
+                this.panes.list,
+            ],
+        );
+        const body = El(
+            'div',
+            { className: this.classes.body },
+            [
+                listPane,
+                this.panes.scroller,
+            ],
+        );
+        return El(
+            'div',
+            { className: this.classes.root },
+            [
+                this.toolbar.element,
+                body,
+                this.panes.suggestions,
+            ],
+        );
     }
 
     SetStatus(text, isError = false)
@@ -183,7 +217,11 @@ class ContentEditor
         return paths.map((path) => ContentStore.ShortName(path)).join(this.text.listSeparator);
     }
 
-    FilesMessage(template, emptyText, paths)
+    FilesMessage(
+        template,
+        emptyText,
+        paths,
+    )
     {
         return paths.length
             ? FillTemplate(template, { files: this.ShortNames(paths) })
@@ -339,7 +377,11 @@ class ContentEditor
             this.SetStatus(refused.join(this.text.messageSeparator), true);
             return;
         }
-        this.SetStatus(this.FilesMessage(this.text.saved, this.text.nothingToSave, saved));
+        this.SetStatus(this.FilesMessage(
+            this.text.saved,
+            this.text.nothingToSave,
+            saved,
+        ));
         this.ScheduleReload();
         this.shipPanel.Refresh();
         await this.panes.whereUsed.Refresh();
@@ -353,7 +395,11 @@ class ContentEditor
             this.problems.ClearAll();
             await this.current.Open();
             const { reverted: template, nothingToRevert } = this.text;
-            this.SetStatus(this.FilesMessage(template, nothingToRevert, reverted));
+            this.SetStatus(this.FilesMessage(
+                template,
+                nothingToRevert,
+                reverted,
+            ));
         });
     }
 
@@ -392,6 +438,11 @@ export async function OpenContentEditor(panel)
     try
     {
         const config = await LoadContentConfig();
+        const listing = new ContentApi(config.api);
+        config.sections = await ExpandFileSections(
+            config.sections,
+            (folder) => listing.ListFolder(folder),
+        );
         loadStylesheet(new URL(config.ui.stylesheet, config.folderUrl).href);
         loadStylesheet(new URL(config.ship.stylesheet, config.folderUrl).href);
         panel.replaceChildren();

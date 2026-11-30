@@ -1,0 +1,231 @@
+{
+  "$note": "Phone run of acceptance.studio-counter-damage-save.json: the card editor opens through the narrow nav.",
+  "request": "I can't choose counter stacks for different card types and damage in tool doesn't match damage on card in tool, and no save button on a card I just edited. it jus auto saves",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "damage box matches the card face",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"custom.copy_mwx6hh79\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"custom.copy_mwx6hh79\"]"
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Arcane Bolt's gallery face prints its authored 9 damage",
+          "selector": ".studio-card-tile[data-card-id=\"custom.copy_mwx6hh79\"] .card",
+          "includes": "9 damage"
+        },
+        {
+          "kind": "text",
+          "label": "Arcane Bolt's editor preview prints 9 damage",
+          "selector": "#inspector-card-preview .card",
+          "includes": "9 damage"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The face still adds the reference hero's bonus (12 damage)",
+          "selector": ".studio-card-tile[data-card-id=\"custom.copy_mwx6hh79\"] .card",
+          "includes": "12 damage"
+        }
+      ]
+    },
+    {
+      "name": "an unedited card reads Saved",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.acidSplash\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.acidSplash\"]"
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The card editor has a Save button",
+          "selector": "#customization-card-save"
+        },
+        {
+          "kind": "text",
+          "label": "It reads Saved while the card matches the game",
+          "selector": "#customization-card-save",
+          "matches": "^Saved$"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The clean card is marked dirty",
+          "selector": "#customization-card-save.is-dirty",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "name": "an edited card shows Save",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.acidSplash\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.acidSplash\"]"
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "fill": {
+            "selector": "#edit-sp",
+            "text": "2"
+          }
+        },
+        {
+          "key": "Tab"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The edited card's button reads Save",
+          "selector": "#customization-card-save",
+          "matches": "^Save$"
+        },
+        {
+          "kind": "count",
+          "label": "The button is lit as unsaved",
+          "selector": "#customization-card-save.is-dirty:not([disabled])",
+          "eq": 1
+        },
+        {
+          "kind": "within",
+          "label": "The Save button stays inside the card fields",
+          "selector": "#customization-card-save",
+          "container": "#customization-entity"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The edited card still reads Saved",
+          "selector": "#customization-card-save",
+          "matches": "^Saved$"
+        }
+      ]
+    },
+    {
+      "name": "counter stacks per counter type",
+      "url": "/tools/score-studio/index.html",
+      "ready": "#menu-view",
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 2500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "counterStacks"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The Counter stacks section has a per counter type table",
+          "selector": ".ce-field-map",
+          "includes": "Stacks by counter type"
+        },
+        {
+          "kind": "count",
+          "label": "Melee, spell and ranged each have a row (key and value inputs)",
+          "selector": ".ce-rows[aria-label=\"Stacks by counter type\"] input",
+          "eq": 6
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The section fails to load",
+          "selector": "body",
+          "matches": "Could not (load|read) content/source/fixCoreMechanics"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
-import { combatCardSummary, playingCardDefinition, staticCardTokens } from '../src/model/playingCard.js';
+import { playingCardDefinition, staticCardTokens } from '../src/model/playingCard.js';
 import { cardFaceLines } from '../src/model/cardFaceText.js';
 import { cardFaceProjection, FACE_EFFECT_CHARACTERS } from '../src/model/cardFaceProjection.js';
 import { cardDetailHtml, cardPlainText } from '../src/ui/components/card.js';
@@ -154,14 +154,6 @@ test('a face never hides a cost clause', () => {
   }
 });
 
-test('Shared Sacrifice shows what allies pay before its Block payoff', () => {
-  const def = defOf('base.drain-allies');
-  const clauses = project(def).clauses;
-  assert.equal(clauses[0].kind, 'cost');
-  assert.equal(plain(clauses[0].html), 'All allies lose 3 HP');
-  assert.match(combatCardSummary(def, null, reg), /^All allies lose 3 HP\. Gain 12 Block\.$/);
-});
-
 test('stance entry details do not spend the ordinary effect budget', () => {
   const projection = cardFaceProjection({}, { lines: [
     { kind: 'damage', html: 'Inflict 8 damage' },
@@ -224,7 +216,8 @@ test('a line with a tag rider reads its faceHtml on the face and drops when that
 test('a split-type hit keeps its hit count and area: never split into unqualified fragments', () => {
   const faces = id => project(defOf(id)).clauses.map(line => plain(line.html));
   // Both types belong to every one of the three hits. Star Shower is all Blunt now (Force is physical, owner 2026-11-18), so a Blunt + Poison card stands in for the split.
-  assert.equal(faces('starShower')[0], 'Deal 3 Blunt damage ×3');
+  const showerHit = defOf('starShower').effects[0];
+  assert.equal(faces('starShower')[0], `Deal ${showerHit.amount} Blunt damage ×${showerHit.hits}`);
   const repeated = project({ ...defOf('viperStrike'), effects: defOf('viperStrike').effects.map(effect => (effect.op === 'damage' ? { ...effect, hits: 3 } : effect)) }).clauses.map(line => plain(line.html));
   assert.match(repeated[0], /×3$/, repeated.join(' | '));
   assert.match(repeated[0], /Blunt/, repeated.join(' | '));

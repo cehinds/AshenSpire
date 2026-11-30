@@ -15,6 +15,7 @@ const NO_FACE = '';
 export const DEFAULT_CARD_LIMIT_RULES = Object.freeze({
     maxEffects: CARD_LIMITS.maxEffects,
     maxDrawbacks: CARD_LIMITS.maxDrawbacks,
+    countKeywordsAsEffects: CARD_LIMITS.countKeywordsAsEffects === true,
     selfDebuffStatuses: CARD_LIMITS.selfDebuffStatuses,
     drawbackOps: DRAWBACK_OPS,
     drawbackKeywordTags: DRAWBACK_KEYWORD_TAGS,
@@ -133,8 +134,11 @@ export function CountCardParts(card, rules = DEFAULT_CARD_LIMIT_RULES)
         .filter(Boolean);
     const fromKeywords = listOf(card.keywords)
         .filter((keyword) => isDrawbackKeyword(keyword, rules));
+    const keywordEffects = rules.countKeywordsAsEffects === true
+        ? new Set(listOf(card.keywords)).size
+        : 0;
     return {
-        effects: effects.length,
+        effects: effects.length + keywordEffects,
         drawbacks: [
             ...fromEffects,
             ...fromKeywords,

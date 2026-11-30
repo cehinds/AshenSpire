@@ -308,6 +308,26 @@ class StudioSaveController
         return this.#lastSavedJson.get(name) === StableJson(data);
     }
 
+    // A file whose read() is measured against the last Save changes after a Save.
+    // This takes what it reads now as saved.
+    acceptCurrent(name)
+    {
+        const file = registeredFiles.get(name);
+        this.#lastSavedJson.set(name, currentJson(file));
+    }
+
+    /** True when any registered file differs from its last saved or loaded content. */
+    hasChangedFiles()
+    {
+        return this.#changedFiles().length > 0;
+    }
+
+    isFileChanged(name)
+    {
+        const file = registeredFiles.get(name);
+        return Boolean(file) && this.#lastSavedJson.get(name) !== currentJson(file);
+    }
+
     status()
     {
         if (!this.#isLocalServer)
@@ -437,11 +457,13 @@ class StudioSaveController
     }
 
     // submittedJson holds what the request sent; edits made while it was in flight stay Draft.
+    // It also becomes the loaded data, so loadedFile() reads what is on disk now.
     #markSaved(savedAt, submittedJson)
     {
         for (const [name, json] of submittedJson)
         {
             this.#lastSavedJson.set(name, json);
+            this.#loadedData.set(name, JSON.parse(json));
             this.#onDisk.set(name, true);
         }
         this.#lastSavedAt = savedAt ?? this.#lastSavedAt;

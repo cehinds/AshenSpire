@@ -61,6 +61,11 @@ import { balanceExposure } from './generated/balanceExposure.js';
 import { balanceArcaneExposure } from './generated/balanceArcaneExposure.js';
 import { balanceProgressionRelics } from './generated/balanceProgressionRelics.js';
 import { balanceCore } from './generated/balanceCore.js';
+import { balanceBlockBreakFace } from './generated/balanceBlockBreakFace.js';
+import { balanceStanceDefense } from './generated/balanceStanceDefense.js';
+import { balanceDesignChoices } from './generated/balanceDesignChoices.js';
+import { balanceStanceReading } from './generated/balanceStanceReading.js';
+import { balanceCounterReturn } from './generated/balanceCounterReturn.js';
 
 // The symbol key a sentence about a number sits under: `Object.keys`, JSON and structuredClone skip it,
 // so the engine still reads plain numbers. `Symbol.for`, so a second copy of this module shares it.
@@ -304,4 +309,9 @@ export const balance = {
   sigils: balanceSigils,
   equipment: balanceEquipment,
   progressionFeats: balanceProgressionFeats,
+  blockBreakFace: balanceBlockBreakFace,
+  stanceDefense: balanceStanceDefense,
+  designChoices: balanceDesignChoices,
+  stanceReading: balanceStanceReading,
+  counterReturn: balanceCounterReturn,
 };

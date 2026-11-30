@@ -1,0 +1,38 @@
+{
+  "$note": "Every card pool file in cardFolder has a Content tab section, and one card edit saves round trip.",
+  "cardFolder": "content/source/cards",
+  "fileExtension": ".json",
+  "rebuildTool": "content-build.mjs",
+  "usedCards": [
+    {
+      "section": "sourceCards.armament",
+      "cardId": "guardianBulwark",
+      "userName": "Guardian"
+    },
+    {
+      "section": "sourceCards.colorless",
+      "cardId": "twinFang",
+      "userName": "dagger"
+    },
+    {
+      "section": "sourceCards.colorless",
+      "cardId": "ironSkin",
+      "userName": "Ward Armour"
+    },
+    {
+      "section": "sourceCards.colorless",
+      "cardId": "hamstring",
+      "userName": "Leather Whip"
+    }
+  ],
+  "nestedIdEntry": {
+    "file": "games/ashenspire/packs/base-cards/cards.json",
+    "id": "base.persistent-protection"
+  },
+  "roundTrip": {
+    "section": "sourceCards.colorless",
+    "cardId": "twinFang",
+    "field": "name",
+    "value": "Twin Fang Edited"
+  }
+}

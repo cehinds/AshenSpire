@@ -1,0 +1,20 @@
+{
+  "$note": "owner 2026-11-28: card values are owned in Score Studio; parity test replaces these. tests/run-node.mjs skips each listed test by its exact name and reports it as skipped. Each entry's kind is one of tests/fixtures/disabled-entry-kinds.json. Remove an entry to turn its test back on.",
+  "reason": "card values are owned in Score Studio (owner 2026-11-28)",
+  "tests": {
+    "tests/core-card-upgrade-invariants.test.mjs": [
+      {
+        "name": "real Core cards at ranks 1, 3 and 10: caps, the +100% guard, loseHp, cost rules and \"every step changes something\" hold for 10 seeds x 10 upgrades",
+        "kind": "ownerPending",
+        "reason": "Owner will set these upgrades in Score Studio (2026-11-28): drivingThrust, glimpse, galePush, galePull, pebbleThrow, whetstoneNick, spark, hallowedWard, jolt, stormLash"
+      }
+    ],
+    "tests/upgrade-change-lines.test.mjs": [
+      {
+        "name": "every option offered for every shipped Core card names at least one change (first and second upgrade, rank-up bonus)",
+        "kind": "ownerPending",
+        "reason": "Owner will set these upgrades in Score Studio (2026-11-28): drivingThrust, glimpse, galePush, galePull, pebbleThrow, whetstoneNick, spark, hallowedWard, jolt, stormLash"
+      }
+    ]
+  }
+}

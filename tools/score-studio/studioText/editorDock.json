@@ -16,6 +16,7 @@
     "customize": "Customize",
     "viewLabel": "Customization view",
     "undock": "Undock",
+    "backToDeck": "‹ Back to deck",
     "dock": "Dock",
     "undockEditor": "Undock editor",
     "dockEditor": "Dock editor"
@@ -45,6 +46,7 @@
   "entity": {
     "$note": "The active card or item: its region label, name bar and empty state.",
     "activeCard": "Active card",
+    "moreProperties": "More properties",
     "activeItem": "Active item",
     "noneName": "none",
     "noneSelected": "No {noun} selected",
@@ -52,6 +54,15 @@
     "basics": "Card basics",
     "menuIcon": "⋮",
     "menuLabel": "Card options"
+  },
+  "cardSave": {
+    "$note": "The card editor's Save button: it writes the selected card into the game's card file.",
+    "save": "Save",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "saveTip": "Unsaved: this card's edits are only in the auto-saved draft. Save writes them to the game's card file.",
+    "savedTip": "This card matches the game's card file.",
+    "failed": "Save failed: {message}"
   },
   "filterNote": {
     "$note": "The notice shown when the gallery filters hide the active card or item.",
@@ -102,5 +113,124 @@
     "noOtherDeck": "No other deck to add to",
     "removed": "Removed {card} from {deck}.",
     "added": "Added {card} to {deck}."
+  },
+  "cardMenu": {
+    "$note": "The card options menu beside the card: each item and the hint shown when it is off. Undock and Add to deck reuse pane.undock and deckFields.addPrompt.",
+    "duplicate": "Duplicate",
+    "saveTemplate": "Save as template…",
+    "saveTemplateHint": "Keep this card's mechanics to start new cards from",
+    "delete": "Delete",
+    "deleteHint": "Only cards you added can be deleted",
+    "reset": "Reset to default",
+    "resetNotInGame": "Not a game card",
+    "resetNoEdits": "No edits to reset",
+    "removeFromDeck": "Remove from deck…",
+    "rebalance": "Rebalance…",
+    "editArt": "Edit card art",
+    "viewJson": "View or edit JSON…",
+    "exportJson": "Export card JSON",
+    "exportJsonHint": "Download this card as an importable JSON file"
+  },
+  "cardJson": {
+    "$note": "The dialog that views or edits one card as JSON: its title, note, buttons, toasts and the problems that stop an apply. Close reuses modal.close.",
+    "title": "{name} JSON",
+    "note": "Edits apply to this card only and can be undone. The card ID cannot change here.",
+    "textLabel": "Card JSON",
+    "copy": "Copy",
+    "apply": "Apply",
+    "copied": "Card JSON copied",
+    "applied": "Applied JSON to \"{name}\"",
+    "notJson": "Not valid JSON: {message}",
+    "notApplied": "Not applied: {message}",
+    "notCard": "Not a valid card: {message}",
+    "notObject": "The card must be one JSON object.",
+    "keepId": "Keep the card ID \"{id}\".",
+    "effectsList": "\"effects\" must be a list.",
+    "effectShape": "Effect {number} must be an object with an \"op\" name.",
+    "tagsList": "\"tags\" must be a list of text.",
+    "nameText": "\"name\" must be text.",
+    "textTemplateText": "\"textTemplate\" must be text."
+  },
+  "addFeature": {
+    "$note": "The inspector's Add Feature list and its search box. The list's group names reuse weightsTab.groups.",
+    "prompt": "+ Add Feature...",
+    "noMatch": "No match",
+    "matchOne": "{count} match",
+    "matchMany": "{count} matches",
+    "searchPlaceholder": "Search {total} features",
+    "statusOption": "Status: {id}",
+    "keywordOption": "Keyword: {id}",
+    "effects": {
+      "$note": "The effects the list offers, keyed by effect op.",
+      "damage": "Damage",
+      "block": "Block",
+      "gainBarrier": "Gain Bonus Poise (+5 Poise/stack)",
+      "restorePoise": "Restore Poise",
+      "poiseDamage": "Poise Damage",
+      "draw": "Draw Cards",
+      "heal": "Heal HP",
+      "restoreStamina": "Restore SP",
+      "restoreMana": "Restore MP",
+      "applyReflect": "Reflect",
+      "removeStatus": "Cleanse Debuff",
+      "moveEngagement": "Move Engagement",
+      "pullEnemy": "Pull Enemy"
+    },
+    "statusLabels": {
+      "$note": "Statuses listed under their own words instead of the Status: {id} line, keyed by status id.",
+      "barrier": "Status: Bonus Poise (barrier)",
+      "ward": "Status: Ward — Temp HP (ward)"
+    }
+  },
+  "featureRows": {
+    "$note": "The Active Features rows: each row's kind word, its number controls, tooltips and remove button. Self reuses cardsTab.targets.self.",
+    "statusPrefix": "Status: ",
+    "effectPrefix": "Effect: ",
+    "keywordPrefix": "Keyword: ",
+    "tagPrefix": "Tag: ",
+    "remove": "×",
+    "targetEnemy": "Enemy",
+    "formula": "formula",
+    "stacksFormulaTip": "Formula-computed stack count",
+    "amountFormulaTip": "Formula-computed value",
+    "gainBarrier": "Gain Bonus Poise (gainBarrier)",
+    "gainBarrierAmountTip": "Bonus Poise stacks (+5 Poise per stack)",
+    "ownAmountTip": "The card's own number, before the hero's bonus",
+    "keywordMultiplier": "×{multiplier}",
+    "nextSpellCharge": "Next spell charge",
+    "nextAttackCharge": "Next attack charge",
+    "empty": "No active features. Use \"+ Add Feature\" above.",
+    "statusNames": {
+      "$note": "Statuses shown under their own words in a row, keyed by status id; the rest show their id.",
+      "barrier": "Bonus Poise (barrier)",
+      "ward": "Ward (ward)"
+    },
+    "charge": {
+      "$note": "The number fields of a Next attack or spell charge row, keyed by charge field. {status} is the buildup status.",
+      "damage": "Damage",
+      "block": "Block",
+      "heal": "Healing",
+      "break": "Poise damage",
+      "manaDiscount": "Mana discount",
+      "buildup": "{status} buildup",
+      "buildupFallback": "Status"
+    }
+  },
+  "upgrades": {
+    "$note": "The line under the inspector's score listing a card's upgrade choices; subclass cards lead with the note.",
+    "line": "{note}Upgrade choices (unlocked by tier): {names}",
+    "subclassNote": "CP projects conditional and next-card effects. ",
+    "separator": ", "
+  },
+  "rankBadge": {
+    "$note": "The rank badge on a card's art and its tooltip; {was} is the was line when the rank moved.",
+    "unranked": "U",
+    "title": "{rank} · CP {cp}{was}",
+    "was": " (was {rank})"
+  },
+  "acts": {
+    "$note": "The act a card's rank falls in, shown in the gallery and the score breakdown. actPrefix replaces the tier id's act prefix.",
+    "actPrefix": "Act ",
+    "beyond": "Beyond"
   }
 }

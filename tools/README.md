@@ -11,9 +11,13 @@ prefix; its callers are the union.
 
 `tools/attic/`: tools nothing references, kept runnable; see the Attic section.
 
-This index is enforced by the `toolsIndexed` suite in `tests/registry.json` (run by `tests/data-driven.test.mjs`): every tracked top-level `tools/*.mjs`, `*.cjs`, `*.py`, `*.sh`, `*.ps1` and `*.bat`, every top-level subfolder, and every `tools/attic/` tool must be a backticked name in the first column of a table row (below, or in the Attic section for attic tools), and every such name must still be tracked. Add the row in the same change that adds, moves or deletes a tool.
+The `toolsIndexed` suite in `tests/registry.json` enforces this index (`tests/data-driven.test.mjs` runs it).
+Every tracked top-level `tools/*.mjs`, `*.cjs`, `*.py`, `*.sh`, `*.ps1` and `*.bat` needs a table row.
+So does every top-level subfolder, and every `tools/attic/` tool (in the Attic section).
+A row names its tool backticked in the first column, and every such name must still be tracked.
+Add the row in the same change that adds, moves or deletes a tool.
 
-## Tools something references (249 tool files, plus the 9 subfolders)
+## Tools something references (249 tool files, plus the 13 subfolders)
 
 | Tool | What it does (its header comment) | Who calls it |
 | --- | --- | --- |
@@ -217,6 +221,7 @@ This index is enforced by the `toolsIndexed` suite in `tests/registry.json` (run
 | `openrouter.mjs` | tools/openrouter.mjs — ask a model through OpenRouter from the command line. | tests openrouter; tools lib/openrouter; docs CHANGELOG.md, DEVELOPER.md; other src/content/changelog.generated.js |
 | `pages-offline.mjs` | pages-offline — the Pages service worker in a real Chromium | wf dev-preview; tests pages-offline-entry, pages-sw; tools pages-store; docs DEVELOPER.md, docs/EXTERNAL-ASSETS-PLAN.md |
 | `pages-site.mjs` | pages-site — assemble the GitHub Pages site that lists EVERY branch's | wf pages-builds; tests alternative-branches, check-feature-pages, collect-feature-previews +4; tools art-source, collect-feature-previews, offline-play-qa +4; docs DEVELOPER.md, docs/EXTERNAL-ASSETS-PLAN.md, docs/offline-play.md +1; other .gitignore, src/model/offlineDownload.js +2 |
+| `pages-studio.mjs` | pages-studio — Score Studio links and paths for the GitHub Pages site, read from pages-studio.json | tests pages-studio; tools pages-site |
 | `pages-store.mjs` | pages-store — the Pages object store and the pages that read it | tests offline-zip, pages-sw; tools offline-play-qa, pages-offline, pages-site; docs DEVELOPER.md, docs/EXTERNAL-ASSETS-PLAN.md; other src/model/offlineDownload.js |
 | `pages-sw.mjs` | pages-sw — the Pages service worker, as text (docs/EXTERNAL-ASSETS-PLAN.md | wf pages-builds; tests pages-sw; tools pages-offline, pages-site, pages-store; docs DEVELOPER.md, docs/EXTERNAL-ASSETS-PLAN.md, docs/FINISH.md; other src/ui/offlineInstall.js |
 | `palette-audit.py` | tools/palette-audit.py — how far apart do the armour sets actually LOOK? | tests engine.test.js; tools equipment-blender.py, palette-check.sh, palette-probe.html |
@@ -254,6 +259,7 @@ This index is enforced by the `toolsIndexed` suite in `tests/registry.json` (run
 | `runsim.mjs` | (no header comment) | tests a3-lean-retune, release-checklist, run-node-lanes +5; tools balance, contentreach, full-run-probe +10; docs DEVELOPER.md, SPEC.md, docs/BALANCE.md +9; other content/framework/mechanics.json, src/content/attributes.js +12 |
 | `saveroundtrip.mjs` | saveroundtrip — IS A SAVE A FIXED POINT OF THE SAVE DOOR? | tests fixtures/run-save-vigour-window.json; tools buildversion, plantsites-baseline.json; other src/model/healLedger.js |
 | `score-studio-literal-baseline.mjs` | Counts the literals in each Score Studio file for the literal ratchet; `--write` refreshes the allowlist maxes. | tests score-studio-no-literals |
+| `score-studio-pack-cards.mjs` | The card half of a Studio Save: merges card changes by id into `games/ashenspire/packs/core/cards.json` and rebuilds, rolling back on a failure. | tools score-studio-save |
 | `score-studio-save.mjs` | Local repo read/write helpers for Score Studio (`scoring.json` and `cardArtLayers.json`), localhost-only. | tests score-studio; tools serve |
 | `score-studio-text-dump.mjs` | Writes every word Score Studio shows to a file, so a text move can be proved unchanged with a diff. | run by hand |
 | `screen-census.mjs` | screen-census — every player-facing screen in the tree, and what | tests run-node; tools refusal-audit |

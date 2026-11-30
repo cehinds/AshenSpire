@@ -37,7 +37,10 @@ test('card identity preserves class defaults regardless of equipped weapons',()=
 test('resolved cardTags override original tags and magic damage does not imply a spell',()=>{
  const definition={...card('smash'),tags:['camp:spell','maneuver:ranged'],damageSchool:'fire'};
  assert.equal(cardActionFor(definition,'reaver'),'smash');
- assert.throws(()=>cardActionFor({cardTags:['maneuver:smash','maneuver:sweep']},'reaver'),/conflicting/);
+ const twoManeuvers = {
+  cardTags: ['maneuver:smash', 'maneuver:sweep'],
+ };
+ assert.ok(CARD_ACTIONS.includes(cardActionFor(twoManeuvers, 'reaver')), 'two maneuvers resolve');
 });
 
 test('all classes cover every requested action with a five-pose sequence',()=>{

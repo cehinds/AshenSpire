@@ -6,11 +6,12 @@
     "title": "Score Studio"
   },
   "menubar": {
-    "$note": "The six menu headings; each one's panel is labelled with the same word.",
+    "$note": "The seven menu headings; each one's panel is labelled with the same word.",
     "label": "Studio commands",
     "file": "File",
     "edit": "Edit",
     "view": "View",
+    "deck": "Deck",
     "tools": "Tools",
     "git": "Git",
     "test": "Test"
@@ -168,5 +169,12 @@
     "cardsFailed": "Failed to load cards",
     "itemsFailed": "Failed to load items",
     "loadFailed": "Load failed"
+  },
+  "draftStatus": {
+    "$note": "The draft pill once the studio has loaded: in step with the repo, unsaved, or kept in the local draft.",
+    "synced": "Synced with repo",
+    "unsaved": "Unsaved edits",
+    "storageFull": "Unsaved edits (storage full)",
+    "autoSaved": "Draft auto-saved (local temp copy)"
   }
 }

@@ -1,0 +1,20 @@
+{
+  "$note": "The File and Deck menu deck commands (deckFileActions.js, deckFileUi.js). Words are in studioText/fileMenu.json.",
+  "source": {
+    "blank": "blank",
+    "selection": "selection",
+    "copy": "copy"
+  },
+  "fields": {
+    "name": "name",
+    "classId": "classId",
+    "source": "source",
+    "copyDeckId": "copyDeckId"
+  },
+  "noClassValue": "",
+  "classDeckPrefix": "class:",
+  "saveItemId": "menu-deck-save",
+  "dataKey": "deckId",
+  "copyDeckKind": "all",
+  "defaultNameKey": "gallery.decks.defaultName"
+}

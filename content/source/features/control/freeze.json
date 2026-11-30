@@ -24,7 +24,6 @@
       "icon": "frost",
       "tint": "#bfe6ff",
       "stackMode": "add",
-      "decay": "none",
       "tooltip": "A Poise break on a Chilled unit froze it: it loses its next action."
     }
   },

@@ -23,7 +23,8 @@ test('a Sweep rolls dmg and hits: the gate is allEnemies, not only a single enem
   assert.ok(dmg, 'a Sweep offers a damage step');
   const after = applyUpgradeSteps(sweep, [dmg]);
   assert.equal(after.effects[0].target, 'allEnemies');
-  assert.equal(after.effects[0].amount, 4 + dmg.n, 'the step raises the damage each target takes');
+  const raisedDamage = sweep.effects[0].amount + dmg.n;
+  assert.equal(after.effects[0].amount, raisedDamage, 'the step raises the damage each target takes');
   // Core Sweep pays 1 SP, below a two-hit card's SP floor, so hits is judged on a 2 SP sweep.
   const wide = { ...sweep, id: 't.wide', cost: 2, staminaCost: 2, effects: [{ op: 'damage', target: 'allEnemies', amount: 6 }] };
   const hits = rollMany(wide).find((s) => s.k === 'hits');

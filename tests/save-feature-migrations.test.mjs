@@ -29,7 +29,8 @@ import { dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { createMemoryStorage, createSaveManager } from '../src/engine/save.js';
 import { runKey } from '../src/engine/saveArchive.js';
-import { EffectiveWardHp } from '../src/model/fixCoreMechanics.js';
+import { ReactionCarrierProfile } from './helpers/reaction-carriers.mjs';
+import { FixCoreStackPoolPoints, WARD_STATUS_ID } from '../src/model/fixCoreMechanics.js';
 
 const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
 const CASES = JSON.parse(readFileSync(
@@ -48,7 +49,9 @@ const PLAYER_PHASE = 'player';
 const TURN_END_EVENT = 'playerTurnEnd';
 const WARD_SOURCE = 'features/defense/ward.json';
 const UPGRADE_FIELD = `${VERSIONS_KEY}.${FEATURE_ID}`;
-const coreProfile = resolveGameProfile(CASES.fight.profileId);
+const FIRST_MODEL_VERSION = 1;
+// The saved fight pauses on a Reaction card; shipped Core cards carry none (owner, 2026-11-28).
+const coreProfile = ReactionCarrierProfile(resolveGameProfile(CASES.fight.profileId).author);
 const coreRegistries = bindGameProfileRegistries(
     createRegistries(applyGameProfileToContent(contentBundle, coreProfile)),
     coreProfile,
@@ -78,6 +81,45 @@ function buildCatalog(override = {})
         methods: readSourceJson('features/methods.json'),
         features,
     });
+}
+
+// The Ward feature as it ships, read from its own source.
+function shippedWard()
+{
+    return readSourceJson(WARD_SOURCE);
+}
+
+function shippedWardStamp()
+{
+    return {
+        [FEATURE_ID]: shippedWard().modelVersion,
+    };
+}
+
+// A synthetic next Ward version: the shipped steps plus `step` (the cases' test step) on top.
+function nextWardVersion(step = CASES.wardVersionTwo.migrations[0])
+{
+    const ward = shippedWard();
+    const nextVersion = ward.modelVersion + 1;
+    const testStep = {
+        ops: structuredClone(step.ops),
+        from: ward.modelVersion,
+        to: nextVersion,
+    };
+    return {
+        modelVersion: nextVersion,
+        migrations: [
+            ...ward.migrations,
+            testStep,
+        ],
+    };
+}
+
+// The stamp a catalog writes: only the features raised past their first version.
+function raisedVersions(catalog)
+{
+    const versions = Object.entries(FeatureModelVersions(catalog));
+    return Object.fromEntries(versions.filter(([, version]) => version > FIRST_MODEL_VERSION));
 }
 
 function runWithFight(player, enemy)
@@ -204,8 +246,12 @@ test('the stamp names only raised versions and stepping again is a no-op', () =>
     assert.deepEqual(MigrateRunFeatures(run, catalog), []);
     assert.deepEqual(run, stepped);
     const today = buildCatalog().catalog;
-    assert.ok(Object.values(FeatureModelVersions(today)).every(version => version === 1));
     StampFeatureModelVersions(run, today);
+    assert.deepEqual(run[VERSIONS_KEY], raisedVersions(today));
+    const unraised = buildCatalog(CASES.wardVersionOne).catalog;
+    const unraisedVersions = Object.values(FeatureModelVersions(unraised));
+    assert.ok(unraisedVersions.every(version => version === FIRST_MODEL_VERSION));
+    StampFeatureModelVersions(run, unraised);
     assert.equal(Object.hasOwn(run, VERSIONS_KEY), false);
 });
 
@@ -264,7 +310,11 @@ function playOneTurn(run, snapshot = run.combatEntered.snapshot)
         snapshot,
     });
     const phaseBefore = combat.phase;
-    const wardHpBefore = EffectiveWardHp(combat, combat.player);
+    const wardHpBefore = FixCoreStackPoolPoints(
+        combat,
+        combat.player,
+        WARD_STATUS_ID,
+    );
     const { events } = dispatch(combat, {
         type: END_TURN,
     });
@@ -276,11 +326,12 @@ function playOneTurn(run, snapshot = run.combatEntered.snapshot)
     };
 }
 
-test('a fight saved before Ward version 2 loads, steps up, plays a turn and re-saves stamped', () =>
+test('a fight at the shipped Ward version steps to the next, plays and re-saves stamped', () =>
 {
     const storage = savedWardFight();
-    assert.equal(savedBytes(storage).includes(VERSIONS_KEY), false);
-    const { catalog } = buildCatalog(CASES.wardVersionTwo);
+    assert.deepEqual(JSON.parse(savedBytes(storage))[VERSIONS_KEY], shippedWardStamp());
+    const nextWard = nextWardVersion();
+    const { catalog } = buildCatalog(nextWard);
     const manager = createSaveManager(storage, {
         featureCatalog: catalog,
     });
@@ -301,7 +352,7 @@ test('a fight saved before Ward version 2 loads, steps up, plays a turn and re-s
     assert.ok(eventTypes.includes(TURN_END_EVENT));
     manager.saveRun(loaded, createRng(loaded.seed, loaded.streamCounters));
     assert.deepEqual(JSON.parse(savedBytes(storage))[VERSIONS_KEY], {
-        [FEATURE_ID]: CASES.wardVersionTwo.modelVersion,
+        [FEATURE_ID]: nextWard.modelVersion,
     });
     const again = manager.loadRun(coreRegistries);
     assert.ok(again, manager.runStatus().reason);
@@ -330,19 +381,22 @@ test('a save from a build with a newer Ward is refused and its bytes stay in the
     assert.equal(createSaveManager(savedWardFight()).slotSummary().newer, false);
 });
 
-test('with the shipped catalog a saved run round-trips with no version key', () =>
+test('with the shipped catalog a saved run round-trips with its version stamp unchanged', () =>
 {
     const storage = savedWardFight();
     const first = JSON.parse(savedBytes(storage));
+    const shippedStamp = raisedVersions(shippedCatalog);
+    assert.deepEqual(first[VERSIONS_KEY], shippedStamp);
     const manager = createSaveManager(storage, {
         featureCatalog: shippedCatalog,
     });
     const loaded = manager.loadRun(coreRegistries);
     assert.ok(loaded, manager.runStatus().reason);
-    assert.equal(Object.hasOwn(loaded, VERSIONS_KEY), false);
+    assert.deepEqual(loaded[VERSIONS_KEY], shippedStamp);
+    assert.deepEqual(upgradeNotes(manager), []);
     manager.saveRun(loaded, createRng(loaded.seed, loaded.streamCounters));
     const second = JSON.parse(savedBytes(storage));
-    assert.equal(Object.hasOwn(second, VERSIONS_KEY), false);
+    assert.deepEqual(second[VERSIONS_KEY], shippedStamp);
     assert.deepEqual(second.combatEntered, first.combatEntered);
 });
 
@@ -432,10 +486,12 @@ function deepFreeze(value)
     return value;
 }
 
-// A real saved Core fight whose Ward rules are `ward`, or have no ward key when it is null.
+// A real Core fight saved before Ward version 2, so with no version stamp.
+// Its Ward rules are `ward`, or it has no ward key when `ward` is null.
 function savedRunWithWard(ward)
 {
     const run = JSON.parse(savedBytes(savedWardFight()));
+    delete run[VERSIONS_KEY];
     const rules = run.combatEntered.snapshot.fixCoreRules;
     delete rules.ward;
     if (ward !== null)
@@ -490,7 +546,7 @@ function assertResumes(
 
 test('a fight-scope step runs its ops in order and every migrated fight resumes with Ward HP', () =>
 {
-    const { catalog, problems } = buildCatalog(CASES.wardRoutingStep);
+    const { catalog, problems } = buildCatalog();
     assert.deepEqual(problems.filter(entry => MIGRATION_CODES.has(entry.code)), []);
     deepFreeze(catalog);
     for (const entry of CASES.routingCases)
@@ -525,9 +581,15 @@ test('a fight-scope step runs its ops in order and every migrated fight resumes 
 
 test('a step with fighter scope never reaches the saved fight root', () =>
 {
-    const fighterStep = structuredClone(CASES.wardRoutingStep);
-    fighterStep.migrations[0].scope = CASES.fighterScope;
-    const { catalog } = buildCatalog(fighterStep);
+    const ward = shippedWard();
+    const fighterSteps = {
+        modelVersion: ward.modelVersion,
+        migrations: ward.migrations.map(step => ({
+            ...step,
+            scope: CASES.fighterScope,
+        })),
+    };
+    const { catalog } = buildCatalog(fighterSteps);
     const run = savedRunWithWard(CASES.routingCases[1].ward);
     const before = structuredClone(run.combatEntered.snapshot);
     MigrateRunFeatures(run, catalog);
@@ -538,9 +600,10 @@ test('a saved fight with old Ward routing steps up, plays a turn and re-saves st
 {
     const storage = savedWardFight();
     const stored = JSON.parse(savedBytes(storage));
+    delete stored[VERSIONS_KEY];
     wardOf(stored.combatEntered.snapshot).routing = CASES.oldRouting;
     storage.setItem(RUN_SLOT_KEY, JSON.stringify(stored));
-    const { catalog } = buildCatalog(CASES.wardRoutingStep);
+    const { catalog } = buildCatalog();
     const manager = createSaveManager(storage, {
         featureCatalog: catalog,
     });
@@ -552,9 +615,7 @@ test('a saved fight with old Ward routing steps up, plays a turn and re-saves st
     assert.equal(phaseBefore, PLAYER_PHASE);
     assert.ok(eventTypes.includes(TURN_END_EVENT));
     manager.saveRun(loaded, createRng(loaded.seed, loaded.streamCounters));
-    assert.deepEqual(JSON.parse(savedBytes(storage))[VERSIONS_KEY], {
-        [FEATURE_ID]: CASES.wardRoutingStep.modelVersion,
-    });
+    assert.deepEqual(JSON.parse(savedBytes(storage))[VERSIONS_KEY], shippedWardStamp());
 });
 
 test('a step that makes a malformed saved fighter valid runs before the shape check', () =>
@@ -563,7 +624,7 @@ test('a step that makes a malformed saved fighter valid runs before the shape ch
     const stored = JSON.parse(savedBytes(storage));
     stored.combatEntered.snapshot.player[CASES.shapeFixField] = CASES.shapeFixOldValue;
     storage.setItem(RUN_SLOT_KEY, JSON.stringify(stored));
-    const { catalog } = buildCatalog(CASES.shapeFixStep);
+    const { catalog } = buildCatalog(nextWardVersion(CASES.shapeFixStep));
     const manager = createSaveManager(storage, {
         featureCatalog: catalog,
     });
@@ -601,7 +662,7 @@ test('a reader other than the load door never carries the upgrade list', () =>
     const storage = savedWardFight();
     const stored = JSON.parse(savedBytes(storage));
     stored.combatEntered.snapshot.player[CASES.shapeFixField] = CASES.shapeFixOldValue;
-    const { catalog } = buildCatalog(CASES.shapeFixStep);
+    const { catalog } = buildCatalog(nextWardVersion(CASES.shapeFixStep));
     const run = deserializeRun(
         JSON.stringify(stored),
         null,

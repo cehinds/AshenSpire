@@ -1,0 +1,33 @@
+{
+  "defensePriority": [
+    "counter",
+    "defend",
+    "casting",
+    "attack",
+    "smash",
+    "sweep"
+  ],
+  "legacyMatchups": {
+    "smash": [
+      "defend",
+      "casting"
+    ],
+    "counter": [
+      "attack",
+      "smash"
+    ],
+    "sweep": [
+      "counter"
+    ]
+  },
+  "incomingManeuverAliases": {
+    "casting": "prepared"
+  },
+  "priorityManeuverAliases": {
+    "prepared": "casting"
+  },
+  "fallbackAdvantageMultiplier": 2,
+  "$note": {
+    "fallbackAdvantageMultiplier": "With two stances held and no stance triangle, the damage factor on a held stance the hit beats, when the stance module sets none of its own."
+  }
+}

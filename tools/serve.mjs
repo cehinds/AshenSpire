@@ -62,6 +62,16 @@ import {
   saveStudioSubclassCatalog,
 } from './score-studio-save.mjs';
 import {
+  ListStudioProjects,
+  ReadStudioProject,
+  SaveStudioProject,
+} from './score-studio-projects.mjs';
+import {
+  ProjectEndpoint,
+  ProjectIdQueryKey,
+  ProjectMaxBytes,
+} from './score-studio/projects/projectFormat.js';
+import {
   StudioSaveDir,
   StudioSaveEndpoint,
   StudioSaveMaxBytes,
@@ -141,6 +151,7 @@ const studioApiPaths = Object.freeze([
   '/__studio/custom-decks',
   '/__studio/subclass-catalog',
   StudioSaveEndpoint,
+  ProjectEndpoint,
 ]);
 
 function studioPayloadLimit(urlPath)
@@ -148,6 +159,10 @@ function studioPayloadLimit(urlPath)
   if (urlPath === StudioSaveEndpoint)
   {
     return StudioSaveMaxBytes;
+  }
+  if (urlPath === ProjectEndpoint)
+  {
+    return ProjectMaxBytes;
   }
   return largeStudioPayloadPaths.includes(urlPath)
     ? largeStudioPayloadBytes
@@ -411,7 +426,18 @@ function startWatch(root, emit) {
  * `host` binds one address ('localhost': 127.0.0.1 and ::1); unset, every interface.
  * Bumps to the next port if the requested one is in use.
  */
-export function serve({ root = ROOT_DIR, port = 8080, open = true, editorWrite = false, quiet = false, host, watch = false, assetRoot } = {}) {
+// studioSaveSeams goes to SaveStudioSave; tests use it to stub the game rebuild.
+export function serve({
+  root = ROOT_DIR,
+  port = 8080,
+  open = true,
+  editorWrite = false,
+  quiet = false,
+  host,
+  watch = false,
+  assetRoot,
+  studioSaveSeams = {},
+} = {}) {
   const rootResolved = resolve(root);
   const checkout = existsSync(join(rootResolved, 'art-release.json'));
   const artCheckout = authoringRoot({ root: rootResolved, assetRoot, required: false });
@@ -560,6 +586,36 @@ export function serve({ root = ROOT_DIR, port = 8080, open = true, editorWrite =
           }
           return;
         }
+        if (urlPath === ProjectEndpoint && req.method === 'GET')
+        {
+          try
+          {
+            const query = new URL(req.url, `http://${host}`).searchParams;
+            const requested = query.get(ProjectIdQueryKey);
+            if (requested !== null)
+            {
+              const project = ReadStudioProject(rootResolved, requested);
+              reply(httpOk, {
+                ok: true,
+                project,
+              });
+              return;
+            }
+            reply(httpOk, {
+              ok: true,
+              writable: editorWrite,
+              projects: ListStudioProjects(rootResolved),
+            });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, {
+              ok: false,
+              error: error.message,
+            });
+          }
+          return;
+        }
         if (!editorWrite) { reply(403, { ok: false, error: 'Score Studio repo writes require --editor-write (launch via `npm run studio`).' }); return; }
         if (req.method !== 'POST' || req.headers.origin !== `http://${host}` || !String(req.headers['content-type']).startsWith('application/json')) {
           reply(403, { ok: false, error: 'Save must come from the local Score Studio.' }); return;
@@ -575,7 +631,11 @@ export function serve({ root = ROOT_DIR, port = 8080, open = true, editorWrite =
           const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
           if (urlPath === StudioSaveEndpoint)
           {
-            reply(httpOk, { ok: true, ...SaveStudioSave(rootResolved, body) });
+            reply(httpOk, { ok: true, ...SaveStudioSave(rootResolved, body, studioSaveSeams) });
+          }
+          else if (urlPath === ProjectEndpoint)
+          {
+            reply(httpOk, { ok: true, ...SaveStudioProject(rootResolved, body) });
           }
           else if (urlPath === '/__studio/subclass-catalog') {
             reply(200, { ok: true, ...saveStudioSubclassCatalog(rootResolved, body) });

@@ -1,0 +1,46 @@
+{
+  "$note": "Score Studio on the GitHub Pages site: one copy per channel, beside that channel's game builds. Read by tools/pages-studio.mjs.",
+  "channels": [
+    "dev",
+    "test",
+    "release",
+    "main"
+  ],
+  "$note_channels": "Channels that publish their own Studio, from that branch's tip.",
+  "folder": "score-studio",
+  "$note_folder": "Folder under /<channel>/ that holds the channel's Studio.",
+  "sourceFile": "tools/score-studio/index.html",
+  "$note_sourceFile": "A channel publishes a Studio only when its tree has this file.",
+  "entry": "tools/score-studio/",
+  "$note_entry": "Path inside the folder that the Studio opens from.",
+  "artTiers": [
+    "light",
+    "common",
+    "high"
+  ],
+  "$note_artTiers": "Art-manifest records tried in order when copying Studio art out of the store.",
+  "rootAlias": {
+    "channel": "dev",
+    "folder": "score-studio"
+  },
+  "$note_rootAlias": "The older /score-studio/ address keeps working and opens this channel's Studio.",
+  "installer": {
+    "channels": [
+      "dev"
+    ],
+    "url": "https://github.com/cehinds/AshenSpire/releases/download/studio-{channel}/ScoreStudio-Setup.exe"
+  },
+  "$note_installer": "Windows installer download beside a channel's Studio link. score-studio-desktop.yml publishes the studio-<channel> prerelease; add a channel here once its prerelease exists.",
+  "topChannel": "dev",
+  "$note_topChannel": "Channel whose Studio and installer are linked atop the builds page.",
+  "text": {
+    "topHeading": "Score Studio",
+    "topLead": "the card and balance editor. Use it in the browser, or download the Windows app.",
+    "link": "Score Studio online ({channel})",
+    "installer": "Score Studio installer ({channel}, Windows)",
+    "missing": "No Score Studio on {channel} yet: it arrives with the next promotion.",
+    "pageTitle": "AshenSpire Score Studio ({channel})",
+    "opening": "Opening Score Studio ({channel})"
+  },
+  "$note_text": "Player-facing words on the Pages site; {channel} is replaced by the channel name."
+}

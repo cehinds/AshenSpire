@@ -2,14 +2,20 @@
   "$note": "Score Studio's boot, read by studio/boot.js: the draft pill, and on GitHub Pages (no local server) the repo controls that hide because nothing can be written to the repo; Download JSON in the More menu is how work leaves the studio there.",
   "draftStatusId": "draft-status",
   "webMode": {
-    "$note": "Hidden in web mode: the repo write buttons (with the Weights toolbar's own) and the More menu's repo section.",
-    "hiddenButtonIds": [
-      "btn-export-repo",
-      "btn-save-art",
-      "btn-revert",
-      "btn-rebal-save-repo",
-      "btn-decks-save-repo"
-    ],
+    "$note": "Hidden in web mode: the game-write buttons (gameWriteButtonIds) and the More menu's repo section.",
     "hiddenSectionSelector": "#more-menu .menu-section"
-  }
+  },
+  "gameWriteButtonIds": [
+    "btn-export-repo",
+    "btn-save-art",
+    "btn-revert",
+    "btn-rebal-save-repo",
+    "btn-decks-save-repo",
+    "btn-weights-save",
+    "btn-weights-load-saved",
+    "btn-weights-export-game",
+    "btn-weights-accept-ranks",
+    "btn-subclass-export"
+  ],
+  "$note_gameWriteButtonIds": "Every button that writes or reads the game's own files through the local server. They are hidden online and in any Studio project but the default one; add a new game-writing button here and nowhere else."
 }

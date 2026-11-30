@@ -1,6 +1,6 @@
 // Reads and writes one field of a content entry by its dot path, keeping key order.
 // GetFieldValue is the shared dot-path reader; an empty path is the entry itself.
-import { ValueAtPath } from '../../../src/model/valuePath.js';
+import { LookUpPath, ValueAtPath } from '../../../src/model/valuePath.js';
 
 export { ValueAtPath as GetFieldValue } from '../../../src/model/valuePath.js';
 
@@ -63,6 +63,15 @@ export function FieldWritePaths(field)
         field.path,
         ...mirrorPaths,
     ];
+}
+
+/** The value a field shows: its own path's, else the first `alsoWrites` mirror that holds one. */
+export function FieldShownValue(entry, field)
+{
+    const held = FieldWritePaths(field)
+        .map((path) => LookUpPath(entry, path))
+        .find((lookUp) => lookUp.found);
+    return held?.value;
 }
 
 export function SetFieldWithMirrors(

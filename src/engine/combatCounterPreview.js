@@ -23,6 +23,7 @@ import {
 import { counterStackCount } from './guardStacks.js';
 import { FixCoreCounterStacks } from '../model/fixCoreMechanics.js';
 import { EnemyMoveOf } from '../model/enemyMoveSet.js';
+import { enemyMoveDamage } from '../model/state.js';
 
 // A hit Evade takes for certain has no chance to connect (Core Evade is a held stack).
 const CERTAIN_MISS = 0;
@@ -66,6 +67,9 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
         ctx,
     );
     const carrier = enemyMoveCarrier(enemy, move, intent.moveId, ctx);
+    // Live plays the move's current damage (enemyMoveActions), so the return is priced from it too;
+    // an id the registry cannot resolve keeps the intent's own damage.
+    const moveDamage = enemyMoveDamage(enemy, move) ?? enemy.intent.damage;
     // Price against the defender after the card's immediate defense and stance entry.
     const base = projected || ctx.player;
     const spell = card && isSpellCounter(card);
@@ -126,7 +130,7 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
             view.previewCtx,
             view.attacker,
             state.defender,
-            enemy.intent.damage,
+            moveDamage,
             carrier,
         );
         const seen = probe.damageReceipt?.hits?.[0]?.incoming ?? 0;
@@ -157,7 +161,7 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
             ctx,
             enemy,
             defender,
-            enemy.intent.damage,
+            moveDamage,
             carrier.tags || [],
             carrier,
             1,

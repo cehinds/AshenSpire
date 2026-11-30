@@ -406,6 +406,11 @@ test('the Advanced panel keeps a generated row\'s own description', async () => 
   }
 });
 
+const NOTED_LEAF_TYPES = JSON.parse(readFileSync(
+  new URL('./fixtures/balance-note-leaves.json', import.meta.url),
+  'utf8',
+)).leafTypes;
+
 // A SENTENCE STAYS WITH ITS NUMBER. The notes moved into content/balance.js so
 // that an author editing a number sees the sentence describing it (owner,
 // 2026-09-23). Sitting in the same object keeps them in view; this test is
@@ -425,7 +430,11 @@ test('every note in balance.js sits beside a number it describes', async () => {
     ...advancedConfigRows(contentBundle).filter((row) => row.generatedBalance).map((row) => row.searchPath),
   ])];
   (function walk(value, path) {
-    if (typeof value === 'number' || typeof value === 'boolean') { leaves.push(path.join('.')); return; }
+    if (NOTED_LEAF_TYPES.includes(typeof value))
+    {
+      leaves.push(path.join('.'));
+      return;
+    }
     if (!value || typeof value !== 'object') return;
     for (const [key, child] of Object.entries(value)) walk(child, [...path, key]);
   })(balance, []);

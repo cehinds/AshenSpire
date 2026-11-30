@@ -5,6 +5,7 @@ import {
 } from '../../../src/content/generated/itemArtLayers.js';
 import { DEFAULT_NAME_SET_ID } from '../nameSets.js';
 import { GalleryKind } from '../workingContext.js';
+import { StudioText } from '../studioText.js';
 
 export const PATH_STORAGE_KEY = 'ashenspire:scoreStudioPath:v1';
 const DEFAULT_REPO_PATH = 'content/source/scoring.json';
@@ -35,7 +36,7 @@ const DEFAULT_SANDBOX = Object.freeze({
 const DEFAULT_AB_SLOTS = Object.freeze({
     A: null,
     B: null,
-    activeLabel: 'Draft',
+    activeLabel: StudioText('sandboxTab.slots.active'),
 });
 
 function defaultArtLayers()
@@ -73,6 +74,8 @@ export const state = {
     customClasses: [],
     customDecks: [],
     subclassCatalog: null,
+    // The Weights tab's categories, row moves and defaults (weightSettings.js); set on first use.
+    weightSettings: null,
     selectedLayerIdx: 0,
     // 'cards' or 'items'.
     artTarget: 'cards',
@@ -104,6 +107,7 @@ export const StudioUi = {
     selectedNameSetId: DEFAULT_NAME_SET_ID,
     lastNamesFileLabel: '',
     workingContextReady: false,
+    draftRestored: false,
     addFeatureGroups: {},
     cardJsonDialog: null,
     artContextHold: false,
@@ -113,6 +117,7 @@ export const StudioUi = {
     studioSaveUi: null,
     cardSelectionUi: null,
     cardEditorDockUi: null,
+    cardSaveButtonUi: null,
     deckListPanelUi: null,
     // The Cards and Items tabs set activeGallery, state.artTarget and the dock context together.
     activeGallery: GalleryKind.Cards,

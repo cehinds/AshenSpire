@@ -1,14 +1,66 @@
-import { fixCoreEnabled, fixCoreCounterRules, FixCoreCounterStacks } from '../model/fixCoreMechanics.js';
+import {
+  fixCoreEnabled,
+  fixCoreCounterRules,
+  FixCoreCounterStacks,
+  CounterAnswerAttackTags,
+  CounterAnswersInAnyStance,
+  CounterArmsFromTag,
+} from '../model/fixCoreMechanics.js';
+import { CombatProfileTagIds } from '../model/combatCardProfile.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
 import { configuredModule } from '../model/profileModule.js';
 import { counterStackReturn, counterStackCount, STACK_CEILING, CounterStackGrant } from './guardStacks.js';
 import { CounterAnswersEvadedHits } from '../model/preventionRules.js';
+
+/** The maneuver id a Counter carrier holds. */
+export const COUNTER_MANEUVER = 'counter';
 
 /** True when the Core 2 Counter rule governs this fight. Legacy and co-op profiles keep their own return. */
 export const counterRuleActive = ctx => fixCoreEnabled(ctx);
 
 /** The card-stack Counter rule (owner 2026-11-15) belongs to the player alone; an enemy Counter keeps the previous path (no stacks, charge-based). */
 export const CounterStackRule = (ctx, owner) => owner?.kind === 'enemy' ? null : FixCoreCounterStacks(ctx);
+
+function carriesAnyTag(tagIds, listed)
+{
+  return (listed || []).some(tag => tagIds.includes(tag));
+}
+
+/** True when the holder's Counter answers an attack with this profile, by its tags. */
+export function CounterAnswersAttack(ctx, owner, profile)
+{
+  const rule = CounterStackRule(ctx, owner)
+    ? CounterAnswerAttackTags(ctx)
+    : null;
+  if (!rule)
+  {
+    return true;
+  }
+  const tagIds = CombatProfileTagIds(profile);
+  return rule.all
+    ? !carriesAnyTag(tagIds, rule.except)
+    : carriesAnyTag(tagIds, rule.only);
+}
+
+/** True when the owner's held Counter stacks answer in whatever stance it stands in. */
+export function CounterStacksAnswerAnyStance(ctx, owner)
+{
+  return Boolean(CounterStackRule(ctx, owner))
+    && CounterAnswersInAnyStance(ctx)
+    && counterStackCount(owner) > 0;
+}
+
+/** The Counter mode a played non-Counter card arms from its counter:<mode> tag, or null. */
+export function CounterTagArms(ctx, owner, card)
+{
+  const profile = card?.combatProfile;
+  const armsFromTag = Boolean(CounterStackRule(ctx, owner)) && CounterArmsFromTag(ctx);
+  if (!armsFromTag || !profile?.counterMode || profile.maneuver === COUNTER_MANEUVER)
+  {
+    return null;
+  }
+  return profile.counterMode;
+}
 
 /** True when a Counter stance beats the incoming maneuver in the stances module's matchup table. */
 export function counterBeats(ctx, incomingManeuver) {
@@ -43,8 +95,8 @@ export const counterStacksAfterCard = (entity, block, ctx = null, card = null) =
 /** Card-stack rule: a covered hit answers only while stacks are held and it carries incoming damage. The live return and its forecast share this. */
 export const CounterHitAnswers = (held, incoming) => held > 0 && incoming > 0;
 
-// A covered contact a prevention stack took never answers; one Evade took answers only when
-// counter.answerEvadedHits allows it.
+// A covered contact a prevention stack took never answers.
+// A contact Evade took answers only when counter.answerEvadedHits allows it.
 function answersContact(ctx, receipt, covered, index)
 {
   if (!covered || receipt.preventedContacts?.includes(index))

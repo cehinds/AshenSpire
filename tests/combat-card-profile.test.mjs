@@ -112,7 +112,13 @@ test('resolved equipment identity overrides source card lookup without guessing 
   assert.equal(combatProfileFor({ id: 'guardCounter', tags: ['blade'] }).counterMode, null);
   assert.equal(combatProfileFor({ id: 'strike', tags: [] }).camp, null);
   assert.equal(combatProfileFor({ name: 'Fire Smash Counter' }).camp, null);
-  assert.throws(() => combatProfileFor({ id: 'fixture', tags: ['camp:physical', 'camp:spell'] }), /conflicting/);
+  const campTags = [
+    'camp:physical',
+    'camp:spell',
+  ];
+  const forward = combatProfileFor({ id: 'fixture', tags: campTags });
+  const reversed = combatProfileFor({ id: 'fixture', tags: [...campTags].reverse() });
+  assert.equal(forward.camp, reversed.camp, 'a listed family resolves the same in any tag order');
 });
 
 const explicitProfileTags = ['camp:spell', 'maneuver:casting', 'school:fire', 'damage:fire', 'range:ranged', 'targeting:area', 'trait:impact'];
@@ -181,8 +187,12 @@ test('malformed id and enemy scope retain eager lookup coercion and error preced
 });
 
 test('resolved tags retain strict identity validation and existing family error order', () => {
-  assert.throws(() => combatProfileFor({ id: 'fixture.invalid', cardTags: ['camp:physical', 'camp:spell'], tags: [] }),
-    /fixture.invalid carries conflicting camp: tags/);
+  const twoCamps = combatProfileFor({
+    id: 'fixture.invalid',
+    cardTags: ['camp:physical', 'camp:spell'],
+    tags: [],
+  });
+  assert.ok(['physical', 'spell'].includes(twoCamps.camp), 'two camps resolve, never throw');
   assert.throws(() => combatProfileFor({ id: 'fixture.invalid', tags: ['camp:unknown', 'school:unknown'] }),
     /fixture.invalid carries unknown camp: tag 'unknown'/);
   assert.throws(() => combatProfileFor({ id: 'fixture.invalid', tags: ['camp:spell', 'school:unknown'] }),

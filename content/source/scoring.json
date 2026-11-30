@@ -10,9 +10,9 @@
     "V": 5,
     "HITS": 2,
     "ENEMIES": 2,
-    "AUTH_PHYS": 0.35,
-    "AUTH_SPELL": 0.5,
-    "AUTH_BLOCK": 0.49,
+    "AUTH_PHYS": 1,
+    "AUTH_SPELL": 1,
+    "AUTH_BLOCK": 1,
     "REDRAW": 1
   },
   "costs": {
@@ -310,13 +310,13 @@
     "strength": {
       "weight": 15,
       "target": "self",
-      "projection": "+1 authored per attack x 0.35 x 2 attacks x 3 rounds",
+      "projection": "+1 damage per attack x 2 attacks x 3 rounds (damage is 1:1, owner 2026-11-28)",
       "why": "attackDamageAdd 1, no decay."
     },
     "dexterity": {
       "weight": 15,
       "target": "self",
-      "projection": "+1 authored Block per Block card x 0.49 x 3 rounds / 2 per point, 1.4 Block cards per round",
+      "projection": "+1 Block per Block card x 3 rounds / 2 per point, 1.4 Block cards per round (Block is 1:1, owner 2026-11-28)",
       "why": "blockAdd 1, no decay."
     },
     "prepared": {
@@ -413,9 +413,10 @@
     "riders": [
       "poise"
     ],
-    "rule": "Owner 2026-11-21: + weight for each distinct real effect type on a card that scores > 0, beyond the first. Real effects: damage, Block, each status, draw, heal, restores, cleanse, counter, reflect, pull, move, utility. Not counted: SP/MP costs, tag bonuses, keywords, multipliers, and riders (Poise counts only on a card that deals no damage).",
+    "rule": "Owner 2026-11-21: + weight for each distinct real effect type on a card that scores > 0, beyond the first. Real effects: damage, Block, each status, draw, heal, restores, cleanse, counter, reflect, pull, move, utility. Each keyword counts too while Keywords count is on. Not counted: SP/MP costs, tag bonuses, multipliers, and riders (Poise counts only on a card that deals no damage).",
     "why": "A card that does several different things is worth more than its parts: it fits more turns and more decks.",
-    "surchargeEnabled": true
+    "surchargeEnabled": true,
+    "countKeywords": true
   },
   "drawbackCount": {
     "weight": -5,
@@ -795,7 +796,7 @@
     },
     "ramp.honed": {
       "weight": 0,
-      "projection": "scaling: +N authored per play this run; ~3 prior plays mid-run -> 3N x 0.35",
+      "projection": "scaling: +N authored per play this run; ~3 prior plays mid-run -> 3N",
       "why": "Grows for the run.",
       "perN": 1,
       "domain": "card",
@@ -2352,9 +2353,9 @@
         "rare": 6
       },
       "gates": {
-        "+3 authored physical damage (+1 final)": "common",
-        "+2 authored spell damage (+1 final)": "common",
-        "+4 authored Block (+2 final)": "common",
+        "+1 physical damage": "common",
+        "+1 spell damage": "common",
+        "+2 Block": "common",
         "+3 final Poise (+1)": "common",
         "+1 stack of a status the card already applies": "common",
         "add Weak 1": "common",
@@ -3695,6 +3696,95 @@
     "choices": 3,
     "maxUpgrades": 10
   },
+  "layers": {
+    "$comment": "Scoring layers the owner switches on and off. A layer that is off has each whenOff path set to its value before scoring. * matches every key not starting with $. A wildcard, like any path, only sets fields that already exist. The game and Score Studio apply the same patch.",
+    "rarity": {
+      "enabled": true,
+      "$comment": "Rarity discount. Off: combat power equals the raw score.",
+      "whenOff": {
+        "rarity.discount.*": 0,
+        "items.rarityDiscount.*": 0
+      }
+    },
+    "rank": {
+      "enabled": true,
+      "$comment": "Rank bands. Off: every card or item with combat power above Unranked is Rank 1.",
+      "whenOff": {
+        "rank.maxRank": 1
+      }
+    },
+    "costs": {
+      "enabled": true,
+      "$comment": "SP and MP costs. Off: costs add nothing.",
+      "whenOff": {
+        "costs.*.weight": 0
+      }
+    },
+    "effects": {
+      "enabled": true,
+      "$comment": "Effect weights (damage, Block, draw...). Off: effects add nothing.",
+      "whenOff": {
+        "effects.*.weight": 0
+      }
+    },
+    "statuses": {
+      "enabled": true,
+      "$comment": "Status weights. Off: weighted statuses add nothing; formula statuses (Burn, Venom, Shock, Chill) keep their formula value.",
+      "whenOff": {
+        "statuses.*.weight": 0
+      }
+    },
+    "keywords": {
+      "enabled": true,
+      "$comment": "Keyword prices. Off: keywords add nothing.",
+      "whenOff": {
+        "keywords.*.flat": 0,
+        "keywords.*.multiplier": 0,
+        "keywords.*.min": 0
+      }
+    },
+    "categories": {
+      "enabled": true,
+      "$comment": "Category weights (Martial, Magic, Hybrid, card type). Off: categories add nothing.",
+      "whenOff": {
+        "categories.*.weight": 0,
+        "categories.*.multiplier": 0
+      }
+    },
+    "tags": {
+      "enabled": true,
+      "$comment": "Tag weights. Off: tags add nothing (a multiplier of 1 is no change).",
+      "whenOff": {
+        "tags.*.weight": 0,
+        "tags.*.multiplier": 1,
+        "tags.*.pMultiplier": 0,
+        "tags.*.perN": 0
+      }
+    },
+    "upgradeTags": {
+      "enabled": true,
+      "$comment": "Upgrade surcharges (Efficient, Improved...). Off: upgrades add nothing.",
+      "whenOff": {
+        "upgradeTags.*.base": 0,
+        "upgradeTags.*.stacks.*": 0,
+        "upgradeTags.*.pMultiplier": 0
+      }
+    },
+    "effectCount": {
+      "enabled": true,
+      "$comment": "Extra-effect surcharge. Off: a card pays nothing for its extra effects.",
+      "whenOff": {
+        "effectCount.weight": 0
+      }
+    },
+    "drawbackCount": {
+      "enabled": true,
+      "$comment": "Drawback count. Off: drawbacks add nothing.",
+      "whenOff": {
+        "drawbackCount.weight": 0
+      }
+    }
+  },
   "rank": {
     "rule": "combat power = raw - rarity discount; Unranked <= 0; Rank k = 20k-19..20k (Rank 1 = 1-20 ... Rank 5 = 81+); maxCp (100) bounds generated cards while authored Rank 5 is open-ended",
     "unrankedMax": 0,
@@ -3718,9 +3808,9 @@
       "weaponArt": 0.25
     },
     "kit": {
-      "attack": "(attack profile baseValue - 3 unarmed) x 0.35 authored-to-final (spell share x 0.5) x 3 Strikes",
-      "guard": "(guard profile baseValue - 1 unarmed) x 0.49 / 2 x 2 Defends",
-      "weaponArt": "the art card scored as a card (its SP/MP cost included), played once in 3 rounds; legacy authored numbers converted to card-face as x0.35 + 3 per hit (AR add), Block x0.49 + 6 (DR add)",
+      "attack": "(attack profile baseValue - 3 unarmed) x 3 Strikes (damage is 1:1)",
+      "guard": "(guard profile baseValue - 1 unarmed) / 2 x 2 Defends (Block is 1:1)",
+      "weaponArt": "the art card scored as a card (its SP/MP cost included), played once in 3 rounds; authored numbers read 1:1 plus the rating add the survey measures, 3 per hit (AR) and 6 per Block (DR)",
       "unarmedAttack": 3,
       "unarmedGuard": 1,
       "unarmedNote": "bare hands: Strike 3, Guard 1 (the baseline a weapon profile is measured against)"
@@ -4033,12 +4123,12 @@
       "why": "Reach/ranged weapons avoid melee row tax without inflating common spears/staves."
     },
     "modifiers": {
-      "strike.damage": "n x 0.35 x 3",
+      "strike.damage": "n x 3",
       "strike.poise": "n x 0.5",
       "strike.hits": "(n-1) x 1.5 x 3",
       "strike.cost": "n x -5 x 2",
       "strike.<status>": "status weight x n x 3",
-      "defend.block": "n x 0.49",
+      "defend.block": "n (Block is 1:1)",
       "self.maxHp": "n x 0.5",
       "self.maxStamina": "n x 15",
       "self.maxMana": "n x 7",
@@ -4083,7 +4173,7 @@
         "restoreStamina": "4",
         "gainEnergy": "4",
         "poiseDamage": "1/3",
-        "block": "x0.49/2",
+        "block": "/2",
         "heal": "1",
         "damage": "x0.5",
         "draw": "3",
@@ -4217,7 +4307,7 @@
             "plays.strike"
           ]
         ],
-        "why": "authored +1 = 0.35 final, 3 Strikes in 3R"
+        "why": "+1 damage per Strike (1:1), 3 Strikes in 3R"
       },
       "strike.poise": {
         "label": "Strike Poise",
@@ -4352,7 +4442,7 @@
             "plays.defend"
           ]
         ],
-        "why": "authored x 0.49, Block 1 per 2, 2 Defends"
+        "why": "Block 1:1 (owner 2026-11-28), 1 point per 2 Block, 2 Defends"
       },
       "self.maxHp": {
         "label": "Max HP",

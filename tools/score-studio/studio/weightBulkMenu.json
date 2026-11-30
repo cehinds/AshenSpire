@@ -1,0 +1,159 @@
+{
+  "$note": "The Weights menu, read by studio/weightBulkMenu.js: its items in order, each acting on the rows shown (scope shown), the filtered category (scope category), a category that may be deleted (scope deletable), or nothing in particular. A separator row draws a line. Then one checkbox per scoring layer in the scoring config's layers section, its tooltip the layer's noteField. bindings wire the menu, in order; placeMenu runs after the menu opens. placement keeps the open menu inside the viewport.",
+  "menuId": "weights-bulk-menu",
+  "importInputId": "input-weights-bulk-import",
+  "filterId": "weights-group-filter",
+  "bindings": [
+    {
+      "id": "weights-bulk-menu",
+      "event": "click",
+      "delegate": "[data-bulk-action]",
+      "action": "runItem"
+    },
+    {
+      "id": "weights-bulk-menu",
+      "event": "change",
+      "delegate": "input[data-layer-id]",
+      "action": "toggleLayer"
+    },
+    {
+      "id": "input-weights-bulk-import",
+      "event": "change",
+      "action": "importFile"
+    },
+    {
+      "id": "btn-weights-bulk",
+      "event": "click",
+      "action": "placeMenu"
+    }
+  ],
+  "items": [
+    {
+      "action": "reset",
+      "scope": "shown",
+      "labelKey": "weightsTab.bulk.reset",
+      "titleKey": "weightsTab.bulk.resetTip"
+    },
+    {
+      "action": "setDefault",
+      "scope": "shown",
+      "labelKey": "weightsTab.bulk.setDefault",
+      "titleKey": "weightsTab.bulk.setDefaultTip"
+    },
+    {
+      "action": "zero",
+      "scope": "shown",
+      "labelKey": "weightsTab.bulk.zero",
+      "titleKey": "weightsTab.bulk.zeroTip"
+    },
+    {
+      "action": "export",
+      "scope": "shown",
+      "labelKey": "weightsTab.bulk.export",
+      "titleKey": "weightsTab.bulk.exportTip"
+    },
+    {
+      "action": "import",
+      "labelKey": "weightsTab.bulk.import",
+      "titleKey": "weightsTab.bulk.importTip"
+    },
+    {
+      "separator": true
+    },
+    {
+      "action": "move",
+      "scope": "shown",
+      "labelKey": "weightsTab.bulk.move"
+    },
+    {
+      "action": "newCategory",
+      "labelKey": "weightsTab.bulk.newCategory"
+    },
+    {
+      "action": "rename",
+      "scope": "category",
+      "labelKey": "weightsTab.bulk.rename",
+      "emptyLabelKey": "weightsTab.bulk.renameNone"
+    },
+    {
+      "action": "delete",
+      "scope": "deletable",
+      "labelKey": "weightsTab.bulk.delete",
+      "emptyLabelKey": "weightsTab.bulk.deleteNone"
+    }
+  ],
+  "scopes": {
+    "shown": "shown",
+    "category": "category",
+    "deletable": "deletable"
+  },
+  "pickCategoryTipKey": "weightsTab.bulk.pickCategoryTip",
+  "fallbackTipKey": "weightsTab.bulk.fallbackTip",
+  "layersHeadingKey": "weightsTab.bulk.layersHeading",
+  "layerLabelPrefix": "weightsTab.layers.",
+  "notePrefix": "$",
+  "noteField": "$comment",
+  "itemDataset": "bulkAction",
+  "layerDataset": "layerId",
+  "markup": {
+    "button": "button",
+    "buttonType": "button",
+    "itemClass": "menu-item",
+    "itemRole": "menuitem",
+    "roleAttribute": "role",
+    "separator": "hr",
+    "heading": "div",
+    "headingClass": "menu-label",
+    "checkLabel": "label",
+    "input": "input",
+    "checkboxType": "checkbox"
+  },
+  "text": {
+    "$note": "The Studio text keys of the Weights menu modals and toasts, in weightsTab.bulk.",
+    "cancelKey": "weightsTab.bulk.cancel",
+    "resetHeadingKey": "weightsTab.bulk.resetHeading",
+    "resetNoteKey": "weightsTab.bulk.resetNote",
+    "resetConfirmKey": "weightsTab.bulk.resetConfirm",
+    "setDefaultHeadingKey": "weightsTab.bulk.setDefaultHeading",
+    "setDefaultNoteKey": "weightsTab.bulk.setDefaultNote",
+    "setDefaultConfirmKey": "weightsTab.bulk.setDefaultConfirm",
+    "zeroHeadingKey": "weightsTab.bulk.zeroHeading",
+    "zeroNoteKey": "weightsTab.bulk.zeroNote",
+    "zeroConfirmKey": "weightsTab.bulk.zeroConfirm",
+    "moveHeadingKey": "weightsTab.bulk.moveHeading",
+    "moveNoteKey": "weightsTab.bulk.moveNote",
+    "categoryLabelKey": "weightsTab.bulk.categoryLabel",
+    "newNameLabelKey": "weightsTab.bulk.newNameLabel",
+    "moveConfirmKey": "weightsTab.bulk.moveConfirm",
+    "newHeadingKey": "weightsTab.bulk.newHeading",
+    "newNoteKey": "weightsTab.bulk.newNote",
+    "nameLabelKey": "weightsTab.bulk.nameLabel",
+    "newConfirmKey": "weightsTab.bulk.newConfirm",
+    "renameHeadingKey": "weightsTab.bulk.renameHeading",
+    "renameNoteKey": "weightsTab.bulk.renameNote",
+    "renameConfirmKey": "weightsTab.bulk.renameConfirm",
+    "deleteHeadingKey": "weightsTab.bulk.deleteHeading",
+    "deleteNoteKey": "weightsTab.bulk.deleteNote",
+    "deleteConfirmKey": "weightsTab.bulk.deleteConfirm",
+    "resetDoneKey": "weightsTab.bulk.resetDone",
+    "setDefaultDoneKey": "weightsTab.bulk.setDefaultDone",
+    "zeroDoneKey": "weightsTab.bulk.zeroDone",
+    "exportDoneKey": "weightsTab.bulk.exportDone",
+    "importDoneKey": "weightsTab.bulk.importDone",
+    "importInvalidKey": "weightsTab.bulk.importInvalid",
+    "moveDoneKey": "weightsTab.bulk.moveDone",
+    "newDoneKey": "weightsTab.bulk.newDone",
+    "renameDoneKey": "weightsTab.bulk.renameDone",
+    "deleteDoneKey": "weightsTab.bulk.deleteDone",
+    "layerDoneKey": "weightsTab.bulk.layerDone",
+    "layerOnKey": "weightsTab.bulk.layerOn",
+    "layerOffKey": "weightsTab.bulk.layerOff"
+  },
+  "buttonId": "btn-weights-bulk",
+  "placement": {
+    "$note": "Where the open menu sits: gap pixels under the button, kept margin pixels inside the viewport, moved up or left when it would run past an edge.",
+    "gap": 4,
+    "margin": 8,
+    "unit": "px"
+  }
+}

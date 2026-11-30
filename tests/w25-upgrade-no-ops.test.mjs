@@ -26,19 +26,24 @@ const PER_CARD = 14;
 // takes the same damage whatever the type, so the single play shows it through that `damage:<type>` tag instead.
 const damageTagOf = (played) => (played.ev.find((e) => e.type === 'cardPreparing')?.cardTags || []).filter((t) => t.startsWith('damage:')).join();
 
-test('damage proposals skip a rounded-away +1 but keep an effective neighboring rank and other riders', () => {
+// Owner ruling 2026-11-28: damage plays 1:1, so a +1 never rounds away and every rank offers an effective +1.
+const PROPOSAL_RANKS = [
+  4,
+  5,
+];
+test('damage proposals offer an effective +1 at every rank and keep other riders', () => {
   const run = createRunState({ registries, classId: 'reaver', seed: 511 });
-  const instance = { instanceId: 'probe-1', cardId: 'core.strike', rank: 4 };
   const plusOne = { k: 'dmg', n: 1 };
   const options = card => nextUpgradeOptions(run, card, registries.cards.get(card.cardId), registries, 40,
     { everyFamily: true, noAuthored: true });
   const withPlusOne = card => play(card.cardId, { ...card, upgraded: true, upgradeSteps: [plusOne] });
-  assert.equal(outcome(withPlusOne(instance)), outcome(play(instance.cardId, instance)), 'the archived step is a neutral hit at rank 4');
-  assert.ok(options(instance).every(step => step.k !== 'dmg' || step.n > 1));
-  const next = { ...instance, rank: 5 };
-  assert.ok(options(next).some(step => step.k === 'dmg' && step.n === 1));
-  assert.notEqual(outcome(withPlusOne(next)), outcome(play(next.cardId, next)));
-  const multi = options({ ...instance, cardId: 'core.whirlwind' });
+  for (const rank of PROPOSAL_RANKS)
+  {
+    const instance = { instanceId: 'probe-1', cardId: 'core.strike', rank };
+    assert.ok(options(instance).some(step => step.k === 'dmg' && step.n === 1), `rank ${rank} offers +1`);
+    assert.notEqual(outcome(withPlusOne(instance)), outcome(play(instance.cardId, instance)), `rank ${rank}: +1 changes the hit`);
+  }
+  const multi = options({ instanceId: 'probe-1', cardId: 'core.whirlwind', rank: PROPOSAL_RANKS[0] });
   assert.ok(multi.some(step => step.k === 'hits'));
   assert.ok(multi.some(step => step.k === 'poise'));
 });

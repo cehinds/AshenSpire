@@ -1,4 +1,6 @@
 {
   "$note": "The local draft. storageName is the localStorage key the Studio's debounced temp copy of its edits is kept under; the browser tests read it from here.",
-  "storageName": "ashenspire:scoreStudioDraft:v1"
+  "storageName": "ashenspire:scoreStudioDraft:v1",
+  "entryPath": "tools/score-studio/",
+  "$note_entryPath": "Each Studio served from a folder in front of this path (one per Pages channel) keeps its own draft; at the site root the key is storageName alone."
 }

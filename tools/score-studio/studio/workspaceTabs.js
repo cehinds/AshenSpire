@@ -100,6 +100,8 @@ function showGalleryTab(tab, previousTab)
     StudioUi.cardEditorDockUi?.setContext?.(tab);
     RenderArtTab();
     StudioUi.deckListPanelUi?.refresh();
+    StudioUi.deckWorkspaceUi?.refresh();
+    StudioUi.cardSaveButtonUi?.refresh();
     if (previousTab !== tab)
     {
         RestoreGalleryScroll(tab);

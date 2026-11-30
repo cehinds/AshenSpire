@@ -1,10 +1,13 @@
 // Datalists of suggested values for text inputs, and the file loads every option source needs.
 // Sources are the kit's (formKit/optionSource.js): fixed options, a file, a section or the entry.
 import { DataList } from './dom.js';
+import { LoadModuleSource } from './formKit/moduleSource.js';
 import {
     IsEntrySource,
     SourceFiles,
     SourceFolders,
+    SourceItems,
+    SourceModules,
     SourceOptions,
 } from './formKit/optionSource.js';
 
@@ -14,6 +17,7 @@ const SOURCE_KEYS = [
     'from',
     'tokens',
     'keySuggest',
+    'groupSource',
     'events',
     'methods',
 ];
@@ -47,12 +51,14 @@ export class SuggestionLists
         this.lists = new Map();
     }
 
-    // Loads every file the fields read options from, and every file of the folders they name.
+    // Loads every file the fields read options from, every file of the folders they name,
+    // and every module they read a list from.
     async LoadFor(fields)
     {
         const sources = fieldSources(fields);
         const files = sources.flatMap((source) => SourceFiles(source, this.sections));
         const folders = sources.flatMap((source) => SourceFolders(source, this.sections));
+        const modules = sources.flatMap(SourceModules);
         const listed = await Promise.all([...new Set(folders)].map((folder) =>
         {
             return this.store.FolderFiles(folder);
@@ -61,12 +67,25 @@ export class SuggestionLists
             ...files,
             ...listed.flat(),
         ]);
-        await Promise.all([...allFiles].map((file) => this.store.Load(file)));
+        await Promise.all([
+            ...[...allFiles].map((file) => this.store.Load(file)),
+            ...modules.map(LoadModuleSource),
+        ]);
     }
 
     Options(source, entryValue)
     {
         return SourceOptions(source, {
+            store: this.store,
+            sections: this.sections,
+            entryValue,
+        });
+    }
+
+    // Each option with the file item it came from, for controls that show an item's words.
+    Items(source, entryValue)
+    {
+        return SourceItems(source, {
             store: this.store,
             sections: this.sections,
             entryValue,

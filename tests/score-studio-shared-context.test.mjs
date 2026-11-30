@@ -16,6 +16,12 @@ import {
   RestoreTileFocus,
 } from '../tools/score-studio/workingContext.js';
 
+const viewFixture = JSON.parse(
+  readFileSync(
+    new URL('./fixtures/score-studio-working-context-view.json', import.meta.url),
+    'utf8',
+  ),
+);
 const UNKNOWN_KIND = 'decks';
 const CARD_TILE_ATTRIBUTE = TileIdAttribute[GalleryKind.Cards];
 const CARD_GRID_ID = 'cards-grid';
@@ -261,6 +267,7 @@ function assertResolveFallsBack(saved, defaults)
       gallery: GalleryKind.Items,
       cardId: CardId.Alpha,
       itemKey: ItemKey.Two,
+      ...viewFixture.stored,
     },
   );
   const unknownContext = { gallery: UNKNOWN_GALLERY, cardId: 42 };
@@ -274,6 +281,7 @@ function assertResolveFallsBack(saved, defaults)
       gallery: GalleryKind.Cards,
       cardId: CardId.Alpha,
       itemKey: null,
+      ...viewFixture.emptyView,
     },
   );
 }
@@ -308,6 +316,7 @@ test(
       gallery: GalleryKind.Items,
       cardId: CardId.Gamma,
       itemKey: ItemKey.Two,
+      ...viewFixture.stored,
     };
     const defaults = { cardId: CardId.Alpha, itemKey: ItemKey.One };
     WriteWorkingContext(storage, savedContext);
@@ -320,6 +329,20 @@ test(
     assertBadStorageIsHarmless(stored, storage);
   },
 );
+
+test('reload restore passes the deck and card view fields through and drops bad ones', () =>
+{
+  const resolved = ResolveWorkingContext(
+    viewFixture.badStored,
+    studioState(),
+    {},
+  );
+  const { deckId, deckSearch, deckCardId, cardSearch, cardFilters } = resolved;
+  assert.deepEqual(
+    { deckId, deckSearch, deckCardId, cardSearch, cardFilters },
+    viewFixture.badStoredResolved,
+  );
+});
 
 function galleryFixture(dom)
 {

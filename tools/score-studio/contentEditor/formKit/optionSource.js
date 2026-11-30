@@ -3,7 +3,9 @@
 // or join several with `any`.
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import { GetFieldValue, IsPathSet } from '../fieldPaths.js';
+import { IsCsvPath } from '../fileCodecs.js';
 import { LinkedCatalog } from './featureLinkCheck.js';
+import { IsModuleSource, ModuleSourceValue } from './moduleSource.js';
 
 const DEFAULT_KEY = 'id';
 // Keys such as $note describe a file; they are never options.
@@ -51,6 +53,7 @@ function sectionFileSource(source, sections)
             prefix: source.prefix,
             suffix: source.suffix,
             whereSet: source.whereSet,
+            whereIn: source.whereIn,
             filledFrom: source.filledFrom,
         };
     }
@@ -66,6 +69,7 @@ function sectionFileSource(source, sections)
         prefix: source.prefix,
         suffix: source.suffix,
         whereSet: source.whereSet,
+        whereIn: source.whereIn,
         filledFrom: source.filledFrom,
     };
 }
@@ -98,6 +102,45 @@ function keptItems(container, source, context)
     return container.filter((item) => IsPathSet(filledItem(item, source, context), path));
 }
 
+// {"whereIn": {"parentId": ["camp", "range"]}} keeps items whose every named key holds a listed
+// value; the keys and values come from config, so one source can pick rows of a CSV tree.
+function matchedItems(container, source)
+{
+    const wanted = Object.entries(source.whereIn || {});
+    if (wanted.length === 0 || !Array.isArray(container))
+    {
+        return container;
+    }
+    return container.filter((item) =>
+    {
+        return wanted.every(([key, values]) => values.includes(item?.[key] ?? ''));
+    });
+}
+
+// A CSV file opens as { columns, rows }; its rows become objects keyed by the header.
+function tableItems(table)
+{
+    return table.rows.map((cells) =>
+    {
+        return Object.fromEntries(table.columns.map((column, index) =>
+        {
+            return [
+                column,
+                cells[index] ?? '',
+            ];
+        }));
+    });
+}
+
+function fileContainer(source, context)
+{
+    const root = context.store.Root(source.file);
+    const container = IsCsvPath(source.file)
+        ? tableItems(root)
+        : root;
+    return GetFieldValue(container, source.path || '');
+}
+
 function listOptions(container, key)
 {
     if (Array.isArray(container))
@@ -126,18 +169,23 @@ function withAffixes(options, source)
         .map((option) => `${start}${option}${end}`);
 }
 
+// The items a file source lists, after its `whereSet` and `whereIn` filters.
+function fileItems(source, context)
+{
+    const kept = keptItems(fileContainer(source, context), source, context);
+    return matchedItems(kept, source);
+}
+
 function fileOptions(source, context)
 {
-    const root = context.store.Root(source.file);
-    const container = keptItems(GetFieldValue(root, source.path || ''), source, context);
-    return withAffixes(listOptions(container, source.key || DEFAULT_KEY), source);
+    return withAffixes(listOptions(fileItems(source, context), source.key || DEFAULT_KEY), source);
 }
 
 // A folder section's ids come from its files the store already has open.
 function folderOptions(source, context)
 {
     const opened = context.store.FolderValues?.(source.folder) || [];
-    const values = keptItems(opened, source, context);
+    const values = matchedItems(keptItems(opened, source, context), source);
     return withAffixes(listOptions(values, source.key || DEFAULT_KEY), source);
 }
 
@@ -174,6 +222,18 @@ export function SourceFiles(named, sections)
     const resolved = ResolveSource(source, sections);
     return resolved?.file
         ? [resolved.file]
+        : [];
+}
+
+// The `{ module, export }` sources whose modules must be imported before their options are read.
+export function SourceModules(source)
+{
+    if (isUnion(source))
+    {
+        return source[ANY_KEY].flatMap(SourceModules);
+    }
+    return IsModuleSource(source)
+        ? [source]
         : [];
 }
 
@@ -233,5 +293,36 @@ export function SourceOptions(named, context)
     {
         return folderOptions(resolved, context);
     }
+    if (IsModuleSource(resolved))
+    {
+        const values = ModuleSourceValue(resolved) || [];
+        return withAffixes(listOptions(values, resolved.key || DEFAULT_KEY), resolved);
+    }
     return withAffixes(resolved.options || [], resolved);
+}
+
+// Each option with the item it came from, so a control can show the item's own words.
+// Sources that do not read a file's items give `item: null`.
+export function SourceItems(named, context)
+{
+    const resolved = ResolveSource(named, context.sections);
+    const isFile = Boolean(resolved?.file) && !isUnion(resolved);
+    if (!isFile)
+    {
+        return SourceOptions(named, context).map((value) => ({
+            value,
+            item: null,
+        }));
+    }
+    const key = resolved.key || DEFAULT_KEY;
+    const items = fileItems(resolved, context);
+    const listed = Array.isArray(items)
+        ? items
+        : [];
+    return listed
+        .filter((item) => item?.[key] !== undefined && item?.[key] !== null)
+        .map((item) => ({
+            value: withAffixes([item[key]], resolved)[0],
+            item,
+        }));
 }

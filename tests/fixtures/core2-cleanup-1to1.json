@@ -1,0 +1,338 @@
+{
+  "$note": "Owner ruling 2026-11-28: saved profiles play every effects scale at 1 and Core stores 1:1 values, so these replays moved. They replace the older captures, which stay as provenance.",
+  "scenarios": {
+    "paid reaction": {
+      "profile": {
+        "hash": "sha256:e8d742f498fd75d6447bbbbfb217ba7c231b9762296cc1df0f9e2580d92d2cfc",
+        "runtimeHash": "sha256:c77d4f30494cb821fc66b9b9ef19b91fbb2c699633fe0137b72ab89d261ec831",
+        "actionPolicy": 2
+      },
+      "start": {
+        "snapshot": "46fd464f9e649b3f62969efab6551c970b26b9c4992a768e4588642475819e71",
+        "events": "6f8bd20021833bca83eea6de33afd59fbe2e5ec8d54a58e6f5bbf26506b9defe",
+        "rng": {
+          "hash": "fc484943a4043b0bcee39f44a9830082e6271483782593be0f576ddc094dc177",
+          "drawn": {
+            "shuffle": 9,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        }
+      },
+      "receipt": {
+        "preview": {
+          "cost": 2,
+          "manaCost": 0,
+          "staminaCost": 2,
+          "effects": "7f85fc73245224993f6b946029334f7e845e489dc6a6622046ec839961138845"
+        },
+        "payment": {
+          "sp": 1,
+          "advanceSp": 0,
+          "totalSp": 1
+        }
+      },
+      "pending": {
+        "snapshot": "d23e704fff6268c8412f3c9d608892a8e9b16d7c1bbcfd198947ab49f536bf1f",
+        "events": "e5fbe05629be5e0cd305c5f592b05642bba7df55147b912819c3ff9cdd34eb40",
+        "rng": {
+          "hash": "fc484943a4043b0bcee39f44a9830082e6271483782593be0f576ddc094dc177",
+          "drawn": {
+            "shuffle": 9,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        }
+      },
+      "save": {
+        "stored": "2ff519074cae5cd26fe64037a17ddaad99f9d7daa748852bfce4134a22444b7c",
+        "loaded": "cba1f0936db1cf0e2a4f0e93748061d0da1ddb86465aaac8ff46d2abef7ca428"
+      },
+      "restored": {
+        "snapshot": "d23e704fff6268c8412f3c9d608892a8e9b16d7c1bbcfd198947ab49f536bf1f",
+        "events": "9b0df71fc898c2d85e27ee10a86f7febb590e2ba3e0ab9934c1daff4ae92c0a2",
+        "rng": {
+          "hash": "fc484943a4043b0bcee39f44a9830082e6271483782593be0f576ddc094dc177",
+          "drawn": {
+            "shuffle": 9,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        }
+      },
+      "live": {
+        "snapshot": "d90fb2ca11a9ca12d4226182d0f955b6760ac73d07d3785cb96f4a4ef9915970",
+        "events": "4506da8fc362ddda15aa593bf80a6c9eba1bf5ec025824e1e064a5e57376698a",
+        "rng": {
+          "hash": "fc484943a4043b0bcee39f44a9830082e6271483782593be0f576ddc094dc177",
+          "drawn": {
+            "shuffle": 9,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        },
+        "continuation": "891f5d33c3f67ad9d1249034bdff545018fd41e849a1d93030bcb76f8ea990fa"
+      },
+      "afterRestore": {
+        "snapshot": "d90fb2ca11a9ca12d4226182d0f955b6760ac73d07d3785cb96f4a4ef9915970",
+        "events": "a01a99fd98632decd7abf49f9502b128cffc3c3548db2f9ea0b3c0bed613bc6f",
+        "rng": {
+          "hash": "fc484943a4043b0bcee39f44a9830082e6271483782593be0f576ddc094dc177",
+          "drawn": {
+            "shuffle": 9,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        },
+        "continuation": "891f5d33c3f67ad9d1249034bdff545018fd41e849a1d93030bcb76f8ea990fa"
+      }
+    },
+    "paid delayed charge": {
+      "profile": {
+        "hash": "sha256:e8d742f498fd75d6447bbbbfb217ba7c231b9762296cc1df0f9e2580d92d2cfc",
+        "runtimeHash": "sha256:c77d4f30494cb821fc66b9b9ef19b91fbb2c699633fe0137b72ab89d261ec831",
+        "actionPolicy": 2
+      },
+      "start": {
+        "snapshot": "3d6a911110e8bb79a3dc396418bd06162234ef99464e8ebd20631ddb7cd6d1e5",
+        "events": "ccf58ac0c4ceeb546e58279bfe30b68b05954c1c470b289f88be1a51547a9494",
+        "rng": {
+          "hash": "c79f870f6acc0261a1668926959967ee91e3512a99bfbe87402d17b39830e385",
+          "drawn": {
+            "shuffle": 9,
+            "enemyHP": 1
+          }
+        }
+      },
+      "receipt": {
+        "sp": 1,
+        "advanceSp": 1,
+        "totalSp": 2
+      },
+      "pending": {
+        "snapshot": "2fc4361507ee679245bfac3b02c6159c2eaece57fc05747c0019b310d867d0e0",
+        "events": "f55e3cee350ebce4bab01b878955122294780166e9390ab20c5192fd1404f569",
+        "rng": {
+          "hash": "177f9befa4f7dfc7f52ba9f4c458d2ffd76d7f77dce513e2e96d6fc6ae4dee04",
+          "drawn": {
+            "shuffle": 18,
+            "enemyHP": 1
+          }
+        }
+      },
+      "save": {
+        "stored": "d2c125c6b4757f30183f220b64f586ea75f9d57bbb2a0d1d6cfb69d60a6a7ce0",
+        "loaded": "e8b449cc99d05ec5595eb25c5fe624c3414d0ed2befe7c8a2d40fdac349a1a89"
+      },
+      "restored": {
+        "snapshot": "2fc4361507ee679245bfac3b02c6159c2eaece57fc05747c0019b310d867d0e0",
+        "events": "f55e3cee350ebce4bab01b878955122294780166e9390ab20c5192fd1404f569",
+        "rng": {
+          "hash": "177f9befa4f7dfc7f52ba9f4c458d2ffd76d7f77dce513e2e96d6fc6ae4dee04",
+          "drawn": {
+            "shuffle": 18,
+            "enemyHP": 1
+          }
+        }
+      },
+      "live": {
+        "snapshot": "f817e9956bb7f604c0b243e35f69b7991a6f80b13cddb56fb82b807a4429f777",
+        "events": "311c72d61eb63071d92e0734ed4a8a6a396a1f7630b8ab50811a6f963f21fce6",
+        "rng": {
+          "hash": "b6ef4acd618a1c151b1e7fe159fa107104a654e6200fd8f46a2478834034ef51",
+          "drawn": {
+            "shuffle": 27,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        },
+        "continuation": "09ec31890a9b74e7d4ba082116b76fa791e1d45332d61f601ab6f0d24c25effd"
+      },
+      "afterRestore": {
+        "snapshot": "f817e9956bb7f604c0b243e35f69b7991a6f80b13cddb56fb82b807a4429f777",
+        "events": "311c72d61eb63071d92e0734ed4a8a6a396a1f7630b8ab50811a6f963f21fce6",
+        "rng": {
+          "hash": "b6ef4acd618a1c151b1e7fe159fa107104a654e6200fd8f46a2478834034ef51",
+          "drawn": {
+            "shuffle": 27,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        },
+        "continuation": "09ec31890a9b74e7d4ba082116b76fa791e1d45332d61f601ab6f0d24c25effd"
+      }
+    },
+    "ordered enemy plan": {
+      "profile": {
+        "hash": "sha256:e8d742f498fd75d6447bbbbfb217ba7c231b9762296cc1df0f9e2580d92d2cfc",
+        "runtimeHash": "sha256:c77d4f30494cb821fc66b9b9ef19b91fbb2c699633fe0137b72ab89d261ec831",
+        "actionPolicy": 2
+      },
+      "start": {
+        "snapshot": "b3a03f887d154016a0a6cd3436d3b9c06301d4bd37b8758214d987456b1b46c8",
+        "events": "6a33ac0828102b1efc1ded8a78e798aa6a93e243b896ebd84d040bcb617b0a3e",
+        "rng": {
+          "hash": "fc484943a4043b0bcee39f44a9830082e6271483782593be0f576ddc094dc177",
+          "drawn": {
+            "shuffle": 9,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        }
+      },
+      "receipt": [
+        [
+          "caneStrike",
+          1
+        ],
+        [
+          "caneStrike",
+          1
+        ],
+        [
+          "heldBlade",
+          1
+        ]
+      ],
+      "pending": {
+        "snapshot": "b3a03f887d154016a0a6cd3436d3b9c06301d4bd37b8758214d987456b1b46c8",
+        "events": "6a33ac0828102b1efc1ded8a78e798aa6a93e243b896ebd84d040bcb617b0a3e",
+        "rng": {
+          "hash": "fc484943a4043b0bcee39f44a9830082e6271483782593be0f576ddc094dc177",
+          "drawn": {
+            "shuffle": 9,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        }
+      },
+      "save": {
+        "stored": "3c53390df054d50f8ddb821cefabfabb3f0c03e950dc2efc7561566ceb05b95d",
+        "loaded": "907ef6ba6e6c698c6eee6d9c83680fcf5b56d03a194c3bea82f960e5c2519b94"
+      },
+      "restored": {
+        "snapshot": "b3a03f887d154016a0a6cd3436d3b9c06301d4bd37b8758214d987456b1b46c8",
+        "events": "6a33ac0828102b1efc1ded8a78e798aa6a93e243b896ebd84d040bcb617b0a3e",
+        "rng": {
+          "hash": "fc484943a4043b0bcee39f44a9830082e6271483782593be0f576ddc094dc177",
+          "drawn": {
+            "shuffle": 9,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        }
+      },
+      "live": {
+        "snapshot": "27a147229b54e87a24eac5aa4c1653cabaff2fcc1bb45ba3e1343a02260c14c4",
+        "events": "cc4b4d1da9ffab2cfecbab02de8c88a335940e4144d985ead4bf1a410977c35a",
+        "rng": {
+          "hash": "e69f3c2c007aa59a54736cac3f8a6cfcfbd9e56590bcf12d09b4098ed1812ac0",
+          "drawn": {
+            "shuffle": 18,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        },
+        "continuation": "ec49ee3c5f1f2cfdef65238058e3f4f3374e4dc1fc68710091f3cd5f46e799db"
+      },
+      "afterRestore": {
+        "snapshot": "27a147229b54e87a24eac5aa4c1653cabaff2fcc1bb45ba3e1343a02260c14c4",
+        "events": "cc4b4d1da9ffab2cfecbab02de8c88a335940e4144d985ead4bf1a410977c35a",
+        "rng": {
+          "hash": "e69f3c2c007aa59a54736cac3f8a6cfcfbd9e56590bcf12d09b4098ed1812ac0",
+          "drawn": {
+            "shuffle": 18,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        },
+        "continuation": "ec49ee3c5f1f2cfdef65238058e3f4f3374e4dc1fc68710091f3cd5f46e799db"
+      }
+    },
+    "historical action policy": {
+      "profile": {
+        "hash": "sha256:59214dc474c262ee2e644f3c4ddbf3b94cea056c6026c5ad13002698bc263d33",
+        "runtimeHash": "sha256:73ef240835ff52f3dec38ad7b0a972d6f4886adf88fbbf1e3bf12a42d53161f2",
+        "actionPolicy": 1
+      },
+      "start": {
+        "snapshot": "61d72712ed119d990fa153cf33ac02c4b3f2e05dad437bdb1cdcab2d48d34175",
+        "events": "b5f7eee68639e2e61e568414e7af53f149f0f1e128b7f0bfb515244c881c0ded",
+        "rng": {
+          "hash": "fc484943a4043b0bcee39f44a9830082e6271483782593be0f576ddc094dc177",
+          "drawn": {
+            "shuffle": 9,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        }
+      },
+      "receipt": {
+        "level": 19,
+        "attributes": {
+          "strength": 2,
+          "dexterity": 1,
+          "constitution": 1,
+          "wisdom": 2,
+          "intelligence": 0
+        },
+        "stamina": 2,
+        "totalSp": 2
+      },
+      "pending": {
+        "snapshot": "61d72712ed119d990fa153cf33ac02c4b3f2e05dad437bdb1cdcab2d48d34175",
+        "events": "b5f7eee68639e2e61e568414e7af53f149f0f1e128b7f0bfb515244c881c0ded",
+        "rng": {
+          "hash": "fc484943a4043b0bcee39f44a9830082e6271483782593be0f576ddc094dc177",
+          "drawn": {
+            "shuffle": 9,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        }
+      },
+      "save": {
+        "stored": "e953de17d9b45072fe9b48522d3bc80216c324513fc91d6e1d11da1c7068fae2",
+        "loaded": "813e856ed28afdc9abdc6ac77449103feb0f4583dda490f6ef38d0e4314a69da"
+      },
+      "restored": {
+        "snapshot": "61d72712ed119d990fa153cf33ac02c4b3f2e05dad437bdb1cdcab2d48d34175",
+        "events": "b5f7eee68639e2e61e568414e7af53f149f0f1e128b7f0bfb515244c881c0ded",
+        "rng": {
+          "hash": "fc484943a4043b0bcee39f44a9830082e6271483782593be0f576ddc094dc177",
+          "drawn": {
+            "shuffle": 9,
+            "enemyAI": 2,
+            "enemyHP": 1
+          }
+        }
+      },
+      "live": {
+        "snapshot": "7c354fa7eca0f6386c8490ac7163b825cca76debfda7fe26277494ce7013cea8",
+        "events": "955eae11b826ce78d4b4b7a9206d47150b6d90b17d364e27a805e110dfc0d053",
+        "rng": {
+          "hash": "e256db0dd97d3be03db67ffa7beb9dd3444651285206eb292bdf75ccacae1e89",
+          "drawn": {
+            "shuffle": 18,
+            "enemyAI": 3,
+            "enemyHP": 1
+          }
+        },
+        "continuation": "12845faae974524f9c3eac4988bca266b9de117e6ecb28a6d2b7d56d1bdf7a1f"
+      },
+      "afterRestore": {
+        "snapshot": "7c354fa7eca0f6386c8490ac7163b825cca76debfda7fe26277494ce7013cea8",
+        "events": "955eae11b826ce78d4b4b7a9206d47150b6d90b17d364e27a805e110dfc0d053",
+        "rng": {
+          "hash": "e256db0dd97d3be03db67ffa7beb9dd3444651285206eb292bdf75ccacae1e89",
+          "drawn": {
+            "shuffle": 18,
+            "enemyAI": 3,
+            "enemyHP": 1
+          }
+        },
+        "continuation": "12845faae974524f9c3eac4988bca266b9de117e6ecb28a6d2b7d56d1bdf7a1f"
+      }
+    }
+  }
+}

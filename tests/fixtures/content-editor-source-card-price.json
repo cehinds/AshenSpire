@@ -1,0 +1,113 @@
+{
+  "$note": "Synthetic cards for the SP field rules; no real card is named, so card edits pass.",
+  "formulaCard": {
+    "section": "sourceCards.colorless",
+    "card": {
+      "id": "fixture.formulaCard",
+      "name": "Fixture Formula Strike",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 1,
+      "manaCost": 0,
+      "type": "attack",
+      "flavor": "A test card priced by the cost formula.",
+      "keywords": [],
+      "icon": "sword",
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 9,
+          "hits": 2
+        },
+        {
+          "op": "applyStatus",
+          "target": "enemy",
+          "status": "vulnerable",
+          "stacks": 2
+        }
+      ],
+      "textTemplate": "Deal {damage} damage {hits} times. Apply {vulnerable} Vulnerable."
+    }
+  },
+  "fixedCard": {
+    "section": "sourceCards.herald",
+    "card": {
+      "id": "fixture.fixedCard",
+      "name": "Fixture Fixed Mend",
+      "class": "herald",
+      "rarity": "common",
+      "cost": 1,
+      "manaCost": 1,
+      "costRule": "fixed",
+      "type": "skill",
+      "flavor": "A test card with a pinned price.",
+      "keywords": [],
+      "icon": "health",
+      "effects": [
+        {
+          "op": "heal",
+          "target": "self",
+          "amount": 6
+        }
+      ],
+      "textTemplate": "Heal {heal} HP."
+    }
+  },
+  "keywordCard": {
+    "section": "sourceCards.reaver",
+    "card": {
+      "id": "fixture.keywordCard",
+      "name": "Fixture Keyword Sweep",
+      "class": "reaver",
+      "rarity": "common",
+      "cost": 1,
+      "type": "attack",
+      "flavor": "A test card whose keywords are edited twice.",
+      "keywords": [],
+      "icon": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "target": "allEnemies",
+          "amount": 3
+        }
+      ],
+      "textTemplate": "Deal {damage} damage to ALL enemies."
+    }
+  },
+  "registryPicks": {
+    "$note": "Composed-card rules use the first registry row of the section that fits the pick.",
+    "formulaCard": {
+      "section": "sourceCards.colorless",
+      "pick": "formula"
+    },
+    "lessonCard": {
+      "section": "sourceCards.starseer",
+      "pick": "repriced"
+    },
+    "gradedCard": {
+      "section": "sourceCards.reaver",
+      "pick": "graded"
+    }
+  },
+  "addedKeywords": [
+    "exhaust",
+    "ethereal"
+  ],
+  "keywordsField": "keywords",
+  "derivedTagKeys": [
+    "cardTags",
+    "tags"
+  ],
+  "typedCostOffset": 2,
+  "staleShownSp": "stale",
+  "zeroedEffectKeys": [
+    "amount",
+    "stacks"
+  ],
+  "spField": "staminaCost",
+  "manaField": "manaCost",
+  "authoredCostField": "cost",
+  "priceField": "costRule"
+}

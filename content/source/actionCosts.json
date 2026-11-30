@@ -46,7 +46,8 @@
       "insanity",
       "madness",
       "venom"
-    ]
+    ],
+    "countKeywordsAsEffects": true
   },
   "CAST_TAGS": [
     "camp:spell",
@@ -68,7 +69,7 @@
     "castingEffortWeight": 6,
     "restoreWeight": 1,
     "smashPoiseBase": 3,
-    "twoCostMultiplier": 1.8
+    "twoCostMultiplier": 1
   },
   "COST_TAGS": {
     "damage:slashing": {

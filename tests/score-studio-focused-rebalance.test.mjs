@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rebalanceCard as rebalanceCardImpl, rebalanceCardAsync as rebalanceCardAsyncImpl, rebalanceItem as rebalanceItemImpl, focusedCardMetrics as focusedCardMetricsImpl, focusedCardConstraints as focusedCardConstraintsImpl, focusedChanges, focusedEffectOptions } from '../tools/score-studio/focusedRebalance.js';
+import { RebalanceCard as rebalanceCardImpl, RebalanceCardAsync as rebalanceCardAsyncImpl, RebalanceItem as rebalanceItemImpl, FocusedCardMetrics as focusedCardMetricsImpl, FocusedCardConstraints as focusedCardConstraintsImpl, FocusedChanges as focusedChanges, FocusedEffectOptions as focusedEffectOptions } from '../tools/score-studio/focusedRebalance.js';
 import { TuneCardToTarget } from '../src/model/autoBalance.js';
 import { readFileSync } from 'node:fs';
 import { scoring as shippedScoring } from '../src/content/generated/scoring.js';
@@ -20,6 +20,8 @@ import { SCHEMAS } from '../src/model/schemas.js';
 
 
 
+// Tier 4 has no damage ceiling, so a single primary can land this rank under the 1:1 values.
+const UNCAPPED_RANK = 4;
 const globalFixtureScoring=scoring;
 const rebalanceCard=(card,settings={},context={})=>rebalanceCardImpl(card,settings,{scoring,...context});
 const rebalanceCardAsync=(card,settings={},context={})=>rebalanceCardAsyncImpl(card,settings,{scoring,quantum:1,...context});
@@ -44,8 +46,8 @@ test('default focused settings preserve the entire definition and never mutate o
 });
 
 test('fixed costs, rarity and target rank are honored with actual shared CP and no new drawbacks', () => {
-  const result=rebalanceCard(attack,{targetRank:2,targetRarity:'common',sp:1,mp:0});
-  assert.equal(result.feasible,true);assert.equal(result.card.staminaCost,1);assert.equal(result.card.manaCost,0);assert.equal(result.metrics.rank,2);
+  const result=rebalanceCard(attack,{targetRank:UNCAPPED_RANK,targetRarity:'common',sp:1,mp:0});
+  assert.equal(result.feasible,true);assert.equal(result.card.staminaCost,1);assert.equal(result.card.manaCost,0);assert.equal(result.metrics.rank,UNCAPPED_RANK);
   assert.equal(result.card.name,attack.name);assert.equal(result.card.id,attack.id);assert.equal(result.card.class,attack.class);
   assert.equal(result.card.effects.length,1);assert.equal(result.card.effects[0].op,'damage');
   const face=CardDefinitionToScoreFace(result.card,{scoring});const cp=CombatPower(ScoreCard(face,scoring).raw,result.card.rarity,scoring);
@@ -53,7 +55,7 @@ test('fixed costs, rarity and target rank are honored with actual shared CP and 
 });
 
 test('seeded rerolls vary numbers while preserving the authored mechanic shape', () => {
-  const settings={targetRank:2,seed:42,reroll:1};
+  const settings={targetRank:UNCAPPED_RANK,seed:42,reroll:1};
   assert.deepEqual(rebalanceCard(attack,settings),rebalanceCard(attack,settings));
   const variants=Array.from({length:8},(_,reroll)=>rebalanceCard(attack,{...settings,reroll}));
   assert.ok(new Set(variants.map(r=>JSON.stringify(r.card.effects))).size>1);
@@ -69,12 +71,12 @@ test('requested existing effect riders and exact effect counts produce legal tex
 });
 
 test('stances compose existing statuses, while unavailable slots preserve primary effects', () => {
-  const result=rebalanceCard(attack,{targetRank:3,effectCount:3,preferredEffects:['draw'],preferredStances:['evade'],seed:4});
+  const result=rebalanceCard(attack,{targetRank:UNCAPPED_RANK,effectCount:3,preferredEffects:['draw'],preferredStances:['evade'],seed:4});
   assert.equal(result.feasible,true,result.constraintErrors.join('; '));assert.deepEqual(result.card.stanceTrigger,{stance:'evade'});
   assert.ok(result.card.effects.some(e=>e.op==='applyStatus'&&e.status==='evade'));validate(result.card);
-  const noSlot=rebalanceCard(attack,{targetRank:2,effectCount:1,preferredEffects:['draw']});
+  const noSlot=rebalanceCard(attack,{targetRank:UNCAPPED_RANK,effectCount:1,preferredEffects:['draw']});
   assert.equal(noSlot.feasible,true);assert.equal(noSlot.card.effects.length,1);assert.equal(noSlot.card.effects[0].op,'damage');assert.match(noSlot.warnings.join(' '),/Primary.*preserved/);
-  assert.equal(noSlot.metrics.rank,2);
+  assert.equal(noSlot.metrics.rank,UNCAPPED_RANK);
   const capped=rebalanceCard(attack,{targetRank:3,effectCount:1,preferredEffects:['draw']});
   assert.equal(capped.feasible,false);assert.match(capped.constraintErrors.join(' '),/requested Rank 3/);
   assert.equal(capped.card.effects.length,1);assert.equal(capped.card.effects[0].op,'damage');
@@ -158,7 +160,7 @@ test('items reuse the existing item tuner without changing identity or source en
 });
 
 test('existing status preferences materialize exact Bleed/Venom riders and reject unknown or locked statuses', () => {
-  const result=rebalanceCard(attack,{targetRank:3,effectCount:3,sp:2,mp:0,preferredEffects:['status:bleed','status:venom'],seed:42});
+  const result=rebalanceCard(attack,{targetRank:UNCAPPED_RANK,effectCount:3,sp:2,mp:0,preferredEffects:['status:bleed','status:venom'],seed:42});
   assert.equal(result.feasible,true,result.constraintErrors.join('; '));assert.equal(result.card.effects.length,3);assert.equal(result.card.effects[0].op,'damage');
   assert.deepEqual(result.card.effects.filter(e=>e.op==='applyStatus').map(e=>[e.status,e.target]),[['bleed','enemy'],['venom','enemy']]);validate(result.card);
   const invalid=rebalanceCard(attack,{preferredEffects:['status:imaginary']});assert.equal(invalid.feasible,false);assert.match(invalid.constraintErrors.join(' '),/Unsupported/);

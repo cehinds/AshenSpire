@@ -1,0 +1,124 @@
+{
+  "$note": "Deck lists and cards for the Decks view helpers: unique new-deck names, one-card toggles and renames.",
+  "state": {
+    "cards": [
+      {
+        "id": "core.a",
+        "name": "Alpha"
+      },
+      {
+        "id": "core.b",
+        "name": "Beta"
+      }
+    ],
+    "items": [],
+    "customClasses": [],
+    "customDecks": [
+      {
+        "id": "custom.deck",
+        "name": "New deck",
+        "assignedClassId": null,
+        "isActiveDeckList": false,
+        "cardIds": [
+          "core.a"
+        ],
+        "itemKeys": [],
+        "notes": ""
+      },
+      {
+        "id": "subclass-list.qa",
+        "name": "Template",
+        "assignedClassId": null,
+        "isActiveDeckList": false,
+        "cardIds": [
+          "core.a"
+        ],
+        "itemKeys": [],
+        "notes": ""
+      }
+    ]
+  },
+  "uniqueNames": [
+    {
+      "taken": [],
+      "expected": "New deck"
+    },
+    {
+      "taken": [
+        "New deck"
+      ],
+      "expected": "New deck 2"
+    },
+    {
+      "taken": [
+        "New deck",
+        "New deck 2",
+        "New deck 3"
+      ],
+      "expected": "New deck 4"
+    }
+  ],
+  "toggles": [
+    {
+      "label": "a card the deck lacks is added",
+      "deckId": "custom.deck",
+      "cardId": "core.b",
+      "added": true,
+      "cardIds": [
+        "core.a",
+        "core.b"
+      ]
+    },
+    {
+      "label": "a card the deck holds is removed",
+      "deckId": "custom.deck",
+      "cardId": "core.a",
+      "added": false,
+      "cardIds": []
+    }
+  ],
+  "readOnlyDeckId": "subclass-list.qa",
+  "renames": [
+    {
+      "name": "  Burn  ",
+      "expected": "Burn"
+    },
+    {
+      "name": "   ",
+      "expected": "New deck"
+    }
+  ],
+  "drops": [
+    {
+      "label": "a card the deck lacks counts as added",
+      "deckId": "custom.deck",
+      "cardIds": [
+        "core.a",
+        "core.b",
+        "core.b"
+      ],
+      "added": 1,
+      "cardsAfter": [
+        "core.a",
+        "core.b"
+      ]
+    },
+    {
+      "label": "cards it already holds add nothing",
+      "deckId": "custom.deck",
+      "cardIds": [
+        "core.a"
+      ],
+      "added": 0,
+      "cardsAfter": [
+        "core.a"
+      ]
+    }
+  ],
+  "editable": {
+    "customDeckId": "custom.deck",
+    "builtInDeckId": "subclass-list.qa",
+    "allDeckId": "all",
+    "copyName": "Template (copy)"
+  }
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "fixture.namedCard",
+    "name": "Named Card"
+  },
+  {
+    "id": "otherCard",
+    "name": "Other Card"
+  }
+]

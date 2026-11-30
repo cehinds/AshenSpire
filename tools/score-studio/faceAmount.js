@@ -6,6 +6,16 @@ import { computeTokenBindings } from '../../src/model/validate.js';
 const AMOUNT_FIELD = 'amount';
 const SEARCH_MAX = 999;
 
+/** The reference `run` with no hero bonus: the rules both the amount box and the card face read. */
+export function CardOwnFaceRules(run)
+{
+    return {
+        ...run,
+        faceAttributes: {},
+        gearRules: [],
+    };
+}
+
 /** The tokens the amount box reads: pre-element, with `rules` already stripped of hero bonuses. */
 export function StudioOwnTokens(def, registries, rules)
 {

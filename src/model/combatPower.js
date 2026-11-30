@@ -14,6 +14,7 @@
 // An item is {kind, id, name, rarity, base, mods: [[key, n]], props: [tag], tags, poise, range, attackBase, magicShare, guardBase, art}; the
 // property rules its `props` name are passed as `rules` ({tag: {triggers, passives}}).
 import { GetActiveScoring } from './activeScoring.js';
+import { WithScoringLayers } from './scoringLayers.js';
 import { CountFaceDrawbacks } from './cardLimits.js';
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
 import { EffectiveCostGrowth, EffectiveWitherLimit, MechanicRule } from './combatMechanics.js';
@@ -137,11 +138,13 @@ export function CountSurcharge(rule, positive, count) {
 
 /** Score a card face: {raw, parts, positive}. `positive` is P, the sum of the positive non-cost parts. */
 export function ScoreCard(c, scoring = GetActiveScoring(), context = null) {
+  scoring = WithScoringLayers(scoring);
   return scorePrepared(c, scoring, slimOf(scoring), context);
 }
 
 /** Compile only for one read-only operation; create a new scorer after edits. */
 export function PrepareCardScorer(scoring = GetActiveScoring()) {
+  scoring = WithScoringLayers(scoring);
   const S = slimOf(scoring);
   return (card, context = null) => scorePrepared(card, scoring, S, context);
 }
@@ -236,14 +239,19 @@ function scorePrepared(c, scoring, S, context) {
       if (surcharge) add(UpgradeTagLabel(t), surcharge);
     }
   }
-  // Owner 2026-11-21 (scoring.effectCount): + weight per distinct real effect type scoring > 0, beyond the first (skipFirst).
-  // Not effects: costs, tag bonuses, keywords, multipliers (only `fx` parts count, so a tag sharing a status's part key cannot hide it); a rider (Poise) counts only on a card with no damage.
+  // Owner 2026-11-21 (scoring.effectCount): + weight per distinct real effect type scoring > 0,
+  // beyond the first (skipFirst). Not effects: costs, tag bonuses, multipliers, keywords unless
+  // countKeywords (only `fx` parts count); a rider (Poise) counts only on a card with no damage.
   const EC = scoring.effectCount;
   if (EC && EC.surchargeEnabled !== false && EC.weight) {
     const notEffect = new Set(['SP', 'MP', 'HP cost', 'discard']);
     const riders = new Set(EC.riders || []);
     const n = Object.entries(fx).filter(([k, v]) => v > 0 && !notEffect.has(k) && !(riders.has(k) && fx.damage > 0)).length;
-    const extra = Math.max(0, n - (EC.skipFirst ? 1 : 0));
+    // countKeywords: each distinct keyword counts as one more effect.
+    const keywordEffects = EC.countKeywords === true
+      ? new Set(c.kw).size
+      : 0;
+    const extra = Math.max(0, n + keywordEffects - (EC.skipFirst ? 1 : 0));
     add('effect count', CountSurcharge(EC, P, extra));
   }
   // scoring.drawbackCount: weight per drawback CARD_LIMITS counts (ops, keywords, debuffs on self).
@@ -272,17 +280,20 @@ function rarityDiscount(scoring, rarity) {
 
 /** Combat power: raw score minus the rarity discount (cards and items share one table; boss comes from scoring.items.rarityDiscount). */
 export function CombatPower(raw, rarity, scoring = GetActiveScoring()) {
+  scoring = WithScoringLayers(scoring);
   return raw - rarityDiscount(scoring, rarity);
 }
 
 /** Rank number from combat power: 0 = Unranked, 1..maxRank. */
 export function RankOf(cp, scoring = GetActiveScoring()) {
+  scoring = WithScoringLayers(scoring);
   const RK = scoring.rank;
   return cp <= RK.unrankedMax ? 0 : Math.min(RK.maxRank, Math.ceil(cp / RK.width));
 }
 export const RankName = (k) => (k === 0 ? 'Unranked' : 'Rank ' + k);
 /** The combat-power band of a rank, as text; it matches RankOf (Rank 1 starts just above unrankedMax, every later rank is `width` wide). */
 export function RankRange(k, scoring = GetActiveScoring()) {
+  scoring = WithScoringLayers(scoring);
   const RK = scoring.rank;
   if (k === 0) return `<= ${RK.unrankedMax}`;
   const lo = k === 1 ? RK.unrankedMax + 1 : RK.width * (k - 1) + 1;
@@ -292,6 +303,7 @@ export function RankRange(k, scoring = GetActiveScoring()) {
 /** Apply an optional per-card/item override ({raw, cp, rank, rarity}) to a scored row; returns row unchanged when absent. */
 export function ApplyScoringOverride(row, override, scoring = GetActiveScoring()) {
   if (!override || typeof override !== 'object') return row;
+  scoring = WithScoringLayers(scoring);
   const hasRarity = typeof override.rarity === 'string' && override.rarity.length > 0;
   const hasRaw = Number.isFinite(override.raw);
   const hasCp = Number.isFinite(override.cp);
@@ -352,9 +364,11 @@ function modOf(S, key) {
   return { label: key, calc: S.full.items.unmodelledMod.calc };
 }
 /** Label of an item modifier key ("strike.damage" -> "Strike damage", "self.statPoise" -> "Poise bonus"). */
-export const ModLabel = (key, scoring = GetActiveScoring()) => modOf(slimOf(scoring), key).label;
+export const ModLabel = (key, scoring = GetActiveScoring()) =>
+  modOf(slimOf(WithScoringLayers(scoring)), key).label;
 /** Points of one item modifier at value n. */
 export function ModValue(key, n, scoring = GetActiveScoring()) {
+  scoring = WithScoringLayers(scoring);
   const S = slimOf(scoring), m = modOf(S, key), x = +n || 0;
   const start = m.pre === 'extraHits' ? Math.max(0, x - 1) : m.pre === 'flag' ? (x ? 1 : 0) : x;
   return applyCalc(S, start, m.calc);
@@ -373,10 +387,12 @@ function opValueOf(S, op) {
   return 'flat' in e ? e.flat : applyCalc(S, a, e.calc);
 }
 /** Points of one property-rule op (restoreMana, draw, applyStatus, ...). */
-export const OpValue = (op, scoring = GetActiveScoring()) => opValueOf(slimOf(scoring), op);
+export const OpValue = (op, scoring = GetActiveScoring()) =>
+  opValueOf(slimOf(WithScoringLayers(scoring)), op);
 
 /** Points of a property rule ({triggers: [{on, cond, once, perTurn, everyNth, do}], passives}) over 3 rounds. */
 export function PropertyValue(rule, scoring = GetActiveScoring()) {
+  scoring = WithScoringLayers(scoring);
   if (!rule) return 0;
   const S = slimOf(scoring), PT = scoring.items.propertyTriggers, freq = PT.frequencyIn3Rounds;
   let v = 0;
@@ -397,6 +413,7 @@ export function PropertyValue(rule, scoring = GetActiveScoring()) {
  * Item raw rounds with Math.round (half toward +infinity), as the simulator does; card raw rounds half away from zero.
  */
 export function ScoreItem(it, scoring = GetActiveScoring(), rules = {}) {
+  scoring = WithScoringLayers(scoring);
   const S = slimOf(scoring), M = S.model, I = scoring.items, plays = I.plays;
   const parts = {};
   const allMods = [...(it.typeMods || []), ...(it.mods || [])];
@@ -510,6 +527,7 @@ function NamingOf(scoring)
  * Returns {name, rarityWord, effect, element, base, rank, upgrades, source, baseSource}. Every word is data in scoring.naming.card.
  */
 export function CardNameParts(c, ups = 0, scoring = GetActiveScoring()) {
+  scoring = WithScoringLayers(scoring);
   const N = NamingOf(scoring), G = N.card;
   const s = ScoreCard(c, scoring);
   const tags = c.tags || [];
@@ -614,6 +632,7 @@ function itemElementWord(it, parts) {
  * Returns {name, rarityWord, effect, element, base, rank, upgrades, source, dropped}.
  */
 export function ItemNameParts(it, ups = 0, scoring = GetActiveScoring(), rules = {}) {
+  scoring = WithScoringLayers(scoring);
   const W = NamingOf(scoring), I = W.item, s = ScoreItem(it, scoring, rules);
   const lastWord = String(it.name || '').trim().split(/\s+/).pop() || '';
   const typeKey = it.gearType || it.gearGroup || it.base || '';

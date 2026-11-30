@@ -1,5 +1,6 @@
 // The fixed files the Studio's own Save writes. The browser Studio and
 // tools/score-studio-save.mjs share them, so both name the same paths, kinds and keys.
+import saveFilesTable from './studioSaveFiles.json' with { type: 'json' };
 
 const bytesPerMebibyte = 1024 * 1024;
 const jsonExtension = '.json';
@@ -16,109 +17,161 @@ export const StudioSaveDownloadKind = 'ashenspire.studioSave';
 export const StudioCardsKind = 'ashenspire.studioCards';
 export const StudioArtLayersKind = 'ashenspire.studioArtLayers';
 export const StudioCardTemplatesKind = 'ashenspire.studioCardTemplates';
+export const StudioDecksKind = 'ashenspire.studioDecks';
+export const StudioWeightsKind = 'ashenspire.studioWeights';
+
+// Card edits go straight into the game's card file; only its id namespaces live there.
+export const StudioPackCardsPath = saveFilesTable.packCards.path;
+export const StudioPackCardIdKey = saveFilesTable.packCards.idKey;
+export const StudioPackCardIdPrefixes = Object.freeze([...saveFilesTable.packCards.idPrefixes]);
+// The old Studio cards file in StudioSaveDir; nothing reads it now that edits go to the game.
+export const StudioRetiredCardsFileName = saveFilesTable.retiredCardsFileName;
+export const StudioRetiredCardsWarning = saveFilesTable.retiredCardsWarning;
+
+/** True for an id the game's card file may hold. */
+export function IsStudioPackCardId(id)
+{
+    const isId = typeof id === 'string' && Boolean(id);
+    return isId && StudioPackCardIdPrefixes.some((prefix) => id.startsWith(prefix));
+}
+
+// Card fields the game reads that the card schema (SCHEMAS.card) does not list, by JSON type.
+export const StudioCardExtraFieldTypes = Object.freeze({
+    ...saveFilesTable.packCards.extraFieldTypes,
+});
+
+export const StudioCardChangeKeys = Object.freeze([...saveFilesTable.packCards.changeKeys]);
 
 export const StudioSaveFileNames = Object.freeze({
-  Cards: 'cards',
-  ArtLayers: 'artLayers',
-  Templates: 'templates',
+    Cards: 'cards',
+    ArtLayers: 'artLayers',
+    Templates: 'templates',
+    Decks: 'decks',
+    Weights: 'weights',
 });
 
 export const StudioSaveFiles = Object.freeze({
-  [StudioSaveFileNames.Cards]: Object.freeze({
-    path: studioSavePath(StudioSaveFileNames.Cards),
-    kind: StudioCardsKind,
-    dataKeys: Object.freeze([
-      'cards',
-      'removedCardIds',
-    ]),
-    stampsSavedAt: true,
-  }),
-  [StudioSaveFileNames.ArtLayers]: Object.freeze({
-    path: studioSavePath(StudioSaveFileNames.ArtLayers),
-    kind: StudioArtLayersKind,
-    dataKeys: Object.freeze([
-      'cardArtLayers',
-      'itemArtLayers',
-    ]),
-    stampsSavedAt: true,
-  }),
-  // Templates keep the template Import and Export shape, with no savedAt.
-  [StudioSaveFileNames.Templates]: Object.freeze({
-    path: studioSavePath(StudioSaveFileNames.Templates),
-    kind: StudioCardTemplatesKind,
-    dataKeys: Object.freeze(['templates']),
-    stampsSavedAt: false,
-  }),
+    // Card changes are merged into the game's card file, which has no header of its own.
+    [StudioSaveFileNames.Cards]: Object.freeze({
+        path: StudioPackCardsPath,
+        kind: StudioCardsKind,
+        dataKeys: Object.freeze([
+            'cards',
+            'removedCardIds',
+        ]),
+        stampsSavedAt: false,
+        savesToGame: true,
+    }),
+    [StudioSaveFileNames.ArtLayers]: Object.freeze({
+        path: studioSavePath(StudioSaveFileNames.ArtLayers),
+        kind: StudioArtLayersKind,
+        dataKeys: Object.freeze([
+            'cardArtLayers',
+            'itemArtLayers',
+        ]),
+        stampsSavedAt: true,
+    }),
+    // Templates keep the template Import and Export shape, with no savedAt.
+    [StudioSaveFileNames.Templates]: Object.freeze({
+        path: studioSavePath(StudioSaveFileNames.Templates),
+        kind: StudioCardTemplatesKind,
+        dataKeys: Object.freeze(['templates']),
+        stampsSavedAt: false,
+    }),
+    [StudioSaveFileNames.Decks]: Object.freeze({
+        path: studioSavePath(StudioSaveFileNames.Decks),
+        kind: StudioDecksKind,
+        dataKeys: Object.freeze(['decks']),
+        stampsSavedAt: true,
+    }),
+    // The applied weights' changes against the game's, with the Weights tab's own categories,
+    // moves and defaults.
+    [StudioSaveFileNames.Weights]: Object.freeze({
+        path: studioSavePath(StudioSaveFileNames.Weights),
+        kind: StudioWeightsKind,
+        dataKeys: Object.freeze([
+            'scoringChanges',
+            'categories',
+            'assignments',
+            'defaults',
+        ]),
+        stampsSavedAt: true,
+    }),
 });
+
+/** The names of the files the Save keeps in StudioSaveDir, not in the game. */
+export const StudioSaveDirFileNames = Object.freeze(
+    Object.keys(StudioSaveFiles).filter((name) => !StudioSaveFiles[name].savesToGame),
+);
 
 function studioSavePath(fileName)
 {
-  return `${StudioSaveDir}/${fileName}${jsonExtension}`;
+    return `${StudioSaveDir}/${fileName}${jsonExtension}`;
 }
 
 /** The header keys a file's document carries before its data keys. */
 export function StudioSaveHeaderKeys(name)
 {
-  const headerKeys = [
-    kindKey,
-    formatVersionKey,
-  ];
-  if (StudioSaveFiles[name].stampsSavedAt)
-  {
-    headerKeys.push(savedAtKey);
-  }
-  return headerKeys;
+    const headerKeys = [
+        kindKey,
+        formatVersionKey,
+    ];
+    if (StudioSaveFiles[name].stampsSavedAt)
+    {
+        headerKeys.push(savedAtKey);
+    }
+    return headerKeys;
 }
 
 /** The file's JSON: the header first, then its data keys in their fixed order. */
 export function StudioSaveDocument(
-  name,
-  data,
-  savedAt,
-  kind = StudioSaveFiles[name].kind,
+    name,
+    data,
+    savedAt,
+    kind = StudioSaveFiles[name].kind,
 )
 {
-  const spec = StudioSaveFiles[name];
-  const document = {
-    [kindKey]: kind,
-    [formatVersionKey]: StudioSaveFormatVersion,
-  };
-  if (spec.stampsSavedAt)
-  {
-    document[savedAtKey] = savedAt;
-  }
-  for (const key of spec.dataKeys)
-  {
-    document[key] = data[key];
-  }
-  return document;
+    const spec = StudioSaveFiles[name];
+    const document = {
+        [kindKey]: kind,
+        [formatVersionKey]: StudioSaveFormatVersion,
+    };
+    if (spec.stampsSavedAt)
+    {
+        document[savedAtKey] = savedAt;
+    }
+    for (const key of spec.dataKeys)
+    {
+        document[key] = data[key];
+    }
+    return document;
 }
 
 /** The data keys of a saved document, without its header: what a Save compares and applies. */
 export function StudioSaveData(name, document)
 {
-  const data = {};
-  for (const key of StudioSaveFiles[name].dataKeys)
-  {
-    data[key] = document[key];
-  }
-  return data;
+    const data = {};
+    for (const key of StudioSaveFiles[name].dataKeys)
+    {
+        data[key] = document[key];
+    }
+    return data;
 }
 
 /** JSON with object keys sorted, so equal content compares equal whatever order it was built in. */
 export function StableJson(value)
 {
-  if (Array.isArray(value))
-  {
-    return `[${value.map(StableJson).join(',')}]`;
-  }
-  if (value && typeof value === 'object')
-  {
-    const entries = Object.keys(value)
-      .filter((key) => value[key] !== undefined)
-      .sort()
-      .map((key) => `${JSON.stringify(key)}:${StableJson(value[key])}`);
-    return `{${entries.join(',')}}`;
-  }
-  return JSON.stringify(value ?? null);
+    if (Array.isArray(value))
+    {
+        return `[${value.map(StableJson).join(',')}]`;
+    }
+    if (value && typeof value === 'object')
+    {
+        const entries = Object.keys(value)
+            .filter((key) => value[key] !== undefined)
+            .sort()
+            .map((key) => `${JSON.stringify(key)}:${StableJson(value[key])}`);
+        return `{${entries.join(',')}}`;
+    }
+    return JSON.stringify(value ?? null);
 }

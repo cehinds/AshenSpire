@@ -1,0 +1,46 @@
+{
+  "id": "effectCount",
+  "label": "Effect count",
+  "file": "content/source/scoring.json",
+  "entries": [
+    {
+      "path": "effectCount",
+      "label": "Effect count score"
+    }
+  ],
+  "fields": [
+    {
+      "path": "countKeywords",
+      "label": "Keywords count",
+      "type": "boolean",
+      "default": false,
+      "hint": "On: each keyword on a card (Exhaust, Retain, ...) counts as one more effect for the effect-count score."
+    },
+    {
+      "path": "skipFirst",
+      "label": "First is free",
+      "type": "boolean",
+      "default": false,
+      "hint": "On: the first effect adds nothing; the score counts the effects after it."
+    },
+    {
+      "path": "weight",
+      "label": "Points per effect",
+      "type": "number",
+      "hint": "Points each counted effect adds to the card's score."
+    },
+    {
+      "path": "surchargeEnabled",
+      "label": "On",
+      "type": "boolean",
+      "default": true,
+      "hint": "Off: the effect count adds nothing to the score."
+    },
+    {
+      "path": "rule",
+      "label": "Rule",
+      "type": "text",
+      "hint": "What the effect count counts, in words."
+    }
+  ]
+}

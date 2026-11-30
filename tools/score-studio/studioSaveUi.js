@@ -1,5 +1,5 @@
-// The Studio side of File > Save: registers the card and art layer files, drives the
-// #draft-status pill, settles the draft against the saved files, and runs a Save.
+// File > Save in the Studio: its saved files, the #draft-status pill, the draft and the Save.
+// Card changes go into the game's card file, so the game plays the cards the Studio shows.
 
 import {
     ChooseDraftOrSavedFile,
@@ -15,8 +15,11 @@ import {
     StudioSaveDownloadName,
     StudioSaveFiles,
     StudioSaveFileNames,
+    StudioPackCardsPath,
+    StableJson,
 } from './studioSaveFiles.js';
 import { StudioText } from './studioText.js';
+import { ApplyScoringChanges, ScoringChanges } from './weightsStaging.js';
 
 export const StudioSaveMenuLabel = Object.freeze({
     Local: StudioText('toolsDialogs.studioSaveUi.menuLocal'),
@@ -32,23 +35,41 @@ const pillTextClass = Object.freeze({
 });
 const spanTag = 'span';
 const failedPillMs = 2500;
+// Saved cards are the game's cards, so only the art layers, decks and weights can differ from a
+// draft.
 const draftCarriedFiles = Object.freeze([
-    StudioSaveFileNames.Cards,
     StudioSaveFileNames.ArtLayers,
+    StudioSaveFileNames.Decks,
+    StudioSaveFileNames.Weights,
 ]);
 const toastText = Object.freeze({
     [StudioSaveResult.Saved]: StudioText(
         'toolsDialogs.studioSaveUi.saved',
-        { dir: StudioSaveDir },
+        {
+            cardsPath: StudioPackCardsPath,
+            dir: StudioSaveDir,
+        },
     ),
     [StudioSaveResult.Unchanged]: StudioText('toolsDialogs.studioSaveUi.unchanged'),
     [StudioSaveResult.Downloaded]: StudioText(
         'toolsDialogs.studioSaveUi.downloaded',
         { name: StudioSaveDownloadName },
     ),
+    withHeldBack: (text, count) =>
+        StudioText(
+            'toolsDialogs.studioSaveUi.withHeldBack',
+            {
+                text,
+                heldBack: StudioText('toolsDialogs.studioSaveUi.heldBack', { count }),
+            },
+        ),
 });
+const savedResults = Object.freeze([
+    StudioSaveResult.Saved,
+    StudioSaveResult.Unchanged,
+]);
 
-async function fetchJson(url, init)
+export async function FetchStudioJson(url, init)
 {
     const response = await fetch(url, init);
     const json = await response.json().catch(() => null);
@@ -77,6 +98,13 @@ function arrayOrEmpty(value)
         : [];
 }
 
+function arrayOr(value, fallback)
+{
+    return Array.isArray(value)
+        ? value
+        : fallback;
+}
+
 function renderPillText(className, text)
 {
     const span = document.createElement(spanTag);
@@ -103,7 +131,7 @@ function paintPill(pill, description)
 }
 
 // Blurring and refocusing the field commits its value and ends its edit burst.
-function commitFocusedField(isTextEntry)
+export function CommitFocusedField(isTextEntry)
 {
     const focused = document.activeElement;
     if (isTextEntry(focused))
@@ -120,10 +148,9 @@ function registerCardsFile(deps)
         name: cardsName,
         path: StudioSaveFiles[cardsName].path,
         read: () => ({
-            cards: deps.editedCards(),
-            removedCardIds: deps.removedCoreIds(),
+            cards: deps.packCardChanges(),
+            removedCardIds: deps.packRemovedIds(),
         }),
-        apply: (data) => deps.mergeStudioCards(deps.clone(data.cards), data.removedCardIds),
     });
 }
 
@@ -149,6 +176,48 @@ function registerArtLayersFile(deps)
             );
         },
     });
+}
+
+function registerDecksFile(deps)
+{
+    const decksName = StudioSaveFileNames.Decks;
+    const { state, clone } = deps;
+    RegisterStudioSaveFile({
+        name: decksName,
+        path: StudioSaveFiles[decksName].path,
+        read: () => ({ decks: state.customDecks }),
+        apply: (data) =>
+        {
+            state.customDecks = clone(data.decks);
+        },
+    });
+}
+
+// The weights file's read and apply come from the page (deps.weights), since they need its state.
+function registerWeightsFile(deps)
+{
+    if (!deps.weights)
+    {
+        return;
+    }
+    const weightsName = StudioSaveFileNames.Weights;
+    RegisterStudioSaveFile({
+        name: weightsName,
+        path: StudioSaveFiles[weightsName].path,
+        read: deps.weights.read,
+        apply: deps.weights.apply,
+    });
+}
+
+function draftWeightsData(draft, repoScoring)
+{
+    const settings = draft.weightSettings;
+    return {
+        scoringChanges: ScoringChanges(repoScoring, draft.scoring),
+        categories: settings?.categories,
+        assignments: settings?.assignments,
+        defaults: settings?.defaults,
+    };
 }
 
 class StudioSaveUi
@@ -222,15 +291,20 @@ class StudioSaveUi
 
     async save()
     {
-        commitFocusedField(this.#deps.isTextEntry);
+        CommitFocusedField(this.#deps.isTextEntry);
         this.#deps.flushDraft();
         const pill = document.getElementById(draftStatusId);
         if (this.#deps.isLocalServer)
         {
             pill.textContent = StudioSavePillText.Saving;
         }
+        const sentCards = this.#deps.snapshotPackCards();
         const outcome = await this.#controller.save();
-        this.#deps.toast(outcome.message ?? toastText[outcome.result]);
+        if (savedResults.includes(outcome.result))
+        {
+            this.#markCardsSaved(sentCards);
+        }
+        this.#deps.toast(this.#outcomeText(outcome));
         if (outcome.result === StudioSaveResult.Failed)
         {
             this.#showFailed(pill, outcome.detail);
@@ -245,9 +319,36 @@ class StudioSaveUi
         return this.#controller.revision();
     }
 
+    /** The saved weights file's categories, moves and defaults, or null with no file. */
+    savedWeightSettings()
+    {
+        const savedWeights = this.#controller.loadedFile(StudioSaveFileNames.Weights);
+        if (!savedWeights)
+        {
+            return null;
+        }
+        return {
+            categories: savedWeights.categories,
+            assignments: savedWeights.assignments,
+            defaults: savedWeights.defaults,
+        };
+    }
+
     hasStatus()
     {
         return this.#controller.status() !== StudioSaveStatus.None;
+    }
+
+    /** True when one saved file's content differs from what the Studio holds now. */
+    hasUnsavedFile(name)
+    {
+        return this.#controller.isFileChanged(name);
+    }
+
+    /** True when any save file differs from its saved copy, online or on a local server. */
+    hasChangedFiles()
+    {
+        return this.#controller.hasChangedFiles();
     }
 
     // True when the Studio differs from its saved files, even if it matches the game baseline.
@@ -260,10 +361,6 @@ class StudioSaveUi
     {
         const { state } = this.#deps;
         return {
-            [StudioSaveFileNames.Cards]: {
-                cards: arrayOrEmpty(draft.customCards),
-                removedCardIds: arrayOrEmpty(draft.removedCardIds),
-            },
             [StudioSaveFileNames.ArtLayers]: {
                 cardArtLayers: layersOr(draft.artLayers, state.artLayers),
                 itemArtLayers: layersOr(draft.itemArtLayers, state.itemArtLayers),
@@ -271,19 +368,35 @@ class StudioSaveUi
             [StudioSaveFileNames.Templates]: {
                 templates: arrayOrEmpty(draft.templates),
             },
+            [StudioSaveFileNames.Decks]: {
+                decks: arrayOr(draft.customDecks, state.customDecks),
+            },
+            [StudioSaveFileNames.Weights]: draftWeightsData(draft, state.repoScoring),
         };
     }
 
-    // Templates count only when the draft carries them; an older draft keeps the saved ones.
+    // Templates, decks and weight settings count only when the draft carries them.
+    // An older draft keeps the saved ones.
+    #draftComparedNames(draft)
+    {
+        const optionalKeys = {
+            [StudioSaveFileNames.Templates]: draft.templates,
+            [StudioSaveFileNames.Decks]: draft.customDecks,
+            [StudioSaveFileNames.Weights]: draft.weightSettings?.categories,
+        };
+        const carried = draftCarriedFiles.filter((name) => !(name in optionalKeys));
+        const optional = Object.keys(optionalKeys)
+            .filter((name) => Array.isArray(optionalKeys[name]));
+        return [
+            ...carried,
+            ...optional,
+        ];
+    }
+
     #draftMatchesSavedFiles(draft)
     {
         const scope = this.#draftSaveScope(draft);
-        const names = Array.isArray(draft.templates)
-            ? [
-                ...draftCarriedFiles,
-                StudioSaveFileNames.Templates,
-            ]
-            : draftCarriedFiles;
+        const names = this.#draftComparedNames(draft);
         return names.every((name) => this.#controller.matchesSaved(name, scope[name]));
     }
 
@@ -307,25 +420,68 @@ class StudioSaveUi
     #putSavedFilesIntoDraft(draft)
     {
         const { state, clone } = this.#deps;
-        const savedCards = this.#controller.loadedFile(StudioSaveFileNames.Cards) ?? {
-            cards: [],
-            removedCardIds: [],
-        };
         const savedArt = this.#controller.loadedFile(StudioSaveFileNames.ArtLayers) ?? {
             cardArtLayers: state.repoArtLayers,
             itemArtLayers: state.repoItemArtLayers,
         };
         const savedTemplates = this.#controller.loadedFile(StudioSaveFileNames.Templates);
+        const savedDecks = this.#controller.loadedFile(StudioSaveFileNames.Decks);
+        // Saved cards already live in the game's card file, so the draft drops its card edits.
         Object.assign(
             draft,
             clone({
-                customCards: savedCards.cards,
-                removedCardIds: savedCards.removedCardIds,
+                customCards: [],
+                removedCardIds: [],
                 artLayers: savedArt.cardArtLayers,
                 itemArtLayers: savedArt.itemArtLayers,
                 templates: savedTemplates?.templates ?? [],
+                customDecks: savedDecks?.decks ?? state.customDecks,
             }),
         );
+        this.#putSavedWeightsIntoDraft(draft);
+    }
+
+    // Saved weights replace the draft's applied and staged weights and its settings.
+    #putSavedWeightsIntoDraft(draft)
+    {
+        const savedWeights = this.#controller.loadedFile(StudioSaveFileNames.Weights);
+        if (!savedWeights)
+        {
+            return;
+        }
+        const repoScoring = this.#deps.state.repoScoring;
+        Object.assign(
+            draft,
+            this.#deps.clone({
+                scoring: ApplyScoringChanges(repoScoring, savedWeights.scoringChanges),
+                weightSettings: this.savedWeightSettings(),
+                pendingScoring: null,
+                pendingBase: null,
+            }),
+        );
+    }
+
+    // The card changes are measured against the saved cards, so they read empty once saved.
+    // An edit made while the Save was in flight keeps the cards Draft.
+    #markCardsSaved(sentCards)
+    {
+        const sentJson = StableJson(sentCards);
+        const unchangedSinceSend = StableJson(this.#deps.snapshotPackCards()) === sentJson;
+        this.#deps.markPackCardsSaved(sentCards);
+        if (unchangedSinceSend)
+        {
+            this.#controller.acceptCurrent(StudioSaveFileNames.Cards);
+        }
+    }
+
+    #outcomeText(outcome)
+    {
+        const text = outcome.message ?? toastText[outcome.result];
+        const heldBack = this.#deps.heldBackCardCount?.() ?? 0;
+        const notesHeldBack = heldBack > 0 && savedResults.includes(outcome.result);
+        return notesHeldBack
+            ? toastText.withHeldBack(text, heldBack)
+            : text;
     }
 
     #showFailed(pill, message)
@@ -344,16 +500,17 @@ class StudioSaveUi
     }
 }
 
-// deps: state, editedCards, removedCoreIds, mergeStudioCards, isLocalServer, isTextEntry,
-// flushDraft, writeDraftNow, storeDraft, refreshDirtyStatus, toast, download and clone.
+// deps: the page state and the callbacks InitSaveUi in studio/studioUis.js passes.
 export function InitStudioSaveUi(deps)
 {
     const controller = CreateStudioSave({
         isLocalServer: deps.isLocalServer,
-        fetchJson: deps.fetchJson ?? fetchJson,
+        fetchJson: deps.fetchJson ?? FetchStudioJson,
         download: deps.download,
     });
     registerCardsFile(deps);
     registerArtLayersFile(deps);
+    registerDecksFile(deps);
+    registerWeightsFile(deps);
     return new StudioSaveUi(deps, controller);
 }

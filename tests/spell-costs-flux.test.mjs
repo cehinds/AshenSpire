@@ -44,6 +44,7 @@ import {
     SpellCostCondition,
     WithSpellCostRules,
 } from './helpers/spellCostRules.mjs';
+import { WithFixCoreFactors } from './helpers/mech-c.mjs';
 
 const ruleCases = JSON.parse(
     readFileSync(new URL('./fixtures/spell-cost-rule-cases.json', import.meta.url), 'utf8'),
@@ -168,6 +169,14 @@ const fluxScaleExamples = [
     [8, 10],
     [10, 12],
 ];
+
+// The flux ships as x1 (owner ruling 2026-11-28); these fights set the fixture x1.25.
+function fluxFight(options = {})
+{
+    const made = fight(options);
+    WithFixCoreFactors(made.combat.fixCoreRules, 'elementFlux');
+    return made;
+}
 
 function everyRuleEnabled(block)
 {
@@ -416,14 +425,14 @@ function assertPaysQuote(combat, card, target)
     assert.equal(before.mana - combat.player.mana, quote.mana, `${card.cardId} MP`);
 }
 
-// The printed base is doubled because Core halves card base damage (ceil), so flux meets `base`.
+// Owner ruling 2026-11-28: Core plays the printed base 1:1, so flux meets `base`.
 function fluxQuote(combat, carrier, base)
 {
     return profileDamageReceipt(
         combat,
         combat.player,
         combat.enemies[0],
-        base * 2,
+        base,
         {
             ...carrier,
             skipRatingBonus: true,
@@ -475,7 +484,7 @@ function playSequenceCard(combat, enemy, card)
 
 function sequence(ids, { legacy = false, attributes = { strength: 2 } } = {})
 {
-    const { combat, enemy } = fight({ attributes });
+    const { combat, enemy } = fluxFight({ attributes });
     if (legacy)
     {
         delete combat.fixCoreRules.elementFlux;
@@ -638,7 +647,7 @@ test('a fight saved without spellCosts keeps printed costs and the Prepared-only
 
 test('shipped flux rules and the validator guard them', () =>
 {
-    assert.deepEqual(shipped.elementFlux, { version: 1, multiplier: 1.25 });
+    assert.deepEqual(shipped.elementFlux, { version: 1, multiplier: 1 });
     const flux = patch =>
         validateFixCoreRules({
             ...shipped,
@@ -653,7 +662,7 @@ test('shipped flux rules and the validator guard them', () =>
 
 test('a flux card is lifted x1.25 and floored; other elements and old fights are not', () =>
 {
-    const { combat } = fight();
+    const { combat } = fluxFight();
     combat.player.elementFlux = 'fire';
     for (const [base, want] of fluxFloorExamples)
     {
@@ -678,7 +687,7 @@ test('a flux card is lifted x1.25 and floored; other elements and old fights are
 
 test('FluxScale floors every number it lifts (Block, healing, status stacks)', () =>
 {
-    const { combat } = fight();
+    const { combat } = fluxFight();
     combat.player.elementFlux = 'fire';
     const scale = (carrier, value) => FluxScale(combat, combat.player, carrier, value);
     for (const [value, lifted] of fluxScaleExamples)
@@ -744,9 +753,10 @@ test('flux chain: Frost replaces Fire, a non-element spell clears it, a non-spel
 
 test('flux lifts Block and healing too, floored; the face shows the lifted number', () =>
 {
+    // Owner ruling 2026-11-28: Cinder Ward's 2 Block floors back to 2, so Rime Veil's 4 shows the lift.
     const wardIds = [
-        cinderDart,
-        'core.cinderWard',
+        frostNip,
+        'core.rimeVeil',
     ];
     const healIds = [
         'core.steadyHands',
@@ -754,7 +764,7 @@ test('flux lifts Block and healing too, floored; the face shows the lifted numbe
     ];
     const ward = sequence(wardIds).rows;
     const wardControl = sequence(wardIds, { legacy: true }).rows;
-    assert.ok(ward[1].block > wardControl[1].block, 'Cinder Ward after Fire gains more Block');
+    assert.ok(ward[1].block > wardControl[1].block, 'Rime Veil after Frost gains more Block');
     assert.equal(ward[1].blockFace, ward[1].block, 'Block face = Block gained');
     const heal = sequence(healIds).rows;
     const healControl = sequence(healIds, { legacy: true }).rows;
@@ -788,7 +798,7 @@ test('flux ends at the end of the turn and with the fight', () =>
 
 test('the second stance icon shows the flux element or the magic mark; hidden without rules', () =>
 {
-    const { combat } = fight();
+    const { combat } = fluxFight();
     const rules = ElementFluxRules(combat);
     const fire = { element: 'fire', multiplier: 1.25 };
     assert.equal(rules.multiplier, 1.25);

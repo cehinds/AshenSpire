@@ -17,6 +17,8 @@ import { SetCustomizationView } from './views.js';
 import { SetFiltersOpen } from './filterPanel.js';
 import { DomEvent, KeyName } from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
+import { Toast } from './toast.js';
+import { InitDesktopPanel } from '../desktopPanel.js';
 
 const GROUP_LABEL_CLASS = 'studio-menu-group-label';
 const MOVED_BUTTON_CLASSES = Object.freeze([
@@ -94,6 +96,9 @@ const MenuActions = Object.freeze({
         SaveStudioFiles();
     },
     selection: entry => StudioUi.cardSelectionUi?.[entry.method](),
+    studioUi: entry => StudioUi[entry.ui]?.[entry.method](),
+    // The earlier name, kept so entries written for it still run.
+    projectUi: entry => StudioUi.projectUi?.[entry.method](),
     clickEach: entry =>
     {
         for (const id of entry.clickIds)
@@ -201,6 +206,14 @@ function moveLabelIntoMenu(panel, entry)
     });
 }
 
+function addSeparator(panel)
+{
+    const rule = document.createElement(ElementTag.div);
+    rule.className = menuTable.separator.className;
+    rule.setAttribute(MenuMarkup.roleAttribute, menuTable.separator.role);
+    panel.append(rule);
+}
+
 function addGroupLabel(panel, entry)
 {
     const heading = document.createElement(ElementTag.div);
@@ -244,9 +257,22 @@ const EntryBuilders = Object.freeze({
     move: moveIntoMenu,
     moveLabel: moveLabelIntoMenu,
     group: addGroupLabel,
+    separator: addSeparator,
     submenu: moveSubmenu,
     link: addLink,
 });
+
+// Only the desktop app calls this: InitDesktopPanel adds nothing without its bridge.
+function addDesktopEntry({ group: groupText, id, text, run })
+{
+    const panel = document.getElementById(menuTable.desktopPanel.panelId);
+    const heading = document.createElement(ElementTag.div);
+    heading.className = GROUP_LABEL_CLASS;
+    heading.textContent = groupText;
+    const button = MenuItemButton(id, text);
+    button.addEventListener(DomEvent.Click, run);
+    panel.append(heading, button);
+}
 
 function buildMenu(menu)
 {
@@ -257,12 +283,28 @@ function buildMenu(menu)
     }
 }
 
-/** File > Save and Ctrl+S. When the Save lands, the templates it sent become the saved copy. */
-export function SaveStudioFiles()
+/** Writes the game's Studio files. When the Save lands, the templates it sent become saved. */
+export function SaveGameFiles()
 {
     const sentTemplates = StudioUi.cardTemplatesUi?.workingCopy();
     const saving = StudioUi.studioSaveUi?.save();
-    return saving?.then(outcome => markTemplatesSaved(outcome, sentTemplates));
+    return saving?.then(outcome =>
+    {
+        markTemplatesSaved(outcome, sentTemplates);
+        return outcome;
+    });
+}
+
+/** File > Save and Ctrl+S: the open project's Save; refused until the project has opened. */
+export function SaveStudioFiles()
+{
+    const session = StudioUi.projectSession;
+    if (!session)
+    {
+        Toast(StudioText(menuTable.notReadyTextKey));
+        return null;
+    }
+    return session.Save();
 }
 
 /** Fills the menu bar, then the gallery controls, then hides the old toolbar the menus replace. */
@@ -272,6 +314,12 @@ export function BuildStudioMenubar()
     {
         buildMenu(menu);
     }
+    InitDesktopPanel(
+        {
+            toast: Toast,
+            addMenuEntry: addDesktopEntry,
+        },
+    );
     BuildGalleryControls();
     document.querySelector(menuTable.hiddenToolbarSelector).hidden = true;
 }

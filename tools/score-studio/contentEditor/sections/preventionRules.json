@@ -1,0 +1,43 @@
+{
+  "id": "preventionRules",
+  "label": "Invulnerability and Evade",
+  "file": "content/source/combatExpansionMatchups.json",
+  "entries": [
+    {
+      "path": "prevention",
+      "label": "Invulnerability and Evade"
+    }
+  ],
+  "fields": [
+    {
+      "path": "order",
+      "label": "Spend order",
+      "type": "select",
+      "from": {
+        "file": "content/source/combatExpansionMatchups.json",
+        "path": "prevention.choices.order"
+      },
+      "hint": "evadeFirst: Evade tries each hit first and Invulnerability is kept. preventionFirst: Invulnerability or Decoy is spent first and Evade is kept."
+    },
+    {
+      "path": "spend.invulnerability",
+      "label": "Invulnerability spend",
+      "type": "select",
+      "from": {
+        "file": "content/source/combatExpansionMatchups.json",
+        "path": "prevention.choices.spend"
+      },
+      "hint": "perHit: one stack for each hit it blocks. perAction: one stack blocks every hit of a card or move."
+    },
+    {
+      "path": "spend.decoy",
+      "label": "Decoy spend",
+      "type": "select",
+      "from": {
+        "file": "content/source/combatExpansionMatchups.json",
+        "path": "prevention.choices.spend"
+      },
+      "hint": "perHit: one stack for each Near or Far hit it blocks. perAction: one stack blocks the whole action."
+    }
+  ]
+}

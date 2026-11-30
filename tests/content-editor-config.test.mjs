@@ -6,16 +6,21 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { FillTemplate } from '../src/model/textTemplate.js';
 import { LookUpPath } from '../src/model/valuePath.js';
-import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { CreateFieldRenderers } from '../tools/score-studio/contentEditor/fieldRenderers.js';
+import { CodecFor } from '../tools/score-studio/contentEditor/fileCodecs.js';
 import {
     IsListValueProvider,
     ListTemplateValues,
 } from '../tools/score-studio/contentEditor/listValues.js';
 import { IsEditableContentPath, OWNER_TOOLS, REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
-import { API_CONFIG, EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
+import {
+    API_CONFIG,
+    EDITOR_CONFIG,
+    ExpandedSections,
+    UI_CONFIG,
+} from './helpers/content-editor-config.mjs';
 
-const SECTIONS = ResolveSections(EDITOR_CONFIG);
+const SECTIONS = await ExpandedSections();
 // A section with a `kind` has its own editor and config; the rest are JSON field forms.
 const FIELD_SECTIONS = SECTIONS.filter((section) => !section.kind);
 const RENDERERS = CreateFieldRenderers(UI_CONFIG);
@@ -25,6 +30,12 @@ const UNFILLED_TOKEN = /\{[\w.:]+\}/;
 function readRepoJson(path)
 {
     return JSON.parse(readFileSync(join(REPO_ROOT, path), 'utf8'));
+}
+
+// A source file read the way the editor opens it: JSON, or a CSV table as { columns, rows }.
+function readRepoSource(path)
+{
+    return CodecFor(path).Parse(readFileSync(join(REPO_ROOT, path), 'utf8'));
 }
 
 function sectionFieldSets(section)
@@ -130,7 +141,7 @@ test('every list value provider and option source a section names resolves', () 
             ].filter(Boolean);
             for (const source of sources.filter((candidate) => candidate.file))
             {
-                const data = readRepoJson(source.file);
+                const data = readRepoSource(source.file);
                 const path = source.path || '';
                 assert.ok(LookUpPath(data, path).found, `${section.id}: ${source.file} ${path}`);
             }

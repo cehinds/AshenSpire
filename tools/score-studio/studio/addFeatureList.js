@@ -1,52 +1,98 @@
-// The inspector's Add Feature list: every effect, status, keyword and tag a card can take,
-// narrowed by the search box, with the best match picked while typing.
+// The inspector's Add Feature list: every effect, status, keyword and tag a card can take.
+// The search box narrows it and picks the best match while typing.
+import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
-import { OwnLabel } from './studioCore.js';
+import { studioRegistries } from './studioCore.js';
 import {
     FeatureTitleText,
     FeatureValueInfo,
 } from './featureText.js';
+import { StudioText } from '../studioText.js';
 import { DomIds } from './kit/studioConfig.js';
 
 const ADD_FEATURE_SELECT_ID = DomIds.addFeatureSelect;
 const ADD_FEATURE_SEARCH_ID = 'add-feature-search';
-const ADD_FEATURE_PROMPT = '+ Add Feature...';
-const NO_MATCH_TEXT = 'No match';
 const SEARCH_WORD_BREAK = /\s+/;
 const SCORING_NOTE_PREFIX = '$';
-// The effects Add Feature offers, as [value, label] options.
-const ADD_FEATURE_EFFECTS = Object.freeze([
-    ['effect:damage', 'Damage'],
-    ['effect:block', 'Block'],
-    ['effect:gainBarrier', 'Gain Bonus Poise (+5 Poise/stack)'],
-    ['effect:restorePoise', 'Restore Poise'],
-    ['effect:poiseDamage', 'Poise Damage'],
-    ['effect:draw', 'Draw Cards'],
-    ['effect:heal', 'Heal HP'],
-    ['effect:restoreStamina', 'Restore SP'],
-    ['effect:restoreMana', 'Restore MP'],
-    ['effect:applyReflect', 'Reflect'],
-    ['effect:removeStatus', 'Cleanse Debuff'],
-    ['effect:moveEngagement', 'Move Engagement'],
-    ['effect:pullEnemy', 'Pull Enemy'],
+const EFFECT_VALUE_PREFIX = 'effect:';
+const STATUS_VALUE_PREFIX = 'status:';
+const KEYWORD_VALUE_PREFIX = 'kw:';
+const TAG_VALUE_PREFIX = 'tag:';
+const GROUP_TAG = 'optgroup';
+const OPTION_TAG = 'option';
+const GROUP_OPTION_SELECTOR = `${GROUP_TAG} ${OPTION_TAG}`;
+// The effects Add Feature offers, by op, in list order; their words are addFeature.effects.
+const ADD_FEATURE_EFFECT_OPS = Object.freeze([
+    'damage',
+    'block',
+    'gainBarrier',
+    'restorePoise',
+    'poiseDamage',
+    'draw',
+    'heal',
+    'restoreStamina',
+    'restoreMana',
+    'applyReflect',
+    'removeStatus',
+    'moveEngagement',
+    'pullEnemy',
 ]);
-const AddFeatureStatusLabel = Object.freeze({
-    barrier: 'Status: Bonus Poise (barrier)',
-    ward: 'Status: Ward — Temp HP (ward)',
+const AddFeatureText = Object.freeze({
+    prompt: 'editorDock.addFeature.prompt',
+    noMatch: 'editorDock.addFeature.noMatch',
+    matchOne: 'editorDock.addFeature.matchOne',
+    matchMany: 'editorDock.addFeature.matchMany',
+    searchPlaceholder: 'editorDock.addFeature.searchPlaceholder',
+    statusOption: 'editorDock.addFeature.statusOption',
+    keywordOption: 'editorDock.addFeature.keywordOption',
+    effectPrefix: 'editorDock.addFeature.effects.',
+    statusLabelPrefix: 'editorDock.addFeature.statusLabels.',
+    effectsGroup: 'weightsTab.groups.effects',
+    statusesGroup: 'weightsTab.groups.statuses',
+    keywordsGroup: 'weightsTab.groups.keywords',
+    tagsGroup: 'weightsTab.groups.tags',
 });
 // Tags listed even without a weight of their own, by exact key or by prefix.
-const ALWAYS_LISTED_TAG = 'bonusPoise';
-const ALWAYS_LISTED_TAG_PREFIXES = Object.freeze([
-    'school:',
-    'maneuver:',
-]);
+const AddFeatureTags = editTable.addFeatureTags;
+
+function effectOption(op)
+{
+    return [
+        `${EFFECT_VALUE_PREFIX}${op}`,
+        StudioText(`${AddFeatureText.effectPrefix}${op}`),
+    ];
+}
+
+// A status with its own words in addFeature.statusLabels shows them; the rest show their id.
+function statusLabel(id)
+{
+    const ownKey = `${AddFeatureText.statusLabelPrefix}${id}`;
+    const ownLabel = StudioText(ownKey);
+    return ownLabel !== ownKey
+        ? ownLabel
+        : StudioText(AddFeatureText.statusOption, { id });
+}
 
 function statusOption(id)
 {
     return [
-        `status:${id}`,
-        OwnLabel(AddFeatureStatusLabel, id, `Status: ${id}`),
+        `${STATUS_VALUE_PREFIX}${id}`,
+        statusLabel(id),
     ];
+}
+
+function keywordOption(id)
+{
+    return [
+        `${KEYWORD_VALUE_PREFIX}${id}`,
+        StudioText(AddFeatureText.keywordOption, { id }),
+    ];
+}
+
+function isAlwaysListed(key)
+{
+    return AddFeatureTags.alwaysListed.includes(key)
+        || AddFeatureTags.alwaysListedPrefixes.some(prefix => key.startsWith(prefix));
 }
 
 function listsTag([key, weight])
@@ -56,31 +102,39 @@ function listsTag([key, weight])
         return false;
     }
     const weighted = weight.weight || weight.multiplier || weight.pMultiplier;
-    const alwaysListed = key === ALWAYS_LISTED_TAG
-        || ALWAYS_LISTED_TAG_PREFIXES.some(prefix => key.startsWith(prefix));
-    return Boolean(weighted || alwaysListed);
+    return Boolean(weighted || isAlwaysListed(key));
 }
 
-function weightedTagOptions()
+// Always-listed registered tags the scoring has no row for, labelled as the game labels them.
+function registeredTagLabels(scoringTags)
 {
-    return Object.entries(state.scoring.tags || {})
+    return (studioRegistries.tags || [])
+        .filter(tag => isAlwaysListed(tag.id) && !scoringTags[tag.id])
+        .map(tag => [
+            tag.id,
+            tag.label || tag.id,
+        ]);
+}
+
+// The tag options never depend on the card's type: every card may carry any listed tag.
+export function TagOptions()
+{
+    const scoringTags = state.scoring.tags || {};
+    const weighted = Object.entries(scoringTags)
         .filter(listsTag)
+        .map(([key, weight]) => [
+            key,
+            weight.label || key,
+        ]);
+    return [
+        ...weighted,
+        ...registeredTagLabels(scoringTags),
+    ]
         .sort(([first], [second]) => first.localeCompare(second))
-        .map(([key, weight]) => [`tag:${key}`, `${weight.label || key} (${key})`]);
-}
-
-// The full Add Feature list, kept so the search box can rebuild the select with only the matches.
-export function PopulateAddFeatureDropdown()
-{
-    const statusIds = Object.keys(state.scoring.statuses || {}).sort();
-    const keywordIds = Object.keys(state.scoring.keywords || {}).sort();
-    StudioUi.addFeatureGroups = {
-        'Effects': ADD_FEATURE_EFFECTS.map(option => [...option]),
-        'Statuses': statusIds.map(statusOption),
-        'Keywords': keywordIds.map(id => [`kw:${id}`, `Keyword: ${id}`]),
-        'Weighted Tags': weightedTagOptions(),
-    };
-    RenderAddFeatureOptions();
+        .map(([key, label]) => [
+            `${TAG_VALUE_PREFIX}${key}`,
+            `${label} (${key})`,
+        ]);
 }
 
 // Every word a search can match: the label, the id, and the feature's description and score text.
@@ -89,7 +143,11 @@ function addFeatureSearchText(value, label)
     return `${label} ${value} ${FeatureTitleText(FeatureValueInfo(value))}`.toLowerCase();
 }
 
-function namesEveryWord(words, value, text)
+function namesEveryWord(
+    words,
+    value,
+    text,
+)
 {
     const named = `${text} ${value}`.toLowerCase();
     return words.every(word => named.includes(word));
@@ -102,7 +160,12 @@ function matchingOptions(options, words)
     {
         return options;
     }
-    const named = ([value, text]) => namesEveryWord(words, value, text);
+    const named = ([value, text]) =>
+        namesEveryWord(
+            words,
+            value,
+            text,
+        );
     return options
         .filter(([value, text]) =>
         {
@@ -114,11 +177,11 @@ function matchingOptions(options, words)
 
 function optionGroup(label, options)
 {
-    const group = document.createElement('optgroup');
+    const group = document.createElement(GROUP_TAG);
     group.label = label;
     for (const [value, text] of options)
     {
-        const option = document.createElement('option');
+        const option = document.createElement(OPTION_TAG);
         option.value = value;
         option.textContent = text;
         group.appendChild(option);
@@ -130,16 +193,16 @@ function placeholderText(words, matched)
 {
     if (!words.length)
     {
-        return ADD_FEATURE_PROMPT;
+        return StudioText(AddFeatureText.prompt);
     }
     if (!matched)
     {
-        return NO_MATCH_TEXT;
+        return StudioText(AddFeatureText.noMatch);
     }
-    const plural = matched === 1
-        ? ''
-        : 'es';
-    return `${matched} match${plural}`;
+    const countKey = matched === 1
+        ? AddFeatureText.matchOne
+        : AddFeatureText.matchMany;
+    return StudioText(countKey, { count: matched });
 }
 
 // Appends each group's matches; returns how many options exist and how many matched.
@@ -165,9 +228,14 @@ function appendMatchingGroups(select, words)
 }
 
 // A new search picks its best match: the first name match in any group, else the first match.
-function pickSearchOption(select, words, previous, pickBest)
+function pickSearchOption(
+    select,
+    words,
+    previous,
+    pickBest,
+)
 {
-    const options = [...select.querySelectorAll('optgroup option')];
+    const options = [...select.querySelectorAll(GROUP_OPTION_SELECTOR)];
     // A rebuild that is not a new search (a rescore, undo, import) keeps the pick while listed.
     if (!pickBest || !words.length)
     {
@@ -176,11 +244,31 @@ function pickSearchOption(select, words, previous, pickBest)
             : '';
         return;
     }
-    const best = options.find(option => namesEveryWord(words, option.value, option.textContent))
+    const best = options.find(option =>
+        namesEveryWord(
+            words,
+            option.value,
+            option.textContent,
+        )
+    )
         || options[0];
     select.value = best
         ? best.value
         : '';
+}
+
+// The full Add Feature list, kept so the search box can rebuild the select with only the matches.
+export function PopulateAddFeatureDropdown()
+{
+    const statusIds = Object.keys(state.scoring.statuses || {}).sort();
+    const keywordIds = Object.keys(state.scoring.keywords || {}).sort();
+    StudioUi.addFeatureGroups = {
+        [StudioText(AddFeatureText.effectsGroup)]: ADD_FEATURE_EFFECT_OPS.map(effectOption),
+        [StudioText(AddFeatureText.statusesGroup)]: statusIds.map(statusOption),
+        [StudioText(AddFeatureText.keywordsGroup)]: keywordIds.map(keywordOption),
+        [StudioText(AddFeatureText.tagsGroup)]: TagOptions(),
+    };
+    RenderAddFeatureOptions();
 }
 
 // Rebuild the select from the search box: each search word must appear in the option's text.
@@ -192,14 +280,19 @@ export function RenderAddFeatureOptions({ pickBest = false } = {})
     const words = (search?.value || '').toLowerCase().split(SEARCH_WORD_BREAK).filter(Boolean);
     const previous = select.value;
     select.innerHTML = '';
-    const placeholder = document.createElement('option');
+    const placeholder = document.createElement(OPTION_TAG);
     placeholder.value = '';
     select.appendChild(placeholder);
     const { total, matched } = appendMatchingGroups(select, words);
     placeholder.textContent = placeholderText(words, matched);
     if (search)
     {
-        search.placeholder = `Search ${total} features`;
+        search.placeholder = StudioText(AddFeatureText.searchPlaceholder, { total });
     }
-    pickSearchOption(select, words, previous, pickBest);
+    pickSearchOption(
+        select,
+        words,
+        previous,
+        pickBest,
+    );
 }

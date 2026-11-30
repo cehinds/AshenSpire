@@ -1,0 +1,42 @@
+[
+  {
+    "name": "cardLimitsRespected passes cards inside the limit",
+    "check": "cardLimitsRespected",
+    "configs": {
+      "actionCosts": "content/source/actionCosts.json"
+    },
+    "patches": {
+      "actionCosts": {
+        "CARD_LIMITS": {
+          "maxEffects": 2,
+          "cardFiles": [
+            "tests/fixtures/checkers/cards.json"
+          ]
+        }
+      }
+    },
+    "criteria": {},
+    "failing": []
+  },
+  {
+    "name": "cardLimitsRespected reports a card over a planted effect limit",
+    "check": "cardLimitsRespected",
+    "configs": {
+      "actionCosts": "content/source/actionCosts.json"
+    },
+    "patches": {
+      "actionCosts": {
+        "CARD_LIMITS": {
+          "maxEffects": 1,
+          "cardFiles": [
+            "tests/fixtures/checkers/cards.json"
+          ]
+        }
+      }
+    },
+    "criteria": {},
+    "failing": [
+      "tests/fixtures/checkers/cards.json › fixture.twoEffects"
+    ]
+  }
+]

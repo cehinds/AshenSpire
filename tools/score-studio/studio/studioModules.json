@@ -77,6 +77,12 @@
       "$note": "The debounced local draft. Wire() flushes a pending draft when the tab is hidden or closed."
     },
     {
+      "id": "draftScope",
+      "path": "./draftScope.js",
+      "enabled": true,
+      "$note": "The draft key's scope: a Studio under a Pages channel folder keeps its own draft, the site-root Studio the bare key. No listeners of its own."
+    },
+    {
       "id": "shortcuts",
       "path": "./shortcuts.js",
       "enabled": true,
@@ -243,6 +249,25 @@
       "$note": "Edits to the selected card: one Undo step per typing burst, live number edits rescored in place, Auto text and MutateSelectedCard. No listeners; cardInspectorEdits and cardFeatureEdits wire the inspector controls."
     },
     {
+      "id": "upgradeRows",
+      "path": "./upgradeRows.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "One inspector row per numeric upgrade value, from upgradeRows.json. Wire() lets each row edit the upgraded card's own number."
+    },
+    {
+      "id": "cardSaveButton",
+      "path": "./cardSaveButton.js",
+      "enabled": true,
+      "$note": "The card editor's Save button beside the card options menu: lit while the selected card differs from the game's card file. studioUis wires it after the dock."
+    },
+    {
+      "id": "packCardSave",
+      "path": "./packCardSave.js",
+      "enabled": true,
+      "$note": "What File > Save writes into the game's card file: each pack card's changed keys against the last saved cards. No listeners."
+    },
+    {
       "id": "weightRowKit",
       "path": "./weightRowKit.js",
       "enabled": true,
@@ -285,11 +310,54 @@
       "$note": "The Weights tab's Naming group: the card name length limit and keep order, staged like other weight edits. No listeners beyond the group's own."
     },
     {
+      "id": "weightSettings",
+      "path": "./weightSettings.js",
+      "enabled": true,
+      "$note": "The Weights tab categories and saved defaults as plain data: create, rename, delete, move rows, a row's category and default. No listeners."
+    },
+    {
+      "id": "weightBulk",
+      "path": "./weightBulk.js",
+      "enabled": true,
+      "$note": "The Weights menu bulk actions on a list of rows: reset to default, set to 0, shown values, the Export file and Import. No listeners."
+    },
+    {
+      "id": "weightSettingsState",
+      "path": "./weightSettingsState.js",
+      "enabled": true,
+      "$note": "The Weights tab settings in the page: the starting categories, storing and restoring them, and the weights save file's read and apply. No listeners."
+    },
+    {
+      "id": "weightCategoryCards",
+      "path": "./weightCategoryCards.js",
+      "enabled": true,
+      "$note": "The Weights tab category cards: the rows the category filter and search leave, one card per category, and the filter's category options. No listeners; weightsPanel calls it."
+    },
+    {
+      "id": "weightPrompt",
+      "path": "./weightPrompt.js",
+      "enabled": true,
+      "$note": "The Weights menu ask modal: a category list, a name field, or both, with Cancel and confirm. No listeners of its own."
+    },
+    {
       "id": "weightsPanel",
       "path": "./weightsPanel.js",
       "enabled": true,
       "wiredByBoot": true,
-      "$note": "The Weights tab: every weight group's rows, the Naming group, the description gaps line and the toolbar count. Wire() adds the search box and group filter."
+      "$note": "The Weights tab: one card per category of weight rows, the Naming group, the description gaps line and the toolbar count. Wire() adds the search box and category filter."
+    },
+    {
+      "id": "weightBulkActions",
+      "path": "./weightBulkActions.js",
+      "enabled": true,
+      "$note": "What each Weights menu item does: staged bulk value changes, Export and Import, categories and scoring layer switches. No listeners; weightBulkMenu wires it."
+    },
+    {
+      "id": "weightBulkMenu",
+      "path": "./weightBulkMenu.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Weights menu: its items with the counts they act on and one checkbox per scoring layer. Wire() binds the menu from weightBulkMenu.json."
     },
     {
       "id": "cardWeightRows",

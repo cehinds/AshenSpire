@@ -31,13 +31,6 @@
       "params": {},
       "runs": "src/engine/gameProfileCombat.js PROTECTION_STAGE_HANDLERS.wardHp"
     },
-    "wardPoise": {
-      "kind": "damageStage",
-      "label": "Poise soaks the whole hit while Ward holds",
-      "sentence": "Poise soaks the whole rest while Ward holds",
-      "params": {},
-      "runs": "src/engine/gameProfileCombat.js PROTECTION_STAGE_HANDLERS.wardPoise"
-    },
     "stancePoise": {
       "kind": "damageStage",
       "label": "Poise softens hits in some stances",
@@ -73,7 +66,11 @@
       "params": {
         "amount": "number"
       },
-      "runs": "src/engine/statuses.js removeStatus"
+      "runs": "src/engine/statuses.js removeStatus",
+      "compiles": {
+        "field": "decay",
+        "value": "perTurnEnd"
+      }
     },
     "loseAllStacks": {
       "kind": "lifecycle",

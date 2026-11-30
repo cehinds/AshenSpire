@@ -9,6 +9,43 @@
     "symbol": "gainMeterGuard"
   },
   "statusId": "ward",
+  "modelVersion": 2,
+  "migrations": [
+    {
+      "$note": "Older fights saved with Poise-first or block-first Ward, or no Ward rules, move to the HP buffer at 5 HP per stack.",
+      "from": 1,
+      "to": 2,
+      "scope": "fight",
+      "ops": [
+        {
+          "op": "addField",
+          "path": "fixCoreRules.ward",
+          "default": {
+            "enabled": true,
+            "hpPerStack": 5,
+            "routing": "hpBuffer"
+          }
+        },
+        {
+          "op": "mapValue",
+          "path": "fixCoreRules.ward.routing",
+          "map": {
+            "blockFirst": "hpBuffer"
+          }
+        },
+        {
+          "op": "addField",
+          "path": "fixCoreRules.ward.routing",
+          "default": "hpBuffer"
+        },
+        {
+          "op": "addField",
+          "path": "fixCoreRules.ward.hpPerStack",
+          "default": 5
+        }
+      ]
+    }
+  ],
   "values": {
     "hpPerStack": 5,
     "decayPerTurn": 1
@@ -33,10 +70,9 @@
     },
     "parts.combat.routing": {
       "label": "How Ward soaks",
-      "hint": "hpBuffer: Ward is extra HP after Block. blockFirst: Ward gives Poise that soaks after Block.",
+      "hint": "hpBuffer: Ward is extra HP after Block.",
       "options": [
-        "hpBuffer",
-        "blockFirst"
+        "hpBuffer"
       ]
     },
     "parts.combat.enabled": {
@@ -55,8 +91,7 @@
       "label": "Ward HP on when Ward soaks as",
       "hint": "Ward stacks fill Ward HP only when the fight rules route Ward this way.",
       "options": [
-        "hpBuffer",
-        "blockFirst"
+        "hpBuffer"
       ]
     },
     "parts.pool.rulesPerStack": {
@@ -70,7 +105,6 @@
       "icon": "skill",
       "tint": "#6fa8ff",
       "stackMode": "add",
-      "decay": "perTurnEnd",
       "tooltip": "Ward adds a health buffer on your HP bar: each stack adds {values.hpPerStack} Ward HP. Hits meet Block first, then Ward absorbs the rest 1:1 before Poise and HP. Lose {values.decayPerTurn} stack ({derived.decayHp} Ward HP) at the start of your turn.",
       "sharedWord": true
     },
