@@ -383,7 +383,10 @@ function fixture(run)
         join(dir, 'tests/helpers/test-shards.mjs'),
     );
     // The runner reads its lanes and limits from the registry and refuses to run without one.
-    copyFileSync(join(ROOT, 'tests/registry.json'), join(dir, 'tests/registry.json'));
+    // Categories are dropped so a switched-off category cannot skip the fixture's own files.
+    const registryCopy = JSON.parse(readFileSync(join(ROOT, 'tests/registry.json'), 'utf8'));
+    registryCopy.categories = [];
+    writeFileSync(join(dir, 'tests/registry.json'), JSON.stringify(registryCopy));
     writeFileSync(
         join(dir, 'tests/engine.test.js'),
         'export function runTests(){throw new Error("ENGINE_LANE_MUST_NOT_RUN")}',

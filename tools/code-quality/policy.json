@@ -87,7 +87,10 @@
     "src/ui/screens/gameover.js",
     "src/ui/screens/history.js",
     "src/ui/screens/profileNotice.js",
-    "src/ui/screens/smithServices.js"
+    "src/ui/screens/smithServices.js",
+    "tests/deck-editor-in-place.test.mjs",
+    "tests/tools-reachability.test.mjs",
+    "tests/helpers/testFixture.mjs"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
