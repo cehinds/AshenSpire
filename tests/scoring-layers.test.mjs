@@ -178,6 +178,31 @@ test('scoring layers: all on returns the same table, and a patched table is not 
   assert.equal(IsScoringLayerOn(rarityOff, 'no-such-layer'), true);
 });
 
+test('scoring layers: the layered copy is reused until a layer flag on the same table flips', () =>
+{
+  const { raw } = CASES.rarityProbe;
+  const rareRarity = CASES.rarityProbe.rarities.find((rarity) =>
+    CombatPower(raw, rarity, shippedScoring) < raw);
+  const table = structuredClone(shippedScoring);
+  const layers = table[SCORING_LAYERS_KEY];
+  layers[RARITY_LAYER].enabled = false;
+  const first = WithScoringLayers(table);
+  assert.equal(WithScoringLayers(table), first, 'a second call reuses the copy');
+  assert.equal(GetActiveScoring(), GetActiveScoring(), 'the shipped active table is stable');
+  layers[RARITY_LAYER].enabled = true;
+  assert.equal(WithScoringLayers(table), table, 'flipped on: the table itself');
+  assert.ok(CombatPower(raw, rareRarity, table) < raw, 'flipped on: the discount applies');
+  layers[RANK_LAYER].enabled = false;
+  const rankOnly = WithScoringLayers(table);
+  assert.notEqual(rankOnly, first);
+  assert.ok(CombatPower(raw, rareRarity, table) < raw, 'rank off keeps the discount');
+  layers[RARITY_LAYER].enabled = false;
+  const both = WithScoringLayers(table);
+  assert.notEqual(both, rankOnly);
+  assert.equal(CombatPower(raw, rareRarity, table), raw, 'rarity off again: CP is raw');
+  assert.ok(RankOf(CASES.rankProbeCombatPowers.at(-1), table) <= CASES.rankOffMaxRank);
+});
+
 test('scoring layers: validation rejects a malformed layers section and accepts a valid one', () =>
 {
   for (const { layers, error } of CASES.invalidLayers)

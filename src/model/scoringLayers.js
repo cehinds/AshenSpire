@@ -9,6 +9,10 @@ export const SCORING_LAYER_PATH_SEPARATOR = '.';
 export const SCORING_LAYER_WILDCARD = '*';
 
 const LAYERED_MARKER = Symbol('ashenspire.scoringLayersApplied');
+const SIGNATURE_SEPARATOR = '|';
+
+// The last layered copy of each table, with the layer signature it was built for.
+const layeredCopies = new WeakMap();
 
 function IsContainer(value)
 {
@@ -113,6 +117,26 @@ function ApplyWhenOff(patched, whenOff, owned)
   }
 }
 
+// Which layers are off and what they set; a flipped flag or edited whenOff gives a new signature.
+function OffLayersSignature(offLayers)
+{
+  return offLayers
+    .map(([id, layer]) => `${id}=${JSON.stringify(layer.whenOff ?? null)}`)
+    .join(SIGNATURE_SEPARATOR);
+}
+
+function BuildLayeredCopy(scoring, offLayers)
+{
+  const owned = new WeakSet();
+  const patched = OwnedCopy(scoring, owned);
+  for (const [, layer] of offLayers)
+  {
+    ApplyWhenOff(patched, layer.whenOff, owned);
+  }
+  Object.defineProperty(patched, LAYERED_MARKER, { value: true });
+  return patched;
+}
+
 /** The ids of the scoring layers a table defines, in file order. */
 export function ScoringLayerIds(scoring)
 {
@@ -144,12 +168,16 @@ export function WithScoringLayers(scoring)
   {
     return scoring;
   }
-  const owned = new WeakSet();
-  const patched = OwnedCopy(scoring, owned);
-  for (const [, layer] of offLayers)
+  const signature = OffLayersSignature(offLayers);
+  const cached = layeredCopies.get(scoring);
+  if (cached?.signature === signature)
   {
-    ApplyWhenOff(patched, layer.whenOff, owned);
+    return cached.patched;
   }
-  Object.defineProperty(patched, LAYERED_MARKER, { value: true });
+  const patched = BuildLayeredCopy(scoring, offLayers);
+  layeredCopies.set(scoring, {
+    signature,
+    patched,
+  });
   return patched;
 }
