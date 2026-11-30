@@ -42,6 +42,144 @@
     }
   ],
   "runner": {
-    "$include": "checker-cases/runner.json"
+    "$include": "checker-cases/runner.json",
+    "partsSuite": {
+      "suite": {
+        "template": "everyHas",
+        "lane": "core",
+        "on": true,
+        "configs": {
+          "sample": "tests/fixtures/checkers/templates/sample.json"
+        },
+        "criteria": {
+          "from": {
+            "probe": "json.value",
+            "args": {
+              "config": "sample",
+              "path": "classes"
+            }
+          },
+          "in": {
+            "probe": "json.value",
+            "args": {
+              "config": "sample",
+              "path": "classes"
+            }
+          },
+          "names": {
+            "forward": "{key} is a class"
+          }
+        },
+        "parts": [
+          {
+            "template": "itemsObeyRule",
+            "criteria": {
+              "items": {
+                "probe": "json.keys",
+                "args": {
+                  "config": "sample",
+                  "path": "problems"
+                }
+              },
+              "rule": {
+                "probe": "json.value",
+                "args": {
+                  "config": "sample",
+                  "path": "problems.{item}"
+                }
+              },
+              "name": "{item} keeps the effect limit"
+            }
+          }
+        ]
+      },
+      "off": {
+        "ash is a class": "item switched off by the runner fixture"
+      },
+      "names": [
+        "ember is a class",
+        "frost is a class",
+        "ash is a class",
+        "ember keeps the effect limit",
+        "frost keeps the effect limit"
+      ],
+      "failing": [
+        "frost keeps the effect limit"
+      ]
+    },
+    "studioOracle": {
+      "suite": {
+        "template": "valuesMatch",
+        "lane": "core",
+        "on": true,
+        "configs": {
+          "sample": "tests/fixtures/checkers/templates/sample.json"
+        },
+        "criteria": {
+          "items": [
+            "ember"
+          ],
+          "name": "{item} › {field}",
+          "fields": [
+            {
+              "name": "cost",
+              "compare": "deepEqual",
+              "actual": {
+                "probe": "json.value",
+                "args": {
+                  "config": "sample",
+                  "path": "game.{item}.cost"
+                }
+              },
+              "expected": {
+                "probe": "game.cost",
+                "args": {
+                  "config": "sample",
+                  "path": "authored.{item}.cost"
+                }
+              },
+              "oracle": "studio",
+              "reason": "Studio holds this number"
+            }
+          ]
+        }
+      }
+    },
+    "deriveOracle": {
+      "suite": {
+        "template": "valuesMatch",
+        "lane": "core",
+        "on": true,
+        "configs": {
+          "sample": "tests/fixtures/checkers/templates/sample.json"
+        },
+        "criteria": {
+          "items": [
+            "ember"
+          ],
+          "name": "{item} › {field}",
+          "fields": [
+            {
+              "name": "cost",
+              "compare": "deepEqual",
+              "actual": {
+                "probe": "json.value",
+                "args": {
+                  "config": "sample",
+                  "path": "game.{item}.cost"
+                }
+              },
+              "expected": {
+                "probe": "derive.authoredCost",
+                "args": {
+                  "config": "sample",
+                  "path": "authored.{item}.cost"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
   }
 }
