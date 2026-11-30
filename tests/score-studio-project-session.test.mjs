@@ -44,7 +44,12 @@ function makeSession(overrides = {})
     const page = { snapshot: fixture.snapshot };
     const storage = fakeStorage();
     const deps = {
-        store: new ProjectStore({ backend: CreateMemoryBackend() }),
+        store: new ProjectStore({
+            backend: {
+                ...CreateMemoryBackend(),
+                kind: 'browser',
+            },
+        }),
         storage,
         keys: {
             draft: draftKey,
@@ -158,7 +163,9 @@ test('Save in a project other than the default never writes the game files', asy
 
 test('an active project that cannot be read is recovered, never replaced by the default', async () =>
 {
-    const { session, storage, calls } = makeSession();
+    const { session, storage, calls } = makeSession({
+        store: new ProjectStore({ backend: CreateMemoryBackend() }),
+    });
     storage.setItem('ashenspire:scoreStudioProject:v1', 'gone-project');
     const result = await session.Init();
     assert.equal(result.recoveredFrom, 'gone-project');
@@ -318,4 +325,20 @@ test('a project whose restore failed is never rebaselined over; it opens as reco
     const result = await reopened.session.Init();
     assert.equal(result.recoveredFrom, 'fragile');
     assert.equal(JSON.stringify(await first.session.store.Read('fragile')), before);
+});
+
+test('memory-only storage refuses every switch and keeps the workspace', async () =>
+{
+    const { session, calls, storage } = makeSession({
+        store: new ProjectStore({ backend: CreateMemoryBackend() }),
+    });
+    await session.Init();
+    storage.setItem(draftKey, 'kept draft');
+    assert.equal(await session.CreateProject({ name: 'Lost' }), false);
+    assert.equal(await session.OpenProject(DefaultProjectId), false);
+    assert.equal(calls.reloads, 0);
+    assert.equal(storage.getItem(draftKey), 'kept draft');
+    assert.ok(calls.toasts.some((text) => text.includes('Export your project')));
+    session.Export();
+    assert.ok(calls.toasts.some((text) => text.startsWith('Exported')));
 });

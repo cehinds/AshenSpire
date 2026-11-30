@@ -67,7 +67,8 @@
     "tooLarge": "The project is too large to store.",
     "notFound": "No project named {id}.",
     "readOnly": "Projects can only be written by a local server started with --editor-write.",
-    "httpStatus": "The project server answered {status}."
+    "httpStatus": "The project server answered {status}.",
+    "memoryOnly": "Project storage is unavailable in this browser, so switching projects would lose this workspace. Export your project to keep it."
   },
   "recovered": {
     "$note": "The project made from the workspace when the open project could not be read.",

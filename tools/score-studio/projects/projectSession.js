@@ -310,6 +310,11 @@ export class ProjectSession
     // resolveTarget runs after the unsaved question, so a cancel creates and imports nothing.
     async #switchVia(resolveTarget, failureKey = ToastKey.SwitchFailed)
     {
+        if (this.StoreKind === ProjectBackendKind.Memory)
+        {
+            await this.#deps.notify(StudioText('projects.error.memoryOnly'));
+            return false;
+        }
         if (!await this.#settleUnsaved())
         {
             return false;
