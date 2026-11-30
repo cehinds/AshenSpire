@@ -17,6 +17,8 @@ const readWriteMode = 'readwrite';
 const httpNotFound = 404;
 const successEvent = 'success';
 const errorEvent = 'error';
+const completeEvent = 'complete';
+const abortEvent = 'abort';
 const upgradeEvent = 'upgradeneeded';
 const idKeyPath = 'id';
 
@@ -75,33 +77,46 @@ function openDatabase(indexedDb)
     return settled(request);
 }
 
+// A write is done when its transaction completes; an abort or error at commit rejects it.
+function transactionDone(transaction)
+{
+    return new Promise((resolveDone, rejectDone) =>
+    {
+        transaction.addEventListener(completeEvent, () => resolveDone());
+        transaction.addEventListener(errorEvent, () => rejectDone(transaction.error));
+        transaction.addEventListener(abortEvent, () => rejectDone(transaction.error));
+    });
+}
+
 /** A backend that keeps records in the browser's IndexedDB, one row per project. */
 export function CreateIndexedDbBackend(indexedDb = globalThis.indexedDB)
 {
     let opening = null;
-    const table = async (mode) =>
+    const open = async (mode) =>
     {
         opening ??= openDatabase(indexedDb);
         const database = await opening;
-        return database
-            .transaction(ProjectStorageNames.tableName, mode)
-            .objectStore(ProjectStorageNames.tableName);
+        return database.transaction(ProjectStorageNames.tableName, mode);
     };
+    const tableOf = (transaction) => transaction.objectStore(ProjectStorageNames.tableName);
     return {
         kind: ProjectBackendKind.Browser,
         async list()
         {
-            const rows = await settled((await table(readOnlyMode)).getAll());
+            const rows = await settled(tableOf(await open(readOnlyMode)).getAll());
             return rows.map(ProjectSummary);
         },
         async read(id)
         {
-            const row = await settled((await table(readOnlyMode)).get(id));
+            const row = await settled(tableOf(await open(readOnlyMode)).get(id));
             return row ?? null;
         },
         async write(record)
         {
-            await settled((await table(readWriteMode)).put(record));
+            const transaction = await open(readWriteMode);
+            const done = transactionDone(transaction);
+            tableOf(transaction).put(record);
+            await done;
         },
     };
 }
