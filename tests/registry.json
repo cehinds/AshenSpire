@@ -17808,6 +17808,18 @@
         "anchoring a short gallery never requests computed styles for Document": true
       }
     },
+    "tests/score-studio-no-literals.test.mjs": {
+      "category": "tooling",
+      "$note": "Literal ratchet: no Score Studio file may hold more literals than its allowlist max.",
+      "on": true,
+      "tests": {
+        "the scanner counts what its cases expect": true,
+        "every scanned file has an allowlist entry": true,
+        "no file holds more literals than its max": true,
+        "no max sits above its file count": true,
+        "every allowlist entry names a scanned file": true
+      }
+    },
     "tests/score-studio-rebalance-session.test.mjs": {
       "category": "tooling",
       "$note": "",
