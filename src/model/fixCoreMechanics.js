@@ -114,6 +114,9 @@ const COUNTER_STACK_KEYS = Object.freeze([
   'stacksByTag',
   'armedWhileStacks',
   'enemyBadgeStacks',
+  'answerInAnyStance',
+  'armFromTag',
+  'answerAttackTags',
 ]);
 /** The Counter-stack rules a fight plays under (the `counter` block with `stackSource: "card"`), or null for the Block-as-stacks rule of an earlier fight. */
 export const FixCoreCounterStacks = ctx => fixCoreEnabled(ctx) && rawRules(ctx).counter?.stackSource === 'card' ? rawRules(ctx).counter : null;
@@ -123,6 +126,11 @@ export const CounterDecayClock = ctx => FixCoreCounterStacks(ctx)?.decayClock ??
 export const CounterArmedWhileStacks = ctx => FixCoreCounterStacks(ctx)?.armedWhileStacks === true;
 /** The Counter badge stacks an enemy Counter move grants (theme B, 2026-11-17); 0 for a fight saved without the key. */
 export const EnemyCounterBadgeStacks = ctx => Math.max(0, FixCoreCounterStacks(ctx)?.enemyBadgeStacks | 0);
+// Counter stacks act like a tag the holder carries, so they answer in any stance and any tagged card can arm them.
+// A fight saved without these keys keeps the Counter-stance rule and answers every covered attack.
+export const CounterAnswersInAnyStance = ctx => FixCoreCounterStacks(ctx)?.answerInAnyStance === true;
+export const CounterArmsFromTag = ctx => FixCoreCounterStacks(ctx)?.armFromTag === true;
+export const CounterAnswerAttackTags = ctx => FixCoreCounterStacks(ctx)?.answerAttackTags ?? null;
 function wholeStackEntry(table, key)
 {
   const value = table?.[key];
@@ -178,6 +186,35 @@ function invalidStackTable(table, stacksMax)
   return Object.values(table)
     .some(value => !Number.isInteger(value) || value < 1 || value > stacksMax);
 }
+const isStringList = value => Array.isArray(value) && value.every(item => typeof item === 'string');
+
+function optionalBoolean(value)
+{
+  return value === undefined || typeof value === 'boolean';
+}
+
+function validAttackTagRule(rule)
+{
+  if (rule === undefined)
+  {
+    return true;
+  }
+  if (typeof rule !== 'object' || rule === null)
+  {
+    return false;
+  }
+  return typeof rule.all === 'boolean'
+    && isStringList(rule.except)
+    && isStringList(rule.only);
+}
+
+function invalidCounterTagRules(row)
+{
+  return !optionalBoolean(row.answerInAnyStance)
+    || !optionalBoolean(row.armFromTag)
+    || !validAttackTagRule(row.answerAttackTags);
+}
+
 function validateCounterStacks(row) {
   if (!row || row.stackSource === undefined) return;
   const whole = value => Number.isInteger(value) && value >= 0;
@@ -188,12 +225,15 @@ function validateCounterStacks(row) {
     || invalidStackTable(row.stacksByTag, row.stacksMax)
     || (row.decayClock !== undefined && row.decayClock !== 'ownerTurnStart')
     || (row.armedWhileStacks !== undefined && typeof row.armedWhileStacks !== 'boolean')
-    || (row.enemyBadgeStacks !== undefined && !whole(row.enemyBadgeStacks))) {
+    || (row.enemyBadgeStacks !== undefined && !whole(row.enemyBadgeStacks))
+    || invalidCounterTagRules(row)) {
     throw new Error(
       'FixCore counter stacks require stackSource "card", returnPerStack, advantageShare, '
       + 'whole consumePerHit, decayPerTurn, stacksUpgradeBonus, stacksMax >= 1, '
       + 'stacksPerCard, stacksByCard and stacksByTag values within 1..stacksMax, '
-      + 'decayClock "ownerTurnStart", boolean armedWhileStacks, whole enemyBadgeStacks',
+      + 'decayClock "ownerTurnStart", boolean armedWhileStacks, whole enemyBadgeStacks, '
+      + 'boolean answerInAnyStance and armFromTag, '
+      + 'answerAttackTags { all: boolean, except: string[], only: string[] }',
     );
   }
 }
