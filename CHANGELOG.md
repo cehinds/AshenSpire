@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
+- **Score Studio weights: bulk actions, scoring layers, categories** ([#3206](https://github.com/cehinds/AshenSpire/pull/3206), `0.7.5.393`). The Weights tab has one menu to reset, set as default, zero, export or import the shown weights. It also switches scoring layers such as rarity and rank on or off, and sorts weights into your own categories.
 - **Score Studio deck editor, keywords as effects, a workspace that stays** ([#3204](https://github.com/cehinds/AshenSpire/pull/3204), `0.7.5.393`). Decks sit beside the card gallery: click or drag cards in, edit, save and test a deck from one panel. Keywords now count as effects, and a reload brings back the open deck and filters.
 - **Score Studio: counter stacks per counter type, matching damage, a card Save button** ([#3203](https://github.com/cehinds/AshenSpire/pull/3203), `0.7.5.391`). Studio card faces print the same damage as the editor, and melee, spell and ranged counters get their own stack counts. An edited card shows a Save button.
 - **Score Studio links at the top of the builds page** ([#3202](https://github.com/cehinds/AshenSpire/pull/3202), `0.7.5.389`). The builds page opens with links to use Score Studio online and to download its Windows installer.

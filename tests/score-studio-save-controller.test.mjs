@@ -428,7 +428,7 @@ test('studio save: a loaded file whose kind is not the registered kind is refuse
 });
 
 // The Studio side with a fake server, a fake draft store and a choice that counts its asks.
-function setupSaveUi({ savedFiles, choice, storage, asked })
+function setupSaveUi({ savedFiles, choice, storage, asked, weights })
 {
   ClearStudioSaveFiles();
   const emptyLayers = {
@@ -437,6 +437,7 @@ function setupSaveUi({ savedFiles, choice, storage, asked })
   const { fetchJson } = createFakeServer(savedFiles, httpOk);
   return InitStudioSaveUi({
     state: {
+      repoScoring: repoWeights,
       artLayers: emptyLayers,
       itemArtLayers: emptyLayers,
       repoArtLayers: emptyLayers,
@@ -460,6 +461,7 @@ function setupSaveUi({ savedFiles, choice, storage, asked })
     {
       storage.draft = JSON.stringify(draft);
     },
+    weights,
   });
 }
 
@@ -729,3 +731,174 @@ test('studio save: acceptCurrent takes a file read against what was saved as Sav
     controller.acceptCurrent(cardsName);
     assert.equal(controller.status(), StudioSaveStatus.Saved);
   });
+
+const weightsName = StudioSaveFileNames.Weights;
+const repoWeights = Object.freeze({
+  costs: {
+    sp: {
+      weight: -5,
+    },
+  },
+});
+const savedWeightsData = Object.freeze({
+  scoringChanges: [
+    {
+      path: [
+        'costs',
+        'sp',
+        'weight',
+      ],
+      value: 9,
+    },
+  ],
+  categories: [
+    {
+      id: 'saved',
+      label: 'Saved',
+    },
+  ],
+  assignments: {
+    'costs:sp': 'saved',
+  },
+  defaults: {
+    'costs:sp': 4,
+  },
+});
+
+// A fake page whose weights file reads one object and records each apply.
+function fakeWeightsPage()
+{
+  const page = {
+    data: {
+      scoringChanges: [],
+      categories: [],
+      assignments: {},
+      defaults: {},
+    },
+    applied: [],
+  };
+  page.read = () => page.data;
+  page.apply = (data) =>
+  {
+    page.applied.push(data);
+    page.data = structuredClone(data);
+  };
+  return page;
+}
+
+test('studio save: the weights file applies on load, but not under a draft', async () =>
+{
+  const savedFiles = {
+    [weightsName]: savedDocument(weightsName, savedWeightsData),
+  };
+  for (const draftApplies of [false, true])
+  {
+    const page = fakeWeightsPage();
+    const ui = setupSaveUi({
+      savedFiles,
+      choice: StudioSaveChoice.KeepDraft,
+      storage: {},
+      asked: {
+        count: 0,
+      },
+      weights: page,
+    });
+    await ui.loadSavedFiles();
+    ui.applySavedFiles({ draftApplies });
+    const expected = draftApplies
+      ? []
+      : [savedWeightsData];
+    assert.deepEqual(page.applied, expected, `draftApplies ${draftApplies}`);
+    assert.equal(ui.hasUnsavedFile(weightsName), draftApplies);
+  }
+});
+
+test('studio save: Use the saved file puts the saved weights and settings into the draft',
+  async () =>
+  {
+    const savedFiles = {
+      [weightsName]: savedDocument(weightsName, savedWeightsData),
+    };
+    const storage = {
+      draft: null,
+    };
+    const asked = {
+      count: 0,
+    };
+    const ui = setupSaveUi({
+      savedFiles,
+      choice: StudioSaveChoice.UseSaved,
+      storage,
+      asked,
+      weights: fakeWeightsPage(),
+    });
+    await ui.loadSavedFiles();
+    await ui.reconcileDraft({
+      scoring: {},
+      pendingScoring: {},
+      pendingBase: {},
+      weightSettings: {
+        categories: [],
+        assignments: {},
+        defaults: {},
+      },
+      studioSaveRevision: revisionTwo,
+    });
+    assert.equal(asked.count, 1);
+    const storedDraft = JSON.parse(storage.draft);
+    const { scoringChanges, ...savedSettings } = savedWeightsData;
+    assert.equal(storedDraft.scoring.costs.sp.weight, scoringChanges[0].value);
+    assert.deepEqual(storedDraft.weightSettings, savedSettings);
+    assert.equal(storedDraft.pendingScoring, null);
+  });
+
+test('studio save: the saved weights file gives its settings to a draft made before them',
+  async () =>
+  {
+    const savedFiles = {
+      [weightsName]: savedDocument(weightsName, savedWeightsData),
+    };
+    const ui = setupSaveUi({
+      savedFiles,
+      choice: StudioSaveChoice.KeepDraft,
+      storage: {},
+      asked: {
+        count: 0,
+      },
+      weights: fakeWeightsPage(),
+    });
+    assert.equal(ui.savedWeightSettings(), null);
+    await ui.loadSavedFiles();
+    const { scoringChanges, ...savedSettings } = savedWeightsData;
+    assert.deepEqual(ui.savedWeightSettings(), savedSettings);
+    assert.equal(scoringChanges.length > 0, true);
+  });
+
+test('studio save: after a Save the loaded weights file is the one just written', async () =>
+{
+  const savedFiles = {
+    [weightsName]: savedDocument(weightsName, savedWeightsData),
+  };
+  const page = fakeWeightsPage();
+  const { controller } = setup({ savedFiles });
+  ClearStudioSaveFiles();
+  RegisterStudioSaveFile({
+    name: weightsName,
+    path: StudioSaveFiles[weightsName].path,
+    read: page.read,
+    apply: page.apply,
+  });
+  await loadWithBaseline(controller);
+  controller.applyLoaded();
+  page.data = {
+    ...page.data,
+    defaults: {
+      'costs:sp': 1,
+    },
+  };
+  assert.equal(controller.isFileChanged(weightsName), true);
+  const outcome = await controller.save();
+  assert.equal(outcome.result, StudioSaveResult.Saved);
+  assert.deepEqual(controller.loadedFile(weightsName), page.data);
+  assert.equal(controller.isFileChanged(weightsName), false);
+});

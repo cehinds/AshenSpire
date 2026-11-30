@@ -261,6 +261,21 @@
     "tools/score-studio/studio/views.js": {
       "max": 1
     },
+    "tools/score-studio/studio/weightBulk.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/weightBulkActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/weightBulkMenu.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/weightCategoryCards.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/weightPrompt.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/weightRow.js": {
       "max": 26
     },
@@ -273,11 +288,17 @@
     "tools/score-studio/studio/weightRows.js": {
       "max": 31
     },
+    "tools/score-studio/studio/weightSettings.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/weightSettingsState.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/weightStaging.js": {
       "max": 13
     },
     "tools/score-studio/studio/weightsPanel.js": {
-      "max": 22
+      "max": 10
     },
     "tools/score-studio/studio/workspaceTabs.js": {
       "max": 19

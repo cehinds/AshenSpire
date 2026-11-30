@@ -36,6 +36,7 @@ function draftRecord()
         customDecks: state.customDecks,
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
+        weightSettings: state.weightSettings,
         studioSaveRevision: studioSaveUi?.revision() ?? null,
     };
 }
