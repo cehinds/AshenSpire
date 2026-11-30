@@ -1,0 +1,263 @@
+{
+  "$note": "Cases for tests/feature-runner.test.mjs: families still on legacy code that must rebuild from rules and play the same (parityFamilies), the engine fields each status of a family on the runner must get (runnerFamilies), and JSON-only rule edits that must change the game.",
+  "parityFamilies": [],
+  "runnerFamilies": {
+    "damageOverTime": {
+      "burn": {
+        "decay": "perTurnEnd",
+        "fluxPerTurn": 1,
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "loseHp",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "burn",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "venom": {
+        "decay": "perTurnEnd",
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "loseHp",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "venom",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "crimsonBlight": {
+        "decay": {
+          "duration": 3
+        },
+        "fluxPerTurn": 1,
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "loseHp",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "crimsonBlight",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "necroticBlight": {
+        "decay": "none",
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "loseHp",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "necroticBlight",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "regen": {
+        "decay": "none",
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "heal",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "regen",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "fight": {
+    "enemyId": "wanderingSoldier",
+    "seeds": [
+      7,
+      77,
+      512
+    ],
+    "turns": 4,
+    "variants": [
+      {},
+      {
+        "reactionRulesVersion": 2
+      },
+      {
+        "reactionRulesVersion": 2,
+        "combatExpansionVersion": 2
+      }
+    ],
+    "player": {
+      "classId": "reaver",
+      "hp": 200,
+      "maxHp": 200,
+      "energyMax": 10,
+      "stamina": 10,
+      "maxStamina": 10,
+      "mana": 10,
+      "maxMana": 10,
+      "drawPerTurn": 1,
+      "deck": []
+    },
+    "enemy": {
+      "hp": 200,
+      "maxHp": 200,
+      "stamina": 0,
+      "maxStamina": 0,
+      "plannedMoves": []
+    },
+    "ward": {
+      "value": 20,
+      "max": 20
+    },
+    "enemyStacks": {
+      "burn": 3,
+      "venom": 2,
+      "crimsonBlight": 2,
+      "necroticBlight": 2,
+      "regen": 1
+    },
+    "playerStacks": {
+      "venom": 2,
+      "regen": 3
+    }
+  },
+  "ruleEdits": [
+    {
+      "name": "Burn without its loseHpPerStack step takes no HP",
+      "feature": "burn",
+      "removeMethod": "loseHpPerStack",
+      "variant": {},
+      "stacks": 3,
+      "measure": "hpLost",
+      "before": 3,
+      "after": 0
+    },
+    {
+      "name": "Burn without its fadeByDecay step keeps its stacks",
+      "feature": "burn",
+      "removeMethod": "fadeByDecay",
+      "variant": {},
+      "stacks": 3,
+      "measure": "stacksLost",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "name": "Burn whose drainWard amount is 3 takes 3 Ward a turn",
+      "feature": "burn",
+      "setStep": {
+        "method": "drainWard",
+        "amount": 3
+      },
+      "variant": {
+        "reactionRulesVersion": 2,
+        "combatExpansionVersion": 2
+      },
+      "stacks": 3,
+      "measure": "wardLost",
+      "before": 1,
+      "after": 3
+    }
+  ],
+  "handWrittenGuard": {
+    "feature": "regen",
+    "field": "decay",
+    "value": "perTurnEnd"
+  },
+  "conditionCase": {
+    "feature": "burn",
+    "methods": {
+      "whileHeldTest": {
+        "compiles": {
+          "if": {
+            "p": "hasStatus",
+            "status": "{statusId}"
+          }
+        }
+      },
+      "whenTargetTest": {
+        "compiles": {
+          "if": {
+            "p": "eventTargetIsOwner"
+          }
+        }
+      }
+    },
+    "rule": {
+      "on": "cardPlayed",
+      "do": [
+        {
+          "method": "whileHeldTest"
+        },
+        {
+          "method": "loseHpPerStack"
+        },
+        {
+          "method": "whenTargetTest"
+        }
+      ]
+    },
+    "expectedHook": {
+      "on": "cardPlayed",
+      "do": [
+        {
+          "op": "loseHp",
+          "target": "owner",
+          "amount": {
+            "f": "stacks",
+            "status": "burn",
+            "of": "owner"
+          }
+        }
+      ],
+      "if": {
+        "p": "all",
+        "preds": [
+          {
+            "p": "hasStatus",
+            "status": "burn"
+          },
+          {
+            "p": "eventTargetIsOwner"
+          }
+        ]
+      }
+    }
+  }
+}
