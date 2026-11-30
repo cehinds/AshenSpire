@@ -1,11 +1,7 @@
-// The card inspector: Card Basics, the scoring override and the Active Features rows with
-// their score chips. The Add Feature list and search are addFeatureList.js.
+// The card inspector: Card Basics, the scoring override and the Active Features rows with chips.
+// The Add Feature list and search are addFeatureList.js.
 import { state, StudioUi } from './studioState.js';
-import {
-    EscapeHtml,
-    OwnLabel,
-    SafeNum,
-} from './studioCore.js';
+import { EscapeHtml, SafeNum } from './studioCore.js';
 import { upgradeNames } from '../subclassCatalog.js';
 import { isAddedCard } from '../cardSelection.js';
 import {
@@ -32,6 +28,7 @@ import {
 } from './inspectorScore.js';
 import { RenderScoreParts } from './scoreBreakdown.js';
 import { SelectedCardDef } from './cardEdit.js';
+import { StudioText } from '../studioText.js';
 
 // Tags kept off the Active Features list: bookkeeping the inspector edits elsewhere.
 const HIDDEN_TAG_PREFIXES = Object.freeze([
@@ -65,8 +62,14 @@ const InspectorId = Object.freeze({
 });
 const HIDDEN_CLASS = 'hidden';
 const FEATURE_ROW_CLASS = 'feature-row';
+const ROW_TAG = 'div';
 const SUBCLASS_PREFIX = 'subclass.';
-const SUBCLASS_UPGRADE_NOTE = 'CP projects conditional and next-card effects. ';
+const MUTED_CLASS = 'studio-muted';
+const FEATURE_LABEL_CLASS = 'feature-label';
+const FEATURE_CONTROLS_CLASS = 'feature-controls';
+const REMOVE_BUTTON_CLASS = 's-btn s-btn-sm';
+const ENEMY_TARGET = 'enemy';
+const SELECTED_ATTRIBUTE = 'selected';
 const DEFAULT_CLASS = 'colorless';
 const DEFAULT_RARITY = 'common';
 const FeatureKind = Object.freeze({
@@ -83,29 +86,63 @@ const EffectOp = Object.freeze({
 });
 const SELF_TARGET = 'self';
 const SPELL_ABILITY = 'spell';
-const StatusDisplayName = Object.freeze({
-    barrier: 'Bonus Poise (barrier)',
-    ward: 'Ward (ward)',
-});
-const GAIN_BARRIER_DISPLAY = 'Gain Bonus Poise (gainBarrier)';
-const GAIN_BARRIER_AMOUNT_TITLE = 'Bonus Poise stacks (+5 Poise per stack)';
-const OWN_AMOUNT_TITLE = "The card's own number, before the hero's bonus";
 const MAX_STACKS = 30;
 const MAX_AMOUNT = 99;
 const DEFAULT_STACKS = 1;
 const DEFAULT_AMOUNT = 1;
-const NO_FEATURES_HTML =
-    '<div class="studio-muted">No active features. Use "+ Add Feature" above.</div>';
-const STACKS_FORMULA_HTML =
-    '<span class="studio-muted" title="Formula-computed stack count">formula</span>';
-const AMOUNT_FORMULA_HTML =
-    '<span class="studio-muted" title="Formula-computed value">formula</span>';
+const RowText = Object.freeze({
+    statusPrefix: 'editorDock.featureRows.statusPrefix',
+    effectPrefix: 'editorDock.featureRows.effectPrefix',
+    keywordPrefix: 'editorDock.featureRows.keywordPrefix',
+    tagPrefix: 'editorDock.featureRows.tagPrefix',
+    remove: 'editorDock.featureRows.remove',
+    targetEnemy: 'editorDock.featureRows.targetEnemy',
+    targetSelf: 'cardsTab.targets.self',
+    formula: 'editorDock.featureRows.formula',
+    stacksFormulaTip: 'editorDock.featureRows.stacksFormulaTip',
+    amountFormulaTip: 'editorDock.featureRows.amountFormulaTip',
+    gainBarrier: 'editorDock.featureRows.gainBarrier',
+    gainBarrierAmountTip: 'editorDock.featureRows.gainBarrierAmountTip',
+    ownAmountTip: 'editorDock.featureRows.ownAmountTip',
+    keywordMultiplier: 'editorDock.featureRows.keywordMultiplier',
+    nextSpellCharge: 'editorDock.featureRows.nextSpellCharge',
+    nextAttackCharge: 'editorDock.featureRows.nextAttackCharge',
+    empty: 'editorDock.featureRows.empty',
+    statusNamePrefix: 'editorDock.featureRows.statusNames.',
+    chargePrefix: 'editorDock.featureRows.charge.',
+    buildupFallback: 'editorDock.featureRows.charge.buildupFallback',
+    upgradeLine: 'editorDock.upgrades.line',
+    subclassNote: 'editorDock.upgrades.subclassNote',
+    upgradeSeparator: 'editorDock.upgrades.separator',
+});
+// The charge fields a Next attack or spell charge row can show, in row order.
+const CHARGE_FIELDS = Object.freeze([
+    'damage',
+    'block',
+    'heal',
+    'break',
+    'manaDiscount',
+]);
+const BUILDUP_FIELD = 'buildup';
 
-export function ShownTagsOf(def)
+function text(key, tokens)
 {
-    return (def.tags || []).filter(tag =>
-        !HIDDEN_TAG_PREFIXES.some(prefix => tag.startsWith(prefix))
-    );
+    return EscapeHtml(StudioText(key, tokens));
+}
+
+function formulaHtml(tipKey)
+{
+    return `<span class="${MUTED_CLASS}" title="${text(tipKey)}">${text(RowText.formula)}</span>`;
+}
+
+// A status with its own words in featureRows.statusNames shows them; the rest show their id.
+function statusDisplayName(status)
+{
+    const ownKey = `${RowText.statusNamePrefix}${status}`;
+    const ownName = StudioText(ownKey);
+    return ownName !== ownKey
+        ? ownName
+        : status;
 }
 
 function byId(id)
@@ -126,10 +163,16 @@ function renderUpgradeSummary(def)
     const summary = byId(InspectorId.upgradeSummary);
     const hasUpgrades = Boolean(def.upgradeMenu?.length);
     const note = def.id.startsWith(SUBCLASS_PREFIX)
-        ? SUBCLASS_UPGRADE_NOTE
+        ? StudioText(RowText.subclassNote)
+        : '';
+    const names = hasUpgrades
+        ? upgradeNames(def).join(StudioText(RowText.upgradeSeparator))
         : '';
     summary.textContent = hasUpgrades
-        ? `${note}Upgrade choices (unlocked by tier): ${upgradeNames(def).join(', ')}`
+        ? StudioText(RowText.upgradeLine, {
+            note,
+            names,
+        })
         : '';
     summary.hidden = !hasUpgrades;
 }
@@ -188,7 +231,14 @@ function isPlainNumber(value)
 
 function removeEffectButtonHtml(index)
 {
-    return `<button class="s-btn s-btn-sm" data-rm-eff="${index}">×</button>`;
+    return removeButtonHtml(`data-rm-eff="${index}"`);
+}
+
+function removeButtonHtml(dataAttribute)
+{
+    return `<button class="${REMOVE_BUTTON_CLASS}" ${dataAttribute}>${
+        text(RowText.remove)
+    }</button>`;
 }
 
 function statusTargetSelectHtml(effect, index)
@@ -196,13 +246,13 @@ function statusTargetSelectHtml(effect, index)
     const self = effect.target === SELF_TARGET;
     const enemySelected = self
         ? ''
-        : 'selected';
+        : SELECTED_ATTRIBUTE;
     const selfSelected = self
-        ? 'selected'
+        ? SELECTED_ATTRIBUTE
         : '';
     return `<select data-eff-target="${index}">
-            <option value="enemy" ${enemySelected}>Enemy</option>
-            <option value="self" ${selfSelected}>Self</option>
+            <option value="${ENEMY_TARGET}" ${enemySelected}>${text(RowText.targetEnemy)}</option>
+            <option value="${SELF_TARGET}" ${selfSelected}>${text(RowText.targetSelf)}</option>
           </select>`;
 }
 
@@ -211,22 +261,26 @@ function stacksControlHtml(effect, index)
 {
     if (!isPlainNumber(effect.stacks))
     {
-        return STACKS_FORMULA_HTML;
+        return formulaHtml(RowText.stacksFormulaTip);
     }
     const stacks = EscapeHtml(SafeNum(effect.stacks, DEFAULT_STACKS));
     return `<input type="number" min="1" max="${MAX_STACKS}" value="${stacks}" `
         + `data-eff-stacks="${index}" />`;
 }
 
-function statusRowHtml(effect, index, chip)
+function statusRowHtml(
+    effect,
+    index,
+    chip,
+)
 {
     const info = DescribeFeature(FeatureKind.status, effect.status);
-    const name = EscapeHtml(OwnLabel(StatusDisplayName, effect.status, effect.status));
+    const name = EscapeHtml(statusDisplayName(effect.status));
     return `
-        <span class="feature-label" title="${
-            EscapeHtml(FeatureTitleText(info))
-        }">Status: <strong>${name}</strong> ${InfoButtonHtml()}</span>
-        <div class="feature-controls">
+        <span class="${FEATURE_LABEL_CLASS}" title="${EscapeHtml(FeatureTitleText(info))}">${
+            text(RowText.statusPrefix)
+        }<strong>${name}</strong> ${InfoButtonHtml()}</span>
+        <div class="${FEATURE_CONTROLS_CLASS}">
           ${chip}
           ${stacksControlHtml(effect, index)}
           ${statusTargetSelectHtml(effect, index)}
@@ -237,17 +291,20 @@ function statusRowHtml(effect, index, chip)
 
 function chargeLabels(effect)
 {
-    return {
-        damage: 'Damage',
-        block: 'Block',
-        heal: 'Healing',
-        break: 'Poise damage',
-        manaDiscount: 'Mana discount',
-        buildup: `${effect.buildupStatus || 'Status'} buildup`,
-    };
+    const labels = Object.fromEntries(
+        CHARGE_FIELDS.map(field => [field, StudioText(`${RowText.chargePrefix}${field}`)]),
+    );
+    const status = effect.buildupStatus || StudioText(RowText.buildupFallback);
+    labels[BUILDUP_FIELD] = StudioText(`${RowText.chargePrefix}${BUILDUP_FIELD}`, { status });
+    return labels;
 }
 
-function chargeFieldHtml(effect, index, field, label)
+function chargeFieldHtml(
+    effect,
+    index,
+    field,
+    label,
+)
 {
     const value = EscapeHtml(effect[field]);
     const input = `<input type="number" min="0" max="${MAX_AMOUNT}" value="${value}" `
@@ -255,67 +312,114 @@ function chargeFieldHtml(effect, index, field, label)
     return `<label>${EscapeHtml(label)}${input}</label>`;
 }
 
-function chargeRowHtml(effect, index, chip)
+function chargeRowHtml(
+    effect,
+    index,
+    chip,
+)
 {
     const labels = chargeLabels(effect);
     const fieldsHtml = Object.keys(labels)
         .filter(field => Number.isFinite(effect[field]))
-        .map(field => chargeFieldHtml(effect, index, field, labels[field]))
+        .map(field =>
+            chargeFieldHtml(
+                effect,
+                index,
+                field,
+                labels[field],
+            )
+        )
         .join('');
-    const ability = effect.abilityKind === SPELL_ABILITY
-        ? 'spell'
-        : 'attack';
-    return `<span class="feature-label">Next ${ability} charge</span>
-        <div class="feature-controls">${chip}${fieldsHtml}${removeEffectButtonHtml(index)}</div>`;
+    const titleKey = effect.abilityKind === SPELL_ABILITY
+        ? RowText.nextSpellCharge
+        : RowText.nextAttackCharge;
+    const remove = removeEffectButtonHtml(index);
+    return `<span class="${FEATURE_LABEL_CLASS}">${text(titleKey)}</span>
+        <div class="${FEATURE_CONTROLS_CLASS}">${chip}${fieldsHtml}${remove}</div>`;
 }
 
-function amountControlHtml(def, effect, index)
+function amountControlHtml(
+    def,
+    effect,
+    index,
+)
 {
     if (!isPlainNumber(effect.amount))
     {
-        return AMOUNT_FORMULA_HTML;
+        return formulaHtml(RowText.amountFormulaTip);
     }
     const isDirectStacks = effect.op === EffectOp.gainBarrier;
     const ownAmount = SafeNum(effect.amount, DEFAULT_AMOUNT);
     const shown = isDirectStacks
         ? ownAmount
         : (FaceAmountFor(def, index) ?? ownAmount);
-    const title = isDirectStacks
-        ? GAIN_BARRIER_AMOUNT_TITLE
-        : OWN_AMOUNT_TITLE;
+    const titleKey = isDirectStacks
+        ? RowText.gainBarrierAmountTip
+        : RowText.ownAmountTip;
     return `<input type="number" min="0" max="${MAX_AMOUNT}" value="${EscapeHtml(shown)}" `
-        + `data-eff-amt="${index}" title="${EscapeHtml(title)}" />`;
+        + `data-eff-amt="${index}" title="${text(titleKey)}" />`;
 }
 
-function effectRowHtml(def, effect, index, chip)
+function effectRowHtml(
+    def,
+    effect,
+    index,
+    chip,
+)
 {
     const info = DescribeFeature(FeatureKind.effect, effect.op);
     const name = effect.op === EffectOp.gainBarrier
-        ? GAIN_BARRIER_DISPLAY
+        ? StudioText(RowText.gainBarrier)
         : effect.op;
+    const title = EscapeHtml(FeatureTitleText(info));
+    const prefix = text(RowText.effectPrefix);
     return `
-        <span class="feature-label" title="${EscapeHtml(FeatureTitleText(info))}">Effect: <strong>${
+        <span class="${FEATURE_LABEL_CLASS}" title="${title}">${prefix}<strong>${
             EscapeHtml(name)
         }</strong> ${InfoButtonHtml()}</span>
-        <div class="feature-controls">
+        <div class="${FEATURE_CONTROLS_CLASS}">
           ${chip}
-          ${amountControlHtml(def, effect, index)}
+          ${
+              amountControlHtml(
+                  def,
+                  effect,
+                  index,
+              )
+          }
           ${removeEffectButtonHtml(index)}
         </div>
         ${InfoLineHtml(info)}`;
 }
 
-function effectRowContent(def, effect, index, chip)
+function effectRowContent(
+    def,
+    effect,
+    index,
+    chip,
+)
 {
     if (effect.op === EffectOp.applyStatus)
     {
-        return statusRowHtml(effect, index, chip);
+        return statusRowHtml(
+            effect,
+            index,
+            chip,
+        );
     }
     if (effect.op === EffectOp.grantCardCharge)
     {
-        return chargeRowHtml(effect, index, chip);
+        return chargeRowHtml(
+            effect,
+            index,
+            chip,
+        );
     }
-    return effectRowHtml(def, effect, index, chip);
+    return effectRowHtml(
+        def,
+        effect,
+        index,
+        chip,
+    );
 }
 
 function keywordNote(keyword)
@@ -327,34 +431,60 @@ function keywordNote(keyword)
     }
     return weight.flat !== undefined
         ? `${weight.flat}`
-        : `×${weight.multiplier}`;
+        : StudioText(RowText.keywordMultiplier, { multiplier: weight.multiplier });
 }
 
-function keywordRowHtml(keyword, index, chip)
+function labelOpenHtml(info)
+{
+    return `<span class="${FEATURE_LABEL_CLASS}" title="${EscapeHtml(FeatureTitleText(info))}">`;
+}
+
+function controlsHtml(chip, remove)
+{
+    return `<div class="${FEATURE_CONTROLS_CLASS}">${chip}${remove}</div>`;
+}
+
+function keywordRowHtml(
+    keyword,
+    index,
+    chip,
+)
 {
     const info = DescribeFeature(FeatureKind.keyword, keyword);
-    const note = `<span class="studio-muted">${EscapeHtml(keywordNote(keyword))}</span>`;
-    const label = `<span class="feature-label" title="${EscapeHtml(FeatureTitleText(info))}">`
-        + `Keyword: <strong>${EscapeHtml(keyword)}</strong> ${note} ${InfoButtonHtml()}</span>`;
-    const remove = `<button class="s-btn s-btn-sm" data-rm-kw="${index}">×</button>`;
-    return `${label}<div class="feature-controls">${chip}${remove}</div>${InfoLineHtml(info)}`;
+    const note = `<span class="${MUTED_CLASS}">${EscapeHtml(keywordNote(keyword))}</span>`;
+    const label = `${labelOpenHtml(info)}${text(RowText.keywordPrefix)}`
+        + `<strong>${EscapeHtml(keyword)}</strong> ${note} ${InfoButtonHtml()}</span>`;
+    const remove = removeButtonHtml(`data-rm-kw="${index}"`);
+    return `${label}${controlsHtml(chip, remove)}${InfoLineHtml(info)}`;
 }
 
 function tagRowHtml(tag, chip)
 {
     const info = DescribeFeature(FeatureKind.tag, tag);
-    const label = `<span class="feature-label" title="${EscapeHtml(FeatureTitleText(info))}">`
-        + `Tag: <strong>${EscapeHtml(tag)}</strong> ${InfoButtonHtml()}</span>`;
-    const remove = `<button class="s-btn s-btn-sm" data-rm-tag="${EscapeHtml(tag)}">×</button>`;
-    return `${label}<div class="feature-controls">${chip}${remove}</div>${InfoLineHtml(info)}`;
+    const label = `${labelOpenHtml(info)}${text(RowText.tagPrefix)}`
+        + `<strong>${EscapeHtml(tag)}</strong> ${InfoButtonHtml()}</span>`;
+    const remove = removeButtonHtml(`data-rm-tag="${EscapeHtml(tag)}"`);
+    return `${label}${controlsHtml(chip, remove)}${InfoLineHtml(info)}`;
 }
 
 function appendFeatureRow(list, html)
 {
-    const row = document.createElement('div');
+    const row = document.createElement(ROW_TAG);
     row.className = FEATURE_ROW_CLASS;
     row.innerHTML = html;
     list.appendChild(row);
+}
+
+function appendEmptyNote(list)
+{
+    if (list.children.length)
+    {
+        return;
+    }
+    const empty = document.createElement(ROW_TAG);
+    empty.className = MUTED_CLASS;
+    empty.textContent = StudioText(RowText.empty);
+    list.appendChild(empty);
 }
 
 // Active features list (only what is on this card). Each row carries a score chip, in row order.
@@ -369,21 +499,40 @@ function renderFeatureList(def, sc)
     {
         if (effect.op !== EffectOp.loseHp)
         {
-            appendFeatureRow(list, effectRowContent(def, effect, index, nextChip()));
+            appendFeatureRow(
+                list,
+                effectRowContent(
+                    def,
+                    effect,
+                    index,
+                    nextChip(),
+                ),
+            );
         }
     });
     (def.keywords || []).forEach((keyword, index) =>
     {
-        appendFeatureRow(list, keywordRowHtml(keyword, index, nextChip()));
+        appendFeatureRow(
+            list,
+            keywordRowHtml(
+                keyword,
+                index,
+                nextChip(),
+            ),
+        );
     });
     ShownTagsOf(def).forEach(tag =>
     {
         appendFeatureRow(list, tagRowHtml(tag, nextChip()));
     });
-    if (!list.children.length)
-    {
-        list.innerHTML = NO_FEATURES_HTML;
-    }
+    appendEmptyNote(list);
+}
+
+export function ShownTagsOf(def)
+{
+    return (def.tags || []).filter(tag =>
+        !HIDDEN_TAG_PREFIXES.some(prefix => tag.startsWith(prefix))
+    );
 }
 
 export function RenderInspector()
