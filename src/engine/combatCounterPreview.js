@@ -1,5 +1,11 @@
 import { configuredModule } from '../model/profileModule.js';
-import { armsAsCoreCounter, isSpellCounter, configuredStance } from '../model/profileStance.js';
+import {
+    armsAsCoreCounter,
+    isSpellCounter,
+    configuredStance,
+    StanceTag,
+} from '../model/profileStance.js';
+import { TriangleRules, COUNTER_MANEUVER } from '../model/stanceTriangle.js';
 import { profileDamageReceipt } from './gameProfileCombat.js';
 import {
     previewDamageHits,
@@ -27,6 +33,23 @@ import { enemyMoveDamage } from '../model/state.js';
 
 // A hit Evade takes for certain has no chance to connect (Core Evade is a held stack).
 const CERTAIN_MISS = 0;
+
+// Under the triangle the forecast stands the defender in the row the play really enters: the
+// card's triangle stance and its tag (setProfileStance), not the old maneuver.
+export function TriangleCounterRow(ctx, card, legacyRow)
+{
+    if (!TriangleRules(ctx))
+    {
+        return legacyRow;
+    }
+    const carrier = card || { combatProfile: legacyRow };
+    const tag = StanceTag(carrier, ctx);
+    return {
+        ...legacyRow,
+        maneuver: configuredStance(carrier, ctx),
+        ...(tag ? { tag } : {}),
+    };
+}
 
 /** Forecasts a Counter from a revealed attack, using its committed move on detached combatants. */
 export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected = null, baseHp = 0)
@@ -73,15 +96,16 @@ export function CounterPreviewAgainst(ctx, enemy, intent, card = null, projected
     // Price against the defender after the card's immediate defense and stance entry.
     const base = projected || ctx.player;
     const spell = card && isSpellCounter(card);
+    const legacyRow = spell
+        ? {
+            maneuver: configuredStance(card),
+            camp: 'spell',
+            range: card.combatProfile?.range || 'reach',
+        }
+        : { maneuver: COUNTER_MANEUVER, camp: 'physical', range: 'melee' };
     const defender = {
         ...base,
-        combatStance: spell
-            ? {
-                maneuver: configuredStance(card),
-                camp: 'spell',
-                range: card.combatProfile?.range || 'reach',
-            }
-            : { maneuver: 'counter', camp: 'physical', range: 'melee' },
+        combatStance: TriangleCounterRow(ctx, card, legacyRow),
     };
     // Many Forms retains the stance the defender leaves.
     rememberCombatStance(ctx, defender, base.combatStance);

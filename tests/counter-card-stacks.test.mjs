@@ -18,13 +18,14 @@ import { CounterHitAnswers, counterReturnForReceipt } from '../src/engine/counte
 import { primeEnemyCounter } from '../src/engine/combatCardTactics.js';
 import { legacyGearRegistries } from './helpers/legacy-gear.mjs';
 import { WithWorkedCounterHit } from './helpers/mech-b.mjs';
+import { MANEUVERS_ON_MODULES } from './helpers/maneuvers-on.mjs';
 
 // Pins this file's SPEC worked examples (a Counter, Poise or Smash rule): every damage scale and
 // stance factor is 1 (owner ruling 2026-11-28), so an 8-damage Slash arrives as 8.
 const profile = resolveGameProfile({
   formatVersion: 1,
   core: 'ashen.core@2.0.0',
-  modules: {},
+  modules: { ...MANEUVERS_ON_MODULES },
 });
 // The card's stored return damage, the base of every answered hit.
 const counterCard = gameContent(profile, 'cards').find(card => card.id === 'core.counter');

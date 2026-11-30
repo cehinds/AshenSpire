@@ -41,6 +41,29 @@
       "stances": {
         "ruleset": "triangle"
       }
+    },
+    "triangleTags": {
+      "stances": {
+        "ruleset": "triangle",
+        "triangle": {
+          "tags": {
+            "counter": "counter",
+            "sweep": "sweep",
+            "prepared": "prepared"
+          },
+          "defensiveFamily": {
+            "members": [
+              "defend"
+            ],
+            "held": "defend"
+          }
+        }
+      }
+    },
+    "maneuversOn": {
+      "stances": {
+        "ruleset": "maneuvers"
+      }
     }
   },
   "stanceProbe": {

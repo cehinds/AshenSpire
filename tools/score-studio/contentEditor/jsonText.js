@@ -22,9 +22,18 @@ function canonicalText(value, indent)
     }${NEWLINE}`;
 }
 
-function indentedJson(value, indent)
+function levelIndent(indent, level)
 {
-    const itemIndent = SPACE.repeat(indent);
+    return SPACE.repeat(indent * level);
+}
+
+function indentedJson(
+    value,
+    indent,
+    level,
+)
+{
+    const itemIndent = levelIndent(indent, level + 1);
     return JSON.stringify(
         value,
         null,
@@ -32,20 +41,57 @@ function indentedJson(value, indent)
     ).replace(NESTED_LINE, `${NEWLINE}${itemIndent}`);
 }
 
-function reusedText(
-    rawByCanonical,
+function sameShape(original, value)
+{
+    const bothContainers = isContainer(original) && isContainer(value);
+    return bothContainers && Array.isArray(original) === Array.isArray(value);
+}
+
+// A changed object member laid out over lines is spliced too, so its untouched members keep
+// their own layout (inline arrays stay inline).
+function splicesInside(item, member)
+{
+    const isObject = isContainer(member) && !Array.isArray(member);
+    return isObject && item.raw.includes(NEWLINE) && sameShape(JSON.parse(item.raw), member);
+}
+
+function memberText(
+    items,
     key,
-    value,
+    member,
     indent,
+    level,
 )
 {
-    return rawByCanonical.get(JSON.stringify([key, value])) ?? indentedJson(value, indent);
+    const reused = items.byCanonical.get(JSON.stringify([key, member]));
+    if (reused !== undefined)
+    {
+        return reused;
+    }
+    const item = key === null
+        ? undefined
+        : items.byKey.get(key);
+    if (item && splicesInside(item, member))
+    {
+        return spliceItems(
+            item.raw,
+            member,
+            indent,
+            level + 1,
+        );
+    }
+    return indentedJson(
+        member,
+        indent,
+        level,
+    );
 }
 
 function joinItems(
     parts,
     isArray,
     indent,
+    level,
 )
 {
     const [open, close] = isArray
@@ -53,50 +99,67 @@ function joinItems(
         : ['{', '}'];
     if (parts.length === 0)
     {
-        return `${open}${close}${NEWLINE}`;
+        return `${open}${close}`;
     }
-    const itemIndent = SPACE.repeat(indent);
+    const itemIndent = levelIndent(indent, level + 1);
+    const closeIndent = levelIndent(indent, level);
     const body = parts.join(`,${NEWLINE}${itemIndent}`);
-    return `${open}${NEWLINE}${itemIndent}${body}${NEWLINE}${close}${NEWLINE}`;
+    return `${open}${NEWLINE}${itemIndent}${body}${NEWLINE}${closeIndent}${close}`;
 }
 
-function spliceTopLevel(
+function indexItems(original)
+{
+    const { isArray, items } = TopLevelItems(original);
+    const byCanonical = new Map();
+    const byKey = new Map();
+    for (const item of items)
+    {
+        byCanonical.set(JSON.stringify([item.key, JSON.parse(item.raw)]), item.raw);
+        byKey.set(item.key, item);
+    }
+    return {
+        isArray,
+        byCanonical,
+        byKey,
+    };
+}
+
+// `original` is the raw text of one container at depth `level`; `value` is its new value.
+function spliceItems(
     original,
     value,
     indent,
+    level,
 )
 {
-    const { isArray, items } = TopLevelItems(original);
-    const rawByCanonical = new Map();
-    for (const item of items)
-    {
-        const canonicalKey = JSON.stringify([item.key, JSON.parse(item.raw)]);
-        rawByCanonical.set(canonicalKey, item.raw);
-    }
-    const parts = isArray
+    const items = indexItems(original);
+    const parts = items.isArray
         ? value.map((item) =>
-            reusedText(
-                rawByCanonical,
+            memberText(
+                items,
                 null,
                 item,
                 indent,
+                level,
             )
         )
         : Object.entries(value).map(([key, member]) =>
         {
             return `${JSON.stringify(key)}: ${
-                reusedText(
-                    rawByCanonical,
+                memberText(
+                    items,
                     key,
                     member,
                     indent,
+                    level,
                 )
             }`;
         });
     return joinItems(
         parts,
-        isArray,
+        items.isArray,
         indent,
+        level,
     );
 }
 
@@ -118,15 +181,15 @@ export function FormatJsonLike(
     {
         return fresh;
     }
-    const bothContainers = isContainer(parsed) && isContainer(value);
-    const sameShape = bothContainers && Array.isArray(parsed) === Array.isArray(value);
-    if (canonicalText(parsed, indent) === original || !sameShape)
+    if (canonicalText(parsed, indent) === original || !sameShape(parsed, value))
     {
         return fresh;
     }
-    return spliceTopLevel(
+    const top = spliceItems(
         original,
         value,
         indent,
+        0,
     );
+    return `${top}${NEWLINE}`;
 }

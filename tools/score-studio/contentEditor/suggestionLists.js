@@ -20,6 +20,7 @@ const SOURCE_KEYS = [
     'groupSource',
     'events',
     'methods',
+    'defaultFrom',
 ];
 
 function fieldSources(fields)

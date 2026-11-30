@@ -1,0 +1,208 @@
+{
+  "$note": "Simple Combat step 2b: under the triangle the old stances are tags read from stances.triangle.tags.",
+  "override": "triangleTags",
+  "untagged": {
+    "$note": "No triangle.tags: cards keep no tag.",
+    "tags": {}
+  },
+  "maneuversOverride": "maneuversOn",
+  "counterPick": {
+    "maneuver": "counter"
+  },
+  "guardPick": {
+    "maneuverRole": "guard"
+  },
+  "skillPick": {
+    "maneuver": "prepared"
+  },
+  "hitPick": {
+    "maneuver": "attack",
+    "withOps": [
+      "damage"
+    ]
+  },
+  "heldRows": {
+    "$note": "Bonus row each card reads after it is played: its tag, else its triangle stance.",
+    "rows": [
+      {
+        "pick": {
+          "maneuver": "counter"
+        },
+        "tag": "counter"
+      },
+      {
+        "pick": {
+          "maneuver": "sweep"
+        },
+        "tag": "sweep"
+      },
+      {
+        "pick": {
+          "maneuver": "prepared"
+        },
+        "tag": "prepared"
+      },
+      {
+        "pick": {
+          "maneuverRole": "guard"
+        },
+        "stance": "guard"
+      },
+      {
+        "pick": {
+          "maneuver": "attack",
+          "withOps": [
+            "damage"
+          ]
+        },
+        "stance": "hitter"
+      },
+      {
+        "pick": {
+          "maneuver": "smash"
+        },
+        "stance": "breaker"
+      }
+    ]
+  },
+  "untaggedRows": {
+    "$note": "Without triangle.tags the same cards read their triangle stance row.",
+    "rows": [
+      {
+        "pick": {
+          "maneuver": "counter"
+        },
+        "stance": "guard"
+      },
+      {
+        "pick": {
+          "maneuver": "sweep"
+        },
+        "stance": "hitter"
+      },
+      {
+        "pick": {
+          "maneuver": "prepared"
+        },
+        "stance": "idle"
+      }
+    ]
+  },
+  "familyCase": {
+    "$note": "A family that also takes skill cards, held in the guard stance.",
+    "defensiveFamily": {
+      "members": [
+        "guard",
+        "idle"
+      ],
+      "held": "guard"
+    }
+  },
+  "mirroredCarrier": {
+    "$note": "A Spell that mirrors a basic Strike: it keeps the mirrored flag the spell chain reads.",
+    "id": "probe.mirroredStrike",
+    "combatProfile": {
+      "camp": "spell",
+      "maneuver": "attack",
+      "mirrors": "attack",
+      "mirrored": true,
+      "range": "melee"
+    }
+  },
+  "receiptBase": 20,
+  "liveCounter": {
+    "$note": "Core plays the triangle: the counter card stands in its guard stance with the counter tag, arms, and returns the enemy's attack.",
+    "player": {
+      "basePrecisionBonus": 1000,
+      "energy": 9
+    },
+    "returnEvent": "damageDealt",
+    "handInstanceId": "cx1"
+  },
+  "breakCase": {
+    "$note": "A Sweep that lands on a Counter-tagged Defend row breaks it as Counter; a Smash past Block does not break it as Defend.",
+    "sweepProfile": {
+      "camp": "physical",
+      "maneuver": "sweep",
+      "range": "melee"
+    },
+    "smashProfile": {
+      "camp": "physical",
+      "maneuver": "smash",
+      "range": "melee"
+    },
+    "incoming": 10,
+    "blockBefore": 2
+  },
+  "castingGearCase": {
+    "$note": "Caster's Stance gear (stanceRating.casting) still adds to a Prepared-tagged triangle row.",
+    "pick": {
+      "maneuver": "prepared"
+    },
+    "rating": "pr",
+    "itemProps": {
+      "stanceRating": {
+        "casting": {
+          "pr": 2
+        }
+      }
+    },
+    "bonus": 2
+  },
+  "poiseCase": {
+    "$note": "Weapon-Poise mitigation reads the Counter tag: a Strike into a Counter-tagged row with 100 Poise and no Block matches the old Counter stance.",
+    "pick": {
+      "maneuver": "attack",
+      "withOps": [
+        "damage"
+      ]
+    },
+    "base": 20,
+    "poise": 100
+  },
+  "preparedCase": {
+    "$note": "A Prepared-tagged triangle row is the Prepared stance for spell costs and the Focus discount.",
+    "pick": {
+      "maneuver": "prepared"
+    }
+  },
+  "receiptCase": {
+    "$note": "Playback copies a stance receipt's tag and clears it on null.",
+    "held": {
+      "maneuverRole": "guard",
+      "camp": "physical",
+      "range": "melee",
+      "tag": "counter"
+    },
+    "tagged": {
+      "type": "combatStanceChanged",
+      "targetId": "player",
+      "maneuver": "attack",
+      "tag": "sweep"
+    },
+    "cleared": {
+      "type": "combatStanceChanged",
+      "targetId": "player",
+      "maneuver": "skill",
+      "tag": null
+    }
+  },
+  "poisePreviewCase": {
+    "$note": "With Poise on, a Smash card's weapon-Poise preview against a Counter-tagged row equals its receipt.",
+    "override": "poiseOn",
+    "pick": {
+      "maneuver": "smash"
+    },
+    "poise": 50,
+    "base": 10,
+    "instanceId": "preview-smash"
+  },
+  "counterForecastCase": {
+    "$note": "The Counter forecast stands the defender in the row the play enters: its triangle stance and its tag.",
+    "legacyRow": {
+      "maneuver": "counter",
+      "camp": "physical",
+      "range": "melee"
+    }
+  }
+}

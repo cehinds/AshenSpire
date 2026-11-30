@@ -43,6 +43,7 @@ import { cardCategorySigilHtml } from '../components/cardTagSymbols.js';
 import { sigilHtml } from '../components/combatSigilView.js';
 import { cardClassification } from '../../model/cardClassification.js';
 import { playingCardModel, playingCardDefinition, CardPresentationSigils } from '../../model/playingCard.js';
+import { TriangleSubtype } from '../../model/cardStanceSigils.js';
 import { playingCardArt, cardArtFallbacks } from '../cardArtwork.js';
 import { cardArtLayersHtml, bindCardComponentFailures } from '../cardArtLayers.js';
 import { registerCardArtRefresh } from '../cardArtStyle.js';
@@ -478,9 +479,11 @@ export function mountDeckEditor(host, { registries, run, settings = {}, onDone =
     const identity = cardClassification(def);
     const presentation = CardPresentationSigils(def, { registries, rules: run });
     const title = value => value[0].toUpperCase() + value.slice(1);
+    const stanceWords = TriangleSubtype(presentation)
+      ?? (identity.stanceType && title(identity.stanceType));
     return [presentation.displayLabel || title(identity.cardCategory),
       presentation.displayLabel && identity.cardCategory === 'power' ? t('deckEditor.stance.power') : null,
-      identity.stanceType && title(identity.stanceType)].filter(Boolean).join(' · ');
+      stanceWords].filter(Boolean).join(' · ');
   };
   const stanceNode = row => el('span', { class: 'deck-editor-stance',
     dataset: { stance: stanceKey(row) }, text: stanceName(row) });

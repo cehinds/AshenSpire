@@ -23,7 +23,11 @@ import { WithWorkedCounterHit } from './helpers/mech-b.mjs';
 const profile = legacyGearProfile(resolveGameProfile({
   formatVersion: 1,
   core: 'ashen.core@2.0.0',
-  modules: { ...POISE_ON_MODULES },
+  modules:
+  {
+    ...POISE_ON_MODULES,
+    ...MANEUVERS_ON_MODULES,
+  },
 }));
 // The worked examples answer an 8-damage Slash and a 5-per-hit Scythe Pair, so the stack and
 // advantage shares stay above 0 and Scythe Pair's first hit breaks the player's 2 Poise.
@@ -791,7 +795,9 @@ test('Core: a spell Counter face with no revealed attack describes a return with
 
 // A Core profile may override the stances module (engine/modules/stances/guide.md): omit prepared or counter.
 function overrideLive(include) {
-  const custom = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { ...POISE_ON_MODULES, stances: { include } } });
+  const stances = { ...MANEUVERS_ON_MODULES.stances, include };
+  const modules = { ...POISE_ON_MODULES, stances };
+  const custom = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules });
   const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, custom)), custom);
   const run = createRunState({ registries, classId: 'reaver', seed: 511, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
   const combat = createRunCombat({ registries, run, rng: createRng(511), enemyIds: ['wanderingSoldier'] });
@@ -826,6 +832,7 @@ for (const [name, include] of [['prepared', ['attack', 'smash', 'defend', 'count
 
 import { setProfileStance } from '../src/engine/gameProfileCombat.js';
 import { POISE_ON_MODULES } from './helpers/poise-on.mjs';
+import { MANEUVERS_ON_MODULES } from './helpers/maneuvers-on.mjs';
 test('Many Forms: a retained Defend before Frost Counter previews the same return live deals (best of both stances)', () => {
   const { combat, enemy } = live();
   combat.registries = { ...combat.registries, proposalStatusRules: { weak: { behaviors: [{ kind: 'stanceCapacity', additionalPerStack: 1, maxStances: 2, defensePriority: ['counter', 'defend', 'evade', 'casting', 'attack', 'smash', 'sweep'] }] } } };

@@ -3,6 +3,7 @@
  * (engine/elementFlux.js). Spell prices are checked against the rule data through the model, so a
  * change of numbers or toggles in fixCoreMechanics.json `spellCosts` needs no test edit.
  */
+import { inPreparedStance } from '../src/model/focusMana.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -60,10 +61,6 @@ const preparedStance = Object.freeze({
     maneuver: 'casting',
     camp: 'spell',
 });
-const preparedManeuvers = [
-    'casting',
-    'prepared',
-];
 const deepPool = 30;
 const minimumSpellCount = 60;
 const parityPriceLimit = 3;
@@ -593,7 +590,7 @@ test('after a first cast enters Prepared, a cantrip pays the face the Prepared r
     const firstCost = cardPlayCosts(combat, first.instanceId);
     assert.equal(firstCost.stamina, authored(zeroStaminaSpell).staminaCost, 'authored zero SP');
     assertPaysQuote(combat, first, combat.enemies[0]);
-    assert.ok(preparedManeuvers.includes(combat.player.combatStance?.maneuver), 'now Prepared');
+    assert.ok(inPreparedStance(combat.player, combat), 'now Prepared');
     const prepared = ExpectedSpellPrice({
         block,
         conditions: [SpellCostCondition.Prepared],

@@ -217,7 +217,9 @@ export function previewCardAttackHit(ctx, source, target, carrier, options = {})
   const selected = { ...carrier, combatProfile: profile };
   const next = stanceOf(selected, source);
   if (!next) return attackHitPreview(ctx, source, target, carrier, options);
-  const grants = !sameStance(source, selected) ? stanceEntryBonuses(selected, ctx) : { precision: 0 };
+  const grants = !sameStance(source, selected, ctx)
+    ? stanceEntryBonuses(selected, ctx)
+    : { precision: 0 };
   if (fixCoreEnabled(ctx)) grants.precision = precisionEntryGrant(ctx, source, grants.precision, selected);
   const projected = { ...source, combatStance: next, statuses: { ...source.statuses } };
   if (grants.precision > 0) projected.statuses.precision = { ...source.statuses?.precision, stacks: stacks(source, 'precision') + grants.precision };
