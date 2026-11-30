@@ -3,11 +3,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const FIXTURE_URL = new URL('./fixtures/studio-add-feature-tags.json', import.meta.url);
-const EDITS_URL = new URL('../tools/score-studio/studio/cardInspectorEdits.json', import.meta.url);
-const fixture = JSON.parse(readFileSync(FIXTURE_URL, 'utf8'));
-const editTable = JSON.parse(readFileSync(EDITS_URL, 'utf8'));
+const FIXTURE_URL_TEXT = './fixtures/studio-add-feature-tags.json';
+const FIXTURE_PATH = fileURLToPath(new URL(FIXTURE_URL_TEXT, import.meta.url));
+const EDITS_URL_TEXT = '../tools/score-studio/studio/cardInspectorEdits.json';
+const EDITS_PATH = fileURLToPath(new URL(EDITS_URL_TEXT, import.meta.url));
+const fixture = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
+const editTable = JSON.parse(readFileSync(EDITS_PATH, 'utf8'));
 
 // Studio state reads browser storage at import; an in-memory store stands in for it.
 function memoryStorage()

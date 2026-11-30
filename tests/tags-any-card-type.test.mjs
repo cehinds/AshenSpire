@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import {
@@ -17,8 +18,8 @@ import { dispatch } from '../src/engine/combat.js';
 import { combatProfileFor } from '../src/model/combatCardProfile.js';
 import { CardDefinitionToScoreFace } from '../src/model/cardUpgradeCp.js';
 
-const FIXTURE_URL = new URL('./fixtures/tags-any-card-type.json', import.meta.url);
-const fixture = JSON.parse(readFileSync(FIXTURE_URL, 'utf8'));
+const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/tags-any-card-type.json', import.meta.url));
+const fixture = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
 const profile = resolveGameProfile(fixture.profile);
 const HAND_INSTANCE_ID = 'tagMatrixCard';
 const PLAY_CARD = 'playCard';
