@@ -2,7 +2,6 @@
 // plays before hero attributes, gear, stance and statuses. Any hidden multiplier fails this test.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries, resolveCard } from '../src/model/registries.js';
 import {
@@ -15,27 +14,13 @@ import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
 import { computeBlockGain } from '../src/engine/actions.js';
+import { ReadRepoJson, ReadTestFixture } from './helpers/test-fixture.mjs';
 
-const STUDIO_CARDS_PATH = '../games/ashenspire/packs/core/cards.json';
-const PROFILE_ID = 'core';
-const CLASS_ID = 'reaver';
-const ENEMY_ID = 'wanderingSoldier';
-const SEED = 433;
-const GRADES = [
-    false,
-    true,
-];
-const COST_FIELDS = [
-    'cost',
-    'staminaCost',
-    'manaCost',
-];
-const DAMAGE_OP = 'damage';
-const BLOCK_OP = 'block';
-const RAMP_FORMULA = 'add';
+const FIXTURE_NAME = 'card-studio-parity.json';
 
-const studioCards = JSON.parse(readFileSync(new URL(STUDIO_CARDS_PATH, import.meta.url), 'utf8'));
-const profile = resolveGameProfile(PROFILE_ID);
+const parity = ReadTestFixture(FIXTURE_NAME);
+const studioCards = ReadRepoJson(parity.studioCardsPath);
+const profile = resolveGameProfile(parity.profileId);
 const registries = bindGameProfileRegistries(
     createRegistries(applyGameProfileToContent(contentBundle, profile)),
     profile,
@@ -62,9 +47,20 @@ function neutralise(entity)
 
 function neutralCombat()
 {
-    const unlocks = { gameProfileUnlocks: { [PROFILE_ID]: { completedRunIds: ['parity'] } } };
-    const run = createRunState({ registries, classId: CLASS_ID, seed: SEED, profileMeta: unlocks });
-    const combat = createRunCombat({ registries, run, rng: createRng(SEED), enemyIds: [ENEMY_ID] });
+    const completed = { completedRunIds: parity.completedRunIds };
+    const unlocks = { gameProfileUnlocks: { [parity.profileId]: completed } };
+    const run = createRunState({
+        registries,
+        classId: parity.classId,
+        seed: parity.seed,
+        profileMeta: unlocks,
+    });
+    const combat = createRunCombat({
+        registries,
+        run,
+        rng: createRng(parity.seed),
+        enemyIds: [parity.enemyId],
+    });
     neutralise(combat.player);
     neutralise(combat.enemies[0]);
     return combat;
@@ -83,7 +79,7 @@ function studioGrade(card, upgraded)
 // A ramp card resolves its amount as base + per-play growth; the base is the Studio number.
 function rampBase(amount)
 {
-    const isRamp = amount?.f === RAMP_FORMULA && Array.isArray(amount.args);
+    const isRamp = amount?.f === parity.rampFormula && Array.isArray(amount.args);
     return isRamp
         ? amount.args[0]
         : amount;
@@ -91,12 +87,12 @@ function rampBase(amount)
 
 function playedValue(combat, effect, carrier)
 {
-    if (effect.op === DAMAGE_OP)
+    if (effect.op === parity.damageOp)
     {
         const receipt = profileDamageReceipt(combat, combat.player, null, effect.amount, carrier);
         return Math.floor(receipt.raw);
     }
-    if (effect.op === BLOCK_OP)
+    if (effect.op === parity.blockOp)
     {
         return computeBlockGain(combat, combat.player, effect.amount, carrier);
     }
@@ -106,10 +102,14 @@ function playedValue(combat, effect, carrier)
 function gradeMismatches(combat, card, upgraded)
 {
     const studio = studioGrade(card, upgraded);
-    const resolved = resolveCard(registries, { cardId: card.id, instanceId: 'parity', upgraded });
-    const label = `${card.id}${upgraded ? '+' : ''}`;
+    const resolved = resolveCard(registries, {
+        cardId: card.id,
+        instanceId: parity.instanceId,
+        upgraded,
+    });
+    const label = `${card.id}${upgraded ? parity.upgradedSuffix : ''}`;
     const problems = [];
-    for (const field of COST_FIELDS)
+    for (const field of parity.costFields)
     {
         const stored = studio[field];
         if (typeof stored === 'number' && resolved[field] !== stored)
@@ -153,7 +153,7 @@ test('every Core card plays its Studio numbers and cost, base and upgraded', () 
         {
             continue;
         }
-        for (const upgraded of GRADES)
+        for (const upgraded of parity.grades)
         {
             problems.push(...gradeMismatches(combat, card, upgraded));
             checked += 1;
