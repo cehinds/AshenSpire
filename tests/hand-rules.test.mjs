@@ -13,6 +13,7 @@ import { discardChoicePlan, endTurnCardFate } from '../src/engine/handRules.js';
 import { drawCards } from '../src/engine/actions.js';
 import { advancedConfigExport, parseAdvancedConfigFile } from '../src/model/advancedConfig.js';
 
+const handRulesDefaults = balance.handRules;
 const registries = createRegistries(contentBundle);
 // The rules these mechanic tests were written against: fill to a flat ten,
 // keep overflow, open on 3 + INT/10. The shipped defaults changed (owner's
@@ -275,8 +276,6 @@ test('each class\'s opening hand is its own editor, in the row\'s own fields', (
 // (Codex, #1294). Creation's Hand and Draw chips come from the hand rows the
 // class's first fight is handed, so each class's promise is the hand dealt.
 import { statProjection, handResourceRows, withHandResources } from '../src/model/statProjection.js';
-
-const handRulesDefaults = balance.handRules;
 
 test('character creation\'s Hand chip is the opening hand combat deals, for every class under Standard presets', () => {
   for (const settings of [{}, settingsOf({}, LEGACY_RULES)]) {
