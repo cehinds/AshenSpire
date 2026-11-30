@@ -1,6 +1,6 @@
 // The Weights tab settings in the page: the starting ones, the stored ones and the weights file.
 // Changes are stored through StoreWeightSettings, so the draft keeps them.
-import { state } from './studioState.js';
+import { state, StudioUi } from './studioState.js';
 import { Clone } from './studioCore.js';
 import { SaveDraft } from './draft.js';
 import { WeightGroup } from './weightRows.js';
@@ -13,6 +13,7 @@ import {
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import { RefreshRestoredNaming } from '../weightsStaging.js';
 import { StudioText } from '../studioText.js';
+import { StableJson } from '../studioSaveFiles.js';
 
 function groupCategories()
 {
@@ -32,6 +33,18 @@ export function CurrentWeightSettings()
 {
     state.weightSettings ||= StartingStudioWeightSettings();
     return state.weightSettings;
+}
+
+/** True when the settings differ from the saved weights file's, else from the starting ones. */
+export function WeightSettingsChanged()
+{
+    if (!state.weightSettings)
+    {
+        return false;
+    }
+    const baseline = StudioUi.studioSaveUi?.savedWeightSettings?.()
+        ?? StartingStudioWeightSettings();
+    return StableJson(state.weightSettings) !== StableJson(baseline);
 }
 
 /** Keeps new settings and saves the draft. */
