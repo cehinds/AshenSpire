@@ -210,5 +210,23 @@
         "amount": 1
       }
     }
+  },
+  "blockPlayCase": {
+    "$note": "Two Block effects of one play share its group: the stacks bonus lands once.",
+    "card": "defend",
+    "outcomes": {
+      "bonusType": {
+        "defend>attack": "stacks"
+      },
+      "bonusAmount": {
+        "defend>attack": 2
+      },
+      "bonusStatus": {
+        "defend>attack": "strength"
+      }
+    },
+    "status": "strength",
+    "stacks": 2,
+    "gained": 5
   }
 }

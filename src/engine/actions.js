@@ -1341,16 +1341,18 @@ function gainSpellDefenseAmount(ctx, entity, split, card) {
 }
 
 // A Block win's stacks go to the card's player once per play, and only when Block was gained.
-function applyBlockMatchupStacks(ctx, action, gained)
+export function ApplyBlockMatchupStacks(ctx, action, gained)
 {
-  if (!(gained > 0) || action.matchupStacksApplied)
+  // Every effect of one expanded play shares its group, so the guard lives there.
+  const play = action.meta?.expansionGroup || action;
+  if (!(gained > 0) || play.matchupStacksApplied)
   {
     return;
   }
   const effect = TriangleBlockEffect(ctx, action.source, action.card);
   if (ApplyMatchupStacks(ctx, action.source, effect?.stacks) > 0)
   {
-    action.matchupStacksApplied = true;
+    play.matchupStacksApplied = true;
   }
 }
 
@@ -2133,7 +2135,7 @@ export const OPCODE_HANDLERS = Object.freeze({
           gained += gainBlock(ctx, t, base + chargeBlock, action.card);
         }
       }
-      applyBlockMatchupStacks(ctx, action, gained);
+      ApplyBlockMatchupStacks(ctx, action, gained);
       return;
     },
     gainBarrier: (ctx, action, eff) => {

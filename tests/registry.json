@@ -19788,7 +19788,8 @@
         "outcomes: a loser penalty multiplier cuts the losing hit": true,
         "outcomes: a stacks bonus rides the receipt and lands on the winner": true,
         "outcomes: an amount a row leaves out changes nothing": true,
-        "outcomes: against several stances the win counts first, in any order": true
+        "outcomes: against several stances the win counts first, in any order": true,
+        "outcomes: a Block stacks bonus lands once per play across its Block effects": true
       }
     },
     "tests/simple-combat-poise-flag.test.mjs": {

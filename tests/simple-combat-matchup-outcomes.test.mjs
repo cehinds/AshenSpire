@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { TriangleActionEffect, TriangleEffectAgainstAny } from '../src/model/stanceTriangle.js';
 import { profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
 import { ApplyMatchupStacks } from '../src/engine/matchupStacks.js';
+import { ApplyBlockMatchupStacks } from '../src/engine/actions.js';
 import { SimpleCombatRegistries, SimpleCombatFight } from './helpers/simple-combat.mjs';
 
 const PROBE = JSON.parse(
@@ -116,4 +117,23 @@ test('outcomes: against several stances the win counts first, in any order', () 
   {
     assert.deepEqual(TriangleEffectAgainstAny(rules, any.acting, order), any.expected, any.$note);
   }
+});
+
+test('outcomes: a Block stacks bonus lands once per play across its Block effects', () =>
+{
+  const probe = PROBE.blockPlayCase;
+  const fight = withOutcomes(SimpleCombatFight(SimpleCombatRegistries()), probe.outcomes);
+  const card = { ...fight.registries.cards.get(probe.card) };
+  const group = {};
+  const before = fight.player.statuses?.[probe.status]?.stacks || 0;
+  for (let effectIndex = 0; effectIndex < 2; effectIndex += 1)
+  {
+    const action = {
+      source: fight.player,
+      card,
+      meta: { expansionGroup: group },
+    };
+    ApplyBlockMatchupStacks(fight, action, probe.gained);
+  }
+  assert.equal(fight.player.statuses[probe.status].stacks, before + probe.stacks, probe.$note);
 });
