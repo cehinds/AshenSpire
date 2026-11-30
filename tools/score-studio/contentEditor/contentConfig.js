@@ -1,4 +1,6 @@
-// Loads the Game content tab's JSON config and resolves section templates (`extends`).
+// Loads the Game content tab's JSON config, its `$include` files and section templates (`extends`).
+import { ResolveIncludesAsync } from './jsonIncludes.js';
+
 const EDITOR_CONFIG_FILE = 'contentEditor.json';
 const EXTENDS_KEY = 'extends';
 
@@ -8,7 +10,11 @@ async function fetchJson(fileName)
     return response.json();
 }
 
-function resolveTemplate(templates, name, seen)
+function resolveTemplate(
+    templates,
+    name,
+    seen,
+)
 {
     if (seen.includes(name) || !templates[name])
     {
@@ -16,7 +22,11 @@ function resolveTemplate(templates, name, seen)
     }
     const template = templates[name];
     const base = template[EXTENDS_KEY]
-        ? resolveTemplate(templates, template[EXTENDS_KEY], [...seen, name])
+        ? resolveTemplate(
+            templates,
+            template[EXTENDS_KEY],
+            [...seen, name],
+        )
         : {};
     return {
         ...base,
@@ -31,7 +41,11 @@ export function ResolveSections(editorConfig)
     return editorConfig.sections.map((section) =>
     {
         const base = section[EXTENDS_KEY]
-            ? resolveTemplate(templates, section[EXTENDS_KEY], [])
+            ? resolveTemplate(
+                templates,
+                section[EXTENDS_KEY],
+                [],
+            )
             : {};
         const merged = {
             ...base,
@@ -42,10 +56,11 @@ export function ResolveSections(editorConfig)
     });
 }
 
-// { sections, fieldSets, templates, folderUrl } plus one key per `configFiles` entry (ui, api, ship).
+// { sections, fieldSets, templates, folderUrl } plus one key per `configFiles` entry.
 export async function LoadContentConfig()
 {
-    const editorConfig = await fetchJson(EDITOR_CONFIG_FILE);
+    const authoredConfig = await fetchJson(EDITOR_CONFIG_FILE);
+    const editorConfig = await ResolveIncludesAsync(authoredConfig, fetchJson);
     const files = editorConfig.configFiles;
     const names = Object.keys(files);
     const loaded = await Promise.all(names.map((name) => fetchJson(files[name])));
