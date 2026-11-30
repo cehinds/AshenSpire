@@ -17,6 +17,7 @@ import { normalizeSmithingRules } from '../src/model/smithingRules.js';
 import { createRunState, deserializeRun, serializeRun, validateRunShape, RUN_SCHEMA_VERSION } from '../src/model/state.js';
 import { rewardPlan } from '../src/model/rewardplan.js';
 import { validateContent } from '../src/model/validate.js';
+import { SaveFixtureBytes } from './helpers/saveFixtures.mjs';
 
 const REG = createRegistries(contentBundle);
 const POOLS = ['normal', 'elite', 'boss', 'treasure'];
@@ -320,17 +321,22 @@ test('refined payout rows allow up to 100 in Settings', () => {
 });
 
 test('schema-11 and -12 saves load with an empty refined purse, and the v13 capture keeps its own', async () => {
-  const { readFileSync } = await import('node:fs');
   const { createSaveManager, createMemoryStorage, RUN_KEY } = await import('../src/engine/save.js');
-  const corpus = JSON.parse(readFileSync(new URL('./fixtures/run-save-schema-versions.json', import.meta.url), 'utf8'));
-  for (const v of ['11', '12', '13']) {
+  for (const schema of ['11', '12', '13']) {
     const storage = createMemoryStorage();
-    storage.setItem(RUN_KEY, corpus.versions[v].bytes);
+    storage.setItem(RUN_KEY, SaveFixtureBytes(schema));
     const run = createSaveManager(storage).loadRun(REG);
-    assert.ok(run, `the schema-${v} save loads`);
+    assert.ok(run, `the schema-${schema} save loads`);
     assert.equal(run.schemaVersion, RUN_SCHEMA_VERSION);
     assert.equal(run.smithingStonesRefined, 0);
   }
-  for (const v of ['11', '12']) assert.equal('smithingStonesRefined' in JSON.parse(corpus.versions[v].bytes), false, `v${v} was written without it`);
-  assert.equal(JSON.parse(corpus.versions['13'].bytes).smithingStonesRefined, 0, 'v13 writes it');
+  for (const schema of ['11', '12']) {
+    const savedRun = JSON.parse(SaveFixtureBytes(schema));
+    assert.equal(
+      'smithingStonesRefined' in savedRun,
+      false,
+      `v${schema} was written without it`,
+    );
+  }
+  assert.equal(JSON.parse(SaveFixtureBytes('13')).smithingStonesRefined, 0, 'v13 writes it');
 });

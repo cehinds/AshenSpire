@@ -27,7 +27,7 @@ export class SelectRenderer extends FieldRenderer
             ];
         const optionElements = [
             this.EmptyChoice(field, context),
-            ...choices.map((choice) => Option(choice, choice)),
+            ...choices.map((choice) => Option(this.ChoiceText(field, choice), choice)),
         ];
         const select = El(
             'select',
@@ -52,6 +52,15 @@ export class SelectRenderer extends FieldRenderer
             context,
         });
         return select;
+    }
+
+    // `optionWords` maps a stored value to the word shown for it; a value it lacks shows as is.
+    ChoiceText(field, choice)
+    {
+        const word = field.optionWords?.[choice];
+        return typeof word === 'string'
+            ? word
+            : choice;
     }
 
     Listed(field, context)
