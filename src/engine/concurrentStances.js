@@ -1,3 +1,4 @@
+import { balance } from '../content/balance.js';
 import { stanceMitigation } from './stanceMitigation.js';
 import { proposalCardPlan, proposalContext } from './proposalStatusRuntime.js';
 import { fixCoreEnabled, FixCoreBrokenRules } from '../model/fixCoreMechanics.js';
@@ -97,45 +98,43 @@ export function trimCombatStances(ctx, entity)
         entity.concurrentStances = activeCombatStances(ctx, entity);
     }
 }
-const DEFAULT_DEFENSE_PRIORITY = Object.freeze([
-    'counter',
-    'defend',
-    'casting',
-    'attack',
-    'smash',
-    'sweep',
-]);
-// The matchups a profile without a configured stance module plays, and the penalty they carry.
-const LEGACY_MATCHUPS = Object.freeze({
-    smash: ['defend', 'casting'],
-    counter: ['attack', 'smash'],
-    sweep: ['counter'],
-});
-const FALLBACK_ADVANTAGE_MULTIPLIER = 2;
+const CONFIGURED_STANCE_MODE = 'configured';
 const NO_PENALTY = 1;
-function incomingManeuver(carrier)
+// Stance-defense rules, as the run's registries carry them, else as authored.
+function stanceDefenseRules(ctx)
 {
-    const raw = carrier.combatProfile?.maneuver || carrier.maneuver;
-    return raw === 'casting'
-        ? 'prepared'
-        : raw;
+    const configuredBalance = ctx?.registries?.balance;
+    return configuredBalance?.stanceDefense || balance.stanceDefense;
 }
-function hitBeatsStance(profile, incoming, stance)
+function aliasedManeuver(aliases, maneuver)
 {
-    const matchups = profile?.mode === 'configured'
+    return Object.hasOwn(aliases, maneuver)
+        ? aliases[maneuver]
+        : maneuver;
+}
+function incomingManeuver(rules, carrier)
+{
+    const authoredManeuver = carrier.combatProfile?.maneuver || carrier.maneuver;
+    return aliasedManeuver(rules.incomingManeuverAliases, authoredManeuver);
+}
+function hitBeatsStance(rules, profile, incoming, stance)
+{
+    // The matchups a profile without a configured stance module plays, and the penalty they carry.
+    const matchups = profile?.mode === CONFIGURED_STANCE_MODE
         ? profile.matchups
-        : LEGACY_MATCHUPS;
+        : rules.legacyMatchups;
     return !!matchups?.[incoming]?.includes(stance.maneuver);
 }
-function advantagePenalty(profile, incoming, stance)
+function advantagePenalty(rules, profile, incoming, stance)
 {
-    if (!hitBeatsStance(profile, incoming, stance))
+    if (!hitBeatsStance(rules, profile, incoming, stance))
     {
         return NO_PENALTY;
     }
-    return profile?.mode === 'configured'
-        ? profile.advantageMultiplier || FALLBACK_ADVANTAGE_MULTIPLIER
-        : FALLBACK_ADVANTAGE_MULTIPLIER;
+    const fallbackMultiplier = rules.fallbackAdvantageMultiplier;
+    return profile?.mode === CONFIGURED_STANCE_MODE
+        ? profile.advantageMultiplier || fallbackMultiplier
+        : fallbackMultiplier;
 }
 // One deterministic defense is selected for each hostile carrier, for preview
 // and live receipts alike. It cannot apply two defense multipliers to one hit.
@@ -170,20 +169,17 @@ export function defensiveCombatStance(ctx, entity, carrier = {})
     {
         return triangleDefense(ctx, triangle, rows, carrier);
     }
-    const incoming = incomingManeuver(carrier);
+    const rules = stanceDefenseRules(ctx);
+    const incoming = incomingManeuver(rules, carrier);
     const profile = ctx.gameProfile?.modules?.stances;
-    const priority = policy(ctx, entity).defensePriority || DEFAULT_DEFENSE_PRIORITY;
+    const priority = policy(ctx, entity).defensePriority || rules.defensePriority;
     const rank = stance =>
-        priority.indexOf(
-            stance.maneuver === 'prepared'
-                ? 'casting'
-                : stance.maneuver,
-        );
+        priority.indexOf(aliasedManeuver(rules.priorityManeuverAliases, stance.maneuver));
     const damageFactor = stance =>
-        advantagePenalty(profile, incoming, stance)
+        advantagePenalty(rules, profile, incoming, stance)
         * stanceMitigation(ctx, incoming, stance.maneuver).multiplier;
     // A neutral advantage factor ties a beaten stance with an unbeaten one: the unbeaten one defends.
-    const beaten = stance => Number(hitBeatsStance(profile, incoming, stance));
+    const beaten = stance => Number(hitBeatsStance(rules, profile, incoming, stance));
     const byDefense = (first, second) =>
         damageFactor(first) - damageFactor(second)
         || beaten(first) - beaten(second)
