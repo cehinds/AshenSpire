@@ -31,9 +31,6 @@
       "name": "Resolute",
       "icon": "shield",
       "stackMode": "refresh",
-      "decay": {
-        "duration": "{values.turns}"
-      },
       "resists": {
         "status": "insanity",
         "percent": "{values.resistPercent}"

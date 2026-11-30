@@ -63,7 +63,6 @@
       "name": "Insanity",
       "icon": "madness",
       "stackMode": "add",
-      "decay": "none",
       "proc": {
         "threshold": "{values.threshold}",
         "burstPercent": "{values.burstPercent}",
