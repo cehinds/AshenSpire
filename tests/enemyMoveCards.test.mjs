@@ -64,12 +64,3 @@ test('a status move names the status and the pile it targets', () =>
 {
   assert.match(enemyCard('graveWisp', 'curse').detail, /Dazed to Draw \(random\)/);
 });
-
-test('move cards print the authored enemy numbers', () =>
-{
-  const cards = enemyMoveCards(warden, { enemy: chargingEnemy, preview: chargingPreview });
-  assert.match(cards.find((c) => c.moveId === 'heldBlade').detail, /8 base Block while charging/);
-  assert.match(enemyCard('blightHound', 'lunge').detail, /3 × 2 base damage/);
-  assert.match(enemyCard('wanderingSoldier', 'warcry').detail, /Apply 2 Strength to self/);
-  assert.match(enemyCard('ashRevenant', 'reform').detail, /Heal self for 6.*6 base Block/);
-});

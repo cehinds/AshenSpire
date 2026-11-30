@@ -1,0 +1,4254 @@
+{
+  "$note": "Test files that still name real cards by id, and the ids each may name (testsNameNoCards in tests/registry.json). It only shrinks: a new test uses a fixture card from test JSON, and an id a file stops naming must be removed here.",
+  "files": {
+    "docs/tag-model/tools/live-map.mjs": [
+      "feint",
+      "honedEdge",
+      "technique"
+    ],
+    "docs/tag-model/tools/release.mjs": [
+      "hex"
+    ],
+    "tests/a4-hand-rules.test.mjs": [
+      "urgentHeal"
+    ],
+    "tests/ability-card-identity.test.mjs": [
+      "cinderSigil",
+      "stomp",
+      "strike"
+    ],
+    "tests/ability-combat-entry.test.mjs": [
+      "starShower"
+    ],
+    "tests/ability-riders.test.mjs": [
+      "defend"
+    ],
+    "tests/action-costs-cards.test.mjs": [
+      "bashingBlow",
+      "blightTouch",
+      "colossusSmash",
+      "cometFragment",
+      "defend",
+      "dodgeRoll",
+      "executioner",
+      "guilt",
+      "rallyingStandard",
+      "sanguinePactCard",
+      "stitchedArms",
+      "strike",
+      "sweepingBlow",
+      "warriorsVow"
+    ],
+    "tests/action-costs-formula.test.mjs": [
+      "attune",
+      "cometFragment",
+      "emberCommunion",
+      "executioner",
+      "strike",
+      "thousandCutsRogue",
+      "twinbladeFlurry",
+      "whirlingGuard"
+    ],
+    "tests/action-costs-weights-doc.test.mjs": [
+      "technique"
+    ],
+    "tests/actionAnimation.test.mjs": [
+      "dodgeRoll",
+      "strike"
+    ],
+    "tests/advanced-config.test.mjs": [
+      "base.evade",
+      "strike"
+    ],
+    "tests/alternative-art.test.mjs": [
+      "hex"
+    ],
+    "tests/alternative-aura-renderer.test.mjs": [
+      "defend"
+    ],
+    "tests/alternative-card-animation.test.mjs": [
+      "defend",
+      "hex"
+    ],
+    "tests/alternative-card-stage.test.mjs": [
+      "defend"
+    ],
+    "tests/alternative-selected-stances.test.mjs": [
+      "defend",
+      "hex"
+    ],
+    "tests/alternative-stances.test.mjs": [
+      "defend"
+    ],
+    "tests/armament-combat-kits.test.mjs": [
+      "defend",
+      "guardianBulwark",
+      "shieldGuardian"
+    ],
+    "tests/armamentTrading.test.mjs": [
+      "quickstep"
+    ],
+    "tests/armoury-inventory-model.test.mjs": [
+      "technique"
+    ],
+    "tests/art-relocation-regressions.test.mjs": [
+      "hex"
+    ],
+    "tests/art-source.test.mjs": [
+      "hex"
+    ],
+    "tests/art-tier.test.mjs": [
+      "hex"
+    ],
+    "tests/asset-pack.test.mjs": [
+      "hex"
+    ],
+    "tests/asset-packs.test.mjs": [
+      "hex"
+    ],
+    "tests/attack-card-damage.test.mjs": [
+      "blightNova",
+      "crystalBarrier",
+      "defend",
+      "lastStand",
+      "stomp",
+      "strike",
+      "supernova",
+      "vesperWard"
+    ],
+    "tests/attack-sources.test.mjs": [
+      "gorefireSlash",
+      "starstonePebble",
+      "sunderplate"
+    ],
+    "tests/auto-balance-generator.test.mjs": [
+      "core.defend",
+      "core.strike"
+    ],
+    "tests/auto-combat-policy.test.mjs": [
+      "defend",
+      "dodgeRoll",
+      "warriorsVow"
+    ],
+    "tests/auto-reaction-policy.test.mjs": [
+      "defend"
+    ],
+    "tests/auto-reaction-stack-intent.test.mjs": [
+      "crystalBarrier",
+      "defend",
+      "fireCounter",
+      "frostCounter",
+      "frostVeil",
+      "strike"
+    ],
+    "tests/balance-stats-2026-11-17.test.mjs": [
+      "core.counter",
+      "core.strike"
+    ],
+    "tests/bands-force.test.mjs": [
+      "core.batteringGale",
+      "core.galePush"
+    ],
+    "tests/bands-formation.test.mjs": [
+      "unbreakable"
+    ],
+    "tests/bands-intent-honest.test.mjs": [
+      "core.advance",
+      "core.retreat",
+      "core.strike"
+    ],
+    "tests/bands-push-keeps-advance.test.mjs": [
+      "core.advance",
+      "core.galePush",
+      "core.hitAndRun"
+    ],
+    "tests/bands-push-row.test.mjs": [
+      "core.galePush",
+      "core.hitAndRun"
+    ],
+    "tests/bands-retreat-hold.test.mjs": [
+      "core.cinderDart",
+      "core.galePush",
+      "core.retreat"
+    ],
+    "tests/bands-retreat-rows.test.mjs": [
+      "core.backstep",
+      "core.retreat"
+    ],
+    "tests/bands-retreat.test.mjs": [
+      "core.advance",
+      "core.retreat",
+      "core.strike"
+    ],
+    "tests/bands-rows.test.mjs": [
+      "core.advance",
+      "core.counter",
+      "core.strike"
+    ],
+    "tests/bands-save.test.mjs": [
+      "core.strike"
+    ],
+    "tests/bands-spells.test.mjs": [
+      "core.cinderDart",
+      "core.spark"
+    ],
+    "tests/bands-swap.test.mjs": [
+      "core.upsetRanks"
+    ],
+    "tests/base-card-pack.test.mjs": [
+      "base.blight",
+      "base.break-ward",
+      "base.divine-strike",
+      "base.draw",
+      "base.extra-weapon",
+      "base.foresight",
+      "base.greased",
+      "base.mirrors",
+      "base.one-use-scroll",
+      "base.paralysis-status-card",
+      "base.persistent-protection",
+      "base.poison",
+      "base.retain",
+      "base.retain-block",
+      "base.transmute",
+      "greatswordSunderingHew"
+    ],
+    "tests/base-status-integration.test.mjs": [
+      "base.greased",
+      "base.paralysis-status-card",
+      "base.poison",
+      "base.restrained-status-card",
+      "base.stagger-status-card",
+      "base.weak",
+      "core.strike",
+      "strike"
+    ],
+    "tests/battlefield-layout.browser.mjs": [
+      "strike"
+    ],
+    "tests/beat-order.test.mjs": [
+      "core.strike",
+      "strike"
+    ],
+    "tests/blacksmith-what-changed.test.mjs": [
+      "core.strike"
+    ],
+    "tests/block-per-card-retune.test.mjs": [
+      "ashheartDragon.tailBastion",
+      "charredColossus.harden",
+      "core.counter",
+      "core.defend",
+      "ferrumVotary.ironLitany",
+      "furnaceSaint.coolingAsh",
+      "glassRegent.prismGuard",
+      "kilnbackTerrapin.siegePlate",
+      "kilnshellTortoise.kilnPlate",
+      "livingArmor.fortify",
+      "pallidOathCamel.oathWater",
+      "pearlbackSnail.nacreWall",
+      "pearlbackSnail.pearlGuard",
+      "saltChoirWalrus.frozenBulwark",
+      "stitchedKing.courtlyDecree",
+      "wyrmAspirant.goldenGuard",
+      "wyrmLord.goldenBulwark"
+    ],
+    "tests/block-presentation.test.mjs": [
+      "strike"
+    ],
+    "tests/boot-art.test.mjs": [
+      "hex"
+    ],
+    "tests/boss-tiers.test.mjs": [
+      "strike"
+    ],
+    "tests/bow-animation.test.mjs": [
+      "strike"
+    ],
+    "tests/cantrip-basic-no-mana.test.mjs": [
+      "core.galePush",
+      "core.mendingTouch"
+    ],
+    "tests/capture-config-baseline.mjs": [
+      "shieldBash"
+    ],
+    "tests/card-animation-parity.test.mjs": [
+      "bashingBlow",
+      "core.strike",
+      "crimsonCleave",
+      "defend",
+      "dodgeRoll",
+      "guardCounter",
+      "ricochet",
+      "starstonePebble",
+      "strike"
+    ],
+    "tests/card-art-composition.test.mjs": [
+      "blightBloom",
+      "blightwardLash",
+      "cinderLance",
+      "dazed",
+      "defend",
+      "dodgeRoll",
+      "evasiveGuard",
+      "flagellation",
+      "gorefireSlash",
+      "starstonePebble",
+      "strike"
+    ],
+    "tests/card-art-rendering.test.mjs": [
+      "defend",
+      "gorefireSlash",
+      "starSpark",
+      "starstonePebble",
+      "strike"
+    ],
+    "tests/card-artwork.test.mjs": [
+      "ambush",
+      "base.draw",
+      "base.evade",
+      "base.fire-cleanse",
+      "base.persistent-protection",
+      "base.poison",
+      "bloodletting",
+      "defend",
+      "gorefireSlash",
+      "ironResolve",
+      "lastStand",
+      "starstonePebble",
+      "strike",
+      "technique",
+      "urgentHeal"
+    ],
+    "tests/card-blight-bloom.test.mjs": [
+      "blightBloom"
+    ],
+    "tests/card-bonus-tags.test.mjs": [
+      "core.evade",
+      "core.reaverSpecial",
+      "core.strike",
+      "entomb",
+      "shieldwall",
+      "stoneskin"
+    ],
+    "tests/card-choice-mode-cost-ui.test.mjs": [
+      "dodgeRoll"
+    ],
+    "tests/card-classification.test.mjs": [
+      "crystalBarrier",
+      "defend",
+      "dodgeRoll",
+      "frostCounter",
+      "prepare"
+    ],
+    "tests/card-copy-rank-price.test.mjs": [
+      "core.strike"
+    ],
+    "tests/card-core-status-details.test.mjs": [
+      "sap"
+    ],
+    "tests/card-cost-fastpath.test.mjs": [
+      "stigmataCard"
+    ],
+    "tests/card-definition-parity.test.mjs": [
+      "cinderSigil",
+      "crystalBarrier",
+      "frostCounter",
+      "mindSpike",
+      "starbladePhalanx",
+      "starstonePebble",
+      "strike"
+    ],
+    "tests/card-face-colours-2026-11-18.test.mjs": [
+      "base.current-stance-variant",
+      "blightTouch",
+      "cometFragment",
+      "core.cinderDart",
+      "core.evade",
+      "core.strike",
+      "core.sweep",
+      "core.venomSpray"
+    ],
+    "tests/card-face-projection.test.mjs": [
+      "azureCoilCard",
+      "base.damage-per-use",
+      "base.divine-cleanse",
+      "base.growth-per-type",
+      "base.one-use-scroll",
+      "base.scale-damage-taken",
+      "bashingBlow",
+      "blightBloom",
+      "blightedTransmute",
+      "core.backstep",
+      "core.hitAndRun",
+      "core.whirlwind",
+      "crimsonRite",
+      "emberTideCard",
+      "goreblood",
+      "guardCounter",
+      "guilt",
+      "ironVowCard",
+      "lifeTitheCard",
+      "meteorSwarm",
+      "moonlitShieldCard",
+      "rallyingStandard",
+      "sanctuaryCleanse",
+      "sanguinePactCard",
+      "serratedBlade",
+      "shieldGuardian",
+      "starShower",
+      "stigmataCard",
+      "strike",
+      "unbreakable",
+      "viperStrike",
+      "wakingNightmare"
+    ],
+    "tests/card-face-roomy.browser.mjs": [
+      "guardCounter",
+      "serratedBlade"
+    ],
+    "tests/card-face-summaries.browser.mjs": [
+      "base.foresight",
+      "base.recover-exile",
+      "base.restrained-status-card",
+      "ironResolve",
+      "lethalDose",
+      "phoenixChart"
+    ],
+    "tests/card-face-summaries.test.mjs": [
+      "acrobaticsRogue",
+      "arrowVolley",
+      "backstep",
+      "base.foresight",
+      "base.greased",
+      "base.hide-cards",
+      "base.modify-card-range",
+      "base.modify-card-stance",
+      "base.recover-exile",
+      "blightBloom",
+      "blightNova",
+      "core.backstep",
+      "core.hitAndRun",
+      "crimsonRite",
+      "dodgeRoll",
+      "evasiveGuard",
+      "hex",
+      "kickOff",
+      "mindSpike",
+      "quickstep",
+      "radiantSpray",
+      "reclamation",
+      "restfulDream",
+      "sanctuaryCleanse",
+      "shadowstep",
+      "warSurgeon"
+    ],
+    "tests/card-face-takeover.test.mjs": [
+      "bashingBlow",
+      "defend",
+      "strike",
+      "warcry"
+    ],
+    "tests/card-face-text.test.mjs": [
+      "ambush",
+      "aspDart",
+      "barrageCounter",
+      "base.modify-card-range",
+      "base.modify-card-stance",
+      "bashingBlow",
+      "blightedTransmute",
+      "bloodPact",
+      "bloodhuntersStrike",
+      "cinderSigil",
+      "cleavingBlow",
+      "crystalBarrier",
+      "dazed",
+      "flagellation",
+      "forceCounter",
+      "frostCounter",
+      "goreblood",
+      "guilt",
+      "mindSpike",
+      "nockAndWait",
+      "rallyingStandard",
+      "rockfall",
+      "sanctuaryCleanse",
+      "septicBlade",
+      "shieldBash",
+      "shieldGuardian",
+      "starSpark",
+      "starlance",
+      "stoneSling",
+      "stoneskin",
+      "viperStrike"
+    ],
+    "tests/card-face-trait-symbols.test.mjs": [
+      "starstonePebble"
+    ],
+    "tests/card-face-wiring.test.mjs": [
+      "bashingBlow",
+      "crystalBarrier",
+      "sanctuaryCleanse",
+      "shieldGuardian",
+      "starSpark"
+    ],
+    "tests/card-generator.test.mjs": [
+      "defend"
+    ],
+    "tests/card-inspection-rebuild.test.mjs": [
+      "strike"
+    ],
+    "tests/card-layout-document.test.mjs": [
+      "cinderSigil"
+    ],
+    "tests/card-mana-policy.test.mjs": [
+      "defend",
+      "executioner",
+      "guardCounter",
+      "quickstep",
+      "stargazerCard",
+      "strike"
+    ],
+    "tests/card-modal-tags.test.mjs": [
+      "cometFragment",
+      "crystalBarrier"
+    ],
+    "tests/card-no-inspect-text.test.mjs": [
+      "bashingBlow",
+      "defend",
+      "strike"
+    ],
+    "tests/card-object-ids.test.mjs": [
+      "base.persistent-protection"
+    ],
+    "tests/card-option-summary.test.mjs": [
+      "base.transmute",
+      "dodgeRoll",
+      "guilt",
+      "ironResolve",
+      "lastRites",
+      "strike"
+    ],
+    "tests/card-plain-text.test.mjs": [
+      "frostNova",
+      "scholarsInsight",
+      "starstoneArc",
+      "strike"
+    ],
+    "tests/card-rank-up.test.mjs": [
+      "gorefireSlash",
+      "rend",
+      "stomp"
+    ],
+    "tests/card-rank.test.mjs": [
+      "defend",
+      "rend",
+      "stomp",
+      "strike"
+    ],
+    "tests/card-rating-values-schema.test.mjs": [
+      "core.arcaneSiphon"
+    ],
+    "tests/card-reward-schedule.test.mjs": [
+      "crimsonCleave",
+      "executioner",
+      "gildedOath",
+      "guardCounter",
+      "rend",
+      "stomp"
+    ],
+    "tests/card-sale-value.test.mjs": [
+      "core.strike"
+    ],
+    "tests/card-selection-face-reuse.test.mjs": [
+      "bashingBlow"
+    ],
+    "tests/card-stat-modifiers.test.mjs": [
+      "acrobaticsRogue",
+      "aegisOfEmbers",
+      "gildedOath",
+      "goreblood",
+      "honedEdge",
+      "strike"
+    ],
+    "tests/card-status-details.test.mjs": [
+      "rallyingStandard",
+      "strike"
+    ],
+    "tests/card-surface-consistency.test.mjs": [
+      "fireCounter",
+      "forceCounter"
+    ],
+    "tests/card-tag-rail.test.mjs": [
+      "astralArmorCard",
+      "attune",
+      "crystalBarrier",
+      "dodgeRoll",
+      "hemorrhage",
+      "rend",
+      "starstoneWard",
+      "strike"
+    ],
+    "tests/card-target-preview-cost.test.mjs": [
+      "defend"
+    ],
+    "tests/card-tooltip-every-card.test.mjs": [
+      "defend"
+    ],
+    "tests/card-upgrade-choice-cap.test.mjs": [
+      "core.strike"
+    ],
+    "tests/card-upgrade-intrinsic-damage.test.mjs": [
+      "core.strike",
+      "core.venomSpray"
+    ],
+    "tests/card-upgrade-picker-look.test.mjs": [
+      "core.strike"
+    ],
+    "tests/card-upgrade-picker-model.test.mjs": [
+      "core.cantrip",
+      "core.defend",
+      "core.reaverSpecial",
+      "core.strike",
+      "greatswordSunderingHew"
+    ],
+    "tests/card-upgrade-ramp-compare.test.mjs": [
+      "core.brace",
+      "core.flick",
+      "core.temperedEdge"
+    ],
+    "tests/card-upgrade-rarity-options.test.mjs": [
+      "core.strike",
+      "core.sweep",
+      "defend"
+    ],
+    "tests/card-upgrade-rows-owned.test.mjs": [
+      "core.strike"
+    ],
+    "tests/card-value-tag-index.test.mjs": [
+      "hex"
+    ],
+    "tests/card-zones.test.mjs": [
+      "brace",
+      "defend",
+      "strike"
+    ],
+    "tests/charging-intent.test.mjs": [
+      "defend"
+    ],
+    "tests/check-feature-pages.test.mjs": [
+      "hex"
+    ],
+    "tests/choice-mode-cost-growth.test.mjs": [
+      "dodgeRoll"
+    ],
+    "tests/class-smash-export.test.mjs": [
+      "hex"
+    ],
+    "tests/class-sprite-combat-presentation.test.mjs": [
+      "shieldBash"
+    ],
+    "tests/class-tree-breadth.test.mjs": [
+      "brace",
+      "kickOff"
+    ],
+    "tests/click-impact-card.test.mjs": [
+      "defend",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/click-impact.test.mjs": [
+      "strike"
+    ],
+    "tests/codex-equipment-mana-compat.test.mjs": [
+      "quickstep"
+    ],
+    "tests/combat-action-identity.test.mjs": [
+      "guardCounter",
+      "riposte",
+      "strike"
+    ],
+    "tests/combat-audit-card-condition-contracts.test.mjs": [
+      "blightBloom",
+      "defend"
+    ],
+    "tests/combat-audit-cards.test.mjs": [
+      "base.current-stance-variant",
+      "base.fire-cleanse",
+      "base.greased",
+      "base.poison",
+      "base.scout",
+      "strike"
+    ],
+    "tests/combat-audit-conditional-family-contracts.test.mjs": [
+      "desperateRite",
+      "executioner",
+      "ironResolve",
+      "umbralWard"
+    ],
+    "tests/combat-audit-relic-enemy.test.mjs": [
+      "goreblood",
+      "stoneskin",
+      "unbreakable"
+    ],
+    "tests/combat-audit-runtime.test.mjs": [
+      "defend",
+      "strike"
+    ],
+    "tests/combat-break-interrupt.test.mjs": [
+      "starstonePebble",
+      "strike"
+    ],
+    "tests/combat-bundled-enemy-reactions.test.mjs": [
+      "core.counter"
+    ],
+    "tests/combat-bundled-trait-guard.test.mjs": [
+      "crystalBarrier",
+      "defend",
+      "quickstep",
+      "riposte"
+    ],
+    "tests/combat-callouts.test.mjs": [
+      "strike"
+    ],
+    "tests/combat-card-damage-labels.test.mjs": [
+      "emberDart",
+      "forceNudge",
+      "rimeNeedle",
+      "staticNeedle",
+      "strike"
+    ],
+    "tests/combat-card-equipment-ui.test.mjs": [
+      "bindingParry",
+      "defend",
+      "guardCounter",
+      "nockAndWait",
+      "riposte",
+      "rondelParry",
+      "spikedReprisal",
+      "strike",
+      "umbralWard",
+      "wardingStar"
+    ],
+    "tests/combat-card-hit-preview.test.mjs": [
+      "twinbladeFlurry"
+    ],
+    "tests/combat-card-leaves-hand-first.test.mjs": [
+      "starSpark"
+    ],
+    "tests/combat-card-presentation.test.mjs": [
+      "ambush",
+      "barrageCounter",
+      "bashingBlow",
+      "defend",
+      "dodgeRoll",
+      "earthGrounding",
+      "emberDart",
+      "pilfer",
+      "rallyingStandard",
+      "restfulDream",
+      "sanctuaryCleanse",
+      "shieldBash",
+      "starPath",
+      "strike"
+    ],
+    "tests/combat-card-profile.test.mjs": [
+      "bindingParry",
+      "cinderMantis.foldedBlades",
+      "courtDuelist.riposte",
+      "frostNova",
+      "gildedKnight.parry",
+      "guardCounter",
+      "masterOfStrategy",
+      "mirrorFanAbbess.mirrorRiposte",
+      "nockAndWait",
+      "riposte",
+      "strike",
+      "wardingStar"
+    ],
+    "tests/combat-card-targets.test.mjs": [
+      "defend",
+      "strike"
+    ],
+    "tests/combat-card-trait-math.test.mjs": [
+      "defend"
+    ],
+    "tests/combat-card-traits.test.mjs": [
+      "dodgeRoll",
+      "honedEdge",
+      "kickOff"
+    ],
+    "tests/combat-contact-sequence.test.mjs": [
+      "core.counter",
+      "guardCounter",
+      "strike"
+    ],
+    "tests/combat-counter-animation.test.mjs": [
+      "barrageCounter",
+      "defend",
+      "dodgeRoll",
+      "guardCounter",
+      "rondelParry",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/combat-counter-defense.test.mjs": [
+      "defend"
+    ],
+    "tests/combat-counter-queue.test.mjs": [
+      "riposte",
+      "strike"
+    ],
+    "tests/combat-counter-targeting.test.mjs": [
+      "shieldBash"
+    ],
+    "tests/combat-counterstrike.test.mjs": [
+      "defend",
+      "guardCounter",
+      "strike"
+    ],
+    "tests/combat-damage-split.test.mjs": [
+      "defend",
+      "rogueShiv",
+      "starSpark",
+      "starstonePebble",
+      "stomp"
+    ],
+    "tests/combat-default-weapons.test.mjs": [
+      "defend",
+      "strike"
+    ],
+    "tests/combat-display-receipts.test.mjs": [
+      "defend"
+    ],
+    "tests/combat-draw-keeps-hand.test.mjs": [
+      "starSpark"
+    ],
+    "tests/combat-enemy-reactions.test.mjs": [
+      "defend",
+      "strike"
+    ],
+    "tests/combat-expansion-actions.test.mjs": [
+      "defend",
+      "starstonePebble",
+      "strike"
+    ],
+    "tests/combat-expansion-blight-gauges.test.mjs": [
+      "blightBloom",
+      "blightwardLash",
+      "flagellation",
+      "plagueBearer",
+      "rotMote",
+      "scourge",
+      "witheringTouch"
+    ],
+    "tests/combat-expansion-charges.test.mjs": [
+      "dazed"
+    ],
+    "tests/combat-expansion-conditions.test.mjs": [
+      "starstonePebble"
+    ],
+    "tests/combat-expansion-counter-save.test.mjs": [
+      "shieldBash"
+    ],
+    "tests/combat-expansion-entry-reload.test.mjs": [
+      "strike"
+    ],
+    "tests/combat-expansion-martial.test.mjs": [
+      "guardCounter",
+      "hewingArc",
+      "quickstep",
+      "riposte",
+      "shieldBash",
+      "strike",
+      "sweepingBlow"
+    ],
+    "tests/combat-expansion-protection.test.mjs": [
+      "starstonePebble"
+    ],
+    "tests/combat-expansion-reach.test.mjs": [
+      "astralCleave",
+      "blightTouch",
+      "cometFragment",
+      "core.brittleTouch",
+      "core.cinderDart",
+      "core.palmFlame",
+      "core.shockingGrasp",
+      "frostNova",
+      "moonrendCut",
+      "rimeNeedle",
+      "starSlicer",
+      "starbladePhalanx",
+      "starlance",
+      "starstoneKris",
+      "starstonePebble",
+      "strike",
+      "supernova",
+      "witheringTouch"
+    ],
+    "tests/combat-expansion-save.test.mjs": [
+      "blightedTransmute"
+    ],
+    "tests/combat-expansion-spells.test.mjs": [
+      "attune",
+      "barrageCounter",
+      "bloodPact",
+      "cinderLance",
+      "crystalBarrier",
+      "dazed",
+      "defend",
+      "hex",
+      "meteorite",
+      "moonrendCut",
+      "sanctuaryCleanse",
+      "starSpark",
+      "starstonePebble",
+      "staticNeedle",
+      "strike",
+      "witheringTouch"
+    ],
+    "tests/combat-expansion-tactics.test.mjs": [
+      "defend"
+    ],
+    "tests/combat-expansion-targeting.test.mjs": [
+      "shieldBash"
+    ],
+    "tests/combat-frame-action-retention.test.mjs": [
+      "defend"
+    ],
+    "tests/combat-health-badge-order.test.mjs": [
+      "twinbladeFlurry"
+    ],
+    "tests/combat-health-stance.test.mjs": [
+      "riposte"
+    ],
+    "tests/combat-held-kind-intent.test.mjs": [
+      "defend",
+      "prepare",
+      "scholarsInsight",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/combat-hit-chance-refresh.test.mjs": [
+      "starSpark"
+    ],
+    "tests/combat-hud-hitbox.browser.mjs": [
+      "core.strike"
+    ],
+    "tests/combat-hud-static.browser.mjs": [
+      "core.strike"
+    ],
+    "tests/combat-impact-flux.test.mjs": [
+      "defend"
+    ],
+    "tests/combat-inspection-unavailable-reason.test.mjs": [
+      "base.bind",
+      "core.defend",
+      "core.temperedEdge"
+    ],
+    "tests/combat-intent-catalog.test.mjs": [
+      "strike"
+    ],
+    "tests/combat-intent-hit-preview.test.mjs": [
+      "defend"
+    ],
+    "tests/combat-intent-style.test.mjs": [
+      "defend",
+      "prepare"
+    ],
+    "tests/combat-intent-visibility.test.mjs": [
+      "defend"
+    ],
+    "tests/combat-log-sources.test.mjs": [
+      "blightTouch",
+      "crystalBarrier",
+      "strike"
+    ],
+    "tests/combat-matchups-live.test.mjs": [
+      "deathblow",
+      "kilnCleave",
+      "rimeThrust",
+      "riposte",
+      "sacredHarvest",
+      "spikedReprisal",
+      "starSpark",
+      "strike",
+      "twinbladeFlurry"
+    ],
+    "tests/combat-matchups.test.mjs": [
+      "strike"
+    ],
+    "tests/combat-mechanics-guard-interaction.test.mjs": [
+      "defend"
+    ],
+    "tests/combat-one-tap-play.browser.mjs": [
+      "core.defend",
+      "core.strike",
+      "core.sweep"
+    ],
+    "tests/combat-play-pays-first.test.mjs": [
+      "executioner",
+      "strike"
+    ],
+    "tests/combat-power-lifecycle.test.mjs": [
+      "rallyingStandard"
+    ],
+    "tests/combat-preview-stance-parity.test.mjs": [
+      "defend",
+      "frostCounter",
+      "starSpark",
+      "strike",
+      "wound"
+    ],
+    "tests/combat-range-rank-playback.test.mjs": [
+      "core.drivingThrust",
+      "core.hitAndRun",
+      "core.strike"
+    ],
+    "tests/combat-range-rank.test.mjs": [
+      "core.hitAndRun",
+      "core.strike"
+    ],
+    "tests/combat-ratings.test.mjs": [
+      "strike",
+      "technique"
+    ],
+    "tests/combat-reaction-feedback.test.mjs": [
+      "defend",
+      "guardCounter",
+      "kilnCleave",
+      "strike",
+      "whirlingGuard"
+    ],
+    "tests/combat-reaction-pending-preview-reuse.test.mjs": [
+      "starSpark"
+    ],
+    "tests/combat-reaction-rules-v2.test.mjs": [
+      "guardCounter",
+      "sweepingBlow"
+    ],
+    "tests/combat-reaction-stack.test.mjs": [
+      "bindingParry",
+      "guardCounter",
+      "riposte",
+      "strike",
+      "sweepingBlow",
+      "whirlingGuard"
+    ],
+    "tests/combat-reactions.test.mjs": [
+      "guardCounter",
+      "strike",
+      "sweepingBlow"
+    ],
+    "tests/combat-restore-card-prices.test.mjs": [
+      "attune",
+      "emberCommunion"
+    ],
+    "tests/combat-selected-action-intent.test.mjs": [
+      "shieldBash"
+    ],
+    "tests/combat-sigils.test.mjs": [
+      "defend",
+      "gorefireSlash",
+      "radiantSpray",
+      "rallyingStandard",
+      "strike"
+    ],
+    "tests/combat-smash-counter-order.test.mjs": [
+      "kilnCleave"
+    ],
+    "tests/combat-snapshot-malformed.test.mjs": [
+      "base.scout",
+      "core.strike"
+    ],
+    "tests/combat-tactics-display.test.mjs": [
+      "defend"
+    ],
+    "tests/combat-tactics-snapshot.test.mjs": [
+      "guardCounter",
+      "strike"
+    ],
+    "tests/combat-targeting-model.test.mjs": [
+      "defend",
+      "strike"
+    ],
+    "tests/combat-tools.test.mjs": [
+      "guardCounter"
+    ],
+    "tests/combat-upcast-cost-parity.test.mjs": [
+      "shieldBash"
+    ],
+    "tests/combatAnimation.test.mjs": [
+      "defend",
+      "gorefireSlash",
+      "shieldBash",
+      "starSpark",
+      "strike"
+    ],
+    "tests/combatEffectIntegration.test.mjs": [
+      "crimsonCleave",
+      "crystalBarrier",
+      "defend",
+      "disorient",
+      "enterBulwark",
+      "frostVeil",
+      "goreblood",
+      "gorefireSlash",
+      "guardCounter",
+      "riposte",
+      "shieldBash",
+      "starstoneArc",
+      "starstoneWard",
+      "strike"
+    ],
+    "tests/combatEffects.test.mjs": [
+      "bladeDanceRogue",
+      "bloodPact",
+      "cometFragment",
+      "crystalBarrier",
+      "defend",
+      "disorient",
+      "frostVeil",
+      "sacredHarvest",
+      "shieldBash",
+      "starSpark",
+      "starstoneArc",
+      "starstonePebble",
+      "starstoneWard",
+      "strike",
+      "twinPrick",
+      "umbralWard",
+      "wardingStar"
+    ],
+    "tests/combatPose.test.mjs": [
+      "defend"
+    ],
+    "tests/combatant-stat-rows.test.mjs": [
+      "strike"
+    ],
+    "tests/conditional-card-play.test.mjs": [
+      "breakFocus",
+      "closeQuarters",
+      "defend",
+      "dirtyStrike",
+      "distantStar",
+      "focusedStar",
+      "hearthVigil",
+      "holdTheLine",
+      "innerOrbit",
+      "ironHide",
+      "keenEdge",
+      "lungingThrust",
+      "openingCut",
+      "pyreBrand",
+      "rimeLance",
+      "sanctifiedGuard",
+      "starlitSkin",
+      "steelResolve",
+      "unguardedBolt",
+      "zealousFervor"
+    ],
+    "tests/conditional-cards.test.mjs": [
+      "defend",
+      "openingCut"
+    ],
+    "tests/configured-core-card-membership.test.mjs": [
+      "custom.copy_mwx6xoww",
+      "steelResolve"
+    ],
+    "tests/content-editor-fields.test.mjs": [
+      "core.defend",
+      "core.strike"
+    ],
+    "tests/content-editor-inherited-field.test.mjs": [
+      "core.strike"
+    ],
+    "tests/content-editor-templates.test.mjs": [
+      "core.strike"
+    ],
+    "tests/content-expansion-equipment.test.mjs": [
+      "kilnCleave",
+      "rimeThrust",
+      "vesperWard"
+    ],
+    "tests/contest.test.mjs": [
+      "base.reveal-opponent-hand"
+    ],
+    "tests/core-attacks-hit.test.mjs": [
+      "base.evade",
+      "base.multi-hit",
+      "core.backstep",
+      "core.closingDodge",
+      "core.evade",
+      "core.glimpse",
+      "core.guidingWhisper",
+      "core.palmFlame",
+      "core.steadyGuard",
+      "core.wardingGlance"
+    ],
+    "tests/core-blacksmith-card-upgrade.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core-blacksmith-economy.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core-card-face-after-poise.test.mjs": [
+      "astralCleave",
+      "base.fire-cleanse",
+      "defend",
+      "strike",
+      "supernova"
+    ],
+    "tests/core-card-ranks-face.test.mjs": [
+      "core.hexmark",
+      "core.strike"
+    ],
+    "tests/core-card-ranks-picker.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core-card-ranks-queue.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core-card-upgrade-cantrip-no-mana.test.mjs": [
+      "core.flick"
+    ],
+    "tests/core-card-upgrade-choices-tags.test.mjs": [
+      "core.cinderDart",
+      "core.hammerBlow",
+      "core.hexmark",
+      "core.ironbreaker",
+      "core.mendingTouch",
+      "core.strike",
+      "ruinousBlow"
+    ],
+    "tests/core-card-upgrade-combat.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core-card-upgrade-event.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core-card-upgrade-limits.test.mjs": [
+      "core.cantrip",
+      "core.cinderDart",
+      "core.cometLance",
+      "core.hammerBlow",
+      "core.heraldSpecial",
+      "core.ironbreaker",
+      "core.manaSurge",
+      "core.mendingTouch",
+      "core.reaverSpecial",
+      "core.starfall",
+      "core.starseerSpecial",
+      "core.strike",
+      "core.stunningBlow"
+    ],
+    "tests/core-card-upgrade-play-cost.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core-card-upgrade-reset.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core-card-upgrade-resolve.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core-card-upgrade-service.test.mjs": [
+      "core.defend",
+      "core.drivingThrust",
+      "core.hexmark",
+      "core.jab",
+      "core.pommelStrike",
+      "core.strike"
+    ],
+    "tests/core-card-upgrade-steps-generator.test.mjs": [
+      "core.counter",
+      "core.hexmark",
+      "core.mendingTouch",
+      "core.strike",
+      "guardCounter"
+    ],
+    "tests/core-card-upgrade-track-level.test.mjs": [
+      "core.cinderDart",
+      "core.closingDodge",
+      "core.cometLance",
+      "core.hammerBlow",
+      "core.ironbreaker",
+      "core.manaSurge",
+      "core.rallyingRoar",
+      "core.skullsplitter",
+      "core.starfall",
+      "core.strike",
+      "core.stunningBlow"
+    ],
+    "tests/core-collected-cards.test.mjs": [
+      "core.backstep",
+      "core.cantrip",
+      "core.defend",
+      "core.evade",
+      "core.manaSurge",
+      "core.reaverSpecial",
+      "core.strike"
+    ],
+    "tests/core-contact-save.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core-deck-edit-at-rest.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core-driving-thrust-range.test.mjs": [
+      "core.drivingThrust",
+      "core.galePush"
+    ],
+    "tests/core-gear-grants.test.mjs": [
+      "core.manaSurge"
+    ],
+    "tests/core-intents-exact.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core-mana-policy.test.mjs": [
+      "core.cantrip",
+      "core.cometLance",
+      "core.meteor",
+      "core.reaverSpecial",
+      "core.smash",
+      "core.starseerSpecial",
+      "core.strike"
+    ],
+    "tests/core-mana-surge.test.mjs": [
+      "base.gain-resource",
+      "core.manaSurge",
+      "greatswordSunderingHew"
+    ],
+    "tests/core-map-legacy-golden.test.mjs": [
+      "hex"
+    ],
+    "tests/core-new-basic-cantrips.test.mjs": [
+      "core.advance",
+      "core.mendingTouch",
+      "core.strike"
+    ],
+    "tests/core-new-maneuvers.test.mjs": [
+      "core.cantrip",
+      "core.feint",
+      "core.glimpse",
+      "core.hitAndRun",
+      "core.manaSurge",
+      "core.rakingSweep",
+      "core.skullsplitter",
+      "core.strike",
+      "core.stunningBlow",
+      "core.wardingGlance",
+      "core.whirlwind",
+      "feint"
+    ],
+    "tests/core-pierce-block.test.mjs": [
+      "core.strike",
+      "defend",
+      "twinPrick"
+    ],
+    "tests/core-rest-one-pick.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core-rest-upgrade-card.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core-shown-equals-dealt.test.mjs": [
+      "base.multi-hit",
+      "core.counter",
+      "core.reaverSpecial",
+      "core.smash",
+      "core.strike",
+      "core.sweep",
+      "defend",
+      "greatswordSunderingHew",
+      "hex",
+      "starSpark",
+      "supernova"
+    ],
+    "tests/core-skill-progression.test.mjs": [
+      "core.counter",
+      "core.manaSurge",
+      "core.strike",
+      "gorefireSlash",
+      "twinPrick"
+    ],
+    "tests/core-smith-receipts.test.mjs": [
+      "core.defend",
+      "core.smash",
+      "core.whetstoneNick"
+    ],
+    "tests/core-starting-decks.test.mjs": [
+      "blightTouch",
+      "core.counter",
+      "core.defend",
+      "core.heraldSpecial",
+      "core.reaverSpecial",
+      "core.strike"
+    ],
+    "tests/core-upgraded-cards.test.mjs": [
+      "core.hammerBlow",
+      "core.pommelStrike"
+    ],
+    "tests/core-weapon-arts.test.mjs": [
+      "greatswordSunderingHew",
+      "katanaDrawCut"
+    ],
+    "tests/core2-card-contracts.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core2-cleanup-baseline.test.mjs": [
+      "core.defend",
+      "core.strike",
+      "hex"
+    ],
+    "tests/core2-enemy-budget-bundled.test.mjs": [
+      "core.strike"
+    ],
+    "tests/core2-enemy-budget.test.mjs": [
+      "core.strike"
+    ],
+    "tests/counter-attack-tags.test.mjs": [
+      "core.strike",
+      "riposte",
+      "strike"
+    ],
+    "tests/counter-badge-end-turn.test.mjs": [
+      "core.counter"
+    ],
+    "tests/counter-card-stacks.test.mjs": [
+      "core.counter",
+      "core.strike"
+    ],
+    "tests/counter-exchange-timing.test.mjs": [
+      "core.counter",
+      "strike"
+    ],
+    "tests/counter-return-range.test.mjs": [
+      "frostCounter"
+    ],
+    "tests/counter-stacks.test.mjs": [
+      "core.counter",
+      "core.defend",
+      "defend"
+    ],
+    "tests/d20-chance.test.mjs": [
+      "cinderSigil",
+      "strike"
+    ],
+    "tests/damage-preview-raw-hit.test.mjs": [
+      "base.guard-allies",
+      "defend"
+    ],
+    "tests/damage-split.test.mjs": [
+      "defend",
+      "strike",
+      "technique"
+    ],
+    "tests/damage-types.test.mjs": [
+      "drowsingMote",
+      "illusionCounter",
+      "illusionDecoy",
+      "restfulDream",
+      "strike",
+      "toxicVolley",
+      "venomcoat"
+    ],
+    "tests/deck-card-animation-preview.test.mjs": [
+      "bashingBlow",
+      "crimsonCleave",
+      "defend",
+      "dodgeRoll",
+      "guardCounter",
+      "starstonePebble",
+      "strike"
+    ],
+    "tests/deck-editor-collection-rows.test.mjs": [
+      "base.draw",
+      "core.evade",
+      "core.strike"
+    ],
+    "tests/deck-editor-model.test.mjs": [
+      "strike"
+    ],
+    "tests/deck-editor.test.mjs": [
+      "backstep",
+      "cometFragment",
+      "core.cleansingEmbers",
+      "core.mindLance",
+      "core.purifyingLight",
+      "defend",
+      "dodgeRoll",
+      "evasiveGuard",
+      "forceCounter",
+      "frostCounter",
+      "gorefireSlash",
+      "guardCounter",
+      "phaseWard",
+      "prepare",
+      "quickCut",
+      "quickstep",
+      "ricochet",
+      "rimeNeedle",
+      "starbladePhalanx",
+      "stargazerCard",
+      "strike",
+      "technique"
+    ],
+    "tests/deck-minimum-progression.test.mjs": [
+      "core.strike"
+    ],
+    "tests/deck-rules.test.mjs": [
+      "crimsonCleave",
+      "dodgeRoll",
+      "fieldDressing",
+      "gorefireSlash",
+      "guilt",
+      "katanaDrawCut",
+      "pinningShot",
+      "strike",
+      "warriorsVow"
+    ],
+    "tests/deck-view-damage-parity.test.mjs": [
+      "blightTouch",
+      "deathblow",
+      "defend"
+    ],
+    "tests/defensive-stance-family-discount.test.mjs": [
+      "defend"
+    ],
+    "tests/dexterity-status-block.test.mjs": [
+      "core.counter",
+      "core.defend"
+    ],
+    "tests/display-art-cache.test.mjs": [
+      "hex"
+    ],
+    "tests/divine-smite-face.test.mjs": [
+      "core.dawnFlame"
+    ],
+    "tests/dodge-flat-defense.test.mjs": [
+      "dodgeRoll",
+      "evasiveGuard"
+    ],
+    "tests/draw-before-reshuffle.test.mjs": [
+      "strike"
+    ],
+    "tests/effects-off-action-keyframes.test.mjs": [
+      "brace"
+    ],
+    "tests/element-cards.test.mjs": [
+      "aspDart",
+      "dissonance",
+      "entomb",
+      "lethalDose",
+      "mindFracture",
+      "mindSpike",
+      "rockfall",
+      "septicBlade",
+      "stoneSling",
+      "stoneskin",
+      "viperStrike",
+      "wakingNightmare"
+    ],
+    "tests/element-divine.test.mjs": [
+      "core.dawnFlame"
+    ],
+    "tests/element-fire.test.mjs": [
+      "core.cinderDart",
+      "core.emberFlick"
+    ],
+    "tests/element-force.test.mjs": [
+      "cometFragment"
+    ],
+    "tests/element-frost.test.mjs": [
+      "core.frostNip",
+      "core.strike"
+    ],
+    "tests/element-lightning-identity.test.mjs": [
+      "core.spark"
+    ],
+    "tests/element-lightning.test.mjs": [
+      "core.cinderDart",
+      "core.frostNip",
+      "core.spark",
+      "core.strike"
+    ],
+    "tests/element-necrotic.test.mjs": [
+      "core.graveToll",
+      "core.venomSpray"
+    ],
+    "tests/element-offers.test.mjs": [
+      "dissonance",
+      "entomb",
+      "mindFracture",
+      "mindSpike",
+      "rockfall",
+      "stoneSling",
+      "wakingNightmare"
+    ],
+    "tests/element-packet-channels.test.mjs": [
+      "core.strike"
+    ],
+    "tests/element-save-compat.test.mjs": [
+      "core.cinderDart"
+    ],
+    "tests/elemental-cantrip-families.test.mjs": [
+      "core.cinderDart",
+      "core.dawnFlame",
+      "core.frostNip",
+      "core.hallowedWard",
+      "core.jolt",
+      "core.mendingTouch",
+      "core.steadyHands",
+      "core.venomSpray"
+    ],
+    "tests/enemies-module.test.mjs": [
+      "core.counter",
+      "core.defend",
+      "core.evade",
+      "core.reaverSpecial",
+      "core.smash",
+      "core.starseerSpecial",
+      "core.strike",
+      "core.sweep",
+      "graveWisp.drain",
+      "strike"
+    ],
+    "tests/enemy-action-preview.test.mjs": [
+      "core.counter"
+    ],
+    "tests/enemy-advance-no-attack-roll.test.mjs": [
+      "core.advance"
+    ],
+    "tests/enemy-burden-ui.test.mjs": [
+      "base.paralysis-status-card",
+      "base.stagger-status-card"
+    ],
+    "tests/enemy-cast-effect.test.mjs": [
+      "warcry"
+    ],
+    "tests/enemy-counter-snapshot-ui.test.mjs": [
+      "strike"
+    ],
+    "tests/enemy-deck-inspection.test.mjs": [
+      "wanderingSoldier.guard",
+      "wanderingSoldier.slash",
+      "warcry"
+    ],
+    "tests/enemy-elemental-resist.test.mjs": [
+      "cinderSigil",
+      "starstonePebble"
+    ],
+    "tests/enemy-intent-commit.test.mjs": [
+      "core.defend",
+      "core.strike"
+    ],
+    "tests/enemy-intent-receipts.test.mjs": [
+      "core.counter"
+    ],
+    "tests/enemy-knowledge-integration.test.mjs": [
+      "defend",
+      "evasiveGuard",
+      "shieldBash"
+    ],
+    "tests/enemy-knowledge-model.test.mjs": [
+      "defend"
+    ],
+    "tests/enemy-level-budget.browser.mjs": [
+      "core.strike"
+    ],
+    "tests/enemy-level-cards-wiring.test.mjs": [
+      "hex"
+    ],
+    "tests/enemy-level-scaling.test.mjs": [
+      "hex"
+    ],
+    "tests/enemy-move-sources.test.mjs": [
+      "defend"
+    ],
+    "tests/enemy-planned-same-stance-numbers.test.mjs": [
+      "defend"
+    ],
+    "tests/enemy-projection.test.mjs": [
+      "ashheartDragon.advance",
+      "ashheartDragon.ashBreath",
+      "charredColossus.smash"
+    ],
+    "tests/enemy-reaction-data.test.mjs": [
+      "defend",
+      "hex"
+    ],
+    "tests/enemy-retreat.test.mjs": [
+      "warcry"
+    ],
+    "tests/enemy-sheets.test.mjs": [
+      "ashheartDragon.ashBreath"
+    ],
+    "tests/enemy-stance-sprites.test.mjs": [
+      "defend"
+    ],
+    "tests/enemy-weaknesses.test.mjs": [
+      "base.elemental-weapon",
+      "base.greased",
+      "base.poison",
+      "lastStand"
+    ],
+    "tests/engine-export.test.mjs": [
+      "hex"
+    ],
+    "tests/engine-transaction-determinism.test.mjs": [
+      "core.strike",
+      "hex"
+    ],
+    "tests/engine.test.js": [
+      "attune",
+      "blightTouch",
+      "bloodPact",
+      "brace",
+      "crimsonCleave",
+      "cullTheWeak",
+      "defend",
+      "enterBulwark",
+      "enterGorefire",
+      "executioner",
+      "gorefireSlash",
+      "guilt",
+      "hemorrhage",
+      "kickOff",
+      "lastStand",
+      "prepare",
+      "quickCut",
+      "quickstep",
+      "sacredHarvest",
+      "starShower",
+      "starstoneArc",
+      "starstonePebble",
+      "stitchedArms",
+      "stomp",
+      "strike",
+      "supernova",
+      "technique",
+      "twinbladeFlurry",
+      "unbreakable",
+      "urgentHeal",
+      "warmLitany",
+      "warriorsVow"
+    ],
+    "tests/enter-stance-card.test.mjs": [
+      "base.attack-then-defend",
+      "brace",
+      "core.defend",
+      "defend",
+      "enterBulwark",
+      "enterGorefire",
+      "strike",
+      "warriorsVow"
+    ],
+    "tests/evade-cards-quickstep-counter.test.mjs": [
+      "quickstep"
+    ],
+    "tests/evade-cards.test.mjs": [
+      "acrobaticsRogue",
+      "backstep",
+      "core.backstep",
+      "dodgeRoll",
+      "evasiveGuard",
+      "quickstep",
+      "shadowstep"
+    ],
+    "tests/evade-defend-discount-engine.test.mjs": [
+      "core.defend",
+      "core.evade",
+      "defend"
+    ],
+    "tests/evade-defend-discount-live.browser.mjs": [
+      "core.defend",
+      "core.evade",
+      "defend"
+    ],
+    "tests/evade-is-defense.test.mjs": [
+      "acrobaticsRogue",
+      "backstep",
+      "dodgeRoll",
+      "evasiveGuard",
+      "quickstep",
+      "shadowstep"
+    ],
+    "tests/evade-stance-save-migration.test.mjs": [
+      "core.backstep",
+      "core.closingDodge",
+      "core.evade",
+      "defend"
+    ],
+    "tests/evade-tag-face-agree.test.mjs": [
+      "core.backstep",
+      "core.closingDodge",
+      "core.evade"
+    ],
+    "tests/event-received-items.test.mjs": [
+      "core.defend",
+      "core.strike"
+    ],
+    "tests/exposure-tag-damage.test.mjs": [
+      "ashenMote",
+      "blightTouch",
+      "cinderLance",
+      "starbladePhalanx",
+      "starlance",
+      "strike"
+    ],
+    "tests/extended-card-artwork.test.mjs": [
+      "dodgeRoll",
+      "gorefireSlash",
+      "hex",
+      "strike"
+    ],
+    "tests/face-cost-effective.test.mjs": [
+      "core.cantrip",
+      "core.meteor"
+    ],
+    "tests/feature-modules.test.mjs": [
+      "core.strike"
+    ],
+    "tests/feint-grade-prepare.test.mjs": [
+      "feint"
+    ],
+    "tests/fetch-art.test.mjs": [
+      "hex"
+    ],
+    "tests/final-wave-ui.browser.mjs": [
+      "base.draw",
+      "core.counter",
+      "core.defend"
+    ],
+    "tests/finesse.test.mjs": [
+      "core.strike",
+      "twinbladeFlurry"
+    ],
+    "tests/fixcore-adept-costs.test.mjs": [
+      "core.manaSurge",
+      "core.smash",
+      "frostCounter",
+      "gravityWell"
+    ],
+    "tests/fixcore-card-text-polish.test.mjs": [
+      "core.reaverSpecial"
+    ],
+    "tests/fixcore-caster-range.test.mjs": [
+      "core.strike",
+      "defend"
+    ],
+    "tests/fixcore-combat-ui.browser.mjs": [
+      "twinbladeFlurry"
+    ],
+    "tests/fixcore-compact-evade-text.test.mjs": [
+      "core.evade",
+      "core.strike"
+    ],
+    "tests/fixcore-counter-return.test.mjs": [
+      "core.counter",
+      "core.evade",
+      "core.strike",
+      "defend",
+      "emberDart",
+      "frostCounter",
+      "guardCounter",
+      "unbreakable"
+    ],
+    "tests/fixcore-deck-policy.test.mjs": [
+      "core.strike",
+      "strike"
+    ],
+    "tests/fixcore-defend-counter-block.test.mjs": [
+      "core.counter",
+      "core.defend"
+    ],
+    "tests/fixcore-evasion-save-compatibility.test.mjs": [
+      "core.cantrip",
+      "core.evade",
+      "core.strike",
+      "defend",
+      "hex"
+    ],
+    "tests/fixcore-floor.test.mjs": [
+      "core.strike",
+      "defend",
+      "twinbladeFlurry"
+    ],
+    "tests/fixcore-live-combat.test.mjs": [
+      "core.evade",
+      "core.strike",
+      "defend"
+    ],
+    "tests/fixcore-preview-poise-break.test.mjs": [
+      "astralCleave"
+    ],
+    "tests/fixcore-protection.test.mjs": [
+      "defend"
+    ],
+    "tests/fixcore-ratings-apply.test.mjs": [
+      "core.cantrip",
+      "core.counter",
+      "core.defend",
+      "core.reaverSpecial",
+      "core.smash",
+      "core.strike",
+      "core.sweep",
+      "defend"
+    ],
+    "tests/fixcore-reaction-cost.test.mjs": [
+      "core.counter",
+      "defend"
+    ],
+    "tests/fixcore-rules-cache.test.mjs": [
+      "core.defend",
+      "core.strike"
+    ],
+    "tests/fixcore-scepter-cantrip-hit.test.mjs": [
+      "core.cantrip",
+      "core.starseerSpecial",
+      "core.strike",
+      "defend"
+    ],
+    "tests/fixcore-scepter-cantrips.test.mjs": [
+      "core.cantrip",
+      "core.starseerSpecial",
+      "core.strike",
+      "defend",
+      "strike",
+      "technique"
+    ],
+    "tests/fixcore-smash-text.test.mjs": [
+      "core.defend",
+      "core.reaverSpecial",
+      "core.smash",
+      "core.strike",
+      "custom.copy_mwx6xoww",
+      "defend"
+    ],
+    "tests/fixcore-smash-vs-defensive.test.mjs": [
+      "defend"
+    ],
+    "tests/fixcore-staggered-predicate.test.mjs": [
+      "executioner"
+    ],
+    "tests/fixcore-staggered.test.mjs": [
+      "defend",
+      "strike"
+    ],
+    "tests/fixcore-stance-block.test.mjs": [
+      "core.defend",
+      "defend"
+    ],
+    "tests/fixcore-ward-card-text.test.mjs": [
+      "base.break-ward",
+      "base.multi-hit"
+    ],
+    "tests/fixcore-ward-toggle.test.mjs": [
+      "defend"
+    ],
+    "tests/fixtures/art-exports/unarmed-reference-2026-09-19/runtime-fragment.json": [
+      "defend",
+      "shieldBash"
+    ],
+    "tests/fixtures/charged-cost-field.json": [
+      "base.pay-x-effect",
+      "base.pay-x-targets",
+      "rend",
+      "strike"
+    ],
+    "tests/fixtures/checker-cases/cardsMatchJson.json": [
+      "core.strike",
+      "core.whetstoneNick"
+    ],
+    "tests/fixtures/checker-cases/rewardsRespectPools.json": [
+      "core.counter",
+      "core.strike"
+    ],
+    "tests/fixtures/checkers/studioCardEditsStaleSp.json": [
+      "twinFang"
+    ],
+    "tests/fixtures/class-pools-and-branching.config.json": [
+      "core.defend"
+    ],
+    "tests/fixtures/codex-equipment-legacy-mana.json": [
+      "arrowVolley",
+      "ashenMote",
+      "astralCleave",
+      "bashingBlow",
+      "bindingParry",
+      "blightBloom",
+      "blightTouch",
+      "blightward",
+      "bloodTithe",
+      "bracingStance",
+      "cheapShot",
+      "cinderSigil",
+      "cleavingBlow",
+      "colossusSmash",
+      "cometFragment",
+      "contagion",
+      "coupDeGrace",
+      "crimsonCleave",
+      "crystalBarrier",
+      "executioner",
+      "flagellation",
+      "flameToBlade",
+      "frostNova",
+      "frostVeil",
+      "gorefireSlash",
+      "goreslash",
+      "greatswordSunderingHew",
+      "guardCounter",
+      "hamstringRogue",
+      "hewingArc",
+      "impale",
+      "ironSkin",
+      "katanaDrawCut",
+      "kilnCleave",
+      "kindledOmen",
+      "litany",
+      "lucidity",
+      "moonrendCut",
+      "penance",
+      "pinningShot",
+      "plagueBearer",
+      "poiseBreaker",
+      "quickCut",
+      "quickGuard",
+      "quickstep",
+      "reclamation",
+      "rend",
+      "rimeThrust",
+      "riposte",
+      "rondelParry",
+      "scholarsInsight",
+      "serratedBlade",
+      "serratedShiv",
+      "shieldBash",
+      "shieldBastion",
+      "shieldCrash",
+      "shieldGuardian",
+      "spikedReprisal",
+      "starShower",
+      "starSlicer",
+      "starSpark",
+      "starstoneArc",
+      "starstoneWard",
+      "stoneskin",
+      "sunderingChop",
+      "sunderplate",
+      "sweepingBlow",
+      "transfusion",
+      "twinFang",
+      "twinPrick",
+      "twinbladeFlurry",
+      "urgentHeal",
+      "vesperWard",
+      "whirlingGuard",
+      "witheringTouch"
+    ],
+    "tests/fixtures/combat-power-core-faces.json": [
+      "backstep",
+      "brace",
+      "defend",
+      "feint",
+      "quickGuard",
+      "smokeVeil",
+      "strike"
+    ],
+    "tests/fixtures/combat-power-items.json": [
+      "bashingBlow",
+      "blightTouch",
+      "cleavingBlow",
+      "contagion",
+      "feint",
+      "flameToBlade",
+      "frostNova",
+      "gorefireSlash",
+      "greatswordSunderingHew",
+      "guardCounter",
+      "honedEdge",
+      "katanaDrawCut",
+      "kilnCleave",
+      "moonrendCut",
+      "penance",
+      "quickstep",
+      "rimeThrust",
+      "riposte",
+      "scholarsInsight",
+      "shieldBash",
+      "shieldBastion",
+      "shieldGuardian",
+      "spikedReprisal",
+      "starSpark",
+      "sweepingBlow",
+      "technique",
+      "twinFang",
+      "twinbladeFlurry",
+      "urgentHeal",
+      "vesperWard"
+    ],
+    "tests/fixtures/config-migration-baseline-tier-a.json": [
+      "shieldBash",
+      "strike",
+      "technique"
+    ],
+    "tests/fixtures/config-migration-baseline.json": [
+      "brace",
+      "defend",
+      "dodgeRoll",
+      "shieldBash",
+      "strike",
+      "warcry"
+    ],
+    "tests/fixtures/content-editor-source-cards.json": [
+      "base.persistent-protection",
+      "guardianBulwark",
+      "hamstring",
+      "ironSkin",
+      "twinFang"
+    ],
+    "tests/fixtures/core-invulnerability-cases.json": [
+      "core.counter",
+      "core.strike"
+    ],
+    "tests/fixtures/counter-stacks-by-tag.json": [
+      "frostCounter",
+      "guardCounter",
+      "nockAndWait",
+      "quickstep",
+      "riposte"
+    ],
+    "tests/fixtures/design-choices.json": [
+      "core.astralBolt",
+      "core.cantrip",
+      "core.defend",
+      "core.strike",
+      "custom.card_mwx2mb6p"
+    ],
+    "tests/fixtures/dev-0b11a358-rules.json": [
+      "alterationCounter",
+      "barrageCounter",
+      "bindingParry",
+      "core.counter",
+      "core.retreat",
+      "decayCounter",
+      "defend",
+      "divineCounter",
+      "fireCounter",
+      "forceCounter",
+      "frostCounter",
+      "guardCounter",
+      "illusionCounter",
+      "lightningCounter",
+      "nockAndWait",
+      "quickstep",
+      "riposte",
+      "rondelParry",
+      "spikedReprisal",
+      "umbralWard",
+      "wardingStar"
+    ],
+    "tests/fixtures/dev-rules-4fc475a2.json": [
+      "alterationCounter",
+      "barrageCounter",
+      "bindingParry",
+      "core.counter",
+      "core.retreat",
+      "decayCounter",
+      "defend",
+      "divineCounter",
+      "fireCounter",
+      "forceCounter",
+      "frostCounter",
+      "guardCounter",
+      "illusionCounter",
+      "lightningCounter",
+      "nockAndWait",
+      "quickstep",
+      "riposte",
+      "rondelParry",
+      "spikedReprisal",
+      "umbralWard",
+      "wardingStar"
+    ],
+    "tests/fixtures/economy-pre-starseer-10911.json": [
+      "blightTouch",
+      "core.acidSplash",
+      "core.advance",
+      "core.arcaneSiphon",
+      "core.arcaneWard",
+      "core.ashenShell",
+      "core.astralBolt",
+      "core.backstep",
+      "core.batteringGale",
+      "core.brace",
+      "core.brittleTouch",
+      "core.cantrip",
+      "core.censure",
+      "core.cinderDart",
+      "core.cinderWard",
+      "core.cleansingEmbers",
+      "core.closingDodge",
+      "core.cometLance",
+      "core.conflagration",
+      "core.counter",
+      "core.dawnBulwark",
+      "core.dawnFlame",
+      "core.dazzleFlare",
+      "core.defend",
+      "core.drivingThrust",
+      "core.eclipse",
+      "core.emberFlick",
+      "core.emberWave",
+      "core.evade",
+      "core.expose",
+      "core.feint",
+      "core.flick",
+      "core.forkedBolt",
+      "core.frostNip",
+      "core.galePull",
+      "core.galePush",
+      "core.gash",
+      "core.glacialSpike",
+      "core.glimmerVeil",
+      "core.glimpse",
+      "core.graveToll",
+      "core.guidingWhisper",
+      "core.hallowedWard",
+      "core.hammerBlow",
+      "core.healingPrayer",
+      "core.heraldSpecial",
+      "core.hexmark",
+      "core.hitAndRun",
+      "core.ironbreaker",
+      "core.jab",
+      "core.jolt",
+      "core.judgment",
+      "core.manaLash",
+      "core.manaSurge",
+      "core.mendingTouch",
+      "core.meteor",
+      "core.mindLance",
+      "core.mirrorGuard",
+      "core.moteShield",
+      "core.openArchive",
+      "core.palmFlame",
+      "core.pebbleThrow",
+      "core.pommelStrike",
+      "core.purifyingLight",
+      "core.pyreLash",
+      "core.quickGuard",
+      "core.radiantVerdict",
+      "core.rakingSweep",
+      "core.rallyingRoar",
+      "core.reapingArc",
+      "core.reaverSpecial",
+      "core.rendingHex",
+      "core.rendingSmash",
+      "core.retreat",
+      "core.rimeBite",
+      "core.rimeVeil",
+      "core.rogueSpecial",
+      "core.rootedShelter",
+      "core.sanctifiedWard",
+      "core.searingRay",
+      "core.shockingGrasp",
+      "core.skullsplitter",
+      "core.smash",
+      "core.smite",
+      "core.smokeVeil",
+      "core.spark",
+      "core.starfall",
+      "core.starseerSpecial",
+      "core.steadyGuard",
+      "core.steadyHands",
+      "core.stoneSigil",
+      "core.stormBlessing",
+      "core.stormLash",
+      "core.stormcall",
+      "core.strike",
+      "core.stunningBlow",
+      "core.sweep",
+      "core.temperedEdge",
+      "core.upsetRanks",
+      "core.venomSpray",
+      "core.venomedEdge",
+      "core.wardingGlance",
+      "core.wearyingTouch",
+      "core.whetstoneNick",
+      "core.whirlwind",
+      "core.wideSweep",
+      "core.witherDraught",
+      "greatswordSunderingHew",
+      "twinFang"
+    ],
+    "tests/fixtures/feature-class-buffs.json": [
+      "rallyingStandard"
+    ],
+    "tests/fixtures/identity-conflicts-section.json": [
+      "defend"
+    ],
+    "tests/fixtures/legacy-core-unlimited-rules.json": [
+      "core.mendingTouch",
+      "core.steadyHands",
+      "defend",
+      "strike"
+    ],
+    "tests/fixtures/market-additions-v15.json": [
+      "strike"
+    ],
+    "tests/fixtures/mechanics/blacksmith-unpayable-art.json": [
+      "executioner",
+      "poiseBreaker"
+    ],
+    "tests/fixtures/mechanics/element-step-strike.json": [
+      "core.strike"
+    ],
+    "tests/fixtures/mechanics/mech-factors.json": [
+      "defend"
+    ],
+    "tests/fixtures/pre-codex-equipment-a1d31db6.json": [
+      "dazed"
+    ],
+    "tests/fixtures/progression-legacy-carriers.json": [
+      "aimedShot",
+      "ambush",
+      "arrowVolley",
+      "ashenMote",
+      "ashfallRite",
+      "assassinate",
+      "astralCleave",
+      "barbedArrow",
+      "bashingBlow",
+      "bladeDanceRogue",
+      "blightNova",
+      "blightTouch",
+      "blightwardLash",
+      "bloodHarvest",
+      "bloodOfferingRite",
+      "bloodTithe",
+      "bloodhuntersStrike",
+      "celestialLance",
+      "cheapShot",
+      "cinderLance",
+      "cinderSigil",
+      "cleavingBlow",
+      "colossusSmash",
+      "cometFragment",
+      "coupDeGrace",
+      "crimsonCleave",
+      "crimsonRite",
+      "cullTheWeak",
+      "deathblow",
+      "desperateRite",
+      "executioner",
+      "exsanguinate",
+      "fanOfKnives",
+      "flagellation",
+      "flameToBlade",
+      "frostNova",
+      "garrote",
+      "gorefireSlash",
+      "goreslash",
+      "graveOffering",
+      "greatswordSunderingHew",
+      "guardCounter",
+      "hamstringRogue",
+      "hewingArc",
+      "impale",
+      "katanaDrawCut",
+      "kickOff",
+      "kilnCleave",
+      "lowBlow",
+      "meteorSwarm",
+      "meteorite",
+      "moonrendCut",
+      "painOffering",
+      "pinningShot",
+      "plagueBearer",
+      "poiseBreaker",
+      "pyreLight",
+      "pyreOfCharts",
+      "quickCut",
+      "radiantSpray",
+      "rend",
+      "ricochet",
+      "rimeThrust",
+      "riposte",
+      "rogueShiv",
+      "ruinousBlow",
+      "sacredHarvest",
+      "sap",
+      "scourge",
+      "serratedBlade",
+      "serratedShiv",
+      "shieldBash",
+      "shieldCrash",
+      "shootingShard",
+      "spikedReprisal",
+      "starShower",
+      "starSlicer",
+      "starSpark",
+      "starbladePhalanx",
+      "starcaller",
+      "starfallBeam",
+      "starlance",
+      "starstoneArc",
+      "starstoneKris",
+      "starstonePebble",
+      "stitchedArms",
+      "stomp",
+      "strike",
+      "sunderingChop",
+      "sunderplate",
+      "supernova",
+      "sweepingBlow",
+      "thousandCutsRogue",
+      "twinFang",
+      "twinPrick",
+      "twinbladeFlurry",
+      "whirlingGuard",
+      "witheringTouch"
+    ],
+    "tests/fixtures/reaction-carriers.json": [
+      "core.backstep",
+      "core.closingDodge",
+      "core.counter",
+      "core.defend",
+      "core.jab",
+      "core.moteShield",
+      "core.smokeVeil",
+      "core.steadyGuard"
+    ],
+    "tests/fixtures/retreat-54d43945-rules.json": [
+      "alterationCounter",
+      "barrageCounter",
+      "bindingParry",
+      "core.counter",
+      "core.retreat",
+      "decayCounter",
+      "defend",
+      "divineCounter",
+      "fireCounter",
+      "forceCounter",
+      "frostCounter",
+      "guardCounter",
+      "illusionCounter",
+      "lightningCounter",
+      "nockAndWait",
+      "quickstep",
+      "riposte",
+      "rondelParry",
+      "spikedReprisal",
+      "umbralWard",
+      "wardingStar"
+    ],
+    "tests/fixtures/run-save-constitution-acb8ffe.json": [
+      "defend",
+      "gorefireSlash",
+      "strike",
+      "technique"
+    ],
+    "tests/fixtures/run-save-hp-5597166.json": [
+      "defend",
+      "gorefireSlash",
+      "strike",
+      "technique"
+    ],
+    "tests/fixtures/run-save-vigour-window.json": [
+      "defend",
+      "gorefireSlash",
+      "strike",
+      "technique",
+      "urgentHeal"
+    ],
+    "tests/fixtures/saves/mid-run-v9.json": [
+      "brace",
+      "defend",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v1.json": [
+      "defend",
+      "gorefireSlash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v10.json": [
+      "brace",
+      "defend",
+      "dodgeRoll",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v11.json": [
+      "brace",
+      "defend",
+      "dodgeRoll",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v12.json": [
+      "brace",
+      "defend",
+      "dodgeRoll",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v13.json": [
+      "brace",
+      "defend",
+      "dodgeRoll",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v14.json": [
+      "brace",
+      "defend",
+      "dodgeRoll",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v15.json": [
+      "brace",
+      "defend",
+      "dodgeRoll",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v16.json": [
+      "brace",
+      "defend",
+      "dodgeRoll",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v17.json": [
+      "brace",
+      "defend",
+      "dodgeRoll",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v18.json": [
+      "brace",
+      "defend",
+      "dodgeRoll",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v19.json": [
+      "brace",
+      "defend",
+      "dodgeRoll",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v2.json": [
+      "defend",
+      "gorefireSlash",
+      "strike",
+      "technique"
+    ],
+    "tests/fixtures/saves/v20.json": [
+      "brace",
+      "defend",
+      "dodgeRoll",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v21.json": [
+      "brace",
+      "defend",
+      "dodgeRoll",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v22.json": [
+      "ashenMote",
+      "backstep",
+      "blightTouch",
+      "brace",
+      "cinderSigil",
+      "cometFragment",
+      "crimsonCleave",
+      "crystalBarrier",
+      "defend",
+      "dodgeRoll",
+      "emberVigil",
+      "gorefireSlash",
+      "guardCounter",
+      "lowBlow",
+      "penance",
+      "quickCut",
+      "quickstep",
+      "readTheAsh",
+      "rend",
+      "riposte",
+      "scholarsInsight",
+      "shieldBash",
+      "starstoneArc",
+      "stomp",
+      "strike",
+      "technique"
+    ],
+    "tests/fixtures/saves/v23.json": [
+      "ashenMote",
+      "backstep",
+      "bashingBlow",
+      "blightTouch",
+      "brace",
+      "cinderSigil",
+      "cometFragment",
+      "crimsonCleave",
+      "crystalBarrier",
+      "dazed",
+      "defend",
+      "dodgeRoll",
+      "emberVigil",
+      "gorefireSlash",
+      "guardCounter",
+      "lowBlow",
+      "penance",
+      "quickCut",
+      "quickstep",
+      "readTheAsh",
+      "rend",
+      "riposte",
+      "scholarsInsight",
+      "shieldBash",
+      "starstoneArc",
+      "stomp",
+      "strike",
+      "technique"
+    ],
+    "tests/fixtures/saves/v24.json": [
+      "ashenMote",
+      "backstep",
+      "bashingBlow",
+      "blightTouch",
+      "brace",
+      "cinderSigil",
+      "cometFragment",
+      "crimsonCleave",
+      "crystalBarrier",
+      "dazed",
+      "defend",
+      "dodgeRoll",
+      "emberVigil",
+      "gorefireSlash",
+      "guardCounter",
+      "lowBlow",
+      "penance",
+      "quickCut",
+      "quickstep",
+      "readTheAsh",
+      "rend",
+      "riposte",
+      "scholarsInsight",
+      "shieldBash",
+      "starstoneArc",
+      "stomp",
+      "strike",
+      "technique"
+    ],
+    "tests/fixtures/saves/v25.json": [
+      "ashenMote",
+      "backstep",
+      "bashingBlow",
+      "blightTouch",
+      "brace",
+      "cinderSigil",
+      "cometFragment",
+      "crimsonCleave",
+      "crystalBarrier",
+      "dazed",
+      "defend",
+      "dodgeRoll",
+      "emberVigil",
+      "gorefireSlash",
+      "guardCounter",
+      "lowBlow",
+      "penance",
+      "quickCut",
+      "quickstep",
+      "readTheAsh",
+      "rend",
+      "riposte",
+      "scholarsInsight",
+      "shieldBash",
+      "starstoneArc",
+      "stomp",
+      "strike",
+      "technique"
+    ],
+    "tests/fixtures/saves/v26.json": [
+      "ashenMote",
+      "backstep",
+      "bashingBlow",
+      "blightTouch",
+      "brace",
+      "cinderSigil",
+      "cometFragment",
+      "crimsonCleave",
+      "crystalBarrier",
+      "dazed",
+      "defend",
+      "dodgeRoll",
+      "emberVigil",
+      "gorefireSlash",
+      "guardCounter",
+      "lowBlow",
+      "penance",
+      "quickCut",
+      "quickstep",
+      "readTheAsh",
+      "rend",
+      "riposte",
+      "scholarsInsight",
+      "shieldBash",
+      "starstoneArc",
+      "stomp",
+      "strike",
+      "technique"
+    ],
+    "tests/fixtures/saves/v27.json": [
+      "ashenMote",
+      "backstep",
+      "bashingBlow",
+      "blightTouch",
+      "brace",
+      "cinderSigil",
+      "cometFragment",
+      "crimsonCleave",
+      "crystalBarrier",
+      "dazed",
+      "defend",
+      "dodgeRoll",
+      "emberVigil",
+      "gorefireSlash",
+      "guardCounter",
+      "lowBlow",
+      "penance",
+      "quickCut",
+      "quickstep",
+      "readTheAsh",
+      "rend",
+      "riposte",
+      "scholarsInsight",
+      "shieldBash",
+      "starstoneArc",
+      "stomp",
+      "strike",
+      "technique"
+    ],
+    "tests/fixtures/saves/v28.json": [
+      "ashenMote",
+      "backstep",
+      "bashingBlow",
+      "blightTouch",
+      "brace",
+      "cinderSigil",
+      "cometFragment",
+      "crimsonCleave",
+      "crystalBarrier",
+      "dazed",
+      "defend",
+      "dodgeRoll",
+      "emberVigil",
+      "gorefireSlash",
+      "guardCounter",
+      "lowBlow",
+      "penance",
+      "quickCut",
+      "quickstep",
+      "readTheAsh",
+      "rend",
+      "riposte",
+      "scholarsInsight",
+      "shieldBash",
+      "starstoneArc",
+      "stomp",
+      "strike",
+      "technique"
+    ],
+    "tests/fixtures/saves/v3.json": [
+      "defend",
+      "gorefireSlash",
+      "strike",
+      "technique"
+    ],
+    "tests/fixtures/saves/v4.json": [
+      "defend",
+      "gorefireSlash",
+      "strike",
+      "technique"
+    ],
+    "tests/fixtures/saves/v5.json": [
+      "defend",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v6.json": [
+      "defend",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v7.json": [
+      "defend",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v8.json": [
+      "brace",
+      "defend",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/saves/v9.json": [
+      "brace",
+      "defend",
+      "gorefireSlash",
+      "guardCounter",
+      "shieldBash",
+      "strike"
+    ],
+    "tests/fixtures/score-studio-pack-cards.json": [
+      "core.strike"
+    ],
+    "tests/fixtures/score-studio-working-context-view.json": [
+      "strike"
+    ],
+    "tests/fixtures/scoring-pre-starseer.json": [
+      "blightTouch",
+      "core.strike",
+      "dazed",
+      "defend",
+      "greatswordSunderingHew",
+      "riposte",
+      "stoneskin",
+      "strike",
+      "technique",
+      "twinFang"
+    ],
+    "tests/fixtures/shop-chest-card-inspect.json": [
+      "frostNova",
+      "guardCounter",
+      "scholarsInsight"
+    ],
+    "tests/fixtures/shop-shelves-pre-kinds.json": [
+      "afterimageCard",
+      "assassinate",
+      "astralArmorCard",
+      "astralInsight",
+      "astromancerCard",
+      "azureCoilCard",
+      "backstep",
+      "bashingBlow",
+      "blightBloom",
+      "blightNova",
+      "blightTouch",
+      "blightwardLash",
+      "blindingSand",
+      "bloodHarvest",
+      "bloodOfferingRite",
+      "bloodPact",
+      "bloodTithe",
+      "bloodhuntersStrike",
+      "bloodletting",
+      "celestialLance",
+      "cheapShot",
+      "cleavingBlow",
+      "colossusSmash",
+      "cometFragment",
+      "communionCard",
+      "constellationCard",
+      "coupDeGrace",
+      "crimsonCleave",
+      "crimsonRite",
+      "cullTheWeak",
+      "deadlyTempoCard",
+      "deathblow",
+      "desperateRite",
+      "disorient",
+      "emberTideCard",
+      "enfeeble",
+      "enterBulwark",
+      "envenomCard",
+      "executioner",
+      "fanOfKnives",
+      "feint",
+      "fieldDressing",
+      "flameToBlade",
+      "frostVeil",
+      "garrote",
+      "goreslash",
+      "graveOffering",
+      "gravityWell",
+      "greatswordSunderingHew",
+      "guardCounter",
+      "hamstring",
+      "hamstringRogue",
+      "harbingerOfBlightCard",
+      "hemorrhage",
+      "hex",
+      "honedEdge",
+      "impale",
+      "ironSkin",
+      "ironVowCard",
+      "katanaDrawCut",
+      "lastMercy",
+      "lastRites",
+      "litany",
+      "lowBlow",
+      "lucidity",
+      "martyrBlood",
+      "masterOfStrategy",
+      "meteorSwarm",
+      "meteorite",
+      "moonlitShieldCard",
+      "moonrendCut",
+      "opportunistCard",
+      "painOffering",
+      "pilfer",
+      "plagueBearer",
+      "pocketSand",
+      "poiseBreaker",
+      "quickCut",
+      "quickGuard",
+      "quickstep",
+      "radiantSpray",
+      "rallyingStandard",
+      "reclamation",
+      "ricochet",
+      "riposte",
+      "rondelParry",
+      "ruinousBlow",
+      "sanguinePactCard",
+      "scholarsInsight",
+      "scourge",
+      "secondBloom",
+      "serratedBlade",
+      "setupRogue",
+      "shieldBash",
+      "shieldwall",
+      "shootingShard",
+      "smokeBomb",
+      "smokeVeil",
+      "starPath",
+      "starShower",
+      "starbladePhalanx",
+      "starcaller",
+      "starfallBeam",
+      "stargazerCard",
+      "starstoneArc",
+      "starstoneKris",
+      "stigmataCard",
+      "stitchedArms",
+      "stomp",
+      "supernova",
+      "sweepingBlow",
+      "thornHaloCard",
+      "thousandCutsRogue",
+      "timeDilation",
+      "toxicVolley",
+      "transfusion",
+      "transmute",
+      "twinFang",
+      "twinPrick",
+      "twinbladeFlurry",
+      "twinkling",
+      "umbralWard",
+      "unbreakable",
+      "vanish",
+      "venomcoat",
+      "warcry",
+      "wardingLunge",
+      "wardingStar",
+      "waxingMoonCard",
+      "witheringTouch"
+    ],
+    "tests/fixtures/simple-combat-flags.json": [
+      "core.batteringGale",
+      "core.counter",
+      "core.hammerBlow",
+      "core.ironbreaker",
+      "core.smash",
+      "core.sweep",
+      "core.whirlwind",
+      "crystalBarrier",
+      "defend",
+      "starShower",
+      "strike",
+      "warcry"
+    ],
+    "tests/fixtures/stat-rules-05ce3864.json": [
+      "alterationCounter",
+      "barrageCounter",
+      "bindingParry",
+      "core.counter",
+      "core.retreat",
+      "decayCounter",
+      "defend",
+      "divineCounter",
+      "fireCounter",
+      "forceCounter",
+      "frostCounter",
+      "guardCounter",
+      "illusionCounter",
+      "lightningCounter",
+      "nockAndWait",
+      "quickstep",
+      "riposte",
+      "rondelParry",
+      "spikedReprisal",
+      "umbralWard",
+      "wardingStar"
+    ],
+    "tests/fixtures/studio-checker-panel-cases.json": [
+      "strike"
+    ],
+    "tests/fixtures/studio-cost-pins.json": [
+      "cometFragment",
+      "goreslash",
+      "stomp"
+    ],
+    "tests/fixtures/tag-registry-pre-tree.json": [
+      "riposte",
+      "technique"
+    ],
+    "tests/fixtures/tags-any-card-type.json": [
+      "technique"
+    ],
+    "tests/flowing-transition-stance.test.mjs": [
+      "base.immediate-stance-transition",
+      "defend"
+    ],
+    "tests/focus-mana-discount.test.mjs": [
+      "defend"
+    ],
+    "tests/focus-mana-reaction-snapshot.test.mjs": [
+      "guardCounter"
+    ],
+    "tests/force-legacy-fight.test.mjs": [
+      "cometFragment"
+    ],
+    "tests/force-physical-block-first.test.mjs": [
+      "cometFragment"
+    ],
+    "tests/formation-policy.test.mjs": [
+      "strike"
+    ],
+    "tests/framework-import-identity.test.mjs": [
+      "strike"
+    ],
+    "tests/framework.test.mjs": [
+      "crimsonCleave",
+      "defend",
+      "dodgeRoll",
+      "evasiveGuard",
+      "guardCounter",
+      "quickstep",
+      "strike",
+      "technique"
+    ],
+    "tests/gale-push-tags.test.mjs": [
+      "core.galePush"
+    ],
+    "tests/game-animation-module.browser.mjs": [
+      "strike"
+    ],
+    "tests/game-animation-playback.test.mjs": [
+      "strike"
+    ],
+    "tests/game-animation-policy.test.mjs": [
+      "core.strike",
+      "strike"
+    ],
+    "tests/game-profile-clone-sharing.test.mjs": [
+      "core.defend",
+      "core.strike"
+    ],
+    "tests/game-profile-combat.test.mjs": [
+      "core.counter",
+      "core.defend",
+      "core.strike"
+    ],
+    "tests/game-profile-rest-ui-model.test.mjs": [
+      "core.defend",
+      "core.strike"
+    ],
+    "tests/game-profile-run-rewards.test.mjs": [
+      "core.reaverSpecial",
+      "greatswordSunderingHew"
+    ],
+    "tests/game-profile-run.test.mjs": [
+      "defend"
+    ],
+    "tests/game-profile-ui-title.test.mjs": [
+      "core.counter",
+      "core.defend",
+      "defend",
+      "strike",
+      "sunderingChop"
+    ],
+    "tests/game-profile.test.mjs": [
+      "core.evade"
+    ],
+    "tests/gameplay-economy-bugfixes.test.mjs": [
+      "core.brace",
+      "core.defend",
+      "core.smash",
+      "core.strike",
+      "defend"
+    ],
+    "tests/gear-counter-gain-bonus.test.mjs": [
+      "core.counter",
+      "guardCounter"
+    ],
+    "tests/gear-module.test.mjs": [
+      "graveWisp.curse"
+    ],
+    "tests/gear-pass-codex-types.test.mjs": [
+      "core.defend",
+      "core.spark",
+      "core.strike",
+      "hex"
+    ],
+    "tests/gear-pass-deferred-strength.test.mjs": [
+      "base.exhaust-choose",
+      "core.defend",
+      "core.smash",
+      "core.strike"
+    ],
+    "tests/gear-pass-effect-variants.test.mjs": [
+      "base.current-stance-variant",
+      "base.scale-damage-taken"
+    ],
+    "tests/gear-pass-mechanics.test.mjs": [
+      "core.counter",
+      "core.defend",
+      "core.smash",
+      "core.strike",
+      "core.sweep",
+      "defend",
+      "frostCounter",
+      "shadowstep"
+    ],
+    "tests/gear-pass-reach-decay.test.mjs": [
+      "core.defend",
+      "core.jab",
+      "defend"
+    ],
+    "tests/gear-pass-save-compatibility.test.mjs": [
+      "base.modify-card-stance",
+      "base.restrained",
+      "base.weak",
+      "core.reaverSpecial",
+      "greatswordSunderingHew",
+      "hex",
+      "poiseBreaker"
+    ],
+    "tests/gear-pass-stone-skin.test.mjs": [
+      "stoneskin"
+    ],
+    "tests/gear-range-identity.test.mjs": [
+      "core.meteor",
+      "custom.copy_mwx6hh79"
+    ],
+    "tests/guard-bypass-live-plan.test.mjs": [
+      "strike"
+    ],
+    "tests/guilt.test.mjs": [
+      "guilt",
+      "strike"
+    ],
+    "tests/hand-info-badge.test.mjs": [
+      "strike"
+    ],
+    "tests/hand-keeps-cards-on-refresh.test.mjs": [
+      "bashingBlow",
+      "core.smash",
+      "defend",
+      "strike",
+      "warcry"
+    ],
+    "tests/hand-keeps-cards-on-slot-change.test.mjs": [
+      "bashingBlow"
+    ],
+    "tests/hand-layout-single-pass.test.mjs": [
+      "bashingBlow"
+    ],
+    "tests/hand-presentation-context.test.mjs": [
+      "base.current-stance-variant",
+      "core.cinderDart",
+      "core.smash"
+    ],
+    "tests/hand-range-chip.test.mjs": [
+      "cometFragment",
+      "strike",
+      "warcry"
+    ],
+    "tests/hand-refresh.test.mjs": [
+      "lastStand",
+      "phoenixChart",
+      "strike",
+      "urgentHeal"
+    ],
+    "tests/hand-rules.test.mjs": [
+      "lastStand",
+      "strike",
+      "urgentHeal"
+    ],
+    "tests/hand-sp-mp-per-four-2026-11-18.test.mjs": [
+      "core.cantrip",
+      "starShower",
+      "starstoneArc",
+      "warcry"
+    ],
+    "tests/haptics.test.mjs": [
+      "flagellation"
+    ],
+    "tests/helpers/card-value-index-cases.mjs": [
+      "strike"
+    ],
+    "tests/helpers/config-lifetime-probe.mjs": [
+      "core.strike"
+    ],
+    "tests/helpers/legacy-dodge-cards.mjs": [
+      "dodgeRoll",
+      "evasiveGuard"
+    ],
+    "tests/helpers/matchup-contract.mjs": [
+      "deathblow",
+      "kilnCleave",
+      "rimeThrust",
+      "riposte",
+      "sacredHarvest",
+      "spikedReprisal",
+      "starSpark",
+      "strike",
+      "twinbladeFlurry"
+    ],
+    "tests/helpers/scoring-contract.mjs": [
+      "defend",
+      "strike"
+    ],
+    "tests/helpers/upgrade-probe.mjs": [
+      "core.strike"
+    ],
+    "tests/helpers/w25-rules-contract.mjs": [
+      "defend"
+    ],
+    "tests/herald-mana.test.mjs": [
+      "emberCommunion"
+    ],
+    "tests/hit-badge-stance-blind.test.mjs": [
+      "core.cantrip",
+      "core.strike",
+      "guardCounter",
+      "riposte",
+      "rondelParry"
+    ],
+    "tests/hybrid-input-commit-plant.test.mjs": [
+      "strike"
+    ],
+    "tests/insanity-stagger-status.test.mjs": [
+      "executioner"
+    ],
+    "tests/intent-damage-layout.test.mjs": [
+      "defend"
+    ],
+    "tests/intent-followup-unknown.test.mjs": [
+      "defend",
+      "hex",
+      "warcry"
+    ],
+    "tests/intent-poise.test.mjs": [
+      "defend"
+    ],
+    "tests/intent-shift.test.mjs": [
+      "defend",
+      "prepare"
+    ],
+    "tests/lastLanternQuest.test.mjs": [
+      "guilt"
+    ],
+    "tests/latest-stat-allocation-rules.test.mjs": [
+      "core.cinderDart",
+      "core.galePush",
+      "core.smite"
+    ],
+    "tests/layered-art-pack.test.mjs": [
+      "hex"
+    ],
+    "tests/layered-card-art.test.mjs": [
+      "defend",
+      "hex",
+      "sanctuaryCleanse",
+      "strike",
+      "urgentHeal"
+    ],
+    "tests/layered-environment-build.test.mjs": [
+      "hex"
+    ],
+    "tests/legacy-coop-save.test.mjs": [
+      "strike"
+    ],
+    "tests/legacyHitRules.mjs": [
+      "defend"
+    ],
+    "tests/local-light-art.test.mjs": [
+      "hex"
+    ],
+    "tests/modal-return.test.mjs": [
+      "core.strike"
+    ],
+    "tests/mount-service-icons.test.mjs": [
+      "strike"
+    ],
+    "tests/no-ratings-2026-11-18.test.mjs": [
+      "core.cantrip",
+      "core.strike"
+    ],
+    "tests/oath-rule.test.mjs": [
+      "defend",
+      "enterBulwark"
+    ],
+    "tests/offline-zip.test.mjs": [
+      "hex"
+    ],
+    "tests/one-word-one-thing.test.mjs": [
+      "base.evade"
+    ],
+    "tests/owner-tools.test.mjs": [
+      "core.jab",
+      "core.strike"
+    ],
+    "tests/pages-sw.test.mjs": [
+      "hex"
+    ],
+    "tests/physical-damage-scale-2026-11-18.test.mjs": [
+      "core.cantrip",
+      "core.cinderDart",
+      "core.counter",
+      "core.defend",
+      "core.strike"
+    ],
+    "tests/player-action-glyph-reuse.test.mjs": [
+      "defend"
+    ],
+    "tests/player-attack-sprites.test.mjs": [
+      "defend",
+      "hex"
+    ],
+    "tests/poise-break-statuses.test.mjs": [
+      "cometFragment"
+    ],
+    "tests/pool-deck-reload.test.mjs": [
+      "defend",
+      "dodgeRoll",
+      "katanaDrawCut",
+      "strike"
+    ],
+    "tests/precision-stacks.test.mjs": [
+      "core.glimpse",
+      "core.guidingWhisper",
+      "core.palmFlame",
+      "core.steadyGuard",
+      "core.strike",
+      "core.wardingGlance"
+    ],
+    "tests/prepare-card-identity.test.mjs": [
+      "base.draw",
+      "core.counter",
+      "core.defend",
+      "core.strike",
+      "defend",
+      "guardCounter",
+      "prepare"
+    ],
+    "tests/preview-candidate-log.test.mjs": [
+      "defend",
+      "strike"
+    ],
+    "tests/preview-memo-live-state.test.mjs": [
+      "core.defend",
+      "core.strike",
+      "greatswordSunderingHew"
+    ],
+    "tests/preview-memo-prewarm.test.mjs": [
+      "defend",
+      "strike"
+    ],
+    "tests/preview-memo.test.mjs": [
+      "defend",
+      "dodgeRoll",
+      "strike"
+    ],
+    "tests/procedural-card-art.test.mjs": [
+      "core.rendingHex",
+      "defend",
+      "gorefireSlash",
+      "mindSpike",
+      "strike",
+      "urgentHeal"
+    ],
+    "tests/progression-card-content.test.mjs": [
+      "backstep",
+      "feint",
+      "gildedOath",
+      "gravityWell",
+      "kickOff",
+      "perfectHeist",
+      "quickstep",
+      "readTheAsh",
+      "reclamation",
+      "scholarsInsight",
+      "starShower",
+      "stomp",
+      "strike",
+      "warcry"
+    ],
+    "tests/progression-expansion-core.test.mjs": [
+      "ashenMote",
+      "backstep",
+      "cometFragment",
+      "crystalBarrier",
+      "quickstep",
+      "scholarsInsight",
+      "stomp"
+    ],
+    "tests/progression-relic-content.test.mjs": [
+      "defend"
+    ],
+    "tests/proposal-status-rules.test.mjs": [
+      "base.charm",
+      "base.evade",
+      "base.extra-weapon",
+      "base.foresight",
+      "base.greased",
+      "base.guard-allies",
+      "base.mirrors",
+      "base.poison",
+      "base.reflect",
+      "base.retain-block",
+      "base.weak"
+    ],
+    "tests/range-action-ui.browser.mjs": [
+      "core.strike",
+      "strike"
+    ],
+    "tests/range-authored-runtime.test.mjs": [
+      "core.strike",
+      "wanderingSoldier.advance"
+    ],
+    "tests/range-cap-reach.test.mjs": [
+      "core.strike"
+    ],
+    "tests/range-card-availability.test.mjs": [
+      "core.defend"
+    ],
+    "tests/range-content.test.mjs": [
+      "backstep",
+      "chainScavenger.chainSnare",
+      "chainScavenger.draggingBlow",
+      "chainScavenger.hookCast",
+      "core.advance",
+      "core.backstep",
+      "core.closingDodge",
+      "core.evade",
+      "core.manaSurge",
+      "wanderingSoldier.advance"
+    ],
+    "tests/range-counter-save.test.mjs": [
+      "core.counter",
+      "core.defend"
+    ],
+    "tests/range-lineage-save.test.mjs": [
+      "core.counter",
+      "core.defend",
+      "core.strike",
+      "rallyingStandard",
+      "strike"
+    ],
+    "tests/range-lineage.test.mjs": [
+      "core.counter",
+      "core.strike"
+    ],
+    "tests/range-mixed-source.test.mjs": [
+      "core.strike"
+    ],
+    "tests/range-runtime.test.mjs": [
+      "core.counter",
+      "core.strike",
+      "lethalDose"
+    ],
+    "tests/range-save-boundary.test.mjs": [
+      "core.counter"
+    ],
+    "tests/range-trigger-envelope-death-chain.test.mjs": [
+      "core.strike"
+    ],
+    "tests/range-ui-engine-transition.test.mjs": [
+      "core.strike"
+    ],
+    "tests/rank-one-variants.test.mjs": [
+      "core.strike",
+      "strike"
+    ],
+    "tests/rank-up-bonus.test.mjs": [
+      "core.hammerBlow",
+      "core.strike"
+    ],
+    "tests/rank-up-full-rule.test.mjs": [
+      "core.strike"
+    ],
+    "tests/ratings-poise-staggered.test.mjs": [
+      "executioner",
+      "strike"
+    ],
+    "tests/reaction-after-hit.test.mjs": [
+      "core.defend"
+    ],
+    "tests/reaction-choice-modal-stack.test.mjs": [
+      "core.counter",
+      "core.defend"
+    ],
+    "tests/reaction-stance-block.test.mjs": [
+      "core.counter"
+    ],
+    "tests/rear-combat-art.test.mjs": [
+      "defend",
+      "strike"
+    ],
+    "tests/recipient-effect-events.test.mjs": [
+      "base.auto-counter",
+      "base.bind",
+      "base.blight",
+      "base.evade",
+      "base.mirrors",
+      "base.poison",
+      "base.reflect",
+      "base.restrained",
+      "base.weak",
+      "core.strike"
+    ],
+    "tests/recipient-effects.browser.mjs": [
+      "core.ironbreaker",
+      "core.strike",
+      "holySpark",
+      "sweepingBlow"
+    ],
+    "tests/recipient-effects.test.mjs": [
+      "defend"
+    ],
+    "tests/reflect-stacks.test.mjs": [
+      "core.counter",
+      "core.mirrorGuard"
+    ],
+    "tests/registry.json": [
+      "feint",
+      "technique"
+    ],
+    "tests/resolve-cache-cap.test.mjs": [
+      "strike"
+    ],
+    "tests/rest-what-changed.test.mjs": [
+      "core.strike"
+    ],
+    "tests/restore-published-main.test.mjs": [
+      "hex"
+    ],
+    "tests/retired-feat-save-heal.test.mjs": [
+      "strike"
+    ],
+    "tests/retreat-card-cost.test.mjs": [
+      "core.retreat"
+    ],
+    "tests/retreat-counter-return-spend.test.mjs": [
+      "core.counter"
+    ],
+    "tests/retreat-drawback-content.test.mjs": [
+      "backstep",
+      "core.backstep",
+      "core.galePull",
+      "core.galePush",
+      "core.hitAndRun",
+      "core.retreat"
+    ],
+    "tests/retreat-either-side.test.mjs": [
+      "core.cinderDart",
+      "core.drivingThrust",
+      "core.strike"
+    ],
+    "tests/retreat-gale-pull.test.mjs": [
+      "core.galePull",
+      "core.galePush"
+    ],
+    "tests/retreat-legacy-fight.test.mjs": [
+      "core.smokeVeil"
+    ],
+    "tests/retreat-rising-cost.test.mjs": [
+      "core.retreat",
+      "evasiveGuard"
+    ],
+    "tests/retreat-self-and-all.test.mjs": [
+      "core.defend",
+      "core.rallyingRoar",
+      "core.reapingArc",
+      "core.smokeVeil",
+      "core.strike"
+    ],
+    "tests/retreat-spend-equals-paid.test.mjs": [
+      "core.strike"
+    ],
+    "tests/retreat-status-only-reach.test.mjs": [
+      "core.jab",
+      "core.smokeVeil"
+    ],
+    "tests/retreat-version-compatibility.test.mjs": [
+      "backstep",
+      "core.backstep",
+      "core.galePush",
+      "core.hitAndRun",
+      "core.retreat",
+      "core.smokeVeil",
+      "core.strike",
+      "dodgeRoll"
+    ],
+    "tests/reviewed-card-art.test.mjs": [
+      "mindSpike"
+    ],
+    "tests/reward-add-to-deck.test.mjs": [
+      "core.strike"
+    ],
+    "tests/reward-card-inspect-badge.test.mjs": [
+      "frostNova",
+      "guardCounter",
+      "scholarsInsight"
+    ],
+    "tests/reward-claim-status.test.mjs": [
+      "cheapShot",
+      "frostNova",
+      "lowBlow",
+      "quickCut",
+      "scholarsInsight",
+      "starstoneArc"
+    ],
+    "tests/reward-inspection.test.mjs": [
+      "frostNova",
+      "gorefireSlash",
+      "guardCounter",
+      "scholarsInsight"
+    ],
+    "tests/reward-note-armoury.test.mjs": [
+      "core.defend",
+      "core.strike"
+    ],
+    "tests/reward-note-relic-door.test.mjs": [
+      "core.smash"
+    ],
+    "tests/reward-rankup-step.test.mjs": [
+      "core.defend",
+      "core.smash",
+      "core.strike"
+    ],
+    "tests/reward-review.test.mjs": [
+      "core.defend",
+      "core.strike",
+      "frostNova",
+      "guardCounter",
+      "scholarsInsight"
+    ],
+    "tests/reward-select-in-place.test.mjs": [
+      "core.defend",
+      "core.strike"
+    ],
+    "tests/roll-log.test.mjs": [
+      "strike"
+    ],
+    "tests/run-change-receipt.test.mjs": [
+      "core.defend",
+      "core.strike",
+      "core.whetstoneNick"
+    ],
+    "tests/run-start.test.mjs": [
+      "prepare"
+    ],
+    "tests/runtime-interpreter.test.mjs": [
+      "wound"
+    ],
+    "tests/save-fixtures.test.mjs": [
+      "hex"
+    ],
+    "tests/save-quota.test.mjs": [
+      "blightedTransmute"
+    ],
+    "tests/save-repin-run.test.mjs": [
+      "core.strike"
+    ],
+    "tests/save-transfer-context.test.mjs": [
+      "core.strike"
+    ],
+    "tests/save-upgrade-policy.test.mjs": [
+      "core.strike"
+    ],
+    "tests/score-studio-desktop-workspace.test.mjs": [
+      "hex"
+    ],
+    "tests/score-studio-face-amount.test.mjs": [
+      "blightTouch"
+    ],
+    "tests/score-studio.browser.mjs": [
+      "core.acidSplash",
+      "core.backstep",
+      "core.brace",
+      "core.feint",
+      "core.spark",
+      "core.strike",
+      "custom.card_mwx2mb6p",
+      "custom.copy_mwx6hh79",
+      "custom.copy_mwx6xoww"
+    ],
+    "tests/score-studio.test.mjs": [
+      "core.hallowedWard",
+      "core.moteShield"
+    ],
+    "tests/seats.test.mjs": [
+      "strike"
+    ],
+    "tests/seed-driven-schedule-and-perf.test.mjs": [
+      "core.flick",
+      "core.ironbreaker",
+      "core.strike"
+    ],
+    "tests/seeded-mechanical-upgrade-integration.test.mjs": [
+      "core.strike"
+    ],
+    "tests/selected-weapon-defense-receipts.test.mjs": [
+      "defend",
+      "dodgeRoll",
+      "evasiveGuard",
+      "guardCounter",
+      "strike"
+    ],
+    "tests/selected-weapon-sequences.test.mjs": [
+      "defend",
+      "dodgeRoll",
+      "evasiveGuard",
+      "guardCounter",
+      "riposte"
+    ],
+    "tests/selected-weapon-stances.test.mjs": [
+      "defend",
+      "dodgeRoll",
+      "evasiveGuard"
+    ],
+    "tests/settings-rows-model.test.mjs": [
+      "hex"
+    ],
+    "tests/side-damage-scale-2026-11-18.test.mjs": [
+      "core.cantrip",
+      "core.cinderDart",
+      "core.counter",
+      "core.shockingGrasp",
+      "core.strike",
+      "core.wardingGlance",
+      "defend"
+    ],
+    "tests/silenced-force.test.mjs": [
+      "ruinousBlow",
+      "starShower",
+      "starSlicer",
+      "starstonePebble",
+      "strike"
+    ],
+    "tests/silenced-sp.test.mjs": [
+      "mindSpike",
+      "strike"
+    ],
+    "tests/sim-parity.test.mjs": [
+      "rogueShiv"
+    ],
+    "tests/simbot-card-choices.test.mjs": [
+      "defend"
+    ],
+    "tests/simbot-play-conditions.test.mjs": [
+      "core.defend",
+      "core.strike",
+      "distantStar",
+      "lungingThrust"
+    ],
+    "tests/simple-combat-stance-flags.test.mjs": [
+      "defend"
+    ],
+    "tests/single-break-meter.test.mjs": [
+      "dodgeRoll"
+    ],
+    "tests/skill-flat.test.mjs": [
+      "defend",
+      "gorefireSlash",
+      "rend",
+      "shieldBash",
+      "thousandCutsRogue"
+    ],
+    "tests/smash-break.test.mjs": [
+      "core.hammerBlow",
+      "core.smash"
+    ],
+    "tests/smash-stance-save-compatibility.test.mjs": [
+      "defend"
+    ],
+    "tests/spell-costs-flux.test.mjs": [
+      "core.cantrip",
+      "core.cinderDart",
+      "core.cometLance",
+      "core.frostNip",
+      "core.mendingTouch",
+      "core.rimeVeil",
+      "core.steadyHands",
+      "core.strike"
+    ],
+    "tests/spell-damage-dealt-mult.test.mjs": [
+      "starstonePebble",
+      "strike"
+    ],
+    "tests/spell-defense-ranges.test.mjs": [
+      "umbralWard",
+      "wardingStar"
+    ],
+    "tests/spell-defense.test.mjs": [
+      "crystalBarrier",
+      "frostCounter"
+    ],
+    "tests/spell-tradition-combat.test.mjs": [
+      "core.cinderDart",
+      "core.galePush",
+      "core.graveToll",
+      "core.smite",
+      "core.venomSpray"
+    ],
+    "tests/spell-tradition-pools.test.mjs": [
+      "core.acidSplash",
+      "core.arcaneSiphon",
+      "core.censure",
+      "core.cleansingEmbers",
+      "core.graveToll",
+      "core.guidingWhisper",
+      "core.hexmark",
+      "core.manaLash",
+      "core.mindLance",
+      "core.purifyingLight",
+      "core.rendingHex",
+      "core.rimeVeil",
+      "core.rootedShelter",
+      "core.smokeVeil",
+      "core.stormBlessing",
+      "core.venomedEdge",
+      "core.witherDraught",
+      "custom.card_mwx2mb6p",
+      "custom.copy_mwx6hh79",
+      "custom.copy_mwx6xoww"
+    ],
+    "tests/stance-benefits.test.mjs": [
+      "cleavingBlow",
+      "defend",
+      "prepare"
+    ],
+    "tests/stance-breaks.test.mjs": [
+      "defend"
+    ],
+    "tests/stance-coverage-rewards.test.mjs": [
+      "base.draw",
+      "core.counter",
+      "core.evade",
+      "core.strike",
+      "core.sweep"
+    ],
+    "tests/stance-defense-mitigation.test.mjs": [
+      "defend"
+    ],
+    "tests/stance-first.test.mjs": [
+      "strike"
+    ],
+    "tests/stance-hit.test.mjs": [
+      "cinderSigil",
+      "defend",
+      "dodgeRoll",
+      "hex",
+      "strike"
+    ],
+    "tests/stance-hostile-spell.test.mjs": [
+      "defend",
+      "gravityWell",
+      "hex"
+    ],
+    "tests/stance-hybrid-counter.test.mjs": [
+      "defend",
+      "quickstep"
+    ],
+    "tests/stance-lifecycle.test.mjs": [
+      "defend"
+    ],
+    "tests/stance-paced-hud.test.mjs": [
+      "core.strike"
+    ],
+    "tests/stance-protection.test.mjs": [
+      "crystalBarrier",
+      "defend"
+    ],
+    "tests/stance-status-rules.test.mjs": [
+      "base.break-ward",
+      "base.multi-hit",
+      "cleavingBlow",
+      "core.counter",
+      "core.smash",
+      "core.strike",
+      "defend"
+    ],
+    "tests/stance-sweep-matchup.test.mjs": [
+      "defend"
+    ],
+    "tests/stance-weakness-chip.test.mjs": [
+      "defend"
+    ],
+    "tests/starseer-authored-starter.test.mjs": [
+      "core.arcaneWard",
+      "core.ashenShell",
+      "core.astralBolt",
+      "core.cantrip",
+      "core.glimmerVeil",
+      "core.starseerSpecial",
+      "core.stoneSigil"
+    ],
+    "tests/starseer-readability.test.mjs": [
+      "strike"
+    ],
+    "tests/starting-abilities.test.mjs": [
+      "blightTouch",
+      "crimsonCleave",
+      "dissonance",
+      "drowsingMote",
+      "entomb",
+      "mindFracture",
+      "mindSpike",
+      "penance",
+      "rockfall",
+      "shieldBash",
+      "stoneSling",
+      "stoneskin",
+      "wakingNightmare"
+    ],
+    "tests/starting-cards-focus.browser.mjs": [
+      "core.strike"
+    ],
+    "tests/stat-buff-exhaust.test.mjs": [
+      "base.buff-ally",
+      "base.stat-buff",
+      "core.stormBlessing",
+      "innerOrbit",
+      "ironHide",
+      "keenEdge",
+      "steelResolve",
+      "zealousFervor"
+    ],
+    "tests/static-card-formulas.test.mjs": [
+      "base.divine-strike",
+      "cometFragment",
+      "defend",
+      "strike"
+    ],
+    "tests/static-face-attributes-2026-11-18.test.mjs": [
+      "core.cantrip",
+      "core.cinderDart",
+      "core.defend",
+      "core.strike"
+    ],
+    "tests/static-face-damage-scale.test.mjs": [
+      "core.counter",
+      "core.smash",
+      "core.strike",
+      "core.sweep"
+    ],
+    "tests/statusreach-expansion.test.mjs": [
+      "dazed",
+      "starPath"
+    ],
+    "tests/sweep-targeting.test.mjs": [
+      "base.auto-sweep",
+      "core.smash",
+      "core.strike",
+      "core.sweep",
+      "crimsonCleave",
+      "hewingArc",
+      "strike",
+      "whirlingGuard"
+    ],
+    "tests/target-body-hud-alignment.test.mjs": [
+      "defend"
+    ],
+    "tests/target-hud-interaction.browser.mjs": [
+      "core.strike"
+    ],
+    "tests/target-hud-model.test.mjs": [
+      "defend"
+    ],
+    "tests/target-hud-native-targeting.browser.mjs": [
+      "core.strike"
+    ],
+    "tests/target-hud-reading-while-armed.browser.mjs": [
+      "core.strike"
+    ],
+    "tests/target-hud.browser.mjs": [
+      "core.strike"
+    ],
+    "tests/target-quotes.test.mjs": [
+      "core.defend",
+      "core.strike",
+      "greatswordSunderingHew",
+      "supernova"
+    ],
+    "tests/technique-tag-riders.test.mjs": [
+      "gorefireSlash",
+      "lethalDose",
+      "strike",
+      "technique"
+    ],
+    "tests/tier-unlocks-and-upgrade-tags.test.mjs": [
+      "core.defend",
+      "core.strike"
+    ],
+    "tests/tree-equivalence.test.mjs": [
+      "technique"
+    ],
+    "tests/turn-stamina.test.mjs": [
+      "rogueShiv",
+      "starstonePebble",
+      "stitchedArms",
+      "strike"
+    ],
+    "tests/turn-start-hand-refresh.test.mjs": [
+      "bashingBlow"
+    ],
+    "tests/tutorial-reach-fixture.test.mjs": [
+      "core.counter",
+      "core.defend"
+    ],
+    "tests/ui-icons.test.mjs": [
+      "defend"
+    ],
+    "tests/unarmed-animation.test.mjs": [
+      "blightwardLash",
+      "starSpark",
+      "starbladePhalanx",
+      "strike"
+    ],
+    "tests/upcast-area-no-target.test.mjs": [
+      "contagion",
+      "starSpark"
+    ],
+    "tests/upgrade-ease-signed.test.mjs": [
+      "wound"
+    ],
+    "tests/upgrade-offer-key.test.mjs": [
+      "core.strike"
+    ],
+    "tests/upgrade-roll-distribution.test.mjs": [
+      "core.cinderDart",
+      "core.counter",
+      "core.defend",
+      "core.evade",
+      "core.glimpse",
+      "core.heraldSpecial",
+      "core.retreat",
+      "core.smash",
+      "core.strike",
+      "core.sweep",
+      "defend"
+    ],
+    "tests/upgrade-tags-and-perf.test.mjs": [
+      "core.strike"
+    ],
+    "tests/victory-one-screen.test.mjs": [
+      "core.strike"
+    ],
+    "tests/vulnerable-multiplier-preview.test.mjs": [
+      "twinbladeFlurry"
+    ],
+    "tests/w25-cantrips-bows.test.mjs": [
+      "aimedShot",
+      "arrowVolley",
+      "aspDart",
+      "barbedArrow",
+      "core.arcaneWard",
+      "core.ashenShell",
+      "core.cinderDart",
+      "core.cometLance",
+      "core.dawnFlame",
+      "core.frostNip",
+      "core.galePull",
+      "core.galePush",
+      "core.glimmerVeil",
+      "core.glimpse",
+      "core.hitAndRun",
+      "core.manaSurge",
+      "core.mendingTouch",
+      "core.moteShield",
+      "core.stoneSigil",
+      "core.venomSpray",
+      "core.wardingGlance",
+      "fanOfKnives",
+      "lethalDose",
+      "pinningShot",
+      "ricochet",
+      "toxicVolley"
+    ],
+    "tests/w25-item-properties.test.mjs": [
+      "core.cantrip",
+      "core.defend",
+      "core.strike"
+    ],
+    "tests/w25-live-stats-boost.test.mjs": [
+      "core.strike"
+    ],
+    "tests/w25-live-stats-run-bonus.test.mjs": [
+      "core.strike"
+    ],
+    "tests/w25-no-barrier-word.test.mjs": [
+      "sanctuaryCleanse"
+    ],
+    "tests/w25-reaction-upgrade.test.mjs": [
+      "core.backstep",
+      "core.cantrip",
+      "core.counter",
+      "core.defend",
+      "core.jab",
+      "core.mendingTouch",
+      "core.smash",
+      "core.strike",
+      "core.sweep"
+    ],
+    "tests/w25-smith-upgrades.test.mjs": [
+      "core.strike"
+    ],
+    "tests/w25-upgrade-counter.test.mjs": [
+      "core.counter",
+      "umbralWard"
+    ],
+    "tests/w25-upgrade-menu.test.mjs": [
+      "core.defend",
+      "core.mendingTouch",
+      "core.spark",
+      "core.strike"
+    ],
+    "tests/w25-upgrade-no-ops.test.mjs": [
+      "core.backstep",
+      "core.brace",
+      "core.feint",
+      "core.flick",
+      "core.hammerBlow",
+      "core.hexmark",
+      "core.ironbreaker",
+      "core.rendingSmash",
+      "core.skullsplitter",
+      "core.spark",
+      "core.stormBlessing",
+      "core.strike",
+      "core.stunningBlow",
+      "core.temperedEdge",
+      "core.venomSpray",
+      "core.whirlwind"
+    ],
+    "tests/w25-upgrade-slots.test.mjs": [
+      "core.strike"
+    ],
+    "tests/ward-barrier-status.test.mjs": [
+      "core.moteShield"
+    ],
+    "tests/ward-poise-rules.test.mjs": [
+      "core.moteShield",
+      "custom.card_mwx2mb6p"
+    ],
+    "tests/warriors-vow.test.mjs": [
+      "strike",
+      "warriorsVow"
+    ],
+    "tests/weapon-damage-types.test.mjs": [
+      "bloodTithe",
+      "bloodhuntersStrike",
+      "cheapShot",
+      "deathblow",
+      "guardCounter",
+      "lethalDose",
+      "ruinousBlow",
+      "strike"
+    ],
+    "tests/weapon-learnable-arts.test.mjs": [
+      "core.reaverSpecial",
+      "executioner",
+      "greatswordSunderingHew",
+      "hamstringRogue",
+      "katanaDrawCut",
+      "lucidity",
+      "poiseBreaker",
+      "quickCut"
+    ],
+    "tests/whatchanged-modal.test.mjs": [
+      "core.strike"
+    ],
+    "tests/wireframe-card.test.mjs": [
+      "twinbladeFlurry"
+    ],
+    "tests/wireframe-pile-viewer.test.mjs": [
+      "strike"
+    ],
+    "tests/wither.test.mjs": [
+      "defend"
+    ],
+    "tests/zero-cost-ramp.test.mjs": [
+      "core.brace",
+      "core.flick",
+      "core.pebbleThrow",
+      "core.quickGuard",
+      "core.retreat",
+      "core.temperedEdge",
+      "core.whetstoneNick",
+      "defend"
+    ]
+  }
+}
