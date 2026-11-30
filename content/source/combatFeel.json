@@ -20,5 +20,15 @@
     "ms": 60,
     "hugeShare": 0.35,
     "hugeMs": 120
+  },
+  "$note": {
+    "bigHitShare": "Share of the target's max HP that makes a big hit: the pct20 number and the bigHit haptic.",
+    "hugeHitShare": "Share of the target's max HP that makes a huge hit: the pct35 number and the long hit-stop.",
+    "shakeMaxPx": "Largest screen shake any hit may cause, in px.",
+    "shakeFloorPx": "Shake of a hit that costs HP but stays under the first shake step, in px.",
+    "hitStop.minHp": "Least HP a hit must cost to hold the attacker and target at impact.",
+    "hitStop.ms": "How long the two figures hold at impact, in ms. 0 turns the hit-stop off.",
+    "hitStop.hugeShare": "Share of the target's max HP that earns the long hit-stop, with no HP floor.",
+    "hitStop.hugeMs": "How long the two figures hold on a huge hit, in ms."
   }
 }
