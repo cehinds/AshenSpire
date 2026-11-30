@@ -9,6 +9,7 @@ import { applyCardArtStyle } from '../src/ui/cardArtStyle.js';
 import { withModalDom } from './helpers/dom.mjs';
 
 const registries = createRegistries(contentBundle);
+const FULL_EFFECT_TEXT = /Deal \d+ damage and \d+ Poise damage\./;
 
 test('selecting and dousing retain face, artwork, tag and input nodes while updating level', () => withModalDom(() => {
   clearSelection();
@@ -60,7 +61,9 @@ test('inspection keeps the bounded face and complete Information while artwork r
   assert.equal(full.querySelector('.ic-text[data-face-lines="true"]').dataset.maxLines, '3');
   assert.equal(full.querySelectorAll('.face-line').length, card.querySelectorAll('.face-line').length);
   assert.ok(full.querySelectorAll('.face-line').length <= 2);
-  assert.match(cardDetailHtml(registries, { cardId: 'bashingBlow' }).replace(/<[^>]*>/g, ''), /Deal 13 damage and 7 Poise damage\./, 'Information retains the full authored effect');
+  // Both clauses must show; the numbers belong to Score Studio.
+  const detailText = cardDetailHtml(registries, { cardId: 'bashingBlow' }).replace(/<[^>]*>/g, '');
+  assert.match(detailText, FULL_EFFECT_TEXT, 'Information retains the full authored effect');
   const oldFace = card.querySelector('.illustrated-card-face');
   applyCardArtStyle({ cardArtStyle: 'Legacy' });
   assert.notEqual(card.querySelector('.illustrated-card-face'), oldFace);

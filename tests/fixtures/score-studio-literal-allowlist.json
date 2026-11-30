@@ -195,6 +195,9 @@
     "tools/score-studio/studio/namingLimitGroup.js": {
       "max": 79
     },
+    "tools/score-studio/studio/packCardSave.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/poolGenerator.js": {
       "max": 59
     },
@@ -245,6 +248,9 @@
     },
     "tools/score-studio/studio/toast.js": {
       "max": 3
+    },
+    "tools/score-studio/studio/upgradeRows.js": {
+      "max": 1
     },
     "tools/score-studio/studio/views.js": {
       "max": 1

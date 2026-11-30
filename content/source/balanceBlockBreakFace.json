@@ -1,0 +1,10 @@
+{
+  "fields": [
+    "breakBlock",
+    "blockBreak"
+  ],
+  "token": "{breakBlock}",
+  "sentenceEnd": ".",
+  "sentencePattern": "[^.]*\\{breakBlock\\}[^.]*\\.?\\s*",
+  "sentenceFlags": "g"
+}

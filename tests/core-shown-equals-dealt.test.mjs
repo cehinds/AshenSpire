@@ -28,12 +28,20 @@ import { expandedEnemyMove, enemyMoveCarrier } from '../src/engine/combatCardTac
 import { DragFaceQuote, DragFaceTargetId } from '../src/ui/models/DragFaceModel.js';
 import { BreakCombatant, BREAK_STATUS_IDS } from '../src/engine/brokenRule.js';
 import { FixCoreBrokenRules } from '../src/model/fixCoreMechanics.js';
+import { WithMechAFactors } from './helpers/mech-a.mjs';
+// Owner 2026-11-28 ships these factors neutral; the fights that price them set them.
+const SAME_STANCE_FACTORS = { fixCore: ['sameStance'] };
+const DEFEND_SMASH_FACTORS = { fixCore: ['smashVsDefensive'] };
 
 const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
 const reg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
 const META = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
 const CLASSES = ['reaver', 'rogue', 'starseer', 'herald'];
 const FIGHTS = 208;
+const SMASH_TARGET_BLOCK = 10;
+// The intents below read the stored move numbers, so the shown and dealt hit share one figure.
+const SLASH_DAMAGE = reg.enemies.get('wanderingSoldier').moves.slash.damage;
+const SCYTHE_PAIR = reg.enemies.get('cinderMantis').moves.scythePair;
 const POOL = reg.encounters.all().filter(row => ['normal', 'elite'].includes(row.pool)).map(row => row.enemies);
 
 function fightFor(classId, seed, enemyIds = null, { weaknesses = true } = {}) {
@@ -383,11 +391,12 @@ test('the later intent accounts for control, Freeze, Shock and owner-start hooks
 test('a lethal enemy multi-hit stops at the exact forecast prefix while a survivor takes the full intent', () => {
   for (const hp of [1, 100]) {
     const combat = fightFor('starseer', 162, ['cinderMantis']);
+    WithMechAFactors(combat, SAME_STANCE_FACTORS);
     const enemy = combat.enemies[0];
     enemy.plannedMoves = [];
     enemy.planDue = true;
     const move = expandedEnemyMove(enemy, reg.enemies.get(enemy.enemyId).moves.scythePair, 'scythePair', combat);
-    enemy.intent = { ...enemy.intent, kind: 'attack', moveId: 'scythePair', damage: 5, hits: 2, combatProfile: enemyMoveCarrier(enemy, move, 'scythePair', combat).combatProfile };
+    enemy.intent = { ...enemy.intent, kind: 'attack', moveId: 'scythePair', damage: SCYTHE_PAIR.damage, hits: SCYTHE_PAIR.hits, combatProfile: enemyMoveCarrier(enemy, move, 'scythePair', combat).combatProfile };
     combat.player.hp = hp; combat.player.maxHp = 100; combat.player.block = 0;
     combat.player.statuses = {};
     combat.player.persistentPoise = { value: 18, max: 18, barrierBonus: 15 };
@@ -444,9 +453,29 @@ test('a target with Block, a target with Poise, and both', () => {
   }
 });
 
+test('with Poise off a Smash into Block shows no break and breaks none: the face is the HP lost', () => {
+  const shipped = resolveGameProfile('core');
+  const shippedReg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, shipped)), shipped);
+  const run = createRunState({ registries: shippedReg, classId: 'reaver', seed: 7, profileMeta: META });
+  const rng = createRng(7);
+  const combat = withoutWeaknesses(createRunCombat({ registries: shippedReg, run, rng, enemyIds: ['wanderingSoldier'] }));
+  const [target] = combat.enemies;
+  Object.assign(target, { hp: 400, maxHp: 400, block: SMASH_TARGET_BLOCK, statuses: {} });
+  Object.assign(combat.player, { energy: 9, stamina: 9, mana: 9, hp: 100, maxHp: 100 });
+  const card = combat.piles.hand[0];
+  card.cardId = 'core.smash'; card.upgraded = false;
+  const shownDef = faceOf(combat, card.instanceId, target.id).preview.resolvedDefinition;
+  assert.ok(shownDef.effects.every(effect => effect.breakBlock == null), 'the face carries no Block break');
+  const start = combat.eventLog.length;
+  assert.ok(check(combat, card, target.id, 'Poise-off Smash').hits >= 1);
+  const broken = combat.eventLog.slice(start).filter(event => event.type === 'damageDealt' && event.blockBroken > 0);
+  assert.deepEqual(broken, [], 'no hit breaks Block while Poise is off');
+});
+
 test('a target in a defensive stance', () => {
   for (const hand of ['core.strike', 'greatswordSunderingHew', 'core.reaverSpecial']) {
     const { combat, card } = fixture({ hand });
+    WithMechAFactors(combat, DEFEND_SMASH_FACTORS);
     combat.enemies[0].combatStance = { maneuver: 'defend', camp: 'physical', range: 'melee' };
     const open = fixture({ hand }).combat; // the same hit with no stance, for comparison
     // An Idle target takes the stance weakness (theme B, 2026-11-17); the comparison is with a target that has none, so it is left out here.
@@ -538,7 +567,7 @@ test('a Broken player: the intent number holds the x1.5 and the enemy then costs
   const run = () => {
     const { combat } = fixture();
     const enemy = combat.enemies[0];
-    Object.assign(enemy, { intent: { ...enemy.intent, kind: 'attack', moveId: 'slash', damage: 8, hits: 1 }, planDue: true });
+    Object.assign(enemy, { intent: { ...enemy.intent, kind: 'attack', moveId: 'slash', damage: SLASH_DAMAGE, hits: 1 }, planDue: true });
     Object.assign(combat.player, { block: 0, hp: 100, persistentPoise: { value: 0, max: 8 }, statuses: {} });
     return combat;
   };
@@ -571,7 +600,7 @@ test('a current Broken target shows its two-stack break statuses and deals exact
 
 test('a current Broken player shows the break statuses in its incoming intent and loses exactly that HP', () => {
   const { combat } = fixture(), enemy = combat.enemies[0];
-  Object.assign(enemy, { intent: { ...enemy.intent, kind: 'attack', moveId: 'slash', damage: 8, hits: 1 }, planDue: true });
+  Object.assign(enemy, { intent: { ...enemy.intent, kind: 'attack', moveId: 'slash', damage: SLASH_DAMAGE, hits: 1 }, planDue: true });
   Object.assign(combat.player, { block: 0, hp: 100, persistentPoise: { value: 0, max: 8 }, statuses: {} });
   const rules = FixCoreBrokenRules(combat);
   assert.deepEqual(rules, { damageMultiplier: 1, statusStacks: 2 });
@@ -630,7 +659,7 @@ test('a later attacker is forecast after an earlier enemy has played all of its 
     const { combat } = fixture({ enemies: ['wanderingSoldier', 'wanderingSoldier'] });
     const [first, second] = combat.enemies;
     // The earlier enemy has three attacks this turn (its head and two planned follow-ups); the later one has one.
-    for (const enemy of [first, second]) { enemy.intent = { ...enemy.intent, kind: 'attack', moveId: 'slash', damage: 8, hits: 1 }; enemy.planDue = true; enemy.skipNextTurn = false; }
+    for (const enemy of [first, second]) { enemy.intent = { ...enemy.intent, kind: 'attack', moveId: 'slash', damage: SLASH_DAMAGE, hits: 1 }; enemy.planDue = true; enemy.skipNextTurn = false; }
     first.plannedMoves = [{ moveId: 'slash', sp: 1 }, { moveId: 'slash', sp: 1 }];
     first.maxStamina = first.stamina = first.fixCoreStaminaRemaining = 12;
     combat.player.block = block; combat.player.hp = 100; combat.player.maxHp = 100;
@@ -704,7 +733,7 @@ test('an earlier enemy that applies Vulnerable, then attacks, is in the later en
     for (const enemy of combat.enemies) Object.assign(enemy, { hp: 400, maxHp: 400, statuses: {}, planDue: true, skipNextTurn: false, maxStamina: 12, stamina: 12, fixCoreStaminaRemaining: 12 });
     first.intent = { ...first.intent, kind: 'debuff', moveId: 'hex', damage: null, hits: 1 };
     first.plannedMoves = plan.map(moveId => ({ moveId, sp: 1 }));
-    second.intent = { ...second.intent, kind: 'attack', moveId: 'slash', damage: 8, hits: 1 };
+    second.intent = { ...second.intent, kind: 'attack', moveId: 'slash', damage: SLASH_DAMAGE, hits: 1 };
     second.plannedMoves = [];
     combat.player.block = 0; combat.player.hp = 100; combat.player.maxHp = 100; combat.player.statuses = {};
     const shown = projectCombatIntent(combat, second.id)?.projectedDamage;

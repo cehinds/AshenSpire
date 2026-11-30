@@ -1305,8 +1305,15 @@ export function configuredContentBundle(bundle, settingsOrSnapshot = {}) {
   if (bundle.legacyProgression) {
     // Derive legacy card formula baselines from the captured faces, then apply
     // the same settings. New grade costs must not rewrite old saved cards.
-    const legacy = configuredContentBundle({ ...bundle, ...bundle.legacyProgression,
-      legacyProgression: undefined, balance: { ...bundle.balance, progression: undefined } }, settingsOrSnapshot);
+    // The run's own equipment deals legacy cards too, so their baselines see a staff's magic.
+    const legacySource = {
+      ...bundle,
+      ...bundle.legacyProgression,
+      legacyProgression: undefined,
+      balance: { ...bundle.balance, progression: undefined },
+      dealingEquipment: [bundle.equipment],
+    };
+    const legacy = configuredContentBundle(legacySource, settingsOrSnapshot);
     configured.legacyProgression = { ...bundle.legacyProgression,
       cards: legacy.cards, relics: legacy.relics, classes: legacy.classes,
       classSkillFeats: legacy.classSkillFeats, classMastery: legacy.classMastery,

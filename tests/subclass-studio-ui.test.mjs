@@ -9,6 +9,9 @@ import { ValidateSubclassCatalog } from '../src/model/subclassCatalogExport.js';
 import { buildStudioBundle, parseStudioBundle } from '../tools/score-studio/customDecks.js';
 import { cleanSubclassCard, currentSubclassCatalog, mergeSubclassCatalog, subclassListsForState, upgradeNames } from '../tools/score-studio/subclassCatalog.js';
 
+const LOWER_AMOUNT = 7;
+const BASE_AMOUNT = 8;
+const RAISED_AMOUNT = 16;
 const catalog = () => GenerateSubclassCatalog({ subclassIds: ['bloodletter'], seed: 'studio-contract' });
 const empty = () => ({ cards: [{ id: 'core.authored', name: 'Keep me' }], customDecks: [], subclassCatalog: null });
 
@@ -154,9 +157,13 @@ test('current catalog metadata uses rendered mechanics and refreshes raw, CP, ra
     }
     return { damage: ProjectCardMechanicalValues(definition).tokens.damage, cp: meta.projectedCp, cost: definition.staminaCost, rarity: definition.rarity, status: definition.effects[1] };
   };
-  const eight = capture(8), seven = capture(7), sixteen = capture(16);
-  assert.equal(eight.damage, 3); assert.equal(seven.damage, 3); assert.equal(sixteen.damage, 5);
-  assert.equal(eight.cp, seven.cp); assert.notEqual(eight.cp, sixteen.cp);
+  const eight = capture(BASE_AMOUNT);
+  const seven = capture(LOWER_AMOUNT);
+  const sixteen = capture(RAISED_AMOUNT);
+  // Each edit must refresh the rendered damage; the numbers themselves follow the 1:1 values.
+  assert.ok(seven.damage < eight.damage);
+  assert.ok(eight.damage < sixteen.damage);
+  assert.notEqual(eight.cp, sixteen.cp);
   assert.equal(eight.cost, sixteen.cost); assert.equal(eight.rarity, sixteen.rarity); assert.deepEqual(eight.status, sixteen.status);
 });
 

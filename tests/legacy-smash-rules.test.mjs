@@ -6,7 +6,8 @@ import { withoutDefendSmashOverride, withLegacyDefaults, withoutStanceBenefitDef
 test('the historical Smash helper removes only the new override and restores entry order', () => {
   const owner = fixCoreMechanics.smashVsDefensive;
   const rows = Object.entries(owner), before = JSON.stringify(fixCoreMechanics);
-  assert.equal(owner.defendDamageMultiplier, 1.5);
+  // The shipped value is owner tuning (neutral since 2026-11-28); this rule needs only the key present.
+  assert.equal(typeof owner.defendDamageMultiplier, 'number');
   const answer = withoutDefendSmashOverride(() => {
     assert.equal(fixCoreMechanics.smashVsDefensive, owner, 'keep the shared owner identity');
     assert.deepEqual(Object.entries(owner), rows.filter(([key]) => key !== 'defendDamageMultiplier'));

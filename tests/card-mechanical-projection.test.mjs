@@ -10,6 +10,17 @@ import { productionBundle } from './helpers/production-bundle.mjs';
 
 const base = { id:'subclass.projection.serrated-cut',name:'Serrated Cut',class:'reaver',type:'attack',rarity:'common',cost:0,staminaCost:0,manaCost:0,costRule:'fixed',icon:'attack',tags:['camp:physical','source:weapon','maneuver:attack','blood','theme:blood','classification.attack'],keywords:[],damageSchool:'physical',effects:[{op:'damage',target:'enemy',amount:8},{op:'applyStatus',target:'enemy',status:'bleed',stacks:1}],textTemplate:'Deal {damage} damage. Apply {bleed} bleed.' };
 const card = amount => ({...structuredClone(base),effects:[{...base.effects[0],amount},structuredClone(base.effects[1])]});
+const BASE_AMOUNT = 8;
+const PLATEAU_AMOUNT = 7;
+const RAISED_AMOUNT = 16;
+// Expected numbers come from the token renderer, so the cache checks follow the 1:1 values.
+const renderedDamage = (def,context) =>
+  staticCardTokens(def,context.registries,context.rules).damage;
+const nativeDamage = (def,options) => ProjectCardMechanicalValues(def,options).tokens.damage;
+const nativeFaceDamage = (def,options) => CardDefinitionToScoreFace(def,options).dmg;
+const CUSTOM_PROFILE_STRENGTH = 10;
+const MUTATED_PROFILE_STRENGTH = 20;
+const faceAttributes = strength => ({strength,dexterity:0,intelligence:0,wisdom:0});
 const cp = def => CombatPower(ScoreCard(CardDefinitionToScoreFace(def),scoring).raw,def.rarity,scoring);
 
 test('authored damage plateaus share exactly the displayed mechanic and CP',()=>{
@@ -51,10 +62,12 @@ test('bound registries reuse their own neutral class reference and canonical con
 test('custom bound profiles retain their own renderer values and raw registries keep the original partial-context fallback',async()=>{
   const {registries:customRegistries}=await import('./helpers/fixcore-combat-rules.mjs');
   const supplied={...customRegistries},definition=card(16),reference=CardScoreReferenceContext(definition,{registries:supplied});
+  // The custom profile carries its own face attributes, so its render differs from the shipped one.
+  reference.rules.faceAttributes=faceAttributes(CUSTOM_PROFILE_STRENGTH);
   const before=ProjectCardMechanicalValues(definition,{registries:supplied});
   assert.deepEqual(before.tokens,staticCardTokens(definition,supplied,reference.rules));
   assert.notEqual(before.tokens.damage,ProjectCardMechanicalValues(definition).tokens.damage);
-  reference.rules.faceAttributes={strength:20,dexterity:0,intelligence:0,wisdom:0};
+  reference.rules.faceAttributes=faceAttributes(MUTATED_PROFILE_STRENGTH);
   const mutated=ProjectCardMechanicalValues(definition,{registries:supplied});
   assert.notEqual(mutated,before);assert.deepEqual(mutated.tokens,staticCardTokens(definition,supplied,reference.rules));
   const canonical=CardScoreReferenceContext(definition);supplied.gameProfile=canonical.registries.gameProfile;
@@ -79,17 +92,25 @@ test('edited costs remain authoritative with disabled resources and a conflictin
 });
 
 test('identical full inputs reuse the frozen final projection while source and context changes invalidate it',()=>{
-  const context=CardScoreReferenceContext(base),source=card(8),snapshot=structuredClone(source);
+  const context=CardScoreReferenceContext(base);
+  const source=card(BASE_AMOUNT);
+  const snapshot=structuredClone(source);
   const original=ProjectCardMechanicalValues(source,context);
   assert.equal(ProjectCardMechanicalValues(structuredClone(source),context),original);
   assert.equal(ProjectCardMechanicalValues({...structuredClone(source),_edited:true},context),original);
   assert.ok(Object.isFrozen(original));assert.ok(Object.isFrozen(original.card.effects[0]));
   assert.throws(()=>{original.card.effects[0].amount=99;},TypeError);
   assert.deepEqual(source,snapshot);
-  source.effects[0].amount=16;
+  source.effects[0].amount=RAISED_AMOUNT;
   const changed=ProjectCardMechanicalValues(source,context);
-  assert.notEqual(changed,original);assert.equal(changed.tokens.damage,5);assert.equal(original.tokens.damage,3);
-  assert.deepEqual(original.card.effects[1],snapshot.effects[1]);assert.equal(snapshot.effects[0].amount,8);
+  const raisedDamage=renderedDamage(card(RAISED_AMOUNT),context);
+  const baseDamage=renderedDamage(card(BASE_AMOUNT),context);
+  assert.notEqual(raisedDamage,baseDamage);
+  assert.notEqual(changed,original);
+  assert.equal(changed.tokens.damage,raisedDamage);
+  assert.equal(original.tokens.damage,baseDamage);
+  assert.deepEqual(original.card.effects[1],snapshot.effects[1]);
+  assert.equal(snapshot.effects[0].amount,BASE_AMOUNT);
   const rules={...context.rules,faceAttributes:{strength:0,dexterity:0,intelligence:0,wisdom:0},gearRules:[]};
   const alternate=ProjectCardMechanicalValues(original.card,{registries:context.registries,rules});
   assert.notEqual(alternate,original);assert.deepEqual(alternate.tokens,staticCardTokens(snapshot,context.registries,rules));
@@ -138,15 +159,25 @@ test('configured Evade counts and element packet channels preserve canonical mec
 test('the shipped classic bundle initializes shared projection lazily without captured undefined imports',()=>{
   const require=productionBundle({additionalModules:['src/model/cardMechanicalProjection.js','src/model/cardUpgradeCp.js']});
   const model=require('src/model/cardMechanicalProjection.js'),adapter=require('src/model/cardUpgradeCp.js');
-  assert.equal(model.ProjectCardMechanicalValues(card(8)).tokens.damage,3);
-  assert.equal(adapter.CardDefinitionToScoreFace(card(8)).dmg,3);
-  assert.equal(adapter.CardDefinitionToScoreFace(card(7)).dmg,3);
-  assert.equal(adapter.CardDefinitionToScoreFace(card(16)).dmg,5);
+  const baseCard=card(BASE_AMOUNT);
+  const plateauCard=card(PLATEAU_AMOUNT);
+  const raisedCard=card(RAISED_AMOUNT);
+  assert.equal(model.ProjectCardMechanicalValues(baseCard).tokens.damage,nativeDamage(baseCard));
+  assert.equal(adapter.CardDefinitionToScoreFace(baseCard).dmg,nativeFaceDamage(baseCard));
+  assert.equal(adapter.CardDefinitionToScoreFace(plateauCard).dmg,nativeFaceDamage(plateauCard));
+  assert.equal(adapter.CardDefinitionToScoreFace(raisedCard).dmg,nativeFaceDamage(raisedCard));
   const supplied={...model.CardScoreReferenceContext(base).registries};
   const reference=model.CardScoreReferenceContext(base,{registries:supplied});
   assert.equal(reference.registries,supplied);
-  assert.equal(model.ProjectCardMechanicalValues(card(8),{registries:supplied}).tokens.damage,3);
-  assert.equal(adapter.CardDefinitionToScoreFace(card(16),{registries:supplied}).dmg,5);
+  const suppliedOptions={registries:supplied};
+  assert.equal(
+    model.ProjectCardMechanicalValues(baseCard,suppliedOptions).tokens.damage,
+    nativeDamage(baseCard,suppliedOptions),
+  );
+  assert.equal(
+    adapter.CardDefinitionToScoreFace(raisedCard,suppliedOptions).dmg,
+    nativeFaceDamage(raisedCard,suppliedOptions),
+  );
 });
 
 test('default projection equals the actual static token reader in the injected reference run',()=>{

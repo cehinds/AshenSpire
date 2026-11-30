@@ -145,7 +145,8 @@
       "defaultGear",
       "defaultRelics",
       "presentation",
-      "enemy"
+      "enemy",
+      "spFloor"
     ],
     "enemy": [
       "unlockCards",

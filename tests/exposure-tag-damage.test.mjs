@@ -78,10 +78,11 @@ test('each exposure answers only its own tags', () => {
 // Owner, 2026-10-12 (#12): the exposure bonus rounds UP. Under floor a
 // base-3 card gained nothing (3 × 1.25 = 3.75 -> 3); rounded up it gains 1.
 // Regular Vulnerable keeps its floor.
+// Owner ruling 2026-11-28: the bases are the stored 1:1 damage.
 const lowBase = [
-  ['starbladePhalanx', 'starstone', 'frostExposed', 3, 1.25],
-  ['ashenMote', 'ritual', 'insanityExposed', 8, 1.3],
-  ['blightTouch', 'ritual', 'insanityExposed', 8, 1.3],
+  ['starbladePhalanx', 'starstone', 'frostExposed', 1, 1.25],
+  ['ashenMote', 'ritual', 'insanityExposed', 2, 1.3],
+  ['blightTouch', 'ritual', 'insanityExposed', 2, 1.3],
 ];
 for (const [cardId, tag, status, authoredBase, multiplier] of lowBase) {
   test(`exposure bonus rounds up: base-${authoredBase} ${cardId} (${tag}) gains damage vs ${status}, preview == hit`, () => {
@@ -96,8 +97,8 @@ for (const [cardId, tag, status, authoredBase, multiplier] of lowBase) {
   });
 }
 
-test('regular Vulnerable still floors: base-3 starbladePhalanx vs Vulnerable deals 3 (3 × 1.25 = 3.75)', () => {
-  assert.deepEqual(solo(shipped, 'starbladePhalanx', 'vulnerable').hits, [3]);
+test('regular Vulnerable still floors: base-1 starbladePhalanx vs Vulnerable deals 1 (1 × 1.25 = 1.25)', () => {
+  assert.deepEqual(solo(shipped, 'starbladePhalanx', 'vulnerable').hits, [1]);
 });
 
 test('the tagged bonus rounds up once per hit and never falls below the old all-floor result', () => {

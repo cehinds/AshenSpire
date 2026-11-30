@@ -243,6 +243,19 @@
       "$note": "Edits to the selected card: one Undo step per typing burst, live number edits rescored in place, Auto text and MutateSelectedCard. No listeners; cardInspectorEdits and cardFeatureEdits wire the inspector controls."
     },
     {
+      "id": "upgradeRows",
+      "path": "./upgradeRows.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "One inspector row per numeric upgrade value, from upgradeRows.json. Wire() lets each row edit the upgraded card's own number."
+    },
+    {
+      "id": "packCardSave",
+      "path": "./packCardSave.js",
+      "enabled": true,
+      "$note": "What File > Save writes into the game's card file: each pack card's changed keys against the last saved cards. No listeners."
+    },
+    {
       "id": "weightRowKit",
       "path": "./weightRowKit.js",
       "enabled": true,

@@ -371,7 +371,6 @@ export const levelLists = {
     "flamberge",
     "frostSpear",
     "gorefireBrand",
-    "greatsword",
     "grimoire",
     "halberd",
     "handCrossbow",
