@@ -509,5 +509,21 @@ body.studio-body #studio-customization-pane .content-editor { container-type: in
   }
 }
 .ce-conflict-dialog { max-width: min(520px, 94vw); border: 1px solid var(--st-border); border-radius: var(--studio-radius, 6px); background: var(--st-surface); color: var(--st-text); padding: 12px; }
+
+.ce-conflict-dialog {
+  inset: 0;
+  margin: auto;
+  max-width: min(520px, 94vw);
+  border: 1px solid var(--st-border);
+  border-radius: var(--studio-radius, 6px);
+  background: var(--st-surface);
+  color: var(--st-text);
+  padding: 12px;
+}
 .ce-conflict-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
-.ce-conflict-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+.ce-conflict-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+}

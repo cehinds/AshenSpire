@@ -7,6 +7,9 @@ import {
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 
 const DIALOG_TAG = 'dialog';
+const HEADING_TAG = 'h3';
+const PARAGRAPH_TAG = 'p';
+const DIV_TAG = 'div';
 const CLOSE_EVENT = 'close';
 
 export const ConflictChoice = Object.freeze({
@@ -31,9 +34,9 @@ export function AskConflictChoice(ui, path)
             DIALOG_TAG,
             { className: classes.conflictDialog },
             [
-                El('h3', { text: text.conflictTitle }),
-                El('p', { text: FillTemplate(text.conflictBody, { path }) }),
-                El('div', { className: classes.conflictActions }, [
+                El(HEADING_TAG, { text: text.conflictTitle }),
+                El(PARAGRAPH_TAG, { text: FillTemplate(text.conflictBody, { path }) }),
+                El(DIV_TAG, { className: classes.conflictActions }, [
                     Button(text.conflictCancel, classes.button, pick(ConflictChoice.cancel)),
                     Button(text.conflictUseGame, classes.button, pick(ConflictChoice.useGame)),
                     Button(text.conflictKeep, classes.primaryButton, pick(ConflictChoice.keep)),
