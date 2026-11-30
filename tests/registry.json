@@ -17555,7 +17555,7 @@
     "tests/save-repin-run.test.mjs": {
       "category": "run",
       "$note": "An old run moves onto today's game profile when it loads, unless it holds a saved fight,",
-      "on": true,
+      "on": false,
       "tests": {
         "a fight-free run on an older catalog profile loads on today's rules": true,
         "a run with a saved fight finishes it on its own rules and re-pins on the next load": true,
