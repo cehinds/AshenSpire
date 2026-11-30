@@ -1,0 +1,145 @@
+{
+  "request": "Move the hand rules, class level bonus and stamina orb from JS to JSON and edit them in Score Studio. Open Game content, pick Hand rules, change Discard limit 10 -> 12, Save, and the file holds 12.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "hand-rules-discard-limit-save",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "handRules"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": "input[aria-label=\"Discard limit\"]",
+            "text": "12"
+          }
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".ce-toolbar .s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The form shows Hand rules",
+          "selector": ".ce-form-title",
+          "includes": "Hand rules"
+        },
+        {
+          "kind": "visible",
+          "label": "Discard limit is a field",
+          "selector": "input[aria-label=\"Discard limit\"]"
+        },
+        {
+          "kind": "text",
+          "label": "Save wrote the file (the second viewport finds it already saved)",
+          "selector": ".ce-status",
+          "matches": "^(Saved balanceHandRules.json|Nothing to save)"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A field shows a problem",
+          "selector": ".ce-problem:not([hidden])"
+        }
+      ]
+    },
+    {
+      "name": "hand-rules-file-saved",
+      "url": "/content/source/balanceHandRules.json",
+      "ready": "body",
+      "settleMs": 500,
+      "actions": [],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The file holds the new discard limit",
+          "selector": "body",
+          "includes": "\"discardLimit\": 12"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing favicon ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The save wrote nothing",
+          "selector": "body",
+          "includes": "\"discardLimit\": 10"
+        }
+      ]
+    }
+  ]
+}
