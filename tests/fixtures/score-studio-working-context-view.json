@@ -3,6 +3,7 @@
   "stored": {
     "deckId": "deck.qa.one",
     "deckSearch": "strike",
+    "deckEditing": true,
     "cardSearch": "bash",
     "cardFilters": {
       "filter-type": "attack",
@@ -12,13 +13,17 @@
   "emptyView": {
     "deckId": null,
     "deckSearch": "",
+    "deckEditing": false,
     "cardSearch": "",
     "cardFilters": {}
   },
   "badStored": {
     "deckId": 7,
     "deckSearch": null,
-    "cardSearch": ["x"],
+    "deckEditing": "yes",
+    "cardSearch": [
+      "x"
+    ],
     "cardFilters": {
       "filter-type": "attack",
       "filter-rank": 3
@@ -27,6 +32,7 @@
   "badStoredResolved": {
     "deckId": null,
     "deckSearch": "",
+    "deckEditing": false,
     "cardSearch": "",
     "cardFilters": {
       "filter-type": "attack"

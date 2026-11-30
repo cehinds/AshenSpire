@@ -1,0 +1,39 @@
+{
+  "$note": "The Decks view's left side, read by deckWorkspace.js: where the deck list and the back bar go, the class names and selectors that QA and the CSS use, and the views it shows in. Words are in studioText/gallery.json under deckWorkspace.",
+  "paneSelector": "#tab-cards .cards-gallery-pane",
+  "beforeSelector": ".filter-bar",
+  "decksView": "decks",
+  "cardsGallery": "cards",
+  "nameMaxLength": 80,
+  "firstNumberedName": 2,
+  "ids": {
+    "list": "deck-workspace-list",
+    "back": "deck-edit-back",
+    "name": "deck-edit-name"
+  },
+  "classes": {
+    "listMode": "is-deck-list",
+    "editMode": "is-deck-edit",
+    "list": "deck-workspace-list",
+    "row": "deck-workspace-row",
+    "newRow": "deck-workspace-new",
+    "rowName": "deck-workspace-name",
+    "rowInfo": "deck-workspace-info",
+    "readOnly": "is-read-only",
+    "current": "is-current",
+    "bar": "deck-edit-bar",
+    "back": "deck-edit-back",
+    "nameInput": "deck-edit-name",
+    "toggle": "deck-edit-toggle",
+    "inDeck": "is-in-deck"
+  },
+  "data": {
+    "deckId": "deckId",
+    "newDeck": "deckNew",
+    "toggleCard": "deckToggle"
+  },
+  "selectors": {
+    "toggle": ".deck-edit-toggle",
+    "tileStage": ".studio-card-stage"
+  }
+}

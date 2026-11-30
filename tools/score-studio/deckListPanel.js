@@ -729,6 +729,7 @@ export function initDeckListPanel(ctx)
             }
             refresh();
             ctx.onOpen?.();
+            ctx.onDeckOpen?.();
             ctx.onViewStateChange?.();
             return element;
         },

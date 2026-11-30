@@ -79,6 +79,23 @@
     "card": "card",
     "item": "item"
   },
+  "deckWorkspace": {
+    "$note": "The deck list beside the Decks view, the back bar and the one-click card toggle on each tile.",
+    "listLabel": "Decks",
+    "newDeck": "+ New deck",
+    "newDeckTip": "Create an empty deck and open it",
+    "numberedName": "{name} {number}",
+    "rowTip": "Open {name}",
+    "readOnlyTip": "{name} is a built-in list and cannot be changed. Copy it to a custom deck to edit.",
+    "countOne": "{count} card",
+    "countMany": "{count} cards",
+    "info": "{count} · {class}",
+    "infoNoClass": "{count}",
+    "back": "‹ Decks",
+    "backTip": "Back to the deck list",
+    "nameLabel": "Deck name",
+    "created": "Created {name}."
+  },
   "deckList": {
     "$note": "The Deck lists panel in the customization pane.",
     "label": "Deck lists",

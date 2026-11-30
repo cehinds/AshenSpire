@@ -76,6 +76,7 @@ import { initSubclassCatalogUi } from '../subclassCatalog.js';
 import { initCardSelectionUi } from '../cardSelection.js';
 import { initCardEditorDock } from '../cardEditorDock.js';
 import { initDeckListPanel } from '../deckListPanel.js';
+import { initDeckWorkspace } from '../deckWorkspace.js';
 import { initGalleryZoom } from '../galleryZoom.js';
 import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from '../studioSave.js';
@@ -227,6 +228,28 @@ function initCardSelection()
     });
 }
 
+function refreshDeckViewState()
+{
+    StudioUi.deckWorkspaceUi?.refresh();
+    SaveWorkingContext();
+}
+
+function initDeckWorkspaceUi()
+{
+    StudioUi.deckWorkspaceUi = initDeckWorkspace({
+        state,
+        pushHistory: PushHistory,
+        saveDraft: SaveDraft,
+        syncAllViews: SyncAllViews,
+        toast: Toast,
+        getView: () => StudioUi.cardEditorDockUi?.getView(),
+        getGallery: () => StudioUi.activeGallery,
+        activeDeckId: () => StudioUi.deckListPanelUi?.viewState().deckId,
+        openDeck: deckId => StudioUi.deckListPanelUi?.open(deckId),
+        onViewStateChange: SaveWorkingContext,
+    });
+}
+
 function initDeckLists()
 {
     StudioUi.deckListPanelUi = initDeckListPanel({
@@ -252,7 +275,8 @@ function initDeckLists()
             SelectStudioItem(key);
         },
         openDeckManager: () => StudioUi.studioToolsUi.openDecksModal(),
-        onViewStateChange: SaveWorkingContext,
+        onViewStateChange: refreshDeckViewState,
+        onDeckOpen: () => StudioUi.deckWorkspaceUi?.startEditing(),
         onOpen: () =>
         {
             StudioUi.cardEditorDockUi?.setView(DECKS_VIEW);
@@ -270,6 +294,7 @@ function focusAndSelect(input)
 
 function renderPaneView(view)
 {
+    refreshDeckViewState();
     if (view === PaneView.design)
     {
         RenderArtTab();
@@ -368,6 +393,7 @@ export function InitToolUis()
     initSubclassCatalog();
     initCardSelection();
     initDeckLists();
+    initDeckWorkspaceUi();
     initEditorDock();
     StudioUi.cardSaveButtonUi = InitCardSaveButton({ save: SaveStudioFiles });
     wireDeckButtons();

@@ -170,6 +170,7 @@ function restoreWorkingContext()
         itemKey,
         deckId,
         deckSearch,
+        deckEditing,
         cardSearch,
         cardFilters,
     } = ResolveWorkingContext(
@@ -195,6 +196,7 @@ function restoreWorkingContext()
     {
         RevealActiveTile(gallery);
     }
+    StudioUi.deckWorkspaceUi?.restore({ editing: deckEditing });
     StudioUi.workingContextReady = true;
     SaveWorkingContext();
 }
