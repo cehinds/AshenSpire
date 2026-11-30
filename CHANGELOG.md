@@ -34,8 +34,11 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Damage over time follows its rules** ([#3169](https://github.com/cehinds/AshenSpire/pull/3169), `0.7.5.343`). Burn, Venom, Crimson Blight, Necrotic Blight and Regen now do what their rules in Score Studio say. Play is unchanged.
-- **Feature rules can run the game** ([#3165](https://github.com/cehinds/AshenSpire/pull/3165), `0.7.5.343`). A feature's rule steps can now set what its status does in a fight, family by family. Every family is still off, so nothing plays differently.
+- **Tidier modifier and class-buff files** ([#3190](https://github.com/cehinds/AshenSpire/pull/3190), `0.7.5.347`). Their test data, Studio checks and wording now live in their own JSON files, and most of their fine-grained tests are off for now. Play is unchanged.
+- **Combat rules, recovery and HUD bars are editable in Score Studio** ([#3175](https://github.com/cehinds/AshenSpire/pull/3175), `0.7.5.347`). Damage types, magic schools, armour and resistance caps, recovery after fights and at rests, and the HUD bars now live in JSON with their own Score Studio sections. Play is unchanged.
+- **A checklist of what JS still decides** ([#3164](https://github.com/cehinds/AshenSpire/pull/3164), `0.7.5.347`). A tracked list of every game rule, number and text still written in code, by family, with what each becomes in JSON and Score Studio. Nothing in the game changes.
+- **Damage over time follows its rules** ([#3169](https://github.com/cehinds/AshenSpire/pull/3169), `0.7.5.345`). Burn, Venom, Crimson Blight, Necrotic Blight and Regen now do what their rules in Score Studio say. Play is unchanged.
+- **Feature rules can run the game** ([#3165](https://github.com/cehinds/AshenSpire/pull/3165), `0.7.5.345`). A feature's rule steps can now set what its status does in a fight, family by family. Every family is still off, so nothing plays differently.
 - **Old save samples in their own files** ([#3176](https://github.com/cehinds/AshenSpire/pull/3176), `0.7.5.343`). The test saves for each save version now sit in their own readable files, read through one helper, with a check that every byte is unchanged. Nothing changes in play.
 - **Choose what old runs take on load** ([#3162](https://github.com/cehinds/AshenSpire/pull/3162), `0.7.5.343`). Score Studio's new Saves section sets which rules an old run switches to today's values when it loads, with an on/off switch. Play is unchanged with the default settings.
 - **Card cost is paid first again** ([#3184](https://github.com/cehinds/AshenSpire/pull/3184), `0.7.5.341`). Playing a card takes its SP and MP before anything else happens; the Stamina orb no longer drops a second time after the hit.

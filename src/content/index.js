@@ -18,7 +18,7 @@ import { consumables } from './consumables.js';
 import { companions } from './companions.js';
 import { statuses } from './statuses.js';
 import { stances } from './stances.js';
-import { resources } from './resources.js';
+import { HudBarRows } from '../model/hudBarRows.js';
 import { keywords } from './keywords.js';
 import { reaverCards } from './cards/reaver.js';
 import { starseerCards } from './cards/starseer.js';
@@ -75,6 +75,7 @@ import { deriveEnemyMoves } from '../model/enemyMoveSources.js';
 const expansionCards = [...corruptedCards, ...combatExpansionNewCards, ...combatExpansionCombos].map(({ tags, cardTags, ...card }) => ({ ...card, flavor: combatExpansionLore[card.id] }));
 const authoredCards = [...reaverCards, ...starseerCards, ...heraldCards, ...rogueCards, ...colorlessCards, ...coopCards, ...armamentCards, ...expansionCards, ...baseCardDefinitions];
 const enemies = [...act1Enemies, ...act2Enemies, ...act3Enemies];
+const resources = HudBarRows(balance.hudBars);
 const enemyMoves = deriveEnemyMoves(enemies);
 const exposureByCard = new Map(CARD_EXPOSURE.map((row) => [row.cardId, row]));
 const cards = authoredCards.map((card) => {

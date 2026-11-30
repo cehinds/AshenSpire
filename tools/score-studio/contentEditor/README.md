@@ -70,6 +70,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - A folder section honours it too: each file is an entry with neither.
 - An `entries` group with `each` may also name:
   - `skipKeys`: keys of the object that are not entries (a block's own `$note`).
+  - `keyPrefix`: text put before each item's key, so two groups with the same keys stay apart.
   - `fieldSetBy: { key, prefix, fallback }`: each item adds `fieldSets[prefix + item[key]]`
     after the section's fields, else `fieldSets[fallback]` (a suite's checker criteria).
 

@@ -5,9 +5,11 @@ import { combatCardSummary } from '../src/model/playingCard.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
-import { combatRules } from '../src/content/combatRules.js';
+import { balance } from '../src/content/balance.js';
 import { createRegistries, resolveCard } from '../src/model/registries.js';
 import { combatRatingRows, resolveCombatRatings, combatRatingProblems, damageTypeMagicShare } from '../src/model/combatRatings.js';
+
+const combatRules = balance.combatRules;
 
 test('every damage type states its magic share: physical 0, magic 1, arcane the hybrid 0.5', () => {
   const shares = Object.fromEntries(Object.entries(combatRules.damageTypes).map(([id, type]) => [id, type.magicShare]));

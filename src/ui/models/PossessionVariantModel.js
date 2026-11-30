@@ -1,6 +1,7 @@
 import { wireframeUi } from '../../content/wireframeUi.js';
 import { relicPropertyRules } from '../../model/registries.js';
-import { resources as resourceTable } from '../../content/resources.js';
+import { balance } from '../../content/balance.js';
+import { HudBarRows } from '../../model/hudBarRows.js';
 import { statuses as statusTable } from '../../content/statuses.js';
 import { t, UiFullText, has } from '../strings.js';
 
@@ -15,6 +16,7 @@ import { t, UiFullText, has } from '../strings.js';
 // with both passive modifiers and triggers is WC2b1 AND WC2b2; a potion whose
 // effects heal and restore mana would be WC2c1 AND WC2c2.
 
+const resourceTable = HudBarRows(balance.hudBars);
 const KINDS = Object.freeze(['equipment', 'relic', 'potion']);
 const PURPOSE_FAMILY = Object.freeze({ healing: 'WC2c1', resource: 'WC2c2', utility: 'WC2c3' });
 
