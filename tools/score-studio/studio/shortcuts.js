@@ -11,8 +11,8 @@ import {
     CloseInspectorSheet,
     IsInspectorSheetOpen,
 } from './inspectorSheet.js';
+import { DomEvent } from './kit/dom.js';
 
-const KEYDOWN_EVENT = 'keydown';
 const escapeShortcut = shortcutTable.escape;
 const textEntryInputTypes = new Set(shortcutTable.textEntryInputTypes);
 
@@ -92,5 +92,5 @@ export function IsTextEntry(target)
 /** Adds the document keydown listener that runs every shortcut. */
 export function Wire()
 {
-    document.addEventListener(KEYDOWN_EVENT, onKeydown);
+    document.addEventListener(DomEvent.KeyDown, onKeydown);
 }

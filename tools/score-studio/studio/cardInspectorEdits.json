@@ -1,5 +1,280 @@
 {
-  "$note": "Card inspector edits, read by studio/cardInspectorEdits.js and studio/cardFeatureEdits.js: the inspector width kept between visits, and what a feature added from the Add feature list or a quick-add chip starts with.",
+  "$note": "Card inspector edits, read by studio/cardInspectorEdits.js and studio/cardFeatureEdits.js: the inspector width kept between visits, and what a feature added from the Add feature list or a quick-add chip starts with. inspectorBindings are wired in order; each idPath names an inspectorFieldIds entry, and an arg names the select edit, school or cost in cardInspectorEdits.js.",
+  "inspectorFieldIds": {
+    "$note": "The card inspector's own fields, read by studio/cardInspectorEdits.js.",
+    "name": "edit-name",
+    "autoName": "toggle-auto-name",
+    "text": "edit-text",
+    "autoText": "toggle-auto-text",
+    "textFromEffects": "btn-text-from-effects",
+    "scaleSlider": "inspector-scale-slider",
+    "preview": "inspector-card-preview",
+    "type": "edit-type",
+    "class": "edit-class",
+    "rarity": "edit-rarity",
+    "martial": "edit-martial",
+    "magic": "edit-magic",
+    "target": "edit-target",
+    "stamina": "edit-sp",
+    "mana": "edit-mp",
+    "hpCost": "edit-loseHp"
+  },
+  "featureFieldIds": {
+    "$note": "The card inspector's feature fields and buttons, read by studio/cardFeatureEdits.js; the Add feature list's id is shared, in config/dom.json.",
+    "addButton": "btn-add-feature",
+    "addSearch": "add-feature-search",
+    "quickChips": "quick-add-chips",
+    "featureList": "active-features-list",
+    "overrideEnabled": "edit-override-enabled",
+    "overrideRank": "edit-override-rank",
+    "overrideCp": "edit-override-cp",
+    "sendSandbox": "btn-send-sandbox"
+  },
+  "featureBindings": {
+    "$note": "Wired in order by studio/cardFeatureEdits.js: addFeature, then the feature rows' info buttons, then featureRows. An idPath is field.<featureFieldIds key> or shared.<config/dom.json id>.",
+    "addFeature": [
+      {
+        "idPath": "field.addButton",
+        "event": "click",
+        "action": "addSelected"
+      },
+      {
+        "idPath": "shared.addFeatureSelect",
+        "event": "change",
+        "action": "describe"
+      },
+      {
+        "idPath": "shared.addFeatureSelect",
+        "event": "input",
+        "action": "describe"
+      },
+      {
+        "idPath": "shared.addFeatureSelect",
+        "event": "keydown",
+        "action": "selectKeyDown"
+      },
+      {
+        "idPath": "field.addSearch",
+        "event": "input",
+        "action": "searchInput"
+      },
+      {
+        "idPath": "field.addSearch",
+        "event": "keydown",
+        "action": "searchKeyDown"
+      },
+      {
+        "idPath": "field.addButton",
+        "event": "click",
+        "action": "describe"
+      },
+      {
+        "idPath": "field.quickChips",
+        "event": "click",
+        "action": "quickAdd"
+      }
+    ],
+    "featureRows": [
+      {
+        "idPath": "field.featureList",
+        "event": "click",
+        "action": "removeFeature"
+      },
+      {
+        "idPath": "field.featureList",
+        "event": "focusin",
+        "action": "endFeatureBurst"
+      },
+      {
+        "idPath": "field.featureList",
+        "event": "input",
+        "action": "typeFeatureNumber"
+      },
+      {
+        "idPath": "field.featureList",
+        "event": "change",
+        "action": "changeFeature"
+      },
+      {
+        "idPath": "field.overrideEnabled",
+        "event": "change",
+        "action": "applyOverride"
+      },
+      {
+        "idPath": "field.overrideRank",
+        "event": "change",
+        "action": "applyOverride"
+      },
+      {
+        "idPath": "field.overrideCp",
+        "event": "change",
+        "action": "applyOverride"
+      },
+      {
+        "idPath": "field.sendSandbox",
+        "event": "click",
+        "action": "sendToSandbox"
+      }
+    ]
+  },
+  "inspectorBindings": [
+    {
+      "idPath": "name",
+      "event": "focus",
+      "action": "endNameBurst"
+    },
+    {
+      "idPath": "name",
+      "event": "input",
+      "action": "typeName"
+    },
+    {
+      "idPath": "autoName",
+      "event": "change",
+      "action": "toggleAutoName"
+    },
+    {
+      "idPath": "text",
+      "event": "focus",
+      "action": "endTextBurst"
+    },
+    {
+      "idPath": "text",
+      "event": "input",
+      "action": "typeText"
+    },
+    {
+      "idPath": "textFromEffects",
+      "event": "click",
+      "action": "textFromEffects"
+    },
+    {
+      "idPath": "autoText",
+      "event": "change",
+      "action": "toggleAutoText"
+    },
+    {
+      "idPath": "scaleSlider",
+      "event": "input",
+      "action": "scalePreview"
+    },
+    {
+      "idPath": "type",
+      "event": "change",
+      "action": "editSelect",
+      "args": [
+        "type"
+      ]
+    },
+    {
+      "idPath": "class",
+      "event": "change",
+      "action": "editSelect",
+      "args": [
+        "class"
+      ]
+    },
+    {
+      "idPath": "rarity",
+      "event": "change",
+      "action": "editSelect",
+      "args": [
+        "rarity"
+      ]
+    },
+    {
+      "idPath": "martial",
+      "event": "change",
+      "action": "toggleSchool",
+      "args": [
+        "martial"
+      ]
+    },
+    {
+      "idPath": "magic",
+      "event": "change",
+      "action": "toggleSchool",
+      "args": [
+        "magic"
+      ]
+    },
+    {
+      "idPath": "target",
+      "event": "change",
+      "action": "editSelect",
+      "args": [
+        "target"
+      ]
+    },
+    {
+      "idPath": "stamina",
+      "event": "focus",
+      "action": "endCostBurst"
+    },
+    {
+      "idPath": "stamina",
+      "event": "input",
+      "action": "typeCost",
+      "args": [
+        "stamina"
+      ]
+    },
+    {
+      "idPath": "stamina",
+      "event": "change",
+      "action": "commitCost",
+      "args": [
+        "stamina"
+      ]
+    },
+    {
+      "idPath": "mana",
+      "event": "focus",
+      "action": "endCostBurst"
+    },
+    {
+      "idPath": "mana",
+      "event": "input",
+      "action": "typeCost",
+      "args": [
+        "mana"
+      ]
+    },
+    {
+      "idPath": "mana",
+      "event": "change",
+      "action": "commitCost",
+      "args": [
+        "mana"
+      ]
+    },
+    {
+      "idPath": "hpCost",
+      "event": "focus",
+      "action": "endCostBurst"
+    },
+    {
+      "idPath": "hpCost",
+      "event": "input",
+      "action": "typeCost",
+      "args": [
+        "hpCost"
+      ]
+    },
+    {
+      "idPath": "hpCost",
+      "event": "change",
+      "action": "commitCost",
+      "args": [
+        "hpCost"
+      ]
+    },
+    {
+      "idPath": "hpCost",
+      "event": "blur",
+      "action": "dropZeroHpCost"
+    }
+  ],
   "inspectorWidth": {
     "$note": "A stored inspector width (pixels) applies only between min and max.",
     "storage": "ashenspire:studioInspectorW",
