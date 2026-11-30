@@ -19,6 +19,12 @@
     "src/ui/models/CounterStackPercentModel.js",
     "src/ui/models/SettingsDraftModel.js",
     "src/ui/pressable.js",
+    "src/ui/screens/draft.js",
+    "src/ui/screens/event.js",
+    "src/ui/screens/gameover.js",
+    "src/ui/screens/history.js",
+    "src/ui/screens/profileNotice.js",
+    "src/ui/screens/smithServices.js",
     "src/ui/selection.js",
     "src/ui/viewModels/RunHudViewModel.js"
   ],
@@ -75,7 +81,13 @@
     "tests/feature-runner.test.mjs",
     "src/engine/handRules.js",
     "src/engine/counterReturn.js",
-    "src/engine/enemyReactions.js"
+    "src/engine/enemyReactions.js",
+    "src/ui/screens/draft.js",
+    "src/ui/screens/event.js",
+    "src/ui/screens/gameover.js",
+    "src/ui/screens/history.js",
+    "src/ui/screens/profileNotice.js",
+    "src/ui/screens/smithServices.js"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
@@ -121,6 +133,69 @@
       "path": "src/ui/models/ComponentModel.js",
       "name": "optionalChildModel",
       "target": "OptionalChildModel",
+      "kind": "binding",
+      "reason": "Existing consumers can retain the old import during migration."
+    },
+    {
+      "path": "src/ui/screens/draft.js",
+      "name": "mountDraft",
+      "target": "MountDraft",
+      "kind": "binding",
+      "reason": "Existing consumers can retain the old import during migration."
+    },
+    {
+      "path": "src/ui/screens/event.js",
+      "name": "mountEvent",
+      "target": "MountEvent",
+      "kind": "binding",
+      "reason": "Existing consumers can retain the old import during migration."
+    },
+    {
+      "path": "src/ui/screens/gameover.js",
+      "name": "mountGameOver",
+      "target": "MountGameOver",
+      "kind": "binding",
+      "reason": "Existing consumers can retain the old import during migration."
+    },
+    {
+      "path": "src/ui/screens/gameover.js",
+      "name": "slainByLine",
+      "target": "SlainByLine",
+      "kind": "binding",
+      "reason": "Existing consumers can retain the old import during migration."
+    },
+    {
+      "path": "src/ui/screens/history.js",
+      "name": "mountHistory",
+      "target": "MountHistory",
+      "kind": "binding",
+      "reason": "Existing consumers can retain the old import during migration."
+    },
+    {
+      "path": "src/ui/screens/profileNotice.js",
+      "name": "mountProfileNotice",
+      "target": "MountProfileNotice",
+      "kind": "binding",
+      "reason": "Existing consumers can retain the old import during migration."
+    },
+    {
+      "path": "src/ui/screens/smithServices.js",
+      "name": "mountReceiptLine",
+      "target": "MountReceiptLine",
+      "kind": "binding",
+      "reason": "Existing consumers can retain the old import during migration."
+    },
+    {
+      "path": "src/ui/screens/smithServices.js",
+      "name": "mountServiceOffer",
+      "target": "MountServiceOffer",
+      "kind": "binding",
+      "reason": "Existing consumers can retain the old import during migration."
+    },
+    {
+      "path": "src/ui/screens/smithServices.js",
+      "name": "openMountService",
+      "target": "OpenMountService",
       "kind": "binding",
       "reason": "Existing consumers can retain the old import during migration."
     },

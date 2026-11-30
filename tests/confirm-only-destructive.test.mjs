@@ -104,7 +104,9 @@ test('screens wire the freed actions with a commit and no review', () => {
     ['src/ui/screens/rest.js', 'shrineRest'],
     ['src/ui/components/combatActionRow.js', 'useFlask'], ['src/ui/screens/combat.js', 'endTurn']]) {
     const src = read(file);
-    const call = src.match(new RegExp(`arm\\([^\\n]*'${actionId}',\\s*\\{[\\s\\S]*?\\}\\)\\)?[;,]`))?.[0] || '';
+    // Layout-free: the receiver and arguments may sit on one line or one per line.
+    const armCall = new RegExp(`arm\\(\\s*[^\\n,]*,\\s*'${actionId}',\\s*\\{[\\s\\S]*?\\}\\s*,?\\s*\\)\\)?[;,]`);
+    const call = src.match(armCall)?.[0] || '';
     assert.ok(call, `${file} arms ${actionId}`);
     assert.doesNotMatch(call, /question:|confirmLabel:|detailHtml:|\.\.\.restReview|\.\.\.review/, `${file}: ${actionId} has no review wording`);
   }

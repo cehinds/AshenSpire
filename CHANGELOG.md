@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
+- **Tidier screen code** ([#3182](https://github.com/cehinds/AshenSpire/pull/3182), `0.7.5.373`). Six screens are split into small named parts that are easier to change. They look and work the same.
 - **Tidier combat engine code** ([#3178](https://github.com/cehinds/AshenSpire/pull/3178), `0.7.5.373`). The hand, counter-return and enemy reaction rules are easier to read, and shield evasion defaults sit in JSON. Fights play the same.
 - **Tidier stylesheets** ([#3168](https://github.com/cehinds/AshenSpire/pull/3168), `0.7.5.373`). Two stylesheets now list one style rule per line. Nothing looks different.
 - **Studio edits every card file** ([#3166](https://github.com/cehinds/AshenSpire/pull/3166), `0.7.5.373`). Score Studio's Content tab edits every card pool file under content/source/cards, one section per file.
