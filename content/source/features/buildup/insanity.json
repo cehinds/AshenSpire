@@ -1,0 +1,135 @@
+{
+  "id": "insanity",
+  "name": "Insanity",
+  "extends": "buildupBase",
+  "$note": "Insanity builds up on its holder without fading and bursts at a threshold for a share of its maximum HP, Poise damage and a sure Stagger.",
+  "legacyCode": {
+    "file": "src/engine/statuses.js",
+    "symbol": "checkProcFill"
+  },
+  "statusId": "insanity",
+  "values": {
+    "threshold": 14,
+    "burstPercent": 18,
+    "burstMin": 10,
+    "burstMax": 40,
+    "poiseDamage": 8,
+    "exposedStacks": 1
+  },
+  "fields": {
+    "values.threshold": {
+      "label": "Burst at",
+      "hint": "Build-up points that set off the burst. The build-up then drops back to zero.",
+      "type": "number"
+    },
+    "values.burstPercent": {
+      "label": "Burst share of max HP",
+      "hint": "Percent of the holder's maximum HP the burst takes, past Block.",
+      "type": "number"
+    },
+    "values.burstMin": {
+      "label": "Least burst damage",
+      "hint": "The burst takes at least this much HP.",
+      "type": "number"
+    },
+    "values.burstMax": {
+      "label": "Most burst damage",
+      "hint": "The burst takes at most this much HP.",
+      "type": "number"
+    },
+    "values.poiseDamage": {
+      "label": "Burst Poise damage",
+      "hint": "Poise damage the burst deals to an enemy holder.",
+      "type": "number"
+    },
+    "values.exposedStacks": {
+      "label": "Unraveled left by a burst",
+      "hint": "Unraveled stacks the holder gains when it bursts.",
+      "type": "number"
+    },
+    "parts.status.proc.stagger": {
+      "label": "Burst staggers",
+      "hint": "On: the burst always Staggers an enemy holder.",
+      "type": "boolean"
+    },
+    "parts.status.proc.resistance.tags": {
+      "label": "Kinds that resist",
+      "hint": "Enemy creature kinds that briefly resist more Insanity after a burst."
+    }
+  },
+  "parts": {
+    "status": {
+      "tint": "#a06bd0",
+      "name": "Insanity",
+      "icon": "madness",
+      "stackMode": "add",
+      "decay": "none",
+      "proc": {
+        "threshold": "{values.threshold}",
+        "burstPercent": "{values.burstPercent}",
+        "burstMin": "{values.burstMin}",
+        "burstMax": "{values.burstMax}",
+        "poiseDamage": "{values.poiseDamage}",
+        "stagger": true,
+        "effects": [
+          {
+            "op": "applyStatus",
+            "target": "self",
+            "status": "insanityExposed",
+            "stacks": "{values.exposedStacks}"
+          }
+        ],
+        "resistance": {
+          "status": "insanityResist",
+          "tags": [
+            "humanoid",
+            "spirit"
+          ]
+        }
+      },
+      "tooltip": "Build-up: points do not decay. At {proc.threshold}, burst for {proc.burstPercent}% of max HP (min {proc.burstMin}, max {proc.burstMax}), ignoring Block, with {proc.poiseDamage} Poise damage and a guaranteed Stagger - then the build-up resets to zero."
+    }
+  },
+  "rules": [
+    {
+      "on": "gained",
+      "do": [
+        {
+          "method": "fillBuildup",
+          "threshold": "{values.threshold}"
+        }
+      ]
+    },
+    {
+      "on": "bursts",
+      "do": [
+        {
+          "method": "burstHp",
+          "percent": "{values.burstPercent}",
+          "min": "{values.burstMin}",
+          "max": "{values.burstMax}"
+        },
+        {
+          "method": "enemyPoiseDamage",
+          "amount": "{values.poiseDamage}"
+        },
+        {
+          "method": "enemyStagger"
+        },
+        {
+          "method": "applyStatus",
+          "entity": "self",
+          "status": "insanityExposed",
+          "stacks": "{values.exposedStacks}"
+        },
+        {
+          "method": "resistAfterBurst",
+          "status": "insanityResist"
+        }
+      ]
+    }
+  ],
+  "text": {
+    "applied": "combat.status.applied.insanity"
+  }
+}
