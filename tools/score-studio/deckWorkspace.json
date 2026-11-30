@@ -5,6 +5,7 @@
   "decksView": "decks",
   "cardsGallery": "cards",
   "nameMaxLength": 80,
+  "allKind": "all",
   "firstNumberedName": 2,
   "dragType": "application/x-ashenspire-cards",
   "ids": {

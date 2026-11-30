@@ -10,6 +10,7 @@ import {
     deckCatalogOptions,
     resolveStudioDeck,
 } from './deckCatalog.js';
+import { copyDeckList } from './deckListPanel.js';
 import { StudioText } from './studioText.js';
 
 const {
@@ -38,6 +39,10 @@ const TextKey = Object.freeze({
     added: 'gallery.deckWorkspace.added',
     removed: 'gallery.deckWorkspace.removed',
     created: 'gallery.deckWorkspace.created',
+    copiedName: 'gallery.deckWorkspace.copiedName',
+    copied: 'gallery.deckWorkspace.copied',
+    dropped: 'gallery.deckWorkspace.dropped',
+    dropNone: 'gallery.deckWorkspace.dropNone',
 });
 const ClassDeckPrefix = 'class:';
 const ElementTag = Object.freeze({
@@ -50,7 +55,13 @@ const DomEventName = Object.freeze({
     click: 'click',
     keydown: 'keydown',
     change: 'change',
+    dragstart: 'dragstart',
+    dragend: 'dragend',
+    dragover: 'dragover',
+    dragleave: 'dragleave',
+    drop: 'drop',
 });
+const DropEffect = Object.freeze({ copy: 'copy' });
 
 /** The default deck name, or that name with the lowest free number after it. */
 export function UniqueDeckName(decks, baseName)
@@ -108,6 +119,54 @@ export function ToggleCardInDeck(state, deckId, cardId)
             [cardId],
         ),
         added: !holdsCard,
+    };
+}
+
+/**
+ * The deck list and id to edit: the deck itself when it is a custom deck, else an editable copy
+ * of a built-in list. Null for the All list, which holds no cards of its own.
+ */
+export function EnsureEditableDeck(state, deckId)
+{
+    const deck = resolveStudioDeck(state, deckId);
+    if (!deck || deck.kind === workspaceTable.allKind)
+    {
+        return null;
+    }
+    const decks = state.customDecks || [];
+    if (!deck.readOnly)
+    {
+        return {
+            customDecks: decks,
+            deckId,
+            copied: false,
+        };
+    }
+    const name = UniqueDeckName(
+        decks,
+        StudioText(TextKey.copiedName, { name: deck.name }),
+    );
+    const copy = copyDeckList(state, deckId, name);
+    return {
+        customDecks: copy.customDecks,
+        deckId: copy.deck.id,
+        copied: true,
+    };
+}
+
+/** The deck list with the cards added to one deck, and how many of them were new to it. */
+export function AddCardsToDeck(decks, deckId, cardIds)
+{
+    const deck = decks.find(row => row.id === deckId);
+    const held = new Set(deck?.cardIds || []);
+    const added = [...new Set(cardIds)].filter(id => !held.has(id)).length;
+    return {
+        customDecks: addSelectedCardsToDeck(
+            decks,
+            deckId,
+            cardIds,
+        ),
+        added,
     };
 }
 
@@ -174,6 +233,7 @@ class DeckWorkspace
     #host;
     #list;
     #nameInput;
+    #dragIds = [];
 
     constructor(ctx)
     {
@@ -191,6 +251,9 @@ class DeckWorkspace
         this.#host.append(this.#list, this.#nameInput);
         const afterNode = ctx.getPanelElement().querySelector(workspaceTable.afterSelector);
         afterNode.after(this.#host);
+        const panel = ctx.getPanelElement();
+        panel.dataset[data.dropZone] = '';
+        this.#wireDropTarget(panel, () => ctx.activeDeckId(), false);
         this.refresh();
     }
 
@@ -295,6 +358,7 @@ class DeckWorkspace
         );
         row.append(name, info);
         row.addEventListener(DomEventName.click, () => this.open(option.id));
+        this.#wireDropTarget(row, () => option.id, true);
         return row;
     }
 
@@ -335,6 +399,39 @@ class DeckWorkspace
         this.#ctx.syncAllViews();
     }
 
+    /**
+     * Edits one deck through change(decks, deckId). A built-in list is copied first, so the
+     * edit lands in an editable custom deck, which then opens. Returns the edited deck id.
+     */
+    mutateDeck(deckId, change)
+    {
+        const target = EnsureEditableDeck(this.#state, deckId);
+        if (!target)
+        {
+            return null;
+        }
+        this.#commit(change(target.customDecks, target.deckId));
+        if (target.copied)
+        {
+            this.#announceCopy(deckId, target.deckId);
+            this.open(target.deckId);
+        }
+        return target.deckId;
+    }
+
+    #announceCopy(sourceId, copyId)
+    {
+        const source = resolveStudioDeck(this.#state, sourceId);
+        const copy = resolveStudioDeck(this.#state, copyId);
+        this.#ctx.toast?.(StudioText(
+            TextKey.copied,
+            {
+                name: source?.name,
+                copy: copy?.name,
+            },
+        ));
+    }
+
     #createDeck()
     {
         const created = CreateEmptyDeck(this.#state);
@@ -351,11 +448,14 @@ class DeckWorkspace
     #rename(name)
     {
         const deck = this.#openDeck();
-        if (!deck || deck.readOnly)
+        if (!deck)
         {
             return;
         }
-        this.#commit(RenameDeck(this.#state.customDecks, deck.id, name));
+        this.mutateDeck(
+            deck.id,
+            (decks, targetId) => RenameDeck(decks, targetId, name),
+        );
     }
 
     /** Adds the one-click toggle to a card tile; the deck's membership paints it. */
@@ -376,6 +476,7 @@ class DeckWorkspace
         });
         toggle.addEventListener(DomEventName.keydown, event => event.stopPropagation());
         tile.append(toggle);
+        this.#wireDragSource(tile, card);
         this.#paintToggle(toggle, this.#toggleDeck());
     }
 
@@ -389,7 +490,7 @@ class DeckWorkspace
 
     #paintToggle(toggle, deck)
     {
-        const visible = Boolean(deck) && !deck.readOnly;
+        const visible = Boolean(deck) && deck.kind !== workspaceTable.allKind;
         toggle.hidden = !visible;
         if (!visible)
         {
@@ -412,17 +513,121 @@ class DeckWorkspace
         toggle.setAttribute('aria-label', title);
     }
 
+    #wireDragSource(tile, card)
+    {
+        tile.draggable = true;
+        tile.addEventListener(DomEventName.dragstart, (event) =>
+        {
+            const selected = [...this.#ctx.selectedCardIds()];
+            this.#dragIds = selected.includes(card.id)
+                ? [...selected]
+                : [card.id];
+            event.dataTransfer.effectAllowed = DropEffect.copy;
+            event.dataTransfer.setData(workspaceTable.dragType, this.#dragIds.join(','));
+        });
+        tile.addEventListener(DomEventName.dragend, () =>
+        {
+            this.#dragIds = [];
+            this.#clearDropHighlights();
+        });
+    }
+
+    #clearDropHighlights()
+    {
+        const lit = this.#document.querySelectorAll(`.${classes.dropTarget}`);
+        for (const node of lit)
+        {
+            node.classList.remove(classes.dropTarget);
+        }
+    }
+
+    #canDrop(deckId)
+    {
+        const deck = resolveStudioDeck(this.#state, deckId);
+        return this.#dragIds.length > 0 && Boolean(deck) && deck.kind !== workspaceTable.allKind;
+    }
+
+    // A row takes the drop for its own deck; the panel takes it for the open deck.
+    #wireDropTarget(element, deckIdOf, isRow)
+    {
+        const stop = event => isRow && event.stopPropagation();
+        element.addEventListener(DomEventName.dragover, (event) =>
+        {
+            stop(event);
+            if (!this.#canDrop(deckIdOf()))
+            {
+                return;
+            }
+            event.preventDefault();
+            event.dataTransfer.dropEffect = DropEffect.copy;
+            element.classList.add(classes.dropTarget);
+        });
+        element.addEventListener(DomEventName.dragleave, (event) =>
+        {
+            if (!element.contains(event.relatedTarget))
+            {
+                element.classList.remove(classes.dropTarget);
+            }
+        });
+        element.addEventListener(DomEventName.drop, (event) =>
+        {
+            stop(event);
+            element.classList.remove(classes.dropTarget);
+            if (this.#canDrop(deckIdOf()))
+            {
+                event.preventDefault();
+                this.#dropCards(deckIdOf());
+            }
+        });
+    }
+
+    #dropCards(deckId)
+    {
+        const ids = this.#dragIds;
+        this.#dragIds = [];
+        let added = 0;
+        const targetId = this.mutateDeck(deckId, (decks, id) =>
+        {
+            const result = AddCardsToDeck(decks, id, ids);
+            added = result.added;
+            return result.customDecks;
+        });
+        const deck = resolveStudioDeck(this.#state, targetId);
+        const key = added
+            ? TextKey.dropped
+            : TextKey.dropNone;
+        this.#ctx.toast?.(StudioText(
+            key,
+            {
+                count: cardCountText(added),
+                deck: deck?.name,
+            },
+        ));
+    }
+
     #toggleCard(card)
     {
         const deck = this.#openDeck();
-        if (!deck || deck.readOnly)
+        if (!deck || deck.kind === workspaceTable.allKind)
         {
             return;
         }
         try
         {
-            const result = ToggleCardInDeck(this.#state, deck.id, card.id);
-            this.#commit(result.customDecks);
+            const holdsCard = deck.cardIds.includes(card.id);
+            const result = { added: !holdsCard };
+            this.mutateDeck(deck.id, (decks, targetId) =>
+            {
+                const toggled = ToggleCardInDeck(
+                    {
+                        ...this.#state,
+                        customDecks: decks,
+                    },
+                    targetId,
+                    card.id,
+                );
+                return toggled.customDecks;
+            });
             this.#ctx.toast?.(StudioText(
                 result.added
                     ? TextKey.added
@@ -441,7 +646,8 @@ class DeckWorkspace
 }
 
 // ctx: state, pushHistory, saveDraft, syncAllViews, toast, and the page hooks getView,
-// getGallery, getPanelElement, activeDeckId and openDeck that studio/studioUis.js passes.
+// getGallery, getPanelElement, selectedCardIds, activeDeckId and openDeck that
+// studio/studioUis.js passes.
 export function initDeckWorkspace(ctx)
 {
     return new DeckWorkspace(ctx);

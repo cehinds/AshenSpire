@@ -87,5 +87,38 @@
       "name": "   ",
       "expected": "New deck"
     }
-  ]
+  ],
+  "drops": [
+    {
+      "label": "a card the deck lacks counts as added",
+      "deckId": "custom.deck",
+      "cardIds": [
+        "core.a",
+        "core.b",
+        "core.b"
+      ],
+      "added": 1,
+      "cardsAfter": [
+        "core.a",
+        "core.b"
+      ]
+    },
+    {
+      "label": "cards it already holds add nothing",
+      "deckId": "custom.deck",
+      "cardIds": [
+        "core.a"
+      ],
+      "added": 0,
+      "cardsAfter": [
+        "core.a"
+      ]
+    }
+  ],
+  "editable": {
+    "customDeckId": "custom.deck",
+    "builtInDeckId": "subclass-list.qa",
+    "allDeckId": "all",
+    "copyName": "Template (copy)"
+  }
 }

@@ -245,6 +245,7 @@ function initDeckWorkspaceUi()
         getView: () => StudioUi.cardEditorDockUi?.getView(),
         getGallery: () => StudioUi.activeGallery,
         getPanelElement: () => StudioUi.deckListPanelUi.element,
+        selectedCardIds: () => StudioUi.cardSelectionUi.selectedIds(),
         activeDeckId: () => StudioUi.deckListPanelUi?.viewState().deckId,
         openDeck: deckId => StudioUi.deckListPanelUi?.open(deckId),
         onViewStateChange: SaveWorkingContext,

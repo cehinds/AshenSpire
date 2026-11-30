@@ -98,7 +98,11 @@
     "removeTip": "Remove from {deck}",
     "added": "Added {card} to {deck}.",
     "removed": "Removed {card} from {deck}.",
-    "created": "Created {name}."
+    "created": "Created {name}.",
+    "copiedName": "{name} (copy)",
+    "copied": "{name} is built in, so edits go to its copy, {copy}.",
+    "dropped": "Added {count} to {deck}.",
+    "dropNone": "{deck} already has them."
   },
   "deckList": {
     "$note": "The Deck lists panel in the customization pane.",
