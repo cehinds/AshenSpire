@@ -32,7 +32,7 @@ A method's `compiles` says what a step becomes in play:
 
 ## How it works
 
-- One module: `src/model/features/featureRunner.js`.
+- One module: `src/model/features/featureRunner.js` (`runner.code` in features.json names it for the engine export).
 - It runs inside `ProjectFeatureParts` (`featureCatalog.js`), the one path a feature part takes to the game, the build and every tool.
 - For a family on the runner it drops the part's hand-written `hooks`, `decay` and `fluxPerTurn` and writes the compiled ones.
 - Compiled hooks run through the existing interpreter (`fireOwnerHooks` and `emitEvent` in `src/engine/triggers.js`, ops in `src/engine/actions.js`).
@@ -57,7 +57,9 @@ A method's `compiles` says what a step becomes in play:
 
 ## Status
 
-- damageOverTime: rules alone rebuild every status row exactly; #3169 switches it on.
+- damageOverTime runs on the runner (#3169).
+- Its generated status rows are deep equal to the old ones, and coresim prints byte-identical JSON before and after.
+- Rule edits in JSON alone change play: tests drop Burn's `loseHpPerStack` and `fadeByDecay` steps and raise its `drainWard` amount.
 - modifiers and defense differ only in `decay`, because their `loseStacks` and turn-end steps do not compile yet.
 - classBuffs has hand-written hooks whose rules do not compile yet.
 
@@ -107,7 +109,7 @@ A method's `compiles` says what a step becomes in play:
 
 ## Order of families
 
-1. damageOverTime: #3169.
+1. damageOverTime (done, #3169).
 2. modifiers: needs `loseStacks` to compile to decay, turn-end rules included, and a modifier channel.
 3. classBuffs: needs `compiles` on its hook methods and conditions; the modifiers session owns it.
 4. defense last: Ward is save-sensitive (stack pools, saved Ward), so it gets an Opus high review.

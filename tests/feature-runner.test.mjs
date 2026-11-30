@@ -265,6 +265,61 @@ for (const family of CASES.parityFamilies)
     });
 }
 
+// The row's fields that the pin or the feature's rules name, so a missing or an extra one shows.
+function runnerFieldsOf(
+    row,
+    expected,
+    feature,
+)
+{
+    const keys = new Set([
+        ...Object.keys(expected),
+        ...Object.keys(CompileRuleFields(feature, featureCatalog)),
+    ]);
+    return Object.fromEntries([...keys].map(key => [
+        key,
+        row[key],
+    ]));
+}
+
+for (const [family, expectedRows] of Object.entries(CASES.runnerFamilies))
+{
+    test(`${family}: runs on its rules, and each status gets the fields its rules set`, () =>
+    {
+        assert.equal(
+            featureCatalog.parent.runner.families[family],
+            true,
+            'switched on',
+        );
+        const features = familyFeatures(featureCatalog, family);
+        const statusIds = features.map(feature => feature.statusId).sort();
+        assert.deepEqual(
+            statusIds,
+            Object.keys(expectedRows).sort(),
+            'every status is pinned',
+        );
+        for (const feature of features)
+        {
+            const row = contentBundle.statuses.find(status => status.id === feature.statusId);
+            const expected = expectedRows[feature.statusId];
+            assert.equal(
+                feature.legacyCode,
+                undefined,
+                `${feature.id} names no legacy code`,
+            );
+            assert.deepEqual(
+                runnerFieldsOf(
+                    row,
+                    expected,
+                    feature,
+                ),
+                expected,
+                feature.id,
+            );
+        }
+    });
+}
+
 for (const edit of CASES.ruleEdits)
 {
     test(`rule edit in JSON only: ${edit.name}`, () =>
