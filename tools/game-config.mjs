@@ -14,6 +14,7 @@ import { catalogJSONExpression } from './catalog-json.mjs';
 import { compileBaseCards, BASE_CARD_OUTPUT } from './base-cards.mjs';
 import { resolveGameAuthor, canonicalGameJSON, gameDigest, dataClone } from '../engine/kernel/gameConfig.js';
 import { coreContentBundle } from '../src/content/index.js';
+import { ChargedStaminaField, StaminaCostFields, StaminaCostOf } from '../src/model/chargedCost.js';
 import { ResolveContentEntries } from './lib/content-templates.mjs';
 import {
   AdvanceRuntimeHistory,
@@ -48,6 +49,8 @@ function readJson(path)
 const json = path => { try { return readJson(path); } catch(error) { throw new Error(`${path}: ${error.message}`); } };
 // A content/source JSON file is hashed as the engine reads it, its feature placeholders filled.
 const COMPOSED_SOURCE_PREFIX = 'content/source/';
+const NUMBER_TYPE = 'number';
+const FIXED_COST_RULE = 'fixed';
 function artifactJson(path, text, root)
 {
   if (!path.startsWith(COMPOSED_SOURCE_PREFIX))
@@ -118,16 +121,42 @@ export function collectMechanicsRuntimeArtifacts(root = ROOT) {
 
 function sharedCardVariant(card, sp, mp) {
   const { upgrade, costGrowth } = card;
-  const upgradeSp = !sp && upgrade?.staminaCost > 0;
+  const upgradeSp = !sp && StaminaCostOf(upgrade) > 0;
+  // Sorted, so the generated profile catalogue keeps a stable key order.
+  const freeStamina = Object.fromEntries(StaminaCostFields().toSorted().map((field) => [field, 0]));
   const upgradeMp = !mp && upgrade?.manaCost > 0;
   const growthSp = !sp && costGrowth?.stamina;
   const growthMp = !mp && costGrowth?.mana;
   return {
-    ...(!sp && card.staminaCost > 0 && { cost: 0, staminaCost: 0 }),
+    ...(!sp && StaminaCostOf(card) > 0 && freeStamina),
     ...(!mp && card.manaCost > 0 && { manaCost: 0 }),
-    ...((upgradeSp || upgradeMp) && { upgrade: { ...upgrade, ...(upgradeSp && { cost: 0, staminaCost: 0 }), ...(upgradeMp && { manaCost: 0 }) } }),
+    ...((upgradeSp || upgradeMp) && {
+      upgrade: {
+        ...upgrade,
+        ...(upgradeSp && freeStamina),
+        ...(upgradeMp && { manaCost: 0 }),
+      },
+    }),
     ...((growthSp || growthMp) && { costGrowth: { ...costGrowth, ...(growthSp && { stamina: 0 }), ...(growthMp && { mana: 0 }) } }),
   };
+}
+
+// Every cost field a pack card must carry, filled with the card's resolved price.
+// A variable (X) cost stays as authored.
+function priceFields(def)
+{
+  const price = StaminaCostOf(def);
+  return Object.fromEntries(StaminaCostFields().map((field) =>
+  {
+    const authored = def[field];
+    const keep = authored !== undefined && typeof authored !== NUMBER_TYPE;
+    return [
+      field,
+      keep
+        ? authored
+        : price,
+    ];
+  }));
 }
 
 // Core pins only explicitly admitted shared definitions, with tags and damage exposure from the normal content build.
@@ -138,13 +167,27 @@ function appendSharedCards(pack, content, packPath) {
   }
   const source = new Map(coreContentBundle.cards.map(card => [card.id, card]));
   const used = new Set(content.cards.map(card => card.id));
+  const chargedField = ChargedStaminaField();
   for (const id of pack.sharedCardIds) {
     if (used.has(id)) throw new Error(`${packPath}: duplicate shared card '${id}'`);
     const def = source.get(id);
     if (def?.minCombatExpansionVersion !== 2) throw new Error(`${packPath}: unknown expanded shared card '${id}'`);
     const tags = coreContentBundle.tagging.filter(row => row.family === 'card' && row.objectId === id).map(row => row.tagId);
-    const card = { ...def, tags, costRule: 'fixed', staminaCost: def.staminaCost ?? def.cost, manaCost: def.manaCost ?? 0 };
-    if (def.upgrade?.cost !== undefined) card.upgrade = { ...def.upgrade, staminaCost: def.upgrade.staminaCost ?? def.upgrade.cost };
+    const card = {
+      ...def,
+      tags,
+      costRule: FIXED_COST_RULE,
+      ...priceFields(def),
+      manaCost: def.manaCost ?? 0,
+    };
+    const upgradeCost = StaminaCostOf(def.upgrade);
+    if (upgradeCost !== undefined)
+    {
+      card.upgrade = {
+        ...def.upgrade,
+        [chargedField]: upgradeCost,
+      };
+    }
     content.cards.push(card);
     const variants = {
       none: sharedCardVariant(card, false, false),

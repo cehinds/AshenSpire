@@ -1,5 +1,6 @@
 import { BaseFace, ScoreCard, CombatPower, RankOf } from './combatPower.js';
 import { CountCardParts } from './cardLimits.js';
+import { CardChargeRules, IsVariableCost, StaminaCostOf } from './chargedCost.js';
 import { GetActiveScoring } from './activeScoring.js';
 import { VisibleCardRank } from './cardRank.js';
 import { applyUpgradeSteps, upgradeStepsOf } from './cardUpgrade.js';
@@ -22,7 +23,11 @@ export function CardDefinitionToScoreFace(def, { scoring = GetActiveScoring(), r
   face.rarity = RARITY_LADDER.includes(def.rarity) ? def.rarity : 'common';
   face.camp = camp;
   face.type = def.type || 'attack';
-  face.sp = num(def.staminaCost ?? def.cost, def.cost === 'X' ? 1 : 0);
+  const chargeRules = CardChargeRules(registries);
+  const variableSp = IsVariableCost(def, chargeRules)
+    ? 1
+    : 0;
+  face.sp = num(StaminaCostOf(def, chargeRules), variableSp);
   face.mp = num(def.manaCost, 0);
   face.kw = [...(def.keywords || [])];
   face.drawbacks = CountCardParts(def).drawbacks;
@@ -137,9 +142,10 @@ export function PrepareUpgradeStepCpContext({ baseDef, currentDef, instance = nu
 export function EvaluateUpgradeStepCp({ baseDef, currentDef, instance = null, step, playerLevel = 1, scoring = GetActiveScoring(), registries, context = null, mechanicsContext = null }) {
   if (!baseDef || !step) return { allowed: true };
   // Fast path: when currentDef is already resolved, apply just the single candidate step instead of replaying every prior step.
+  const chargeRules = CardChargeRules(registries);
   const afterDef = currentDef
-    ? applyUpgradeSteps(currentDef, [step])
-    : applyUpgradeSteps(baseDef, [...upgradeStepsOf(instance || {}), step]);
+    ? applyUpgradeSteps(currentDef, [step], chargeRules)
+    : applyUpgradeSteps(baseDef, [...upgradeStepsOf(instance || {}), step], chargeRules);
   const ctx = context || PrepareUpgradeStepCpContext({ baseDef, currentDef, instance, playerLevel, scoring, registries, mechanicsContext });
   const face = CardDefinitionToScoreFace(afterDef, { scoring, registries: ctx.registries || registries, projectionScope: ctx.projectionScope });
   const rawAfter = (ctx.scoreCard ? ctx.scoreCard(face, ctx.mechanicsContext) : ScoreCard(face, scoring, ctx.mechanicsContext)).raw;

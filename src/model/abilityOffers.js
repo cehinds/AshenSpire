@@ -1,5 +1,6 @@
 import {abilityDraftId,pendingAbilityDraftLevels} from './abilityDraftReceipts.js';
 import { abilityKindForSkill, abilityRankAt, applyAbilityGrade } from './abilityGrades.js';
+import { CardChargeRules } from './chargedCost.js';
 import { activeIn, HAND_SLOT_IDS } from './zones.js';
 
 export function abilityOfferPool(registries, run, skillId, rank, { classLevel = null } = {}) {
@@ -21,7 +22,7 @@ export function abilityOfferPool(registries, run, skillId, rank, { classLevel = 
       const schools = new Set((source.nodes || []).filter(node => node.parentId === 'card').map(node => node.id));
       if (!held.some(pieceId => source.equipment.armaments.find(piece => piece.id === pieceId)?.tags?.some(tag => schools.has(tag) && card.tags.includes(tag)))) return false;
     }
-    const face = applyAbilityGrade(card, rank);
+    const face = applyAbilityGrade(card, rank, CardChargeRules(registries));
     return Object.entries(face.requirements?.attributes || {}).every(([attribute, minimum]) => (run.attributes?.[attribute] || 0) >= minimum);
   });
 }

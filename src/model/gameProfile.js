@@ -1,4 +1,5 @@
 import { ProjectRetreatRuleFace } from './retreatRuleFaces.js';
+import { CardChargeRules, NumericStaminaCost, StaminaCostFields } from './chargedCost.js';
 // Immutable per-run configuration snapshots. No mutable active-profile singleton.
 import { gameProfileCatalog, gameProfileAuthors } from '../content/generated/gameProfiles.js';
 import { resolveGameAuthor, freezeGameData, dataClone, GameConfigError } from '../../engine/kernel/gameConfig.js';
@@ -13,6 +14,8 @@ import { ProjectEnemyContent } from './enemyProjection.js';
 import { ApplyEnemyHpOverrides } from './enemyHpOverride.js';
 import { CardTraditionTags, SpellTraditionsActive } from './spellTraditions.js';
 export { GameConfigError };
+const STAMINA_POOL = 'sp';
+const MANA_POOL = 'mp';
 // Catalog profiles are deterministic, so each id is resolved and digested once per process; later
 // resolves return a fresh deep-frozen copy (callers rely on distinct snapshots) instead of re-hashing.
 const resolvedById = new Map();
@@ -54,7 +57,12 @@ function projectGameCardCore(subject,idOrInstance,{rampless=false,probe=false}={
   const variants = gameContent(subject,'resourceVariants')?.[id];
   const variantKey = ['sp','mp'].filter(pool => enabled.includes(pool)).join(',') || 'none';
   const alternate = variants?.[variantKey];
-  if ((!enabled.includes('sp') && def.staminaCost > 0) || (!enabled.includes('mp') && def.manaCost > 0)) {
+  const chargeRules = CardChargeRules(subject?.registries ?? subject);
+  const staminaPrice = NumericStaminaCost(def, 0, chargeRules);
+  const paysDisabledSp = !enabled.includes(STAMINA_POOL) && staminaPrice > 0;
+  const paysDisabledMp = !enabled.includes(MANA_POOL) && def.manaCost > 0;
+  if (paysDisabledSp || paysDisabledMp)
+  {
     if (!alternate) throw new GameConfigError(`$/content/cards/${id}`,'missing authored disabled-resource variant');
   }
   let chosen = alternate ? {...FastDataClone(def),...FastDataClone(alternate)} : FastDataClone(def);
@@ -66,7 +74,7 @@ function projectGameCardCore(subject,idOrInstance,{rampless=false,probe=false}={
   const upgradedCopy = typeof idOrInstance === 'object' && upgradeCount(idOrInstance);
   if (upgradedCopy && !Array.isArray(chosen.gradeProfiles))
   {
-    chosen = FastDataClone(applyUpgradeSteps(chosen, upgradeStepsOf(idOrInstance)));
+    chosen = FastDataClone(applyUpgradeSteps(chosen, upgradeStepsOf(idOrInstance), chargeRules));
   }
   else if (upgradedCopy)
   {
@@ -83,7 +91,7 @@ function projectGameCardCore(subject,idOrInstance,{rampless=false,probe=false}={
   // Ramp lands last, after upgrade and rank growth, so the amount it wraps is still a plain number (SPEC §4.3).
   if (chosen.ramp && !rampless) chosen = applyRamp(chosen, chosen.ramp.scope === 'run' ? playsEverOf(idOrInstance) : 0, (chosen.tags || []).filter(tag => !tag.startsWith('classification.')));
   chosen.kindIds = ['classification.' + chosen.type];
-  chosen.resourceCosts = {sp:chosen.staminaCost || 0,mp:chosen.manaCost || 0};
+  chosen.resourceCosts = {sp:NumericStaminaCost(chosen, 0, chargeRules),mp:chosen.manaCost || 0};
   return probe ? chosen : freezeGameData(chosen);
 }
 function cloneLegacy(value,seen = new Map()) {
@@ -106,8 +114,13 @@ function projectWeaponArtResources(bundle,profile) {
   const ids=new Set((bundle.equipment?.armaments||[]).flatMap(piece=>[...(piece.weaponCardPackage?.weaponArtDefaults||[]),...(piece.weaponCardPackage?.learnableArts||[])]));
   const zero=def=>{
     const out={...def};
-    if(!sp&&out.cost!==undefined) out.cost=0;
-    if(!sp&&out.staminaCost!==undefined) out.staminaCost=0;
+    const freeFields = sp
+      ? []
+      : StaminaCostFields(CardChargeRules(bundle)).filter((field) => out[field] !== undefined);
+    freeFields.forEach((field) =>
+    {
+      out[field] = 0;
+    });
     if(!mp&&out.manaCost!==undefined) out.manaCost=0;
     return out;
   };

@@ -3,6 +3,7 @@
 // Keeps item extraction, scoring, convention naming, and gear-trait catalogs aligned with
 // tools/combat-power-report.mjs and src/model/combatPower.js.
 
+import { StaminaCostOf } from '../../src/model/chargedCost.js';
 import { GEAR_TYPES } from '../../src/content/gearTypes.js';
 import { GearWeaponTypeOf, GearArmourGroupOf } from '../../src/model/gearEffects.js';
 import {
@@ -172,7 +173,7 @@ export function buildItemRoster(bundle)
             name: c.name,
             camp: spell ? 'spell' : 'physical',
             type: c.type === 'attack' ? 'attack' : 'skill',
-            sp: c.staminaCost ?? c.cost ?? 1,
+            sp: StaminaCostOf(c) ?? 1,
             mp: c.manaCost ?? item.weaponArtManaCost ?? 0,
             kw: [...(c.keywords || [])],
             tags: [...(c.tags || [])],
