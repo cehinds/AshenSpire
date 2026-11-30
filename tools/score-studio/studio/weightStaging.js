@@ -1,7 +1,11 @@
 // Staged weight edits change only the pending copy, so nothing rescores or redraws until Apply.
 // Apply is one undo step; Discard drops the pending copy.
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
-import { MergePendingScoring, RefreshRestoredNaming, ScoringDiffPaths } from '../weightsStaging.js';
+import {
+    MergePendingScoring,
+    RefreshRestoredNaming,
+    ScoringDiffPaths,
+} from '../weightsStaging.js';
 import { MergeNameSets, SplitSavedConfig } from '../nameSets.js';
 import { state } from './studioState.js';
 import { Clone } from './studioCore.js';

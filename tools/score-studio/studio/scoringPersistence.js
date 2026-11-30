@@ -4,17 +4,38 @@ import { contentBundle } from '../../../src/content/index.js';
 import { scoring as shippedScoring } from '../../../src/content/generated/scoring.js';
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import { STUDIO_SAVE_PATH } from '../weightsStaging.js';
-import { JoinSavedConfig, MergeNameSets, SplitSavedConfig } from '../nameSets.js';
+import {
+    JoinSavedConfig,
+    MergeNameSets,
+    SplitSavedConfig,
+} from '../nameSets.js';
 import { buildItemRoster } from '../itemStudio.js';
-import { PATH_STORAGE_KEY, state, StudioUi } from './studioState.js';
-import { Clone, EscapeHtml, studioCardOverrides } from './studioCore.js';
+import {
+    PATH_STORAGE_KEY,
+    state,
+    StudioUi,
+} from './studioState.js';
+import {
+    Clone,
+    EscapeHtml,
+    studioCardOverrides,
+} from './studioCore.js';
 import { Toast } from './toast.js';
-import { ArtLayersChanged, EditedCards, UpdateUndoButtons, WeightChangeCount } from './history.js';
+import {
+    ArtLayersChanged,
+    EditedCards,
+    UpdateUndoButtons,
+    WeightChangeCount,
+} from './history.js';
 import { DRAFT_STORAGE_KEY, WriteDraftNow } from './draft.js';
 import { NextPaint, SetCardsLoading } from './loadingUi.js';
 import { RenderNameSetsList, StoreNameSets } from './nameSetsUi.js';
 import { SyncAllViews } from './views.js';
-import { ClearPendingWeights, PendingWeightCount, StageWholeScoring } from './weightStaging.js';
+import {
+    ClearPendingWeights,
+    PendingWeightCount,
+    StageWholeScoring,
+} from './weightStaging.js';
 import { RecomputeBaselineRanks, RenderRankShiftList } from './scoringRanks.js';
 import { BuildCardList } from './studioCore.js';
 import { isLocalServer } from './studioEnv.js';

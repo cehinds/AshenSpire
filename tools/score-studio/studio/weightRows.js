@@ -5,7 +5,12 @@ import { Capitalise, Clone } from './studioCore.js';
 import { CARD_KINDS, SCHOOL_CATEGORIES } from './cardModel.js';
 import { SetKeywordForm, SetWeightForm } from '../weightExamples.js';
 import { StepFor, SurchargeSwitch } from './weightRowKit.js';
-import { GearFieldRows, ItemRows, TagRows, UpgradeTagRows } from './tagWeightRows.js';
+import {
+    GearFieldRows,
+    ItemRows,
+    TagRows,
+    UpgradeTagRows,
+} from './tagWeightRows.js';
 import { StudioText } from '../studioText.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.

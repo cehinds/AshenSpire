@@ -3,7 +3,11 @@ import { ParseUpgradeTag, UpgradeTagLabel } from '../../../src/model/combatPower
 import { state } from './studioState.js';
 import { EFFECT_SCORE_KEYS } from './featureText.js';
 import { CardKindOf, ScoreCardEntry } from './cardModel.js';
-import { CATEGORY_KEYS, WeightEntryIn, WeightGroup } from './weightRows.js';
+import {
+    CATEGORY_KEYS,
+    WeightEntryIn,
+    WeightGroup,
+} from './weightRows.js';
 import { BuildWeightRow } from './weightRow.js';
 import { WeightGroupsShown } from './weightsPanel.js';
 import { EscapeHtml } from './studioCore.js';

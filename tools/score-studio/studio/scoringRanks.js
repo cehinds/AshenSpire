@@ -1,6 +1,11 @@
 // Card and item ranks against the repo baseline: the rank-shift lists and stale rank pins.
 // Accept new ranks clears those pins and writes the applied weights to the game.
-import { CombatPower, RankName, RankOf, ScoreCard } from '../../../src/model/combatPower.js';
+import {
+    CombatPower,
+    RankName,
+    RankOf,
+    ScoreCard,
+} from '../../../src/model/combatPower.js';
 import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import { HasRankPin, WithoutRankPin } from '../weightsStaging.js';
 import { scoreItemEntry } from '../itemStudio.js';

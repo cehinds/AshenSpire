@@ -13,7 +13,12 @@ import {
     WeightEntryIn,
     WeightGroup,
 } from './weightRows.js';
-import { ApplyWeightEdit, ShownScoring, StagedScoring, WithScoring } from './weightStaging.js';
+import {
+    ApplyWeightEdit,
+    ShownScoring,
+    StagedScoring,
+    WithScoring,
+} from './weightStaging.js';
 import { RowClassName, WeightRowHtml } from './weightRowHtml.js';
 import { StudioText } from '../studioText.js';
 

@@ -2,7 +2,11 @@
 // It also draws the banner's rank, rarity and CP, and rescores live while a number is typed.
 import { RankName } from '../../../src/model/combatPower.js';
 import { state } from './studioState.js';
-import { Clone, EscapeHtml, registries } from './studioCore.js';
+import {
+    Clone,
+    EscapeHtml,
+    registries,
+} from './studioCore.js';
 import { EFFECT_SCORE_KEYS } from './featureText.js';
 import { FaceAmountFor } from './cardText.js';
 import { ScoreCardEntry } from './cardModel.js';

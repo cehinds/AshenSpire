@@ -5,7 +5,11 @@ import { EscapeHtml } from './studioCore.js';
 import { DescribeFeature, WireInfoButtons } from './featureText.js';
 import { ComputeShiftCount } from './cardGallery.js';
 import { BuildWeightGroups } from './weightRows.js';
-import { StagedScoring, UpdateWeightsToolbar, WithScoring } from './weightStaging.js';
+import {
+    StagedScoring,
+    UpdateWeightsToolbar,
+    WithScoring,
+} from './weightStaging.js';
 import { BuildWeightRow } from './weightRow.js';
 import { RenderNamingLimitGroup } from './namingLimitGroup.js';
 import { RememberSection } from './sections.js';
