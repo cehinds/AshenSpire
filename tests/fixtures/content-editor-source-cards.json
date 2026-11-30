@@ -25,6 +25,10 @@
       "userName": "Leather Whip"
     }
   ],
+  "nestedIdEntry": {
+    "file": "games/ashenspire/packs/base-cards/cards.json",
+    "id": "base.persistent-protection"
+  },
   "roundTrip": {
     "section": "sourceCards.colorless",
     "cardId": "twinFang",

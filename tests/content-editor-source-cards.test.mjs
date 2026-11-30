@@ -210,3 +210,11 @@ test('a source card other content names is not deleted, and the refusal names it
         assert.ok(statuses[0].text.includes(used.userName), statuses[0].text);
     }
 });
+
+test('an entry whose id sits at a dot path is not listed as a use of itself', async () =>
+{
+    const { file, id } = FIXTURE.nestedIdEntry;
+    const uses = await new UsageIndex(REPO_ROOT).Find(id);
+    const own = uses.filter((use) => use.file === file && use.key === id);
+    assert.deepEqual(own, []);
+});

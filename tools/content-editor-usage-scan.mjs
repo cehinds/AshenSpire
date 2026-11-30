@@ -95,15 +95,27 @@ function collectMentions(value, scan)
     }
 }
 
-// An entry's own id field is its name, not a use of itself.
+// An entry's own id field is its name, not a use of itself; a dot path names a nested id.
 function withoutOwnId(value, keyField)
 {
     if (!keyField || !isObject(value) || Array.isArray(value))
     {
         return value;
     }
-    const { [keyField]: ownId, ...rest } = value;
-    return rest;
+    const [key, ...deeper] = keyField.split(PATH_SEPARATOR);
+    if (!(key in value))
+    {
+        return value;
+    }
+    const { [key]: inner, ...rest } = value;
+    if (deeper.length === 0)
+    {
+        return rest;
+    }
+    return {
+        ...rest,
+        [key]: withoutOwnId(inner, deeper.join(PATH_SEPARATOR)),
+    };
 }
 
 // A key or name field may be a dot path, such as a base card's `definition.name`.

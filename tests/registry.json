@@ -7855,11 +7855,13 @@
       "tests": {
         "every card pool file has a card section the owner may save and the game rebuilds": true,
         "a card pool section saves the edited card and leaves the rest unchanged": false,
-        "a source card other content names is not deleted, and the refusal names its users": false
+        "a source card other content names is not deleted, and the refusal names its users": false,
+        "an entry whose id sits at a dot path is not listed as a use of itself": false
       },
       "reasons": {
         "a card pool section saves the edited card and leaves the rest unchanged": "Temporarily off (owner, 2026-11-29)",
-        "a source card other content names is not deleted, and the refusal names its users": "Temporarily off (owner, 2026-11-29)"
+        "a source card other content names is not deleted, and the refusal names its users": "Temporarily off (owner, 2026-11-29)",
+        "an entry whose id sits at a dot path is not listed as a use of itself": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/content-editor-store.test.mjs": {
