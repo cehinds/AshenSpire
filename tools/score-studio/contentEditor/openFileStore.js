@@ -162,6 +162,25 @@ export class OpenFileStore
         return { saved: false, refused: error.message };
     }
 
+    // Wraps the write so a refusal comes back as a value, not a throw.
+    async TryWrite(text, creating)
+    {
+        try
+        {
+            const result = await this.api.SaveFile(
+                this.path,
+                text,
+                this.text,
+                creating,
+            );
+            return { result };
+        }
+        catch (error)
+        {
+            return { error };
+        }
+    }
+
     /** { saved, refused, rebuildError }: refused holds the server's words when the file changed. */
     async SaveNow()
     {
@@ -177,24 +196,16 @@ export class OpenFileStore
             this.indent,
         );
         const creating = Boolean(this.isNew);
-        let saveResult = null;
-        try
-        {
-            saveResult = await this.api.SaveFile(
-                this.path,
-                text,
-                this.text,
-                creating,
-            );
-        }
-        catch (error)
+        const attempt = await this.TryWrite(text, creating);
+        if (attempt.error)
         {
             return this.Refused(
-                error,
+                attempt.error,
                 creating,
                 revision,
             );
         }
+        const saveResult = attempt.result;
         this.isNew = false;
         this.text = text;
         this.savedShape = shape;

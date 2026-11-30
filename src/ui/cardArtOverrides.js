@@ -135,7 +135,7 @@ function restacked(
 }
 
 /** The composition with tag art and the card's own layer choices applied. */
-export function applyCardArtOverrides(
+export function ApplyCardArtOverrides(
     componentArt,
     def,
     tags,
@@ -182,7 +182,7 @@ export function applyCardArtOverrides(
 }
 
 /** A composition (simple or procedural) with its component art overridden. */
-export function applyCompositionOverrides(
+export function ApplyCompositionOverrides(
     composition,
     def,
     tags,
@@ -195,7 +195,7 @@ export function applyCompositionOverrides(
     {
         return composition;
     }
-    const componentArt = applyCardArtOverrides(
+    const componentArt = ApplyCardArtOverrides(
         composition.componentArt,
         def,
         tags,
