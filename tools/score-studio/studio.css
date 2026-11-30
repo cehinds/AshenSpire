@@ -1050,6 +1050,25 @@ body.studio-body .naming-keep-move { min-width: 28px; min-height: 28px; backgrou
 body.studio-body .naming-keep-move:disabled { opacity: 0.35; cursor: default; }
 body.studio-body .naming-limit-group.is-pending .naming-keep-list { outline: 1px dashed var(--st-border); outline-offset: 2px; }
 
+/* Name words group: one row per tag or object, its word pool as chips "word ×" (double-click edits). */
+body.studio-body .naming-pool-table { margin: 4px 0; }
+body.studio-body .naming-pool-table-head { cursor: pointer; padding: 3px 0; font-weight: 600; }
+body.studio-body .naming-pool-table-head > span { color: var(--st-muted); font-weight: 400; margin-left: 6px; }
+body.studio-body .naming-pool-row { flex-wrap: nowrap; padding: 2px 0; }
+body.studio-body .naming-pool-row > .naming-pool-key { flex: 0 0 34%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--st-muted); }
+body.studio-body .naming-pool-chips { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; min-width: 0; }
+body.studio-body .naming-pool-chip { display: inline-flex; align-items: center; background: var(--st-surface-2); border: 1px solid var(--st-border); border-radius: 12px; padding: 0 2px 0 8px; }
+body.studio-body .naming-pool-chip-input { background: transparent; border: 0; color: var(--st-text); font: inherit; padding: 2px 0; width: auto; field-sizing: content; min-width: 2ch; cursor: default; }
+body.studio-body .naming-pool-chip-input:not([readonly]) { cursor: text; outline: 1px solid var(--st-accent); border-radius: 3px; }
+body.studio-body .naming-pool-chip-remove,
+body.studio-body .naming-pool-remove-row { background: transparent; border: 0; color: var(--st-muted); cursor: pointer; padding: 0 4px; font-size: 14px; line-height: 1; }
+body.studio-body .naming-pool-chip-remove:hover,
+body.studio-body .naming-pool-remove-row:hover { color: var(--st-text); }
+body.studio-body .naming-pool-add-word { width: 70px; background: transparent; border: 1px dashed var(--st-border); border-radius: 12px; color: var(--st-text); padding: 2px 8px; font: inherit; }
+body.studio-body .naming-pool-add-row { padding: 4px 0; }
+body.studio-body .naming-pool-add-row-input { width: 100%; max-width: 260px; background: transparent; border: 1px dashed var(--st-border); border-radius: 4px; color: var(--st-text); padding: 3px 8px; font: inherit; }
+body.studio-body .naming-pool-row.is-empty .naming-pool-key { font-style: italic; }
+
 /* Rename all and Restore names: a row under the search bar, a list of name sets, and the save dialog. */
 body.studio-body .names-row { margin-top: var(--studio-gap-1); flex-wrap: wrap; }
 body.studio-body .restore-names-panel { gap: var(--studio-gap-1); }

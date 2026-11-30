@@ -2,6 +2,7 @@
 // Auto-named cards are renamed after every mutation, inside the same undo step.
 import { scoring as shippedScoring } from '../../../src/content/generated/scoring.js';
 import { CardNameParts, RankName } from '../../../src/model/combatPower.js';
+import { NamingSeed } from '../../../src/model/namingPools.js';
 import { state, StudioUi } from './studioState.js';
 import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
@@ -26,6 +27,8 @@ const NamingText = Object.freeze({
     autoNamed: 'cardsTab.naming.autoNamed',
 });
 const FACE_UPGRADE_LEVEL = 0;
+// How many times Auto-name has rerolled a card's pool words; studio-only, the name itself is saved.
+const NAME_ROLL_FIELD = '_nameRoll';
 
 function isWordTable(words)
 {
@@ -71,6 +74,7 @@ function nameParts(def, scoreEntry = ScoreCardEntry(def))
             scoreEntry.face,
             FACE_UPGRADE_LEVEL,
             NamingScoring(state.scoring),
+            NamingSeed(def.id, def[NAME_ROLL_FIELD]),
         );
     }
     catch
@@ -187,6 +191,11 @@ export function AutoNameSelectedCards(ids)
     for (const card of cards)
     {
         ClearNewDraft(card);
+        // Auto-name on a card that already has it rerolls its pool words.
+        if (card._autoName)
+        {
+            card[NAME_ROLL_FIELD] = (card[NAME_ROLL_FIELD] || 0) + 1;
+        }
         card._autoName = true;
         card.name = AutoNameFor(card);
         card._edited = true;

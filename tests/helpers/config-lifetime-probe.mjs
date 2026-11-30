@@ -14,17 +14,50 @@ import { effectiveEvasion } from '../../src/engine/stanceHit.js';
 import { applyGameProfileToContent, bindGameProfileRegistries, resolveGameProfile } from '../../src/model/gameProfile.js';
 import { configuredSkillXpMultiplier } from '../../src/model/gameProfileProgression.js';
 import { createRegistries } from '../../src/model/registries.js';
-import { createRunState } from '../../src/model/state.js';
+import { createCardInstance, createIdGen, createRunState } from '../../src/model/state.js';
 
 const openingKey = 'gameConfig.prologue.scenes.warmth.text';
+const reactionFixture = JSON.parse(readFileSync(new URL('../fixtures/config-lifetime-reaction-card.json', import.meta.url)));
+const CARD_TAG_FAMILY = 'card';
 const storage = createMemoryStorage();
 const manager = createSaveManager(storage);
 const transfer = CreateSaveTransfer(storage);
 const current = resolveGameProfile('default');
 
+// The profile's content plus the test-only Reaction card and its tags.
+function withReactionFixture(content)
+{
+    const { card, tags } = reactionFixture;
+    const tagRows = tags.map(tagId => (
+        {
+            family: CARD_TAG_FAMILY,
+            scope: '',
+            objectId: card.id,
+            tagId,
+        }
+    ));
+    return {
+        ...content,
+        cards: [
+            ...content.cards,
+            card,
+        ],
+        tagging: [
+            ...content.tagging,
+            ...tagRows,
+        ],
+    };
+}
+
+function fixtureRegistries(profile)
+{
+    const content = withReactionFixture(applyGameProfileToContent(contentBundle, profile));
+    return bindGameProfileRegistries(createRegistries(content), profile);
+}
+
 function createFight(profile, slot)
 {
-    const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
+    const registries = fixtureRegistries(profile);
     const run = createRunState({
         registries, classId: 'reaver', seed: 510 + slot,
         profileMeta: { settings: { [openingKey]: `Saved opening for slot ${slot}`, rangeReachPrecisionBonus: 3 } },
@@ -43,8 +76,12 @@ function startSlot(profile, slot)
         const strike = combat.piles.hand.find(card => card.cardId === 'core.strike');
         // The knight reacts to a hit of 8 or more (minIncoming); Core's x0.7 player side scale (owner, 2026-11-18) leaves a bare Strike below it.
         combat.player.ratings = { ...combat.player.ratings, ar: (combat.player.ratings?.ar || 0) + 8 };
+        const nextFixtureId = createIdGen(reactionFixture.instancePrefix);
+        combat.piles.hand.push(createCardInstance(reactionFixture.card.id, false, nextFixtureId));
         dispatch(combat, { type: 'playCard', cardInstanceId: strike.instanceId, targetId: combat.enemies[0].id });
         assert.ok(combat.pendingReaction, 'save at a real paid reaction prompt');
+        // A save can only name cards the game ships, so the fixture card leaves before it.
+        combat.piles.hand = combat.piles.hand.filter(card => card.cardId !== reactionFixture.card.id);
     }
     combat.player.counterStacks = 9;
     combat.player.reflectStacks = 7;

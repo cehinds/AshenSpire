@@ -17,6 +17,7 @@ import {
 import { ScoreGeneratedItem } from '../../src/model/itemGenerator.js';
 import { CardDefinitionToScoreFace } from '../../src/model/cardUpgradeCp.js';
 import { ScoreCard, CombatPower, RankOf, CardName } from '../../src/model/combatPower.js';
+import { NamingSeed } from '../../src/model/namingPools.js';
 import {
     EffectiveTier,
     ZeroCostUnlocked,
@@ -236,6 +237,8 @@ const PRIVATE_FIELD_PREFIX = '_';
 const SUBCLASS_ID_PREFIX = 'subclass.';
 const UPGRADE_NAME_SUFFIX = '+';
 const AUTO_NAME_FLAG = '_autoName';
+// The reroll count Auto-name keeps, so a rebalance names a card with the same pool pick.
+const NAME_ROLL_FIELD = '_nameRoll';
 const ABORT_ERROR_NAME = 'AbortError';
 const UNDEFINED_REMOVE_PATTERN = /Remove \{undefined\} ([\w-]+)/g;
 const UNDEFINED_REMOVE_REPLACEMENT = 'Remove $1';
@@ -1665,6 +1668,7 @@ function finishCard(
         ),
         BASE_UPGRADE_COUNT,
         run.scoring,
+        NamingSeed(card.id, card[NAME_ROLL_FIELD]),
     );
     card[AUTO_NAME_FLAG] = true;
     if (card.upgrade?.name)

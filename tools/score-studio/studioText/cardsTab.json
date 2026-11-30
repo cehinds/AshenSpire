@@ -313,5 +313,39 @@
     "element": "Element word (Frost)",
     "effect": "Second-effect word (Searing)",
     "rarity": "Rarity word (Greater)"
+  },
+  "namingPools": {
+    "$note": "The Weights tab's Name words group: each naming table as rows of a tag or object and its word pool (chips), with hover and placeholder words.",
+    "searchTerms": "naming name words pool pools tag word base element effect rarity tradition item",
+    "heading": "Name words",
+    "intro": "Each row's words are a pool: a card picks one by its id and keeps it until rerolled (Auto-name again). Double-click a word to edit it.",
+    "tables": {
+      "$note": "Each naming table's row label, named by namingPools.json textKey.",
+      "base": "Base word",
+      "element": "Element word",
+      "effect": "Second-effect word",
+      "rarity": "Rarity word",
+      "tradition": "Tradition word",
+      "fallback": "Fallback word",
+      "itemBase": "Item base word",
+      "itemMod": "Item mod word",
+      "itemOp": "Item op word",
+      "itemRarity": "Item rarity word"
+    },
+    "tableCount": "{count} rows",
+    "addWordPlaceholder": "+ word",
+    "addWordLabel": "Add a word to {key}",
+    "addRowPlaceholder": "+ tag or object",
+    "addRowLabel": "Add a row to {table}",
+    "removeWordIcon": "×",
+    "removeWordLabel": "Remove {word}",
+    "removeRowIcon": "×",
+    "removeRowLabel": "Remove the {key} row",
+    "editHint": "Double-click to edit",
+    "usedIn": "{word}: in {count} card names now ({names}). Double-click to edit.",
+    "usedInNone": "{word}: in no card name now. Double-click to edit.",
+    "usedInSeparator": ", ",
+    "usedInMore": "…",
+    "noWords": "no word"
   }
 }

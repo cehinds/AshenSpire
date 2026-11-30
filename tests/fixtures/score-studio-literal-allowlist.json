@@ -121,7 +121,7 @@
       "max": 0
     },
     "tools/score-studio/studio/cardText.js": {
-      "max": 42
+      "max": 43
     },
     "tools/score-studio/studio/cardTextView.js": {
       "max": 0
@@ -190,7 +190,7 @@
       "max": 8
     },
     "tools/score-studio/studio/kit/dom.js": {
-      "max": 21
+      "max": 22
     },
     "tools/score-studio/studio/kit/studioConfig.js": {
       "max": 10
@@ -208,10 +208,13 @@
       "max": 43
     },
     "tools/score-studio/studio/naming.js": {
-      "max": 10
+      "max": 11
     },
     "tools/score-studio/studio/namingLimitGroup.js": {
       "max": 79
+    },
+    "tools/score-studio/studio/namingPoolsGroup.js": {
+      "max": 109
     },
     "tools/score-studio/studio/packCardSave.js": {
       "max": 0

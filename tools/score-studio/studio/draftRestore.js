@@ -176,7 +176,9 @@ export async function RestoreDraft()
 {
     try
     {
-        const draft = JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) || 'null');
+        // A saved project whose draft could not be stored restores from memory.
+        const draft = StudioUi.handoffDraft
+            ?? JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) || 'null');
         if (!draft?.scoring || !isValidScoring(draft.scoring))
         {
             return false;
