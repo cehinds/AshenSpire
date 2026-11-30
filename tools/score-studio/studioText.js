@@ -15,6 +15,7 @@ import sandboxTabText from './studioText/sandboxTab.json' with { type: 'json' };
 import dialogsText from './studioText/dialogs.json' with { type: 'json' };
 import cardTemplatesText from './studioText/cardTemplates.json' with { type: 'json' };
 import rebalanceText from './studioText/rebalance.json' with { type: 'json' };
+import desktopPanelText from './studioText/desktopPanel.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
@@ -31,6 +32,7 @@ const STUDIO_TEXT = Object.freeze(
         dialogs: dialogsText,
         cardTemplates: cardTemplatesText,
         rebalance: rebalanceText,
+        desktopPanel: desktopPanelText,
     },
 );
 

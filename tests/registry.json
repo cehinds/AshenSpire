@@ -18358,6 +18358,83 @@
         "a deck row selects its card and then asks for the properties it promises": true
       }
     },
+    "tests/score-studio-desktop-bridge.test.mjs": {
+      "category": "tooling",
+      "$note": "the desktop IPC handlers (desktop/studio/lib/bridge.js)",
+      "on": true,
+      "tests": {
+        "chooseRepoFolder: ${testCase.name}": true,
+        "applyUpdate returns a failed result when the manifest fetch throws": true,
+        "getInfo hands over lastUpdate once, then clears it": true,
+        "a second workspace change while one runs is refused": true
+      }
+    },
+    "tests/score-studio-desktop-panel.test.mjs": {
+      "category": "tooling",
+      "$note": "The Score Studio Desktop panel's logic: what each bridge answer shows, and the bridge adapter.",
+      "on": true,
+      "tests": {
+        "update row: status text, button and next step for each check result": true,
+        "copy summary: counts on the line, conflicted paths on hover": true,
+        "kept summary: nothing kept shows nothing, else count and paths on hover": true,
+        "version, channel, repo folder and copy button come from getInfo": true,
+        "update confirm names the channel and the new version": true,
+        "bridge adapter: absent in the browser, promise-returning over a fake bridge": true
+      }
+    },
+    "tests/score-studio-desktop-snapshot.test.mjs": {
+      "category": "tooling",
+      "$note": "snapshot file selection, hashing, manifest.",
+      "on": true,
+      "tests": {
+        "SelectSnapshotFiles applies roots, top-level files and excludes": true,
+        "BuildManifest has the README schema": true,
+        "HashFiles maps sorted paths to sha256 of the bytes": true,
+        "the snapshot holds every module its own files import": true
+      }
+    },
+    "tests/score-studio-desktop-updater.test.mjs": {
+      "category": "tooling",
+      "$note": "release URLs, manifest checks and update status",
+      "on": true,
+      "tests": {
+        "ReleaseAssetUrl ${testCase.channel} ${testCase.asset}": true,
+        "CompareManifest: ${testCase.name}": true,
+        "ValidateManifest: ${testCase.name}": true,
+        "FetchManifest returns an error result when the request fails": true,
+        "FetchManifest returns the manifest when it is valid": true,
+        "PrepareSnapshot reuses the installed snapshot instead of deleting it": true,
+        "PrepareSnapshot leaves an incomplete installed snapshot in place": true,
+        "DownloadAsset times out when the body stalls after the headers": true,
+        "PrepareSnapshot returns an error result when the download body stalls": true
+      }
+    },
+    "tests/score-studio-desktop-workspace.test.mjs": {
+      "category": "tooling",
+      "$note": "workspace seed, merge and copy-to-repo rules",
+      "on": true,
+      "tests": {
+        "MergeSnapshot: ${testCase.name}": true,
+        "MergeSnapshot never touches ignored prefixes": true,
+        "MergeSnapshot skips paths that climb out of the workspace": true,
+        "IsSafePath rejects backslashes, absolute paths, empty segments and ..": true,
+        "MergeSnapshot: a failure mid-merge restores the workspace byte for byte": true,
+        "MergeSnapshot: a folder where a file must go aborts before anything changes": true,
+        "MergeSnapshot: a folder of your files at a file path aborts before any change": true,
+        "MergeSnapshot: an unedited file the update turns into a folder is replaced": true,
+        "MergeSnapshot: a folder the update turns into a file is replaced": true,
+        "MergeSnapshot: a nested folder the update turns into a file is replaced": true,
+        "MergeSnapshot: a failed nested folder-to-file update restores the old tree": true,
+        "MergeSnapshot: a case-only rename keeps the file under its new name": true,
+        "MergeSnapshot: an edited file the update turns into a folder still aborts": true,
+        "MergeSnapshot: a successful merge leaves no backup folder": true,
+        "SeedWorkspace copies every listed file": true,
+        "CopyEditsToRepo: ${testCase.name}": true,
+        "ChangedFiles lists new workspace files beside edited base files": true,
+        "ChangedFiles skips ignored prefixes and missing files": true,
+        "IsRepoFolder: ${testCase.name}": true
+      }
+    },
     "tests/score-studio-editor-dock.test.mjs": {
       "category": "tooling",
       "$note": "",
