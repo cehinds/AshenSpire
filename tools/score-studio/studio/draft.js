@@ -41,6 +41,12 @@ function draftRecord()
     };
 }
 
+/** The workspace as the draft stores it; a project keeps this as its snapshot. */
+export function DraftSnapshot()
+{
+    return draftRecord();
+}
+
 // A clean studio with nothing unsaved in the save files keeps no draft.
 function writeOrClearDraft()
 {

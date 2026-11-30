@@ -1,0 +1,15 @@
+{
+  "$note": "Ids, classes, tags and timings for the project dialogs and label (projects/projectUi.js). Words live in studioText/projects.json.",
+  "ids": {
+    "label": "studio-project-name",
+    "exportToGameItem": "menu-project-export-game"
+  },
+  "fields": {
+    "name": "name",
+    "template": "template"
+  },
+  "dataKey": "projectId",
+  "importAccept": ".json,application/json",
+  "refreshDelayMs": 250,
+  "hiddenClass": "hidden"
+}

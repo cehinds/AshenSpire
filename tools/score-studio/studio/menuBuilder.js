@@ -96,6 +96,9 @@ const MenuActions = Object.freeze({
         SaveStudioFiles();
     },
     selection: entry => StudioUi.cardSelectionUi?.[entry.method](),
+    studioUi: entry => StudioUi[entry.ui]?.[entry.method](),
+    // The earlier name, kept so entries written for it still run.
+    projectUi: entry => StudioUi.projectUi?.[entry.method](),
     clickEach: entry =>
     {
         for (const id of entry.clickIds)
@@ -203,6 +206,14 @@ function moveLabelIntoMenu(panel, entry)
     });
 }
 
+function addSeparator(panel)
+{
+    const rule = document.createElement(ElementTag.div);
+    rule.className = menuTable.separator.className;
+    rule.setAttribute(MenuMarkup.roleAttribute, menuTable.separator.role);
+    panel.append(rule);
+}
+
 function addGroupLabel(panel, entry)
 {
     const heading = document.createElement(ElementTag.div);
@@ -246,6 +257,7 @@ const EntryBuilders = Object.freeze({
     move: moveIntoMenu,
     moveLabel: moveLabelIntoMenu,
     group: addGroupLabel,
+    separator: addSeparator,
     submenu: moveSubmenu,
     link: addLink,
 });
@@ -271,12 +283,28 @@ function buildMenu(menu)
     }
 }
 
-/** File > Save and Ctrl+S. When the Save lands, the templates it sent become the saved copy. */
-export function SaveStudioFiles()
+/** Writes the game's Studio files. When the Save lands, the templates it sent become saved. */
+export function SaveGameFiles()
 {
     const sentTemplates = StudioUi.cardTemplatesUi?.workingCopy();
     const saving = StudioUi.studioSaveUi?.save();
-    return saving?.then(outcome => markTemplatesSaved(outcome, sentTemplates));
+    return saving?.then(outcome =>
+    {
+        markTemplatesSaved(outcome, sentTemplates);
+        return outcome;
+    });
+}
+
+/** File > Save and Ctrl+S: the open project's Save; refused until the project has opened. */
+export function SaveStudioFiles()
+{
+    const session = StudioUi.projectSession;
+    if (!session)
+    {
+        Toast(StudioText(menuTable.notReadyTextKey));
+        return null;
+    }
+    return session.Save();
 }
 
 /** Fills the menu bar, then the gallery controls, then hides the old toolbar the menus replace. */

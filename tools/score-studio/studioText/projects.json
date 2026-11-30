@@ -1,0 +1,92 @@
+{
+  "$note": "projects/*.js: the File menu entries, the New and Load project dialogs, the unsaved-changes dialog, the project label and the project errors.",
+  "menu": {
+    "$note": "File menu entries for projects.",
+    "newProject": "New project…",
+    "loadProject": "Open project…",
+    "exportProject": "Export project",
+    "exportToGame": "Export to game…",
+    "saveProject": "Save project (Ctrl+S)",
+    "saveProjectAs": "Save project as…"
+  },
+  "label": {
+    "$note": "The project name in the title bar and its hover.",
+    "text": "Project: {name}",
+    "unsavedMark": "*",
+    "saved": "{name}: no unsaved changes.",
+    "unsaved": "{name}: unsaved changes. File > Save writes this project.",
+    "gameNote": "File > Save on this project also saves the game's Studio files (written on a local server, downloaded online).",
+    "otherNote": "File > Save keeps the game's files untouched; Export project to the game files writes them."
+  },
+  "newDialog": {
+    "$note": "The New project dialog.",
+    "heading": "New project",
+    "nameLabel": "Name",
+    "namePlaceholder": "My project",
+    "templateLegend": "Start from",
+    "templateEmpty": "Empty (no cards, no decks)",
+    "templateGame": "Game content (every card as shipped)",
+    "create": "Create",
+    "cancel": "Cancel"
+  },
+  "loadDialog": {
+    "$note": "The Load project dialog and its rows.",
+    "heading": "Open project",
+    "importButton": "Import project file…",
+    "empty": "No projects yet.",
+    "current": "current",
+    "close": "Close",
+    "rowTitle": "{edited} edited cards, {removed} removed, {decks} decks. {saved}",
+    "savedAt": "Saved {time}.",
+    "neverSaved": "Not saved yet."
+  },
+  "unsavedDialog": {
+    "$note": "The dialog that asks before a switch drops unsaved changes.",
+    "heading": "Unsaved changes in {name}",
+    "note": "Switching replaces this workspace.",
+    "saveAndSwitch": "Save and switch",
+    "discardAndSwitch": "Discard and switch",
+    "cancel": "Cancel"
+  },
+  "toast": {
+    "$note": "Toasts after a project save, export, import or failure.",
+    "saved": "Saved project {name}.",
+    "exported": "Exported project {name}.",
+    "exportedToGame": "Exported project {name} to the game files.",
+    "importFailed": "Could not import the project: {message}",
+    "storageFailed": "Project storage failed: {message}",
+    "switchFailed": "Could not open the project: {message}",
+    "saveFailed": "Project not saved; staying in {name}.",
+    "notReady": "Projects are still loading. Try Save again in a moment."
+  },
+  "error": {
+    "$note": "Why a project file or store call is refused.",
+    "notObject": "The file is not a Studio project.",
+    "wrongKind": "The file is not a Studio project file.",
+    "newerVersion": "The project was saved by a newer Studio (format {version}).",
+    "badId": "A project id is lowercase letters, digits and dashes.",
+    "badSnapshot": "The project's workspace is missing or damaged.",
+    "tooLarge": "The project is too large to store.",
+    "notFound": "No project named {id}.",
+    "readOnly": "Projects can only be written by a local server started with --editor-write.",
+    "httpStatus": "The project server answered {status}.",
+    "memoryOnly": "Project storage is unavailable in this browser, so switching projects would lose this workspace. Export your project to keep it."
+  },
+  "recovered": {
+    "$note": "The project made from the workspace when the open project could not be read.",
+    "name": "Recovered project",
+    "heading": "A project could not be opened",
+    "message": "Project {id} could not be read. Your workspace was kept as {name}."
+  },
+  "noticeDialog": {
+    "$note": "The notice dialog that tells the owner about a failure.",
+    "heading": "Project",
+    "ok": "OK"
+  },
+  "saveAsDialog": {
+    "$note": "The Save project as dialog; the name starts as the open project's name with copyName.",
+    "heading": "Save project as",
+    "copyName": "{name} copy",
+    "save": "Save"
+  }
+}
