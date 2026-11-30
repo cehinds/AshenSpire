@@ -27,7 +27,7 @@ import { combatActionIdentity } from '../models/CombatActionIdentityModel.js';
 import { combatStatusPresentationRegistries } from '../models/CombatStatusPresentationModel.js';
 import { combatProfileFor } from '../../model/combatCardProfile.js';
 import { chooseReaction, chooseCardPlay, AUTOMATION_DEFAULTS, reactionAnswer, resolveCombatAutomation, recordManualReaction, manualReactionPicks } from '../../model/autoCombatPolicy.js';
-import { targetHudMatchup, TARGET_HUD_AURA } from '../models/TargetHudModel.js';
+import { targetHudMatchup, TARGET_HUD_AURA, IntentReadable } from '../models/TargetHudModel.js';
 import { TriangleHudMatchup } from '../models/TriangleMatchupModel.js';
 import { mountCombatTargetHud } from '../components/combatTargetHud.js';
 import { IsCurrentCombatMount, ObserveCombatMount } from '../components/combatMount.js';
@@ -1477,7 +1477,10 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
         ? { hidden: true, label: t('gameProfile.combat.unreadIntent') }
         : disp?.ents[entity.id]?.intentPreview || projectCombatIntent(combat, entity.id) : null;
       const matchupActive = role === 'enemy' && !!activeDef;
-      const triangleMatchup = matchupActive ? TriangleHudMatchup(combat, activeDef, entity) : null;
+      // A hidden or unread intent keeps the aura neutral, so card picks cannot reveal its stance.
+      const triangleMatchup = matchupActive && IntentReadable(intent)
+        ? TriangleHudMatchup(combat, activeDef, entity)
+        : null;
       const stancesModule = gameModule(run, 'stances');
       const matchup = triangleMatchup?.matchup
         ?? (matchupActive ? targetHudMatchup(action, intent, stancesModule) : 'neutral');

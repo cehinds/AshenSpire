@@ -5,13 +5,13 @@
       "action": "defense",
       "label": "Defend",
       "tag": "counter",
-      "subtype": "Defend · Counter"
+      "subtype": "Defend \u00b7 Counter"
     },
     "core.sweep": {
       "action": "attack",
       "label": "Attack",
       "tag": "sweep",
-      "subtype": "Attack · Sweep"
+      "subtype": "Attack \u00b7 Sweep"
     },
     "warcry": {
       "action": "skill",
@@ -69,7 +69,34 @@
       "defense",
       "counter"
     ],
-    "words": "Defend · Counter",
+    "words": "Defend \u00b7 Counter",
     "benefit": "counter"
+  },
+  "intentReadable": {
+    "$note": "A hidden or unread intent shows no matchup aura, so card picks cannot reveal the stance.",
+    "cases": [
+      {
+        "intent": {
+          "hidden": true
+        },
+        "readable": false
+      },
+      {
+        "intent": {
+          "revealed": false
+        },
+        "readable": false
+      },
+      {
+        "intent": null,
+        "readable": false
+      },
+      {
+        "intent": {
+          "stance": "attack"
+        },
+        "readable": true
+      }
+    ]
   }
 }

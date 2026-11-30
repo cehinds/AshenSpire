@@ -1,5 +1,6 @@
 // The stance UI under Core's stance triangle (docs/design/SIMPLE-COMBAT-PLAN.md, New stance rules):
 // card faces and enemy intents name the triangle stance and keep the old maneuver as a tag mark.
+import { IntentReadable } from '../src/ui/models/TargetHudModel.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -150,4 +151,13 @@ test('maneuvers: a spell attack intent keeps its old word', () =>
   const shown = combatIntentPresentation(spellIntent(MANEUVERS), MANEUVERS);
   assert.equal(shown.title, CASES.spellIntent.maneuversTitle);
   assert.equal(shown.parts[0].icon, CASES.spellIntent.maneuversIcon);
+});
+
+test('triangle aura: an unread intent never shows a matchup', () =>
+{
+  const probe = CASES.intentReadable;
+  for (const row of probe.cases)
+  {
+    assert.equal(IntentReadable(row.intent), row.readable, probe.$note);
+  }
 });
