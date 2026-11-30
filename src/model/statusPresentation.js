@@ -48,8 +48,11 @@ function present(ctx, id, definition, holder) {
       resolved = { ...resolved, tooltip: text, description: text };
     }
     else if (id === 'evade') {
-      // Owner, 2026-11-14: with no hit roll a stack of Evade cancels the next attack, whatever the Evasion numbers say.
-      const fixed = FixCoreHitRollOff(fixCoreRules(ctx, holder)) ? 'The next attack against you misses.' : `Each stack adds ${mechanics.accuracy.evadePerStack} Evasion. Only attacks roll.`;
+      // With no hit roll a stack of Evade cancels the next attack, whatever Evasion says.
+      const template = FixCoreHitRollOff(fixCoreRules(ctx, holder))
+        ? mechanics.accuracy.evadeIdleTooltip
+        : mechanics.accuracy.evadeTooltip;
+      const fixed = FillTemplate(template, { evadePerStack: mechanics.accuracy.evadePerStack });
       const loss = fixCoreRules(ctx, holder).statuses.decayAmount;
       const lossText = FillTemplate(mechanics.accuracy.evadeLossTooltip, { decayAmount: loss });
       const text = `${fixed} ${lossText}`;
@@ -132,6 +135,8 @@ function presentationKey(ctx, id, definition, holder) {
           ? [
             mechanics.accuracy.evadePerStack,
             mechanics.accuracy.evadeLossTooltip,
+            mechanics.accuracy.evadeTooltip,
+            mechanics.accuracy.evadeIdleTooltip,
           ]
           : null
       : null;

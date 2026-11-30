@@ -12,7 +12,9 @@
         "precisionStackValue",
         "precisionTooltip",
         "precisionIdleTooltip",
-        "evadeLossTooltip"
+        "evadeLossTooltip",
+        "evadeTooltip",
+        "evadeIdleTooltip"
       ],
       "properties": {
         "evasionBase": { "type": "number" },
@@ -29,6 +31,14 @@
         "evadeLossTooltip": {
           "type": "string",
           "pattern": "^(?:[^{}]|\\{decayAmount\\})*$"
+        },
+        "evadeTooltip": {
+          "type": "string",
+          "pattern": "^(?:[^{}]|\\{evadePerStack\\})*$"
+        },
+        "evadeIdleTooltip": {
+          "type": "string",
+          "pattern": "^[^{}]*$"
         }
       }
     },
