@@ -5,6 +5,7 @@
 // by the UI layer (e.g. when the player uploads a custom scoring.json in Settings).
 
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
+import { WithScoringLayers } from './scoringLayers.js';
 
 export const CUSTOM_SCORING_STORAGE_KEY = 'ashenspire:customScoring';
 
@@ -158,9 +159,10 @@ export function ValidateScoringConfig(obj) {
   return errors;
 }
 
-/** Return the active scoring table (custom override if active, else shipped scoring). */
-export function GetActiveScoring() {
-  return activeOverride || shippedScoring;
+/** Return the active scoring table (custom override if active, else shipped), with its off layers applied. */
+export function GetActiveScoring()
+{
+  return WithScoringLayers(activeOverride || shippedScoring);
 }
 
 /** Whether a custom scoring configuration is currently active. */
