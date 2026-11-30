@@ -1,7 +1,11 @@
-// The triangle's Block winner (stances.triangle.blockBonus): a defend card's Block takes
-// winnerMultiplier when the stance it beats is coming. Pure; previews read it too.
+// The triangle's Block outcome (stances.triangle.blockBonus): a defend card's Block takes its
+// matchup bonus when the stance it beats is coming, or its penalty. Pure; previews read it too.
 import { configuredStance } from '../model/profileStance.js';
-import { TriangleRules, TriangleBeats } from '../model/stanceTriangle.js';
+import {
+  TriangleRules,
+  TriangleActionEffect,
+  IsNoEffect,
+} from '../model/stanceTriangle.js';
 
 const ANY_ENEMY_INTENT = 'anyEnemyIntent';
 const PLAYER_KIND = 'player';
@@ -30,22 +34,38 @@ function opposingStances(ctx, entity)
     : playerStances(ctx);
 }
 
-/** The multiplier on the Block `card` gives `entity`: winnerMultiplier when it wins, else 1. */
-export function TriangleBlockMultiplier(ctx, entity, card)
+/**
+ * The matchup's effect on the Block `card` gives `entity`: the bonus when its stance beats a
+ * stance it meets, else the penalty when one beats it, else none. Only blockBonus.stances count.
+ */
+export function TriangleBlockEffect(ctx, entity, card)
 {
   const triangle = TriangleRules(ctx);
   const bonus = triangle?.blockBonus;
   if (!card || bonus?.mode !== ANY_ENEMY_INTENT)
   {
-    return 1;
+    return null;
   }
   const stance = configuredStance(card, ctx);
   if (!bonus.stances?.includes(stance))
   {
-    return 1;
+    return null;
   }
-  const wins = opposingStances(ctx, entity).some(other => TriangleBeats(triangle, stance, other));
-  return wins
-    ? triangle.winnerMultiplier
-    : 1;
+  const effects = opposingStances(ctx, entity)
+    .map(other => TriangleActionEffect(triangle, stance, other))
+    .filter(effect => !IsNoEffect(effect));
+  const winning = effects.find(effect => effect.multiplier > 1 || effect.flat > 0);
+  return winning || effects[0] || null;
+}
+
+/** The multiplier on the Block `card` gives `entity` from its matchup, else 1. */
+export function TriangleBlockMultiplier(ctx, entity, card)
+{
+  return TriangleBlockEffect(ctx, entity, card)?.multiplier ?? 1;
+}
+
+/** The flat Block the matchup adds to (or takes from) what `card` gives `entity`, else 0. */
+export function TriangleBlockFlat(ctx, entity, card)
+{
+  return TriangleBlockEffect(ctx, entity, card)?.flat || 0;
 }

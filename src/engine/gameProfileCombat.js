@@ -57,7 +57,7 @@ import {
     StanceTag,
 } from '../model/profileStance.js';
 import { stanceMitigation } from './stanceMitigation.js';
-import { TriangleRules } from '../model/stanceTriangle.js';
+import { TriangleRules, TriangleActionEffect } from '../model/stanceTriangle.js';
 import { rememberCombatStance, defensiveCombatStance } from './concurrentStances.js';
 import { proposalHitPlan, proposalTargetPlan } from './proposalStatusRuntime.js';
 import { hitWeaknessTriggers, matchingHitWeaknesses, weaknessLabel } from './weaknesses.js';
@@ -1237,10 +1237,16 @@ function profileDamageReceiptCore(
             ? smashRule.defendDamageMultiplier ?? smashRule.damageMultiplier
             : smashRule.damageMultiplier)
         : 1;
+    // Under the triangle the pair's outcome (bonus to the winner, penalty to the loser) shapes the hit.
+    const hitEffect = triangle && !flatReturn
+        ? TriangleActionEffect(triangle, attacking, defending)
+        : null;
     const winnerMultiplier = triangle
-        ? triangle.winnerMultiplier
+        ? hitEffect?.multiplier
         : stances?.advantageMultiplier;
-    const winnerApplies = advantage && !flatReturn;
+    const winnerApplies = triangle
+        ? !!hitEffect
+        : advantage && !flatReturn;
     const matchupMultiplier = smashRule
         ? smashMultiplier
         : winnerApplies
@@ -1270,6 +1276,16 @@ function profileDamageReceiptCore(
             'stance',
             advantageMultiplier,
         );
+    if (hitEffect?.flat)
+    {
+        amount = transition(
+            'stance-matchup-flat',
+            'Stance matchup',
+            amount,
+            Math.max(0, amount + hitEffect.flat),
+            'stance',
+        );
+    }
     // Owner, 2026-11-03: the number shown ahead of a hit is the raw hit, changed only by stances and statuses (attacker Strength/Weak, defender
     // Vulnerable, stance matchups) and damage-type weakness/resistance, never by what the defender does about it (defensive stance, Reflect, Block,
     // Poise, Ward, Barrier, Counter, Evade, AC, an ally's Guard interception, owner 2026-11-04). Display only: `amount`/`hpLoss` below still drive resolution unchanged.
@@ -1569,6 +1585,7 @@ function profileDamageReceiptCore(
         [Boolean(broken), 'broken', broken],
         [flatBlockBroken > 0, 'blockBrokenFlat', flatBlockBroken],
         [Boolean(smashRule), 'smashVsDefensive', { poiseDamage: poiseDrain }],
+        [Boolean(hitEffect?.stacks), 'matchupStacks', hitEffect?.stacks],
     ]);
 }
 export function profileCardCosts(ctx, def)

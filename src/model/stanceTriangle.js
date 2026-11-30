@@ -3,6 +3,21 @@
 import { TriangleRules } from './simpleCombatFlags.js';
 
 const BY_EFFECT = 'byEffect';
+// An outcomes key names the winner, then the loser: "attack>smash".
+const PAIR_SEPARATOR = '>';
+const EFFECT_MULTIPLIER = 'multiplier';
+const EFFECT_FLAT = 'flat';
+const EFFECT_STACKS = 'stacks';
+const BONUS_SIDE = 'bonus';
+const PENALTY_SIDE = 'penalty';
+const TYPE_SUFFIX = 'Type';
+const AMOUNT_SUFFIX = 'Amount';
+const STATUS_SUFFIX = 'Status';
+const NO_EFFECT = Object.freeze({
+  multiplier: 1,
+  flat: 0,
+  stacks: null,
+});
 
 export { TriangleRules };
 
@@ -165,4 +180,102 @@ export function TriangleTagDisplay(subject, tag)
     return null;
   }
   return lookOf(TriangleRules(subject), tag, 'tagIcons', 'tagLabels');
+}
+
+function pairKey(winner, loser)
+{
+  return `${winner}${PAIR_SEPARATOR}${loser}`;
+}
+
+// Every edge in `beats` gives the winner winnerMultiplier unless outcomes names its own bonus.
+function defaultBonus(rules)
+{
+  return {
+    type: EFFECT_MULTIPLIER,
+    amount: rules.winnerMultiplier,
+  };
+}
+
+// One side of a pair's outcome from the flat outcomes maps (bonusType, bonusAmount, bonusStatus;
+// the same for penalty), or null when that side names nothing.
+function outcomeSide(outcomes, side, key)
+{
+  const type = outcomes?.[`${side}${TYPE_SUFFIX}`]?.[key];
+  const amount = outcomes?.[`${side}${AMOUNT_SUFFIX}`]?.[key];
+  const status = outcomes?.[`${side}${STATUS_SUFFIX}`]?.[key];
+  if (type == null && amount == null && status == null)
+  {
+    return null;
+  }
+  return {
+    type: type || EFFECT_MULTIPLIER,
+    amount,
+    status,
+  };
+}
+
+/**
+ * What happens when `winner` beats `loser` (triangle.outcomes, keyed "winner>loser"): the
+ * winner's bonus (default winnerMultiplier) and the loser's optional penalty. Null when
+ * `winner` does not beat `loser`.
+ */
+export function TriangleOutcome(rules, winner, loser)
+{
+  if (!TriangleBeats(rules, winner, loser))
+  {
+    return null;
+  }
+  const key = pairKey(winner, loser);
+  const bonus = outcomeSide(rules.outcomes, BONUS_SIDE, key);
+  return {
+    bonus: {
+      ...defaultBonus(rules),
+      ...withoutBlanks(bonus),
+    },
+    penalty: outcomeSide(rules.outcomes, PENALTY_SIDE, key),
+  };
+}
+
+function withoutBlanks(row)
+{
+  return Object.fromEntries(Object.entries(row || {}).filter(([, value]) => value != null));
+}
+
+// One outcome row as the three ways it can change an action.
+function effectOf(row)
+{
+  if (!row)
+  {
+    return NO_EFFECT;
+  }
+  if (row.type === EFFECT_FLAT)
+  {
+    return { ...NO_EFFECT, flat: row.amount };
+  }
+  if (row.type === EFFECT_STACKS)
+  {
+    return { ...NO_EFFECT, stacks: { status: row.status, amount: row.amount } };
+  }
+  return { ...NO_EFFECT, multiplier: row.amount };
+}
+
+/**
+ * The matchup's effect on an action of stance `acting` against `opposing`: the winner's bonus,
+ * or the loser's penalty, or nothing. Stacks go to the actor in both cases.
+ */
+export function TriangleActionEffect(rules, acting, opposing)
+{
+  const won = TriangleOutcome(rules, acting, opposing);
+  if (won)
+  {
+    return effectOf(won.bonus);
+  }
+  const lost = TriangleOutcome(rules, opposing, acting);
+  return effectOf(lost?.penalty);
+}
+
+/** Whether an action effect changes nothing. */
+export function IsNoEffect(effect)
+{
+  return !effect || effect.multiplier === 1 && !effect.flat && !effect.stacks;
 }

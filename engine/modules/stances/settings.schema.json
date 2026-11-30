@@ -319,6 +319,63 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "outcomes": {
+          "type": "object",
+          "description": "Per-pair outcomes keyed \"winner>loser\". bonus* is what the winner gets (default: multiplier winnerMultiplier); penalty* is what the loser gets. Type multiplier or flat changes the action's damage or Block; stacks gives Amount stacks of Status to the actor.",
+          "properties": {
+            "bonusType": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "multiplier",
+                  "flat",
+                  "stacks"
+                ]
+              }
+            },
+            "bonusAmount": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "bonusStatus": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "penaltyType": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "multiplier",
+                  "flat",
+                  "stacks"
+                ]
+              }
+            },
+            "penaltyAmount": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "penaltyStatus": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "additionalProperties": false
         }
       },
       "required": [
