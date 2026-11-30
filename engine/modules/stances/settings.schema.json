@@ -453,6 +453,43 @@
             }
           },
           "additionalProperties": false
+        },
+        "reads": {
+          "type": "object",
+          "description": "Presentation only: read family (attacking, defending, casting, preparing) to the triangle stance whose word it shows. A family left out keeps its old word.",
+          "propertyNames": {
+            "enum": [
+              "attacking",
+              "defending",
+              "casting",
+              "preparing"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "predictionStances": {
+          "type": "object",
+          "description": "Presentation only: prediction category to the stance (and optional tag) it stands for.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "stance": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tag": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "stance"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [

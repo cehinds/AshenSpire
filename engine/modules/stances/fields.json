@@ -354,6 +354,51 @@
       },
       "allowEmpty": true,
       "hint": "Triangle only. The stance a defensive family card plays. Blank removes the key."
+    },
+    {
+      "path": "triangle.reads",
+      "label": "Reads",
+      "type": "map",
+      "valueType": "select",
+      "from": {
+        "any": [
+          {
+            "entry": "triangle.include"
+          },
+          {
+            "file": "engine/modules/stances/defaults.json",
+            "path": "triangle.include"
+          }
+        ]
+      },
+      "keySuggest": {
+        "options": [
+          "attacking",
+          "defending",
+          "casting",
+          "preparing"
+        ]
+      },
+      "hint": "Presentation only. The stance whose word each read family shows. A family left out keeps its old word.",
+      "$note": "reads: read family to triangle stance id."
+    },
+    {
+      "path": "triangle.predictionStances",
+      "label": "Prediction stances",
+      "type": "map",
+      "valueType": "json",
+      "keySuggest": {
+        "options": [
+          "Attack",
+          "Ranged",
+          "Sweep",
+          "Smash",
+          "Defend",
+          "Counter"
+        ]
+      },
+      "hint": "Presentation only. Each prediction category to { \"stance\": id, \"tag\": optional tag id }. Spell, Casting and Preparing stay out.",
+      "$note": "predictionStances: category to { stance, tag }; stance ids and tags must be in triangle.stances."
     }
   ],
   "stanceEntry": {
