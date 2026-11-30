@@ -54,7 +54,11 @@ import { SaveFixtureBytes } from './helpers/saveFixtures.mjs';
 
 // The schema-23 capture was frozen before the rename; the fixture is never edited.
 // Status rows added since that capture are backfilled exactly as the load door does.
-const frozenBeforeRename = () => backfillCombatStatusRuleRows(JSON.parse(SaveFixtureBytes('23'))).combatExpansionRules;
+const frozenBeforeRename = () =>
+{
+  const savedRun = JSON.parse(SaveFixtureBytes('23'));
+  return backfillCombatStatusRuleRows(savedRun).combatExpansionRules;
+};
 
 test('a run frozen with contact/near/far rules loads, validates and normalizes to the current tables', () => {
   const old = frozenBeforeRename();
