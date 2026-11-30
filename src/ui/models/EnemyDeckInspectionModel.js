@@ -29,7 +29,15 @@ export function enemyDeckInspection(combat, enemy, moves, preview) {
     const state = [active && 'Current action', last && 'Last played', move.locked && 'Locked'].filter(Boolean).join(' · ');
     const baseSp = StaminaCostOf(card, CardChargeRules(combat.registries)) || 0;
     return { ...move, id: cardId, cardId, copies: count, name: card.name, active, last,
-      meta: [state || t('settings.group.Deck'), count > 1 ? `${count} copies` : '', `Action cost: ${cost} Stamina`, `Card base: ${baseSp} Stamina + ${card.manaCost || 0} Mana`, move.meta].filter(Boolean).join(' · '),
+      meta: [
+        state || t('settings.group.Deck'),
+        count > 1
+          ? t('enemyDeck.copies', { count })
+          : '',
+        t('enemyDeck.actionCost', { cost }),
+        t('enemyDeck.cardBase', { stamina: baseSp, mana: card.manaCost || 0 }),
+        move.meta,
+      ].filter(Boolean).join(' · '),
       // Execution uses the shared runtime move projection, whose formulas and
       // tier scaling may differ from the printed base card definition.
       detail: move.detail };
