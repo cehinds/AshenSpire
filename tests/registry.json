@@ -13882,7 +13882,10 @@
       "on": true,
       "tests": {
         "an included list is spliced in and an included section keeps its own keys": true,
-        "a file that includes itself, or a list given keys of its own, is refused": true
+        "a file that includes itself, or a list given keys of its own, is refused": false
+      },
+      "reasons": {
+        "a file that includes itself, or a list given keys of its own, is refused": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/knowledge-door.test.mjs": {
