@@ -63,6 +63,7 @@ import { balanceProgressionRelics } from './generated/balanceProgressionRelics.j
 import { balanceCore } from './generated/balanceCore.js';
 import { balanceBlockBreakFace } from './generated/balanceBlockBreakFace.js';
 import { balanceStanceDefense } from './generated/balanceStanceDefense.js';
+import { balanceCounterReturn } from './generated/balanceCounterReturn.js';
 
 // The symbol key a sentence about a number sits under: `Object.keys`, JSON and structuredClone skip it,
 // so the engine still reads plain numbers. `Symbol.for`, so a second copy of this module shares it.
@@ -308,4 +309,5 @@ export const balance = {
   progressionFeats: balanceProgressionFeats,
   blockBreakFace: balanceBlockBreakFace,
   stanceDefense: balanceStanceDefense,
+  counterReturn: balanceCounterReturn,
 };

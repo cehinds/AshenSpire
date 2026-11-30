@@ -280,5 +280,5 @@ test('poiseBreak: an enemy\'s Poise breaking buzzes once per beat; a player\'s d
 test('victory: the win screen buzzes once; the defeat screen does not', async () => {
   const src_ = src('src/ui/screens/gameover.js');
   assert.equal([...src_.matchAll(/haptic\.play\('victory'\)/g)].length, 1, 'one victory haptic site');
-  assert.match(src_, /if \(victory\) haptic\.play\('victory'\)/, 'only on a win');
+  assert.match(src_, /if \(victory\)\s*\{?\s*haptic\.play\('victory'\)/, 'only on a win');
 });
