@@ -113,8 +113,9 @@ function IsNotNewer(installed, manifest, channel)
     {
         return false;
     }
+    // An equal version can be a newer commit (dev builds share a stamp), so the commit decides.
     const order = CompareVersions(manifest.version, installed.version);
-    return order !== null && order <= 0;
+    return order !== null && order < 0;
 }
 
 function CompareManifest(options)

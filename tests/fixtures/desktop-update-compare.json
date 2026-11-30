@@ -59,10 +59,18 @@
       "expected": "current"
     },
     {
-      "name": "an equal version from another commit is not offered",
+      "name": "an equal version from another commit is offered",
       "installedVersion": "0.7.5.393",
       "manifestVersion": "0.7.5.393",
       "sameCommit": false,
+      "allowDowngrade": false,
+      "expected": "available"
+    },
+    {
+      "name": "an equal version from the same commit is current",
+      "installedVersion": "0.7.5.393",
+      "manifestVersion": "0.7.5.393",
+      "sameCommit": true,
       "allowDowngrade": false,
       "expected": "current"
     },
