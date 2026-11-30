@@ -108,7 +108,7 @@ export function IsSpellForCost(context, definition)
 export function SpellCostAdjust(context, definition, price)
 {
     const block = SpellCostRules(context);
-    // A card authored with manaAsWritten is charged its written price; the spell cost rules skip it.
+    // The spell cost rules skip a card authored with manaAsWritten.
     if (!block || definition?.manaAsWritten === true || !IsSpellForCost(context, definition))
     {
         return {
