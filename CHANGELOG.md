@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Old save samples in their own files** ([#3176](https://github.com/cehinds/AshenSpire/pull/3176), `0.7.5.333`). The test saves for each save version now sit in their own readable files, read through one helper, with a check that every byte is unchanged. Nothing changes in play.
+- **Old save samples in their own files** ([#3176](https://github.com/cehinds/AshenSpire/pull/3176), `0.7.5.335`). The test saves for each save version now sit in their own readable files, read through one helper, with a check that every byte is unchanged. Nothing changes in play.
+- **Control and build-up statuses get feature files** ([#3152](https://github.com/cehinds/AshenSpire/pull/3152), `0.7.5.335`). Shock, Chill, Freeze, Silenced, Knockback, Bleed, Frost, Insanity and their Resist statuses each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
 
 ## 2026-11-29
 
