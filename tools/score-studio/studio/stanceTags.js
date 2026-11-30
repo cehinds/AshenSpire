@@ -3,6 +3,9 @@
 import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import { studioRegistries } from './studioCore.js';
 import { StudioText } from '../studioText.js';
+import { balance } from '../../../src/content/balance.js';
+
+const CARD_TYPE_ROWS = balance.cardTypes.types;
 
 const STANCES_MODULE = 'stances';
 const TRIANGLE_KEY = 'triangle';
@@ -51,14 +54,28 @@ export function StanceTagEntries(list = ApprovedStanceList())
 /** The Card Types the picker shows: every kind, minus the stance kinds whose entry is off. */
 export function AvailableCardKinds(kinds, list = ApprovedStanceList())
 {
-    const stanceOfKind = editTable.stanceTags.kindStances;
+    const stanceOfKind = Object.fromEntries(CARD_TYPE_ROWS.map(row => [
+        row.id,
+        row.stance,
+    ]));
     const off = new Set(list.filter(isOff).map(entry => entry.id));
     return kinds.filter(kind => !off.has(stanceOfKind[kind]));
+}
+
+// The picker lists every configured Card Type, so a new row is a new choice.
+function fillCardKindOptions(select)
+{
+    if (select.options.length === CARD_TYPE_ROWS.length)
+    {
+        return;
+    }
+    select.replaceChildren(...CARD_TYPE_ROWS.map(row => new Option(row.name, row.id)));
 }
 
 /** Hides the Card Type options for stances the list turns off; the card's own type stays. */
 export function ApplyCardKindOptions(select, currentKind, list = ApprovedStanceList())
 {
+    fillCardKindOptions(select);
     const options = [...select.options];
     const shown = new Set(AvailableCardKinds(options.map(option => option.value), list));
     for (const option of options)

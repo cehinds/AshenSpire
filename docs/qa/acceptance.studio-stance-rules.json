@@ -254,6 +254,47 @@
         }
       ],
       "failure": []
+    },
+    {
+      "name": "card-type-and-rarity-lists",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Card Type lists Smash",
+          "selector": "#edit-type",
+          "includes": "Smash"
+        },
+        {
+          "kind": "text",
+          "label": "Rarity lists Starter and Special",
+          "selector": "#edit-rarity",
+          "matches": "Starter[sS]*Special"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
     }
   ]
 }

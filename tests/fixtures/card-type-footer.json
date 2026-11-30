@@ -1,0 +1,20 @@
+{
+  "$note": "A card's footer word comes from its stored Card Type, never from its maneuver tag.",
+  "cases": [
+    {
+      "name": "Attack type with the smash tag prints Attack",
+      "card": { "type": "attack", "cardType": "attack", "tags": ["maneuver:smash", "classification.attack"] },
+      "footer": "Attack"
+    },
+    {
+      "name": "Smash type prints Smash",
+      "card": { "type": "attack", "cardType": "smash", "tags": ["maneuver:smash", "classification.attack"] },
+      "footer": "Smash"
+    },
+    {
+      "name": "Counter type prints Counter",
+      "card": { "type": "skill", "cardType": "counter", "tags": ["maneuver:counter", "classification.skill"] },
+      "footer": "Counter"
+    }
+  ]
+}

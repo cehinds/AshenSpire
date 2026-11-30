@@ -401,13 +401,6 @@
   },
   "stanceTags": {
     "$note": "How the approved stance list reaches the card editor. tagPrefix: a card's stance is the tag with this prefix (the engine's maneuver tags). kindStances: a Card Type that plays a list entry, so turning the entry off hides the type.",
-    "tagPrefix": "maneuver:",
-    "kindStances": {
-      "attack": "attack",
-      "smash": "smash",
-      "defend": "defend",
-      "sweep": "sweep",
-      "counter": "counter"
-    }
+    "tagPrefix": "maneuver:"
   }
 }

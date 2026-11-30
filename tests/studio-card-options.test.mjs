@@ -30,3 +30,9 @@ test('the picker reads a smash card as Smash and an attack card as Attack', () =
     assert.equal(PickerKindOf(card), kind, kind);
   }
 });
+
+test('a stored Card Type wins over the maneuver tag', () =>
+{
+  const { card, kind } = fixture.storedKinds.attackWithSmashTag;
+  assert.equal(PickerKindOf(card), kind);
+});

@@ -937,6 +937,8 @@ export const SCHEMAS = Object.freeze({
     // Named modes the player picks when playing (model/cardChoices.js); an effect with `mode` plays only when its mode was picked.
     choiceModes: opt(arr(choiceModeSchema)),
     type: en(...CARD_TYPES),
+    // The Card Type picked in Studio (a row of balanceCardTypes); the footer word reads it.
+    cardType: opt(str),
     attack: opt(any),
     damageSchool: opt(en(...DAMAGE_SCHOOLS)),
     exposureBuildupPerHit: opt(int),

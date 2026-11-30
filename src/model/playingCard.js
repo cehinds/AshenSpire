@@ -1,4 +1,5 @@
 import { ApplyGearCardRules, GearAlwaysOn } from './gearEffects.js';
+import { balanceCardTypes } from '../content/generated/balanceCardTypes.js';
 import { CardChargeRules } from './chargedCost.js';
 import { t } from './strings.js';
 import { projectGameCard } from './gameProfile.js';
@@ -254,8 +255,21 @@ export function combatCardDamageLabel(def, preview = null, registries = null, in
     return resolve(ids).join('/');
 }
 
+// The footer word comes from the Card Type stored on the card (cardType, a row of
+// balanceCardTypes); a card without one keeps the word its tags read as.
+function storedFaceLabel(def)
+{
+    const row = balanceCardTypes.types.find(type => type.id === def.cardType);
+    return row?.faceLabel;
+}
+
 export function combatCardType(def)
 {
+    const stored = storedFaceLabel(def);
+    if (stored)
+    {
+        return stored;
+    }
     const classification = cardClassification(def);
     const type = (classification.stanceType !== 'prepare' && classification.stanceType)
         || (classification.cardCategory === 'curse' ? 'status' : classification.cardCategory);
