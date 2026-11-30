@@ -399,6 +399,7 @@ export class ContextMenu
         entry.type = BUTTON_TYPE;
         entry.setAttribute(Aria.role, Aria.menuItem);
         entry.textContent = item.label;
+        entry.dataset.itemId = item.id ?? '';
         entry.disabled = item.enabled === false;
         if (item.hint)
         {

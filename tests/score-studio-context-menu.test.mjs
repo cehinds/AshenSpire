@@ -253,3 +253,42 @@ test('the tile hover column holds equal-purpose buttons that reuse the strip act
     assert.ok(StudioText(button.titleKey, { name: 'Fixture' }), button.id);
   }
 });
+
+function pointerEvent(dom, type, extra)
+{
+  const event = new dom.Event(type, { cancelable: true, ...extra });
+  event.clientX = extra.clientX ?? 20;
+  event.clientY = extra.clientY ?? 20;
+  return event;
+}
+
+test('a touch long-press opens the menu; a mouse press, a move or an early lift does not', (context) =>
+  withKitDom(dom =>
+  {
+    context.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+    const spec = { items: [{ label: 'One', action: 'one' }] };
+    const harness = menuHarness(dom, () => spec);
+    const press = (pointerType, move) =>
+    {
+      harness.root.dispatchEvent(pointerEvent(dom, 'pointerdown', { pointerType }));
+      if (move)
+      {
+        harness.root.dispatchEvent(pointerEvent(dom, 'pointermove', { pointerType, clientX: 80 }));
+      }
+      context.mock.timers.tick(600);
+    };
+    press('mouse', false);
+    assert.equal(harness.menu.IsOpen, false);
+    press('touch', true);
+    assert.equal(harness.menu.IsOpen, false);
+    harness.root.dispatchEvent(pointerEvent(dom, 'pointerdown', { pointerType: 'touch' }));
+    context.mock.timers.tick(200);
+    harness.root.dispatchEvent(pointerEvent(dom, 'pointerup', { pointerType: 'touch' }));
+    context.mock.timers.tick(600);
+    assert.equal(harness.menu.IsOpen, false);
+    press('touch', false);
+    assert.equal(harness.menu.IsOpen, true);
+    const click = new dom.Event('click', { cancelable: true, bubbles: true });
+    harness.root.dispatchEvent(click);
+    assert.equal(click.defaultPrevented, true);
+  }));
