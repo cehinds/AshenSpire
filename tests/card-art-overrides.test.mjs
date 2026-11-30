@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { simpleCardArt, proceduralDefinitionArt } from '../src/ui/cardArtComposition.js';
+import { LayerStackOrder } from '../src/ui/cardArtOverrides.js';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/card-art-overrides.json', import.meta.url), 'utf8'));
 
@@ -103,4 +104,33 @@ test('a repeated layer id in the order never leaves a layer without a z-index', 
   }
   const zIndex = (id) => Number(spriteOf(art, id).css.zIndex);
   assert.ok(zIndex('object') < zIndex('foreground'));
+});
+
+const spritesOf = (card) => proceduralDefinitionArt(card).componentArt.sprites;
+
+test('a modifier card lists its own sprites as stackable layers', () =>
+{
+  const ids = LayerStackOrder(spritesOf(fixture.modifierCard));
+  assert.ok(ids.includes(fixture.modifierSprite));
+  assert.ok(ids.includes('object'));
+  assert.ok(!ids.includes('background'));
+});
+
+test('swapping and hiding a modifier sprite changes the rendered sprites', () =>
+{
+  const swapped = { ...fixture.modifierCard, art: { layers: { assets: { [fixture.modifierSprite]: fixture.modifierSwapAsset } } } };
+  const swappedSprite = spritesOf(swapped).find((sprite) => sprite.id === fixture.modifierSprite);
+  assert.equal(swappedSprite.assetId, fixture.modifierSwapAsset);
+  const hidden = { ...fixture.modifierCard, art: { layers: { hidden: [fixture.modifierSprite] } } };
+  assert.equal(spritesOf(hidden).some((sprite) => sprite.id === fixture.modifierSprite), false);
+  assert.equal(spritesOf(fixture.modifierCard).some((sprite) => sprite.id === fixture.modifierSprite), true);
+});
+
+test('restacking moves a modifier sprite above the object', () =>
+{
+  const ids = LayerStackOrder(spritesOf(fixture.modifierCard));
+  const order = [...ids.filter((id) => id !== fixture.modifierSprite), fixture.modifierSprite];
+  const sprites = spritesOf({ ...fixture.modifierCard, art: { layers: { order } } });
+  const z = (id) => Number(sprites.find((sprite) => sprite.id === id).css.zIndex);
+  assert.ok(z(fixture.modifierSprite) > z('object'));
 });

@@ -49,5 +49,28 @@
   "prefixedTagArt": {
     "keyword:exhaust": "O.object.4"
   },
-  "prefixedAsset": "O.object.4"
+  "prefixedAsset": "O.object.4",
+  "modifierCard": {
+    "id": "fixture.weakAttack",
+    "type": "attack",
+    "tags": [
+      "camp:physical",
+      "maneuver:attack"
+    ],
+    "effects": [
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 1
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "weak",
+        "stacks": 1
+      }
+    ]
+  },
+  "modifierSprite": "modifier-debuff-damage-aura",
+  "modifierSwapAsset": "O.effect.1"
 }

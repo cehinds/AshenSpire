@@ -81,12 +81,12 @@ function withAsset(sprite, assetId)
 export function LayerStackOrder(
     sprites,
     order = [],
-    layerIds = [],
+    layerIds = null,
 )
 {
     const stacked = sprites.filter((sprite) =>
     {
-        return sprite.id !== BACKGROUND_LAYER && layerIds.includes(sprite.id);
+        return sprite.id !== BACKGROUND_LAYER && (!layerIds || layerIds.includes(sprite.id));
     });
     const byZIndex = [...stacked].sort((first, second) =>
     {
@@ -165,7 +165,7 @@ export function applyCardArtOverrides(
         sprites = restacked(
             sprites,
             cardLayers.order,
-            Object.keys(config?.layers || {}),
+            null,
         );
     }
     const background = sprites.find((sprite) => sprite.id === BACKGROUND_LAYER);
