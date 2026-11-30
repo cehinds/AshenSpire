@@ -42,6 +42,8 @@ import {
     UpdateFilterCount,
     UpdateItemFilterCount,
 } from './filterPanel.js';
+import { DomEvent, KeyName } from './kit/dom.js';
+import { DomIds } from './kit/studioConfig.js';
 
 export const GallerySearchId = Object.freeze({
     [GalleryKind.Cards]: 'card-search',
@@ -60,7 +62,7 @@ const HIDDEN_CLASS = 'hidden';
 const REVEAL_SCROLL_OPTIONS = Object.freeze({ block: 'nearest' });
 const CARD_STAGE_SELECTOR = '.studio-card-stage';
 const CARD_META_SELECTOR = '.studio-card-meta';
-const CARDS_GRID_ID = 'cards-grid';
+const CARDS_GRID_ID = DomIds.cardsGrid;
 const NEW_CARD_BUTTON_ID = 'btn-new-card';
 const SHIFT_COUNT_BADGE_ID = 'shift-count-badge';
 const WEIGHTS_IMPACT_SUMMARY_ID = 'weights-impact-summary';
@@ -76,16 +78,13 @@ const DECK_MEMBERSHIP_CARDS = 'cards';
 const COLORLESS_CLASS = 'colorless';
 const LOADING_SHOT_LOADING = 'loading';
 const ACTIVE_CLASS = 'is-active';
-const INPUT_EVENT = 'input';
-const CHANGE_EVENT = 'change';
-const CLICK_EVENT = 'click';
 const VIEW_MODE_BUTTON_IDS = Object.freeze({
     grid: 'view-grid',
     single: 'view-single',
 });
 const SELECT_KEYS = new Set([
-    'Enter',
-    ' ',
+    KeyName.Enter,
+    KeyName.Space,
 ]);
 
 // Each gallery's ids in displayed order, as of its last render.
@@ -556,10 +555,10 @@ function showViewMode(mode)
 export function Wire()
 {
     const search = document.getElementById(GallerySearchId[GalleryKind.Cards]);
-    search.addEventListener(INPUT_EVENT, RenderCardsGrid);
+    search.addEventListener(DomEvent.Input, RenderCardsGrid);
     for (const id of GalleryFilters[GalleryKind.Cards].changeIds)
     {
-        document.getElementById(id).addEventListener(CHANGE_EVENT, () =>
+        document.getElementById(id).addEventListener(DomEvent.Change, () =>
         {
             UpdateFilterCount();
             RenderCardsGrid();
@@ -567,6 +566,7 @@ export function Wire()
     }
     for (const [mode, buttonId] of Object.entries(VIEW_MODE_BUTTON_IDS))
     {
-        document.getElementById(buttonId).addEventListener(CLICK_EVENT, () => showViewMode(mode));
+        const viewModeButton = document.getElementById(buttonId);
+        viewModeButton.addEventListener(DomEvent.Click, () => showViewMode(mode));
     }
 }

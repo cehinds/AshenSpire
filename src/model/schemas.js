@@ -544,7 +544,7 @@ export const REGISTRY_TYPES = Object.freeze([
   'attributes',
   'creationModes',
   'cards',
-  // HUD resource bars as data (content/resources.js). A registry, not a balance
+  // HUD resource bars as data (content/source/balanceHudBars.json). A registry, not a balance
   // sub-object, because a bar is an entry with an id — and because that is what
   // makes "add a row, a bar appears" the same act as adding any other content.
   'resources',
