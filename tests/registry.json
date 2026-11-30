@@ -11374,12 +11374,19 @@
       "$note": "Class-buff statuses live in content/source/features/classBuffs/.",
       "on": true,
       "tests": {
-        "the family holds exactly the class-buff members": true,
+        "the family holds exactly the class-buff members": false,
         "every member fills its status row with no token left": true,
-        "one value feeds both its hook and its tooltip": true,
-        "member rules read as plain sentences with no token or problem left": true,
-        "switching a member off removes its status, and the shipped members are on": true,
-        "Score Studio has a Mechanics section for the family folder": true
+        "one value feeds both its hook and its tooltip": false,
+        "member rules read as plain sentences with no token or problem left": false,
+        "switching a member off removes its status, and the shipped members are on": false,
+        "Score Studio has a Mechanics section for the family folder": false
+      },
+      "reasons": {
+        "the family holds exactly the class-buff members": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "one value feeds both its hook and its tooltip": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "member rules read as plain sentences with no token or problem left": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "switching a member off removes its status, and the shipped members are on": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "Score Studio has a Mechanics section for the family folder": "owner 2026-11-29: fine-grained tests off for now; smoke kept"
       }
     },
     "tests/feature-control.test.mjs": {
@@ -11435,23 +11442,38 @@
     },
     "tests/feature-modifiers.test.mjs": {
       "category": "general",
-      "$note": "The modifier statuses live in content/source/features/modifiers/; their old homes hold",
+      "$note": "The modifier statuses live in content/source/features/modifiers/.",
       "on": true,
       "tests": {
         "every modifier feature fills its status row with no token left": true,
-        "Vulnerable feeds its row, its Core override and the Core multiplier from one value": true,
-        "Weak feeds the Core attack rating multiplier": true,
-        "a value placeholder keeps the keys around it in order": true,
-        "a value placeholder naming a missing value is refused": true,
-        "a portable feature keeps its JSON runtime rules": true,
-        "modifier rules read as plain sentences with quantity words": true,
-        "Core wording comes from a coreStatus part, and only a feature with one is reworded": true,
-        "Core wording fills its multiplier and loss from the run rules": true,
-        "Core wording in a fight follows the coreStatus parts": true,
-        "Precision loses the stacks its own feature value names, and play takes that many": true,
-        "the fading modifiers lose the run decay amount, and Precision its own loss": true,
-        "Persistent stacks stay through the turn-start loss of any status": true,
-        "the lifecycle wording names the run decay amount for a shared-clock status": true
+        "Vulnerable feeds its row, its Core override and the Core multiplier from one value": false,
+        "Weak feeds the Core attack rating multiplier": false,
+        "a value placeholder keeps the keys around it in order": false,
+        "a value placeholder naming a missing value is refused": false,
+        "a portable feature keeps its JSON runtime rules": false,
+        "modifier rules read as plain sentences with quantity words": false,
+        "Core wording comes from a coreStatus part, and only a feature with one is reworded": false,
+        "Core wording fills its multiplier and loss from the run rules": false,
+        "Core wording in a fight follows the coreStatus parts": false,
+        "Precision loses the stacks its own feature value names, and play takes that many": false,
+        "the fading modifiers lose the run decay amount, and Precision its own loss": false,
+        "Persistent stacks stay through the turn-start loss of any status": false,
+        "the lifecycle wording names the run decay amount for a shared-clock status": false
+      },
+      "reasons": {
+        "Vulnerable feeds its row, its Core override and the Core multiplier from one value": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "Weak feeds the Core attack rating multiplier": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "a value placeholder keeps the keys around it in order": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "a value placeholder naming a missing value is refused": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "a portable feature keeps its JSON runtime rules": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "modifier rules read as plain sentences with quantity words": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "Core wording comes from a coreStatus part, and only a feature with one is reworded": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "Core wording fills its multiplier and loss from the run rules": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "Core wording in a fight follows the coreStatus parts": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "Precision loses the stacks its own feature value names, and play takes that many": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "the fading modifiers lose the run decay amount, and Precision its own loss": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "Persistent stacks stay through the turn-start loss of any status": "owner 2026-11-29: fine-grained tests off for now; smoke kept",
+        "the lifecycle wording names the run decay amount for a shared-clock status": "owner 2026-11-29: fine-grained tests off for now; smoke kept"
       }
     },
     "tests/feature-modules.test.mjs": {
@@ -16071,7 +16093,10 @@
         "a missing element is a broken check in either group": true,
         "count rejects non-numeric bounds": true,
         "sceneUrl: query targets index.html, a path is served as is": true,
-        "a fill reads its text from a textFile next to the spec": true
+        "a fill reads its text from a textFile next to the spec": true,
+        "a spec includes shared JSON files": true,
+        "a spec include cycle is refused and names the cycle": true,
+        "a spec include outside the repository is refused": true
       }
     },
     "tests/quest-dialogue.test.mjs": {
@@ -22208,23 +22233,6 @@
         "assets follow scene directory and embedded exports remain portable": true,
         "snapping uses grid, canvas and sibling anchors within tolerance": true
       }
-    }
-  },
-  "tests/feature-modifiers.test.mjs": {
-    "category": "general",
-    "$note": "The modifier statuses live in content/source/features/modifiers/; their old homes hold",
-    "on": true,
-    "tests": {
-      "every modifier feature fills its status row with no token left": true,
-      "Vulnerable feeds its row, its Core override and the Core multiplier from one value": true,
-      "Weak feeds the Core attack rating multiplier": true,
-      "a value placeholder keeps the keys around it in order": true,
-      "a value placeholder naming a missing value is refused": true,
-      "a portable feature keeps its JSON runtime rules": true,
-      "modifier rules read as plain sentences with quantity words": true,
-      "Core wording comes from a coreStatus part, and only a feature with one is reworded": true,
-      "a turn-start loss in the wording is the loss the rule takes": true,
-      "Core wording in a fight follows the coreStatus parts": true
     }
   }
 }
