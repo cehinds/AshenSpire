@@ -309,6 +309,12 @@
     "tools/score-studio/studio/weightStaging.js": {
       "max": 13
     },
+    "tools/score-studio/studio/weightUsage.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/weightUsageUi.js": {
+      "max": 37
+    },
     "tools/score-studio/studio/weightsPanel.js": {
       "max": 10
     },

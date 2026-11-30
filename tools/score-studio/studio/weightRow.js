@@ -21,6 +21,7 @@ import {
     WithScoring,
 } from './weightStaging.js';
 import { RowClassName, WeightRowHtml } from './weightRowHtml.js';
+import { DecorateUsage } from './weightUsageUi.js';
 import { StudioText } from '../studioText.js';
 
 // Which feature kind each weight group's rows are, for their descriptions.
@@ -566,6 +567,14 @@ export function BuildWeightRow(
     markRow(view);
     wireValueEdits(view);
     resetBtn.addEventListener(CLICK_EVENT, () => resetRow(view));
+    if (!compact)
+    {
+        DecorateUsage(
+            row,
+            group,
+            entry,
+        );
+    }
     if (info)
     {
         row.insertAdjacentHTML(INFO_POSITION, InfoLineHtml(info));

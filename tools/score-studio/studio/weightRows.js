@@ -11,6 +11,11 @@ import {
     TagRows,
     UpgradeTagRows,
 } from './tagWeightRows.js';
+import {
+    BuildUsageIndex,
+    IsRemovableGroup,
+    WeightUses,
+} from './weightUsage.js';
 import { StudioText } from '../studioText.js';
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
@@ -416,11 +421,36 @@ function weightGroup(key, entries)
     };
 }
 
+// Removable groups' rows learn whether any card or item uses them.
+function withUsage(groups)
+{
+    const index = BuildUsageIndex([
+        ...state.cards,
+        ...(state.items || []),
+    ]);
+    for (const group of groups)
+    {
+        if (!IsRemovableGroup(group.key))
+        {
+            continue;
+        }
+        for (const entry of group.entries)
+        {
+            entry.usage = WeightUses(
+                index,
+                group.key,
+                entry.id,
+            );
+        }
+    }
+    return groups;
+}
+
 // Every weight row, grouped, as state.scoring stands now (swap it with WithScoring).
 export function BuildWeightGroups()
 {
     const repo = state.repoScoring;
-    return [
+    return withUsage([
         weightGroup(WeightGroup.costs, costRows()),
         weightGroup(WeightGroup.effects, effectRows(repo)),
         weightGroup(WeightGroup.statuses, statusRows()),
@@ -432,7 +462,7 @@ export function BuildWeightGroups()
         weightGroup(WeightGroup.upgradeTags, UpgradeTagRows(repo)),
         weightGroup(WeightGroup.items, ItemRows(repo)),
         weightGroup(WeightGroup.gearFields, GearFieldRows(repo)),
-    ];
+    ]);
 }
 
 export function WeightKey(group, id)

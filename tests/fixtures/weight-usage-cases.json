@@ -1,0 +1,95 @@
+{
+  "$note": "Cases for the Weights remove and add rules: entities in, which weights are used and which ids lack a weight.",
+  "entities": [
+    {
+      "id": "strike",
+      "name": "Strike",
+      "effects": [
+        {
+          "op": "damage",
+          "status": "burn"
+        }
+      ],
+      "tags": [
+        "range:melee"
+      ],
+      "keywords": [
+        "exhaust"
+      ]
+    },
+    {
+      "id": "guard",
+      "name": "Guard",
+      "effects": [
+        {
+          "op": "block"
+        },
+        {
+          "op": "newOp",
+          "status": "newStatus"
+        }
+      ],
+      "tags": [
+        "damage:blunt"
+      ],
+      "keywords": [
+        "newKeyword"
+      ]
+    }
+  ],
+  "scoring": {
+    "effects": {
+      "damage": {},
+      "block": {},
+      "unusedEffect": {}
+    },
+    "statuses": {
+      "burn": {},
+      "stale": {}
+    },
+    "keywords": {
+      "exhaust": {},
+      "stale": {}
+    },
+    "tags": {
+      "range:melee": {},
+      "damage:blunt": {},
+      "damage:fire": {},
+      "other:thing": {}
+    }
+  },
+  "used": {
+    "effects:damage": [
+      "Strike"
+    ],
+    "effects:unusedEffect": [],
+    "statuses:burn": [
+      "Strike"
+    ],
+    "statuses:stale": [],
+    "keywords:exhaust": [
+      "Strike"
+    ],
+    "keywords:stale": [],
+    "tags:range:melee": [
+      "Strike"
+    ],
+    "tags:damage:blunt": [
+      "Guard"
+    ],
+    "tags:damage:fire": [],
+    "tags:other:thing": []
+  },
+  "candidates": {
+    "effects": [
+      "newOp"
+    ],
+    "statuses": [
+      "newStatus"
+    ],
+    "keywords": [
+      "newKeyword"
+    ],
+    "tags": []
+  }
+}

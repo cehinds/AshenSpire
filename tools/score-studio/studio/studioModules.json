@@ -286,6 +286,18 @@
       "$note": "Pane header icon strip: runs each action through the Studio's existing handlers. studioUis hands it to the dock."
     },
     {
+      "id": "weightUsage",
+      "path": "./weightUsage.js",
+      "enabled": true,
+      "$note": "Which scoring weights no card or item uses, and the ids the game names that have no weight. Pure, no listeners."
+    },
+    {
+      "id": "weightUsageUi",
+      "path": "./weightUsageUi.js",
+      "enabled": true,
+      "$note": "The Weights view's remove button, used-by hover and Add weight row. Listeners are on the controls it draws."
+    },
+    {
       "id": "packCardSave",
       "path": "./packCardSave.js",
       "enabled": true,
