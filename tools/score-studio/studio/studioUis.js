@@ -313,6 +313,7 @@ function initDeckFileUi()
             StudioUi.studioSaveUi?.hasUnsavedFile(StudioSaveFileNames.Decks),
         ),
         toast: Toast,
+        notify: message => StudioUi.projectUi.Notify(message),
     });
 }
 

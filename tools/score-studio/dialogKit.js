@@ -135,7 +135,10 @@ export function RenderSelectField({
         value: option.value,
         textContent: option.label,
     })));
-    select.value = value;
+    if (options.some((option) => option.value === value))
+    {
+        select.value = value;
+    }
     const caption = Render({
         tag: tags.span,
         textContent: label,

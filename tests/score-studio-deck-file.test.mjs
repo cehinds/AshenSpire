@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { DeckFileUi } from '../tools/score-studio/deckFileUi.js';
 import {
     DeckSource,
     NewDeckFrom,
@@ -73,4 +74,60 @@ test('Save deck as copies the open deck under a free name, built-ins included', 
     const fromBuiltIn = SaveDeckAs(state, fixture.builtInDeckId, 'Everything');
     assert.deepEqual(fromBuiltIn.deck.cardIds, ['core.a', 'core.b']);
     assert.throws(() => SaveDeckAs(state, 'missing', 'x'));
+});
+
+function dialogHarness(formValues)
+{
+    const state = freshState();
+    const calls = {
+        notices: [],
+        adopted: [],
+        views: 0,
+    };
+    const ui = new DeckFileUi(
+        {
+            state,
+            workspace: { adoptDeck: (created) => calls.adopted.push(created) },
+            selectedCardIds: () => [],
+            activeDeckId: () => 'custom.one',
+            showDecksView: () => { calls.views += 1; },
+            save: () => null,
+            isDecksUnsaved: () => true,
+            toast: () => {},
+            notify: async (message) => calls.notices.push(message),
+        },
+        {
+            renderNew: () => null,
+            renderSaveAs: () => null,
+            show: async () => ({
+                value: 'create',
+                formData: new Map(Object.entries(formValues)),
+            }),
+        },
+    );
+    return {
+        ui,
+        calls,
+    };
+}
+
+test('the New deck dialog path makes a copy, and a missing source shows a notice', async () =>
+{
+    const good = dialogHarness({
+        name: 'From dialog',
+        source: DeckSource.copy,
+        copyDeckId: 'custom.one',
+    });
+    await good.ui.OpenNew();
+    assert.equal(good.calls.adopted.length, 1);
+    assert.deepEqual(good.calls.adopted[0].deck.cardIds, ['core.a']);
+    assert.equal(good.calls.views, 1);
+    const missing = dialogHarness({
+        name: 'Nothing to copy',
+        source: DeckSource.copy,
+        copyDeckId: null,
+    });
+    await missing.ui.OpenNew();
+    assert.equal(missing.calls.adopted.length, 0);
+    assert.equal(missing.calls.notices.length, 1);
 });

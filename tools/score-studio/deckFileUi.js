@@ -237,32 +237,37 @@ function renderOpenDeckDialog(state)
 export class DeckFileUi
 {
     #ctx;
+    #dialogs;
 
     // ctx: state, workspace (adoptDeck, open), selectedCardIds(), activeDeckId(), showDecksView(),
-    // save(), isDecksUnsaved(), toast(text), and document in tests.
-    constructor(ctx)
+    // save(), isDecksUnsaved(), toast(text), notify(text); dialogs swaps the dialog parts in tests.
+    constructor(ctx, dialogs = {
+        renderNew: renderNewDeckDialog,
+        renderSaveAs: renderSaveAsDialog,
+        show: ShowDialog,
+    })
     {
         this.#ctx = ctx;
+        this.#dialogs = dialogs;
     }
 
     async OpenNew()
     {
         const state = this.#ctx.state;
         const selectedIds = [...this.#ctx.selectedCardIds()];
-        const dialog = renderNewDeckDialog(state, selectedIds.length);
-        const { value, formData } = await ShowDialog(dialog);
+        const dialog = this.#dialogs.renderNew(state, selectedIds.length);
+        const { value, formData } = await this.#dialogs.show(dialog);
         if (value !== DialogValues.create)
         {
             return;
         }
-        const created = NewDeckFrom(state, {
+        await this.#adoptOrNotify(() => NewDeckFrom(state, {
             name: formData.get(fields.name),
             classId: formData.get(fields.classId),
             source: formData.get(fields.source),
             copyDeckId: formData.get(fields.copyDeckId),
             selectedIds,
-        });
-        this.#adopt(created);
+        }));
     }
 
     async OpenSaveAs()
@@ -275,12 +280,13 @@ export class DeckFileUi
             return;
         }
         const copyName = text('saveDeckAsDialog.copyName', { name: open.name });
-        const { value, formData } = await ShowDialog(renderSaveAsDialog(copyName));
+        const dialog = this.#dialogs.renderSaveAs(copyName);
+        const { value, formData } = await this.#dialogs.show(dialog);
         if (value !== DialogValues.create)
         {
             return;
         }
-        this.#adopt(SaveDeckAs(state, open.id, formData.get(fields.name)));
+        await this.#adoptOrNotify(() => SaveDeckAs(state, open.id, formData.get(fields.name)));
     }
 
     async OpenOpen()
@@ -313,6 +319,19 @@ export class DeckFileUi
         if (item)
         {
             item.disabled = !this.#ctx.isDecksUnsaved();
+        }
+    }
+
+    // A deck that cannot be made (a missing source) shows a modal instead of vanishing.
+    async #adoptOrNotify(makeDeck)
+    {
+        try
+        {
+            this.#adopt(makeDeck());
+        }
+        catch (error)
+        {
+            await this.#ctx.notify(error.message);
         }
     }
 

@@ -1,6 +1,11 @@
 {
   "$note": "Score Studio's menu bar as data, read by studio/menuBuilder.js and studio/menus.js. Each menu lists its entries in order: command (a new button running a named action), move (a page button moved in and relabelled), moveLabel (a file input's label moved in), group (a heading), submenu (a nested menu moved in) and link. Labels are Studio text keys (studioText/*.json); an action names a function in menuBuilder.js and carries its own ids. hiddenToolbarSelector is the old toolbar the menus replace; notReadyTextKey is the toast when Save is pressed before the projects have opened.",
   "menubarId": "studio-menubar",
+  "separator": {
+    "$note": "The divider between menu groups: its CSS class and ARIA role.",
+    "className": "studio-menu-separator",
+    "role": "separator"
+  },
   "notReadyTextKey": "projects.toast.notReady",
   "desktopPanel": {
     "$note": "The Desktop panel's menu entry (desktopPanel.js), added to this menu only inside the desktop app.",
@@ -461,7 +466,6 @@
   "commandStates": {
     "$note": "Commands that follow the card selection and the active gallery each time a menu opens.",
     "selectionCommandIds": [
-      "menu-new-deck-selection",
       "menu-clear-selection",
       "menu-rename-selected",
       "menu-remove-added",
