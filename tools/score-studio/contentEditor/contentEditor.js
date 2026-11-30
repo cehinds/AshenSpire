@@ -12,6 +12,7 @@ import { CreateFieldRenderers } from './fieldRenderers.js';
 import { ExpandFileSections } from './fileSections.js';
 import { KitText } from './formKit/fieldChecks.js';
 import { FieldProblems } from './formKit/fieldProblems.js';
+import './formKit/featureLinkCheck.js';
 import './formKit/saveUpgradesCheck.js';
 import './formKit/suiteRulesCheck.js';
 import { ImpactPanel } from './impactPanel.js';

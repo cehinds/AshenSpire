@@ -5,6 +5,7 @@ import { LoadModuleSource } from './formKit/moduleSource.js';
 import {
     IsEntrySource,
     SourceFiles,
+    SourceFolders,
     SourceModules,
     SourceOptions,
 } from './formKit/optionSource.js';
@@ -48,14 +49,24 @@ export class SuggestionLists
         this.lists = new Map();
     }
 
-    // Loads every file and module the fields read options from.
+    // Loads every file the fields read options from, every file of the folders they name,
+    // and every module they read a list from.
     async LoadFor(fields)
     {
         const sources = fieldSources(fields);
         const files = sources.flatMap((source) => SourceFiles(source, this.sections));
+        const folders = sources.flatMap((source) => SourceFolders(source, this.sections));
         const modules = sources.flatMap(SourceModules);
+        const listed = await Promise.all([...new Set(folders)].map((folder) =>
+        {
+            return this.store.FolderFiles(folder);
+        }));
+        const allFiles = new Set([
+            ...files,
+            ...listed.flat(),
+        ]);
         await Promise.all([
-            ...[...new Set(files)].map((file) => this.store.Load(file)),
+            ...[...allFiles].map((file) => this.store.Load(file)),
             ...modules.map(LoadModuleSource),
         ]);
     }

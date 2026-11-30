@@ -7698,6 +7698,7 @@
         "option sources read fixed lists, file ids, a section and keys inside the entry": true,
         "an object source lists its keys but never a $ metadata key": true,
         "an any source joins the options of its members in order, once each": true,
+        "a section source on a folder section names that folder, so its files load first": true,
         "problems sit at a path, show under their parent, and a field fix clears them": true,
         "leaving a form drops refused typing but keeps a wrong stored value": true,
         "slots mark the control red and list messages on the line under the field": true,
@@ -7706,7 +7707,8 @@
         "number or token takes a number or a listed token and refuses anything else": true,
         "wording inserts a picked token at the cursor and previews it filled": true,
         "a checkbox writes true or false": true,
-        "the Cards status dropdown lists every status any card file uses": true
+        "the Cards status dropdown lists every status any card file uses": true,
+        "a sectionsWith source names every flagged section, so a new mechanics family counts": true
       }
     },
     "tests/content-editor-gate.test.mjs": {
@@ -7965,13 +7967,13 @@
         "a card its ability grades price shows the charged costs and refuses any price edit": false
       },
       "reasons": {
+        "typing an SP on a formula-priced source card pins it, and the game charges that SP": "Temporarily off (owner, 2026-11-29)",
         "typing an SP on a fixed source card writes both cost keys and keeps it fixed": "Temporarily off (owner, 2026-11-29)",
+        "the Mana field of a formula-priced card shows the Mana the game charges": "Temporarily off (owner, 2026-11-29)",
         "editing the effects of a formula-priced card refreshes the formula SP it shows": "Temporarily off (owner, 2026-11-29)",
         "a card a lesson recipe reprices shows the SP the game charges, not a raw formula": "Temporarily off (owner, 2026-11-29)",
         "pricing a card leaves its rows editable, so a second keyword edit still works": "Temporarily off (owner, 2026-11-29)",
         "a row the JSON view replaces is priced against the shown row, not reverted": "Temporarily off (owner, 2026-11-29)",
-        "typing an SP on a formula-priced source card pins it, and the game charges that SP": "Temporarily off (owner, 2026-11-29)",
-        "the Mana field of a formula-priced card shows the Mana the game charges": "Temporarily off (owner, 2026-11-29)",
         "a card its ability grades price shows the charged costs and refuses any price edit": "Temporarily off (owner, 2026-11-29)"
       }
     },
@@ -7987,8 +7989,20 @@
       },
       "reasons": {
         "a card pool section saves the edited card and leaves the rest unchanged": "Temporarily off (owner, 2026-11-29)",
-        "an entry whose id sits at a dot path is not listed as a use of itself": "Temporarily off (owner, 2026-11-29)",
-        "a source card that other content names is not deleted; the refusal names it": "Temporarily off (owner, 2026-11-29)"
+        "a source card that other content names is not deleted; the refusal names it": "Temporarily off (owner, 2026-11-29)",
+        "an entry whose id sits at a dot path is not listed as a use of itself": "Temporarily off (owner, 2026-11-29)"
+      }
+    },
+    "tests/content-editor-status-sections.test.mjs": {
+      "category": "content",
+      "$note": "The Statuses and Keywords forms only write what the content build can project: a feature link",
+      "on": true,
+      "tests": {
+        "an edited unlinked status saves and projects with its new name and tooltip": true,
+        "an edited keyword saves and projects with its new tooltip, with no feature link": true,
+        "a status feature link is read-only, locked from JSON edits, and shows no Name": true,
+        "the link check passes every shipped status and flags a relink or a clashing prop": true,
+        "a linked status is offered only features with its part once templates merge": true
       }
     },
     "tests/content-editor-store.test.mjs": {
@@ -8002,7 +8016,8 @@
         "overlapping loads of one file share one read, and an edit after it is kept": true,
         "a reload that finishes after an edit does not replace the edit": true,
         "Revert drops unsaved edits, but keeps one typed while the file was being read": true,
-        "a file that fails to parse stays unloaded, so the next Load reads it again": true
+        "a file that fails to parse stays unloaded, so the next Load reads it again": true,
+        "a folder lists its files on disk and its new ones once, as sorted paths": true
       }
     },
     "tests/content-editor-string-usage.test.mjs": {
@@ -18182,6 +18197,16 @@
         "studio save endpoint: paths, .. segments, extra keys, oversize bodies and foreign requests  + …": true,
         "studio save endpoint: without --editor-write the save is refused  + …": true,
         "studio save: templates.json is saved in its own shape, kind and no savedAt": true
+      }
+    },
+    "tests/score-studio-text-source.test.mjs": {
+      "category": "tooling",
+      "$note": "StudioText reads Score Studio's words from the source studioSettings.json names: studioText",
+      "on": true,
+      "tests": {
+        "the shipped setting reads studioText, and the words match the studioText files": true,
+        "the uiStrings source reads the prefixed row, fills tokens and falls back to the key": true,
+        "a key with no uiStrings row keeps its studioText word, and so does an unknown source": true
       }
     },
     "tests/score-studio-ui-text.test.mjs": {

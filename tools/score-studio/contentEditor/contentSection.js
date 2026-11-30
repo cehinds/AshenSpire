@@ -5,7 +5,11 @@ import { LoadEntries } from './contentEntries.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { Button, El } from './dom.js';
 import { EntryList } from './entryList.js';
-import { CloneJson, SetFieldWithMirrors } from './fieldPaths.js';
+import {
+    CloneJson,
+    FieldShown,
+    SetFieldWithMirrors,
+} from './fieldPaths.js';
 import { RenderField } from './fieldRenderers.js';
 import {
     ApplyPriceRules,
@@ -17,7 +21,7 @@ import {
     RefusesEdit,
     ShownValueForCard,
 } from './formulaPrice.js';
-import { RunFieldChecks } from './formKit/fieldChecks.js';
+import { LoadFieldChecks, RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
 import { FeaturePanels } from './mechanics/featurePanels.js';
@@ -28,11 +32,30 @@ import { UsersSummary } from './whereUsedPanel.js';
 const CHECKBOX_TYPE = 'checkbox';
 const SCOPE_JOIN = '|';
 const FOCUSABLE_CONTROLS = 'input, select, textarea';
+const OBJECT_TYPE = 'object';
 
 // A section's card pricing rules, or undefined for a section that prices nothing.
 function sectionPricing(section)
 {
     return section.config?.formulaPricing;
+}
+
+// A field without its own hint shows the entry's note for its path, so the words live once.
+function withNoteHint(field, entryValue, noteKey)
+{
+    const notes = entryValue?.[noteKey];
+    const hasNotes = notes !== null && typeof notes === OBJECT_TYPE;
+    const note = hasNotes
+        ? notes[field.path]
+        : undefined;
+    if (field.hint || !note)
+    {
+        return field;
+    }
+    return {
+        ...field,
+        hint: note,
+    };
 }
 
 export class ContentSection
@@ -63,6 +86,7 @@ export class ContentSection
         this.classes = ui.classes;
         this.renderers = renderers;
         this.problems = problems;
+        this.sections = sections;
         this.kit = ui.formKit;
         this.slots = new ProblemSlots(this.kit);
         this.formScope = null;
@@ -119,6 +143,7 @@ export class ContentSection
         await this.templates.Load(entries);
         await this.suggestions.LoadFor(entries.flatMap((entry) => entry.fields));
         await this.panels?.Load();
+        await LoadFieldChecks(this.config.fieldChecks, this.CheckContext());
         return entries;
     }
 
@@ -235,12 +260,23 @@ export class ContentSection
         return this.problems.Scope(scopeKey);
     }
 
+    // What every field check of this section sees, besides the entry it checks.
+    CheckContext()
+    {
+        return {
+            kit: this.kit,
+            sectionId: this.config.id,
+            section: this.config,
+            sections: this.sections,
+            store: this.store,
+        };
+    }
+
     RunChecks(entry)
     {
         const context = {
-            kit: this.kit,
+            ...this.CheckContext(),
             entryKey: entry.key,
-            sectionId: this.config.id,
         };
         RunFieldChecks({
             names: this.config.fieldChecks,
@@ -311,7 +347,7 @@ export class ContentSection
     // After a redraw mid-typing, the edited field keeps the keyboard.
     FocusField(path)
     {
-        const index = this.selected.fields.findIndex((candidate) => candidate.path === path);
+        const index = (this.shownPaths || []).indexOf(path);
         const control = this.formBody?.children[index]?.querySelector(FOCUSABLE_CONTROLS);
         control?.focus();
     }
@@ -381,9 +417,12 @@ export class ContentSection
             return [RenderField(this.renderers, this.ui, this.ui.jsonField, visible, context)];
         }
         this.priceControls = [];
-        return entry.fields.map((configured) =>
+        const shown = entry.fields.filter((field) => FieldShown(field, entry.Read()));
+        this.shownPaths = shown.map((field) => field.path);
+        return shown.map((configured) =>
         {
-            const field = FieldForCard(configured, entry.Read(), sectionPricing(this));
+            const noted = withNoteHint(configured, entry.Read(), this.ui.noteKey);
+            const field = FieldForCard(noted, entry.Read(), sectionPricing(this));
             const context = this.FieldContext((value) => this.ApplyField(field, value), field.path);
             const value = ShownValueForCard(field, entry.Read(), sectionPricing(this));
             const line = this.templates.FieldLine(entry, field, context)

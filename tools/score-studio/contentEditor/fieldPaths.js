@@ -1,6 +1,6 @@
 // Reads and writes one field of a content entry by its dot path, keeping key order.
 // GetFieldValue is the shared dot-path reader; an empty path is the entry itself.
-import { LookUpPath } from '../../../src/model/valuePath.js';
+import { LookUpPath, ValueAtPath } from '../../../src/model/valuePath.js';
 
 export { ValueAtPath as GetFieldValue } from '../../../src/model/valuePath.js';
 
@@ -123,4 +123,22 @@ export function CloneJson(value)
     return value === undefined
         ? undefined
         : JSON.parse(JSON.stringify(value));
+}
+
+// True when `path` holds a value in `value`; undefined and null both count as unset.
+export function IsPathSet(value, path)
+{
+    const found = ValueAtPath(value, path);
+    return found !== undefined && found !== null;
+}
+
+// `hiddenWhen` and `shownWhen` name a path: the field shows only while it is unset, or set.
+export function FieldShown(field, entryValue)
+{
+    const isSet = (path) => IsPathSet(entryValue, path);
+    if (field.hiddenWhen && isSet(field.hiddenWhen))
+    {
+        return false;
+    }
+    return !field.shownWhen || isSet(field.shownWhen);
 }

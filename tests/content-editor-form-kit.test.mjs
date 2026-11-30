@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { CreateFieldRenderers } from '../tools/score-studio/contentEditor/fieldRenderers.js';
 import { KitText } from '../tools/score-studio/contentEditor/formKit/fieldChecks.js';
 import { LoadModuleSource } from '../tools/score-studio/contentEditor/formKit/moduleSource.js';
@@ -13,6 +14,7 @@ import {
 import {
     IsEntrySource,
     SourceFiles,
+    SourceFolders,
     SourceOptions,
 } from '../tools/score-studio/contentEditor/formKit/optionSource.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
@@ -32,6 +34,7 @@ const SCOPE_KEY = 'test';
 const CHANGE_EVENT = 'change';
 const INPUT_EVENT = 'input';
 const STATUS_FIELD_PATH = 'status';
+const STATUSES_FILE = 'content/source/statuses.json';
 const CARD_SECTIONS = (await ExpandedSections()).filter((section) => section.cardLimits);
 
 const STORE = {
@@ -155,6 +158,20 @@ test('an any source joins the options of its members in order, once each', () =>
     assert.equal(IsEntrySource(unionSource), true);
     assert.equal(IsEntrySource({ any: [fixedSource] }), false);
     assert.deepEqual(SourceFiles(unionSource, []), [FIXTURE.file]);
+});
+
+test('a section source on a folder section names that folder, so its files load first', () =>
+{
+    const sections = ResolveSections(EDITOR_CONFIG);
+    const folderSection = sections.find((section) => section.folder);
+    const source = {
+        any: [
+            { section: folderSection.id },
+            { options: FIXTURE.fixedOptions },
+        ],
+    };
+    assert.deepEqual(SourceFolders(source, sections), [folderSection.folder]);
+    assert.deepEqual(SourceFiles(source, sections), []);
 });
 
 test('problems sit at a path, show under their parent, and a field fix clears them', () =>
@@ -368,4 +385,18 @@ test('the Cards status dropdown lists every status any card file uses', async ()
             assert.ok(known.has(status), `${section.id}: ${status}`);
         }
     }
+});
+
+test('a sectionsWith source names every flagged section, so a new mechanics family counts', () =>
+{
+    const sections = ResolveSections(EDITOR_CONFIG);
+    const flag = 'featurePanels';
+    const flaggedFolders = sections
+        .filter((section) => section[flag])
+        .map((section) => section.folder);
+    assert.ok(flaggedFolders.length > 1);
+    assert.deepEqual(SourceFolders({ sectionsWith: flag }, sections), flaggedFolders);
+    const statuses = sections.find((section) => section.file === STATUSES_FILE);
+    const featureField = statuses.fields.find((field) => field.from?.sectionsWith);
+    assert.deepEqual(SourceFolders(featureField.from, sections), flaggedFolders);
 });
