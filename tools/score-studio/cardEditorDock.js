@@ -1441,6 +1441,7 @@ export function initCardEditorDock(ctx)
         setView,
         isDocked: () => docked,
         getView: () => view,
+        hasView: id => VIEWS.includes(id),
         element: pane,
     };
 }

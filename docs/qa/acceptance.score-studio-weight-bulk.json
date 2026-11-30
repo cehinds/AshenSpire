@@ -25,10 +25,10 @@
           }
         },
         {
-          "click": "#menu-view"
+          "click": "#menu-window"
         },
         {
-          "click": "#menu-view-weights"
+          "click": "#menu-window-weights-view"
         },
         {
           "wait": {
@@ -121,10 +121,10 @@
           }
         },
         {
-          "click": "#menu-view"
+          "click": "#menu-window"
         },
         {
-          "click": "#menu-view-weights"
+          "click": "#menu-window-weights-view"
         },
         {
           "wait": {
@@ -195,10 +195,10 @@
           }
         },
         {
-          "click": "#menu-view"
+          "click": "#menu-window"
         },
         {
-          "click": "#menu-view-weights"
+          "click": "#menu-window-weights-view"
         },
         {
           "wait": {

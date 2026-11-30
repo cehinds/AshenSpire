@@ -106,8 +106,8 @@ body.studio-body .sandbox-poise-bonus { color: #c49bff; font-weight: 700; }
 /* One compact desktop menu row, with the gallery's frequent controls below. */
 body.studio-body .studio-topbar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "menus brand";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "menus name brand";
   align-items: center;
   gap: var(--studio-gap-2);
   min-height: 44px;
@@ -115,6 +115,8 @@ body.studio-body .studio-topbar {
   background: var(--st-surface);
   border-bottom: 1px solid var(--st-border);
 }
+/* The desktop app's menus and project name live in its window, so the page has no header. */
+body.studio-body.studio-native-menu .studio-topbar { display: none; }
 body.studio-body .studio-brand { grid-area: brand; display: flex; justify-content: flex-end; align-items: center; gap: var(--studio-gap-2); min-width: 0; }
 body.studio-body .studio-title { font-weight: 700; font-size: 15px; white-space: nowrap; }
 body.studio-body .studio-pill {
@@ -842,7 +844,7 @@ body.studio-body .studio-toast {
     z-index: 20;
     flex-shrink: 0;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "menus brand";
+    grid-template-areas: "menus brand" "name name";
     row-gap: 0;
     padding: env(safe-area-inset-top, 0px) max(var(--studio-gap-2), env(safe-area-inset-right, 0px)) 0 max(var(--studio-gap-2), env(safe-area-inset-left, 0px));
   }
@@ -1584,6 +1586,7 @@ body.studio-body .studio-card-tile.is-art-loading .studio-card-stage {
    above the title when both do not fit on one line. */
 @media (max-width: 600px) {
   body.studio-body .studio-topbar { grid-template-columns: auto minmax(0, 1fr); }
+  body.studio-body .studio-project-name { padding-bottom: 4px; }
   body.studio-body .studio-brand {
     flex-wrap: wrap;
     row-gap: 0;
