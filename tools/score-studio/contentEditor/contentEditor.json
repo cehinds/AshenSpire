@@ -1130,7 +1130,8 @@
           },
           "hint": "Which part of the feature this row is."
         }
-      ]
+      ],
+      "fixedEntries": true
     },
     {
       "id": "keywords",
@@ -1173,7 +1174,8 @@
           },
           "hint": "The mechanics feature this keyword comes from, if any."
         }
-      ]
+      ],
+      "fixedEntries": true
     },
     {
       "id": "mapRules",
