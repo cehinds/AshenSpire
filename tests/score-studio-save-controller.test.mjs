@@ -873,3 +873,32 @@ test('studio save: the saved weights file gives its settings to a draft made bef
     assert.deepEqual(ui.savedWeightSettings(), savedSettings);
     assert.equal(scoringChanges.length > 0, true);
   });
+
+test('studio save: after a Save the loaded weights file is the one just written', async () =>
+{
+  const savedFiles = {
+    [weightsName]: savedDocument(weightsName, savedWeightsData),
+  };
+  const page = fakeWeightsPage();
+  const { controller } = setup({ savedFiles });
+  ClearStudioSaveFiles();
+  RegisterStudioSaveFile({
+    name: weightsName,
+    path: StudioSaveFiles[weightsName].path,
+    read: page.read,
+    apply: page.apply,
+  });
+  await loadWithBaseline(controller);
+  controller.applyLoaded();
+  page.data = {
+    ...page.data,
+    defaults: {
+      'costs:sp': 1,
+    },
+  };
+  assert.equal(controller.isFileChanged(weightsName), true);
+  const outcome = await controller.save();
+  assert.equal(outcome.result, StudioSaveResult.Saved);
+  assert.deepEqual(controller.loadedFile(weightsName), page.data);
+  assert.equal(controller.isFileChanged(weightsName), false);
+});
