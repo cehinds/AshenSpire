@@ -34,8 +34,11 @@ const pillTextClass = Object.freeze({
 });
 const spanTag = 'span';
 const failedPillMs = 2500;
-// Saved cards are the game's cards, so only the art layers can differ from a draft.
-const draftCarriedFiles = Object.freeze([StudioSaveFileNames.ArtLayers]);
+// Saved cards are the game's cards, so only the art layers and decks can differ from a draft.
+const draftCarriedFiles = Object.freeze([
+    StudioSaveFileNames.ArtLayers,
+    StudioSaveFileNames.Decks,
+]);
 const toastText = Object.freeze({
     [StudioSaveResult.Saved]: StudioText(
         'toolsDialogs.studioSaveUi.saved',
@@ -90,6 +93,13 @@ function arrayOrEmpty(value)
     return Array.isArray(value)
         ? value
         : [];
+}
+
+function arrayOr(value, fallback)
+{
+    return Array.isArray(value)
+        ? value
+        : fallback;
 }
 
 function renderPillText(className, text)
@@ -161,6 +171,21 @@ function registerArtLayersFile(deps)
                     itemArtLayers: data.itemArtLayers,
                 }),
             );
+        },
+    });
+}
+
+function registerDecksFile(deps)
+{
+    const decksName = StudioSaveFileNames.Decks;
+    const { state, clone } = deps;
+    RegisterStudioSaveFile({
+        name: decksName,
+        path: StudioSaveFiles[decksName].path,
+        read: () => ({ decks: state.customDecks }),
+        apply: (data) =>
+        {
+            state.customDecks = clone(data.decks);
         },
     });
 }
@@ -269,6 +294,12 @@ class StudioSaveUi
         return this.#controller.status() !== StudioSaveStatus.None;
     }
 
+    /** True when one saved file's content differs from what the Studio holds now. */
+    hasUnsavedFile(name)
+    {
+        return this.#controller.isFileChanged(name);
+    }
+
     // True when the Studio differs from its saved files, even if it matches the game baseline.
     hasUnsavedChanges()
     {
@@ -286,19 +317,33 @@ class StudioSaveUi
             [StudioSaveFileNames.Templates]: {
                 templates: arrayOrEmpty(draft.templates),
             },
+            [StudioSaveFileNames.Decks]: {
+                decks: arrayOr(draft.customDecks, state.customDecks),
+            },
         };
     }
 
-    // Templates count only when the draft carries them; an older draft keeps the saved ones.
+    // Templates and decks count only when the draft carries them.
+    // An older draft keeps the saved ones.
+    #draftComparedNames(draft)
+    {
+        const optionalKeys = {
+            [StudioSaveFileNames.Templates]: draft.templates,
+            [StudioSaveFileNames.Decks]: draft.customDecks,
+        };
+        const carried = draftCarriedFiles.filter((name) => !(name in optionalKeys));
+        const optional = Object.keys(optionalKeys)
+            .filter((name) => Array.isArray(optionalKeys[name]));
+        return [
+            ...carried,
+            ...optional,
+        ];
+    }
+
     #draftMatchesSavedFiles(draft)
     {
         const scope = this.#draftSaveScope(draft);
-        const names = Array.isArray(draft.templates)
-            ? [
-                ...draftCarriedFiles,
-                StudioSaveFileNames.Templates,
-            ]
-            : draftCarriedFiles;
+        const names = this.#draftComparedNames(draft);
         return names.every((name) => this.#controller.matchesSaved(name, scope[name]));
     }
 
@@ -327,6 +372,7 @@ class StudioSaveUi
             itemArtLayers: state.repoItemArtLayers,
         };
         const savedTemplates = this.#controller.loadedFile(StudioSaveFileNames.Templates);
+        const savedDecks = this.#controller.loadedFile(StudioSaveFileNames.Decks);
         // Saved cards already live in the game's card file, so the draft drops its card edits.
         Object.assign(
             draft,
@@ -336,6 +382,7 @@ class StudioSaveUi
                 artLayers: savedArt.cardArtLayers,
                 itemArtLayers: savedArt.itemArtLayers,
                 templates: savedTemplates?.templates ?? [],
+                customDecks: savedDecks?.decks ?? state.customDecks,
             }),
         );
     }
@@ -389,5 +436,6 @@ export function InitStudioSaveUi(deps)
     });
     registerCardsFile(deps);
     registerArtLayersFile(deps);
+    registerDecksFile(deps);
     return new StudioSaveUi(deps, controller);
 }

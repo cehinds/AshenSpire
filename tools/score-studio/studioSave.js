@@ -316,6 +316,12 @@ class StudioSaveController
         this.#lastSavedJson.set(name, currentJson(file));
     }
 
+    isFileChanged(name)
+    {
+        const file = registeredFiles.get(name);
+        return Boolean(file) && this.#lastSavedJson.get(name) !== currentJson(file);
+    }
+
     status()
     {
         if (!this.#isLocalServer)

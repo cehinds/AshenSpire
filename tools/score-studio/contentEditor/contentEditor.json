@@ -1446,6 +1446,12 @@
       "$include": "sections/counterStacks.json"
     },
     {
+      "$include": "sections/effectCount.json"
+    },
+    {
+      "$include": "sections/cardLimits.json"
+    },
+    {
       "id": "combatRules",
       "label": "Combat rules",
       "file": "content/source/balanceCombatRules.json",

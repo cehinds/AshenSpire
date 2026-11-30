@@ -20,12 +20,14 @@ import {
     CardDefToFace,
     LIVE_ID_PREFIX,
     NormalizeStudioCard,
+    ScoreCardEntry,
 } from './cardModel.js';
 import {
     ClearGalleryFilters,
     GetFilteredCards,
     IsHiddenByFilters,
     RenderCardsGrid,
+    SaveWorkingContext,
     SelectStudioCard,
     SelectStudioItem,
 } from './cardGallery.js';
@@ -75,6 +77,10 @@ import { initSubclassCatalogUi } from '../subclassCatalog.js';
 import { initCardSelectionUi } from '../cardSelection.js';
 import { initCardEditorDock } from '../cardEditorDock.js';
 import { initDeckListPanel } from '../deckListPanel.js';
+import { initDeckWorkspace } from '../deckWorkspace.js';
+import { StudioSaveFileNames } from '../studioSaveFiles.js';
+import { TestDeckInSandbox } from './cardFeatureEdits.js';
+import { RenderCardWithLayers } from './cardFace.js';
 import { initGalleryZoom } from '../galleryZoom.js';
 import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from '../studioSave.js';
@@ -95,7 +101,7 @@ import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 const ALL_DECKS_ID = 'all';
 const DECKS_VIEW = 'decks';
 const EDITOR_PANEL = 'editor';
-const DECK_SELECT_SELECTOR = '[data-deck-select]';
+const DECK_SELECT_SELECTOR = '#deck-edit-name';
 const OPEN_FILTER_DIALOGS_SELECTOR = '#card-filters-modal[open], #item-filters-modal[open]';
 const GRID_CARDS_SELECTOR = '#cards-grid .card';
 const CARDS_TAB = 'cards';
@@ -226,6 +232,70 @@ function initCardSelection()
     });
 }
 
+// Set when Properties was opened from a deck row, so Back to deck can return to it.
+let deckReturn = null;
+
+function moreProperties(cardId)
+{
+    deckReturn = {
+        deckId: StudioUi.deckListPanelUi.viewState().deckId,
+        cardId,
+    };
+    StudioUi.cardEditorDockUi.showProperties();
+}
+
+function backToDeck()
+{
+    const target = deckReturn;
+    deckReturn = null;
+    if (!target)
+    {
+        return;
+    }
+    StudioUi.cardEditorDockUi.setView(DECKS_VIEW);
+    StudioUi.deckListPanelUi.open(target.deckId);
+    StudioUi.deckListPanelUi.expand(target.cardId);
+}
+
+// The card block lives in a deck row only while the Decks view shows; Properties keeps it.
+function hostCardBlock(node)
+{
+    const dock = StudioUi.cardEditorDockUi;
+    const onDecks = dock?.getView() === DECKS_VIEW;
+    dock?.setEntityHost(onDecks
+        ? node
+        : null);
+}
+
+function refreshDeckViewState()
+{
+    StudioUi.deckWorkspaceUi?.refresh();
+    SaveWorkingContext();
+}
+
+function initDeckWorkspaceUi()
+{
+    StudioUi.deckWorkspaceUi = initDeckWorkspace({
+        state,
+        pushHistory: PushHistory,
+        saveDraft: SaveDraft,
+        syncAllViews: SyncAllViews,
+        toast: Toast,
+        getView: () => StudioUi.cardEditorDockUi?.getView(),
+        getGallery: () => StudioUi.activeGallery,
+        getPanelElement: () => StudioUi.deckListPanelUi.element,
+        selectedCardIds: () => StudioUi.cardSelectionUi.selectedIds(),
+        isDecksUnsaved: () => Boolean(
+            StudioUi.studioSaveUi?.hasUnsavedFile(StudioSaveFileNames.Decks),
+        ),
+        save: SaveStudioFiles,
+        testDeck: TestDeckInSandbox,
+        activeDeckId: () => StudioUi.deckListPanelUi?.viewState().deckId,
+        openDeck: deckId => StudioUi.deckListPanelUi?.open(deckId),
+        onViewStateChange: SaveWorkingContext,
+    });
+}
+
 function initDeckLists()
 {
     StudioUi.deckListPanelUi = initDeckListPanel({
@@ -234,6 +304,13 @@ function initDeckLists()
         saveDraft: SaveDraft,
         syncAllViews: SyncAllViews,
         toast: Toast,
+        renderCardThumb: (card, container) => RenderCardWithLayers(
+            card,
+            container,
+            ScoreCardEntry(card),
+        ),
+        mutateDeck: (deckId, change) => StudioUi.deckWorkspaceUi.mutateDeck(deckId, change),
+        hostEntity: hostCardBlock,
         getContext: () => StudioUi.activeGallery,
         selectedItemKeys: () => state.selectedItemKey
             ? [state.selectedItemKey]
@@ -251,6 +328,7 @@ function initDeckLists()
             SelectStudioItem(key);
         },
         openDeckManager: () => StudioUi.studioToolsUi.openDecksModal(),
+        onViewStateChange: refreshDeckViewState,
         onOpen: () =>
         {
             StudioUi.cardEditorDockUi?.setView(DECKS_VIEW);
@@ -268,6 +346,11 @@ function focusAndSelect(input)
 
 function renderPaneView(view)
 {
+    if (view === PaneView.design || view === PaneView.weights)
+    {
+        deckReturn = null;
+    }
+    refreshDeckViewState();
     if (view === PaneView.design)
     {
         RenderArtTab();
@@ -279,6 +362,7 @@ function renderPaneView(view)
     else if (view === PaneView.decks)
     {
         StudioUi.deckListPanelUi?.refresh();
+        StudioUi.deckListPanelUi?.rehost();
     }
 }
 
@@ -312,6 +396,9 @@ function initEditorDock()
         // A context change from inside the dock moves the gallery with it.
         onContextChange: kind => ShowGallery(kind),
         onViewChange: renderPaneView,
+        onMoreProperties: moreProperties,
+        onBackToDeck: backToDeck,
+        getDeckReturn: () => deckReturn,
     });
 }
 
@@ -366,6 +453,7 @@ export function InitToolUis()
     initSubclassCatalog();
     initCardSelection();
     initDeckLists();
+    initDeckWorkspaceUi();
     initEditorDock();
     StudioUi.cardSaveButtonUi = InitCardSaveButton({ save: SaveStudioFiles });
     wireDeckButtons();

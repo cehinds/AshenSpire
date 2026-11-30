@@ -1,0 +1,42 @@
+{
+  "$note": "The Decks view, read by deckWorkspace.js: the deck list and name box above the open deck in the right pane, and the add toggle on each card tile on the left. Words are in studioText/gallery.json under deckWorkspace.",
+  "paneSelector": "#tab-cards .cards-gallery-pane",
+  "afterSelector": ".deck-list-heading",
+  "decksView": "decks",
+  "cardsGallery": "cards",
+  "nameMaxLength": 80,
+  "allKind": "all",
+  "firstNumberedName": 2,
+  "dragType": "application/x-ashenspire-cards",
+  "ids": {
+    "list": "deck-workspace-list",
+    "name": "deck-edit-name"
+  },
+  "classes": {
+    "editMode": "is-deck-edit",
+    "host": "deck-workspace",
+    "list": "deck-workspace-list",
+    "row": "deck-workspace-row",
+    "newRow": "deck-workspace-new",
+    "rowName": "deck-workspace-name",
+    "rowMain": "deck-workspace-main",
+    "rowRemove": "deck-workspace-remove",
+    "rowInfo": "deck-workspace-info",
+    "readOnly": "is-read-only",
+    "current": "is-current",
+    "nameInput": "deck-edit-name",
+    "toggle": "deck-edit-toggle",
+    "inDeck": "is-in-deck",
+    "dropTarget": "is-drop-target"
+  },
+  "data": {
+    "deckId": "deckId",
+    "newDeck": "deckNew",
+    "toggleCard": "deckToggle",
+    "dropZone": "deckDropZone"
+  },
+  "selectors": {
+    "toggle": ".deck-edit-toggle",
+    "tile": ".studio-card-tile[data-card-id]"
+  }
+}

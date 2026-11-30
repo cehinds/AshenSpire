@@ -236,14 +236,19 @@ function scorePrepared(c, scoring, S, context) {
       if (surcharge) add(UpgradeTagLabel(t), surcharge);
     }
   }
-  // Owner 2026-11-21 (scoring.effectCount): + weight per distinct real effect type scoring > 0, beyond the first (skipFirst).
-  // Not effects: costs, tag bonuses, keywords, multipliers (only `fx` parts count, so a tag sharing a status's part key cannot hide it); a rider (Poise) counts only on a card with no damage.
+  // Owner 2026-11-21 (scoring.effectCount): + weight per distinct real effect type scoring > 0,
+  // beyond the first (skipFirst). Not effects: costs, tag bonuses, multipliers, keywords unless
+  // countKeywords (only `fx` parts count); a rider (Poise) counts only on a card with no damage.
   const EC = scoring.effectCount;
   if (EC && EC.surchargeEnabled !== false && EC.weight) {
     const notEffect = new Set(['SP', 'MP', 'HP cost', 'discard']);
     const riders = new Set(EC.riders || []);
     const n = Object.entries(fx).filter(([k, v]) => v > 0 && !notEffect.has(k) && !(riders.has(k) && fx.damage > 0)).length;
-    const extra = Math.max(0, n - (EC.skipFirst ? 1 : 0));
+    // countKeywords: each distinct keyword counts as one more effect.
+    const keywordEffects = EC.countKeywords === true
+      ? new Set(c.kw).size
+      : 0;
+    const extra = Math.max(0, n + keywordEffects - (EC.skipFirst ? 1 : 0));
     add('effect count', CountSurcharge(EC, P, extra));
   }
   // scoring.drawbackCount: weight per drawback CARD_LIMITS counts (ops, keywords, debuffs on self).

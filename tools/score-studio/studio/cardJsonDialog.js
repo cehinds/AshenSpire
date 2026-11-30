@@ -28,7 +28,7 @@ import { StudioText } from '../studioText.js';
 const STUDIO_FLAG_PREFIX = '_';
 const DECKS_VIEW = 'decks';
 const DESIGN_VIEW = 'design';
-const DECK_SELECT_SELECTOR = '[data-deck-select]';
+const DECK_SELECT_SELECTOR = '#deck-edit-name';
 const DUPLICATE_BUTTON_ID = 'btn-duplicate-card';
 const DELETE_BUTTON_ID = 'btn-delete-card';
 const RESET_BUTTON_ID = 'btn-reset-card';

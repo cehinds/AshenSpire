@@ -16,6 +16,7 @@
     "customize": "Customize",
     "viewLabel": "Customization view",
     "undock": "Undock",
+    "backToDeck": "‹ Back to deck",
     "dock": "Dock",
     "undockEditor": "Undock editor",
     "dockEditor": "Dock editor"
@@ -45,6 +46,7 @@
   "entity": {
     "$note": "The active card or item: its region label, name bar and empty state.",
     "activeCard": "Active card",
+    "moreProperties": "More properties",
     "activeItem": "Active item",
     "noneName": "none",
     "noneSelected": "No {noun} selected",

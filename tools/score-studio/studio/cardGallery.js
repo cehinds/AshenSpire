@@ -160,6 +160,7 @@ function decorateCardTile(tile, def)
 {
     StudioUi.cardSelectionUi?.decorateTile(tile, def);
     StudioUi.cardEditorDockUi?.decorateTile(tile, def);
+    StudioUi.deckWorkspaceUi?.decorateTile(tile, def);
 }
 
 export function UpdateCardTileInPlace(cardId)
@@ -183,6 +184,7 @@ export function UpdateCardTileInPlace(cardId)
     );
     tile.classList.toggle(NEW_DRAFT_CLASS, Boolean(def._newDraft));
     decorateCardTile(tile, def);
+    StudioUi.deckListPanelUi?.refresh();
 }
 
 function cpChipHtml(sc)
@@ -389,6 +391,43 @@ export function RenderCardsGrid()
     );
 }
 
+/** The card search text and each card filter's value, as the toolbar shows them now. */
+export function ReadCardViewState()
+{
+    const search = document.getElementById(GallerySearchId[GalleryKind.Cards]);
+    const cardFilters = {};
+    for (const id of GalleryFilters[GalleryKind.Cards].selectIds)
+    {
+        cardFilters[id] = document.getElementById(id).value;
+    }
+    return {
+        cardSearch: search.value,
+        cardFilters,
+    };
+}
+
+function hasOption(select, value)
+{
+    return [...select.options].some(option => option.value === value);
+}
+
+/** Puts a stored search and filters back; a filter value that is gone stays at its default. */
+export function RestoreCardViewState({ cardSearch, cardFilters })
+{
+    document.getElementById(GallerySearchId[GalleryKind.Cards]).value = cardSearch;
+    for (const id of GalleryFilters[GalleryKind.Cards].selectIds)
+    {
+        const select = document.getElementById(id);
+        const stored = cardFilters?.[id];
+        if (hasOption(select, stored))
+        {
+            select.value = stored;
+        }
+    }
+    UpdateFilterCount();
+    RenderCardsGrid();
+}
+
 // View state for reload, under its own key. Writes start once boot has restored it.
 export function SaveWorkingContext()
 {
@@ -396,10 +435,15 @@ export function SaveWorkingContext()
     {
         return;
     }
+    const deckView = StudioUi.deckListPanelUi?.viewState?.();
     WriteWorkingContext(localStorage, {
         gallery: StudioUi.activeGallery,
         cardId: state.selectedCardId,
         itemKey: state.selectedItemKey,
+        deckId: deckView?.deckId,
+        deckSearch: deckView?.search,
+        deckCardId: deckView?.expandedCardId,
+        ...ReadCardViewState(),
     });
 }
 
@@ -411,6 +455,7 @@ export const activeEntities = CreateActiveEntities({
     {
         editBursts.endAll();
         SaveWorkingContext();
+        StudioUi.deckListPanelUi?.refresh();
     },
 });
 
@@ -615,7 +660,15 @@ function showViewMode(mode)
 export function Wire()
 {
     const search = document.getElementById(GallerySearchId[GalleryKind.Cards]);
-    search.addEventListener(DomEvent.Input, RenderCardsGrid);
+    search.addEventListener(DomEvent.Input, () =>
+    {
+        RenderCardsGrid();
+        SaveWorkingContext();
+    });
+    for (const id of GalleryFilters[GalleryKind.Cards].selectIds)
+    {
+        document.getElementById(id).addEventListener(DomEvent.Change, SaveWorkingContext);
+    }
     for (const id of GalleryFilters[GalleryKind.Cards].changeIds)
     {
         document.getElementById(id).addEventListener(DomEvent.Change, () =>

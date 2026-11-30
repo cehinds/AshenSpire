@@ -1,0 +1,40 @@
+{
+  "$note": "Cases for the Studio decks file: the deck lists a Save writes, and what the server refuses.",
+  "decks": [
+    {
+      "id": "deck.qa.one",
+      "name": "QA deck one",
+      "assignedClassId": "warrior",
+      "isActiveDeckList": false,
+      "cardIds": [
+        "core.a",
+        "core.b"
+      ],
+      "itemKeys": [],
+      "notes": ""
+    },
+    {
+      "id": "deck.qa.two",
+      "name": "QA deck two",
+      "assignedClassId": "",
+      "isActiveDeckList": false,
+      "cardIds": [],
+      "itemKeys": [],
+      "notes": ""
+    }
+  ],
+  "refusedDecks": [
+    {
+      "label": "not an array",
+      "decks": "deck.qa.one",
+      "message": "decks must be an array of objects"
+    },
+    {
+      "label": "an entry that is not an object",
+      "decks": [
+        "deck.qa.one"
+      ],
+      "message": "decks must be an array of objects"
+    }
+  ]
+}

@@ -17,6 +17,7 @@ export const StudioSaveDownloadKind = 'ashenspire.studioSave';
 export const StudioCardsKind = 'ashenspire.studioCards';
 export const StudioArtLayersKind = 'ashenspire.studioArtLayers';
 export const StudioCardTemplatesKind = 'ashenspire.studioCardTemplates';
+export const StudioDecksKind = 'ashenspire.studioDecks';
 
 // Card edits go straight into the game's card file; only its id namespaces live there.
 export const StudioPackCardsPath = saveFilesTable.packCards.path;
@@ -44,6 +45,7 @@ export const StudioSaveFileNames = Object.freeze({
     Cards: 'cards',
     ArtLayers: 'artLayers',
     Templates: 'templates',
+    Decks: 'decks',
 });
 
 export const StudioSaveFiles = Object.freeze({
@@ -73,6 +75,12 @@ export const StudioSaveFiles = Object.freeze({
         kind: StudioCardTemplatesKind,
         dataKeys: Object.freeze(['templates']),
         stampsSavedAt: false,
+    }),
+    [StudioSaveFileNames.Decks]: Object.freeze({
+        path: studioSavePath(StudioSaveFileNames.Decks),
+        kind: StudioDecksKind,
+        dataKeys: Object.freeze(['decks']),
+        stampsSavedAt: true,
     }),
 });
 
