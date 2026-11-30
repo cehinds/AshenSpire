@@ -1,4 +1,4 @@
-import { CardChargeRules, NumericStaminaCost } from './chargedCost.js';
+import { CardChargeRules, NumericStaminaCost, StaminaCostOf } from './chargedCost.js';
 import { ApplyGearCardRules, GearSummary, GearConditionState, GearTypeEffectsEnabled } from './gearEffects.js';
 import { stanceManaCost, stanceStaminaCost } from './stanceRules.js';
 // Card faces without a combat preview (deck, rewards, shop, upgrade picker, and the draw and discard pile viewers) used to print the card's authored cost
@@ -10,18 +10,28 @@ import { stanceManaCost, stanceStaminaCost } from './stanceRules.js';
 
 let faceRun = null, runSource = null, faceCombat = null, pricer = null;
 
-const VARIABLE_COST = 'X';
+const NUMBER_TYPE = 'number';
+// A variable (X) price shows as the framework shows one: no fixed amount, marked variable.
+const VARIABLE_FACE_AMOUNT = 0;
 
 // The framework's cost profile, with Stamina and the action cost set to the price the game charges.
 // The framework reads one fixed field; the charge rules may name another, so the face follows them.
 function chargedCostProfile(registries, def)
 {
   const profile = registries.framework.costProfile(def);
-  if (def?.cost === VARIABLE_COST)
+  const rules = CardChargeRules(registries);
+  const price = StaminaCostOf(def, rules);
+  if (price != null && typeof price !== NUMBER_TYPE)
   {
-    return profile;
+    return {
+      ...profile,
+      action: VARIABLE_FACE_AMOUNT,
+      stamina: VARIABLE_FACE_AMOUNT,
+      variable: true,
+    };
   }
-  const charged = def?.resourceCosts?.sp ?? NumericStaminaCost(def, null, CardChargeRules(registries));
+  const authoredSp = def?.resourceCosts?.sp;
+  const charged = authoredSp ?? NumericStaminaCost(def, null, rules);
   if (charged === null || charged === profile.stamina)
   {
     return profile;
