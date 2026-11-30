@@ -74,6 +74,15 @@ export function ShownValue(card, path)
     return CloneJson(GetFieldValue(shownRow(card), path));
 }
 
+/** True when the composed card holds `key` (its ability grades), which set its price in play. */
+export function IsGradePriced(card, key)
+{
+    const composed = registries.cards.has(card.id)
+        ? registries.cards.get(card.id)
+        : null;
+    return Array.isArray(composed?.[key]) && composed[key].length > 0;
+}
+
 /** True when the game prices the card by the cost formula, once lessons and edits apply. */
 export function IsFormulaPriced(card)
 {

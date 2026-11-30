@@ -1,15 +1,19 @@
 // A formula-priced card's cost fields show what the game charges, under their own labels.
 // Typing a cost pins the card with its section's `formulaPricing` rules, so the pin is visible.
+import { FillTemplate } from '../../../src/model/textTemplate.js';
+import { El } from './dom.js';
 import { FieldShownValue, FieldWritePaths, SetFieldValue } from './fieldPaths.js';
 import {
     ChargedCosts,
     IsFormulaPriced,
+    IsGradePriced,
     LastChargedCosts,
     ShownValue,
 } from './gamePrice.js';
 
 const FORMULA_KEY = 'formulaPrice';
 const PRICED_FLAG = 'formulaPriced';
+const GRADED_FLAG = 'gradePriced';
 const PRICE_INPUT = 'input';
 
 export { IsFormulaPriced };
@@ -21,11 +25,30 @@ export function FormulaPrice(card, field, pricing)
     return costs[field[FORMULA_KEY].charge];
 }
 
-/** The field as the card's form draws it: a formula-priced card gets the formula variant. */
+// A cost field on a card its ability grades price: it shows the charged cost and takes no edit.
+function gradedField(field, pricing)
+{
+    const { file, note } = pricing.gradedBy;
+    return {
+        ...field,
+        hint: FillTemplate(note, { file }),
+        [GRADED_FLAG]: true,
+    };
+}
+
+/** The field as the card's form draws it: a graded or formula-priced card gets its variant. */
 export function FieldForCard(field, card, pricing)
 {
     const variant = field[FORMULA_KEY];
-    if (!variant || !pricing || !IsFormulaPriced(card))
+    if (!variant || !pricing)
+    {
+        return field;
+    }
+    if (IsGradePriced(card, pricing.gradedBy.key))
+    {
+        return gradedField(field, pricing);
+    }
+    if (!IsFormulaPriced(card))
     {
         return field;
     }
@@ -36,12 +59,30 @@ export function FieldForCard(field, card, pricing)
     };
 }
 
-/** The value a field shows for the card: the charged cost on a formula variant. */
+/** The value a field shows for the card: the charged cost on a graded or formula variant. */
 export function ShownValueForCard(field, card, pricing)
 {
-    return field[PRICED_FLAG]
+    const charged = field[PRICED_FLAG] || field[GRADED_FLAG];
+    return charged
         ? FormulaPrice(card, field, pricing)
         : FieldShownValue(card, field);
+}
+
+/** True when the field takes no edit: its card's ability grades set the price. */
+export function RefusesEdit(field)
+{
+    return Boolean(field[GRADED_FLAG]);
+}
+
+/** Makes a graded cost field read-only and shows under it which file sets the price. */
+export function MarkGradedLine(field, line, pricing)
+{
+    if (!field[GRADED_FLAG])
+    {
+        return;
+    }
+    line.querySelector(PRICE_INPUT).readOnly = true;
+    line.append(El('div', { className: pricing.gradedBy.noteClass, text: field.hint }));
 }
 
 // The kept cost keys the typed field does not write get what the game charged before the edit.

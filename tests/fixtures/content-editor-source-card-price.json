@@ -21,6 +21,11 @@
     "ethereal"
   ],
   "keywordsField": "keywords",
+  "gradedCard": {
+    "section": "sourceCards.reaver",
+    "cardId": "crimsonCleave"
+  },
+  "typedMana": 7,
   "typedSp": 3,
   "zeroedEffectKeys": [
     "amount",

@@ -13,6 +13,7 @@ import {
     FieldForCard,
     FormulaPrice,
     IsFormulaPriced,
+    RefusesEdit,
     ShownValueForCard,
 } from '../tools/score-studio/contentEditor/formulaPrice.js';
 import { ChargedCosts } from '../tools/score-studio/contentEditor/gamePrice.js';
@@ -233,4 +234,24 @@ test('a row the JSON view replaces is priced against the shown row, not reverted
     const after = charged(replaced, pricing).stamina;
     assert.notEqual(after, before);
     assert.equal(after, FIXTURE.zeroedFormulaSp);
+});
+
+test('a card its ability grades price shows the charged costs and refuses a typed cost', () =>
+{
+    const edit = sourceCard(FIXTURE.gradedCard);
+    const { card, fields, pricing } = edit;
+    const before = structuredClone(card);
+    const costs = charged(card, pricing);
+    for (const path of [FIXTURE.spField, FIXTURE.manaField])
+    {
+        const drawn = FieldForCard(fieldAt(fields, path), card, pricing);
+        assert.equal(RefusesEdit(drawn), true, path);
+        assert.ok(drawn.hint.includes(pricing.gradedBy.file), drawn.hint);
+    }
+    const manaDrawn = FieldForCard(fieldAt(fields, FIXTURE.manaField), card, pricing);
+    assert.equal(ShownValueForCard(manaDrawn, card, pricing), costs.mana);
+    applyField(edit, FIXTURE.manaField, FIXTURE.typedMana);
+    applyField(edit, FIXTURE.spField, FIXTURE.typedSp);
+    assert.deepEqual(card, before);
+    assert.deepEqual(charged(card, pricing), costs);
 });

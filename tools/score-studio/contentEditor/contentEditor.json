@@ -37,6 +37,13 @@
           "cost": "stamina",
           "manaCost": "mana"
         },
+        "gradedBy": {
+          "$note": "A card the game prices by ability grade keeps the grade's price; its cost fields only show it.",
+          "key": "gradeProfiles",
+          "file": "content/source/progressionLessonRecipes.json",
+          "note": "Set by its ability grade in {file}. Change the price there.",
+          "noteClass": "ce-template-note"
+        },
         "referenceFight": {
           "classId": "reaver",
           "enemyId": "wanderingSoldier",

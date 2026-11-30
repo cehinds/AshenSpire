@@ -11,7 +11,9 @@ import {
     FieldForCard,
     FormulaPriceControl,
     IgnoresEmpty,
+    MarkGradedLine,
     RefreshFormulaPrices,
+    RefusesEdit,
     ShownValueForCard,
 } from './formulaPrice.js';
 import { RunFieldChecks } from './formKit/fieldChecks.js';
@@ -288,7 +290,7 @@ export class ContentSection
             this.AfterChange();
             return;
         }
-        if (IgnoresEmpty(field, value))
+        if (IgnoresEmpty(field, value) || RefusesEdit(field))
         {
             return;
         }
@@ -385,6 +387,7 @@ export class ContentSection
             const line = this.templates.FieldLine(entry, field, context)
                 ?? RenderField(this.renderers, this.ui, field, value, context);
             this.KeepPriceControl(field, line);
+            MarkGradedLine(field, line, sectionPricing(this));
             return line;
         });
     }
