@@ -2,6 +2,7 @@
 // tools/mechanics-generate.mjs writes the plan, deletes folders of removed features, checks drift.
 import { FillTemplate } from '../../src/model/textTemplate.js';
 import { RuleSentences } from '../../src/model/features/ruleText.js';
+import { RunsOnRunner } from '../../src/model/features/featureRunner.js';
 
 const STATUS_KIND = 'status';
 const NOTE_KEY = '$note';
@@ -51,7 +52,15 @@ function isPortable(feature)
     return feature.runtime === PORTABLE_RUNTIME;
 }
 
-function manifestOf(feature, slug, sourceFile)
+// A feature on the runner lives in the runner's code; any other names its own legacy code.
+function legacyCodeOf(catalog, feature)
+{
+    return RunsOnRunner(feature, catalog)
+        ? catalog.parent.runner.code
+        : feature.legacyCode;
+}
+
+function manifestOf(catalog, feature, slug, sourceFile)
 {
     const isStatus = feature.kind === STATUS_KIND;
     return {
@@ -75,7 +84,7 @@ function manifestOf(feature, slug, sourceFile)
         portability: isPortable(feature)
             ? PORTABLE_RUNTIME
             : LEGACY_PORTABILITY,
-        legacy: feature.legacyCode,
+        legacy: legacyCodeOf(catalog, feature),
         feature: feature.id,
         source: sourceFile,
     };
@@ -148,7 +157,7 @@ function filesOf(catalog, feature, slug, sourceFile)
 function allFilesOf(catalog, feature, slug, sourceFile)
 {
     return {
-        [MANIFEST_FILE]: json(manifestOf(feature, slug, sourceFile)),
+        [MANIFEST_FILE]: json(manifestOf(catalog, feature, slug, sourceFile)),
         [FILE_NAMES.model]: json(modelSchemaOf(feature)),
         [FILE_NAMES.interface]: json({
             mechanic: slug,

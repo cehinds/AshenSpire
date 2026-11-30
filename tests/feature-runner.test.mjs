@@ -1,9 +1,9 @@
-// The feature runner (src/model/features/featureRunner.js): a family on the runner rebuilds its
-// statuses from its rules alone, seeded fights play the same, and a JSON-only rule edit changes
-// play.
+// The feature runner: rules alone rebuild a family, play matches, JSON-only rule edits matter.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { contentBundle } from '../src/content/index.js';
 import { featureCatalog } from '../src/content/generated/featureCatalog.js';
 import { createRegistries } from '../src/model/registries.js';
@@ -21,8 +21,7 @@ import { LoadFeatureCatalog } from '../tools/lib/featureSources.mjs';
 const CASES = JSON.parse(
     readFileSync(new URL('./fixtures/feature-runner-cases.json', import.meta.url)),
 );
-const SOURCE_DIR = new URL('../content/source/', import.meta.url);
-const SOURCE_PATH = decodeURIComponent(SOURCE_DIR.pathname.replace(/^\/(\w:)/, '$1'));
+const SOURCE_PATH = fileURLToPath(new URL('../content/source/', import.meta.url));
 const STATUSES_FILE = 'statuses.json';
 const RUNNER_PART = featureCatalog.parent.runner.part;
 const END_TURN = Object.freeze({
@@ -31,7 +30,7 @@ const END_TURN = Object.freeze({
 
 function readSource(relativePath)
 {
-    return JSON.parse(readFileSync(new URL(relativePath, SOURCE_DIR)));
+    return JSON.parse(readFileSync(join(SOURCE_PATH, relativePath)));
 }
 
 function withFamilyOn(catalog, family)
@@ -266,9 +265,26 @@ for (const family of CASES.parityFamilies)
     });
 }
 
-for (const family of CASES.runnerFamilies)
+// The row's fields that the pin or the feature's rules name, so a missing or an extra one shows.
+function runnerFieldsOf(
+    row,
+    expected,
+    feature,
+)
 {
-    test(`${family}: runs on its rules, and every status row is what its rules compile to`, () =>
+    const keys = new Set([
+        ...Object.keys(expected),
+        ...Object.keys(CompileRuleFields(feature, featureCatalog)),
+    ]);
+    return Object.fromEntries([...keys].map(key => [
+        key,
+        row[key],
+    ]));
+}
+
+for (const [family, expectedRows] of Object.entries(CASES.runnerFamilies))
+{
+    test(`${family}: runs on its rules, and each status gets the fields its rules set`, () =>
     {
         assert.equal(
             featureCatalog.parent.runner.families[family],
@@ -276,23 +292,28 @@ for (const family of CASES.runnerFamilies)
             'switched on',
         );
         const features = familyFeatures(featureCatalog, family);
-        assert.ok(features.length > 0, 'the family has features');
+        const statusIds = features.map(feature => feature.statusId).sort();
+        assert.deepEqual(
+            statusIds,
+            Object.keys(expectedRows).sort(),
+            'every status is pinned',
+        );
         for (const feature of features)
         {
             const row = contentBundle.statuses.find(status => status.id === feature.statusId);
+            const expected = expectedRows[feature.statusId];
             assert.equal(
                 feature.legacyCode,
                 undefined,
                 `${feature.id} names no legacy code`,
             );
             assert.deepEqual(
-                row,
-                RunnerPart(
-                    feature,
-                    RUNNER_PART,
+                runnerFieldsOf(
                     row,
-                    featureCatalog,
+                    expected,
+                    feature,
                 ),
+                expected,
                 feature.id,
             );
         }
@@ -318,7 +339,7 @@ for (const edit of CASES.ruleEdits)
     });
 }
 
-test('every compiling method writes a hook or a named field', () =>
+test('every compiling method writes one hook, condition or named field', () =>
 {
     for (const [name, method] of Object.entries(featureCatalog.methods.methods))
     {
@@ -327,10 +348,29 @@ test('every compiling method writes a hook or a named field', () =>
         {
             continue;
         }
-        const writesHook = typeof compiles.hook?.op === 'string';
-        const writesField = typeof compiles.field === 'string' && Object.hasOwn(compiles, 'value');
-        assert.ok(writesHook !== writesField, `${name} compiles to exactly one hook or field`);
+        const writes = [
+            typeof compiles.hook?.op === 'string',
+            typeof compiles.if?.p === 'string',
+            typeof compiles.field === 'string' && Object.hasOwn(compiles, 'value'),
+        ];
+        assert.equal(
+            writes.filter(Boolean).length,
+            1,
+            `${name} compiles to exactly one thing`,
+        );
     }
+});
+
+test('condition steps make their rule hook conditional, joined under conditionAll', () =>
+{
+    const condition = CASES.conditionCase;
+    const catalog = structuredClone(featureCatalog);
+    Object.assign(catalog.methods.methods, condition.methods);
+    const feature = {
+        ...catalog.features[condition.feature],
+        rules: [condition.rule],
+    };
+    assert.deepEqual(CompileRuleFields(feature, catalog).hooks, [condition.expectedHook]);
 });
 
 test('a family switched on with a hand-written runner field is a blocking mistake', () =>

@@ -19,6 +19,10 @@
     "icon": "status.venom"
   },
   "portability": "legacy",
+  "legacy": {
+    "file": "src/model/features/featureRunner.js",
+    "symbol": "RunnerPart"
+  },
   "feature": "venom",
   "source": "content/source/features/damageOverTime/venom.json"
 }

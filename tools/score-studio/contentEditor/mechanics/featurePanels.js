@@ -1,6 +1,7 @@
 // The panels under a Mechanics form: the rules in plain words, the mistakes, the filled engine
 // parts (Try it), and the New and Remove actions.
 import { RuleSentences } from '../../../../src/model/features/ruleText.js';
+import { RunnerParts } from '../../../../src/model/features/featureRunner.js';
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import { Button, El, Option, TextInput } from '../dom.js';
 import { ContentStore } from '../contentStore.js';
@@ -190,7 +191,10 @@ export class FeaturePanels
 
     TryPanel(built, feature)
     {
-        const parts = built.catalog?.features[feature.id]?.parts ?? {};
+        const builtFeature = built.catalog?.features[feature.id];
+        const parts = builtFeature
+            ? RunnerParts(builtFeature, built.catalog)
+            : {};
         const lines = FilledPartLines(parts)
             .filter((line) => line.path)
             .map((line) => this.ValueLine(line.path, line.value));

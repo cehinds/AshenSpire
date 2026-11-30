@@ -1,5 +1,4 @@
-// Fills {path} tokens inside JSON values: the feature catalog fills {values.x} in feature files and
-// the feature runner fills {statusId} and step settings in method templates.
+// Fills {path} tokens in JSON values for the feature catalog and the feature runner.
 import { FillTemplate } from '../textTemplate.js';
 import { LookUpPath } from '../valuePath.js';
 

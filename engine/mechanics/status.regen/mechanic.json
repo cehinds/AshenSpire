@@ -19,6 +19,10 @@
     "icon": "status.regen"
   },
   "portability": "legacy",
+  "legacy": {
+    "file": "src/model/features/featureRunner.js",
+    "symbol": "RunnerPart"
+  },
   "feature": "regen",
   "source": "content/source/features/damageOverTime/regen.json"
 }

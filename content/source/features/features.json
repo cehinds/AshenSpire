@@ -64,8 +64,12 @@
     "profilePart": "profileSwitch"
   },
   "runner": {
-    "$note": "Families whose rules decide the game: each rule step becomes the engine field its method compiles to in methods.json, so the hand-written copies in the part are ignored. A family set false still runs its legacyCode.",
+    "$note": "Families whose rules decide the game: each rule step becomes the engine field its method compiles to in methods.json, so the hand-written copies in the part are ignored. A family set false still runs its legacyCode. A step that compiles an 'if' makes its rule's hook conditional; several join under conditionAll.",
     "part": "status",
+    "code": {
+      "file": "src/model/features/featureRunner.js",
+      "symbol": "RunnerPart"
+    },
     "families": {
       "defense": false,
       "modifiers": false,
@@ -74,6 +78,10 @@
     },
     "fieldDefaults": {
       "decay": "none"
+    },
+    "conditionAll": {
+      "p": "all",
+      "list": "preds"
     }
   },
   "pipelines": {

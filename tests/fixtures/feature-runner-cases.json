@@ -1,9 +1,109 @@
 {
-  "$note": "Cases for tests/feature-runner.test.mjs: families still on legacy code whose rules alone must rebuild their statuses and play the same (parityFamilies), families already on the runner (runnerFamilies), and JSON-only rule edits that must change the game.",
+  "$note": "Cases for tests/feature-runner.test.mjs: families still on legacy code that must rebuild from rules and play the same (parityFamilies), the engine fields each status of a family on the runner must get (runnerFamilies), and JSON-only rule edits that must change the game.",
   "parityFamilies": [],
-  "runnerFamilies": [
-    "damageOverTime"
-  ],
+  "runnerFamilies": {
+    "damageOverTime": {
+      "burn": {
+        "decay": "perTurnEnd",
+        "fluxPerTurn": 1,
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "loseHp",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "burn",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "venom": {
+        "decay": "perTurnEnd",
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "loseHp",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "venom",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "crimsonBlight": {
+        "decay": {
+          "duration": 3
+        },
+        "fluxPerTurn": 1,
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "loseHp",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "crimsonBlight",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "necroticBlight": {
+        "decay": "none",
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "loseHp",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "necroticBlight",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "regen": {
+        "decay": "none",
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "heal",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "regen",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
   "fight": {
     "enemyId": "wanderingSoldier",
     "seeds": [
@@ -99,5 +199,65 @@
     "feature": "regen",
     "field": "decay",
     "value": "perTurnEnd"
+  },
+  "conditionCase": {
+    "feature": "burn",
+    "methods": {
+      "whileHeldTest": {
+        "compiles": {
+          "if": {
+            "p": "hasStatus",
+            "status": "{statusId}"
+          }
+        }
+      },
+      "whenTargetTest": {
+        "compiles": {
+          "if": {
+            "p": "eventTargetIsOwner"
+          }
+        }
+      }
+    },
+    "rule": {
+      "on": "cardPlayed",
+      "do": [
+        {
+          "method": "whileHeldTest"
+        },
+        {
+          "method": "loseHpPerStack"
+        },
+        {
+          "method": "whenTargetTest"
+        }
+      ]
+    },
+    "expectedHook": {
+      "on": "cardPlayed",
+      "do": [
+        {
+          "op": "loseHp",
+          "target": "owner",
+          "amount": {
+            "f": "stacks",
+            "status": "burn",
+            "of": "owner"
+          }
+        }
+      ],
+      "if": {
+        "p": "all",
+        "preds": [
+          {
+            "p": "hasStatus",
+            "status": "burn"
+          },
+          {
+            "p": "eventTargetIsOwner"
+          }
+        ]
+      }
+    }
   }
 }

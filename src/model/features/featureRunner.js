@@ -1,9 +1,10 @@
-// The feature runner: each step of a feature's rules becomes the generic engine field its method
-// names in methods.json (a status hook for the ops interpreter, or a field such as decay).
+// Each rule step becomes the hook, condition or field its method compiles to in methods.json.
 import { FillTokens } from './featureTokens.js';
 
 const NOTE_KEY = '$note';
 const HOOKS_FIELD = 'hooks';
+const HOOK_KIND = 'hook';
+const CONDITION_KIND = 'if';
 const STEP_TOKENS = Object.freeze({
     whole: /^\{([\w.]+)\}$/,
     any: /\{([\w.]+)\}/g,
@@ -33,33 +34,75 @@ function stepScope(feature, step)
     };
 }
 
+// Each step of `rule` whose method compiles `kind` (hook or if), filled from the step.
+function compiledParts(
+    feature,
+    rule,
+    catalog,
+    kind,
+)
+{
+    return (rule.do ?? [])
+        .map(step => ({
+            step,
+            template: compilesOf(catalog, step)?.[kind],
+        }))
+        .filter(({ template }) => template)
+        .map(({ step, template }) =>
+            FillTokens(
+                template,
+                stepScope(feature, step),
+                STEP_TOKENS,
+            )
+        );
+}
+
+// One condition stays as it is; several join under the runner's conditionAll predicate.
+function joinConditions(conditions, catalog)
+{
+    if (conditions.length < 2)
+    {
+        return conditions[0];
+    }
+    const join = runnerSettings(catalog).conditionAll;
+    return {
+        p: join.p,
+        [join.list]: conditions,
+    };
+}
+
 function compileHook(
     feature,
     rule,
     catalog,
 )
 {
-    const effects = (rule.do ?? [])
-        .map(step => ({
-            step,
-            compiles: compilesOf(catalog, step),
-        }))
-        .filter(({ compiles }) => compiles?.hook)
-        .map(({ step, compiles }) =>
-            FillTokens(
-                compiles.hook,
-                stepScope(feature, step),
-                STEP_TOKENS,
-            )
-        );
+    const effects = compiledParts(
+        feature,
+        rule,
+        catalog,
+        HOOK_KIND,
+    );
     if (!effects.length)
     {
         return null;
     }
-    return {
+    const conditions = compiledParts(
+        feature,
+        rule,
+        catalog,
+        CONDITION_KIND,
+    );
+    const hook = {
         on: rule.on,
         do: effects,
     };
+    return conditions.length
+        ? {
+            ...hook,
+            if: joinConditions(conditions, catalog),
+        }
+        : hook;
 }
 
 function compileFields(feature, catalog)
@@ -98,8 +141,7 @@ function ownedFields(catalog)
     ]);
 }
 
-// The fields a feature on the runner still writes by hand in its runner part: each one is a
-// mistake, since its rules write it.
+// Runner fields a feature on the runner still hand-writes in its part; its rules own them.
 export function HandWrittenRunnerFields(feature, catalog)
 {
     const part = feature.parts?.[runnerSettings(catalog).part];
@@ -138,8 +180,7 @@ export function CompileRuleFields(feature, catalog)
         : fields;
 }
 
-// Part `partName` of `feature` with the runner's fields in place of its hand-written ones, or the
-// part unchanged when its family is not on the runner.
+// The part with compiled fields in place of hand-written ones; unchanged when its family is off.
 export function RunnerPart(
     feature,
     partName,
@@ -158,4 +199,22 @@ export function RunnerPart(
         ...Object.fromEntries(kept),
         ...CompileRuleFields(feature, catalog),
     };
+}
+
+// Every part of `feature` as play sees it, with the runner part compiled.
+export function RunnerParts(feature, catalog)
+{
+    const entries = Object.entries(feature.parts ?? {});
+    return Object.fromEntries(entries.map(([name, part]) =>
+    {
+        return [
+            name,
+            RunnerPart(
+                feature,
+                name,
+                part,
+                catalog,
+            ),
+        ];
+    }));
 }
