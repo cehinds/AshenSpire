@@ -346,6 +346,100 @@
           "includes": "tag bonuses, keywords, multipliers"
         }
       ]
+    },
+    {
+      "name": "more properties, then back to deck",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "decks"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        },
+        {
+          "click": ".deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        },
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.acidSplash\"] .deck-edit-toggle"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": ".deck-member[data-deck-card-id=\"core.acidSplash\"] .deck-member-head"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": "#customization-card-menu-button"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": "#customization-card-menu button:first-of-type"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": "#customization-back-to-deck"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Back in Decks, the expanded row still shows the Name field",
+          "selector": ".deck-member.is-expanded #edit-name"
+        },
+        {
+          "kind": "visible",
+          "label": "Back in Decks, the expanded row still shows SP Cost",
+          "selector": ".deck-member.is-expanded #edit-sp"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The Back to deck button is still showing",
+          "selector": "#customization-back-to-deck"
+        }
+      ]
     }
   ]
 }
