@@ -261,6 +261,9 @@
     "tools/score-studio/studio/views.js": {
       "max": 1
     },
+    "tools/score-studio/studio/weightBulk.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/weightRow.js": {
       "max": 26
     },

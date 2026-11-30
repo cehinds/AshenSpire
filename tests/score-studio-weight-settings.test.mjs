@@ -1,4 +1,5 @@
-// The Weights tab categories and defaults: create, rename, delete, move rows, fall back, defaults.
+// The Weights tab categories, defaults and bulk actions: categories, defaults, reset, zero,
+// export and import.
 // Cases come from tests/fixtures/score-studio-weight-settings.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,6 +18,14 @@ import {
     SetDefaults,
     StartingWeightSettings,
 } from '../tools/score-studio/studio/weightSettings.js';
+import {
+    ApplyImportedWeights,
+    IsWeightsImport,
+    ResetToDefault,
+    SetToZero,
+    ShownValues,
+    WeightsExport,
+} from '../tools/score-studio/studio/weightBulk.js';
 
 const fixture = JSON.parse(
     readFileSync(new URL('./fixtures/score-studio-weight-settings.json', import.meta.url), 'utf8'),
@@ -149,4 +158,88 @@ test('weight settings normalize stored settings and merge imported ones', () =>
     assert.equal(categoryIds(merged).length, categoryIds(starting()).length + 1);
     assert.deepEqual(merged.assignments, fixture.importDocument.assignments);
     assert.deepEqual(merged.defaults, fixture.importDocument.defaults);
+});
+
+// Fake rows whose set() records the value, as the Weights rows' setters write the config.
+function fakeEntries()
+{
+    return fixture.rows.map((row) =>
+    {
+        const entry = {
+            key: row.key,
+            groupKey: row.groupKey,
+            row: {
+                ...row,
+                set: (value) =>
+                {
+                    entry.row.val = value;
+                },
+            },
+        };
+        return entry;
+    });
+}
+
+function valuesOf(entries)
+{
+    return Object.fromEntries(entries.map((entry) => [entry.key, entry.row.val]));
+}
+
+test('weights bulk: reset sets each row to its saved default, else the game value', () =>
+{
+    const entries = fakeEntries();
+    const settings = SetDefaults(starting(), fixture.defaults);
+    assert.equal(ResetToDefault(entries, settings), entries.length);
+    for (const [key, expected] of Object.entries(fixture.expectedDefaults))
+    {
+        assert.equal(valuesOf(entries)[key], expected, key);
+    }
+});
+
+test('weights bulk: set as default stores the shown values', () =>
+{
+    const entries = fakeEntries();
+    const settings = SetDefaults(starting(), ShownValues(entries));
+    ResetToDefault(entries, settings);
+    assert.deepEqual(valuesOf(entries), valuesOf(fakeEntries()));
+});
+
+test('weights bulk: set to 0 leaves the skipped groups alone', () =>
+{
+    const entries = fakeEntries();
+    assert.deepEqual(SetToZero(entries, fixture.zeroSkipGroups), fixture.expectedZero);
+    for (const entry of entries)
+    {
+        const skipped = fixture.zeroSkipGroups.includes(entry.groupKey);
+        const original = fixture.rows.find((row) => row.key === entry.key).val;
+        const expected = skipped
+            ? original
+            : 0;
+        assert.equal(entry.row.val, expected, entry.key);
+    }
+});
+
+test('weights bulk: export then import gives back the same values and settings', () =>
+{
+    const { settings } = CreateCategory(starting(), fixture.create.label);
+    const exported = JSON.parse(JSON.stringify(WeightsExport(fakeEntries(), settings)));
+    assert.equal(IsWeightsImport(exported), true);
+    const target = fakeEntries();
+    SetToZero(target, []);
+    const counts = ApplyImportedWeights(target, exported.weights);
+    assert.deepEqual(counts, {
+        applied: target.length,
+        unknown: 0,
+    });
+    assert.deepEqual(valuesOf(target), valuesOf(fakeEntries()));
+    assert.deepEqual(MergeWeightSettings(starting(), exported), settings);
+});
+
+test('weights bulk: import counts unknown keys and refuses other files', () =>
+{
+    const counts = ApplyImportedWeights(fakeEntries(), fixture.importDocument.weights);
+    assert.deepEqual(counts, fixture.expectedImport);
+    assert.equal(IsWeightsImport(fixture.importDocument), true);
+    assert.equal(IsWeightsImport({ kind: fixture.create.label, weights: {} }), false);
+    assert.equal(IsWeightsImport(fixture.rows), false);
 });
