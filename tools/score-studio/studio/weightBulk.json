@@ -4,7 +4,7 @@
     "rank"
   ],
   "zeroValue": 0,
-  "exportKind": "ashenspire.studioWeights",
+  "exportKind": "ashenspire.studioWeightsExport",
   "exportVersion": 1,
   "exportFileName": "ashenspire-weights.json"
 }

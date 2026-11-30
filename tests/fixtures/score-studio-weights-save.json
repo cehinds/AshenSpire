@@ -1,0 +1,53 @@
+{
+  "$note": "Cases for the Studio weights file: the applied weights and Weights tab settings a Save writes, and what the server refuses.",
+  "data": {
+    "scoring": {
+      "costs": {
+        "sp": {
+          "weight": 5
+        }
+      },
+      "layers": {
+        "rank": {
+          "enabled": false
+        }
+      }
+    },
+    "categories": [
+      {
+        "id": "costs",
+        "label": "Costs"
+      },
+      {
+        "id": "unsorted",
+        "label": "Unsorted"
+      }
+    ],
+    "assignments": {
+      "costs:sp": "costs"
+    },
+    "defaults": {
+      "costs:sp": 4
+    }
+  },
+  "refused": [
+    {
+      "label": "scoring that is not an object",
+      "field": "scoring",
+      "value": [],
+      "message": "scoring must be a JSON object"
+    },
+    {
+      "label": "categories that are not a list",
+      "field": "categories",
+      "value": {},
+      "message": "categories must be an array of objects"
+    },
+    {
+      "label": "defaults that are not an object",
+      "field": "defaults",
+      "value": 3,
+      "message": "defaults must be a JSON object"
+    }
+  ]
+}

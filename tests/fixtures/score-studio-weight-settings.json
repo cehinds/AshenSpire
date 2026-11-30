@@ -76,7 +76,7 @@
     "skipped": 1
   },
   "importDocument": {
-    "kind": "ashenspire.studioWeights",
+    "kind": "ashenspire.studioWeightsExport",
     "version": 1,
     "weights": {
       "costs:sp": 11,
