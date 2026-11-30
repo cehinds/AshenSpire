@@ -1,4 +1,4 @@
-import { CardChargeRules, NumericStaminaCost, StaminaCostOf } from './chargedCost.js';
+import { CardChargeRules, IsVariableCost, NumericStaminaCost } from './chargedCost.js';
 import { ApplyGearCardRules, GearSummary, GearConditionState, GearTypeEffectsEnabled } from './gearEffects.js';
 import { stanceManaCost, stanceStaminaCost } from './stanceRules.js';
 // Card faces without a combat preview (deck, rewards, shop, upgrade picker, and the draw and discard pile viewers) used to print the card's authored cost
@@ -10,7 +10,6 @@ import { stanceManaCost, stanceStaminaCost } from './stanceRules.js';
 
 let faceRun = null, runSource = null, faceCombat = null, pricer = null;
 
-const NUMBER_TYPE = 'number';
 // A variable (X) price shows as the framework shows one: no fixed amount, marked variable.
 const VARIABLE_FACE_AMOUNT = 0;
 
@@ -20,8 +19,7 @@ function chargedCostProfile(registries, def)
 {
   const profile = registries.framework.costProfile(def);
   const rules = CardChargeRules(registries);
-  const price = StaminaCostOf(def, rules);
-  if (price != null && typeof price !== NUMBER_TYPE)
+  if (IsVariableCost(def, rules))
   {
     return {
       ...profile,
@@ -88,9 +86,16 @@ export function FaceCostProfile(registries, def, run = faceRun ?? runSource?.() 
   if (fight && GearTypeEffectsEnabled(ctx)) {
     const mana = stanceManaCost(profile.mana || 0, ctx.player, def, ctx);
     const stamina = stanceStaminaCost(profile.stamina || 0, ctx.player, def, ctx, profile.mana || 0);
-    profile = { ...profile, mana, stamina, ...(def.cost === 'X' ? {} : { action: stamina }) };
+    const variable = IsVariableCost(def, CardChargeRules(registries));
+    profile = { ...profile, mana, stamina, ...(variable ? {} : { action: stamina }) };
   }
   const price = pricer(ctx, def, { stamina: profile.stamina || 0, mana: profile.mana || 0 });
   if (price.stamina === (profile.stamina || 0) && price.mana === (profile.mana || 0)) return profile;
-  return { ...profile, mana: price.mana, stamina: price.stamina, ...(def.cost === 'X' ? {} : { action: price.stamina }) };
+  const variable = IsVariableCost(def, CardChargeRules(registries));
+  return {
+    ...profile,
+    mana: price.mana,
+    stamina: price.stamina,
+    ...(variable ? {} : { action: price.stamina }),
+  };
 }
