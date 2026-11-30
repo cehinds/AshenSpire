@@ -81,8 +81,12 @@ export function MarkGradedLine(field, line, pricing)
     {
         return;
     }
-    line.querySelector(PRICE_INPUT).readOnly = true;
-    line.append(El('div', { className: pricing.gradedBy.noteClass, text: field.hint }));
+    // The note shares the input's cell, so the form's label and control columns stay aligned.
+    const input = line.querySelector(PRICE_INPUT);
+    const cell = El('div');
+    input.readOnly = true;
+    input.replaceWith(cell);
+    cell.append(input, El('div', { className: pricing.gradedBy.noteClass, text: field.hint }));
 }
 
 // The kept cost keys the typed field does not write get what the game charged before the edit.
