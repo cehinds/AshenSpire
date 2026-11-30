@@ -252,7 +252,7 @@
               </label>
               <label><span class="cost-label" data-text="cardsTab.basics.spCost"><span id="cost-score-sp" class="feature-score"></span></span><input id="edit-sp" type="number" min="0" max="10" /></label>
               <label><span class="cost-label" data-text="cardsTab.basics.mpCost"><span id="cost-score-mp" class="feature-score"></span></span><input id="edit-mp" type="number" min="0" max="10" /></label>
-              <label><span class="cost-label" data-text="cardsTab.basics.costRule"></span><output id="edit-cost-rule"></output></label>
+              <label><span class="cost-label" data-text="cardsTab.basics.costRule"></span><select id="edit-cost-rule" class="cost-rule-select"><option value="formula" data-text="cardsTab.basics.costRuleFormula"></option><option value="set" data-text="cardsTab.basics.costRuleSet"></option></select></label>
               <label><span class="cost-label" data-text="cardsTab.basics.hpCost"><span id="cost-score-hp" class="feature-score"></span></span><input id="edit-loseHp" type="number" min="0" max="50" /></label>
               <div class="form-wide">
                 <div class="text-auto-row">
@@ -260,6 +260,7 @@
                   <label class="studio-toggle" data-text-title="cardsTab.basics.autoTextTip" data-text-end="cardsTab.basics.autoText"><input id="toggle-auto-text" type="checkbox" /></label>
                 </div>
                 <textarea id="edit-text" rows="3" spellcheck="true"></textarea>
+                <div id="text-face-print" class="studio-muted text-hint" role="status" hidden></div>
                 <span class="studio-muted text-hint" data-text="cardsTab.basics.textHint"><button id="btn-text-from-effects" class="link-btn" type="button" data-text-title="cardsTab.basics.textFromEffectsTip" data-text="cardsTab.basics.textFromEffects"></button></span>
                 <div id="text-warnings" class="text-warnings" role="status"></div>
               </div>
@@ -291,7 +292,34 @@
               <button type="button" class="q-chip" data-quick-add="kw:retain" data-text="cardsTab.quickAdd.retain"></button>
             </div>
             <div id="active-features-list" class="active-features-list"></div>
+          </details>
+
+          <details id="upgrade-section" class="inspector-section" data-section="upgrade" open>
+            <summary class="section-head">
+              <h3 data-text="cardsTab.upgradeSection.heading"></h3>
+              <label class="studio-toggle" data-text-title="cardsTab.upgradeSection.previewTip" data-text-end="cardsTab.upgradeSection.preview"><input id="toggle-upgraded-preview" type="checkbox" /></label>
+            </summary>
             <div id="upgrade-features-list" class="active-features-list" data-text-aria-label="cardsTab.upgradeRows.listLabel"></div>
+            <div class="form-grid upgrade-costs">
+              <label><span class="cost-label" data-text="cardsTab.upgradeSection.spCost"></span><input id="upgrade-sp" type="number" min="0" max="10" /></label>
+              <label><span class="cost-label" data-text="cardsTab.upgradeSection.mpCost"></span><input id="upgrade-mp" type="number" min="0" max="10" /></label>
+            </div>
+            <div class="add-feature-bar">
+              <select id="upgrade-add-select" data-text-aria-label="cardsTab.upgradeSection.addLabel">
+                <option value="" data-text="cardsTab.upgradeSection.addPrompt"></option>
+              </select>
+              <button id="upgrade-add-button" class="s-btn" type="button" data-text="cardsTab.upgradeSection.add"></button>
+            </div>
+            <div id="upgrade-keyword-chips" class="quick-add-chips"></div>
+            <div class="form-wide">
+              <div class="text-auto-row">
+                <label for="upgrade-text" data-text="cardsTab.upgradeSection.text"></label>
+                <label class="studio-toggle" data-text-title="cardsTab.upgradeSection.autoTextTip" data-text-end="cardsTab.basics.autoText"><input id="toggle-auto-upgrade-text" type="checkbox" /></label>
+              </div>
+              <textarea id="upgrade-text" rows="2" spellcheck="true"></textarea>
+              <div id="upgrade-text-print" class="studio-muted text-hint" role="status" hidden></div>
+            </div>
+            <div id="upgrade-derived" class="studio-muted text-hint upgrade-derived"></div>
           </details>
 
           <details id="card-art-layers-section" class="inspector-section" data-section="card-art-layers">

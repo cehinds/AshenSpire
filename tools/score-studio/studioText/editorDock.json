@@ -127,6 +127,7 @@
     "removeFromDeck": "Remove from deck…",
     "rebalance": "Rebalance…",
     "editArt": "Edit card art",
+    "resetSectionOrder": "Reset section order",
     "viewJson": "View or edit JSON…",
     "exportJson": "Export card JSON",
     "exportJsonHint": "Download this card as an importable JSON file"
