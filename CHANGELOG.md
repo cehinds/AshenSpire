@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Game changes go through Score Studio** ([#3141](https://github.com/cehinds/AshenSpire/pull/3141), `0.7.5.365`). New team skills make every card and rule change in Score Studio, and extend Studio when it cannot.
+- **Game changes go through Score Studio** ([#3141](https://github.com/cehinds/AshenSpire/pull/3141), `0.7.5.367`). New team skills make every card and rule change in Score Studio, and extend Studio when it cannot.
+- **Review checklist applied** ([#3179](https://github.com/cehinds/AshenSpire/pull/3179), `0.7.5.367`). Long test cases, Studio sections and prevention tooltips move to their own JSON files, and most fine-grained and save-repin tests are off for now.
 - **Defense fades by its rules** ([#3186](https://github.com/cehinds/AshenSpire/pull/3186), `0.7.5.365`). How Ward, Barrier and Staggered fade now comes from their rules in Score Studio. Play is unchanged.
 - **Studio template, rebalance and gallery words, merge train** ([#3188](https://github.com/cehinds/AshenSpire/pull/3188), `0.7.5.363`). Lands #3132, #3137 and #3171 together.
 - **Studio art, inspector and scoring words, merge train** ([#3189](https://github.com/cehinds/AshenSpire/pull/3189), `0.7.5.361`). Lands #3174, #3177 and #3183 together.
