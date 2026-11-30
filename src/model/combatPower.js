@@ -59,14 +59,18 @@ function slimOf(full) {
   }
   return {
     full, model: full.model, tags, keywords: full.keywords,
-    costs: Object.fromEntries(Object.entries(full.costs).map(([k, v]) => [k, v.weight])),
-    effects: Object.fromEntries(Object.entries(full.effects).map(([k, v]) => [k, [v.weight, v.per]])),
-    statuses: Object.fromEntries(Object.entries(full.statuses).map(([k, v]) => [k, [v.weight, v.target]])),
+    costs: Object.fromEntries(Object.entries(full.costs).map(([k, v]) => [k, ActiveWeight(v)])),
+    costPer: Object.fromEntries(Object.entries(full.costs).map(([k, v]) => [k, v.per ?? 1])),
+    effects: Object.fromEntries(Object.entries(full.effects).map(([k, v]) => [k, [ActiveWeight(v), v.per]])),
+    statuses: Object.fromEntries(Object.entries(full.statuses).map(([k, v]) => [k, [ActiveWeight(v), v.target]])),
     // Owner 2026-11-27: a cost, effect or status with `multiplier: true` scores P x weight x units instead of weight x units.
     multiplied: { costs: multipliedKeys(full.costs), effects: multipliedKeys(full.effects), statuses: multipliedKeys(full.statuses) },
     decayOne: new Set(full.cardModel.decayOneStatuses),
   };
 }
+
+/** A weight row's weight, or 0 when the row carries `enabled: false` (the one place a switch is read). */
+export const ActiveWeight = (row) => (row.enabled === false ? 0 : row.weight);
 
 const multipliedKeys = (section) => new Set(Object.entries(section || {}).filter(([, v]) => v && v.multiplier === true).map(([k]) => k));
 
@@ -161,15 +165,17 @@ function scorePrepared(c, scoring, S, context) {
   // Multiplier-form costs, effects and statuses wait for P: [part key, weight, units, is an effect part].
   const deferred = [];
   const cost = (part, k, units) => {
-    if (S.multiplied.costs.has(k)) deferred.push([part, S.costs[k], units, false]);
-    else add(part, S.costs[k] * units);
+    // Points per N units, kept exact like an effect per N; the total rounds half away from zero.
+    const perUnits = units / S.costPer[k];
+    if (S.multiplied.costs.has(k)) deferred.push([part, S.costs[k], perUnits, false]);
+    else add(part, S.costs[k] * perUnits);
   };
   const effect = (part, k, amt, scale = 1) => {
     if (S.multiplied.effects.has(k)) deferred.push([part, S.effects[k][0], amt / S.effects[k][1] * scale, true]);
     else addFx(part, ew(S, k, amt) * scale);
   };
   const area = c.tags.includes(CM.areaTag) ? M.ENEMIES : 1;
-  cost('SP', 'sp', c.sp); cost('MP', 'mp', c.mp);
+  cost('SP', 'sp', c.sp); cost('MP', 'mp', c.mp); cost('ACTION', 'action', c.action || 0);
   effect('damage', 'damage', c.dmg, area);
   const blockBreakRule = MechanicRule('blockBreak', context);
   if (c.blockBreak && (!blockBreakRule || blockBreakRule.enabled !== false) && S.effects.blockBreak) {
