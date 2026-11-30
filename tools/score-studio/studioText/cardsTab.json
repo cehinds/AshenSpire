@@ -100,6 +100,7 @@
     "costRule": "Price ",
     "costRuleFormula": "Formula",
     "costRuleSet": "Set",
+    "costRuleShown": "{rule} ({stamina} SP, {mana} MP)",
     "costRuleFormulaTip": "Priced by the cost formula from its effects: {stamina} SP, {mana} MP. Choose Set to price it yourself.",
     "costRuleSetTip": "Priced at the SP and MP set on this card: {stamina} SP, {mana} MP. Choose Formula to let the cost formula price it.",
     "costRuleXTip": "An X card spends all it has, so it has no fixed price.",

@@ -12,6 +12,7 @@ import {
 } from '../../../src/model/chargedCost.js';
 import { studioRegistries, UNLOCK_META } from './studioCore.js';
 import pricingConfig from './chargedCosts.json' with { type: 'json' };
+import { StudioText } from '../studioText.js';
 
 const PRICE_CARD_INSTANCE_PREFIX = 'studio-price-card-';
 // One reader per registries object, built on first use; edits reach it through the overrides.
@@ -127,6 +128,25 @@ export function CostRuleTipKey(definition)
         return pricingConfig.costRuleText.tips.x;
     }
     return pricingConfig.costRuleText.tips[CostRuleOf(definition)];
+}
+
+/** The words of each Price choice; the chosen one also shows the price the game charges. */
+export function CostRuleLabels(definition, costs)
+{
+    const chosen = CostRuleOf(definition);
+    return Object.fromEntries(Object.entries(CostRule).map(([name, rule]) =>
+    {
+        const label = StudioText(pricingConfig.costRuleText.texts[name]);
+        return [
+            rule,
+            rule === chosen && !IsXCostCard(definition)
+                ? StudioText(pricingConfig.costRuleText.shown, {
+                    rule: label,
+                    ...costs,
+                })
+                : label,
+        ];
+    }));
 }
 
 function releaseCosts(definition)

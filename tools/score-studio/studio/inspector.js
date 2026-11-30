@@ -21,6 +21,7 @@ import {
 } from './cardModel.js';
 import {
     ChargedCardCosts,
+    CostRuleLabels,
     CostRuleOf,
     CostRuleOutputId,
     CostRuleTipKey,
@@ -235,7 +236,13 @@ function renderCostRule(def)
     const rule = byId(InspectorId.costRule);
     rule.value = CostRuleOf(def);
     rule.disabled = IsXCostCard(def);
-    rule.title = StudioText(CostRuleTipKey(def), shownCosts(def));
+    const costs = shownCosts(def);
+    rule.title = StudioText(CostRuleTipKey(def), costs);
+    const labels = CostRuleLabels(def, costs);
+    for (const option of rule.options)
+    {
+        option.textContent = labels[option.value];
+    }
 }
 
 /** Shows the card's charged SP and MP; live edits call it so a changed effect reprices at once. */

@@ -24,7 +24,7 @@
     "$note_releaseKeeps": "Choosing Formula drops the pin's fields and prices except these: the action price stays so the cost formula still prices the card."
   },
   "costRuleText": {
-    "$note": "The card editor's Price control, in the element outputId names: a choice of values.formula (the cost formula prices the card) or values.set (the card's own SP and MP). The tips are the Studio text keys of its hover; {stamina} and {mana} in them are the price the game charges.",
+    "$note": "The card editor's Price control, in the element outputId names: a choice of values.formula (the cost formula prices the card) or values.set (the card's own SP and MP). The tips are the Studio text keys of its hover; {stamina} and {mana} in them are the price the game charges. texts name each choice; shown fills the chosen one with the price the game charges.",
     "outputId": "edit-cost-rule",
     "values": {
       "formula": "formula",
@@ -34,6 +34,11 @@
       "formula": "cardsTab.basics.costRuleFormulaTip",
       "set": "cardsTab.basics.costRuleSetTip",
       "x": "cardsTab.basics.costRuleXTip"
-    }
+    },
+    "texts": {
+      "formula": "cardsTab.basics.costRuleFormula",
+      "set": "cardsTab.basics.costRuleSet"
+    },
+    "shown": "cardsTab.basics.costRuleShown"
   }
 }
