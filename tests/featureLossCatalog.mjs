@@ -1,5 +1,5 @@
-// A copy of the shipped feature catalog whose status `statusId` loses `loss` stacks at its
-// owner's turn start; tests hand it to a context as `featureCatalog`, never mutating the shipped one.
+// A copy of the shipped feature catalog whose status `statusId` loses `loss` stacks a turn.
+// Tests hand it to a context as `featureCatalog`; the shipped catalog is never changed.
 import { featureCatalog } from '../src/content/generated/featureCatalog.js';
 
 const TURN_START_EVENT = 'ownerTurnStart';
