@@ -124,7 +124,7 @@
       "max": 13
     },
     "tools/score-studio/studio/cardWeightRows.js": {
-      "max": 38
+      "max": 35
     },
     "tools/score-studio/studio/chargedCosts.js": {
       "max": 1
@@ -150,6 +150,9 @@
     "tools/score-studio/studio/featureText.js": {
       "max": 99
     },
+    "tools/score-studio/studio/featureWeightKeys.js": {
+      "max": 3
+    },
     "tools/score-studio/studio/filterPanel.js": {
       "max": 2
     },
@@ -163,7 +166,7 @@
       "max": 10
     },
     "tools/score-studio/studio/inspector.js": {
-      "max": 162
+      "max": 163
     },
     "tools/score-studio/studio/inspectorScore.js": {
       "max": 116

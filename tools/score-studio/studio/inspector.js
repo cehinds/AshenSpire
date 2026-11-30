@@ -37,6 +37,10 @@ import { RenderScoreParts } from './scoreBreakdown.js';
 import { SelectedCardDef } from './cardEdit.js';
 import { StudioText } from '../studioText.js';
 import { RenderUpgradeRows } from './upgradeRows.js';
+import {
+    EffectRowKey,
+    NamedWeightKey,
+} from './featureWeightKeys.js';
 
 // Tags kept off the Active Features list: bookkeeping the inspector edits elsewhere.
 const HIDDEN_TAG_PREFIXES = Object.freeze([
@@ -71,6 +75,7 @@ const InspectorId = Object.freeze({
 });
 const HIDDEN_CLASS = 'hidden';
 const FEATURE_ROW_CLASS = 'feature-row';
+const WEIGHT_KEY_ATTRIBUTE = 'data-weight-key';
 const ROW_TAG = 'div';
 const SUBCLASS_PREFIX = 'subclass.';
 const MUTED_CLASS = 'studio-muted';
@@ -520,11 +525,19 @@ function tagRowHtml(tag, chip)
     return `${label}${controlsHtml(chip, remove)}${InfoLineHtml(info)}`;
 }
 
-function appendFeatureRow(list, html)
+function appendFeatureRow(
+    list,
+    html,
+    weightKey,
+)
 {
     const row = document.createElement(ROW_TAG);
     row.className = FEATURE_ROW_CLASS;
     row.innerHTML = html;
+    if (weightKey)
+    {
+        row.setAttribute(WEIGHT_KEY_ATTRIBUTE, weightKey);
+    }
     list.appendChild(row);
 }
 
@@ -560,6 +573,7 @@ function renderFeatureList(def, sc)
                     index,
                     nextChip(),
                 ),
+                EffectRowKey(effect),
             );
         }
     });
@@ -572,11 +586,16 @@ function renderFeatureList(def, sc)
                 index,
                 nextChip(),
             ),
+            NamedWeightKey(keyword),
         );
     });
     ShownTagsOf(def).forEach(tag =>
     {
-        appendFeatureRow(list, tagRowHtml(tag, nextChip()));
+        appendFeatureRow(
+            list,
+            tagRowHtml(tag, nextChip()),
+            NamedWeightKey(tag),
+        );
     });
     appendEmptyNote(list);
 }

@@ -312,6 +312,12 @@
       "$note": "The Edit, Duplicate and Delete icon column on a gallery card tile, added on first hover and run through the pane strip's command functions. Wire() listens on the cards grid."
     },
     {
+      "id": "featureWeightKeys",
+      "path": "./featureWeightKeys.js",
+      "enabled": true,
+      "$note": "The Weights row key a card's effect, status, keyword or tag is scored by. Pure, no listeners."
+    },
+    {
       "id": "weightUsage",
       "path": "./weightUsage.js",
       "enabled": true,
