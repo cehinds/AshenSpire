@@ -161,6 +161,25 @@
     "rarityChanged": "Set the rarity of {count} to {rarity}.",
     "copiesMark": "×{count}"
   },
+  "deckRules": {
+    "$note": "The foldable Deck rules section of the open deck and the warning chips they show. Rules only warn; they never block an edit or Test deck.",
+    "heading": "Deck rules",
+    "summaryOk": "Deck rules: no warnings",
+    "summaryWarn": "Deck rules: {count} warning(s)",
+    "maxCopies": "Max copies of a card",
+    "minSize": "Smallest deck",
+    "maxSize": "Largest deck",
+    "rarityLimit": "Max {rarity} cards",
+    "classes": "Allowed classes (none checked means any)",
+    "anyPlaceholder": "any",
+    "chipCopies": "{have} copies, max {limit}",
+    "chipRarity": "{have} {rarity}, max {limit}",
+    "chipClass": "{class} is not allowed",
+    "chipTooSmall": "Deck has {have}, needs {limit}",
+    "chipTooBig": "Deck has {have}, max {limit}",
+    "testWarn": "Testing {deck} with {count} rule warning(s): {first}",
+    "readOnly": "Copy this list to a custom deck to set rules."
+  },
   "deckHeader": {
     "$note": "The open deck's header: Save, Test deck, class and active list.",
     "save": "Save",

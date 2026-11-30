@@ -20,6 +20,7 @@ import {
   RemoveFromDeck,
 } from '../tools/score-studio/deckSelectionActions.js';
 import { CopiesOf, DeckSize } from '../tools/score-studio/deckCopies.js';
+import { DeckRuleBreaks, EffectiveRules } from '../tools/score-studio/deckRules.js';
 import { CreateDeckReorder } from '../tools/score-studio/deckTileReorder.js';
 import { DeckMenuEntries } from '../tools/score-studio/deckTileMenuEntries.js';
 import { resolveStudioDeck } from '../tools/score-studio/deckCatalog.js';
@@ -216,4 +217,37 @@ test('moving takes the cards from one deck, copying only adds them to the other'
   assert.deepEqual(deckOf({ customDecks: copied }, targetId).cardIds, copyTargetCardIds);
   assert.equal(deckOf({ customDecks: copied }, deckId).cardIds.length, 4);
   assert.equal(MoveToDeck(state.customDecks, deckId, deckId, ids), state.customDecks);
+});
+
+function rulesFixtureDeck(own)
+{
+  const state = freshState();
+  const doubled = DuplicateInDeck(state.customDecks, 'deck_one', [fixture.rules.doubledId]);
+  return { ...deckOf({ customDecks: doubled }, 'deck_one'), rules: own };
+}
+
+test('a deck breaking copies, rarity and class rules gets one break per card involved', () =>
+{
+  const deck = rulesFixtureDeck(fixture.rules.own);
+  const breaks = DeckRuleBreaks(deck, freshState().cards);
+  assert.deepEqual(breaks.map(({ code, cardId }) => ({ code, cardId })), fixture.rules.expected);
+});
+
+test('the size rules warn below the smallest deck and above the largest', () =>
+{
+  const cards = freshState().cards;
+  const { tooSmallOwn, tooBigOwn, defaultsCode, okOwn } = fixture.rules;
+  const codeOf = own => DeckRuleBreaks(rulesFixtureDeck({ ...fixture.rules.own, ...own, rarityLimits: {}, allowedClasses: [] }), cards)
+    .filter(ruleBreak => ruleBreak.cardId === undefined).map(ruleBreak => ruleBreak.code);
+  assert.deepEqual(codeOf(tooSmallOwn), [tooSmallOwn.expectedCode]);
+  assert.deepEqual(codeOf(tooBigOwn), [tooBigOwn.expectedCode]);
+  assert.deepEqual(codeOf(okOwn), []);
+  assert.equal(DeckRuleBreaks(rulesFixtureDeck(undefined), cards).at(-1).code, defaultsCode);
+});
+
+test('a deck without rules uses the defaults and own fields replace them one by one', () =>
+{
+  const defaults = EffectiveRules({});
+  assert.equal(EffectiveRules({ rules: { maxCopies: 9 } }).maxCopies, 9);
+  assert.equal(EffectiveRules({ rules: { maxCopies: 9 } }).minSize, defaults.minSize);
 });

@@ -14,6 +14,8 @@ import {
 import { copyDeckList } from './deckListPanel.js';
 import { ConfirmDeckChange } from './deckConfirm.js';
 import { DeckSize } from './deckCopies.js';
+import { DeckRuleBreaks } from './deckRules.js';
+import { RuleBreakText } from './deckRulesUi.js';
 import { DeckHeader } from './deckHeader.js';
 import {
     DeckCostCurve,
@@ -79,6 +81,7 @@ const MenuText = Object.freeze({
     activeSet: 'gallery.deckMenu.activeSet',
     activeCleared: 'gallery.deckMenu.activeCleared',
     exported: 'gallery.deckMenu.exported',
+    testWarn: 'gallery.deckRules.testWarn',
 });
 const ClassDeckPrefix = 'class:';
 const DECK_ID_ATTRIBUTE = 'deck-id';
@@ -300,7 +303,7 @@ class DeckWorkspace
             mutateDeck: (deckId, change) => this.mutateDeck(deckId, change),
             isUnsaved: ctx.isDecksUnsaved,
             save: ctx.save,
-            testDeck: ctx.testDeck,
+            testDeck: deckId => this.#testDeck(deckId),
             toast: ctx.toast,
             document: this.#document,
         });
@@ -413,7 +416,7 @@ class DeckWorkspace
                 info: infoText(this.#state, deck),
                 curve: DeckCostCurve(this.#state.cards, deck),
                 isActive: Boolean(deck.isActiveDeckList),
-                warnings: 0,
+                warnings: this.#warningCount(deck),
             },
         );
         row.append(main);
@@ -441,6 +444,40 @@ class DeckWorkspace
         });
         button.addEventListener(DomEventName.keydown, event => event.stopPropagation());
         return button;
+    }
+
+    #warningCount(deck)
+    {
+        if (deck.readOnly || deck.kind === workspaceTable.allKind)
+        {
+            return 0;
+        }
+        return DeckRuleBreaks(deck, this.#state.cards).length;
+    }
+
+    // Test deck plays whatever the deck holds; broken rules only show as a warning.
+    #testDeck(deckId)
+    {
+        const deck = resolveStudioDeck(this.#state, deckId);
+        const breaks = deck && !deck.readOnly
+            ? DeckRuleBreaks(deck, this.#state.cards)
+            : [];
+        if (breaks.length)
+        {
+            const classLabel = classId => resolveStudioDeck(
+                this.#state,
+                `${ClassDeckPrefix}${classId}`,
+            )?.name ?? classId;
+            this.#ctx.toast?.(StudioText(
+                MenuText.testWarn,
+                {
+                    deck: deck.name,
+                    count: breaks.length,
+                    first: RuleBreakText(breaks[0], classLabel),
+                },
+            ));
+        }
+        this.#ctx.testDeck(deckId);
     }
 
     #nextCustomDeckId(deckId)
@@ -472,7 +509,7 @@ class DeckWorkspace
             assignClass: classId => this.#assignClass(deck, classId),
             assignList: targetId => this.#mergeInto(deck, targetId),
             setActive: () => this.#toggleActive(deck),
-            test: () => this.#ctx.testDeck(deck.id),
+            test: () => this.#testDeck(deck.id),
             export: () => this.#exportDeck(deck),
             delete: () => this.#confirmRemoveDeck(deck),
         };

@@ -217,5 +217,56 @@
       "fx.b",
       "fx.a"
     ]
+  },
+  "rules": {
+    "$note": "deck_one with fx.a doubled and these own rules breaks every rule once per card involved.",
+    "own": {
+      "maxCopies": 1,
+      "minSize": 0,
+      "maxSize": 100,
+      "rarityLimits": {
+        "rare": 1
+      },
+      "allowedClasses": [
+        "reaver"
+      ]
+    },
+    "doubledId": "fx.a",
+    "expected": [
+      {
+        "code": "copies",
+        "cardId": "fx.a"
+      },
+      {
+        "code": "rarity",
+        "cardId": "fx.c"
+      },
+      {
+        "code": "rarity",
+        "cardId": "fx.d"
+      },
+      {
+        "code": "class",
+        "cardId": "fx.d"
+      }
+    ],
+    "tooSmallOwn": {
+      "minSize": 6,
+      "maxSize": 100,
+      "expectedCode": "tooSmall"
+    },
+    "tooBigOwn": {
+      "minSize": 0,
+      "maxSize": 3,
+      "expectedCode": "tooBig"
+    },
+    "defaultsCode": "tooSmall",
+    "okOwn": {
+      "minSize": 0,
+      "maxSize": 100,
+      "maxCopies": 3,
+      "allowedClasses": [],
+      "rarityLimits": {}
+    }
   }
 }

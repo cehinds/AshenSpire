@@ -9,6 +9,11 @@ import { deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
 import { CreateDeckSelectionBar } from './deckSelectionBar.js';
 import barTable from './deckSelectionBar.json' with { type: 'json' };
 import { CopiesOf } from './deckCopies.js';
+import { DeckRuleBreaks } from './deckRules.js';
+import {
+    CreateDeckRulesSection,
+    RenderRuleChips,
+} from './deckRulesUi.js';
 import { DeckSelectionHandlers } from './deckSelectionHandlers.js';
 import { StudioText } from './studioText.js';
 
@@ -62,6 +67,7 @@ const DeckDefault = Object.freeze(
     },
 );
 const SUBCLASS_LIST_PREFIX = 'subclass-list.';
+const CLASS_LIST_PREFIX = 'class:';
 
 const label = text =>
     String(text || StudioText('gallery.deckList.otherGroup')).replace(/[_-]/g, ' ').replace(
@@ -341,7 +347,32 @@ export function initDeckListPanel(ctx)
         document,
         run: (actionId, argument) => selectionHandlers.run(actionId, argument),
     });
-    groups.before(bar.element);
+    const classOptions = () => deckCatalogOptions(state)
+        .filter(option => option.id.startsWith(CLASS_LIST_PREFIX))
+        .map(option => ({
+            id: option.id.slice(CLASS_LIST_PREFIX.length),
+            name: option.name,
+        }));
+    const classLabel = classId => classOptions().find(option => option.id === classId)?.name
+        ?? classId;
+    const rulesSection = CreateDeckRulesSection({
+        document,
+        rarities: barTable.rarities,
+        classOptions,
+        classLabel,
+        change: rules => ctx.mutateDeck(
+            activeDeckId,
+            (decks, id) => decks.map(deck => deck.id === id
+                ? {
+                    ...deck,
+                    rules,
+                }
+                : deck
+            ),
+        ),
+    });
+    let currentBreaks = [];
+    groups.before(bar.element, rulesSection.element);
     const selectionHandlers = new DeckSelectionHandlers({
         ctx,
         state,
@@ -488,6 +519,11 @@ export function initDeckListPanel(ctx)
         row.classList.toggle(DeckListClass.Expanded, isExpanded);
         row.append(renderCheck(card));
         row.append(renderMemberHead(card));
+        const cardBreaks = currentBreaks.filter(ruleBreak => ruleBreak.cardId === card.id);
+        if (cardBreaks.length)
+        {
+            row.append(RenderRuleChips(document, cardBreaks, classLabel));
+        }
         const copies = CopiesOf(deck, card.id);
         if (copies > 1)
         {
@@ -551,6 +587,7 @@ export function initDeckListPanel(ctx)
             ids,
             [...checked],
             view.deck?.copies,
+            currentBreaks,
         ]);
     }
     function updateMemberHeads(view)
@@ -697,6 +734,11 @@ export function initDeckListPanel(ctx)
         el(DeckListSelector.SelectShown).hidden = isItem;
         followSelection(view);
         paintBar(view.deck);
+        const ruleDeck = resolveStudioDeck(state, activeDeckId);
+        currentBreaks = ruleDeck && ruleDeck.kind !== DeckDefault.AllKind && !isItem
+            ? DeckRuleBreaks(ruleDeck, state.cards)
+            : [];
+        rulesSection.paint(isItem ? null : ruleDeck, currentBreaks);
         const signature = rowsSignature(view, mode);
         if (!isItem && signature === lastSignature)
         {
