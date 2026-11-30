@@ -1,0 +1,247 @@
+{
+  "request": "I should also be able to do bulk changes to weights, to include resetting to default, defining the default, having state save, exporting weights, or setting all weights to 0, I should also have the option to turn on and off rankings, rarities, cp, etc. and be able to define which category each weight belongs to",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Weights menu open",
+      "url": "/tools/score-studio/index.html",
+      "ready": "#menu-view",
+      "actions": [
+        {
+          "wait": {
+            "ms": 4000
+          }
+        },
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-weights"
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
+          "click": "#btn-weights-bulk"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The Weights menu is open",
+          "selector": "#weights-bulk-menu"
+        },
+        {
+          "kind": "count",
+          "label": "Reset, set default, zero, export, import, move and the three category items are there",
+          "selector": "#weights-bulk-menu [data-bulk-action]",
+          "eq": 9
+        },
+        {
+          "kind": "text",
+          "label": "Reset to default names how many rows it acts on",
+          "selector": "#weights-bulk-menu [data-bulk-action=\"reset\"]",
+          "matches": "Reset [0-9]+ to default"
+        },
+        {
+          "kind": "text",
+          "label": "Set as default is offered",
+          "selector": "#weights-bulk-menu [data-bulk-action=\"setDefault\"]",
+          "matches": "Set [0-9]+ as default"
+        },
+        {
+          "kind": "text",
+          "label": "Export is offered",
+          "selector": "#weights-bulk-menu [data-bulk-action=\"export\"]",
+          "matches": "Export [0-9]+"
+        },
+        {
+          "kind": "count",
+          "label": "One switch per scoring layer (rarity, rank, costs and the rest)",
+          "selector": "#weights-bulk-menu input[data-layer-id]",
+          "min": 11
+        },
+        {
+          "kind": "count",
+          "label": "The rarity layer switch is there",
+          "selector": "#weights-bulk-menu input[data-layer-id=\"rarity\"]",
+          "eq": 1
+        },
+        {
+          "kind": "within",
+          "label": "The menu sits inside the viewport",
+          "selector": "#weights-bulk-menu",
+          "container": "body"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No layer switches in the menu",
+          "selector": "#weights-bulk-menu input[data-layer-id]",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "Set to 0 asks first",
+      "url": "/tools/score-studio/index.html",
+      "ready": "#menu-view",
+      "actions": [
+        {
+          "wait": {
+            "ms": 4000
+          }
+        },
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-weights"
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
+          "click": "#btn-weights-bulk"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "#weights-bulk-menu [data-bulk-action=\"zero\"]"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "A modal asks before setting weights to 0",
+          "selector": "dialog.studio-modal[open]"
+        },
+        {
+          "kind": "text",
+          "label": "The modal says how many weights change",
+          "selector": "dialog.studio-modal[open] h3",
+          "matches": "Set [0-9]+ weights to 0\\?"
+        },
+        {
+          "kind": "within",
+          "label": "The modal sits inside the viewport",
+          "selector": "dialog.studio-modal[open]",
+          "container": "body"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Weights were set to 0 without asking",
+          "selector": "#studio-toast",
+          "includes": "weights set to 0"
+        }
+      ]
+    },
+    {
+      "name": "Category filter",
+      "url": "/tools/score-studio/index.html",
+      "ready": "#menu-view",
+      "actions": [
+        {
+          "wait": {
+            "ms": 4000
+          }
+        },
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-weights"
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The filter lists All, the categories and Naming",
+          "selector": "#weights-group-filter option",
+          "min": 14
+        },
+        {
+          "kind": "count",
+          "label": "The fallback category Unsorted is a filter choice",
+          "selector": "#weights-group-filter option[value=\"unsorted\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "One card per category with rows",
+          "selector": "#weights-container > details.weight-group-card",
+          "min": 11
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The old group-only filter (no categories of its own)",
+          "selector": "#weights-group-filter option[value=\"unsorted\"]",
+          "eq": 0
+        }
+      ]
+    }
+  ]
+}
