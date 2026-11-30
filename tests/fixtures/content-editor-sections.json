@@ -7,7 +7,8 @@
     "games/ashenspire",
     "engine/modules/characters/defaults.json",
     "tests/registry.json",
-    "tools/score-studio/studio/config"
+    "tools/score-studio/studio/config",
+    "tools/score-studio/studioText"
   ],
   "viewport": {
     "width": 1280,
@@ -64,6 +65,24 @@
       "value": 1,
       "file": "tools/score-studio/studio/config/studioSettings.json",
       "written": "\"min\": 1"
+    },
+    {
+      "section": "studioWording",
+      "search": "tabs.content",
+      "entry": "tabs.content",
+      "field": "Text",
+      "value": "Game data",
+      "file": "tools/score-studio/studioText/menus.json",
+      "written": "\"content\": \"Game data\""
+    },
+    {
+      "section": "wording",
+      "search": "title.save.eyebrow",
+      "entry": "save.eyebrow",
+      "field": "Short",
+      "value": "Your ascent",
+      "file": "content/source/uiStrings.csv",
+      "written": "title.save.eyebrow,,Your ascent,"
     }
   ],
   "selects": [
