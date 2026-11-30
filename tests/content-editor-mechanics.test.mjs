@@ -511,7 +511,7 @@ function familyStore()
 test('a feature may need one from another family; its own unsaved edit counts once', () =>
 {
     const store = familyStore();
-    const ownFolder = `${FEATURES_FOLDER}/modifiers`;
+    const ownFolder = `${FEATURES_FOLDER}/${MODIFIERS_FAMILY}`;
     const ownFeatures = store.FolderValues(ownFolder).map((feature) => structuredClone(feature));
     const [edited] = ownFeatures;
     edited.requires = [WARD.id];
@@ -527,7 +527,11 @@ test('a feature may need one from another family; its own unsaved edit counts on
     const inputs = catalogInputs(features);
     for (const feature of features)
     {
-        assert.deepEqual(FeatureFieldProblems(feature, inputs), [], feature.id);
+        assert.deepEqual(
+            FeatureFieldProblems(feature, inputs),
+            [],
+            feature.id,
+        );
     }
     const alone = catalogInputs(ownFeatures);
     assert.notDeepEqual(FeatureFieldProblems(edited, alone), []);
@@ -560,15 +564,24 @@ test('every Mechanics family section is the template plus its own id, label and 
     assert.deepEqual(folders, FamilyFolders(PARENT, FEATURES_FOLDER));
     for (const section of sections)
     {
-        assert.deepEqual(section.fields, template.fields, section.id);
+        assert.deepEqual(
+            section.fields,
+            template.fields,
+            section.id,
+        );
         const extraKeys = Object.keys(section).filter((key) => !(key in template));
-        assert.deepEqual(extraKeys.sort(), [...ownKeys].sort(), section.id);
+        assert.deepEqual(
+            extraKeys.sort(),
+            [...ownKeys].sort(),
+            section.id,
+        );
     }
 });
 
 test('a rule number takes a {derived.x} token of the entry as well as {values.x}', () =>
 {
-    const fireVulnerable = readRepoJson(`${FEATURES_FOLDER}/modifiers/fireVulnerable.json`);
+    const modifiersFolder = `${FEATURES_FOLDER}/${MODIFIERS_FAMILY}`;
+    const fireVulnerable = readRepoJson(`${modifiersFolder}/fireVulnerable.json`);
     const numberField = RULES_FIELD.paramInputs.number;
     const [derivedKey] = Object.keys(fireVulnerable.derived);
     const [valueKey] = Object.keys(fireVulnerable.values);
@@ -583,7 +596,11 @@ test('a rule number takes a {derived.x} token of the entry as well as {values.x}
             sections: [],
             entryValue: fireVulnerable,
         });
-        const input = renderers[numberField.type].Control(numberField, derivedToken, context);
+        const input = renderers[numberField.type].Control(
+            numberField,
+            derivedToken,
+            context,
+        );
         assert.deepEqual(context.problems.At(RULES_PATH), []);
         input.value = valueToken;
         input.dispatchEvent(new Event(INPUT_EVENT));

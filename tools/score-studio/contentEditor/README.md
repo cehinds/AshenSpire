@@ -27,8 +27,8 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `{ "entry": "values" }`: keys or ids inside the entry being edited, read fresh each draw.
 - `prefix` and `suffix` wrap every option.
   - `{ "entry": "values", "prefix": "{values.", "suffix": "}" }` gives `{values.damage}`.
-- `{ "any": [source, source] }`: every member's options in order, once each (rule numbers list
-  `{values.x}` and `{derived.x}`).
+- `{ "any": [source, source] }`: every member's options in order, once each.
+  - Rule numbers use one to list both `{values.x}` and `{derived.x}`.
 - Code: `SourceOptions(source, { store, sections, entryValue })` in `optionSource.js`.
 
 ### Field types
@@ -115,9 +115,11 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
   `options`, else a checkbox, number or text by the stored value.
 - `featureRules` (path `rules`): an event select (`events` source) and steps; each step has a
   method select (`methods` source, shown by `labelKey`) and one input per setting, typed by
-  `paramInputs[<param type>]` (else `defaultParamInput`); a `quantity` picks a `quantities` key.
-- Feature ids (`requires`, `featureId`) read the source `{"folder": "content/source/features"}`,
-  so every family lists; Mistakes also see the other families' files. `$` keys are never options.
+  `paramInputs[<param type>]` (else `defaultParamInput`).
+  - A `quantity` setting picks a `quantities` key.
+- Feature ids (`requires`, `featureId`) read the source `{"folder": "content/source/features"}`.
+  - Every family lists, and Mistakes also see the other families' files.
+  - Keys starting with `$` are never options.
 - `listWords` on a section shows a stored value as a word in the entry list (`default` for
   missing); a `boolean` field's `default` is what a missing value shows.
 - `featurePanels: true` draws the panels under the form (`mechanics/featurePanels.js`):

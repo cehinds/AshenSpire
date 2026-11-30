@@ -19,6 +19,7 @@ import { resolve, join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
+import { ResolveSpecIncludes } from './lib/acceptanceSpecIncludes.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -366,7 +367,8 @@ const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 export async function main(argv) {
   const opts = parseArgs(argv);
   const specPath = resolve(opts.spec);
-  const spec = ResolveTextFiles(readSpec(specPath), dirname(specPath));
+  const included = ResolveSpecIncludes(readSpec(specPath), specPath);
+  const spec = ResolveTextFiles(included, dirname(specPath));
   const problems = validateSpec(spec);
   if (problems.length) { console.error('qa-sandbox: invalid acceptance spec:\n  ' + problems.join('\n  ')); return 2; }
 
