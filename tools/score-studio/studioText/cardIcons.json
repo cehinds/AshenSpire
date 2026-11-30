@@ -42,74 +42,40 @@
   },
   "settings": {
     "$note": "One row each: label, then the hover tip. The numbers are the game's own (cqw is card-width hundredths).",
-    "maxIcons": {
-      "label": "Max icons",
-      "tip": "The most icons the rail shows after merging and ordering."
-    },
-    "selectionLimit": {
-      "label": "Pick limit",
-      "tip": "How many tags a card picks for its rail before icons are merged."
-    },
-    "statusLimit": {
-      "label": "Status limit",
-      "tip": "How many status effects a card may pick for its rail."
-    },
-    "dedupeByIcon": {
-      "label": "Merge same icon",
-      "tip": "Tags that share one icon show it once; its tooltip lists every tag."
-    },
-    "hideFooterWord": {
-      "label": "Hide printed word",
-      "tip": "Hide an icon whose word already prints in the card footer."
-    },
-    "side": {
-      "label": "Side",
-      "tip": "Which card edge the rail hugs."
-    },
-    "anchor": {
-      "label": "Anchor",
-      "tip": "Whether the rail starts at the top or the bottom of the card."
-    },
-    "offsetX": {
-      "label": "Offset X %",
-      "tip": "Distance from the chosen side, percent of card width."
-    },
-    "offsetY": {
-      "label": "Offset Y %",
-      "tip": "Distance from the top or bottom, percent of card height."
-    },
-    "size": {
-      "label": "Icon size",
-      "tip": "Icon width and height, in card-width hundredths."
-    },
-    "gap": {
-      "label": "Icon gap",
-      "tip": "Space between icons, in card-width hundredths."
-    },
-    "baseColor": {
-      "label": "Fill color",
-      "tip": "The fill every icon starts from."
-    },
-    "outlineColor": {
-      "label": "Outline color",
-      "tip": "The outline every icon starts from."
-    },
-    "outlineWidth": {
-      "label": "Outline px",
-      "tip": "The outline width every icon starts from, in pixels."
-    },
-    "denseSize": {
-      "label": "Dense size",
-      "tip": "Icon size when the card's rules text is dense."
-    },
-    "denseGap": {
-      "label": "Dense gap",
-      "tip": "Icon gap when the card's rules text is dense."
-    },
-    "denseOffsetY": {
-      "label": "Dense offset Y %",
-      "tip": "Distance from the top when the card's rules text is dense."
-    }
+    "maxIcons": "Max icons",
+    "maxIconsTip": "The most icons the rail shows after merging and ordering.",
+    "selectionLimit": "Pick limit",
+    "selectionLimitTip": "How many tags a card picks for its rail before icons are merged.",
+    "statusLimit": "Status limit",
+    "statusLimitTip": "How many status effects a card may pick for its rail.",
+    "dedupeByIcon": "Merge same icon",
+    "dedupeByIconTip": "Tags that share one icon show it once; its tooltip lists every tag.",
+    "hideFooterWord": "Hide printed word",
+    "hideFooterWordTip": "Hide an icon whose word already prints in the card footer.",
+    "side": "Side",
+    "sideTip": "Which card edge the rail hugs.",
+    "anchor": "Anchor",
+    "anchorTip": "Whether the rail starts at the top or the bottom of the card.",
+    "offsetX": "Offset X %",
+    "offsetXTip": "Distance from the chosen side, percent of card width.",
+    "offsetY": "Offset Y %",
+    "offsetYTip": "Distance from the top or bottom, percent of card height.",
+    "size": "Icon size",
+    "sizeTip": "Icon width and height, in card-width hundredths.",
+    "gap": "Icon gap",
+    "gapTip": "Space between icons, in card-width hundredths.",
+    "baseColor": "Fill color",
+    "baseColorTip": "The fill every icon starts from.",
+    "outlineColor": "Outline color",
+    "outlineColorTip": "The outline every icon starts from.",
+    "outlineWidth": "Outline px",
+    "outlineWidthTip": "The outline width every icon starts from, in pixels.",
+    "denseSize": "Dense size",
+    "denseSizeTip": "Icon size when the card's rules text is dense.",
+    "denseGap": "Dense gap",
+    "denseGapTip": "Icon gap when the card's rules text is dense.",
+    "denseOffsetY": "Dense offset Y %",
+    "denseOffsetYTip": "Distance from the top when the card's rules text is dense."
   },
   "groups": {
     "$note": "The group rows: the drag handle, the cap, the tag chips and the box that adds one.",

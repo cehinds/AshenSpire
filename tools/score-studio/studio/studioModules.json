@@ -268,6 +268,48 @@
       "$note": "The Card icons view's edit rules: a template's working copy, the moves and edits that change it, and how it goes back into the config file. No listeners."
     },
     {
+      "id": "cardIconsCatalog",
+      "path": "./cardIconsCatalog.js",
+      "enabled": true,
+      "$note": "The rail tags the game's cards carry and the icon each shows by default. No listeners."
+    },
+    {
+      "id": "cardIconsStore",
+      "path": "./cardIconsStore.js",
+      "enabled": true,
+      "$note": "Reads and writes the card icon rail config through the Game content API. No listeners."
+    },
+    {
+      "id": "cardIconsParts",
+      "path": "./cardIconsParts.js",
+      "enabled": true,
+      "$note": "Small page parts for the Card icons view: elements, a settings row, drag and drop. No listeners."
+    },
+    {
+      "id": "cardIconsPreview",
+      "path": "./cardIconsPreview.js",
+      "enabled": true,
+      "$note": "The Card icons view's preview strip: real cards drawn by the Studio card renderer. No listeners."
+    },
+    {
+      "id": "cardIconsGroups",
+      "path": "./cardIconsGroups.js",
+      "enabled": true,
+      "$note": "The Card icons view's Groups section: group order, caps and tag patterns. Its own drag and click listeners."
+    },
+    {
+      "id": "cardIconsIcons",
+      "path": "./cardIconsIcons.js",
+      "enabled": true,
+      "$note": "The Card icons view's Icons section: one row per icon with its tags and overrides. Its own listeners."
+    },
+    {
+      "id": "cardIconsView",
+      "path": "./cardIconsView.js",
+      "enabled": true,
+      "$note": "The Card icons view of the customization pane: templates, settings, save. studioUis creates it and the dock mounts it."
+    },
+    {
       "id": "packCardSave",
       "path": "./packCardSave.js",
       "enabled": true,
