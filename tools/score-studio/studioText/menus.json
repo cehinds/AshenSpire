@@ -8,15 +8,18 @@
     "documentTitleProject": "AshenSpire - Score Studio (v{version}) - {project}"
   },
   "menubar": {
-    "$note": "The seven menu headings; each one's panel is labelled with the same word.",
+    "$note": "The menu headings, plus the Git and Test words that name the submenus under Tools; each panel is labelled with its heading.",
     "label": "Studio commands",
     "file": "File",
     "edit": "Edit",
     "view": "View",
+    "deck": "Deck",
     "tools": "Tools",
     "git": "Git",
     "test": "Test",
-    "help": "Help"
+    "help": "Help",
+    "cards": "Cards",
+    "window": "Window"
   },
   "tabs": {
     "$note": "Workspace tabs. Long names show on wide screens, short ones on narrow screens.",
@@ -178,5 +181,11 @@
     "unsaved": "Unsaved edits",
     "storageFull": "Unsaved edits (storage full)",
     "autoSaved": "Draft auto-saved (local temp copy)"
+  },
+  "windowMenu": {
+    "$note": "Group headings of the Window menu, which lists every tab, editor pane and dialog.",
+    "tabs": "Tabs",
+    "panes": "Editor panes",
+    "dialogs": "Dialogs"
   }
 }

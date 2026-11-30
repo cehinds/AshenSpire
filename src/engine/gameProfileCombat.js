@@ -54,9 +54,10 @@ import {
     configuredStance,
     armsAsCoreCounter,
     isSpellCounter,
+    StanceTag,
 } from '../model/profileStance.js';
 import { stanceMitigation } from './stanceMitigation.js';
-import { TriangleRules } from '../model/stanceTriangle.js';
+import { TriangleRules, TriangleActionEffect } from '../model/stanceTriangle.js';
 import { rememberCombatStance, defensiveCombatStance } from './concurrentStances.js';
 import { proposalHitPlan, proposalTargetPlan } from './proposalStatusRuntime.js';
 import { hitWeaknessTriggers, matchingHitWeaknesses, weaknessLabel } from './weaknesses.js';
@@ -229,6 +230,24 @@ export function PierceBlockIgnored(
 export { configuredCombat, configuredModule };
 // configuredStance / mirroredStance / armsAsCoreCounter live in the model layer (profileStance.js) so the card inspector shares them.
 export { mirroredStance, configuredStance, armsAsCoreCounter, isSpellCounter };
+// Under the triangle a stance receipt names the new row's tag, or null to clear the old one.
+function stanceTagReceipt(ctx, entity)
+{
+    if (!TriangleRules(ctx))
+    {
+        return {};
+    }
+    return { tag: entity.combatStance.tag ?? null };
+}
+
+// Under the triangle the held row keeps the tag its old maneuver became (triangle.tags).
+function stanceTagField(carrier, ctx)
+{
+    const tag = StanceTag(carrier, ctx);
+    return tag
+        ? { tag }
+        : {};
+}
 export function setProfileStance(ctx, entity, carrier)
 {
     if (!configuredCombat(ctx))
@@ -237,7 +256,7 @@ export function setProfileStance(ctx, entity, carrier)
     }
     if (fixCoreEnabled(ctx) && carrier && carrier.fixCoreSameStance === undefined)
     {
-        carrier.fixCoreSameStance = sameStance(entity, carrier);
+        carrier.fixCoreSameStance = sameStance(entity, carrier, ctx);
     }
     if (fixCoreEnabled(ctx))
     {
@@ -246,10 +265,10 @@ export function setProfileStance(ctx, entity, carrier)
             : 0;
     }
     const previous = entity.combatStance;
-    const entering = entity?.itemProps && !sameStance(entity, carrier);
+    const entering = entity?.itemProps && !sameStance(entity, carrier, ctx);
     // A registry stance entry (enterStance) is a stance-only change: no maneuver entry grant, which the card face does not quote.
     const grants =
-        !carrier?.registryStanceEntry && fixCoreEnabled(ctx) && !sameStance(entity, carrier)
+        !carrier?.registryStanceEntry && fixCoreEnabled(ctx) && !sameStance(entity, carrier, ctx)
             ? stanceEntryBonuses(carrier, ctx)
             : null;
     // Under the triangle its own include list holds, so skill stays skill.
@@ -261,6 +280,7 @@ export function setProfileStance(ctx, entity, carrier)
             camp: carrier?.combatProfile?.camp || 'physical',
             range: carrier?.combatProfile?.range || 'melee',
             ...(mirroredStance(carrier) ? { mirrored: true, camp: 'spell' } : {}),
+            ...stanceTagField(carrier, ctx),
         }
         : { maneuver: 'neutral', camp: 'physical', range: 'melee' };
     if (grants?.precision > 0)
@@ -282,6 +302,7 @@ export function setProfileStance(ctx, entity, carrier)
     ctx.emit?.('combatStanceChanged', {
         targetId: entity.id,
         maneuver: entity.combatStance.maneuver,
+        ...stanceTagReceipt(ctx, entity),
         ...(carrier?.stanceFromEffect ? { cardInstanceId: carrier.instanceId } : {}),
     });
     if (entering && entity.combatStance.maneuver !== 'neutral')
@@ -1137,6 +1158,7 @@ function profileDamageReceiptCore(
         defenses,
         attacking,
         defending,
+        defenseBenefit,
         advantage,
         modern,
         flatReturn,
@@ -1226,10 +1248,16 @@ function profileDamageReceiptCore(
             ? smashRule.defendDamageMultiplier ?? smashRule.damageMultiplier
             : smashRule.damageMultiplier)
         : 1;
+    // Under the triangle the pair's outcome (winner bonus, loser penalty) shapes the hit.
+    const hitEffect = triangle && !flatReturn
+        ? TriangleActionEffect(triangle, attacking, defending)
+        : null;
     const winnerMultiplier = triangle
-        ? triangle.winnerMultiplier
+        ? hitEffect?.multiplier
         : stances?.advantageMultiplier;
-    const winnerApplies = advantage && !flatReturn;
+    const winnerApplies = triangle
+        ? !!hitEffect
+        : advantage && !flatReturn;
     const matchupMultiplier = smashRule
         ? smashMultiplier
         : winnerApplies
@@ -1259,6 +1287,16 @@ function profileDamageReceiptCore(
             'stance',
             advantageMultiplier,
         );
+    if (hitEffect?.flat)
+    {
+        amount = transition(
+            'stance-matchup-flat',
+            'Stance matchup',
+            amount,
+            Math.max(0, amount + hitEffect.flat),
+            'stance',
+        );
+    }
     // Owner, 2026-11-03: the number shown ahead of a hit is the raw hit, changed only by stances and statuses (attacker Strength/Weak, defender
     // Vulnerable, stance matchups) and damage-type weakness/resistance, never by what the defender does about it (defensive stance, Reflect, Block,
     // Poise, Ward, Barrier, Counter, Evade, AC, an ally's Guard interception, owner 2026-11-04). Display only: `amount`/`hpLoss` below still drive resolution unchanged.
@@ -1396,7 +1434,8 @@ function profileDamageReceiptCore(
             smashRule,
             weaponPoiseRules,
             attacking,
-            defending,
+            // The pipeline's stance Poise gate reads the tag (Counter, Prepared) under the triangle.
+            defending: defenseBenefit,
             evaded,
             flatReturn,
             incoming,
@@ -1479,7 +1518,7 @@ function profileDamageReceiptCore(
     let poiseSpared = 0;
     if (modern && !evaded && !flatReturn && !weaponPoiseRules)
     {
-        const poise = PoiseLossAdjust(ctx, source, carrier, defending, {
+        const poise = PoiseLossAdjust(ctx, source, carrier, defenseBenefit, {
             taken: poiseMitigated + poiseDrain,
             pool: target?.persistentPoise?.value || 0,
         });
@@ -1542,7 +1581,7 @@ function profileDamageReceiptCore(
         defenseAdvantage: defense.defenseAdvantage,
         stanceMitigation: defense.mitigation,
         attackStance: attacking,
-        defenseStance: defending,
+        defenseStance: defenseBenefit,
         interrupted: isInterrupted,
     };
 
@@ -1558,6 +1597,7 @@ function profileDamageReceiptCore(
         [Boolean(broken), 'broken', broken],
         [flatBlockBroken > 0, 'blockBrokenFlat', flatBlockBroken],
         [Boolean(smashRule), 'smashVsDefensive', { poiseDamage: poiseDrain }],
+        [Boolean(hitEffect?.stacks), 'matchupStacks', hitEffect?.stacks],
     ]);
 }
 export function profileCardCosts(ctx, def)

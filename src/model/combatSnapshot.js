@@ -1,4 +1,5 @@
 import { CORE2_ACTION_RULES_VERSIONS } from './core2ActionPolicy.js';
+import { TriangleRules } from './stanceTriangle.js';
 import { validateFixCoreRules, normalizeFixCoreRules } from './fixCoreMechanics.js';
 import { enemySpPaymentValid } from './core2ActionPolicy.js';
 import { enemyBurdenProblems } from '../engine/enemyBurdens.js';
@@ -87,7 +88,18 @@ function playerReferenceFields(player, problems, checkId = () => {}) {
   }
 }
 
-function entityProblems(entity, path, { player = false } = {}) {
+const CONCURRENT_MANEUVERS = Object.freeze([
+  'attack',
+  'smash',
+  'defend',
+  'sweep',
+  'counter',
+  'casting',
+  'prepared',
+  'neutral',
+]);
+
+function entityProblems(entity, path, { player = false, stances = [] } = {}) {
   const problems = [];
   if (!record(entity)) return [`${path} must be an object`];
   for (const key of ['intent', 'pendingMove']) {
@@ -119,7 +131,7 @@ function entityProblems(entity, path, { player = false } = {}) {
     }
   }
   for(const key of ['cardUsesCombat','instanceUsesCombat','typePlays']) if(record(entity.abilityRiders?.[key]) && Object.values(entity.abilityRiders[key]).some(v=>!Number.isSafeInteger(v) || v<0)) problems.push(`${path}.abilityRiders.${key} must contain nonnegative counts`);
-  if(entity.concurrentStances!==undefined && (!Array.isArray(entity.concurrentStances) || entity.concurrentStances.length>7 || entity.concurrentStances.some(row=>!record(row) || !['attack','smash','defend','sweep','counter','casting','prepared','neutral'].includes(row.maneuver) || !['physical','spell'].includes(row.camp)))) problems.push(`${path}.concurrentStances invalid`);
+  if(entity.concurrentStances!==undefined && (!Array.isArray(entity.concurrentStances) || entity.concurrentStances.length>7 || entity.concurrentStances.some(row=>!record(row) || ![...CONCURRENT_MANEUVERS, ...stances].includes(row.maneuver) || !['physical','spell'].includes(row.camp)))) problems.push(`${path}.concurrentStances invalid`);
   if (!nonEmptyString(entity.id)) problems.push(`${path}.id must be a non-empty string`);
   if (entity.kind !== (player ? 'player' : 'enemy')) problems.push(`${path}.kind must be '${player ? 'player' : 'enemy'}'`);
   const defKey = player ? 'classId' : 'enemyId';
@@ -387,9 +399,11 @@ export function combatSnapshotProblems(snapshot) {
     problems.push('triggerState must be an array of [key, value] entries');
   }
 
-  problems.push(...entityProblems(snapshot.player, 'player', { player: true }));
+  // A triangle fight also holds its own stances (stances.triangle.include) in concurrent rows.
+  const stances = TriangleRules(snapshot)?.include || [];
+  problems.push(...entityProblems(snapshot.player, 'player', { player: true, stances }));
   if (!Array.isArray(snapshot.enemies)) problems.push('enemies must be an array');
-  else snapshot.enemies.forEach((enemy, index) => problems.push(...entityProblems(enemy, `enemies[${index}]`)));
+  else snapshot.enemies.forEach((enemy, index) => problems.push(...entityProblems(enemy, `enemies[${index}]`, { stances })));
   if (Array.isArray(snapshot.enemies)) problems.push(...combatEnemyKnowledgeProblems(snapshot.enemyKnowledge, snapshot.enemies, { ownerIds: new Set(['player']) }));
   if (snapshot.enemyKnowledge?.rules?.perception && PerceptionEnabled(snapshot.enemyKnowledge.rules)) problems.push(...perceptionProblems(snapshot.skills?.perception, snapshot.enemyKnowledge.rules.perception));
   if (snapshot.fixCoreRules) { try { validateFixCoreRules(normalizeFixCoreRules(snapshot.fixCoreRules)); } catch(error) { problems.push(error.message); } }

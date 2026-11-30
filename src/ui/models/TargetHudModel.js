@@ -68,8 +68,13 @@ export function createTargetHudDwell({ onChange, delay = targetHudConfig().motio
 }
 
 export const TARGET_HUD_AURA = Object.freeze({ advantage: '#72d78c', neutral: '#e4cd59', disadvantage: '#f07870' });
+/** Whether the player can read this intent; an unread one shows no matchup aura. */
+export function IntentReadable(intent)
+{
+  return !!intent && !intent.hidden && intent.revealed !== false;
+}
 export function targetHudMatchup(action, intent, rules = {}) {
-  if (!action || !intent || intent.hidden || intent.revealed === false) return 'neutral';
+  if (!action || !IntentReadable(intent)) return 'neutral';
   const normalize = value => ({ casting: 'prepared', preparing: 'prepared', cast: 'prepared', ranged: 'attack', attacking: 'attack', smashing: 'smash', sweeping: 'sweep', defending: 'defend', countering: 'counter', evading: 'evade', block: 'defend' })[value] || value;
   const attack = normalize(action.maneuver || 'prepared'), defense = normalize(intent.profile?.maneuver || intent.stance);
   const table = rules?.matchups || {};

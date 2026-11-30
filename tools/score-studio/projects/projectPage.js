@@ -5,11 +5,7 @@ import {
     DRAFT_STORAGE_KEY,
     DraftSnapshot,
 } from '../studio/draft.js';
-import {
-    EditedItems,
-    WeightChangeCount,
-} from '../studio/history.js';
-import { PendingWeightCount } from '../studio/weightStaging.js';
+import { HasUnshippedEdits } from '../studio/history.js';
 import { SaveGameFiles } from '../studio/menuBuilder.js';
 import {
     state,
@@ -18,7 +14,11 @@ import {
 import { Clone } from '../studio/studioCore.js';
 import { Toast } from '../studio/toast.js';
 import { isLocalServer } from '../studio/studioEnv.js';
-import { FetchStudioJson } from '../studioSaveUi.js';
+import {
+    CommitFocusedField,
+    FetchStudioJson,
+} from '../studioSaveUi.js';
+import { IsTextEntry } from '../studio/shortcuts.js';
 import { downloadJsonFile } from '../studioToolsModal.js';
 import {
     ReadWorkingContext,
@@ -79,18 +79,10 @@ async function chooseBackend()
         : CreateMemoryBackend();
 }
 
-// Unsaved against the game and the saved files: the same edits the draft pill counts,
-// without the decks the game ships, so a clean Studio reads clean online and on a server.
+// Unsaved against the game and the saved files: any shipped-file change or unshipped edit.
 function isStudioDirty()
 {
-    const changedParts = [
-        StudioUi.studioSaveUi?.hasChangedFiles(),
-        WeightChangeCount() > 0,
-        PendingWeightCount() > 0,
-        EditedItems().length > 0,
-        state.customClasses.length > 0,
-    ];
-    return changedParts.some(Boolean);
+    return Boolean(StudioUi.studioSaveUi?.hasChangedFiles()) || HasUnshippedEdits();
 }
 
 function createSession(backend)
@@ -111,8 +103,12 @@ function createSession(backend)
         discardPendingDraft: freezeStorage,
         revision: () => StudioUi.studioSaveUi?.revision() ?? null,
         emptySnapshot,
+        draftRestored: () => StudioUi.draftRestored,
+        commitFocusedField: () => CommitFocusedField(IsTextEntry),
+        isAutosaveOn: () => state.autosave,
         confirmSwitch: (name) => StudioUi.projectUi.ConfirmSwitch(name),
         toast: Toast,
+        notify: (message) => StudioUi.projectUi.Notify(message),
         reload: () => location.reload(),
         download: downloadJsonFile,
         now: isoNow,
@@ -125,8 +121,11 @@ async function openSession()
     const session = createSession(await chooseBackend());
     try
     {
-        await session.Init();
-        return session;
+        const { recoveredFrom } = await session.Init();
+        return {
+            session,
+            recoveredFrom,
+        };
     }
     catch (error)
     {
@@ -135,19 +134,33 @@ async function openSession()
             { message: error.message },
         ));
         const fallback = createSession(CreateMemoryBackend());
-        await fallback.Init();
-        return fallback;
+        const { recoveredFrom } = await fallback.Init();
+        return {
+            session: fallback,
+            recoveredFrom,
+        };
     }
 }
 
 /** Opens the last project and wires File > New project, Load project and Export project. */
 export async function InitProjects()
 {
-    const session = await openSession();
-    StudioUi.projectSession = session;
+    const opened = await openSession();
+    StudioUi.projectSession = opened.session;
     StudioUi.projectUi = new ProjectUi({
-        session,
+        session: opened.session,
         toast: Toast,
+        isLocalServer,
     });
     StudioUi.projectUi.paintNow();
+    if (opened.recoveredFrom)
+    {
+        await StudioUi.projectUi.Notify(StudioText(
+            'projects.recovered.message',
+            {
+                id: opened.recoveredFrom,
+                name: opened.session.Name,
+            },
+        ));
+    }
 }

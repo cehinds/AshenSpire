@@ -83,6 +83,27 @@
         "hintKey": "advancedSettings.rows.workspaceFolder.hint"
       },
       {
+        "id": "openRepoFolder",
+        "scope": "desktop",
+        "type": "action",
+        "call": "openFolder",
+        "callArgument": "repo",
+        "buttonKey": "advancedSettings.rows.openRepoFolder.button",
+        "labelKey": "advancedSettings.rows.openRepoFolder.label",
+        "hintKey": "advancedSettings.rows.openRepoFolder.hint"
+      },
+      {
+        "id": "copyEdits",
+        "scope": "desktop",
+        "type": "action",
+        "call": "copyEditsToRepo",
+        "confirmKey": "advancedSettings.confirm.copy",
+        "confirmYesKey": "advancedSettings.confirm.copyYes",
+        "buttonKey": "advancedSettings.rows.copyEdits.button",
+        "labelKey": "advancedSettings.rows.copyEdits.label",
+        "hintKey": "advancedSettings.rows.copyEdits.hint"
+      },
+      {
         "id": "scoringPath",
         "scope": "studio",
         "type": "text",

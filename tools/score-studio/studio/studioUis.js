@@ -78,6 +78,8 @@ import { initCardSelectionUi } from '../cardSelection.js';
 import { initCardEditorDock } from '../cardEditorDock.js';
 import { initDeckListPanel } from '../deckListPanel.js';
 import { initDeckWorkspace } from '../deckWorkspace.js';
+import { DeckFileUi } from '../deckFileUi.js';
+import { ImportExportUi } from '../importExportUi.js';
 import { StudioSaveFileNames } from '../studioSaveFiles.js';
 import { TestDeckInSandbox } from './cardFeatureEdits.js';
 import { RenderCardWithLayers } from './cardFace.js';
@@ -86,6 +88,7 @@ import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from '../studioSave.js';
 import { InitStudioSaveUi } from '../studioSaveUi.js';
 import { InitCardSaveButton } from './cardSaveButton.js';
+import { ApplyWeightsFile, ReadWeightsFile } from './weightSettingsState.js';
 import { SaveStudioFiles } from './menuBuilder.js';
 import {
     HeldBackCardCount,
@@ -293,6 +296,24 @@ function initDeckWorkspaceUi()
         activeDeckId: () => StudioUi.deckListPanelUi?.viewState().deckId,
         openDeck: deckId => StudioUi.deckListPanelUi?.open(deckId),
         onViewStateChange: SaveWorkingContext,
+        newDeck: () => StudioUi.deckFileUi?.OpenNew(),
+    });
+}
+
+function initDeckFileUi()
+{
+    StudioUi.deckFileUi = new DeckFileUi({
+        state,
+        workspace: StudioUi.deckWorkspaceUi,
+        selectedCardIds: () => StudioUi.cardSelectionUi.selectedIds(),
+        activeDeckId: () => StudioUi.deckListPanelUi?.viewState().deckId,
+        showDecksView: () => SetCustomizationView(DECKS_VIEW),
+        save: SaveStudioFiles,
+        isDecksUnsaved: () => Boolean(
+            StudioUi.studioSaveUi?.hasUnsavedFile(StudioSaveFileNames.Decks),
+        ),
+        toast: Toast,
+        notify: message => StudioUi.projectUi.Notify(message),
     });
 }
 
@@ -442,6 +463,10 @@ export function InitSaveUi()
         toast: Toast,
         download: downloadJsonFile,
         clone: Clone,
+        weights: {
+            read: ReadWeightsFile,
+            apply: ApplyWeightsFile,
+        },
     });
 }
 
@@ -454,6 +479,8 @@ export function InitToolUis()
     initCardSelection();
     initDeckLists();
     initDeckWorkspaceUi();
+    initDeckFileUi();
+    StudioUi.importExportUi = new ImportExportUi({ projectUi: () => StudioUi.projectUi });
     initEditorDock();
     StudioUi.cardSaveButtonUi = InitCardSaveButton({ save: SaveStudioFiles });
     wireDeckButtons();

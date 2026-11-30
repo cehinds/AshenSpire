@@ -4,7 +4,8 @@ import { balance } from '../content/balance.js';
 import { fixCoreEnabled } from './fixCoreMechanics.js';
 import { fixCoreRules } from './fixCoreRulesCache.js';
 import { stanceOf } from './stanceRules.js';
-import { configuredStance } from './profileStance.js';
+import { BenefitStance } from './profileStance.js';
+import { RowBenefitStance } from './stanceTriangle.js';
 import { isSpellCard } from './combatCardProfile.js';
 import { SpellTraditionsActive } from './spellTraditions.js';
 import { StanceBenefitsEnabled } from './simpleCombatFlags.js';
@@ -60,7 +61,8 @@ export function StanceBonusRules(combatContext)
 
 /**
  * The stance a unit acts from: the card or move it plays (playing it enters it), else the
- * stance it holds, else neutral. The context lets the triangle ruleset resolve the card.
+ * stance it holds, else neutral. Under the triangle an old maneuver's tag (Counter, Sweep,
+ * Prepared) names the row, so those bonuses ride the tag, not the stance.
  */
 export function HeldStance(
     entity,
@@ -73,9 +75,9 @@ export function HeldStance(
             entity,
             combatContext,
         )
-        ? configuredStance(carrier, combatContext)
+        ? BenefitStance(carrier, combatContext)
         : null;
-    const heldStance = enteredStance || entity?.combatStance?.maneuver || STANCES.neutral;
+    const heldStance = enteredStance || RowBenefitStance(entity?.combatStance) || STANCES.neutral;
     return CanonicalStance(heldStance);
 }
 

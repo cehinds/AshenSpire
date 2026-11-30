@@ -92,17 +92,6 @@ test('repeated same-kind effects add up into one figure', () => {
   const [row] = cardEffectLine(twice, { values: [{ op: 'damage', value: 7 }, { op: 'damage', value: 4 }] }, null);
   assert.deepEqual([row.value, row.base, row.dir, row.after], [11, 10, 'up', '']);
 });
-test('a card with conditional branches uses its own text, so the other branch is never mistaken for the figure', () => {
-  const iron = contentBundle.cards.find(card => card.id === 'ironResolve');
-  const registries = registriesByProfile.current;
-  for (const preview of [null, { values: [{ op: 'block', value: 5 }, { op: 'block', value: 9 }] }]) {
-    const summary = summarizeCardOption(registries, null, { id: 'i', name: iron.name }, { defOf: () => registries.cards.get('ironResolve'), previewOf: () => preview });
-    assert.deepEqual(summary.line, [], 'no single numeric figure for a conditional card');
-    assert.match(summary.html, /bulwark/i, 'the condition is stated');
-    assert.match(summary.html, />5</); assert.match(summary.html, />9</);
-    assert.doesNotMatch(summary.html, /\u2026/);
-  }
-});
 test('a card with an effect that has no number falls back to its own text, never an empty row', () => {
   const poison = { id: 'testPoison', name: 'Venom', type: 'skill', effects: [{ op: 'block', target: 'self', amount: 5 }, { op: 'applyStatus', target: 'enemy', status: 'poison', stacks: 3 }] };
   const summary = summarizeCardOption(null, null, { id: 'p', name: 'Venom' }, { defOf: () => poison, previewOf: () => null });

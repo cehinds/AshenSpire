@@ -8,7 +8,16 @@ import { counterstrikeAmount, counterstrikePct, hasStanceAdvantage, stanceManeuv
 // Read predicates at invocation so the shipped CommonJS loader keeps the cycle live.
 import * as Triggers from './triggers.js';
 import { cardRatingBonus } from './combatRatings.js';
-import { armCombatCounter, matchupRules, combatExpansionEnabled, setCombatStance, prepareCombatEvade, GrantEnemyCounterBadge } from './combatMatchups.js';
+import {
+  armCombatCounter,
+  matchupRules,
+  combatExpansionEnabled,
+  setCombatStance,
+  prepareCombatEvade,
+  GrantEnemyCounterBadge,
+  ArmTagCounter,
+} from './combatMatchups.js';
+import { CounterTagArms } from './counterRule.js';
 import { attackDescriptor } from '../model/attackTags.js';
 import { canonicalDamageType, isPhysicalDamageType, techniqueNeedsWeaponType } from '../model/combatRatings.js';
 import { enemyMoveDamage } from '../model/state.js';
@@ -142,6 +151,22 @@ function counterstrikeEffects(ctx, source, target, carrier, effects, arm) {
   return scaled;
 }
 
+// A non-Counter card with a counter:<mode> tag arms that Counter and grants its stacks.
+// Its own effects still resolve as printed.
+function withTagCounter(ctx, source, carrier, effects, arm)
+{
+  const mode = CounterTagArms(ctx, source, carrier);
+  if (!arm || !mode)
+  {
+    return effects;
+  }
+  ArmTagCounter(ctx, source, carrier, mode);
+  return [
+    ...effects,
+    { op: 'gainCounterStacks', target: 'self' },
+  ];
+}
+
 /** Counter keeps support actions, postponing its printed damage to retaliation. */
 export function prepareTacticalCard(ctx, source, target, carrier, effects, meta = {}, { arm = true, damageBonus = 0, poiseBonus = 0 } = {}) {
   // A reaction Sweep intercepts the physical melee attacker's break pools.
@@ -166,6 +191,7 @@ export function prepareTacticalCard(ctx, source, target, carrier, effects, meta 
     setCombatStance(ctx, source, carrier);
     // Evade's entry stack is granted only by a real stance change.
   }
+  effects = withTagCounter(ctx, source, carrier, effects, arm);
   if (carrier.combatProfile?.maneuver !== 'counter') return counterstrikeEffects(ctx, source, target, carrier, effects, arm);
   const rules = matchupRules(ctx).counter;
   if (arm) {

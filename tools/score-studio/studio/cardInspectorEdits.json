@@ -323,5 +323,16 @@
     "break",
     "manaDiscount",
     "buildup"
-  ]
+  ],
+  "addFeatureTags": {
+    "$note": "Tags the Add feature list always offers, on any card type, even without a scoring weight: these ids, and every registered tag starting with one of these prefixes.",
+    "alwaysListed": [
+      "bonusPoise"
+    ],
+    "alwaysListedPrefixes": [
+      "school:",
+      "maneuver:",
+      "counter:"
+    ]
+  }
 }

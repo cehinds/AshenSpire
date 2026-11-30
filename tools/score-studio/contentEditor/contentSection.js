@@ -2,6 +2,7 @@
 import { RenderCardLimits } from './cardLimitsBadge.js';
 import { ChargeEntryFields } from './chargedCostField.js';
 import { LoadEntries } from './contentEntries.js';
+import { ValueOrDefault } from './defaultFrom.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { Button, El } from './dom.js';
 import { EntryList } from './entryList.js';
@@ -311,6 +312,7 @@ export class ContentSection
             refresh: () => this.RenderForm(),
             listId: (source) => this.suggestions.ListId(source, entryValue()),
             options: (source) => this.suggestions.Options(source, entryValue()),
+            items: (source) => this.suggestions.Items(source, entryValue()),
             entryValue,
             root: (file) => this.store.Root(file),
             kit: this.kit,
@@ -424,7 +426,8 @@ export class ContentSection
             const noted = withNoteHint(configured, entry.Read(), this.ui.noteKey);
             const field = FieldForCard(noted, entry.Read(), sectionPricing(this));
             const context = this.FieldContext((value) => this.ApplyField(field, value), field.path);
-            const value = ShownValueForCard(field, entry.Read(), sectionPricing(this));
+            const ownValue = ShownValueForCard(field, entry.Read(), sectionPricing(this));
+            const value = ValueOrDefault(field, ownValue, this.store);
             const line = this.templates.FieldLine(entry, field, context)
                 ?? RenderField(this.renderers, this.ui, field, value, context);
             this.KeepPriceControl(field, line);

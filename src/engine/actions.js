@@ -29,13 +29,19 @@ import { BreakCombatant } from './brokenRule.js';
 import { fixCoreRules } from '../model/fixCoreRulesCache.js';
 import { weaponDamageBasis } from './cardBehavior.js';
 import { MANEUVERS, trimCombatStances } from './concurrentStances.js';
+import { HoldsManeuver, COUNTER_MANEUVER } from '../model/stanceTriangle.js';
 import { proposalHitPlan, proposalAfterHit, proposalTargetPlan, applyProposalPlan, proposalThreshold, proposalHealingPlan } from './proposalStatusRuntime.js';
 import { addEnemyBurden } from './enemyBurdens.js';
 import { moveCards, hasCardChoice } from './cardZones.js';
 import { SpellPoiseMultiplier, configuredCombat, configuredModule, profileDamageReceipt } from './gameProfileCombat.js';
 import { BlockGainMultiplier, CounterReturnAmount, SweepSplashTargets, SplashCarrier, DefendPoiseFloor, HeldStance } from './stanceBenefits.js';
 import { FluxMultiplier, FluxScale } from './elementFlux.js';
-import { TriangleBlockMultiplier } from './triangleBlock.js';
+import {
+  TriangleBlockMultiplier,
+  TriangleBlockFlat,
+  TriangleBlockEffect,
+} from './triangleBlock.js';
+import { ApplyMatchupStacks } from './matchupStacks.js';
 import { ApplyElementReceipt, OnPoiseBreak, ElementTargets, ElementChain } from './elementIdentity.js';
 import { gainCounterStacks, CounterStackGrant, gainReflectStacks, spendReflectStacks, reflectReturned } from './guardStacks.js';
 import { weaknessTickMultiplier, weaknessesActive } from './weaknesses.js';
@@ -655,6 +661,7 @@ function applyProfileDamage(ctx, source, target, base, carrier) {
   ThornsReturn(ctx, source, target, carrier, receipt);
   if (receipt.reflect) reflectBack(ctx, source, target, carrier, receipt.reflect);
   if (receipt.hpLoss > 0 && fixCoreEnabled(ctx)) stanceCounterBack(ctx, source, target, carrier, receipt);
+  if (!receipt.evaded) ApplyMatchupStacks(ctx, source, receipt.matchupStacks);
   delete ctx.elementHit;
   return receipt.amount;
 }
@@ -1249,7 +1256,8 @@ function configuredBlockGain(ctx, entity, base, card)
     * FluxMultiplier(ctx, entity, card)
     * BlockGainScale(ctx)
     * TriangleBlockMultiplier(ctx, entity, card);
-  return Math.max(0, Math.floor(scaled) + StatusBlockAdd(ctx, entity, card));
+  const added = StatusBlockAdd(ctx, entity, card) + TriangleBlockFlat(ctx, entity, card);
+  return Math.max(0, Math.floor(scaled) + added);
 }
 /**
  * computeBlockGain(ctx, entity, base) → final integer block gain:
@@ -1330,6 +1338,22 @@ function gainSpellDefenseAmount(ctx, entity, split, card) {
   const block = split.block > 0 ? gainBlockAmount(ctx, entity, split.block, card, false) : 0;
   const ward = split.ward > 0 ? refillWardShare(ctx, entity, split.ward, card) : 0;
   return block + ward;
+}
+
+// A Block win's stacks go to the card's player once per play, and only when Block was gained.
+export function ApplyBlockMatchupStacks(ctx, action, gained)
+{
+  // Every effect of one expanded play shares its group, so the guard lives there.
+  const play = action.meta?.expansionGroup || action;
+  if (!(gained > 0) || play.matchupStacksApplied)
+  {
+    return;
+  }
+  const effect = TriangleBlockEffect(ctx, action.source, action.card);
+  if (ApplyMatchupStacks(ctx, action.source, effect?.stacks) > 0)
+  {
+    play.matchupStacksApplied = true;
+  }
 }
 
 /** gainBlock — mutating block gain with 'blockCap' modifier honored. */
@@ -1915,7 +1939,7 @@ function spellAuthoredStatusBonus(ctx, action, authored) {
   if (ctx.combatExpansionVersion !== 2 || !action.card || (!action.meta?.expansionGroup && !action.meta?.expansionAuthoredAction) || action.meta?.stanceEntry || !(authored > 0)) return 0;
   const stance = action.source?.combatStance;
   const eligible = ['casting', 'spell'].includes(stance?.maneuver)
-    || stance?.maneuver === 'counter' && stance?.camp === 'spell';
+    || HoldsManeuver(ctx, stance, COUNTER_MANEUVER) && stance?.camp === 'spell';
   return eligible ? stanceRulesFor(ctx).spellStatusStacks : 0;
 }
 
@@ -2100,13 +2124,18 @@ export const OPCODE_HANDLERS = Object.freeze({
       return;
     },
     block: (ctx, action, eff) => {
+      let gained = 0;
       for (const t of resolveTargets(ctx, action, eff.target)) {
         const base = evalNum(ctx, action, eff.amount, 0, t);
         // Stance entry and restoration already own their lane and exact budget.
         if (action.card?.proposalProtectionFloor || ctx.combatExpansionVersion === 2 && (action.meta?.stanceEntry || action.meta?.stanceRestore)) {
           gainBlockAmount(ctx, t, Math.max(0, Math.floor(base)), { ...action.card, cardId: null, syntheticDefense: true }, false);
-        } else gainBlock(ctx, t, base + (action.meta?.abilityChargeBlock || 0), action.card);
+        } else {
+          const chargeBlock = action.meta?.abilityChargeBlock || 0;
+          gained += gainBlock(ctx, t, base + chargeBlock, action.card);
+        }
       }
+      ApplyBlockMatchupStacks(ctx, action, gained);
       return;
     },
     gainBarrier: (ctx, action, eff) => {

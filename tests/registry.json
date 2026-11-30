@@ -569,6 +569,48 @@
       },
       "criteria": {}
     },
+    "testsNameNoCards": {
+      "$note": "No test file names a real card by its id (quoted or as an object key), so a Score Studio card edit cannot break a test. Files that still do are listed in the allowlist; it may only shrink, and allowlistCeiling must equal its size. Lower the ceiling with each removal; new tests use fixture cards from test JSON.",
+      "check": "testsNameNoCards",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "legacyCards": "content/source/cards/*.json",
+        "coreCards": "games/ashenspire/packs/core/cards.json",
+        "enemyCards": "games/ashenspire/packs/core/enemyCards.json",
+        "enemyLevelCards": "games/ashenspire/packs/core/enemyLevelCards.json",
+        "baseCards": "games/ashenspire/packs/base-cards/cards.json",
+        "allowlist": "tests/fixtures/card-id-allowlist.json"
+      },
+      "criteria": {
+        "cardConfigs": [
+          "legacyCards",
+          "coreCards",
+          "enemyCards",
+          "enemyLevelCards",
+          "baseCards"
+        ],
+        "scanFolders": [
+          "tests/",
+          "docs/tag-model/tools/"
+        ],
+        "extensions": [
+          ".js",
+          ".mjs",
+          ".cjs",
+          ".json",
+          ".csv"
+        ],
+        "skipFiles": [
+          "tests/fixtures/card-id-allowlist.json"
+        ],
+        "allowlistCeiling": {
+          "files": 673,
+          "ids": 2902
+        }
+      }
+    },
     "toolsIndexed": {
       "$note": "tools/README.md names every tracked tool and folder, and every name it lists is tracked.",
       "check": "toolsIndexed",
@@ -2366,21 +2408,13 @@
         "every status has a configurable non-negative multiplier": true,
         "registry projection recalculates every fixed-cost attack and both card faces": true,
         "default formulas preserve authored numeric card values and upgrade-only effects": true,
-        "advanced settings deterministically change costs and per-status reductions": false,
         "X-cost attacks use one Action of value per repeated hit": true,
         "DR and PR calculate physical and magical Block from card costs": true,
         "untouched defaults leave every card face’s effects exactly as authored": true,
         "a staff resolves its cards through PR and Ward, a sword through AR/DR and Poise": true,
         "a card-value bonus row accepts a negative bonus, and the card obeys it": true,
         "a malformed status or bonus container is reported by name": true,
-        "a card a staff package deals resolves through the magical formulas": true,
-        "fixed upgrades preserve authored value deltas while advanced settings still retune their base budget": false,
-        "fixed upgrade effect valuation leaves preview and live payment at its authored price": false
-      },
-      "reasons": {
-        "advanced settings deterministically change costs and per-status reductions": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it.",
-        "fixed upgrade effect valuation leaves preview and live payment at its authored price": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it.",
-        "fixed upgrades preserve authored value deltas while advanced settings still retune their base budget": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
+        "a card a staff package deals resolves through the magical formulas": true
       }
     },
     "tests/attack-sources.test.mjs": {
@@ -2389,7 +2423,8 @@
       "on": true,
       "tests": {
         "every direct card, attack profile and armament has an explicit categorized source": true,
-        "contradictory sources and damage types fail content validation with the card ID": true,
+        "contradictory sources and damage types resolve deterministically and pass validation": true,
+        "by default an authored source and damage type outrank tags that disagree": true,
         "broad source categories do not grant cross-class equipment permission": true
       }
     },
@@ -2531,13 +2566,9 @@
       "tests": {
         "a reaction move with no weight does not change intent DPS": true,
         "locked moves are still excluded from intent DPS": true,
-        "every shipped enemy has a finite intent DPS and self-heal": true,
-        "Gilded Knight keeps its 5.5 intent DPS (thrust 11 at weight 50 of 100)": false
+        "every shipped enemy has a finite intent DPS and self-heal": true
       },
-      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29).",
-      "reasons": {
-        "Gilded Knight keeps its 5.5 intent DPS (thrust 11 at weight 50 of 100)": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
-      }
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29)."
     },
     "tests/balance-runs-check.test.mjs": {
       "category": "content",
@@ -3725,7 +3756,6 @@
         "authored fallback clauses over five words move whole to Information; downsides always show": true,
         "conditionals and status lists are never cut at a comma": true,
         "a face never hides a cost clause": true,
-        "Shared Sacrifice shows what allies pay before its Block payoff": false,
         "stance entry details do not spend the ordinary effect budget": true,
         "full plain reading and Information preserve facts omitted from the face": true,
         "tag riders (Smash, Prone, Entry) and long lists stay off the face; Core faces are 1-3 clauses of at most 5 words": true,
@@ -3740,9 +3770,6 @@
         "every roomy reading stays inside the budget, never names an Inspect cue, and keeps every compact downside": true,
         "a profile that cuts the face below the module defaults also caps the roomy reading": true,
         "every downside the compact face prints survives on the roomy reading, powers with Exhaust included": true
-      },
-      "reasons": {
-        "Shared Sacrifice shows what allies pay before its Block payoff": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
       }
     },
     "tests/card-face-summaries.test.mjs": {
@@ -3933,6 +3960,14 @@
         "saving a tall fitted text box does not shrink the rank on the next render": true
       }
     },
+    "tests/card-limits-keywords.test.mjs": {
+      "category": "cards",
+      "$note": "CARD_LIMITS.countKeywordsAsEffects: each distinct keyword counts as one of the card's effects.",
+      "on": true,
+      "tests": {
+        "keywords count as effects only while countKeywordsAsEffects is on": true
+      }
+    },
     "tests/card-limits.test.mjs": {
       "category": "cards",
       "$note": "Card effect and drawback limits. Ops, statuses, keywords and every expected sentence come",
@@ -3975,24 +4010,14 @@
       "$note": "",
       "on": true,
       "tests": {
-        "authored damage plateaus share exactly the displayed mechanic and CP": false,
         "cached projections respect alternate contexts and mutations to a supplied neutral baseline": true,
         "bound registries reuse their own neutral class reference and canonical contexts match the default renderer": true,
         "custom bound profiles retain their own renderer values and raw registries keep the original partial-context fallback": true,
         "edited costs remain authoritative with disabled resources and a conflicting profile resource variant": true,
         "identical full inputs reuse the frozen final projection while source and context changes invalidate it": true,
         "configured and legacy fallback projections own nested metadata without freezing or aliasing their source": true,
-        "configured Evade counts and element packet channels preserve canonical mechanic units": false,
         "the shipped classic bundle initializes shared projection lazily without captured undefined imports": true,
-        "default projection equals the actual static token reader in the injected reference run": true,
-        "rebalancing fixed costs/rarity changes actual displayed damage when CP changes": false,
-        "conditional/charge expected values retain reliability and barrier stacks retain their units": false
-      },
-      "reasons": {
-        "authored damage plateaus share exactly the displayed mechanic and CP": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it.",
-        "conditional/charge expected values retain reliability and barrier stacks retain their units": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it.",
-        "configured Evade counts and element packet channels preserve canonical mechanic units": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it.",
-        "rebalancing fixed costs/rarity changes actual displayed damage when CP changes": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
+        "default projection equals the actual static token reader in the injected reference run": true
       }
     },
     "tests/card-modal-tags.test.mjs": {
@@ -4044,7 +4069,6 @@
         "solo round reactions preview against the pending offer attacker": true,
         "a non-counter Ward damage effect is shown, and reads as Poise when Ward is off": true,
         "repeated same-kind effects add up into one figure": true,
-        "a card with conditional branches uses its own text, so the other branch is never mistaken for the figure": false,
         "a card with an effect that has no number falls back to its own text, never an empty row": true,
         "every ${name} card gets a non-empty tile effect": true,
         "with a condition reader only the branch that holds is summarized; without one the card text states both": true,
@@ -4057,9 +4081,6 @@
         "a host textOnly preview makes the tile read the card text, never the authored numbers": true,
         "unequal multi-hit damage shows the total with each hit; equal hits keep \"N x hits\"": true,
         "a split spell defense marks only the share whose own number changed": true
-      },
-      "reasons": {
-        "a card with conditional branches uses its own text, so the other branch is never mistaken for the figure": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
       }
     },
     "tests/card-plain-text.test.mjs": {
@@ -4425,17 +4446,9 @@
       "$note": "",
       "on": true,
       "tests": {
-        "rolled damage upgrades cross authored rounding plateaus below a controlled mechanical ceiling": false,
         "shipped signature upgrade menus obey current combined caps and keep effective mechanics": true,
-        "Block upgrades cross authored rounding plateaus and retain their mechanical ceiling and Improved stack": false,
         "numeric ceilings include conditional damage and pending charges rather than only the first plain effect": true,
-        "the doubled printed-damage guard still applies when the effective tier has no numeric ceiling": true,
-        "hits and area-to-single upgrades obey the same mechanical cap, and rounded area downgrades are absent": false
-      },
-      "reasons": {
-        "Block upgrades cross authored rounding plateaus and retain their mechanical ceiling and Improved stack": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it.",
-        "hits and area-to-single upgrades obey the same mechanical cap, and rounded area downgrades are absent": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it.",
-        "rolled damage upgrades cross authored rounding plateaus below a controlled mechanical ceiling": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
+        "the doubled printed-damage guard still applies when the effective tier has no numeric ceiling": true
       }
     },
     "tests/card-upgrade-mechanics-offers.test.mjs": {
@@ -4540,13 +4553,11 @@
       "tests": {
         "Flick -> Momentum keeps its 1 damage and adds the growth, with no \"→ 0\" row": false,
         "Brace -> Momentum keeps its 1 guard and adds the growth, with no \"→ 0\" row": false,
-        "a run-scoped ramp upgrade shows the base without the plays-ever growth": true,
-        "a numeric upgrade on an already ramped (Honed) card shows the base change": false
+        "a run-scoped ramp upgrade shows the base without the plays-ever growth": true
       },
       "reasons": {
         "Flick -> Momentum keeps its 1 damage and adds the growth, with no \"→ 0\" row": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "Brace -> Momentum keeps its 1 guard and adds the growth, with no \"→ 0\" row": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "a numeric upgrade on an already ramped (Honed) card shows the base change": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
+        "Brace -> Momentum keeps its 1 guard and adds the growth, with no \"→ 0\" row": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
     "tests/card-upgrade-rarity-options.test.mjs": {
@@ -5087,15 +5098,11 @@
     },
     "tests/codex-equipment-mana-compat.test.mjs": {
       "category": "ui",
-      "$note": "",
+      "$note": "A new package's default art contributes to a registry-wide identity set:",
       "on": true,
       "tests": {
         "all 28 pre-Codex weapon packages retain their complete authored identity": true,
-        "the 33 new defaults use only existing weapon-art identities or the existing Quickstep exception": true,
-        "all 395 legacy cards keep their resolved Mana categories and base and upgrade prices": false
-      },
-      "reasons": {
-        "all 395 legacy cards keep their resolved Mana categories and base and upgrade prices": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
+        "the 33 new defaults use only existing weapon-art identities or the existing Quickstep exception": true
       }
     },
     "tests/codex-smash-pricing.test.mjs": {
@@ -5103,14 +5110,10 @@
       "$note": "",
       "on": true,
       "tests": {
-        "Codex Smashes keep a supported cost, an agreed face cost and one damage effect": true,
+        "Codex Smashes keep an agreed face cost and one damage effect": true,
         "Codex Smashes break their damage in Block only while the break bonus is on": true,
-        "Codex Smashes pay one Stamina more than the matching Attack damage tier": false,
         "every Codex deck and phase reserve stays affordable with optional modules disabled": true,
         "Core projects the repriced Smash costs and damage into real enemy moves": true
-      },
-      "reasons": {
-        "Codex Smashes pay one Stamina more than the matching Attack damage tier": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
       }
     },
     "tests/collect-feature-previews.test.mjs": {
@@ -7840,6 +7843,17 @@
         "every API route sits under the API prefix": true
       }
     },
+    "tests/content-editor-counter-answers.test.mjs": {
+      "category": "content",
+      "$note": "The Counter stacks section: attack tags read from the CSV tag tree, and the Counters answer",
+      "on": true,
+      "tests": {
+        "the answers control ticks All minus except, or only, and writes each click": true,
+        "a grouped answers control heads each family and ticks a whole family at once": true,
+        "a CSV source lists the rows its whereIn keeps, by id": true,
+        "Counter stacks lists attack tags from nodes.csv and saves only answerAttackTags": true
+      }
+    },
     "tests/content-editor-create.test.mjs": {
       "category": "content",
       "$note": "Creating a new content file: it must not exist yet, and the same path guard as a save applies.",
@@ -7905,6 +7919,15 @@
       "tests": {
         "a check starts only after the saves in flight have finished": true,
         "a save waits for a running check, and a second check is refused": true
+      }
+    },
+    "tests/content-editor-identity-conflicts.test.mjs": {
+      "category": "content",
+      "$note": "The Game content Tag conflicts section loads its file, edits one rule and saves only it.",
+      "on": true,
+      "tests": {
+        "the Tag conflicts section lists one entry with a field for every rule it edits": true,
+        "each Tag conflicts edit saves only its own value": true
       }
     },
     "tests/content-editor-inherited-field.test.mjs": {
@@ -9463,6 +9486,23 @@
         "the face prints the rising cost the engine charges: inherited and disabled rules": true
       }
     },
+    "tests/counter-attack-tags.test.mjs": {
+      "category": "combat",
+      "$note": "Counter stacks behave like a tag the holder carries: counter.answerInAnyStance lets them answer in any stance,",
+      "on": true,
+      "tests": {
+        "riposte then core.strike, with answerInAnyStance, lets the held stacks answer the slash": true,
+        "riposte then core.strike with answerInAnyStance false keeps the Counter-stance rule": true,
+        "shipped config: riposte then core.strike answers the slash": true,
+        "shipped config: riposte then core.strike ignores an excluded attack tag": true,
+        "a counter-tagged strike after Riposte keeps Riposte’s Counter and adds its stacks": true,
+        "armFromTag: a counter:melee tagged attack grants stacks and its Counter answers the slash": true,
+        "without armFromTag a counter:melee tagged attack arms nothing": true,
+        "answerAttackTags ${JSON.stringify(rule)} ${answers ? 'answers' : 'ignores'} the slash": true,
+        "the shipped counter keys validate and match the authored JSON": true,
+        "counter key ${JSON.stringify(bad)} is refused": true
+      }
+    },
     "tests/counter-badge-end-turn.test.mjs": {
       "category": "combat",
       "$note": "Owner playtest 2026-11-19: \"the Counter badge disappears the moment I end my turn\". The engine keeps the stacks (they fade only at the",
@@ -9527,6 +9567,15 @@
         "counter offensive reach is independent of ranged protection, with preview probability and no RNG": true,
         "range misses preserve prepared Evade; eligible accuracy misses spend it while gating all payload lanes": true,
         "base Evasion uses the target seat equipment, explicit ratings override it, and prepared Evade adds no base rating": true
+      }
+    },
+    "tests/counter-stacks-by-tag.test.mjs": {
+      "category": "combat",
+      "$note": "Counter stacks per counter tag: the card's own entry wins, then its tag's, then stacksPerCard.",
+      "on": true,
+      "tests": {
+        "a card gets its own stacks, else its counter tag stacks, else stacksPerCard": true,
+        "the shipped rules validate; a stacks-by-tag value outside 1..stacksMax fails": true
       }
     },
     "tests/counter-stacks.test.mjs": {
@@ -10306,6 +10355,14 @@
         "the multiplier form scales the positive score per drawback": true
       }
     },
+    "tests/effect-count-keywords.test.mjs": {
+      "category": "general",
+      "$note": "countKeywords: each distinct keyword adds one effect to the effect-count score.",
+      "on": true,
+      "tests": {
+        "keywords add to the effect count only while countKeywords is on": true
+      }
+    },
     "tests/effect-scales-neutral.test.mjs": {
       "category": "general",
       "$note": "Disabled effect multipliers read as 1 so a card value is the value played; additive",
@@ -10927,15 +10984,11 @@
         "an act-1 minion has 0, 1 and 2 level moves on floors 2, 5 and 8": true,
         "a boss has two level moves": true,
         "picks are deterministic per seed and follow the instance": true,
-        "level moves cost 2 SP and show under the card name": false,
         "an enemy chooses and resolves a level move, and the registry definition is unchanged": true,
         "a mid-fight save and restore keeps the level moves and plays on the same": true,
         "a restored fight with a malformed level move is refused": true,
         "an older snapshot without enemyLevelScaling gets no level moves": true,
         "a stale list in a profile without enemyLevelScaling is ignored": true
-      },
-      "reasons": {
-        "level moves cost 2 SP and show under the card name": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
       }
     },
     "tests/enemy-level-cards.test.mjs": {
@@ -11247,11 +11300,7 @@
         "a charging move is the one active card and shows its preview, delay and charge state": true,
         "a locked move says when it unlocks, and an unlocked one is not locked": true,
         "a staggered preview leaves no card active": true,
-        "a status move names the status and the pile it targets": true,
-        "move cards print the authored enemy numbers": false
-      },
-      "reasons": {
-        "move cards print the authored enemy numbers": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
+        "a status move names the status and the pile it targets": true
       }
     },
     "tests/engine-export.test.mjs": {
@@ -12080,11 +12129,7 @@
       "tests": {
         "Poise., Entry: ...": true,
         "no Core card face or plain text has a period followed by a comma": true,
-        "Sundering Art reads the Smash rule then the Entry grant with a single comma": true,
-        "Counter face still reads as separate clean lines": false
-      },
-      "reasons": {
-        "Counter face still reads as separate clean lines": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
+        "Sundering Art reads the Smash rule then the Entry grant with a single comma": true
       }
     },
     "tests/fixcore-caster-range.test.mjs": {
@@ -15834,7 +15879,8 @@
         "a channel page links its own Studio from one folder down": true,
         "the Studio redirect page opens its target": true,
         "each channel Studio keeps its own draft, and the root Studio keeps the bare key": true,
-        "a channel with an installer links it beside its online Studio": true
+        "a channel with an installer links it beside its online Studio": true,
+        "the builds page links the top channel Studio and its installer above the channel cards": true
       }
     },
     "tests/pages-sw.test.mjs": {
@@ -16258,7 +16304,7 @@
         "Precision loses 3 per owner turn start (5 -> 2 -> 0, 2 -> 0), floored at 0, once per turn, not at turn end": true,
         "Persistent Precision stacks are exempt from decay": true,
         "current cards no longer print or grant the retired Precision effect": true,
-        "Guiding Whisper prints and grants its regeneration buff, clears Weak, and shows the actual badge value": true,
+        "each self-Regen card prints and grants its authored Regen, and the badge shows it": true,
         "hit chances: Reaver vs wanderingSoldier both ways, fellWarden and glassRegent vs the player (no longer 95% everywhere)": true,
         "legacy (default contentBundle, no Core 2 profile) is unchanged: linear Precision, old Evasion, no Precision decay": true,
         "the receipt itemises the stat mix one stat per line and the lines sum to the total": true
@@ -18466,7 +18512,44 @@
         "item class views obey authored class fields, default only neutral items to Shared, and filter custom item membership": true,
         "copying a virtual class deck makes an editable Custom deck while the class aggregate stays unchanged": true,
         "missing IDs are reported without losing references; invalid/deleted filters match nothing": true,
-        "a deck row selects its card and then asks for the properties it promises": true
+        "a deck row selects its card and expands in place": true
+      }
+    },
+    "tests/score-studio-deck-file.test.mjs": {
+      "category": "tooling",
+      "$note": "File > New deck (blank, from selected cards, copy of a deck) and Save deck as.",
+      "on": true,
+      "tests": {
+        "a blank deck takes the name and the optional class": true,
+        "a deck from selected cards holds exactly those cards": true,
+        "a copy of a custom deck and of a built-in list keeps their cards": true,
+        "Save deck as copies the open deck under a free name, built-ins included": true,
+        "the New deck dialog path makes a copy, and a missing source shows a notice": true
+      }
+    },
+    "tests/score-studio-deck-workspace.test.mjs": {
+      "category": "tooling",
+      "$note": "The Decks view helpers: a new deck's unique name, the one-card toggle and the rename.",
+      "on": true,
+      "tests": {
+        "a new deck name takes the lowest free number": true,
+        "creating an empty deck adds it with a name no deck has": true,
+        "the toggle adds or removes only the one card": true,
+        "a rename trims the name and a blank name changes nothing": true,
+        "dropping cards adds only the ones the deck lacks": true,
+        "a custom deck is edited in place": true,
+        "a built-in list is edited through a new editable copy": true,
+        "the All list cannot be edited": true,
+        "a second edit of a built-in list lands in the copy already made": true
+      }
+    },
+    "tests/score-studio-decks-save.test.mjs": {
+      "category": "tooling",
+      "$note": "The Studio decks file: a Save writes only decks.json and a reload reads the same decks back.",
+      "on": true,
+      "tests": {
+        "decks save: writes only decks.json and a reload reads the same decks": true,
+        "decks save refuses ${refused.label}": true
       }
     },
     "tests/score-studio-desktop-bridge.test.mjs": {
@@ -18582,6 +18665,14 @@
         "every typed Necrotic amount round-trips through the stored authored amount": true
       }
     },
+    "tests/score-studio-face-parity.test.mjs": {
+      "category": "tooling",
+      "$note": "Owner rule: the number in a card's Studio amount box is the number its Studio face prints.",
+      "on": true,
+      "tests": {
+        "every core card prints its authored number in the Studio box and face": true
+      }
+    },
     "tests/score-studio-focused-controller.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -18642,6 +18733,15 @@
         "anchoring a short gallery never requests computed styles for Document": true
       }
     },
+    "tests/score-studio-game-write-buttons.test.mjs": {
+      "category": "tooling",
+      "$note": "One list names every button that writes the game's files; web mode and non-default",
+      "on": true,
+      "tests": {
+        "the game-write button list is one list holding every writing button": true,
+        "no second list of game-write buttons is kept in code or in the project config": true
+      }
+    },
     "tests/score-studio-no-literals.test.mjs": {
       "category": "tooling",
       "$note": "Literal ratchet: no Score Studio file may hold more literals than its allowlist max.",
@@ -18678,6 +18778,55 @@
         "pack cards: a new card without a name is refused": true,
         "pack cards: the build runs every step in order and a failed step restores the outputs": true,
         "pack cards: set values are type-checked against the card schema": true
+      }
+    },
+    "tests/score-studio-project-indexeddb.test.mjs": {
+      "category": "tooling",
+      "$note": "The IndexedDB backend reports a write only when its transaction completes.",
+      "on": true,
+      "tests": {
+        "a write resolves on transaction complete": true,
+        "a commit-time abort rejects the write even though the put succeeded": true
+      }
+    },
+    "tests/score-studio-project-session.test.mjs": {
+      "category": "tooling",
+      "$note": "The project session with fake page parts: unsaved checks, the switch handoff and Save.",
+      "on": true,
+      "tests": {
+        "the default project is the game: clean until the studio is dirty": true,
+        "a switch with nothing unsaved writes the draft and reloads; New stores the project": true,
+        "unsaved changes ask first: Cancel stays, Discard switches, Save stores then switches": true,
+        "Save in a project other than the default never writes the game files": true,
+        "an active project that cannot be read is recovered, never replaced by the default": true,
+        "a failed switch write restores the keys, keeps autosave and tells the owner": true,
+        "a project past the size cap is refused before anything is written": true,
+        "Save and switch from the default project keeps its whole workspace": true,
+        "with autosave off an explicit Save still writes the draft a reload restores": true,
+        "default, then a new empty project, then back to default keeps the game content": true,
+        "a focused field is committed before Save, Export and the unsaved check take a snapshot": true,
+        "a project whose restore failed is never rebaselined over; it opens as recovered": true,
+        "memory-only storage refuses every switch and keeps the workspace": true,
+        "Save as stores the workspace as a new project, switches to it and leaves the original": true,
+        "Save as from the default project makes a normal project and never writes the game": true
+      }
+    },
+    "tests/score-studio-projects.test.mjs": {
+      "category": "tooling",
+      "$note": "Studio projects: ids, the store round trip, the project files and their endpoint.",
+      "on": true,
+      "tests": {
+        "project ids come from names, never collide and stay path-safe": true,
+        "a snapshot signature ignores save times, revisions and key order": true,
+        "the store creates, lists, saves, reads and keeps the default project first": true,
+        "export then import round-trips a project and renames it on a clash": true,
+        "a file that is not a project is refused with a readable message": true,
+        "project files: save, list and read in a temp repo, refusing unsafe ids": true,
+        "the endpoint refuses writes without --editor-write and reports it read-only": true,
+        "with --editor-write the file backend saves, lists and reads a project": true,
+        "the endpoint takes a project over 1 MiB, up to the project cap": true,
+        "projects live outside content/source, in a git-ignored folder": true,
+        "a project whose scoring would not restore is refused at import": true
       }
     },
     "tests/score-studio-rebalance-session.test.mjs": {
@@ -18719,7 +18868,11 @@
         "studio save: a failed save gives a plain message, and the full detail": true,
         "studio save: an edit made while a save is in flight stays Draft and is sent next time": true,
         "studio save: deleting a saved card back to the game baseline still counts as unsaved": true,
-        "studio save: acceptCurrent takes a file read against what was saved as Saved again": true
+        "studio save: acceptCurrent takes a file read against what was saved as Saved again": true,
+        "studio save: the weights file applies on load, but not under a draft": true,
+        "studio save: Use the saved file puts the saved weights and settings into the draft": true,
+        "studio save: the saved weights file gives its settings to a draft made before them": true,
+        "studio save: after a Save the loaded weights file is the one just written": true
       }
     },
     "tests/score-studio-selection.test.mjs": {
@@ -18758,6 +18911,7 @@
         "an entity change ends every open edit burst, so one Undo never spans two cards": true,
         "a burst still closes on its own after the pause": true,
         "reload restore keeps view state under its own key and falls back when a stored id is gone": true,
+        "reload restore passes the deck and card view fields through and drops bad ones": true,
         "a gallery re-render keeps focus on the tile with the same id": true,
         "focus inside a tile returns to the same part; a removed tile moves focus to a named control": true,
         "every writer of the active card and item goes through the two setters": true,
@@ -18774,6 +18928,16 @@
         "score studio source contract: ${contract.id}": true,
         "every table contract names a file, its rows, a match, a field, a value and a reason": true,
         "score studio table contract: ${contract.id}": true
+      }
+    },
+    "tests/score-studio-stances-section.test.mjs": {
+      "category": "tooling",
+      "$note": "Score Studio's Stances section edits the Core bundle's stance settings; a save changes only the",
+      "on": true,
+      "tests": {
+        "the Stances section edits the Core bundle stance settings": true,
+        "a save changes only the edited lines": true,
+        "a missing setting shows the value the game plays": true
       }
     },
     "tests/score-studio-studio-save.test.mjs": {
@@ -18827,6 +18991,37 @@
         "ApplyStudioText fills text, leading text, trailing text and attributes": "Owner 2026-11-29: most fine-grained tests off for now; the code-key check stays on as the smoke test."
       }
     },
+    "tests/score-studio-weight-settings.test.mjs": {
+      "category": "tooling",
+      "$note": "The Weights tab categories, defaults and bulk actions: categories, defaults, reset, zero,",
+      "on": true,
+      "tests": {
+        "weight settings start with one category per group and the fallback": true,
+        "weight settings create unique ids from labels": true,
+        "weight settings rename a category and leave the old settings alone": true,
+        "weight settings move rows, and deleting their category sends them back": true,
+        "weight settings fall back when a group category is deleted, never the fallback": true,
+        "weight settings keep only number defaults, else the game value": true,
+        "weight settings normalize stored settings and merge imported ones": true,
+        "weights bulk: reset sets each row to its saved default, else the game value": true,
+        "weights bulk: set as default stores the shown values": true,
+        "weights bulk: set to 0 leaves the skipped groups alone": true,
+        "weights bulk: export then import gives back the same values and settings": true,
+        "weights bulk: import counts unknown keys and refuses other files": true
+      }
+    },
+    "tests/score-studio-weights-save.test.mjs": {
+      "category": "tooling",
+      "$note": "The Studio weights file: a Save writes only weights.json and a reload reads the same data back.",
+      "on": true,
+      "tests": {
+        "weights save: writes only weights.json and a reload reads the same data": true,
+        "weights save refuses ${refused.label}": true,
+        "weights save: changes round trip onto the same repo config, a new overrides key too": true,
+        "weights save: a repo change to an untouched value survives the saved changes": true,
+        "weights save: removing a key the repo already lost does nothing": true
+      }
+    },
     "tests/score-studio.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -18848,6 +19043,22 @@
         "Ward and Bonus Poise (barrier / gainBarrier / bonusPoise tag) are separated in scoring, combatPower, and weight examples": true,
         "score-studio loading state: initial HTML shows card loading UI and loadingState helpers summarize art progress": true,
         "score-studio app menubar preserves approved commands, context selectors and export actions": true
+      }
+    },
+    "tests/scoring-layers.test.mjs": {
+      "category": "general",
+      "$note": "Scoring layers (scoring.layers): a layer switched off zeroes its weights before scoring,",
+      "on": true,
+      "tests": {
+        "scoring layers: every shipped layer is on, so every shipped score is unchanged": true,
+        "scoring layers: rarity off makes CP equal raw, and on restores the discount": true,
+        "scoring layers: the active table applies an off layer to default-argument scoring": true,
+        "scoring layers: rank off ranks every combat power at most Rank 1": true,
+        "scoring layers: a path, wildcard or not, only sets fields that already exist": true,
+        "scoring layers: all on returns the same table; a patched table is not patched again": true,
+        "scoring layers: WithScoringLayers is uncached, so in-place edits and flips are seen": true,
+        "scoring layers: GetActiveScoring keeps its layered copy until the active table changes": true,
+        "scoring layers: validation rejects a malformed layers section and accepts a valid one": true
       }
     },
     "tests/scoring-multiplier-form.test.mjs": {
@@ -19619,6 +19830,20 @@
         "enemies.turnActions single: every enemy plans and plays one move": true
       }
     },
+    "tests/simple-combat-matchup-outcomes.test.mjs": {
+      "category": "simulation",
+      "$note": "stances.triangle.outcomes: each winning pair's bonus and each losing pair's penalty is data",
+      "on": true,
+      "tests": {
+        "outcomes: every pair resolves to its bonus, its penalty or nothing": true,
+        "outcomes: a flat winner bonus adds to the hit": true,
+        "outcomes: a loser penalty multiplier cuts the losing hit": true,
+        "outcomes: a stacks bonus rides the receipt and lands on the winner": true,
+        "outcomes: an amount a row leaves out changes nothing": true,
+        "outcomes: against several stances the win counts first, in any order": true,
+        "outcomes: a Block stacks bonus lands once per play across its Block effects": true
+      }
+    },
     "tests/simple-combat-poise-flag.test.mjs": {
       "category": "simulation",
       "$note": "stagger.poise (docs/design/SIMPLE-COMBAT-PLAN.md step 1): off empties every Poise pool, so Poise",
@@ -19659,13 +19884,37 @@
         "stances.sameStanceDiscount off: full price and no effectiveness bonus": true
       }
     },
+    "tests/simple-combat-stance-tags.test.mjs": {
+      "category": "simulation",
+      "$note": "Simple Combat step 2b (docs/design/SIMPLE-COMBAT-PLAN.md): under stances.ruleset triangle the",
+      "on": true,
+      "tests": {
+        "2b: a played card keeps its old maneuver as a tag on the held row": true,
+        "2b: Counter, Sweep and Prepared bonus rows ride the tag": true,
+        "2b: every Core card reads the same bonus row under triangle tags as under maneuvers": true,
+        "2b: the held row holds its old maneuver through the tag": true,
+        "2b: the same-stance cut compares triangle stances": true,
+        "2b: the defensive family reads triangle.defensiveFamily": true,
+        "2b: a mirrored Spell keeps the spell chain under the triangle": true,
+        "2b: a hit on a Counter-tagged defender reports the counter row for its return": true,
+        "2b: on the shipped Core triangle a Counter card arms and returns a hit": true,
+        "2b: stance breaks read the Counter tag, not the Defend stance it plays": true,
+        "2b: casting gear still reads a Prepared-tagged triangle row": true,
+        "2b: weapon-Poise mitigation reads the Counter tag like the old Counter stance": true,
+        "2b: a Prepared-tagged row counts as the Prepared stance for spell costs": true,
+        "2b: playback copies the stance tag and clears it on null": true,
+        "2b: gear stance conditions read the Counter tag (end@stance:counter)": true,
+        "2b: the weapon-Poise preview reads the Counter tag like the receipt": true,
+        "2b: the Counter forecast stands in the row the Counter play enters": true
+      }
+    },
     "tests/simple-combat-stance-triangle.test.mjs": {
       "category": "simulation",
       "$note": "stances.ruleset triangle (docs/design/SIMPLE-COMBAT-PLAN.md step 2a): attack, defend, smash",
       "on": true,
       "tests": {
         "stances.ruleset: missing, unknown or absent profiles play the maneuvers": true,
-        "stances.ruleset: Core stays on maneuvers; the triangle override turns it on": true,
+        "stances.ruleset: Core plays the triangle; the maneuversOn override brings the old rules back": true,
         "triangle: real Core cards resolve through the map and byEffect": true,
         "triangle: enemy moves read through the same map": true,
         "triangle: overrides fix a card by id": true,
@@ -19953,11 +20202,7 @@
       "tests": {
         "defense uses school shares independently of damage routing and preserves odd totals": true,
         "the block guard splits the modified total once and refills Ward; the part past a full pool becomes Barrier stacks": true,
-        "upcast protection keeps its stack total and the faces read Gain N Poise": false,
         "expanded block opcode faces and allied gains use defense shares; legacy faces retain Block": true
-      },
-      "reasons": {
-        "upcast protection keeps its stack total and the faces read Gain N Poise": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
       }
     },
     "tests/spell-reward-policy.test.mjs": {
@@ -20730,6 +20975,15 @@
         "a gear status needs an actual piece carrying its grant before it is reachable": true
       }
     },
+    "tests/studio-add-feature-tags.test.mjs": {
+      "category": "general",
+      "$note": "Studio's Add feature list offers every counter and stance tag, whatever the card's type.",
+      "on": true,
+      "tests": {
+        "the Add feature list offers every counter and stance tag, weighted or not": true,
+        "the always-listed tags and prefixes come from the inspector JSON": true
+      }
+    },
     "tests/studio-checker-panel.test.mjs": {
       "category": "features",
       "$note": "Studio's Test checkers section edits tests/registry.json suites, held by the runner's rules.",
@@ -20800,16 +21054,12 @@
         "all 900 rank variants enforce actual mechanical ceilings and report any infeasible rank or upgrade": true,
         "all base and authored upgrade text uses bound tokens, including literal Counter counts": true,
         "editing a subclass card rebases its signature upgrade on the current effects without overwriting custom text": true,
-        "charge and conditional projections are priced, and spending an enemy status is not rewarded as cleansing": false,
         "all 180 cards preview and resolve through the actual combat dispatcher": true,
         "every first authored upgrade is offered and produces a legal, effective commit; later menus contain actual options": true,
         "an authored signature upgrade from each subclass previews and resolves in combat": true,
         "Reservoir charges expire at the next turn and the catalog promises retention rather than invented Mana banking": true,
         "default-rank generation keeps real authored upgrade headroom on the nearest rounded CP plateau": true,
         "custom weight edits reach generated measurements and truthfully report infeasible targets": true
-      },
-      "reasons": {
-        "charge and conditional projections are priced, and spending an enemy status is not rewarded as cleansing": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
       }
     },
     "tests/subclass-catalog-export.test.mjs": {
@@ -20855,6 +21105,15 @@
       "tests": {
         "core Sweep hits every living foe without aiming and pays its single SP once": true,
         "corrected Sweep definitions preserve their previous resolved prices and leave utility/single-target cards alone": true
+      }
+    },
+    "tests/tags-any-card-type.test.mjs": {
+      "category": "general",
+      "$note": "Any tag goes on any card type: Studio scores the card, the engine builds its profile and a",
+      "on": true,
+      "tests": {
+        "every identity, stance and trait tag works on every card type": true,
+        "a genuinely unknown identity value still fails loudly": true
       }
     },
     "tests/target-body-hud-alignment.test.mjs": {
@@ -21212,6 +21471,30 @@
       },
       "reasons": {
         "every property rule resolves to its historical values or an explicit authored retune": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
+      }
+    },
+    "tests/triangle-snapshot-stances.test.mjs": {
+      "category": "general",
+      "$note": "A fight on the stance triangle saves with its own stances in concurrent rows.",
+      "on": true,
+      "tests": {
+        "triangle: every triangle stance is a valid concurrent row in a saved fight": true
+      }
+    },
+    "tests/triangle-stance-ui.test.mjs": {
+      "category": "general",
+      "$note": "The stance UI under Core's stance triangle (docs/design/SIMPLE-COMBAT-PLAN.md, New stance rules):",
+      "on": true,
+      "tests": {
+        "triangle: ${expected.name} shows ${expected.label}": true,
+        "maneuvers: ${row.name} keeps its ${row.action} banner": true,
+        "maneuvers: ${row.name} keeps its ${row.subtype} type line": true,
+        "triangle: ${expected.name} aimed at the enemy reads ${expected.matchup}": true,
+        "maneuvers: the aura keeps the old matchup table": true,
+        "triangle: the player glyph shows the held stance and tag": true,
+        "triangle: a spell attack intent reads as its triangle stance": true,
+        "maneuvers: a spell attack intent keeps its old word": true,
+        "triangle aura: an unread intent never shows a matchup": true
       }
     },
     "tests/turn-banner-hold.test.mjs": {
@@ -22948,7 +23231,6 @@
         "Momentum: an upgraded Flick adds 1 per earlier play this fight, and the tag arrives with the upgrade": false,
         "Momentum: Brace+ ramps Block by 1 per play": true,
         "Honed: playsEver 3 adds 3 on the first play of a fight and 1 more on the second": false,
-        "plain upgrades raise the numbers: Pebble Throw 2 to 4, Quick Guard 3 to 5, Whetstone Nick 2 to 3": false,
         "a card face reads the ramp as plain words": false,
         "the tag rail names Momentum and Honed once and adds no classification words": true,
         "playsEver is a saved, validated deck field": true,
@@ -22957,8 +23239,7 @@
       "reasons": {
         "Momentum: an upgraded Flick adds 1 per earlier play this fight, and the tag arrives with the upgrade": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
         "Honed: playsEver 3 adds 3 on the first play of a fight and 1 more on the second": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "a card face reads the ramp as plain words": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "plain upgrades raise the numbers: Pebble Throw 2 to 4, Quick Guard 3 to 5, Whetstone Nick 2 to 3": "Owner pending: the card upgrade changes nothing until set in Score Studio (tests/disabled/card-value-tests.json)."
+        "a card face reads the ramp as plain words": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
     "tools/bundle.test.mjs": {

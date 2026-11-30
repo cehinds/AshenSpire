@@ -3,6 +3,7 @@ import { tagService } from './tagService.js';
 import { withCoreSmashBlurb } from './smashBlurb.js';
 import { RANGES, normalizeRange, displayRange } from './combatRanges.js';
 import { dominantDamageType } from './attackTags.js';
+import { ResolveTagConflict } from './tagConflicts.js';
 
 const CAMP = new Set(['physical', 'spell']);
 export const MANEUVER = new Set(['attack', 'defend', 'counter', 'sweep', 'ranged', 'smash', 'casting']);
@@ -125,17 +126,25 @@ function identityValues(collected, prefix)
   return collected.identities[IdentityPrefixIndex.get(prefix)];
 }
 
+function assertKnownValues(values, prefix, allowed, name)
+{
+  if (!allowed)
+  {
+    return;
+  }
+  const unknown = values.find(value => !allowed.has(value));
+  if (unknown !== undefined)
+  {
+    throw new Error(`${name} carries unknown ${prefix} tag '${unknown}'`);
+  }
+}
+
+// Two values of one family never throw: the family's JSON precedence list picks the identity.
 function identity(values, prefix, allowed, name)
 {
-  if (values.length > 1)
-  {
-    throw new Error(`${name} carries conflicting ${prefix} tags`);
-  }
-  if (values.length && allowed && !allowed.has(values[0]))
-  {
-    throw new Error(`${name} carries unknown ${prefix} tag '${values[0]}'`);
-  }
-  return values[0] || null;
+  assertKnownValues(values, prefix, allowed, name);
+  const family = prefix.slice(0, -PrefixSeparator.length);
+  return ResolveTagConflict(values, family);
 }
 
 const PlainValueTypes = new Set([
@@ -282,20 +291,27 @@ export function traitLine(traitValues = null) {
   return parts.length ? `${parts.join('. ')}.` : '';
 }
 
+/** The tag ids a resolved combat profile carries, in the order combatProfileTags lists them. */
+export function CombatProfileTagIds(profile)
+{
+  const traits = profile?.traits || [];
+  return [
+    profile?.camp && `${CampPrefix}${profile.camp}`,
+    profile?.maneuver && `${ManeuverPrefix}${profile.maneuver}`,
+    profile?.school && `${SchoolPrefix}${profile.school}`,
+    profile?.damageType && `${DamagePrefix}${profile.damageType}`,
+    profile?.counterMode && `${CounterPrefix}${profile.counterMode}`,
+    profile?.range && `${RangePrefix}${profile.range}`,
+    profile?.targeting && `${TargetingPrefix}${profile.targeting}`,
+    ...traits.map(trait => `${TraitPrefix}${trait}`),
+  ].filter(Boolean);
+}
+
 /** Registry labels and blurbs stay shared across card chips and enemy intents. */
 export function combatProfileTags(carrier = {}, registries = null) {
   carrier ??= {};
   const profile = carrier.camp ? carrier : combatProfileFor(carrier);
-  const ids = [
-    profile.camp && `camp:${profile.camp}`,
-    profile.maneuver && `maneuver:${profile.maneuver}`,
-    profile.school && `school:${profile.school}`,
-    profile.damageType && `damage:${profile.damageType}`,
-    profile.counterMode && `counter:${profile.counterMode}`,
-    profile.range && `range:${profile.range}`,
-    profile.targeting && `targeting:${profile.targeting}`,
-    ...(profile.traits || []).map(trait => `trait:${trait}`),
-  ].filter(Boolean);
+  const ids = CombatProfileTagIds(profile);
   // Runtime surfaces must describe the active bundle, including intentionally
   // absent metadata. Static authoring callers can still use shipped labels.
   const rows = registries ? tagService(registries).resolve(ids) : resolve(ids);

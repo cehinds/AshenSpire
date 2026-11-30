@@ -1,0 +1,317 @@
+{
+  "id": "ashen.core",
+  "version": "2.0.0",
+  "profileId": "core",
+  "foundationMode": "configured",
+  "modules": {
+    "cards": {
+      "version": "1.0.0",
+      "settings": {
+        "editorWhere": "restAndShop"
+      }
+    },
+    "resources": {
+      "version": "1.0.0",
+      "settings": {
+        "chargeFlaskCapacityPerPickup": 1
+      }
+    },
+    "stats": {
+      "version": "1.0.0",
+      "settings": {
+        "secondaryPolicy": "primaryOnly"
+      }
+    },
+    "defenses": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "stances": {
+      "version": "1.0.0",
+      "settings": {
+        "builtInBenefits": true,
+        "sameStanceDiscount": true,
+        "ruleset": "maneuvers"
+      }
+    },
+    "effects": {
+      "version": "1.0.0",
+      "settings": {
+        "fixCoreVersion": 1,
+        "core2ActionRulesVersion": 2,
+        "baseDamageMultiplier": 1,
+        "playerDamageMultiplier": 1,
+        "enemyDamageMultiplier": 1,
+        "physicalDamageMultiplier": 1,
+        "blockGainMultiplier": 1,
+        "statusBlockWeight": 1,
+        "spellPoiseDamageMultiplier": 2,
+        "spellTraditionsVersion": 1,
+        "retreatRulesVersion": 1,
+        "spellRewardPolicyVersion": 1
+      }
+    },
+    "statuses": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "equipment": {
+      "version": "1.0.0",
+      "settings": {
+        "weaponArts": true,
+        "upgradeBonuses": {
+          "weaponARPerTier": 1,
+          "armorDRPerTier": 1,
+          "tierBonusSteps": [1, 1, 2],
+          "tierStoneCosts": [1, 2, 3]
+        }
+      }
+    },
+    "gear": {
+      "version": "1.0.0",
+      "settings": {
+        "typeEffectsVersion": 1,
+        "pools": "merged",
+        "armorBudget": {
+          "baseline": 3,
+          "perRank": 1,
+          "perRankStat": "dr",
+          "rarityBonus": {}
+        },
+        "statPoints": {
+          "attributes": {
+            "common": 0,
+            "uncommon": 0,
+            "rare": 1,
+            "epic": 1
+          },
+          "perRank": 0,
+          "poiseMin": 1,
+          "attributeBudgetCost": 3
+        }
+      }
+    },
+    "class-selection": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "progression": {
+      "version": "1.0.0",
+      "settings": {
+        "entitlementPolicy": "authored",
+        "cardRanks": true,
+        "upgradeMode": "rolled",
+        "characterLevels": true,
+        "attributePointsPerLevel": 1,
+        "classXpMultiplier": 1,
+        "weaponXpMultiplier": 1,
+        "characterXpMultiplier": 1.5
+      }
+    },
+    "routes": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "rest": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "shops": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "rewards": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "art": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "animation": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "intent": {
+      "version": "1.0.0",
+      "settings": {
+        "reads": "exact"
+      }
+    },
+    "reactions": {
+      "version": "1.0.0",
+      "settings": {
+        "playerToggle": false
+      }
+    },
+    "characters": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "enemies": {
+      "version": "1.0.0",
+      "settings": {
+        "turnActions": "spPool",
+        "effectiveLevelByAct": {
+          "elite": [
+            2,
+            4,
+            6
+          ],
+          "boss": [
+            4,
+            6,
+            8
+          ]
+        },
+        "effectiveLevelHp": true,
+        "hpScaleByTier": {
+          "minion": 0.385,
+          "elite": 0.42,
+          "boss": 0.455
+        }
+      }
+    },
+    "formation": {
+      "version": "1.0.0",
+      "settings": {
+        "mode": "configured",
+        "extraRow": {
+          "enabled": false,
+          "sides": [
+            "enemy"
+          ],
+          "capacityPerLane": 1
+        },
+        "gridOption": false
+      }
+    },
+    "heal-rules": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "stagger": {
+      "$note": "Poise's on/off switch is enabled in content/source/features/defense/poise.json.",
+      "version": "1.0.0",
+      "settings": { "$feature": "poise", "part": "profileSwitch" }
+    },
+    "enemy-visibility": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "enemy-relics": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "attribute-variance": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "deck-training": {
+      "version": "1.0.0",
+      "settings": {
+        "ownedOnlyCollection": true,
+        "unlimited": []
+      }
+    },
+    "card-pools": {
+      "version": "1.0.0",
+      "settings": {}
+    },
+    "reward-ranks": {
+      "version": "1.0.0",
+      "settings": {}
+    }
+  },
+  "packs": [
+    {
+      "id": "ashen.core-content",
+      "version": "2.0.0",
+      "path": "../../packs/core/pack.json"
+    },
+    {
+      "id": "ashen.base-cards",
+      "version": "1.0.0",
+      "path": "../../packs/base-cards/pack.json"
+    }
+  ],
+  "policyBindings": [
+    {
+      "content": "routes",
+      "module": "routes",
+      "settings": {
+        "acts": "acts",
+        "prebossNodes": "prebossNodes",
+        "restsPerAct": "restsPerAct",
+        "restFloors": "restFloors",
+        "branchColumns": "branchColumns",
+        "minimumThreatFloor": "minimumThreatFloor",
+        "mapMode": "mapMode",
+        "firstFloor": "firstFloor",
+        "floorTypes": "floorTypes",
+        "shopShare": "shopShare",
+        "requirePrebossRest": "requirePrebossRest",
+        "maxBranches": "maxBranches",
+        "fogRevealRests": "fogRevealRests",
+        "fogTrailOnly": "fogTrailOnly",
+        "startNodeRefills": "startNodeRefills",
+        "typeWeights": "typeWeights",
+        "variedNeighbours": "variedNeighbours",
+        "shopsPerBranch": "shopsPerBranch",
+        "forkPercent": "forkPercent",
+        "crossLinkPercent": "crossLinkPercent",
+        "startRestFromAct": "startRestFromAct",
+        "restGap": "restGap",
+        "restFloorSpread": "restFloorSpread",
+        "branchSpread": "branchSpread",
+        "singlePrebossRest": "singlePrebossRest",
+        "fogCommittedBranch": "fogCommittedBranch"
+      }
+    },
+    {
+      "content": "rests",
+      "module": "rest",
+      "settings": {
+        "servicesPerVisit": "servicesPerVisit",
+        "services": "services",
+        "recovery": "recovery",
+        "smith": "smith"
+      }
+    },
+    {
+      "content": "rewards",
+      "module": "rewards",
+      "settings": {
+        "offerCount": "offerCount",
+        "takeCount": "takeCount",
+        "rewardGroups": "rewardGroups"
+      }
+    },
+    {
+      "content": "shops",
+      "module": "shops",
+      "settings": {
+        "offerCount": "options",
+        "price": "price",
+        "itemsPerCategory": "itemsPerCategory"
+      }
+    },
+    {
+      "content": "stats",
+      "module": "cards",
+      "settings": {
+        "handBase": "handBase",
+        "handAttribute": "handAttribute",
+        "handPointsPerIncrease": "handPointsPerIncrease"
+      }
+    },
+    {
+      "content": "stats",
+      "module": "stats",
+      "settings": {
+        "attributePointTotal": "attributePointTotal",
+        "secondaryPolicy": "secondaryPolicy"
+      }
+    }
+  ]
+}

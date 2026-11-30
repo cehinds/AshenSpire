@@ -1,26 +1,36 @@
 // The project dialogs (New, Load, Unsaved) and the project label in the title bar.
 // Confirmations are modals; the session decides, this file only asks and shows.
 import uiTable from './projectUi.json' with { type: 'json' };
-import { ProjectTemplate } from './projectFormat.js';
+import bootTable from '../studio/boot.json' with { type: 'json' };
+import {
+    ProjectMaxBytes,
+    ProjectTemplate,
+} from './projectFormat.js';
 import { SwitchChoice } from './projectSession.js';
+import {
+    CloseDialogOf,
+    DialogClasses,
+    DialogEvents,
+    DialogInputTypes,
+    DialogSelectors,
+    DialogTags,
+    DialogValues,
+    Render,
+    RenderActions,
+    RenderButton,
+    RenderDialog,
+    RenderHeading,
+    RenderNameField,
+    RenderNote,
+    RenderRadioChoice,
+    ShowDialog,
+} from '../dialogKit.js';
 import { StudioText } from '../studioText.js';
 
-const {
-    ids,
-    classes,
-    fields,
-    values,
-    tags,
-    inputTypes,
-    selectors,
-} = uiTable;
-const closeEvent = 'close';
-const changeEvent = 'change';
-const clickEvent = 'click';
-const dialogMethod = 'dialog';
+const { ids, fields } = uiTable;
 const choiceChoices = Object.freeze({
-    [values.save]: SwitchChoice.Save,
-    [values.discard]: SwitchChoice.Discard,
+    [DialogValues.save]: SwitchChoice.Save,
+    [DialogValues.discard]: SwitchChoice.Discard,
 });
 
 function text(key, tokens)
@@ -28,172 +38,76 @@ function text(key, tokens)
     return StudioText(`projects.${key}`, tokens);
 }
 
-// spec is { tag, ...properties }; the properties are set on the new element.
-function render(spec, children = [])
+function renderNameField(initialName = '')
 {
-    const {
-        tag,
-        ...properties
-    } = spec;
-    const element = document.createElement(tag);
-    Object.assign(element, properties);
-    element.append(...children);
-    return element;
-}
-
-function renderButton({ label, value, primary = false, validates = true })
-{
-    return render({
-        tag: tags.button,
-        value,
-        textContent: label,
-        className: primary
-            ? classes.primaryButton
-            : classes.button,
-        formNoValidate: !validates,
-    });
-}
-
-function renderActions(buttons)
-{
-    return render({
-        tag: tags.div,
-        className: classes.actions,
-    }, buttons);
-}
-
-function renderForm(children)
-{
-    return render({
-        tag: tags.form,
-        method: dialogMethod,
-    }, children);
-}
-
-function renderHeading(label)
-{
-    return render({
-        tag: tags.h3,
-        textContent: label,
-    });
-}
-
-// Resolves with the dialog's returnValue when it closes; Escape gives an empty one.
-function showDialog(dialog)
-{
-    document.body.append(dialog);
-    return new Promise((resolveDialog) =>
-    {
-        dialog.addEventListener(closeEvent, () =>
-        {
-            const result = {
-                value: dialog.returnValue,
-                form: dialog.querySelector(selectors.dialogForm),
-            };
-            const formData = new FormData(result.form);
-            dialog.remove();
-            resolveDialog({
-                value: result.value,
-                formData,
-            });
-        });
-        dialog.showModal();
-    });
-}
-
-function renderDialog(children)
-{
-    return render({
-        tag: tags.dialog,
-        className: classes.dialog,
-    }, [renderForm(children)]);
-}
-
-function renderNameField()
-{
-    const input = render({
-        tag: tags.input,
-        type: inputTypes.text,
+    return RenderNameField({
         name: fields.name,
-        required: true,
-        maxLength: uiTable.nameMaxLength,
+        label: text('newDialog.nameLabel'),
         placeholder: text('newDialog.namePlaceholder'),
-        autocomplete: uiTable.autocomplete,
+        value: initialName,
     });
-    const label = render({
-        tag: tags.span,
-        textContent: text('newDialog.nameLabel'),
-    });
-    return render({
-        tag: tags.label,
-        className: classes.field,
-    }, [
-        label,
-        input,
-    ]);
-}
-
-function renderTemplateChoice({ value, label, checked })
-{
-    const radio = render({
-        tag: tags.input,
-        type: inputTypes.radio,
-        name: fields.template,
-        value,
-        checked,
-    });
-    const words = render({
-        tag: tags.span,
-        textContent: label,
-    });
-    return render({
-        tag: tags.label,
-        className: classes.choice,
-    }, [
-        radio,
-        words,
-    ]);
 }
 
 function renderTemplates()
 {
-    const legend = render({
-        tag: tags.legend,
+    const legend = Render({
+        tag: DialogTags.legend,
         textContent: text('newDialog.templateLegend'),
     });
-    return render({
-        tag: tags.fieldset,
-        className: classes.templates,
+    return Render({
+        tag: DialogTags.fieldset,
+        className: DialogClasses.templates,
     }, [
         legend,
-        renderTemplateChoice({
+        RenderRadioChoice({
+            name: fields.template,
             value: ProjectTemplate.game,
             label: text('newDialog.templateGame'),
             checked: true,
         }),
-        renderTemplateChoice({
+        RenderRadioChoice({
+            name: fields.template,
             value: ProjectTemplate.empty,
             label: text('newDialog.templateEmpty'),
-            checked: false,
         }),
+    ]);
+}
+
+function renderSaveAsDialog(initialName)
+{
+    return RenderDialog([
+        RenderHeading(text('saveAsDialog.heading')),
+        renderNameField(initialName),
+        RenderActions([
+            RenderButton({
+                label: text('newDialog.cancel'),
+                value: DialogValues.cancel,
+                validates: false,
+            }),
+            RenderButton({
+                label: text('saveAsDialog.save'),
+                value: DialogValues.create,
+                primary: true,
+            }),
+        ]),
     ]);
 }
 
 function renderNewDialog()
 {
-    return renderDialog([
-        renderHeading(text('newDialog.heading')),
+    return RenderDialog([
+        RenderHeading(text('newDialog.heading')),
         renderNameField(),
         renderTemplates(),
-        renderActions([
-            renderButton({
+        RenderActions([
+            RenderButton({
                 label: text('newDialog.cancel'),
-                value: values.cancel,
+                value: DialogValues.cancel,
                 validates: false,
             }),
-            renderButton({
+            RenderButton({
                 label: text('newDialog.create'),
-                value: values.create,
+                value: DialogValues.create,
                 primary: true,
             }),
         ]),
@@ -215,24 +129,24 @@ function rowHover(summary)
 
 function renderRow(summary, isCurrent)
 {
-    const name = render({
-        tag: tags.span,
-        className: classes.rowName,
+    const name = Render({
+        tag: DialogTags.span,
+        className: DialogClasses.rowName,
         textContent: summary.name,
     });
-    const meta = render({
-        tag: tags.span,
-        className: classes.rowMeta,
+    const meta = Render({
+        tag: DialogTags.span,
+        className: DialogClasses.rowMeta,
         textContent: isCurrent
             ? text('loadDialog.current')
             : '',
     });
-    const row = render({
-        tag: tags.button,
-        type: inputTypes.button,
+    const row = Render({
+        tag: DialogTags.button,
+        type: DialogInputTypes.button,
         className: isCurrent
-            ? `${classes.row} ${classes.rowCurrent}`
-            : classes.row,
+            ? `${DialogClasses.row} ${DialogClasses.rowCurrent}`
+            : DialogClasses.row,
         title: rowHover(summary),
     }, [
         name,
@@ -244,9 +158,9 @@ function renderRow(summary, isCurrent)
 
 function renderRows(summaries, currentId)
 {
-    const list = render({
-        tag: tags.div,
-        className: classes.list,
+    const list = Render({
+        tag: DialogTags.div,
+        className: DialogClasses.list,
     });
     if (!summaries.length)
     {
@@ -259,25 +173,36 @@ function renderRows(summaries, currentId)
 
 function renderUnsavedDialog(name)
 {
-    return renderDialog([
-        renderHeading(text('unsavedDialog.heading', { name })),
-        render({
-            tag: tags.p,
-            className: classes.note,
-            textContent: text('unsavedDialog.note'),
-        }),
-        renderActions([
-            renderButton({
+    return RenderDialog([
+        RenderHeading(text('unsavedDialog.heading', { name })),
+        RenderNote(text('unsavedDialog.note')),
+        RenderActions([
+            RenderButton({
                 label: text('unsavedDialog.cancel'),
-                value: values.cancel,
+                value: DialogValues.cancel,
             }),
-            renderButton({
+            RenderButton({
                 label: text('unsavedDialog.discardAndSwitch'),
-                value: values.discard,
+                value: DialogValues.discard,
             }),
-            renderButton({
+            RenderButton({
                 label: text('unsavedDialog.saveAndSwitch'),
-                value: values.save,
+                value: DialogValues.save,
+                primary: true,
+            }),
+        ]),
+    ]);
+}
+
+function renderNoticeDialog(message)
+{
+    return RenderDialog([
+        RenderHeading(text('noticeDialog.heading')),
+        RenderNote(message),
+        RenderActions([
+            RenderButton({
+                label: text('noticeDialog.ok'),
+                value: DialogValues.ok,
                 primary: true,
             }),
         ]),
@@ -288,25 +213,33 @@ export class ProjectUi
 {
     #session;
     #toast;
+    #isLocalServer;
     #refreshTimer = null;
 
-    constructor({ session, toast })
+    constructor({ session, toast, isLocalServer })
     {
         this.#session = session;
         this.#toast = toast;
+        this.#isLocalServer = isLocalServer;
     }
 
     /** The question before a switch drops unsaved changes: Save, Discard or Cancel. */
     async ConfirmSwitch(name)
     {
-        const { value } = await showDialog(renderUnsavedDialog(name));
+        const { value } = await ShowDialog(renderUnsavedDialog(name));
         return choiceChoices[value] ?? SwitchChoice.Cancel;
+    }
+
+    /** A modal that tells the owner something went wrong; resolves when it is closed. */
+    async Notify(message)
+    {
+        await ShowDialog(renderNoticeDialog(message));
     }
 
     async OpenNew()
     {
-        const { value, formData } = await showDialog(renderNewDialog());
-        if (value !== values.create)
+        const { value, formData } = await ShowDialog(renderNewDialog());
+        if (value !== DialogValues.create)
         {
             return;
         }
@@ -314,6 +247,17 @@ export class ProjectUi
             name: formData.get(fields.name),
             template: formData.get(fields.template),
         });
+    }
+
+    async OpenSaveAs()
+    {
+        const copyName = text('saveAsDialog.copyName', { name: this.#session.Name });
+        const { value, formData } = await ShowDialog(renderSaveAsDialog(copyName));
+        if (value !== DialogValues.create)
+        {
+            return;
+        }
+        await this.#session.SaveAs(formData.get(fields.name));
     }
 
     async OpenLoad()
@@ -329,7 +273,7 @@ export class ProjectUi
             return;
         }
         const dialog = this.#renderLoadDialog(summaries);
-        await showDialog(dialog);
+        await ShowDialog(dialog);
     }
 
     ExportProject()
@@ -368,7 +312,8 @@ export class ProjectUi
             ? text('label.unsavedMark')
             : '');
         label.title = `${state} ${note}`;
-        label.classList.toggle(classes.labelDirty, unsaved);
+        label.classList.toggle(DialogClasses.labelDirty, unsaved);
+        this.#paintGameWriteButtons();
         const exportItem = document.getElementById(ids.exportToGameItem);
         if (exportItem)
         {
@@ -376,51 +321,58 @@ export class ProjectUi
         }
     }
 
+    // Buttons that write the game's files make no sense inside another project.
+    #paintGameWriteButtons()
+    {
+        const hides = !this.#session.IsDefault() || !this.#isLocalServer;
+        const selectors = bootTable.gameWriteButtonIds.map((id) => `#${id}`);
+        selectors.push(bootTable.webMode.hiddenSectionSelector);
+        for (const selector of selectors)
+        {
+            document.querySelector(selector)?.classList.toggle(uiTable.hiddenClass, hides);
+        }
+    }
+
     #renderLoadDialog(summaries)
     {
         const list = renderRows(summaries, this.#session.Id);
-        list.addEventListener(clickEvent, (event) => this.#onRowClick(event));
-        const importInput = render({
-            tag: tags.input,
-            type: inputTypes.file,
+        list.addEventListener(DialogEvents.click, (event) => this.#onRowClick(event));
+        const importInput = Render({
+            tag: DialogTags.input,
+            type: DialogInputTypes.file,
             accept: uiTable.importAccept,
             hidden: true,
         });
-        importInput.addEventListener(changeEvent, () => this.#onImport(importInput));
-        const importButton = renderButton({
+        importInput.addEventListener(DialogEvents.change, () => this.#onImport(importInput));
+        const importButton = RenderButton({
             label: text('loadDialog.importButton'),
             value: '',
         });
-        importButton.type = inputTypes.button;
-        importButton.addEventListener(clickEvent, () => importInput.click());
-        return renderDialog([
-            renderHeading(text('loadDialog.heading')),
+        importButton.type = DialogInputTypes.button;
+        importButton.addEventListener(DialogEvents.click, () => importInput.click());
+        return RenderDialog([
+            RenderHeading(text('loadDialog.heading')),
             list,
             importInput,
-            renderActions([
+            RenderActions([
                 importButton,
-                renderButton({
+                RenderButton({
                     label: text('loadDialog.close'),
-                    value: values.cancel,
+                    value: DialogValues.cancel,
                 }),
             ]),
         ]);
     }
 
-    #closeLoadDialog(control)
-    {
-        control.closest(tags.dialog)?.close();
-    }
-
     #onRowClick(event)
     {
-        const row = event.target.closest(selectors.row);
+        const row = event.target.closest(DialogSelectors.row);
         const id = row?.dataset[uiTable.dataKey];
         if (!id)
         {
             return;
         }
-        this.#closeLoadDialog(row);
+        CloseDialogOf(row);
         if (id !== this.#session.Id)
         {
             this.#session.OpenProject(id);
@@ -434,7 +386,12 @@ export class ProjectUi
         {
             return;
         }
-        this.#closeLoadDialog(input);
+        CloseDialogOf(input);
+        if (file.size > ProjectMaxBytes)
+        {
+            await this.Notify(text('toast.importFailed', { message: text('error.tooLarge') }));
+            return;
+        }
         let rawText = '';
         try
         {

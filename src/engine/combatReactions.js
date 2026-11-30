@@ -15,6 +15,7 @@ import { cardTargetPlan } from '../model/cardTargets.js';
 import { fightReacts, incomingAgainst, openEnemyWindow, playerRootSeat, runEnemyPlan, seatGone } from './enemyReactions.js';
 import { reactionPaused } from './reactionState.js';
 import { activateCombatContact, expansionEntity, expansionTargetPresent } from './combatExpansionActions.js';
+import { CounterAnswersAttack } from './counterRule.js';
 
 // Reaction rules: 1 = one reaction per root; 2 = card traits plus the reaction stack.
 export const usesReactions = ctx => ctx.reactionRulesVersion >= 1;
@@ -35,7 +36,8 @@ export function counterCoversAttack(ctx, def, profile, effect = 'damage') {
   if (!tags.includes('maneuver:counter')) return false;
   const coverage = def.counterCoverage || ctx.combatExpansionRules.matchups.counter.defaultCoverage[
     tags.includes('counter:spell') ? 'spell' : tags.includes('counter:ranged') ? 'ranged' : 'melee'];
-  return Matchups.counterCoverageMatches(coverage, profile, effect);
+  return Matchups.counterCoverageMatches(coverage, profile, effect)
+    && CounterAnswersAttack(ctx, ctx.player, profile);
 }
 
 const counterCovered = (ctx, def, row) => row.contacts.some(contact =>

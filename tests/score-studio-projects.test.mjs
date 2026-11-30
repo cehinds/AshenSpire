@@ -1,5 +1,6 @@
 // Studio projects: ids, the store round trip, the project files and their endpoint.
 // Every file case runs in a throwaway folder, never the checkout.
+import { scoring as shippedScoring } from '../src/content/generated/scoring.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -37,6 +38,7 @@ import { ProjectStore } from '../tools/score-studio/projects/projectStore.js';
 const fixture = JSON.parse(
     readFileSync(new URL('./fixtures/score-studio-projects.json', import.meta.url), 'utf8'),
 );
+fixture.snapshot.scoring = structuredClone(shippedScoring);
 const tempPrefix = 'ashen-studio-projects-';
 const loopback = '127.0.0.1';
 const postMethod = 'POST';
@@ -44,6 +46,7 @@ const jsonType = 'application/json';
 const forbidden = 403;
 const fixedTime = '2026-11-30T12:00:00.000Z';
 const secondSuffix = 2;
+const lineBreakPattern = /\r?\n/;
 
 function withTempRoot(run)
 {
@@ -332,4 +335,53 @@ test('with --editor-write the file backend saves, lists and reads a project', as
         assert.equal(escaped.json.ok, false);
         assert.deepEqual(readdirSync(join(root, ProjectDirectory)), [`${created.id}.json`]);
     });
+});
+
+test('the endpoint takes a project over 1 MiB, up to the project cap', async () =>
+{
+    await withServer({ editorWrite: true }, async ({ port }) =>
+    {
+        const fetchJson = fetchJsonFor(port);
+        const record = BuildProjectRecord({
+            id: 'large',
+            name: 'Large',
+            snapshot: {
+                ...fixture.snapshot,
+                padding: 'x'.repeat(fixture.largeBytes),
+            },
+        });
+        const reply = await fetchJson(ProjectEndpoint, {
+            method: postMethod,
+            headers: { 'Content-Type': jsonType },
+            body: JSON.stringify({ project: record }),
+        });
+        assert.equal(reply.json.ok, true);
+    });
+});
+
+test('projects live outside content/source, in a git-ignored folder', () =>
+{
+    assert.equal(ProjectDirectory.startsWith('content/'), false);
+    const ignored = readFileSync(new URL('../.gitignore', import.meta.url), 'utf8');
+    const lines = ignored.split(lineBreakPattern);
+    assert.ok(lines.includes(`${ProjectDirectory}/`));
+    const desktop = JSON.parse(
+        readFileSync(new URL('../desktop/studio/studioDesktop.json', import.meta.url), 'utf8'),
+    );
+    assert.ok(desktop.workspace.ignore.includes(`${ProjectDirectory}/`));
+});
+
+test('a project whose scoring would not restore is refused at import', async () =>
+{
+    const store = memoryStore();
+    const bad = BuildProjectRecord({
+        id: 'bad-scoring',
+        name: 'Bad scoring',
+        snapshot: {
+            ...fixture.snapshot,
+            scoring: {},
+        },
+    });
+    await assert.rejects(store.Import(JSON.stringify(bad)), /missing or damaged/);
+    assert.equal((await store.List()).some((summary) => summary.id === 'bad-scoring'), false);
 });

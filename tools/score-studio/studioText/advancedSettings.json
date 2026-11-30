@@ -13,7 +13,9 @@
     "$note": "Asked in a modal before a setting that reloads the Studio.",
     "mode": "Switch to {mode} mode? The Studio reloads.",
     "modeYes": "Switch",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "copy": "Copy your edits to the repo? Repo files that changed since are skipped.",
+    "copyYes": "Copy"
   },
   "rows": {
     "$note": "One group per row: its label, its hover hint and its button word.",
@@ -54,6 +56,18 @@
       "$note": "The row's label and hover hint.",
       "label": "Draft status",
       "hint": "The save status the header pill shows in the browser."
+    },
+    "openRepoFolder": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "Repo checkout",
+      "button": "Open",
+      "hint": "Open the linked checkout in the file manager."
+    },
+    "copyEdits": {
+      "$note": "The row's label, hover hint and button word.",
+      "label": "My edits",
+      "button": "Copy to repo…",
+      "hint": "Copy every changed workspace file into the linked checkout; files changed there since are skipped."
     }
   }
 }

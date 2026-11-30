@@ -1,0 +1,113 @@
+{
+  "$note": "The Import / export dialog (importExportUi.js): one row per config, read from this table, so a new config is a new row. Each action clicks the button or file input the Studio already has (click, in order), then optionally focuses one (focus); a projectUi action calls a ProjectUi method. A row's words are in studioText/fileMenu.json under importExport.rows.<id>, an action's under importExport.actions.<textKey>.",
+  "textBase": "fileMenu.importExport",
+  "hiddenClass": "hidden",
+  "rowClass": "import-export-row",
+  "actionsClass": "import-export-actions",
+  "smallButtonClass": "s-btn s-btn-sm",
+  "rows": [
+    {
+      "id": "bundle",
+      "actions": [
+        {
+          "textKey": "import",
+          "click": [
+            "input-decks-load-json"
+          ]
+        },
+        {
+          "textKey": "download",
+          "click": [
+            "btn-decks-export-json"
+          ]
+        },
+        {
+          "textKey": "saveToGame",
+          "click": [
+            "btn-decks-save-repo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scoring",
+      "actions": [
+        {
+          "textKey": "import",
+          "click": [
+            "input-upload-json"
+          ]
+        },
+        {
+          "textKey": "download",
+          "click": [
+            "btn-download-json"
+          ]
+        },
+        {
+          "textKey": "exportToGame",
+          "click": [
+            "btn-export-repo"
+          ]
+        },
+        {
+          "textKey": "revert",
+          "click": [
+            "btn-revert"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naming",
+      "actions": [
+        {
+          "textKey": "load",
+          "click": [
+            "input-load-names"
+          ]
+        },
+        {
+          "textKey": "save",
+          "click": [
+            "btn-save-names"
+          ]
+        },
+        {
+          "textKey": "saveAs",
+          "click": [
+            "btn-save-names-as"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalog",
+      "actions": [
+        {
+          "textKey": "import",
+          "click": [
+            "btn-subclass-lists",
+            "input-subclass-catalog"
+          ]
+        },
+        {
+          "textKey": "export",
+          "click": [
+            "btn-subclass-lists"
+          ],
+          "focus": "btn-subclass-download"
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "actions": [
+        {
+          "textKey": "export",
+          "projectUi": "ExportProject"
+        }
+      ]
+    }
+  ]
+}

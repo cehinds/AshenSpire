@@ -111,7 +111,7 @@ test('the real table builds with every label resolved and unique command ids', (
     const ids = Native.CommandIds(template);
     assert.equal(new Set(ids).size, ids.length);
     const headings = template.map((menu) => menu.label);
-    assert.deepEqual(headings, ['File', 'Edit', 'View', 'Tools', 'Git', 'Test', 'Studio', 'Window', 'Help']);
+    assert.deepEqual(headings, ['File', 'Edit', 'View', 'Deck', 'Cards', 'Tools', 'Window', 'Help']);
 });
 
 test('every in-page menu in the table keeps its panel id and heading key', () =>
@@ -169,4 +169,29 @@ test('CleanItemStates keeps only boolean flags and survives junk', () =>
         Native.CleanItemStates({ a: { hidden: 'yes', disabled: true } }),
         { a: { hidden: false, disabled: true } },
     );
+});
+
+test('the menus are in the owner order and Window is a table of openers', () =>
+{
+    assert.deepEqual(
+        realTable.menus.map((menu) => menu.id),
+        ['file', 'edit', 'view', 'deck', 'cards', 'tools', 'window', 'help'],
+    );
+    const windowMenu = realTable.menus.find((menu) => menu.id === 'window');
+    const rows = windowMenu.entries.filter((entry) => entry.kind === 'command');
+    rows.forEach((row) => assert.ok(row.id && row.labelKey && row.action, row.id));
+    assert.equal(new Set(rows.map((row) => row.id)).size, rows.length);
+    const tabs = rows.filter((row) => row.action === 'showTab').map((row) => row.tab);
+    assert.deepEqual(tabs, ['cards', 'items', 'weights', 'art', 'effects', 'sandbox', 'content']);
+    const tools = realTable.menus.find((menu) => menu.id === 'tools');
+    const nested = tools.entries.filter((entry) => entry.kind === 'menu').map((entry) => entry.id);
+    assert.deepEqual(nested, ['menu-tools-git', 'menu-tools-test']);
+});
+
+test('File holds Advanced settings then Check for updates, under the projects entries', () =>
+{
+    const file = realTable.menus.find((menu) => menu.id === 'file');
+    const ids = file.entries.map((entry) => entry.id).filter(Boolean);
+    assert.ok(ids.indexOf('menu-advanced-settings') > ids.indexOf('menu-import-export'));
+    assert.equal(ids.indexOf('desktop-check-update'), ids.indexOf('menu-advanced-settings') + 1);
 });

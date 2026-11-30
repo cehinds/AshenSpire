@@ -34,7 +34,3 @@ test('Brace -> Momentum keeps its 1 guard and adds the growth, with no "→ 0" r
 test('a run-scoped ramp upgrade shows the base without the plays-ever growth', () => {
   assert.deepEqual(row(changesFor('core.temperedEdge', 4), 'DAMAGE'), { label: 'DAMAGE', before: '1', after: '1 (+2 per play)' });
 });
-
-test('a numeric upgrade on an already ramped (Honed) card shows the base change', () => {
-  assert.deepEqual(row(changesFor('core.whetstoneNick', 4), 'DAMAGE'), { label: 'DAMAGE', before: '2', after: '3' });
-});

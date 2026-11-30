@@ -46,8 +46,3 @@ test('every shipped enemy has a finite intent DPS and self-heal', () => {
     assert.ok(Number.isFinite(heal), `${def.id} heal is ${heal}`);
   }
 });
-
-test('Gilded Knight keeps its 5.5 intent DPS (thrust 11 at weight 50 of 100)', () => {
-  const def = contentBundle.enemies.find((e) => e.id === 'gildedKnight');
-  assert.equal(intentStats(def).dps, 5.5);
-});

@@ -1,6 +1,7 @@
 // The Studio project record: its kind, ids, validation, summary and change signature.
 // Headless: the browser Studio and tools/score-studio-projects.mjs both read it.
 import formatTable from './projectFormat.json' with { type: 'json' };
+import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import { StableJson } from '../studioSaveFiles.js';
 import { StudioText } from '../studioText.js';
 
@@ -39,6 +40,13 @@ function listLength(value)
 function projectError(key, tokens)
 {
     return new Error(StudioText(`projects.error.${key}`, tokens));
+}
+
+// The same check the draft restore makes, so a project that would not restore is refused.
+function hasValidScoring(snapshot)
+{
+    const scoring = snapshot?.scoring;
+    return isRecord(scoring) && ValidateScoringConfig(scoring).length === 0;
 }
 
 /** True for an id that is safe as a file name and a storage key. */
@@ -141,7 +149,7 @@ export function ParseProjectRecord(rawTextOrObject)
         );
     }
     const hasSnapshot = data.snapshot !== null && data.snapshot !== undefined;
-    if (hasSnapshot && !isRecord(data.snapshot?.scoring))
+    if (hasSnapshot && !hasValidScoring(data.snapshot))
     {
         throw projectError('badSnapshot');
     }

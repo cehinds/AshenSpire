@@ -1446,10 +1446,16 @@
       "$include": "sections/counterStacks.json"
     },
     {
+      "$include": "sections/stances.json"
+    },
+    {
       "$include": "sections/effectCount.json"
     },
     {
       "$include": "sections/cardLimits.json"
+    },
+    {
+      "$include": "sections/identityConflicts.json"
     },
     {
       "id": "combatRules",

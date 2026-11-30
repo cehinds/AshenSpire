@@ -42,9 +42,10 @@
       <div class="studio-menu"><button id="menu-file" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-file-menu" data-text="menus.menubar.file"></button><div id="studio-file-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.file" hidden></div></div>
       <div class="studio-menu"><button id="menu-edit" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-edit-menu" data-text="menus.menubar.edit"></button><div id="studio-edit-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.edit" hidden></div></div>
       <div class="studio-menu"><button id="menu-view" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-view-menu" data-text="menus.menubar.view"></button><div id="studio-view-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.view" hidden></div></div>
+      <div class="studio-menu"><button id="menu-deck" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-deck-menu" data-text="menus.menubar.deck"></button><div id="studio-deck-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.deck" hidden></div></div>
+      <div class="studio-menu"><button id="menu-cards" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-cards-menu" data-text="menus.menubar.cards"></button><div id="studio-cards-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.cards" hidden></div></div>
       <div class="studio-menu"><button id="menu-tools" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-tools-menu" data-text="menus.menubar.tools"></button><div id="studio-tools-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.tools" hidden></div></div>
-      <div class="studio-menu"><button id="menu-git" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-git-menu" data-text="menus.menubar.git"></button><div id="studio-git-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.git" hidden></div></div>
-      <div class="studio-menu"><button id="menu-test" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-test-menu" data-text="menus.menubar.test"></button><div id="studio-test-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.test" hidden></div></div>
+      <div class="studio-menu"><button id="menu-window" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-window-menu" data-text="menus.menubar.window"></button><div id="studio-window-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.window" hidden></div></div>
       <div class="studio-menu"><button id="menu-help" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-help-menu" data-text="menus.menubar.help"></button><div id="studio-help-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.help" hidden></div></div>
     </nav>
     <span id="studio-project-name" class="studio-project-name"></span>
@@ -438,17 +439,6 @@
         <input id="weights-search" type="search" data-text-placeholder="weightsTab.toolbar.searchPlaceholder" />
         <select id="weights-group-filter" data-text-aria-label="weightsTab.toolbar.groupLabel">
           <option value="all" data-text="weightsTab.groups.all"></option>
-          <option value="costs" data-text="weightsTab.groups.costs"></option>
-          <option value="effects" data-text="weightsTab.groups.effects"></option>
-          <option value="statuses" data-text="weightsTab.groups.statuses"></option>
-          <option value="keywords" data-text="weightsTab.groups.keywords"></option>
-          <option value="rarity" data-text="weightsTab.groups.rarity"></option>
-          <option value="rank" data-text="weightsTab.groups.rank"></option>
-          <option value="categories" data-text="weightsTab.groups.categories"></option>
-          <option value="tags" data-text="weightsTab.groups.tags"></option>
-          <option value="upgradeTags" data-text="weightsTab.groups.upgradeTags"></option>
-          <option value="items" data-text="weightsTab.groups.items"></option>
-          <option value="gearFields" data-text="weightsTab.groups.gearFields"></option>
           <option value="naming" data-text="weightsTab.groups.naming"></option>
         </select>
         <div class="weights-actions" role="group" data-text-aria-label="weightsTab.actions.label">
@@ -463,6 +453,11 @@
               <button id="btn-weights-export-game" class="menu-item" data-text="weightsTab.actions.exportGame"></button>
               <button id="btn-weights-export-download" class="menu-item" data-text="weightsTab.actions.exportDownload"></button>
             </div>
+          </div>
+          <div class="studio-menu weights-bulk">
+            <button id="btn-weights-bulk" class="s-btn" aria-haspopup="true" aria-expanded="false" aria-controls="weights-bulk-menu" data-text-title="weightsTab.bulk.menuTip" data-text="weightsTab.bulk.menu"></button>
+            <div id="weights-bulk-menu" class="studio-menu-panel" hidden></div>
+            <input id="input-weights-bulk-import" type="file" accept=".json" hidden />
           </div>
           <button id="btn-weights-accept-ranks" class="s-btn" data-text-title="weightsTab.actions.acceptRanksTip" data-text="weightsTab.actions.acceptRanks"></button>
         </div>

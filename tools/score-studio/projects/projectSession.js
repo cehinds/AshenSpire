@@ -6,10 +6,12 @@ import {
     DefaultProjectId,
     IsProjectId,
     ProjectFileExtension,
+    ProjectMaxBytes,
     ProjectStorageNames,
     ProjectTemplate,
     SnapshotSignature,
 } from './projectFormat.js';
+import { ProjectBackendKind } from './projectBackends.js';
 import { StudioSaveResult } from '../studioSave.js';
 import { StudioText } from '../studioText.js';
 
@@ -43,7 +45,8 @@ export class ProjectSession
 
     // deps: store, storage, keys { draft, workingContext, scope }, snapshot(), workingContext(),
     // isStudioDirty(), saveGame(), discardPendingDraft(), revision(), emptySnapshot(),
-    // confirmSwitch(name), toast(text), reload(), download(name, value), now().
+    // draftRestored(), commitFocusedField(), isAutosaveOn(), confirmSwitch(name), toast(text),
+    // notify(text), reload(), download(name, value), now().
     constructor(deps)
     {
         this.#deps = deps;
@@ -79,19 +82,29 @@ export class ProjectSession
         return this.Id === DefaultProjectId;
     }
 
-    /** Opens the project the last visit left open, and rebaselines one that was just switched to. */
+    /**
+     * Opens the project the last visit left open and rebaselines one just switched to.
+     * A project that cannot be read is never replaced by the default one: the workspace is
+     * kept as a new recovered project and its old id is returned as recoveredFrom.
+     */
     async Init()
     {
         const wanted = this.#readActiveId();
         const found = await this.#deps.store.Read(wanted);
-        this.#record = found ?? await this.#deps.store.Read(DefaultProjectId);
         const justSwitched = this.#consumeSwitchedFlag();
-        this.#baseline = this.#record.signature;
-        if (justSwitched && this.#record.snapshot)
+        const restoreFailed = justSwitched && found?.snapshot && !this.#deps.draftRestored();
+        if (!found || restoreFailed)
+        {
+            return this.#recover(wanted);
+        }
+        this.#record = found;
+        this.#baseline = found.signature;
+        if (justSwitched && found.snapshot)
         {
             await this.#takeLiveAsSaved();
         }
-        this.#deps.storage.setItem(this.#activeKey(), this.Id);
+        this.#rememberActive();
+        return { recoveredFrom: null };
     }
 
     List()
@@ -109,9 +122,11 @@ export class ProjectSession
         return SnapshotSignature(this.#deps.snapshot()) !== this.#baseline;
     }
 
+    // The game's files hold the cards, art and decks; the project record keeps the rest.
     /** Saves the project; the default project also writes the game's files first. */
     async Save()
     {
+        this.#deps.commitFocusedField();
         if (this.IsDefault())
         {
             const outcome = await this.#deps.saveGame();
@@ -145,10 +160,37 @@ export class ProjectSession
     /** Downloads the workspace as a project file, saved or not. */
     Export()
     {
+        this.#deps.commitFocusedField();
         const record = this.#liveRecord();
         const fileName = `${record.id}${ProjectFileExtension}`;
         this.#deps.download(fileName, record);
         this.#deps.toast(toastText('exported', { name: record.name }));
+    }
+
+    /** Stores the workspace as a new project, opens it, and leaves this one as last saved. */
+    async SaveAs(name)
+    {
+        if (this.StoreKind === ProjectBackendKind.Memory)
+        {
+            await this.#deps.notify(StudioText('projects.error.memoryOnly'));
+            return false;
+        }
+        this.#deps.commitFocusedField();
+        try
+        {
+            const copy = await this.#deps.store.Create({
+                name,
+                snapshot: this.#deps.snapshot(),
+                workingContext: this.#deps.workingContext(),
+            });
+            this.#activate(copy);
+            return true;
+        }
+        catch (error)
+        {
+            await this.#deps.notify(toastText('switchFailed', { message: error.message }));
+            return false;
+        }
     }
 
     OpenProject(id)
@@ -173,6 +215,30 @@ export class ProjectSession
             () => this.#deps.store.Import(rawText),
             ToastKey.ImportFailed,
         );
+    }
+
+    // The game's own files are the default project's copy on a server, so nothing else is stored.
+    async #recover(wantedId)
+    {
+        const recovered = await this.#deps.store.Create({
+            name: StudioText('projects.recovered.name'),
+            snapshot: this.#deps.snapshot(),
+            workingContext: this.#deps.workingContext(),
+        });
+        this.#record = recovered;
+        this.#baseline = recovered.signature;
+        this.#rememberActive();
+        return { recoveredFrom: wantedId };
+    }
+
+    // Storage that failed to open stays unwritten, so the id of the project that could not
+    // be read is still there for the next visit.
+    #rememberActive()
+    {
+        if (this.StoreKind !== ProjectBackendKind.Memory)
+        {
+            this.#deps.storage.setItem(this.#activeKey(), this.Id);
+        }
     }
 
     #activeKey()
@@ -217,6 +283,20 @@ export class ProjectSession
         const stored = await this.#deps.store.Save(this.#liveRecord());
         this.#record = stored;
         this.#baseline = stored.signature;
+        this.#writeReloadHandoff(stored.snapshot);
+    }
+
+    // With autosave off nothing else writes the draft a reload restores from.
+    #writeReloadHandoff(snapshot)
+    {
+        if (this.#deps.isAutosaveOn())
+        {
+            return;
+        }
+        this.#deps.storage.setItem(this.#deps.keys.draft, JSON.stringify({
+            ...snapshot,
+            studioSaveRevision: this.#deps.revision(),
+        }));
     }
 
     // A project just opened reads as saved: the restore may normalise its snapshot.
@@ -234,6 +314,7 @@ export class ProjectSession
 
     async #settleUnsaved()
     {
+        this.#deps.commitFocusedField();
         if (!this.HasUnsaved())
         {
             return true;
@@ -255,6 +336,11 @@ export class ProjectSession
     // resolveTarget runs after the unsaved question, so a cancel creates and imports nothing.
     async #switchVia(resolveTarget, failureKey = ToastKey.SwitchFailed)
     {
+        if (this.StoreKind === ProjectBackendKind.Memory)
+        {
+            await this.#deps.notify(StudioText('projects.error.memoryOnly'));
+            return false;
+        }
         if (!await this.#settleUnsaved())
         {
             return false;
@@ -271,41 +357,82 @@ export class ProjectSession
         }
         catch (error)
         {
-            this.#deps.toast(toastText(failureKey, { message: error.message }));
+            await this.#deps.notify(toastText(failureKey, { message: error.message }));
             return false;
         }
     }
 
-    #activate(target)
+    // Every key a switch writes, as { key, value }; a null value removes the key.
+    #switchWrites(target)
     {
-        const {
-            storage,
-            keys,
-        } = this.#deps;
-        this.#deps.discardPendingDraft();
-        if (target.snapshot)
-        {
-            const draft = {
+        const { keys } = this.#deps;
+        const draft = target.snapshot
+            ? JSON.stringify({
                 ...target.snapshot,
                 savedAt: this.#deps.now(),
                 studioSaveRevision: this.#deps.revision(),
-            };
-            storage.setItem(keys.draft, JSON.stringify(draft));
-        }
-        else
+            })
+            : null;
+        if ((draft?.length ?? 0) > ProjectMaxBytes)
         {
-            storage.removeItem(keys.draft);
+            throw new Error(StudioText('projects.error.tooLarge'));
         }
-        if (target.workingContext)
+        return [
+            {
+                key: keys.draft,
+                value: draft,
+            },
+            {
+                key: keys.workingContext,
+                value: target.workingContext
+                    ? JSON.stringify(target.workingContext)
+                    : null,
+            },
+            {
+                key: this.#activeKey(),
+                value: target.id,
+            },
+            {
+                key: this.#switchedKey(),
+                value: switchedFlag,
+            },
+        ];
+    }
+
+    #writeKeys(writes)
+    {
+        const { storage } = this.#deps;
+        for (const { key, value } of writes)
         {
-            storage.setItem(keys.workingContext, JSON.stringify(target.workingContext));
+            if (value === null)
+            {
+                storage.removeItem(key);
+            }
+            else
+            {
+                storage.setItem(key, value);
+            }
         }
-        else
+    }
+
+    // A failed write puts every key back and leaves autosave on; only success freezes storage.
+    #activate(target)
+    {
+        const writes = this.#switchWrites(target);
+        const previous = writes.map(({ key }) => ({
+            key,
+            value: this.#deps.storage.getItem(key),
+        }));
+        try
         {
-            storage.removeItem(keys.workingContext);
+            this.#writeKeys(writes);
         }
-        storage.setItem(this.#activeKey(), target.id);
-        storage.setItem(this.#switchedKey(), switchedFlag);
+        catch (error)
+        {
+            this.#writeKeys(previous);
+            throw error;
+        }
+        this.#deps.discardPendingDraft();
         this.#deps.reload();
     }
 }

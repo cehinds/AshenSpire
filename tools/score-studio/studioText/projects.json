@@ -3,9 +3,11 @@
   "menu": {
     "$note": "File menu entries for projects.",
     "newProject": "New project…",
-    "loadProject": "Load project…",
+    "loadProject": "Open project…",
     "exportProject": "Export project",
-    "exportToGame": "Export project to the game files"
+    "exportToGame": "Export to game…",
+    "saveProject": "Save project (Ctrl+S)",
+    "saveProjectAs": "Save project as…"
   },
   "label": {
     "$note": "The project name in the title bar and its hover.",
@@ -29,7 +31,7 @@
   },
   "loadDialog": {
     "$note": "The Load project dialog and its rows.",
-    "heading": "Load project",
+    "heading": "Open project",
     "importButton": "Import project file…",
     "empty": "No projects yet.",
     "current": "current",
@@ -54,7 +56,8 @@
     "importFailed": "Could not import the project: {message}",
     "storageFailed": "Project storage failed: {message}",
     "switchFailed": "Could not open the project: {message}",
-    "saveFailed": "Project not saved; staying in {name}."
+    "saveFailed": "Project not saved; staying in {name}.",
+    "notReady": "Projects are still loading. Try Save again in a moment."
   },
   "error": {
     "$note": "Why a project file or store call is refused.",
@@ -66,6 +69,24 @@
     "tooLarge": "The project is too large to store.",
     "notFound": "No project named {id}.",
     "readOnly": "Projects can only be written by a local server started with --editor-write.",
-    "httpStatus": "The project server answered {status}."
+    "httpStatus": "The project server answered {status}.",
+    "memoryOnly": "Project storage is unavailable in this browser, so switching projects would lose this workspace. Export your project to keep it."
+  },
+  "recovered": {
+    "$note": "The project made from the workspace when the open project could not be read.",
+    "name": "Recovered project",
+    "heading": "A project could not be opened",
+    "message": "Project {id} could not be read. Your workspace was kept as {name}."
+  },
+  "noticeDialog": {
+    "$note": "The notice dialog that tells the owner about a failure.",
+    "heading": "Project",
+    "ok": "OK"
+  },
+  "saveAsDialog": {
+    "$note": "The Save project as dialog; the name starts as the open project's name with copyName.",
+    "heading": "Save project as",
+    "copyName": "{name} copy",
+    "save": "Save"
   }
 }

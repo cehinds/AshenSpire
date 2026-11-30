@@ -6,6 +6,7 @@ import {
     IsEntrySource,
     SourceFiles,
     SourceFolders,
+    SourceItems,
     SourceModules,
     SourceOptions,
 } from './formKit/optionSource.js';
@@ -16,8 +17,10 @@ const SOURCE_KEYS = [
     'from',
     'tokens',
     'keySuggest',
+    'groupSource',
     'events',
     'methods',
+    'defaultFrom',
 ];
 
 function fieldSources(fields)
@@ -74,6 +77,16 @@ export class SuggestionLists
     Options(source, entryValue)
     {
         return SourceOptions(source, {
+            store: this.store,
+            sections: this.sections,
+            entryValue,
+        });
+    }
+
+    // Each option with the file item it came from, for controls that show an item's words.
+    Items(source, entryValue)
+    {
+        return SourceItems(source, {
             store: this.store,
             sections: this.sections,
             entryValue,

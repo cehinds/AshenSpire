@@ -11,8 +11,22 @@ import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch, previewCard } from '../src/engine/combat.js';
 import { StanceBenefitRules, AttackDamageMultiplier, BlockGainMultiplier } from '../src/engine/stanceBenefits.js';
+import { MANEUVERS_ON_MODULES } from './helpers/maneuvers-on.mjs';
 
-const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { effects: { playerDamageMultiplier: 1, enemyDamageMultiplier: 1, blockGainMultiplier: 1 } } });
+const profile = resolveGameProfile({
+  formatVersion: 1,
+  core: 'ashen.core@2.0.0',
+  modules:
+  {
+    ...MANEUVERS_ON_MODULES,
+    effects:
+    {
+      playerDamageMultiplier: 1,
+      enemyDamageMultiplier: 1,
+      blockGainMultiplier: 1,
+    },
+  },
+});
 const reg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
 function liveCore() {
   const run = createRunState({ registries: reg, classId: 'reaver', seed: 511, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });

@@ -20,10 +20,25 @@ import { enemyKnowledge } from '../src/content/enemyKnowledge.js';
 import { attackHitPreview } from '../src/engine/stanceHit.js';
 import { legacyGearProfile } from './helpers/legacy-gear.mjs';
 import { MechCFactor, WithFixCoreFactors } from './helpers/mech-c.mjs';
+import { MANEUVERS_ON_MODULES } from './helpers/maneuvers-on.mjs';
 // The same-stance factor ships as 1 (owner ruling 2026-11-28); the fight sets the fixture's.
 const SAME_STANCE_FACTOR = MechCFactor('fixCoreRules.sameStance.stance.effectivenessMultiplier');
 // The worked Block formula isolates the stance/DEX terms, before armour types added flat Block.
-const profile=legacyGearProfile(resolveGameProfile({formatVersion:1,core:'ashen.core@2.0.0',modules:{effects:{physicalDamageMultiplier: 1, playerDamageMultiplier: 1,enemyDamageMultiplier:1,blockGainMultiplier:1}}}));
+const profile = legacyGearProfile(resolveGameProfile({
+  formatVersion: 1,
+  core: 'ashen.core@2.0.0',
+  modules:
+  {
+    ...MANEUVERS_ON_MODULES,
+    effects:
+    {
+      physicalDamageMultiplier: 1,
+      playerDamageMultiplier: 1,
+      enemyDamageMultiplier: 1,
+      blockGainMultiplier: 1,
+    },
+  },
+}));
 const reg=bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle,profile)),profile);
 function liveCore() {
  const run=createRunState({registries:reg,classId:'reaver',seed:511,profileMeta:{gameProfileUnlocks:{core:{completedRunIds:['a','b','c']}}}});

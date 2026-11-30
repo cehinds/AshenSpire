@@ -81,5 +81,7 @@
     "-lead",
     "has space",
     "x.json"
-  ]
+  ],
+  "oversizeBytes": 17000000,
+  "largeBytes": 2000000
 }

@@ -168,6 +168,37 @@ export function CreateAdvancedSettings({ adapter, toast })
         await refreshInfo();
     }
 
+    async function runAction(row)
+    {
+        if (row.confirmKey)
+        {
+            const confirmed = await AskConfirm(
+                StudioText(row.confirmKey),
+                StudioText(row.confirmYesKey),
+                StudioText('advancedSettings.confirm.cancel'),
+            );
+            if (!confirmed)
+            {
+                return;
+            }
+        }
+        const result = await adapter[row.call](row.callArgument);
+        if (result?.message)
+        {
+            toast(result.message);
+        }
+    }
+
+    function actionRow(row)
+    {
+        const button = CreateButton(
+            StudioText(row.buttonKey),
+            () => run(() => runAction(row)),
+            { id: `${FIELD_ID_PREFIX}${row.id}-button` },
+        );
+        return createRow(row, [button]);
+    }
+
     function pathRow(row)
     {
         const text = CreateElement('span', CssClass.path, PathText(row, info));
@@ -186,6 +217,7 @@ export function CreateAdvancedSettings({ adapter, toast })
         [RowType.toggle]: toggleRow,
         [RowType.text]: textRow,
         [RowType.readout]: readoutRow,
+        [RowType.action]: actionRow,
     };
 
     function render()

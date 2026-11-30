@@ -105,6 +105,8 @@ const MenuActions = Object.freeze({
         SaveStudioFiles();
     },
     selection: entry => StudioUi.cardSelectionUi?.[entry.method](),
+    studioUi: entry => StudioUi[entry.ui]?.[entry.method](),
+    // The earlier name, kept so entries written for it still run.
     projectUi: entry => StudioUi.projectUi?.[entry.method](),
     clickEach: entry =>
     {
@@ -222,6 +224,34 @@ function moveLabelIntoMenu(panel, entry)
     });
 }
 
+function addSeparator(panel)
+{
+    const rule = document.createElement(ElementTag.div);
+    rule.className = menuTable.separator.className;
+    rule.setAttribute(MenuMarkup.roleAttribute, menuTable.separator.role);
+    panel.append(rule);
+}
+
+// A submenu with its own entries (Git and Test under Tools); menus.js wires it like any menu.
+function addNestedMenu(panel, entry)
+{
+    const markup = menuTable.nestedMenu;
+    const wrapper = document.createElement(ElementTag.div);
+    wrapper.className = MenuMarkup.menuClass;
+    const button = MenuItemButton(entry.id, StudioText(entry.labelKey));
+    button.setAttribute(markup.popupAttribute, markup.popupValue);
+    button.setAttribute(markup.expandedAttribute, markup.expandedValue);
+    button.setAttribute(markup.controlsAttribute, entry.panelId);
+    const nested = document.createElement(ElementTag.div);
+    nested.id = entry.panelId;
+    nested.className = markup.panelClass;
+    nested.setAttribute(MenuMarkup.roleAttribute, markup.panelRole);
+    nested.hidden = true;
+    wrapper.append(button, nested);
+    panel.append(wrapper);
+    fillPanel(nested, entry.entries);
+}
+
 function addGroupLabel(panel, entry)
 {
     const heading = document.createElement(ElementTag.div);
@@ -281,10 +311,12 @@ function showVersion(version)
 
 const EntryBuilders = Object.freeze({
     info: addInfo,
+    menu: addNestedMenu,
     command: addCommand,
     move: moveIntoMenu,
     moveLabel: moveLabelIntoMenu,
     group: addGroupLabel,
+    separator: addSeparator,
     submenu: moveSubmenu,
     link: addLink,
 });
@@ -299,13 +331,23 @@ function isInPageEntry(entry)
     return !entry.desktopOnly && (hasBridge || !needsBridge);
 }
 
-function buildMenu(menu)
+function fillPanel(panel, entries)
 {
-    const panel = document.getElementById(menu.panelId);
-    for (const entry of menu.entries.filter(isInPageEntry))
+    for (const entry of entries.filter(isInPageEntry))
     {
         EntryBuilders[entry.kind](panel, entry);
     }
+}
+
+function buildMenu(menu)
+{
+    fillPanel(document.getElementById(menu.panelId), menu.entries);
+}
+
+// Every entry of every menu, submenu entries included.
+function flattenEntries(entries)
+{
+    return entries.flatMap(entry => [entry, ...flattenEntries(entry.entries ?? [])]);
 }
 
 const EntryRunners = Object.freeze({
@@ -323,8 +365,7 @@ function entryId(entry)
 
 function runnableEntries()
 {
-    return menuTable.menus
-        .flatMap(menu => menu.entries)
+    return flattenEntries(menuTable.menus.flatMap(menu => menu.entries))
         .filter(entry => EntryRunners[entry.kind] && entryId(entry));
 }
 
@@ -407,13 +448,16 @@ export function SaveGameFiles()
     });
 }
 
-/** File > Save and Ctrl+S: the open project's Save, or the game's files before a project opens. */
+/** File > Save and Ctrl+S: the open project's Save; refused until the project has opened. */
 export function SaveStudioFiles()
 {
     const session = StudioUi.projectSession;
-    return session
-        ? session.Save()
-        : SaveGameFiles();
+    if (!session)
+    {
+        Toast(StudioText(menuTable.notReadyTextKey));
+        return null;
+    }
+    return session.Save();
 }
 
 /** Fills the menu bar, then the gallery controls, then hides the old toolbar the menus replace. */

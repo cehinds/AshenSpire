@@ -256,6 +256,126 @@
             "stances"
           ],
           "additionalProperties": false
+        },
+        "tags": {
+          "type": "object",
+          "description": "Old maneuver id to the tag a card keeps: Counter arming, Sweep splash and stance bonus rows read the tag.",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "defensiveFamily": {
+          "type": "object",
+          "description": "The Adept cut's defensive family under the triangle.",
+          "properties": {
+            "members": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "held": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "members",
+            "held"
+          ],
+          "additionalProperties": false
+        },
+        "icons": {
+          "type": "object",
+          "description": "Triangle stance id to the action sigil it shows (attack, defense, smash, skill).",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "labels": {
+          "type": "object",
+          "description": "Triangle stance id to the word it shows.",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "tagIcons": {
+          "type": "object",
+          "description": "Stance tag id to the action sigil it shows beside the stance.",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "tagLabels": {
+          "type": "object",
+          "description": "Stance tag id to the word it shows beside the stance.",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "outcomes": {
+          "type": "object",
+          "description": "Per-pair outcomes keyed \"winner>loser\". bonus* is what the winner gets (default: multiplier winnerMultiplier); penalty* is what the loser gets. Type multiplier or flat changes the action's damage or Block; stacks gives Amount stacks of Status to the actor.",
+          "properties": {
+            "bonusType": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "multiplier",
+                  "flat",
+                  "stacks"
+                ]
+              }
+            },
+            "bonusAmount": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "bonusStatus": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "penaltyType": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "multiplier",
+                  "flat",
+                  "stacks"
+                ]
+              }
+            },
+            "penaltyAmount": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "penaltyStatus": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "additionalProperties": false
         }
       },
       "required": [

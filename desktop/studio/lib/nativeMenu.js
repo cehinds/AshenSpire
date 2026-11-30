@@ -159,6 +159,11 @@ const ITEM_BUILDERS = Object.freeze({
         label: TextOf(context.areas, entry.labelKey),
         submenu: ChoiceItems(entry, context),
     }],
+    menu: (entry, context) => [{
+        id: entry.id,
+        label: TextOf(context.areas, entry.labelKey),
+        submenu: TidySeparators(entry.entries.flatMap((inner) => EntryItems(inner, context))),
+    }],
     info: (entry, context) => [{
         id: entry.id,
         label: InfoLabel(entry, context),

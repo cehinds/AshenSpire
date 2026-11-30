@@ -18,6 +18,7 @@ import rebalanceText from './studioText/rebalance.json' with { type: 'json' };
 import desktopMenuText from './studioText/desktopMenu.json' with { type: 'json' };
 import desktopUpdateText from './studioText/desktopUpdate.json' with { type: 'json' };
 import advancedSettingsText from './studioText/advancedSettings.json' with { type: 'json' };
+import fileMenuText from './studioText/fileMenu.json' with { type: 'json' };
 import projectsText from './studioText/projects.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
@@ -39,6 +40,7 @@ const STUDIO_TEXT = Object.freeze(
         desktopUpdate: desktopUpdateText,
         advancedSettings: advancedSettingsText,
         projects: projectsText,
+        fileMenu: fileMenuText,
     },
 );
 

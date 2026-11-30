@@ -18,6 +18,7 @@ export const StudioCardsKind = 'ashenspire.studioCards';
 export const StudioArtLayersKind = 'ashenspire.studioArtLayers';
 export const StudioCardTemplatesKind = 'ashenspire.studioCardTemplates';
 export const StudioDecksKind = 'ashenspire.studioDecks';
+export const StudioWeightsKind = 'ashenspire.studioWeights';
 
 // Card edits go straight into the game's card file; only its id namespaces live there.
 export const StudioPackCardsPath = saveFilesTable.packCards.path;
@@ -46,6 +47,7 @@ export const StudioSaveFileNames = Object.freeze({
     ArtLayers: 'artLayers',
     Templates: 'templates',
     Decks: 'decks',
+    Weights: 'weights',
 });
 
 export const StudioSaveFiles = Object.freeze({
@@ -80,6 +82,19 @@ export const StudioSaveFiles = Object.freeze({
         path: studioSavePath(StudioSaveFileNames.Decks),
         kind: StudioDecksKind,
         dataKeys: Object.freeze(['decks']),
+        stampsSavedAt: true,
+    }),
+    // The applied weights' changes against the game's, with the Weights tab's own categories,
+    // moves and defaults.
+    [StudioSaveFileNames.Weights]: Object.freeze({
+        path: studioSavePath(StudioSaveFileNames.Weights),
+        kind: StudioWeightsKind,
+        dataKeys: Object.freeze([
+            'scoringChanges',
+            'categories',
+            'assignments',
+            'defaults',
+        ]),
         stampsSavedAt: true,
     }),
 });

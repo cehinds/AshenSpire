@@ -1,0 +1,83 @@
+{
+  "$note": "Stances section save cases: each edit set is applied to a temp copy of the Core bundle; the saved text differs only by these lines. The temp copy starts from bundleSource, a Core bundle still on maneuvers.",
+  "sectionId": "stances",
+  "bundleFile": "games/ashenspire/bundles/core/bundle.json",
+  "bundleSource": "tests/fixtures/score-studio-stances-bundle.json",
+  "defaultsFile": "engine/modules/stances/defaults.json",
+  "modulePath": "modules.stances.settings",
+  "cases": [
+    {
+      "name": "ruleset flips to triangle",
+      "edits": [
+        {
+          "path": "ruleset",
+          "value": "triangle"
+        }
+      ],
+      "removed": [
+        "        \"ruleset\": \"maneuvers\""
+      ],
+      "added": [
+        "        \"ruleset\": \"triangle\""
+      ]
+    },
+    {
+      "name": "winner multiplier writes only its own key",
+      "edits": [
+        {
+          "path": "triangle.winnerMultiplier",
+          "value": 1.5
+        }
+      ],
+      "removed": [
+        "        \"ruleset\": \"maneuvers\""
+      ],
+      "added": [
+        "        \"ruleset\": \"maneuvers\",",
+        "        \"triangle\": {",
+        "          \"winnerMultiplier\": 1.5",
+        "        }"
+      ]
+    },
+    {
+      "name": "tags and the defensive family are added to the bundle",
+      "edits": [
+        {
+          "path": "triangle.tags",
+          "value": {
+            "counter": "counter"
+          }
+        },
+        {
+          "path": "triangle.defensiveFamily.members",
+          "value": [
+            "smash",
+            "counter"
+          ]
+        },
+        {
+          "path": "triangle.defensiveFamily.held",
+          "value": "smash"
+        }
+      ],
+      "removed": [
+        "        \"ruleset\": \"maneuvers\""
+      ],
+      "added": [
+        "        \"ruleset\": \"maneuvers\",",
+        "        \"triangle\": {",
+        "          \"tags\": {",
+        "            \"counter\": \"counter\"",
+        "          },",
+        "          \"defensiveFamily\": {",
+        "            \"members\": [",
+        "              \"smash\",",
+        "              \"counter\"",
+        "            ],",
+        "            \"held\": \"smash\"",
+        "          }",
+        "        }"
+      ]
+    }
+  ]
+}

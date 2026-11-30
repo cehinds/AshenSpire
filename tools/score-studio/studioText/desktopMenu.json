@@ -1,27 +1,6 @@
 {
-  "$note": "Words of the desktop app's native menu bar (desktop/studio/lib/nativeMenu.js reads them with menuCommands.json): the Studio, Window and Help menus. {tokens} are filled by the menu.",
-  "menus": {
-    "$note": "The headings of the menus only the desktop app has.",
-    "studio": "Studio",
-    "window": "Window",
-    "help": "Help"
-  },
-  "channel": "Channel",
-  "mode": "Mode",
-  "linkRepo": "Link repo folder…",
-  "copyEdits": "Copy edits to repo…",
-  "openWorkspace": "Open workspace folder",
-  "openRepo": "Open repo folder",
+  "$note": "Words of the menu entries that only the desktop shell and the update check need (desktop/studio/lib/nativeMenu.js reads them with menuCommands.json): the update check and the version line. {tokens} are filled by the menu.",
   "checkUpdate": "Check for updates…",
   "version": "Score Studio v{version}",
-  "versionUnknown": "Score Studio",
-  "confirm": {
-    "$note": "Asked in a modal before Copy edits to repo.",
-    "copy": "Copy your edits to the repo? Repo files that changed since are skipped.",
-    "copyYes": "Copy",
-    "cancel": "Cancel"
-  },
-  "copyResult": "Copied {copied}, conflicts {conflicts}",
-  "copyFailed": "Copy failed",
-  "openFailed": "That folder is not set or does not exist."
+  "versionUnknown": "Score Studio"
 }

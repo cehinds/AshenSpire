@@ -9,7 +9,13 @@ import { characterTags } from '../../engine/kernel/gameConfig.js';
 import { CardChargeRules, IsVariableCost } from './chargedCost.js';
 import { ChannelRowValue } from './channelRowValue.js';
 import { mirroredManeuver, MIRRORED_TYPES, configuredStance } from './profileStance.js';
-import { TriangleRules } from './stanceTriangle.js';
+import {
+  TriangleRules,
+  HoldsManeuver,
+  COUNTER_MANEUVER,
+  TriangleDefensiveFamily,
+  RowLegacyManeuver,
+} from './stanceTriangle.js';
 import { SameStanceDiscountEnabled } from './simpleCombatFlags.js';
 
 const BASIC_TRAINING = 'training.basic';
@@ -46,6 +52,7 @@ function profileOf(carrier) {
   const normalized = tags ? { ...carrier, cardTags: tags.map(tag => typeof tag === 'string' ? tag : tag.id) } : carrier;
   return carrier.combatProfile || (carrier.camp ? carrier : combatProfileFor(normalized));
 }
+const SPELL_CAMP = 'spell';
 const SPELL_CAMPS = [
   'spell',
   'spells',
@@ -55,12 +62,18 @@ const SPELL_CAMPS = [
 const campOf = profile => SPELL_CAMPS.includes(profile.camp)
   ? 'spell'
   : 'physical';
+// A held mirrored row, or a Spell that mirrors a basic card, keeps the flag the spell chain reads.
+function mirroredRow(carrier, profile)
+{
+  return carrier.mirrored === true || campOf(profile) === SPELL_CAMP && !!mirroredManeuver(carrier);
+}
 // Under the triangle every carrier plays one of its stances; the camp and range read as before.
 function triangleStanceOf(carrier, profile, subject)
 {
   return {
     maneuver: configuredStance(carrier, subject),
     camp: campOf(profile),
+    ...(mirroredRow(carrier, profile) ? { mirrored: true } : {}),
     range: profile.range || 'melee',
     ...(profile.school ? { school: profile.school } : {}),
   };
@@ -89,18 +102,22 @@ export function stanceOf(carrier, entity = null, subject = null)
   if (maneuver === 'ranged') maneuver = 'attack';
   return { maneuver, camp, ...(mirrored ? { mirrored: true } : {}), range: profile.range || 'melee', ...(profile.school ? { school: profile.school } : {}) };
 }
-export function sameStance(entity, carrier) {
-  const active = stanceOf(entity?.combatStance), next = stanceOf(carrier, entity);
+/** Whether `carrier` plays the stance `entity` holds; `subject` (the fight) reads the triangle. */
+export function sameStance(entity, carrier, subject = null) {
+  const active = stanceOf(entity?.combatStance, null, subject);
+  const next = stanceOf(carrier, entity, subject);
   return !!next && [...(entity?.concurrentStances || []),active].some(row=>row && row.maneuver===next.maneuver && row.camp===next.camp);
 }
 // Owner 2026-11-01 ("Any defensive card"; narrowed: "To be clear just for defense stance"): for the Core 2 Adept
 // same-stance cut, while the actor is already in Defend stance (either camp) every defensive card (Defend, Counter,
 // Evade cards are Defend cards since the 2026-11-01 ruling) takes the cut. Counter stance does not extend it; it keeps the exact match.
-const DEFENSIVE_FAMILY = ['defend', 'counter'];
-export function defensiveFamily(entity, carrier) {
-  const next = stanceOf(carrier, entity);
-  if (!next || !DEFENSIVE_FAMILY.includes(next.maneuver)) return false;
-  return [...(entity?.concurrentStances || []), entity?.combatStance].some(row => (row ? stanceOf(row) : null)?.maneuver === 'defend');
+const DEFENSIVE_FAMILY = Object.freeze({ members: ['defend', 'counter'], held: 'defend' });
+export function defensiveFamily(entity, carrier, subject = null) {
+  const family = TriangleDefensiveFamily(subject) || DEFENSIVE_FAMILY;
+  const next = stanceOf(carrier, entity, subject);
+  if (!next || !family.members.includes(next.maneuver)) return false;
+  const held = [...(entity?.concurrentStances || []), entity?.combatStance];
+  return held.some(row => (row ? stanceOf(row, null, subject) : null)?.maneuver === family.held);
 }
 function hasAdept(ctx, entity, tag) {
   if (entity?.kind === 'enemy' || entity?.classUnequipped) return false;
@@ -113,7 +130,8 @@ function adeptMinimum(ctx, carrier, ownTurnMinimum) {
     ? 0 : ownTurnMinimum;
 }
 function isCounterReaction(ctx, entity, carrier) {
-  if (ctx.phase !== 'enemy' || entity?.kind === 'enemy' || entity?.combatStance?.maneuver !== 'counter') return false;
+  if (ctx.phase !== 'enemy' || entity?.kind === 'enemy') return false;
+  if (!HoldsManeuver(ctx, entity?.combatStance, COUNTER_MANEUVER)) return false;
   const tags = (carrier?.cardTags || carrier?.tags || []).map(tag => typeof tag === 'string' ? tag : tag?.id);
   return tags.includes('trait:reaction') && (tags.includes('maneuver:counter') || carrier?.combatProfile?.maneuver === 'counter');
 }
@@ -126,9 +144,11 @@ export function stanceStaminaCost(base, entity, carrier, ctx = null, mpBase = 0)
   {
     return base;
   }
-  const same = sameStance(entity, carrier);
+  const same = sameStance(entity, carrier, ctx);
   // The defensive family reaches only the Core 2 Adept cut below; every other path still needs an exact match.
-  if (!same && !(fixCoreEnabled(ctx) && core2ActionPolicyEnabled(ctx) && entity?.kind !== 'enemy' && defensiveFamily(entity, carrier))) return base;
+  const adeptReach = fixCoreEnabled(ctx) && core2ActionPolicyEnabled(ctx)
+    && entity?.kind !== 'enemy' && defensiveFamily(entity, carrier, ctx);
+  if (!same && !adeptReach) return base;
   if (fixCoreEnabled(ctx)) {
     // Authored enemy plans budget moves through their existing one-lane rule.
     // The player's hand-card reaction restriction must not reprice that plan.
@@ -180,7 +200,9 @@ function stanceAttributeBonus(ctx, entity, maneuver, id, carrier) {
 }
 export function stanceRatingBonus(ctx, entity, id, carrier = null) {
   if (ctx?.combatExpansionVersion !== 2) return 0;
-  const stance = stanceOf(entity?.combatStance);
+  // Gear names old maneuvers (casting, counter): a tagged triangle row reads its tag's maneuver.
+  const row = entity?.combatStance;
+  const stance = row && stanceOf({ ...row, maneuver: RowLegacyManeuver(ctx, row) });
   if (!stance) return 0;
   const cfg = stanceRulesFor(ctx), offensive = ['attack', 'smash', 'sweep', 'counter', 'casting'].includes(stance.maneuver);
   const defensive = ['defend', 'counter'].includes(stance.maneuver);
@@ -212,10 +234,11 @@ export function stanceEntryBonuses(carrier, ctx = null) {
 
 // Successive Spells cut each other's Mana: a mirrored cantrip plays in its basic's stance but is still a
 // Spell, so a Spell after it (or it after a Spell) takes the same-stance Mana discount.
-export function spellChain(entity, carrier) {
-  const next = stanceOf(carrier, entity);
+export function spellChain(entity, carrier, subject = null) {
+  const next = stanceOf(carrier, entity, subject);
   return !!next && next.camp === 'spell'
-    && [...(entity?.concurrentStances || []), stanceOf(entity?.combatStance)].some(row => row && row.camp === 'spell' && (row.mirrored || next.mirrored));
+    && [...(entity?.concurrentStances || []), stanceOf(entity?.combatStance, null, subject)]
+      .some(row => row && row.camp === 'spell' && (row.mirrored || next.mirrored));
 }
 export function stanceManaCost(base, entity, carrier, ctx) {
   if (!fixCoreEnabled(ctx) || !(base > 0)) return base;
@@ -225,14 +248,15 @@ export function stanceManaCost(base, entity, carrier, ctx) {
   }
   if (core2ActionPolicyEnabled(ctx) && entity?.kind !== 'enemy') {
     const graduate = isSpellCard(carrier) && hasAdept(ctx, entity, 'training.graduate');
-    const adept = graduate && (sameStance(entity, carrier) || defensiveFamily(entity, carrier));
-    if (!adept && !spellChain(entity, carrier)) return base;
+    const adept = graduate
+      && (sameStance(entity, carrier, ctx) || defensiveFamily(entity, carrier, ctx));
+    if (!adept && !spellChain(entity, carrier, ctx)) return base;
     const cfg = fixCoreRules(ctx, entity, carrier).stance;
     // Owner rulings 2026-11-22: no card has a minimum, so every player-turn stance cut (Adept, successive Spell) may reach 0 (stance.playerMinimumCost);
     // stance.minimumCost keeps pricing enemy plans and fights saved without the key.
     return Math.max(adeptMinimum(ctx, carrier, cfg.playerMinimumCost ?? cfg.minimumCost), base - cfg.discount);
   }
-  if (!(sameStance(entity, carrier) || spellChain(entity, carrier))) return base;
+  if (!(sameStance(entity, carrier, ctx) || spellChain(entity, carrier, ctx))) return base;
   const cfg = fixCoreRules(ctx, entity, carrier).stance;
   return Math.max(cfg.minimumCost, base - cfg.discount);
 }
@@ -241,5 +265,8 @@ export function stanceEffectiveness(ctx, source, carrier) {
   {
     return 1;
   }
-  return fixCoreEnabled(ctx) && (carrier?.fixCoreSameStance ?? sameStance(source, carrier)) ? fixCoreRules(ctx, source, carrier).stance.effectivenessMultiplier : 1;
+  const same = carrier?.fixCoreSameStance ?? sameStance(source, carrier, ctx);
+  return fixCoreEnabled(ctx) && same
+    ? fixCoreRules(ctx, source, carrier).stance.effectivenessMultiplier
+    : 1;
 }
