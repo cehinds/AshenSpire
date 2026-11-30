@@ -28,7 +28,7 @@ export class SelectRenderer extends FieldRenderer
         const labels = this.OptionLabels(field, context);
         const optionElements = [
             this.EmptyChoice(field, context),
-            ...choices.map((choice) => Option(labels[choice] ?? choice, choice)),
+            ...choices.map((choice) => Option(this.ChoiceText(field, choice, labels), choice)),
         ];
         const select = El(
             'select',
@@ -64,6 +64,15 @@ export class SelectRenderer extends FieldRenderer
         }
         const entryValue = context.entryValue();
         return GetFieldValue(entryValue, field.optionLabels) || {};
+    }
+
+    // An entry label wins, then the `optionWords` word; a value with neither shows as is.
+    ChoiceText(field, choice, labels)
+    {
+        const word = labels[choice] ?? field.optionWords?.[choice];
+        return typeof word === 'string'
+            ? word
+            : choice;
     }
 
     Listed(field, context)

@@ -131,3 +131,8 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
   - New makes `<folder>/<id><fileExtension>` from a template (through the create-only file
     save; the folder is listed in `createFolders`).
   - Remove refuses while a feature needs it or `ContentApi.WhereUsed` finds its `statusKey` status.
+
+  - `optionWords`: an object of stored value to the word the dropdown shows for it.
+- `choiceLines` (`formKit/choiceLines.js`): one dense select line per item of an object field.
+  - `valueKey`: the item key the select writes; `labelKey`, `hintKey`: the item's label and hover.
+  - `from`: the choices (a source); `optionWords`: dot path in the entry to their words.

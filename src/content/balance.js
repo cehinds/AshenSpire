@@ -35,6 +35,7 @@ import { balanceBossTiers } from './generated/balanceBossTiers.js';
 import { balanceSeatTiers } from './generated/balanceSeatTiers.js';
 import { balanceEndless } from './generated/balanceEndless.js';
 import { balanceGauntlet } from './generated/balanceGauntlet.js';
+import { balanceSaveUpgrades } from './generated/balanceSaveUpgrades.js';
 import { balanceLevelUp } from './generated/balanceLevelUp.js';
 import { balanceXp } from './generated/balanceXp.js';
 import { balanceLevels } from './generated/balanceLevels.js';
@@ -270,6 +271,7 @@ export const balance = {
   graceRefill: balanceCore.graceRefill,
   graceRefillAtRunStart: balanceCore.graceRefillAtRunStart,
   gauntlet: balanceGauntlet,
+  saveUpgrades: balanceSaveUpgrades,
   endless: balanceEndless,
   seatTiers: balanceSeatTiers,
   bossTiers: balanceBossTiers,

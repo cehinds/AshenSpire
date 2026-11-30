@@ -1514,6 +1514,43 @@
           "hint": "Score Studio's own words. Keep each {token} as it is."
         }
       ]
+    },
+    {
+      "id": "saves",
+      "label": "Saves",
+      "file": "content/source/balanceSaveUpgrades.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Old runs on load"
+        }
+      ],
+      "fixedEntries": true,
+      "fieldChecks": [
+        "saveUpgrades"
+      ],
+      "fields": [
+        {
+          "path": "repinOldRuns",
+          "label": "Update old runs",
+          "type": "boolean",
+          "default": true,
+          "hint": "On: a saved run with no fight in progress moves onto today's game when it loads. Off: every run keeps the rules it was saved with."
+        },
+        {
+          "path": "ruleGroups",
+          "label": "Rule groups",
+          "type": "choiceLines",
+          "from": {
+            "entry": "choices"
+          },
+          "optionWords": "choices",
+          "valueKey": "onLoad",
+          "labelKey": "label",
+          "hintKey": "hint",
+          "hint": "For each group, whether a moved run takes today's rules or keeps its own. Hover a line for what it covers."
+        }
+      ]
     }
   ]
 }
