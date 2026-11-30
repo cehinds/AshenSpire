@@ -18,7 +18,8 @@ export class ContentStore
         this.files = new Map();
     }
 
-    File(path)
+    // The first open of a path fixes its codec; `codecConfig` is a section's named codec.
+    File(path, codecConfig = null)
     {
         if (!this.files.has(path))
         {
@@ -29,15 +30,16 @@ export class ContentStore
                     this.api,
                     this.indent,
                     this.onChange,
+                    codecConfig,
                 ),
             );
         }
         return this.files.get(path);
     }
 
-    Load(path)
+    Load(path, codecConfig = null)
     {
-        return this.File(path).Load();
+        return this.File(path, codecConfig).Load();
     }
 
     Root(path)

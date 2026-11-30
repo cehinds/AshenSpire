@@ -5,18 +5,20 @@ import { CodecFor } from './fileCodecs.js';
 export class OpenFileStore
 {
     /** `api` is a ContentApi; `indent` is the JSON indent; `onChange` runs after any change. */
+    // `codecConfig` names a codec in place of the one the path's extension picks.
     constructor(
         path,
         api,
         indent,
         onChange,
+        codecConfig = null,
     )
     {
         this.path = path;
         this.api = api;
         this.indent = indent;
         this.onChange = onChange;
-        this.codec = CodecFor(path);
+        this.codec = CodecFor(path, codecConfig);
         this.loaded = false;
         this.read = null;
         this.editRevision = 0;
