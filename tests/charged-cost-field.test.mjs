@@ -408,6 +408,20 @@ test('an out-of-combat face shows the price of a new charged field', () =>
     assert.equal(FaceCostProfile(registries, card).stamina, FIXTURE.newFieldFacePrice);
 });
 
+test('an out-of-combat face shows an X charged field as variable', () =>
+{
+    const charge = FIXTURE.newChargedField;
+    const registries = profileRegistriesFor(charge);
+    const field = charge.overrides.chargedCostField.sp;
+    const variable = FIXTURE.variableFace;
+    const card = {
+        ...resolveCard(registries, { cardId: FIXTURE.faceCardId }),
+        cost: variable.cost,
+        [field]: variable.chargedValue,
+    };
+    assert.equal(FaceCostProfile(registries, card).variable, true);
+});
+
 test('a graded ability is charged its derived action price', () =>
 {
     const graded = FIXTURE.gradedAbility;

@@ -4537,6 +4537,7 @@
         "${charge.name}: an X-cost card is never offered a cost swap": false,
         "a Core game starts when a new charged field falls back to staminaCost": false,
         "an out-of-combat face shows the price of a new charged field": false,
+        "an out-of-combat face shows an X charged field as variable": true,
         "a graded ability is charged its derived action price": true,
         "a rising cost grows a new charged field": false,
         "a choice mode grows a new charged field": false,

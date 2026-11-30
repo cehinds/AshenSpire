@@ -78,6 +78,10 @@
   },
   "newFieldFacePrice": 2,
   "faceCardId": "strike",
+  "variableFace": {
+    "chargedValue": "X",
+    "cost": 2
+  },
   "gradedAbility": {
     "cardId": "rend",
     "abilityRank": 2,
