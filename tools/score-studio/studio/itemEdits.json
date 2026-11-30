@@ -1,5 +1,162 @@
 {
-  "$note": "Item inspector edits, read by studio/itemEdits.js: the selector a new trait takes when none is picked, and the numbers an unreadable entry falls back to.",
+  "$note": "Item inspector edits, read by studio/itemEdits.js: the selector a new trait takes when none is picked, the numbers an unreadable entry falls back to, the field ids, and the bindings Wire() adds in order. An idKey or idListKey is a path into field (fieldIds), filters (the Items entry of filterPanel.json) or gallerySearch; optional rows skip a missing element. editField's arg names an item field edit in itemEdits.js.",
+  "fieldIds": {
+    "$note": "The item inspector's fields and buttons, and the Items gallery's name buttons.",
+    "renameAll": "btn-rename-all-items",
+    "restoreNames": "btn-restore-item-names",
+    "autoName": "btn-item-autoname",
+    "name": "item-edit-name",
+    "previewHost": "item-preview-host",
+    "rarity": "item-edit-rarity",
+    "type": "item-edit-type",
+    "poiseDamage": "item-edit-poise-dmg",
+    "range": "item-edit-range",
+    "poise": "item-edit-poise",
+    "addTrait": "btn-item-add-trait",
+    "traitSelector": "item-trait-selector",
+    "traitField": "item-trait-field",
+    "traitAmount": "item-trait-amount",
+    "quickTraits": "item-quick-traits",
+    "activeTraits": "item-active-traits",
+    "overrideEnabled": "item-override-enabled",
+    "overrideRank": "item-override-rank",
+    "overrideCp": "item-override-cp"
+  },
+  "bindings": [
+    {
+      "idKey": "filters.buttonId",
+      "event": "click",
+      "action": "openFilters"
+    },
+    {
+      "idKey": "filters.resetId",
+      "event": "click",
+      "action": "resetFilters"
+    },
+    {
+      "idKey": "gallerySearch.items",
+      "event": "input",
+      "action": "refreshFilters",
+      "optional": true
+    },
+    {
+      "idListKey": "filters.changeIds",
+      "event": "change",
+      "action": "refreshFilters",
+      "optional": true
+    },
+    {
+      "idKey": "field.renameAll",
+      "event": "click",
+      "action": "renameAll",
+      "optional": true
+    },
+    {
+      "idKey": "field.restoreNames",
+      "event": "click",
+      "action": "restoreNames",
+      "optional": true
+    },
+    {
+      "idKey": "field.autoName",
+      "event": "click",
+      "action": "autoName",
+      "optional": true
+    },
+    {
+      "idKey": "field.name",
+      "event": "input",
+      "action": "typeName",
+      "optional": true
+    },
+    {
+      "idKey": "field.rarity",
+      "event": "change",
+      "action": "editField",
+      "args": [
+        "rarity"
+      ],
+      "optional": true
+    },
+    {
+      "idKey": "field.type",
+      "event": "change",
+      "action": "editField",
+      "args": [
+        "type"
+      ],
+      "optional": true
+    },
+    {
+      "idKey": "field.poiseDamage",
+      "event": "change",
+      "action": "editField",
+      "args": [
+        "poiseDamage"
+      ],
+      "optional": true
+    },
+    {
+      "idKey": "field.range",
+      "event": "change",
+      "action": "editField",
+      "args": [
+        "range"
+      ],
+      "optional": true
+    },
+    {
+      "idKey": "field.poise",
+      "event": "change",
+      "action": "editField",
+      "args": [
+        "poise"
+      ],
+      "optional": true
+    },
+    {
+      "idKey": "field.addTrait",
+      "event": "click",
+      "action": "addTrait",
+      "optional": true
+    },
+    {
+      "idKey": "field.quickTraits",
+      "event": "click",
+      "action": "quickTrait",
+      "optional": true
+    },
+    {
+      "idKey": "field.activeTraits",
+      "event": "click",
+      "action": "removeTrait",
+      "optional": true
+    },
+    {
+      "idKey": "field.activeTraits",
+      "event": "change",
+      "action": "changeTraitAmount",
+      "optional": true
+    },
+    {
+      "idKey": "field.overrideEnabled",
+      "event": "change",
+      "action": "updateOverride",
+      "optional": true
+    },
+    {
+      "idKey": "field.overrideRank",
+      "event": "change",
+      "action": "updateOverride",
+      "optional": true
+    },
+    {
+      "idKey": "field.overrideCp",
+      "event": "change",
+      "action": "updateOverride",
+      "optional": true
+    }
+  ],
   "defaultTraitSelector": "self",
   "fallbacks": {
     "$note": "Used when a typed number cannot be read: weapon Poise damage, armour Poise and a trait amount.",

@@ -23,33 +23,10 @@ import {
 import { GalleryKind } from '../workingContext.js';
 import { StudioText } from '../studioText.js';
 import { GEAR_TYPES } from '../../../src/content/gearTypes.js';
-import {
-    ById,
-    DomEvent,
-    MaybeById,
-} from './kit/dom.js';
+import { ById, MaybeById } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 
-const FieldId = Object.freeze({
-    renameAll: 'btn-rename-all-items',
-    restoreNames: 'btn-restore-item-names',
-    autoName: 'btn-item-autoname',
-    name: 'item-edit-name',
-    previewHost: 'item-preview-host',
-    rarity: 'item-edit-rarity',
-    type: 'item-edit-type',
-    poiseDamage: 'item-edit-poise-dmg',
-    range: 'item-edit-range',
-    poise: 'item-edit-poise',
-    addTrait: 'btn-item-add-trait',
-    traitSelector: 'item-trait-selector',
-    traitField: 'item-trait-field',
-    traitAmount: 'item-trait-amount',
-    quickTraits: 'item-quick-traits',
-    activeTraits: 'item-active-traits',
-    overrideEnabled: 'item-override-enabled',
-    overrideRank: 'item-override-rank',
-    overrideCp: 'item-override-cp',
-});
+const FieldId = Object.freeze(itemTable.fieldIds);
 const QUICK_TRAIT_SELECTOR = '[data-item-quick-trait]';
 const PREVIEW_LEVEL = 'inspect';
 const MOD_SEPARATOR = '=';
@@ -65,6 +42,21 @@ const ItemText = Object.freeze({
 });
 const fallbacks = itemTable.fallbacks;
 const itemFilters = GalleryFilters[GalleryKind.Items];
+const ItemActions = Object.freeze({
+    openFilters: openItemFilters,
+    resetFilters: resetItemFilters,
+    refreshFilters: refreshItemFilters,
+    renameAll: renameAllItems,
+    restoreNames: restoreItemNames,
+    autoName: autoNameItem,
+    typeName: typeItemName,
+    editField,
+    addTrait,
+    quickTrait: addQuickTrait,
+    removeTrait,
+    changeTraitAmount,
+    updateOverride: updateItemOverride,
+});
 
 function selectedItem()
 {
@@ -92,16 +84,10 @@ function editSelectedItem(canEdit, mutate)
     finishItemEdit(item);
 }
 
-function onItemChange({
-    id,
-    canEdit,
-    apply,
-})
+function editField(event, fieldName)
 {
-    MaybeById(id)?.addEventListener(DomEvent.Change, event =>
-    {
-        editSelectedItem(canEdit, item => apply(item, event.target.value));
-    });
+    const { canEdit, apply } = ItemFieldEdits[fieldName];
+    editSelectedItem(canEdit, item => apply(item, event.target.value));
 }
 
 function isKind(kind)
@@ -125,32 +111,15 @@ function resetItemFilters()
     RenderItemsGrid();
 }
 
-function wireFilters()
+function openItemFilters()
 {
-    ById(itemFilters.buttonId).addEventListener(DomEvent.Click, () =>
-    {
-        ById(itemFilters.dialogId).showModal();
-    });
-    ById(itemFilters.resetId).addEventListener(DomEvent.Click, resetItemFilters);
-    const searchId = GallerySearchId[GalleryKind.Items];
-    const listeners = [
-        [
-            searchId,
-            DomEvent.Input,
-        ],
-        ...itemFilters.changeIds.map(id => [
-            id,
-            DomEvent.Change,
-        ]),
-    ];
-    for (const [id, eventName] of listeners)
-    {
-        MaybeById(id)?.addEventListener(eventName, () =>
-        {
-            UpdateItemFilterCount();
-            RenderItemsGrid();
-        });
-    }
+    ById(itemFilters.dialogId).showModal();
+}
+
+function refreshItemFilters()
+{
+    UpdateItemFilterCount();
+    RenderItemsGrid();
 }
 
 // Renames every item at once, one Undo step, and redraws everything that shows item names.
@@ -198,42 +167,42 @@ function restoreShippedName(item)
     }
 }
 
-function wireNames()
+function renameAllItems()
 {
-    MaybeById(FieldId.renameAll)?.addEventListener(DomEvent.Click, () =>
+    renameEveryItem(applyConventionName, () => StudioText(ItemText.namesApplied, {
+        count: state.items.length,
+    }));
+}
+
+function restoreItemNames()
+{
+    renameEveryItem(restoreShippedName, () => StudioText(ItemText.namesRestored));
+}
+
+function autoNameItem()
+{
+    editSelectedItem(anyItem, item =>
     {
-        renameEveryItem(applyConventionName, () => StudioText(ItemText.namesApplied, {
-            count: state.items.length,
-        }));
+        item.name = conventionName(item);
     });
-    MaybeById(FieldId.restoreNames)?.addEventListener(DomEvent.Click, () =>
+}
+
+function typeItemName(event)
+{
+    const item = selectedItem();
+    if (!item)
     {
-        renameEveryItem(restoreShippedName, () => StudioText(ItemText.namesRestored));
-    });
-    MaybeById(FieldId.autoName)?.addEventListener(DomEvent.Click, () =>
-    {
-        editSelectedItem(anyItem, item =>
-        {
-            item.name = conventionName(item);
-        });
-    });
-    MaybeById(FieldId.name)?.addEventListener(DomEvent.Input, event =>
-    {
-        const item = selectedItem();
-        if (!item)
-        {
-            return;
-        }
-        item.name = event.target.value;
-        item._edited = true;
-        RenderItemsGrid();
-        RenderItemCardPreview(
-            item,
-            MaybeById(FieldId.previewHost),
-            PREVIEW_LEVEL,
-        );
-        SaveDraft({ autoName: false });
-    });
+        return;
+    }
+    item.name = event.target.value;
+    item._edited = true;
+    RenderItemsGrid();
+    RenderItemCardPreview(
+        item,
+        MaybeById(FieldId.previewHost),
+        PREVIEW_LEVEL,
+    );
+    SaveDraft({ autoName: false });
 }
 
 function setItemType(item, value)
@@ -259,50 +228,40 @@ function wholeNonNegative(value, fallback)
 }
 
 // Item fields edited on change, each allowed only for the item kinds that have it.
-const ITEM_FIELD_EDITS = Object.freeze([
-    {
-        id: FieldId.rarity,
+const ItemFieldEdits = Object.freeze({
+    rarity: {
         canEdit: anyItem,
         apply: (item, value) =>
         {
             item.rarity = value;
         },
     },
-    {
-        id: FieldId.type,
+    type: {
         canEdit: anyItem,
         apply: setItemType,
     },
-    {
-        id: FieldId.poiseDamage,
+    poiseDamage: {
         canEdit: isKind(ItemKind.weapon),
         apply: (item, value) =>
         {
             item.poiseDamage = wholeNonNegative(value, fallbacks.poiseDamage);
         },
     },
-    {
-        id: FieldId.range,
+    range: {
         canEdit: isKind(ItemKind.weapon),
         apply: (item, value) =>
         {
             item.range = value;
         },
     },
-    {
-        id: FieldId.poise,
+    poise: {
         canEdit: isKind(ItemKind.armour),
         apply: (item, value) =>
         {
             item.poise = wholeNonNegative(value, fallbacks.poise);
         },
     },
-]);
-
-function wireBasics()
-{
-    ITEM_FIELD_EDITS.forEach(onItemChange);
-}
+});
 
 function addTrait()
 {
@@ -342,27 +301,22 @@ function changeTraitAmount(event)
     finishItemEdit(item);
 }
 
-function wireTraits()
+function addQuickTrait(event)
 {
-    MaybeById(FieldId.addTrait)?.addEventListener(DomEvent.Click, addTrait);
-    MaybeById(FieldId.quickTraits)?.addEventListener(DomEvent.Click, event =>
+    const mod = event.target.closest(QUICK_TRAIT_SELECTOR)?.dataset.itemQuickTrait;
+    editSelectedItem(item => mod && item.kind !== ItemKind.relic, item =>
     {
-        const mod = event.target.closest(QUICK_TRAIT_SELECTOR)?.dataset.itemQuickTrait;
-        editSelectedItem(item => mod && item.kind !== ItemKind.relic, item =>
-        {
-            (item.mods ||= []).push(mod);
-        });
+        (item.mods ||= []).push(mod);
     });
-    const activeTraits = MaybeById(FieldId.activeTraits);
-    activeTraits?.addEventListener(DomEvent.Click, event =>
+}
+
+function removeTrait(event)
+{
+    const removeIndex = event.target.dataset.itemModDel;
+    editSelectedItem(() => removeIndex !== undefined, item =>
     {
-        const removeIndex = event.target.dataset.itemModDel;
-        editSelectedItem(() => removeIndex !== undefined, item =>
-        {
-            item.mods.splice(Number(removeIndex), 1);
-        });
+        item.mods.splice(Number(removeIndex), 1);
     });
-    activeTraits?.addEventListener(DomEvent.Change, changeTraitAmount);
 }
 
 function readItemOverride()
@@ -405,24 +359,13 @@ function updateItemOverride()
     SaveDraft({ autoName: false });
 }
 
-function wireOverride()
-{
-    for (const id of [
-        FieldId.overrideEnabled,
-        FieldId.overrideRank,
-        FieldId.overrideCp,
-    ])
-    {
-        MaybeById(id)?.addEventListener(DomEvent.Change, updateItemOverride);
-    }
-}
-
 /** The Items filters dialog and search, then every item inspector edit, in the page's order. */
 export function Wire()
 {
-    wireFilters();
-    wireNames();
-    wireBasics();
-    wireTraits();
-    wireOverride();
+    const ids = {
+        field: FieldId,
+        filters: itemFilters,
+        gallerySearch: GallerySearchId,
+    };
+    BindControls(itemTable.bindings, ItemActions, { ids });
 }
