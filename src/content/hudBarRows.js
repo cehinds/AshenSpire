@@ -1,4 +1,4 @@
-// src/model/hudBarRows.js: the HUD bar rows with each bar's ceiling filled in.
+// src/content/hudBarRows.js: the HUD bar rows with each bar's ceiling filled in.
 // A row whose source has a reference max in balance.hudBars takes it as its domainMax.
 
 /** HudBarRows(hudBars) → the rows, each with the domainMax its source's reference max gives. */

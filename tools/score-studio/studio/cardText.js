@@ -24,6 +24,7 @@ const STUDIO_ONLY_FIELDS = Object.freeze([
     '_autoName',
     '_autoNameCore',
     '_autoNameBudget',
+    '_nameRoll',
 ]);
 const TOKEN_OPEN = '{';
 const TOKEN_PATH_SEPARATOR = '.';
