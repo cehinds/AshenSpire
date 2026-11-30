@@ -55,6 +55,38 @@ export function combatantInfo(name, open) {
   return node;
 }
 
+// One follow-up as the aria-label reads it: its mark, its tag's mark, its number and Poise.
+function followUpWords(symbol)
+{
+  if (symbol.kind !== 'action')
+  {
+    return 'unknown';
+  }
+  const tag = symbol.tagIcon
+    ? ` ${symbol.tagIcon}`
+    : '';
+  const value = symbol.value != null
+    ? ` ${symbol.value}`
+    : '';
+  const poise = symbol.poise
+    ? ` (${symbol.poise.summary})`
+    : '';
+  return `${symbol.icon}${tag}${value}${poise}`;
+}
+
+// The follow-ups as the aria-label reads them: their count, then each one's words.
+function followUpsLabel(followUps)
+{
+  if (!followUps.length)
+  {
+    return '';
+  }
+  const noun = followUps.length === 1
+    ? 'action'
+    : 'actions';
+  return ` ${followUps.length} more ${noun}: ${followUps.map(followUpWords).join(', ')}.`;
+}
+
 export function combatantIntent(intent, content, registries = null, { onTarget = null } = {}) {
   const badge = combatIntentPresentation(intent, registries);
   const stanceLabel = badge.title;
@@ -74,7 +106,7 @@ export function combatantIntent(intent, content, registries = null, { onTarget =
   const followUps = Array.isArray(intent?.followUps) ? intent.followUps : [];
   if (followUps.length) compact.append(intentFollowUps(followUps));
   node.append(compact);
-  const followLabel = followUps.length ? ` ${followUps.length} more ${followUps.length === 1 ? 'action' : 'actions'}: ${followUps.map(symbol => symbol.kind === 'action' ? `${symbol.icon}${symbol.value != null ? ` ${symbol.value}` : ''}${symbol.poise ? ` (${symbol.poise.summary})` : ''}` : 'unknown').join(', ')}.` : '';
+  const followLabel = followUpsLabel(followUps);
   node.setAttribute('aria-label', `${stanceLabel}. ${intent?.hidden ? 'Exact move and amounts hidden.' : badge.parts.map(part => `${part.icon}: ${part.value ?? ''}${part.summary ? `. ${part.summary}` : ''}${part.poise ? `. ${part.poise.summary}` : ''}`).join('. ')}${followLabel}`);
   if (badge.parts.some(part => part.poise?.breaks)) node.dataset.poiseBreak = 'true';
   {
