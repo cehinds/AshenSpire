@@ -1,7 +1,7 @@
 // A dropdown whose options are fixed (`options`) or named in config (`from`, see optionSource.js).
 // A `from` select flags a stored value that is not in its list, so a stale id shows red.
 import { El, Option } from '../dom.js';
-import { FormatFieldInput } from '../fieldPaths.js';
+import { FormatFieldInput, GetFieldValue } from '../fieldPaths.js';
 import { FieldRenderer } from '../fieldRenderer.js';
 import { KitText } from './fieldChecks.js';
 
@@ -25,9 +25,10 @@ export class SelectRenderer extends FieldRenderer
                 current,
                 ...listed,
             ];
+        const labels = this.OptionLabels(field, context);
         const optionElements = [
             this.EmptyChoice(field, context),
-            ...choices.map((choice) => Option(this.ChoiceText(field, choice), choice)),
+            ...choices.map((choice) => Option(this.ChoiceText(field, choice, labels), choice)),
         ];
         const select = El(
             'select',
@@ -54,10 +55,21 @@ export class SelectRenderer extends FieldRenderer
         return select;
     }
 
-    // `optionWords` maps a stored value to the word shown for it; a value it lacks shows as is.
-    ChoiceText(field, choice)
+    // `optionLabels` is a dot path in the edited entry to a { value: shown name } map.
+    OptionLabels(field, context)
     {
-        const word = field.optionWords?.[choice];
+        if (!field.optionLabels)
+        {
+            return {};
+        }
+        const entryValue = context.entryValue();
+        return GetFieldValue(entryValue, field.optionLabels) || {};
+    }
+
+    // An entry label wins, then the `optionWords` word; a value with neither shows as is.
+    ChoiceText(field, choice, labels)
+    {
+        const word = labels[choice] ?? field.optionWords?.[choice];
         return typeof word === 'string'
             ? word
             : choice;

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { ResolveChargedCostFields } from '../tools/score-studio/contentEditor/chargedCostField.js';
 import { ContentSection } from '../tools/score-studio/contentEditor/contentSection.js';
 import {
     CloneJson,
@@ -16,7 +17,14 @@ const FIXTURE = JSON.parse(readFileSync(
     new URL('./fixtures/content-editor-one-cost.json', import.meta.url),
     'utf8',
 ));
-const CARD_FIELDS = EDITOR_CONFIG.fieldSets[FIXTURE.fieldSet];
+const CHARGE_RULES = JSON.parse(readFileSync(
+    new URL(`../${FIXTURE.chargeRulesFile}`, import.meta.url),
+    'utf8',
+));
+const CARD_FIELDS = ResolveChargedCostFields(
+    EDITOR_CONFIG.fieldSets[FIXTURE.fieldSet],
+    CHARGE_RULES,
+);
 const COST_FIELD = CARD_FIELDS.find((field) => field.path === FIXTURE.editedPath);
 const NUMBER_FIELD = 'number';
 const CARD_FILE = 'cards.json';

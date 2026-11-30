@@ -1,5 +1,6 @@
 // Pure focused editing: reuse the quota tuner's search, but opt out of its
 // automatic drawbacks and shape changes. Reports always measure the result.
+import { StaminaCostOf } from '../../src/model/chargedCost.js';
 import { scoring as defaultScoring } from '../../src/content/generated/scoring.js';
 import { TuneCardToTarget, TuneCardToTargetAsync, TuneItemToTarget } from '../../src/model/autoBalance.js';
 import { GenerateCard, RankBand, RIDER_EFFECTS, GENERATOR_STANCES, SeededRandom } from '../../src/model/cardGenerator.js';
@@ -79,7 +80,7 @@ function settingsFor(entry, settings, metrics, scoring) {
 export function focusedCardConstraints(card, metrics, scoring = defaultScoring) {
   card = ProjectCardMechanicalValues(card).card;
   const tier = EffectiveTier(metrics.rank, card.rarity, scoring), errors = [];
-  const sp = Number(card.staminaCost ?? card.cost ?? 0), mp = Number(card.manaCost ?? 0);
+  const sp = Number(StaminaCostOf(card) ?? 0), mp = Number(card.manaCost ?? 0);
   if (!Number.isInteger(sp) || sp < 0 || sp > 3 || !Number.isInteger(mp) || mp < 0 || mp > 3) errors.push('Costs must be integers from 0 to 3.');
   if (sp === 0 && mp === 0 && !ZeroCostUnlocked(tier, scoring)) errors.push(`Zero total cost is locked at tier ${tier}.`);
   if (!spell(card) && mp > 0) errors.push('A martial card cannot gain a Mana cost.');
@@ -251,7 +252,18 @@ function* rebalanceCardFlow(original, settings = {}, { scoring = defaultScoring,
   if (metrics.rank !== context.rank) errors.push(`Measured Rank ${metrics.rank}; requested Rank ${context.rank}.`);
   if (number(settings.targetCp) && metrics.cp !== settings.targetCp) errors.push(`Measured CP ${metrics.cp}; requested CP ${settings.targetCp}.`);
   if (settings.effectCount != null && card.effects?.length !== settings.effectCount) errors.push(`Measured ${card.effects?.length || 0} effects; requested ${settings.effectCount}.`);
-  for (const [setting, field] of [['sp', 'staminaCost'], ['mp', 'manaCost']]) if (settings[setting] != null && Number(card[field] ?? (setting === 'sp' ? card.cost : 0)) !== settings[setting]) errors.push(`${setting.toUpperCase()} differs from the fixed requested cost.`);
+  const requestedCosts = [
+    ['sp', StaminaCostOf],
+    ['mp', (def) => def.manaCost ?? 0],
+  ];
+  for (const [setting, costOf] of requestedCosts)
+  {
+    const requested = settings[setting];
+    if (requested != null && Number(costOf(card)) !== requested)
+    {
+      errors.push(`${setting.toUpperCase()} differs from the fixed requested cost.`);
+    }
+  }
   if (metrics.cp !== context.targetCp && !number(settings.targetCp)) warnings.push(`Closest measured CP is ${metrics.cp}; search target was ${context.targetCp}.`);
   if (errors.length) errors.push(...requestedMechanicGates(card, context.rank, scoring));
   return { card, metrics, changes: focusedChanges(original, card), warnings, feasible: !errors.length, constraintErrors: unique(errors) };

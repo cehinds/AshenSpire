@@ -568,19 +568,6 @@
         ]
       },
       {
-        "path": "staminaCost",
-        "label": "SP Cost",
-        "type": "number",
-        "alsoWrites": [
-          "cost"
-        ],
-        "formulaPrice": {
-          "$note": "A formula-priced card shows the SP charged outside Prepared; typing an SP pins it.",
-          "label": "SP (formula, outside Prepared)",
-          "charge": "stamina"
-        }
-      },
-      {
         "path": "costRule",
         "label": "Price",
         "type": "select",
@@ -695,6 +682,12 @@
             "type": "number"
           }
         ]
+      },
+      {
+        "chargedCost": {
+          "file": "content/source/balanceCardCharge.json"
+        },
+        "type": "number"
       }
     ],
     "suite.default": [
@@ -2131,6 +2124,52 @@
           "noteKey": "$note",
           "preview": false,
           "hint": "Score Studio's own words. Keep each {token} as it is."
+        }
+      ]
+    },
+    {
+      "id": "cardCharge",
+      "label": "Card costs",
+      "file": "content/source/balanceCardCharge.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Card costs"
+        }
+      ],
+      "fields": [
+        {
+          "path": "chargedCostField.sp",
+          "label": "Game charges",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
+          "path": "fallbackCostField",
+          "label": "If missing, charges",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
+          "path": "actionCostField",
+          "label": "Action price field",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
+          "path": "costFields",
+          "label": "Cost fields",
+          "type": "map",
+          "valueType": "text"
         }
       ]
     }

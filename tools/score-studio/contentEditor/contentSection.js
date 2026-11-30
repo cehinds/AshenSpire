@@ -1,5 +1,6 @@
 // One configured section: its entry list on the left and the selected entry's form on the right.
 import { RenderCardLimits } from './cardLimitsBadge.js';
+import { ChargeEntryFields } from './chargedCostField.js';
 import { LoadEntries } from './contentEntries.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { Button, El } from './dom.js';
@@ -113,7 +114,8 @@ export class ContentSection
 
     async Load()
     {
-        const entries = await LoadEntries(this.config, this.fieldSets, this.store);
+        const loaded = await LoadEntries(this.config, this.fieldSets, this.store);
+        const entries = await ChargeEntryFields(loaded, this.store);
         await this.templates.Load(entries);
         await this.suggestions.LoadFor(entries.flatMap((entry) => entry.fields));
         await this.panels?.Load();

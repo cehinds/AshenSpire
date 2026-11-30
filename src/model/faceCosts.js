@@ -1,3 +1,4 @@
+import { CardChargeRules, IsVariableCost, NumericStaminaCost } from './chargedCost.js';
 import { ApplyGearCardRules, GearSummary, GearConditionState, GearTypeEffectsEnabled } from './gearEffects.js';
 import { stanceManaCost, stanceStaminaCost } from './stanceRules.js';
 // Card faces without a combat preview (deck, rewards, shop, upgrade picker, and the draw and discard pile viewers) used to print the card's authored cost
@@ -8,6 +9,37 @@ import { stanceManaCost, stanceStaminaCost } from './stanceRules.js';
 // (screens/combat.js), and the pricer (the engine's SpellCostAdjust: this model layer may not import the engine), and the faces read them live.
 
 let faceRun = null, runSource = null, faceCombat = null, pricer = null;
+
+// A variable (X) price shows as the framework shows one: no fixed amount, marked variable.
+const VARIABLE_FACE_AMOUNT = 0;
+
+// The framework's cost profile, with Stamina and the action cost set to the price the game charges.
+// The framework reads one fixed field; the charge rules may name another, so the face follows them.
+function chargedCostProfile(registries, def)
+{
+  const profile = registries.framework.costProfile(def);
+  const rules = CardChargeRules(registries);
+  if (IsVariableCost(def, rules))
+  {
+    return {
+      ...profile,
+      action: VARIABLE_FACE_AMOUNT,
+      stamina: VARIABLE_FACE_AMOUNT,
+      variable: true,
+    };
+  }
+  const authoredSp = def?.resourceCosts?.sp;
+  const charged = authoredSp ?? NumericStaminaCost(def, null, rules);
+  if (charged === null || charged === profile.stamina)
+  {
+    return profile;
+  }
+  return {
+    ...profile,
+    action: charged,
+    stamina: charged,
+  };
+}
 
 /** SetFaceCostRun(run) -> remember the run whose rules and loadout price out-of-combat faces (null clears it). */
 export function SetFaceCostRun(run) { faceRun = run || null; }
@@ -25,7 +57,10 @@ export function SetFaceCostPricer(fn) { pricer = typeof fn === 'function' ? fn :
  * The same object comes back when nothing changes (no run, a card that is no spell, a run without the rule, no pricer registered).
  */
 export function FaceCostProfile(registries, def, run = faceRun ?? runSource?.() ?? null) {
-  if (!pricer) return registries.framework.costProfile(def);
+  if (!pricer)
+  {
+    return chargedCostProfile(registries, def);
+  }
   const fight = faceCombat && !faceCombat.result ? faceCombat : null;
   const ctx = fight || (run && {
     registries,
@@ -36,19 +71,31 @@ export function FaceCostProfile(registries, def, run = faceRun ?? runSource?.() 
     relics: run.relics,
     player: { classId: run.class },
   });
-  if (!ctx) return registries.framework.costProfile(def);
+  if (!ctx)
+  {
+    return chargedCostProfile(registries, def);
+  }
   if (GearTypeEffectsEnabled(ctx) && !def.gearManaRules && !def.gearApplied?.some(row => row.stat === 'cost' || row.stat === 'manaCost')) {
     const summary = GearSummary(registries, ctx.loadout, ctx.player?.classId, ctx);
     const rules = (fight?.player?.itemProps?.cardRules || summary.cardRules).filter(row => row.stat === 'cost' || row.stat === 'manaCost');
-    def = ApplyGearCardRules(rules, def, GearConditionState(ctx.player, summary.mainWeaponType));
+    const chargeRules = CardChargeRules(registries);
+    const gearState = GearConditionState(ctx.player, summary.mainWeaponType);
+    def = ApplyGearCardRules(rules, def, gearState, chargeRules);
   }
-  let profile = registries.framework.costProfile(def);
+  let profile = chargedCostProfile(registries, def);
   if (fight && GearTypeEffectsEnabled(ctx)) {
     const mana = stanceManaCost(profile.mana || 0, ctx.player, def, ctx);
     const stamina = stanceStaminaCost(profile.stamina || 0, ctx.player, def, ctx, profile.mana || 0);
-    profile = { ...profile, mana, stamina, ...(def.cost === 'X' ? {} : { action: stamina }) };
+    const variable = IsVariableCost(def, CardChargeRules(registries));
+    profile = { ...profile, mana, stamina, ...(variable ? {} : { action: stamina }) };
   }
   const price = pricer(ctx, def, { stamina: profile.stamina || 0, mana: profile.mana || 0 });
   if (price.stamina === (profile.stamina || 0) && price.mana === (profile.mana || 0)) return profile;
-  return { ...profile, mana: price.mana, stamina: price.stamina, ...(def.cost === 'X' ? {} : { action: price.stamina }) };
+  const variable = IsVariableCost(def, CardChargeRules(registries));
+  return {
+    ...profile,
+    mana: price.mana,
+    stamina: price.stamina,
+    ...(variable ? {} : { action: price.stamina }),
+  };
 }

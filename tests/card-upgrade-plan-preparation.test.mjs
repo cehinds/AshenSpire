@@ -9,6 +9,7 @@ import { canUpgrade, nextUpgradeOptions, nextUpgradeStep, RestUpgradeRule } from
 import { projectGameCard } from '../src/model/gameProfile.js';
 import { resolveCard } from '../src/model/registries.js';
 import { upgradeStepsOf, applyUpgradeSteps } from '../src/model/cardUpgrade.js';
+import { CardChargeRules } from '../src/model/chargedCost.js';
 import { rollUpgradeOptions, upgradeStepRng } from '../src/model/cardUpgradeSteps.js';
 import * as UpgradeSteps from '../src/model/cardUpgradeSteps.js';
 import { mulberry32 } from '../src/model/rng.js';
@@ -146,6 +147,7 @@ function offerAssembly(pool) {
   const calls = [];
   const api = runInNewContext(`${limitsSource}\n;({ nextUpgradeOptions });`, {
     CardUpgradeRules,
+    CardChargeRules,
     upgradeStepsOf, applyUpgradeSteps, mulberry32, GetActiveScoring,
     cardRank: () => 1, VisibleCardRank: () => 1, EffectiveTier: () => 1,
     NodeScheduleKey: () => '', OfferSalted: (_run, id) => id,
