@@ -669,6 +669,8 @@
       },
       "failing": [
         "fixture.noSuchAliasedKey",
+        "fixture.noSuchConstantKey",
+        "fixture.noSuchMemberKey",
         "fixture.noSuchTextKey"
       ]
     },

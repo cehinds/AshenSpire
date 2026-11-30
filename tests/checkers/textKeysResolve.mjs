@@ -29,6 +29,11 @@ const IMPORT_LIST = /import\s*\{([^}]*)\}\s*from/g;
 const IMPORT_SEPARATOR = ',';
 const ALIAS_KEYWORD = /\s+as\s+/;
 const ALIAS_PARTS = 2;
+const CONSTANT_STRING = /\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*(['"])([^'"\n]*)\2\s*;/g;
+const CONSTANT_OBJECT = /\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*\{([^{}]*)\};/g;
+const OBJECT_ENTRY = /([A-Za-z_$][\w$]*)\s*:\s*(['"])([^'"\n]*)\2/g;
+const CONSTANT_REFERENCE = /^([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)\s*[,)]/;
+const MEMBER_SEPARATOR = '.';
 
 function lookupPattern(lookups)
 {
@@ -51,12 +56,36 @@ function quotedKey(text, start)
     : key;
 }
 
-// One lookup call: { key } for a literal key, { dynamic } for one built at run time.
-function lookupCall(text, start)
+// Same-file string constants and flat objects of string constants, as NAME or NAME.member.
+function fileConstants(text)
+{
+  const constants = new Map();
+  for (const [, name, , value] of text.matchAll(CONSTANT_STRING))
+  {
+    constants.set(name, value);
+  }
+  for (const [, name, body] of text.matchAll(CONSTANT_OBJECT))
+  {
+    for (const [, member, , value] of body.matchAll(OBJECT_ENTRY))
+    {
+      constants.set(`${name}${MEMBER_SEPARATOR}${member}`, value);
+    }
+  }
+  return constants;
+}
+
+function constantKey(text, start, constants)
+{
+  const reference = text.slice(start).match(CONSTANT_REFERENCE)?.[1];
+  return constants.get(reference) ?? null;
+}
+
+// One lookup call: { key } for a literal or same-file constant key, { dynamic } for a built one.
+function lookupCall(text, start, constants)
 {
   const key = QUOTES.includes(text[start])
     ? quotedKey(text, start)
-    : null;
+    : constantKey(text, start, constants);
   if (key !== null)
   {
     return { key };
@@ -87,10 +116,11 @@ function filePattern(text, lookups)
 // A call with no argument (a comment naming the lookup) is not a lookup.
 function lookupCalls(text, pattern)
 {
+  const constants = fileConstants(text);
   return [...text.matchAll(pattern)]
     .map(match => match.index + match[0].length)
     .filter(start => text[start] !== CALL_CLOSE)
-    .map(start => lookupCall(text, start));
+    .map(start => lookupCall(text, start, constants));
 }
 
 function folderFiles(root, folder, extensions)
