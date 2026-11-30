@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Studio projects keep the newest save and track deck changes per project** ([#3213](https://github.com/cehinds/AshenSpire/pull/3213), `0.7.5.407`). A reload after Save always opens the saved work, and Save deck follows the open project's own saved decks.
-- **Score Studio name words: word pools for card names** ([#3216](https://github.com/cehinds/AshenSpire/pull/3216), `0.7.5.407`). Weights > Naming lists each tag's words as chips you add, double-click to edit, or remove. A card picks one word per pool and keeps it; Auto-name again rerolls.
+- **Studio projects keep the newest save and track deck changes per project** ([#3213](https://github.com/cehinds/AshenSpire/pull/3213), `0.7.5.409`). A reload after Save always opens the saved work, and Save deck follows the open project's own saved decks.
+- **Score Studio name words: word pools for card names** ([#3216](https://github.com/cehinds/AshenSpire/pull/3216), `0.7.5.409`). Weights > Naming lists each tag's words as chips you add, double-click to edit, or remove. A card picks one word per pool and keeps it; Auto-name again rerolls.
 - **Windows Score Studio saves again** ([#3212](https://github.com/cehinds/AshenSpire/pull/3212), `0.7.5.407`). Save and New project no longer fail with "Save must come from the local Score Studio" in the installed app.
 - **Core plays the stance triangle; old stances become tags** ([#3208](https://github.com/cehinds/AshenSpire/pull/3208), `0.7.5.405`). Attack beats smash, smash beats defend, defend beats attack, and skill is neutral. Counter, Sweep and Prepared ride on cards as tags, and Score Studio edits who beats whom and what each win gives.
 - **Merged work can move on to review again** ([#3210](https://github.com/cehinds/AshenSpire/pull/3210), `0.7.5.403`). The architecture check no longer mistakes a reaction-window name in the enemy reaction code for the browser.
