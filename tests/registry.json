@@ -920,6 +920,19 @@
         ]
       }
     },
+    "studioCostsMatchFight": {
+      "$note": "The SP and MP Score Studio's card editor shows for each shipped card, X cards aside, are what a Core fight of that card's class charges for it.",
+      "check": "studioCostsMatchFight",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "game": "games/ashenspire/game.json",
+        "studioEdits": "tests/fixtures/checkers/studioCardEdits.json",
+        "pricing": "tools/score-studio/studio/chargedCosts.json"
+      },
+      "criteria": {}
+    },
     "startingDecksMatchJson": {
       "$note": "Each class classUnlocks names starts a new run with the deck starterDeck.json lists plus the weapon arts its default gear lends, an empty sideboard, and its starter cards in the collection.",
       "check": "startingDecksMatchJson",
@@ -18891,7 +18904,11 @@
       "on": true,
       "tests": {
         "stances.sameStanceDiscount on: Prepared cuts a spell's SP": true,
-        "stances.sameStanceDiscount off: Prepared spell pays full SP": true
+        "stances.sameStanceDiscount off: Prepared spell pays full SP": true,
+        "a manaAsWritten spell in Prepared still gets the SP cut and keeps its written MP": false
+      },
+      "reasons": {
+        "a manaAsWritten spell in Prepared still gets the SP cut and keeps its written MP": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/simple-combat-stance-flags.test.mjs": {
@@ -19930,6 +19947,34 @@
         "every suite in the registry opens with no problem": true,
         "the lane field offers exactly the lanes the runner knows": true,
         "the registry is in the canonical layout Save keeps": true
+      }
+    },
+    "tests/studio-cost-pins.test.mjs": {
+      "category": "general",
+      "$note": "An SP or MP typed into Studio's card editor is the price Studio shows and the game charges.",
+      "on": true,
+      "tests": {
+        "a saved MP edit on a formula-priced card validates and is charged as typed": true,
+        "a saved SP edit on a formula-priced card validates and is charged as typed": false,
+        "the live copy of a formula-priced card drops the projection's stamped costs": false,
+        "an SP edit on a graded card keeps the MP it showed, not its grade row MP": false,
+        "an MP 0 edit on a fixed spell is charged 0, not the spell Mana minimum": false,
+        "un-pinning a card puts back the shipped card's cost fields": false
+      },
+      "reasons": {
+        "an MP 0 edit on a fixed spell is charged 0, not the spell Mana minimum": "Temporarily off (owner, 2026-11-29)",
+        "un-pinning a card puts back the shipped card's cost fields": "Temporarily off (owner, 2026-11-29)",
+        "an SP edit on a graded card keeps the MP it showed, not its grade row MP": "Temporarily off (owner, 2026-11-29)",
+        "a saved SP edit on a formula-priced card validates and is charged as typed": "Temporarily off (owner, 2026-11-29)",
+        "the live copy of a formula-priced card drops the projection's stamped costs": "Temporarily off (owner, 2026-11-29)"
+      }
+    },
+    "tests/studio-x-cost-save.test.mjs": {
+      "category": "general",
+      "$note": "Studio's cost normalizer keeps an X card's X, so a Studio Save writes X back, not 0.",
+      "on": true,
+      "tests": {
+        "normalizing and saving each shipped X card keeps its cost X": true
       }
     },
     "tests/style-lint.test.mjs": {
