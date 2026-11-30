@@ -146,7 +146,8 @@
         "message": "{name} does not need the stage job"
       },
       {
-        "pattern": "if: \\$\\{\\{ needs\\.stage\\.outputs\\.functional == 'true' \\}\\}",
+        "$note": "MECHANIC_TESTS gates the simulation job while mechanic tests are off (tests/README.md).",
+        "pattern": "if: \\$\\{\\{ needs\\.stage\\.outputs\\.functional == 'true'(?: && vars\\.MECHANIC_TESTS == 'on')? \\}\\}",
         "message": "{name} is not gated on needs.stage.outputs.functional"
       }
     ],

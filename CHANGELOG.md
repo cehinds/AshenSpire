@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
+- **Mechanic rule tests are off for now** ([#3167](https://github.com/cehinds/AshenSpire/pull/3167), `0.7.5.373`). Tests that pinned combat, card and reward rules are switched off until they are rebuilt around Score Studio config. Play is unchanged.
 - **Sturdier tooling tests** ([#3181](https://github.com/cehinds/AshenSpire/pull/3181), `0.7.5.373`). Three tooling tests now read their checks from JSON tables and no longer pin armour numbers. Nothing in the game changes.
 - **Sturdier screen tests** ([#3180](https://github.com/cehinds/AshenSpire/pull/3180), `0.7.5.373`). Three screen tests now read their checks from JSON tables. Nothing in the game changes.
 - **Tidier stylesheets** ([#3168](https://github.com/cehinds/AshenSpire/pull/3168), `0.7.5.373`). Two stylesheets now list one style rule per line. Nothing looks different.
