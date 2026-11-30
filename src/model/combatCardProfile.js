@@ -291,7 +291,6 @@ export function traitLine(traitValues = null) {
   return parts.length ? `${parts.join('. ')}.` : '';
 }
 
-/** Registry labels and blurbs stay shared across card chips and enemy intents. */
 /** The tag ids a resolved combat profile carries, in the order combatProfileTags lists them. */
 export function CombatProfileTagIds(profile)
 {
@@ -308,6 +307,7 @@ export function CombatProfileTagIds(profile)
   ].filter(Boolean);
 }
 
+/** Registry labels and blurbs stay shared across card chips and enemy intents. */
 export function combatProfileTags(carrier = {}, registries = null) {
   carrier ??= {};
   const profile = carrier.camp ? carrier : combatProfileFor(carrier);
