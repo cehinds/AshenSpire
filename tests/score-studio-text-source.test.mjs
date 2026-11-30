@@ -49,3 +49,11 @@ test('the uiStrings source reads the prefixed row, fills tokens and falls back t
     assert.equal(StudioText(tokenKey, tokens, settings), FillTemplate(tokenTemplate, tokens));
     assert.equal(StudioText(missingKey, {}, settings), missingKey);
 });
+
+test('a key with no uiStrings row keeps its studioText word, and so does an unknown source', () =>
+{
+    const { settings, unknownSource, key } = FIXTURE.fallback;
+    assert.equal(UiFormTemplate(`${settings.uiStringsPrefix}${key}`, settings.uiStringsForm), '');
+    assert.equal(StudioText(key, {}, settings), studioLeaf(key));
+    assert.equal(StudioText(key, {}, unknownSource), studioLeaf(key));
+});

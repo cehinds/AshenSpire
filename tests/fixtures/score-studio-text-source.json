@@ -22,5 +22,18 @@
       "seed": "ash"
     },
     "missingKey": "save.noSuchRow"
+  },
+  "fallback": {
+    "settings": {
+      "source": "uiStrings",
+      "uiStringsPrefix": "studio.",
+      "uiStringsForm": "short"
+    },
+    "unknownSource": {
+      "source": "noSuchSource",
+      "uiStringsPrefix": "studio.",
+      "uiStringsForm": "short"
+    },
+    "key": "menus.tabs.content"
   }
 }

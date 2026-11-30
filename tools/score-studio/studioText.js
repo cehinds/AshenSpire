@@ -41,11 +41,12 @@ function studioTextTemplate(key)
         : null;
 }
 
-// A template from the uiStrings row named by the configured prefix and key, or null.
+// The uiStrings row named by the prefix and key; a key with no row keeps its studioText word,
+// so switching the source never leaves a label showing its raw key.
 function uiStringsTemplate(key, settings)
 {
     const id = `${settings.uiStringsPrefix}${key}`;
-    return UiFormTemplate(id, settings.uiStringsForm) || null;
+    return UiFormTemplate(id, settings.uiStringsForm) || studioTextTemplate(key);
 }
 
 // The text sources studioSettings.json may name in text.source.
@@ -109,7 +110,8 @@ export function StudioText(
     settings = studioSettings.text,
 )
 {
-    const readTemplate = TEMPLATE_READERS[settings.source];
+    // An unknown source reads like the default one rather than breaking every label.
+    const readTemplate = TEMPLATE_READERS[settings.source] ?? studioTextTemplate;
     const template = readTemplate(key, settings) ?? key;
     return FillTemplate(template, tokens);
 }
