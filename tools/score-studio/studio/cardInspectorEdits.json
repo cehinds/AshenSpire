@@ -19,6 +19,104 @@
     "mana": "edit-mp",
     "hpCost": "edit-loseHp"
   },
+  "featureFieldIds": {
+    "$note": "The card inspector's feature fields and buttons, read by studio/cardFeatureEdits.js; the Add feature list's id is shared, in config/dom.json.",
+    "addButton": "btn-add-feature",
+    "addSearch": "add-feature-search",
+    "quickChips": "quick-add-chips",
+    "featureList": "active-features-list",
+    "overrideEnabled": "edit-override-enabled",
+    "overrideRank": "edit-override-rank",
+    "overrideCp": "edit-override-cp",
+    "sendSandbox": "btn-send-sandbox"
+  },
+  "featureBindings": {
+    "$note": "Wired in order by studio/cardFeatureEdits.js: addFeature, then the feature rows' info buttons, then featureRows. An idKey is field.<featureFieldIds key> or shared.<config/dom.json id>.",
+    "addFeature": [
+      {
+        "idKey": "field.addButton",
+        "event": "click",
+        "action": "addSelected"
+      },
+      {
+        "idKey": "shared.addFeatureSelect",
+        "event": "change",
+        "action": "describe"
+      },
+      {
+        "idKey": "shared.addFeatureSelect",
+        "event": "input",
+        "action": "describe"
+      },
+      {
+        "idKey": "shared.addFeatureSelect",
+        "event": "keydown",
+        "action": "selectKeyDown"
+      },
+      {
+        "idKey": "field.addSearch",
+        "event": "input",
+        "action": "searchInput"
+      },
+      {
+        "idKey": "field.addSearch",
+        "event": "keydown",
+        "action": "searchKeyDown"
+      },
+      {
+        "idKey": "field.addButton",
+        "event": "click",
+        "action": "describe"
+      },
+      {
+        "idKey": "field.quickChips",
+        "event": "click",
+        "action": "quickAdd"
+      }
+    ],
+    "featureRows": [
+      {
+        "idKey": "field.featureList",
+        "event": "click",
+        "action": "removeFeature"
+      },
+      {
+        "idKey": "field.featureList",
+        "event": "focusin",
+        "action": "endFeatureBurst"
+      },
+      {
+        "idKey": "field.featureList",
+        "event": "input",
+        "action": "typeFeatureNumber"
+      },
+      {
+        "idKey": "field.featureList",
+        "event": "change",
+        "action": "changeFeature"
+      },
+      {
+        "idKey": "field.overrideEnabled",
+        "event": "change",
+        "action": "applyOverride"
+      },
+      {
+        "idKey": "field.overrideRank",
+        "event": "change",
+        "action": "applyOverride"
+      },
+      {
+        "idKey": "field.overrideCp",
+        "event": "change",
+        "action": "applyOverride"
+      },
+      {
+        "idKey": "field.sendSandbox",
+        "event": "click",
+        "action": "sendToSandbox"
+      }
+    ]
+  },
   "inspectorBindings": [
     {
       "idKey": "name",
