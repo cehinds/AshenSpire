@@ -1,0 +1,87 @@
+{
+  "$note": "Cases for tests/content-editor-sections.browser.mjs: each opens one Game content section, edits one value and saves it into a temp copy of the files.",
+  "studioPath": "tools/score-studio/",
+  "tempPrefix": "content-editor-sections-",
+  "copyPaths": [
+    "content/source",
+    "games/ashenspire",
+    "engine/modules/characters/defaults.json",
+    "tests/registry.json",
+    "tools/score-studio/studio/config"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "timeoutMs": 120000,
+  "selectors": {
+    "contentTab": ".studio-tab[data-tab=\"content\"]",
+    "editor": ".content-editor",
+    "search": ".ce-search",
+    "entry": ".ce-entry",
+    "entryName": ".ce-entry-name",
+    "form": ".ce-form",
+    "field": ".ce-field",
+    "label": ".ce-label",
+    "control": ".ce-control",
+    "save": ".ce-toolbar button",
+    "hasProblem": ".has-problem"
+  },
+  "cases": [
+    {
+      "section": "statuses",
+      "search": "Retreat",
+      "entry": "Retreat",
+      "field": "Name",
+      "value": "Held Back",
+      "file": "content/source/statuses.json",
+      "written": "\"name\": \"Held Back\""
+    },
+    {
+      "section": "keywords",
+      "search": "Innate",
+      "entry": "Innate",
+      "field": "Tooltip",
+      "value": "Starts each fight in your hand.",
+      "file": "content/source/keywords.json",
+      "written": "\"tooltip\": \"Starts each fight in your hand.\""
+    },
+    {
+      "section": "studioSettings",
+      "search": "Timing",
+      "entry": "Timing",
+      "field": "Toast time (ms)",
+      "value": 2900,
+      "file": "tools/score-studio/studio/config/studioSettings.json",
+      "written": "\"toastVisibleMs\": 2900",
+      "hint": "How long a toast stays up, in milliseconds (studio/toast.js)."
+    },
+    {
+      "section": "studioSettings",
+      "search": "Item override",
+      "entry": "Item override",
+      "field": "Lowest rank",
+      "value": 1,
+      "file": "tools/score-studio/studio/config/studioSettings.json",
+      "written": "\"min\": 1"
+    },
+    {
+      "section": "wording",
+      "search": "title.save.eyebrow",
+      "entry": "save.eyebrow",
+      "field": "Short",
+      "value": "Your ascent",
+      "file": "content/source/uiStrings.csv",
+      "written": "title.save.eyebrow,,Your ascent,"
+    }
+  ],
+  "selects": [
+    {
+      "section": "statuses",
+      "search": "precision",
+      "entry": "precision",
+      "field": "Feature",
+      "shown": "precision"
+    }
+  ]
+}
