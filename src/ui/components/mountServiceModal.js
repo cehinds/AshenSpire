@@ -119,7 +119,7 @@ export function mountMountServiceModal(host, initialModel, {
   });
 
   const costPairHtml = (selected) => `<span class="smith-cost-pair">
-      <em>REQ</em><i aria-hidden="true">/</i><em>AVAIL</em>
+      <em>${t('smith.cost.required')}</em><i aria-hidden="true">/</i><em>${t('smith.cost.available')}</em>
       <strong class="smith-cost-required">${selected.cost}</strong><i aria-hidden="true">/</i><strong class="smith-cost-available">${selected.stones}</strong>
     </span>`;
   const economyHtml = (selected) => `<span class="smith-economy-values"><span class="smith-stone-icon" aria-hidden="true">${engravedIconHtml('weight') || 'Stone'}</span><b>${t('smith.cost.label')}</b>${costPairHtml(selected)}</span>`;
