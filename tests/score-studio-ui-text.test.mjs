@@ -1,5 +1,5 @@
-// Score Studio's own words live in tools/score-studio/studioText/*.json: every key the page or
-// the code names must resolve, every group says what it holds, and the page filler fills them.
+// Score Studio's own words live in tools/score-studio/studioText/*.json.
+// Every key the page or code names resolves, every group has a $note, and the page filler works.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -8,10 +8,23 @@ import { fileURLToPath } from 'node:url';
 import { ApplyStudioText, StudioText, StudioTextAreas } from '../tools/score-studio/studioText.js';
 import { LookUpPath } from '../src/model/valuePath.js';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const STUDIO_DIR = join(ROOT, 'tools/score-studio');
-const STUDIO_PAGE = join(STUDIO_DIR, 'index.html');
-const UI_TABLE_DIR = join(STUDIO_DIR, 'studio');
+const PARENT_DIR = '..';
+const STUDIO_DIR_NAME = 'tools/score-studio';
+const STUDIO_PAGE_NAME = 'index.html';
+const UI_TABLE_DIR_NAME = 'studio';
+const TEXT_ENCODING = 'utf8';
+const STRING_TYPE = 'string';
+const OBJECT_TYPE = 'object';
+const KEY_CAPTURE_GROUP = 1;
+const NO_CHILDREN = 0;
+const ONE_CHILD = 1;
+const SELECTOR_TEXT = '[data-text]';
+const SELECTOR_TEXT_END = '[data-text-end]';
+const SELECTOR_TEXT_TITLE = '[data-text-title]';
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), PARENT_DIR);
+const STUDIO_DIR = join(ROOT, STUDIO_DIR_NAME);
+const STUDIO_PAGE = join(STUDIO_DIR, STUDIO_PAGE_NAME);
+const UI_TABLE_DIR = join(STUDIO_DIR, UI_TABLE_DIR_NAME);
 const UI_TABLE_EXTENSION = '.json';
 const TEXT_KEY_FIELD = /Key$/;
 const SKIPPED_DIRECTORIES = Object.freeze(
@@ -51,7 +64,7 @@ function studioScripts(directory)
 
 function keysIn(text, pattern)
 {
-    return [...text.matchAll(pattern)].map((match) => match[1]);
+    return [...text.matchAll(pattern)].map((match) => match[KEY_CAPTURE_GROUP]);
 }
 
 // Every string a UI table holds under a field named ...Key, at any depth.
@@ -61,13 +74,13 @@ function tableTextKeys(value)
     {
         return value.flatMap(tableTextKeys);
     }
-    if (!value || typeof value !== 'object')
+    if (!value || typeof value !== OBJECT_TYPE)
     {
         return EMPTY_TABLE_KEYS;
     }
     return Object.entries(value).flatMap(([field, fieldValue]) =>
     {
-        return TEXT_KEY_FIELD.test(field) && typeof fieldValue === 'string'
+        return TEXT_KEY_FIELD.test(field) && typeof fieldValue === STRING_TYPE
             ? [fieldValue]
             : tableTextKeys(fieldValue);
     });
@@ -83,19 +96,20 @@ function uiTablePaths()
 function assertKeyResolves(key, where)
 {
     const { found, value } = LookUpPath(StudioTextAreas(), key);
-    assert.ok(found && typeof value === 'string', `${where} names Studio text "${key}"`);
+    const resolvesToText = found && typeof value === STRING_TYPE;
+    assert.ok(resolvesToText, `${where} names Studio text "${key}"`);
 }
 
 function assertGroupsNoted(group, path)
 {
     assert.equal(
         typeof group[NOTE_KEY],
-        'string',
+        STRING_TYPE,
         `${path} has a $note`,
     );
     for (const [name, value] of Object.entries(group))
     {
-        if (value && typeof value === 'object')
+        if (value && typeof value === OBJECT_TYPE)
         {
             assertGroupsNoted(value, `${path}.${name}`);
         }
@@ -103,7 +117,7 @@ function assertGroupsNoted(group, path)
 }
 
 // A page element with just what ApplyStudioText touches.
-function fakeElement(dataset, childElementCount = 0)
+function fakeElement(dataset, childElementCount = NO_CHILDREN)
 {
     return {
         dataset,
@@ -135,10 +149,10 @@ function fakeRoot(bySelector)
 
 test('every Studio text key in index.html resolves to a string', () =>
 {
-    const page = readFileSync(STUDIO_PAGE, 'utf8');
+    const page = readFileSync(STUDIO_PAGE, TEXT_ENCODING);
     for (const key of keysIn(page, PAGE_KEY_PATTERN))
     {
-        assertKeyResolves(key, 'index.html');
+        assertKeyResolves(key, STUDIO_PAGE_NAME);
     }
 });
 
@@ -146,7 +160,8 @@ test('every StudioText key in the Studio code resolves to a string', () =>
 {
     for (const path of studioScripts(STUDIO_DIR))
     {
-        for (const key of keysIn(readFileSync(path, 'utf8'), CODE_KEY_PATTERN))
+        const script = readFileSync(path, TEXT_ENCODING);
+        for (const key of keysIn(script, CODE_KEY_PATTERN))
         {
             assertKeyResolves(key, path);
         }
@@ -157,7 +172,7 @@ test('every text key in the Studio UI tables resolves to a string', () =>
 {
     for (const path of uiTablePaths())
     {
-        const table = JSON.parse(readFileSync(path, 'utf8'));
+        const table = JSON.parse(readFileSync(path, TEXT_ENCODING));
         for (const key of tableTextKeys(table))
         {
             assertKeyResolves(key, path);
@@ -175,24 +190,25 @@ test('every Studio text area and group carries a $note', () =>
 
 test('StudioText fills tokens and returns a missing key as written', () =>
 {
-    assert.equal(StudioText(FillCase.key), LookUpPath(StudioTextAreas(), FillCase.key).value);
+    const stored = LookUpPath(StudioTextAreas(), FillCase.key);
+    assert.equal(StudioText(FillCase.key), stored.value);
     assert.equal(StudioText(FillCase.missingKey), FillCase.missingKey);
 });
 
 test('ApplyStudioText fills text, leading text, trailing text and attributes', () =>
 {
     const whole = fakeElement({ text: FillCase.key });
-    const leading = fakeElement({ text: FillCase.key }, 1);
-    const trailing = fakeElement({ textEnd: FillCase.key }, 1);
+    const leading = fakeElement({ text: FillCase.key }, ONE_CHILD);
+    const trailing = fakeElement({ textEnd: FillCase.key }, ONE_CHILD);
     const titled = fakeElement({ textTitle: FillCase.key });
     ApplyStudioText(fakeRoot(
         {
-            '[data-text]': [
+            [SELECTOR_TEXT]: [
                 whole,
                 leading,
             ],
-            '[data-text-end]': [trailing],
-            '[data-text-title]': [titled],
+            [SELECTOR_TEXT_END]: [trailing],
+            [SELECTOR_TEXT_TITLE]: [titled],
         },
     ));
     const expected = StudioText(FillCase.key);
