@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Tidier modifier and class-buff files** ([#3190](https://github.com/cehinds/AshenSpire/pull/3190), `0.7.5.353`). Their test data, Studio checks and wording now live in their own JSON files, and most of their fine-grained tests are off for now. Play is unchanged.
+- **Studio art, inspector and scoring words, merge train** ([#3189](https://github.com/cehinds/AshenSpire/pull/3189), `0.7.5.355`). Lands #3174, #3177 and #3183 together.
+- **Tidier modifier and class-buff files** ([#3190](https://github.com/cehinds/AshenSpire/pull/3190), `0.7.5.355`). Their test data, Studio checks and wording now live in their own JSON files, and most of their fine-grained tests are off for now. Play is unchanged.
 - **Hand rules, class level bonus and stamina orb are editable in Score Studio** ([#3194](https://github.com/cehinds/AshenSpire/pull/3194), `0.7.5.353`). The hand Settings defaults, the level 3 class attribute bonus and the stamina orb layout now live in JSON with their own Score Studio sections. Play is unchanged.
 - **Studio shows what a fight charges** ([#3160](https://github.com/cehinds/AshenSpire/pull/3160), `0.7.5.353`). Score Studio's card editor shows the SP and MP a fight charges, and no longer reprices cards the cost formula prices.
 - **Generic checker templates** ([#3170](https://github.com/cehinds/AshenSpire/pull/3170), `0.7.5.351`). Data-driven tests gain five checker templates and a probe registry; the generated-files check runs through a template, proved identical by a parity test.
@@ -42,7 +43,6 @@ A receipt here names the pull request that landed a change; inventing one to fit
 - **Score Studio controls wired from JSON** ([#3191](https://github.com/cehinds/AshenSpire/pull/3191), `0.7.5.349`). Score Studio's buttons and fields are wired from each part's JSON table through one shared helper, so they can be changed without code. Nothing looks or works differently.
 - **Combat rules, recovery and HUD bars are editable in Score Studio** ([#3175](https://github.com/cehinds/AshenSpire/pull/3175), `0.7.5.347`). Damage types, magic schools, armour and resistance caps, recovery after fights and at rests, and the HUD bars now live in JSON with their own Score Studio sections. Play is unchanged.
 - **A checklist of what JS still decides** ([#3164](https://github.com/cehinds/AshenSpire/pull/3164), `0.7.5.347`). A tracked list of every game rule, number and text still written in code, by family, with what each becomes in JSON and Score Studio. Nothing in the game changes.
-- **Studio art, inspector and scoring words, merge train** ([#3189](https://github.com/cehinds/AshenSpire/pull/3189), `0.7.5.345`). Lands #3174, #3177 and #3183 together.
 - **Damage over time follows its rules** ([#3169](https://github.com/cehinds/AshenSpire/pull/3169), `0.7.5.345`). Burn, Venom, Crimson Blight, Necrotic Blight and Regen now do what their rules in Score Studio say. Play is unchanged.
 - **Feature rules can run the game** ([#3165](https://github.com/cehinds/AshenSpire/pull/3165), `0.7.5.345`). A feature's rule steps can now set what its status does in a fight, family by family. Every family is still off, so nothing plays differently.
 - **Old save samples in their own files** ([#3176](https://github.com/cehinds/AshenSpire/pull/3176), `0.7.5.343`). The test saves for each save version now sit in their own readable files, read through one helper, with a check that every byte is unchanged. Nothing changes in play.
