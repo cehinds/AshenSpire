@@ -40,5 +40,10 @@
       "set": "cardsTab.basics.costRuleSet"
     },
     "shown": "cardsTab.basics.costRuleShown"
-  }
+  },
+  "fixedByTypes": [
+    "curse",
+    "status"
+  ],
+  "$note_fixedByTypes": "Card types the game never prices by the formula (actionCosts.js FIXED_TYPES), so the Price control is disabled for them."
 }

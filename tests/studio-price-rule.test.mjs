@@ -13,6 +13,7 @@ import {
     ChargedCostReader,
     CostRule,
     CostRuleOf,
+    IsPriceFixed,
     NormalizeStudioCosts,
 } from '../tools/score-studio/studio/chargedCosts.js';
 import { studioCardOverrides } from '../tools/score-studio/studio/studioCore.js';
@@ -65,6 +66,17 @@ test('Set then Formula on a shipped formula-priced card gives the shipped card b
     assert.equal(CostRuleOf(card), CostRule.set);
     ApplyCostRule(card, CostRule.formula, shown, shipped);
     assert.deepEqual(card, shipped);
+});
+
+test('a curse or status card has its price fixed by its kind', () =>
+{
+    for (const type of ['curse', 'status'])
+    {
+        const card = { type, cost: 1 };
+        assert.ok(IsPriceFixed(card), type);
+        ApplyCostRule(card, CostRule.set, { stamina: 3, mana: 0 });
+        assert.deepEqual(card, { type, cost: 1 }, 'the card is left alone');
+    }
 });
 
 test('every core card: the price Studio shows is the price the game charges', () =>

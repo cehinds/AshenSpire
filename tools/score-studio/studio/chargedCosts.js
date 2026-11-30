@@ -120,10 +120,16 @@ export function CostRuleOf(definition)
         : CostRule.set;
 }
 
+/** True when the card's price is fixed by its kind or X cost, so Price cannot change. */
+export function IsPriceFixed(definition)
+{
+    return IsXCostCard(definition) || pricingConfig.fixedByTypes.includes(definition?.type);
+}
+
 /** The Studio text key of the Price hover: how the card's price was worked out. */
 export function CostRuleTipKey(definition)
 {
-    if (IsXCostCard(definition))
+    if (IsPriceFixed(definition))
     {
         return pricingConfig.costRuleText.tips.x;
     }
@@ -139,7 +145,7 @@ export function CostRuleLabels(definition, costs)
         const label = StudioText(pricingConfig.costRuleText.texts[name]);
         return [
             rule,
-            rule === chosen && !IsXCostCard(definition)
+            rule === chosen && !IsPriceFixed(definition)
                 ? StudioText(pricingConfig.costRuleText.shown, {
                     rule: label,
                     ...costs,
@@ -194,7 +200,7 @@ export function ApplyCostRule(
     shipped = null,
 )
 {
-    if (IsXCostCard(definition) || rule === CostRuleOf(definition))
+    if (IsPriceFixed(definition) || rule === CostRuleOf(definition))
     {
         return;
     }

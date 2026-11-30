@@ -25,6 +25,7 @@ import {
     CostRuleOf,
     CostRuleOutputId,
     CostRuleTipKey,
+    IsPriceFixed,
     IsXCostCard,
 } from './chargedCosts.js';
 import { RenderCardWithLayers } from './cardFace.js';
@@ -235,7 +236,7 @@ function renderCostRule(def)
 {
     const rule = byId(InspectorId.costRule);
     rule.value = CostRuleOf(def);
-    rule.disabled = IsXCostCard(def);
+    rule.disabled = IsPriceFixed(def);
     const costs = shownCosts(def);
     rule.title = StudioText(CostRuleTipKey(def), costs);
     const labels = CostRuleLabels(def, costs);
