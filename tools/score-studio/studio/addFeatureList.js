@@ -6,8 +6,9 @@ import {
     FeatureTitleText,
     FeatureValueInfo,
 } from './featureText.js';
+import { DomIds } from './kit/studioConfig.js';
 
-const ADD_FEATURE_SELECT_ID = 'add-feature-select';
+const ADD_FEATURE_SELECT_ID = DomIds.addFeatureSelect;
 const ADD_FEATURE_SEARCH_ID = 'add-feature-search';
 const ADD_FEATURE_PROMPT = '+ Add Feature...';
 const NO_MATCH_TEXT = 'No match';
