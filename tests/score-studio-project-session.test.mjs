@@ -1,0 +1,144 @@
+// The project session with fake page parts: unsaved checks, the switch handoff and Save.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+    CreateMemoryBackend,
+} from '../tools/score-studio/projects/projectBackends.js';
+import { ProjectStore } from '../tools/score-studio/projects/projectStore.js';
+import {
+    ProjectSession,
+    SwitchChoice,
+} from '../tools/score-studio/projects/projectSession.js';
+import { DefaultProjectId } from '../tools/score-studio/projects/projectFormat.js';
+
+const fixture = JSON.parse(
+    readFileSync(new URL('./fixtures/score-studio-projects.json', import.meta.url), 'utf8'),
+);
+const draftKey = 'draft';
+const contextKey = 'context';
+
+function fakeStorage()
+{
+    const map = new Map();
+    return {
+        getItem: (key) => map.get(key) ?? null,
+        setItem: (key, value) => map.set(key, String(value)),
+        removeItem: (key) => map.delete(key),
+        has: (key) => map.has(key),
+    };
+}
+
+function makeSession(overrides = {})
+{
+    const calls = {
+        reloads: 0,
+        toasts: [],
+        savedGame: 0,
+    };
+    const page = { snapshot: fixture.snapshot };
+    const storage = fakeStorage();
+    const deps = {
+        store: new ProjectStore({ backend: CreateMemoryBackend() }),
+        storage,
+        keys: {
+            draft: draftKey,
+            workingContext: contextKey,
+            scope: '',
+        },
+        snapshot: () => page.snapshot,
+        workingContext: () => null,
+        isStudioDirty: () => false,
+        saveGame: async () =>
+        {
+            calls.savedGame += 1;
+            return { result: 'saved' };
+        },
+        discardPendingDraft: () => {},
+        revision: () => 'rev',
+        emptySnapshot: () => ({
+            ...fixture.snapshot,
+            customCards: [],
+        }),
+        confirmSwitch: async () => SwitchChoice.Cancel,
+        toast: (text) => calls.toasts.push(text),
+        reload: () => { calls.reloads += 1; },
+        download: () => {},
+        now: () => '2026-11-30T12:00:00.000Z',
+        ...overrides,
+    };
+    return {
+        session: new ProjectSession(deps),
+        calls,
+        page,
+        storage,
+    };
+}
+
+test('the default project is the game: clean until the studio is dirty', async () =>
+{
+    let dirty = false;
+    const { session } = makeSession({ isStudioDirty: () => dirty });
+    await session.Init();
+    assert.equal(session.Id, DefaultProjectId);
+    assert.equal(session.HasUnsaved(), false);
+    dirty = true;
+    assert.equal(session.HasUnsaved(), true);
+});
+
+test('a switch with nothing unsaved writes the draft and reloads; New stores the project', async () =>
+{
+    const { session, calls, storage } = makeSession();
+    await session.Init();
+    const switched = await session.CreateProject({
+        name: 'Beta',
+        template: 'empty',
+    });
+    assert.equal(switched, true);
+    assert.equal(calls.reloads, 1);
+    assert.equal(JSON.parse(storage.getItem(draftKey)).studioSaveRevision, 'rev');
+    assert.equal(storage.getItem('ashenspire:scoreStudioProject:v1'), 'beta');
+});
+
+test('unsaved changes ask first: Cancel stays, Discard switches, Save stores then switches', async () =>
+{
+    const answers = [
+        SwitchChoice.Cancel,
+        SwitchChoice.Discard,
+        SwitchChoice.Save,
+    ];
+    const { session, calls, page } = makeSession({
+        isStudioDirty: () => true,
+        confirmSwitch: async () => answers.shift(),
+    });
+    await session.Init();
+    assert.equal(await session.CreateProject({ name: 'One' }), false);
+    assert.equal(calls.reloads, 0);
+    assert.equal(await session.CreateProject({ name: 'Two' }), true);
+    assert.equal(calls.savedGame, 0);
+    page.snapshot = fixture.snapshot;
+    assert.equal(await session.CreateProject({ name: 'Three' }), true);
+    assert.equal(calls.savedGame, 1);
+    const stored = await session.List();
+    const names = stored.map((summary) => summary.name);
+    assert.ok(names.includes('Two') && names.includes('Three'));
+    assert.equal(names.includes('One'), false);
+});
+
+test('Save in a project other than the default never writes the game files', async () =>
+{
+    const first = makeSession();
+    await first.session.Init();
+    await first.session.CreateProject({ name: 'Gamma' });
+    const reopened = makeSession({
+        store: first.session.store,
+        storage: first.storage,
+    });
+    await reopened.session.Init();
+    assert.equal(reopened.session.Id, 'gamma');
+    const outcome = await reopened.session.Save();
+    assert.equal(outcome.result, 'saved');
+    assert.equal(reopened.calls.savedGame, 0);
+    await reopened.session.ExportToGame();
+    assert.equal(reopened.calls.savedGame, 1);
+});

@@ -1,0 +1,153 @@
+// Starts the Studio's projects at boot: picks where they are kept, opens the project the last
+// visit left open, and gives the menus and the title-bar label their handles on StudioUi.
+import draftConfig from '../studio/draft.json' with { type: 'json' };
+import {
+    DRAFT_STORAGE_KEY,
+    DraftSnapshot,
+} from '../studio/draft.js';
+import {
+    EditedItems,
+    WeightChangeCount,
+} from '../studio/history.js';
+import { PendingWeightCount } from '../studio/weightStaging.js';
+import { SaveGameFiles } from '../studio/menuBuilder.js';
+import {
+    state,
+    StudioUi,
+} from '../studio/studioState.js';
+import { Clone } from '../studio/studioCore.js';
+import { Toast } from '../studio/toast.js';
+import { isLocalServer } from '../studio/studioEnv.js';
+import { FetchStudioJson } from '../studioSaveUi.js';
+import { downloadJsonFile } from '../studioToolsModal.js';
+import {
+    ReadWorkingContext,
+    WorkingContextKey,
+} from '../workingContext.js';
+import {
+    CreateFileBackend,
+    CreateIndexedDbBackend,
+    CreateMemoryBackend,
+} from './projectBackends.js';
+import { ProjectStore } from './projectStore.js';
+import { ProjectSession } from './projectSession.js';
+import { ProjectUi } from './projectUi.js';
+import { StudioText } from '../studioText.js';
+
+function isoNow()
+{
+    return new Date().toISOString();
+}
+
+// A new empty project: the game's scoring and art, no cards, no decks, no templates.
+function emptySnapshot()
+{
+    return {
+        savedAt: isoNow(),
+        scoring: Clone(state.repoScoring),
+        artLayers: Clone(state.repoArtLayers),
+        itemArtLayers: Clone(state.repoItemArtLayers),
+        customCards: [],
+        editedItems: [],
+        removedCardIds: [...state.coreCardIds],
+        customClasses: [],
+        customDecks: [],
+        templates: [],
+    };
+}
+
+// The page is about to reload into another project: nothing may write over what was just stored.
+function freezeStorage()
+{
+    clearTimeout(StudioUi.draftTimer);
+    StudioUi.draftPending = false;
+    StudioUi.workingContextReady = false;
+    state.autosave = false;
+}
+
+async function chooseBackend()
+{
+    const fileBackend = isLocalServer
+        ? await CreateFileBackend(FetchStudioJson)
+        : null;
+    if (fileBackend)
+    {
+        return fileBackend;
+    }
+    return globalThis.indexedDB
+        ? CreateIndexedDbBackend()
+        : CreateMemoryBackend();
+}
+
+// Unsaved against the game and the saved files: the same edits the draft pill counts,
+// without the decks the game ships, so a clean Studio reads clean online and on a server.
+function isStudioDirty()
+{
+    const changedParts = [
+        StudioUi.studioSaveUi?.hasChangedFiles(),
+        WeightChangeCount() > 0,
+        PendingWeightCount() > 0,
+        EditedItems().length > 0,
+        state.customClasses.length > 0,
+    ];
+    return changedParts.some(Boolean);
+}
+
+function createSession(backend)
+{
+    const scope = DRAFT_STORAGE_KEY.slice(draftConfig.storageName.length);
+    return new ProjectSession({
+        store: new ProjectStore({ backend }),
+        storage: localStorage,
+        keys: {
+            draft: DRAFT_STORAGE_KEY,
+            workingContext: WorkingContextKey,
+            scope,
+        },
+        snapshot: DraftSnapshot,
+        workingContext: () => ReadWorkingContext(localStorage),
+        isStudioDirty,
+        saveGame: SaveGameFiles,
+        discardPendingDraft: freezeStorage,
+        revision: () => StudioUi.studioSaveUi?.revision() ?? null,
+        emptySnapshot,
+        confirmSwitch: (name) => StudioUi.projectUi.ConfirmSwitch(name),
+        toast: Toast,
+        reload: () => location.reload(),
+        download: downloadJsonFile,
+        now: isoNow,
+    });
+}
+
+// Storage that cannot open (a private window, blocked data) leaves the projects in memory.
+async function openSession()
+{
+    const session = createSession(await chooseBackend());
+    try
+    {
+        await session.Init();
+        return session;
+    }
+    catch (error)
+    {
+        Toast(StudioText(
+            'projects.toast.storageFailed',
+            { message: error.message },
+        ));
+        const fallback = createSession(CreateMemoryBackend());
+        await fallback.Init();
+        return fallback;
+    }
+}
+
+/** Opens the last project and wires File > New project, Load project and Export project. */
+export async function InitProjects()
+{
+    const session = await openSession();
+    StudioUi.projectSession = session;
+    StudioUi.projectUi = new ProjectUi({
+        session,
+        toast: Toast,
+    });
+    StudioUi.projectUi.paintNow();
+}

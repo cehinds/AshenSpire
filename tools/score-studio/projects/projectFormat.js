@@ -21,6 +21,7 @@ export const ProjectEndpoint = formatTable.endpoint;
 export const ProjectIdQueryKey = formatTable.idQueryKey;
 export const ProjectDirectory = formatTable.directory;
 export const ProjectFileExtension = formatTable.fileExtension;
+export const ProjectsLabel = formatTable.projectsLabel;
 export const ProjectMaxBytes = formatTable.maxBytes;
 
 function isRecord(value)

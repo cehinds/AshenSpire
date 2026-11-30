@@ -29,6 +29,8 @@
     "switchedName": "ashenspire:scoreStudioProjectSwitched:v1",
     "databaseName": "ashenspire-score-studio-projects",
     "databaseVersion": 1,
-    "tableName": "projects"
-  }
+    "tableName": "projects",
+    "switchedValue": "1"
+  },
+  "projectsLabel": "Studio projects"
 }
