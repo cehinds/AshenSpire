@@ -1,5 +1,6 @@
 import { RetreatRulesActive } from './fixCoreMechanics.js';
 import { ProjectRetreatRuleFace } from './retreatRuleFaces.js';
+import { GateBlockBreakFace } from './blockBreakFace.js';
 import { applyBaseManaPolicy } from './cardManaPolicy.js';
 import { cardRank, primaryEffectIndex, rankBonus, rankedEffects } from './cardRank.js';
 export { cardRank, primaryEffectIndex, rankBonus };
@@ -439,7 +440,18 @@ export function createRegistries(contentBundle) {
   // resolution authority moved to the framework (src/framework/termOverlay.js).
   registries.frameworkTerms = createEntityTermOverlay(bundle);
 
-  if (contentBundle.legacyProgression) registries.legacyProgressionSource = createRegistries({...contentBundle,...contentBundle.legacyProgression,legacyProgression:undefined,balance:{...contentBundle.balance,...contentBundle.legacyProgression.balance,progression:undefined}});
+  if (contentBundle.legacyProgression) registries.legacyProgressionSource = createRegistries({
+    ...contentBundle,
+    ...contentBundle.legacyProgression,
+    legacyProgression: undefined,
+    balance: {
+      ...contentBundle.balance,
+      ...contentBundle.legacyProgression.balance,
+      progression: undefined
+    },
+    // The run's own equipment deals legacy cards too, so a staff package can make one magical.
+    dealingEquipment: [contentBundle.equipment]
+  });
   return Object.freeze(registries);
 }
 
@@ -663,7 +675,9 @@ function gradedBase(legacyBase, abilityRank, stable, chargeRules)
 }
 
 export function resolveCard(registries, instanceOrRef, breakMeterVersion = instanceOrRef.breakMeterVersion ?? registries.breakMeterVersion, ruleContext = registries) {
-  return resolveCardAuthored(registries, instanceOrRef, breakMeterVersion, ruleContext);
+  // An upgrade can carry a Block break of its own, so the gate runs on the resolved card.
+  const resolved = resolveCardAuthored(registries, instanceOrRef, breakMeterVersion, ruleContext);
+  return GateBlockBreakFace(resolved, ruleContext);
 }
 
 function resolveCardAuthored(registries, instanceOrRef, breakMeterVersion = instanceOrRef.breakMeterVersion ?? registries.breakMeterVersion, ruleContext = registries) {

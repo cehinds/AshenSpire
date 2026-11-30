@@ -1,0 +1,44 @@
+{
+  "$note": "The inspector's upgrade value rows, read by studio/upgradeRows.js. Each upgrade effect with a finite number in the first of valueFields gets one row; its input runs from valueMin to valueMax, and the row shows the status name for a statusOp effect, the op otherwise.",
+  "listId": "upgrade-features-list",
+  "valueFields": [
+    "amount",
+    "stacks"
+  ],
+  "valueMin": 0,
+  "valueMax": 99,
+  "statusOp": "applyStatus",
+  "inputType": "number",
+  "tags": {
+    "row": "div",
+    "label": "span",
+    "name": "strong",
+    "controls": "div",
+    "input": "input"
+  },
+  "classes": {
+    "row": "feature-row",
+    "label": "feature-label",
+    "controls": "feature-controls"
+  },
+  "attributes": {
+    "type": "type",
+    "min": "min",
+    "max": "max",
+    "value": "value",
+    "title": "title"
+  },
+  "dataset": {
+    "index": "upgIndex",
+    "field": "upgField"
+  },
+  "events": {
+    "burstEnd": "focusin",
+    "live": "input",
+    "commit": "change"
+  },
+  "text": {
+    "label": "cardsTab.upgradeRows.label",
+    "valueTip": "cardsTab.upgradeRows.valueTip"
+  }
+}

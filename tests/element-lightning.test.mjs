@@ -51,18 +51,19 @@ function pinContestDice(combat, ...dice) {
 const SPARK = { cardId: 'core.spark', tags: ['school:lightning', 'rank.cantrip'], rank: 1 };
 const dcOf = (combat, enemy) => shockContestPreview(combat, combat.player, enemy, SPARK).dc;
 
-test('Spark is a Core cantrip: 3 Lightning magic damage (4 upgraded; cantrip damage halved back, owner 2026-11-15), 1 SP, no Mana, lightning tag', () => {
+// Owner ruling 2026-11-28: Spark stores the 1 damage it plays at both grades.
+test('Spark is a Core cantrip: 1 Lightning magic damage at both grades, 1 SP, no Mana, lightning tag', () => {
   const card = reg.cards.get('core.spark');
   assert.ok(card.tags.includes('rank.cantrip') && card.tags.includes('school:lightning'));
   assert.deepEqual([card.staminaCost, card.manaCost, card.damageSchool], [1, 0, 'magic']);
-  assert.equal(card.effects[0].amount, 3);
-  assert.equal(card.upgrade.effects[0].amount, 4);
+  assert.equal(card.effects[0].amount, 1);
+  assert.equal(card.upgrade.effects[0].amount, 1);
   assert.ok(isLightning(card));
 });
 
-test('Spark deals 3 base damage (a cantrip: not doubled; plus the caster\'s attributes, like every Core spell) and its face reads the same as Frost Nip', () => {
+test('Spark deals 1 base damage (a cantrip: not doubled; plus the caster\'s attributes, like every Core spell) and its face reads the same as Frost Nip', () => {
   const play = id => {
-    // Printed 3-damage arithmetic predates the Sceptre type's +1 magic damage; other lightning/material tests keep current gear.
+    // Printed damage arithmetic predates the Sceptre type's +1 magic damage; other lightning/material tests keep current gear.
     const { combat, enemy } = fight({ legacyGear: true });
     const hand = combat.piles.hand[0];
     hand.cardId = id; hand.upgraded = false;
@@ -72,9 +73,9 @@ test('Spark deals 3 base damage (a cantrip: not doubled; plus the caster\'s attr
     return { row, dealt: 500 - enemy.hp };
   };
   const spark = play('core.spark'), nip = play('core.frostNip');
-  assert.equal(spark.row.splitBase, 3, 'printed damage 3');
-  assert.equal(spark.row.damageReceipt.hits[0].sources.find(s => s.id === 'base').amount, 3);
-  assert.equal(spark.row.faceValue, nip.row.faceValue, 'the face matches the other 3-damage cantrip');
+  assert.equal(spark.row.splitBase, 1, 'printed damage 1');
+  assert.equal(spark.row.damageReceipt.hits[0].sources.find(s => s.id === 'base').amount, 1);
+  assert.equal(spark.row.faceValue, nip.row.faceValue, 'the face matches the other 1-damage cantrip');
   assert.equal(spark.dealt, spark.row.faceValue, 'the face is what the hit does');
 });
 

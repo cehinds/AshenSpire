@@ -5,7 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
-import { resolveGameProfile, applyGameProfileToContent, bindGameProfileRegistries } from '../src/model/gameProfile.js';
+import { ReactionCarrierProfile } from './helpers/reaction-carriers.mjs';
+import { applyGameProfileToContent, bindGameProfileRegistries } from '../src/model/gameProfile.js';
 import { createRunState } from '../src/model/state.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
@@ -14,8 +15,19 @@ import { withoutWeaknesses } from './withoutWeaknesses.mjs';
 import { summarizeCardOption } from '../src/ui/models/CardOptionSummaryModel.js';
 import { withoutStanceBenefits } from './legacyStanceRules.mjs';
 
-const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
+const profile = ReactionCarrierProfile();
 const reg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
+// Shipped stances add no Block (card values play 1:1), so the fixture gives Counter its own bonus.
+const COUNTER_BLOCK_MULTIPLIER = 1.25;
+
+function withCounterBlockBonus(combat)
+{
+  const benefits = combat.fixCoreRules.stanceBenefits;
+  const counter = { ...benefits.counter, blockMultiplier: COUNTER_BLOCK_MULTIPLIER };
+  combat.fixCoreRules = { ...combat.fixCoreRules, stanceBenefits: { ...benefits, counter } };
+  return combat;
+}
+
 const META = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
 
 /** The first reaction prompt of a fight where the hand's first card is `cardId`; seeds are searched because the fight is deterministic. */
@@ -23,7 +35,9 @@ function prompt(cardId, { benefits = true } = {}) {
   for (let seed = 1; seed < 120; seed++) {
     const run = createRunState({ registries: reg, classId: 'rogue', seed, profileMeta: META });
     let combat = withoutWeaknesses(createRunCombat({ registries: reg, run, rng: createRng(seed), enemyIds: ['wanderingSoldier'] }));
-    if (!benefits) combat = withoutStanceBenefits(combat);
+    combat = benefits
+      ? withCounterBlockBonus(combat)
+      : withoutStanceBenefits(combat);
     for (let turn = 0; turn < 3 && !combat.pendingReaction && !combat.result; turn++) {
       const card = combat.piles.hand[0]; card.cardId = cardId; card.upgraded = false;
       dispatch(combat, { type: 'endTurn' });
@@ -53,5 +67,5 @@ test('the reaction prompt shows the Block the card gains with its stance bonus, 
     assert.equal(hp - combat.player.hp, option.incomingHp, 'and the HP lost is what the prompt said');
     combat.__gained = gained; combat.__blockBefore = blockBefore;
   }
-  assert.ok(live.__gained > old.__gained, `the Counter stance's +25% is in the Block (${live.__gained} against ${old.__gained})`);
+  assert.ok(live.__gained > old.__gained, `the Counter stance's Block bonus is in the Block (${live.__gained} against ${old.__gained})`);
 });

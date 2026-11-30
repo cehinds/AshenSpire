@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { gameDigest } from '../engine/kernel/gameConfig.js';
 import { productionBundle } from './helpers/production-bundle.mjs';
+import { ReactionCarrierProfile } from './helpers/reaction-carriers.mjs';
 
 const moduleIds = [
   'src/content/index.js', 'src/model/registries.js', 'src/model/gameProfile.js',
@@ -108,7 +109,8 @@ function mixedFixture() {
   meta.settings[openingKey] = 'This is the device default.';
   manager.saveMeta(meta);
   const slots = [
-    setupSlot(manager, 1, native.resolveGameProfile('default'), {
+    // The current slot pauses on a Reaction card; shipped Core cards carry none (owner, 2026-11-28).
+    setupSlot(manager, 1, ReactionCarrierProfile(), {
       opening: 'Current slot opening.', encounterId: 'a2_knight',
     }),
     setupSlot(manager, 2, native.resolveGameProfile(JSON.parse(historical)), {

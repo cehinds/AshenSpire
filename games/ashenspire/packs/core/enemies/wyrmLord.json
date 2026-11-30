@@ -120,7 +120,8 @@
       "defaultGear",
       "defaultRelics",
       "presentation",
-      "enemy"
+      "enemy",
+      "attributes"
     ],
     "enemy": [
       "firstCard",

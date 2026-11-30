@@ -13,6 +13,7 @@ import { attackHitPreview, resolveAttackHit, effectiveEvasion, evadeStackGain, p
 import { rollKnowledgeRead } from '../src/model/enemyIntentKnowledge.js';
 import { enemyKnowledge } from '../src/content/enemyKnowledge.js';
 import { legacyRules } from './legacyHitRules.mjs';
+import { FixCoreFactorRules } from './helpers/mech-a.mjs';
 
 function setup() {
  const ctx=createCombat({registries:createRegistries(contentBundle),rng:createRng(123),combatExpansionVersion:2,enemyIds:['wanderingSoldier'],
@@ -41,7 +42,10 @@ test('stagger (D13) is a stance: -1 SP, +1 Vulnerable per break, flat x1.25, no 
  ctx.turn++;decayAtTurnStart(ctx,enemy);assert.equal(enemy.statuses.vulnerable,undefined);
 });
 test('same stance preserves offensive effectiveness and MP discount without discounting own-turn SP',()=>{
- const {ctx}=setup();const physical={combatProfile:{camp:'physical',maneuver:'attack'}},magic={combatProfile:{camp:'spell',maneuver:'casting',range:'ranged'}};
+ const {ctx}=setup();
+ // Owner 2026-11-28 ships the same-stance factor neutral; this fight sets it to cover the rule.
+ ctx.fixCoreRules=FixCoreFactorRules(ctx.fixCoreRules,'sameStance');
+ const physical={combatProfile:{camp:'physical',maneuver:'attack'}},magic={combatProfile:{camp:'spell',maneuver:'casting',range:'ranged'}};
  ctx.phase='player';ctx.player.combatStance={camp:'physical',maneuver:'attack'};
  assert.equal(stanceStaminaCost(3,ctx.player,physical,ctx),3);assert.equal(stanceStaminaCost(0,ctx.player,physical,ctx),0);
  assert.equal(stanceEffectiveness(ctx,ctx.player,physical),1.25);

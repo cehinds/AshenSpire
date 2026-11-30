@@ -1,0 +1,9 @@
+{
+  "$note": "Move fields the Fell Warden plan test fixes, so its queue (two Cane Strikes, then the paid Held Blade charge) does not hang on the seeded draw: Hammer Toss leaves the pool.",
+  "enemy": "fellWarden",
+  "moves": {
+    "hammerToss": {
+      "weight": 0
+    }
+  }
+}

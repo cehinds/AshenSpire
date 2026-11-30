@@ -1554,6 +1554,46 @@
       "folder": "content/source/features/modifiers"
     },
     {
+      "id": "mechanicsGuard",
+      "label": "Mechanics: Guard",
+      "file": "content/source/mechanics/guardInteraction.json",
+      "entries": [
+        {
+          "path": "blockBreak",
+          "label": "Block break"
+        }
+      ],
+      "listValue": "{mode}",
+      "fields": [
+        {
+          "path": "enabled",
+          "label": "On",
+          "type": "boolean",
+          "default": true,
+          "hint": "Off: no hit breaks Block before its damage."
+        },
+        {
+          "path": "requiresPoise",
+          "label": "Needs Poise",
+          "type": "boolean",
+          "default": false,
+          "hint": "On: a Smash's Block-break bonus applies only while Poise is on."
+        },
+        {
+          "path": "blockBreakRatio",
+          "label": "Break share",
+          "type": "number",
+          "hint": "The share of the hit a flat-break Smash removes from Block."
+        },
+        {
+          "path": "damageScale",
+          "label": "Damage scale",
+          "type": "number",
+          "hint": "The share of its damage a flat-break Smash still deals."
+        }
+      ]
+    },
+    {
       "id": "mechanicsDamageOverTime",
       "extends": "mechanicsFolder",
       "label": "Mechanics: Damage over time",

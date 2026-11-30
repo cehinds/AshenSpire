@@ -479,10 +479,23 @@ test('a Force spell face with a +4 Power is all physical like its committed hit 
   assert.deepEqual([committed.magicAmount, committed.physicalAmount], [0, 10]);
 });
 
+// The fixture's own Stomp hit: 9 fire-tagged smash damage, so its 0.3 Technique share is 2 magic.
+const STOMP_FIXTURE_DAMAGE = 9;
+const STOMP_FIXTURE_POISE = 3;
+const STOMP_FIXTURE_EFFECTS = [
+  { op: 'damage', target: 'enemy', amount: STOMP_FIXTURE_DAMAGE },
+  { op: 'poiseDamage', target: 'enemy', amount: STOMP_FIXTURE_POISE },
+];
+
 test('a technique face with a +4 Attack splits as its committed hit: the Technique share of its base, the Attack all physical', () => {
-  const cards = { stomp: { tags: ['camp:physical', 'maneuver:smash', 'damage:fire'], attack: { damageType: 'fire' } } };
-  const face = faceOf(cards, 'stomp', 4);
-  assert.equal(face.value.splitBase, 9, 'the card base is 9');
+  const stomp = {
+    tags: ['camp:physical', 'maneuver:smash', 'damage:fire'],
+    attack: { damageType: 'fire' },
+    gradeProfiles: undefined,
+    effects: STOMP_FIXTURE_EFFECTS,
+  };
+  const face = faceOf({ stomp }, 'stomp', 4);
+  assert.equal(face.value.splitBase, STOMP_FIXTURE_DAMAGE, 'the card base is the fixture hit');
   const carrier = { cardId: 'stomp', tags: ['camp:physical', 'maneuver:smash', 'damage:fire'], skipRatingBonus: false, ratingValue: 4,
     combatProfile: { camp: 'physical', maneuver: 'smash', damageType: 'fire', reach: 'contact', targeting: 'single' } };
   const committed = hitOf(strike(carrier, face.value.splitBase, { ward: 20 }));

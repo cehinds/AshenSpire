@@ -1,4 +1,9 @@
 import { fixCoreMechanics } from '../src/content/generated/fixCoreMechanics.js';
+import { featureCatalog } from '../src/content/generated/featureCatalog.js';
+import { WARD_STATUS_ID } from '../src/model/fixCoreMechanics.js';
+
+const WARD_FEATURE = Object.values(featureCatalog.features)
+  .find(feature => feature.statusId === WARD_STATUS_ID);
 // A fight created before the 2026-11-14 ruling (attacks always hit, intents always read) keeps rolling: its snapshotted rules lack
 // `accuracy.hitRoll` and `perception.roll`. Tests that assert the d20 or the perception check hand their fight through here.
 
@@ -47,15 +52,15 @@ function stripThemeB() {
     }
   };
 }
-// Owner, 2026-11-18 (section 20 and 21): Ward's decay and break keys, the Pierce Block-per-stack rule and Force's Poise share are newer than every fight these wrappers
-// rebuild. A fight made before them keeps Pierce's 20% Block bypass, Force's x1.5 Poise key, and no Ward decay or break keys. Owners are rebuilt whole on the way back so key order never moves.
+// Ward decay, Pierce per stack and Force's Poise share are newer than these rebuilt fights.
+// Owners are rebuilt whole on the way back, so key order never moves.
 function stripSection20() {
   const ward = fixCoreMechanics.ward, wardRows = Object.entries(ward), pierce = fixCoreMechanics.pierce, force = fixCoreMechanics.elements?.force;
   const poise = fixCoreMechanics.poise, poiseRows = Object.entries(poise);
   for (const key of Object.keys(ward)) delete ward[key];
   ward.enabled = false;
-  ward.poisePerStack = 5;
-  ward.routing = 'blockFirst';
+  ward.hpPerStack = WARD_FEATURE.values.hpPerStack;
+  ward.routing = WARD_FEATURE.parts.pool.rulesSwitch.equals;
   for (const key of Object.keys(poise)) delete poise[key];
   poise.drain = 'prevented';
   poise.breakRule = 'broken';

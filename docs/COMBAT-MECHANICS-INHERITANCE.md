@@ -53,9 +53,10 @@
 - **Why:** Keeps Counter coverage, reply math, and enemy hit-back rules synchronized across `combatMatchups.js` and `enemyReactions.js`.
 
 ### 7. `protection.json` — Defensive Mitigation Pipelines (Block, Ward, Poise)
-- **Hierarchy:** `protection` → `protection.wardBlockFirst`, `protection.wardPoiseFirst`, `protection.weaponPoise`, `protection.wardHpBuffer`, `protection.standard`
+- **Hierarchy:** `protection` → `protection.weaponPoise`, `protection.wardHpBuffer`, `protection.standard`
 - **Parent fields:** `enabled`, `pierceApplies`, `wardShieldsPoise`, `smashSkipsPoiseAbsorption`, `applyLegacyPoiseAdjust`
-- **Children:** Each pipeline declares its stage `order` (`block`, `wardHp`, `wardPoise`, `stancePoise`, `weaponPoiseDrain`, `standardPoiseAfterWard`, `standardSplit`) and overrides (`poiseDrainBasis`, `applyLegacyPoiseAdjust`).
+- **Children:** Each pipeline declares its stage `order` (`block`, `wardHp`, `stancePoise`, `weaponPoiseDrain`, `standardPoiseAfterWard`, `standardSplit`) and overrides (`poiseDrainBasis`, `applyLegacyPoiseAdjust`).
+- **Ward:** Ward uses the HP buffer only (`protection.wardHpBuffer`); the Poise-first and Block-first Ward pipelines are gone. Older saved fights carrying `ward.routing: "blockFirst"` or no `ward.routing` key are moved to `hpBuffer` by a `ward.json` migration step on load.
 - **Status:** Shipped in PR #3017 (`content/source/mechanics/protection.json`, `src/model/combatMechanics.js`, `src/engine/gameProfileCombat.js`, `tests/combat-mechanics-protection.test.mjs`).
 
 ### 8. `elementEffect.json` — Elemental Hit Riders & Triggers

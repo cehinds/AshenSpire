@@ -49,10 +49,12 @@
     "$note": "studioSaveUi.js: the File > Save menu item and the toasts after a Save or a failed load.",
     "menuLocal": "Save Studio cards and art (Ctrl+S)",
     "menuWeb": "Download Studio cards and art (Ctrl+S)",
-    "saved": "Saved Studio cards and art to {dir}/",
+    "saved": "Saved cards to {cardsPath} and rebuilt the game; art to {dir}/. Reload to play them.",
     "unchanged": "No Studio changes since the last Save",
     "downloaded": "Downloaded {name}",
-    "loadFailed": "Could not read the Studio save files: {message}"
+    "loadFailed": "Could not read the Studio save files: {message}",
+    "heldBack": "{count} card change(s) outside core. and custom. stay in the draft.",
+    "withHeldBack": "{text} {heldBack}"
   },
   "cardPoolForm": {
     "$note": "cardPoolForm.js: the Generate card pool form's legends, labels, tooltips and live totals.",
