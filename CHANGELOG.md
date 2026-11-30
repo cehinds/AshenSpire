@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Studio edits every card file** ([#3166](https://github.com/cehinds/AshenSpire/pull/3166), `0.7.5.363`). Score Studio's Content tab edits every card pool file under content/source/cards, one section per file.
+- **Studio edits every card file** ([#3166](https://github.com/cehinds/AshenSpire/pull/3166), `0.7.5.365`). Score Studio's Content tab edits every card pool file under content/source/cards, one section per file.
+- **Defense fades by its rules** ([#3186](https://github.com/cehinds/AshenSpire/pull/3186), `0.7.5.365`). How Ward, Barrier and Staggered fade now comes from their rules in Score Studio. Play is unchanged.
 - **Studio template, rebalance and gallery words, merge train** ([#3188](https://github.com/cehinds/AshenSpire/pull/3188), `0.7.5.363`). Lands #3132, #3137 and #3171 together.
 - **Studio art, inspector and scoring words, merge train** ([#3189](https://github.com/cehinds/AshenSpire/pull/3189), `0.7.5.361`). Lands #3174, #3177 and #3183 together.
 - **Score Studio edits statuses, keywords and its own settings** ([#3193](https://github.com/cehinds/AshenSpire/pull/3193), `0.7.5.359`). Game content gains Statuses, Keywords and Studio settings sections, and Studio's words can come from its own files or the game's word list.
