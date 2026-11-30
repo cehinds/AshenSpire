@@ -97,28 +97,23 @@ for (const refused of fixture.refused)
   });
 }
 
-test('weights save: changes round trip onto the same repo config', () =>
+test('weights save: changes round trip onto the same repo config, a new overrides key too', () =>
 {
   const changes = JSON.parse(JSON.stringify(ScoringChanges(fixture.repo, fixture.studio)));
-  const { scoring, dropped } = ApplyScoringChanges(fixture.repo, changes);
-  assert.deepEqual(scoring, fixture.studio);
-  assert.equal(dropped, 0);
+  assert.deepEqual(ApplyScoringChanges(fixture.repo, changes), fixture.studio);
 });
 
 test('weights save: a repo change to an untouched value survives the saved changes', () =>
 {
   const changes = ScoringChanges(fixture.repo, fixture.studio);
-  const { scoring } = ApplyScoringChanges(fixture.repoLater, changes);
-  assert.deepEqual(scoring, fixture.expectedLater);
+  assert.deepEqual(ApplyScoringChanges(fixture.repoLater, changes), fixture.expectedLater);
 });
 
-test('weights save: a change to a value the repo no longer has is dropped and counted', () =>
+test('weights save: removing a key the repo already lost does nothing', () =>
 {
   const changes = [
     ...ScoringChanges(fixture.repo, fixture.studio),
-    fixture.goneChange,
+    fixture.lostRemoval,
   ];
-  const { scoring, dropped } = ApplyScoringChanges(fixture.repoLater, changes);
-  assert.equal(dropped, 1);
-  assert.deepEqual(scoring, fixture.expectedLater);
+  assert.deepEqual(ApplyScoringChanges(fixture.repoLater, changes), fixture.expectedLater);
 });

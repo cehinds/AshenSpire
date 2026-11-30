@@ -1,5 +1,5 @@
 {
-  "$note": "Cases for the Studio weights file: the weight changes and Weights tab settings a Save writes, what the server refuses, and how saved changes land on a repo config that moved on (repo, studio, repoLater, expectedLater; goneChange names a value the repo no longer has).",
+  "$note": "Cases for the Studio weights file: the weight changes and Weights tab settings a Save writes, what the server refuses, and how saved changes land on a repo config that moved on (repo, studio, repoLater, expectedLater). studio adds a new overrides key, as a CP pin does; lostRemoval removes a key the repo no longer has.",
   "data": {
     "scoringChanges": [
       {
@@ -109,6 +109,11 @@
       "rank": {
         "enabled": false
       }
+    },
+    "overrides": {
+      "core.qaCard": {
+        "cp": 12
+      }
     }
   },
   "expectedLater": {
@@ -124,14 +129,19 @@
       "rank": {
         "enabled": false
       }
+    },
+    "overrides": {
+      "core.qaCard": {
+        "cp": 12
+      }
     }
   },
-  "goneChange": {
+  "lostRemoval": {
     "path": [
       "costs",
       "hp",
       "weight"
     ],
-    "value": 3
+    "removed": true
   }
 }

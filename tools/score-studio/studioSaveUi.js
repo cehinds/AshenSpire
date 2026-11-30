@@ -447,7 +447,7 @@ class StudioSaveUi
         Object.assign(
             draft,
             this.#deps.clone({
-                scoring: ApplyScoringChanges(repoScoring, savedWeights.scoringChanges).scoring,
+                scoring: ApplyScoringChanges(repoScoring, savedWeights.scoringChanges),
                 weightSettings: this.savedWeightSettings(),
                 pendingScoring: null,
                 pendingBase: null,

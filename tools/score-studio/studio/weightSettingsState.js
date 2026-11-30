@@ -16,8 +16,6 @@ import {
     RefreshRestoredNaming,
     ScoringChanges,
 } from '../weightsStaging.js';
-import { Toast } from './toast.js';
-import settingsConfig from './weightSettings.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
 import { StableJson } from '../studioSaveFiles.js';
 
@@ -78,7 +76,7 @@ export function ReadWeightsFile()
     };
 }
 
-/** The game's weights with a saved file's changes over them, and how many were dropped. */
+/** The game's weights with a saved file's changes over them. */
 export function SavedScoring(scoringChanges)
 {
     return ApplyScoringChanges(state.repoScoring, scoringChanges);
@@ -87,14 +85,10 @@ export function SavedScoring(scoringChanges)
 /** Takes a loaded weights file; weights the game cannot score with are left out. */
 export function ApplyWeightsFile(data)
 {
-    const { scoring, dropped } = SavedScoring(data.scoringChanges);
+    const scoring = SavedScoring(data.scoringChanges);
     if (ValidateScoringConfig(scoring).length === 0)
     {
         state.scoring = RefreshRestoredNaming(Clone(scoring), state.repoScoring);
-    }
-    if (dropped > 0)
-    {
-        Toast(StudioText(settingsConfig.droppedChangesKey, { count: dropped }));
     }
     RestoreWeightSettings(data);
 }

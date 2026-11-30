@@ -73,27 +73,32 @@ export function ScoringChanges(repo, scoring)
   });
 }
 
-// The repo config with saved changes laid over it. A change whose path the repo no longer has is
-// dropped and counted, so a later repo edit to any other value survives.
+// The repo config with saved changes laid over it; a new key (a card's CP pin) is added with its
+// parents. Removing a key the repo no longer has does nothing, and any other repo edit survives.
 export function ApplyScoringChanges(repo, changes)
 {
   const scoring = structuredClone(repo);
   const changeList = Array.isArray(changes)
     ? changes
     : [];
-  let dropped = 0;
   for (const change of changeList)
   {
     const path = change?.path;
-    const known = Array.isArray(path) && path.length > 0 && readPath(repo, path) !== undefined;
-    if (!known)
+    if (!Array.isArray(path) || path.length === 0)
     {
-      dropped += 1;
       continue;
     }
-    writePath(scoring, path, change.removed ? undefined : change.value);
+    const removesKnownKey = change.removed && readPath(scoring, path) !== undefined;
+    if (removesKnownKey)
+    {
+      writePath(scoring, path, undefined);
+    }
+    else if (!change.removed && change.value !== undefined)
+    {
+      writePath(scoring, path, change.value);
+    }
   }
-  return { scoring, dropped };
+  return scoring;
 }
 
 // The config Apply produces: the applied config with every staged difference (base -> pending) replayed on it.
