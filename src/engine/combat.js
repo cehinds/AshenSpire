@@ -266,6 +266,8 @@ import {
 } from './properties.js';
 
 const QUEUE_GUARD = 10000;
+// The effect target that names the card's own player.
+const SELF_TARGET = 'self';
 
 // ---------------------------------------------------------------------------
 // createCombat
@@ -4876,7 +4878,7 @@ export function previewCard(
                 entry.value = entry.defenseSplit
                     ? entry.defenseSplit.block + entry.defenseSplit.ward
                     : A.computeBlockGain(combat, p, base, action.card);
-                const ownBlock = !eff.target || eff.target === 'self';
+                const ownBlock = !eff.target || eff.target === SELF_TARGET;
                 const ownGain = entry.defenseSplit
                     ? entry.defenseSplit.block
                     : entry.value;
@@ -5275,19 +5277,30 @@ function evalPreview(combat, action, value, target)
 // the Block its earlier rows gave; the preview reads the same projected self.
 function previewFormulaCtx(combat, action, target)
 {
-    const ctx = A.formulaCtxFor(combat, action, target);
-    const gained = action.previewSelfBlockGained || 0;
-    const self = ctx.entities.self;
-    if (!gained || !self)
+    const formulaContext = A.formulaCtxFor(combat, action, target);
+    const blockGained = action.previewSelfBlockGained || 0;
+    const selfEntity = formulaContext.entities.self;
+    if (!blockGained || !selfEntity)
     {
-        return ctx;
+        return formulaContext;
     }
-    const projected = { ...self, block: (self.block || 0) + gained };
+    const projectedSelf = {
+        ...selfEntity,
+        block: (selfEntity.block || 0) + blockGained,
+    };
     const entities = Object.fromEntries(
-        Object.entries(ctx.entities)
-            .map(([key, entity]) => [key, entity === self ? projected : entity]),
+        Object.entries(formulaContext.entities)
+            .map(([key, entity]) => [
+                key,
+                entity === selfEntity
+                    ? projectedSelf
+                    : entity,
+            ]),
     );
-    return { ...ctx, entities };
+    return {
+        ...formulaContext,
+        entities,
+    };
 }
 
 // The observer's read of the enemy's CURRENT intent: the one gate previewIntent and the follow-up trace share, so the
