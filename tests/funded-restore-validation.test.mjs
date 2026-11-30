@@ -1,12 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateEffects } from '../src/model/validate.js';
+import { ReadTestFixture } from './helpers/test-fixture.mjs';
 
-const FUNDED_RESTORE_OPS = [
-    'gainEnergy',
-    'restoreMana',
-];
-const FIXTURE_PATH = 'fixture';
+const FIXTURE_NAME = 'funded-restore-validation.json';
+
+const cases = ReadTestFixture(FIXTURE_NAME);
 
 function collectErrors(effect)
 {
@@ -22,43 +21,36 @@ function collectErrors(effect)
         nodeIds: new Set(),
         ids: { statuses: new Set() },
     };
-    validateEffects([effect], FIXTURE_PATH, context);
+    validateEffects([effect], cases.effectPath, context);
     return errors;
+}
+
+function restoreEffect(op, funded = cases.effect.funded)
+{
+    return {
+        ...cases.effect,
+        op,
+        funded,
+    };
 }
 
 test('a fixed-price grade may state the funded part of its own restore', () =>
 {
-    for (const op of FUNDED_RESTORE_OPS)
+    for (const op of cases.ops)
     {
-        const errors = collectErrors({
-            op,
-            target: 'self',
-            amount: 1,
-            funded: 1,
-        });
-        assert.deepEqual(errors, [], op);
+        assert.deepEqual(collectErrors(restoreEffect(op)), [], op);
     }
 });
 
 test('a funded part must be a whole number no larger than its restore', () =>
 {
-    const badParts = [
-        -1,
-        0.5,
-        2,
-        'one',
-    ];
-    for (const op of FUNDED_RESTORE_OPS)
+    for (const op of cases.ops)
     {
-        for (const funded of badParts)
+        for (const funded of cases.badFundedParts)
         {
-            const errors = collectErrors({
-                op,
-                target: 'self',
-                amount: 1,
-                funded,
-            });
-            assert.ok(errors.some((row) => row.path.endsWith('.funded')), `${op} funded ${funded}`);
+            const errors = collectErrors(restoreEffect(op, funded));
+            const flagged = errors.some((row) => row.path.endsWith(cases.fundedField));
+            assert.ok(flagged, `${op} funded ${funded}`);
         }
     }
 });
