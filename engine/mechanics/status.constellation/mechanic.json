@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Constellation",
-  "description": "Whenever you gain Starstone Charge, deal 4 damage per stack to a random enemy.",
+  "description": "Constellation hits a random enemy each time its holder gains Starstone Charge.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "feature": "constellation",
+  "source": "content/source/features/classBuffs/constellation.json"
 }

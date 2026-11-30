@@ -11,6 +11,7 @@ import { EditorToolbar } from './editorToolbar.js';
 import { CreateFieldRenderers } from './fieldRenderers.js';
 import { KitText } from './formKit/fieldChecks.js';
 import { FieldProblems } from './formKit/fieldProblems.js';
+import './formKit/suiteRulesCheck.js';
 import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
 import { ShipPanel } from './shipPanel.js';

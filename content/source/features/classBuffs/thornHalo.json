@@ -1,0 +1,49 @@
+{
+  "id": "thornHalo",
+  "name": "Thorn Halo",
+  "extends": "classBuffBase",
+  "$note": "Thorn Halo puts Crimson Blight on every enemy at the start of each of its holder's turns, by its stacks.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "statusId": "thornHalo",
+  "parts": {
+    "status": {
+      "name": "Thorn Halo",
+      "icon": "regen",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "ownerTurnStart",
+          "do": [
+            {
+              "op": "applyStatus",
+              "target": "allEnemies",
+              "status": "crimsonBlight",
+              "stacks": {
+                "f": "stacks",
+                "status": "thornHalo",
+                "of": "owner"
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "At the start of your turn, apply 1 Crimson Blight per stack to ALL enemies."
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "gainStatusByStacks",
+          "entity": "allEnemies",
+          "status": "crimsonBlight"
+        }
+      ]
+    }
+  ]
+}

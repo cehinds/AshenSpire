@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Azure Coil",
-  "description": "Whenever you play a Skill, gain 2 Block per stack.",
+  "description": "Azure Coil gives its holder Block each time a Skill is played.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "feature": "azureCoil",
+  "source": "content/source/features/classBuffs/azureCoil.json"
 }

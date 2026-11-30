@@ -47,8 +47,16 @@
   "loading": {
     "$note": "What the Cards gallery shows while card art and the card pool load.",
     "art": "Loading card art…",
+    "artProgressOne": "Loading card art… {settled} / {total} card",
+    "artProgressMany": "Loading card art… {settled} / {total} cards",
     "title": "Loading cards…",
     "detail": "Loading studio modules and card pool…"
+  },
+  "nameSets": {
+    "$note": "Card name set words: the authored set's name, a new set's dated name and the Load names error.",
+    "defaultLabel": "Default names",
+    "datedLabel": "Names {year}-{month}-{day} {hours}:{minutes}",
+    "noNamesInFile": "no card names in this file"
   },
   "inspector": {
     "$note": "The card inspector pane's label and its back button on narrow screens.",
@@ -154,5 +162,20 @@
   "breakdown": {
     "$note": "The Score Breakdown section heading for cards and items.",
     "heading": "Score Breakdown"
+  },
+  "cardCommands": {
+    "$note": "Toasts and the copy name after New, Duplicate, Reset and Delete card.",
+    "blankAdded": "Added a new card. Edit its properties to begin.",
+    "templateAdded": "Added a card from \"{name}\"",
+    "copyName": "{name} (Copy)",
+    "duplicated": "Duplicated \"{name}\"",
+    "reverted": "Reverted \"{name}\" to repo baseline",
+    "deletedWithNext": "Deleted \"{removed}\". Now editing \"{next}\".",
+    "deletedWithoutNext": "Deleted \"{removed}\". No card selected.",
+    "protected": "Original cards are protected."
+  },
+  "inspectorEdits": {
+    "$note": "The toast when typing a name turns Auto-name off.",
+    "autoNameOff": "Auto-name off: you named this card"
   }
 }

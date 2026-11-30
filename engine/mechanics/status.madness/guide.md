@@ -1,6 +1,5 @@
 # Madness (`status.madness`)
-At the start of your turn: lose 2 HP per stack, gain 1 Energy per stack, then Madness clears.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Madness costs its holder HP and gives it Energy at the start of its turn, then clears.
+- Rules: At the start of its turn: it loses 2 HP for each stack, past Block, then it gains Energy equal to its Madness stacks, then lose all Madness.
+- Values: HP lost per stack 2
+- Edit `content/source/features/classBuffs/madness.json` (or Score Studio, Game content, Mechanics). This folder is generated.
