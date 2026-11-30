@@ -11717,7 +11717,7 @@
         "worked example: Attack 8 into Counter (4 damage, 0 stacks) gives return 6, Poise 3, Block +2; 9 stacks add floor(0.9 x 8) = 7": true,
         "without advantage (Sweep) the same 8 damage returns the base 4, Poise 0, adds no Block": true,
         "live: the Counter adds 2 Block, then returns 8 damage and 4 Poise damage (7 stacks)": false,
-        "the Counter card preview names the same return the live exchange deals (no attack-rating mismatch)": false,
+        "the Counter card preview names the same return the live exchange deals (no attack-rating mismatch)": true,
         "preview equals live against an enemy whose attack carries rating bonuses": true,
         "hand reactions use authored SP outside an enemy-turn matching stance": true,
         "the real Counter pays authored SP on its own turn and arms after paying": true,
@@ -11743,7 +11743,7 @@
         "Core 2 fixed return is not rewritten by the legacy Impact edge (lowGuardRiposte poise stays 4, not doubled)": false,
         "a zero-HP Counter grade (Crimson Reprisal rank 3) shows the computed Poise return, not its authored Poise rows": true,
         "the Counter's pre-hit Block honors the Unbreakable cap (29 Block, cap 30, +2 stops at 30)": false,
-        "Counter preview grants capped Block like live: Unbreakable at 29/30 previews +1, not +2": false,
+        "Counter preview grants capped Block like live: Unbreakable at 29/30 previews +1, not +2": true,
         "the card face renders the computed return against a 12-damage Attack (core.counter, lowGuardRiposte)": true,
         "Counters with authored coverage get eligibility-aware help and keep the coverage details": true,
         "the face lists only what live resolution delivers: no legacy Smash, Prone or zero-Poise lines on Core Counters": true,
@@ -11752,8 +11752,8 @@
         "Crimson Reprisal rank 3 leaves no orphaned condition line once the Core return zeroes its conditional row": true,
         "a support-only Core Counter (lowGuardRiposte) vs an uncovered revealed attack shows no return and no Prone bonus": true,
         "a support-only Core Counter vs a hidden intent keeps the authored payload; vs a covered attack shows the computed return": false,
-        "a Counter already returned this owner cycle previews no return, and live agrees (once per cycle)": false,
-        "a Counter with several damage rows (rank-3 Guard Counter) previews the one computed return in one row, as live deals it": false,
+        "a Counter already returned this owner cycle previews no return, and live agrees (once per cycle)": true,
+        "a Counter with several damage rows (rank-3 Guard Counter) previews the one computed return in one row, as live deals it": true,
         "a Counter armed after this cycle's return was spent gains no live Block and previews no Block (control: unset gains 2)": true,
         "guardCounter rank 3: a spent or uncovered read leaves no Return line on the face; covered shows only the computed Return": false,
         "a spell Counter followed by a spell or maneuver does not return (any later card disarms it)": true,
@@ -11766,7 +11766,6 @@
       },
       "reasons": {
         "live: the Counter adds 2 Block, then returns 8 damage and 4 Poise damage (7 stacks)": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "the Counter card preview names the same return the live exchange deals (no attack-rating mismatch)": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
         "Core: the Counter returns when damage gets through (no Poise: 8 into 7 Block, return still 8)": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
         "Counter played while already in Counter stance returns 9 in the worked example (8 stacks)": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
         "the Counter preview carries the return's Poise damage and the Block it adds (8-damage attack, 7 stacks: Poise 4, Block +2)": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
@@ -11774,10 +11773,7 @@
         "the Counter preview answers a covered Attack (8) but not an uncovered area Sweep (wyrmLord tailSweep)": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
         "Core 2 fixed return is not rewritten by the legacy Impact edge (lowGuardRiposte poise stays 4, not doubled)": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
         "the Counter's pre-hit Block honors the Unbreakable cap (29 Block, cap 30, +2 stops at 30)": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "Counter preview grants capped Block like live: Unbreakable at 29/30 previews +1, not +2": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
         "a support-only Core Counter vs a hidden intent keeps the authored payload; vs a covered attack shows the computed return": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "a Counter already returned this owner cycle previews no return, and live agrees (once per cycle)": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "a Counter with several damage rows (rank-3 Guard Counter) previews the one computed return in one row, as live deals it": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
         "guardCounter rank 3: a spent or uncovered read leaves no Return line on the face; covered shows only the computed Return": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
@@ -13332,11 +13328,8 @@
       "$note": "",
       "on": true,
       "tests": {
-        "live hand rules retain original, upgraded, selected and triggered baselines: ${mode}": false,
+        "live hand rules retain original, upgraded, selected and triggered baselines: ${mode}": true,
         "mounted hand keeps black 12 while live saved rules override the earlier preview": true
-      },
-      "reasons": {
-        "live hand rules retain original, upgraded, selected and triggered baselines: ${mode}": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
     "tests/hand-range-chip.test.mjs": {
@@ -17477,12 +17470,9 @@
         "a weapon art lands in the sideboard: a gained card row with its face": true,
         "a rank-up shows two different faces, and an already-ranked card keeps its rank bonus": true,
         "sigil install and removal are rows": true,
-        "a ramped card upgraded after plays shows the faces the live resolver gives (playsEver is kept)": false,
+        "a ramped card upgraded after plays shows the faces the live resolver gives (playsEver is kept)": true,
         "an acquired upgraded card carries the face of the owned instance, not the base definition": true,
         "a mounted card replaced under the same instance is one replacement row with both faces": true
-      },
-      "reasons": {
-        "a ramped card upgraded after plays shows the faces the live resolver gives (playsEver is kept)": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
     "tests/run-clone.test.mjs": {
