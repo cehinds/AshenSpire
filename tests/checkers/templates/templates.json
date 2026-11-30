@@ -1,0 +1,54 @@
+{
+  "$note": "Words, operations and fields the checker templates in tests/checkers/templates use.",
+  "comparisons": {
+    "deepEqual": {
+      "$note": "Actual and expected are the same JSON value.",
+      "needsTolerance": false
+    },
+    "within": {
+      "$note": "Actual and expected are numbers at most `tolerance` apart.",
+      "needsTolerance": true
+    }
+  },
+  "runLimitFields": [
+    "turns",
+    "actions"
+  ],
+  "words": {
+    "missing": "missing from the other list",
+    "valueDetail": "actual {actual}, expected {expected}",
+    "runDetail": "ended {ended}, {turns} turns, {actions} actions",
+    "problemJoiner": "; ",
+    "outputJoiner": " | ",
+    "listJoiner": ", ",
+    "orJoiner": " or "
+  },
+  "probes": {
+    "kindSeparator": ".",
+    "memoKeySeparator": "\u0000",
+    "kinds": [
+      "json",
+      "config",
+      "csv",
+      "source",
+      "git",
+      "readme",
+      "rule",
+      "derive",
+      "game"
+    ],
+    "expectedKinds": [
+      "json",
+      "derive"
+    ],
+    "deriveForbiddenImports": [
+      "src/",
+      "engine/",
+      "games/"
+    ],
+    "oracleTemplates": [
+      "valuesMatch"
+    ],
+    "oracleOptOut": "studio"
+  }
+}
