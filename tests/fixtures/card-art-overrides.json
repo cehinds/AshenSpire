@@ -40,5 +40,14 @@
       "assetKind": "effect",
       "canHide": true
     }
-  }
+  },
+  "prefixes": {
+    "keyword": "keyword:",
+    "status": "status:"
+  },
+  "keyword": "exhaust",
+  "prefixedTagArt": {
+    "keyword:exhaust": "O.object.4"
+  },
+  "prefixedAsset": "O.object.4"
 }

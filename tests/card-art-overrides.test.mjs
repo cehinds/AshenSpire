@@ -83,3 +83,11 @@ test('a card art choice saves to the card file and the schema accepts it', async
   const bad = { cards: [{ id: 'core.strike', set: { art: 'not an object' }, unset: [] }], removedCardIds: [] };
   assert.ok(PackCardDataProblem(bad));
 });
+
+test('tag art also matches a keyword or an applied status by its prefixed id', () =>
+{
+  const config = { layers: fixture.layers, matchPrefixes: fixture.prefixes, tagArt: { object: fixture.prefixedTagArt } };
+  const card = { ...fixture.card, keywords: [fixture.keyword] };
+  const art = simpleCardArt(card, { registries: { balance: { cardArt: config } } });
+  assert.equal(spriteOf(art, 'object').assetId, fixture.prefixedAsset);
+});

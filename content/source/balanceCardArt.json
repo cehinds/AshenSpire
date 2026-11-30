@@ -1,5 +1,9 @@
 {
-  "$note": "Card art layers. layers names each layer a card face can show, the kind of art it takes and whether it can be hidden. tagArt gives a card tag its own art per layer, one asset id for each tag; a card that carries the tag uses it unless the card sets its own. The first matching tag in the card's tag order wins.",
+  "$note": "Card art layers. layers names each layer a card face can show, the kind of art it takes and whether it can be hidden. tagArt gives a card tag its own art per layer, one asset id for each tag; a card that carries the tag uses it unless the card sets its own. The first matching tag wins: the card's tags in order, then its keywords and the statuses it applies.",
+  "matchPrefixes": {
+    "keyword": "keyword:",
+    "status": "status:"
+  },
   "layers": {
     "background": {
       "assetKind": "background",

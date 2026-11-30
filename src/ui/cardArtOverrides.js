@@ -4,6 +4,8 @@ import { layeredCardArtCatalog } from '../content/layeredCardArt.generated.js';
 import { balance } from '../content/balance.js';
 
 const BACKGROUND_LAYER = 'background';
+const APPLY_STATUS_OP = 'applyStatus';
+const NO_PREFIXES = Object.freeze({ keyword: '', status: '' });
 
 function layerConfig(registries)
 {
@@ -25,6 +27,25 @@ function hasTagArt(config)
     {
         return Object.keys(byTag).length > 0;
     });
+}
+
+function appliedStatuses(effects)
+{
+    return (effects || [])
+        .filter((effect) => effect?.op === APPLY_STATUS_OP && typeof effect.status === 'string')
+        .map((effect) => effect.status);
+}
+
+// A card matches tag art by its tags, then its keywords and the statuses it applies.
+function matchTags(def, tags, prefixes)
+{
+    const keywords = (def?.keywords || []).map((keyword) => prefixes.keyword + keyword);
+    const statuses = appliedStatuses(def?.effects).map((status) => prefixes.status + status);
+    return [
+        ...tags,
+        ...keywords,
+        ...statuses,
+    ];
 }
 
 function assetFor(
@@ -127,13 +148,14 @@ export function applyCardArtOverrides(
     const config = layerConfig(registries);
     const cardLayers = def?.art?.layers;
     const hidden = new Set(cardLayers?.hidden || []);
+    const matching = matchTags(def, tags, config?.matchPrefixes || NO_PREFIXES);
     let sprites = componentArt.sprites.map((sprite) =>
     {
         const assetId = assetFor(
             sprite.id,
             cardLayers,
             config?.tagArt,
-            tags,
+            matching,
         );
         return withAsset(sprite, assetId);
     });
