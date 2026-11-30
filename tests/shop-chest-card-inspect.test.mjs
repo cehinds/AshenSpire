@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { withKitDom } from './helpers/dom.mjs';
+import { FillTemplate, LoadTestFixture } from './helpers/testFixture.mjs';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import { createRunState } from '../src/model/state.js';
@@ -18,89 +19,132 @@ import { renderCard } from '../src/ui/components/card.js';
 import { CONFIRMATION_INPUT_SHIELD_MS } from '../src/ui/components/confirmationModal.js';
 
 // Merchant thumbnails and reward choices open the shared contextual inspector.
-const profile = resolveGameProfile({
-    formatVersion: 1,
-    core: 'ashen.core@2.0.0',
-    modules: {},
-});
+const FIXTURE = LoadTestFixture('shop-chest-card-inspect.json');
+const SELECTORS = FIXTURE.selectors;
+const EVENTS = FIXTURE.events;
+const SHOP = FIXTURE.shop;
+const CHEST = FIXTURE.chest;
+const profile = resolveGameProfile(FIXTURE.profile);
 const registries = bindGameProfileRegistries(
     createRegistries(applyGameProfileToContent(contentBundle, profile)),
     profile,
 );
 
-function withGlobalDom(fn)
+function shelfSelector(kind)
 {
-    const { dom, globals } = withKitDom((dom, globals) => ({ dom, globals }));
-    const saved = Object.fromEntries(Object.keys(globals).map(key => [key, globalThis[key]]));
+    return FillTemplate(SELECTORS.shelf, { kind });
+}
+
+function actSelector(act)
+{
+    return FillTemplate(SELECTORS.act, { act });
+}
+
+function restoreGlobals(saved)
+{
+    clearSelection();
+    for (const [key, value] of Object.entries(saved))
+    {
+        if (value === undefined)
+        {
+            delete globalThis[key];
+            continue;
+        }
+        globalThis[key] = value;
+    }
+}
+
+function withGlobalDom(body)
+{
+    const { dom, globals } = withKitDom((kitDom, kitGlobals) => ({
+        dom: kitDom,
+        globals: kitGlobals,
+    }));
+    const saved = Object.fromEntries(Object.keys(globals).map((key) => [key, globalThis[key]]));
     Object.assign(globalThis, globals);
     dom.document.documentElement = dom.document.body;
     dom.document.getSelection = () => null;
     let pending = null;
     try
     {
-        const out = fn(dom);
-        if (out?.then)
+        const result = body(dom);
+        if (result?.then)
         {
-            pending = out;
-            return out.finally(() => restore());
+            pending = result;
+            return result.finally(() => restoreGlobals(saved));
         }
-        return out;
+        return result;
     }
     finally
     {
         if (!pending)
         {
-            restore();
-        }
-    }
-    function restore()
-    {
-        clearSelection();
-        for (const [key, value] of Object.entries(saved))
-        {
-            if (value === undefined)
-            {
-                delete globalThis[key];
-            }
-            else
-            {
-                globalThis[key] = value;
-            }
+            restoreGlobals(saved);
         }
     }
 }
-const modal = () => document.querySelector('.card-inspection-modal');
-const tap = face =>
+
+const modal = () => document.querySelector(SELECTORS.inspectionModal);
+const closeInspection = () => modal().querySelector(SELECTORS.inspectionBack).click();
+const confirmReview = () => document.querySelector(SELECTORS.confirm).click();
+
+function keyDown(node)
 {
-    face.dispatchEvent(new Event('pointerdown', { pointerType: 'touch', bubbles: true }));
+    node.dispatchEvent(new Event(EVENTS.keyDown, {
+        key: FIXTURE.activationKey,
+        bubbles: true,
+        cancelable: true,
+    }));
+}
+
+function tap(face)
+{
+    face.dispatchEvent(new Event(EVENTS.pointerDown, {
+        pointerType: FIXTURE.touchPointer,
+        bubbles: true,
+    }));
     face.click();
-};
-// Owner 2026-11-20: a reward face tap selects; the selected card's (i) opens its modal.
-const inspect = face =>
+}
+
+// A reward face tap selects; the selected card's (i) opens its modal.
+function inspect(face)
 {
     tap(face);
-    face.querySelector('.card-info-button').click();
-};
+    face.querySelector(SELECTORS.infoButton).click();
+}
 
-function mountShop(kind = 'combatCards', cinders = 100000)
+function mountApp()
+{
+    const app = document.createElement('main');
+    app.id = FIXTURE.appId;
+    document.body.append(app);
+    return app;
+}
+
+function shopStock(cinders)
 {
     const run = createRunState({
-            seed: 71,
-            classId: 'reaver',
-            registries,
-        }),
-        rng = createRng(71);
+        seed: SHOP.seed,
+        classId: SHOP.classId,
+        registries,
+    });
+    const rng = createRng(SHOP.seed);
     run.cinders = cinders;
     const offer = gameProfileShopStock(
         registries,
         run,
         rng,
-        { shopId: 'market' },
+        { shopId: SHOP.shopId },
     );
-    const app = document.createElement('main');
-    app.id = 'app';
-    document.body.append(app);
-    const taken = [], sold = [];
+    return { run, offer };
+}
+
+function mountShop(kind = SHOP.cardKind, cinders = SHOP.richPurse)
+{
+    const { run, offer } = shopStock(cinders);
+    const app = mountApp();
+    const taken = [];
+    const sold = [];
     mountConfiguredShop(app, {
         registries,
         run,
@@ -111,77 +155,122 @@ function mountShop(kind = 'combatCards', cinders = 100000)
         onTake: (...args) => taken.push(args),
         onSell: (...args) => sold.push(args),
         onLeave()
-        {},
+        {
+        },
     });
-    const shelf = app.querySelector(`[data-shop-shelf="${kind}"]`);
+    const shelf = app.querySelector(shelfSelector(kind));
     return {
         app,
         shelf,
-        rows: [...shelf.querySelectorAll('.merchant-offer')],
+        rows: [...shelf.querySelectorAll(SELECTORS.offer)],
         offer,
         taken,
         sold,
     };
 }
 
+function cardOptions(offer)
+{
+    return offer.options.filter((option) => option.kind === SHOP.cardKind);
+}
+
+function armBrowserClicks()
+{
+    // The inspector presses the row's armed Buy with element.click(), which a browser sends
+    // with detail 0.
+    for (const control of document.querySelectorAll(SELECTORS.rowBuy))
+    {
+        control.click = function browserClick()
+        {
+            this.dispatchEvent(new Event(EVENTS.click, {
+                bubbles: true,
+                detail: 0,
+            }));
+        };
+    }
+}
+
+function assertThumbnailMatchesFace(row, cardId)
+{
+    assert.equal(row.querySelector(SELECTORS.infoButton), null);
+    const face = renderCard(
+        registries,
+        {
+            cardId,
+            instanceId: FIXTURE.referenceInstanceId,
+            upgraded: false,
+        },
+        { inspection: false },
+    );
+    const artSource = (node) =>
+        node.querySelector(SELECTORS.art)?.getAttribute(FIXTURE.artSourceAttribute);
+    assert.equal(artSource(row), artSource(face));
+    const layerCount = (node) => node.querySelectorAll(SELECTORS.artLayer).length;
+    assert.equal(
+        layerCount(row),
+        layerCount(face),
+        'all object/effect layers survive',
+    );
+    assert.equal(
+        row.querySelector(SELECTORS.thumbnailCard),
+        null,
+        'no miniature card text',
+    );
+}
+
+function assertRowInspection(row, cardId)
+{
+    const thumb = row.querySelector(SELECTORS.thumbnail);
+    row.querySelector(SELECTORS.offerDetails).click();
+    const dialog = modal();
+    assert.ok(dialog, 'row text opens the shared inspector');
+    const shownId = dialog.querySelector(SELECTORS.inspectedCard)?.dataset.cardId;
+    assert.equal(
+        shownId,
+        cardId,
+        "it shows that row's card",
+    );
+    assert.ok(dialog.querySelector(actSelector(FIXTURE.acts.buy)), 'Buy is offered');
+    dialog.querySelector(SELECTORS.inspectionBack).click();
+    assert.equal(modal(), null);
+    assert.equal(
+        document.activeElement,
+        thumb,
+        'closing returns focus to the thumbnail',
+    );
+    thumb.click();
+    assert.ok(modal(), 'thumbnail reopens the same reading');
+    modal().querySelector(SELECTORS.modalClose).click();
+    assert.ok(thumb.querySelector(SELECTORS.art), 'thumbnail keeps its artwork');
+}
+
 test('shop card thumbnails preserve complete artwork without a separate info button', () =>
     withGlobalDom(() =>
     {
-        const { rows, offer } = mountShop('combatCards');
-        const cards = offer.options.filter(option => option.kind === 'combatCards');
+        const { rows, offer } = mountShop(SHOP.cardKind);
+        const cards = cardOptions(offer);
         assert.ok(rows.length > 0, 'the stock has card offers');
-        rows.forEach((row, index) =>
-        {
-            assert.equal(row.querySelector('.card-info-button'), null);
-            const face = renderCard(
-                registries,
-                {
-                    cardId: cards[index].id,
-                    instanceId: 'reference',
-                    upgraded: false,
-                },
-                { inspection: false },
-            );
-            assert.equal(
-                row.querySelector('.playing-card-art')?.getAttribute('src'),
-                face.querySelector('.playing-card-art')?.getAttribute('src'),
-            );
-            assert.equal(
-                row.querySelectorAll('[data-card-art-component]').length,
-                face.querySelectorAll('[data-card-art-component]').length,
-                'all object/effect layers survive',
-            );
-            assert.equal(
-                row.querySelector('.merchant-thumbnail .card'),
-                null,
-                'no miniature card text',
-            );
-        });
+        rows.forEach((row, index) => assertThumbnailMatchesFace(row, cards[index].id));
     }));
 
-test('non-card shop offers get no (i)', () => withGlobalDom(() =>
-{
-    const { app } = mountShop('combatCards');
-    for (
-        const kind of [
-            'relics',
-            'potions',
-            'weapons',
-            'armor',
-        ]
-    )
+test('non-card shop offers get no (i)', () =>
+    withGlobalDom(() =>
     {
-        const shelf = app.querySelector(`[data-shop-shelf="${kind}"]`);
-        if (shelf)
+        const { app } = mountShop(SHOP.cardKind);
+        for (const kind of FIXTURE.nonCardKinds)
         {
+            const shelf = app.querySelector(shelfSelector(kind));
+            if (!shelf)
+            {
+                continue;
+            }
             assert.equal(
-                shelf.querySelectorAll('.card-info-button').length,
+                shelf.querySelectorAll(SELECTORS.infoButton).length,
                 0,
                 kind,
             );
         }
-    }
-}));
+    }));
 
 test('row text and thumbnail repeatedly open the card inspector without buying', () =>
     withGlobalDom(() =>
@@ -190,200 +279,147 @@ test('row text and thumbnail repeatedly open the card inspector without buying',
             rows,
             offer,
             taken,
-        } = mountShop('combatCards');
-        const cardIds = offer.options.filter(option => option.kind === 'combatCards').map(option =>
-            option.id
-        );
-        rows.forEach((row, at) =>
-        {
-            const thumb = row.querySelector('.merchant-thumbnail');
-            row.querySelector('.merchant-offer-details').click();
-            const dialog = modal();
-            assert.ok(dialog, 'row text opens the shared inspector');
-            assert.equal(
-                dialog.querySelector('.card[data-level="inspect"]')?.dataset.cardId,
-                cardIds[at],
-                "it shows that row's card",
-            );
-            assert.ok(dialog.querySelector('[data-act="buy"]'), 'Buy is offered');
-            dialog.querySelector('.card-inspection-back').click();
-            assert.equal(modal(), null);
-            assert.equal(
-                document.activeElement,
-                thumb,
-                'closing returns focus to the thumbnail',
-            );
-            thumb.click();
-            assert.ok(modal(), 'thumbnail reopens the same reading');
-            modal().querySelector('.modal-close').click();
-            assert.ok(thumb.querySelector('.playing-card-art'), 'thumbnail keeps its artwork');
-        });
+        } = mountShop(SHOP.cardKind);
+        const cardIds = cardOptions(offer).map((option) => option.id);
+        rows.forEach((row, index) => assertRowInspection(row, cardIds[index]));
         assert.deepEqual(
             taken,
             [],
             'inspecting never buys',
         );
         // No buy review is opened either: nothing but the inspector appeared.
-        assert.equal(document.querySelector('.beat-review, [data-shop-review]'), null);
+        assert.equal(document.querySelector(SELECTORS.buyReview), null);
     }));
 
-test('armament and collectible rows inspect with Back and Buy', () => withGlobalDom(() =>
-{
-    const { app, taken } = mountShop();
-    for (
-        const kind of [
-            'weapons',
-            'armor',
-            'relics',
-            'potions',
-        ]
-    )
+test('armament and collectible rows inspect with Back and Buy', () =>
+    withGlobalDom(() =>
     {
-        for (const row of app.querySelectorAll(`[data-shop-shelf="${kind}"] .merchant-offer`))
+        const { app, taken } = mountShop();
+        for (const kind of FIXTURE.inspectableKinds)
         {
-            row.querySelector('.merchant-offer-details').click();
-            assert.ok(modal(), kind);
-            assert.ok(modal().querySelector('[data-act="buy"]'), `${kind} offers Buy`);
-            modal().querySelector('.card-inspection-back').click();
+            for (const row of app.querySelectorAll(`${shelfSelector(kind)} ${SELECTORS.offer}`))
+            {
+                row.querySelector(SELECTORS.offerDetails).click();
+                assert.ok(modal(), kind);
+                assert.ok(
+                    modal().querySelector(actSelector(FIXTURE.acts.buy)),
+                    `${kind} offers Buy`,
+                );
+                closeInspection();
+            }
         }
-    }
-    assert.deepEqual(taken, []);
-}));
+        assert.deepEqual(taken, []);
+    }));
 
 test('inspector Buy forwards one guarded row purchase through the buy review, and row Buy never inspects', () =>
     withGlobalDom(async () =>
     {
         const { rows, taken } = mountShop();
-        // The inspector presses the row's armed Buy with element.click(), which a browser sends with detail 0.
-        for (const control of document.querySelectorAll('[data-shop-action="buy"]'))
-        {
-            control.click = function()
-            {
-                this.dispatchEvent(new Event('click', { bubbles: true, detail: 0 }));
-            };
-        }
-        rows[0].querySelector('.merchant-thumbnail').click();
-        modal().querySelector('[data-act="buy"]').click();
+        armBrowserClicks();
+        rows[0].querySelector(SELECTORS.thumbnail).click();
+        modal().querySelector(actSelector(FIXTURE.acts.buy)).click();
         assert.equal(modal(), null);
         assert.equal(
             taken.length,
             0,
-            'Buy asks before it spends (owner, 2026-11-19)',
+            'Buy asks before it spends',
         );
-        document.querySelector('.confirmation-confirm').click();
+        confirmReview();
         assert.equal(taken.length, 1);
-        rows[1].querySelector('[data-shop-action="buy"]').click();
+        rows[1].querySelector(SELECTORS.rowBuy).click();
         assert.equal(taken.length, 1);
-        document.querySelector('.confirmation-confirm').click();
+        confirmReview();
         assert.equal(taken.length, 2);
         assert.equal(modal(), null);
-        // The review's focus timer and input shield run before the kit DOM's globals are taken away.
-        await new Promise(resolve => setTimeout(resolve, CONFIRMATION_INPUT_SHIELD_MS + 50));
+        // The review's focus timer and input shield run before the kit DOM's globals go away.
+        const settleMs = CONFIRMATION_INPUT_SHIELD_MS + FIXTURE.shieldSlackMs;
+        await new Promise((resolve) => setTimeout(resolve, settleMs));
     }));
 
 test('unaffordable and newly disabled merchant actions cannot buy from inspection', () =>
     withGlobalDom(() =>
     {
-        const { rows, taken } = mountShop('combatCards', 0);
-        const row = rows[0];
-        row.querySelector('.merchant-thumbnail').click();
-        const buy = modal().querySelector('[data-act="buy"]');
+        const { rows, taken } = mountShop(SHOP.cardKind, SHOP.emptyPurse);
+        rows[0].querySelector(SELECTORS.thumbnail).click();
+        const buy = modal().querySelector(actSelector(FIXTURE.acts.buy));
         assert.equal(buy.disabled, true);
-        assert.ok(
-            modal().querySelector('.card-action-reason')?.textContent,
-            'disabled Buy explains why',
-        );
+        const reason = modal().querySelector(SELECTORS.actionReason)?.textContent;
+        assert.ok(reason, 'disabled Buy explains why');
         buy.click();
         assert.deepEqual(taken, []);
-        modal().querySelector('.card-inspection-back').click();
+        closeInspection();
     }));
 
 test('merchant inspection rereads the live row disabled state before committing', () =>
     withGlobalDom(() =>
     {
         const { rows, taken } = mountShop();
-        rows[0].querySelector('.merchant-thumbnail').click();
-        rows[0].querySelector('[data-shop-action="buy"]').disabled = true;
-        const buy = modal().querySelector('[data-act="buy"]');
+        rows[0].querySelector(SELECTORS.thumbnail).click();
+        rows[0].querySelector(SELECTORS.rowBuy).disabled = true;
+        const buy = modal().querySelector(actSelector(FIXTURE.acts.buy));
         buy.click();
         assert.equal(buy.disabled, true);
         assert.deepEqual(taken, []);
-        modal().querySelector('.card-inspection-back').click();
+        closeInspection();
     }));
 
-test('merchant keyboard activation opens inspection', () => withGlobalDom(() =>
-{
-    const { rows, taken } = mountShop();
-    rows[0].dispatchEvent(new Event('keydown', {
-        key: 'Enter',
-        bubbles: true,
-        cancelable: true,
+test('merchant keyboard activation opens inspection', () =>
+    withGlobalDom(() =>
+    {
+        const { rows, taken } = mountShop();
+        keyDown(rows[0]);
+        assert.ok(modal());
+        closeInspection();
+        keyDown(rows[0].querySelector(SELECTORS.rowBuy));
+        assert.equal(modal(), null);
+        assert.deepEqual(taken, []);
     }));
-    assert.ok(modal());
-    modal().querySelector('.card-inspection-back').click();
-    rows[0].querySelector('[data-shop-action="buy"]').dispatchEvent(
-        new Event('keydown', {
-            key: 'Enter',
-            bubbles: true,
-            cancelable: true,
-        }),
-    );
-    assert.equal(modal(), null);
-    assert.deepEqual(taken, []);
-}));
 
-// ---- Chest / treasure card picks inspect before taking a card. ----
+// Chest and treasure card picks inspect before taking a card.
 function mountChest()
 {
-    const app = document.createElement('main');
-    app.id = 'app';
-    document.body.append(app);
-    const run = {
-        class: 'reaver',
-        deck: [],
-        sideboard: [],
-        cinders: 0,
-        xp: 0,
-        skills: {},
-    };
-    const ids = [
-        'frostNova',
-        'scholarsInsight',
-        'guardCounter',
-    ];
+    const app = mountApp();
+    const run = structuredClone(CHEST.run);
+    const ids = CHEST.cardIds;
     const claims = [];
     const offer = {
-        id: '1:node:treasure',
-        options: ids.map(id => ({ kind: 'combatCards', id })),
+        id: CHEST.offerId,
+        options: ids.map((id) => ({
+            kind: SHOP.cardKind,
+            id,
+        })),
         taken: [],
         claimed: null,
-        takeCount: 1,
+        takeCount: CHEST.takeCount,
     };
-    const claim = to => i =>
+    const claim = (destination) => (index) =>
     {
-        claims.push([to, i]);
-        offer.taken.push(i);
-        offer.claimed = i;
+        claims.push([destination, index]);
+        offer.taken.push(index);
+        offer.claimed = index;
     };
     MountGameProfileOffers(app, {
         registries,
         run,
         offer,
-        title: 'Treasure',
-        onTake: claim('library'),
+        title: CHEST.title,
+        onTake: claim(CHEST.commits[1].destination),
         onContinue()
-        {},
-        onAddToDeck: claim('deck'),
+        {
+        },
+        onAddToDeck: claim(CHEST.commits[0].destination),
     });
     return {
-        faces: [...app.querySelectorAll('.reward-choice-face')],
+        faces: [...app.querySelectorAll(SELECTORS.choiceFace)],
         ids,
         claims,
     };
 }
-const chosen = faces => faces.map(face => face.classList.contains('is-chosen'));
 
-// Owner 2026-11-20: the card's own modal answers where it goes, Add to deck or Send to library, one click.
+const chosen = (faces) => faces.map((face) => face.classList.contains(FIXTURE.chosenClass));
+const onlyChosen = (faces, index) => faces.map((face, at) => at === index);
+
+// The card's own modal answers where it goes, Add to deck or Send to library, one click.
 test('a chest card tap selects it and shows its (i); the (i) opens Add to deck and Send to library without claiming', () =>
     withGlobalDom(() =>
     {
@@ -392,13 +428,10 @@ test('a chest card tap selects it and shows its (i); the (i) opens Add to deck a
             ids,
             claims,
         } = mountChest();
-        assert.equal(faces.length, 3);
-        assert.deepEqual(chosen(faces), [
-            false,
-            false,
-            false,
-        ]);
-        tap(faces[1]);
+        const picked = CHEST.pickedIndex;
+        assert.equal(faces.length, ids.length);
+        assert.deepEqual(chosen(faces), faces.map(() => false));
+        tap(faces[picked]);
         assert.equal(
             modal(),
             null,
@@ -406,28 +439,18 @@ test('a chest card tap selects it and shows its (i); the (i) opens Add to deck a
         );
         assert.deepEqual(
             chosen(faces),
-            [
-                false,
-                true,
-                false,
-            ],
+            onlyChosen(faces, picked),
             'the tap chose the card',
         );
-        faces[1].querySelector('.card-info-button').click();
-        assert.equal(modal().querySelector('.card[data-level="inspect"]')?.dataset.cardId, ids[1]);
-        assert.deepEqual(
-            [...modal().querySelectorAll('.card-inspection-act')].map(node => node.textContent)
-                .sort(),
-            ['Add to deck', 'Send to library'],
-        );
-        modal().querySelector('.card-inspection-back').click();
+        faces[picked].querySelector(SELECTORS.infoButton).click();
+        const shownId = modal().querySelector(SELECTORS.inspectedCard)?.dataset.cardId;
+        assert.equal(shownId, ids[picked]);
+        const acts = [...modal().querySelectorAll(SELECTORS.inspectionAct)];
+        assert.deepEqual(acts.map((node) => node.textContent).sort(), [...CHEST.actLabels].sort());
+        closeInspection();
         assert.deepEqual(
             chosen(faces),
-            [
-                false,
-                true,
-                false,
-            ],
+            onlyChosen(faces, picked),
             'Back keeps the pick',
         );
         assert.deepEqual(
@@ -437,22 +460,24 @@ test('a chest card tap selects it and shows its (i); the (i) opens Add to deck a
         );
     }));
 
-for (const [act, to] of [['addToDeck', 'deck'], ['addToLibrary', 'library']])
+for (const { act, destination } of CHEST.commits)
 {
-    // The claim reaches the host synchronously on the click (this file's DOM helper is synchronous).
-    test(`chest ${act} claims that card exactly once in one click`, () => withGlobalDom(() =>
-    {
-        const { faces, claims } = mountChest();
-        inspect(faces[2]);
-        const commit = modal().querySelector(`[data-act="${act}"]`);
-        commit.click();
-        commit.click();
-        assert.equal(modal(), null);
-        assert.equal(
-            document.querySelector('.confirmation-modal'),
-            null,
-            'no second page',
-        );
-        assert.deepEqual(claims, [[to, 2]]);
-    }));
+    // The claim reaches the host synchronously on the click (the DOM helper is synchronous).
+    test(`chest ${act} claims that card exactly once in one click`, () =>
+        withGlobalDom(() =>
+        {
+            const { faces, claims } = mountChest();
+            inspect(faces[CHEST.committedIndex]);
+            const commit = modal().querySelector(actSelector(act));
+            commit.click();
+            commit.click();
+            assert.equal(modal(), null);
+            const review = document.querySelector(SELECTORS.confirmationModal);
+            assert.equal(
+                review,
+                null,
+                'no second page',
+            );
+            assert.deepEqual(claims, [[destination, CHEST.committedIndex]]);
+        }));
 }
