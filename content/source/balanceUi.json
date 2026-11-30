@@ -148,7 +148,15 @@
   "cardMotifStrength": { "subtle": 0.06, "normal": 0.1, "strong": 0.17 },
   "audio": { "musicEnabled": false, "musicVolume": 50, "sfxVolume": 75 },
   "advancedRows": {
-    "studioOnlyPrefixes": ["ui.", "combatRules.", "recovery.", "hudBars.", "handRules.", "classLevelBonus.", "staminaOrb."],
+    "studioOnlyPrefixes": [
+      "ui.",
+      "combatRules.",
+      "recovery.",
+      "hudBars.",
+      "handRules.",
+      "classLevelBonus.",
+      "staminaOrb."
+    ],
     "legacyPaths": ["levelUp.pointsPerLevel"]
   }
 }

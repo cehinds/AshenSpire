@@ -83,7 +83,13 @@ export function handRulesRows() {
     choiceLabels: { fill: 'Fill up to hand size', fixed: 'Draw a fixed number' },
     note: 'Fill draws until your hand reaches its hand size. Fixed draws the Draw / turn row, never past the hand size.',
   });
-  add('reshuffle', handRulesDefaults.reshuffle, 'Reshuffle when empty', groups.turn, { note: 'Shuffle the discard pile back into the draw pile when it runs out.' });
+  add(
+    'reshuffle',
+    handRulesDefaults.reshuffle,
+    'Reshuffle when empty',
+    groups.turn,
+    { note: 'Shuffle the discard pile back into the draw pile when it runs out.' },
+  );
   add('overflow', handRulesDefaults.overflow, 'When your hand is over its size', groups.capacity, {
     type: 'choice', dropdown: true, choices: ['keep', 'discard'],
     choiceLabels: { keep: 'Keep cards; stop drawing', discard: 'Discard excess at turn end' },
@@ -96,18 +102,36 @@ export function handRulesRows() {
     requires: ['retain', false],
     note: 'At turn end, return unplayed non-Retain cards to the draw pile and shuffle it. Off: discard them. Retain and Ethereal keep their own rules.',
   });
-  add('promptDiscard', handRulesDefaults.promptDiscard, 'Offer optional discards at turn end', 'Retention & discards', {
-    requires: ['retain', true],
-    note: 'While cards are kept, pause at turn end so you can discard the ones you do not want.',
-  });
-  add('discardLimit', handRulesDefaults.discardLimit, 'Most cards you may discard by choice', 'Retention & discards', {
-    requires: ['promptDiscard', true],
-    note: 'Caps only the optional turn-end discard. Discards forced by the hand size can exceed it.',
-  });
-  add('replaceDiscards', handRulesDefaults.replaceDiscards, 'Replace optional discards next turn', 'Retention & discards', {
-    requires: ['promptDiscard', true],
-    note: 'Adds replacements to fixed draws, still capped by the hand size. Fill mode already refills the hand.',
-  });
+  add(
+    'promptDiscard',
+    handRulesDefaults.promptDiscard,
+    'Offer optional discards at turn end',
+    'Retention & discards',
+    {
+      requires: ['retain', true],
+      note: 'While cards are kept, pause at turn end so you can discard the ones you do not want.',
+    },
+  );
+  add(
+    'discardLimit',
+    handRulesDefaults.discardLimit,
+    'Most cards you may discard by choice',
+    'Retention & discards',
+    {
+      requires: ['promptDiscard', true],
+      note: 'Caps only the optional turn-end discard. Discards forced by the hand size can exceed it.',
+    },
+  );
+  add(
+    'replaceDiscards',
+    handRulesDefaults.replaceDiscards,
+    'Replace optional discards next turn',
+    'Retention & discards',
+    {
+      requires: ['promptDiscard', true],
+      note: 'Adds replacements to fixed draws, still capped by the hand size. Fill mode already refills the hand.',
+    },
+  );
   return rows;
 }
 
