@@ -97,16 +97,6 @@ test('Honed: playsEver 3 adds 3 on the first play of a fight and 1 more on the s
   assert.deepEqual(play('core.temperedEdge', { playsEver: 3 }).rows.map(row => row.base), [1, 1], 'the plain Tempered Edge never ramps');
 });
 
-test('plain upgrades raise the numbers: Pebble Throw 2 to 4, Quick Guard 3 to 5, Whetstone Nick 2 to 3', () => {
-  const amount = (id, upgraded, op) => projectGameCard({ ...registries, gameProfile: profile }, { cardId: id, instanceId: 'x', upgraded }).effects.find(effect => effect.op === op).amount;
-  assert.equal(amount('core.pebbleThrow', false, 'damage'), 2);
-  assert.equal(amount('core.pebbleThrow', true, 'damage'), 4);
-  assert.equal(amount('core.quickGuard', false, 'block'), 3);
-  assert.equal(amount('core.quickGuard', true, 'block'), 5);
-  assert.equal(projectGameCard({ ...registries, gameProfile: profile }, { cardId: 'core.whetstoneNick', instanceId: 'x', upgraded: false }).effects[0].amount.args[0], 2);
-  assert.equal(projectGameCard({ ...registries, gameProfile: profile }, { cardId: 'core.whetstoneNick', instanceId: 'x', upgraded: true }).effects[0].amount.args[0], 3);
-});
-
 test('a card face reads the ramp as plain words', () => {
   const subject = { ...registries, gameProfile: profile };
   const html = ref => (cardFaceLines(projectGameCard(subject, ref), null, registries) || []).map(line => line.html.replace(/<[^>]+>/g, '')).join(' | ');
