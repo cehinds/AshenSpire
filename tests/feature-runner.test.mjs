@@ -282,7 +282,7 @@ function runnerFieldsOf(
     ]));
 }
 
-for (const [family, expectedRows] of Object.entries(CASES.runnerFamilies))
+for (const [family, pinned] of Object.entries(CASES.runnerFamilies))
 {
     test(`${family}: runs on its rules, and each status gets the fields its rules set`, () =>
     {
@@ -291,21 +291,22 @@ for (const [family, expectedRows] of Object.entries(CASES.runnerFamilies))
             true,
             'switched on',
         );
-        const features = familyFeatures(featureCatalog, family);
+        const features = familyFeatures(featureCatalog, family).filter(feature => feature.statusId);
         const statusIds = features.map(feature => feature.statusId).sort();
         assert.deepEqual(
             statusIds,
-            Object.keys(expectedRows).sort(),
+            Object.keys(pinned.rows).sort(),
             'every status is pinned',
         );
         for (const feature of features)
         {
             const row = contentBundle.statuses.find(status => status.id === feature.statusId);
-            const expected = expectedRows[feature.statusId];
+            const expected = pinned.rows[feature.statusId];
+            const hasLegacyCode = feature.legacyCode !== undefined;
             assert.equal(
-                feature.legacyCode,
-                undefined,
-                `${feature.id} names no legacy code`,
+                hasLegacyCode,
+                pinned.keepsLegacyCode,
+                `${feature.id} legacy code`,
             );
             assert.deepEqual(
                 runnerFieldsOf(

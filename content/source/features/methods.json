@@ -66,7 +66,11 @@
       "params": {
         "amount": "number"
       },
-      "runs": "src/engine/statuses.js removeStatus"
+      "runs": "src/engine/statuses.js removeStatus",
+      "compiles": {
+        "field": "decay",
+        "value": "perTurnEnd"
+      }
     },
     "loseAllStacks": {
       "kind": "lifecycle",

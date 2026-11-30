@@ -105,7 +105,6 @@
       "icon": "skill",
       "tint": "#6fa8ff",
       "stackMode": "add",
-      "decay": "perTurnEnd",
       "tooltip": "Ward adds a health buffer on your HP bar: each stack adds {values.hpPerStack} Ward HP. Hits meet Block first, then Ward absorbs the rest 1:1 before Poise and HP. Lose {values.decayPerTurn} stack ({derived.decayHp} Ward HP) at the start of your turn.",
       "sharedWord": true
     },
