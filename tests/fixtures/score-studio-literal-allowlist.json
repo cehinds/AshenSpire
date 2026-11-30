@@ -264,7 +264,16 @@
     "tools/score-studio/studio/weightBulk.js": {
       "max": 0
     },
+    "tools/score-studio/studio/weightBulkActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/weightBulkMenu.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/weightCategoryCards.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/weightPrompt.js": {
       "max": 0
     },
     "tools/score-studio/studio/weightRow.js": {

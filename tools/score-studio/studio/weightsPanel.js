@@ -18,6 +18,7 @@ import {
     RenderCategoryCards,
     ShownWeightEntries,
 } from './weightCategoryCards.js';
+import { RefreshWeightBulkMenu } from './weightBulkMenu.js';
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
 
@@ -76,6 +77,7 @@ function renderCategoryCards(
         entries,
         appliedGroups,
     );
+    return entries.length;
 }
 
 function weightsFilterState()
@@ -119,11 +121,12 @@ export function RenderWeights({ shifts = true } = {})
     const { query, categoryFilter } = weightsFilterState();
     const container = document.getElementById(CONTAINER_ID);
     container.innerHTML = '';
-    renderCategoryCards(
+    const shownCount = renderCategoryCards(
         container,
         query,
         categoryFilter,
     );
+    RefreshWeightBulkMenu(shownCount);
     if (categoryFilter === AllWeightsFilter || categoryFilter === NamingFilter)
     {
         RenderNamingLimitGroup(container, query);

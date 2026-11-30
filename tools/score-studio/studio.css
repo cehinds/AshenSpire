@@ -643,6 +643,15 @@ body.studio-body .weight-row.is-modified { background: rgba(224, 159, 62, .09); 
 /* Staged weight edits: marked until Apply (or Discard). */
 body.studio-body .weights-toolbar { flex-wrap: wrap; }
 body.studio-body .weights-actions { display: flex; flex-wrap: wrap; gap: var(--studio-gap-1); align-items: center; }
+/* The Weights menu: layer switches sit on one line; on a phone the panel spans the toolbar. */
+body.studio-body .weights-bulk .studio-menu-panel label.menu-item { display: flex; align-items: center; justify-content: flex-start; gap: var(--studio-gap-2); }
+body.studio-body .weights-toolbar .weights-bulk label.menu-item input { flex: 0 0 auto; width: auto; height: auto; max-width: none; margin: 0; }
+body.studio-body .weight-prompt-field { display: flex; align-items: center; justify-content: space-between; gap: var(--studio-gap-2); margin-top: var(--studio-gap-2); }
+@media (max-width: 600px) {
+  body.studio-body .weights-toolbar { position: relative; }
+  body.studio-body .weights-toolbar .weights-bulk { position: static; }
+  body.studio-body .weights-bulk > .studio-menu-panel { top: auto; left: 8px; right: 8px; width: auto; max-width: none; }
+}
 body.studio-body .weight-row.is-pending { background: rgba(106, 166, 255, .12); box-shadow: inset 3px 0 0 var(--st-accent); border-radius: 4px; padding: 4px 6px; margin: 0 -6px; }
 body.studio-body .weight-row.is-pending .weight-input { border-color: var(--st-accent); }
 body.studio-body .weight-row input { width: 64px; box-sizing: border-box; background: var(--st-surface-2); color: var(--st-text); border: 1px solid var(--st-border); border-radius: 4px; padding: 3px 6px; text-align: right; }

@@ -30,6 +30,12 @@ export function ResetToDefault(entries, settings)
     return count;
 }
 
+/** How many of entries Set to 0 leaves alone. */
+export function ZeroSkippedCount(entries, skipGroups = bulkConfig.zeroSkipGroups)
+{
+    return entries.filter((entry) => skipGroups.includes(entry.groupKey)).length;
+}
+
 /** Sets each row to 0 but those in a skipped group; gives { changed, skipped }. */
 export function SetToZero(entries, skipGroups = bulkConfig.zeroSkipGroups)
 {
