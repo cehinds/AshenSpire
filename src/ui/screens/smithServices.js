@@ -173,13 +173,6 @@ export function MountServiceOffer(
     });
 }
 
-/**
- * OpenMountService(host, { service, registries, run, meta, ... }) -> modal
- *
- * Selection is presentation state until Confirm: Back and Escape return with
- * the run byte-for-byte untouched. Confirm is the one commit, revalidated
- * by the model through the same plan the modal was drawn from.
- */
 function createSession({
     service,
     registries,
@@ -210,6 +203,13 @@ function createSession({
     };
 }
 
+/**
+ * OpenMountService(host, { service, registries, run, meta, ... }) -> modal
+ *
+ * Selection is presentation state until Confirm: Back and Escape return with
+ * the run byte-for-byte untouched. Confirm is the one commit, revalidated
+ * by the model through the same plan the modal was drawn from.
+ */
 export function OpenMountService(host, options)
 {
     const {
