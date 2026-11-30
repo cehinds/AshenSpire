@@ -361,7 +361,29 @@ if (userDataOverride)
 {
     app.setPath('userData', userDataOverride);
 }
-app.whenReady().then(Boot);
+// One app per user-data folder: a second launch focuses the first window instead of sharing state.
+function FocusExistingWindow()
+{
+    if (!mainWindow)
+    {
+        return;
+    }
+    if (mainWindow.isMinimized())
+    {
+        mainWindow.restore();
+    }
+    mainWindow.focus();
+}
+
+if (!app.requestSingleInstanceLock())
+{
+    app.quit();
+}
+else
+{
+    app.on('second-instance', FocusExistingWindow);
+    app.whenReady().then(Boot);
+}
 app.on('window-all-closed', () => app.quit());
 app.on('before-quit', () =>
 {
