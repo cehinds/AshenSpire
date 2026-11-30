@@ -322,14 +322,21 @@ test('refined payout rows allow up to 100 in Settings', () => {
 
 test('schema-11 and -12 saves load with an empty refined purse, and the v13 capture keeps its own', async () => {
   const { createSaveManager, createMemoryStorage, RUN_KEY } = await import('../src/engine/save.js');
-  for (const v of ['11', '12', '13']) {
+  for (const schema of ['11', '12', '13']) {
     const storage = createMemoryStorage();
-    storage.setItem(RUN_KEY, SaveFixtureBytes(v));
+    storage.setItem(RUN_KEY, SaveFixtureBytes(schema));
     const run = createSaveManager(storage).loadRun(REG);
-    assert.ok(run, `the schema-${v} save loads`);
+    assert.ok(run, `the schema-${schema} save loads`);
     assert.equal(run.schemaVersion, RUN_SCHEMA_VERSION);
     assert.equal(run.smithingStonesRefined, 0);
   }
-  for (const v of ['11', '12']) assert.equal('smithingStonesRefined' in JSON.parse(SaveFixtureBytes(v)), false, `v${v} was written without it`);
+  for (const schema of ['11', '12']) {
+    const savedRun = JSON.parse(SaveFixtureBytes(schema));
+    assert.equal(
+      'smithingStonesRefined' in savedRun,
+      false,
+      `v${schema} was written without it`,
+    );
+  }
   assert.equal(JSON.parse(SaveFixtureBytes('13')).smithingStonesRefined, 0, 'v13 writes it');
 });
