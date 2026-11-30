@@ -5,6 +5,7 @@ import { SaveDraft } from './draft.js';
 import { OpenContentEditor } from '../contentEditor/contentEditor.js';
 
 const CONTENT_PANEL_ID = 'tab-content';
+const KEEP_AUTO_NAMES_OFF = Object.freeze({ autoName: false });
 
 const workspaceFiles = Object.freeze({
     Has: path => Object.hasOwn(state.gameContent, path),
@@ -12,7 +13,7 @@ const workspaceFiles = Object.freeze({
     Write(path, text)
     {
         state.gameContent[path] = text;
-        SaveDraft({ autoName: false });
+        SaveDraft(KEEP_AUTO_NAMES_OFF);
     },
 });
 

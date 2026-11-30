@@ -6,16 +6,21 @@ import { StudioText } from '../studioText.js';
 
 const STANCES_MODULE = 'stances';
 const TRIANGLE_KEY = 'triangle';
+const DISABLED = false;
+const NO_STANCES = Object.freeze([]);
 const LIST_KEY = 'stances';
 const StanceTagText = Object.freeze({
     label: 'editorDock.addFeature.stanceTag',
 });
 
+const isOff = entry => entry.enabled === DISABLED;
+
 /** The approved stance list the game plays, or [] when the game plays no list. */
 export function ApprovedStanceList(registries = studioRegistries)
 {
     const settings = registries?.gameProfile?.modules?.[STANCES_MODULE];
-    return settings?.[TRIANGLE_KEY]?.[LIST_KEY] || [];
+    const triangle = settings?.[TRIANGLE_KEY];
+    return triangle?.[LIST_KEY] ?? NO_STANCES;
 }
 
 // The card tag an entry gives: its first related tag with the stance tag prefix.
@@ -38,7 +43,7 @@ export function StanceTagEntries(list = ApprovedStanceList())
                     id: stanceTagOf(entry),
                 },
             ),
-            enabled: entry.enabled !== false,
+            enabled: !isOff(entry),
         }))
         .filter(row => row.tag);
 }
@@ -47,7 +52,7 @@ export function StanceTagEntries(list = ApprovedStanceList())
 export function AvailableCardKinds(kinds, list = ApprovedStanceList())
 {
     const stanceOfKind = editTable.stanceTags.kindStances;
-    const off = new Set(list.filter(entry => entry.enabled === false).map(entry => entry.id));
+    const off = new Set(list.filter(isOff).map(entry => entry.id));
     return kinds.filter(kind => !off.has(stanceOfKind[kind]));
 }
 
