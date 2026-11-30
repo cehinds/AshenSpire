@@ -9,6 +9,11 @@ export function HandoffMarkerKey(scope)
     return `${ProjectStorageNames.handoffName}${scope}`;
 }
 
+function cleanKey(scope)
+{
+    return `${ProjectStorageNames.cleanName}${scope}`;
+}
+
 function tryWrite(storage, key, text)
 {
     try
@@ -46,6 +51,7 @@ export function WriteReloadHandoff({
 })
 {
     const markerKey = HandoffMarkerKey(keys.scope);
+    tryRemove(storage, cleanKey(keys.scope));
     if (tryWrite(storage, keys.draft, JSON.stringify(draft)))
     {
         tryRemove(storage, markerKey);
@@ -61,15 +67,24 @@ export function WriteReloadHandoff({
     return false;
 }
 
-/** Clears the marker; any draft write that succeeds calls it, since that draft is newer. */
+/** Clears the markers; any draft write that succeeds calls it, since that draft is newer. */
 export function ClearHandoffMarker(storage, scope)
 {
     tryRemove(storage, HandoffMarkerKey(scope));
+    tryRemove(storage, cleanKey(scope));
+}
+
+/** Drops the draft on purpose: the workspace matches the game, so boot restores no snapshot. */
+export function ClearDraftAsClean(storage, keys)
+{
+    tryRemove(storage, keys.draft);
+    tryRemove(storage, HandoffMarkerKey(keys.scope));
+    tryWrite(storage, cleanKey(keys.scope), ProjectStorageNames.switchedValue);
 }
 
 /**
  * At boot, before the draft restores: when the marker names the open project, or a saved
- * project has no draft at all, its stored snapshot is the draft, applied in memory.
+ * project has no draft it did not clear on purpose, its stored snapshot is the draft, applied in memory.
  * Storage is not written, so a snapshot too big for it still restores; the marker stays
  * until a draft write succeeds. Null when there is nothing to apply.
  */
@@ -82,8 +97,9 @@ function handoffTarget(storage, keys, activeId, defaultId)
     }
     // No draft at all for a saved project: its stored snapshot is the only copy to restore.
     const draftMissing = Boolean(keys.draft) && storage.getItem(keys.draft) === null;
+    const clearedOnPurpose = storage.getItem(cleanKey(keys.scope)) !== null;
     const isProject = Boolean(activeId) && activeId !== defaultId;
-    return draftMissing && isProject
+    return draftMissing && isProject && !clearedOnPurpose
         ? activeId
         : null;
 }

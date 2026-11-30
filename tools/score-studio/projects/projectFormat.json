@@ -24,10 +24,11 @@
     "game": "game"
   },
   "storage": {
-    "$note": "Browser keys. The active project id is scoped like the draft key, so each Pages channel keeps its own. The switch key marks one reload as a project switch.",
+    "$note": "Browser keys. The active project id is scoped like the draft key, so each Pages channel keeps its own. The switch key marks one reload as a project switch. The clean key marks a draft cleared on purpose.",
     "activeIdName": "ashenspire:scoreStudioProject:v1",
     "switchedName": "ashenspire:scoreStudioProjectSwitched:v1",
     "handoffName": "ashenspire:scoreStudioProjectHandoff:v1",
+    "cleanName": "ashenspire:scoreStudioProjectClean:v1",
     "databaseName": "ashenspire-score-studio-projects",
     "databaseVersion": 1,
     "tableName": "projects",

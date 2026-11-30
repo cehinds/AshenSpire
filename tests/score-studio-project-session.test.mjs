@@ -13,6 +13,7 @@ import {
 } from '../tools/score-studio/projects/projectSession.js';
 import {
     HandoffMarkerKey,
+    ClearDraftAsClean,
     ClearHandoffMarker,
     LoadHandoffDraft,
 } from '../tools/score-studio/projects/projectHandoff.js';
@@ -559,6 +560,30 @@ test('the game project with no draft restores nothing from a project record', as
     assert.equal(draft, null);
 });
 
+test('a draft cleared on purpose is not mistaken for a failed handoff', async () =>
+{
+    const storage = fakeStorage();
+    const keys = {
+        scope: '',
+        draft: draftKey,
+    };
+    storage.setItem(draftKey, 'old draft');
+    ClearDraftAsClean(storage, keys);
+    const load = () => LoadHandoffDraft({
+        storage,
+        keys,
+        activeId: 'marked',
+        defaultId: 'default',
+        readRecord: async () => ({ snapshot: { removedCardIds: ['core.saved'] } }),
+        revision: () => null,
+    });
+    assert.equal(await load(), null, 'a reset to the game stays reset');
+    storage.setItem(draftKey, 'newer draft');
+    ClearHandoffMarker(storage, '');
+    storage.removeItem(draftKey);
+    assert.ok(await load(), 'a later lost draft restores the project again');
+});
+
 test('a draft write that succeeds after the marker clears it, so a newer draft wins', async () =>
 {
     const storage = fakeStorage();
@@ -570,7 +595,8 @@ test('a draft write that succeeds after the marker clears it, so a newer draft w
         'utf8',
     );
     const clears = draftSource.split('ClearHandoffMarker(localStorage, draftScope)').length - 1;
-    assert.equal(clears, 3, 'the draft writer, the clean branch and StoreDraft each clear it');
+    assert.equal(clears, 2, 'the draft writer and StoreDraft each clear it');
+    assert.match(draftSource, /ClearDraftAsClean\(localStorage/, 'the clean branch marks the clear');
 });
 
 test('a marker for another project or no snapshot applies nothing', async () =>
