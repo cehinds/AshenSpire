@@ -1,7 +1,12 @@
 // Datalists of suggested values for text inputs, and the file loads every option source needs.
 // Sources are the kit's (formKit/optionSource.js): fixed options, a file, a section or the entry.
 import { DataList } from './dom.js';
-import { IsEntrySource, SourceFiles, SourceOptions } from './formKit/optionSource.js';
+import {
+    IsEntrySource,
+    SourceFiles,
+    SourceFolders,
+    SourceOptions,
+} from './formKit/optionSource.js';
 
 const LIST_ID_JOIN = '-';
 const SOURCE_KEYS = [
@@ -42,11 +47,21 @@ export class SuggestionLists
         this.lists = new Map();
     }
 
-    // Loads every file the fields read options from.
+    // Loads every file the fields read options from, and every file of the folders they name.
     async LoadFor(fields)
     {
-        const files = fieldSources(fields).flatMap((source) => SourceFiles(source, this.sections));
-        await Promise.all([...new Set(files)].map((file) => this.store.Load(file)));
+        const sources = fieldSources(fields);
+        const files = sources.flatMap((source) => SourceFiles(source, this.sections));
+        const folders = sources.flatMap((source) => SourceFolders(source, this.sections));
+        const listed = await Promise.all([...new Set(folders)].map((folder) =>
+        {
+            return this.store.FolderFiles(folder);
+        }));
+        const allFiles = new Set([
+            ...files,
+            ...listed.flat(),
+        ]);
+        await Promise.all([...allFiles].map((file) => this.store.Load(file)));
     }
 
     Options(source, entryValue)
