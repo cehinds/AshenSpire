@@ -6,6 +6,7 @@ import { API_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 
 const PATH = 'games/ashenspire/packs/core/routes.json';
 const INDENT = UI_CONFIG.sizes.jsonIndent;
+const LISTED_FOLDER = 'games/ashenspire/packs/core/enemies';
 const ORIGINAL = {
     maxBranches: 1,
 };
@@ -196,4 +197,24 @@ test('a file that fails to parse stays unloaded, so the next Load reads it again
     await assert.rejects(store.Load(PATH), SyntaxError);
     assert.deepEqual(await store.Load(PATH), ORIGINAL);
     assert.equal(api.reads, replies.length);
+});
+
+test('a folder lists its files on disk and its new ones once, as sorted paths', async () =>
+{
+    const onDisk = [
+        'b.json',
+        'a.json',
+    ];
+    const api = {
+        ListFolder: async () => onDisk,
+    };
+    const store = new ContentStore(api, INDENT, () => {});
+    store.CreateFile(`${LISTED_FOLDER}/c.json`, ORIGINAL);
+    const files = await store.FolderFiles(LISTED_FOLDER);
+    const expected = [
+        'a.json',
+        'b.json',
+        'c.json',
+    ].map((name) => `${LISTED_FOLDER}/${name}`);
+    assert.deepEqual(files, expected);
 });

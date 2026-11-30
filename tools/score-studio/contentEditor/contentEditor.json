@@ -900,6 +900,142 @@
       }
     ],
     "suite.studioCostsMatchFight": [],
+    "studioSettings.text": [
+      {
+        "path": "source",
+        "label": "Words from",
+        "type": "select",
+        "options": [
+          "studioText",
+          "uiStrings"
+        ]
+      },
+      {
+        "path": "uiStringsPrefix",
+        "label": "uiStrings id prefix",
+        "type": "text"
+      },
+      {
+        "path": "uiStringsForm",
+        "label": "uiStrings form",
+        "type": "select",
+        "options": [
+          "short",
+          "full",
+          "tip"
+        ]
+      }
+    ],
+    "studioSettings.timing": [
+      {
+        "path": "toastVisibleMs",
+        "label": "Toast time (ms)",
+        "type": "number"
+      },
+      {
+        "path": "draftSaveDelayMs",
+        "label": "Draft delay (ms)",
+        "type": "number"
+      },
+      {
+        "path": "textEditBurstMs",
+        "label": "Edit burst (ms)",
+        "type": "number"
+      },
+      {
+        "path": "generatePaintDelayMs",
+        "label": "Generator paint delay (ms)",
+        "type": "number"
+      }
+    ],
+    "studioSettings.history": [
+      {
+        "path": "undoDepth",
+        "label": "Undo depth",
+        "type": "number"
+      }
+    ],
+    "studioSettings.limits": [
+      {
+        "path": "sandboxLogLines",
+        "label": "Sandbox log lines",
+        "type": "number"
+      },
+      {
+        "path": "assetGalleryItems",
+        "label": "Art assets listed",
+        "type": "number"
+      },
+      {
+        "path": "rankShiftRows",
+        "label": "Rank shifts listed",
+        "type": "number"
+      },
+      {
+        "path": "pinnedNames",
+        "label": "Pinned names listed",
+        "type": "number"
+      },
+      {
+        "path": "diffPreviewLines",
+        "label": "Diff preview lines",
+        "type": "number"
+      },
+      {
+        "path": "generatorSampleNames",
+        "label": "Generator sample names",
+        "type": "number"
+      }
+    ],
+    "studioSettings.sandbox": [
+      {
+        "path": "seed",
+        "label": "Sandbox seed",
+        "type": "number"
+      }
+    ],
+    "studioSettings.generator": [
+      {
+        "path": "fitStepLimit",
+        "label": "Fit step limit",
+        "type": "number"
+      },
+      {
+        "path": "fitProbeStep",
+        "label": "Fit probe step",
+        "type": "number"
+      },
+      {
+        "path": "minPrimaryAmount",
+        "label": "Smallest main amount",
+        "type": "number"
+      }
+    ],
+    "studioSettings.override": [
+      {
+        "path": "rank.round",
+        "label": "Round rank",
+        "type": "boolean"
+      },
+      {
+        "path": "rank.min",
+        "label": "Lowest rank",
+        "type": "number",
+        "blankIs": null
+      },
+      {
+        "path": "cp.round",
+        "label": "Round CP",
+        "type": "boolean"
+      },
+      {
+        "path": "cp.min",
+        "label": "Lowest CP",
+        "type": "number",
+        "blankIs": null
+      }
+    ],
+
     "staminaOrbRing": [
       {
         "path": "radius",
@@ -1255,6 +1391,85 @@
           "type": "json"
         }
       ]
+    },
+    {
+      "id": "statuses",
+      "extends": "arrayFile",
+      "label": "Statuses",
+      "file": "content/source/statuses.json",
+      "listValue": "{part}",
+      "listDetail": "{tooltip}",
+      "fields": [
+        {
+          "path": "name",
+          "label": "Name",
+          "type": "text",
+          "omitEmpty": true,
+          "hiddenWhen": "$feature"
+        },
+        {
+          "path": "tooltip",
+          "label": "Tooltip",
+          "type": "text",
+          "multiline": true,
+          "omitEmpty": true,
+          "hiddenWhen": "$feature"
+        },
+        {
+          "path": "$feature",
+          "label": "Feature",
+          "type": "select",
+          "from": {
+            "sectionsWith": "featurePanels",
+            "whereSet": "parts.{part}",
+            "filledFrom": "featurePanels"
+          },
+          "hint": "The mechanics feature this status comes from. The link is engine content, so it is shown but not edited here.",
+          "shownWhen": "$feature",
+          "readOnly": true
+        },
+        {
+          "path": "part",
+          "label": "Feature part",
+          "type": "select",
+          "hint": "Which part of the feature this row is.",
+          "options": [
+            "status"
+          ],
+          "shownWhen": "$feature",
+          "readOnly": true
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$feature",
+        "part"
+      ],
+      "fieldChecks": [
+        "featureLinks"
+      ],
+      "featureLinks": "featurePanels"
+    },
+    {
+      "id": "keywords",
+      "extends": "arrayFile",
+      "label": "Keywords",
+      "file": "content/source/keywords.json",
+      "listDetail": "{tooltip}",
+      "fields": [
+        {
+          "path": "name",
+          "label": "Name",
+          "type": "text"
+        },
+        {
+          "path": "tooltip",
+          "label": "Tooltip",
+          "type": "text",
+          "multiline": true
+        }
+      ],
+      "fixedEntries": true
     },
     {
       "id": "mapRules",
@@ -1670,6 +1885,53 @@
       "label": "Wording",
       "file": "content/source/uiStrings.csv",
       "config": "wording.json"
+    },
+    {
+      "id": "studioSettings",
+      "label": "Studio settings",
+      "file": "tools/score-studio/studio/config/studioSettings.json",
+      "entries": [
+        {
+          "path": "text",
+          "label": "Text source",
+          "fieldSet": "studioSettings.text"
+        },
+        {
+          "path": "timing",
+          "label": "Timing",
+          "fieldSet": "studioSettings.timing"
+        },
+        {
+          "path": "history",
+          "label": "Undo",
+          "fieldSet": "studioSettings.history"
+        },
+        {
+          "path": "limits",
+          "label": "List limits",
+          "fieldSet": "studioSettings.limits"
+        },
+        {
+          "path": "sandbox",
+          "label": "Sandbox",
+          "fieldSet": "studioSettings.sandbox"
+        },
+        {
+          "path": "generator",
+          "label": "Pool generator",
+          "fieldSet": "studioSettings.generator"
+        },
+        {
+          "path": "overrides.card",
+          "label": "Card override",
+          "fieldSet": "studioSettings.override"
+        },
+        {
+          "path": "overrides.item",
+          "label": "Item override",
+          "fieldSet": "studioSettings.override"
+        }
+      ]
     },
     {
       "id": "tests",

@@ -7776,6 +7776,7 @@
         "option sources read fixed lists, file ids, a section and keys inside the entry": true,
         "an object source lists its keys but never a $ metadata key": true,
         "an any source joins the options of its members in order, once each": true,
+        "a section source on a folder section names that folder, so its files load first": true,
         "problems sit at a path, show under their parent, and a field fix clears them": true,
         "leaving a form drops refused typing but keeps a wrong stored value": true,
         "slots mark the control red and list messages on the line under the field": true,
@@ -7784,7 +7785,8 @@
         "number or token takes a number or a listed token and refuses anything else": true,
         "wording inserts a picked token at the cursor and previews it filled": true,
         "a checkbox writes true or false": true,
-        "the Cards status dropdown reads statuses.json and lists every status cards use": true
+        "the Cards status dropdown reads statuses.json and lists every status cards use": true,
+        "a sectionsWith source names every flagged section, so a new mechanics family counts": true
       }
     },
     "tests/content-editor-gate.test.mjs": {
@@ -8011,6 +8013,18 @@
         "the dry-run variable makes the ship script only list its edits": true
       }
     },
+    "tests/content-editor-status-sections.test.mjs": {
+      "category": "content",
+      "$note": "The Statuses and Keywords forms only write what the content build can project: a feature link",
+      "on": true,
+      "tests": {
+        "an edited unlinked status saves and projects with its new name and tooltip": true,
+        "an edited keyword saves and projects with its new tooltip, with no feature link": true,
+        "a status feature link is read-only, locked from JSON edits, and shows no Name": true,
+        "the link check passes every shipped status and flags a relink or a clashing prop": true,
+        "a linked status is offered only features with its part once templates merge": true
+      }
+    },
     "tests/content-editor-store.test.mjs": {
       "category": "content",
       "$note": "The Game content store: saves run one at a time and never lose an edit made while one is pending.",
@@ -8022,7 +8036,8 @@
         "overlapping loads of one file share one read, and an edit after it is kept": true,
         "a reload that finishes after an edit does not replace the edit": true,
         "Revert drops unsaved edits, but keeps one typed while the file was being read": true,
-        "a file that fails to parse stays unloaded, so the next Load reads it again": true
+        "a file that fails to parse stays unloaded, so the next Load reads it again": true,
+        "a folder lists its files on disk and its new ones once, as sorted paths": true
       }
     },
     "tests/content-editor-string-usage.test.mjs": {
@@ -18375,6 +18390,16 @@
         "studio save endpoint: without --editor-write the save is refused  + …": true,
         "studio save: templates.json is saved in its own shape, kind and no savedAt": true,
         "studio save: a held build lock refuses a card save before any write": true
+      }
+    },
+    "tests/score-studio-text-source.test.mjs": {
+      "category": "tooling",
+      "$note": "StudioText reads Score Studio's words from the source studioSettings.json names: studioText",
+      "on": true,
+      "tests": {
+        "the shipped setting reads studioText, and the words match the studioText files": true,
+        "the uiStrings source reads the prefixed row, fills tokens and falls back to the key": true,
+        "a key with no uiStrings row keeps its studioText word, and so does an unknown source": true
       }
     },
     "tests/score-studio-ui-text.test.mjs": {

@@ -88,6 +88,7 @@
   "newMapKey": "new",
   "suggestListPrefix": "ce-suggest-",
   "sectionParam": "contentSection",
+  "noteKey": "$note",
   "sizes": {
     "jsonIndent": 2,
     "maxTextRows": 24
@@ -114,6 +115,8 @@
       "insertTokenTitle": "Put a value in the text where the cursor is",
       "previewLabel": "Shows as: ",
       "saveHeld": "Not saved. Fix the red fields first ({count} left).",
+      "linkBroken": "The content build would stop on this link: {error}",
+      "linkWrongStatus": "{id} links {feature}, but that feature makes the status {statusId}.",
       "messageJoiner": " ",
       "listJoiner": ", "
     },
