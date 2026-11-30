@@ -38,7 +38,8 @@
   ],
   "editableFiles": [
     "tests/registry.json",
-    "engine/modules/characters/defaults.json"
+    "engine/modules/characters/defaults.json",
+    "engine/modules/stances/defaults.json"
   ],
   "editableExtensions": [
     ".json",
