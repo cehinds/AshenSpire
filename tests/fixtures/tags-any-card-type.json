@@ -10,7 +10,8 @@
     "trait:",
     "technique:",
     "damage:",
-    "delivery:"
+    "delivery:",
+    "source:"
   ],
   "profile": {
     "formatVersion": 1,

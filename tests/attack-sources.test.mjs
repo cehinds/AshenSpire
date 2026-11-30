@@ -44,12 +44,49 @@ test('every direct card, attack profile and armament has an explicit categorized
   }
 });
 
-test('contradictory sources and damage types fail content validation with the card ID', () => {
+test('contradictory sources and damage types resolve deterministically and pass validation', () => {
   for (const extra of ['source:spell', 'damage:fire']) {
     const id = extra === 'source:spell' ? 'gorefireSlash' : 'starstonePebble';
-    const b = { ...contentBundle, tagging: [...contentBundle.tagging, { family: 'card', scope: '', objectId: id, tagId: extra }] };
-    assert(validateContent(b).errors.some((e) => JSON.stringify(e).includes(id)), `${id} should fail`);
+    const addedRow = {
+      family: 'card',
+      scope: '',
+      objectId: id,
+      tagId: extra,
+    };
+    const b = { ...contentBundle, tagging: [...contentBundle.tagging, addedRow] };
+    const named = validateContent(b).errors.some((e) => JSON.stringify(e).includes(id));
+    assert.equal(named, false, `${id} with ${extra} is valid`);
+    const card = createRegistries(b).cards.get(id);
+    const effectAttack = card.effects.find((effect) => effect.attack)?.attack;
+    const carrier = {
+      tags: card.tags,
+      attack: {
+        ...card.attack,
+        ...effectAttack,
+      },
+    };
+    const resolved = attackDescriptor(carrier);
+    assert.deepEqual(attackDescriptor(carrier), resolved, `${id}: the same tags resolve the same way`);
+    const candidates = [
+      carrier.attack.damageType,
+      ...card.tags.filter((tag) => tag.startsWith('damage:')).map((tag) => tag.slice(7)),
+    ];
+    assert.ok(candidates.includes(resolved.damageType), `${id}: one authored or tagged type wins`);
+    assert.ok(resolved.source, `${id}: one source wins`);
   }
+});
+
+test('by default an authored source and damage type outrank tags that disagree', () => {
+  const carrier = {
+    tags: ['source:spell', 'damage:fire'],
+    attack: {
+      source: 'weapon',
+      damageType: 'slashing',
+    },
+  };
+  const resolved = attackDescriptor(carrier);
+  assert.equal(resolved.source, carrier.attack.source);
+  assert.equal(resolved.damageType, carrier.attack.damageType);
 });
 
 test('broad source categories do not grant cross-class equipment permission', () => {

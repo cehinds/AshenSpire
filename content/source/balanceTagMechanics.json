@@ -5,7 +5,13 @@
   },
   "identityConflicts": {
     "unlistedWinner": "last",
+    "authoredAttackWins": true,
     "precedence": {
+      "source": [
+        "spell",
+        "unarmed",
+        "weapon"
+      ],
       "camp": [
         "spell",
         "physical"
@@ -31,7 +37,8 @@
     },
     "$note": {
       "unlistedWinner": "When a card carries two tags of one identity family (two maneuver: tags, say), the family's precedence list picks the one that sets the card's identity; first listed wins. 'last' or 'first': which authored tag wins when the family has no list or neither tag is listed. Every tag stays on the card either way.",
-      "precedence": "Per identity family (camp, maneuver, school, counter, range, targeting), the values in winning order."
+      "authoredAttackWins": "true: an attack's authored source and damage components win over source: and damage: tags that disagree. false: the tags win, and a winning damage: tag replaces the authored components.",
+      "precedence": "Per family (camp, maneuver, school, counter, range, targeting, source, damage), the values in winning order."
     }
   }
 }
