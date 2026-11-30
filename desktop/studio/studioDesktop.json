@@ -3,7 +3,7 @@
   "appName": "Score Studio",
   "appId": "ScoreStudio",
   "repository": "cehinds/AshenSpire",
-  "shellVersion": 1,
+  "shellVersion": 2,
   "studioPath": "/tools/score-studio/",
   "channels": [
     {
@@ -122,6 +122,10 @@
     "window": {
       "width": 1440,
       "height": 900
+    },
+    "nativeMenu": {
+      "$note": "showDefault false removes Electron's default File/Edit/View/Window bar; Studio's own menu bar is the only one.",
+      "showDefault": false
     },
     "ipc": {
       "getInfo": "studio:getInfo",

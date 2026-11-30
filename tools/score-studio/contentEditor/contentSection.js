@@ -34,11 +34,26 @@ const CHECKBOX_TYPE = 'checkbox';
 const SCOPE_JOIN = '|';
 const FOCUSABLE_CONTROLS = 'input, select, textarea';
 const OBJECT_TYPE = 'object';
+const ENTRY_PATTERN_START = '.{';
 
 // A section's card pricing rules, or undefined for a section that prices nothing.
 function sectionPricing(section)
 {
     return section.config?.formulaPricing;
+}
+
+// The note for `path`, or for its entries: a map's note is keyed `<path>.{name}` (balanceNotes.js).
+function noteForPath(notes, path)
+{
+    if (Object.hasOwn(notes, path))
+    {
+        return notes[path];
+    }
+    const entriesKey = Object.keys(notes)
+        .find((key) => key.startsWith(`${path}${ENTRY_PATTERN_START}`));
+    return entriesKey === undefined
+        ? undefined
+        : notes[entriesKey];
 }
 
 // A field without its own hint shows the entry's note for its path, so the words live once.
@@ -47,7 +62,7 @@ function withNoteHint(field, entryValue, noteKey)
     const notes = entryValue?.[noteKey];
     const hasNotes = notes !== null && typeof notes === OBJECT_TYPE;
     const note = hasNotes
-        ? notes[field.path]
+        ? noteForPath(notes, field.path)
         : undefined;
     if (field.hint || !note)
     {

@@ -12,6 +12,8 @@
     "serve": "node tools/serve.mjs --no-open",
     "dev": "node tools/serve.mjs --watch",
     "studio": "node tools/score-studio/launch.mjs",
+    "studio:text-dump": "node tools/score-studio-text-dump.mjs",
+    "parity:features": "node tools/feature-parity.mjs",
     "play": "node tools/owner/play.mjs",
     "check": "node tools/owner/check.mjs",
     "ship": "node tools/owner/ship.mjs",

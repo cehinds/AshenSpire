@@ -346,6 +346,12 @@
       "$note": "The Weights tab's Naming group: the card name length limit and keep order, staged like other weight edits. No listeners beyond the group's own."
     },
     {
+      "id": "namingPoolsGroup",
+      "path": "./namingPoolsGroup.js",
+      "enabled": true,
+      "$note": "The Weights tab's Name words group: each naming table as rows of a tag and its word pool chips, staged like other weight edits. No listeners beyond the group's own."
+    },
+    {
       "id": "weightSettings",
       "path": "./weightSettings.js",
       "enabled": true,
