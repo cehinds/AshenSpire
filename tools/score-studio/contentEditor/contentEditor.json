@@ -1363,7 +1363,8 @@
           "type": "select",
           "from": {
             "sectionsWith": "featurePanels",
-            "whereSet": "parts.{part}"
+            "whereSet": "parts.{part}",
+            "filledFrom": "featurePanels"
           },
           "hint": "The mechanics feature this status comes from. The link is engine content, so it is shown but not edited here.",
           "shownWhen": "$feature",
@@ -1385,7 +1386,11 @@
       "lockedKeys": [
         "$feature",
         "part"
-      ]
+      ],
+      "fieldChecks": [
+        "featureLinks"
+      ],
+      "featureLinks": "featurePanels"
     },
     {
       "id": "keywords",
