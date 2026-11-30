@@ -21,8 +21,24 @@ import { profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
 import { fixCoreMechanics as shipped } from '../src/content/generated/fixCoreMechanics.js';
 import { WithFixCoreFactors, WithStanceModuleFactors } from './helpers/mech-c.mjs';
 import { POISE_ON_MODULES } from './helpers/poise-on.mjs';
+import { MANEUVERS_ON_MODULES } from './helpers/maneuvers-on.mjs';
 
-const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { ...POISE_ON_MODULES, effects: { physicalDamageMultiplier: 1, playerDamageMultiplier: 1, enemyDamageMultiplier: 1, blockGainMultiplier: 1 } } });
+const profile = resolveGameProfile({
+  formatVersion: 1,
+  core: 'ashen.core@2.0.0',
+  modules:
+  {
+    ...POISE_ON_MODULES,
+    ...MANEUVERS_ON_MODULES,
+    effects:
+    {
+      physicalDamageMultiplier: 1,
+      playerDamageMultiplier: 1,
+      enemyDamageMultiplier: 1,
+      blockGainMultiplier: 1,
+    },
+  },
+});
 const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
 const SLASH = { kind: 'attack', moveId: 'slash', damage: 8, hits: 1,
   combatProfile: { camp: 'physical', maneuver: 'attack', damageType: 'slashing', range: 'melee', targeting: 'single', traits: [], stanceTrigger: false } };
