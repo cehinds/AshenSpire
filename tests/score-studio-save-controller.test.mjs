@@ -437,6 +437,7 @@ function setupSaveUi({ savedFiles, choice, storage, asked, weights })
   const { fetchJson } = createFakeServer(savedFiles, httpOk);
   return InitStudioSaveUi({
     state: {
+      repoScoring: repoWeights,
       artLayers: emptyLayers,
       itemArtLayers: emptyLayers,
       repoArtLayers: emptyLayers,
@@ -732,14 +733,24 @@ test('studio save: acceptCurrent takes a file read against what was saved as Sav
   });
 
 const weightsName = StudioSaveFileNames.Weights;
-const savedWeightsData = Object.freeze({
-  scoring: {
-    costs: {
-      sp: {
-        weight: 9,
-      },
+const repoWeights = Object.freeze({
+  costs: {
+    sp: {
+      weight: -5,
     },
   },
+});
+const savedWeightsData = Object.freeze({
+  scoringChanges: [
+    {
+      path: [
+        'costs',
+        'sp',
+        'weight',
+      ],
+      value: 9,
+    },
+  ],
   categories: [
     {
       id: 'saved',
@@ -759,7 +770,7 @@ function fakeWeightsPage()
 {
   const page = {
     data: {
-      scoring: {},
+      scoringChanges: [],
       categories: [],
       assignments: {},
       defaults: {},
@@ -835,8 +846,8 @@ test('studio save: Use the saved file puts the saved weights and settings into t
     });
     assert.equal(asked.count, 1);
     const storedDraft = JSON.parse(storage.draft);
-    const { scoring, ...savedSettings } = savedWeightsData;
-    assert.deepEqual(storedDraft.scoring, scoring);
+    const { scoringChanges, ...savedSettings } = savedWeightsData;
+    assert.equal(storedDraft.scoring.costs.sp.weight, scoringChanges[0].value);
     assert.deepEqual(storedDraft.weightSettings, savedSettings);
     assert.equal(storedDraft.pendingScoring, null);
   });
@@ -858,7 +869,7 @@ test('studio save: the saved weights file gives its settings to a draft made bef
     });
     assert.equal(ui.savedWeightSettings(), null);
     await ui.loadSavedFiles();
-    const { scoring, ...savedSettings } = savedWeightsData;
+    const { scoringChanges, ...savedSettings } = savedWeightsData;
     assert.deepEqual(ui.savedWeightSettings(), savedSettings);
-    assert.equal(Object.keys(scoring).length > 0, true);
+    assert.equal(scoringChanges.length > 0, true);
   });

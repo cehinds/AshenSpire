@@ -60,6 +60,42 @@ function writePath(root, path, value)
   else node[last] = structuredClone(value);
 }
 
+// What a config changes against the repo's, as { path, value } (path a key array), so a saved file
+// keeps only its own edits; a removed leaf is { path, removed: true }.
+export function ScoringChanges(repo, scoring)
+{
+  return ScoringDiffKeys(repo, scoring).map((path) =>
+  {
+    const value = readPath(scoring, path);
+    return value === undefined
+      ? { path, removed: true }
+      : { path, value: structuredClone(value) };
+  });
+}
+
+// The repo config with saved changes laid over it. A change whose path the repo no longer has is
+// dropped and counted, so a later repo edit to any other value survives.
+export function ApplyScoringChanges(repo, changes)
+{
+  const scoring = structuredClone(repo);
+  const changeList = Array.isArray(changes)
+    ? changes
+    : [];
+  let dropped = 0;
+  for (const change of changeList)
+  {
+    const path = change?.path;
+    const known = Array.isArray(path) && path.length > 0 && readPath(repo, path) !== undefined;
+    if (!known)
+    {
+      dropped += 1;
+      continue;
+    }
+    writePath(scoring, path, change.removed ? undefined : change.value);
+  }
+  return { scoring, dropped };
+}
+
 // The config Apply produces: the applied config with every staged difference (base -> pending) replayed on it.
 export function MergePendingScoring(applied, base, pending)
 {

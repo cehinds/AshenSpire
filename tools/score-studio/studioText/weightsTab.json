@@ -23,9 +23,10 @@
     "naming": "Naming"
   },
   "categories": {
-    "$note": "The Weights tab's own categories: the one rows fall back to, and the hover line naming a row's category.",
+    "$note": "The Weights tab's own categories: the one rows fall back to, the hover line naming a row's category, and the toast when saved weight changes no longer fit the game.",
     "unsorted": "Unsorted",
-    "rowTitle": "Category: {category}"
+    "rowTitle": "Category: {category}",
+    "droppedChanges": "{count} saved weight changes were left out: the game no longer has those values."
   },
   "actions": {
     "$note": "The buttons that stage, apply, save, import and export weight changes, and their tooltips.",

@@ -1,18 +1,24 @@
 {
-  "$note": "Cases for the Studio weights file: the applied weights and Weights tab settings a Save writes, and what the server refuses.",
+  "$note": "Cases for the Studio weights file: the weight changes and Weights tab settings a Save writes, what the server refuses, and how saved changes land on a repo config that moved on (repo, studio, repoLater, expectedLater; goneChange names a value the repo no longer has).",
   "data": {
-    "scoring": {
-      "costs": {
-        "sp": {
-          "weight": 5
-        }
+    "scoringChanges": [
+      {
+        "path": [
+          "costs",
+          "sp",
+          "weight"
+        ],
+        "value": 5
       },
-      "layers": {
-        "rank": {
-          "enabled": false
-        }
+      {
+        "path": [
+          "layers",
+          "rank",
+          "enabled"
+        ],
+        "value": false
       }
-    },
+    ],
     "categories": [
       {
         "id": "costs",
@@ -32,10 +38,10 @@
   },
   "refused": [
     {
-      "label": "scoring that is not an object",
-      "field": "scoring",
-      "value": [],
-      "message": "scoring must be a JSON object"
+      "label": "scoringChanges that are not a list",
+      "field": "scoringChanges",
+      "value": {},
+      "message": "scoringChanges must be an array"
     },
     {
       "label": "categories that are not a list",
@@ -48,6 +54,84 @@
       "field": "defaults",
       "value": 3,
       "message": "defaults must be a JSON object"
+    },
+    {
+      "label": "a scoring change with no path",
+      "field": "scoringChanges",
+      "value": [
+        {
+          "value": 1
+        }
+      ],
+      "message": "scoringChanges must be an array"
     }
-  ]
+  ],
+  "repo": {
+    "costs": {
+      "sp": {
+        "weight": -5
+      },
+      "mp": {
+        "weight": -15
+      }
+    },
+    "layers": {
+      "rank": {
+        "enabled": true
+      }
+    }
+  },
+  "repoLater": {
+    "costs": {
+      "sp": {
+        "weight": -5
+      },
+      "mp": {
+        "weight": -12
+      }
+    },
+    "layers": {
+      "rank": {
+        "enabled": true
+      }
+    }
+  },
+  "studio": {
+    "costs": {
+      "sp": {
+        "weight": 5
+      },
+      "mp": {
+        "weight": -15
+      }
+    },
+    "layers": {
+      "rank": {
+        "enabled": false
+      }
+    }
+  },
+  "expectedLater": {
+    "costs": {
+      "sp": {
+        "weight": 5
+      },
+      "mp": {
+        "weight": -12
+      }
+    },
+    "layers": {
+      "rank": {
+        "enabled": false
+      }
+    }
+  },
+  "goneChange": {
+    "path": [
+      "costs",
+      "hp",
+      "weight"
+    ],
+    "value": 3
+  }
 }

@@ -19,6 +19,7 @@ import {
     StableJson,
 } from './studioSaveFiles.js';
 import { StudioText } from './studioText.js';
+import { ApplyScoringChanges, ScoringChanges } from './weightsStaging.js';
 
 export const StudioSaveMenuLabel = Object.freeze({
     Local: StudioText('toolsDialogs.studioSaveUi.menuLocal'),
@@ -208,11 +209,11 @@ function registerWeightsFile(deps)
     });
 }
 
-function draftWeightsData(draft)
+function draftWeightsData(draft, repoScoring)
 {
     const settings = draft.weightSettings;
     return {
-        scoring: draft.scoring,
+        scoringChanges: ScoringChanges(repoScoring, draft.scoring),
         categories: settings?.categories,
         assignments: settings?.assignments,
         defaults: settings?.defaults,
@@ -364,7 +365,7 @@ class StudioSaveUi
             [StudioSaveFileNames.Decks]: {
                 decks: arrayOr(draft.customDecks, state.customDecks),
             },
-            [StudioSaveFileNames.Weights]: draftWeightsData(draft),
+            [StudioSaveFileNames.Weights]: draftWeightsData(draft, state.repoScoring),
         };
     }
 
@@ -442,10 +443,11 @@ class StudioSaveUi
         {
             return;
         }
+        const repoScoring = this.#deps.state.repoScoring;
         Object.assign(
             draft,
             this.#deps.clone({
-                scoring: savedWeights.scoring,
+                scoring: ApplyScoringChanges(repoScoring, savedWeights.scoringChanges).scoring,
                 weightSettings: this.savedWeightSettings(),
                 pendingScoring: null,
                 pendingBase: null,

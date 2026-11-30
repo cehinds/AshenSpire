@@ -64,7 +64,6 @@ const textEncoding = 'utf8';
 const httpBadRequest = 400;
 const httpConflict = 409;
 const weightsObjectKeys = Object.freeze([
-    'scoring',
     'assignments',
     'defaults',
 ]);
@@ -783,9 +782,20 @@ function requireObjects(data, keys)
     }
 }
 
+function isScoringChange(change)
+{
+    const hasPath = isPlainObject(change) && Array.isArray(change.path) && change.path.length > 0;
+    return hasPath && change.path.every((key) => typeof key === 'string');
+}
+
 function checkWeightsData(data)
 {
     requireObjects(data, weightsObjectKeys);
+    requireArrayOf(
+        data.scoringChanges,
+        isScoringChange,
+        'scoringChanges must be an array of { path, value } with a non-empty key list.',
+    );
     requireArrayOf(
         data.categories,
         isPlainObject,

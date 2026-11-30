@@ -21,6 +21,10 @@ import {
   StudioSaveDocument,
   StudioSaveFileNames,
 } from '../tools/score-studio/studioSaveFiles.js';
+import {
+  ApplyScoringChanges,
+  ScoringChanges,
+} from '../tools/score-studio/weightsStaging.js';
 
 const tempPrefix = 'ashen-studio-weights-';
 const textEncoding = 'utf8';
@@ -92,3 +96,29 @@ for (const refused of fixture.refused)
     });
   });
 }
+
+test('weights save: changes round trip onto the same repo config', () =>
+{
+  const changes = JSON.parse(JSON.stringify(ScoringChanges(fixture.repo, fixture.studio)));
+  const { scoring, dropped } = ApplyScoringChanges(fixture.repo, changes);
+  assert.deepEqual(scoring, fixture.studio);
+  assert.equal(dropped, 0);
+});
+
+test('weights save: a repo change to an untouched value survives the saved changes', () =>
+{
+  const changes = ScoringChanges(fixture.repo, fixture.studio);
+  const { scoring } = ApplyScoringChanges(fixture.repoLater, changes);
+  assert.deepEqual(scoring, fixture.expectedLater);
+});
+
+test('weights save: a change to a value the repo no longer has is dropped and counted', () =>
+{
+  const changes = [
+    ...ScoringChanges(fixture.repo, fixture.studio),
+    fixture.goneChange,
+  ];
+  const { scoring, dropped } = ApplyScoringChanges(fixture.repoLater, changes);
+  assert.equal(dropped, 1);
+  assert.deepEqual(scoring, fixture.expectedLater);
+});

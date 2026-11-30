@@ -84,12 +84,13 @@ export const StudioSaveFiles = Object.freeze({
         dataKeys: Object.freeze(['decks']),
         stampsSavedAt: true,
     }),
-    // The applied weights with the Weights tab's own categories, moves and defaults.
+    // The applied weights' changes against the game's, with the Weights tab's own categories,
+    // moves and defaults.
     [StudioSaveFileNames.Weights]: Object.freeze({
         path: studioSavePath(StudioSaveFileNames.Weights),
         kind: StudioWeightsKind,
         dataKeys: Object.freeze([
-            'scoring',
+            'scoringChanges',
             'categories',
             'assignments',
             'defaults',
