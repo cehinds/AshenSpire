@@ -119,6 +119,9 @@ test('ScoreCard still scores every core card after every removable weight is rem
   assert.ok(removed > 0);
   for (const [id, face] of Object.entries(measureCards()))
   {
-    assert.doesNotThrow(() => ScoreCard(face, pared), id);
+    const before = ScoreCard(face, scoring);
+    const after = ScoreCard(face, pared);
+    assert.equal(after.raw, before.raw, id);
+    assert.deepEqual(after.parts, before.parts, id);
   }
 });

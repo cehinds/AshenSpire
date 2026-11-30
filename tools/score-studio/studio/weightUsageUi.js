@@ -40,6 +40,7 @@ const Text = Object.freeze({
     addTip: 'weightsTab.usage.addTip',
     added: 'weightsTab.usage.added',
     exists: 'weightsTab.usage.exists',
+    revealed: 'weightsTab.usage.revealed',
     noKey: 'weightsTab.usage.noKey',
 });
 const Tag = Object.freeze({
@@ -98,6 +99,20 @@ export function RemoveWeight(group, id)
     Toast(StudioText(Text.removed, { key: id }));
 }
 
+// A tag that exists but is hidden at 0 is shown again; any other existing weight is refused.
+function revealExisting(group, key)
+{
+    if (group !== WeightGroup.tags)
+    {
+        Toast(StudioText(Text.exists, { key }));
+        return false;
+    }
+    KeepTagShown(key);
+    RenderWeights();
+    Toast(StudioText(Text.revealed, { key }));
+    return true;
+}
+
 /** Adds a weight with its starting entry; false when the key is blank or taken. */
 export function AddWeight(group, id)
 {
@@ -109,8 +124,7 @@ export function AddWeight(group, id)
     }
     if (Object.hasOwn(ShownScoring()[group] || {}, key))
     {
-        Toast(StudioText(Text.exists, { key }));
-        return false;
+        return revealExisting(group, key);
     }
     ApplyWeightEdit(() =>
     {
