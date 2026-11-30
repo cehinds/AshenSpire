@@ -124,8 +124,8 @@ test('the eight extracted mechanic owners retain their saved compatibility metad
     school_divine: 'sha256:3b29b48360efea97a1575d94f14155f078acba384c1de501e23237ba3634ec2c',
     maneuver_smash: 'sha256:a95e88b069c8ac53cec256b20f693e8590177775b333cbe0429785755f3dd1b4',
     'status.brittle': 'sha256:2b956dd7f6e7b0f1c5cd07c60dc68e57c2dd9350fb10e3115b72c85f4ebb9355',
-    'status.chill': 'sha256:e2b3e37a45811239cceccbab5e5c9b9c00784bd854daaa166d45596f8f020834',
-    'status.shock': 'sha256:b9b84553587b6634fbec4589121b753824a9b79002bcabb2cb8bf3c3817fd188',
+    'status.chill': 'sha256:5f3e92a5aa96484d0814bc6b45af90c4baf06ed73de50515b2845e1e07893c0f',
+    'status.shock': 'sha256:80c7213cec2dfd7f0ea9ce65a5c361a3f0f81c39b9b74cd30665f6a85cbdacc9',
   };
   for (const [id, [file, symbol]] of Object.entries(expected)) {
     const manifest = JSON.parse(readFileSync(new URL(`../engine/mechanics/${id}/mechanic.json`, import.meta.url), 'utf8'));

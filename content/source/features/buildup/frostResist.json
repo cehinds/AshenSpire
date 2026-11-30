@@ -31,9 +31,6 @@
       "name": "Weathered",
       "icon": "armour",
       "stackMode": "refresh",
-      "decay": {
-        "duration": "{values.turns}"
-      },
       "resists": {
         "status": "frost",
         "percent": "{values.resistPercent}"
