@@ -1,49 +1,88 @@
 // One inspector row per numeric upgrade value: the number the upgraded card stores and plays.
-import { EscapeHtml } from './studioCore.js';
+// The ids, classes, fields and words come from upgradeRows.json.
+import upgradeTable from './upgradeRows.json' with { type: 'json' };
 import { ApplyLiveCardEdit, CommitLiveCardEdit, CreateEditBurst } from './cardEdit.js';
-
-const UPGRADE_LIST_ID = 'upgrade-features-list';
-const UPGRADE_VALUE_FIELDS = [
-    'amount',
-    'stacks',
-];
-const UPGRADE_VALUE_MAX = 99;
-const FEATURE_ROW_CLASS = 'feature-row';
-const STATUS_OP = 'applyStatus';
+import { StudioText } from '../studioText.js';
 
 function upgradeValueField(effect)
 {
     const isNumber = (field) =>
         typeof effect?.[field] === 'number' && Number.isFinite(effect[field]);
-    return UPGRADE_VALUE_FIELDS.find(isNumber);
+    return upgradeTable.valueFields.find(isNumber);
+}
+
+function createElementOf(tagName, className)
+{
+    const element = document.createElement(tagName);
+    if (className)
+    {
+        element.className = className;
+    }
+    return element;
+}
+
+function setAttributes(element, values)
+{
+    for (const [attributeKey, value] of Object.entries(values))
+    {
+        element.setAttribute(upgradeTable.attributes[attributeKey], String(value));
+    }
+}
+
+function effectName(effect)
+{
+    return effect.op === upgradeTable.statusOp
+        ? effect.status
+        : effect.op;
+}
+
+function upgradeLabel(effect)
+{
+    const label = createElementOf(upgradeTable.tags.label, upgradeTable.classes.label);
+    const name = createElementOf(upgradeTable.tags.name);
+    name.textContent = effectName(effect);
+    label.append(StudioText(upgradeTable.text.label), name);
+    return label;
+}
+
+function upgradeInput(effect, index, field)
+{
+    const input = createElementOf(upgradeTable.tags.input);
+    setAttributes(input, {
+        type: upgradeTable.inputType,
+        min: upgradeTable.valueMin,
+        max: upgradeTable.valueMax,
+        value: effect[field],
+        title: StudioText(upgradeTable.text.valueTip),
+    });
+    input.dataset[upgradeTable.dataset.index] = String(index);
+    input.dataset[upgradeTable.dataset.field] = field;
+    return input;
 }
 
 function upgradeValueRow(effect, index, field)
 {
-    const row = document.createElement('div');
-    row.className = FEATURE_ROW_CLASS;
-    const name = effect.op === STATUS_OP
-        ? effect.status
-        : effect.op;
-    row.innerHTML = `<span class="feature-label">Upgrade: <strong>${
-        EscapeHtml(name)
-    }</strong></span>
-    <div class="feature-controls"><input type="number" min="0" max="${UPGRADE_VALUE_MAX}"
-      value="${EscapeHtml(effect[field])}" data-upg-index="${index}" data-upg-field="${field}"
-      title="The upgraded card's own number" /></div>`;
+    const row = createElementOf(upgradeTable.tags.row, upgradeTable.classes.row);
+    const controls = createElementOf(
+        upgradeTable.tags.controls,
+        upgradeTable.classes.controls,
+    );
+    controls.append(upgradeInput(effect, index, field));
+    row.append(upgradeLabel(effect), controls);
     return row;
 }
 
 /** Lists the selected card's numeric upgrade values, one editable row each. */
-export function RenderUpgradeRows(def)
+export function RenderUpgradeRows(definition)
 {
-    const list = document.getElementById(UPGRADE_LIST_ID);
+    const list = document.getElementById(upgradeTable.listId);
     if (!list)
     {
         return;
     }
     list.replaceChildren();
-    (def.upgrade?.effects || []).forEach((effect, index) =>
+    const effects = definition.upgrade?.effects || [];
+    effects.forEach((effect, index) =>
     {
         const field = upgradeValueField(effect);
         if (field)
@@ -55,33 +94,36 @@ export function RenderUpgradeRows(def)
 
 function applyUpgradeNumber(burst, target)
 {
-    const index = Number(target.dataset.upgIndex);
-    const field = target.dataset.upgField;
-    if (!Number.isInteger(index) || !UPGRADE_VALUE_FIELDS.includes(field))
+    const index = Number(target.dataset[upgradeTable.dataset.index]);
+    const field = target.dataset[upgradeTable.dataset.field];
+    if (!Number.isInteger(index) || !upgradeTable.valueFields.includes(field))
     {
         return false;
     }
-    const wanted = Math.max(0, Number(target.value) || 0);
-    ApplyLiveCardEdit(burst, (d) =>
+    const wanted = Math.max(upgradeTable.valueMin, Number(target.value) || 0);
+    ApplyLiveCardEdit(burst, (draftCard) =>
     {
-        d.upgrade.effects[index][field] = wanted;
+        draftCard.upgrade.effects[index][field] = wanted;
     });
     return true;
 }
 
 export function Wire()
 {
-    const list = document.getElementById(UPGRADE_LIST_ID);
+    const list = document.getElementById(upgradeTable.listId);
     if (!list)
     {
         return;
     }
     const burst = CreateEditBurst();
-    list.addEventListener('focusin', () => burst.end());
-    list.addEventListener('input', (e) => applyUpgradeNumber(burst, e.target));
-    list.addEventListener('change', (e) =>
+    list.addEventListener(upgradeTable.events.burstEnd, () => burst.end());
+    list.addEventListener(
+        upgradeTable.events.live,
+        (event) => applyUpgradeNumber(burst, event.target),
+    );
+    list.addEventListener(upgradeTable.events.commit, (event) =>
     {
-        if (applyUpgradeNumber(burst, e.target))
+        if (applyUpgradeNumber(burst, event.target))
         {
             CommitLiveCardEdit();
         }
