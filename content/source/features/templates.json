@@ -69,5 +69,10 @@
     "$note": "A status that hurts or heals its holder at the start of each of its turns, by its stacks.",
     "extends": "statusBase",
     "family": "damageOverTime"
+  },
+  "classBuffBase": {
+    "$note": "A status a class power leaves on its holder; its hooks act when an event happens, by its stacks.",
+    "extends": "statusBase",
+    "family": "classBuffs"
   }
 }
