@@ -294,14 +294,64 @@ test('MergeSnapshot: a folder where a file must go aborts before anything change
     assert.deepEqual(BackupFolders(parentDir), []);
 });
 
-test('MergeSnapshot: a folder at a file path aborts before anything changes', () =>
+test('MergeSnapshot: a folder of your files at a file path aborts before any change', () =>
 {
     const { workspaceDir, options } = TransactionFixture();
     rmSync(join(workspaceDir, 'b.json'));
-    mkdirSync(join(workspaceDir, 'b.json'));
+    Put(workspaceDir, 'b.json/notes.txt', 'mine');
     const before = TreeOf(workspaceDir);
     assert.throws(() => Workspace.MergeSnapshot(options), /is a folder in your workspace/);
     assert.deepEqual(TreeOf(workspaceDir), before);
+});
+
+function ReshapeFixture(oldEntries, newEntries)
+{
+    const parentDir = NewDir('reshape');
+    const workspaceDir = join(parentDir, 'ws');
+    const snapshotDir = join(parentDir, 'snap');
+    Object.entries(oldEntries).forEach(([file, text]) => Put(workspaceDir, file, text));
+    Object.entries(newEntries).forEach(([file, text]) => Put(snapshotDir, file, text));
+    const options = {
+        workspaceDir,
+        oldFiles: ListOf(oldEntries),
+        newFiles: ListOf(newEntries),
+        newSnapshotDir: snapshotDir,
+        ignore: IGNORE,
+        backupPrefix: BACKUP_PREFIX,
+    };
+    return { workspaceDir, options };
+}
+
+test('MergeSnapshot: an unedited file the update turns into a folder is replaced', () =>
+{
+    const { workspaceDir, options } = ReshapeFixture(
+        { 'tools/helper': 'old' },
+        { 'tools/helper/index.js': 'new' },
+    );
+    const result = Workspace.MergeSnapshot(options);
+    assert.deepEqual(result.deleted, ['tools/helper']);
+    assert.equal(Read(workspaceDir, 'tools/helper/index.js'), 'new');
+});
+
+test('MergeSnapshot: a folder the update turns into a file is replaced', () =>
+{
+    const { workspaceDir, options } = ReshapeFixture(
+        { 'tools/helper/index.js': 'old' },
+        { 'tools/helper': 'new' },
+    );
+    Workspace.MergeSnapshot(options);
+    assert.equal(Read(workspaceDir, 'tools/helper'), 'new');
+});
+
+test('MergeSnapshot: an edited file the update turns into a folder still aborts', () =>
+{
+    const { workspaceDir, options } = ReshapeFixture(
+        { 'tools/helper': 'old' },
+        { 'tools/helper/index.js': 'new' },
+    );
+    Put(workspaceDir, 'tools/helper', 'edited');
+    assert.throws(() => Workspace.MergeSnapshot(options), /is a file in your workspace/);
+    assert.equal(Read(workspaceDir, 'tools/helper'), 'edited');
 });
 
 test('MergeSnapshot: a successful merge leaves no backup folder', () =>

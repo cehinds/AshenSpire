@@ -140,7 +140,20 @@ function IsFile(file)
     }
 }
 
+function ToRelative(workspaceDir, file)
+{
+    return path.relative(workspaceDir, file).split(path.sep).join('/');
+}
+
+// A folder the update turns into a file may only hold files the update removes anyway.
+function FolderEmptiesOut(context, relativePath)
+{
+    const inside = ListWorkspaceFiles(context.workspaceDir, context.ignore, relativePath);
+    return inside.every((file) => context.removals.has(file));
+}
+
 // A file where a folder must go (or the reverse) is found before anything is written.
+// Checks run against the tree as it stands once the planned removals are done.
 function CheckCopyStep(context, step)
 {
     const target = path.join(context.workspaceDir, step.relativePath);
@@ -148,20 +161,24 @@ function CheckCopyStep(context, step)
     {
         throw new Error(`The update has no file ${step.relativePath}.`);
     }
-    if (fs.existsSync(target) && !IsFile(target))
+    const isFolder = fs.existsSync(target) && !IsFile(target);
+    if (isFolder && !FolderEmptiesOut(context, step.relativePath))
     {
         throw new Error(`${step.relativePath} is a folder in your workspace.`);
     }
-    CheckParentFolders(context.workspaceDir, target);
+    CheckParentFolders(context, target);
 }
 
-function CheckParentFolders(workspaceDir, target)
+function CheckParentFolders(context, target)
 {
+    const { workspaceDir } = context;
     for (let folder = path.dirname(target); folder !== workspaceDir; folder = path.dirname(folder))
     {
-        if (fs.existsSync(folder) && !fs.statSync(folder).isDirectory())
+        const blocksFolder = IsFile(folder)
+            && !context.removals.has(ToRelative(workspaceDir, folder));
+        if (blocksFolder)
         {
-            throw new Error(`${path.relative(workspaceDir, folder)} is a file in your workspace.`);
+            throw new Error(`${ToRelative(workspaceDir, folder)} is a file in your workspace.`);
         }
     }
 }
@@ -183,7 +200,7 @@ function TopMissingFolder(workspaceDir, target)
 function BackupFile(context, relativePath)
 {
     const source = path.join(context.workspaceDir, relativePath);
-    if (!fs.existsSync(source))
+    if (!IsFile(source))
     {
         return false;
     }
@@ -202,6 +219,11 @@ function ApplyStep(context, step, journal)
     {
         fs.rmSync(target, { force: true });
         return;
+    }
+    if (fs.existsSync(target) && !IsFile(target))
+    {
+        // Emptied by the removals that ran first; a folder still holding files makes this throw.
+        fs.rmdirSync(target);
     }
     entry.createdFolder = TopMissingFolder(context.workspaceDir, target);
     CopyInto(path.join(context.newSnapshotDir, step.relativePath), target, context.fileSystem);
@@ -255,12 +277,15 @@ function MergeSnapshot(options)
         `${options.backupPrefix}${Date.now()}`,
     );
     const plan = PlanMerge(context);
+    const removals = plan.filter((step) => step.action === ACTION.remove);
     const copies = plan.filter((step) => step.action === ACTION.copy);
+    context.removals = new Set(removals.map((step) => step.relativePath));
     copies.forEach((step) => CheckCopyStep(context, step));
     const journal = [];
     try
     {
-        plan.filter((step) => step.action !== ACTION.keep).forEach((step) =>
+        // Removals first, so a file that becomes a folder is gone before the folder is made.
+        [...removals, ...copies].forEach((step) =>
         {
             ApplyStep(context, step, journal);
         });
