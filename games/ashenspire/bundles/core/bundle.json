@@ -43,6 +43,26 @@
               "defend"
             ],
             "held": "defend"
+          },
+          "icons": {
+            "attack": "attack",
+            "defend": "defense",
+            "smash": "smash",
+            "skill": "skill"
+          },
+          "labels": {
+            "attack": "Attack",
+            "defend": "Defend",
+            "smash": "Smash",
+            "skill": "Skill"
+          },
+          "tagIcons": {
+            "counter": "counter",
+            "sweep": "sweep"
+          },
+          "tagLabels": {
+            "counter": "Counter",
+            "sweep": "Sweep"
           }
         }
       }
