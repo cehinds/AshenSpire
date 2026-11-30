@@ -24,6 +24,26 @@
       "hint": "Which authored tag wins when the family has no order or neither tag is in it."
     },
     {
+      "path": "authoredAttackWins",
+      "label": "Authored attack wins",
+      "type": "boolean",
+      "hint": "On: an attack's own source and damage beat source: and damage: tags that disagree."
+    },
+    {
+      "path": "precedence.source",
+      "label": "Source order",
+      "type": "list",
+      "itemType": "select",
+      "from": {
+        "options": [
+          "spell",
+          "unarmed",
+          "weapon"
+        ]
+      },
+      "hint": "A card with two source: tags takes the first listed."
+    },
+    {
       "path": "precedence.camp",
       "label": "Camp order",
       "type": "list",
