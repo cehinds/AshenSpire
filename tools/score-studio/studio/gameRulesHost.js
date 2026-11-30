@@ -13,12 +13,16 @@ const workspaceFiles = Object.freeze({
     Remove(path)
     {
         delete state.gameContent[path];
+        delete state.gameContentBases[path];
         SaveDraft(KEEP_AUTO_NAMES_OFF);
     },
     Read: path => state.gameContent[path],
-    Write(path, text)
+    Base: path => state.gameContentBases[path],
+    Write(path, text, baseText)
     {
         state.gameContent[path] = text;
+        // The disk text the draft was first taken from; later saves keep it.
+        state.gameContentBases[path] ??= baseText;
         SaveDraft(KEEP_AUTO_NAMES_OFF);
     },
 });

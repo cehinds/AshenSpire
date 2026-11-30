@@ -80,6 +80,8 @@ export const state = {
     gameContent: {},
     // Game rules view layout kept with the workspace and its project: the file list width.
     gameRulesLayout: {},
+    // The disk text each drafted file was taken from, so a save can tell the file changed since.
+    gameContentBases: {},
     selectedLayerIdx: 0,
     // 'cards' or 'items'.
     artTarget: 'cards',

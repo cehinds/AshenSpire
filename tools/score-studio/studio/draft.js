@@ -39,6 +39,7 @@ function draftRecord()
         weightSettings: state.weightSettings,
         gameContent: state.gameContent,
         gameRulesLayout: state.gameRulesLayout,
+        gameContentBases: state.gameContentBases,
         studioSaveRevision: studioSaveUi?.revision() ?? null,
     };
 }

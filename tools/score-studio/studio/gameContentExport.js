@@ -35,13 +35,15 @@ async function writeThroughServer(api, paths)
 {
     for (const path of paths)
     {
-        const onDisk = await api.ReadFile(path);
+        // Checked against the text the draft was taken from, so a changed file conflicts.
+        const base = state.gameContentBases[path] ?? await api.ReadFile(path);
         await api.SaveFile(
             path,
             state.gameContent[path],
-            onDisk,
+            base,
         );
         delete state.gameContent[path];
+        delete state.gameContentBases[path];
     }
     SaveDraft(KEEP_AUTO_NAMES_OFF);
 }

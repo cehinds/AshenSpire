@@ -7,6 +7,7 @@
     "splitterTip": "Drag to resize the list; double-click to reset",
     "more": "More",
     "moreMark": "⋮",
+    "draftMissing": "{path} is not in the game any more, so its draft was skipped.",
     "loading": "Loading...",
     "nothingToSave": "Nothing to save.",
     "saved": "Saved {files}. The game tab reloads by itself.",

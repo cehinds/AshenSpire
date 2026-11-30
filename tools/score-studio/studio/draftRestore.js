@@ -133,6 +133,8 @@ async function applyDraft(draft)
         : {};
     state.gameRulesLayout = draft.gameRulesLayout && typeof draft.gameRulesLayout === OBJECT_TYPE
         ? draft.gameRulesLayout
+    state.gameContentBases = draft.gameContentBases && typeof draft.gameContentBases === OBJECT_TYPE
+        ? draft.gameContentBases
         : {};
     restoreLists(draft, draftArtLayers);
     StudioUi.cardTemplatesUi.restoreDraft(draft.templates);

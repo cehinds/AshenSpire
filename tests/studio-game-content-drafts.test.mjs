@@ -41,6 +41,7 @@ test('with the server running a save writes the drafted file then drops the draf
   const api = new DraftedContentApi(apiConfig, {
     Has: path => drafts.has(path),
     Read: path => drafts.get(path),
+    Base: () => fixture.diskText,
     Remove: path => drafts.delete(path),
     Paths: () => [...drafts.keys()],
   });
@@ -59,4 +60,28 @@ test('with the server running a save writes the drafted file then drops the draf
   assert.equal(sent.length, 1);
   assert.equal(sent[0].text, fixture.draftText);
   assert.equal(drafts.has(fixture.path), false);
+});
+
+test('a drafted file the game no longer has is skipped and the rest are adopted', async () =>
+{
+  const { AdoptDrafts } = await import('../tools/score-studio/contentEditor/adoptDrafts.js');
+  const loaded = [];
+  const skipped = [];
+  const adopted = await AdoptDrafts({
+    store: {
+      Load: async path =>
+      {
+        if (path === fixture.missingPath)
+        {
+          throw new Error('gone');
+        }
+        loaded.push(path);
+      },
+      MarkChanged: () => {},
+    },
+    paths: [fixture.missingPath, fixture.path],
+    onSkipped: path => skipped.push(path),
+  });
+  assert.deepEqual(adopted, [fixture.path]);
+  assert.deepEqual(skipped, [fixture.missingPath]);
 });

@@ -250,6 +250,7 @@ function resetEditedContent()
 {
     studioCardOverrides.clear();
     state.gameContent = {};
+    state.gameContentBases = {};
     state.cards = BuildCardList();
     state.subclassCatalog = null;
     state.customDecks = state.customDecks.filter(deck =>
