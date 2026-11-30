@@ -1,7 +1,10 @@
-// PLAYWRIGHT_MODULE=/path/to/playwright CHROME=/path/to/chrome node tests/score-studio-comparison.browser.mjs
-// Real browser regression for staged comparisons, compact navigation and exact delete/Undo references.
+// Usage: PLAYWRIGHT_MODULE=/path/to/playwright CHROME=/path/to/chrome
+//   node tests/score-studio-comparison.browser.mjs
+// Real browser regression for staged comparisons, compact navigation and exact delete/Undo
+// references.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,136 +12,429 @@ import { serve } from '../tools/serve.mjs';
 import { RouteStudioPatches } from './helpers/score-studio-route-patch.mjs';
 import { scoring } from '../src/content/generated/scoring.js';
 import { GenerateSubclassCatalog } from '../src/model/subclassCardGenerator.js';
+import draftConfig from '../tools/score-studio/studio/draft.json' with { type: 'json' };
+
+const FIXTURE_PATH = 'tests/fixtures/score-studio-comparison.json';
+const FACTS_FILE = 'facts.json';
+const ID_TOKEN = '{id}';
+const JSON_INDENT = 2;
+const PASS_MESSAGE = 'PASS compact comparison, actual mechanics, versions, items, '
+    + 'staged Apply/Undo and generated deletion.';
+const fixture = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
+const selectors = fixture.selectors;
 // Test-only access to module bindings, appended to the module that boots the page.
-const comparisonPatches = [{ find: '\nBootStudio();\n', append: `globalThis.__comparisonQa={capture:()=>JSON.parse(SnapshotState()),measure:(id)=>{const card=state.cards.find(row=>row.id===id),face=WithRebalancePreviewRegistry(()=>CardDefToFace(Clone(card),state.scoring)),raw=ScoreCard(face,state.scoring).raw;return {damage:face.dmg,cp:CombatPower(raw,card.rarity,state.scoring),rank:RankOf(CombatPower(raw,card.rarity,state.scoring),state.scoring)};},seed:(id)=>{state.baselineRanks[id]=3;(state.scoring.overrides ||= {})[id]={rank:4,rarity:'common'};}};` }];
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const comparisonPatches = [
+    {
+        find: fixture.patch.find,
+        append: readFileSync(fixture.patch.bodyFile, 'utf8'),
+    },
+];
+const playwrightModule = process.env.PLAYWRIGHT_MODULE || 'playwright';
+const { chromium } = createRequire(import.meta.url)(playwrightModule);
+
+function cardSelector(name, id)
+{
+    return selectors[name].replace(ID_TOKEN, id);
+}
+
+function seededCards()
+{
+    const { base, ids, secondName } = fixture.cards;
+    return ids.map((id, index) => (
+        {
+            ...structuredClone(base),
+            id,
+            name: index
+                ? secondName
+                : base.name,
+        }
+    ));
+}
+
+function damageChangePattern(damage)
+{
+    return new RegExp(`Damage: ${damage} → (?!${damage}(?:\\s|$))\\d+`);
+}
+
+function cpPattern(cp)
+{
+    return new RegExp(`CP ${cp}(?:\\s|$)`);
+}
+
 // Browser plugin not available; use private Playwright contexts with shipped weights.
-const targetRank = 3;
+const targetRank = fixture.run.targetRank;
 const targetCp = (targetRank - 1) * scoring.rank.width + 1;
-const evidence = await mkdtemp(join(tmpdir(), 'score-comparison-final-'));
-const server = await serve({ root: process.cwd(), port: 0, open: false, quiet: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
-const base = { name: 'Visible damage', class: 'reaver', rarity: 'common', cost: 0, staminaCost: 0,
-  manaCost: 0, costRule: 'fixed', type: 'attack', icon: 'attack', keywords: [],
-  tags: ['camp:physical', 'maneuver:attack', 'blood', 'theme:blood', 'source:weapon', 'classification.attack'],
-  textTemplate: 'Deal {damage} damage. Apply {bleed} bleed.', damageSchool: 'physical',
-  effects: [{ op: 'damage', target: 'enemy', amount: 8 }, { op: 'applyStatus', target: 'enemy', status: 'bleed', stacks: 1 }],
-  _custom: true, _autoName: false };
-const cards = ['subclass.qa.compact-a', 'subclass.qa.compact-b'].map((id, i) => ({ ...structuredClone(base), id, name: i ? 'Second card' : base.name }));
+const evidence = await mkdtemp(join(tmpdir(), fixture.browser.evidencePrefix));
+const server = await serve(
+    {
+        root: process.cwd(),
+        port: 0,
+        open: false,
+        quiet: true,
+    },
+);
+const browser = await chromium.launch(
+    {
+        executablePath: process.env.CHROME || undefined,
+        args: fixture.browser.args,
+    },
+);
+const cards = seededCards();
 const facts = [];
-try {
-  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }, { width: 1280, height: 650 }]) {
-    const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
-    const errors = [];
+
+async function seedDraft(page)
+{
+    await page.addInitScript(
+        ({ storageKey, scoring, cards }) => localStorage.setItem(
+            storageKey,
+            JSON.stringify(
+                {
+                    scoring,
+                    customCards: cards,
+                },
+            ),
+        ),
+        {
+            storageKey: draftConfig.storageName,
+            scoring,
+            cards,
+        },
+    );
+}
+
+async function openSeededStudio(viewport, errors)
+{
+    const page = await browser.newPage(
+        {
+            viewport,
+            reducedMotion: fixture.browser.reducedMotion,
+        },
+    );
     page.on('pageerror', error => errors.push(error.message));
     // Test instrumentation is served only to this private context; production source stays private.
     await RouteStudioPatches(page, comparisonPatches);
-    await page.addInitScript(({ scoring, cards }) => localStorage.setItem('ashenspire:scoreStudioDraft:v1', JSON.stringify({ scoring, customCards: cards })), { scoring, cards });
-    await page.goto(`${server.url}tools/score-studio/`, { waitUntil: 'domcontentloaded' });
-    await page.locator('[data-card-id="subclass.qa.compact-a"]').waitFor({ timeout: 120000 });
-    await page.locator('#card-selection-mode').check();
-    await page.locator('input[data-card-selection="subclass.qa.compact-a"]').check();
+    await seedDraft(page);
+    await page.goto(`${server.url}${fixture.pages.studio}`, { waitUntil: 'domcontentloaded' });
+    await page.locator(cardSelector('cardTile', cards[0].id))
+        .waitFor({ timeout: fixture.run.studioReadyTimeoutMs });
+    return page;
+}
+
+async function waitForVariation(page, label)
+{
+    await page.waitForFunction(
+        ({ selector, text }) => document.querySelector(selector).textContent.includes(text),
+        {
+            selector: selectors.variationPosition,
+            text: label,
+        },
+    );
+}
+
+async function openRebalanceForFirstCard(page)
+{
+    await page.locator(selectors.selectionMode).check();
+    await page.locator(cardSelector('cardSelection', cards[0].id)).check();
     const before = await page.evaluate(() => __comparisonQa.capture());
     const original = await page.evaluate(id => __comparisonQa.measure(id), cards[0].id);
-    await page.locator('#btn-quick-balance-cards').click();
-    await page.locator('#rebalance-modal').waitFor();
-    assert.equal(await page.locator('#rebal-navigation').isVisible(), false, 'one card without history has no empty navigation row');
-    assert.equal(await page.locator('#rebal-card-before .illustrated-card-face').count(), 1);
-    await page.locator('#rebal-target-rank').selectOption(String(targetRank));
-    await page.locator('#rebal-target-cp').fill(String(targetCp));
-    await page.locator('#rebal-costs-section summary').click();
-    await page.locator('#rebal-sp').fill('0'); await page.locator('#rebal-mp').fill('0');
-    await page.locator('#rebal-costs-section summary').click();
-    await page.locator('#rebal-generate-names').check();
-    await page.locator('#btn-rebal-preview').click();
-    await page.waitForFunction(() => document.querySelector('#rebal-variation-position').textContent.includes('Variation 1'));
-    assert.match(await page.locator('#rebal-diff').innerText(), new RegExp(`Damage: ${original.damage} → (?!${original.damage}(?:\\s|$))\\d+`), 'preview shows a real damage change under shipped weights');
-    assert.match(await page.locator('#rebal-before-metrics').innerText(), new RegExp(`CP ${original.cp}(?:\\s|$)`));
-    assert.match(await page.locator('#rebal-after-metrics').innerText(), new RegExp(`CP ${targetCp}(?:\\s|$)`), 'preview reaches the requested CP in the real Rank 3 band');
-    assert.equal(await page.locator('#rebal-card-navigation').isVisible(), false);
-    assert.equal(await page.locator('#rebal-version-navigation').isVisible(), true);
-    assert.deepEqual(await page.evaluate(() => __comparisonQa.capture()), before, 'preview does not mutate draft or pins');
-    await page.locator('#btn-rebal-revert').click();
-    assert.match(await page.locator('#rebal-variation-position').innerText(), /Original/);
-    assert.equal(await page.locator('#rebal-version-navigation').isVisible(), true, 'reverting keeps history reachable');
-    await page.locator('#btn-rebal-next-variation').click();
-    assert.match(await page.locator('#rebal-diff').innerText(), new RegExp(`Damage: ${original.damage} → (?!${original.damage}(?:\\s|$))\\d+`), 'preview shows a real damage change under shipped weights');
-    await page.locator('#btn-rebal-reroll').click();
-    await page.waitForFunction(() => document.querySelector('#rebal-variation-position').textContent.includes('Variation 2'));
-    await page.locator('#btn-rebal-prev-variation').click();
-    await page.locator('.rebalance-body').evaluate(node => { node.scrollTop = 0; });
-    const geometry = await page.evaluate(() => {
-      const box = selector => { const { x, y, width, height, bottom, right } = document.querySelector(selector).getBoundingClientRect(); return { x, y, width, height, bottom, right }; };
-      return { dialog: box('#rebalance-modal'), header: box('.rebalance-header'), footer: box('.rebalance-footer'), summary: box('.rebalance-summary'), body: box('.rebalance-body'), overflow: document.documentElement.scrollWidth > innerWidth };
+    await page.locator(selectors.quickBalanceCards).click();
+    await page.locator(selectors.rebalanceModal).waitFor();
+    assert.equal(
+        await page.locator(selectors.navigation).isVisible(),
+        false,
+        'one card without history has no empty navigation row',
+    );
+    assert.equal(await page.locator(selectors.cardBeforeFace).count(), 1);
+    return {
+        before,
+        original,
+    };
+}
+
+async function setTargetAndPreview(page)
+{
+    await page.locator(selectors.targetRank).selectOption(String(targetRank));
+    await page.locator(selectors.targetCp).fill(String(targetCp));
+    await page.locator(selectors.costsSummary).click();
+    await page.locator(selectors.staminaCost).fill(fixture.run.zeroCost);
+    await page.locator(selectors.manaCost).fill(fixture.run.zeroCost);
+    await page.locator(selectors.costsSummary).click();
+    await page.locator(selectors.generateNames).check();
+    await page.locator(selectors.preview).click();
+    await waitForVariation(page, fixture.labels.firstVariation);
+}
+
+async function checkPreview(page, original, before)
+{
+    assert.match(
+        await page.locator(selectors.diff).innerText(),
+        damageChangePattern(original.damage),
+        'preview shows a real damage change under shipped weights',
+    );
+    assert.match(await page.locator(selectors.beforeMetrics).innerText(), cpPattern(original.cp));
+    assert.match(
+        await page.locator(selectors.afterMetrics).innerText(),
+        cpPattern(targetCp),
+        'preview reaches the requested CP in the real Rank 3 band',
+    );
+    assert.equal(await page.locator(selectors.cardNavigation).isVisible(), false);
+    assert.equal(await page.locator(selectors.versionNavigation).isVisible(), true);
+    assert.deepEqual(
+        await page.evaluate(() => __comparisonQa.capture()),
+        before,
+        'preview does not mutate draft or pins',
+    );
+}
+
+async function walkVariations(page, original)
+{
+    await page.locator(selectors.revert).click();
+    assert.match(await page.locator(selectors.variationPosition).innerText(), /Original/);
+    assert.equal(
+        await page.locator(selectors.versionNavigation).isVisible(),
+        true,
+        'reverting keeps history reachable',
+    );
+    await page.locator(selectors.nextVariation).click();
+    assert.match(
+        await page.locator(selectors.diff).innerText(),
+        damageChangePattern(original.damage),
+        'preview shows a real damage change under shipped weights',
+    );
+    await page.locator(selectors.reroll).click();
+    await waitForVariation(page, fixture.labels.secondVariation);
+    await page.locator(selectors.previousVariation).click();
+    await page.locator(selectors.rebalanceBody).evaluate(node =>
+    {
+        node.scrollTop = 0;
     });
+}
+
+// Runs in the page, so it takes the selectors as its argument.
+function measureDialog(names)
+{
+    const box = selector =>
+    {
+        const bounds = document.querySelector(selector).getBoundingClientRect();
+        const { x, y, width, height, bottom, right } = bounds;
+        return {
+            x,
+            y,
+            width,
+            height,
+            bottom,
+            right,
+        };
+    };
+    return {
+        dialog: box(names.rebalanceModal),
+        header: box(names.rebalanceHeader),
+        footer: box(names.rebalanceFooter),
+        summary: box(names.rebalanceSummary),
+        body: box(names.rebalanceBody),
+        overflow: document.documentElement.scrollWidth > innerWidth,
+    };
+}
+
+function checkDialogFits(geometry, viewport)
+{
+    const tolerance = fixture.run.geometryTolerance;
     assert.equal(geometry.overflow, false);
-    assert.ok(geometry.header.bottom <= geometry.body.y + 1 && geometry.body.bottom <= geometry.footer.y + 1);
+    assert.ok(
+        geometry.header.bottom <= geometry.body.y + tolerance
+            && geometry.body.bottom <= geometry.footer.y + tolerance,
+    );
     assert.ok(geometry.footer.bottom <= viewport.height && geometry.dialog.right <= viewport.width);
-    assert.ok(geometry.summary.y >= geometry.body.y && geometry.summary.y < geometry.footer.y, 'actual changes visible in first modal viewport');
-    if (viewport.width > 650) assert.ok(geometry.dialog.height <= 640, 'desktop avoids blank filler below full cards');
+    assert.ok(
+        geometry.summary.y >= geometry.body.y && geometry.summary.y < geometry.footer.y,
+        'actual changes visible in first modal viewport',
+    );
+    if (viewport.width > fixture.run.desktopMinWidth)
+    {
+        assert.ok(
+            geometry.dialog.height <= fixture.run.desktopMaxDialogHeight,
+            'desktop avoids blank filler below full cards',
+        );
+    }
+}
+
+async function checkGeometry(page, viewport)
+{
+    const geometry = await page.evaluate(measureDialog, selectors);
+    checkDialogFits(geometry, viewport);
     await page.screenshot({ path: join(evidence, `${viewport.width}x${viewport.height}.png`) });
-    facts.push({ viewport, geometry, diff: await page.locator('#rebal-diff').innerText() });
-    await page.locator('#btn-rebal-apply').click();
-    await page.waitForFunction(() => !document.querySelector('#rebalance-modal').open);
+    facts.push(
+        {
+            viewport,
+            geometry,
+            diff: await page.locator(selectors.diff).innerText(),
+        },
+    );
+}
+
+function firstCard(snapshot)
+{
+    return snapshot.cards.find(card => card.id === cards[0].id);
+}
+
+function otherCards(snapshot)
+{
+    return snapshot.cards.filter(card => card.id !== cards[0].id);
+}
+
+async function applyAndUndo(page, original, before)
+{
+    await page.locator(selectors.apply).click();
+    await page.waitForFunction(
+        selector => !document.querySelector(selector).open,
+        selectors.rebalanceModal,
+    );
     const applied = await page.evaluate(() => __comparisonQa.capture());
-    assert.notDeepEqual(applied.cards.find(c => c.id === cards[0].id).effects, before.cards.find(c => c.id === cards[0].id).effects);
+    assert.notDeepEqual(firstCard(applied).effects, firstCard(before).effects);
     const appliedMetrics = await page.evaluate(id => __comparisonQa.measure(id), cards[0].id);
     assert.equal(appliedMetrics.cp, targetCp);
     assert.equal(appliedMetrics.rank, targetRank);
     assert.notEqual(appliedMetrics.damage, original.damage);
-    assert.deepEqual(applied.cards.filter(c => c.id !== cards[0].id), before.cards.filter(c => c.id !== cards[0].id), 'unselected cards remain byte-equivalent');
-    await page.locator('#btn-undo').evaluate(node => node.click());
-    assert.deepEqual(await page.evaluate(() => __comparisonQa.capture()), before, 'one Undo restores applied card, scoring and baseline ranks');
-    await page.locator('input[data-card-selection="subclass.qa.compact-a"]').check();
-    await page.locator('input[data-card-selection="subclass.qa.compact-b"]').check();
-    await page.locator('#btn-quick-balance-cards').click();
-    await page.locator('#rebalance-modal').waitFor();
-    assert.equal(await page.locator('#rebal-card-navigation').isVisible(), true);
-    await page.locator('#btn-rebal-next-card').click();
-    assert.match(await page.locator('#rebal-card-position').innerText(), /2 of 2/);
-    await page.locator('#rebalance-modal button[value="cancel"]').click();
-    await page.locator('#tab-cards .gallery-content-type').selectOption('items');
-    await page.locator('#btn-quick-balance-items').click();
-    await page.locator('#rebalance-modal').waitFor();
-    await page.locator('#rebal-scope').selectOption('current');
-    assert.equal(await page.locator('#btn-rebal-next-card').getAttribute('aria-label'), 'Next item');
-    assert.equal(await page.locator('#btn-rebal-next-card').getAttribute('title'), 'Next item');
-    assert.equal(await page.locator('#rebal-effects-section').isVisible(), false);
-    assert.equal(await page.locator('#rebal-navigation').isVisible(), false);
-    assert.ok(await page.locator('#rebal-card-before').locator('.equipment-poker-card, .collectible-poker-card').count());
-    await page.locator('#rebalance-modal button[value="cancel"]').click();
+    assert.deepEqual(
+        otherCards(applied),
+        otherCards(before),
+        'unselected cards remain byte-equivalent',
+    );
+    await page.locator(selectors.undo).evaluate(node => node.click());
+    assert.deepEqual(
+        await page.evaluate(() => __comparisonQa.capture()),
+        before,
+        'one Undo restores applied card, scoring and baseline ranks',
+    );
+}
+
+async function checkTwoCardNavigation(page)
+{
+    for (const card of cards)
+    {
+        await page.locator(cardSelector('cardSelection', card.id)).check();
+    }
+    await page.locator(selectors.quickBalanceCards).click();
+    await page.locator(selectors.rebalanceModal).waitFor();
+    assert.equal(await page.locator(selectors.cardNavigation).isVisible(), true);
+    await page.locator(selectors.nextCard).click();
+    assert.match(await page.locator(selectors.cardPosition).innerText(), /2 of 2/);
+    await page.locator(selectors.rebalanceCancel).click();
+}
+
+async function checkItemRebalance(page)
+{
+    await page.locator(selectors.galleryContentType).selectOption(fixture.run.itemsContentType);
+    await page.locator(selectors.quickBalanceItems).click();
+    await page.locator(selectors.rebalanceModal).waitFor();
+    await page.locator(selectors.scope).selectOption(fixture.run.currentScope);
+    const nextCard = page.locator(selectors.nextCard);
+    assert.equal(await nextCard.getAttribute('aria-label'), fixture.labels.nextItem);
+    assert.equal(await nextCard.getAttribute('title'), fixture.labels.nextItem);
+    assert.equal(await page.locator(selectors.effectsSection).isVisible(), false);
+    assert.equal(await page.locator(selectors.navigation).isVisible(), false);
+    const itemFaces = page.locator(selectors.cardBefore).locator(selectors.itemFaces);
+    assert.ok(await itemFaces.count());
+    await page.locator(selectors.rebalanceCancel).click();
+}
+
+async function runViewport(viewport)
+{
+    const errors = [];
+    const page = await openSeededStudio(viewport, errors);
+    const { before, original } = await openRebalanceForFirstCard(page);
+    await setTargetAndPreview(page);
+    await checkPreview(page, original, before);
+    await walkVariations(page, original);
+    await checkGeometry(page, viewport);
+    await applyAndUndo(page, original, before);
+    await checkTwoCardNavigation(page);
+    await checkItemRebalance(page);
     assert.deepEqual(errors, []);
     await page.close();
-  }
-  // A generated card's inspector Delete must clean all list references, pins and baseline state, then Undo exactly.
-  const catalog = GenerateSubclassCatalog({ subclassIds: ['bloodletter'], seed: 'delete-regression' }, { scoring });
-  assert.equal(catalog.cards.length, 15);
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  await RouteStudioPatches(page, comparisonPatches);
-  await page.goto(`${server.url}tools/score-studio/`);
-  await page.locator('.studio-card-tile').first().waitFor({ timeout: 120000 });
-  await page.locator('#input-subclass-catalog').setInputFiles({ name: 'bloodletter.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(catalog)) });
-  const id = catalog.cards[0].id;
-  await page.locator(`[data-card-id="${id}"]`).waitFor();
-  await page.locator('#subclass-catalog-modal').evaluate(node => node.close());
-  await page.locator(`[data-card-id="${id}"]`).click();
-  await page.evaluate(id => __comparisonQa.seed(id), id);
-  const before = await page.evaluate(() => __comparisonQa.capture());
-  await page.locator('#btn-delete-card').evaluate(node => node.click());
-  const after = await page.evaluate(() => __comparisonQa.capture());
-  assert.equal(after.cards.some(card => card.id === id), false);
-  assert.equal(after.customDecks.some(deck => deck.cardIds?.includes(id)), false);
-  assert.equal(after.subclassCatalog.lists.some(list => list.cardIds.includes(id)), false);
-  assert.equal(after.baselineRanks[id], undefined);
-  assert.equal(after.scoring.overrides[id], undefined);
-  const { currentSubclassCatalog } = await import('../tools/score-studio/subclassCatalog.js');
-  assert.equal(currentSubclassCatalog(after).cards.length, 14);
-  await page.locator('#btn-undo').evaluate(node => node.click());
-  assert.deepEqual(await page.evaluate(() => __comparisonQa.capture()), before, 'delete Undo restores exact cards/decks/catalog/scoring/baselineRanks');
-  assert.equal(currentSubclassCatalog(await page.evaluate(() => __comparisonQa.capture())).cards.length, 15);
-  await page.goto(`${server.url}docs/component-catalog.html`);
-  await page.locator('#score-studio-composition').waitFor();
-  await page.close();
-  await writeFile(join(evidence, 'facts.json'), JSON.stringify(facts, null, 2));
-  console.log(`PASS compact comparison, actual mechanics, versions, items, staged Apply/Undo and generated deletion. Evidence: ${evidence}`);
-} finally { await browser.close(); await new Promise(resolve => server.server.close(resolve)); }
+}
+
+async function loadGeneratedCatalog(page, catalog)
+{
+    const { fileName, mimeType } = fixture.catalog;
+    await RouteStudioPatches(page, comparisonPatches);
+    await page.addInitScript(seed =>
+    {
+        globalThis.__comparisonSeed = seed;
+    }, fixture.seed);
+    await page.goto(`${server.url}${fixture.pages.studio}`);
+    await page.locator(selectors.anyCardTile)
+        .first()
+        .waitFor({ timeout: fixture.run.studioReadyTimeoutMs });
+    await page.locator(selectors.subclassCatalogInput).setInputFiles(
+        {
+            name: fileName,
+            mimeType,
+            buffer: Buffer.from(JSON.stringify(catalog)),
+        },
+    );
+}
+
+async function checkDeleteCleansReferences(after, id)
+{
+    assert.equal(after.cards.some(card => card.id === id), false);
+    assert.equal(after.customDecks.some(deck => deck.cardIds?.includes(id)), false);
+    assert.equal(after.subclassCatalog.lists.some(list => list.cardIds.includes(id)), false);
+    assert.equal(after.baselineRanks[id], undefined);
+    assert.equal(after.scoring.overrides[id], undefined);
+    const { currentSubclassCatalog } = await import('../tools/score-studio/subclassCatalog.js');
+    assert.equal(currentSubclassCatalog(after).cards.length, fixture.catalog.cardCount - 1);
+    return currentSubclassCatalog;
+}
+
+// A generated card's inspector Delete must clean all list references, pins and baseline state,
+// then Undo exactly.
+async function runDeleteRegression()
+{
+    const catalog = GenerateSubclassCatalog(
+        {
+            subclassIds: fixture.catalog.subclassIds,
+            seed: fixture.catalog.seed,
+        },
+        { scoring },
+    );
+    assert.equal(catalog.cards.length, fixture.catalog.cardCount);
+    const page = await browser.newPage({ viewport: fixture.deleteViewport });
+    await loadGeneratedCatalog(page, catalog);
+    const id = catalog.cards[0].id;
+    await page.locator(cardSelector('cardTile', id)).waitFor();
+    await page.locator(selectors.subclassCatalogModal).evaluate(node => node.close());
+    await page.locator(cardSelector('cardTile', id)).click();
+    await page.evaluate(id => __comparisonQa.seed(id), id);
+    const before = await page.evaluate(() => __comparisonQa.capture());
+    await page.locator(selectors.deleteCard).evaluate(node => node.click());
+    const after = await page.evaluate(() => __comparisonQa.capture());
+    const currentSubclassCatalog = await checkDeleteCleansReferences(after, id);
+    await page.locator(selectors.undo).evaluate(node => node.click());
+    assert.deepEqual(
+        await page.evaluate(() => __comparisonQa.capture()),
+        before,
+        'delete Undo restores exact cards/decks/catalog/scoring/baselineRanks',
+    );
+    const restored = await page.evaluate(() => __comparisonQa.capture());
+    assert.equal(currentSubclassCatalog(restored).cards.length, fixture.catalog.cardCount);
+    await page.goto(`${server.url}${fixture.pages.componentCatalog}`);
+    await page.locator(selectors.componentComposition).waitFor();
+    await page.close();
+}
+
+try
+{
+    for (const viewport of fixture.viewports)
+    {
+        await runViewport(viewport);
+    }
+    await runDeleteRegression();
+    await writeFile(join(evidence, FACTS_FILE), JSON.stringify(facts, null, JSON_INDENT));
+    console.log(`${PASS_MESSAGE} Evidence: ${evidence}`);
+}
+finally
+{
+    await browser.close();
+    await new Promise(resolve => server.server.close(resolve));
+}
