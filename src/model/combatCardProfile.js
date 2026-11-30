@@ -3,7 +3,7 @@ import { tagService } from './tagService.js';
 import { withCoreSmashBlurb } from './smashBlurb.js';
 import { RANGES, normalizeRange, displayRange } from './combatRanges.js';
 import { dominantDamageType } from './attackTags.js';
-import { balance } from '../content/balance.js';
+import { ResolveTagConflict } from './tagConflicts.js';
 
 const CAMP = new Set(['physical', 'spell']);
 export const MANEUVER = new Set(['attack', 'defend', 'counter', 'sweep', 'ranged', 'smash', 'casting']);
@@ -46,8 +46,6 @@ const IdentityPrefixes = [
 ];
 const IdentityPrefixIndex = new Map(IdentityPrefixes.map((prefix, index) => [prefix, index]));
 const PrefixSeparator = ':';
-const IdentityConflicts = balance.tagMechanics.identityConflicts;
-const FirstAuthoredWins = 'first';
 const CopiedProfileKeys = [
   'range',
   'defenseRange',
@@ -141,31 +139,12 @@ function assertKnownValues(values, prefix, allowed, name)
   }
 }
 
-// The authored tag that wins when the family has no list or lists neither value.
-function unlistedWinner(values)
-{
-  return IdentityConflicts.unlistedWinner === FirstAuthoredWins
-    ? values[0]
-    : values[values.length - 1];
-}
-
 // Two values of one family never throw: the family's JSON precedence list picks the identity.
-function resolveConflict(values, prefix)
-{
-  const family = prefix.slice(0, -PrefixSeparator.length);
-  const precedence = IdentityConflicts.precedence?.[family] || [];
-  const listed = precedence.find(value => values.includes(value));
-  return listed ?? unlistedWinner(values);
-}
-
 function identity(values, prefix, allowed, name)
 {
   assertKnownValues(values, prefix, allowed, name);
-  if (values.length > 1)
-  {
-    return resolveConflict(values, prefix);
-  }
-  return values[0] || null;
+  const family = prefix.slice(0, -PrefixSeparator.length);
+  return ResolveTagConflict(values, family);
 }
 
 const PlainValueTypes = new Set([
