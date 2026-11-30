@@ -2,11 +2,13 @@
 // Arcane damage keeps its 50% magic split. The face of a Force card reads the same share as its combat receipt.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { combatRules } from '../src/content/combatRules.js';
+import { balance } from '../src/content/balance.js';
 import { magicShareOf, schoolMagicShare } from '../src/model/combatRatings.js';
 import { fight } from './elementFixture.mjs';
 import { dispatch } from '../src/engine/combat.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
+
+const combatRules = balance.combatRules;
 
 test('the force school carries magic share 0 in the rules data; Arcane keeps 0.5', () => {
   assert.equal(combatRules.schools.force.magicShare, 0);
