@@ -1,0 +1,107 @@
+{
+  "id": "bleed",
+  "name": "Bleed",
+  "extends": "buildupBase",
+  "$note": "Bleed builds up on its holder without fading and bursts at a threshold for a share of its maximum HP and some Poise damage.",
+  "legacyCode": {
+    "file": "src/engine/statuses.js",
+    "symbol": "checkProcFill"
+  },
+  "statusId": "bleed",
+  "runtime": "portable",
+  "values": {
+    "threshold": 7,
+    "burstPercent": 15,
+    "burstMin": 8,
+    "burstMax": 35,
+    "poiseDamage": 3
+  },
+  "fields": {
+    "values.threshold": {
+      "label": "Burst at",
+      "hint": "Build-up points that set off the burst. The build-up then drops back to zero.",
+      "type": "number"
+    },
+    "values.burstPercent": {
+      "label": "Burst share of max HP",
+      "hint": "Percent of the holder's maximum HP the burst takes, past Block.",
+      "type": "number"
+    },
+    "values.burstMin": {
+      "label": "Least burst damage",
+      "hint": "The burst takes at least this much HP.",
+      "type": "number"
+    },
+    "values.burstMax": {
+      "label": "Most burst damage",
+      "hint": "The burst takes at most this much HP.",
+      "type": "number"
+    },
+    "values.poiseDamage": {
+      "label": "Burst Poise damage",
+      "hint": "Poise damage the burst deals to an enemy holder.",
+      "type": "number"
+    },
+    "parts.status.proc.resistance.tags": {
+      "label": "Kinds that resist",
+      "hint": "Enemy creature kinds that briefly resist more Bleed after a burst."
+    }
+  },
+  "parts": {
+    "status": {
+      "tint": "var(--ember)",
+      "name": "Bleed",
+      "icon": "mana",
+      "stackMode": "add",
+      "decay": "none",
+      "proc": {
+        "threshold": "{values.threshold}",
+        "burstPercent": "{values.burstPercent}",
+        "burstMin": "{values.burstMin}",
+        "burstMax": "{values.burstMax}",
+        "poiseDamage": "{values.poiseDamage}",
+        "resistance": {
+          "status": "bleedResist",
+          "tags": [
+            "beast",
+            "humanoid"
+          ]
+        }
+      },
+      "tooltip": "Build-up: points do not decay. At {proc.threshold}, burst for {proc.burstPercent}% of max HP (min {proc.burstMin}, max {proc.burstMax}), ignoring Block, plus {proc.poiseDamage} Poise damage. Then the build-up resets to zero. Fleshy targets briefly resist further Bleed after a burst."
+    }
+  },
+  "rules": [
+    {
+      "on": "gained",
+      "do": [
+        {
+          "method": "fillBuildup",
+          "threshold": "{values.threshold}"
+        }
+      ]
+    },
+    {
+      "on": "bursts",
+      "do": [
+        {
+          "method": "burstHp",
+          "percent": "{values.burstPercent}",
+          "min": "{values.burstMin}",
+          "max": "{values.burstMax}"
+        },
+        {
+          "method": "enemyPoiseDamage",
+          "amount": "{values.poiseDamage}"
+        },
+        {
+          "method": "resistAfterBurst",
+          "status": "bleedResist"
+        }
+      ]
+    }
+  ],
+  "text": {
+    "applied": "combat.status.applied.bleed"
+  }
+}
