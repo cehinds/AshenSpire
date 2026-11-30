@@ -2,6 +2,24 @@
   "$note": "Score Studio modules, one concern each, in boot wiring order. Boot imports every enabled module (path is relative to this file), then wires each module marked wiredByBoot, in this order, by calling its Wire() export; a module wired by another (poolGenerator by nameSetsUi) is not marked. enabled: false skips its Wire() (callers still import its functions statically). Every module under studio/ except this loader is listed, wired or not, so the source-contract test reads it.",
   "modules": [
     {
+      "id": "kitDom",
+      "path": "./kit/dom.js",
+      "enabled": true,
+      "$note": "The shared DOM kit: ById, MaybeById, Query, QueryAll, On, Delegate, Fill, SetHidden, and the DomEvent and KeyName names. No listeners of its own."
+    },
+    {
+      "id": "kitStudioConfig",
+      "path": "./kit/studioConfig.js",
+      "enabled": true,
+      "$note": "The one reader for studio/config/*.json: ConfigValue by dot path, ConfigSection, FillConfigTemplate, and DomIds and DomSelectors for the shared ids and selector templates in config/dom.json. No listeners."
+    },
+    {
+      "id": "kitControlBinder",
+      "path": "./kit/controlBinder.js",
+      "enabled": true,
+      "$note": "BindControls(bindings, actions, options): the one loop that wires a module's JSON bindings table to its actions, in table order, and returns unbind. No listeners of its own."
+    },
+    {
       "id": "state",
       "path": "./studioState.js",
       "enabled": true,
@@ -111,6 +129,12 @@
       "path": "./cardModel.js",
       "enabled": true,
       "$note": "Studio card definitions: reference contexts, faces, play style, schools, targets and scores. No listeners."
+    },
+    {
+      "id": "chargedCosts",
+      "path": "./chargedCosts.js",
+      "enabled": true,
+      "$note": "The SP and MP a fight charges for a card, priced in its class's reference fight, and the cost pins SP and MP edits write. No listeners."
     },
     {
       "id": "featureText",

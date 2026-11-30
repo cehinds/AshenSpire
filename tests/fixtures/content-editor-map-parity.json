@@ -19,6 +19,10 @@
         "path": "rewards.gold",
         "asText": false
       }
+    },
+    "select": {
+      "reaver": "strength",
+      "rogue": "dexterity"
     }
   },
   "drawn": {
@@ -652,6 +656,308 @@
           },
           "text": "+ Add",
           "children": []
+        }
+      ]
+    },
+    ".fieldSets.combatSettings.impact.family": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "combat",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "4",
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "rest",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "0.5",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    ".fieldSets.combatSettings.impact.grip": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "combat",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "4",
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "rest",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "0.5",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    ".fieldSets.combatSettings.impact.delivery": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "combat",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "4",
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "rest",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "0.5",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    ".fieldSets.combatSettings.dodge.stamina": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "combat",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "4",
+              "children": []
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "rest",
+              "children": []
+            },
+            {
+              "tag": "input",
+              "attributes": {
+                "class": "ce-control",
+                "type": "number"
+              },
+              "value": "0.5",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    ".sections.classLevelBonus.fields.attributeByClass": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "reaver",
+              "children": []
+            },
+            {
+              "tag": "select",
+              "attributes": {
+                "class": "ce-control"
+              },
+              "value": "strength",
+              "children": [
+                {
+                  "tag": "option",
+                  "attributes": {},
+                  "text": "strength",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "attributes": {
+            "class": "ce-row"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attributes": {
+                "class": "ce-fixed-key"
+              },
+              "text": "rogue",
+              "children": []
+            },
+            {
+              "tag": "select",
+              "attributes": {
+                "class": "ce-control"
+              },
+              "value": "dexterity",
+              "children": [
+                {
+                  "tag": "option",
+                  "attributes": {},
+                  "text": "dexterity",
+                  "children": []
+                }
+              ]
+            }
+          ]
         }
       ]
     }
