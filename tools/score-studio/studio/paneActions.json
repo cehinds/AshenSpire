@@ -1,9 +1,139 @@
 {
-  "$note": "The customization pane header's icon controls. dockToggle is the Undock/Dock icon at the right end of the header row; its hover title and aria-label are the pane.undock and pane.dock words.",
+  "$note": "The customization pane header's icon controls. dockToggle is the Undock/Dock icon at the right end of the row. actions is the strip shown after the view picker while a card is active: one row per control, in order. kind button runs action; kind menu opens menus[menu]. enabledFact names a fact from paneActionFacts.js (a control without one is always on); litFact lights it; titleKey and offTitleKey are studioText keys (offTitleKey shows while disabled). A menu item with a source expands to one item per fact row, or to its emptyKey words when there are none.",
   "dockToggle": {
     "$note": "Glyph shown while the pane is docked (Undock) and while it is floating (Dock).",
     "buttonClass": "s-btn s-btn-sm pane-icon-button",
     "undockGlyph": "⇱",
     "dockGlyph": "⇲"
+  },
+  "strip": {
+    "$note": "Markup names of the strip. menuCaret follows a menu control's glyph.",
+    "id": "customization-pane-actions",
+    "idPrefix": "pane-action-",
+    "class": "customization-pane-actions",
+    "buttonClass": "s-btn s-btn-sm pane-action",
+    "menuClass": "pane-action-menu",
+    "menuItemClass": "menu-item",
+    "separatorClass": "menu-sep",
+    "headingClass": "pane-action-heading",
+    "wrapClass": "pane-action-wrap",
+    "litClass": "is-dirty",
+    "labelKey": "editorDock.paneActions.label",
+    "menuCaret": "▾"
+  },
+  "actions": [
+    {
+      "id": "save",
+      "glyph": "⤓",
+      "kind": "button",
+      "action": "save",
+      "titleKey": "editorDock.paneActions.save",
+      "offTitleKey": "editorDock.paneActions.saveOff",
+      "enabledFact": "unsaved",
+      "litFact": "unsaved"
+    },
+    {
+      "id": "duplicate",
+      "glyph": "⧉",
+      "kind": "button",
+      "action": "duplicate",
+      "titleKey": "editorDock.paneActions.duplicate"
+    },
+    {
+      "id": "delete",
+      "glyph": "✕",
+      "kind": "button",
+      "action": "delete",
+      "titleKey": "editorDock.paneActions.delete",
+      "offTitleKey": "editorDock.paneActions.deleteOff",
+      "enabledFact": "canDelete"
+    },
+    {
+      "id": "addToDeck",
+      "glyph": "＋",
+      "kind": "menu",
+      "menu": "addToDeck",
+      "titleKey": "editorDock.paneActions.addToDeck",
+      "offTitleKey": "editorDock.paneActions.addToDeckOff",
+      "enabledFact": "canAddToDeck"
+    },
+    {
+      "id": "removeFromDeck",
+      "glyph": "－",
+      "kind": "menu",
+      "menu": "removeFromDeck",
+      "titleKey": "editorDock.paneActions.removeFromDeck",
+      "offTitleKey": "editorDock.paneActions.removeFromDeckOff",
+      "enabledFact": "inDecks"
+    },
+    {
+      "id": "saveTemplate",
+      "glyph": "☆",
+      "kind": "button",
+      "action": "saveTemplate",
+      "titleKey": "editorDock.paneActions.saveTemplate"
+    },
+    {
+      "id": "loadTemplate",
+      "glyph": "▤",
+      "kind": "menu",
+      "menu": "loadTemplate",
+      "titleKey": "editorDock.paneActions.loadTemplate"
+    },
+    {
+      "id": "more",
+      "glyph": "⋮",
+      "kind": "menu",
+      "menu": "more",
+      "titleKey": "editorDock.paneActions.more"
+    }
+  ],
+  "menus": {
+    "addToDeck": [
+      {
+        "source": "decksToAdd",
+        "action": "addToDeck",
+        "emptyKey": "editorDock.paneActions.noDecks"
+      }
+    ],
+    "removeFromDeck": [
+      {
+        "source": "decksHolding",
+        "action": "removeFromDeck",
+        "emptyKey": "editorDock.paneActions.noDecks"
+      }
+    ],
+    "loadTemplate": [
+      {
+        "id": "newFromTemplate",
+        "labelKey": "editorDock.paneActions.newFromTemplate",
+        "action": "newFromTemplate"
+      },
+      {
+        "separator": true
+      },
+      {
+        "headingKey": "editorDock.paneActions.applyHeading"
+      },
+      {
+        "source": "templates",
+        "action": "applyTemplate",
+        "emptyKey": "editorDock.paneActions.noTemplates"
+      }
+    ],
+    "more": [
+      {
+        "id": "reset",
+        "labelKey": "editorDock.paneActions.reset",
+        "hintKey": "editorDock.paneActions.resetOff",
+        "action": "reset",
+        "enabledFact": "canReset"
+      },
+      {
+        "id": "viewJson",
+        "labelKey": "editorDock.paneActions.viewJson",
+        "action": "viewJson"
+      }
+    ]
   }
 }

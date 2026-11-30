@@ -232,5 +232,43 @@
     "$note": "The act a card's rank falls in, shown in the gallery and the score breakdown. actPrefix replaces the tier id's act prefix.",
     "actPrefix": "Act ",
     "beyond": "Beyond"
+  },
+  "paneActions": {
+    "$note": "Hover titles and menu words of the icon strip in the pane header. {name} is the card or deck name.",
+    "label": "Card actions",
+    "save": "Save this card",
+    "saveOff": "Nothing to save: this card matches the game file",
+    "duplicate": "Duplicate this card",
+    "delete": "Delete this card",
+    "deleteOff": "Only cards you added can be deleted",
+    "addToDeck": "Add this card to a deck",
+    "addToDeckOff": "No deck to add this card to",
+    "removeFromDeck": "Remove this card from a deck",
+    "removeFromDeckOff": "This card is in none of your decks",
+    "saveTemplate": "Save this card as a template",
+    "loadTemplate": "New card or apply a template",
+    "more": "More card actions",
+    "reset": "Reset to default",
+    "resetOff": "No edits to reset",
+    "viewJson": "View or edit JSON…",
+    "newFromTemplate": "New card from template…",
+    "applyHeading": "Apply to this card",
+    "noTemplates": "No saved templates yet",
+    "noDecks": "No deck",
+    "builtInTag": "{name} (built-in, copied on add)",
+    "heldTip": "{name} already holds this card",
+    "confirmDelete": {
+      "heading": "Delete {name}?",
+      "note": "The card is removed from the gallery and every deck. Undo brings it back.",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "confirmApply": {
+      "heading": "Apply {template} to {name}?",
+      "note": "The template replaces this card's type, rarity, costs, effects, tags and keywords. Undo restores them.",
+      "confirm": "Apply",
+      "cancel": "Cancel"
+    },
+    "applied": "Applied {template} to {name}."
   }
 }
