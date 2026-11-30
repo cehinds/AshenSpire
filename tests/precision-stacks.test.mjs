@@ -47,6 +47,10 @@ test('accuracy constants live in mechanics.json; the loss lives in precision.jso
     ...mechanics.accuracy,
     note: undefined,
     precisionTooltip: undefined,
+    precisionIdleTooltip: undefined,
+    evadeLossTooltip: undefined,
+    evadeTooltip: undefined,
+    evadeIdleTooltip: undefined,
   };
   assert.deepEqual(constants, {
     evasionBase: 8,
@@ -54,6 +58,10 @@ test('accuracy constants live in mechanics.json; the loss lives in precision.jso
     precisionStackValue: 1,
     note: undefined,
     precisionTooltip: undefined,
+    precisionIdleTooltip: undefined,
+    evadeLossTooltip: undefined,
+    evadeTooltip: undefined,
+    evadeIdleTooltip: undefined,
   });
   const featureLoss = FeatureValue('precision', 'values.turnStartLoss');
   assert.equal(TurnStartStackLosses().get('precision'), featureLoss);

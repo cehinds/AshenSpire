@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Design choices in Score Studio** ([#3154](https://github.com/cehinds/AshenSpire/pull/3154), `0.7.5.353`). The Game content tab has a Design choices section: View Deck can show a card's own stance bonus, and reward picks can confirm in a window or inline. Defaults are unchanged.
+- **Design choices in Score Studio** ([#3154](https://github.com/cehinds/AshenSpire/pull/3154), `0.7.5.355`). The Game content tab has a Design choices section: View Deck can show a card's own stance bonus, and reward picks can confirm in a window or inline. Defaults are unchanged.
+- **Tidier modifier and class-buff files** ([#3190](https://github.com/cehinds/AshenSpire/pull/3190), `0.7.5.355`). Their test data, Studio checks and wording now live in their own JSON files, and most of their fine-grained tests are off for now. Play is unchanged.
 - **Hand rules, class level bonus and stamina orb are editable in Score Studio** ([#3194](https://github.com/cehinds/AshenSpire/pull/3194), `0.7.5.353`). The hand Settings defaults, the level 3 class attribute bonus and the stamina orb layout now live in JSON with their own Score Studio sections. Play is unchanged.
 - **Studio shows what a fight charges** ([#3160](https://github.com/cehinds/AshenSpire/pull/3160), `0.7.5.353`). Score Studio's card editor shows the SP and MP a fight charges, and no longer reprices cards the cost formula prices.
 - **Generic checker templates** ([#3170](https://github.com/cehinds/AshenSpire/pull/3170), `0.7.5.351`). Data-driven tests gain five checker templates and a probe registry; the generated-files check runs through a template, proved identical by a parity test.
