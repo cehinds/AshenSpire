@@ -6,11 +6,7 @@ const NO_PREFIX = '';
 const WHOLE_FILE = '';
 const NO_GROUP = {};
 
-function fieldsFor(
-    section,
-    group,
-    fieldSets,
-)
+function fieldsFor(section, group, fieldSets)
 {
     const setName = group.fieldSet || section.fieldSet;
     return setName
@@ -51,11 +47,7 @@ function entryKeys(group, container)
     return Object.keys(container).filter((key) => !skipped.has(key));
 }
 
-function pathAccess(
-    store,
-    file,
-    path,
-)
+function pathAccess(store, file, path)
 {
     return {
         read: () => GetFieldValue(store.Root(file), path),
@@ -66,23 +58,14 @@ function pathAccess(
                 store.SetRoot(file, value);
                 return;
             }
-            SetFieldValue(
-                store.Root(file),
-                path,
-                value,
-            );
+            SetFieldValue(store.Root(file), path, value);
             store.MarkChanged(file);
         },
     };
 }
 
 // A key may hold dots, as a file path does, so an item is reached through its container.
-function itemAccess(
-    store,
-    file,
-    each,
-    key,
-)
+function itemAccess(store, file, each, key)
 {
     const container = () => GetFieldValue(store.Root(file), each);
     return {
@@ -157,116 +140,67 @@ function fixedEntry(entry)
     return entry;
 }
 
-// One entry for the item at `key` of the group's `each` container.
-function itemEntry(
-    section,
-    group,
-    base,
-    { container, key },
-)
-{
-    const item = container[key];
-    const itemKey = Array.isArray(container)
-        ? item?.[section.keyField] ?? String(key)
-        : key;
-    const remove = () =>
-    {
-        removeItem(
-            container,
-            key,
-            item,
-        );
-        base.store.MarkChanged(base.file);
-    };
-    return makeEntry({
-        ...base,
-        fields: itemFields(
-            group,
-            base.fieldSets,
-            item,
-            base.fields,
-        ),
-        key: itemKey,
-        access: itemAccess(
-            base.store,
-            base.file,
-            group.each,
-            key,
-        ),
-        labelOf: (value) => value?.[section.labelField] ?? itemKey,
-        remove,
-        idOf: () => itemKey,
-    });
-}
-
-function eachEntries(
-    section,
-    group,
-    base,
-)
+function eachEntries(section, group, base)
 {
     const container = GetFieldValue(base.store.Root(base.file), group.each) || {};
     return entryKeys(group, container).map((key) =>
     {
-        const entry = itemEntry(
-            section,
-            group,
-            base,
-            {
+        const item = container[key];
+        const itemKey = Array.isArray(container)
+            ? item?.[section.keyField] ?? String(key)
+            : key;
+        const entryKey = `${group.keyPrefix ?? NO_PREFIX}${itemKey}`;
+        const labelOf = (value) => value?.[section.labelField] ?? entryKey;
+        const remove = () =>
+        {
+            removeItem(
                 container,
                 key,
-            },
-        );
+                item,
+            );
+            base.store.MarkChanged(base.file);
+        };
+        const entry = makeEntry({
+            ...base,
+            fields: itemFields(
+                group,
+                base.fieldSets,
+                item,
+                base.fields,
+            ),
+            key: entryKey,
+            access: itemAccess(
+                base.store,
+                base.file,
+                group.each,
+                key,
+            ),
+            labelOf,
+            remove,
+            idOf: () => itemKey,
+        });
         return section.fixedEntries
             ? fixedEntry(entry)
             : entry;
     });
 }
 
-// What every entry of one `entries` group shares: its file, store, fields and locked keys.
-function groupBase(
-    section,
-    group,
-    fieldSets,
-    store,
-)
-{
-    return {
-        file: section.file,
-        store,
-        fields: fieldsFor(
-            section,
-            group,
-            fieldSets,
-        ),
-        fieldSets,
-        lockedKeys: section.lockedKeys,
-    };
-}
-
-async function fileEntries(
-    section,
-    fieldSets,
-    store,
-)
+async function fileEntries(section, fieldSets, store)
 {
     await store.Load(section.file);
     const entries = [];
     for (const group of section.entries)
     {
-        const base = groupBase(
-            section,
-            group,
-            fieldSets,
+        const base = {
+            file: section.file,
             store,
-        );
+            fields: fieldsFor(section, group, fieldSets),
+            fieldSets,
+            lockedKeys: section.lockedKeys,
+        };
         if (group.each !== undefined)
         {
-            entries.push(...eachEntries(
-                section,
-                group,
-                base,
-            ));
+            entries.push(...eachEntries(section, group, base));
             continue;
         }
         const labelOf = () => group.label;
@@ -325,11 +259,7 @@ function folderEntry(
 }
 
 // A folder section with `fixedEntries`, such as Studio words, lists files that are not game ids.
-async function folderEntries(
-    section,
-    fieldSets,
-    store,
-)
+async function folderEntries(section, fieldSets, store)
 {
     const names = await folderNames(section, store);
     const files = names.map((name) => `${section.folder}${FOLDER_SEPARATOR}${name}`);
@@ -348,21 +278,9 @@ async function folderEntries(
 }
 
 // Every entry of a section, in file or folder order.
-export async function LoadEntries(
-    section,
-    fieldSets,
-    store,
-)
+export async function LoadEntries(section, fieldSets, store)
 {
     return section.folder
-        ? folderEntries(
-            section,
-            fieldSets,
-            store,
-        )
-        : fileEntries(
-            section,
-            fieldSets,
-            store,
-        );
+        ? folderEntries(section, fieldSets, store)
+        : fileEntries(section, fieldSets, store);
 }

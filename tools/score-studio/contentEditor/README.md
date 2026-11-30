@@ -134,3 +134,5 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
   - New makes `<folder>/<id><fileExtension>` from a template (through the create-only file
     save; the folder is listed in `createFolders`).
   - Remove refuses while a feature needs it or `ContentApi.WhereUsed` finds its `statusKey` status.
+
+  - `keyPrefix`: text put before each item's key, so two groups with the same keys stay apart.

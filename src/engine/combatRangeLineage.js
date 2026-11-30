@@ -5,9 +5,12 @@ import * as Engagement from './combatEngagement.js';
 import * as Actions from './actions.js';
 import { actorRangeKey, rangeBand } from '../model/combatEngagement.js';
 import { TRIGGER_EVENTS } from '../model/schemas.js';
-import { combatRules } from '../content/combatRules.js';
+import { balance } from '../content/balance.js';
 import { evaluate } from '../model/formulas.js';
 import * as Rules from './combatRules.js';
+
+const combatRules = balance.combatRules;
+
 const hostile = new Set(['damage','applyStatus','buildup','poiseDamage','wardDamage','loseHp','stagger','arcaneBuildup']);
 const keyOf = (ctx,entity)=>actorRangeKey(ctx,entity);
 const find = (ctx,key)=>[...(ctx.enemies || []),...(ctx.players ? [...ctx.players.values()].map(row=>row.entity) : [ctx.player])].find(entity=>keyOf(ctx,entity)===key);

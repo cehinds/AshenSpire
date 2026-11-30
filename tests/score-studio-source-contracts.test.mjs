@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ValueAtPath } from '../src/model/valuePath.js';
 import {
     StudioFunction,
     StudioModuleEntries,
@@ -14,9 +16,24 @@ import {
 const CONTRACTS_FILE = fileURLToPath(
     new URL('./fixtures/score-studio-source-contracts.json', import.meta.url),
 );
+const STUDIO_ROOT = fileURLToPath(new URL('../tools/score-studio/', import.meta.url));
 const GLOBAL_FLAG = 'g';
 const MODULE_DIR = 'studio';
-const { contracts } = JSON.parse(readFileSync(CONTRACTS_FILE, 'utf8'));
+const {
+    contracts,
+    tableContracts,
+} = JSON.parse(readFileSync(CONTRACTS_FILE, 'utf8'));
+
+// The rows of a Studio JSON table that match every field in contract.where.
+function matchingRows(contract)
+{
+    const tablePath = join(STUDIO_ROOT, contract.file);
+    const table = JSON.parse(readFileSync(tablePath, 'utf8'));
+    const rows = ValueAtPath(table, contract.rows);
+    assert.ok(Array.isArray(rows), `${contract.id}: ${contract.rows} is a list`);
+    const wanted = Object.entries(contract.where);
+    return rows.filter(row => wanted.every(([field, value]) => row[field] === value));
+}
 
 function matchCount(text, contract)
 {
@@ -90,5 +107,49 @@ for (const contract of contracts)
     test(`score studio source contract: ${contract.id}`, () =>
     {
         assertContract(contract);
+    });
+}
+
+test('every table contract names a file, its rows, a match, a field, a value and a reason', () =>
+{
+    for (const contract of tableContracts)
+    {
+        assert.equal(
+            typeof contract.file,
+            'string',
+            `${contract.id} names a file`,
+        );
+        assert.equal(
+            typeof contract.rows,
+            'string',
+            `${contract.id} names its rows`,
+        );
+        assert.ok(Object.keys(contract.where || {}).length, `${contract.id} matches a row`);
+        assert.equal(
+            typeof contract.field,
+            'string',
+            `${contract.id} names a field`,
+        );
+        assert.ok('equals' in contract, `${contract.id} sets the value`);
+        assert.ok(contract.why, `${contract.id} says why`);
+    }
+});
+
+for (const contract of tableContracts)
+{
+    test(`score studio table contract: ${contract.id}`, () =>
+    {
+        const rows = matchingRows(contract);
+        const message = `${contract.id}: ${contract.why}`;
+        assert.equal(
+            rows.length,
+            1,
+            `${message} (exactly one row matches)`,
+        );
+        assert.deepEqual(
+            rows[0][contract.field],
+            contract.equals,
+            message,
+        );
     });
 }
