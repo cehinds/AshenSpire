@@ -69,7 +69,10 @@
     "tests/checker-parity.test.mjs",
     "tests/checkers/probes/derive.mjs",
     "tests/helpers/saveFixtures.mjs",
-    "tests/save-fixtures.test.mjs"
+    "tests/save-fixtures.test.mjs",
+    "src/model/features/featureRunner.js",
+    "src/model/features/featureTokens.js",
+    "tests/feature-runner.test.mjs"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
