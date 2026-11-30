@@ -10,6 +10,7 @@ const BRIDGE_CALLS = Object.freeze(
         'downloadInstaller',
         'runInstaller',
         'reportMenuState',
+        'reportWindowTitle',
         'setChannel',
         'chooseRepoFolder',
         'setMode',

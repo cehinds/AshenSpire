@@ -66,6 +66,7 @@ function BuildSession()
         shell,
         restart: RestartAndReload,
         quit: () => app.quit(),
+        refreshTitle: () => RefreshTitle(),
         emitProgress: (event) => SendToPage('updateProgress', event),
     };
 }
@@ -310,7 +311,7 @@ function RefreshTitle()
 {
     if (mainWindow)
     {
-        mainWindow.setTitle(WindowTitle(config, session.settings));
+        mainWindow.setTitle(WindowTitle(config, session.settings, session.projectLabel));
     }
 }
 

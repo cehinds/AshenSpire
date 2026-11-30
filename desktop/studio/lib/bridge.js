@@ -456,6 +456,18 @@ function ReportMenuState(session, reported)
     return { ok: true };
 }
 
+// The page's project name, trimmed to the configured length, for the window title.
+function ReportWindowTitle(session, label)
+{
+    const limit = session.config.desktop.window.maxProjectLabelLength;
+    session.projectLabel = String(label ?? '').slice(0, limit);
+    if (session.refreshTitle)
+    {
+        session.refreshTitle();
+    }
+    return { ok: true };
+}
+
 function Handlers(session)
 {
     return {
@@ -474,6 +486,7 @@ function Handlers(session)
             Exclusive(session, {}, () => DownloadInstaller(session, channel)),
         runInstaller: () => RunInstaller(session),
         reportMenuState: (reported) => ReportMenuState(session, reported),
+        reportWindowTitle: (label) => ReportWindowTitle(session, label),
         setChannel: (channel) => SetChannel(session, channel),
         chooseRepoFolder: () => Exclusive(session, {}, () => ChooseRepoFolder(session)),
         setMode: (mode) => Exclusive(session, {}, () => SetMode(session, mode)),

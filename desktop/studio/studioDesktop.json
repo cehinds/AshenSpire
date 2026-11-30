@@ -163,7 +163,9 @@
       "width": 1440,
       "height": 900,
       "titleFormat": "AshenSpire - Score Studio (v{version})",
-      "titleFormatUnversioned": "AshenSpire - Score Studio"
+      "titleFormatUnversioned": "AshenSpire - Score Studio",
+      "titleFormatProject": "AshenSpire - Score Studio (v{version}) - {project}",
+      "maxProjectLabelLength": 200
     },
     "ipc": {
       "getInfo": "studio:getInfo",
@@ -178,7 +180,8 @@
       "restartStudio": "studio:restartStudio",
       "downloadInstaller": "studio:downloadInstaller",
       "runInstaller": "studio:runInstaller",
-      "reportMenuState": "studio:reportMenuState"
+      "reportMenuState": "studio:reportMenuState",
+      "reportWindowTitle": "studio:reportWindowTitle"
     },
     "messages": {
       "$note": "Words the handlers return to the page; {tokens} are filled by lib/bridge.js.",

@@ -43,12 +43,28 @@ function watchStates({ settings, refresh, collect, report })
     schedule();
 }
 
+// The header's project name (with its unsaved mark) goes to the window title.
+function watchProjectLabel({ labelId, report })
+{
+    const label = document.getElementById(labelId);
+    if (!label)
+    {
+        return;
+    }
+    const send = () => report(label.textContent);
+    new MutationObserver(send).observe(
+        label,
+        { childList: true, characterData: true, subtree: true },
+    );
+    send();
+}
+
 /**
  * Runs `run(commandId)` for each id the app sends that `isKnown` accepts and hides the bar
  * `menubar`. `state` ({ settings, refresh, collect }) keeps the native items' hidden and
  * disabled flags current. Returns the unsubscribe function; null without an adapter.
  */
-export function ConnectNativeMenu({ adapter, run, isKnown, menubar, state })
+export function ConnectNativeMenu({ adapter, run, isKnown, menubar, state, labelId })
 {
     if (!adapter)
     {
@@ -57,6 +73,7 @@ export function ConnectNativeMenu({ adapter, run, isKnown, menubar, state })
     menubar.hidden = true;
     document.body.classList.add(NATIVE_MENU_CLASS);
     watchStates({ ...state, report: (states) => adapter.reportMenuState(states) });
+    watchProjectLabel({ labelId, report: (label) => adapter.reportWindowTitle(label) });
     return adapter.onMenuCommand((commandId) =>
     {
         if (isKnown(commandId))
