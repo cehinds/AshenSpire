@@ -503,14 +503,16 @@ const BREAK_BLOCK_SOURCE_ID = 'break-block';
 const BREAK_POISE_SOURCE_ID = 'break-poise';
 // Stage products snap to this many decimal places, so a ratio that undoes a weakness floors exactly.
 const STAGE_PRODUCT_PRECISION = 1e9;
+const NEUTRAL_MULTIPLIER = 1;
 
 function StageProduct(value, multiplier)
 {
-    if (multiplier === 1)
+    if (multiplier === NEUTRAL_MULTIPLIER)
     {
         return value;
     }
-    return Math.round(value * multiplier * STAGE_PRODUCT_PRECISION) / STAGE_PRODUCT_PRECISION;
+    const scaledProduct = value * multiplier * STAGE_PRODUCT_PRECISION;
+    return Math.round(scaledProduct) / STAGE_PRODUCT_PRECISION;
 }
 
 /** Return a carrier copy without flat break fields, or the original if none were set. */
