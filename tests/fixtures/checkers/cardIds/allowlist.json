@@ -1,0 +1,8 @@
+{
+  "$note": "The planted allowlist testsNameNoCards cases patch: file to the card ids it may name.",
+  "files": {
+    "tests/fixtures/checkers/cardIds/names-a-card.mjs": [
+      "fixture.namedCard"
+    ]
+  }
+}

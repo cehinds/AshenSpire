@@ -2,88 +2,6 @@
   "$note": "owner 2026-11-28: card values are owned in Score Studio; parity test replaces these. tests/run-node.mjs skips each listed test by its exact name and reports it as skipped. Each entry's kind is one of tests/fixtures/disabled-entry-kinds.json. Remove an entry to turn its test back on.",
   "reason": "card values are owned in Score Studio (owner 2026-11-28)",
   "tests": {
-    "tests/attack-card-damage.test.mjs": [
-      {
-        "name": "advanced settings deterministically change costs and per-status reductions",
-        "kind": "cardValue"
-      },
-      {
-        "name": "fixed upgrade effect valuation leaves preview and live payment at its authored price",
-        "kind": "cardValue"
-      },
-      {
-        "name": "fixed upgrades preserve authored value deltas while advanced settings still retune their base budget",
-        "kind": "cardValue"
-      }
-    ],
-    "tests/balance-intent.test.mjs": [
-      {
-        "name": "Gilded Knight keeps its 5.5 intent DPS (thrust 11 at weight 50 of 100)",
-        "kind": "cardValue"
-      }
-    ],
-    "tests/card-face-projection.test.mjs": [
-      {
-        "name": "Shared Sacrifice shows what allies pay before its Block payoff",
-        "kind": "cardValue"
-      }
-    ],
-    "tests/card-mechanical-projection.test.mjs": [
-      {
-        "name": "authored damage plateaus share exactly the displayed mechanic and CP",
-        "kind": "cardValue"
-      },
-      {
-        "name": "conditional/charge expected values retain reliability and barrier stacks retain their units",
-        "kind": "cardValue"
-      },
-      {
-        "name": "configured Evade counts and element packet channels preserve canonical mechanic units",
-        "kind": "cardValue"
-      },
-      {
-        "name": "rebalancing fixed costs/rarity changes actual displayed damage when CP changes",
-        "kind": "cardValue"
-      }
-    ],
-    "tests/card-option-summary.test.mjs": [
-      {
-        "name": "a card with conditional branches uses its own text, so the other branch is never mistaken for the figure",
-        "kind": "cardValue"
-      }
-    ],
-    "tests/card-upgrade-mechanical-ceilings.test.mjs": [
-      {
-        "name": "Block upgrades cross authored rounding plateaus and retain their mechanical ceiling and Improved stack",
-        "kind": "cardValue"
-      },
-      {
-        "name": "hits and area-to-single upgrades obey the same mechanical cap, and rounded area downgrades are absent",
-        "kind": "cardValue"
-      },
-      {
-        "name": "rolled damage upgrades cross authored rounding plateaus below a controlled mechanical ceiling",
-        "kind": "cardValue"
-      }
-    ],
-    "tests/card-upgrade-ramp-compare.test.mjs": [
-      {
-        "name": "a numeric upgrade on an already ramped (Honed) card shows the base change",
-        "kind": "cardValue"
-      }
-    ],
-    "tests/codex-equipment-mana-compat.test.mjs": [
-      {
-        "name": "all 395 legacy cards keep their resolved Mana categories and base and upgrade prices",
-        "kind": "cardValue"
-      }
-    ],
-    "tests/codex-smash-pricing.test.mjs": [
-      {
-        "name": "Codex Smashes pay one Stamina more than the matching Attack damage tier",
-        "kind": "cardValue"
-      }
-    ],
     "tests/core-card-upgrade-invariants.test.mjs": [
       {
         "name": "real Core cards at ranks 1, 3 and 10: caps, the +100% guard, loseHp, cost rules and \"every step changes something\" hold for 10 seeds x 10 upgrades",
@@ -91,46 +9,9 @@
         "reason": "Owner will set these upgrades in Score Studio (2026-11-28): drivingThrust, glimpse, galePush, galePull, pebbleThrow, whetstoneNick, spark, hallowedWard, jolt, stormLash"
       }
     ],
-    "tests/enemy-level-cards-wiring.test.mjs": [
-      {
-        "name": "level moves cost 2 SP and show under the card name",
-        "kind": "cardValue"
-      }
-    ],
-    "tests/enemyMoveCards.test.mjs": [
-      {
-        "name": "move cards print the authored enemy numbers",
-        "kind": "cardValue"
-      }
-    ],
-    "tests/fixcore-card-text-polish.test.mjs": [
-      {
-        "name": "Counter face still reads as separate clean lines",
-        "kind": "cardValue"
-      }
-    ],
-    "tests/spell-defense.test.mjs": [
-      {
-        "name": "upcast protection keeps its stack total and the faces read Gain N Poise",
-        "kind": "cardValue"
-      }
-    ],
-    "tests/subclass-card-generator.test.mjs": [
-      {
-        "name": "charge and conditional projections are priced, and spending an enemy status is not rewarded as cleansing",
-        "kind": "cardValue"
-      }
-    ],
     "tests/upgrade-change-lines.test.mjs": [
       {
         "name": "every option offered for every shipped Core card names at least one change (first and second upgrade, rank-up bonus)",
-        "kind": "ownerPending",
-        "reason": "Owner will set these upgrades in Score Studio (2026-11-28): drivingThrust, glimpse, galePush, galePull, pebbleThrow, whetstoneNick, spark, hallowedWard, jolt, stormLash"
-      }
-    ],
-    "tests/zero-cost-ramp.test.mjs": [
-      {
-        "name": "plain upgrades raise the numbers: Pebble Throw 2 to 4, Quick Guard 3 to 5, Whetstone Nick 2 to 3",
         "kind": "ownerPending",
         "reason": "Owner will set these upgrades in Score Studio (2026-11-28): drivingThrust, glimpse, galePush, galePull, pebbleThrow, whetstoneNick, spark, hallowedWard, jolt, stormLash"
       }
