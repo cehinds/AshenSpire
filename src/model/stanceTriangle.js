@@ -135,3 +135,22 @@ export function TriangleDefensiveFamily(subject)
 {
   return TriangleRules(subject)?.defensiveFamily || null;
 }
+
+/**
+ * How a triangle stance shows (triangle.display): its icon (an action sigil id) and label, or
+ * null when the ruleset or the entry is missing, so the old presentation stays.
+ */
+export function TriangleDisplay(subject, stance)
+{
+  return TriangleRules(subject)?.display?.[stance] || null;
+}
+
+/** How a stance tag shows beside the stance (triangle.tagDisplay), else null. */
+export function TriangleTagDisplay(subject, tag)
+{
+  if (!tag)
+  {
+    return null;
+  }
+  return TriangleRules(subject)?.tagDisplay?.[tag] || null;
+}

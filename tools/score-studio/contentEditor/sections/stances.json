@@ -186,6 +186,33 @@
       },
       "allowEmpty": true,
       "hint": "Triangle only. The stance a defensive family card plays. Blank removes the key."
+    },
+    {
+      "path": "triangle.display",
+      "label": "Stance look",
+      "type": "map",
+      "groupType": "map",
+      "valueType": "text",
+      "keySuggest": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle.include"
+      },
+      "hint": "Triangle only. Each stance's icon (an action sigil: attack, defense, smash, skill) and label on cards, intents and the stance badge."
+    },
+    {
+      "path": "triangle.tagDisplay",
+      "label": "Tag look",
+      "type": "map",
+      "groupType": "map",
+      "valueType": "text",
+      "keySuggest": {
+        "options": [
+          "counter",
+          "sweep",
+          "prepared"
+        ]
+      },
+      "hint": "Triangle only. The icon and label a card's tag shows beside its stance. A tag with no row shows nothing."
     }
   ]
 }

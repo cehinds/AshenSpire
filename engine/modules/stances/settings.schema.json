@@ -287,6 +287,42 @@
             "held"
           ],
           "additionalProperties": false
+        },
+        "display": {
+          "type": "object",
+          "description": "Triangle stance id to how it shows: icon (an action sigil id) and label.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "tagDisplay": {
+          "type": "object",
+          "description": "Stance tag id to how it shows beside the stance: icon and label.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
         }
       },
       "required": [
