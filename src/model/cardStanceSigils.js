@@ -4,6 +4,8 @@ import { ACTION_SIGILS } from '../content/combatSigils.js';
 import { TriangleRules } from './stanceTriangle.js';
 import { StanceLook } from './stanceLook.js';
 
+const WORD_SEPARATOR = ' · ';
+
 // The marks that name a stance: triangle stances, old maneuvers, their tags and the triangle icons.
 function namesStance(rules, action)
 {
@@ -62,4 +64,17 @@ export function TriangleCardSigils(identity, def, subject)
       ...tagFields(look),
     },
   );
+}
+
+/** The type line's stance words under the triangle (stance, then tag), else null. */
+export function TriangleSubtype(sigils)
+{
+  if (!sigils?.stanceLabel)
+  {
+    return null;
+  }
+  return [
+    sigils.stanceLabel,
+    sigils.tagLabel,
+  ].filter(Boolean).join(WORD_SEPARATOR);
 }
