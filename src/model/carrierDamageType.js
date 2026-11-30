@@ -2,9 +2,10 @@
 // of that kind in its hand, else the bare-handed profile for a physical weapon card. Shared by combat (tacticalCarrier) and the
 // static card face outside combat, so both read the same type and the same physical/magic split.
 import { attackDescriptor, weaponDamageType, weaponDamageComponents, dominantDamageType } from './attackTags.js';
-import { combatRules } from '../content/combatRules.js';
+import { balance } from '../content/balance.js';
 import { equippedIn, slotHand } from './loadout.js';
 
+const combatRules = balance.combatRules;
 
 /** The armament a card is dealt with: its lending piece, else the first piece of that kind in its hand. */
 export function WieldedPiece(registries, loadout, classId, carrier, kind) {

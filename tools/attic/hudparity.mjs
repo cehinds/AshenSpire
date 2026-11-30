@@ -709,8 +709,8 @@ async function main() {
   }
 
   // THE REFERENCE COMES OUT OF THE TREE, NOT OUT OF THIS FILE. See P3.
-  const { HUD_REFERENCE_MAX } = await import(pathToFileURL(join(ROOT, 'src/content/resources.js')).href);
-  const refTable = HUD_REFERENCE_MAX || {};
+  const { balance } = await import(pathToFileURL(join(ROOT, 'src/content/balance.js')).href);
+  const refTable = balance.hudBars.referenceMax || {};
 
   const { serve } = await import(pathToFileURL(join(ROOT, 'tools/serve.mjs')));
   const s = await serve({ root: ROOT, port: Number(argOf('--port') || 8477), open: false });
