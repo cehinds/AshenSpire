@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Sturdier tooling tests** ([#3181](https://github.com/cehinds/AshenSpire/pull/3181), `0.7.5.339`). Three tooling tests now read their checks from JSON tables and no longer pin armour numbers. Nothing in the game changes.
+- **Sturdier tooling tests** ([#3181](https://github.com/cehinds/AshenSpire/pull/3181), `0.7.5.341`). Three tooling tests now read their checks from JSON tables and no longer pin armour numbers. Nothing in the game changes.
+- **Card cost is paid first again** ([#3184](https://github.com/cehinds/AshenSpire/pull/3184), `0.7.5.341`). Playing a card takes its SP and MP before anything else happens; the Stamina orb no longer drops a second time after the hit.
 - **Studio words** ([#3173](https://github.com/cehinds/AshenSpire/pull/3173), `0.7.5.339`). Game content has a Studio words section: every word Score Studio shows can be reworded there, with group notes as hints, and Save writes it to JSON.
 - **Score Studio literal check** ([#3172](https://github.com/cehinds/AshenSpire/pull/3172), `0.7.5.337`). A test now caps the hard-coded words and numbers in each Score Studio file, so new values go into JSON. Nothing looks or works differently.
 - **Control and build-up statuses get feature files** ([#3152](https://github.com/cehinds/AshenSpire/pull/3152), `0.7.5.335`). Shock, Chill, Freeze, Silenced, Knockback, Bleed, Frost, Insanity and their Resist statuses each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
