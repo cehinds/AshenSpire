@@ -37,7 +37,7 @@ import { ProjectStorageNames } from './projectFormat.js';
 import { ProjectStore } from './projectStore.js';
 import {
     HandoffMarkerKey,
-    ReconcileHandoff,
+    LoadHandoffDraft,
 } from './projectHandoff.js';
 import { ProjectSession } from './projectSession.js';
 import { ProjectUi } from './projectUi.js';
@@ -118,6 +118,7 @@ function createSession(backend)
         ),
         onSaved: () => RefreshDirtyStatus(),
         draftRestored: () => StudioUi.draftRestored,
+        handoffApplied: () => Boolean(StudioUi.handoffDraft),
         commitFocusedField: () => CommitFocusedField(IsTextEntry),
         isAutosaveOn: () => state.autosave,
         confirmSwitch: (name) => StudioUi.projectUi.ConfirmSwitch(name),
@@ -167,16 +168,14 @@ export async function ReconcileProjectDraft()
     try
     {
         const store = new ProjectStore({ backend: await chooseBackend() });
-        await ReconcileHandoff({
+        const draft = await LoadHandoffDraft({
             storage: localStorage,
-            keys: {
-                draft: DRAFT_STORAGE_KEY,
-                scope,
-            },
+            keys: { scope },
             activeId: localStorage.getItem(`${ProjectStorageNames.activeIdName}${scope}`),
             readRecord: (id) => store.Read(id),
             revision: () => StudioUi.studioSaveUi?.revision() ?? null,
         });
+        StudioUi.handoffDraft = draft;
     }
     catch
     {

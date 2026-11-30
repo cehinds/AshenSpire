@@ -11,6 +11,7 @@ import { SyncAutoNames } from './naming.js';
 import draftConfig from './draft.json' with { type: 'json' };
 import { DomEvent } from './kit/dom.js';
 import { DraftScope } from './draftScope.js';
+import { ClearHandoffMarker } from '../projects/projectHandoff.js';
 
 const pagePath = globalThis.location?.pathname ?? '';
 const draftScope = DraftScope(pagePath, draftConfig.entryPath);
@@ -54,9 +55,11 @@ function writeOrClearDraft()
     if (!keepsDraft)
     {
         localStorage.removeItem(DRAFT_STORAGE_KEY);
+        ClearHandoffMarker(localStorage, draftScope);
         return;
     }
     localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draftRecord()));
+    ClearHandoffMarker(localStorage, draftScope);
 }
 
 function flushWhenHidden()
@@ -116,6 +119,7 @@ export function StoreDraft(draft)
     try
     {
         localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+        ClearHandoffMarker(localStorage, draftScope);
         state.draftStorageFailed = false;
     }
     catch

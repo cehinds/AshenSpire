@@ -13,7 +13,8 @@ import {
 } from '../tools/score-studio/projects/projectSession.js';
 import {
     HandoffMarkerKey,
-    ReconcileHandoff,
+    ClearHandoffMarker,
+    LoadHandoffDraft,
 } from '../tools/score-studio/projects/projectHandoff.js';
 import { DefaultProjectId } from '../tools/score-studio/projects/projectFormat.js';
 
@@ -75,6 +76,7 @@ function makeSession(overrides = {})
         decksDifferFromFile: () => false,
         onSaved: () => calls.events.push('saved'),
         draftRestored: () => true,
+        handoffApplied: () => false,
         commitFocusedField: () => calls.events.push('commit'),
         saveGame: async () =>
         {
@@ -473,20 +475,46 @@ test('a Save that cannot write the reload draft marks the handoff, and boot rest
     await session.Save();
     assert.equal(first.storage.getItem(draftKey), null, 'the stale draft is dropped');
     assert.equal(first.storage.getItem(markerKeyOf('')), 'marked');
-    storage.full = false;
-    const restored = await ReconcileHandoff({
+    const draft = await LoadHandoffDraft({
         storage,
-        keys: {
-            draft: draftKey,
-            scope: '',
-        },
+        keys: { scope: '' },
         activeId: 'marked',
         readRecord: (id) => session.store.Read(id),
         revision: () => 'rev',
     });
-    assert.equal(restored, true);
-    assert.deepEqual(JSON.parse(first.storage.getItem(draftKey)).removedCardIds, ['core.saved']);
-    assert.equal(first.storage.getItem(markerKeyOf('')), null);
+    assert.deepEqual(draft.removedCardIds, ['core.saved']);
+    assert.equal(first.storage.getItem(draftKey), null, 'storage is not written: it may be full');
+    assert.equal(first.storage.getItem(markerKeyOf('')), 'marked', 'the marker stays until a draft write succeeds');
+});
+
+test('a draft write that succeeds after the marker clears it, so a newer draft wins', async () =>
+{
+    const storage = fakeStorage();
+    storage.setItem(markerKeyOf(''), 'marked');
+    ClearHandoffMarker(storage, '');
+    assert.equal(storage.getItem(markerKeyOf('')), null);
+    const draftSource = readFileSync(
+        new URL('../tools/score-studio/studio/draft.js', import.meta.url),
+        'utf8',
+    );
+    const clears = draftSource.split('ClearHandoffMarker(localStorage, draftScope)').length - 1;
+    assert.equal(clears, 3, 'the draft writer, the clean branch and StoreDraft each clear it');
+});
+
+test('a marker for another project or no snapshot applies nothing', async () =>
+{
+    const storage = fakeStorage();
+    storage.setItem(markerKeyOf(''), 'marked');
+    const load = (activeId, record) => LoadHandoffDraft({
+        storage,
+        keys: { scope: '' },
+        activeId,
+        readRecord: async () => record,
+        revision: () => null,
+    });
+    assert.equal(await load('other', { snapshot: {} }), null);
+    assert.equal(await load('marked', null), null);
+    assert.equal(await load('marked', { snapshot: null }), null);
 });
 
 test('a Save that writes the reload draft with autosave on leaves no marker', async () =>
@@ -505,3 +533,24 @@ function markerKeyOf(scope)
 {
     return HandoffMarkerKey(scope);
 }
+
+test('a project restored from the handoff that fails to apply opens as recovered', async () =>
+{
+    const first = makeSession();
+    await first.session.Init();
+    await first.session.CreateProject({
+        name: 'Handed',
+        template: 'empty',
+    });
+    const before = JSON.stringify(await first.session.store.Read('handed'));
+    first.storage.removeItem('ashenspire:scoreStudioProjectSwitched:v1');
+    const reopened = makeSession({
+        store: first.session.store,
+        storage: first.storage,
+        handoffApplied: () => true,
+        draftRestored: () => false,
+    });
+    const result = await reopened.session.Init();
+    assert.equal(result.recoveredFrom, 'handed');
+    assert.equal(JSON.stringify(await first.session.store.Read('handed')), before);
+});
