@@ -1,10 +1,14 @@
 // The inspector's Add Feature list: every effect, status, keyword and tag a card can take.
 // The search box narrows it and picks the best match while typing.
 import { state, StudioUi } from './studioState.js';
-import { FeatureTitleText, FeatureValueInfo } from './featureText.js';
+import {
+    FeatureTitleText,
+    FeatureValueInfo,
+} from './featureText.js';
 import { StudioText } from '../studioText.js';
+import { DomIds } from './kit/studioConfig.js';
 
-const ADD_FEATURE_SELECT_ID = 'add-feature-select';
+const ADD_FEATURE_SELECT_ID = DomIds.addFeatureSelect;
 const ADD_FEATURE_SEARCH_ID = 'add-feature-search';
 const SEARCH_WORD_BREAK = /\s+/;
 const SCORING_NOTE_PREFIX = '$';
