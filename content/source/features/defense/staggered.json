@@ -60,7 +60,6 @@
       "name": "Staggered",
       "icon": "staggered",
       "stackMode": "refresh",
-      "decay": "perTurnEnd",
       "modifiers": {
         "damageTakenMult": "{values.damageTakenMult}"
       },
