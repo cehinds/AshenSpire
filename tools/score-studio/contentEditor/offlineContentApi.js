@@ -40,13 +40,14 @@ export class OfflineContentApi extends ContentApi
     async SaveFile(
         path,
         text,
+        baseText,
     )
     {
         if (path.endsWith(JSON_SUFFIX))
         {
             this.assertJson(text);
         }
-        this.drafts.Write(path, text);
+        this.drafts.Write(path, text, baseText);
         return { ok: true };
     }
 
@@ -138,11 +139,15 @@ export class DraftedContentApi extends ContentApi
         create = false,
     )
     {
-        const onDisk = await super.ReadFile(path).catch(() => baseText);
+        // A drafted file is checked against the disk text the draft was taken from, so a file
+        // changed since then conflicts as usual; other files keep the store's own base.
+        const draftBase = this.drafts.Has(path)
+            ? this.drafts.Base(path)
+            : undefined;
         const result = await super.SaveFile(
             path,
             text,
-            onDisk,
+            draftBase ?? baseText,
             create,
         );
         this.drafts.Remove(path);

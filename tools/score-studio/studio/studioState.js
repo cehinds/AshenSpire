@@ -78,6 +78,8 @@ export const state = {
     weightSettings: null,
     // Game rules files edited without the editor server, by repo path to file text.
     gameContent: {},
+    // The disk text each drafted file was taken from, so a save can tell the file changed since.
+    gameContentBases: {},
     selectedLayerIdx: 0,
     // 'cards' or 'items'.
     artTarget: 'cards',
