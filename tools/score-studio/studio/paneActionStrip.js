@@ -73,10 +73,13 @@ export class PaneStrip
 
     #key(event)
     {
-        if (event.key === ESCAPE_KEY)
+        if (event.key !== ESCAPE_KEY || !this.#openMenu)
         {
-            this.#closeMenu();
+            return;
         }
+        event.preventDefault();
+        event.stopPropagation();
+        this.#closeMenu();
     }
 
     #closeMenu()
@@ -155,6 +158,7 @@ export class PaneStrip
         this.#openMenu = {
             popup,
             trigger,
+            row,
         };
     }
 
@@ -191,11 +195,16 @@ export class PaneStrip
     /** Redraws every control from the current facts. */
     render()
     {
-        this.#closeMenu();
+        const reopenId = this.#openMenu?.row.id;
+        this.#openMenu = null;
         const rows = PaneStripRows(this.#table, this.#getFacts());
         this.#strip.replaceChildren(...rows.map(row => row.kind === MENU_KIND
             ? this.#renderMenu(row)
             : this.#renderButton(row)
         ));
+        if (reopenId)
+        {
+            this.#strip.querySelector(`#${this.#table.strip.idPrefix}${reopenId}`)?.click();
+        }
     }
 }
