@@ -22,21 +22,21 @@ import {
 } from './featureText.js';
 import { RenderAddFeatureOptions } from './addFeatureList.js';
 import { StartSandboxCombat } from './sandbox.js';
+import { ById, KeyName } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
+import {
+    DomIds,
+    DomSelectors,
+    FillConfigTemplate,
+} from './kit/studioConfig.js';
 
-const FieldId = Object.freeze({
-    addButton: 'btn-add-feature',
-    addSelect: 'add-feature-select',
-    addSearch: 'add-feature-search',
-    quickChips: 'quick-add-chips',
-    featureList: 'active-features-list',
-    overrideEnabled: 'edit-override-enabled',
-    overrideRank: 'edit-override-rank',
-    overrideCp: 'edit-override-cp',
-    sendSandbox: 'btn-send-sandbox',
-});
+const FieldId = Object.freeze(editTable.featureFieldIds);
+const ADD_SELECT_ID = DomIds.addFeatureSelect;
+const featureBindings = editTable.featureBindings;
 const QUICK_ADD_SELECTOR = '[data-quick-add]';
 const FEATURE_ROW_SELECTOR = '.feature-row';
-const SANDBOX_TAB_SELECTOR = '.studio-tab[data-tab="sandbox"]';
+const SANDBOX_TAB = 'sandbox';
+const SANDBOX_TAB_SELECTOR = FillConfigTemplate(DomSelectors.workspaceTab, { tab: SANDBOX_TAB });
 const FEATURE_KIND_SEPARATOR = ':';
 const FeatureKind = Object.freeze({
     effect: 'effect',
@@ -46,22 +46,7 @@ const FeatureKind = Object.freeze({
 });
 const APPLY_STATUS_OP = 'applyStatus';
 const SELF_TARGET = 'self';
-const Key = Object.freeze({
-    enter: 'Enter',
-    down: 'ArrowDown',
-    escape: 'Escape',
-});
-const CLICK_EVENT = 'click';
-const CHANGE_EVENT = 'change';
-const INPUT_EVENT = 'input';
-const KEYDOWN_EVENT = 'keydown';
-const FOCUSIN_EVENT = 'focusin';
 const newFeature = editTable.newFeature;
-
-function element(id)
-{
-    return document.getElementById(id);
-}
 
 function newEffect(def, op)
 {
@@ -128,7 +113,7 @@ function addFeatureValue(value)
         kind,
         key,
     }));
-    element(FieldId.addSelect).value = '';
+    ById(ADD_SELECT_ID).value = '';
 }
 
 function addPickedFeature(event, addSelect)
@@ -140,16 +125,16 @@ function addPickedFeature(event, addSelect)
 
 function onSearchKey(event, { addSearch, addSelect })
 {
-    if (event.key === Key.enter)
+    if (event.key === KeyName.Enter)
     {
         addPickedFeature(event, addSelect);
     }
-    else if (event.key === Key.down)
+    else if (event.key === KeyName.ArrowDown)
     {
         event.preventDefault();
         addSelect.focus();
     }
-    else if (event.key === Key.escape && addSearch.value)
+    else if (event.key === KeyName.Escape && addSearch.value)
     {
         event.preventDefault();
         addSearch.value = '';
@@ -159,41 +144,27 @@ function onSearchKey(event, { addSearch, addSelect })
 }
 
 // Picking from the list describes the feature first; Add (or Enter) adds it.
-function wireAddFeature()
+function onSelectKey(event)
 {
-    const addSelect = element(FieldId.addSelect);
-    const addButton = element(FieldId.addButton);
-    addButton.addEventListener(CLICK_EVENT, () => addFeatureValue(addSelect.value));
-    addSelect.addEventListener(CHANGE_EVENT, RenderAddFeatureDescription);
-    addSelect.addEventListener(INPUT_EVENT, RenderAddFeatureDescription);
-    addSelect.addEventListener(KEYDOWN_EVENT, event =>
+    if (event.key === KeyName.Enter)
     {
-        if (event.key === Key.enter)
-        {
-            addPickedFeature(event, addSelect);
-        }
-    });
-    // Typing in the search narrows the list; Enter adds the match, Down moves into the list.
-    const addSearch = element(FieldId.addSearch);
-    addSearch.addEventListener(INPUT_EVENT, () =>
-    {
-        RenderAddFeatureOptions({ pickBest: true });
-        RenderAddFeatureDescription();
-    });
-    addSearch.addEventListener(KEYDOWN_EVENT, event => onSearchKey(event, {
-        addSearch,
-        addSelect,
-    }));
-    element(FieldId.addButton).addEventListener(CLICK_EVENT, RenderAddFeatureDescription);
-    const quickChips = element(FieldId.quickChips);
-    for (const chip of quickChips.querySelectorAll(QUICK_ADD_SELECTOR))
+        addPickedFeature(event, ById(ADD_SELECT_ID));
+    }
+}
+
+// Typing in the search narrows the list; Enter adds the match, Down moves into the list.
+function onSearchInput()
+{
+    RenderAddFeatureOptions({ pickBest: true });
+    RenderAddFeatureDescription();
+}
+
+function titleQuickChips()
+{
+    for (const chip of ById(FieldId.quickChips).querySelectorAll(QUICK_ADD_SELECTOR))
     {
         chip.title = FeatureTitleText(FeatureValueInfo(chip.dataset.quickAdd));
     }
-    quickChips.addEventListener(CLICK_EVENT, event =>
-    {
-        addFeatureValue(event.target.dataset?.quickAdd);
-    });
 }
 
 function removeFeature(event)
@@ -283,39 +254,27 @@ function applyFeatureNumber(burst, target)
     return true;
 }
 
-function wireFeatureList()
+function changeFeature(event, featureBurst)
 {
-    const featureList = element(FieldId.featureList);
-    WireInfoButtons(featureList, FEATURE_ROW_SELECTOR);
-    featureList.addEventListener(CLICK_EVENT, removeFeature);
-    const featureBurst = CreateEditBurst();
-    featureList.addEventListener(FOCUSIN_EVENT, () => featureBurst.end());
-    featureList.addEventListener(INPUT_EVENT, event =>
+    if (applyFeatureNumber(featureBurst, event.target))
     {
-        applyFeatureNumber(featureBurst, event.target);
-    });
-    featureList.addEventListener(CHANGE_EVENT, event =>
+        CommitLiveCardEdit();
+        return;
+    }
+    const targetIndex = event.target.dataset.effTarget;
+    if (targetIndex !== undefined)
     {
-        if (applyFeatureNumber(featureBurst, event.target))
+        MutateSelectedCard(def =>
         {
-            CommitLiveCardEdit();
-            return;
-        }
-        const targetIndex = event.target.dataset.effTarget;
-        if (targetIndex !== undefined)
-        {
-            MutateSelectedCard(def =>
-            {
-                def.effects[Number(targetIndex)].target = event.target.value;
-            });
-        }
-    });
+            def.effects[Number(targetIndex)].target = event.target.value;
+        });
+    }
 }
 
 function readOverride()
 {
-    const rankValue = element(FieldId.overrideRank).value;
-    const cpValue = element(FieldId.overrideCp).value;
+    const rankValue = ById(FieldId.overrideRank).value;
+    const cpValue = ById(FieldId.overrideCp).value;
     const override = {};
     if (rankValue !== '')
     {
@@ -332,7 +291,7 @@ function applyOverride()
 {
     MutateSelectedCard(def =>
     {
-        if (!element(FieldId.overrideEnabled).checked)
+        if (!ById(FieldId.overrideEnabled).checked)
         {
             delete def.scoringOverride;
             if (state.scoring.overrides)
@@ -348,27 +307,55 @@ function applyOverride()
     });
 }
 
-function wireOverrideAndSandbox()
+function sendToSandbox()
 {
-    for (const id of [
-        FieldId.overrideEnabled,
-        FieldId.overrideRank,
-        FieldId.overrideCp,
-    ])
-    {
-        element(id).addEventListener(CHANGE_EVENT, applyOverride);
-    }
-    element(FieldId.sendSandbox).addEventListener(CLICK_EVENT, () =>
-    {
-        document.querySelector(SANDBOX_TAB_SELECTOR).click();
-        StartSandboxCombat();
-    });
+    document.querySelector(SANDBOX_TAB_SELECTOR).click();
+    StartSandboxCombat();
+}
+
+// The feature rows' edit burst is made once per Wire.
+function featureActions()
+{
+    const featureBurst = CreateEditBurst();
+    return {
+        addSelected: () => addFeatureValue(ById(ADD_SELECT_ID).value),
+        describe: RenderAddFeatureDescription,
+        selectKeyDown: onSelectKey,
+        searchInput: onSearchInput,
+        searchKeyDown: event => onSearchKey(event, {
+            addSearch: ById(FieldId.addSearch),
+            addSelect: ById(ADD_SELECT_ID),
+        }),
+        quickAdd: event => addFeatureValue(event.target.dataset?.quickAdd),
+        removeFeature,
+        endFeatureBurst: () => featureBurst.end(),
+        typeFeatureNumber: event => applyFeatureNumber(featureBurst, event.target),
+        changeFeature: event => changeFeature(event, featureBurst),
+        applyOverride,
+        sendToSandbox,
+    };
 }
 
 /** Add feature, the feature rows, the scoring override and Test selected card in simulator. */
 export function Wire()
 {
-    wireAddFeature();
-    wireFeatureList();
-    wireOverrideAndSandbox();
+    const actions = featureActions();
+    const options = {
+        ids: {
+            field: FieldId,
+            shared: DomIds,
+        },
+    };
+    titleQuickChips();
+    BindControls(
+        featureBindings.addFeature,
+        actions,
+        options,
+    );
+    WireInfoButtons(ById(FieldId.featureList), FEATURE_ROW_SELECTOR);
+    BindControls(
+        featureBindings.featureRows,
+        actions,
+        options,
+    );
 }

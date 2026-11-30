@@ -16,11 +16,13 @@ import { RenderNameSetsList, StoreNameSets } from './nameSetsUi.js';
 import { ComputeShiftCount } from './cardGallery.js';
 import { SyncAllViews } from './views.js';
 import { RenderWeights } from './weightsPanel.js';
+import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 
 const APPLY_BUTTON_ID = 'btn-weights-apply';
 const DISCARD_BUTTON_ID = 'btn-weights-discard';
 const ACCEPT_RANKS_BUTTON_ID = 'btn-weights-accept-ranks';
-const WEIGHTS_TAB_SELECTOR = '.studio-tab[data-tab="weights"]';
+const WEIGHTS_TAB = 'weights';
+const WEIGHTS_TAB_SELECTOR = FillConfigTemplate(DomSelectors.workspaceTab, { tab: WEIGHTS_TAB });
 const ACCEPT_BLOCKED_TITLE = 'Apply or discard the staged edits first';
 const ACCEPT_READY_TITLE = 'Write the applied weights to the game so every card takes its new rank';
 
