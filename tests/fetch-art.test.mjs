@@ -953,6 +953,7 @@ const JOB_ID = '[A-Za-z_][A-Za-z0-9_-]*';
 const HEADLESS_SIMULATION_FILES = [
   'tests/balance-doc.test.mjs',
   'tests/checker-cases-slow.test.mjs',
+  'tests/checker-parity.test.mjs',
   'tests/data-driven-slow.test.mjs',
   'tests/runsim-report-flags.test.mjs',
   'tests/simbot-decisions.test.mjs',
