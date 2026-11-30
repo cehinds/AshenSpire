@@ -568,6 +568,17 @@
         ]
       },
       {
+        "chargedCost": {
+          "file": "content/source/balanceCardCharge.json"
+        },
+        "type": "number",
+        "formulaPrice": {
+          "$note": "A formula-priced card shows the SP charged outside Prepared; typing an SP pins it.",
+          "label": "SP (formula, outside Prepared)",
+          "charge": "stamina"
+        }
+      },
+      {
         "path": "costRule",
         "label": "Price",
         "type": "select",
@@ -682,12 +693,6 @@
             "type": "number"
           }
         ]
-      },
-      {
-        "chargedCost": {
-          "file": "content/source/balanceCardCharge.json"
-        },
-        "type": "number"
       }
     ],
     "suite.default": [
