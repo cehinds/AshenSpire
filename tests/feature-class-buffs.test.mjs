@@ -13,8 +13,8 @@ import { ResolveSections } from '../tools/score-studio/contentEditor/contentConf
 import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
 
 const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
-const FIXTURE_URL = new URL('./fixtures/feature-class-buffs.json', import.meta.url);
-const FIXTURE = JSON.parse(readFileSync(FIXTURE_URL, 'utf8'));
+const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/feature-class-buffs.json', import.meta.url));
+const FIXTURE = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
 const FAMILY = FIXTURE.family;
 const FEATURES_DIR = FIXTURE.featuresDir;
 const FAMILY_FOLDER = `content/source/${FEATURES_DIR}/${FAMILY}`;

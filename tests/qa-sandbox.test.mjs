@@ -2,6 +2,7 @@
 // validation, check evaluation). No browser. Run: node --test tests/qa-sandbox.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { validateSpec, validateCheck, validateAction, evaluateCheck, verdict, renderReport, sceneUrl } from '../tools/qa-sandbox.mjs';
 
 const scene = (extra = {}) => ({ name: 's', url: '?shot=combat', success: [{ kind: 'visible', label: 'v', selector: '.x' }], ...extra });
@@ -129,9 +130,8 @@ test('sceneUrl: query targets index.html, a path is served as is', () => {
 test('a spec includes shared JSON files and joins a sentence-list request', async () =>
 {
   const { LoadAcceptanceSpec } = await import('../tools/lib/acceptanceSpecIncludes.mjs');
-  const { fileURLToPath } = await import('node:url');
-  const specUrl = new URL('../docs/qa/acceptance.class-buffs.json', import.meta.url);
-  const loaded = LoadAcceptanceSpec(fileURLToPath(specUrl));
+  const specPath = fileURLToPath(new URL('../docs/qa/acceptance.class-buffs.json', import.meta.url));
+  const loaded = LoadAcceptanceSpec(specPath);
   const firstScene = loaded.scenes[0];
   assert.deepEqual(validateSpec(loaded), []);
   assert.equal(typeof loaded.request, 'string');

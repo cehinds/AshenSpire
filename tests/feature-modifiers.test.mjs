@@ -22,8 +22,8 @@ import { FillTemplate } from '../src/model/textTemplate.js';
 
 const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
 const MECHANICS_DIR = fileURLToPath(new URL('../engine/mechanics/', import.meta.url));
-const FIXTURE_URL = new URL('./fixtures/feature-modifiers.json', import.meta.url);
-const FIXTURE = JSON.parse(readFileSync(FIXTURE_URL, 'utf8'));
+const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/feature-modifiers.json', import.meta.url));
+const FIXTURE = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
 const MODIFIER_FAMILY = FIXTURE.family;
 const PORTABLE = FIXTURE.portable;
 const CORE_EXPANSION_VERSION = FIXTURE.coreExpansionVersion;
