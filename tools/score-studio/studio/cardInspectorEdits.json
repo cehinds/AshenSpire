@@ -1,5 +1,182 @@
 {
-  "$note": "Card inspector edits, read by studio/cardInspectorEdits.js and studio/cardFeatureEdits.js: the inspector width kept between visits, and what a feature added from the Add feature list or a quick-add chip starts with.",
+  "$note": "Card inspector edits, read by studio/cardInspectorEdits.js and studio/cardFeatureEdits.js: the inspector width kept between visits, and what a feature added from the Add feature list or a quick-add chip starts with. inspectorBindings are wired in order; each idKey names an inspectorFieldIds entry, and an arg names the select edit, school or cost in cardInspectorEdits.js.",
+  "inspectorFieldIds": {
+    "$note": "The card inspector's own fields, read by studio/cardInspectorEdits.js.",
+    "name": "edit-name",
+    "autoName": "toggle-auto-name",
+    "text": "edit-text",
+    "autoText": "toggle-auto-text",
+    "textFromEffects": "btn-text-from-effects",
+    "scaleSlider": "inspector-scale-slider",
+    "preview": "inspector-card-preview",
+    "type": "edit-type",
+    "class": "edit-class",
+    "rarity": "edit-rarity",
+    "martial": "edit-martial",
+    "magic": "edit-magic",
+    "target": "edit-target",
+    "stamina": "edit-sp",
+    "mana": "edit-mp",
+    "hpCost": "edit-loseHp"
+  },
+  "inspectorBindings": [
+    {
+      "idKey": "name",
+      "event": "focus",
+      "action": "endNameBurst"
+    },
+    {
+      "idKey": "name",
+      "event": "input",
+      "action": "typeName"
+    },
+    {
+      "idKey": "autoName",
+      "event": "change",
+      "action": "toggleAutoName"
+    },
+    {
+      "idKey": "text",
+      "event": "focus",
+      "action": "endTextBurst"
+    },
+    {
+      "idKey": "text",
+      "event": "input",
+      "action": "typeText"
+    },
+    {
+      "idKey": "textFromEffects",
+      "event": "click",
+      "action": "textFromEffects"
+    },
+    {
+      "idKey": "autoText",
+      "event": "change",
+      "action": "toggleAutoText"
+    },
+    {
+      "idKey": "scaleSlider",
+      "event": "input",
+      "action": "scalePreview"
+    },
+    {
+      "idKey": "type",
+      "event": "change",
+      "action": "editSelect",
+      "args": [
+        "type"
+      ]
+    },
+    {
+      "idKey": "class",
+      "event": "change",
+      "action": "editSelect",
+      "args": [
+        "class"
+      ]
+    },
+    {
+      "idKey": "rarity",
+      "event": "change",
+      "action": "editSelect",
+      "args": [
+        "rarity"
+      ]
+    },
+    {
+      "idKey": "martial",
+      "event": "change",
+      "action": "toggleSchool",
+      "args": [
+        "martial"
+      ]
+    },
+    {
+      "idKey": "magic",
+      "event": "change",
+      "action": "toggleSchool",
+      "args": [
+        "magic"
+      ]
+    },
+    {
+      "idKey": "target",
+      "event": "change",
+      "action": "editSelect",
+      "args": [
+        "target"
+      ]
+    },
+    {
+      "idKey": "stamina",
+      "event": "focus",
+      "action": "endCostBurst"
+    },
+    {
+      "idKey": "stamina",
+      "event": "input",
+      "action": "typeCost",
+      "args": [
+        "stamina"
+      ]
+    },
+    {
+      "idKey": "stamina",
+      "event": "change",
+      "action": "commitCost",
+      "args": [
+        "stamina"
+      ]
+    },
+    {
+      "idKey": "mana",
+      "event": "focus",
+      "action": "endCostBurst"
+    },
+    {
+      "idKey": "mana",
+      "event": "input",
+      "action": "typeCost",
+      "args": [
+        "mana"
+      ]
+    },
+    {
+      "idKey": "mana",
+      "event": "change",
+      "action": "commitCost",
+      "args": [
+        "mana"
+      ]
+    },
+    {
+      "idKey": "hpCost",
+      "event": "focus",
+      "action": "endCostBurst"
+    },
+    {
+      "idKey": "hpCost",
+      "event": "input",
+      "action": "typeCost",
+      "args": [
+        "hpCost"
+      ]
+    },
+    {
+      "idKey": "hpCost",
+      "event": "change",
+      "action": "commitCost",
+      "args": [
+        "hpCost"
+      ]
+    },
+    {
+      "idKey": "hpCost",
+      "event": "blur",
+      "action": "dropZeroHpCost"
+    }
+  ],
   "inspectorWidth": {
     "$note": "A stored inspector width (pixels) applies only between min and max.",
     "storage": "ashenspire:studioInspectorW",
