@@ -64,6 +64,14 @@
       }
     }
   },
+  "variablePayment": {
+    "fields": {
+      "spPrice": "X",
+      "cost": 1,
+      "staminaCost": 1
+    },
+    "heldStamina": 8
+  },
   "costGrowth": {
     "card": "charged-cost-field/cost-growth-card.json",
     "plays": 2,

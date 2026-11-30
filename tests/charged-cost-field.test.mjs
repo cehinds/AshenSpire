@@ -77,7 +77,7 @@ function engineRulesFor(charge)
     };
 }
 
-function profileRegistriesFor(charge)
+function profileRegistriesFor(charge, card = FIXTURE.card)
 {
     const profile = resolveGameProfile(FIXTURE.profile);
     const content = {
@@ -88,7 +88,7 @@ function profileRegistriesFor(charge)
         },
         cards: [
             ...contentBundle.cards,
-            FIXTURE.card,
+            card,
         ],
     };
     return bindGameProfileRegistries(
@@ -97,9 +97,9 @@ function profileRegistriesFor(charge)
     );
 }
 
-function combatFor(charge)
+function combatFor(charge, card = FIXTURE.card)
 {
-    const registries = profileRegistriesFor(charge);
+    const registries = profileRegistriesFor(charge, card);
     const run = createRunState({
         registries,
         classId: FIXTURE.run.classId,
@@ -113,8 +113,8 @@ function combatFor(charge)
     });
     combat.player.stamina = FIXTURE.run.stamina;
     combat.piles.hand.push({
-        instanceId: FIXTURE.card.id,
-        cardId: FIXTURE.card.id,
+        instanceId: card.id,
+        cardId: card.id,
     });
     return combat;
 }
@@ -420,6 +420,18 @@ test('an out-of-combat face shows an X charged field as variable', () =>
         [field]: variable.chargedValue,
     };
     assert.equal(FaceCostProfile(registries, card).variable, true);
+});
+
+test('an X in a new charged field spends all held Stamina in a fight', () =>
+{
+    const variable = FIXTURE.variablePayment;
+    const card = {
+        ...FIXTURE.card,
+        ...variable.fields,
+    };
+    const combat = combatFor(FIXTURE.newChargedField, card);
+    combat.player.stamina = variable.heldStamina;
+    assert.equal(cardPlayCosts(combat, card.id).stamina, variable.heldStamina);
 });
 
 test('a graded ability is charged its derived action price', () =>
