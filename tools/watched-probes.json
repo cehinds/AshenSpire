@@ -5,7 +5,7 @@
   {
    "id": "P1",
    "by": "Bjorn",
-   "read": "src/ui/screens/combat.js (procbar) · content/source/statuses.json (bleed.proc.threshold = 7)",
+   "read": "src/ui/screens/combat.js (procbar) · content/source/features/buildup/bleed.json (values.threshold = 7)",
    "anchors": [
     "bar procbar",
     "\"threshold\": 7"
@@ -110,7 +110,7 @@
   {
    "id": "P4",
    "by": "Bjorn",
-   "read": "src/ui/screens/combat.js (meterBars → resourceBars surface 'model') · src/ui/components/resbars.js (data-res='poise', data-cur) · content/source/statuses.json (proc.poiseDamage 3) · #165 replaced the old .poisebar — the vessel is the bar now",
+   "read": "src/ui/screens/combat.js (meterBars → resourceBars surface 'model') · src/ui/components/resbars.js (data-res='poise', data-cur) · content/source/features/buildup/bleed.json (values.poiseDamage 3) · #165 replaced the old .poisebar — the vessel is the bar now",
    "anchors": [
     "resourceBars",
     "poiseDamage"

@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-11-30
+
+- **Control and build-up statuses get feature files** ([#3152](https://github.com/cehinds/AshenSpire/pull/3152), `0.7.5.333`). Shock, Chill, Freeze, Silenced, Knockback, Bleed, Frost, Insanity and their Resist statuses each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
+
 ## 2026-11-29
 
 - **Score Studio writes save steps** ([#3153](https://github.com/cehinds/AshenSpire/pull/3153), `0.7.5.333`). The Mechanics section shows a Saves panel for each feature. When an edit changes what a feature saves, it says so and writes the step for old saves with one click. Nothing changes in play.
