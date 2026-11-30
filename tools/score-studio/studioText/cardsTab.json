@@ -177,5 +177,11 @@
   "inspectorEdits": {
     "$note": "The toast when typing a name turns Auto-name off.",
     "autoNameOff": "Auto-name off: you named this card"
+  },
+  "upgradeRows": {
+    "$note": "The inspector's upgrade value rows: one numeric value of the upgraded card each.",
+    "listLabel": "Upgrade values",
+    "label": "Upgrade: ",
+    "valueTip": "The upgraded card's own number"
   }
 }

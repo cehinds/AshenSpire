@@ -7,6 +7,7 @@ import { makeAuditCombat, setAuditHand, settleAuditChoices } from './fixtures.mj
 import { combatStatusRules } from '../../src/content/combatStatusRules.js';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import fixtureValues from './fixture-values.json' with { type: 'json' };
 
 let api = null;
 
@@ -2108,19 +2109,25 @@ export function auditEnemyMoves()
     };
 }
 
-// A reaction that fires must land past the player's Block, whatever the shipped move authors.
-const REACTION_FIXTURE_DAMAGE = 20;
+const reactionFixtures = fixtureValues.enemyReactions;
+const guardFixture = reactionFixtures.guard;
 
 // The content bundle with one enemy move's damage raised to the fixture floor.
 function withReactionFixtureDamage(bundle, enemyId, moveId)
 {
     const raise = move => ({
         ...move,
-        damage: Math.max(move.damage || 0, REACTION_FIXTURE_DAMAGE),
+        damage: Math.max(move.damage || 0, reactionFixtures.reactionFixtureDamage),
     });
     const enemies = bundle.enemies.map(enemy =>
         enemy.id === enemyId && enemy.moves?.[moveId]
-            ? { ...enemy, moves: { ...enemy.moves, [moveId]: raise(enemy.moves[moveId]) } }
+            ? {
+                ...enemy,
+                moves: {
+                    ...enemy.moves,
+                    [moveId]: raise(enemy.moves[moveId]),
+                },
+            }
             : enemy
     );
     const enemyMoves = bundle.enemyMoves.map(row =>
@@ -2128,75 +2135,103 @@ function withReactionFixtureDamage(bundle, enemyId, moveId)
             ? raise(row)
             : row
     );
-    return { ...bundle, enemies, enemyMoves };
+    return {
+        ...bundle,
+        enemies,
+        enemyMoves,
+    };
 }
+
+function guardReactionEvents(combat)
+{
+    const { moveId } = guardFixture;
+    const receipts = combat.eventLog.filter(event =>
+        event.type === 'enemyMoveStarted' && event.reaction && event.moveId === moveId
+    );
+    const reactionDamage = combat.eventLog.filter(event =>
+        event.type === 'damageDealt' && event.moveId === moveId
+        && event.targetId === combat.player.id
+    );
+    const reactionBlock = combat.eventLog.filter(event =>
+        event.type === 'blockGained' && event.moveId === moveId
+        && event.targetId === combat.enemies[0].id
+    );
+    return {
+        receipts,
+        reactionDamage,
+        reactionBlock,
+    };
+}
+
+function playGuardReactionCase(guardCase, guardThreshold)
+{
+    const { caseId, cardId, expected } = guardCase;
+    const { combat } = makeAuditCombat(api, {
+        classId: guardFixture.classId,
+        enemyIds: [guardFixture.enemyId],
+        seed: guardFixture.seed,
+    });
+    api.dispatch(combat, { type: 'endTurn' });
+    settleAuditChoices(api, combat);
+    if (expected)
+    {
+        combat.player.statuses.strength = { stacks: guardThreshold };
+    }
+    const instanceId = `reaction:${caseId}`;
+    setAuditHand(combat, [{ cardId, instanceId }]);
+    api.dispatch(combat, {
+        type: 'playCard',
+        cardInstanceId: instanceId,
+        targetId: combat.enemies[0].id,
+    });
+    settleAuditChoices(api, combat);
+    return combat;
+}
+
+function guardReactionResult(guardCase, guardThreshold)
+{
+    const { caseId, expected } = guardCase;
+    const combat = playGuardReactionCase(guardCase, guardThreshold);
+    const { receipts, reactionDamage, reactionBlock } = guardReactionEvents(combat);
+    const outcome = expected
+        ? reactionDamage.some(event => event.amount > 0)
+            && reactionBlock.some(event => event.amount > 0)
+        : reactionDamage.length === 0 && reactionBlock.length === 0;
+    const settled = !combat.pendingReaction && !combat.queue.length;
+    const matched = receipts.length === (expected ? 1 : 0) && outcome && settled;
+    return {
+        enemyId: guardFixture.enemyId,
+        moveId: guardFixture.moveId,
+        caseId,
+        expected,
+        observed: receipts.length > 0,
+        reactionDamage: reactionDamage.map(event => event.amount),
+        reactionBlock: reactionBlock.map(event => event.amount),
+        outcome,
+        settled,
+        result: matched ? 'covered' : 'missing',
+    };
+}
+
 function auditEnemyReactionMoves(base)
 {
     const results = [];
     // Exercise the real playerAction window on canonical dispatch: a Smash given Strength up to
     // the move's minIncoming qualifies, while a plain Attack stays below it.
-    const guardThreshold = base.enemies.get('gildedKnight').moves.gildedGuard.reaction.minIncoming;
+    const guardMove = base.enemies.get(guardFixture.enemyId).moves[guardFixture.moveId];
+    const guardThreshold = guardMove.reaction.minIncoming;
     const shippedRegistries = api.registries;
-    const guardBundle = withReactionFixtureDamage(api.contentBundle, 'gildedKnight', 'gildedGuard');
+    const guardBundle = withReactionFixtureDamage(
+        api.contentBundle,
+        guardFixture.enemyId,
+        guardFixture.moveId,
+    );
     api.registries = api.createRegistries(guardBundle);
     try
     {
-        for (
-            const [caseId, cardId, expected] of [
-                ['qualifying', 'stomp', true],
-                ['below-threshold', 'strike', false],
-            ]
-        )
+        for (const guardCase of guardFixture.cases)
         {
-            const { combat } = makeAuditCombat(api, {
-                classId: 'reaver',
-                enemyIds: ['gildedKnight'],
-                seed: 7412,
-            });
-            api.dispatch(combat, { type: 'endTurn' });
-            settleAuditChoices(api, combat);
-            if (expected)
-            {
-                combat.player.statuses.strength = { stacks: guardThreshold };
-            }
-            const instanceId = `reaction:${caseId}`;
-            setAuditHand(combat, [{ cardId, instanceId }]);
-            api.dispatch(combat, {
-                type: 'playCard',
-                cardInstanceId: instanceId,
-                targetId: combat.enemies[0].id,
-            });
-            settleAuditChoices(api, combat);
-            const receipts = combat.eventLog.filter(event =>
-                event.type === 'enemyMoveStarted' && event.reaction
-                && event.moveId === 'gildedGuard'
-            );
-            const reactionDamage = combat.eventLog.filter(event =>
-                event.type === 'damageDealt' && event.moveId === 'gildedGuard'
-                && event.targetId === combat.player.id
-            );
-            const reactionBlock = combat.eventLog.filter(event =>
-                event.type === 'blockGained' && event.moveId === 'gildedGuard'
-                && event.targetId === combat.enemies[0].id
-            );
-            const outcome = expected
-                ? reactionDamage.some(event => event.amount > 0)
-                    && reactionBlock.some(event => event.amount > 0)
-                : reactionDamage.length === 0 && reactionBlock.length === 0;
-            const matched = receipts.length === (expected ? 1 : 0) && outcome
-                && !combat.pendingReaction && !combat.queue.length;
-            results.push({
-                enemyId: 'gildedKnight',
-                moveId: 'gildedGuard',
-                caseId,
-                expected,
-                observed: receipts.length > 0,
-                reactionDamage: reactionDamage.map(event => event.amount),
-                reactionBlock: reactionBlock.map(event => event.amount),
-                outcome,
-                settled: !combat.pendingReaction && !combat.queue.length,
-                result: matched ? 'covered' : 'missing',
-            });
+            results.push(guardReactionResult(guardCase, guardThreshold));
         }
     }
     finally
@@ -2224,7 +2259,10 @@ function auditEnemyReactionMoves(base)
                 ...duelist.moves.bindingRiposte,
                 id: 'bindingRiposte',
                 enemyId: 'courtDuelist',
-                damage: Math.max(duelist.moves.bindingRiposte.damage, REACTION_FIXTURE_DAMAGE),
+                damage: Math.max(
+                    duelist.moves.bindingRiposte.damage,
+                    reactionFixtures.reactionFixtureDamage,
+                ),
             },
         );
     api.registries = api.createRegistries({ ...api.contentBundle, enemies, enemyMoves });

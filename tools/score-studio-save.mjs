@@ -35,9 +35,11 @@ import {
 import {
     MergedPackCardsText,
     PackCardDataProblem,
+    PackCardsSaveText,
     RebuildFromPackCards,
     RunPackCardsBuildStep,
 } from './score-studio-pack-cards.mjs';
+import { FillTemplate } from '../src/model/textTemplate.js';
 import { ResolveContentEntries } from './lib/content-templates.mjs';
 
 export const DEFAULT_SCORING_PATH = 'content/source/scoring.json';
@@ -49,7 +51,6 @@ const subclassExportLabel = 'Subclass export';
 const parentSegment = '..';
 const missingFileCode = 'ENOENT';
 const studioSaveLabel = 'Studio save';
-const studioSaveBuildLabel = 'Studio save card rebuild';
 const studioSaveRequestKeys = Object.freeze([
     'revision',
     'files',
@@ -917,6 +918,18 @@ function studioFileBytes(
     );
 }
 
+function mergedPackCardsOrRefuse(prior, data)
+{
+    try
+    {
+        return MergedPackCardsText(prior, data);
+    }
+    catch (error)
+    {
+        return refuse(error.message);
+    }
+}
+
 // The game's card file with the changes merged in, or null when that changes no byte.
 function gameFileBytes(
     name,
@@ -927,17 +940,10 @@ function gameFileBytes(
     const prior = plan.priorBytes[name];
     if (prior === null)
     {
-        refuse(`the game card file ${StudioSaveFiles[name].path} is missing.`);
+        const path = StudioSaveFiles[name].path;
+        refuse(FillTemplate(PackCardsSaveText.missingGameFile, { path }));
     }
-    let merged;
-    try
-    {
-        merged = MergedPackCardsText(prior, data);
-    }
-    catch (error)
-    {
-        refuse(error.message);
-    }
+    const merged = mergedPackCardsOrRefuse(prior, data);
     return merged === prior
         ? null
         : merged;
@@ -1003,8 +1009,11 @@ function rebuildGame(save, env)
     catch (error)
     {
         restorePriorBytes(save.writes, save.priorBytes);
-        const rolledBack = `${studioSaveLabel} rebuild failed and was rolled back`;
-        throw new StudioSaveError(`${rolledBack}: ${error.message}`);
+        const rolledBack = FillTemplate(PackCardsSaveText.rebuildRolledBack, {
+            label: studioSaveLabel,
+            message: error.message,
+        });
+        throw new StudioSaveError(rolledBack);
     }
 }
 
@@ -1020,7 +1029,7 @@ function writeAndRebuild(save)
         );
         return [];
     }
-    const release = tryAcquire(save.rootDir, studioSaveBuildLabel);
+    const release = tryAcquire(save.rootDir, PackCardsSaveText.buildLockLabel);
     if (typeof release !== 'function')
     {
         throw new StudioSaveError(busyMessage(release.heldBy), httpConflict);
@@ -1095,7 +1104,11 @@ export function ReadStudioSave(rootDir)
 export function SaveStudioSave(
     rootDir,
     body,
-    { writeFile = writeFileAtomic, now = isoNow, runBuildStep = null } = {},
+    {
+        writeFile = writeFileAtomic,
+        now = isoNow,
+        runBuildStep = null,
+    } = {},
 )
 {
     const dataByName = validateStudioSaveRequest(body);

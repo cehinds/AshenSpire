@@ -1,5 +1,4 @@
-// The Studio side of File > Save: registers the card and art layer files, drives the
-// #draft-status pill, settles the draft against the saved files, and runs a Save.
+// File > Save in the Studio: its saved files, the #draft-status pill, the draft and the Save.
 // Card changes go into the game's card file, so the game plays the cards the Studio shows.
 
 import {
@@ -50,17 +49,19 @@ const toastText = Object.freeze({
         'toolsDialogs.studioSaveUi.downloaded',
         { name: StudioSaveDownloadName },
     ),
-    heldBack: (count) =>
+    withHeldBack: (text, count) =>
         StudioText(
-            'toolsDialogs.studioSaveUi.heldBack',
-            { count },
+            'toolsDialogs.studioSaveUi.withHeldBack',
+            {
+                text,
+                heldBack: StudioText('toolsDialogs.studioSaveUi.heldBack', { count }),
+            },
         ),
 });
 const savedResults = Object.freeze([
     StudioSaveResult.Saved,
     StudioSaveResult.Unchanged,
 ]);
-const sentenceGap = ' ';
 
 async function fetchJson(url, init)
 {
@@ -358,7 +359,7 @@ class StudioSaveUi
         const heldBack = this.#deps.heldBackCardCount?.() ?? 0;
         const notesHeldBack = heldBack > 0 && savedResults.includes(outcome.result);
         return notesHeldBack
-            ? `${text}${sentenceGap}${toastText.heldBack(heldBack)}`
+            ? toastText.withHeldBack(text, heldBack)
             : text;
     }
 
@@ -378,9 +379,7 @@ class StudioSaveUi
     }
 }
 
-// deps: state, packCardChanges, packRemovedIds, heldBackCardCount, snapshotPackCards,
-// markPackCardsSaved, isLocalServer, isTextEntry,
-// flushDraft, writeDraftNow, storeDraft, refreshDirtyStatus, toast, download and clone.
+// deps: the page state and the callbacks InitSaveUi in studio/studioUis.js passes.
 export function InitStudioSaveUi(deps)
 {
     const controller = CreateStudioSave({

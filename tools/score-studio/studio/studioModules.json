@@ -223,7 +223,7 @@
       "path": "./upgradeRows.js",
       "enabled": true,
       "wiredByBoot": true,
-      "$note": "One inspector row per numeric upgrade value. Wire() lets each row edit the upgraded card's own number."
+      "$note": "One inspector row per numeric upgrade value, from upgradeRows.json. Wire() lets each row edit the upgraded card's own number."
     },
     {
       "id": "packCardSave",

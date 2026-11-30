@@ -1,5 +1,6 @@
 // The fixed files the Studio's own Save writes. The browser Studio and
 // tools/score-studio-save.mjs share them, so both name the same paths, kinds and keys.
+import saveFilesTable from './studioSaveFiles.json' with { type: 'json' };
 
 const bytesPerMebibyte = 1024 * 1024;
 const jsonExtension = '.json';
@@ -17,14 +18,13 @@ export const StudioCardsKind = 'ashenspire.studioCards';
 export const StudioArtLayersKind = 'ashenspire.studioArtLayers';
 export const StudioCardTemplatesKind = 'ashenspire.studioCardTemplates';
 
-// Card edits go straight into the game's card file; only these id namespaces live there.
-export const StudioPackCardsPath = 'games/ashenspire/packs/core/cards.json';
-export const StudioPackCardIdPrefixes = Object.freeze([
-    'core.',
-    'custom.',
-]);
+// Card edits go straight into the game's card file; only its id namespaces live there.
+export const StudioPackCardsPath = saveFilesTable.packCards.path;
+export const StudioPackCardIdKey = saveFilesTable.packCards.idKey;
+export const StudioPackCardIdPrefixes = Object.freeze([...saveFilesTable.packCards.idPrefixes]);
 // The old Studio cards file in StudioSaveDir; nothing reads it now that edits go to the game.
-export const StudioRetiredCardsFileName = 'cards.json';
+export const StudioRetiredCardsFileName = saveFilesTable.retiredCardsFileName;
+export const StudioRetiredCardsWarning = saveFilesTable.retiredCardsWarning;
 
 /** True for an id the game's card file may hold. */
 export function IsStudioPackCardId(id)
@@ -35,15 +35,10 @@ export function IsStudioPackCardId(id)
 
 // Card fields the game reads that the card schema (SCHEMAS.card) does not list, by JSON type.
 export const StudioCardExtraFieldTypes = Object.freeze({
-    tags: 'array',
-    magicShare: 'number',
+    ...saveFilesTable.packCards.extraFieldTypes,
 });
 
-export const StudioCardChangeKeys = Object.freeze([
-    'id',
-    'set',
-    'unset',
-]);
+export const StudioCardChangeKeys = Object.freeze([...saveFilesTable.packCards.changeKeys]);
 
 export const StudioSaveFileNames = Object.freeze({
     Cards: 'cards',

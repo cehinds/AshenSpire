@@ -1,10 +1,8 @@
 // What a Studio Save sends for the game's card file: per edited card, the authored keys it
 // changed against the card the game holds, so untouched keys keep their authored form.
 
-import { StableJson } from './studioSaveFiles.js';
+import { StableJson, StudioPackCardIdKey } from './studioSaveFiles.js';
 import { cleanSubclassCard } from './subclassCatalog.js';
-
-const idKey = 'id';
 
 function changedKeys(card, baseline)
 {
@@ -12,7 +10,7 @@ function changedKeys(card, baseline)
         ...Object.keys(card),
         ...Object.keys(baseline),
     ]);
-    keys.delete(idKey);
+    keys.delete(StudioPackCardIdKey);
     return [...keys].filter((key) => StableJson(card[key]) !== StableJson(baseline[key]));
 }
 

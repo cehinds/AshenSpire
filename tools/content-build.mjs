@@ -82,7 +82,9 @@ import {
     StudioSaveDirFileNames,
     StudioSaveFiles,
     StudioRetiredCardsFileName,
+    StudioRetiredCardsWarning,
 } from './score-studio/studioSaveFiles.js';
+import { FillTemplate } from '../src/model/textTemplate.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'content', 'source');
@@ -1163,11 +1165,8 @@ function sweepAssets(assetsRoot, bundle)
 // An old Studio cards file only warns: its edits must be redone and saved to the game.
 function warnRetiredStudioCards()
 {
-    const filePath = `${StudioSaveDir}/${StudioRetiredCardsFileName}`;
-    console.warn(
-        `warning: ${filePath} is no longer read; Studio Save now writes card edits`
-            + ' to the game card file. Re-save those edits, then delete it.',
-    );
+    const path = `${StudioSaveDir}/${StudioRetiredCardsFileName}`;
+    console.warn(FillTemplate(StudioRetiredCardsWarning, { path }));
 }
 
 function studioSaveDirIn(contentRoot)
