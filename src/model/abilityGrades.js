@@ -11,7 +11,9 @@ export function applyAbilityGrade(card, rank) {
   const chosen = rank ?? card.abilityRank ?? 0;
   const profile = card.gradeProfiles.find(row => row.rank === chosen);
   if (!profile) throw new Error(`${card.id}: missing authored ability grade ${chosen}`);
-  return { ...card, cost: profile.actionCost, manaCost: profile.manaCost,
+  // manaAsWritten keeps the card's own manaCost over its grade's (a Studio price pin).
+  const manaCost = card.manaAsWritten === true ? card.manaCost : profile.manaCost;
+  return { ...card, cost: profile.actionCost, manaCost,
     effects: profile.effects, ...(profile.textTemplate ? { textTemplate: profile.textTemplate } : {}), ...(profile.faceTemplate ? { faceTemplate: profile.faceTemplate } : {}), ...(profile.traits || {}), abilityRank: chosen };
 }
 // Migration is authored, never a guessed 1..10 -> 0..5 conversion. An absent

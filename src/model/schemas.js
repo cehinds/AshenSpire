@@ -907,6 +907,8 @@ export const SCHEMAS = Object.freeze({
     rarity: en(...CARD_RARITIES),
     cost: costNode,
     manaCost: opt(int),
+    // true: the engine charges manaCost as written (no base Mana minimum, no spell cost rules).
+    manaAsWritten: opt(bool),
     staminaCost: opt(int),
     // The Weight Class's dodge cost prices this card, not its authored cost
     // (mechanics.json dodgeStaminaCost; framework importer.js isPureDodge).
