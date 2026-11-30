@@ -2,6 +2,7 @@
 // keys inside the entry being edited, every section with a flag, or `any` of these.
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import { GetFieldValue, IsPathSet } from '../fieldPaths.js';
+import { LinkedCatalog } from './featureLinkCheck.js';
 
 const DEFAULT_KEY = 'id';
 // Keys such as $note describe a file; they are never options.
@@ -49,6 +50,7 @@ function sectionFileSource(source, sections)
             prefix: source.prefix,
             suffix: source.suffix,
             whereSet: source.whereSet,
+            filledFrom: source.filledFrom,
         };
     }
     if (!section?.file)
@@ -63,19 +65,36 @@ function sectionFileSource(source, sections)
         prefix: source.prefix,
         suffix: source.suffix,
         whereSet: source.whereSet,
+        filledFrom: source.filledFrom,
     };
+}
+
+// With {"filledFrom": flag} an item is read as the feature catalog fills it, templates merged.
+function filledItem(item, source, context)
+{
+    if (!source.filledFrom)
+    {
+        return item;
+    }
+    const catalog = LinkedCatalog({
+        store: context.store,
+        sections: context.sections,
+        section: { featureLinks: source.filledFrom },
+    });
+    const key = item?.[source.key || DEFAULT_KEY];
+    return catalog?.features[key] ?? item;
 }
 
 // {"whereSet": "parts.{part}"} keeps only items with that path set; {tokens} come from the
 // entry being edited, so a status row is offered only features that define its own part.
-function keptItems(container, source, entryValue)
+function keptItems(container, source, context)
 {
     if (!source.whereSet || !Array.isArray(container))
     {
         return container;
     }
-    const path = FillTemplate(source.whereSet, entryValue || {});
-    return container.filter((item) => IsPathSet(item, path));
+    const path = FillTemplate(source.whereSet, context.entryValue || {});
+    return container.filter((item) => IsPathSet(filledItem(item, source, context), path));
 }
 
 function listOptions(container, key)
@@ -106,18 +125,18 @@ function withAffixes(options, source)
         .map((option) => `${start}${option}${end}`);
 }
 
-function fileOptions(source, store, entryValue)
+function fileOptions(source, context)
 {
-    const root = store.Root(source.file);
-    const container = keptItems(GetFieldValue(root, source.path || ''), source, entryValue);
+    const root = context.store.Root(source.file);
+    const container = keptItems(GetFieldValue(root, source.path || ''), source, context);
     return withAffixes(listOptions(container, source.key || DEFAULT_KEY), source);
 }
 
 // A folder section's ids come from its files the store already has open.
-function folderOptions(source, store, entryValue)
+function folderOptions(source, context)
 {
-    const opened = store.FolderValues?.(source.folder) || [];
-    const values = keptItems(opened, source, entryValue);
+    const opened = context.store.FolderValues?.(source.folder) || [];
+    const values = keptItems(opened, source, context);
     return withAffixes(listOptions(values, source.key || DEFAULT_KEY), source);
 }
 
@@ -191,7 +210,7 @@ export function SourceOptions(named, context)
         const options = source[ANY_KEY].flatMap((member) => SourceOptions(member, context));
         return [...new Set(options)];
     }
-    const { store, sections, entryValue } = context;
+    const { sections, entryValue } = context;
     const resolved = ResolveSource(source, sections);
     if (!resolved)
     {
@@ -203,11 +222,11 @@ export function SourceOptions(named, context)
     }
     if (resolved.file)
     {
-        return fileOptions(resolved, store, entryValue);
+        return fileOptions(resolved, context);
     }
     if (resolved.folder)
     {
-        return folderOptions(resolved, store, entryValue);
+        return folderOptions(resolved, context);
     }
     return withAffixes(resolved.options || [], resolved);
 }

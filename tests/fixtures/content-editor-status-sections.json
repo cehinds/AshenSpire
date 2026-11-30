@@ -14,5 +14,14 @@
   "featuresWithoutPart": [
     "block",
     "poise"
-  ]
+  ],
+  "keywordEdit": {
+    "path": "tooltip",
+    "text": "Starts each fight in your hand."
+  },
+  "linkKeys": [
+    "$feature",
+    "part"
+  ],
+  "relinkTo": "bleed"
 }
