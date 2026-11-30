@@ -2,17 +2,17 @@
 // src/ui/components/optionRowList.js — card choices as a vertical list of full-width rows.
 //
 // The row look of the card-upgrade picker (cardUpgradeModal.js): art well, name, a status line, a
-// trailing chip. Same contract as cardOptionGrid: `idAttr` carries each row's id, a click calls
+// trailing chip. Same contract as CardOptionGrid: `idAttr` carries each row's id, a click calls
 // `onSelect(id, row)`, `markOptionRows(list, idAttr, ids)` sets aria-pressed. A row is a button, so
 // Tab, Enter and Space work; ArrowUp/ArrowDown (and Left/Right) move focus between rows.
-// Not carried over from cardOptionGrid: `disabledIds` (use `row.disabled`), `attrs` and `ordered`.
+// Not carried over from CardOptionGrid: `disabledIds` (use `row.disabled`), `attrs` and `ordered`.
 
 import { el, artWell } from '../kit/index.js';
 import { assetUrl } from '../assetmap.js';
 import { hideOnError } from '../artFallback.js';
 import { cardCutoutUrl } from '../layeredCardArt.js';
 import { cardArtLayersHtml, bindCardComponentFailures } from '../cardArtLayers.js';
-import { effectLine } from './cardOptionGrid.js';
+import { EffectLine } from './cardOptionGrid.js';
 import { MarkSelected, RovingList } from '../selection.js';
 
 const COLUMN_LIST_MAX = 3;
@@ -67,7 +67,7 @@ export function optionRowList(rows, { onSelect = null, selectedId = null, idAttr
       rowArt(row),
       el('span', { class: 'option-row-text' }, [
         el('strong', { class: 'option-row-name', text: row.name }),
-        el('span', { class: 'option-row-status' }, [costs, effectLine(row)]),
+        el('span', { class: 'option-row-status' }, [costs, EffectLine(row)]),
       ]),
       row.count ? el('span', { class: 'option-row-chip option-row-count', text: row.count }) : null,
       row.chip ? el('span', { class: 'option-row-chip', text: row.chip }) : null,
