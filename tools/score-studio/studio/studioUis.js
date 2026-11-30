@@ -257,6 +257,16 @@ function backToDeck()
     StudioUi.deckListPanelUi.expand(target.cardId);
 }
 
+// The card block lives in a deck row only while the Decks view shows; Properties keeps it.
+function hostCardBlock(node)
+{
+    const dock = StudioUi.cardEditorDockUi;
+    const onDecks = dock?.getView() === DECKS_VIEW;
+    dock?.setEntityHost(onDecks
+        ? node
+        : null);
+}
+
 function refreshDeckViewState()
 {
     StudioUi.deckWorkspaceUi?.refresh();
@@ -300,7 +310,7 @@ function initDeckLists()
             ScoreCardEntry(card),
         ),
         mutateDeck: (deckId, change) => StudioUi.deckWorkspaceUi.mutateDeck(deckId, change),
-        hostEntity: node => StudioUi.cardEditorDockUi?.setEntityHost(node),
+        hostEntity: hostCardBlock,
         getContext: () => StudioUi.activeGallery,
         selectedItemKeys: () => state.selectedItemKey
             ? [state.selectedItemKey]
@@ -352,6 +362,7 @@ function renderPaneView(view)
     else if (view === PaneView.decks)
     {
         StudioUi.deckListPanelUi?.refresh();
+        StudioUi.deckListPanelUi?.rehost();
     }
 }
 

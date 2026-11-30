@@ -676,6 +676,10 @@ export function initDeckListPanel(ctx)
     return {
         element,
         refresh,
+        // Puts the expanded card's block back into its row, after the view returned to Decks.
+        rehost: () => ctx.hostEntity?.(expandedBody?.isConnected
+            ? expandedBody
+            : null),
         viewState: () => ({
             deckId: activeDeckId,
             search: search.value,

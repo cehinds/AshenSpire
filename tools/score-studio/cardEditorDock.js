@@ -729,6 +729,10 @@ export function initCardEditorDock(ctx)
     // Moves the active card's main component into a Decks view row, or back to its header.
     function setEntityHost(node)
     {
+        if ((node || null) === entityHost)
+        {
+            return;
+        }
         entityHost = node || null;
         if (entityHost)
         {
