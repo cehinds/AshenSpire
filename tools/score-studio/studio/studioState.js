@@ -78,6 +78,8 @@ export const state = {
     weightSettings: null,
     // Game rules files edited without the editor server, by repo path to file text.
     gameContent: {},
+    // Game rules view layout kept with the workspace and its project: the file list width.
+    gameRulesLayout: {},
     selectedLayerIdx: 0,
     // 'cards' or 'items'.
     artTarget: 'cards',

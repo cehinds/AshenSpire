@@ -23,11 +23,21 @@ const workspaceFiles = Object.freeze({
     },
 });
 
+const layout = Object.freeze({
+    Get: () => state.gameRulesLayout.listWidth,
+    Set(width)
+    {
+        state.gameRulesLayout.listWidth = width;
+        SaveDraft(KEEP_AUTO_NAMES_OFF);
+    },
+});
+
 /** Builds the Game rules sections the first time the view is shown. */
 export function OpenGameRules()
 {
     return OpenContentEditor(
         document.getElementById(CONTENT_PANEL_ID),
         workspaceFiles,
+        layout,
     );
 }

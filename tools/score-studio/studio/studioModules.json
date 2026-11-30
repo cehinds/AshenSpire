@@ -231,6 +231,12 @@
       "$note": "The stances a card can take as tags and the Card Types the picker shows, read from the approved stance list. No listeners."
     },
     {
+      "id": "gameContentExport",
+      "path": "./gameContentExport.js",
+      "enabled": true,
+      "$note": "Writes the drafted Game rules files with the game files: through the editor server, else one download. No listeners."
+    },
+    {
       "id": "gameRulesHost",
       "path": "./gameRulesHost.js",
       "enabled": true,

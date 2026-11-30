@@ -10,8 +10,10 @@ const PIXELS = 'px';
 
 export class Splitter
 {
-    constructor(listPane, ui)
+    // `layout` ({ Get, Set }) keeps the width with the project; without it, in this browser.
+    constructor(listPane, ui, layout = null)
     {
+        this.layout = layout;
         this.listPane = listPane;
         this.settings = ui.splitter;
         this.element = El('div', {
@@ -25,6 +27,10 @@ export class Splitter
 
     Stored()
     {
+        if (this.layout)
+        {
+            return this.layout.Get() || this.settings.default;
+        }
         try
         {
             const width = Number(localStorage.getItem(this.settings.storage));
@@ -50,6 +56,11 @@ export class Splitter
 
     Save(width)
     {
+        if (this.layout)
+        {
+            this.layout.Set(width);
+            return;
+        }
         try
         {
             localStorage.setItem(this.settings.storage, String(width));

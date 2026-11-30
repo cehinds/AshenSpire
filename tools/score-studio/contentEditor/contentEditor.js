@@ -198,7 +198,7 @@ class ContentEditor
             { className: this.classes.body },
             [
                 listPane,
-                new Splitter(listPane, this.ui).element,
+                new Splitter(listPane, this.ui, this.config.layout).element,
                 this.panes.scroller,
             ],
         );
@@ -447,7 +447,7 @@ class ContentEditor
 }
 
 /** Builds the Game content tab the first time it is shown; a failed open retries next time. */
-export async function OpenContentEditor(panel, drafts = null)
+export async function OpenContentEditor(panel, drafts = null, layout = null)
 {
     if (panel.dataset[OPENED_FLAG])
     {
@@ -459,6 +459,7 @@ export async function OpenContentEditor(panel, drafts = null)
         const config = await LoadContentConfig();
         const listing = await OpenContentApi(config.api, drafts);
         config.contentApi = listing;
+        config.layout = layout;
         config.sections = await ExpandFileSections(
             config.sections,
             (folder) => listing.ListFolder(folder),

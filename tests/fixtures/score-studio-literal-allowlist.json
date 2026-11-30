@@ -156,6 +156,9 @@
     "tools/score-studio/studio/galleryView.js": {
       "max": 25
     },
+    "tools/score-studio/studio/gameContentExport.js": {
+      "max": 7
+    },
     "tools/score-studio/studio/gameRulesHost.js": {
       "max": 1
     },
