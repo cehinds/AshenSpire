@@ -12,6 +12,15 @@
     "section": "sourceCards.starseer",
     "cardId": "innerOrbit"
   },
+  "keywordCard": {
+    "section": "sourceCards.reaver",
+    "cardId": "crimsonCleave"
+  },
+  "addedKeywords": [
+    "exhaust",
+    "ethereal"
+  ],
+  "keywordsField": "keywords",
   "typedSp": 3,
   "zeroedEffectKeys": [
     "amount",

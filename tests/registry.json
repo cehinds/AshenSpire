@@ -7728,13 +7728,17 @@
         "setting Price back to formula unpins the card and restores the formula price": false,
         "typing an SP on a fixed source card writes both cost keys and keeps it fixed": false,
         "editing the effects of a formula-priced card refreshes the formula SP it shows": false,
-        "a card a lesson recipe reprices shows the SP the game charges, not a raw formula": false
+        "a card a lesson recipe reprices shows the SP the game charges, not a raw formula": false,
+        "pricing a card leaves its rows editable, so a second keyword edit still works": false,
+        "a row the JSON view replaces is priced against the shown row, not reverted": false
       },
       "reasons": {
         "setting Price back to formula unpins the card and restores the formula price": "Temporarily off (owner, 2026-11-29)",
         "typing an SP on a fixed source card writes both cost keys and keeps it fixed": "Temporarily off (owner, 2026-11-29)",
         "editing the effects of a formula-priced card refreshes the formula SP it shows": "Temporarily off (owner, 2026-11-29)",
-        "a card a lesson recipe reprices shows the SP the game charges, not a raw formula": "Temporarily off (owner, 2026-11-29)"
+        "a card a lesson recipe reprices shows the SP the game charges, not a raw formula": "Temporarily off (owner, 2026-11-29)",
+        "pricing a card leaves its rows editable, so a second keyword edit still works": "Temporarily off (owner, 2026-11-29)",
+        "a row the JSON view replaces is priced against the shown row, not reverted": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/content-editor-source-cards.test.mjs": {

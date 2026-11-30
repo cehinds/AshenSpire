@@ -163,13 +163,8 @@ function afterChange(card, controls)
     ContentSection.prototype.AfterChange.call(section);
 }
 
-test('editing the effects of a formula-priced card refreshes the formula SP it shows', () =>
+function zeroEffects(card)
 {
-    const { card } = sourceCard(FIXTURE.formulaCard);
-    const control = {
-        value: String(FormulaPrice(card)),
-    };
-    const before = control.value;
     for (const effect of card.effects)
     {
         FIXTURE.zeroedEffectKeys.filter((key) => key in effect).forEach((key) =>
@@ -177,6 +172,16 @@ test('editing the effects of a formula-priced card refreshes the formula SP it s
             effect[key] = 0;
         });
     }
+}
+
+test('editing the effects of a formula-priced card refreshes the formula SP it shows', () =>
+{
+    const { card } = sourceCard(FIXTURE.formulaCard);
+    const control = {
+        value: String(FormulaPrice(card)),
+    };
+    const before = control.value;
+    zeroEffects(card);
     afterChange(card, [control]);
     assert.equal(control.value, String(FormulaPrice(card)));
     assert.notEqual(control.value, before);
@@ -188,4 +193,34 @@ test('a card a lesson recipe reprices shows the SP the game charges, not a raw f
     const drawn = FieldForCard(fieldAt(fields, FIXTURE.spField), card);
     const charged = resolveCard(registries, { cardId: card.id }).cost;
     assert.equal(ShownValueForCard(drawn, card), charged);
+});
+
+test('pricing a card leaves its rows editable, so a second keyword edit still works', () =>
+{
+    const { card, fields } = sourceCard(FIXTURE.keywordCard);
+    const keywordsField = fieldAt(fields, FIXTURE.keywordsField);
+    const [first, second] = FIXTURE.addedKeywords;
+    FormulaPrice(card);
+    applyField(card, fields, keywordsField.path, [
+        ...card.keywords,
+        first,
+    ]);
+    FormulaPrice(card);
+    card.keywords.push(second);
+    card.effects[0].amount += 1;
+    FormulaPrice(card);
+    assert.equal(Object.isFrozen(card.keywords), false);
+    assert.equal(Object.isFrozen(card.effects[0]), false);
+    assert.deepEqual(card.keywords.slice(-2), FIXTURE.addedKeywords);
+});
+
+test('a row the JSON view replaces is priced against the shown row, not reverted', () =>
+{
+    const { card } = sourceCard(FIXTURE.formulaCard);
+    const before = FormulaPrice(card);
+    const replaced = structuredClone(card);
+    zeroEffects(replaced);
+    const after = FormulaPrice(replaced);
+    assert.notEqual(after, before);
+    assert.equal(after, chargedCard(replaced).cost);
 });
