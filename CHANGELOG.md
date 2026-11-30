@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Core plays the stance triangle; old stances become tags** ([#3208](https://github.com/cehinds/AshenSpire/pull/3208), `0.7.5.401`). Attack beats smash, smash beats defend, defend beats attack, and skill is neutral. Counter, Sweep and Prepared ride on cards as tags, and Score Studio edits who beats whom and what each win gives.
+- **Core plays the stance triangle; old stances become tags** ([#3208](https://github.com/cehinds/AshenSpire/pull/3208), `0.7.5.403`). Attack beats smash, smash beats defend, defend beats attack, and skill is neutral. Counter, Sweep and Prepared ride on cards as tags, and Score Studio edits who beats whom and what each win gives.
+- **Merged work can move on to review again** ([#3210](https://github.com/cehinds/AshenSpire/pull/3210), `0.7.5.403`). The architecture check no longer mistakes a reaction-window name in the enemy reaction code for the browser.
 - **Score Studio projects, a Deck menu and Import / export** ([#3205](https://github.com/cehinds/AshenSpire/pull/3205), `0.7.5.401`). File has New, Open, Save and Save as project, and a Deck menu makes, opens and saves decks. Only the game project writes the game files.
 - **Card edits in Score Studio no longer break tests** ([#3209](https://github.com/cehinds/AshenSpire/pull/3209), `0.7.5.399`). Tests read card values from config or test fixture cards, and a guard stops new tests from naming real cards.
 - **Counters fire after a stance change, a counter tag works on any card, and Studio picks which attacks a Counter answers** ([#3207](https://github.com/cehinds/AshenSpire/pull/3207), `0.7.5.397`). Held Counter stacks now answer whatever stance you are in. Score Studio sets which attack tags a Counter answers, and any tag can go on any card type without an error.
