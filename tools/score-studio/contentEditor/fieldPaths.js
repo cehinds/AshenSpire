@@ -116,10 +116,17 @@ export function CloneJson(value)
         : JSON.parse(JSON.stringify(value));
 }
 
+// True when `path` holds a value in `value`; undefined and null both count as unset.
+export function IsPathSet(value, path)
+{
+    const found = ValueAtPath(value, path);
+    return found !== undefined && found !== null;
+}
+
 // `hiddenWhen` and `shownWhen` name a path: the field shows only while it is unset, or set.
 export function FieldShown(field, entryValue)
 {
-    const isSet = (path) => ValueAtPath(entryValue, path) !== undefined;
+    const isSet = (path) => IsPathSet(entryValue, path);
     if (field.hiddenWhen && isSet(field.hiddenWhen))
     {
         return false;

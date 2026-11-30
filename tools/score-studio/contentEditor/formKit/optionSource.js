@@ -1,8 +1,7 @@
 // Option lists named in config: fixed options, ids or keys from a file, another section's ids,
 // keys inside the entry being edited, every section with a flag, or `any` of these.
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
-import { LookUpPath } from '../../../../src/model/valuePath.js';
-import { GetFieldValue } from '../fieldPaths.js';
+import { GetFieldValue, IsPathSet } from '../fieldPaths.js';
 
 const DEFAULT_KEY = 'id';
 // Keys such as $note describe a file; they are never options.
@@ -76,7 +75,7 @@ function keptItems(container, source, entryValue)
         return container;
     }
     const path = FillTemplate(source.whereSet, entryValue || {});
-    return container.filter((item) => LookUpPath(item, path).found);
+    return container.filter((item) => IsPathSet(item, path));
 }
 
 function listOptions(container, key)
