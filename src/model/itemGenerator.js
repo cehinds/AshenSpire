@@ -4,6 +4,7 @@
 // Any omitted or 'auto' criteria is deterministically generated from seed, then tuned so the item lands
 // on the closest Combat Power <= the maximum allowed for its target rank (respecting rarity discounts).
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
+import { WithScoringLayers } from './scoringLayers.js';
 import { GEAR_TYPES } from '../content/gearTypes.js';
 import { ScoreItem, CombatPower, RankOf, ItemNameParts } from './combatPower.js';
 import { SeededRandom, RankBand, RankMaxCp, MaxCpOf } from './cardGenerator.js';
@@ -88,7 +89,11 @@ const parseModPairs = (list) => (list || []).map((raw) => {
   const n = Number(v);
   return [k, Number.isFinite(n) ? n : 1];
 });
-const itemDiscount = (rarity, scoring) => scoring.items?.rarityDiscount?.[rarity] ?? scoring.rarity?.discount?.[rarity] ?? 0;
+function itemDiscount(rarity, scoring)
+{
+  const layered = WithScoringLayers(scoring);
+  return layered.items?.rarityDiscount?.[rarity] ?? layered.rarity?.discount?.[rarity] ?? 0;
+}
 
 /** Score a studio-shaped item entry with live scoring weights. */
 export function ScoreGeneratedItem(entry, scoring = shippedScoring, rules = {}) {
