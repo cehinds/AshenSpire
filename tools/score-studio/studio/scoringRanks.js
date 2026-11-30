@@ -1,5 +1,5 @@
-// Card and item ranks against the repo baseline: the rank-shift lists, stale rank pins, and
-// Accept new ranks, which clears those pins and writes the applied weights to the game.
+// Card and item ranks against the repo baseline: the rank-shift lists and stale rank pins.
+// Accept new ranks clears those pins and writes the applied weights to the game.
 import {
     CombatPower,
     RankName,
@@ -18,11 +18,33 @@ import { CardDefToFace, ScoreCardEntry } from './cardModel.js';
 import { SyncAllViews } from './views.js';
 import { PendingWeightCount } from './weightStaging.js';
 import { GAME_SCORING_PATH, WriteScoringToGame } from './scoringPersistence.js';
+import { StudioText } from '../studioText.js';
 
 const RANK_SHIFT_LIST_LIMIT = 40;
 const PINNED_NAME_LIMIT = 8;
 const EXPORT_SHIFT_COUNT_ID = 'export-modal-shift-count';
 const EXPORT_SHIFTS_ID = 'export-modal-shifts';
+const SHIFT_UP_CLASS = 'shift-up';
+const SHIFT_DOWN_CLASS = 'shift-down';
+const MUTED_CLASS = 'studio-muted';
+const RANKS_MODAL_ID = 'ranks-modal';
+const RANKS_PINS_ID = 'ranks-modal-pins';
+const RANKS_SHIFT_COUNT_ID = 'ranks-modal-shift-count';
+const RANKS_SHIFTS_ID = 'ranks-modal-shifts';
+const RanksText = Object.freeze({
+    changesOne: 'weightsTab.ranks.changesOne',
+    changesMany: 'weightsTab.ranks.changesMany',
+    more: 'weightsTab.ranks.more',
+    shift: 'weightsTab.ranks.shift',
+    itemName: 'weightsTab.ranks.itemName',
+    noPins: 'weightsTab.ranks.noPins',
+    pins: 'weightsTab.ranks.pins',
+    pinsMore: 'weightsTab.ranks.pinsMore',
+    nameSeparator: 'weightsTab.ranks.nameSeparator',
+    validationFailed: 'weightsTab.ranks.validationFailed',
+    accepted: 'weightsTab.ranks.accepted',
+    applyFirst: 'weightsTab.staging.applyFirst',
+});
 
 function isShift(shift)
 {
@@ -41,8 +63,17 @@ function rankShifts()
         .filter(isShift);
     const itemShifts = state.items
         .map((item) => ({
-            card: { name: `[${item.kind}] ${item.name}` },
-            now: scoreItemEntry(item, state.scoring, state.itemRules).rank,
+            card: {
+                name: StudioText(RanksText.itemName, {
+                    kind: item.kind,
+                    name: item.name,
+                }),
+            },
+            now: scoreItemEntry(
+                item,
+                state.scoring,
+                state.itemRules,
+            ).rank,
             before: state.baselineItemRanks[item.key],
         }))
         .filter(isShift);
@@ -55,30 +86,14 @@ function rankShifts()
 function rankShiftHtml(shift)
 {
     const direction = shift.now > shift.before
-        ? 'shift-up'
-        : 'shift-down';
-    const ranks = `${EscapeHtml(RankName(shift.before))} → ${EscapeHtml(RankName(shift.now))}`;
+        ? SHIFT_UP_CLASS
+        : SHIFT_DOWN_CLASS;
+    const ranks = EscapeHtml(StudioText(RanksText.shift, {
+        before: RankName(shift.before),
+        now: RankName(shift.now),
+    }));
     return `<li><span>${EscapeHtml(shift.card.name)}</span>`
         + `<span class="${direction}">${ranks}</span></li>`;
-}
-
-export function RenderRankShiftList(
-    shifts = rankShifts(),
-    countId = EXPORT_SHIFT_COUNT_ID,
-    listId = EXPORT_SHIFTS_ID,
-)
-{
-    document.getElementById(countId).textContent = shifts.length === 1
-        ? '1 card changes rank'
-        : `${shifts.length} cards change rank`;
-    const list = document.getElementById(listId);
-    const shown = shifts.slice(0, RANK_SHIFT_LIST_LIMIT).map(rankShiftHtml);
-    const hidden = shifts.length - RANK_SHIFT_LIST_LIMIT;
-    if (hidden > 0)
-    {
-        shown.push(`<li class="studio-muted">+${hidden} more</li>`);
-    }
-    list.innerHTML = shown.join('');
 }
 
 // The rank a card scores with no override holding it in place.
@@ -86,7 +101,14 @@ function unpinnedRank(def)
 {
     const face = CardDefToFace(def, state.scoring);
     const raw = ScoreCard(face, state.scoring).raw;
-    return RankOf(CombatPower(raw, face.rarity, state.scoring), state.scoring);
+    return RankOf(
+        CombatPower(
+            raw,
+            face.rarity,
+            state.scoring,
+        ),
+        state.scoring,
+    );
 }
 
 function cardOverride(def)
@@ -102,8 +124,8 @@ function cardOverride(def)
     };
 }
 
-// Cards whose override pins a rank the applied weights no longer give them. Accept new ranks
-// clears these pins.
+// Cards whose override pins a rank the applied weights no longer give them.
+// Accept new ranks clears these pins.
 function stalePinnedCards()
 {
     return state.cards.filter((def) =>
@@ -115,44 +137,19 @@ function pinsText(pinned)
 {
     if (!pinned.length)
     {
-        return 'No card has a pinned rank to clear.';
+        return StudioText(RanksText.noPins);
     }
-    const names = pinned.slice(0, PINNED_NAME_LIMIT).map((def) => def.name).join(', ');
-    const more = pinned.length > PINNED_NAME_LIMIT
-        ? ', ...'
-        : '';
-    return `Clears the pinned rank on ${pinned.length} card(s): ${names}${more}`;
-}
-
-// The game derives every card's rank (and so its Act) from scoring.json when the tables rebuild,
-// so accepting the new ranks is: clear stale rank pins, write the applied weights, rebuild.
-export function OpenAcceptRanksDialog()
-{
-    if (PendingWeightCount() > 0)
-    {
-        Toast('Apply or discard the staged edits first');
-        return;
-    }
-    const errors = ValidateScoringConfig(state.scoring);
-    if (errors.length)
-    {
-        Toast(`Validation failed: ${errors[0]}`);
-        return;
-    }
-    const pinned = stalePinnedCards();
-    const pinnedIds = new Set(pinned.map((def) => def.id));
-    const shifts = state.cards
-        .map((card) => ({
-            card,
-            now: pinnedIds.has(card.id)
-                ? unpinnedRank(card)
-                : ScoreCardEntry(card).rank,
-            before: state.baselineRanks[card.id],
-        }))
-        .filter(isShift);
-    document.getElementById('ranks-modal-pins').textContent = pinsText(pinned);
-    RenderRankShiftList(shifts, 'ranks-modal-shift-count', 'ranks-modal-shifts');
-    document.getElementById('ranks-modal').showModal();
+    const names = pinned
+        .slice(0, PINNED_NAME_LIMIT)
+        .map((def) => def.name)
+        .join(StudioText(RanksText.nameSeparator));
+    const key = pinned.length > PINNED_NAME_LIMIT
+        ? RanksText.pinsMore
+        : RanksText.pins;
+    return StudioText(key, {
+        count: pinned.length,
+        names,
+    });
 }
 
 function clearRankPin(def)
@@ -185,6 +182,61 @@ function clearRankPin(def)
     def._edited = true;
 }
 
+export function RenderRankShiftList(
+    shifts = rankShifts(),
+    countId = EXPORT_SHIFT_COUNT_ID,
+    listId = EXPORT_SHIFTS_ID,
+)
+{
+    document.getElementById(countId).textContent = shifts.length === 1
+        ? StudioText(RanksText.changesOne)
+        : StudioText(RanksText.changesMany, { count: shifts.length });
+    const list = document.getElementById(listId);
+    const shown = shifts.slice(0, RANK_SHIFT_LIST_LIMIT).map(rankShiftHtml);
+    const hidden = shifts.length - RANK_SHIFT_LIST_LIMIT;
+    if (hidden > 0)
+    {
+        const more = EscapeHtml(StudioText(RanksText.more, { count: hidden }));
+        shown.push(`<li class="${MUTED_CLASS}">${more}</li>`);
+    }
+    list.innerHTML = shown.join('');
+}
+
+// The game derives every card's rank (and so its Act) from scoring.json when its tables rebuild.
+// So accepting the new ranks clears stale pins, writes the applied weights and rebuilds.
+export function OpenAcceptRanksDialog()
+{
+    if (PendingWeightCount() > 0)
+    {
+        Toast(StudioText(RanksText.applyFirst));
+        return;
+    }
+    const errors = ValidateScoringConfig(state.scoring);
+    if (errors.length)
+    {
+        Toast(StudioText(RanksText.validationFailed, { error: errors[0] }));
+        return;
+    }
+    const pinned = stalePinnedCards();
+    const pinnedIds = new Set(pinned.map((def) => def.id));
+    const shifts = state.cards
+        .map((card) => ({
+            card,
+            now: pinnedIds.has(card.id)
+                ? unpinnedRank(card)
+                : ScoreCardEntry(card).rank,
+            before: state.baselineRanks[card.id],
+        }))
+        .filter(isShift);
+    document.getElementById(RANKS_PINS_ID).textContent = pinsText(pinned);
+    RenderRankShiftList(
+        shifts,
+        RANKS_SHIFT_COUNT_ID,
+        RANKS_SHIFTS_ID,
+    );
+    document.getElementById(RANKS_MODAL_ID).showModal();
+}
+
 export async function AcceptNewRanks()
 {
     const pinned = stalePinnedCards();
@@ -197,12 +249,11 @@ export async function AcceptNewRanks()
         }
     }
     const moved = rankShifts().length;
-    const note = `${moved} card(s) took their new rank in the game`;
+    const note = StudioText(RanksText.accepted, { count: moved });
     const written = await WriteScoringToGame(GAME_SCORING_PATH, note);
     if (!written && pinned.length)
     {
-        // The pins are cleared in the studio (Undo restores them); show that and keep it in the
-        // draft.
+        // The pins are cleared in the studio (Undo restores them), so show that and draft it.
         SyncAllViews();
         SaveDraft();
     }
@@ -218,7 +269,11 @@ export function RecomputeBaselineRanks()
     state.baselineItemRanks = {};
     for (const item of state.items)
     {
-        const score = scoreItemEntry(item, state.repoScoring, state.itemRules);
+        const score = scoreItemEntry(
+            item,
+            state.repoScoring,
+            state.itemRules,
+        );
         state.baselineItemRanks[item.key] = score.rank;
     }
 }
