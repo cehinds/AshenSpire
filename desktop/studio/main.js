@@ -3,7 +3,14 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
+const {
+    app,
+    BrowserWindow,
+    dialog,
+    ipcMain,
+    Menu,
+    shell,
+} = require('electron');
 const config = require('./studioDesktop.json');
 const {
     Handlers,
@@ -374,6 +381,10 @@ function ReadMenuSources(root)
 
 function RefreshMenu()
 {
+    if (config.desktop.nativeMenu.showDefault)
+    {
+        return;
+    }
     try
     {
         const nativeConfig = config.desktop.nativeMenu;
@@ -410,8 +421,18 @@ function RegisterHandlers()
     });
 }
 
+// Until the Studio's table-built menu replaces it, no default bar shows (RefreshMenu sets it).
+function ApplyNativeMenu()
+{
+    if (!config.desktop.nativeMenu.showDefault)
+    {
+        Menu.setApplicationMenu(null);
+    }
+}
+
 async function Boot()
 {
+    ApplyNativeMenu();
     session = BuildSession();
     fs.mkdirSync(session.paths.snapshots, { recursive: true });
     RegisterHandlers();

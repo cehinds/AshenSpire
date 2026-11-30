@@ -3,8 +3,8 @@
   "appName": "Score Studio",
   "appId": "ScoreStudio",
   "repository": "cehinds/AshenSpire",
-  "shellVersion": 2,
-  "$note_shellVersion": "Raised when the app shell needs a newer installer than older shells have; 2 added the native menu and update progress events.",
+  "shellVersion": 3,
+  "$note_shellVersion": "Raised when the app shell needs a newer installer than older shells have; 2 added the native menu and update progress events, 3 the window title with the project and the menu state reports.",
   "studioPath": "/tools/score-studio/",
   "channels": [
     {
@@ -131,7 +131,8 @@
       "repo"
     ],
     "nativeMenu": {
-      "$note": "The native menu bar, built from the Studio's own menu table (lib/nativeMenu.js).",
+      "$note": "The native menu bar, built from the Studio's own menu table (lib/nativeMenu.js). showDefault true keeps Electron's default File/Edit/View/Window bar instead.",
+      "showDefault": false,
       "tablePath": "tools/score-studio/studio/menuCommands.json",
       "textFolder": "tools/score-studio/studioText",
       "acceleratorKeys": {
