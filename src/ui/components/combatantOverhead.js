@@ -50,7 +50,7 @@ export function combatantInfo(name, open) {
 }
 
 export function combatantIntent(intent, content, registries = null, { onTarget = null } = {}) {
-  const badge = combatIntentPresentation(intent);
+  const badge = combatIntentPresentation(intent, registries);
   const stanceLabel = badge.title;
   const node = document.createElement('button');
   node.type = 'button';
@@ -58,6 +58,7 @@ export function combatantIntent(intent, content, registries = null, { onTarget =
   node.dataset.focusable = 'true';
   node.dataset.intentVisibility = badge.visibility;
   node.dataset.stance = badge.stance;
+  if (badge.triangleStance) node.dataset.triangleStance = badge.triangleStance;
   if (badge.projectedDamage?.tone) node.dataset.damageTone = badge.projectedDamage.tone;
   node.dataset.intentHidden = String(!!intent?.hidden);
   if (badge.damageClass) node.dataset.damageClass = badge.damageClass;
