@@ -1,0 +1,76 @@
+{
+  "benefitsVersion": 1,
+  "noBonusMultiplier": 1,
+  "playerKind": "player",
+  "stanceAliases": {
+    "casting": "prepared",
+    "cast": "prepared",
+    "spell": "prepared",
+    "ranged": "attack",
+    "evade": "defend"
+  },
+  "stances": {
+    "neutral": "neutral",
+    "idle": "idle",
+    "prepared": "prepared",
+    "defend": "defend",
+    "smash": "smash"
+  },
+  "hitRange": {
+    "melee": "melee",
+    "reach": "reach",
+    "reachingManeuver": "ranged",
+    "reachingCamp": "spell",
+    "physicalCamp": "physical"
+  },
+  "faceOwnStance": {
+    "optInKey": "faceOwnStanceBonus",
+    "ratingChannels": [
+      "ar",
+      "pr",
+      "dr"
+    ],
+    "physicalChannel": "ar",
+    "magicChannel": "pr",
+    "blockChannel": "dr",
+    "neutralDamage": 1,
+    "neutralBlock": 1,
+    "neutralRating": 0,
+    "stagedDamageFactors": [
+      "element",
+      "ownStanceDamage"
+    ],
+    "packetDamageFactors": [
+      "ownStanceDamage"
+    ],
+    "blockFactors": [
+      "authoredBlock",
+      "ownStanceBlock"
+    ],
+    "$note": {
+      "optInKey": "The face rules key that asks a card face for its own stance bonus.",
+      "ratingChannels.{i}": "A rating channel whose stance add a card face reads.",
+      "physicalChannel": "The rating channel a physical hit reads.",
+      "magicChannel": "The rating channel a magic hit reads.",
+      "blockChannel": "The rating channel Block reads.",
+      "neutralDamage": "The damage multiplier a face uses when it takes no stance bonus.",
+      "neutralBlock": "The Block multiplier a face uses when it takes no stance bonus.",
+      "neutralRating": "The rating add a face uses when it takes no stance bonus.",
+      "stagedDamageFactors.{i}": "A factor multiplied into a face hit after its element stages: element, ownStanceDamage.",
+      "packetDamageFactors.{i}": "A factor multiplied into a split damage packet on a face: ownStanceDamage.",
+      "blockFactors.{i}": "A factor multiplied into face Block: authoredBlock, ownStanceBlock."
+    }
+  },
+  "$note": {
+    "benefitsVersion": "The stanceBenefits block version these readers understand.",
+    "noBonusMultiplier": "The multiplier a stance reader answers when no stance bonus applies.",
+    "playerKind": "The entity kind a stance reader treats as the player.",
+    "stanceAliases.{name}": "A maneuver or camp name read as the stance whose row it takes.",
+    "stances.{name}": "The stance id a stance reader compares against.",
+    "hitRange.melee": "The range of a hit that reaches only adjacent targets.",
+    "hitRange.reach": "The range of a hit that reaches past adjacent targets.",
+    "hitRange.reachingManeuver": "A maneuver whose hits reach when the card names no range.",
+    "hitRange.reachingCamp": "A camp whose hits reach when the card names no range.",
+    "hitRange.physicalCamp": "The camp of Poise damage that has no card of its own."
+  }
+}

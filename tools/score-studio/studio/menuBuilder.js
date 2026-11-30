@@ -17,6 +17,8 @@ import { SetCustomizationView } from './views.js';
 import { SetFiltersOpen } from './filterPanel.js';
 import { DomEvent, KeyName } from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
+import { Toast } from './toast.js';
+import { InitDesktopPanel } from '../desktopPanel.js';
 
 const GROUP_LABEL_CLASS = 'studio-menu-group-label';
 const MOVED_BUTTON_CLASSES = Object.freeze([
@@ -248,6 +250,18 @@ const EntryBuilders = Object.freeze({
     link: addLink,
 });
 
+// Only the desktop app calls this: InitDesktopPanel adds nothing without its bridge.
+function addDesktopEntry({ group: groupText, id, text, run })
+{
+    const panel = document.getElementById(menuTable.desktopPanel.panelId);
+    const heading = document.createElement(ElementTag.div);
+    heading.className = GROUP_LABEL_CLASS;
+    heading.textContent = groupText;
+    const button = MenuItemButton(id, text);
+    button.addEventListener(DomEvent.Click, run);
+    panel.append(heading, button);
+}
+
 function buildMenu(menu)
 {
     const panel = document.getElementById(menu.panelId);
@@ -272,6 +286,12 @@ export function BuildStudioMenubar()
     {
         buildMenu(menu);
     }
+    InitDesktopPanel(
+        {
+            toast: Toast,
+            addMenuEntry: addDesktopEntry,
+        },
+    );
     BuildGalleryControls();
     document.querySelector(menuTable.hiddenToolbarSelector).hidden = true;
 }

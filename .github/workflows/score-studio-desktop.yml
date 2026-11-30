@@ -1,0 +1,202 @@
+name: score studio desktop
+
+# Builds ScoreStudio-Setup-<version>.exe (desktop/studio/README.md).
+# A push to dev, test or release replaces the rolling `studio-<branch>` prerelease.
+
+on:
+  push:
+    branches: [dev, test, release]
+  # A pull request that changes the app builds and smoke-tests it, publishing nothing.
+  pull_request:
+    paths:
+      - desktop/studio/**
+      - .github/workflows/score-studio-desktop.yml
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Channel to build (dev, test or release); the branch name when empty
+        required: false
+        default: ''
+
+# A newer push to a branch makes its older build stale; pull request runs finish, so the Windows smoke completes.
+concurrency:
+  group: score-studio-desktop-${{ github.head_ref || github.ref_name }}-${{ github.event_name == 'pull_request' && github.sha || 'branch' }}
+  cancel-in-progress: ${{ github.event_name != 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CHANNEL: ${{ inputs.channel || (github.event_name == 'pull_request' && 'dev') || github.ref_name }}
+  OUT_DIR: build/score-studio-desktop
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+
+      - uses: ./.github/actions/setup-node
+
+      - name: NSIS
+        run: |
+          # apt mirrors time out now and then: retry, and fail by name if NSIS is missing.
+          for try in 1 2 3 4; do
+            sudo apt-get update -q && sudo apt-get install -y -q nsis && break
+            sleep $((15 * try))
+          done
+          makensis -VERSION
+
+      - name: Build the snapshot
+        run: node desktop/studio/build-snapshot.mjs --channel "$CHANNEL"
+
+      # The snapshot alone must run the server and serve the Studio, without the repo around it.
+      - name: The snapshot serves the Studio on its own
+        run: |
+          check_dir="$RUNNER_TEMP/snapshot-check"
+          mkdir -p "$check_dir"
+          tar -xzf "$OUT_DIR/ScoreStudio-snapshot.tar.gz" -C "$check_dir"
+          cd "$check_dir/snapshot"
+          node tools/serve.mjs --host localhost --port 4199 --no-open > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -sf -o /dev/null http://localhost:4199/tools/score-studio/; then
+              curl -sf -o /dev/null http://localhost:4199/tests/helpers/test-registry.mjs
+              echo "snapshot serves the Studio"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/serve.log"
+          exit 1
+
+      - name: Build the installer
+        run: node desktop/studio/build-installer.mjs --channel "$CHANNEL" --reuse-snapshot
+
+      - name: Check the three release assets exist
+        run: |
+          for file in ScoreStudio-Setup.exe ScoreStudio-snapshot.tar.gz studio-manifest.json; do
+            test -s "$OUT_DIR/$file" || { echo "missing $OUT_DIR/$file"; exit 1; }
+          done
+          ls -l "$OUT_DIR"
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: score-studio-${{ github.sha }}
+          path: |
+            ${{ env.OUT_DIR }}/ScoreStudio-Setup-*.exe
+            ${{ env.OUT_DIR }}/ScoreStudio-Setup.exe
+            ${{ env.OUT_DIR }}/ScoreStudio-snapshot.tar.gz
+            ${{ env.OUT_DIR }}/studio-manifest.json
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+
+  # Installs, starts and removes the real installer.
+  # It runs for test, release, pull requests and hand dispatches, not for every dev push.
+  smoke:
+    needs: build
+    if: github.event_name != 'push' || github.ref_name != 'dev'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: score-studio-${{ github.sha }}
+          path: ${{ runner.temp }}/studio-artifact
+
+      - name: Install silently
+        shell: pwsh
+        run: |
+          $config = Get-Content desktop/studio/studioDesktop.json -Raw | ConvertFrom-Json
+          # A chosen parent folder: the installer adds the product folder under it.
+          $parent = Join-Path $env:RUNNER_TEMP 'StudioTools'
+          $dir = Join-Path $parent $config.appName
+          $setup = Join-Path $env:RUNNER_TEMP 'studio-artifact\ScoreStudio-Setup.exe'
+          $p = Start-Process $setup -ArgumentList '/S', "/D=$parent" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exited $($p.ExitCode)" }
+          foreach ($f in 'ScoreStudio.exe', 'snapshot\tools\score-studio\index.html', 'snapshot-files.json', 'Uninstall.exe') {
+            if (-not (Test-Path (Join-Path $dir $f))) { throw "missing after install: $f" }
+          }
+
+      - name: The app starts and serves the Studio
+        shell: pwsh
+        run: |
+          $config = Get-Content desktop/studio/studioDesktop.json -Raw | ConvertFrom-Json
+          $dir = Join-Path (Join-Path $env:RUNNER_TEMP 'StudioTools') $config.appName
+          Start-Process (Join-Path $dir 'ScoreStudio.exe')
+          Start-Sleep -Seconds 20
+          # By name, not the first PID: Electron may relaunch itself once.
+          if (-not (Get-Process ScoreStudio -ErrorAction SilentlyContinue)) { throw 'ScoreStudio.exe is not running 20 s after start' }
+          # The server moves up the ports when one is taken.
+          $first = [int]$config.server.port
+          $served = $false
+          for ($try = 1; -not $served -and $try -le 6; $try++) {
+            foreach ($port in $first..($first + 5)) {
+              try {
+                $r = Invoke-WebRequest "http://localhost:$port$($config.studioPath)" -UseBasicParsing -TimeoutSec 5
+                if ($r.StatusCode -eq 200) { "served on port $port"; $served = $true; break }
+              } catch { }
+            }
+            if (-not $served) { Start-Sleep -Seconds 5 }
+          }
+          Get-Process ScoreStudio -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not $served) { throw "no 200 from localhost ports $first to $($first + 5)" }
+
+      - name: Uninstall silently
+        shell: pwsh
+        run: |
+          $config = Get-Content desktop/studio/studioDesktop.json -Raw | ConvertFrom-Json
+          $parent = Join-Path $env:RUNNER_TEMP 'StudioTools'
+          $dir = Join-Path $parent $config.appName
+          Start-Sleep -Seconds 3
+          # A file the user put in the install folder must outlive the uninstall.
+          $stray = Join-Path $dir 'user-notes.txt'
+          Set-Content $stray 'x'
+          Start-Process (Join-Path $dir 'Uninstall.exe') -ArgumentList '/S' -Wait
+          # The uninstaller hands over to a temporary copy, so wait for the app files to go.
+          $exe = Join-Path $dir 'ScoreStudio.exe'
+          $uninstaller = Join-Path $dir 'Uninstall.exe'
+          for ($try = 1; ((Test-Path $exe) -or (Test-Path $uninstaller)) -and $try -le 30; $try++) { Start-Sleep -Seconds 2 }
+          if (Test-Path $exe) { throw 'the app was left after uninstall' }
+          if (-not (Test-Path $stray)) { throw 'the uninstall deleted a file it did not install' }
+          Remove-Item $stray
+          $left = Get-ChildItem $dir -Recurse -File -ErrorAction SilentlyContinue
+          if ($left) { $left.FullName; throw 'files left after uninstall' }
+          if (-not (Test-Path $parent)) { throw 'the chosen parent folder was removed' }
+
+  publish:
+    needs: [build, smoke]
+    if: always() && github.event_name == 'push' && needs.build.result == 'success' && (needs.smoke.result == 'success' || needs.smoke.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the studio-<branch> prerelease
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: score-studio-${{ github.sha }}
+          path: assets
+
+      # Artifacts need a sign-in, so the build is also a rolling prerelease with fixed asset names.
+      - name: Publish the studio-<branch> prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          tag="studio-$BRANCH"
+          gh release delete "$tag" --cleanup-tag --yes || true
+          gh release create "$tag" \
+            assets/ScoreStudio-Setup.exe \
+            assets/ScoreStudio-snapshot.tar.gz \
+            assets/studio-manifest.json \
+            --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "Score Studio desktop ($BRANCH)" \
+            --notes "Score Studio desktop built from $BRANCH at $GITHUB_SHA. Replaced on every push to $BRANCH."

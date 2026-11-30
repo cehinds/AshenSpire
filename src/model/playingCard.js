@@ -107,6 +107,16 @@ import { ResolveCarrierDamageType, PrepareWieldedPieceReader } from './carrierDa
 import { ElementReceiptStages } from './elementReceiptStages.js';
 import { fixCoreRules } from './fixCoreRulesCache.js';
 import { EffectFaceScale, StatusFaceWord, StatusHasFace } from './features/statusFace.js';
+import {
+    FaceOwnStanceFactors,
+    FactorProduct,
+    WantsOwnStanceBonus,
+} from './faceOwnStance.js';
+
+const FACE_OWN_STANCE = balance.stanceReading.faceOwnStance;
+// Contact part ids splitContactParts answers with.
+const MAGIC_PART = 'magic';
+const PHYSICAL_PART = 'physical';
 
 const freeze = (value) => Object.freeze(value);
 // The rule-set versions a legacy definition is expanded under.
@@ -1185,16 +1195,37 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
         ? (magicHit ? magicStat : (attributes[finesseHit ? 'dexterity' : 'strength'] || 0))
         : 0;
     // A finesse hit reads DEX but stays on the physical-damage channel (its weight), as profileDamageReceiptCore resolves it.
-    const damageBonus = damageStat * ChannelWeight(faceEffects, magicHit ? 'pr' : 'ar');
-    const blockBonus = attributes
-        ? (attributes.dexterity || 0) * ChannelWeight(faceEffects, 'dr')
+    // The View Deck design choice: the card's own stance bonus, as the hand shows it.
+    const ownStanceContext = holder && WantsOwnStanceBonus(rules)
+        ? FaceElementContext(holder)
+        : null;
+    const ownStance = FaceOwnStanceFactors(ownStanceContext, {
+        ...def,
+        combatProfile: faceProfile,
+    });
+    const damageChannel = magicHit
+        ? FACE_OWN_STANCE.magicChannel
+        : FACE_OWN_STANCE.physicalChannel;
+    const damageRating = damageStat + (attributes
+        ? ownStance.rating[damageChannel]
+        : 0);
+    const damageBonus = damageRating * ChannelWeight(faceEffects, damageChannel);
+    const blockRating = attributes
+        ? (attributes.dexterity || 0) + ownStance.rating[FACE_OWN_STANCE.blockChannel]
         : 0;
+    const blockBonus = blockRating * ChannelWeight(faceEffects, FACE_OWN_STANCE.blockChannel);
     const blockMultiplier = faceEffects?.blockGainMultiplier;
     // Always-on element stages (Necrotic's cut) come from the receipt's own reader, as in combat.
     const withElements = holder && elementStages;
     const elementFactor = withElements
         ? FaceElementFactor(holder, { ...def, combatProfile: faceProfile })
         : 1;
+    const faceFactors = {
+        element: elementFactor,
+        ownStanceDamage: ownStance.damage,
+        ownStanceBlock: ownStance.block,
+    };
+    const stagedFactor = FactorProduct(FACE_OWN_STANCE.stagedDamageFactors, faceFactors);
     const sideScale = (value, scaled) =>
     {
         if (!scaled || counterCard || !(value > 0))
@@ -1205,14 +1236,20 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
         if (damageBonus > 0)
         {
             // Combat splits the figure after the element stages, so the face does too.
-            const staged = (value + damageBonus) * elementFactor;
+            const staged = (value + damageBonus) * stagedFactor;
+            const ratingPart = magicHit
+                ? MAGIC_PART
+                : PHYSICAL_PART;
+            const primaryPart = faceShare >= 1
+                ? MAGIC_PART
+                : PHYSICAL_PART;
             const split = splitContactParts({
                 amount: staged,
                 base: value,
                 ratingBonus: damageBonus,
                 share: faceShare,
-                ratingPart: magicHit ? 'magic' : 'physical',
-                primary: faceShare >= 1 ? 'magic' : 'physical',
+                ratingPart,
+                primary: primaryPart,
             });
             const fraction = split.physical + split.magic > 0
                 ? split.physical / (split.physical + split.magic)
@@ -1228,7 +1265,7 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
             return Math.max(0, Math.floor(boosted));
         }
         let chain = ScalePhysicalDamage(
-            value * elementFactor,
+            value * stagedFactor,
             physicalFraction,
             physicalMultiplier,
         );
@@ -1245,9 +1282,14 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
         {
             return value;
         }
-        const scale = Number.isFinite(blockMultiplier) && blockMultiplier >= 0
+        const isAuthoredScale = Number.isFinite(blockMultiplier) && blockMultiplier >= 0;
+        const authoredScale = isAuthoredScale
             ? blockMultiplier
             : 1;
+        const scale = FactorProduct(FACE_OWN_STANCE.blockFactors, {
+            ...faceFactors,
+            authoredBlock: authoredScale,
+        });
         return scale === 1 && !blockBonus
             ? value
             : Math.max(0, Math.floor((value + blockBonus) * scale));
@@ -1346,11 +1388,21 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
                 constant(effects[packetIndex].amount),
                 baseDamageMultiplier,
             );
+            const physicalStat = attributes?.[
+                finesseSource
+                    ? 'dexterity'
+                    : 'strength'
+            ] || 0;
+            const physicalChannel = FACE_OWN_STANCE.physicalChannel;
+            const magicChannel = FACE_OWN_STANCE.magicChannel;
+            const physicalRating = physicalStat + ownStance.rating[physicalChannel];
+            const magicRating = magicStat + ownStance.rating[magicChannel];
             const physicalBonus = attributes
-                ? (attributes[finesseSource ? 'dexterity' : 'strength'] || 0)
-                    * ChannelWeight(faceEffects, 'ar')
+                ? physicalRating * ChannelWeight(faceEffects, physicalChannel)
                 : 0;
-            const magicBonus = attributes ? magicStat * ChannelWeight(faceEffects, 'pr') : 0;
+            const magicBonus = attributes
+                ? magicRating * ChannelWeight(faceEffects, magicChannel)
+                : 0;
             // The receipt's order: the physical-damage scale cuts the physical part alone, the side scale takes the whole hit, the amount is floored ONCE,
             // then the same PacketSplit (same weights) divides that amount. Flooring parts separately would drift a point from the hit.
             const cut = Number.isFinite(physicalMultiplier) && physicalMultiplier >= 0
@@ -1363,7 +1415,8 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
                 physicalBonus,
                 magicBonus,
             });
-            const whole = weights.physical * cut + weights.magic;
+            const packetFactor = FactorProduct(FACE_OWN_STANCE.packetDamageFactors, faceFactors);
+            const whole = (weights.physical * cut + weights.magic) * packetFactor;
             const sided = Number.isFinite(playerMultiplier) && playerMultiplier !== 1
                 ? Math.max(whole >= 1 && playerMultiplier > 0 ? 1 : 0, whole * playerMultiplier)
                 : whole;

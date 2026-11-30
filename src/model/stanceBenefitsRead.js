@@ -1,4 +1,6 @@
 // Natural stance readers shared by the live receipt and detached first-play probes.
+// Stance ids, aliases and ranges come from content/source/balanceStanceReading.json.
+import { balance } from '../content/balance.js';
 import { fixCoreEnabled } from './fixCoreMechanics.js';
 import { fixCoreRules } from './fixCoreRulesCache.js';
 import { stanceOf } from './stanceRules.js';
@@ -7,72 +9,193 @@ import { isSpellCard } from './combatCardProfile.js';
 import { SpellTraditionsActive } from './spellTraditions.js';
 import { StanceBenefitsEnabled } from './simpleCombatFlags.js';
 
-export const STANCE_ALIASES = Object.freeze({ casting: 'prepared', cast: 'prepared', spell: 'prepared', ranged: 'attack', evade: 'defend' });
-const count = value => Number.isFinite(value) ? value : 0;
+const STANCE_READING = balance.stanceReading;
+const STANCES = STANCE_READING.stances;
+const HIT_RANGE = STANCE_READING.hitRange;
+const NO_BONUS = STANCE_READING.noBonusMultiplier;
 
-/** The `stanceBenefits` block this fight plays under, or null (not Core 2, or a fight created before the ruling). */
-export function StanceBenefitRules(ctx) {
-  if (!fixCoreEnabled(ctx)) return null;
-  const rows = fixCoreRules(ctx)?.stanceBenefits;
-  return rows?.version === 1 ? rows : null;
-}
+export const STANCE_ALIASES = STANCE_READING.stanceAliases;
 
-/** The rows each stance's own bonus reads: null when stances.builtInBenefits is off.
- * Weaknesses keep StanceBenefitRules. */
-export function StanceBonusRules(ctx)
+const finiteOrZero = (value) =>
+    Number.isFinite(value)
+        ? value
+        : 0;
+
+const isReturnHit = (carrier) => !!(carrier?.counterReturnAttack || carrier?.reflectedHit);
+
+/** A stance id read through its alias: `casting` reads as `prepared`, and so on. */
+export function CanonicalStance(stance)
 {
-  if (!StanceBenefitsEnabled(ctx))
-  {
-    return null;
-  }
-  return StanceBenefitRules(ctx);
+    return STANCE_ALIASES[stance] || stance;
 }
 
-/** The stance a unit acts from: the card or move it plays (playing it enters it), else the
- * stance it holds, else neutral. `ctx` lets the triangle ruleset resolve the card. */
-export function HeldStance(entity, carrier = null, ctx = null)
+/**
+ * The `stanceBenefits` block this fight plays under, or null (not Core 2, or a fight
+ * created before the ruling).
+ */
+export function StanceBenefitRules(combatContext)
 {
-  const entered = carrier && stanceOf(carrier, entity, ctx)
-    ? configuredStance(carrier, ctx)
-    : null;
-  const held = entered || entity?.combatStance?.maneuver || 'neutral';
-  return STANCE_ALIASES[held] || held;
-}
-
-const isReturn = carrier => !!(carrier?.counterReturnAttack || carrier?.reflectedHit);
-
-/**
- * The stance row whose damage bonus a hit reads: under spell traditions a Spell played into a stance (a mirrored Strike, Smash or
- * Sweep included) reads Prepared, never the basic's row; anything else reads the stance it acts from.
- */
-const damageStance = (ctx, source, carrier) => SpellTraditionsActive(ctx) && isSpellCard(carrier) && stanceOf(carrier, source)
-  ? 'prepared' : HeldStance(source, carrier, ctx);
-
-/** Attack +20%, Prepared +25%: the multiplier on a hit's damage before the defender's stance, Block and Poise. 1 for a return hit. */
-export function AttackDamageMultiplier(ctx, source, carrier) {
-  const rules = StanceBonusRules(ctx);
-  if (!rules || isReturn(carrier)) return 1;
-  return count(rules[damageStance(ctx, source, carrier)]?.damageMultiplier) || 1;
+    if (!fixCoreEnabled(combatContext))
+    {
+        return null;
+    }
+    const benefitRows = fixCoreRules(combatContext)?.stanceBenefits;
+    return benefitRows?.version === STANCE_READING.benefitsVersion
+        ? benefitRows
+        : null;
 }
 
 /**
- * The range a hit is delivered at: its authored range, else the engine's default for a card or move that names none (expandedEnemyMove,
- * combatCardTactics.js; applyExpandedDamage reads a missing range as melee too): a Ranged maneuver or a spell reaches, everything else is melee.
- * So core.strike and core.smash, which name no range, are melee.
+ * The rows each stance's own bonus reads: null when stances.builtInBenefits is off.
+ * Weaknesses keep StanceBenefitRules.
  */
-export const HitRange = (profile = {}) => profile?.range || (profile?.maneuver === 'ranged' || profile?.camp === 'spell' ? 'reach' : 'melee');
+export function StanceBonusRules(combatContext)
+{
+    if (!StanceBenefitsEnabled(combatContext))
+    {
+        return null;
+    }
+    return StanceBenefitRules(combatContext);
+}
 
 /**
- * Stance weakness (owner 2026-11-17, theme B): the multiplier on a hit against a target holding `defendingStance`. Prepared takes
- * `prepared.meleeDamageTakenMultiplier` from a melee hit (HitRange); Idle (no stance, 'neutral') takes `neutral.damageTakenMultiplier` from every hit.
- * 1 for a return hit, another stance, or a fight saved without the key.
+ * The stance a unit acts from: the card or move it plays (playing it enters it), else the
+ * stance it holds, else neutral. The context lets the triangle ruleset resolve the card.
  */
-export function StanceWeaknessMultiplier(ctx, carrier, defendingStance, profile = carrier?.combatProfile, target = null) {
-  const rules = StanceBenefitRules(ctx);
-  // A preview whose target's intent cannot be read hides its stance (combat.js previewCard): unknown is no weakness, never Idle.
-  if (!rules || isReturn(carrier) || target?.combatStanceUnknown) return 1;
-  const stance = STANCE_ALIASES[defendingStance] || defendingStance || 'neutral';
-  if (stance === 'prepared' && HitRange(profile) === 'melee') return count(rules.prepared?.meleeDamageTakenMultiplier) || 1;
-  if (stance === 'neutral' || stance === 'idle') return count(rules.neutral?.damageTakenMultiplier) || 1;
-  return 1;
+export function HeldStance(
+    entity,
+    carrier = null,
+    combatContext = null,
+)
+{
+    const enteredStance = carrier && stanceOf(
+            carrier,
+            entity,
+            combatContext,
+        )
+        ? configuredStance(carrier, combatContext)
+        : null;
+    const heldStance = enteredStance || entity?.combatStance?.maneuver || STANCES.neutral;
+    return CanonicalStance(heldStance);
+}
+
+/**
+ * The stance row whose damage bonus a hit reads: under spell traditions a Spell played into a
+ * stance (a mirrored Strike, Smash or Sweep included) reads Prepared, never the basic's row;
+ * anything else reads the stance it acts from.
+ */
+function damageStance(
+    combatContext,
+    source,
+    carrier,
+)
+{
+    const readsPrepared = SpellTraditionsActive(combatContext)
+        && isSpellCard(carrier)
+        && stanceOf(carrier, source);
+    return readsPrepared
+        ? STANCES.prepared
+        : HeldStance(
+            source,
+            carrier,
+            combatContext,
+        );
+}
+
+/**
+ * Attack +20%, Prepared +25%: the multiplier on a hit's damage before the defender's stance,
+ * Block and Poise. No bonus for a return hit.
+ */
+export function AttackDamageMultiplier(
+    combatContext,
+    source,
+    carrier,
+)
+{
+    const bonusRules = StanceBonusRules(combatContext);
+    if (!bonusRules || isReturnHit(carrier))
+    {
+        return NO_BONUS;
+    }
+    const stanceRow = bonusRules[
+        damageStance(
+            combatContext,
+            source,
+            carrier,
+        )
+    ];
+    return finiteOrZero(stanceRow?.damageMultiplier) || NO_BONUS;
+}
+
+/** The stance multiplier on the Block a card or turn-start protection grants. */
+export function BlockGainMultiplier(
+    combatContext,
+    entity,
+    card = null,
+)
+{
+    const bonusRules = StanceBonusRules(combatContext);
+    if (!bonusRules)
+    {
+        return NO_BONUS;
+    }
+    const stanceRow = bonusRules[
+        HeldStance(
+            entity,
+            card,
+            combatContext,
+        )
+    ];
+    return finiteOrZero(stanceRow?.blockMultiplier) || NO_BONUS;
+}
+
+/**
+ * The range a hit is delivered at: its authored range, else the engine's default for a card or
+ * move that names none (expandedEnemyMove, combatCardTactics.js): a Ranged maneuver or a spell
+ * reaches, everything else is melee. So core.strike and core.smash are melee.
+ */
+export function HitRange(profile = {})
+{
+    if (profile?.range)
+    {
+        return profile.range;
+    }
+    const reaches = profile?.maneuver === HIT_RANGE.reachingManeuver
+        || profile?.camp === HIT_RANGE.reachingCamp;
+    return reaches
+        ? HIT_RANGE.reach
+        : HIT_RANGE.melee;
+}
+
+/**
+ * Stance weakness (theme B): the multiplier on a hit against a target holding the defending
+ * stance. Prepared takes `prepared.meleeDamageTakenMultiplier` from a melee hit; Idle (no
+ * stance) takes `neutral.damageTakenMultiplier` from every hit. No change for a return hit,
+ * another stance, or a fight saved without the key.
+ */
+export function StanceWeaknessMultiplier(
+    combatContext,
+    carrier,
+    defendingStance,
+    profile = carrier?.combatProfile,
+    target = null,
+)
+{
+    const benefitRules = StanceBenefitRules(combatContext);
+    // A preview whose target's intent cannot be read hides its stance: unknown is no weakness.
+    if (!benefitRules || isReturnHit(carrier) || target?.combatStanceUnknown)
+    {
+        return NO_BONUS;
+    }
+    const stance = CanonicalStance(defendingStance) || STANCES.neutral;
+    const meleeOnPrepared = stance === STANCES.prepared && HitRange(profile) === HIT_RANGE.melee;
+    if (meleeOnPrepared)
+    {
+        return finiteOrZero(benefitRules[STANCES.prepared]?.meleeDamageTakenMultiplier) || NO_BONUS;
+    }
+    if (stance === STANCES.neutral || stance === STANCES.idle)
+    {
+        return finiteOrZero(benefitRules[STANCES.neutral]?.damageTakenMultiplier) || NO_BONUS;
+    }
+    return NO_BONUS;
 }

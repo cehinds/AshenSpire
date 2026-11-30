@@ -1,0 +1,8 @@
+{
+  "deckViewOwnStanceBonus": false,
+  "rewardConfirmStyle": "modal",
+  "$note": {
+    "deckViewOwnStanceBonus": "View Deck adds the stance bonus a card gives itself when played (Attack, Prepared damage; Defend, Counter Block), so its numbers match the hand. Off shows the face without it.",
+    "rewardConfirmStyle": "How a card reward pick is confirmed after Continue: \"modal\" opens a confirmation window; \"inline\" shows the answers inside the reward panel."
+  }
+}

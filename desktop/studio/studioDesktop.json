@@ -1,0 +1,136 @@
+{
+  "$note": "Score Studio desktop app: channels, release assets, snapshot contents and workspace rules (desktop/studio/README.md).",
+  "appName": "Score Studio",
+  "appId": "ScoreStudio",
+  "repository": "cehinds/AshenSpire",
+  "shellVersion": 1,
+  "studioPath": "/tools/score-studio/",
+  "channels": [
+    {
+      "id": "dev",
+      "label": "Dev",
+      "branch": "dev"
+    },
+    {
+      "id": "test",
+      "label": "Test",
+      "branch": "test"
+    },
+    {
+      "id": "release",
+      "label": "Release",
+      "branch": "release"
+    }
+  ],
+  "defaultChannel": "release",
+  "releaseTagPrefix": "studio-",
+  "assets": {
+    "manifest": "studio-manifest.json",
+    "snapshot": "ScoreStudio-snapshot.tar.gz",
+    "installer": "ScoreStudio-Setup.exe"
+  },
+  "snapshot": {
+    "folder": "snapshot",
+    "fileList": "snapshot-files.json",
+    "roots": [
+      "src",
+      "content",
+      "tools",
+      "games",
+      "engine",
+      "styles",
+      "asset-data",
+      "assets-display",
+      "music",
+      "balanceJson",
+      "tests"
+    ],
+    "allTopLevelFiles": true,
+    "importScanExtensions": [
+      ".js",
+      ".mjs"
+    ],
+    "exclude": []
+  },
+  "workspace": {
+    "ignore": [
+      ".art-cache/",
+      ".studio-temp/",
+      "build/",
+      "node_modules/"
+    ]
+  },
+  "repoMarkers": [
+    "tools/score-studio/index.html",
+    "content/source",
+    "tools/serve.mjs"
+  ],
+  "artPacks": [
+    "light",
+    "common"
+  ],
+  "server": {
+    "script": "tools/serve.mjs",
+    "port": 4183,
+    "readyTimeoutMs": 20000
+  },
+  "installer": {
+    "$note": "The Windows installer build (desktop/studio/build-installer.mjs, installer.nsi).",
+    "publisher": "cehinds",
+    "packager": "@electron/packager@18",
+    "packagedName": "ScoreStudio",
+    "outFolder": "build/score-studio-desktop",
+    "stageFolder": "installer-stage",
+    "appFolder": "app",
+    "packagerOutFolder": "electron",
+    "setupPrefix": "ScoreStudio-Setup-",
+    "installRoot": "Programs",
+    "userDataFolder": "ScoreStudio",
+    "uninstallerName": "Uninstall.exe",
+    "installLog": "install-files.log",
+    "installerFilesName": "installer-files.nsh",
+    "versionParts": 4
+  },
+  "updateCheck": {
+    "timeoutMs": 15000
+  },
+  "desktop": {
+    "settingsFile": "settings.json",
+    "baseFilesFile": "workspace-base-files.json",
+    "partitionPrefix": "persist:studio-",
+    "partitionHashLength": 16,
+    "workspaceFolder": "workspace",
+    "snapshotsFolder": "snapshots",
+    "bundledSnapshotFolder": "snapshot",
+    "snapshotDirEnv": "SCORE_STUDIO_SNAPSHOT_DIR",
+    "userDataEnv": "SCORE_STUDIO_USER_DATA",
+    "tempPrefix": ".incoming-",
+    "mergeBackupPrefix": "workspace-backup-",
+    "tarCommand": "tar",
+    "artFetchScript": "tools/fetch-art.mjs",
+    "artFetchDownloadedText": "files verified into",
+    "serverUrlPattern": "http://localhost:(\\d+)/",
+    "readyPollMs": 250,
+    "externalLinkSchemes": [
+      "https:"
+    ],
+    "modes": [
+      "workspace",
+      "repo"
+    ],
+    "window": {
+      "width": 1440,
+      "height": 900
+    },
+    "ipc": {
+      "getInfo": "studio:getInfo",
+      "checkForUpdate": "studio:checkForUpdate",
+      "applyUpdate": "studio:applyUpdate",
+      "setChannel": "studio:setChannel",
+      "chooseRepoFolder": "studio:chooseRepoFolder",
+      "setMode": "studio:setMode",
+      "copyEditsToRepo": "studio:copyEditsToRepo",
+      "openFolder": "studio:openFolder"
+    }
+  }
+}

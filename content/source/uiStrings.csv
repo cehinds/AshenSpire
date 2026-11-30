@@ -799,6 +799,8 @@ iconTray.moreOpen,,+{count},"{count} more, view all",
 common.close,,Close,Close this door and return to what was under it.,Close
 piles.eyebrow,,Pile,Which pile this door is reading.,Pile
 piles.empty,,Empty.,Nothing is in this pile.,Empty
+piles.count.one,,{count} card,How many cards this pile holds.,
+piles.count.many,,{count} cards,How many cards this pile holds.,
 piles.spent.title,,Card piles,The cards this fight has spent: discarded and exhausted.,Card piles
 piles.spent.nav,,Piles,Choose which spent pile to read.,Piles
 # W1l / W1m: the slot doors are titled by what they are for and their primary by what it does.
