@@ -19,6 +19,9 @@ import { rollKnowledgeRead } from '../src/model/enemyIntentKnowledge.js';
 import { enemyKnowledge } from '../src/content/enemyKnowledge.js';
 import { attackHitPreview } from '../src/engine/stanceHit.js';
 import { legacyGearProfile } from './helpers/legacy-gear.mjs';
+import { MechCFactor, WithFixCoreFactors } from './helpers/mech-c.mjs';
+// The same-stance factor ships as 1 (owner ruling 2026-11-28); the fight sets the fixture's.
+const SAME_STANCE_FACTOR = MechCFactor('fixCoreRules.sameStance.stance.effectivenessMultiplier');
 // The worked Block formula isolates the stance/DEX terms, before armour types added flat Block.
 const profile=legacyGearProfile(resolveGameProfile({formatVersion:1,core:'ashen.core@2.0.0',modules:{effects:{physicalDamageMultiplier: 1, playerDamageMultiplier: 1,enemyDamageMultiplier:1,blockGainMultiplier:1}}}));
 const reg=bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle,profile)),profile);
@@ -26,6 +29,7 @@ function liveCore() {
  const run=createRunState({registries:reg,classId:'reaver',seed:511,profileMeta:{gameProfileUnlocks:{core:{completedRunIds:['a','b','c']}}}});
  const combat=createRunCombat({registries:reg,run,rng:createRng(511),enemyIds:['wanderingSoldier']});
  delete combat.player.combatStance;
+ WithFixCoreFactors(combat.fixCoreRules,'sameStance');
  return combat;
 }
 test('Core defend stance adds its DR bonus to Block: face, preview and live gain agree (owner 2026-10-19)',()=>{
@@ -35,7 +39,8 @@ test('Core defend stance adds its DR bonus to Block: face, preview and live gain
  combat.player.combatStance={maneuver:'defend',camp:'physical',range:'melee'};
  const afterStance=previewCard(combat,inst.instanceId).values.find(v=>v.op==='block');
  assert.ok(afterStance.value>=shown.value);
- const base=0,dr=combat.player.ratings.dr||0,eff=combat.player.combatStance?1.25:1;
+ const base=reg.cards.get('core.defend').effects.find(effect=>effect.op==='block').amount;
+ const dr=combat.player.ratings.dr||0,eff=combat.player.combatStance?SAME_STANCE_FACTOR:1;
  const out=dispatch(combat,{type:'playCard',cardInstanceId:inst.instanceId});
  const gained=out.events.find(e=>e.type==='blockGained'&&e.targetId===combat.player.id);
  assert.equal(gained.amount,afterStance.value,'preview == live');

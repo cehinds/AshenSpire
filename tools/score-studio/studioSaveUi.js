@@ -1,5 +1,5 @@
-// The Studio side of File > Save: registers the card and art layer files, drives the
-// #draft-status pill, settles the draft against the saved files, and runs a Save.
+// File > Save in the Studio: its saved files, the #draft-status pill, the draft and the Save.
+// Card changes go into the game's card file, so the game plays the cards the Studio shows.
 
 import {
     ChooseDraftOrSavedFile,
@@ -15,6 +15,8 @@ import {
     StudioSaveDownloadName,
     StudioSaveFiles,
     StudioSaveFileNames,
+    StudioPackCardsPath,
+    StableJson,
 } from './studioSaveFiles.js';
 import { StudioText } from './studioText.js';
 
@@ -32,21 +34,34 @@ const pillTextClass = Object.freeze({
 });
 const spanTag = 'span';
 const failedPillMs = 2500;
-const draftCarriedFiles = Object.freeze([
-    StudioSaveFileNames.Cards,
-    StudioSaveFileNames.ArtLayers,
-]);
+// Saved cards are the game's cards, so only the art layers can differ from a draft.
+const draftCarriedFiles = Object.freeze([StudioSaveFileNames.ArtLayers]);
 const toastText = Object.freeze({
     [StudioSaveResult.Saved]: StudioText(
         'toolsDialogs.studioSaveUi.saved',
-        { dir: StudioSaveDir },
+        {
+            cardsPath: StudioPackCardsPath,
+            dir: StudioSaveDir,
+        },
     ),
     [StudioSaveResult.Unchanged]: StudioText('toolsDialogs.studioSaveUi.unchanged'),
     [StudioSaveResult.Downloaded]: StudioText(
         'toolsDialogs.studioSaveUi.downloaded',
         { name: StudioSaveDownloadName },
     ),
+    withHeldBack: (text, count) =>
+        StudioText(
+            'toolsDialogs.studioSaveUi.withHeldBack',
+            {
+                text,
+                heldBack: StudioText('toolsDialogs.studioSaveUi.heldBack', { count }),
+            },
+        ),
 });
+const savedResults = Object.freeze([
+    StudioSaveResult.Saved,
+    StudioSaveResult.Unchanged,
+]);
 
 async function fetchJson(url, init)
 {
@@ -120,10 +135,9 @@ function registerCardsFile(deps)
         name: cardsName,
         path: StudioSaveFiles[cardsName].path,
         read: () => ({
-            cards: deps.editedCards(),
-            removedCardIds: deps.removedCoreIds(),
+            cards: deps.packCardChanges(),
+            removedCardIds: deps.packRemovedIds(),
         }),
-        apply: (data) => deps.mergeStudioCards(deps.clone(data.cards), data.removedCardIds),
     });
 }
 
@@ -229,8 +243,13 @@ class StudioSaveUi
         {
             pill.textContent = StudioSavePillText.Saving;
         }
+        const sentCards = this.#deps.snapshotPackCards();
         const outcome = await this.#controller.save();
-        this.#deps.toast(outcome.message ?? toastText[outcome.result]);
+        if (savedResults.includes(outcome.result))
+        {
+            this.#markCardsSaved(sentCards);
+        }
+        this.#deps.toast(this.#outcomeText(outcome));
         if (outcome.result === StudioSaveResult.Failed)
         {
             this.#showFailed(pill, outcome.detail);
@@ -260,10 +279,6 @@ class StudioSaveUi
     {
         const { state } = this.#deps;
         return {
-            [StudioSaveFileNames.Cards]: {
-                cards: arrayOrEmpty(draft.customCards),
-                removedCardIds: arrayOrEmpty(draft.removedCardIds),
-            },
             [StudioSaveFileNames.ArtLayers]: {
                 cardArtLayers: layersOr(draft.artLayers, state.artLayers),
                 itemArtLayers: layersOr(draft.itemArtLayers, state.itemArtLayers),
@@ -307,25 +322,45 @@ class StudioSaveUi
     #putSavedFilesIntoDraft(draft)
     {
         const { state, clone } = this.#deps;
-        const savedCards = this.#controller.loadedFile(StudioSaveFileNames.Cards) ?? {
-            cards: [],
-            removedCardIds: [],
-        };
         const savedArt = this.#controller.loadedFile(StudioSaveFileNames.ArtLayers) ?? {
             cardArtLayers: state.repoArtLayers,
             itemArtLayers: state.repoItemArtLayers,
         };
         const savedTemplates = this.#controller.loadedFile(StudioSaveFileNames.Templates);
+        // Saved cards already live in the game's card file, so the draft drops its card edits.
         Object.assign(
             draft,
             clone({
-                customCards: savedCards.cards,
-                removedCardIds: savedCards.removedCardIds,
+                customCards: [],
+                removedCardIds: [],
                 artLayers: savedArt.cardArtLayers,
                 itemArtLayers: savedArt.itemArtLayers,
                 templates: savedTemplates?.templates ?? [],
             }),
         );
+    }
+
+    // The card changes are measured against the saved cards, so they read empty once saved.
+    // An edit made while the Save was in flight keeps the cards Draft.
+    #markCardsSaved(sentCards)
+    {
+        const sentJson = StableJson(sentCards);
+        const unchangedSinceSend = StableJson(this.#deps.snapshotPackCards()) === sentJson;
+        this.#deps.markPackCardsSaved(sentCards);
+        if (unchangedSinceSend)
+        {
+            this.#controller.acceptCurrent(StudioSaveFileNames.Cards);
+        }
+    }
+
+    #outcomeText(outcome)
+    {
+        const text = outcome.message ?? toastText[outcome.result];
+        const heldBack = this.#deps.heldBackCardCount?.() ?? 0;
+        const notesHeldBack = heldBack > 0 && savedResults.includes(outcome.result);
+        return notesHeldBack
+            ? toastText.withHeldBack(text, heldBack)
+            : text;
     }
 
     #showFailed(pill, message)
@@ -344,8 +379,7 @@ class StudioSaveUi
     }
 }
 
-// deps: state, editedCards, removedCoreIds, mergeStudioCards, isLocalServer, isTextEntry,
-// flushDraft, writeDraftNow, storeDraft, refreshDirtyStatus, toast, download and clone.
+// deps: the page state and the callbacks InitSaveUi in studio/studioUis.js passes.
 export function InitStudioSaveUi(deps)
 {
     const controller = CreateStudioSave({

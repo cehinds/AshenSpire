@@ -18,6 +18,9 @@ import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from './withoutWeaknesses.mjs';
 import { profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
 
+// Below the enemy's 10 Block, so the configured Block step absorbs the whole hit.
+const UNDER_BLOCK_HIT = 7;
+
 const rawProtection = JSON.parse(
   readFileSync(new URL('../content/source/mechanics/protection.json', import.meta.url), 'utf8'),
 );
@@ -105,7 +108,7 @@ test('editing protection.weaponPoise order in combatMechanics config changes mit
     },
   };
 
-  const baseline = profileDamageReceipt(combat, combat.player, enemy, 12, hitCarrier, { forecast: true });
+  const baseline = profileDamageReceipt(combat, combat.player, enemy, UNDER_BLOCK_HIT, hitCarrier, { forecast: true });
   assert.ok(baseline.blocked > 0, 'baseline Block absorbs damage');
   assert.equal(baseline.hpLoss, 0);
 
@@ -116,7 +119,7 @@ test('editing protection.weaponPoise order in combatMechanics config changes mit
     },
   }).combatMechanics;
 
-  const noBlock = profileDamageReceipt(combat, combat.player, enemy, 12, hitCarrier, { forecast: true });
+  const noBlock = profileDamageReceipt(combat, combat.player, enemy, UNDER_BLOCK_HIT, hitCarrier, { forecast: true });
   assert.equal(noBlock.blocked, 0);
   assert.equal(noBlock.hpLoss, baseline.blocked);
 });

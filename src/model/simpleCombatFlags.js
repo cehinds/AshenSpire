@@ -1,7 +1,7 @@
 // The Simple Combat switches (docs/design/SIMPLE-COMBAT-PLAN.md): one reader per mechanic that a
 // profile may turn off. A missing module or setting keeps today's rule, so tests without a profile
 // and saved fights play exactly as before.
-import { gameModule } from './gameProfile.js';
+import { RawGameModule } from './profileSubject.js';
 
 const STAGGER_MODULE = 'stagger';
 const STANCES_MODULE = 'stances';
@@ -25,7 +25,7 @@ export const STANCE_RULESET_TRIANGLE = 'triangle';
 
 function settingOf(subject, moduleId, settingId)
 {
-  const settings = gameModule(subject, moduleId);
+  const settings = RawGameModule(subject, moduleId);
   return settings
     ? settings[settingId]
     : undefined;

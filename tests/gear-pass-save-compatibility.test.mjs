@@ -57,7 +57,23 @@ function readSavedProfile(api, profile) {
   return api.resolveGameProfile(api.createSaveManager(storage).peekRunGameProfile(1));
 }
 
-function world(enabled, { api = currentEconomy, profileSnapshot } = {}) {
+const UNPAYABLE_ART = JSON.parse(
+  readFileSync(new URL('./fixtures/mechanics/blacksmith-unpayable-art.json', import.meta.url), 'utf8'),
+);
+
+// The oracle shelf was measured while this art cost mana the Reaver could not pay.
+function withUnpayableArt(content)
+{
+  const cards = content.cards.map(card =>
+  {
+    return card.id === UNPAYABLE_ART.cardId
+      ? { ...card, manaCost: UNPAYABLE_ART.manaCost }
+      : card;
+  });
+  return { ...content, cards };
+}
+
+function world(enabled, { api = currentEconomy, profileSnapshot, unpayableArt = false } = {}) {
   const snapshot = structuredClone(profileSnapshot || api.resolveGameProfile('default'));
   if (!enabled) delete snapshot.modules.gear.typeEffectsVersion;
   // The Blacksmith oracle below was captured with a rack of six; Core's rack size became a [4, 6] range (owner,
@@ -66,7 +82,11 @@ function world(enabled, { api = currentEconomy, profileSnapshot } = {}) {
   const { hash: _hash, ...payload } = snapshot;
   snapshot.hash = 'sha256:' + createHash('sha256').update(canonicalGameJSON(payload)).digest('hex');
   const profile = readSavedProfile(api, snapshot);
-  const registries = api.bindGameProfileRegistries(api.createRegistries(api.applyGameProfileToContent(api.contentBundle, profile)), profile);
+  const profiledContent = api.applyGameProfileToContent(api.contentBundle, profile);
+  const content = unpayableArt
+    ? withUnpayableArt(profiledContent)
+    : profiledContent;
+  const registries = api.bindGameProfileRegistries(api.createRegistries(content), profile);
   const run = api.createRunState({ registries, classId: 'reaver', seed: 511, runId: 'gear-save-compatibility' });
   return { profile, registries, run };
 }
@@ -211,7 +231,8 @@ test('pre-type profiles use eligible boss and Blacksmith ranks without additiona
   assert.deepEqual(plain(offer.options.map(({ kind, id }) => api.itemCombatPower[(kind === 'armor' ? 'armour:reaver.' : 'weapon:') + id].rank)), [2, 0]);
   assert.equal(rng.getCounters().cardRewards, 9);
   assert.equal(totalDraws(rng), 9);
-  const other = world(false, { api, profileSnapshot: capturedDefault }), smithRng = api.createRng(41);
+  const other = world(false, { api, profileSnapshot: capturedDefault, unpayableArt: true });
+  const smithRng = api.createRng(41);
   const smith = api.coreBlacksmithShelves(other.registries, smithRng, other.run);
   assert.deepEqual(plain(smith.armaments), [
     { id: 'ashenClaymore', tier: 3, cost: 320 },
@@ -230,7 +251,8 @@ test('pre-type profiles use eligible boss and Blacksmith ranks without additiona
   assert.ok(currentOffer.options.every(({ kind, id }) => itemCombatPower[(kind === 'armor' ? 'armour:reaver.' : 'weapon:') + id].rank <= 2));
   assert.equal(currentRng.getCounters().cardRewards, 9);
   assert.equal(totalDraws(currentRng), 9);
-  const currentSmith = world(false), currentSmithRng = createRng(41);
+  const currentSmith = world(false, { unpayableArt: true });
+  const currentSmithRng = createRng(41);
   const currentShelves = coreBlacksmithShelves(currentSmith.registries, currentSmithRng, currentSmith.run);
   assert.equal(currentShelves.armaments.length, 6);
   assert.ok(currentShelves.armaments.every(row => itemCombatPower[`weapon:${row.id}`].rank <= 1));

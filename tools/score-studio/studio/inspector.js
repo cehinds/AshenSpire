@@ -36,6 +36,7 @@ import {
 import { RenderScoreParts } from './scoreBreakdown.js';
 import { SelectedCardDef } from './cardEdit.js';
 import { StudioText } from '../studioText.js';
+import { RenderUpgradeRows } from './upgradeRows.js';
 
 // Tags kept off the Active Features list: bookkeeping the inspector edits elsewhere.
 const HIDDEN_TAG_PREFIXES = Object.freeze([
@@ -605,6 +606,7 @@ export function RenderInspector()
     renderBasicsFields(def);
     renderOverrideFields(def);
     renderFeatureList(def, sc);
+    RenderUpgradeRows(def);
     RenderCostChips(def, sc);
     RenderScoreParts(def, sc);
 }

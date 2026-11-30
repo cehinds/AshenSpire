@@ -18,15 +18,16 @@ const changesFor = (cardId, playsEver = 0) => {
 };
 const row = (changes, label) => changes.find(c => c.label === label);
 
-test('Flick -> Momentum keeps its 3 damage and adds the growth, with no "→ 0" row', () => {
+// Owner ruling 2026-11-28: Flick and Brace store the 1 they play.
+test('Flick -> Momentum keeps its 1 damage and adds the growth, with no "→ 0" row', () => {
   const changes = changesFor('core.flick');
-  assert.deepEqual(row(changes, 'DAMAGE'), { label: 'DAMAGE', before: '3', after: '3 (+1 per play)' });
+  assert.deepEqual(row(changes, 'DAMAGE'), { label: 'DAMAGE', before: '1', after: '1 (+1 per play)' });
   assert.equal(changes.some(c => c.after === '0'), false);
 });
 
-test('Brace -> Momentum keeps its 2 guard and adds the growth, with no "→ 0" row', () => {
+test('Brace -> Momentum keeps its 1 guard and adds the growth, with no "→ 0" row', () => {
   const changes = changesFor('core.brace');
-  assert.deepEqual(row(changes, 'BLOCK'), { label: 'BLOCK', before: '2', after: '2 (+1 per play)' });
+  assert.deepEqual(row(changes, 'BLOCK'), { label: 'BLOCK', before: '1', after: '1 (+1 per play)' });
   assert.equal(changes.some(c => c.after === '0'), false);
 });
 
