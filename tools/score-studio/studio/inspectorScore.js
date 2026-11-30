@@ -401,13 +401,13 @@ function trendTitle(
 }
 
 // Arrow after CP: green and down when CP is below the in-game card, red and up when above.
-function cpTrendHtml(sc, before)
+function cpTrendHtml(scored, before)
 {
-    if (!Number.isFinite(before?.cp) || before.cp === sc.cp)
+    if (!Number.isFinite(before?.cp) || before.cp === scored.cp)
     {
         return `<span class="${CP_TREND_CLASS}" ${ARIA_HIDDEN_ATTRIBUTE}></span>`;
     }
-    const down = sc.cp < before.cp;
+    const down = scored.cp < before.cp;
     const wordsKey = down
         ? ScoreText.cpDown
         : ScoreText.cpUp;
@@ -419,8 +419,8 @@ function cpTrendHtml(sc, before)
         ? ScoreText.arrowDown
         : ScoreText.arrowUp;
     const arrow = EscapeHtml(StudioText(arrowKey));
-    const trendClass = `${CP_TREND_CLASS} ${trendClassName}`;
-    const attributes = `class="${trendClass}" title="${words}" aria-label="${words}"`;
+    const cpTrendClass = `${CP_TREND_CLASS} ${trendClassName}`;
+    const attributes = `class="${cpTrendClass}" title="${words}" aria-label="${words}"`;
     return `<span ${attributes}>${arrow}</span>`;
 }
 
@@ -432,7 +432,7 @@ function rarityIndex(rarity)
 // The rank's title: its move against the in-game card, else its shift against the repo baseline.
 function rankTitleAttribute(
     def,
-    sc,
+    scored,
     before,
 )
 {
@@ -441,7 +441,7 @@ function rankTitleAttribute(
         : '';
     const trend = trendTitle(
         thenLabel,
-        sc.rank,
+        scored.rank,
         before?.rank,
     );
     if (trend)
@@ -449,7 +449,7 @@ function rankTitleAttribute(
         return trend;
     }
     const baseRank = state.baselineRanks[def.id];
-    if (baseRank === undefined || baseRank === sc.rank)
+    if (baseRank === undefined || baseRank === scored.rank)
     {
         return '';
     }
@@ -459,25 +459,26 @@ function rankTitleAttribute(
 
 function rankSummaryHtml(
     def,
-    sc,
+    scored,
     before,
 )
 {
-    const trend = trendClass(sc.rank, before?.rank);
+    const trend = trendClass(scored.rank, before?.rank);
     const title = rankTitleAttribute(
         def,
-        sc,
+        scored,
         before,
     );
     return `<span class="${SummaryClass.rank}${trend}"${title}>${
-        EscapeHtml(RankName(sc.rank))
+        EscapeHtml(RankName(scored.rank))
     }</span>`;
 }
 
-function raritySummaryHtml(sc, before)
+function raritySummaryHtml(scored, before)
 {
-    const rarity = String(sc.rarity || '').replace(FIRST_LETTER, letter => letter.toUpperCase());
-    const rarityNow = rarityIndex(sc.rarity);
+    const rarityName = String(scored.rarity || '');
+    const rarity = rarityName.replace(FIRST_LETTER, letter => letter.toUpperCase());
+    const rarityNow = rarityIndex(scored.rarity);
     const rarityThen = before
         ? rarityIndex(before.rarity)
         : -1;
@@ -492,12 +493,18 @@ function raritySummaryHtml(sc, before)
             rarityThen,
         )
         : '';
-    const overridden = sc.overridden
+    const overridden = scored.overridden
         ? StudioText(ScoreText.overridden)
         : '';
     return `<span class="${SummaryClass.rarity}${trend}"${title}>${
         EscapeHtml(rarity)
     }${overridden}</span>`;
+}
+
+function cpSummaryHtml(scored, before)
+{
+    const cpText = EscapeHtml(StudioText(ScoreText.cp, { cp: scored.cp }));
+    return `<span class="${SummaryClass.cp}">${cpText}</span>${cpTrendHtml(scored, before)}`;
 }
 
 export function RoundedScore(value)
@@ -595,9 +602,9 @@ export function ChipHtml(chip)
 }
 
 // Score chips beside the SP, MP and HP cost inputs in Card Basics.
-export function RenderCostChips(def, sc)
+export function RenderCostChips(def, scored)
 {
-    const parts = sc.parts || {};
+    const parts = scored.parts || {};
     for (const row of costScoreRows(def))
     {
         const chipElement = document.getElementById(row.id);
@@ -638,33 +645,32 @@ export function InGameScore(def)
 
 // The card banner, right of the name: rank, rarity, then CP; spans only, it sits inside a button.
 // Each value is compared with the in-game card: higher reads red, lower reads green.
-export function RenderScoreSummary(def, sc)
+export function RenderScoreSummary(def, scored)
 {
     const before = InGameScore(def);
     document.getElementById(SCORE_SUMMARY_ID).innerHTML = rankSummaryHtml(
         def,
-        sc,
+        scored,
         before,
     )
-        + raritySummaryHtml(sc, before)
-        + `<span class="${SummaryClass.cp}">${EscapeHtml(StudioText(ScoreText.cp, { cp: sc.cp }))}`
-        + `</span>${cpTrendHtml(sc, before)}`;
+        + raritySummaryHtml(scored, before)
+        + cpSummaryHtml(scored, before);
 }
 
 // Live rescore while a number is typed: chips, summary and breakdown update in place.
 // The feature list is never rebuilt, so focus and a held spinner survive.
 export function RefreshInspectorScoreInPlace(def)
 {
-    const sc = ScoreCardEntry(def);
+    const scored = ScoreCardEntry(def);
     SetRankBadge(
         document.getElementById(INSPECTOR_PREVIEW_ID),
         def,
-        sc,
+        scored,
     );
-    RenderScoreSummary(def, sc);
-    RenderScoreParts(def, sc);
-    RenderCostChips(def, sc);
-    const chips = FeatureScoreChips(FeatureScoreRows(def, sc.face), sc.parts || {});
+    RenderScoreSummary(def, scored);
+    RenderScoreParts(def, scored);
+    RenderCostChips(def, scored);
+    const chips = FeatureScoreChips(FeatureScoreRows(def, scored.face), scored.parts || {});
     const rowElements = [...document.querySelectorAll(FEATURE_ROW_SELECTOR)];
     rowElements.forEach((rowElement, index) =>
     {
