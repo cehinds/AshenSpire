@@ -1,8 +1,109 @@
 {
-  "$note": "Cases for tests/feature-runner.test.mjs: families whose rules alone must rebuild their statuses, the seeded fights that must play the same, and JSON-only rule edits that must change the game.",
-  "parityFamilies": [
-    "damageOverTime"
-  ],
+  "$note": "Cases for tests/feature-runner.test.mjs: families still on legacy code that must rebuild from rules and play the same (parityFamilies), the engine fields each status of a family on the runner must get (runnerFamilies), and JSON-only rule edits that must change the game.",
+  "parityFamilies": [],
+  "runnerFamilies": {
+    "damageOverTime": {
+      "burn": {
+        "decay": "perTurnEnd",
+        "fluxPerTurn": 1,
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "loseHp",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "burn",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "venom": {
+        "decay": "perTurnEnd",
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "loseHp",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "venom",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "crimsonBlight": {
+        "decay": {
+          "duration": 3
+        },
+        "fluxPerTurn": 1,
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "loseHp",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "crimsonBlight",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "necroticBlight": {
+        "decay": "none",
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "loseHp",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "necroticBlight",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "regen": {
+        "decay": "none",
+        "hooks": [
+          {
+            "on": "ownerTurnStart",
+            "do": [
+              {
+                "op": "heal",
+                "target": "owner",
+                "amount": {
+                  "f": "stacks",
+                  "status": "regen",
+                  "of": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
   "fight": {
     "enemyId": "wanderingSoldier",
     "seeds": [

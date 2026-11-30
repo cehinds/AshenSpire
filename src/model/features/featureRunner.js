@@ -200,3 +200,21 @@ export function RunnerPart(
         ...CompileRuleFields(feature, catalog),
     };
 }
+
+// Every part of `feature` as play sees it, with the runner part compiled.
+export function RunnerParts(feature, catalog)
+{
+    const entries = Object.entries(feature.parts ?? {});
+    return Object.fromEntries(entries.map(([name, part]) =>
+    {
+        return [
+            name,
+            RunnerPart(
+                feature,
+                name,
+                part,
+                catalog,
+            ),
+        ];
+    }));
+}
