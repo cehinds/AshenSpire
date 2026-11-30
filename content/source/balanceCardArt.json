@@ -1,0 +1,32 @@
+{
+  "$note": "Card art layers. layers names each layer a card face can show, the kind of art it takes and whether it can be hidden. tagArt gives a card tag its own art per layer, one asset id for each tag; a card that carries the tag uses it unless the card sets its own. The first matching tag in the card's tag order wins.",
+  "layers": {
+    "background": {
+      "assetKind": "background",
+      "canHide": false
+    },
+    "backEffect": {
+      "assetKind": "effect",
+      "canHide": true
+    },
+    "object": {
+      "assetKind": "object",
+      "canHide": true
+    },
+    "secondaryObject": {
+      "assetKind": "object",
+      "canHide": true
+    },
+    "foreground": {
+      "assetKind": "effect",
+      "canHide": true
+    }
+  },
+  "tagArt": {
+    "background": {},
+    "backEffect": {},
+    "object": {},
+    "secondaryObject": {},
+    "foreground": {}
+  }
+}
