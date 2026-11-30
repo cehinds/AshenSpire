@@ -57,6 +57,8 @@ Main — earlier stable · [Play Main](https://cehinds.github.io/AshenSpire/main
 · [Installation guide](desktop/windows/README.md).
 The chooser identifies the selected game build; its installer can be newer than the hosted Test badge.
 
+**Score Studio** (card and balance editor): [Use online (dev)](https://cehinds.github.io/AshenSpire/dev/score-studio/) · [Windows installer (dev)](https://github.com/cehinds/AshenSpire/releases/download/studio-dev/ScoreStudio-Setup.exe) · [Installer build](https://github.com/cehinds/AshenSpire/releases/tag/studio-dev)
+
 **Feature branches:** every `feature/*`, `fix/*` or `chore/*` branch with an open pull request into `dev`, named with ASCII letters, digits, `.`, `_`, `-` and `/` only, has a build at `https://cehinds.github.io/AshenSpire/branches/<branch>/latest/`, which plays in a sandbox and does not keep progress (open ones are listed on [All builds](https://cehinds.github.io/AshenSpire/)); the pull request links it.
 
 [All builds](https://cehinds.github.io/AshenSpire/) · [ZIP artifacts](https://github.com/cehinds/AshenSpire/actions/workflows/dev-preview.yml) · [Changelog](CHANGELOG.md).
