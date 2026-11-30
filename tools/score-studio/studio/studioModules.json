@@ -70,6 +70,19 @@
       "$note": "The Generate cards dialog: pool priorities, preview, and cards fitted to exact CP. Wire() adds its listeners; nameSetsUi wires it where Generate cards was wired."
     },
     {
+      "id": "costRulesSync",
+      "path": "./costRulesSync.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Keeps the Weights draft's cost switches (enabled, per) equal to Game rules › Costs. Wire() listens for the Game content editor saving the scoring file."
+    },
+    {
+      "id": "scoringFileEvent",
+      "path": "./scoringFileEvent.js",
+      "enabled": true,
+      "$note": "The scoring file's path and the name of the event the Game content editor raises when it saves it."
+    },
+    {
       "id": "draft",
       "path": "./draft.js",
       "enabled": true,

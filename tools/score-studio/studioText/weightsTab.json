@@ -6,6 +6,11 @@
     "groupLabel": "Weight category",
     "intro": "Each card's score adds up these parts. Score minus the rarity discount is its CP, and CP sets its rank."
   },
+  "turnedOff": {
+    "$note": "The line under the weight cards naming costs that Game rules › Costs has turned off.",
+    "text": "Turned off in Game rules › Costs: {names}.",
+    "link": "Open Costs"
+  },
   "groups": {
     "$note": "The weight groups' names: the category filter's fixed choices (all, naming) and the starting categories' names.",
     "all": "All Groups",
@@ -193,6 +198,7 @@
     "surchargeLabel": "surcharge",
     "surchargeAria": "{label} surcharge enabled",
     "perAria": "{label} per",
+    "costPerTitle": "Set in Game rules › Costs.",
     "pointsAria": "{label} points",
     "reset": "Reset to {value}",
     "resetPer": "Reset to {value} per {per}",

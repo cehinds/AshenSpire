@@ -20,6 +20,10 @@ import { LatestLoad } from './latestLoad.js';
 import { ShipPanel } from './shipPanel.js';
 import { WhereUsedPanel } from './whereUsedPanel.js';
 import { WordingSection } from './wordingSection.js';
+import {
+    SCORING_FILE_PATH,
+    SCORING_FILE_SAVED_EVENT,
+} from '../studio/scoringFileEvent.js';
 
 const OPENED_FLAG = 'contentEditorOpened';
 const LISTBOX_ROLE = 'listbox';
@@ -34,6 +38,7 @@ const SECTION_KINDS = {
 };
 
 let openEditor = null;
+let openingEditor = null;
 
 function loadStylesheet(href)
 {
@@ -382,9 +387,22 @@ class ContentEditor
             this.text.nothingToSave,
             saved,
         ));
+        this.AnnounceScoringSave(saved);
         this.ScheduleReload();
         this.shipPanel.Refresh();
         await this.panes.whereUsed.Refresh();
+    }
+
+    // The Weights draft learns the saved cost switches without a reload.
+    AnnounceScoringSave(saved)
+    {
+        if (!saved.includes(SCORING_FILE_PATH))
+        {
+            return;
+        }
+        document.dispatchEvent(new CustomEvent(SCORING_FILE_SAVED_EVENT, {
+            detail: this.store.Root(SCORING_FILE_PATH),
+        }));
     }
 
     Revert()
@@ -435,6 +453,12 @@ export async function OpenContentEditor(panel)
         return;
     }
     panel.dataset[OPENED_FLAG] = String(true);
+    openingEditor = openEditorFor(panel);
+    await openingEditor;
+}
+
+async function openEditorFor(panel)
+{
     try
     {
         const config = await LoadContentConfig();
@@ -456,6 +480,14 @@ export async function OpenContentEditor(panel)
         delete panel.dataset[OPENED_FLAG];
         showOpenError(panel, error);
     }
+}
+
+/** Opens the Game content tab's editor if needed, then shows one section. */
+export async function ShowContentSection(panel, sectionId)
+{
+    await OpenContentEditor(panel);
+    await openingEditor;
+    await openEditor?.ShowSection(sectionId);
 }
 
 /** Saves the Game content editor when its panel is showing; false leaves the key to the caller. */

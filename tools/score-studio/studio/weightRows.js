@@ -64,6 +64,8 @@ const STATUS_LABELS = Object.freeze({
     ward: 'weightsTab.rowLabels.ward',
 });
 const GROUP_TITLE_TEXT = 'weightsTab.groups';
+// What a cost row's per reads when Game rules sets none.
+const FIXED_COST_PER = 1;
 // Score categories (ScoreCard's scoring.categories): Martial, Magic and each Card Type.
 export const CATEGORY_KEYS = Object.freeze([
     ...SCHOOL_CATEGORIES,
@@ -148,6 +150,7 @@ function formRow(
     return {
         id: key,
         label,
+        enabled: entry.enabled !== false,
         val: entry.weight,
         base: state.repoScoring[section]?.[key]?.weight,
         step: StepFor(entry.multiplier === true),
@@ -167,6 +170,7 @@ function costRows()
             entry,
             key.toUpperCase(),
         ),
+        perFixed: entry.per ?? FIXED_COST_PER,
         mult: weightFormSwitch(
             WeightGroup.costs,
             key,
@@ -412,12 +416,15 @@ function categoryRows(repo)
     return CATEGORY_KEYS.map((key) => categoryRow(repo, key));
 }
 
+// A row switched off in Game rules leaves the list; the group names it so the tab can say why.
 function weightGroup(key, entries)
 {
+    const isOn = (entry) => entry.enabled !== false;
     return {
         key,
         title: StudioText(`${GROUP_TITLE_TEXT}.${key}`),
-        entries,
+        entries: entries.filter(isOn),
+        turnedOff: entries.filter((entry) => !isOn(entry)).map((entry) => entry.label),
     };
 }
 

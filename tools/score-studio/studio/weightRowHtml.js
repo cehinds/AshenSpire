@@ -24,6 +24,7 @@ const SentencePart = Object.freeze({
     after: 'after',
 });
 const STUB_PER = 1;
+const COST_PER_TITLE_TEXT = 'weightsTab.rowControls.costPerTitle';
 const CHECKED_ATTRIBUTE = 'checked';
 const SELECTED_ATTRIBUTE = 'selected';
 const ROW_CLASS = 'weight-row';
@@ -80,8 +81,12 @@ function surchargeControlHtml(entry)
 function perStubHtml(entry)
 {
     const label = controlHtml(ControlText.perAria, { label: entry.label });
-    return `<label class="weight-per-label weight-per-stub"><input type="number" disabled `
-        + `tabindex="-1" value="${STUB_PER}" aria-label="${label}" /></label>`;
+    const value = EscapeHtml(entry.perFixed ?? STUB_PER);
+    const title = entry.perFixed === undefined
+        ? ''
+        : `title="${controlHtml(COST_PER_TITLE_TEXT)}"`;
+    return `<label class="weight-per-label weight-per-stub" ${title}><input type="number" disabled `
+        + `tabindex="-1" value="${value}" aria-label="${label}" /></label>`;
 }
 
 function perOptionHtml(option, selected)
