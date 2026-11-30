@@ -15793,7 +15793,9 @@
         "a missing element is a broken check in either group": true,
         "count rejects non-numeric bounds": true,
         "sceneUrl: query targets index.html, a path is served as is": true,
-        "a spec includes shared JSON files and joins a sentence-list request": true
+        "a spec includes shared JSON files and joins a sentence-list request": true,
+        "a spec include cycle is refused and names the cycle": true,
+        "a spec include outside the repository is refused": true
       }
     },
     "tests/quest-dialogue.test.mjs": {

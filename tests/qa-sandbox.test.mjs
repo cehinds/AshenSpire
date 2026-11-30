@@ -138,3 +138,37 @@ test('a spec includes shared JSON files and joins a sentence-list request', asyn
   assert.equal(firstScene.actions[0].click, '#menu-view');
   assert.ok(firstScene.success.some((check) => check.kind === 'consoleErrors'));
 });
+
+test('a spec include cycle is refused and names the cycle', async () =>
+{
+  const { LoadAcceptanceSpec } = await import('../tools/lib/acceptanceSpecIncludes.mjs');
+  const specUrl = new URL('./fixtures/acceptance-include-cycle/spec.json', import.meta.url);
+  const specPath = fileURLToPath(specUrl);
+  const cyclePattern = /include cycle: .*cycle-a\.json -> .*cycle-a\.json/;
+  assert.throws(() => LoadAcceptanceSpec(specPath), cyclePattern);
+});
+
+test('a spec include outside the repository is refused', async () =>
+{
+  const { LoadAcceptanceSpec } = await import('../tools/lib/acceptanceSpecIncludes.mjs');
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const folder = mkdtempSync(join(tmpdir(), 'qa-include-'));
+  const specPath = join(folder, 'spec.json');
+  const outsideSpec = {
+    request: 'outside',
+    scenes: {
+      $include: 'inner.json',
+    },
+  };
+  writeFileSync(specPath, JSON.stringify(outsideSpec));
+  try
+  {
+    assert.throws(() => LoadAcceptanceSpec(specPath), /include outside the repository/);
+  }
+  finally
+  {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
