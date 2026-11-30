@@ -3,6 +3,15 @@
 import { configuredStance, StanceTag } from './profileStance.js';
 import { TriangleDisplay, TriangleRules, TriangleTagDisplay } from './stanceTriangle.js';
 
+// The read family each knowledge clue label names (enemyIntentKnowledge HIDDEN_INTENT_LABELS).
+const CLUE_READ_FAMILIES = Object.freeze(
+  {
+    'Attack?': 'attacking',
+    'Magic?': 'casting',
+    'Preparing?': 'preparing',
+  },
+);
+
 function lookOf(subject, stance, tag)
 {
   const display = TriangleDisplay(subject, stance);
@@ -41,4 +50,49 @@ export function HeldStanceLook(subject, row)
     return null;
   }
   return lookOf(subject, row.maneuver, row.tag);
+}
+
+/**
+ * How a partial read family (attacking, defending, casting, preparing) shows under the triangle
+ * (triangle.reads), or null when the family is not mapped, so the old word stays.
+ */
+export function ReadFamilyLook(subject, family)
+{
+  const stance = TriangleRules(subject)?.reads?.[family];
+  if (!stance)
+  {
+    return null;
+  }
+  return lookOf(subject, stance, null);
+}
+
+/** The read family a knowledge clue label names, else null. */
+export function ClueReadFamily(label)
+{
+  return CLUE_READ_FAMILIES[label] ?? null;
+}
+
+/** How a knowledge clue label shows under the triangle (through triangle.reads), else null. */
+export function ClueReadLook(subject, label)
+{
+  const family = ClueReadFamily(label);
+  if (!family)
+  {
+    return null;
+  }
+  return ReadFamilyLook(subject, family);
+}
+
+/**
+ * How a prediction category shows under the triangle (triangle.predictionStances: its stance
+ * and optional tag), or null when the category is not mapped.
+ */
+export function PredictionLook(subject, category)
+{
+  const row = TriangleRules(subject)?.predictionStances?.[category];
+  if (!row?.stance)
+  {
+    return null;
+  }
+  return lookOf(subject, row.stance, row.tag);
 }

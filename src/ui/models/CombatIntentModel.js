@@ -1,9 +1,11 @@
 import { combatIntentStance } from '../../model/combatIntentVisibility.js';
+import { ClueReadFamily } from '../../model/stanceLook.js';
 import { intentBadge } from '../uiContent.js';
 import { t } from '../strings.js';
 import {
   ChargingStanceLook,
   IntentStanceLook,
+  PartialReadLook,
   PromotedStanceLook,
 } from './IntentStanceLookModel.js';
 
@@ -19,9 +21,10 @@ export function combatIntentPresentation(intent = {}, subject = null) {
     }
     const attacking = intent.label === 'Attack?';
     const magic = intent.label === 'Magic?';
-    return { visibility: 'partial', title: partialTitle(attacking ? 'attacking' : 'preparing'),
+    const clue = { visibility: 'partial', title: partialTitle(attacking ? 'attacking' : 'preparing'),
       stance: attacking ? 'attacking' : 'preparing', parts: [{ icon: attacking ? 'attack' : magic ? 'cast' : 'prepare', value: null }],
       damageClass: attacking ? 'physical' : magic ? 'magic' : null };
+    return PartialReadLook(clue, ClueReadFamily(intent.label), subject);
   }
   // A promoted follow-up (IntentFollowUpModel.PromoteFollowUp) is the next move shown in the head slot before its
   // own event: its icon only if the observer's read of it passed (no value, no stance beyond the icon's), else "?".
@@ -42,9 +45,10 @@ export function combatIntentPresentation(intent = {}, subject = null) {
   if (partial) {
     const family = ['attacking', 'smashing', 'sweeping', 'ranged'].includes(stance) ? 'attacking'
       : ['defending', 'countering'].includes(stance) ? 'defending' : 'preparing';
-    return { visibility: 'partial', title: partialTitle(family), stance: family,
+    const read = { visibility: 'partial', title: partialTitle(family), stance: family,
       parts: [{ icon: family === 'attacking' ? 'attack' : family === 'defending' ? 'defend' : 'prepare', value: null }],
       damageClass: damageClassOf(intent, family) };
+    return PartialReadLook(read, family, subject);
   }
   // Interrupted turns retain their status in the tooltip; their badge simply
   // reports that the enemy is preparing, rather than claiming an attack.

@@ -1,6 +1,7 @@
 // A known enemy intent under the stance triangle: its word is the triangle stance's, a head
 // naming no stance (cast, buff, prepare) wears its mark, and a tag with a look adds its own.
-import { HeldStanceLook, StanceLook } from '../../model/stanceLook.js';
+import { HeldStanceLook, ReadFamilyLook, StanceLook } from '../../model/stanceLook.js';
+import { t } from '../strings.js';
 
 // The intent marks that name no stance, so the triangle stance's mark replaces them.
 const STANCELESS_ICONS = Object.freeze(
@@ -55,6 +56,17 @@ function withTag(parts, look)
   ];
 }
 
+// Every part wearing the stance's mark; a look with no mark keeps each part's own.
+function withIcon(parts, icon)
+{
+  return parts.map(part => (
+    {
+      ...part,
+      icon: icon ?? part.icon,
+    }
+  ));
+}
+
 // The fields every triangle-aware intent carries beside its parts.
 function lookFields(look)
 {
@@ -107,12 +119,7 @@ export function PromotedStanceLook(presentation, intent, subject)
   {
     return presentation;
   }
-  const parts = presentation.parts.map(part => (
-    {
-      ...part,
-      icon: look.icon ?? part.icon,
-    }
-  ));
+  const parts = withIcon(presentation.parts, look.icon);
   return {
     ...presentation,
     title: look.label,
@@ -143,5 +150,25 @@ export function ChargingStanceLook(presentation, intent, subject)
     ...presentation,
     parts: withTag(parts, look),
     ...lookFields(look),
+  };
+}
+
+/**
+ * A hidden or partial read as the triangle shows it: a family that triangle.reads maps shows that
+ * stance's word and mark. An unmapped family, or one off the triangle, is unchanged.
+ */
+export function PartialReadLook(presentation, family, subject)
+{
+  const look = ReadFamilyLook(subject, family);
+  if (!look?.label)
+  {
+    return presentation;
+  }
+  const parts = withIcon(presentation.parts, look.icon);
+  return {
+    ...presentation,
+    title: t('combat.intent.partial', { stance: look.label }),
+    parts,
+    triangleStance: look.stance,
   };
 }
