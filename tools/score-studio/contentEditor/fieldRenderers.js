@@ -31,6 +31,17 @@ const RENDERER_TYPES = {
     choiceLines: ChoiceLinesRenderer,
 };
 const keepControl = (control) => control;
+const FORM_CONTROLS = 'input, select, textarea, button';
+
+// A `readOnly` field shows its value but takes no edit: the control and all its parts are off.
+function lockControl(control)
+{
+    control.disabled = true;
+    control.querySelectorAll(FORM_CONTROLS).forEach((part) =>
+    {
+        part.disabled = true;
+    });
+}
 
 // The line under a field that lists its problems; hidden while there are none.
 function problemLine(kit)
@@ -68,6 +79,10 @@ export function RenderField(
 {
     const control = registry[field.type].Control(field, value, context);
     control.setAttribute(ARIA_LABEL, field.label);
+    if (field.readOnly)
+    {
+        lockControl(control);
+    }
     const label = El('label', {
         className: ui.classes.label,
         text: field.label,

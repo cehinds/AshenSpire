@@ -33,6 +33,7 @@
     "content/source/",
     "content/config/",
     "games/ashenspire/",
+    "tools/score-studio/studio/config/",
     "tools/score-studio/studioText/"
   ],
   "editableFiles": [
