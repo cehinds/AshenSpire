@@ -1,0 +1,266 @@
+{
+  "suite.default": [
+    {
+      "path": "criteria",
+      "label": "Criteria",
+      "type": "json",
+      "hint": "This checker has no field set yet; edit its criteria as JSON."
+    }
+  ],
+  "suite.cardLimitsRespected": [],
+  "suite.toolsIndexed": [],
+  "suite.contentFilesValid": [
+    {
+      "path": "criteria.parseConfigs",
+      "label": "Must parse",
+      "type": "list",
+      "itemType": "text",
+      "suggest": {
+        "entry": "configs"
+      },
+      "hint": "Configs whose files must parse as JSON."
+    },
+    {
+      "path": "criteria.noteConfigs",
+      "label": "Need notes",
+      "type": "list",
+      "itemType": "text",
+      "suggest": {
+        "entry": "configs"
+      },
+      "hint": "Configs whose top-level numbers each need a note."
+    },
+    {
+      "path": "criteria.noteKey",
+      "label": "Note key",
+      "type": "text"
+    }
+  ],
+  "suite.enemiesMatchJson": [
+    {
+      "path": "criteria.classId",
+      "label": "Class",
+      "type": "text"
+    },
+    {
+      "path": "criteria.seed",
+      "label": "Seed",
+      "type": "number"
+    },
+    {
+      "path": "criteria.fields",
+      "label": "Compared",
+      "type": "list",
+      "itemType": "text",
+      "hint": "Enemy fields compared with the sheet."
+    }
+  ],
+  "suite.statusesMatchJson": [
+    {
+      "path": "criteria.classId",
+      "label": "Class",
+      "type": "text"
+    },
+    {
+      "path": "criteria.seed",
+      "label": "Seed",
+      "type": "number"
+    },
+    {
+      "path": "criteria.stackLimit",
+      "label": "Stack limit",
+      "type": "number",
+      "hint": "Most stacks applied before a status must burst."
+    },
+    {
+      "path": "criteria.featureSourceDir",
+      "label": "Feature folder",
+      "type": "text"
+    },
+    {
+      "path": "criteria.holders",
+      "label": "Holders",
+      "type": "objects",
+      "fields": [
+        {
+          "path": "enemyId",
+          "label": "Enemy",
+          "type": "text"
+        },
+        {
+          "path": "act",
+          "label": "Act",
+          "type": "number"
+        },
+        {
+          "path": "floor",
+          "label": "Floor",
+          "type": "number"
+        }
+      ]
+    }
+  ],
+  "suite.settingsDefaultsMatchJson": [
+    {
+      "path": "criteria.settings",
+      "label": "Settings",
+      "type": "map",
+      "valueType": "json",
+      "hint": "Setting key to the config, path and asText of its default."
+    }
+  ],
+  "suite.textKeysResolve": [
+    {
+      "path": "criteria.folders",
+      "label": "Folders",
+      "type": "list",
+      "itemType": "text"
+    },
+    {
+      "path": "criteria.extensions",
+      "label": "File kinds",
+      "type": "list",
+      "itemType": "text"
+    },
+    {
+      "path": "criteria.lookups",
+      "label": "Lookups",
+      "type": "list",
+      "itemType": "text",
+      "hint": "Function names that look up a text key."
+    }
+  ],
+  "suite.cardsMatchJson": [
+    {
+      "path": "criteria.fields",
+      "label": "Compared",
+      "type": "list",
+      "itemType": "text",
+      "hint": "Card fields compared with cards.json."
+    }
+  ],
+  "suite.startingDecksMatchJson": [
+    {
+      "path": "criteria.seed",
+      "label": "Seed",
+      "type": "number"
+    }
+  ],
+  "suite.rewardsRespectPools": [
+    {
+      "path": "criteria.profile",
+      "label": "Profile",
+      "type": "text"
+    },
+    {
+      "path": "criteria.seeds",
+      "label": "Seeds",
+      "type": "number",
+      "hint": "How many seeds each class rolls."
+    },
+    {
+      "path": "criteria.pools",
+      "label": "Fight pools",
+      "type": "list",
+      "itemType": "text"
+    },
+    {
+      "path": "criteria.shopId",
+      "label": "Shop",
+      "type": "text"
+    },
+    {
+      "path": "criteria.classes",
+      "label": "Classes",
+      "type": "list",
+      "itemType": "text",
+      "hint": "Leave empty for every class.",
+      "omitEmpty": true
+    }
+  ],
+  "suite.mapsRespectRoutes": [
+    {
+      "path": "criteria.profile",
+      "label": "Profile",
+      "type": "text"
+    },
+    {
+      "path": "criteria.tiers",
+      "label": "Tiers",
+      "type": "list",
+      "itemType": "number"
+    },
+    {
+      "path": "criteria.seeds",
+      "label": "Seeds",
+      "type": "number",
+      "hint": "Maps drawn per tier."
+    },
+    {
+      "path": "criteria.tolerance",
+      "label": "Tolerance",
+      "type": "number",
+      "hint": "How far room odds may drift from typeWeights."
+    }
+  ],
+  "suite.generatedFilesCurrent": [
+    {
+      "path": "criteria.detailLines",
+      "label": "Detail lines",
+      "type": "number",
+      "hint": "Output lines shown for a failing generator."
+    },
+    {
+      "path": "criteria.commands",
+      "label": "Generators",
+      "type": "objects",
+      "fields": [
+        {
+          "path": "name",
+          "label": "Name",
+          "type": "text"
+        },
+        {
+          "path": "argv",
+          "label": "Command",
+          "type": "list",
+          "itemType": "text"
+        }
+      ]
+    }
+  ],
+  "suite.fightsFinish": [
+    {
+      "path": "criteria.seeds",
+      "label": "Seeds",
+      "type": "list",
+      "itemType": "number"
+    },
+    {
+      "path": "criteria.turnLimit",
+      "label": "Turn limit",
+      "type": "number"
+    },
+    {
+      "path": "criteria.actionLimit",
+      "label": "Action limit",
+      "type": "number"
+    },
+    {
+      "path": "criteria.classes",
+      "label": "Classes",
+      "type": "list",
+      "itemType": "text",
+      "hint": "Leave empty for every class.",
+      "omitEmpty": true
+    },
+    {
+      "path": "criteria.enemies",
+      "label": "Enemies",
+      "type": "list",
+      "itemType": "text",
+      "hint": "Leave empty for every enemy.",
+      "omitEmpty": true
+    }
+  ]
+}

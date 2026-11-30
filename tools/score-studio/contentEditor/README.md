@@ -3,6 +3,9 @@
 Score Studio's Game content tab. Sections and fields live in `contentEditor.json`.
 Words, class names and sizes live in `contentEditorUi.json`.
 Adding a section or a field is a config edit; no code change is needed.
+A long section or field set sits in its own file under `sections/` or `fieldSets/`.
+The config names it with `{ "$include": "sections/name.json" }`; keys written beside it win.
+An included list is spliced into the list that holds it (`jsonIncludes.js`).
 
 ## Form kit (`formKit/`)
 
@@ -34,7 +37,10 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `options`: a fixed list (unchanged behaviour), or `from`: a source.
   - With `from`, a stored value missing from the list still shows, marked red.
   - With `from` and `omitEmpty` or `allowEmpty`, a blank choice removes the key.
-  - `optionLabels`: a dot path in the entry to a `{ value: name }` map; each option shows its name.
+  - `optionWords`: an object of stored value to the word the dropdown shows for it.
+- `choiceLines` (`formKit/choiceLines.js`): one dense select line per item of an object field.
+  - `valueKey`: the item key the select writes; `labelKey`, `hintKey`: the item's label and hover.
+  - `from`: the choices (a source); `optionWords`: dot path in the entry to their words.
 - `numberOrToken`: a number, or a token picked from `tokens`.
   - Anything else turns red and is not written.
   - A stored token missing from the list turns red.
@@ -56,10 +62,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 ### Field options
 
 - `alsoWrites`: dot paths that get the same value whenever this top-level field is edited.
-- `chargedCost: { file }`: the field edits the card field the game charges, named in that rules file.
-  - Its path, label and `alsoWrites` come from the rules (`chargedCostField.js`).
-  - Every other cost field gets the same value, so the fields never disagree.
-  - The Card costs section edits those rules (`content/source/balanceCardCharge.json`).
+  - The card `staminaCost` field lists `cost`, so the form edits one cost and both keys match.
 
 ### Section options
 
@@ -70,9 +73,8 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - A folder section honours it too: each file is an entry with neither.
 - An `entries` group with `each` may also name:
   - `skipKeys`: keys of the object that are not entries (a block's own `$note`).
-  - `keyPrefix`: text put before each item's key, so two groups with the same keys stay apart.
-  - `fieldSetBy: { key, prefix, fallback }`: each item adds `fieldSets[prefix + item[key]]`
-    after the section's fields, else `fieldSets[fallback]` (a suite's checker criteria).
+  - `fieldSetBy: { key, prefix, fallback }`: each item adds `fieldSets[prefix + item[key]]`.
+  - The added set follows the section's fields; `fieldSets[fallback]` stands in when it is missing.
 
 ### Problems on the field
 
@@ -135,7 +137,9 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
     save; the folder is listed in `createFolders`).
   - Remove refuses while a feature needs it or `ContentApi.WhereUsed` finds its `statusKey` status.
 
-  - `optionWords`: an object of stored value to the word the dropdown shows for it.
-- `choiceLines` (`formKit/choiceLines.js`): one dense select line per item of an object field.
-  - `valueKey`: the item key the select writes; `labelKey`, `hintKey`: the item's label and hover.
-  - `from`: the choices (a source); `optionWords`: dot path in the entry to their words.
+  - `keyPrefix`: text put before each item's key, so two groups with the same keys stay apart.
+  - `optionLabels`: a dot path in the entry to a `{ value: name }` map; each option shows its name.
+- `chargedCost: { file }`: the field edits the card field the game charges, named in that rules file.
+  - Its path, label and `alsoWrites` come from the rules (`chargedCostField.js`).
+  - Every other cost field gets the same value, so the fields never disagree.
+  - The Card costs section edits those rules (`content/source/balanceCardCharge.json`).

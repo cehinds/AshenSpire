@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { gameDigest } from '../engine/kernel/gameConfig.js';
@@ -15,7 +17,11 @@ import { dispatch, previewCard } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { createSaveManager, createMemoryStorage } from '../src/engine/save.js';
 import { cardPlainText } from '../src/ui/components/card.js';
-import { fixCoreSmashVsDefensiveRules } from '../src/model/fixCoreMechanics.js';
+import {
+  fixCoreSmashVsDefensiveRules,
+  FixCoreStackPoolPerStack,
+  WARD_STATUS_ID,
+} from '../src/model/fixCoreMechanics.js';
 import { profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
 import { cardFaceLines } from '../src/model/cardFaceText.js';
 import { RealSpellSchool, SpellCategory, SpellScalingValue } from '../src/model/spellTraditions.js';
@@ -213,6 +219,34 @@ function priorRuntimeEnvelope() {
   return digest(profile);
 }
 
+const FEATURE_VERSIONS_KEY = 'featureModelVersions';
+const HP_BUFFER_ROUTING = 'hpBuffer';
+const END_TURN_EVENT = 'playerTurnEnd';
+const END_TURN_ACTION = 'endTurn';
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const WARD_SOURCE = join(
+  REPO_ROOT,
+  'content',
+  'source',
+  'features',
+  'defense',
+  'ward.json',
+);
+const WARD_HP_PER_STACK = JSON.parse(readFileSync(WARD_SOURCE, 'utf8')).values.hpPerStack;
+
+// The saved policy after the Ward version 2 step: the old Ward routing becomes the HP buffer.
+function wardStepped(rules)
+{
+  return {
+    ...rules,
+    ward: {
+      ...rules.ward,
+      routing: HP_BUFFER_ROUTING,
+      hpPerStack: rules.ward.hpPerStack ?? WARD_HP_PER_STACK,
+    },
+  };
+}
+
 const restoreStripped = (...args) => withoutWeaknesses(restoreCombatSnapshot(...args)); // a restore refills enemy weaknesses; the fixture drops them again
 // Genuine resolved profiles from the two exact merge parents, rather than current profiles with edited runtime hashes.
 for (const [name, file, runtime, rulesFile] of [
@@ -236,21 +270,53 @@ for (const [name, file, runtime, rulesFile] of [
   // These exact parent JSON bytes pin the original combat policy, independently of today's new-fight defaults.
   if (rulesFile) snapshot.fixCoreRules = JSON.parse(readFileSync(new URL(`./fixtures/${rulesFile}`, import.meta.url)));
   const rulesBefore = structuredClone(snapshot.fixCoreRules);
+  let resumedSnapshot = snapshot;
+  let resumedRules = rulesBefore;
   if (rulesFile) {
     assert.equal(snapshot.fixCoreRules.spellTraditionsVersion, profile.modules.effects.spellTraditionsVersion);
     assert.equal(snapshot.fixCoreRules.smashVsDefensive.defendDamageMultiplier, name.startsWith('Smash') || name.startsWith('Dev 213') ? 1.5 : undefined);
     const entries = new Map();
     const save = createSaveManager({ getItem: key => entries.get(key) ?? null, setItem: (key, value) => entries.set(key, value), removeItem: key => entries.delete(key) });
     restoredRun.combatEntered = { nodeId: 'n1_4', encounterId: 'patrol', snapshot };
+    // These parents saved before Ward version 2, so they carry no feature version stamp.
+    delete restoredRun[FEATURE_VERSIONS_KEY];
     save.saveRun(restoredRun, combat.rng);
     const loaded = save.loadRun(registries);
-    assert.ok(loaded, 'the genuine parent loads through the real save path');
+    assert.ok(loaded, save.runStatus().reason);
     assert.deepEqual(loaded.gameProfile, before);
-    assert.deepEqual(loaded.combatEntered.snapshot.fixCoreRules, rulesBefore, 'the complete original policy survives save/load');
+    resumedSnapshot = loaded.combatEntered.snapshot;
+    resumedRules = wardStepped(rulesBefore);
+    assert.deepEqual(
+      resumedSnapshot.fixCoreRules,
+      resumedRules,
+      'the original policy survives save/load, but for the Ward step',
+    );
   }
-  const restored = restoreStripped({ registries, rng: createRng(512), snapshot, expectedGameProfile: restoredRun.gameProfile });
+  const restored = restoreStripped({
+    registries,
+    rng: createRng(512),
+    snapshot: resumedSnapshot,
+    expectedGameProfile: restoredRun.gameProfile,
+  });
   assert.deepEqual(restored.gameProfile, before);
-  assert.deepEqual(restored.fixCoreRules, rulesBefore, 'the complete saved rules survive restoration');
+  assert.deepEqual(
+    restored.fixCoreRules,
+    resumedRules,
+    'the complete saved rules survive restoration',
+  );
+  if (rulesFile)
+  {
+    assert.equal(
+      FixCoreStackPoolPerStack(restored, WARD_STATUS_ID),
+      WARD_HP_PER_STACK,
+      'each Ward stack gives its HP after the step',
+    );
+  }
+  const { events } = dispatch(restored, { type: END_TURN_ACTION });
+  assert.ok(
+    events.some(event => event.type === END_TURN_EVENT),
+    'the resumed fight plays a turn',
+  );
   assert.deepEqual(profile, before, 'loading must not rewrite either parent profile');
 });
 test('a compatible prior-runtime Core profile resumes without changing its integrity hash', () => {
@@ -276,8 +342,8 @@ test('a compatible prior-runtime Core profile resumes without changing its integ
   Object.assign(target, { block: 0, statuses: {}, combatStance: { maneuver: 'defend', camp: 'physical', range: 'melee' }, persistentPoise: {value: 20, max: 20} });
   delete target.combatCounter;
   const smash = { skipRatingBonus: true, combatProfile: { camp: 'physical', maneuver: 'smash', range: 'melee' } };
-  // The envelope is today's Core profile under an older runtime pin, so it carries effects.baseDamageMultiplier 0.5 (2026-11-17): 12 -> 6, x2 = 12.
-  assert.equal(profileDamageReceipt(restored, restored.player, target, 12, smash).amount, 12);
+  // Owner ruling 2026-11-28: the saved envelope's baseDamageMultiplier 0.5 reads as 1, so 12 x2 = 24.
+  assert.equal(profileDamageReceipt(restored, restored.player, target, 12, smash).amount, 24);
   assert.equal(restored.fixCoreRules.accuracy.evasionVersion, 2);assert.equal(restored.fixCoreRules.accuracy.evadeStackDex, 0);
   delete restored.player.itemProps?.gainBonus; // the Rogue's Leathers give +1 on every Evade gain (gear pass, 2026-11-18); this test reads the snapshotted card rule alone
   restored.piles.hand.push({cardId:'core.evade',instanceId:'resumed-evade',upgraded:false});
@@ -370,23 +436,24 @@ test('current shipped Core runtime and combat saves survive presentation-only ch
   const restoredRun = deserializeRun(serializeRun(run));
   assert.equal(restoredRun.gameProfile.hash, originalHash);
   const combat = createRunCombat({ registries, run: restoredRun, rng: createRng(512), enemyIds: ['wanderingSoldier'] });
-  assert.equal(combat.fixCoreRules.smashVsDefensive.damageMultiplier, 1.25);
-  assert.equal(combat.fixCoreRules.smashVsDefensive.defendDamageMultiplier, 1.5);
+  // Owner ruling 2026-11-28: the Smash-vs-defensive factors ship neutral.
+  assert.equal(combat.fixCoreRules.smashVsDefensive.damageMultiplier, 1);
+  assert.equal(combat.fixCoreRules.smashVsDefensive.defendDamageMultiplier, 1);
   const restored = restoreStripped({ registries, rng: createRng(512), snapshot: serializeCombatSnapshot(combat), expectedGameProfile: restoredRun.gameProfile });
   assert.equal(restored.gameProfile.hash, originalHash);
-  assert.equal(fixCoreSmashVsDefensiveRules(restored.fixCoreRules).damageMultiplier, 1.25);
-  assert.equal(restored.fixCoreRules.smashVsDefensive.defendDamageMultiplier, 1.5);
+  assert.equal(fixCoreSmashVsDefensiveRules(restored.fixCoreRules).damageMultiplier, 1);
+  assert.equal(restored.fixCoreRules.smashVsDefensive.defendDamageMultiplier, 1);
   const target = restored.enemies[0];
   Object.assign(target, { block: 0, statuses: {}, combatStance: { maneuver: 'defend', camp: 'physical', range: 'melee' }, persistentPoise: {value: 20, max: 20} });
   delete target.combatCounter;
   const smash = { skipRatingBonus: true, combatProfile: { camp: 'physical', maneuver: 'smash', range: 'melee' } };
-  // This is a CURRENT-rules round trip: 12 -> 6, x1.5 against Defend = 9; Prepared keeps its shared x1.25 = 7.
-  assert.equal(profileDamageReceipt(restored, restored.player, target, 12, smash).amount, 9);
+  // A CURRENT-rules round trip (owner ruling 2026-11-28, neutral factors): 12 against Defend or Prepared.
+  assert.equal(profileDamageReceipt(restored, restored.player, target, 12, smash).amount, 12);
   target.combatStance.maneuver = 'prepared';
   const preparedReceipt = profileDamageReceipt(restored, restored.player, target, 12, smash);
-  assert.equal(preparedReceipt.rawHit, 7);
-  assert.equal(preparedReceipt.poiseMitigated, 7, 'Prepared target with 20 Poise mitigates up to 10 (50% of 20), reducing 7 -> 0');
-  assert.equal(preparedReceipt.amount, 0);
+  assert.equal(preparedReceipt.rawHit, 12);
+  assert.equal(preparedReceipt.poiseMitigated, 10, 'Prepared target with 20 Poise mitigates up to 10 (50% of 20)');
+  assert.equal(preparedReceipt.amount, 2);
   assert.equal(restored.gameProfile.lock.runtimeHash, profile.lock.runtimeHash);
 });
 

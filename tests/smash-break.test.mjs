@@ -15,13 +15,14 @@ import { previewDamageHits } from '../src/engine/combatDamagePreview.js';
 import { damageReceiptLines } from '../src/ui/components/damageReceipt.js';
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
 
-// The damage scales are off so the worked example reads in whole card numbers.
-const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { effects: { baseDamageMultiplier: 1, physicalDamageMultiplier: 1, playerDamageMultiplier: 1, enemyDamageMultiplier: 1, blockGainMultiplier: 1 } } });
+// The damage scales are off so the worked example reads in whole card numbers. Poise is on:
+// the Block-break bonus needs it (owner, 2026-11-29).
+const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: { effects: { baseDamageMultiplier: 1, physicalDamageMultiplier: 1, playerDamageMultiplier: 1, enemyDamageMultiplier: 1, blockGainMultiplier: 1 }, stagger: { poise: true } } });
 const reg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
 const smash = { skipRatingBonus: true, combatProfile: { camp: 'physical', maneuver: 'smash', range: 'melee' } };
-function live({ block = 10, poise = 0 } = {}) {
-  const run = createRunState({ registries: reg, classId: 'reaver', seed: 511, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
-  const combat = withoutStanceBenefits(createRunCombatWithBenefits({ registries: reg, run, rng: createRng(511), enemyIds: ['wanderingSoldier'] }));
+function live({ block = 10, poise = 0, registries = reg } = {}) {
+  const run = createRunState({ registries, classId: 'reaver', seed: 511, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
+  const combat = withoutStanceBenefits(createRunCombatWithBenefits({ registries, run, rng: createRng(511), enemyIds: ['wanderingSoldier'] }));
   const target = combat.enemies[0];
   Object.assign(target, { hp: 500, maxHp: 500, block, barrier: 0, statuses: {}, persistentPoise: { value: poise, max: 20 }, attributes: { dexterity: 0 }, ratings: { ar: 0, dr: 0, pr: 0, ward: 0, poise: 20 } });
   delete target.combatCounter; delete target.combatStance;
@@ -38,6 +39,23 @@ test('Break 8 Block, Deal 8 against 10 Block: Block 10 -> 2, then 2 absorbed and
   assert.equal(500 - target.hp, 6);
   assert.equal(target.block, 0);
   assert.ok(damageReceiptLines(event.damageReceipt).some(line => line.includes('Break Block −8')));
+});
+
+test('with Poise off the Block-break bonus does not apply (owner, 2026-11-29)', () => {
+  const poiseOff = resolveGameProfile({
+    formatVersion: 1,
+    core: 'ashen.core@2.0.0',
+    modules: { ...profile.modules, stagger: { poise: false } },
+  });
+  const offRegistries = bindGameProfileRegistries(
+    createRegistries(applyGameProfileToContent(contentBundle, poiseOff)),
+    poiseOff,
+  );
+  const { combat, target } = live({ registries: offRegistries });
+  const event = hit(combat, target, 8, breaking(8));
+  assert.equal(event.blockBroken || 0, 0);
+  assert.equal(target.block, 2, 'all 8 damage meets the full 10 Block');
+  assert.equal(target.hp, 500);
 });
 
 test('the break never takes more Block than the target has', () => {
@@ -101,14 +119,43 @@ test('live: a two-hit Smash breaks Block on its first hit only', () => {
   assert.equal(500 - target.hp, 4);
 });
 
-test('Smash cards read "Break N Block. Deal N damage." on the face and in their text', async () => {
+const profileRegistries = gameProfile => bindGameProfileRegistries(
+  createRegistries(applyGameProfileToContent(contentBundle, gameProfile)),
+  gameProfile,
+);
+
+async function smashFace(registries)
+{
   const { cardFaceLines } = await import('../src/model/cardFaceText.js');
   const { cardPlainText } = await import('../src/ui/components/card.js');
-  const core = resolveGameProfile('core');
-  const shipped = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, core)), core);
-  const def = shipped.cards.get('core.smash');
-  assert.deepEqual(def.effects.find(e => e.op === 'damage'), { op: 'damage', target: 'enemy', amount: 8, breakBlock: 8 });
-  const face = cardFaceLines(def, null, shipped, null).map(line => line.html.replace(/<[^>]+>/g, ''));
-  assert.match(face.slice(0, 2).join('. '), /^Break 8 Block\. Deal \d+ damage$/);
-  assert.match(cardPlainText(shipped, { cardId: 'core.smash' }), /^Break 8 Block\. Deal \d+ damage\./);
+  const def = registries.cards.get('core.smash');
+  const face = cardFaceLines(def, null, registries, null).map(line => line.html.replace(/<[^>]+>/g, ''));
+  return {
+    def,
+    face: face.slice(0, 2).join('. '),
+    text: cardPlainText(registries, { cardId: 'core.smash' }),
+  };
+}
+
+test('with Poise off a Smash face drops its Break sentence, as the hit breaks nothing', async () => {
+  const { def, face, text } = await smashFace(profileRegistries(resolveGameProfile('core')));
+  // Owner ruling 2026-11-28: the stored damage is the 1:1 number the card plays.
+  assert.deepEqual(def.effects.find(e => e.op === 'damage'), { op: 'damage', target: 'enemy', amount: 1 });
+  assert.match(face, /^(?:Deal )?\d+ damage/);
+  assert.doesNotMatch(face, /Break/);
+  assert.match(text, /^Deal \d+ damage\./);
+});
+
+test('with Poise off an upgraded Smash carries no Block break either', async () => {
+  const { resolveCard } = await import('../src/model/registries.js');
+  const shipped = profileRegistries(resolveGameProfile('core'));
+  const upgraded = resolveCard(shipped, { cardId: 'core.hammerBlow', upgraded: true });
+  assert.ok(upgraded.effects.every(effect => effect.breakBlock == null), JSON.stringify(upgraded.effects));
+});
+
+test('with Poise on Smash cards read "Break N Block. Deal N damage." on the face and in their text', async () => {
+  // The worked-example profile above keeps Poise on.
+  const { face, text } = await smashFace(reg);
+  assert.match(face, /^Break \d+ Block\. Deal \d+ damage$/);
+  assert.match(text, /^Break \d+ Block\. Deal \d+ damage\./);
 });

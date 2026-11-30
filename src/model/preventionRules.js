@@ -1,5 +1,5 @@
-// How Invulnerability and Decoy meet a Core hit, authored in combatExpansionMatchups.json
-// (prevention): the spend order against Evade, and per-hit or per-action spending per status.
+// How Invulnerability and Decoy meet a Core hit, from combatExpansionMatchups.json prevention.
+// It sets the spend order against Evade, and per-hit or per-action spending per status.
 import { combatExpansionMatchups } from '../content/combatMatchups.js';
 
 export const PreventionOrder = Object.freeze({
@@ -20,6 +20,7 @@ function acceptedChoices()
 }
 
 const ANSWER_EVADED_KEY = 'answerEvadedHits';
+const CHOICE_JOINER = ', ';
 // Before the setting existed a Counter answered every covered contact, evaded ones included.
 const SAVED_BEFORE_SETTING_ANSWERS_EVADED = true;
 
@@ -41,9 +42,8 @@ export function PreventionRules(ctx)
   return carried?.prevention ?? combatExpansionMatchups.prevention;
 }
 
-// In an action that still lands, whether a Counter answers the hits Evade took
-// (counter.answerEvadedHits). A run saved before the key keeps the old answer mid-fight;
-// only a fight without a carried snapshot reads the shipped value.
+// Whether a Counter answers the hits Evade took in an action that lands (counter.answerEvadedHits).
+// A run saved before the key keeps the old answer; a fight with no snapshot reads the shipped one.
 export function CounterAnswersEvadedHits(ctx)
 {
   const carriedCounter = carriedMatchups(ctx)?.counter;
@@ -83,7 +83,7 @@ export function PreventionRulesProblems(rules, path)
   const problems = [];
   if (!orders.includes(rules.order))
   {
-    problems.push(`${path}.order must be one of ${orders.join(', ')}`);
+    problems.push(`${path}.order must be one of ${orders.join(CHOICE_JOINER)}`);
   }
   if (!isRecord(rules.spend))
   {
@@ -96,7 +96,7 @@ export function PreventionRulesProblems(rules, path)
   {
     if (!spends.includes(spend))
     {
-      problems.push(`${path}.spend.${status} must be one of ${spends.join(', ')}`);
+      problems.push(`${path}.spend.${status} must be one of ${spends.join(CHOICE_JOINER)}`);
     }
   }
   return problems;

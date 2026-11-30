@@ -168,17 +168,6 @@
         "perHit",
         "perAction"
       ]
-    },
-    "tooltips": {
-      "$note": "Each status's tooltip for each spend value; the shipped spend picks one.",
-      "invulnerability": {
-        "perHit": "Consume one stack to block one direct hit. Status buildup still applies; no Counter return. Damage over time does not consume it.",
-        "perAction": "Consume one stack to avoid the next direct damaging action, including all its hits. Status buildup still applies; no Counter return. Damage over time does not consume it."
-      },
-      "decoy": {
-        "perHit": "Consume one stack to block one hit of a Single Near/Far damaging action. Status buildup still applies. Sweep and Holy revelation clear it.",
-        "perAction": "Consume one stack to avoid a Single Near/Far damaging action. Status buildup still applies. Sweep and Holy revelation clear it."
-      }
     }
   },
   "distance": {

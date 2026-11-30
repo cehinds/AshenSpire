@@ -5,7 +5,11 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ResolveChargedCostFields } from '../tools/score-studio/contentEditor/chargedCostField.js';
 import { ContentSection } from '../tools/score-studio/contentEditor/contentSection.js';
-import { CloneJson, ParseFieldInput } from '../tools/score-studio/contentEditor/fieldPaths.js';
+import {
+    CloneJson,
+    FieldShownValue,
+    ParseFieldInput,
+} from '../tools/score-studio/contentEditor/fieldPaths.js';
 import { SectionTemplates } from '../tools/score-studio/contentEditor/sectionTemplates.js';
 import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
 
@@ -37,7 +41,8 @@ function sectionWith(card)
         store: {
             MarkChanged: (file) => changedFiles.push(file),
         },
-        AfterChange: () => {},
+        AfterChange: () =>
+        {},
     };
     return {
         section,
@@ -48,7 +53,11 @@ function sectionWith(card)
 function applyCost(card, value)
 {
     const { section, changedFiles } = sectionWith(card);
-    ContentSection.prototype.ApplyField.call(section, COST_FIELD, value);
+    ContentSection.prototype.ApplyField.call(
+        section,
+        COST_FIELD,
+        value,
+    );
     return changedFiles;
 }
 
@@ -67,15 +76,34 @@ test('saving a new SP cost writes staminaCost and cost equal', () =>
 {
     const card = CloneJson(FIXTURE.card);
     const changedFiles = applyCost(card, FIXTURE.newValue);
-    FIXTURE.pairedPaths.forEach((path) => assert.equal(card[path], FIXTURE.newValue, path));
+    FIXTURE.pairedPaths.forEach((path) =>
+        assert.equal(
+            card[path],
+            FIXTURE.newValue,
+            path,
+        )
+    );
     assert.deepEqual(changedFiles, [CARD_FILE]);
+});
+
+test('a card that holds only the mirrored cost key shows that cost in the SP field', () =>
+{
+    const card = FIXTURE.mirrorOnlyCard;
+    assert.equal(FieldShownValue(card, COST_FIELD), card.cost);
+    assert.equal(FieldShownValue(FIXTURE.card, COST_FIELD), FIXTURE.card[COST_FIELD.path]);
 });
 
 test('clearing the SP cost removes both keys rather than leaving them apart', () =>
 {
     const card = CloneJson(FIXTURE.card);
     applyCost(card, ParseFieldInput(NUMBER_FIELD, FIXTURE.clearedText));
-    FIXTURE.pairedPaths.forEach((path) => assert.equal(path in card, false, path));
+    FIXTURE.pairedPaths.forEach((path) =>
+        assert.equal(
+            path in card,
+            false,
+            path,
+        )
+    );
     assert.equal(card.manaCost, FIXTURE.card.manaCost);
 });
 
@@ -84,10 +112,12 @@ function setOverride(card, ticked)
 {
     const templates = {
         store: {
-            MarkChanged: () => {},
+            MarkChanged: () =>
+            {},
         },
         hooks: {
-            onOverridden: () => {},
+            onOverridden: () =>
+            {},
         },
     };
     const entry = {
@@ -107,8 +137,20 @@ test('un-overriding the SP cost drops both keys so the card inherits them togeth
 {
     const card = CloneJson(FIXTURE.card);
     setOverride(card, true);
-    FIXTURE.pairedPaths.forEach((path) => assert.equal(card[path], FIXTURE.inherited[path], path));
+    FIXTURE.pairedPaths.forEach((path) =>
+        assert.equal(
+            card[path],
+            FIXTURE.inherited[path],
+            path,
+        )
+    );
     applyCost(card, FIXTURE.newValue);
     setOverride(card, false);
-    FIXTURE.pairedPaths.forEach((path) => assert.equal(path in card, false, path));
+    FIXTURE.pairedPaths.forEach((path) =>
+        assert.equal(
+            path in card,
+            false,
+            path,
+        )
+    );
 });

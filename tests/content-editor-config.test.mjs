@@ -6,16 +6,20 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { FillTemplate } from '../src/model/textTemplate.js';
 import { LookUpPath } from '../src/model/valuePath.js';
-import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { CreateFieldRenderers } from '../tools/score-studio/contentEditor/fieldRenderers.js';
 import {
     IsListValueProvider,
     ListTemplateValues,
 } from '../tools/score-studio/contentEditor/listValues.js';
 import { IsEditableContentPath, OWNER_TOOLS, REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
-import { API_CONFIG, EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
+import {
+    API_CONFIG,
+    EDITOR_CONFIG,
+    ExpandedSections,
+    UI_CONFIG,
+} from './helpers/content-editor-config.mjs';
 
-const SECTIONS = ResolveSections(EDITOR_CONFIG);
+const SECTIONS = await ExpandedSections();
 // A section with a `kind` has its own editor and config; the rest are JSON field forms.
 const FIELD_SECTIONS = SECTIONS.filter((section) => !section.kind);
 const RENDERERS = CreateFieldRenderers(UI_CONFIG);

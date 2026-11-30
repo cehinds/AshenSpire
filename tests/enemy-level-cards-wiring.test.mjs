@@ -37,6 +37,8 @@ function endTurn(combat) {
   dispatch(combat, { type: 'endTurn' });
   for (let guard = 0; combat.pendingReaction && guard < 30; guard++) dispatch(combat, { type: 'chooseReaction', offerId: combat.pendingReaction.id, optionId: null });
 }
+// A seed whose floor-8 Soldier draws one of its level moves within the turn budget.
+const LEVEL_MOVE_SEED = 1;
 const levelIds = enemy => Object.keys(enemy.extraMoves || {});
 
 test('the Core profile carries the level-card lists', () => {
@@ -93,7 +95,7 @@ test('level moves cost 2 SP and show under the card name', () => {
 test('an enemy chooses and resolves a level move, and the registry definition is unchanged', () => {
   const def = core.enemies.get('wanderingSoldier');
   const before = plain(def);
-  const combat = fight(core, 'wanderingSoldier', 1, 8);
+  const combat = fight(core, 'wanderingSoldier', 1, 8, LEVEL_MOVE_SEED);
   const [enemy] = combat.enemies;
   for (let turn = 0; turn < 12 && enemy.alive && combat.player.hp > 0 && !enemy.performedMoves.some(id => id.startsWith('level.')); turn++) endTurn(combat);
   const used = enemy.performedMoves.find(id => id.startsWith('level.'));

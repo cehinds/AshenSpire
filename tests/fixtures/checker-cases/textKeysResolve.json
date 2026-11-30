@@ -1,0 +1,51 @@
+[
+  {
+    "name": "textKeysResolve passes a source file whose keys all have rows",
+    "check": "textKeysResolve",
+    "configs": {
+      "uiStrings": "content/source/uiStrings.csv"
+    },
+    "criteria": {
+      "folders": [
+        "tests/fixtures/checkers/textKeys/good"
+      ],
+      "extensions": [
+        ".js"
+      ],
+      "lookups": [
+        "t",
+        "UiShortText",
+        "UiFullText",
+        "UiTooltipTitle",
+        "tFull"
+      ]
+    },
+    "failing": []
+  },
+  {
+    "name": "textKeysResolve reports a planted key with no row",
+    "check": "textKeysResolve",
+    "configs": {
+      "uiStrings": "content/source/uiStrings.csv"
+    },
+    "criteria": {
+      "folders": [
+        "tests/fixtures/checkers/textKeys/bad"
+      ],
+      "extensions": [
+        ".js"
+      ],
+      "lookups": [
+        "t",
+        "UiShortText",
+        "UiFullText",
+        "UiTooltipTitle",
+        "tFull"
+      ]
+    },
+    "failing": [
+      "fixture.noSuchAliasedKey",
+      "fixture.noSuchTextKey"
+    ]
+  }
+]

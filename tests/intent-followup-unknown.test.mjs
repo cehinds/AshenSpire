@@ -14,6 +14,7 @@ import { advanceFollowUps, createFollowMemo, CreateFollowUpReduction, followUpPl
 import { stanceFor, moveKind } from '../src/engine/combatRounds/stance.js';
 import { iconForStance } from '../src/ui/models/CombatRoundsScreenModel.js';
 import { withKitDom } from './helpers/dom.mjs';
+import { ReactionCarrierProfile } from './helpers/reaction-carriers.mjs';
 import { combatantIntent } from '../src/ui/components/combatantOverhead.js';
 
 const POOL_STATS = { strength: 6, dexterity: 4, constitution: 4, wisdom: 2, intelligence: 2 };
@@ -154,7 +155,7 @@ test('the engine event stays count-free: the saved golden event log is unchanged
 
 test('the row stays complete while a reaction window is open, with "?" for moves not read yet', () => {
   // Core 2 fight with reactions: the window opens on the head move, before any follow-up is presented or read.
-  const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
+  const profile = ReactionCarrierProfile();
   const regs = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
   const make = (seed) => {
     const run = createRunState({ registries: regs, classId: 'reaver', seed, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
@@ -195,9 +196,13 @@ test('the row stays visible while a player reaction is pending, and the resumed 
 test('a reload during a reaction window: the follow-up stays "?" until its own enemyMoveStarted', () => {
   // Two SP before planning fits the head and one follow-up. The reaction opens
   // before the head's enemyMoveStarted, leaving the follow-up concealed.
-  const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {
-    characters: { tagRules: { 'tier.minion': { pools: { sp: 3 } } } },
-  } });
+  const profile = ReactionCarrierProfile({
+    formatVersion: 1,
+    core: 'ashen.core@2.0.0',
+    modules: {
+      characters: { tagRules: { 'tier.minion': { pools: { sp: 3 } } } },
+    },
+  });
   const regs = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
   const run = createRunState({ registries: regs, classId: 'reaver', seed: 511, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
   const c = createRunCombat({ registries: regs, run, rng: createRng(511), enemyIds: ['wanderingSoldier'] });

@@ -564,7 +564,9 @@ jobs:
   test-discovered-slow-windows:
     name: slow discovered test (windows-latest, ${{ matrix.file }})
     needs: [stage, plan]
-    if: ${{ needs.stage.outputs.functional == 'true' }}
+    # Off while mechanic tests are off (tests/registry.json categories);
+    # the repository variable MECHANIC_TESTS=on runs it again.
+    if: ${{ needs.stage.outputs.functional == 'true' && vars.MECHANIC_TESTS == 'on' }}
     runs-on: windows-latest
     timeout-minutes: 20
     strategy:

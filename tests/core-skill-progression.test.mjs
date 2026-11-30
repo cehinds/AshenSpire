@@ -281,7 +281,8 @@ test('school milestones report resolved old/new card numbers, multilevel gains a
   const next = skillLevelNotices(source, [noGain], { run })[0].effects;
   assert.deepEqual(next.changes, []);
   assert.equal(next.nextMilestone.level, 5);
-  assert.ok(next.nextMilestone.labels.includes('Gorefire Slash · Damage 9 → 10'));
+  // Owner ruling 2026-11-28: Gorefire Slash stores its 1:1 base of 2.
+  assert.ok(next.nextMilestone.labels.includes('Gorefire Slash · Damage 2 → 3'));
   const card = run.deck.find(inst => inst.cardId === 'gorefireSlash');
   const oldFace = resolveCard(source, { ...card, skillBonus: skillBonusFor(source, run, card) });
   const award = awardSkillXp(source, run, 'item:blade', xpToNext(source, 'weapon', 4), { queueRewards: false });
@@ -295,7 +296,7 @@ test('school milestones report resolved old/new card numbers, multilevel gains a
   const multi = awardSkillXp(source, run, 'item:blade', cost, { queueRewards: false });
   const effects = skillLevelNotices(source, [multi], { run })[0].effects;
   assert.equal(multi.after, 10);
-  assert.ok(effects.changes.some(change => change.label === 'Gorefire Slash · Damage' && change.before === 9 && change.after === 11));
+  assert.ok(effects.changes.some(change => change.label === 'Gorefire Slash · Damage' && change.before === 2 && change.after === 4));
   assert.equal(effects.nextMilestone, null, 'the level cap cannot promise a further bonus');
 });
 
@@ -316,7 +317,7 @@ test('shared schools count simultaneous gains once and skip rounded multihit non
     { skillId: 'item:blade', before: 4, after: 5, levelUps: 1 },
     { skillId: 'dualWield', before: 4, after: 5, levelUps: 1 },
   ], { run });
-  assert.deepEqual(both.map(row => row.effects.changes.map(change => [change.before, change.after])), [[[9, 10]], [[10, 11]]]);
+  assert.deepEqual(both.map(row => row.effects.changes.map(change => [change.before, change.after])), [[[2, 3]], [[3, 4]]]);
 });
 
 test('actual main defeat settlement persists earned weapon notice, resumes once, then finishes the loss', async () => {

@@ -16,15 +16,18 @@ import { SameStanceNumbers } from '../src/ui/models/CombatIntentModel.js';
 
 const profile = resolveGameProfile({ formatVersion: 1, core: 'ashen.core@2.0.0', modules: {} });
 const reg = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
+const ENEMY_ID = 'wanderingSoldier';
+const MOVE_ID = 'slash';
 const META = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
 
 function fight(block) {
   const run = createRunState({ registries: reg, classId: 'reaver', seed: 7, profileMeta: META });
-  const combat = createRunCombat({ registries: reg, run, rng: createRng(7), enemyIds: ['wanderingSoldier'] });
+  const combat = createRunCombat({ registries: reg, run, rng: createRng(7), enemyIds: [ENEMY_ID] });
   const enemy = combat.enemies[0];
   Object.assign(enemy, { hp: 400, maxHp: 400, statuses: {}, planDue: true, skipNextTurn: false, maxStamina: 12, stamina: 12, fixCoreStaminaRemaining: 12 });
-  enemy.intent = { ...enemy.intent, kind: 'attack', moveId: 'slash', damage: 8, hits: 1 };
-  enemy.plannedMoves = [{ moveId: 'slash', sp: 1 }, { moveId: 'slash', sp: 1 }];
+  const slashDamage = reg.enemies.get(ENEMY_ID).moves[MOVE_ID].damage;
+  enemy.intent = { ...enemy.intent, kind: 'attack', moveId: MOVE_ID, damage: slashDamage, hits: 1 };
+  enemy.plannedMoves = [{ moveId: MOVE_ID, sp: 1 }, { moveId: MOVE_ID, sp: 1 }];
   Object.assign(combat.player, { block, hp: 100, maxHp: 100, statuses: {} });
   return { combat, enemy };
 }

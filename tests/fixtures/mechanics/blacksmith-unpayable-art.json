@@ -1,0 +1,8 @@
+{
+  "$note": "Gives one learnable art of the Reaver's greatsword a mana cost above any max mana, so the shelf's playableOnly rule has a card to leave out (shipped costs are owned in Score Studio).",
+  "cardId": "poiseBreaker",
+  "manaCost": 99,
+  "shelf": [
+    "executioner"
+  ]
+}

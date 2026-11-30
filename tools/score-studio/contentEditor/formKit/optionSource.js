@@ -4,6 +4,7 @@
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import { GetFieldValue, IsPathSet } from '../fieldPaths.js';
 import { LinkedCatalog } from './featureLinkCheck.js';
+import { IsModuleSource, ModuleSourceValue } from './moduleSource.js';
 
 const DEFAULT_KEY = 'id';
 // Keys such as $note describe a file; they are never options.
@@ -177,6 +178,18 @@ export function SourceFiles(named, sections)
         : [];
 }
 
+// The `{ module, export }` sources whose modules must be imported before their options are read.
+export function SourceModules(source)
+{
+    if (isUnion(source))
+    {
+        return source[ANY_KEY].flatMap(SourceModules);
+    }
+    return IsModuleSource(source)
+        ? [source]
+        : [];
+}
+
 // The folders a source reads, such as a folder section's; their files load before use.
 export function SourceFolders(named, sections)
 {
@@ -232,6 +245,11 @@ export function SourceOptions(named, context)
     if (resolved.folder)
     {
         return folderOptions(resolved, context);
+    }
+    if (IsModuleSource(resolved))
+    {
+        const values = ModuleSourceValue(resolved) || [];
+        return withAffixes(listOptions(values, resolved.key || DEFAULT_KEY), resolved);
     }
     return withAffixes(resolved.options || [], resolved);
 }

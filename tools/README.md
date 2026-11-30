@@ -11,9 +11,13 @@ prefix; its callers are the union.
 
 `tools/attic/`: tools nothing references, kept runnable; see the Attic section.
 
-This index is enforced by the `toolsIndexed` suite in `tests/registry.json` (run by `tests/data-driven.test.mjs`): every tracked top-level `tools/*.mjs`, `*.cjs`, `*.py`, `*.sh`, `*.ps1` and `*.bat`, every top-level subfolder, and every `tools/attic/` tool must be a backticked name in the first column of a table row (below, or in the Attic section for attic tools), and every such name must still be tracked. Add the row in the same change that adds, moves or deletes a tool.
+The `toolsIndexed` suite in `tests/registry.json` enforces this index (`tests/data-driven.test.mjs` runs it).
+Every tracked top-level `tools/*.mjs`, `*.cjs`, `*.py`, `*.sh`, `*.ps1` and `*.bat` needs a table row.
+So does every top-level subfolder, and every `tools/attic/` tool (in the Attic section).
+A row names its tool backticked in the first column, and every such name must still be tracked.
+Add the row in the same change that adds, moves or deletes a tool.
 
-## Tools something references (249 tool files, plus the 9 subfolders)
+## Tools something references (249 tool files, plus the 13 subfolders)
 
 | Tool | What it does (its header comment) | Who calls it |
 | --- | --- | --- |
@@ -254,6 +258,7 @@ This index is enforced by the `toolsIndexed` suite in `tests/registry.json` (run
 | `runsim.mjs` | (no header comment) | tests a3-lean-retune, release-checklist, run-node-lanes +5; tools balance, contentreach, full-run-probe +10; docs DEVELOPER.md, SPEC.md, docs/BALANCE.md +9; other content/framework/mechanics.json, src/content/attributes.js +12 |
 | `saveroundtrip.mjs` | saveroundtrip — IS A SAVE A FIXED POINT OF THE SAVE DOOR? | tests fixtures/run-save-vigour-window.json; tools buildversion, plantsites-baseline.json; other src/model/healLedger.js |
 | `score-studio-literal-baseline.mjs` | Counts the literals in each Score Studio file for the literal ratchet; `--write` refreshes the allowlist maxes. | tests score-studio-no-literals |
+| `score-studio-pack-cards.mjs` | The card half of a Studio Save: merges card changes by id into `games/ashenspire/packs/core/cards.json` and rebuilds, rolling back on a failure. | tools score-studio-save |
 | `score-studio-save.mjs` | Local repo read/write helpers for Score Studio (`scoring.json` and `cardArtLayers.json`), localhost-only. | tests score-studio; tools serve |
 | `score-studio-text-dump.mjs` | Writes every word Score Studio shows to a file, so a text move can be proved unchanged with a diff. | run by hand |
 | `screen-census.mjs` | screen-census — every player-facing screen in the tree, and what | tests run-node; tools refusal-audit |

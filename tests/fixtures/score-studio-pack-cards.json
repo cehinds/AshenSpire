@@ -1,0 +1,135 @@
+{
+  "$note": "Cases for tests/score-studio-pack-cards.test.mjs: the merge edits, the Save data the server must refuse, and the files a rebuild must put back.",
+  "jsonIndent": 2,
+  "tempPrefix": "ashen-pack-cards-",
+  "strikeId": "core.strike",
+  "newId": "custom.qaPackCard",
+  "missingNameError": "needs a name",
+  "merge": {
+    "strikeSet": {
+      "name": "QA Strike"
+    },
+    "strikeUnset": "flavor",
+    "newCardSet": {
+      "name": "QA Pack Card",
+      "type": "skill"
+    }
+  },
+  "refusedData": [
+    {
+      "cards": [
+        {
+          "id": "subclass.qa.card",
+          "set": {},
+          "unset": []
+        }
+      ],
+      "removedCardIds": []
+    },
+    {
+      "cards": [],
+      "removedCardIds": [
+        "subclass.qa.card"
+      ]
+    },
+    {
+      "cards": [
+        {
+          "id": "core.strike",
+          "set": {
+            "_edited": true
+          },
+          "unset": []
+        }
+      ],
+      "removedCardIds": []
+    },
+    {
+      "cards": [
+        {
+          "id": "core.strike",
+          "set": {
+            "id": "custom.qaPackCard"
+          },
+          "unset": []
+        }
+      ],
+      "removedCardIds": []
+    },
+    {
+      "cards": [
+        {
+          "id": "core.strike",
+          "name": "whole card"
+        }
+      ],
+      "removedCardIds": []
+    },
+    {
+      "cards": [
+        {
+          "id": "core.strike",
+          "set": {},
+          "unset": []
+        },
+        {
+          "id": "core.strike",
+          "set": {},
+          "unset": []
+        }
+      ],
+      "removedCardIds": []
+    },
+    {
+      "cards": [
+        {
+          "id": "core.strike",
+          "set": {},
+          "unset": []
+        }
+      ],
+      "removedCardIds": [
+        "core.strike"
+      ]
+    }
+  ],
+  "refusedSets": [
+    {
+      "manaCost": "1"
+    },
+    {
+      "name": 7
+    },
+    {
+      "effects": {}
+    },
+    {
+      "tags": "camp:physical"
+    },
+    {
+      "rarity": "mythic"
+    },
+    {
+      "notACardField": true
+    }
+  ],
+  "notANumberFields": [
+    "staminaCost"
+  ],
+  "refusedUnsets": [
+    [
+      "name"
+    ]
+  ],
+  "build": {
+    "generatedFile": "src/content/generated/qa.js",
+    "strayGeneratedFile": "src/content/generated/stray.js",
+    "lockFile": "games/ashenspire/game.lock.json",
+    "generatedBefore": "before",
+    "generatedAfter": "after",
+    "strayText": "new",
+    "lockBefore": "lock before",
+    "lockAfter": "lock after",
+    "failure": "build broke"
+  }
+}

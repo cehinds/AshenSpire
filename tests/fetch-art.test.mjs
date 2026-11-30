@@ -961,7 +961,7 @@ const HEADLESS_SIMULATION_FILES = [
 ];
 const HEADLESS_WINDOWS_SIMULATION_JOB = `    name: slow discovered test (windows-latest, \${{ matrix.file }})
     needs: [stage, plan]
-    if: \${{ needs.stage.outputs.functional == 'true' }}
+    if: \${{ needs.stage.outputs.functional == 'true' && vars.MECHANIC_TESTS == 'on' }}
     runs-on: windows-latest
     timeout-minutes: 20
     strategy:
