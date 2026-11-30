@@ -1,4 +1,5 @@
-// The desktop proxy must hand the server an Origin for the Studio's own writes, or every Save is refused.
+// The desktop proxy must give the Studio's own writes an Origin,
+// or the server refuses every Save.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

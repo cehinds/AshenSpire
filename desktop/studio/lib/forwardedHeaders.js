@@ -29,7 +29,8 @@ function HasBody(method)
     return !BODYLESS_METHODS.includes(method);
 }
 
-// Only stable-origin pages reach the handler, so a write without Origin is the Studio's own.
+// main.js GuardNavigation keeps foreign pages off the stable origin,
+// so a write without Origin reaching this handler is the Studio's own.
 function ForwardedHeaders(request, stableOrigin, serverOrigin)
 {
     const headers = new Headers(request.headers);
