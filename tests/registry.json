@@ -21311,6 +21311,21 @@
         "every property rule resolves to its historical values or an explicit authored retune": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
+    "tests/triangle-stance-ui.test.mjs": {
+      "category": "general",
+      "$note": "The stance UI under Core's stance triangle (docs/design/SIMPLE-COMBAT-PLAN.md, New stance rules):",
+      "on": true,
+      "tests": {
+        "triangle: ${cardId} shows ${expected.label}": true,
+        "maneuvers: ${cardId} keeps its ${action} banner": true,
+        "maneuvers: ${cardId} keeps its ${subtype} type line": true,
+        "triangle: ${cardId} aimed at the enemy reads ${expected.matchup}": true,
+        "maneuvers: the aura keeps the old matchup table": true,
+        "triangle: the player glyph shows the held stance and tag": true,
+        "triangle: a spell attack intent reads as its triangle stance": true,
+        "maneuvers: a spell attack intent keeps its old word": true
+      }
+    },
     "tests/turn-banner-hold.test.mjs": {
       "category": "combat",
       "$note": "A turn banner must be gone by the time the next beat starts, at every pace.",
