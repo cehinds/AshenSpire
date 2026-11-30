@@ -1,11 +1,21 @@
 import {COMBAT_EFFECT_RULES} from '../content/combatEffectRules.js';
 import {tagService} from './tagService.js';
 import {RETAINED_EFFECT_RULES,MUNDANE_ATTACK_EFFECTS,ACTIVATION_TREATMENTS} from '../content/combatEffectActivation.js';
+import {CardChargeRules,ChargedStaminaField,IsVariableCost} from './chargedCost.js';
+
+// An X card is read as one action when no receipt says what it spent.
+const VARIABLE_ACTIONS=1;
 
 function activationVariant(card,receipt,rule,facts,tags){
  const amount=value=>Math.max(0,Number(value)||0);
- const mana=amount(receipt?.manaSpent??card.manaCost),stamina=amount(receipt?.staminaSpent??card.staminaCost);
- const actions=amount(receipt?.energySpent??(card.cost==='X'?1:card.cost));
+ const rules=CardChargeRules();
+ const mana=amount(receipt?.manaSpent??card.manaCost);
+ // Only the charged field: an action-only card spends no Stamina of its own.
+ const stamina=amount(receipt?.staminaSpent??card[ChargedStaminaField(rules)]);
+ const authoredActions=IsVariableCost(card,rules)
+  ? VARIABLE_ACTIONS
+  : card[rules.actionCostField];
+ const actions=amount(receipt?.energySpent??authoredActions);
  const resource=mana+stamina>0,high=actions>=2||mana+stamina>=2;
  if(card.type==='power'||RETAINED_EFFECT_RULES.includes(rule.id))return {kind:rule.kind,cast:rule.cast||null,activation:'retained',sizeScale:1};
  const activation=resource?(high?'resourceHigh':'resourceLow'):(high?'mundaneHigh':'mundaneLow');
