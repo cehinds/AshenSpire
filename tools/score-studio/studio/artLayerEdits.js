@@ -37,15 +37,9 @@ import {
     ToGalleryKind,
 } from '../workingContext.js';
 import { StudioText } from '../studioText.js';
-import { ById, DomEvent } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 
-const FieldId = Object.freeze({
-    addLayer: 'btn-add-layer',
-    assetSearch: 'asset-search',
-    layersList: 'art-layers-list',
-    save: 'btn-save-art',
-    download: 'btn-download-art',
-});
+const FieldId = Object.freeze(layerTable.fieldIds);
 const LAYER_CARD_SELECTOR = '.layer-card';
 const LIST_LAYER_CARDS_SELECTOR = '#art-layers-list .layer-card';
 const SELECTED_CLASS = 'is-selected';
@@ -67,6 +61,18 @@ const StateField = Object.freeze({
     }),
 });
 const NO_SCROLL = Object.freeze({ preventScroll: true });
+const LayerActions = Object.freeze({
+    showTarget: showArtTarget,
+    addLayer,
+    pickPreview: pickArtPreview,
+    renderArtTab: RenderArtTab,
+    layerListClick: onLayerListClick,
+    startLayerEdit,
+    layerInput: onLayerInput,
+    finishLayerEdit,
+    save: saveLayers,
+    download: downloadLayers,
+});
 
 // Typing and slider drags in a layer record one undo step per focus.
 let layerEditHistoryPushed = false;
@@ -123,28 +129,39 @@ function addLayer()
 }
 
 // The Design target is the gallery context, so it switches the gallery too.
-function wireTargets()
+function showArtTarget(event)
 {
-    document.querySelectorAll('[data-art-target]').forEach(button =>
+    const button = event.currentTarget;
+    const kind = ToGalleryKind(button.dataset.artTarget);
+    if (kind !== StudioUi.activeGallery)
     {
-        button.addEventListener(DomEvent.Click, () =>
-        {
-            const kind = ToGalleryKind(button.dataset.artTarget);
-            if (kind !== StudioUi.activeGallery)
-            {
-                ShowGallery(kind);
-            }
-            else
-            {
-                RenderArtTab();
-            }
-            // The pane moved with the gallery; keep focus on the button, not the page body.
-            if (document.activeElement !== button)
-            {
-                button.focus(NO_SCROLL);
-            }
-        });
-    });
+        ShowGallery(kind);
+    }
+    else
+    {
+        RenderArtTab();
+    }
+    // The pane moved with the gallery; keep focus on the button, not the page body.
+    if (document.activeElement !== button)
+    {
+        button.focus(NO_SCROLL);
+    }
+}
+
+function pickArtPreview(event)
+{
+    if (!event.target.value)
+    {
+        return;
+    }
+    if (state.artTarget === GalleryKind.Items)
+    {
+        SelectStudioItem(event.target.value, SelectionOptions.Reveal);
+    }
+    else
+    {
+        SelectStudioCard(event.target.value, SelectionOptions.Reveal);
+    }
 }
 
 function isMoveControl(dataset)
@@ -248,27 +265,22 @@ function onLayerInput(event)
     );
 }
 
-function wireLayerList()
+function startLayerEdit()
 {
-    const list = ById(FieldId.layersList);
-    list.addEventListener(DomEvent.Click, onLayerListClick);
-    list.addEventListener(DomEvent.FocusIn, () =>
+    layerEditHistoryPushed = false;
+}
+
+function finishLayerEdit()
+{
+    layerEditHistoryPushed = false;
+    if (itemsTarget())
     {
-        layerEditHistoryPushed = false;
-    });
-    list.addEventListener(DomEvent.Input, onLayerInput);
-    list.addEventListener(DomEvent.Change, () =>
+        RenderItemsGrid();
+    }
+    else
     {
-        layerEditHistoryPushed = false;
-        if (itemsTarget())
-        {
-            RenderItemsGrid();
-        }
-        else
-        {
-            RenderCardsGrid();
-        }
-    });
+        RenderCardsGrid();
+    }
 }
 
 async function postLayers(target, fields)
@@ -332,25 +344,11 @@ function downloadLayers()
 /** The Design target, + Add Layer, preview picker, asset search, layer list, Save and Download. */
 export function Wire()
 {
-    wireTargets();
-    ById(FieldId.addLayer).addEventListener(DomEvent.Click, addLayer);
-    document.getElementById(ART_PREVIEW_SELECT_ID).addEventListener(DomEvent.Change, (event) =>
-    {
-        if (!event.target.value)
-        {
-            return;
-        }
-        if (state.artTarget === GalleryKind.Items)
-        {
-            SelectStudioItem(event.target.value, SelectionOptions.Reveal);
-        }
-        else
-        {
-            SelectStudioCard(event.target.value, SelectionOptions.Reveal);
-        }
-    });
-    ById(FieldId.assetSearch).addEventListener(DomEvent.Input, RenderArtTab);
-    wireLayerList();
-    ById(FieldId.save).addEventListener(DomEvent.Click, saveLayers);
-    ById(FieldId.download).addEventListener(DomEvent.Click, downloadLayers);
+    const ids = {
+        field: FieldId,
+        artTab: {
+            preview: ART_PREVIEW_SELECT_ID,
+        },
+    };
+    BindControls(layerTable.bindings, LayerActions, { ids });
 }

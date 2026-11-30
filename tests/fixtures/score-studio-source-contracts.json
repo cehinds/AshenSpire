@@ -80,13 +80,32 @@
     },
     {
       "id": "art-picker-selects-through-setter",
-      "pattern": "getElementById\\(ART_PREVIEW_SELECT_ID\\)\\.addEventListener\\(DomEvent\\.Change[\\s\\S]{0,200}SelectStudio(Item|Card)\\(event\\.target\\.value",
-      "min": 1,
+      "inFunction": "pickArtPreview",
+      "pattern": "SelectStudio(Item|Card)\\(event\\.target\\.value",
+      "min": 2,
       "why": "The Design picker selects through the setter."
     },
     {
+      "id": "art-picker-bound-by-its-id",
+      "inModules": [
+        "artLayerEdits.js"
+      ],
+      "pattern": "preview:\\s*ART_PREVIEW_SELECT_ID,[\\s\\S]{0,200}BindControls\\(layerTable\\.bindings, LayerActions",
+      "min": 1,
+      "why": "The Design picker's binding resolves the picker's own id."
+    },
+    {
+      "id": "art-picker-action-is-the-setter-path",
+      "inModules": [
+        "artLayerEdits.js"
+      ],
+      "pattern": "pickPreview: pickArtPreview,",
+      "count": 1,
+      "why": "The Design picker's binding runs pickArtPreview, which selects through the setter."
+    },
+    {
       "id": "art-target-shows-gallery",
-      "pattern": "data-art-target[\\s\\S]{0,300}ShowGallery\\(kind\\)",
+      "pattern": "dataset\\.artTarget[\\s\\S]{0,300}ShowGallery\\(kind\\)",
       "min": 1,
       "why": "The Design target routes through the gallery tabs."
     },
