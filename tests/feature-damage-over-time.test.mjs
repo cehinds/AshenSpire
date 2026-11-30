@@ -14,6 +14,7 @@ import {
     ProjectFeatureParts,
 } from '../src/model/features/featureCatalog.js';
 import { RuleSentences } from '../src/model/features/ruleText.js';
+import { RunnerPart } from '../src/model/features/featureRunner.js';
 import { TurnStartStackLosses } from '../src/model/features/featureValues.js';
 import { ResolveSections } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
@@ -95,9 +96,15 @@ test('every member fills its status row with no token left', () =>
         const row = composedRow(feature.statusId);
         assert.ok(row, feature.id);
         assert.doesNotMatch(JSON.stringify(row), UNFILLED_TOKEN, feature.id);
+        const part = RunnerPart(
+            feature,
+            STATUS_PART,
+            feature.parts[STATUS_PART],
+            catalog,
+        );
         assert.deepEqual(row, {
             id: feature.statusId,
-            ...feature.parts[STATUS_PART],
+            ...part,
         });
     }
 });

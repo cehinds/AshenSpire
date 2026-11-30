@@ -20,8 +20,8 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/engine/triggers.js",
-    "symbol": "fireOwnerHooks"
+    "file": "src/model/features/featureRunner.js",
+    "symbol": "RunnerPart"
   },
   "feature": "necroticBlight",
   "source": "content/source/features/damageOverTime/necroticBlight.json"
