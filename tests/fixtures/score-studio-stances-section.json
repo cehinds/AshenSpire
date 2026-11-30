@@ -40,13 +40,11 @@
       ]
     },
     {
-      "name": "tags and the defensive family are added to the bundle",
+      "name": "the no-maneuver stance and the defensive family are added to the bundle",
       "edits": [
         {
-          "path": "triangle.tags",
-          "value": {
-            "counter": "counter"
-          }
+          "path": "triangle.noManeuver",
+          "value": "attack"
         },
         {
           "path": "triangle.defensiveFamily.members",
@@ -66,9 +64,7 @@
       "added": [
         "        \"ruleset\": \"maneuvers\",",
         "        \"triangle\": {",
-        "          \"tags\": {",
-        "            \"counter\": \"counter\"",
-        "          },",
+        "          \"noManeuver\": \"attack\",",
         "          \"defensiveFamily\": {",
         "            \"members\": [",
         "              \"smash\",",

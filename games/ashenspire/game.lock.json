@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:d043fdd277e862cdb54832538fa7af3d523ed5597d3ef8e4b7e4780ee359f783",
+      "hash": "sha256:a47565637c9dc8b53d0e8f7ea5bcaedc75b2547577d7a31d9b5ea5c6bc44269d",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -526,7 +526,7 @@
           "path": "engine/modules/stances/defaults.json",
           "id": "stances",
           "version": "1.0.0",
-          "hash": "sha256:6701fc525655b7977325f97b5545e3800c37a7404fe1efedab903e36ff9f6631"
+          "hash": "sha256:e9746cc1ec5807d3dcb0e3ab6e9258dee5e7054d2a30d7261f2eae5aed5fa485"
         },
         {
           "path": "engine/modules/stances/module.json",
@@ -538,7 +538,7 @@
           "path": "engine/modules/stances/settings.schema.json",
           "id": "stances",
           "version": "1.0.0",
-          "hash": "sha256:e55d40974fd2ac846697c8a6bb29a6e23f1c661bdc242803736d97a9df08b09a"
+          "hash": "sha256:5d68d53a023b3f9b3bf322e26d2d5223063d5408e9116b87a85ea99997314fec"
         },
         {
           "path": "engine/modules/stats/defaults.json",
@@ -732,7 +732,7 @@
       "runtimeHash": "sha256:965855d99a6affbf9bb64b603a2f55933e8761997562a97bf4c251e875f6a2a1"
     },
     "core": {
-      "hash": "sha256:d043fdd277e862cdb54832538fa7af3d523ed5597d3ef8e4b7e4780ee359f783",
+      "hash": "sha256:a47565637c9dc8b53d0e8f7ea5bcaedc75b2547577d7a31d9b5ea5c6bc44269d",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -1256,7 +1256,7 @@
           "path": "engine/modules/stances/defaults.json",
           "id": "stances",
           "version": "1.0.0",
-          "hash": "sha256:6701fc525655b7977325f97b5545e3800c37a7404fe1efedab903e36ff9f6631"
+          "hash": "sha256:e9746cc1ec5807d3dcb0e3ab6e9258dee5e7054d2a30d7261f2eae5aed5fa485"
         },
         {
           "path": "engine/modules/stances/module.json",
@@ -1268,7 +1268,7 @@
           "path": "engine/modules/stances/settings.schema.json",
           "id": "stances",
           "version": "1.0.0",
-          "hash": "sha256:e55d40974fd2ac846697c8a6bb29a6e23f1c661bdc242803736d97a9df08b09a"
+          "hash": "sha256:5d68d53a023b3f9b3bf322e26d2d5223063d5408e9116b87a85ea99997314fec"
         },
         {
           "path": "engine/modules/stats/defaults.json",

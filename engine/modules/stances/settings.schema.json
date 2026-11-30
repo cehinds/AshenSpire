@@ -128,6 +128,83 @@
             "type": "string"
           }
         },
+        "stances": {
+          "type": "array",
+          "description": "The approved stance list; the engine keys are derived from it.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The stance id, or for a tag the tag id."
+              },
+              "kind": {
+                "enum": [
+                  "stance",
+                  "tag"
+                ],
+                "description": "stance: a card or move can play it. tag: a mark a stance card carries (Counter, Sweep)."
+              },
+              "enabled": {
+                "type": "boolean",
+                "description": "false keeps the entry listed but out of the game."
+              },
+              "name": {
+                "type": "string",
+                "description": "The word shown for it."
+              },
+              "icon": {
+                "type": "string",
+                "description": "The action sigil it shows."
+              },
+              "neutral": {
+                "type": "boolean",
+                "description": "Stance only: never wins or loses."
+              },
+              "beats": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Stance only: the stances it beats."
+              },
+              "maneuver": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Tag only: the old maneuver id that gives a card this tag."
+              },
+              "bonusKey": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The row of fixCoreMechanics stanceBenefits that holds its bonus numbers."
+              },
+              "relatedTags": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Card tags related to it, shown in Studio."
+              },
+              "effects": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Short lines saying what it does."
+              }
+            },
+            "required": [
+              "id",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
         "include": {
           "type": "array",
           "uniqueItems": true,

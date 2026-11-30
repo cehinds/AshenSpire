@@ -1,0 +1,49 @@
+{
+  "$note": "Stance list operations: each case starts from `list` and names the ids the result must hold. Entries are shortened to the fields each case reads.",
+  "list": [
+    { "id": "attack", "kind": "stance", "enabled": true, "name": "Attack", "icon": "attack", "beats": ["smash"] },
+    { "id": "smash", "kind": "stance", "enabled": true, "name": "Smash", "icon": "smash", "beats": ["defend"] },
+    { "id": "defend", "kind": "stance", "enabled": true, "name": "Defend", "icon": "defense", "beats": ["attack"] },
+    { "id": "skill", "kind": "stance", "enabled": true, "name": "Skill", "neutral": true },
+    { "id": "counter", "kind": "tag", "enabled": true, "name": "Counter", "maneuver": "counter" }
+  ],
+  "copyNameWord": "copy",
+  "disable": {
+    "ids": ["smash", "counter"],
+    "include": ["attack", "defend", "skill"],
+    "tags": {}
+  },
+  "remove": {
+    "ids": ["skill"],
+    "remaining": ["attack", "smash", "defend", "counter"]
+  },
+  "duplicate": {
+    "id": "attack",
+    "newId": "attack2",
+    "newName": "Attack copy",
+    "position": 1
+  },
+  "uniqueIds": {
+    "wanted": "attack",
+    "taken": ["attack", "attack2"],
+    "result": "attack3"
+  },
+  "copyBonuses": {
+    "rows": {
+      "attack": { "damageMultiplier": 2 },
+      "smash": { "poiseDamageBonus": 0.5, "damageMultiplier": 1 },
+      "defend": { "blockMultiplier": 1 }
+    },
+    "source": "attack",
+    "targets": ["smash", "defend"],
+    "expected": {
+      "attack": { "damageMultiplier": 2 },
+      "smash": { "poiseDamageBonus": 0.5, "damageMultiplier": 2 },
+      "defend": { "blockMultiplier": 1, "damageMultiplier": 2 }
+    }
+  },
+  "problems": [
+    { "name": "none enabled", "disabled": ["attack", "smash", "defend", "skill"], "codes": ["noneEnabled"] },
+    { "name": "clean", "disabled": [], "codes": [] }
+  ]
+}
