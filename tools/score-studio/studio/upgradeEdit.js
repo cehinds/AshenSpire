@@ -5,7 +5,7 @@ import editConfig from './upgradeEdit.json' with { type: 'json' };
 import { NewEffect } from './featureDefaults.js';
 import { UpgradeOf } from './upgradeBlock.js';
 
-const TEXT_FIELD = 'textTemplate';
+const TEXT_FIELD = editConfig.textField;
 const CostPool = Object.freeze({
     sp: 'sp',
     mp: 'mp',

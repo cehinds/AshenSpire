@@ -1,5 +1,7 @@
 {
   "$note": "How the card upgrade section edits a card's own upgrade block, read by studio/upgradeEdit.js and studio/upgradeSection.js. The block holds only what the upgraded card changes; the game merges it over the card.",
+  "textField": "textTemplate",
+  "$note_textField": "The upgrade field that holds the upgraded card's own text.",
   "costFields": {
     "$note": "The upgrade fields each price writes: a card's SP is its staminaCost and its action cost, its MP is its manaCost. The charged field is always written, so a formula-priced card's upgrade keeps its price when the game resolves it; the others only when the card has them.",
     "sp": [
