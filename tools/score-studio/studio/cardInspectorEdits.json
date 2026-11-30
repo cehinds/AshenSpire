@@ -404,6 +404,7 @@
     "tagPrefix": "maneuver:",
     "kindStances": {
       "attack": "attack",
+      "smash": "smash",
       "defend": "defend",
       "sweep": "sweep",
       "counter": "counter"

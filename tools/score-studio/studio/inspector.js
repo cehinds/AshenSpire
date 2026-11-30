@@ -14,7 +14,7 @@ import {
 import { RenderNameHint } from './naming.js';
 import { FaceAmountFor, RenderTextWarnings } from './cardText.js';
 import {
-    CardKindOf,
+    PickerKindOf,
     CardSchoolsOf,
     GetCardTarget,
     LiveCardIdFor,
@@ -246,7 +246,7 @@ export function RenderShownCosts(def)
 
 function renderBasicsFields(def)
 {
-    const kind = CardKindOf(def);
+    const kind = PickerKindOf(def);
     ApplyCardKindOptions(
         byId(InspectorId.type),
         kind,
