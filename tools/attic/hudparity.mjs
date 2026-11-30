@@ -42,7 +42,7 @@
 //                  difference at all means the two screens have stopped sharing
 //                  it. THIS IS THE LOAD-BEARING CHECK AND IT HAS NO THRESHOLD.
 //   P3 HIS SCALE   that trough percentage equals `max / reference`, with the
-//                  reference IMPORTED from src/content/resources.js — so a row
+//                  reference IMPORTED from content/source/balanceHudBars.json — so a row
 //                  that stops carrying `domainMax` (the wire from his ruling to
 //                  the render) goes red here even though both screens still
 //                  agree with each other.
@@ -719,7 +719,7 @@ async function main() {
   console.log('DOOR: source tree over http in headless Chromium; each screen reached by its own ?shot=');
   console.log('      state; pools posed through the run\'s own fields (main.js reach doors, the same fields');
   console.log('      a curse and an armour mod write); every box read with getBoundingClientRect() off the');
-  console.log('      live page. The reference table is imported from src/content/resources.js so it cannot');
+  console.log('      live page. The reference table is imported from content/source/balanceHudBars.json so it cannot');
   console.log('      drift from the render — P3R is the one line that says what it should BE.');
   console.log(`      reference read from the tree: HP ${refTable.hp}, MP ${refTable.mana}, SP ${refTable.stamina}`);
   if (onlyShape || onlyPose) {
@@ -728,7 +728,7 @@ async function main() {
 
   // ---- P3R — HIS RULING, CHECKED AGAINST THE ONE TYPED COPY ---------------
   if (refTable.hp !== HIS_REFERENCE.hp || refTable.mana !== HIS_REFERENCE.mana || refTable.stamina !== HIS_REFERENCE.stamina) {
-    fail(`FINDING P3R/reference src/content/resources.js HUD_REFERENCE_MAX = `
+    fail(`FINDING P3R/reference content/source/balanceHudBars.json referenceMax = `
       + `{ hp: ${refTable.hp}, mana: ${refTable.mana}, stamina: ${refTable.stamina} }, his ruling of 2026-08-22 is `
       + `{ hp: ${HIS_REFERENCE.hp}, mana: ${HIS_REFERENCE.mana}, stamina: ${HIS_REFERENCE.stamina} } — the reference moved without this gate moving `
       + 'with it. If he changed his mind, change this line in the same act; if he did not, the scale is wrong.');
@@ -1042,9 +1042,9 @@ async function selftest() {
     {
       // Poise belongs on the combat player card, not in the canonical top HUD.
       name: 'poise returns to the combat top HUD',
-      file: 'src/content/resources.js',
-      find: "    surfaces: ['model'],\n    source: 'poise',",
-      replace: "    surfaces: ['main', 'model'],\n    source: 'poise',",
+      file: 'content/source/balanceHudBars.json',
+      find: '"model"\n      ],\n      "source": "poise"',
+      replace: '"main",\n        "model"\n      ],\n      "source": "poise"',
       expectRed: /FINDING P1\/rows .*missing-from-map=\["poise"\]/,
     },
     {
@@ -1105,18 +1105,18 @@ async function selftest() {
       // population — and BOTH screens agree about the wrong number, so P2 is
       // green. Only P3 can see this one.
       name: 'the hp row loses domainMax, so the ceiling reverts to the derived population',
-      file: 'src/content/resources.js',
-      find: "    source: 'hp',\n    domainMax: HUD_REFERENCE_MAX.hp,",
-      replace: "    source: 'hp',",
+      file: 'content/source/balanceHudBars.json',
+      find: '    "hp": 200,\n',
+      replace: '',
       expectRed: /FINDING P3\/his-scale .*no longer measured against his reference|FINDING P3\/his-scale .*want=/,
     },
     {
       // 4 — HIS NUMBER MOVES. Both screens agree, the wire is intact, and the
       // scale is not the one he ruled. Only the typed copy can see this.
       name: 'the reference is quietly changed from 200 to 321',
-      file: 'src/content/resources.js',
-      find: '  hp: 200,',
-      replace: '  hp: 321,',
+      file: 'content/source/balanceHudBars.json',
+      find: '"hp": 200,',
+      replace: '"hp": 321,',
       expectRed: /FINDING P3R\/reference/,
     },
     {
