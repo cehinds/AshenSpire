@@ -30,9 +30,6 @@
       "icon": "unknown",
       "tint": "#8b7cd6",
       "stackMode": "refresh",
-      "decay": {
-        "duration": "{values.turns}"
-      },
       "modifiers": {
         "spellDamageDealtMult": "{values.spellDamageMult}"
       },

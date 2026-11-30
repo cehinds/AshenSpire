@@ -58,7 +58,6 @@
       "name": "Frost",
       "icon": "frost",
       "stackMode": "add",
-      "decay": "none",
       "proc": {
         "threshold": "{values.threshold}",
         "burstPercent": "{values.burstPercent}",

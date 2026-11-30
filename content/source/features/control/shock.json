@@ -51,7 +51,6 @@
       "icon": "motion",
       "tint": "#e8d46a",
       "stackMode": "add",
-      "decay": "perTurnEnd",
       "tooltip": "Each stack: +{derived.lightningTakenPercent}% lightning damage taken, and a {values.actionLossChancePerStack}% chance to lose an action at its next turn (a chance, never previewed). One stack wears off each turn. At most {values.cap}."
     },
     "coreElement": {
