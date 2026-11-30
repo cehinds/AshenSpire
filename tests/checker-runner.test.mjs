@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { LoadRegistry } from './helpers/test-registry-file.mjs';
 import {
   CheckedResults,
+  FailingResults,
   FailNamesShown,
   RunSuite,
   SuiteLanes,
@@ -15,6 +16,7 @@ import {
   SuitesInLane,
 } from './checkers/suites.mjs';
 import { Checkers } from './checkers/index.mjs';
+import { SuiteProblems } from './checkers/suiteRules.mjs';
 import {
   LoadCheckerCases,
   RepoRoot,
@@ -103,6 +105,27 @@ test('an item listed in criteria.off is skipped with its reason and not counted'
   assert.deepEqual(skipped.map(result => result.detail), Object.values(RUNNER.offItem.off));
   assert.equal(CheckedResults(outcome.results).length, outcome.results.length - skipped.length);
   assert.equal(linePrefix(outcome), RUNNER.offItem.linePrefix);
+});
+
+test('a template suite runs its parts after its own template, in order, under one id', () =>
+{
+  const { partsSuite } = RUNNER;
+  const outcome = runCase(partsSuite);
+  assert.equal(outcome.error, '');
+  assert.deepEqual(outcome.results.map(result => result.name), partsSuite.names);
+  assert.deepEqual(FailingResults(outcome).map(result => result.name), partsSuite.failing);
+  const skipped = outcome.results.filter(result => result.skipped);
+  assert.deepEqual(skipped.map(result => result.name), Object.keys(partsSuite.off));
+});
+
+test('a studio oracle with a reason keeps the suite rules', () =>
+{
+  assert.deepEqual(SuiteProblems(RUNNER.studioOracle.suite), []);
+});
+
+test('a derive probe may give a valuesMatch expected value', () =>
+{
+  assert.deepEqual(SuiteProblems(RUNNER.deriveOracle.suite), []);
 });
 
 test('every committed suite names a known checker, a known lane and a category', () =>

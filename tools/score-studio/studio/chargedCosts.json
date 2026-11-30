@@ -1,0 +1,28 @@
+{
+  "$note": "How Score Studio prices a card the way a fight charges it.",
+  "referenceFight": {
+    "$note": "The fight Studio prices cards in and opens its sandbox with. A card is priced as its own class when the game has it, else as defaultClassId.",
+    "defaultClassId": "reaver",
+    "enemyId": "wanderingSoldier",
+    "seed": 42
+  },
+  "xCost": "X",
+  "pin": {
+    "$note": "An SP or MP typed on a card writes both prices and these fields: costRule fixed stops the cost formula, manaAsWritten makes the engine charge manaCost as written. Un-pinning restores the fields and priceFields from the shipped card.",
+    "fields": {
+      "costRule": "fixed",
+      "manaAsWritten": true
+    },
+    "priceFields": [
+      "staminaCost",
+      "cost",
+      "manaCost"
+    ]
+  },
+  "costRuleText": {
+    "$note": "The Studio text key the card editor shows for a card priced by the cost formula, and for one with a set price, in the element outputId names.",
+    "outputId": "edit-cost-rule",
+    "formula": "cardsTab.basics.costRuleFormula",
+    "set": "cardsTab.basics.costRuleSet"
+  }
+}
