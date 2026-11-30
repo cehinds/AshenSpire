@@ -7,6 +7,7 @@ const { spawn } = require('node:child_process');
 const { Readable } = require('node:stream');
 const { Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
+const { Fill } = require('./template');
 
 const COMMIT_PATTERN = /^[0-9a-f]{40}$/;
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
@@ -64,12 +65,51 @@ function ValidateManifest(manifest, config, channel)
     return '';
 }
 
+const VERSION_SEPARATOR = '.';
+
+// Dotted numbers compared part by part (0.7.5.393 > 0.7.5.99); null when either is not numeric.
+function CompareVersions(left, right)
+{
+    const leftParts = String(left).split(VERSION_SEPARATOR).map(Number);
+    const rightParts = String(right).split(VERSION_SEPARATOR).map(Number);
+    const length = Math.max(leftParts.length, rightParts.length);
+    for (let index = 0; index < length; index += 1)
+    {
+        const leftPart = leftParts[index] ?? 0;
+        const rightPart = rightParts[index] ?? 0;
+        if (Number.isNaN(leftPart) || Number.isNaN(rightPart))
+        {
+            return null;
+        }
+        if (leftPart !== rightPart)
+        {
+            return Math.sign(leftPart - rightPart);
+        }
+    }
+    return 0;
+}
+
+// An older or equal build is not an update unless the config allows going back.
+function IsNotNewer(installed, manifest)
+{
+    if (!installed.version)
+    {
+        return false;
+    }
+    const order = CompareVersions(manifest.version, installed.version);
+    return order !== null && order <= 0;
+}
+
 function CompareManifest(options)
 {
-    const { installed, manifest, channel, shellVersion } = options;
+    const { installed, manifest, channel, shellVersion, allowDowngrade } = options;
     if (manifest.shellVersion > shellVersion)
     {
         return STATUS.shellRequired;
+    }
+    if (!allowDowngrade && IsNotNewer(installed, manifest))
+    {
+        return STATUS.current;
     }
     const isSame = installed.commit === manifest.commit && installed.channel === channel;
     return isSame ? STATUS.current : STATUS.available;
@@ -165,16 +205,60 @@ function VerifyArchive(archiveFile, sha256, bytes)
     return crypto.createHash('sha256').update(content).digest('hex') === sha256;
 }
 
-function ExtractArchive(archiveFile, destDir, tarCommand)
+const WINDOWS_PLATFORM = 'win32';
+const ROOT_TOKEN_KEYS = ['SystemRoot', 'SYSTEMROOT', 'windir'];
+const STDERR_LIMIT = 400;
+const ARCHIVE_SEPARATOR = '/';
+
+// Windows' own bsdtar when it exists, so a GNU tar earlier on PATH (Git Bash) is never used.
+function TarCommandFor(config, options = {})
+{
+    const { platform = process.platform, env = process.env, exists = fs.existsSync } = options;
+    const template = config.desktop.tarCommandWindows;
+    if (platform !== WINDOWS_PLATFORM || !template)
+    {
+        return config.desktop.tarCommand;
+    }
+    const root = ROOT_TOKEN_KEYS.map((key) => env[key]).find(Boolean);
+    const candidate = root
+        ? Fill(template, { SystemRoot: root })
+        : '';
+    return candidate && exists(candidate)
+        ? candidate
+        : config.desktop.tarCommand;
+}
+
+// Runs in the destination folder with a relative archive path: no drive letter reaches tar.
+function TarArguments(archiveFile, destDir)
+{
+    const relative = path.relative(destDir, archiveFile).split(path.sep).join(ARCHIVE_SEPARATOR);
+    return ['-xzf', relative, '-C', '.'];
+}
+
+function ExtractArchive(archiveFile, destDir, tarCommand, failedTemplate = '{code}: {detail}')
 {
     fs.mkdirSync(destDir, { recursive: true });
     return new Promise((resolve, reject) =>
     {
-        const child = spawn(tarCommand, ['-xzf', archiveFile, '-C', destDir], { stdio: 'ignore' });
+        const child = spawn(
+            tarCommand,
+            TarArguments(archiveFile, destDir),
+            { cwd: destDir, stdio: ['ignore', 'ignore', 'pipe'] },
+        );
+        let detail = '';
+        child.stderr.on('data', (chunk) =>
+        {
+            detail = `${detail}${chunk}`.slice(-STDERR_LIMIT);
+        });
         child.on('error', reject);
         child.on('exit', (code) =>
         {
-            return code === 0 ? resolve() : reject(new Error(`tar exited with code ${code}`));
+            if (code === 0)
+            {
+                resolve();
+                return;
+            }
+            reject(new Error(Fill(failedTemplate, { code, detail: detail.trim() })));
         });
     });
 }
@@ -253,7 +337,12 @@ async function PrepareSnapshot(options)
         }
         const unpackDir = path.join(tempDir, 'unpacked');
         report({ stage: STAGE.installing });
-        await ExtractArchive(archiveFile, unpackDir, config.desktop.tarCommand);
+        await ExtractArchive(
+            archiveFile,
+            unpackDir,
+            TarCommandFor(config),
+            config.desktop.messages.tarFailed,
+        );
         const fileList = ReadFileList(unpackDir, config);
         fs.rmSync(finalDir, { recursive: true, force: true });
         fs.renameSync(unpackDir, finalDir);
@@ -275,6 +364,9 @@ async function PrepareSnapshot(options)
 module.exports = {
     STAGE,
     CompareManifest,
+    CompareVersions,
+    TarArguments,
+    TarCommandFor,
     DownloadAsset,
     ExtractArchive,
     FetchManifest,

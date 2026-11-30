@@ -95,6 +95,8 @@
   },
   "updateCheck": {
     "timeoutMs": 15000,
+    "allowDowngrade": false,
+    "$note_allowDowngrade": "When false, a channel build whose version is not newer than the installed one reads as up to date.",
     "downloadTimeoutMs": 600000,
     "$note_downloadTimeoutMs": "Longest a snapshot or installer download may take.",
     "progressMinIntervalMs": 100,
@@ -114,6 +116,8 @@
     "tempPrefix": ".incoming-",
     "mergeBackupPrefix": "workspace-backup-",
     "tarCommand": "tar",
+    "tarCommandWindows": "{SystemRoot}\\System32\\tar.exe",
+    "$note_tarCommandWindows": "Windows tar (bsdtar) used instead of whatever tar is first on PATH; {SystemRoot} comes from the environment.",
     "artFetchScript": "tools/fetch-art.mjs",
     "artFetchDownloadedText": "files verified into",
     "serverUrlPattern": "http://localhost:(\\d+)/",
@@ -191,7 +195,8 @@
       "upToDate": "Up to date.",
       "updatedTo": "Updated to {version}.",
       "updateFailed": "The update did not install: {error}",
-      "busy": "Another change is still running."
+      "busy": "Another change is still running.",
+      "tarFailed": "tar exited with code {code}: {detail}"
     }
   }
 }

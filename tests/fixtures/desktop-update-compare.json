@@ -1,0 +1,85 @@
+{
+  "$note": "Fixture for tests/score-studio-desktop-version.test.mjs: version orderings, update statuses with and without allowDowngrade, and which tar command each platform picks.",
+  "orderings": [
+    { "left": "0.7.5.393", "right": "0.7.5.391", "expected": 1 },
+    { "left": "0.7.5.391", "right": "0.7.5.393", "expected": -1 },
+    { "left": "0.7.5.393", "right": "0.7.5.393", "expected": 0 },
+    { "left": "0.7.5.99", "right": "0.7.5.393", "expected": -1 },
+    { "left": "0.8", "right": "0.7.9.9", "expected": 1 },
+    { "left": "1.0", "right": "1.0.0.0", "expected": 0 },
+    { "left": "abc", "right": "0.7.5.1", "expected": null }
+  ],
+  "commits": { "installed": "a", "other": "b" },
+  "statuses": [
+    {
+      "name": "a newer channel build is available",
+      "installedVersion": "0.7.5.391",
+      "manifestVersion": "0.7.5.393",
+      "sameCommit": false,
+      "allowDowngrade": false,
+      "expected": "available"
+    },
+    {
+      "name": "an older channel build is not offered",
+      "installedVersion": "0.7.5.393",
+      "manifestVersion": "0.7.5.391",
+      "sameCommit": false,
+      "allowDowngrade": false,
+      "expected": "current"
+    },
+    {
+      "name": "an equal version from another commit is not offered",
+      "installedVersion": "0.7.5.393",
+      "manifestVersion": "0.7.5.393",
+      "sameCommit": false,
+      "allowDowngrade": false,
+      "expected": "current"
+    },
+    {
+      "name": "an older build is offered when downgrades are allowed",
+      "installedVersion": "0.7.5.393",
+      "manifestVersion": "0.7.5.391",
+      "sameCommit": false,
+      "allowDowngrade": true,
+      "expected": "available"
+    },
+    {
+      "name": "an unknown installed version falls back to the commit check",
+      "installedVersion": "",
+      "manifestVersion": "0.7.5.391",
+      "sameCommit": false,
+      "allowDowngrade": false,
+      "expected": "available"
+    }
+  ],
+  "tarCommands": [
+    {
+      "name": "windows uses System32 tar when it exists",
+      "platform": "win32",
+      "env": { "SystemRoot": "C:\\Windows" },
+      "exists": true,
+      "expected": "C:\\Windows\\System32\\tar.exe"
+    },
+    {
+      "name": "windows falls back to tar when System32 tar is missing",
+      "platform": "win32",
+      "env": { "SystemRoot": "C:\\Windows" },
+      "exists": false,
+      "expected": "tar"
+    },
+    {
+      "name": "windows without SystemRoot falls back to tar",
+      "platform": "win32",
+      "env": {},
+      "exists": true,
+      "expected": "tar"
+    },
+    {
+      "name": "linux uses tar",
+      "platform": "linux",
+      "env": { "SystemRoot": "C:\\Windows" },
+      "exists": true,
+      "expected": "tar"
+    }
+  ]
+}

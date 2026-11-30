@@ -122,6 +122,7 @@ async function CheckForUpdate(session, channel)
         manifest: fetched.manifest,
         channel,
         shellVersion: session.config.shellVersion,
+        allowDowngrade: session.config.updateCheck.allowDowngrade,
     });
     return { status, current, latest: LatestOf(fetched.manifest), message: '' };
 }
@@ -255,6 +256,7 @@ async function ApplyUpdateUnguarded(session, channel, options = {})
         manifest: fetched.manifest,
         channel,
         shellVersion: session.config.shellVersion,
+        allowDowngrade: session.config.updateCheck.allowDowngrade,
     });
     if (status === 'shell-required')
     {
