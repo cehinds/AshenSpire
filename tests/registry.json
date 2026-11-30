@@ -7580,7 +7580,8 @@
         "number or token takes a number or a listed token and refuses anything else": true,
         "wording inserts a picked token at the cursor and previews it filled": true,
         "a checkbox writes true or false": true,
-        "the Cards status dropdown reads statuses.json and lists every status cards use": true
+        "the Cards status dropdown reads statuses.json and lists every status cards use": true,
+        "a sectionsWith source names every flagged section, so a new mechanics family counts": true
       }
     },
     "tests/content-editor-gate.test.mjs": {
@@ -7805,6 +7806,15 @@
         "RunShipScript runs the configured script with the title and reads both streams": true,
         "a title written like a flag reaches ship as a plain title": true,
         "the dry-run variable makes the ship script only list its edits": true
+      }
+    },
+    "tests/content-editor-status-sections.test.mjs": {
+      "category": "content",
+      "$note": "The Statuses and Keywords forms only write what the content build can project: a status linked",
+      "on": true,
+      "tests": {
+        "a feature-linked status shows no Name or Tooltip, and its edits still project": true,
+        "a keyword edit saves without a feature link and projects cleanly": true
       }
     },
     "tests/content-editor-store.test.mjs": {
