@@ -8,8 +8,9 @@ import {
     RemovedCoreIds,
 } from './history.js';
 import { SyncAutoNames } from './naming.js';
+import draftConfig from './draft.json' with { type: 'json' };
 
-export const DRAFT_STORAGE_KEY = 'ashenspire:scoreStudioDraft:v1';
+export const DRAFT_STORAGE_KEY = draftConfig.storageName;
 const DRAFT_SAVE_DELAY_MS = 300;
 const PAGE_HIDE_EVENT = 'pagehide';
 const VISIBILITY_CHANGE_EVENT = 'visibilitychange';
