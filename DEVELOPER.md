@@ -209,7 +209,7 @@ size, AR, DR, PR, Ward, Poise — is one row of `src/content/derivedStats.js`
 `src/model/statRows.js` decides which rows a run, fight or preview reads (the
 run's snapshot, the retired homes restated exactly for a pre-ruleset-7 run, or
 the live table) and converts the retired settings keys. Hand behaviour options
-live in `src/content/handRules.js` (defaults), `src/model/handRules.js`
+live in `content/source/balanceHandRules.json` (defaults), `src/model/handRules.js`
 (settings and the fight's rows), and `src/engine/handRules.js`
 (draw/retention/discard planning). Run
 `node --test tests/stat-rows.test.mjs tests/hand-rules.test.mjs tests/advanced-config.test.mjs tests/advanced-settings-groups.test.mjs`
