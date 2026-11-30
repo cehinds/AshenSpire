@@ -29,9 +29,10 @@ Their words, comparisons and limit fields live in `tests/checkers/templates/temp
 
 Probes are named hooks that fetch one value.
 
-- Engine probes come later, in `src/engine/probes/*.js` (`EngineProbes`).
+- Engine probes (kind `game`) come later, in `src/engine/probes/*.js` (`EngineProbes`).
+- The `actual` side of every fight, status, map, reward, deck and card check becomes an engine probe.
 - The engine never imports `tests/`.
-- Test-side extractors live in `tests/checkers/probes/*.mjs`, one module per kind: `json.*`, `config.*`, `csv.*`, `source.*`, `git.*`, `readme.*`, `rule.*`.
+- Test-side extractors live in `tests/checkers/probes/*.mjs`, one module per kind: `json.*`, `derive.*`, `config.*`, `csv.*`, `source.*`, `git.*`, `readme.*`, `rule.*`.
 - The kind is the part of the id before the dot.
 - `tests/checkers/probes/index.mjs` exports a frozen `Probes` map, and an id registered twice fails.
 - A probe is `Probe({ configs, root, args })`.
@@ -39,10 +40,41 @@ Probes are named hooks that fetch one value.
 
 ## Oracle rule
 
-In `valuesMatch`, the `expected` probe must be of kind `json`.
-Expected values come from the JSON the game reads, never from the code under test.
+In `valuesMatch`, the `expected` probe must be of kind `json` or `derive`.
+Expected values come from the JSON the game reads, or from a pure function of that JSON, never from the code under test.
+A `json` probe reads a value as written.
+A `derive` probe works a value out of JSON alone, such as a level table lookup or a row merged with its override.
+Each derive probe is built with `DeriveProbe({ reads, Derive })` in `tests/checkers/probes/derive.mjs` and registered in its `DeriveProbes` map.
+`reads` lists the repo JSON files it reads, and `Derive({ files, args })` gets only those files' data and its args.
+A derive probe never sees the suite's configs, the repo root or the engine.
+`tests/checker-templates.test.mjs` fails if `derive.mjs` imports from `src/`, `engine/` or `games/` (`deriveForbiddenImports` in `templates.json`).
 A field may opt out only with `"oracle": "studio"` and a `reason`.
 Breaking the rule is suite rule `suiteExpectedNotJson`, and an opt-out with no reason is `suiteOracleNeedsReason`.
+
+## Checker mapping
+
+Each legacy checker, the template it becomes, and its probes.
+`game.*` probes are engine probes; every other kind is test-side.
+The probe names are the planned ids; each port registers the ones it uses.
+
+| Legacy checker | Template | Actual or list probes | Expected or rule probes |
+| --- | --- | --- | --- |
+| `cardLimitsRespected` | `itemsObeyRule` | items: `json.keys` over the card files `CARD_LIMITS` names | rule: `rule.cardLimits` (effects and drawbacks against `CARD_LIMITS`) |
+| `cardsMatchJson` | `valuesMatch`, variants base and upgraded | `game.resolvedCard` | `json.value` on the card's fields |
+| `contentFilesValid` | `itemsObeyRule` | items: `config.files` | rule: `rule.jsonParses`, then `rule.numbersHaveNotes` as a part |
+| `enemiesMatchJson` | `valuesMatch`, variants the levels | `game.fightEnemy` | `derive.enemyLevelHp` (today's enemyJsonNumbers); attributes and cards need `derive.enemyProfile`, which must not call the profile functions |
+| `statusesMatchJson` | `valuesMatch` | `game.statusBurst` | `derive.statusRow` (the statuses.json row with its fixCoreMechanics.json override) |
+| `settingsDefaultsMatchJson` | `valuesMatch` | `game.settingDefault` | `json.value` at each setting's config path |
+| `startingDecksMatchJson` | `valuesMatch` | `game.startingDeck` | `derive.starterRecipe` (starterDeck.json and the gear rows) |
+| `rewardsRespectPools` | `itemsObeyRule` | items: classes × seeds; `game.rewardOffers`, `game.shopOffers` | rule: `rule.offersInPool` against `derive.rewardPool` |
+| `mapsRespectRoutes` | `itemsObeyRule` | items: tiers × seeds; `game.actMap` | rule: `rule.mapKeepsRoutes` against routes.json, with the criteria tolerance |
+| `textKeysResolve` | `everyHas` | from: `source.textKeys` | in: `csv.keys` of uiStrings.csv |
+| `toolsIndexed` | `everyHas`, `bothWays` | from: `git.trackedTools` | in: `readme.toolsIndex` |
+| `fightsFinish` | `runEndsWithin` | items: classes × enemies; run: `game.headlessFight` | limits: `turns` from criteria |
+| `generatedFilesCurrent` | `commandSucceeds` | none | none (built in step 1 as a shadow) |
+| `studioCostsMatchFight` (planned; not on dev yet) | `valuesMatch` | `game.fightCardCost` | `json.value` on Studio's cost JSON |
+
+The helper modules `enemyFight`, `enemyJsonNumbers`, `enemySheetRow`, `gameRegistries` and `headlessFight` become the probes above and are then removed.
 
 ## Runner
 
@@ -58,9 +90,9 @@ Breaking the rule is suite rule `suiteExpectedNotJson`, and an opt-out with no r
 - Legacy checkers and their template versions run side by side.
 - `tests/registry.json` `shadowSuites` holds `{ shadowOf, template, criteria }` entries, and no lane runs them.
 - A shadow takes its lane, `on` and `configs` from the suite it shadows, and that suite's criteria when it gives none.
-- `tests/checker-parity.test.mjs` asserts, for each shadow:
+- `tests/checker-parity.test.mjs` runs in the slow lane (`runner.lanes.slow`) and asserts, for each shadow:
   - the legacy suite and its shadow give the same ordered `[name, ok, skipped]` list and count;
-  - every `checker-cases.json` case of the legacy checker gives the same `failing` set through both.
+  - every `checker-cases.json` case of the legacy checker gives the same rows, count and `failing` set through both.
 - A case whose criteria differ for the template carries `shadowCriteria`.
 - Steps:
   1. Scaffold: this doc, the 5 templates with unit tests, the probe registry, runner and rule support, `shadowSuites`, the parity test, and the first port (`generatedFilesCurrent` as a `commandSucceeds` shadow).
