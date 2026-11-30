@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
+- **Tidier engine and screen code, merge train** ([#3198](https://github.com/cehinds/AshenSpire/pull/3198), `0.7.5.373`). Lands #3178 and #3182 together.
 - **Tidier screen code** ([#3182](https://github.com/cehinds/AshenSpire/pull/3182), `0.7.5.373`). Six screens are split into small named parts that are easier to change. They look and work the same.
 - **Tidier combat engine code** ([#3178](https://github.com/cehinds/AshenSpire/pull/3178), `0.7.5.373`). The hand, counter-return and enemy reaction rules are easier to read, and shield evasion defaults sit in JSON. Fights play the same.
 - **Tidier stylesheets** ([#3168](https://github.com/cehinds/AshenSpire/pull/3168), `0.7.5.373`). Two stylesheets now list one style rule per line. Nothing looks different.
