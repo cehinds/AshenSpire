@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Sturdier screen tests** ([#3180](https://github.com/cehinds/AshenSpire/pull/3180), `0.7.5.335`). Three screen tests now read their checks from JSON tables. Nothing in the game changes.
+- **Sturdier screen tests** ([#3180](https://github.com/cehinds/AshenSpire/pull/3180), `0.7.5.337`). Three screen tests now read their checks from JSON tables. Nothing in the game changes.
+- **Score Studio literal check** ([#3172](https://github.com/cehinds/AshenSpire/pull/3172), `0.7.5.337`). A test now caps the hard-coded words and numbers in each Score Studio file, so new values go into JSON. Nothing looks or works differently.
 - **Control and build-up statuses get feature files** ([#3152](https://github.com/cehinds/AshenSpire/pull/3152), `0.7.5.335`). Shock, Chill, Freeze, Silenced, Knockback, Bleed, Frost, Insanity and their Resist statuses each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
 
 ## 2026-11-29
