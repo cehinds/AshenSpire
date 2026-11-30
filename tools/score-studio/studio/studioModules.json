@@ -298,6 +298,12 @@
       "$note": "A card's own upgrade block, and keeping an edited one through a subclass refresh. No imports, no listeners."
     },
     {
+      "id": "upgradeAutoText",
+      "path": "./upgradeAutoText.js",
+      "enabled": true,
+      "$note": "The upgraded card text kept written from its upgraded effects (Auto), and the number edit that keeps it so. No listeners."
+    },
+    {
       "id": "upgradePreview",
       "path": "./upgradePreview.js",
       "enabled": true,

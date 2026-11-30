@@ -17,6 +17,7 @@ await import('../tools/score-studio/studio/naming.js');
 await import('../tools/score-studio/studio/cardFaceBuild.js');
 const Block = await import('../tools/score-studio/studio/upgradeBlock.js');
 const Edit = await import('../tools/score-studio/studio/upgradeEdit.js');
+const AutoText = await import('../tools/score-studio/studio/upgradeAutoText.js');
 
 const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/studio-upgrade-edit.json', import.meta.url));
 const ROOT_PATH = fileURLToPath(new URL('../', import.meta.url));
@@ -105,4 +106,19 @@ test('a generated subclass card keeps the upgrade the designer wrote through a r
     });
     assert.notDeepEqual(refreshed.upgrade, written, 'the refresh alone rebases the upgrade');
     assert.deepEqual(Block.KeepAuthoredUpgrade(card, refreshed).upgrade, written);
+});
+
+test('a number edit rewrites the Auto upgrade text, and a typed text is left alone', () =>
+{
+    const card = sweepCard();
+    Edit.AddUpgradeEffect(card, Case.addedOp);
+    AutoText.SyncUpgradeText(card, true);
+    const index = card.upgrade.effects.length - 1;
+    AutoText.SetUpgradeNumber(card, index, 'amount', Case.editedAmount);
+    assert.equal(card.upgrade.effects[index].amount, Case.editedAmount);
+    assert.equal(card.upgrade.textTemplate, Case.upgradedText.replace('{block}', '{block}'));
+    AutoText.SetUpgradeAutoText(card, false);
+    Edit.SetUpgradeText(card, Case.typedText);
+    AutoText.SetUpgradeNumber(card, index, 'amount', 1);
+    assert.equal(card.upgrade.textTemplate, Case.typedText);
 });

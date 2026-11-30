@@ -21,7 +21,13 @@ import {
     UpgradeCostPools,
     UpgradedView,
 } from './upgradeEdit.js';
-import { TextFromEffects } from './effectText.js';
+import {
+    IsUpgradeAutoText,
+    SetUpgradeAutoText,
+    SetUpgradeNumber,
+    SyncUpgradeText,
+} from './upgradeAutoText.js';
+import { UseUpgradeNumberWriter } from './upgradeRows.js';
 import { RenderUpgradeTextView } from './cardTextView.js';
 import { UpgradePreview } from './upgradePreview.js';
 import { StudioText } from '../studioText.js';
@@ -36,22 +42,10 @@ const BaseCostOf = Object.freeze({
     [UpgradeCostPools.sp]: definition => definition.staminaCost ?? definition.cost ?? 0,
     [UpgradeCostPools.mp]: definition => definition.manaCost ?? 0,
 });
-// Auto per card, so switching cards keeps each one's choice; a card with no text of its own is Auto.
-const autoByCard = new Map();
 
 function byId(id)
 {
     return document.getElementById(id);
-}
-
-function isAutoText(definition)
-{
-    if (autoByCard.has(definition.id))
-    {
-        return autoByCard.get(definition.id);
-    }
-    const written = definition.upgrade?.textTemplate;
-    return !written || written === TextFromEffects(UpgradedView(definition));
 }
 
 // Auto keeps the upgraded text written from the upgraded effects, in the same step as the edit.
@@ -59,12 +53,9 @@ function mutateUpgrade(changeUpgrade)
 {
     MutateSelectedCard(definition =>
     {
-        const autoBefore = isAutoText(definition);
+        const autoBefore = IsUpgradeAutoText(definition);
         changeUpgrade(definition);
-        if (autoBefore && definition.upgrade)
-        {
-            SetUpgradeText(definition, TextFromEffects(UpgradedView(definition)));
-        }
+        SyncUpgradeText(definition, autoBefore);
         PruneEmptyUpgrade(definition);
     }, {
         autoName: false,
@@ -144,7 +135,7 @@ export function RenderUpgradeSection(definition)
     renderCosts(definition);
     renderKeywords(definition);
     renderDerived();
-    byId(Ids.autoToggle).checked = isAutoText(definition);
+    byId(Ids.autoToggle).checked = IsUpgradeAutoText(definition);
     byId(Ids.previewToggle).checked = UpgradePreview.upgraded;
     RenderUpgradeTextView(definition);
 }
@@ -215,7 +206,7 @@ function wireKeywords()
 function typeUpgradeText(event)
 {
     const definition = SelectedCardDef();
-    autoByCard.set(definition.id, false);
+    SetUpgradeAutoText(definition, false);
     byId(Ids.autoToggle).checked = false;
     MutateSelectedCard(draft => SetUpgradeText(draft, event.target.value), {
         recordHistory: false,
@@ -226,7 +217,7 @@ function typeUpgradeText(event)
 
 function toggleUpgradeAuto(event)
 {
-    autoByCard.set(SelectedCardDef().id, event.target.checked);
+    SetUpgradeAutoText(SelectedCardDef(), event.target.checked);
     mutateUpgrade(() =>
     {
     });
@@ -250,6 +241,7 @@ export function Wire()
     {
         return;
     }
+    UseUpgradeNumberWriter(SetUpgradeNumber);
     wireCosts();
     byId(Ids.addButton).addEventListener('click', addPicked);
     byId(Ids.list).addEventListener('click', removeUpgradeRow);

@@ -276,6 +276,9 @@
     "tools/score-studio/studio/toast.js": {
       "max": 3
     },
+    "tools/score-studio/studio/upgradeAutoText.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/upgradeBlock.js": {
       "max": 0
     },
