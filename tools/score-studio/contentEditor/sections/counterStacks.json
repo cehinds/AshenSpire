@@ -68,6 +68,53 @@
       "label": "Fade per turn",
       "type": "number",
       "hint": "Stacks lost at the start of the holder's turn."
+    },
+    {
+      "path": "answerInAnyStance",
+      "label": "Answer in any stance",
+      "type": "boolean",
+      "lineClass": "ce-label-wraps",
+      "default": false,
+      "hint": "While stacks are held, a Counter answers whatever stance you stand in."
+    },
+    {
+      "path": "armFromTag",
+      "label": "Counter tag arms any card",
+      "type": "boolean",
+      "lineClass": "ce-label-wraps",
+      "default": false,
+      "hint": "A card with a counter tag arms a Counter of that type and grants its stacks."
+    },
+    {
+      "path": "answerAttackTags",
+      "label": "Counters answer",
+      "type": "allExceptOnly",
+      "from": {
+        "file": "content/source/nodes.csv",
+        "whereIn": {
+          "parentId": [
+            "attackSource",
+            "camp",
+            "delivery",
+            "maneuver",
+            "range",
+            "damageType",
+            "school",
+            "targeting",
+            "trait"
+          ],
+          "visibility": [
+            ""
+          ]
+        }
+      },
+      "groupBy": "parentId",
+      "groupSource": {
+        "file": "content/source/nodes.csv"
+      },
+      "labelKey": "label",
+      "hintKey": "blurb",
+      "hint": "Which incoming attack tags a Counter answers. All, then untick the ones it ignores; or untick All and tick only the ones it answers."
     }
   ]
 }
