@@ -349,15 +349,15 @@
       "success": [
         {
           "kind": "count",
-          "label": "The menu closed after the choice",
-          "selector": ".studio-context-menu",
-          "max": 0
+          "label": "The copy is the selected tile",
+          "selector": ".studio-card-tile.is-selected[data-card-id^=\"custom.copy_\"]",
+          "min": 1
         },
         {
           "kind": "count",
-          "label": "Duplicate made a copy, so Delete is on",
-          "selector": "#pane-action-delete:not([disabled])",
-          "min": 1
+          "label": "The menu closed after the choice",
+          "selector": ".studio-context-menu",
+          "max": 0
         },
         {
           "kind": "consoleErrors",
@@ -377,15 +377,15 @@
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile"
+          "rightClick": ".studio-card-tile[data-card-id]"
         },
         {
           "wait": {
-            "ms": 500
+            "ms": 400
           }
         },
         {
-          "click": "#pane-action-duplicate"
+          "click": ".studio-context-menu [data-item-id=\"duplicate\"]"
         },
         {
           "wait": {
