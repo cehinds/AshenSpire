@@ -9,7 +9,8 @@ Every setting lives in [studioDesktop.json](studioDesktop.json).
 
 - **Download:** `https://github.com/cehinds/AshenSpire/releases/download/studio-<channel>/ScoreStudio-Setup.exe`, where the channel is `dev`, `test` or `release`.
 - Every push to that branch replaces the `studio-<channel>` prerelease (`.github/workflows/score-studio-desktop.yml`).
-- **Local build** (Node 22, NSIS 3, network): `node desktop/studio/build-installer.mjs --channel dev` writes to `build/score-studio-desktop/`.
+- **Local build** (Node 22, NSIS 3, network): `node desktop/studio/build-installer.mjs --channel dev` rebuilds the snapshot and writes to `build/score-studio-desktop/`.
+- `--reuse-snapshot` skips that rebuild only when the existing snapshot matches the channel and commit.
 
 ## Modes
 

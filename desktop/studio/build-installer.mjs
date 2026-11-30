@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds the Score Studio installer; usage and layout are in desktop/studio/README.md.
-// Usage: node desktop/studio/build-installer.mjs --channel <id> [--out <dir>] [--stage-only]
+// Usage: build-installer.mjs --channel <id> [--out <dir>] [--stage-only] [--reuse-snapshot]
 
 import { spawnSync } from 'node:child_process';
 import {
@@ -96,13 +96,32 @@ function ChannelFromArgs()
 const CHANNEL = ChannelFromArgs();
 const OUT = resolve(OptionValue('--out') || join(ROOT, ...INSTALLER.outFolder.split('/')));
 const STAGE_ONLY = args.includes('--stage-only');
+const REUSE_SNAPSHOT = args.includes('--reuse-snapshot');
 const SNAPSHOT_STAGE = join(OUT, 'stage');
 const FILE_LIST = join(SNAPSHOT_STAGE, CONFIG.snapshot.fileList);
 const APP = join(OUT, INSTALLER.stageFolder, INSTALLER.appFolder);
 
+function HeadCommit()
+{
+    const result = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' });
+    return result.stdout.trim();
+}
+
+// A snapshot is reused only when asked, and only when it was built for this channel and commit.
+function SnapshotIsCurrent()
+{
+    const manifestPath = join(OUT, CONFIG.assets.manifest);
+    if (!REUSE_SNAPSHOT || !existsSync(FILE_LIST) || !existsSync(manifestPath))
+    {
+        return false;
+    }
+    const manifest = ReadJson(manifestPath);
+    return manifest.channel === CHANNEL && manifest.commit === HeadCommit();
+}
+
 function EnsureSnapshot()
 {
-    if (existsSync(FILE_LIST))
+    if (SnapshotIsCurrent())
     {
         return;
     }
@@ -115,12 +134,8 @@ function EnsureSnapshot()
 
 function FindManifest()
 {
-    const candidates = [
-        join(OUT, CONFIG.assets.manifest),
-        join(SNAPSHOT_STAGE, CONFIG.assets.manifest),
-    ];
-    const found = candidates.find(existsSync);
-    if (!found)
+    const found = join(OUT, CONFIG.assets.manifest);
+    if (!existsSync(found))
     {
         Fail(`no ${CONFIG.assets.manifest} in ${OUT}`);
     }

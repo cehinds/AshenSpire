@@ -73,7 +73,7 @@ jobs:
           exit 1
 
       - name: Build the installer
-        run: node desktop/studio/build-installer.mjs --channel "$CHANNEL"
+        run: node desktop/studio/build-installer.mjs --channel "$CHANNEL" --reuse-snapshot
 
       - name: Check the three release assets exist
         run: |
