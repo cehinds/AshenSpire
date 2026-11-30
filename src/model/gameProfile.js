@@ -102,17 +102,18 @@ function NeutralEffects(rule)
     {
         return cached;
     }
-    const scaled = DISABLED_EFFECT_SCALES.filter(key => isScaledEffectKey(rule, key));
-    const neutral = scaled.length
-        ? Object.freeze({ ...rule, ...Object.fromEntries(scaled.map(key => [key, NEUTRAL_SCALE])) })
+    const scaledKeys = DISABLED_EFFECT_SCALES.filter(key => isScaledEffectKey(rule, key));
+    const neutralScales = Object.fromEntries(scaledKeys.map(key => [key, NEUTRAL_SCALE]));
+    const neutralRule = scaledKeys.length
+        ? Object.freeze({ ...rule, ...neutralScales })
         : rule;
-    neutralEffectsByRule.set(rule, neutral);
-    return neutral;
+    neutralEffectsByRule.set(rule, neutralRule);
+    return neutralRule;
 }
-export function gameModule(subject, id)
+export function gameModule(subject, moduleId)
 {
-    const rule = RawGameModule(subject, id);
-    return id === EFFECTS_MODULE
+    const rule = RawGameModule(subject, moduleId);
+    return moduleId === EFFECTS_MODULE
         ? NeutralEffects(rule)
         : rule;
 }
@@ -221,7 +222,9 @@ function projectGameCardCore(subject, idOrInstance, { rampless = false, probe = 
     }
     chosen.kindIds = ['classification.' + chosen.type];
     chosen.resourceCosts = { sp: chosen.staminaCost || 0, mp: chosen.manaCost || 0 };
-    const faceContext = subject?.gameProfile ? subject : { gameProfile: subjectProfile(subject) };
+    const faceContext = subject?.gameProfile
+        ? subject
+        : { gameProfile: subjectProfile(subject) };
     chosen = GateBlockBreakFace(chosen, faceContext);
     return probe ? chosen : freezeGameData(chosen);
 }
