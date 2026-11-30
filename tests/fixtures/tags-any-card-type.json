@@ -1,0 +1,42 @@
+{
+  "$note": "Every tag in these families goes on one card of every card type, then the card is played in a live fight. No tag may be refused by card type.",
+  "tagPrefixes": [
+    "camp:",
+    "maneuver:",
+    "school:",
+    "counter:",
+    "range:",
+    "targeting:",
+    "trait:",
+    "technique:",
+    "damage:",
+    "delivery:"
+  ],
+  "profile": {
+    "formatVersion": 1,
+    "core": "ashen.core@2.0.0",
+    "modules": {}
+  },
+  "classId": "reaver",
+  "seed": 511,
+  "enemyIds": [
+    "wanderingSoldier"
+  ],
+  "playerResources": {
+    "energy": 99,
+    "stamina": 99,
+    "maxStamina": 99,
+    "mana": 99,
+    "maxMana": 99,
+    "hp": 9999,
+    "maxHp": 9999
+  },
+  "enemyResources": {
+    "hp": 5000,
+    "maxHp": 5000
+  },
+  "playedEvent": "cardPlayed",
+  "unplayableKeyword": "unplayable",
+  "cardFamily": "card",
+  "copySuffix": "::tagMatrix::"
+}

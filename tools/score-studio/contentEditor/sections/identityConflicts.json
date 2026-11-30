@@ -1,0 +1,85 @@
+{
+  "id": "identityConflicts",
+  "label": "Tag conflicts",
+  "file": "content/source/balanceTagMechanics.json",
+  "entries": [
+    {
+      "path": "identityConflicts",
+      "label": "Two tags of one family"
+    }
+  ],
+  "fixedEntries": true,
+  "lockedKeys": [
+    "$note"
+  ],
+  "fields": [
+    {
+      "path": "unlistedWinner",
+      "label": "Unlisted winner",
+      "type": "select",
+      "options": [
+        "last",
+        "first"
+      ],
+      "hint": "Which authored tag wins when the family has no order or neither tag is in it."
+    },
+    {
+      "path": "precedence.camp",
+      "label": "Camp order",
+      "type": "list",
+      "itemType": "select",
+      "from": {
+        "options": [
+          "spell",
+          "physical"
+        ]
+      },
+      "hint": "A card with two camp: tags takes the first listed."
+    },
+    {
+      "path": "precedence.maneuver",
+      "label": "Stance order",
+      "type": "list",
+      "itemType": "select",
+      "from": {
+        "options": [
+          "counter",
+          "smash",
+          "sweep",
+          "ranged",
+          "casting",
+          "defend",
+          "attack"
+        ]
+      },
+      "hint": "A card with two maneuver: tags takes the first listed. Both tags stay on the card."
+    },
+    {
+      "path": "precedence.counter",
+      "label": "Counter order",
+      "type": "list",
+      "itemType": "select",
+      "from": {
+        "options": [
+          "spell",
+          "ranged",
+          "melee"
+        ]
+      },
+      "hint": "A card with two counter: tags shows the first listed."
+    },
+    {
+      "path": "precedence.targeting",
+      "label": "Targeting order",
+      "type": "list",
+      "itemType": "select",
+      "from": {
+        "options": [
+          "area",
+          "single"
+        ]
+      },
+      "hint": "A card with two targeting: tags takes the first listed."
+    }
+  ]
+}

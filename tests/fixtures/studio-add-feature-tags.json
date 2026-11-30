@@ -1,0 +1,16 @@
+{
+  "$note": "Tags Studio's Add feature list must offer on any card, weighted or not, so a counter or any stance can go on a skill, defense or power card.",
+  "expectedTags": [
+    "counter:melee",
+    "counter:ranged",
+    "counter:spell",
+    "maneuver:attack",
+    "maneuver:casting",
+    "maneuver:counter",
+    "maneuver:defend",
+    "maneuver:ranged",
+    "maneuver:smash",
+    "maneuver:sweep"
+  ],
+  "tagValuePrefix": "tag:"
+}

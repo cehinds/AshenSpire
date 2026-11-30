@@ -2,4 +2,4 @@
 // Do not edit by hand — edit the source file and re-run the build.
 
 import { withNotes } from '../noteKeys.js';
-export const balanceTagMechanics = withNotes({"oath":{"block":2,"$note":{"block":"Block each Oath card grants while you have not entered a stance this fight."}}});
+export const balanceTagMechanics = withNotes({"oath":{"block":2,"$note":{"block":"Block each Oath card grants while you have not entered a stance this fight."}},"identityConflicts":{"unlistedWinner":"last","precedence":{"camp":["spell","physical"],"maneuver":["counter","smash","sweep","ranged","casting","defend","attack"],"counter":["spell","ranged","melee"],"targeting":["area","single"]},"$note":{"unlistedWinner":"When a card carries two tags of one identity family (two maneuver: tags, say), the family's precedence list picks the one that sets the card's identity; first listed wins. 'last' or 'first': which authored tag wins when the family has no list or neither tag is listed. Every tag stays on the card either way.","precedence":"Per identity family (camp, maneuver, school, counter, range, targeting), the values in winning order."}}});
