@@ -21473,6 +21473,18 @@
         "every property rule resolves to its historical values or an explicit authored retune": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
+    "tests/triangle-hidden-intents.test.mjs": {
+      "category": "general",
+      "$note": "Under stances.ruleset triangle every intent read beyond the known one (charging, promoted,",
+      "on": true,
+      "tests": {
+        "triangle: a charging intent wears its triangle stance mark and keeps its tag": true,
+        "triangle: a promoted follow-up shows its triangle word and mark and keeps its tag": true,
+        "triangle: a read follow-up of a real enemy move carries its triangle look": true,
+        "maneuvers: charging, promoted and follow-up reads are unchanged": true,
+        "triangle: a hidden or partial read that hid the stance still hides it": true
+      }
+    },
     "tests/triangle-snapshot-stances.test.mjs": {
       "category": "general",
       "$note": "A fight on the stance triangle saves with its own stances in concurrent rows.",

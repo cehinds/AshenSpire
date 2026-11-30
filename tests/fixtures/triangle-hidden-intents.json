@@ -1,0 +1,38 @@
+{
+  "$note": "Intent reads under the stance triangle: charging, promoted and follow-up intents name stances by role (helpers/triangle-stances.mjs); hidden reads stay as hidden as before.",
+  "override": "maneuversOn",
+  "roles": [
+    "hitter",
+    "breaker",
+    "guard",
+    "idle"
+  ],
+  "charging": {
+    "kind": "attack",
+    "damage": 8,
+    "charging": {
+      "turnsLeft": 1,
+      "block": 5
+    }
+  },
+  "followUpIcon": "prepare",
+  "hiddenReads": [
+    {
+      "visibility": "clue",
+      "label": "Attack?"
+    },
+    {
+      "visibility": "clue",
+      "label": "Magic?"
+    },
+    {
+      "visibility": "clue",
+      "label": "Preparing?"
+    },
+    {
+      "visibility": "unknown",
+      "label": "?"
+    }
+  ],
+  "actionSerial": 1
+}
