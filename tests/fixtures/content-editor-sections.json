@@ -7,8 +7,7 @@
     "games/ashenspire",
     "engine/modules/characters/defaults.json",
     "tests/registry.json",
-    "tools/score-studio/studio/config",
-    "tools/score-studio/studioText"
+    "tools/score-studio/studio/config"
   ],
   "viewport": {
     "width": 1280,
@@ -65,15 +64,6 @@
       "value": 1,
       "file": "tools/score-studio/studio/config/studioSettings.json",
       "written": "\"min\": 1"
-    },
-    {
-      "section": "studioWording",
-      "search": "tabs.content",
-      "entry": "tabs.content",
-      "field": "Text",
-      "value": "Game data",
-      "file": "tools/score-studio/studioText/menus.json",
-      "written": "\"content\": \"Game data\""
     },
     {
       "section": "wording",

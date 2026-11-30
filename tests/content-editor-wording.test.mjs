@@ -5,9 +5,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CONTENT_STATUS } from '../tools/content-editor-error.mjs';
 import { PrepareContentText } from '../tools/content-editor-files.mjs';
-import { MergeConfig } from '../tools/score-studio/contentEditor/contentConfig.js';
 import { LintCopy } from '../tools/score-studio/contentEditor/copyLint.js';
-import { CodecFor } from '../tools/score-studio/contentEditor/fileCodecs.js';
 import {
     CsvShapeProblems,
     FormatCsvLike,
@@ -19,11 +17,6 @@ import { WordingTable } from '../tools/score-studio/contentEditor/wordingModel.j
 const UI_STRINGS_PATH = 'content/source/uiStrings.csv';
 const FIXTURE = readJson('tests/fixtures/content-editor-wording.json');
 const WORDING = readJson('tools/score-studio/contentEditor/wording.json');
-const STUDIO_WORDING = readJson('tools/score-studio/contentEditor/studioWording.json');
-const STUDIO_WORDING_CONFIG = MergeConfig(WORDING, STUDIO_WORDING);
-const EDITOR_UI = readJson('tools/score-studio/contentEditor/contentEditorUi.json');
-const JSON_INDENT = EDITOR_UI.sizes.jsonIndent;
-const STUDIO_CODEC = STUDIO_WORDING.codec;
 const CSV = FIXTURE.csv;
 const CSV_TEXT = CSV.lines.map((line) => `${line}${CSV.lineEnding}`).join('');
 const SHORT_FORM = WORDING.forms[0].column;
@@ -186,38 +179,4 @@ test('the token picker offers what code passes first, then tokens other forms us
     assert.equal(new Set(choices).size, choices.length);
     const [fullToken] = TemplateTokens(table.Cell(titled, FULL_FORM), WORDING.tokenPattern);
     assert.ok(choices.includes(fullToken));
-});
-
-test('a studioText file is a table of its text leaves and saves back byte for byte', () =>
-{
-    const { file, area, noteKey } = FIXTURE.studioText;
-    const codec = CodecFor(file, STUDIO_CODEC);
-    const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-    const table = codec.Parse(text);
-    const idIndex = table.columns.indexOf(STUDIO_CODEC.columns.id);
-    const ids = table.rows.map((cells) => cells[idIndex]);
-    assert.ok(ids.length > 0);
-    assert.ok(ids.every((id) => id.startsWith(`${area}${STUDIO_CODEC.pathSeparator}`)));
-    assert.ok(ids.every((id) => !id.endsWith(noteKey)));
-    assert.equal(codec.Format(text, table, JSON_INDENT), text);
-});
-
-test('an edited studioText row changes only its own leaf', () =>
-{
-    const { file, edit } = FIXTURE.studioText;
-    const codec = CodecFor(file, STUDIO_CODEC);
-    const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-    const table = new WordingTable(codec.Parse(text), STUDIO_WORDING_CONFIG);
-    const [firstId] = table.Ids();
-    const [valueForm] = STUDIO_WORDING.forms;
-    table.SetCell(
-        firstId,
-        valueForm.column,
-        edit,
-    );
-    const saved = codec.Format(text, table.table, JSON_INDENT);
-    const savedLines = saved.split('\n');
-    const changed = text.split('\n').filter((line, index) => line !== savedLines[index]);
-    assert.equal(changed.length, 1);
-    assert.deepEqual(codec.Parse(saved).rows[0], table.table.rows[0]);
 });

@@ -171,11 +171,5 @@
         }
       }
     }
-  },
-  "studioText": {
-    "file": "tools/score-studio/studioText/menus.json",
-    "area": "menus",
-    "noteKey": "$note",
-    "edit": "Edited Studio words"
   }
 }

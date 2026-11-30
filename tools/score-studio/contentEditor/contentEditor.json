@@ -1546,13 +1546,6 @@
       "config": "wording.json"
     },
     {
-      "id": "studioWording",
-      "kind": "wording",
-      "label": "Studio wording",
-      "folder": "tools/score-studio/studioText",
-      "config": "studioWording.json"
-    },
-    {
       "id": "studioSettings",
       "label": "Studio settings",
       "file": "tools/score-studio/studio/config/studioSettings.json",

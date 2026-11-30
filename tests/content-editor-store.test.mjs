@@ -1,21 +1,12 @@
 // The Game content store: saves run one at a time and never lose an edit made while one is pending.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.js';
 import { API_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 
 const PATH = 'games/ashenspire/packs/core/routes.json';
 const INDENT = UI_CONFIG.sizes.jsonIndent;
-const STUDIO_WORDING_PATH = '../tools/score-studio/contentEditor/studioWording.json';
-const STUDIO_WORDS_FOLDER = 'tools/score-studio/studioText';
-const STUDIO_WORDS_PATH = `${STUDIO_WORDS_FOLDER}/menus.json`;
-const STUDIO_WORDS = {
-    tabs: {
-        content: 'Game content',
-    },
-};
-const EDITED_WORD = 'Game data';
+const LISTED_FOLDER = 'games/ashenspire/packs/core/enemies';
 const ORIGINAL = {
     maxBranches: 1,
 };
@@ -208,30 +199,6 @@ test('a file that fails to parse stays unloaded, so the next Load reads it again
     assert.equal(api.reads, replies.length);
 });
 
-test('one file opened as plain JSON and through a named codec gets two separate views', async () =>
-{
-    const studioWordingText = readFileSync(new URL(STUDIO_WORDING_PATH, import.meta.url), 'utf8');
-    const studioWording = JSON.parse(studioWordingText);
-    const codec = studioWording.codec;
-    const api = {
-        ReadFile: async () => asText(STUDIO_WORDS),
-    };
-    const store = new ContentStore(api, INDENT, () => {});
-    const plain = await store.Load(STUDIO_WORDS_PATH);
-    const table = await store.Load(STUDIO_WORDS_PATH, codec);
-    assert.deepEqual(plain, STUDIO_WORDS);
-    assert.ok(Array.isArray(table.rows));
-    assert.equal(store.Root(STUDIO_WORDS_PATH), plain);
-    assert.equal(await store.Load(STUDIO_WORDS_PATH, codec), table);
-    assert.deepEqual(store.FolderValues(STUDIO_WORDS_FOLDER), [plain]);
-    store.MarkChanged(STUDIO_WORDS_PATH, codec);
-    assert.deepEqual(store.DirtyPaths(), []);
-    table.rows[0][table.columns.indexOf(codec.columns.value)] = EDITED_WORD;
-    store.MarkChanged(STUDIO_WORDS_PATH, codec);
-    assert.deepEqual(store.DirtyPaths(), [STUDIO_WORDS_PATH]);
-    assert.deepEqual(plain, STUDIO_WORDS);
-});
-
 test('a folder lists its files on disk and its new ones once, as sorted paths', async () =>
 {
     const onDisk = [
@@ -242,12 +209,12 @@ test('a folder lists its files on disk and its new ones once, as sorted paths', 
         ListFolder: async () => onDisk,
     };
     const store = new ContentStore(api, INDENT, () => {});
-    store.CreateFile(`${STUDIO_WORDS_FOLDER}/c.json`, STUDIO_WORDS);
-    const files = await store.FolderFiles(STUDIO_WORDS_FOLDER);
+    store.CreateFile(`${LISTED_FOLDER}/c.json`, ORIGINAL);
+    const files = await store.FolderFiles(LISTED_FOLDER);
     const expected = [
         'a.json',
         'b.json',
         'c.json',
-    ].map((name) => `${STUDIO_WORDS_FOLDER}/${name}`);
+    ].map((name) => `${LISTED_FOLDER}/${name}`);
     assert.deepEqual(files, expected);
 });
