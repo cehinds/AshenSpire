@@ -530,22 +530,22 @@ function windowOpensFor(
 
 function windowEntryFor(
     combat,
-    window,
+    openWindow,
     enemy,
     incoming,
 )
 {
     // R5 covers the playerAction window (the root card is the incoming action).
-    const incomingProfile = window.reactionWindow === REACTION_WINDOW.playerAction
-        ? combatProfileOf(window.group.carrier) || undefined
+    const incomingProfile = openWindow.reactionWindow === REACTION_WINDOW.playerAction
+        ? combatProfileOf(openWindow.group.carrier) || undefined
         : undefined;
     const moveId = DecideEnemyReaction(
         combat,
         enemy,
-        window.reactionWindow,
+        openWindow.reactionWindow,
         {
-            groupKey: window.group.key,
-            windowIndex: window.index,
+            groupKey: openWindow.group.key,
+            windowIndex: openWindow.index,
             incoming,
             incomingProfile,
         },
@@ -556,11 +556,11 @@ function windowEntryFor(
     }
     return PushEnemyReaction(
         combat,
-        window.group,
+        openWindow.group,
         enemy,
         moveId,
-        window.targetPlayerId,
-        window.hooks,
+        openWindow.targetPlayerId,
+        openWindow.hooks,
     );
 }
 
@@ -572,7 +572,7 @@ function windowCap(combat)
 
 function windowEntries(
     combat,
-    window,
+    openWindow,
     pushed,
     cap,
 )
@@ -580,25 +580,25 @@ function windowEntries(
     const pushedEntries = [];
     for (const enemy of combat.enemies)
     {
-        if (enemyEntriesStacked(combat, window.group) >= cap)
+        if (enemyEntriesStacked(combat, openWindow.group) >= cap)
         {
             break;
         }
         const incoming = windowIncoming(
-            window.group,
-            window.reactionWindow,
+            openWindow.group,
+            openWindow.reactionWindow,
             pushed,
             enemy,
         );
         const isOpen = windowOpensFor(
-            window.group,
-            window.reactionWindow,
+            openWindow.group,
+            openWindow.reactionWindow,
             enemy,
             incoming,
         );
         const entry = isOpen && windowEntryFor(
             combat,
-            window,
+            openWindow,
             enemy,
             incoming,
         );
@@ -942,7 +942,7 @@ export function OpenEnemyWindow(
     {
         return [];
     }
-    const window = {
+    const openWindow = {
         group,
         reactionWindow,
         index,
@@ -951,7 +951,7 @@ export function OpenEnemyWindow(
     };
     return windowEntries(
         combat,
-        window,
+        openWindow,
         pushed,
         windowCap(combat),
     );
