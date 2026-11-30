@@ -34,13 +34,11 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Tidier engine and screen code, merge train** ([#3198](https://github.com/cehinds/AshenSpire/pull/3198), `0.7.5.375`). Lands #3178 and #3182 together.
-- **Tidier screen code** ([#3182](https://github.com/cehinds/AshenSpire/pull/3182), `0.7.5.375`). Six screens are split into small named parts that are easier to change. They look and work the same.
-- **Tidier combat engine code** ([#3178](https://github.com/cehinds/AshenSpire/pull/3178), `0.7.5.375`). The hand, counter-return and enemy reaction rules are easier to read, and shield evasion defaults sit in JSON. Fights play the same.
+- **Tidier engine and screen code, merge train** ([#3198](https://github.com/cehinds/AshenSpire/pull/3198), `0.7.5.377`). Lands #3178 and #3182 together.
+- **Three test and style changes land together** ([#3197](https://github.com/cehinds/AshenSpire/pull/3197), `0.7.5.377`). Tests read more of their cases from JSON, and mechanic rule tests stay off for now.
 - **Sturdier screen tests** ([#3180](https://github.com/cehinds/AshenSpire/pull/3180), `0.7.5.375`). Three screen tests now read their checks from JSON tables. Nothing in the game changes.
 - **Sturdier tooling tests** ([#3181](https://github.com/cehinds/AshenSpire/pull/3181), `0.7.5.375`). Three tooling tests now read their checks from JSON tables and no longer pin armour numbers. Nothing in the game changes.
 - **Mechanic rule tests are off for now** ([#3167](https://github.com/cehinds/AshenSpire/pull/3167), `0.7.5.375`). Tests that pinned combat, card and reward rules are switched off until they are rebuilt around Score Studio config. Play is unchanged.
-- **Three test and style changes land together** ([#3197](https://github.com/cehinds/AshenSpire/pull/3197), `0.7.5.375`). Tests read more of their cases from JSON, and mechanic rule tests stay off for now.
 - **Tidier stylesheets** ([#3168](https://github.com/cehinds/AshenSpire/pull/3168), `0.7.5.375`). Two stylesheets now list one style rule per line. Nothing looks different.
 - **Studio edits every card file** ([#3166](https://github.com/cehinds/AshenSpire/pull/3166), `0.7.5.373`). Score Studio's Content tab edits every card pool file under content/source/cards, one section per file.
 - **Game changes go through Score Studio** ([#3141](https://github.com/cehinds/AshenSpire/pull/3141), `0.7.5.371`). New team skills make every card and rule change in Score Studio, and extend Studio when it cannot.
