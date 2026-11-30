@@ -1,6 +1,8 @@
 // The inspector's Add Feature list: every effect, status, keyword and tag a card can take.
 // The search box narrows it and picks the best match while typing.
+import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
+import { studioRegistries } from './studioCore.js';
 import {
     FeatureTitleText,
     FeatureValueInfo,
@@ -51,11 +53,7 @@ const AddFeatureText = Object.freeze({
     tagsGroup: 'weightsTab.groups.tags',
 });
 // Tags listed even without a weight of their own, by exact key or by prefix.
-const ALWAYS_LISTED_TAG = 'bonusPoise';
-const ALWAYS_LISTED_TAG_PREFIXES = Object.freeze([
-    'school:',
-    'maneuver:',
-]);
+const AddFeatureTags = editTable.addFeatureTags;
 
 function effectOption(op)
 {
@@ -91,6 +89,12 @@ function keywordOption(id)
     ];
 }
 
+function isAlwaysListed(key)
+{
+    return AddFeatureTags.alwaysListed.includes(key)
+        || AddFeatureTags.alwaysListedPrefixes.some(prefix => key.startsWith(prefix));
+}
+
 function listsTag([key, weight])
 {
     if (key[0] === SCORING_NOTE_PREFIX || !weight)
@@ -98,17 +102,39 @@ function listsTag([key, weight])
         return false;
     }
     const weighted = weight.weight || weight.multiplier || weight.pMultiplier;
-    const alwaysListed = key === ALWAYS_LISTED_TAG
-        || ALWAYS_LISTED_TAG_PREFIXES.some(prefix => key.startsWith(prefix));
-    return Boolean(weighted || alwaysListed);
+    return Boolean(weighted || isAlwaysListed(key));
 }
 
-function weightedTagOptions()
+// Always-listed registered tags the scoring has no row for, labelled as the game labels them.
+function registeredTagLabels(scoringTags)
 {
-    return Object.entries(state.scoring.tags || {})
+    return (studioRegistries.tags || [])
+        .filter(tag => isAlwaysListed(tag.id) && !scoringTags[tag.id])
+        .map(tag => [
+            tag.id,
+            tag.label || tag.id,
+        ]);
+}
+
+// The tag options never depend on the card's type: every card may carry any listed tag.
+export function TagOptions()
+{
+    const scoringTags = state.scoring.tags || {};
+    const weighted = Object.entries(scoringTags)
         .filter(listsTag)
+        .map(([key, weight]) => [
+            key,
+            weight.label || key,
+        ]);
+    return [
+        ...weighted,
+        ...registeredTagLabels(scoringTags),
+    ]
         .sort(([first], [second]) => first.localeCompare(second))
-        .map(([key, weight]) => [`${TAG_VALUE_PREFIX}${key}`, `${weight.label || key} (${key})`]);
+        .map(([key, label]) => [
+            `${TAG_VALUE_PREFIX}${key}`,
+            `${label} (${key})`,
+        ]);
 }
 
 // Every word a search can match: the label, the id, and the feature's description and score text.
@@ -240,7 +266,7 @@ export function PopulateAddFeatureDropdown()
         [StudioText(AddFeatureText.effectsGroup)]: ADD_FEATURE_EFFECT_OPS.map(effectOption),
         [StudioText(AddFeatureText.statusesGroup)]: statusIds.map(statusOption),
         [StudioText(AddFeatureText.keywordsGroup)]: keywordIds.map(keywordOption),
-        [StudioText(AddFeatureText.tagsGroup)]: weightedTagOptions(),
+        [StudioText(AddFeatureText.tagsGroup)]: TagOptions(),
     };
     RenderAddFeatureOptions();
 }
