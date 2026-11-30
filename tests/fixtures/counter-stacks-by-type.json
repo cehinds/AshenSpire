@@ -1,0 +1,63 @@
+{
+  "$note": "Counter stacks lookup: a card's own entry, then its card type's, then stacksPerCard.",
+  "rules": {
+    "stackSource": "card",
+    "returnPerStack": 0.1,
+    "consumePerHit": 1,
+    "decayPerTurn": 1,
+    "advantageShare": 0,
+    "stacksPerCard": 1,
+    "stacksUpgradeBonus": 1,
+    "stacksMax": 3,
+    "stacksByType": {
+      "counter": 2,
+      "spell": 3
+    },
+    "stacksByCard": {
+      "riposte": 1
+    }
+  },
+  "cases": [
+    {
+      "cardId": "riposte",
+      "cardType": "counter",
+      "upgraded": false,
+      "stacks": 1
+    },
+    {
+      "cardId": "guardCounter",
+      "cardType": "counter",
+      "upgraded": false,
+      "stacks": 2
+    },
+    {
+      "cardId": "frostCounter",
+      "cardType": "spell",
+      "upgraded": true,
+      "stacks": 3
+    },
+    {
+      "cardId": "quickstep",
+      "cardType": "skill",
+      "upgraded": false,
+      "stacks": 1
+    },
+    {
+      "cardId": "quickstep",
+      "cardType": null,
+      "upgraded": true,
+      "stacks": 2
+    }
+  ],
+  "badTables": [
+    {
+      "counter": 0
+    },
+    {
+      "counter": 4
+    },
+    {
+      "counter": 1.5
+    }
+  ]
+}

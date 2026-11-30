@@ -1049,7 +1049,12 @@ function cardTooltip(registries, def, tokens, liveCosts = null, damageSequences 
         'card.counter.help.stacks',
         {
           stackPercent: Number((stackRules.returnPerStack * 100).toPrecision(15)),
-          stacks: CounterStacksForCard(stackRules, def.id, !!def.upgraded),
+          stacks: CounterStacksForCard(
+            stackRules,
+            def.id,
+            !!def.upgraded,
+            def.type,
+          ),
         },
       )
       : UiShortText('card.counter.help.core', { stackPercent: CounterStackPercent() });

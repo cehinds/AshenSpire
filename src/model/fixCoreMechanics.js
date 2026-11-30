@@ -100,7 +100,21 @@ export const FIXCORE_REACTION_DEFAULTS = Object.freeze({ handCostDiscount: 1 });
 // Owner, 2026-11-17 (theme B): `armedWhileStacks: true` keeps an armed Counter through its owner's turn start while Counter stacks remain (the stacks
 // follow the normal decay rule, so the Counter lasts as long as they do); `enemyBadgeStacks` is the Counter badge an enemy Counter move shows, which
 // fades by decayPerTurn at the enemy's turn start and loses 1 each time the Counter is used. A fight saved without a key keeps the earlier rule.
-const COUNTER_STACK_KEYS = Object.freeze(['stackSource', 'returnPerStack', 'consumePerHit', 'decayPerTurn', 'decayClock', 'advantageShare', 'stacksPerCard', 'stacksUpgradeBonus', 'stacksMax', 'stacksByCard', 'armedWhileStacks', 'enemyBadgeStacks']);
+const COUNTER_STACK_KEYS = Object.freeze([
+  'stackSource',
+  'returnPerStack',
+  'consumePerHit',
+  'decayPerTurn',
+  'decayClock',
+  'advantageShare',
+  'stacksPerCard',
+  'stacksUpgradeBonus',
+  'stacksMax',
+  'stacksByCard',
+  'stacksByType',
+  'armedWhileStacks',
+  'enemyBadgeStacks',
+]);
 /** The Counter-stack rules a fight plays under (the `counter` block with `stackSource: "card"`), or null for the Block-as-stacks rule of an earlier fight. */
 export const FixCoreCounterStacks = ctx => fixCoreEnabled(ctx) && rawRules(ctx).counter?.stackSource === 'card' ? rawRules(ctx).counter : null;
 /** When Counter stacks fade (owner 2026-11-18): "ownerTurnStart", the start of the holder's own turn, never the end of it. A fight saved without the key fades them at the same clock. */
@@ -109,11 +123,49 @@ export const CounterDecayClock = ctx => FixCoreCounterStacks(ctx)?.decayClock ??
 export const CounterArmedWhileStacks = ctx => FixCoreCounterStacks(ctx)?.armedWhileStacks === true;
 /** The Counter badge stacks an enemy Counter move grants (theme B, 2026-11-17); 0 for a fight saved without the key. */
 export const EnemyCounterBadgeStacks = ctx => Math.max(0, FixCoreCounterStacks(ctx)?.enemyBadgeStacks | 0);
-/** The Counter stacks one play of `cardId` grants under `rules` (a `counter` block with stackSource "card"): its table entry or stacksPerCard, +upgrade bonus, clamped to 1..stacksMax; 0 for another rule. */
-export function CounterStacksForCard(rules, cardId, upgraded = false) {
-  if (rules?.stackSource !== 'card') return 0;
-  const base = Number.isInteger(rules.stacksByCard?.[cardId]) ? rules.stacksByCard[cardId] : rules.stacksPerCard;
-  return Math.max(1, Math.min(rules.stacksMax, base + (upgraded ? Math.max(0, rules.stacksUpgradeBonus | 0) : 0)));
+function wholeStackEntry(table, key)
+{
+  const value = table?.[key];
+  return Number.isInteger(value)
+    ? value
+    : null;
+}
+
+// A card's own entry wins, then its card type's entry, then the shared stacksPerCard.
+function counterStacksBase(rules, cardId, cardType)
+{
+  return wholeStackEntry(rules.stacksByCard, cardId)
+    ?? wholeStackEntry(rules.stacksByType, cardType)
+    ?? rules.stacksPerCard;
+}
+
+// One play's Counter stacks under `rules` (stackSource "card"), clamped to 1..stacksMax.
+// 0 under another rule.
+export function CounterStacksForCard(rules, cardId, upgraded = false, cardType = null)
+{
+  if (rules?.stackSource !== 'card')
+  {
+    return 0;
+  }
+  const upgradeBonus = upgraded
+    ? Math.max(0, rules.stacksUpgradeBonus | 0)
+    : 0;
+  const stacks = counterStacksBase(rules, cardId, cardType) + upgradeBonus;
+  return Math.max(1, Math.min(rules.stacksMax, stacks));
+}
+
+function invalidStackTable(table, stacksMax)
+{
+  if (table === undefined)
+  {
+    return false;
+  }
+  if (typeof table !== 'object' || table === null)
+  {
+    return true;
+  }
+  return Object.values(table)
+    .some(value => !Number.isInteger(value) || value < 1 || value > stacksMax);
 }
 function validateCounterStacks(row) {
   if (!row || row.stackSource === undefined) return;
@@ -121,12 +173,17 @@ function validateCounterStacks(row) {
   if (row.stackSource !== 'card' || !(Number.isFinite(row.returnPerStack) && row.returnPerStack >= 0) || !whole(row.consumePerHit) || !whole(row.decayPerTurn)
     || !(Number.isFinite(row.advantageShare) && row.advantageShare >= 0) || !Number.isInteger(row.stacksMax) || row.stacksMax < 1 || !whole(row.stacksUpgradeBonus)
     || !Number.isInteger(row.stacksPerCard) || row.stacksPerCard < 1 || row.stacksPerCard > row.stacksMax
-    || (row.stacksByCard !== undefined && (typeof row.stacksByCard !== 'object' || row.stacksByCard === null
-      || Object.values(row.stacksByCard).some(value => !Number.isInteger(value) || value < 1 || value > row.stacksMax)))
+    || invalidStackTable(row.stacksByCard, row.stacksMax)
+    || invalidStackTable(row.stacksByType, row.stacksMax)
     || (row.decayClock !== undefined && row.decayClock !== 'ownerTurnStart')
     || (row.armedWhileStacks !== undefined && typeof row.armedWhileStacks !== 'boolean')
     || (row.enemyBadgeStacks !== undefined && !whole(row.enemyBadgeStacks))) {
-    throw new Error('FixCore counter stacks require stackSource "card", returnPerStack, advantageShare, whole consumePerHit, decayPerTurn, stacksUpgradeBonus, stacksMax >= 1, stacksPerCard and stacksByCard values within 1..stacksMax, decayClock "ownerTurnStart", boolean armedWhileStacks, whole enemyBadgeStacks');
+    throw new Error(
+      'FixCore counter stacks require stackSource "card", returnPerStack, advantageShare, '
+      + 'whole consumePerHit, decayPerTurn, stacksUpgradeBonus, stacksMax >= 1, '
+      + 'stacksPerCard, stacksByCard and stacksByType values within 1..stacksMax, '
+      + 'decayClock "ownerTurnStart", boolean armedWhileStacks, whole enemyBadgeStacks',
+    );
   }
 }
 export const fixCoreCounterRules = rules => ({ ...FIXCORE_COUNTER_DEFAULTS, ...(rules?.counter || {}) });
