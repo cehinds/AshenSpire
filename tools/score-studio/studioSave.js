@@ -308,6 +308,14 @@ class StudioSaveController
         return this.#lastSavedJson.get(name) === StableJson(data);
     }
 
+    // A file whose read() is measured against the last Save changes after a Save.
+    // This takes what it reads now as saved.
+    acceptCurrent(name)
+    {
+        const file = registeredFiles.get(name);
+        this.#lastSavedJson.set(name, currentJson(file));
+    }
+
     status()
     {
         if (!this.#isLocalServer)

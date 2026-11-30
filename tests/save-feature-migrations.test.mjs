@@ -29,6 +29,7 @@ import { dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { createMemoryStorage, createSaveManager } from '../src/engine/save.js';
 import { runKey } from '../src/engine/saveArchive.js';
+import { ReactionCarrierProfile } from './helpers/reaction-carriers.mjs';
 import { FixCoreStackPoolPoints, WARD_STATUS_ID } from '../src/model/fixCoreMechanics.js';
 
 const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
@@ -49,7 +50,8 @@ const TURN_END_EVENT = 'playerTurnEnd';
 const WARD_SOURCE = 'features/defense/ward.json';
 const UPGRADE_FIELD = `${VERSIONS_KEY}.${FEATURE_ID}`;
 const FIRST_MODEL_VERSION = 1;
-const coreProfile = resolveGameProfile(CASES.fight.profileId);
+// The saved fight pauses on a Reaction card; shipped Core cards carry none (owner, 2026-11-28).
+const coreProfile = ReactionCarrierProfile(resolveGameProfile(CASES.fight.profileId).author);
 const coreRegistries = bindGameProfileRegistries(
     createRegistries(applyGameProfileToContent(contentBundle, coreProfile)),
     coreProfile,

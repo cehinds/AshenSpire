@@ -4,6 +4,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { resolveCard } from '../../src/model/registries.js';
 import { rampParts } from '../../src/model/cardRamp.js';
+import { GateBlockBreakFace } from '../../src/model/blockBreakFace.js';
 import { GameRegistries } from './gameRegistries.mjs';
 import { SingleData } from './load.mjs';
 
@@ -111,7 +112,8 @@ function faceResults(
         cardId: card.id,
         upgraded,
     });
-    const face = jsonFace(card, upgraded);
+    // The JSON face as the game's rules show it: no Block break while the break is off.
+    const face = GateBlockBreakFace(jsonFace(card, upgraded), registries);
     return fields.map(field =>
         fieldResult(
             `${prefix}${field}`,

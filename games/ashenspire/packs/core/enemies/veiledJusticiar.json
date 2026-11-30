@@ -166,7 +166,8 @@
       "defaultGear",
       "defaultRelics",
       "presentation",
-      "enemy"
+      "enemy",
+      "mpFloor"
     ],
     "enemy": [
       "unlockCards",

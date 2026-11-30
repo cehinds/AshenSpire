@@ -1,0 +1,9 @@
+{
+  "$note": "Kinds a tests/disabled entry may carry. Each entry states why its test is off, so a mechanic test cannot sit under the card-value reason unstated.",
+  "kinds": {
+    "cardValue": "Pins a shipped card, enemy-move or Studio number (damage, Block, cost, face text, CP, upgrade step or audit total). Score Studio owns these values (owner, 2026-11-28).",
+    "mechanicNeedsFixture": "Tests a mechanic but reads shipped card numbers or a factor the 1:1 rule set to 1. It needs a fixture card or factor before it can turn back on.",
+    "engineBug": "Tests a known engine bug, skipped until the named fix lands.",
+    "ownerPending": "Pins a Core card upgrade that changes nothing until the owner sets it in Score Studio. The entry names the cards in its own reason, which the runner prints."
+  }
+}

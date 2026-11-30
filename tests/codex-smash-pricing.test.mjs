@@ -6,23 +6,58 @@ import { applyGameProfileToContent, resolveGameProfile } from '../src/model/game
 import { loadGameProfileCatalog } from '../tools/game-config.mjs';
 import { resolveGameAuthor, characterSettings, enemyAttributeOutcomes, enemyItemBonuses, enemyLevel, enemyPools } from '../engine/kernel/gameConfig.js';
 import { CODEX_IDS } from '../tools/enemy-roster-table.mjs';
+import { BlockBreakBonusActive } from '../src/model/combatMechanics.js';
 
 const cards = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/enemyCards.json', import.meta.url)));
 const smashes = cards.filter(card => CODEX_IDS.includes(card.id.split('.')[0]) && card.tags.includes('maneuver:smash'));
+const CODEX_SMASH_COUNT = 22;
 const bands = new Map([[2, [5, 8]], [3, [15, 20]], [4, [25, 30]]]);
 
-test('Codex Smashes pay one Stamina more than the matching Attack damage tier', () => {
-  assert.equal(smashes.length, 22);
+// One damage effect per Smash; the hit it deals and the Block it breaks, per hit.
+const smashDamage = card => card.effects.filter(effect => effect.op === 'damage');
+// Owner, 2026-11-20: a Smash breaks as much Block as it deals per hit,
+// while the break bonus applies.
+const breakMismatches = smashCards => smashCards
+  .filter(card => smashDamage(card)[0].breakBlock !== smashDamage(card)[0].amount)
+  .map(card => card.id);
+const profileContext = profile => ({ gameProfile: profile });
+
+test('Codex Smashes keep a supported cost, an agreed face cost and one damage effect', () => {
+  assert.equal(smashes.length, CODEX_SMASH_COUNT);
   for (const card of smashes) {
-    const band = bands.get(card.staminaCost);
-    assert.ok(band, `${card.id}: supported Smash cost`);
+    assert.ok(bands.get(card.staminaCost), `${card.id}: supported Smash cost`);
     assert.equal(card.cost, card.staminaCost, `${card.id}: face and paid cost agree`);
-    const damage = card.effects.filter(effect => effect.op === 'damage');
-    assert.equal(damage.length, 1, card.id);
-    // Owner, 2026-11-20: a Smash deals 2/3 of its tier's damage and breaks the same amount of Block (breakBlock), so the band scales by 2/3.
-    const amount = damage[0].amount * (damage[0].hits ?? 1);
-    const [low, high] = band.map(value => Math.round(value * 2 / 3));
-    assert.equal(damage[0].breakBlock, damage[0].amount, `${card.id}: breaks as much Block as it deals per hit`);
+    assert.equal(smashDamage(card).length, 1, card.id);
+  }
+});
+
+test('Codex Smashes break their damage in Block only while the break bonus is on', () => {
+  const shipped = resolveGameProfile('core');
+  if (BlockBreakBonusActive(profileContext(shipped))) {
+    const shippedMismatches = breakMismatches(smashes);
+    assert.deepEqual(shippedMismatches, [], 'shipped Smashes break as much Block as they deal');
+  }
+  const poiseOn = resolveGameProfile({
+    formatVersion: 1,
+    core: 'ashen.core@2.0.0',
+    modules: { stagger: { poise: true } },
+  });
+  assert.equal(BlockBreakBonusActive(profileContext(poiseOn)), true, 'Poise on turns the bonus on');
+  const [sample] = smashes;
+  const matching = structuredClone(sample);
+  smashDamage(matching)[0].breakBlock = smashDamage(matching)[0].amount;
+  const mismatched = structuredClone(matching);
+  mismatched.id = `${sample.id}.mismatched`;
+  smashDamage(mismatched)[0].breakBlock = smashDamage(mismatched)[0].amount + 1;
+  assert.deepEqual(breakMismatches([matching, mismatched]), [mismatched.id]);
+});
+
+test('Codex Smashes pay one Stamina more than the matching Attack damage tier', () => {
+  for (const card of smashes) {
+    // Owner, 2026-11-20: a Smash deals 2/3 of its tier's damage, so the band scales by 2/3.
+    const [damage] = smashDamage(card);
+    const amount = damage.amount * (damage.hits ?? 1);
+    const [low, high] = bands.get(card.staminaCost).map(value => Math.round(value * 2 / 3));
     assert.ok(amount >= low && amount <= high, `${card.id}: ${amount} damage for ${card.staminaCost} Stamina`);
   }
 });

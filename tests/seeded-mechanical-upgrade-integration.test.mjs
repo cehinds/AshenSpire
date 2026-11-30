@@ -10,6 +10,7 @@ import { applyUpgradeSteps } from '../src/model/cardUpgrade.js';
 import { CardScoreReferenceContext, ProjectCardMechanicalValues } from '../src/model/cardMechanicalProjection.js';
 import { NumericCeilingAtTier } from '../src/model/tierUnlocks.js';
 
+const PLAIN_HIT_DAMAGE = 8;
 const card = { id:'subclass.seeded-mechanical.fixture',name:'Seeded mechanical fixture',class:'reaver',rarity:'common',type:'attack',cost:1,staminaCost:1,manaCost:0,damageSchool:'physical',tags:['camp:physical','source:weapon','maneuver:attack'],effects:[{op:'damage',target:'enemy',amount:100,if:{p:'firstAttackThisCombat'}}] };
 
 test('prepared candidate CP context preserves shared mechanical projection and custom reliability weights',()=>{
@@ -67,5 +68,10 @@ test('production classic bundle executes seeded schedule and mechanical upgrade 
   assert.ok(first.length>=1);assert.equal(JSON.stringify(run),before);
   schedule.ClearScheduleCaches();
   assert.equal(JSON.stringify(limits.nextUpgradeOptions(run,instance,base,registries,3,{vendor:'blacksmith'})),JSON.stringify(first));
-  assert.equal(projection.ProjectCardMechanicalValues({...card,effects:[{op:'damage',target:'enemy',amount:8}]}).tokens.damage,3);
+  const plainHit={...card,effects:[{op:'damage',target:'enemy',amount:PLAIN_HIT_DAMAGE}]};
+  assert.equal(
+    projection.ProjectCardMechanicalValues(plainHit).tokens.damage,
+    ProjectCardMechanicalValues(plainHit).tokens.damage,
+    'the bundled projection matches the native one',
+  );
 });

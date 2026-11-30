@@ -69,7 +69,7 @@
       "delay": {
         "turns": 1,
         "whileCharging": {
-          "block": 10
+          "block": 4
         }
       },
       "costSource": "stance",

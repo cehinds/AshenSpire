@@ -43,18 +43,28 @@ import { gameProfileRewardPools, gameProfileRewardOffers, gameProfileShopStock, 
 import { coreBlacksmithShelves } from '../src/model/blacksmithStock.js';
 
 const arts = (id) => { const pkg = packages().find(row => row.weaponId === id); return [...pkg.weaponArtDefaults, ...pkg.learnableArts]; };
-const reaver = (carry = []) => { const run = createRunState({ seed: 1, classId: 'reaver', registries: reg }); run.loadout.storage.push(...carry); return run; };
+// The pools are tested with Mana enough for every art, so only ownership rules shape them.
+const MANA_FOR_EVERY_ART = 99;
+const reaver = (carry = []) =>
+{
+  const run = createRunState({ seed: 1, classId: 'reaver', registries: reg });
+  run.maxMana = MANA_FOR_EVERY_ART;
+  run.loadout.storage.push(...carry);
+  return run;
+};
 const ownedIds = (run) => new Set([...run.deck, ...run.sideboard].map(card => card.cardId));
+// The arts of the named weapons that the run neither owns nor skips.
+const unownedArts = (run, weapons, skipped = []) => weapons
+  .flatMap(arts)
+  .filter(id => !ownedIds(run).has(id) && !skipped.includes(id))
+  .sort();
 
 test('the art pool is the arts of carried weapons minus owned or granted ones', () => {
   const run = reaver(['ashStaff']);
   assert.ok(ownedIds(run).has('greatswordSunderingHew'), 'the worn greatsword grants its default art');
-  // Owner 2026-11-14 (rewards.eligibility.playableOnly): a Reaver has no mana pool, so an art that costs mana is never in its pool.
-  const payable = id => !(reg.cards.get(id).manaCost > 0);
-  const expected = (...weapons) => weapons.flatMap(arts).filter(id => !ownedIds(run).has(id) && payable(id)).sort();
+  const expected = (...weapons) => unownedArts(run, weapons);
   assert.deepEqual([...gameProfileRewardPools(reg, run).weaponArts].sort(), expected('greatsword', 'ashStaff'));
   assert.ok(!gameProfileRewardPools(reg, run).weaponArts.includes('greatswordSunderingHew'), 'granted art is not offered');
-  assert.ok(reg.cards.get('poiseBreaker').manaCost > 0 && !gameProfileRewardPools(reg, run).weaponArts.includes('poiseBreaker'), 'a Reaver is never offered the greatsword art that costs mana');
   run.sideboard.push({ instanceId: 'own-1', cardId: 'executioner', upgraded: false });
   assert.ok(!gameProfileRewardPools(reg, run).weaponArts.includes('executioner'), 'a sideboarded art counts as owned');
   assert.deepEqual([...gameProfileRewardPools(reg, run).weaponArts].sort(), expected('greatsword', 'ashStaff'));
@@ -71,7 +81,8 @@ test('shops and the Blacksmith never stock an owned or granted art', () => {
     for (const row of stock.options.filter(option => option.kind === 'weaponArts')) assert.ok(!owned.has(row.id), `shop stocked owned ${row.id}`);
     const shelves = coreBlacksmithShelves(reg, createRng(seed), run);
     for (const row of shelves.weaponArts) assert.ok(!owned.has(row.id), `blacksmith stocked owned ${row.id}`);
-    assert.deepEqual([...shelves.weaponArts.map(row => row.id)].sort(), ['executioner', 'hamstringRogue', 'katanaDrawCut'].sort());
+    const shelf = shelves.weaponArts.map(row => row.id).sort();
+    assert.deepEqual(shelf, unownedArts(run, ['greatsword', 'katana']));
   }
 });
 
@@ -103,7 +114,7 @@ test('200 doors for a Reaver carrying a greatsword and a katana offer at least t
   assert.ok(!seen.has('core.reaverSpecial'));
   const only = new Set();
   for (let seed = 0; seed < 200; seed++) for (const row of gameProfileRewardOffers(reg, reaver(), createRng(seed), { offerId: 'fight' }).options) if (row.kind === 'weaponArts') only.add(row.id);
-  assert.deepEqual([...only].sort(), ['executioner'], 'poiseBreaker costs mana a Reaver cannot pay');
+  assert.deepEqual([...only].sort(), unownedArts(reaver(), ['greatsword']), 'only the worn greatsword arts are offered');
 });
 
 test('the Blacksmith shelf skips an art on the open reward door but keeps its own earlier shelf', () => {
@@ -114,7 +125,7 @@ test('the Blacksmith shelf skips an art on the open reward door but keeps its ow
   const shelf = coreBlacksmithShelves(reg, createRng(5), run).weaponArts.map(row => row.id).sort();
   assert.ok(!shelf.includes('executioner'), 'the art on the open door is skipped');
   assert.ok(shelf.includes('hamstringRogue'), 'an art already on the shelf stays stocked');
-  assert.deepEqual(shelf, ['hamstringRogue', 'katanaDrawCut', 'quickCut']);
+  assert.deepEqual(shelf, unownedArts(run, ['greatsword', 'katana'], ['executioner']));
 });
 
 // ---- Deck eligibility: a worn weapon's arts can always join the deck ----

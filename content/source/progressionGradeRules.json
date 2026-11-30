@@ -1,4 +1,12 @@
 {
   "gradeBudget": [6, 9, 13, 18, 24, 30],
-  "areaFamilies": ["ashen-cleaver", "falling-constellation"]
+  "areaFamilies": ["ashen-cleaver", "falling-constellation"],
+  "lessonGradeBlock": 2,
+  "lessonGradeBlockBudget": 2,
+  "lessonGradeBlockRank": 4,
+  "$note": {
+    "lessonGradeBlock": "Block a lesson grade of rank 4 or higher adds once per turn; Block is 1:1 (Owner ruling 2026-11-28).",
+    "lessonGradeBlockBudget": "Grade budget a lesson grade of rank 4 or higher reserves for that Block before its primary effect is sized.",
+    "lessonGradeBlockRank": "Lowest lesson grade rank that adds the grade Block and reserves its budget."
+  }
 }
