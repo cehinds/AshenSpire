@@ -4,34 +4,41 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { effectScales } from '../src/content/generated/effectScales.js';
 import { gameModule } from '../src/model/gameProfile.js';
+import { ReadTestFixture } from './helpers/test-fixture.mjs';
 
-const EFFECTS_MODULE = 'effects';
-const MULTIPLIER_SUFFIX = 'Multiplier';
-const AUTHORED_SCALE = 2;
-const SWITCHED_OFF = 0;
-const NEUTRAL = 1;
-const ADDITIVE_WEIGHTS = Object.freeze([
-    'strengthDamageWeight',
-    'dexterityBlockWeight',
-    'magicStatWeight',
-    'statusBlockWeight',
-]);
+const FIXTURE_NAME = 'effect-scales-neutral.json';
+
+const cases = ReadTestFixture(FIXTURE_NAME);
 
 function effectsOf(settings)
 {
-    return gameModule(
-        { formatVersion: 1, modules: { [EFFECTS_MODULE]: settings } },
-        EFFECTS_MODULE,
-    );
+    const profile = {
+        formatVersion: cases.profileFormatVersion,
+        modules: { [cases.effectsModule]: settings },
+    };
+    return gameModule(profile, cases.effectsModule);
+}
+
+function authoredAt(keys, value)
+{
+    return Object.fromEntries(keys.map(key => [key, value]));
+}
+
+function assertReads(effects, keys, expected)
+{
+    for (const key of keys)
+    {
+        assert.equal(effects[key], expected, key);
+    }
 }
 
 test('only multipliers are disabled, never an additive weight', () =>
 {
     for (const key of effectScales.disabled)
     {
-        assert.ok(key.endsWith(MULTIPLIER_SUFFIX), `${key} is a multiplier`);
+        assert.ok(key.endsWith(cases.multiplierSuffix), `${key} is a multiplier`);
     }
-    for (const key of ADDITIVE_WEIGHTS)
+    for (const key of cases.additiveWeights)
     {
         assert.ok(!effectScales.disabled.includes(key), `${key} is not disabled`);
     }
@@ -39,26 +46,17 @@ test('only multipliers are disabled, never an additive weight', () =>
 
 test('a disabled multiplier reads as 1 while additive weights keep their value', () =>
 {
-    const authored = Object.fromEntries(
-        [...effectScales.disabled, ...ADDITIVE_WEIGHTS].map(key => [key, AUTHORED_SCALE]),
-    );
-    const effects = effectsOf(authored);
-    for (const key of effectScales.disabled)
-    {
-        assert.equal(effects[key], NEUTRAL, key);
-    }
-    for (const key of ADDITIVE_WEIGHTS)
-    {
-        assert.equal(effects[key], AUTHORED_SCALE, key);
-    }
+    const keys = [
+        ...effectScales.disabled,
+        ...cases.additiveWeights,
+    ];
+    const effects = effectsOf(authoredAt(keys, cases.authoredScale));
+    assertReads(effects, effectScales.disabled, cases.neutral);
+    assertReads(effects, cases.additiveWeights, cases.authoredScale);
 });
 
 test('an explicit 0 on a disabled multiplier stays 0', () =>
 {
-    const authored = Object.fromEntries(effectScales.disabled.map(key => [key, SWITCHED_OFF]));
-    const effects = effectsOf(authored);
-    for (const key of effectScales.disabled)
-    {
-        assert.equal(effects[key], SWITCHED_OFF, key);
-    }
+    const effects = effectsOf(authoredAt(effectScales.disabled, cases.switchedOff));
+    assertReads(effects, effectScales.disabled, cases.switchedOff);
 });
