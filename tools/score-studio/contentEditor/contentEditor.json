@@ -1491,6 +1491,31 @@
           "hint": "Checked item name to the reason it is off."
         }
       ]
+    },
+    {
+      "id": "studioWords",
+      "label": "Studio words",
+      "folder": "tools/score-studio/studioText",
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "",
+          "label": "Words",
+          "type": "map",
+          "valueType": "wording",
+          "groupType": "map",
+          "fixedKeys": true,
+          "skipKeys": [
+            "$note"
+          ],
+          "noteKey": "$note",
+          "preview": false,
+          "hint": "Score Studio's own words. Keep each {token} as it is."
+        }
+      ]
     }
   ]
 }

@@ -51,6 +51,10 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `map`: name to value pairs; `valueType` renders each value.
   - `fixedKeys: true`: names show as text, with no add, rename or remove.
   - `keySuggest`: a source the name box suggests from.
+  - `skipKeys`: keys not drawn; Save keeps them as they are.
+  - `noteKey`: the key whose text shows as a hint above the rows.
+  - `groupType`: the renderer for an object value; `map` gives a sub-map with the same options.
+  - Studio words uses all three over `tools/score-studio/studioText`, one entry per area file.
 
 ### Field options
 
@@ -63,6 +67,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `listValues`: providers in `listValues.js` whose values `listValue` may name.
   - `testSwitches` gives `{testsOn}` and `{testsTotal}` for a `tests/registry.json` file.
 - `fixedEntries: true`: entries are not game ids, so no Where used and no Delete.
+  - A folder section honours it too: each file is an entry with neither.
 - An `entries` group with `each` may also name:
   - `skipKeys`: keys of the object that are not entries (a block's own `$note`).
   - `fieldSetBy: { key, prefix, fallback }`: each item adds `fieldSets[prefix + item[key]]`
