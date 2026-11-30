@@ -132,6 +132,9 @@
     "tools/score-studio/studio/draftRestore.js": {
       "max": 9
     },
+    "tools/score-studio/studio/draftScope.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/effectText.js": {
       "max": 51
     },

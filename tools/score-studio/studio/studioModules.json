@@ -77,6 +77,12 @@
       "$note": "The debounced local draft. Wire() flushes a pending draft when the tab is hidden or closed."
     },
     {
+      "id": "draftScope",
+      "path": "./draftScope.js",
+      "enabled": true,
+      "$note": "The draft key's scope: a Studio under a Pages channel folder keeps its own draft, the site-root Studio the bare key. No listeners of its own."
+    },
+    {
       "id": "shortcuts",
       "path": "./shortcuts.js",
       "enabled": true,
