@@ -53,6 +53,8 @@ function syncPoolsAfterStatus(ctx, target) {
 const SWITCHED_OFF_STATUSES = SwitchedOffStatusIds();
 const TURN_START_LOSSES = TurnStartStackLosses();
 const TURN_START_REASON = 'ownerTurnStart';
+const PER_TURN_END_DECAY = 'perTurnEnd';
+const EVADE_STATUS_ID = 'evade';
 const STACK_POOL_ACCESS = Object.freeze({
   stacksOf: getStacks,
   removeRaw: removeStatusRaw,
@@ -462,14 +464,20 @@ export function ExpireBreakStatuses(ctx, entity) {
   RemoveBreakGrants(ctx, entity, record.statusGrants);
   delete record.statusGrants;
 }
+
 // A feature loseStacks rule, or the shared stack decay, takes stacks at its owner's turn start.
 function losesStacksAtTurnStart(id, def)
 {
-  return TURN_START_LOSSES.has(id) || def.decay === 'perTurnEnd' || id === 'evade';
+  return TURN_START_LOSSES.has(id) || def.decay === PER_TURN_END_DECAY || id === EVADE_STATUS_ID;
 }
 
 // Persistent stacks (granted by a Persistent effect) are spared; only the rest are lost.
-function loseTurnStartStacks(ctx, entity, id, loss)
+function loseTurnStartStacks(
+  ctx,
+  entity,
+  id,
+  loss,
+)
 {
   const persistent = entity.statuses[id].persistentStacks || 0;
   const temporary = Math.max(0, getStacks(entity, id) - persistent);
@@ -478,10 +486,15 @@ function loseTurnStartStacks(ctx, entity, id, loss)
   {
     return;
   }
-  removeStatus(ctx, entity, id, {
-    amount: lost,
-    reason: TURN_START_REASON,
-  });
+  removeStatus(
+    ctx,
+    entity,
+    id,
+    {
+      amount: lost,
+      reason: TURN_START_REASON,
+    },
+  );
 }
 
 export function decayAtTurnStart(ctx, entity) {
@@ -498,7 +511,12 @@ export function decayAtTurnStart(ctx, entity) {
     } else if (losesStacksAtTurnStart(id, def)) {
       // A feature status loses what its own loseStacks rule says (content/source/features/).
       const loss = TURN_START_LOSSES.get(id) ?? amount;
-      loseTurnStartStacks(ctx, entity, id, loss);
+      loseTurnStartStacks(
+        ctx,
+        entity,
+        id,
+        loss,
+      );
     } else if (isDurationDecay(def.decay)) {
       inst.duration -= 1;
       if (inst.duration <= 0) removeStatus(ctx, entity, id, { reason: 'expired' });

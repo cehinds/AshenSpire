@@ -1,5 +1,6 @@
-// Option lists named in config: fixed options, ids or keys from a file, another section's ids,
-// keys inside the entry being edited, every section with a flag, or `any` of these.
+// Option lists named in config: fixed options, a file's ids or keys, or a section's ids.
+// A source may also read keys of the entry being edited, name every section with a flag,
+// or join several with `any`.
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import { GetFieldValue, IsPathSet } from '../fieldPaths.js';
 import { LinkedCatalog } from './featureLinkCheck.js';
@@ -210,12 +211,16 @@ export function SourceOptions(named, context)
         const options = source[ANY_KEY].flatMap((member) => SourceOptions(member, context));
         return [...new Set(options)];
     }
-    const { sections, entryValue } = context;
+    const {
+        sections,
+        entryValue,
+    } = context;
     const resolved = ResolveSource(source, sections);
     if (!resolved)
     {
         return [];
     }
+    // A whereSet source also depends on the entry, but it still reads its file or folder.
     if (resolved.entry !== undefined)
     {
         return entryOptions(resolved, entryValue);
