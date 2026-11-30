@@ -17,6 +17,7 @@ import { GetActiveScoring } from './activeScoring.js';
 import { WithScoringLayers } from './scoringLayers.js';
 import { CountFaceDrawbacks } from './cardLimits.js';
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
+import { NamingPool, NamingWordPicker } from './namingPools.js';
 import { EffectiveCostGrowth, EffectiveWitherLimit, MechanicRule } from './combatMechanics.js';
 
 /** Round half away from zero (the simulator's `rnd`). */
@@ -526,26 +527,36 @@ function NamingOf(scoring)
  *   <rarity word> <second-effect word> <element word (magic only)> <base word> <rank numeral><upgrade mark>
  * Returns {name, rarityWord, effect, element, base, rank, upgrades, source, baseSource}. Every word is data in scoring.naming.card.
  */
-export function CardNameParts(c, ups = 0, scoring = GetActiveScoring()) {
+export function CardNameParts(c, ups = 0, scoring = GetActiveScoring(), seed = c?.id) {
   scoring = WithScoringLayers(scoring);
   const N = NamingOf(scoring), G = N.card;
+  // Every word is a pool (one word or a list); the seed picks one, so a card keeps its name.
+  const pick = NamingWordPicker(seed);
+  // An emptied pool counts as no word, so the next rule (damage, tradition) still names the card.
+  const has = (table, key) => NamingPool(table?.[key]).length > 0;
   const s = ScoreCard(c, scoring);
   const tags = c.tags || [];
   const magic = isMagicFace(c), campKey = magic ? 'magic' : 'martial';
   // Base word: a maneuver word, else attacks by camp and range (area keeps Cleave / Wave), else the camp's skill word.
-  const man = tags.find((t) => t.startsWith('maneuver:') && G.base[t]);
+  const man = tags.find((t) => t.startsWith('maneuver:') && has(G.base, t));
   const area = tags.includes(scoring.cardModel.areaTag);
   const isAttack = c.type === 'attack' || c.dmg > 0;
   const rangeTag = tags.find((t) => G.range[t]);
   const range = rangeTag ? G.range[rangeTag] : G.defaultRange[campKey];
   const baseKey = man || (isAttack ? (area ? `attack:area:${campKey}` : `attack:${campKey}:${range}`) : `skill:${campKey}`);
-  const base = G.base[baseKey];
+  const base = pick(G.base, baseKey);
   // Element word, magic only: the school or damage element, else the tradition (one of them alone), else the default tradition.
   let element = null;
   if (magic) {
-    const elementTag = tags.find((t) => t.startsWith('school:') && G.element[t]) || tags.find((t) => t.startsWith('damage:') && G.element[t]);
-    const traditions = tags.filter((t) => G.tradition[t]);
-    element = elementTag ? G.element[elementTag] : traditions.length === 1 ? G.tradition[traditions[0]] : G.defaultTradition;
+    const elementTag = tags.find((t) => t.startsWith('school:') && has(G.element, t))
+      || tags.find((t) => t.startsWith('damage:') && has(G.element, t));
+    const traditions = tags.filter((t) => has(G.tradition, t));
+    const traditionWord = traditions.length === 1
+      ? pick(G.tradition, traditions[0])
+      : pick(G, 'defaultTradition');
+    element = elementTag
+      ? pick(G.element, elementTag)
+      : traditionWord;
   }
   // Second-effect word: the highest-scoring part the base word does not already name. Attack bases name damage; a skill base
   // names nothing, so its top effect is the word; maneuvers follow the DUP table.
@@ -558,39 +569,41 @@ export function CardNameParts(c, ups = 0, scoring = GetActiveScoring()) {
   for (const [k, v] of top) {
     if (named.has(k) || (DUP[k] && DUP[k].includes(man))) continue;
     if (k === 'poise' && dmgV > 0 && v <= dmgV * 1.5) continue;
-    const w = G.effect[k] ?? G.element[k];
+    const w = pick(G.effect, k) ?? pick(G.element, k);
     if (!w) continue;
     if (w === '@element') {
-      const dmgTag = tags.find((t) => t.startsWith('damage:') && G.element[t]);
-      effect = magic ? element : (dmgTag ? G.element[dmgTag] : G.fallback.damage);
+      const dmgTag = tags.find((t) => t.startsWith('damage:') && has(G.element, t));
+      effect = magic ? element : (dmgTag ? pick(G.element, dmgTag) : pick(G.fallback, 'damage'));
     } else effect = w;
     source = k; break;
   }
   // No repeated stem: the effect word goes when it starts like the element or base word (Warded Warding Rite -> Warding Rite).
   if (effect && [element, base].some((word) => sharesStem(effect, word))) effect = null;
   const rk = RankOf(CombatPower(s.raw, c.rarity, scoring), scoring);
-  const rarityWord = (G.rarity && G.rarity[c.rarity]) || null;
+  const rarityWord = pick(G.rarity, c.rarity);
   const words = { rarity: rarityWord, effect, element, base, rank: numeral(N, rk) };
   const { name, dropped } = fitCardName(words, UpgradeMark(ups), G.limit);
   return { name, rarityWord, effect, element, base, rank: rk, upgrades: ups, source, baseSource: baseKey, dropped };
 }
 /** A card's convention name after the length limit: "Greater Searing Frost Bolt II+" in full (30 characters) is "Searing Frost Bolt II+" at 24. */
-export const CardName = (c, ups = 0, scoring = GetActiveScoring()) => CardNameParts(c, ups, scoring).name;
+export const CardName = (c, ups = 0, scoring = GetActiveScoring(), seed = c?.id) =>
+  CardNameParts(c, ups, scoring, seed).name;
 
-function propWord(tag, rules, scoring) {
+function propWord(tag, rules, scoring, pick) {
   const S = slimOf(scoring), W = NamingOf(scoring), p = rules[tag];
   if (!p) return null;
   let best = null, bv = -1;
   for (const t of p.triggers || []) for (const op of t.do || []) { const v = Math.abs(opValueOf(S, op)); if (v > bv) { bv = v; best = op; } }
   if (!best) return p.passives ? 'Blessed' : null;
-  if (best.op === 'applyStatus') return W.card.effect[best.status] || null;
-  return W.item.op[best.op] || null;
+  if (best.op === 'applyStatus') return pick(W.card.effect, best.status);
+  return pick(W.item.op, best.op);
 }
 
 // A weapon art names its item by the art card's effect word, or its element, or the plain damage word.
-function weaponArtWord(art, scoring) {
-  const p = CardNameParts(Object.assign(BaseFace(), JSON.parse(JSON.stringify(art))), 0, scoring);
-  return p.effect || p.element || NamingOf(scoring).card.fallback.damage;
+function weaponArtWord(art, scoring, seed, pick) {
+  const face = Object.assign(BaseFace(), JSON.parse(JSON.stringify(art)));
+  const p = CardNameParts(face, 0, scoring, seed);
+  return p.effect || p.element || pick(NamingOf(scoring).card.fallback, 'damage');
 }
 
 const ITEM_ELEMENT_HINTS = Object.freeze([
@@ -631,15 +644,22 @@ function itemElementWord(it, parts) {
  *   <rarity word> <effect/trait word> <element word> <base word> <rank numeral><upgrade mark>
  * Returns {name, rarityWord, effect, element, base, rank, upgrades, source, dropped}.
  */
-export function ItemNameParts(it, ups = 0, scoring = GetActiveScoring(), rules = {}) {
+export function ItemNameParts(
+  it,
+  ups = 0,
+  scoring = GetActiveScoring(),
+  rules = {},
+  seed = it?.key ?? it?.id,
+) {
   scoring = WithScoringLayers(scoring);
   const W = NamingOf(scoring), I = W.item, s = ScoreItem(it, scoring, rules);
+  const pick = NamingWordPicker(seed);
   const lastWord = String(it.name || '').trim().split(/\s+/).pop() || '';
   const typeKey = it.gearType || it.gearGroup || it.base || '';
   const relicSuffixes = I.relicSuffixes || [];
   const base = it.kind === 'armour' && (W.itemArmourSuffixes || []).includes(lastWord) ? lastWord
     : it.kind === 'relic' && relicSuffixes.includes(lastWord) ? lastWord
-      : I.base[typeKey] || I.base[it.base || '']
+      : pick(I.base, typeKey) || pick(I.base, it.base || '')
         || (String(typeKey).startsWith('staff') ? 'Staff' : it.kind === 'armour' ? 'Robes' : it.kind === 'relic' ? 'Relic' : cap(typeKey || it.kind || 'Item'));
 
   // Pick the highest-scoring positive part as the trait/effect word; skip generic baseline parts when a stronger trait exists.
@@ -648,9 +668,9 @@ export function ItemNameParts(it, ups = 0, scoring = GetActiveScoring(), rules =
   const ordered = nonBaseline.length ? [...nonBaseline, ...positive.filter(([k]) => !nonBaseline.some(([nk]) => nk === k))] : positive;
   let effect = null, source = 'none';
   for (const [k] of ordered) {
-    const word = k.startsWith('prop:') ? propWord(k.slice(5), rules, scoring)
-      : k.startsWith('Weapon art: ') ? weaponArtWord(it.art, scoring)
-        : I.mod[k] || W.card.effect[k] || W.card.element[k] || null;
+    const word = k.startsWith('prop:') ? propWord(k.slice(5), rules, scoring, pick)
+      : k.startsWith('Weapon art: ') ? weaponArtWord(it.art, scoring, seed, pick)
+        : pick(I.mod, k) || pick(W.card.effect, k) || pick(W.card.element, k);
     if (!word) continue;
     if (sharesStem(word, base)) continue;
     effect = word;
@@ -660,7 +680,7 @@ export function ItemNameParts(it, ups = 0, scoring = GetActiveScoring(), rules =
   let element = itemElementWord(it, s.parts);
   if (element && (sameElementConcept(element, base) || sameElementConcept(element, effect))) element = null;
   const rk = RankOf(s.cp, scoring);
-  const rarityWord = (I.rarity && I.rarity[it.rarity]) || null;
+  const rarityWord = pick(I.rarity, it.rarity);
   const words = { rarity: rarityWord, effect, element, base, rank: numeral(W, rk) };
   const limit = I.limit !== undefined ? I.limit : scoring.naming?.card?.limit;
   const { name, dropped } = fitCardName(words, UpgradeMark(ups), limit);
