@@ -110,10 +110,23 @@ export class StanceRulesSection extends ContentSection
             [
                 this.Toolbar(list),
                 this.SelectedBar(list),
-                ...this.ProblemLines(list),
+                this.ProblemBlock(list),
                 this.Rows(list),
             ],
         );
+    }
+
+    // Edits in the settings form below can change what reads and predictions name, so this redraws.
+    ProblemBlock(list)
+    {
+        this.problemHost = El('div', {}, this.ProblemLines(list));
+        return this.problemHost;
+    }
+
+    AfterChange()
+    {
+        super.AfterChange();
+        this.problemHost?.replaceChildren(...this.ProblemLines(this.model.List()));
     }
 
     ProblemLines(list)
