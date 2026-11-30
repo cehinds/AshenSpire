@@ -17,6 +17,135 @@
       "nameField": "name"
     },
     {
+      "label": "Card",
+      "folder": "content/source/cards",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Base card",
+      "file": "games/ashenspire/packs/base-cards/cards.json",
+      "each": "cards",
+      "keyField": "definition.id",
+      "nameField": "definition.name"
+    },
+    {
+      "label": "Studio card",
+      "file": "content/source/studioDecks.json",
+      "each": "cards",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Studio item",
+      "file": "content/source/studioDecks.json",
+      "each": "items",
+      "keyField": "key",
+      "nameField": "name"
+    },
+    {
+      "label": "Studio deck",
+      "file": "content/source/studioDecks.json",
+      "each": "customDecks",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Weapon package",
+      "file": "content/source/weaponCardPackages.json",
+      "each": "",
+      "keyField": "weaponId",
+      "nameField": "weaponId"
+    },
+    {
+      "label": "Class",
+      "file": "content/source/classes.json",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Lesson",
+      "file": "content/source/progressionLessonRecipes.json",
+      "each": "",
+      "keyField": "id"
+    },
+    {
+      "label": "Unlock",
+      "file": "content/source/progressionUnlockRows.json",
+      "each": ""
+    },
+    {
+      "label": "Card overlay",
+      "file": "content/source/combatExpansionCardOverlay.json",
+      "each": ""
+    },
+    {
+      "label": "Martial overlay",
+      "file": "content/source/combatExpansionMartialOverlay.json",
+      "each": ""
+    },
+    {
+      "label": "Card table",
+      "file": "content/source/combatExpansionCardTables.json",
+      "each": ""
+    },
+    {
+      "label": "Martial table",
+      "file": "content/source/combatExpansionMartialTables.json",
+      "each": ""
+    },
+    {
+      "label": "Card lore",
+      "file": "content/source/combatExpansionLore.json",
+      "each": ""
+    },
+    {
+      "label": "Cost variants",
+      "file": "games/ashenspire/packs/core/resourceVariants.json",
+      "each": ""
+    },
+    {
+      "label": "Event",
+      "file": "content/source/events.json",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Map node effect",
+      "file": "content/source/nodeEffects.json",
+      "each": ""
+    },
+    {
+      "label": "Stance",
+      "file": "content/source/stances.json",
+      "each": "",
+      "keyField": "id",
+      "nameField": "name"
+    },
+    {
+      "label": "Rules",
+      "name": "Core mechanics",
+      "file": "content/source/fixCoreMechanics.json"
+    },
+    {
+      "label": "Rules",
+      "name": "Progression",
+      "file": "content/source/balanceProgression.json"
+    },
+    {
+      "label": "Rules",
+      "name": "Class tree",
+      "file": "content/source/balanceClassTree.json"
+    },
+    {
+      "label": "Rules",
+      "name": "Pack",
+      "file": "games/ashenspire/packs/core/pack.json"
+    },
+    {
       "label": "Card pool",
       "file": "games/ashenspire/packs/core/cardPools.json",
       "each": ""

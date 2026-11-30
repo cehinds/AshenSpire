@@ -15,6 +15,12 @@
     "staminaCost": 2,
     "manaCost": 0
   },
+  "mirrorOnlyCard": {
+    "id": "test.costOnly",
+    "name": "Cost Only",
+    "type": "skill",
+    "cost": 2
+  },
   "newValue": 3,
   "clearedText": "",
   "inherited": {

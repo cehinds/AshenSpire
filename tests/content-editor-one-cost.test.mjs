@@ -5,7 +5,11 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ResolveChargedCostFields } from '../tools/score-studio/contentEditor/chargedCostField.js';
 import { ContentSection } from '../tools/score-studio/contentEditor/contentSection.js';
-import { CloneJson, ParseFieldInput } from '../tools/score-studio/contentEditor/fieldPaths.js';
+import {
+    CloneJson,
+    FieldShownValue,
+    ParseFieldInput,
+} from '../tools/score-studio/contentEditor/fieldPaths.js';
 import { SectionTemplates } from '../tools/score-studio/contentEditor/sectionTemplates.js';
 import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
 
@@ -80,6 +84,13 @@ test('saving a new SP cost writes staminaCost and cost equal', () =>
         )
     );
     assert.deepEqual(changedFiles, [CARD_FILE]);
+});
+
+test('a card that holds only the mirrored cost key shows that cost in the SP field', () =>
+{
+    const card = FIXTURE.mirrorOnlyCard;
+    assert.equal(FieldShownValue(card, COST_FIELD), card.cost);
+    assert.equal(FieldShownValue(FIXTURE.card, COST_FIELD), FIXTURE.card[COST_FIELD.path]);
 });
 
 test('clearing the SP cost removes both keys rather than leaving them apart', () =>
