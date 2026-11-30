@@ -44,9 +44,13 @@ const HEAVY_DRAWBACKS = [
     FillTemplate(TEXT.selfDebuff, { status: SELF_DEBUFF }),
     DRAWBACK_KEYWORD,
 ];
+// Keywords join the effect count while CARD_LIMITS.countKeywordsAsEffects is on.
+const HEAVY_EFFECTS = HEAVY_CARD.effects.length + (RULES.countKeywordsAsEffects
+    ? HEAVY_CARD.keywords.length
+    : 0);
 const TIGHT_RULES = {
     ...RULES,
-    maxEffects: HEAVY_CARD.effects.length - 1,
+    maxEffects: HEAVY_EFFECTS - 1,
     maxDrawbacks: HEAVY_DRAWBACKS.length - 1,
 };
 
@@ -62,8 +66,23 @@ function cardName(card, face)
 test('drawbacks count drawback ops, drawback keywords and debuffs on self', () =>
 {
     const parts = CountCardParts(HEAVY_CARD);
-    assert.equal(parts.effects, HEAVY_CARD.effects.length);
+    assert.equal(parts.effects, HEAVY_EFFECTS);
     assert.deepEqual(parts.drawbacks, HEAVY_DRAWBACKS);
+});
+
+test('keywords count as effects only while countKeywordsAsEffects is on', () =>
+{
+    const counted = {
+        ...RULES,
+        countKeywordsAsEffects: true,
+    };
+    const notCounted = {
+        ...RULES,
+        countKeywordsAsEffects: false,
+    };
+    const effects = HEAVY_CARD.effects.length;
+    assert.equal(CountCardParts(HEAVY_CARD, counted).effects, effects + HEAVY_CARD.keywords.length);
+    assert.equal(CountCardParts(HEAVY_CARD, notCounted).effects, effects);
 });
 
 test('a debuff on an enemy is not a drawback', () =>
@@ -89,7 +108,7 @@ test('cards over a limit are named with the limit they break', () =>
     assert.deepEqual(problems, [
         FillTemplate(TEXT.tooManyEffects, {
             name,
-            count: HEAVY_CARD.effects.length,
+            count: HEAVY_EFFECTS,
             limit: TIGHT_RULES.maxEffects,
         }),
         FillTemplate(TEXT.tooManyDrawbacks, {

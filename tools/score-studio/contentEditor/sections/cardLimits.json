@@ -1,0 +1,20 @@
+{
+  "id": "cardLimits",
+  "label": "Card limits",
+  "file": "content/source/actionCosts.json",
+  "entries": [
+    {
+      "path": "CARD_LIMITS",
+      "label": "Card limits"
+    }
+  ],
+  "fields": [
+    {
+      "path": "countKeywordsAsEffects",
+      "label": "Keywords count",
+      "type": "boolean",
+      "default": false,
+      "hint": "On: each keyword on a card counts as one of its effects for the effect limit."
+    }
+  ]
+}
