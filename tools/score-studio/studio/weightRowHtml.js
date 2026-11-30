@@ -1,32 +1,63 @@
-// One weight row's markup: its label, the sentence with the number box, and the per, multiply,
-// surcharge and reset controls.
+// One weight row's markup: its label, its sentence with the number box, and its controls.
 import { weightSentence } from '../weightExamples.js';
 import { EscapeHtml, SafeNum } from './studioCore.js';
 import { FeatureTitleText, InfoButtonHtml } from './featureText.js';
+import { StudioText } from '../studioText.js';
 
-const MULT_TITLE = 'Off: add the number as flat points. '
-    + "On: use it as a multiplier of the card's positive score.";
-const SURCHARGE_TITLE = 'On: apply this CP surcharge. Off: disable it (0 CP).';
+const ControlText = Object.freeze({
+    multTitle: 'weightsTab.rowControls.multTitle',
+    multLabel: 'weightsTab.rowControls.multLabel',
+    multAria: 'weightsTab.rowControls.multAria',
+    surchargeTitle: 'weightsTab.rowControls.surchargeTitle',
+    surchargeLabel: 'weightsTab.rowControls.surchargeLabel',
+    surchargeAria: 'weightsTab.rowControls.surchargeAria',
+    perAria: 'weightsTab.rowControls.perAria',
+    pointsAria: 'weightsTab.rowControls.pointsAria',
+    reset: 'weightsTab.rowControls.reset',
+    resetPer: 'weightsTab.rowControls.resetPer',
+    resetAria: 'weightsTab.rowControls.resetAria',
+    resetGlyph: 'weightsTab.rowControls.resetGlyph',
+});
+const SentencePart = Object.freeze({
+    before: 'before',
+    mid: 'mid',
+    after: 'after',
+});
+const CHECKED_ATTRIBUTE = 'checked';
+const SELECTED_ATTRIBUTE = 'selected';
+const ROW_CLASS = 'weight-row';
+const HAS_PER_CLASS = ' has-per';
+const COMPACT_CLASS = ' is-compact';
+const SENTENCE_OPEN_HTML = '<span class="weight-sentence">';
+const SENTENCE_CLOSE_HTML = '</span>';
+const EXAMPLE_HTML = '<div class="weight-example"></div>';
+
+// One control text, filled with the row's label and escaped for the markup.
+function controlHtml(key, tokens)
+{
+    return EscapeHtml(StudioText(key, tokens));
+}
 
 function checkedAttribute(on)
 {
     return on
-        ? 'checked'
+        ? CHECKED_ATTRIBUTE
         : '';
 }
 
-// "multiply instead" switch for category, keyword and multiplier-tag rows: off adds the number
-// flat, on multiplies.
+// The multiply switch of category, keyword and multiplier-tag rows: off adds flat, on multiplies.
 function multControlHtml(entry)
 {
     if (!entry.mult)
     {
         return '';
     }
-    const label = EscapeHtml(`${entry.label} is a multiplier`);
-    return `<label class="weight-per-label weight-mult-label" title="${MULT_TITLE}">`
+    const label = controlHtml(ControlText.multAria, { label: entry.label });
+    const title = controlHtml(ControlText.multTitle);
+    const words = controlHtml(ControlText.multLabel);
+    return `<label class="weight-per-label weight-mult-label" title="${title}">`
         + `<input type="checkbox" class="weight-mult" ${checkedAttribute(entry.mult.value)} `
-        + `aria-label="${label}" /> multiply instead</label>`;
+        + `aria-label="${label}" /> ${words}</label>`;
 }
 
 // "surcharge" switch for upgrade tags, keywords, categories, weighted tags and multi-effect bonus:
@@ -37,30 +68,31 @@ function surchargeControlHtml(entry)
     {
         return '';
     }
-    const label = EscapeHtml(`${entry.label} surcharge enabled`);
-    return `<label class="weight-per-label weight-surcharge-label" title="${SURCHARGE_TITLE}">`
+    const label = controlHtml(ControlText.surchargeAria, { label: entry.label });
+    const title = controlHtml(ControlText.surchargeTitle);
+    const words = controlHtml(ControlText.surchargeLabel);
+    return `<label class="weight-per-label weight-surcharge-label" title="${title}">`
         + `<input type="checkbox" class="weight-surcharge" `
-        + `${checkedAttribute(entry.surcharge.value)} aria-label="${label}" /> surcharge</label>`;
+        + `${checkedAttribute(entry.surcharge.value)} aria-label="${label}" /> ${words}</label>`;
 }
 
 function perOptionHtml(option, selected)
 {
     const selectedAttribute = option === selected
-        ? 'selected'
+        ? SELECTED_ATTRIBUTE
         : '';
     const value = EscapeHtml(option);
     return `<option value="${value}" ${selectedAttribute}>${value}</option>`;
 }
 
-// The per box for effects (a whole number of at least 1) and the per select for damage-type tags;
-// the row's words say "per".
+// The per box for effects (a whole number from 1) or the per select for damage-type tags.
 function perControlHtml(entry)
 {
     if (!entry.per)
     {
         return '';
     }
-    const label = EscapeHtml(`${entry.label} per`);
+    const label = controlHtml(ControlText.perAria, { label: entry.label });
     if (entry.per.options)
     {
         const options = [...new Set([
@@ -93,40 +125,89 @@ function wordsHtml(part, text)
     return `<span class="weight-words" data-part="${part}">${EscapeHtml(text)}</span>`;
 }
 
-function resetTitleFor(entry, baseNum, numVal)
+function resetTitleFor(
+    entry,
+    baseNum,
+    numVal,
+)
 {
-    const per = entry.per
-        ? ` per ${entry.per.base ?? entry.per.value}`
-        : '';
-    return `Reset to ${baseNum ?? numVal}${per}`;
+    const value = baseNum ?? numVal;
+    if (!entry.per)
+    {
+        return StudioText(ControlText.reset, { value });
+    }
+    return StudioText(ControlText.resetPer, {
+        value,
+        per: entry.per.base ?? entry.per.value,
+    });
+}
+
+function weightBoxHtml(entry, numVal)
+{
+    const label = controlHtml(ControlText.pointsAria, { label: entry.label });
+    return `<input type="number" class="weight-input" `
+        + `step="${EscapeHtml(SafeNum(entry.step, 1))}" value="${EscapeHtml(numVal)}" `
+        + `aria-label="${label}" />`;
+}
+
+function resetButtonHtml(
+    entry,
+    baseNum,
+    numVal,
+)
+{
+    const resetTitle = resetTitleFor(
+        entry,
+        baseNum,
+        numVal,
+    );
+    const resetAria = controlHtml(ControlText.resetAria, {
+        label: entry.label,
+        title: resetTitle,
+    });
+    return `<button type="button" class="weight-reset-btn" `
+        + `title="${EscapeHtml(resetTitle)}" `
+        + `aria-label="${resetAria}">${controlHtml(ControlText.resetGlyph)}</button>`;
 }
 
 // The row reads as a sentence: "[1] pts per [3] damage", with a worked example under it.
-export function WeightRowHtml(group, entry, { info, baseNum, numVal, compact, scoring })
+export function WeightRowHtml(
+    group,
+    entry,
+    {
+        info,
+        baseNum,
+        numVal,
+        compact,
+        scoring,
+    },
+)
 {
-    const resetTitle = resetTitleFor(entry, baseNum, numVal);
-    const words = weightSentence(group.key, entry.id, scoring, entry.label);
-    const weightBox = `<input type="number" class="weight-input" `
-        + `step="${EscapeHtml(SafeNum(entry.step, 1))}" value="${EscapeHtml(numVal)}" `
-        + `aria-label="${EscapeHtml(`${entry.label} points`)}" />`;
-    const resetButton = `<button type="button" class="weight-reset-btn" `
-        + `title="${EscapeHtml(resetTitle)}" `
-        + `aria-label="${EscapeHtml(`${entry.label}: ${resetTitle}`)}">↺</button>`;
+    const words = weightSentence(
+        group.key,
+        entry.id,
+        scoring,
+        entry.label,
+    );
     const example = compact
         ? ''
-        : '<div class="weight-example"></div>';
+        : EXAMPLE_HTML;
     return [
         labelHtml(entry, info),
-        '<span class="weight-sentence">',
-        wordsHtml('before', words.before),
-        weightBox,
-        wordsHtml('mid', words.mid),
+        SENTENCE_OPEN_HTML,
+        wordsHtml(SentencePart.before, words.before),
+        weightBoxHtml(entry, numVal),
+        wordsHtml(SentencePart.mid, words.mid),
         perControlHtml(entry),
-        wordsHtml('after', words.after),
+        wordsHtml(SentencePart.after, words.after),
         multControlHtml(entry),
         surchargeControlHtml(entry),
-        resetButton,
-        '</span>',
+        resetButtonHtml(
+            entry,
+            baseNum,
+            numVal,
+        ),
+        SENTENCE_CLOSE_HTML,
         example,
     ].join('');
 }
@@ -134,10 +215,10 @@ export function WeightRowHtml(group, entry, { info, baseNum, numVal, compact, sc
 export function RowClassName(entry, compact)
 {
     const hasPer = entry.per || entry.mult || entry.surcharge
-        ? ' has-per'
+        ? HAS_PER_CLASS
         : '';
     const compactClass = compact
-        ? ' is-compact'
+        ? COMPACT_CLASS
         : '';
-    return 'weight-row' + hasPer + compactClass;
+    return ROW_CLASS + hasPer + compactClass;
 }
