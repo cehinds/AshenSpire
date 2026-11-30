@@ -73,3 +73,13 @@ test('tag art never changes the card text or its tags', () =>
   proceduralDefinitionArt(fixture.card, { registries });
   assert.equal(JSON.stringify(fixture.card), before);
 });
+
+test('a card art choice saves to the card file and the schema accepts it', async () =>
+{
+  const { PackCardDataProblem } = await import('../tools/score-studio-pack-cards.mjs');
+  const art = { layers: { assets: { object: fixture.cardObject }, hidden: ['foreground'], order: fixture.order } };
+  const data = { cards: [{ id: 'core.strike', set: { art }, unset: [] }], removedCardIds: [] };
+  assert.equal(PackCardDataProblem(data), null);
+  const bad = { cards: [{ id: 'core.strike', set: { art: 'not an object' }, unset: [] }], removedCardIds: [] };
+  assert.ok(PackCardDataProblem(bad));
+});
