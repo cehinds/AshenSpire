@@ -11,7 +11,7 @@ import {
     SetFieldWithMirrors,
 } from './fieldPaths.js';
 import { RenderField } from './fieldRenderers.js';
-import { RunFieldChecks } from './formKit/fieldChecks.js';
+import { LoadFieldChecks, RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
 import { FeaturePanels } from './mechanics/featurePanels.js';
@@ -69,6 +69,7 @@ export class ContentSection
         this.classes = ui.classes;
         this.renderers = renderers;
         this.problems = problems;
+        this.sections = sections;
         this.kit = ui.formKit;
         this.slots = new ProblemSlots(this.kit);
         this.formScope = null;
@@ -124,6 +125,7 @@ export class ContentSection
         await this.templates.Load(entries);
         await this.suggestions.LoadFor(entries.flatMap((entry) => entry.fields));
         await this.panels?.Load();
+        await LoadFieldChecks(this.config.fieldChecks, this.CheckContext());
         return entries;
     }
 
@@ -240,12 +242,23 @@ export class ContentSection
         return this.problems.Scope(scopeKey);
     }
 
+    // What every field check of this section sees, besides the entry it checks.
+    CheckContext()
+    {
+        return {
+            kit: this.kit,
+            sectionId: this.config.id,
+            section: this.config,
+            sections: this.sections,
+            store: this.store,
+        };
+    }
+
     RunChecks(entry)
     {
         const context = {
-            kit: this.kit,
+            ...this.CheckContext(),
             entryKey: entry.key,
-            sectionId: this.config.id,
         };
         RunFieldChecks({
             names: this.config.fieldChecks,
