@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
+- **Score Studio online has its suite check again** ([#3192](https://github.com/cehinds/AshenSpire/pull/3192), `0.7.5.349`). The published Studio now ships the suite rules file its test-suite editor reads.
 - **Hand rules, class level bonus and stamina orb are editable in Score Studio** ([#3194](https://github.com/cehinds/AshenSpire/pull/3194), `0.7.5.351`). The hand Settings defaults, the level 3 class attribute bonus and the stamina orb layout now live in JSON with their own Score Studio sections. Play is unchanged.
 - **Studio shows what a fight charges** ([#3160](https://github.com/cehinds/AshenSpire/pull/3160), `0.7.5.351`). Score Studio's card editor shows the SP and MP a fight charges, and no longer reprices cards the cost formula prices.
 - **Generic checker templates** ([#3170](https://github.com/cehinds/AshenSpire/pull/3170), `0.7.5.351`). Data-driven tests gain five checker templates and a probe registry; the generated-files check runs through a template, proved identical by a parity test.
