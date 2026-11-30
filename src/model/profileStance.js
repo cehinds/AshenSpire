@@ -75,5 +75,7 @@ export function armsAsCoreCounter(subject, card) {
   if (!rule?.include?.includes('counter')) return false;
   if (configuredStance(card) === 'counter') return true;
   // The spell branch also needs the stance it stands in (prepared) available: setProfileStance turns an unavailable one into Neutral, which cannot hold the charge.
-  return isSpellCounter(card) && rule.include.includes(configuredStance(card));
+  // Under the triangle the card stands in its triangle stance, from the triangle's own list.
+  const standing = TriangleRules(subject) || rule;
+  return isSpellCounter(card) && standing.include.includes(configuredStance(card, subject));
 }

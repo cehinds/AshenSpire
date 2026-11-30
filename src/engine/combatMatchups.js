@@ -8,6 +8,8 @@ import { rememberCombatStance, defensiveCombatStance, activeCombatStances, stanc
 import { configuredCombat, configuredModule, setProfileStance, armsAsCoreCounter, isSpellCounter, configuredStance } from './gameProfileCombat.js';
 import { getCap, removeStatus } from './statuses.js';
 import { stanceOf, sameStance, stanceEntryBonuses, stanceRulesFor } from '../model/stanceRules.js';
+import { HoldsManeuver } from '../model/stanceTriangle.js';
+import { StanceTag } from '../model/profileStance.js';
 import { syncWardMaximum } from './combatPools.js';
 // Tactical profiles share the ordinary action queue. No card IDs or UI state.
 import { combatMatchups, combatExpansionMatchups } from '../content/combatMatchups.js';
@@ -363,10 +365,10 @@ export const autoCounterCost = () => Math.max(0, Math.floor(mechanics.counter.au
 /** True when `entity` may answer a hit with an auto-Counter right now: Core, Counter stance, nothing armed or spent, SP in hand. */
 export function autoCounterAvailable(ctx, entity, unpaid = 0, stackedCards = []) {
   if (!counterRuleActive(ctx) || !combatExpansionEnabled(ctx) || entity?.kind !== 'player' || !entity.alive) return false;
-  if (entity.combatStance?.maneuver !== 'counter' || entity.combatCounter?.charges > 0) return false;
+  if (!HoldsManeuver(ctx, entity.combatStance, 'counter') || entity.combatCounter?.charges > 0) return false;
   if (counterReturnSpent(entity) || restrictions(ctx, entity).counterDisabled) return false;
   // A stacked card that changes stance resolves before the hit lands and would drop the Counter stance, so the arm would be wasted.
-  if (stackedCards.some(card => { const next = stanceOf(card, entity); return next && next.maneuver !== 'counter'; })) return false;
+  if (stackedCards.some(card => { const next = stanceOf(card, entity, ctx); return next && !HoldsManeuver(ctx, { ...next, tag: StanceTag(card, ctx) }, 'counter'); })) return false;
   // SP already promised to cards stacked this root (they pay when the stack resolves) is not free to spend again.
   return (entity.energy ?? 0) - Math.max(0, unpaid) >= autoCounterCost();
 }
@@ -569,12 +571,12 @@ export function counterCoverageMatches(coverage, profile, effect = 'damage') {
 function preparedCounter(ctx, target, carrier, options) {
   const counter = target?.combatCounter;
   if (!counter?.charges || (carrier?.combatReaction && carrier.manualCounterSerial !== counter.serial) || restrictions(ctx, target, options).counterDisabled) return null;
-  const stance = activeCombatStances(ctx,target).some(row=>row.maneuver==='counter') ? 'counter' : target.combatStance?.maneuver;
+  const stance = activeCombatStances(ctx,target).some(row=>HoldsManeuver(ctx,row,'counter')) ? 'counter' : target.combatStance?.maneuver;
   // Core: a spell Counter (owner 2026-10-19) arms while its owner still stands in the stance the card entered (prepared).
   const coreSpell = fixCoreEnabled(ctx) && isSpellCounter(counter.carrier) && armsAsCoreCounter(ctx, counter.carrier);
   // Any card accepted after a spell Counter was armed (Spell, Skill, Strike, Evade) disarms it, whatever stance that card leaves.
   if (coreSpell && (counter.armedAtCardCount ?? 0) !== (target.counters?.cardsPlayedThisCombat ?? 0)) return null;
-  const spellCounter = coreSpell && stance === configuredStance(counter.carrier);
+  const spellCounter = coreSpell && stance === configuredStance(counter.carrier, ctx);
   if (!(configuredCombat(ctx) && !configuredModule(ctx, 'stances')) && stance !== 'counter' && !spellCounter) return null;
   if ((target.combatOwnerCycle || 0) >= counter.expiresOnOwnerCycle) return null;
   return counter;
