@@ -394,6 +394,7 @@
       "slow": {
         "tests/balance-doc.test.mjs": "regenerates the full 300-seed tools/balance.mjs report",
         "tests/checker-cases-slow.test.mjs": "runs the fightsFinish checker cases, which play headless fights",
+        "tests/checker-parity.test.mjs": "runs each shadowed suite beside its legacy suite, so the 11 generator checks run twice",
         "tests/data-driven-slow.test.mjs": "runs the slow data-driven suites, whose headless fights take about a minute",
         "tests/runsim-report-flags.test.mjs": "spawns tools/runsim.mjs fleets for each report flag",
         "tests/simbot-decisions.test.mjs": "runs tools/measure-classes.mjs --check against runsim",
@@ -1088,6 +1089,14 @@
         "turnLimit": 150,
         "actionLimit": 9000
       }
+    }
+  },
+  "shadowSuites": {
+    "$note": "Template versions of legacy suites (docs/DATA-DRIVEN-TEMPLATES.md). No lane runs them; tests/checker-parity.test.mjs runs each beside its shadowOf suite. A shadow takes lane, on and configs from that suite, and its criteria when it gives none.",
+    "generatedFilesCurrentTemplate": {
+      "$note": "generatedFilesCurrent as a commandSucceeds template, reading the same command list.",
+      "shadowOf": "generatedFilesCurrent",
+      "template": "commandSucceeds"
     }
   },
   "files": {
@@ -4642,6 +4651,16 @@
       "on": true,
       "tests": {}
     },
+    "tests/checker-parity.test.mjs": {
+      "category": "tooling",
+      "$note": "each shadow template suite gives what its legacy checker gives.",
+      "on": true,
+      "tests": {
+        "${id} gives the same items as ${shadow.shadowOf}": true,
+        "${id} has checker cases to compare": true,
+        "${id} gives the same items for case: ${checkerCase.name}": true
+      }
+    },
     "tests/checker-runner.test.mjs": {
       "category": "tooling",
       "$note": "the data-driven suite runner skips off suites and items with",
@@ -4652,7 +4671,34 @@
         "${runnerCase.name} fails naming the suite": true,
         "a suite with an unknown or missing lane runs in the core lane only, where it fails": true,
         "an item listed in criteria.off is skipped with its reason and not counted": true,
+        "a template suite runs its parts after its own template, in order, under one id": false,
+        "a studio oracle with a reason keeps the suite rules": false,
+        "a derive probe may give a valuesMatch expected value": false,
         "every committed suite names a known checker, a known lane and a category": true
+      },
+      "reasons": {
+        "a template suite runs its parts after its own template, in order, under one id": "Temporarily off (owner, 2026-11-29)",
+        "a studio oracle with a reason keeps the suite rules": "Temporarily off (owner, 2026-11-29)",
+        "a derive probe may give a valuesMatch expected value": "Temporarily off (owner, 2026-11-29)"
+      }
+    },
+    "tests/checker-templates.test.mjs": {
+      "category": "tooling",
+      "$note": "each checker template returns the results its cases expect.",
+      "on": true,
+      "tests": {
+        "${errorCase.name} throws": true,
+        "every template has at least one case": true,
+        "a probe runs once per id and args in one suite run": false,
+        "valuesMatch takes an expected value derived from declared JSON only": false,
+        "the derive probes import nothing from the game or engine": false,
+        "a probe id registered twice fails, and the registry is frozen": false
+      },
+      "reasons": {
+        "a probe runs once per id and args in one suite run": "Temporarily off (owner, 2026-11-29)",
+        "a probe id registered twice fails, and the registry is frozen": "Temporarily off (owner, 2026-11-29)",
+        "valuesMatch takes an expected value derived from declared JSON only": "Temporarily off (owner, 2026-11-29)",
+        "the derive probes import nothing from the game or engine": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/choice-modal.test.mjs": {
