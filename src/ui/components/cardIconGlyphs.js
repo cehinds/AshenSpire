@@ -137,11 +137,10 @@ export function iconIdFor(tag)
   return CANONICAL_BY_MARKUP.get(iconMarkup(iconId)) || iconId;
 }
 
-/** The icon id a name resolves to; an unknown name falls back to the generic skill mark. */
-export function knownIconId(iconId)
+/** The id that names an icon's shape, so two ids drawing one shape count as the same icon. */
+export function canonicalIconId(iconId)
 {
-  const known = CANONICAL_BY_MARKUP.get(iconMarkup(iconId));
-  return known || FALLBACK_ICON;
+  return CANONICAL_BY_MARKUP.get(iconMarkup(iconId)) || iconId;
 }
 
 export function shapeFor(tag)

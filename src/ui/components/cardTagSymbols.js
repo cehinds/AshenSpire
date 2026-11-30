@@ -1,7 +1,7 @@
 import { constantFormulaValue } from '../../model/formulas.js';
 import { cardArtElement } from '../cardArtComposition.js';
 import { t, UiFullText } from '../strings.js';
-import { esc } from './tooltip.js';
+import { ActiveRailConfig } from '../../model/cardIconRailConfig.js';
 import { cardBonusTags } from '../../model/cardBonusTags.js';
 import { coreSmashHelp } from '../../model/smashClause.js';
 import {
@@ -9,6 +9,10 @@ import {
   shapeFor,
 } from './cardIconGlyphs.js';
 
+export {
+  cardRangeChipHtml,
+  cardTagRailHtml,
+} from './cardIconRail.js';
 export { hasTagSymbol };
 
 // Traits that have a symbol on the card rail; other traits stay in the inspection list.
@@ -34,6 +38,7 @@ function carriesHealthDamage(def) {
 
 // Category, damage/effect identity, then authored statuses. No filler tags.
 export function cardSideTags(model, def = {}, registries = null, preview = null, rules = null) {
+  const { selectionLimit: limit, statusLimit } = ActiveRailConfig();
   const tags = Array.isArray(model?.tags) ? model.tags : [];
   const selected = [];
   const camp = tags.find(tag => ['camp:physical', 'camp:spell'].includes(tag.id));
@@ -50,13 +55,13 @@ export function cardSideTags(model, def = {}, registries = null, preview = null,
     || tags.some(tag => ['maneuver:evade', 'effect:evade', 'utility.evasion'].includes(tag.id));
   const effects = damage.length ? damage : evasion ? [{ id: 'effect:evade', label: t('card.tags.evade'), blurb: UiFullText('card.tags.evade') }]
     : [element || school].filter(Boolean);
-  for (const tag of effects) if (!selected.some(row => row.id === tag.id) && selected.length < 5) selected.push(tag);
+  for (const tag of effects) if (!selected.some(row => row.id === tag.id) && selected.length < limit) selected.push(tag);
   // Owner, 2026-11-18 section 22: Gale Pull carries the Pull tag; the rail says it removes a Retreat stack.
   const pull = tags.find(tag => tag.id === 'pullRetreat');
-  if (pull && def.effects?.some(effect => effect?.op === 'pullEnemy') && !selected.some(row => row.id === 'pullRetreat') && selected.length < 5) selected.push(pull);
+  if (pull && def.effects?.some(effect => effect?.op === 'pullEnemy') && !selected.some(row => row.id === 'pullRetreat') && selected.length < limit) selected.push(pull);
   // Owner, 2026-11-18: a card whose moveEngagement sends a foe back carries the Retreat tag, and the rail says it inflicts Retreat (not the weapon's free Retreat card).
   const retreat = tags.find(tag => tag.id === 'retreat');
-  if (retreat && def.effects?.some(effect => effect?.op === 'moveEngagement' && effect.target === 'enemy' && effect.bands > 0) && selected.length < 5) {
+  if (retreat && def.effects?.some(effect => effect?.op === 'moveEngagement' && effect.target === 'enemy' && effect.bands > 0) && selected.length < limit) {
     selected.push({ ...retreat, blurb: UiFullText('card.tag.retreatInflicts') });
   }
   const statuses = new Map();
@@ -93,7 +98,7 @@ export function cardSideTags(model, def = {}, registries = null, preview = null,
   }
   // Reserve room before secondary identity symbols: automatic benefits never
   // return as body prose merely because a multi-type card filled its rail.
-  selected.splice(Math.max(0, 5 - benefits.length));
+  selected.splice(Math.max(0, limit - benefits.length));
   selected.push(...benefits);
   // Traits with a symbol rank after the effect and camp tags, before statuses:
   // when the five-symbol cap is full, statuses drop first. A numbered trait
@@ -101,7 +106,7 @@ export function cardSideTags(model, def = {}, registries = null, preview = null,
   const traitIds = new Set();
   for (const tag of tags) {
     if (!tag.id.startsWith('trait:') || !SYMBOL_TRAITS.has(tag.id.slice(6)) || traitIds.has(tag.id)) continue;
-    if (selected.length >= 5) break;
+    if (selected.length >= limit) break;
     traitIds.add(tag.id);
     const key = tag.id.slice(6);
     const raw = def.traitValues?.[key];
@@ -109,8 +114,8 @@ export function cardSideTags(model, def = {}, registries = null, preview = null,
     const base = tag.label.replace(/\s*\d+$/, '');
     selected.push({ ...tag, label: base, ...(value ? { count: value } : {}) });
   }
-  for (const [id, occurrences] of [...statuses].slice(0, 3)) {
-    if (selected.length >= 5) break;
+  for (const [id, occurrences] of [...statuses].slice(0, statusLimit)) {
+    if (selected.length >= limit) break;
     const status = registries.statuses.get(id);
     // Several applications can target different actors or conditional branches.
     // Never add them together or print one occurrence as the combined amount.
@@ -118,7 +123,7 @@ export function cardSideTags(model, def = {}, registries = null, preview = null,
     selected.push({ id: 'status:' + id, label: status.name, blurb: status.tooltip || status.name, ...(count !== undefined ? { count } : {}) });
   }
   // Only a rendered tag can carry an explanation omitted from the face.
-  return selected.slice(0, 5).map(tag => {
+  return selected.slice(0, limit).map(tag => {
     const status = tag.id.startsWith('status:') && registries?.statuses?.get(tag.id.slice(7));
     return status?.tooltip ? { ...tag, representedRules: [...(tag.representedRules || []), tag.id] } : tag;
   });
@@ -140,28 +145,4 @@ export function tagSymbolSvg(tagId, className = 'tag-symbol-art') {
 export function cardCategorySigilHtml(camp) {
   if (!['physical', 'spell'].includes(camp)) return '';
   return '<span class="combat-sigil" data-sigil="' + camp + '" aria-hidden="true"><svg viewBox="0 0 32 32" fill="currentColor" fill-rule="evenodd" focusable="false">' + shapeFor({ id: 'camp:' + camp }) + '</svg></span>';
-}
-
-// The tooltip a symbol shows when selected: its name and blurb, from uiStrings.
-// A numbered trait's N in the blurb takes the card's value ("On hit: 1 Ward damage").
-function symbolTip(tag) {
-  const traitName = Number.isInteger(tag.count) && tag.count >= 0 ? `${tag.label} ${tag.count}${tag.countFormula ? ' + ' + tag.countFormula : ''}` : tag.label;
-  const blurb = (tag.blurb || tag.label).replace(/\bN\b/g, tag.count ?? 'N');
-  return UiFullText('card.tag.tooltip', { name: traitName, blurb });
-}
-
-// The combat hand's range chip (Melee / Reach / Ranged) closes the rail, in the
-// tag chip's own style (as-tag), so it sits with the symbols and never over the cost or name.
-export function cardRangeChipHtml(range) {
-  if(!range)return '';
-  return '<span class="as-tag card-range-chip" data-range="' + esc(range) + '">' + esc(t(`deckEditor.range.${range}`)) + '</span>';
-}
-
-export function cardTagRailHtml(tags, range = null) {
-  if(!tags?.length && !range)return '';
-  return '<div class="card-tag-rail" aria-label="Primary card tags">' + (tags || []).slice(0,5).map(tag => {
-    const count = Number.isInteger(tag.count) && tag.count >= 0 ? tag.count : null;
-    const name = tag.label + (count === null ? '' : ' ' + count + (tag.countFormula ? ' + ' + tag.countFormula : ''));
-    return '<span class="card-tag-symbol" role="img" tabindex="0" data-tip="' + esc(symbolTip(tag)) + '" data-tag-id="' + esc(tag.id) + '" aria-label="' + esc(name) + '" aria-description="' + esc(tag.blurb || tag.label) + '"><svg viewBox="0 0 32 32" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">' + shapeFor(tag) + '</svg>' + (count === null ? '' : '<span class="card-tag-count" aria-hidden="true">' + count + (tag.countFormula ? '+' : '') + '</span>') + '</span>';
-  }).join('') + cardRangeChipHtml(range) + '</div>';
 }
