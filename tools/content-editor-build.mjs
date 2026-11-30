@@ -15,11 +15,24 @@ function hashFile(path)
     return createHash(CONTENT_API.rebuild.hash).update(readFileSync(path)).digest('hex');
 }
 
+// A missing generated folder reads as no files, so the build can still create them.
+function listing(folder)
+{
+    try
+    {
+        return readdirSync(folder, { recursive: true });
+    }
+    catch
+    {
+        return NO_FILES;
+    }
+}
+
 function snapshot(root)
 {
     const folder = join(root, CONTENT_API.rebuild.generatedFolder);
     const hashes = new Map();
-    for (const name of readdirSync(folder, { recursive: true }))
+    for (const name of listing(folder))
     {
         const path = join(folder, name);
         const repoPath = relative(root, path).replace(BACKSLASH, FORWARD_SLASH);
@@ -42,6 +55,19 @@ function changedFiles(before, after)
         .sort();
 }
 
+function failedText(detail)
+{
+    return ApiMessage('rebuildFailed', { error: detail.slice(0, 300) });
+}
+
+function failedRebuild(error)
+{
+    return {
+        rebuilt: NO_FILES,
+        error,
+    };
+}
+
 /** True when saving this repo path should rebuild the generated modules. */
 export function NeedsRebuild(savedPath)
 {
@@ -49,7 +75,12 @@ export function NeedsRebuild(savedPath)
 }
 
 /** Runs the build step for a saved path; returns { rebuilt, error }. */
-export function RebuildAfterSave(root, savedPath, runSteps = RunSteps)
+export function RebuildAfterSave(
+    root,
+    savedPath,
+    runSteps = RunSteps,
+    buildSteps = OWNER_TOOLS.buildSteps,
+)
 {
     if (!NeedsRebuild(savedPath))
     {
@@ -58,18 +89,29 @@ export function RebuildAfterSave(root, savedPath, runSteps = RunSteps)
             error: null,
         };
     }
-    const step = OWNER_TOOLS.buildSteps.find((candidate) =>
+    const step = buildSteps.find((candidate) =>
     {
         return candidate.label === CONTENT_API.rebuild.stepLabel;
     });
+    if (!step)
+    {
+        return failedRebuild(ApiMessage('rebuildNoStep', { label: CONTENT_API.rebuild.stepLabel }));
+    }
     const before = snapshot(root);
     const lines = [];
-    const result = runSteps([step], root, (line) => lines.push(line));
-    const rebuilt = changedFiles(before, snapshot(root));
-    return {
-        rebuilt,
-        error: result.ok
-            ? null
-            : ApiMessage('rebuildFailed', { error: lines.join(' ').slice(0, 300) }),
-    };
+    try
+    {
+        const result = runSteps([step], root, (line) => lines.push(line));
+        const rebuilt = changedFiles(before, snapshot(root));
+        return {
+            rebuilt,
+            error: result.ok
+                ? null
+                : failedText(lines.join(' ')),
+        };
+    }
+    catch (error)
+    {
+        return failedRebuild(failedText(error.message));
+    }
 }

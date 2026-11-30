@@ -61,3 +61,23 @@ test('a path that needs no rebuild runs nothing', () =>
     const result = RebuildAfterSave(root, cases.otherPaths[0], never);
     assert.deepEqual(result.rebuilt, []);
 });
+
+test('a missing build step is reported, not thrown', () =>
+{
+    const result = RebuildAfterSave(root, cases.rebuildPaths[0], () => assert.fail('ran'), []);
+    assert.deepEqual(result.rebuilt, []);
+    assert.ok(result.error);
+});
+
+test('a missing generated folder or a throwing build is reported, not thrown', () =>
+{
+    const bare = mkdtempSync(join(tmpdir(), 'content-editor-bare-'));
+    const throwing = () =>
+    {
+        throw new Error('spawn failed');
+    };
+    const step = [{ label: 'Build content tables', args: [] }];
+    const result = RebuildAfterSave(bare, cases.rebuildPaths[0], throwing, step);
+    rmSync(bare, { recursive: true, force: true });
+    assert.ok(result.error.includes('spawn failed'));
+});
