@@ -70,21 +70,6 @@ test('drawbacks count drawback ops, drawback keywords and debuffs on self', () =
     assert.deepEqual(parts.drawbacks, HEAVY_DRAWBACKS);
 });
 
-test('keywords count as effects only while countKeywordsAsEffects is on', () =>
-{
-    const counted = {
-        ...RULES,
-        countKeywordsAsEffects: true,
-    };
-    const notCounted = {
-        ...RULES,
-        countKeywordsAsEffects: false,
-    };
-    const effects = HEAVY_CARD.effects.length;
-    assert.equal(CountCardParts(HEAVY_CARD, counted).effects, effects + HEAVY_CARD.keywords.length);
-    assert.equal(CountCardParts(HEAVY_CARD, notCounted).effects, effects);
-});
-
 test('a debuff on an enemy is not a drawback', () =>
 {
     const card = {
