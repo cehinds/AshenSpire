@@ -2,6 +2,21 @@ import { combatProfileFor } from '../../model/combatCardProfile.js';
 import { ownerItemRef } from '../../model/cardMounts.js';
 import { t } from '../strings.js';
 import { EnemyEventMoveOf } from '../../model/enemyMoveSet.js';
+import { StanceLook } from '../../model/stanceLook.js';
+
+// Under the stance triangle the action names its triangle stance, then its tag when it has a look.
+function triangleTypes(registries, carrier)
+{
+  const look = StanceLook(registries, carrier);
+  if (!look?.label)
+  {
+    return null;
+  }
+  return [
+    look.label,
+    look.tagLabel,
+  ];
+}
 
 const moveLabel = id => typeof id === 'string' ? id.replace(/([a-z\d])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/^./, letter => letter.toUpperCase()) : null;
 
@@ -17,6 +32,7 @@ export function combatActionIdentity(beat, registries, enemyFor = () => null) {
   const maneuver = beat.kind === 'counter' ? 'counter' : event.combatProfile?.maneuver || (carrier && combatProfileFor(carrier).maneuver);
   const type = ['attack', 'smash', 'defend', 'counter', 'sweep', 'evade'].includes(maneuver)
     ? t(`stance.name.${maneuver === 'evade' ? 'defend' : maneuver}`) : maneuver ? maneuver[0].toUpperCase() + maneuver.slice(1) : null;
+  const types = triangleTypes(registries, carrier) || [type];
   const name = carrier?.name || event.cardName || event.moveName || event.name || moveLabel(event.moveId);
   const instance = event.cardInstance;
   const committed = instance && Object.hasOwn(instance, 'usedArmamentId');
@@ -24,5 +40,5 @@ export function combatActionIdentity(beat, registries, enemyFor = () => null) {
   const grantId = grant?.startsWith('armament/') ? grant.slice('armament/'.length) : null;
   const weaponId = committed ? instance.usedArmamentId : instance?.sourceArmamentId || instance?.weaponId || grantId;
   const weapon = (registries.equipment?.armaments || []).find(row => row.id === weaponId);
-  return [...new Set([type, name, committed && weaponId === null ? 'Unarmed' : weapon?.name].filter(Boolean))].join(' · ') || null;
+  return [...new Set([...types, name, committed && weaponId === null ? 'Unarmed' : weapon?.name].filter(Boolean))].join(' · ') || null;
 }
