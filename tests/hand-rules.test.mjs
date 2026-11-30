@@ -5,7 +5,7 @@ import { createRegistries } from '../src/model/registries.js';
 import { createRng } from '../src/engine/rng.js';
 import { createCombat, dispatch } from '../src/engine/combat.js';
 import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
-import { handRulesDefaults } from '../src/content/handRules.js';
+import { balance } from '../src/content/balance.js';
 import { handRulesRows, resolveHandRules, handRow, scaledCards, scaledCardsReceipt, HAND_RULES_PREFIX as prefix } from '../src/model/handRules.js';
 import { handStatRows, statRow } from '../src/model/statRows.js';
 import { resolvedRuleRow, statRowValue } from '../src/model/derivedStats.js';
@@ -275,6 +275,8 @@ test('each class\'s opening hand is its own editor, in the row\'s own fields', (
 // (Codex, #1294). Creation's Hand and Draw chips come from the hand rows the
 // class's first fight is handed, so each class's promise is the hand dealt.
 import { statProjection, handResourceRows, withHandResources } from '../src/model/statProjection.js';
+
+const handRulesDefaults = balance.handRules;
 
 test('character creation\'s Hand chip is the opening hand combat deals, for every class under Standard presets', () => {
   for (const settings of [{}, settingsOf({}, LEGACY_RULES)]) {
