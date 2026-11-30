@@ -7,6 +7,8 @@ import {
     CATEGORY_KEYS,
     WeightEntryIn,
     WeightGroup,
+    WeightKey,
+    WEIGHT_KEY_SEPARATOR,
 } from './weightRows.js';
 import { BuildWeightRow } from './weightRow.js';
 import { WeightGroupsShown } from './weightsPanel.js';
@@ -38,8 +40,6 @@ const CONTEXT_HEAD_SELECTOR = `.${CONTEXT_HEAD_CLASS}`;
 const HEAD_ELEMENT = 'div';
 const ARIA_HIDDEN = 'aria-hidden';
 const ARIA_HIDDEN_ON = 'true';
-// A weight row's key is "<group>:<id>", as the rows' data-weight-key spells it.
-const KEY_SEPARATOR = ':';
 const CostPart = Object.freeze({
     sp: 'SP',
     mp: 'MP',
@@ -59,11 +59,6 @@ const CostId = Object.freeze({
     mp: 'mp',
 });
 
-function weightKey(group, id)
-{
-    return `${group}${KEY_SEPARATOR}${id}`;
-}
-
 // The weight row an effect op is scored by: its EFFECT_SCORE_KEYS weight, else its own entry.
 function effectWeightKey(op)
 {
@@ -71,7 +66,7 @@ function effectWeightKey(op)
         ? op
         : null);
     return weight
-        ? weightKey(WeightGroup.effects, weight)
+        ? WeightKey(WeightGroup.effects, weight)
         : null;
 }
 
@@ -82,7 +77,7 @@ function upgradeWeightKey(def, part)
         .map(ParseUpgradeTag)
         .find((parsed, index) => parsed && UpgradeTagLabel(def.tags[index]) === part);
     return upgrade
-        ? weightKey(WeightGroup.upgradeTags, upgrade.family)
+        ? WeightKey(WeightGroup.upgradeTags, upgrade.family)
         : null;
 }
 
@@ -90,11 +85,11 @@ function namedWeightKey(part)
 {
     if (state.scoring.keywords?.[part])
     {
-        return weightKey(WeightGroup.keywords, part);
+        return WeightKey(WeightGroup.keywords, part);
     }
     if (state.scoring.tags?.[part])
     {
-        return weightKey(WeightGroup.tags, part);
+        return WeightKey(WeightGroup.tags, part);
     }
     return null;
 }
@@ -104,25 +99,25 @@ function scorePartWeightKey(def, part)
 {
     if (part === CostPart.sp || part === CostPart.mp)
     {
-        return weightKey(WeightGroup.costs, part.toLowerCase());
+        return WeightKey(WeightGroup.costs, part.toLowerCase());
     }
     if (part.startsWith(CATEGORY_PART_PREFIX))
     {
-        return weightKey(WeightGroup.categories, part.slice(CATEGORY_PART_PREFIX.length));
+        return WeightKey(WeightGroup.categories, part.slice(CATEGORY_PART_PREFIX.length));
     }
     if (Object.hasOwn(CountPart, part))
     {
-        return weightKey(WeightGroup.rank, CountPart[part]);
+        return WeightKey(WeightGroup.rank, CountPart[part]);
     }
     if (state.scoring.statuses?.[part])
     {
-        return weightKey(WeightGroup.statuses, part);
+        return WeightKey(WeightGroup.statuses, part);
     }
     const effectKeys = Object.values(EFFECT_SCORE_KEYS).find((keys) => keys.part === part);
     const effect = SCORE_PART_EFFECT_WEIGHTS[part] || effectKeys?.weight;
     if (effect)
     {
-        return weightKey(WeightGroup.effects, effect);
+        return WeightKey(WeightGroup.effects, effect);
     }
     return namedWeightKey(part) ?? upgradeWeightKey(def, part);
 }
@@ -131,10 +126,10 @@ function effectRowKey(effect)
 {
     if (effect.op === EffectOp.applyStatus)
     {
-        return weightKey(WeightGroup.statuses, effect.status);
+        return WeightKey(WeightGroup.statuses, effect.status);
     }
     return effect.op === EffectOp.gainBarrier
-        ? weightKey(WeightGroup.statuses, BARRIER_STATUS)
+        ? WeightKey(WeightGroup.statuses, BARRIER_STATUS)
         : effectWeightKey(effect.op);
 }
 
@@ -194,19 +189,19 @@ function weightContextHead()
 export function CardWeightKeys(def)
 {
     const head = [
-        weightKey(WeightGroup.costs, CostId.sp),
-        weightKey(WeightGroup.costs, CostId.mp),
+        WeightKey(WeightGroup.costs, CostId.sp),
+        WeightKey(WeightGroup.costs, CostId.mp),
     ];
     const kind = CardKindOf(def);
     if (CATEGORY_KEYS.includes(kind))
     {
-        head.push(weightKey(WeightGroup.categories, kind));
+        head.push(WeightKey(WeightGroup.categories, kind));
     }
     const features = [];
     const effects = def.effects || [];
     if (effects.some((effect) => effect.op === EffectOp.damage))
     {
-        features.push(weightKey(WeightGroup.effects, EffectOp.damage));
+        features.push(WeightKey(WeightGroup.effects, EffectOp.damage));
     }
     for (const effect of effects)
     {
@@ -237,7 +232,7 @@ export function RenderCardWeightFields(container, def)
     container.replaceChildren();
     for (const key of CardWeightKeys(def))
     {
-        const split = key.indexOf(KEY_SEPARATOR);
+        const split = key.indexOf(WEIGHT_KEY_SEPARATOR);
         const group = groups.find((candidate) => candidate.key === key.slice(0, split));
         const entry = group && WeightEntryIn(
             groups,

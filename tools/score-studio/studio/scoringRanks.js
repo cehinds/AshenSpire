@@ -26,6 +26,7 @@ const EXPORT_SHIFT_COUNT_ID = 'export-modal-shift-count';
 const EXPORT_SHIFTS_ID = 'export-modal-shifts';
 const SHIFT_UP_CLASS = 'shift-up';
 const SHIFT_DOWN_CLASS = 'shift-down';
+const MUTED_CLASS = 'studio-muted';
 const RANKS_MODAL_ID = 'ranks-modal';
 const RANKS_PINS_ID = 'ranks-modal-pins';
 const RANKS_SHIFT_COUNT_ID = 'ranks-modal-shift-count';
@@ -196,7 +197,7 @@ export function RenderRankShiftList(
     if (hidden > 0)
     {
         const more = EscapeHtml(StudioText(RanksText.more, { count: hidden }));
-        shown.push(`<li class="studio-muted">${more}</li>`);
+        shown.push(`<li class="${MUTED_CLASS}">${more}</li>`);
     }
     list.innerHTML = shown.join('');
 }

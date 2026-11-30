@@ -12,6 +12,7 @@ import {
     COUNT_RULE_FALLBACKS,
     WeightEntryIn,
     WeightGroup,
+    WeightKey,
 } from './weightRows.js';
 import {
     ApplyWeightEdit,
@@ -149,7 +150,7 @@ function rowElement(
 {
     const row = document.createElement(ROW_ELEMENT);
     row.className = RowClassName(entry, rowOptions.compact);
-    row.dataset.weightKey = `${group.key}:${entry.id}`;
+    row.dataset.weightKey = WeightKey(group.key, entry.id);
     row.innerHTML = WeightRowHtml(
         group,
         entry,

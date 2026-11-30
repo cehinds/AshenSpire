@@ -27,6 +27,7 @@ const SCORING_NOTE_PREFIX = '$';
 const INPUT_EVENT = 'input';
 const CHANGE_EVENT = 'change';
 const SECTION_PREFIX = 'weights-';
+const SECTION_HEAD_CLASS = 'section-head';
 const TAG_FEATURE = 'tag';
 const GROUP_CARD_ELEMENT = 'details';
 const GROUP_CARD_CLASS = 'weight-group-card studio-section';
@@ -70,7 +71,8 @@ function renderWeightGroupCard(
     card.className = GROUP_CARD_CLASS;
     card.dataset.section = `${SECTION_PREFIX}${group.key}`;
     card.open = true;
-    card.innerHTML = `<summary class="section-head"><h3>${EscapeHtml(group.title)}</h3></summary>`;
+    const title = EscapeHtml(group.title);
+    card.innerHTML = `<summary class="${SECTION_HEAD_CLASS}"><h3>${title}</h3></summary>`;
     RememberSection(card);
     WireInfoButtons(card, ROW_SELECTOR);
     for (const row of rows)

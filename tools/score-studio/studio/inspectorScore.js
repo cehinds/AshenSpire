@@ -95,6 +95,12 @@ const FEATURE_SCORE_SELECTOR = '.feature-score';
 const TREND_UP_CLASS = ' is-up';
 const TREND_DOWN_CLASS = ' is-down';
 const CP_TREND_CLASS = 'cp-trend';
+const ARIA_HIDDEN_ATTRIBUTE = 'aria-hidden="true"';
+const SummaryClass = Object.freeze({
+    rank: 'inspector-score-rank',
+    rarity: 'inspector-score-rarity',
+    cp: 'inspector-score-big',
+});
 const IS_UP_CLASS = 'is-up';
 const IS_DOWN_CLASS = 'is-down';
 const IS_ZERO_CLASS = 'is-zero';
@@ -399,7 +405,7 @@ function cpTrendHtml(sc, before)
 {
     if (!Number.isFinite(before?.cp) || before.cp === sc.cp)
     {
-        return `<span class="${CP_TREND_CLASS}" aria-hidden="true"></span>`;
+        return `<span class="${CP_TREND_CLASS}" ${ARIA_HIDDEN_ATTRIBUTE}></span>`;
     }
     const down = sc.cp < before.cp;
     const wordsKey = down
@@ -463,7 +469,7 @@ function rankSummaryHtml(
         sc,
         before,
     );
-    return `<span class="inspector-score-rank${trend}"${title}>${
+    return `<span class="${SummaryClass.rank}${trend}"${title}>${
         EscapeHtml(RankName(sc.rank))
     }</span>`;
 }
@@ -489,7 +495,7 @@ function raritySummaryHtml(sc, before)
     const overridden = sc.overridden
         ? StudioText(ScoreText.overridden)
         : '';
-    return `<span class="inspector-score-rarity${trend}"${title}>${
+    return `<span class="${SummaryClass.rarity}${trend}"${title}>${
         EscapeHtml(rarity)
     }${overridden}</span>`;
 }
@@ -641,7 +647,7 @@ export function RenderScoreSummary(def, sc)
         before,
     )
         + raritySummaryHtml(sc, before)
-        + `<span class="inspector-score-big">${EscapeHtml(StudioText(ScoreText.cp, { cp: sc.cp }))}`
+        + `<span class="${SummaryClass.cp}">${EscapeHtml(StudioText(ScoreText.cp, { cp: sc.cp }))}`
         + `</span>${cpTrendHtml(sc, before)}`;
 }
 

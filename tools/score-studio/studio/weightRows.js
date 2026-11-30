@@ -32,6 +32,8 @@ export const WeightGroup = Object.freeze({
     items: 'items',
     gearFields: 'gearFields',
 });
+// A weight row's key is "<group>:<id>", as the rows' data-weight-key spells it.
+export const WEIGHT_KEY_SEPARATOR = ':';
 const HYBRID_CATEGORY = 'hybrid';
 const CountRule = Object.freeze({
     effectCount: 'effectCount',
@@ -431,6 +433,11 @@ export function BuildWeightGroups()
         weightGroup(WeightGroup.items, ItemRows(repo)),
         weightGroup(WeightGroup.gearFields, GearFieldRows(repo)),
     ];
+}
+
+export function WeightKey(group, id)
+{
+    return `${group}${WEIGHT_KEY_SEPARATOR}${id}`;
 }
 
 export function WeightEntryIn(

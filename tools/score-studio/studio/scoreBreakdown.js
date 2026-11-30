@@ -122,6 +122,7 @@ const PartKey = Object.freeze({
     mp: 'MP',
     damage: 'damage',
     block: 'block',
+    poise: 'poise',
     effectCount: 'effect count',
     drawbackCount: 'drawback count',
 });
@@ -133,7 +134,7 @@ const COST_PART_KEYS = Object.freeze({
 const AMOUNT_PARTS = new Set([
     PartKey.damage,
     PartKey.block,
-    'poise',
+    PartKey.poise,
 ]);
 const FIELD_SCORE_PREFIX = 'field-score-';
 const SCORE_PARTS_LIST_ID = 'score-parts-list';
