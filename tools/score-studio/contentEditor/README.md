@@ -22,6 +22,9 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `path`: a dot path inside the file to the list (default: the whole file).
   - `key`: which key of each item to list (default `id`).
   - An object instead of a list gives its keys; a list of strings gives the strings.
+  - A `.csv` file reads as its rows, each an object keyed by the header (`nodes.csv` rows by `id`).
+  - `whereIn`: `{ "column": ["a", "b"] }` keeps items whose every named key holds a listed value.
+  - A missing cell reads as `""`, so `"visibility": [""]` keeps rows with no visibility set.
 - `{ "section": "cards" }`: the ids another section lists (its `file`, `each` path and `keyField`).
   - A folder section lists the `keyField` of each of its open files.
 - `{ "entry": "values" }`: keys or ids inside the entry being edited, read fresh each draw.
@@ -30,6 +33,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `{ "any": [source, source] }`: every member's options in order, once each.
   - Rule numbers use one to list both `{values.x}` and `{derived.x}`.
 - Code: `SourceOptions(source, { store, sections, entryValue })` in `optionSource.js`.
+  - `SourceItems` gives each option with the file item it came from (`{ value, item }`).
 
 ### Field types
 

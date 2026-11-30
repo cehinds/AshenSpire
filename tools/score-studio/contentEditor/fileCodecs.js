@@ -22,10 +22,16 @@ const CSV_CODEC = {
     Format: (originalText, value) => FormatCsvLike(originalText, value),
 };
 
+/** True when a repo path names a CSV table, which opens as { columns, rows }. */
+export function IsCsvPath(path)
+{
+    return String(path).toLowerCase().endsWith(CSV_EXTENSION);
+}
+
 // The codec for one repo path; JSON unless the path names a CSV table.
 export function CodecFor(path)
 {
-    return String(path).toLowerCase().endsWith(CSV_EXTENSION)
+    return IsCsvPath(path)
         ? CSV_CODEC
         : JSON_CODEC;
 }

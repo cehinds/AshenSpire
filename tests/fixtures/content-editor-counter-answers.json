@@ -1,0 +1,24 @@
+{
+  "$note": "Cases for the Counter stacks section: the attack-tag source and the Counters answer control.",
+  "csvSource": {
+    "file": "fixture/tags.csv",
+    "whereIn": {
+      "parentId": [
+        "camp",
+        "range"
+      ],
+      "visibility": [
+        ""
+      ]
+    }
+  },
+  "csvText": "# a comment\nid,parentId,label,visibility,blurb\ncamp,,Combat camp,,Root\ncamp:spell,camp,Spell,,Magic hit\nrange:reach,range,Reach,,Either row\nrange.hidden,range,hidden,INTERNAL,\ntrait:flux,trait,Flux,,Ward damage\n",
+  "csvOptions": [
+    "camp:spell",
+    "range:reach"
+  ],
+  "csvLabels": {
+    "camp:spell": "Spell",
+    "range:reach": "Reach"
+  }
+}
