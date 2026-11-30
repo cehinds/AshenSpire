@@ -5,6 +5,7 @@ import {
     Button,
     El,
 } from './dom.js';
+import { ContentSection } from './contentSection.js';
 import { StanceRulesModel } from './stanceRulesModel.js';
 import { StanceRulesDialogs } from './stanceRulesDialogs.js';
 
@@ -31,114 +32,98 @@ function loadStylesheet(fileName)
     }));
 }
 
-export class StanceRulesSection
+export class StanceRulesSection extends ContentSection
 {
-    constructor({
-        config,
-        store,
-        panes,
-        ui,
-    })
+    constructor(options)
     {
-        this.section = config;
-        this.store = store;
-        this.panes = panes;
-        this.ui = ui;
-        this.selected = new Set();
-        this.settings = null;
-        this.filterText = '';
-    }
-
-    Open()
-    {
-        return this.panes.latestLoad.Run(() => this.Load(), () => this.Render());
+        super(options);
+        this.section = options.config;
+        this.pickedIds = new Set();
+        this.rulesConfig = null;
     }
 
     async Load()
     {
-        if (!this.settings)
+        if (!this.rulesConfig)
         {
-            this.settings = await fetchJson(new URL(`./${CONFIG_FILE}`, import.meta.url));
-            loadStylesheet(this.settings.stylesheet);
+            this.rulesConfig = await fetchJson(new URL(`./${CONFIG_FILE}`, import.meta.url));
+            loadStylesheet(this.rulesConfig.stylesheet);
             const fieldsUrl = new URL(
-                `${REPO_ROOT_FROM_HERE}${this.settings.fieldsFile}`,
+                `${REPO_ROOT_FROM_HERE}${this.rulesConfig.fieldsFile}`,
                 import.meta.url,
             );
             this.fields = (await fetchJson(fieldsUrl)).stanceEntry;
             this.model = new StanceRulesModel(
                 this.store,
-                this.settings,
+                this.rulesConfig,
                 this.section.file,
             );
         }
         await this.model.Load();
         this.dialogs = new StanceRulesDialogs({
-            settings: this.settings,
+            settings: this.rulesConfig,
             fields: this.fields,
             model: this.model,
             onChange: () => this.Render(),
         });
-    }
-
-    Filter(text)
-    {
-        this.filterText = text;
-        this.Render();
-    }
-
-    ShowProblems()
-    {
-        this.Render();
+        return super.Load();
     }
 
     Leave()
     {
-        this.selected.clear();
+        this.pickedIds.clear();
+        super.Leave();
     }
 
-    SelectKey()
+    get words()
     {
-        return false;
+        return this.rulesConfig.text;
     }
 
-    get text()
+    get rulesClasses()
     {
-        return this.settings.text;
+        return this.rulesConfig.classes;
     }
 
-    get classes()
-    {
-        return this.settings.classes;
-    }
-
+    // The settings form under the list redraws with it, so both read the same bundle.
     Render()
     {
-        if (!this.model)
-        {
-            return;
-        }
+        this.RenderForm();
+    }
+
+    FormFields(entry)
+    {
+        return [
+            this.ListBlock(),
+            ...super.FormFields(entry),
+        ];
+    }
+
+    ListBlock()
+    {
         const list = this.model.List();
-        const stillListed = [...this.selected].filter(id => list.some(row => row.id === id));
-        this.selected = new Set(stillListed);
-        this.panes.list.replaceChildren();
-        this.panes.whereUsed?.Show(null);
-        this.panes.form.replaceChildren(El(
+        const stillListed = [...this.pickedIds].filter(id => list.some(row => row.id === id));
+        this.pickedIds = new Set(stillListed);
+        return El(
             'div',
-            { className: this.classes.root },
+            { className: this.rulesClasses.root },
             [
                 this.Toolbar(list),
                 this.SelectedBar(list),
                 ...this.ProblemLines(list),
                 this.Rows(list),
             ],
-        ));
+        );
     }
 
     ProblemLines(list)
     {
         return this.model.Problems(list).map(problem => El('div', {
-            className: this.classes.problem,
-            text: FillTemplate(this.text.problems[problem.code], { id: problem.id ?? '' }),
+            className: this.rulesClasses.problem,
+            text: FillTemplate(this.words.problems[problem.code], {
+                id: problem.id ?? '',
+                stance: problem.stance ?? '',
+            }),
         }));
     }
 
@@ -146,19 +131,19 @@ export class StanceRulesSection
     {
         const enabled = list.filter(entry => entry.enabled !== false).length;
         const summary = FillTemplate(
-            this.text.summary,
+            this.words.summary,
             {
                 enabled,
                 total: list.length,
             },
         );
-        return El('div', { className: this.classes.toolbar }, [
-            this.ActionButton(this.text.selectAll, () => this.SelectAll(list)),
-            this.ActionButton(this.text.selectNone, () => this.SelectNone()),
-            this.ActionButton(this.text.add, () => this.AddStance()),
+        return El('div', { className: this.rulesClasses.toolbar }, [
+            this.ActionButton(this.words.selectAll, () => this.SelectAll(list)),
+            this.ActionButton(this.words.selectNone, () => this.SelectNone()),
+            this.ActionButton(this.words.add, () => this.AddStance()),
             this.TemplateSelect(),
             El('span', {
-                className: this.classes.summary,
+                className: this.rulesClasses.summary,
                 text: summary,
             }),
         ]);
@@ -168,7 +153,7 @@ export class StanceRulesSection
     {
         return Button(
             label,
-            this.classes.button,
+            this.rulesClasses.button,
             onClick,
         );
     }
@@ -176,21 +161,21 @@ export class StanceRulesSection
     // The contextual bar shows only while rows are selected.
     SelectedBar(list)
     {
-        if (!this.selected.size)
+        if (!this.pickedIds.size)
         {
             return El('div');
         }
-        const ids = [...this.selected];
-        const count = FillTemplate(this.text.selected, { count: ids.length });
+        const ids = [...this.pickedIds];
+        const count = FillTemplate(this.words.selected, { count: ids.length });
         const buttons = [
-            this.ActionButton(this.text.delete, () => this.dialogs.ConfirmDelete(list, ids)),
-            this.ActionButton(this.text.duplicate, () => this.Duplicate(ids)),
-            this.ActionButton(this.text.saveTemplate, () => this.dialogs.SaveTemplate(list, ids)),
-            this.ActionButton(this.text.copyWeights, () => this.dialogs.CopyWeights(list, ids)),
+            this.ActionButton(this.words.delete, () => this.dialogs.ConfirmDelete(list, ids)),
+            this.ActionButton(this.words.duplicate, () => this.Duplicate(ids)),
+            this.ActionButton(this.words.saveTemplate, () => this.dialogs.SaveTemplate(list, ids)),
+            this.ActionButton(this.words.copyWeights, () => this.dialogs.CopyWeights(list, ids)),
         ];
         return El(
             'div',
-            { className: this.classes.barSelected },
+            { className: this.rulesClasses.barSelected },
             [
                 El('span', { text: count }),
                 ...buttons,
@@ -202,7 +187,7 @@ export class StanceRulesSection
     {
         const names = this.dialogs.TemplateNames();
         const placeholder = El('option', {
-            text: this.text.templatePlaceholder,
+            text: this.words.templatePlaceholder,
             attributes: { value: '' },
         });
         const options = names.map(name => El('option', {
@@ -214,19 +199,17 @@ export class StanceRulesSection
             ...options,
         ]);
         select.hidden = !names.length;
-        select.title = this.text.template;
+        select.title = this.words.template;
         select.addEventListener('change', () => this.dialogs.AddTemplate(select.value));
         return select;
     }
 
     Rows(list)
     {
-        const wanted = this.filterText.trim().toLowerCase();
-        const shown = list.filter(entry =>
-            `${entry.id} ${entry.name}`.toLowerCase().includes(wanted));
+        const shown = list;
         return El(
             'div',
-            { className: this.classes.list },
+            { className: this.rulesClasses.list },
             shown.map(entry => this.Row(entry)),
         );
     }
@@ -235,41 +218,41 @@ export class StanceRulesSection
     {
         const isOff = entry.enabled === false;
         const rowClass = isOff
-            ? this.classes.rowOff
-            : this.classes.row;
+            ? this.rulesClasses.rowOff
+            : this.rulesClasses.row;
         const kindWord = entry.kind === KIND_TAG
-            ? this.text.kindTag
-            : this.text.kindStance;
+            ? this.words.kindTag
+            : this.words.kindStance;
         const shownName = entry.name || entry.id;
         return El(
             'div',
             { className: rowClass },
             [
                 this.Check(
-                    this.selected.has(entry.id),
-                    this.text.selectTip,
+                    this.pickedIds.has(entry.id),
+                    this.words.selectTip,
                     checked => this.Select(entry.id, checked),
                 ),
                 this.Check(
                     !isOff,
-                    this.text.enabledTip,
+                    this.words.enabledTip,
                     checked => this.SetEnabled(entry.id, checked),
                 ),
                 Button(
                     shownName,
-                    this.classes.name,
+                    this.rulesClasses.name,
                     () => this.dialogs.EditStance(entry.id),
-                    FillTemplate(this.text.editTip, { name: shownName }),
+                    FillTemplate(this.words.editTip, { name: shownName }),
                 ),
                 El('span', {
-                    className: this.classes.meta,
+                    className: this.rulesClasses.meta,
                     text: kindWord,
                 }),
                 Button(
                     REMOVE_MARK,
-                    this.classes.remove,
+                    this.rulesClasses.remove,
                     () => this.dialogs.ConfirmDelete(this.model.List(), [entry.id]),
-                    this.text.remove,
+                    this.words.remove,
                 ),
             ],
         );
@@ -278,7 +261,7 @@ export class StanceRulesSection
     Check(checked, title, onChange)
     {
         const box = El('input', {
-            className: this.classes.check,
+            className: this.rulesClasses.check,
             title,
             attributes: { type: CHECKBOX_TYPE },
         });
@@ -297,24 +280,24 @@ export class StanceRulesSection
     {
         if (checked)
         {
-            this.selected.add(id);
+            this.pickedIds.add(id);
         }
         else
         {
-            this.selected.delete(id);
+            this.pickedIds.delete(id);
         }
         this.Render();
     }
 
     SelectAll(list)
     {
-        this.selected = new Set(list.map(entry => entry.id));
+        this.pickedIds = new Set(list.map(entry => entry.id));
         this.Render();
     }
 
     SelectNone()
     {
-        this.selected.clear();
+        this.pickedIds.clear();
         this.Render();
     }
 

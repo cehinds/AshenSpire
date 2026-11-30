@@ -196,3 +196,38 @@ export function StanceListProblems(list)
   }
   return problems;
 }
+
+function referenceProblems(triangle)
+{
+  const stanceIds = EnabledStanceIds(triangle.stances);
+  const tagIds = (triangle.stances || []).filter(entry => entry.kind === KIND_TAG).map(entry => entry.id);
+  const problems = [];
+  for (const [family, stance] of Object.entries(triangle.reads || {}))
+  {
+    if (!stanceIds.includes(stance))
+    {
+      problems.push({ code: 'unknownReadStance', id: family, stance });
+    }
+  }
+  for (const [category, row] of Object.entries(triangle.predictionStances || {}))
+  {
+    if (!stanceIds.includes(row?.stance))
+    {
+      problems.push({ code: 'unknownPredictionStance', id: category, stance: row?.stance });
+    }
+    if (row?.tag && !tagIds.includes(row.tag))
+    {
+      problems.push({ code: 'unknownPredictionTag', id: category, stance: row.tag });
+    }
+  }
+  return problems;
+}
+
+/** Every problem in a triangle block: the list's own, then reads and predictionStances ids. */
+export function StanceRulesProblems(triangle)
+{
+  return [
+    ...StanceListProblems(triangle.stances || []),
+    ...referenceProblems(triangle),
+  ];
+}

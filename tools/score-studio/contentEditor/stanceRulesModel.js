@@ -6,7 +6,7 @@ import {
     RemoveStances,
     SetStancesEnabled,
     StanceListEngineKeys,
-    StanceListProblems,
+    StanceRulesProblems,
     UniqueStanceId,
 } from '../../../src/model/stanceList.js';
 
@@ -80,9 +80,13 @@ export class StanceRulesModel
         this.store.MarkChanged(this.bundleFile);
     }
 
+    // The list as shown plus the bundle's other triangle keys, so reads and predictions are checked.
     Problems(list)
     {
-        return StanceListProblems(list);
+        return StanceRulesProblems({
+            ...this.Triangle(),
+            stances: list,
+        });
     }
 
     BonusRows()

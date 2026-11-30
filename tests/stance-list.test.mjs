@@ -12,6 +12,7 @@ import {
   SetStancesEnabled,
   StanceListEngineKeys,
   StanceListProblems,
+  StanceRulesProblems,
   UniqueStanceId,
 } from '../src/model/stanceList.js';
 import { mergeGameSettings } from '../engine/kernel/gameConfig.js';
@@ -87,4 +88,11 @@ test('the list problems name what stops a save', () =>
     const codes = StanceListProblems(off).map(row => row.code);
     assert.deepEqual(codes, problem.codes, problem.name);
   }
+});
+
+test('reads and predictions must name listed stances and tags', () =>
+{
+  const { triangle, codes } = cases.references;
+  const found = StanceRulesProblems({ ...triangle, stances: cases.list }).map(row => row.code);
+  assert.deepEqual(found, codes);
 });

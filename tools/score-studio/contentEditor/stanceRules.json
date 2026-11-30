@@ -69,7 +69,10 @@
     "problems": {
       "noneEnabled": "Turn on at least one stance.",
       "duplicateId": "Two entries share the id {id}.",
-      "missingId": "An entry has no id."
+      "missingId": "An entry has no id.",
+      "unknownReadStance": "Reads: {id} names {stance}, which is not an enabled stance.",
+      "unknownPredictionStance": "Prediction {id} names {stance}, which is not an enabled stance.",
+      "unknownPredictionTag": "Prediction {id} names the tag {stance}, which is not in the list."
     },
     "summary": "{enabled} of {total} in the game",
     "needsServerSave": "Saved to your project; File > Export to game writes the files."
